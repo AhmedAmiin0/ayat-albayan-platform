@@ -4,6 +4,7 @@ import { CrmContactModule } from './contact';
 import { CrmFieldsModule } from './fields';
 import { CrmImportModule } from './import';
 import { CrmContactsListModule } from './list';
+import { MarketingRoutesModule } from './marketing';
 import { CrmMergeModule } from './merge';
 import { CrmTagsModule } from './tags';
 import { CrmViewsModule } from './views';
@@ -16,7 +17,7 @@ import { CrmViewsModule } from './views';
 @Module({
   imports: [
     ...[CrmContactsListModule, CrmContactModule, CrmTagsModule, CrmFieldsModule],
-    ...[CrmViewsModule, CrmBulkModule, CrmMergeModule, CrmImportModule],
+    ...[CrmViewsModule, CrmBulkModule, CrmMergeModule, CrmImportModule, MarketingRoutesModule],
   ],
 })
 export class CrmContactsModule {}

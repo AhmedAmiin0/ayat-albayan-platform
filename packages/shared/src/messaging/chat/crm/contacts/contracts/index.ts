@@ -6,3 +6,5 @@ export * from './contact-tags.schemas';
 export * from './contact-views.schemas';
 export * from './crm-contacts-catalog.routes';
 export * from './crm-contacts.routes';
+export * from './contact-marketing.routes';
+export * from './contact-marketing.schemas';

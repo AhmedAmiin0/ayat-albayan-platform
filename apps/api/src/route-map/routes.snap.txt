@@ -98,6 +98,7 @@ GET /crm/contact-imports/:id/invalid.csv access=contacts.import guards=CrmSectio
 GET /crm/contact-views access=contacts.read guards=CrmSectionGuard code=- CrmViewsController.list
 GET /crm/contacts access=contacts.read guards=CrmSectionGuard code=- CrmContactsListController.list
 GET /crm/contacts/:id access=contacts.read guards=CrmSectionGuard code=- CrmContactController.one
+GET /crm/contacts/:id/marketing access=contacts.read guards=CrmSectionGuard code=- CrmMarketingController.read
 GET /crm/contacts/counts access=contacts.read guards=CrmSectionGuard code=- CrmContactsListController.counts
 GET /crm/contacts/people access=contacts.read guards=CrmSectionGuard code=- CrmContactsListController.people
 GET /crm/fields access=contacts.read guards=CrmSectionGuard code=- CrmFieldsController.list
@@ -150,6 +151,7 @@ GET /lessons/:id/word-marks access=reports.read guards=- code=- WordMarksControl
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
 GET /lessons/month access=lessons.read guards=- code=- LessonsController.month
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
+GET /me/marketing access=self.portal guards=CrmSectionGuard code=- MeMarketingController.read
 GET /me/notifications access=notifications.push guards=- code=- NotificationsController.list
 GET /me/profile access=signed-in guards=- code=- AccountController.profile
 GET /me/web-push/key access=notifications.push guards=- code=- WebPushController.key
@@ -668,10 +670,12 @@ PUT /config/custom/:key access=settings.write guards=- code=- CustomConfigContro
 PUT /config/entries/:key/description access=settings.write guards=- code=- ConfigEntriesController.describe
 PUT /crm/contact-imports/:id access=contacts.import guards=CrmSectionGuard code=- CrmImportController.preview
 PUT /crm/contacts/:id/fields/:fieldId access=contacts.edit guards=CrmSectionGuard code=204 CrmContactController.value
+PUT /crm/contacts/:id/marketing access=contacts.edit guards=CrmSectionGuard code=- CrmMarketingController.write
 PUT /crm/inbox/availability access=inbox.claim|inbox.assign guards=CrmSectionGuard,PreviewReadOnlyGuard code=- CrmInboxMarksController.availability
 PUT /i18n/:locale/:key access=translations.manage guards=- code=204 TranslationsController.save
 PUT /me/avatar access=signed-in guards=- code=- AccountController.setAvatar
 PUT /me/email access=signed-in guards=- code=- AccountController.changeEmail
+PUT /me/marketing access=self.portal guards=CrmSectionGuard code=- MeMarketingController.write
 PUT /me/password access=signed-in guards=- code=204 AccountController.changePassword
 PUT /me/push-tokens access=notifications.push guards=- code=200 MeController.add
 PUT /me/setup access=signed-in guards=- code=204 AccountController.setup

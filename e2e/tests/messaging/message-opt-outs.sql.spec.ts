@@ -5,6 +5,7 @@ import { USERS } from '../../support/core/users';
 // Migration 20261231000100: one list of marketing stops per address. A lead's own stop
 // (follow_up_paused_by = 'lead') opens one, twice is harmless, a staff pause is no stop, and a
 // staff resume ends the stop the lead path made. Nobody signed in reads or writes the list.
+// Migration 20261231000500: the stop and allow functions keep one open stop per address.
 
 const PHONE = '+966500071001';
 const OTHER = '+966500071002';
@@ -75,14 +76,36 @@ test.describe('message_opt_outs (20261231000100)', () => {
 
   test('a whatsapp address must be E.164 and one open stop per address', async () => {
     await rolledBack(async (tx) => {
-      const bad = tx.savepoint((s) => s`insert into public.message_opt_outs
-        (channel, external_id, source) values ('whatsapp', '0500071001', 'staff')`);
+      const bad = tx.savepoint(
+        (s) => s`insert into public.message_opt_outs
+        (channel, external_id, source) values ('whatsapp', '0500071001', 'staff')`,
+      );
       await expect(bad).rejects.toThrow(/message_opt_outs_whatsapp_e164/);
       await tx`insert into public.message_opt_outs (channel, external_id, source)
         values ('instagram', 'ig-e2e-1', 'staff')`;
-      const twice = tx.savepoint((s) => s`insert into public.message_opt_outs
-        (channel, external_id, source) values ('instagram', 'ig-e2e-1', 'meta')`);
+      const twice = tx.savepoint(
+        (s) => s`insert into public.message_opt_outs
+        (channel, external_id, source) values ('instagram', 'ig-e2e-1', 'meta')`,
+      );
       await expect(twice).rejects.toThrow(/message_opt_outs_open_key/);
+    });
+  });
+
+  test('stop twice opens one stop; allow ends it; a later stop is a new row', async () => {
+    await rolledBack(async (tx) => {
+      const stop = () => tx<{ n: number }[]>`select public.message_opt_outs_stop('whatsapp',
+        array[${PHONE}, ${OTHER}, ${PHONE}], 'staff') as n`;
+      expect((await stop())[0]?.n).toBe(2);
+      expect((await stop())[0]?.n).toBe(0);
+      const [allowed] = await tx<{ n: number }[]>`select public.message_opt_outs_allow('whatsapp',
+        array[${PHONE}], 'family') as n`;
+      expect(allowed?.n).toBe(1);
+      expect(await openStops(tx, PHONE)).toEqual([]);
+      expect(await openStops(tx, OTHER)).toEqual([{ source: 'staff' }]);
+      expect((await stop())[0]?.n).toBe(1);
+      const [ended] = await tx<{ source: string }[]>`select ended_source as source
+        from public.message_opt_outs where external_id = ${PHONE} and ended_at is not null`;
+      expect(ended?.source).toBe('family');
     });
   });
 

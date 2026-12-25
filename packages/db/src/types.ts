@@ -3998,6 +3998,66 @@ export type Database = {
           },
         ];
       };
+      message_opt_outs: {
+        Row: {
+          by_id: string | null;
+          channel: string;
+          created_at: string;
+          ended_at: string | null;
+          ended_by: string | null;
+          ended_source: string | null;
+          external_id: string;
+          id: string;
+          message_id: string | null;
+          source: string;
+          topic: string;
+          updated_at: string;
+        };
+        Insert: {
+          by_id?: string | null;
+          channel: string;
+          created_at?: string;
+          ended_at?: string | null;
+          ended_by?: string | null;
+          ended_source?: string | null;
+          external_id: string;
+          id?: string;
+          message_id?: string | null;
+          source: string;
+          topic?: string;
+          updated_at?: string;
+        };
+        Update: {
+          by_id?: string | null;
+          channel?: string;
+          created_at?: string;
+          ended_at?: string | null;
+          ended_by?: string | null;
+          ended_source?: string | null;
+          external_id?: string;
+          id?: string;
+          message_id?: string | null;
+          source?: string;
+          topic?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'message_opt_outs_by_id_fkey';
+            columns: ['by_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'message_opt_outs_ended_by_fkey';
+            columns: ['ended_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       message_tombstones: {
         Row: {
           deleted_at: string;
@@ -4053,6 +4113,8 @@ export type Database = {
           number_id: string | null;
           media_path: string | null;
           next_attempt_at: string | null;
+          origin_id: string | null;
+          origin_kind: string | null;
           our_reaction: string | null;
           our_reaction_at: string | null;
           our_reaction_by: string | null;
@@ -4062,6 +4124,7 @@ export type Database = {
           reply_to_wa_id: string | null;
           scheduled_for: string | null;
           search_text: string | null;
+          send_lane: string | null;
           sent_at: string | null;
           sent_as_text: boolean;
           sent_by_teacher_id: string | null;
@@ -4111,6 +4174,8 @@ export type Database = {
           number_id?: string | null;
           media_path?: string | null;
           next_attempt_at?: string | null;
+          origin_id?: string | null;
+          origin_kind?: string | null;
           our_reaction?: string | null;
           our_reaction_at?: string | null;
           our_reaction_by?: string | null;
@@ -4120,6 +4185,7 @@ export type Database = {
           reply_to_wa_id?: string | null;
           scheduled_for?: string | null;
           search_text?: never;
+          send_lane?: string | null;
           sent_at?: string | null;
           sent_as_text?: boolean;
           sent_by_teacher_id?: string | null;
@@ -4169,6 +4235,8 @@ export type Database = {
           number_id?: string | null;
           media_path?: string | null;
           next_attempt_at?: string | null;
+          origin_id?: string | null;
+          origin_kind?: string | null;
           our_reaction?: string | null;
           our_reaction_at?: string | null;
           our_reaction_by?: string | null;
@@ -4178,6 +4246,7 @@ export type Database = {
           reply_to_wa_id?: string | null;
           scheduled_for?: string | null;
           search_text?: never;
+          send_lane?: string | null;
           sent_at?: string | null;
           sent_as_text?: boolean;
           sent_by_teacher_id?: string | null;
@@ -7784,6 +7853,7 @@ export type Database = {
         Returns: Database['public']['Tables']['price_lists']['Row'];
       };
       push_live_sessions: { Args: { p_ids: string[] }; Returns: string[] };
+      quiet_import: { Args: never; Returns: boolean };
       rate_limit_take: {
         Args: { p_buckets: string[]; p_maxes: number[]; p_window_ms: number };
         Returns: boolean;
@@ -7942,6 +8012,20 @@ export type Database = {
       };
       message_markers_apply: {
         Args: { p_phone: string; p_since: string; p_wamid: string };
+        Returns: number;
+      };
+      message_opt_outs_allow: {
+        Args: { p_by?: string; p_channel: string; p_ids: string[]; p_source: string };
+        Returns: number;
+      };
+      message_opt_outs_stop: {
+        Args: {
+          p_by?: string;
+          p_channel: string;
+          p_ids: string[];
+          p_message?: string;
+          p_source: string;
+        };
         Returns: number;
       };
       messages_reaction_backfill: { Args: never; Returns: number };

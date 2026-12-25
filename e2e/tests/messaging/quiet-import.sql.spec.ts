@@ -11,7 +11,11 @@ import { captureSends } from './inbox-live.helpers';
 const QUIET = '+966500071301';
 const LOUD = '+966500071302';
 
-interface World { cursor: Date; events: number; sends: () => Promise<string[][]> }
+interface World {
+  cursor: Date;
+  events: number;
+  sends: () => Promise<string[][]>;
+}
 
 /** A chat with one message whose conversation is closed by hand (closed_at empty). */
 async function world(tx: Tx, phone: string): Promise<World> {
@@ -50,7 +54,12 @@ test.describe('quiet import (20261231000400)', () => {
       const w = await world(tx, QUIET);
       await tx`select set_config('app.quiet_import', 'on', true)`;
       await copyFive(tx, QUIET);
-      expect(await after(tx, QUIET, w)).toEqual({ status: 'closed', events: 0, synced: 0, sends: 0 });
+      expect(await after(tx, QUIET, w)).toEqual({
+        status: 'closed',
+        events: 0,
+        synced: 0,
+        sends: 0,
+      });
       const [n] = await tx<{ n: number }[]>`select count(*)::int as n from public.messages
         where phone_e164 = ${QUIET}`;
       expect(n?.n).toBe(6);

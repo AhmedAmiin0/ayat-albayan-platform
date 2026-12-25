@@ -11765,7 +11765,10 @@
           "choices_removed": "A saved choice cannot be removed; only add new ones",
           "too_many_columns": "The file has more than 60 columns",
           "unreadable": "The file could not be read; pick another one",
-          "failed": "Could not save. Try again."
+          "failed": "Could not save. Try again.",
+          "note_required": "Write why: this person stopped marketing messages themselves",
+          "guardian_only": "Only a guardian's account can change this",
+          "guardian_not_found": "No guardian account was found"
         },
         "type": {
           "guardian": "Guardian",

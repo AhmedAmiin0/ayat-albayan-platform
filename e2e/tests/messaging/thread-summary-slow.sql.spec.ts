@@ -9,7 +9,12 @@ import { planOf } from '../../support/messaging/crm-contacts/load';
 const A = '+966500071101';
 const B = '+966500071102';
 
-interface Row { phone: string; dir: 'inbound' | 'outbound'; mins: number; slow?: boolean }
+interface Row {
+  phone: string;
+  dir: 'inbound' | 'outbound';
+  mins: number;
+  slow?: boolean;
+}
 
 const insert = async (tx: Tx, row: Row): Promise<string> => {
   const lane = row.slow ? 'slow' : null;
@@ -67,14 +72,20 @@ test.describe('thread summary leaves out the slow lane (20261231000200, 300)', (
 
   test('the lane and origin checks hold', async () => {
     await rolledBack(async (tx) => {
-      const lane = tx.savepoint((s) => s`insert into public.messages
-        (direction, phone_e164, body, send_lane) values ('outbound', ${A}, 'x', 'fast')`);
+      const lane = tx.savepoint(
+        (s) => s`insert into public.messages
+        (direction, phone_e164, body, send_lane) values ('outbound', ${A}, 'x', 'fast')`,
+      );
       await expect(lane).rejects.toThrow(/messages_send_lane_check/);
-      const kind = tx.savepoint((s) => s`insert into public.messages
-        (direction, phone_e164, body, origin_kind) values ('outbound', ${A}, 'x', 'other')`);
+      const kind = tx.savepoint(
+        (s) => s`insert into public.messages
+        (direction, phone_e164, body, origin_kind) values ('outbound', ${A}, 'x', 'other')`,
+      );
       await expect(kind).rejects.toThrow(/messages_origin_kind_check/);
-      const pair = tx.savepoint((s) => s`insert into public.messages
-        (direction, phone_e164, body, origin_id) values ('outbound', ${A}, 'x', gen_random_uuid())`);
+      const pair = tx.savepoint(
+        (s) => s`insert into public.messages
+        (direction, phone_e164, body, origin_id) values ('outbound', ${A}, 'x', gen_random_uuid())`,
+      );
       await expect(pair).rejects.toThrow(/messages_origin_pair_check/);
     });
   });
