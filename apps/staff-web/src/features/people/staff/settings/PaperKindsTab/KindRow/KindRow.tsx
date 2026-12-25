@@ -1,12 +1,13 @@
 import { paperKindName } from '@ab/shared';
-import { Icon, IconButton, locale, Pill, Switch, t } from '@ab/web-kit';
+import { FormAlert, Icon, IconButton, locale, Pill, Switch, t } from '@ab/web-kit';
 import { CELL, PHONE_LABEL } from '@/features/people/staff/StaffTable';
 import { IconTile, kindIcon } from '@/features/people/staff/IconTile';
 import { keepText, remindTexts } from './kind-row.helpers';
 import type { KindRowProps } from './KindRow.types';
 import { Reminders } from './Reminders';
 
-export function KindRow({ kind, canWrite, isRequired, onRequire, onEdit }: KindRowProps) {
+export function KindRow(props: KindRowProps) {
+  const { kind, canWrite, isRequired, onRequire, error, onEdit } = props;
   const K = t.hr.paperKinds;
   const name = paperKindName(kind, locale);
   return (
@@ -29,6 +30,7 @@ export function KindRow({ kind, canWrite, isRequired, onRequire, onEdit }: KindR
           disabled={!canWrite}
           onCheckedChange={(required) => onRequire(kind, required)}
         />
+        {error !== null && <FormAlert className="mt-2 max-sm:mb-2">{error}</FormAlert>}
       </td>
       <td className={`${CELL} max-sm:order-5 max-sm:basis-full`}>
         <span className="flex flex-wrap items-center gap-1.5 text-ink-2">

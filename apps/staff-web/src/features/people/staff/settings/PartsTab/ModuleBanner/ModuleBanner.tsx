@@ -1,4 +1,4 @@
-import { Card, cn, Switch, t } from '@ab/web-kit';
+import { Card, cn, FormAlert, Switch, t } from '@ab/web-kit';
 import { partsOnText } from '@/features/people/staff/api';
 import { IconTile } from '@/features/people/staff/IconTile';
 import type { ModuleBannerProps } from './ModuleBanner.types';
@@ -7,6 +7,7 @@ import type { ModuleBannerProps } from './ModuleBanner.types';
 export function ModuleBanner({ on, parts, switches }: ModuleBannerProps) {
   const { name, desc } = t.hr.parts.module;
   const shown = switches.shown('module', on);
+  const error = switches.errorOf('module');
   return (
     <Card
       className={cn(
@@ -29,6 +30,7 @@ export function ModuleBanner({ on, parts, switches }: ModuleBannerProps) {
         disabled={!switches.canWrite}
         onCheckedChange={(next) => switches.toggle('module', next)}
       />
+      {error !== null && <FormAlert className="basis-full">{error}</FormAlert>}
     </Card>
   );
 }

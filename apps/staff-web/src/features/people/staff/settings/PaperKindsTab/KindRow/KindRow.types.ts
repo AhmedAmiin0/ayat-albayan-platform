@@ -7,5 +7,7 @@ export interface KindRowProps {
   /** What the switch shows: the state being saved, else the stored one. */
   isRequired: (kind: StaffPaperKind) => boolean;
   onRequire: (kind: StaffPaperKind, required: boolean) => void;
+  /** Why «required» was not saved the last time; null while there is nothing to say. */
+  error: string | null;
   onEdit: (kind: StaffPaperKind) => void;
 }

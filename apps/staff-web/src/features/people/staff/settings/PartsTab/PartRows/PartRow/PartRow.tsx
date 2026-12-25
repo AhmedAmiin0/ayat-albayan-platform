@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { cn, Icon, Switch, t } from '@ab/web-kit';
+import { cn, FormAlert, Icon, Switch, t } from '@ab/web-kit';
 import { IconTile } from '@/features/people/staff/IconTile';
 import { LINK, PART_ICON, PART_TAB, partState } from './part-row.helpers';
 import type { PartRowProps } from './PartRow.types';
@@ -9,6 +9,7 @@ export function PartRow({ row, settings, switches }: PartRowProps) {
   const W = t.hr.settingsPage;
   const { name, desc } = t.hr.parts[row.part];
   const { works, on, locked, words, note } = partState(row, settings);
+  const error = switches.errorOf(row.part);
   const tab = works ? PART_TAB[row.part] : undefined;
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
@@ -41,6 +42,7 @@ export function PartRow({ row, settings, switches }: PartRowProps) {
           onCheckedChange={(next) => switches.toggle(row.part, next)}
         />
       </span>
+      {error !== null && <FormAlert className="basis-full">{error}</FormAlert>}
     </li>
   );
 }

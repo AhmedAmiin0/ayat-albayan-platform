@@ -1,4 +1,4 @@
-import { Card, EmptyState, FormAlert, Icon, QueryState } from '@ab/web-kit';
+import { Card, EmptyState, Icon, QueryState } from '@ab/web-kit';
 import { STAFF_TABLE_BOX, StaffTable } from '@/features/people/staff/StaffTable';
 import type { TabPageProps } from '@/features/people/staff/settings/tab-page.types';
 import { BackupCard } from './BackupCard';
@@ -9,10 +9,9 @@ import { usePaperKindsTab } from './use-paper-kinds-tab';
 
 /** Board SetPapers: the kinds of papers, then the switch of their copy on Google Drive. */
 export function PaperKindsTab(props: TabPageProps) {
-  const { words, kinds, error, dialog, row } = usePaperKindsTab(props);
+  const { words, kinds, errorOf, dialog, row } = usePaperKindsTab(props);
   return (
     <div className="grid gap-4">
-      {error !== null && <FormAlert>{error}</FormAlert>}
       <QueryState
         query={kinds}
         rows={5}
@@ -24,7 +23,7 @@ export function PaperKindsTab(props: TabPageProps) {
           <Card className={STAFF_TABLE_BOX}>
             <StaffTable caption={words.caption} heads={KIND_HEADS}>
               {items.map((kind) => (
-                <KindRow key={kind.id} kind={kind} {...row} />
+                <KindRow key={kind.id} kind={kind} error={errorOf(kind.id)} {...row} />
               ))}
             </StaffTable>
           </Card>

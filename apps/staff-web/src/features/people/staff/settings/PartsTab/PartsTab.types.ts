@@ -11,6 +11,8 @@ export interface PartSwitches {
   canWrite: boolean;
   /** What a switch shows: the state being saved, else the stored one. */
   shown: (part: HrSwitch, stored: boolean) => boolean;
+  /** Why this switch was not saved the last time; null while there is nothing to say. */
+  errorOf: (part: HrSwitch) => string | null;
   toggle: (part: HrSwitch, on: boolean) => void;
 }
 

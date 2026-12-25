@@ -1,4 +1,4 @@
-import { FormAlert, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { ModuleBanner } from './ModuleBanner';
 import { PartRows } from './PartRows';
 import type { PartsTabProps } from './PartsTab.types';
@@ -6,10 +6,9 @@ import { usePartsTab } from './use-parts-tab';
 
 /** Board Main: the module with the three parts it governs, then the two that stand alone. */
 export function PartsTab(props: PartsTabProps) {
-  const { words, switches, error, mastered, alone } = usePartsTab(props);
+  const { words, switches, mastered, alone } = usePartsTab(props);
   return (
     <div className="grid gap-4">
-      {error !== null && <FormAlert>{error}</FormAlert>}
       <ModuleBanner on={props.settings.on} parts={mastered} switches={switches} />
       <PartRows
         label={t.hr.parts.module.name}
