@@ -8,6 +8,8 @@ export interface SeatRuleInput {
   endsOn?: string | null;
   payFixed?: number | null;
   payHead?: number | null;
+  /** The group it belongs to; a new one when left out. */
+  series?: string;
 }
 
 export interface SeatRule {

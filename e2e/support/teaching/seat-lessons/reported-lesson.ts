@@ -1,4 +1,5 @@
-import type { Attendance } from '@ab/catalog';
+import { attendanceSchema, lessonStatusSchema } from '@ab/catalog';
+import { z } from 'zod';
 import type { Tx } from '../../core/rls';
 import { lessonRow, moment } from '../lesson-rows';
 import type { ReportedLesson, ReportedRow, Submit } from './reported-lesson.types';
@@ -6,12 +7,12 @@ import type { ReportedLesson, ReportedRow, Submit } from './reported-lesson.type
 // A lesson over an hour ago with a draft report for each child, and the submit of one of them as
 // the api sends it to submit_report (submitPayload).
 
-const STATUS: Record<Attendance, string> = {
+const STATUS = z.record(attendanceSchema, lessonStatusSchema).readonly().decode({
   on_time: 'completed',
   late: 'late',
   excused: 'excused',
   absent: 'no_show',
-};
+});
 
 export async function reportedLesson(tx: Tx, row: ReportedRow): Promise<ReportedLesson> {
   const id = await lessonRow(tx, { ...row, at: await moment(tx, '-1 hour') });
@@ -39,7 +40,7 @@ const outcomeOf = (o: Submit & { status: string; child: string }) => {
     ...own,
     students: [{ student_id: o.child, ...own }],
   };
-  return { lesson_change: { actor: null, changes: [change] } };
+  return { lesson_change: { actor: o.actor ?? null, changes: [change] } };
 };
 
 const NOW = 'public.submit_report';
@@ -63,14 +64,14 @@ async function reportNow(tx: Tx, lesson: ReportedLesson, of: number) {
 
 export async function submitReport(
   tx: Tx,
-  { lesson, of, attendance, form, opened, read }: Submit,
+  { lesson, of, attendance, form, opened, read, actor }: Submit,
   fn = NOW,
 ): Promise<void> {
   const { id, child, status, version } = await reportNow(tx, lesson, of);
   const payload = {
     report_id: id,
     expected_version: opened ?? version,
-    actor: null,
+    actor: actor ?? null,
     report: {
       ...form,
       attendance,
@@ -78,10 +79,18 @@ export async function submitReport(
       submitted_at: new Date(),
       edited_at: null,
     },
-    ...outcomeOf({ lesson, of, attendance, status: read ?? status, child }),
+    ...outcomeOf({ lesson, of, attendance, actor, status: read ?? status, child }),
   };
   await callSubmit(tx, payload, fn);
 }
+
+/** The same reports, sent in every order. */
+export const everyOrder = <T>(reports: readonly T[]): T[][] =>
+  reports.length === 0
+    ? [[]]
+    : reports.flatMap((first, i) =>
+        everyOrder(reports.filter((_, at) => at !== i)).map((rest) => [first, ...rest]),
+      );
 
 export async function statusOf(tx: Tx, lesson: ReportedLesson): Promise<string | undefined> {
   const [row] = await tx<

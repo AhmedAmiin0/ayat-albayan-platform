@@ -1,10 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../../support/core/rls';
 import { earningOf } from '../../../support/finance/earnings';
+import { setSettingTx } from '../../../support/finance/pay-rule';
 import { childRow, lessonRow, moment, teacherRow } from '../../../support/teaching/lesson-rows';
-import { seatRule } from '../../../support/teaching/seat-lessons';
+import {
+  everyOrder,
+  reportedLesson,
+  seatRule,
+  submitReport,
+  undone,
+} from '../../../support/teaching/seat-lessons';
 
-// Migration 20261229000840: the pay of a group lesson. The teacher's rate for 45 minutes is 70.
+// R-GRP-07 and R-PAY-02, migration 20261229000840: the pay of a group lesson. The teacher's rate
+// for 45 minutes is 70.
 
 /** A group lesson with three children, held or not, under this pay. */
 async function groupLesson(
@@ -40,6 +48,49 @@ test.describe('the pay of a group lesson', () => {
       await tx`delete from public.lesson_students where lesson_id = ${lesson} and student_id = ${children[0] ?? ''}`;
       await tx`select public.sync_teacher_earning(${lesson})`;
       expect(await earningOf(tx, lesson)).toMatchObject({ amount: '75.00' });
+    });
+  });
+
+  test('a sum per child counts nobody of another lesson of the group', async () => {
+    await rolledBack(async (tx) => {
+      const teacher = await teacherRow(tx, { rate45: 70 });
+      const { id: rule } = await seatRule(tx, { teacher, payHead: 2_500 });
+      const children = [await childRow(tx), await childRow(tx), await childRow(tx)];
+      const held = async (offset: string, came: string[]) => {
+        const at = await moment(tx, offset);
+        return lessonRow(tx, { rule, teacher, at, children: came });
+      };
+      const [full, small] = [
+        await held('-2 days', children),
+        await held('-1 day', children.slice(2)),
+      ];
+      await tx`update public.lessons set status = 'completed' where id in (${full}, ${small})`;
+      expect(await earningOf(tx, full)).toMatchObject({ amount: '75.00' });
+      expect(await earningOf(tx, small)).toMatchObject({ amount: '25.00' });
+    });
+  });
+
+  test('one late, one away, one excused: the same pay in every order, late paid or not', async () => {
+    await rolledBack(async (tx) => {
+      const teacher = await teacherRow(tx, { rate45: 70 });
+      const { id: rule } = await seatRule(tx, { teacher, payFixed: 12_050 });
+      const children = [await childRow(tx), await childRow(tx), await childRow(tx)];
+      const lesson = await reportedLesson(tx, { teacher, rule, children });
+      const reports = [
+        { lesson, of: 0, attendance: 'late' },
+        { lesson, of: 1, attendance: 'absent' },
+        { lesson, of: 2, attendance: 'excused' },
+      ] as const;
+      for (const latePays of [false, true]) {
+        await setSettingTx(tx, 'payout_count_late', latePays);
+        for (const order of everyOrder(reports)) {
+          const pays = await undone(tx, async (sp) => {
+            for (const report of order) await submitReport(sp, report);
+            return earningOf(sp, lesson.id);
+          });
+          expect(pays, order.map((r) => r.attendance).join()).toMatchObject({ amount: '120.50' });
+        }
+      }
     });
   });
 

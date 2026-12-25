@@ -1,5 +1,5 @@
-import type { Tx } from '../../core/rls';
-import type { ChangedName } from './old-text';
+import type { Tx } from '../../../core/rls';
+import type { ChangedName } from './old-text.types';
 
 /** Runs `work`, answers what it saw and undoes it. */
 export async function undone<T>(tx: Tx, work: (sp: Tx) => Promise<T>): Promise<T> {

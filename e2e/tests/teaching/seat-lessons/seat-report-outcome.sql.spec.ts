@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import type { Attendance } from '@ab/catalog';
-import { rolledBack, type Tx } from '../../../support/core/rls';
+import { rolledBack, type Tx, userId } from '../../../support/core/rls';
+import { USERS } from '../../../support/core/users';
 import { childRow, teacherRow } from '../../../support/teaching/lesson-rows';
 import {
+  everyOrder,
   type ReportedLesson,
   reportedLesson,
   seatRule,
@@ -11,26 +13,32 @@ import {
   undone,
 } from '../../../support/teaching/seat-lessons';
 
-// Migration 20261229000870: the reports of two children of a group settle their lesson, whichever
-// comes first and whether or not the room was read before them.
+// R-GRP-04, migration 20261229000870: the reports of two children of a group settle their lesson,
+// whichever comes first and whether or not the room was read before them.
 
 type Step = 'room' | [of: number, attendance: Attendance];
 
 const ALL: Attendance[] = ['on_time', 'late', 'absent', 'excused'];
-/** When every child has a report: the first of these that one of them says. */
-const SETTLED = { on_time: 'completed', late: 'late', absent: 'no_show', excused: 'excused' };
+/** When every child has a report: the first of these that one of them says. Late is there too. */
+const SETTLED = { on_time: 'completed', late: 'completed', absent: 'no_show', excused: 'excused' };
 
 /** The room saw the teacher and a child: the job closes the lesson when it is still open. */
 const roomSaw = (tx: Tx, { id }: ReportedLesson) =>
   tx`update public.lessons set status = 'completed'
      where id = ${id} and status in ('scheduled', 'confirmed')`;
 
-/** What the steps leave a fresh lesson of two children at. */
-async function groupOfTwo(tx: Tx) {
+/** A fresh lesson of a group with this many children, none reported yet. */
+async function reportedGroup(tx: Tx, size: number) {
   const teacher = await teacherRow(tx);
   const { id: rule } = await seatRule(tx, { teacher });
-  const children = [await childRow(tx), await childRow(tx)];
-  const lesson = await reportedLesson(tx, { teacher, rule, children });
+  const children = [];
+  for (let i = 0; i < size; i += 1) children.push(await childRow(tx));
+  return reportedLesson(tx, { teacher, rule, children });
+}
+
+/** What the steps leave it at. */
+async function group(tx: Tx, size = 2) {
+  const lesson = await reportedGroup(tx, size);
   return (steps: Step[]) =>
     undone(tx, async (sp) => {
       for (const step of steps)
@@ -84,15 +92,42 @@ test.describe('the reports of a group’s children settle the lesson', () => {
   ] satisfies [string, Step[], string][])
     test(name, async () => {
       await rolledBack(async (tx) => {
-        const after = await groupOfTwo(tx);
+        const after = await group(tx);
         expect(await after(steps)).toBe(status);
       });
     });
 
+  test('one late, one away, one excused: held, whoever is reported last', async () => {
+    await rolledBack(async (tx) => {
+      const after = await group(tx, 3);
+      const reports: Step[] = [
+        [0, 'late'],
+        [1, 'absent'],
+        [2, 'excused'],
+      ];
+      for (const steps of everyOrder(reports))
+        expect(await after(steps), JSON.stringify(steps)).toBe('completed');
+    });
+  });
+
+  test('the line of the history names who sent the report that settled the lesson', async () => {
+    await rolledBack(async (tx) => {
+      const lesson = await reportedGroup(tx, 2);
+      const actor = await userId(tx, USERS.teacher.email);
+      await submitReport(tx, { lesson, of: 1, attendance: 'late', actor });
+      const lines = await tx`select actor_id, action, before, after from public.audit_log
+        where entity = 'lessons' and entity_id = ${lesson.id}`;
+      const after = { status: 'completed', via: 'report', report_id: lesson.reports[1]?.id };
+      expect([...lines]).toEqual([
+        { actor_id: actor, action: 'status_change', before: { status: 'scheduled' }, after },
+      ]);
+    });
+  });
+
   for (const [i, first] of ALL.entries())
     test(`${first} and any other: one answer in every order`, async () => {
       await rolledBack(async (tx) => {
-        const after = await groupOfTwo(tx);
+        const after = await group(tx);
         for (const second of ALL.slice(i))
           for (const steps of everyWay(first, second))
             expect(await after(steps), JSON.stringify(steps)).toBe(SETTLED[first]);

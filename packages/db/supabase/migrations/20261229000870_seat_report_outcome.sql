@@ -2,9 +2,11 @@
 -- the outcome from every student's attendance, and there a student without one counts for nothing:
 -- right for siblings, who all get the outcome of the first report, wrong for a group, where nobody
 -- is marked for the others. For a lesson not counted on the package (no rule = it is):
---   while a child has no attendance yet, one who came, on time or late, is enough for «held», and
---     the others being away says nothing: the lesson stays as it is, open or settled by its room;
---   once every child has one, the lesson follows them, open or not, as it does for siblings.
+--   one child who came, on time or late, is enough for «held», now or once all have a report: the
+--     teacher taught the group, so its pay never hangs on payout_count_late;
+--   while nobody came and a child has no attendance yet, the lesson stays as it is, open or settled
+--     by its room;
+--   once every child has one and nobody came, the lesson follows them, open or not.
 -- So the outcome does not depend on whose report comes first, nor on whether the room was read
 -- before the reports. A cancelled or moved lesson is refused above, so an open one is all it closes.
 -- With no seat rule in the database every submit writes what it wrote before.
@@ -75,8 +77,8 @@ begin
      where l.id = v_before.lesson_id and r.counted_on <> 'package');
   select case
            when bool_or(ls.attendance = 'on_time') then 'completed'
-           when not v_on_package and bool_or(ls.attendance is null) then
-             case when bool_or(ls.attendance = 'late') then 'completed' end
+           when not v_on_package and bool_or(ls.attendance = 'late') then 'completed'
+           when not v_on_package and bool_or(ls.attendance is null) then null
            when bool_or(ls.attendance = 'late') then 'late'
            when bool_or(ls.attendance = 'absent') then 'no_show'
            when bool_or(ls.attendance = 'excused') then 'excused'

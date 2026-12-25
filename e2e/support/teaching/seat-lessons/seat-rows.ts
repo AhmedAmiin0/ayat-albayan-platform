@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { countedOnSchema } from '@ab/schedule';
 import type { Tx } from '../../core/rls';
 import type { SeatRule, SeatRuleInput } from './seat-rows.types';
 
@@ -27,13 +28,13 @@ export const IN_A_GROUP = `select ls.student_id from public.lesson_students ls
 
 /** An active daily rule at 17:00 from last month on, counted on a seat. */
 export async function seatRule(tx: Tx, input: SeatRuleInput): Promise<SeatRule> {
-  const series = randomUUID();
-  const rule = { ...dailyAt17(), ...input };
+  const { series = randomUUID(), ...rule } = { ...dailyAt17(), ...input };
   const [r] = await tx<{ id: string }[]>`insert into public.schedule_rules
     (teacher_id, duration_min, start_time_local, tz, byday, starts_on, ends_on, counted_on,
      series_id, series_title, pay_fixed_minor, pay_head_minor)
     values (${rule.teacher}, 45, ${rule.time}, ${rule.tz}, ${rule.byday}, ${rule.startsOn},
-            ${rule.endsOn}, 'seat', ${series}, 'دورة التجويد', ${rule.payFixed}, ${rule.payHead})
+            ${rule.endsOn}, ${countedOnSchema.enum.seat}, ${series}, 'دورة التجويد',
+            ${rule.payFixed}, ${rule.payHead})
     returning id`;
   if (!r) throw new Error('seat rule not written');
   return { id: r.id, series };

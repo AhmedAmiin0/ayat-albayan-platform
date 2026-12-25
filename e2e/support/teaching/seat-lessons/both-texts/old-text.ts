@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Tx } from '../../core/rls';
+import type { Tx } from '../../../core/rls';
+import type { ChangedName } from './old-text.types';
 
 // The functions a seat rule changed, in the text they had before: read from the migration that
 // wrote them last, so the specs hold today's rows against it without a copy that can go stale.
 
-const MIGRATIONS = join(import.meta.dirname, '../../../../packages/db/supabase/migrations');
+const MIGRATIONS = join(import.meta.dirname, '../../../../../packages/db/supabase/migrations');
 
 const WRITTEN_IN = {
   lesson_students_instant_not_chargeable: '20261001000192_instant_never_chargeable.sql',
@@ -17,9 +18,7 @@ const WRITTEN_IN = {
   v_lesson_sequence: '20261001000071_lessons.sql',
   sync_teacher_earning: '20261005000200_teacher_pay_rule.sql',
   submit_report: '20261001000167_report_program.sql',
-} as const;
-
-export type ChangedName = keyof typeof WRITTEN_IN;
+} as const satisfies Record<ChangedName, string>;
 
 function textOf(name: ChangedName): string {
   const sql = readFileSync(join(MIGRATIONS, WRITTEN_IN[name]), 'utf8');
