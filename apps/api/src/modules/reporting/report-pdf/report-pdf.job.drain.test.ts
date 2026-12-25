@@ -49,7 +49,8 @@ function world(size: number, rules: FakePolicyInput = {}) {
     publisher,
     job,
     count,
-    turns: () => queries.pendingIds.mock.calls.length,
+    /** Every run starts with hasWork(), so one that finds nothing left counts too. */
+    turns: () => queries.hasWork.mock.calls.length,
   };
 }
 
@@ -121,7 +122,7 @@ describe('ReportPdfJob — turn after turn until no report waits', () => {
     expect(w.turns()).toBe(3);
   });
 
-  it('every paper fails: one turn only, so an outage never fails the whole queue', async () => {
+  it('every paper fails: the turn starts no next one, that is left to the timer', async () => {
     const w = world(45);
     w.publisher.publish.mockRejectedValue(new Error('chromium missing'));
     await w.job.kick();

@@ -3,7 +3,10 @@ import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 import type { GivenUpEvent } from './given-up.types';
 
-/** Enough to name the kinds of two days; past it the newest win. */
+/**
+ * Enough to name the kinds of two days. Past it the newest win: a flood of one kind between two
+ * looks can leave an older kind without a bell.
+ */
 const LIMIT = 200;
 
 @Injectable()
