@@ -10,7 +10,7 @@ export const stateStyle = (state: BroadcastState) => BROADCAST_STATE_STYLE[state
 export const outcomeSegments = (counts: Partial<Record<BroadcastOutcome, number>>) =>
   broadcastOutcomeParts(counts, (key) => t.crm.campaigns.outcomes[key]);
 
-/** «سيصل إلى {n} · ويُستبعد {m}». */
+/** The reach line (reaches n, leaves out m). */
 export const reachText = (total: number, leftOut: Partial<Record<string, number>>): string =>
   t.crm.campaigns.reach
     .replace('{n}', String(total))

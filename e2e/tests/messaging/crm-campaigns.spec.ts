@@ -2,7 +2,7 @@ import { ar, expect, test } from '../../support/core/fixtures';
 import { setSetting } from '../../support/core/messages';
 
 // docs/77-crm-campaigns-plan Task 9: with crm_broadcasts_enabled off the page answers «not found»
-// and nothing of «الحملات» shows; on, an admin opens a new draft on its first step. Sending is
+// and nothing of Campaigns shows; on, an admin opens a new draft on its first step. Sending is
 // proved in crm-broadcast.sql.spec.ts and the api's own tests.
 
 const C = ar.crm.campaigns;

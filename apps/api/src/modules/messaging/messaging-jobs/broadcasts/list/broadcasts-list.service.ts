@@ -1,10 +1,10 @@
 import {
-  academyDayStart,
   broadcastAudienceSchema,
   type BroadcastCreate,
   type BroadcastList,
   type BroadcastState,
 } from '@ab/shared';
+import { academyDayStart } from '@ab/time';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
@@ -31,7 +31,7 @@ interface ListInput {
   cursor?: string;
 }
 
-/** The campaigns list, «اليوم» and new drafts (docs/77-crm-campaigns-plan, Routes). */
+/** The campaigns list, the today line and new drafts (docs/77-crm-campaigns-plan, Routes). */
 @Injectable()
 export class BroadcastsListService {
   constructor(
@@ -87,7 +87,7 @@ export class BroadcastsListService {
     return { id: await this.repo.create({ by, write }) };
   }
 
-  /** «تكرار»: the same message and audience, as a new draft. */
+  /** Copy: the same message and audience, as a new draft. */
   private async copy(by: string, id: string): Promise<string> {
     const source = await this.repo.one(id);
     if (source === null) throw notFound('broadcast_not_found');

@@ -75,7 +75,7 @@ export class CrmBroadcastReadsRepo {
     }));
   }
 
-  /** The running campaigns' senders and caps, for «اليوم». */
+  /** The running campaigns' senders and caps, for the today line. */
   async running(): Promise<{ sender_key: string | null; day_cap: number }[]> {
     return rows(
       await this.db

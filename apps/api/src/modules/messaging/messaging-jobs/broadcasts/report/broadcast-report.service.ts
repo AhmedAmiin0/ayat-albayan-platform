@@ -2,11 +2,11 @@ import {
   broadcastOutcomeOf,
   broadcastOutcomeSchema,
   broadcastPersonSchema,
-  messageStatusSchema,
   peopleStateSchema,
   type BroadcastOutcome,
   type BroadcastPeoplePage,
 } from '@ab/shared';
+import { messageStatusSchema } from '@ab/catalog';
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import type { AuthUser } from '@/common/auth/verify-token';

@@ -4,7 +4,7 @@ const all = ['crm', 'broadcasts'] as const;
 const lists = [...all, 'list'] as const;
 
 /**
- * THE key factory of «الحملات»: every read under one root, the lists under one, and a
+ * THE key factory of Campaigns: every read under one root, the lists under one, and a
  * campaign's own reads (its detail, review and people) under its id, so one event names them.
  */
 export const crmBroadcastsKeys = {

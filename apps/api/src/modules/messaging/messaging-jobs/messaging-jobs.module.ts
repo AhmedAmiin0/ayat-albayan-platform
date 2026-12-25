@@ -13,7 +13,7 @@ import { OptOutsModule } from './opt-outs';
  * receipts check. The jobs only queue; the WhatsApp sender owns the gate, expiry and retries.
  * The family app's pushes (docs/50 §5 item 6): lesson_starting and report_sent. The attendance
  * ask and rings before a lesson (docs/76). The update push when an app's lowest build is raised.
- * The marketing stop list every marketing sender asks. «الحملات» (docs/77-crm-campaigns-plan).
+ * The marketing stop list every marketing sender asks. Campaigns (docs/77-crm-campaigns-plan).
  */
 @Module({
   imports: [

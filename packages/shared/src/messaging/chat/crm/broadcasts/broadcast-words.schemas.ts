@@ -44,7 +44,7 @@ export const BROADCAST_OUTCOMES = [
 export const broadcastOutcomeSchema = z.enum(BROADCAST_OUTCOMES);
 export type BroadcastOutcome = z.infer<typeof broadcastOutcomeSchema>;
 
-/** Why the job held a running campaign (rule 10); a person presses «متابعة». */
+/** Why the job held a running campaign (rule 10); a person presses Resume. */
 export const HOLD_REASONS = [
   'fail_rate',
   'spam_limit',

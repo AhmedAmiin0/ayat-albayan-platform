@@ -5,7 +5,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { forbidden } from '@/common/http/errors';
 
 /**
- * Who may use «الحملات» (docs/77-crm-campaigns-plan rule 15). The route holds broadcast.send and
+ * Who may use Campaigns (docs/77-crm-campaigns-plan rule 15). The route holds broadcast.send and
  * the section switch; here the admin base role, as the contacts check theirs. SQL checks both
  * again (crm_broadcast_may). Names and numbers also need inbox.read: an admin base reads every
  * chat, so inbox.read alone decides (crm_broadcast_sees).

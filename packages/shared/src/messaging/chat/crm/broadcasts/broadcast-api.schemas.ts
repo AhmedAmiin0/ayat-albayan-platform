@@ -38,7 +38,7 @@ export const broadcastRowSchema = z.object({
 });
 export type BroadcastRow = z.infer<typeof broadcastRowSchema>;
 
-/** «اليوم»: campaign rows today on the sending numbers, the cap and the room left. */
+/** The today line: campaign rows today on the sending numbers, the cap and the room left. */
 export const broadcastTodaySchema = z.object({ rows: count, cap: count, room: z.int() });
 
 export const broadcastListSchema = z.object({

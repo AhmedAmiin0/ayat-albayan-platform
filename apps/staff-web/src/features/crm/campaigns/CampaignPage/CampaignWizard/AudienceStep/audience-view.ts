@@ -11,7 +11,7 @@ export const picksOf = (s: Shown) => ({
   view: s.kind === 'view' ? s.view_id : null,
 });
 
-/** «{n} شخصًا محددًا» for a draft made from picked people. */
+/** The picked-people line for a draft made from picked people. */
 export const pickedText = (s: Shown): string | null =>
   s.kind === 'people'
     ? t.crm.campaigns.audience.picked.replace('{n}', String(s.contact_ids.length))

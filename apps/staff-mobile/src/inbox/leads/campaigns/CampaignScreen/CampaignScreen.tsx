@@ -1,37 +1,16 @@
-import {
-  ErrorState,
-  InsetGroup,
-  ListRow,
-  Notice,
-  Screen,
-  SkeletonCard,
-  StatusChip,
-  t,
-} from '@ab/mobile-kit';
+import { InsetGroup, ListRow, Notice, Screen, StatusChip } from '@ab/mobile-kit';
+import { CampaignsOff } from '@/inbox/leads/campaigns/CampaignsOff';
 import { BackHeader } from '@/inbox/leads/crm/contacts/parts/BackHeader';
-import { OffScreen } from '@/inbox/leads/crm/contacts/parts/OffScreen';
+import { CampaignLoading } from './CampaignLoading';
 import { CampaignMenu } from './CampaignMenu';
 import { useCampaignScreen } from './use-campaign-screen';
 
 /** The BroadcastPhoneReport board: state, hold reason, results; the moves in the «⋯» sheet. */
 export function CampaignScreen() {
   const s = useCampaignScreen();
-  if (!s.read) {
-    return (
-      <OffScreen title={t.crm.campaigns.title} message={t.crm.campaigns.off} onBack={s.back} />
-    );
-  }
+  if (!s.read) return <CampaignsOff onBack={s.back} />;
   if (!s.view || !s.detail.data) {
-    return (
-      <Screen>
-        <BackHeader title={t.crm.campaigns.title} onBack={s.back} />
-        {s.detail.isError ? (
-          <ErrorState message={t.crm.campaigns.errors.load} onRetry={s.retry} />
-        ) : (
-          <SkeletonCard />
-        )}
-      </Screen>
-    );
+    return <CampaignLoading failed={s.detail.isError} onBack={s.back} onRetry={s.retry} />;
   }
   return (
     <Screen scroll>

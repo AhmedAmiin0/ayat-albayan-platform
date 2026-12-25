@@ -6,7 +6,7 @@ import { BulkResult } from './BulkResult';
 import { MergeDialog } from './MergeDialog';
 import { useBulkBar } from './use-bulk-bar';
 
-/** Only actions whose key the viewer holds; «حملة» needs the campaigns section and its key. */
+/** Only actions whose key the viewer holds; Campaign needs the campaigns section and its key. */
 export function BulkBar(props: BulkBarProps) {
   const v = useBulkBar(props);
   if (!v.shown) return null;

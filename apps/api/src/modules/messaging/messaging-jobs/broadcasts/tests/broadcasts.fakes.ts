@@ -16,17 +16,22 @@ import {
   CrmBroadcastReadsRepo,
   CrmBroadcastsRepo,
 } from '@/modules/messaging/messaging-jobs/broadcasts/store';
+import { z } from 'zod';
 import { broadcastMocks, type BroadcastMocks } from './broadcasts.mocks';
 
-const user = (id: string, role: AuthUser['role']): AuthUser => ({ id, email: null, role });
+const user = (n: number, role: AuthUser['role']): AuthUser => ({
+  id: `a0000000-0000-4000-8000-00000000000${n}`,
+  email: null,
+  role,
+});
 export const USERS = {
-  admin: user('a0000000-0000-4000-8000-000000000001', 'admin'),
-  sales: user('a0000000-0000-4000-8000-000000000002', 'sales'),
-  teacher: user('a0000000-0000-4000-8000-000000000003', 'teacher'),
-  assistant: user('a0000000-0000-4000-8000-000000000004', 'assistant'),
-  guardian: user('a0000000-0000-4000-8000-000000000006', 'guardian'),
-  student: user('a0000000-0000-4000-8000-000000000008', 'student'),
-  custom: user('a0000000-0000-4000-8000-000000000007', 'admin'),
+  admin: user(1, 'admin'),
+  sales: user(2, 'sales'),
+  teacher: user(3, 'teacher'),
+  assistant: user(4, 'assistant'),
+  guardian: user(6, 'guardian'),
+  student: user(8, 'student'),
+  custom: user(7, 'admin'),
 } as const;
 type Token = keyof typeof USERS;
 
@@ -35,10 +40,20 @@ export const switchOn = (m: BroadcastMocks, on: boolean): void => {
   m.settings.all.mockResolvedValue({ ...SETTING_DEFAULTS, crm_broadcasts_enabled: on });
 };
 
-const verify = async (token: string): Promise<AuthUser> => {
-  const found = Object.entries(USERS).find(([name]) => name === token);
-  if (!found) throw new Error('bad token');
-  return found[1];
+const tokenSchema = z.enum([
+  'admin',
+  'sales',
+  'teacher',
+  'assistant',
+  'guardian',
+  'student',
+  'custom',
+]);
+
+/** A test token is a user's name; anything else is refused as a bad token. */
+const verify = (token: string): Promise<AuthUser> => {
+  const name = tokenSchema.safeParse(token);
+  return name.success ? Promise.resolve(USERS[name.data]) : Promise.reject(new Error('bad token'));
 };
 
 interface CallInput {
@@ -49,6 +64,13 @@ interface CallInput {
 }
 
 /** `keys` overrides a user's permissions (a custom admin-based role). */
+/** One request as Fastify injects it, signed in as `token` (admin by default). */
+const injectOf = ({ token = 'admin', body, ...route }: CallInput) => ({
+  ...route,
+  headers: { authorization: `Bearer ${token}` },
+  ...(body === undefined ? {} : { payload: body }),
+});
+
 export async function broadcastsApp() {
   const m = broadcastMocks();
   const keys = new Map<string, readonly Permission[]>();
@@ -74,12 +96,7 @@ export async function broadcastsApp() {
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
-  const call = ({ token = 'admin', body, ...route }: CallInput) =>
-    app.inject({
-      ...route,
-      headers: { authorization: `Bearer ${token}` },
-      ...(body === undefined ? {} : { payload: body }),
-    });
+  const call = (input: CallInput) => app.inject(injectOf(input));
   return { ...m, app, call, keys };
 }
 export type BroadcastsApp = Awaited<ReturnType<typeof broadcastsApp>>;

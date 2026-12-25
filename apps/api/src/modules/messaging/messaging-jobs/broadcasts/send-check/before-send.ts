@@ -1,4 +1,5 @@
-import { broadcastStateSchema, restEndsAt, type StopReason } from '@ab/shared';
+import { broadcastStateSchema, type StopReason } from '@ab/shared';
+import { restEndsAt } from '@ab/time';
 import { z } from 'zod';
 import type { BeforeSendVerdict } from '@/modules/messaging/whatsapp';
 import type { SendCheck } from './send-check.schemas';

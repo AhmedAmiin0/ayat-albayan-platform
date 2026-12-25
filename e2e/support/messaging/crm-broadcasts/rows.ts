@@ -4,11 +4,11 @@ import { contactIdOf, guardian, lead } from '../crm-contacts/rows';
 // SQL helpers for the campaigns specs (docs/77-crm-campaigns-plan, migrations 20270102000100-
 // 160), called with the service role's rights. Phones are invented.
 
-export const SENDER_PHONE = '+966500072900';
-export const TEMPLATE = 'e2e_campaign_offer';
+const SENDER_PHONE = '+966500072900';
+const TEMPLATE = 'e2e_campaign_offer';
 
 /** A zone whose wall clock reads about noon now, so rest hours never decide a spec. */
-export async function noonZone(tx: Tx): Promise<string> {
+async function noonZone(tx: Tx): Promise<string> {
   const [z] = await tx<{ zone: string }[]>`select 'Etc/GMT' || case
       when h > 0 then '-' || h else '+' || abs(h) end as zone
     from (select (12 - extract(hour from now() at time zone 'UTC'))::int as raw) r,

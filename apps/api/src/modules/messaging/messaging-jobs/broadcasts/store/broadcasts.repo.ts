@@ -4,7 +4,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { maybe, one, rows } from '@/common/db/errors';
 import type { BroadcastDraftWrite, BroadcastPageInput, BroadcastRecord } from './store.types';
 
-export const BROADCAST_COLUMNS =
+const BROADCAST_COLUMNS =
   'id, name, state, wait_reason, held_reason, sender_key, template_key, params, audience, ' +
   'starts_at, started_at, finished_at, per_minute, day_cap, people_total, left_out, ' +
   'tests_sent, last_test_at, copy_of, version, created_at';

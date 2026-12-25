@@ -6,7 +6,7 @@ import { BroadcastRunModule } from './run';
 import { BroadcastSendCheckModule } from './send-check';
 
 /**
- * «الحملات» (docs/77-crm-campaigns-plan Tasks 4, 5): every route behind @CrmSection('broadcasts')
+ * Campaigns (docs/77-crm-campaigns-plan Tasks 4, 5): every route behind @CrmSection('broadcasts')
  * (404 crm_section_off while crm_broadcasts_enabled is off), broadcast.send and the admin base.
  */
 @Module({

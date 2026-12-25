@@ -1,4 +1,4 @@
-import { academyDayStart } from '@ab/shared';
+import { academyDayStart } from '@ab/time';
 import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { ar } from '@/common/infra/i18n/server-text';

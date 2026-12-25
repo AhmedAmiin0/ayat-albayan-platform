@@ -11,7 +11,7 @@ import {
 import { CampaignsTable } from './CampaignsTable';
 import { useCampaignsPage } from './use-campaigns-page';
 
-/** One table and one scroll area (the BroadcastList board); a tab per state, «اليوم» above. */
+/** One table and one scroll area (the BroadcastList board), a tab per state, today above. */
 export function CampaignsPage() {
   const v = useCampaignsPage();
   if (!v.readable) return <FormAlert>{t.common.notFound}</FormAlert>;

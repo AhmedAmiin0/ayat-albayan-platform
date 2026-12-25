@@ -1,6 +1,6 @@
 import { EmptyState, ErrorState, LazyList, Screen, SkeletonCard, t } from '@ab/mobile-kit';
 import { BackHeader } from '@/inbox/leads/crm/contacts/parts/BackHeader';
-import { OffScreen } from '@/inbox/leads/crm/contacts/parts/OffScreen';
+import { CampaignsOff } from '@/inbox/leads/campaigns/CampaignsOff';
 import { CampaignCard } from './CampaignCard';
 import { campaignKey } from './campaigns-screen.helpers';
 import { useCampaignsScreen } from './use-campaigns-screen';
@@ -8,11 +8,7 @@ import { useCampaignsScreen } from './use-campaigns-screen';
 /** The BroadcastPhoneList board: one virtualised list of campaigns, newest first. */
 export function CampaignsScreen() {
   const s = useCampaignsScreen();
-  if (!s.read) {
-    return (
-      <OffScreen title={t.crm.campaigns.title} message={t.crm.campaigns.off} onBack={s.back} />
-    );
-  }
+  if (!s.read) return <CampaignsOff onBack={s.back} />;
   return (
     <Screen list>
       <BackHeader title={t.crm.campaigns.title} onBack={s.back} />

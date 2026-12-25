@@ -16,7 +16,7 @@ const TABS: readonly CampaignsTab[] = ['all', 'draft', 'running', 'done'];
 
 const filterOf = (tab: CampaignsTab) => (tab === 'all' ? {} : { state: tab });
 
-/** «اليوم: {rows} من {cap} · المتاح {room}», once the first page has answered. */
+/** The today line (rows of cap, room left), once the first page has answered. */
 function todayLine(today: BroadcastList['today'] | undefined): string | null {
   if (!today) return null;
   return t.crm.campaigns.today
@@ -25,7 +25,7 @@ function todayLine(today: BroadcastList['today'] | undefined): string | null {
     .replace('{room}', String(today.room));
 }
 
-/** The list: its tab, its pages, «اليوم» and a new draft. */
+/** The list: its tab, its pages, the today line and a new draft. */
 export function useCampaignsPage() {
   const { can } = usePermissions();
   const readable = useCampaignsOn() && can('broadcast.send');

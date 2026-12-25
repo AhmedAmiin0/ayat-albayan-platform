@@ -2,7 +2,7 @@ import { crmBroadcastRoutes as routes } from '@ab/shared';
 import type { Call } from '../../../../core/http';
 import type { CrmBroadcastsCalls } from './crm-broadcasts-api.types';
 
-/** «الحملات»'s routes (docs/77-crm-campaigns-plan Task 6) on one api client. */
+/** The campaigns routes (docs/77-crm-campaigns-plan Task 6) on one api client. */
 export function crmBroadcastsCalls(call: Call): CrmBroadcastsCalls {
   return {
     list: (query) => call({ route: routes.list, query }),

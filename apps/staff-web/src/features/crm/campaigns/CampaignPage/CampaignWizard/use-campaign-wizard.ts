@@ -15,7 +15,7 @@ const draftOf = ({ campaign: c }: CampaignWizardProps): CampaignDraft => ({
   day_cap: c.day_cap,
 });
 
-/** The three steps: each «التالي» saves the draft at its version; the review reads it back. */
+/** The three steps: each Next saves the draft at its version; the review reads it back. */
 export function useCampaignWizard(props: CampaignWizardProps) {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(() => draftOf(props));

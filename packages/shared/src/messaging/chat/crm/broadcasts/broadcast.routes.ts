@@ -23,7 +23,7 @@ import {
 const BASE = '/crm/broadcasts';
 const send = { permissions: ['broadcast.send'], tags: ['broadcasts'] } as const;
 
-/** «الحملات» (docs/77-crm-campaigns-plan, Routes): 404 while the section is off. */
+/** Campaigns (docs/77-crm-campaigns-plan, Routes): 404 while the section is off. */
 export const crmBroadcastRoutes = {
   list: defineRoute({
     ...send,

@@ -6,7 +6,7 @@ import { pathKey } from '@ab/mobile-kit';
 import type { MockCall } from '@ab/testing/mock-call';
 import { createTestQueryClient, seedPublicConfig } from '@/test/query';
 
-export const ME = 'a1000000-0000-4000-8000-0000000000ab';
+const ME = 'a1000000-0000-4000-8000-0000000000ab';
 
 interface Signed {
   on?: boolean;

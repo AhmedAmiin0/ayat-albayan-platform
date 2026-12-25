@@ -27,7 +27,7 @@ export interface BroadcastMoved {
   version: number;
 }
 
-/** «الحملات»'s routes on one api client. */
+/** The campaigns routes on one api client. */
 export interface CrmBroadcastsCalls {
   list: (q: BroadcastListFilter & { cursor?: string }) => Promise<BroadcastList>;
   create: (body: BroadcastCreate) => Promise<{ id: string }>;
@@ -77,7 +77,7 @@ export interface BroadcastErrorWords {
   estimateChanged: string;
 }
 
-/** The writes of «الحملات» (crmBroadcastsMutations). */
+/** The writes of Campaigns (crmBroadcastsMutations). */
 export interface CrmBroadcastsMutations {
   create: BroadcastMutation<BroadcastCreate, { id: string }>;
   patch: BroadcastMutation<BroadcastAsk<BroadcastDraftPatch>, BroadcastDetail>;

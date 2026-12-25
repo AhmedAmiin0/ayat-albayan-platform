@@ -5,7 +5,7 @@ import { vi } from 'vitest';
 export const B1 = 'b7100000-0000-4000-8000-000000000001';
 export const SENDER = 'b7100000-0000-4000-8000-000000000002';
 export const TAG = 'b7100000-0000-4000-8000-000000000003';
-export const AT = '2027-01-02T08:00:00.000Z';
+const AT = '2027-01-02T08:00:00.000Z';
 
 export const draftRecord = (over: Record<string, unknown> = {}) => ({
   id: B1,
