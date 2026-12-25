@@ -41,7 +41,8 @@ export type ScheduleChange =
   | (Actor & Kept)
   /** The student's lessons the pause took (cancelled, or left in a group). */
   | (Actor & Pause & { kind: 'course_paused'; lessonIds: readonly string[] })
-  | (Actor & Pause & { kind: 'course_resumed' });
+  /** Of those, the ones that are back; lessons booked anew are not among them. */
+  | (Actor & Pause & { kind: 'course_resumed'; lessonIds: readonly string[] });
 
 /** What a leave made of a lesson (docs/81 §5.7): nobody may read «moved» in it. */
 export type LeaveLessonChange = (Actor & Moved & { standInFrom: string }) | (Actor & Kept);

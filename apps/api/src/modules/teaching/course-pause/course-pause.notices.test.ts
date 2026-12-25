@@ -44,23 +44,39 @@ describe('CoursePauseService: the teacher and the family hear a pause or a resum
 
   it('extending a pause tells nobody', async () => {
     const { m, svc } = service();
-    await svc.setUntil({ studentId: STUDENT, body: { untilDate: '2026-12-01' }, actor: { id: 'u1' } });
+    await svc.setUntil({
+      studentId: STUDENT,
+      body: { untilDate: '2026-12-01' },
+      actor: { id: 'u1' },
+    });
     expect([m.follow.paused.mock.calls.length, m.follow.resumed.mock.calls.length]).toEqual([0, 0]);
   });
 });
 
 describe('CoursePauseFollowUps.paused / resumed → LessonEvents.scheduleChanged', () => {
-  it('a pause names the lessons it took (cancelled and left); a resume its pause', async () => {
+  it('a pause names the lessons it took (cancelled and left), a resume those it gave back', async () => {
     const events = new LessonEvents();
     const seen: ScheduleChange[] = [];
     events.onScheduleChange(async (c) => void seen.push(c));
     const back = {} as CoursePauseLessonsBack;
     const follow = new CoursePauseFollowUps(back, {} as never, {} as never, events);
     await follow.paused(rpcOut({ cancelled: ['l1'], left: ['g1'] }), 'u1');
-    await follow.resumed(rpcOut(), null);
+    await follow.resumed(rpcOut({ reopened: ['l1'], rejoined: ['g1'] }), null);
     expect(seen).toEqual([
-      { kind: 'course_paused', pauseId: PAUSE, studentId: STUDENT, lessonIds: ['l1', 'g1'], actorId: 'u1' },
-      { kind: 'course_resumed', pauseId: PAUSE, studentId: STUDENT, actorId: null },
+      {
+        kind: 'course_paused',
+        pauseId: PAUSE,
+        studentId: STUDENT,
+        lessonIds: ['l1', 'g1'],
+        actorId: 'u1',
+      },
+      {
+        kind: 'course_resumed',
+        pauseId: PAUSE,
+        studentId: STUDENT,
+        lessonIds: ['l1', 'g1'],
+        actorId: null,
+      },
     ]);
     expect(vi.isMockFunction(events.scheduleChanged)).toBe(false);
   });

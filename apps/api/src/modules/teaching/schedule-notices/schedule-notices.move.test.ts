@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
-import { FROM, harness, NOW } from './schedule-notices.fakes';
+import { FROM, harness, NOW, RESUMED } from './schedule-notices.fakes';
 
 // A move's family WhatsApp follows FamilyMoveNotice's choice (one family message per move); the
 // teacher's lesson_rescheduled goes either way, under its own gate.
@@ -54,14 +54,14 @@ describe('ScheduleNotices: a resume names the RESUMED course', () => {
   it('the first lesson back is read on the rules the pause held', async () => {
     const h = harness();
     h.repo.pauseRules.mockResolvedValue(['R1', 'G9']);
-    await h.notices.handle({ kind: 'course_resumed', pauseId: 'P1', studentId: 'S1', actorId: null }, NOW);
+    await h.notices.handle(RESUMED, NOW);
     expect(h.repo.lessonsBack).toHaveBeenCalledWith({ studentId: 'S1', ruleIds: ['R1', 'G9'], after: NOW });
   });
 
   it('no lesson back on those rules (another course runs on): nobody is told', async () => {
     const h = harness();
     h.repo.pauseRules.mockResolvedValue([]);
-    await h.notices.handle({ kind: 'course_resumed', pauseId: 'P1', studentId: 'S1', actorId: null }, NOW);
+    await h.notices.handle(RESUMED, NOW);
     expect(h.repo.queue).not.toHaveBeenCalled();
     expect(h.push.notifyProfiles).not.toHaveBeenCalled();
   });

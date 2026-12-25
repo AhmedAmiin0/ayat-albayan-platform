@@ -20,6 +20,14 @@ export const AT = new Date('2026-11-02T08:00:00Z');
 /** Sunday 1 November 15:00 UTC: 18:00 in Riyadh. */
 export const FROM = new Date('2026-11-01T15:00:00Z');
 
+export const RESUMED = {
+  kind: 'course_resumed',
+  pauseId: 'P1',
+  studentId: 'S1',
+  actorId: null,
+  lessonIds: ['n1'],
+} as const;
+
 export const teacher = (over: Partial<NoticeTeacher> = {}): NoticeTeacher => ({
   id: 'T1',
   profile_id: 'pT1',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import type { TakenLessonRow } from './notice.build';
-import { FROM, harness, lessonRow, NOW, teacher } from './schedule-notices.fakes';
+import { FROM, harness, lessonRow, NOW, RESUMED, teacher } from './schedule-notices.fakes';
 
 const CANCEL: ScheduleChange = { kind: 'lesson_cancelled', lessonId: 'L1', actorId: 'pADMIN' };
 
@@ -72,7 +72,7 @@ describe('ScheduleNotices: idempotent, one notice per pause', () => {
   it('a resume names the first lesson back, read after the lessons are booked again', async () => {
     const h = harness();
     h.repo.lessonsBack.mockResolvedValue([{ id: 'n1', starts_at: '2026-11-03T08:00:00Z', teacher: teacher() }]);
-    await h.notices.handle({ kind: 'course_resumed', pauseId: 'P1', studentId: 'S1', actorId: null }, NOW);
+    await h.notices.handle(RESUMED, NOW);
     expect(h.repo.pauseRules).toHaveBeenCalledWith('P1');
     expect(h.repo.lessonsBack).toHaveBeenCalledWith({ studentId: 'S1', ruleIds: ['R1'], after: NOW });
     expect(h.queued()).toEqual(['course_resumed:P1:t:T1', 'course_resumed:P1:g:G1']);
