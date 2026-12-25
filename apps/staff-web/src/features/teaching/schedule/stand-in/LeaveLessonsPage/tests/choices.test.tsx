@@ -4,6 +4,7 @@ import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import {
+  ADAM,
   HALA,
   LAYAN,
   MARYAM,
@@ -65,10 +66,12 @@ describe('choosing for each lesson', () => {
     expect(buttonIn(row, W.pickTeacher)).toBeTruthy();
   });
 
-  it('a stand-in waits until the family has its answer', async () => {
+  it('a stand-in waits until the family has its answer, and the asked time stays', async () => {
     openLeave(mockApi, [LAYAN]);
     const row = await choose(LAYAN, 'stand_in');
-    expect(within(row).getByText(S.errors.proposal_pending)).toBeTruthy();
+    expect(row.textContent).toContain(W.asked.replace('{when}', 'الأربعاء 20 يناير 7:00 م'));
+    expect(within(row).queryByText(S.errors.proposal_pending)).toBeNull();
+    expect(within(row).getByText(W.missing.answer)).toBeTruthy();
     expect(buttonIn(row, W.answerAsked)).toBeTruthy();
     expect(saveButton()).toHaveProperty('disabled', true);
   });
@@ -78,6 +81,13 @@ describe('choosing for each lesson', () => {
     await rowOf(HALA);
     expect(saveButton()).toHaveProperty('disabled', true);
     expect(screen.getByText(W.noneReady)).toBeTruthy();
+  });
+
+  it('only a lesson that has begun is left: the bar asks for no choice its row lacks', async () => {
+    openLeave(mockApi, [ADAM]);
+    await rowOf(ADAM);
+    const line = screen.getByText(/لا يوجد قرار جاهز للحفظ/).textContent;
+    expect(line).not.toMatch(/بديل|موعد/);
   });
 
   it('reads out what the family will read', async () => {

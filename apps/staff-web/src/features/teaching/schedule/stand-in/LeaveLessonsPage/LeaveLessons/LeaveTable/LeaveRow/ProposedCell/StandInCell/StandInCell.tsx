@@ -1,6 +1,7 @@
 import { t } from '@ab/web-kit';
 import { reasonText } from '@/features/teaching/schedule/stand-in/decisions';
 import type { CellProps } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/LeaveTable/LeaveRow/LeaveRow.types';
+import { AskedLine } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/LeaveTable/LeaveRow/ProposedCell/AskedLine';
 import { PersonLine } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/LeaveTable/LeaveRow/ProposedCell/PersonLine';
 import { TimeButton } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/LeaveTable/LeaveRow/ProposedCell/TimeButton';
 import { TeacherButton } from './TeacherButton';
@@ -11,7 +12,7 @@ export function StandInCell(props: CellProps) {
   if (row.asked_time !== null) {
     return (
       <div className="grid justify-items-start gap-1">
-        <p className="text-ink-2">{t.hr.standIn.errors.proposal_pending}</p>
+        <AskedLine at={row.asked_time} clock={props.clock} />
         <TimeButton {...props} />
       </div>
     );
