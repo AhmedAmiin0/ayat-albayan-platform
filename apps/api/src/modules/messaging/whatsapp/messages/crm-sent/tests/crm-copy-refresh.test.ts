@@ -63,7 +63,8 @@ describe('two crm lines', () => {
     const down = new WaError('down', { code: null, status: 500 });
     const first = client(true, vi.fn(async () => Promise.reject(down)));
     const c = copies();
-    await expect(new CrmCopyRefresh(verifier(first, c, client(true))).runOnce(NOW)).resolves.toEqual([]);
+    const job = new CrmCopyRefresh(verifier(first, c, client(true)));
+    await expect(job.runOnce(NOW)).resolves.toEqual([]);
     expect(c.save).toHaveBeenCalledTimes(1);
   });
 });
