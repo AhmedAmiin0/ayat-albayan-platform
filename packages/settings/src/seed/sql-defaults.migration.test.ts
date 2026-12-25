@@ -39,6 +39,7 @@ const PINS: Pin[] = [
   })),
   { fn: 'public.v_student_list', key: 'renewal_alert_remaining', re: /where key = 'renewal_alert_remaining'\), (\d+)\)/, parse: Number },
   { fn: 'public.set_assistant_terms', key: 'academy_timezone', re: /s\.key = 'academy_timezone'\), '([^']+)'\)/, parse: String },
+  { fn: 'public.crm_safe_zone', key: 'academy_timezone', re: /s\.key = 'academy_timezone'\),\s+'([^']+)'\)/, parse: String },
   { fn: 'public.google_sync_on', key: 'google_sync_enabled', re: /s\.key = 'google_sync_enabled'\), (true|false)\)/, parse: bool },
   {
     fn: 'public.google_sync_window_days',
