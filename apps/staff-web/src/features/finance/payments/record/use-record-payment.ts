@@ -1,4 +1,5 @@
-import { useMoneySave } from '@ab/client-core';
+import type { PaymentKind } from '@ab/catalog';
+import { forgetMoneySaves, useMoneySave } from '@ab/client-core';
 import { paymentCreateSchema, type PaymentView } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
@@ -7,6 +8,10 @@ import { useUploadOnce } from '@/features/finance/payments/attachments/attachmen
 import type { PaymentInput, PaymentTarget } from './RecordPaymentDialog.types';
 
 type Upload = (file: File) => Promise<string>;
+
+const TAKES_BACK: Record<PaymentKind, PaymentKind> = { payment: 'refund', refund: 'payment' };
+
+const targetOf = (kind: PaymentKind, { id }: { id: string }) => `${kind} ${id}`;
 
 /** The stored paths of the files that go with the payment, uploaded one after another. */
 async function storedFiles({ form, file, attachments }: PaymentInput, upload: Upload) {
@@ -27,7 +32,7 @@ export function useRecordPayment(
   const queryClient = useQueryClient();
   const uploadOnce = useUploadOnce(uploadReceipt);
   return useMoneySave<PaymentInput, PaymentView>({
-    target: `${kind} ${sub?.id ?? ''}`,
+    target: targetOf(kind, sub ?? { id: '' }),
     standing: sub?.paid ?? 0,
     makeId: () => crypto.randomUUID(),
     save: async (input, clientRequestId) => {
@@ -45,7 +50,10 @@ export function useRecordPayment(
       });
     },
     effects: {
-      onSuccess: () => void refreshMoneyWrite(queryClient),
+      onSuccess: (_booked, { input }) => {
+        forgetMoneySaves(queryClient, targetOf(TAKES_BACK[kind], input.sub));
+        void refreshMoneyWrite(queryClient);
+      },
       onError: () => void queryClient.invalidateQueries({ queryKey: MONEY_KEY }),
     },
     onAnswer,
