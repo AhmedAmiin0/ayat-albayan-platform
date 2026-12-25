@@ -39,6 +39,11 @@ const keepsRole = (input: UserUpdate): boolean => input.role_id === null && !inp
 const namesRecord = (input: UserUpdate): boolean =>
   input.linked_id !== undefined || input.new_teacher !== undefined;
 const DEFAULT_TZ = 'Asia/Riyadh';
+/** The codes go to the number, the links to the email. */
+const changesSignIn = (input: UserUpdate, before: UserRow): boolean =>
+  (['phone_e164', 'email'] as const).some(
+    (key) => input[key] !== undefined && input[key] !== before[key],
+  );
 
 /** The record a request names, linked with the profile's phone and zone after the patch. */
 function recordLink(before: UserRow, ctx: { input: UserUpdate; to: UserRow['role'] }) {
@@ -79,7 +84,7 @@ export class UsersUpdateService {
     }
     const record = this.recordOf({ input, before, to: chosen?.choice.role });
     await this.access.assertMayLink(actor, record);
-    await this.access.assertMayRenumber(actor, { before, phone: input.phone_e164 });
+    if (changesSignIn(input, before)) await this.access.assertMayChangeSignIn(actor, id);
     await this.writer.check(id, input, record);
     await this.writer.write(id, { patch, input, record, before });
     if (chosen) this.journal.forget();

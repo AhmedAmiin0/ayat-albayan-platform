@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { rolledBack } from '../../support/core/rls';
+import { as, rolledBack, userId } from '../../support/core/rls';
+import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
 import { giveLogin, onFile, refusal, staff, teacher } from '../../support/people/hr';
 
@@ -82,6 +83,29 @@ test.describe('one staff row per person', () => {
       const teacherId = await teacher(tx, { name: 'معلمة خارج الملفات' });
       const give = () => giveLogin(tx, { teacher: teacherId, login });
       expect(await refusal(tx, give)).toBe('ok');
+    });
+  });
+
+  // The API asks for staff.papers before it writes these; an admin's own session has no such check.
+  test('a client session changes no login and no number of somebody on file', async () => {
+    await rolledBack(async (tx) => {
+      const admin = await userId(tx, USERS.admin.email);
+      const login = await staffUser(tx, { tag: 'hr-signs-in', role: 'teacher' });
+      const other = await staffUser(tx, { tag: 'hr-other', role: 'teacher' });
+      const filed = await teacher(tx, { name: 'معلمة لها ملف', login });
+      const free = await teacher(tx, { name: 'معلمة خارج الملفات' });
+      await staff(tx, { teacher: filed });
+      const asAdmin = (q: () => Promise<unknown>) => refusal(tx, () => as(tx, admin, q));
+      const call = (id: string, phone: string) => () =>
+        tx`update public.teachers set phone_e164 = ${phone} where id = ${id}`;
+      const callLogin = () =>
+        tx`update public.profiles set phone_e164 = '+201099990001' where id = ${login}`;
+      const refused = 'staff_sign_in_through_api';
+      expect(await asAdmin(() => giveLogin(tx, { teacher: filed, login: other }))).toBe(refused);
+      expect(await asAdmin(call(filed, '+201099990002'))).toBe(refused);
+      expect(await asAdmin(callLogin)).toBe(refused);
+      expect(await refusal(tx, callLogin)).toBe('ok');
+      expect(await asAdmin(call(free, '+201099990003'))).toBe('ok');
     });
   });
 });

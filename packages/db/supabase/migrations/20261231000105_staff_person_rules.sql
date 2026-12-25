@@ -9,11 +9,14 @@
 -- 3. The writes that can break this, or the chain of leaders (staff_leaders), take one lock before
 --    they touch a row: two at the same moment run one after the other, and the second sees the
 --    first. The checks run after the statement, on its final rows.
+-- 4. The login and the number of somebody on file change through the API only, which asks for the
+--    right to their papers first (docs/81-hr.md §4). The policies teachers_admin and
+--    profiles_admin_update go by the base role alone, so a client session is refused here (42501).
 -- Expand only, idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback): drop the triggers staff_people_lock,
---   staff_login_follow, staff_teacher_deleted (teachers), staff_people_lock, staff_login_deleted
---   (profiles), staff_people_lock, staff_login_fill, staff_members_one_person (staff_members), then
+--   staff_login_follow, staff_teacher_deleted, staff_sign_in_guard (teachers), staff_people_lock,
+--   staff_login_deleted, staff_sign_in_guard (profiles), staff_people_lock, staff_login_fill, staff_members_one_person (staff_members), then
 --   the functions of the same names.
 
 set local lock_timeout = '5s';
@@ -86,9 +89,21 @@ begin
   return old;
 end $$;
 
+create or replace function public.staff_sign_in_guard() returns trigger
+  language plpgsql security definer set search_path = '' as $$
+begin
+  if public.is_client_session() and exists (
+    select 1 from public.staff_members m where m.teacher_id = old.id or m.profile_id = old.id
+  ) then
+    raise exception 'staff_sign_in_through_api' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+
 revoke execute on function public.staff_people_lock(), public.staff_login_fill(),
   public.staff_members_one_person(), public.staff_login_follow(),
-  public.staff_teacher_deleted(), public.staff_login_deleted() from public, anon, authenticated;
+  public.staff_teacher_deleted(), public.staff_login_deleted(),
+  public.staff_sign_in_guard() from public, anon, authenticated;
 
 drop trigger if exists staff_people_lock on public.staff_members;
 create trigger staff_people_lock
@@ -119,3 +134,13 @@ create trigger staff_people_lock before delete on public.profiles
 drop trigger if exists staff_login_deleted on public.profiles;
 create trigger staff_login_deleted before delete on public.profiles
   for each row execute function public.staff_login_deleted();
+
+drop trigger if exists staff_sign_in_guard on public.teachers;
+create trigger staff_sign_in_guard before update of profile_id, phone_e164 on public.teachers
+  for each row when (new.profile_id is distinct from old.profile_id
+    or new.phone_e164 is distinct from old.phone_e164)
+  execute function public.staff_sign_in_guard();
+drop trigger if exists staff_sign_in_guard on public.profiles;
+create trigger staff_sign_in_guard before update of phone_e164 on public.profiles
+  for each row when (new.phone_e164 is distinct from old.phone_e164)
+  execute function public.staff_sign_in_guard();

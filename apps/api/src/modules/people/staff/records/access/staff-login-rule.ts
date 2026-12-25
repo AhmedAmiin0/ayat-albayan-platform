@@ -12,8 +12,8 @@ export function assertMayGiveLogin(held: readonly Permission[]): void {
 }
 
 /**
- * The same where another page gives the login: to a teacher, whose row takes it over, or by the
- * number that the sign-in codes go to (docs/81-hr.md §4).
+ * The same where another page gives the login: to a teacher, whose row takes it over, or by a new
+ * number, email or password, which lets somebody sign in as the person (docs/81-hr.md §4).
  */
 @Injectable()
 export class StaffLoginRule {
@@ -27,8 +27,8 @@ export class StaffLoginRule {
     return this.ask(held, () => this.people.hasTeacher(teacherId));
   }
 
-  /** A login that gets another number. */
-  assertMayRenumber(held: readonly Permission[], loginId: string): Promise<void> {
+  /** A login that gets another number, email or password. */
+  assertMayChangeSignIn(held: readonly Permission[], loginId: string): Promise<void> {
     return this.ask(held, async () => (await this.people.ofLogin(loginId)) !== null);
   }
 

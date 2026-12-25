@@ -31,7 +31,7 @@ export function setupUsers(rows: UserRow[] = [row('admin1', 'admin')], links: Li
   const config = { passwordMinLength: 8, setPasswordUrl: 'https://app.example.test/set-password' };
   const staffFiles = {
     assertMayLink: vi.fn<StaffLoginRule['assertMayLink']>(),
-    assertMayRenumber: vi.fn<StaffLoginRule['assertMayRenumber']>(),
+    assertMayChangeSignIn: vi.fn<StaffLoginRule['assertMayChangeSignIn']>(),
   };
   const access = new UserAccess(roles, store, staffFiles as unknown as StaffLoginRule);
   const journal = new UserJournal(cache, audit as unknown as AuditService);

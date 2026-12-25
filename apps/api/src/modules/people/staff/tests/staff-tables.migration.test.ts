@@ -54,6 +54,16 @@ describe('the staff migrations (docs/81-hr.md §6)', () => {
     );
   });
 
+  it('refuses a client session another login or number for somebody on file', () => {
+    const { flat } = staffMigration('staff_person_rules');
+    expect(flat).toContain('if public.is_client_session() and exists (');
+    for (const change of [
+      'profile_id, phone_e164 on public.teachers',
+      'phone_e164 on public.profiles',
+    ])
+      expect(flat).toContain(`create trigger staff_sign_in_guard before update of ${change}`);
+  });
+
   it('makes the bucket private with the limits of the storage rules', () => {
     const { flat } = staffMigration('staff_papers_seed');
     const rule = BUCKET_RULES[BUCKETS.staffPapers];

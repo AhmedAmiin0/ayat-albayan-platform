@@ -56,6 +56,7 @@ export class UsersLifecycleService {
   async resetPassword(id: string, input: PasswordReset, actor: Actor): Promise<UserWithCredential> {
     const { state, target } = await this.access.target(id);
     assertMayTouch(actor, state, target);
+    await this.access.assertMayChangeSignIn(actor, id);
     const row = await this.row(id);
     const prepared = this.logins.prepare({ mode: input.credential, password: input.password });
     if (prepared.password) await this.logins.update(id, { password: prepared.password });

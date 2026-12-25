@@ -23,9 +23,9 @@ function ruleOver({ on = true, onFile = true }: Scene = {}) {
   const rule = new StaffLoginRule(new HrPartGate(readerOf(HrSettings, switches)), people);
   const link = (...held: Permission[]) =>
     rule.assertMayLink(held, ID.teacher).then(() => 'ok', errorCode);
-  const renumber = (...held: Permission[]) =>
-    rule.assertMayRenumber(held, ID.login).then(() => 'ok', errorCode);
-  return { link, renumber, hasTeacher, ofLogin };
+  const change = (...held: Permission[]) =>
+    rule.assertMayChangeSignIn(held, ID.login).then(() => 'ok', errorCode);
+  return { link, change, hasTeacher, ofLogin };
 }
 
 describe('linking a login to a teacher who has a staff file', () => {
@@ -46,20 +46,20 @@ describe('linking a login to a teacher who has a staff file', () => {
   });
 });
 
-describe('another number for a login that has a staff file', () => {
+describe('another way to sign in with a login that has a staff file', () => {
   it('needs staff.papers besides the rights of the users page', async () => {
-    const { renumber, ofLogin } = ruleOver();
-    expect(await renumber('users.write', 'teachers.write', 'staff.write')).toBe(
+    const { change, ofLogin } = ruleOver();
+    expect(await change('users.write', 'teachers.write', 'staff.write')).toBe(
       'permission_not_held',
     );
-    expect(await renumber('users.write', 'staff.papers')).toBe('ok');
+    expect(await change('users.write', 'staff.papers')).toBe('ok');
     expect(ofLogin).toHaveBeenCalledWith(ID.login);
   });
 
   it('changes nothing for a login without a staff file, nor while the part is off', async () => {
-    expect(await ruleOver({ onFile: false }).renumber('users.write')).toBe('ok');
-    const { renumber, ofLogin } = ruleOver({ on: false });
-    expect(await renumber('users.write')).toBe('ok');
+    expect(await ruleOver({ onFile: false }).change('users.write')).toBe('ok');
+    const { change, ofLogin } = ruleOver({ on: false });
+    expect(await change('users.write')).toBe('ok');
     expect(ofLogin).not.toHaveBeenCalled();
   });
 });
