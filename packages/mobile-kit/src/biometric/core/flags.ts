@@ -1,8 +1,9 @@
+import { academyKey } from '@ab/core';
 import type { BioNative } from './native';
 
 // SecureStore keys (letters, digits, «.», «-», «_»). Only flags: the session stays where it is.
-const ENABLED = 'ab.biometric.enabled';
-const DECLINED = 'ab.biometric.declined';
+const ENABLED = academyKey('biometricOn');
+const DECLINED = academyKey('biometricDeclined');
 const YES = '1';
 
 /** Stored in the OS keystore. */

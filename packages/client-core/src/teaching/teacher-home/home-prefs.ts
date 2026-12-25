@@ -1,3 +1,4 @@
+import { deviceKey } from '@ab/core';
 import { z } from 'zod';
 
 // Saved per device; anything unreadable falls back field by field to the defaults.
@@ -8,7 +9,7 @@ export const DENSITIES = ['comfortable', 'compact'] as const;
 export type Density = (typeof DENSITIES)[number];
 
 /** The storage key on both apps. */
-export const HOME_PREFS_KEY = 'ab.teacher.home.v1';
+export const HOME_PREFS_KEY = deviceKey('teacherHome');
 
 const on = z.boolean().catch(true);
 

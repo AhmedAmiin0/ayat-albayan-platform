@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError } from '@ab/client-core';
+import { academyKey } from '@ab/core';
 import { z } from 'zod';
 
 // Unsent drafts (R-REP-02) stay on the phone until saved; a copy older than the server's drops.
 
-export const REPORT_DRAFTS_KEY = 'ab.report-drafts';
+export const REPORT_DRAFTS_KEY = academyKey('reportDrafts');
 
 const storedSchema = z.object({ body: z.string(), base: z.string() });
 type Stored = z.infer<typeof storedSchema>;

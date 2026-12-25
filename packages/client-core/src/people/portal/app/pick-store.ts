@@ -1,10 +1,11 @@
+import { academyKey } from '@ab/core';
 import { z } from 'zod';
 import type { SeenStorage } from './seen-store';
 
 // Keyed by the picking profile so another account on the same phone never inherits it.
 
 /** The device key the family app keeps the pick under. */
-export const PICKED_CHILD_KEY = 'ab.portal.picked-child';
+export const PICKED_CHILD_KEY = academyKey('pickedChild');
 
 export interface SavedPick {
   profileId: string;

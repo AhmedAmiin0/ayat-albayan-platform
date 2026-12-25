@@ -1,10 +1,11 @@
+import { deviceKey } from '@ab/core';
 import { z } from 'zod';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { quietStorage } from '../../../../core/storage';
 import type { InboxDensity, InboxDensityStore } from './inbox-density.types';
 
-export const INBOX_DENSITY_KEY = 'ab.inbox.density';
+export const INBOX_DENSITY_KEY = deviceKey('inboxDensity');
 
 const savedDensity = z.object({ compact: z.boolean() });
 type SavedDensity = z.infer<typeof savedDensity>;
