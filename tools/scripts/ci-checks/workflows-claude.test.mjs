@@ -26,3 +26,36 @@ test('claude-code-review: a head the lane updated with the bot token skips the r
   // claude-code-action refuses a bot actor (allowed_bots is empty); a skipped job is green.
   assert.match(w.jobs['claude-review'].if, /github\.actor != 'github-actions\[bot\]'/);
 });
+
+const steps = w.jobs['claude-review'].steps;
+const at = (id) => steps.findIndex((s) => s.id === id);
+const review = steps[at('review')];
+const gate = steps.at(-1);
+
+test('claude-code-review: reviewers run in the foreground, so the run waits for them', () => {
+  // The action stops at the first result; with background reviewers that comes before any report.
+  assert.equal(review?.env?.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS, '1');
+});
+
+test('claude-code-review: every push is reviewed and ends with a comment', () => {
+  const { prompt } = review.with;
+  assert.match(prompt, /^\/code-review:code-review --comment \S*\$\{\{ github\.repository \}\}/);
+  assert.match(prompt, /Do not stop for .*trivial.* or .*earlier comment/s);
+  assert.match(prompt, /Always run the review agents/);
+  assert.match(prompt, /gh pr diff/);
+  // The gate knows a `gh pr comment` by this heading,
+  // also one left when an inline comment is refused.
+  assert.match(prompt, /Start every `gh pr comment` with\s+"## Code review"/);
+});
+
+test('claude-code-review: the last step fails a run that reviewed nothing', () => {
+  assert.match(gate.run, /node tools\/scripts\/automerge\/review-gate\/cli\.ts "\$d"/);
+  for (const kind of ['issues', 'pulls']) assert.ok(gate.run.includes(kind), kind);
+  assert.equal(gate.if, undefined, 'it runs after every review that did not fail by itself');
+  assert.equal(gate['continue-on-error'], undefined);
+  assert.equal(review['continue-on-error'], undefined);
+  assert.equal(gate.env.EXECUTION_FILE, '${{ steps.review.outputs.execution_file }}');
+  assert.equal(gate.env.STARTED, '${{ steps.start.outputs.at }}');
+  assert.equal(gate.env.REVIEWER, 'claude[bot]');
+  assert.ok(at('start') >= 0 && at('start') < at('review'), 'the clock starts before the review');
+});
