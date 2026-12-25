@@ -1,3 +1,4 @@
+import type { JSONValue } from 'postgres';
 import type { Tx } from '../../support/core/rls';
 
 // Rows for the automations SQL specs (migrations 20270102000210-240), written as the owner.
@@ -24,8 +25,8 @@ export async function newTag(tx: Tx, name: string): Promise<string> {
 }
 
 interface Live {
-  trigger: { kind: string } & Record<string, unknown>;
-  steps?: readonly unknown[];
+  trigger: { kind: string } & Record<string, JSONValue>;
+  steps?: JSONValue[];
   by: string;
   families?: boolean;
 }
@@ -36,13 +37,13 @@ export async function liveAutomation(tx: Tx, live: Live): Promise<string> {
   const draft = { name: 'e2e', trigger: live.trigger, steps };
   const [a] = await tx<{ id: string }[]>`insert into public.crm_automations
     (name, draft, include_families)
-    values ('e2e', ${JSON.stringify(draft)}::jsonb, ${live.families ?? false})
+    values ('e2e', ${tx.json(draft)}, ${live.families ?? false})
     returning id`;
   if (!a) throw new Error('automation not written');
   const [v] = await tx<{ id: string }[]>`insert into public.crm_automation_versions
     (automation_id, no, trigger_kind, trigger, steps)
-    values (${a.id}, 1, ${live.trigger.kind}, ${JSON.stringify(live.trigger)}::jsonb,
-      ${JSON.stringify(steps)}::jsonb) returning id`;
+    values (${a.id}, 1, ${live.trigger.kind}, ${tx.json(live.trigger)},
+      ${tx.json(steps)}) returning id`;
   if (!v) throw new Error('version not written');
   await tx`update public.crm_automations set live_version = ${v.id}, state = 'on',
     on_by = ${live.by} where id = ${a.id}`;
