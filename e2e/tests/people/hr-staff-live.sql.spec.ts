@@ -69,6 +69,8 @@ test.describe('a changed staff file is told', () => {
           who,
           () => tx<{ ok: boolean }[]>`select public.staff_live_reader() as ok`,
         );
+        // the guard on profiles lets only the API change a role: no signed-in person stays set
+        await tx`select set_config('request.jwt.claims', '', true)`;
         return row?.ok;
       };
       const holder = await staffUser(tx, { tag: 'hr-holder', role: 'sales' });

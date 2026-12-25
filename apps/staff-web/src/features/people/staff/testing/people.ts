@@ -3,10 +3,12 @@ import { aStaffMember } from '@ab/shared/testing';
 
 // Tests only: invented people and departments.
 
+export const IN_SALES = 'مبيعات';
+
 export const HUDA = aStaffMember().row();
 export const NOURA = aStaffMember()
   .named('f4000000-0000-4000-8000-000000000002', 'نورة سالم')
-  .unlinked('مبيعات')
+  .unlinked(IN_SALES)
   .row();
 
 export const TEACHING: StaffDepartment = {

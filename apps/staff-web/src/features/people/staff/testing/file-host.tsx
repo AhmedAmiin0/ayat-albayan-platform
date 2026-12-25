@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { StaffFilePage } from '@/features/people/staff/records';
 import type { StaffFileTab } from '@/features/people/staff/records/StaffFilePage';
 import { hrRequests, renderHr, type HrRender } from './hr-harness';
-import { COORDINATION, HUDA, NOURA, pageOf, TEACHING } from './people';
+import { COORDINATION, HUDA, IN_SALES, NOURA, pageOf, TEACHING } from './people';
 
 // Tests only: one person's file, its tab held in state as the router holds it in the URL.
 
@@ -23,7 +23,7 @@ export const CONTRACT = aContract().fixed('2026-01-04', '2027-01-03').endingIn(1
 /** Somebody whose row holds the name itself: in sales, with a manager of their own. */
 export const PERSON: StaffFile = aStaffMember()
   .named(NOURA.id, NOURA.name)
-  .unlinked('مبيعات')
+  .unlinked(IN_SALES)
   .in({ id: TEACHING.id, name: TEACHING.name })
   .under({ id: HUDA.id, name: HUDA.name, avatar_url: null })
   .contracts(CONTRACT)
