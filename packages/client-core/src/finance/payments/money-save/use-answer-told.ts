@@ -1,15 +1,15 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import type { MoneySaveOptions, SentSave } from './money-save.types';
 
-/** Tells the open form once what the server answered to the save it follows. */
+/** Tells the open form once what the server answered to each save it follows. */
 export function useAnswerTold<TInput, TAnswer>(
   save: SentSave<TInput, TAnswer> | undefined,
   onAnswer: MoneySaveOptions<TInput, TAnswer>['onAnswer'],
 ): void {
-  const told = useRef<number>(undefined);
+  const told = useRef(new Set<number>());
   const tell = useEffectEvent(() => {
-    if (save?.answer === undefined || told.current === save.id) return;
-    told.current = save.id;
+    if (save?.answer === undefined || told.current.has(save.id)) return;
+    told.current.add(save.id);
     onAnswer?.(save.answer, save.input);
   });
   const id = save?.id;

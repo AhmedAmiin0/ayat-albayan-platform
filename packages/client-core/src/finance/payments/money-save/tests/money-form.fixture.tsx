@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
+import { forgetMoneySaves } from '../forget-money-saves';
 import type { MoneySend } from '../money-save.types';
 import { useMoneySave } from '../use-money-save';
 
@@ -9,7 +10,7 @@ interface Paid {
   amount: number;
 }
 
-export interface Asked {
+interface Asked {
   id: string;
   amount: number;
   answer: (booked: Paid) => Promise<void>;
@@ -64,5 +65,11 @@ export function moneyApp() {
     const show = (next: Partial<typeof at>) => view.rerender({ ...at, ...next });
     return { form: view.result, onAnswer, press, show, close: view.unmount };
   };
-  return { asked, open, settled: settledSaves, ids: () => asked.map(({ id }) => id) };
+  return {
+    asked,
+    open,
+    forget: (target: string) => forgetMoneySaves(client, target),
+    settled: settledSaves,
+    ids: () => asked.map(({ id }) => id),
+  };
 }

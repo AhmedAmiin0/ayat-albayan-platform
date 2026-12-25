@@ -13,9 +13,9 @@ import type {
   SentSave,
 } from './money-save.types';
 import { repeatedId } from './repeated-id';
+import { MONEY_SAVES, savesKey } from './saves-key';
 import { useAnswerTold } from './use-answer-told';
 
-const MONEY_SAVES = 'money-save';
 /** How long a save without an answer is known after its form closed; the sums are read by then. */
 export const REMEMBERED_MS = 60 * 60 * 1000;
 
@@ -37,6 +37,15 @@ function useFoundOnTheWay(target: string, saves: readonly SentSave<unknown, unkn
   return found.id;
 }
 
+/** The form's own save, or the one it found; repeated by another form, that try has the answer. */
+function followedBy<TInput, TAnswer>(
+  saves: readonly SentSave<TInput, TAnswer>[],
+  { form, found }: { form: symbol; found: number | undefined },
+): SentSave<TInput, TAnswer> | undefined {
+  const own = saves.findLast(({ id, mark }) => mark.form === form || id === found);
+  return saves.findLast(({ mark }) => mark.clientRequestId === own?.mark.clientRequestId);
+}
+
 /**
  * Rule 8 for every form that records money. Its id lives beside the save in the mutation cache and
  * not in the form: a form closed early and opened again repeats it, waits for the answer still on
@@ -47,7 +56,7 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
 ): MoneySave<TInput, TAnswer> {
   const { target, standing, item, makeId, save, effects, onAnswer } = options;
   const client = useQueryClient();
-  const mutationKey = [MONEY_SAVES, target];
+  const mutationKey = savesKey(target);
   const [form] = useState(() => Symbol('money form'));
   const [cleared, setCleared] = useState<number>();
   const { mutate } = useMutation({
@@ -60,20 +69,21 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   });
   // All of them, filtered here: useMutationState does not look again when only its filter changes.
   const saves = useMutationState<SentSave<TInput, TAnswer>[], Sent<TInput, TAnswer>>({
-    filters: { mutationKey: [MONEY_SAVES] },
+    filters: { mutationKey: MONEY_SAVES },
     select: sentSave,
   })
     .flat()
     .filter((sent) => sent.mark.target === target);
   const found = useFoundOnTheWay(target, saves);
-  const followed = saves.findLast((sent) => sent.mark.form === form || sent.id === found);
+  const followed = followedBy(saves, { form, found });
   const last = followed?.id === cleared ? undefined : followed;
   useAnswerTold(last, onAnswer);
 
   const send = (input: TInput) => {
     // Asked at the press itself: a second press before the redraw finds the first one.
     if (client.isMutating({ mutationKey }) > 0) return;
-    const clientRequestId = repeatedId(saves, { form, standing, item }) ?? makeId();
+    const follows = followed?.mark.clientRequestId;
+    const clientRequestId = repeatedId(saves, { form, follows, standing, item }) ?? makeId();
     const mark: MoneySaveMark = { target, clientRequestId, form, standing, item };
     mutate({ input, mark });
   };

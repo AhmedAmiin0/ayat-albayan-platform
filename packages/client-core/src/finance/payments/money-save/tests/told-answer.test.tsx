@@ -77,4 +77,30 @@ describe('useMoneySave: what the open form is told', () => {
     await press(40);
     expect(app.ids()).toEqual(['r1', 'r1']);
   });
+
+  it('tells a form that waits with a lost save when another form had it booked', async () => {
+    const app = moneyApp();
+    const behind = app.open();
+    await behind.press(40);
+    await app.asked[0]?.lose();
+    const front = app.open();
+    await front.press(40);
+    await app.asked[1]?.answer(BOOKED);
+    expect(behind.onAnswer.mock.calls).toEqual([[BOOKED, { amount: 40 }]]);
+    expect(behind.form.current).toMatchObject({ error: null, last: { answer: BOOKED } });
+    await behind.press(5);
+    expect(app.ids()).toEqual(['r1', 'r1', 'r2']);
+  });
+
+  it('tells no answer twice, whatever else the form has shown and told meanwhile', async () => {
+    const app = moneyApp();
+    const { press, show, onAnswer } = app.open();
+    await press(40);
+    await app.asked[0]?.answer(BOOKED);
+    show({ target: 'payment p2' });
+    await press(70);
+    await app.asked[1]?.answer({ amount: 70 });
+    show({ target: 'payment p1' });
+    expect(onAnswer.mock.calls.map(([, sent]) => sent)).toEqual([{ amount: 40 }, { amount: 70 }]);
+  });
 });

@@ -54,4 +54,15 @@ describe('repeatedId: the id a press sends again', () => {
     expect(repeatedId(sent, { ...at(0), item: 'long' })).toBe('r2');
     expect(repeatedId(sent, { ...at(0), item: 'other' })).toBeNull();
   });
+
+  it('keeps the id a form follows, whatever the server says by now', () => {
+    expect(repeatedId([save('r1')], { ...at(40), follows: 'r1' })).toBe('r1');
+    expect(repeatedId([save('r1'), save('r2')], { ...at(40), follows: 'r1' })).toBeNull();
+  });
+
+  it('measures a later form by the sum before the first try, not before the last', () => {
+    const sent = [save('r1'), save('r1', { standing: 40 })];
+    expect(repeatedId(sent, at(40))).toBeNull();
+    expect(repeatedId(sent, at(0))).toBe('r1');
+  });
 });
