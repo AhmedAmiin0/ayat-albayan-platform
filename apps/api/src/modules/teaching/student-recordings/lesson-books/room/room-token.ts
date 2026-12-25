@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { LivekitEnv } from '@/config/env/env';
 import { signedClaims } from '@/modules/teaching/classroom';
+import type { InRoom } from './room.types';
 
 /** The clock skew a join token's nbf may have against ours. */
 const SKEW_S = 10;
@@ -23,7 +24,7 @@ export function joinOfToken(
   cfg: Pick<LivekitEnv, 'apiKey' | 'apiSecret'>,
   token: string,
   now: Date,
-): { room: string; identity: string } | null {
+): InRoom | null {
   const parsed = joinClaims.safeParse(signedClaims(token, cfg.apiSecret));
   const nowS = Math.floor(now.getTime() / 1000);
   const valid =

@@ -3,10 +3,13 @@ import { lessonRoomName } from '@ab/schedule';
 import type { LessonRoomBookList, TypedBook } from '@ab/shared';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
+import type { AgoraEnv } from '@/config/env/env.agora';
 import { featureRoot } from '@/common/infra/test-root';
 import { StorageService } from '@/common/storage/storage.service';
 import { TeachersRepo } from '@/modules/people/teachers';
 import {
+  AGORA_CONFIG,
+  AgoraSeats,
   CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   ClassroomRepo,
@@ -114,27 +117,32 @@ function fakes() {
     })),
     isBlocked: vi.fn(async () => false),
   };
-  return { books, texts, classroom, storage, teachers, moderation };
+  const seats = { byUid: vi.fn<AgoraSeats['byUid']>(async () => null) };
+  return { books, texts, classroom, storage, teachers, moderation, seats };
 }
 
-export async function roomApp(config: typeof CFG | null = CFG, cloud: typeof CFG | null = null) {
+type LivekitKeys = typeof CFG | null;
+
+/** Booted with these servers' keys; null = that server is not set up. */
+export async function roomApp(
+  config: LivekitKeys = CFG,
+  cloud: LivekitKeys = null,
+  agora: AgoraEnv | null = null,
+) {
   const f = fakes();
-  const builder = Test.createTestingModule({ imports: [featureRoot(RoomBooksModule)] })
-    .overrideProvider(BooksRepo)
-    .useValue(f.books)
-    .overrideProvider(BookTextsRepo)
-    .useValue(f.texts)
-    .overrideProvider(ClassroomRepo)
-    .useValue(f.classroom)
-    .overrideProvider(StorageService)
-    .useValue(f.storage)
-    .overrideProvider(TeachersRepo)
-    .useValue(f.teachers)
-    .overrideProvider(ModerationRepo)
-    .useValue(f.moderation)
-    .overrideProvider(CLASSROOM_CONFIG)
-    .useValue(config)
-    .overrideProvider(CLASSROOM_CLOUD_CONFIG)
-    .useValue(cloud);
+  const doubles = [
+    [BooksRepo, f.books],
+    [BookTextsRepo, f.texts],
+    [ClassroomRepo, f.classroom],
+    [StorageService, f.storage],
+    [TeachersRepo, f.teachers],
+    [ModerationRepo, f.moderation],
+    [AgoraSeats, f.seats],
+    [CLASSROOM_CONFIG, config],
+    [CLASSROOM_CLOUD_CONFIG, cloud],
+    [AGORA_CONFIG, agora],
+  ] as const;
+  const builder = Test.createTestingModule({ imports: [featureRoot(RoomBooksModule)] });
+  for (const [provided, double] of doubles) builder.overrideProvider(provided).useValue(double);
   return { ...(await bootBooks(builder)), ...f };
 }

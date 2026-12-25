@@ -1,4 +1,11 @@
 export {
+  AGORA_CONFIG,
+  agoraConfigOf,
+  type AgoraConfigSource,
+  AgoraSeats,
+  verifyPass,
+} from './agora';
+export {
   CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   CLASSROOM_WEB_ORIGIN,

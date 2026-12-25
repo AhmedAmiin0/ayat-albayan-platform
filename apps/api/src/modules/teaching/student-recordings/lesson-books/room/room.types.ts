@@ -8,6 +8,12 @@ export interface RoomListCall {
   typed: boolean;
 }
 
+/** Whose credential it is: their identity in the room it was given for. */
+export interface InRoom {
+  room: string;
+  identity: string;
+}
+
 export interface PagesCall {
   lessonId: string;
   bookId: string;
