@@ -14,9 +14,9 @@ import {
 } from '@ab/schedule';
 import { z } from 'zod';
 import type { Role } from '@/common/auth/verify-token';
-import { givenToStandIn } from './store/hand-over';
 import type { LessonRow } from './store/lesson-row';
 import { lessonReport, readerWindow } from './store/lesson-report';
+import { closedAs, regularOf } from './hand-over.mapper';
 import type { SeqMap } from './lessons.repo';
 import { iso, pendingProposal } from './proposals/proposal-view';
 import { isAdmin } from '@/common/auth/roles';
@@ -75,7 +75,7 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
     makeup: (row.makeup_of_id ?? null) !== null,
     makeup_of: row.original ? { id: row.original.id, starts_at: iso(row.original.starts_at) } : null,
     teacher: teacherOf(row),
-    regular_teacher: regularOf(row, ctx),
+    regular_teacher: regularOf(row, ctx.regular),
     starts_at: iso(row.starts_at),
     ends_at: iso(row.ends_at),
     status: row.status,
@@ -99,27 +99,11 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
   };
 }
 
-/** A teacher reads that somebody else holds the lesson, never why (docs/81-hr.md §5.7). */
-function closedAs(
-  row: LessonRow,
-  role: ViewContext['role'],
-): Pick<LessonView, 'cancel_reason' | 'given_to_stand_in'> {
-  if (!givenToStandIn(row)) return { cancel_reason: row.cancel_reason };
-  return {
-    cancel_reason: role === 'teacher' ? null : row.cancel_reason,
-    given_to_stand_in: true,
-  };
-}
-
 /** The lesson's teacher without meeting_mode (platform_classroom carries what it means). */
 function teacherOf(row: LessonRow): LessonView['teacher'] {
   const t = row.teacher;
   return t ? { id: t.id, display_name_ar: t.display_name_ar, display_name_en: t.display_name_en, tz: t.tz } : { id: row.teacher_id, display_name_ar: '', tz: '' };
 }
-
-/** Whose lesson a stand-in holds (docs/81 §5.4), null for a lesson with its own teacher. */
-const regularOf = (row: LessonRow, { regular }: ViewContext): LessonView['regular_teacher'] =>
-  regular?.get(row.stand_in_for ?? '') ?? null;
 
 /** Migration 190: room opened early and instant lesson. */
 const roomFields = (row: LessonRow): Pick<LessonView, 'room_opened_at' | 'instant'> => ({
