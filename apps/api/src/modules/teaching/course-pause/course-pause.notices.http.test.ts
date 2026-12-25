@@ -50,6 +50,27 @@ describe('course pause notices (owner 2026-10-30)', () => {
     expect(queued().map((r) => r.dedup_key)).toEqual([`course_resumed:${PAUSE}:t:T1`, `course_resumed:${PAUSE}:g:G1`]);
   });
 
+  it('PATCH …/until gives back a lesson of a stand-in: they hear it then, not again later', async () => {
+    const standIn = { ...TEACHER, id: 'T9', profile_id: 'pT9', phone_e164: '+201000000009' };
+    const l2 = lesson('l2', '2026-11-20T14:00:00Z');
+    const theirs = { ...l2, stand_in_for: 'T1', teacher: standIn };
+    t.m.queries.call.mockResolvedValue(rpcOut({ cancelled: [], left: [], reopened: ['l2'] }));
+    t.m.notices.lessonsBack.mockResolvedValue([lesson('l3', '2026-11-12T14:00:00Z'), theirs]);
+    const res = await t.app.inject({
+      method: 'PATCH',
+      url: `${URL}/until`,
+      headers: { authorization: 'Bearer admin' },
+      payload: { untilDate: '2026-11-10' },
+    });
+    expect(res.statusCode).toBe(200);
+    const keys = () => queued().map((r) => r.dedup_key);
+    expect(keys()).toEqual([`course_resumed:${PAUSE}@${NOW.toISOString()}:t:T9`]);
+    t.m.notices.queue.mockClear();
+    t.m.queries.call.mockResolvedValue(rpcOut({ resumed: true, cancelled: [], left: [] }));
+    await t.post(`${URL}/resume`, 'admin');
+    expect(keys()).toEqual([`course_resumed:${PAUSE}:t:T1`, `course_resumed:${PAUSE}:g:G1`]);
+  });
+
   it('a resume replayed (already resumed): nothing again', async () => {
     t.m.queries.call.mockResolvedValue(rpcOut({ resumed: false, cancelled: [], left: [] }));
     await t.post(`${URL}/resume`, 'admin');

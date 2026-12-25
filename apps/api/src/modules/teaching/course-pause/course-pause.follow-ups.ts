@@ -47,6 +47,21 @@ export class CoursePauseFollowUps {
   }
 
   /**
+   * The last day of an open pause moved. The teacher and the family know of the pause; whoever
+   * stands in for a lesson it now takes or gives back does not (docs/81 §5.7).
+   */
+  async endMoved(out: RpcOut, actorId: string | null): Promise<void> {
+    const endMovedAt = new Date().toISOString();
+    const pause = { pauseId: out.id, studentId: out.student_id, actorId, endMovedAt };
+    const taken = [...out.cancelled, ...out.left];
+    const back = [...out.reopened, ...out.rejoined];
+    if (taken.length > 0)
+      await this.events.scheduleChanged({ kind: 'course_paused', ...pause, lessonIds: taken });
+    if (back.length > 0)
+      await this.events.scheduleChanged({ kind: 'course_resumed', ...pause, lessonIds: back });
+  }
+
+  /**
    * Old package-only pauses lifted (CoursePauseService.resume): each audited, then the packages and
    * student recomputed once.
    */

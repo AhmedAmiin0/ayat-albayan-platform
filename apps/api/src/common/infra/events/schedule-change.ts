@@ -28,6 +28,11 @@ interface Kept {
 interface Pause {
   pauseId: string;
   studentId: string;
+  /**
+   * When the last day of a pause that goes on was moved: only whoever stands in for one of the
+   * lessons hears that, and each move is news of its own.
+   */
+  endMovedAt?: string;
 }
 
 export type ScheduleChange =
@@ -41,7 +46,7 @@ export type ScheduleChange =
   | (Actor & Kept)
   /** The student's lessons the pause took (cancelled, or left in a group). */
   | (Actor & Pause & { kind: 'course_paused'; lessonIds: readonly string[] })
-  /** Of those, the ones that are back; lessons booked anew are not among them. */
+  /** The lessons the student is back on; those booked anew are not named. */
   | (Actor & Pause & { kind: 'course_resumed'; lessonIds: readonly string[] });
 
 /** What a leave made of a lesson (docs/81 §5.7): nobody may read «moved» in it. */
