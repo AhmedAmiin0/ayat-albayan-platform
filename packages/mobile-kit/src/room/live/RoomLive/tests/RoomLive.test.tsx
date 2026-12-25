@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import { palette } from '../../../../theme';
+import { palette, space } from '../../../../theme';
 import { aPhoneBoard } from '../../../board/testing/phone-board.fixture';
 import { drawRoom as draw, QUIET } from './live-kit';
 
@@ -62,5 +62,5 @@ test('one’s own microphone off: a card in its own ground, clear of the reconne
   const card = screen.getByTestId('room-mic-failed');
   expect(card).toHaveStyle({ backgroundColor: color.badSoft });
   expect(within(card).getByText(t.mobileRoom.mic.failed)).toHaveStyle({ color: color.ink });
-  expect(screen.getByTestId('room-mic')).toHaveStyle({ paddingVertical: 8 });
+  expect(screen.getByTestId('room-mic')).toHaveStyle({ padding: space[2] });
 });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AudioOutput } from '../model/audio-output';
-import type { CamMic, MicProblem } from '../model/mic.types';
+import type { CamMic, MicProblem } from '../model/mic';
 import type { RoomClient, RoomPlatform, RoomSnapshot } from '../model/room-types';
 import { useRoomMic } from './use-room-mic';
 import type { Wish } from './wish';

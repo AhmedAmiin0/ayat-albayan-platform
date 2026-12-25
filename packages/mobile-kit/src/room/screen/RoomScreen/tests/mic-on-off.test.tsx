@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
-import type { MicTurn } from '../../../model/mic.types';
+import type { MicTurn } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
 import { allow, comeBack, connected, join, mount, NO, press, watchPhone } from './mic-kit';
 

@@ -2,7 +2,7 @@ import { createBookStore } from '@ab/client-core/books';
 import { createMushafStore } from '@ab/client-core/mushaf';
 import { createVideoStore } from '@ab/client-core/video';
 import { AppText } from '../../../../ui';
-import type { MicOff } from '../../../model/mic.types';
+import type { MicOff } from '../../../model/mic';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../../model/room-types';
 import { fakeFiles, fakeFont } from '../../../mushaf/testing/mushaf-pages.fixture';
 import { LEAD } from '../../../mushaf/testing/mushaf-stage.fixture';

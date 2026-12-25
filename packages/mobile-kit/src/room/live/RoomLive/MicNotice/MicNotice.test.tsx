@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import type { MicOff } from '../../../model/mic.types';
+import type { MicOff } from '../../../model/mic';
 import { MicNotice } from './MicNotice';
 import { MicNoticeShowcase } from './MicNotice.showcase';
 

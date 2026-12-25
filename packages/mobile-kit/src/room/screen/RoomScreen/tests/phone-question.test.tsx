@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react-native';
 import { CREDS, fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
-import type { CamMicAnswer, MediaAnswer } from '../../../model/room-types';
-import type { MicTurn } from '../../../model/mic.types';
+import type { CamMicAnswer } from '../../../model/room-types';
+import type { MediaAnswer, MicTurn } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
 import { ALL, allow, connected, join, NO, press, watchPhone } from './mic-kit';
 

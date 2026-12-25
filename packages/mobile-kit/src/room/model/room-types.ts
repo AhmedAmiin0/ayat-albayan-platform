@@ -1,7 +1,7 @@
 import type { JoinRole } from '@ab/schedule';
 import type { ComponentType } from 'react';
 import type { AudioOutput } from './audio-output';
-import type { MicProblem, MicTurn } from './mic.types';
+import type { MediaAnswer, MicProblem, MicTurn } from './mic';
 import type { RoomData } from './room-data.types';
 
 /**
@@ -93,9 +93,6 @@ export interface RoomClient extends RoomData {
   /** Front ↔ back; resolves to true when the front camera is in use afterwards. */
   switchCamera: () => Promise<boolean>;
 }
-
-/** A permission answer: `blocked` = «don't ask again», only the device settings can lift it. */
-export type MediaAnswer = 'granted' | 'denied' | 'blocked';
 
 export interface CamMicAnswer {
   mic: MediaAnswer;

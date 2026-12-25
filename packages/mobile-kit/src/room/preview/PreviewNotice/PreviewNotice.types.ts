@@ -1,4 +1,4 @@
-import type { Refusal } from '../../model/mic.types';
+import type { Refusal } from '../../model/mic';
 
 export interface PreviewNoticeProps {
   refusal: Refusal;

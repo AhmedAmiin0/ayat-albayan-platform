@@ -1,18 +1,19 @@
-import type { MicProblem, MicTurn, Refusal } from './mic.types';
-import type { CamMicAnswer, MediaAnswer, MediaWish } from './room-types';
+import { z } from 'zod';
+import type { CamMicAnswer, MediaWish } from '../room-types';
+import { mediaAnswer, micProblem, micTurn } from './mic.schemas';
+import type { MediaAnswer, MicProblem, MicTurn } from './mic.schemas';
+import type { Refusal } from './mic.types';
 
-const REFUSED: Record<MediaAnswer, MicProblem | null> = {
-  granted: null,
-  denied: 'denied',
-  blocked: 'blocked',
-};
+const REFUSED = z
+  .record(mediaAnswer, micProblem.nullable())
+  .readonly()
+  .decode({ granted: null, denied: 'denied', blocked: 'blocked' });
 
 /** iOS never asks twice, and Android was asked just before: only the settings are left. */
-const AFTER: Record<MicTurn, MicProblem | null> = {
-  done: null,
-  refused: 'blocked',
-  failed: 'failed',
-};
+const AFTER = z
+  .record(micTurn, micProblem.nullable())
+  .readonly()
+  .decode({ done: null, refused: 'blocked', failed: 'failed' });
 
 export const problemOf = (answer: MediaAnswer): MicProblem | null => REFUSED[answer];
 export const problemAfter = (turn: MicTurn): MicProblem | null => AFTER[turn];

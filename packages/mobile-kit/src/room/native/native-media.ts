@@ -1,6 +1,7 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import { camMicFromAndroid, fromAndroid } from '../model/cam-mic';
-import type { CamMicAnswer, MediaAnswer, PreviewCamera } from '../model/room-types';
+import type { CamMicAnswer, PreviewCamera } from '../model/room-types';
+import type { MediaAnswer } from '../model/mic';
 import type { LiveKitNative } from './livekit-native';
 
 const P = PermissionsAndroid.PERMISSIONS;

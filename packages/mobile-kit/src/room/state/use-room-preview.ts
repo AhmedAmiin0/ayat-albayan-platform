@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { mediaWish } from '../model/cam-mic';
-import { refusalOf } from '../model/mic-problem';
-import type { CamMic } from '../model/mic.types';
+import { refusalOf } from '../model/mic';
+import type { CamMic } from '../model/mic';
 import type { PreviewCamera, RoomPlatform } from '../model/room-types';
 import type { Wish } from './wish';
 

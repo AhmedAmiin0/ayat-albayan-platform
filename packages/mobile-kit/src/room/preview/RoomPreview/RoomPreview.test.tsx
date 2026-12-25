@@ -52,3 +52,8 @@ test('«انضم» stays under the part that scrolls, so a notice never pushes i
   expect(scrolls.queryByRole('button', { name: R.preview.join })).toBeNull();
   expect(screen.getByRole('button', { name: R.preview.join })).toBeTruthy();
 });
+
+test('a long notice scrolls and never squeezes the camera away', async () => {
+  await draw(preview({ refusal: { devices: 'both', why: 'blocked' } }));
+  expect(screen.getByTestId('room-preview-camera')).toHaveStyle({ minHeight: 160 });
+});

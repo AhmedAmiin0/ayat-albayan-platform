@@ -1,6 +1,6 @@
 import type { Room } from 'livekit-client';
 import { z } from 'zod';
-import type { MicTurn } from '../model/mic.types';
+import type { MicTurn } from '../model/mic';
 import type { MediaWish } from '../model/room-types';
 import type { LiveKitNative } from './livekit-native';
 
@@ -13,7 +13,7 @@ const quiet = async (on: () => Promise<unknown>): Promise<boolean> =>
 
 /** The WebRTC fork rejects a refused permission with its own object, not an Error. */
 const refusal = z.object({
-  name: z.enum(['SecurityError', 'NotAllowedError', 'PermissionDeniedError']),
+  name: z.enum(['SecurityError', 'NotAllowedError']),
 });
 
 /** One's own microphone, camera and screen in the room, and the front ↔ back camera. */

@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import type { MicOff } from '../../../model/mic.types';
+import type { MicOffWhy } from '../../../model/mic';
 import { useAnnounce } from '../../../screen/use-announce';
 import type { MicNoticeProps } from './MicNotice.types';
 
@@ -13,7 +13,7 @@ interface Fix {
   settings?: true;
 }
 
-const FIXES: Record<MicOff['problem'], Fix> = {
+const FIXES: Record<MicOffWhy, Fix> = {
   denied: { message: () => M.denied, label: M.allow },
   blocked: {
     // Android opens the app's page, where the microphone is one step further; iOS shows it there.

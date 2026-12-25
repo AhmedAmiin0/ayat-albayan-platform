@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
-import { type, useTheme } from '../../../theme';
+import { space, type, useTheme } from '../../../theme';
 import { ShareAskBanner } from '../../screen-share';
 import { VideoStage } from '../../video';
 import { RoomControls } from '../RoomControls';
@@ -37,7 +37,7 @@ export function RoomLive(props: RoomLiveProps) {
         </View>
       ) : null}
       {controls.micOff ? (
-        <View testID="room-mic" style={{ paddingHorizontal: 8, paddingVertical: 8 }}>
+        <View testID="room-mic" style={{ padding: space[2] }}>
           <MicNotice
             off={controls.micOff}
             onFix={controls.turnMicOn}

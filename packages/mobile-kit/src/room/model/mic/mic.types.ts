@@ -1,15 +1,9 @@
-import type { CamMicAnswer, MediaAnswer } from './room-types';
-
-/** How turning the microphone on or off went; `refused` = the phone's permission said no. */
-export type MicTurn = 'done' | 'refused' | 'failed';
-
-/** Why no one hears this person: not allowed yet, only the settings help, or it did not start. */
-export type MicProblem = Exclude<MediaAnswer, 'granted'> | 'failed';
+import type { CamMicAnswer } from '../room-types';
+import type { MediaAnswer, MediaRefusal, MicOffWhy, RefusedDevices } from './mic.schemas';
 
 /** One's own microphone off in the room, as its notice shows it. */
 export interface MicOff {
-  /** `off`: allowed since, and left off until the person turns it on. */
-  problem: MicProblem | 'off';
+  problem: MicOffWhy;
   /** The person's own new try is running. */
   trying: boolean;
   /** Grows each time it is to be read out, also with the same words. */
@@ -18,8 +12,8 @@ export interface MicOff {
 
 /** What the phone refuses of what is wanted before joining; both devices make one refusal. */
 export interface Refusal {
-  devices: 'mic' | 'cam' | 'both';
-  why: Exclude<MediaAnswer, 'granted'>;
+  devices: RefusedDevices;
+  why: MediaRefusal;
 }
 
 /** What the phone allows this room: read, and asked for. */

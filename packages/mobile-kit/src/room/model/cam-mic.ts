@@ -1,4 +1,5 @@
-import type { CamMicAnswer, MediaAnswer } from './room-types';
+import type { CamMicAnswer } from './room-types';
+import type { MediaAnswer } from './mic';
 
 /** PermissionsAndroid's answer words (a string union in RN, kept local so this stays pure). */
 type AndroidResult = 'granted' | 'denied' | 'never_ask_again' | undefined;

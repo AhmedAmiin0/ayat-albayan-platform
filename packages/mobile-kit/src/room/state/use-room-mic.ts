@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import { Linking, Platform } from 'react-native';
-import { problemAfter, problemOf } from '../model/mic-problem';
-import type { CamMic, MicOff, MicProblem } from '../model/mic.types';
+import { problemAfter, problemOf } from '../model/mic';
+import type { CamMic, MediaAnswer, MicOff, MicOffWhy, MicProblem } from '../model/mic';
 import { closedBy } from '../model/room-phase';
-import type { MediaAnswer, RoomClient, RoomPlatform } from '../model/room-types';
+import type { RoomClient, RoomPlatform } from '../model/room-types';
 
 interface RoomMicInput {
   client: RoomClient;
@@ -13,7 +13,6 @@ interface RoomMicInput {
 }
 
 type Off = Omit<MicOff, 'trying'> | null;
-type Why = MicOff['problem'];
 type Heard = (next: MicProblem | null) => void;
 
 /** The answer to one's own try or to joining: read out each time. */
@@ -24,11 +23,11 @@ const answered =
 
 /** The answer to a try no one asked for: the notice changes only if there is one, and in place. */
 const corrected =
-  (next: Why | null) =>
+  (next: MicOffWhy | null) =>
   (was: Off): Off =>
     was && next && { ...was, problem: next };
 
-const REFUSED: readonly Why[] = ['denied', 'blocked'];
+const REFUSED: readonly MicOffWhy[] = ['denied', 'blocked'];
 
 /** iOS answers granted to every check, so only Android can tell that a refusal is over. */
 const allowedSince = (off: Off, mic: MediaAnswer) =>

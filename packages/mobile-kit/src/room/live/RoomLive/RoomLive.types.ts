@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AudioOutput } from '../../model/audio-output';
-import type { MicOff } from '../../model/mic.types';
+import type { MicOff } from '../../model/mic';
 import type { RoomPlatform, RoomSnapshot } from '../../model/room-types';
 import type { RoomBooks } from '../../books';
 import type { PhoneBoard } from '../../board';

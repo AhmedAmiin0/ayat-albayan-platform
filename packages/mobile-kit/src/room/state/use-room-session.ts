@@ -1,7 +1,7 @@
 import { useReducer, useState, useSyncExternalStore, type ActionDispatch } from 'react';
-import type { CamMic } from '../model/mic.types';
+import type { MediaAnswer, CamMic } from '../model/mic';
 import { nextPhase, type PhaseEvent, type RoomPhase } from '../model/room-phase';
-import type { CamMicAnswer, MediaAnswer, RoomCredentials, RoomPlatform } from '../model/room-types';
+import type { CamMicAnswer, RoomCredentials, RoomPlatform } from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { useCamMic } from './use-cam-mic';
 import { useKeepAwake } from './use-keep-awake';

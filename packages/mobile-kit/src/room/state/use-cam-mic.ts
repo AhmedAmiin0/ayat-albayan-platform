@@ -1,6 +1,6 @@
 import { useRef, useState, type ActionDispatch } from 'react';
-import { keptAnswer } from '../model/mic-problem';
-import type { CamMic } from '../model/mic.types';
+import { keptAnswer } from '../model/mic';
+import type { CamMic } from '../model/mic';
 import type { PhaseEvent } from '../model/room-phase';
 import type { CamMicAnswer, RoomPlatform } from '../model/room-types';
 

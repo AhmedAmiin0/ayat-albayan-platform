@@ -15,8 +15,7 @@ export function MicNotice(props: MicNoticeProps) {
       testID={`room-mic-${props.off.problem}`}
       style={{
         gap: space[2],
-        paddingHorizontal: 14,
-        paddingVertical: 10,
+        padding: space[3],
         borderRadius: shape.radius.lg,
         backgroundColor: color.badSoft,
       }}

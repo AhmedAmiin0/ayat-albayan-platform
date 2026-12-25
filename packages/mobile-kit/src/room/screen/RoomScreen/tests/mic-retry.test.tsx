@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
-import type { MicTurn } from '../../../model/mic.types';
+import type { MicTurn } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
 import { comeBack, join, mount, press, visitSettings, watchPhone } from './mic-kit';
 
@@ -87,4 +87,17 @@ test('the room drops during a try: the next join does not start busy', async () 
   await press(t.classroom.rejoin);
   await join(p, false);
   expect(screen.getByRole('button', { name: t.common.retry })).toBeEnabled();
+});
+
+test('a reason is reported once a visit, also after closing the notice and after a rejoin', async () => {
+  await joinedWith('refused');
+  await press(t.common.close);
+  p.client.setMic.mockResolvedValue('refused');
+  await press(R.controls.mute);
+  expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();
+  await act(async () => p.client.push({ status: 'dropped' }));
+  await press(t.classroom.rejoin);
+  await join(p, false);
+  expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();
+  expect(p.reportMicOff.mock.calls).toEqual([['blocked']]);
 });

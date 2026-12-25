@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native';
 import { AppText, Button } from '../../../ui';
-import { shape, type, useTheme } from '../../../theme';
+import { shape, space, type, useTheme } from '../../../theme';
 import { CameraButton } from '../CameraButton';
 import { MicButton } from '../MicButton';
 import { PreviewNotice } from '../PreviewNotice';
@@ -12,16 +12,17 @@ export function RoomPreview({ PreviewVideo, preview, onJoin }: RoomPreviewProps)
   const { color } = useTheme();
   const { on, refusal } = preview;
   return (
-    <View testID="room-preview" style={{ flex: 1, paddingHorizontal: 16, gap: 12 }}>
+    <View testID="room-preview" style={{ flex: 1, paddingHorizontal: space[4], gap: space[3] }}>
       <ScrollView
         testID="room-preview-scroll"
         style={{ flex: 1 }}
-        contentContainerStyle={{ flexGrow: 1, gap: 12 }}
+        contentContainerStyle={{ flexGrow: 1, gap: space[3] }}
       >
         <AppText style={{ fontSize: type.size.sm, color: color.coverInk }}>
           {R.preview.title}
         </AppText>
         <View
+          testID="room-preview-camera"
           style={{
             flex: 1,
             minHeight: CAMERA_MIN_HEIGHT,
@@ -39,7 +40,7 @@ export function RoomPreview({ PreviewVideo, preview, onJoin }: RoomPreviewProps)
           )}
         </View>
         {refusal ? <PreviewNotice refusal={refusal} onAllow={preview.allow} /> : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 24 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space[5] }}>
           <MicButton on={on.mic} onPress={preview.toggleMic} />
           <CameraButton on={on.cam} onPress={preview.toggleCam} />
         </View>

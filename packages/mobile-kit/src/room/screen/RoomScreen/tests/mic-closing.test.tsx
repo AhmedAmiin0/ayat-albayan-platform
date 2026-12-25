@@ -1,7 +1,6 @@
 import { act } from '@testing-library/react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
-import type { MediaAnswer } from '../../../model/room-types';
-import type { MicTurn } from '../../../model/mic.types';
+import type { MediaAnswer, MicTurn } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
 import { join, mount, press, watchPhone } from './mic-kit';
 
@@ -15,22 +14,24 @@ beforeEach(async () => {
   await join(p, false);
 });
 
-const drop = () => act(async () => p.client.push({ status: 'dropped' }));
+const CLOSED = ['dropped', 'ended', 'removed', 'duplicate'] as const;
+type Closed = (typeof CLOSED)[number];
+const close = (status: Closed) => act(async () => p.client.push({ status }));
 
-test('the room closes while the phone asks: the mic is not opened behind it', async () => {
+test.each(CLOSED)('%s while the phone asks: no mic is opened behind it', async (status) => {
   let answer: (a: MediaAnswer) => void = () => undefined;
   p.media.askMic.mockImplementation(() => new Promise((r) => (answer = r)));
   await press(t.common.retry);
-  await drop();
+  await close(status);
   await act(async () => answer('granted'));
   expect(p.client.setMic).not.toHaveBeenCalled();
 });
 
-test('the room closes while the mic starts: the lost connection is not reported as a mic', async () => {
+test.each(CLOSED)('%s while the mic starts: that is not reported as a mic', async (status) => {
   let turned: (turn: MicTurn) => void = () => undefined;
   p.client.setMic.mockImplementation(() => new Promise((r) => (turned = r)));
   await press(t.common.retry);
-  await drop();
+  await close(status);
   await act(async () => turned('refused'));
   expect(p.reportMicOff.mock.calls).toEqual([['failed']]);
 });

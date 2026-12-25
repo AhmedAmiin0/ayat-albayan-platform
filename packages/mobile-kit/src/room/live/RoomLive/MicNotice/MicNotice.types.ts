@@ -1,4 +1,4 @@
-import type { MicOff } from '../../../model/mic.types';
+import type { MicOff } from '../../../model/mic';
 
 export interface MicNoticeProps {
   off: MicOff;
