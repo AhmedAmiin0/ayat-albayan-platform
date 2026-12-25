@@ -22,7 +22,7 @@ export {
 export { packageSlot, type SlotPackage } from './render/pdf-model';
 export { pdfAssets, type PdfAssets } from './pdf-assets';
 export { PdfRenderer } from './render/pdf-renderer';
-export { ReportPdfJob, RETRY_DELAYS_MS, RulesUnreadError, type RunSummary } from './report-pdf.job';
+export { ReportPdfJob, RETRY_DELAYS_MS, RulesUnreadError } from './report-pdf.job';
 export { ReportPdfModule } from './report-pdf.module';
 export { ReportPdfSettings, type ReportPdfSettingsValues } from './report-pdf.settings';
 export {
@@ -31,3 +31,4 @@ export {
   reportReadyMessage,
   type ReportReadyMessage,
 } from './report-ready';
+export type { RunSummary } from './report-pdf.types';

@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beatAfter } from '@/common/jobs/testing/beat-after.test-util';
 import type { ExpoReceipt } from './push-receipts';
 import { PushReceiptsJob } from './push-receipts.job';
 import type { PushReceiptsRepo, TicketRow } from './push-receipts.repo';
@@ -33,6 +34,8 @@ function setup(rows: TicketRow[], receipts: Record<string, ExpoReceipt>) {
   const job = new PushReceiptsJob(queries as unknown as PushReceiptsRepo, transport);
   return { job, queries, transport };
 }
+
+afterEach(() => vi.useRealTimers());
 
 describe('PushReceiptsJob.runOnce (R-MOB-01 receipts)', () => {
   it('checks pushes sent 15 min – 24 h ago', async () => {
@@ -124,5 +127,13 @@ describe('PushReceiptsJob.runOnce (R-MOB-01 receipts)', () => {
     transport.mockRejectedValueOnce(new Error('expo receipts HTTP 503'));
     await expect(job.runOnce(NOW)).resolves.toEqual({ rows: 1, settled: 0, marked: 0 });
     expect(queries.settle).not.toHaveBeenCalled();
+  });
+
+  it('a run that Expo did not answer is no success of the job', async () => {
+    const { job, transport } = setup([row('p1', { t1: LIVE })], {});
+    transport.mockRejectedValue(new Error('expo receipts HTTP 503'));
+    const beat = await beatAfter(job, 120_000);
+    expect(beat?.lastOkAt).toBeNull();
+    expect(beat?.lastError).toContain('expo receipts HTTP 503');
   });
 });

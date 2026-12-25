@@ -8,6 +8,7 @@ import type {
   DrainSummary,
   EventTransport,
 } from '@/common/infra/domain-events/event-transport.port';
+import { oldestFirst } from './outbox-order';
 import { MAX_ATTEMPTS, retryDelayMs, settleFailure } from './outbox-retry';
 import { z } from 'zod';
 import { drainCounterSchema, settleStateSchema, type OutboxRow } from './outbox.schemas';
@@ -56,7 +57,7 @@ export class OutboxTickerTransport implements EventTransport {
   private handlers: EventHandlers | null = null;
   private readonly passes = new Set<Promise<DrainSummary>>();
   private readonly ticker = new Ticker({
-    name: 'DomainEvents',
+    name: 'DomainEventsJob',
     ...TIMING,
     run: () => this.drainOnce(),
   });
@@ -99,7 +100,8 @@ export class OutboxTickerTransport implements EventTransport {
   private async pass(handlers: EventHandlers): Promise<DrainSummary> {
     const token = randomUUID();
     const staleBefore = new Date(this.opts.now().getTime() - this.opts.staleMs);
-    const rows = await this.store.claim({ limit: this.opts.batch, token, staleBefore });
+    const claim = { limit: this.opts.batch, token, staleBefore };
+    const rows = oldestFirst(await this.store.claim(claim));
     if (rows.length === 0) return EMPTY;
     const results: Settled[] = [];
     // One at a time, oldest first: handlers see events in the order they happened.

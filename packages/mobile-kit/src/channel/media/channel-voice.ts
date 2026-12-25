@@ -14,6 +14,7 @@ import {
 } from 'expo-audio';
 import { claimPlayback, releasePlayback } from '../../chat-ui/audio/playback';
 import { voiceOptions } from '../../chat-ui/audio/voice-options';
+import { readLocalFile } from '../../lib/http/local-file';
 
 // The student chat's voice notes on both phones (expo-audio 57): the inbox's recording preset
 // (AAC in MP4, mono, 48 kbps), a recorder made on the first tap (never at mount: an older APK
@@ -22,20 +23,19 @@ import { voiceOptions } from '../../chat-ui/audio/voice-options';
 
 const RECORDER = 'channel-recorder';
 
-/** The recorded m4a's bytes: fetch on the local file (as a picked PDF is read in the inbox). */
+/** The recorded m4a from its local file; rejects when the phone cannot read it. */
 async function voiceFile(uri: string, durationMs: number): Promise<ChannelPickedFile> {
-  const bytes = await (await fetch(uri)).arrayBuffer();
+  const bytes = await readLocalFile(uri);
   return { mime: 'audio/mp4', name: 'voice.m4a', size: bytes.byteLength, bytes, durationMs };
 }
 
-/** Stops and frees a recorder; never throws. */
-async function finish(rec: AudioRecorder): Promise<string | null> {
+/** Stops and frees a recorder; rejects when it left no file. */
+async function finish(rec: AudioRecorder): Promise<string> {
   releasePlayback(RECORDER);
   try {
     if (rec.isRecording) await rec.stop();
+    if (!rec.uri) throw new Error('the recorder left no file');
     return rec.uri;
-  } catch {
-    return null;
   } finally {
     rec.release();
   }
@@ -68,7 +68,7 @@ export function createChannelRecorder(): ChannelRecorder {
   };
   const cancel = () => {
     const rec = take();
-    if (rec) void finish(rec);
+    if (rec) void finish(rec).catch(() => undefined);
   };
   const start = async (): Promise<boolean> => {
     try {
@@ -85,8 +85,7 @@ export function createChannelRecorder(): ChannelRecorder {
     const rec = take();
     if (!rec) return null;
     const ms = rec.getStatus().durationMillis;
-    const uri = await finish(rec);
-    return uri ? voiceFile(uri, ms) : null;
+    return voiceFile(await finish(rec), ms);
   };
   const elapsedMs = () => current?.getStatus().durationMillis ?? 0;
   return { start, stop, cancel, elapsedMs };
