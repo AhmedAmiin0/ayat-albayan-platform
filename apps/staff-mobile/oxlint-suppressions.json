@@ -981,9 +981,6 @@
     "no-nested-ternary": {
       "count": 1
     },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
     "typescript/no-useless-default-assignment": {
       "count": 1
     }
