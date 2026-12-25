@@ -83,7 +83,7 @@ test.describe('the hours of a group without lessons yet', () => {
     });
   });
 
-  test('the lessons of a group do not clash with their own rule', async () => {
+  test('the lessons of a group clash with another group, not with their own rule', async () => {
     await rolledBack(async (tx) => {
       const t = await e2eTeacher(tx);
       const { id } = await seatRule(tx, { teacher: t.id, time: '06:07' });
@@ -101,6 +101,11 @@ test.describe('the hours of a group without lessons yet', () => {
         return row?.taken;
       };
       expect(await clash(null)).toBe(true);
+      expect(await clash(id)).toBe(false);
+      const { id: other } = await seatRule(tx, { teacher: t.id, time: '06:30' });
+      expect(await clash(id)).toBe(true);
+      expect(await clash(other)).toBe(true);
+      await tx`update public.schedule_rules set status = 'ended' where id = ${other}`;
       expect(await clash(id)).toBe(false);
     });
   });
