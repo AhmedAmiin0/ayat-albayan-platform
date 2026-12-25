@@ -17,7 +17,7 @@
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run",
-    "mutation:mushaf": "stryker run"
+    "mutation": "stryker run"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",

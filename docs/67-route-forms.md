@@ -62,7 +62,7 @@ GOAL: A form validates against the zod body schema of the route it submits to, o
   - The canSubmit gate only returns while submissionAttempts <= 1, so a second handleSubmit during a pending one runs again.
 - **i18n.** common.required, error, save, invalidTime, invalidTimeZone, endBeforeStart and phoneErrors.{empty,not_a_number,invalid_length,missing_country_code} exist, as do account.save, saving, name.{title,label,hint}, toast.name and errors.{name_too_short,name_too_long,…}. common.invalidValue, noAnswer and savedUnread do not exist.
 - **Folder caps.** web-kit components/ui/form has 12 sub-folders (at the cap), so new web components go in components/form/. mobile-kit ui/form has 10 sub-folders and no code files.
-- **No Stryker config** exists in the repo.
+- Mutation tests: docs/57 §7.4.
 
 == DESIGN ==
 - **One validator.** client-core builds a plain options object with a single `validators.onSubmitAsync` and no Standard Schema sync validator. It imports zod, @ab/core and its own core/http; no React, no TanStack. The validator:
@@ -263,7 +263,7 @@ Write each test red first, and list «behaviour -> test» in the PR body.
 **4. Pilots**
 - The existing NameSection.test.tsx and AccountScreen.test.tsx assertions stay unchanged (trimmed body, t.account.save, t.account.saving, saveIn label). Move NameSection.test.tsx into the folder. Add the lock-regression case to one pilot.
 
-**Mutation testing**: there is no Stryker config on develop. Do not create one in this lane. Name issue-key and failure-errors in the PR body as the mutation-test targets for the Stryker setup lane.
+**Mutation testing**: docs/57 §7.4. The set-up is shared; add issue-key and failure-errors to the files that the package's `stryker.config.mjs` names.
 
 == DESIGN REVIEW ==
 - TextField and FormFrame in each kit get a Name.showcase.tsx covering states, RTL/LTR, dark, reduced motion, a 44 px target, role alert and a11y labels.
