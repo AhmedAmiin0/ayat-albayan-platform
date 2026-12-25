@@ -1,7 +1,6 @@
 import { chatFileProblem } from '@ab/shared';
 import * as DocumentPicker from 'expo-document-picker';
-import { t } from '@ab/mobile-kit';
-import { readLocalFile } from '@/core/lib/local-file';
+import { readLocalFile, t } from '@ab/mobile-kit';
 import { ensureCameraPermission, pickReceipt } from '@/payments';
 import { ChatFileError } from './send-file.send';
 import type { ChatFilePick, ChatFileSource } from './send-file.types';

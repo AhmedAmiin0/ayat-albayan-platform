@@ -1,14 +1,13 @@
 import type { PickedFile } from '@ab/client-core';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { t } from '@ab/mobile-kit';
-import { readLocalFile } from '@/core/lib/local-file';
+import { readLocalFile, t } from '@ab/mobile-kit';
 import { ensureCameraPermission } from '@/payments';
 
 export const PICK_SOURCES = ['gallery', 'camera', 'document'] as const;
 export type PickSource = (typeof PICK_SOURCES)[number];
 
-/** A picked file (its bytes, name, type and size), or null when the user backed out. */
+/** A picked file (its bytes, name, type and size), null on a back-out; rejects when unreadable. */
 type PickFile = (source: PickSource) => Promise<PickedFile | null>;
 
 /** The picked asset before its bytes are read. */

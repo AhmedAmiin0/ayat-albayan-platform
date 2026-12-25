@@ -1,7 +1,7 @@
 import { RECEIPT_MIMES } from '@ab/money';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { readLocalFile } from '@/core/lib/local-file';
+import { readLocalFile } from '@ab/mobile-kit';
 import { ensureCameraPermission } from './camera-permission';
 import type { PickRules, ReceiptProblem } from './pick-rules.types';
 

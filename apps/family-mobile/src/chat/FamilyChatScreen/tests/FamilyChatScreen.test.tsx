@@ -46,6 +46,11 @@ const OTHER: Record<string, unknown> = {
   '/portal/me': { kind: 'guardian', students: [], renew_url: null },
 };
 
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.onRead(async ({ path }) => OTHER[path] ?? page);
@@ -91,6 +96,8 @@ test("the phone's media: attach and the microphone, a picked PDF goes up on the 
     signed_url: 'https://x/u',
   };
   mockApi.onWrite(async ({ method: _m, path }) => (path.endsWith('/upload-url') ? slot : {}));
+  const copy = { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(3) };
+  globalThis.fetch = jest.fn(async () => copy) as unknown as typeof fetch;
   jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
     canceled: false,
     assets: [
@@ -99,7 +106,6 @@ test("the phone's media: attach and the microphone, a picked PDF goes up on the 
         uri: 'file:///a.pdf',
         mimeType: 'application/pdf',
         lastModified: 0,
-        base64: 'AAEC',
       },
     ],
   });

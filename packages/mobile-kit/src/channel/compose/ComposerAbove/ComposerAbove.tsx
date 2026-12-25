@@ -16,7 +16,11 @@ export function ComposerAbove(p: ComposerAboveProps) {
   return (
     <>
       {p.problem ? (
-        <AppText accessibilityRole="alert" style={{ ...small, color: color.bad }}>
+        <AppText
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={{ ...small, color: color.bad }}
+        >
           {p.problem}
         </AppText>
       ) : null}

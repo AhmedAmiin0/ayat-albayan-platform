@@ -1,7 +1,9 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { pickChatFile } from '@/inbox/composer/send-file';
+import type * as SendFile from '@/inbox/composer/send-file';
 import { MINE, REPLIES } from '@/inbox/saved-replies/testing/fixtures';
 import { SavedRepliesSheet } from '@/inbox/saved-replies/components/SavedRepliesSheet/SavedRepliesSheet';
 import { mockCall } from '@ab/testing/mock-call';
@@ -30,6 +32,7 @@ const field = (label: string) => screen.getByLabelText(label);
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.reset();
   mockApi.onRead(() => REPLIES);
   mockApi.onWrite(() => MINE);
   mockUpload.mockResolvedValue({ data: {}, error: null });
@@ -100,4 +103,23 @@ test('«حفظ» waits while the file is uploading (the reply is never saved wit
   expect(
     screen.getByRole('button', { name: t.common.save }).props.accessibilityState,
   ).toMatchObject({ disabled: false });
+});
+
+test('a file the phone cannot read says so; nothing is uploaded, no file joins the reply', async () => {
+  const real = jest.requireActual<typeof SendFile>('@/inbox/composer/send-file');
+  jest.mocked(pickChatFile).mockImplementation(real.pickChatFile);
+  const picked = { uri: 'file:///gone.pdf', name: 'جدول.pdf', lastModified: 0 };
+  jest
+    .mocked(DocumentPicker.getDocumentAsync)
+    .mockResolvedValueOnce({ canceled: false, assets: [picked] });
+  const gone = new Response('File not found', { status: 404 });
+  jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(gone);
+  await openMine();
+  await fireEvent.press(
+    screen.getByRole('button', { name: t.savedReplies.editReply.replace('{title}', MINE.title) }),
+  );
+  await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.attachPdf }));
+  expect(await screen.findByText(t.savedReplies.errors.generic)).toBeTruthy();
+  expect(screen.queryByTestId('saved-reply-chip')).toBeNull();
+  expect(mockApi.writes()).toEqual([]);
 });

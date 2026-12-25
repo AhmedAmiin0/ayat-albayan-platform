@@ -27,12 +27,12 @@ export async function teacherRow(tx: Tx, rates: TeacherRow = {}): Promise<string
   );
 }
 
-/** A child of a new family; `teacher` is the assigned teacher. */
+/** A child of a new family in Riyadh; `teacher` is the assigned teacher, `tz` the child's clock. */
 export async function childRow(tx: Tx, child: ChildRow = {}): Promise<string> {
   const { teacher = null, status = 'active', tz = 'Asia/Riyadh' } = child;
   const family = idOf(
     await tx<{ id: string }[]>`insert into public.guardians (name, phone_e164, country, tz)
-      values ('ولي أمر الحلقات', ${nextPhone()}, 'SA', ${tz}) returning id`,
+      values ('ولي أمر الحلقات', ${nextPhone()}, 'SA', 'Asia/Riyadh') returning id`,
   );
   return idOf(
     await tx<{ id: string }[]>`insert into public.students
@@ -42,13 +42,28 @@ export async function childRow(tx: Tx, child: ChildRow = {}): Promise<string> {
   );
 }
 
-/** A daily rule from last month on. */
+/** Another child of the same family, with the same teacher and status. */
+export async function siblingRow(tx: Tx, child: string): Promise<string> {
+  return idOf(
+    await tx<{ id: string }[]>`insert into public.students
+      (guardian_id, name, name_normalized, tz, teacher_id, status)
+      select guardian_id, name, name_normalized, tz, teacher_id, status
+        from public.students where id = ${child} returning id`,
+  );
+}
+
+/** An active rule from last month on, in Riyadh. */
 export async function ruleRow(tx: Tx, rule: RuleRow): Promise<string> {
+  const at = rule.weeklyAt ?? null;
   return idOf(
     await tx<{ id: string }[]>`insert into public.schedule_rules
       (teacher_id, duration_min, start_time_local, tz, byday, starts_on, package)
-      values (${rule.teacher}, 45, '17:00', 'Asia/Riyadh', '{0,1,2,3,4,5,6}',
-              (now() at time zone 'Asia/Riyadh')::date - 30, ${rule.package ?? null}) returning id`,
+      select ${rule.teacher}::uuid, 45, coalesce(w.at::time, '17:00'), 'Asia/Riyadh',
+             case when w.at is null then '{0,1,2,3,4,5,6}'::smallint[]
+                  else array[extract(dow from w.at)::smallint] end,
+             (now() at time zone 'Asia/Riyadh')::date - 30, ${rule.package ?? null}::public.package_size
+        from (select ${at}::text::timestamptz at time zone 'Asia/Riyadh' as at) w
+      returning id`,
   );
 }
 

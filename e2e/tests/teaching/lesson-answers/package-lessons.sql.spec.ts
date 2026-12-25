@@ -7,6 +7,7 @@ import {
   lessonRow,
   lessonStatuses,
   moment,
+  openPackageStatuses,
   packageRow,
   ruleRow,
   teacherRow,
@@ -103,6 +104,26 @@ test.describe('the lessons a package pays for', () => {
       });
       expect(await usedOf(tx, near)).toEqual([[lesson, 1]]);
       expect(await usedOf(tx, far)).toEqual([]);
+    });
+  });
+
+  test('a package opens the count on its first day in every status but cancelled', async () => {
+    await rolledBack(async (tx) => {
+      const teacher = await teacherRow(tx);
+      for (const status of await openPackageStatuses(tx)) {
+        const child = await childRow(tx);
+        await packageRow(tx, { child, startsIn: -10, total: 8, status });
+        const held = async (offset: string) =>
+          lessonRow(tx, {
+            teacher,
+            at: await moment(tx, offset),
+            status: 'completed',
+            children: [child],
+          });
+        await held('-11 days');
+        const onFirstDay = await held('-10 days');
+        expect(await usedOf(tx, child), status).toEqual([[onFirstDay, 1]]);
+      }
     });
   });
 

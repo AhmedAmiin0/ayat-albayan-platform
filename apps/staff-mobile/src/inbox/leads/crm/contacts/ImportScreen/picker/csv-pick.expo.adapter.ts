@@ -1,6 +1,6 @@
 import { CRM_IMPORT_MAX_BYTES } from '@ab/shared';
 import * as DocumentPicker from 'expo-document-picker';
-import { readLocalFile } from '@/core/lib/local-file';
+import { readLocalFile } from '@ab/mobile-kit';
 import { toBase64 } from './base64';
 import type { CsvPicker } from './csv-pick.port';
 
