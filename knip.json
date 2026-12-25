@@ -7,7 +7,8 @@
         "oxlint.config.ts",
         "docs/design/family-app/render.mjs"
       ],
-      "ignoreBinaries": ["supabase"]
+      "ignoreBinaries": ["supabase"],
+      "ignoreDependencies": ["@vitest/coverage-v8"]
     },
     "docs/design/brand/tools": {
       "entry": ["build.mjs", "check.mjs", "lint.blocks.mjs"]
@@ -66,7 +67,7 @@
       "entry": ["src/index.ts", "lint.blocks.mjs"]
     },
     "packages/schedule": {
-      "entry": ["src/index.ts", "lint.blocks.mjs"]
+      "entry": ["src/index.ts", "lint.blocks.mjs", "vitest.mutation.config.mts"]
     },
     "packages/settings": {
       "entry": ["src/index.ts", "src/seed/index.ts", "lint.blocks.mjs"]
@@ -75,7 +76,7 @@
       "entry": ["src/index.ts", "src/testing/index.ts", "src/schedule/mushaf/index.ts", "lint.blocks.mjs"]
     },
     "packages/time": {
-      "entry": ["src/index.ts", "lint.blocks.mjs"]
+      "entry": ["src/index.ts", "lint.blocks.mjs", "vitest.mutation.config.mts"]
     },
     "packages/config": {
       "entry": ["lint.blocks.mjs"]
