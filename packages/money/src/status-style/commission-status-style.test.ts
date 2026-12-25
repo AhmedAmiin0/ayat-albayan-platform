@@ -13,9 +13,12 @@ describe('commissionStatusStyle', () => {
 });
 
 describe('walletStateStyle («محفظتي»)', () => {
-  it('every wallet state is mapped; paid is settled, voided struck', () => {
-    expect(Object.keys(walletStateStyle).sort()).toEqual(['due', 'in_statement', 'paid', 'voided']);
-    expect(walletStateStyle.paid).toEqual({ tone: 'ok', glyph: 'fill' });
-    expect(walletStateStyle.voided.glyph).toBe('struck');
+  it('owed is hollow, in a statement half, paid settled, voided struck', () => {
+    expect(walletStateStyle).toEqual({
+      due: { tone: 'ok', glyph: 'hollow' },
+      in_statement: { tone: 'neutral', glyph: 'half' },
+      paid: { tone: 'ok', glyph: 'fill' },
+      voided: { tone: 'neutral', glyph: 'struck' },
+    });
   });
 });
