@@ -9,10 +9,7 @@ afterEach(() => {
 
 /** Where one read of the app's own client goes, and with which key. */
 async function firstRead(): Promise<{ address: string; key: string | null }> {
-  const asked = vi.fn((input: string | URL | Request, init?: RequestInit) => {
-    void [input, init];
-    return Promise.resolve(new Response('[]', { status: 200 }));
-  });
+  const asked = vi.fn<typeof fetch>(() => Promise.resolve(new Response('[]', { status: 200 })));
   vi.stubGlobal('fetch', asked);
   const app = await Test.createTestingModule({ imports: [DbModule] }).compile();
   await app.get<Db>(DB).from('roles').select('id');

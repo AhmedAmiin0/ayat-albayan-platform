@@ -1,4 +1,3 @@
-/** The database client's address and key. */
 export interface ServerDb {
   /** The public address: Storage and its links, realtime. */
   url: string;

@@ -50,6 +50,7 @@ describe('a wrong value stops the start', () => {
     ['SUPABASE_ROWS_URL', 'http://134744072:8000'],
     ['SUPABASE_ROWS_URL', 'http://0x08080808:8000'],
     ['SUPABASE_ROWS_URL', 'http://172.32.0.1:8000'],
+    ['SUPABASE_ROWS_URL', 'http://100.63.255.255:8000'],
     ['SUPABASE_ROWS_URL', 'http://100.128.0.1:8000'],
     ['SUPABASE_ROWS_URL', 'http://[2001:db8::1]:8000'],
     ['SUPABASE_ROWS_URL', 'http://user:pw@db:8000'],
@@ -64,6 +65,8 @@ describe('a wrong value stops the start', () => {
     ['AUTH_ISSUERS', 'https://other.test/auth/v1|https://a.test/k|https://b.test/k'],
     ['WORKER_KICK_SECRET', 'short'],
     ['GOOGLE_STATE_SECRET', 'short'],
+    ['WORKER_KICK_SECRET', 'x'.repeat(31)],
+    ['GOOGLE_STATE_SECRET', 'x'.repeat(31)],
   ])('%s=%s, and the error names the setting', (key, value) => {
     expect(messageOf({ [key]: value })).toContain(key);
   });

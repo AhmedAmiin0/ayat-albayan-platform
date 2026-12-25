@@ -13,8 +13,8 @@ import {
   sign,
 } from './token.test-util';
 
-// Phones already installed and open tabs send the tokens the sign-in hook writes today: with only
-// today's settings each reads the same user as before.
+// Installed phones and open tabs hold tokens in the shape the sign-in hook writes: without
+// AUTH_ISSUERS each must read this user.
 
 const CLAIMS = {
   sub: 'u1',
@@ -56,6 +56,7 @@ describe("an installed app's token", () => {
     ['a foreign audience', { aud: 'anon' }, /"aud"/],
     ['a foreign issuer', { iss: OTHER }, /issuer/],
     ['no subject', { sub: undefined }, /sub/],
+    ['an empty subject', { sub: '' }, /sub/],
   ])('refuses %s', async (_case, wrong, reason) => {
     serveKeys({ [keysOf(OWN)]: pair.jwk });
     const tokens = await Promise.all(signers().map((s) => sign({ ...CLAIMS, ...wrong }, s)));
