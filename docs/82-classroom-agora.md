@@ -65,9 +65,10 @@ staff allowed. The page shows its share button from it and stops a share that lo
 All three: 401 `pass_invalid`; 403 `removed_from_room`; 410 `lesson_ended` / `meeting_ended`; 409
 `room_moved` when the room is no longer on Agora.
 
-After a lesson's planned end `token` and `screen` serve who is still inside as before. Who left gets
-a token only until the join window closes, then 410 `join_closed`, as a new join would; a cancelled
-or moved lesson answers `join_closed` too.
+After the planned end of a lesson, or of a meeting that has times, `token` and `screen` serve who is
+still inside as before. Who left gets a token only until the join window closes, then 410
+`join_closed`, as a new join would; a cancelled or moved lesson answers `join_closed` too. A meeting
+without times is open until it ends.
 
 ## 3. Feature by feature
 

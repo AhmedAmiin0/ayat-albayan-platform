@@ -25,6 +25,12 @@ import { RoomAdmission, ttlOf } from '@/modules/teaching/classroom/join/room-adm
 export const meetingEnded = (): HttpException =>
   new HttpException({ code: 'meeting_ended', message: 'meeting_ended' }, HttpStatus.GONE);
 
+type PlannedMeeting = Pick<MeetingRow, 'starts_at' | 'planned_end_at'>;
+
+/** When a planned meeting is held, as the join window reads a lesson; null: it has no times. */
+export const plannedTimes = ({ starts_at, planned_end_at: ends_at }: PlannedMeeting) =>
+  starts_at && ends_at ? { starts_at, ends_at } : null;
+
 /** Internal meeting join: every join ensures recording; nobody is blocked (migration 212). */
 @Injectable()
 export class InternalMeetingJoinService {
@@ -101,10 +107,8 @@ export class InternalMeetingJoinService {
   private async assertOpen(meeting: MeetingRow, now: Date): Promise<void> {
     const untimed = { ...meeting, starts_at: null, planned_end_at: null };
     if (meetingState(untimed, now) === 'ended') throw meetingEnded();
-    if (meeting.starts_at && meeting.planned_end_at) {
-      const times = { starts_at: meeting.starts_at, ends_at: meeting.planned_end_at };
-      assertWindowOpen(times, now, await this.queries.joinWindow());
-    }
+    const times = plannedTimes(meeting);
+    if (times) assertWindowOpen(times, now, await this.queries.joinWindow());
   }
 
   /** The shared link, or an invitee's personal link (migration 411). */

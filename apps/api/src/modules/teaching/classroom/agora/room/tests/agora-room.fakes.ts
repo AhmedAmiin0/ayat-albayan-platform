@@ -54,6 +54,7 @@ export function agoraRoom(held: Seat | null = seat(), config: typeof AGORA | nul
   const servers = { serverOf: vi.fn().mockResolvedValue('agora') };
   const room = new SeatRoom(lessons, meetings, moderation, servers);
   const gate = new SeatGate(config, seats, room);
-  const service = new AgoraRoomService(gate, seats, new SeatLimit(), new SeatLife(lessons, usage));
+  const life = new SeatLife(lessons, meetings, usage);
+  const service = new AgoraRoomService(gate, seats, new SeatLimit(), life);
   return { service, seats, lessons, usage, meetings, moderation, servers, MEETING };
 }

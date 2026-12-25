@@ -69,9 +69,29 @@ describe('a new token before it', () => {
   );
 });
 
-it('a meeting has no join window', async () => {
-  const room = gone(agoraRoom({ ...teacher, room: MEETING_ROOM }));
-  const late = asking(minutesAfterEnd(180), room, passOf(1001, MEETING_ROOM, minutesAfterEnd(180)));
-  expect(await late.token()).toBe(4 * 3600);
-  expect(room.lessons.lesson).not.toHaveBeenCalled();
+describe('a new token in a meeting', () => {
+  const inMeeting = (now: Date, times: { starts_at: string; planned_end_at: string } | null) => {
+    const room = gone(agoraRoom({ ...teacher, room: MEETING_ROOM }));
+    room.meetings.byId.mockResolvedValue({ ...room.MEETING, ...times });
+    return asking(now, room, passOf(1001, MEETING_ROOM, now));
+  };
+  const planned = { starts_at: LESSON.starts_at, planned_end_at: LESSON.ends_at };
+
+  it('without times there is no join window', async () => {
+    const late = inMeeting(minutesAfterEnd(180), null);
+    expect(await late.token()).toBe(4 * 3600);
+    expect(late.room.lessons.lesson).not.toHaveBeenCalled();
+  });
+
+  it('a planned one has the window of a lesson: who went out comes back only until it closes', async () => {
+    expect(await inMeeting(minutesAfterEnd(10), planned).token()).toBe(110 * 60);
+    const late = inMeeting(minutesAfterEnd(121), planned);
+    expect([await late.token(), await late.screen()]).toEqual(['join_closed', 'join_closed']);
+  });
+
+  it('and who is still inside it may stay', async () => {
+    const late = inMeeting(minutesAfterEnd(121), planned);
+    late.room.usage.hasLeft.mockResolvedValue(false);
+    expect(await late.token()).toBe(4 * 3600);
+  });
 });
