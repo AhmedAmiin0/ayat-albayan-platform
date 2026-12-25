@@ -35,6 +35,7 @@ export function TransferForm(props: TransferFormProps) {
         maxLength={500}
         multiline
       />
+      {v.earlier ? <ErrorLine message={v.earlier} /> : null}
       {v.problem ? <ErrorLine message={v.problem} /> : null}
       {v.unread ? (
         <Button variant="secondary" label={t.mobile.retry} onPress={props.onRetry} />

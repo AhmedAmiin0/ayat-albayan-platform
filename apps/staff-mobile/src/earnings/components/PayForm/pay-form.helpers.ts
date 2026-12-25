@@ -8,10 +8,23 @@ import {
 import { t } from '@ab/mobile-kit';
 import { egp } from '@/earnings/lib/format';
 import { earningsErrorText } from '@/earnings/lib/earnings-errors';
-import type { PayInput } from '@/earnings/lib/pay-draft';
+import type { PayDraft, PayInput } from '@/earnings/lib/pay-draft';
+
+export const offeredDraft = (amount: number): PayDraft => ({
+  amountText: String(amount),
+  offered: true,
+  daysAgo: 0,
+  receipt: null,
+});
+
+export const changedDraft = (draft: PayDraft, patch: Partial<PayDraft>): PayDraft => ({
+  ...draft,
+  ...patch,
+  offered: draft.offered === true && patch.amountText === undefined,
+});
 
 interface Entered {
-  /** The amount, once another one than the form began with. */
+  /** The amount, once one was entered or sent here. */
   typed: number | null;
   /** The ticked sessions; undefined while none is. */
   earningIds: readonly string[] | undefined;

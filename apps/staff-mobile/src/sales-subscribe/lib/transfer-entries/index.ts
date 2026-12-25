@@ -1,12 +1,5 @@
-export {
-  besides,
-  bookedEntry,
-  changedEntry,
-  countedIds,
-  heldSubs,
-  leftEntry,
-  withSent,
-} from './transfer-entries';
+export { answeredElsewhere, bookedMeanwhile, countedIds, withSent } from './sent-entries';
+export { besides, bookedEntry, changedEntry, heldSubs, leftEntry } from './transfer-entries';
 export {
   type BookedAnswer,
   type Booking,

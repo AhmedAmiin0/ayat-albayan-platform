@@ -5,21 +5,28 @@ import { useEarningsBalance } from '@/earnings/hooks/queries';
 import { usePayOnTheWay, usePayTeacher } from '@/earnings/hooks/use-pay-teacher';
 import { checkPayDraft, draftOf, type PayDraft } from '@/earnings/lib/pay-draft';
 import { readStateOf, waitsFor } from '@/payments';
-import { isSamePay, leftToPay, problemsOf, submitLabelOf, summaryOf } from './pay-form.helpers';
+import {
+  changedDraft,
+  isSamePay,
+  leftToPay,
+  offeredDraft,
+  problemsOf,
+  submitLabelOf,
+  summaryOf,
+} from './pay-form.helpers';
 import type { PayFormProps, PayFormView } from './PayForm.types';
 
 export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProps): PayFormView {
   const now = useNow();
   const read = useEarningsBalance({ teacherId });
-  const [first] = useState(() => String(payCeiling(selected, balance.outstanding)));
   const earningIds = earningIdsOf(selected);
   const sent = usePayOnTheWay(teacherId);
   const [draft, setDraft] = useState<PayDraft>(() =>
     sent && sameEarnings(earningIds, sent.earningIds)
       ? draftOf(sent)
-      : { amountText: first, daysAgo: 0, receipt: null },
+      : offeredDraft(payCeiling(selected, balance.outstanding)),
   );
-  const typed = draft.amountText === first ? null : parseAmount(draft.amountText);
+  const typed = draft.offered ? null : parseAmount(draft.amountText);
   const pay = usePayTeacher({
     teacherId,
     paid: balance.paid,
@@ -39,9 +46,10 @@ export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProp
     summary: summaryOf(selected, owed),
     draft,
     errors: tried ? check.errors : {},
-    set: (patch) => setDraft((d) => ({ ...d, ...patch })),
+    set: (patch) => setDraft((d) => changedDraft(d, patch)),
     submit: () => {
       setTried(true);
+      setDraft((d) => ({ ...d, offered: false }));
       if (check.input) pay.send(check.input);
     },
     submitLabel: submitLabelOf({ saving: pay.saving, reading }),

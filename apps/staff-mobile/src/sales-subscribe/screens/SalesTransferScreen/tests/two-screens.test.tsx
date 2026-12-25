@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react-nativ
 import { createContext, use } from 'react';
 import { View } from 'react-native';
 import { z } from 'zod';
-import { t } from '@ab/mobile-kit';
+import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { bookedText } from '@/sales-subscribe/lib/package-text';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen';
@@ -100,3 +100,34 @@ test('entered on both, lost above, pressed below: that press repeats the id', as
   expect(new Set(server.ids()).size).toBe(1);
   expect(server.ids()).toHaveLength(2);
 });
+
+const named = (text: string, amount: number) => text.replace('{amount}', money(amount, 'SAR'));
+
+test('entered on both, lost above and counted: pressed below, that is an earlier try', async () => {
+  const { server, on, enter, press } = await twoScreens(MOTHER);
+  await enter('below', '90');
+  await enter('above', '90');
+  server.next('lost');
+  await press('above');
+  await press('below');
+  expect(server.bookings()).toBe(1);
+  expect(on('below').getByText(named(t.payments.bookedEarlier, 90))).toBeTruthy();
+});
+
+test.each([
+  ['the same chat', FATHER],
+  ['the chat of the other parent', MOTHER],
+])(
+  'entered on both and booked above: the one below, of %s, says so, and stays',
+  async (_, chat) => {
+    const { on, button, enter, press } = await twoScreens(chat);
+    await enter('below', '60');
+    await enter('above', '90');
+    await press('above');
+    expect(on('below').getByText(named(t.payments.bookedBefore, 90))).toBeTruthy();
+    expect(on('below').getByLabelText(t.payments.amount)).toHaveProp('value', '60');
+    expect(button('below')).toBeTruthy();
+    await press('below');
+    expect(on('below').queryByText(named(t.payments.bookedBefore, 90))).toBeNull();
+  },
+);

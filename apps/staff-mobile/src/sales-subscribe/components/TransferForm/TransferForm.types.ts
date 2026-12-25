@@ -1,4 +1,4 @@
-import type { SalesMoneySubscriptionView } from '@ab/shared';
+import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import type { ReadState } from '@/payments';
 import type {
   BookedAnswer,
@@ -17,6 +17,8 @@ export interface TransferFormProps {
   read: ReadState;
   onRetry: () => void;
   entry: TransferEntry | undefined;
+  /** Booked for the package from another screen after the entry was begun. */
+  meanwhile: SalesPaymentView | undefined;
   /** The id of the package's transfer, the same for every press until it is booked. */
   clientRequestId: string;
   /** Any entry, and the save. */

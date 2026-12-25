@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { t, useNow } from '@ab/mobile-kit';
+import type { SalesPaymentView } from '@ab/shared';
+import { money, t, useNow } from '@ab/mobile-kit';
 import { type ReadState, waitsFor } from '@/payments';
 import { useSalesPayment } from '@/sales-subscribe/hooks/use-sales-payment';
 import { transferProblem } from '@/sales-subscribe/lib/sales-errors';
@@ -23,8 +24,14 @@ const problemOf = (pay: Sending, { gone, read }: TransferFormProps, unread: bool
   transferProblem({ error: pay.error, saving: pay.saving, gone }) ??
   (unread ? UNREAD[read] : undefined);
 
+/** Booked from another screen meanwhile; a transfer that went out from here has its own line. */
+const earlierText = (booked: SalesPaymentView | undefined, known: boolean): string | undefined =>
+  booked && !known
+    ? t.payments.bookedBefore.replace('{amount}', money(booked.amount, booked.currency))
+    : undefined;
+
 export function useTransferForm(props: TransferFormProps) {
-  const { sub, phone, bind, entry, gone, read, clientRequestId, onChange } = props;
+  const { sub, phone, bind, entry, meanwhile, gone, read, clientRequestId, onChange } = props;
   const now = useNow();
   const pay = useSalesPayment(props);
   const { unread, reading } = waitsFor(read, pay.known);
@@ -48,6 +55,7 @@ export function useTransferForm(props: TransferFormProps) {
     set: (patch: Partial<TransferDraft>) => onChange((d) => ({ ...d, ...patch })),
     setAttachments: (next: (list: TransferDraft['attachments']) => TransferDraft['attachments']) =>
       onChange((d) => ({ ...d, attachments: next(d.attachments) })),
+    earlier: earlierText(meanwhile, pay.known),
     problem: problemOf(pay, props, unread),
     label: labelOf({ saving: pay.saving, reading }),
     busy: pay.saving || reading,

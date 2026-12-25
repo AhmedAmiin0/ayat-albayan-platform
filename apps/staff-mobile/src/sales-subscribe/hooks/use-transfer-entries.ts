@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { requestId } from '@/core/lib/http/request-id';
 import { familyReadSince, openPackages } from '@/sales-subscribe/lib/family';
 import {
+  answeredElsewhere,
   bookedEntry,
+  bookedMeanwhile,
   changedEntry,
   countedIds,
   leftEntry,
@@ -36,22 +38,22 @@ function useFamilySaves({ phone, data }: ChatFamily) {
   );
 }
 
-/** What was sent for the family, without what was booked and counted before this screen opened. */
+/** What was sent for the family, without what was over before this screen opened. */
 function useSent(family: ChatFamily) {
   const client = useQueryClient();
   const saves = useFamilySaves(family);
   const open = () => ({
     openedWith: family.dataUpdatedAt,
-    counted: countedIds(
-      saves,
-      familyReadSince(client, family.phone) ? openPackages(family.data) : [],
-    ),
+    over: [
+      ...answeredElsewhere(saves, family.phone),
+      ...countedIds(saves, familyReadSince(client, family.phone) ? openPackages(family.data) : []),
+    ],
   });
-  const [{ openedWith, counted }, setOpened] = useState(open);
+  const [{ openedWith, over }, setOpened] = useState(open);
   // A chat opened for the first time has no list yet: it opens with the first one that comes.
   if (openedWith === 0 && family.dataUpdatedAt > 0) setOpened(open());
   return {
-    saves: saves.filter((save) => !counted.includes(save.variables?.entry.clientRequestId ?? '')),
+    saves: saves.filter((save) => !over.includes(save.variables?.entry.clientRequestId ?? '')),
     openedWith,
   };
 }
@@ -72,12 +74,15 @@ export function useTransferEntries(family: ChatFamily) {
   return {
     all: entries,
     of: (id: string | undefined) => (id === undefined ? undefined : entries[id]),
+    meanwhile: (at: TransferEntry | undefined) => bookedMeanwhile(at, sent.saves),
     /** The id of the package's transfer until that is booked. */
     idOf: (id: string) => entries[id]?.clientRequestId ?? firstId(id),
     /** Only of the transfer it was made for: another id means that one is booked since. */
     change: (start: Pick<TransferEntry, 'sub' | 'clientRequestId'>, change: DraftChange) =>
       put(start.sub.id, (at) =>
-        at && at.clientRequestId !== start.clientRequestId ? at : changedEntry(at, start, change),
+        at && at.clientRequestId !== start.clientRequestId
+          ? at
+          : changedEntry(at, { ...start, begunOn: family.dataUpdatedAt }, change),
       ),
     booked: (id: string, answer: BookedAnswer) => put(id, (at) => bookedEntry(at, answer)),
     left: (id: string, readAt: number) => put(id, (at) => leftEntry(at, readAt)),

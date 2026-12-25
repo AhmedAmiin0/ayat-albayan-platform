@@ -65,7 +65,7 @@ export function useSalesPayment(options: SalesPaymentOptions) {
         nextId: requestId(),
         booking: {
           payment,
-          earlier: bookedOtherwise(input, payment),
+          earlier: input.moved === true || bookedOtherwise(input, payment),
           listReadAt: familiesReadAt(client),
           seen: false,
         },
@@ -74,18 +74,19 @@ export function useSalesPayment(options: SalesPaymentOptions) {
     onSuccess: (answer, input) => onBooked(input.subscriptionId, answer),
     onSettled: (_answer, _error, { phone }) => refreshFamily(client, phone),
   });
-  const send = (input: SentTransfer) => {
-    // Asked at the press itself: a second press before the redraw finds the first one.
-    if (client.isMutating({ mutationKey }) === 0) mutate(input);
-  };
   // Read by the entry's id: what `useMutation` knows of a save goes with the form that sent it.
   const saves = useTransferSaves();
-  const last = saves.findLast((save) => save.variables?.entry.clientRequestId === clientRequestId);
+  const tries = saves.filter((save) => save.variables?.entry.clientRequestId === clientRequestId);
+  const send = (input: SentTransfer) => {
+    const moved = tries.some(({ variables }) => variables?.entry.sub.paid !== input.entry.sub.paid);
+    // Asked at the press itself: a second press before the redraw finds the first one.
+    if (client.isMutating({ mutationKey }) === 0) mutate({ ...input, moved });
+  };
   return {
     send,
     saving: saves.some(onTheWay(sub.id)),
-    error: last?.error ?? null,
+    error: tries.at(-1)?.error ?? null,
     /** Sent before: its id goes out again, and the server books that once. */
-    known: last !== undefined,
+    known: tries.length > 0,
   };
 }

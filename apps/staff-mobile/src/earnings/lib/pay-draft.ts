@@ -8,6 +8,8 @@ import { egp } from './format';
 /** The admin's payment form entry. The method is not preselected: the receipt says which. */
 export interface PayDraft {
   amountText: string;
+  /** The amount is still the one the form began with: nobody has entered or sent it. */
+  offered?: boolean;
   method?: PaymentMethod;
   /** Days back on the Riyadh calendar; 0 = today (payments/paid-day.ts). */
   daysAgo: number;

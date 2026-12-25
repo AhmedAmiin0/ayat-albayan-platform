@@ -6,17 +6,17 @@ import { z } from 'zod';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen';
 import { renderWithQuery } from '@/test/query';
 import { onTheWay } from '@/payments/testing/on-the-way';
-import { chatImage, familyOf, KID2, kid, openSub, salesPayment } from './fixtures';
+import { chatImage, familyOf, KID2, kid, NAME, NAME2, openSub, salesPayment } from './fixtures';
 
 const sentId = z.object({ clientRequestId: z.uuid() });
 
 /** The brother, the second child, and the package he owes 90 on. */
 const brother = openSub({
   id: 'sub-2',
-  student: { id: KID2, code: 'AB-0202', name: 'سالم' },
+  student: { id: KID2, code: 'AB-0202', name: NAME2 },
   due: 90,
 });
-export const brotherKid = kid({ id: KID2, name: 'سالم', open: [brother] });
+export const brotherKid = kid({ id: KID2, name: NAME2, open: [brother] });
 export const both = familyOf(kid({ open: [openSub()] }), brotherKid);
 export const brotherOnly = familyOf(kid(), brotherKid);
 export const noneOpen = familyOf(kid());
@@ -86,11 +86,11 @@ export async function copyOnTheWay(mockApi: MockCall, family: () => SalesFamilyV
 /** The sister's 100 is on its way while the brother's 50 is entered. */
 export async function saveThenLookAway(mockApi: MockCall) {
   const family = await openTransfer(mockApi, both);
-  await pickChild('ريم');
+  await pickChild(NAME);
   await enterAmount('100');
   const wire = onTheWay(mockApi);
   await save();
-  await pickChild('سالم');
+  await pickChild(NAME2);
   await enterAmount('50');
   return { family, wire };
 }

@@ -3,7 +3,7 @@ import type { TransferDraft, TransferInput } from '@/sales-subscribe/lib/transfe
 
 export interface Booking {
   payment: SalesPaymentView;
-  /** The payment is of an earlier press with another amount: the last one sent is not booked. */
+  /** The payment is, or may be, of an earlier press: the last one sent is not booked beside it. */
   earlier: boolean;
   /** When the list known at the booking was read: until a newer one, its rest is the old one. */
   listReadAt: number;
@@ -18,6 +18,8 @@ export interface TransferEntry {
   draft: TransferDraft | null;
   /** Rule 8: the same for every press until a transfer is booked with it. */
   clientRequestId: string;
+  /** When the list it was begun on was read; unknown of what another screen sent. */
+  begunOn?: number | undefined;
   /** Stands in place of the form until she leaves it with the new rest known. */
   booked?: Booking | undefined;
 }
@@ -40,6 +42,8 @@ export interface SentTransfer extends TransferInput {
   entry: TransferEntry;
   /** The chat it was sent from. */
   phone: string;
+  /** The package's paid sum has moved since the first try with this id, which may be why. */
+  moved?: boolean;
 }
 
 /** A save, on its way or answered. */

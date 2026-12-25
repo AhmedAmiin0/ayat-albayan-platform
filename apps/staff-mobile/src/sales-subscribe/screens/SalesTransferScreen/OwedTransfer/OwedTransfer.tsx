@@ -30,6 +30,7 @@ export function OwedTransfer({ view }: OwedTransferProps) {
           read={view.read}
           onRetry={view.retry}
           entry={view.entry}
+          meanwhile={view.meanwhile}
           clientRequestId={view.idOf(sub.id)}
           onChange={view.changeOf(sub.id)}
           onBooked={view.booked}

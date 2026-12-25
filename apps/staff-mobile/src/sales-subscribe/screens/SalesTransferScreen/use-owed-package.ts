@@ -28,6 +28,7 @@ export function useOwedPackage(family: FamilyList, first: string | undefined) {
     sub,
     entry,
     done: entry?.booked,
+    meanwhile: entries.meanwhile(entry),
     others: besides(entries.all, sub?.id),
     pick: (id: string) => {
       setPicked(id);

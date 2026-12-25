@@ -5,7 +5,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { TeacherEarningsScreen } from '@/earnings/screens/TeacherEarningsScreen';
 import { bookingServer } from '@/payments/testing/booking-server';
 import { renderWithQuery } from '@/test/query';
-import { BALANCE, page, PAYMENT, SESSIONS } from './fixtures';
+import { BALANCE, page, PARTLY_PAID_ROW, PAYMENT, SESSIONS } from './fixtures';
 
 // The earnings of a teacher who is owed 110, and the form that pays them.
 const e = t.earnings;
@@ -48,7 +48,7 @@ export const openForm = async () =>
 /** The form for one ticked lesson, of which 60 is still owed. */
 export async function openForLesson(client: QueryClient) {
   await openScreen(client);
-  await fireEvent.press(await screen.findByRole('checkbox', { name: /2 سبتمبر/ }));
+  await fireEvent.press(await screen.findByRole('checkbox', { name: PARTLY_PAID_ROW }));
   await press(e.payChosen.replace('{count}', '1'));
 }
 
