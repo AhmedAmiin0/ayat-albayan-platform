@@ -93,6 +93,10 @@ GET /chat-lists access=inbox.lists guards=ListsUserGuard code=- ChatListsControl
 GET /config/custom access=settings.read guards=- code=- CustomConfigController.list
 GET /config/entries access=settings.read guards=- code=- ConfigEntriesController.list
 GET /config/meta access=settings.read guards=- code=- SettingsMetaController.get
+GET /crm/automations access=automation.manage guards=CrmSectionGuard code=- AutomationsListController.list
+GET /crm/automations/:id access=automation.manage guards=CrmSectionGuard code=- AutomationEditorController.read
+GET /crm/automations/:id/runs access=automation.manage guards=CrmSectionGuard code=- AutomationRunsController.page
+GET /crm/automations/contacts/:contactId access=inbox.send guards=CrmSectionGuard code=- AutomationRunsController.open
 GET /crm/contact-imports/:id access=contacts.import guards=CrmSectionGuard code=- CrmImportController.one
 GET /crm/contact-imports/:id/invalid.csv access=contacts.import guards=CrmSectionGuard code=- CrmImportController.invalid
 GET /crm/contact-views access=contacts.read guards=CrmSectionGuard code=- CrmViewsController.list
@@ -439,6 +443,11 @@ POST /calls/:id/end access=inbox.send guards=- code=200 CallsController.end
 POST /calls/:id/reject access=inbox.send guards=- code=200 CallsController.reject
 POST /calls/permission/:phone/request access=inbox.send guards=- code=201 CallPermissionController.request
 POST /chat-lists access=inbox.lists guards=ListsUserGuard code=201 ChatListsController.create
+POST /crm/automations access=automation.manage guards=CrmSectionGuard code=201 AutomationsListController.create
+POST /crm/automations/:id/publish access=automation.manage guards=CrmSectionGuard code=201 AutomationEditorController.publish
+POST /crm/automations/:id/state access=automation.manage guards=CrmSectionGuard code=200 AutomationEditorController.setState
+POST /crm/automations/:id/test access=automation.manage guards=CrmSectionGuard code=202 AutomationTestController.test
+POST /crm/automations/contacts/:contactId/stop access=inbox.send guards=CrmSectionGuard code=200 AutomationRunsController.stop
 POST /crm/contact-imports access=contacts.import guards=CrmSectionGuard code=201 CrmImportController.upload
 POST /crm/contact-imports/:id/run access=contacts.import guards=CrmSectionGuard code=202 CrmImportController.run
 POST /crm/contact-views access=contacts.read guards=CrmSectionGuard code=201 CrmViewsController.create
@@ -668,6 +677,7 @@ PUT /books/:id/teachers access=books.manage guards=- code=- LibraryController.as
 PUT /chat-lists/:id/threads/:phone access=inbox.lists guards=ListsUserGuard code=204 ChatListsController.add
 PUT /config/custom/:key access=settings.write guards=- code=- CustomConfigController.put
 PUT /config/entries/:key/description access=settings.write guards=- code=- ConfigEntriesController.describe
+PUT /crm/automations/:id/draft access=automation.manage guards=CrmSectionGuard code=- AutomationEditorController.save
 PUT /crm/contact-imports/:id access=contacts.import guards=CrmSectionGuard code=- CrmImportController.preview
 PUT /crm/contacts/:id/fields/:fieldId access=contacts.edit guards=CrmSectionGuard code=204 CrmContactController.value
 PUT /crm/contacts/:id/marketing access=contacts.edit guards=CrmSectionGuard code=- CrmMarketingController.write

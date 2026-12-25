@@ -21,7 +21,8 @@
 --     run ended.
 --   * crm_automation_merge(kept, merged): moves the merged contact's runs; a run the kept contact
 --     already has open ends 'merged'; a «once» row that clashes stays behind.
---   * crm_automation_starts(since) / crm_automation_section_flipped(since): the job's counts.
+--   * crm_automation_starts(since): the job's count of starts. crm_automation_section_flipped(since):
+--     whether the section was switched off since, even if it is on again now.
 --   * crm_automation_on_message(message): see 220; ends 'replied', then the message start.
 -- Locks: only _set, _halt and _off_all lock automation rows, then their runs; every other
 -- function locks runs only, in id order. Service role only. Idempotent.
@@ -71,7 +72,7 @@ returns table (run_id uuid, run_state text, automation_state text, include_famil
   on_by uuid, on_by_active boolean, sender_key uuid, steps jsonb, contact_found boolean,
   tag_ids uuid[], fields jsonb, is_lead boolean, has_guardian boolean, lead_status text,
   follow_up_paused boolean, last_inbound_at timestamptz, staff_wrote boolean, stopped boolean,
-  today_sent int, zone text, conversation_id uuid)
+  today_sent int, zone text, conversation_id uuid, display_name text)
   language sql stable security definer set search_path = '' as $$
   select r.id, r.state, a.state, a.include_families, a.on_by,
     exists (select 1 from public.profiles p where p.id = a.on_by and p.disabled_at is null),
@@ -99,7 +100,8 @@ returns table (run_id uuid, run_state text, automation_state text, include_famil
       'Asia/Riyadh'),
     (select c.id from public.conversations c
       where c.contact_id = r.contact_id and c.channel = 'whatsapp'
-      order by c.created_at desc limit 1)
+      order by c.created_at desc limit 1),
+    k.display_name
   from unnest(coalesce(p_runs, '{}')) x (id)
   join public.crm_automation_runs r on r.id = x.id
   join public.crm_automations a on a.id = r.automation_id
@@ -444,7 +446,7 @@ returns boolean
     select 1 from public.audit_log l
     where l.entity = 'settings' and l.entity_id = '00000000-0000-0000-0000-000000000000'
       and l.at > p_since and l.action = 'crm_section'
-      and l.after ->> 'section' = 'automations')
+      and l.after ->> 'section' = 'automations' and l.after ->> 'on' = 'false')
 $$;
 
 create or replace function public.crm_automation_on_message(p_message uuid) returns jsonb

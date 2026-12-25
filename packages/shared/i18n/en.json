@@ -4897,7 +4897,7 @@
     },
     "automation_stopped": {
       "title": "An automation stopped itself",
-      "body": "«{name}»: more than 200 starts in an hour"
+      "body": "«{name}»: {reason}"
     },
     "lesson_starting": {
       "title": "Lesson starting soon",
@@ -12422,7 +12422,8 @@
         "state_changed": "The automation's state changed; try again",
         "no_version": "Publish the automation first",
         "not_team": "A test goes only to a team member's number",
-        "generic": "The request could not be completed"
+        "generic": "The request could not be completed",
+        "already_running": "This automation is already running for this contact; wait until it ends"
       },
       "offline": "No internet connection; switching and testing are not possible now",
       "imported": "Moved from the old system and switched off; check its steps before switching it on",

@@ -7645,6 +7645,7 @@ export type Database = {
           automation_state: string;
           contact_found: boolean;
           conversation_id: string | null;
+          display_name: string | null;
           fields: Json;
           follow_up_paused: boolean;
           has_guardian: boolean;

@@ -95,3 +95,16 @@ export { onLastLine, type LineInbounds } from './sender/window/reopen-line';
 export { capsOf, onGraph, windowless } from './drivers/driver-caps';
 export { stampDelivered } from './messages/delivered';
 export { ReopenCancel, ReopenPick, type ReopenStamp } from './sender/window/manual-send';
+export {
+  QUEUE_CHAT_MESSAGE,
+  type ChatContent,
+  type ChatRefusal,
+  type QueueChatMessage,
+  type QueueChatResult,
+} from './chat-out';
+export {
+  BeforeSendRegistry,
+  type BeforeSendOwner,
+  type BeforeSendRow,
+  type BeforeSendVerdict,
+} from './sender/origin';
