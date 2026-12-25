@@ -11,10 +11,14 @@ export const examPartSum = z.strictObject({
 });
 export type ExamPartSum = z.infer<typeof examPartSum>;
 
+const byKey = z.record(schemeKey, z.int().min(0));
+
+/** `counts` by kind, `costs` in quarter points by each part that is marked by taps. */
 export const examPlaceSum = z.strictObject({
   no: placeNo,
   lost: z.boolean(),
-  counts: z.record(schemeKey, z.int().min(0)),
+  counts: byKey,
+  costs: byKey,
 });
 export type ExamPlaceSum = z.infer<typeof examPlaceSum>;
 

@@ -12,7 +12,10 @@ describe('quizBody', () => {
 
   it('holds at most 40 questions of 1 to 10 points', () => {
     const { questions } = aQuiz().ask('choice').build();
-    const many = (n: number) => ({ questions: Array.from({ length: n }, () => questions[0]) });
+    const many = (n: number) => ({
+      ...aQuiz().build(),
+      questions: Array.from({ length: n }, () => questions[0]),
+    });
     const worth = (points: number) => aQuiz().ask('choice', points).build();
     expect([40, 41].map((n) => quizBody.safeParse(many(n)).success)).toEqual([true, false]);
     expect([3, 4, 40, 41].map((points) => quizBody.safeParse(worth(points)).success)).toEqual([
@@ -21,5 +24,22 @@ describe('quizBody', () => {
       true,
       false,
     ]);
+  });
+
+  it('keeps the tries and the clock she chose last, each inside its cap', () => {
+    const holds = (options: object) => quizBody.safeParse({ ...aQuiz().build(), options }).success;
+    expect([0, 1, 5, 6].map((tries) => holds({ tries, minutes: null }))).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
+    expect([0, 1, 180, 181].map((minutes) => holds({ tries: 2, minutes }))).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
+    expect(holds({ tries: 2 })).toBe(false);
   });
 });

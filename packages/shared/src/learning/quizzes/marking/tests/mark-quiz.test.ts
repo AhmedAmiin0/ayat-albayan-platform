@@ -14,6 +14,17 @@ describe('markQuiz', () => {
     expect(markQuiz(body, answers)).toEqual([8, null, 0]);
     expect(markQuiz(body, {})).toEqual([0, 0, 0]);
   });
+
+  it('takes what a person gave for an answer only a person can read, and for no other', () => {
+    const answers = {
+      1: { kind: 'choice', pick: itemKey(text('الصبح')) },
+      2: { kind: 'text', text: 'خمسة' },
+    } as const;
+    expect(markQuiz(body, answers, { 1: 0, 2: 6, 3: 4 })).toEqual([8, 6, 0]);
+    expect(markQuiz(body, answers, { 2: 0 })).toEqual([8, 0, 0]);
+    expect(markQuiz(body, answers, { 1: 0 })).toEqual([8, null, 0]);
+    expect(markQuiz(body, {}, { 2: 12 })).toEqual([0, 0, 0]);
+  });
 });
 
 describe('quizSum', () => {

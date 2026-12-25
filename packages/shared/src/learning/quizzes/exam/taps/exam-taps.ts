@@ -28,17 +28,18 @@ export const undoTap = (taps: readonly ExamTap[], undo: UndoTap): readonly ExamT
     undo.at,
   );
 
-const joined = (tap: ExamTap, other: ExamTap | undefined): ExamTap => ({
-  ...tap,
-  removed_at: tap.removed_at ?? other?.removed_at ?? null,
-});
+const removedMs = ({ removed_at: at }: ExamTap): number =>
+  at === null ? Number.POSITIVE_INFINITY : new Date(at).getTime();
+
+const sooner = (known: ExamTap | undefined, tap: ExamTap): ExamTap =>
+  known !== undefined && removedMs(known) <= removedMs(tap) ? known : tap;
 
 /** Two devices or a repeated sending: each id once, and what was taken back stays so. */
-export function joinTaps(mine: readonly ExamTap[], others: readonly ExamTap[]): ExamTap[] {
-  const known = new Set(mine.map(({ id }) => id));
-  const theirs = new Map(others.map((tap) => [tap.id, tap]));
-  return [
-    ...mine.map((tap) => joined(tap, theirs.get(tap.id))),
-    ...others.filter(({ id }) => !known.has(id)),
-  ];
-}
+export const joinTaps = (mine: readonly ExamTap[], others: readonly ExamTap[]): ExamTap[] => [
+  ...[...mine, ...others]
+    .reduce(
+      (joined, tap) => joined.set(tap.id, sooner(joined.get(tap.id), tap)),
+      new Map<string, ExamTap>(),
+    )
+    .values(),
+];

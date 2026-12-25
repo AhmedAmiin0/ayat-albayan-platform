@@ -54,6 +54,11 @@ describe('quizAnswer', () => {
     ]);
   });
 
+  it('names a picked word in one spelling only', () => {
+    const pick = (word: string) => quizAnswer.safeParse({ kind: 'verse', picks: [word] }).success;
+    expect(['1:2:4', '01:2:4'].map(pick)).toEqual([true, false]);
+  });
+
   it('keeps a typed answer without the spaces around it', () => {
     expect(quizAnswer.parse({ kind: 'text', text: ' خمسة ' })).toEqual({
       kind: 'text',

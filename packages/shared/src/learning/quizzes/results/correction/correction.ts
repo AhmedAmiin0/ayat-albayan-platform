@@ -1,4 +1,5 @@
 import type { QuizBody, QuizItem } from '../../bank';
+import type { QuizSum } from '../../marking';
 import type { PointsSum } from '../../points';
 import { itemKey, type QuestionKind, type QuestionPart } from '../../questions';
 import type { CorrectionRefusal } from '../results.schemas';
@@ -34,9 +35,11 @@ export const correctionRefusal = (before: QuizBody, after: QuizBody): Correction
 const loses = (old: PointsSum, fresh: PointsSum): boolean =>
   fresh.points * old.out_of < old.points * fresh.out_of;
 
-/** The sum that counts from now on; with `nobodyLoses` the old one stays where it was higher. */
-export const afterCorrection = (
-  old: PointsSum,
-  fresh: PointsSum,
-  nobodyLoses: boolean,
-): PointsSum => (nobodyLoses && loses(old, fresh) ? old : fresh);
+/**
+ * The sum that counts from now on. The old one stays while a person still has to read something
+ * for the new one, and with `nobodyLoses` also where it was higher.
+ */
+export function afterCorrection(old: PointsSum, fresh: QuizSum, nobodyLoses: boolean): PointsSum {
+  const oldStays = fresh.waiting > 0 || (nobodyLoses && loses(old, fresh));
+  return oldStays ? old : { points: fresh.points, out_of: fresh.out_of };
+}

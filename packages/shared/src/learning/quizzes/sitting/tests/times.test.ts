@@ -47,6 +47,11 @@ describe('minutesLeft: told before she starts', () => {
     expect(minutesLeft({ ...clock, extra_pct: 100, closes_at: at('10:30:00') })).toBe(30);
   });
 
+  it('is 0 once it is closed, never less', () => {
+    expect(minutesLeft({ ...clock, now: at('10:08:30') })).toBe(0);
+    expect(minutesLeft({ ...clock, now: at('10:30:00') })).toBe(0);
+  });
+
   it('says nothing when the full time is left or there is no clock', () => {
     expect(minutesLeft({ ...clock, closes_at: at('10:20:00') })).toBeNull();
     expect(minutesLeft({ ...clock, closes_at: null })).toBeNull();

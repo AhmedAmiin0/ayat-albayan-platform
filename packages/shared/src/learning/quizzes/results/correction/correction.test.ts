@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { afterCorrection, correctionRefusal } from '.';
-import { markQuiz, quizSum } from '../../marking';
+import type { QuizBody } from '../../bank';
+import { markQuiz, quizSum, type QuizSum } from '../../marking';
 import { itemKey, type QuestionOf, type QuizQuestion } from '../../questions';
 import { aQuestion, aQuiz, text } from '../../testing';
 
@@ -72,13 +73,34 @@ describe('after a correction', () => {
   });
 
   it('lets nobody lose when that is ticked', () => {
-    const [old, worse, better] = [16, 8, 24].map((points) => ({ points, out_of: 40 }));
+    const [old, worse, better] = [16, 8, 24].map((points) => ({ points, out_of: 40, waiting: 0 }));
     if (!old || !worse || !better) throw new Error('three sums');
-    expect(afterCorrection(old, worse, true)).toEqual(old);
-    expect(afterCorrection(old, worse, false)).toEqual(worse);
-    expect(afterCorrection(old, better, true)).toEqual(better);
-    expect(afterCorrection(old, better, false)).toEqual(better);
-    const same = { points: 8, out_of: 20 };
-    expect(afterCorrection(old, same, true)).toEqual(same);
+    const pointsAfter = (fresh: QuizSum, nobodyLoses: boolean) =>
+      afterCorrection({ points: old.points, out_of: old.out_of }, fresh, nobodyLoses);
+    expect(pointsAfter(worse, true)).toEqual({ points: 16, out_of: 40 });
+    expect(pointsAfter(worse, false)).toEqual({ points: 8, out_of: 40 });
+    expect(pointsAfter(better, true)).toEqual({ points: 24, out_of: 40 });
+    expect(pointsAfter(better, false)).toEqual({ points: 24, out_of: 40 });
+    const same = { points: 8, out_of: 20, waiting: 0 };
+    expect(pointsAfter(same, true)).toEqual({ points: 8, out_of: 20 });
+  });
+
+  it('keeps the old sum while the new one still waits for a person', () => {
+    const old = { points: 16, out_of: 40 };
+    const open = { points: 4, out_of: 40, waiting: 1 };
+    expect(afterCorrection(old, open, false)).toEqual(old);
+    expect(afterCorrection(old, { ...open, points: 24 }, true)).toEqual(old);
+  });
+
+  it('keeps what the teacher gave for a written answer', () => {
+    const answers = { 1: { kind: 'text', text: 'خمسة' } } as const;
+    const model = (typed: string) =>
+      aQuiz()
+        .askThis({ ...aQuestion('text'), model: typed })
+        .build();
+    const sumOf = (body: QuizBody) => quizSum(body, markQuiz(body, answers, { 1: 12 }));
+    const [before, after] = [sumOf(model('ستة')), sumOf(model('خمسة'))];
+    expect(after).toEqual(before);
+    expect(afterCorrection(before, after, true).points).toBe(12);
   });
 });

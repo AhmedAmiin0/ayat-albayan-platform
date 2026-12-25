@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { id, instant } from '@ab/core';
-import { wordKey } from '../../../../schedule/mushaf';
+import { wordRef } from '../../primitives';
 import { schemeKey } from '../../schemes';
 import { placeNo } from '../part';
 
@@ -8,7 +8,7 @@ import { placeNo } from '../part';
 export const examTap = z.strictObject({
   id: id(),
   place_no: placeNo,
-  word: wordKey.nullable(),
+  word: wordRef.nullable(),
   kind: schemeKey,
   made_at: instant,
   removed_at: instant.nullable(),

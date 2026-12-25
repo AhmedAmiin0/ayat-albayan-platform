@@ -6,6 +6,9 @@ export const toQuarters = (points: number): number => Math.round(points * QUARTE
 
 export const fromQuarters = (quarters: number): number => quarters / QUARTERS;
 
+export const totalOf = (points: readonly number[]): number =>
+  points.reduce((sum, one) => sum + one, 0);
+
 /** Compared by multiplying, so an edge like 80 of 100 never depends on rounding. */
 export const reaches = (sum: PointsSum, percent: number): boolean =>
   sum.out_of > 0 && sum.points * 100 >= percent * sum.out_of;

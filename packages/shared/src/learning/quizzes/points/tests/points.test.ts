@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fromQuarters, isSum, pointsSum, reaches, toQuarters } from '..';
+import { fromQuarters, isSum, pointsSum, reaches, toQuarters, totalOf } from '..';
 
 describe('quarter points', () => {
   it.each([
@@ -10,6 +10,12 @@ describe('quarter points', () => {
   ])('keeps %s points as %s whole quarters', (points, quarters) => {
     expect(toQuarters(points)).toBe(quarters);
     expect(fromQuarters(quarters)).toBe(points);
+  });
+});
+
+describe('totalOf', () => {
+  it('adds up, nothing being 0', () => {
+    expect([totalOf([]), totalOf([3]), totalOf([3, 0, 5])]).toEqual([0, 3, 8]);
   });
 });
 

@@ -12,7 +12,8 @@ import {
   tajweedPart,
   wholePart,
 } from './ready-kinds';
-import type { ReadyScheme, ReadySchemeKey } from './ready-schemes.types';
+import type { ReadySchemeKey } from './ready-schemes.schemas';
+import type { ReadyScheme } from './ready-schemes.types';
 
 const USUAL = { lose_after: null, pass_pct: 80, steps: DEFAULT_STEPS, fail_word_shown: false };
 

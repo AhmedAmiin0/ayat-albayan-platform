@@ -11,5 +11,8 @@ export type RightAnswer<K extends QuestionKind> = (question: QuestionOf<K>) => A
 /** By question number, counted from 1. */
 export type AnswersByNo = Readonly<Record<number, QuizAnswer>>;
 
+/** What a person gave, in quarter points by question number. */
+export type GivenPoints = Readonly<Record<number, number>>;
+
 /** Quarter points per question in their order; null waits for a person. */
 export type QuestionMarks = readonly (number | null)[];

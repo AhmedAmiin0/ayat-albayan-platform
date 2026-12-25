@@ -6,6 +6,7 @@ import { placesOf, type AyahRange } from '../../part';
 const SEEDS = Array.from({ length: 150 }, (_, i) => i * 7919 - 400_000);
 const PART = juzRanges(30);
 const ALL = placesOf(PART).map(nameOf);
+const PINNED = ['81:1-20', '84:16-25', '91:1-15', '112:1-4'];
 
 function nameOf({ surah, from, to }: AyahRange): string {
   return `${surah}:${from}-${to}`;
@@ -23,6 +24,10 @@ describe('drawPlaces', () => {
         expect(new Set(drawn).size).toBe(count);
       }
     }
+  });
+
+  it('draws what it always drew: a phone of last month and the server agree', () => {
+    expect(drawPlaces({ ranges: PART, count: 4, seed: 99 }).map(nameOf)).toEqual(PINNED);
   });
 
   it('is the same again for the same seed', () => {
@@ -108,10 +113,27 @@ describe('swapPlace', () => {
     expect(swapPlace(plan, [two, three], 2)).toEqual([one, two]);
   });
 
+  it('brings no place back that was drawn or swapped away before, while another is left', () => {
+    const plan = { ranges: PART, count: 3, seed: 5 };
+    const seen = drawPlaces(plan);
+    let places = seen;
+    for (let left = ALL.length - 3; left > 0; left -= 1) {
+      places = swapPlace({ ...plan, avoid: seen }, places, 2) ?? [];
+      const fresh = places.filter((place) => !seen.map(at).includes(at(place)));
+      expect(fresh).toHaveLength(1);
+      seen.push(...fresh);
+    }
+    expect(new Set(seen.map(at)).size).toBe(ALL.length);
+    const again = swapPlace({ ...plan, avoid: seen }, places, 2);
+    expect(again).toHaveLength(3);
+    expect(again?.map(nameOf)).not.toEqual(places.map(nameOf));
+  });
+
   it('has nothing to give when every place is taken or the number is wrong', () => {
     const ranges = [{ surah: 112, from: 1, to: 4 }];
     expect(swapPlace({ ranges, count: 1, seed: 4 }, ranges, 1)).toBeNull();
     const plan = { ranges: PART, count: 3, seed: 4 };
-    expect(swapPlace(plan, drawPlaces(plan), 4)).toBeNull();
+    const wrong = [4, 0, -1, 1.5].map((no) => swapPlace(plan, drawPlaces(plan), no));
+    expect(wrong).toEqual([null, null, null, null]);
   });
 });

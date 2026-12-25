@@ -11,18 +11,27 @@ const attempt = (no: number, points: number | null, over: object = {}) => ({
 
 describe('bestTry', () => {
   it('is the one with the highest share, the first of two equal ones', () => {
-    expect(bestTry([attempt(1, 20), attempt(2, 30)])?.no).toBe(2);
-    expect(bestTry([attempt(1, 30), attempt(2, 30)])?.no).toBe(1);
+    expect(bestTry([attempt(1, 20), attempt(2, 30)], 'family')?.no).toBe(2);
+    expect(bestTry([attempt(1, 30), attempt(2, 30)], 'family')?.no).toBe(1);
   });
 
   it('compares shares, as a corrected quiz may be worth another whole', () => {
-    expect(bestTry([attempt(1, 30), attempt(2, 18, { out_of: 20 })])?.no).toBe(2);
+    const tries = [attempt(1, 30), attempt(2, 18, { out_of: 20 })];
+    expect(bestTry(tries, 'family')?.no).toBe(2);
   });
 
   it('counts neither a void try nor one without a sum', () => {
-    const tries = [attempt(1, 40, { state: 'void' }), attempt(2, null, { state: 'open' })];
-    expect(bestTry([...tries, attempt(3, 0)])?.no).toBe(3);
-    expect(bestTry(tries)).toBeNull();
+    const tries = [attempt(1, 40, { state: 'void' }), attempt(2, null)];
+    expect(bestTry([...tries, attempt(3, 0)], 'staff')?.no).toBe(3);
+    expect(bestTry(tries, 'staff')).toBeNull();
+  });
+
+  it('shows a family released tries only, staff also what is marked but not told yet', () => {
+    const states = ['open', 'handed_in', 'waiting', 'marked'] as const;
+    const tries = states.map((state, i) => attempt(i + 1, 40 - i, { state }));
+    expect(bestTry([...tries, attempt(5, 8)], 'family')?.no).toBe(5);
+    expect(bestTry(tries, 'family')).toBeNull();
+    expect(bestTry([...tries, attempt(5, 8)], 'staff')?.no).toBe(4);
   });
 });
 

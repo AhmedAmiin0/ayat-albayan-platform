@@ -1,12 +1,15 @@
+import { z } from 'zod';
+import { quizKind } from '../bank';
 import { gradeOf, passedOf } from '../schemes';
-import type { AttemptState } from '../sitting';
-import type { AnswersFacts, MarkedSitting, Outcome, SittingKind } from './results.types';
+import { attemptState } from '../sitting';
+import type { SittingKind } from './results.schemas';
+import type { AnswersFacts, MarkedSitting, Outcome } from './results.types';
 
 /** A quiz tells its result by itself; an exam waits for the teacher, child by child. */
-const DONE: Readonly<Record<MarkedSitting['kind'], AttemptState>> = {
-  quiz: 'released',
-  exam: 'marked',
-};
+const DONE = z
+  .record(quizKind, attemptState)
+  .readonly()
+  .decode({ quiz: 'released', exam: 'marked' });
 
 export const outcomeOf = ({ kind, sum, waiting, rules }: MarkedSitting): Outcome =>
   waiting > 0

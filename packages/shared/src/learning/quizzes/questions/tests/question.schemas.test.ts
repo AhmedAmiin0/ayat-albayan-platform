@@ -19,6 +19,8 @@ describe('quizQuestion', () => {
     const twice = [text('أ'), text('أ')];
     const sides = (left: string, right: string) => ({ left: text(left), right: text(right) });
     expect(issuesOf({ ...aQuestion('choice'), choices: twice, right: 0 })).toEqual(['same_item']);
+    const alike = [text('أ'), text('أ\u200F')];
+    expect(issuesOf({ ...aQuestion('choice'), choices: alike, right: 0 })).toEqual(['same_item']);
     expect(issuesOf({ ...aQuestion('order'), items: [...twice, text('ب')] })).toEqual([
       'same_item',
     ]);
@@ -84,6 +86,12 @@ describe('a verse question', () => {
   it('refuses a word past the last one of its ayah', () => {
     expect(
       fits({ ...verse, gaps: [{ word: '1:2:5', options: ['1:2:5', '1:2:1', '1:2:2'] }] }),
+    ).toBe(false);
+  });
+
+  it('refuses a second spelling of a word: two of the three would be the same', () => {
+    expect(
+      fits({ ...verse, gaps: [{ word: '1:2:4', options: ['1:2:4', '1:2:04', '1:2:2'] }] }),
     ).toBe(false);
   });
 });

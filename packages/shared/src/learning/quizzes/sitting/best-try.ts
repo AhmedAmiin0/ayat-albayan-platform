@@ -1,14 +1,23 @@
-import type { SentAnswer } from './attempt.schemas';
+import { z } from 'zod';
+import { attemptState, resultReader, type ResultReader, type SentAnswer } from './attempt.schemas';
 import type { TriedAttempt } from './sitting.types';
 
 /** Of two attempts the one with the higher share, compared without a rounded percentage. */
 const better = <T extends TriedAttempt>(best: T, next: T): T =>
   (next.points ?? 0) * best.out_of > (best.points ?? 0) * next.out_of ? next : best;
 
-const counts = ({ state, points }: TriedAttempt): boolean => state !== 'void' && points !== null;
+const COUNTED = z
+  .record(resultReader, z.array(attemptState))
+  .readonly()
+  .decode({ family: ['released'], staff: ['marked', 'released'] });
 
-export function bestTry<T extends TriedAttempt>(attempts: readonly T[]): T | null {
-  const [first, ...rest] = attempts.filter(counts);
+export function bestTry<T extends TriedAttempt>(
+  attempts: readonly T[],
+  reader: ResultReader,
+): T | null {
+  const [first, ...rest] = attempts.filter(
+    ({ state, points }) => points !== null && COUNTED[reader].includes(state),
+  );
   return first === undefined ? null : rest.reduce<T>(better, first);
 }
 

@@ -1,15 +1,19 @@
 import { z } from 'zod';
 import { ayahCount } from '../../../../reports';
+import { typedText } from '../../primitives';
 
 export const ayahRange = z
   .strictObject({ surah: z.int().min(1).max(114), from: z.int().min(1), to: z.int().min(1) })
   .refine(({ surah, from, to }) => from <= to && to <= ayahCount(surah), 'ayahs_outside');
 export type AyahRange = z.infer<typeof ayahRange>;
 
+/** More than the 114 surahs: what a child knows may be many pieces of one surah. */
+const MOST_RANGES = 300;
+
 /** What is heard: a part of the mushaf, or anything else in the teacher's own words. */
 export const examPart = z.discriminatedUnion('by', [
-  z.strictObject({ by: z.literal('ayahs'), ranges: z.array(ayahRange).min(1).max(114) }),
-  z.strictObject({ by: z.literal('words'), text: z.string().trim().min(1).max(200) }),
+  z.strictObject({ by: z.literal('ayahs'), ranges: z.array(ayahRange).min(1).max(MOST_RANGES) }),
+  z.strictObject({ by: z.literal('words'), text: typedText(200) }),
 ]);
 export type ExamPart = z.infer<typeof examPart>;
 

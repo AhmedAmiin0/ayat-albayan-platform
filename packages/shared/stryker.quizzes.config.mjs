@@ -5,7 +5,7 @@ export default {
   testRunner: 'vitest',
   vitest: { configFile: 'vitest.config.mts' },
   mutate: [
-    `${UNIT}/{bank,chance,exam,marking,points,questions,results,schemes,sitting}/**/*.ts`,
+    `${UNIT}/{bank,chance,exam,marking,points,primitives,questions,results,schemes,sitting}/**/*.ts`,
     `!${UNIT}/**/*.{test,types}.ts`,
     `!${UNIT}/**/index.ts`,
     // Names and numbers of the ready schemes, not decisions.

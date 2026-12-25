@@ -24,6 +24,11 @@ describe('examPart', () => {
     expect(holds({ by: 'ayahs', ranges: [] })).toBe(false);
   });
 
+  it('holds a part made of many pieces, as a child who learned here and there has', () => {
+    const pieces = (count: number) => Array.from({ length: count }, () => range(2, 1, 5));
+    expect([300, 301].map((n) => holds({ by: 'ayahs', ranges: pieces(n) }))).toEqual([true, false]);
+  });
+
   it('or says in words what is heard, for any other subject', () => {
     expect(examPart.parse({ by: 'words', text: ' الدرس الأول ' })).toEqual({
       by: 'words',
@@ -32,6 +37,7 @@ describe('examPart', () => {
     expect(holds({ by: 'words', text: ' ' })).toBe(false);
     expect(holds({ by: 'words', text: 'ا'.repeat(200) })).toBe(true);
     expect(holds({ by: 'words', text: 'ا'.repeat(201) })).toBe(false);
+    expect(holds({ by: 'words', text: '﴿الحمد لله﴾' })).toBe(false);
   });
 });
 

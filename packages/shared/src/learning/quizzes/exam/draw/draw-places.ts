@@ -21,26 +21,31 @@ const pick = (places: readonly AyahRange[], chance: number): AyahRange[] => {
   return places.slice(at, at + 1);
 };
 
-const orAll = (some: readonly AyahRange[], all: readonly AyahRange[]): readonly AyahRange[] =>
-  some.length > 0 ? some : all;
+const firstWithAny = (pools: readonly (readonly AyahRange[])[]): readonly AyahRange[] =>
+  pools.find((pool) => pool.length > 0) ?? [];
 
 /** One place out of each share, in mushaf order; fewer when the part holds fewer. */
 export const drawPlaces = ({ ranges, count, seed, avoid = [] }: DrawPlan): AyahRange[] =>
   shares(placesOf(ranges), count).flatMap((share, i) =>
-    pick(orAll(outside(share, avoid), share), chanceOf(seed, i)),
+    pick(firstWithAny([outside(share, avoid), share]), chanceOf(seed, i)),
   );
 
 const inOrder = (a: AyahRange, b: AyahRange): number => a.surah - b.surah || a.from - b.from;
 
-/** Another place for number `no`, from the same share when it has one; null when none is left. */
+/**
+ * Another place for number `no`, null when none is left. One not heard before comes first, then
+ * one of the same share: with what was swapped away in `avoid`, pressing on never goes in circles.
+ */
 export function swapPlace(
   plan: DrawPlan,
   places: readonly AyahRange[],
   no: number,
 ): AyahRange[] | null {
   const all = placesOf(plan.ranges);
-  const share = outside(shares(all, plan.count)[no - 1] ?? [], places);
-  const [next] = pick(orAll(share, outside(all, places)), chanceOf(plan.seed, no));
-  if (next === undefined || no > places.length) return null;
+  const share = shares(all, plan.count)[no - 1] ?? [];
+  const heard = [...places, ...(plan.avoid ?? [])];
+  const pools = [outside(share, heard), outside(all, heard), outside(share, places)];
+  const [next] = pick(firstWithAny([...pools, outside(all, places)]), chanceOf(plan.seed, no));
+  if (next === undefined || places[no - 1] === undefined) return null;
   return places.map((place, i) => (i === no - 1 ? next : place)).sort(inOrder);
 }

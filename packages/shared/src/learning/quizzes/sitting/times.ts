@@ -27,7 +27,7 @@ export function minutesLeft(clock: AttemptClock & { now: string }): number | nul
   const { now, minutes, extra_pct: extraPct, closes_at: closesAt } = clock;
   if (minutes === null || closesAt === null) return null;
   const left = msOf(closesAt) - msOf(now);
-  return left < lengthOf(minutes, extraPct) ? Math.floor(left / MINUTE) : null;
+  return left < lengthOf(minutes, extraPct) ? Math.max(0, Math.floor(left / MINUTE)) : null;
 }
 
 const inTime = (made: number, end: number): boolean => made <= end + GRACE;

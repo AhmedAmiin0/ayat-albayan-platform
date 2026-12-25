@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { quarters } from '../points';
-import { gradeSteps, percent } from './grade-steps.schemas';
+import { markRules } from './grade-steps.schemas';
 import { checkScheme } from './scheme-checks';
 
 /** The name of a part or a kind inside one scheme; taps and results keep it. */
@@ -41,9 +41,7 @@ export const schemeBody = z
     parts: z.array(schemePart).min(1).max(4),
     kinds: z.array(schemeKind).min(1).max(6),
     lose_after: loseAfter.nullable(),
-    pass_pct: percent.nullable(),
-    steps: gradeSteps,
-    fail_word_shown: z.boolean(),
+    ...markRules.shape,
   })
   .superRefine(checkScheme);
 export type SchemeBody = z.infer<typeof schemeBody>;

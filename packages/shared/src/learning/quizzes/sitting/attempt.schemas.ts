@@ -13,6 +13,14 @@ export type ClosedBy = z.infer<typeof closedBy>;
 export const extraPct = z.literal([0, 25, 50, 100]);
 export type ExtraPct = z.infer<typeof extraPct>;
 
+/** How often a child may sit it, and the minutes of its clock. */
+export const triesCount = z.int().min(1).max(5);
+export const clockMinutes = z.int().min(1).max(180);
+
+/** Who reads a result: a family sees nothing of what the teacher has not told yet. */
+export const resultReader = z.enum(['family', 'staff']);
+export type ResultReader = z.infer<typeof resultReader>;
+
 export const questionNo = z.int().min(1).max(40);
 
 export const sentAnswer = z.strictObject({

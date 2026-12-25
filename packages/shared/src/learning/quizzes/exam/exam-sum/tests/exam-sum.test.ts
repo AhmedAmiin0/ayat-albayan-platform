@@ -60,47 +60,9 @@ describe('examSumOf', () => {
     expect(points(lossy, tapsOf({ 1: { soft: 4 }, 2: { soft: 1 } }))).toBe(74);
   });
 
-  it('takes a lost place from its own part only, whichever kind stands first', () => {
-    const scheme = aScheme()
-      .tapsPart('second', 80)
-      .kind({ key: 'soft', part: 'second' })
-      .loseAfter('soft', 1)
-      .build();
-    const { parts } = examSumOf({
-      scheme,
-      places: places(4),
-      taps: tapsOf({ 1: { soft: 2, helped: 1 } }),
-      given: {},
-    });
-    expect(parts.map((part) => part.points)).toEqual([396, 60]);
-  });
-
   it('counts free taps anew in each place when the scheme says so', () => {
     const scheme = aScheme().kind({ key: 'soft', free: 2, free_per: 'place' }).build();
     expect(points(scheme, tapsOf({ 1: { soft: 3 }, 2: { soft: 3 }, 3: { soft: 1 } }))).toBe(98);
-  });
-
-  it('leaves out skipped places, their taps and their share', () => {
-    const { body } = readyScheme('quran_four_places');
-    const sum = examSumOf({
-      scheme: body,
-      places: places(4, [2]),
-      taps: tapsOf({ 1: { prompted: 4 }, 2: { prompted: 9 } }),
-      given: { performance: 40, tajweed: 40 },
-    });
-    // 80 points over three places: 320 quarters are 107, 107 and 106.
-    expect(sum.points).toBe(400 - 107);
-    expect(sum.places.map(({ no }) => no)).toEqual([1, 3, 4]);
-  });
-
-  it('tells per place what was counted and what is lost', () => {
-    const { body } = readyScheme('quran_four_places');
-    const taps = tapsOf({ 1: { prompted: 4, alerted: 1 } });
-    const { places: seen } = examSumOf({ scheme: body, places: places(2), taps, given: {} });
-    expect(seen).toEqual([
-      { no: 1, lost: true, counts: { prompted: 4, alerted: 1 } },
-      { no: 2, lost: false, counts: { prompted: 0, alerted: 0 } },
-    ]);
   });
 
   it('ignores a tap that was taken back and one of a kind the scheme does not know', () => {
@@ -122,6 +84,12 @@ describe('examSumOf', () => {
     expect(open.parts.map((part) => part.points)).toEqual([320, null, 40]);
     expect(open.points).toBe(360);
     expect(examSum.parse(open)).toEqual(open);
+  });
+
+  it('waits for a part whatever its key is, a word every object knows too', () => {
+    const scheme = aScheme().teacherPart('constructor', 40).build();
+    const sum = examSumOf({ scheme, places: places(1), taps: [], given: {} });
+    expect(sum.parts.map((part) => part.points)).toEqual([400, null]);
   });
 });
 

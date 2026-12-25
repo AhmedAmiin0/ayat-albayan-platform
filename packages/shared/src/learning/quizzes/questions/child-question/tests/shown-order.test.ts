@@ -4,6 +4,7 @@ import { aQuestion } from '../../../testing';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 - 500_000);
 const WRITTEN = [0, 1, 2];
+const PINNED = [[[0, 1, 2]], [[1, 2, 0]], [[1, 0, 2]]];
 
 describe('shownOrders', () => {
   it('mixes one list for pairs and order, one per gap of a verse, none elsewhere', () => {
@@ -25,6 +26,12 @@ describe('shownOrders', () => {
   it('is the same for the same child and question, on every device', () => {
     const at = { seed: 42, no: 3 };
     expect(shownOrders(aQuestion('order'), at)).toEqual(shownOrders(aQuestion('order'), at));
+  });
+
+  it('mixes as it always did: her open attempt reads the same after an update', () => {
+    const at = { seed: 42, no: 3 };
+    const kinds = ['pairs', 'order', 'verse'] as const;
+    expect(kinds.map((kind) => shownOrders(aQuestion(kind), at))).toEqual(PINNED);
   });
 
   it('never shows an order question solved', () => {

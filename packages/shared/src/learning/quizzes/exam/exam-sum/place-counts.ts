@@ -1,18 +1,17 @@
 import type { SchemeBody, SchemeKind } from '../../schemes';
 import { liveTaps, type ExamTap } from '../taps';
-import type { ExamPlaceSum } from './exam-sum.schemas';
-import type { ExamSession } from './exam-sum.types';
+import type { ExamSession, HeardPlace } from './exam-sum.types';
 
-const isLost = ({ lose_after: lose }: SchemeBody, counts: ExamPlaceSum['counts']): boolean =>
+const isLost = ({ lose_after: lose }: SchemeBody, counts: HeardPlace['counts']): boolean =>
   lose !== null && (counts[lose.kind] ?? 0) > lose.count;
 
-const countKinds = (scheme: SchemeBody, taps: readonly ExamTap[]): ExamPlaceSum['counts'] =>
+const countKinds = (scheme: SchemeBody, taps: readonly ExamTap[]): HeardPlace['counts'] =>
   Object.fromEntries(
     scheme.kinds.map(({ key }) => [key, taps.filter(({ kind }) => kind === key).length]),
   );
 
 /** The places that were heard; a skipped one has no share, so its taps count nowhere. */
-export function heardPlaces({ scheme, places, taps }: ExamSession): ExamPlaceSum[] {
+export function heardPlaces({ scheme, places, taps }: ExamSession): HeardPlace[] {
   const counted = liveTaps(taps);
   return places
     .filter(({ skipped }) => !skipped)
@@ -29,7 +28,7 @@ export function heardPlaces({ scheme, places, taps }: ExamSession): ExamPlaceSum
  * How many taps of a kind cost something, per place. Free ones go to the places in their order,
  * not to the taps in theirs, and a lost place uses them up too: else losing it helped the next.
  */
-export function chargedCounts(kind: SchemeKind, places: readonly ExamPlaceSum[]): number[] {
+export function chargedCounts(kind: SchemeKind, places: readonly HeardPlace[]): number[] {
   let left = kind.free;
   return places.map(({ counts }) => {
     const count = counts[kind.key] ?? 0;

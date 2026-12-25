@@ -32,6 +32,18 @@ describe('schemeBody', () => {
     expect(issuesOf(aScheme().loseAfter('gone', 3).build())).toEqual(['lose_after_kind']);
   });
 
+  it('refuses two kinds that look the same on the page', () => {
+    const like = (line: 'solid' | 'dashed') =>
+      aScheme().kind({ key: 'twin', sign: 'خ', line }).build();
+    expect(issuesOf(like('solid'))).toEqual(['same_look']);
+    expect(issuesOf(like('dashed'))).toEqual([]);
+  });
+
+  it('holds at most 1000 points in all, the most a result can store', () => {
+    const more = (outOf: number) => aScheme().teacherPart('more', outOf).build();
+    expect([3600, 3604].map((outOf) => issuesOf(more(outOf)))).toEqual([[], ['too_many_points']]);
+  });
+
   it.each([
     ['parts', 5],
     ['kinds', 7],

@@ -27,6 +27,18 @@ describe('questionPart', () => {
     expect(questionPart.safeParse(text('ا'.repeat(301))).success).toBe(false);
   });
 
+  it('refuses a text nobody can see', () => {
+    expect(questionPart.safeParse(text('\u200F \u2067\u2069')).success).toBe(false);
+  });
+
+  it('stores one spelling of each text, name and file', () => {
+    expect(questionPart.parse(text('\u0627\u0653ية'))).toEqual(text('\u0622ية'));
+    const upper = { t: 'image', media: MEDIA.toUpperCase() };
+    expect(questionPart.parse(upper)).toEqual({ t: 'image', media: MEDIA });
+    const padded = ['01:2', '1:02'].map((ayah) => ({ t: 'ayah', ayah, from: 1, to: 1 }));
+    expect(padded.map((part) => questionPart.safeParse(part).success)).toEqual([false, false]);
+  });
+
   it.each([
     { t: 'ayah', ayah: '1:2', from: 3, to: 2 },
     { t: 'ayah', ayah: '1:2', from: 1, to: 5 },

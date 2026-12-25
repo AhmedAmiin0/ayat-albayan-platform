@@ -11,6 +11,10 @@ describe('examTap', () => {
     expect(examTap.safeParse(aTap({ word: '1:2:5' })).success).toBe(false);
     expect(examTap.safeParse(aTap({ place_no: 6 })).success).toBe(false);
   });
+
+  it('refuses a second spelling of the same word, which would be a second mark', () => {
+    expect(examTap.safeParse(aTap({ word: '01:2:1' })).success).toBe(false);
+  });
 });
 
 describe('tapWord', () => {
@@ -70,5 +74,21 @@ describe('joinTaps', () => {
     const removed = { ...both, removed_at: LATER };
     expect(joinTaps([both, mine], [removed])).toEqual([removed, mine]);
     expect(joinTaps([removed], [both, mine])).toEqual([removed, mine]);
+  });
+
+  it('holds each id once, however often it was sent', () => {
+    const tap = aTap();
+    const gone = { ...tap, removed_at: LATER };
+    expect(joinTaps([], [tap, tap])).toEqual([tap]);
+    expect(joinTaps([], [tap, gone])).toEqual([gone]);
+    expect(joinTaps([tap], [gone, tap])).toEqual([gone]);
+  });
+
+  it('keeps the first moment a mark was taken back, compared as instants', () => {
+    const tap = aTap();
+    const sooner = { ...tap, removed_at: '2026-12-24T13:04:00+03:00' };
+    const later = { ...tap, removed_at: LATER };
+    expect(joinTaps([later], [sooner])).toEqual([sooner]);
+    expect(joinTaps([sooner], [later])).toEqual([sooner]);
   });
 });

@@ -17,7 +17,7 @@ class QuizBuilder {
   }
 
   build(): QuizBody {
-    return { questions: this.questions };
+    return { questions: this.questions, options: { tries: 2, minutes: null } };
   }
 }
 

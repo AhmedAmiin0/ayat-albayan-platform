@@ -1,15 +1,27 @@
 import type { z } from 'zod';
+import { MOST_QUARTERS, totalOf } from '../points';
 import type { CheckedScheme, SchemeCheck } from './scheme-checks.types';
 
-const repeats = (rows: readonly { key: string }[]): boolean =>
-  new Set(rows.map((row) => row.key)).size < rows.length;
+const repeats = (names: readonly string[]): boolean => new Set(names).size < names.length;
+
+const keysOf = (rows: readonly { key: string }[]): string[] => rows.map(({ key }) => key);
 
 const tapsKeys = ({ parts }: CheckedScheme): string[] =>
   parts.flatMap((part) => (part.by === 'taps' ? [part.key] : []));
 
 const CHECKS: readonly SchemeCheck[] = [
-  { path: 'parts', message: 'same_key', broken: ({ parts }) => repeats(parts) },
-  { path: 'kinds', message: 'same_key', broken: ({ kinds }) => repeats(kinds) },
+  { path: 'parts', message: 'same_key', broken: ({ parts }) => repeats(keysOf(parts)) },
+  { path: 'kinds', message: 'same_key', broken: ({ kinds }) => repeats(keysOf(kinds)) },
+  {
+    path: 'kinds',
+    message: 'same_look',
+    broken: ({ kinds }) => repeats(kinds.map(({ sign, line }) => `${line} ${sign}`)),
+  },
+  {
+    path: 'parts',
+    message: 'too_many_points',
+    broken: ({ parts }) => totalOf(parts.map((part) => part.out_of)) > MOST_QUARTERS,
+  },
   {
     path: 'kinds',
     message: 'kind_part',

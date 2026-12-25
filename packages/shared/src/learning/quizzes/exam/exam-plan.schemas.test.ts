@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { examPlan } from '.';
 import { aScheme } from '../testing';
 
-const plan = { part: { by: 'words', text: 'الوحدة الثالثة' }, count: 3, scheme: aScheme().build() };
+const plan = {
+  part: { by: 'words', text: 'الوحدة الثالثة' },
+  count: 3,
+  place_length: 'half_page',
+  scheme: aScheme().build(),
+};
 const range = { surah: 78, from: 1, to: 40 };
 
 describe('examPlan', () => {
@@ -18,5 +23,10 @@ describe('examPlan', () => {
   it('has one to five places', () => {
     const counts = [0, 1, 5, 6].map((count) => examPlan.safeParse({ ...plan, count }).success);
     expect(counts).toEqual([false, true, true, false]);
+  });
+
+  it('says how long a place was, so an old exam still reads right after that changes', () => {
+    expect(examPlan.safeParse({ ...plan, place_length: undefined }).success).toBe(false);
+    expect(examPlan.safeParse({ ...plan, place_length: 'page' }).success).toBe(false);
   });
 });

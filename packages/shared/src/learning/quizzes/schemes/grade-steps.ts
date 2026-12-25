@@ -1,5 +1,5 @@
 import { reaches, type PointsSum } from '../points';
-import type { GradeSteps, QuizGrade } from './grade-steps.schemas';
+import type { GradeSteps, MarkRules, QuizGrade } from './grade-steps.schemas';
 
 /** Used by a written quiz, which has no marking scheme, and by every ready scheme. */
 export const DEFAULT_STEPS: GradeSteps = {
@@ -7,6 +7,13 @@ export const DEFAULT_STEPS: GradeSteps = {
   very_good: 80,
   good: 70,
   acceptable: 60,
+};
+
+/** A quiz has no pass mark; an exam copies the rules of its scheme instead. */
+export const QUIZ_RULES: MarkRules = {
+  steps: DEFAULT_STEPS,
+  pass_pct: null,
+  fail_word_shown: false,
 };
 
 const FROM_THE_TOP = ['excellent', 'very_good', 'good', 'acceptable'] as const;

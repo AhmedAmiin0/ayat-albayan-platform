@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ayahKey, wordKey } from '../../../../schedule/mushaf';
+import { ayahRef, wordRef } from '../../primitives';
 import { questionPart } from '../question-parts.schemas';
 
 const parts = z.array(questionPart);
@@ -15,8 +15,8 @@ export const questionForChild = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('order'), stem: parts, shown: parts }),
   z.strictObject({
     kind: z.literal('verse'),
-    ayah: ayahKey,
-    gaps: z.array(z.strictObject({ word: wordKey, shown: z.array(wordKey) })),
+    ayah: ayahRef,
+    gaps: z.array(z.strictObject({ word: wordRef, shown: z.array(wordRef) })),
   }),
   z.strictObject({ kind: z.literal('text'), stem: parts }),
 ]);

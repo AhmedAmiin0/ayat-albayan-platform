@@ -14,5 +14,9 @@ export const familyResultView = z.strictObject({
 });
 export type FamilyResult = z.infer<typeof familyResultView>;
 
+/** The three ways right answers come out, each by its own rule. */
+export const sittingKind = z.enum(['quiz', 'written', 'oral']);
+export type SittingKind = z.infer<typeof sittingKind>;
+
 export const correctionRefusalCode = z.enum(['questions_changed']);
 export type CorrectionRefusal = z.infer<typeof correctionRefusalCode>;

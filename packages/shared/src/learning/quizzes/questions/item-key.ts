@@ -1,9 +1,10 @@
+import { seenText } from '../primitives';
 import type { Spelling } from './item-key.types';
 import type { QuestionPart } from './question-parts.schemas';
 
 /** Field by field: a stored document may come back with its fields in another order. */
 const SPELLED: { [T in QuestionPart['t']]: Spelling<T> } = {
-  text: ({ text }) => text,
+  text: ({ text }) => seenText(text),
   ayah: ({ ayah, from, to }) => [ayah, from, to].join(':'),
   image: ({ media }) => media,
   sound: ({ media }) => media,

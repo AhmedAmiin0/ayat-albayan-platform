@@ -31,6 +31,20 @@ describe('itemKey', () => {
     );
   });
 
+  it.each([
+    [text('الفجر'), '1dtb4oj'],
+    [{ t: 'ayah', ayah: '1:2', from: 1, to: 4 }, '8vr1ju'],
+    [{ t: 'image', media: MEDIA }, '1iqwyw7'],
+    [{ t: 'sound', media: MEDIA }, 'jxwh49'],
+  ] satisfies [QuestionPart, string][])('never changes: answers keep it, %o is %s', (part, key) => {
+    expect(itemKey(part)).toBe(key);
+  });
+
+  it('is the same for two texts that look the same', () => {
+    expect(itemKey(text('الفجر\u200F'))).toBe(itemKey(text('الفجر')));
+    expect(itemKey(text('\u2067الفجر\u2069'))).toBe(itemKey(text('الفجر')));
+  });
+
   it('is told apart in a thousand near texts', () => {
     const near = Array.from({ length: 1000 }, (_, i) => itemKey(text(`الآية ${i}`)));
     expect(new Set(near).size).toBe(1000);

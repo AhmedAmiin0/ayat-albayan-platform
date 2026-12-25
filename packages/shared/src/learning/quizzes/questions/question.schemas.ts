@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { ayahKey, ayahOfWord, wordKey } from '../../../schedule/mushaf';
+import { ayahOfWord } from '../../../schedule/mushaf';
+import { ayahRef, wordRef } from '../primitives';
 import { itemKey } from './item-key';
-import { questionPart, typedText, type QuestionPart } from './question-parts.schemas';
+import { questionPart, questionText, type QuestionPart } from './question-parts.schemas';
 
 export const questionKind = z.enum(['choice', 'pairs', 'order', 'verse', 'text']);
 export type QuestionKind = z.infer<typeof questionKind>;
@@ -39,16 +40,16 @@ const order = z
 
 /** A hidden word and the three offered for it, all by key: no letter of the Quran is stored. */
 const gap = z
-  .strictObject({ word: wordKey, options: z.array(wordKey).length(3) })
+  .strictObject({ word: wordRef, options: z.array(wordRef).length(3) })
   .refine(({ word, options }) => options.includes(word) && !twice(options), 'gap_options');
 
 const verse = z
-  .strictObject({ kind: z.literal('verse'), ayah: ayahKey, gaps: z.array(gap).min(1).max(3) })
+  .strictObject({ kind: z.literal('verse'), ayah: ayahRef, gaps: z.array(gap).min(1).max(3) })
   .refine(({ ayah, gaps }) => gaps.every(({ word }) => ayahOfWord(word) === ayah), 'gap_outside')
   .refine(({ gaps }) => !twice(gaps.map(({ word }) => word)), 'same_item');
 
 /** `model` helps whoever marks; it is shown to the child only when right answers are. */
-const text = z.strictObject({ kind: z.literal('text'), stem: askedStem, model: typedText });
+const text = z.strictObject({ kind: z.literal('text'), stem: askedStem, model: questionText });
 
 /** A question with its right answer: for staff, the bank and the frozen version. */
 export const quizQuestion = z.discriminatedUnion('kind', [choice, pairs, order, verse, text]);

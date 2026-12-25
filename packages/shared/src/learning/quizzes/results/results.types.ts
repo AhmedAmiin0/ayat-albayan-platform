@@ -1,14 +1,15 @@
+import type { QuizKind } from '../bank';
 import type { PointsSum } from '../points';
-import type { GradeSteps, QuizGrade } from '../schemes';
+import type { MarkRules, QuizGrade } from '../schemes';
 import type { AttemptState } from '../sitting';
 import type { ResultShow } from './results.schemas';
 
 export interface MarkedSitting {
-  kind: 'quiz' | 'exam';
+  kind: QuizKind;
   sum: PointsSum;
   /** Answers a person still has to read. */
   waiting: number;
-  rules: { steps: GradeSteps; pass_pct: number | null };
+  rules: Pick<MarkRules, 'steps' | 'pass_pct'>;
 }
 
 export interface Outcome {
@@ -16,8 +17,6 @@ export interface Outcome {
   grade: QuizGrade | null;
   passed: boolean | null;
 }
-
-export type SittingKind = 'quiz' | 'written' | 'oral';
 
 export interface AnswersFacts {
   released: boolean;
