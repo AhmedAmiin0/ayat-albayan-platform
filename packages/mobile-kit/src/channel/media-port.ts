@@ -1,4 +1,5 @@
 import { createContext, use } from 'react';
+import type { ChannelFileCheck } from './media-port.types';
 
 // What the chat needs from the phone that the kit does not carry (docs/31 §2): a picker, the
 // recorder and a player live in each app (expo-image-picker, expo-document-picker, expo-audio),
@@ -33,7 +34,7 @@ export interface ChannelVoicePlayer {
 /** The microphone: `start` resolves false when it may not record (no permission). */
 export interface ChannelRecorder {
   start: () => Promise<boolean>;
-  /** The note to send, or null when nothing was recorded. */
+  /** The note to send, null when nothing was recorded; rejects when it is lost or unreadable. */
   stop: () => Promise<ChannelPickedFile | null>;
   cancel: () => void;
   /** How long the note has been recording, for the bar's clock; absent → the kit counts. */
@@ -44,7 +45,7 @@ export interface ChannelMediaPort {
   pickPhoto?: () => Promise<ChannelPickedFile | null>;
   /** A photo taken now with the camera (its permission asked by the app). */
   pickCamera?: () => Promise<ChannelPickedFile | null>;
-  pickPdf?: () => Promise<ChannelPickedFile | null>;
+  pickPdf?: (check: ChannelFileCheck) => Promise<ChannelPickedFile | null>;
   recorder?: ChannelRecorder;
   /** Saved photos open in the kit's viewer instead of another app (the family app). */
   photosInApp?: boolean;

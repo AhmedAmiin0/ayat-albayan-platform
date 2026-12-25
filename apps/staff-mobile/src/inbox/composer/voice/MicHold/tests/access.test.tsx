@@ -5,7 +5,7 @@ import { hold, lift, openChat, rec, resetVoice, tick } from '@/inbox/composer/vo
 import type * as mockVoiceTestKit from '@/inbox/composer/voice/voice-test-kit';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
-// A screen reader's tap, the bin, leaving the app and a call (RTL).
+// A screen reader's tap, the bin, leaving the app, a call and a lost recording (RTL).
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
 let mockInCall = false;
@@ -87,6 +87,18 @@ test('the app leaving while the recorder gets ready: no recording goes live, a l
   expect(screen.queryByTestId('rec-dot')).toBeNull();
   expect(screen.queryByTestId('recording-bar')).toBeNull();
   await lift();
+  expect(mockApiSend).not.toHaveBeenCalled();
+});
+
+test('a recording the phone cannot read says so and stays in the bar; nothing is sent', async () => {
+  await openChat(mockApiFetch);
+  const gone = new Response('File not found', { status: 404 });
+  jest.mocked(globalThis.fetch).mockResolvedValueOnce(gone);
+  await hold();
+  tick(2000);
+  await lift();
+  expect(await screen.findByText(t.inbox.error.send_failed)).toBeTruthy();
+  expect(screen.getByTestId('recording-bar')).toBeTruthy();
   expect(mockApiSend).not.toHaveBeenCalled();
 });
 

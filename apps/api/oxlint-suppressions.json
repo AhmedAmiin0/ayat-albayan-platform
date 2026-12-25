@@ -5534,15 +5534,6 @@
     }
   },
   "src/modules/reporting/report-pdf/report-pdf.job.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    },
     "ab/module-boundaries": {
       "count": 1
     }

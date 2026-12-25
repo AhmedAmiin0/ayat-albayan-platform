@@ -22,6 +22,7 @@ ExpensesJob onApplicationBootstrap
 ExternalCatchUpJob onApplicationBootstrap
 FamilyPushJob onApplicationBootstrap
 FollowUpsJob onApplicationBootstrap
+GivenUpJob onApplicationBootstrap
 GoogleSyncJob onApplicationBootstrap
 HorizonJob onApplicationBootstrap
 InboundCatchUpJob onApplicationBootstrap
