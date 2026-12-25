@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// The first load of the settings takes seconds: here no test's time limit counts it.
+import '@/config/env/env';
+import './read-row';
 
 // deploy/staging/roll.sh decides on the exit code alone.
 
