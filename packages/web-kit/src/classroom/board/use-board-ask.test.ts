@@ -12,10 +12,7 @@ const STUDENT = { identity: 'student', role: 'guest' } as const;
 const drawn: BoardState = {
   ...EMPTY_BOARD,
   open: true,
-  strokes: [
-    aStroke().id('t1').by('teacher').build(),
-    aStroke().id('s1').by('student').build(),
-  ],
+  strokes: [aStroke().id('t1').by('teacher').build(), aStroke().id('s1').by('student').build()],
 };
 const DRAWN = [true, ['t1', 's1']];
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));

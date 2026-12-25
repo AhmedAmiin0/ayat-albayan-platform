@@ -63,7 +63,7 @@ describe('syncMessages', () => {
       expect(JSON.stringify(m).length).toBeLessThan(BOARD_SYNC_MAX_BYTES + 500);
       expect(m).toMatchObject({ studentsCanDraw: true, open: false });
     }
-    const ids = msgs.flatMap((m) => (m.t === 'sync' ? m.strokes.map((s) => s.id) : []));
+    const ids = msgs.flatMap((m) => m.strokes.map((s) => s.id));
     expect(ids).toEqual(many.map((s) => s.id));
   });
 
@@ -73,7 +73,7 @@ describe('syncMessages', () => {
       { ...EMPTY_BOARD, strokes: [stroke('a', 't'), huge, stroke('b', 't')] },
       100,
     );
-    expect(msgs.map((m) => (m.t === 'sync' ? m.strokes.length : 0))).toEqual([1, 1, 1]);
+    expect(msgs.map((m) => m.strokes.length)).toEqual([1, 1, 1]);
   });
 });
 

@@ -74,7 +74,6 @@ describe('a room that moves while the microphone and camera still open', () => {
 });
 
 describe('the microphone and camera of a room that moved', () => {
-
   it('start again as the person last had them', () => {
     const [first, second] = [fakeClient({ micOn: true, camOn: true }), fakeClient()];
     const { unmount } = open(first);
