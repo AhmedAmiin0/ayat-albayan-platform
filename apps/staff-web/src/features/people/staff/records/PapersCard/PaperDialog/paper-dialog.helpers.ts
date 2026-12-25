@@ -94,15 +94,25 @@ export function fileProblem(file: File | null): string | undefined {
   return issue ? new Map(Object.entries(PAPER_MESSAGES)).get(issue.message) : undefined;
 }
 
+/** What no field has a line for, so that a refused save is never silent. */
+const FORM_ISSUES = [
+  { isBroken: (v: ShownPaperValues) => v.kind_id === '', message: 'paper_kind_off' },
+  {
+    isBroken: (v: ShownPaperValues) => v.ofContract && v.contract_id === '',
+    message: 'paper_contract_needed',
+  },
+];
+
 export function paperIssues(values: ShownPaperValues): ApiIssue[] {
   const file = values.file
     ? fileIssue(values.file)
     : { path: 'file', message: 'file_needed', code: 'custom' };
-  const contract =
-    values.ofContract && values.contract_id === ''
-      ? { path: '', message: 'paper_contract_needed', code: 'custom' }
-      : null;
-  return [file, contract].filter((issue) => issue !== null);
+  const form = FORM_ISSUES.filter(({ isBroken }) => isBroken(values)).map(({ message }) => ({
+    path: '',
+    message,
+    code: 'custom',
+  }));
+  return file === null ? form : [file, ...form];
 }
 
 /**

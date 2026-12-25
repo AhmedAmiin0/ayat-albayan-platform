@@ -73,6 +73,13 @@ test('a missing kind is asked for; once sent it waits in the list instead', asyn
   expect(screen.getByText(IDENTITY.name_ar)).toBeTruthy();
 });
 
+test('with no kind to choose nothing can be sent, so no form is offered', async () => {
+  mockApi.answer('GET', PATH, { ...myPapers([]), kinds: [] });
+  await show();
+  expect(await screen.findByText(M.empty)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: M.add })).toBeNull();
+});
+
 test('back returns to the account it was opened from', async () => {
   mockApi.answer('GET', PATH, myPapers([]));
   await show();
