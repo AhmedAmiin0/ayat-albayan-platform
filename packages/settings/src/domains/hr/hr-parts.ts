@@ -34,6 +34,10 @@ export const HR_SWITCH_KEY = z.record(hrSwitchSchema, hrSwitchKeySchema).readonl
   pay_run: 'hr_pay_run_enabled',
 });
 
+/** The parts that exist: another one can be read and switched off, never switched on. */
+const BUILT: readonly HrPart[] = ['leave_lessons', 'staff_file'];
+export const hrPartBuilt = (part: HrPart): boolean => BUILT.includes(part);
+
 /** The part another one is built on; null = it stands alone. */
 export const HR_PART_NEEDS = z.record(hrPartSchema, hrPartSchema.nullable()).readonly().decode({
   leave_lessons: null,

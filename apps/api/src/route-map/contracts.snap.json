@@ -15684,6 +15684,9 @@
          "sales",
          "student"
         ]
+       },
+       "active": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -15691,7 +15694,8 @@
        "profile_id",
        "name",
        "avatar_url",
-       "role"
+       "role",
+       "active"
       ]
      }
     }
@@ -16822,6 +16826,49 @@
        }
       ]
      },
+     "regular_teacher": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "display_name_ar": {
+          "type": "string"
+         },
+         "display_name_en": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "tz": {
+          "type": "string"
+         },
+         "avatar_url": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "id",
+         "display_name_ar",
+         "tz"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "given_to_stand_in": {
+      "type": "boolean"
+     },
      "trial": {
       "type": "boolean"
      },
@@ -17404,6 +17451,49 @@
         "type": "null"
        }
       ]
+     },
+     "regular_teacher": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "display_name_ar": {
+          "type": "string"
+         },
+         "display_name_en": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "tz": {
+          "type": "string"
+         },
+         "avatar_url": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "id",
+         "display_name_ar",
+         "tz"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "given_to_stand_in": {
+      "type": "boolean"
      },
      "trial": {
       "type": "boolean"
@@ -20240,6 +20330,49 @@
        }
       ]
      },
+     "regular_teacher": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "display_name_ar": {
+          "type": "string"
+         },
+         "display_name_en": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "tz": {
+          "type": "string"
+         },
+         "avatar_url": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "id",
+         "display_name_ar",
+         "tz"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "given_to_stand_in": {
+      "type": "boolean"
+     },
      "trial": {
       "type": "boolean"
      },
@@ -20811,6 +20944,9 @@
          },
          "name": {
           "type": "string"
+         },
+         "tz": {
+          "type": "string"
          }
         },
         "required": [
@@ -20990,6 +21126,49 @@
             "type": "null"
            }
           ]
+         },
+         "regular_teacher": {
+          "anyOf": [
+           {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             },
+             "display_name_ar": {
+              "type": "string"
+             },
+             "display_name_en": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "tz": {
+              "type": "string"
+             },
+             "avatar_url": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            },
+            "required": [
+             "id",
+             "display_name_ar",
+             "tz"
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "given_to_stand_in": {
+          "type": "boolean"
          },
          "trial": {
           "type": "boolean"
@@ -21537,6 +21716,9 @@
          }
         ]
        },
+       "started": {
+        "type": "boolean"
+       },
        "days": {
         "anyOf": [
          {
@@ -21632,6 +21814,7 @@
        "programs",
        "lesson",
        "asked_time",
+       "started",
        "days",
        "way",
        "proposed"
@@ -22027,6 +22210,49 @@
           "type": "null"
          }
         ]
+       },
+       "regular_teacher": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+           },
+           "display_name_ar": {
+            "type": "string"
+           },
+           "display_name_en": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "tz": {
+            "type": "string"
+           },
+           "avatar_url": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "id",
+           "display_name_ar",
+           "tz"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "given_to_stand_in": {
+        "type": "boolean"
        },
        "trial": {
         "type": "boolean"
@@ -39011,6 +39237,9 @@
          }
         ]
        },
+       "given_to_stand_in": {
+        "type": "boolean"
+       },
        "move_reason": {
         "type": [
          "string",
@@ -43431,6 +43660,9 @@
          }
         ]
        },
+       "given_to_stand_in": {
+        "type": "boolean"
+       },
        "move_reason": {
         "type": [
          "string",
@@ -45865,6 +46097,49 @@
           "type": "null"
          }
         ]
+       },
+       "regular_teacher": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+           },
+           "display_name_ar": {
+            "type": "string"
+           },
+           "display_name_en": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "tz": {
+            "type": "string"
+           },
+           "avatar_url": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "id",
+           "display_name_ar",
+           "tz"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "given_to_stand_in": {
+        "type": "boolean"
        },
        "trial": {
         "type": "boolean"
@@ -50826,6 +51101,49 @@
        }
       ]
      },
+     "regular_teacher": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "display_name_ar": {
+          "type": "string"
+         },
+         "display_name_en": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "tz": {
+          "type": "string"
+         },
+         "avatar_url": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "id",
+         "display_name_ar",
+         "tz"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "given_to_stand_in": {
+      "type": "boolean"
+     },
      "trial": {
       "type": "boolean"
      },
@@ -52309,6 +52627,9 @@
          }
         ]
        },
+       "given_to_stand_in": {
+        "type": "boolean"
+       },
        "move_reason": {
         "type": [
          "string",
@@ -52578,6 +52899,9 @@
           "type": "null"
          }
         ]
+       },
+       "given_to_stand_in": {
+        "type": "boolean"
        },
        "move_reason": {
         "type": [
@@ -63218,6 +63542,49 @@
          "type": "null"
         }
        ]
+      },
+      "regular_teacher": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+          },
+          "display_name_ar": {
+           "type": "string"
+          },
+          "display_name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "tz": {
+           "type": "string"
+          },
+          "avatar_url": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "id",
+          "display_name_ar",
+          "tz"
+         ]
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "given_to_stand_in": {
+       "type": "boolean"
       },
       "trial": {
        "type": "boolean"
@@ -82464,6 +82831,49 @@
       }
      ]
     },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -83042,6 +83452,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"
@@ -86830,6 +87283,49 @@
       }
      ]
     },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -87408,6 +87904,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"
@@ -88241,6 +88780,11 @@
     "reason": {
      "type": "string",
      "minLength": 1
+    },
+    "timeOffId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
     }
    },
    "required": [
@@ -88269,6 +88813,49 @@
         "type": "null"
        }
       ]
+     },
+     "regular_teacher": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "display_name_ar": {
+          "type": "string"
+         },
+         "display_name_en": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "tz": {
+          "type": "string"
+         },
+         "avatar_url": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "id",
+         "display_name_ar",
+         "tz"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "given_to_stand_in": {
+      "type": "boolean"
      },
      "trial": {
       "type": "boolean"
@@ -88839,6 +89426,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"
@@ -89427,6 +90057,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"
@@ -90715,6 +91388,49 @@
       }
      ]
     },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -91280,6 +91996,16 @@
        "format": "date-time",
        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
       },
+      "expectedStartsAt": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      "timeOffId": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
       "reason": {
        "type": "string",
        "minLength": 1,
@@ -91401,6 +92127,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"
@@ -92326,6 +93095,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"
@@ -115336,6 +116148,49 @@
          }
         ]
        },
+       "regular_teacher": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+           },
+           "display_name_ar": {
+            "type": "string"
+           },
+           "display_name_en": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "tz": {
+            "type": "string"
+           },
+           "avatar_url": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "id",
+           "display_name_ar",
+           "tz"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "given_to_stand_in": {
+        "type": "boolean"
+       },
        "trial": {
         "type": "boolean"
        },
@@ -120994,6 +121849,49 @@
       }
      ]
     },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -121573,6 +122471,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"
@@ -122162,6 +123103,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"
@@ -123031,6 +124015,49 @@
       }
      ]
     },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -123609,6 +124636,49 @@
        "type": "null"
       }
      ]
+    },
+    "regular_teacher": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "display_name_ar": {
+         "type": "string"
+        },
+        "display_name_en": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tz": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "display_name_ar",
+        "tz"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "given_to_stand_in": {
+     "type": "boolean"
     },
     "trial": {
      "type": "boolean"

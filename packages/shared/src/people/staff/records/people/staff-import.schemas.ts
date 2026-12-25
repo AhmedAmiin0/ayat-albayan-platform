@@ -10,6 +10,8 @@ export const staffCandidateSchema = z.object({
   name: z.string(),
   avatar_url: z.string().nullable(),
   role: userRoleSchema,
+  /** False: a teacher who left or a login that is switched off; never picked beforehand. */
+  active: z.boolean(),
 });
 export type StaffCandidate = z.infer<typeof staffCandidateSchema>;
 

@@ -51,5 +51,8 @@ export type HrValuesPatch = z.infer<typeof hrValuesPatchSchema>;
 /** 409: the part this one is built on is switched off. */
 export const HR_PART_NEEDS_ERROR = 'hr_part_needs';
 
+/** 409: this version of the platform does not have the part yet. */
+export const HR_PART_NOT_BUILT = 'hr_part_not_built';
+
 /** 404: a route of a part that is not live (docs/81-hr.md §1). */
 export const HR_PART_OFF = 'hr_part_off';

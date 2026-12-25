@@ -57,6 +57,7 @@ const LESSON: CoverRow = {
   programs: ['quran'],
   lesson: VIEW,
   asked_time: null,
+  started: false,
   days: null,
   way: 'lesson',
   proposed: HUDA,
@@ -69,6 +70,8 @@ interface LeaveLessonBuilder {
   course: (...days: CourseHour[]) => LeaveLessonBuilder;
   /** The family asked for this start and has no answer yet. */
   asked: (time: string) => LeaveLessonBuilder;
+  /** Its hour has come and nobody answered. */
+  started: () => LeaveLessonBuilder;
   propose: (teacher: Partial<CoverTeacher>) => LeaveLessonBuilder;
   nobodyFits: () => LeaveLessonBuilder;
   build: () => CoverRow;
@@ -83,6 +86,7 @@ export function aLeaveLesson(row: CoverRow = LESSON): LeaveLessonBuilder {
     group: (size) => step({ students: Array.from({ length: size }, (_, i) => student(i + 1)) }),
     course: (...days) => step({ way: 'course', days: days.length > 0 ? days : [...COURSE] }),
     asked: (asked_time) => step({ asked_time }),
+    started: () => step({ started: true, proposed: null }),
     propose: (teacher) => step({ proposed: { ...HUDA, ...teacher } }),
     nobodyFits: () => step({ proposed: null }),
     build: () => ({

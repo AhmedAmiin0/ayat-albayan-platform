@@ -17,7 +17,7 @@ export const leaveWithLessonsSchema = z.object({
   starts_at: instant,
   ends_at: instant,
   left: z.int().min(1),
-  /** Its next open lesson. */
+  /** Its first open lesson; past when nobody answered it in time. */
   next: instant,
 });
 export type LeaveWithLessons = z.infer<typeof leaveWithLessonsSchema>;

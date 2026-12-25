@@ -131,6 +131,8 @@ are public settings (`form: false`, `patch: false`), the values of §2 are not.
    parts only). Ways in: a line with the number on the teachers page, the leave row itself, and the
    phone's «المزيد». The touched-lessons banner sits in the web form of days off; the phone has no
    such form before leave requests (wave 2). The phone saves nothing of a paper in its cache.
+   A leader's own view («فريقي») comes with leave requests in wave 2; until then only the server
+   answers a leader.
 6. **Together:** SQL specs, e2e, guards, design review, whole-branch review, CI.
 
 ## Compatibility
@@ -147,8 +149,9 @@ are public settings (`form: false`, `patch: false`), the values of §2 are not.
 ## Review focus
 
 1. Everything off: no new row, tab or request anywhere; every new route 404s.
-2. A girl's lesson never gets a man, by proposal, by hand or by a crafted request.
-3. A teacher asks for a colleague's papers, file or leave list: 404.
+2. A girl's lesson never gets a man as a stand-in, by proposal, by hand or by a crafted request.
+   Booking and lasting changes follow today's rules.
+3. A teacher asks for a colleague's papers or file: 404; for their leave list 403, as today.
 4. Two people decide the same lesson at once: one wins, the other reads why.
 5. A person is a teacher and later gets a login that is already on another staff row: refused with
    409, and signing in never fails with 500.

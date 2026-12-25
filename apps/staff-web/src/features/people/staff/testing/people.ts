@@ -46,6 +46,7 @@ export const CANDIDATES: StaffCandidate[] = [
     name: 'عمر خالد',
     avatar_url: null,
     role: 'teacher',
+    active: true,
   },
   {
     teacher_id: 'f5000000-0000-4000-8000-000000000012',
@@ -53,6 +54,7 @@ export const CANDIDATES: StaffCandidate[] = [
     name: 'محمود علي',
     avatar_url: null,
     role: 'teacher',
+    active: true,
   },
   {
     teacher_id: null,
@@ -60,5 +62,6 @@ export const CANDIDATES: StaffCandidate[] = [
     name: 'سارة حسن',
     avatar_url: null,
     role: 'sales',
+    active: true,
   },
 ];

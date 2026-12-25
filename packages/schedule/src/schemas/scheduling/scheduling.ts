@@ -50,11 +50,20 @@ export const bookingBaseSchema = weeklyRuleSchema.extend({
 /** One occurrence, or this rule from that lesson on (R-SCH-07). */
 export const rescheduleScopeSchema = z.enum(['one', 'rule']);
 
+/**
+ * Sent from the page of a leave: 409 `leave_decided` when the lesson no longer waits for an answer
+ * in it, because somebody else answered or the days changed (docs/81 §5.3).
+ */
+const fromLeave = { timeOffId: z.uuid().optional() };
+
 /** POST /lessons/:id/reschedule (R-SCH-07): one occurrence, or this rule from `startsOn` on. */
 export const rescheduleRequestSchema = z.discriminatedUnion('scope', [
   z.object({
     scope: z.literal('one'),
     startsAt: instant,
+    /** The start the sender saw: 409 `stale_time` when the lesson has another one by now. */
+    expectedStartsAt: instant.optional(),
+    ...fromLeave,
     /** docs/47 optional move reason; the teacher sees it in the student file. */
     reason: moveReasonSchema,
     /** Substitute teacher for this occurrence; defaults to the lesson's teacher. */
@@ -73,6 +82,7 @@ export const cancelRequestSchema = z.object({
   scope: rescheduleScopeSchema,
   by: z.enum(CANCEL_BY),
   reason: requiredText,
+  ...fromLeave,
 });
 
 /** POST /teachers/me/lessons/:id/cancel (docs/46 D3): one lesson, a reason; by / scope forced. */

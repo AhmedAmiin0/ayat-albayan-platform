@@ -4,6 +4,7 @@ import {
   HR_PART_MASTERED,
   HR_PARTS,
   HR_SWITCH_KEYS,
+  hrPartBuilt,
   hrPartOn,
   type HrPart,
   type HrSwitches,
@@ -27,6 +28,10 @@ describe('hrPartOn (docs/81-hr.md §1)', () => {
 
   it('is on for every part when every switch is on', () => {
     expect(live({})).toEqual([...HR_PARTS]);
+  });
+
+  it('knows which parts exist', () => {
+    expect(HR_PARTS.filter(hrPartBuilt)).toEqual(['leave_lessons', 'staff_file']);
   });
 
   it('leaves the two base parts live while the module is off, and only them', () => {

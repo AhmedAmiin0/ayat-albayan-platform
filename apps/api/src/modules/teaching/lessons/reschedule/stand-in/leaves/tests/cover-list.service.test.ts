@@ -72,6 +72,7 @@ describe('CoverLists.of: the lessons of one leave, each with a proposal', () => 
       programs: ['quran', 'arabic'],
       lesson: view(EARLY, AT.early),
       asked_time: null,
+      started: false,
       days: null,
       way: 'lesson',
       proposed: null,

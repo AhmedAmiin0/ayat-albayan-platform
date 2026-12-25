@@ -122,4 +122,9 @@ describe('touchedLessonsRoute: read before a day off is saved', () => {
     expect(query('2027-01-17T00:00:00Z', '2027-01-17T02:00:00+03:00').success).toBe(false);
     expect(query('17/01/2027', '2027-01-18T00:00:00Z').success).toBe(false);
   });
+
+  it('says that the hour of a row has come, for only cancel and as usual are left then', () => {
+    expect(coverRowSchema.parse(aLeaveLesson().started().build()).started).toBe(true);
+    expect(coverRowSchema.parse(aLeaveLesson().build()).started).toBe(false);
+  });
 });

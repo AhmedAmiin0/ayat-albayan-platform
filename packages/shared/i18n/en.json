@@ -12951,9 +12951,11 @@
         "keep": "As usual"
       },
       "errors": {
+        "leave_decided": "This lesson no longer waits for an answer here: somebody answered it, or the days off changed",
         "lesson_started": "This lesson has started, so its teacher cannot be changed",
         "proposal_pending": "The family asked for another time for this lesson. Answer the request first",
         "teacher_not_active": "This teacher is not active. Choose another one",
+        "test_account": "This is a test account. Choose another teacher",
         "gender_missing": "Record the student's gender first",
         "gender_rule": "A girl is in this lesson. Choose a woman teacher"
       },

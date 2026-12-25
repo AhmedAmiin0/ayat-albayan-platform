@@ -13,6 +13,7 @@ export const coverRow = (lesson: AskedLesson, { view, proposed }: Shown): CoverR
   programs: programsOf(lesson),
   lesson: view,
   asked_time: lesson.asked_time === null ? null : new Date(lesson.asked_time).toISOString(),
+  started: false,
   days: null,
   way: 'lesson',
   proposed,

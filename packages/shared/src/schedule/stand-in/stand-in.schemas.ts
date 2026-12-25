@@ -49,6 +49,8 @@ export const coverRowSchema = z
     lesson: lessonViewSchema,
     /** The time the family asked for, without an answer yet: 409 proposal_pending until then. */
     asked_time: instant.nullable(),
+    /** Its hour has come: only cancel and as usual are left (docs/81 §5.8). */
+    started: z.boolean(),
     /** null for a single lesson. */
     days: z.array(courseHourSchema).nullable(),
     way: coverWaySchema,

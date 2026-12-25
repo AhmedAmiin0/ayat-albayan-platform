@@ -25,16 +25,16 @@ describe('adding the people who are there already', () => {
 
   it('lists who is not entered yet, with their photos', async () => {
     t.imports.candidates.mockResolvedValue([
-      { ...teacher, role: 'teacher' },
-      { ...login, role: 'sales' },
+      { ...teacher, role: 'teacher', active: true },
+      { ...login, role: 'sales', active: true },
     ]);
     t.photos.ofProfiles.mockResolvedValue(new Map([[ID.login, PHOTO]]));
     expect(await candidates()).toEqual({
       status: 200,
       body: {
         items: [
-          { ...teacher, avatar_url: null },
-          { ...login, avatar_url: PHOTO },
+          { ...teacher, avatar_url: null, active: true },
+          { ...login, avatar_url: PHOTO, active: true },
         ],
       },
     });
