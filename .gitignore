@@ -50,6 +50,6 @@ oxlint-report.json
 
 # Mutation test runs (packages/*/stryker.*.config.mjs)
 stryker-tmp/
-# Stryker mutation runs (pnpm --filter <pkg> mutate)
+# Stryker mutation runs (pnpm --filter <pkg> mutation)
 .stryker-tmp/
 **/reports/mutation/
