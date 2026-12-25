@@ -66,6 +66,23 @@ test('a recorded file that is gone rejects: the phone’s 404 text is not the no
   expect(mockRecorder.release).toHaveBeenCalled();
 });
 
+test('a recorder that fails to stop rejects and is freed: the note is never lost unsaid', async () => {
+  mockRecorder.release.mockClear();
+  mockRecorder.stop.mockRejectedValueOnce(new Error('stop failed'));
+  const rec = createChannelRecorder();
+  await rec.start();
+  await expect(rec.stop()).rejects.toThrow('stop failed');
+  expect(mockRecorder.release).toHaveBeenCalled();
+});
+
+test('a stopped recorder with no file rejects', async () => {
+  mockRecorder.uri = null;
+  const rec = createChannelRecorder();
+  await rec.start();
+  await expect(rec.stop()).rejects.toThrow('no file');
+  mockRecorder.uri = 'file:///cache/voice.m4a';
+});
+
 test('no permission: nothing records; a stop without a recording gives nothing', async () => {
   mockPermission.mockResolvedValueOnce({ granted: false });
   const rec = createChannelRecorder();
@@ -80,6 +97,16 @@ test('a dropped recording is stopped and freed, never sent', async () => {
   rec.cancel();
   await Promise.resolve();
   expect(mockRecorder.stop).toHaveBeenCalled();
+});
+
+test('a dropped recording whose stop fails stays quiet and is freed', async () => {
+  mockRecorder.release.mockClear();
+  mockRecorder.stop.mockRejectedValueOnce(new Error('stop failed'));
+  const rec = createChannelRecorder();
+  await rec.start();
+  rec.cancel();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(mockRecorder.release).toHaveBeenCalledTimes(1);
 });
 
 test('the player: toggles, seeks by fraction, reports its status, rewinds at the end', async () => {
