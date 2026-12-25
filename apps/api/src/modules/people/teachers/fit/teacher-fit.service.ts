@@ -8,9 +8,9 @@ import {
 } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
-import { TeachersSettings } from '@/modules/people/teachers/teachers.settings';
 import { after, filePairs, mergePairs, teaches } from './teacher-fit.pairs';
 import { TeacherFitRepo } from './teacher-fit.repo';
+import { TeacherFitSettings } from './teacher-fit.settings';
 import type { FileChange, NewPair, Pair, TeacherChoice } from './teacher-fit.types';
 
 const fits = (pair: Pair, ruleOn: boolean): boolean =>
@@ -24,12 +24,12 @@ const fits = (pair: Pair, ruleOn: boolean): boolean =>
 export class TeacherFit {
   constructor(
     private readonly repo: TeacherFitRepo,
-    private readonly settings: TeachersSettings,
+    private readonly settings: TeacherFitSettings,
   ) {}
 
   /**
    * The teachers a person may choose for one student, in the order to show them; a list for nobody
-   * stays as it is. The setting comes through the cache: the save asks again.
+   * stays as it is.
    */
   async choices<T extends ListedTeacher>(
     teachers: readonly T[],
@@ -39,9 +39,9 @@ export class TeacherFit {
     const [file] = await this.repo.students(ids);
     const { gender, teacher_id } = file ?? { gender: studentGender, teacher_id: null };
     if (gender !== 'female') return [...teachers];
-    const [planned, { gender_rule: ruleOn }] = await Promise.all([
+    const [planned, ruleOn] = await Promise.all([
       this.repo.plannedMen(ids),
-      this.settings.read(),
+      this.settings.forList(),
     ]);
     const hers = [...planned.values()].flat().concat(teacher_id ?? []);
     const girl_list = ruleOn ? 'women_only' : 'women_first';
@@ -54,7 +54,7 @@ export class TeacherFit {
 
   /** While the rule is on, a wish for a teacher's gender saved in a girl's file says nothing. */
   async onlyWomen(student: Gender | null): Promise<boolean> {
-    return student === 'female' && (await this.settings.read()).gender_rule;
+    return student === 'female' && (await this.settings.forList());
   }
 
   async assertPair({ teacherId, studentIds = [], newStudents = [] }: NewPair): Promise<void> {
@@ -115,6 +115,6 @@ export class TeacherFit {
   /** The setting is read only when the answer depends on it. */
   private async assertFits(pairs: readonly Pair[]): Promise<void> {
     if (pairs.every((pair) => fits(pair, true))) return;
-    if (await this.repo.ruleOn()) throw conflict('gender_rule');
+    if (await this.settings.forSave()) throw conflict('gender_rule');
   }
 }

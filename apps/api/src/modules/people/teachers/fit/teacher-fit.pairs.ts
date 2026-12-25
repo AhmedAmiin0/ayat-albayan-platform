@@ -37,7 +37,7 @@ export function filePairs({ edit, planned, teacher }: ChangedFile): Pair[] {
   ];
 }
 
-/** Whoever taught a girl in either file goes on; the merged file names the gender the kept lacks. */
+/** Who taught a girl in either file goes on; the second names the gender the kept one lacks. */
 export function mergePairs({ kept, merged, planned, teacher }: MergedFiles): Pair[] {
   const student = kept.gender ?? merged?.gender ?? null;
   const files = [kept, ...(merged ? [merged] : [])];

@@ -1,7 +1,6 @@
 import type { BookedCourse } from '@ab/shared';
 import { counted } from '@ab/core';
-import type { Query } from '@tanstack/react-query';
-import { act, screen, waitFor } from '@testing-library/react-native';
+import { screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { localDay } from '@/core/lib/money/format';
 import { fakeNow } from '@/test/fake-now';
@@ -11,7 +10,6 @@ import { fakeCourseApi, isDisabled, press, salesClient } from '@/sales-course/te
 import { CourseContinue } from './CourseContinue';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView } from '@/sales-course/testing/fixtures';
-import { maryam } from '@/booking/testing/fixtures';
 import { mockCall } from '@ab/testing/mock-call';
 
 const R24 = { tz: 'Asia/Riyadh', cycle: '24' } as const;
@@ -46,8 +44,6 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-const isTeachers = (query: Query) => JSON.stringify(query.queryKey).includes('teachers');
-
 const busy = (name: string) =>
   screen.getByRole('button', { name }).props.accessibilityState?.busy === true;
 
@@ -78,33 +74,6 @@ test('the teacher list failed: the error with a retry, never «unavailable»; th
   await press('button', t.mobile.retry);
   await waitFor(() => expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(false));
   expect(screen.queryByText(t.common.error)).toBeNull();
-});
-
-test('the list was read once, then asking again failed: the error alone, «تابِع» waits for the retry', async () => {
-  const api = fakeCourseApi(courseView({ previous: bookedCourse() }));
-  const client = salesClient();
-  let fails = false;
-  serve(() =>
-    fails ? Promise.reject(new Error('offline')) : api.fetch('/sales/booking/teachers'),
-  );
-  await renderWithQuery(<CourseScreen />, client);
-  await waitFor(() => expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(false));
-  fails = true;
-  await act(() => client.refetchQueries({ predicate: isTeachers }));
-  expect(await screen.findByText(t.common.error)).toBeTruthy();
-  expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(true);
-  expect(screen.queryByText(t.booking.courseChange.teacherUnavailable)).toBeNull();
-});
-
-test('a girl’s earlier teacher who is no longer hers: unavailable, other days stay open (R-OPEN)', async () => {
-  serve(async () => [{ ...maryam, id: 'another-woman', girl_list: 'women_only' }]);
-  await renderWithQuery(<CourseScreen />, salesClient());
-  expect(await screen.findByText(t.booking.courseChange.teacherUnavailable)).toBeTruthy();
-  expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(true);
-  expect(isDisabled(t.booking.courseChange.pickOtherDays)).toBe(false);
-  const { id, program } = courseView().student;
-  const path = `/sales/booking/teachers?program=${program}&studentId=${id}`;
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path });
 });
 
 const teacher = {

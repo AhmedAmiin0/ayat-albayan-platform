@@ -1,13 +1,11 @@
 import { OCCUPYING_LESSON_STATUSES } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { TeacherFitRepo } from '@/modules/people/teachers/fit/teacher-fit.repo';
 
 const NOW = '2027-01-04T09:00:00.000Z';
 const STILL_RUNS = 'ends_on.is.null,ends_on.gte.2027-01-04';
 const none: FakeResult = { data: [] };
-const NO_STORE = {} as unknown as ConfigStore;
 const by = (student_id: string, teacher_id: string) => ({ student_id, by: { teacher_id } });
 
 function over(results: Record<string, FakeResult[]>) {
@@ -16,23 +14,12 @@ function over(results: Record<string, FakeResult[]>) {
     fake.calls
       .filter((c) => c.table === table && !['select', 'limit'].includes(c.method))
       .map((c) => [c.method, ...c.args]);
-  return { ...fake, filters, repo: new TeacherFitRepo(fake.db, NO_STORE) };
+  return { ...fake, filters, repo: new TeacherFitRepo(fake.db) };
 }
 
 describe('TeacherFitRepo', () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date(NOW), toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
-
-  it('the rule is on until a row says otherwise, read anew each time', async () => {
-    const off = { key: 'gender_rule', value: false };
-    const fresh = vi
-      .fn()
-      .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValue({ rows: [off] });
-    const repo = new TeacherFitRepo(fakeDb({}).db, { fresh } as unknown as ConfigStore);
-    expect([await repo.ruleOn(), await repo.ruleOn()]).toEqual([true, false]);
-    expect(fresh).toHaveBeenCalledTimes(2);
-  });
 
   it('a teacher who is gone has no gender; nobody asked costs no query', async () => {
     const { repo, trips } = over({ teachers: [{ data: { gender: 'male' } }, { data: null }] });

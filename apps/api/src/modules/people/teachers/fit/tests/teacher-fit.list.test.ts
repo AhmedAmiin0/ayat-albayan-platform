@@ -2,12 +2,12 @@ import type { ListedTeacher } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import {
   aStudentFile,
-  fitRepo,
-  fitSettings,
   MAN,
+  watchedFit,
   WOMAN,
+  type FitWorld,
 } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
-import { TeacherFit } from '@/modules/people/teachers/fit/teacher-fit.service';
+import type { TeacherFit } from '@/modules/people/teachers/fit/teacher-fit.service';
 
 const OTHER_MAN = 'other-man';
 const TEACHERS: ListedTeacher[] = [
@@ -15,13 +15,11 @@ const TEACHERS: ListedTeacher[] = [
   { id: WOMAN, gender: 'female' },
   { id: OTHER_MAN, gender: 'male' },
 ];
-type World = Parameters<typeof fitRepo>[0];
 
-const listFor = async (who: Parameters<TeacherFit['choices']>[1], world: World = {}) => {
-  const { repo, rule } = fitRepo(world);
-  const settings = fitSettings(world.ruleOn);
-  const found = await new TeacherFit(repo, settings.reader).choices(TEACHERS, who);
-  return { ids: found.map((t) => t.id), found, rule, cached: settings.read };
+const listFor = async (who: Parameters<TeacherFit['choices']>[1], world: FitWorld = {}) => {
+  const { fit, forList, forSave } = watchedFit(world);
+  const found = await fit.choices(TEACHERS, who);
+  return { ids: found.map((t) => t.id), found, forList, forSave };
 };
 const everybody = TEACHERS.map((t) => t.id);
 
@@ -72,7 +70,7 @@ describe('a list of teachers for one student (R-OPEN)', () => {
 
   it('reads the setting through the cache, and only for a girl', async () => {
     const girl = await listFor({ studentId: 'girl' });
-    expect([girl.rule.mock.calls.length, girl.cached.mock.calls.length]).toEqual([0, 1]);
-    expect((await listFor({})).cached).not.toHaveBeenCalled();
+    expect([girl.forSave.mock.calls.length, girl.forList.mock.calls.length]).toEqual([0, 1]);
+    expect((await listFor({})).forList).not.toHaveBeenCalled();
   });
 });

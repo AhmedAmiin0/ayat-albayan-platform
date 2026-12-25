@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  aFit,
   aStudentFile,
-  fitOver,
-  fitRepo,
   MAN,
+  watchedFit,
   WOMAN,
 } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 
@@ -13,7 +13,7 @@ const planned = { girl: [MAN] };
 describe('TeacherFit.assertFile: a change in the student file', () => {
   it('refuses a new man for a girl and lets a woman through', async () => {
     const before = aStudentFile({ teacher_id: WOMAN });
-    const fit = fitOver(fitRepo({ students: [before] }).repo);
+    const fit = aFit({ students: [before] });
     await expect(fit.assertFile({ before, change: { teacher_id: MAN } })).rejects.toMatchObject(
       REFUSED,
     );
@@ -23,17 +23,16 @@ describe('TeacherFit.assertFile: a change in the student file', () => {
 
   it('reads nothing when neither field changes, also for a girl who has a man', async () => {
     const before = aStudentFile({ teacher_id: MAN });
-    const { repo, rule } = fitRepo({ students: [before], planned });
-    const fit = fitOver(repo);
+    const { fit, forSave } = watchedFit({ students: [before], planned });
     await fit.assertFile({ before, change: {} });
     await fit.assertFile({ before, change: { teacher_id: MAN, gender: 'female' } });
-    expect(rule).not.toHaveBeenCalled();
+    expect(forSave).not.toHaveBeenCalled();
   });
 
   it('refuses to make her a girl while a man stands in her file', async () => {
     for (const gender of [null, 'male'] as const) {
       const before = aStudentFile({ gender, teacher_id: MAN });
-      const fit = fitOver(fitRepo({ students: [before] }).repo);
+      const fit = aFit({ students: [before] });
       await expect(fit.assertFile({ before, change: { gender: 'female' } })).rejects.toMatchObject(
         REFUSED,
       );
@@ -42,7 +41,7 @@ describe('TeacherFit.assertFile: a change in the student file', () => {
 
   it('refuses it too while a man has a rule or a lesson ahead with her', async () => {
     const before = aStudentFile({ gender: null, teacher_id: WOMAN });
-    const fit = fitOver(fitRepo({ students: [before], planned }).repo);
+    const fit = aFit({ students: [before], planned });
     await expect(fit.assertFile({ before, change: { gender: 'female' } })).rejects.toMatchObject(
       REFUSED,
     );
@@ -50,48 +49,46 @@ describe('TeacherFit.assertFile: a change in the student file', () => {
 
   it('lets both change together when the new teacher is a woman and no man is ahead', async () => {
     const before = aStudentFile({ gender: null, teacher_id: MAN });
-    const fit = fitOver(fitRepo({ students: [before] }).repo);
+    const fit = aFit({ students: [before] });
     await fit.assertFile({ before, change: { gender: 'female', teacher_id: WOMAN } });
   });
 
   it('lets a man in when the same save says that the student is a boy', async () => {
     const before = aStudentFile();
-    const fit = fitOver(fitRepo().repo);
+    const fit = aFit();
     await fit.assertFile({ before, change: { gender: 'male', teacher_id: MAN } });
   });
 
   it('refuses a new man in the save that also clears what the file says of her', async () => {
     const before = aStudentFile({ teacher_id: WOMAN });
-    const fit = fitOver(fitRepo({ students: [before] }).repo);
+    const fit = aFit({ students: [before] });
     const change = { gender: null, teacher_id: MAN };
     await expect(fit.assertFile({ before, change })).rejects.toMatchObject(REFUSED);
   });
 
   it('refuses nothing while the rule is off', async () => {
     const before = aStudentFile({ gender: null, teacher_id: MAN });
-    const fit = fitOver(fitRepo({ ruleOn: false, students: [before], planned }).repo);
+    const fit = aFit({ ruleOn: false, students: [before], planned });
     await fit.assertFile({ before, change: { gender: 'female' } });
   });
 });
 
 describe('TeacherFit.assertTeacherGender', () => {
-  const taught = fitRepo({
+  const taught = aFit({
     teachers: { t: 'female' },
     students: [aStudentFile({ teacher_id: 't' })],
   });
 
   it('refuses to make a teacher of girls a man', async () => {
-    const fit = fitOver(taught.repo);
-    await expect(fit.assertTeacherGender('t', 'male')).rejects.toMatchObject(REFUSED);
+    await expect(taught.assertTeacherGender('t', 'male')).rejects.toMatchObject(REFUSED);
   });
 
   it('lets a man stay a man, a woman a woman, and a teacher without girls change', async () => {
-    const man = fitRepo({ students: [aStudentFile({ teacher_id: MAN })] });
-    await fitOver(man.repo).assertTeacherGender(MAN, 'male');
-    const fit = fitOver(taught.repo);
-    await fit.assertTeacherGender('t', 'female');
-    await fit.assertTeacherGender('t', undefined);
-    await fitOver(fitRepo().repo).assertTeacherGender(WOMAN, 'male');
+    const man = aFit({ students: [aStudentFile({ teacher_id: MAN })] });
+    await man.assertTeacherGender(MAN, 'male');
+    await taught.assertTeacherGender('t', 'female');
+    await taught.assertTeacherGender('t', undefined);
+    await aFit().assertTeacherGender(WOMAN, 'male');
   });
 });
 
@@ -99,8 +96,8 @@ describe('TeacherFit.assertMerge: the lessons of the second file move to the fir
   const merge = (second: Parameters<typeof aStudentFile>[0], over = {}) => {
     const students = [aStudentFile(), aStudentFile({ id: 'second', ...second })];
     const his = { second: [MAN] };
-    const { repo } = fitRepo({ students, planned: his, ...over });
-    return fitOver(repo).assertMerge({ keptId: 'girl', mergedId: 'second' });
+    const fit = aFit({ students, planned: his, ...over });
+    return fit.assertMerge({ keptId: 'girl', mergedId: 'second' });
   };
 
   it('refuses a man she gets because the second file named no girl', async () => {

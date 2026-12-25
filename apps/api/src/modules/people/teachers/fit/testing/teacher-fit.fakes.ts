@@ -1,11 +1,11 @@
 import { vi } from 'vitest';
 import type { Gender } from '@ab/catalog';
-import type { TeachersSettings } from '@/modules/people/teachers/teachers.settings';
 import type { TeacherFitRepo } from '@/modules/people/teachers/fit/teacher-fit.repo';
 import { TeacherFit } from '@/modules/people/teachers/fit/teacher-fit.service';
+import type { TeacherFitSettings } from '@/modules/people/teachers/fit/teacher-fit.settings';
 import type { StudentFile } from '@/modules/people/teachers/fit/teacher-fit.types';
 
-interface FitWorld {
+export interface FitWorld {
   ruleOn?: boolean;
   teachers?: Readonly<Record<string, Gender>>;
   students?: readonly StudentFile[];
@@ -23,21 +23,12 @@ export const aStudentFile = (over: Partial<StudentFile> = {}): StudentFile => ({
   ...over,
 });
 
-/** The academy's settings through the cache; `read` counts the reads. */
-export function fitSettings(ruleOn = true) {
-  const read = vi.fn(() => Promise.resolve({ gender_rule: ruleOn }));
-  return { reader: { read } as unknown as TeachersSettings, read };
-}
-
-/** The reads of the rule over plain lists; `rule` counts how often the setting was read. */
-export function fitRepo(world: FitWorld = {}) {
-  const { ruleOn = true, students = [aStudentFile()], planned = {} } = world;
+function fitRepo(world: FitWorld): TeacherFitRepo {
+  const { students = [aStudentFile()], planned = {} } = world;
   const teachers = world.teachers ?? { [MAN]: 'male', [WOMAN]: 'female' };
   const of = <T>(value: T): Promise<T> => Promise.resolve(value);
   const girls = new Set(students.filter((s) => s.gender === 'female').map((s) => s.id));
-  const rule = vi.fn(() => of(ruleOn));
   const repo: Pick<TeacherFitRepo, keyof TeacherFitRepo> = {
-    ruleOn: rule,
     teacherGender: (id) => of(teachers[id] ?? null),
     students: (ids) => of(students.filter((s) => ids.includes(s.id))),
     plannedMen: (ids) => of(new Map(ids.map((id) => [id, planned[id] ?? []]))),
@@ -49,15 +40,21 @@ export function fitRepo(world: FitWorld = {}) {
       ),
     girlsTaughtByMen: () => of([...girls]),
   };
-  return { repo: repo as TeacherFitRepo, rule };
+  return repo as TeacherFitRepo;
 }
 
-export const fitOver = (repo: TeacherFitRepo, ruleOn = true): TeacherFit =>
-  new TeacherFit(repo, fitSettings(ruleOn).reader);
+/** The check over plain lists, with the two reads of the setting to count. */
+export function watchedFit(world: FitWorld = {}) {
+  const { ruleOn = true } = world;
+  const forList = vi.fn(() => Promise.resolve(ruleOn));
+  const forSave = vi.fn(() => Promise.resolve(ruleOn));
+  const settings: Pick<TeacherFitSettings, keyof TeacherFitSettings> = { forList, forSave };
+  const fit = new TeacherFit(fitRepo(world), settings as TeacherFitSettings);
+  return { fit, forList, forSave };
+}
 
 /** The check as another module injects it, over plain lists. */
-export const aFit = (world: FitWorld = {}): TeacherFit =>
-  fitOver(fitRepo(world).repo, world.ruleOn);
+export const aFit = (world: FitWorld = {}): TeacherFit => watchedFit(world).fit;
 
 /** Every named teacher is a man and every named student a girl he does not teach yet. */
 export const aManForAGirl = (teacherId: string, studentIds: readonly string[] = []): TeacherFit =>
