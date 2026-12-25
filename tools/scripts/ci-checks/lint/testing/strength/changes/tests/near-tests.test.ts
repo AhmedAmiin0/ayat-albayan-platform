@@ -32,6 +32,13 @@ test('the tests of the whole app only for a file that lies there', () => {
   assert.deepEqual(nearTests(['src/app.ts'], TESTS), ['src/tests/app.test.ts']);
 });
 
+test('the tests the branch itself writes run too, wherever they lie', () => {
+  const own = ['src/payout/payout.test.ts'];
+  const file = 'src/pay/Card/fees/fees.ts';
+  assert.deepEqual(nearTests([file], TESTS, own), [...nearTests([file], TESTS), ...own]);
+  assert.deepEqual(nearTests(['src/a/b/c/d.ts'], TESTS, own), own);
+});
+
 test('with none near, any one test: a run is what tells which lines hold code', () => {
   assert.deepEqual(nearTests(['src/a/b/c/d.ts'], TESTS), ['src/pay/pay.test.ts']);
   assert.deepEqual(nearTests(['src/a/b/c/d.ts'], []), []);

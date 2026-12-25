@@ -12,6 +12,12 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
+const warm = vi.hoisted(() => vi.fn());
+vi.mock('@ab/web-kit/classroom/room/engine/room-engine', async (orig) => ({
+  ...(await orig<object>()),
+  warmRoomEngine: warm,
+}));
+
 const NOW_OPEN = new Date('2026-10-27T15:55:00.000Z');
 const onJoined = vi.fn();
 const show = (over: Parameters<typeof lesson>[0], now = NOW_OPEN) =>
@@ -42,6 +48,14 @@ describe('LessonAction «ادخل الحلقة»', () => {
       path: '/portal/students/s1/lessons/l1/join',
       body: undefined,
     });
+  });
+
+  it('fetches the call SDK with the press, while the API admits the student', () => {
+    mockApi.onWrite(() => new Promise(() => undefined));
+    show({});
+    expect(warm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: t.portal.join }));
+    expect(warm).toHaveBeenCalledOnce();
   });
 
   it('our classroom claims no recording before the join: the room says so only while one runs', () => {

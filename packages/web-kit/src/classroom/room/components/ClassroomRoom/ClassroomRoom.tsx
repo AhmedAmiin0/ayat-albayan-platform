@@ -11,7 +11,7 @@ import {
 } from '@ab/web-kit/classroom/flow/room-kit';
 import type { AppSide as RoomVariant } from '@ab/catalog';
 import type { InAppSlot } from '@ab/web-kit/classroom/flow/InAppNotice';
-import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-room';
+import { openRoomEngine } from '@ab/web-kit/classroom/room/engine';
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';
 import type { MediaChoice, RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
@@ -19,6 +19,7 @@ import type { BookRoomOptions } from '@ab/web-kit/classroom/room/books/room/room
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 import type { VideoRoomOptions } from '@ab/web-kit/classroom/room/video/room-video.types';
 import { useForgetEndedMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-forget-ended-mushaf';
+import { reloadOr } from './classroom-room.helpers';
 
 export interface ClassroomRoomProps {
   join: RoomJoinResult;
@@ -52,8 +53,8 @@ interface CallProps extends ClassroomRoomProps {
 }
 
 /** Connected (or connecting) with the chosen devices, until a closing screen takes over. */
-function Call({ join, make = createLivekitRoom, kit, media, onRejoin, onBack, rejoin }: CallProps) {
-  const room = useRoom(join, make, media);
+function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoin }: CallProps) {
+  const room = useRoom(join, make, { media, side: kit.variant });
   const { status } = room.snap;
   useForgetEndedMushaf({ status, room: join.room, options: kit.mushaf, books: kit.books });
   const endedForAll = rejoin?.endedForAll ?? false;
@@ -65,7 +66,8 @@ function Call({ join, make = createLivekitRoom, kit, media, onRejoin, onBack, re
       variant={kit.variant}
       failure={kind === 'failed' ? room.failure : null}
       context={kit.context}
-      onRejoin={onRejoin}
+      reload={room.reload}
+      onRejoin={room.reload ? reloadOr(onRejoin) : onRejoin}
       onBack={onBack}
       rejoin={rejoin}
       ended={endedRoomOf(join.room, rejoin?.reopenUntil)}

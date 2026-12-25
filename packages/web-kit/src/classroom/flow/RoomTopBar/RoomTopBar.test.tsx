@@ -31,12 +31,22 @@ describe('RoomTopBar', () => {
     expect(screen.getByText(t.classroom.waiting)).toBeTruthy();
   });
 
-  it('says it is joining while connecting, and shows nothing of it once connected', () => {
-    const { rerender } = render(
-      <RoomTopBar snap={snap({ status: 'connecting' })} context={null} onPeople={vi.fn()} />,
+  it('says it is joining only where the waiting stage does not: others are already inside', () => {
+    const bar = (tiles: RoomSnapshot['tiles']) => (
+      <RoomTopBar snap={snap({ status: 'connecting', tiles })} context={null} onPeople={vi.fn()} />
     );
-    expect(screen.getByText(t.classroom.joining)).toBeTruthy();
-    rerender(<RoomTopBar snap={snap()} context={null} onPeople={vi.fn()} />);
+    const me = tile({ key: 'me', isLocal: true });
+    const { rerender } = render(bar([me]));
     expect(screen.queryByText(t.classroom.joining)).toBeNull();
+    rerender(bar([me, tile({ key: 'fatima', role: 'teacher' })]));
+    expect(screen.getByText(t.classroom.joining)).toBeTruthy();
+  });
+
+  it('says nothing of waiting for others before it is connected itself', () => {
+    const connecting = snap({ status: 'connecting' });
+    const { rerender } = render(<RoomTopBar snap={connecting} context={null} onPeople={vi.fn()} />);
+    expect(screen.queryByText(t.classroom.waiting)).toBeNull();
+    rerender(<RoomTopBar snap={snap()} context={null} onPeople={vi.fn()} />);
+    expect(screen.getByText(t.classroom.waiting)).toBeTruthy();
   });
 });

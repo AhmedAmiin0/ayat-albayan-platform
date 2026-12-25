@@ -3,7 +3,7 @@ import { ControlBar, type ChatControl } from '@ab/web-kit/classroom/room/compone
 import { STAFF_KIT, type RoomKit } from '@ab/web-kit/classroom/flow/room-kit';
 import { RoomMain } from '@ab/web-kit/classroom/flow/RoomMain';
 import { RoomOverlays } from '@ab/web-kit/classroom/flow/RoomOverlays';
-import { isAlone, roomLayout } from '@ab/web-kit/classroom/flow/spotlight';
+import { roomLayout } from '@ab/web-kit/classroom/flow/spotlight';
 import { useRoomTools } from '@ab/web-kit/classroom/flow/use-room-tools';
 import { useRoomUi, type RoomPanelName, type RoomUi } from '@ab/web-kit/classroom/flow/use-room-ui';
 import { PeopleList } from '@ab/web-kit/classroom/panel/PeopleList';
@@ -11,6 +11,7 @@ import { RoomPanel, type PanelTab } from '@ab/web-kit/classroom/panel/RoomPanel'
 import { RoomTop } from '@ab/web-kit/classroom/room/components/RoomTop';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { SharedStage } from '@ab/web-kit/classroom/room/mushaf/room/SharedStage';
+import { waitingOf } from './live-room.helpers';
 
 interface Props {
   room: RoomController;
@@ -39,7 +40,6 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
   const view = { spotlight: kit.features.spotlightTeacher, focused: ui.focused };
   const layout = roomLayout(snap.tiles, tools.staged, view);
   const tab = ui.panel === null ? null : PANEL_TAB[ui.panel];
-  const waiting = kit.features.waitStage && isAlone(snap.tiles);
   return (
     <main className="flex h-dvh flex-col gap-2 overflow-hidden bg-page px-3 pt-3 sm:gap-3 sm:px-4 sm:pt-4">
       <RoomTop room={room} join={join} kit={kit} share={share} onPeople={() => ui.open('people')} />
@@ -50,7 +50,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
             tiles={snap.tiles}
             slots={{ ...tools.slots, enlarge: ui.enlarge }}
             board={<SharedStage room={room} tools={tools} />}
-            waiting={{ on: waiting, note: kit.context?.waiting }}
+            waiting={waitingOf(kit, snap)}
             wideStrip={kit.features.wideStrip}
           />
         </div>

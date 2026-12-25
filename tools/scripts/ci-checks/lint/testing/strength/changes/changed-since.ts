@@ -5,7 +5,8 @@ import type { Change, Entry, Moved } from '../strength.types.ts';
 
 const TEST = /\.test\.tsx?$/;
 
-const isMoved = (entry: Entry): entry is Moved => entry.old !== null && entry.file !== null;
+export const isTest = ({ old, file }: Entry): boolean => TEST.test(old ?? file ?? '');
+export const isMoved = (entry: Entry): entry is Moved => entry.old !== null && entry.file !== null;
 
 /** The files whose tests the branch deletes or cuts. */
 function untested(branch: Branch, tests: readonly Entry[], sources: readonly Entry[]): string[] {
@@ -24,7 +25,7 @@ function untested(branch: Branch, tests: readonly Entry[], sources: readonly Ent
 export function changedSince(base: string, cwd = process.cwd()): Change[] {
   const branch = new Branch(base, cwd);
   const { entries } = branch;
-  const tests = entries.filter(({ old, file }) => TEST.test(old ?? file ?? ''));
+  const tests = entries.filter(isTest);
   const sources = entries.filter((entry) => !tests.includes(entry));
   const added = sources.flatMap(({ old, file }) => (old === null && file !== null ? [file] : []));
   const edited = new Map(

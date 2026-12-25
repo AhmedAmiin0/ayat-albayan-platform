@@ -19,6 +19,8 @@ import {
 } from '@ab/web-kit';
 import { LinkRoom } from '@/features/teaching/classroom/video-switch';
 import type { RoomClient } from '@ab/web-kit';
+import { useWarmRoomEngine } from '@ab/web-kit/room';
+import { keepGuestName, keptGuestName } from './guest-name';
 
 /** A 403 with opens_at says when it opens; every other code has its own line. */
 function problemText(error: unknown, cycle: ClockCycle): string {
@@ -60,12 +62,13 @@ function sendFor({ known, linkToken, name, joinWith }: SendInput): Send | null {
 
 /** No login or app shell; the family app's link already names the student. */
 export function GuestJoinPage(props: Props) {
+  useWarmRoomEngine();
   const known = props.knownStudent === true;
   const words = known ? t.classroom.guest.introKnown : t.classroom.guest.intro;
   const { linkToken, make, joinWith = joinAsGuest, title = t.classroom.guest.title, intro = words, problem } = props;
   const { cycle } = useClock();
   const problemOf = problem ?? ((e: unknown) => problemText(e, cycle));
-  const [name, setName] = useState('');
+  const [name, setName] = useState(() => keptGuestName(linkToken));
   const [missing, setMissing] = useState(false);
   const join = useMutation({ mutationFn: (send: Send) => send() });
 
@@ -74,6 +77,7 @@ export function GuestJoinPage(props: Props) {
   }
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
+    keepGuestName({ linkToken, name });
     const send = sendFor({ known, linkToken, name, joinWith });
     setMissing(send === null);
     if (send) join.mutate(send);
