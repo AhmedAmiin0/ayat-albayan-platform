@@ -471,8 +471,9 @@ sequenceDiagram
   T->>A: Submit the lesson report
   A->>DB: submit_report, PDF pending and its work item, one commit
   A->>W: Look at the paper lane now
-  W->>DB: Claim the work item, then the report version
+  W->>DB: Claim the work item
   W->>DB: Read the report_ready rule: is the family told?
+  W->>DB: Claim the report version
   W->>W: Render HTML to an A4 PDF in headless Chromium
   W->>S: Upload the PDF to the reports bucket
   W->>DB: Queue the guardian message, if the rule is on

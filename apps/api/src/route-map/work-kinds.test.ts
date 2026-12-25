@@ -18,7 +18,10 @@ const taker = z.looseObject({
   gaveUp: z.unknown(),
 });
 
-/** Ids, numbers and closed lists: a row of work_items never holds a name or a text. */
+/**
+ * Ids, numbers and closed lists: a row of work_items never holds a name or a text. Asked of what
+ * the payload accepts, for only there a schema that drops an unknown field differs from a strict one.
+ */
 const plain = z.union([
   z.looseObject({ type: z.enum(['integer', 'number', 'boolean']) }),
   z.looseObject({ type: z.literal('string'), format: z.literal('uuid') }),
@@ -50,7 +53,10 @@ describe('every kind of heavy work', () => {
     expect(specs.map((s) => s.kind).toSorted()).toEqual(workKind.options.toSorted());
     for (const { kind, reaches, payload } of specs) {
       expect(workReach.options, kind).toContain(reaches);
-      expect(idsOnly.safeParse(z.toJSONSchema(payload)).error, kind).toBeUndefined();
+      expect(
+        idsOnly.safeParse(z.toJSONSchema(payload, { io: 'input' })).error,
+        kind,
+      ).toBeUndefined();
     }
   });
 

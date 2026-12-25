@@ -748,7 +748,8 @@ sent it since. Such a report does not show in the family portal by itself, becau
 from here; staff see it.
 
 Other heavy work that waited in the copy and can itself reach somebody is not held but ended
-(`stopped`, code `restored`): asking for it again is a decision of the academy.
+(`stopped`, code `restored`), and the worker removes those rows a week later: asking for it again is
+a decision of the academy. Today no such work exists.
 
 What else waited in the copy stays held. Most of it was sent long ago. This shows how much there is of
 each kind, for example `message|report_ready|12`:

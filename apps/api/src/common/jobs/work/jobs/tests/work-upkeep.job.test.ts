@@ -47,6 +47,11 @@ describe('WorkUpkeepJob', () => {
     await expect(t.job.runOnce(NOW)).rejects.toThrow('probe.first');
   });
 
+  it('so does a kind that no taker is registered for', async () => {
+    const t = job([health('probe.renamed', minutesAgo(30))]);
+    await expect(t.job.runOnce(NOW)).rejects.toThrow('probe.renamed');
+  });
+
   it('under half an hour is no alarm', async () => {
     const t = job([health('probe.first', minutesAgo(29))]);
     await expect(t.job.runOnce(NOW)).resolves.toBeUndefined();

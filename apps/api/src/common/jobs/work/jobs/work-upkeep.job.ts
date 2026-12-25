@@ -42,8 +42,9 @@ export class WorkUpkeepJob extends TickerJob {
   }
 
   async runOnce(now = new Date()): Promise<void> {
-    const open = this.takers.open(loadEnv().WORK_OFF);
-    const steps = [this.clean(), this.watch(open, now), ...open.map((t) => this.askMissing(t))];
+    const off = loadEnv().WORK_OFF;
+    const missing = this.takers.open(off).map((t) => this.askMissing(t));
+    const steps = [this.clean(), this.watch(off, now), ...missing];
     const failed = (await Promise.allSettled(steps)).filter((s) => s.status === 'rejected');
     if (failed.length > 0) throw new Error(failed.map((f) => String(f.reason)).join('; '));
   }
@@ -58,10 +59,10 @@ export class WorkUpkeepJob extends TickerJob {
     if (asked > 0) this.log.warn(`${taker.spec.kind}: ${String(asked)} waited without an item`);
   }
 
-  private async watch(open: readonly WorkTaker[], now: Date): Promise<void> {
-    const kinds = new Set(open.map((t) => t.spec.kind));
+  /** Every kind that has rows, also one without a taker here: only a closed one waits by intent. */
+  private async watch(off: readonly string[], now: Date): Promise<void> {
     const stuck = (await this.repo.health()).filter(
-      (h) => kinds.has(h.kind) && waitsTooLong(h, now),
+      (h) => !off.includes(h.kind) && waitsTooLong(h, now),
     );
     if (stuck.length === 0) return;
     throw new Error(`waits too long: ${stuck.map((h) => h.kind).join(', ')}`);

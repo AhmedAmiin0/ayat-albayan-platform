@@ -11,9 +11,11 @@ const sqlOf = (name: string): string =>
     .replaceAll(/--.*$/gm, '')
     .replaceAll(/\s+/g, ' ');
 
-const specs = readdirSync(API, { recursive: true, encoding: 'utf8' })
+const files = readdirSync(API, { recursive: true, encoding: 'utf8' })
   .filter((path) => path.endsWith('.work.ts') && !path.includes('testing/'))
   .map((path) => readFileSync(new URL(path, API), 'utf8'));
+/** One text for each kind, so a file with two kinds never lends one the other's word. */
+const specs = files.flatMap((code) => code.split('defineWork(').slice(1));
 const inside = specs
   .filter((code) => /^ {2}reaches: 'inside',$/m.test(code))
   .map((code) => /^ {2}kind: workKind\.enum\['([\w.]+)'\],$/m.exec(code)?.at(1))
@@ -25,6 +27,10 @@ const named = (name: string): string[] => {
   return [...list.matchAll(/'([\w.]+)'/g)].map(([, kind = '']) => kind).toSorted();
 };
 
+/** The file with its list of kinds taken out. */
+const anyList = (name: string): string =>
+  sqlOf(name).replace(/(kind <> all \(array\[)[^\]]*/, '$1LIST');
+
 test('exactly the kinds that reach nobody go on, in both files', () => {
   assert.ok(inside.length > 0 && !inside.includes(undefined), 'the kinds are not found');
   for (const file of ['sending-off', 'sending-check']) assert.deepEqual(named(file), inside, file);
@@ -32,19 +38,23 @@ test('exactly the kinds that reach nobody go on, in both files', () => {
 
 test('every other open item is stopped and stays readable, also one that was in hand', () => {
   const stops =
-    "update public.work_items set state = 'stopped', code = 'restored', token = null, " +
-    "ended_at = now() where state = 'open' and kind <> all (array[";
-  assert.ok(sqlOf('sending-off').includes(stops));
+    "is not null then update public.work_items set state = 'stopped', code = 'restored', " +
+    "token = null, ended_at = now() where state = 'open' and kind <> all (array[LIST]); end if;";
+  assert.ok(anyList('sending-off').includes(stops));
 });
 
 test('the check counts an open item of another kind as something that goes out', () => {
-  const check = sqlOf('sending-check');
-  const counts = "count(*) as reaching from public.work_items where state = 'open' and kind <> all";
+  const check = anyList('sending-check');
+  const counts =
+    '\\if :works select count(*) as reaching from public.work_items ' +
+    "where state = 'open' and kind <> all (array[LIST]) \\gset \\endif";
   assert.ok(check.includes(counts));
   assert.match(check, /select 'ready', .*\+ :loud \+ :reaching;/);
 });
 
 test('a copy from before the table stops neither file', () => {
-  const asks = /to_regclass\('public\.work_items'\) is not null/;
-  for (const file of ['sending-off', 'sending-check']) assert.match(sqlOf(file), asks);
+  const there = "to_regclass('public.work_items') is not null";
+  assert.ok(sqlOf('sending-off').includes(`if ${there} then update public.work_items`));
+  const guard = `\\set reaching 0 select ${there} as works \\gset \\if :works select count(*)`;
+  assert.ok(sqlOf('sending-check').includes(guard));
 });
