@@ -29,6 +29,11 @@ export const staffPaperSchema = z.object({
    * the paper leaves that copy. Only in the office's answer, absent in the own one.
    */
   backed_up: z.boolean().optional(),
+  /**
+   * The person has left and the keep time of the kind is over, so deleting it is proposed. Only in
+   * the office's answer.
+   */
+  past_keep: z.boolean().optional(),
 });
 export type StaffPaper = z.infer<typeof staffPaperSchema>;
 
@@ -41,6 +46,8 @@ export const staffPapersSchema = z.object({
   papers: z.array(staffPaperSchema),
   /** `missing`: required, with no accepted paper. */
   kinds: z.array(paperKindRefSchema.extend({ missing: z.boolean() })),
+  /** The replaced ones past their keep time, and no others. Only in the office's answer. */
+  replaced: z.array(staffPaperSchema).optional(),
 });
 export type StaffPapers = z.infer<typeof staffPapersSchema>;
 
