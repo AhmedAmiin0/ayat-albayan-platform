@@ -11,6 +11,7 @@ export function DeletePaper(props: DeletePaperProps) {
       title={title}
       text={text}
       yes={t.hr.file.papers.delete.yes}
+      danger
       onYes={onYes}
       onClose={props.onClose}
       write={remove}

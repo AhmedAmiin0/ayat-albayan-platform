@@ -15,6 +15,7 @@ export function PapersList(props: PapersListProps) {
       <section ref={v.card} tabIndex={-1} aria-label={t.hr.file.tabs.papers}>
         <SectionHeader
           title={t.hr.file.tabs.papers}
+          className="pb-3"
           action={
             <Button size="sm" onClick={v.addAny}>
               <Icon name="plus" />

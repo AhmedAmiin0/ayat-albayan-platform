@@ -1,4 +1,4 @@
-import { Button, Icon, SectionHeader } from '@ab/web-kit';
+import { Button, cn, Icon, SectionHeader } from '@ab/web-kit';
 import {
   contractFacts,
   stateText,
@@ -10,9 +10,9 @@ import type { ContractBlockProps } from './ContractBlock.types';
 
 /** One contract: where it stands, then its lines. */
 export function ContractBlock({ contract, place, onEdit }: ContractBlockProps) {
-  const { title, level, edit } = WORDS[place];
+  const { title, level, edit, look } = WORDS[place];
   return (
-    <div className="grid gap-1">
+    <div className={cn('grid gap-1', look)}>
       <SectionHeader
         title={title}
         level={level}

@@ -14,18 +14,21 @@ export function MissingRow({ kind, onTask }: MissingRowProps) {
         <IconTile name={kindIcon(kind)} tone="quiet" />
         <p className="min-w-0 font-semibold wrap-anywhere">{name}</p>
       </div>
-      <Pill tone="bad">
-        <Icon name="x" className="size-3.5" />
-        {P.missing}
-      </Pill>
-      <Button
-        size="sm"
-        variant="secondary"
-        className="ms-auto"
-        onClick={() => onTask({ do: 'add', kindId: kind.id })}
-      >
-        {P.addMissing.replace('{name}', name)}
-      </Button>
+      <div className="sm:w-36">
+        <Pill tone="bad">
+          <Icon name="x" className="size-3.5" />
+          {P.missing}
+        </Pill>
+      </div>
+      <div className="ms-auto flex justify-end sm:min-w-48">
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => onTask({ do: 'add', kindId: kind.id })}
+        >
+          {P.addMissing.replace('{name}', name)}
+        </Button>
+      </div>
     </li>
   );
 }

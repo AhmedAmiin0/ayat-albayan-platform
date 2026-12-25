@@ -16,7 +16,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           <Button variant="secondary" data-autofocus onClick={onClose}>
             {t.common.cancel}
           </Button>
-          <Button variant="danger" disabled={write.isPending} onClick={onYes}>
+          <Button
+            variant={props.danger === true ? 'danger' : 'primary'}
+            disabled={write.isPending}
+            onClick={onYes}
+          >
             {yes}
           </Button>
         </>

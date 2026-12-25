@@ -23,8 +23,10 @@ export function PaperRow({ personId, paper, onTask }: PaperRowProps) {
           <p className="text-sm text-ink-2 wrap-anywhere">{detailText(paper)}</p>
         </div>
       </div>
-      <StatePill state={paper.state} text={stateText(paper)} />
-      <div className="ms-auto flex items-center gap-1">
+      <div className="sm:w-36">
+        <StatePill state={paper.state} text={stateText(paper)} />
+      </div>
+      <div className="ms-auto flex flex-wrap items-center justify-end gap-1 sm:min-w-48">
         {paper.state === 'waiting' && (
           <Button
             size="sm"
