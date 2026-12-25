@@ -3,7 +3,6 @@ import {
   isLeaveLessonChange,
   type LeaveLessonChange,
   LessonEvents,
-  type ScheduleChange,
 } from '@/common/infra/events/lesson-events';
 import { PushService } from '@/common/push/push.service';
 import { ScheduleNoticesRepo } from '@/modules/teaching/schedule-notices/schedule-notices.repo';
@@ -23,13 +22,15 @@ export class StandInNotices implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.events.onScheduleChange((change) => this.handle(change));
+    this.events.onScheduleChange(async (change) => {
+      if (isLeaveLessonChange(change)) await this.tell(change);
+    });
   }
 
-  async handle(change: ScheduleChange, now = new Date()): Promise<void> {
-    const decided = isLeaveLessonChange(change) ? await this.read(change) : null;
-    if (!decided) return;
-    for (const target of planDecided(decided, now)) await this.push.notifyProfiles(target);
+  private async tell(change: LeaveLessonChange): Promise<void> {
+    const decided = await this.read(change);
+    const targets = decided ? planDecided(decided, new Date()) : [];
+    for (const target of targets) await this.push.notifyProfiles(target);
   }
 
   private async read(change: LeaveLessonChange): Promise<DecidedLesson | null> {

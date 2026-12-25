@@ -14,13 +14,6 @@ describe('StandInNotices: who is not told', () => {
     expect(pushes).toEqual([]);
   });
 
-  it('nobody when the lesson is gone', async () => {
-    const h = harness();
-    h.repo.lesson.mockResolvedValue(null);
-    await h.standIns.handle(STAND_IN, NOW);
-    expect(h.push.notifyProfiles).not.toHaveBeenCalled();
-  });
-
   it('a moved lesson is told as before, by the moved words alone', async () => {
     const moved: ScheduleChange = {
       kind: 'lesson_rescheduled',
@@ -34,20 +27,20 @@ describe('StandInNotices: who is not told', () => {
   });
 });
 
-describe('the listener', () => {
+describe('StandInNotices: the change is saved already', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     return () => vi.useRealTimers();
   });
 
-  it('hears the change from the lesson events', async () => {
+  it('a lesson that is gone tells nobody', async () => {
     const h = harness();
-    h.repo.lesson.mockResolvedValue(row());
+    h.repo.lesson.mockResolvedValue(null);
     await h.events.scheduleChanged(STAND_IN);
-    expect(h.push.notifyProfiles).toHaveBeenCalled();
+    expect(h.push.notifyProfiles).not.toHaveBeenCalled();
   });
 
-  it('a failed read never fails the change, which is already saved', async () => {
+  it('a failed read never fails the change', async () => {
     const h = harness();
     h.repo.lesson.mockRejectedValue(new Error('down'));
     await expect(h.events.scheduleChanged(STAND_IN)).resolves.toBeUndefined();

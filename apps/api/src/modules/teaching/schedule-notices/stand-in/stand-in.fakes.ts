@@ -1,4 +1,5 @@
 // A decided lesson of a leave, and what each person reads of it (test-only).
+import { vi } from 'vitest';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import { eventText } from '@/common/push/dispatch/event-text';
 import {
@@ -32,8 +33,9 @@ export async function told(change: ScheduleChange, lesson = row(), now = NOW) {
   const h = harness();
   h.repo.lesson.mockResolvedValue(lesson);
   h.repo.teacher.mockResolvedValue(FIRST);
-  await h.standIns.handle(change, now);
-  await h.notices.handle(change, now);
+  vi.useFakeTimers({ toFake: ['Date'], now });
+  await h.events.scheduleChanged(change);
+  vi.useRealTimers();
   const pushes = h.push.notifyProfiles.mock.calls.map(([target]) => target);
   const words = Object.fromEntries(
     pushes.map((p) => [p.profileIds.join(), [p.kind, eventText(p).title, eventText(p).body]]),

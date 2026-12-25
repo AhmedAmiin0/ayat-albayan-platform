@@ -111,8 +111,7 @@ export function harness(o: { rows?: Partial<NotificationRuleRow>[]; approved?: b
   const notices = new ScheduleNotices(repo as unknown as ScheduleNoticesRepo, deps, events);
   notices.onModuleInit();
   const reads = repo as unknown as ScheduleNoticesRepo;
-  const standIns = new StandInNotices(reads, push as unknown as PushService, events);
-  standIns.onModuleInit();
+  new StandInNotices(reads, push as unknown as PushService, events).onModuleInit();
   const queued = () => repo.queue.mock.calls.flatMap(([rows]) => rows.map((r) => r.dedup_key));
-  return { repo, push, sender, events, notices, standIns, queued };
+  return { repo, push, sender, events, notices, queued };
 }
