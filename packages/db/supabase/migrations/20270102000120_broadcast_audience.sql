@@ -191,19 +191,26 @@ begin
     select a.contact_id, a.external_id
     from public.crm_contact_address((select array_agg(x.id) from ids x)) a
   ),
-  members as (
-    select x.id, a.external_id as address, x.phones || coalesce(array[a.external_id], '{}') all_ids
+  joined as (
+    select x.id, x.guardian_id, x.phones, a.external_id as address,
+      x.phones || coalesce(array[a.external_id], '{}') all_ids
     from ids x
     left join addr a on a.contact_id = x.id
-    where not exists (select 1 from public.teachers t where t.phone_e164::text = any (x.phones))
-      and not exists (select 1 from public.profiles p where p.phone_e164 = any (x.phones)
+  ),
+  -- The never-members are matched on every address, the picked one included: a guardian's
+  -- primary number often has no chat identity yet (docs/77-crm-campaigns-plan rule 2).
+  members as (
+    select x.id, x.address, x.all_ids
+    from joined x
+    where not exists (select 1 from public.teachers t where t.phone_e164::text = any (x.all_ids))
+      and not exists (select 1 from public.profiles p where p.phone_e164 = any (x.all_ids)
         and p.role::text not in ('guardian', 'student') and p.disabled_at is null)
       and not exists (select 1 from public.job_applicants j
         left join public.leads jl on jl.id = j.from_lead_id
-        where j.phone_e164 = any (x.phones) or jl.phone_e164::text = any (x.phones))
+        where j.phone_e164 = any (x.all_ids) or jl.phone_e164::text = any (x.all_ids))
       and not exists (select 1 from public.wa_numbers w
-        where w.display_phone_e164 = any (x.phones))
-      and (x.guardian_id is not null or a.external_id is not null or not exists (
+        where w.display_phone_e164 = any (x.all_ids))
+      and (x.guardian_id is not null or x.address is not null or not exists (
         select 1 from public.guardian_phones gp
         where gp.phone_e164::text = any (x.phones) and gp.student_id is not null))
   )

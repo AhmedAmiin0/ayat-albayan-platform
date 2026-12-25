@@ -97,4 +97,16 @@ describe('the campaigns migrations', () => {
     for (const reason of ['contact_gone', 'became_family', 'left_audience', 'wrote_after_start'])
       expect(text).toContain(`'${reason}'`);
   });
+  it('matches the never-members on every address, the picked one included', () => {
+    const audience = code(sql(files.find((f) => f.includes('_audience')) ?? ''));
+    const members = audience.slice(
+      audience.indexOf('members as ('),
+      audience.indexOf('select m.id'),
+    );
+    for (const table of ['teachers t', 'profiles p', 'job_applicants j', 'wa_numbers w']) {
+      expect(members).toContain(table);
+    }
+    expect(members).not.toMatch(/= any \(x\.phones\)\)\s*\n\s*and p\.role/);
+    expect(members.match(/any \(x\.all_ids\)/g)?.length).toBe(5);
+  });
 });
