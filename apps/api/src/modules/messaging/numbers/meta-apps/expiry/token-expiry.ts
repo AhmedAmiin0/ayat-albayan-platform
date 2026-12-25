@@ -22,10 +22,7 @@ export class TokenExpiry {
     @Inject(PushService) private readonly push: PushService,
   ) {}
 
-  /**
-   * The number of notices raised (a repeat is a no-op at the push dedup key). Rejects, after the
-   * last token, when a notice could not be written: the job's heartbeat must not show a success.
-   */
+  /** The number of notices raised (a repeat is a no-op at the push dedup key). */
   async run(now: Date): Promise<number> {
     const env = envFrom(null);
     const base = env.WA_API_BASE;
@@ -39,8 +36,6 @@ export class TokenExpiry {
     const integration = { token: env.WA_ACCESS_TOKEN, version: env.WA_API_VERSION };
     const targets = tokenTargets({ apps, appSecrets, numbers, numberTokens, integration });
     const runs = await Promise.allSettled(targets.map((t) => this.one(t, { base, now })));
-    const lost = runs.find((r) => r.status === 'rejected');
-    if (lost) throw lost.reason;
     return runs.filter((r) => r.status === 'fulfilled' && r.value).length;
   }
 

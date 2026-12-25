@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { beatAfter } from '@/common/jobs/testing/beat-after.test-util';
 import { setNumbersOverlay, type OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
 import { syncLine } from '@/modules/messaging/whatsapp/templates/sync/template-line-sync';
-import type { MetaTemplate, WhatsappLines } from '@/modules/messaging/whatsapp/whatsapp.types';
+import {
+  WaError, type MetaTemplate, type WhatsappLines,
+} from '@/modules/messaging/whatsapp/whatsapp.types';
 import type { TemplateRegistry } from '@/modules/messaging/whatsapp/templates/catalog/template.registry';
 import type { TemplatesRepo } from '@/modules/messaging/whatsapp/templates/catalog/templates.repo';
 import { TemplateVerifier } from '@/modules/messaging/whatsapp/templates/sync/template-verifier';
@@ -27,10 +29,10 @@ afterEach(() => {
   setNumbersOverlay(null);
 });
 
-const verifier = (n: Client, c: ReturnType<typeof copies>) => {
+const verifier = (n: Client, c: ReturnType<typeof copies>, chat?: Client) => {
   const queries = {} as unknown as TemplatesRepo;
   const catalog = {} as unknown as TemplateRegistry;
-  return new TemplateVerifier(queries, lines(n), catalog, c as unknown as CrmCopiesRepo);
+  return new TemplateVerifier(queries, lines(n, chat), catalog, c as unknown as CrmCopiesRepo);
 };
 
 describe('CrmCopyRefresh', () => {
@@ -52,12 +54,44 @@ describe('CrmCopyRefresh', () => {
     const failing = client(true, vi.fn(async () => Promise.reject(new Error('down'))));
     await expect(new CrmCopyRefresh(verifier(failing, copies())).runOnce(NOW)).resolves.toEqual([]);
   });
+});
 
-  it('a read that failed is no success of the job', async () => {
+describe('two crm lines', () => {
+  it('the second is copied although the first could not be read', async () => {
     vi.stubEnv('WA_PROVIDER', 'crm');
-    const failing = client(true, vi.fn(async () => Promise.reject(new Error('down'))));
-    const beat = await beatAfter(new CrmCopyRefresh(verifier(failing, copies())), 300_000);
-    expect(beat).toMatchObject({ lastOkAt: null, lastError: expect.stringContaining('down') });
+    vi.stubEnv('WA_CHAT_PROVIDER', 'crm');
+    const down = new WaError('down', { code: null, status: 500 });
+    const first = client(true, vi.fn(async () => Promise.reject(down)));
+    const c = copies();
+    await expect(new CrmCopyRefresh(verifier(first, c, client(true))).runOnce(NOW)).resolves.toEqual([]);
+    expect(c.save).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('what the heartbeat says of a refresh', () => {
+  const down = new WaError('crm answered 500', { code: null, status: 500 });
+  const noTemplates = new WaError('no /templates', { code: null, status: 404, unsupported: 'crm' });
+  const failing = (e: Error) => client(true, vi.fn(async () => Promise.reject(e)));
+  const beatOf = (n: Client, c = copies()) => {
+    vi.stubEnv('WA_PROVIDER', 'crm');
+    return beatAfter(new CrmCopyRefresh(verifier(n, c)), 300_000);
+  };
+
+  it('a CRM that did not give its list is no success', async () => {
+    const beat = await beatOf(failing(down));
+    expect(beat).toMatchObject({ lastOkAt: null, lastError: expect.stringContaining('notifications') });
+  });
+
+  it('a copy that could not be written is no success', async () => {
+    const beat = await beatOf(client(true), {
+      save: vi.fn(async () => Promise.reject(new Error('disk full'))),
+    });
+    expect(beat).toMatchObject({ lastOkAt: null, lastError: expect.stringContaining('disk full') });
+  });
+
+  it('a CRM without a list of templates has nothing to copy: a success', async () => {
+    const beat = await beatOf(failing(noTemplates));
+    expect(beat).toMatchObject({ lastOkAt: expect.any(Number), lastError: null });
   });
 });
 
