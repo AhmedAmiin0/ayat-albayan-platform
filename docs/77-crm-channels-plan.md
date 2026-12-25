@@ -46,8 +46,11 @@ entrance, a channel driver, and a `messages` row without a phone that no WhatsAp
    (`shared/messaging/numbers/admin/number-view.schemas.ts:50`). The unused `wa_numbers.channel`,
    `page_id` and `ig_user_id` columns stay unread; docs/77 §4 changes in Task 8 (owner question).
    One reader changes: `CrmSectionsRepo.connected()` (`C/sections/crm-sections.repo.ts`) reads the
-   new table. The token is Vault's `crm_channel_account:<id>:access_token`, written once through a
-   write-only field, never read back to a screen, read only by the channel adapters.
+   new table: a channel is connected when one of its accounts is enabled and holds a token. The
+   account form lists only `wa_meta_apps` rows linked to an enabled WhatsApp number, whose app
+   secret the signature check already holds (`W/shared/webhook.config.ts:29-33`); else every body
+   would be 401. The token is Vault's `crm_channel_account:<id>:access_token`, written once through
+   a write-only field, never read back to a screen, read only by the channel adapters.
 4. **A message without a phone.** `messages.channel` (text, default `'whatsapp'`, exists,
    `mig/20261001000072_messages.sql:10`) gets `check (channel in ('whatsapp','instagram',
    'messenger'))`, `check (channel <> 'whatsapp' or phone_e164 is not null)`, `check (channel =
@@ -55,24 +58,27 @@ entrance, a channel driver, and a `messages` row without a phone that no WhatsAp
    `conversations.channel_account_id uuid` **(new)** names the account. Meta's message id goes in
    `wa_message_id` (unique). The not null on `phone_e164` is dropped last (Task 3).
 5. **Window.** 24 hours from the person's last inbound row of that conversation, read from
-   `messages` by `(conversation_id, created_at)` (`messages_conversation_idx`), not from a summary.
-   `crm_channels_human_agent` **(new, bool, off, group `crm_connections`, its `SETTING_OWNERS`
-   entry)** lets a text a staff member writes (`created_by` set, no `origin_kind`) go up to 7 days
-   with the `HUMAN_AGENT` tag; never for a job.
+   `messages` by `messages_conversation_inbound_idx` (`mig/20261227000100_inbox_tables.sql:85-87`),
+   not from a summary. `crm_channels_human_agent` **(new, bool, off, group `crm_connections`, owned
+   by `crm_sections` in the per-key map of `packages/settings/src/ownership.ts`)** lets a text a
+   staff member writes (`created_by` set, no `origin_kind`) go up to 7 days with the `HUMAN_AGENT`
+   tag; never for a job.
 6. **People.** A new sender id makes one conversation (`unique (channel, external_id)`), one contact
    and one `contact_identities` row through `crm_channel_conversation_ensure(p_channel,
    p_external_id, p_account)` **(new)**; the name comes later from `profile()`. Two contacts become
    one only by `crm_contacts_merge`.
-7. **Off means nothing enters.** While a channel's switch is off, its webhook bodies are answered
-   200 and dropped (counted), its routes answer 404, its jobs return. No contact, chat or row
-   appears while off.
+7. **Off means nothing enters.** While a channel's switch is off (stamping only
+   `crm_channel_accounts.last_event_at`, so the «last event» check can turn green), its bodies are
+   answered 200 and dropped (counted), its routes answer 404, its jobs return. No contact, chat or
+   row appears while off.
 8. **Separate lists, separate views.** Channel chats never enter today's thread lists, caches,
    phone store or sync (all keyed by phone, `threadKeySchema`,
    `shared/messaging/chat/thread-ref/thread-ref.schemas.ts:13`), nor the CRM inbox page
    (`crmInboxRowSchema.thread` is a non-null thread key,
    `shared/messaging/chat/crm/inbox/contracts/inbox-list.schemas.ts:35`). They have their own list
    route and their own chat view; the inbox's channel filter shows them under «إنستغرام» and
-   «فيسبوك», and «الكل» shows WhatsApp with a strip «رسائل إنستغرام وفيسبوك غير المقروءة: {n}».
+   «فيسبوك», and «الكل» shows WhatsApp with a strip «رسائل إنستغرام وفيسبوك غير المقروءة: {n}»
+   (`GET /crm/inbox/channels/unread` → `{ instagram, messenger }`).
    Reason: one null thread key would fail the page of every installed phone.
 9. **Echoes.** An echo (`is_echo`) whose `app_id` is the academy's Meta app is ignored (the row
    exists); an echo from Meta's own inbox is stored as an outbound row (checked against the stub;
@@ -87,26 +93,26 @@ null (or `channel <> 'whatsapp'`). Task 2 makes every change before Task 3 drops
 
 **SQL**
 
-| Reader                                                                                                                                                                                                                                                                                                                                      | Today                                        | With an empty phone                                                                                | Change                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| column `e164 not null` (`20261001000072:11`)                                                                                                                                                                                                                                                                                                | refuses null                                 | —                                                                                                  | drop not null last                                     |
-| 8 indexes leading with the phone (`messages_phone_idx`, `_unread_idx` `…0142:33,37`; `_inbound_phone_number_idx` `20261024000633:61`; `_reply_waiting_idx` `20261031000995:17`; `_family_read_idx` `20261106001100:31`; `_app_send_idx` `20261106000600:20`; markers `20261030000992:46`; `_conversation_missing_idx` `20261222000100:109`) | key or filter                                | stored, never matched                                                                              | none                                                   |
-| RLS `messages_sales_read` (`20261001000187:55`); `messages_admin_read` (`20261001000072:40`)                                                                                                                                                                                                                                                | phone in scope; admin all                    | hidden from sales; an admin token could read it                                                    | none (no client reads `messages` directly)             |
-| `messages_link_reply` (`20261025000690:38-50`)                                                                                                                                                                                                                                                                                              | quoted row by phone                          | reply link lost                                                                                    | by `conversation_id` when null                         |
-| `messages_link_waiting_replies` (`20261031000995:20-38`), `messages_reaction_failed` (`20261028000930:101-122`), `messages_markers_on_insert` / `message_markers_apply` (`20261030000992:50-127`)                                                                                                                                           | WhatsApp only                                | called with null                                                                                   | guard                                                  |
-| `teacher_unread` (`0930:85`)                                                                                                                                                                                                                                                                                                                | teachers' phones                             | never asked                                                                                        | none                                                   |
-| summary triggers and `thread_summary_recompute` (`20261028000921:95`, `20261229000620:102,124`, base `…300:103`)                                                                                                                                                                                                                            | skip null already                            | nothing                                                                                            | none; channel rows feed `crm_channel_summaries`        |
-| `messages_conversation_fill` (`20261222000110:137-159`)                                                                                                                                                                                                                                                                                     | overwrites `conversation_id` on every insert | **the entrance's id replaced by `crm_conversation_ensure(null)`, then the check fails the insert** | `return new` before the assignment when null           |
-| `crm_inbox_status_follow` (newest base `…400`)                                                                                                                                                                                                                                                                                              | lock by phone                                | no lock                                                                                            | lock key `coalesce(phone, 'c:' \|\| conversation_id)`  |
-| `inbox_broadcast_changed` / `_updated` (`20261107000500:105,127`, base `…400:65,89`)                                                                                                                                                                                                                                                        | `phone_e164 is not null` already             | nothing sent                                                                                       | none; channel rows send kind `channel_message` (ids)   |
-| `messages_record_tombstones` (newest base `…400`)                                                                                                                                                                                                                                                                                           | `message_tombstones.phone_e164 not null`     | **a delete fails**                                                                                 | guard                                                  |
-| `search_messages` (`20261106000400:85-86`)                                                                                                                                                                                                                                                                                                  | `not (phone = any(p_hide))`                  | **returned to an admin with an empty hide list; the page's E.164 schema fails**                    | `m.phone_e164 is not null`                             |
-| `v_threads`, `v_chat_list_threads` (`20261106001100:153-174`)                                                                                                                                                                                                                                                                               | `thread_summaries`                           | never seen                                                                                         | none                                                   |
-| `v_thread_numbers` (`20261024000633:52-56`)                                                                                                                                                                                                                                                                                                 | groups by phone                              | a null group                                                                                       | `where phone_e164 is not null`                         |
-| `crm_conversation_parity` (`20261229000180:15-56`)                                                                                                                                                                                                                                                                                          | WhatsApp by phone                            | may count channel chats                                                                            | confirm `channel = 'whatsapp'`                         |
-| `crm_inbox_page` (`20261229000150:66-116`), `crm_inbox_queue` (`20261227000130:138`), `crm_inbox_assign_queue`, `crm_inbox_seers` (`20261227000140:64,190`)                                                                                                                                                                                 | from `thread_summaries`                      | never seen                                                                                         | none (rule 8); channel twins in `…_channel_tables.sql` |
-| `crm_contacts_visible` (`20261229000150:120-159`)                                                                                                                                                                                                                                                                                           | owner by phone                               | a channel-only contact unowned                                                                     | also by `conversations.contact_id`                     |
-| backfill, `crm_contact_chat_ensure`, `crm_phone_links`, merge locks (`20261229000165:48`, `…170:180`)                                                                                                                                                                                                                                       | WhatsApp or identity ids                     | never null                                                                                         | none                                                   |
+| Reader                                                                                                                                                                                                                                                                                                                                      | Today                                        | With an empty phone                                                                                | Change                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| column `e164 not null` (`20261001000072:11`)                                                                                                                                                                                                                                                                                                | refuses null                                 | —                                                                                                  | drop not null last                                                  |
+| 8 indexes leading with the phone (`messages_phone_idx`, `_unread_idx` `…0142:33,37`; `_inbound_phone_number_idx` `20261024000633:61`; `_reply_waiting_idx` `20261031000995:17`; `_family_read_idx` `20261106001100:31`; `_app_send_idx` `20261106000600:20`; markers `20261030000992:46`; `_conversation_missing_idx` `20261222000100:109`) | key or filter                                | stored, never matched                                                                              | none                                                                |
+| RLS `messages_sales_read` (`20261001000187:55`); `messages_admin_read` (`20261001000072:40`)                                                                                                                                                                                                                                                | phone in scope; admin all                    | hidden from sales; an admin token could read it                                                    | none (no client reads `messages` directly)                          |
+| `messages_link_reply` (`20261025000690:38-50`)                                                                                                                                                                                                                                                                                              | quoted row by phone                          | reply link lost                                                                                    | by `conversation_id` when null                                      |
+| `messages_link_waiting_replies` (`20261031000995:20-38`), `messages_reaction_failed` (`20261028000930:101-122`), `messages_markers_on_insert` / `message_markers_apply` (`20261030000992:50-127`)                                                                                                                                           | WhatsApp only                                | called with null                                                                                   | guard                                                               |
+| `teacher_unread` (`0930:85`)                                                                                                                                                                                                                                                                                                                | teachers' phones                             | never asked                                                                                        | none                                                                |
+| summary triggers and `thread_summary_recompute` (`20261028000921:95`, `20261229000620:102,124`, base `…300:103`)                                                                                                                                                                                                                            | skip null already                            | nothing                                                                                            | none; channel rows feed `crm_channel_summaries`                     |
+| `messages_conversation_fill` (`20261222000110:137-159`)                                                                                                                                                                                                                                                                                     | overwrites `conversation_id` on every insert | **the entrance's id replaced by `crm_conversation_ensure(null)`, then the check fails the insert** | `return new` before the assignment when null                        |
+| `crm_inbox_status_follow` (newest base `…400`)                                                                                                                                                                                                                                                                                              | lock by phone                                | no lock                                                                                            | guard: a channel row's status follows in the sorted channel trigger |
+| `inbox_broadcast_changed` / `_updated` (`20261107000500:105,127`, base `…400:65,89`)                                                                                                                                                                                                                                                        | `phone_e164 is not null` already             | nothing sent                                                                                       | none; channel rows: event `conversation.message_added`              |
+| `messages_record_tombstones` (newest base `…400`)                                                                                                                                                                                                                                                                                           | `message_tombstones.phone_e164 not null`     | **a delete fails**                                                                                 | guard                                                               |
+| `search_messages` (`20261106000400:85-86`)                                                                                                                                                                                                                                                                                                  | `not (phone = any(p_hide))`                  | **returned to an admin with an empty hide list; the page's E.164 schema fails**                    | `m.phone_e164 is not null`                                          |
+| `v_threads`, `v_chat_list_threads` (`20261106001100:153-174`)                                                                                                                                                                                                                                                                               | `thread_summaries`                           | never seen                                                                                         | none                                                                |
+| `v_thread_numbers` (`20261024000633:52-56`)                                                                                                                                                                                                                                                                                                 | groups by phone                              | a null group                                                                                       | `where phone_e164 is not null`                                      |
+| `crm_conversation_parity` (`20261229000180:15-56`)                                                                                                                                                                                                                                                                                          | WhatsApp by phone                            | may count channel chats                                                                            | confirm `channel = 'whatsapp'`                                      |
+| `crm_inbox_page` (`20261229000150:66-116`), `crm_inbox_queue` (`20261227000130:138`), `crm_inbox_assign_queue`, `crm_inbox_seers` (`20261227000140:64,190`)                                                                                                                                                                                 | from `thread_summaries`                      | never seen                                                                                         | none (rule 8); `crm_channel_page`, `crm_channel_assign_queue`       |
+| `crm_contacts_visible` (`20261229000150:120-159`)                                                                                                                                                                                                                                                                                           | owner by conversation, `last_at` by phone    | no `last_at`                                                                                       | `last_at` from channel summaries                                    |
+| backfill, `crm_contact_chat_ensure`, `crm_phone_links`, merge locks (`20261229000165:48`, `…170:180`)                                                                                                                                                                                                                                       | WhatsApp or identity ids                     | never null                                                                                         | none                                                                |
 
 **API** (`api/messaging/` unless shown)
 
@@ -124,13 +130,13 @@ null (or `channel <> 'whatsapp'`). Task 2 makes every change before Task 3 drops
 
 **Clients**
 
-| Reader                                                                                                                                                                                                                                                       | With an empty phone                                              | Change                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `shared` `threadKeySchema`, `thread-view.schemas.ts:54-57`, `message-view.schemas.ts:36`, `message-search.ts:23`, `crmInboxRowSchema` (`inbox-list.schemas.ts:19-35`)                                                                                        | never receive one (rule 8)                                       | none; `channelRowSchema`, `channelMessageViewSchema` (new)                                 |
-| `cc` `list-cache.ts:26-91`, `store-view.ts`, `provisional.ts`, `ticks/list-ticks.ts`, `calls/call-actions.ts`, `inbox/inbox-live.ts:43` (`changedPhone()`)                                                                                                   | never reached; a `channel_message` kind is ignored by old builds | new keys in `cc/messaging/templates/crm/channels/`                                         |
-| web `features/messaging/inbox` (`send-cache.ts`, `live-patch.ts`, `ThreadRow.tsx`, `ComposerPhone.tsx`, `MessageMedia.tsx`, `use-open-pdf.ts`, `format.ts`, `ThreadHeader*`, `CallEntry.tsx`, `use-whatsapp-send.ts`)                                        | never reached                                                    | none; a `ChannelChat` view reuses the bubble and composer parts with a narrowed props type |
-| phone `inbox/thread/store/{store-write,store-change,store-guard}.ts`, `local/store-reader.ts`, `use-crm-inbox-list.ts`, `ThreadRow`, `CallEntry`, `use-whatsapp-send.ts`, `inbox/shared/format.ts`, `ForwardPicker`, `ShareChooser`, `SalesChatMoney.tsx:12` | never reached                                                    | none; channel screens read TanStack Query only                                             |
-| family apps                                                                                                                                                                                                                                                  | none read it                                                     | none                                                                                       |
+| Reader                                                                                                                                                                                                                                                       | With an empty phone                                                         | Change                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `shared` `threadKeySchema`, `thread-view.schemas.ts:54-57`, `message-view.schemas.ts:36`, `message-search.ts:23`, `crmInboxRowSchema` (`inbox-list.schemas.ts:19-35`)                                                                                        | never receive one (rule 8)                                                  | none; `channelRowSchema`, `channelMessageViewSchema` (new)                                 |
+| `cc` `list-cache.ts:26-91`, `store-view.ts`, `provisional.ts`, `ticks/list-ticks.ts`, `calls/call-actions.ts`, `inbox/inbox-live.ts:43` (`changedPhone()`)                                                                                                   | never reached; a `conversation.message_added` kind is ignored by old builds | new keys in `cc/messaging/templates/crm/channels/`                                         |
+| web `features/messaging/inbox` (`send-cache.ts`, `live-patch.ts`, `ThreadRow.tsx`, `ComposerPhone.tsx`, `MessageMedia.tsx`, `use-open-pdf.ts`, `format.ts`, `ThreadHeader*`, `CallEntry.tsx`, `use-whatsapp-send.ts`)                                        | never reached                                                               | none; a `ChannelChat` view reuses the bubble and composer parts with a narrowed props type |
+| phone `inbox/thread/store/{store-write,store-change,store-guard}.ts`, `local/store-reader.ts`, `use-crm-inbox-list.ts`, `ThreadRow`, `CallEntry`, `use-whatsapp-send.ts`, `inbox/shared/format.ts`, `ForwardPicker`, `ShareChooser`, `SalesChatMoney.tsx:12` | never reached                                                               | none; channel screens read TanStack Query only                                             |
+| family apps                                                                                                                                                                                                                                                  | none read it                                                                | none                                                                                       |
 
 ## Data (migrations: the first free numbers after develop's newest)
 
@@ -140,27 +146,35 @@ File rules as in the campaigns plan; load **supabase-postgres-best-practices** f
   changed them), `v_thread_numbers`, `search_messages`.
 - `…_channel_tables.sql` **(new)**: `crm_channel_accounts (id uuid pk, channel text check in
   ('instagram','messenger'), label text 1–60, page_id text not null check '^[0-9]{1,32}$',
-  ig_user_id text check '^[0-9]{1,32}$', meta_app_id uuid → wa_meta_apps, enabled boolean not null
-  default false, checked jsonb, created_by, created_at, updated_at)`, unique `page_id` per channel
-  and `ig_user_id`; Vault functions `crm_channel_token_set(p_id, p_token)`,
-  `crm_channel_token_read(p_ids uuid[])`, `crm_channel_account_delete(p_id)` (Vault first);
-  `conversations.channel_account_id`; `crm_channel_summaries (conversation_id uuid pk →
-  conversations on delete cascade, channel, last_message_id, last_direction, last_body text ≤ 300,
-  last_media_mime, last_message_at, last_inbound_at, unread_count int, updated_at)`, index
-  `(channel, last_message_at desc, conversation_id desc)`; a statement-level trigger
-  `messages_channel_summary` (insert, update, delete, with transition tables, as `20261028000921`):
-  collects the conversation ids of phoneless rows, sorts them by `hashtext('c:' || id)` and locks
-  `850` in that order, then refreshes; its name sorts after the phone triggers, so a statement takes
-  phone keys, then channel keys; display only (the window never reads it), errors become warnings.
+  ig_user_id text check '^[0-9]{1,32}$', meta_app_id uuid → wa_meta_apps on delete restrict,
+  last_event_at, enabled boolean not null default false, checked jsonb, created_by, created_at,
+  updated_at)`, unique `page_id` per channel and `ig_user_id`; Vault functions
+  `crm_channel_token_set(p_id, p_token)`, `crm_channel_token_read(p_ids uuid[])`,
+  `crm_channel_account_delete(p_id)` (Vault first), each revoked from `public, anon, authenticated`
+  and granted to `service_role` only; `conversations.channel_account_id`; `crm_channel_summaries
+  (conversation_id uuid pk → conversations on delete cascade, channel, last_message_id,
+  last_direction, last_body text ≤ 300, last_media_mime, last_message_at, last_inbound_at,
+  unread_count int, updated_at)`, index `(channel, last_message_at desc, conversation_id desc)`; a
+  statement-level trigger `zz_messages_channel_summary` (insert, update, delete, transition tables,
+  as `20261028000921`; named to fire after `thread_summaries_*`, so a statement takes phone keys,
+  then channel keys): collects the conversation ids of phoneless rows, sorts them by `hashtext('c:'
+  || id)`, locks `850` in that order, then refreshes the summary and does the inbox status follow
+  for them (the per-row `crm_inbox_status_follow` skips phoneless rows, so no unsorted channel lock
+  exists) and tells `conversation.message_added { conversation_id, message_id }` **(new event)**
+  through `crm_inbox_tell` (`mig/20261227000140_inbox_writes.sql:76-77`; old phones ignore an
+  unknown kind); display only (the window never reads it), errors become warnings.
   `crm_channel_conversation_ensure`, `crm_channel_page(p_viewer, p_channel, p_after_at, p_after_id,
-  p_limit)` (keyset `(last_message_at, conversation_id)`), `crm_contacts_visible` by
-  `conversations.contact_id` too. A partial index `messages (scheduled_for) where status = 'queued'
-  and channel <> 'whatsapp'` (empty at build).
+  p_limit)` (keyset `(last_message_at, conversation_id)`), `crm_contacts_visible` by `last_at` from
+  channel summaries, `crm_channel_assign_queue(p_limit)` (unassigned open channel chats for the
+  inbox's auto-assign job; sales with `inbox.claim` see them in `crm_channel_page`). A partial index
+  `messages (scheduled_for) where status = 'queued' and channel <> 'whatsapp'`: it matches no row at
+  build but scans `messages` under SHARE; measured in CI over 50,000 rows, above 2 s it ships alone
+  at a quiet hour (as the campaigns plan's index).
 - `…_channel_checks.sql`: the three checks of rule 4, `not valid` (ACCESS EXCLUSIVE for a moment,
   `lock_timeout` 5 s), then `validate` (SHARE UPDATE EXCLUSIVE: writes go on).
 - `…_phone_nullable.sql` (Task 3), alone: `alter table messages alter column phone_e164 drop not
-  null`, metadata only, ACCESS EXCLUSIVE for a moment, `lock_timeout` 5 s; safe to run again if it
-  timed out.
+  null`, metadata only, ACCESS EXCLUSIVE for a moment, `lock_timeout` 5 s, shipped as a deploy
+  of its own outside lesson hours, so a timeout holds up no other migration; safe to run again.
 - Rollback: set the not null again only when no phoneless row exists; old bodies back.
 
 ## Contracts (`shared/messaging/chat/crm/channels/` (new))
@@ -190,19 +204,21 @@ File rules as in the campaigns plan; load **supabase-postgres-best-practices** f
 - `ChannelInbound` stores one webhook body in one SQL call and returns.
 - `CrmChannelSenderJob` **(new)** (`crm-channel-sender`, kicked by each channel send), every 10 s,
   `// poll: a row may wait for an account that failed`: claims queued channel rows by compare and
-  set (as `S/sender.repo.ts`), sends through the port, stores the answer. Off: returns.
+  set (as `S/sender.repo.ts`), sends through the port, stores the answer. Off (both switches):
+  returns before any read of `messages`.
 - `CrmChannelProfileJob` **(new)**, every 10 minutes, `// poll: Meta has no event for a name`. Off:
   returns.
-- Live: kind `channel_message { conversation_id }` on `inbox:staff`.
+- Live: `conversation.message_added` on `inbox:staff` (above), also in the event catalogue
+  (`shared/schemas/events/events.schemas.ts`) and the api's `event-handlers.ts`, Task 4.
 
 ## Screens
 
-- **«القنوات»** (web): `web/features/crm/channels/` (new; `features/crm/` comes from the campaigns
-  plan, or here first), route `web/routes/admin/(crm)/channels.tsx`, nav in the admin's التواصل
-  group. One card per account as the board: «متصل», or each missing check in words with its action
-  («اختر تطبيق ميتا», «أدخل معرّف الصفحة», «أدخل رمز الوصول», «موافقة ميتا على صلاحية الرسائل لم
-  تصل», «لم يصل أي حدث من ميتا بعد», «شغّل القسم من «أقسام التواصل»»); the window box. Kit: `Page`,
-  `StatusChip`, `Dialog`, `FormAlert`.
+- **«القنوات»** (web): `web/features/crm/channels/` (new; `features/crm/` and `(crm)/` are made by
+  whichever CRM plan merges first), route `web/routes/admin/(crm)/channels.tsx`, nav in the admin's
+  التواصل group. One card per account as the board: «متصل», or each missing check in words with its
+  action («اختر تطبيق ميتا», «أدخل معرّف الصفحة», «أدخل رمز الوصول», «موافقة ميتا على صلاحية الرسائل
+  لم تصل», «لم يصل أي حدث من ميتا بعد», «شغّل القسم من «أقسام التواصل»»); the window box. Kit:
+  `Page`, `StatusChip`, `Dialog`, `FormAlert`.
 - **Inbox** (web and phone): the «إنستغرام» and «فيسبوك» filters, the strip of rule 8, a
   `ChannelChat` view (bubbles, text composer, window hint, no number, no call, no templates). Phone:
   `phone/inbox/leads/channels/` (new), read through TanStack Query.
