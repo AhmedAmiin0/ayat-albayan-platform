@@ -2,7 +2,7 @@ import type { ChannelPickedFile } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { LessonResources } from '@/teacher/student-file/LessonResources';
 
-export const LESSON = 'a1111111-1111-4111-8111-111111111111';
+const LESSON = 'a1111111-1111-4111-8111-111111111111';
 export const RES = 'd1111111-1111-4111-8111-111111111111';
 export const LIST = `/teachers/me/lessons/${LESSON}/resources`;
 
