@@ -2,7 +2,8 @@ import { ZodError } from 'zod';
 import { createDb } from '@/common/db/db-client';
 import type { FetchLike } from '@/common/infra/http/db-fetch';
 import { serverDb, type SupabaseEnv } from '@/config/env/env.supabase';
-import { RowCheckError, RowCheckRepo } from './row-check.repo';
+import { RowCheckError } from './read-row.error';
+import { RowCheckRepo } from './read-row.repo';
 
 const DEADLINE_MS = 10_000;
 

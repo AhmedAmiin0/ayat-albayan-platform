@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FetchLike } from '@/common/infra/http/db-fetch';
 import { loadEnv } from '@/config/env/env';
-import { reasonOf, rowCheck } from './row-check';
+import { reasonOf, rowCheck } from './read-row';
 
 const KEY = 'service-key';
 const URL_ = 'https://db.test';

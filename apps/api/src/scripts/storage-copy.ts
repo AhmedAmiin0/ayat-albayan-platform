@@ -6,17 +6,15 @@ import { BUCKETS } from '@/common/storage/storage.paths';
 import { minioStore } from '@/common/storage/store/s3-client';
 import { SupabaseStore } from '@/common/storage/store/objects.supabase';
 import { loadEnv, validOverlay } from '@/config/env/env';
-import { serverDb } from '@/config/env/env.supabase';
 import { storageEnv } from '@/config/env/env.storage';
+import { scriptAccess } from './script-access';
 import { copyToMinio, tallyLine } from './storage-copy.plan';
 
 // Run in the worker container (docs/45): dry-run by default, --apply copies; re-runnable.
 
 async function main(): Promise<void> {
   const boot = loadEnv(process.env);
-  const db = createClient<Database>(boot.SUPABASE_URL, serverDb(boot).key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const db = createClient<Database>(...scriptAccess(boot));
   setIntegrationOverlay(
     validOverlay(await new IntegrationConfigRepo(db).rawValues(), () => undefined),
   );

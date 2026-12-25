@@ -3,11 +3,11 @@ import { createClient } from '@supabase/supabase-js';
 import { IntegrationConfigRepo } from '@/common/configuration/integrations/integration-config.repo';
 import { setIntegrationOverlay } from '@/common/configuration/integrations/integration-overlay';
 import { googleEnv, loadEnv, validOverlay } from '@/config/env/env';
-import { serverDb } from '@/config/env/env.supabase';
 import { storageEnv } from '@/config/env/env.storage';
 import { BackupStateRepo, httpBackupFactory, restore } from '@/modules/platform/drive-backup';
 import { GoogleAccountRepo } from '@/modules/platform/google-sync';
 import { parseRestoreArgs, type RestoreArgs } from './drive-restore/args';
+import { scriptAccess } from './script-access';
 
 // Inside the worker container (docs/45 §5):
 //   node dist/scripts/minio-drive-restore.js --to 2026-11-07              dry run: the archives
@@ -22,8 +22,7 @@ const need = <T>(value: T | null | undefined, what: string): T => {
 
 async function run(args: RestoreArgs) {
   const boot = loadEnv(process.env);
-  const auth = { auth: { persistSession: false, autoRefreshToken: false } };
-  const db = createClient<Database>(boot.SUPABASE_URL, serverDb(boot).key, auth);
+  const db = createClient<Database>(...scriptAccess(boot));
   const overlay = validOverlay(await new IntegrationConfigRepo(db).rawValues(), () => undefined);
   setIntegrationOverlay(overlay);
   const minio = need(storageEnv(loadEnv()).minio, 'MinIO is not configured in «التكاملات»');

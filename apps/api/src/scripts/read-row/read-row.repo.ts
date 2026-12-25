@@ -1,7 +1,5 @@
 import type { Db } from '@/common/db/db.module';
-
-/** A refused read. Its text goes to the deploy's log: never an address, a key or the answer. */
-export class RowCheckError extends Error {}
+import { RowCheckError } from './read-row.error';
 
 export class RowCheckRepo {
   constructor(private readonly db: Db) {}
