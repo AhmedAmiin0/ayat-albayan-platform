@@ -69,13 +69,17 @@ const numbersOf = (typed: string): number[] =>
     .filter((part) => part !== '')
     .map(Number);
 
+/** One whole number: «1 2» is none, so the schema refuses it. */
+const monthsOf = (typed: string): number | null =>
+  typed.trim() === '' ? null : Number(asciiDigits(typed.trim()));
+
 export const bodyOf = (v: KindValues): StaffPaperKindCreate => ({
   name_ar: v.name_ar,
   name_en: v.name_en.trim() || null,
   audience: v.audience,
   required: v.required,
   remind_days: numbersOf(v.remind_days),
-  keep_months: numbersOf(v.keep_months)[0] ?? null,
+  keep_months: monthsOf(v.keep_months),
 });
 
 const inOwnWords = (issue: ApiIssue): ApiIssue => {

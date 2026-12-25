@@ -100,6 +100,16 @@ describe('the staff list (docs/81 §3, board Staff)', () => {
     expect(heads().at(-1)).toBe(L.columns.state);
   });
 
+  it.each([
+    ['staff.write without the settings has its own way to them', true, []],
+    ['with the settings they are a tab there', false, ['settings.read']],
+  ] as const)('the departments: %s', async (_when, isShown, more) => {
+    openList(mockApi, { keys: ['staff.read', 'staff.write', ...more], pages: [whole.row()] });
+    await rowOf(HUDA.name);
+    const link = screen.queryByRole('link', { name: t.hr.departments.caption });
+    expect(link?.getAttribute('href') ?? null).toBe(isShown ? '/admin/staff/departments' : null);
+  });
+
   it('nobody yet: it says what to do', async () => {
     openList(mockApi);
     expect(await screen.findByText(L.empty)).toBeTruthy();

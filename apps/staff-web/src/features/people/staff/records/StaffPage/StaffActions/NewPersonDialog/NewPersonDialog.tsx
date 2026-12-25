@@ -1,13 +1,13 @@
 import { PhoneNumberField } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
-import { isOwnPerson, OWN_NAME } from './new-person-dialog.helpers';
+import { OWN_NAME } from './new-person-dialog.helpers';
 import type { NewPersonDialogProps } from './NewPersonDialog.types';
 import { useNewPersonDialog } from './use-new-person-dialog';
 
 /** The least a file needs; the rest is written in the file itself, which opens next. */
 export function NewPersonDialog(props: NewPersonDialogProps) {
-  const { words, form, entry, choices, who } = useNewPersonDialog(props);
+  const { words, form, entry, choices, who, keyOf } = useNewPersonDialog(props);
   return (
     <StaffFormDialog
       form={form}
@@ -17,12 +17,12 @@ export function NewPersonDialog(props: NewPersonDialogProps) {
     >
       {props.candidates.length > 0 && (
         <form.AppField name="who">
-          {(f) => <SelectField {...who} value={f.state.value} onChange={f.handleChange} />}
+          {(f) => <SelectField {...who} value={keyOf(f.state.value)} onChange={f.handleChange} />}
         </form.AppField>
       )}
-      <form.Subscribe selector={isOwnPerson}>
-        {(isOwn) =>
-          isOwn && (
+      <form.Subscribe selector={(state) => keyOf(state.values.who)}>
+        {(key) =>
+          key === '' && (
             <>
               <form.AppField name="own_name">{(f) => <f.TextField {...OWN_NAME} />}</form.AppField>
               <PhoneNumberField entry={entry} label={words.phone} hint={words.phoneHint} />

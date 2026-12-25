@@ -8297,6 +8297,7 @@ export type Database = {
       staff_candidates: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          active: boolean;
           name: string;
           profile_id: string | null;
           role: Database['public']['Enums']['user_role'];

@@ -15,6 +15,13 @@ interface Imported {
   added: string[];
   skipped: { teacher_id: string | null; profile_id: string | null; reason: string }[];
 }
+interface Candidate {
+  teacher: string | null;
+  login: string | null;
+  name: string;
+  role: string;
+  active: boolean;
+}
 
 const importAll = (tx: Tx, people: Asked[], by: string | null = null): Promise<Imported> =>
   asApi(tx, async () => {
@@ -27,8 +34,8 @@ const importAll = (tx: Tx, people: Asked[], by: string | null = null): Promise<I
 const candidates = (tx: Tx) =>
   asApi(
     tx,
-    () => tx<{ teacher: string | null; login: string | null; name: string; role: string }[]>`
-      select teacher_id as teacher, profile_id as login, name, role::text as role
+    () => tx<Candidate[]>`
+      select teacher_id as teacher, profile_id as login, name, role::text as role, active
       from public.staff_candidates()`,
   );
 
@@ -56,22 +63,39 @@ test.describe('people who are not on file yet', () => {
       await staff(tx, { teacher: onRow });
       const all = await candidates(tx);
       expect(all.filter((one) => one.login === login || one.teacher === both)).toEqual([
-        { teacher: both, login, name: 'معلمة بحساب', role: 'teacher' },
+        { teacher: both, login, name: 'معلمة بحساب', role: 'teacher', active: true },
       ]);
       expect(all).toContainEqual({
         teacher: plain,
         login: null,
         name: 'معلمة بلا حساب',
         role: 'teacher',
+        active: true,
       });
       expect(all).toContainEqual({
         teacher: null,
         login: office,
         name: 'hr-office-new',
         role: 'assistant',
+        active: true,
       });
       const listed = all.flatMap((one) => [one.teacher, one.login]);
       for (const id of [family, tester, testTeacher, onRow]) expect(listed).not.toContain(id);
+    });
+  });
+
+  test('lists a teacher who left and a login that is switched off as not active', async () => {
+    await rolledBack(async (tx) => {
+      const left = await teacher(tx, { name: 'معلمة تركت العمل' });
+      await tx`update public.teachers set status = 'inactive' where id = ${left}`;
+      const off = await staffUser(tx, { tag: 'hr-login-off', role: 'sales' });
+      const login = await staffUser(tx, { tag: 'hr-both-off', role: 'teacher' });
+      const both = await teacher(tx, { name: 'معلمة أُوقف حسابها', login });
+      await tx`update public.profiles set disabled_at = now() where id in (${off}, ${login})`;
+      const all = await candidates(tx);
+      const activeOf = (id: string) =>
+        all.filter((one) => [one.teacher, one.login].includes(id)).map((one) => one.active);
+      expect([left, off, both].map(activeOf)).toEqual([[false], [false], [false]]);
     });
   });
 
@@ -100,11 +124,8 @@ test.describe('people who are not on file yet', () => {
         'not_found',
         'not_found',
       ]);
-      expect(result.skipped[4]).toEqual({
-        teacher_id: nobody,
-        profile_id: null,
-        reason: 'not_found',
-      });
+      const unknown = { teacher_id: nobody, profile_id: null, reason: 'not_found' };
+      expect(result.skipped[4]).toEqual(unknown);
       const [first = '', second = '', ...more] = result.added;
       expect(more).toEqual([]);
       expect(await onFile(tx, first)).toMatchObject({ teacher: teacherId, login });

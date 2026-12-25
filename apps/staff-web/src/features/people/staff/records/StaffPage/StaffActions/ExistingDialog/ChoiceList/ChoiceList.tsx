@@ -14,14 +14,21 @@ export function ChoiceList(props: ChoiceListProps) {
       {props.hasMore && (
         <p className="text-sm text-ink-2">{E.atOnce.replace('{n}', String(STAFF_IMPORT_MAX))}</p>
       )}
-      <Checkbox label={E.all} checked={props.isAll} onCheckedChange={props.onToggleAll} />
+      {props.all && (
+        <Checkbox
+          label={E.all}
+          hint={props.all.hasOthers ? E.allHint : undefined}
+          checked={props.all.isAll}
+          onCheckedChange={props.all.onToggle}
+        />
+      )}
       <ul className="grid gap-1 border-t border-rule pt-2">
         {props.people.map((one) => (
           <li key={candidateKey(one)}>
             <Checkbox
               label={one.name}
               hint={roleText(one)}
-              checked={props.isChosen(candidateKey(one))}
+              checked={props.isChosen(one)}
               onCheckedChange={() => props.onToggle(candidateKey(one))}
             />
           </li>

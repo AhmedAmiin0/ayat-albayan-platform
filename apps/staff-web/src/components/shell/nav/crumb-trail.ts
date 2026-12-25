@@ -44,6 +44,12 @@ const PROFILES: Record<string, ProfileSection> = {
   },
 };
 
+/** A page of its own where the section's other addresses are somebody's profile. */
+const OWN_PAGES: Readonly<Record<string, string>> = {
+  'staff/departments': t.hr.departments.caption,
+};
+const pageLabel = (page: ProfileSection, path: string): string => OWN_PAGES[path] ?? page.profile;
+
 /** /admin/students/$id/reports[/$lessonId]: the report history, or one report. */
 function reportCrumbs(lessonId: string | undefined): Crumb[] {
   return [{ label: t.nav.students, to: '/admin/students' }, { label: lessonId ? t.reports.formTitle : t.reports.history }];
@@ -58,6 +64,7 @@ export function crumbsFor(pathname: string): Crumb[] {
   if (!s) return [];
   if (section === 'students' && sub === 'reports') return reportCrumbs(lessonId);
   const page = PROFILES[section];
-  if (id && page) return [{ label: page.label, to: page.to }, { label: page.profile }];
+  if (id && page)
+    return [{ label: page.label, to: page.to }, { label: pageLabel(page, `${section}/${id}`) }];
   return [s.under ?? { label: t.nav.dashboard, to: '/admin' }, { label: s.label }];
 }

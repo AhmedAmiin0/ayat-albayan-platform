@@ -6,4 +6,4 @@ export {
   StaffFilePage,
   StaffPage,
 } from './records';
-export { HrSettingsPage, parseHrSettingsSearch } from './settings';
+export { DepartmentsPage, HrSettingsPage, parseHrSettingsSearch } from './settings';

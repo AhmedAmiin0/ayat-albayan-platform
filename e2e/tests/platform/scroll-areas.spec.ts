@@ -55,6 +55,7 @@ const ADMIN_PAGES = [
   '/admin/staff',
   '/admin/staff/:staff',
   '/admin/staff/:staff?tab=papers',
+  '/admin/staff/departments',
   '/admin/settings/hr',
   '/admin/settings/hr?tab=papers',
   '/admin/settings/hr?tab=departments',

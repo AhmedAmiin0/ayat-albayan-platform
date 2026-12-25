@@ -73,7 +73,8 @@ always, the Drive runner unless `hr_papers_backup` is on (docs/81 §6).
 contract (`staff_end`); the outbox row and the broadcast on the private topic `hr:staff`, event
 `staff_changed`, for the holders of `staff.read` or `staff.papers` (`staff_live`);
 `staff_departments_read`. A leader and the person themselves get no broadcast and read again when
-they open the page.
+they open the page. The list, a person's page, the departments and the settings join it while they
+are open (`connectStaffLive`).
 
 `…140` to `…143` (part «staff papers»): `profiles_holding(key)`, the logins that hold a key, for the
 notices (`holders`); `staff_paper_add` and `staff_paper_accept`, which write a paper and what it
@@ -99,7 +100,7 @@ outcome job and the decisions, `lesson_at_same_hour` for a link or a «yes» sen
 | Route | Part · right |
 |---|---|
 | `GET /hr/settings` → `{ parts: [{ part, on, live, needs }], leave_approval, pay… }` | none · `settings.read` |
-| `PUT /hr/settings/parts/:part` `{ on }` (`part` also `module`) → the whole view; 409 `hr_part_needs` | none · `settings.write` |
+| `PUT /hr/settings/parts/:part` `{ on }` (`part` also `module`) → the whole view; 409 `hr_part_not_built`, `hr_part_needs` | none · `settings.write` |
 | `PATCH /hr/settings` (single values of §2) | none · `settings.write` |
 | `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · read: `staff.read` or `settings.read`; write: `staff.write` |
 | `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |

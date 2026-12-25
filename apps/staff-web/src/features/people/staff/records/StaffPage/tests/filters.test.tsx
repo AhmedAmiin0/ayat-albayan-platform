@@ -79,6 +79,38 @@ describe('finding people in the staff list', () => {
     await waitFor(() => expect(last()).toEqual({}));
   });
 
+  it('a department of a link stays shown and can be taken off, with no right to its name', async () => {
+    openList(mockApi, {
+      keys: ['staff.papers'],
+      search: { department: TEACHING.id },
+      pages: [HUDA],
+    });
+    await screen.findByRole('link', { name: HUDA.name });
+    const chip = `${L.filters.department}: ${L.filters.someDepartment}`;
+    const panel = openFilters();
+    const field = within(panel).getByRole<HTMLSelectElement>('combobox', {
+      name: L.filters.department,
+    });
+    expect(field.value).toBe(TEACHING.id);
+    closeFilters();
+    fireEvent.click(
+      screen.getByRole('button', { name: t.table.removeFilter.replace('{filter}', chip) }),
+    );
+    await waitFor(() => expect(last()).toEqual({}));
+  });
+
+  it('nobody’s department needs no name, and without a filter there is no such field', async () => {
+    openList(mockApi, { keys: ['staff.papers'], search: { department: 'none' }, pages: [HUDA] });
+    await screen.findByRole('link', { name: HUDA.name });
+    const chip = `${L.filters.department}: ${L.noDepartment}`;
+    fireEvent.click(
+      screen.getByRole('button', { name: t.table.removeFilter.replace('{filter}', chip) }),
+    );
+    await waitFor(() => expect(last()).toEqual({}));
+    const panel = openFilters();
+    expect(within(panel).queryByRole('combobox', { name: L.filters.department })).toBeNull();
+  });
+
   it('a filter the caller has no right to is neither offered nor sent', async () => {
     openList(mockApi, {
       keys: ['staff.read'],

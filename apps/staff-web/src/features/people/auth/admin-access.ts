@@ -41,6 +41,7 @@ export const ADMIN_PAGES: readonly (readonly [prefix: string, right: PageRight])
   ['/admin/contacts/fields', 'fields.manage'],
   ['/admin/contacts/import', 'contacts.import'],
   ['/admin/staff', ['staff.read', 'staff.papers']],
+  ['/admin/staff/departments', 'staff.read'],
   ['/admin/leave-lessons', 'lessons.write'],
 ];
 

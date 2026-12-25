@@ -31,6 +31,15 @@ const lastDay = async (tx: Tx, id: string): Promise<string | null | undefined> =
   return row?.day;
 };
 
+/** Ended while the contract was open, which the office then made fixed: it needs its last day. */
+const madeFixed = async (tx: Tx, name: string) => {
+  const member = await ownStaff(tx, name);
+  const id = await contract(tx, { member, from: '2026-01-01' });
+  await endWork(tx, { member, version: 1, day: '2026-06-30' });
+  await tx`update public.staff_contracts set kind = 'fixed' where id = ${id}`;
+  return { member, id };
+};
+
 const personOf = async (tx: Tx, id: string) => {
   const [row] = await tx<{ day: string | null; kind: string | null; version: number }[]>`
     select ended_on::text as day, end_kind as kind, version
@@ -105,6 +114,27 @@ test.describe('the end of work', () => {
       await tx`update public.staff_contracts set until_day = '2026-05-31' where id = ${fixed}`;
       await undo(tx, edited);
       expect(await lastDay(tx, fixed)).toBe('2026-05-31');
+    });
+  });
+
+  test('an open contract made fixed since keeps the day it needs when the end is undone', async () => {
+    await rolledBack(async (tx) => {
+      const { member, id } = await madeFixed(tx, 'صار لمدة محددة');
+      expect(await undo(tx, member)).toBe(true);
+      expect(await personOf(tx, member)).toEqual({ day: null, kind: null, version: 3 });
+      expect(await lastDay(tx, id)).toBe('2026-06-30');
+    });
+  });
+
+  test('it keeps that day under a later end, and closes earlier under an earlier one', async () => {
+    await rolledBack(async (tx) => {
+      const { member, id } = await madeFixed(tx, 'صار لمدة محددة');
+      expect(await endWork(tx, { member, version: 2, day: '2026-07-31' })).toBe(true);
+      expect(await lastDay(tx, id)).toBe('2026-06-30');
+      expect(await endWork(tx, { member, version: 3, day: '2026-05-31' })).toBe(true);
+      expect(await lastDay(tx, id)).toBe('2026-05-31');
+      await undo(tx, member);
+      expect(await lastDay(tx, id)).toBe('2026-06-30');
     });
   });
 });

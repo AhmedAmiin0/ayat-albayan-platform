@@ -28,9 +28,6 @@ export const START: NewPersonValues = {
   started_on: '',
 };
 
-/** Nobody known was chosen, so the name and the number are typed. */
-export const isOwnPerson = (state: { values: NewPersonValues }): boolean => state.values.who === '';
-
 export const OWN_NAME = { label: N.name, maxLength: 120, messages: HR_ERROR_TEXT, required: true };
 
 export const whoOptions = (candidates: readonly StaffCandidate[]) => [

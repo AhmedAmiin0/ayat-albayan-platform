@@ -13,6 +13,7 @@ export function useStaffActions() {
   const candidates = useQuery({ ...staffCandidates, enabled: canWrite });
   return {
     canWrite,
+    hasDepartments: can('staff.read') && !can('settings.read'),
     candidates: candidates.data?.items ?? [],
     dialog,
     open: setDialog,

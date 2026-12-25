@@ -107,6 +107,15 @@ describe('adding those the academy already knows', () => {
     await waitFor(() => expect(dialog.getByRole('button', { name: addName(2) })).toBeTruthy());
   });
 
+  it('says what came out as soon as the server answers, before the lists are read again', async () => {
+    mockApi.onWrite(() => ({ added: [HUDA.id], skipped: [] }));
+    const dialog = await openDialog();
+    mockApi.answer('GET', '/hr/departments', new Promise(() => undefined));
+    mockApi.answer('GET', '/hr/staff/candidates', { items: [] });
+    fireEvent.click(dialog.getByRole('button', { name: addName(3) }));
+    expect(await dialog.findByText('أُضيف شخص واحد')).toBeTruthy();
+  });
+
   it('nobody left to add: no button', async () => {
     openList(mockApi, { pages: [HUDA] });
     await screen.findByRole('link', { name: HUDA.name });

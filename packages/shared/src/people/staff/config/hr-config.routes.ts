@@ -15,7 +15,10 @@ export const hrConfigRoutes = {
     permissions: ['settings.read'],
     tags: ['hr'],
   }),
-  /** 409 hr_part_needs when a part is turned on before the one it is built on. */
+  /**
+   * Turning a part on: 409 hr_part_not_built when there is no such part yet, 409 hr_part_needs
+   * while the one it is built on is off.
+   */
   setPart: defineRoute({
     method: 'PUT',
     path: '/hr/settings/parts/:part',

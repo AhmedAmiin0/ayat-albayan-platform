@@ -12596,6 +12596,8 @@
       "loadError": "The staff settings could not be loaded.",
       "saveError": "The change could not be saved. Try again.",
       "needsFirst": "Turn on the part it needs first",
+      "notBuilt": "Not available yet",
+      "partOff": "This part was switched off in the staff settings, so nothing was saved.",
       "tabsLabel": "Staff settings",
       "tabs": {
         "parts": "Parts",
@@ -12757,6 +12759,7 @@
       "filters": {
         "state": "State",
         "department": "Department",
+        "someDepartment": "One department",
         "papers": "Papers",
         "all": "All"
       },
@@ -12796,6 +12799,8 @@
       "title": "Add existing people",
       "intro": "Teachers and people with an account who have no file yet. A file is made for each person you choose, and nobody gets a message.",
       "all": "Choose all",
+      "allHint": "Except those who are not active",
+      "inactive": "Not active",
       "submit": "Add {n}",
       "atOnce": "{n} can be added at a time. The rest show after that.",
       "none": "Everybody has been added already",

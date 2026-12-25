@@ -39,18 +39,35 @@ describe('what is still open of somebody who leaves', () => {
     ]);
   });
 
-  it('counts the days off that are not over, and what is not paid on either side', async () => {
+  it('counts the days off that are not over', async () => {
+    const { repo } = ask({ teacher_time_off: [{ count: 1 }] });
+    expect(await repo.count('leave', LINKED, NOW)).toBe(1);
+  });
+
+  it('counts the lessons not paid yet, with or without a statement, and the unpaid months', async () => {
     const { repo, calls } = ask({
-      teacher_time_off: [{ count: 1 }],
-      teacher_payouts: [{ count: 2 }],
+      v_teacher_countable_earnings: [{ count: 2 }],
       assistant_statements: [{ count: 1 }],
     });
-    expect(await repo.count('leave', LINKED, NOW)).toBe(1);
     expect(await repo.count('pay', LINKED, NOW)).toBe(3);
-    expect(calls.filter((c) => c.method === 'neq').map((c) => c.args)).toEqual([
-      ['status', 'paid'],
-      ['status', 'paid'],
+    const of = (table: string) =>
+      calls.filter((c) => c.table === table).map((c) => [c.method, ...c.args]);
+    // A lesson at a rate of zero stays «earned» for ever, and nothing is owed for it.
+    expect(of('v_teacher_countable_earnings').slice(1)).toEqual([
+      ['eq', 'teacher_id', ID.teacher],
+      ['in', 'status', ['earned', 'partially_paid']],
+      ['gt', 'amount', 0],
     ]);
+    expect(of('assistant_statements').slice(1)).toEqual([
+      ['eq', 'assistant_id', ID.login],
+      ['neq', 'status', 'paid'],
+    ]);
+  });
+
+  it('a statement nobody finished is not open once its lessons are paid', async () => {
+    const { repo } = ask({ teacher_payouts: [{ count: 1 }] });
+    const teacherOnly = person({ teacher_id: ID.teacher });
+    expect(await repo.count('pay', teacherOnly, NOW)).toBe(0);
   });
 
   it('asks nothing of a teacher or login the person does not have', async () => {

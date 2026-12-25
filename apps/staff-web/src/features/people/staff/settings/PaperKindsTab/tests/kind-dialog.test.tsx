@@ -87,6 +87,7 @@ describe('editing a kind of paper', () => {
     [D.remind, '1 2 3 4 5 6', D.remindError],
     [D.keep, '241', D.keepError],
     [D.keep, 'سنة', D.keepError],
+    [D.keep, '1 2', D.keepError],
     [D.nameAr, '  ', t.common.required],
   ])('«%s» = «%s» is explained under its field and nothing is sent', async (label, value, why) => {
     await openDialog(editName, editName);

@@ -8,13 +8,13 @@ import type { PartRowProps } from './PartRow.types';
 export function PartRow({ row, settings, switches }: PartRowProps) {
   const W = t.hr.settingsPage;
   const { name, desc } = t.hr.parts[row.part];
-  const { locked, words, note } = partState(row, settings);
-  const tab = row.live ? PART_TAB[row.part] : undefined;
+  const { works, on, locked, words, note } = partState(row, settings);
+  const tab = works ? PART_TAB[row.part] : undefined;
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
-      <IconTile name={PART_ICON[row.part]} tone={row.live ? 'soft' : 'quiet'} />
+      <IconTile name={PART_ICON[row.part]} tone={works ? 'soft' : 'quiet'} />
       <div className="min-w-0 flex-1 basis-60">
-        <p className={cn('font-semibold', !row.live && 'text-ink-2')}>{name}</p>
+        <p className={cn('font-semibold', !works && 'text-ink-2')}>{name}</p>
         <p className="text-sm text-ink-2">{desc}</p>
         {note !== null && <p className="text-sm font-medium text-act">{note}</p>}
       </div>
@@ -34,11 +34,11 @@ export function PartRow({ row, settings, switches }: PartRowProps) {
       </span>
       <span className="ms-auto sm:w-28">
         <Switch
-          checked={switches.shown(row.part, row.on)}
+          checked={switches.shown(row.part, on)}
           label={name}
           words={words}
           disabled={!switches.canWrite || locked}
-          onCheckedChange={(on) => switches.toggle(row.part, on)}
+          onCheckedChange={(next) => switches.toggle(row.part, next)}
         />
       </span>
     </li>

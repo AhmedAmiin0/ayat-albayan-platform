@@ -34,21 +34,25 @@ const stateField = ({ search, can }: FilterInput): FilterField[] => [
   },
 ];
 
-const departmentField = ({ search, groups }: FilterInput): FilterField[] =>
-  groups === undefined
-    ? []
-    : [
-        {
-          key: 'department',
-          label: L.filters.department,
-          value: search.department,
-          options: [
-            ALL,
-            ...groups.map(({ id, name }) => ({ value: id, label: name })),
-            { value: 'none', label: L.noDepartment },
-          ],
-        },
-      ];
+function departmentField({ search, groups }: FilterInput): FilterField[] {
+  const value = search.department;
+  if (groups === undefined && value === undefined) return [];
+  const named = [
+    ...(groups ?? []).map(({ id, name }) => ({ value: id, label: name })),
+    { value: 'none', label: L.noDepartment },
+  ];
+  /** A link can name a department whose name this caller cannot read, or cannot read yet. */
+  const isNamed = value === undefined || named.some((option) => option.value === value);
+  const unnamed = isNamed ? [] : [{ value, label: L.filters.someDepartment }];
+  return [
+    {
+      key: 'department',
+      label: L.filters.department,
+      value,
+      options: [ALL, ...unnamed, ...named],
+    },
+  ];
+}
 
 const papersField = ({ search, can }: FilterInput): FilterField[] =>
   can('staff.papers')

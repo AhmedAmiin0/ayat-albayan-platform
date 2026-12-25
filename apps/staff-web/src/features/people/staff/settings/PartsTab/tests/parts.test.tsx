@@ -16,6 +16,13 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 
 const W = t.hr.settingsPage;
 const P = t.hr.parts;
+const ALL_ON = {
+  ...FILE_ON,
+  hr_leave_requests_enabled: true,
+  hr_pay_run_enabled: true,
+  hr_leave_lessons_enabled: true,
+  hr_adjustments_enabled: true,
+};
 const listOf = (name: string) =>
   within(screen.getByRole('list', { name }))
     .getAllByRole('switch')
@@ -53,12 +60,6 @@ describe('the parts of «الموظفون» (docs/81 §1, board Main)', () => {
     expect(row.getByText(W.usedBy.replace('{who}', W.users.staff_file))).toBeTruthy();
   });
 
-  it('the module counts its own parts that work, not the two that stand alone', async () => {
-    const stored = { ...FILE_ON, hr_leave_requests_enabled: true, hr_adjustments_enabled: true };
-    await openSettings(mockApi, { stored });
-    expect(screen.getByText(W.partsOn.two)).toBeTruthy();
-  });
-
   it('a part switched on under the module that is off waits, and says for what', async () => {
     await openSettings(mockApi, { stored: { hr_staff_file_enabled: true } });
     const row = rowOf(P.staff_file.name);
@@ -68,26 +69,24 @@ describe('the parts of «الموظفون» (docs/81 §1, board Main)', () => {
     expect(screen.getByText(W.partsNone)).toBeTruthy();
   });
 
-  it('a part whose needed part is off cannot be switched on, and says which it needs', async () => {
-    await openSettings(mockApi, { stored: { hr_enabled: true, hr_pay_run_enabled: true } });
-    const needs = W.needs.replace('{part}', P.staff_file.name);
-    expect(rowOf(P.leave_requests.name).getByText(needs)).toBeTruthy();
-    expect(switchOf(P.leave_requests.name).disabled).toBe(true);
-    // Left on from before: it waits for the same part, and it can still be switched off.
-    const waits = W.waits.replace('{part}', P.staff_file.name);
-    expect(rowOf(P.pay_run.name).getByText(waits)).toBeTruthy();
-    expect(switchOf(P.pay_run.name).disabled).toBe(false);
+  it.each(['leave_requests', 'pay_run', 'adjustments'] as const)(
+    '%s does not exist yet: it says so, and its switch is off and takes no press',
+    async (part) => {
+      await openSettings(mockApi, { stored: ALL_ON });
+      expect(rowOf(P[part].name).getByText(W.notBuilt)).toBeTruthy();
+      expect(switchOf(P[part].name).checked).toBe(false);
+      expect(switchOf(P[part].name).disabled).toBe(true);
+    },
+  );
+
+  it('a part that does not exist yet is not counted', async () => {
+    await openSettings(mockApi, { stored: { hr_enabled: true, hr_adjustments_enabled: true } });
+    expect(screen.getByText(W.partsNone)).toBeTruthy();
+    expect(rowOf(P.leave_requests.name).queryByText(/يحتاج إلى/)).toBeNull();
   });
 
   it('only a part that is built and works leads to its settings', async () => {
-    const stored = {
-      ...FILE_ON,
-      hr_leave_requests_enabled: true,
-      hr_pay_run_enabled: true,
-      hr_leave_lessons_enabled: true,
-      hr_adjustments_enabled: true,
-    };
-    await openSettings(mockApi, { stored });
+    await openSettings(mockApi, { stored: ALL_ON });
     const links = screen.getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/admin/settings/hr?tab=papers',

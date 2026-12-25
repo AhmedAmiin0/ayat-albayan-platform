@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, usePermissions } from '@ab/web-kit';
 import { departments } from '@/features/people/staff/api';
-import type { TabPageProps } from '@/features/people/staff/settings/tab-page.types';
+import type { AddingProps } from '@/features/people/staff/settings/tab-page.types';
 
 /** The departments and the one open form. */
-export function useDepartmentsTab({ adding, onAdded }: TabPageProps) {
+export function useDepartmentsTab({ adding, onAdded }: AddingProps) {
   const [editing, setEditing] = useState<StaffDepartment | null>(null);
   const { can } = usePermissions();
   const close = () => {

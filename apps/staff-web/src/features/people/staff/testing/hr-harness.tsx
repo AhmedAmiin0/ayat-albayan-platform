@@ -4,7 +4,8 @@ import type { MockCall } from '@ab/testing/mock-call';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { meQuery, publicConfigQuery, type Me } from '@ab/web-kit';
+import { vi } from 'vitest';
+import { meQuery, publicConfigQuery, supabase, type Me } from '@ab/web-kit';
 
 // Tests only: a page of the staff module with /auth/me and the public settings already answered,
 // the module and its staff file on unless `on` is false.
@@ -26,7 +27,14 @@ export interface HrRender {
   on?: boolean;
 }
 
+/** Realtime never answers here, so no test opens a socket; one about it brings its own client. */
+function keepOffline(): void {
+  if (vi.isMockFunction(supabase.realtime.setAuth)) return;
+  vi.spyOn(supabase.realtime, 'setAuth').mockReturnValue(new Promise(() => undefined));
+}
+
 export function renderHr(ui: ReactElement, { keys = HR_KEYS, on = true }: HrRender = {}) {
+  keepOffline();
   const me: Me = { id: ME, email: null, role: 'admin', permissions: keys };
   const client = new QueryClient();
   client.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } });
