@@ -83,6 +83,23 @@ test('«دفع إلكتروني»: the amount to transfer gives way to the refer
   expect(await screen.findByText(m.price)).toBeTruthy();
 });
 
+test('online picked while the package is saved: it is saving, and no link is made beside it', async () => {
+  await renderWithQuery(<SalesSubscribeScreen />);
+  const online = await screen.findByRole('radio', { name: m.payOnline });
+  const save = { name: m.saveSubscription, disabled: false };
+  const button = await screen.findByRole('button', save);
+  mockApiSend.mockImplementation((_m: string, path: string) =>
+    path === '/sales/payment-links/quote' ? linkQuote() : new Promise(() => undefined),
+  );
+  await fireEvent.press(button);
+  await fireEvent.press(online);
+  await waitFor(() => expect(posted('/sales/payment-links/quote')).toHaveLength(1));
+  const saving = await screen.findByRole('button', { name: m.saving });
+  expect(saving).toBeDisabled();
+  await fireEvent.press(saving);
+  expect(posted('/sales/payment-links')).toHaveLength(0);
+});
+
 test('a child listed through sales.renew_any (mine: false): bank transfer only, no method to pick', async () => {
   serve(kid({ mine: false }));
   await renderWithQuery(<SalesSubscribeScreen />);

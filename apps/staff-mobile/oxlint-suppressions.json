@@ -3525,11 +3525,8 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     },
     "ab/module-boundaries": {
       "count": 2

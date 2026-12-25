@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { mockCall } from '@ab/testing/mock-call';
 import { useSalesCreateSubscription } from './use-sales-subscribe';
@@ -15,11 +15,17 @@ const keys = () =>
 
 test('a lost answer for one child, then a save for a sibling: a new key, never her package', async () => {
   mockApi.onWrite(() => Promise.reject(new Error('timeout')));
-  const { result } = await renderHook(() => useSalesCreateSubscription('+10000000000'), {
-    wrapper: queryWrapper(createTestQueryClient()),
-  });
-  const save = (studentId: string) =>
-    act(() => result.current.mutateAsync({ studentId, pricing }).catch(() => undefined));
+  const client = createTestQueryClient();
+  const { result, rerender } = await renderHook(
+    (studentId: string) =>
+      useSalesCreateSubscription({ phone: '+10000000000', studentId, child: undefined, pricing }),
+    { initialProps: 'child-a', wrapper: queryWrapper(client) },
+  );
+  const save = async (studentId: string) => {
+    await rerender(studentId);
+    await act(async () => result.current.send({ studentId, pricing }));
+    await waitFor(() => expect(client.isMutating()).toBe(0));
+  };
   await save('child-a');
   await save('child-a');
   await save('child-b');

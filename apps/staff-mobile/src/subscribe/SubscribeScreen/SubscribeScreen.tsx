@@ -66,7 +66,7 @@ export function SubscribeScreen() {
   const startsOn = picked ?? today;
   const pricing = pricingOf(form);
   const quote = useSubscriptionQuote(studentId, pricing);
-  const save = useCreateSubscription();
+  const save = useCreateSubscription({ studentId, pricing });
   const priced = quote.isSuccess && !quote.isPlaceholderData;
   const used = usePastUsedBefore({ startsOn, quote: quote.data, now, today });
   // Off sends the default body, on adds the typed package price.
@@ -77,7 +77,7 @@ export function SubscribeScreen() {
   const submit = () => {
     if (!pricing) return;
     const body = { studentId, pricing, startsOn, ...used.body, ...custom.body };
-    save.mutate({ ...body, ...expectedPriceOf(quote.data) });
+    save.send({ ...body, ...expectedPriceOf(quote.data) });
   };
 
   return (
@@ -93,7 +93,12 @@ export function SubscribeScreen() {
           leading={<BackButton onPress={back} />}
         />
         {profile.isError ? <ErrorState onRetry={() => void profile.refetch()} /> : null}
-        <StudentPills family={family} value={studentId} onChange={setStudentId} />
+        <StudentPills
+          family={family}
+          value={studentId}
+          onChange={setStudentId}
+          disabled={save.saving}
+        />
         <PricingInputs
           form={form}
           onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
@@ -112,7 +117,7 @@ export function SubscribeScreen() {
           now={now}
         />
         {used.field}
-        {save.isError ? (
+        {save.error ? (
           <OpenPackageError
             error={save.error}
             text={subscribeErrorText(save.error, 'save')}
@@ -121,19 +126,19 @@ export function SubscribeScreen() {
             cancelUnpaid={{
               cancel: adminCancelPackage,
               stale: [['students', studentId], pathKey('/subscriptions')],
-              onDone: save.reset,
+              onDone: save.clear,
             }}
           />
         ) : null}
-        {save.isSuccess ? (
+        {save.saved ? (
           <SavedPanel
             onBack={back}
-            onCourse={books && save.data.status === 'active' ? () => router.replace(wizard) : undefined}
+            onCourse={books && save.saved.status === 'active' ? () => router.replace(wizard) : undefined}
           />
         ) : (
           <Button
-            label={save.isPending ? t.common.saving : t.inbox.subscription.make}
-            busy={save.isPending}
+            label={save.saving ? t.common.saving : t.inbox.subscription.make}
+            busy={save.saving}
             disabled={!priced || !custom.ok}
             onPress={submit}
           />

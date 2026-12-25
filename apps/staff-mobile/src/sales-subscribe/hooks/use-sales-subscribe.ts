@@ -1,17 +1,11 @@
-import { packageKey, requestIdFor, salesSubscribeCalls } from '@ab/client-core';
+import { salesSubscribeCalls } from '@ab/client-core';
 import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
-import {
-  keepPreviousData,
-  skipToken,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
-import { useState } from 'react';
+import type { SalesFamilyStudent, SalesMoneySubscriptionView } from '@ab/shared';
+import { keepPreviousData, skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
-import { requestId } from '@/core/lib/http/request-id';
 import { refreshFamily, withOpenPackage } from '@/sales-subscribe/lib/family';
 import { salesKeys } from '@/core/lib/keys';
+import { usePackageSave } from '@/subscribe';
 
 const subscribe = salesSubscribeCalls(call);
 
@@ -49,23 +43,35 @@ interface SalesSubscribeInput {
   customPrice?: number;
 }
 
-/**
- * Rule 8: one clientRequestId per student and pricing on this screen, so a retry replays the
- * package already made and a sibling's save after a lost answer is never the first child's.
- */
-export function useSalesCreateSubscription(phone: string) {
+interface SalesNewPackage {
+  phone: string;
+  studentId: string;
+  /** The picked child, with the packages the family still owes for it. */
+  child: Pick<SalesFamilyStudent, 'open'> | undefined;
+  pricing: SubscriptionPricing | null;
+  onSaved?: (sub: SalesMoneySubscriptionView) => void;
+}
+
+/** POST /sales/subscriptions: the new package is in the family's list before that is read again. */
+export function useSalesCreateSubscription(form: SalesNewPackage) {
+  const { phone, studentId, child, pricing, onSaved } = form;
   const client = useQueryClient();
-  const [idFor] = useState(() => requestIdFor(requestId));
-  return useMutation({
-    mutationKey: ['sales', 'subscriptions', 'create'],
-    mutationFn: (input: SalesSubscribeInput) =>
-      subscribe.create({ ...input, clientRequestId: idFor(packageKey(input)) }),
-    onSuccess: (sub) => {
-      client.setQueryData(salesKeys.family(phone), (f: Parameters<typeof withOpenPackage>[0]) =>
-        withOpenPackage(f, sub),
-      );
+  return usePackageSave<SalesSubscribeInput, SalesMoneySubscriptionView>({
+    form: 'sales-package',
+    studentId,
+    pricing,
+    known: child?.open,
+    save: (input, clientRequestId) => subscribe.create({ ...input, clientRequestId }),
+    effects: {
+      onSuccess: (sub) => {
+        if (sub.status === 'cancelled') return;
+        client.setQueryData(salesKeys.family(phone), (f: Parameters<typeof withOpenPackage>[0]) =>
+          withOpenPackage(f, sub),
+        );
+      },
+      onSettled: () => refreshFamily(client, phone),
     },
-    onSettled: () => refreshFamily(client, phone),
+    onAnswer: onSaved,
   });
 }
 
