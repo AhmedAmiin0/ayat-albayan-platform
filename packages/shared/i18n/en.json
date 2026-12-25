@@ -13210,6 +13210,10 @@
           "open": "Decide for each lesson"
         },
         "edit": "Edit time off",
+        "daysProblem": {
+          "missing": "Choose the first and the last day of the time off.",
+          "order": "The last day is before the first day."
+        },
         "zoneHint": "Days are in the teacher's time ({city})",
         "inLeave": "Time off"
       }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { t, locale } from '@ab/web-kit';
+import { locale } from '@ab/web-kit';
 import { formatTimeOff, toTimeOffBody } from '@/features/people/teachers/time-off/time-off';
 
 /** The cycle the suite reads times in (test-setup saves 24 h). */
@@ -30,14 +30,13 @@ describe('time-off draft → body (R-TCH-02, rule 6)', () => {
     expect(r.ok && r.body.reason).toBe('سفر');
   });
 
-  it('rejects an end before the start', () => {
-    const r = toTimeOffBody({ ...draft, to: '2026-10-03' });
-    expect(r).toEqual({ ok: false, error: t.common.endBeforeStart });
+  it('rejects a last day before the first', () => {
+    expect(toTimeOffBody({ ...draft, to: '2026-10-03' })).toEqual({ ok: false, problem: 'order' });
   });
 
-  it('rejects missing dates', () => {
-    expect(toTimeOffBody({ ...draft, from: '' })).toEqual({ ok: false, error: t.common.required });
-    expect(toTimeOffBody({ ...draft, to: '' })).toEqual({ ok: false, error: t.common.required });
+  it('rejects a missing day, also when the other one alone would be out of order', () => {
+    expect(toTimeOffBody({ ...draft, from: '' })).toEqual({ ok: false, problem: 'missing' });
+    expect(toTimeOffBody({ ...draft, to: '' })).toEqual({ ok: false, problem: 'missing' });
   });
 });
 

@@ -1,5 +1,5 @@
 import { timeOffFixture } from '@ab/shared/testing';
-import { locale, t } from '@ab/web-kit';
+import { locale } from '@ab/web-kit';
 import { describe, expect, it } from 'vitest';
 import {
   editedTimeOffBody,
@@ -72,7 +72,7 @@ describe('editing days off', () => {
   });
 
   it('refuses a last day before the first, and an empty day', () => {
-    expect(edit({ to: '2027-01-10' })).toEqual({ ok: false, error: t.common.endBeforeStart });
-    expect(edit({ from: '' })).toEqual({ ok: false, error: t.common.required });
+    expect(edit({ to: '2027-01-10' })).toEqual({ ok: false, problem: 'order' });
+    expect(edit({ from: '' })).toEqual({ ok: false, problem: 'missing' });
   });
 });

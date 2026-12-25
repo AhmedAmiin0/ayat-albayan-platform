@@ -9,8 +9,8 @@ import {
   wallToUtc,
 } from '@ab/time';
 import type { Clock } from '@ab/web-kit';
-import { dateAndClock, viewerZone, t, locale } from '@ab/web-kit';
-import type { DayZones } from './time-off.types';
+import { dateAndClock, viewerZone, locale } from '@ab/web-kit';
+import type { DaysProblem, DayZones } from './time-off.types';
 
 /** Whole days with the end day included, as typed. */
 export type TimeOffDraft = { from: string; to: string; reason: string };
@@ -42,7 +42,7 @@ export function wholeDaysZone(
   return [tz ?? readerTz, readerTz].find(isWhole) ?? null;
 }
 
-type Body = { ok: true; body: TimeOffCreate } | { ok: false; error: string };
+type Body = { ok: true; body: TimeOffCreate } | { ok: false; problem: DaysProblem };
 
 /** The end is the day after the last day (UTC ISO, rule 6, R-TCH-02). */
 export function toTimeOffBody(draft: TimeOffDraft, tz = viewerZone()): Body {
@@ -54,7 +54,7 @@ export function toTimeOffBody(draft: TimeOffDraft, tz = viewerZone()): Body {
   if (result.success) return { ok: true, body: result.data };
   // zod 4 still runs the end>start refine when a date is missing, so "missing" wins.
   const missing = result.error.issues.some((i) => i.message !== 'end_before_start');
-  return { ok: false, error: missing ? t.common.required : t.common.endBeforeStart };
+  return { ok: false, problem: missing ? 'missing' : 'order' };
 }
 
 const lastDayOf = (endIso: string): Date => new Date(Date.parse(endIso) - 60_000);
