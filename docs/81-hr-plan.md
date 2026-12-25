@@ -136,7 +136,8 @@ are public settings (`form: false`, `patch: false`), the values of §2 are not.
 5. **Web leave lessons and phone:** boards LeaveLessons, PhoneStandIn, PhoneAccount (rows of built
    parts only). Ways in: a line with the number on the teachers page, the leave row itself, and the
    phone's «المزيد». The touched-lessons banner sits in the web form of days off; the phone has no
-   such form before leave requests (wave 2). The phone saves nothing of a paper in its cache.
+   such form before leave requests (wave 2). The phone keeps no copy of a paper it
+   opens; the file somebody picks to send is the picker's own temporary copy.
    A leader's own view («فريقي») comes with leave requests in wave 2; until then only the server
    answers a leader.
 6. **Together:** SQL specs, e2e, guards, design review, whole-branch review, CI.
