@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@ab/db';
 import { describe, expect, it, vi } from 'vitest';
-import { onPackage, PACKAGE_RULE } from './on-package';
+import { onPackage, PACKAGE_RULE, RULE_MARK } from './on-package';
 
 /** A client whose requests go nowhere; `sent` holds the query of each. */
 function client() {
@@ -31,5 +31,14 @@ describe('onPackage: the lessons that count on the private package, in the query
     expect(sent[0]?.get('lesson.package_rule.counted_on')).toBe('eq.package');
     expect(sent[0]?.get('lesson.or')).toBe('(rule_id.is.null,package_rule.not.is.null)');
     expect(sent[0]?.has('or')).toBe(false);
+  });
+});
+
+describe('RULE_MARK: the reader asks itself', () => {
+  it('every lesson comes, with the mark of its own rule', async () => {
+    const { db, sent } = client();
+    await db.from('lessons').select(`id, ${RULE_MARK}`);
+    const query = 'id,rule:schedule_rules!lessons_rule_id_fkey(counted_on)';
+    expect([...(sent[0] ?? [])]).toEqual([['select', query]]);
   });
 });

@@ -33,12 +33,12 @@ describe('heldSeats: which group lessons took place', () => {
     expect(of(open).has('a')).toBe(false);
   });
 
-  it('someone in a role this build does not know is nobody, and stops no other lesson', () => {
-    const [teacher, child] = bothIn('a');
+  it('someone in a role this build does not know is neither the teacher nor a child', () => {
     const unknown = aVisit('a', { role: 'someone_new' });
-    const seen = [teacher, unknown].flatMap((v) => (v ? [v] : []));
-    expect(heldSeats([lesson('a'), lesson('b')], [...seen, ...bothIn('b')])).toEqual(new Set(['b']));
-    expect(heldSeats([lesson('a')], [...seen, ...(child ? [child] : [])]).size).toBe(1);
+    for (const known of bothIn('a'))
+      expect(heldSeats([lesson('a')], [known, unknown]).size, known.role).toBe(0);
+    const all = [unknown, ...bothIn('a'), ...bothIn('b')];
+    expect([...heldSeats([lesson('a'), lesson('b')], all)]).toEqual(['a', 'b']);
   });
 
   it('after the lesson was moved, a visit that was over before says nothing about it', () => {
