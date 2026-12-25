@@ -8,16 +8,22 @@ import { useSalesTransferStep } from './use-sales-transfer-step';
 /** Step 2, the bank transfer: the package, its receipts and what was paid. */
 export function SalesTransferStep(props: SalesTransferStepProps) {
   const step = useSalesTransferStep(props);
-  const { formId, sub, saving, close, problem } = step;
+  const { formId, sub, saving, close, family } = step;
   return (
     <Dialog
       title={t.salesMoney.stepTransfer}
       onClose={close}
       actions={
         <CancelActions onClose={close} busy={saving}>
-          <Button type="submit" form={formId} disabled={!sub || saving}>
-            {saving ? t.salesMoney.saving : t.salesMoney.saveTransfer}
-          </Button>
+          {family.problem ? (
+            <Button type="button" variant="secondary" onClick={family.readAgain}>
+              {t.common.retry}
+            </Button>
+          ) : (
+            <Button type="submit" form={formId} disabled={!sub || saving || family.waits}>
+              {saving ? t.salesMoney.saving : t.salesMoney.saveTransfer}
+            </Button>
+          )}
         </CancelActions>
       }
     >
@@ -35,7 +41,9 @@ export function SalesTransferStep(props: SalesTransferStepProps) {
               onBookCourse={props.onBookCourse}
             />
           )}
-          {problem && <FormAlert>{problem}</FormAlert>}
+          {step.problems.map((problem) => (
+            <FormAlert key={problem}>{problem}</FormAlert>
+          ))}
         </fieldset>
       </form>
     </Dialog>

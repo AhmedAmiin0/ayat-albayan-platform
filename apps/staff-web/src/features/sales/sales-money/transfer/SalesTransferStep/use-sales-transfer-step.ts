@@ -11,6 +11,7 @@ import { offeredWith } from '@/features/sales/sales-money/transfer/package-now';
 import { attachmentsFor } from '@/features/sales/sales-money/transfer/receipt';
 import { useSalesPayment } from '@/features/sales/sales-money/transfer/use-sales-payment';
 import type { SalesTransferStepProps } from './SalesTransferStep.types';
+import { useFamilyRead } from './use-family-read';
 import { useTransferForm } from './use-transfer-form';
 
 type Package = SalesMoneySubscriptionView;
@@ -30,13 +31,18 @@ const bindFor = ({ bindOf }: SalesTransferStepProps, picked: Package | undefined
 const bookedText = ({ amount, currency }: SalesPaymentView): string =>
   t.payments.bookedEarlier.replace('{amount}', moneyText(amount, currency));
 
+interface Outcome {
+  earlier: SalesPaymentView | null;
+  error: Error | null;
+}
+
 /** What the last transfer came to, when it is not the one entered. */
-const problemOf = ({ earlier, error }: { earlier: SalesPaymentView | null; error: Error | null }) =>
+const problemOf = ({ earlier, error }: Outcome): string | null =>
   earlier ? bookedText(earlier) : error && transferErrorText(error);
 
 /** A smaller amount leaves the package unpaid but still saves (R-ASST-04). */
 export function useSalesTransferStep(props: SalesTransferStepProps) {
-  const { fixed, packages, onClose, onSaved } = props;
+  const { fixed, packages, chat, onClose, onSaved } = props;
   const formId = useId();
   const maxBytes = useUploadMaxBytes();
   const [picked, setPicked] = useState(() => fixed ?? onlyOne(packages));
@@ -49,6 +55,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
   const listed = listedNow(props, picked);
   const save = useSalesPayment({ subscriptionId: picked?.id ?? '', listed, bind, onSaved });
   const { sub, saving } = save;
+  const family = useFamilyRead(chat?.phone ?? '', save.known);
   const form = entry.formOf(sub);
   const attachments = attachmentsFor(entry.attachments, sub?.id ?? '');
 
@@ -69,11 +76,12 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
     formId,
     sub,
     saving,
+    family,
     offered: offeredWith(packages, sub),
     close: heldClose(saving, onClose),
     pick,
     submit,
-    problem: problemOf(save),
+    problems: [problemOf(save), family.problem].filter((text) => text !== null),
     entry: {
       form,
       setForm: entry.setForm,

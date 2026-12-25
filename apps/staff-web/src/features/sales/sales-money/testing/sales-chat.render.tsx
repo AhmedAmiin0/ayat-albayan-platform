@@ -8,6 +8,8 @@ import { salesMoneyKeys } from '@/features/sales/keys';
 import type { MoneyForm } from './money-forms';
 
 const FAMILY = thread({ guardian_id: 'g-1', lead_id: null, lead_status: null });
+/** The family's other number: a chat with a list of its own, of the same children. */
+export const OTHER_CHAT = { ...FAMILY, phone_e164: '+966500000099' };
 
 const drawn = () => new Promise<void>((done) => setTimeout(done, 0));
 /** Answers on their way are in, and drawn. */
@@ -18,11 +20,11 @@ export const settled = () =>
   });
 
 /** The family's chat with its money actions; the same `client` is the same open app. */
-export async function openChat(client: QueryClient) {
+export async function openChat(client: QueryClient, chat = FAMILY) {
   const view = render(
     <QueryClientProvider client={client}>
       <InboxModeContext.Provider value="sales">
-        <SalesChatActions thread={FAMILY} />
+        <SalesChatActions thread={chat} />
       </InboxModeContext.Provider>
     </QueryClientProvider>,
   );

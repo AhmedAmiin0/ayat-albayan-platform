@@ -43,14 +43,17 @@ describe.each(Object.values(MONEY_FORMS))('$what is booked once', (form) => {
     mockApi.onWrite(server.write);
   });
 
-  it('the family can not be read again: the entry stays, and is saved', async () => {
+  it('the family can not be read for a while: the entry stays, and is saved', async () => {
+    client.setQueryDefaults([], { retry: false });
     await openChat(client);
     const entry = openForm(form);
     mockApi.onRead(() => {
       throw new ApiError(500);
     });
     await backToTheApp(client);
-    expect(entry.stands()).toBe(true);
+    expect(screen.getByRole('dialog', { name: title })).toBeTruthy();
+    mockApi.onRead(server.read);
+    await backToTheApp(client);
     await entry.pay();
     expect(entry.booked()).toBe(true);
     expect(server.booked()).toEqual(once);
