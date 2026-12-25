@@ -21,7 +21,8 @@ test('src from before APP_ROLE: refused before any docker call, build and --env-
 test('a normal roll: one build, worker handover → pdf sandbox → api-a … api-d (each healthy), then the changed LB validated and reloaded', () => {
   const r = run('roll.sh', { up: ['ayat-worker', 'ayat-pdf', 'ayat-api-a', 'ayat-api-b', 'ayat-lb'] });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.log[0], new RegExp(`^docker ${P} build ayat-worker$`));
+  assert.equal(r.log[0], 'docker tag ayat-api:staging ayat-api:before', 'the running image keeps a name');
+  assert.match(r.log[1], new RegExp(`^docker ${P} build ayat-worker$`));
   const order = ['--scale ayat-worker=2 ayat-worker', 'stop -t 30 id-ayat-worker', 'up -d --no-deps ayat-pdf', 'up -d --no-deps ayat-api-a', 'up -d --no-deps ayat-api-b',
     'up -d --no-deps ayat-api-c', 'up -d --no-deps ayat-api-d', 'run --rm --network none', 'exec -T ayat-lb caddy reload', 'up -d --no-deps ayat-lb', 'curl'];
   const idx = order.map((o) => at(r.log, o));

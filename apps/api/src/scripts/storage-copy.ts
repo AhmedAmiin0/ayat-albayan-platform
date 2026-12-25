@@ -7,21 +7,19 @@ import { minioStore } from '@/common/storage/store/s3-client';
 import { SupabaseStore } from '@/common/storage/store/objects.supabase';
 import { loadEnv, validOverlay } from '@/config/env/env';
 import { storageEnv } from '@/config/env/env.storage';
+import { scriptAccess } from './script-access';
 import { copyToMinio, tallyLine } from './storage-copy.plan';
 
 // Run in the worker container (docs/45): dry-run by default, --apply copies; re-runnable.
 
 async function main(): Promise<void> {
   const boot = loadEnv(process.env);
-  const db = createClient<Database>(boot.SUPABASE_URL, boot.SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const db = createClient<Database>(...scriptAccess(boot));
   setIntegrationOverlay(
     validOverlay(await new IntegrationConfigRepo(db).rawValues(), () => undefined),
   );
   const minio = storageEnv(loadEnv()).minio;
-  if (!minio)
-    throw new Error('MinIO is not configured in «التكاملات» (endpoint, public URL, keys)');
+  if (!minio) throw new Error('MinIO is not configured in «التكاملات» (endpoint, public URL, keys)');
   const apply = process.argv.includes('--apply');
   const plan = {
     from: new SupabaseStore(db),
