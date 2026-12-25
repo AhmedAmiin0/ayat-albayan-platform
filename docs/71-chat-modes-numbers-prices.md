@@ -67,6 +67,16 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     server secret from env/Vault), never `phone_e164`, wamids or contact numbers;
   - teacher routes use the ref (`/teacher/chats/:ref` on web, `teacher/chats/[ref]` on the phone);
   - phone search is off for teachers; a contact name that is only digits is shown masked;
+  - a number typed into a text reads `•••`: message texts, captions, quotes, template values, file
+    names and search snippets, notes, bell rows and push texts, cancel and move texts, the family's
+    note of a review. One rule, `apps/api/src/common/rules/phone-mask`: seven digits or more in a
+    text, eight or more in a link. Days, times, prices and verses stay, and in doubt it is hidden.
+    The stored text never changes: the family gets a message as the teacher wrote it, staff read
+    everything whole;
+  - what is hidden is not searchable either: both message searches read a teacher's rows after the
+    mask, and a chat or review filter with a digit in it finds nothing;
+  - the staff inbox never names the colleague who holds a chat: `assignee` is she or null, `held`
+    says that a colleague has it, `viewers` is empty. An admin's preview as teacher reads the same;
   - Realtime for teachers carries ids only (rule 20); check RLS on `messages` for the teacher role;
   - a contract test fails if any teacher-facing response contains an E.164-looking string.
 - Sends: from the chosen number. Outside the 24 h window the text enters the existing
