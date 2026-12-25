@@ -17,13 +17,11 @@ marketing template to a fixed audience, at most 20 a minute and 250 a day, only 
 
 ## Left out
 
-- Instagram and Messenger (no advertisement there, docs/77 §7); free text, utility templates, media
-  headers, several templates or A/B in one campaign.
-- A retry button: a surely failed person is picked up by the next campaign (no 7-day mark).
-- Creating a campaign on the phone: the phone lists, reports, pauses, resumes and cancels.
-- An offer end date on the campaign: an offer lives in the template's own approved text.
-- A push per message or at the end, stored counters, delete (a draft is cancelled), the old CRM's
-  campaign history (the import, docs/77 §9).
+Instagram and Messenger (no advertisement there, docs/77 §7) · free text, utility templates, media
+headers, several templates or A/B · a retry button (a surely failed person is picked up by the next
+campaign) · creating on the phone (it lists, reports, pauses, resumes, cancels) · an offer end date
+(an offer lives in the template's approved text) · a push per message or at the end, stored
+counters, delete · the old CRM's campaign history (the import, docs/77 §9).
 
 ## What it stands on (read on `origin/lane/crm-base` `084cdc3c87`; confirm on develop)
 
@@ -89,10 +87,12 @@ before that drain and `beforeSend` are on develop. Never a second stop list, fee
    per number; lessons win.
 8. **Rest hours.** 23:00–08:00 in the person's zone: `guardians.tz`, else `leads.tz`, else
    `academy_timezone`. `leads.tz` is free text: `crm_safe_zone(text)` **(new)** answers the academy
-   zone for a name not in `pg_timezone_names`, so one bad zone never fails a slice. The slice takes
-   nobody in rest; a row's `expires_at` is the person's next 23:00, so nothing waits into the
-   night; a row that expires untried (`attempts = 0`) ends the person `stopped`,
-   `not_sent_in_time`. `beforeSend` answers `wait` until 08:00 for a row whose person entered rest.
+   zone for a name not in `pg_timezone_names` (joined once per statement over the distinct zones,
+   never per row), so one bad zone never fails a slice. The slice takes nobody in rest; a row's
+   `expires_at` is the person's next 23:00. A row that expires untried (`failed`, `expired`,
+   `attempts = 0`, so surely never sent) puts the person back to `waiting` with `try_no + 1`; after
+   3 tries `stopped`, `not_sent_in_time`. `beforeSend` answers `wait` until 08:00 in rest, and
+   `wait` for 10 minutes while the campaign is paused, held or the switch is off.
 9. **Start.** The request carries the count the person saw; the server counts again in the same
    transaction; any difference is 409 `estimate_changed` with the new counts (nothing starts).
 10. **Held, one bell, no automatic resume.** The job holds a running campaign when, of its last 50
@@ -125,37 +125,37 @@ before that drain and `beforeSend` are on develop. Never a second stop list, fee
     numbers and the CSV need `inbox.read` and `crm_inbox_scope(...).everyone`, else counts only
     (403 `needs_inbox_read`). Tagging needs `contacts.edit`. Teachers and sales get nothing. The
     one exception is the number's daily limit (`settings.write`, not section-gated).
-16. **Switch off.** At once `beforeSend` answers `wait` for every campaign row (it reads the
-    switch); the next job pass (≤ 60 s) calls `crm_broadcasts_pause_all('section_off')`, which needs
-    no version, so it is never refused: running → paused, scheduled → draft. The sections service is
-    not changed and does not import this module. On again resumes nothing. Every route 404.
+16. **Switch off.** At once `beforeSend` answers `wait` for every campaign row (it reads the switch
+    uncached, as the messaging gate does, `api/messaging/whatsapp/whatsapp.settings.ts:11`); the
+    next job pass (≤ 60 s) calls `crm_broadcasts_pause_all('section_off')`, which needs no version,
+    so it is never refused: running → paused, scheduled → draft. The sections service is not changed
+    and does not import this module. On again resumes nothing. Every route 404.
 
 ## The old plan, rule by rule
 
-| Old rule (docs/77-crm-broadcasts-plan, removed)            | Now                                                               | Why                                               |
-| ---------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------- |
-| §1 marketing templates on the chat line, excluded keys     | kept (rule 1)                                                     | same rows, same sender                            |
-| §2 values first_name, text, offer_end, 1,024 limit         | changed: no `offer_end`, no digits in `text`, limit kept          | no price outside the academy's text; no offer end |
-| §3 four exclusive groups, contacts ≤ 100, one tag          | changed: filter, view, people ≤ 1,000, groups not exclusive       | the 7-day gap already stops crossing              |
-| §3 reasons `staff`, `teacher`, `own_number`, `test_person` | changed: never members (rule 4)                                   | not chosen, so not counted as left out            |
-| §3 `running_family`, `lost_lead`, `wrote_recently`         | dropped                                                           | families are opt-in; stages filter leads          |
-| §3 409 only when more people                               | changed: any difference, `estimate_changed`                       | the person confirms the count they saw            |
-| §4 own feeder every 30 s, 5 rows, phone locks first        | changed: slice into the slow lane, same lock idea                 | the foundation owns the pace                      |
-| §4 academy hours 10–21                                     | changed: 08–23 in the person's zone                               | per-person rest hours                             |
-| §4 daily cap 500 setting                                   | changed: 250 and the room formula                                 | Meta's limit is shared with lessons               |
-| §5 nobody twice (table)                                    | kept, keyed `broadcast:<id>:<contact>`                            | one message per cause                             |
-| §6 reconcile own rows each pass                            | kept for holds and `replied_at`                                   | rows are the truth                                |
-| §7 stops and cancelling queued rows                        | changed: `beforeSend` wait or drop                                | no update of foreign rows                         |
-| §8 staff reply delay bound                                 | dropped                                                           | the slow lane yields to every other row           |
-| §9 empty balance, lift the hold on resume                  | changed: held on 131042; no lift by the campaign                  | a guessed lift could release lesson rows early    |
-| §10 no bell per row, one stop bell                         | kept (rule 10)                                                    | silence for rows, one bell per hold               |
-| §10 retry with codes                                       | dropped                                                           | Meta's per-person limit; next campaign takes them |
-| §11 opt-out columns on identities, backfill                | dropped                                                           | the foundation's `message_opt_outs`               |
-| §12 states                                                 | changed: draft, scheduled, running, paused, held, done, cancelled | held is its own state                             |
-| §13 test, copy, tag                                        | kept: test (rule 14), «تكرار»; tag kept                           | campaigns of several groups                       |
-| §14 admin base, counts only without `inbox.read`           | kept (rule 15)                                                    | privacy                                           |
-| Choice 10 whole flow on the phone                          | changed: no creating on the phone                                 | the audience step does not fit                    |
-| Choice 18 a campaign never opens a closed chat             | kept, in the foundation                                           | slow rows never lift a chat                       |
+| Old rule (docs/77-crm-broadcasts-plan, removed)             | Now                                                               | Why                                               |
+| ----------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------- |
+| §1 marketing templates on the chat line, excluded keys      | kept (rule 1)                                                     | same rows, same sender                            |
+| §2 values first_name, text, offer_end, 1,024 limit          | changed: no `offer_end`, no digits in `text`, limit kept          | no price outside the academy's text; no offer end |
+| §3 four exclusive groups, contacts ≤ 100, one tag           | changed: filter, view, people ≤ 1,000, groups not exclusive       | the 7-day gap already stops crossing              |
+| §3 reasons `staff`, `teacher`, `own_number`, `test_person`  | changed: never members (rule 4)                                   | not chosen, so not counted as left out            |
+| §3 `running_family`, `lost_lead`, `wrote_recently`          | dropped                                                           | families are opt-in; stages filter leads          |
+| §3 409 only when more people                                | changed: any difference, `estimate_changed`                       | the person confirms the count they saw            |
+| §4 own feeder every 30 s, 5 rows, phone locks first         | changed: slice into the slow lane, same lock idea                 | the foundation owns the pace                      |
+| §4 academy hours 10–21                                      | changed: 08–23 in the person's zone                               | per-person rest hours                             |
+| §4 daily cap 500 setting                                    | changed: 250 and the room formula                                 | Meta's limit is shared with lessons               |
+| §5 nobody twice (table)                                     | kept, keyed `broadcast:<id>:<contact>`                            | one message per cause                             |
+| §6 reconcile own rows each pass; choice 18 (no chat lifted) | kept for holds and `replied_at`                                   | rows are the truth                                |
+| §7 stops and cancelling queued rows                         | changed: `beforeSend` wait or drop                                | no update of foreign rows                         |
+| §8 staff reply delay bound                                  | dropped                                                           | the slow lane yields to every other row           |
+| §9 empty balance, lift the hold on resume                   | changed: held on 131042; no lift by the campaign                  | a guessed lift could release lesson rows early    |
+| §10 no bell per row, one stop bell                          | kept (rule 10)                                                    | silence for rows, one bell per hold               |
+| §10 retry with codes                                        | dropped                                                           | Meta's per-person limit; next campaign takes them |
+| §11 opt-out columns on identities, backfill                 | dropped                                                           | the foundation's `message_opt_outs`               |
+| §12 states                                                  | changed: draft, scheduled, running, paused, held, done, cancelled | held is its own state                             |
+| §13 test, copy, tag                                         | kept: test (rule 14), «تكرار»; tag kept                           | campaigns of several groups                       |
+| §14 admin base, counts only without `inbox.read`            | kept (rule 15)                                                    | privacy                                           |
+| Choice 10 whole flow on the phone                           | changed: no creating on the phone                                 | the audience step does not fit                    |
 
 ## Data (migrations `20270102000100`–`199`, or the first free day after `lane/crm-base`)
 
@@ -165,7 +165,8 @@ Each file: `set local lock_timeout = '5s'`, a MANUAL ROLLBACK header, safe to ru
 
 - `…100_broadcast_tables.sql` **(new)**:
   - `crm_broadcasts (id uuid pk, name text not null default 'حملة جديدة' check 1–80, sender_key
-    uuid → wa_numbers on delete restrict, template_key text, params jsonb not null default '{}',
+    uuid (no FK: a number stays deletable; a missing or disabled sender holds the campaign,
+    `sender_gone`), template_key text, params jsonb not null default '{}',
     audience jsonb, state text not null default 'draft' check in (7 states), wait_reason text check
     in ('rest', 'day_cap', 'no_room', 'sender_busy', 'section_off'), starts_at timestamptz,
     started_at, started_by uuid → profiles on delete set null, finished_at, per_minute int not null
@@ -181,12 +182,12 @@ Each file: `set local lock_timeout = '5s'`, a MANUAL ROLLBACK header, safe to ru
   - `crm_broadcast_people (id uuid pk, broadcast_id → crm_broadcasts on delete cascade, contact_id
     uuid not null, channel conversation_channel not null default 'whatsapp' check = 'whatsapp',
     external_id text not null (E.164 check), params jsonb not null, state text check in ('waiting',
-    'queued', 'left_out', 'stopped'), reason text, message_id uuid, replied_at timestamptz,
-    created_at)`; `unique (broadcast_id, contact_id)`, `unique (broadcast_id, channel,
-    external_id)`; checks `reason` iff left_out or stopped, `message_id` set iff queued (a stopped
-    person may keep its `message_id`); indexes
-    `(broadcast_id, state, id)`, `(message_id) where message_id is not null`. No FK on `contact_id`
-    or `message_id`: a merge deletes a contact and must not lock these rows.
+    'queued', 'left_out', 'stopped'), reason text, try_no int not null default 0, message_id uuid,
+    replied_at timestamptz, created_at)`; `unique (broadcast_id, contact_id)`, `unique
+    (broadcast_id, channel, external_id)`; checks `reason` iff left_out or stopped, `message_id` set
+    iff queued (a stopped person may keep its `message_id`); indexes `(broadcast_id, state, id)`,
+    `(message_id) where message_id is not null`. No FK on `contact_id` or `message_id`: a merge
+    deletes a contact and must not lock these rows.
   - RLS on, no policy, `revoke all` from `anon, authenticated` (pattern
     `mig/20261123000100_domain_events_outbox.sql:40-41`); every read through a `service_role` RPC.
 - `…110_broadcast_indexes.sql` **(new)**: one index on `messages`, `(number_id, created_at) where
@@ -201,7 +202,8 @@ Each file: `set local lock_timeout = '5s'`, a MANUAL ROLLBACK header, safe to ru
   uuid[]) returns table (contact_id uuid, external_id text, reason text)` **(new)**: one row per
   member, `reason` null = in. `p_only` re-checks a batch. Plus `crm_broadcast_room(p_number uuid,
   p_zone text) returns int` **(new)** (rule 7, distinct phones per academy day), and
-  `crm_safe_zone(p_zone text) returns text` **(new)** (rule 8).
+  `crm_safe_zone(p_zone text) returns text` **(new)** (rule 8), and `crm_broadcast_test(p_id,
+  p_viewer)` **(new)** (rule 14).
 - `…130_broadcast_move.sql`: `crm_broadcast_move(p_id uuid, p_actor uuid, p_from text, p_to text,
   p_version int, p_seen jsonb) returns jsonb` **(new)**, the only state writer. Compare and set on
   `(state, version)`; a stale call returns `{ changed: false, state, version }`. From draft to
@@ -216,36 +218,39 @@ Each file: `set local lock_timeout = '5s'`, a MANUAL ROLLBACK header, safe to ru
   has a running one stays scheduled with `wait_reason 'sender_busy'`; the start route answers 409
   `sender_busy` only for «now».
   `crm_broadcasts_pause_all(p_reason text) returns int` **(new)**: lock 852, running → paused and
-  scheduled → draft, no version, audited (rule 16).
+  scheduled → draft (its people deleted, as in `move`), no version, an audit row only for a
+  campaign it changed (rule 16). Every pass writes `wait_reason` afresh for each running campaign
+  (null when it sent).
 - `…140_broadcast_slice.sql`: `crm_broadcast_slice(p jsonb) returns jsonb` **(new)**. Lock order:
-  (1) `pg_advisory_xact_lock(852, 0)`, one campaign writer for the academy (851 is phase 5's);
-  (2) the running campaigns `for update`; (3) people `waiting` `for update skip locked`, ordered by
-  id, at most per_minute − own rows still queued, and never past least(day_cap, room) − today's
-  rows of that number; (4) resolve each person's live contact from `contact_identities` by
-  `external_id` (no live identity: `stopped`, `contact_gone`), then re-check them with
-  `crm_broadcast_audience(…, p_only)`, `crm_marketing_allowed` (correction 1) and rest hours;
-  (5) `pg_advisory_xact_lock(850, hashtext(phone))` in `hashtext(phone), phone` order (the order of
-  `crm_contacts_merge` and the thread-summary trigger); (6) insert the `messages` rows with exactly
-  the columns `queueChatMessage` writes: `direction 'outbound'`, `status 'queued'`, `channel
-  'whatsapp'`, `phone_e164`, `number_id = sender_key`, `line 'chat'`, `lead_id` and `guardian_id`
-  of the contact, `template_key`, `template_params` (the person's `params`), `scheduled_for
-  now()`, `expires_at` the person's next 23:00, `created_by` null, `send_lane 'slow'`,
-  `origin_kind 'broadcast'`, `origin_id`, `dedup_key 'broadcast:'||id||':'||contact_id`, `on
-  conflict (dedup_key) do nothing returning id`, then one select by `dedup_key` for the rows that
-  already existed, so every queued person gets its `message_id`; (7) mark people queued. One
-  transaction. Reconcile, same call, own rows only (by `messages_origin_idx`): people whose row
-  failed with `error_code 'dropped'` or expired untried → `stopped` with the reason; `replied_at`
-  for at most 200 people with an inbound row within 7 days after `sent_at`; it returns per
-  campaign the rows added and the hold facts (last 50 finished, codes seen).
+  (1) `pg_advisory_xact_lock(852, 0)`, one campaign writer for the academy (851 is phase 5's); (2)
+  the running campaigns `for update`; (3) people `waiting` `for update skip locked`, ordered by id,
+  at most per_minute − own rows still queued, and never past least(day_cap, room) − today's rows of
+  that number; (4) resolve each person's live contact from `contact_identities` by `external_id` (no
+  live identity: `stopped`, `contact_gone`), then re-check them with `crm_broadcast_audience(…,
+  p_only)`, `crm_marketing_allowed` (correction 1) and rest hours; (5) `pg_advisory_xact_lock(850,
+  hashtext(phone))` in `hashtext(phone), phone` order (the order of `crm_contacts_merge` and the
+  thread-summary trigger); (6) insert the `messages` rows with exactly the columns
+  `queueChatMessage` writes: `direction 'outbound'`, `status 'queued'`, `channel 'whatsapp'`,
+  `phone_e164`, `number_id = sender_key`, `line 'chat'`, `lead_id` and `guardian_id` of the contact,
+  `template_key`, `template_params` (the person's `params`), `scheduled_for now()`, `expires_at` the
+  person's next 23:00, `created_by` null, `send_lane 'slow'`, `origin_kind 'broadcast'`,
+  `origin_id`, `dedup_key 'broadcast:<id>:<contact>'` (try 0) or
+  `'broadcast:<id>:<contact>:<try_no>'` (a new try only after a surely unsent row), `on conflict
+  (dedup_key) do nothing returning id`, then one select by `dedup_key` for the rows that already
+  existed, so every queued person gets its `message_id`; (7) mark people queued. One transaction.
+  Reconcile, same call, own rows only (by `messages_origin_idx`): people whose row failed with
+  `error_code 'dropped'` → `stopped` with the reason; expired untried → rule 8; two people rows that
+  now resolve to one live contact (a merge) → the second `stopped`, `merged`; `replied_at` for at
+  most 200 people with an inbound row within 7 days after `sent_at`; it returns per campaign the
+  rows added and the hold facts (last 50 finished, codes seen).
 - `…150_broadcast_reads.sql`: `crm_broadcast_preview(p_viewer, p_id)` (counts by reason, one sample
   name only with `inbox.read`), `crm_broadcast_counts(p_viewer, p_ids uuid[])`,
   `crm_broadcast_people_page(p_viewer, p_id, p_outcome, p_after uuid, p_limit)` (keyset on id),
   all **(new)**, outcomes computed from the people row joined to its message row.
 - `…160_broadcast_push_kind.sql`: `alter type public.push_kind add value if not exists
-  'broadcast_held'`, alone (form of `mig/20261228000700_app_update_push_kinds.sql`). A new kind also
-  goes in `packages/catalog/src/enums/messaging.ts`, the notification catalogue
-  (`shared/notifications/catalogue/catalogue.other.ts`), its `kind-permissions.ts`, and the phone's
-  route map (`phone/core/push/notification-route/`), in Task 3.
+  'broadcast_held'`, alone (as `mig/20261228000700_app_update_push_kinds.sql`); also in
+  `packages/catalog/src/enums/messaging.ts`, `shared/notifications/catalogue/catalogue.other.ts`,
+  `kind-permissions.ts` and `phone/core/push/notification-route/` (Task 2).
 
 Rollback: drop the functions, the indexes, then the tables; the `wa_numbers` column stays (expand
 only, harmless unread). Run after the code rollback. `packages/db/src/types.ts` by hand.
@@ -253,7 +258,8 @@ only, harmless unread). Run after the code rollback. `packages/db/src/types.ts` 
 ## Contracts (`shared/messaging/chat/crm/broadcasts/` (new), exported from `crm/index.ts`)
 
 - `BROADCAST_STATES`, `PEOPLE_STATES`, `LEFT_OUT_REASONS`, `BROADCAST_OUTCOMES`, `HOLD_REASONS`
-  (`fail_rate`, `spam_limit`, `no_balance`, `token`, `template_paused`): named `z.enum`s.
+  (`fail_rate`, `spam_limit`, `no_balance`, `token`, `template_paused`, `sender_gone`): named
+  `z.enum`s.
 - `broadcastAudienceSchema`: `z.discriminatedUnion('kind', [filter, view, people, group])` with
   `z.strictObject`; `people.contact_ids` 1–1,000 unique ids; `include: { families: boolean,
   never_wrote: boolean }`.
@@ -265,8 +271,10 @@ only, harmless unread). Run after the code rollback. `packages/db/src/types.ts` 
   `server_now`. An unknown state or outcome word on an installed phone shows the row closed and
   read-only, never as running.
 - `isBroadcastRow(row)` reads `origin_kind === 'broadcast'`.
-- `crmBroadcastRoutes` (the routes as one shared contract, as `crmContactsBulkRoutes`), and
-  `WAIT_REASONS` (`rest`, `day_cap`, `no_room`, `sender_busy`, `section_off`).
+- `crmBroadcastRoutes` (the routes as one shared contract, as `crmContactsBulkRoutes`),
+  `WAIT_REASONS` (`rest`, `day_cap`, `no_room`, `sender_busy`, `section_off`) and `STOP_REASONS`
+  (`stopped`, `wrote_after_start`, `became_family`, `cancelled`, `contact_gone`, `merged`,
+  `not_sent_in_time`).
 
 ## Routes (`@CrmSection('broadcasts')`, `broadcast.send`, admin base; the last row aside)
 
@@ -310,9 +318,9 @@ only, harmless unread). Run after the code rollback. `packages/db/src/types.ts` 
   events.schemas.ts:5`; `event-transport.outbox.adapter.ts:113`). The automations plan repairs the
   five producers that still cast a raw md5.
 - Bells: the sender's per-row failure pushes (`S/message.worker.ts`, reading `DueMessage` from
-  `S/sender.due.ts` and `S/sender.repo.ts`) and `WebhookStatusService.pushFailed` skip rows where
-  `isBroadcastRow`; `DueMessage`, `OutboundRow` and their selects gain `origin_kind`. The per-line
-  pause push stays.
+  `S/sender.due.ts` and `S/sender.repo.ts`) and `StatusService`'s private `pushFailed` skip rows
+  where `isBroadcastRow`; `DueMessage`, `OutboundRow` and their selects gain `origin_kind`. The
+  per-line pause push stays.
 
 ## Screens (layout from the boards; words below)
 
@@ -323,7 +331,7 @@ only, harmless unread). Run after the code rollback. `packages/db/src/types.ts` 
   **(new group folder)**. Kit: `Page`, `tabs`, `Dialog`, `InlineConfirm`, `FormAlert`, `StackedBar`
   (list rows only), `RadioChips`, `Select`, `sticky-bar`, `EmptyState`, `query-state`, `Toast`; the
   table is the app's `web/components/data-table/DataTable.tsx`. The step bar is booking's
-  `WizardSteps`, moved to web-kit first with its showcase (no third copy).
+  `WizardSteps`, moved to web-kit first with its showcase.
 - List: title «الحملات», «حملة جديدة»; state tabs; one table; a row's menu: «تكرار», «إيقاف مؤقت»
   or «متابعة», «إلغاء الحملة». The «اليوم» line: rows today, cap, room.
 - Report: outcome chips with counts (one chart: the stacked bar), one people table with «فتح
@@ -332,9 +340,8 @@ only, harmless unread). Run after the code rollback. `packages/db/src/types.ts` 
   campaigns/{index,[id]}.tsx`, a row `phone/more/sections/CampaignsMoreRow/` (admin tree): list of
   cards (`LazyList`), report with chips and `Notice`, actions in `MenuSheet`, loading
   `SkeletonCard`, errors `ErrorState` (all `packages/mobile-kit/src/ui/`).
-- States, both apps: switched off (the contacts' off screen pattern, no request), no right, loading
-  skeleton, error with retry, empty list, empty tab, no usable template, offline (the last list
-  with «آخر تحديث»; writes refused with the offline words), counts only.
+- States, both apps: off (no request), no right, loading, error with retry, empty list and tab, no
+  usable template, offline (last list with «آخر تحديث», writes refused), counts only.
 
 ## Words (Modern Standard Arabic, `crm.campaigns.*`)
 
@@ -366,27 +373,28 @@ ticks «ضمّ العائلات المسجلة» and «ضمّ من لم يراس
    `C/broadcasts/tests/` (new); SQL specs `e2e/tests/messaging/crm-broadcast*.sql.spec.ts` (new),
    each under `developOnly` in `e2e/areas.json` in this task. Failing first: the migration text
    tests (`lock_timeout`, rollback header, revokes, `search_path`), then «Tests, SQL». Needs: 2,
-   `lane/crm-base`'s four migrations on develop, and correction 1.
+   `lane/crm-base`'s four migrations and its correction 1 on develop.
 4. **API without sending.** Files: `C/broadcasts/{list,draft,report,store,access}/` (new; only the
    folders with a controller are Nest modules), `C/index.ts`, `S/retry-refusal/`,
    `messages.controller.ts` (the two refusals), the bell sites with `DueMessage` and `OutboundRow`,
    `access-before.json`, the contracts snapshot. Failing first: «Tests, http» for every route but
-   start, move, test; the pure `room.ts`, `rest-hours.ts` (in `shared/messaging/chat/crm/
-   broadcasts/`, so the automations plan reuses it), `hold-rule.ts`, Stryker. Needs: 2, 3.
+   start, move, test; the pure `room.ts`, `rest-hours.ts` (in `packages/time/src/zone/`, so the
+   automations plan reuses it), `hold-rule.ts`, Stryker. Needs: 2, 3.
 5. **API sending.** Files: `C/broadcasts/{run,job,send-check}/` (new), the start, move and test
    routes, `BroadcastBeforeSend`. Failing first: the job skips while off and pauses all once; a
    `wait`, `drop` and `send` answer per rule; the hold rule's bell once per hold. Needs: 4 and the
    foundation's TypeScript part on develop (`queueChatMessage`, `beforeSend`, the slow lane's
-   drain and kick). Never merged before them: today the sender would send these rows at once.
+   drain and kick). Its first test fails until then: the sender's chat and main reads skip a
+   `send_lane = 'slow'` row. Never merged before them: today the sender would send at once.
 6. **Client core.** Files: `cc/messaging/templates/crm/broadcasts/` (new: keys, one `queryOptions`
    per endpoint, `staleTime` 30 s, writes, error words, the live map for `broadcast.updated`).
    Failing first: keys, a malformed payload refreshes nothing, each 409 has words. Needs: 2.
 7. **Web.** First move booking's `WizardSteps` (`web/features/teaching/booking/WizardSteps.tsx`) to
-   `packages/web-kit/src/components/ui/layout/wizard-steps/` with its showcase, booking and the
-   contacts import using it. Then the screens, the nav, `ADMIN_PAGES`, the contacts bulk bar action
-   «حملة» (it creates a draft from the picks). Failing first: every state of «Screens», each step,
-   the 409s, the confirm, counts only, 44 px, RTL, LTR, dark. Design review (the three skills).
-   Needs: 6.
+   `packages/web-kit/src/components/ui/layout/WizardSteps/` (the 12th folder there) with its
+   showcase; booking uses it (the contacts import keeps its own `ImportSteps`). Then the screens,
+   the nav, `ADMIN_PAGES`, the contacts bulk bar action «حملة» (it creates a draft from the picks).
+   Failing first: every state of «Screens», each step, the 409s, the confirm, counts only, 44 px,
+   RTL, LTR, dark. Design review (the three skills). Needs: 6.
 8. **Phone.** Files as in «Screens». Failing first: each screen's states, the menu actions,
    offline, counts only, an unknown state word, 44 px. Design review. Needs: 6.
 9. **Ship.** Browser spec `e2e/tests/messaging/crm-campaigns.spec.ts` (draft → test → start → held
@@ -397,54 +405,46 @@ ticks «ضمّ العائلات المسجلة» and «ضمّ من لم يراس
 
 ## Tests
 
-- **Unit and property** (shared, api): rest hours across zones and both clock changes (property:
-  no instant in 23:00–08:00 local passes), a bad zone name falls back; room never above the limit;
-  the hold rule at 19 rows, 4/50, 5/50 and each code; the outcome map total over every message
-  state and error code. Stryker on `room.ts`, `rest-hours.ts`, `hold-rule.ts`, `before-send.ts`, the
-  schemas and the outcome map.
-- **SQL, two connections** (`e2e/support/messaging/crm-contacts/race.ts`): two slices at once →
-  each person once; a session killed mid slice leaves nothing half done; a merge beside a slice (no
-  40P01) and a merged person ends `contact_gone`; two starts on one sender → one `sender_busy`; two
-  moves with one version → one change; pause-all beside a slice; preview count = start count =
-  rows; a row that already existed still gets its `message_id`; the index build time over 50,000
-  rows; EXPLAIN over 5,000 contacts for the audience, the slice and the reads; RLS catalogue.
-- **http per role** (fakes): every route 404 while off and no repo call; admin, admin-based custom
-  role with and without `inbox.read`, sales, teacher, assistant; the 409s.
-- **e2e**: Task 9, against `tools/wa-stub` only.
+- **Unit, property, mutation:** rest hours across zones and both clock changes (property: no
+  instant in 23:00–08:00 local passes), a bad zone falls back; room never above the limit; the hold
+  rule at 19 rows, 4/50, 5/50 and each code; the outcome map over every state and code. Stryker on
+  `room.ts`, `rest-hours.ts`, `hold-rule.ts`, `before-send.ts`, the schemas, the outcome map.
+- **SQL, two connections** (`e2e/support/messaging/crm-contacts/race.ts`): two slices → each person
+  once; a killed slice leaves nothing half done; a merge beside a slice (no 40P01), a merged person
+  `contact_gone` or `merged`; two starts on one sender → one `sender_busy`; one version, two moves →
+  one change; pause-all beside a slice; preview = start = rows; an existing row still gives its
+  `message_id`; the index build over 50,000 rows; EXPLAIN over 5,000 contacts; RLS catalogue.
+- **http per role** (fakes): 404 while off, no repo call; admin, admin-based custom role with and
+  without `inbox.read`, sales, teacher, assistant; the 409s. **e2e:** Task 9, `tools/wa-stub` only.
 
 ## With the switch off
 
-Routes 404; nav, More row and contacts action hidden; `beforeSend` waits at once, the job pauses
-all within a minute; data stays. The changed texts and `broadcast_row` act whatever the switch.
+Routes 404, entries hidden, `beforeSend` waits, the job pauses all within a minute, data stays.
 
 ## What can start when
 
-Today: Tasks 1, 2 and Task 7's `WizardSteps` move. After `lane/crm-base`'s migrations: Tasks 3,
-4, 6, 7 and 8. After its TypeScript part (`queueChatMessage`, `beforeSend`, slow drain): Task 5,
-then 9. Phase 5 is not needed: stages are the contacts' `stage` strings (a custom-pipeline
-filter comes after it).
+Folder room (develop `c0c0dd67`, both lanes): `C/` 6 folders, 11 after the four plans;
+`C/broadcasts/` 8 folders, `tests/`, `index.ts`; `web/features/` and `web/routes/admin/` gain `crm/`
+and `(crm)/`; `phone/inbox/leads/` 4; `phone/more/sections/` 2 folders and 9 files.
+
+Today: Tasks 1, 2 and Task 7's `WizardSteps` move. After `lane/crm-base`'s migrations and its
+correction 1: Tasks 3, 4, 6, 7 and 8. After its TypeScript part (`queueChatMessage`, `beforeSend`,
+slow drain): Task 5, then 9. Phase 5 is not needed: stages are the contacts' `stage` strings (a
+custom-pipeline filter comes after it).
 
 ## Corrections to the foundation (for `lane/crm-base`)
 
 1. Give `marketingAllowed` a SQL twin the slice can call in its transaction:
    `crm_marketing_allowed(p_channel text, p_external_ids text[]) returns boolean`, false when any
    open `message_opt_outs` row (`ended_at` null, topic `marketing`) matches; `service_role` only.
-2. Fix `beforeSend`'s answer: `{ kind: 'send' } | { kind: 'wait', until: instant } | { kind:
-   'drop', reason }`. A wait sets the row's `scheduled_for = until`, so a waiting row never takes
-   one of the 5 slow places; a drop writes `status 'failed'`, `error_code 'dropped'`, `error_text`
-   the reason, `attempts` unchanged; an owner that throws is a wait of 5 minutes, never a send. The
-   owner gets the batch's rows at once.
-3. Ask `beforeSend` for every row with an `origin_kind`, in whatever lane it waits.
-4. Export a kick for the slow lane (`MessageSender.kick({ lane: 'slow' })`); today the lanes are
-   `chat` and `main` (`S/drain/lanes.ts`).
+2. `beforeSend` answers `{ kind: 'send' } | { kind: 'wait', until } | { kind: 'drop', reason }`
+   for a batch of rows at once. A wait sets `scheduled_for = until` (a waiting row never holds one
+   of the 5 slow places); a drop writes `status 'failed'`, `error_code 'dropped'`, `error_text` the
+   reason, `attempts` unchanged; an owner that throws means wait 5 minutes, never send.
+3. Ask `beforeSend` for every row with an `origin_kind`, in whatever lane it waits, and keep
+   `send_lane = 'slow'` rows out of the `chat` and `main` lanes' reads (`S/drain/lanes.ts:14-16`
+   drains `line = 'chat'` today, which a campaign row has).
+4. Export a kick for the slow lane (`MessageSender.kick({ lane: 'slow' })`).
 5. `message_opt_outs_whatsapp_e164` allows 7 digits (`{6,14}`); the platform's `e164` domain
    (`mig/20261001000001_enums.sql:21`) needs 8 (`{7,14}`). Use the domain's pattern.
-6. Define «nothing else of that number is due» for rows with `number_id` null: they count for the
-   line's default number.
-
-## Folder counts (develop `c0c0dd67` and the two lanes; measure again)
-
-`C/`: 6 folders with `lane/crm-answers`' `ai/`; the four plans make it 11. `C/broadcasts/`: 8
-folders, `tests/`, `index.ts`. Room left: `shared/…/crm/` 4 folders, `cc/…/crm/` 3 folders and 3
-files, `web/features/` 7 (adds `crm/`), `web/routes/admin/` 8 (adds `(crm)/`), `phone/inbox/leads/`
-4, `phone/more/sections/` 2 folders and 9 files.
+6. In «nothing else of that number is due», rows with `number_id` null count for the line's default.
