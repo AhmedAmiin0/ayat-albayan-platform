@@ -70,6 +70,7 @@ export const STOP_REASONS = [
   'contact_gone',
   'merged',
   'not_sent_in_time',
+  'left_audience',
 ] as const;
 export const stopReasonSchema = z.enum(STOP_REASONS);
 export type StopReason = z.infer<typeof stopReasonSchema>;

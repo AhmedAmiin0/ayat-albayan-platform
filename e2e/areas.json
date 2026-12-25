@@ -607,6 +607,7 @@
     "messaging/thread-summary-slow.sql.spec.ts",
     "messaging/message-opt-outs.sql.spec.ts",
     "messaging/crm-base-rules.sql.spec.ts",
+    "messaging/crm-broadcast.sql.spec.ts",
     "messaging/thread-summary-ticks.sql.spec.ts",
     "finance/balance-by-student.sql.spec.ts",
     "messaging/app-send-expiry.explain.sql.spec.ts",

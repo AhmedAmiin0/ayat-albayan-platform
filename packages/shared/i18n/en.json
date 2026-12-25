@@ -11600,7 +11600,8 @@
         "cancelled": "Campaign cancelled",
         "contact_gone": "Contact deleted",
         "merged": "Merged into another contact",
-        "not_sent_in_time": "Not sent in time three times"
+        "not_sent_in_time": "Not sent in time three times",
+        "left_audience": "No longer in the audience"
       },
       "waitReasons": {
         "rest": "Rest hours for the recipients",

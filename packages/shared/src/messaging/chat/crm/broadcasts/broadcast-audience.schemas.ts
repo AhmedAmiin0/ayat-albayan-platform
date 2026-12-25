@@ -14,6 +14,8 @@ const includeSchema = z.strictObject({
 
 const filter = z.strictObject({
   kind: z.literal('filter'),
+  /** A saved view's own list (all, leads or guardians), copied at the start. */
+  contact_view: z.enum(['all', 'leads', 'guardians']).default('all'),
   tags_any: tagIds,
   tags_all: tagIds,
   tags_none: tagIds,

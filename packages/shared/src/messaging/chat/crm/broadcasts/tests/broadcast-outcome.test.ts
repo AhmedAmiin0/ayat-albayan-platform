@@ -1,6 +1,12 @@
 import { MESSAGE_STATUSES } from '@ab/catalog';
 import { describe, expect, it } from 'vitest';
-import { BROADCAST_OUTCOMES, broadcastOutcomeOf, isBroadcastRow, PEOPLE_STATES } from '..';
+import {
+  BROADCAST_OUTCOMES,
+  broadcastOutcomeOf,
+  isBroadcastRow,
+  PEOPLE_STATES,
+  STOP_REASONS,
+} from '..';
 
 const sent = (status: (typeof MESSAGE_STATUSES)[number], over = {}) =>
   broadcastOutcomeOf({
@@ -48,6 +54,12 @@ describe('the outcome of a campaign person (rule 13)', () => {
     const message = { status: 'sent' as const, error_code: null, attempts: 1 };
     expect(broadcastOutcomeOf({ state: 'stopped', message })).toBe('stopped');
     expect(broadcastOutcomeOf({ state: 'left_out', message: null })).toBe('left_out');
+  });
+});
+
+describe('the stop reasons', () => {
+  it('know a person who left the audience after the start', () => {
+    expect(STOP_REASONS).toContain('left_audience');
   });
 });
 

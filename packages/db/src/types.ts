@@ -1519,6 +1519,138 @@ export type Database = {
           },
         ];
       };
+      crm_broadcast_people: {
+        Row: {
+          broadcast_id: string;
+          channel: Database['public']['Enums']['conversation_channel'];
+          contact_id: string;
+          created_at: string;
+          external_id: string;
+          id: string;
+          message_id: string | null;
+          params: Json;
+          reason: string | null;
+          replied_at: string | null;
+          state: string;
+          try_no: number;
+        };
+        Insert: {
+          broadcast_id: string;
+          channel?: Database['public']['Enums']['conversation_channel'];
+          contact_id: string;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+          message_id?: string | null;
+          params?: Json;
+          reason?: string | null;
+          replied_at?: string | null;
+          state: string;
+          try_no?: number;
+        };
+        Update: {
+          broadcast_id?: string;
+          channel?: Database['public']['Enums']['conversation_channel'];
+          contact_id?: string;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+          message_id?: string | null;
+          params?: Json;
+          reason?: string | null;
+          replied_at?: string | null;
+          state?: string;
+          try_no?: number;
+        };
+        Relationships: [];
+      };
+      crm_broadcasts: {
+        Row: {
+          audience: Json | null;
+          copy_of: string | null;
+          created_at: string;
+          created_by: string | null;
+          day_cap: number;
+          finished_at: string | null;
+          held_reason: string | null;
+          id: string;
+          imported: boolean;
+          last_test_at: string | null;
+          left_out: Json;
+          name: string;
+          params: Json;
+          people_total: number | null;
+          per_minute: number;
+          run_since: string | null;
+          sender_key: string | null;
+          started_at: string | null;
+          started_by: string | null;
+          starts_at: string | null;
+          state: string;
+          template_key: string | null;
+          tests_sent: number;
+          updated_at: string;
+          version: number;
+          wait_reason: string | null;
+        };
+        Insert: {
+          audience?: Json | null;
+          copy_of?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          day_cap?: number;
+          finished_at?: string | null;
+          held_reason?: string | null;
+          id?: string;
+          imported?: boolean;
+          last_test_at?: string | null;
+          left_out?: Json;
+          name?: string;
+          params?: Json;
+          people_total?: number | null;
+          per_minute?: number;
+          run_since?: string | null;
+          sender_key?: string | null;
+          started_at?: string | null;
+          started_by?: string | null;
+          starts_at?: string | null;
+          state?: string;
+          template_key?: string | null;
+          tests_sent?: number;
+          updated_at?: string;
+          version?: number;
+          wait_reason?: string | null;
+        };
+        Update: {
+          audience?: Json | null;
+          copy_of?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          day_cap?: number;
+          finished_at?: string | null;
+          held_reason?: string | null;
+          id?: string;
+          imported?: boolean;
+          last_test_at?: string | null;
+          left_out?: Json;
+          name?: string;
+          params?: Json;
+          people_total?: number | null;
+          per_minute?: number;
+          run_since?: string | null;
+          sender_key?: string | null;
+          started_at?: string | null;
+          started_by?: string | null;
+          starts_at?: string | null;
+          state?: string;
+          template_key?: string | null;
+          tests_sent?: number;
+          updated_at?: string;
+          version?: number;
+          wait_reason?: string | null;
+        };
+        Relationships: [];
+      };
       crm_inbound_queue: {
         Row: {
           attempts: number;
@@ -6723,6 +6855,7 @@ export type Database = {
           is_default: boolean;
           label: string;
           meta_app_id: string | null;
+          meta_daily_limit: number | null;
           page_id: string | null;
           phone_number_id: string;
           provider: string;
@@ -6752,6 +6885,7 @@ export type Database = {
           is_default?: boolean;
           label: string;
           meta_app_id?: string | null;
+          meta_daily_limit?: number | null;
           page_id?: string | null;
           phone_number_id: string;
           provider?: string;
@@ -6781,6 +6915,7 @@ export type Database = {
           is_default?: boolean;
           label?: string;
           meta_app_id?: string | null;
+          meta_daily_limit?: number | null;
           page_id?: string | null;
           phone_number_id?: string;
           provider?: string;
@@ -8036,6 +8171,52 @@ export type Database = {
         Args: { p_contact_ids: string[] };
         Returns: { contact_id: string; external_id: string | null }[];
       };
+      crm_broadcast_audience: {
+        Args: { p_include: Json; p_only?: string[]; p_rules: Json };
+        Returns: { contact_id: string; external_id: string | null; reason: string | null }[];
+      };
+      crm_broadcast_counts: {
+        Args: { p_ids: string[]; p_viewer: string };
+        Returns: { broadcast_id: string; n: number; outcome: string }[];
+      };
+      crm_broadcast_may: { Args: { p_viewer: string }; Returns: boolean };
+      crm_broadcast_move: {
+        Args: {
+          p_actor: string | null;
+          p_from: string;
+          p_id: string;
+          p_seen: Json;
+          p_to: string;
+          p_version: number;
+        };
+        Returns: Json;
+      };
+      crm_broadcast_people_page: {
+        Args: {
+          p_after: string | null;
+          p_id: string;
+          p_limit: number;
+          p_outcome: string | null;
+          p_viewer: string;
+        };
+        Returns: {
+          contact_id: string;
+          error_code: string | null;
+          id: string;
+          name: string | null;
+          outcome: string;
+          reason: string | null;
+          replied_at: string | null;
+          sent_at: string | null;
+        }[];
+      };
+      crm_broadcast_preview: { Args: { p_id: string; p_viewer: string }; Returns: Json };
+      crm_broadcast_room: { Args: { p_number: string; p_zone: string }; Returns: number };
+      crm_broadcast_sees: { Args: { p_viewer: string }; Returns: boolean };
+      crm_broadcast_slice: { Args: { p: Json }; Returns: Json };
+      crm_broadcast_test: { Args: { p_id: string; p_viewer: string }; Returns: Json };
+      crm_broadcasts_pause_all: { Args: { p_reason: string }; Returns: number };
+      crm_safe_zone: { Args: { p_zone: string | null }; Returns: string };
       messages_reaction_backfill: { Args: never; Returns: number };
       teacher_unread: {
         Args: { p_phones: string[]; p_teacher_id: string };
