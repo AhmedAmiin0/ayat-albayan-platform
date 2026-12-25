@@ -25,8 +25,8 @@ export const staffPaperSchema = z.object({
   size: z.int(),
   added_at: instant,
   /**
-   * A copy of this file is in the weekly Google Drive copy, which never drops a file, so deleting
-   * the paper leaves that copy. Only in the office's answer, absent in the own one.
+   * A copy of this file is in the weekly Google Drive copy, or may be. That copy never drops a file,
+   * so deleting the paper leaves it. Only in the office's answer, absent in the own one.
    */
   backed_up: z.boolean().optional(),
   /**

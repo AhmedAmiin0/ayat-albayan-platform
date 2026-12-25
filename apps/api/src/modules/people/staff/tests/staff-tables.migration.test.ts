@@ -46,6 +46,14 @@ describe('the staff migrations (docs/81-hr.md §6)', () => {
     expect(flat).toContain('grant select, insert on public.staff_opens to service_role;');
   });
 
+  it('marks an archive that took staff papers, and no row that is there already', () => {
+    const { flat } = staffMigration('drive_backup_copies');
+    expect(flat).toContain(
+      'alter table public.drive_backup_archives add column if not exists ' +
+        'with_staff_papers boolean not null default false;',
+    );
+  });
+
   it('makes the bucket private with the limits of the storage rules', () => {
     const { flat } = staffMigration('staff_papers_seed');
     const rule = BUCKET_RULES[BUCKETS.staffPapers];

@@ -25,7 +25,7 @@ const refused = (code: string) => ({ status: 400, body: { code } });
 
 describe('GET /hr/staff/:id/papers', () => {
   it('answers the papers and what is missing, with whether a copy stands', async () => {
-    t.copies.among.mockResolvedValue(new Set([PATH]));
+    t.copies.ofPapers.mockResolvedValue(new Set([PATH]));
     const { status, body } = await t.call({ method: 'GET', url: OF });
     expect(status).toBe(200);
     expect(body.papers).toMatchObject([{ id: ID.paper, state: 'valid', backed_up: true }]);
@@ -33,7 +33,7 @@ describe('GET /hr/staff/:id/papers', () => {
       { key: 'contract', missing: true },
       { key: 'identity', missing: false },
     ]);
-    expect(t.copies.among).toHaveBeenCalledTimes(1);
+    expect(t.copies.ofPapers).toHaveBeenCalledTimes(1);
   });
 
   it('opens to whoever holds staff.papers without staff.read', async () => {

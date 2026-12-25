@@ -1,3 +1,4 @@
+import { BUCKETS } from '@/common/storage/storage.paths';
 import { classify, errorText } from '@/modules/platform/google-sync';
 import type { PartPlan } from '@/modules/platform/drive-backup/plan/archive.types';
 import { archiveName, archiveProps } from '@/modules/platform/drive-backup/plan/labels';
@@ -32,7 +33,8 @@ async function upload(
   const { deps, folderId, now } = ctx;
   const { plan, objects } = part;
   const name = archiveName(plan);
-  const id = await deps.store.start({ folderId, ...plan, name });
+  const withStaffPapers = deps.buckets.includes(BUCKETS.staffPapers);
+  const id = await deps.store.start({ folderId, ...plan, name, withStaffPapers });
   at.id = id;
   const appProperties = { ...archiveProps(plan), ab_row: id };
   const target = { name, parentId: folderId, appProperties };

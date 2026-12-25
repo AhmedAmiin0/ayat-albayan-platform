@@ -16,7 +16,7 @@ describe('StaffPapersView: whether a copy stands on Google Drive', () => {
       paperRow({ path: `minio:${PATH}` }),
       paperRow({ id: ID.foreign, path: second }),
     ]);
-    copies.among.mockResolvedValue(new Set([PATH]));
+    copies.ofPapers.mockResolvedValue(new Set([PATH]));
     const { papers: shown } = await view.office(person());
     expect(shown.map(({ id, backed_up }) => [id, backed_up])).toEqual([
       [ID.paper, true],
@@ -24,13 +24,12 @@ describe('StaffPapersView: whether a copy stands on Google Drive', () => {
     ]);
     const { created_at: added_at } = paperRow();
     const files = [PATH, second].map((key) => ({ key, added_at }));
-    const asked = { bucket: 'staff-papers', files };
-    expect(copies.among).toHaveBeenCalledExactlyOnceWith(asked);
+    expect(copies.ofPapers).toHaveBeenCalledExactlyOnceWith(files);
   });
 
   it('says it of one paper too', async () => {
     papers.one.mockResolvedValue(paperRow());
-    copies.among.mockResolvedValue(new Set([PATH]));
+    copies.ofPapers.mockResolvedValue(new Set([PATH]));
     expect(await view.officeOne(REF)).toMatchObject({ id: ID.paper, backed_up: true });
   });
 
@@ -40,7 +39,7 @@ describe('StaffPapersView: whether a copy stands on Google Drive', () => {
     const own = [...(await view.own(person())).papers, await view.ownOne(REF)];
     expect(own).toHaveLength(2);
     for (const paper of own) expect(paper).not.toHaveProperty('backed_up');
-    expect(copies.among).not.toHaveBeenCalled();
+    expect(copies.ofPapers).not.toHaveBeenCalled();
   });
 });
 

@@ -12591,7 +12591,7 @@
       },
       "deleteDialog": {
         "gone": "The paper is deleted for good.",
-        "copyStays": "The paper is deleted from the platform. A copy of it stays on Google Drive."
+        "copyStays": "The paper is deleted from the platform. A copy of it may stay on Google Drive."
       },
       "reminder": {
         "title": "Papers ending",

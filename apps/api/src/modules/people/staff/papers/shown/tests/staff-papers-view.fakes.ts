@@ -25,7 +25,7 @@ export function papersView() {
     all: vi.fn<StaffKindsRepo['all']>(async () => [contractKind, identity, residence].map(ruleOf)),
   };
   const clock = { read: vi.fn<StaffClock['read']>(async () => NOW) };
-  const copies = { among: vi.fn<DriveBackupCopies['among']>(async () => new Set()) };
+  const copies = { ofPapers: vi.fn<DriveBackupCopies['ofPapers']>(async () => new Set()) };
   const view = new StaffPapersView(
     papers as unknown as StaffPapersRepo,
     kinds as unknown as StaffKindsRepo,

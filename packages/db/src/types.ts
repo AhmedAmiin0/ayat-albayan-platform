@@ -1696,6 +1696,7 @@ export type Database = {
           skipped: number;
           started_at: string;
           status: string;
+          with_staff_papers: boolean;
         };
         Insert: {
           bytes_compressed?: number;
@@ -1712,6 +1713,7 @@ export type Database = {
           skipped?: number;
           started_at?: string;
           status?: string;
+          with_staff_papers?: boolean;
         };
         Update: {
           bytes_compressed?: number;
@@ -1728,6 +1730,7 @@ export type Database = {
           skipped?: number;
           started_at?: string;
           status?: string;
+          with_staff_papers?: boolean;
         };
         Relationships: [];
       };

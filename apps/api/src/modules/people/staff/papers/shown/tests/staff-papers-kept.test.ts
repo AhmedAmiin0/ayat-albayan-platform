@@ -38,12 +38,11 @@ describe('StaffPapersView: papers past their keep time', () => {
   });
 
   it('asks once for the copies of all of them', async () => {
-    copies.among.mockResolvedValue(new Set([OLD_PATH]));
+    copies.ofPapers.mockResolvedValue(new Set([OLD_PATH]));
     const { replaced } = await view.office(PAST);
     expect(replaced).toMatchObject([{ backed_up: true }]);
-    const [ask] = copies.among.mock.calls.flat();
-    expect(copies.among).toHaveBeenCalledOnce();
-    expect(ask?.files.map(({ key }) => key)).toEqual([PATH, OLD_PATH]);
+    const files = [PATH, OLD_PATH].map((key) => ({ key, added_at: expect.any(String) }));
+    expect(copies.ofPapers).toHaveBeenCalledExactlyOnceWith(files);
   });
 
   it('says nothing of it on the last day they are kept', async () => {
