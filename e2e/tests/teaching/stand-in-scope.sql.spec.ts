@@ -50,6 +50,23 @@ test.describe('who a stand-in may read', () => {
     });
   });
 
+  test('a stand-in lesson the family cancelled gives no student, before its hour or after', async () => {
+    await rolledBack(async (tx) => {
+      await partOn(tx, true);
+      const { standIn, give, has } = await scopeWorld(tx);
+      const cancel = (lesson: string) =>
+        tx`update public.lessons set status = 'excused' where id = ${lesson}`;
+      for (const at of [BASE, Date.now() - DAY]) {
+        const lesson = await give(at);
+        expect(await has(standIn)).toBe(true);
+        await cancel(lesson);
+        expect(await has(standIn)).toBe(false);
+      }
+      await cancel(await give(BASE + DAY, null));
+      expect(await has(standIn)).toBe(true);
+    });
+  });
+
   test('a lesson of their own keeps the student and the phones, as before', async () => {
     await rolledBack(async (tx) => {
       await partOn(tx, true);
