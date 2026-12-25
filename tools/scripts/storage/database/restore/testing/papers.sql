@@ -8,3 +8,6 @@ where w.kind = 'report.paper' and w.state = 'open';
 table papers;
 update public.lesson_reports set pdf_status = 'pending' where pdf_status = 'failed';
 table papers;
+
+-- Heavy work of a kind that no list names must have ended before a worker comes.
+select state, code from public.work_items where kind = 'invented.call';

@@ -109,11 +109,11 @@ check_names() {
     fail "the names that were handed over are not those of the saved keys"
 }
 
-# After sending.sh: the report that waited, then also the one that had failed. A quiet report tells
-# nobody.
+# After sending.sh: the report that waited, then also the one that had failed (a quiet report tells
+# nobody), and the work of a kind that no list names.
 check_papers() {
-  [ "$(ask -f "$here/papers.sql" | tr '\n' ' ')" = '1|1 2|2 ' ] ||
-    fail "a report of the copy is lost, asked twice, or would tell its family again"
+  [ "$(ask -f "$here/papers.sql" | tr '\n' ' ')" = '1|1 2|2 stopped|restored ' ] ||
+    fail "a report is lost, asked twice or would tell its family again, or other work would go on"
 }
 
 # Twice: the first makes the keys, the second meets them and must change nothing.

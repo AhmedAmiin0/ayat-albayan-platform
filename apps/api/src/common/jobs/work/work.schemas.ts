@@ -9,6 +9,13 @@ export type WorkLane = z.infer<typeof workLane>;
 export const workKind = z.enum(['report.paper']);
 export type WorkKind = z.infer<typeof workKind>;
 
+/**
+ * `outside`: a turn can itself reach a person or another company. `inside`: all it does is written
+ * to our own rows and files, where the switches of sending still hold it.
+ */
+export const workReach = z.enum(['outside', 'inside']);
+export type WorkReach = z.infer<typeof workReach>;
+
 /** Each name has a factory in work-delivery.registry.ts. */
 export const workDeliveryName = z.enum(['table']);
 export type WorkDeliveryName = z.infer<typeof workDeliveryName>;

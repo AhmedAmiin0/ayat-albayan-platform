@@ -114,6 +114,18 @@ begin
   end if;
 end $$;
 
+-- Heavy work that can itself reach a person or another company is stopped for good: the old
+-- platform may have done it since. Only the kinds named here go on; they write to our own rows and
+-- files alone (reaches: 'inside' in their x.work.ts). A new kind is stopped until it is named.
+do $$
+begin
+  if to_regclass('public.work_items') is not null then
+    update public.work_items
+       set state = 'stopped', code = 'restored', token = null, ended_at = now()
+     where state = 'open' and kind <> all (array['report.paper']);
+  end if;
+end $$;
+
 commit;
 
 select kind, count(*) from restore_ops.sending_before group by kind order by kind;

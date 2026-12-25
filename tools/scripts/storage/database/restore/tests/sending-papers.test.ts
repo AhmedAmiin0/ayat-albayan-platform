@@ -34,5 +34,5 @@ test('a copy from before the column has nothing to make quiet, and stops neither
 test('the check counts a report that would still tell its family as something that goes out', () => {
   const check = sqlOf('sending-check');
   assert.ok(check.includes(`count(*) as loud from public.lesson_reports where ${WAITS}`));
-  assert.match(check, /select 'ready', .*\+ :loud;/);
+  assert.match(check, /select 'ready', .*\+ :loud\b/);
 });

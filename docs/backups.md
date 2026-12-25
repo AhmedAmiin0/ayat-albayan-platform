@@ -747,7 +747,10 @@ admin makes it again. No message goes to the family in either case: most likely 
 sent it since. Such a report does not show in the family portal by itself, because it was never sent
 from here; staff see it.
 
-What waited in the copy stays held. Most of it was sent long ago. This shows how much there is of
+Other heavy work that waited in the copy and can itself reach somebody is not held but ended
+(`stopped`, code `restored`): asking for it again is a decision of the academy.
+
+What else waited in the copy stays held. Most of it was sent long ago. This shows how much there is of
 each kind, for example `message|report_ready|12`:
 
 ```sh

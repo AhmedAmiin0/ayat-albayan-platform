@@ -1,11 +1,20 @@
 import type { z } from 'zod';
-import type { WorkCleaned, WorkEnd, WorkHealth, WorkItem, WorkLane } from './work.schemas';
+import type {
+  WorkCleaned,
+  WorkEnd,
+  WorkHealth,
+  WorkItem,
+  WorkLane,
+  WorkReach,
+} from './work.schemas';
 
 /** One kind of heavy work: written once beside its module (x.work.ts) with defineWork. */
 export interface WorkSpec<P extends z.ZodObject = z.ZodObject> {
   /** «report.paper»; the SQL that enqueues it writes the same text. */
   readonly kind: string;
   readonly lane: WorkLane;
+  /** A restored copy goes on with `inside` alone: those kinds are named in sending-off.sql. */
+  readonly reaches: WorkReach;
   /** A strict object of ids, numbers and closed lists. A new shape is a new kind. */
   readonly payload: P;
   /** Two items of one subject never run together, and a newer one replaces a waiting one. */
