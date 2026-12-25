@@ -18,7 +18,10 @@ afterEach(() => localStorage.removeItem(CLOCK_STORAGE_KEY));
 describe('StudentLessonPanel: «تفتح الساعة …» on the web', () => {
   it('the waiting line and the refusal read 12 h even with a saved 24 h choice', () => {
     localStorage.setItem(CLOCK_STORAGE_KEY, '24');
-    const props = { firstName: 'سلمى', pending: false, error: refused, onJoin: () => undefined };
+    const props = {
+      ...{ firstName: 'سلمى', keptName: '', pending: false },
+      ...{ error: refused, onJoin: () => undefined },
+    };
     render(<StudentLessonPanel lesson={lesson} now={new Date('2026-10-03T15:00:00.000Z')} {...props} />);
     expect(screen.getByRole('alert').textContent).toBe(opensAtText(OPENS, '12'));
     expect(document.body.textContent).toContain(opensAtText(OPENS, '12'));

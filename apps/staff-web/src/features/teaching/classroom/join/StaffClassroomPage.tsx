@@ -13,7 +13,7 @@ import {
   opensAtOf,
   opensAtText,
 } from '@ab/web-kit';
-import { ClassroomRoom, RoomClosing, staffEndedRoom } from '@ab/web-kit/room';
+import { ClassroomRoom, RoomClosing, staffEndedRoom, useWarmRoomEngine } from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
@@ -78,6 +78,7 @@ function lessonProblem(error: unknown, cycle: ClockCycle): string {
 
 /** /classroom/:lessonId for admin, the lesson's teacher and the assigned assistant; /meeting/:id with `join`. */
 export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, problem }: Props) {
+  useWarmRoomEngine();
   const { cycle } = useClock();
   const problemOf = problem ?? ((e: unknown) => lessonProblem(e, cycle));
   const [attempt, setAttempt] = useState(0);
