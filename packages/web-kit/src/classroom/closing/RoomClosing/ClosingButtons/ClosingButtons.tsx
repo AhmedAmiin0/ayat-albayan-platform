@@ -4,13 +4,13 @@ import { RoomIcon } from '@ab/web-kit/classroom/room/components/room-icons';
 import type { ClosingButtonsProps } from './ClosingButtons.types';
 
 /** Rejoin while it can work, over back, which leads when alone. */
-export function ClosingButtons({ again, onBack, busy }: ClosingButtonsProps) {
+export function ClosingButtons({ again, words, onBack, busy }: ClosingButtonsProps) {
   return (
     <div className="grid w-full gap-2.5">
       {again && (
         <Button type="button" size="lg" disabled={busy} onClick={again}>
           <RoomIcon name="cam" />
-          {busy ? t.portal.joining : t.classroom.rejoin}
+          {busy ? t.portal.joining : words}
         </Button>
       )}
       {onBack && (

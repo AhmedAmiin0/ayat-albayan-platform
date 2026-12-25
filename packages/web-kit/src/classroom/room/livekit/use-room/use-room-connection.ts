@@ -13,14 +13,15 @@ import type { ConnectionInput, RoomConnection, SeenSnapshot } from './use-room.t
 const idle = () => undefined;
 
 /** One client per attempt, with the join's token (the API mints it for minutes or hours). */
-export function useRoomConnection({ join, make, media, wire }: ConnectionInput): RoomConnection {
+export function useRoomConnection(input: ConnectionInput): RoomConnection {
+  const { join, make, media, wire, side = 'staff' } = input;
   const chosen = media !== undefined;
   const { mic, cam, micId, camId } = media ?? BOTH_ON;
   const client = useRef<RoomClient | null>(null);
   const stopWatch = useRef<() => void>(idle);
   const [seen, setSeen] = useState<SeenSnapshot>({ attempt: 0, snap: EMPTY_SNAPSHOT });
   const [notes, setNotes] = useState<string[]>([]);
-  const { attempt, failure, reload, fail } = useJoinRun({ join, client });
+  const { attempt, failure, reload, fail } = useJoinRun({ join, client, side });
   const hookUp = useEffectEvent(wire);
   const failed = useEffectEvent(fail);
 

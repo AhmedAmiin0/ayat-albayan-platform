@@ -1,3 +1,4 @@
+import type { AppSide } from '@ab/catalog';
 import type { RoomJoinResult } from '@ab/schedule';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type {
@@ -11,6 +12,13 @@ import type {
   RoomSender,
   RoomSnapshot,
 } from '@ab/web-kit/classroom/room/components/room-types';
+
+export interface RoomOptions {
+  /** The device check's choice; none: the client's default, both on. */
+  media?: MediaChoice | undefined;
+  /** Whose app this is (staff by default): a failed join is worded for it. */
+  side?: AppSide;
+}
 
 export interface RoomController {
   snap: RoomSnapshot;
@@ -55,11 +63,9 @@ export interface ConnectWatch {
   onFault: (fault: JoinFault) => void;
 }
 
-export interface ConnectionInput {
+export interface ConnectionInput extends RoomOptions {
   join: RoomJoinResult;
   make: () => RoomClient;
-  /** The device check's choice; none: the client's default, both on. */
-  media: MediaChoice | undefined;
   /** Hooks a new client up to the room's listeners; returns the unhook. */
   wire: (client: RoomClient) => () => void;
 }
@@ -77,6 +83,7 @@ export interface RoomConnection {
 
 export interface JoinRunInput {
   join: RoomJoinResult;
+  side: AppSide;
   client: RefObject<RoomClient | null>;
 }
 

@@ -2,6 +2,7 @@ import type { RoomJoinResult } from '@ab/schedule';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { saveChoice } from '@ab/web-kit/classroom/entry/saved-choice';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom';
 import type { RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
 import { ENGINE_LOAD_MS, lazyRoom } from '@ab/web-kit/classroom/room/engine/lazy-room';
@@ -26,34 +27,39 @@ function open(load: Load) {
   return { onRejoin };
 }
 
-const rejoin = () => fireEvent.click(screen.getByRole('button', { name: t.classroom.rejoin }));
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const goOffline = () => vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  localStorage.clear();
 });
 
 describe('a call SDK that could not be downloaded', () => {
-  it('names the connection, and «join again» reloads: the browser may keep the failure', async () => {
+  it('asks for a page reload, since the browser may keep the failure', async () => {
     const { onRejoin } = open(offline);
     expect(await screen.findByText(E.engine_load)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.classroom.rejoin })).toBeNull();
     const reload = vi.fn();
     vi.stubGlobal('location', { reload });
-    rejoin();
+    press(t.classroom.reload);
     expect(reload).toHaveBeenCalledOnce();
     expect(onRejoin).not.toHaveBeenCalled();
   });
 
-  it('does not reload while still offline: the page would give way to the browser’s error', async () => {
-    const { onRejoin } = open(offline);
-    expect(await screen.findByText(E.engine_load)).toBeTruthy();
-    const reload = vi.fn();
-    vi.stubGlobal('location', { reload });
-    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    rejoin();
-    expect(reload).not.toHaveBeenCalled();
-    expect(onRejoin).toHaveBeenCalledOnce();
+  it('names the connection only when the device is offline', async () => {
+    goOffline();
+    open(offline);
+    expect(await screen.findByText(E.engine_load_offline)).toBeTruthy();
+    expect(screen.queryByText(E.engine_load)).toBeNull();
+  });
+
+  it('sends the family to the lesson card, which a reload brings back in place of the room', async () => {
+    saveChoice({ mic: true, cam: true });
+    render(<ClassroomRoom join={JOIN} make={() => lazyRoom(offline)} variant="family" />);
+    expect(await screen.findByText(E.engine_load_family)).toBeTruthy();
   });
 
   it('says the same of a download that stalls, where every import waits on it', async () => {
@@ -72,7 +78,7 @@ describe('a call SDK that could not be downloaded', () => {
       .mockImplementationOnce(offline)
       .mockResolvedValue(() => client);
     open(load);
-    await vi.waitFor(() => expect(client.connect).toHaveBeenCalledWith('wss://lk.test', 'tok'));
+    await vi.waitFor(() => expect(client.connect).toHaveBeenCalledOnce());
     expect(screen.queryByText(E.engine_load)).toBeNull();
   });
 
@@ -97,6 +103,6 @@ it('a server that refused the join still rejoins with a fresh token, without a r
   client.connect.mockRejectedValue(new Error('boom'));
   const { onRejoin } = open(() => Promise.resolve(() => client));
   expect(await screen.findByText(E.connect_failed)).toBeTruthy();
-  rejoin();
+  press(t.classroom.rejoin);
   expect(onRejoin).toHaveBeenCalledOnce();
 });

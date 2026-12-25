@@ -19,6 +19,7 @@ import type { BookRoomOptions } from '@ab/web-kit/classroom/room/books/room/room
 import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 import type { VideoRoomOptions } from '@ab/web-kit/classroom/room/video/room-video.types';
 import { useForgetEndedMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-forget-ended-mushaf';
+import { reloadOr } from './classroom-room.helpers';
 
 export interface ClassroomRoomProps {
   join: RoomJoinResult;
@@ -51,13 +52,9 @@ interface CallProps extends ClassroomRoomProps {
   media: MediaChoice | undefined;
 }
 
-/** Offline, a reload would swap the app for the browser's error page. */
-const reloadOr = (rejoin?: () => void) => () =>
-  navigator.onLine ? window.location.reload() : rejoin?.();
-
 /** Connected (or connecting) with the chosen devices, until a closing screen takes over. */
 function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoin }: CallProps) {
-  const room = useRoom(join, make, media);
+  const room = useRoom(join, make, { media, side: kit.variant });
   const { status } = room.snap;
   useForgetEndedMushaf({ status, room: join.room, options: kit.mushaf, books: kit.books });
   const endedForAll = rejoin?.endedForAll ?? false;
@@ -69,6 +66,7 @@ function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoi
       variant={kit.variant}
       failure={kind === 'failed' ? room.failure : null}
       context={kit.context}
+      reload={room.reload}
       onRejoin={room.reload ? reloadOr(onRejoin) : onRejoin}
       onBack={onBack}
       rejoin={rejoin}

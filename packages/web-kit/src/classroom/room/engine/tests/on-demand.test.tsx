@@ -6,31 +6,10 @@ import { ClassroomRoom } from '@ab/web-kit/room';
 
 const sdk = vi.hoisted(() => ({ loads: 0, connect: vi.fn(() => Promise.resolve()) }));
 
-vi.mock('livekit-client', () => {
+vi.mock('livekit-client', async () => {
   sdk.loads += 1;
-  class Room {
-    localParticipant = {
-      identity: 'me',
-      isLocal: true,
-      trackPublications: new Map(),
-      setMicrophoneEnabled: () => Promise.resolve(),
-      setCameraEnabled: () => Promise.resolve(),
-      publishData: () => Promise.resolve(),
-    };
-    remoteParticipants = new Map();
-    canPlaybackAudio = true;
-    connect = sdk.connect;
-    startAudio = () => Promise.resolve();
-    disconnect = vi.fn();
-    on() {
-      return this;
-    }
-    off() {
-      return this;
-    }
-  }
-  const RoomEvent = new Proxy({}, { get: (_t, k) => String(k) });
-  return { Room, RoomEvent, DisconnectReason: {}, Track: { Source: {} } };
+  const { livekitClient } = await import('./livekit-client.fixture');
+  return livekitClient(sdk.connect);
 });
 
 const JOIN: RoomJoinResult = {

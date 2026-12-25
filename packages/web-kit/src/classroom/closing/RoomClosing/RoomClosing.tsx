@@ -7,7 +7,7 @@ import type { RoomClosingProps } from './RoomClosing.types';
 import { closingView } from './room-closing.helpers';
 
 export function RoomClosing(props: RoomClosingProps) {
-  const { icon, again, busy, ended } = closingView(props);
+  const { icon, again, words, busy, ended } = closingView(props);
   return (
     <main className="flex min-h-dvh flex-col bg-page">
       {props.context && <ContextHeader context={props.context} />}
@@ -25,7 +25,7 @@ export function RoomClosing(props: RoomClosingProps) {
         ) : (
           <>
             <ClosingText {...props} />
-            <ClosingButtons again={again} onBack={props.onBack} busy={busy} />
+            <ClosingButtons again={again} words={words} onBack={props.onBack} busy={busy} />
           </>
         )}
       </div>

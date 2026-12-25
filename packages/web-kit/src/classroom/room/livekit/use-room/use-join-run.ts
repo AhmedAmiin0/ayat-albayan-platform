@@ -10,7 +10,7 @@ const joining = (attempt: number) => ({ attempt, failure: null, reload: false })
  * A failed first attempt is retried once at once; the next failure shows the failed screen,
  * retried once more when the page comes back.
  */
-export function useJoinRun({ join, client }: JoinRunInput): JoinRun {
+export function useJoinRun({ join, client, side }: JoinRunInput): JoinRun {
   const [run, setRun] = useState<Omit<JoinRun, 'fail'>>(joining(0));
   const fail = (fault: JoinFault) => {
     const reason = faultReason(fault);
@@ -20,7 +20,7 @@ export function useJoinRun({ join, client }: JoinRunInput): JoinRun {
       client.current?.disconnect();
       setRun({
         attempt: run.attempt,
-        failure: faultText(join.url, fault),
+        failure: faultText({ url: join.url, side }, fault),
         reload: needsReload(fault),
       });
       return;

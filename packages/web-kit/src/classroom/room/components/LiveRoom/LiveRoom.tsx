@@ -3,15 +3,15 @@ import { ControlBar, type ChatControl } from '@ab/web-kit/classroom/room/compone
 import { STAFF_KIT, type RoomKit } from '@ab/web-kit/classroom/flow/room-kit';
 import { RoomMain } from '@ab/web-kit/classroom/flow/RoomMain';
 import { RoomOverlays } from '@ab/web-kit/classroom/flow/RoomOverlays';
-import { isAlone, roomLayout } from '@ab/web-kit/classroom/flow/spotlight';
+import { roomLayout } from '@ab/web-kit/classroom/flow/spotlight';
 import { useRoomTools } from '@ab/web-kit/classroom/flow/use-room-tools';
 import { useRoomUi, type RoomPanelName, type RoomUi } from '@ab/web-kit/classroom/flow/use-room-ui';
 import { PeopleList } from '@ab/web-kit/classroom/panel/PeopleList';
 import { RoomPanel, type PanelTab } from '@ab/web-kit/classroom/panel/RoomPanel';
 import { RoomTop } from '@ab/web-kit/classroom/room/components/RoomTop';
-import type { RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { SharedStage } from '@ab/web-kit/classroom/room/mushaf/room/SharedStage';
+import { waitingOf } from './live-room.helpers';
 
 interface Props {
   room: RoomController;
@@ -30,12 +30,6 @@ const chatControl = (kit: RoomKit, ui: RoomUi): ChatControl | undefined =>
   kit.chat
     ? { unread: kit.chat.unread, on: ui.panel === 'chat', open: () => ui.toggle('chat') }
     : undefined;
-
-const waitingOf = ({ features, context }: RoomKit, { status, tiles }: RoomSnapshot) => ({
-  on: features.waitStage && isAlone(tiles),
-  joining: status === 'connecting',
-  note: context?.waiting,
-});
 
 /** A trial lesson's room has no text chat (join.chat false). */
 export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {

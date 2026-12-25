@@ -3,7 +3,7 @@ import type { LoadRoomEngine } from './engine.types';
 import { lazyRoom } from './lazy-room';
 
 // The only import of the LiveKit room: a static one would put its SDK in every page that shows a
-// join button (docs/35).
+// join button (docs/51 §2).
 const loadLivekit: LoadRoomEngine = async () => {
   const { createLivekitRoom } = await import('@ab/web-kit/classroom/room/livekit/livekit-room');
   return createLivekitRoom;
