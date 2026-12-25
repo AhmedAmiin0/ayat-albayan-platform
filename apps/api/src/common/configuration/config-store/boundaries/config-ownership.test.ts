@@ -25,7 +25,7 @@ describe('config ownership (decided in code)', () => {
   });
 
   it('description permission per owner (exhaustive map)', () => {
-    expect(Object.keys(OWNER_MAY_DESCRIBE).sort()).toEqual(['communications', 'crm_sections', 'google_sync', 'messages_gate', 'notifications', 'teacher_chat']);
+    expect(Object.keys(OWNER_MAY_DESCRIBE).sort()).toEqual(['communications', 'crm_answers', 'crm_sections', 'google_sync', 'messages_gate', 'notifications', 'teacher_chat']);
     const editor = user('sales', ['settings.write']);
     const numbers = user('sales', ['settings.write', 'numbers.manage']);
     const admin = user('admin', ['settings.write', 'numbers.manage']);
@@ -35,6 +35,8 @@ describe('config ownership (decided in code)', () => {
     expect([mayDescribe(editor, 'teacher_chat_number_id'), mayDescribe(user('sales', []), 'teacher_chat_number_id')]).toEqual([true, false]);
     const rules = user('sales', ['settings.write', 'notifications.manage']);
     expect([mayDescribe(editor, 'follow_up_hours'), mayDescribe(rules, 'follow_up_hours')]).toEqual([false, true]);
+    const answers = user('sales', ['settings.write', 'ai.manage']);
+    expect([mayDescribe(editor, 'crm_answers_tone'), mayDescribe(answers, 'crm_answers_tone')]).toEqual([false, true]);
   });
 
   it('Google rows are viewable by base admins only', () => {

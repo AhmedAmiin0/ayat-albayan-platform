@@ -26,7 +26,13 @@ const fromAnswer = (
     )
   )
     return over('unchecked_claim', r);
-  const shown: AnswerOutcome = { state: 'shown', text, sources: used, ...r };
+  const shown: AnswerOutcome = {
+    state: 'shown',
+    text,
+    sources: used,
+    tokensIn: r.tokensIn,
+    tokensOut: r.tokensOut,
+  };
   return shown;
 };
 
