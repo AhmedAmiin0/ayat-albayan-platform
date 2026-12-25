@@ -1,4 +1,4 @@
-import type { SubscriptionView } from '@ab/money';
+import type { PaymentView, SubscriptionView } from '@ab/money';
 import type { ReadState } from '@/payments/lib/read-state';
 
 export interface StudentPaymentProps {
@@ -17,6 +17,8 @@ export interface StudentPaymentView {
   sub: SubscriptionView | null;
   packages: SubscriptionView[];
   hold: (subscriptionId: string) => void;
+  /** The payment whose answer was lost, once the balance counts it. */
+  before: Pick<PaymentView, 'amount' | 'currency'> | undefined;
   read: ReadState;
   /** Why nothing could be read, when the reason is known. */
   reason: string | undefined;

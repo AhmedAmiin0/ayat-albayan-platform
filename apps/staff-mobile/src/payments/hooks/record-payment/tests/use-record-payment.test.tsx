@@ -46,7 +46,7 @@ function setup() {
   client.setQueryData(otherKey, page([]));
   client.setQueryData(balanceKey, balanceOf(sub));
   const wrapper = queryWrapper(client);
-  const open = () => renderHook(() => useRecordPayment({ studentId: 's1', sub }), { wrapper });
+  const open = () => renderHook(() => useRecordPayment({ studentId: 's1', sub, typed: null }), { wrapper });
   return { client, open };
 }
 const ids = (data: unknown) =>

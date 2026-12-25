@@ -61,7 +61,8 @@ export function usePaidAtOnce(
     // Not awaited: the form closes as soon as the API answers; the pending row stands until then.
     onSettled: () => {
       void client.invalidateQueries({ queryKey: paymentKeys.all });
-      void client.invalidateQueries({ queryKey: studentKeys.one(studentId) });
+      // Also with no form open: a read begun before the booking would answer the old sum later.
+      void client.invalidateQueries({ queryKey: studentKeys.one(studentId), refetchType: 'all' });
       // What the package still owes: the packages and receivables lists in the other tab.
       for (const queryKey of [[...pathKey('/subscriptions'), 'list'], pathKey('/receivables')])
         void client.invalidateQueries({ queryKey });

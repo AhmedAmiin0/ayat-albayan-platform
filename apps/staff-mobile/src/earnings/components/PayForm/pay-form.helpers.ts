@@ -1,8 +1,28 @@
 import { round2 } from '@ab/core';
-import { payCeiling, type TeacherEarningView, type TeacherPaymentView } from '@ab/money';
+import {
+  payCeiling,
+  sameEarnings,
+  type TeacherEarningView,
+  type TeacherPaymentView,
+} from '@ab/money';
 import { t } from '@ab/mobile-kit';
 import { egp } from '@/earnings/lib/format';
 import { earningsErrorText } from '@/earnings/lib/earnings-errors';
+import type { PayInput } from '@/earnings/lib/pay-draft';
+
+interface Entered {
+  /** The amount, once another one than the form began with. */
+  typed: number | null;
+  /** The ticked sessions; undefined while none is. */
+  earningIds: readonly string[] | undefined;
+}
+
+/** Whether a payment sent from another form is the one on this form: its sessions and amount. */
+export const isSamePay = (
+  { typed, earningIds }: Entered,
+  sent: Pick<PayInput, 'amount' | 'earningIds'>,
+): boolean =>
+  (typed === null || typed === sent.amount) && sameEarnings(earningIds, sent.earningIds);
 
 interface Owed {
   selected: ReadonlyMap<string, TeacherEarningView>;

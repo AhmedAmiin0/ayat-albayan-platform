@@ -3,6 +3,8 @@ import type { QueryClient } from '@tanstack/react-query';
 import { ApiError, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { paidOf } from '@/core/lib/money/format';
+import { balanceKey } from '@/payments/hooks/queries';
+import { awayAndBack } from '@/payments/testing/away-and-back';
 import {
   button,
   expectEntryKept,
@@ -107,4 +109,20 @@ test('two quick presses are one request', async () => {
     onPress({});
   });
   await expectOneBooking(server, 1);
+});
+
+test('a read begun before the booking answers after it: what is paid is not shown as owed', async () => {
+  const server = paymentServer(mockApi);
+  const first = await openAndEnter(client);
+  await record();
+  const oldRead = server.readsWait(0);
+  await awayAndBack(client, balanceKey('s1'));
+  await first.unmount();
+  await server.answers();
+  server.readsAgain();
+  const opened = openAndEnter(client);
+  await oldRead();
+  await opened;
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  expect(screen.getByText(paidOf(paid(40)))).toBeTruthy();
 });

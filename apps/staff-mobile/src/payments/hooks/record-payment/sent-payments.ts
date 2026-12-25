@@ -6,7 +6,12 @@ import type { SentPayment } from './record-payment.types';
 export const paymentTarget = (subscriptionId: string): string => `payment ${subscriptionId}`;
 
 const paymentVariables = z.object({
-  input: z.object({ subscriptionId: z.string(), student: z.object({ id: z.string() }) }),
+  input: z.object({
+    subscriptionId: z.string(),
+    student: z.object({ id: z.string() }),
+    amount: z.number(),
+    currency: z.string(),
+  }),
   mark: z.object({ target: z.string(), clientRequestId: z.string(), standing: z.number() }),
 });
 
@@ -19,6 +24,8 @@ export function sentPaymentOf({ state }: Pick<Mutation, 'state'>): SentPayment[]
     {
       studentId: input.student.id,
       subscriptionId: input.subscriptionId,
+      amount: input.amount,
+      currency: input.currency,
       clientRequestId: mark.clientRequestId,
       standing: mark.standing,
       status: state.status,

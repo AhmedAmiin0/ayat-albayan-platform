@@ -33,7 +33,7 @@ async function lost({ counted }: { counted: boolean }) {
   client.setQueryData(listKey, page<PaymentView>([]));
   const { result, rerender } = await renderHook(
     ({ paid }: { paid: number }) =>
-      useRecordPayment({ studentId: 's1', sub: subscription({ paid }) }),
+      useRecordPayment({ studentId: 's1', sub: subscription({ paid }), typed: 40 }),
     { initialProps: { paid: 0 }, wrapper: queryWrapper(client) },
   );
   mockApi.onWrite(() => Promise.reject(new TypeError('Network request failed')));

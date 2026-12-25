@@ -1,4 +1,4 @@
-import { countsForMoney, type PaymentView, type SubscriptionView } from '@ab/money';
+import { countsForMoney, parseAmount, type PaymentView, type SubscriptionView } from '@ab/money';
 import { money, t, useNow } from '@ab/mobile-kit';
 import { useState } from 'react';
 import { paymentErrorText } from '@/core/lib/money/payment-errors';
@@ -7,11 +7,14 @@ import { type ReadState, waitsFor } from '@/payments/lib/read-state';
 import { useRecordPayment } from './record-payment';
 import { useCloseFinished } from './use-close-finished';
 
+type Booked = Pick<PaymentView, 'amount' | 'currency'>;
+
 interface PaymentFormOptions {
   studentId: string;
   sub: SubscriptionView;
   read: ReadState;
   onHold: (subscriptionId: string) => void;
+  before: Booked | undefined;
   onDone: () => void;
 }
 
@@ -32,14 +35,23 @@ function problemOf(state: FormState): string | undefined {
   return unread ? t.common.loadFailed : undefined;
 }
 
-const earlierText = ({ amount, currency }: PaymentView): string =>
-  t.payments.bookedEarlier.replace('{amount}', money(amount, currency));
+const bookedText = (text: string, { amount, currency }: Booked): string =>
+  text.replace('{amount}', money(amount, currency));
 
-export function usePaymentForm({ studentId, sub, read, onHold, onDone }: PaymentFormOptions) {
+/** What an earlier try booked, found by this form or before it was opened. */
+function earlierText({ earlier, before }: { earlier?: Booked; before: Booked | undefined }) {
+  if (earlier) return bookedText(t.payments.bookedEarlier, earlier);
+  return before && bookedText(t.payments.bookedBefore, before);
+}
+
+export function usePaymentForm(options: PaymentFormOptions) {
+  const { studentId, sub, read, before, onHold, onDone } = options;
   const now = useNow();
   const [draft, setDraft] = useState<PaymentDraft>(emptyDraft);
   const [tried, setTried] = useState(false);
-  const { send, saving, known, error, earlier, finished } = useRecordPayment({ studentId, sub });
+  const typed = parseAmount(draft.amountText);
+  const pay = useRecordPayment({ studentId, sub, typed });
+  const { saving, known, error, earlier, finished } = pay;
   useCloseFinished(finished, onDone);
   const { unread, reading } = waitsFor(read, known);
   const check = checkDraft(draft, { sub, now });
@@ -56,13 +68,13 @@ export function usePaymentForm({ studentId, sub, read, onHold, onDone }: Payment
     set: (patch: Partial<PaymentDraft>) => edit((d) => ({ ...d, ...patch })),
     submit: () => {
       setTried(true);
-      if (check.input) send(check.input);
+      if (check.input) pay.send(check.input);
     },
     saving,
     closed: finished || cancelled,
     reading,
     unread,
-    earlier: earlier && earlierText(earlier),
+    earlier: earlierText({ earlier, before: known ? undefined : before }),
     problem: problemOf({
       offline: read === 'offline' && unread,
       unread,

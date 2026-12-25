@@ -1,4 +1,4 @@
-import { bookedOtherwise, paymentCalls, useMoneySave, type SentSave } from '@ab/client-core';
+import { bookedOtherwise, type FollowedSave, paymentCalls, useMoneySave } from '@ab/client-core';
 import { paymentCreateSchema, type PaymentView } from '@ab/money';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
@@ -24,14 +24,14 @@ function paymentBody(input: PaymentInput, clientRequestId: string, files: SentFi
   };
 }
 
-/** The booking of the save on the form, when it is an earlier try with another amount. */
-function earlierOf(last: SentSave<PaymentInput, PaymentView> | undefined) {
-  const booked = last?.answer;
-  return booked && bookedOtherwise(last.input, booked) ? booked : undefined;
+/** The booking of the save on the form, when it is an earlier try and not what is entered. */
+function earlierOf(last: FollowedSave<PaymentInput, PaymentView> | undefined) {
+  if (!last?.answer) return undefined;
+  return !last.asked || bookedOtherwise(last.input, last.answer) ? last.answer : undefined;
 }
 
 /** R-MOB-03 optimistic; one upload and one clientRequestId per payment so retries never double. */
-export function useRecordPayment({ studentId, sub }: RecordPaymentOptions) {
+export function useRecordPayment({ studentId, sub, typed }: RecordPaymentOptions) {
   const sentFiles = useSentFiles();
   const { send, saving, last, error } = useMoneySave({
     target: paymentTarget(sub.id),
@@ -40,6 +40,8 @@ export function useRecordPayment({ studentId, sub }: RecordPaymentOptions) {
     save: async (input: PaymentInput, clientRequestId) =>
       payments.create(paymentBody(input, clientRequestId, await sentFiles(input, clientRequestId))),
     effects: usePaidAtOnce(studentId),
+    fits: (booked) =>
+      typed === null || !bookedOtherwise({ amount: typed, currency: sub.currency }, booked),
   });
   const earlier = earlierOf(last);
   const finished = last?.status === 'success' && !earlier;

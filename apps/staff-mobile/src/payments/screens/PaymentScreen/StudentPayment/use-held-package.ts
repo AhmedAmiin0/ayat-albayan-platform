@@ -1,10 +1,15 @@
 import type { StudentBalanceView } from '@ab/money';
 import { useState } from 'react';
 import { useLastPayment } from '@/payments/hooks/record-payment';
-import { chosenPackage, payablePackages, resumedPackage } from '@/payments/lib/payment-form';
+import {
+  bookedMeanwhile,
+  chosenPackage,
+  payablePackages,
+  resumedPackage,
+} from '@/payments/lib/payment-form';
 import type { StudentPaymentView } from './StudentPayment.types';
 
-type HeldPackage = Pick<StudentPaymentView, 'sub' | 'packages' | 'hold'>;
+type HeldPackage = Pick<StudentPaymentView, 'sub' | 'packages' | 'hold' | 'before'>;
 
 /**
  * The package the form is on. Held from the first entry on, not from the first look: that may be an
@@ -17,7 +22,12 @@ export function useHeldPackage(
 ): HeldPackage {
   const last = useLastPayment(studentId);
   const [heldId, hold] = useState(last?.status === 'pending' ? last.subscriptionId : undefined);
-  if (!balance) return { sub: null, packages: [], hold };
+  if (!balance) return { sub: null, packages: [], hold, before: undefined };
   const id = heldId ?? resumedPackage(balance, last);
-  return { sub: chosenPackage(balance, id), packages: payablePackages(balance, id), hold };
+  return {
+    sub: chosenPackage(balance, id),
+    packages: payablePackages(balance, id),
+    hold,
+    before: bookedMeanwhile(balance, last),
+  };
 }

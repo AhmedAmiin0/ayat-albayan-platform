@@ -27,6 +27,8 @@ export function OwedTransfer({ view }: OwedTransferProps) {
           phone={phone}
           bind={view.bind}
           gone={view.gone}
+          read={view.read}
+          onRetry={view.retry}
           entry={view.entry}
           clientRequestId={view.idOf(sub.id)}
           onChange={view.changeOf(sub.id)}

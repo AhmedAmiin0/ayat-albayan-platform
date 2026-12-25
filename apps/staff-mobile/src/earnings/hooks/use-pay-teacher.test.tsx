@@ -34,7 +34,7 @@ const input: PayInput = {
 
 const onPaid = jest.fn();
 const open = (client = createTestQueryClient()) =>
-  renderHook(() => usePayTeacher({ teacherId: 't1', paid: 100, onPaid }), {
+  renderHook(() => usePayTeacher({ teacherId: 't1', paid: 100, fits: () => true, onPaid }), {
     wrapper: queryWrapper(client),
   });
 

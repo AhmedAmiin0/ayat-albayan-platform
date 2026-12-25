@@ -3,7 +3,7 @@ import {
   teacherEarningCalls,
   uploadOnce,
   useMoneySave,
-  type SentSave,
+  type FollowedSave,
 } from '@ab/client-core';
 import { teacherPaymentCreateSchema } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
@@ -24,31 +24,35 @@ interface PayTeacherOptions {
   teacherId: string;
   /** What the teacher has been paid so far, as the server says. */
   paid: number;
+  /** Whether a payment found on its way is what stands in the form. */
+  fits: (sent: PayInput) => boolean;
   /** This payment is recorded, now or by an earlier try; not an earlier try's other amount. */
   onPaid: (replayed: boolean) => void;
 }
 
-/** What an earlier try booked: not what was sent now, or voided since. Teacher money is EGP. */
-function earlierOf({ amount }: PayInput, { payment, replayed }: Answer) {
+type Sent = FollowedSave<PayInput, Answer>;
+
+/** What an earlier try booked: not what the form asks, or voided since. Teacher money is EGP. */
+function earlierOf({ asked, input }: Sent, { payment }: Answer) {
   const voided = payment.voided_at !== null;
-  const other = voided || bookedOtherwise({ amount, currency: 'EGP' }, payment);
-  return replayed && other ? payment : undefined;
+  const other = voided || bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment);
+  return !asked || other ? payment : undefined;
 }
 
 const paidBy = ({ voided_at, amount }: Answer['payment']): number =>
   voided_at === null ? amount : 0;
 
-const earlierIn = (last: SentSave<PayInput, Answer> | undefined) =>
-  last?.answer && earlierOf(last.input, last.answer);
+const earlierIn = (last: Sent | undefined) => last?.answer && earlierOf(last, last.answer);
 
 /**
  * Records a teacher payment: the receipt goes up first (once, a retry after a failed POST does not
  * upload it again), then the payment with its clientRequestId, which goes out again until the API
  * answers: a retry after a lost reply returns the payment already recorded (rule 8).
  */
-export function usePayTeacher({ teacherId, paid, onPaid }: PayTeacherOptions) {
+export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptions) {
   const client = useQueryClient();
   const [receiptOnce] = useState(() => uploadOnce<string>());
+  const [paidAtFirst] = useState(paid);
   const [paidEarlier, setPaidEarlier] = useState(0);
 
   // The next payment uploads anew: the one before it holds the old path.
@@ -76,12 +80,19 @@ export function usePayTeacher({ teacherId, paid, onPaid }: PayTeacherOptions) {
     },
     effects: {
       onSettled: () =>
-        void client.invalidateQueries({ queryKey: earningsKeys.ofTeacher(teacherId) }),
+        // Also with no form open: a read begun before the booking would answer the old sum later.
+        void client.invalidateQueries({
+          queryKey: earningsKeys.ofTeacher(teacherId),
+          refetchType: 'all',
+        }),
     },
-    onAnswer: (answer, input) => {
-      const found = earlierOf(input, answer);
-      if (found) setPaidEarlier((sum) => sum + paidBy(found));
-      else onPaid(answer.replayed);
+    fits: (_answer, sent) => fits(sent),
+    onAnswer: (answer, _input, sent) => {
+      const found = earlierOf(sent, answer);
+      // A payment first sent on a lower sum is counted in what the form opened with.
+      const counted = Number(sent.mark.standing) < paidAtFirst;
+      if (!found) onPaid(answer.replayed);
+      else if (!counted) setPaidEarlier((sum) => sum + paidBy(found));
     },
   });
   const earlier = earlierIn(last);

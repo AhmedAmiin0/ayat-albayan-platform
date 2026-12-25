@@ -127,7 +127,10 @@ test('the link made: the family refetches (its unpaid package); «إرسال ف�
   const refetch = jest.spyOn(client, 'invalidateQueries');
   await createLink(undefined, client);
   await fireEvent.press(await screen.findByRole('button', { name: pl.sendInChat }));
-  expect(refetch).toHaveBeenCalledWith({ queryKey: salesKeys.family(PHONE) });
+  expect(refetch).toHaveBeenCalledWith({
+    queryKey: salesKeys.family(PHONE),
+    refetchType: 'all',
+  });
   expect(mockSetText).toHaveBeenCalledWith(PHONE, linkMessage(paymentLink()));
   expect(mockBack).toHaveBeenCalled();
   expect(mockApiSend.mock.calls.some((c: unknown[]) => String(c[1]).startsWith('/threads'))).toBe(

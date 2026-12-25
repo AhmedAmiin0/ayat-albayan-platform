@@ -4,7 +4,7 @@ import { PaymentForm } from '@/payments/components/PaymentForm';
 import type { PaymentPhase, StudentPaymentView } from './StudentPayment.types';
 
 export const PHASE_VIEWS: Record<PaymentPhase, (view: StudentPaymentView) => ReactNode> = {
-  form: ({ studentId, sub, packages, hold, read, retry, back }) => (
+  form: ({ studentId, sub, packages, hold, before, read, retry, back }) => (
     <KeyboardScroll
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingBottom: space[6] }}
@@ -16,6 +16,7 @@ export const PHASE_VIEWS: Record<PaymentPhase, (view: StudentPaymentView) => Rea
           sub={sub}
           packages={packages}
           onHold={hold}
+          before={before}
           read={read}
           onRetry={retry}
           onDone={back}

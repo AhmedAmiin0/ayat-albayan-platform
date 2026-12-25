@@ -36,12 +36,11 @@ export function TransferForm(props: TransferFormProps) {
         multiline
       />
       {v.problem ? <ErrorLine message={v.problem} /> : null}
-      <Button
-        label={v.saving ? t.salesMoney.saving : t.salesMoney.saveTransfer}
-        busy={v.saving}
-        disabled={v.gone}
-        onPress={v.submit}
-      />
+      {v.unread ? (
+        <Button variant="secondary" label={t.mobile.retry} onPress={props.onRetry} />
+      ) : (
+        <Button label={v.label} busy={v.busy} disabled={v.gone} onPress={v.submit} />
+      )}
     </View>
   );
 }

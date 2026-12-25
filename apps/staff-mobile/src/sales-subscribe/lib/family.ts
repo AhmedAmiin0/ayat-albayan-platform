@@ -67,7 +67,8 @@ export const familyReadSince = (client: QueryClient, phone: string): boolean =>
 
 export function refreshFamily(client: QueryClient, phone: string): void {
   void client.invalidateQueries({ queryKey: pathKey('/threads') });
-  void client.invalidateQueries({ queryKey: salesKeys.family(phone) });
+  // Also with no screen open: a read begun before the booking would answer the old sums later.
+  void client.invalidateQueries({ queryKey: salesKeys.family(phone), refetchType: 'all' });
   // The student pages stay mounted under the form and show its package.
   void client.invalidateQueries({ queryKey: pathKey('/sales/students') });
 }

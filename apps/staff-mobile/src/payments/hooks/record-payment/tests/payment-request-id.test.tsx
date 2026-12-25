@@ -45,7 +45,7 @@ const lostAnswer = new TypeError('Network request failed');
 
 async function open() {
   const { result, rerender } = await renderHook(
-    ({ sub }: { sub: SubscriptionView }) => useRecordPayment({ studentId: 's1', sub }),
+    ({ sub }: { sub: SubscriptionView }) => useRecordPayment({ studentId: 's1', sub, typed: null }),
     { initialProps: { sub: SUB }, wrapper: queryWrapper(createTestQueryClient()) },
   );
   return { form: result, pick: (sub: SubscriptionView) => rerender({ sub }) };

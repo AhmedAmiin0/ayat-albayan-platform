@@ -1,7 +1,10 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { act, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
+import { salesKeys } from '@/core/lib/keys';
+import { awayAndBack } from '@/payments/testing/away-and-back';
 import { onTheWay } from '@/payments/testing/on-the-way';
+import { PHONE } from '@/sales-subscribe/testing/fixtures';
 import {
   amountField,
   both,
@@ -109,9 +112,25 @@ test('lost after its screen is closed, and nothing read since: it is not counted
   const { family, wire } = await sent();
   await family.again();
   await family.close();
+  mockApi.onRead(() => new Promise(() => undefined));
   await wire.refuse(lost);
   await family.open();
   await pickChild('ريم');
   expect(amountField()).toHaveProp('value', '100');
   expect(await savedAgain()).toBe(1);
+});
+
+test('a read begun before the booking answers after it: the old sum is not offered again', async () => {
+  const { family, wire } = await sent();
+  const old = Promise.withResolvers<typeof both>();
+  mockApi.onRead(() => old.promise);
+  await awayAndBack(family.client, salesKeys.family(PHONE));
+  await family.close();
+  family.now(partPaid);
+  await wire.answer(hundred);
+  await family.open();
+  await act(async () => old.resolve(both));
+  await family.settled();
+  await pickChild('ريم');
+  expect(amountField()).toHaveProp('value', '80');
 });

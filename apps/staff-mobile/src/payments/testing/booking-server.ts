@@ -48,10 +48,13 @@ export function bookingServer(mockApi: MockCall, { read, answer }: ServerOptions
       }),
     /** No read gets through until `readsAgain`. */
     readsFail: (why: Error = lost) => mockApi.onRead(() => Promise.reject(why)),
-    /** Every read stays on its way until the returned function lets them all through. */
-    readsWait: () => {
+    /**
+     * Every read stays on its way until the returned function lets them all through. With `booked`
+     * they were begun when that much was booked, and say so.
+     */
+    readsWait: (booked?: number) => {
       const gate = Promise.withResolvers<undefined>();
-      mockApi.onRead(async ({ path }) => gate.promise.then(() => read(sum(), path)));
+      mockApi.onRead(async ({ path }) => gate.promise.then(() => read(booked ?? sum(), path)));
       return () => act(async () => gate.resolve(undefined));
     },
     readsAgain: () => mockApi.onRead(({ path }) => read(sum(), path)),

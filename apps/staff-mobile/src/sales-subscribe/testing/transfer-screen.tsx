@@ -50,7 +50,7 @@ export async function openTransfer(mockApi: MockCall, before: SalesFamilyView) {
     await close();
     await open();
   };
-  return { now, again, settled, close, open, reopen };
+  return { client, now, again, settled, close, open, reopen };
 }
 
 export const transfersOf = (mockApi: MockCall) =>

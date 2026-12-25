@@ -1,14 +1,26 @@
 import { useState } from 'react';
-import { useNow } from '@ab/mobile-kit';
+import { t, useNow } from '@ab/mobile-kit';
+import { type ReadState, waitsFor } from '@/payments';
 import { useSalesPayment } from '@/sales-subscribe/hooks/use-sales-payment';
 import { transferProblem } from '@/sales-subscribe/lib/sales-errors';
 import { checkTransfer, draftFor, type TransferDraft } from '@/sales-subscribe/lib/transfer-form';
 import type { TransferFormProps } from './TransferForm.types';
 
+const UNREAD: Partial<Record<ReadState, string>> = {
+  failed: t.common.loadFailed,
+  offline: t.mobileFinance.offline,
+};
+
+const labelOf = ({ saving, reading }: { saving: boolean; reading: boolean }): string => {
+  if (saving) return t.salesMoney.saving;
+  return reading ? t.common.loading : t.salesMoney.saveTransfer;
+};
+
 export function useTransferForm(props: TransferFormProps) {
-  const { sub, bind, entry, gone, clientRequestId, onChange } = props;
+  const { sub, bind, entry, gone, read, clientRequestId, onChange } = props;
   const now = useNow();
   const pay = useSalesPayment(props);
+  const { unread, reading } = waitsFor(read, pay.known);
   const [tried, setTried] = useState(false);
   const draft = entry?.draft ?? draftFor(sub);
   const check = checkTransfer(draft, { sub, now });
@@ -29,8 +41,12 @@ export function useTransferForm(props: TransferFormProps) {
     set: (patch: Partial<TransferDraft>) => onChange((d) => ({ ...d, ...patch })),
     setAttachments: (next: (list: TransferDraft['attachments']) => TransferDraft['attachments']) =>
       onChange((d) => ({ ...d, attachments: next(d.attachments) })),
-    problem: transferProblem({ error: pay.error, saving: pay.saving, gone }),
-    saving: pay.saving,
+    problem:
+      transferProblem({ error: pay.error, saving: pay.saving, gone }) ??
+      (unread ? UNREAD[read] : undefined),
+    label: labelOf({ saving: pay.saving, reading }),
+    busy: pay.saving || reading,
+    unread,
     submit,
   };
 }

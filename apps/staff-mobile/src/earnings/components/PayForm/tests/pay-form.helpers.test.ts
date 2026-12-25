@@ -2,6 +2,7 @@ import { ApiError, t } from '@ab/mobile-kit';
 import { egp } from '@/earnings/lib/format';
 import { SESSIONS } from '@/earnings/testing/fixtures';
 import {
+  isSamePay,
   problemsOf,
   submitLabelOf,
   summaryOf,
@@ -30,4 +31,13 @@ test('the button says what the form waits for: the save before the read', () => 
   expect(submitLabelOf({ saving: false, reading: false })).toBe(t.earnings.confirm);
   expect(submitLabelOf({ saving: false, reading: true })).toBe(t.common.loading);
   expect(submitLabelOf({ saving: true, reading: true })).toBe(t.earnings.saving);
+});
+
+test('a payment sent from another form is this one: the same sessions, no other amount typed', () => {
+  const sent = { amount: 20, earningIds: ['e1', 'e2'] };
+  expect(isSamePay({ typed: null, earningIds: ['e2', 'e1'] }, sent)).toBe(true);
+  expect(isSamePay({ typed: 20, earningIds: ['e1', 'e2'] }, sent)).toBe(true);
+  expect(isSamePay({ typed: 30, earningIds: ['e1', 'e2'] }, sent)).toBe(false);
+  expect(isSamePay({ typed: 20, earningIds: ['e1'] }, sent)).toBe(false);
+  expect(isSamePay({ typed: null, earningIds: undefined }, sent)).toBe(false);
 });

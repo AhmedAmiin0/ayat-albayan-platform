@@ -36,7 +36,9 @@ export const earningsServer = (mockApi: MockCall, voidedAt: string | null = null
 
 export const button = (name: string) => screen.queryByRole('button', { name });
 export const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
-export const confirm = () => press(e.confirm);
+/** Once the form is drawn again after what came before. */
+export const confirm = async () =>
+  fireEvent.press(await screen.findByRole('button', { name: e.confirm }));
 
 const openScreen = (client: QueryClient) => renderWithQuery(<TeacherEarningsScreen />, client);
 

@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { t } from '@ab/mobile-kit';
 import { backWithin } from '@/core/nav/back-within';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
+import { readStateOf } from '@/payments';
 import { useSalesFamily } from '@/sales-subscribe/lib/family';
 import { standing, transferPhase } from './transfer-phase';
 import { useOwedPackage } from './use-owed-package';
@@ -23,7 +24,8 @@ const nothingText = (family: SalesFamilyView | undefined) =>
 export function useSalesTransferScreen() {
   const params = useLocalSearchParams<{ phone?: string; subscriptionId?: string }>();
   const phone = params.phone ?? '';
-  const { data, dataUpdatedAt, isError, refetch } = useSalesFamily(phone);
+  const family = useSalesFamily(phone);
+  const { data, dataUpdatedAt, isError, refetch } = family;
   const { open, ...owed } = useOwedPackage({ data, dataUpdatedAt, phone }, params.subscriptionId);
   const { sub, packages, done } = owed;
   const bind = bindingOf(data, { sub, phone });
@@ -35,6 +37,7 @@ export function useSalesTransferScreen() {
     phone,
     bind,
     phase: transferPhase({ data, isError, entered, packages, done }),
+    read: readStateOf(family),
     nothing: nothingText(data),
     retry: () => void refetch(),
     back: () => backWithin(inTree(base, '/inbox')),

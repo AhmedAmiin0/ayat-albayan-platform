@@ -1,4 +1,4 @@
-import { dueOf, type SubscriptionView } from '@ab/money';
+import { dueOf, type PaymentView, type SubscriptionView } from '@ab/money';
 import { View } from 'react-native';
 import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { AmountField } from './AmountField';
@@ -30,6 +30,8 @@ interface PaymentFormProps {
   packages: SubscriptionView[];
   /** A pick, and any entry: what was entered is about the package on the screen. */
   onHold: (subscriptionId: string) => void;
+  /** An earlier payment without an answer that the balance counts by now. */
+  before: Pick<PaymentView, 'amount' | 'currency'> | undefined;
   /** The last read of the balance: a new payment is sent only on current figures. */
   read: ReadState;
   onRetry: () => void;

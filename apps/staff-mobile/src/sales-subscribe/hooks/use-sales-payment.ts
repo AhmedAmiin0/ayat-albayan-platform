@@ -82,5 +82,11 @@ export function useSalesPayment(options: SalesPaymentOptions) {
   // Read by the entry's id: what `useMutation` knows of a save goes with the form that sent it.
   const saves = useTransferSaves(phone);
   const last = saves.findLast((save) => save.variables?.entry.clientRequestId === clientRequestId);
-  return { send, saving: saves.some(onTheWay(sub.id)), error: last?.error ?? null };
+  return {
+    send,
+    saving: saves.some(onTheWay(sub.id)),
+    error: last?.error ?? null,
+    /** Sent before: its id goes out again, and the server books that once. */
+    known: last !== undefined,
+  };
 }
