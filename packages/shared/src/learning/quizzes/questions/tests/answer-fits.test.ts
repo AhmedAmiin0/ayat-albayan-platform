@@ -26,6 +26,8 @@ describe('answerFits', () => {
     ['verse', { kind: 'verse', picks: ['1:2:1'] }, false],
     ['verse', { kind: 'verse', picks: ['1:2:4', '1:2:4'] }, false],
     ['text', { kind: 'text', text: 'جواب' }, true],
+    ['text', { kind: 'choice', pick: night }, false],
+    ['order', { kind: 'pairs', picks: [afternoon, dawn, noon] }, false],
   ] as const)('%s with %o: %s', (kind, answer, holds) => {
     expect(fits(kind, answer)).toBe(holds);
   });
