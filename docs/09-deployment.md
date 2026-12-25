@@ -83,7 +83,7 @@ Work that is slow, or comes in masses, is a row in `work_items` first (migration
 | `WORK_DELIVERY` | `table` | what hands the rows to their takers; `table` = the worker reads the table every 5 s and at once after a «run now» |
 | `WORK_OFF` | nothing is off | kinds nobody takes, comma-separated. `report.paper` = the **way back**: the timer from before prints the reports: it reads `lesson_reports.pdf_status`, as it always did. A name that is no kind is logged as a warning |
 
-**Way back without a release:** put `WORK_OFF=report.paper` into the server's `.env`, then run the deploy workflow with `env_only`. Reports that wait are printed by the old timer; their items stay and end as `too_late` after 14 days without a bell. Taking the line out again (and another `env_only`) hands the work back; a report that was printed meanwhile is not printed again.
+**Way back without a release:** put `WORK_OFF=report.paper` into the server's `.env`, then run the deploy workflow with `env_only`. Reports that wait are printed by the old timer; one that it fails rings no bell, as in the time before `work_items`. Their items stay and end as `too_late` after 14 days without a bell. Taking the line out again (and another `env_only`) hands the work back; a report that was printed meanwhile is not printed again.
 
 **Many failed at once** (no browser in the image, file storage away): repair the cause first, then ask for all of them again in one go. Each gets a new item by itself, and a family that already had the message gets no second one. Name the time with its zone; an earlier one does no harm:
 
@@ -92,11 +92,12 @@ update public.lesson_reports set pdf_status = 'pending', pdf_error = null
  where status = 'submitted' and pdf_status = 'failed' and updated_at >= '2026-12-25 00:00+03';
 ```
 
-Look again until nothing is left (one report at a time, some seconds each; one inside its teacher's edit window waits for that first):
+Look again, with the same time, until nothing is left (one report at a time, some seconds each; one inside its teacher's edit window waits for that first):
 
 ```sql
 select pdf_status, count(*) from public.lesson_reports
- where status = 'submitted' and pdf_status in ('pending', 'rendering', 'failed') group by 1;
+ where status = 'submitted' and pdf_status in ('pending', 'rendering', 'failed')
+   and updated_at >= '2026-12-25 00:00+03' group by 1;
 ```
 
 `failed` that comes back means that the repair did not hold.

@@ -32,6 +32,11 @@ describe('GivenUpWorkListener: one admin bell a day and kind of work given up', 
     });
   });
 
+  it('the text says whom to tell about what, and first: a phone shows only the start of it', () => {
+    const start = ar.backgroundJobs.givenUpReason.slice(0, 40);
+    for (const word of ['أبلغ المسؤول التقني', '{kind}']) expect(start).toContain(word);
+  });
+
   it('a report’s paper is told by its own module, which names the student', async () => {
     const t = boot();
     await t.deliver(failed('report.paper'));
