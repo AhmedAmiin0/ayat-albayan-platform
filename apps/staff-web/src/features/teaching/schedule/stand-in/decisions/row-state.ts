@@ -12,15 +12,15 @@ const DECISIONS: Readonly<
   Record<LeaveChoice, (row: CoverRow, ctx: DecisionContext) => LeaveDecision | null>
 > = {
   // The server refuses a stand-in while the family waits for an answer (docs/81 §5.6).
-  stand_in: ({ lesson, asked_time }, { person }) =>
+  stand_in: ({ lesson, asked_time }, { person, timeOffId }) =>
     person !== null && asked_time === null
-      ? { choice: 'stand_in', input: { lesson, teacherId: person.id } }
+      ? { choice: 'stand_in', input: { lesson, teacherId: person.id, timeOffId } }
       : null,
   // The move sheet books at once, so another time is never part of the save.
   move: () => null,
-  cancel: ({ lesson }) => ({
+  cancel: ({ lesson }, { timeOffId }) => ({
     choice: 'cancel',
-    input: { lesson, reason: t.hr.standIn.cancelReason },
+    input: { lesson, reason: t.hr.standIn.cancelReason, timeOffId },
   }),
   keep: ({ lesson }, { timeOffId }) => ({ choice: 'keep', input: { lesson, timeOffId } }),
 };

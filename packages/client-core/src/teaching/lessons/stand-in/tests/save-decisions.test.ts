@@ -8,8 +8,8 @@ const lesson = (n: number) =>
   aLeaveLesson().lesson(id(n), '2027-01-18T14:00:00.000Z', '2027-01-18T15:00:00.000Z').build()
     .lesson;
 const DECISIONS: LeaveDecision[] = [
-  { choice: 'stand_in', input: { lesson: lesson(1), teacherId: id(9) } },
-  { choice: 'cancel', input: { lesson: lesson(2), reason: 'تعذّر عقد الحلقة' } },
+  { choice: 'stand_in', input: { lesson: lesson(1), teacherId: id(9), timeOffId: id(8) } },
+  { choice: 'cancel', input: { lesson: lesson(2), reason: 'x', timeOffId: id(8) } },
   { choice: 'keep', input: { lesson: lesson(3), timeOffId: id(8) } },
 ];
 const refused = new ApiError(409, { code: 'proposal_pending' });

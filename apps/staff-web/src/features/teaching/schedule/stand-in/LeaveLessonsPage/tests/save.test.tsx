@@ -29,6 +29,13 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 const S = t.hr.standIn;
 const W = S.web;
 const pathOf = (row: typeof YUSUF, action: string) => `/lessons/${row.lesson.id}/${action}`;
+const standInFor = ({ lesson: { starts_at: at } }: typeof YUSUF, teacherId: string) => ({
+  scope: 'one',
+  startsAt: at,
+  teacherId,
+  expectedStartsAt: at,
+  timeOffId: LEAVE,
+});
 const refuse = (code: string, more: object = {}) => refusal(409, { code, ...more });
 const save = async () => {
   await rowOf(YUSUF);
@@ -53,11 +60,11 @@ describe('saving the decisions, one after the other (docs/81 §5.3)', () => {
     expect(mockApi.writes()).toEqual([
       expect.objectContaining({
         path: pathOf(YUSUF, 'reschedule'),
-        body: { scope: 'one', startsAt: YUSUF.lesson.starts_at, teacherId: OMAR.id },
+        body: standInFor(YUSUF, OMAR.id),
       }),
       expect.objectContaining({
         path: pathOf(MARYAM, 'reschedule'),
-        body: { scope: 'one', startsAt: MARYAM.lesson.starts_at, teacherId: HUDA.id },
+        body: standInFor(MARYAM, HUDA.id),
       }),
       expect.objectContaining({
         path: pathOf(HALA, 'keep-in-leave'),

@@ -11,13 +11,13 @@ export const firstDraft = ({ proposed }: CoverRow): DecisionDraft => ({
 });
 
 const READY: Readonly<Record<LeaveChoice, (ask: DecisionAsk) => LeaveDecision | null>> = {
-  stand_in: ({ lesson, draft: { teacherId } }) =>
-    teacherId === null ? null : { choice: 'stand_in', input: { lesson, teacherId } },
-  move: ({ lesson, draft: { startsAt } }) =>
-    startsAt === null ? null : { choice: 'move', input: { lesson, startsAt } },
-  cancel: ({ lesson }) => ({
+  stand_in: ({ lesson, timeOffId, draft: { teacherId } }) =>
+    teacherId === null ? null : { choice: 'stand_in', input: { lesson, teacherId, timeOffId } },
+  move: ({ lesson, timeOffId, draft: { startsAt } }) =>
+    startsAt === null ? null : { choice: 'move', input: { lesson, startsAt, timeOffId } },
+  cancel: ({ lesson, timeOffId }) => ({
     choice: 'cancel',
-    input: { lesson, reason: t.hr.standIn.cancelReason },
+    input: { lesson, reason: t.hr.standIn.cancelReason, timeOffId },
   }),
   keep: ({ lesson, timeOffId }) => ({ choice: 'keep', input: { lesson, timeOffId } }),
 };

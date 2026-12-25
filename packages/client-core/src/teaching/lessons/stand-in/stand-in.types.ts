@@ -1,6 +1,6 @@
 import type { RouteBody, RouteResult } from '@ab/core';
 import type { lessonActionRoutes, lessonMoveRoutes } from '@ab/schedule';
-import type { CoverRow, LeaveChoice, standInRoutes } from '@ab/shared';
+import type { CoverRow, CoverTeacher, LeaveChoice, standInRoutes } from '@ab/shared';
 import type { StaleWrite } from '../../../core/query';
 
 type Moves = typeof lessonMoveRoutes;
@@ -16,19 +16,36 @@ export interface CoverSource {
   timeOffId: string;
 }
 
+/** Every decision names the leave it was asked in, or a later answer overrules the first. */
+interface InLeave {
+  lesson: CoverLesson;
+  timeOffId: string;
+}
+
 export interface LeaveChoiceInputs {
-  stand_in: { lesson: CoverLesson; teacherId: string };
+  stand_in: InLeave & { teacherId: string };
   /** The lesson's own teacher unless another is named. */
-  move: { lesson: CoverLesson; startsAt: string; teacherId?: string };
+  move: InLeave & { startsAt: string; teacherId?: string };
   /** The one neutral sentence: the family may read it, so it never says somebody is away. */
-  cancel: { lesson: CoverLesson; reason: string };
-  keep: { lesson: CoverLesson; timeOffId: string };
+  cancel: InLeave & { reason: string };
+  keep: InLeave;
 }
 
 /** One row's decision, with what its write needs. */
 export type LeaveDecision<C extends LeaveChoice = LeaveChoice> = {
   [K in C]: { choice: K; input: LeaveChoiceInputs[K] };
 }[C];
+
+type FamilyWords = Readonly<{ family: { body: string } }>;
+
+export interface FamilyNoticeAsk {
+  row: CoverRow;
+  teacher: Pick<CoverTeacher, 'name' | 'is_regular'>;
+  /** hr.standIn, in the language of the reader. */
+  words: Readonly<{ notice: FamilyWords; givenBack: FamilyWords }>;
+  day: (at: Date, tz: string) => string;
+  viewerTz: string;
+}
 
 export type DecisionResult =
   | { lessonId: string; saved: true }

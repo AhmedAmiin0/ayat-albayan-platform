@@ -30,7 +30,7 @@ describe('what each lesson in a leave starts with (docs/81 §5.3)', () => {
     });
     expect(one(0).decision).toEqual({
       choice: 'stand_in',
-      input: { lesson: YUSUF.lesson, teacherId: OMAR.id },
+      input: { lesson: YUSUF.lesson, teacherId: OMAR.id, timeOffId: LEAVE },
     });
   });
 
@@ -64,7 +64,7 @@ describe('what the office chose by hand', () => {
   it('a cancel carries the one neutral reason', () => {
     expect(one(1, { [lessonId(2)]: { choice: 'cancel' } }).decision).toEqual({
       choice: 'cancel',
-      input: { lesson: MARYAM.lesson, reason: t.hr.standIn.cancelReason },
+      input: { lesson: MARYAM.lesson, reason: t.hr.standIn.cancelReason, timeOffId: LEAVE },
     });
   });
 

@@ -30,6 +30,7 @@ const M = t.hr.phone.lessons;
 const C = t.hr.standIn;
 const LIST = `/lessons/in-leave/${LEAVE_ID}`;
 const first = firstLesson().build();
+const startsAt = first.lesson.starts_at;
 const second = secondLesson().build();
 const toTop = jest.spyOn(ScrollView.prototype, 'scrollTo');
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
@@ -49,10 +50,7 @@ beforeEach(() => {
   mockApi.reset();
   const items = [candidate(), candidate({ id: SARA, name: 'سارة حسن', taught_before: true })];
   for (const id of [FIRST, SECOND]) {
-    mockApi.answer('GET', `/lessons/${id}/stand-ins`, {
-      server_now: first.lesson.starts_at,
-      items,
-    });
+    mockApi.answer('GET', `/lessons/${id}/stand-ins`, { server_now: startsAt, items });
     mockApi.answer('POST', `/lessons/${id}/reschedule`, first.lesson);
     mockApi.answer('POST', `/lessons/${id}/cancel`, [first.lesson]);
     mockApi.answer('POST', `/lessons/${id}/keep-in-leave`, undefined);
@@ -90,7 +88,7 @@ test('a chosen stand-in is saved for the same hour, then the next lesson comes',
   expect(wrote()).toEqual([
     [
       `/lessons/${FIRST}/reschedule`,
-      { scope: 'one', startsAt: first.lesson.starts_at, teacherId: SARA },
+      { scope: 'one', startsAt, teacherId: SARA, expectedStartsAt: startsAt, timeOffId: LEAVE_ID },
     ],
   ]);
   expect(await screen.findByText(/الموعد الحالي.*20 يناير/)).toBeTruthy();
@@ -105,7 +103,10 @@ test('a cancel is the teacher’s, with the one neutral sentence', async () => {
   await press(M.save);
   expect(await screen.findByText(M.allDecided)).toBeTruthy();
   expect(wrote()).toEqual([
-    [`/lessons/${FIRST}/cancel`, { scope: 'one', by: 'teacher', reason: C.cancelReason }],
+    [
+      `/lessons/${FIRST}/cancel`,
+      { scope: 'one', by: 'teacher', reason: C.cancelReason, timeOffId: LEAVE_ID },
+    ],
   ]);
 });
 

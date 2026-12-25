@@ -1,4 +1,5 @@
 export { leaveCancelBody, otherTimeBody, standInBody } from './decision-bodies';
+export { familyNotice } from './family-notice';
 export { leaveLessonMutations } from './leave-lesson.mutations';
 export { saveDecisions } from './save-decisions';
 export { refreshStandIns, STAND_IN_LIVE_EVENT, standInStaleKeys } from './stand-in-live';
@@ -13,6 +14,7 @@ export type {
   CoverLesson,
   CoverSource,
   DecisionResult,
+  FamilyNoticeAsk,
   LeaveChoiceInputs,
   LeaveDecision,
   LeaveLessonMutations,

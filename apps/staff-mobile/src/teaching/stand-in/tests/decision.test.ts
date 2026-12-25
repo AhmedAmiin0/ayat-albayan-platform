@@ -11,8 +11,9 @@ import {
 
 const row = firstLesson().build();
 const { lesson } = row;
+const timeOffId = LEAVE_ID;
 const ask = (draft: Partial<ReturnType<typeof firstDraft>>) =>
-  decisionOf({ lesson, timeOffId: LEAVE_ID, draft: { ...firstDraft(row), ...draft } });
+  decisionOf({ lesson, timeOffId, draft: { ...firstDraft(row), ...draft } });
 
 test('the proposal is chosen at first; with nobody, another time is', () => {
   expect(firstDraft(row)).toEqual({ choice: 'stand_in', teacherId: HUDA, startsAt: null });
@@ -25,18 +26,18 @@ test('the proposal is chosen at first; with nobody, another time is', () => {
 
 test('each choice becomes what its write needs', () => {
   const startsAt = '2027-01-22T14:00:00.000Z';
-  expect(ask({})).toEqual({ choice: 'stand_in', input: { lesson, teacherId: HUDA } });
+  expect(ask({})).toEqual({ choice: 'stand_in', input: { lesson, teacherId: HUDA, timeOffId } });
   expect(ask({ choice: 'move', startsAt })).toEqual({
     choice: 'move',
-    input: { lesson, startsAt },
+    input: { lesson, startsAt, timeOffId },
   });
   expect(ask({ choice: 'cancel' })).toEqual({
     choice: 'cancel',
-    input: { lesson, reason: t.hr.standIn.cancelReason },
+    input: { lesson, reason: t.hr.standIn.cancelReason, timeOffId },
   });
   expect(ask({ choice: 'keep' })).toEqual({
     choice: 'keep',
-    input: { lesson, timeOffId: LEAVE_ID },
+    input: { lesson, timeOffId },
   });
 });
 

@@ -11,17 +11,15 @@ export function leaveLessonMutations(call: Call): LeaveLessonMutations {
   const { cancel } = lessonActionCalls(call);
   return {
     stand_in: {
-      mutationFn: ({ lesson, teacherId }) =>
-        reschedule({ id: lesson.id }, standInBody(lesson, teacherId)),
+      mutationFn: (ask) => reschedule({ id: ask.lesson.id }, standInBody(ask)),
       staleKeys,
     },
     move: {
-      mutationFn: ({ lesson, startsAt, teacherId }) =>
-        reschedule({ id: lesson.id }, otherTimeBody(startsAt, teacherId)),
+      mutationFn: (ask) => reschedule({ id: ask.lesson.id }, otherTimeBody(ask)),
       staleKeys,
     },
     cancel: {
-      mutationFn: ({ lesson, reason }) => cancel({ id: lesson.id }, leaveCancelBody(reason)),
+      mutationFn: (ask) => cancel({ id: ask.lesson.id }, leaveCancelBody(ask)),
       staleKeys,
     },
     keep: {

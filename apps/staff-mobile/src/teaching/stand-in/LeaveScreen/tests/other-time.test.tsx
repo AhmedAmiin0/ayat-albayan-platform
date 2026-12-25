@@ -59,7 +59,8 @@ test('another time: the lesson’s own teacher’s free hours, booked at once', 
   await fireEvent.press(await screen.findByRole('radio', { name: '17:00' }));
   await fireEvent.press(screen.getByRole('button', { name: M.save }));
   await screen.findByText(M.allDecided);
-  expect(mockApi.writes().map((w) => w.body)).toEqual([{ scope: 'one', startsAt: SLOT }]);
+  const seen = { expectedStartsAt: first.lesson.starts_at, timeOffId: LEAVE_ID };
+  expect(mockApi.writes().map((w) => w.body)).toEqual([{ scope: 'one', startsAt: SLOT, ...seen }]);
   const slots = mockApi.reads().find(({ path }) => path.startsWith('/booking/slots'));
   expect(slots?.path).toContain(first.lesson.teacher.id);
 });

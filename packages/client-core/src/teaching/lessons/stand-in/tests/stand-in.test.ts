@@ -17,28 +17,32 @@ import {
 
 const ID = 'a1000000-0000-4000-8000-000000000001';
 const AT = '2027-01-20T14:00:00.000Z';
+const LEAVE = 'a1000000-0000-4000-8000-000000000002';
 const { lesson, proposed } = aLeaveLesson().build();
+const seen = { expectedStartsAt: lesson.starts_at, timeOffId: LEAVE };
 const answering = (answer: unknown) => {
   const request = vi.fn(async () => answer);
   return { request, call: callWith({ request }) };
 };
 
 describe("the bodies of a decision: today's reschedule and cancel of one lesson", () => {
-  it('a stand-in keeps the start and changes the teacher', () => {
-    const body = standInBody(lesson, ID);
-    expect(body).toEqual({ scope: 'one', startsAt: lesson.starts_at, teacherId: ID });
+  it('a stand-in keeps the start, changes the teacher and says what the sender saw', () => {
+    const body = standInBody({ lesson, teacherId: ID, timeOffId: LEAVE });
+    expect(body).toEqual({ scope: 'one', startsAt: lesson.starts_at, teacherId: ID, ...seen });
     expect(rescheduleRequestSchema.safeParse(body).success).toBe(true);
   });
 
   it('another time keeps the teacher unless one is named', () => {
-    expect(otherTimeBody(AT)).toEqual({ scope: 'one', startsAt: AT });
-    expect(otherTimeBody(AT, ID)).toEqual({ scope: 'one', startsAt: AT, teacherId: ID });
-    expect(rescheduleRequestSchema.safeParse(otherTimeBody(AT)).success).toBe(true);
+    const move = { lesson, startsAt: AT, timeOffId: LEAVE };
+    expect(otherTimeBody(move)).toEqual({ scope: 'one', startsAt: AT, ...seen });
+    expect(otherTimeBody({ ...move, teacherId: ID })).toMatchObject({ teacherId: ID });
+    expect(rescheduleRequestSchema.safeParse(otherTimeBody(move)).success).toBe(true);
   });
 
   it('a cancel is the teacher’s, so it never counts for the student', () => {
-    const body = leaveCancelBody('تعذّر عقد الحلقة');
-    expect(body).toEqual({ scope: 'one', by: 'teacher', reason: 'تعذّر عقد الحلقة' });
+    const reason = 'تعذّر عقد الحلقة';
+    const body = leaveCancelBody({ lesson, reason, timeOffId: LEAVE });
+    expect(body).toEqual({ scope: 'one', by: 'teacher', reason, timeOffId: LEAVE });
     expect(cancelRequestSchema.safeParse(body).success).toBe(true);
   });
 });
@@ -48,19 +52,24 @@ describe('leaveLessonMutations', () => {
     const { call, request } = answering(null);
     const writes = leaveLessonMutations(call);
     const teacherId = proposed?.id ?? ID;
+    const asks = {
+      stand_in: { lesson, teacherId, timeOffId: LEAVE },
+      move: { lesson, startsAt: AT, timeOffId: LEAVE },
+      cancel: { lesson, reason: 'x', timeOffId: LEAVE },
+    };
     await Promise.allSettled([
-      writes.stand_in.mutationFn({ lesson, teacherId }),
-      writes.move.mutationFn({ lesson, startsAt: AT }),
-      writes.cancel.mutationFn({ lesson, reason: 'x' }),
-      writes.keep.mutationFn({ lesson, timeOffId: ID }),
+      writes.stand_in.mutationFn(asks.stand_in),
+      writes.move.mutationFn(asks.move),
+      writes.cancel.mutationFn(asks.cancel),
+      writes.keep.mutationFn({ lesson, timeOffId: LEAVE }),
     ]);
     const root = `/lessons/${lesson.id}`;
     const sent = request.mock.calls.map((args: unknown[]) => args[0]);
     expect(sent).toEqual([
-      expect.objectContaining({ path: `${root}/reschedule`, body: standInBody(lesson, teacherId) }),
-      expect.objectContaining({ path: `${root}/reschedule`, body: otherTimeBody(AT) }),
-      expect.objectContaining({ path: `${root}/cancel`, body: leaveCancelBody('x') }),
-      expect.objectContaining({ path: `${root}/keep-in-leave`, body: { time_off_id: ID } }),
+      expect.objectContaining({ path: `${root}/reschedule`, body: standInBody(asks.stand_in) }),
+      expect.objectContaining({ path: `${root}/reschedule`, body: otherTimeBody(asks.move) }),
+      expect.objectContaining({ path: `${root}/cancel`, body: leaveCancelBody(asks.cancel) }),
+      expect.objectContaining({ path: `${root}/keep-in-leave`, body: { time_off_id: LEAVE } }),
     ]);
   });
 

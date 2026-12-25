@@ -12965,6 +12965,8 @@
         "cancel": "The lesson is cancelled, and the family and the teacher are told.",
         "keep": "The teacher is told that the lesson stays as it is. The family gets no message."
       },
+      "toldGivenBack": "The family, the regular teacher and the teacher who had the lesson are told.",
+      "familyReadsEach": "Each family reads only its own children's names, for example: “{text}”",
       "notice": {
         "family": {
           "title": "{student}'s lesson on {day}",
