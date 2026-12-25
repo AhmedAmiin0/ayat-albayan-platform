@@ -13,18 +13,13 @@ import {
   opensAtOf,
   opensAtText,
 } from '@ab/web-kit';
-import {
-  ClassroomRoom,
-  MovingRoom,
-  RoomClosing,
-  staffEndedRoom,
-  useWarmRoomEngine,
-} from '@ab/web-kit/room';
+import { ClassroomRoom, RoomClosing, staffEndedRoom, useWarmRoomEngine } from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
 import { useClassroomMushaf } from '@/features/teaching/classroom/mushaf';
 import { useVideoSwitch } from '@/features/teaching/classroom/video-switch';
+import { Joining } from './Joining';
 import { useRoomBack } from './use-room-back';
 
 /** Who mints the token: the lesson's room by default, an internal meeting's (joinMeeting) otherwise. */
@@ -61,18 +56,6 @@ function Notice({ children, onRetry, onBack }: {
           </Button>
         )}
       </div>
-    </main>
-  );
-}
-
-/** Until the join is answered: a room that moved to another call engine says so. */
-function Joining({ moved }: { moved: boolean }) {
-  if (moved) return <MovingRoom />;
-  return (
-    <main className="grid min-h-dvh place-items-center bg-page">
-      <p role="status" className="text-sm text-ink-2">
-        {t.classroom.joining}
-      </p>
     </main>
   );
 }
