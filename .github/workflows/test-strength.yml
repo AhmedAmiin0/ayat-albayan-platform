@@ -1,0 +1,111 @@
+name: test-strength
+# Do the tests notice a mistake (docs/57 §7.4)? Every night all logic that has mutation tests; on a
+# pull request only the logic it changes, plus how much of that the tests reach. That is one machine,
+# for a few seconds when the pull request is a draft or changes no logic (nor takes a test away).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'apps/**/*.ts'
+      - 'packages/**/*.ts'
+      - 'apps/**/*.test.tsx'
+      - 'packages/**/*.test.tsx'
+      - '!**/*.types.ts'
+      - '**/stryker.config.mjs'
+      - 'tools/scripts/ci-checks/lint/testing/strength/**'
+      - '.github/workflows/test-strength.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '40 2 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-strength-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # `timeout` rather than the job's own limit alone: a run out of time is then red, not cancelled.
+  changed:
+    name: changed files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: ask
+        uses: ./.github/actions/draft
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Whether a logic file changes
+        id: look
+        if: steps.ask.outputs.draft != 'true'
+        run: node tools/scripts/ci-checks/lint/testing/strength/any-logic.ts HEAD^1 >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        if: steps.look.outputs.logic == 'true'
+      - uses: ./.github/actions/pnpm-store
+        if: steps.look.outputs.logic == 'true'
+      - run: pnpm i --frozen-lockfile
+        if: steps.look.outputs.logic == 'true'
+      - name: How much of them their tests reach
+        if: steps.look.outputs.logic == 'true'
+        run: timeout 15m node tools/scripts/ci-checks/lint/testing/strength/coverage.ts HEAD^1
+      - name: Whether the tests notice a mistake in them
+        if: ${{ !cancelled() && steps.look.outputs.logic == 'true' }}
+        run: timeout 25m node tools/scripts/ci-checks/lint/testing/strength/mutation.ts HEAD^1
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.look.outputs.logic == 'true' }}
+        with:
+          name: mutation-changed
+          path: '*/*/reports/mutation'
+          if-no-files-found: ignore
+          retention-days: 14
+
+  all:
+    name: all logic (${{ matrix.workspace }})
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace:
+          - apps/api
+          - packages/catalog
+          - packages/client-core
+          - packages/core
+          - packages/money
+          - packages/schedule
+          - packages/shared
+          - packages/time
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile
+      - run: pnpm --filter "./${{ matrix.workspace }}" mutation
+      - name: Every file below the limit
+        if: ${{ !cancelled() }}
+        run: node tools/scripts/ci-checks/lint/testing/strength/weak-files-page.ts '${{ matrix.workspace }}'
+      - name: Name the report after its workspace
+        id: report
+        if: ${{ !cancelled() }}
+        run: echo "name=mutation-$(basename '${{ matrix.workspace }}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ steps.report.outputs.name }}
+          path: ${{ matrix.workspace }}/reports/mutation
+          if-no-files-found: ignore
+          retention-days: 14

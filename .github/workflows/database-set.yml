@@ -1,6 +1,7 @@
 # The proof that our own database set works (deploy/database): started from nothing each night, with
-# keys that live as long as the run. All migrations, sign-in, the six journeys and the three ways of
-# live messages go through it, and the memory of each part goes into the run's summary.
+# keys that live as long as the run. All migrations go through it, then sign-in, the six journeys and
+# the three ways of live messages: first with the old kind of keys, then with the new kind alone.
+# The memory of each part goes into the run's summary.
 # No secret and no address of a server: nothing here can reach the live database.
 # A red night stops nobody. GitHub tells only the person who last changed the plan below.
 name: database-set
@@ -133,6 +134,28 @@ jobs:
         run: |
           cd tools/scripts
           node --import tsx storage/database-set/ran/cli.ts "$RUNNER_TEMP/ran.json" $SPECS
+
+      # Once more with the new kind of keys alone; the api reads rows by the address inside.
+      - name: The settings of the new keys
+        run: pnpm env:local
+        env:
+          SUPABASE_STATUS_FILE: ${{ runner.temp }}/set/status-new.json
+      - name: The api goes by its new settings
+        run: '"$SET_TOOLS/api-ready.sh"'
+      - name: The same specs with the new keys
+        env:
+          CI: 'true'
+          E2E_LINES: single
+          SUPABASE_STATUS_FILE: ${{ runner.temp }}/set/status-new.json
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/ran-new.json
+        run: >-
+          pnpm --filter e2e exec playwright test --project=desktop --trace off
+          --reporter=github,html,json $SPECS
+      - name: Every one of them ran again
+        run: |
+          cd tools/scripts
+          node --import tsx storage/database-set/ran/cli.ts "$RUNNER_TEMP/ran-new.json" $SPECS
 
       - name: Update the set with the same numbers
         run: |

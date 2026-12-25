@@ -5,7 +5,11 @@ import { compose } from '../../testing/set.ts';
 import { makeKeys } from '../index.ts';
 import { checkingListSchema, signingListSchema, tokenSchema } from '../make-keys/index.ts';
 
-const ADDRESS = { api: 'http://127.0.0.1:54321', database: 54322 };
+const ADDRESS = {
+  api: 'http://127.0.0.1:54321',
+  database: 54322,
+  inside: 'http://10.254.54.10:8000',
+};
 const { env, status } = makeKeys(ADDRESS);
 
 const decode = (part: string | undefined): unknown =>
@@ -89,7 +93,7 @@ test('the lengths that the live part needs, and nothing an env file or an addres
   assert.ok((env.SECRET_KEY_BASE?.length ?? 0) >= 64);
   const made = Object.entries(env).filter(([name]) => /PASSWORD|SECRET|ENC|COOKIE/.test(name));
   assert.deepEqual(
-    made.filter(([, value]) => !/^[0-9a-f]{16,}$/.test(value)),
+    made.filter(([, value]) => !/^(sb_secret_)?[0-9a-f]{16,}$/.test(value)),
     [],
   );
   assert.ok(Object.values(env).every((value) => !/[$#\s\\]/.test(value)));

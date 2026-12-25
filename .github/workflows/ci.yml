@@ -219,19 +219,10 @@ jobs:
             || echo '{"full":true,"reason":"selection step failed"}' > "$sel"
           jq -r '"::notice::e2e: " + (if .full then "full suite (" + .reason + ")" else .reason end)' "$sel" || true
           node tools/scripts/ci-checks/e2e-areas/plan.mjs "$sel" | tee -a "$GITHUB_OUTPUT" || true
-      # The event keeps the draft flag of its own moment. A push and a ready mark seconds apart leave the
-      # push's run, still marked draft, as the last one: e2e was skipped and the run ended green.
-      # FAIL SAFE: no answer = not a draft = e2e runs.
       - name: Still a draft?
         id: draft
         if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          draft=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pulls/$PR" \
-            | jq -r '.draft == true') || draft=false
-          echo "draft=$draft" | tee -a "$GITHUB_OUTPUT"
+        uses: ./.github/actions/draft
 
   # Lint, typecheck and the unit tests on parallel machines. The tests used to be one 13-minute job where
   # web (13 min), api (9.5 min) and mobile (5 min) fought over 4 CPUs; each now has its own machine(s),

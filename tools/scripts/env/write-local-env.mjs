@@ -19,6 +19,8 @@ const files = {
     SUPABASE_URL: s.API_URL,
     SUPABASE_JWT_SECRET: s.JWT_SECRET,
     SUPABASE_SERVICE_ROLE_KEY: s.SERVICE_ROLE_KEY,
+    SUPABASE_SECRET_KEY: s.SUPABASE_SECRET_KEY,
+    SUPABASE_ROWS_URL: s.SUPABASE_ROWS_URL,
     DATABASE_URL: s.DB_URL,
     // tools/wa-stub only (pnpm turbo dev starts it on :4010); never Meta from a local run.
     WA_API_BASE: 'http://localhost:4010',
@@ -44,7 +46,8 @@ const files = {
 };
 
 for (const [path, vars] of Object.entries(files)) {
-  const body = Object.entries(vars).map(([k, v]) => `${k}=${v}`).join('\n');
+  const told = Object.entries(vars).filter(([, v]) => v !== undefined);
+  const body = told.map(([k, v]) => `${k}=${v}`).join('\n');
   writeFileSync(path, `${body}\n`);
   console.log(`wrote ${path}`);
 }

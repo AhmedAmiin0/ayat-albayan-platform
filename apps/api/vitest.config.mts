@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import swc from 'unplugin-swc';
 import { mergeConfig } from 'vitest/config';
 
-/** What every API vitest run adds to the shared config (vitest.word-marks.config.mts too). */
+/** What every API vitest run adds to the shared config (vitest.mutation.config.mts too). */
 export const API_TEST = {
   // swc keeps Nest decorator metadata that esbuild/oxc would drop.
   plugins: [swc.vite({ module: { type: 'es6' } })],
@@ -24,5 +24,5 @@ export const API_TEST = {
 
 export default mergeConfig(testConfig(), {
   ...API_TEST,
-  test: { ...API_TEST.test, include: ['bundle/**/*.test.mjs', 'lint.blocks.test.mjs'] },
+  test: { ...API_TEST.test, include: ['bundle/**/*.test.mjs', '*.test.mjs'] },
 });
