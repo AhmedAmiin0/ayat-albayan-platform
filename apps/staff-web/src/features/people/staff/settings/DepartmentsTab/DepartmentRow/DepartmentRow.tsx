@@ -1,7 +1,7 @@
 import { counted } from '@ab/core';
 import { Icon, IconButton, Pill, t } from '@ab/web-kit';
 import { CELL, PHONE_LABEL } from '@/features/people/staff/StaffTable';
-import { IconTile } from '@/features/people/staff/settings/IconTile';
+import { IconTile } from '@/features/people/staff/IconTile';
 import type { DepartmentRowProps } from './DepartmentRow.types';
 import { Faces } from './Faces';
 import { Leader } from './Leader';

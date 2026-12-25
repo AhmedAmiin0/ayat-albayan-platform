@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { cn, Icon, Switch, t } from '@ab/web-kit';
-import { IconTile } from '@/features/people/staff/settings/IconTile';
+import { IconTile } from '@/features/people/staff/IconTile';
 import { LINK, PART_ICON, PART_TAB, partState } from './part-row.helpers';
 import type { PartRowProps } from './PartRow.types';
 

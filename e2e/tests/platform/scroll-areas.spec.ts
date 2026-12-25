@@ -53,6 +53,8 @@ const ADMIN_PAGES = [
   '/admin/leads',
   '/admin/contacts',
   '/admin/staff',
+  '/admin/staff/:staff',
+  '/admin/staff/:staff?tab=papers',
   '/admin/settings/hr',
   '/admin/settings/hr?tab=papers',
   '/admin/settings/hr?tab=departments',
@@ -72,7 +74,8 @@ const TEACHER_PAGES = [
 /** The two-pane chats (docs/66 §1 exceptions): a list pane and a log may both scroll. */
 const PANES = ['/admin/inbox', '/admin/leads', '/teacher/inbox', '/teacher/messages'];
 
-const pathIn = (path: string, scene: ResponsiveScene) => path.replace(':student', scene.studentId);
+const pathIn = (path: string, scene: ResponsiveScene) =>
+  path.replace(':student', scene.studentId).replace(':staff', scene.staffId);
 
 /** The scrollers a view may show: none inside the frame on a phone, one at a desktop width. */
 const allowedAt = (path: string, phone: boolean) => {

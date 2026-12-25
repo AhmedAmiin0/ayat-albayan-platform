@@ -1,0 +1,1 @@
+export { EndedNote } from './EndedNote';

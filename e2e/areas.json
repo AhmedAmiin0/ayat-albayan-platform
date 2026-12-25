@@ -393,6 +393,7 @@
         "people/family-sign-in.api.spec.ts",
         "people/family-sign-in.spec.ts",
         "people/family-join-link.spec.ts",
+        "people/hr-staff-file.spec.ts",
         "platform/forms-parity.spec.ts",
         "platform/google-sync.spec.ts",
         "messaging/inbox-send-file.spec.ts",

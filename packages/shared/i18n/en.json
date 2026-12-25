@@ -12809,6 +12809,140 @@
       "nobodyAdded": "Nobody was added",
       "skipped": "Not added"
     },
+    "file": {
+      "loadError": "The staff file could not be loaded.",
+      "tabsLabel": "Parts of the file",
+      "tabs": {
+        "data": "Details",
+        "both": "Contract and papers",
+        "contract": "Contract",
+        "papers": "Papers"
+      },
+      "under": "Direct leader: {name}",
+      "residence": "Place of residence",
+      "residences": {
+        "unset": "Not said yet",
+        "inside": "In the country",
+        "abroad": "Abroad"
+      },
+      "residenceAsk": "Set where this person lives: some papers are asked only of people who live abroad.",
+      "residenceSet": "Set the place of residence",
+      "teacherPage": "Open the teacher’s page",
+      "edit": {
+        "title": "Edit the file of {name}",
+        "linked": "The name and the WhatsApp number come from this person’s account and are edited there.",
+        "managerHint": "With nobody chosen, the leader of the department is the direct leader."
+      },
+      "changed": {
+        "plain": "Somebody else edited this file before you. It now shows as it is, and what you typed is kept. Check it, then save again.",
+        "fields": "Somebody else edited this file before you: {fields}. It now shows as it is, and what you typed is kept. Check it, then save again."
+      },
+      "contract": {
+        "none": "No contract yet",
+        "noneNow": "No contract is running now",
+        "kind": "Kind",
+        "from": "From",
+        "until": "Until",
+        "openEnd": "No end date",
+        "trialUntil": "Trial until",
+        "notice": "Notice",
+        "registeredNo": "Registration number",
+        "registeredOn": "Registered on",
+        "endsIn": {
+          "one": "Ends in one day",
+          "two": "Ends in two days",
+          "few": "Ends in {n} days",
+          "other": "Ends in {n} days"
+        },
+        "endsToday": "Today is the last day",
+        "add": "New contract",
+        "renew": "Renew the contract",
+        "edit": "Edit the contract",
+        "next": "Next contract",
+        "editNext": "Edit the next contract",
+        "past": "Past contracts: {n}",
+        "pastTitle": "Past contracts",
+        "form": {
+          "kind": "Kind of contract",
+          "from": "First day of the contract",
+          "until": "Last day of the contract",
+          "trialUntil": "Last day of the trial",
+          "optional": "Optional.",
+          "paidBy": "Paid by",
+          "notice": "Notice before the contract is ended (in days)",
+          "noticeError": "Enter a number from 0 to 365, or leave it empty",
+          "openNow": "The current contract has no last day. Set it first, so that the new one can start after it."
+        }
+      },
+      "papers": {
+        "loadError": "The papers could not be loaded.",
+        "add": "New paper",
+        "empty": "No papers yet",
+        "emptyHint": "Add this person’s papers, so that a reminder comes before each one ends.",
+        "lastDay": "Last day: {day}",
+        "noLastDay": "No end date",
+        "written": "Last day as written: {day}",
+        "daysLeft": {
+          "one": "One day left",
+          "two": "Two days left",
+          "few": "{n} days left",
+          "other": "{n} days left"
+        },
+        "endsToday": "Today is the last day",
+        "missing": "Missing",
+        "addMissing": "Add {name}",
+        "openOf": "Open {name}",
+        "openFailed": "The paper could not be opened. Try again.",
+        "review": "Check and accept",
+        "reviewOf": "Check and accept {name}",
+        "deleteOf": "Delete {name}",
+        "logged": "Every opening of a paper is recorded with the name of who opened it.",
+        "form": {
+          "kind": "Kind of paper",
+          "file": "File",
+          "pick": "Choose a file",
+          "pickOther": "Choose another file",
+          "fileHint": "A picture or a PDF, up to 10 MB.",
+          "fileNeeded": "Choose the file of the paper",
+          "title": "Name of the paper",
+          "titleHint": "Optional. It shows in place of the kind.",
+          "lastDay": "Last day of the paper",
+          "lastDayHint": "Leave it empty if the paper has no end date.",
+          "contract": "The contract it belongs to",
+          "contractHint": "The last day of the paper is the last day of the contract.",
+          "contractNone": "Add the contract first, then its paper.",
+          "replaces": "Does it replace an earlier paper?",
+          "replacesNone": "No, it is added to the others",
+          "submit": "Save the paper",
+          "uploadFailed": "The file was not uploaded, so the paper was not saved. Try again."
+        },
+        "accept": {
+          "title": "Accept {name}",
+          "intro": "Open the paper and check it, then set its last day.",
+          "submit": "Accept the paper"
+        },
+        "delete": {
+          "title": "Delete {name}?",
+          "yes": "Delete the paper"
+        }
+      },
+      "ending": {
+        "open": "End work",
+        "title": "End the work of {name}",
+        "intro": "The running contract closes on this day. Nothing else is cancelled.",
+        "lastDay": "Last day of work",
+        "kind": "Reason",
+        "submit": "End the work",
+        "stillOpen": "Still open",
+        "stillOpenHint": "Each is settled in its own place, and none of them stops you.",
+        "nothingOpen": "Nothing is open.",
+        "openError": "The list of what is open could not be loaded.",
+        "ended": "Last day of work: {day}",
+        "undo": "Take back the end",
+        "undoTitle": "Take back the end of work?",
+        "undoText": "The last day of work and the reason are removed, and the contract that was closed is as it was."
+      }
+    },
     "standIn": {
       "choices": {
         "stand_in": "Stand-in",

@@ -5,6 +5,8 @@ const APP_MODE_PAGES: readonly string[] = ['/teacher/messages'];
 
 const STAFF_PAGES = [
   '/admin/staff',
+  '/admin/staff/:staff',
+  '/admin/staff/:staff?tab=papers',
   '/admin/settings/hr',
   '/admin/settings/hr?tab=papers',
   '/admin/settings/hr?tab=departments',
