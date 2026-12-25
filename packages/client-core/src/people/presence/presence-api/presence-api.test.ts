@@ -1,6 +1,7 @@
+import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, callWith } from '../../core/http';
-import { presenceSelfCall, staffPresenceCall } from './presence-api';
+import { ApiError, callWith } from '../../../core/http';
+import { presenceSelfQuery, staffPresenceCall } from './presence-api';
 
 const clientAnswering = (answer: unknown) => {
   const request = vi.fn(async () => answer);
@@ -9,10 +10,15 @@ const clientAnswering = (answer: unknown) => {
 };
 
 describe('presence calls', () => {
-  it('reads GET /presence/me', async () => {
+  it('reads GET /presence/me once for every screen that asks within ten minutes', async () => {
     const { client, request } = clientAnswering({ enabled: false });
-    await expect(presenceSelfCall(client)()).resolves.toEqual({ enabled: false });
-    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: '/presence/me' }));
+    const cache = new QueryClient();
+    const read = () => cache.query(presenceSelfQuery(client));
+    await expect(read()).resolves.toEqual({ enabled: false });
+    await expect(read()).resolves.toEqual({ enabled: false });
+    expect(request).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ path: '/presence/me' }),
+    );
   });
 
   it('reads GET /presence/staff', async () => {

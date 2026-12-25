@@ -1,6 +1,6 @@
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTPayload } from 'jose';
 import { describe, expect, it } from 'vitest';
-import { createTokenVerifier } from './verify-token';
+import { createTokenVerifier } from '@/common/auth/verify-token/verify-token';
 
 const URL_ = 'http://127.0.0.1:54321';
 const ISS = `${URL_}/auth/v1`;

@@ -1,10 +1,11 @@
-import { render as renderRaw, screen } from '@testing-library/react-native';
+import { act, render as renderRaw, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient, pathKey } from '@ab/mobile-kit';
 import { OBSERVE_MARKER as MARKER } from '@ab/testing/expo-observe';
 import { fullAccessMe } from '@/test/staff-me';
 import RootLayout from '../../../../../app/_layout';
 import { mockCall } from '@ab/testing/mock-call';
+import { realtime } from '@ab/testing/presence-realtime';
 
 // The startup is interactive once a signed-in tree can render whole (fonts, session, /auth/me):
 // never on the sign-in screen or while the session or profile is still unknown.
@@ -16,6 +17,9 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
+jest.mock('@ab/mobile-kit/lib/http/supabase', () =>
+  jest.requireActual('@ab/testing/presence-realtime').realtime.module(),
+);
 jest.mock('expo-router', () => {
   const { createElement, Fragment } = jest.requireActual('react');
   const { Text } = jest.requireActual('react-native');
@@ -39,6 +43,7 @@ const render = () =>
 
 beforeEach(() => {
   queryClient.clear();
+  realtime.reset();
   mockApi.onRead(() => new Promise(() => undefined));
 });
 
@@ -68,4 +73,17 @@ test('no mark while the stored session is being checked', async () => {
   mockGate.mockReturnValue('booting');
   await render();
   expect(screen.queryByTestId(MARKER)).toBeNull();
+});
+
+test('signed in: the staff member shows online while the app is open (docs/33 §1.1)', async () => {
+  mockGate.mockReturnValue('admin');
+  const answers: Readonly<Record<string, unknown>> = {
+    '/auth/me': { ...fullAccessMe('admin'), id: 'a1' },
+    '/presence/me': { enabled: true },
+  };
+  mockApi.onRead(({ path }) => answers[path] ?? {});
+  await render();
+  await waitFor(() => expect(realtime.isOpen('a1')).toBe(true));
+  await act(async () => realtime.joinAll());
+  expect(realtime.tracked('a1')).toHaveLength(1);
 });

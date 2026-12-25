@@ -23,6 +23,7 @@ export { logWarning } from './log/log';
 export { byLastSeen, peerOnline } from './presence/presence-peers';
 export { useAppActive } from './presence/use-app-active';
 export { type PresenceClock, usePresenceClock } from './presence/use-presence-clock';
+export { usePresenceSelf } from './presence/use-presence-self';
 export { usePresenceWatch } from './presence/use-presence-watch';
 export { PROFILE_KEY, useMyProfile } from './profile/my-profile';
 export {

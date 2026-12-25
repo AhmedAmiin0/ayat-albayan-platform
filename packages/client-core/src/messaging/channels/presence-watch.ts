@@ -19,6 +19,8 @@ export const presenceWatchKey = (profileIds: readonly string[]): string =>
 interface WatchInput {
   /** The people shown (at most PRESENCE_WATCH_MAX, @ab/shared). */
   profileIds: readonly string[];
+  /** The viewer: online by looking, never joined. The client holds one channel per topic. */
+  selfId?: string;
   onChange: (watch: PresenceWatch) => void;
 }
 
@@ -30,11 +32,12 @@ export function watchPresence(client: PresenceRealtimeLike, input: WatchInput): 
   let stopped = false;
   const channels = new Map<string, PresenceChannelLike>();
   const joined = new Set<string>();
-  const online = new Set<string>();
-  const ids = [...new Set(input.profileIds)].filter(Boolean);
+  const shown = new Set(input.profileIds.filter(Boolean));
+  const ids = [...shown].filter((id) => id !== input.selfId);
+  const online = new Set([...shown].filter((id) => id === input.selfId));
   const emit = () => {
     if (stopped) return;
-    input.onChange({ live: ids.length > 0 && joined.size === ids.length, online: new Set(online) });
+    input.onChange({ live: shown.size > 0 && joined.size === ids.length, online: new Set(online) });
   };
   const join = (id: string) => {
     const channel = client.channel(presenceTopic(id), { config: { private: true } });
@@ -52,6 +55,7 @@ export function watchPresence(client: PresenceRealtimeLike, input: WatchInput): 
   };
   const start = () => {
     if (stopped) return;
+    if (online.size > 0) emit();
     try {
       ids.forEach(join);
     } catch {

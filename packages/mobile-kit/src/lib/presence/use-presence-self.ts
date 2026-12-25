@@ -1,25 +1,20 @@
-import { presenceSelfCall, presenceSelfKey, trackSelf } from '@ab/client-core';
+import { presenceSelfQuery, trackSelf } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { supabase, useAppActive, call } from '@ab/mobile-kit';
+import { call } from '../http/api';
+import { supabase } from '../http/supabase';
+import { useAppActive } from './use-app-active';
 
-/** The setting rarely changes: read once in a while, not per screen. */
-const SELF_STALE_MS = 15 * 60_000;
-const readSelf = presenceSelfCall(call);
+const selfQuery = presenceSelfQuery(call);
 
 /**
  * Online now for everyone else (docs/33 §1.1): the signed-in user tracks their own presence topic
  * while the app is in the foreground and presence_enabled is on; the app going to the background,
- * the sign-out ('' id) or the unmount leaves it. Mounted once, in the root layout.
+ * the sign-out ('' id) or the unmount leaves it. Mounted once, in each app's root layout.
  */
 export function usePresenceSelf(profileId: string): void {
   const active = useAppActive();
-  const self = useQuery({
-    queryKey: presenceSelfKey,
-    queryFn: readSelf,
-    enabled: profileId !== '',
-    staleTime: SELF_STALE_MS,
-  });
+  const self = useQuery({ ...selfQuery, enabled: profileId !== '' });
   const on = profileId !== '' && active && self.data?.enabled === true;
   useEffect(() => {
     if (!on) return undefined;

@@ -1,7 +1,6 @@
 import { presenceLine } from '@ab/shared';
 import { View } from 'react-native';
-import { t, AppText, PresenceLabel, type, useTheme } from '@ab/mobile-kit';
-import type { PresenceClock } from '@/core/lib/presence';
+import { t, AppText, type PresenceClock, PresenceLabel, type, useTheme } from '@ab/mobile-kit';
 import { roleText } from '@/users/shared/format';
 import type { StaffLine } from './staff-order';
 
