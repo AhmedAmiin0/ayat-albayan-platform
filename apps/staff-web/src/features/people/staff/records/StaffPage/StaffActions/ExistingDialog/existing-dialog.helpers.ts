@@ -1,8 +1,8 @@
 import type { StaleWrite } from '@ab/client-core';
 import type { StaffCandidate, StaffImport, StaffImportResult } from '@ab/shared';
 import { staffWrites } from '@/features/people/staff/api';
-import { candidateKey } from '@/features/people/staff/records/candidates';
-import type { ImportOutcome } from './ExistingDialog.types';
+import { candidateKey, choicesOf, withMark } from '@/features/people/staff/records/candidates';
+import type { ImportAsk, ImportOutcome } from './ExistingDialog.types';
 
 const bodyOf = (people: readonly StaffCandidate[]): StaffImport => ({
   people: people.map(({ teacher_id, profile_id }) => ({
@@ -11,10 +11,10 @@ const bodyOf = (people: readonly StaffCandidate[]): StaffImport => ({
   })),
 });
 
-/** The import asked with the people themselves, so that its answer can name them. */
-export const importPeople: StaleWrite<readonly StaffCandidate[], StaffImportResult> = {
+/** The import asked with the list itself, so that its answer names the people as it did. */
+export const importPeople: StaleWrite<ImportAsk, StaffImportResult> = {
   ...staffWrites.importPeople,
-  mutationFn: (people) => staffWrites.importPeople.mutationFn(bodyOf(people)),
+  mutationFn: ({ chosen }) => staffWrites.importPeople.mutationFn(bodyOf(chosen)),
 };
 
 /** Not those who left, whose login is off, or who may have a file under their name already. */
@@ -43,9 +43,11 @@ export function choiceOf(people: readonly StaffCandidate[], pressed: readonly st
 
 export function outcomeOf(
   { added, skipped }: StaffImportResult,
-  people: readonly StaffCandidate[],
+  { shown }: ImportAsk,
 ): ImportOutcome {
-  const names = new Map(people.map((one) => [candidateKey(one), one.name]));
+  const names = new Map(
+    choicesOf(shown).map((one) => [candidateKey(one.person), withMark(one.person.name, one)]),
+  );
   return {
     added: added.length,
     skipped: skipped.map((one) => {

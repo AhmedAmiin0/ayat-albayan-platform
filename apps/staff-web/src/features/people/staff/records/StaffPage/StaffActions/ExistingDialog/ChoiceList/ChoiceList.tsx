@@ -1,6 +1,11 @@
 import { STAFF_IMPORT_MAX } from '@ab/shared';
 import { Checkbox, t } from '@ab/web-kit';
-import { candidateKey, roleText } from '@/features/people/staff/records/candidates';
+import {
+  candidateKey,
+  choicesOf,
+  roleText,
+  withMark,
+} from '@/features/people/staff/records/candidates';
 import { SameNameFile } from '@/features/people/staff/records/SameNameFile';
 import type { ChoiceListProps } from './ChoiceList.types';
 
@@ -21,11 +26,11 @@ export function ChoiceList(props: ChoiceListProps) {
         />
       )}
       <ul className="grid gap-1 border-t border-rule pt-2">
-        {props.people.map((one) => (
+        {choicesOf(props.people).map(({ person: one, mark }) => (
           <li key={candidateKey(one)}>
             <Checkbox
               label={one.name}
-              hint={roleText(one)}
+              hint={withMark(roleText(one), { mark })}
               checked={props.isChosen(one)}
               onCheckedChange={() => props.onToggle(candidateKey(one))}
             />

@@ -67,3 +67,22 @@ export const CANDIDATES: StaffCandidate[] = [
     active: true,
   },
 ];
+
+const TWIN = { name: 'محمد أحمد', avatar_url: null, role: 'teacher', active: true } as const;
+/** Two teachers of one name whose numbers end differently. */
+export const TWINS: StaffCandidate[] = [
+  {
+    ...TWIN,
+    teacher_id: 'f5000000-0000-4000-8000-000000000021',
+    profile_id: null,
+    phone_tail: '1234',
+  },
+  {
+    ...TWIN,
+    teacher_id: 'f5000000-0000-4000-8000-000000000022',
+    profile_id: null,
+    phone_tail: '5678',
+  },
+];
+/** The same two when neither account has a number. */
+export const NUMBERLESS: StaffCandidate[] = TWINS.map((one) => ({ ...one, phone_tail: null }));
