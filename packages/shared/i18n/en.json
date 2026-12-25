@@ -13255,7 +13255,7 @@
       "lessons": {
         "title": "Lessons that need a stand-in",
         "one": "A lesson that needs a stand-in",
-        "leaveOf": "{teacher}'s leave",
+        "leaveOf": "Time off: {teacher}",
         "left": {
           "one": "One lesson to decide",
           "two": "Two lessons to decide",
@@ -13264,9 +13264,9 @@
         },
         "next": "Next lesson: {when}",
         "empty": "No lessons need a decision",
-        "allDecided": "No lessons need a decision in this leave",
+        "allDecided": "No lessons to decide in this time off",
         "off": "This page is not available now",
-        "gone": "This leave no longer exists",
+        "gone": "This time off no longer exists",
         "decisionFor": "Decision for {student}'s lesson",
         "whoHolds": "Who teaches this lesson?",
         "available": {
@@ -13304,7 +13304,7 @@
         "startedKeep": "The lesson counts as usual. Nobody gets a message.",
         "startedCancel": "The lesson is cancelled. Nobody gets a message.",
         "familyGets": "The family receives",
-        "leaveUnsaid": "The message to the family does not mention the leave.",
+        "leaveUnsaid": "The message to the family does not mention the time off.",
         "save": "Save the decision",
         "saving": "Saving…",
         "skip": "Next",
