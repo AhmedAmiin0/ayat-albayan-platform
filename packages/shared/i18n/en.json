@@ -12896,6 +12896,7 @@
         "endsToday": "Today is the last day",
         "missing": "Missing",
         "addMissing": "Add {name}",
+        "addShort": "Add",
         "openOf": "Open {name}",
         "openFailed": "The paper could not be opened. Try again.",
         "review": "Check and accept",

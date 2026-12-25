@@ -12902,6 +12902,7 @@
         "endsToday": "اليوم آخر يوم",
         "missing": "ناقصة",
         "addMissing": "أضف {name}",
+        "addShort": "أضف",
         "openOf": "افتح {name}",
         "openFailed": "تعذّر فتح الورقة. حاول مرة أخرى.",
         "review": "راجع واقبل",
