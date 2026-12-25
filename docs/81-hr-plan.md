@@ -75,6 +75,12 @@ contract (`staff_end`); the outbox row and the broadcast on the private topic `h
 `staff_departments_read`. A leader and the person themselves get no broadcast and read again when
 they open the page.
 
+`…140` to `…143` (part «staff papers»): `profiles_holding(key)`, the logins that hold a key, for the
+notices (`holders`); `staff_paper_add` and `staff_paper_accept`, which write a paper and what it
+replaces in one transaction (`staff_papers_write`); a trigger that tells `staff_paper.changed` with
+ids only (`staff_papers_live`); `staff_papers_ending`, one read for the reminder job
+(`staff_papers_ending`). The job runs every hour and rings from 08:00 of the academy's zone on.
+
 `…110_staff_keys.sql`: the keys for the system admin role. `…120_staff_settings.sql` only if the
 settings seeder does not create the rows itself. `…130_stand_in.sql`: `lessons.stand_in_for` and the
 before-insert trigger that carries it on; `apply_lesson_changes` with an optional `keep_confirmed`
