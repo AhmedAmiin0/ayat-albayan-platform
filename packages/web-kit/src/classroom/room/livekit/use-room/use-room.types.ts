@@ -5,6 +5,7 @@ import type {
   DataPacketIn,
   DataSendOptions,
   MediaChoice,
+  MediaDevice,
   MediaFailure,
   ModeratedEvent,
   RoomClient,
@@ -18,6 +19,15 @@ export interface RoomOptions {
   media?: MediaChoice | undefined;
   /** Whose app this is (staff by default): a failed join is worded for it. */
   side?: AppSide;
+}
+
+/** The device choice a join is given; empty: the client's default, both on. */
+export type JoinMedia = readonly [] | readonly [MediaChoice];
+
+export interface PressedDevices {
+  /** The page's own choice with what the buttons were last pressed to over it. */
+  over: (own: JoinMedia) => JoinMedia;
+  toggle: (device: MediaDevice, client: RoomClient) => Promise<void>;
 }
 
 export interface RoomController {
@@ -66,6 +76,8 @@ export interface ConnectWatch {
 export interface ConnectionInput extends RoomOptions {
   join: RoomJoinResult;
   make: () => RoomClient;
+  /** What a try starts with, asked as it starts. */
+  startWith: PressedDevices['over'];
   /** Hooks a new client up to the room's listeners; returns the unhook. */
   wire: (client: RoomClient) => () => void;
 }

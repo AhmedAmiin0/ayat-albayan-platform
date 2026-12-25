@@ -11,6 +11,7 @@ import type {
 } from '@ab/web-kit/classroom/room/components/room-types';
 import { requestScreenLock, useScreenAwake } from './screen-awake';
 import { useAudioUnlock } from './use-audio-unlock';
+import { usePressedDevices } from './use-pressed-devices';
 import { useRoomConnection } from './use-room-connection';
 import type { RoomController, RoomOptions } from './use-room.types';
 
@@ -39,7 +40,14 @@ export function useRoom(
       offPresence();
     };
   };
-  const connection = useRoomConnection({ join, make, wire, ...options });
+  const devices = usePressedDevices(options.media);
+  const connection = useRoomConnection({
+    join,
+    make,
+    wire,
+    startWith: devices.over,
+    ...options,
+  });
   const { client, snap, notes, setNotes, failure, reload } = connection;
   const audio = useAudioUnlock({ blocked: !snap.canPlayAudio, client, join });
   const awake = useScreenAwake({ status: snap.status, join, request: requestScreenLock });
@@ -96,8 +104,8 @@ export function useRoom(
     failure,
     reload,
     audioFailed: audio.failed,
-    toggleMic: () => run((c) => c.setMic(!c.snapshot().micOn), 'mic'),
-    toggleCamera: () => run((c) => c.setCamera(!c.snapshot().camOn), 'cam'),
+    toggleMic: () => run((c) => devices.toggle('mic', c), 'mic'),
+    toggleCamera: () => run((c) => devices.toggle('cam', c), 'cam'),
     toggleShare: () => run((c) => c.setShare(!c.snapshot().shareOn), 'share'),
     enableAudio: audio.play,
     leave: () => {

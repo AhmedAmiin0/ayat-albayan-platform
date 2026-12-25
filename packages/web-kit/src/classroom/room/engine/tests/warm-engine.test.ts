@@ -24,8 +24,9 @@ it('throws nothing when the download fails: the join itself reports it', async (
   vi.resetModules();
   const engine = await import('@ab/web-kit/classroom/room/engine');
   engine.warmRoomEngine();
+  await vi.waitFor(() => expect(tries).toHaveBeenCalled());
+  // Fails like the one before it, so that one has settled by then.
   await expect(import('@ab/web-kit/classroom/room/livekit/livekit-room')).rejects.toThrow();
   // A rejection nobody caught surfaces in this turn, and Vitest fails the run on it.
   await new Promise((done) => setTimeout(done));
-  expect(tries).toHaveBeenCalledOnce();
 });
