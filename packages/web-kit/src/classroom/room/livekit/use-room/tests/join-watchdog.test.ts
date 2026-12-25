@@ -17,7 +17,8 @@ import type { JoinFault } from '@ab/web-kit/classroom/room/livekit/use-room/use-
 function watch(connect: () => Promise<MediaFailure[]>, stalled = true) {
   const onFault = vi.fn();
   const onJoined = vi.fn();
-  const stop = watchConnect({ connect, stalled: () => stalled, onJoined, onFault });
+  const whenOpen = (arm: () => void) => arm();
+  const stop = watchConnect({ connect, whenOpen, stalled: () => stalled, onJoined, onFault });
   return { onFault, onJoined, stop };
 }
 const never = () => new Promise<MediaFailure[]>(() => undefined);
@@ -32,6 +33,18 @@ describe('watchConnect', () => {
     vi.advanceTimersByTime(CONNECT_TIMEOUT_MS - 1);
     expect(onFault).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
+    expect(onFault).toHaveBeenCalledExactlyOnceWith({ kind: 'timeout' });
+  });
+
+  it('starts the deadline when the engine opens: its download is not the server being slow', () => {
+    const onFault = vi.fn();
+    let opened: () => void = () => undefined;
+    const whenOpen = (arm: () => void) => void (opened = arm);
+    watchConnect({ connect: never, stalled: () => true, onJoined: vi.fn(), onFault, whenOpen });
+    vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
+    expect(onFault).not.toHaveBeenCalled();
+    opened();
+    vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
     expect(onFault).toHaveBeenCalledExactlyOnceWith({ kind: 'timeout' });
   });
 
@@ -95,6 +108,7 @@ describe('unanswered: what the deadline counts as stalled', () => {
 });
 
 describe('a fault in words and codes', () => {
+  const AT = { url: 'wss://lk.test', side: 'staff' } as const;
   const failed = (error: unknown): JoinFault => ({ kind: 'error', error });
   const named = Object.assign(new Error('x'), { name: 'NotAllowedError' });
 
@@ -114,7 +128,14 @@ describe('a fault in words and codes', () => {
 
   it('a stalled join reads as a server out of reach, a refused one as connect_failed', () => {
     const { server_unreachable, connect_failed } = t.classroom.error;
-    expect(faultText('wss://lk.test', { kind: 'timeout' })).toBe(server_unreachable);
-    expect(faultText('wss://lk.test', failed(new Error('boom')))).toBe(connect_failed);
+    expect(faultText(AT, { kind: 'timeout' })).toBe(server_unreachable);
+    expect(faultText(AT, failed(new Error('boom')))).toBe(connect_failed);
+  });
+
+  it('a download that failed reads by the device being online or not, at that moment', () => {
+    const lost = failed({ reasonName: 'EngineLoad' });
+    expect(faultText(AT, lost)).toBe(t.classroom.error.engine_load);
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValueOnce(false);
+    expect(faultText(AT, lost)).toBe(t.classroom.error.engine_load_offline);
   });
 });

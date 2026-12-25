@@ -1,6 +1,10 @@
 import type { RoomEventName } from '@ab/schedule';
 import { z } from 'zod';
-import { connectFailureText } from '@ab/web-kit/classroom/room/livekit/connect-failure';
+import { ENGINE_LOAD } from '@ab/web-kit/classroom/room/engine';
+import {
+  connectFailureText,
+  type ConnectFailure,
+} from '@ab/web-kit/classroom/room/livekit/connect-failure';
 import type { MediaFailure, RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
 import type { ConnectWatch, JoinFault } from './use-room.types';
 
@@ -20,7 +24,8 @@ export const unanswered = ({ status, signalled }: RoomSnapshot): boolean =>
 /**
  * livekit-client never retries a first join, so a join the server has not answered by the
  * deadline has failed. Timed on the snapshot, not on connect(): that also waits for the mic and
- * camera prompts. Returns the stop: after it, nothing is reported.
+ * camera prompts. A download that fails rejects connect() by itself. Returns the stop: after it,
+ * nothing is reported.
  */
 export function watchConnect(watch: ConnectWatch): () => void {
   let over = false;
@@ -29,9 +34,13 @@ export function watchConnect(watch: ConnectWatch): () => void {
     over = true;
     watch.onFault(f);
   };
-  const timer = setTimeout(() => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = () => {
     if (watch.stalled()) fault({ kind: 'timeout' });
-  }, CONNECT_TIMEOUT_MS);
+  };
+  watch.whenOpen(() => {
+    if (!over) timer = setTimeout(deadline, CONNECT_TIMEOUT_MS);
+  });
   // A join that ends after the stop or a fault is not this attempt's any more.
   const joined = (fails: MediaFailure[]) => over || watch.onJoined(fails);
   watch.connect().then(joined, (error: unknown) => fault({ kind: 'error', error }));
@@ -56,12 +65,16 @@ export const faultReason = (fault: JoinFault): string =>
 export const faultEvent = (fault: JoinFault): RoomEventName =>
   fault.kind === 'timeout' ? 'connect_timeout' : 'connect_failed';
 
+/** Browsers may keep a module's failed or stalled fetch for the life of the page. */
+export const needsReload = (fault: JoinFault): boolean => faultReason(fault) === ENGINE_LOAD;
+
 const STALLED = { reasonName: 'Timeout' };
 
 /** The words of the failed screen: a stalled join reads as a server that cannot be reached. */
-export const faultText = (url: string, fault: JoinFault): string =>
+export const faultText = (at: Pick<ConnectFailure, 'url' | 'side'>, fault: JoinFault): string =>
   connectFailureText({
-    url,
+    ...at,
+    online: navigator.onLine,
     error: fault.kind === 'timeout' ? STALLED : fault.error,
     pageProtocol: window.location.protocol,
   });
