@@ -1,0 +1,70 @@
+name: review probe
+# Temporary: shows the shape of a review run (tool names, statuses, counts), never its text. The token
+# can only read, so nothing is posted.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-probe-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    name: probe ${{ matrix.cell.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    strategy:
+      fail-fast: false
+      matrix:
+        cell:
+          - { name: as-is-1, pr: 1671, foreground: '' }
+          - { name: as-is-2, pr: 1671, foreground: '' }
+          - { name: as-is-3, pr: 1671, foreground: '' }
+          - { name: foreground, pr: 1671, foreground: '1' }
+          - { name: foreground-already-commented, pr: 1673, foreground: '1' }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@4d75e5f390ee76b2e09c1980ecc99ff3a2e088c8
+        env:
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: ${{ matrix.cell.foreground }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
+          plugins: 'code-review@claude-code-plugins'
+          prompt: '/code-review:code-review ${{ github.repository }}/pull/${{ matrix.cell.pr }}'
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
+          display_report: false
+      - name: Shape of the run
+        if: always()
+        run: |
+          node - "$RUNNER_TEMP/claude-execution-output.json" <<'JS'
+          const list = (v) => (Array.isArray(v) ? v : []);
+          const size = (v) => String(v ?? '').length;
+          const block = (b) => b.type === 'tool_use'
+            ? { tool: b.name, background: b.input?.run_in_background, model: b.input?.model, agent: b.input?.subagent_type,
+                command: b.input?.command?.split(/\s+/).slice(0, 3).join(' ') }
+            : { [b.type]: size(b.text ?? b.thinking) };
+          const shape = {
+            assistant: (m) => ({ content: list(m.message?.content).map(block) }),
+            user: (m) => ({ agent_status: m.tool_use_result?.status,
+              results: list(m.message?.content).map((b) => (b.is_error ? 'error' : b.type)) }),
+            system: (m) => ({ subtype: m.subtype, status: m.status, task_type: m.task_type,
+              live: list(m.tasks ?? m.background_tasks).length }),
+            result: (m) => ({ subtype: m.subtype, turns: m.num_turns, reason: m.terminal_reason, origin: m.origin?.kind,
+              live: list(m.background_tasks).length, ms: m.duration_ms, usd: m.total_cost_usd, chars: size(m.result),
+              denied: list(m.permission_denials).map((d) => d.tool_name) }),
+          };
+          for (const m of JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8')))
+            console.log(JSON.stringify({ t: m.type, sub: m.parent_tool_use_id ? true : undefined, ...shape[m.type]?.(m) }));
+          JS
