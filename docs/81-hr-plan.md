@@ -86,7 +86,9 @@ settings seeder does not create the rows itself. `…130_stand_in.sql`: `lessons
 before-insert trigger that carries it on; `apply_lesson_changes` with an optional `keep_confirmed`
 per new lesson (same start, closed from `confirmed` in the same call); the function for leaves with
 open lessons; `teacher_student_ids` and a stricter list for `teacher_thread_phones` (§5.10), as today
-while the part is off. «كالمعتاد» is a line of `audit_log` (`kept_in_leave`). `…140_holders.sql`:
+while the part is off. «كالمعتاد» is a line of `audit_log` (`kept_in_leave`) with the start and the
+days it was given for. `…135_days_off_through_api.sql`: no client grant on `teacher_time_off`; the
+API reads and writes it. `…140_holders.sql`:
 `profiles_holding(key)`.
 
 ## Wave 1 routes
