@@ -40,6 +40,14 @@ describe('the cards of GET /crm/pipeline', () => {
     expect(keysOf(await card('admin'))).toEqual(keysOf(pipelineCardSchema.shape));
   });
 
+  it('a stored number the phone rules refuse is sent as no number, never a broken board', async () => {
+    const bad = aCardRow().inStage('contacted').withPhone('+9665000069001').build();
+    t.repo.cards.mockResolvedValue([bad]);
+    const res = await t.call({ method: 'GET', url: '/crm/pipeline?owner=all', token: 'admin' });
+    expect(res.statusCode).toBe(200);
+    expect((await card('admin')).phone).toBeNull();
+  });
+
   it.each(['admin', 'sales'] as const)(
     '%s: a trial_done lead with a family subscribes in the chat',
     async (token) => {
