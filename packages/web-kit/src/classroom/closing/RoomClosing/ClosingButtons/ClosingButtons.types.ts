@@ -1,7 +1,7 @@
 export interface ClosingButtonsProps {
   again: (() => void) | undefined;
-  /** What `again` does, on its button. */
-  words: string;
+  /** `again` reloads the page: its button says that, without the camera. */
+  reload: boolean | undefined;
   onBack: (() => void) | undefined;
   busy: boolean;
 }

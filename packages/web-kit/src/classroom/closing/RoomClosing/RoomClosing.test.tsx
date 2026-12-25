@@ -68,6 +68,7 @@ describe('RoomClosing', () => {
     const onRejoin = vi.fn();
     show({ kind: 'failed', failure: 'x', reload: true, onRejoin });
     expect(button(t.classroom.rejoin)).toBeNull();
+    expect(button(t.classroom.reload)?.querySelector('[data-icon=cam]')).toBeNull();
     fireEvent.click(button(t.classroom.reload) ?? document.body);
     expect(onRejoin).toHaveBeenCalledOnce();
   });
