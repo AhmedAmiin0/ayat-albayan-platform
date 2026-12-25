@@ -1,8 +1,10 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { ChannelFileFields } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
+import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
-import { LIST, note, openMaterials, pdf } from './lesson-resources.fixture';
+import { LessonResources } from '@/teacher/student-file/LessonResources';
+import { LESSON, LIST, note, pdf } from './lesson-resources.fixture';
 
 // A material that never leaves the phone: said once, in its own words, and gone at the next try.
 const mockPickPdf = jest.fn();
@@ -25,7 +27,7 @@ const unreadable = new Error('unreadable');
 beforeEach(async () => {
   mockApi.answer('GET', LIST, { items: [] });
   mockApi.onWrite(() => new Promise(() => undefined));
-  await openMaterials();
+  await renderWithQuery(<LessonResources lessonId={LESSON} />, freshQueryClient());
 });
 afterEach(() => {
   mockApi.reset();

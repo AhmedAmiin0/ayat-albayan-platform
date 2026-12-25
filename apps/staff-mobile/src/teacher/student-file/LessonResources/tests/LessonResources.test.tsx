@@ -1,7 +1,9 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
+import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
-import { item, LIST, note, openMaterials, pdf, RES, stored } from './lesson-resources.fixture';
+import { LessonResources } from '@/teacher/student-file/LessonResources';
+import { item, LESSON, LIST, note, pdf, RES, stored } from './lesson-resources.fixture';
 
 const mockUpload = jest.fn();
 const mockPickPdf = jest.fn();
@@ -24,7 +26,7 @@ jest.mock('@/student-file', () => ({
 const r = t.teacherLessonPanel.resources;
 const show = async (items: unknown[] = []) => {
   mockApi.answer('GET', LIST, { items });
-  await openMaterials();
+  await renderWithQuery(<LessonResources lessonId={LESSON} />, freshQueryClient());
 };
 
 beforeEach(() => mockUpload.mockResolvedValue({ error: null }));
