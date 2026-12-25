@@ -14,6 +14,12 @@ async function leaderOf(tx: Tx, member: string): Promise<string | null> {
   return row?.id ?? null;
 }
 
+const shownOf = async (tx: Tx, member: string) => {
+  const [row] = await tx<{ manager_id: string | null; leader_id: string | null }[]>`
+    select manager_id, leader_id from public.staff_people where id = ${member}`;
+  return row;
+};
+
 const nameLeader = (tx: Tx, input: { department: string; leader: string | null }) =>
   tx`update public.staff_departments set leader_id = ${input.leader}
     where id = ${input.department}`;
@@ -63,6 +69,17 @@ test.describe('leaders', () => {
       expect(await leaderOf(tx, person)).toBe(named);
       await joins(tx, { member: head, department: team });
       expect(await leaderOf(tx, head)).toBeNull();
+    });
+  });
+
+  test('a staff row tells the own leader from the one of the department', async () => {
+    await rolledBack(async (tx) => {
+      const head = await ownStaff(tx, 'مسؤولة القسم');
+      const person = await ownStaff(tx, 'موظفة');
+      await joins(tx, { member: person, department: await department(tx, 'قسم تجربة', head) });
+      expect(await shownOf(tx, person)).toEqual({ manager_id: null, leader_id: head });
+      await leads(tx, { member: person, by: head });
+      expect(await shownOf(tx, person)).toEqual({ manager_id: head, leader_id: head });
     });
   });
 

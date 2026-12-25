@@ -44,6 +44,12 @@ describe('the functions of the staff records', () => {
     expect(flat).toContain('revoke all on public.staff_people from public, anon, authenticated;');
   });
 
+  it('tells the own manager from the leader who counts, after the columns that were there', () => {
+    const { flat } = staffMigration('staff_people');
+    expect(flat).toContain('public.staff_leader_of(m.id) as leader_id');
+    expect(flat).toContain('m.version, m.manager_id from public.staff_members m');
+  });
+
   it('counts as staff the roles the catalog does, wherever a login is asked about', () => {
     const lists = [...staffMigration('staff_import').flat.matchAll(/p\.role in \(([^)]*)\)/g)];
     expect(lists).toHaveLength(2);

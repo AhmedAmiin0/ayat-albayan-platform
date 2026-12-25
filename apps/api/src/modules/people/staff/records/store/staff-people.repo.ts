@@ -18,7 +18,8 @@ import {
 import type { StaffFactsAsk, StaffPageAsk } from './store.types';
 
 const PERSON = `id, name, phone_e164, role, teacher_id, profile_id, job_title, department_id,
-  department_name, leader_id, work_kind, lives_abroad, started_on, ended_on, end_kind, version`;
+  department_name, manager_id, leader_id, work_kind, lives_abroad, started_on, ended_on, end_kind,
+  version`;
 const NAMED = 'id, name, teacher_id, profile_id';
 const NOBODY = { working: 0, away_today: 0 };
 

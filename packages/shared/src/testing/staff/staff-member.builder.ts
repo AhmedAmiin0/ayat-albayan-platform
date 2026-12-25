@@ -26,6 +26,7 @@ const TEACHER: Member = {
     job_title: null,
     department: null,
     manager: null,
+    manager_id: null,
     work_kind: 'employee',
     lives_abroad: false,
     started_on: '2026-01-04',
@@ -41,7 +42,10 @@ interface StaffMemberBuilder {
   /** Neither a teacher nor a login: the row holds the name itself. */
   unlinked: (jobTitle: string) => StaffMemberBuilder;
   in: (department: DepartmentRef) => StaffMemberBuilder;
+  /** With a manager of their own. */
   under: (manager: StaffPerson) => StaffMemberBuilder;
+  /** Without one, so the leader of the department counts. */
+  ledBy: (leader: StaffPerson) => StaffMemberBuilder;
   contracts: (...contracts: StaffContract[]) => StaffMemberBuilder;
   papers: (chip: PapersChip) => StaffMemberBuilder;
   /** As a caller with staff.papers and without staff.read gets it. */
@@ -83,7 +87,10 @@ export function aStaffMember(member: Member = TEACHER): StaffMemberBuilder {
     named: (id, name) => step({ id, name }),
     unlinked: (job_title) => step({ teacher_id: null, profile_id: null, role: null, job_title }),
     in: (department) => step({ department }),
-    under: ({ id, name, avatar_url }) => step({ manager: { id, name, avatar_url } }),
+    under: ({ id, name, avatar_url }) =>
+      step({ manager: { id, name, avatar_url }, manager_id: id }),
+    ledBy: ({ id, name, avatar_url }) =>
+      step({ manager: { id, name, avatar_url }, manager_id: null }),
     contracts: (...contracts) => step({ contracts }),
     papers: (papers) => step({ papers }),
     papersOnly: () => aStaffMember({ ...member, file: withoutContracts(member.file) }),

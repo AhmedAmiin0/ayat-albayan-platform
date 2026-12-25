@@ -22,6 +22,8 @@ export const staffFileSchema = staffJobSchema.extend({
   phone_e164: z.string().nullable(),
   /** As in the list: without a manager of their own, the department's leader. */
   manager: staffPersonSchema.nullable(),
+  /** The one chosen for this person alone; null: `manager` is the department's, or nobody. */
+  manager_id: id().nullable(),
   work_kind: workKindSchema.nullable(),
   /** null: nobody said yet, and the file asks. */
   lives_abroad: z.boolean().nullable(),

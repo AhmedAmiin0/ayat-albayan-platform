@@ -7272,6 +7272,7 @@ export type Database = {
           job_title: string | null;
           leader_id: string | null;
           lives_abroad: boolean | null;
+          manager_id: string | null;
           name: string | null;
           phone_e164: string | null;
           profile_id: string | null;

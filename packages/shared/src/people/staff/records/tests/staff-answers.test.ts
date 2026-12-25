@@ -67,6 +67,17 @@ describe('the staff list', () => {
 });
 
 describe('the file of one person', () => {
+  it('says beside the leader who counts whether the person has one of their own', () => {
+    const leader = { id: ID, name: 'سارة حسن', avatar_url: null };
+    const ofDepartment = aStaffMember().ledBy(leader).file();
+    expect(staffFileSchema.parse(ofDepartment)).toMatchObject({
+      ...{ manager: leader, manager_id: null },
+    });
+    expect(aStaffMember().under(leader).file()).toMatchObject({ manager: leader, manager_id: ID });
+    const { manager_id: _, ...without } = ofDepartment;
+    expect(staffFileSchema.safeParse(without).success).toBe(false);
+  });
+
   it('holds the contracts by their dates, without what they pay', () => {
     const contract = aContract().fixed('2026-01-04', '2027-01-03').endingIn(12).build();
     const file = aStaffMember().contracts(contract).file();

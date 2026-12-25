@@ -1099,6 +1099,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -1409,6 +1421,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",
@@ -15165,6 +15178,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -15475,6 +15500,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",
@@ -62001,6 +62027,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -62311,6 +62349,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",
@@ -85275,6 +85314,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -85585,6 +85636,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",
@@ -86021,6 +86073,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -86331,6 +86395,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",

@@ -8,7 +8,13 @@ const CLOCK = { now: new Date('2026-12-22T09:00:00.000Z'), tz: 'Asia/Riyadh' };
 const PERSON = {
   ...{ id: M1, name: 'هدى سمير', phone_e164: '+966500000101', role: 'teacher' },
   ...{ teacher_id: null, profile_id: null, job_title: null, department_id: null },
-  ...{ department_name: null, leader_id: LEADER, work_kind: 'employee', lives_abroad: null },
+  ...{
+    department_name: null,
+    manager_id: null,
+    leader_id: LEADER,
+    work_kind: 'employee',
+    lives_abroad: null,
+  },
   ...{ started_on: null, ended_on: null, end_kind: null, version: 3 },
 };
 
@@ -42,10 +48,11 @@ describe('StaffPeopleRepo', () => {
     ]);
   });
 
-  it("finds a login's own row by the login", async () => {
-    const { db, argsOf } = fakeDb({ staff_people: [{ data: PERSON }] });
-    expect(await new StaffPeopleRepo(db).ofLogin('login-1')).toEqual(PERSON);
-    expect(argsOf('staff_people', 'eq')).toEqual(['profile_id', 'login-1']);
+  it('asks for the own manager beside the leader who counts', async () => {
+    const { db, argsOf } = fakeDb({ staff_people: [{ data: { ...PERSON, manager_id: LEADER } }] });
+    expect(await new StaffPeopleRepo(db).person(M1)).toMatchObject({ manager_id: LEADER });
+    const [columns] = argsOf('staff_people', 'select') as [string];
+    expect(columns.split(/,\s*/)).toEqual(expect.arrayContaining(['manager_id', 'leader_id']));
   });
 
   it('knows whether a teacher has a row, and reads no more of it than that', async () => {
@@ -56,6 +63,12 @@ describe('StaffPeopleRepo', () => {
       ...[['id'], ['teacher_id', 't-1']],
       ...[['id'], ['teacher_id', 't-2']],
     ]);
+  });
+
+  it("finds a login's own row by the login", async () => {
+    const { db, argsOf } = fakeDb({ staff_people: [{ data: PERSON }] });
+    expect(await new StaffPeopleRepo(db).ofLogin('login-1')).toEqual(PERSON);
+    expect(argsOf('staff_people', 'eq')).toEqual(['profile_id', 'login-1']);
   });
 
   it('names people in one read, and asks nothing for none', async () => {

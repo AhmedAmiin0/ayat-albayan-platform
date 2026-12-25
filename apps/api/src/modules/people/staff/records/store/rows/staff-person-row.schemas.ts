@@ -7,7 +7,7 @@ export const staffPersonRowSchema = staffFileSchema
   .pick({
     ...{ id: true, name: true, phone_e164: true, role: true, teacher_id: true, profile_id: true },
     ...{ job_title: true, work_kind: true, lives_abroad: true, started_on: true, ended_on: true },
-    ...{ end_kind: true, version: true },
+    ...{ end_kind: true, version: true, manager_id: true },
   })
   .extend({
     department_id: id().nullable(),
