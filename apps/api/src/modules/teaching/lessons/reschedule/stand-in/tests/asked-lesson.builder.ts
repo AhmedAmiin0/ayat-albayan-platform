@@ -1,6 +1,6 @@
 import type { Gender, LessonStatus } from '@ab/catalog';
 import { LESSON_ID, STUDENT_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
-import type { AskedLessonRow } from '@/modules/teaching/lessons/reschedule/stand-in/asked/asked-lesson.types';
+import type { AskedLessonRow } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 
 type Student = AskedLessonRow['lesson_students'][number]['student'];
 

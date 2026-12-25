@@ -53,7 +53,7 @@ const teacherOf =
 export const standInTeachers = (reads: TeacherReads): StandInTeacher[] =>
   reads.teachers.map(teacherOf(reads));
 
-export interface Shown {
+interface Shown {
   teachers: readonly StandInTeacher[];
   photos: ReadonlyMap<string, string>;
 }
