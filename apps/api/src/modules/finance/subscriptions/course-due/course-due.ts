@@ -1,7 +1,7 @@
 import { courseDaysPerWeek, courseNoticeData } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { ar } from '@/common/infra/i18n/server-text';
-import { PushService } from '@/common/push/push.service';
+import { PushService, type PushEvent, type PushTarget } from '@/common/push/push.service';
 import { CourseDueRepo, type UnbookedPackage } from './course-due.repo';
 
 /** How a paid link's assistant is told instead (PaymentReceived): her own title and tap target. */
@@ -76,7 +76,7 @@ export class CourseDue {
         data: noticeData(p),
       };
       await this.push.notifyAdmins('payment_due', event);
-      await this.push.notifyProfiles({ ...event, kind: 'payment_due', profileIds: [draft.savedBy] });
+      await this.push.notifyProfiles(toSeller(event, draft.savedBy));
     } catch (e) {
       this.log.error(`course draft clash ${subscriptionId}: ${errText(e)}`);
     }
@@ -92,10 +92,17 @@ export class CourseDue {
       data: noticeData(p),
     };
     await this.push.notifyAdmins('payment_due', event);
-    const sellers = own && p.soldBy ? [p.soldBy] : [];
-    await this.push.notifyProfiles({ ...event, kind: 'payment_due', profileIds: sellers });
+    await this.push.notifyProfiles(toSeller(event, own ? p.soldBy : null));
   }
 }
+
+/** The notice holds the family's number, and the stored seller may have another role by now. */
+const toSeller = (event: PushEvent, sellerId: string | null): PushTarget => ({
+  ...event,
+  kind: 'payment_due',
+  officeOnly: true,
+  profileIds: sellerId ? [sellerId] : [],
+});
 
 const noticeData = (p: UnbookedPackage) => courseNoticeData(p.studentId, p.phone);
 
