@@ -15,8 +15,8 @@ import type { BookHint } from '@/features/teaching/booking/hint';
 import { isNewStudent } from '@/features/teaching/booking/steps/who/new-student';
 import { useCourseClean } from '@/features/teaching/booking/steps/review/SeriesCheck';
 import { TrialDonePanel } from '@/features/teaching/booking/trial-date/dialog/TrialDonePanel';
+import { BookingSteps } from '@/features/teaching/booking/BookingSteps';
 import { WizardBody } from '@/features/teaching/booking/WizardBody';
-import { WizardSteps } from '@/features/teaching/booking/WizardSteps';
 
 export interface BookingWizardProps {
   initial: BookingDraft;
@@ -108,7 +108,7 @@ export function BookingWizard(props: BookingWizardProps) {
   return (
     <>
       {hint?.startsAt && <GapChip startsAt={hint.startsAt} />}
-      <WizardSteps steps={steps} step={step} />
+      <BookingSteps steps={steps} step={step} />
       <section
         ref={section}
         tabIndex={-1}
