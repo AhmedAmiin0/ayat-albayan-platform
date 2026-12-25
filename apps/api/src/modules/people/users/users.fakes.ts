@@ -29,7 +29,10 @@ export function setupUsers(rows: UserRow[] = [row('admin1', 'admin')], links: Li
   const cache = new PermissionCache();
   const audit = { record: vi.fn().mockResolvedValue(undefined) };
   const config = { passwordMinLength: 8, setPasswordUrl: 'https://app.example.test/set-password' };
-  const staffFiles = { assertMayLink: vi.fn<StaffLoginRule['assertMayLink']>() };
+  const staffFiles = {
+    assertMayLink: vi.fn<StaffLoginRule['assertMayLink']>(),
+    assertMayRenumber: vi.fn<StaffLoginRule['assertMayRenumber']>(),
+  };
   const access = new UserAccess(roles, store, staffFiles as unknown as StaffLoginRule);
   const journal = new UserJournal(cache, audit as unknown as AuditService);
   const logins = new UserLogins(auth, config);

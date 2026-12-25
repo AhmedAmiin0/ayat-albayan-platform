@@ -19,6 +19,8 @@ export const staffPaperRowSchema = z.object({
   size: z.int(),
   valid_until: localDate.nullable(),
   accepted_at: instant.nullable(),
+  /** When somebody last began to delete it; its file may be gone although the row is here. */
+  removing_at: instant.nullable(),
   created_at: instant,
 });
 export type StaffPaperRow = z.infer<typeof staffPaperRowSchema>;

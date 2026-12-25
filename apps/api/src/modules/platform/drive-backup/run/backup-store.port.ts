@@ -8,7 +8,12 @@ import type { PartEntry } from './part-stream';
 // The backup's bookkeeping (tables drive_backup_*; db/drive-backup.repo.ts), as the run needs it.
 // Add-only: rows are added and moved uploading → done | failed; nothing is ever removed.
 
-export type NewArchive = PartPlan & { folderId: string; name: string };
+export interface NewArchive extends PartPlan {
+  folderId: string;
+  name: string;
+  /** Whether the night takes the staff papers' bucket, so that the file may hold some. */
+  withStaffPapers: boolean;
+}
 
 export interface FinishedArchive {
   id: string;

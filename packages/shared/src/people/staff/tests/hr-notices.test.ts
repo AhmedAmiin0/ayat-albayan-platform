@@ -59,11 +59,11 @@ describe('the dialog that deletes a paper', () => {
     expect([ar.hr.papers.deleteDialog, en.hr.papers.deleteDialog]).toEqual([
       {
         gone: 'تُحذف الورقة نهائيًا.',
-        copyStays: 'تُحذف الورقة من المنصة، وتبقى نسخة منها في Google Drive.',
+        copyStays: 'تُحذف الورقة من المنصة، وقد تبقى نسخة منها في Google Drive.',
       },
       {
         gone: 'The paper is deleted for good.',
-        copyStays: 'The paper is deleted from the platform. A copy of it stays on Google Drive.',
+        copyStays: 'The paper is deleted from the platform. A copy of it may stay on Google Drive.',
       },
     ]);
   });

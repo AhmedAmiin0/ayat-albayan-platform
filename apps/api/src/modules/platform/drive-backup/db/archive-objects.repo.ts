@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readAll } from '@/common/db/read-all';
-import type { Bucket } from '@/common/storage/storage.paths';
 import { versionId } from '@/modules/platform/drive-backup/plan/parts';
 import type { FinishedArchive } from '@/modules/platform/drive-backup/run/backup-store.port';
 import { fail } from './archive-row.schema';
@@ -30,20 +29,6 @@ export class ArchiveObjectsRepo {
   async covered(folderId: string): Promise<Set<string>> {
     const rows = await readAll((from, to) => this.page(folderId, { from, to }));
     return new Set(rows.map(versionId));
-  }
-
-  /**
-   * The keys that are on Drive, in any folder: the account may have changed since. A row is written
-   * only once its part's upload is confirmed, so it needs no look at the archive.
-   */
-  async copied(input: { bucket: Bucket; keys: readonly string[] }): Promise<Set<string>> {
-    const { data, error } = await this.db
-      .from('drive_backup_objects')
-      .select('key')
-      .eq('bucket', input.bucket)
-      .in('key', [...input.keys]);
-    if (error) throw fail('copies read', error);
-    return new Set(data.map((row) => row.key));
   }
 
   /** The objects a part holds, in batches; a version already recorded keeps its first row. */

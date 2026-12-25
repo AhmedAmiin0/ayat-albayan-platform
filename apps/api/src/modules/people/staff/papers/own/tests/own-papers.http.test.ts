@@ -31,7 +31,7 @@ describe('GET /hr/me/papers', () => {
     expect(body.papers[0]).not.toHaveProperty('backed_up');
     expect(body.kinds.map(({ key }: { key: string }) => key)).toEqual(['identity']);
     expect(t.papers.ofMember).toHaveBeenCalledExactlyOnceWith(ID.member);
-    expect(t.copies.among).not.toHaveBeenCalled();
+    expect(t.copies.ofPapers).not.toHaveBeenCalled();
   });
 });
 

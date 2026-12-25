@@ -5,7 +5,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import type { PushService } from '@/common/push/push.service';
 import type { SettingsService } from '@/common/settings/settings.service';
 import type { StorageService } from '@/common/storage/storage.service';
-import type { DriveBackupCopies } from '@/modules/platform/drive-backup';
+import type { DriveBackupCopies } from '@/modules/platform/drive-copies';
 import type {
   PaperKindsRepo,
   PaperNoticesRepo,
@@ -61,7 +61,7 @@ const outside = () => ({
     head: vi.fn<StorageService['head']>(answer(new TextEncoder().encode('%PDF-1.7 abc'))),
     removeEverywhere: vi.fn<StorageService['removeEverywhere']>(nothing),
   },
-  copies: { among: vi.fn<DriveBackupCopies['among']>(answer(new Set())) },
+  copies: { ofPapers: vi.fn<DriveBackupCopies['ofPapers']>(answer(new Set())) },
   push: { notifyProfiles: vi.fn<PushService['notifyProfiles']>(nothing) },
   audit: { record: vi.fn<AuditService['record']>(nothing) },
   settings: { all: vi.fn<SettingsService['all']>(answer(SETTING_DEFAULTS)) },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GoogleApiError } from '@/modules/platform/google-sync';
 import { B, setup } from './backup-run.fakes';
 
 // A write whose answer was lost: the file stays on Drive (add-only), and only recorded objects
@@ -34,5 +35,33 @@ describe('a write whose answer was lost', () => {
     expect(await t.night('2026-11-08')).toMatchObject({ objects: 1 });
     expect(t.store.rows[0]).toMatchObject({ status: 'failed', error: 'interrupted' });
     expect(t.drive.live(t.folderId)).toHaveLength(2);
+  });
+});
+
+describe('whether an archive takes staff papers', () => {
+  const night = async (papers: boolean) => {
+    const t = await setup();
+    if (papers) t.deps.buckets.push(B.staffPapers);
+    t.minio.set({ bucket: B.reports, key: 'a.pdf', body: 'a' });
+    return t;
+  };
+
+  it.each([true, false])('stands on its row from the buckets of the night (%s)', async (papers) => {
+    const t = await night(papers);
+    await t.night('2026-11-07');
+    expect(t.store.rows.map((r) => r.withStaffPapers)).toEqual([papers]);
+  });
+
+  it('still stands there when the last answer of Drive was lost', async () => {
+    const t = await night(true);
+    const put = t.drive.putChunk.bind(t.drive);
+    t.drive.putChunk = async (input) => {
+      await put(input);
+      throw new GoogleApiError(400, 'answer lost');
+    };
+    await expect(t.night('2026-11-07')).rejects.toThrow('answer lost');
+    expect(t.drive.live(t.folderId)).toHaveLength(1);
+    const row = { status: 'failed', drive_file_id: null, withStaffPapers: true };
+    expect(t.store.rows).toMatchObject([row]);
   });
 });

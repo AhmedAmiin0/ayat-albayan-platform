@@ -11,7 +11,11 @@ import { fail } from './archive-row.schema';
 import { ArchiveObjectsRepo } from './archive-objects.repo';
 
 const now = () => new Date().toISOString();
-type Patch = Database['public']['Tables']['drive_backup_archives']['Update'];
+type Archives = Database['public']['Tables']['drive_backup_archives'];
+type Patch = Archives['Update'];
+
+/** What PostgREST and the database say to a column that no migration has added yet. */
+const NO_SUCH_COLUMN: ReadonlySet<string> = new Set(['PGRST204', '42703']);
 
 /** drive_backup_archives + drive_backup_objects with the service role (docs/45 §5, add-only). */
 @Injectable()
@@ -41,13 +45,18 @@ export class DriveBackupRepo implements BackupStore {
 
   async start(input: NewArchive): Promise<string> {
     const { folderId: folder_id, label, part, name } = input;
-    const { data, error } = await this.db
-      .from('drive_backup_archives')
-      .insert({ folder_id, label, part, name })
-      .select('id')
-      .single();
+    const { data, error } = await this.insert({ folder_id, label, part, name }, input);
     if (error) throw fail('archive start', error);
     return data.id;
+  }
+
+  /** Before its migration has run the mark is left out: a night never fails because of it. */
+  private async insert(row: Archives['Insert'], ask: Pick<NewArchive, 'withStaffPapers'>) {
+    const add = (values: Archives['Insert']) =>
+      this.db.from('drive_backup_archives').insert(values).select('id').single();
+    if (!ask.withStaffPapers) return add(row);
+    const marked = await add({ ...row, with_staff_papers: true });
+    return NO_SUCH_COLUMN.has(marked.error?.code ?? '') ? add(row) : marked;
   }
 
   uploaded(input: { id: string; fileId: string }): Promise<void> {

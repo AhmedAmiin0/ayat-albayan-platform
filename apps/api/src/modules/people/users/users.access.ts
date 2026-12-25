@@ -5,9 +5,14 @@ import { notFound } from '@/common/http/errors';
 import type { RecordLink } from './lifecycle/users.record-linker.types';
 import type { UserState } from './users.logic';
 import type { Actor } from './users.rules';
-import { USER_STORE, type StaffProfile, type UserStore } from './store/users.store';
+import { USER_STORE, type StaffProfile, type UserRow, type UserStore } from './store/users.store';
 
 type NamedRecord = Pick<RecordLink, 'kind' | 'request'>;
+/** The login as it stands, and the number a request names (undefined = none). */
+interface NumberChange {
+  before: Pick<UserRow, 'id' | 'phone_e164'>;
+  phone: string | null | undefined;
+}
 
 /** Loads the role + profile state the rules of users.logic.ts judge. */
 @Injectable()
@@ -34,5 +39,12 @@ export class UserAccess {
   async assertMayLink(actor: Actor, record: NamedRecord | undefined): Promise<void> {
     const teacherId = record?.kind === 'teacher' ? record.request.linked_id : undefined;
     if (teacherId) await this.staffFiles.assertMayLink(actor.permissions, teacherId);
+  }
+
+  /** Sign-in codes go to a login's number, so another one for somebody else asks that rule too. */
+  async assertMayRenumber(actor: Actor, { before, phone }: NumberChange): Promise<void> {
+    const isAnother = phone !== undefined && phone !== before.phone_e164;
+    if (isAnother && actor.id !== before.id)
+      await this.staffFiles.assertMayRenumber(actor.permissions, before.id);
   }
 }

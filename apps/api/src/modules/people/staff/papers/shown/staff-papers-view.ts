@@ -8,8 +8,7 @@ import {
   type StaffPapers,
 } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
-import { BUCKETS } from '@/common/storage/storage.paths';
-import { DriveBackupCopies } from '@/modules/platform/drive-backup';
+import { DriveBackupCopies } from '@/modules/platform/drive-copies';
 import {
   foundPaper,
   StaffPapersRepo,
@@ -30,8 +29,8 @@ export class StaffPapersView {
   ) {}
 
   /**
-   * With `backed_up`: deleting a paper leaves the copy that stands on Google Drive. The replaced
-   * papers are shown only once their keep time is over, so that they can be deleted too.
+   * With `backed_up`: a copy stands on Google Drive, or may, and deleting the paper leaves it. The
+   * replaced papers are shown only once their keep time is over, so that they can be deleted too.
    */
   async office(person: StaffPersonRow): Promise<StaffPapers> {
     const { papers, kinds, clock } = await this.held(person);
@@ -87,7 +86,7 @@ export class StaffPapersView {
   /** One question for all of them. */
   private async copied(rows: readonly StaffPaperRow[]): Promise<(row: StaffPaperRow) => boolean> {
     const files = rows.map((row) => ({ key: storageKeyOf(row.path), added_at: row.created_at }));
-    const copied = await this.copies.among({ bucket: BUCKETS.staffPapers, files });
+    const copied = await this.copies.ofPapers(files);
     return (row) => copied.has(storageKeyOf(row.path));
   }
 }
