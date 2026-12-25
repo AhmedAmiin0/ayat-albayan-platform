@@ -9,6 +9,7 @@ export const kind = (id: string, patch: Partial<PaperKindRule> = {}): PaperKindR
   audience: 'everyone',
   required: true,
   remind_days: [60, 30],
+  keep_months: null,
   active: true,
   ...patch,
 });

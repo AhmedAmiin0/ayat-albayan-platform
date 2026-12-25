@@ -17,8 +17,8 @@ const nextCursor = (found: readonly StaffPageRow[]): string | null => {
 
 /**
  * GET /hr/staff (docs/81-hr.md §4, §6): one page by name of the people the caller may see, with the
- * counts of the quick chips. The papers of everybody working are worked out once and serve the
- * rows, the filter and the count.
+ * counts of the quick chips. The papers of everybody who may be listed are worked out once and
+ * serve the rows, the filter and the count.
  */
 @Injectable()
 export class StaffListService {
@@ -33,7 +33,7 @@ export class StaffListService {
     const reader = await this.access.reader(user);
     assertMayFilter(q, reader);
     const clock = await this.clock.read();
-    const chips = await this.shown.chips(reader, clock);
+    const chips = await this.shown.chips(reader, q.state, clock);
     const [found, tally] = await Promise.all([
       this.people.page(pageAsk(q, reader, chips), clock),
       this.people.counts(reader.leader, clock),

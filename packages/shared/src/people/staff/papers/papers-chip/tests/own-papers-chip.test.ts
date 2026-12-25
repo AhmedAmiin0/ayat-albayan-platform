@@ -6,7 +6,9 @@ import { clock, named, office, paper } from './papers-chip.fixture';
 
 const contract = kind('contract', { key: 'contract' });
 const kinds = [contract, kind('identity', { key: 'identity' }), kind('added')];
-const input = (papers: HeldPaper[]) => ({ kinds, papers, owner: office, contracts: [] });
+const input = (papers: HeldPaper[]) => ({
+  ...{ kinds, papers, owner: office, contracts: [], replaced: [] },
+});
 const own = (papers: HeldPaper[]) => ownPapersChip(input(papers), clock);
 const sent = [paper('identity'), paper('added')];
 

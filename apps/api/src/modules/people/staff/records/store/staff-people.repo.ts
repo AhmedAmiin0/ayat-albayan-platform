@@ -79,7 +79,8 @@ export class StaffPeopleRepo {
   }
 
   async facts(ask: StaffFactsAsk, clock: AcademyClock): Promise<StaffPaperFacts[]> {
-    const args = { p_leader: ask.leader, p_ids: ask.ids, ...clockArgs(clock) };
+    const { leader: p_leader, ids: p_ids, left: p_left = false } = ask;
+    const args = { p_leader, p_ids, p_left, ...clockArgs(clock) };
     const at = { table: 'staff_paper_facts', column: 'facts' };
     return parseStoredJson(factRows, maybe(await this.db.rpc('staff_paper_facts', args)), at);
   }

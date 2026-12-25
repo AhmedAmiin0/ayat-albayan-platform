@@ -12562,7 +12562,13 @@
           "other": "{kind}: {n} days left"
         },
         "endsToday": "{kind}: today is the last day",
-        "ended": "{kind}: ended"
+        "ended": "{kind}: ended",
+        "pastKeep": {
+          "one": "One paper past its keep time",
+          "two": "Two papers past their keep time",
+          "few": "{n} papers past their keep time",
+          "other": "{n} papers past their keep time"
+        }
       },
       "errors": {
         "paper_type": "Add a picture or a PDF file",
@@ -12767,6 +12773,7 @@
         "missing": "Missing",
         "ended": "Ended",
         "ending": "Ending soon",
+        "past_keep": "Past keep time",
         "complete": "Complete"
       },
       "empty": "Nobody on the staff list yet",

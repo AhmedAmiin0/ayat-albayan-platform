@@ -4,7 +4,7 @@ import { departmentRef } from '@/modules/people/staff/records/shown';
 import type { StaffPageRow } from '@/modules/people/staff/records/store';
 import type { StaffChips, StaffListExtras, StaffTally } from './list.types';
 
-/** Of somebody who has left nothing is asked for. */
+/** Of a row whose papers were not read with the page. */
 const NOTHING_ASKED: PapersChip = { state: 'complete' };
 
 const contractOf = (row: StaffPageRow): StaffRow['contract'] =>

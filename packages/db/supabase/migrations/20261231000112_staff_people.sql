@@ -10,14 +10,16 @@
 --    The name is searched as search_fold reads it, so أ and ا are one letter; p_digits in the phone.
 -- 4. staff_counts: the people still working and those off today, for the quick chips.
 -- 5. staff_paper_facts: what the state of somebody's papers is worked out from (papersChip in
---    @ab/shared), of the given people or of everyone still working. One JSON value, so the row
+--    @ab/shared), of the given people, or without p_ids of everybody still working, or with p_left
+--    of everybody who has left. `replaced` holds the kind of each paper a newer one took the place
+--    of: it is kept, and proposed for deletion, as long as the others. One JSON value, so the row
 --    limit of the REST layer never cuts it.
 -- Somebody works until the end of ended_on, counted in the academy's zone (p_tz).
 -- Expand only, idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback): drop the functions staff_paper_facts(uuid, uuid[],
---   timestamptz, text), staff_counts(uuid, timestamptz, text), staff_page(uuid, text, text, uuid,
---   boolean, text, uuid[], timestamptz, text, text, uuid, integer) and
+--   boolean, timestamptz, text), staff_counts(uuid, timestamptz, text), staff_page(uuid, text,
+--   text, uuid, boolean, text, uuid[], timestamptz, text, text, uuid, integer) and
 --   staff_away_today(uuid, timestamptz), then the view staff_people.
 
 set local lock_timeout = '5s';
@@ -99,7 +101,7 @@ create or replace function public.staff_counts(p_leader uuid, p_now timestamptz,
 $$;
 
 create or replace function public.staff_paper_facts(
-  p_leader uuid, p_ids uuid[], p_now timestamptz, p_tz text
+  p_leader uuid, p_ids uuid[], p_left boolean, p_now timestamptz, p_tz text
 ) returns jsonb
   language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object(
@@ -113,11 +115,15 @@ create or replace function public.staff_paper_facts(
       select jsonb_agg(jsonb_build_object('kind_id', a.kind_id, 'contract_id', a.contract_id,
         'valid_until', a.valid_until, 'accepted_at', a.accepted_at))
       from public.staff_papers a
-      where a.member_id = s.id and a.deleted_at is null and a.replaced_by is null), '[]'))), '[]')
+      where a.member_id = s.id and a.deleted_at is null and a.replaced_by is null), '[]'),
+    'replaced', coalesce((
+      select jsonb_agg(a.kind_id) from public.staff_papers a
+      where a.member_id = s.id and a.deleted_at is null and a.replaced_by is not null), '[]'))),
+    '[]')
   from public.staff_people s
   where (p_leader is null or s.leader_id = p_leader)
     and case when p_ids is null
-      then (s.ended_on >= (p_now at time zone p_tz)::date) is not false
+      then ((s.ended_on >= (p_now at time zone p_tz)::date) is not false) <> p_left
       else s.id = any (p_ids) end
 $$;
 
@@ -125,9 +131,10 @@ revoke execute on function public.staff_away_today(uuid, timestamptz),
   public.staff_page(uuid, text, text, uuid, boolean, text, uuid[], timestamptz, text, text, uuid,
     integer),
   public.staff_counts(uuid, timestamptz, text),
-  public.staff_paper_facts(uuid, uuid[], timestamptz, text) from public, anon, authenticated;
+  public.staff_paper_facts(uuid, uuid[], boolean, timestamptz, text)
+  from public, anon, authenticated;
 grant execute on function public.staff_away_today(uuid, timestamptz),
   public.staff_page(uuid, text, text, uuid, boolean, text, uuid[], timestamptz, text, text, uuid,
     integer),
   public.staff_counts(uuid, timestamptz, text),
-  public.staff_paper_facts(uuid, uuid[], timestamptz, text) to service_role;
+  public.staff_paper_facts(uuid, uuid[], boolean, timestamptz, text) to service_role;

@@ -1,4 +1,12 @@
-import { isSentByPeople, storageKeyOf, type StaffPaper, type StaffPapers } from '@ab/shared';
+import {
+  hasLeft,
+  isPastKeep,
+  isSentByPeople,
+  storageKeyOf,
+  type AcademyClock,
+  type StaffPaper,
+  type StaffPapers,
+} from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { BUCKETS } from '@/common/storage/storage.paths';
 import { DriveBackupCopies } from '@/modules/platform/drive-backup';
@@ -9,7 +17,7 @@ import {
   type StaffPaperRow,
 } from '@/modules/people/staff/papers/store';
 import { StaffClock, StaffKindsRepo, type StaffPersonRow } from '@/modules/people/staff/records';
-import { askedKinds, shownPaper } from './staff-paper.mapper';
+import { askedKinds, officePaper, shownPaper } from './staff-paper.mapper';
 
 /** A person's papers as the office reads them and as they read their own (docs/81-hr.md §6). */
 @Injectable()
@@ -21,12 +29,17 @@ export class StaffPapersView {
     private readonly copies: DriveBackupCopies,
   ) {}
 
-  /** With `backed_up`: deleting a paper leaves the copy that stands on Google Drive. */
+  /**
+   * With `backed_up`: deleting a paper leaves the copy that stands on Google Drive. The replaced
+   * papers are shown only once their keep time is over, so that they can be deleted too.
+   */
   async office(person: StaffPersonRow): Promise<StaffPapers> {
     const { papers, kinds, clock } = await this.held(person);
-    const isCopied = await this.copied(papers);
-    const shown = papers.map((row) => ({ ...shownPaper(row, clock), backed_up: isCopied(row) }));
-    return { papers: shown, kinds };
+    const past = await this.replacedPast(person, clock);
+    const isCopied = await this.copied([...papers, ...past]);
+    const shown = (row: StaffPaperRow) => officePaper(row, { person, clock, isCopied });
+    const replaced = past.length === 0 ? {} : { replaced: past.map(shown) };
+    return { papers: papers.map(shown), kinds, ...replaced };
   }
 
   async officeOne(ref: StaffPaperRef): Promise<StaffPaper> {
@@ -60,6 +73,15 @@ export class StaffPapersView {
       this.clock.read(),
     ]);
     return { papers, clock, kinds: askedKinds({ person, papers, kinds }, clock) };
+  }
+
+  private async replacedPast(
+    person: StaffPersonRow,
+    clock: AcademyClock,
+  ): Promise<StaffPaperRow[]> {
+    if (!hasLeft(person, clock)) return [];
+    const replaced = await this.papers.replacedOf(person.id);
+    return replaced.filter((row) => isPastKeep(row.kind, person, clock));
   }
 
   /** One question for all of them. */

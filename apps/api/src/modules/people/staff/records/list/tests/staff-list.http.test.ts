@@ -106,14 +106,34 @@ describe('GET /hr/staff', () => {
     expect(body.items[0].papers.state).toBe('ending');
   });
 
-  it('asks nothing of somebody who has left: every file is complete', async () => {
-    const left = pageRow({ ended_on: '2026-01-31' });
-    t.people.page.mockResolvedValue([left]);
-    const complete = await list('?state=left&papers=complete');
-    expect(asked()).toMatchObject({ ids: null });
-    expect(complete.body.items[0].papers).toEqual({ state: 'complete' });
-    t.people.page.mockClear();
-    await list('?state=left&papers=missing');
-    expect(asked()).toMatchObject({ ids: [] });
+  it('asks nothing of who has left, and says whose papers are past their time', async () => {
+    const owner = { is_teacher: false, lives_abroad: null, ended_on: '2020-01-31' };
+    const old = { kind_id: IDENTITY.id, contract_id: null, valid_until: null, accepted_at: null };
+    t.people.facts.mockImplementation(async ({ left }) =>
+      left ? [facts(ID.member, { owner, papers: [old] }), facts(ID.other, { owner })] : [],
+    );
+    t.people.page.mockResolvedValue([
+      pageRow({ ended_on: '2020-01-31' }),
+      pageRow({ member_id: ID.other, ended_on: '2020-01-31' }),
+    ]);
+    const all = await list('?state=left');
+    const past = { state: 'past_keep', count: 1 };
+    expect(all.body.items.map((row: { papers: object }) => row.papers)).toEqual([
+      past,
+      { state: 'complete' },
+    ]);
+    const idsFor = async (papers: string) => {
+      t.people.page.mockClear();
+      await list(`?state=left&papers=${papers}`);
+      return asked()?.ids;
+    };
+    expect(await idsFor('past_keep')).toEqual([ID.member]);
+    expect(await idsFor('complete')).toEqual([ID.other]);
+    expect(await idsFor('missing')).toEqual([]);
+  });
+
+  it('reads the papers of who has left only for the list that shows them', async () => {
+    await list();
+    expect(t.people.facts.mock.calls.map(([ask]) => ask)).toEqual([{ leader: null, ids: null }]);
   });
 });

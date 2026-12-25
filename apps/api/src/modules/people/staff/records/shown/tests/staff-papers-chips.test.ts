@@ -48,6 +48,18 @@ describe('the state of papers of several people', () => {
     expect(people.facts).toHaveBeenCalledWith({ leader: ID.leader, ids: null }, CLOCK);
   });
 
+  it('is told for everybody who has left too: how many papers are past their time', async () => {
+    const owner = { is_teacher: false, lives_abroad: null, ended_on: '2025-12-21' };
+    const { chips, people } = chipsWith([
+      facts(ID.member, { owner, papers: [paper(null)], replaced: [IDENTITY.id] }),
+      facts(ID.other, { owner }),
+    ]);
+    const states = await chips.ofLeft(ID.leader, CLOCK);
+    expect([...states.values()]).toEqual([{ state: 'past_keep', count: 2 }, { state: 'complete' }]);
+    expect(people.facts).toHaveBeenCalledWith({ leader: ID.leader, ids: null, left: true }, CLOCK);
+    expect(await chips.own(ID.member, CLOCK)).toEqual({ state: 'complete' });
+  });
+
   it('counts a missing contract for the office, and not for the person', async () => {
     const asked = [aPaperKind('contract').build(), IDENTITY];
     const { chips, people } = chipsWith([facts(ID.member)], asked);

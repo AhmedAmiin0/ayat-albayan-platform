@@ -8389,7 +8389,13 @@ export type Database = {
         Returns: boolean;
       };
       staff_paper_facts: {
-        Args: { p_ids: string[] | null; p_leader: string | null; p_now: string; p_tz: string };
+        Args: {
+          p_ids: string[] | null;
+          p_leader: string | null;
+          p_left: boolean;
+          p_now: string;
+          p_tz: string;
+        };
         Returns: Json;
       };
       staff_paper_hide: { Args: { p_member: string; p_paper: string }; Returns: undefined };

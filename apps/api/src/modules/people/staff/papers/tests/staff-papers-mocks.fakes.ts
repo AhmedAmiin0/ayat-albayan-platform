@@ -25,6 +25,7 @@ const repos = () => ({
   rules: { all: vi.fn<StaffKindsRepo['all']>(none) },
   papers: {
     ofMember: vi.fn<StaffPapersRepo['ofMember']>(none),
+    replacedOf: vi.fn<StaffPapersRepo['replacedOf']>(none),
     one: vi.fn<StaffPapersRepo['one']>(nobody),
     holdsFile: vi.fn<StaffPapersRepo['holdsFile']>(answer(false)),
     send: vi.fn<StaffPapersRepo['send']>(answer(ID.paper)),

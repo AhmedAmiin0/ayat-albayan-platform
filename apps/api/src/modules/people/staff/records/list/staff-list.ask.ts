@@ -30,26 +30,20 @@ export function assertMayFilter(q: StaffListAsk, reader: StaffReader): void {
 }
 
 /** Whose papers stand as asked; null: the papers cut nobody. */
-function idsOf({ papers, state }: StaffListAsk, working: StaffChips): string[] | null {
-  const cutsNobody = papers === undefined || (state === 'left' && papers === 'complete');
-  if (cutsNobody) return null;
-  if (state === 'left') return [];
-  return [...working].filter(([, chip]) => chip.state === papers).map(([id]) => id);
-}
+const idsOf = ({ papers }: StaffListAsk, chips: StaffChips): string[] | null =>
+  papers === undefined
+    ? null
+    : [...chips].filter(([, chip]) => chip.state === papers).map(([id]) => id);
 
-/** What the page function is asked. `working`: the papers of everybody working the reader sees. */
-export const pageAsk = (
-  q: StaffListAsk,
-  reader: StaffReader,
-  working: StaffChips,
-): StaffPageAsk => ({
+/** What the page function is asked. `chips`: of everybody the reader sees who may be listed. */
+export const pageAsk = (q: StaffListAsk, reader: StaffReader, chips: StaffChips): StaffPageAsk => ({
   leader: reader.leader,
   search: q.q || null,
   digits: searchDigits(q.q ?? ''),
   department: q.department === undefined || q.department === 'none' ? null : q.department,
   noDepartment: q.department === 'none',
   state: q.state,
-  ids: idsOf(q, working),
+  ids: idsOf(q, chips),
   after: q.cursor === undefined ? null : parseCursor(q.cursor),
   limit: PAGE_SIZE,
 });

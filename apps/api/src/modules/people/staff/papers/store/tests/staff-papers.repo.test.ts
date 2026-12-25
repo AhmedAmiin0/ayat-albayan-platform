@@ -27,6 +27,18 @@ describe('StaffPapersRepo: reads', () => {
     expect(argsOf('staff_papers', 'order')).toEqual(['created_at', { ascending: false }]);
   });
 
+  it('lists the replaced ones that are still here on their own', async () => {
+    const replaced = paperRow({ id: ID.foreign });
+    const { db, calls } = fakeDb({ staff_papers: [{ data: [replaced] }] });
+    expect(await new StaffPapersRepo(db).replacedOf(ID.member)).toEqual([replaced]);
+    expect(filters(calls)).toEqual([
+      ['member_id', ID.member],
+      ['deleted_at', null],
+    ]);
+    const [not] = calls.filter((c) => c.method === 'not');
+    expect(not?.args).toEqual(['replaced_by', 'is', null]);
+  });
+
   it('finds a paper only as this member’s, and never a deleted one', async () => {
     const { db, calls } = fakeDb({ staff_papers: [{ data: null }] });
     expect(await new StaffPapersRepo(db).one(REF)).toBeNull();

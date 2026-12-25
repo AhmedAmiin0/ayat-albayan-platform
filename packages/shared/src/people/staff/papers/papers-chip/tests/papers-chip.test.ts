@@ -7,7 +7,7 @@ import type { PaperKindRule } from '../papers-chip.types';
 import { clock, named, office, paper, waiting } from './papers-chip.fixture';
 
 const chip = (kinds: PaperKindRule[], papers: HeldPaper[], owner = office) =>
-  papersChip({ kinds, papers, owner, contracts: [] }, clock);
+  papersChip({ kinds, papers, owner, contracts: [], replaced: [] }, clock);
 
 describe('papersChip: one line for all papers of a person', () => {
   it('is complete with every required paper running', () => {
@@ -72,7 +72,7 @@ describe('papersChip: one line for all papers of a person', () => {
   it('ends a contract paper with its contract', () => {
     const papers = [{ ...paper('contract'), contract_id: 'c1' }];
     const contracts = [{ id: 'c1', until_day: '2027-01-03' }];
-    const input = { kinds: [kind('contract')], papers, contracts, owner: office };
+    const input = { kinds: [kind('contract')], papers, contracts, owner: office, replaced: [] };
     expect(papersChip(input, clock)).toEqual({
       state: 'ending',
       kind: named('contract'),

@@ -13,6 +13,16 @@ test('the row says the worst of the papers in words', () => {
   );
 });
 
+test('papers past their keep time are counted in words', () => {
+  const words = [1, 2, 3, 11].map((count) => chipWords({ state: 'past_keep', count }));
+  expect(words).toEqual([
+    'انتهت مدة حفظ ورقة واحدة',
+    'انتهت مدة حفظ ورقتين',
+    'انتهت مدة حفظ 3 أوراق',
+    'انتهت مدة حفظ 11 ورقة',
+  ]);
+});
+
 test('the last day itself is «today», not zero days', () => {
   expect(chipWords({ state: 'ending', kind: RESIDENCE, days_left: 0 })).toBe(
     'إقامة: اليوم آخر يوم',

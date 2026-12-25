@@ -24,8 +24,9 @@ export interface StaffKeyset {
 
 export interface StaffFactsAsk {
   leader: string | null;
-  /** null: everybody still working. */
+  /** null: everybody still working, or with `left` everybody who has left. */
   ids: string[] | null;
+  left?: boolean;
 }
 
 export interface StaffLink {

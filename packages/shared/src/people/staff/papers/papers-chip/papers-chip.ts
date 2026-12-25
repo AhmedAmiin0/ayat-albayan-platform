@@ -1,8 +1,15 @@
+import { isPastKeep } from '../keep';
 import { hasLeft, lastDayState, type AcademyClock } from '../last-day';
 import { isSentByPeople, type PaperAudience } from '../paper-kinds';
 import { isAccepted, paperLastDay } from '../paper-state';
 import type { PapersChip } from './papers-chip.schemas';
-import type { DatedPaper, PaperKindRule, PaperOwner, PapersInput } from './papers-chip.types';
+import type {
+  DatedPaper,
+  PaperKindRule,
+  PaperOwner,
+  PapersChipInput,
+  PapersInput,
+} from './papers-chip.types';
 
 const IS_MEANT_FOR: Readonly<Record<PaperAudience, (owner: PaperOwner) => boolean>> = {
   everyone: () => true,
@@ -56,23 +63,33 @@ function datedChip(input: PapersInput, clock: AcademyClock): PapersChip {
     : { state: 'ending', kind: first.kind, days_left: first.days_left };
 }
 
-/**
- * Missing papers first, then the one that ended or ends first (docs/design/hr/Staff.dc.html).
- * Somebody who has left is always `complete`: there is nothing to ask for.
- */
-export function papersChip(input: PapersInput, clock: AcademyClock): PapersChip {
-  if (hasLeft(input.owner, clock)) return { state: 'complete' };
+/** Nothing is asked of somebody who has left; only what may be deleted by now is said. */
+function leftChip(
+  { kinds, papers, replaced, owner }: PapersChipInput,
+  clock: AcademyClock,
+): PapersChip {
+  const past = new Set(kinds.filter((kind) => isPastKeep(kind, owner, clock)).map(({ id }) => id));
+  const held = [...papers.map((paper) => paper.kind_id), ...replaced];
+  const count = held.filter((kindId) => past.has(kindId)).length;
+  return count > 0 ? { state: 'past_keep', count } : { state: 'complete' };
+}
+
+/** Missing papers first, then the one that ended or ends first (docs/design/hr/Staff.dc.html). */
+export function papersChip(input: PapersChipInput, clock: AcademyClock): PapersChip {
+  if (hasLeft(input.owner, clock)) return leftChip(input, clock);
   const count = missingKinds(input, clock).length;
   return count > 0 ? { state: 'missing', count } : datedChip(input, clock);
 }
 
 /**
  * The same line for the person's own eyes: a kind they cannot send is not theirs to miss, while
- * the days of the paper the office added are told as ever.
+ * the days of the paper the office added are told as ever. How long the academy keeps a paper is
+ * the office's to know, so no kind has an end to that here.
  */
-export const ownPapersChip = (input: PapersInput, clock: AcademyClock): PapersChip => {
+export const ownPapersChip = (input: PapersChipInput, clock: AcademyClock): PapersChip => {
   const kinds = input.kinds.map((kind) => ({
     ...kind,
+    keep_months: null,
     required: kind.required && isSentByPeople(kind),
   }));
   return papersChip({ ...input, kinds }, clock);

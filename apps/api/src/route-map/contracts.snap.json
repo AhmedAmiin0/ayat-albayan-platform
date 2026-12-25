@@ -1387,6 +1387,24 @@
        "properties": {
         "state": {
          "type": "string",
+         "const": "past_keep"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
          "const": "complete"
         }
        },
@@ -14057,6 +14075,24 @@
        "properties": {
         "state": {
          "type": "string",
+         "const": "past_keep"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
          "const": "complete"
         }
        },
@@ -14695,6 +14731,7 @@
       "missing",
       "ended",
       "ending",
+      "past_keep",
       "complete"
      ]
     },
@@ -14958,6 +14995,24 @@
            "state",
            "kind",
            "days_left"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "state": {
+            "type": "string",
+            "const": "past_keep"
+           },
+           "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+           }
+          },
+          "required": [
+           "state",
+           "count"
           ]
          },
          {
@@ -15462,6 +15517,24 @@
         "state",
         "kind",
         "days_left"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "past_keep"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
        ]
       },
       {
@@ -62305,6 +62378,24 @@
        "properties": {
         "state": {
          "type": "string",
+         "const": "past_keep"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
          "const": "complete"
         }
        },
@@ -85579,6 +85670,24 @@
        "properties": {
         "state": {
          "type": "string",
+         "const": "past_keep"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
          "const": "complete"
         }
        },
@@ -86318,6 +86427,24 @@
         "state",
         "kind",
         "days_left"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "past_keep"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
        ]
       },
       {

@@ -24,8 +24,7 @@ export const identity: StaffPaperKind = aPaperKind('identity').needed().build();
 export const residence: StaffPaperKind = aPaperKind('residence').build();
 export const contractKind: StaffPaperKind = aPaperKind('contract').build();
 
-export const ruleOf = ({ keep_months: _, position: _at, ...rule }: StaffPaperKind): PaperKindRule =>
-  rule;
+export const ruleOf = ({ position: _at, ...rule }: StaffPaperKind): PaperKindRule => rule;
 
 export const person = (row: Partial<StaffPersonRow> = {}): StaffPersonRow => ({
   ...{ id: ID.member, name: 'هدى سمير', phone_e164: '+966500000101', role: 'teacher' },
@@ -38,9 +37,10 @@ export const person = (row: Partial<StaffPersonRow> = {}): StaffPersonRow => ({
 
 /** An accepted identity paper without a last day. */
 export const paperRow = (row: Partial<StaffPaperRow> = {}): StaffPaperRow => {
-  const { id, key, name_ar, name_en, remind_days } = identity;
+  const { id, key, name_ar, name_en, remind_days, keep_months } = identity;
   return {
-    ...{ id: ID.paper, kind_id: id, kind: { id, key, name_ar, name_en, remind_days } },
+    ...{ id: ID.paper, kind_id: id },
+    kind: { id, key, name_ar, name_en, remind_days, keep_months },
     ...{ contract_id: null, contract: null, title: null, path: PATH },
     ...{ mime: 'application/pdf', size: 120_000, valid_until: null },
     ...{ accepted_at: '2026-12-01T08:00:00.123456+00:00' },

@@ -58,6 +58,10 @@ describe('the staff list (docs/81 §3, board Staff)', () => {
     [{ state: 'ended', kind: residence }, 'إقامة: انتهت المدة'],
     [{ state: 'ending', kind: residence, days_left: 0 }, 'إقامة: اليوم آخر يوم'],
     [{ state: 'ending', kind: residence, days_left: 12 }, 'إقامة: يتبقى 12 يومًا'],
+    [{ state: 'past_keep', count: 1 }, 'انتهت مدة حفظ ورقة واحدة'],
+    [{ state: 'past_keep', count: 2 }, 'انتهت مدة حفظ ورقتين'],
+    [{ state: 'past_keep', count: 3 }, 'انتهت مدة حفظ 3 أوراق'],
+    [{ state: 'past_keep', count: 11 }, 'انتهت مدة حفظ 11 ورقة'],
   ] as const)('the papers %o read «%s»', async (chip, words) => {
     openList(mockApi, { pages: [whole.papers(chip).row()] });
     expect((await rowOf(HUDA.name)).getByText(words)).toBeTruthy();
