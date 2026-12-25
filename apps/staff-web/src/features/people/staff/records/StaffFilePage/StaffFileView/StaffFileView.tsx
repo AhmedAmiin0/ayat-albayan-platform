@@ -9,11 +9,11 @@ import type { StaffFileViewProps } from './StaffFileView.types';
 import { useStaffFileView } from './use-staff-file-view';
 
 /** The head above one part of the file at a time, kept in ?tab=. */
-export function StaffFileView({ person, tab, onTab }: StaffFileViewProps) {
-  const { title, tabs, onEdit, onEnd, onUndo, task, close } = useStaffFileView(person);
+export function StaffFileView({ person, tab, onTab, onRemoved }: StaffFileViewProps) {
+  const { tabs, onEdit, onUndo, head, task, close } = useStaffFileView(person);
   return (
     <>
-      <StaffFileHead person={person} titleRef={title} onEdit={onEdit} onEnd={onEnd} />
+      <StaffFileHead person={person} onEdit={onEdit} {...head} />
       <EndedNote person={person} onUndo={onUndo} />
       <Tabs
         label={t.hr.file.tabsLabel}
@@ -29,7 +29,7 @@ export function StaffFileView({ person, tab, onTab }: StaffFileViewProps) {
           <WorkTab person={person} />
         )}
       </TabPanel>
-      <FileDialogs person={person} task={task} onClose={close} />
+      <FileDialogs person={person} task={task} onClose={close} onRemoved={onRemoved} />
     </>
   );
 }

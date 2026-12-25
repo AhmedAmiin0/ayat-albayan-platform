@@ -3,7 +3,8 @@ import { metaText } from './staff-file-head.helpers';
 import type { StaffFileHeadProps } from './StaffFileHead.types';
 
 /** Photo, name, one line of who this is, and what can be done with the whole file. */
-export function StaffFileHead({ person, titleRef, onEdit, onEnd }: StaffFileHeadProps) {
+export function StaffFileHead(props: StaffFileHeadProps) {
+  const { person, titleRef, onEdit, onEnd, onRemove } = props;
   return (
     <PageHead>
       <Avatar name={person.name} id={person.id} src={person.avatar_url} size="lg" decorative />
@@ -15,10 +16,19 @@ export function StaffFileHead({ person, titleRef, onEdit, onEnd }: StaffFileHead
         <HeadActions
           label={t.hr.parts.staff_file.name}
           more={
-            onEnd && (
-              <Button variant="secondary" onClick={onEnd}>
-                {t.hr.file.ending.open}
-              </Button>
+            (onEnd ?? onRemove) && (
+              <>
+                {onEnd && (
+                  <Button variant="secondary" onClick={onEnd}>
+                    {t.hr.file.ending.open}
+                  </Button>
+                )}
+                {onRemove && (
+                  <Button variant="danger-quiet" onClick={onRemove}>
+                    {t.hr.file.remove.open}
+                  </Button>
+                )}
+              </>
             )
           }
           primary={
