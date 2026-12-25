@@ -238,7 +238,7 @@ File rules as in the campaigns plan; load **supabase-postgres-best-practices** f
    conversation, contact and identity; a body while off stores nothing; a send after 24 hours 409;
    with the setting on, a staff text at day 6 carries the tag, a job's never; a timeout `uncertain`;
    an own echo ignored. Needs: 3–5 and the foundation's `queueChatMessage` with the corrections.
-7. **Client core, web, phone.** The channel lists, `ChannelChat`, «القنوات». Design review. Needs: 6.
+7. **Client core, web, phone.** Channel lists, `ChannelChat`, «القنوات». Design review. Needs: 6.
 8. **Ship.** Browser spec `e2e/tests/messaging/crm-channels.spec.ts` (stub: inbound, reply, window
    closed, the checks), areas, pictures; docs/77 §4 and §7 updated (accounts table, lists).
 
