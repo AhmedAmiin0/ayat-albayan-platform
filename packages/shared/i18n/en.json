@@ -11730,7 +11730,8 @@
         "load": "Could not load campaigns."
       },
       "lastUpdated": "Last updated {when}",
-      "more": "Campaigns"
+      "more": "Campaigns",
+      "off": "Campaigns are not available"
     },
     "inbox": {
       "tabs": {

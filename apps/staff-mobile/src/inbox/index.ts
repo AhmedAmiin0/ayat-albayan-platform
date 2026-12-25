@@ -29,3 +29,5 @@ export {
   ImportScreen,
   TagsScreen,
 } from './leads/crm/contacts';
+// docs/77-crm-campaigns-plan rule 15: hidden while crm_broadcasts_enabled is off.
+export { CampaignScreen, CampaignsScreen } from './leads/campaigns';
