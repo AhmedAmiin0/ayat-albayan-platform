@@ -7,7 +7,7 @@ import { useExistingDialog } from './use-existing-dialog';
 
 /** Files for those the academy already knows, in one press; nobody gets a message. */
 export function ExistingDialog(props: ExistingDialogProps) {
-  const { words, outcome, list, actions, leave, error } = useExistingDialog(props);
+  const { words, outcome, said, list, actions, leave, error } = useExistingDialog(props);
   return (
     <Dialog
       title={words.title}
@@ -15,7 +15,7 @@ export function ExistingDialog(props: ExistingDialogProps) {
       onClose={leave}
       actions={<DialogActions {...actions} isDone={outcome !== null} onClose={leave} />}
     >
-      {outcome === null ? <ChoiceList {...list} /> : <Outcome outcome={outcome} />}
+      {outcome === null ? <ChoiceList {...list} /> : <Outcome outcome={outcome} said={said} />}
       {error !== null && <FormAlert>{error}</FormAlert>}
     </Dialog>
   );

@@ -5,8 +5,8 @@ import { NewPersonDialog } from './NewPersonDialog';
 import type { StaffActionsProps } from './StaffActions.types';
 import { useStaffActions } from './use-staff-actions';
 
-export function StaffActions({ onOpen }: StaffActionsProps) {
-  const { canWrite, candidates, hasDepartments, dialog, open, close } = useStaffActions();
+export function StaffActions({ titleRef, onOpen }: StaffActionsProps) {
+  const { canWrite, candidates, hasDepartments, dialog, open, close } = useStaffActions(titleRef);
   if (!canWrite) return null;
   return (
     <>
@@ -27,9 +27,7 @@ export function StaffActions({ onOpen }: StaffActionsProps) {
           </Button>
         }
       />
-      {dialog === 'person' && (
-        <NewPersonDialog candidates={candidates} onClose={close} onOpen={onOpen} />
-      )}
+      {dialog === 'person' && <NewPersonDialog onClose={close} onOpen={onOpen} />}
       {dialog === 'existing' && <ExistingDialog candidates={candidates} onClose={close} />}
     </>
   );

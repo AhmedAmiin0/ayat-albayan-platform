@@ -3,12 +3,12 @@ import { t } from '@ab/web-kit';
 import type { OutcomeProps } from './Outcome.types';
 
 /** How many were added, and by name whoever was left out and why. */
-export function Outcome({ outcome }: OutcomeProps) {
+export function Outcome({ outcome, said }: OutcomeProps) {
   const E = t.hr.existing;
   const { added, skipped } = outcome;
   return (
     <>
-      <p role="status" className="font-semibold">
+      <p ref={said} tabIndex={-1} className="font-semibold">
         {added === 0 ? E.nobodyAdded : counted(E.added, added)}
       </p>
       {skipped.length > 0 && (
