@@ -15,17 +15,17 @@ export function useNewPersonDialog({ candidates, onClose, onOpen }: NewPersonDia
   const entry = usePhoneEntry();
   const create = useHrWrite(staffWrites.create);
   const groups = useQuery(departments);
-  const candidateOf = ({ who }: NewPersonValues) =>
-    candidates.find((one) => candidateKey(one) === who);
+  /** Somebody added meanwhile leaves the list, and the form asks for a name again. */
+  const candidateOf = (who: string) => candidates.find((one) => candidateKey(one) === who);
   const isPhoneUnfinished = (v: NewPersonValues) =>
-    candidateOf(v) === undefined && UNFINISHED.includes(entry.check.state);
+    candidateOf(v.who) === undefined && UNFINISHED.includes(entry.check.state);
   const form = useAppForm(
     mappedRouteForm({
       route: staffRoutes.create,
       defaultValues: START,
       check: (v: NewPersonValues) =>
         isPhoneUnfinished(v) ? [{ path: '', message: 'invalid_length' }] : [],
-      toBody: (v) => bodyOf(v, { candidate: candidateOf(v), phone: entry.check.e164 }),
+      toBody: (v) => bodyOf(v, { candidate: candidateOf(v.who), phone: entry.check.e164 }),
       send: async (body) => {
         const made = await create.mutateAsync(body);
         onClose();
@@ -38,6 +38,7 @@ export function useNewPersonDialog({ candidates, onClose, onOpen }: NewPersonDia
     form,
     entry,
     who: { label: N.who, options: whoOptions(candidates) },
+    keyOf: (who: string) => (candidateOf(who) === undefined ? '' : who),
     choices: choiceFields(groups.data?.items),
   };
 }

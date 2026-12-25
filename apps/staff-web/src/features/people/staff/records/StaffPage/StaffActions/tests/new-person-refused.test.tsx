@@ -1,0 +1,93 @@
+import { aStaffMember } from '@ab/shared/testing';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mockCall } from '@ab/testing/mock-call';
+import { ApiError, t } from '@ab/web-kit';
+import { openList } from '@/features/people/staff/testing/list-host';
+import { CANDIDATES, HUDA } from '@/features/people/staff/testing/people';
+
+const mockApi = mockCall({ strict: true });
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async (orig) => ({
+  ...(await orig<object>()),
+  Link: (await import('@/features/people/staff/testing/fake-link')).FakeLink,
+}));
+afterEach(() => mockApi.reset());
+
+const N = t.hr.newPerson;
+const [first, , last] = CANDIDATES;
+const OTHERS = [first, last].filter((one) => one !== undefined);
+const field = (label: string) =>
+  screen.queryByLabelText<HTMLInputElement | HTMLSelectElement>(new RegExp(`^${label}`));
+const type = (label: string, value: string) => {
+  const input = field(label);
+  if (!input) throw new Error(`no field ${label}`);
+  fireEvent.change(input, { target: { value } });
+};
+const save = () => fireEvent.click(screen.getByRole('button', { name: N.submit }));
+
+/** The form with محمود علي chosen, whom somebody else adds before it is saved. */
+async function openTaken(others: typeof CANDIDATES) {
+  const opened = openList(mockApi, { pages: [HUDA], candidates: CANDIDATES });
+  mockApi.onWrite(() => {
+    mockApi.answer('GET', '/hr/staff/candidates', { items: others });
+    return Promise.reject(new ApiError(409, { code: 'person_taken' }));
+  });
+  await screen.findByRole('link', { name: HUDA.name });
+  fireEvent.click(screen.getByRole('button', { name: t.hr.list.add }));
+  const dialog = within(screen.getByRole('dialog', { name: N.title }));
+  type(N.who, dialog.getByRole<HTMLOptionElement>('option', { name: /محمود علي/ }).value);
+  type(N.jobTitle, 'مشرف');
+  save();
+  await dialog.findByText(t.hr.staff.errors.person_taken);
+  return opened;
+}
+
+describe('two at once: somebody added the chosen person a moment ago', () => {
+  it('it says so, and the form asks for a name again with what was typed kept', async () => {
+    const opened = await openTaken(OTHERS);
+    await waitFor(() => expect(field(N.name)).not.toBeNull());
+    expect(field(N.who)?.value).toBe('');
+    expect(field(N.jobTitle)?.value).toBe('مشرف');
+    expect(screen.getByText(t.hr.staff.errors.person_taken)).toBeTruthy();
+    expect(opened).toEqual([]);
+  });
+
+  it('a typed name can then be saved', async () => {
+    const made = aStaffMember().file();
+    const opened = await openTaken(OTHERS);
+    await waitFor(() => expect(field(N.name)).not.toBeNull());
+    mockApi.onWrite(() => made);
+    type(N.name, 'هالة فؤاد');
+    save();
+    await waitFor(() => expect(opened).toEqual([made.id]));
+    expect(mockApi.writes()[1]?.body).toMatchObject({
+      teacher_id: null,
+      profile_id: null,
+      own_name: 'هالة فؤاد',
+      job_title: 'مشرف',
+    });
+  });
+
+  it('with nobody else to choose the form asks for the name alone', async () => {
+    await openTaken([]);
+    await waitFor(() => expect(field(N.name)).not.toBeNull());
+    expect(field(N.who)).toBeNull();
+    expect(screen.getByText(t.hr.staff.errors.person_taken)).toBeTruthy();
+  });
+});
+
+describe('the staff file is switched off while the form is open', () => {
+  it('says that, not «try again»', async () => {
+    mockApi.onWrite(() => Promise.reject(new ApiError(404, { code: 'hr_part_off' })));
+    openList(mockApi, { pages: [HUDA] });
+    await screen.findByRole('link', { name: HUDA.name });
+    fireEvent.click(screen.getByRole('button', { name: t.hr.list.add }));
+    type(N.name, 'هالة فؤاد');
+    save();
+    expect(await screen.findByText(t.hr.settingsPage.partOff)).toBeTruthy();
+  });
+});

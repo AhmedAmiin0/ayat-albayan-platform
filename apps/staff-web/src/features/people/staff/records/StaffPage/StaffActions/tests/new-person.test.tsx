@@ -3,7 +3,7 @@ import { aStaffMember } from '@ab/shared/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { ApiError, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { openList } from '@/features/people/staff/testing/list-host';
 import { CANDIDATES, COORDINATION, HUDA } from '@/features/people/staff/testing/people';
 
@@ -87,17 +87,9 @@ describe('a new person on the staff list', () => {
     type(N.name, 'هالة فؤاد');
     type(N.phone, '12');
     save();
-    await waitFor(() => expect(screen.queryByText(t.common.required)).toBeNull());
+    expect(await screen.findByText(t.common.phoneErrors.invalid_length)).toBeTruthy();
+    expect(screen.queryByText(t.common.required)).toBeNull();
     expect(sent()).toEqual([]);
-  });
-
-  it('two at once: somebody added them a moment ago', async () => {
-    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'person_taken' })));
-    const { opened, dialog } = await openForm();
-    type(N.who, dialog.getByRole<HTMLOptionElement>('option', { name: /محمود علي/ }).value);
-    save();
-    expect(await screen.findByText(t.hr.staff.errors.person_taken)).toBeTruthy();
-    expect(opened).toEqual([]);
   });
 
   it('with nobody left to choose the form asks for the name alone', async () => {
