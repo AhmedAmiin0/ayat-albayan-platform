@@ -4665,11 +4665,6 @@
       "count": 1
     }
   },
-  "src/modules/people/sign-in/accounts/subjects.repo.ts": {
-    "stylistic/max-len": {
-      "count": 5
-    }
-  },
   "src/modules/people/sign-in/codes/code-issuer.ts": {
     "complexity": {
       "count": 2
@@ -4971,7 +4966,7 @@
   },
   "src/modules/people/users/store/users.links.repo.ts": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 1
     }
   },
   "src/modules/people/users/store/users.repo.ts": {
