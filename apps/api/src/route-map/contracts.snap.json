@@ -14192,6 +14192,9 @@
        },
        "backed_up": {
         "type": "boolean"
+       },
+       "past_keep": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -14254,6 +14257,149 @@
        "id",
        "key",
        "missing"
+      ]
+     }
+    },
+    "replaced": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "kind": {
+        "type": "object",
+        "properties": {
+         "name_ar": {
+          "type": "string"
+         },
+         "name_en": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "key": {
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             "contract",
+             "identity",
+             "ijazah",
+             "health_certificate",
+             "residence"
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "name_ar",
+         "name_en",
+         "id",
+         "key"
+        ]
+       },
+       "title": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "contract_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "valid_until": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "valid",
+         "ending",
+         "ended",
+         "waiting"
+        ]
+       },
+       "days_left": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "mime": {
+        "type": "string",
+        "enum": [
+         "image/jpeg",
+         "image/png",
+         "image/webp",
+         "application/pdf"
+        ]
+       },
+       "size": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "added_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       },
+       "backed_up": {
+        "type": "boolean"
+       },
+       "past_keep": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "id",
+       "kind",
+       "title",
+       "contract_id",
+       "valid_until",
+       "state",
+       "days_left",
+       "mime",
+       "size",
+       "added_at"
       ]
      }
     }
@@ -15559,6 +15705,9 @@
        },
        "backed_up": {
         "type": "boolean"
+       },
+       "past_keep": {
+        "type": "boolean"
        }
       },
       "required": [
@@ -15621,6 +15770,149 @@
        "id",
        "key",
        "missing"
+      ]
+     }
+    },
+    "replaced": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "kind": {
+        "type": "object",
+        "properties": {
+         "name_ar": {
+          "type": "string"
+         },
+         "name_en": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "key": {
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             "contract",
+             "identity",
+             "ijazah",
+             "health_certificate",
+             "residence"
+            ]
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "name_ar",
+         "name_en",
+         "id",
+         "key"
+        ]
+       },
+       "title": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "contract_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "valid_until": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "valid",
+         "ending",
+         "ended",
+         "waiting"
+        ]
+       },
+       "days_left": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "mime": {
+        "type": "string",
+        "enum": [
+         "image/jpeg",
+         "image/png",
+         "image/webp",
+         "application/pdf"
+        ]
+       },
+       "size": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "added_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       },
+       "backed_up": {
+        "type": "boolean"
+       },
+       "past_keep": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "id",
+       "kind",
+       "title",
+       "contract_id",
+       "valid_until",
+       "state",
+       "days_left",
+       "mime",
+       "size",
+       "added_at"
       ]
      }
     }
@@ -84462,6 +84754,9 @@
     },
     "backed_up": {
      "type": "boolean"
+    },
+    "past_keep": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -86250,6 +86545,9 @@
     },
     "backed_up": {
      "type": "boolean"
+    },
+    "past_keep": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -86439,6 +86737,9 @@
      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
     },
     "backed_up": {
+     "type": "boolean"
+    },
+    "past_keep": {
      "type": "boolean"
     }
    },
