@@ -5,7 +5,13 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { MoneySave, MoneySaveOptions, MoneySend, SentSave } from './money-save.types';
+import type {
+  FollowedSave,
+  MoneySave,
+  MoneySaveOptions,
+  MoneySend,
+  SentSave,
+} from './money-save.types';
 import { movedBy, repeatedMark } from './repeated-mark';
 import { MONEY_SAVES, savesKey } from './saves-key';
 import { useAnswerTold } from './use-answer-told';
@@ -24,6 +30,16 @@ const sentSave = <TInput, TAnswer>({
   const { variables, status, data, error } = state;
   return variables ? [{ ...variables, id: mutationId, status, answer: data, error }] : [];
 };
+
+const idOf = (sent: { mark: { clientRequestId: string } } | undefined): string =>
+  sent?.mark.clientRequestId ?? '';
+
+function standingAt<TInput, TAnswer, TShown>(
+  { standing }: Pick<MoneySaveOptions<TInput, TAnswer, TShown>, 'standing'>,
+  last: FollowedSave<TInput, TAnswer> | undefined,
+) {
+  return typeof standing === 'function' ? standing(last) : standing;
+}
 
 /**
  * Rule 8 for every form that records money. Its id lives beside the save in the mutation cache and
@@ -56,11 +72,10 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   const followed = useFollowedSave(saves, { forms, found, fits, noTwins });
   const last = followed?.id === cleared ? undefined : followed;
   useAnswerTold(last, onAnswer);
-  const standing =
-    typeof options.standing === 'function' ? options.standing(last) : options.standing;
+  const standing = standingAt(options, last);
   const lostBefore = useLostBefore(saves, { target, form, standing });
-  const told = followed?.mark.clientRequestId ?? '';
-  const repeated = repeatedMark(saves, { form, follows: [...lostBefore, told], standing });
+  const follows = [...lostBefore, idOf(followed)];
+  const repeated = repeatedMark(saves, { form, follows, standing });
 
   const send = (input: TInput) => {
     // Asked at the press itself: a second press before the redraw finds the first one.
@@ -73,9 +88,7 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     known: repeated !== null,
     saving: saves.some(({ status }) => status === 'pending'),
     last,
-    tries: saves
-      .filter(({ mark }) => mark.clientRequestId === last?.mark.clientRequestId)
-      .map(({ input }) => input),
+    tries: saves.filter((sent) => idOf(sent) === idOf(last)).map(({ input }) => input),
     error: last?.error ?? null,
     clear: () => setCleared(followed?.id),
   };
