@@ -67,6 +67,7 @@
    "meeting_max_minutes",
    "end_for_all_before_min",
    "meeting_link_auto",
+   "trial_lessons_platform",
    "meetings_in_app",
    "classroom_mushaf_enabled",
    "classroom_books_enabled",
@@ -714,6 +715,20 @@
     "public": true,
     "labelKey": "settings.meetingLinkAuto",
     "hintKey": "settings.hints.meetingLinkAuto"
+   }
+  },
+  {
+   "key": "trial_lessons_platform",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": true,
+    "public": true,
+    "labelKey": "settings.trialLessonsPlatform",
+    "hintKey": "settings.hints.trialLessonsPlatform"
    }
   },
   {
