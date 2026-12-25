@@ -117,6 +117,14 @@ export class CrmBroadcastReadsRepo {
     return found?.id ?? null;
   }
 
+  /** Whether the tag exists and is not archived. */
+  async liveTag(id: string): Promise<boolean> {
+    const found = rows(
+      await this.db.from('tags').select('id').eq('id', id).is('archived_at', null).limit(1),
+    );
+    return found.length > 0;
+  }
+
   async tag(input: { contacts: readonly string[]; tag: string; by: string }): Promise<number> {
     const args = { p_contacts: [...input.contacts], p_tag: input.tag, p_by: input.by };
     return rows(await this.db.rpc('crm_contacts_tag', args)).length;

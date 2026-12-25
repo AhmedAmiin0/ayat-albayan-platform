@@ -41,6 +41,23 @@ describe('a campaign draft', () => {
     );
   });
 
+  it("a copy keeps a view audience only when the view is the copier's own", async () => {
+    const audience = {
+      source: { kind: 'view', view_id: VIEW },
+      include: { families: false, never_wrote: false },
+    };
+    t.broadcasts.one.mockResolvedValue(draftRecord({ audience }));
+    t.broadcasts.create.mockResolvedValue(B1);
+    t.broadcasts.ownView.mockResolvedValueOnce(null);
+    await t.call({ method: 'POST', url: '/crm/broadcasts', body: { copy_of: B1 } });
+    const made = (write: object) =>
+      expect.objectContaining({ write: expect.objectContaining(write) });
+    expect(t.broadcasts.create).toHaveBeenNthCalledWith(1, made({ audience: null, copy_of: B1 }));
+    t.broadcasts.ownView.mockResolvedValueOnce({});
+    await t.call({ method: 'POST', url: '/crm/broadcasts', body: { copy_of: B1 } });
+    expect(t.broadcasts.create).toHaveBeenNthCalledWith(2, made({ audience }));
+  });
+
   it('PATCH of a started campaign is 409 not_draft; of an old version 409 stale', async () => {
     t.broadcasts.one.mockResolvedValueOnce(draftRecord({ state: 'running' }));
     const started = await t.call({ method: 'PATCH', url: ONE, body: { version: 1, name: 'x' } });

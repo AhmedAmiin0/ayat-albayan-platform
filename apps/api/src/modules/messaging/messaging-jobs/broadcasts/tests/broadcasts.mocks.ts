@@ -56,6 +56,7 @@ export function broadcastMocks() {
     todayRows: vi.fn((): Promise<number> => Promise.resolve(0)),
     defaultSender: vi.fn((): Promise<string | null> => Promise.resolve(null)),
     tag: vi.fn((): Promise<number> => Promise.resolve(0)),
+    liveTag: vi.fn((): Promise<boolean> => Promise.resolve(true)),
   };
   const run = {
     sectionOn: vi.fn((): Promise<boolean> => Promise.resolve(true)),

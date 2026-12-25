@@ -1,5 +1,6 @@
 import {
   academyDayStart,
+  broadcastAudienceSchema,
   type BroadcastCreate,
   type BroadcastList,
   type BroadcastState,
@@ -16,8 +17,11 @@ import {
 import {
   CrmBroadcastReadsRepo,
   CrmBroadcastsRepo,
+  type BroadcastRecord,
 } from '@/modules/messaging/messaging-jobs/broadcasts/store';
 import { broadcastCursorOf, parseBroadcastCursor } from './broadcast-cursor';
+
+type Audience = BroadcastRecord['audience'];
 
 const PAGE = 25;
 const NO_TICKS = { families: false, never_wrote: false };
@@ -87,8 +91,18 @@ export class BroadcastsListService {
   private async copy(by: string, id: string): Promise<string> {
     const source = await this.repo.one(id);
     if (source === null) throw notFound('broadcast_not_found');
-    const { name, sender_key, template_key, params, audience, per_minute, day_cap } = source;
+    const { name, sender_key, template_key, params, per_minute, day_cap } = source;
+    const audience = await this.audienceFor(by, source.audience);
     const write = { name, sender_key, template_key, params, audience, per_minute, day_cap };
     return this.repo.create({ by, write: { ...write, copy_of: id } });
+  }
+
+  /** A saved view is private to its owner, so another admin's copy starts with no audience. */
+  private async audienceFor(by: string, audience: Audience): Promise<Audience> {
+    const parsed = broadcastAudienceSchema.safeParse(audience);
+    const source = parsed.data?.source;
+    if (source?.kind !== 'view') return audience;
+    const own = await this.repo.ownView({ id: source.view_id, owner: by });
+    return own === null ? null : audience;
   }
 }

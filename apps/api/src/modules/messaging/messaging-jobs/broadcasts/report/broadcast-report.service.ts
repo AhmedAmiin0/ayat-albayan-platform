@@ -76,6 +76,7 @@ export class BroadcastReportService {
     const by = this.access.viewer(user);
     this.access.needs(user, 'contacts.edit', 'no_tag_right');
     await this.assertFound(id);
+    if (!(await this.reads.liveTag(body.tag_id))) throw notFound('tag_not_found');
     const facts = z.array(factSchema).parse(await this.reads.facts(id));
     const contacts = facts
       .filter((f) => broadcastOutcomeOf(f) === body.who)

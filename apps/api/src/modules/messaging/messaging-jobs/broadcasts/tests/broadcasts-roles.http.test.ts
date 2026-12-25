@@ -65,6 +65,18 @@ describe('who may use the campaigns (rule 15)', () => {
     expect(t.reads.tag).not.toHaveBeenCalled();
   });
 
+  it('an archived or unknown tag is 404 tag_not_found, nobody tagged', async () => {
+    t.broadcasts.one.mockResolvedValue(draftRecord({ state: 'done' }));
+    t.reads.liveTag.mockResolvedValue(false);
+    const res = await t.call({
+      method: 'POST',
+      url: `${ONE}/tag`,
+      body: { tag_id: TAG, who: 'sent' },
+    });
+    expect([res.statusCode, res.json().code]).toEqual([404, 'tag_not_found']);
+    expect(t.reads.tag).not.toHaveBeenCalled();
+  });
+
   it('an unknown campaign is 404 for an admin', async () => {
     const res = await t.call({ method: 'GET', url: ONE });
     expect([res.statusCode, res.json().code]).toEqual([404, 'broadcast_not_found']);
