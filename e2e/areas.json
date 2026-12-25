@@ -731,6 +731,12 @@
     "teaching/lesson-answers/teacher-clash.sql.spec.ts",
     "teaching/lesson-answers/teacher-pay.paid.sql.spec.ts",
     "teaching/lesson-answers/teacher-pay.sql.spec.ts",
-    "teaching/lesson-answers/teacher-scope.sql.spec.ts"
+    "teaching/lesson-answers/teacher-scope.sql.spec.ts",
+    "finance/month-edges/already-started.sql.spec.ts",
+    "finance/month-edges/commission-plan.sql.spec.ts",
+    "finance/month-edges/course-start.sql.spec.ts",
+    "finance/month-edges/statement-parts.sql.spec.ts",
+    "finance/month-edges/statement-year.sql.spec.ts",
+    "reporting/finance-card-month-edges.sql.spec.ts"
   ]
 }
