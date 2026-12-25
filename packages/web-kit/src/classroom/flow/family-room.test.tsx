@@ -32,6 +32,14 @@ describe('the family room (boards FamRoomWebWait / FamRoomWebLive)', () => {
     expect(screen.queryByText(t.classroom.joining)).toBeNull();
   });
 
+  it('says it is joining until it is connected itself, even with the teacher already inside', () => {
+    const c = fakeClient({ status: 'connecting', signalled: true, tiles: [me, teacher] });
+    openFamilyRoom(c);
+    expect(screen.getByText(t.classroom.joining)).toBeTruthy();
+    act(() => c.push({ status: 'connected' }));
+    expect(screen.queryByText(t.classroom.joining)).toBeNull();
+  });
+
   it('puts the speaking teacher on the stage once someone else is in', () => {
     const c = fakeClient({ tiles: [me] });
     openFamilyRoom(c);

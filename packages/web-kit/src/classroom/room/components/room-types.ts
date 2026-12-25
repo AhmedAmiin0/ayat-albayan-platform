@@ -79,6 +79,8 @@ export interface RoomClient {
    * `media` (default both on) is the device check's choice.
    */
   connect(url: string, token: string, media?: MediaChoice): Promise<MediaFailure[]>;
+  /** Runs `job` once the engine's SDK is here, never if it does not load; absent: it is here. */
+  whenOpen?(job: () => void): void;
   disconnect(): void;
   snapshot(): RoomSnapshot;
   subscribe(listener: (snap: RoomSnapshot) => void): () => void;

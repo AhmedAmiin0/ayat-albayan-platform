@@ -12,7 +12,7 @@ import { LinkRoom } from '@/features/teaching/classroom/video-switch';
 import { joinByStudentLink, studentLinkView } from '@/features/teaching/classroom/api/meetings-api';
 import type { StudentLinkJoin } from '@ab/client-core';
 import type { RoomClient } from '@ab/web-kit';
-import { MovingRoom } from '@ab/web-kit/room';
+import { MovingRoom, useWarmRoomEngine } from '@ab/web-kit/room';
 import { StudentLessonPanel } from './StudentLessonPanel';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 
@@ -26,6 +26,7 @@ interface Ask {
 
 /** No login or shell; join enables only while the room is open, re-read every 30 seconds. */
 export function StudentLinkPage({ token, make }: { token: string; make?: () => RoomClient }) {
+  useWarmRoomEngine();
   const now = useNow(REFRESH_MS);
   const view = useQuery({
     queryKey: classroomKeys.studentLink(token),
