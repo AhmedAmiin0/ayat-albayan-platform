@@ -27,18 +27,28 @@ export async function teacherRow(tx: Tx, rates: TeacherRow = {}): Promise<string
   );
 }
 
-/** A child of a new family; `teacher` is the assigned teacher. */
+/** A child of a new family in Riyadh; `teacher` is the assigned teacher, `tz` the child's clock. */
 export async function childRow(tx: Tx, child: ChildRow = {}): Promise<string> {
   const { teacher = null, status = 'active', tz = 'Asia/Riyadh' } = child;
   const family = idOf(
     await tx<{ id: string }[]>`insert into public.guardians (name, phone_e164, country, tz)
-      values ('ولي أمر الحلقات', ${nextPhone()}, 'SA', ${tz}) returning id`,
+      values ('ولي أمر الحلقات', ${nextPhone()}, 'SA', 'Asia/Riyadh') returning id`,
   );
   return idOf(
     await tx<{ id: string }[]>`insert into public.students
       (guardian_id, name, name_normalized, tz, teacher_id, status)
       values (${family}, 'طالب الحلقات', 'طالب الحلقات', ${tz}, ${teacher}, ${status})
       returning id`,
+  );
+}
+
+/** Another child of the same family, with the same teacher and status. */
+export async function siblingRow(tx: Tx, child: string): Promise<string> {
+  return idOf(
+    await tx<{ id: string }[]>`insert into public.students
+      (guardian_id, name, name_normalized, tz, teacher_id, status)
+      select guardian_id, name, name_normalized, tz, teacher_id, status
+        from public.students where id = ${child} returning id`,
   );
 }
 
