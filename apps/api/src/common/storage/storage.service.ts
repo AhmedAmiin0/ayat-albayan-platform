@@ -3,11 +3,11 @@ import type { SignedDownload, SignedUpload } from '@ab/shared';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { canFillMinioSlot } from './slots/upload-client';
-import { SIGNED_URL_SECONDS, type Bucket } from './storage.paths';
+import type { Bucket } from './storage.paths';
 import { defaultSource } from './store/default-source.supabase';
 import type { ListPage, ObjectKey, ObjectPage, ObjectStore } from './store/object-store';
 import { byProvider, dropCopies, missingWhenUnconfigured, STORE_SOURCE } from './store/routing';
-import { linkExpiry, signMany, transfer } from './store/routing';
+import { signMany, signOne, transfer } from './store/routing';
 import type { Download, ManyPaths, ObjectRef, S3Target, Upload, UploadSlot } from './store/routing';
 import type { StoreSource } from './store/store-source';
 import { orFallback } from '@/common/infra/errors';
@@ -73,12 +73,8 @@ export class StorageService {
   }
 
   /** A time-limited GET URL (default 1 h); `download` saves it under that name. */
-  async signedDownload(ref: Download): Promise<SignedDownload> {
-    const seconds = ref.seconds ?? SIGNED_URL_SECONDS.ui;
-    const save = ref.download ? { download: ref.download } : {};
-    const now = new Date();
-    const url = await this.on(ref, (store, key) => store.signedGet({ ...key, seconds, ...save }));
-    return { url, expires_at: linkExpiry({ path: ref.path, now, seconds }) };
+  signedDownload(ref: Download): Promise<SignedDownload> {
+    return signOne(this.stores, ref);
   }
 
   /** Many GET URLs of one bucket, one call per store; an unsignable path is left out. */

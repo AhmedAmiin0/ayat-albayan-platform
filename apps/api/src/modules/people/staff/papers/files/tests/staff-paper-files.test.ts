@@ -52,10 +52,10 @@ describe('StaffPaperFiles: where a file goes and comes from', () => {
     expect(slot?.path).toMatch(new RegExp(`^${ID.member}/[0-9a-f-]{36}\\.png$`));
   });
 
-  it('gives an address that lives 60 seconds', async () => {
+  it('gives an address that lives 60 seconds and whose answer nobody keeps', async () => {
     const { files, storage } = filesOf();
     expect(await files.address(PATH)).toBe('https://files.test/signed');
-    expect(storage.signedDownload).toHaveBeenCalledWith({ ...FILE, seconds: 60 });
+    expect(storage.signedDownload).toHaveBeenCalledWith({ ...FILE, seconds: 60, noStore: true });
   });
 });
 

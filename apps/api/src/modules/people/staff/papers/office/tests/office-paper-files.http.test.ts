@@ -43,7 +43,8 @@ describe('POST /hr/staff/:id/papers/:paperId/open', () => {
     expect([status, body, cache]).toEqual([200, { url: 'https://files.test/get' }, 'no-store']);
     const line = { memberId: ID.member, paperId: ID.paper, openedBy: ID.admin };
     expect(t.opens.write).toHaveBeenCalledExactlyOnceWith(line);
-    expect(t.storage.signedDownload).toHaveBeenCalledExactlyOnceWith({ ...STORED, seconds: 60 });
+    const link = { ...STORED, seconds: 60, noStore: true };
+    expect(t.storage.signedDownload).toHaveBeenCalledExactlyOnceWith(link);
     expect(orderOf(t.opens.write)).toBeLessThan(orderOf(t.storage.signedDownload));
   });
 

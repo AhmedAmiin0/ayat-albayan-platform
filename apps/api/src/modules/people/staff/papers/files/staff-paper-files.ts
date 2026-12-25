@@ -45,7 +45,7 @@ export class StaffPaperFiles {
   }
 
   async address(path: string): Promise<string> {
-    const ref = { ...refFor(path), seconds: ADDRESS_SECONDS };
+    const ref = { ...refFor(path), seconds: ADDRESS_SECONDS, noStore: true };
     return (await this.storage.signedDownload(ref)).url;
   }
 
