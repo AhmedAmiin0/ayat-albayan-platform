@@ -2095,6 +2095,9 @@
       "LIVEKIT_API_SECRET",
       "LIVEKIT_CLOUD_API_KEY",
       "LIVEKIT_CLOUD_API_SECRET",
+      "AGORA_APP_CERTIFICATE",
+      "AGORA_CUSTOMER_SECRET",
+      "AGORA_WEBHOOK_SECRET",
       "EXPO_ACCESS_TOKEN",
       "WEB_PUSH_VAPID_PRIVATE_KEY",
       "KAPSO_API_KEY",
@@ -2145,6 +2148,8 @@
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
        "LIVEKIT_CLOUD_URL",
+       "AGORA_APP_ID",
+       "AGORA_CUSTOMER_ID",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -2169,6 +2174,9 @@
        "LIVEKIT_API_SECRET",
        "LIVEKIT_CLOUD_API_KEY",
        "LIVEKIT_CLOUD_API_SECRET",
+       "AGORA_APP_CERTIFICATE",
+       "AGORA_CUSTOMER_SECRET",
+       "AGORA_WEBHOOK_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -2196,6 +2204,7 @@
        "calls",
        "livekit",
        "livekit_cloud",
+       "agora",
        "expo",
        "web_push",
        "fx",
@@ -37918,10 +37927,16 @@
      "enum": [
       "auto",
       "cloud",
-      "local"
+      "local",
+      "agora"
      ]
     },
     "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
+    "classroom_agora_hours": {
      "type": "integer",
      "minimum": 0,
      "maximum": 10000
@@ -38232,6 +38247,7 @@
     "meeting_max_minutes",
     "classroom_server",
     "classroom_cloud_hours",
+    "classroom_agora_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -38325,6 +38341,8 @@
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
        "LIVEKIT_CLOUD_URL",
+       "AGORA_APP_ID",
+       "AGORA_CUSTOMER_ID",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -38349,6 +38367,9 @@
        "LIVEKIT_API_SECRET",
        "LIVEKIT_CLOUD_API_KEY",
        "LIVEKIT_CLOUD_API_SECRET",
+       "AGORA_APP_CERTIFICATE",
+       "AGORA_CUSTOMER_SECRET",
+       "AGORA_WEBHOOK_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -38376,6 +38397,7 @@
        "calls",
        "livekit",
        "livekit_cloud",
+       "agora",
        "expo",
        "web_push",
        "fx",
@@ -63054,10 +63076,16 @@
      "enum": [
       "auto",
       "cloud",
-      "local"
+      "local",
+      "agora"
      ]
     },
     "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
+    "classroom_agora_hours": {
      "type": "integer",
      "minimum": 0,
      "maximum": 10000
@@ -63371,6 +63399,7 @@
        "meeting_max_minutes",
        "classroom_server",
        "classroom_cloud_hours",
+       "classroom_agora_hours",
        "meeting_link_auto",
        "meetings_in_app",
        "classroom_mushaf_enabled",
@@ -63487,6 +63516,7 @@
        "meeting_max_minutes",
        "classroom_server",
        "classroom_cloud_hours",
+       "classroom_agora_hours",
        "meeting_link_auto",
        "meetings_in_app",
        "classroom_mushaf_enabled",
@@ -63594,6 +63624,7 @@
     "meeting_max_minutes",
     "classroom_server",
     "classroom_cloud_hours",
+    "classroom_agora_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -84511,6 +84542,31 @@
     },
     "server_now": {
      "type": "string"
+    },
+    "agora": {
+     "type": "object",
+     "properties": {
+      "app_id": {
+       "type": "string"
+      },
+      "uid": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      },
+      "identity": {
+       "type": "string"
+      },
+      "pass": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "app_id",
+      "uid",
+      "identity",
+      "pass"
+     ]
     }
    },
    "required": [
@@ -86095,6 +86151,31 @@
     },
     "server_now": {
      "type": "string"
+    },
+    "agora": {
+     "type": "object",
+     "properties": {
+      "app_id": {
+       "type": "string"
+      },
+      "uid": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      },
+      "identity": {
+       "type": "string"
+      },
+      "pass": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "app_id",
+      "uid",
+      "identity",
+      "pass"
+     ]
     }
    },
    "required": [
@@ -93362,6 +93443,31 @@
     },
     "server_now": {
      "type": "string"
+    },
+    "agora": {
+     "type": "object",
+     "properties": {
+      "app_id": {
+       "type": "string"
+      },
+      "uid": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      },
+      "identity": {
+       "type": "string"
+      },
+      "pass": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "app_id",
+      "uid",
+      "identity",
+      "pass"
+     ]
     }
    },
    "required": [
@@ -93645,6 +93751,31 @@
     },
     "server_now": {
      "type": "string"
+    },
+    "agora": {
+     "type": "object",
+     "properties": {
+      "app_id": {
+       "type": "string"
+      },
+      "uid": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      },
+      "identity": {
+       "type": "string"
+      },
+      "pass": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "app_id",
+      "uid",
+      "identity",
+      "pass"
+     ]
     }
    },
    "required": [
@@ -94690,6 +94821,31 @@
     },
     "server_now": {
      "type": "string"
+    },
+    "agora": {
+     "type": "object",
+     "properties": {
+      "app_id": {
+       "type": "string"
+      },
+      "uid": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      },
+      "identity": {
+       "type": "string"
+      },
+      "pass": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "app_id",
+      "uid",
+      "identity",
+      "pass"
+     ]
     }
    },
    "required": [
@@ -94831,6 +94987,31 @@
     },
     "server_now": {
      "type": "string"
+    },
+    "agora": {
+     "type": "object",
+     "properties": {
+      "app_id": {
+       "type": "string"
+      },
+      "uid": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      },
+      "identity": {
+       "type": "string"
+      },
+      "pass": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "app_id",
+      "uid",
+      "identity",
+      "pass"
+     ]
     }
    },
    "required": [
@@ -95114,6 +95295,31 @@
     },
     "server_now": {
      "type": "string"
+    },
+    "agora": {
+     "type": "object",
+     "properties": {
+      "app_id": {
+       "type": "string"
+      },
+      "uid": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647
+      },
+      "identity": {
+       "type": "string"
+      },
+      "pass": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "app_id",
+      "uid",
+      "identity",
+      "pass"
+     ]
     }
    },
    "required": [
@@ -126230,10 +126436,16 @@
      "enum": [
       "auto",
       "cloud",
-      "local"
+      "local",
+      "agora"
      ]
     },
     "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
+    "classroom_agora_hours": {
      "type": "integer",
      "minimum": 0,
      "maximum": 10000
@@ -126544,6 +126756,7 @@
     "meeting_max_minutes",
     "classroom_server",
     "classroom_cloud_hours",
+    "classroom_agora_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -126825,10 +127038,16 @@
      "enum": [
       "auto",
       "cloud",
-      "local"
+      "local",
+      "agora"
      ]
     },
     "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
+    "classroom_agora_hours": {
      "type": "integer",
      "minimum": 0,
      "maximum": 10000
@@ -127139,6 +127358,7 @@
     "meeting_max_minutes",
     "classroom_server",
     "classroom_cloud_hours",
+    "classroom_agora_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -127421,10 +127641,16 @@
      "enum": [
       "auto",
       "cloud",
-      "local"
+      "local",
+      "agora"
      ]
     },
     "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
+    "classroom_agora_hours": {
      "type": "integer",
      "minimum": 0,
      "maximum": 10000
@@ -127735,6 +127961,7 @@
     "meeting_max_minutes",
     "classroom_server",
     "classroom_cloud_hours",
+    "classroom_agora_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -135310,6 +135537,8 @@
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
        "LIVEKIT_CLOUD_URL",
+       "AGORA_APP_ID",
+       "AGORA_CUSTOMER_ID",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -135334,6 +135563,9 @@
        "LIVEKIT_API_SECRET",
        "LIVEKIT_CLOUD_API_KEY",
        "LIVEKIT_CLOUD_API_SECRET",
+       "AGORA_APP_CERTIFICATE",
+       "AGORA_CUSTOMER_SECRET",
+       "AGORA_WEBHOOK_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -135361,6 +135593,7 @@
        "calls",
        "livekit",
        "livekit_cloud",
+       "agora",
        "expo",
        "web_push",
        "fx",
@@ -135432,6 +135665,9 @@
       "LIVEKIT_API_SECRET",
       "LIVEKIT_CLOUD_API_KEY",
       "LIVEKIT_CLOUD_API_SECRET",
+      "AGORA_APP_CERTIFICATE",
+      "AGORA_CUSTOMER_SECRET",
+      "AGORA_WEBHOOK_SECRET",
       "EXPO_ACCESS_TOKEN",
       "WEB_PUSH_VAPID_PRIVATE_KEY",
       "KAPSO_API_KEY",
@@ -135496,6 +135732,8 @@
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
        "LIVEKIT_CLOUD_URL",
+       "AGORA_APP_ID",
+       "AGORA_CUSTOMER_ID",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -135520,6 +135758,9 @@
        "LIVEKIT_API_SECRET",
        "LIVEKIT_CLOUD_API_KEY",
        "LIVEKIT_CLOUD_API_SECRET",
+       "AGORA_APP_CERTIFICATE",
+       "AGORA_CUSTOMER_SECRET",
+       "AGORA_WEBHOOK_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -135547,6 +135788,7 @@
        "calls",
        "livekit",
        "livekit_cloud",
+       "agora",
        "expo",
        "web_push",
        "fx",
