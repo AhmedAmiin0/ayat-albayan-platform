@@ -31,4 +31,9 @@ describe('the deal mapper', () => {
     expect(writeResultOf(done, true)).toEqual({ deal_id: DEAL, stage_id: STAGE, moved: true });
     expect(() => writeResultOf({ ...done, deal_id: null }, true)).toThrow();
   });
+
+  it('sends a stored number the phone rules refuse as no number, and keeps a valid one', () => {
+    expect(dealCardOf({ ...ROW, phone: '+9665000069001' }, nameMap([])).phone).toBeNull();
+    expect(dealCardOf({ ...ROW, phone: '+966500006501' }, nameMap([])).phone).toBe('+966500006501');
+  });
 });

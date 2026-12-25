@@ -1,3 +1,4 @@
+import { phoneE164 } from '@ab/core';
 import {
   dealWriteResultSchema,
   type DealCard,
@@ -13,6 +14,10 @@ type Names = ReadonlyMap<string, PipelinePerson>;
 const personOf = (id: string | null, names: Names): PipelinePerson | null =>
   id === null ? null : (names.get(id) ?? { id, name: '' });
 
+/** A stored number the shared phone rules refuse goes out as none: each client parses it. */
+export const shownPhone = (phone: string | null): string | null =>
+  phoneE164.nullable().catch(null).parse(phone);
+
 /** One deal card from its crm_deal_cards row. */
 export function dealCardOf(row: DealCardRow, names: Names): DealCard {
   return {
@@ -21,7 +26,7 @@ export function dealCardOf(row: DealCardRow, names: Names): DealCard {
     title: row.title,
     contact_id: row.contact_id,
     name: row.name,
-    phone: row.phone,
+    phone: shownPhone(row.phone),
     owner: personOf(row.owner_id, names),
     channel: row.channel,
     last_at: row.last_at,
