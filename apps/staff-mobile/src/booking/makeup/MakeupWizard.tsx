@@ -29,7 +29,7 @@ export function MakeupWizard({ source }: { source: MakeupSource }) {
   const [draft, setDraft] = useState<MakeupDraft>(() => makeupDraft(source));
   const [requestId] = useState(newRequestId);
   const [filter, setFilter] = useState<Filter>({ program: 'quran', gender: null });
-  const isLeftOut = useIsLeftOut(source);
+  const isLeftOut = useIsLeftOut({ studentId: source.studentId, teacherId: draft.teacher.id });
   const steps = stepsFor('makeup');
   const [step, setStep] = useState<Step>('teacher');
   const book = useBookMakeup(requestId);

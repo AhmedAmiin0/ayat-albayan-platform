@@ -46,9 +46,7 @@ test('a man who stood in once is not offered again for a girl (R-OPEN)', async (
 test('a man who teaches another program is not offered again either', async () => {
   const inArabic = listsFor(onlyWomen);
   const inOthers = listsFor(onlyWomen, [maryam]);
-  mockApi.onRead(async ({ path }) =>
-    (path.includes('program=arabic') ? inArabic : inOthers)(path),
-  );
+  mockApi.onRead(async ({ path }) => (path.includes('program=arabic') ? inArabic : inOthers)(path));
   await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
   expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
   await waitFor(() => expect(keep(omar.display_name_ar)).toBeNull());
@@ -59,7 +57,9 @@ test.each([
   ['of her own', (path: string) => path.includes('studentId=')],
 ])('one list %s that failed hides nothing the others say', async (_which, isHit) => {
   mockApi.onRead(async ({ path }) =>
-    path.includes('program=arabic') && isHit(path) ? Promise.reject(new Error('down')) : lists(path),
+    path.includes('program=arabic') && isHit(path)
+      ? Promise.reject(new Error('down'))
+      : lists(path),
   );
   await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
   expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
@@ -78,12 +78,19 @@ test('he stays hidden while a list that failed is asked again', async () => {
   expect(keep(omar.display_name_ar)).toBeNull();
 });
 
+test('the woman picked in his place may be kept after going back', async () => {
+  await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
+  await waitFor(() => expect(keep(omar.display_name_ar)).toBeNull());
+  await fireEvent.press(await screen.findByText(maryam.display_name_ar));
+  await waitFor(() => expect(screen.queryByText(t.genderRule.listNote)).toBeNull());
+  await fireEvent.press(screen.getByRole('button', { name: t.common.back }));
+  await waitFor(() => expect(keep(maryam.display_name_ar)).toBeTruthy());
+});
+
 test('her own teacher of another program may be kept, and nobody else is asked about', async () => {
   const hers = [{ ...omar, girl_list: 'women_only' as const, current_man: true }];
   const [inArabic, inOthers] = [listsFor(hers), listsFor(onlyWomen, [maryam])];
-  mockApi.onRead(async ({ path }) =>
-    (path.includes('program=arabic') ? inArabic : inOthers)(path),
-  );
+  mockApi.onRead(async ({ path }) => (path.includes('program=arabic') ? inArabic : inOthers)(path));
   await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
   await waitFor(() => expect(mockApi.reads()).toHaveLength(PROGRAMS.length));
   expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
