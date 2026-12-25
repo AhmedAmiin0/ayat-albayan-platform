@@ -4,7 +4,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { forbidden } from '@/common/http/errors';
 
 /**
- * Who may do what with «الأتمتة» (docs/77-crm-automations-plan rule 15): automation.manage (the
+ * Who may do what (docs/77-crm-automations-plan rule 15): automation.manage (the
  * admin role holds it; a custom role only when granted), checked again in SQL. A teacher never
  * sees an automation, a run or its reason, whatever its keys say.
  */
@@ -20,7 +20,7 @@ export class AutomationsAccess {
     return can(user, 'inbox.read');
   }
 
-  /** «أوقف الأتمتة لهذا العميل»: inbox.send, never a teacher. */
+  /** the staff stop for one client: inbox.send, never a teacher. */
   assertSends(user: AuthUser): void {
     if (user.role === 'teacher' || !can(user, 'inbox.send'))
       throw forbidden('automation_forbidden');

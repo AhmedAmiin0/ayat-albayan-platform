@@ -1,0 +1,1 @@
+export { AutomationsTable } from './AutomationsTable';

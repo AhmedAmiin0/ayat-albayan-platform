@@ -6,7 +6,9 @@ import { t, APPEARANCE_KEY, signOutDevice } from '@ab/mobile-kit';
 import { MoreScreen } from '@/more/screens/MoreScreen/MoreScreen';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({ signOutDevice: jest.fn(async () => undefined) }));
+jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({
+  signOutDevice: jest.fn(async () => undefined),
+}));
 
 let setScheme: jest.SpyInstance;
 

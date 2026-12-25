@@ -29,3 +29,5 @@ export {
   ImportScreen,
   TagsScreen,
 } from './leads/crm/contacts';
+// docs/77-crm-automations-plan: hidden while crm_automations_enabled is off.
+export { AutomationScreen, AutomationsScreen } from './leads/automations';

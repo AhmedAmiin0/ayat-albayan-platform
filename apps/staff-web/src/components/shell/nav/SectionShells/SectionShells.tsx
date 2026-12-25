@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { ADMIN_NAV_ITEMS } from '@/components/shell/nav/admin-nav-items';
 import { AdminNav } from '@/components/shell/nav/AdminNav';
 import { AppShell } from '@/components/shell/layout/AppShell';
+import { automationsNavCan, useAutomationsOn } from '@/features/crm/automations';
 import { contactsNavCan, useContactsOn } from '@/features/messaging/contacts';
 import { CallProvider, useInboxRealtime } from '@/features/messaging/inbox';
 import { usePermissions, t } from '@ab/web-kit';
@@ -31,7 +32,7 @@ const SALES_TITLES = [...SALES_NAV_ITEMS, ACCOUNT_TITLE];
 export function AdminShell() {
   const { can, loaded } = usePermissions();
   const counts = useNavCounts(can);
-  const navCan = contactsNavCan(can, useContactsOn());
+  const navCan = automationsNavCan(contactsNavCan(can, useContactsOn()), useAutomationsOn());
   useInboxRealtime(can('inbox.read'));
   const nav = loaded ? <AdminNav counts={counts} can={navCan} /> : <NavSkeleton />;
   return (

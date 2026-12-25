@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { space } from '@ab/mobile-kit';
+import { StopAutomationsRow } from '@/inbox/leads/automations';
 import { ContactFields } from '@/inbox/leads/crm/contacts/parts/ContactFields';
 import { ContactTags } from '@/inbox/leads/crm/contacts/parts/ContactTags';
 import type { ContactPanelProps } from './ContactPanel.types';
@@ -23,6 +24,7 @@ export function ContactPanel(props: ContactPanelProps) {
         editable={panel.editable}
         serverNow={panel.contact.server_now}
       />
+      <StopAutomationsRow contactId={panel.contact.id} />
     </View>
   );
 }

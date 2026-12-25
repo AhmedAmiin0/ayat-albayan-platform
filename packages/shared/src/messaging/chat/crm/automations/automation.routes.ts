@@ -21,7 +21,7 @@ const BASE = '/crm/automations';
 const manage = { permissions: ['automation.manage'], tags: ['automations'] } as const;
 const chat = { permissions: ['inbox.send'], tags: ['automations'] } as const;
 
-/** «الأتمتة» (docs/77-crm-automations-plan, Routes): 404 while the section is off. */
+/** The automations section (docs/77-crm-automations-plan, Routes): 404 while the section is off. */
 export const crmAutomationRoutes = {
   list: defineRoute({ ...manage, method: 'GET', path: BASE, response: automationListSchema }),
   create: defineRoute({
@@ -83,7 +83,7 @@ export const crmAutomationRoutes = {
     params: contact,
     response: automationContactOpenSchema,
   }),
-  /** «أوقف الأتمتة لهذا العميل»: ends every open run of the contact; audited. */
+  /** the staff stop for one client: ends every open run of the contact; audited. */
   contactStop: defineRoute({
     ...chat,
     method: 'POST',

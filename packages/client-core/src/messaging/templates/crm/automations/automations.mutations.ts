@@ -4,7 +4,7 @@ import type { AutomationsCalls, AutomationsMutations } from './automations-api.t
 type Keys = (readonly unknown[])[];
 const touched = (id: string): Keys => [keys.list(), keys.one(id)];
 
-/** The writes of «الأتمتة» as useMutation options; each names what it makes stale. */
+/** The writes of the automations section as useMutation options; each names what it makes stale. */
 export function automationsMutations(calls: AutomationsCalls): AutomationsMutations {
   return {
     create: { mutationFn: calls.create, staleKeys: () => [keys.list()] },

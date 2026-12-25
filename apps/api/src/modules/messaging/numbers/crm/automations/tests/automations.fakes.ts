@@ -1,4 +1,4 @@
-// HTTP harness for «الأتمتة» (test-only, excluded from the build by *.fakes.ts): the real
+// HTTP harness for the automations section (test-only, excluded from the build by *.fakes.ts):
 // controllers, guards, services and route schemas; the repos, settings, push and templates mocked.
 import type { Permission } from '@ab/catalog';
 import { SETTING_DEFAULTS } from '@ab/settings';

@@ -2,7 +2,7 @@ import { crmAutomationRoutes as routes } from '@ab/shared';
 import type { Call } from '../../../../core/http';
 import type { AutomationsCalls } from './automations-api.types';
 
-/** «الأتمتة»'s routes on one api client. */
+/** The automations section's routes on one api client. */
 export function automationsCalls(call: Call): AutomationsCalls {
   return {
     list: () => call({ route: routes.list }),

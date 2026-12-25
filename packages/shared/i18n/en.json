@@ -12493,7 +12493,14 @@
       "hiddenName": "Name hidden",
       "loadMore": "Show more",
       "back": "Automations",
-      "filterAll": "All"
+      "filterAll": "All",
+      "choose": "Choose",
+      "messageWords": "Message words, separated by commas",
+      "buttonsList": "Buttons, separated by commas",
+      "test_hint_contact": "Contact id of a team member’s number",
+      "triggerTag": "The tag that starts the automation",
+      "messageMatch_label": "Which message starts the automation",
+      "stopped": "Stopped"
     }
   },
   "courseDays": {

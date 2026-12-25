@@ -12,6 +12,10 @@ export const ADMIN_NAV_GROUPS = [
       permission: 'contacts.read',
     },
     {
+      key: 'automations', to: '/admin/automations', label: t.crm.automations.title, icon: 'bolt',
+      permission: 'automation.manage',
+    },
+    {
       key: 'shortLinks', to: '/admin/short-links', label: t.nav.shortLinks, icon: 'link',
       permission: 'short_links.manage',
     },

@@ -17,7 +17,7 @@ const FIRST_RUN_MS = 45_000;
 const BATCH = 20;
 
 /**
- * «الأتمتة»'s pass (docs/77-crm-automations-plan, Jobs): with the section off, every automation
+ * The pass (docs/77-crm-automations-plan, Jobs): with the section off, every automation
  * off and every open run ended, once; else the busy stop, then up to 20 due runs claimed, their
  * facts read once and each run's nextAction carried out. Safe on two instances: the claim skips
  * locked runs and every write compares the claim's version.

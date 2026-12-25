@@ -2,7 +2,7 @@ import type { RunState } from '@ab/shared';
 
 const all = ['crm', 'automations'] as const;
 
-/** THE key factory of «الأتمتة»: the list, each automation, its run log and a contact's runs. */
+/** THE key factory of the automations section: the list, each one, its log, a contact's runs. */
 export const automationsKeys = {
   all: (): readonly unknown[] => all,
   list: (): readonly unknown[] => [...all, 'list'],

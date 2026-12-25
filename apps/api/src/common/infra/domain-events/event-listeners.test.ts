@@ -47,4 +47,26 @@ describe('EventListeners', () => {
     await listeners.handlers()['conversation.note_added'](added);
     expect(heard).toHaveBeenCalledWith(added);
   });
+
+  it('fans the automations events out (docs/77-crm-automations-plan)', async () => {
+    const listeners = new EventListeners();
+    const heard = vi.fn(() => Promise.resolve());
+    listeners.register({ 'message.received': heard, 'automation.updated': heard });
+    const handlers = listeners.handlers();
+    const id = event.id;
+    const at = event.occurred_at;
+    await handlers['message.received']({
+      id,
+      occurred_at: at,
+      kind: 'message.received',
+      payload: { message_id: id, conversation_id: id },
+    });
+    await handlers['automation.updated']({
+      id,
+      occurred_at: at,
+      kind: 'automation.updated',
+      payload: { automation_id: id },
+    });
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
 });

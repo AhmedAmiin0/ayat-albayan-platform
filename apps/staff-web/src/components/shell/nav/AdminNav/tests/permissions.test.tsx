@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { pagePermission } from '@/features/people/auth/admin-access';
+import { automationsNavCan } from '@/features/crm/automations';
 import { contactsNavCan } from '@/features/messaging/contacts';
 import { t } from '@ab/web-kit';
 import { AdminNav, visibleGroups } from '@/components/shell/nav/AdminNav/AdminNav';
@@ -26,8 +27,13 @@ describe('AdminNav — dynamic roles', () => {
     expect(groups.map((g) => g.map((i) => i.key))).toEqual([['students'], ['expenses'], ['roles']]);
   });
 
+  it('hides «الأتمتة» while its section is off, whatever the keys say', () => {
+    const keys = visibleGroups(automationsNavCan(() => true, false)).flat().map((i) => i.key);
+    expect(keys).not.toContain('automations');
+  });
+
   it('shows everything to the system admin (default)', () => {
-    expect(visibleGroups(() => true).flat()).toHaveLength(26);
+    expect(visibleGroups(() => true).flat()).toHaveLength(27);
   });
 
   it('«الأسعار» (price versions) is for pricing.manage; sales keep only the calculator', () => {

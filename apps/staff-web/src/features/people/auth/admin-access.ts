@@ -37,6 +37,7 @@ export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permis
   ['/admin/contacts/tags', 'tags.manage'],
   ['/admin/contacts/fields', 'fields.manage'],
   ['/admin/contacts/import', 'contacts.import'],
+  ['/admin/automations', 'automation.manage'],
 ];
 
 /** The /admin home is the dashboard. */

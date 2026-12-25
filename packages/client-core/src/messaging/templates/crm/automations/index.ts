@@ -1,4 +1,5 @@
-export { automationErrorKey } from './automation-errors';
+export { automationErrorKey, automationErrorText } from './automation-errors';
+export type { AutomationErrorWords } from './automation-errors';
 export { automationsCalls } from './automations-api';
 export { automationsKeys } from './automations.keys';
 export { automationsMutations } from './automations.mutations';
@@ -18,3 +19,4 @@ export type {
   AutomationsMutations,
   AutomationsQueryOptions,
 } from './automations-api.types';
+export { useAutomationWrite } from './use-automation-write';

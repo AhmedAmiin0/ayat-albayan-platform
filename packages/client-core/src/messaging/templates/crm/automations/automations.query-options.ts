@@ -44,7 +44,7 @@ export const automationRunsQuery = (
   staleTime: AUTOMATIONS_STALE_MS,
 });
 
-/** Whether a contact has an open run (the chat's «أوقف الأتمتة لهذا العميل»). */
+/** Whether a contact has an open run (the chat's the staff stop for one client). */
 export const contactAutomationsQuery = (
   calls: Pick<AutomationsCalls, 'contactOpen'>,
   contactId: string,

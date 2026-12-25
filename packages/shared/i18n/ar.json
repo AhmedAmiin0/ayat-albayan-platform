@@ -12499,7 +12499,14 @@
       "hiddenName": "الاسم مخفي",
       "loadMore": "عرض المزيد",
       "back": "الأتمتة",
-      "filterAll": "الكل"
+      "filterAll": "الكل",
+      "choose": "اختر",
+      "messageWords": "كلمات الرسالة، مفصولة بفاصلة",
+      "buttonsList": "الأزرار، مفصولة بفاصلة",
+      "test_hint_contact": "معرّف جهة اتصال لرقم أحد أعضاء الفريق",
+      "triggerTag": "الوسم الذي يبدأ الأتمتة",
+      "messageMatch_label": "أي رسالة تبدأ الأتمتة",
+      "stopped": "أُوقفت"
     }
   },
   "courseDays": {

@@ -17,10 +17,14 @@ vi.mock('@/features/messaging/inbox', () => ({
   CallProvider: ({ children }: { children: ReactNode }) => children,
   useInboxRealtime: inboxRealtime,
 }));
-// The contacts switch reads the public settings; these tests are about the shells only.
+// The contacts and automations switches read the public settings; these tests are about the shells only.
 vi.mock('@/features/messaging/contacts', () => ({
   contactsNavCan: (can: unknown) => can,
   useContactsOn: () => true,
+}));
+vi.mock('@/features/crm/automations', () => ({
+  automationsNavCan: (can: unknown) => can,
+  useAutomationsOn: () => true,
 }));
 
 // R-ACC-01: /account opens inside the shell each base role normally gets.

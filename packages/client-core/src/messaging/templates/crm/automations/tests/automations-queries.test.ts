@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../../../core/http';
 import {
   automationErrorKey,
+  automationErrorText,
   automationQuery,
   automationRunsQuery,
   automationsKeys,
@@ -71,5 +72,23 @@ describe('the automations queries and writes (client-core)', () => {
     expect(automationErrorKey(err(409, 'follow_ups_active'))).toBe('followUpsActive');
     expect(automationErrorKey(err(500, 'boom'))).toBe('generic');
     expect(automationErrorKey(new TypeError('Failed to fetch'))).toBe('offline');
+  });
+
+  it('picks the words of a refusal from the app’s own words', () => {
+    const words = {
+      errors: {
+        stale: 's',
+        state_changed: 'c',
+        no_version: 'v',
+        not_team: 't',
+        already_running: 'r',
+        generic: 'g',
+      },
+      followUpsActive: 'f',
+      offline: 'o',
+    };
+    expect(automationErrorText(null, words)).toBeNull();
+    expect(automationErrorText(new ApiError(409, { code: 'follow_ups_active' }), words)).toBe('f');
+    expect(automationErrorText(new TypeError('x'), words)).toBe('o');
   });
 });

@@ -40,3 +40,30 @@ export function automationErrorKey(error: unknown): AutomationErrorKey {
   const code = codeSchema.safeParse(apiErrorCode(error));
   return code.success ? WORDS[code.data] : 'generic';
 }
+
+/** The words a refusal needs, as both apps' crm.automations hold them. */
+export interface AutomationErrorWords {
+  errors: Record<
+    'stale' | 'state_changed' | 'no_version' | 'not_team' | 'already_running' | 'generic',
+    string
+  >;
+  followUpsActive: string;
+  offline: string;
+}
+
+const PICK: Record<AutomationErrorKey, (w: AutomationErrorWords) => string> = {
+  stale: (w) => w.errors.stale,
+  state_changed: (w) => w.errors.state_changed,
+  no_version: (w) => w.errors.no_version,
+  not_team: (w) => w.errors.not_team,
+  already_running: (w) => w.errors.already_running,
+  followUpsActive: (w) => w.followUpsActive,
+  offline: (w) => w.offline,
+  generic: (w) => w.errors.generic,
+};
+
+/** A failed write's words; null when nothing failed. */
+export function automationErrorText(error: unknown, words: AutomationErrorWords): string | null {
+  if (error === null || error === undefined) return null;
+  return PICK[automationErrorKey(error)](words);
+}

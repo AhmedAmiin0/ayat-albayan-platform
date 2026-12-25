@@ -12,7 +12,7 @@ import { cursorOf, nextCursor, toRunRows } from './runs-page';
 
 const PAGE = 25;
 
-/** The run log and «أوقف الأتمتة لهذا العميل». */
+/** The run log and the staff stop for one client. */
 @Injectable()
 export class AutomationRunsService {
   constructor(

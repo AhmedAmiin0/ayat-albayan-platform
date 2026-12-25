@@ -8,7 +8,9 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { MoreScreen } from '@/more/screens/MoreScreen/MoreScreen';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
-jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({ signOutDevice: jest.fn(async () => undefined) }));
+jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({
+  signOutDevice: jest.fn(async () => undefined),
+}));
 
 const seeded = (profile = profileFixture) => {
   const client = createTestQueryClient();
@@ -31,11 +33,16 @@ test('R-ACC-05: the header shows the initials, then the photo, and opens «حس�
   await fireEvent.press(screen.getByRole('button', { name: t.account.mobile.open }));
   expect(router.push).toHaveBeenCalledWith('/more/account');
   client.setQueryData(PROFILE_KEY, savedProfile({ avatar_url: 'https://cdn/a.jpg' }));
-  expect((await screen.findByTestId('avatar-photo', { includeHiddenElements: true })).props.source).toEqual({ uri: 'https://cdn/a.jpg' });
+  expect(
+    (await screen.findByTestId('avatar-photo', { includeHiddenElements: true })).props.source,
+  ).toEqual({ uri: 'https://cdn/a.jpg' });
 });
 
 test("the header initials' tone hashes avatar_seed (the linked teacher), so the person keeps one tone", async () => {
-  await renderWithQuery(<MoreScreen />, seeded({ ...profileFixture, avatar_url: null, avatar_seed: 't1' }));
+  await renderWithQuery(
+    <MoreScreen />,
+    seeded({ ...profileFixture, avatar_url: null, avatar_seed: 't1' }),
+  );
   const initials = screen.getByTestId('avatar-initials', { includeHiddenElements: true });
   const bg: unknown = StyleSheet.flatten(initials.props.style).backgroundColor;
   expect([avatarTones.light[avatarTone('t1')], avatarTones.dark[avatarTone('t1')]]).toContain(bg);

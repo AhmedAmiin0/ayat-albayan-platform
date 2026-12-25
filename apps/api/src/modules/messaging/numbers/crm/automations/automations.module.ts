@@ -9,7 +9,7 @@ import { AutomationBeforeSend } from './send-check';
 import { AutomationTestModule } from './test';
 
 /**
- * «الأتمتة» (docs/77-crm-automations-plan): every route behind @CrmSection('automations'), the
+ * Automations (docs/77-crm-automations-plan): every route behind @CrmSection('automations'), the
  * job, the listeners and the send check. With crm_automations_enabled off nothing here answers,
  * runs, starts or sends.
  */
