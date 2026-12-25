@@ -61,6 +61,10 @@ export function withOpenPackage(
 export const familyReadAt = (client: QueryClient, phone: string): number =>
   client.getQueryState(salesKeys.family(phone))?.dataUpdatedAt ?? 0;
 
+/** Whether the list in use was read after the chat's last save: every save makes it old. */
+export const familyReadSince = (client: QueryClient, phone: string): boolean =>
+  client.getQueryState(salesKeys.family(phone))?.isInvalidated === false;
+
 export function refreshFamily(client: QueryClient, phone: string): void {
   void client.invalidateQueries({ queryKey: pathKey('/threads') });
   void client.invalidateQueries({ queryKey: salesKeys.family(phone) });

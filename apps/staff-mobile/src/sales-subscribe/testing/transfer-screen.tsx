@@ -40,13 +40,17 @@ export async function openTransfer(mockApi: MockCall, before: SalesFamilyView) {
       await new Promise((drawn) => setTimeout(drawn, 0));
     });
   const settled = () => waitFor(() => expect(client.isFetching()).toBe(0));
-  /** The screen is closed and opened again in the same app. */
-  const reopen = async () => {
-    await cleanup();
+  const close = () => cleanup();
+  const open = async () => {
     await renderWithQuery(<SalesTransferScreen />, client);
     await drawn();
   };
-  return { now, again, settled, reopen };
+  /** The screen is closed and opened again in the same app. */
+  const reopen = async () => {
+    await close();
+    await open();
+  };
+  return { now, again, settled, close, open, reopen };
 }
 
 export const transfersOf = (mockApi: MockCall) =>

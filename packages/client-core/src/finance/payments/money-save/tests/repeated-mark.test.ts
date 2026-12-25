@@ -61,7 +61,19 @@ describe('repeatedMark: the id a press sends again', () => {
 
   it('keeps the id a form follows, whatever the server says by now', () => {
     expect(repeatedId([save('r1')], { ...at(40), follows: 'r1' })).toBe('r1');
-    expect(repeatedId([save('r1'), save('r2')], { ...at(40), follows: 'r1' })).toBeNull();
+  });
+
+  it('keeps its own unanswered id although another form has paid the target since', () => {
+    const mine = save('r1', { form: ME });
+    expect(repeatedId([mine, save('r2', { status: 'success' })], at(60))).toBe('r1');
+    expect(repeatedId([mine, save('r2')], at(60))).toBe('r1');
+    expect(repeatedId([save('r1'), save('r2')], { ...at(40), follows: 'r1' })).toBe('r1');
+  });
+
+  it('goes on from the last save of all once its own is booked', () => {
+    const mine = save('r1', { form: ME, status: 'success' });
+    expect(repeatedId([mine, save('r2', { standing: 40 })], at(40))).toBe('r2');
+    expect(repeatedId([mine, save('r2', { status: 'success' })], at(40))).toBeNull();
   });
 
   it('names the sum that the first try was sent on', () => {

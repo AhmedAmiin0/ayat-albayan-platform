@@ -29,20 +29,23 @@ const sentSave = <TInput, TAnswer>({
   return variables ? [{ ...variables, id: mutationId, status, answer: data, error }] : [];
 };
 
-/** The save on its way when the form came to its target: a form closed too early left it there. */
+/**
+ * The saves on their way when the form came to their target: a form closed too early left them
+ * there. They stay found while the form looks at another target.
+ */
 function useFoundOnTheWay(target: string, saves: readonly SentSave<unknown, unknown>[]) {
-  const onTheWay = () => saves.find((save) => save.status === 'pending')?.id;
-  const [found, setFound] = useState(() => ({ target, id: onTheWay() }));
-  if (found.target !== target) setFound({ target, id: onTheWay() });
-  return found.id;
+  const onTheWay = () => saves.filter((save) => save.status === 'pending').map((save) => save.id);
+  const [found, setFound] = useState(() => ({ target, ids: onTheWay() }));
+  if (found.target !== target) setFound({ target, ids: [...found.ids, ...onTheWay()] });
+  return found.ids;
 }
 
 /** The form's own save, or the one it found; repeated by another form, that try has the answer. */
 function followedBy<TInput, TAnswer>(
   saves: readonly SentSave<TInput, TAnswer>[],
-  { form, found }: { form: symbol; found: number | undefined },
+  { form, found }: { form: symbol; found: readonly number[] },
 ): SentSave<TInput, TAnswer> | undefined {
-  const own = saves.findLast(({ id, mark }) => mark.form === form || id === found);
+  const own = saves.findLast(({ id, mark }) => mark.form === form || found.includes(id));
   return saves.findLast(({ mark }) => mark.clientRequestId === own?.mark.clientRequestId);
 }
 

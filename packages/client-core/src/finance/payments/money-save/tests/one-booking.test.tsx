@@ -78,4 +78,31 @@ describe('useMoneySave: a payment is booked once', () => {
     await press(40);
     expect(app.ids()).toEqual(['r1', 'r2', 'r1']);
   });
+
+  it('two forms are open, the second one pays: the first still repeats its lost id', async () => {
+    const app = moneyApp();
+    const first = app.open();
+    const second = app.open();
+    await first.press(40);
+    await app.asked[0]?.lose();
+    second.show({ standing: 40 });
+    await second.press(60);
+    await app.asked[1]?.answer({ amount: 60 });
+    first.show({ standing: 100 });
+    await first.press(40);
+    expect(app.ids()).toEqual(['r1', 'r2', 'r1']);
+  });
+
+  it('a save found on its way and then lost is repeated, also after a look at another target', async () => {
+    const app = moneyApp();
+    const first = app.open();
+    await first.press(40);
+    first.close();
+    const second = app.open();
+    await app.asked[0]?.lose();
+    second.show({ target: 'payment p2' });
+    second.show({ target: 'payment p1', standing: 40 });
+    await second.press(40);
+    expect(app.ids()).toEqual(['r1', 'r1']);
+  });
 });

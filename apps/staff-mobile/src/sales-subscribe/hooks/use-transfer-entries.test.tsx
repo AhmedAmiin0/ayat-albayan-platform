@@ -22,7 +22,7 @@ const onItsWay = {
 /** The screen of `PHONE`, where the package is only looked at while `chat` sends for it. */
 async function lookedAtWhile(chat: string) {
   const client = createTestQueryClient();
-  const { result } = await renderHook(() => useTransferEntries(PHONE, 7), {
+  const { result } = await renderHook(() => useTransferEntries(PHONE, { readAt: 7, open: [] }), {
     wrapper: queryWrapper(client),
   });
   await act(async () => result.current.left(SUB, 7));

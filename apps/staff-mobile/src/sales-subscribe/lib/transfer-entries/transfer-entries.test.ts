@@ -3,6 +3,7 @@ import {
   besides,
   bookedEntry,
   changedEntry,
+  countedIds,
   heldSubs,
   leftEntry,
   withSent,
@@ -117,4 +118,25 @@ test('what this screen knows of a package counts, and still takes the answer of 
     clientRequestId: 'renewed',
     booked: booking,
   });
+});
+
+const failed = (id: string, paid: number) => ({
+  data: undefined,
+  status: 'error' as const,
+  variables: { ...input, entry: { ...noted, sub: openSub({ paid }), clientRequestId: id } },
+});
+const repeated = { ...failed('second', 80), status: 'pending' as const };
+
+test('without an answer and counted: a try made on another paid sum than the list has now', () => {
+  const list = [openSub({ paid: 80 }), brother];
+  const saves = [failed('first', 0), failed('first', 80), failed('third', 80)];
+  expect(countedIds(saves, list)).toEqual(['first']);
+  expect(countedIds(saves, [brother])).toEqual([]);
+  expect(countedIds([], list)).toEqual([]);
+});
+
+test('on its way once more: nobody can tell yet', () => {
+  const list = [openSub({ paid: 80 })];
+  expect(countedIds([failed('second', 0), repeated], list)).toEqual([]);
+  expect(countedIds([{ ...repeated, status: 'success' as const }], list)).toEqual([]);
 });

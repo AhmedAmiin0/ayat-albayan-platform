@@ -7,6 +7,7 @@ import type {
   TransferEntries,
   TransferEntry,
   TransferSave,
+  TransferTry,
 } from './transfer-entries.types';
 
 type Start = Pick<TransferEntry, 'sub' | 'clientRequestId'>;
@@ -73,6 +74,26 @@ export function withSent(
   };
   const all = { ...Object.fromEntries(sent.map((entry) => [entry.sub.id, entry])), ...mine };
   return Object.fromEntries(Object.entries(all).map(([id, entry]) => [id, now(entry)]));
+}
+
+const sentOf = (saves: readonly TransferTry[], ended: TransferTry['status']) =>
+  saves.flatMap(({ status, variables }) => (status === ended && variables ? variables.entry : []));
+
+/**
+ * The ids without an answer that the list has counted: its paid sum is another than one of their
+ * tries was made on. With such an id the family's next transfer would only be answered with the
+ * booked one.
+ */
+export function countedIds(
+  saves: readonly TransferTry[],
+  list: readonly SalesMoneySubscriptionView[],
+): string[] {
+  const onTheWay = sentOf(saves, 'pending').map((entry) => entry.clientRequestId);
+  const moved = (sub: SalesMoneySubscriptionView) =>
+    list.some((now) => now.id === sub.id && now.paid !== sub.paid);
+  return sentOf(saves, 'error')
+    .filter(({ sub, clientRequestId }) => moved(sub) && !onTheWay.includes(clientRequestId))
+    .map((entry) => entry.clientRequestId);
 }
 
 const entriesOf = (all: TransferEntries): TransferEntry[] =>

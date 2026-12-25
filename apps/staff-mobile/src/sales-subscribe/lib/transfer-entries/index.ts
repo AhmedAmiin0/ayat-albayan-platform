@@ -2,6 +2,7 @@ export {
   besides,
   bookedEntry,
   changedEntry,
+  countedIds,
   heldSubs,
   leftEntry,
   withSent,
@@ -13,4 +14,5 @@ export {
   type SentTransfer,
   type TransferEntries,
   type TransferEntry,
+  type TransferTry,
 } from './transfer-entries.types';

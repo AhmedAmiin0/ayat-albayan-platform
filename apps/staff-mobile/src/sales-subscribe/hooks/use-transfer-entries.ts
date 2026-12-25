@@ -1,9 +1,13 @@
 import { requestIdFor } from '@ab/client-core';
+import type { SalesMoneySubscriptionView } from '@ab/shared';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { requestId } from '@/core/lib/http/request-id';
+import { familyReadSince } from '@/sales-subscribe/lib/family';
 import {
   bookedEntry,
   changedEntry,
+  countedIds,
   leftEntry,
   withSent,
 } from '@/sales-subscribe/lib/transfer-entries';
@@ -17,12 +21,27 @@ import { useTransferSaves } from './use-sales-payment';
 
 type NextEntry = (at: TransferEntry | undefined) => TransferEntry | undefined;
 
+interface OwedList {
+  readAt: number;
+  open: readonly SalesMoneySubscriptionView[];
+}
+
+/** The chat's saves without those that were booked and counted before this screen was opened. */
+function useOpenSaves(phone: string, open: OwedList['open']) {
+  const client = useQueryClient();
+  const saves = useTransferSaves(phone);
+  const [counted] = useState(() => countedIds(saves, familyReadSince(client, phone) ? open : []));
+  return saves.filter(
+    ({ variables }) => !variables || !counted.includes(variables.entry.clientRequestId),
+  );
+}
+
 /** What is entered for each package, kept while another one is on the screen. */
-export function useTransferEntries(phone: string, listReadAt: number) {
+export function useTransferEntries(phone: string, list: OwedList) {
   const [firstId] = useState(() => requestIdFor(requestId));
-  const [openedWith] = useState(listReadAt);
+  const [openedWith] = useState(list.readAt);
   const [mine, setMine] = useState<TransferEntries>({});
-  const sent = { saves: useTransferSaves(phone), openedWith };
+  const sent = { saves: useOpenSaves(phone, list.open), openedWith };
   const entries = withSent(mine, sent);
   const put = (id: string, next: NextEntry) =>
     setMine((all) => {

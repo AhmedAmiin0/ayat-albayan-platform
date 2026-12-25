@@ -45,3 +45,8 @@ export interface TransferSave {
   data: BookedAnswer | undefined;
   variables: SentTransfer | undefined;
 }
+
+/** The same with how it ended. */
+export interface TransferTry extends TransferSave {
+  status: 'idle' | 'pending' | 'error' | 'success';
+}
