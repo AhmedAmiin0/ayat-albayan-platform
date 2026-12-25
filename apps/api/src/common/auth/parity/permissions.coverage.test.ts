@@ -29,7 +29,16 @@ const PRESENCE = ['PresenceController.me'];
 const REPORT_PAGE = ['ReportPageController.byPublicId', 'ReportPageController.byReportId'];
 /** A managed short link's gate (docs/19): any signed-in user; the decision table answers. */
 const SHORT_LINK_GATE = ['GateSignedInController.open'];
-const SIGNED_IN_ONLY = [...SESSION, ...ACCOUNT, ...PRESENCE, ...REPORT_PAGE, ...SHORT_LINK_GATE];
+/** A leader reads their own people and everyone their own row; StaffAccess answers 404 else. */
+const STAFF_FILE = [
+  'StaffListController.list',
+  'StaffController.one',
+  'StaffMeController.mine',
+];
+const SIGNED_IN_ONLY = [
+  ...[...SESSION, ...ACCOUNT, ...PRESENCE, ...REPORT_PAGE, ...SHORT_LINK_GATE],
+  ...STAFF_FILE,
+];
 
 describe('permission coverage', () => {
   let routes: RouteAccess[];

@@ -12,6 +12,8 @@ DELETE /crm/contacts/:id/tags/:tagId access=contacts.edit guards=CrmSectionGuard
 DELETE /expenses/:id access=expenses.write guards=- code=204 ExpensesController.remove
 DELETE /guardians/:id access=guardians.write guards=- code=204 GuardiansController.remove
 DELETE /guardians/:id/phones/:phone access=guardians.write guards=- code=204 GuardiansController.removePhone
+DELETE /hr/staff/:id access=staff.write guards=HrPartGuard code=204 StaffController.remove
+DELETE /hr/staff/:id/end access=staff.write guards=HrPartGuard code=- StaffEndingController.undoEnd
 DELETE /i18n/:locale/:key access=translations.manage guards=- code=204 TranslationsController.restore
 DELETE /job-applicants/:id access=applicants.write guards=- code=204 JobApplicantsController.remove
 DELETE /lesson-files/:id access=recordings.manage guards=- code=204 LessonFilesController.remove
@@ -125,7 +127,13 @@ GET /feedback/summary access=feedback.read guards=- code=- FeedbackController.su
 GET /guardians access=guardians.read guards=- code=- GuardiansController.list
 GET /guardians/:id access=guardians.read guards=- code=- GuardiansController.get
 GET /health access=public guards=- code=- HealthController.check
+GET /hr/departments access=staff.read|settings.read guards=HrPartGuard code=- DepartmentsController.list
+GET /hr/me access=signed-in guards=HrPartGuard code=- StaffMeController.mine
 GET /hr/settings access=settings.read guards=- code=- HrConfigController.view
+GET /hr/staff access=signed-in guards=HrPartGuard code=- StaffListController.list
+GET /hr/staff/:id access=signed-in guards=HrPartGuard code=- StaffController.one
+GET /hr/staff/:id/ending access=staff.write guards=HrPartGuard code=- StaffEndingController.open
+GET /hr/staff/candidates access=staff.write guards=HrPartGuard code=- StaffImportController.candidates
 GET /i18n/:locale/overrides access=public guards=- code=- TranslationsController.overrides
 GET /i18n/keys access=translations.manage guards=- code=- TranslationsController.keys
 GET /integrations/google/callback access=public guards=- code=- GoogleCallbackController.callback
@@ -353,7 +361,10 @@ PATCH /crm/fields/:id access=fields.manage guards=CrmSectionGuard code=- CrmFiel
 PATCH /crm/tags/:id access=tags.manage guards=CrmSectionGuard code=- CrmTagsController.edit
 PATCH /expenses/:id access=expenses.write guards=- code=- ExpensesController.update
 PATCH /guardians/:id access=guardians.write guards=- code=- GuardiansController.update
+PATCH /hr/departments/:id access=staff.write guards=HrPartGuard code=- DepartmentsController.update
 PATCH /hr/settings access=settings.write guards=- code=- HrConfigController.saveValues
+PATCH /hr/staff/:id access=staff.write guards=HrPartGuard code=- StaffController.update
+PATCH /hr/staff/:id/contracts/:contractId access=staff.write guards=HrPartGuard code=- StaffContractsController.editContract
 PATCH /job-applicants/:id access=applicants.write guards=- code=- JobApplicantsController.update
 PATCH /job-applicants/:id/status access=applicants.write guards=- code=- JobApplicantsController.changeStatus
 PATCH /leads/:id/follow-up access=leads.write guards=- code=- LeadsController.followUp
@@ -463,6 +474,11 @@ POST /expenses/receipt-upload-url access=expenses.write guards=- code=200 Expens
 POST /family-requests/:id/approve access=lessons.reschedule guards=- code=200 FamilyRequestsController.approve
 POST /family-requests/:id/reject access=lessons.reschedule guards=- code=200 FamilyRequestsController.reject
 POST /guardians access=guardians.write guards=- code=- GuardiansController.create
+POST /hr/departments access=staff.write guards=HrPartGuard code=- DepartmentsController.create
+POST /hr/staff access=staff.write guards=HrPartGuard code=- StaffController.create
+POST /hr/staff/:id/contracts access=staff.write guards=HrPartGuard code=- StaffContractsController.addContract
+POST /hr/staff/:id/end access=staff.write guards=HrPartGuard code=- StaffEndingController.endWork
+POST /hr/staff/import access=staff.write guards=HrPartGuard code=- StaffImportController.importPeople
 POST /internal/jobs/:name/kick access=public guards=- code=202 InternalJobsController.kick
 POST /internal/jobs/config-reload/here access=public guards=- code=204 InternalJobsController.peerReload
 POST /job-applicants access=applicants.write guards=- code=- JobApplicantsController.create

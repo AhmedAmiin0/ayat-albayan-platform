@@ -21,6 +21,7 @@
   "GET /crm/contacts/:id": "apps/api/src/modules/messaging/numbers/crm/contacts/tests/crm-contacts.foreign-id.http.test.ts",
   "GET /crm/inbox/conversations/:id": "apps/api/src/modules/messaging/numbers/crm/inbox/tests/crm-inbox.foreign-id.http.test.ts",
   "GET /crm/inbox/conversations/:id/notes": "apps/api/src/modules/messaging/numbers/crm/inbox/tests/crm-inbox.foreign-id.http.test.ts",
+  "GET /hr/staff/:id": "apps/api/src/modules/people/staff/records/file/tests/staff-file.http.test.ts",
   "GET /join-links/:token/lesson": "apps/api/src/modules/teaching/classroom/join/tests/staff-by-link.http.test.ts",
   "GET /lessons/:id/book-pages": "apps/api/src/modules/teaching/student-recordings/lesson-books/later/tests/book-pages.http.test.ts",
   "GET /lessons/:id/books": "apps/api/src/modules/teaching/student-recordings/lesson-books/room/tests/room-books.list.http.test.ts",
