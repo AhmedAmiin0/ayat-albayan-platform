@@ -12,6 +12,9 @@ import { RouteRepo } from '@/modules/messaging/whatsapp/numbers/route.repo';
 import { SlowRepo } from '@/modules/messaging/whatsapp/sender/drain';
 import { SlowSender } from '@/modules/messaging/whatsapp/sender/drain/slow-sender';
 import { SlowReads } from '@/modules/messaging/whatsapp/sender/pass/slow-reads';
+import {
+  AtSend, AtSendRepo, BeforeSendRegistry, MarketingRefusal,
+} from '@/modules/messaging/whatsapp/sender/origin';
 import { LineOutages } from '@/modules/messaging/whatsapp/sender/hold/line-outages';
 import { PaymentHoldRepo } from '@/modules/messaging/whatsapp/sender/hold/payment-hold.repo';
 import { PaymentHolds } from '@/modules/messaging/whatsapp/sender/hold/payment-holds';
@@ -78,12 +81,14 @@ const WINDOW_PROVIDERS = [
     ...[PaymentHoldRepo, PaymentHolds, LineOutages, EvolutionPaceRepo],
     ...WINDOW_PROVIDERS,
     ...[MessageWorker, MessageSender, SenderWake, SlowRepo, SlowReads, SlowSender],
+    ...[AtSend, AtSendRepo, BeforeSendRegistry, MarketingRefusal],
   ],
   exports: [
     ...[WHATSAPP_CLIENT, WHATSAPP_LINES, TemplatesRepo, TemplateRegistry, TemplateVerifier],
     ...[TemplateEditor, TemplateNames, CrmCopiesRepo, CrmSentText],
     ...[SendGate, CodeSend, MessageSender, ReopenRequest],
     ...[manualSend.ReopenCancel, manualSend.ReopenPick, manualSend.AppSendAdopt],
+    BeforeSendRegistry,
   ],
 })
 export class WhatsappSharedModule {}

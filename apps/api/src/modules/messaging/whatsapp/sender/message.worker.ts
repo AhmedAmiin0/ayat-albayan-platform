@@ -8,19 +8,20 @@ import { MessageDispatch } from './message.dispatch';
 import { claimRow, sendingAt, UNRECORDED, unrecordedAt, type FailedInput, type PassJob, type SendJob, type SendOutcome } from './message.job';
 import { failurePush, pauseOf, timeoutPause, trySubject, type Pause } from './pause';
 import { failurePlan, readyToSend, SENDING, type FailurePlan } from './send-plan';
-import { dropReason } from './send-stale';
 import { AUTO_OFF, isAutomatic } from './hold/automatic';
 import { SenderRepo, type DueMessage } from './sender.repo';
 import { TemplateMissing } from '@/modules/messaging/whatsapp/templates/check/template-missing';
 import { isWindowClosedError, WindowHold } from './window/window-hold';
 import { EvolutionPaceRepo } from './pace';
+import { AtSend, MarketingRefusal } from './origin';
 import { recordSent, SendClock } from './pass';
 import type { WaSent } from '@/modules/messaging/whatsapp/whatsapp.types';
 
 export type { PassJob, SendJob } from './message.job';
 /**
- * One queued row (docs/12 §3.3): the window hold (window/), expiry, staleness, auto_off, the
- * 131042 and outage holds (hold/), claim, send, outcome. Never throws; claimed by compare-and-set.
+ * One queued row (docs/12 §3.3): the window hold (window/), expiry, staleness and origins
+ * (origin/), auto_off, the 131042 and outage holds (hold/), claim, send, outcome. Never throws;
+ * claimed by compare-and-set.
  */
 @Injectable()
 export class MessageWorker {
@@ -32,6 +33,8 @@ export class MessageWorker {
   @Optional() @Inject(WindowHold) private readonly window?: WindowHold;
   @Optional() @Inject(EvolutionPaceRepo) private readonly pace?: EvolutionPaceRepo; // docs/19
   @Optional() @Inject(LineOutages) outages?: LineOutages; // the outage hold (hold/line-outages)
+  @Optional() @Inject(AtSend) atSend?: AtSend; // staleness, stop list, origin owners (origin/)
+  @Optional() @Inject(MarketingRefusal) refusal?: MarketingRefusal; // Meta's 131050: a stop
 
   constructor(
     private readonly queries: SenderRepo,
@@ -55,12 +58,8 @@ export class MessageWorker {
     const { line, via } = sendingAt(job, this.dispatch.multi);
     const held = await this.window?.due({ row, now, line, route });
     if (held) return held;
-    const staff = await this.queries.staffAtSend(row);
-    const drop = dropReason(staff ? { ...row, staff } : row, now);
-    if (drop) {
-      await this.queries.expire(row.id, drop);
-      return drop.code;
-    }
+    const stop = await (this.atSend ?? new AtSend(this.queries)).check({ row, now });
+    if (stop) return stop;
     if (row.error_code === SENDING)
       return this.failed({ row, error: UNRECORDED, attempts: row.attempts, now, line, route });
     const wait = await this.notNow(job, { line, route, now });
@@ -92,6 +91,7 @@ export class MessageWorker {
     const plan = await this.plan(input);
     await this.queries.failure(row.id, plan, ...unrecordedAt(input));
     await this.missing?.check({ key: row.template_key, line, error: input.error, now });
+    await this.refusal?.check(row, input.error);
     const pause = pauseOf({ ...input, plan }) ?? (await this.timeouts(input));
     if (pause) return this.paused(row, pause);
     if (plan.status === 'queued') return 'retry';
