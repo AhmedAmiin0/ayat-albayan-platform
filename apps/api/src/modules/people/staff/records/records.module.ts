@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { StaffContractsModule } from './contracts';
 import { StaffFileModule } from './file';
+import { StaffImportModule } from './import';
 import { StaffListModule } from './list';
 
-const PARTS = [StaffContractsModule, StaffFileModule, StaffListModule];
+const PARTS = [StaffContractsModule, StaffFileModule, StaffImportModule, StaffListModule];
 
 /** The staff file (docs/81-hr.md §6): the list, a file, contracts, the end of work, the own row. */
 @Module({ imports: PARTS })
