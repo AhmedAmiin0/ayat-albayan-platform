@@ -10,6 +10,7 @@ import {
 } from '@ab/time';
 import type { Clock } from '@ab/web-kit';
 import { dateAndClock, viewerZone, t, locale } from '@ab/web-kit';
+import type { DayZones } from './time-off.types';
 
 /** Whole days with the end day included, as typed. */
 export type TimeOffDraft = { from: string; to: string; reason: string };
@@ -26,6 +27,20 @@ const dayStart = (date: string, at: { days: number; tz: string }) => {
   const later = addCalendarDays(localDateIn(start, at.tz), at.days);
   return wallInstant(later, hhmmIn(start, at.tz), at.tz).toISOString();
 };
+
+const atMidnight = (iso: string, tz: string) => hhmmIn(new Date(iso), tz) === '00:00';
+
+/**
+ * The zone in which an entry is whole days, the teacher's before the reader's; null when it has
+ * hours, which read in the reader's zone and are not counted in days (docs/81 §5).
+ */
+export function wholeDaysZone(
+  { starts_at, ends_at }: Span,
+  { tz, readerTz = viewerZone() }: DayZones,
+): string | null {
+  const isWhole = (zone: string) => atMidnight(starts_at, zone) && atMidnight(ends_at, zone);
+  return [tz ?? readerTz, readerTz].find(isWhole) ?? null;
+}
 
 type Body = { ok: true; body: TimeOffCreate } | { ok: false; error: string };
 
@@ -44,15 +59,18 @@ export function toTimeOffBody(draft: TimeOffDraft, tz = viewerZone()): Body {
 
 const lastDayOf = (endIso: string): Date => new Date(Date.parse(endIso) - 60_000);
 
-/** An entry as the form shows it: its first and last day in `tz`. */
-export const timeOffDraftOf = (
-  off: Span & { reason: string | null },
-  tz: string,
-): TimeOffDraft => ({
+type Entry = Span & { reason: string | null };
+
+/** The first and last day of an entry in `tz`. */
+export const timeOffDraftOf = (off: Entry, tz: string): TimeOffDraft => ({
   from: localDateIn(new Date(off.starts_at), tz),
   to: localDateIn(lastDayOf(off.ends_at), tz),
   reason: off.reason ?? '',
 });
+
+/** The days the form opens on: those the entry reads as, else the teacher's days it falls in. */
+export const shownDraftOf = (off: Entry, zones: DayZones): TimeOffDraft =>
+  timeOffDraftOf(off, wholeDaysZone(off, zones) ?? zones.tz ?? viewerZone());
 
 const sameDays = (a: TimeOffDraft, b: TimeOffDraft): boolean => a.from === b.from && a.to === b.to;
 
@@ -60,10 +78,10 @@ const sameDays = (a: TimeOffDraft, b: TimeOffDraft): boolean => a.from === b.fro
  * A changed day sends both edges as the whole days shown, so no hidden hour leaves a shown day
  * open. With the same days the old instants stay: some entries were made with times.
  */
-export function editedTimeOffBody(off: TimeOff, draft: TimeOffDraft, tz: string): Body {
-  const next = toTimeOffBody(draft, tz);
+export function editedTimeOffBody(off: TimeOff, draft: TimeOffDraft, zones: DayZones): Body {
+  const next = toTimeOffBody(draft, zones.tz);
   if (!next.ok) return next;
-  const kept = sameDays(draft, timeOffDraftOf(off, tz)) && {
+  const kept = sameDays(draft, shownDraftOf(off, zones)) && {
     starts_at: new Date(off.starts_at).toISOString(),
     ends_at: new Date(off.ends_at).toISOString(),
   };
@@ -72,20 +90,14 @@ export function editedTimeOffBody(off: TimeOff, draft: TimeOffDraft, tz: string)
 
 // Western digits (docs/07 §2): intlLocale carries `nu-latn` in both languages.
 const DAYS = { weekday: 'long', day: 'numeric', month: 'long' } as const;
-const atMidnight = (d: Date, tz: string) => hhmmIn(d, tz) === '00:00';
 
-/** Whole days in `clock.tz` read as days with an exclusive end; anything else keeps its times. */
-export function formatTimeOff(
-  startIso: string,
-  endIso: string,
-  clock: Clock & { tz?: string | undefined },
-): string {
+/** Whole days read as days with an exclusive end; hours read in the zone of the reader. */
+export function formatTimeOff(startIso: string, endIso: string, clock: Clock & DayZones): string {
   const start = new Date(startIso);
-  const end = new Date(endIso);
-  const tz = clock.tz ?? viewerZone();
-  if (atMidnight(start, tz) && atMidnight(end, tz)) {
-    return dateRangeText({ from: start, to: lastDayOf(endIso) }, { tz, locale }, DAYS);
+  const days = wholeDaysZone({ starts_at: startIso, ends_at: endIso }, clock);
+  if (days !== null) {
+    return dateRangeText({ from: start, to: lastDayOf(endIso) }, { tz: days, locale }, DAYS);
   }
-  const zoned = { ...clock, tz };
-  return `${dateAndClock(start, zoned, DAYS)} – ${dateAndClock(end, zoned, DAYS)}`;
+  const zoned = { ...clock, tz: clock.readerTz ?? viewerZone() };
+  return `${dateAndClock(start, zoned, DAYS)} – ${dateAndClock(new Date(endIso), zoned, DAYS)}`;
 }

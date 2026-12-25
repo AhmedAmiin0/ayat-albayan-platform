@@ -37,4 +37,5 @@ export {
   type TimeOffDraft,
   timeOffDraftOf,
   toTimeOffBody,
+  wholeDaysZone,
 } from './time-off/time-off';

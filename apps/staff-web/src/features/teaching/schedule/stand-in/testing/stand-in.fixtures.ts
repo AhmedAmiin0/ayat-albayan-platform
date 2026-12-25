@@ -2,6 +2,7 @@ import type {
   CoverList,
   CoverRow,
   LeavesWithLessons,
+  LeaveWithLessons,
   StandInTeacherRow,
   StandInTeachers,
 } from '@ab/shared';
@@ -85,10 +86,11 @@ const AWAY = {
   ends_at: at(19, 22),
   next: at(17, 15),
 };
-export const leaveList = (left: number): LeavesWithLessons => ({
+type Span = Pick<LeaveWithLessons, 'starts_at' | 'ends_at'>;
+export const leaveList = (left: number, span?: Span): LeavesWithLessons => ({
   server_now: NOW,
   left,
-  leaves: left === 0 ? [] : [{ ...AWAY, left }],
+  leaves: left === 0 ? [] : [{ ...AWAY, ...span, left }],
 });
 
 type More = Partial<StandInTeacherRow>;

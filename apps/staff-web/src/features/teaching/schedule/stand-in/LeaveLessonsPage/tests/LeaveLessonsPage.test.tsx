@@ -3,6 +3,7 @@ import { mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { HOURS, RIYADH_DAYS } from '@/features/people/teachers/time-off/testing/leave.fixtures';
 import {
   cover,
   HALA,
@@ -50,6 +51,18 @@ describe('the lessons of one leave (docs/81 §5.3)', () => {
     const head = (await screen.findByRole('heading', { level: 2, name })).closest('section');
     await waitFor(() => expect(head?.textContent).toMatch(/17.*19 يناير · 3 أيام/));
     expect(head?.textContent).toContain(`${W.toDecide} 2`);
+  });
+
+  it.each([
+    ['hours read in the zone the page names, uncounted', HOURS, /10:00 ص – .*2:00 م(?! ·)/],
+    ['days typed in an office elsewhere read as those days', RIYADH_DAYS, /17.*19 يناير · 3 أيام/],
+  ])('heads the page of a leave whose %s', async (_, span, text) => {
+    answerLeave(mockApi, [YUSUF]);
+    mockApi.answer('GET', LEAVES, leaveList(1, span));
+    renderPage();
+    const name = W.leaveOf.replace('{name}', 'محمود علي');
+    const head = (await screen.findByRole('heading', { level: 2, name })).closest('section');
+    await waitFor(() => expect(head?.textContent).toMatch(text));
   });
 
   it('shows who is proposed, why, and who is told; and sends nothing by itself', async () => {

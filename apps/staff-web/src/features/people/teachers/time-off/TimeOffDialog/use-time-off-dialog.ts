@@ -1,6 +1,6 @@
 import type { TouchedLessons } from '@ab/shared';
 import { useId, useState, type SubmitEvent } from 'react';
-import { t, viewerZone } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import {
   isCounting,
   useLeaveWrite,
@@ -20,7 +20,7 @@ const problemOf = (typed: string | null, failed: boolean): string | null =>
 /** After days off with lessons in them were saved, the way to those lessons stays on screen. */
 export function useTimeOffDialog({ teacherId, tz, off, onClose }: TimeOffDialogProps) {
   const zone = useDayZone(tz);
-  const entry = entryOf(off, teacherId, zone.tz ?? viewerZone());
+  const entry = entryOf(off, teacherId, zone);
   const mayDecide = useMayDecide();
   const [draft, setDraft] = useState(entry.draft);
   const [error, setError] = useState<string | null>(null);
