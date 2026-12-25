@@ -21,4 +21,3 @@ export { useHrWrite } from './use-hr-write';
 export { useStaffLive } from './use-staff-live';
 export { useStaffPapers } from './use-staff-papers';
 export { useStaffReadable } from './use-staff-readable';
-export { useSwitchSaves } from './use-switch-saves';

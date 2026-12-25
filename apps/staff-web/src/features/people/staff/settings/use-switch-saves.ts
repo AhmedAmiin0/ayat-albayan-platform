@@ -1,7 +1,6 @@
 import type { StaleWrite } from '@ab/client-core';
 import { useState } from 'react';
-import { hrErrorText } from './hr-error-text';
-import { useHrWrite } from './use-hr-write';
+import { hrErrorText, useHrWrite } from '@/features/people/staff/api';
 
 interface SwitchPress<I> {
   id: string;

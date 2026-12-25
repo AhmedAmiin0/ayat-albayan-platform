@@ -2,8 +2,9 @@ import type { StaffPaperKind } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, usePermissions } from '@ab/web-kit';
-import { kindWrites, paperKinds, useSwitchSaves } from '@/features/people/staff/api';
+import { kindWrites, paperKinds } from '@/features/people/staff/api';
 import type { TabPageProps } from '@/features/people/staff/settings/tab-page.types';
+import { useSwitchSaves } from '@/features/people/staff/settings/use-switch-saves';
 
 /** The kinds with their «required» switch, saved at once, and the one open form. */
 export function usePaperKindsTab({ adding, onAdded }: TabPageProps) {

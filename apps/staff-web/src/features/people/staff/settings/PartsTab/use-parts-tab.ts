@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { t, usePermissions } from '@ab/web-kit';
-import { hrSettings, hrWrites, useSwitchSaves } from '@/features/people/staff/api';
+import { hrSettings, hrWrites } from '@/features/people/staff/api';
+import { useSwitchSaves } from '@/features/people/staff/settings/use-switch-saves';
 import type { PartsTabProps, PartSwitches } from './PartsTab.types';
 
 /** The module's switch and the two lists of parts. */
