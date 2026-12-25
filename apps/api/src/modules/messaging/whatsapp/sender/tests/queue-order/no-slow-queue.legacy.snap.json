@@ -1,0 +1,74 @@
+[
+  {
+    "lane": "chat",
+    "trips": [
+      "messages",
+      "messages"
+    ],
+    "order": [
+      "chat-text@-",
+      "held-text@-",
+      "other-number@-"
+    ],
+    "summary": {
+      "sent": 3,
+      "retry": 0,
+      "failed": 0,
+      "expired": 0,
+      "stale": 0,
+      "held": 0,
+      "paused": 0,
+      "skipped": 0,
+      "waiting": 0
+    }
+  },
+  {
+    "lane": "main",
+    "trips": [
+      "messages",
+      "messages"
+    ],
+    "order": [
+      "reminder@-",
+      "template@-",
+      "retry@-"
+    ],
+    "summary": {
+      "sent": 3,
+      "retry": 0,
+      "failed": 0,
+      "expired": 0,
+      "stale": 0,
+      "held": 0,
+      "paused": 0,
+      "skipped": 0,
+      "waiting": 0
+    }
+  },
+  {
+    "lane": "all",
+    "trips": [
+      "messages",
+      "messages"
+    ],
+    "order": [
+      "chat-text@-",
+      "reminder@-",
+      "held-text@-",
+      "template@-",
+      "other-number@-",
+      "retry@-"
+    ],
+    "summary": {
+      "sent": 6,
+      "retry": 0,
+      "failed": 0,
+      "expired": 0,
+      "stale": 0,
+      "held": 0,
+      "paused": 0,
+      "skipped": 0,
+      "waiting": 0
+    }
+  }
+]
