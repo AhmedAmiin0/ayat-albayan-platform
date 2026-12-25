@@ -57,6 +57,17 @@ describe('adding the people who are there already', () => {
     expect(t.imports.withoutAccount).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['عبد الرحمن علي', 'عبدالرحمن علي'],
+    ['عبدالرحمن علي', 'عبد الرحمن علي'],
+  ])('names the file «%s» for the account «%s»: a space more or less', async (own, account) => {
+    const file = { id: ID.member, name: own };
+    const active = { ...login, name: account, role: 'sales', active: true } as const;
+    t.imports.candidates.mockResolvedValue([active]);
+    t.imports.withoutAccount.mockResolvedValue([file]);
+    expect((await candidates()).body).toMatchObject({ items: [{ same_name_file: file }] });
+  });
+
   it('adds the chosen in one call and says why somebody was left out', async () => {
     const skipped = [{ teacher_id: null, profile_id: ID.login, reason: 'already_there' as const }];
     t.imports.add.mockResolvedValue({ added: [ID.member], skipped });
