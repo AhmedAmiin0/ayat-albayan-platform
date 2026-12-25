@@ -1,4 +1,3 @@
-import { t } from '@ab/web-kit';
 import { stackedClass } from '@/components/data-table/stacked-class';
 import { TableBox } from '@/components/data-table/TableBox';
 import { ZoneLine } from '@/features/teaching/schedule/stand-in/ZoneLine';
@@ -8,8 +7,7 @@ import { useLeaveTable } from './use-leave-table';
 
 /** One line a lesson, by time; under 640px each lesson is a block of its own. */
 export function LeaveTable({ states, outcomes, clock, actions, round }: LeaveTableProps) {
-  const { table } = useLeaveTable({ round });
-  const { title, columns: C } = t.hr.standIn.web;
+  const { table, title, heads } = useLeaveTable({ round });
   return (
     <>
       <ZoneLine tz={clock.tz} />
@@ -17,7 +15,7 @@ export function LeaveTable({ states, outcomes, clock, actions, round }: LeaveTab
         <table ref={table} aria-label={title} className="w-full border-collapse text-sm">
           <thead className="bg-sunk">
             <tr>
-              {[C.time, C.student, C.proposed, C.decision].map((head) => (
+              {heads.map((head) => (
                 <th
                   key={head}
                   scope="col"

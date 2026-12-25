@@ -10,8 +10,8 @@ import { RowSending } from './RowSending';
  * in a narrow table: the last one must not hide behind a sideways scroll.
  */
 export function DecisionCell({ state, outcome, names, actions }: CellProps) {
-  if (isSent(outcome)) return <RowSending state={outcome.state} />;
   const told = toldText(state);
+  if (isSent(outcome)) return <RowSending state={outcome.state} />;
   return (
     <div className="grid max-w-md justify-items-start gap-1.5 sm:min-w-52">
       <SegmentedControl
