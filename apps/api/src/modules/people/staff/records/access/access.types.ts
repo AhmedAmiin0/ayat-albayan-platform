@@ -19,12 +19,12 @@ export interface StaffReading {
   reader: StaffReader;
 }
 
-/** One line about a staff file or a department: of `fields` only the names are kept. */
+/** One line about a staff file or what stands beside it: of `fields` only the names are kept. */
 export interface StaffLine {
   actorId: string;
   entityId: string;
   /** The table the id is of; a staff file when absent. */
-  entity?: 'staff_members' | 'staff_departments';
+  entity?: 'staff_members' | 'staff_departments' | 'staff_paper_kinds';
   action: string;
   fields?: object;
 }
