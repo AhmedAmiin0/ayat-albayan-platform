@@ -13,7 +13,7 @@ import { useDeviceCheck } from './use-device-check';
 
 /** A refused or missing device offers a retry; consent line unless the room records nothing. */
 export function DeviceCheck({ join, context, onJoin, onBack }: Props) {
-  const { check } = useDeviceCheck();
+  const { check } = useDeviceCheck({ join });
   return (
     <main className="flex min-h-dvh flex-col bg-page">
       <ContextHeader context={context} />

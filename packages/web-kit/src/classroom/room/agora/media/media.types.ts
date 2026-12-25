@@ -1,0 +1,47 @@
+import type { IAgoraRTCClient, ILocalTrack } from 'agora-rtc-sdk-ng/esm';
+import type { MediaChoice, MediaFailure } from '@ab/web-kit/classroom/room/components/room-types';
+
+/** How one kind of device is opened, and how it rests. */
+export interface DeviceKit<T extends ILocalTrack> {
+  create: (deviceId?: string) => Promise<T>;
+  turn: (track: T, on: boolean) => Promise<void>;
+}
+
+export interface DevicePorts {
+  client: IAgoraRTCClient;
+  changed: () => void;
+}
+
+/** My microphone or my camera. */
+export interface LocalDevice<T extends ILocalTrack> {
+  /** Opens the device the first time; `deviceId` is the one the device check chose. */
+  set: (on: boolean, deviceId?: string) => Promise<void>;
+  isOn: () => boolean;
+  track: () => T | null;
+  close: () => void;
+}
+
+export interface LocalMedia<M extends ILocalTrack, C extends ILocalTrack> {
+  mic: LocalDevice<M>;
+  camera: LocalDevice<C>;
+  /** Starts what the device check left on; what could not start comes back. */
+  start: (choice: MediaChoice) => Promise<MediaFailure[]>;
+  close: () => void;
+}
+
+export interface RemoteOptions {
+  client: IAgoraRTCClient;
+  /** This page's own screen: watched, it would show twice and play its sound back. */
+  isMine: (uid: number) => boolean;
+  /** Someone's video is on its way. */
+  showed: (uid: number) => void;
+  changed: () => void;
+}
+
+/** The room's sound against the browser's autoplay rule. */
+export interface Sound {
+  isAllowed: () => boolean;
+  /** Plays everyone again, inside a tap; rejects when the browser still refuses. */
+  play: () => Promise<void>;
+  stop: () => void;
+}
