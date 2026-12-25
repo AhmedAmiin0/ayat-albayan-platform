@@ -76,8 +76,8 @@ export class ChatOutService implements QueueChatMessage {
     return (await this.sender.approvedTemplates()).find((t) => t.key === key) ?? 'missing';
   }
 
-  private async windowClosed({ phone, now }: Ask): Promise<boolean> {
-    const last = await this.repo.lastInboundAt(phone);
+  private async windowClosed({ input, phone, now }: Ask): Promise<boolean> {
+    const last = await this.repo.lastInboundAt(phone, input.sender.line);
     return last === null || now.getTime() - Date.parse(last) > WINDOW_MS;
   }
 

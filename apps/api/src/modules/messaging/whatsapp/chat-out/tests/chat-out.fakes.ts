@@ -5,7 +5,6 @@ import type { ChatOutRepo } from '@/modules/messaging/whatsapp/chat-out/chat-out
 import type { QueueChatInput } from '@/modules/messaging/whatsapp/chat-out/chat-out.schemas';
 import { ChatOutService } from '@/modules/messaging/whatsapp/chat-out/chat-out.service';
 
-
 export const PHONE = '+966500071701';
 export const HOUR = 60 * 60_000;
 export const input = (over: Partial<QueueChatInput> = {}): QueueChatInput => ({
@@ -24,6 +23,8 @@ export function world(
   opts: {
     phone?: string | null;
     lastInboundMsAgo?: number | null;
+    /** Per line; a line left out never heard from the person. */
+    inbound?: Partial<Record<'chat' | 'notifications', number>>;
     allowed?: boolean;
     queued?: number;
   } = {},
@@ -31,9 +32,12 @@ export function world(
   const ago = opts.lastInboundMsAgo === undefined ? HOUR : opts.lastInboundMsAgo;
   const repo = {
     phoneOf: vi.fn(async () => (opts.phone === undefined ? PHONE : opts.phone)),
-    lastInboundAt: vi.fn(async () =>
-      ago === null ? null : new Date(Date.now() - ago).toISOString(),
-    ),
+    lastInboundAt: vi.fn(async (_phone: string, line: 'chat' | 'notifications') => {
+      const msAgo = opts.inbound ? opts.inbound[line] : ago;
+      return msAgo === undefined || msAgo === null
+        ? null
+        : new Date(Date.now() - msAgo).toISOString();
+    }),
     queue: vi.fn(async () => opts.queued ?? 1),
     idOf: vi.fn(async () => 'existing-id'),
   };
