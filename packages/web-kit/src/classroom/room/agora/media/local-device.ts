@@ -14,6 +14,12 @@ async function openDevice<T extends ILocalTrack>(kit: DeviceKit<T>, id?: string)
   }
 }
 
+const succeeds = (job: Promise<void>): Promise<boolean> =>
+  job.then(
+    () => true,
+    () => false,
+  );
+
 /** Opens and publishes; the room may be left while the browser asks or the track is on its way. */
 async function publishDevice<T extends ILocalTrack>(
   open: () => Promise<T>,
@@ -62,12 +68,7 @@ export function localDevice<T extends ILocalTrack>(
     void turn(async () => {
       const wasOn = on && !closed;
       await drop();
-      on =
-        wasOn &&
-        (await open().then(
-          () => true,
-          () => false,
-        ));
+      on = wasOn && (await succeeds(open()));
       changed();
     });
 
