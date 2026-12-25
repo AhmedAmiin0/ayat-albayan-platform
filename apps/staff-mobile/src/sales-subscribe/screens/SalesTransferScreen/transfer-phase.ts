@@ -25,7 +25,7 @@ const PHASES: readonly { phase: TransferPhase; holds: (read: FamilyRead) => bool
 export const transferPhase = (read: FamilyRead): TransferPhase =>
   PHASES.find(({ holds }) => holds(read))?.phase ?? 'owed';
 
-export const listed = (packages: readonly Package[], id: string | undefined): boolean =>
+const listed = (packages: readonly Package[], id: string | undefined): boolean =>
   packages.some((p) => p.id === id);
 
 /** What the family's list says of the package on the screen. */

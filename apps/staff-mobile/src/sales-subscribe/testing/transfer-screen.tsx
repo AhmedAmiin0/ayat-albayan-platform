@@ -1,12 +1,12 @@
 import type { SalesFamilyView } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import type { MockCall } from '@ab/testing/mock-call';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { z } from 'zod';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen';
 import { renderWithQuery } from '@/test/query';
 import { onTheWay } from '@/payments/testing/on-the-way';
-import { familyOf, KID2, kid, openSub, salesPayment } from './fixtures';
+import { chatImage, familyOf, KID2, kid, openSub, salesPayment } from './fixtures';
 
 const sentId = z.object({ clientRequestId: z.uuid() });
 
@@ -40,7 +40,13 @@ export async function openTransfer(mockApi: MockCall, before: SalesFamilyView) {
       await new Promise((drawn) => setTimeout(drawn, 0));
     });
   const settled = () => waitFor(() => expect(client.isFetching()).toBe(0));
-  return { now, again, settled };
+  /** The screen is closed and opened again in the same app. */
+  const reopen = async () => {
+    await cleanup();
+    await renderWithQuery(<SalesTransferScreen />, client);
+    await drawn();
+  };
+  return { now, again, settled, reopen };
 }
 
 export const transfersOf = (mockApi: MockCall) =>
@@ -55,6 +61,23 @@ export const pickChild = (name: string) =>
 export const amountField = () => screen.getByLabelText(t.payments.amount);
 export const enterAmount = async (text: string) =>
   fireEvent.changeText(await screen.findByLabelText(t.payments.amount), text);
+
+/** The chat's one file is picked for the package on the screen; its copy is on its way. */
+export async function copyOnTheWay(mockApi: MockCall, family: () => SalesFamilyView) {
+  mockApi.onRead(({ path }) => {
+    if (path.startsWith('/sales/money/family')) return family();
+    return path.startsWith('/sales/money/chat-receipts?') ? [chatImage] : {};
+  });
+  await fireEvent.press(screen.getByRole('button', { name: t.salesMoney.receiptFromChat }));
+  const wire = onTheWay(mockApi);
+  await fireEvent.press(
+    await screen.findByRole('button', { name: new RegExp(chatImage.caption ?? '') }),
+  );
+  return async () => {
+    await wire.answer({ receipt_path: 'sub/chat-1.jpg' });
+    await drawn();
+  };
+}
 
 /** «ريم»'s 100 is on its way while «سالم»'s 50 is entered. */
 export async function saveThenLookAway(mockApi: MockCall) {

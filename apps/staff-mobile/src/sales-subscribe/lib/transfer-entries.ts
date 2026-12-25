@@ -2,9 +2,11 @@ import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { draftFor } from './transfer-form';
 import type {
   BookedAnswer,
+  Booking,
   DraftChange,
   TransferEntries,
   TransferEntry,
+  TransferSave,
 } from './transfer-entries.types';
 
 type Start = Pick<TransferEntry, 'sub' | 'clientRequestId'>;
@@ -41,14 +43,36 @@ export function bookedEntry(
     : at;
 }
 
+/** A list read after the booking shows what is left. */
+const inList = (booked: Booking, listReadAt: number): boolean => listReadAt > booked.listReadAt;
+
 /** Another package is picked: a confirmation shown over a newer list has told all there is. */
 export function leftEntry(
   at: TransferEntry | undefined,
   listReadAt: number,
 ): TransferEntry | undefined {
   if (!at?.booked) return at;
-  const told = listReadAt > at.booked.listReadAt;
+  const told = inList(at.booked, listReadAt);
   return { ...at, booked: told ? undefined : { ...at.booked, seen: true } };
+}
+
+/**
+ * This screen's entries over what the chat has sent: a save outlives the screen it was made on, and
+ * without it the old rest would be offered under a new id. A booking that was in the list already
+ * when this screen was opened is over.
+ */
+export function withSent(
+  mine: TransferEntries,
+  { saves, openedWith }: { saves: readonly TransferSave[]; openedWith: number },
+): TransferEntries {
+  const answers = saves.flatMap(({ data }) => data ?? []);
+  const sent = saves.flatMap(({ variables }) => variables?.entry ?? []);
+  const now = (entry: TransferEntry | undefined) => {
+    const at = answers.reduce(bookedEntry, entry);
+    return at?.booked && inList(at.booked, openedWith) ? undefined : at;
+  };
+  const all = { ...Object.fromEntries(sent.map((entry) => [entry.sub.id, entry])), ...mine };
+  return Object.fromEntries(Object.entries(all).map(([id, entry]) => [id, now(entry)]));
 }
 
 const entriesOf = (all: TransferEntries): TransferEntry[] =>

@@ -28,7 +28,8 @@ export function OwedTransfer({ view }: OwedTransferProps) {
           bind={view.bind}
           gone={view.gone}
           entry={view.entry}
-          onChange={view.changeOf(sub)}
+          clientRequestId={view.idOf(sub.id)}
+          onChange={view.changeOf(sub.id)}
           onBooked={view.booked}
         />
       ) : null}

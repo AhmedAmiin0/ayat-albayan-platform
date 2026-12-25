@@ -13,7 +13,9 @@ export interface TransferFormProps {
   /** The family's list no longer has the package: nothing more is saved for it. */
   gone: boolean;
   entry: TransferEntry | undefined;
-  /** Any entry, and the save; the id is the form's own, used while the package has none yet. */
-  onChange: (clientRequestId: string, change: DraftChange) => void;
-  onBooked: (subscriptionId: string, answer: Omit<BookedAnswer, 'nextId'>) => void;
+  /** The id of the package's transfer, the same for every press until it is booked. */
+  clientRequestId: string;
+  /** Any entry, and the save. */
+  onChange: (change: DraftChange) => void;
+  onBooked: (subscriptionId: string, answer: BookedAnswer) => void;
 }

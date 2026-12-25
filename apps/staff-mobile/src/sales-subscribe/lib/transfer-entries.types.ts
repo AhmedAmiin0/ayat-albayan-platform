@@ -1,5 +1,5 @@
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
-import type { TransferDraft } from './transfer-form';
+import type { TransferDraft, TransferInput } from './transfer-form';
 
 export interface Booking {
   payment: SalesPaymentView;
@@ -33,4 +33,15 @@ export interface BookedAnswer {
   /** The id of the package's next transfer. */
   nextId: string;
   booking: Booking;
+}
+
+export interface SentTransfer extends TransferInput {
+  /** What the transfer was made from: a screen opened later has only this of it. */
+  entry: TransferEntry;
+}
+
+/** A save of the chat, on its way or answered. */
+export interface TransferSave {
+  data: BookedAnswer | undefined;
+  variables: SentTransfer | undefined;
 }

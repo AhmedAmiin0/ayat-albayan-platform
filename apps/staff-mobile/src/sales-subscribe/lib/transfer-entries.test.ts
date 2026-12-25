@@ -1,5 +1,12 @@
 import { openSub, salesPayment } from '@/sales-subscribe/testing/fixtures';
-import { besides, bookedEntry, changedEntry, heldSubs, leftEntry } from './transfer-entries';
+import {
+  besides,
+  bookedEntry,
+  changedEntry,
+  heldSubs,
+  leftEntry,
+  withSent,
+} from './transfer-entries';
 import { draftFor } from './transfer-form';
 
 const sub = openSub();
@@ -71,4 +78,43 @@ test('beside the package on the screen: is anything entered, and what was booked
   expect(besides(entries, 'sub-2')).toEqual({ entered: false, booked: [booking.payment] });
   const seen = { [sub.id]: leftEntry(booked, 7) };
   expect(besides(seen, 'sub-2')).toEqual({ entered: false, booked: [] });
+});
+
+const input = {
+  subscriptionId: sub.id,
+  amount: 180,
+  currency: 'SAR',
+  paidAt: '',
+  note: null,
+  attachments: [],
+};
+const onItsWay = { data: undefined, variables: { ...input, entry: noted } };
+const answered = { ...onItsWay, data: answer };
+
+test('sent by a screen that is closed: its entry, and its booking once it is answered', () => {
+  const lost = {
+    ...onItsWay,
+    variables: { ...input, entry: { ...noted, clientRequestId: 'lost' } },
+  };
+  expect(withSent({}, { saves: [lost, onItsWay], openedWith: 7 })).toEqual({ [sub.id]: noted });
+  expect(withSent({}, { saves: [answered, onItsWay], openedWith: 7 })).toEqual({
+    [sub.id]: booked,
+  });
+});
+
+test('booked before the list this screen was opened with was read: nothing of it is left', () => {
+  expect(withSent({}, { saves: [answered], openedWith: 8 })).toEqual({ [sub.id]: undefined });
+});
+
+test('what this screen knows of a package counts, and still takes the answer of its id', () => {
+  const mine = { [sub.id]: { ...noted, sub: openSub({ due: 80 }) } };
+  const changed = { saves: [onItsWay], openedWith: 7 };
+  expect(withSent(mine, changed)).toEqual(mine);
+  expect(withSent({ [sub.id]: undefined }, changed)).toEqual({ [sub.id]: undefined });
+  const settled = withSent(mine, { saves: [answered], openedWith: 7 });
+  expect(settled[sub.id]).toMatchObject({
+    draft: null,
+    clientRequestId: 'renewed',
+    booked: booking,
+  });
 });
