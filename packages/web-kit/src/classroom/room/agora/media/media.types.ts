@@ -12,6 +12,17 @@ export interface DevicePorts {
   changed: () => void;
 }
 
+export interface TrackSlot<T extends ILocalTrack> {
+  /** Opens and publishes the chosen device, or the default one. */
+  open: (deviceId?: string) => Promise<void>;
+  /** Unpublishes and closes it; the next turn opens it anew. */
+  drop: () => Promise<void>;
+  turn: (on: boolean, deviceId?: string) => Promise<void>;
+  track: () => T | null;
+  /** For good: the room is left. */
+  close: () => void;
+}
+
 /** My microphone or my camera. */
 export interface LocalDevice<T extends ILocalTrack> {
   /** Opens the device the first time; `deviceId` is the one the device check chose. */
@@ -28,6 +39,8 @@ export interface LocalMedia<M extends ILocalTrack, C extends ILocalTrack> {
   start: (choice: MediaChoice) => Promise<MediaFailure[]>;
   close: () => void;
 }
+
+export type RemoteKind = 'audio' | 'video';
 
 export interface RemoteOptions {
   client: IAgoraRTCClient;

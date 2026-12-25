@@ -44,12 +44,12 @@ export function openCall(options: CallOptions, events: CallEvents): Call {
   });
 
   const end = () => {
-    [directory, roster, wire, sound].forEach((part) => part.stop());
+    [directory, roster, wire, sound, remote].forEach((part) => part.stop());
     media.close();
     share.close();
     void client.leave().catch(() => undefined);
   };
-  watchRemote({ client, isMine, showed: roster.showed, changed });
+  const remote = watchRemote({ client, isMine, showed: roster.showed, changed });
   renewTokens(client, { token: api.token, refused: (error) => void life.refused(error) });
   client.on('connection-state-change', (state, _last, reason) => life.turned(state, reason));
   const speaks = watchSpeakers(client, changed);

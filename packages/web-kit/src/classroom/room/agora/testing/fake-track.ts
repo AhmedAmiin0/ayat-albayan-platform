@@ -6,7 +6,7 @@ let made = 0;
 /** A local or remote track of the SDK. */
 export class FakeTrack extends FakeEmitter {
   /** Stands for the browser's own track. */
-  media = { id: this.nextId() };
+  media = this.newMedia();
   closed = false;
   setMuted = vi.fn((_muted: boolean) => Promise.resolve());
   setEnabled = vi.fn((_enabled: boolean) => Promise.resolve());
@@ -23,16 +23,16 @@ export class FakeTrack extends FakeEmitter {
     this.closed = true;
   };
 
-  getMediaStreamTrack = (): { id: string } => this.media;
+  getMediaStreamTrack = () => this.media;
 
   /** The browser gave it another track underneath: its picture must be attached again. */
   replaces(): void {
-    this.media = { id: this.nextId() };
+    this.media = this.newMedia();
     this.emit('track-updated');
   }
 
-  private nextId(): string {
+  private newMedia() {
     made += 1;
-    return `media-${made}`;
+    return { id: `media-${made}`, stop: vi.fn() };
   }
 }
