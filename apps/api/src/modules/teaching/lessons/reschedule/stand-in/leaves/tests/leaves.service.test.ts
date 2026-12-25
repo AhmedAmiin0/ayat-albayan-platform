@@ -18,8 +18,8 @@ const open = (time_off_id: string, teacher_id: string, lesson_ids: string[]) => 
 });
 const OPEN = [open(FIRST, TEACHER_ID, [LESSON_ID, 'l2']), open(SECOND, OTHER_TEACHER_ID, ['l3'])];
 const TEACHERS = [
-  { id: TEACHER_ID, display_name_ar: 'أبرار' },
-  { id: OTHER_TEACHER_ID, display_name_ar: 'هدى' },
+  { id: TEACHER_ID, display_name_ar: 'أبرار', tz: 'Asia/Riyadh' },
+  { id: OTHER_TEACHER_ID, display_name_ar: 'هدى', tz: 'Africa/Cairo' },
 ];
 const RPC = 'rpc:leaves_with_open_lessons';
 
@@ -35,14 +35,21 @@ describe('StandInLeaves.list: the leaves that still need an answer', () => {
     expect(list).toMatchObject({ server_now: '2026-10-02T10:00:00.000Z', left: 3 });
     expect(list.leaves[0]).toEqual({
       time_off_id: FIRST,
-      teacher: { id: TEACHER_ID, name: 'أبرار' },
+      teacher: { id: TEACHER_ID, name: 'أبرار', tz: 'Asia/Riyadh' },
       starts_at: '2026-10-03T21:00:00.000Z',
       ends_at: '2026-10-05T21:00:00.000Z',
       left: 2,
       next: '2026-10-04T14:00:00.000Z',
     });
-    expect(list.leaves[1]).toMatchObject({ teacher: { name: 'هدى' }, left: 1 });
+    expect(list.leaves[1]).toMatchObject({ teacher: { name: 'هدى', tz: 'Africa/Cairo' }, left: 1 });
     expect(trips).toEqual([RPC, 'teachers']);
+    expect(leavesWithLessonsSchema.safeParse(list).success).toBe(true);
+  });
+
+  it('a teacher deleted between the two reads leaves the row, without a name or a zone', async () => {
+    const { service } = setup({ [RPC]: [{ data: OPEN }], teachers: [{ data: [] }] });
+    const list = await service.list(NOW);
+    expect(list.leaves[0]?.teacher).toEqual({ id: TEACHER_ID, name: '' });
     expect(leavesWithLessonsSchema.safeParse(list).success).toBe(true);
   });
 

@@ -11,10 +11,10 @@ export class StandInLeaves {
 
   async list(now = new Date()): Promise<LeavesWithLessons> {
     const open = await this.repo.open();
-    const names = await this.repo.names([...new Set(open.map((leave) => leave.teacher_id))]);
+    const teachers = await this.repo.teachers([...new Set(open.map((leave) => leave.teacher_id))]);
     const leaves = open.map((leave) => ({
       time_off_id: leave.time_off_id,
-      teacher: { id: leave.teacher_id, name: names.get(leave.teacher_id) ?? '' },
+      teacher: { id: leave.teacher_id, ...(teachers.get(leave.teacher_id) ?? { name: '' }) },
       starts_at: iso(leave.starts_at),
       ends_at: iso(leave.ends_at),
       left: leave.lesson_ids.length,

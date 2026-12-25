@@ -4,7 +4,7 @@ import { maybe, rows } from '@/common/db/errors';
 import { readChunked } from '@/common/db/read-all';
 import { callRpc } from '@/modules/teaching/scheduling';
 import { type KeepAnswer, keepAnswerSchema } from './keep-answer.schemas';
-import type { KeepInput } from './leaves.types';
+import type { AwayTeacher, KeepInput } from './leaves.types';
 
 /** The leaves that still have open lessons, computed by the database (docs/81 §5.2). */
 @Injectable()
@@ -26,11 +26,14 @@ export class LeavesRepo {
     return maybe(leave) !== null;
   }
 
-  async names(teacherIds: readonly string[]): Promise<Map<string, string>> {
+  /** Who is away; the days of a leave belong to the teacher's own zone. */
+  async teachers(teacherIds: readonly string[]): Promise<Map<string, AwayTeacher>> {
     const teachers = await readChunked(teacherIds, (chunk) =>
-      this.db.from('teachers').select('id, display_name_ar').in('id', chunk),
+      this.db.from('teachers').select('id, display_name_ar, tz').in('id', chunk),
     );
-    return new Map(teachers.map((teacher) => [teacher.id, teacher.display_name_ar] as const));
+    return new Map(
+      teachers.map(({ id, display_name_ar, tz }) => [id, { name: display_name_ar, tz }] as const),
+    );
   }
 
   async keep({ lessonId, timeOffId, actorId }: KeepInput): Promise<KeepAnswer> {
