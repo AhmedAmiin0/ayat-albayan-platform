@@ -67,6 +67,19 @@ describe('PayoutsPage (R-PAY-02, R-TCH-04, E3)', () => {
     expect(await seenWith('payouts.approve')).toEqual([p.approve]);
   });
 
+  it('a paid payout offers its receipt only when it has one', async () => {
+    const paid = { ...PAYOUT, status: 'paid' as const, has_receipt: false };
+    const named = (name: string) => screen.queryAllByRole('button', { name });
+    renderPage([paid], 'month', signedIn('payouts.read', 'payouts.write'));
+    await vi.waitFor(() => expect(named(t.finance.unpay)).toHaveLength(1));
+    expect(named(t.earnings.viewReceipt)).toHaveLength(0);
+    cleanup();
+    const both = [paid, { ...paid, id: 'po-2', has_receipt: true }];
+    renderPage(both, 'month', signedIn('payouts.read', 'payouts.write'));
+    await vi.waitFor(() => expect(named(t.finance.unpay)).toHaveLength(2));
+    expect(named(t.earnings.viewReceipt)).toHaveLength(1);
+  });
+
   it('approved → «إعادة فتح» after a confirm; paid → «إلغاء الدفع» needs a reason', async () => {
     const paid = {
       ...PAYOUT,
