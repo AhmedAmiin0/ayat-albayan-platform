@@ -3,7 +3,8 @@ import type { Change, WorkspaceChanges } from '../strength.types.ts';
 const SOURCE = /^(?:apps|packages)\/[^/]+\/src\/.+\.ts$/;
 const OTHER_KIND =
   /\.(?:test|test-util|fakes?|fixtures?|probe|types|schemas|routes|keys|builder|module|d|gen)\.ts$/;
-const OTHER_PLACE = /\/(?:index|(?:[^/]+-)?(?:schemas|types))\.ts$|\/(?:tests?|testing)\//;
+const OTHER_PLACE =
+  /-(?:fakes?|fixtures?)\.ts$|\/(?:index|(?:[^/]+-)?(?:schemas|types))\.ts$|\/(?:tests?|testing)\//;
 
 // Schemas that hold a rule of their own, not only a shape.
 const RULES: ReadonlySet<string> = new Set([

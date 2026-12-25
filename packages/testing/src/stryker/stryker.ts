@@ -15,6 +15,7 @@ interface MutationConfig {
 /** What holds no decisions: types, schemas, wiring, barrels and what tests bring along. */
 export const NO_LOGIC: readonly string[] = [
   '!src/**/*.{test,test-util,fake,fakes,fixture,fixtures,probe}.ts',
+  '!src/**/*-{fake,fakes,fixture,fixtures}.ts',
   '!src/**/*.{types,schemas,routes,keys,builder,module,d,gen}.ts',
   '!src/**/{index,schemas,*-schemas,types,*-types}.ts',
   '!src/**/{test,tests,testing}/**',

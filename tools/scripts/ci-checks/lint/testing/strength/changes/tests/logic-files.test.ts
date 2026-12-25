@@ -29,6 +29,7 @@ const NOT_LOGIC = [
   'apps/staff-web/src/features/finance/payouts/Payouts/Payouts.tsx',
   'packages/money/vitest.config.mts',
   'packages/db/src/types.ts',
+  'apps/staff-web/src/features/finance/price-versions/price-versions-fixture.ts',
   'packages/testing/src/vitest.ts',
   'apps/staff-web/src/features/sales/leads/types.ts',
   'packages/mobile-kit/src/room/model/room-types.ts',
