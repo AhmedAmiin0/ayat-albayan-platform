@@ -123,9 +123,27 @@ describe('the reads', () => {
     ];
     expect(reads.map(({ meta }) => meta)).toEqual(reads.map(() => ({ noPersist: true })));
   });
+});
 
-  it('a changed kind repaints the kinds and every chip', () => {
-    const { edit } = staffPaperKindMutations(answering().call);
-    expect(edit.staleKeys()).toEqual([keys.paperKinds(), keys.people(), keys.me()]);
+describe('the kinds of papers', () => {
+  const kind = aPaperKind('identity').build();
+
+  it('adds one, and changes one by its id', async () => {
+    const { call, request } = answering(kind, kind);
+    const { add, edit } = staffPaperKindMutations(call);
+    const audience = 'teachers' as const;
+    const names = { name_ar: 'شهادة خبرة', name_en: null };
+    const body = { ...names, audience, required: false, keep_months: 12, remind_days: [30] };
+    await expect(add.mutationFn(body)).resolves.toEqual(kind);
+    await expect(edit.mutationFn({ id: kind.id, patch: { active: false } })).resolves.toEqual(kind);
+    expect(sentBy(request)).toEqual(['POST /hr/paper-kinds', `PATCH /hr/paper-kinds/${kind.id}`]);
+    expect(request).toHaveBeenLastCalledWith(expect.objectContaining({ body: { active: false } }));
+  });
+
+  it('a new or changed one repaints the kinds and every chip', () => {
+    const { add, edit } = staffPaperKindMutations(answering().call);
+    for (const { staleKeys } of [add, edit]) {
+      expect(staleKeys()).toEqual([keys.paperKinds(), keys.people(), keys.me()]);
+    }
   });
 });
