@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { usePermissions } from '@ab/web-kit';
 import { useStaffPapers } from '@/features/people/staff/api';
-import { useLostFocus } from '@/features/people/staff/records/focus';
+import { useLostFocus } from '@/features/people/staff/focus';
 import type { FileTask } from '@/features/people/staff/records/StaffFilePage/FileDialogs';
 import { fileTabs } from './staff-file-view.helpers';
 import type { StaffFileViewProps } from './StaffFileView.types';

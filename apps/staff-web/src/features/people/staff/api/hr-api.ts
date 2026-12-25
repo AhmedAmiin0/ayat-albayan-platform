@@ -31,7 +31,7 @@ export const staffPage = (query: StaffListQuery) => staffPageQuery(call, query);
 /** Teachers and staff logins that have no file yet (staff.write). */
 export const staffCandidates = staffCandidatesQuery(call);
 
-/** One person: the file, their papers (staff.papers), and what is open when they leave (staff.write). */
+/** One person: the file, papers (staff.papers), and what is open when they leave (staff.write). */
 export const staffFile = (id: string) => staffFileQuery(call, id);
 export const staffPapers = (id: string) => staffPapersQuery(call, id);
 export const staffEnding = (id: string) => staffEndingQuery(call, id);

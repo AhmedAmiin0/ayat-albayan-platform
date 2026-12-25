@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { StaffContract } from '@ab/shared';
 import { t, usePermissions } from '@ab/web-kit';
-import { useLostFocus } from '@/features/people/staff/records/focus';
+import { useLostFocus } from '@/features/people/staff/focus';
 import { contractPlan, editForm } from './contract-forms';
 import type { ContractForm } from './ContractDialog';
 import type { ContractCardProps } from './ContractCard.types';
