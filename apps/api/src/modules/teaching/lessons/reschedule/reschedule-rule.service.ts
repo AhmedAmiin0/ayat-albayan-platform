@@ -8,6 +8,7 @@ import { ruleStudents } from '@/modules/teaching/scheduling/schedule.repo';
 import { confirmationMessages, forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
+import { lostLessonNotices } from '@/modules/teaching/schedule-notices';
 import { planLessons } from './rule-plan';
 import { RulePlanner } from './rule-planner';
 import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
@@ -91,13 +92,19 @@ export class RescheduleRuleService {
         },
       },
       transition: { from: lesson.status, event: 'reschedule' },
-      // One notice for the series: the tapped lesson's time → the first new lesson's.
+      // One notice for the series: the tapped lesson's time → the first new lesson's; `lost` only
+      // while somebody stands in (docs/81-hr.md §5.7).
       notice: {
         kind: 'lesson_rescheduled',
         lessonId: first.id,
         fromStartsAt: lesson.starts_at,
         actorId: actor.id,
       },
+      lost: lostLessonNotices({
+        lost: moved.filter((m) => Date.parse(m.starts_at) > Date.now()),
+        teacherId: plan.rule.teacher_id,
+        actorId: actor.id,
+      }),
     });
     return first.id;
   }

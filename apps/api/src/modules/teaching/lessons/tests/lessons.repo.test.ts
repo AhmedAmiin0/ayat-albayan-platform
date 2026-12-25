@@ -54,6 +54,8 @@ describe('LessonsQueries (service role; docs/10 routes 1–5)', () => {
     expect(calls).toContainEqual({ table: 'lessons', method: 'in', args: ['status', ['scheduled', 'confirmed']] });
     expect(calls).toContainEqual({ table: 'lessons', method: 'gte', args: ['starts_at', FROM.toISOString()] });
     expect(calls).toContainEqual({ table: 'lessons', method: 'eq', args: ['rule_id', 'r1'] });
+    const select = ['id, status, starts_at, teacher_id, stand_in_for'];
+    expect(calls).toContainEqual({ table: 'lessons', method: 'select', args: select });
   });
 
   it('seq: chunks of 100 lesson ids, keyed lesson:student, null rows skipped', async () => {

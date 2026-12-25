@@ -26,6 +26,8 @@ export type Commit = {
    * (lesson_rescheduled): FamilyMoveNotice first chooses the family's one message for it.
    */
   notice?: ScheduleChange;
+  /** Announced after `notice`, as they are (lostLessonNotices). */
+  lost?: readonly ScheduleChange[];
 };
 
 /** Lesson reads + audited atomic writes, shared by the lesson services. R-NFR-03. */
@@ -48,7 +50,7 @@ export class LessonStore {
    * One transaction (apply_lesson_changes) with its audit row: never committed unaudited. After it
    * commits, LessonEvents tells the balance alerts (R-SUB-02) which lessons changed.
    */
-  async commit({ change, audit, transition, notice: asked }: Commit): Promise<void> {
+  async commit({ change, audit, transition, notice: asked, lost }: Commit): Promise<void> {
     const { entity, entityId, action, before, after } = audit;
     const to = change.lessons?.find((l) => l.id === movedId(asked))?.starts_at;
     const { notice, messages } = await this.family({ notice: asked, to, messages: change.messages });
@@ -63,7 +65,11 @@ export class LessonStore {
       throw e;
     }
     await this.events.changed((change.changes ?? []).map((c) => c.id));
-    if (notice) await this.events.scheduleChanged(notice);
+    await this.tell([notice, ...(lost ?? [])]);
+  }
+
+  private async tell(changes: readonly (ScheduleChange | undefined)[]): Promise<void> {
+    for (const change of changes) if (change) await this.events.scheduleChanged(change);
   }
 
   /** R-SCH-11: no changes[], so balance alerts (R-SUB-02) are told explicitly; 409 stale_time. */

@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
+import {
+  hasStandIn,
+  lostLessonNotices,
+  type LostLesson,
+} from '@/modules/teaching/schedule-notices';
 
 // Both teacher and family hear any reschedule; pure, CourseChangeNotices announces it.
 
@@ -12,7 +17,7 @@ interface Timed {
 /** What a course change tells, read before its write (CourseChange). */
 export interface CourseTold {
   /** The open lessons it moves (they become rescheduled). */
-  moved: readonly Timed[];
+  moved: readonly LostLesson[];
   /** The new rules' lessons. */
   added: readonly Timed[];
   actorId: string;
@@ -20,6 +25,8 @@ export interface CourseTold {
   studentIds: readonly string[];
   /** The rest of the course goes to another teacher. */
   teacherChanged: boolean;
+  /** Whose the course is after the change. */
+  teacherId: string;
 }
 
 const ADDED = z.object({
@@ -52,10 +59,24 @@ export function courseMove(told: Pick<CourseTold, 'moved' | 'added'>) {
 }
 
 /**
+ * The teachers' lesson_cancelled: the old teacher's for the first lesson they no longer hold; while
+ * somebody stands in, one for each teacher who loses lessons (lostLessonNotices), also when only
+ * the days change.
+ */
+function lostNotices(told: CourseTold): ScheduleChange[] {
+  const { moved, teacherId, actorId, teacherChanged } = told;
+  if (hasStandIn(moved)) return lostLessonNotices({ lost: moved, teacherId, actorId });
+  const [lost] = teacherChanged ? earliest(moved) : [];
+  return lost
+    ? [{ kind: 'lesson_cancelled', lessonId: lost.id, actorId, audience: 'teacher' }]
+    : [];
+}
+
+/**
  * The ScheduleChanges announced after the commit. The same teacher: ONE lesson_rescheduled, to
  * the teacher and the family. A new teacher: the family's lesson_rescheduled alone (when a start
- * changed; its template names no teacher) and the old teacher's lesson_cancelled for the first
- * lesson they no longer hold; the new teacher hears it by teacher_new_student (TeacherAlert).
+ * changed; its template names no teacher) and the old teacher's lesson_cancelled (lostNotices);
+ * the new teacher hears it by teacher_new_student (TeacherAlert).
  * familyNotice: FamilyMoveNotice's choice (the booking confirmation was dropped).
  */
 export function courseChanges(told: CourseTold, familyNotice: boolean): ScheduleChange[] {
@@ -71,9 +92,8 @@ export function courseChanges(told: CourseTold, familyNotice: boolean): Schedule
       familyNotice,
     });
   }
-  if (!told.teacherChanged) return moved;
-  const family = moved.map((c) => ({ ...c, audience: 'family' as const }));
-  const [lost] = earliest(told.moved);
-  if (!lost) return family;
-  return [...family, { kind: 'lesson_cancelled', lessonId: lost.id, actorId, audience: 'teacher' }];
+  const heard = told.teacherChanged
+    ? moved.map((change) => ({ ...change, audience: 'family' as const }))
+    : moved;
+  return [...heard, ...lostNotices(told)];
 }
