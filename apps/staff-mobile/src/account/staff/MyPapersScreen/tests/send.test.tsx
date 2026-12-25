@@ -7,7 +7,7 @@ import {
 import { mockCall } from '@ab/testing/mock-call';
 import { aPaper } from '@ab/shared/testing';
 import { localDateIn } from '@ab/time';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { ScrollView } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import { MyPapersScreen } from '@/account/staff';
@@ -88,6 +88,17 @@ test('the pickers offer a picture or a PDF, and the camera gives its reason', as
     documents: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
     camera: { rationale: M.cameraRationale, confirm: M.takePhoto },
   });
+});
+
+test('two taps before the picker opens are one: the phone refuses a second picker', async () => {
+  await openForm();
+  const button = screen.getByRole('button', { name: M.sources.document });
+  await act(async () => {
+    void fireEvent.press(button);
+    void fireEvent.press(button);
+  });
+  expect(await screen.findByText(M.picked.replace('{name}', 'scan.pdf'))).toBeTruthy();
+  expect(pick).toHaveBeenCalledTimes(1);
 });
 
 test('a missing paper opens the form with its kind chosen', async () => {
