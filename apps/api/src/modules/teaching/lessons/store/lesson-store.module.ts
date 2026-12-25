@@ -12,6 +12,7 @@ import { LessonAccess } from './lesson-access';
 import { LessonStore } from './lesson-store';
 import { LessonViewExtras } from './lesson-view-extras';
 import { LessonViews } from './lesson-views';
+import { RegularTeachersRepo } from './regular-teachers.repo';
 
 /** What every lessons feature folder injects: the lesson store, its views, access and settings. */
 @Module({
@@ -19,6 +20,7 @@ import { LessonViews } from './lesson-views';
   providers: [
     ...[LessonsRepo, LessonsSettings, LessonStore, LessonViews, LessonViewExtras],
     ...[LessonAccess, AutoHeldRepo, LessonRoomStates, RoomInsideRepo],
+    RegularTeachersRepo,
   ],
   exports: [
     ...[LessonsSettings, LessonStore, LessonViews],

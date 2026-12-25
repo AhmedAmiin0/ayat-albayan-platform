@@ -31,11 +31,13 @@ const TEACHER_EVENTS: ReadonlySet<LessonEvent> = new Set([
 
 /**
  * academyAuto: settings.meeting_link_auto, the default of a teacher whose meeting_mode is null
- * (false when absent); reportMinutes and now: the report edit window (docs/46 B7, readerWindow).
+ * (false when absent); reportMinutes and now: the report edit window (docs/46 B7, readerWindow);
+ * regular: the teachers of LessonRow.stand_in_for, by id.
  */
 interface ViewContext {
   role: Role | null;
   seq: SeqMap;
+  regular?: ReadonlyMap<string, LessonView['teacher']>;
   academyAuto?: boolean;
   reportMinutes?: number;
   now?: Date;
@@ -72,6 +74,7 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
     makeup: (row.makeup_of_id ?? null) !== null,
     makeup_of: row.original ? { id: row.original.id, starts_at: iso(row.original.starts_at) } : null,
     teacher: teacherOf(row),
+    regular_teacher: regularOf(row, ctx),
     starts_at: iso(row.starts_at),
     ends_at: iso(row.ends_at),
     status: row.status,
@@ -100,6 +103,10 @@ function teacherOf(row: LessonRow): LessonView['teacher'] {
   const t = row.teacher;
   return t ? { id: t.id, display_name_ar: t.display_name_ar, display_name_en: t.display_name_en, tz: t.tz } : { id: row.teacher_id, display_name_ar: '', tz: '' };
 }
+
+/** Whose lesson a stand-in holds (docs/81 §5.4), null for a lesson with its own teacher. */
+const regularOf = (row: LessonRow, { regular }: ViewContext): LessonView['regular_teacher'] =>
+  regular?.get(row.stand_in_for ?? '') ?? null;
 
 /** Migration 190: room opened early and instant lesson. */
 const roomFields = (row: LessonRow): Pick<LessonView, 'room_opened_at' | 'instant'> => ({
