@@ -1,7 +1,8 @@
+import { randomInt } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import en from '@ab/shared/i18n/en.json' with { type: 'json' };
 import { ar, expect, test } from '../../support/core/fixtures';
-import { freshDigits, seedLead, setSetting } from '../../support/core/messages';
+import { seedLead, setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
 import { withSql } from '../../support/core/schedule';
 import { inEnglish } from '../../support/platform/scroll-areas';
@@ -17,6 +18,8 @@ import { probeCuts } from '../../support/sales/crm-pipeline/layout';
 type Words = typeof ar;
 const DEAL_WIDTHS = [1280, 390] as const;
 const DIR = 'screenshots/crm-pipeline';
+/** The app isolates a name inside a sentence (U+2068…U+2069), so its spoken names carry them. */
+const isolated = (name: string) => `\u2068${name}\u2069`;
 
 /** Nothing cut or sliced, and 44 px targets at 390 px: Part A's probe. */
 async function expectWhole(page: Page, at: string) {
@@ -48,7 +51,7 @@ async function addDeal(page: Page, input: { words: Words; name: string; title: s
 test.describe('custom pipelines and deals', () => {
   test.beforeEach(async () => {
     test.skip(test.info().project.name !== 'desktop', 'one run: the source is academy-wide');
-    phone = `+${freshDigits()}`;
+    phone = `+96658${String(randomInt(10_000_000)).padStart(7, '0')}`;
     pipeline = await withSql((sql) => sql.begin((tx) => pipelineOf(tx, STAGES)));
     await setSetting('crm_pipeline_enabled', true);
     await setSetting('crm_pipeline_source', 'custom');
@@ -82,8 +85,12 @@ test.describe('custom pipelines and deals', () => {
       const card = page.getByRole('article', { name: title });
       await expect(card).toBeVisible({ timeout: 30_000 });
       const P = words.crm.pipeline;
-      await card.getByRole('button', { name: P.card.moveSpoken.replace('{name}', title) }).click();
-      const move = page.getByRole('dialog', { name: P.deals.moveTitle.replace('{title}', title) });
+      await card
+        .getByRole('button', { name: P.card.moveSpoken.replace('{name}', isolated(title)) })
+        .click();
+      const move = page.getByRole('dialog', {
+        name: P.deals.moveTitle.replace('{title}', isolated(title)),
+      });
       await move.getByRole('button', { name: STAGES[1] }).click();
       await expect(page.getByRole('status').filter({ hasText: STAGES[1] })).toBeVisible();
       await expect(page.getByRole('region', { name: new RegExp(STAGES[1] ?? '') })).toContainText(

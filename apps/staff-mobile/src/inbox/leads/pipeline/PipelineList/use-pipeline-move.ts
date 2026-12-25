@@ -73,8 +73,8 @@ export function usePipelineMove({ base, clock, onLeft, watch }: MoveInput) {
       (e: unknown) => {
         const confirm = skippedConfirm(e, to);
         watch(e);
-        const own = answered(card, confirm);
-        if ((!own || confirm === null) && !sourceChanged(e)) say(moveErrorText(e, to, clock));
+        if (sourceChanged(e)) return;
+        if (!answered(card, confirm) || confirm === null) say(moveErrorText(e, to, clock));
       },
     );
   /** Closes the sheet first, then opens the route once it slid away (never under a sheet). */
