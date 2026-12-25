@@ -4,8 +4,7 @@ import { useTouchedCounts } from './use-touched-counts';
 
 export function TouchedCounts(props: TouchedCountsProps) {
   const v = useTouchedCounts(props);
-  const W = t.hr.standIn.web.touched;
-  if (v.none) return <p>{W.none}</p>;
+  if (v.none) return <p>{t.hr.standIn.web.touched.none}</p>;
   return (
     <div className="grid gap-2">
       <ul className="grid gap-0.5 font-semibold">
@@ -25,7 +24,7 @@ export function TouchedCounts(props: TouchedCountsProps) {
           {v.more && <li>{v.more}</li>}
         </ul>
       )}
-      <p className="text-ink-2">{W[props.act]}</p>
+      <p className="text-ink-2">{t.hr.standIn.web.touched[props.act]}</p>
     </div>
   );
 }

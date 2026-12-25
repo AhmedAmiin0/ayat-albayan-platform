@@ -4,13 +4,14 @@ import { useLeaveList } from './use-leave-list';
 
 export function LeaveList() {
   const { list, clock, isEmpty } = useLeaveList();
-  const W = t.hr.standIn.web;
   return (
     <QueryState
       query={list}
       rows={3}
       isEmpty={isEmpty}
-      empty={<EmptyState title={W.listEmpty}>{W.listEmptyHint}</EmptyState>}
+      empty={
+        <EmptyState title={t.hr.standIn.web.listEmpty}>{t.hr.standIn.web.listEmptyHint}</EmptyState>
+      }
     >
       {({ leaves }) => (
         <ul className="grid gap-3">

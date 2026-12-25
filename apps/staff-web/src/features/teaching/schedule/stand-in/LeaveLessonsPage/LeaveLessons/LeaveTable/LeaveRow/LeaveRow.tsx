@@ -2,10 +2,9 @@ import { clockOf, weekdayDayMonth } from '@ab/time';
 import { Avatar, t } from '@ab/web-kit';
 import { rowNames } from '@/features/teaching/schedule/stand-in/decisions';
 import { DecisionCell } from './DecisionCell';
+import { TD } from './leave-row.helpers';
 import type { LeaveRowProps } from './LeaveRow.types';
 import { ProposedCell } from './ProposedCell';
-
-const TD = 'border-b border-rule px-3 py-3.5 align-top max-sm:basis-full';
 
 /** A phone has no head row to say that the second person is only proposed, so the cell says it. */
 export function LeaveRow(props: LeaveRowProps) {
