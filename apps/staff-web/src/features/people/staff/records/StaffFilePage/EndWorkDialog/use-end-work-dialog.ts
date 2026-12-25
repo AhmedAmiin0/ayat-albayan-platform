@@ -28,6 +28,8 @@ export function useEndWorkDialog({ person, onClose }: EndWorkDialogProps) {
     form,
     kindName: useId(),
     title: t.hr.file.ending.title.replace('{name}', person.name),
+    /** No link is followed meanwhile either: it would close the dialog before a refusal is said. */
+    busy: end.isPending,
     /** What somebody else wrote while the form was open; the own end is not theirs. */
     theirEnd: end.isPending ? null : endedText(person),
   };
