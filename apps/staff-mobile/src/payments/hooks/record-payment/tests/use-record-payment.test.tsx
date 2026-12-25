@@ -45,7 +45,9 @@ function setup() {
   client.setQueryData(listKey, page([payment()]));
   client.setQueryData(otherKey, page([]));
   client.setQueryData(balanceKey, balanceOf(sub));
-  return { client, wrapper: queryWrapper(client) };
+  const wrapper = queryWrapper(client);
+  const open = () => renderHook(() => useRecordPayment({ studentId: 's1', sub }), { wrapper });
+  return { client, open };
 }
 const ids = (data: unknown) =>
   (data as ReturnType<typeof page>).items.map((p) => (p as { id: string }).id);
@@ -58,10 +60,8 @@ beforeEach(() => {
 test('row and paid show at once, only for this student; POST /payments without a receipt', async () => {
   let resolve: (v: unknown) => void = () => undefined;
   mockApiSend.mockReturnValue(new Promise((r) => (resolve = r)));
-  const { client, wrapper } = setup();
-  const { result } = await renderHook(() => useRecordPayment({ studentId: 's1', sub }), {
-    wrapper,
-  });
+  const { client, open } = setup();
+  const { result } = await open();
   await act(async () => result.current.send(input));
   await waitFor(() => expect(ids(client.getQueryData(listKey))).toHaveLength(2));
   expect(ids(client.getQueryData(otherKey))).toEqual([]);
@@ -81,10 +81,8 @@ test('row and paid show at once, only for this student; POST /payments without a
 
 test('a refused payment rolls the list and the balance back', async () => {
   mockApiSend.mockRejectedValue(new ApiError(400, { code: 'currency_mismatch', currency: 'SAR' }));
-  const { client, wrapper } = setup();
-  const { result } = await renderHook(() => useRecordPayment({ studentId: 's1', sub }), {
-    wrapper,
-  });
+  const { client, open } = setup();
+  const { result } = await open();
   await act(async () => result.current.send(input));
   await waitFor(() => expect(result.current.error).not.toBeNull());
   expect(ids(client.getQueryData(listKey))).toEqual(['p1']);
@@ -94,10 +92,8 @@ test('a refused payment rolls the list and the balance back', async () => {
 test('the receipt goes up first; a retry after a failed POST reuses its path', async () => {
   mockUpload.mockResolvedValue(`${SUB_ID}/a.jpg`);
   mockApiSend.mockRejectedValueOnce(new TypeError('Network request failed'));
-  const { wrapper } = setup();
-  const { result } = await renderHook(() => useRecordPayment({ studentId: 's1', sub }), {
-    wrapper,
-  });
+  const { open } = setup();
+  const { result } = await open();
   await act(async () => result.current.send({ ...input, receipt }));
   await waitFor(() => expect(result.current.error).not.toBeNull());
   mockApiSend.mockResolvedValue(payment({ id: 'p2' }));
@@ -114,10 +110,8 @@ test('the receipt goes up first; a retry after a failed POST reuses its path', a
 
 test('a failed upload never records the payment', async () => {
   mockUpload.mockRejectedValue(new Error('upload'));
-  const { client, wrapper } = setup();
-  const { result } = await renderHook(() => useRecordPayment({ studentId: 's1', sub }), {
-    wrapper,
-  });
+  const { client, open } = setup();
+  const { result } = await open();
   await act(async () => result.current.send({ ...input, receipt }));
   await waitFor(() => expect(result.current.error).not.toBeNull());
   expect(mockApiSend).not.toHaveBeenCalled();
@@ -126,10 +120,8 @@ test('a failed upload never records the payment', async () => {
 
 test('a lost reply: the retry re-sends the same clientRequestId; the next payment gets a new one', async () => {
   mockApiSend.mockRejectedValueOnce(new TypeError('Network request failed'));
-  const { wrapper } = setup();
-  const { result } = await renderHook(() => useRecordPayment({ studentId: 's1', sub }), {
-    wrapper,
-  });
+  const { open } = setup();
+  const { result } = await open();
   await act(async () => result.current.send(input));
   await waitFor(() => expect(result.current.error).not.toBeNull());
   mockApiSend.mockResolvedValue(payment({ id: 'p2' }));
@@ -146,12 +138,10 @@ test('a lost reply: the retry re-sends the same clientRequestId; the next paymen
 
 test('a recorded payment makes the packages and receivables lists stale', async () => {
   mockApiSend.mockResolvedValue(payment({ id: 'p2' }));
-  const { client, wrapper } = setup();
+  const { client, open } = setup();
   const lists = [['subscriptions', 'list', { page: 1 }], ['receivables']];
   lists.forEach((key) => client.setQueryData(key, { items: [] }));
-  const { result } = await renderHook(() => useRecordPayment({ studentId: 's1', sub }), {
-    wrapper,
-  });
+  const { result } = await open();
   await act(async () => result.current.send(input));
   await waitFor(() => expect(result.current.finished).toBe(true));
   lists.forEach((key) => expect(client.getQueryState(key)?.isInvalidated).toBe(true));
