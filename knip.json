@@ -13,7 +13,7 @@
       "entry": ["build.mjs", "check.mjs", "lint.blocks.mjs"]
     },
     "apps/api": {
-      "entry": ["src/main.ts", "src/scripts/*.ts", "src/modules/messaging/inbox/files/pdf/pdf-sandbox.ts", "lint.blocks.mjs", "vitest.word-marks.config.mts"],
+      "entry": ["src/main.ts", "src/scripts/*.ts", "src/modules/messaging/inbox/files/pdf/pdf-sandbox.ts", "lint.blocks.mjs", "vitest.mutation.config.mts"],
       "project": ["src/**/*.ts"],
       "ignore": ["src/modules/*/*/index.ts"],
       "ignoreDependencies": ["@fontsource/amiri", "@fontsource/ibm-plex-sans-arabic"]
@@ -81,7 +81,7 @@
       "entry": ["lint.blocks.mjs"]
     },
     "packages/testing": {
-      "entry": ["src/vitest.ts", "src/presence-realtime/index.ts", "jest.cjs", "lint.blocks.mjs"]
+      "entry": ["src/vitest.ts", "src/stryker/stryker.ts", "src/stryker/tests-beside.ts", "src/presence-realtime/index.ts", "jest.cjs", "lint.blocks.mjs"]
     },
     "packages/db": {
       "entry": ["src/index.ts", "lint.blocks.mjs"],
@@ -92,7 +92,7 @@
         "src/index.ts",
         "src/teaching/lesson-room/mushaf/index.ts",
         "lint.blocks.mjs",
-        "vitest.mushaf.config.mts"
+        "vitest.mutation.config.mts"
       ],
       "ignoreDependencies": ["zod"]
     },

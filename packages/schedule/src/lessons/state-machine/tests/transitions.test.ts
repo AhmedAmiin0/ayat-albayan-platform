@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LESSON_STATUSES } from '@ab/catalog';
-import { canTransitionLesson } from '../state-machine';
+import { canTransitionLesson, LESSON_TRANSITIONS } from '../state-machine';
 
 // Expected matrix written out by hand (not read from LESSON_TRANSITIONS), R-SCH-03 / R-SCH-07.
 const ALLOWED = new Set([
@@ -48,5 +48,10 @@ describe('lesson status transitions (R-SCH-03, issue B2)', () => {
     'rescheduled',
   ] as const)('%s is terminal', (status) => {
     expect(LESSON_STATUSES.filter((to) => canTransitionLesson(status, to))).toEqual([]);
+  });
+
+  it('a lesson that has an outcome, was cancelled or was moved goes nowhere', () => {
+    const { scheduled: _scheduled, confirmed: _confirmed, ...ended } = LESSON_TRANSITIONS;
+    expect(Object.values(ended)).toEqual(Array.from({ length: 7 }, () => []));
   });
 });

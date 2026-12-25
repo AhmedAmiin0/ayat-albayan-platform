@@ -1,0 +1,24 @@
+# The event keeps the draft flag of its own moment: a push and a ready mark seconds apart leave the
+# push's run, still marked draft, as the last one, and it skips its work and ends green. So ask the
+# pull request itself. Without an answer it is not a draft, and the work runs.
+name: draft
+description: Whether this run's pull request is still a draft now (a run of no pull request is not)
+outputs:
+  draft:
+    description: "'true' or 'false'"
+    value: ${{ steps.ask.outputs.draft }}
+runs:
+  using: composite
+  steps:
+    - id: ask
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        draft=false
+        if [ -n "$PR" ]; then
+          draft=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            | jq -r '.draft == true') || draft=false
+        fi
+        echo "draft=$draft" | tee -a "$GITHUB_OUTPUT"

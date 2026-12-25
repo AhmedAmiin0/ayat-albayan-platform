@@ -1,10 +1,10 @@
-// Mutation tests of the CRM decisions (docs/77 §4, §5; rule 14): `pnpm --filter @ab/shared
-// mutation:crm`. Only these files are mutated; their own tests run.
-const UNIT = 'src/messaging/chat/crm';
+// The CRM decisions (docs/77 §4, §5) and what decides a mark in a quiz.
+import { mutationConfig, NO_LOGIC } from '@ab/testing/stryker';
 
-export default {
-  testRunner: 'vitest',
-  vitest: { configFile: 'vitest.config.mts' },
+const UNIT = 'src/messaging/chat/crm';
+const QUIZZES = 'src/learning/quizzes';
+
+export default mutationConfig({
   mutate: [
     `${UNIT}/contacts/contact-links.ts`,
     `${UNIT}/contacts/contact-type/contact-type.ts`,
@@ -33,11 +33,8 @@ export default {
     `${UNIT}/inbox/multi-copy/multi-copy.ts`,
     `${UNIT}/inbox/inbox-tabs/inbox-tabs.ts`,
     'src/messaging/chat/reply-window/reply-window.ts',
+    `${QUIZZES}/**/*.ts`,
+    `!${QUIZZES}/schemes/ready-kinds.ts`,
+    ...NO_LOGIC,
   ],
-  plugins: ['@stryker-mutator/vitest-runner'],
-  coverageAnalysis: 'perTest',
-  reporters: ['clear-text', 'progress'],
-  thresholds: { high: 90, low: 80, break: 80 },
-  tempDirName: 'stryker-tmp',
-  cleanTempDir: 'always',
-};
+});
