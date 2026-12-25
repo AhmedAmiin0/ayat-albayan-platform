@@ -73,7 +73,8 @@ always, the Drive runner unless `hr_papers_backup` is on (docs/81 §6).
 contract (`staff_end`); the outbox row and the broadcast on the private topic `hr:staff`, event
 `staff_changed`, for the holders of `staff.read` or `staff.papers` (`staff_live`);
 `staff_departments_read`. A leader and the person themselves get no broadcast and read again when
-they open the page.
+they open the page. The list, a person's page, the departments and the settings join it while they
+are open (`connectStaffLive`).
 
 `…140` to `…143` (part «staff papers»): `profiles_holding(key)`, the logins that hold a key, for the
 notices (`holders`); `staff_paper_add` and `staff_paper_accept`, which write a paper and what it

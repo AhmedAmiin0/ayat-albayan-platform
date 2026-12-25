@@ -1,12 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@ab/web-kit';
-import { staffPage, useStaffReadable } from '@/features/people/staff/api';
+import { staffPage, useStaffLive, useStaffReadable } from '@/features/people/staff/api';
 import type { FilterPatch, StaffPageProps } from './StaffPage.types';
 import { isFiltered, queryOf, usableSearch, withFilters } from './staff-search';
 
 /** One page of the list and the ways to another: a filter, the next cursor, or back. */
 export function useStaffPage({ search: raw, onSearch }: StaffPageProps) {
   const readable = useStaffReadable();
+  useStaffLive();
   const { can } = usePermissions();
   const search = usableSearch(raw, can);
   const page = useQuery({
