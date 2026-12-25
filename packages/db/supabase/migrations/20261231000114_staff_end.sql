@@ -4,8 +4,9 @@
 --
 -- 1. staff_contracts.closed_on, until_day_was: the day such a closing wrote and the last day it
 --    replaced, so that taking the end back also gives the contract its own last day again.
--- 2. staff_contracts_reopen: does that, for a contract nobody changed since. Where another contract
---    of the person now covers those days, the closed one stays closed.
+-- 2. staff_contracts_reopen: does that, for a contract whose last day nobody changed since. It stays
+--    closed where another contract of the person now covers those days, and where it was open before
+--    and has been made fixed since: a fixed contract needs the day it has now.
 -- 3. staff_end_work: false when p_version is not the last one (409 changed). Another day over an
 --    earlier end starts from the contract as it was before that end.
 -- 4. staff_undo_end: false when no end is written.
@@ -26,7 +27,9 @@ create or replace function public.staff_contracts_reopen(p_member uuid) returns 
   language sql volatile security definer set search_path = '' as $$
   update public.staff_contracts c
   set closed_on = null, until_day_was = null,
-    until_day = case when c.until_day = c.closed_on and not exists (
+    until_day = case when c.until_day = c.closed_on
+      and not (c.kind = 'fixed' and c.until_day_was is null)
+      and not exists (
         select 1 from public.staff_contracts o
         where o.member_id = c.member_id and o.id <> c.id
           and daterange(o.from_day, o.until_day, '[]')

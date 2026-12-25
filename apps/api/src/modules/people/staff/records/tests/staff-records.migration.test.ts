@@ -67,4 +67,9 @@ describe('the functions of the staff records', () => {
     expect(flat).toContain('where m.id = p_member and m.version = p_version;');
     expect(flat).not.toMatch(/create trigger|cron/);
   });
+
+  it('gives a fixed contract no empty last day back', () => {
+    const { flat } = staffMigration('staff_end');
+    expect(flat).toContain("not (c.kind = 'fixed' and c.until_day_was is null)");
+  });
 });
