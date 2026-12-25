@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider, useQueries } from '@tanstack/react-qu
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { joinTeacherLists } from '../join-teacher-lists';
+import { bothAnswers, joinTeacherLists } from '../join-teacher-lists';
 
 type Card = TeacherCard & { id: string };
 const read = vi.fn<(child: string) => Promise<Card[]>>();
@@ -52,5 +52,25 @@ describe('joinTeacherLists (R-OPEN)', () => {
     read.mockImplementation((child) => Promise.resolve(child === 'boy' ? boys : girls));
     act(() => result.current.refetch());
     await waitFor(() => expect(result.current.data).toEqual(girls));
+  });
+});
+
+describe('bothAnswers: a list and the second question about it', () => {
+  const answer = (over: object = {}) => ({
+    ...{ data: boys, isPending: false, isError: false, refetch: vi.fn() },
+    ...over,
+  });
+
+  it('keeps the first list; waits, fails and asks again for both', () => {
+    const [first, second] = [answer(), answer({ data: girls })];
+    const both = bothAnswers(first, second);
+    expect(both).toMatchObject({ data: boys, isPending: false, isError: false });
+    both.refetch();
+    expect([first, second].map(({ refetch }) => refetch.mock.calls.length)).toEqual([1, 1]);
+  });
+
+  it.each([{ isPending: true }, { isError: true }])('either one: %o', (state) => {
+    expect(bothAnswers(answer(), answer(state))).toMatchObject(state);
+    expect(bothAnswers(answer(state), answer())).toMatchObject(state);
   });
 });

@@ -1,5 +1,6 @@
 import {
   askedOnceMore,
+  bothAnswers,
   isForGirl,
   isListEmpty,
   useForgetUnlisted,
@@ -17,7 +18,7 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
   const children = childrenOf(draft);
   const { program, genderPref: gender } = draft;
   const teachers = useTeachersForAll({ children, program, gender });
-  const anybody = askedOnceMore(children, teachers.data);
+  const anybody = askedOnceMore(children, { data: teachers.data, asked: gender });
   const forAnybody = useTeachersForAll({ children: anybody, program, gender });
   const { showsGender, note, nobody } = useTeacherList({
     ...teachers,
@@ -39,11 +40,13 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
     pick: (teacher) => patch({ teacher }),
   });
   return {
-    ...teachers,
+    ...bothAnswers(teachers, forAnybody),
     patch,
     showsGender,
     note,
-    empty: isListEmpty(teachers.data, forAnybody) ? (nobody ?? t.booking.noTeachers) : undefined,
+    empty: isListEmpty(teachers.data, forAnybody.data)
+      ? (nobody ?? t.booking.noTeachers)
+      : undefined,
     isLastTrials: isLastTrials(draft, asked),
   };
 }

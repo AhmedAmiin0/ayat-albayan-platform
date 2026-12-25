@@ -16,3 +16,17 @@ export function joinTeacherLists<T extends ListedCard>(
     },
   };
 }
+
+/** A list and the second question about it (`askedOnceMore`): the page waits and asks for both. */
+export const bothAnswers = <T extends ListedCard>(
+  lists: TeacherLists<T>,
+  second: TeacherLists<T>,
+): TeacherLists<T> => ({
+  data: lists.data,
+  isPending: lists.isPending || second.isPending,
+  isError: lists.isError || second.isError,
+  refetch: () => {
+    lists.refetch();
+    second.refetch();
+  },
+});

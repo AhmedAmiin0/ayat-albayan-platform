@@ -1,5 +1,5 @@
 export { isGenderRefusal } from './gender-refusal';
-export { joinTeacherLists } from './join-teacher-lists';
+export { bothAnswers, joinTeacherLists } from './join-teacher-lists';
 export { mayPreselect, teacherListKind } from './teacher-list';
 export {
   nobodyPicked,

@@ -1,4 +1,10 @@
-import { askedOnceMore, isForGirl, isListEmpty, useTeacherList } from '@ab/client-core';
+import {
+  askedOnceMore,
+  bothAnswers,
+  isForGirl,
+  isListEmpty,
+  useTeacherList,
+} from '@ab/client-core';
 import { t, type, useTheme } from '@ab/mobile-kit';
 import { useBookingTeachers } from '@/booking/shared/queries';
 import type { TeacherStepProps } from './TeacherStep.types';
@@ -8,7 +14,7 @@ type Asked = Pick<TeacherStepProps, 'students' | 'program' | 'gender'>;
 export function useTeacherStep({ students, program, gender }: Asked) {
   const { color } = useTheme();
   const teachers = useBookingTeachers({ students, program, gender });
-  const anybody = askedOnceMore(students, teachers.data);
+  const anybody = askedOnceMore(students, { data: teachers.data, asked: gender });
   const forAnybody = useBookingTeachers({ students: anybody, program, gender });
   const { showsGender, note, nobody } = useTeacherList({
     ...teachers,
@@ -18,10 +24,12 @@ export function useTeacherStep({ students, program, gender }: Asked) {
   });
   const hers = teachers.data?.some((card) => card.current_man);
   return {
-    ...teachers,
+    ...bothAnswers(teachers, forAnybody),
     small: { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 },
     showsGender,
     note: [note, hers && t.genderRule.hersNote].filter(Boolean).join(' '),
-    empty: isListEmpty(teachers.data, forAnybody) ? (nobody ?? t.booking.noTeachers) : undefined,
+    empty: isListEmpty(teachers.data, forAnybody.data)
+      ? (nobody ?? t.booking.noTeachers)
+      : undefined,
   };
 }

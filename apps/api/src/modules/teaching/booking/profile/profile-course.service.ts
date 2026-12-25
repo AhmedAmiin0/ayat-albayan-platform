@@ -109,9 +109,10 @@ export class ProfileCourse {
   /**
    * 404 teacher_not_found, 409 teacher_inactive, 400 same_teacher (the course's teacher already),
    * 409 gender_rule: a replay answers before the course asks it, but the file still gets the
-   * teacher.
+   * teacher. 403 comes first: the rule's answer tells that she is a girl.
    */
-  private async assertTeacher({ studentId, body }: Move): Promise<void> {
+  private async assertTeacher({ studentId, body, user }: Move): Promise<void> {
+    await this.assertStudent(studentId, user);
     const teacher = body.teacherId ? await this.repo.teacher(body.teacherId) : null;
     if (!teacher) throw notFound('teacher_not_found');
     if (teacher.status !== 'active') throw conflict('teacher_inactive');

@@ -1,6 +1,6 @@
 import type { Permission } from '@ab/catalog';
 import type { Locale } from '@ab/core';
-import { DESCRIPTION_MAX, type ConfigEntry } from '@ab/settings';
+import { DESCRIPTION_MAX, type ConfigEntry, type SettingOwner } from '@ab/settings';
 import { ApiError, t } from '@ab/mobile-kit';
 
 // docs/26 §3 for descriptions; §2f and §5 for who may edit.
@@ -26,13 +26,24 @@ interface DescribeAccess {
   admin: boolean;
 }
 
+type OwnerRight = (access: DescribeAccess) => boolean;
+
+const OWNER_RIGHT: Readonly<Record<SettingOwner, OwnerRight>> = {
+  messages_gate: () => true,
+  communications: ({ can }) => can('numbers.manage'),
+  google_sync: ({ admin }) => admin,
+  notifications: ({ can }) => can('notifications.manage'),
+  teacher_chat: () => true,
+  crm_sections: () => true,
+  // The row's last writer is the person the page names as having changed the rule.
+  gender_rule: () => false,
+};
+
 /** Module-owned keys also need that module's permission; without a row there is nothing to edit. */
-export function canDescribe({ entry, can, admin }: DescribeAccess): boolean {
+export function canDescribe(access: DescribeAccess): boolean {
+  const { entry, can } = access;
   if (!entry || !can('settings.write')) return false;
-  if (entry.ownedBy === 'communications') return can('numbers.manage');
-  if (entry.ownedBy === 'google_sync') return admin;
-  if (entry.ownedBy === 'notifications') return can('notifications.manage');
-  return true;
+  return entry.ownedBy ? OWNER_RIGHT[entry.ownedBy](access) : true;
 }
 
 /** The editor's check before sending: the trimmed text, or the line to show. */

@@ -1,5 +1,5 @@
 import type { TeacherCard, TeachersFor } from '@ab/schedule';
-import type { TaughtChild } from './teacher-list.types';
+import type { TaughtChild, TeacherListAnswer } from './teacher-list.types';
 
 /** A child on file is asked by its id; one who is only typed in, by the form's gender. */
 export function teachersFor({ id, gender }: TaughtChild): TeachersFor {
@@ -13,17 +13,19 @@ const isKnownGirl = (children: readonly TaughtChild[]): boolean =>
 /**
  * Whose list to ask for beside an empty one: a child on file may come without its gender, and only
  * the girls' rule leaves teachers out, so teachers for anybody but none for this child say a girl.
+ * Where a woman was wished for, an empty list needs no second question: no woman is there.
  */
 export const askedOnceMore = (
   children: readonly TaughtChild[],
-  listed: readonly unknown[] | undefined,
-): readonly TaughtChild[] => (listed?.length === 0 && !isKnownGirl(children) ? [{}] : []);
+  { data, asked }: Pick<TeacherListAnswer, 'data' | 'asked'>,
+): readonly TaughtChild[] =>
+  data?.length === 0 && asked !== 'female' && !isKnownGirl(children) ? [{}] : [];
 
 /** Nobody can be chosen, told only once `askedOnceMore` is answered: the reason hangs on it. */
 export const isListEmpty = (
   listed: readonly unknown[] | undefined,
-  forAnybody: { isPending: boolean },
-): boolean => listed?.length === 0 && !forAnybody.isPending;
+  forAnybody: readonly unknown[] | undefined,
+): boolean => listed?.length === 0 && forAnybody !== undefined;
 
 /** `forAnybody`: the answer to `askedOnceMore`. */
 export const isForGirl = (

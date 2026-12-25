@@ -16,8 +16,11 @@ function useListKind({ data, isPending }: TeacherListAnswer): TeacherListKind | 
 
 const isEmpty = ({ data }: TeacherListAnswer): boolean => data?.length === 0;
 
-const missesWoman = (answer: TeacherListAnswer): boolean =>
-  isEmpty(answer) && answer.isGirl && answer.asked !== 'male';
+/** A girl's list holds women alone, whatever was wished for; a wish for a man says so itself. */
+const wantsWoman = ({ isGirl, asked }: TeacherListAnswer): boolean =>
+  asked === 'female' || (isGirl && asked !== 'male');
+
+const missesWoman = (answer: TeacherListAnswer): boolean => isEmpty(answer) && wantsWoman(answer);
 
 export function useTeacherList(answer: TeacherListAnswer): TeacherListHead {
   const kind = useListKind(answer);

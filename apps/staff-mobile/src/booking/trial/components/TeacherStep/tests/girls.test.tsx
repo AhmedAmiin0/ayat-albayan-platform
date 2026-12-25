@@ -80,6 +80,23 @@ test('no woman is free for a girl of whom the page knows only the file', async (
   expect(await screen.findByText(words.nobody)).toBeTruthy();
 });
 
+test('no woman is free where a woman was wished for, whoever the student is', async () => {
+  serve([]);
+  await show({ students: [{ id: 's-1' }], gender: 'female' });
+  expect(await screen.findByText(words.nobody)).toBeTruthy();
+});
+
+test('a second question that failed is no answer: one tap asks again', async () => {
+  const asks = (path: string) => (path.includes('studentId=') ? [] : Promise.reject(new Error()));
+  mockApi.onRead(async ({ path }) => asks(path));
+  await show({ students: [{ id: 's-1' }] });
+  const retry = await screen.findByRole('button', { name: t.mobile.retry });
+  expect(screen.queryByText(t.booking.noTeachers)).toBeNull();
+  mockApi.onRead(async ({ path }) => (path.includes('studentId=') ? [] : [omar]));
+  await fireEvent.press(retry);
+  expect(await screen.findByText(words.nobody)).toBeTruthy();
+});
+
 test('a group gets the teachers who may teach every child: one list per child', async () => {
   mockApi.onRead(async ({ path }) => (path.includes('studentId=s-2') ? onlyWomen : [maryam, omar]));
   await show({ students: [{ gender: 'male' }, { id: 's-2' }] });

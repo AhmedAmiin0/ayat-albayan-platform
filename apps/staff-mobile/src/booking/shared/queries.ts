@@ -1,6 +1,6 @@
 import { joinTeacherLists, teachersFor, type TaughtChild } from '@ab/client-core';
 import { PROGRAMS, type Gender, type Program, type RouteOwner } from '@ab/catalog';
-import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { pathKey } from '@ab/mobile-kit';
 import { bookingCallsOf } from './booking-calls';
 import { bookingPath, useBookingMode } from './booking-mode';
@@ -36,23 +36,23 @@ export function useBookingTeachers({ program, gender, students }: TeachersAsked)
   });
 }
 
-/** Undefined until every list is there, and when none was asked for. */
-const idsOf = (lists: readonly UseQueryResult<{ id: string }[]>[]) =>
-  lists.length > 0 && lists.every(({ data }) => data)
-    ? lists.flatMap(({ data = [] }) => data.map(({ id }) => id))
-    : undefined;
-
-/** Whether the lists of these children hold this teacher, whatever is taught. */
-function useIsListed(teacherId: string, children: readonly TaughtChild[]): boolean | undefined {
+/** Whether each program's list for these children holds this teacher; undefined where it failed. */
+function useListed(teacherId: string, children: readonly TaughtChild[]) {
   const mode = useBookingMode();
-  const ids = useQueries({
+  return useQueries({
     queries: children.flatMap((child) =>
       PROGRAMS.map((program) => teachersQuery(mode, { program, gender: null, child })),
     ),
-    combine: idsOf,
+    combine: (lists) => ({
+      isPending: lists.some(({ isPending }) => isPending),
+      holds: lists.map(({ data }) => data?.some(({ id }) => id === teacherId)),
+    }),
   });
-  return ids?.includes(teacherId);
 }
+
+/** In no list of hers, as far as they were answered. */
+const isMissing = ({ isPending, holds }: ReturnType<typeof useListed>): boolean =>
+  !isPending && holds.includes(false) && !holds.includes(true);
 
 interface Suggested {
   studentId: string;
@@ -62,10 +62,10 @@ interface Suggested {
 
 /** Whether the girls' rule leaves out a teacher whom another page suggests for this student. */
 export function useIsLeftOut({ studentId, teacherId = '' }: Suggested): boolean {
-  const isMissing = useIsListed(teacherId, teacherId ? [{ id: studentId }] : []) === false;
+  const hers = useListed(teacherId, teacherId ? [{ id: studentId }] : []);
   // One who left the academy is missing too: only the lists for anybody tell the two apart.
-  const isKnown = useIsListed(teacherId, isMissing ? [{}] : []) === true;
-  return isMissing && isKnown;
+  const all = useListed(teacherId, isMissing(hers) ? [{}] : []);
+  return all.holds.some((isThere, i) => isThere === true && hers.holds[i] === false);
 }
 
 interface SlotsParams {

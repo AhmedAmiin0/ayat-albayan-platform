@@ -78,6 +78,19 @@ describe('the teacher step for a girl while only women teach girls (R-OPEN)', ()
     expect(await screen.findByText(G.nobody)).toBeTruthy();
   });
 
+  it('says so when a woman was wished for, though the page does not know her gender', async () => {
+    answers({ [ALI.id]: [], 'program=quran': [] });
+    showStep({ draft: { students: [ALI], genderPref: 'female' } });
+    expect(await screen.findByText(G.nobody)).toBeTruthy();
+  });
+
+  it('shows the alert, not a guess, when the second question fails', async () => {
+    answers({ [ALI.id]: [] });
+    showStep({ draft: { students: [ALI] } });
+    expect(await screen.findByText(t.common.error)).toBeTruthy();
+    expect(screen.queryByText(t.booking.noTeachers)).toBeNull();
+  });
+
   it('a wish for a man made for the brother can be taken back beside the sister', async () => {
     const hers = { ...MAN, ...ONLY, current_man: true };
     answers({ [ALI.id]: [MAN], [SARA.id]: [hers] });
