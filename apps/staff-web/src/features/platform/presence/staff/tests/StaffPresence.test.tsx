@@ -29,9 +29,10 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: {} }));
 /** No Realtime (as CI's e2e stack): online comes from a recent last seen. */
+const watched = vi.hoisted(() => vi.fn(() => () => undefined));
 vi.mock('@ab/client-core', async (orig) => ({
   ...(await orig<object>()),
-  watchPresence: () => () => undefined,
+  watchPresence: watched,
 }));
 
 const ago = (minutes: number) =>
@@ -79,6 +80,16 @@ describe('useStaffPresence + StaffPresenceBody: «حالة الفريق» (docs/
     expect(items[1]?.textContent).toContain(p.lastSeen.replace('{when}', ''));
     expect(items[2]?.textContent).toContain(p.staffNever);
     expect(region().textContent).toContain(p.staffOnline.replace('{n}', '1'));
+  });
+
+  it('tells the watch who the viewer is, so their own row opens no second channel', async () => {
+    answer({ enabled: true, staff: [row('me', 'admin', null), row('سالم', 'teacher', null)] });
+    show();
+    await within(region()).findAllByRole('listitem');
+    expect(watched).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ profileIds: ['me', 'سالم'], selfId: 'me' }),
+    );
   });
 
   it('the list flows with the page: no scroll box of its own (docs/66 §1)', async () => {

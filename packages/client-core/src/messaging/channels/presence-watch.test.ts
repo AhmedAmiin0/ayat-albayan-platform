@@ -69,14 +69,45 @@ describe('watchPresence', () => {
   });
 });
 
+describe('watchPresence with the viewer in the list', () => {
+  it('opens no second channel on their own topic: they are online, the others decide live', () => {
+    const rt = fakeRealtime();
+    const onChange = vi.fn();
+    watchPresence(rt, { profileIds: [A, B], selfId: A, onChange });
+    expect(rt.joined.map((c) => c.topic)).toEqual([`presence:${B}`]);
+    expect(last(onChange)).toEqual({ live: false, online: new Set([A]) });
+    rt.joined[0]?.status('SUBSCRIBED');
+    expect(last(onChange)).toEqual({ live: true, online: new Set([A]) });
+  });
+
+  it('is live at once when nobody else is listed', () => {
+    const rt = fakeRealtime();
+    const onChange = vi.fn();
+    watchPresence(rt, { profileIds: [A], selfId: A, onChange });
+    expect(rt.joined).toHaveLength(0);
+    expect(last(onChange)).toEqual({ live: true, online: new Set([A]) });
+  });
+
+  it('never adds a viewer who is not listed', () => {
+    const rt = fakeRealtime();
+    const onChange = vi.fn();
+    watchPresence(rt, { profileIds: [B], selfId: A, onChange });
+    rt.joined[0]?.status('SUBSCRIBED');
+    expect(last(onChange)).toEqual({ live: true, online: new Set() });
+  });
+});
+
 describe('presenceWatchKey', () => {
   it('the same people in any order: the same key (no rejoin on a re-sort)', () => {
     expect(presenceWatchKey([B, A, B, ''])).toBe(`${A},${B}`);
     expect(presenceWatchKey([A, B])).toBe(presenceWatchKey([B, A]));
   });
 
-  it('keeps the caller\'s first PRESENCE_WATCH_MAX, then sorts them', () => {
-    const ids = Array.from({ length: PRESENCE_WATCH_MAX + 1 }, (_, i) => `p${String(i).padStart(3, '0')}`);
+  it("keeps the caller's first PRESENCE_WATCH_MAX, then sorts them", () => {
+    const ids = Array.from(
+      { length: PRESENCE_WATCH_MAX + 1 },
+      (_, i) => `p${String(i).padStart(3, '0')}`,
+    );
     const key = presenceWatchKey([...ids].reverse()).split(',');
     expect(key).toHaveLength(PRESENCE_WATCH_MAX);
     expect(key).not.toContain('p000');

@@ -1,0 +1,55 @@
+# Where the four parts stand. compose.yml looks after their health; the names are asked again every
+# few seconds, because a part that starts anew can come back with another address.
+resources:
+  - '@type': type.googleapis.com/envoy.config.cluster.v3.Cluster
+    name: auth
+    connect_timeout: 5s
+    type: STRICT_DNS
+    dns_lookup_family: V4_ONLY
+    dns_refresh_rate: 5s
+    dns_failure_refresh_rate: { base_interval: 1s, max_interval: 1s }
+    load_assignment:
+      cluster_name: auth
+      endpoints:
+        - lb_endpoints:
+            - endpoint:
+                address: { socket_address: { address: auth, port_value: 9999 } }
+  - '@type': type.googleapis.com/envoy.config.cluster.v3.Cluster
+    name: rest
+    connect_timeout: 5s
+    type: STRICT_DNS
+    dns_lookup_family: V4_ONLY
+    dns_refresh_rate: 5s
+    dns_failure_refresh_rate: { base_interval: 1s, max_interval: 1s }
+    load_assignment:
+      cluster_name: rest
+      endpoints:
+        - lb_endpoints:
+            - endpoint:
+                address: { socket_address: { address: rest, port_value: 3000 } }
+  - '@type': type.googleapis.com/envoy.config.cluster.v3.Cluster
+    name: realtime
+    connect_timeout: 5s
+    type: STRICT_DNS
+    dns_lookup_family: V4_ONLY
+    dns_refresh_rate: 5s
+    dns_failure_refresh_rate: { base_interval: 1s, max_interval: 1s }
+    load_assignment:
+      cluster_name: realtime
+      endpoints:
+        - lb_endpoints:
+            - endpoint:
+                address: { socket_address: { address: realtime, port_value: 4000 } }
+  - '@type': type.googleapis.com/envoy.config.cluster.v3.Cluster
+    name: storage
+    connect_timeout: 5s
+    type: STRICT_DNS
+    dns_lookup_family: V4_ONLY
+    dns_refresh_rate: 5s
+    dns_failure_refresh_rate: { base_interval: 1s, max_interval: 1s }
+    load_assignment:
+      cluster_name: storage
+      endpoints:
+        - lb_endpoints:
+            - endpoint:
+                address: { socket_address: { address: storage, port_value: 5000 } }
