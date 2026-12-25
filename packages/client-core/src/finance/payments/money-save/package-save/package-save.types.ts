@@ -39,7 +39,7 @@ export interface AnsweredPackage {
 
 export interface PackageSaveOptions<TInput, TAnswer> extends Omit<
   MoneySaveOptions<TInput, TAnswer>,
-  'fits'
+  'fits' | 'noTwins'
 > {
   /** What the form asks for by now, or null while it is not complete. */
   entered: AskedPackage | null;

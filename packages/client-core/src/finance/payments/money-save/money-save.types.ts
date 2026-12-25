@@ -10,7 +10,7 @@ export interface MoneySaveMark {
   form: symbol;
   /** What the server said of the target before the first try with this id: its paid sum. */
   standing: string | number;
-  /** That sum had moved by the form's first press, which knew of no try: it may be a second one. */
+  /** That sum had moved by the first press of a form that knew of no try: maybe a second one. */
   moved?: boolean | undefined;
 }
 
@@ -54,6 +54,8 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
    * `own`: this form sent it, and has not found it on its way.
    */
   fits?: (answer: TAnswer, input: TInput, own: boolean) => boolean;
+  /** The server refuses a second one like it, so a sum that has moved raises no doubt. */
+  noTwins?: boolean;
   /** Tells the open form the answer: to its own save, or to one it found on its way. */
   onAnswer?: (answer: TAnswer, input: TInput, sent: FollowedSave<TInput, TAnswer>) => void;
 }
@@ -63,6 +65,8 @@ export interface MoneySave<TInput, TAnswer> {
   send: (input: TInput) => void;
   /** A save of the target is on its way, from this form or from an earlier one. */
   saving: boolean;
+  /** The next press repeats a save without an answer: only a new one needs the sums of now. */
+  known: boolean;
   /** The save this form follows: its last own one, or the one it found on its way. */
   last: FollowedSave<TInput, TAnswer> | undefined;
   /** What was sent with the id of that save, by any form; it books only the first that arrived. */

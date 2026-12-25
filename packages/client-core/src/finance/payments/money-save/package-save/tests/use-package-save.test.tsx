@@ -72,6 +72,18 @@ describe('a package that an earlier try made', () => {
     expect(form.current.saved).toEqual(MADE_LONGER);
   });
 
+  it('is the one asked for after another student and back: the server refuses a twin', async () => {
+    const app = packageApp('no answer', MADE);
+    const { form, onAnswer, press, show } = app.open();
+    await press();
+    show({ target: 'package s2' });
+    show({ target: 'package s1', standing: MADE.id });
+    await press();
+    expect(app.ids).toEqual(['r1', 'r1']);
+    expect(form.current).toMatchObject({ saved: MADE, earlier: undefined });
+    expect(onAnswer).toHaveBeenCalledOnce();
+  });
+
   it('is named although it is what was asked for, when it has been paid since', async () => {
     const paid = { ...MADE, status: 'active' as const, paid: 180 };
     const { form, onAnswer, press } = packageApp('no answer', paid).open();

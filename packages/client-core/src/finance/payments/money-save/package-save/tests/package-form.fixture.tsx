@@ -57,11 +57,14 @@ export function packageApp(...answers: (Made | string | Promise<Made>)[]) {
   const open = (standing = '', entered: AskedPackage | null = ASKED) => {
     const onAnswer = vi.fn();
     const answered = (made: Made, asked: AskedPackage) => onAnswer(made, asked);
-    const options = { target: 'package s1', standing, makeId, save, onAnswer: answered };
+    const options = { makeId, save, onAnswer: answered };
+    let at = { target: 'package s1', standing, entered };
     const { result, rerender, unmount } = renderHook(
-      (now: AskedPackage | null) => usePackageSave({ ...options, entered: now }),
-      { wrapper, initialProps: entered },
+      (now: typeof at) => usePackageSave({ ...options, ...now }),
+      { wrapper, initialProps: at },
     );
+    const show = (next: Partial<typeof at>) => rerender((at = { ...at, ...next }));
+    const enter = (picked: AskedPackage | null) => show({ entered: picked });
     const settle = (change: () => void) =>
       act(async () => {
         change();
@@ -69,10 +72,10 @@ export function packageApp(...answers: (Made | string | Promise<Made>)[]) {
       });
     const press = (asked: AskedPackage = ASKED) =>
       settle(() => {
-        rerender(asked);
+        enter(asked);
         result.current.send(asked);
       });
-    return { form: result, onAnswer, press, enter: rerender, settle, close: unmount };
+    return { form: result, onAnswer, press, show, enter, settle, close: unmount };
   };
   return { ids, open };
 }

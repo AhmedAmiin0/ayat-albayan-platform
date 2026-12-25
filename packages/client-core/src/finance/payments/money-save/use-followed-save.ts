@@ -9,6 +9,7 @@ interface OpenForm<TInput, TAnswer> {
   forms: readonly symbol[];
   found: readonly number[];
   fits: MoneySaveOptions<TInput, TAnswer>['fits'];
+  noTwins: MoneySaveOptions<TInput, TAnswer>['noTwins'];
 }
 
 /** The form's own save, or the one it found; repeated by another form, that try has the answer. */
@@ -20,14 +21,14 @@ function followedBy<TInput, TAnswer>(
   return saves.findLast(({ mark }) => mark.clientRequestId === own?.mark.clientRequestId);
 }
 
-type Asking<TInput, TAnswer> = Pick<OpenForm<TInput, TAnswer>, 'forms' | 'fits'>;
+type Asking<TInput, TAnswer> = Omit<OpenForm<TInput, TAnswer>, 'found'>;
 
 function isAsked<TInput, TAnswer>(
   { answer, input, mark }: SentSave<TInput, TAnswer>,
-  { forms, fits }: Asking<TInput, TAnswer>,
+  { forms, fits, noTwins }: Asking<TInput, TAnswer>,
 ): boolean {
+  const inDoubt = mark.moved && !noTwins;
   const own = forms.includes(mark.form);
-  const inDoubt = own && mark.moved;
   return !inDoubt && (answer === undefined || !fits || fits(answer, input, own));
 }
 

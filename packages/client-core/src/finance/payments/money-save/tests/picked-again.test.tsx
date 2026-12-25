@@ -33,6 +33,29 @@ describe('useMoneySave: a target picked again in the same form', () => {
     expect(form.current.last?.asked).toBe(false);
   });
 
+  it('and left during that press: a form opened again does not call the second one booked', async () => {
+    const { show, press, close, open, asked } = await lostAndLeft();
+    show({ standing: 40 });
+    await press(40);
+    close();
+    const again = open({ standing: 40 });
+    await asked[1]?.answer({ amount: 40 });
+    expect(again.form.current.last?.asked).toBe(false);
+  });
+
+  it('and lost again: the form opened by then repeats it, and calls nothing booked', async () => {
+    const { show, press, close, open, asked, ids } = await lostAndLeft();
+    show({ standing: 40 });
+    await press(40);
+    close();
+    const again = open({ standing: 40 });
+    await asked[1]?.lose();
+    await again.press(40);
+    await asked[2]?.answer({ amount: 40 });
+    expect(ids()).toEqual(['r1', 'r1', 'r1']);
+    expect(again.form.current.last?.asked).toBe(false);
+  });
+
   it('while its payment is on its way: it is still told, and repeats it when it is lost', async () => {
     const { open, asked, ids } = moneyApp();
     const { press, show, form } = open();

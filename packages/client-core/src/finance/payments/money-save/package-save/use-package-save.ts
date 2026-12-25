@@ -34,6 +34,7 @@ export function usePackageSave<TInput extends AskedPackage, TAnswer extends Save
   const today = riyadhToday(useServerNow());
   const money: MoneySave<TInput, TAnswer> = useMoneySave<TInput, TAnswer>({
     ...options,
+    noTwins: true,
     fits: (made, sent, own) =>
       entered !== null &&
       (own

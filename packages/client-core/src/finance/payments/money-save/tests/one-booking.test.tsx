@@ -29,6 +29,22 @@ describe('useMoneySave: a payment is booked once', () => {
     expect(app.ids()).toEqual(['r1', 'r1']);
   });
 
+  it('says whether the next press repeats a try, also in a form opened on the old sum', async () => {
+    const app = moneyApp();
+    const { form, press, close } = app.open();
+    expect(form.current.known).toBe(false);
+    await press(40);
+    await app.asked[0]?.lose();
+    expect(form.current.known).toBe(true);
+    close();
+    expect(app.open({ standing: 40 }).form.current.known).toBe(false);
+    const again = app.open();
+    expect(again.form.current.known).toBe(true);
+    await again.press(40);
+    await app.asked[1]?.answer({ amount: 40 });
+    expect(again.form.current.known).toBe(false);
+  });
+
   it('makes a new payment in a form opened on the new sum, and after each booked one', async () => {
     const app = moneyApp();
     const first = app.open();

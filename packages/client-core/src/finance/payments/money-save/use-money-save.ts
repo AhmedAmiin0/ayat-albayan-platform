@@ -33,7 +33,7 @@ const sentSave = <TInput, TAnswer>({
 export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   options: MoneySaveOptions<TInput, TAnswer, TShown>,
 ): MoneySave<TInput, TAnswer> {
-  const { target, makeId, save, effects, fits, onAnswer } = options;
+  const { target, makeId, save, effects, fits, noTwins, onAnswer } = options;
   const client = useQueryClient();
   const mutationKey = savesKey(target);
   const [cleared, setCleared] = useState<number>();
@@ -53,23 +53,24 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     .flat()
     .filter((sent) => sent.mark.target === target);
   const { form, forms, found, waited } = useVisit(target, saves);
-  const followed = useFollowedSave(saves, { forms, found, fits });
+  const followed = useFollowedSave(saves, { forms, found, fits, noTwins });
   const last = followed?.id === cleared ? undefined : followed;
   useAnswerTold(last, onAnswer);
   const standing =
     typeof options.standing === 'function' ? options.standing(last) : options.standing;
   const lostBefore = useLostBefore(saves, { target, form, standing });
+  const told = followed?.mark.clientRequestId ?? '';
+  const repeated = repeatedMark(saves, { form, follows: [...lostBefore, told], standing });
 
   const send = (input: TInput) => {
     // Asked at the press itself: a second press before the redraw finds the first one.
     if (client.isMutating({ mutationKey }) > 0) return;
-    const told = followed?.mark.clientRequestId ?? '';
-    const repeated = repeatedMark(saves, { form, follows: [...lostBefore, told], standing });
     const mark = repeated ?? { target, clientRequestId: makeId(), standing, form, moved: false };
     mutate({ input, mark: { ...mark, form, moved: movedBy(mark, { form, standing, waited }) } });
   };
   return {
     send,
+    known: repeated !== null,
     saving: saves.some(({ status }) => status === 'pending'),
     last,
     tries: saves
