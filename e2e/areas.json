@@ -603,6 +603,7 @@
     }
   },
   "developOnly": [
+    "messaging/quiet-import.sql.spec.ts",
     "messaging/thread-summary-slow.sql.spec.ts",
     "messaging/message-opt-outs.sql.spec.ts",
     "messaging/thread-summary-ticks.sql.spec.ts",
