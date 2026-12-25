@@ -1,4 +1,4 @@
-import type { RoomTarget } from '@ab/schedule';
+import type { RoomTarget, WindowTimes } from '@ab/schedule';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { httpError } from '@/common/http/errors';
 import type { Seat } from '@/modules/teaching/classroom/agora/seats';
@@ -17,7 +17,7 @@ import {
 import { ttlOf } from '@/modules/teaching/classroom/join/room-admission';
 import { pastEnd } from '@/modules/teaching/classroom/live/max-duration/kept-rooms';
 import { targetOfRoom } from '@/modules/teaching/classroom/recordings/recording-target';
-import type { HeldTimes, TokenLife } from './agora-room.types';
+import type { TokenLife } from './agora-room.types';
 
 /**
  * How long a new token of a seat lives. A pass holds for hours, and Agora asks nobody who may come
@@ -25,10 +25,11 @@ import type { HeldTimes, TokenLife } from './agora-room.types';
  */
 @Injectable()
 export class SeatLife {
-  private readonly times: Record<RoomTarget['kind'], (id: string) => Promise<HeldTimes | null>> = {
-    lesson: (id) => this.lesson(id),
-    meeting: (id) => this.meeting(id),
-  };
+  private readonly times: Record<RoomTarget['kind'], (id: string) => Promise<WindowTimes | null>> =
+    {
+      lesson: (id) => this.lesson(id),
+      meeting: (id) => this.meeting(id),
+    };
 
   constructor(
     @Inject(ClassroomRepo) private readonly lessons: Pick<ClassroomRepo, 'lesson' | 'joinWindow'>,
@@ -53,7 +54,7 @@ export class SeatLife {
     return rejoinLife(times, { now, win });
   }
 
-  private async lesson(id: string): Promise<HeldTimes> {
+  private async lesson(id: string): Promise<WindowTimes> {
     const lesson = await this.lessons.lesson(id);
     if (!lesson) throw httpError(HttpStatus.GONE, 'lesson_ended');
     assertLessonHeld(lesson);
@@ -61,7 +62,7 @@ export class SeatLife {
   }
 
   /** One without times has no window: it is open until it ends. */
-  private async meeting(id: string): Promise<HeldTimes | null> {
+  private async meeting(id: string): Promise<WindowTimes | null> {
     const meeting = await this.meetings.byId(id);
     if (!meeting) throw meetingEnded();
     return plannedTimes(meeting);

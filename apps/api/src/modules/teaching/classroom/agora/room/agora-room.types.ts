@@ -24,10 +24,4 @@ export interface TokenLife {
   ttlSeconds?: number;
 }
 
-/** When the lesson or the meeting of a room is held. */
-export interface HeldTimes {
-  starts_at: string;
-  ends_at: string;
-}
-
 export type SeatAsk = 'people' | 'token';
