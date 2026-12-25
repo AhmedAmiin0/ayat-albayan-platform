@@ -1,13 +1,11 @@
-import { myPapersQuery } from '@ab/client-core';
 import type { StaffPapers } from '@ab/shared';
-import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import type { ScrollView } from 'react-native';
-import { call, usePermissions } from '@ab/mobile-kit';
-import { useStaffFileOn } from '@/account/staff/use-staff-file-on';
-import { readStateOf, type ReadState } from '@/core/lib/query/read-state';
+import { usePermissions } from '@ab/mobile-kit';
+import type { ReadState } from '@/core/lib/query/read-state';
 import { backWithin } from '@/core/nav/back-within';
 import type { MyPapersScreenProps, MyPapersView, PaperKind } from './MyPapersScreen.types';
+import { useMyPapersRead } from './use-my-papers-read';
 import { usePaperSending } from './use-paper-sending';
 
 const NOTHING: StaffPapers = { papers: [], kinds: [] };
@@ -21,14 +19,12 @@ const shownOf = (state: ReadState | null, data: StaffPapers = NOTHING): StaffPap
   state === null ? data : NOTHING;
 
 export function useMyPapersScreen({ home }: MyPapersScreenProps): MyPapersView {
-  const on = useStaffFileOn();
   const can = usePermissions();
-  const query = useQuery({ ...myPapersQuery(call), enabled: on });
+  const { state, data, refreshing, refresh } = useMyPapersRead();
   const [formKind, setFormKind] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const bodyRef = useRef<ScrollView>(null);
-  const state = readStateOf(on, query);
-  const shown = shownOf(state, query.data);
+  const shown = shownOf(state, data);
   const firstKind = shown.kinds[0]?.id ?? null;
   const sending = usePaperSending(() => {
     setSent(true);
@@ -57,8 +53,8 @@ export function useMyPapersScreen({ home }: MyPapersScreenProps): MyPapersView {
     canSend: formKind === null && firstKind !== null,
     startSending: () => openForm(firstKind),
     closeForm: () => openForm(null),
-    refreshing: query.isRefetching,
-    refresh: () => void query.refetch(),
+    refreshing,
+    refresh,
     back: () => backWithin(home),
   };
 }
