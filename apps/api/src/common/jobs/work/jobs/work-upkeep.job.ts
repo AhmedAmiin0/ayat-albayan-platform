@@ -11,14 +11,17 @@ import { BackgroundJob } from '@/config/role/background-job';
 const MINUTE = 60_000;
 // poll: a report without an item and a kind that nobody takes make no event.
 const TIMING = { firstMs: 2 * MINUTE, everyMs: 10 * MINUTE };
-/** An item that may run and is still there after this long: nothing takes this kind any more. */
-const TOO_LONG_MS = 60 * MINUTE;
+/**
+ * An item that may run and is still there after this long: nothing takes this kind any more. The
+ * heartbeat goes stale half an hour after the last good pass, so the admins hear of it in an hour.
+ */
+const TOO_LONG_MS = 30 * MINUTE;
 
 const waitsTooLong = ({ oldest_due_at: since }: WorkHealth, now: Date): boolean =>
   since !== null && now.getTime() - Date.parse(since) >= TOO_LONG_MS;
 
 /**
- * Keeps work_items small and complete, and watches it: with a kind stuck for an hour the pass
+ * Keeps work_items small and complete, and watches it: with a kind that is stuck the pass
  * fails, so its heartbeat goes stale and the admins get the bell of a stopped job.
  */
 @BackgroundJob({ name: 'work-upkeep' })

@@ -42,13 +42,13 @@ describe('WorkUpkeepJob', () => {
     expect(t.askMissing.second).not.toHaveBeenCalled();
   });
 
-  it('an open kind whose oldest item waits an hour fails the pass, so the heartbeat goes stale', async () => {
-    const t = job([health('probe.first', minutesAgo(60)), health('probe.second', null)]);
+  it('an open kind whose oldest item waits half an hour fails the pass', async () => {
+    const t = job([health('probe.first', minutesAgo(30)), health('probe.second', null)]);
     await expect(t.job.runOnce(NOW)).rejects.toThrow('probe.first');
   });
 
-  it('under an hour is no alarm', async () => {
-    const t = job([health('probe.first', minutesAgo(59))]);
+  it('under half an hour is no alarm', async () => {
+    const t = job([health('probe.first', minutesAgo(29))]);
     await expect(t.job.runOnce(NOW)).resolves.toBeUndefined();
   });
 
