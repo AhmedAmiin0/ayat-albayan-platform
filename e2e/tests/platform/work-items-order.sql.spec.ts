@@ -29,6 +29,15 @@ test.describe('work items: the order (SQL)', () => {
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
 
+  test('the first kind goes first, also when it came last', async () => {
+    await rolledBack(async (tx) => {
+      await ask(tx, { subject: 'a', key: 'a:1', kind: SECOND });
+      await ask(tx, { subject: 'b', key: 'b:1' });
+      const [next] = await claim(tx, { kinds: [PROBE, SECOND] });
+      expect(next?.kind).toBe(PROBE);
+    });
+  });
+
   test('the item that is due longest goes first, not the one that was asked for first', async () => {
     await rolledBack(async (tx) => {
       await ask(tx, { subject: 'second', key: 'second', dueAt: minutesAgo(20) });

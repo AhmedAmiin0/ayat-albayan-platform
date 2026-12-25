@@ -1,7 +1,8 @@
 -- Stops everything a restored academy would send by itself (docs/backups.md). Run it after the rows
 -- are in and BEFORE any api or worker starts. Plain SQL: it also runs in the project's SQL editor.
 -- Safe to run again, deletes nothing: the values of before stay in restore_ops.sending_before (but
--- for ended heavy work, which stays ended), and a second run does not remember its own work.
+-- for heavy work, which stays ended, and for reports without a PDF, which stay quiet), and a second
+-- run does not remember its own work.
 -- Sending on again: first sending-on-worker.sql, last sending-on-switches.sql.
 begin;
 

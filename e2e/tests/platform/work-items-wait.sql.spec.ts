@@ -12,19 +12,21 @@ test.describe('work items: what a wait keeps (SQL)', () => {
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
 
-  for (const [state, waits] of [
-    ['retry', 2],
-    ['returned', 2],
-    ['later', 3],
+  for (const [title, state, before, after] of [
+    ['a try that failed, never refused', 'retry', 0, 0],
+    ['a stop of its process, never refused', 'returned', 0, 0],
+    ['a try that failed after two refusals', 'retry', 2, 2],
+    ['a stop of its process after two refusals', 'returned', 2, 2],
+    ['a third refusal', 'later', 2, 3],
   ] as const) {
-    test(`after «${state}» its age and its end of use stay, and ${waits} refusals count`, async () => {
+    test(`${title}: its age and its end of use stay, and ${after} refusals count`, async () => {
       await rolledBack(async (tx) => {
         const item = await held(tx);
         const first_due_at = new Date(Date.now() - 3 * HOUR_MS);
-        await tx`update public.work_items set waits = 2, first_due_at = ${first_due_at}
+        await tx`update public.work_items set waits = ${before}, first_due_at = ${first_due_at}
           where id = ${item.id}`;
         expect(await finish(tx, item, { state, wait_ms: 60_000 })).toBe(true);
-        const kept = { first_due_at, useful_until: item.useful_until, waits };
+        const kept = { first_due_at, useful_until: item.useful_until, waits: after };
         expect(await itemOf(tx, 'a:1')).toMatchObject({ state: 'open', ...kept });
       });
     });

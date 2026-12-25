@@ -20,7 +20,8 @@ const taker = z.looseObject({
 
 /**
  * Ids, numbers and closed lists: a row of work_items never holds a name or a text. Asked of what
- * the payload accepts: only there a schema that drops an unknown field differs from a strict one.
+ * the payload accepts, where a schema that drops an unknown field differs from a strict one, and of
+ * what it gives out, for that is what the row holds.
  */
 const plain = z.union([
   z.looseObject({ type: z.enum(['integer', 'number', 'boolean']) }),
@@ -53,10 +54,8 @@ describe('every kind of heavy work', () => {
     expect(specs.map((s) => s.kind).toSorted()).toEqual(workKind.options.toSorted());
     for (const { kind, reaches, payload } of specs) {
       expect(workReach.options, kind).toContain(reaches);
-      expect(
-        idsOnly.safeParse(z.toJSONSchema(payload, { io: 'input' })).error,
-        kind,
-      ).toBeUndefined();
+      for (const io of ['input', 'output'] as const)
+        expect(idsOnly.safeParse(z.toJSONSchema(payload, { io })).error, kind).toBeUndefined();
     }
   });
 

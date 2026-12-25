@@ -1,7 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
 import { withSql } from '../../support/core/schedule';
-import { ask, claim, endHold, HOLD_MS, itemOf, PROBE, SECOND } from '../../support/platform/work-items';
+import {
+  ask,
+  claim,
+  endHold,
+  HOLD_MS,
+  itemOf,
+  PROBE,
+  SECOND,
+} from '../../support/platform/work-items';
 
 // The work queue (migration work_items) against the real database: one item per key, the newest of
 // a subject wins, and of several claims at once only as many win as the lane allows.
@@ -113,15 +121,6 @@ test.describe('work items: asking and claiming (SQL)', () => {
     await rolledBack(async (tx) => {
       const p = tx.json({ lane: 'e2e', kinds: [PROBE], take: 1, hold_ms: 60_000 });
       await expect(tx`select * from public.claim_work(${p})`).rejects.toThrow('bad arguments');
-    });
-  });
-
-  test('the first kind goes first, also when it came last', async () => {
-    await rolledBack(async (tx) => {
-      await ask(tx, { subject: 'a', key: 'a:1', kind: SECOND });
-      await ask(tx, { subject: 'b', key: 'b:1' });
-      const [next] = await claim(tx, { kinds: [PROBE, SECOND] });
-      expect(next?.kind).toBe(PROBE);
     });
   });
 

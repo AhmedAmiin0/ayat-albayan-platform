@@ -34,15 +34,17 @@ test.describe('the report asks for its paper (SQL)', () => {
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
 
-  for (const [before, paper] of [
-    ['a draft that never had one', null],
-    ['one that failed', 'failed'],
+  for (const [title, paper, status] of [
+    ['a draft that is sent', null, 'draft'],
+    ['a report whose paper failed and is asked for again', 'failed', 'submitted'],
   ] as const) {
-    test(`${before} turns to pending: one item with the report and its round`, async () => {
+    test(`${title}: one item with the report and its round, however often it is said`, async () => {
       await rolledBack(async (tx) => {
-        const { id } = await report(tx, paper);
-        await setStatus(tx, id, 'pending');
-        await setStatus(tx, id, 'pending');
+        const { id } = await report(tx, paper, status);
+        const send = () => tx`update public.lesson_reports
+          set status = 'submitted', pdf_status = 'pending' where id = ${id}`;
+        await send();
+        await send();
         expect(await states(tx, id)).toEqual([{ key: `${id}:1`, state: 'open' }]);
         expect((await itemOf(tx, `${id}:1`, KIND)).payload).toEqual({ report_id: id, round: 1 });
       });

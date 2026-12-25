@@ -89,13 +89,14 @@ test.describe('work items: finishing (SQL)', () => {
       await ask(tx, { subject: 'a', key: 'a:1' });
       await tx`update public.work_items set first_due_at = now() - interval '3 days',
         due_at = now() - interval '3 days' where key = 'a:1'`;
+      const { useful_until } = await itemOf(tx, 'a:1');
       const refuse = async () => {
         const [item] = await claim(tx);
         await finish(tx, item ?? NOTHING, { ...BUSY, wait_ms: 0 });
         return itemOf(tx, 'a:1');
       };
       const first = await refuse();
-      expect(first.waits).toBe(1);
+      expect(first).toMatchObject({ waits: 1, useful_until });
       expect(Math.abs(first.first_due_at.getTime() - Date.now())).toBeLessThan(HOUR_MS);
       expect(await refuse()).toMatchObject({ waits: 2, first_due_at: first.first_due_at });
     });

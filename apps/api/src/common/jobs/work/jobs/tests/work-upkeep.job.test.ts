@@ -52,6 +52,12 @@ describe('WorkUpkeepJob', () => {
     await expect(t.job.runOnce(NOW)).rejects.toThrow('probe.renamed');
   });
 
+  it('naming that kind in WORK_OFF ends its alarm', async () => {
+    vi.stubEnv('WORK_OFF', 'probe.renamed');
+    const t = job([health('probe.renamed', minutesAgo(600))]);
+    await expect(t.job.runOnce(NOW)).resolves.toBeUndefined();
+  });
+
   it('under half an hour is no alarm', async () => {
     const t = job([health('probe.first', minutesAgo(29))]);
     await expect(t.job.runOnce(NOW)).resolves.toBeUndefined();

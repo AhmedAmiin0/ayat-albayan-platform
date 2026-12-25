@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
-import { ask, finish, held, itemOf, PROBE, SECOND } from '../../support/platform/work-items';
+import {
+  ask,
+  finish,
+  held,
+  itemOf,
+  offered,
+  PROBE,
+  SECOND,
+} from '../../support/platform/work-items';
 
 // What asking for work writes, and what it leaves alone (migration work_items: enqueue_work and
 // enqueue_work_items).
@@ -54,9 +62,8 @@ test.describe('work items: asking (SQL)', () => {
       await tx`select public.enqueue_work_items(${asked})`;
       const later = { subject: 'a', payload: { of: 'later' }, due_at: dueAt };
       expect(await itemOf(tx, 'later')).toMatchObject(later);
-      const now = await itemOf(tx, 'now');
-      expect(now).toMatchObject({ subject: 'a', payload: { of: 'now' } });
-      expect(now.due_at.getTime()).toBeLessThan(Date.now() + DAY_MS);
+      expect(await itemOf(tx, 'now')).toMatchObject({ subject: 'a', payload: { of: 'now' } });
+      expect(await offered(tx)).toEqual(['now']);
     });
   });
 });

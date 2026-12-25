@@ -59,7 +59,7 @@ test.describe('work items: a lane over several processes (SQL)', () => {
     });
   }
 
-  test('a claim keeps the lane for others until its commit, not as long as it is connected', async () => {
+  test('a claim frees the lane at its commit, also while its connection stays open', async () => {
     await own((tx) => askFor(tx, 'a', 'a:1'));
     await withSql(async (sql) => {
       expect(await sql.begin((tx) => claim(tx, { ...LANE, atOnce: 1 }))).toHaveLength(1);
