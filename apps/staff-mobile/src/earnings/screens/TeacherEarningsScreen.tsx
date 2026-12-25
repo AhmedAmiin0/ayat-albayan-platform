@@ -45,7 +45,7 @@ export function TeacherEarningsScreen() {
           <PayForm
             teacherId={id}
             selected={selected}
-            outstanding={balance.data.outstanding}
+            balance={balance.data}
             onDone={(replayed) => {
               setPaying(false);
               setSelected(new Map());

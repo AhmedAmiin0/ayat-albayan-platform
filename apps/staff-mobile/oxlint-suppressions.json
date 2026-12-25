@@ -927,11 +927,6 @@
       "count": 1
     }
   },
-  "src/earnings/components/PayForm.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/earnings/components/SessionItem.tsx": {
     "ab/no-restricted-syntax": {
       "count": 2

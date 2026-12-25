@@ -16,3 +16,5 @@ export { SalesAmountEdit } from './amount-edit/SalesAmountEdit';
 // Renewal waits for the balance.
 export { useStudentBalance } from './hooks/queries';
 export { payablePackages } from './lib/payment-form';
+// A teacher's payment waits for current figures as a student's does.
+export { readStateOf, waitsFor } from './lib/read-state';

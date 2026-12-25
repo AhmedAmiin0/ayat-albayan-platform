@@ -61,6 +61,18 @@ test('booked while she is in another tab: the same student opened from there get
   expect(backend.sent('POST /payments')).toHaveLength(1);
 });
 
+test('opened from another tab during the save: the same form waits for the answer, then closes', async () => {
+  const { app, backend, wire } = await leaveDuringSave('/more/teachers');
+  await go(() => pushInTab('/students/payment/s1'));
+  expect(app.pathname()).toBe('/students/payment/s1');
+  expect(formsInTabs()).toHaveLength(1);
+  expect(await screen.findByRole('button', { name: t.common.saving })).toBeDisabled();
+  await go(() => wire.resolve(payment()));
+  await waitFor(() => expect(formsInTabs()).toHaveLength(0));
+  expect(app.pathname()).toBe('/students/s1');
+  expect(backend.sent('POST /payments')).toHaveLength(1);
+});
+
 test('booked behind another tab with nothing under the form: no other page closes, then the list', async () => {
   const { app, wire } = await leaveDuringSave('/more/teachers', []);
   await go(() => wire.resolve(payment()));

@@ -32,18 +32,23 @@ const input: PayInput = {
   earningIds: ['e2'],
 };
 
+const onPaid = jest.fn();
+const open = (client = createTestQueryClient()) =>
+  renderHook(() => usePayTeacher({ teacherId: 't1', paid: 100, onPaid }), {
+    wrapper: queryWrapper(client),
+  });
+
 beforeEach(() => {
   mockApiSend.mockReset();
   mockUpload.mockReset();
+  onPaid.mockReset();
 });
 
 test('POST without a receipt: the ticked ids, the amount and a clientRequestId', async () => {
   mockApiSend.mockResolvedValue({ payment: PAYMENT, replayed: false });
-  const { result } = await renderHook(() => usePayTeacher('t1'), {
-    wrapper: queryWrapper(createTestQueryClient()),
-  });
-  await act(async () => result.current.mutate(input));
-  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  const { result } = await open();
+  await act(async () => result.current.send(input));
+  await waitFor(() => expect(onPaid).toHaveBeenCalledWith(false));
   expect(mockUpload).not.toHaveBeenCalled();
   expect(mockApiSend).toHaveBeenCalledWith('POST', '/teacher-earnings/t1/payments', {
     clientRequestId: expect.stringMatching(/^[0-9a-f-]{36}$/),
@@ -58,15 +63,13 @@ test('a failed POST then a retry: same clientRequestId, the receipt is not uploa
   mockUpload.mockResolvedValue('t1/a.jpg');
   mockApiSend
     .mockRejectedValueOnce(new TypeError('Network request failed'))
-    .mockResolvedValue({ payment: PAYMENT, replayed: true });
-  const { result } = await renderHook(() => usePayTeacher('t1'), {
-    wrapper: queryWrapper(createTestQueryClient()),
-  });
+    .mockResolvedValue({ payment: { ...PAYMENT, amount: 60 }, replayed: true });
+  const { result } = await open();
   const withReceipt = { ...input, receipt, earningIds: undefined };
-  await act(async () => result.current.mutate(withReceipt));
-  await waitFor(() => expect(result.current.isError).toBe(true));
-  await act(async () => result.current.mutate(withReceipt));
-  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  await act(async () => result.current.send(withReceipt));
+  await waitFor(() => expect(result.current.error).not.toBeNull());
+  await act(async () => result.current.send(withReceipt));
+  await waitFor(() => expect(onPaid).toHaveBeenCalledWith(true));
   expect(mockUpload).toHaveBeenCalledTimes(1);
   const [first, second] = mockApiSend.mock.calls.map(
     (c) => c[2] as { clientRequestId: string; receiptPath: string; earningIds?: string[] },
@@ -80,14 +83,29 @@ test('after success the next payment gets a new clientRequestId; the teacher’s
   mockApiSend.mockResolvedValue({ payment: PAYMENT, replayed: false });
   const client = createTestQueryClient();
   const spy = jest.spyOn(client, 'invalidateQueries');
-  const { result } = await renderHook(() => usePayTeacher('t1'), { wrapper: queryWrapper(client) });
-  await act(async () => result.current.mutate(input));
-  await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  await act(async () => result.current.mutate(input));
+  const { result } = await open(client);
+  await act(async () => result.current.send(input));
+  await waitFor(() => expect(onPaid).toHaveBeenCalledTimes(1));
+  await act(async () => result.current.send(input));
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(2));
   const [a, b] = mockApiSend.mock.calls.map(
     (c) => (c[2] as { clientRequestId: string }).clientRequestId,
   );
   expect(a).not.toBe(b);
   expect(spy).toHaveBeenCalledWith({ queryKey: ['teacher-earnings', 't1'] });
+});
+
+test('an earlier try booked another amount: not paid, and the next payment uploads its slip anew', async () => {
+  mockUpload.mockResolvedValueOnce('t1/a.jpg').mockResolvedValueOnce('t1/b.jpg');
+  mockApiSend
+    .mockResolvedValueOnce({ payment: { ...PAYMENT, amount: 40 }, replayed: true })
+    .mockResolvedValue({ payment: { ...PAYMENT, amount: 60 }, replayed: false });
+  const { result } = await open();
+  await act(async () => result.current.send({ ...input, receipt }));
+  await waitFor(() => expect(result.current.earlier?.amount).toBe(40));
+  expect(onPaid).not.toHaveBeenCalled();
+  await act(async () => result.current.send({ ...input, receipt }));
+  await waitFor(() => expect(onPaid).toHaveBeenCalledWith(false));
+  const paths = mockApiSend.mock.calls.map((c) => (c[2] as { receiptPath: string }).receiptPath);
+  expect(paths).toEqual(['t1/a.jpg', 't1/b.jpg']);
 });

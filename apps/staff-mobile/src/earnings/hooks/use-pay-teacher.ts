@@ -1,6 +1,12 @@
-import { pendingRequestId, teacherEarningCalls, uploadOnce } from '@ab/client-core';
+import {
+  bookedOtherwise,
+  teacherEarningCalls,
+  uploadOnce,
+  useMoneySave,
+  type SentSave,
+} from '@ab/client-core';
 import { teacherPaymentCreateSchema } from '@ab/money';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
@@ -12,37 +18,74 @@ const calls = teacherEarningCalls(call);
 /** The form lists the manual methods only; the platform's card is never a teacher payment. */
 const manualMethod = teacherPaymentCreateSchema.shape.method;
 
+type Answer = Awaited<ReturnType<typeof calls.record>>;
+
+interface PayTeacherOptions {
+  teacherId: string;
+  /** What the teacher has been paid so far, as the server says. */
+  paid: number;
+  /** This payment is recorded, now or by an earlier try; not an earlier try's other amount. */
+  onPaid: (replayed: boolean) => void;
+}
+
+/** What an earlier try booked, when that is not what was sent now. Teacher money is EGP. */
+function earlierOf({ amount }: PayInput, answer: Answer) {
+  const other = bookedOtherwise({ amount, currency: 'EGP' }, answer.payment);
+  return answer.replayed && other ? answer.payment : undefined;
+}
+
+const earlierIn = (last: SentSave<PayInput, Answer> | undefined) =>
+  last?.answer && earlierOf(last.input, last.answer);
+
 /**
  * Records a teacher payment: the receipt goes up first (once, a retry after a failed POST does not
- * upload it again), then the payment with this form's clientRequestId, re-sent until the API
+ * upload it again), then the payment with its clientRequestId, which goes out again until the API
  * answers: a retry after a lost reply returns the payment already recorded (rule 8).
  */
-export function usePayTeacher(teacherId: string) {
+export function usePayTeacher({ teacherId, paid, onPaid }: PayTeacherOptions) {
   const client = useQueryClient();
   const [receiptOnce] = useState(() => uploadOnce<string>());
-  const [request] = useState(() => pendingRequestId(requestId));
 
-  async function receiptPath(input: PayInput): Promise<string | null> {
-    const { receipt } = input;
-    return receipt
-      ? receiptOnce(receipt.uri, () => uploadTeacherReceipt(teacherId, receipt))
+  // The next payment uploads anew: the one before it holds the old path.
+  const receiptPath = async ({ receipt }: PayInput, clientRequestId: string) =>
+    receipt
+      ? receiptOnce(`${clientRequestId} ${receipt.uri}`, () =>
+          uploadTeacherReceipt(teacherId, receipt),
+        )
       : null;
-  }
 
-  return useMutation({
-    mutationKey: ['teacher-earnings', teacherId, 'pay'],
-    mutationFn: async (input: PayInput) => {
-      const receiptPathValue = await receiptPath(input);
+  const { send, saving, last, error } = useMoneySave({
+    target: `teacher-pay ${teacherId}`,
+    standing: paid,
+    makeId: requestId,
+    save: async (input: PayInput, clientRequestId) => {
+      const path = await receiptPath(input, clientRequestId);
       return calls.record(teacherId, {
-        clientRequestId: request.current(),
+        clientRequestId,
         amount: input.amount,
         method: manualMethod.parse(input.method),
         paidAt: input.paidAt,
         ...(input.earningIds ? { earningIds: input.earningIds } : {}),
-        ...(receiptPathValue ? { receiptPath: receiptPathValue } : {}),
+        ...(path ? { receiptPath: path } : {}),
       });
     },
-    onSuccess: () => request.settle(),
-    onSettled: () => void client.invalidateQueries({ queryKey: earningsKeys.ofTeacher(teacherId) }),
+    effects: {
+      onSettled: () =>
+        void client.invalidateQueries({ queryKey: earningsKeys.ofTeacher(teacherId) }),
+    },
+    onAnswer: (answer, input) => {
+      if (!earlierOf(input, answer)) onPaid(answer.replayed);
+    },
   });
+  const earlier = earlierIn(last);
+  return {
+    send,
+    saving,
+    error,
+    earlier,
+    /** The amount of a save without an answer: it goes out again whatever is owed by now. */
+    unanswered: error ? last?.input.amount : undefined,
+    /** Sent before and not booked otherwise: its id goes out again, so no figures are needed. */
+    known: saving || (last !== undefined && !earlier),
+  };
 }
