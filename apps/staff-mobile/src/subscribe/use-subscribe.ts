@@ -40,12 +40,13 @@ export interface SubscribeInput {
   expectedPrice?: number;
 }
 
-/** POST /subscriptions; the student's packages are not on this screen. */
-export function useCreateSubscription(studentId: string) {
+/** POST /subscriptions; the student's packages are not on this screen. `entered`: the form now. */
+export function useCreateSubscription(studentId: string, entered: SubscribeInput | null) {
   const client = useQueryClient();
   return useNewPackage<SubscribeInput, SubscriptionView>({
     form: 'package',
     studentId,
+    entered,
     save: (input, clientRequestId) =>
       call<SubscriptionView>({
         method: 'POST',

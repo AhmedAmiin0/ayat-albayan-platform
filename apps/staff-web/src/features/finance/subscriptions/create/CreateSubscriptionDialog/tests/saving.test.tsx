@@ -69,6 +69,20 @@ it('nothing closes the dialog while its save is under way; a refusal frees it', 
   expect(onClose).toHaveBeenCalledTimes(3);
 });
 
+it('nothing is picked while a save is under way, nor on a window opened meanwhile', async () => {
+  saves(never);
+  const { dialog, button, save, unmount } = open();
+  const length = () => screen.getByLabelText<HTMLSelectElement>(t.subscriptions.duration);
+  expect(length().matches(':disabled')).toBe(false);
+  save();
+  await vi.waitFor(() => expect(button(t.common.saving).disabled).toBe(true));
+  expect(length().matches(':disabled')).toBe(true);
+  expect(dialog.getByLabelText(t.subscriptions.notes).matches(':disabled')).toBe(true);
+  unmount();
+  open();
+  expect(length().matches(':disabled')).toBe(true);
+});
+
 it('the student stays the one whose package is on its way', async () => {
   saves(never);
   const { dialog, button, save } = open({});

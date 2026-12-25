@@ -57,18 +57,18 @@ export function SubscribeScreen() {
   const startsOn = picked ?? today;
   const pricing = pricingOf(form);
   const quote = useSubscriptionQuote(studentId, pricing);
-  const save = useCreateSubscription(studentId);
   const priced = quote.isSuccess && !quote.isPlaceholderData;
   const used = usePastUsedBefore({ startsOn, quote: quote.data, now, today });
   // Off sends the default body, on adds the typed package price.
   const custom = useCustomPrice(quote.data);
+  const extra = { ...used.body, ...custom.body, ...expectedPriceOf(quote.data) };
+  const entered = pricing && { studentId, pricing, startsOn, ...extra };
+  const save = useCreateSubscription(studentId, entered);
   const base = useTreeBase();
   const books = useHolds('booking.write');
   const wizard = inTree(base, { pathname: '/inbox/sales-course', params: { studentId } });
   const submit = () => {
-    if (!pricing) return;
-    const body = { studentId, pricing, startsOn, ...used.body, ...custom.body };
-    save.send({ ...body, ...expectedPriceOf(quote.data) });
+    if (entered) save.send(entered);
   };
 
   return (

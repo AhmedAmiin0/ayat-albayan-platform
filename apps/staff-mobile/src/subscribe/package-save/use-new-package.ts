@@ -5,6 +5,7 @@ import {
   usePackageSave,
 } from '@ab/client-core';
 import { requestId } from '@/core/lib/http/request-id';
+import { usePicked } from './use-picked';
 import type { NewPackageOptions } from './package-save.types';
 
 /**
@@ -15,9 +16,10 @@ import type { NewPackageOptions } from './package-save.types';
 export function useNewPackage<TInput extends AskedPackage, TAnswer extends SavedPackage>(
   options: NewPackageOptions<TInput, TAnswer>,
 ): PackageSave<TInput, TAnswer> {
-  const { form, studentId, known = [], ...rest } = options;
+  const { form, studentId, known = [], entered, ...rest } = options;
   return usePackageSave<TInput, TAnswer>({
     ...rest,
+    entered: usePicked(entered),
     target: `${form} ${studentId}`,
     standing: known.map(({ id }) => id).join(' '),
     makeId: requestId,

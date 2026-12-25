@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useHolds, Button } from '@ab/mobile-kit';
 import { useTreeBase } from '@/core/nav/tree-base';
 import { CustomAmountPill } from '@/payments';
-import { EarlierPackage, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
+import { EarlierPackage, expectedPriceOf, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
 import { PricingInputs } from '@/subscribe/PricingInputs';
 import { INITIAL_FORM, pricingOf, startDays } from '@/subscribe/subscribe-form';
 import { localDate } from '@/today';
@@ -71,7 +71,6 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
   const lessonsTotal = quoteLessons(quote.data);
   const starts = checkStart(start, { canSet, today: academyToday, lessonsTotal });
   const onSaved = openCourseOf(base, phone);
-  const save = useSalesCreateSubscription({ phone, studentId, child, onSaved });
   const priced = studentId !== '' && quote.isSuccess && !quote.isPlaceholderData;
   const stripe = useStripeOn();
   const canOnline = stripe && child !== undefined && child.mine !== false;
@@ -80,6 +79,9 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
   const pay = useLinkPay({ studentId: online ? studentId : '', pricing, phone });
   // The custom amount sets the bank-transfer package price; the link has its own.
   const custom = useCustomPrice(quote.data);
+  const price = { ...custom.body, ...expectedPriceOf(quote.data) };
+  const entered = pricing && { pricing, ...(starts.ok && starts.body), ...price };
+  const save = useSalesCreateSubscription({ phone, studentId, child, entered, onSaved });
   const pill = online
     ? { on: pay.custom, onChange: pay.setCustom }
     : { on: custom.on, onChange: custom.setOn };

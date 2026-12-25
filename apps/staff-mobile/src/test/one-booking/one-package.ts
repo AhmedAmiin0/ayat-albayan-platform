@@ -13,12 +13,13 @@ const typePrice = async (price: string) =>
 const changed = ({ made }: PackageForm, to: Partial<MadePackage>) =>
   made.forEach((pkg) => Object.assign(pkg, to));
 
+/** The button of a save on its way sends nothing, and then the answer comes. */
 async function waitsForTheFirst(form: PackageForm) {
   const saving = await screen.findByRole('button', { name: form.words.saving });
   expect(saving).toBeDisabled();
   await fireEvent.press(saving);
   await form.server.answer();
-  await bookedOnce(form, 1);
+  expect(form.server.ids()).toHaveLength(1);
 }
 
 /** The form names the package that exists, and was not told that its own was made. */
@@ -44,15 +45,20 @@ async function changedDuringSave(form: PackageForm) {
   await at.press();
   await otherLength();
   await waitsForTheFirst(form);
+  await bookedOnce(form, 1);
 }
 
 async function openedForAnother(form: PackageForm) {
   const at = await openFilled(form, 'held');
   form.server.reads('old');
   await at.press();
-  await at.reopen();
+  const again = await at.reopen();
   await otherLength();
   await waitsForTheFirst(form);
+  await namesTheFirst(form);
+  await again.press();
+  await waitFor(form.told);
+  expect(form.server.bookings()).toBe(2);
 }
 
 async function cancelledSince(form: PackageForm) {
@@ -116,7 +122,8 @@ async function paidSince(form: PackageForm) {
 /** What only a form of packages can do wrong, beside `ONE_BOOKING`. */
 export const ONE_PACKAGE: Readonly<Record<string, (form: PackageForm) => Promise<void>>> = {
   'another length during the save: no second package': changedDuringSave,
-  'closed during the save and opened for another length: no second package': openedForAnother,
+  'closed during the save and opened for another length: the first package is named':
+    openedForAnother,
   'a lost package that is cancelled by now is not called saved: a new one is': cancelledSince,
   'another length after a lost answer: the first package is named, not called saved':
     anotherAfterLoss,

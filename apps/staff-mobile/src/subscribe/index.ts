@@ -1,5 +1,6 @@
 export { SubscribeScreen } from './SubscribeScreen';
 export { useNewPackage } from './package-save';
+export { expectedPriceOf } from './price-changed';
 export { renewalForm } from './form-prefill';
 export { NoCommissionNote } from './NoCommissionNote';
 export { quoteLessons, usedBefore, UsedBeforeField } from './UsedBeforeField';

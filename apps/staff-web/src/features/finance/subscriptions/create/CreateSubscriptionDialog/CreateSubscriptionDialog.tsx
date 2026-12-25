@@ -30,12 +30,14 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
         }
       >
         <form id={v.formId} className="grid gap-5" onSubmit={v.submit} noValidate>
-          <PickedStudent student={v.student} fixed={v.fixedStudent} onPick={v.setStudent} />
-          <PricingFields form={v.form} set={v.setPricing} />
-          {v.student && v.pricing && <QuotePreview studentId={v.student.id} pricing={v.pricing} />}
-          {v.student && <CustomAmountToggle {...v.price.toggle} />}
-          <CustomPriceField price={v.price} />
-          <StartFields day={v.day} notes={v.notes} onNotes={v.setNotes} />
+          <fieldset className="grid min-w-0 gap-5" disabled={v.saving}>
+            <PickedStudent student={v.student} fixed={v.fixedStudent} onPick={v.setStudent} />
+            <PricingFields form={v.form} set={v.setPricing} />
+            {v.quoted && <QuotePreview {...v.quoted} />}
+            {v.student && <CustomAmountToggle {...v.price.toggle} />}
+            <CustomPriceField price={v.price} />
+            <StartFields day={v.day} notes={v.notes} onNotes={v.setNotes} />
+          </fieldset>
           <EarlierPackage made={v.earlier} />
           {v.failure && (
             <SaveFailure

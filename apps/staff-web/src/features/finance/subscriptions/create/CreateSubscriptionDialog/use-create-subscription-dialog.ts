@@ -42,8 +42,8 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
     save.send({ ...body, notes: notes.trim() || null, ...extra });
   };
   return {
-    ...dialogView({ student, saving, open: pricing === null }),
-    ...{ formId: useId(), student, setStudent, saving, pricing, form, notes, setNotes },
+    ...dialogView({ student, saving, pricing }),
+    ...{ formId: useId(), student, setStudent, saving, form, notes, setNotes },
     ...{ price, day, earlier, changed, failure, error, cancelId, setCancelId },
     // Left under way, it could not say what the answer was, nor for which student.
     close: saving ? noop : props.onClose,

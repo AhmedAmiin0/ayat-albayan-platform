@@ -1,3 +1,4 @@
+import type { SubscriptionPricing } from '@ab/money';
 import type { StudentLabel } from '@ab/shared';
 import { t } from '@ab/web-kit';
 
@@ -9,15 +10,16 @@ const labelOf = (student: StudentLabel | null) => ({
 interface DialogState {
   student: StudentLabel | null;
   saving: boolean;
-  /** No length is chosen: there is no price to save. */
-  open: boolean;
+  /** Null while no length is chosen: there is no price to save. */
+  pricing: SubscriptionPricing | null;
 }
 
 /** What the dialog shows of the picked student and of a save in flight. */
-export function dialogView({ student, saving, open }: DialogState) {
+export function dialogView({ student, saving, pricing }: DialogState) {
   return {
     ...labelOf(student),
-    saveBlocked: student === null || saving || open,
+    quoted: student && pricing && { studentId: student.id, pricing },
+    saveBlocked: student === null || saving || pricing === null,
     saveLabel: saving ? t.common.saving : t.common.save,
   };
 }

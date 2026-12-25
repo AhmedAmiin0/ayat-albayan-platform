@@ -29,14 +29,22 @@ export const MADE: Made = {
   paid: 0,
 };
 
+/** The same for an hour, and what the server makes of that. */
+export const LONGER: AskedPackage = {
+  ...ASKED,
+  pricing: { ...ASKED.pricing, duration: 60 },
+  expectedPrice: 235,
+};
+export const MADE_LONGER: Made = { ...MADE, id: 'p2', duration: 60, price: 235 };
+
 const drawn = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** An app whose server gives these answers one after another; a string is a lost one. */
-export function packageApp(...answers: (Made | string)[]) {
+export function packageApp(...answers: (Made | string | Promise<Made>)[]) {
   const ids: string[] = [];
   const save = async (_input: AskedPackage, id: string) => {
     ids.push(id);
-    const answer = answers.shift() ?? 'no answer';
+    const answer = await (answers.shift() ?? 'no answer');
     if (typeof answer === 'string') throw new TypeError(answer);
     return answer;
   };
@@ -45,18 +53,19 @@ export function packageApp(...answers: (Made | string)[]) {
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
   const makeId = () => `r${new Set(ids).size + 1}`;
-  /** `standing`: the packages that the form sees. */
-  const open = (standing = '') => {
+  /** `standing`: the packages that the form sees; `entered`: what is picked on it. */
+  const open = (standing = '', entered?: AskedPackage) => {
     const onAnswer = vi.fn();
     const answered = (made: Made, asked: AskedPackage) => onAnswer(made, asked);
-    const options = { target: 'package s1', standing, makeId, save, onAnswer: answered };
+    const options = { target: 'package s1', standing, entered, makeId, save, onAnswer: answered };
     const { result, unmount } = renderHook(() => usePackageSave(options), { wrapper });
-    const press = (asked: AskedPackage = ASKED) =>
+    const settle = (change: () => void) =>
       act(async () => {
-        result.current.send(asked);
+        change();
         for (let turn = 0; turn < 4; turn += 1) await drawn();
       });
-    return { form: result, onAnswer, press, close: unmount };
+    const press = (asked: AskedPackage = ASKED) => settle(() => result.current.send(asked));
+    return { form: result, onAnswer, press, settle, close: unmount };
   };
   return { ids, open };
 }

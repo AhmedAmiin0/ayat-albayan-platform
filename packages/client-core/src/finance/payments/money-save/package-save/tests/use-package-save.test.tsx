@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ASKED, MADE, packageApp, TODAY } from './package-form.fixture';
+import { ASKED, LONGER, MADE, MADE_LONGER, packageApp, TODAY } from './package-form.fixture';
 
-const LONGER = {
-  ...ASKED,
-  pricing: { ...ASKED.pricing, duration: 60 },
-  expectedPrice: 235,
-} as const;
-const MADE_LONGER = { ...MADE, id: 'p2', duration: 60, price: 235 };
 const lost = new TypeError('no answer');
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${TODAY}T09:00:00Z`) }));
