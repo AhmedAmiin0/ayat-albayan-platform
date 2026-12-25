@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
+import { CameraOffIcon, MicOffIcon } from '../../../ui';
 import { PreviewNotice } from './PreviewNotice';
+import { refusalView } from './preview-notice.helpers';
 
 const P = t.mobileRoom.permission;
 const M = t.mobileRoom.mic;
@@ -49,4 +51,13 @@ test('the words an admin changed after this file loaded are the ones shown', asy
   await render(<PreviewNotice refusal={refusal} onAllow={jest.fn()} onSettings={jest.fn()} />);
   expect(screen.getByText('line of the admin')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'button of the admin' })).toBeTruthy();
+});
+
+test.each([
+  ['mic', MicOffIcon],
+  ['cam', CameraOffIcon],
+  ['both', MicOffIcon],
+] as const)('%s: its own crossed-out icon', (devices, Icon) => {
+  const refusal = { devices, why: 'denied' } as const;
+  expect(refusalView({ refusal, onAllow: jest.fn(), onSettings: jest.fn() }).Icon).toBe(Icon);
 });

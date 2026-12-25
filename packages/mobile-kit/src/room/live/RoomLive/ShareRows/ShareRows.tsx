@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { Button } from '../../../../ui';
 import { space } from '../../../../theme';
@@ -11,13 +11,33 @@ import { MoreIcon } from '../../room-icons';
 import type { ShareRowsProps } from './ShareRows.types';
 import { useShareRows } from './use-share-rows';
 
-/** The share rows over the round controls; folded behind «more» while something needs the room. */
+/**
+ * The share rows over the round controls; folded behind «more» while something needs the room.
+ * «More» goes on a line above where it does not fit beside the first button.
+ */
 export function ShareRows(props: ShareRowsProps) {
-  const r = useShareRows(props);
+  const { scroll, hint, ...r } = useShareRows(props);
   return (
-    <>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-        <View style={{ flex: 1 }}>
+    <ScrollView
+      testID="share-rows"
+      ref={scroll}
+      persistentScrollbar
+      // The sheets opened here hold text fields: their buttons act while the keyboard is up.
+      keyboardShouldPersistTaps="always"
+      alwaysBounceVertical={false}
+      onContentSizeChange={hint}
+      style={r.box}
+    >
+      <View
+        testID="share-top"
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap-reverse',
+          justifyContent: 'flex-end',
+          alignItems: 'flex-start',
+        }}
+      >
+        <View testID="share-main" style={{ flexGrow: 1, flexShrink: 1, flexBasis: 'auto' }}>
           {r.share.books ? <BooksButton books={props.books} mushaf={props.mushaf} /> : null}
           {r.share.mushaf ? <MushafShareButton room={props.mushaf} /> : null}
         </View>
@@ -40,6 +60,6 @@ export function ShareRows(props: ShareRowsProps) {
       <View style={{ display: r.screen }}>
         <ScreenShareButton own={props.screen.own} />
       </View>
-    </>
+    </ScrollView>
   );
 }

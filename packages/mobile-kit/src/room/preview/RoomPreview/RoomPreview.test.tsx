@@ -54,7 +54,18 @@ test('«انضم» stays under the part that scrolls, so a notice never pushes i
   expect(screen.getByRole('button', { name: R.preview.join })).toBeTruthy();
 });
 
-test('a long notice scrolls and never squeezes the camera away', async () => {
+test('large text on a short phone: the notice first, the camera lower, a bar that shows', async () => {
   await draw(preview({ refusal: { devices: 'both', why: 'blocked' } }));
+  expect(screen.getByTestId('room-preview-camera')).toHaveStyle({ minHeight: 96 });
+  expect(screen.getByTestId('room-preview-scroll').props.persistentScrollbar).toBe(true);
+  const order = screen.getAllByTestId(/^room-(notice-|preview-camera)/);
+  expect(order.map((part) => part.props.testID)).toEqual([
+    'room-notice-both-blocked',
+    'room-preview-camera',
+  ]);
+});
+
+test('without a notice the camera keeps its height', async () => {
+  await draw(preview());
   expect(screen.getByTestId('room-preview-camera')).toHaveStyle({ minHeight: 160 });
 });

@@ -128,3 +128,10 @@ test('the words an admin changed after this file loaded are the ones shown', asy
   expect(screen.getByText('line of the admin')).toBeTruthy();
   expect(screen.getByText('button of the admin')).toBeTruthy();
 });
+
+test('on Android TalkBack reads the line by itself, so it is not announced again', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  await draw({});
+  expect(say).not.toHaveBeenCalled();
+});

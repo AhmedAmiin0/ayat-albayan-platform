@@ -11,6 +11,15 @@ export interface Entry {
   remember: boolean;
 }
 
+/** What the join button reads as the choice for later lessons. */
+export interface AtJoin {
+  entry: Entry;
+  kept: DeviceChoice | null;
+  /** Pressed in the preview, not in the room. */
+  chosen: Partial<MediaWish>;
+  camShown: boolean;
+}
+
 /** What the person last wanted on this screen, in the preview or the room, whichever came later. */
 export interface Wish {
   wanted: MediaWish;
@@ -20,7 +29,9 @@ export interface Wish {
   ready: boolean;
   /** This entry goes in without the preview. */
   straight: boolean;
-  /** One of the person's own buttons. */
+  /** One of the preview's buttons: wanted now, and in later lessons once joined. */
+  choose: (part: Partial<MediaWish>) => void;
+  /** One of the room's buttons: wanted for this visit only. */
   press: (part: Partial<MediaWish>) => void;
   /** The phone was asked and allows the camera: wanted from now on, unless it was kept off. */
   allowCamera: () => void;
@@ -32,6 +43,6 @@ export interface Wish {
    * stays wanted, as someone has to be heard.
    */
   enter: (camShown: boolean) => void;
-  /** The join button keeps the choice for later lessons; a camera only shown off is none. */
+  /** The join button: a lesson's keeps the choice for later lessons, a meeting's keeps nothing. */
   confirm: (camShown: boolean) => void;
 }

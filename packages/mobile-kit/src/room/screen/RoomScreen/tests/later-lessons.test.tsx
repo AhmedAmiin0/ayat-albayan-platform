@@ -76,3 +76,12 @@ test('a camera kept on and refused this once is still kept on', async () => {
   await entersWith(p, MIC_ONLY);
   expect(phone.kept).toEqual(BOTH);
 });
+
+test('only the microphone was asked for: the camera, allowed before, is not chosen', async () => {
+  phone.kept = { mic: true };
+  const p = await lesson({ mic: 'denied', cam: 'granted' }, ALL);
+  await press(R.permission.allow);
+  expect(await screen.findByTestId('room-preview')).toBeTruthy();
+  expect(p.client.connect).not.toHaveBeenCalled();
+  expect(phone.kept).toEqual({ mic: true });
+});

@@ -1,9 +1,11 @@
 import { createVideoStore, useVideoShare } from '@ab/client-core/video';
 import { useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { stageFlags } from '../RoomStage/room-stage.helpers';
 import { shareButtons } from '../RoomStage';
+import { useScrollHint } from '../use-scroll-hint';
 import type { ShareRowsProps } from './ShareRows.types';
-import { foldCause, foldRows, screenPinned } from './share-rows.helpers';
+import { foldCause, foldRows, rowsBox, screenPinned } from './share-rows.helpers';
 
 /** A room with no link video: its switch is off, so it offers nothing. */
 const NO_VIDEO = {
@@ -19,11 +21,10 @@ const NO_VIDEO = {
 export function useShareRows(props: ShareRowsProps) {
   const [open, setOpen] = useState(false);
   const { board, books, screen } = props;
-  const cause = foldCause({
-    grid: stageFlags(props).grid,
-    card: props.controls.micOff !== null,
-    family: screen.own.family,
-  });
+  const { fontScale } = useWindowDimensions();
+  const scroll = useScrollHint();
+  const card = props.controls.micOff !== null;
+  const cause = foldCause({ grid: stageFlags(props).grid, card, family: screen.own.family });
   const [was, setWas] = useState(cause);
   if (was !== cause) {
     setWas(cause);
@@ -35,8 +36,11 @@ export function useShareRows(props: ShareRowsProps) {
     board: board.canOpen && !board.shown,
     screen: screen.own.offer !== null && !pinned,
   };
+  const rows = foldRows({ folded: cause !== null, open, pinned, hidden });
   return {
-    ...foldRows({ folded: cause !== null, open, pinned, hidden }),
+    ...rows,
+    ...scroll,
+    box: rowsBox(card && rows.more, fontScale),
     share: shareButtons({ board, canShareBooks: books.canShare }),
     open,
     toggle: () => setOpen(!open),

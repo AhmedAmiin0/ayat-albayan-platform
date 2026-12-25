@@ -1,4 +1,4 @@
-import { nextPhase, type RoomPhase } from './room-phase';
+import { allowedSince, nextPhase, type RoomPhase } from './room-phase';
 
 const G = { mic: 'granted', cam: 'granted' } as const;
 const start: RoomPhase = { step: 'checking' };
@@ -9,19 +9,26 @@ test('both allowed already: straight to the preview; else the explanation first'
     step: 'preview',
     asked: false,
   });
-  expect(nextPhase(start, { type: 'checked', answer: { ...G, cam: 'denied' } })).toEqual({
-    step: 'permission',
-  });
+  const answer = { ...G, cam: 'denied' } as const;
+  expect(nextPhase(start, { type: 'checked', answer })).toEqual({ step: 'permission', answer });
 });
 
 test('an answer of the phone is carried into the preview; skipping it is none', () => {
-  const ask: RoomPhase = { step: 'permission' };
   const answer = { mic: 'denied', cam: 'blocked' } as const;
+  const ask: RoomPhase = { step: 'permission', answer };
   expect(nextPhase(ask, { type: 'answered', answer })).toEqual({ step: 'preview', asked: true });
   expect(nextPhase(ask, { type: 'answered', answer: null })).toEqual({
     step: 'preview',
     asked: false,
   });
+});
+
+test('allowed since the permission step opened: a device that was not, and now is', () => {
+  const answer = { mic: 'granted', cam: 'denied' } as const;
+  const ask: RoomPhase = { step: 'permission', answer };
+  expect(allowedSince(ask, answer)).toBe(false);
+  expect(allowedSince(ask, G)).toBe(true);
+  expect(allowedSince(live, G)).toBe(false);
 });
 
 test('preview → joining → live, or failed with the message', () => {

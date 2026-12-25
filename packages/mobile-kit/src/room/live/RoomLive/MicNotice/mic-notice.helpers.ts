@@ -35,8 +35,8 @@ export function fixesNow() {
 export const cardSide = { marginHorizontal: space[2], paddingHorizontal: space[3] };
 
 /**
- * The part with the line leaves the people in view, however long the line, and never gets lower
- * than one line or than the cross beside it.
+ * The part with the line takes 30 % of the room at most and never gets lower than one line or than
+ * the cross beside it. In a full teacher's room with large text no one stays in view beside it.
  */
 export const lineBox = (fontScale: number) => ({
   paddingTop: space[3],

@@ -1,4 +1,4 @@
-import { act, waitFor } from '@testing-library/react-native';
+import { act, screen, waitFor } from '@testing-library/react-native';
 import type { CamMicAnswer } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
 import {
@@ -67,4 +67,20 @@ test('allowed while the room connects: that is kept too', async () => {
   await act(async () => answer(ALL));
   await act(async () => connect('done'));
   await waitFor(() => expect(phone.kept).toEqual(BOTH));
+});
+
+test('allowed in the settings, then the camera button: for this visit, not the next', async () => {
+  await refusedOnce();
+  const p = await lesson(NO_CAM);
+  await press(R.permission.skip);
+  await connected(p, true);
+  p.media.check.mockResolvedValue(ALL);
+  await comeBack();
+  await press(R.controls.camera);
+  expect(p.media.askCam).not.toHaveBeenCalled();
+  expect(p.client.setCamera.mock.calls).toEqual([[true]]);
+  expect(phone.kept).toEqual({ mic: true });
+  const next = await lesson(ALL);
+  expect(screen.getByTestId('room-preview')).toBeTruthy();
+  expect(next.client.connect).not.toHaveBeenCalled();
 });

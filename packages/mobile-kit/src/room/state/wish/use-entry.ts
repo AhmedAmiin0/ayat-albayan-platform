@@ -24,11 +24,11 @@ export function useEntry({ phase, wish, preview, asking, join }: EntryInput) {
     phase,
     wish,
     refused: preview.refusal !== null,
-    join: () => void enter(wish.known),
+    join: () => void enter({ ...wish.known, cam: wish.known.cam && preview.on.cam }),
   });
   return () => {
     wish.confirm(preview.on.cam);
-    const cam = preview.on.cam || wish.known.cam || (asking() && wish.wanted.cam);
+    const cam = preview.on.cam || (asking() && wish.wanted.cam);
     return enter({ ...wish.wanted, cam });
   };
 }

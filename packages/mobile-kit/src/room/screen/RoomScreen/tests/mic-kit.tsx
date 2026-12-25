@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, Linking, Platform, type AppStateStatus } from 'react-native';
+import type { RoomTarget } from '@ab/schedule';
 import { CREDS, LESSON, withInsets, type FakePlatform } from '../../../state/room-test-kit';
 import type { CamMicAnswer } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
@@ -42,6 +43,7 @@ export async function visitSettings() {
 }
 
 interface Entry {
+  target?: RoomTarget;
   direct?: boolean;
   rememberChoice?: boolean;
 }

@@ -9,7 +9,7 @@ interface PreviewInput {
   platform: RoomPlatform;
   showing: boolean;
   access: CamMic;
-  wish: Pick<Wish, 'wanted' | 'press'>;
+  wish: Pick<Wish, 'wanted' | 'choose'>;
 }
 
 /**
@@ -18,7 +18,7 @@ interface PreviewInput {
  */
 export function useRoomPreview({ platform, showing, access, wish }: PreviewInput) {
   const { answer, ask, askMic, openSettings } = access;
-  const { wanted, press } = wish;
+  const { wanted, choose } = wish;
   const [camera, setCamera] = useState<PreviewCamera | null>(null);
   /** As joining would have them: never on while the phone refuses it. */
   const on = mediaWish(answer, wanted);
@@ -46,11 +46,11 @@ export function useRoomPreview({ platform, showing, access, wish }: PreviewInput
     openSettings,
     streamUrl: open ? (camera?.streamUrl ?? null) : null,
     toggleMic: () => {
-      press({ mic: !on.mic });
+      choose({ mic: !on.mic });
       if (answer.mic !== 'granted') void askMic();
     },
     toggleCam: () => {
-      press({ cam: !on.cam });
+      choose({ cam: !on.cam });
       if (answer.cam !== 'granted') void ask();
     },
     /** The notice's button: what it names is asked for, both in one dialog. */

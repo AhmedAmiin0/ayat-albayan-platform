@@ -11,14 +11,16 @@ interface AutoJoinInput {
 }
 
 const inPreview = (phase: RoomPhase): boolean => phase.step === 'preview';
-const asked = (phase: RoomPhase): boolean => phase.step === 'preview' && phase.asked;
+const stops = (phase: RoomPhase, refused: boolean): boolean =>
+  phase.step === 'preview' && ((phase.asked && refused) || phase.waits === true);
 /** From its first notice until this preview goes. */
 const nowWaits = (phase: RoomPhase, refused: boolean, before: boolean): boolean =>
-  inPreview(phase) && (before || (asked(phase) && refused));
+  inPreview(phase) && (before || stops(phase, refused));
 
 /**
  * Preview first time only; only a missing permission is asked; each preview entry joins once. A
- * preview that showed a notice after the phone was asked waits for the join button.
+ * preview that showed a notice after the phone was asked waits for the join button, and so does one
+ * where a device was allowed while the person went on without it.
  */
 export function useAutoJoin({ phase, wish, refused, join }: AutoJoinInput) {
   const { ready, straight } = wish;

@@ -42,7 +42,7 @@ const full = (micOff?: MicOff): Parameters<typeof redrawRoom>[0] => ({
 });
 const fullRoom = (micOff?: MicOff) => drawRoom({}, full(micOff));
 
-test('a long line leaves the people their part of the room', async () => {
+test('a long line takes 30 % of the room at most', async () => {
   await fullRoom(BLOCKED);
   const { maxHeight, flexShrink } = styleOf(screen.getByTestId('room-mic-blocked'));
   expect({ maxHeight, flexShrink }).toEqual({ maxHeight: '30%', flexShrink: 1 });

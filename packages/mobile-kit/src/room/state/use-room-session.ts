@@ -1,6 +1,6 @@
-import { useReducer, useState, useSyncExternalStore, type ActionDispatch } from 'react';
+import { useReducer, useRef, useState, useSyncExternalStore, type ActionDispatch } from 'react';
 import type { MediaAnswer, CamMic } from '../model/mic';
-import { nextPhase, type PhaseEvent, type RoomPhase } from '../model/room-phase';
+import { allowedSince, nextPhase, type PhaseEvent, type RoomPhase } from '../model/room-phase';
 import type { CamMicAnswer, RoomCredentials, RoomPlatform } from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { useCamMic } from './use-cam-mic';
@@ -27,20 +27,33 @@ export interface RoomSessionInput {
 const START: RoomPhase = { step: 'checking' };
 
 interface AnswerPorts {
+  phase: RoomPhase;
   access: CamMic;
   wish: Pick<Wish, 'allowCamera'>;
   dispatch: ActionDispatch<[PhaseEvent]>;
 }
 
-/** The permission step's answers: ask the phone, or skip; either moves the phase on. */
-const answers = ({ access, wish, dispatch }: AnswerPorts) => ({
-  allow: async () => {
-    const answer = await access.ask();
-    if (answer.cam === 'granted') wish.allowCamera();
-    dispatch({ type: 'answered', answer });
-  },
-  skip: () => dispatch({ type: 'answered', answer: null }),
-});
+/**
+ * The permission step's answers: ask the phone, or skip; either moves the phase on. Once skipped,
+ * an answer that still comes chooses nothing, or the preview would go in by itself.
+ */
+function useAnswers({ phase, access, wish, dispatch }: AnswerPorts) {
+  const skipped = useRef(false);
+  return {
+    allow: async () => {
+      const had = access.now().cam === 'granted';
+      const answer = await access.ask();
+      if (skipped.current) return;
+      // Allowed before, for a photo say: the phone was asked for the microphone alone.
+      if (!had && answer.cam === 'granted') wish.allowCamera();
+      dispatch({ type: 'answered', answer });
+    },
+    skip: () => {
+      skipped.current = true;
+      dispatch({ type: 'answered', answer: null, waits: allowedSince(phase, access.now()) });
+    },
+  };
+}
 
 /** Each permission check, on opening and back in the app, also reaches the room's microphone. */
 const checkedWith =
@@ -59,10 +72,12 @@ export function useRoomSession(input: RoomSessionInput) {
   const access = useCamMic(platform.media, dispatch);
   const wish = useWish({
     devices: platform.devices,
+    keeps: target.kind === 'lesson',
     camAllowed: access.answer.cam === 'granted',
     direct,
     remember: rememberChoice,
   });
+  const answers = useAnswers({ phase, access, wish, dispatch });
   const preview = useRoomPreview({ platform, showing: phase.step === 'preview', access, wish });
   const controls = useRoomControls({ client, platform, snap, access, wish });
   const onChecked = checkedWith(access, controls.recheckMic);
@@ -91,7 +106,7 @@ export function useRoomSession(input: RoomSessionInput) {
     joined: room.joined,
     /** When this join went live (epoch ms): the recording pill's timer. */
     joinedAt: room.joinedAt,
-    ...answers({ access, wish, dispatch }),
+    ...answers,
     join,
     leave: room.leave,
     /** One's own end for everyone (only a reopener may end): final unless reopened in time. */

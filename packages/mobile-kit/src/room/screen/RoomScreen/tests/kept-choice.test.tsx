@@ -122,3 +122,10 @@ test('from the push, before the kept choice is read: the join waits for it', asy
   await act(async () => read(MIC_KEPT_OFF));
   expect(p.client.connect.mock.calls).toEqual([[CREDS, { mic: true, cam: true }]]);
 });
+
+test('from the push, waiting, nothing pressed: the microphone kept off stays the choice', async () => {
+  const p = family(NO_CAM, MIC_KEPT_OFF);
+  await allow(p, { direct: true, rememberChoice: true });
+  await joinedWith(p, { mic: true, cam: false });
+  await waitFor(() => expect(p.devices.save.mock.calls).toEqual([[MIC_KEPT_OFF]]));
+});

@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react-native';
-import { CREDS, fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
+import { CREDS, fakePlatform, LESSON, type FakePlatform } from '../../../state/room-test-kit';
 import type { DeviceChoice } from '../../../model/device-memory.types';
 import type { CamMicAnswer, MediaWish } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
@@ -11,29 +11,34 @@ export const BOTH: MediaWish = { mic: true, cam: true };
 export const MIC_ONLY: MediaWish = { mic: true, cam: false };
 /** What the phone keeps from one lesson to the next. */
 export const phone: { kept: DeviceChoice | null } = { kept: null };
-let lastLesson: Awaited<ReturnType<typeof mount>> | null = null;
+let lastVisit: Awaited<ReturnType<typeof mount>> | null = null;
 
 export function newPhone() {
   watchPhone();
   phone.kept = null;
-  lastLesson = null;
+  lastVisit = null;
 }
 
-/** One lesson of a family on a phone that keeps its choice from the lesson before. */
-export async function lesson(
-  check: CamMicAnswer,
-  ask: CamMicAnswer = check,
-): Promise<FakePlatform> {
-  const p = fakePlatform(check, ask);
+type Entry = Parameters<typeof mount>[1];
+
+/** One visit to a room on a phone that keeps its choice from the visit before. */
+async function visit(p: FakePlatform, entry: Entry): Promise<FakePlatform> {
   p.devices.load.mockImplementation(() => Promise.resolve(phone.kept));
   p.devices.save.mockImplementation((choice: DeviceChoice) => {
     phone.kept = choice;
     return Promise.resolve();
   });
-  await lastLesson?.unmount();
-  lastLesson = await mount(p, { rememberChoice: true });
+  await lastVisit?.unmount();
+  lastVisit = await mount(p, entry);
   return p;
 }
+
+/** A family's lesson; `entry` for another way in. */
+export const lesson = (check: CamMicAnswer, ask = check, entry: Entry = { rememberChoice: true }) =>
+  visit(fakePlatform(check, ask), entry);
+
+export const meeting = (check: CamMicAnswer) =>
+  visit(fakePlatform(check), { target: { kind: 'meeting', id: LESSON.id } });
 
 /** The room connects when the test says so. */
 export function slowConnect(p: FakePlatform): (turn: 'done') => void {

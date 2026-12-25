@@ -1,3 +1,4 @@
+import { shape, space, type } from '../../../../theme';
 import type { RoomScreenShare } from '../../../screen-share';
 
 /** A running share keeps its stop, and a line or failure keeps the button it speaks about. */
@@ -14,8 +15,8 @@ interface Fold {
 }
 
 /**
- * What the rows make room for. The family side has one row at most, as high as «more», so the
- * microphone card folds only the staff's.
+ * What the rows make room for: a card and a page together are a cause of their own. The family side
+ * has two rows at most, each once the teacher allows it, so the card folds only the staff's.
  */
 export function foldCause({
   grid,
@@ -26,9 +27,25 @@ export function foldCause({
   card: boolean;
   family: boolean;
 }) {
-  const page = grid ? null : 'page';
-  return card && !family ? 'card' : page;
+  const [alone, underCard] = grid ? [null, 'card'] : ['page', 'card and page'];
+  return card && !family ? underCard : alone;
 }
+
+const STILL = { flexGrow: 0, flexShrink: 0 };
+
+/**
+ * Under the card a small phone has no room for every row, so the rows scroll in what is left and
+ * the round buttons stay on the screen. Never lower than the first button.
+ */
+export const rowsBox = (givesWay: boolean, fontScale: number) =>
+  givesWay
+    ? {
+        flexGrow: 0,
+        flexShrink: 1,
+        minHeight:
+          space[2] + Math.max(shape.control.comfort, type.lineHeight(type.size.body) * fontScale),
+      }
+    : STILL;
 
 const display = (on: boolean) => (on ? ('flex' as const) : ('none' as const));
 

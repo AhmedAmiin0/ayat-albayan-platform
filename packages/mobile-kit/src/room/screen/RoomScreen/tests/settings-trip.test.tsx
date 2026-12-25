@@ -111,3 +111,13 @@ test('a try that never ended before a new join does not hold its way back', asyn
   await visitSettings();
   expect(p.client.setMic.mock.calls).toEqual([[true]]);
 });
+
+test('the card closed before the way back: allowed elsewhere later, nothing opens', async () => {
+  await joinBlocked();
+  await press(P.openSettings);
+  await press(t.common.close);
+  await press(R.controls.mute);
+  p.media.check.mockResolvedValue(ALL);
+  await comeBack();
+  expect(p.client.setMic).not.toHaveBeenCalled();
+});

@@ -21,6 +21,7 @@ test('joining tells how the microphone went, and never fails for it', async () =
   local.setMicrophoneEnabled.mockRejectedValueOnce(new Error('publish timed out'));
   await expect(client.connect(JOIN, { mic: true, cam: false })).resolves.toBe('failed');
   expect(client.snapshot().status).toBe('connected');
+  expect(local.setCameraEnabled).not.toHaveBeenCalled();
 });
 
 test('joining with the microphone off never touches it', async () => {

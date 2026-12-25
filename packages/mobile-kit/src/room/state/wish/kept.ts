@@ -1,5 +1,6 @@
+import type { DeviceChoice } from '../../model/device-memory.types';
 import type { MediaWish } from '../../model/room-types';
-import type { Entry, Kept } from './wish.types';
+import type { AtJoin, Entry, Kept } from './wish.types';
 
 const BOTH: MediaWish = { mic: true, cam: true };
 const UNREAD: MediaWish = { mic: true, cam: false };
@@ -19,6 +20,19 @@ export function startWish({ direct, remember }: Entry, kept: Kept): MediaWish {
 export const knownWish = (wanted: MediaWish, pressed: Partial<MediaWish>, kept: Kept) => ({
   ...wanted,
   cam: pressed.cam ?? camOf(kept, false),
+});
+
+/** A camera shown off, as the phone refused it, is no choice. */
+const offeredCam = ({ entry, kept, camShown }: AtJoin): boolean | undefined =>
+  (startWish(entry, kept).cam && camShown) || kept?.cam;
+
+/**
+ * What the join button keeps for later lessons: the choice made before going in. What was pressed
+ * inside is left out, so a mute there never makes a later lesson start silent.
+ */
+export const choiceAt = (at: AtJoin): DeviceChoice => ({
+  mic: at.chosen.mic ?? at.kept?.mic ?? true,
+  cam: at.chosen.cam ?? offeredCam(at),
 });
 
 /** Nothing left to ask in the preview; a camera never chosen counts once the phone allows it. */

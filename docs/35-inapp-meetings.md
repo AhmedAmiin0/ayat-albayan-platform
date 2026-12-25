@@ -65,15 +65,21 @@ names no package, so it serves the fork as well.
     «لا تسأل مجددًا» offers «افتح الإعدادات».
   - what the phone refuses now, of what is wanted, is said before joining in one line (the microphone, the
     camera, or both) with the one button that helps: allow, or «افتح الإعدادات» with the steps there. Neither
-    button shows on while its device is refused. «انضم» stays under the part that scrolls.
+    button shows on while its device is refused. The line stands over the camera, which gives way to it,
+    so its button stays in view at twice the text size too. «انضم» stays under the part that scrolls.
   - one place (`state/wish`) holds what the person last wanted, in the preview or the room, whichever came
-    later. Before any press it is the kept choice (from the push: the microphone on, the camera as kept). A
-    join and a rejoin turn on just that. Going in keeps the camera as it was shown for this visit, so one
-    refused then and allowed later stays off until pressed; a refused microphone stays wanted.
-  - «انضم» keeps the choice for later lessons. A camera the phone refused is no choice: it is kept as «not
-    chosen», unless the person pressed its button or it was kept before. «Allow» for the camera then chooses
-    it on, also from its button in the room; allowed outside the lesson, the preview shows once more.
-    Turned off by hand, it stays off. Joined before the kept choice is read, only what was pressed changes it.
+    later. Before any press it is the kept choice in the family's room; the staff preview starts with both on
+    every time. From the push, in both apps, it is the microphone on and the camera as kept. A join and a
+    rejoin turn on just that. Going in keeps the camera as it was shown for this visit, so one refused then
+    and allowed later stays off until pressed; a refused microphone stays wanted.
+  - «انضم» of a lesson keeps the choice for later lessons: what was pressed in the preview, never what was
+    pressed in the room, so a mute there never makes a later lesson start silent. A meeting takes nothing
+    from it into the lessons. Turned off by hand, the camera stays off for the family, and from the push.
+    Joined before the kept choice is read, only what was pressed changes it.
+  - a camera the phone refused is no choice: it is kept as «not chosen», unless the person pressed its button
+    or it was kept before. «Allow» to the phone's question then chooses it on, also when its button in the
+    room asked. Allowed in the settings, the preview shows once more, also after a press in the room.
+  - «تابع دونهما» opens nothing the phone came to allow while that step was up: the preview waits for «انضم».
   - the phone gets one question at a time (`state/use-one-question.ts`). In the room the camera button asks
     for the camera alone. When Android rebuilds the app's window under its box, the answer is lost: one
     second after the return to the app the wait ends, and what the check says by then counts.
@@ -81,7 +87,9 @@ names no package, so it serves the fork as well.
     «افتح الإعدادات», «إعادة المحاولة» or «شغّل الميكروفون») and a cross. A new try keeps the card, its button
     busy. Only the card's line gives way: it scrolls in at most 30 % of the room, and never gets lower than
     one line; the button and the cross always show. While the card is up the staff's share rows fold
-    behind «المزيد»; a pupil has one row at most, and it stays.
+    behind «المزيد», again when a page or the board takes the stage, and scroll in what the room has left,
+    so the round buttons stay on the screen; a pupil's rows (the video and the screen share, each once the teacher allows it) stay. «المزيد» takes a line
+    of its own where it does not fit beside the first button.
     iOS tells only when the microphone is turned on, so there only this card shows.
   - a microphone opens only by a press, or on the way back from the card's own «افتح الإعدادات» on Android
     (on iOS changing that switch closes the app). On that way back the phone is asked, since its check cannot

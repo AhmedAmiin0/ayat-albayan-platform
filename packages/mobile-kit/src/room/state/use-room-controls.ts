@@ -29,11 +29,15 @@ function useMutedByStaff(micOn: boolean, connected: boolean) {
   return { byStaff, mutingSelf: () => setSelfOff(true), clear: () => setByStaff(false) };
 }
 
-/** Turned on only once the phone allows it, asked like the microphone: one question at a time. */
+/**
+ * Turned on only once the phone allows it, asked like the microphone: one question at a time. Only
+ * an «allow» of that question reaches later lessons; a press alone counts for this visit.
+ */
 async function turnCam(on: boolean, ports: Pick<ControlsInput, 'client' | 'access' | 'wish'>) {
-  if (on && !(await ports.access.camAllowed())) return;
-  if (on) ports.wish.cameraOn();
-  else ports.wish.press({ cam: false });
+  const asks = on && ports.access.now().cam !== 'granted';
+  if (asks && !(await ports.access.camAllowed())) return;
+  if (asks) ports.wish.cameraOn();
+  else ports.wish.press({ cam: on });
   await ports.client.setCamera(on);
 }
 

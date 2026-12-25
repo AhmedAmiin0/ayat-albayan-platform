@@ -6,6 +6,7 @@ import { ALL, backInApp, connected, mount, NO, outOfApp, press, watchPhone } fro
 
 const R = t.mobileRoom;
 const LONG = 5000;
+const ALL_ON = { mic: true, cam: true };
 let p: FakePlatform;
 let answerMic: (a: MediaAnswer) => void;
 
@@ -101,4 +102,37 @@ test('already allowed: the phone is asked nothing', async () => {
   await press(R.controls.mute);
   expect(p.media.askMic).not.toHaveBeenCalled();
   expect(p.client.setMic.mock.calls).toEqual([[true]]);
+});
+
+test.each([
+  ['never chosen', { mic: true }],
+  ['kept on', ALL_ON],
+])('skipped while its lost answer waits, camera %s: the preview waits', async (_, kept) => {
+  p = fakePlatform(NO);
+  p.devices.load.mockResolvedValue(kept);
+  p.media.ask.mockImplementation(() => new Promise(() => undefined));
+  await mount(p, { rememberChoice: true });
+  await press(R.permission.allow);
+  await settle(outOfApp);
+  p.media.check.mockResolvedValue(ALL);
+  await settle(backInApp);
+  await press(R.permission.skip);
+  await after(LONG);
+  expect(screen.getByTestId('room-preview')).toBeTruthy();
+  expect(p.client.connect).not.toHaveBeenCalled();
+  expect(p.devices.save).not.toHaveBeenCalled();
+});
+
+test('allowed in the settings, then «continue without»: nothing opens until the join', async () => {
+  p = fakePlatform({ ...ALL, cam: 'denied' });
+  p.devices.load.mockResolvedValue(ALL_ON);
+  await mount(p, { rememberChoice: true });
+  p.media.check.mockResolvedValue(ALL);
+  await settle(outOfApp);
+  await settle(backInApp);
+  await press(R.permission.skip);
+  expect(screen.getByTestId('room-preview')).toBeTruthy();
+  expect(p.client.connect).not.toHaveBeenCalled();
+  await press(R.preview.join);
+  expect(p.client.connect.mock.calls[0]?.[1]).toEqual(ALL_ON);
 });
