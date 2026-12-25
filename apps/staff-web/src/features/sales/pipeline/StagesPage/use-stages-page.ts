@@ -25,7 +25,9 @@ export function useStagesPage() {
     editing.show(next);
   };
   return {
-    ...{ shown, view, editing: editing.value, editingN: editing.n, ...archive },
+    ...{ shown, view, editing: editing.value, ...archive },
+    /** Bound to the opening drawn now, so a late answer can tell it is no longer open. */
+    nameAnswers: answersOf(editing.n),
     error: orderErrorText(shift.error) ?? late,
     actions: {
       busy: shift.isPending,
@@ -42,11 +44,15 @@ export function useStagesPage() {
     },
     newPipeline: () => edit({ mode: 'newPipeline' }),
     closeEditing: () => editing.show(null),
-    savedEditing: (n: number) => {
-      if (editing.isOpen(n)) editing.show(null);
-    },
-    failedEditing: (n: number, text: string) => {
-      if (!editing.isOpen(n)) setLate(text);
-    },
   };
+  function answersOf(n: number) {
+    return {
+      onSaved: () => {
+        if (editing.isOpen(n)) editing.show(null);
+      },
+      onFailed: (text: string) => {
+        if (!editing.isOpen(n)) setLate(text);
+      },
+    };
+  }
 }

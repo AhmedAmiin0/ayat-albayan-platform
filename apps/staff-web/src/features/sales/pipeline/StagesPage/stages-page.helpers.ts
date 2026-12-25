@@ -22,12 +22,17 @@ export const createWrite = crmPipelinesWriteMutation(
 
 const GONE = 404;
 
+const isGone = (error: unknown): boolean => error instanceof ApiError && error.status === GONE;
+
+function refusedText(error: unknown): string {
+  const body = error instanceof ApiError ? pipelinesRefusalSchema.safeParse(error.body) : null;
+  return body?.success === true ? P.errors[body.data.code] : P.stagesPage.failed;
+}
+
 /** A refused write in words: a row gone (404), the 409 by name, anything else the failure. */
 export function orderErrorText(error: unknown): string | null {
   if (error === null) return null;
-  if (error instanceof ApiError && error.status === GONE) return P.stagesPage.gone;
-  const body = error instanceof ApiError ? pipelinesRefusalSchema.safeParse(error.body) : null;
-  return body?.success === true ? P.errors[body.data.code] : P.stagesPage.failed;
+  return isGone(error) ? P.stagesPage.gone : refusedText(error);
 }
 
 /** A pipeline's or a stage's name inside a sentence: isolated (U+2068 … U+2069). */
