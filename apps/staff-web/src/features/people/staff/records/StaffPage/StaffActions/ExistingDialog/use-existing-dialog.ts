@@ -1,37 +1,30 @@
-import { STAFF_IMPORT_MAX } from '@ab/shared';
+import { STAFF_IMPORT_MAX, type StaffCandidate } from '@ab/shared';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
-import { hrErrorText, staffWrites, useHrWrite } from '@/features/people/staff/api';
-import { candidateKey } from '@/features/people/staff/records/StaffPage/StaffActions/candidates';
+import { hrErrorText, useHrWrite } from '@/features/people/staff/api';
 import type { ExistingDialogProps, ImportOutcome } from './ExistingDialog.types';
-import { importBody, outcomeOf } from './existing-dialog.helpers';
+import { choiceOf, importPeople, outcomeOf } from './existing-dialog.helpers';
 
-/** Everybody is chosen at first, so what is kept is who was taken out. */
+/** Everybody who works here is chosen at first, so what is kept is whose box was pressed. */
 export function useExistingDialog({ candidates }: ExistingDialogProps) {
-  const [out, setOut] = useState<readonly string[]>([]);
+  const [pressed, setPressed] = useState<readonly string[]>([]);
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
-  const save = useHrWrite(staffWrites.importPeople);
+  const save = useHrWrite(importPeople, (result, people) => setOutcome(outcomeOf(result, people)));
   const shown = candidates.slice(0, STAFF_IMPORT_MAX);
-  const chosen = shown.filter((one) => !out.includes(candidateKey(one)));
-  const isAll = chosen.length === shown.length;
-  const send = () =>
-    save.mutate(importBody(chosen), {
-      onSuccess: (result) => setOutcome(outcomeOf(result, chosen)),
-    });
+  const { chosen, isAll, pressedByAll, hasActive, hasOthers } = choiceOf(shown, pressed);
   const toggle = (key: string) =>
-    setOut(out.includes(key) ? out.filter((one) => one !== key) : [...out, key]);
+    setPressed(pressed.includes(key) ? pressed.filter((one) => one !== key) : [...pressed, key]);
   return {
     words: t.hr.existing,
     outcome,
     list: {
       people: shown,
       hasMore: candidates.length > shown.length,
-      isAll,
-      isChosen: (key: string) => !out.includes(key),
+      all: hasActive ? { isAll, hasOthers, onToggle: () => setPressed(pressedByAll) } : null,
+      isChosen: (one: StaffCandidate) => chosen.includes(one),
       onToggle: toggle,
-      onToggleAll: () => setOut(isAll ? shown.map(candidateKey) : []),
     },
-    actions: { count: chosen.length, busy: save.isPending, onSend: send },
+    actions: { count: chosen.length, busy: save.isPending, onSend: () => save.mutate(chosen) },
     error: hrErrorText(save.error),
   };
 }

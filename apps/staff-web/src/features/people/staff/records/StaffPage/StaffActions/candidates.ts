@@ -7,4 +7,6 @@ export const candidateKey = ({ teacher_id, profile_id }: Links): string =>
 
 type Links = Pick<StaffCandidate, 'teacher_id' | 'profile_id'>;
 
-export const roleText = ({ role }: Pick<StaffCandidate, 'role'>): string => t.activity.roles[role];
+/** What they are, and whether they left or cannot sign in any more. */
+export const roleText = ({ role, active }: Pick<StaffCandidate, 'role' | 'active'>): string =>
+  [t.activity.roles[role], ...(active ? [] : [t.hr.existing.inactive])].join(' · ');
