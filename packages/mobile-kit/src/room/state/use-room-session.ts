@@ -9,7 +9,7 @@ import { useRoomControls } from './use-room-controls';
 import { useRoomJoin } from './use-room-join';
 import { useRoomLifecycle } from './use-room-lifecycle';
 import { useRoomPreview } from './use-room-preview';
-import { useAutoJoin, useWish } from './wish';
+import { useEntry, useWish, type Wish } from './wish';
 
 export interface RoomSessionInput {
   platform: RoomPlatform;
@@ -28,12 +28,17 @@ const START: RoomPhase = { step: 'checking' };
 
 interface AnswerPorts {
   access: CamMic;
+  wish: Pick<Wish, 'allowCamera'>;
   dispatch: ActionDispatch<[PhaseEvent]>;
 }
 
 /** The permission step's answers: ask the phone, or skip; either moves the phase on. */
-const answers = ({ access, dispatch }: AnswerPorts) => ({
-  allow: async () => dispatch({ type: 'answered', answer: await access.ask() }),
+const answers = ({ access, wish, dispatch }: AnswerPorts) => ({
+  allow: async () => {
+    const answer = await access.ask();
+    if (answer.cam === 'granted') wish.allowCamera();
+    dispatch({ type: 'answered', answer });
+  },
   skip: () => dispatch({ type: 'answered', answer: null }),
 });
 
@@ -52,7 +57,12 @@ export function useRoomSession(input: RoomSessionInput) {
   const [phase, dispatch] = useReducer(nextPhase, START);
   const snap = useSyncExternalStore(client.subscribe, client.snapshot);
   const access = useCamMic(platform.media, dispatch);
-  const wish = useWish({ devices: platform.devices, direct, remember: rememberChoice });
+  const wish = useWish({
+    devices: platform.devices,
+    camAllowed: access.answer.cam === 'granted',
+    direct,
+    remember: rememberChoice,
+  });
   const preview = useRoomPreview({ platform, showing: phase.step === 'preview', access, wish });
   const controls = useRoomControls({ client, platform, snap, access, press: wish.press });
   const onChecked = checkedWith(access, controls.recheckMic);
@@ -66,12 +76,10 @@ export function useRoomSession(input: RoomSessionInput) {
     allowed: access.now,
     onJoinedAs: input.onJoinedAs,
     onJoining: controls.reset,
-    onLateCamera: () => wish.press({ cam: true }),
+    onLateCamera: wish.lateCamera,
     onJoined: (micOff) => void controls.joined(micOff),
   });
-  const join = () => room.join(wish.wanted);
-  const refused = preview.refusal !== null;
-  useAutoJoin({ phase, wish, refused, join: () => void join() });
+  const join = useEntry({ phase, wish, preview, join: room.join });
   useKeepAwake({ screen: platform.screen, live: phase.step === 'live' });
   return {
     target,
@@ -83,11 +91,8 @@ export function useRoomSession(input: RoomSessionInput) {
     joined: room.joined,
     /** When this join went live (epoch ms): the recording pill's timer. */
     joinedAt: room.joinedAt,
-    ...answers({ access, dispatch }),
-    join: () => {
-      wish.confirm(preview.on.cam);
-      return join();
-    },
+    ...answers({ access, wish, dispatch }),
+    join,
     leave: room.leave,
     /** One's own end for everyone (only a reopener may end): final unless reopened in time. */
     endedForAll: (reopenUntil: string | null) =>

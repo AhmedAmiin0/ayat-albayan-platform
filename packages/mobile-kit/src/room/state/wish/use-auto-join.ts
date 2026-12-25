@@ -5,13 +5,13 @@ import type { Wish } from './wish.types';
 interface AutoJoinInput {
   phase: RoomPhase;
   wish: Pick<Wish, 'ready' | 'straight'>;
-  /** The phone refuses something that is wanted, so the preview has a notice to show. */
+  /** The phone refuses something that is wanted, so the preview shows a notice. */
   refused: boolean;
   join: () => void;
 }
 
 const inPreview = (phase: RoomPhase): boolean => phase.step === 'preview';
-const asked = (phase: RoomPhase): boolean => phase.step === 'preview' && phase.notice !== null;
+const asked = (phase: RoomPhase): boolean => phase.step === 'preview' && phase.asked;
 /** From its first notice until this preview goes. */
 const nowWaits = (phase: RoomPhase, refused: boolean, before: boolean): boolean =>
   inPreview(phase) && (before || (asked(phase) && refused));

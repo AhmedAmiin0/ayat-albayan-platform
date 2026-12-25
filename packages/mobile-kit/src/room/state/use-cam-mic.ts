@@ -30,7 +30,7 @@ export function useCamMic(
   const askOne = async () => {
     const mic = await media.askMic();
     const now = keep({ ...latest.current, mic });
-    dispatch({ type: 'rechecked', answer: now });
+    dispatch({ type: 'rechecked' });
     return now;
   };
   return {

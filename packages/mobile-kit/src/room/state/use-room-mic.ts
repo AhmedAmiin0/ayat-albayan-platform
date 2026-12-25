@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { AccessibilityInfo, Linking, Platform } from 'react-native';
+import { AccessibilityInfo, Linking } from 'react-native';
 import { t } from '../../lib/i18n/i18n';
-import { problemAfter, problemOf } from '../model/mic';
+import { mediaRefusal, problemAfter, problemOf } from '../model/mic';
 import type { CamMic, MediaAnswer, MicOff, MicOffWhy, MicProblem } from '../model/mic';
 import { closedBy } from '../model/room-phase';
 import type { RoomClient, RoomPlatform } from '../model/room-types';
@@ -10,6 +10,8 @@ interface RoomMicInput {
   client: RoomClient;
   micOn: boolean;
   askMic: CamMic['askMic'];
+  /** Without it a check never says that a refusal is over. */
+  tellsRefusal: boolean;
   report: RoomPlatform['reportMicOff'];
 }
 
@@ -31,11 +33,9 @@ const corrected =
 /** The notice goes with its button, so a screen reader is told that it worked. */
 const sayOn = () => AccessibilityInfo.announceForAccessibility(t.mobileRoom.mic.on);
 
-const REFUSED: readonly MicOffWhy[] = ['denied', 'blocked'];
-
-/** iOS answers granted to every check, so only Android can tell that a refusal is over. */
+/** The card is up for a refusal, and the phone allows the microphone now. */
 const allowedSince = (off: Off, mic: MediaAnswer) =>
-  Platform.OS === 'android' && off !== null && REFUSED.includes(off.problem) && mic === 'granted';
+  mediaRefusal.safeParse(off?.problem).success && mic === 'granted';
 
 /** Each reason once per visit, however often it is met. */
 function useReportOnce(report: RoomMicInput['report']) {
@@ -48,7 +48,7 @@ function useReportOnce(report: RoomMicInput['report']) {
 }
 
 /** One's own microphone in the room: turning it on, and why it is off when it should be on. */
-export function useRoomMic({ client, micOn, askMic, report }: RoomMicInput) {
+export function useRoomMic({ client, micOn, askMic, tellsRefusal, report }: RoomMicInput) {
   const [off, setOff] = useState<Off>(null);
   const [trying, setTrying] = useState(false);
   const [was, setWas] = useState(micOn);
@@ -99,7 +99,7 @@ export function useRoomMic({ client, micOn, askMic, report }: RoomMicInput) {
     recheck: (mic: MediaAnswer) => {
       const back = trip.current;
       trip.current = false;
-      if (trying || !allowedSince(off, mic)) return;
+      if (trying || !tellsRefusal || !allowedSince(off, mic)) return;
       if (back) void attempt(hears(corrected));
       else setOff(corrected('off'));
     },

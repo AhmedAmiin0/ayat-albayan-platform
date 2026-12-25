@@ -91,3 +91,15 @@ test('a camera turned off before allowing the mic stays off', async () => {
   await press(R.preview.join);
   expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: false });
 });
+
+test('from the push, the mic refused again before the kept choice is read: no join by itself', async () => {
+  p = fakePlatform(NO, NO);
+  let read: (kept: null) => void = () => undefined;
+  p.devices.load.mockImplementation(() => new Promise((r) => (read = r)));
+  await mount(p, { direct: true });
+  await press(R.permission.skip);
+  await press(R.mic.allow);
+  await act(async () => read(null));
+  expect(screen.getByTestId('room-notice-mic-denied')).toBeTruthy();
+  expect(p.client.connect).not.toHaveBeenCalled();
+});

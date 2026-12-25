@@ -1,8 +1,8 @@
-import { act } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { CamMicAnswer } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
-import { ALL, join, mount, NO, press, watchPhone } from './mic-kit';
+import { ALL, camShown, comeBack, join, mount, NO, press, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 let p: FakePlatform;
@@ -31,11 +31,17 @@ test('it asks first, in the one question the microphone shares', async () => {
   expect(p.client.setMic.mock.calls).toEqual([[true]]);
 });
 
-test('refused, the camera stays off', async () => {
+test('refused, the camera stays off, and the press is no wish for a rejoin', async () => {
   await inRoomWithout();
   await press(R.controls.camera);
   await act(async () => answerBoth(NO));
   expect(p.client.setCamera).not.toHaveBeenCalled();
+  p.media.check.mockResolvedValue(ALL);
+  await comeBack();
+  await act(async () => p.client.push({ status: 'dropped' }));
+  await press(t.classroom.rejoin);
+  expect(await screen.findByTestId('room-preview')).toBeTruthy();
+  expect(camShown(false)).toBeTruthy();
 });
 
 test('already allowed, it comes on without a question', async () => {

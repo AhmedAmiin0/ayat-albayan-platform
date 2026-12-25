@@ -7,7 +7,7 @@ interface LifecycleInput {
   client: RoomClient;
   platform: RoomPlatform;
   dispatch: ActionDispatch<[PhaseEvent]>;
-  /** The permissions read (on open, and again back in the app); returns what now holds. */
+  /** The permissions read, on open and again back in the app; returns what now holds. */
   onChecked: (answer: CamMicAnswer) => CamMicAnswer;
 }
 
@@ -20,12 +20,13 @@ function usePermissionCheck({ platform, dispatch, onChecked }: Omit<LifecycleInp
       if (!live) return;
       dispatch({ type: 'checked', answer: checked(answer) });
     });
-    // Returning from settings with permission granted clears the blocked notice (preview only).
+    // Back from the settings: the preview's notice and the room's microphone card follow.
     const back = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       void platform.media.check().then((answer) => {
         if (!live) return;
-        dispatch({ type: 'rechecked', answer: checked(answer) });
+        checked(answer);
+        dispatch({ type: 'rechecked' });
       });
     });
     return () => {

@@ -12,7 +12,7 @@ export interface FakePlatform extends RoomPlatform {
   client: FakeClient;
   stopPreview: jest.Mock;
   audio: { start: jest.Mock; stop: jest.Mock; current: jest.Mock; next: jest.Mock };
-  media: { check: jest.Mock; ask: jest.Mock; askMic: jest.Mock };
+  media: { tellsRefusal: boolean; check: jest.Mock; ask: jest.Mock; askMic: jest.Mock };
   reportMicOff: jest.Mock;
   devices: { load: jest.Mock; save: jest.Mock };
   screen: { keepOn: jest.Mock; allowOff: jest.Mock };
@@ -32,6 +32,7 @@ export function fakePlatform(
     PreviewVideo: ({ streamUrl }) => <View testID={`preview-${streamUrl}`} />,
     openPreview: jest.fn(() => Promise.resolve({ streamUrl: 'cam-1', stop: stopPreview })),
     media: {
+      tellsRefusal: true,
       check: jest.fn(() => Promise.resolve(check)),
       ask: jest.fn(() => Promise.resolve(ask)),
       askMic: jest.fn(() => Promise.resolve(ask.mic)),

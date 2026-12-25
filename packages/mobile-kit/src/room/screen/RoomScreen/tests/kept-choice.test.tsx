@@ -71,12 +71,11 @@ test.each([
   await joinedWith(p, { mic: true, cam });
 });
 
-test('a camera refused and shown off at the join is kept off, also once it is allowed', async () => {
+test('a camera refused and shown off at the join stays off this visit, also once allowed', async () => {
   const p = family(NO_CAM, null);
   await allow(p, { rememberChoice: true });
   expect(camShown(false)).toBeTruthy();
   await joinedWith(p, CAM_KEPT_OFF);
-  expect(p.devices.save.mock.calls).toEqual([[CAM_KEPT_OFF]]);
   p.media.check.mockResolvedValue(ALL);
   await comeBack();
   await act(async () => p.client.push({ status: 'connected' }));
@@ -100,6 +99,18 @@ test('the staff preview starts with both on, whatever was kept', async () => {
   p.devices.load.mockResolvedValue({ mic: false, cam: false });
   await mount(p);
   await joinedWith(p, { mic: true, cam: true });
+});
+
+test('no camera opens before the kept choice is read', async () => {
+  const p = fakePlatform();
+  let read: (kept: MediaWish) => void = () => undefined;
+  p.devices.load.mockImplementation(() => new Promise((r) => (read = r)));
+  await mount(p, { rememberChoice: true });
+  expect(await screen.findByTestId('room-preview')).toBeTruthy();
+  expect(p.openPreview).not.toHaveBeenCalled();
+  await act(async () => read(CAM_KEPT_OFF));
+  expect(p.openPreview).not.toHaveBeenCalled();
+  expect(p.client.connect.mock.calls).toEqual([[CREDS, CAM_KEPT_OFF]]);
 });
 
 test('from the push, before the kept choice is read: the join waits for it', async () => {

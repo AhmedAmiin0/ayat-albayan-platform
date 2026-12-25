@@ -56,6 +56,7 @@ test('a trip begun before a new join does not count in it', async () => {
 test('iOS cannot tell a refusal by a check: coming back tries and changes nothing', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   p = fakePlatform();
+  p.media.tellsRefusal = false;
   p.client.connect.mockResolvedValue('refused');
   await mount(p);
   await join(p, false);

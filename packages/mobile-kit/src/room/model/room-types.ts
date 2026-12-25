@@ -1,6 +1,7 @@
 import type { JoinRole } from '@ab/schedule';
 import type { ComponentType } from 'react';
 import type { AudioOutput } from './audio-output';
+import type { DeviceMemory } from './device-memory.types';
 import type { MediaAnswer, MicProblem, MicTurn } from './mic';
 import type { RoomData } from './room-data.types';
 
@@ -114,12 +115,6 @@ export interface RoomAudio {
   next: (current: AudioOutput | null) => Promise<AudioOutput | null>;
 }
 
-/** The last device choice, kept on the phone: later joins skip the preview with it. */
-export interface DeviceMemory {
-  load: () => Promise<MediaWish | null>;
-  save: (wish: MediaWish) => Promise<void>;
-}
-
 /** Keeps the phone's screen on during a live lesson; a build without it does nothing. */
 export interface ScreenAwake {
   keepOn: () => void;
@@ -134,6 +129,8 @@ export interface RoomPlatform {
   PreviewVideo: ComponentType<{ streamUrl: string }>;
   openPreview: () => Promise<PreviewCamera | null>;
   media: {
+    /** Whether a check can say no: iOS answers granted to each one. */
+    tellsRefusal: boolean;
     check: () => Promise<CamMicAnswer>;
     ask: () => Promise<CamMicAnswer>;
     askMic: () => Promise<MediaAnswer>;

@@ -1,6 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import type { LiveKitNative } from './livekit-native';
-import { askCamMic, askMic, checkCamMic, openPreview } from './native-media';
+import { nativeMedia, openPreview } from './native-media';
 
 const os = (name: 'ios' | 'android') =>
   Object.defineProperty(Platform, 'OS', { get: () => name, configurable: true });
@@ -8,19 +8,27 @@ const P = PermissionsAndroid.PERMISSIONS;
 
 test('iOS: granted here, the system asks inside getUserMedia', async () => {
   os('ios');
-  expect(await checkCamMic()).toEqual({ mic: 'granted', cam: 'granted' });
-  expect(await askCamMic()).toEqual({ mic: 'granted', cam: 'granted' });
+  expect(await nativeMedia().check()).toEqual({ mic: 'granted', cam: 'granted' });
+  expect(await nativeMedia().ask()).toEqual({ mic: 'granted', cam: 'granted' });
+});
+
+test.each([
+  ['android', true],
+  ['ios', false],
+] as const)('on %s a check can tell a refusal: %s', (name, tells) => {
+  os(name);
+  expect(nativeMedia().tellsRefusal).toBe(tells);
 });
 
 test('Android: check both, then one requestMultiple', async () => {
   os('android');
   jest.spyOn(PermissionsAndroid, 'check').mockImplementation(async (p) => p === P.RECORD_AUDIO);
-  expect(await checkCamMic()).toEqual({ mic: 'granted', cam: 'denied' });
+  expect(await nativeMedia().check()).toEqual({ mic: 'granted', cam: 'denied' });
   jest.spyOn(PermissionsAndroid, 'requestMultiple').mockResolvedValue({
     [P.RECORD_AUDIO]: 'granted',
     [P.CAMERA]: 'never_ask_again',
   } as Awaited<ReturnType<typeof PermissionsAndroid.requestMultiple>>);
-  expect(await askCamMic()).toEqual({ mic: 'granted', cam: 'blocked' });
+  expect(await nativeMedia().ask()).toEqual({ mic: 'granted', cam: 'blocked' });
 });
 
 const lkWith = (create: () => Promise<unknown>) =>
@@ -44,10 +52,10 @@ test('the microphone alone: one Android question; iOS asks inside getUserMedia',
     .spyOn(PermissionsAndroid, 'request')
     .mockResolvedValueOnce('never_ask_again')
     .mockResolvedValueOnce('denied');
-  expect(await askMic()).toBe('blocked');
-  expect(await askMic()).toBe('denied');
+  expect(await nativeMedia().askMic()).toBe('blocked');
+  expect(await nativeMedia().askMic()).toBe('denied');
   expect(request).toHaveBeenCalledWith(P.RECORD_AUDIO);
   os('ios');
-  expect(await askMic()).toBe('granted');
+  expect(await nativeMedia().askMic()).toBe('granted');
   expect(request).toHaveBeenCalledTimes(2);
 });

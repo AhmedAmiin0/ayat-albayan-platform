@@ -89,3 +89,11 @@ test('joined muted on purpose while the phone refuses: no notice and no report',
   expect(micNotice()).toBeNull();
   expect(p.reportMicOff).not.toHaveBeenCalled();
 });
+
+test('a new join clears the staff’s mute: its notice belonged to the room before', async () => {
+  await mutedByStaff();
+  await act(async () => p.client.push({ status: 'dropped' }));
+  await press(t.classroom.rejoin);
+  await join(p, false);
+  expect(screen.queryByText(STAFF_MUTE)).toBeNull();
+});

@@ -109,14 +109,14 @@ This is `apps/staff-web/src/features/teaching/classroom/join/GuestJoinPage.tsx:6
 | Step | Content | Copy |
 |---|---|---|
 | checking | Spinner and one line | «جارٍ الاتصال…» (`mobileRoom.connecting`) |
-| permission (only if the mic or camera is not yet allowed) | Mic and camera glyphs, title, body, two buttons, a ghost link (`preview/RoomPermission.tsx:19-53`) | «الكاميرا والميكروفون». «يحتاج التطبيق إلى الميكروفون ليسمعك المشاركون، وإلى الكاميرا ليروك. يمكنك إغلاق أيٍّ منهما في أي وقت.» «اسمح وتابع». «تابع دونهما». «فتح في المتصفح» (`mobileRoom.permission.*`, `mobileRoom.openInBrowser`) |
+| permission (only if the mic or camera is not yet allowed) | Mic and camera glyphs, title, body, two buttons, a ghost link (`preview/RoomPermission`) | «الكاميرا والميكروفون». «يحتاج التطبيق إلى الميكروفون ليسمعك المشاركون، وإلى الكاميرا ليروك. يمكنك إغلاق أيٍّ منهما في أي وقت.» «اسمح وتابع». «تابع دونهما». «فتح في المتصفح» (`mobileRoom.permission.*`, `mobileRoom.openInBrowser`) |
 | preview | «قبل الدخول», own camera (or «الكاميرا مغلقة»), round toggles «كتم» and «الكاميرا», a red dot with «تُسجَّل هذه الجلسة», «نحفظ اختيارك هذا، فتدخل مباشرة في المرات القادمة.», «انضم الآن» (`preview/RoomPreview.tsx:26-70`). No «فتح في المتصفح» on this step | `mobileRoom.preview.*`, `mobileRoom.remember`, `classroom.recordedNotice` |
-| preview, refused | Notice above the toggles (`preview/PreviewNotice.tsx:9-28`) | Denied: «لم يُسمح بالكاميرا أو الميكروفون، فستدخل دون ما لم يُسمح به.» Blocked: «الكاميرا أو الميكروفون ممنوع في إعدادات الجهاز. اسمح بهما من الإعدادات ثم عُد.» and «افتح الإعدادات» |
+| preview, refused | One line over the toggles, for the microphone, the camera or both, with the one button that helps (`preview/PreviewNotice`). «انضم الآن» stays under the part that scrolls | Denied: for example «الميكروفون مغلق، فلن يسمعك أحد. اسمح للتطبيق باستخدامه.» and «اسمح بالميكروفون». Blocked: the steps in the settings and «افتح الإعدادات» (`mobileRoom.mic.*`, `mobileRoom.permission.*`) |
 | joining | Spinner | «جارٍ الاتصال…» |
 
-- The preview shows the first time only. A later join skips it when a choice is saved and both permissions are granted. A refused permission always shows the preview with its notice (`state/use-auto-join.ts:24-30,39-55`).
-- «حاول مرة أخرى» and «ادخل مرة أخرى» go back to the preview, which joins again by itself with the saved choice (`room-phase.ts:96`).
-- The «بدأت الحلقة» push enters with the mic on and the camera as last chosen, off if never chosen (`use-auto-join.ts:24-27`).
+- The preview shows the first time only. A later join skips it when a choice is kept, also with a device refused and kept off. After the phone was asked, a refusal of something wanted keeps the preview, with its notice, until «انضم الآن». A camera refused in an earlier lesson and allowed since brings the preview once more (`state/wish/use-auto-join.ts`, `state/wish/kept.ts`).
+- «حاول مرة أخرى» and «ادخل مرة أخرى» go straight in again, with the microphone and the camera as they were last wanted in this visit (`state/wish/use-wish.ts`).
+- The «بدأت الحلقة» push enters with the mic on and the camera as last chosen, off if never chosen (`state/wish/kept.ts`).
 - Board RoomXPreview also shows «حلقة يوسف مع المعلمة فاطمة», a teacher-presence row, a «مكبر الصوت» button and a «إغلاق» control. All of these are «not in code».
 - The preview has no visible way out today. Android back still works.
 

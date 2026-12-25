@@ -1,6 +1,7 @@
 import { createBookStore } from '@ab/client-core/books';
 import { createMushafStore } from '@ab/client-core/mushaf';
 import { createVideoStore } from '@ab/client-core/video';
+import type { ReactNode } from 'react';
 import { AppText } from '../../../../ui';
 import type { MicOff } from '../../../model/mic';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../../model/room-types';
@@ -65,6 +66,8 @@ interface Drawn {
   board?: PhoneBoard;
   share?: RoomScreenShare;
   video?: RoomVideo;
+  /** The app's ring buttons. */
+  ring?: ReactNode;
   /** A book shared and readable: the page holds the stage. */
   bookOpen?: boolean;
   /** The person leads the books (the books button). */
@@ -105,6 +108,7 @@ export function drawRoom(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
       board={board}
       video={drawn.video}
       screen={share}
+      ring={drawn.ring}
     />,
     freshQueryClient(),
   );

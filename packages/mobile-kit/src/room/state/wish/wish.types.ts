@@ -9,10 +9,16 @@ export interface Wish {
   straight: boolean;
   /** One of the person's own buttons. */
   press: (part: Partial<MediaWish>) => void;
+  /** The phone was asked and allows the camera: wanted from now on, unless it was kept off. */
+  allowCamera: () => void;
+  /** The camera was allowed while the room connected, and comes on after all. */
+  lateCamera: () => void;
   /**
-   * The join button: kept for later joins, and a rejoin on this screen goes straight in. The camera
-   * as it was shown: refused and shown off, it never opens later without a press. A refused
-   * microphone stays wanted, as someone has to be heard.
+   * Going in, after which a rejoin skips the preview. For this visit the camera stays as it was
+   * shown, so one that is refused now never opens later without a press. A refused microphone
+   * stays wanted, as someone has to be heard.
    */
+  enter: (camShown: boolean) => void;
+  /** The join button: what is chosen now is kept for later lessons. */
   confirm: (camShown: boolean) => void;
 }

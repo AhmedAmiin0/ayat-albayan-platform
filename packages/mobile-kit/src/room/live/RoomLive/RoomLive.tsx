@@ -15,7 +15,7 @@ export function RoomLive(props: RoomLiveProps) {
   const { snap, controls, chatUnread, sheet, video, screen } = props;
   const { color } = useTheme();
   return (
-    <View style={{ flex: 1 }}>
+    <View testID="room-column" style={{ flex: 1 }}>
       {snap.status === 'reconnecting' ? (
         <AppText
           testID="room-reconnecting"

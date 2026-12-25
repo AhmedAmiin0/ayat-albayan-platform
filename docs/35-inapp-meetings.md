@@ -68,11 +68,15 @@ names no package, so it serves the fork as well.
     button shows on while its device is refused. «انضم» stays under the part that scrolls.
   - one place (`state/wish`) holds what the person last wanted, in the preview or the room, whichever came
     later. Before any press it is the kept choice (from the push: the microphone on, the camera as kept). A
-    join and a rejoin turn on just that. «انضم» keeps the camera as it was shown, so one refused then
-    and allowed later stays off until pressed; a refused microphone stays wanted.
+    join and a rejoin turn on just that. Going in keeps the camera as it was shown for this visit, so one
+    refused then and allowed later stays off until pressed; a refused microphone stays wanted.
+  - «انضم» keeps the choice for later lessons. A camera the phone refused is no choice: it is kept as «not
+    chosen», unless the person pressed its button or it was kept before. «Allow» for the camera then chooses
+    it on; allowed outside the lesson, the preview shows once more. Turned off by hand, it stays off.
   - in the room, a microphone that was wanted but is off gets one card with its button («اسمح بالميكروفون»,
     «افتح الإعدادات», «إعادة المحاولة» or «شغّل الميكروفون») and a cross. A new try keeps the card, its button
-    busy. With large text the card scrolls in at most half the room, so the controls stay in reach.
+    busy. Only the card's line gives way: it scrolls in at most 30 % of the room, and never gets lower than
+    one line; the button and the cross always show. While the card is up the share rows fold behind «المزيد».
     iOS tells only when the microphone is turned on, so there only this card shows.
   - a microphone opens only by a press, or on the way back from the card's own «افتح الإعدادات» on Android
     (on iOS changing that switch closes the app). Allowed any other way, such as for a voice note in the

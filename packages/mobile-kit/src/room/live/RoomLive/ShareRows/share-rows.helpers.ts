@@ -5,7 +5,7 @@ export const screenPinned = (own: Pick<RoomScreenShare['own'], 'offer' | 'notice
   own.offer === 'stop' || own.notice !== null || own.failed;
 
 interface Fold {
-  /** A page or the board holds the stage. */
+  /** A page or the board holds the stage, or the microphone card is up. */
   folded: boolean;
   open: boolean;
   pinned: boolean;

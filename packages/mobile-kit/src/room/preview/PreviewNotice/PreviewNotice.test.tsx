@@ -7,6 +7,7 @@ const P = t.mobileRoom.permission;
 const M = t.mobileRoom.mic;
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
 
 test.each([
   ['mic', M.denied, M.allow],
@@ -37,3 +38,12 @@ test.each([
     expect(onAllow).not.toHaveBeenCalled();
   },
 );
+
+test('the words an admin changed after this file loaded are the ones shown', async () => {
+  jest.replaceProperty(M, 'denied', 'line of the admin');
+  jest.replaceProperty(M, 'allow', 'button of the admin');
+  const refusal = { devices: 'mic', why: 'denied' } as const;
+  await render(<PreviewNotice refusal={refusal} onAllow={jest.fn()} />);
+  expect(screen.getByText('line of the admin')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'button of the admin' })).toBeTruthy();
+});

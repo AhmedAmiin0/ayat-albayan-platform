@@ -18,6 +18,7 @@ const draw = (part: Partial<MicOff>, onFix = jest.fn(), onClose = jest.fn()) =>
   render(<MicNotice off={off(part)} onFix={onFix} onSettings={jest.fn()} onClose={onClose} />);
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
 
 test.each([
   ['denied', M.denied, M.allow],
@@ -60,10 +61,9 @@ test('during a try its one button is busy and says so', async () => {
   expect(screen.queryByRole('button', { name: t.common.retry })).toBeNull();
 });
 
-test('the cross closes it, on a 44 pt target at the top of a card that scrolls', async () => {
+test('the cross closes it, on a 44 pt target', async () => {
   const onClose = jest.fn();
   await draw({}, jest.fn(), onClose);
-  expect(screen.getByTestId('mic-notice-close')).toHaveStyle({ alignSelf: 'flex-start' });
   expect(screen.getByRole('button', { name: t.common.close })).toHaveStyle({
     width: 44,
     height: 44,
@@ -107,4 +107,12 @@ test('the showcase shows every problem in both directions', async () => {
   await render(<MicNoticeShowcase />);
   expect(screen.getByTestId('showcase-rtl')).toBeTruthy();
   expect(screen.getAllByTestId(/^room-mic-/)).toHaveLength(10);
+});
+
+test('the words an admin changed after this file loaded are the ones shown', async () => {
+  jest.replaceProperty(M, 'off', 'line of the admin');
+  jest.replaceProperty(M, 'turnOn', 'button of the admin');
+  await draw({ problem: 'off' });
+  expect(screen.getByText('line of the admin')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'button of the admin' })).toBeTruthy();
 });

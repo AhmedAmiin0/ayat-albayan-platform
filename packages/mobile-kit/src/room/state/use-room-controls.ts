@@ -46,6 +46,7 @@ export function useRoomControls({ client, platform, snap, access, press }: Contr
     client,
     micOn: snap.micOn,
     askMic: access.askMic,
+    tellsRefusal: platform.media.tellsRefusal,
     report: platform.reportMicOff,
   });
   const [output, setOutput] = useState<AudioOutput | null>(null);

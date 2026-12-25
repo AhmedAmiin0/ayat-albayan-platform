@@ -7,7 +7,8 @@ export type ClosedWhy = 'left' | 'ended' | 'endedAll' | 'dropped' | 'removed' | 
 export type RoomPhase =
   | { step: 'checking' }
   | { step: 'permission' }
-  | { step: 'preview'; notice: 'denied' | 'blocked' | null }
+  /** asked: the phone answered a question about its devices, so a refusal is worth a look. */
+  | { step: 'preview'; asked: boolean }
   | { step: 'joining' }
   | { step: 'live' }
   | { step: 'failed'; message: string }
@@ -25,22 +26,13 @@ export type PhaseEvent =
   | { type: 'failed'; message: string }
   /** A 410 lesson_ended join, or one's own end for everyone: final unless reopened in time. */
   | { type: 'ended'; reopenUntil: string | null; mayReopen: boolean }
-  /** Back from the device settings: the permissions read again. */
-  | { type: 'rechecked'; answer: CamMicAnswer }
+  /** The permissions read again: back in the app, or asked from the preview. */
+  | { type: 'rechecked' }
   | { type: 'status'; status: RoomStatus }
   | { type: 'leave' }
   | { type: 'retry' };
 
 const bothGranted = (a: CamMicAnswer) => a.mic === 'granted' && a.cam === 'granted';
-
-/**
- * The preview's notice: blocked beats denied (only the settings help); null when both were allowed.
- */
-export function answerNotice(answer: CamMicAnswer | null): 'denied' | 'blocked' | null {
-  if (!answer) return null;
-  if (answer.mic === 'blocked' || answer.cam === 'blocked') return 'blocked';
-  return bothGranted(answer) ? null : 'denied';
-}
 
 const CLOSING: Partial<Record<RoomStatus, ClosedWhy>> = {
   ended: 'ended',
@@ -66,11 +58,11 @@ type Rules = { [K in PhaseEvent['type']]: Rule<Extract<PhaseEvent, { type: K }>>
 const RULES: Rules = {
   checked: {
     from: ['checking'],
-    to: (e) => (bothGranted(e.answer) ? { step: 'preview', notice: null } : { step: 'permission' }),
+    to: (e) => (bothGranted(e.answer) ? { step: 'preview', asked: false } : { step: 'permission' }),
   },
   answered: {
     from: ['permission'],
-    to: (e) => ({ step: 'preview', notice: answerNotice(e.answer) }),
+    to: (e) => ({ step: 'preview', asked: e.answer !== null }),
   },
   join: { from: ['preview'], to: () => ({ step: 'joining' }) },
   joined: { from: ['joining'], to: () => ({ step: 'live' }) },
@@ -86,7 +78,7 @@ const RULES: Rules = {
   },
   rechecked: {
     from: ['preview'],
-    to: (e) => ({ step: 'preview', notice: answerNotice(e.answer) }),
+    to: () => ({ step: 'preview', asked: true }),
   },
   // Only from live: a disconnect after our own leave stays `left`.
   status: {
@@ -100,7 +92,7 @@ const RULES: Rules = {
     from: ['checking', 'permission', 'preview', 'joining', 'live', 'failed'],
     to: () => ({ step: 'closed', why: 'left' }),
   },
-  retry: { from: ['failed', 'closed'], to: () => ({ step: 'preview', notice: null }) },
+  retry: { from: ['failed', 'closed'], to: () => ({ step: 'preview', asked: false }) },
 };
 
 /**

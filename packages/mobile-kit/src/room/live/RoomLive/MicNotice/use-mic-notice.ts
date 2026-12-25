@@ -1,37 +1,17 @@
-import { Platform } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
-import type { MicOffWhy } from '../../../model/mic';
 import { useAnnounce } from '../../../screen/use-announce';
+import { fixesNow, lineBox } from './mic-notice.helpers';
 import type { MicNoticeProps } from './MicNotice.types';
 
-const M = t.mobileRoom.mic;
-
-interface Fix {
-  message: () => string;
-  label: string;
-  /** Asking again shows nothing any more, so the button goes to the phone's settings. */
-  settings?: true;
-}
-
-const FIXES: Record<MicOffWhy, Fix> = {
-  denied: { message: () => M.denied, label: M.allow },
-  blocked: {
-    // Android opens the app's page, where the microphone is one step further; iOS shows it there.
-    message: () => (Platform.OS === 'android' ? M.blockedAndroid : M.blocked),
-    label: t.mobileRoom.permission.openSettings,
-    settings: true,
-  },
-  failed: { message: () => M.failed, label: t.common.retry },
-  off: { message: () => M.off, label: M.turnOn },
-};
-
 export function useMicNotice({ off, onFix, onSettings }: MicNoticeProps) {
-  const fix = FIXES[off.problem];
-  const message = fix.message();
+  const { fontScale } = useWindowDimensions();
+  const { message, label, settings } = fixesNow()[off.problem];
   useAnnounce(message, off.said);
   return {
+    box: lineBox(fontScale),
     message,
-    label: off.trying ? M.trying : fix.label,
-    fix: fix.settings ? onSettings : onFix,
+    label: off.trying ? t.mobileRoom.mic.trying : label,
+    fix: settings ? onSettings : onFix,
   };
 }

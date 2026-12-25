@@ -1,0 +1,40 @@
+import { Platform } from 'react-native';
+import { z } from 'zod';
+import { t } from '../../../../lib/i18n/i18n';
+import { shape, space, type } from '../../../../theme';
+import { micOffWhy } from '../../../model/mic';
+
+const fixes = z
+  .record(
+    micOffWhy,
+    z.object({
+      message: z.string(),
+      label: z.string(),
+      /** Asking again shows nothing any more, so the button goes to the phone's settings. */
+      settings: z.boolean(),
+    }),
+  )
+  .readonly();
+
+/** Read when it shows: `t` gets the admins' overrides after this module loads. */
+export function fixesNow() {
+  const { mic: M, permission: P } = t.mobileRoom;
+  // Android opens the app's page, where the microphone is one step further; iOS shows it there.
+  const blocked = Platform.OS === 'android' ? M.blockedAndroid : M.blocked;
+  return fixes.decode({
+    denied: { message: M.denied, label: M.allow, settings: false },
+    blocked: { message: blocked, label: P.openSettings, settings: true },
+    failed: { message: M.failed, label: t.common.retry, settings: false },
+    off: { message: M.off, label: M.turnOn, settings: false },
+  });
+}
+
+/**
+ * The part with the line leaves the people in view, however long the line, and never gets lower
+ * than one line or than the cross beside it.
+ */
+export const lineBox = (fontScale: number) => ({
+  paddingTop: space[3],
+  maxHeight: '30%' as const,
+  minHeight: space[3] + Math.max(shape.control.touch, type.lineHeight(type.size.sm) * fontScale),
+});

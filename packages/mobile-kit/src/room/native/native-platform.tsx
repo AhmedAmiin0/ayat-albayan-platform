@@ -6,7 +6,7 @@ import { nativeKeepAwake } from './keep-awake.native.adapter';
 import { liveKitNative, type LiveKitNative } from './livekit-native';
 import { nativeAudio } from './native-audio';
 import { createNativeClient } from './native-client';
-import { askCamMic, askMic, checkCamMic, openPreview } from './native-media';
+import { nativeMedia, openPreview } from './native-media';
 
 type TrackRef = ComponentProps<LiveKitNative['sdk']['VideoTrack']>['trackRef'];
 
@@ -25,7 +25,7 @@ function platformOf(n: LiveKitNative): RoomPlatform {
       <RTCView streamURL={streamUrl} mirror objectFit="cover" style={fill} />
     ),
     openPreview: () => openPreview(n),
-    media: { check: checkCamMic, ask: askCamMic, askMic },
+    media: nativeMedia(),
     reportMicOff: (problem) => reportCrash(new Error(`room microphone off: ${problem}`)),
     audio: nativeAudio(n),
     devices: deviceMemory,

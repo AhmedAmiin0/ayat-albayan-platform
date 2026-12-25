@@ -1785,9 +1785,9 @@
       "blockedAndroid": "Your microphone is off, so no one can hear you. In the settings choose “Permissions”, then “Microphone”, and allow it, then come back.",
       "failed": "The microphone could not start, so no one can hear you. Check the internet connection, then try again.",
       "off": "Your microphone is off, so no one can hear you.",
-      "turnOn": "Turn on the microphone",
+      "turnOn": "Turn on",
       "on": "Your microphone is on.",
-      "trying": "Turning on the microphone…",
+      "trying": "Turning on…",
       "allow": "Allow"
     },
     "preview": {

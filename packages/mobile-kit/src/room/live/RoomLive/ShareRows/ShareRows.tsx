@@ -11,7 +11,7 @@ import { MoreIcon } from '../../room-icons';
 import type { ShareRowsProps } from './ShareRows.types';
 import { useShareRows } from './use-share-rows';
 
-/** The share rows over the round controls; folded behind «more» while a page holds the stage. */
+/** The share rows over the round controls; folded behind «more» while something needs the room. */
 export function ShareRows(props: ShareRowsProps) {
   const r = useShareRows(props);
   return (
