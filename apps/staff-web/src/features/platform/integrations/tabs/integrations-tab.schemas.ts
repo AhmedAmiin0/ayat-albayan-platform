@@ -5,6 +5,7 @@ export const INTEGRATIONS_TABS = [
   'notifications',
   'fx',
   'google',
+  'answers',
   'media',
   'storage',
   'payment',

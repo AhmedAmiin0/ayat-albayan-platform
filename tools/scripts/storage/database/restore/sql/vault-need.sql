@@ -32,7 +32,8 @@ with events as ( -- every save and every clear of a key was audited; the last on
     'WA_CHAT_APP_SECRET', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'EXPO_ACCESS_TOKEN',
     'WEB_PUSH_VAPID_PRIVATE_KEY', 'KAPSO_API_KEY', 'KAPSO_WEBHOOK_SECRET', 'WACRM_API_KEY',
     'WACRM_WEBHOOK_SECRET', 'EVOLUTION_API_KEY', 'GOOGLE_CLIENT_SECRET', 'CALLS_TURN_SECRET',
-    'GIPHY_API_KEY', 'STRIPE_API_KEY', 'STRIPE_WEBHOOK_SECRET', 'MINIO_SECRET_KEY'
+    'GIPHY_API_KEY', 'STRIPE_API_KEY', 'STRIPE_WEBHOOK_SECRET', 'MINIO_SECRET_KEY',
+    'ANSWERS_API_KEY'
   ]) part
   where public.integration_secret_key_ok(part)
   union all

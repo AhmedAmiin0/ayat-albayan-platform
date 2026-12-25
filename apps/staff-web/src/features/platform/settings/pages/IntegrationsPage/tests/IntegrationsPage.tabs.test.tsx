@@ -55,7 +55,7 @@ function renderTab(tab: IntegrationsTab) {
 }
 
 describe('«التكاملات» shows one section at a time (UX-R2-11)', () => {
-  it('a vertical tab strip of seven sections; the open one names its panel', async () => {
+  it('a vertical tab strip of eight sections; the open one names its panel', async () => {
     renderTab('notifications');
     await screen.findByRole('button', { name: s.saveValues });
     const strip = screen.getByRole('tablist', { name: s.tabs.label });
@@ -67,6 +67,7 @@ describe('«التكاملات» shows one section at a time (UX-R2-11)', () => 
       s.tabs.notifications,
       s.tabs.fx,
       s.tabs.google,
+      s.tabs.answers,
       s.tabs.media,
       s.tabs.storage,
       s.tabs.payment,

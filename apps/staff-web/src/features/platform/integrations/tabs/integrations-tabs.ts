@@ -20,6 +20,7 @@ export const TAB_GROUPS = z
     notifications: ['expo', 'web_push'],
     fx: ['fx'],
     google: ['google'],
+    answers: ['answers'],
     media: ['giphy'],
     storage: ['storage'],
     payment: ['stripe'],
