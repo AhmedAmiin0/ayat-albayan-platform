@@ -48,7 +48,21 @@ describe('editing days off', () => {
     });
   });
 
-  it('an edge nobody touched keeps its hour: a leave entered with times is not widened', () => {
+  it('one changed day sends both as the form shows them, also of an entry typed elsewhere', () => {
+    const riyadh = 'Asia/Riyadh';
+    const shown = timeOffDraftOf(OFF, riyadh);
+    expect(shown).toMatchObject({ from: '2027-01-17', to: '2027-01-20' });
+    expect(editedTimeOffBody(OFF, { ...shown, from: '2027-01-18' }, riyadh)).toEqual({
+      ok: true,
+      body: {
+        starts_at: '2027-01-17T21:00:00.000Z',
+        ends_at: '2027-01-20T21:00:00.000Z',
+        reason: 'سفر',
+      },
+    });
+  });
+
+  it('a new reason alone keeps the hours: a leave entered with times is not widened', () => {
     const timed = { ...OFF, starts_at: '2027-01-17T10:00:00.000Z' };
     const result = edit({ reason: 'ظرف عائلي' }, timed);
     expect(result).toEqual({

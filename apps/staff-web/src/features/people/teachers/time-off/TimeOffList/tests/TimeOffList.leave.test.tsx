@@ -72,12 +72,27 @@ describe('the days off of a teacher with the leave part on', () => {
     fireEvent.click(await screen.findByRole('button', { name: `${A.timeOffDelete} ${SPAN}` }));
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText(counted(W.touched.booked, 4))).toBeTruthy();
+    expect(within(dialog).getByText(W.touched.zone.replace('{city}', 'القاهرة'))).toBeTruthy();
     expect(within(dialog).getByText(W.touched.deleting)).toBeTruthy();
     mockApi.clear();
     fireEvent.click(within(dialog).getByRole('button', { name: A.timeOffDeleteYes }));
     await waitFor(() => expect(dialog.isConnected).toBe(false));
     expect(mockApi.writes()).toEqual([{ method: 'DELETE', path: `${ROWS}/${OFF_ID}` }]);
     expect(paths()).toEqual(expect.arrayContaining([ROWS, '/lessons/in-leave']));
+  });
+
+  it('a delete waits until its lessons are counted', async () => {
+    let finish: (value: unknown) => void = vi.fn();
+    const counting = new Promise<unknown>((resolve) => (finish = resolve));
+    mockApi.answer('GET', `${ROWS}/touched`, counting);
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: `${A.timeOffDelete} ${SPAN}` }));
+    const yes = within(await screen.findByRole('dialog')).getByRole('button', {
+      name: A.timeOffDeleteYes,
+    });
+    expect(yes).toHaveProperty('disabled', true);
+    finish(touched(4));
+    await waitFor(() => expect(yes).toHaveProperty('disabled', false));
   });
 
   it('the edit button opens the same form on those days', async () => {

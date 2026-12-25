@@ -56,6 +56,7 @@ describe('adding days off with the part on (docs/81 §5.1)', () => {
     type(A.endsAt, '2027-01-19');
     const banner = await screen.findByRole('region', { name: W.touched.title });
     expect(await within(banner).findByText(counted(W.touched.booked, 3))).toBeTruthy();
+    expect(within(banner).getByText(W.touched.zone.replace('{city}', 'القاهرة'))).toBeTruthy();
     const query = new URLSearchParams({ from: OFF.starts_at, to: OFF.ends_at });
     expect(mockApi.reads().map((r) => r.path)).toEqual([`${TOUCHED}?${query}`]);
     press(A.timeOffAdd);
@@ -65,6 +66,24 @@ describe('adding days off with the part on (docs/81 §5.1)', () => {
       ends_at: OFF.ends_at,
       reason: null,
     });
+  });
+
+  it('waits for the count, also of days that were changed after a first one', async () => {
+    open();
+    pickDays();
+    const save = screen.getByRole('button', { name: A.timeOffAdd });
+    expect(await screen.findByText(W.touched.reading)).toBeTruthy();
+    expect(save).toHaveProperty('disabled', true);
+    await screen.findByText(counted(W.touched.booked, 3));
+    expect(save).toHaveProperty('disabled', false);
+    let finish: (value: unknown) => void = vi.fn();
+    const counting = new Promise<unknown>((resolve) => (finish = resolve));
+    mockApi.answer('GET', TOUCHED, counting);
+    type(A.endsAt, '2027-01-20');
+    expect(save).toHaveProperty('disabled', true);
+    finish(touched(4));
+    await screen.findByText(counted(W.touched.booked, 4));
+    expect(save).toHaveProperty('disabled', false);
   });
 
   it('after the save it says no lesson moved and leads to the page of this leave', async () => {
@@ -104,6 +123,7 @@ describe('adding days off with the part on (docs/81 §5.1)', () => {
     mockApi.answer('POST', `/teachers/${TEACHER}/time-off`, refusal(500));
     open();
     pickDays();
+    await screen.findByText(counted(W.touched.booked, 3));
     press(A.timeOffAdd);
     expect(await screen.findByText(t.common.error)).toBeTruthy();
     expect(screen.getByLabelText(A.startsAt)).toHaveProperty('value', '2027-01-17');

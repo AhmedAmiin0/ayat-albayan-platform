@@ -2,6 +2,7 @@ import type { TouchedLessons } from '@ab/shared';
 import { useId, useState, type SubmitEvent } from 'react';
 import { t, viewerZone } from '@ab/web-kit';
 import {
+  isCounting,
   useLeaveWrite,
   useMayDecide,
   useTouchedRead,
@@ -47,6 +48,7 @@ export function useTimeOffDialog({ teacherId, tz, off, onClose }: TimeOffDialogP
     saving: save.isPending,
     error: problemOf(error, save.isError),
     touched,
+    counting: isCounting(touched),
     savedId,
   };
 }

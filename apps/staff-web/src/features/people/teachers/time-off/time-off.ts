@@ -54,14 +54,18 @@ export const timeOffDraftOf = (
   reason: off.reason ?? '',
 });
 
-/** An edge whose day was not changed keeps its hour: some entries were made with times. */
+const sameDays = (a: TimeOffDraft, b: TimeOffDraft): boolean => a.from === b.from && a.to === b.to;
+
+/**
+ * A changed day sends both edges as the whole days shown, so no hidden hour leaves a shown day
+ * open. With the same days the old instants stay: some entries were made with times.
+ */
 export function editedTimeOffBody(off: TimeOff, draft: TimeOffDraft, tz: string): Body {
   const next = toTimeOffBody(draft, tz);
   if (!next.ok) return next;
-  const was = timeOffDraftOf(off, tz);
-  const kept = {
-    ...(draft.from === was.from && { starts_at: new Date(off.starts_at).toISOString() }),
-    ...(draft.to === was.to && { ends_at: new Date(off.ends_at).toISOString() }),
+  const kept = sameDays(draft, timeOffDraftOf(off, tz)) && {
+    starts_at: new Date(off.starts_at).toISOString(),
+    ends_at: new Date(off.ends_at).toISOString(),
   };
   return { ok: true, body: { ...next.body, ...kept } };
 }

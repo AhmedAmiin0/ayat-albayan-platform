@@ -19,7 +19,7 @@ export function TimeOffDialog(props: TimeOffDialogProps) {
           <Button type="button" variant="ghost" onClick={props.onClose}>
             {t.common.cancel}
           </Button>
-          <Button type="submit" form={v.formId} disabled={v.saving}>
+          <Button type="submit" form={v.formId} disabled={v.saving || v.counting}>
             {v.saving ? t.common.saving : v.words.submit}
           </Button>
         </>
@@ -29,7 +29,7 @@ export function TimeOffDialog(props: TimeOffDialogProps) {
         <TimeOffFields draft={v.draft} onChange={v.change} />
         {v.touched && (
           <div className="sm:col-span-2">
-            <TouchedLessons read={v.touched} act="saving" />
+            <TouchedLessons read={v.touched} act="saving" tz={props.tz} />
           </div>
         )}
         {v.error && <FormAlert className="sm:col-span-2">{v.error}</FormAlert>}
