@@ -92,6 +92,14 @@ describe('a number typed into a cancel or move text', () => {
     expect(texts()).toEqual([['off', TYPED, null], ['gone', null, TYPED]]);
   });
 
+  it('a meeting link in a reason stays whole for her, in the table and in the head', () => {
+    const cancel_reason = 'انقطع النت، نكمل على https://zoom.us/j/81234567890?pwd=abc';
+    const linked = lessons.map((l) => ({ ...l, cancel_reason }));
+    const table = toAttendanceTable({ ...input, lessons: linked, reader: 'teacher' }, NOW).items;
+    for (const row of [...table, ...upcomingRows(linked)])
+      expect(row.cancel_reason ?? row.move_reason).toBe(cancel_reason);
+  });
+
   it('the head of her file is masked too', () => {
     const shown = upcomingRows(lessons).map((r) => r.cancel_reason ?? r.move_reason);
     expect(shown).toEqual([READ, READ]);

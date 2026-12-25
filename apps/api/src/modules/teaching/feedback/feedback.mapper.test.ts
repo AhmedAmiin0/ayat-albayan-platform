@@ -35,6 +35,13 @@ describe('feedback mapper', () => {
     expect(toTeacherRowView(listRow({ note: null }), people).note).toBeNull();
   });
 
+  it('a meeting link in the note stays whole, a phone link loses its number', () => {
+    const note = 'نكمل على https://zoom.us/j/81234567890?pwd=abc';
+    expect(toTeacherRowView(listRow({ note }), people).note).toBe(note);
+    const chat = listRow({ note: 'https://wa.me/201000000123' });
+    expect(toTeacherRowView(chat, people).note).toBe('https://wa.me/•••');
+  });
+
   it('the public form view never carries the number, only its last two digits', () => {
     expect(toFormView(publicContext())).toEqual({
       teacherName: 'أبرار',

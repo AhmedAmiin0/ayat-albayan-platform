@@ -9,7 +9,7 @@ import {
 } from '@ab/shared';
 import type { FeedbackRating } from '@ab/catalog';
 import { asResponse } from '@/common/http/returns';
-import { maskPhones, phoneTail } from '@/common/rules/phone-mask';
+import { maskBody, phoneTail } from '@/common/rules/phone-mask';
 import type { Answer, PublicContext } from './feedback.repo';
 import type { AverageRow, FeedbackListRow } from './read/feedback.read.repo';
 
@@ -66,7 +66,7 @@ export function toRowView(row: FeedbackListRow, people: People): FeedbackRowView
 export function toTeacherRowView(row: FeedbackListRow, people: People): TeacherFeedbackRowView {
   return asResponse(teacherFeedbackRowViewSchema, {
     ...common(row, people),
-    note: row.note && maskPhones(row.note),
+    note: row.note && maskBody(row.note),
   });
 }
 

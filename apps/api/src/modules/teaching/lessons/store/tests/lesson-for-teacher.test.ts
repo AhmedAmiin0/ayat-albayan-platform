@@ -11,6 +11,7 @@ import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 const TYPED = 'سفر، وللتواصل 0100 000 0123';
 const READ = 'سفر، وللتواصل •••';
 const MOVED = 'أعتذر، نعوضها 16/12/2026 5 م';
+const MEETING = 'انقطع النت، نكمل على https://zoom.us/j/81234567890?pwd=abc';
 const AT = { starts_at: '2026-10-04T14:00:00Z', ends_at: '2026-10-04T14:45:00Z' };
 const CLASH = {
   kind: 'student_busy',
@@ -44,6 +45,7 @@ describe('lessonForTeacher: what a teacher may read of a lesson', () => {
     (status) => {
       expect(reasonOf(status, TYPED)).toBe(READ);
       expect(reasonOf(status, MOVED)).toBe(MOVED);
+      expect(reasonOf(status, MEETING)).toBe(MEETING);
       expect(reasonOf(status, null)).toBeNull();
     },
   );
@@ -71,8 +73,10 @@ describe('lessonForTeacher: what a teacher may read of a lesson', () => {
       ...before.pending_proposal,
       note: READ,
     });
-    const quiet = view({ proposals: [{ ...PROPOSAL, note: null }] });
-    expect(lessonForTeacher(quiet).pending_proposal).toEqual(quiet.pending_proposal);
+    for (const note of [null, MEETING]) {
+      const kept = view({ proposals: [{ ...PROPOSAL, note }] });
+      expect(lessonForTeacher(kept).pending_proposal).toEqual(kept.pending_proposal);
+    }
   });
 
   it('nothing else changes, and the answer still fits the contract', () => {

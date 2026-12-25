@@ -67,15 +67,15 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     server secret from env/Vault), never `phone_e164`, wamids or contact numbers;
   - teacher routes use the ref (`/teacher/chats/:ref` on web, `teacher/chats/[ref]` on the phone);
   - phone search is off for teachers; a contact name that is only digits is shown masked;
-  - a number typed into a text reads `•••`: message texts, captions, quotes, template values, file
-    names and search snippets, notes, bell rows and push texts, cancel and move texts, the family's
-    note of a review. One rule, `apps/api/src/common/rules/phone-mask`: seven digits or more in a
-    text, eight or more in a link. In doubt it is hidden.
-    The stored text never changes: the family gets a message as the teacher wrote it, staff read
-    everything whole. The answer to a text she has just sent repeats it as she typed it, because
-    installed apps know their own send by that text. A correction or an edit of hers that carries
-    `•••` over a text with a number is refused (400 `number_hidden`), as the family would read the
-    dots;
+  - a number typed into a text reads `•••`: message texts, captions, quotes, template values and
+    what stands behind their buttons, file names and search snippets, notes, bell rows and push
+    texts, cancel and move texts, the family's note of a review. One rule,
+    `apps/api/src/common/rules/phone-mask`: seven digits or more in a text, eight or more in a
+    link. In doubt it is hidden. The stored text never changes: the family gets a message as the
+    teacher wrote it, staff read everything whole.
+    The answer to a text she has just sent repeats it as she typed it, because installed apps know
+    their own send by that text. A correction or an edit of hers that carries `•••` over a text
+    with a number is refused (400 `number_hidden`), as the family would read the dots;
   - what stays and what is hidden: a run of digits is read as a whole, with every sign, blank and
     new line between them, and only then cut, where a part is harmless by itself. These stay:
     - days, alone, in a list or a range, with hours, pages, marks or a count beside them:
@@ -102,7 +102,14 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     mask, and a chat or review filter with a digit in it finds nothing (the reviews list says so);
   - the staff inbox never names the colleague who holds a chat: `assignee` is she or null, `held`
     says that a colleague has it, `viewers` is empty, and a note of hers may mention the office
-    only. An admin's preview as teacher reads the same;
+    only, as she reads no other mention than her own and the office's. An admin's preview as
+    teacher reads the same, and her own preview as another role stays masked;
+  - a bell row or a push of hers carries what her apps open (ids, instants, the ref of a chat) and
+    no phone, nor does the list give an old one. What concerns a family's owner goes to an owner
+    who is sales or admin today. The kinds that name a family's money (`push-readers.ts` in
+    `packages/shared`) are neither sent to her nor listed or counted in her bell;
+  - why a report's PDF failed is the office's to read (`pdf_error` is null for her); her own report
+    texts stay as she wrote them, since a saved draft would store the mask;
   - Realtime for teachers carries ids only (rule 20); check RLS on `messages` for the teacher role;
   - a contract test fails if any teacher-facing response contains an E.164-looking string.
 - Sends: from the chosen number. Outside the 24 h window the text enters the existing

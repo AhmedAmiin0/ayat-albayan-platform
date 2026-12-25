@@ -1,7 +1,7 @@
 import type { LessonStatus } from '@ab/catalog';
 import type { LessonView } from '@ab/schedule';
 import { COURSE_PAUSE_REASON } from '@ab/shared';
-import { maskPhones } from '@/common/rules/phone-mask';
+import { maskBody } from '@/common/rules/phone-mask';
 
 type Reading = (text: string) => string | null;
 
@@ -13,10 +13,10 @@ const hidden: Reading = () => null;
  * words can carry money, so of those only the pause of a course.
  */
 const CANCEL_REASON: Partial<Record<LessonStatus, Reading>> = {
-  cancelled_by_teacher: maskPhones,
+  cancelled_by_teacher: maskBody,
   cancelled_by_admin: pauseOnly,
-  rescheduled: maskPhones,
-  excused: maskPhones,
+  rescheduled: maskBody,
+  excused: maskBody,
 };
 
 const readAs = (read: Reading, text: string | null): string | null =>
@@ -24,7 +24,7 @@ const readAs = (read: Reading, text: string | null): string | null =>
 
 const requestWithoutPhone = (
   asked: LessonView['pending_proposal'],
-): LessonView['pending_proposal'] => asked && { ...asked, note: readAs(maskPhones, asked.note) };
+): LessonView['pending_proposal'] => asked && { ...asked, note: readAs(maskBody, asked.note) };
 
 /**
  * A lesson as its teacher may read it: same keys, without the admin's notes (why a clash was

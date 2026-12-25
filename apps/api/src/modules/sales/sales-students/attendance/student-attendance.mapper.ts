@@ -6,7 +6,7 @@ import {
   type StudentAttendanceTable,
 } from '@ab/shared';
 import { monthRangeIn, RIYADH_TZ, zonedPartsIn } from '@ab/time';
-import { maskPhones } from '@/common/rules/phone-mask';
+import { maskBody } from '@/common/rules/phone-mask';
 import { isTrialLesson } from '@/modules/finance/subscriptions';
 import { moveOf, reasonShown, type AttendanceReader } from './lesson-row-notes';
 import type { AttendanceLessonRow, AttendanceReportRow } from './student-attendance.rows';
@@ -17,7 +17,7 @@ const KIND_OF = { staff: attendanceKind, teacher: teacherAttendanceKind } as con
 /** People type numbers into a reason, and a teacher never reads a family's phone. */
 const TEXT_OF: Record<AttendanceReader, (text: string) => string> = {
   staff: (text) => text,
-  teacher: maskPhones,
+  teacher: maskBody,
 };
 
 /** "YYYY-MM" of an instant in a zone (Riyadh for staff, the teacher's own zone for her). */
