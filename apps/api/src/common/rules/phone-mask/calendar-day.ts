@@ -36,8 +36,8 @@ export const isCalendarDay = (run: string): boolean => {
 
 /** Year, month and day without a sign between them, which only a file name writes. */
 export const isFileDay = (run: string): boolean => {
-  const parts = FILE_DAY.exec(run)?.groups;
-  return plausible(parts) && within(parts?.['a'], 1, 12);
+  const parts: DayParts | undefined = FILE_DAY.exec(run)?.groups;
+  return plausible(parts) && within(parts?.a, 1, 12);
 };
 
 /** Hours, minutes and seconds without a sign between them. */

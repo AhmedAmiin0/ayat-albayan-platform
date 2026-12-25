@@ -18,6 +18,6 @@ export const keptNumberHint = (masked: string | undefined): string | undefined =
  * digits, since a hit would tell her a hidden number (docs/71 Part 2).
  */
 export function emptyReviews(filters: DataTableFilters['values'], office: boolean): string {
-  if (!office && hasDigit(filters['note'] ?? '')) return t.feedback.noMatchByDigits;
+  if (!office && hasDigit(filters.note ?? '')) return t.feedback.noMatchByDigits;
   return Object.values(filters).some(Boolean) ? t.feedback.noMatch : t.feedback.empty;
 }

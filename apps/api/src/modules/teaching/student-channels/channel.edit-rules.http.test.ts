@@ -42,7 +42,8 @@ describe('student channel edit / delete: open channel, text only, bell rows', ()
     const stored = 'الحلقة غدا، اتصلوا على 5550123';
     const edit = async (body: string, as: 'teacher' | 'guardian') => {
       const own = { sender_profile_id: as === 'teacher' ? 'p-t1' : 'p-g', sender_role: as };
-      t.edits.message.mockResolvedValue(messageRow({ id: M, created_at: now(), body: stored, ...own }));
+      const row = messageRow({ id: M, created_at: now(), body: stored, ...own });
+      t.edits.message.mockResolvedValue(row);
       const url = as === 'teacher' ? `/teachers/me/channels/${ST}/messages/${M}` : PORTAL;
       return t.patch(url, as, { body });
     };

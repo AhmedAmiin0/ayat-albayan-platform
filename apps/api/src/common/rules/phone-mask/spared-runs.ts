@@ -53,8 +53,10 @@ const isFileStamp = (text: string): boolean => {
   const { day = '', time = '000000' } = FILE_STAMP.exec(text)?.groups ?? {};
   return isFileDay(day) && isTime(time);
 };
-const isDayAndTime = (text: string): boolean =>
-  isTime(DAY_AND_TIME.exec(outline(text))?.groups?.['time'] ?? '');
+const isDayAndTime = (text: string): boolean => {
+  const { time = '' } = DAY_AND_TIME.exec(outline(text))?.groups ?? {};
+  return isTime(time);
+};
 /** «14.05.22 (1)», the second copy of a photo. */
 const isTimedCopy = (text: string): boolean => {
   const { h = '', m = '', s = '' } = COPY.exec(text)?.groups ?? {};
