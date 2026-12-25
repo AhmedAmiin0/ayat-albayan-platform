@@ -18,6 +18,7 @@ import { teacherColumns } from '@/features/people/teachers/teacher-columns';
 import { TeacherDialog } from '@/features/people/teachers/form/TeacherDialog';
 import type { Teacher, TeacherListRow } from '@ab/shared';
 import type { Page } from '@ab/core';
+import { LeaveLessonsLine } from './LeaveLessonsLine';
 
 type Props = {
   /** Page, column sort and filters, kept in the route search (R-NFR-08). */
@@ -88,6 +89,7 @@ export function TeachersPage({ list: state, onList, onOpen }: Props) {
           </Button>
         </div>
       </PageHead>
+      <LeaveLessonsLine />
       {list.isError && <FormAlert>{t.common.error}</FormAlert>}
       {list.isPending && <ListSkeleton />}
       {list.data && (

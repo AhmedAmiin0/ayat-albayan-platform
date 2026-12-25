@@ -28,10 +28,13 @@ export {
   weeklyHours,
   weeklyHoursLabel,
 } from './availability/track';
+export { useLeaveLessonsOn, useMayDecide } from './time-off/leave-lessons';
+export { useDayZone } from './time-off/use-day-zone';
 export { TimeOffList } from './time-off/TimeOffList';
 export {
   emptyTimeOffDraft,
   formatTimeOff,
   type TimeOffDraft,
+  timeOffDraftOf,
   toTimeOffBody,
 } from './time-off/time-off';

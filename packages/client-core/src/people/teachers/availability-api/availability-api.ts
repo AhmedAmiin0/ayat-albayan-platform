@@ -10,6 +10,7 @@ export function availabilityCalls(call: Call): AvailabilityCalls {
       call({ route: availabilityRoutes.replaceGrid, params: { id }, body }),
     timeOff: (id) => call({ route: availabilityRoutes.timeOff, params: { id } }),
     addTimeOff: (id, body) => call({ route: availabilityRoutes.addTimeOff, params: { id }, body }),
+    editTimeOff: (params, body) => call({ route: availabilityRoutes.editTimeOff, params, body }),
     removeTimeOff: (params) => call({ route: availabilityRoutes.removeTimeOff, params }),
   };
 }

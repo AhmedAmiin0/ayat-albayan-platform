@@ -10,6 +10,8 @@ export interface Crumb {
 
 interface Section {
   label: string;
+  /** The page it is opened from; default the dashboard. */
+  under?: Crumb;
 }
 
 /** A section whose rows open a page of their own. */
@@ -26,6 +28,10 @@ const NAV_SECTIONS: Record<string, Section> = Object.fromEntries(
 const SECTIONS: Record<string, Section> = {
   ...NAV_SECTIONS,
   book: { label: t.booking.title },
+  'leave-lessons': {
+    label: t.hr.standIn.web.title,
+    under: { label: t.nav.teachers, to: '/admin/teachers' },
+  },
 };
 
 const PROFILES: Record<string, ProfileSection> = {
@@ -53,5 +59,5 @@ export function crumbsFor(pathname: string): Crumb[] {
   if (section === 'students' && sub === 'reports') return reportCrumbs(lessonId);
   const page = PROFILES[section];
   if (id && page) return [{ label: page.label, to: page.to }, { label: page.profile }];
-  return [{ label: t.nav.dashboard, to: '/admin' }, { label: s.label }];
+  return [s.under ?? { label: t.nav.dashboard, to: '/admin' }, { label: s.label }];
 }

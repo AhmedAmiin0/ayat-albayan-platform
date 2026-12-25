@@ -84,6 +84,8 @@ import { Route as AdminContactsContactIdRouteImport } from './routes/admin/conta
 import { Route as AdminContactsFieldsRouteImport } from './routes/admin/contacts/fields'
 import { Route as AdminContactsImportRouteImport } from './routes/admin/contacts/import'
 import { Route as AdminContactsTagsRouteImport } from './routes/admin/contacts/tags'
+import { Route as AdminLeaveLessonsIndexRouteImport } from './routes/admin/leave-lessons/index'
+import { Route as AdminLeaveLessonsTimeOffIdRouteImport } from './routes/admin/leave-lessons/$timeOffId'
 import { Route as AdminSettingsAppearanceRouteImport } from './routes/admin/settings.appearance'
 import { Route as AdminSettingsCommunicationsRouteImport } from './routes/admin/settings.communications'
 import { Route as AdminSettingsCrmSectionsRouteImport } from './routes/admin/settings.crm-sections'
@@ -492,6 +494,17 @@ const AdminContactsTagsRoute = AdminContactsTagsRouteImport.update({
   path: '/contacts/tags',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminLeaveLessonsIndexRoute = AdminLeaveLessonsIndexRouteImport.update({
+  id: '/leave-lessons/',
+  path: '/leave-lessons/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLeaveLessonsTimeOffIdRoute =
+  AdminLeaveLessonsTimeOffIdRouteImport.update({
+    id: '/leave-lessons/$timeOffId',
+    path: '/leave-lessons/$timeOffId',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminSettingsAppearanceRoute = AdminSettingsAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
@@ -716,6 +729,7 @@ export interface FileRoutesByFullPath {
   '/admin/contacts/fields': typeof AdminContactsFieldsRoute
   '/admin/contacts/import': typeof AdminContactsImportRoute
   '/admin/contacts/tags': typeof AdminContactsTagsRoute
+  '/admin/leave-lessons/$timeOffId': typeof AdminLeaveLessonsTimeOffIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -733,6 +747,7 @@ export interface FileRoutesByFullPath {
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
   '/admin/contacts/': typeof AdminContactsIndexRoute
+  '/admin/leave-lessons/': typeof AdminLeaveLessonsIndexRoute
   '/admin/short-links/': typeof AdminShortLinksIndexRoute
   '/sales/contacts/': typeof SalesContactsIndexRoute
   '/sales/short-links/': typeof SalesShortLinksIndexRoute
@@ -815,6 +830,7 @@ export interface FileRoutesByTo {
   '/admin/contacts/fields': typeof AdminContactsFieldsRoute
   '/admin/contacts/import': typeof AdminContactsImportRoute
   '/admin/contacts/tags': typeof AdminContactsTagsRoute
+  '/admin/leave-lessons/$timeOffId': typeof AdminLeaveLessonsTimeOffIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -832,6 +848,7 @@ export interface FileRoutesByTo {
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
   '/admin/contacts': typeof AdminContactsIndexRoute
+  '/admin/leave-lessons': typeof AdminLeaveLessonsIndexRoute
   '/admin/short-links': typeof AdminShortLinksIndexRoute
   '/sales/contacts': typeof SalesContactsIndexRoute
   '/sales/short-links': typeof SalesShortLinksIndexRoute
@@ -921,6 +938,7 @@ export interface FileRoutesById {
   '/admin/contacts/fields': typeof AdminContactsFieldsRoute
   '/admin/contacts/import': typeof AdminContactsImportRoute
   '/admin/contacts/tags': typeof AdminContactsTagsRoute
+  '/admin/leave-lessons/$timeOffId': typeof AdminLeaveLessonsTimeOffIdRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -938,6 +956,7 @@ export interface FileRoutesById {
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
   '/admin/contacts/': typeof AdminContactsIndexRoute
+  '/admin/leave-lessons/': typeof AdminLeaveLessonsIndexRoute
   '/admin/short-links/': typeof AdminShortLinksIndexRoute
   '/sales/contacts/': typeof SalesContactsIndexRoute
   '/sales/short-links/': typeof SalesShortLinksIndexRoute
@@ -1028,6 +1047,7 @@ export interface FileRouteTypes {
     | '/admin/contacts/fields'
     | '/admin/contacts/import'
     | '/admin/contacts/tags'
+    | '/admin/leave-lessons/$timeOffId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -1045,6 +1065,7 @@ export interface FileRouteTypes {
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
     | '/admin/contacts/'
+    | '/admin/leave-lessons/'
     | '/admin/short-links/'
     | '/sales/contacts/'
     | '/sales/short-links/'
@@ -1127,6 +1148,7 @@ export interface FileRouteTypes {
     | '/admin/contacts/fields'
     | '/admin/contacts/import'
     | '/admin/contacts/tags'
+    | '/admin/leave-lessons/$timeOffId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -1144,6 +1166,7 @@ export interface FileRouteTypes {
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
     | '/admin/contacts'
+    | '/admin/leave-lessons'
     | '/admin/short-links'
     | '/sales/contacts'
     | '/sales/short-links'
@@ -1232,6 +1255,7 @@ export interface FileRouteTypes {
     | '/admin/contacts/fields'
     | '/admin/contacts/import'
     | '/admin/contacts/tags'
+    | '/admin/leave-lessons/$timeOffId'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -1249,6 +1273,7 @@ export interface FileRouteTypes {
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
     | '/admin/contacts/'
+    | '/admin/leave-lessons/'
     | '/admin/short-links/'
     | '/sales/contacts/'
     | '/sales/short-links/'
@@ -1813,6 +1838,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContactsTagsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/leave-lessons/': {
+      id: '/admin/leave-lessons/'
+      path: '/leave-lessons'
+      fullPath: '/admin/leave-lessons/'
+      preLoaderRoute: typeof AdminLeaveLessonsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/leave-lessons/$timeOffId': {
+      id: '/admin/leave-lessons/$timeOffId'
+      path: '/leave-lessons/$timeOffId'
+      fullPath: '/admin/leave-lessons/$timeOffId'
+      preLoaderRoute: typeof AdminLeaveLessonsTimeOffIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings/appearance': {
       id: '/admin/settings/appearance'
       path: '/appearance'
@@ -2132,8 +2171,10 @@ interface AdminRouteChildren {
   AdminContactsFieldsRoute: typeof AdminContactsFieldsRoute
   AdminContactsImportRoute: typeof AdminContactsImportRoute
   AdminContactsTagsRoute: typeof AdminContactsTagsRoute
+  AdminLeaveLessonsTimeOffIdRoute: typeof AdminLeaveLessonsTimeOffIdRoute
   AdminShortLinksCodeRoute: typeof AdminShortLinksCodeRoute
   AdminContactsIndexRoute: typeof AdminContactsIndexRoute
+  AdminLeaveLessonsIndexRoute: typeof AdminLeaveLessonsIndexRoute
   AdminShortLinksIndexRoute: typeof AdminShortLinksIndexRoute
   AdminpeopleStaffStaffIdRoute: typeof AdminpeopleStaffStaffIdRoute
   AdminpeopleStaffIndexRoute: typeof AdminpeopleStaffIndexRoute
@@ -2171,8 +2212,10 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContactsFieldsRoute: AdminContactsFieldsRoute,
   AdminContactsImportRoute: AdminContactsImportRoute,
   AdminContactsTagsRoute: AdminContactsTagsRoute,
+  AdminLeaveLessonsTimeOffIdRoute: AdminLeaveLessonsTimeOffIdRoute,
   AdminShortLinksCodeRoute: AdminShortLinksCodeRoute,
   AdminContactsIndexRoute: AdminContactsIndexRoute,
+  AdminLeaveLessonsIndexRoute: AdminLeaveLessonsIndexRoute,
   AdminShortLinksIndexRoute: AdminShortLinksIndexRoute,
   AdminpeopleStaffStaffIdRoute: AdminpeopleStaffStaffIdRoute,
   AdminpeopleStaffIndexRoute: AdminpeopleStaffIndexRoute,

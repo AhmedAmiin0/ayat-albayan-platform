@@ -58,5 +58,7 @@ export const saveAvailability = (teacherId: string, slots: AvailabilitySlot[]) =
 export const addTimeOff = (teacherId: string, body: TimeOffCreate) =>
   availability.addTimeOff(teacherId, body);
 
+export const editTimeOff = availability.editTimeOff;
+
 export const removeTimeOff = (teacherId: string, timeOffId: string) =>
   availability.removeTimeOff({ id: teacherId, timeOffId });

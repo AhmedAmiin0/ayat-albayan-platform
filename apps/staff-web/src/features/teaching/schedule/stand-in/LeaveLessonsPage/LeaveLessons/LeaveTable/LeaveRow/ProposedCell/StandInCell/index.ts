@@ -1,0 +1,1 @@
+export { StandInCell } from './StandInCell';
