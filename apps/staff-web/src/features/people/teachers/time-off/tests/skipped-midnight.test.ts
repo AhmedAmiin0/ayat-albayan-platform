@@ -1,6 +1,6 @@
 import { locale } from '@ab/web-kit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CAIRO } from '@/features/people/teachers/time-off/testing/leave.fixtures';
+import { CAIRO, OFF } from '@/features/people/teachers/time-off/testing/leave.fixtures';
 import {
   editedTimeOffBody,
   formatTimeOff,
@@ -30,11 +30,12 @@ const read = (off: typeof FRIDAY, zones: object = OFFICE) =>
   formatTimeOff(off.starts_at, off.ends_at, { cycle: '12', locale, ...zones });
 const draftOf = (off: typeof FRIDAY) => shownDraftOf({ ...off, reason: null }, OFFICE);
 
+const days = (from: string, to = from) => ({ from, to });
 const WHOLE = [
-  ['up to the day before', BEFORE, /25.*29 أبريل$/, '2027-04-25', '2027-04-29'],
-  ['on that day alone', FRIDAY, /30 أبريل$/, '2027-04-30', '2027-04-30'],
-  ['with it as the last day', LAST_DAY, /28.*30 أبريل$/, '2027-04-28', '2027-04-30'],
-  ['that ends with its midnight', TO_MIDNIGHT, /30 أبريل$/, '2027-04-30', '2027-04-30'],
+  ['up to the day before', BEFORE, { ...days('2027-04-25', '2027-04-29'), text: /25.*29 أبريل$/ }],
+  ['on that day alone', FRIDAY, { ...days('2027-04-30'), text: /30 أبريل$/ }],
+  ['with it at the end', LAST_DAY, { ...days('2027-04-28', '2027-04-30'), text: /28.*30 أبريل$/ }],
+  ['that ends with its midnight', TO_MIDNIGHT, { ...days('2027-04-30'), text: /30 أبريل$/ }],
 ] as const;
 
 describe('a leave beside a day that has no midnight (docs/81 §5)', () => {
@@ -43,11 +44,11 @@ describe('a leave beside a day that has no midnight (docs/81 §5)', () => {
     expect(FRIDAY).toEqual(span('2027-04-29T22:00:00.000Z', '2027-04-30T22:00:00.000Z'));
   });
 
-  it.each(WHOLE)('%s is whole days', (_, off, text, from, to) => {
+  it.each(WHOLE)('%s is whole days', (_, off, { text, ...shown }) => {
     expect(wholeDaysZone(off, OFFICE)).toBe(CAIRO);
     expect(read(off)).toMatch(text);
     expect(read(off)).not.toMatch(/:00|مايو/);
-    expect(draftOf(off)).toMatchObject({ from, to });
+    expect(draftOf(off)).toMatchObject(shown);
   });
 
   it('reads the same for a reader in Cairo when the zone of the teacher is not known', () => {
@@ -67,11 +68,7 @@ describe('a leave beside a day that has no midnight (docs/81 §5)', () => {
 
 describe('changing such a leave', () => {
   const edit = (off: typeof FRIDAY, patch: object) =>
-    editedTimeOffBody(
-      { ...off, id: 'o1', teacher_id: 't1', reason: null },
-      { ...draftOf(off), ...patch },
-      OFFICE,
-    );
+    editedTimeOffBody({ ...OFF, ...off, reason: null }, { ...draftOf(off), ...patch }, OFFICE);
 
   it('an earlier first day alone keeps the end', () => {
     expect(edit(FRIDAY, { from: '2027-04-29' })).toMatchObject({
