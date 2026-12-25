@@ -20,6 +20,7 @@ describe('PortalJoinRepo.oneOfAny: the lesson among the login students, one roun
     expect(f.trips).toEqual(['lesson_students']);
     const select = String(f.argsOf('lesson_students', 'select')?.[0]);
     expect(select).toContain('meeting_mode');
+    expect(select).toContain('rule:schedule_rules!lessons_rule_id_fkey(counted_on)');
     expect(select).not.toMatch(SECRET);
   });
 
