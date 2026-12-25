@@ -26,11 +26,17 @@ test('default: the oldest owed package, else the current one; no package → nul
   expect(defaultPackage(balanceOf())).toBeNull();
 });
 
-test('chosen: the picked payable package, else the default', () => {
+test('chosen: the held package, also once nothing is owed on it; an unknown one → the default', () => {
   const balance = balanceOf(owedOld, current);
   expect(chosenPackage(balance, SUB_ID)?.id).toBe(SUB_ID);
   expect(chosenPackage(balance, undefined)?.id).toBe(OLD_SUB_ID);
-  expect(chosenPackage(balanceOf(paidOld, current), OLD_SUB_ID)?.id).toBe(SUB_ID);
+  expect(chosenPackage(balanceOf(paidOld, current), OLD_SUB_ID)?.id).toBe(OLD_SUB_ID);
+  expect(chosenPackage(balanceOf(paidOld, current), 'gone')?.id).toBe(SUB_ID);
+});
+
+test('payable: the held package stays in the list once it is paid, in its own place', () => {
+  const ids = payablePackages(balanceOf(paidOld, current), OLD_SUB_ID).map((p) => p.id);
+  expect(ids).toEqual([OLD_SUB_ID, SUB_ID]);
 });
 
 test('empty form: amount and method are required, nothing to send', () => {

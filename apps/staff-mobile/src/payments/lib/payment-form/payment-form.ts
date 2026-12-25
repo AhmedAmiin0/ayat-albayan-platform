@@ -14,8 +14,6 @@ import type { Receipt } from '@/core/lib/receipts/receipt';
 
 /** What the admin has entered so far. Nothing is prefilled that the receipt should say. */
 export interface PaymentDraft {
-  /** Picked package; undefined → defaultPackage. */
-  subscriptionId?: string;
   amountText: string;
   method?: PaymentMethod;
   /** Days back on the Riyadh calendar; 0 = today (paid-day.ts). */
@@ -42,9 +40,14 @@ export function withMethod(draft: PaymentDraft, method: PaymentMethod): PaymentD
 // decision (owedFor).
 const owed = (p: SubscriptionView) => countsForMoney(p) && owesMore(p);
 
-/** Packages a payment can go to: the current one and any older one still owed money, oldest first. */
-export function payablePackages(balance: StudentBalanceView): SubscriptionView[] {
-  return balance.packages.filter((p) => p.id === balance.current?.id || owed(p));
+/**
+ * Packages a payment can go to: the current one, any older one still owed money and the one the
+ * form holds, oldest first. The held one stays when nothing is owed on it any more: the optimistic
+ * balance says so while its full rest is still on its way.
+ */
+export function payablePackages(balance: StudentBalanceView, heldId?: string): SubscriptionView[] {
+  const held = (p: SubscriptionView) => p.id === heldId && countsForMoney(p);
+  return balance.packages.filter((p) => p.id === balance.current?.id || owed(p) || held(p));
 }
 
 /** The oldest package still owed money (packages are used FIFO too), else the current one. */
@@ -52,12 +55,12 @@ export function defaultPackage(balance: StudentBalanceView): SubscriptionView | 
   return balance.packages.find(owed) ?? balance.current;
 }
 
-/** The package the form is on: the picked one while it is still payable, else the default. */
+/** The package the form is on: the held one, else the default. */
 export function chosenPackage(
   balance: StudentBalanceView,
-  subscriptionId: string | undefined,
+  heldId: string | undefined,
 ): SubscriptionView | null {
-  return payablePackages(balance).find((p) => p.id === subscriptionId) ?? defaultPackage(balance);
+  return payablePackages(balance, heldId).find((p) => p.id === heldId) ?? defaultPackage(balance);
 }
 
 interface DraftCheck {

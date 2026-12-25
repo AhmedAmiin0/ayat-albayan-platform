@@ -1,19 +1,21 @@
 import type { ReactNode } from 'react';
 import { EmptyState, ErrorState, KeyboardScroll, t } from '@ab/mobile-kit';
 import { PaymentForm } from '@/payments/components/PaymentForm';
-import type { PaymentPhase, PaymentScreenView } from './PaymentScreen.types';
+import type { PaymentPhase, StudentPaymentView } from './StudentPayment.types';
 
-export const PHASE_VIEWS: Record<PaymentPhase, (view: PaymentScreenView) => ReactNode> = {
-  form: ({ studentId, balance, offline, retry, back }) => (
+export const PHASE_VIEWS: Record<PaymentPhase, (view: StudentPaymentView) => ReactNode> = {
+  form: ({ studentId, sub, packages, hold, offline, retry, back }) => (
     <KeyboardScroll
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingBottom: 32 }}
       keyboardDismissMode="on-drag"
     >
-      {balance ? (
+      {sub ? (
         <PaymentForm
           studentId={studentId}
-          balance={balance}
+          sub={sub}
+          packages={packages}
+          onHold={hold}
           offline={offline}
           onRetry={retry}
           onDone={back}

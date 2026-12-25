@@ -1,5 +1,5 @@
 import { PAYMENT_METHODS, type PaymentMethod } from '@ab/catalog';
-import { dueOf, type StudentBalanceView } from '@ab/money';
+import { dueOf, type SubscriptionView } from '@ab/money';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Button, FilterPills, type FilterPill, ErrorLine, useNow, FormLabel } from '@ab/mobile-kit';
@@ -9,7 +9,7 @@ import { PackagePicker } from './PackagePicker';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ShortfallNote } from './ShortfallNote';
 import { paymentErrorText } from '@/core/lib/money/payment-errors';
-import { checkDraft, chosenPackage, emptyDraft, payablePackages, type PaymentDraft, withMethod } from '@/payments/lib/payment-form';
+import { checkDraft, emptyDraft, type PaymentDraft, withMethod } from '@/payments/lib/payment-form';
 import { ReceiptPicker } from '@/core/ui/form/ReceiptPicker';
 import { useRecordPayment } from '@/payments/hooks/use-record-payment';
 
@@ -26,8 +26,12 @@ function submitLabel(pending: boolean, draft: PaymentDraft): string {
 
 interface PaymentFormProps {
   studentId: string;
-  /** Names a package to pay: the current one, or an older one still owed money. */
-  balance: StudentBalanceView;
+  /** The package this pays: the current one, or an older one still owed money. */
+  sub: SubscriptionView;
+  /** payablePackages: what may be picked instead. */
+  packages: SubscriptionView[];
+  /** A pick, and any entry: what was entered is about the package on the screen. */
+  onHold: (subscriptionId: string) => void;
   /** The last read got no answer from the network: nothing may be sent until a retry gets one. */
   offline: boolean;
   onRetry: () => void;
@@ -36,16 +40,19 @@ interface PaymentFormProps {
 }
 
 /** R-PAY-01, R-MOB-02: bank transfers take up to 5 attachments; a refused save keeps all input. */
-export function PaymentForm({ studentId, balance, offline, onRetry, onDone }: PaymentFormProps) {
+export function PaymentForm(props: PaymentFormProps) {
+  const { studentId, sub, packages, onHold, offline, onRetry, onDone } = props;
   const now = useNow();
   const record = useRecordPayment(studentId);
   const [draft, setDraft] = useState<PaymentDraft>(emptyDraft);
   const [tried, setTried] = useState(false);
-  const sub = chosenPackage(balance, draft.subscriptionId);
-  if (!sub) return null;
   const check = checkDraft(draft, { sub, now });
   const errors = tried ? check.errors : {};
-  const set = (patch: Partial<PaymentDraft>) => setDraft((d) => ({ ...d, ...patch }));
+  const edit = (next: (draft: PaymentDraft) => PaymentDraft) => {
+    onHold(sub.id);
+    setDraft(next);
+  };
+  const set = (patch: Partial<PaymentDraft>) => edit((d) => ({ ...d, ...patch }));
   const submit = () => {
     setTried(true);
     if (check.input) record.mutate(check.input, { onSuccess: onDone });
@@ -58,11 +65,7 @@ export function PaymentForm({ studentId, balance, offline, onRetry, onDone }: Pa
 
   return (
     <View style={{ gap: 20 }}>
-      <PackagePicker
-        packages={payablePackages(balance)}
-        value={sub}
-        onChange={(subscriptionId) => set({ subscriptionId })}
-      />
+      <PackagePicker packages={packages} value={sub} onChange={onHold} />
       <AmountField
         value={draft.amountText}
         onChange={(amountText) => set({ amountText })}
@@ -81,7 +84,7 @@ export function PaymentForm({ studentId, balance, offline, onRetry, onDone }: Pa
           accessibilityLabel={t.payments.method}
           items={methodPills()}
           value={draft.method ?? ''}
-          onChange={(method) => (method ? setDraft((d) => withMethod(d, method)) : undefined)}
+          onChange={(method) => (method ? edit((d) => withMethod(d, method)) : undefined)}
         />
         {errors.method ? <ErrorLine message={errors.method} /> : null}
       </View>
