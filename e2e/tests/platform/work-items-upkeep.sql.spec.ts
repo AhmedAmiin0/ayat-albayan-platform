@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
-import { ask, finish, held, itemOf, PROBE } from '../../support/platform/work-items';
+import { ask, endHold, finish, held, itemOf, PROBE } from '../../support/platform/work-items';
 
 // The table's own upkeep (migration work_items: clean_work_items, work_health), and that no family,
 // teacher or visitor reaches any of it.
@@ -25,6 +25,34 @@ test.describe('work items: upkeep and rights (SQL)', () => {
         { key: 'b:1', code: 'print_failed' },
         { key: 'c:1', code: 'too_late' },
       ]);
+    });
+  });
+
+  test('a failed row goes after 90 days, not before', async () => {
+    await rolledBack(async (tx) => {
+      const failed = { state: 'failed', code: 'print_failed' };
+      for (const subject of ['old', 'young']) await finish(tx, await held(tx, subject), failed);
+      const ended = (key: string, days: number) =>
+        tx`update public.work_items set ended_at = now() - make_interval(days => ${days})
+           where key = ${key}`;
+      await ended('old:1', 91);
+      await ended('young:1', 89);
+      await tx`select public.clean_work_items()`;
+      const left = await tx`select key from public.work_items where kind = ${PROBE}`;
+      expect(left).toEqual([{ key: 'young:1' }]);
+    });
+  });
+
+  test('an item in hand is not ended for its age; once its hold is over it is', async () => {
+    await rolledBack(async (tx) => {
+      const item = await held(tx);
+      await tx`update public.work_items set useful_until = now() - interval '1 hour'
+        where id = ${item.id}`;
+      await tx`select public.clean_work_items()`;
+      expect(await itemOf(tx, 'a:1')).toMatchObject({ state: 'open', token: item.token });
+      await endHold(tx, item.id);
+      await tx`select public.clean_work_items()`;
+      expect(await itemOf(tx, 'a:1')).toMatchObject({ state: 'stopped', code: 'too_late' });
     });
   });
 
