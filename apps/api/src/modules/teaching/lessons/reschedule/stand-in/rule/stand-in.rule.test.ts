@@ -1,6 +1,6 @@
 import type { Gender, TeacherStatus } from '@ab/catalog';
 import type { AcademySettings } from '@ab/settings';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { HrPartGate } from '@/modules/platform/hr-gate';
@@ -8,8 +8,9 @@ import { HrSettings } from '@/modules/platform/hr-gate/hr.settings';
 import type { TeachersRepo } from '@/modules/people/teachers';
 import { LESSON_ID, OTHER_TEACHER_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { AskedLessonsRepo } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
-import { StandInRule } from '.';
+import { StandInTeachersRepo } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
 import { aLessonRow } from '@/modules/teaching/lessons/reschedule/stand-in/tests/asked-lesson.builder';
+import { StandInRule } from '.';
 
 const NOW = new Date('2026-10-02T10:00:00Z');
 const START = Date.parse('2026-10-04T14:00:00Z');
@@ -19,6 +20,7 @@ interface Person {
   id?: string;
   gender?: Gender;
   status?: TeacherStatus;
+  profile?: { is_test: boolean } | null;
 }
 
 interface World {
@@ -27,22 +29,28 @@ interface World {
   settings?: Partial<AcademySettings>;
 }
 
+const WOMAN = { id: OTHER_TEACHER_ID, gender: 'female', status: 'active', profile: null };
+const rowOf = (teacher: Person | null) => teacher && { ...WOMAN, ...teacher };
+
 function setup({ lesson = aLessonRow(), teacher = {}, settings = ON }: World = {}) {
-  const fake = fakeDb({ lessons: [{ data: lesson ? [lesson.build()] : [] }] });
-  const person = { id: OTHER_TEACHER_ID, gender: 'female', status: 'active', ...teacher };
-  const teachers = { get: vi.fn(async () => (teacher ? person : null)) };
+  const fake = fakeDb({
+    lessons: [{ data: lesson ? [lesson.build()] : [] }],
+    teachers: [{ data: rowOf(teacher) }],
+  });
   const rule = new StandInRule(
     new HrPartGate(readerOf(HrSettings, settings)),
     new AskedLessonsRepo(fake.db),
-    teachers as unknown as TeachersRepo,
+    new StandInTeachersRepo(fake.db, {} as TeachersRepo),
   );
   const check = (teacherId = OTHER_TEACHER_ID, now = NOW) =>
     rule.check({ lessonId: LESSON_ID, teacherId }, now);
-  return { rule, check, trips: fake.trips, teachers };
+  return { rule, check, trips: fake.trips };
 }
 
 const refused = (code: string) => ({ status: 409, response: { code, message: code } });
 const MAN = { gender: 'male' } as const;
+const LEFT = { status: 'inactive' } as const;
+const TEST_ACCOUNT = { profile: { is_test: true } };
 
 describe('StandInRule (docs/81 §5.6): who may be given one lesson by hand', () => {
   it('says yes to another woman, active, before the hour', async () => {
@@ -56,11 +64,8 @@ describe('StandInRule (docs/81 §5.6): who may be given one lesson by hand', () 
       { lesson: aLessonRow().ofGender(null), teacher: MAN },
       'gender_missing',
     ],
-    [
-      'a teacher who is not active',
-      { teacher: { status: 'inactive' as const } },
-      'teacher_not_active',
-    ],
+    ['a teacher who is not active', { teacher: LEFT }, 'teacher_not_active'],
+    ['a test account for a real student', { teacher: TEST_ACCOUNT }, 'test_account'],
     [
       'a lesson whose family asked for another time',
       { lesson: aLessonRow().asks('2026-10-05T14:00:00Z') },
@@ -68,6 +73,13 @@ describe('StandInRule (docs/81 §5.6): who may be given one lesson by hand', () 
     ],
   ])('refuses %s', async (_what, world, code) => {
     await expect(setup(world).check()).rejects.toMatchObject(refused(code));
+  });
+
+  it('lets a test account teach a test student, and a real login a real one', async () => {
+    const lesson = aLessonRow().of({ is_test: true });
+    await expect(setup({ lesson, teacher: TEST_ACCOUNT }).check()).resolves.toBe(true);
+    const real = setup({ teacher: { profile: { is_test: false } } });
+    await expect(real.check()).resolves.toBe(true);
   });
 
   it('refuses a man when one girl of several students is in the lesson', async () => {
@@ -109,10 +121,9 @@ describe('StandInRule (docs/81 §5.6): who may be given one lesson by hand', () 
 
 describe('StandInRule: what is not a stand-in', () => {
   it('the part off: nothing is asked and nothing refused, a man for a girl included', async () => {
-    const { check, trips, teachers } = setup({ teacher: MAN, settings: {} });
+    const { check, trips } = setup({ teacher: MAN, settings: {} });
     await expect(check()).resolves.toBe(false);
     expect(trips).toEqual([]);
-    expect(teachers.get).not.toHaveBeenCalled();
   });
 
   it('no teacher named: the lesson only moves in time', async () => {

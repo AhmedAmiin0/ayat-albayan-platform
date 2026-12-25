@@ -10,6 +10,14 @@ import { planNewRule, type RulePlan } from './rule-plan';
 
 type PlannedMove = { old: RuleWithLinks; plan: RulePlan; teacherLink: string | null };
 
+/** The clients name the lesson's present teacher; a request may spell the same id in capitals. */
+const namesStandIn = ({ stand_in_for, teacher_id }: LessonRow, teacherId: string): boolean =>
+  Boolean(stand_in_for) && teacherId.toLowerCase() === teacher_id;
+
+/** Who stands in holds that one lesson: the series stays with its own teacher (docs/81 §5.4). */
+const seriesRule = (lesson: LessonRow, old: RuleWithLinks, asked: WeeklyRule): WeeklyRule =>
+  namesStandIn(lesson, asked.teacherId) ? { ...asked, teacherId: old.teacher_id } : asked;
+
 /** Loads what a whole-rule reschedule needs and plans the replacement rule (R-SCH-07). */
 @Injectable()
 export class RulePlanner {
@@ -25,10 +33,11 @@ export class RulePlanner {
    * starts_before_lesson for a start before the tapped lesson's day: the old lessons in between
    * would stay beside the new ones (the old rule is excluded from the clash check).
    */
-  async plan(lesson: LessonRow, next: WeeklyRule): Promise<PlannedMove> {
+  async plan(lesson: LessonRow, asked: WeeklyRule): Promise<PlannedMove> {
     const old = lesson.rule_id ? await this.rules.rule(lesson.rule_id) : null;
     if (!old) throw badRequest('no_rule');
     if (old.status !== 'active') throw conflict('rule_not_active');
+    const next = seriesRule(lesson, old, asked);
     if (next.startsOn < localDateOf(new Date(), next.tz)) throw badRequest('date_in_past');
     if (next.startsOn < localDateOf(new Date(lesson.starts_at), next.tz)) throw badRequest('starts_before_lesson');
     const teacherLink = await this.teacherLink(old, next.teacherId);

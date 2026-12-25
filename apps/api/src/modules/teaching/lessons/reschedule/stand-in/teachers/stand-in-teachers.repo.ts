@@ -1,13 +1,16 @@
-import { OCCUPYING_LESSON_STATUSES, type UtcWindow } from '@ab/schedule';
+import { OCCUPYING_LESSON_STATUSES, type StandInPick, type UtcWindow } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { rows } from '@/common/db/errors';
+import { maybe, rows } from '@/common/db/errors';
 import { readAll } from '@/common/db/read-all';
 import { TeachersRepo } from '@/modules/people/teachers';
+import { isTestAccount } from './stand-in-teacher.mapper';
 import type { TeacherReads, TeachersAsked } from './stand-in-teachers.types';
 
+const PROFILE = 'profile:profiles!teachers_profile_id_fkey(is_test)' as const;
 const TEACHER_SELECT =
-  'id, display_name_ar, gender, status, programs, max_students, profile:profiles!teachers_profile_id_fkey(is_test)' as const;
+  `id, display_name_ar, gender, status, programs, max_students, ${PROFILE}` as const;
+const PICKED_SELECT = `id, gender, status, ${PROFILE}` as const;
 
 /** The teachers who could take a lesson and what fills their time. Service role: callers guard. */
 @Injectable()
@@ -31,6 +34,16 @@ export class StandInTeachersRepo {
       this.taught(studentIds),
     ]);
     return { teachers, loads, slots, timeOff, lessons, taught };
+  }
+
+  /** The one teacher the office picked by hand; null when nobody has this id. */
+  async picked(id: string): Promise<StandInPick['teacher'] | null> {
+    const row = maybe(
+      await this.db.from('teachers').select(PICKED_SELECT).eq('id', id).maybeSingle(),
+    );
+    if (!row) return null;
+    const { id: teacherId, gender, status } = row;
+    return { id: teacherId, gender, status, is_test: isTestAccount(row) };
   }
 
   private async active() {

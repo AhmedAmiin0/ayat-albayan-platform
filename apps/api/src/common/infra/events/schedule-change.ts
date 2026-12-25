@@ -14,7 +14,7 @@ interface Moved {
   lessonId: string;
   fromStartsAt: string;
   familyNotice?: boolean;
-  /** Set for a stand-in at the same hour: the teacher who held the lesson until now. */
+  /** Set for a stand-in, at any hour: the teacher who held the lesson until now. */
   standInFrom?: string;
 }
 /** «As usual»: a lesson inside days off stays with its teacher, who alone hears it. */

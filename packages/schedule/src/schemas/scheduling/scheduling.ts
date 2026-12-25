@@ -77,13 +77,21 @@ export const rescheduleRequestSchema = z.discriminatedUnion('scope', [
   }),
 ]);
 
-/** POST /lessons/:id/cancel (R-SCH-07). `rule` = this occurrence and every later one. */
-export const cancelRequestSchema = z.object({
-  scope: rescheduleScopeSchema,
-  by: z.enum(CANCEL_BY),
-  reason: requiredText,
-  ...fromLeave,
-});
+/**
+ * POST /lessons/:id/cancel (R-SCH-07). `rule` = this occurrence and every later one, never from the
+ * page of a leave: that one answers for one lesson.
+ */
+export const cancelRequestSchema = z
+  .object({
+    scope: rescheduleScopeSchema,
+    by: z.enum(CANCEL_BY),
+    reason: requiredText,
+    ...fromLeave,
+  })
+  .refine((body) => body.scope === 'one' || body.timeOffId === undefined, {
+    path: ['timeOffId'],
+    message: 'one_lesson_only',
+  });
 
 /** POST /teachers/me/lessons/:id/cancel (docs/46 D3): one lesson, a reason; by / scope forced. */
 export const teacherCancelSchema = z.object({ reason: requiredText.max(500) });

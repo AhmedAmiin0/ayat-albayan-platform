@@ -76,11 +76,17 @@ describe('RescheduleOneService: a stand-in', () => {
     expect(appliedChange(writer)?.lessons[0]).not.toHaveProperty('keep_confirmed');
   });
 
-  it('another hour is a move for everybody told, and still not the lasting teacher', async () => {
+  it('another hour: marked the same way, not confirmed, and it says who held it', async () => {
     const { move, writer, heard } = setup(CONFIRMED);
-    await move(LATER, true);
+    const id = await move(LATER, true);
     expect(marksOf(writer)).toEqual({ keep_confirmed: undefined, stand_in_for: TEACHER_ID });
-    expect(heard.mock.calls[0]?.[0]).not.toHaveProperty('standInFrom');
+    expect(heard).toHaveBeenCalledWith({
+      kind: 'lesson_rescheduled',
+      lessonId: id,
+      fromStartsAt: CONFIRMED.starts_at,
+      actorId: ADMIN.id,
+      standInFrom: TEACHER_ID,
+    });
   });
 
   it('a clash refuses a stand-in as it refuses any move', async () => {

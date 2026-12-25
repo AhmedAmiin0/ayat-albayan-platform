@@ -10,7 +10,7 @@ import type { DecidedLesson } from './stand-in.types';
 import { planDecided } from './stand-in.plan';
 
 /**
- * A stand-in at the same hour, or a lesson that stays «as usual», is told to those it concerns.
+ * A stand-in, or a lesson that stays «as usual», is told to those it concerns.
  * Both changes exist only while the leave lessons part is on.
  */
 @Injectable()

@@ -26,6 +26,10 @@ const ALL_DAY = allDayRows(RIYADH_TZ);
 const openHours = (teacherId: string, slots: readonly SlotRow[] | null): readonly WeeklyRow[] =>
   slots?.filter(isOf(teacherId)) ?? ALL_DAY;
 
+/** A teacher without a login yet is not a test account. */
+export const isTestAccount = ({ profile }: Pick<TeacherRow, 'profile'>): boolean =>
+  profile?.is_test ?? false;
+
 const teacherOf =
   (reads: TeacherReads) =>
   (row: TeacherRow): StandInTeacher => ({
@@ -33,7 +37,7 @@ const teacherOf =
     name: row.display_name_ar,
     gender: row.gender,
     status: row.status,
-    is_test: row.profile?.is_test ?? false,
+    is_test: isTestAccount(row),
     programs: row.programs,
     max_students: row.max_students,
     students_count: reads.loads.get(row.id) ?? 0,

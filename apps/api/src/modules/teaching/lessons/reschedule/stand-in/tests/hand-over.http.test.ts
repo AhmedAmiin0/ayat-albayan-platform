@@ -10,6 +10,7 @@ import {
 } from '@/modules/teaching/lessons/lessons.fakes';
 import { AskedLessonsRepo } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 import { askedLesson } from '@/modules/teaching/lessons/reschedule/stand-in/asked/asked-lesson.mapper';
+import { StandInTeachersRepo } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
 import { lessonsApp } from '@/modules/teaching/lessons/test-app';
 import { aLessonRow } from './asked-lesson.builder';
 
@@ -37,9 +38,10 @@ describe('POST /lessons/:id/reschedule to another teacher, the leave lessons par
     vi.restoreAllMocks();
   });
 
-  const give = (gender: Gender, over: object = {}) => {
-    const person = { id: OTHER_TEACHER_ID, gender, status: 'active', meeting_link: null };
-    h.teachers.get.mockResolvedValue(person);
+  const give = (gender: Gender, over: object = {}, is_test = false) => {
+    h.teachers.get.mockResolvedValue({ id: OTHER_TEACHER_ID, meeting_link: null });
+    const picked = { id: OTHER_TEACHER_ID, gender, status: 'active' as const, is_test };
+    vi.spyOn(h.app.get(StandInTeachersRepo, { strict: false }), 'picked').mockResolvedValue(picked);
     return h.call({ method: 'POST', url, body: { ...SAME_HOUR, ...over } });
   };
   const lessons = () => vi.spyOn(h.app.get(AskedLessonsRepo, { strict: false }), 'one');
@@ -60,6 +62,13 @@ describe('POST /lessons/:id/reschedule to another teacher, the leave lessons par
     partOn();
     const res = await give('male');
     expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
+    expect(h.writer.apply).not.toHaveBeenCalled();
+  });
+
+  it('a test account for a real student: 409 test_account and nothing is written', async () => {
+    partOn();
+    const res = await give('female', {}, true);
+    expect([res.statusCode, res.json().code]).toEqual([409, 'test_account']);
     expect(h.writer.apply).not.toHaveBeenCalled();
   });
 

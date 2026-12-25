@@ -5,10 +5,8 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';
-import type { RescheduleOneInput } from './one';
-import { RescheduleOneService } from './reschedule-one.service';
+import { OfficeMoveService } from './office-move.service';
 import { RescheduleRuleService } from './reschedule-rule.service';
-import { StandInRule } from './stand-in';
 
 type RescheduleIn = RouteInputOf<typeof lessonMoveRoutes.reschedule>;
 
@@ -18,9 +16,8 @@ type RescheduleIn = RouteInputOf<typeof lessonMoveRoutes.reschedule>;
 export class LessonRescheduleController {
   constructor(
     private readonly views: LessonViews,
-    private readonly one: RescheduleOneService,
+    private readonly one: OfficeMoveService,
     private readonly rule: RescheduleRuleService,
-    private readonly standIns: StandInRule,
   ) {}
 
   /** The new lesson (for `rule`, the new rule's first lesson). */
@@ -30,14 +27,8 @@ export class LessonRescheduleController {
     const input = { lessonId: params.id, actor: user };
     const newId =
       body.scope === 'one'
-        ? await this.moveOne({ ...input, body })
+        ? await this.one.move({ ...input, body })
         : await this.rule.reschedule({ ...input, body });
     return this.views.one(newId, 'admin');
-  }
-
-  private async moveOne(input: RescheduleOneInput): Promise<string> {
-    const { lessonId, body } = input;
-    const standIn = await this.standIns.check({ lessonId, teacherId: body.teacherId });
-    return this.one.reschedule({ ...input, standIn });
   }
 }

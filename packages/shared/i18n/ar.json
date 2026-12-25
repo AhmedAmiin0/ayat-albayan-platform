@@ -12983,6 +12983,10 @@
           "title": "حلقة {student} يوم {day}",
           "body": "ستكون حلقة {student} يوم {day} في موعدها نفسه مع {teacher} هذه المرة فقط."
         },
+        "familyMoved": {
+          "title": "تغيّر موعد حلقة {student}",
+          "body": "ستكون حلقة {student} يوم {day} الساعة {time} مع {teacher} هذه المرة فقط."
+        },
         "newTeacher": {
           "title": "حلقة جديدة لك",
           "body": "لديك حلقة مع {student} يوم {day} الساعة {time}، هذه المرة فقط."
@@ -13000,6 +13004,14 @@
         "family": {
           "title": "حلقة {student} يوم {day}",
           "body": "ستكون حلقة {student} يوم {day} في موعدها نفسه مع {teacher}."
+        },
+        "familyMoved": {
+          "title": "تغيّر موعد حلقة {student}",
+          "body": "ستكون حلقة {student} يوم {day} الساعة {time} مع {teacher}."
+        },
+        "holderMoved": {
+          "title": "تغيّر موعد حلقتك مع {student}",
+          "body": "عادت حلقة {student} إليك، وستكون يوم {day} الساعة {time}."
         },
         "standIn": {
           "title": "حلقتك مع {student}",

@@ -14,7 +14,7 @@ export type ConfirmedLesson = {
   id: string;
   starts_at: string;
   meeting_link: string | null;
-  /** Named only when somebody else teaches this one lesson, at its own hour. */
+  /** Named only when somebody else teaches this one lesson. */
   teacherName?: string;
 };
 

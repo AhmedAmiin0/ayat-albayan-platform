@@ -12977,6 +12977,10 @@
           "title": "{student}'s lesson on {day}",
           "body": "{student}'s lesson on {day} is at the same time with {teacher}, this time only."
         },
+        "familyMoved": {
+          "title": "{student}'s lesson has a new time",
+          "body": "{student}'s lesson is on {day} at {time} with {teacher}, this time only."
+        },
         "newTeacher": {
           "title": "A new lesson for you",
           "body": "You have a lesson with {student} on {day} at {time}, this time only."
@@ -12994,6 +12998,14 @@
         "family": {
           "title": "{student}'s lesson on {day}",
           "body": "{student}'s lesson on {day} is at the same time with {teacher}."
+        },
+        "familyMoved": {
+          "title": "{student}'s lesson has a new time",
+          "body": "{student}'s lesson is on {day} at {time} with {teacher}."
+        },
+        "holderMoved": {
+          "title": "Your lesson with {student} has a new time",
+          "body": "{student}'s lesson is yours again, on {day} at {time}."
         },
         "standIn": {
           "title": "Your lesson with {student}",

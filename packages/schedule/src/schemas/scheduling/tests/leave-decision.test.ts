@@ -16,6 +16,13 @@ describe('a decision sent from the page of a leave (docs/81 §5.3)', () => {
     expect(rescheduleRequestSchema.safeParse({ scope: 'one', startsAt: AT }).success).toBe(true);
   });
 
+  it('a leave answers for one lesson: it cannot end the series', () => {
+    const cancel = { scope: 'rule', by: 'teacher', reason: 'إجازة' };
+    expect(cancelRequestSchema.safeParse(cancel).success).toBe(true);
+    const fromLeave = cancelRequestSchema.safeParse({ ...cancel, timeOffId: LEAVE });
+    expect(fromLeave.error?.issues.map((issue) => issue.path)).toEqual([['timeOffId']]);
+  });
+
   it('a leave that is no id is refused', () => {
     const body = { scope: 'one', startsAt: AT, timeOffId: 'monday' };
     expect(rescheduleRequestSchema.safeParse(body).success).toBe(false);
