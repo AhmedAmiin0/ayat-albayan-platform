@@ -122,6 +122,7 @@ describe('marks and counted lists', () => {
     stays(['الدرجات 25/25 23/25 24/25', '15/15 14.5/15 12/15']);
     stays(['250 × 4 = 1000', '٢٥٠ × ٤ = ١٠٠٠', '12×250=3000']);
     hidden(['26/25 23/25', '16/15 14/15', '45/45 43/45', '250 × 4 = 1001', '250 × 4 - 1000']);
+    hidden(['0501 250 × 4 = 1000', '250 × 4 = 1000 23', '250 × 4 = 1000 = 45']);
   });
 
   it('two groups of four are prices when both are whole fifties or name a currency', () => {

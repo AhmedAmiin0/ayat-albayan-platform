@@ -10,7 +10,12 @@ describe('the lines of a homework or a result', () => {
   });
 
   it('keep a range beside a day without its year', () => {
-    stays(['27/12: 142-150\n28/12: 151-160', 'واجب 27/12\n142-150 حفظ', '27/12 1-40']);
+    stays([
+      '27/12: 142-150\n28/12: 151-160',
+      'واجب 27/12\n142-150 حفظ',
+      '27/12 1-40',
+      '27/12 25-145',
+    ]);
     stays(['27/12 142-150\n28/12 151-160\n29/12 161-170', '142-150 (27/12)', '27/12/26 142-150']);
   });
 
@@ -42,7 +47,14 @@ describe('the lines of a homework or a result', () => {
 describe('a number cut like such a line', () => {
   it('is hidden when a piece is no page, no mark and no day', () => {
     hidden(['605-650 9/10', '150-142 10/10', '042-150 10/10', '142-150 32/45', '142-176 45/40']);
-    hidden(['612 10/10', '012 10/10', '142-1500 10/10', '27/13 142-150', '0142-150 27/12']);
+    hidden([
+      '612 10/10',
+      '012 10/10',
+      '0582 10/10',
+      '142-1500 10/10',
+      '27/13 142-150',
+      '0142-150 27/12',
+    ]);
   });
 
   it('is hidden without a blank between, or with one sign in all its pieces', () => {
@@ -58,5 +70,6 @@ describe('a number cut like such a line', () => {
 
   it('is hidden when it is cut into pairs, also where they read as a day and pages', () => {
     hidden(['10/12 34-56', '34-56 10/12', '10/12 34 56', '10-12 34-56', '5/12 34-56']);
+    hidden(['10/12 - 34-56', '34-56 - 10/12', '10/12\n\n34-56']);
   });
 });

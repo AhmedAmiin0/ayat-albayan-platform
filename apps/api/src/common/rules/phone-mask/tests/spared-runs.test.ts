@@ -82,6 +82,7 @@ describe('known gaps of the rule', () => {
   it('a number whose cuts write a harmless list passes as that list', () => {
     stays(['22.45 10.30', '16-12 20-11', '2010-01-23 45', '10/12/2016 100']);
     stays(['12-34 35-67', '98 99 100', '95/100 10/20', '1-2/3-4/5-6/7-8']);
+    stays(['9) 117-396', '05/16 286-442', '03 - 10 - 1933']);
     for (const text of ['412-430\n57 صفحة', '12-34\n567 صفحة', '582-604\n5 أم سارة'])
       expect(maskPhones(text)).toBe(text);
   });
