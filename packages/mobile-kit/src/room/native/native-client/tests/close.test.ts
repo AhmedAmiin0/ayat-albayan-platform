@@ -38,3 +38,21 @@ test('a plain disconnect (a failed join) still lets a retry connect', async () =
   expect(room.connect).toHaveBeenCalledWith('wss://lk', 't');
   expect(client.snapshot().status).toBe('connected');
 });
+
+test.each([
+  ['left', (s: ReturnType<typeof setup>) => s.client.disconnect()],
+  ['closed', (s: ReturnType<typeof setup>) => s.client.close()],
+  ['dropped', (s: ReturnType<typeof setup>) => s.emit('Disconnected')],
+])('%s while the microphone starts at the join: no camera after it', async (_, end) => {
+  const s = setup();
+  let started: () => void = () => undefined;
+  s.local.setMicrophoneEnabled.mockImplementationOnce(() => new Promise((r) => (started = r)));
+  const joining = s.client.connect(JOIN, MEDIA).catch(() => 'over');
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(s.local.setMicrophoneEnabled).toHaveBeenCalled();
+  end(s);
+  started();
+  await joining;
+  expect(s.local.setCameraEnabled).not.toHaveBeenCalled();
+});

@@ -16,6 +16,7 @@ export function createNativeClient({ lk }: LiveKitNative): RoomClient {
   // Left before the join finished (back, sign-out while the token or audio was awaited): a
   // connect never starts, or is undone, so no room keeps the mic and camera behind a closed screen.
   let closed = false;
+  let left = false;
   const ensureOpen = () => {
     if (closed) throw new Error('room client closed');
   };
@@ -23,27 +24,34 @@ export function createNativeClient({ lk }: LiveKitNative): RoomClient {
   const ensureAlive = () => {
     if (store.closed()) throw new Error('room dropped while joining');
   };
+  /** A question or a press answered late never opens a device behind a room that is over. */
+  const over = () => closed || left || store.closed();
   return {
     async connect(join, media) {
       ensureOpen();
+      left = false;
       store.reset();
       await room.connect(join.url, join.token);
       if (closed) void room.disconnect();
       ensureOpen();
       steadyEngine(room.engine);
-      await local.start(media);
+      const mic = await local.start(media, over);
       ensureAlive();
       store.setStatus('connected');
+      return mic;
     },
-    disconnect: () => void room.disconnect(),
+    disconnect: () => {
+      left = true;
+      void room.disconnect();
+    },
     close: () => {
       closed = true;
       void room.disconnect();
     },
     snapshot: store.snapshot,
     subscribe: store.subscribe,
-    setMic: local.setMic,
-    setCamera: local.setCamera,
+    setMic: async (on) => (over() ? 'failed' : local.setMic(on)),
+    setCamera: async (on) => (over() ? undefined : local.setCamera(on)),
     setScreenShare: local.setScreenShare,
     switchCamera: local.switchCamera,
     ...nativeData({ lk }, room),

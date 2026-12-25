@@ -102,21 +102,21 @@ This is `apps/staff-web/src/features/teaching/classroom/join/GuestJoinPage.tsx:6
 
 ### 2.3 Before joining: device check (app only)
 
-- The steps come from `packages/mobile-kit/src/room/model/room-phase.ts:67-97` and are drawn by `RoomBody.tsx:48-87`.
+- The steps come from `packages/mobile-kit/src/room/model/room-phase.ts` and are drawn by `screen/RoomBody/room-body.helpers.tsx`.
 - All of them sit on the cover surface under the top bar «الحلقة عبر الإنترنت» (`classroom.title`).
 - Cover tokens: light `#ecfdf5` with ink `#064e3b`, dark `#18201d` with ink `#e9efec` (`packages/catalog/src/theme/theme.ts:19-20,34-35`).
 
 | Step | Content | Copy |
 |---|---|---|
 | checking | Spinner and one line | «جارٍ الاتصال…» (`mobileRoom.connecting`) |
-| permission (only if the mic or camera is not yet allowed) | Mic and camera glyphs, title, body, two buttons, a ghost link (`preview/RoomPermission.tsx:19-53`) | «الكاميرا والميكروفون». «يحتاج التطبيق إلى الميكروفون ليسمعك المشاركون، وإلى الكاميرا ليروك. يمكنك إغلاق أيٍّ منهما في أي وقت.» «اسمح وتابع». «تابع دونهما». «فتح في المتصفح» (`mobileRoom.permission.*`, `mobileRoom.openInBrowser`) |
+| permission (only if the mic or camera is not yet allowed) | Mic and camera glyphs, title, body, two buttons, a ghost link (`preview/RoomPermission`) | «الكاميرا والميكروفون». «يحتاج التطبيق إلى الميكروفون ليسمعك المشاركون، وإلى الكاميرا ليروك. يمكنك إغلاق أيٍّ منهما في أي وقت.» «اسمح وتابع». «تابع دونهما». «فتح في المتصفح» (`mobileRoom.permission.*`, `mobileRoom.openInBrowser`) |
 | preview | «قبل الدخول», own camera (or «الكاميرا مغلقة»), round toggles «كتم» and «الكاميرا», a red dot with «تُسجَّل هذه الجلسة», «نحفظ اختيارك هذا، فتدخل مباشرة في المرات القادمة.», «انضم الآن» (`preview/RoomPreview.tsx:26-70`). No «فتح في المتصفح» on this step | `mobileRoom.preview.*`, `mobileRoom.remember`, `classroom.recordedNotice` |
-| preview, refused | Notice above the toggles (`preview/PreviewNotice.tsx:9-28`) | Denied: «لم يُسمح بالكاميرا أو الميكروفون، فستدخل دون ما لم يُسمح به.» Blocked: «الكاميرا أو الميكروفون ممنوع في إعدادات الجهاز. اسمح بهما من الإعدادات ثم عُد.» and «افتح الإعدادات» |
+| preview, refused | One line over the toggles, for the microphone, the camera or both, with the one button that helps (`preview/PreviewNotice`). «انضم الآن» stays under the part that scrolls | Denied: for example «الميكروفون مغلق، فلن يسمعك أحد. اسمح للتطبيق باستخدامه.» and «اسمح بالميكروفون». Blocked: the steps in the settings and «افتح الإعدادات» (`mobileRoom.mic.*`, `mobileRoom.permission.*`) |
 | joining | Spinner | «جارٍ الاتصال…» |
 
-- The preview shows the first time only. A later join skips it when a choice is saved and both permissions are granted. A refused permission always shows the preview with its notice (`state/use-auto-join.ts:24-30,39-55`).
-- «حاول مرة أخرى» and «ادخل مرة أخرى» go back to the preview, which joins again by itself with the saved choice (`room-phase.ts:96`).
-- The «بدأت الحلقة» push enters with the mic on and the camera as last chosen, off if never chosen (`use-auto-join.ts:24-27`).
+- The preview shows the first time only. A later join skips it when a choice is kept, also with a device refused and kept off. After the phone was asked, a refusal of something wanted keeps the preview, with its notice, until «انضم الآن». A camera refused in an earlier lesson and allowed since brings the preview once more (`state/wish/use-auto-join.ts`, `state/wish/kept.ts`).
+- «حاول مرة أخرى» and «ادخل مرة أخرى» go straight in again, with the microphone and the camera as they were last wanted in this visit (`state/wish/use-wish.ts`).
+- The «بدأت الحلقة» push enters with the mic on and the camera as last chosen, off if never chosen (`state/wish/kept.ts`).
 - Board RoomXPreview also shows «حلقة يوسف مع المعلمة فاطمة», a teacher-presence row, a «مكبر الصوت» button and a «إغلاق» control. All of these are «not in code».
 - The preview has no visible way out today. Android back still works.
 
@@ -141,6 +141,7 @@ This is `apps/staff-web/src/features/teaching/classroom/join/GuestJoinPage.tsx:6
 | Teacher's board | When staff open it, the board takes the stage. «السبورة» shows or hides it on this screen only (`board/use-board.ts:47-54`). Read-only toolbar: «السبورة للعرض فقط» and «اطلب الكتابة على السبورة». When the board is closed, the bar shows «اطلب فتح السبورة». After «سماح», «القلم», five colours, «الممحاة» and «تراجع» appear (`BoardToolbar.tsx:60-77`) | Nothing until the teacher presses «مشاركة السبورة». Then it arrives as a screen tile «شاشة فاطمة». The board label and the requests are «not in code» (board RoomXShare) | `classroom.board.readOnly`, `classroom.boardRequest.draw.*`, `.open.*` («بانتظار فتح السبورة…», «فُتحت السبورة»), `classroom.board.pen` etc., `classroom.boardOf` |
 | Ask to share the screen | Desktop browsers only: «اطلب مشاركة الشاشة», then «بانتظار الموافقة على المشاركة…» (`share/ShareButton.tsx:20-28`). The answer is a status line above the stage with «إغلاق» (`share/ShareRequestsPanel.tsx:18-23`): «سُمح لك بمشاركة الشاشة» or «رُفض طلب مشاركة الشاشة». Once allowed, the button becomes «شارك الشاشة» / «أوقف المشاركة» | Never. The phone does not share its screen (`docs/35-inapp-meetings.md` §4) | `classroom.shareRequest.*`, `classroom.shareOn`, `.shareOff` |
 | Recording | Pill with a pulsing dot and no timer (`recordings/RecIndicator.tsx:4-11`) | Pill «جارٍ التسجيل · 04:12», with the timer in an LTR island (`screen/RecordingPill.tsx:10-36`). The timer counts from this person's own join, not from the start of the recording (`RoomScreen.tsx:29`, `screen/use-elapsed.ts:13-21`). With no recording there is no pill and no timer | «جارٍ التسجيل» (`classroom.recordingNow`) |
+| Own microphone off though wanted | An alert line (section 2.3) | A card over the grid: why no one hears you, one button and a cross (`live/RoomLive/MicNotice`). Only its line scrolls, in at most 30 % of the room | `mobileRoom.mic.*` |
 | Muted by the teacher | Toast (`mute/MuteToasts.tsx:7-12`), for the mic or the camera | Notice above the grid until the mic is on again (`state/use-room-controls.ts:9-19`). A camera stopped by staff shows no notice («not in code») | «كتمك المعلم» (`classroom.mute.byStaff`). Web camera: «أوقف المعلم كاميرتك» (`.camByStaff`). App hint: «يمكنك فتح الميكروفون مرة أخرى من زر «كتم».» (`mobileRoom.mutedHint`) |
 | Reconnecting | Status line in the header | Full-width red strip over the grid (`RoomLive.tsx:37-51`) | «جارٍ إعادة الاتصال…» (`classroom.reconnecting`) |
 | Participants | The «المشاركون» button opens a drawer from the inline end, full width on phones and 460 px at most (`kick/ParticipantsSheet.tsx:56-72`, `components/ui/overlay/Drawer.tsx:33-40`): name, «(أنت)», and the role word from the token. The family's own row reads «ضيف» | The people pill opens a bottom sheet «المشاركون · 3» (`host/ParticipantsPanel.tsx:62-101`): avatar, «يوسف (أنت)» «الطالب», «فاطمة» «معلم/ة» «يتحدث», «مريم» «مساعد حلقة», mic-off and camera-off icons, and a ghost «فتح في المتصفح». Read only | `classroom.people`, `classroom.roles.*`, `studentChannel.roles.student` |

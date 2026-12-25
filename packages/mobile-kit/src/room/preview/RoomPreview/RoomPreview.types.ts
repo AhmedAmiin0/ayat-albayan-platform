@@ -3,10 +3,6 @@ import type { useRoomPreview } from '../../state/use-room-preview';
 
 export interface RoomPreviewProps {
   PreviewVideo: RoomPlatform['PreviewVideo'];
-  preview: Pick<
-    ReturnType<typeof useRoomPreview>,
-    'streamUrl' | 'wanted' | 'toggleMic' | 'toggleCam'
-  >;
-  notice: 'denied' | 'blocked' | null;
+  preview: ReturnType<typeof useRoomPreview>;
   onJoin: () => void;
 }

@@ -1771,9 +1771,26 @@
       "body": "The app needs the microphone so others can hear you, and the camera so they can see you. You can turn either off at any time.",
       "allow": "Allow and continue",
       "skip": "Continue without them",
-      "denied": "The camera or microphone was not allowed, so you will join without it.",
-      "blocked": "The camera or microphone is blocked in the device settings. Allow them there, then come back.",
+      "camDenied": "Your camera is off, so no one can see you. Allow the app to use it.",
+      "camBlocked": "Your camera is off, so no one can see you. In the settings choose “Permissions”, then “Camera”, and allow it, then come back.",
+      "bothDenied": "Your microphone and camera are off, so no one can hear or see you. Allow the app to use them.",
+      "bothBlocked": "Your microphone and camera are off, so no one can hear or see you. In the settings choose “Permissions” and allow both, then come back.",
+      "allowCam": "Allow",
+      "allowBoth": "Allow",
       "openSettings": "Open settings"
+    },
+    "mic": {
+      "denied": "Your microphone is off, so no one can hear you. Allow the app to use it.",
+      "blocked": "Your microphone is off, so no one can hear you. Allow it in the device settings, then come back.",
+      "blockedAndroid": "Your microphone is off, so no one can hear you. In the settings choose “Permissions”, then “Microphone”, and allow it, then come back.",
+      "failed": "The microphone could not start, so no one can hear you. Check the internet connection, then try again.",
+      "off": "Your microphone is off, so no one can hear you.",
+      "turnOn": "Turn on",
+      "on": "Your microphone is on.",
+      "trying": "Turning on…",
+      "turnOnSpoken": "Turn on the microphone",
+      "tryingSpoken": "Turning on the microphone…",
+      "allow": "Allow"
     },
     "preview": {
       "title": "Before you join",
