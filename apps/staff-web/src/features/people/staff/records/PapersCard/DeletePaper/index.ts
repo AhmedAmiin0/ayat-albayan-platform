@@ -1,0 +1,1 @@
+export { DeletePaper } from './DeletePaper';

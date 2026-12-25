@@ -1,0 +1,51 @@
+import { Button, Card, EmptyState, Icon, SectionHeader, t } from '@ab/web-kit';
+import { MissingRow } from '@/features/people/staff/records/PapersCard/MissingRow';
+import { PaperRow } from '@/features/people/staff/records/PapersCard/PaperRow';
+import { PaperTasks } from '@/features/people/staff/records/PapersCard/PaperTasks';
+import type { PapersListProps } from './PapersList.types';
+import { usePapersList } from './use-papers-list';
+
+const P = t.hr.file.papers;
+
+/** What waits, what is there, then what is still missing, each with its own way on. */
+export function PapersList(props: PapersListProps) {
+  const v = usePapersList(props);
+  return (
+    <Card asChild className="px-5 pt-4 pb-2">
+      <section ref={v.card} tabIndex={-1} aria-label={t.hr.file.tabs.papers}>
+        <SectionHeader
+          title={t.hr.file.tabs.papers}
+          action={
+            <Button size="sm" onClick={v.addAny}>
+              <Icon name="plus" />
+              {P.add}
+            </Button>
+          }
+        />
+        {v.isEmpty ? (
+          <EmptyState title={P.empty} className="my-3">
+            {P.emptyHint}
+          </EmptyState>
+        ) : (
+          <>
+            <ul>
+              {v.papers.map((paper) => (
+                <PaperRow
+                  key={paper.id}
+                  personId={props.person.id}
+                  paper={paper}
+                  onTask={v.setTask}
+                />
+              ))}
+              {v.missing.map((kind) => (
+                <MissingRow key={kind.id} kind={kind} onTask={v.setTask} />
+              ))}
+            </ul>
+            <p className="border-t border-rule py-3 text-xs text-ink-2">{P.logged}</p>
+          </>
+        )}
+        <PaperTasks {...props} task={v.task} onClose={v.close} />
+      </section>
+    </Card>
+  );
+}
