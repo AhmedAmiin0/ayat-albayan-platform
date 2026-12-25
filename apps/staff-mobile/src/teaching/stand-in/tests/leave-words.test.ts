@@ -16,6 +16,14 @@ test('every student of a lesson is named', () => {
   expect(studentNames(firstLesson().group(3).build())).toBe('طالبة 1، طالبة 2، طالبة 3');
 });
 
+test('a group that has a name is called by it, also to the family', () => {
+  const group = { id: 'f6100000-0000-4000-8000-000000000001', name: 'حلقة النور' };
+  const row = { ...firstLesson().group(3).build(), group };
+  expect(studentNames(row)).toBe('حلقة النور');
+  expect(familySentence(row, 'هدى سمير')).toContain('حلقة النور');
+  expect(familySentence(row, 'هدى سمير')).not.toContain('طالبة 1');
+});
+
 test('open lessons are counted with the Arabic plural', () => {
   expect(leaveLeft(1)).toBe('حلقة واحدة تحتاج قرارًا');
   expect(leaveLeft(2)).toBe('حلقتان تحتاجان قرارًا');
