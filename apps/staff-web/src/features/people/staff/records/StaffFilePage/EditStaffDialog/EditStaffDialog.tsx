@@ -1,6 +1,7 @@
 import { PhoneNumberField, RadioChips, t } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
+import { WhoField } from '@/features/people/staff/records/WhoField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import { StaffPicker } from '@/features/people/staff/StaffPicker';
 import type { EditStaffDialogProps } from './EditStaffDialog.types';
@@ -11,7 +12,12 @@ export function EditStaffDialog(props: EditStaffDialogProps) {
   const { form, ...v } = useEditStaffDialog(props);
   return (
     <StaffFormDialog form={form} title={v.title} messages={v.messages} onClose={props.onClose}>
-      {v.linked ? (
+      {v.canTie && (
+        <form.AppField name="who">
+          {(f) => <WhoField {...v.who} value={f.state.value} onChange={f.handleChange} />}
+        </form.AppField>
+      )}
+      {v.isNamed ? (
         <p className="text-sm text-ink-2">{t.hr.file.edit.linked}</p>
       ) : (
         <>

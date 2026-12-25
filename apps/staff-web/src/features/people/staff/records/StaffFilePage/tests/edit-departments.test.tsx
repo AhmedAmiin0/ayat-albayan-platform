@@ -40,7 +40,7 @@ describe('the departments of the edit form', () => {
   it('while they load it says so, and the own one is there', async () => {
     let answer: (list: typeof LIST) => void = () => undefined;
     const dialog = await openEdit(() => new Promise((resolve) => (answer = resolve)));
-    expect(dialog.getByText(t.common.loading)).toBeTruthy();
+    await waitFor(() => expect(dialog.getAllByText(t.common.loading)).toHaveLength(1));
     expect(names(dialog)).toContain(TEACHING.name);
     answer(LIST);
     await waitFor(() => expect(names(dialog)).toContain(COORDINATION.name));

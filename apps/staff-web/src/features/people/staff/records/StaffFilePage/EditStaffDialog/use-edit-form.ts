@@ -1,7 +1,8 @@
 import { apiErrorCode, mappedRouteForm } from '@ab/client-core';
 import { staffPatchSchema, staffRoutes } from '@ab/shared';
-import { useAppForm, usePhoneEntry } from '@ab/web-kit';
+import { useAppForm, usePermissions, usePhoneEntry } from '@ab/web-kit';
 import { changedFields, staffWrites, useHrWrite } from '@/features/people/staff/api';
+import { useStaffCandidates } from '@/features/people/staff/records/use-staff-candidates';
 import {
   EDIT_FIELDS,
   isLinked,
@@ -22,7 +23,16 @@ export function useEditForm({ person, onClose }: EditStaffDialogProps) {
   const entry = usePhoneEntry(person.phone_e164 ?? '');
   const edit = useHrWrite(staffWrites.edit);
   const linked = isLinked(known);
-  const editedOf = (values: EditValues) => ({ values, phone: entry.check.e164 });
+  const { can } = usePermissions();
+  /** An account opens the file to whoever signs in with it, so the server asks for this right. */
+  const canTie = !linked && can('staff.papers');
+  const accounts = useStaffCandidates(canTie);
+  const accountOf = ({ who }: EditValues) => accounts.chosen(who);
+  const editedOf = (values: EditValues) => ({
+    values,
+    phone: entry.check.e164,
+    account: accountOf(values),
+  });
 
   async function send({ version, ...row }: { version: number }) {
     const changes = changedFields(row, rowOf(startOf(known), linked));
@@ -44,10 +54,10 @@ export function useEditForm({ person, onClose }: EditStaffDialogProps) {
     mappedRouteForm({
       route: staffRoutes.patch,
       defaultValues: startOf(known).values,
-      check: () => (linked ? [] : phoneIssues(entry.check)),
+      check: (v: EditValues) => (linked || accountOf(v) ? [] : phoneIssues(entry.check)),
       toBody: (v: EditValues) => ({ ...rowOf(editedOf(v), linked), version: known.version }),
       send: (body) => send(body).catch(goOn),
     }),
   );
-  return { form, entry, linked, theirs };
+  return { form, entry, linked, theirs, accounts, canTie };
 }
