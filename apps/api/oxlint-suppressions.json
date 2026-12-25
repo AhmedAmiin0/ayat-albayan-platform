@@ -8038,9 +8038,6 @@
   "src/modules/teaching/lessons/overview/overview.service.ts": {
     "stylistic/max-len": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/modules/teaching/lessons/overview/tests/free-windows.test.ts": {

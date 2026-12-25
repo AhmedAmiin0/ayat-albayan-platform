@@ -13,6 +13,7 @@ import {
 import { LessonLinksLimit } from './lesson-links.limit';
 import { LessonLinksRepo } from './lesson-links.repo';
 import { LessonLinksSettings } from './lesson-links.settings';
+import { SameHourLinksRepo, SameHourModule } from './same-hour';
 import { TeacherLessonLinks } from './teacher-lesson-links';
 
 /**
@@ -22,7 +23,7 @@ import { TeacherLessonLinks } from './teacher-lesson-links';
  * issuer of the button tokens for the reminders and the new-student alert. No short links.
  */
 @Module({
-  imports: [ReportsSharedModule, TeachersModule],
+  imports: [ReportsSharedModule, TeachersModule, SameHourModule],
   controllers: [
     TeacherJoinController,
     TeacherJoinLinkController,
@@ -31,7 +32,7 @@ import { TeacherLessonLinks } from './teacher-lesson-links';
   ],
   providers: [
     RateLimitRepo,
-    LessonLinksRepo,
+    { provide: LessonLinksRepo, useClass: SameHourLinksRepo },
     LessonLinksSettings,
     LessonLinksLimit,
     TeacherJoin,

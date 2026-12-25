@@ -1,5 +1,10 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
-import { LessonEvents, type ScheduleChange } from '@/common/infra/events/lesson-events';
+import {
+  isLeaveLessonChange,
+  type LeaveLessonChange,
+  LessonEvents,
+  type ScheduleChange,
+} from '@/common/infra/events/lesson-events';
 import { PushService } from '@/common/push/push.service';
 import { MessageSender } from '@/modules/messaging/whatsapp';
 import { lessonNotice, pausedNotice, resumedNotice } from './notice.build';
@@ -7,6 +12,8 @@ import { NoticeGate } from './notice.gate';
 import { planNotice } from './notice.plan';
 import type { Notice } from './notice.types';
 import { ScheduleNoticesRepo } from './schedule-notices.repo';
+
+type Told = Exclude<ScheduleChange, LeaveLessonChange>;
 
 /** The shared services ScheduleNotices talks to (one injectable, so constructors stay small). */
 @Injectable()
@@ -27,6 +34,7 @@ export class NoticeDeps {
  * move's family WhatsApp goes only when FamilyMoveNotice chose it over the booking confirmation
  * (one family message). The sender owns the send gate (messaging_enabled). The row is not
  * automatic: auto_messages_enabled does not hold it. Never throws: the change is already saved.
+ * What became of a lesson of a leave is told by StandInNotices alone.
  */
 @Injectable()
 export class ScheduleNotices implements OnModuleInit {
@@ -43,6 +51,7 @@ export class ScheduleNotices implements OnModuleInit {
   }
 
   async handle(change: ScheduleChange, now = new Date()): Promise<void> {
+    if (isLeaveLessonChange(change)) return;
     try {
       const notice = await this.read(change, now);
       if (notice) await this.send(notice, now);
@@ -51,7 +60,7 @@ export class ScheduleNotices implements OnModuleInit {
     }
   }
 
-  private async read(change: ScheduleChange, now: Date): Promise<Notice | null> {
+  private async read(change: Told, now: Date): Promise<Notice | null> {
     if (change.kind === 'lesson_rescheduled' || change.kind === 'lesson_cancelled') {
       const row = await this.repo.lesson(change.lessonId);
       return row ? lessonNotice(change, row) : null;

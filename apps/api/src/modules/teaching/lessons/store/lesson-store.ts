@@ -2,7 +2,11 @@ import type { LessonStatus } from '@ab/catalog';
 import type { LessonEvent } from '@ab/schedule';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { AuditEntry } from '@/common/audit/audit.service';
-import { LessonEvents, type ScheduleChange } from '@/common/infra/events/lesson-events';
+import {
+  isLeaveLessonChange,
+  LessonEvents,
+  type ScheduleChange,
+} from '@/common/infra/events/lesson-events';
 import type { ChangeSet, QueuedMessage, TimeEditChange } from '@/modules/teaching/scheduling/change-set';
 import { errorCode } from '@/common/http/errors';
 import { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer';
@@ -73,11 +77,12 @@ export class LessonStore {
 
   /**
    * A move (lesson_rescheduled to the start `to`): ONE family message, lesson_rescheduled or the
-   * booking confirmation (FamilyMoveNotice); the notice carries the choice. Anything else: as is.
+   * booking confirmation (FamilyMoveNotice); the notice carries the choice. Anything else: as is,
+   * a stand-in too: its confirmation names the teacher, and nothing moved.
    */
   private async family(m: Moving): Promise<Moving> {
     const { notice, to, messages } = m;
-    if (notice?.kind !== 'lesson_rescheduled' || !to) return m;
+    if (!isMove(notice) || !to) return m;
     const chosen = await this.move.choose({ from: notice.fromStartsAt, to }, messages ?? []);
     const familyNotice = chosen.familyNotice;
     return { notice: { ...notice, familyNotice }, messages: messages && chosen.messages };
@@ -89,6 +94,11 @@ interface Moving {
   to?: string;
   messages?: QueuedMessage[];
 }
+
+type Move = Extract<ScheduleChange, { kind: 'lesson_rescheduled' }>;
+
+const isMove = (n?: ScheduleChange): n is Move =>
+  n?.kind === 'lesson_rescheduled' && !isLeaveLessonChange(n);
 
 const movedId = (n?: ScheduleChange): string | undefined =>
   n?.kind === 'lesson_rescheduled' ? n.lessonId : undefined;

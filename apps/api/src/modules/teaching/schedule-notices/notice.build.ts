@@ -7,6 +7,8 @@ import type { Notice, NoticeStudent, NoticeTeacher } from './notice.types';
 export interface NoticeLessonRow {
   id: string;
   starts_at: string;
+  /** The regular teacher while somebody else holds this one lesson. */
+  stand_in_for?: string | null;
   teacher: NoticeTeacher | null;
   lesson_students: readonly { student: NoticeStudent | null }[];
 }
@@ -30,7 +32,7 @@ interface ResumedInput {
   next: TakenLessonRow | null;
 }
 
-const studentsOf = (row: NoticeLessonRow): NoticeStudent[] =>
+export const studentsOf = (row: NoticeLessonRow): NoticeStudent[] =>
   row.lesson_students.flatMap((ls) => (ls.student ? [ls.student] : []));
 
 /**

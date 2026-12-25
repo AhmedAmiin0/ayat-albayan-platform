@@ -8184,6 +8184,7 @@ export type Database = {
       is_my_report: { Args: { p_report: string }; Returns: boolean };
       is_my_report_pdf: { Args: { p_name: string }; Returns: boolean };
       is_my_sales_lesson: { Args: { p_lesson: string }; Returns: boolean };
+      lesson_at_same_hour: { Args: { p_lesson: string }; Returns: string | null };
       lesson_counts_for_pay: {
         Args: { p_rule: string; p_status: Database['public']['Enums']['lesson_status'] };
         Returns: boolean;
@@ -8196,6 +8197,7 @@ export type Database = {
         Args: never;
         Returns: string;
       };
+      lessons_undecided_in_leave: { Args: { p_lessons: string[] }; Returns: string[] };
       merge_students: {
         Args: { p_actor: string; p_kept: string; p_merged: string };
         Returns: string;

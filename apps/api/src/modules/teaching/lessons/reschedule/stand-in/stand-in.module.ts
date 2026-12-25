@@ -4,7 +4,7 @@ import { TeachersModule } from '@/modules/people/teachers';
 import { LessonStoreModule } from '@/modules/teaching/lessons/store';
 import { SchedulingModule } from '@/modules/teaching/scheduling';
 import { AskedLessonsRepo } from './asked';
-import { CoverLists, KeepInLeave, LeavesRepo, StandInLeaves } from './leaves';
+import { CoverLists, KeepAndTell, KeepInLeave, LeavesRepo, StandInLeaves } from './leaves';
 import { StandInRule } from './rule';
 import { StandInController } from './stand-in.controller';
 import { StandInCandidates, StandInOptions, StandInTeachersRepo } from './teachers';
@@ -18,7 +18,8 @@ import { TouchedLessonsController } from './touched-lessons.controller';
   providers: [
     ...[AskedLessonsRepo, StandInRule],
     ...[StandInTeachersRepo, StandInCandidates, StandInOptions],
-    ...[LeavesRepo, StandInLeaves, CoverLists, KeepInLeave],
+    ...[LeavesRepo, StandInLeaves, CoverLists],
+    { provide: KeepInLeave, useClass: KeepAndTell },
     ...[TouchedLessonsRepo, TouchedLessons],
   ],
   exports: [StandInRule],

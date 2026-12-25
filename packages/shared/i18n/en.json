@@ -12611,6 +12611,17 @@
           "body": "{student}'s lesson on {day} at {time} stays with you as planned."
         }
       },
+      "givenBack": {
+        "family": {
+          "title": "{student}'s lesson on {day}",
+          "body": "{student}'s lesson on {day} is at the same time with {teacher}."
+        },
+        "standIn": {
+          "title": "Your lesson with {student}",
+          "body": "{student}'s lesson on {day} at {time} is with {teacher}."
+        }
+      },
+      "confirmation": "{when} with {teacher}",
       "cancelReason": "The lesson could not take place at this time"
     },
     "phone": {

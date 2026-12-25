@@ -1,0 +1,112 @@
+import { expect, test } from '@playwright/test';
+import { rolledBack, type Tx } from '../../support/core/rls';
+import { BASE, HOUR } from '../../support/edit-time';
+import { teacher } from '../../support/people/hr';
+import { keptAsUsual, leave, lessonAt, moveLesson } from '../../support/teaching/stand-in';
+
+// lessons_undecided_in_leave and lesson_at_same_hour (migration stand_in_open, docs/81-hr.md §5.7
+// and §5.8). Rolled back; database only.
+
+const DAY = 24 * HOUR;
+/** A day in the past at the hour of BASE: its lessons have ended. */
+const PAST = BASE - 20 * DAY;
+
+const undecidedOf = async (tx: Tx, lessons: string[]) => {
+  const rows = await tx<{ id: string }[]>`select id
+    from public.lessons_undecided_in_leave(${lessons}::uuid[]) as id`;
+  return rows.map((row) => row.id).sort();
+};
+
+const sameHour = async (tx: Tx, lesson: string) => {
+  const [row] = await tx<
+    { id: string | null }[]
+  >`select public.lesson_at_same_hour(${lesson}) as id`;
+  return row?.id ?? null;
+};
+
+const onlyServer = async (tx: Tx, fn: string) => {
+  const [may] = await tx<{ clients: boolean; server: boolean }[]>`select
+    has_function_privilege('anon', ${fn}::text, 'execute')
+      or has_function_privilege('authenticated', ${fn}::text, 'execute') as clients,
+    has_function_privilege('service_role', ${fn}::text, 'execute') as server`;
+  return may;
+};
+
+test.describe('the lessons of a leave that nobody decided', () => {
+  test.beforeEach(() =>
+    test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
+  );
+
+  test('open and inside a leave: undecided; outside it or with an outcome: not', async () => {
+    await rolledBack(async (tx) => {
+      const away = await teacher(tx, { name: 'معلمة في إجازة' });
+      const other = await teacher(tx, { name: 'معلمة أخرى' });
+      await leave(tx, { teacher: away, from: PAST, to: PAST + DAY });
+      const inside = await lessonAt(tx, { teacher: away, at: PAST + HOUR });
+      const edge = await lessonAt(tx, { teacher: away, at: PAST - HOUR / 2 });
+      const held = { teacher: away, at: PAST + 2 * HOUR, status: 'completed' } as const;
+      const outside = await lessonAt(tx, { teacher: away, at: PAST + 2 * DAY });
+      const present = await lessonAt(tx, { teacher: other, at: PAST + HOUR });
+      const all = [inside, edge, await lessonAt(tx, held), outside, present];
+      expect(await undecidedOf(tx, all)).toEqual([inside, edge].sort());
+      expect(await undecidedOf(tx, [])).toEqual([]);
+    });
+  });
+
+  test('«as usual» decides it for that leave, not for one entered later', async () => {
+    await rolledBack(async (tx) => {
+      const away = await teacher(tx, { name: 'معلمة في إجازة' });
+      const lesson = await lessonAt(tx, { teacher: away, at: PAST + HOUR });
+      const first = await leave(tx, { teacher: away, from: PAST, to: PAST + DAY });
+      await tx`update public.teacher_time_off set created_at = now() - interval '2 days'
+        where id = ${first}`;
+      await keptAsUsual(tx, { lesson, hoursAgo: 24 });
+      expect(await undecidedOf(tx, [lesson])).toEqual([]);
+      await leave(tx, { teacher: away, from: PAST, to: PAST + 2 * HOUR });
+      expect(await undecidedOf(tx, [lesson])).toEqual([lesson]);
+    });
+  });
+});
+
+test.describe('the lesson an old link opens', () => {
+  test.beforeEach(() =>
+    test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
+  );
+
+  test('the last one at the same hour, also when it was given back or cancelled', async () => {
+    await rolledBack(async (tx) => {
+      const regular = await teacher(tx, { name: 'معلمة الحلقة' });
+      const other = await teacher(tx, { name: 'المعلمة البديلة' });
+      const lesson = await lessonAt(tx, { teacher: regular, at: BASE });
+      const same = { fromStatus: 'scheduled', at: BASE } as const;
+      expect(await sameHour(tx, lesson)).toBeNull();
+      const first = await moveLesson(tx, { ...same, lesson, teacher: other, standInFor: regular });
+      expect(await sameHour(tx, lesson)).toBe(first);
+      const back = await moveLesson(tx, { ...same, lesson: first, teacher: regular });
+      expect([await sameHour(tx, lesson), await sameHour(tx, first)]).toEqual([back, back]);
+      await tx`update public.lessons set status = 'cancelled_by_admin' where id = ${back}`;
+      expect([await sameHour(tx, lesson), await sameHour(tx, back)]).toEqual([back, null]);
+    });
+  });
+
+  test('none once the hour changed', async () => {
+    await rolledBack(async (tx) => {
+      const regular = await teacher(tx, { name: 'معلمة الحلقة' });
+      const other = await teacher(tx, { name: 'المعلمة البديلة' });
+      const lesson = await lessonAt(tx, { teacher: regular, at: BASE });
+      const same = { fromStatus: 'scheduled', at: BASE } as const;
+      const first = await moveLesson(tx, { ...same, lesson, teacher: other, standInFor: regular });
+      await moveLesson(tx, { ...same, lesson: first, teacher: other, at: BASE + HOUR });
+      expect([await sameHour(tx, lesson), await sameHour(tx, first)]).toEqual([null, null]);
+    });
+  });
+
+  test('only the server may ask', async () => {
+    await rolledBack(async (tx) => {
+      const allowed = { clients: false, server: true };
+      expect(await onlyServer(tx, 'public.lessons_undecided_in_leave(uuid[])')).toEqual(allowed);
+      expect(await onlyServer(tx, 'public.lesson_at_same_hour(uuid)')).toEqual(allowed);
+      expect(await onlyServer(tx, 'public.hr_leave_lessons_on()')).toEqual(allowed);
+    });
+  });
+});

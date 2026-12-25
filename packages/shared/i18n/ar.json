@@ -12617,6 +12617,17 @@
           "body": "حلقة {student} يوم {day} الساعة {time} باقية في موعدها معك."
         }
       },
+      "givenBack": {
+        "family": {
+          "title": "حلقة {student} يوم {day}",
+          "body": "ستكون حلقة {student} يوم {day} في موعدها نفسه مع {teacher}."
+        },
+        "standIn": {
+          "title": "حلقتك مع {student}",
+          "body": "ستكون حلقة {student} يوم {day} الساعة {time} مع {teacher}."
+        }
+      },
+      "confirmation": "{when} مع {teacher}",
       "cancelReason": "تعذّر عقد الحلقة في هذا الموعد"
     },
     "phone": {

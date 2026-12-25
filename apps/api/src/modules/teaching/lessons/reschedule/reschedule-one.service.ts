@@ -12,7 +12,9 @@ import {
   isSameStart,
   movedNotice,
   movedTo,
+  namedIn,
   standInMarks,
+  type Holder,
   type MoveOne,
   type RescheduleOneInput,
 } from './one';
@@ -67,7 +69,7 @@ export class RescheduleOneService {
     if (!isOpenLesson(old.status)) throw invalidTransition(old.status, 'reschedule');
     if (isUnmoved(old, body)) return old.id;
     const teacherId = body.teacherId ?? old.teacher_id;
-    const meetingLink = await this.linkFor(old, teacherId);
+    const holder = await this.holderOf(old, teacherId);
     const proposed = movedTo(old, body.startsAt);
     const studentIds = studentIdsOf(old);
     const conflicts = await this.checker.check({
@@ -83,12 +85,13 @@ export class RescheduleOneService {
       teacher_id: teacherId,
       starts_at: proposed.starts_at.toISOString(),
       ends_at: proposed.ends_at.toISOString(),
-      meeting_link: meetingLink,
+      meeting_link: holder.meeting_link,
       override_reason: conflicts.length > 0 ? (body.override?.reason ?? null) : null,
       rescheduled_from_id: old.id,
       student_ids: studentIds,
       ...standInMarks(old, input),
     };
+    const told = { ...next, ...namedIn(old, input, holder) };
     const contacts = await this.store.queries.contacts(studentIds);
     const auto = await this.store.queries.meetingLinkAuto({ teacherId });
     await this.store.commit({
@@ -96,7 +99,7 @@ export class RescheduleOneService {
         actor: actor.id,
         changes: [movedAway(old, body.reason)],
         lessons: [next],
-        messages: confirmationMessages(forMessages(next, auto), contacts),
+        messages: confirmationMessages(forMessages(told, auto), contacts),
       },
       audit: {
         entity: 'lessons',
@@ -112,10 +115,10 @@ export class RescheduleOneService {
   }
 
   /** Same link as before; a substitute teacher brings their own fixed link (R-LES-01, issue B8). */
-  private async linkFor(old: LessonRow, teacherId: string): Promise<string | null> {
-    if (teacherId === old.teacher_id) return old.meeting_link;
+  private async holderOf(old: LessonRow, teacherId: string): Promise<Holder> {
+    if (teacherId === old.teacher_id) return { meeting_link: old.meeting_link };
     const substitute = await this.teachers.get(teacherId);
     if (!substitute) throw new NotFoundException();
-    return substitute.meeting_link;
+    return substitute;
   }
 }

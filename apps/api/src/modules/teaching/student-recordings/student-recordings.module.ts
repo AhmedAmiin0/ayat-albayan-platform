@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ClassroomModule } from '@/modules/teaching/classroom/classroom.module';
+import { TeacherStudentScopeModule } from '@/modules/people/teacher-students';
 import { TeachersModule } from '@/modules/people/teachers/teachers.module';
 import { LessonBooksModule } from './lesson-books';
 import { LessonResourcesModule } from './lesson-resources';
@@ -12,6 +13,7 @@ import { RecordingRetention } from './retention/recording-retention';
 import { RecordingVisibilityService } from './recording-visibility.service';
 import { RecordingRetentionRepo } from './retention/recording-retention.repo';
 import { RecordingSettings } from './recordings.settings';
+import { ScopedRecordingRepo } from './scoped-recording.repo';
 import { StudentRecordingAccess } from './student-recordings.access';
 import { StudentRecordingsController } from './student-recordings.controller';
 import { StudentRecordingRepo } from './student-recordings.repo';
@@ -25,12 +27,12 @@ import { StudentRecordingsService } from './student-recordings.service';
 @Module({
   // Lesson files, resources and books ride along here because app.module is at its line cap.
   imports: [
-    ...[ClassroomModule, TeachersModule],
+    ...[ClassroomModule, TeachersModule, TeacherStudentScopeModule],
     ...[LessonFilesModule, LessonResourcesModule, LessonBooksModule],
   ],
   controllers: [StudentRecordingsController],
   providers: [
-    StudentRecordingRepo,
+    { provide: StudentRecordingRepo, useClass: ScopedRecordingRepo },
     StudentRecordingAccess,
     StudentRecordingsService,
     RecordingAdminRepo,

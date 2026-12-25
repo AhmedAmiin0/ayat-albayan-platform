@@ -1,6 +1,7 @@
 import type { ScheduleOverview } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import type { AuthUser } from '@/common/auth/verify-token';
+import { TeachersRepo, TimeOffReasons } from '@/modules/people/teachers';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';
 import type { LessonWindow } from '@/modules/teaching/lessons/lessons.repo';
 import { toOverview } from './overview.mapper';
@@ -17,9 +18,10 @@ export class OverviewService {
     private readonly queries: OverviewRepo,
     private readonly teachers: TeachersRepo,
     private readonly views: LessonViews,
+    private readonly reasons: TimeOffReasons,
   ) {}
 
-  async overview(window: LessonWindow): Promise<ScheduleOverview> {
+  async overview(window: LessonWindow, viewer: AuthUser): Promise<ScheduleOverview> {
     const [teachers, slots, timeOff, carry, loads, lessons] = await Promise.all([
       this.queries.teachers(window),
       this.queries.slots(window),
@@ -28,6 +30,7 @@ export class OverviewService {
       this.teachers.loads(window.teacherId ? [window.teacherId] : undefined),
       this.views.window(window, 'admin'),
     ]);
-    return toOverview({ window, teachers, slots, timeOff, carry, loads, lessons });
+    const daysOff = await this.reasons.readBy(viewer, timeOff);
+    return toOverview({ window, teachers, slots, timeOff: daysOff, carry, loads, lessons });
   }
 }
