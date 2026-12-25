@@ -116,10 +116,13 @@ export type Database = {
       agora_seats: {
         Row: {
           admitted_at: string;
+          event_at: string | null;
+          event_seq: number | null;
           identity: string;
           joined_at: string | null;
           name: string;
           removed_at: string | null;
+          retired_screens: number[];
           role: string;
           room: string;
           screen_kind: string | null;
@@ -129,10 +132,13 @@ export type Database = {
         };
         Insert: {
           admitted_at?: string;
+          event_at?: string | null;
+          event_seq?: number | null;
           identity: string;
           joined_at?: string | null;
           name: string;
           removed_at?: string | null;
+          retired_screens?: number[];
           role: string;
           room: string;
           screen_kind?: string | null;
@@ -142,10 +148,13 @@ export type Database = {
         };
         Update: {
           admitted_at?: string;
+          event_at?: string | null;
+          event_seq?: number | null;
           identity?: string;
           joined_at?: string | null;
           name?: string;
           removed_at?: string | null;
+          retired_screens?: number[];
           role?: string;
           room?: string;
           screen_kind?: string | null;
@@ -4958,9 +4967,30 @@ export type Database = {
         Relationships: [];
       };
       room_servers: {
-        Row: { opened_on: string; pinned_at: string; room: string; server: string };
-        Insert: { opened_on: string; pinned_at?: string; room: string; server: string };
-        Update: { opened_on?: string; pinned_at?: string; room?: string; server?: string };
+        Row: {
+          agora_app_id: string | null;
+          cloud_since: string | null;
+          opened_on: string;
+          pinned_at: string;
+          room: string;
+          server: string;
+        };
+        Insert: {
+          agora_app_id?: string | null;
+          cloud_since?: string | null;
+          opened_on: string;
+          pinned_at?: string;
+          room: string;
+          server: string;
+        };
+        Update: {
+          agora_app_id?: string | null;
+          cloud_since?: string | null;
+          opened_on?: string;
+          pinned_at?: string;
+          room?: string;
+          server?: string;
+        };
         Relationships: [];
       };
       saved_replies: {
@@ -7285,6 +7315,10 @@ export type Database = {
           total: number;
           username: string | null;
         }[];
+      };
+      agora_event: {
+        Args: { p_at: string; p_seq: number; p_uid: number };
+        Returns: { fresh: boolean; happened_at: string }[];
       };
       agora_usage: {
         Args: Record<PropertyKey, never>;

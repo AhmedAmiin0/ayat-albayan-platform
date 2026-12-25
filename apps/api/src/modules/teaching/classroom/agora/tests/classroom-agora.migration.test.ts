@@ -12,6 +12,13 @@ const code = sql.replace(/^\s*--.*$/gm, '');
 const wordsOf = (check: RegExp): string[] =>
   [...(check.exec(code)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map(([, word = '']) => word);
 
+const FUNCTIONS = [
+  'agora_usage()',
+  'agora_event(bigint, bigint, timestamptz)',
+  'room_server_state(text)',
+];
+const oneLine = code.replace(/\s+/g, ' ');
+
 describe('migration classroom_agora', () => {
   it('seeds the limit with the registry default, never over a stored choice', () => {
     const hours = SETTING_DEFAULTS.classroom_agora_hours;
@@ -33,15 +40,31 @@ describe('migration classroom_agora', () => {
     expect(wordsOf(/check \(screen_kind in \(([^)]*)\)\)/)).toEqual(['screen', 'board']);
   });
 
-  it('only the API reads the tables and the function', () => {
+  it('only the API reads the tables', () => {
     expect(code).toContain('alter table public.agora_seats enable row level security');
     expect(code).toContain('alter table public.agora_stays enable row level security');
     expect(code).toMatch(
       /revoke all on public\.agora_seats, public\.agora_stays from anon, authenticated/,
     );
-    expect(code).toMatch(/agora_usage\(\) from public, anon, authenticated/);
-    expect(code).toContain('grant execute on function public.agora_usage() to service_role');
     expect(code).not.toMatch(/create policy/i);
+  });
+
+  it.each(FUNCTIONS)('only the API runs %s', (name) => {
+    const of = `execute on function public.${name}`;
+    expect(oneLine).toContain(`revoke ${of} from public, anon, authenticated;`);
+    expect(oneLine).toContain(`grant ${of} to service_role;`);
+  });
+
+  it('counts the hours of LiveKit Cloud as 20261229000700 does: only «unheard» is new', () => {
+    const before = readFileSync(
+      join(MIGRATIONS_DIR, '20261229000700_classroom_servers.sql'),
+      'utf8',
+    );
+    const stateOf = (text: string) =>
+      text.slice(text.indexOf('replace function public.room_server_state('));
+    const minutes = (text: string) => stateOf(text).split('), heard as (')[0];
+    expect(minutes(sql)).toBe(minutes(before));
+    expect(stateOf(code)).toContain('where r.cloud_since is not null');
   });
 
   it('is expand-only: a lock timeout, a manual rollback, no data dropped', () => {

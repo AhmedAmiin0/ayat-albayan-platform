@@ -66,7 +66,8 @@ least three rooms opened on Cloud, each more than ten minutes ago, after the lat
 ago, the start of this UTC month, and a minute after the newest stay any webhook wrote (LiveKit
 sends whole seconds from its own clock, so a room's first join can look older than its pin). Then `auto` opens new rooms
 on our own server and the API log warns, pointing here and to §4. It counts where a room first
-opened (`room_servers.opened_on`), so moving a stuck room to our server does not switch it off.
+opened (`room_servers.opened_on`), so moving a stuck room to our server does not switch it off; a
+room that came to Cloud from Agora (docs/81) counts from that move (`room_servers.cloud_since`).
 It tries Cloud again at once after any webhook arrives (for example one lesson under `cloud`), on
 the 1st of the month, or when those rooms are seven days old.
 

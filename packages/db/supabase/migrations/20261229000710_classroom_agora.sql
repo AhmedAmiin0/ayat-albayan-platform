@@ -1,18 +1,21 @@
 -- Agora as the third classroom engine (docs/81), beside the two LiveKit servers of 20261229000700.
 --   * integration_secret_key_ok: the list of 20261229000700 plus Agora's three secrets.
 --   * room_servers: a room may be on Agora, and may have opened there. One that left Agora for
---     LiveKit keeps opened_on = 'agora'.
+--     LiveKit keeps opened_on = 'agora'; cloud_since says since when it is on LiveKit Cloud, and
+--     room_server_state counts it from then on. agora_app_id: the Agora project it was opened in.
 --   * setting classroom_agora_hours (40): never over a stored choice.
 --   * agora_seats: one row per join. Agora knows a person only by a number, so this is where the
 --     name, the role and the right to share live.
 --   * agora_stays: one row per leave notification of Agora, with the seconds it counted for that
 --     number; a shared screen is a second number, so it counts too, as Agora bills it.
+--   * agora_event: the order of one person's joins and leaves, which Agora times in whole seconds.
 -- Nothing changes until an admin saves AGORA_* and chooses Agora. Expand-only and re-runnable.
 --
--- MANUAL ROLLBACK (after the code rollback): drop function public.agora_usage(); drop table
--- public.agora_stays, public.agora_seats; delete the settings row; set server and opened_on of the
--- 'agora' rows of room_servers to 'local' and restore its two checks and the secret list of
--- 20261229000700.
+-- MANUAL ROLLBACK (after the code rollback): drop function public.agora_usage(),
+-- public.agora_event(bigint, bigint, timestamptz); drop table public.agora_stays,
+-- public.agora_seats; delete the settings row; set server and opened_on of the 'agora' rows of
+-- room_servers to 'local'; restore its two checks, the secret list and room_server_state of
+-- 20261229000700; drop the columns cloud_since and agora_app_id of room_servers.
 
 set local lock_timeout = '5s';
 
@@ -46,6 +49,12 @@ alter table public.room_servers validate constraint room_servers_opened_on_check
 create index if not exists room_servers_opened_agora_idx
   on public.room_servers (pinned_at) where opened_on = 'agora';
 
+alter table public.room_servers add column if not exists agora_app_id text
+  check (char_length(agora_app_id) between 1 and 64);
+alter table public.room_servers add column if not exists cloud_since timestamptz;
+create index if not exists room_servers_cloud_since_idx
+  on public.room_servers (cloud_since) where cloud_since is not null;
+
 insert into public.settings (key, value)
 values ('classroom_agora_hours', '40'::jsonb)
 on conflict (key) do nothing;
@@ -55,6 +64,8 @@ on conflict (key) do nothing;
 -- in their first lesson would look unheard, nobody would count before leaving, and a seat whose
 -- browser never connected could not be told from a person inside. It costs one update by primary
 -- key per join.
+-- retired_screens: the screen numbers it had before a stop. Their tokens still hold for hours, so a
+-- removal bans them too. event_seq, event_at: see agora_event.
 create table if not exists public.agora_seats (
   uid bigint primary key check (uid between 1 and 2147483647),
   screen_uid bigint not null unique check (screen_uid between 1 and 2147483647),
@@ -63,10 +74,13 @@ create table if not exists public.agora_seats (
   name text not null check (char_length(name) <= 200),
   role text not null
     check (role in ('teacher', 'admin', 'assistant', 'sales', 'guest', 'guardian')),
+  retired_screens bigint[] not null default '{}',
   share_allowed boolean not null default false,
   screen_kind text check (screen_kind in ('screen', 'board')),
   admitted_at timestamptz not null default now(),
   joined_at timestamptz,
+  event_seq bigint,
+  event_at timestamptz,
   removed_at timestamptz,
   check (uid <> screen_uid)
 );
@@ -136,3 +150,71 @@ $$;
 
 revoke execute on function public.agora_usage() from public, anon, authenticated;
 grant execute on function public.agora_usage() to service_role;
+
+-- When a join or a leave of a seat happened, for the row it is stored in: someone who reconnects
+-- leaves and joins in the same whole second, and the two may arrive the other way round. p_seq is
+-- Agora's clientSeq, which grows with every event of one number. A newer event is put after the
+-- last one, by a millisecond at least; the same event sent again keeps its time; an older one is
+-- not `fresh`, and is put before the last one. No row: the number is no seat (a screen).
+create or replace function public.agora_event(p_uid bigint, p_seq bigint, p_at timestamptz)
+  returns table (happened_at timestamptz, fresh boolean)
+  language plpgsql volatile set search_path = '' as $$
+declare
+  seen record;
+  placed timestamptz;
+begin
+  -- Two notices of one person may be handled at once: the second waits for the first.
+  select s.event_seq as seq, s.event_at as at into seen
+    from public.agora_seats s where s.uid = p_uid for update;
+  if not found then
+    return;
+  end if;
+  if seen.seq > p_seq then
+    return query select least(p_at, seen.at - interval '1 millisecond'), false;
+    return;
+  end if;
+  placed := case when seen.seq = p_seq then seen.at
+    else greatest(p_at, seen.at + interval '1 millisecond') end;
+  update public.agora_seats s set event_seq = p_seq, event_at = placed where s.uid = p_uid;
+  return query select placed, true;
+end;
+$$;
+
+revoke execute on function public.agora_event(bigint, bigint, timestamptz)
+  from public, anon, authenticated;
+grant execute on function public.agora_event(bigint, bigint, timestamptz) to service_role;
+
+-- As in 20261229000700, but «unheard» also counts a room that came to LiveKit Cloud from Agora, from
+-- that move on: it uses the hours of LiveKit Cloud like one that opened there.
+create or replace function public.room_server_state(p_room text)
+  returns table (server text, pinned_at timestamptz, used_minutes integer, unheard boolean)
+  language sql stable set search_path = '' as $$
+  with month as (
+    select date_trunc('month', now() at time zone 'utc') at time zone 'utc' as starts
+  ), stays as (
+    select greatest(s.joined_at, m.starts) as from_at,
+      coalesce(s.left_at, least(now(), s.joined_at + interval '4 hours')) as to_at
+    from public.livekit_cloud_sessions s cross join month m
+    where s.joined_at > date_trunc('month', now() at time zone 'utc') at time zone 'utc'
+      - interval '1 day'
+  ), heard as (
+    select greatest(now() - interval '7 days', m.starts,
+      (select max(s.joined_at) from public.livekit_cloud_sessions s) + interval '1 minute') as since
+    from month m
+  ), on_cloud as (
+    select r.pinned_at as from_at from public.room_servers r where r.opened_on = 'cloud'
+    union all
+    select r.cloud_since from public.room_servers r where r.cloud_since is not null
+  )
+  select
+    (select r.server from public.room_servers r where r.room = p_room),
+    (select r.pinned_at from public.room_servers r where r.room = p_room),
+    (select coalesce(sum(ceil(extract(epoch from t.to_at - t.from_at) / 60)), 0)::integer
+      from stays t where t.to_at > t.from_at),
+    (select count(*) >= 3 from on_cloud c cross join heard h
+      where c.from_at > h.since
+        and c.from_at < now() - interval '10 minutes');
+$$;
+
+revoke execute on function public.room_server_state(text) from public, anon, authenticated;
+grant execute on function public.room_server_state(text) to service_role;
