@@ -9,3 +9,4 @@ export * from './routes';
 export * from './schemas';
 export * from './text';
 export * from './error-report';
+export * from './saved-keys';
