@@ -20,23 +20,35 @@ const LISTS: Record<string, unknown> = {
   payments: page([PAYMENT]),
 };
 
-/** GET /teacher-earnings/t1 counts what is booked; POST …/payments books it. */
-export const earningsServer = (mockApi: MockCall) =>
+/**
+ * GET /teacher-earnings/t1 counts what is booked; POST …/payments books it. With `voidedAt` a
+ * payment asked for again was voided since.
+ */
+export const earningsServer = (mockApi: MockCall, voidedAt: string | null = null) =>
   bookingServer(mockApi, {
     read: (booked, path) =>
       LISTS[/\/(sessions|payments)\b/.exec(path)?.[1] ?? ''] ?? balance(booked),
-    answer: (amount, replayed) => ({ payment: { ...PAYMENT, amount }, replayed }),
+    answer: (amount, replayed) => ({
+      payment: { ...PAYMENT, amount, voided_at: replayed ? voidedAt : null },
+      replayed,
+    }),
   });
 
 export const button = (name: string) => screen.queryByRole('button', { name });
 export const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 export const confirm = () => press(e.confirm);
 
-const openScreen = (client: QueryClient) =>
-  renderWithQuery(<TeacherEarningsScreen />, client);
+const openScreen = (client: QueryClient) => renderWithQuery(<TeacherEarningsScreen />, client);
 
 export const openForm = async () =>
   fireEvent.press(await screen.findByRole('button', { name: e.pay, disabled: false }));
+
+/** The form for one ticked lesson, of which 60 is still owed. */
+export async function openForLesson(client: QueryClient) {
+  await openScreen(client);
+  await fireEvent.press(await screen.findByRole('checkbox', { name: /2 سبتمبر/ }));
+  await press(e.payChosen.replace('{count}', '1'));
+}
 
 export async function enter(amount: number) {
   await fireEvent.changeText(await screen.findByLabelText(t.payments.amount), String(amount));

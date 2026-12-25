@@ -1,18 +1,18 @@
-import { earningIdsOf, payCeiling } from '@ab/money';
+import { earningIdsOf } from '@ab/money';
 import { useNow } from '@ab/mobile-kit';
 import { useState } from 'react';
 import { useEarningsBalance } from '@/earnings/hooks/queries';
 import { usePayTeacher } from '@/earnings/hooks/use-pay-teacher';
 import { checkPayDraft, type PayDraft } from '@/earnings/lib/pay-draft';
 import { readStateOf, waitsFor } from '@/payments';
-import { problemsOf, submitLabelOf, summaryOf } from './pay-form.helpers';
+import { leftToPay, problemsOf, submitLabelOf, summaryOf } from './pay-form.helpers';
 import type { PayFormProps, PayFormView } from './PayForm.types';
 
 export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProps): PayFormView {
   const now = useNow();
   const read = useEarningsBalance({ teacherId });
   const pay = usePayTeacher({ teacherId, paid: balance.paid, onPaid: onDone });
-  const owed = payCeiling(selected, balance.outstanding);
+  const owed = leftToPay({ selected, outstanding: balance.outstanding, paid: pay.paidEarlier });
   const [draft, setDraft] = useState<PayDraft>({
     amountText: String(owed),
     daysAgo: 0,

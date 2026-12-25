@@ -28,11 +28,15 @@ interface PayTeacherOptions {
   onPaid: (replayed: boolean) => void;
 }
 
-/** What an earlier try booked, when that is not what was sent now. Teacher money is EGP. */
-function earlierOf({ amount }: PayInput, answer: Answer) {
-  const other = bookedOtherwise({ amount, currency: 'EGP' }, answer.payment);
-  return answer.replayed && other ? answer.payment : undefined;
+/** What an earlier try booked: not what was sent now, or voided since. Teacher money is EGP. */
+function earlierOf({ amount }: PayInput, { payment, replayed }: Answer) {
+  const voided = payment.voided_at !== null;
+  const other = voided || bookedOtherwise({ amount, currency: 'EGP' }, payment);
+  return replayed && other ? payment : undefined;
 }
+
+const paidBy = ({ voided_at, amount }: Answer['payment']): number =>
+  voided_at === null ? amount : 0;
 
 const earlierIn = (last: SentSave<PayInput, Answer> | undefined) =>
   last?.answer && earlierOf(last.input, last.answer);
@@ -45,6 +49,7 @@ const earlierIn = (last: SentSave<PayInput, Answer> | undefined) =>
 export function usePayTeacher({ teacherId, paid, onPaid }: PayTeacherOptions) {
   const client = useQueryClient();
   const [receiptOnce] = useState(() => uploadOnce<string>());
+  const [paidEarlier, setPaidEarlier] = useState(0);
 
   // The next payment uploads anew: the one before it holds the old path.
   const receiptPath = async ({ receipt }: PayInput, clientRequestId: string) =>
@@ -74,7 +79,9 @@ export function usePayTeacher({ teacherId, paid, onPaid }: PayTeacherOptions) {
         void client.invalidateQueries({ queryKey: earningsKeys.ofTeacher(teacherId) }),
     },
     onAnswer: (answer, input) => {
-      if (!earlierOf(input, answer)) onPaid(answer.replayed);
+      const found = earlierOf(input, answer);
+      if (found) setPaidEarlier((sum) => sum + paidBy(found));
+      else onPaid(answer.replayed);
     },
   });
   const earlier = earlierIn(last);
@@ -83,6 +90,8 @@ export function usePayTeacher({ teacherId, paid, onPaid }: PayTeacherOptions) {
     saving,
     error,
     earlier,
+    /** The sum of all that earlier tries turned out to have paid from this form. */
+    paidEarlier,
     /** The amount of a save without an answer: it goes out again whatever is owed by now. */
     unanswered: error ? last?.input.amount : undefined,
     /** Sent before and not booked otherwise: its id goes out again, so no figures are needed. */
