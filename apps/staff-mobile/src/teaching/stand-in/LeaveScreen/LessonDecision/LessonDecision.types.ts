@@ -22,6 +22,9 @@ export interface LessonDecisionView {
   answerRequest: (() => void) | null;
   choices: FilterPill<LeaveChoice>[];
   draft: DecisionDraft;
+  /** The marked pill; '' while nothing is chosen. */
+  choice: LeaveChoice | '';
+  choose: (choice: LeaveChoice | '') => void;
   change: (patch: Partial<DecisionDraft>) => void;
   candidates: Candidates;
   /** null while nothing is chosen. */

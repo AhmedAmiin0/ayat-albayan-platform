@@ -72,10 +72,12 @@ export function useLessonDecision(props: LessonDecisionProps): LessonDecisionVie
   const decision = decisionOf({ row, timeOffId, draft });
   const refused = refusalOf(saving);
   const { choice } = draft;
-  const change = (patch: Partial<DecisionDraft>) => {
+  const edit = (patch: Partial<DecisionDraft>) => {
     saving.reset();
-    setDraft((before) => ({ ...before, ...patch }));
+    // What the screen shows is what goes on, also when it is no longer what was held.
+    setDraft((before) => ({ ...openDraft(row, before), ...patch }));
   };
+  const change = saving.isPending ? keepDraft : edit;
   return {
     names: studentNames(row),
     tz: familyTz(row.lesson),
@@ -83,7 +85,9 @@ export function useLessonDecision(props: LessonDecisionProps): LessonDecisionVie
     answerRequest: requestOf(row),
     choices: choicesFor(row),
     draft,
-    change: saving.isPending ? keepDraft : change,
+    choice: choice ?? '',
+    choose: (next) => (next === '' ? undefined : change({ choice: next })),
+    change,
     candidates,
     told: choice && toldWords({ row, choice, teacher, viewerTz: viewer.tz }),
     failure: refused === null ? null : decisionFailure(refused, viewer),

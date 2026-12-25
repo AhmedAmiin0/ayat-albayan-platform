@@ -16,8 +16,8 @@ export function LessonDecision(props: LessonDecisionProps) {
       <LessonNotes notes={s.notes} onAnswer={s.answerRequest} />
       <FilterPills
         items={s.choices}
-        value={s.draft.choice ?? ''}
-        onChange={(choice) => (choice ? s.change({ choice }) : undefined)}
+        value={s.choice}
+        onChange={s.choose}
         accessibilityLabel={t.hr.phone.lessons.decisionFor.replace('{student}', s.names)}
         role="radiogroup"
         fit

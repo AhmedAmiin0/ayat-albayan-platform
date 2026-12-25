@@ -1,5 +1,5 @@
 import { mockCall } from '@ab/testing/mock-call';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { LeaveScreen } from '@/teaching/stand-in';
 import {
@@ -79,4 +79,21 @@ test('a lesson of an odd length is moved on the website', async () => {
   await fireEvent.press(choice(C.choices.move));
   expect(screen.getByText(t.reschedule.badDuration)).toBeTruthy();
   expect(screen.getByRole('button', { name: M.save })).toBeDisabled();
+});
+
+test('a time picked while the family waited stays the choice once the request is answered', async () => {
+  const pull = (row: typeof first) => {
+    mockApi.answer('GET', LIST, coverList(row));
+    return act(async () =>
+      screen.getByTestId('refresh-page').props.refreshControl.props.onRefresh(),
+    );
+  };
+  await show();
+  await pull(firstLesson().asked(SLOT).build());
+  await waitFor(() => expect(choice(C.choices.move)).toBeChecked());
+  await fireEvent.press(await screen.findByRole('radio', { name: '17:00' }));
+  await pull(first);
+  await waitFor(() => expect(choice(C.choices.stand_in)).toBeEnabled());
+  expect(choice(C.choices.move)).toBeChecked();
+  expect(screen.getByRole('button', { name: M.save })).toBeEnabled();
 });
