@@ -1,0 +1,76 @@
+import { expect, test } from '@playwright/test';
+import { rolledBack } from '../../support/core/rls';
+import { BASE, HOUR } from '../../support/edit-time';
+import { moveLesson } from '../../support/teaching/stand-in';
+import { partOn, scopeWorld } from '../../support/teaching/stand-in-scope';
+
+// teacher_student_ids and teacher_thread_phones while the leave lessons part is on and off
+// (migration stand_in_scope, docs/81-hr.md §5.10). Rolled back; database only.
+
+const DAY = 24 * HOUR;
+
+test.describe('who a stand-in may read', () => {
+  test.beforeEach(() =>
+    test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
+  );
+
+  test('the student from the day it is set, never the phones of the family', async () => {
+    await rolledBack(async (tx) => {
+      await partOn(tx, true);
+      const { regular, standIn, give, has, familyPhone } = await scopeWorld(tx);
+      expect([await has(standIn), await familyPhone(standIn)]).toEqual([false, false]);
+      await give(BASE);
+      expect([await has(standIn), await familyPhone(standIn)]).toEqual([true, false]);
+      expect([await has(regular), await familyPhone(regular)]).toEqual([true, true]);
+    });
+  });
+
+  test('until three days after the lesson', async () => {
+    await rolledBack(async (tx) => {
+      await partOn(tx, true);
+      const { standIn, give, has } = await scopeWorld(tx);
+      await give(Date.now() - 3 * DAY - HOUR);
+      expect(await has(standIn)).toBe(false);
+      await give(Date.now() - 3 * DAY + HOUR);
+      expect(await has(standIn)).toBe(true);
+    });
+  });
+
+  test('a lesson moved away or cancelled gives nobody a student', async () => {
+    await rolledBack(async (tx) => {
+      await partOn(tx, true);
+      const { regular, standIn, give, has } = await scopeWorld(tx);
+      const moved = { lesson: await give(BASE), fromStatus: 'scheduled', at: BASE } as const;
+      await moveLesson(tx, { ...moved, teacher: regular });
+      expect(await has(standIn)).toBe(false);
+      const own = await give(BASE + DAY, null);
+      expect(await has(standIn)).toBe(true);
+      await tx`update public.lessons set status = 'cancelled_by_admin' where id = ${own}`;
+      expect(await has(standIn)).toBe(false);
+    });
+  });
+
+  test('a lesson of their own keeps the student and the phones, as before', async () => {
+    await rolledBack(async (tx) => {
+      await partOn(tx, true);
+      const { standIn, give, has, familyPhone } = await scopeWorld(tx);
+      await give(Date.now() - 30 * DAY, null);
+      await give(BASE);
+      expect([await has(standIn), await familyPhone(standIn)]).toEqual([true, true]);
+    });
+  });
+
+  test('the part off: any lesson of the last ninety days, as before', async () => {
+    await rolledBack(async (tx) => {
+      await partOn(tx, false);
+      const { standIn, give, has, familyPhone } = await scopeWorld(tx);
+      await give(Date.now() - 91 * DAY);
+      expect([await has(standIn), await familyPhone(standIn)]).toEqual([false, false]);
+      const old = await give(Date.now() - 30 * DAY);
+      await tx`update public.lessons set status = 'cancelled_by_admin' where id = ${old}`;
+      expect([await has(standIn), await familyPhone(standIn)]).toEqual([true, true]);
+      await tx`delete from public.settings where key = 'hr_leave_lessons_enabled'`;
+      expect([await has(standIn), await familyPhone(standIn)]).toEqual([true, true]);
+    });
+  });
+});
