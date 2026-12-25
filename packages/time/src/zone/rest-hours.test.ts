@@ -11,12 +11,12 @@ describe('rest hours: 23:00–08:00 on the person’s wall clock (campaigns plan
       zone: 'Asia/Riyadh',
       ends: null,
     },
-    [
-      'Riyadh 23:00, rest begins',
-      '2027-01-14T20:00:00Z',
-      'Asia/Riyadh',
-      '2027-01-15T05:00:00.000Z',
-    ],
+    {
+      name: 'Riyadh 23:00, rest begins',
+      now: '2027-01-14T20:00:00Z',
+      zone: 'Asia/Riyadh',
+      ends: '2027-01-15T05:00:00.000Z',
+    },
     {
       name: 'Riyadh 02:00, rest',
       now: '2027-01-14T23:00:00Z',
