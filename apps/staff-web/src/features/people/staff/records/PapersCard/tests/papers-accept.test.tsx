@@ -49,7 +49,7 @@ async function review(...others: StaffPaper[]) {
   const opener = await screen.findByRole('button', { name: P.reviewOf.replace('{name}', NAME) });
   opener.focus();
   fireEvent.click(opener);
-  return dialogOf(P.accept.title.replace('{name}', NAME));
+  return dialogOf(P.accept.title.replace('{name}', `\u2068${NAME}\u2069`));
 }
 
 describe('accepting what somebody sent', () => {
