@@ -24,9 +24,6 @@ export function movedTo(old: LessonRow, startsAt: string): Occurrence {
   return { starts_at: start, ends_at: new Date(start.getTime() + length) };
 }
 
-const isSameHourStandIn = (old: LessonRow, { body, standIn }: Moving): boolean =>
-  standIn === true && isSameStart(old, body.startsAt);
-
 /**
  * The link of a lesson that changes hands: a substitute brings their own fixed one (R-LES-01, issue
  * B8); given back, it is the link that the course's other lessons have (docs/81 §5.4).
@@ -47,13 +44,13 @@ export function movedNotice(old: LessonRow, lessonId: string, moving: Moving): S
     lessonId,
     fromStartsAt: old.starts_at,
     actorId: moving.actor.id,
-    ...(isSameHourStandIn(old, moving) ? { standInFrom: old.teacher_id } : {}),
+    ...(moving.standIn ? { standInFrom: old.teacher_id } : {}),
   };
 }
 
-/** A stand-in at the same hour is news of who teaches, so the confirmation names them. */
-export const namedIn = (old: LessonRow, moving: Moving, { display_name_ar: name }: Holder) =>
-  isSameHourStandIn(old, moving) && name ? { teacherName: name } : {};
+/** A stand-in is news of who teaches, so the family's confirmation names them. */
+export const namedIn = ({ standIn }: Moving, { display_name_ar: name }: Holder) =>
+  standIn && name ? { teacherName: name } : {};
 
 /** What a stand-in adds to the new row; at another hour there is no confirmation to keep. */
 export function standInMarks(old: LessonRow, { body, standIn }: Moving) {

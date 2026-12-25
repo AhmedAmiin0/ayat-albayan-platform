@@ -46,26 +46,27 @@ describe('RescheduleOneService: the family’s message of a stand-in', () => {
     return () => vi.useRealTimers();
   });
 
-  it.each([true, false])(
-    'the same hour: the booking confirmation with the teacher (moved template on: %s)',
-    async (moved) => {
-      const { read, change } = await move(SAME, { standIn: true, moved });
-      expect(read).toEqual([['booking_confirmation_plain', 'الأحد 4 أكتوبر 5:00 م مع هدى سمير']]);
+  it.each([
+    { hour: 'the same hour', startsAt: SAME, moved: true, when: 'الأحد 4 أكتوبر 5:00 م' },
+    { hour: 'the same hour', startsAt: SAME, moved: false, when: 'الأحد 4 أكتوبر 5:00 م' },
+    { hour: 'another hour', startsAt: LATER, moved: true, when: 'الأحد 4 أكتوبر 6:00 م' },
+    { hour: 'another hour', startsAt: LATER, moved: false, when: 'الأحد 4 أكتوبر 6:00 م' },
+  ])(
+    '$hour: the booking confirmation with the teacher (moved template on: $moved)',
+    async ({ startsAt, moved, when }) => {
+      const { read, change } = await move(startsAt, { standIn: true, moved });
+      expect(read).toEqual([['booking_confirmation_plain', `${when} مع هدى سمير`]]);
       expect(change).not.toHaveProperty('familyNotice');
     },
   );
-
-  it('another hour with another teacher is a move, told as moves are', async () => {
-    const fallback = await move(LATER, { standIn: true, moved: false });
-    expect(fallback.read).toEqual([['booking_confirmation_plain', 'الأحد 4 أكتوبر 18:00']]);
-    const told = await move(LATER, { standIn: true, moved: true });
-    expect(told.read).toEqual([]);
-    expect(told.change).toMatchObject({ familyNotice: true });
-  });
 
   it('without the mark (the part off) the message is today’s', async () => {
     const off = await move(SAME, { moved: false });
     expect(off.read).toEqual([['booking_confirmation_plain', 'الأحد 4 أكتوبر 17:00']]);
     expect((await move(SAME, { moved: true })).read).toEqual([]);
+    const later = await move(LATER, { moved: true });
+    expect(later.read).toEqual([]);
+    expect(later.change).toMatchObject({ familyNotice: true });
+    expect(later.change).not.toHaveProperty('standInFrom');
   });
 });

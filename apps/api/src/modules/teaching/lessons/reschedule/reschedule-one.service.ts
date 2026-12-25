@@ -100,7 +100,7 @@ export class RescheduleOneService {
       student_ids: studentIds,
       ...standInMarks(old, input),
     };
-    const told = { ...next, ...namedIn(old, input, holder) };
+    const told = { ...next, ...namedIn(input, holder) };
     const contacts = await this.store.queries.contacts(studentIds);
     const auto = await this.store.queries.meetingLinkAuto({ teacherId });
     await this.store.commit({

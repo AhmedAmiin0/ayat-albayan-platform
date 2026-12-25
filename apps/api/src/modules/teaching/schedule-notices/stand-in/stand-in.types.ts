@@ -2,7 +2,8 @@ import type { LeaveLessonChange } from '@/common/infra/events/lesson-events';
 import type { NoticeLessonRow } from '@/modules/teaching/schedule-notices/notice.build';
 import type { NoticeStudent } from '@/modules/teaching/schedule-notices/notice.types';
 
-export type News = 'stand_in' | 'given_back' | 'kept';
+/** `_moved`: the teacher changed and so did the hour. */
+export type News = 'stand_in' | 'stand_in_moved' | 'given_back' | 'given_back_moved' | 'kept';
 export type Hearer = 'family' | 'holder' | 'first';
 
 /** The teacher who held the lesson until now: where to tell them, and in which zone. */

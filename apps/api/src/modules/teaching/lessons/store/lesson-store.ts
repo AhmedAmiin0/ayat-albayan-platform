@@ -78,7 +78,7 @@ export class LessonStore {
   /**
    * A move (lesson_rescheduled to the start `to`): ONE family message, lesson_rescheduled or the
    * booking confirmation (FamilyMoveNotice); the notice carries the choice. Anything else: as is,
-   * a stand-in too: its confirmation names the teacher, and nothing moved.
+   * a stand-in too, at any hour: its confirmation names the teacher (docs/81 §5.7).
    */
   private async family(m: Moving): Promise<Moving> {
     const { notice, to, messages } = m;
