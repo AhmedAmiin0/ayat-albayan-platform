@@ -73,7 +73,7 @@
       "entry": ["src/index.ts", "src/seed/index.ts", "lint.blocks.mjs"]
     },
     "packages/shared": {
-      "entry": ["src/index.ts", "src/testing/index.ts", "src/schedule/mushaf/index.ts", "lint.blocks.mjs"]
+      "entry": ["src/index.ts", "src/testing/index.ts", "src/schedule/mushaf/index.ts", "lint.blocks.mjs", "vitest.mutation.config.mts"]
     },
     "packages/time": {
       "entry": ["src/index.ts", "lint.blocks.mjs", "vitest.mutation.config.mts"]

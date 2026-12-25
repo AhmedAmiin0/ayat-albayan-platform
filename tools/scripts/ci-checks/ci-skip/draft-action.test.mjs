@@ -9,8 +9,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
-const github = (path) =>
-  readFileSync(fileURLToPath(new URL(`../../../../.github/${path}`, import.meta.url)), 'utf8');
+const root = new URL('../../../../', import.meta.url);
+const github = (path) => readFileSync(fileURLToPath(new URL(`.github/${path}`, root)), 'utf8');
 const [step] = parse(github('actions/draft/action.yml')).runs.steps;
 
 /** Runs the step with a stand-in `curl`; the shell is the one GitHub uses for `shell: bash`. */
@@ -48,12 +48,24 @@ test('without an answer, or without a pull request, the work runs', () => {
   assert.deepEqual(asked(`echo '{"draft":true}'`, ''), { status: 0, output: 'draft=false\n' });
 });
 
-test('no job of the two workflows goes by the copy in the event', () => {
+test('neither workflow goes by the copy in the event', () => {
   for (const file of ['test-strength.yml', 'classroom-live.yml']) {
     const text = github(`workflows/${file}`);
     assert.doesNotMatch(text, /github\.event\.pull_request\.draft/, file);
-    const jobs = Object.values(parse(text).jobs).filter((job) => job.needs === 'draft');
-    assert.ok(jobs.length > 0, file);
-    for (const job of jobs) assert.match(job.if, /needs\.draft\.outputs\.draft != 'true'/, file);
+    assert.match(text, /uses: \.\/\.github\/actions\/draft/, file);
   }
+});
+
+test('the live classroom starts no work for a draft', () => {
+  const { live, bundle, perf } = parse(github('workflows/classroom-live.yml')).jobs;
+  for (const job of [live, bundle]) {
+    assert.equal(job.needs, 'draft');
+    assert.match(job.if, /needs\.draft\.outputs\.draft != 'true'/);
+  }
+  assert.match(perf.if, /needs\.live\.result != 'skipped'/);
+});
+
+test('a pull request that is a draft is not looked at for changed logic', () => {
+  const { steps } = parse(github('workflows/test-strength.yml')).jobs.changed;
+  assert.equal(steps.find(({ id }) => id === 'look').if, "steps.ask.outputs.draft != 'true'");
 });

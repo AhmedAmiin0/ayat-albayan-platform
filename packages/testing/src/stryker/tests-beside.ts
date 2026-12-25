@@ -1,13 +1,17 @@
 import { globSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
-/** The tests in its folder, or in `tests/` there, that import it by name or through the folder. */
+/** Tests in its folder, or in `tests/` there: those with its name, else those that import it. */
 function testsOf(file: string, cwd: string): string[] {
-  const imports = [`/${basename(file, '.ts')}'`, "from '.'", "from '..'"];
-  return globSync(`${dirname(file)}/{,tests/}*.test.ts`, { cwd }).filter((test) => {
+  const name = basename(file, '.ts');
+  const near = globSync(`${dirname(file)}/{,tests/}*.test.ts`, { cwd });
+  const own = near.filter((test) => basename(test).startsWith(`${name}.`));
+  const imports = [`/${name}'`, "from '.'", "from '..'"];
+  const importing = (test: string): boolean => {
     const text = readFileSync(join(cwd, test), 'utf8');
-    return imports.some((name) => text.includes(name));
-  });
+    return imports.some((from) => text.includes(from));
+  };
+  return own.length > 0 ? own : near.filter(importing);
 }
 
 /**

@@ -9,8 +9,9 @@ import { z } from 'zod';
 const root = fileURLToPath(new URL('../../../../../../../', import.meta.url));
 const matrix = z.object({ workspace: z.string().array() });
 const night = z.object({ strategy: z.object({ matrix }) });
+const step = z.object({ run: z.string().optional(), if: z.string().optional() });
 const workflow = z
-  .object({ jobs: z.object({ all: night }) })
+  .object({ jobs: z.object({ all: night, changed: z.object({ steps: step.array() }) }) })
   .parse(parse(readFileSync(`${root}.github/workflows/test-strength.yml`, 'utf8')));
 
 const configured = globSync('{apps,packages}/*/stryker.config.mjs', { cwd: root }).map(dirname);
@@ -25,5 +26,18 @@ test('each of them runs under the one script name', () => {
   for (const workspace of configured) {
     const text = readFileSync(`${root}${workspace}/package.json`, 'utf8');
     assert.equal(scripts.parse(JSON.parse(text)).scripts.mutation, 'stryker run', workspace);
+  }
+});
+
+test('on a pull request nothing is installed or run before the look at what it changes', () => {
+  const { steps } = workflow.jobs.changed;
+  const look = steps.findIndex(({ run }) => run?.includes('strength/any-logic.ts') === true);
+  assert.ok(look > 0);
+  assert.deepEqual(
+    steps.slice(0, look).filter(({ run }) => run !== undefined),
+    [],
+  );
+  for (const { if: when } of steps.slice(look + 1)) {
+    assert.match(when ?? '', /steps\.look\.outputs\.logic == 'true'/);
   }
 });
