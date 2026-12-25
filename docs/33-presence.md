@@ -62,8 +62,8 @@ cannot already open a chat with:
 
 | Viewer | Sees | Through |
 |---|---|---|
-| guardian / student (own contact) | their student's current teacher(s) (`channel_teacher_ids`), only while the channel is open | `GET /portal/students/:id/channel/presence` |
-| teacher | the family app users (guardian login, self-contact student login) of their current students with an open channel | `GET /teachers/me/channels/:id/presence` |
+| guardian / student (a child's own login included: docs/31 §2) | their student's current teacher(s) (`channel_teacher_ids`), only while the channel is open | `GET /portal/students/:id/channel/presence` |
+| teacher | the family app users (guardian login, the student's own login, a child's included: docs/31 §2) of their current students with an open channel | `GET /teachers/me/channels/:id/presence` |
 | assistant (sales) | the family app users of their own students (sales ownership) | `GET /sales/students/:id/channel/presence` |
 | admin | everyone in any channel, and the staff list | `GET /students/:id/channel/presence`, `GET /presence/staff` |
 | anyone else (classroom assistant, a custom monitor, another family or teacher) | nobody | 404 `student_not_found` (the channel's own answer) or 403 |

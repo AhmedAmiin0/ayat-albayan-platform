@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { type GateStatus, queryClient, t } from '@ab/mobile-kit';
 import Layout from '../../../../app/_layout';
@@ -17,8 +18,20 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 jest.mock('@ab/mobile-kit/lib/http/supabase', () =>
   jest.requireActual('@ab/testing/presence-realtime').realtime.module(),
 );
-const mockGate: { status: GateStatus } = { status: 'out' };
-jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({ useAuthGate: () => mockGate.status }));
+const mockGate: { status: GateStatus; set: (status: GateStatus) => void } = {
+  status: 'out',
+  set: () => undefined,
+};
+jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => {
+  const { useState } = jest.requireActual<typeof React>('react');
+  return {
+    useAuthGate: () => {
+      const [status, set] = useState(mockGate.status);
+      mockGate.set = set;
+      return status;
+    },
+  };
+});
 jest.mock('expo-screen-capture', () => ({
   preventScreenCaptureAsync: jest.fn(async () => undefined),
   allowScreenCaptureAsync: jest.fn(async () => undefined),
@@ -72,20 +85,23 @@ const ANSWERS: Readonly<Record<string, unknown>> = {
   '/portal/me': { kind: 'guardian', students: [] },
 };
 
-test('signed in: the family shows online to its teacher while the app is open', async () => {
+/** Opens signed in, on the family's own topic. */
+async function openSignedIn() {
   mockGate.status = 'guardian';
   mockApi.onRead(({ path }) => ANSWERS[path] ?? {});
-  const routes = { _layout: Layout, index: () => null };
+  const routes = { _layout: Layout, login: Login, index: () => null };
   await renderRouter(routes, { initialUrl: '/' });
   await waitFor(() => expect(realtime.isOpen('g1')).toBe(true));
+}
+
+test('signed in: the family shows online to its teacher while the app is open', async () => {
+  await openSignedIn();
   await act(async () => realtime.joinAll());
   expect(realtime.tracked('g1')).toHaveLength(1);
 });
 
-test('signed out: nobody is shown online', async () => {
-  const { router, release } = openWithHeldCodes();
-  await router;
-  await act(async () => release());
-  expect(await screen.findByText(t.familyApp.signIn.withPassword)).toBeTruthy();
-  expect(realtime.topics()).toEqual([]);
+test('signed out: the family is no longer shown online', async () => {
+  await openSignedIn();
+  await act(async () => mockGate.set('out'));
+  expect(realtime.isOpen('g1')).toBe(false);
 });

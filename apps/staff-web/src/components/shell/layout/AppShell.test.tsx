@@ -8,9 +8,8 @@ vi.mock('@tanstack/react-router', () => ({
   useChildMatches: () => [{}],
   useRouterState: () => '/teacher/students',
 }));
-vi.mock('@ab/web-kit/components/channel/presence/use-presence-self', () => ({
-  usePresenceSelf: () => undefined,
-}));
+const presence = vi.hoisted(() => ({ usePresenceSelf: vi.fn() }));
+vi.mock('@ab/web-kit/components/channel/presence/use-presence-self', () => presence);
 vi.mock('@/components/shell/nav/tab-title', () => ({ useTabTitle: () => undefined }));
 vi.mock('./AdminLayout', () => ({
   AdminLayout: ({ children }: { children: ReactNode }) => <main>{children}</main>,
@@ -40,4 +39,9 @@ describe('AppShell asks for browser push (R-NOT-01)', () => {
     expect(first?.contains(offer)).toBe(true);
     expect(second?.textContent).toBe('page');
   });
+});
+
+it('shows the signed-in person online while a page is open (docs/33 §1.1)', () => {
+  render(<AppShell title="t" home="/teacher" />);
+  expect(presence.usePresenceSelf).toHaveBeenCalled();
 });
