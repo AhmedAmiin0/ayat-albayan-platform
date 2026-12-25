@@ -84,6 +84,17 @@ describe('maskForTeacher: what holds digits and is no phone stays byte for byte'
     });
   });
 
+  it('the link of a lesson report in a sent template, and an agreed day in a text', () => {
+    const report = 'https://app.example.com/report/da45eec8a4b04dce824527706a9177cf';
+    same({
+      body: `تقرير سارة جاهز: ${report}`,
+      template_key: 'report_ready_v2',
+      template_params: { 1: 'سارة', 2: 'الأربعاء 16 ديسمبر', 3: 'منى', 4: report },
+      template: { buttons: [{ text: 'التقرير', url: report }] },
+    });
+    same({ body: 'الحصة القادمة الأربعاء 16/12/2026 5 م', filename: 'IMG-20261216-WA0012.jpg' });
+  });
+
   it('a link without a phone stays whole in a text; a phone link loses the number', () => {
     same({ body: 'الصفحة https://quran.test/page/1234567?aya=255 لليوم' });
     same({ text: 'https://zoom.us/j/81234567890' });
