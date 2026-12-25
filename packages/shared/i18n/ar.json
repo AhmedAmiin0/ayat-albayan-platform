@@ -11572,6 +11572,10 @@
   },
   "crm": {
     "campaigns": {
+      "fromPicks": "حملة",
+      "peopleColumns": {"name": "الاسم", "outcome": "النتيجة", "reason": "السبب", "sent": "أُرسلت"},
+      "columns": {"name": "الحملة", "state": "الحالة", "reach": "المستلمون", "results": "النتائج", "created": "أُنشئت"},
+      "loadMore": "عرض المزيد",
       "title": "الحملات",
       "new": "حملة جديدة",
       "name": "اسم الحملة",

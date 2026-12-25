@@ -106,6 +106,8 @@ import { Route as TeacherReportsIndexRouteImport } from './routes/teacher/report
 import { Route as TeacherReportsStudentIdRouteImport } from './routes/teacher/reports.$studentId'
 import { Route as TeacherStudentsIndexRouteImport } from './routes/teacher/students.index'
 import { Route as TeacherStudentsStudentIdRouteImport } from './routes/teacher/students.$studentId'
+import { Route as AdmincrmCampaignsIndexRouteImport } from './routes/admin/(crm)/campaigns/index'
+import { Route as AdmincrmCampaignsIdRouteImport } from './routes/admin/(crm)/campaigns/$id'
 import { Route as AdminStudentsStudentIdReportsRouteImport } from './routes/admin/students/$studentId_.reports'
 import { Route as AdminTeachersTeacherIdEarningsRouteImport } from './routes/admin/teachers/$teacherId_.earnings'
 import { Route as AdminStudentsStudentIdReportsLessonIdRouteImport } from './routes/admin/students/$studentId_.reports.$lessonId'
@@ -604,6 +606,16 @@ const TeacherStudentsStudentIdRoute =
     path: '/students/$studentId',
     getParentRoute: () => TeacherRoute,
   } as any)
+const AdmincrmCampaignsIndexRoute = AdmincrmCampaignsIndexRouteImport.update({
+  id: '/(crm)/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdmincrmCampaignsIdRoute = AdmincrmCampaignsIdRouteImport.update({
+  id: '/(crm)/campaigns/$id',
+  path: '/campaigns/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminStudentsStudentIdReportsRoute =
   AdminStudentsStudentIdReportsRouteImport.update({
     id: '/$studentId_/reports',
@@ -721,8 +733,10 @@ export interface FileRoutesByFullPath {
   '/teacher/availability/': typeof TeacherAvailabilityIndexRoute
   '/teacher/reports/': typeof TeacherReportsIndexRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
+  '/admin/campaigns/$id': typeof AdmincrmCampaignsIdRoute
   '/admin/students/$studentId/reports': typeof AdminStudentsStudentIdReportsRouteWithChildren
   '/admin/teachers/$teacherId/earnings': typeof AdminTeachersTeacherIdEarningsRoute
+  '/admin/campaigns/': typeof AdmincrmCampaignsIndexRoute
   '/admin/students/$studentId/reports/$lessonId': typeof AdminStudentsStudentIdReportsLessonIdRoute
 }
 export interface FileRoutesByTo {
@@ -817,8 +831,10 @@ export interface FileRoutesByTo {
   '/teacher/availability': typeof TeacherAvailabilityIndexRoute
   '/teacher/reports': typeof TeacherReportsIndexRoute
   '/teacher/students': typeof TeacherStudentsIndexRoute
+  '/admin/campaigns/$id': typeof AdmincrmCampaignsIdRoute
   '/admin/students/$studentId/reports': typeof AdminStudentsStudentIdReportsRouteWithChildren
   '/admin/teachers/$teacherId/earnings': typeof AdminTeachersTeacherIdEarningsRoute
+  '/admin/campaigns': typeof AdmincrmCampaignsIndexRoute
   '/admin/students/$studentId/reports/$lessonId': typeof AdminStudentsStudentIdReportsLessonIdRoute
 }
 export interface FileRoutesById {
@@ -920,8 +936,10 @@ export interface FileRoutesById {
   '/teacher/availability/': typeof TeacherAvailabilityIndexRoute
   '/teacher/reports/': typeof TeacherReportsIndexRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
+  '/admin/(crm)/campaigns/$id': typeof AdmincrmCampaignsIdRoute
   '/admin/students/$studentId_/reports': typeof AdminStudentsStudentIdReportsRouteWithChildren
   '/admin/teachers/$teacherId_/earnings': typeof AdminTeachersTeacherIdEarningsRoute
+  '/admin/(crm)/campaigns/': typeof AdmincrmCampaignsIndexRoute
   '/admin/students/$studentId_/reports/$lessonId': typeof AdminStudentsStudentIdReportsLessonIdRoute
 }
 export interface FileRouteTypes {
@@ -1024,8 +1042,10 @@ export interface FileRouteTypes {
     | '/teacher/availability/'
     | '/teacher/reports/'
     | '/teacher/students/'
+    | '/admin/campaigns/$id'
     | '/admin/students/$studentId/reports'
     | '/admin/teachers/$teacherId/earnings'
+    | '/admin/campaigns/'
     | '/admin/students/$studentId/reports/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1120,8 +1140,10 @@ export interface FileRouteTypes {
     | '/teacher/availability'
     | '/teacher/reports'
     | '/teacher/students'
+    | '/admin/campaigns/$id'
     | '/admin/students/$studentId/reports'
     | '/admin/teachers/$teacherId/earnings'
+    | '/admin/campaigns'
     | '/admin/students/$studentId/reports/$lessonId'
   id:
     | '__root__'
@@ -1222,8 +1244,10 @@ export interface FileRouteTypes {
     | '/teacher/availability/'
     | '/teacher/reports/'
     | '/teacher/students/'
+    | '/admin/(crm)/campaigns/$id'
     | '/admin/students/$studentId_/reports'
     | '/admin/teachers/$teacherId_/earnings'
+    | '/admin/(crm)/campaigns/'
     | '/admin/students/$studentId_/reports/$lessonId'
   fileRoutesById: FileRoutesById
 }
@@ -1931,6 +1955,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeacherStudentsStudentIdRouteImport
       parentRoute: typeof TeacherRoute
     }
+    '/admin/(crm)/campaigns/': {
+      id: '/admin/(crm)/campaigns/'
+      path: '/campaigns'
+      fullPath: '/admin/campaigns/'
+      preLoaderRoute: typeof AdmincrmCampaignsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/(crm)/campaigns/$id': {
+      id: '/admin/(crm)/campaigns/$id'
+      path: '/campaigns/$id'
+      fullPath: '/admin/campaigns/$id'
+      preLoaderRoute: typeof AdmincrmCampaignsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/students/$studentId_/reports': {
       id: '/admin/students/$studentId_/reports'
       path: '/$studentId/reports'
@@ -2076,6 +2114,8 @@ interface AdminRouteChildren {
   AdminShortLinksCodeRoute: typeof AdminShortLinksCodeRoute
   AdminContactsIndexRoute: typeof AdminContactsIndexRoute
   AdminShortLinksIndexRoute: typeof AdminShortLinksIndexRoute
+  AdmincrmCampaignsIdRoute: typeof AdmincrmCampaignsIdRoute
+  AdmincrmCampaignsIndexRoute: typeof AdmincrmCampaignsIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -2113,6 +2153,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminShortLinksCodeRoute: AdminShortLinksCodeRoute,
   AdminContactsIndexRoute: AdminContactsIndexRoute,
   AdminShortLinksIndexRoute: AdminShortLinksIndexRoute,
+  AdmincrmCampaignsIdRoute: AdmincrmCampaignsIdRoute,
+  AdmincrmCampaignsIndexRoute: AdmincrmCampaignsIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

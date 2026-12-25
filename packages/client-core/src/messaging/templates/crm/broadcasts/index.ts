@@ -15,6 +15,7 @@ export type {
   BroadcastErrorWords,
   BroadcastListFilter,
   BroadcastMoved,
+  BroadcastMutation,
   BroadcastPagerOptions,
   BroadcastQueryOptions,
   CrmBroadcastsCalls,

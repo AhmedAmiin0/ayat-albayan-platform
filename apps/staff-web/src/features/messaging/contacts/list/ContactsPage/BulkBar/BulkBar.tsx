@@ -1,11 +1,12 @@
 import { Button, FormAlert, t } from '@ab/web-kit';
+import { CampaignFromPicks } from '@/features/crm/campaigns';
 import type { BulkBarProps } from './BulkBar.types';
 import { BulkPicker } from './BulkPicker';
 import { BulkResult } from './BulkResult';
 import { MergeDialog } from './MergeDialog';
 import { useBulkBar } from './use-bulk-bar';
 
-/** Only actions whose key the viewer holds; the board's broadcast waits for phase 6. */
+/** Only actions whose key the viewer holds; «حملة» needs the campaigns section and its key. */
 export function BulkBar(props: BulkBarProps) {
   const v = useBulkBar(props);
   if (!v.shown) return null;
@@ -25,6 +26,7 @@ export function BulkBar(props: BulkBarProps) {
               {a.label}
             </Button>
           ))}
+          <CampaignFromPicks ids={props.picked.map((r) => r.id)} />
           <Button variant="ghost" size="sm" onClick={props.onClear}>
             {t.crm.contacts.web.bulk.clear}
           </Button>

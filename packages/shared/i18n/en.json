@@ -11566,6 +11566,10 @@
   },
   "crm": {
     "campaigns": {
+      "fromPicks": "Campaign",
+      "peopleColumns": {"name": "Name", "outcome": "Outcome", "reason": "Reason", "sent": "Sent"},
+      "columns": {"name": "Campaign", "state": "State", "reach": "Recipients", "results": "Results", "created": "Created"},
+      "loadMore": "Show more",
       "title": "Campaigns",
       "new": "New campaign",
       "name": "Campaign name",

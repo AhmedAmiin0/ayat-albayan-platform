@@ -6,3 +6,6 @@ export interface WizardStepsProps {
   /** «Step {n} of {total}» in the reader's language. */
   stepOf: string;
 }
+
+/** A step's dot: done, here, still to come. */
+export type StepShape = 'fill' | 'half' | 'hollow';
