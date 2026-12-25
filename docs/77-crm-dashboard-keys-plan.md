@@ -33,22 +33,26 @@ chats, send through the platform and hear of events, without ever reaching a les
 
 2. **Figures** (`GET /crm/dashboard?range=7|30&channel=&person=`), every answer with `server_now`.
    Days are academy days (`academyDayStart`, turning at 03:00); `7` is today and the 6 days before.
-   - Open chats: `conversations.status in ('open','pending')`; «تنتظر ردًا منّا»: of those, the
-     chat's newest message (not slow) is inbound (`thread_summaries.last_direction`).
-   - Unassigned: open with `assignee_id` null; «أقدمها منذ»: the earliest `last_inbound_at` among
-     them that wait for us.
-   - New chats a day by channel: chats whose first message (not imported, not slow) falls on that
-     day. Not `conversations.created_at`, which the backfill and the import fill on one day.
+   - Open chats: `conversations.status in ('open','pending')`; «تنتظر ردًا منّا»: of those, the ones
+     with an open wait (rule 3), read from the waits, not from `thread_summaries` (whose newest row
+     and `last_inbound_at` include the `notifications` line).
+   - Unassigned: open with `assignee_id` null; «أقدمها منذ»: the earliest start of an open wait
+     among them.
+   - New chats a day by channel: chats whose first message falls on that day, leaving out rows
+     copied by the import (`import_items` by source table and id, `mig/20261001000160`) and slow
+     rows. Not `conversations.created_at`, which the backfill and the import fill on one day.
    - First answer: the median of the period's answered waits (rule 3), in working minutes;
      «بلا رد» counts the waits never answered. `person` filters the answerer here and the assignee
      for open and unassigned.
    - Per stage: leads per `leads.status` (the board's stages), the academy's own numbers left out.
-3. **A wait** starts at an inbound row on the chat line or a channel conversation (not a reaction,
-   not imported, not a teacher contact's chat, not the `notifications` line, where replies to
-   lesson messages land) when no earlier inbound of that chat is still unanswered. It ends at the
-   next outbound row with `created_by` not null, `sent_by_teacher_id` null, `deleted_at` and
-   `hidden_at` null, status not `failed`, `origin_kind` null or `'answer'` **(base)**. The answerer
-   is that row's `created_by`.
+     Families are not in it: docs/77 §8 says «contacts per stage»; the owner may want students by
+     status as a second chart (an owner question).
+3. **A wait** starts at an inbound row on the chat line (WhatsApp only until the channels plan adds
+   `crm_channel_summaries`) (not a reaction, not imported (`import_items`), not a teacher contact's
+   chat, not the `notifications` line, where replies to lesson messages land) when no earlier
+   inbound of that chat is still unanswered. It ends at the next outbound row with `created_by` not
+   null, `sent_by_teacher_id` null, `deleted_at` and `hidden_at` null, status not `failed`,
+   `origin_kind` null or `'answer'` **(base)**. The answerer is that row's `created_by`.
 4. **Working hours**: new settings `crm_work_days` (`int_list`, strictly ascending, 0–6 with 0 =
    Sunday as in `extract(dow)`, `maxItems` 7, default all seven), `crm_work_start_hour` (`int`
    0–23, default 9) and `crm_work_end_hour` (`int` 1–24, default 21), start < end (the write route
@@ -74,13 +78,16 @@ chats, send through the platform and hear of events, without ever reaching a les
    when older than a minute; revoke, never delete. Shown once; never in a log or an audit row.
 8. **Public routes** `/v1/contacts`, `/v1/conversations`, `/v1/messages`: `@Public()`
    (`common/auth/decorators.ts:20`, since `AuthGuard` is global, `auth.module.ts:71`), then in this
-   order `@CrmSection('api')` (404 while off, no lookup), a per-IP limit of 300 a minute, the
+   order `@CrmSection('api')` (404 while off, no lookup; Nest applies decorators bottom-up, so one
+   `UseGuards(CrmSectionGuard, IpLimitGuard, ApiKeyGuard, KeyLimitGuard)` names the order and a test
+   proves the key repo is never called while off), a per-IP limit of 300 a minute, the
    `ApiKeyGuard` **(new)** (401 `invalid_key` for unknown, revoked or past its end alike), the right
-   (403 `missing_right`), 60 a minute per key (429). The per-key bucket fails closed (503
+   (403 `missing_right`), 60 a minute per key (429). Both buckets fail closed (503
    `try_later`) where `RateLimitRepo` fails open today (`common/http/rate-limit.repo.ts:39-42`): a
    `failClosed` option. A staff token on `/v1` and a key on a staff route are both 401.
-9. **Never out through a key:** teacher contacts; per address, a student's own number, staff and
-   the academy's numbers; per message, the `notifications` line (lesson reminders, reports, codes),
+9. **Never out through a key:** the people of the campaigns plan rule 4 «never» list (teachers by
+   contact or by phone, staff, job applicants, the academy's numbers); per address, a student's own
+   number; per message, the `notifications` line (lesson reminders, reports, codes),
    rows with `lesson_id`, rows `sent_by_teacher_id`, hidden or deleted rows, internal notes, and
    template parameters (a template row shows its key only). Reason: a key has no role.
 10. **Sending** (`POST /v1/messages`) goes only through `queueChatMessage` **(base)** with `origin:
@@ -100,7 +107,10 @@ chats, send through the platform and hear of events, without ever reaching a les
 13. **What goes:** the kinds the address chose of `contact.updated`, `contact.tag_added`,
     `contact.tag_removed`, `contact.merged`, `conversation.assigned`, `conversation.status_changed`,
     `message.received` **(auto)**, `lead.status_changed` **(p5)**, `deal.stage_changed` **(p5)**;
-    never for a teacher contact or a teacher's chat. Body `{ id, kind, occurred_at, data }`, `data`
+    never for a «never» person of the campaigns rule 4 (the listener resolves `contact_id`,
+    `conversation_id`, `lead_id` or `deal_id` to the contact first, and first asks whether the
+    switch is on and any enabled address chose the kind, so `message.received` costs nothing
+    otherwise). Body `{ id, kind, occurred_at, data }`, `data`
     the event's payload: ids and its own enum words (a status, `from`, `to`), no text. Headers
     `X-AB-Event`, `X-AB-Delivery`, `X-AB-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "<t>.<body>">`
     (`hmacSha256Hex`, `common/infra/crypto/hmac/hmac.ts`). `contact.tag_added` and
@@ -110,10 +120,11 @@ chats, send through the platform and hear of events, without ever reaching a les
     2xx; after 3 days the address is switched off and the admins with `api.manage` get one push
     (`webhook_off` **(new kind)**). `last_error` holds the status and a fixed word, never the
     answer's text.
-15. **Isolation:** its own job; one delivery in flight per address; each post has a 10 s total
-    deadline and reads at most 64 KB of the answer; a pass starts the posts side by side and ends
-    within that deadline, so a hung address delays no other and never the sender. The test button
-    queues a `webhook.test` delivery; nothing posts inside an API request.
+15. **Isolation:** its own job; one delivery in flight per address; each delivery, redirects
+    included, has a 10 s total deadline and reads at most 64 KB of the answer; a pass starts the
+    posts side by side and ends within that deadline, so a hung address delays no other and never
+    the sender. The test button queues a `webhook.test` delivery for that one address
+    (`crm_webhook_enqueue_one(p_webhook, p_kind, p_data)`); nothing posts inside an API request.
 16. **The address check** (`common/infra/net/outbound-address.ts` **(new)**: `common/infra/http`
     holds 12 code files). Refused: loopback, 0/8, 10/8, 100.64/10, 169.254/16, 172.16/12,
     192.0.0/24, 192.168/16, 198.18/15, 224/4, 240/4, 255.255.255.255, ::/128, ::1, ::/96,
@@ -171,10 +182,10 @@ File rules as in the campaigns plan.
   `crmDashboardRoutes`, `v1Routes`.
 - `v1ContactSchema { id, name, addresses: { channel, external_id }[], tag_ids }`,
   `v1ConversationSchema { id, channel, contact_id, status, last_message_at }` (from
-  `thread_summaries` by phone, or the channel summary), `v1MessageSchema { id, conversation_id,
-  direction, kind: 'text' | 'template' | 'media', text?, template_key?, status, created_at }`
-  (`kind` derived from `body`, `template_key`, `media_mime`); pages of at most 100 with an opaque
-  cursor (base64url of the keyset `(created_at, id)`); `v1SendSchema` (strict).
+  `thread_summaries` by phone; channel chats come with the channels plan), `v1MessageSchema { id,
+  conversation_id, direction, kind: 'text' | 'template' | 'media', text?, template_key?, status,
+  created_at }` (`kind` derived from `body`, `template_key`, `media_mime`); pages of at most 100
+  with an opaque cursor (base64url of the keyset `(created_at, id)`); `v1SendSchema` (strict).
 
 ## Routes
 
@@ -290,6 +301,7 @@ plan's Tasks 2–3: `message.received` and the repaired kinds.
 
 ## Folder counts
 
-`C/dashboard/` 3 folders; `C/api-access/` 9 folders, `tests/`, `index.ts`; `common/infra/` 9
-folders (+`net/`); `common/infra/crypto/` 3 (+`token-hash/`); `web/features/crm/` +2;
-`web/routes/admin/(crm)/` +2 files; `phone/inbox/leads/` +1; `phone/more/sections/` +1.
+`C/dashboard/` 3 folders (`figures/`, `work-hours/`, `job/`); `C/api-access/` 9 folders, `tests/`,
+`index.ts`; `common/infra/` 9 folders (+`net/`); `common/infra/crypto/` 3 (+`token-hash/`);
+`web/features/crm/` +2; `web/routes/admin/(crm)/` +2 files; `phone/inbox/leads/` +1;
+`phone/more/sections/` +1.
