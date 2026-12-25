@@ -117,7 +117,7 @@ Sunday        morning  [afternoon]  evening  night
 ## Tests (TDD: failing test first; PR body lists behaviour → test; changed logic ≥ 90/80 %)
 | Level | Cases |
 |---|---|
-| Unit, `week-plan.ts` | A toggle past the count is refused and replaces nothing; the count lowers to 1; `setDayTime` keeps the other days; weekday and part of day in the course zone (Riyadh, Cairo, a DST zone, a :45 zone); busy dates only up to the course end; `courseDates` ends on `courseEndsOn`'s day; `openPart` fallbacks. Mutation: `week-plan.ts` joins `mutate` in `packages/schedule/stryker.config.json` |
+| Unit, `week-plan.ts` | A toggle past the count is refused and replaces nothing; the count lowers to 1; `setDayTime` keeps the other days; weekday and part of day in the course zone (Riyadh, Cairo, a DST zone, a :45 zone); busy dates only up to the course end; `courseDates` ends on `courseEndsOn`'s day; `openPart` fallbacks. Mutation: `week-plan.ts` is covered with the rest of `packages/schedule` (docs/57 §7.4) |
 | API | Free every week; busy dates from a teacher lesson, a student lesson, time off; `excludeCourse` with an unlinked rule; `from` raised to server today; passed starts dropped; a DST week; always-available on and off; 29 weeks → 400 `validation_failed`; the sales scope; one context load |
 | Kits | Every showcase state renders (axe on web, jest-expo + RNTL on mobile); 44 px; arrow keys in a chip group; a refused toggle announced; sales busy chips disabled with the reason, admin ones selectable |
 | e2e (CI) | A sales course with a time busy in week 3: the badge shows, she picks another and books; the admin changes days over a busy time with an override reason; a renewal on the same days |

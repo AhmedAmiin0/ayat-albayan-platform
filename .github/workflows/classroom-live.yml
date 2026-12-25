@@ -2,9 +2,9 @@ name: classroom-live
 # The live classroom against a real LiveKit (`livekit-server --dev` in docker), docs/73 «Notes for
 # the build»: the classroom live specs that ci.yml skips (no LIVEKIT_URL there), the shared Quran
 # page feature specs and its performance budgets (artifact mushaf-perf.json; any missed budget
-# fails the run), the hard-page screenshots, the web bundle growth and the mutation tests of the
-# mushaf store and the word-marks service. These numbers measure the app on one runner, not the
-# network: the real check is the staged lesson after merge.
+# fails the run), the hard-page screenshots and the web bundle growth. The mutation tests of the
+# mushaf store and the word-marks service run in test-strength.yml. These numbers measure the app on
+# one runner, not the network: the real check is the staged lesson after merge.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -50,12 +50,27 @@ env:
   MUSHAF_SCREENS: ${{ github.workspace }}/mushaf-screens
 
 jobs:
+  draft:
+    name: still a draft?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      draft: ${{ steps.ask.outputs.draft }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ask
+        uses: ./.github/actions/draft
+
   # Same machine set-up as ci.yml «e2e» (local Supabase, built servers, Playwright webServer), plus
   # LiveKit. Playwright runs directly, not through turbo: turbo's strict env would drop LIVEKIT_*
   # before the specs and the API (a Playwright webServer inherits the job's env) could read them.
   live:
     name: live classroom and shared page
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
+    needs: draft
+    if: needs.draft.outputs.draft != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -161,7 +176,8 @@ jobs:
   # manifest on this commit and on the base branch, and their entry chunks compared.
   bundle:
     name: web bundle growth
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
+    needs: draft
+    if: needs.draft.outputs.draft != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -210,37 +226,6 @@ jobs:
           path: bundle-perf.json
           if-no-files-found: warn
           retention-days: 30
-
-  # Stryker on the logic docs/73 names: the mushaf store (client-core) and the word-marks service
-  # (api). Their thresholds live in each package's Stryker config.
-  mutation:
-    name: mutation tests
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-      - uses: ./.github/actions/pnpm-store
-      - run: pnpm i --frozen-lockfile
-      - name: Turbo cache (GitHub Actions cache, shared with ci)
-        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
-      - run: pnpm turbo build --filter=@ab/client-core^... --filter=api^... --cache-dir=.turbo/cache
-      - run: pnpm --filter @ab/client-core mutation:mushaf
-      - run: pnpm --filter api mutation:word-marks
-        if: ${{ !cancelled() }}
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: mutation-reports
-          path: |
-            packages/client-core/reports/mutation
-            apps/api/reports/mutation
-          if-no-files-found: ignore
-          retention-days: 14
 
   # One mushaf-perf.json for the run: the live budgets and the bundle growth, also shown in the
   # run summary. A missing part or any entry with ok=false fails here too.
