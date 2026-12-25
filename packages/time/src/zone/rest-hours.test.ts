@@ -5,17 +5,37 @@ const at = (iso: string) => new Date(iso);
 
 describe('rest hours: 23:00–08:00 on the person’s wall clock (campaigns plan rule 8)', () => {
   it.each([
-    ['Riyadh 22:59, before rest', '2027-01-14T19:59:00Z', 'Asia/Riyadh', null],
+    {
+      name: 'Riyadh 22:59, before rest',
+      now: '2027-01-14T19:59:00Z',
+      zone: 'Asia/Riyadh',
+      ends: null,
+    },
     [
       'Riyadh 23:00, rest begins',
       '2027-01-14T20:00:00Z',
       'Asia/Riyadh',
       '2027-01-15T05:00:00.000Z',
     ],
-    ['Riyadh 02:00, rest', '2027-01-14T23:00:00Z', 'Asia/Riyadh', '2027-01-15T05:00:00.000Z'],
-    ['Riyadh 07:59, rest', '2027-01-15T04:59:00Z', 'Asia/Riyadh', '2027-01-15T05:00:00.000Z'],
-    ['Riyadh 08:00, rest over', '2027-01-15T05:00:00Z', 'Asia/Riyadh', null],
-  ])('%s', (_, now, zone, ends) => {
+    {
+      name: 'Riyadh 02:00, rest',
+      now: '2027-01-14T23:00:00Z',
+      zone: 'Asia/Riyadh',
+      ends: '2027-01-15T05:00:00.000Z',
+    },
+    {
+      name: 'Riyadh 07:59, rest',
+      now: '2027-01-15T04:59:00Z',
+      zone: 'Asia/Riyadh',
+      ends: '2027-01-15T05:00:00.000Z',
+    },
+    {
+      name: 'Riyadh 08:00, rest over',
+      now: '2027-01-15T05:00:00Z',
+      zone: 'Asia/Riyadh',
+      ends: null,
+    },
+  ])('$name', ({ now, zone, ends }) => {
     expect(restEndsAt(at(now), zone)?.toISOString() ?? null).toBe(ends);
   });
 
