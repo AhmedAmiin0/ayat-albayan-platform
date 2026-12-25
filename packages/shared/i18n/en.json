@@ -6900,6 +6900,22 @@
       "departments": {
         "create": "Added a department",
         "update": "Edited a department"
+      },
+      "staffPapers": {
+        "uploadUrl": "Uploaded a staff paper",
+        "add": "Added a staff paper",
+        "accept": "Accepted a staff paper",
+        "remove": "Deleted a staff paper",
+        "open": "Opened a staff paper"
+      },
+      "myPapers": {
+        "uploadUrl": "Uploaded a paper of their own",
+        "add": "Sent a paper of their own",
+        "open": "Opened a paper of their own"
+      },
+      "paperKinds": {
+        "create": "Added a kind of paper",
+        "update": "Edited a kind of paper"
       }
     }
   },
@@ -12558,7 +12574,9 @@
         "paper_contract_day": "The last day of this paper is the last day of its contract. Change it in the contract",
         "paper_replaces_other": "Choose a paper of the same kind to replace",
         "paper_not_waiting": "This paper has already been accepted",
-        "paper_kind_office": "The office adds this kind of paper. Contact them"
+        "paper_kind_office": "The office adds this kind of paper. Contact them",
+        "paper_not_found": "We could not find this paper",
+        "paper_kind_not_found": "We could not find this kind of paper"
       },
       "deleteDialog": {
         "gone": "The paper is deleted for good.",
