@@ -4,7 +4,8 @@ import { USERS } from '../../support/core/users';
 
 // Migration 20261231000100: one list of marketing stops per address. A lead's own stop
 // (follow_up_paused_by = 'lead') opens one, twice is harmless, a staff pause is no stop, and a
-// staff resume ends the stop the lead path made. Nobody signed in reads or writes the list.
+// staff resume ends the stop the lead path made, deleting a lead ends nothing, and an address is
+// checked as the e164 domain checks it. Nobody signed in reads or writes the list.
 // Migration 20261231000500: the stop and allow functions keep one open stop per address.
 
 const PHONE = '+966500071001';
@@ -74,17 +75,15 @@ test.describe('message_opt_outs (20261231000100)', () => {
     });
   });
 
-  test('deleting a lead that stopped itself ends that stop, not a family one', async () => {
+  test("deleting a lead keeps the person's own stop: it belongs to the address", async () => {
     await rolledBack(async (tx) => {
       const id = await newLead(tx, PHONE);
       await pause(tx, id, 'lead');
       await tx`delete from public.leads where id = ${id}`;
-      expect(await openStops(tx, PHONE)).toEqual([]);
-      const other = await newLead(tx, OTHER);
-      await pause(tx, other, 'lead');
-      await tx`update public.message_opt_outs set source = 'family' where external_id = ${OTHER}`;
-      await tx`delete from public.leads where id = ${other}`;
-      expect(await openStops(tx, OTHER)).toEqual([{ source: 'family' }]);
+      expect(await openStops(tx, PHONE)).toEqual([{ source: 'word' }]);
+      const [trigger] = await tx<{ n: number }[]>`select count(*)::int as n from pg_trigger
+        where tgname = 'leads_opt_out_end_on_delete'`;
+      expect(trigger?.n).toBe(0);
     });
   });
 
@@ -95,6 +94,11 @@ test.describe('message_opt_outs (20261231000100)', () => {
         (channel, external_id, source) values ('whatsapp', '0500071001', 'staff')`,
       );
       await expect(bad).rejects.toThrow(/message_opt_outs_whatsapp_e164/);
+      const short = tx.savepoint(
+        (s) => s`insert into public.message_opt_outs
+        (channel, external_id, source) values ('whatsapp', '+9665000', 'staff')`,
+      );
+      await expect(short).rejects.toThrow(/message_opt_outs_whatsapp_e164/);
       await tx`insert into public.message_opt_outs (channel, external_id, source)
         values ('instagram', 'ig-e2e-1', 'staff')`;
       const twice = tx.savepoint(

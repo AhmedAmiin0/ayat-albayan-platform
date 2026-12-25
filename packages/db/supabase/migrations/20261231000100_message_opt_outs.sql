@@ -12,8 +12,8 @@
 --     open stop that came from the lead path (button, word, import), as today's resume does.
 --     The webhook's stop() writes only that flag, so a stop during a rolling deploy (an old API
 --     beside the new database) is still kept. Never fails the lead write: an error is a warning.
---   * A lead deleted while it had stopped itself ends that stop too: a later lead of the same
---     phone starts as today (only stops of the lead path; a family or staff stop stays).
+--   * Deleting a lead ends nothing: the stop belongs to the address, so a later lead of the same
+--     phone is still stopped. Staff allow it again, with a note, through the marketing route.
 --   * A phone that is not E.164 is skipped and counted in a notice, never guessed.
 -- RLS on, no policy: only the service role reads or writes.
 -- Idempotent.
@@ -21,8 +21,6 @@
 -- MANUAL ROLLBACK (after the code rollback; nothing older is replaced):
 --   drop trigger if exists leads_opt_out_follow on public.leads;
 --   drop trigger if exists leads_opt_out_follow_insert on public.leads;
---   drop trigger if exists leads_opt_out_end_on_delete on public.leads;
---   drop function if exists public.message_opt_outs_end_lead();
 --   drop function if exists public.message_opt_outs_follow_lead();
 --   drop table if exists public.message_opt_outs;
 
@@ -43,7 +41,7 @@ create table if not exists public.message_opt_outs (
   ended_source text
     check (ended_source in ('button', 'word', 'family', 'staff', 'meta', 'import')),
   constraint message_opt_outs_whatsapp_e164
-    check (channel <> 'whatsapp' or external_id ~ '^\+[1-9][0-9]{6,14}$'),
+    check (channel <> 'whatsapp' or external_id ~ '^\+[1-9][0-9]{7,14}$'),
   constraint message_opt_outs_ended_together
     check ((ended_at is null) = (ended_source is null))
 );
@@ -69,11 +67,11 @@ declare
 begin
   select count(*) into v_skipped from public.leads l
   where l.follow_up_paused_by = 'lead'
-    and l.phone_e164::text !~ '^\+[1-9][0-9]{6,14}$';
+    and l.phone_e164::text !~ '^\+[1-9][0-9]{7,14}$';
   insert into public.message_opt_outs (channel, external_id, topic, source)
   select 'whatsapp', l.phone_e164::text, 'marketing', 'import'
   from public.leads l
-  where l.follow_up_paused_by = 'lead' and l.phone_e164::text ~ '^\+[1-9][0-9]{6,14}$'
+  where l.follow_up_paused_by = 'lead' and l.phone_e164::text ~ '^\+[1-9][0-9]{7,14}$'
   on conflict (channel, external_id, topic) where ended_at is null do nothing;
   if v_skipped > 0 then
     raise notice 'message_opt_outs: % paused leads skipped, phone not E.164', v_skipped;
@@ -85,7 +83,7 @@ create or replace function public.message_opt_outs_follow_lead() returns trigger
 declare
   v_phone text := new.phone_e164::text;
 begin
-  if v_phone !~ '^\+[1-9][0-9]{6,14}$' then
+  if v_phone !~ '^\+[1-9][0-9]{7,14}$' then
     raise warning 'message_opt_outs_follow_lead: lead % skipped, phone not E.164', new.id;
     return null;
   end if;
@@ -120,25 +118,3 @@ create trigger leads_opt_out_follow_insert
   after insert on public.leads
   for each row when (new.follow_up_paused_by = 'lead')
   execute function public.message_opt_outs_follow_lead();
-
-create or replace function public.message_opt_outs_end_lead() returns trigger
-  language plpgsql security definer set search_path = '' as $$
-begin
-  update public.message_opt_outs o
-    set ended_at = now(), ended_source = 'staff'
-    where o.channel = 'whatsapp' and o.external_id = old.phone_e164::text
-      and o.topic = 'marketing' and o.ended_at is null
-      and o.source in ('button', 'word', 'import');
-  return null;
-exception when others then
-  raise warning 'message_opt_outs_end_lead: lead % left as it was: % (%)',
-    old.id, sqlerrm, sqlstate;
-  return null;
-end $$;
-revoke all on function public.message_opt_outs_end_lead() from public, anon, authenticated;
-
-drop trigger if exists leads_opt_out_end_on_delete on public.leads;
-create trigger leads_opt_out_end_on_delete
-  after delete on public.leads
-  for each row when (old.follow_up_paused_by = 'lead')
-  execute function public.message_opt_outs_end_lead();
