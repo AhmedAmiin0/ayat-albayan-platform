@@ -19,6 +19,8 @@ describe('shouldLog (activity log skip list)', () => {
     '/livekit/webhook',
     '/webhooks/whatsapp/status',
     '/public/classroom/events',
+    '/agora/webhook',
+    '/public/classroom/agora/people',
   ])(
     'skips %s even when it is a POST',
     (route) => {

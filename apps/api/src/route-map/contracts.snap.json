@@ -68032,6 +68032,21 @@
    ]
   }
  },
+ "POST /agora/webhook": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "received": {
+     "type": "boolean",
+     "const": true
+    }
+   },
+   "required": [
+    "received"
+   ]
+  }
+ },
  "POST /assistant-pay/adjustments": {
   "body": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -94619,6 +94634,159 @@
     "path",
     "url",
     "filename"
+   ]
+  }
+ },
+ "POST /public/classroom/agora/people": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "pass": {
+     "type": "string",
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "pass"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "people": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "uid": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647
+       },
+       "screen_uid": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647
+       },
+       "identity": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "role": {
+        "type": "string",
+        "enum": [
+         "teacher",
+         "admin",
+         "assistant",
+         "sales",
+         "guest",
+         "guardian"
+        ]
+       },
+       "share_allowed": {
+        "type": "boolean"
+       },
+       "screen_kind": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "screen",
+           "board"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "uid",
+       "screen_uid",
+       "identity",
+       "name",
+       "role",
+       "share_allowed",
+       "screen_kind"
+      ]
+     }
+    }
+   },
+   "required": [
+    "people"
+   ]
+  }
+ },
+ "POST /public/classroom/agora/screen": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "pass": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "screen",
+      "board"
+     ]
+    }
+   },
+   "required": [
+    "pass",
+    "kind"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "token": {
+     "type": "string"
+    },
+    "uid": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    }
+   },
+   "required": [
+    "token",
+    "uid"
+   ]
+  }
+ },
+ "POST /public/classroom/agora/token": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "pass": {
+     "type": "string",
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "pass"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "token": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "token"
    ]
   }
  },

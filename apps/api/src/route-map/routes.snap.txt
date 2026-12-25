@@ -403,6 +403,7 @@ POST /admin/numbers access=numbers.manage guards=- code=201 NumbersController.cr
 POST /admin/numbers/:id/evolution/sync access=numbers.manage guards=- code=200 EvolutionConfigController.push
 POST /admin/numbers/:id/templates/sync access=templates.manage guards=TemplateManagerGuard code=200 TemplateNumbersController.sync
 POST /admin/numbers/import access=numbers.manage guards=- code=200 NumbersController.import
+POST /agora/webhook access=public guards=- code=200 AgoraWebhookController.receive
 POST /assistant-pay/adjustments access=assistantpay.write guards=- code=- AssistantPayController.adjust
 POST /assistant-pay/brought-by access=assistantpay.write guards=- code=200 AssistantPayController.broughtBy
 POST /assistant-pay/commissions/:id/void access=assistantpay.write guards=- code=200 AssistantPayController.voidCommission
@@ -543,6 +544,9 @@ POST /portal/students/:id/recordings/:recordingId/url access=self.portal guards=
 POST /portal/students/:id/reports/:reportId/url access=self.portal guards=- code=200 PortalRecordsController.reportUrl
 POST /price-lists access=pricing.manage guards=- code=- PriceListsController.publish
 POST /pricing/list-pdf access=pricing.read guards=- code=201 PricingController.listPdf
+POST /public/classroom/agora/people access=public guards=- code=200 AgoraRoomController.people
+POST /public/classroom/agora/screen access=public guards=- code=200 AgoraRoomController.screen
+POST /public/classroom/agora/token access=public guards=- code=200 AgoraRoomController.token
 POST /public/classroom/events access=public guards=- code=204 RoomEventsController.report
 POST /public/feedback/:token access=public guards=- code=200 FeedbackPublicController.submit
 POST /public/join/:linkToken access=public guards=- code=200 ClassroomPublicController.join
