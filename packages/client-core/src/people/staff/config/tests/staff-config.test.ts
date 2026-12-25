@@ -50,9 +50,14 @@ describe('the settings of the staff module', () => {
     );
   });
 
-  it('a switch makes the public switches stale, a value only the page itself', () => {
+  it('a switch makes the public switches stale and the roles, a value only the page itself', () => {
     const { setPart, saveValues } = hrSettingsMutations(answering(VIEW).call);
-    expect(setPart.staleKeys()).toEqual([hrConfigRoutes.view.key.all, PUBLIC_CONFIG_QUERY_KEY]);
+    expect(setPart.staleKeys()).toEqual([
+      hrConfigRoutes.view.key.all,
+      PUBLIC_CONFIG_QUERY_KEY,
+      // Both apps keep the roles under this root; their staff rights are answered by the switches.
+      ['roles'],
+    ]);
     expect(saveValues.staleKeys()).toEqual([hrConfigRoutes.view.key.all]);
   });
 });

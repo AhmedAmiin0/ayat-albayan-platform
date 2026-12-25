@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { RoleView } from './api';
-import { fixedGrantsOf, groupState, resettableRole, roleBody, roleForm, toggleGroup, togglePermission } from './role-form';
+import {
+  fixedGrantsOf,
+  groupState,
+  resettableRole,
+  roleBody,
+  roleForm,
+  toggleGroup,
+  togglePermission,
+} from './role-form';
 
 const role = (over: Partial<RoleView> = {}): RoleView => ({
   id: 'r1',
@@ -16,7 +24,13 @@ const role = (over: Partial<RoleView> = {}): RoleView => ({
 
 describe('role form', () => {
   it('starts empty for a new role and from the role when editing', () => {
-    expect(roleForm(null)).toEqual({ name_ar: '', name_en: '', base_role: 'admin', permissions: [] });
+    expect(roleForm(null)).toEqual({
+      name_ar: '',
+      name_en: '',
+      base_role: 'admin',
+      permissions: [],
+      seen: [],
+    });
     expect(roleForm(role())).toMatchObject({ name_ar: 'محاسب', permissions: ['payments.read'] });
   });
 
@@ -43,10 +57,23 @@ describe('role form', () => {
     });
     expect(roleBody(form, { creating: false, fixedGrants: false })).toEqual({
       ok: true,
-      body: { name_ar: 'محاسب', name_en: null, permissions: ['payments.read'] },
+      body: { name_ar: 'محاسب', name_en: null, permissions: ['payments.read'], seen: [] },
     });
-    expect(roleBody(form, { creating: false, fixedGrants: true })).toEqual({ ok: true, body: { name_ar: 'محاسب', name_en: null } });
-    expect(roleBody({ ...form, name_ar: '  ' }, { creating: true, fixedGrants: false })).toEqual({ ok: false, error: 'name_required' });
+    expect(roleBody(form, { creating: false, fixedGrants: true })).toEqual({
+      ok: true,
+      body: { name_ar: 'محاسب', name_en: null },
+    });
+    expect(roleBody({ ...form, name_ar: '  ' }, { creating: true, fixedGrants: false })).toEqual({
+      ok: false,
+      error: 'name_required',
+    });
+  });
+
+  it('a save says what the role held when it was read, whatever is ticked since', () => {
+    const form = togglePermission(roleForm(role()), 'students.read');
+    expect(roleBody(form, { creating: false, fixedGrants: false })).toMatchObject({
+      body: { permissions: ['students.read', 'payments.read'], seen: ['payments.read'] },
+    });
   });
 
   it('only a system teacher / sales / assistant role can be reset', () => {
@@ -59,8 +86,12 @@ describe('role form', () => {
 
   it('fixes the grants of the system admin, guardian and student roles only', () => {
     expect(fixedGrantsOf(role({ is_system: true, key: 'admin' }))).toBe('admin');
-    expect(fixedGrantsOf(role({ is_system: true, key: 'guardian', base_role: 'guardian' }))).toBe('portal');
-    expect(fixedGrantsOf(role({ is_system: true, key: 'student', base_role: 'student' }))).toBe('portal');
+    expect(fixedGrantsOf(role({ is_system: true, key: 'guardian', base_role: 'guardian' }))).toBe(
+      'portal',
+    );
+    expect(fixedGrantsOf(role({ is_system: true, key: 'student', base_role: 'student' }))).toBe(
+      'portal',
+    );
     expect(fixedGrantsOf(role({ is_system: true, key: 'sales', base_role: 'sales' }))).toBeNull();
     expect(fixedGrantsOf(role())).toBeNull();
     expect(fixedGrantsOf(null)).toBeNull();

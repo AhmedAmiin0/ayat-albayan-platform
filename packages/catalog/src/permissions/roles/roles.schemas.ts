@@ -10,7 +10,12 @@ import {
 // A role's base_role (its scope) is fixed at creation; only its names and grants change later.
 
 /** Base roles a custom role may build on: staff only (guardians have no admin pages). */
-export const STAFF_ROLES = ['admin', 'teacher', 'assistant', 'sales'] as const satisfies readonly UserRole[];
+export const STAFF_ROLES = [
+  'admin',
+  'teacher',
+  'assistant',
+  'sales',
+] as const satisfies readonly UserRole[];
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 /** Whose routes a screen or rule both trees share calls: the admin's or sales'. */
@@ -40,10 +45,17 @@ export const roleCreateSchema = z.object({
 });
 export type RoleCreate = z.output<typeof roleCreateSchema>;
 
+const grants = z.array(grantable).max(GRANTABLE_PERMISSIONS.length);
+
 export const roleUpdateSchema = z.object({
   name_ar: names.name_ar.optional(),
   name_en: names.name_en,
-  permissions: z.array(grantable).max(GRANTABLE_PERMISSIONS.length).optional(),
+  permissions: grants.optional(),
+  /**
+   * The rights the screen had read of this role before the change. A staff right the role holds
+   * that is not among them was never shown, so its absence takes nothing away (docs/81-hr.md §4).
+   */
+  seen: grants.optional(),
 });
 export type RoleUpdate = z.output<typeof roleUpdateSchema>;
 

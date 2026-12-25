@@ -1,7 +1,7 @@
 import { permissionGroups, type Permission, type RoleView } from '@ab/catalog';
 import { PUBLIC_SETTING_DEFAULTS, type HrSwitches } from '@ab/settings';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { publicConfigQuery, t } from '@ab/web-kit';
@@ -12,7 +12,10 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
-afterEach(() => mockApi.reset());
+afterEach(() => {
+  mockApi.reset();
+  client = new QueryClient();
+});
 
 const P = t.permissions.page;
 const { areas, items } = t.permissions;
@@ -28,17 +31,20 @@ const roleWith = (permissions: Permission[]): RoleView => ({
   users: 0,
 });
 
-/** The dialog of one role, over the parts of HR that are on. */
-async function openRole(permissions: Permission[], on: Partial<HrSwitches> = {}) {
-  const role = roleWith(permissions);
-  mockApi.answer('GET', '/roles', [role]);
-  mockApi.answer('PATCH', `/roles/${role.id}`, role);
-  const client = new QueryClient();
+let client = new QueryClient();
+const switched = (on: Partial<HrSwitches>) =>
   client.setQueryData(publicConfigQuery.queryKey, {
     ...PUBLIC_SETTING_DEFAULTS,
     ...on,
     custom: {},
   });
+
+/** The dialog of one role, over the parts of HR that are on. */
+async function openRole(permissions: Permission[], on: Partial<HrSwitches> = {}) {
+  const role = roleWith(permissions);
+  mockApi.answer('GET', '/roles', [role]);
+  mockApi.answer('PATCH', `/roles/${role.id}`, role);
+  switched(on);
   render(
     <QueryClientProvider client={client}>
       <RolesPage tab="roles" onTab={vi.fn()} />
@@ -78,6 +84,14 @@ describe('the staff rights in the matrix of a role (docs/81 §4)', () => {
     press(dialog, items['students.read']);
     const permissions = ['students.read', 'staff.read', 'staffpay.write'];
     expect(await savedRights(dialog)).toMatchObject({ permissions });
+  });
+
+  it('a part switched on while a role is open: the save says that its staff rights were not seen', async () => {
+    const dialog = await openRole(['students.read']);
+    act(() => void switched(STAFF_FILE));
+    fireEvent.click(await dialog.findByRole('checkbox', { name: items['staff.read'] }));
+    const body = { permissions: ['students.read', 'staff.read'], seen: ['students.read'] };
+    expect(await savedRights(dialog)).toMatchObject(body);
   });
 
   it('«select all» of the staff rights ticks and clears only what is shown', async () => {

@@ -7,6 +7,13 @@ export interface RoleGrantsProps {
   role: RoleView;
 }
 
+/** An edit not saved yet. */
+export interface GrantsDraft {
+  grants: Permission[];
+  /** What the role held when the edit began. */
+  seen: readonly Permission[];
+}
+
 export interface RoleGrantsState {
   /** What may change on this role; none for a custom role. */
   hint: string | undefined;

@@ -2,6 +2,7 @@ import {
   permissionGroups,
   STAFF_PERMISSION_KEYS,
   type PermissionGroup,
+  type RoleUpdate,
   type RoleView,
 } from '@ab/catalog';
 import { Injectable } from '@nestjs/common';
@@ -33,12 +34,21 @@ export class StaffRights {
     return (await this.gate.anyOn()) ? roles : roles.map(withoutStaffRights);
   }
 
+  /** While no answer names a staff right, none is given either: nobody could see that it was. */
+  async given(sent: readonly string[]): Promise<readonly string[]> {
+    return (await this.gate.anyOn()) ? sent : sent.filter((key) => !isStaffRight(key));
+  }
+
   /**
-   * The rights a save writes: the ones sent and, while the answers leave the staff rights out,
-   * those the role holds. The screen could not show them, so their absence is no wish to drop them.
+   * The rights a save writes: the ones sent, and the staff rights the role holds that the screen
+   * had not read. Whether they are answered follows the switches, which may be pressed while the
+   * role is open, so what the screen saw decides and not what is on now.
    */
-  async kept(role: RoleRecord, sent: readonly string[]): Promise<readonly string[]> {
-    if (await this.gate.anyOn()) return sent;
-    return [...sent, ...role.permissions.filter(isStaffRight)];
+  async saved(role: RoleRecord, { permissions = [], seen = [] }: RoleUpdate): Promise<string[]> {
+    const takenAway = seen.filter((key) => !permissions.includes(key));
+    const stay = role.permissions
+      .filter(isStaffRight)
+      .filter((key) => !takenAway.some((taken) => taken === key));
+    return [...(await this.given(permissions)), ...stay];
   }
 }

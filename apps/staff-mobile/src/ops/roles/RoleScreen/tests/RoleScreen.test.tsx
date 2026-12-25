@@ -35,7 +35,11 @@ test('ticks the held grants; a change says unsaved and Save sends only the grant
   await fireEvent.press(screen.getByRole('button', { name: P.save }));
   expect(await screen.findByText(P.saved)).toBeTruthy();
   expect(mockApi.writes()).toEqual([
-    { method: 'PATCH', path: `/roles/${ROLE_ID}`, body: { permissions: ['leads.write'] } },
+    {
+      method: 'PATCH',
+      path: `/roles/${ROLE_ID}`,
+      body: { permissions: ['leads.write'], seen: ['leads.read'] },
+    },
   ]);
   expect(screen.queryByText(t.permissions.mobile.unsaved)).toBeNull();
 });

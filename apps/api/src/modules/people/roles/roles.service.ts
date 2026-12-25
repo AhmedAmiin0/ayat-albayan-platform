@@ -37,7 +37,7 @@ export class RolesService {
   }
 
   async create(input: RoleCreate, actorId: string): Promise<RoleView> {
-    const permissions = cleanGrants(input.permissions);
+    const permissions = cleanGrants(await this.staff.given(input.permissions));
     grants.assertHolds(await this.state(), actorId, permissions);
     const id = await this.store.insertRole({
       key: customKey(),
@@ -54,7 +54,7 @@ export class RolesService {
     const role = grants.findRole(state, id);
     if (input.permissions) {
       grants.assertEditable(role);
-      const permissions = cleanGrants(await this.staff.kept(role, input.permissions));
+      const permissions = cleanGrants(await this.staff.saved(role, input));
       const actorId = input.actorId;
       await this.regrant({ state, role, permissions, actorId, action: 'permissions_update' });
     }

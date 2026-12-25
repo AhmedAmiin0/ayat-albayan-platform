@@ -64,12 +64,6 @@ describe('roles while no part of the staff module is on', () => {
     expect((await answered()).filter(isStaffKey)).toContain('staff.papers');
   });
 
-  it('one part on: the screen shows them, so leaving them out takes them away', async () => {
-    Object.assign(switches, PART_ON);
-    await h.svc.update(ID, { permissions: ['students.read'], actorId: 'owner' });
-    expect(stored()).toEqual(['students.read']);
-  });
-
   it('a rename touches no right and answers none of them', async () => {
     const renamed = await h.svc.update(ID, { name_ar: 'المكتب', actorId: 'owner' });
     expect(renamed.permissions).toEqual(['students.read']);
