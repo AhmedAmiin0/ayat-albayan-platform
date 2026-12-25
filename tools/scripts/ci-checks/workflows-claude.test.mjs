@@ -43,7 +43,8 @@ test('claude-code-review: every push is reviewed and ends with a comment', () =>
   assert.match(prompt, /Do not stop for .*trivial.* or .*earlier comment/s);
   assert.match(prompt, /Always run the review agents/);
   assert.match(prompt, /gh pr diff/);
-  assert.match(prompt, /"## Code review"/);
+  // The gate knows a `gh pr comment` by this heading, also one left when an inline comment is refused.
+  assert.match(prompt, /Start every `gh pr comment` with\s+"## Code review"/);
 });
 
 test('claude-code-review: the last step fails a run that reviewed nothing', () => {
