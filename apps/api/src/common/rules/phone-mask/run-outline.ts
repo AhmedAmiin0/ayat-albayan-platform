@@ -115,7 +115,7 @@ const isTaught = (piece: string): boolean => {
 /** What a line of homework is made of. A piece is the first of these it can be. */
 const HOMEWORK: readonly (readonly [string, (piece: string) => boolean])[] = [
   /** A mark or a percent, then a day with a slash and without a full year. */
-  ['k', (piece) => /[/%]/u.test(piece) && isMark(piece)],
+  ['k', isMark],
   ['m', (piece) => piece.includes('/') && (isDayOfMonth(piece) || isShortDay(piece))],
   /** A range of verses or pages, apart from one of two digits each: 34-56 may be half a number. */
   ['q', (piece) => /^\d\d-\d\d$/u.test(piece) && isTaught(piece)],

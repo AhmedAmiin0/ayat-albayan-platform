@@ -31,6 +31,7 @@ describe('a number that begins in a chat link and goes on in the text', () => {
 
   it('a link that holds a whole number leaves the text behind it alone', () => {
     expect(maskBody('https://wa.me/966501234567 10/10')).toBe('https://wa.me/••• 10/10');
+    expect(maskBody('https://wa.me/96891234567 10/10')).toBe('https://wa.me/••• 10/10');
     expect(maskBody('https://wa.me/966501234567 582 صفحة')).toBe('https://wa.me/••• 582 صفحة');
   });
 
@@ -44,6 +45,7 @@ describe('a number that begins in a chat link and goes on in the text', () => {
       'https://wa.me/447911?text=1 123456',
       'https://t.me/quran/12345 10/10',
       'https://wa.me/447911',
+      'https://wa.me/%2B447911 شكرا',
     ])
       expect(maskBody(text)).toBe(text);
   });

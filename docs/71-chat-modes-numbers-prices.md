@@ -110,7 +110,7 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
       four digits that are not both whole fifties, a sum of a million, a day in one piece outside a
       file name. Each is also the way somebody cuts a number, so sparing it would show some;
     - a number that passes: one whose cuts write such a list («22.45 10.30», «16-12 20-11»,
-      «98 99 100»), one cut into round groups (about one Omani number in 3,000, written 4-4), one
+      «98 99 100») or such a line of a homework («9) 117-396», «05/16 286-442»), one cut into round groups (about one Omani number in 3,000, written 4-4), one
       whose last digits stand before a unit («12-34», then «567 صفحة»), one cut by commas, stars,
       colons, middle dots, four blanks in a row or seven signs, and one of up to six digits;
   - what is hidden is not searchable either: both message searches read a teacher's rows after the

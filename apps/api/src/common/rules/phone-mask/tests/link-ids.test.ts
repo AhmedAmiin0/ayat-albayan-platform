@@ -119,6 +119,7 @@ describe('the long id of a link that is no phone', () => {
       'https://site.example/j/1?omn=83012345678',
       'https://apps.apple.com/app/1118663303',
       'https://site.example/app/id1118663303',
+      'https://apps.apple.com/app/id201001234567',
       'https://wordwall.net/resource/201001234567',
       'https://site.example/resource/12345678',
       'https://www.liveworksheets.com/12345678',
