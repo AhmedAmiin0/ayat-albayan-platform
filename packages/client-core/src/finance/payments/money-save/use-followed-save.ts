@@ -4,38 +4,31 @@ import { repeatedMark } from './repeated-mark';
 
 type Saves<TInput, TAnswer> = readonly SentSave<TInput, TAnswer>[];
 
-interface OpenForm<TInput, TAnswer> extends Pick<MoneySaveMark, 'form' | 'target'> {
+interface OpenForm<TInput, TAnswer> {
+  /** The form's marks, and the saves it found on their way. */
+  forms: readonly symbol[];
+  found: readonly number[];
   fits: MoneySaveOptions<TInput, TAnswer>['fits'];
-}
-
-/**
- * The saves on their way when the form came to their target: a form closed too early left them
- * there. They stay found while the form looks at another target.
- */
-function useFoundOnTheWay(target: string, saves: Saves<unknown, unknown>) {
-  const onTheWay = () => saves.filter((save) => save.status === 'pending').map((save) => save.id);
-  const [found, setFound] = useState(() => ({ target, ids: onTheWay() }));
-  if (found.target !== target) setFound({ target, ids: [...found.ids, ...onTheWay()] });
-  return found.ids;
 }
 
 /** The form's own save, or the one it found; repeated by another form, that try has the answer. */
 function followedBy<TInput, TAnswer>(
   saves: Saves<TInput, TAnswer>,
-  { form, found }: { form: symbol; found: readonly number[] },
+  { forms, found }: Pick<OpenForm<TInput, TAnswer>, 'forms' | 'found'>,
 ): SentSave<TInput, TAnswer> | undefined {
-  const own = saves.findLast(({ id, mark }) => mark.form === form || found.includes(id));
+  const own = saves.findLast(({ id, mark }) => forms.includes(mark.form) || found.includes(id));
   return saves.findLast(({ mark }) => mark.clientRequestId === own?.mark.clientRequestId);
 }
 
-type Asking<TInput, TAnswer> = Pick<OpenForm<TInput, TAnswer>, 'form' | 'fits'>;
+type Asking<TInput, TAnswer> = Pick<OpenForm<TInput, TAnswer>, 'forms' | 'fits'>;
 
 function isAsked<TInput, TAnswer>(
   { answer, input, mark }: SentSave<TInput, TAnswer>,
-  { form, fits }: Asking<TInput, TAnswer>,
+  { forms, fits }: Asking<TInput, TAnswer>,
 ): boolean {
-  if (mark.form === form) return !mark.moved;
-  return answer === undefined || !fits || fits(answer, input);
+  const own = forms.includes(mark.form);
+  const inDoubt = own && mark.moved;
+  return !inDoubt && (answer === undefined || !fits || fits(answer, input, own));
 }
 
 /** Settled when the answer comes: what is entered after it does not change what it answered. */
@@ -56,8 +49,7 @@ export function useFollowedSave<TInput, TAnswer>(
   saves: Saves<TInput, TAnswer>,
   at: OpenForm<TInput, TAnswer>,
 ): FollowedSave<TInput, TAnswer> | undefined {
-  const found = useFoundOnTheWay(at.target, saves);
-  const followed = followedBy(saves, { form: at.form, found });
+  const followed = followedBy(saves, at);
   const asked = useAsked(followed, at);
   return followed && { ...followed, asked };
 }

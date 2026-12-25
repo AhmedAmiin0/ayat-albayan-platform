@@ -1,11 +1,14 @@
 import {
   bookedOtherwise,
+  onTheWay,
   teacherEarningCalls,
   uploadOnce,
   useMoneySave,
   type FollowedSave,
+  type MoneySave,
+  type MoneySend,
 } from '@ab/client-core';
-import { teacherPaymentCreateSchema } from '@ab/money';
+import { sameEarnings, teacherPaymentCreateSchema } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
@@ -24,25 +27,50 @@ interface PayTeacherOptions {
   teacherId: string;
   /** What the teacher has been paid so far, as the server says. */
   paid: number;
-  /** Whether a payment found on its way is what stands in the form. */
-  fits: (sent: PayInput) => boolean;
+  /** Whether a payment is what stands in the form; `own`: the form sent it. */
+  fits: (sent: PayInput, own: boolean) => boolean;
   /** This payment is recorded, now or by an earlier try; not an earlier try's other amount. */
   onPaid: (replayed: boolean) => void;
 }
 
-type Sent = FollowedSave<PayInput, Answer>;
+interface Sent extends Pick<FollowedSave<PayInput, Answer>, 'asked' | 'input' | 'answer'> {
+  /** All that was sent with its id. */
+  tries: readonly PayInput[];
+}
 
-/** What an earlier try booked: not what the form asks, or voided since. Teacher money is EGP. */
-function earlierOf({ asked, input }: Sent, { payment, replayed }: Answer) {
-  const voided = payment.voided_at !== null;
-  const other = voided || bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment);
-  return !asked || (replayed && other) ? payment : undefined;
+/**
+ * An earlier payment that is not the one sent, or voided since. An answer does not say which
+ * lessons it paid, so a try for others leaves that open. Teacher money is EGP.
+ */
+const isOther = ({ payment }: Answer, { input, tries }: Sent): boolean =>
+  payment.voided_at !== null ||
+  bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment) ||
+  tries.some(({ earningIds }) => !sameEarnings(earningIds, input.earningIds));
+
+/** What an earlier try booked in place of what the form asks. */
+function earlierOf(sent: Sent) {
+  const { asked, answer } = sent;
+  if (!answer) return undefined;
+  return !asked || (answer.replayed && isOther(answer, sent)) ? answer.payment : undefined;
 }
 
 const paidBy = ({ voided_at, amount }: Answer['payment']): number =>
   voided_at === null ? amount : 0;
 
-const earlierIn = (last: Sent | undefined) => last?.answer && earlierOf(last, last.answer);
+const payTarget = (teacherId: string): string => `teacher-pay ${teacherId}`;
+
+/** The payment that was on its way for the teacher when the form opened. */
+export function usePayOnTheWay(teacherId: string): PayInput | undefined {
+  const client = useQueryClient();
+  const [sent] = useState(
+    () =>
+      client
+        .getMutationCache()
+        .find<unknown, Error, MoneySend<PayInput>>(onTheWay(payTarget(teacherId)))?.state.variables
+        ?.input,
+  );
+  return sent;
+}
 
 /** The next payment uploads anew: the one before it holds the old path. */
 function useReceiptPath(teacherId: string) {
@@ -66,11 +94,11 @@ export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptio
   const [paidAtFirst] = useState(paid);
   const [paidEarlier, setPaidEarlier] = useState(0);
 
-  const { send, saving, last, error } = useMoneySave({
-    target: `teacher-pay ${teacherId}`,
+  const money: MoneySave<PayInput, Answer> = useMoneySave<PayInput, Answer>({
+    target: payTarget(teacherId),
     standing: paid,
     makeId: requestId,
-    save: async (input: PayInput, clientRequestId) => {
+    save: async (input, clientRequestId) => {
       const path = await receiptPath(input, clientRequestId);
       return calls.record(teacherId, {
         clientRequestId,
@@ -89,16 +117,17 @@ export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptio
           refetchType: 'all',
         }),
     },
-    fits: (_answer, sent) => fits(sent),
+    fits: (_answer, sent, own) => fits(sent, own),
     onAnswer: (answer, _input, sent) => {
-      const found = earlierOf(sent, answer);
+      const found = earlierOf({ ...sent, answer, tries: money.tries });
       // A payment first sent on a lower sum is counted in what the form opened with.
       const counted = Number(sent.mark.standing) < paidAtFirst;
       if (!found) onPaid(answer.replayed);
       else if (!counted) setPaidEarlier((sum) => sum + paidBy(found));
     },
   });
-  const earlier = earlierIn(last);
+  const { send, saving, last, tries, error } = money;
+  const earlier = last && earlierOf({ ...last, tries });
   return {
     send,
     saving,

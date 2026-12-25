@@ -1,5 +1,5 @@
-import { usePackageSave } from '@ab/client-core';
-import type { SubscriptionPricing, SubscriptionView } from '@ab/money';
+import { type AskedPackage, usePackageSave } from '@ab/client-core';
+import type { SubscriptionView } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   createSubscription,
@@ -11,7 +11,8 @@ import { priceChangedQuote } from './price-changed';
 
 interface PackageToSave {
   studentId: string;
-  pricing: SubscriptionPricing | null;
+  /** What the dialog asks for by now, or null while it is not complete. */
+  entered: AskedPackage | null;
   onSaved: () => void;
 }
 
@@ -23,13 +24,14 @@ type PackageInput = Omit<CreateSubscriptionBody, 'clientRequestId'>;
  * save reads the money again, the quotes with it, so that after a `price_changed` the preview
  * shows the newest price while the admin confirms it (docs/71 Part 4).
  */
-export function useSaveSubscription({ studentId, pricing, onSaved }: PackageToSave) {
+export function useSaveSubscription({ studentId, entered, onSaved }: PackageToSave) {
   const queryClient = useQueryClient();
   const { send, saving, last, earlier, error, clear } = usePackageSave<
     PackageInput,
     SubscriptionView
   >({
     target: `package ${studentId}`,
+    entered,
     standing: '',
     makeId: () => crypto.randomUUID(),
     save: (body, clientRequestId) => createSubscription({ ...body, clientRequestId }),
@@ -40,7 +42,7 @@ export function useSaveSubscription({ studentId, pricing, onSaved }: PackageToSa
     onAnswer: () => onSaved(),
   });
   // A save found on its way may be of another package: its new price is not this one's.
-  const sameTerms = JSON.stringify(last?.input.pricing) === JSON.stringify(pricing);
+  const sameTerms = JSON.stringify(last?.input.pricing) === JSON.stringify(entered?.pricing);
   const changed = sameTerms ? priceChangedQuote(error) : null;
   return {
     send,

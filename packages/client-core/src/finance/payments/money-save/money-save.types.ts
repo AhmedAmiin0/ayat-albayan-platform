@@ -10,8 +10,8 @@ export interface MoneySaveMark {
   form: symbol;
   /** What the server said of the target before the first try with this id: its paid sum. */
   standing: string | number;
-  /** That sum had moved by this press, and the form knew of no try: it may be a second one. */
-  moved?: boolean;
+  /** That sum had moved by the form's first press, which knew of no try: it may be a second one. */
+  moved?: boolean | undefined;
 }
 
 /** A press: what was filled in, with its mark. */
@@ -49,8 +49,11 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
   makeId: () => string;
   save: (input: TInput, clientRequestId: string) => Promise<TAnswer>;
   effects?: MoneySaveEffects<TInput, TAnswer, TShown>;
-  /** Whether the booking of a save found on its way is what stands in the form; left out: yes. */
-  fits?: (answer: TAnswer, input: TInput) => boolean;
+  /**
+   * Whether what a save booked is what stands in the form when its answer comes; left out: yes.
+   * `own`: this form sent it, and has not found it on its way.
+   */
+  fits?: (answer: TAnswer, input: TInput, own: boolean) => boolean;
   /** Tells the open form the answer: to its own save, or to one it found on its way. */
   onAnswer?: (answer: TAnswer, input: TInput, sent: FollowedSave<TInput, TAnswer>) => void;
 }

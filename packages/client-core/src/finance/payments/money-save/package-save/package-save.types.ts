@@ -1,7 +1,7 @@
 import type { SubscriptionPricing, SubscriptionView } from '@ab/money';
 import type { MoneySave, MoneySaveOptions } from '../money-save.types';
 
-/** What a form asks for, as the body of its create carries it. */
+/** What a form asks for: the terms of a package that its answer is compared with. */
 export interface AskedPackage {
   pricing: SubscriptionPricing;
   /** The first day; without it the API picks one. */
@@ -10,12 +10,21 @@ export interface AskedPackage {
   customPrice?: number | undefined;
   /** The quoted price that the form showed. */
   expectedPrice?: number | undefined;
+  /** Lessons taken before the platform; left out: none. */
+  lessonsUsedBefore?: number | undefined;
 }
 
 /** What a create answers, of whichever form: the package as it is now. */
 export type SavedPackage = Pick<
   SubscriptionView,
-  'status' | 'package' | 'duration' | 'lessons_total' | 'price' | 'starts_on' | 'paid'
+  | 'status'
+  | 'package'
+  | 'duration'
+  | 'lessons_total'
+  | 'lessons_used_before'
+  | 'price'
+  | 'starts_on'
+  | 'paid'
 >;
 
 /** An answer beside what it was asked for. */
@@ -32,8 +41,8 @@ export interface PackageSaveOptions<TInput, TAnswer> extends Omit<
   MoneySaveOptions<TInput, TAnswer>,
   'fits'
 > {
-  /** What is picked on the form by now, if anything: a save found on its way may be of another. */
-  entered?: AskedPackage | undefined;
+  /** What the form asks for by now, or null while it is not complete. */
+  entered: AskedPackage | null;
 }
 
 export interface PackageSave<TInput, TAnswer> extends MoneySave<TInput, TAnswer> {

@@ -6,8 +6,32 @@ import { ASKED, LONGER, MADE, MADE_LONGER, packageApp, TODAY } from './package-f
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${TODAY}T09:00:00Z`) }));
 afterEach(() => vi.useRealTimers());
 
+describe('a form whose picks change while its own save is on its way', () => {
+  const changedTo = async (entered: AskedPackage) => {
+    const wire = { answer: (): void => undefined };
+    const onItsWay = new Promise<typeof MADE>((resolve) => (wire.answer = () => resolve(MADE)));
+    const { form, onAnswer, press, enter, settle } = packageApp(onItsWay).open();
+    await press();
+    await settle(() => enter(entered));
+    await settle(() => wire.answer());
+    return { form, onAnswer };
+  };
+
+  it('names the package that was made, and does not call the other one saved', async () => {
+    const { form, onAnswer } = await changedTo(LONGER);
+    expect(form.current).toMatchObject({ saved: undefined, earlier: MADE });
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it('another price on screen by then is no other pick', async () => {
+    const { form, onAnswer } = await changedTo({ ...ASKED, expectedPrice: 190 });
+    expect(form.current).toMatchObject({ saved: MADE, earlier: undefined });
+    expect(onAnswer).toHaveBeenCalledOnce();
+  });
+});
+
 describe('a form opened while an earlier save is still on its way', () => {
-  const openedAgain = async (entered?: AskedPackage, made = MADE) => {
+  const openedAgain = async (entered: AskedPackage | null, made = MADE) => {
     const wire = { answer: (_made: typeof MADE): void => undefined };
     const onItsWay = new Promise<typeof MADE>((resolve) => (wire.answer = resolve));
     const app = packageApp(onItsWay, MADE_LONGER);
@@ -35,12 +59,15 @@ describe('a form opened while an earlier save is still on its way', () => {
     expect(ids).toEqual(['r1']);
   });
 
-  it.each([
-    ['the same is picked', ASKED],
-    ['nothing is picked yet', undefined],
-  ])('takes that package for its own when %s', async (_when, entered) => {
-    const { form, onAnswer } = await openedAgain(entered);
+  it('takes that package for its own when the same is picked', async () => {
+    const { form, onAnswer } = await openedAgain(ASKED);
     expect(form.current).toMatchObject({ saved: MADE, earlier: undefined });
     expect(onAnswer).toHaveBeenCalledOnce();
+  });
+
+  it('names that package while the form is not filled in', async () => {
+    const { form, onAnswer } = await openedAgain(null);
+    expect(form.current).toMatchObject({ saved: undefined, earlier: MADE });
+    expect(onAnswer).not.toHaveBeenCalled();
   });
 });

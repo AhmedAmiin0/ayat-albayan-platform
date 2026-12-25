@@ -25,12 +25,12 @@ const keyOf = (call: number) =>
 
 /** The form filled in with `input`; `save` presses its button and waits for the answer. */
 async function setup(client = createTestQueryClient()) {
-  const { result, rerender } = await renderHook((id: string) => useCreateSubscription(id, null), {
-    initialProps: CHILD,
-    wrapper: queryWrapper(client),
-  });
+  const { result, rerender } = await renderHook(
+    (form: SubscribeInput) => useCreateSubscription(form.studentId, form),
+    { initialProps: input, wrapper: queryWrapper(client) },
+  );
   const save = async (sent: SubscribeInput = input) => {
-    await rerender(sent.studentId);
+    await rerender(sent);
     await act(async () => result.current.send(sent));
     await waitFor(() => expect(client.isMutating()).toBe(0));
   };

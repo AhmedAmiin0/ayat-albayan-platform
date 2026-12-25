@@ -1,5 +1,6 @@
 import type { SalesFamilyStudent, SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { dueOf } from '@ab/money';
+import { quotedFor } from '@ab/money/testing';
 import type { SeenCall } from '@ab/testing/mock-call';
 import { ApiError } from '@ab/web-kit';
 import { z } from 'zod';
@@ -66,7 +67,7 @@ export function salesMoneyServer(family: SalesFamilyStudent[]) {
   const writes: Record<string, (body: unknown) => unknown> = {
     '/sales/payments': (body) => answers.give(() => pay(body)),
     '/sales/subscriptions': (body) => answers.give(() => create(body)),
-    '/sales/subscriptions/quote': () => SALES_QUOTE,
+    '/sales/subscriptions/quote': (body) => quotedFor(body, SALES_QUOTE),
     '/sales/payments/receipt-from-chat': () => ({ receipt_path: nextPath() }),
     '/sales/payments/receipt-upload-url': () => ({
       bucket: 'receipts',

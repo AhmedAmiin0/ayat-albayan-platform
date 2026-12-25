@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, SegmentedControl, t } from '@ab/web-kit';
 import {
+  askedPackage,
   CustomAmountToggle,
   CustomPriceField,
   EarlierPackage,
@@ -61,19 +62,22 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
     setError,
   } = useSubscribeStart(lessonsTotal);
   const startFrom = (from: string) => patch({ startsOn: from, alreadyStarted: from < today });
-  const save = useSalesSave({ studentId, child, onClose, onSaved });
+  const checked = startBody(startShown, { canSet, today, lessonsTotal });
+  const start = checked.ok ? checked.body : null;
+  const shown = price.quote?.afterDiscount;
+  const entered = askedPackage({ pricing, start, custom: price.body, shown });
+  const save = useSalesSave({ studentId, entered, child, onClose, onSaved });
   const { saving, close } = save;
   const unpaid = useUnpaidCancel(() => [save.clear, pay.create.reset].forEach((clear) => clear()));
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
     if (!chosen || saving) return;
-    const checked = startBody(startShown, { canSet, today, lessonsTotal });
     setError(checked.ok ? null : t.salesMoney.error[checked.code]);
-    const custom = price.check();
-    if (!checked.ok || !custom) return;
+    price.check();
+    if (!entered) return;
     // The link never carries the chat's phone: online is for her own children only.
-    if (online) return pay.submit({ ...checked.body, ...teacher.body });
-    save.send({ ...chosen, ...custom, ...checked.body, ...teacher.body, ...bind });
+    if (online) return pay.submit({ ...start, ...teacher.body });
+    save.send({ ...chosen, ...entered, ...teacher.body, ...bind });
   };
   const ways = { onStartFrom: canSet ? startFrom : undefined, onCancelUnpaid: unpaid.ask };
   const bankLabel = saving ? t.salesMoney.saving : t.salesMoney.saveSubscription;
@@ -125,7 +129,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
               onChange={patch}
               error={error}
             />
-            <EarlierPackage made={save.earlier} />
+            <EarlierPackage made={online ? undefined : save.earlier} />
             {!online && save.error && (
               <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} {...ways} />
             )}

@@ -1,9 +1,9 @@
-import { earningIdsOf, parseAmount, payCeiling } from '@ab/money';
+import { earningIdsOf, parseAmount, payCeiling, sameEarnings } from '@ab/money';
 import { useNow } from '@ab/mobile-kit';
 import { useState } from 'react';
 import { useEarningsBalance } from '@/earnings/hooks/queries';
-import { usePayTeacher } from '@/earnings/hooks/use-pay-teacher';
-import { checkPayDraft, type PayDraft } from '@/earnings/lib/pay-draft';
+import { usePayOnTheWay, usePayTeacher } from '@/earnings/hooks/use-pay-teacher';
+import { checkPayDraft, draftOf, type PayDraft } from '@/earnings/lib/pay-draft';
 import { readStateOf, waitsFor } from '@/payments';
 import { isSamePay, leftToPay, problemsOf, submitLabelOf, summaryOf } from './pay-form.helpers';
 import type { PayFormProps, PayFormView } from './PayForm.types';
@@ -12,13 +12,20 @@ export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProp
   const now = useNow();
   const read = useEarningsBalance({ teacherId });
   const [first] = useState(() => String(payCeiling(selected, balance.outstanding)));
-  const [draft, setDraft] = useState<PayDraft>({ amountText: first, daysAgo: 0, receipt: null });
-  const typed = draft.amountText === first ? null : parseAmount(draft.amountText);
   const earningIds = earningIdsOf(selected);
+  const sent = usePayOnTheWay(teacherId);
+  const [draft, setDraft] = useState<PayDraft>(() =>
+    sent && sameEarnings(earningIds, sent.earningIds)
+      ? draftOf(sent)
+      : { amountText: first, daysAgo: 0, receipt: null },
+  );
+  const typed = draft.amountText === first ? null : parseAmount(draft.amountText);
   const pay = usePayTeacher({
     teacherId,
     paid: balance.paid,
-    fits: (sent) => isSamePay({ typed, earningIds }, sent),
+    // The screen may drop a paid lesson's tick before the answer to its payment is here.
+    fits: (other, own) =>
+      isSamePay({ typed, earningIds: own ? other.earningIds : earningIds }, other),
     onPaid: onDone,
   });
   const owed = leftToPay({ selected, outstanding: balance.outstanding, paid: pay.paidEarlier });

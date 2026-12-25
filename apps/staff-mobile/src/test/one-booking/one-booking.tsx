@@ -30,6 +30,7 @@ async function closedDuringSave(form: MoneyForm) {
   form.server.reads('old');
   await at.press();
   await at.reopen();
+  await form.fill();
   expect(await screen.findByRole('button', { name: form.words.saving })).toBeDisabled();
   expect(screen.queryByRole('button', { name: form.words.save })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: form.words.saving }));

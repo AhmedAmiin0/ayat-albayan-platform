@@ -31,3 +31,15 @@ export function repeatedMark(
   const last = sent.at(-1)?.mark;
   return open.find((mark) => mark === last && mark.standing === standing) ?? null;
 }
+
+/**
+ * Whether the sum had moved by the first press of a form with an id that is not its own: the press
+ * may then mean a second payment. Not with an id it saw on its way, whose booking moves the sum.
+ */
+export function movedBy(
+  mark: MoneySaveMark,
+  { form, standing, waited }: Press & { waited: readonly string[] },
+): MoneySaveMark['moved'] {
+  if (mark.form === form) return mark.moved;
+  return mark.standing !== standing && !waited.includes(mark.clientRequestId);
+}

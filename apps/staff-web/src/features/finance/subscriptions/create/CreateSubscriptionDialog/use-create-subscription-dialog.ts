@@ -1,7 +1,7 @@
 import type { StudentLabel } from '@ab/shared';
 import { useId, useState, type SubmitEvent } from 'react';
 import { useCustomPrice } from '@/features/finance/subscriptions/custom-price/use-custom-price';
-import { expectedPricePart } from '@/features/finance/subscriptions/create/price-changed';
+import { askedPackage } from '@/features/finance/subscriptions/create/asked-package';
 import {
   INITIAL_PRICING,
   pricingLessons,
@@ -29,17 +29,18 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
   const [cancelId, setCancelId] = useState<string | null>(null);
   const pricing = usePricingBody(form);
   const studentId = student?.id ?? '';
-  const save = useSaveSubscription({ studentId, pricing, onSaved: props.onSaved });
-  const { saving, earlier, changed, failure, error } = save;
-  const quote = useSubscriptionQuote(studentId, pricing);
-  const price = useCustomPrice({ quote: quote.data, active: student !== null });
+  const quote = useSubscriptionQuote(studentId, pricing).data;
+  const price = useCustomPrice({ quote, active: student !== null });
   const day = useStartDay(pricingLessons(form));
-  const send = (shown: number | undefined) => {
-    const custom = price.check();
-    if (!student || !pricing || !day.startsOn || !custom) return;
-    const body = { studentId, pricing, startsOn: day.startsOn, ...day.extra };
-    const extra = { ...custom, ...expectedPricePart(custom, shown) };
-    save.send({ ...body, notes: notes.trim() || null, ...extra });
+  const askedAt = (shown: number | undefined) =>
+    askedPackage({ pricing, start: day.body, custom: price.body, shown });
+  const entered = askedAt(quote?.afterDiscount);
+  const save = useSaveSubscription({ studentId, entered, onSaved: props.onSaved });
+  const { saving, earlier, changed, failure, error } = save;
+  const send = (asked: typeof entered) => {
+    price.check();
+    if (!student || !asked) return;
+    save.send({ studentId, ...asked, notes: notes.trim() || null });
   };
   return {
     ...dialogView({ student, saving, pricing }),
@@ -55,8 +56,8 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
     ...cancelControls(setCancelId, save.forgive),
     submit: (e: SubmitEvent) => {
       e.preventDefault();
-      send(quote.data?.afterDiscount);
+      send(entered);
     },
-    confirmNewPrice: () => send(changed?.afterDiscount),
+    confirmNewPrice: () => send(askedAt(changed?.afterDiscount)),
   };
 }

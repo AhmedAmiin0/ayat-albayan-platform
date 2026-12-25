@@ -28,6 +28,7 @@ export function useCustomPrice({ quote, active }: Opts) {
   const text = textOf(typed, quote);
   const value = parseAmount(text);
   const invalid = tried && value === null;
+  const typedBody = value === null ? null : { customPrice: value };
   return {
     on: shown,
     quote,
@@ -42,12 +43,10 @@ export function useCustomPrice({ quote, active }: Opts) {
       },
     },
     setText: (next: string) => setTyped({ key: keyOf(quote), text: next }),
-    /** The body's extra, or null while the typed price is not an amount (its error shows). */
-    check: (): CustomPriceBody | null => {
-      if (!shown) return {};
-      setTried(true);
-      return value === null ? null : { customPrice: value };
-    },
+    /** The body's extra, or null while the typed price is not an amount. */
+    body: shown ? typedBody : ({} satisfies CustomPriceBody),
+    /** Shows the error of a typed price that is not an amount. */
+    check: () => setTried(shown),
   };
 }
 

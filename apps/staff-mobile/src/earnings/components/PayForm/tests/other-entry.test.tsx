@@ -8,6 +8,7 @@ import {
   confirm,
   earningsServer,
   enter,
+  expectEntryKept,
   openAndEnter,
   openForLesson,
   openForm,
@@ -36,7 +37,11 @@ beforeEach(() => {
   mockApi.reset();
   client = createTestQueryClient();
 });
-const quiet = () => waitFor(() => expect(client.isFetching()).toBe(0));
+/** Nothing is read any more, and what was read is on the screen: it takes ticks off. */
+const quiet = async () => {
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  await act(async () => new Promise((drawn) => setTimeout(drawn, 0)));
+};
 
 /** 30 for one lesson is on its way, its form was left. */
 async function leftDuringTheSave() {
@@ -71,8 +76,42 @@ test('another amount was entered while it waited: it stays and says what was boo
 test('nothing was entered meanwhile: the form closes with the answer', async () => {
   const server = await leftDuringTheSave();
   await press(payTicked);
+  expectEntryKept(30);
   await server.answers();
   expect(await screen.findByText(e.saved)).toBeTruthy();
+});
+
+test('its answer is lost under the form opened again: the entry stands and goes out again', async () => {
+  const server = await leftDuringTheSave();
+  await press(payTicked);
+  await server.loses();
+  await quiet();
+  expectEntryKept(30);
+  await confirm();
+  await server.answers();
+  expect(await screen.findByText(e.replayed)).toBeTruthy();
+  expect(server.bookings()).toEqual([30]);
+});
+
+test('lost for one lesson, the same sum pressed for another one: that is not called saved', async () => {
+  const server = earningsServer(mockApi);
+  await openForLesson(client);
+  await enter(30);
+  await confirm();
+  server.readsSay(0);
+  await server.loses();
+  await quiet();
+  await press(t.common.back);
+  await tick(/2 سبتمبر/);
+  await tick(/3 سبتمبر/);
+  await press(payTicked);
+  await enter(30);
+  await quiet();
+  await confirm();
+  await server.answers();
+  expect(await screen.findByText(booked(30))).toBeTruthy();
+  expect(screen.queryByText(e.replayed)).toBeNull();
+  expect(server.bookings()).toEqual([30]);
 });
 
 test('the read that counts the lost payment lands under the open form: not booked again', async () => {

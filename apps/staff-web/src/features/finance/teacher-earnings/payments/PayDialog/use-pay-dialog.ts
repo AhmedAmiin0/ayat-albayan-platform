@@ -35,7 +35,10 @@ function bodyOf(values: PayValues) {
   return amount === null ? null : { amount, method: values.method, paidAt, note };
 }
 
-/** The amount defaults to what the ticked sessions owe; a refused pay keeps its own line. */
+/**
+ * The amount defaults to what the ticked sessions owe, or to a payment of them that waits for its
+ * answer; a refused pay keeps its own line.
+ */
 export function usePayDialog(props: PayDialogProps) {
   const { selected, onClose } = props;
   const save = usePaySave(props);
@@ -44,11 +47,10 @@ export function usePayDialog(props: PayDialogProps) {
   const form = useAppForm(
     mappedRouteForm({
       route,
-      defaultValues: startValues(ceiling),
+      defaultValues: save.sent ?? startValues(ceiling),
       check: (values: PayValues) => payIssues(values, { ceiling, maxBytes }),
       send: (body) => {
-        const { file } = form.state.values;
-        save.send({ body, file, earningIds: earningIdsOf(selected) });
+        save.send({ body, values: form.state.values, earningIds: earningIdsOf(selected) });
         return Promise.resolve();
       },
       toBody: bodyOf,

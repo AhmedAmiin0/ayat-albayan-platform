@@ -1,4 +1,4 @@
-import { usePackageSave } from '@ab/client-core';
+import { type AskedPackage, usePackageSave } from '@ab/client-core';
 import type { SalesFamilyStudent, SalesMoneySubscriptionView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -8,10 +8,15 @@ import {
 } from '@/features/sales/sales-money/api';
 import { heldClose } from '@/features/sales/sales-money/held-close';
 
-type SalesPackage = Omit<SalesSubscriptionBody, 'clientRequestId'>;
+type SalesPackage = Omit<SalesSubscriptionBody, 'clientRequestId'> & {
+  /** The price on screen: the answer is compared with it, it is not sent. */
+  expectedPrice?: number;
+};
 
 interface SalesSaveOptions {
   studentId: string;
+  /** What the form asks for by now, or null while it is not complete. */
+  entered: AskedPackage | null;
   /** The student as the family lists it now, with its open packages. */
   child: SalesFamilyStudent | undefined;
   onClose: () => void;
@@ -23,13 +28,16 @@ interface SalesSaveOptions {
  * whatever is changed in the form; one opened when the family shows that package sells its own.
  * The flow continues with the package that was asked for, never with an `earlier` one.
  */
-export function useSalesSave({ studentId, child, onClose, onSaved }: SalesSaveOptions) {
+export function useSalesSave(options: SalesSaveOptions) {
+  const { studentId, entered, child, onClose, onSaved } = options;
   const client = useQueryClient();
   const save = usePackageSave<SalesPackage, SalesMoneySubscriptionView>({
     target: `sales-package ${studentId}`,
+    entered,
     standing: (child?.open ?? []).map(({ id }) => id).join(),
     makeId: () => crypto.randomUUID(),
-    save: (input, clientRequestId) => createSalesSubscription({ ...input, clientRequestId }),
+    save: ({ expectedPrice: _shown, ...input }, clientRequestId) =>
+      createSalesSubscription({ ...input, clientRequestId }),
     effects: { onSettled: () => void refreshAfterSalesWrite(client) },
     onAnswer: onSaved,
   });

@@ -57,6 +57,20 @@ describe.each(['package', 'renewal'] as const)('%s: one that an earlier try sold
     expect([booked(), server.booked()]).toEqual([true, ['سهيلة: 45', 'سهيلة: 60']]);
   });
 
+  it('is named by a form opened during its save, which shows another length', async () => {
+    server.answers.next('held');
+    const first = await open();
+    first.ofMinutes('60');
+    await first.pay();
+    first.leave();
+    const { dialog, minutes, booked } = await open();
+    expect(minutes()).toBe('45');
+    server.answers.answer();
+    await settled();
+    expect(dialog.getByRole('alert').textContent).toBe(madeEarlier('60'));
+    expect([booked(), server.booked()]).toEqual([false, ['سهيلة: 60']]);
+  });
+
   it('is named by a form opened during its save, which was then lost', async () => {
     server.answers.next('held');
     const first = await open();

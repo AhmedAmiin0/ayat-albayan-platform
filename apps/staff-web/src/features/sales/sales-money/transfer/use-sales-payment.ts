@@ -20,12 +20,16 @@ interface SalesPaymentOptions {
   onSaved: (payment: SalesPaymentView) => void;
 }
 
+/** What a transfer is recorded on: a package. */
+export const transferTarget = (subscriptionId: string): string =>
+  `sales-payment ${subscriptionId}`;
+
 /** R-ASST-04: one payment of the package, in its own currency; told once it is booked as sent. */
 export function useSalesPayment({ subscriptionId, listed, bind, onSaved }: SalesPaymentOptions) {
   const client = useQueryClient();
   const receiptPaths = useReceiptPaths(bind);
   const save = useMoneySave<TransferInput, SalesPaymentView>({
-    target: `sales-payment ${subscriptionId}`,
+    target: transferTarget(subscriptionId),
     standing: (last) => packageNow(listed, last)?.paid ?? 0,
     makeId: () => crypto.randomUUID(),
     save: async ({ sub, amount, form, attachments }, clientRequestId) =>

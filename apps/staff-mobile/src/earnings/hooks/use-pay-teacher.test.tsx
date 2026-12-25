@@ -27,6 +27,7 @@ const receipt = {
 const input: PayInput = {
   amount: 60,
   method: 'cash',
+  daysAgo: 0,
   paidAt: '2026-10-01T10:00:00.000Z',
   receipt: null,
   earningIds: ['e2'],

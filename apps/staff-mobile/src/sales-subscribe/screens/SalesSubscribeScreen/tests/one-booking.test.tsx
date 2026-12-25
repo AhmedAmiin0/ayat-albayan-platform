@@ -1,3 +1,4 @@
+import { quotedFor } from '@ab/money/testing';
 import { fireEvent, screen } from '@testing-library/react-native';
 import type { SalesFamilyStudent, SalesMoneySubscriptionView } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
@@ -17,6 +18,7 @@ import {
   ONE_BOOKING,
   ONE_PACKAGE,
   openFilled,
+  PACKAGE_PRICE,
   type PackageForm,
 } from '@/test/one-booking';
 
@@ -50,7 +52,7 @@ const newPackage = (...siblings: SalesFamilyStudent[]): PackageForm => {
         path === '/sales/subscriptions/teachers'
           ? []
           : familyOf(kid({ open: [...booked] }), ...siblings),
-      others: () => salesQuote,
+      others: ({ body }) => quotedFor(body, salesQuote),
     }),
     ui: () => <SalesSubscribeScreen />,
     words: { save: t.salesMoney.saveSubscription, saving: t.salesMoney.saving },
@@ -72,6 +74,7 @@ beforeEach(() => {
 
 test.each(Object.entries(ONE_BOOKING))('%s', (_case, run) => run(newPackage()));
 test.each(Object.entries(ONE_PACKAGE))('%s', (_case, run) => run(newPackage()));
+test.each(Object.entries(PACKAGE_PRICE))('%s', (_case, run) => run(newPackage()));
 
 test('the sibling waits until the save has its answer', async () => {
   const form = newPackage(brother);

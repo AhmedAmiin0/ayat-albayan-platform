@@ -1,5 +1,5 @@
 import { t } from '@ab/mobile-kit';
-import { checkPayDraft, type PayDraft } from './pay-draft';
+import { checkPayDraft, draftOf, type PayDraft } from './pay-draft';
 
 const now = new Date('2026-10-03T10:00:00Z');
 const draft = (patch: Partial<PayDraft> = {}): PayDraft => ({ amountText: '60', method: 'cash', daysAgo: 0, receipt: null, ...patch });
@@ -8,12 +8,18 @@ const ctx = { ceiling: 60, now, earningIds: ['e2'] };
 test('a valid draft becomes the payment to send, with the ticked ids', () => {
   const r = checkPayDraft(draft(), ctx);
   expect(r.errors).toEqual({});
-  expect(r.input).toEqual({ amount: 60, method: 'cash', paidAt: now.toISOString(), receipt: null, earningIds: ['e2'] });
+  expect(r.input).toEqual({ amount: 60, method: 'cash', daysAgo: 0, paidAt: now.toISOString(), receipt: null, earningIds: ['e2'] });
 });
 
 test('Arabic digits are read; a partial amount is fine; an earlier day is noon Riyadh', () => {
   const r = checkPayDraft(draft({ amountText: '٢٥٫٥', daysAgo: 1 }), ctx);
   expect(r.input).toMatchObject({ amount: 25.5, paidAt: '2026-10-02T09:00:00.000Z' });
+});
+
+test('a payment that was sent gives its entry back', () => {
+  const entered = draft({ amountText: '25.5', method: 'bank', daysAgo: 2 });
+  const { input } = checkPayDraft(entered, ctx);
+  expect(input && draftOf(input)).toEqual(entered);
 });
 
 test('more than the ceiling is refused with the amount that is left', () => {

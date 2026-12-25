@@ -22,12 +22,13 @@ function amountProblem(text: string): string | null {
   return text.trim() ? t.payments.mobile.amountInvalid : t.common.required;
 }
 
-const withPayment = (sub: SubscriptionView, booked: PaymentView): SubscriptionView => ({
-  ...sub,
-  paid: netPaid([{ kind: 'payment', amount: sub.paid }, booked]),
-});
+type Sent = Pick<FollowedSave<PaymentInput, PaymentView>, 'asked' | 'input' | 'mark'>;
 
-type Sent = Pick<FollowedSave<PaymentInput, PaymentView>, 'asked' | 'input'>;
+/** The package with an earlier payment, which the sum that it was entered on may count already. */
+function withPayment({ input: { sub }, mark }: Sent, booked: PaymentView): SubscriptionView {
+  if (sub.paid !== mark.standing) return sub;
+  return { ...sub, paid: netPaid([{ kind: 'payment', amount: sub.paid }, booked]) };
+}
 
 const isEarlier = ({ asked, input }: Sent, booked: PaymentView): boolean =>
   !asked || bookedOtherwise(input, booked);
@@ -43,8 +44,8 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
   const [picked, setPicked] = useState<SubscriptionView | null>(subscription ?? null);
   const [problems, setProblems] = useState(NO_PROBLEMS);
   const { values, ...entry } = usePaymentEntry(subscription, kind);
-  const save = useRecordPayment({ sub: picked, kind }, (booked, input, sent) => {
-    if (isEarlier(sent, booked)) setPicked(withPayment(input.sub, booked));
+  const save = useRecordPayment({ sub: picked, kind }, (booked, _input, sent) => {
+    if (isEarlier(sent, booked)) setPicked(withPayment(sent, booked));
     else onSaved();
   });
   return {

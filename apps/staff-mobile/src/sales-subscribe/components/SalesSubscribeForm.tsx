@@ -92,7 +92,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
     const extra = { ...starts.body, ...teacher.body };
     // The link never carries the chat's phone: online is for her own children only.
     if (online) pay.submit(extra);
-    else save.send({ studentId, pricing, ...extra, ...bind, ...custom.body });
+    else save.send({ studentId, pricing, ...extra, ...bind, ...price });
   };
   const openTransfer = openTransferOf(base, phone);
   const onTheWay = { saving: save.saving, creating: pay.create.isPending };
@@ -119,7 +119,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         error={tried && !starts.ok ? starts.error : undefined}
         lessonsTotal={lessonsTotal}
       />
-      <EarlierPackage made={save.earlier} />
+      <EarlierPackage made={online ? undefined : save.earlier} />
       {failed ? (
         <OpenPackageError
           error={failed}

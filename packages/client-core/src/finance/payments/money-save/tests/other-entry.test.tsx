@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { moneyApp } from './money-form.fixture';
 
 /** The payment of 40 is booked without an answer, its form is closed, and nothing is read yet. */
@@ -23,6 +23,18 @@ describe('useMoneySave: whether a booking is what the open form asked for', () =
     expect(second.form.current.last?.asked).toBe(false);
     await second.press(40);
     expect(app.ids()).toEqual(['r1', 'r1', 'r2']);
+  });
+
+  it('stays in doubt when that repeat is lost as well', async () => {
+    const app = await lostAndClosed();
+    const second = app.open();
+    second.show({ standing: 40 });
+    await second.press(40);
+    await app.asked[1]?.lose();
+    await second.press(40);
+    await app.asked[2]?.answer({ amount: 40 });
+    expect(app.ids()).toEqual(['r1', 'r1', 'r1']);
+    expect(second.form.current.last?.asked).toBe(false);
   });
 
   it('is not in doubt while the sum stands, nor in the form that was told of the loss', async () => {
@@ -49,11 +61,14 @@ describe('useMoneySave: whether a booking is what the open form asked for', () =
     expect(second.form.current.last?.asked).toBe(false);
   });
 
-  it('never asks about its own save', async () => {
+  it('asks about its own save too, whose entry may be changed by then', async () => {
     const app = moneyApp();
-    const form = app.open({ fits: () => false });
-    await form.press(40);
+    const fits = vi.fn(() => false);
+    const { form, press } = app.open({ fits });
+    await press(40);
+    expect(fits).not.toHaveBeenCalled();
     await app.asked[0]?.answer({ amount: 40 });
-    expect(form.form.current.last?.asked).toBe(true);
+    expect(fits).toHaveBeenCalledWith({ amount: 40 }, { amount: 40 }, true);
+    expect(form.current.last?.asked).toBe(false);
   });
 });

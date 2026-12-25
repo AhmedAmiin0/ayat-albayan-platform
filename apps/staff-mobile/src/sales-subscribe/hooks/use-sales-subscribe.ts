@@ -41,6 +41,8 @@ interface SalesSubscribeInput {
   phone?: string;
   /** Omitted means the quote's price. */
   customPrice?: number;
+  /** That price as the form shows it: the answer is compared with it, it is not sent. */
+  expectedPrice?: number;
 }
 
 interface SalesNewPackage {
@@ -62,7 +64,8 @@ export function useSalesCreateSubscription(form: SalesNewPackage) {
     studentId,
     known: child?.open,
     entered,
-    save: (input, clientRequestId) => subscribe.create({ ...input, clientRequestId }),
+    save: ({ expectedPrice: _shown, ...input }, clientRequestId) =>
+      subscribe.create({ ...input, clientRequestId }),
     effects: {
       onSuccess: (sub) => {
         if (sub.status === 'cancelled') return;

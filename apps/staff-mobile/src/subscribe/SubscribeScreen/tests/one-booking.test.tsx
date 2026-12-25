@@ -1,4 +1,5 @@
 import type { SubscriptionView } from '@ab/money';
+import { quotedFor } from '@ab/money/testing';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -9,6 +10,7 @@ import {
   ONE_BOOKING,
   ONE_PACKAGE,
   openFilled,
+  PACKAGE_PRICE,
   type PackageForm,
 } from '@/test/one-booking';
 
@@ -37,7 +39,7 @@ const newPackage = (): PackageForm => {
         return sub;
       },
       read: () => profile,
-      others: () => quote,
+      others: ({ body }) => quotedFor(body, quote),
     }),
     ui: () => <SubscribeScreen />,
     words: { save: t.inbox.subscription.make, saving: t.common.saving },
@@ -59,6 +61,7 @@ describe.each([
   });
   test.each(Object.entries(ONE_BOOKING))('%s', (_case, run) => run(newPackage()));
   test.each(Object.entries(ONE_PACKAGE))('%s', (_case, run) => run(newPackage()));
+  test.each(Object.entries(PACKAGE_PRICE))('%s', (_case, run) => run(newPackage()));
 
   test('the sibling waits until the save has its answer', async () => {
     const form = newPackage();

@@ -113,8 +113,10 @@ describe.each(Object.values(MONEY_FORMS))('$what is booked once', (form) => {
     server.answers.next('held');
     await openChat(client);
     const entry = openForm(form);
-    fireEvent.click(entry.button());
-    await entry.pay();
+    const pressed = entry.button();
+    fireEvent.click(pressed);
+    fireEvent.click(pressed);
+    await settled();
     expect(ids()).toHaveLength(1);
     server.answers.answer();
     await settled();

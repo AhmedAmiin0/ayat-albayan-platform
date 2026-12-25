@@ -8,11 +8,13 @@ import {
   uploadTeacherReceipt,
 } from '@/features/finance/teacher-earnings/api';
 import { staleAfterWrite } from '@/lib/query';
+import type { PayValues } from './PayDialog/PayDialog.types';
 
 /** The ticked session ids go unparsed, as the API checks them against the teacher's sessions. */
 export interface PayInput {
   body: Omit<TeacherPaymentCreate, 'clientRequestId'>;
-  file: File | null;
+  /** The form as it was sent, its receipt included. */
+  values: PayValues;
   earningIds: string[] | undefined;
 }
 
@@ -48,12 +50,12 @@ export function usePayTeacher(
     target: payTarget(teacherId),
     standing: paid,
     makeId: () => crypto.randomUUID(),
-    save: async ({ body, file, earningIds }, clientRequestId) =>
+    save: async ({ body, values, earningIds }, clientRequestId) =>
       payTeacher(teacherId, {
         ...body,
         clientRequestId,
         ...(earningIds ? { earningIds } : {}),
-        receiptPath: await receiptPath(file, clientRequestId),
+        receiptPath: await receiptPath(values.file, clientRequestId),
       }),
     effects: { onSuccess: readAgain, onError: readAgain },
     ...told,

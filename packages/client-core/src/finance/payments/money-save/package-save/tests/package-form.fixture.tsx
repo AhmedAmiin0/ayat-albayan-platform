@@ -54,18 +54,25 @@ export function packageApp(...answers: (Made | string | Promise<Made>)[]) {
   );
   const makeId = () => `r${new Set(ids).size + 1}`;
   /** `standing`: the packages that the form sees; `entered`: what is picked on it. */
-  const open = (standing = '', entered?: AskedPackage) => {
+  const open = (standing = '', entered: AskedPackage | null = ASKED) => {
     const onAnswer = vi.fn();
     const answered = (made: Made, asked: AskedPackage) => onAnswer(made, asked);
-    const options = { target: 'package s1', standing, entered, makeId, save, onAnswer: answered };
-    const { result, unmount } = renderHook(() => usePackageSave(options), { wrapper });
+    const options = { target: 'package s1', standing, makeId, save, onAnswer: answered };
+    const { result, rerender, unmount } = renderHook(
+      (now: AskedPackage | null) => usePackageSave({ ...options, entered: now }),
+      { wrapper, initialProps: entered },
+    );
     const settle = (change: () => void) =>
       act(async () => {
         change();
         for (let turn = 0; turn < 4; turn += 1) await drawn();
       });
-    const press = (asked: AskedPackage = ASKED) => settle(() => result.current.send(asked));
-    return { form: result, onAnswer, press, settle, close: unmount };
+    const press = (asked: AskedPackage = ASKED) =>
+      settle(() => {
+        rerender(asked);
+        result.current.send(asked);
+      });
+    return { form: result, onAnswer, press, enter: rerender, settle, close: unmount };
   };
   return { ids, open };
 }

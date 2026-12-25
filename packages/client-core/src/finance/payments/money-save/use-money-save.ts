@@ -6,10 +6,11 @@ import {
 } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { MoneySave, MoneySaveOptions, MoneySend, SentSave } from './money-save.types';
-import { repeatedMark } from './repeated-mark';
+import { movedBy, repeatedMark } from './repeated-mark';
 import { MONEY_SAVES, savesKey } from './saves-key';
 import { useAnswerTold } from './use-answer-told';
 import { useFollowedSave, useLostBefore } from './use-followed-save';
+import { useVisit } from './use-visit';
 
 /** How long a save without an answer is known after its form closed; the sums are read by then. */
 export const REMEMBERED_MS = 60 * 60 * 1000;
@@ -35,7 +36,6 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   const { target, makeId, save, effects, fits, onAnswer } = options;
   const client = useQueryClient();
   const mutationKey = savesKey(target);
-  const [form] = useState(() => Symbol('money form'));
   const [cleared, setCleared] = useState<number>();
   const { mutate } = useMutation({
     ...effects,
@@ -52,7 +52,8 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   })
     .flat()
     .filter((sent) => sent.mark.target === target);
-  const followed = useFollowedSave(saves, { target, form, fits });
+  const { form, forms, found, waited } = useVisit(target, saves);
+  const followed = useFollowedSave(saves, { forms, found, fits });
   const last = followed?.id === cleared ? undefined : followed;
   useAnswerTold(last, onAnswer);
   const standing =
@@ -64,9 +65,8 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     if (client.isMutating({ mutationKey }) > 0) return;
     const told = followed?.mark.clientRequestId ?? '';
     const repeated = repeatedMark(saves, { form, follows: [...lostBefore, told], standing });
-    const mark = repeated ?? { target, clientRequestId: makeId(), standing };
-    const moved = mark.clientRequestId !== told && mark.standing !== standing;
-    mutate({ input, mark: { ...mark, form, moved } });
+    const mark = repeated ?? { target, clientRequestId: makeId(), standing, form, moved: false };
+    mutate({ input, mark: { ...mark, form, moved: movedBy(mark, { form, standing, waited }) } });
   };
   return {
     send,

@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import { forgetMoneySaves } from '../forget-money-saves';
+import { onTheWay } from '../on-the-way';
 import type { MoneySaveOptions, MoneySend } from '../money-save.types';
 import { useMoneySave } from '../use-money-save';
 
@@ -76,6 +77,8 @@ export function moneyApp() {
     asked,
     open,
     forget: (target: string) => forgetMoneySaves(client, target),
+    onTheWay: (target = 'payment p1') =>
+      client.getMutationCache().find(onTheWay(target))?.state.variables?.input,
     settled: settledSaves,
     ids: () => asked.map(({ id }) => id),
   };

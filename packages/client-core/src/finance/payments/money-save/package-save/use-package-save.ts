@@ -11,9 +11,13 @@ import type {
   SavedPackage,
 } from './package-save.types';
 
+/** What a person picks: the price on screen may be another by the time of the answer. */
+const picksOf = ({ pricing, startsOn, customPrice, lessonsUsedBefore }: AskedPackage) =>
+  JSON.stringify([pricing, startsOn, customPrice, lessonsUsedBefore]);
+
 type Outcome = 'saved' | 'earlier' | 'cancelled' | 'gone';
 
-/** `fits`: the package is what the form asks for, and not only what that save did. */
+/** `fits`: the package is also what the form asks for when the answer comes. */
 function outcomeOf(answered: AnsweredPackage, fits: boolean): Outcome {
   if (answered.made.status === 'cancelled') return fits ? 'cancelled' : 'gone';
   return !fits || madeOtherwise(answered) ? 'earlier' : 'saved';
@@ -30,7 +34,11 @@ export function usePackageSave<TInput extends AskedPackage, TAnswer extends Save
   const today = riyadhToday(useServerNow());
   const money: MoneySave<TInput, TAnswer> = useMoneySave<TInput, TAnswer>({
     ...options,
-    fits: (made) => !entered || !madeOtherwise({ asked: entered, made, today, tries: [] }),
+    fits: (made, sent, own) =>
+      entered !== null &&
+      (own
+        ? picksOf(entered) === picksOf(sent)
+        : !madeOtherwise({ asked: entered, made, today, tries: [sent] })),
     onAnswer: (made, asked, sent) => {
       const told: Record<Outcome, () => void> = {
         saved: () => options.onAnswer?.(made, asked, sent),

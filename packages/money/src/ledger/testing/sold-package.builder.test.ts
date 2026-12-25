@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { soldPackage } from './sold-package.builder';
+import { quotedFor, soldPackage } from './sold-package.builder';
 
 const standard = { tier: 'standard', duration: 45, discount: 0 } as const;
 
@@ -16,6 +16,7 @@ describe('soldPackage: what the API stores for the body of a create', () => {
       price: 180,
       starts_on: '2026-12-28',
       paid: 0,
+      lessons_used_before: 0,
     });
   });
 
@@ -32,4 +33,15 @@ describe('soldPackage: what the API stores for the body of a create', () => {
   it('takes from the server what the body leaves to it', () => {
     expect(soldPackage({ pricing: standard }, server)).toMatchObject(server);
   });
+
+  it('takes a discount off that price, and counts the lessons used before', () => {
+    const body = { pricing: { ...standard, discount: 10 }, lessonsUsedBefore: 2 };
+    expect(soldPackage(body, server)).toMatchObject({ price: 261, lessons_used_before: 2 });
+  });
+});
+
+it('quotedFor: the quote of a body has its discount', () => {
+  const quote = { discount: 0, afterDiscount: 180, currency: 'SAR' };
+  const body = { studentId: 's1', pricing: { ...standard, discount: 10 } };
+  expect(quotedFor(body, quote)).toEqual({ ...quote, discount: 10, afterDiscount: 162 });
 });

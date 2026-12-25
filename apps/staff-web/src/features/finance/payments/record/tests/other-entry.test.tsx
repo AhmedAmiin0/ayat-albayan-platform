@@ -14,6 +14,10 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
+type Dialog = Awaited<ReturnType<typeof openDialog>>['dialog'];
+const amountOf = (dialog: Dialog) =>
+  dialog.getByLabelText<HTMLInputElement>(new RegExp(t.payments.amount)).value;
+
 async function openDialog(client: QueryClient) {
   const { unmount } = render(
     <QueryClientProvider client={client}>
@@ -64,10 +68,22 @@ describe('RecordPaymentDialog: opened again while an earlier payment is on its w
     expect(dialog.getByText(t.payments.mobile.offline)).toBeTruthy();
   });
 
-  it('it is that payment, and told as saved', async () => {
-    const { answer } = await openedDuringTheSave();
+  it('it shows that payment and not what is left, and is told as saved', async () => {
+    const { dialog, answer } = await openedDuringTheSave();
+    expect(amountOf(dialog)).toBe('80');
     answer.comes();
     expect(await screen.findByText(t.payments.saved)).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('its answer is lost: the entry stands, and the next press sends it again', async () => {
+    const { dialog, save, answer } = await openedDuringTheSave();
+    answer.lose();
+    expect(await dialog.findByText(t.payments.mobile.offline)).toBeTruthy();
+    expect(amountOf(dialog)).toBe('80');
+    save();
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(2));
+    const [lost, again] = mockApi.writes();
+    expect(again?.body).toEqual({ ...Object(lost?.body), paidAt: expect.any(String) });
   });
 });

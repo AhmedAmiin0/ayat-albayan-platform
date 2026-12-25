@@ -8,18 +8,12 @@ import type { Bind } from '@/features/sales/sales-money/api';
 import { transferErrorText } from '@/features/sales/sales-money/errors';
 import { heldClose } from '@/features/sales/sales-money/held-close';
 import { offeredWith } from '@/features/sales/sales-money/transfer/package-now';
-import { attachmentsFor, type ReceiptChoice } from '@/features/sales/sales-money/transfer/receipt';
-import type { TransferForm } from '@/features/sales/sales-money/transfer/transfer.types';
+import { attachmentsFor } from '@/features/sales/sales-money/transfer/receipt';
 import { useSalesPayment } from '@/features/sales/sales-money/transfer/use-sales-payment';
 import type { SalesTransferStepProps } from './SalesTransferStep.types';
+import { useTransferForm } from './use-transfer-form';
 
 type Package = SalesMoneySubscriptionView;
-
-const formFor = (sub: Package | undefined, day: string): TransferForm => ({
-  amount: sub ? String(sub.due || sub.price) : '',
-  day,
-  note: '',
-});
 
 const onlyOne = (packages: readonly Package[]): Package | undefined =>
   packages.length === 1 ? packages[0] : undefined;
@@ -49,25 +43,27 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
   // Riyadh's day when the dialog opened, held (as SalesSubscribeStep): the default day and the
   // date field's max. A dialog left open past midnight keeps it until it is opened again.
   const today = todayIn('Asia/Riyadh', useServerNow());
-  const [form, setForm] = useState(() => formFor(picked, today));
-  const [chosen, setChosen] = useState<ReceiptChoice[]>([]);
+  const entry = useTransferForm(picked, today);
   const [amountError, setAmountError] = useState<string | null>(null);
   const bind = bindFor(props, picked);
   const listed = listedNow(props, picked);
   const save = useSalesPayment({ subscriptionId: picked?.id ?? '', listed, bind, onSaved });
   const { sub, saving } = save;
-  const attachments = attachmentsFor(chosen, sub?.id ?? '');
+  const form = entry.formOf(sub);
+  const attachments = attachmentsFor(entry.attachments, sub?.id ?? '');
 
   const pick = (id: string) => {
-    const next = packages.find((pkg) => pkg.id === id);
-    setPicked(next);
-    setForm(formFor(next, today));
+    setPicked(packages.find((pkg) => pkg.id === id));
+    entry.startFor(id);
   };
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
     const amount = parseAmount(form.amount) ?? 0;
     setAmountError(amount > 0 ? null : t.salesMoney.error.amount);
-    if (sub && amount > 0) save.send({ sub, amount, form, attachments });
+    if (!sub || amount <= 0) return;
+    // Offered or typed, it is what this press sends: a retry sends it again.
+    entry.setForm(form);
+    save.send({ sub, amount, form, attachments });
   };
   return {
     formId,
@@ -80,11 +76,11 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
     problem: problemOf(save),
     entry: {
       form,
-      setForm: (patch: Partial<TransferForm>) => setForm((f) => ({ ...f, ...patch })),
+      setForm: entry.setForm,
       today,
       amountError,
       attachments,
-      setAttachments: setChosen,
+      setAttachments: entry.setAttachments,
       maxBytes,
       bind,
     },

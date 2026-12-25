@@ -1,4 +1,5 @@
 export { forgetMoneySaves } from './forget-money-saves';
+export { onTheWay } from './on-the-way';
 export { usePackageSave } from './package-save';
 export type { AskedPackage, PackageSave, SavedPackage } from './package-save';
 export { useTickedRows } from './ticked-rows';
@@ -8,5 +9,6 @@ export type {
   MoneySave,
   MoneySaveEffects,
   MoneySaveOptions,
+  MoneySend,
   SentSave,
 } from './money-save.types';
