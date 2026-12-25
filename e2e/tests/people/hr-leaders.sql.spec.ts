@@ -108,14 +108,17 @@ test.describe('leaders', () => {
           await go.wait;
         });
         await written.wait;
-        let second = '';
         const two = secondSession(async (tx) => {
-          second = await refusal(tx, () => leads(tx, { member: b, by: a }));
+          await leads(tx, { member: b, by: a });
         });
+        const second = two.run.then(
+          () => 'ok',
+          (e: unknown) => (e instanceof Error ? e.message : 'error'),
+        );
         await two.blocked();
         go.open();
-        await Promise.all([one, two.run]);
-        expect(second).toBe(CIRCLE);
+        await one;
+        expect(await second).toBe(CIRCLE);
       } finally {
         await drop();
       }
