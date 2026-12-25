@@ -56,6 +56,7 @@ export { criticalSpring } from './motion/spring';
 export { StepStage } from './motion/StepStage';
 export { type StepMotion, useStepMotion } from './motion/use-step-motion';
 export { LazyList, type LazyListProps } from './lists/LazyList';
+export { ChoiceRow, type ChoiceRowProps } from './lists/ChoiceRow';
 export {
   CalendarMonth,
   type CalendarMonthProps,

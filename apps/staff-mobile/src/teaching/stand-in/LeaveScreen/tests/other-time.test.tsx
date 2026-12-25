@@ -1,0 +1,86 @@
+import { mockCall } from '@ab/testing/mock-call';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { t } from '@ab/mobile-kit';
+import { LeaveScreen } from '@/teaching/stand-in';
+import {
+  candidate,
+  coverList,
+  FIRST,
+  firstLesson,
+  LEAVE_ID,
+} from '@/teaching/stand-in/testing/leave.fixture';
+import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
+
+const mockApi = mockCall({ strict: true });
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), canDismiss: jest.fn(() => false), replace: jest.fn() },
+  useLocalSearchParams: () => ({ id: 'f8000000-0000-4000-8000-000000000001' }),
+}));
+
+const M = t.hr.phone.lessons;
+const C = t.hr.standIn;
+const LIST = `/lessons/in-leave/${LEAVE_ID}`;
+const MOVE = `/lessons/${FIRST}/reschedule`;
+const SLOT = '2027-01-22T14:00:00.000Z';
+const first = firstLesson().build();
+const choice = (name: string) => screen.getByRole('radio', { name });
+
+async function show(row = first) {
+  const client = createTestQueryClient();
+  seedPublicConfig(client, { hr_leave_lessons_enabled: true });
+  mockApi.answer('GET', LIST, coverList(row));
+  await renderWithQuery(<LeaveScreen />, client);
+  await screen.findByRole('button', { name: M.save });
+}
+
+beforeEach(() => {
+  // The week the picker opens on starts at the phone's own today.
+  jest.useFakeTimers({ now: new Date('2027-01-16T08:00:00.000Z'), advanceTimers: true });
+  mockApi.reset();
+  mockApi.onRead(({ path }) =>
+    path.startsWith('/booking/slots')
+      ? { slots: [{ starts_at: SLOT, ends_at: '2027-01-22T15:00:00.000Z', conflicts: [] }] }
+      : { server_now: SLOT, items: [candidate()] },
+  );
+});
+
+afterEach(() => jest.useRealTimers());
+
+test('another time: the lesson’s own teacher’s free hours, booked at once', async () => {
+  mockApi.answer('POST', MOVE, first.lesson);
+  await show();
+  await fireEvent.press(choice(C.choices.move));
+  expect(screen.getByText(C.told.move)).toBeTruthy();
+  expect(screen.getByRole('button', { name: M.save })).toBeDisabled();
+  await fireEvent.press(await screen.findByRole('radio', { name: '17:00' }));
+  await fireEvent.press(screen.getByRole('button', { name: M.save }));
+  await screen.findByText(M.allDecided);
+  expect(mockApi.writes().map((w) => w.body)).toEqual([{ scope: 'one', startsAt: SLOT }]);
+  const slots = mockApi.reads().find(({ path }) => path.startsWith('/booking/slots'));
+  expect(slots?.path).toContain(first.lesson.teacher.id);
+});
+
+test('nobody fits: said in words, a stand-in cannot be chosen, another time is', async () => {
+  await show(firstLesson().nobodyFits().build());
+  expect(screen.getByText(M.nobody)).toBeTruthy();
+  expect(choice(C.choices.stand_in)).toBeDisabled();
+  expect(choice(C.choices.move)).toBeChecked();
+  expect(mockApi.reads().some(({ path }) => path.endsWith('/stand-ins'))).toBe(false);
+});
+
+test('a lesson of an odd length is moved on the website', async () => {
+  const odd = firstLesson().lesson(FIRST, '2027-01-18T14:00:00.000Z', '2027-01-18T14:37:00.000Z');
+  await show(odd.build());
+  await fireEvent.press(choice(C.choices.move));
+  expect(screen.getByText(t.reschedule.badDuration)).toBeTruthy();
+  expect(screen.getByRole('button', { name: M.save })).toBeDisabled();
+});
+
+test('the time the family asked for is shown before anything is chosen', async () => {
+  await show(firstLesson().asked('2027-01-19T16:00:00.000Z').build());
+  expect(screen.getByText(/طلبت الأسرة موعدًا آخر.*19 يناير/)).toBeTruthy();
+});

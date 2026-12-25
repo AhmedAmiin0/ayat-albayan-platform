@@ -13,15 +13,17 @@ import {
   PasswordSection,
   KeyboardScroll,
 } from '@ab/mobile-kit';
+import type { AccountHome } from '@/account/account.types';
 import { AccountSummary } from '@/account/components/AccountSummary';
 import { AvatarSection } from '@/account/sections/AvatarSection';
 import { EmailSection } from '@/account/sections/EmailSection';
 import { NameSection } from '@/account/sections/NameSection';
 import { PhoneSection } from '@/account/sections/PhoneSection';
+import { StaffSection } from '@/account/staff';
 
 export interface AccountScreenProps {
   /** The screen it was opened from, for back on a cold deep link. */
-  home: '/more' | '/teacher/more' | '/sales/more' | '/assistant/more';
+  home: AccountHome;
 }
 
 /** R-ACC-01..05: every signed-in role edits its own login here. */
@@ -44,6 +46,7 @@ export function AccountScreen({ home }: AccountScreenProps) {
           keyboardDismissMode="on-drag"
         >
           <AccountSummary profile={data} />
+          <StaffSection home={home} />
           {/* Keyed by the user: a fresh profile after a save keeps what is typed in the other cards. */}
           <AvatarSection key={`avatar-${data.id}`} profile={data} />
           <NameSection key={`name-${data.id}`} profile={data} />

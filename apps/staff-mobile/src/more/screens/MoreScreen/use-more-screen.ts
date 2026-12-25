@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { signOutDevice, usePublicConfig, type Can } from '@ab/mobile-kit';
 import { contactsRowShown } from '@/more/sections/ContactsMoreRow';
+import { leaveLessonsOn } from '@/teaching';
 
-export function useMoreScreen(can: Can) {
+export function useMoreScreen(can: Can = () => true) {
   const [leaving, setLeaving] = useState(false);
-  const contacts = contactsRowShown(usePublicConfig(), can);
+  const config = usePublicConfig();
+  const contacts = contactsRowShown(config, can);
+  const leaveLessons = leaveLessonsOn(config, can);
   const logout = () => {
     setLeaving(true);
     // On success the gate unmounts this screen; signOut failing locally still clears the session.
     void signOutDevice().finally(() => setLeaving(false));
   };
-  return { leaving, logout, contacts };
+  return { can, leaving, logout, contacts, leaveLessons };
 }
