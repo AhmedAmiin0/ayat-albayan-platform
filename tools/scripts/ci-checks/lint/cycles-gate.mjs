@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loopsIn } from './rings/loops.ts';
+import { loopsIn } from './structure/rings/loops.ts';
 
 /** The roots whose top folders must stay acyclic (production code only). */
 export const ROOTS = [

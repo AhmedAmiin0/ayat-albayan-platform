@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { check, cycleEdges, folderGraph, specsOf } from './cycles-gate.mjs';
-import { loopsIn } from './rings/loops.ts';
+import { loopsIn } from './structure/rings/loops.ts';
 
 const file = (path, ...specs) => ({ path, text: specs.map((s) => `import { x } from '${s}';\n`).join('') });
 

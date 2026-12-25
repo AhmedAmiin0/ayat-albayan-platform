@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import { posix } from 'node:path';
-import { loadAliases, resolveSpec, type Resolver } from '../../move-module/resolve.ts';
+import { loadAliases, resolveSpec, type Resolver } from '../../../move-module/resolve.ts';
 import { loopsIn } from './loops.ts';
 import { runtimeImports } from './runtime-imports.ts';
 
