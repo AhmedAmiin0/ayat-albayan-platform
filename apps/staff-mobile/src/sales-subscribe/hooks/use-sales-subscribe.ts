@@ -5,7 +5,7 @@ import { keepPreviousData, skipToken, useQuery, useQueryClient } from '@tanstack
 import { call } from '@ab/mobile-kit';
 import { refreshFamily, withOpenPackage } from '@/sales-subscribe/lib/family';
 import { salesKeys } from '@/core/lib/keys';
-import { usePackageSave } from '@/subscribe';
+import { useNewPackage } from '@/subscribe';
 
 const subscribe = salesSubscribeCalls(call);
 
@@ -56,7 +56,7 @@ interface SalesNewPackage {
 export function useSalesCreateSubscription(form: SalesNewPackage) {
   const { phone, studentId, child, pricing, onSaved } = form;
   const client = useQueryClient();
-  return usePackageSave<SalesSubscribeInput, SalesMoneySubscriptionView>({
+  return useNewPackage<SalesSubscribeInput, SalesMoneySubscriptionView>({
     form: 'sales-package',
     studentId,
     pricing,

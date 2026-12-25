@@ -1,6 +1,6 @@
 import { uploadOnce, useMoneySave } from '@ab/client-core';
 import type { TeacherPaymentCreate, TeacherPaymentResult } from '@ab/money';
-import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   earningsKey,
@@ -21,7 +21,7 @@ interface PayTarget {
   paid: number;
 }
 
-const targetOf = (teacherId: string) => `teacher-pay ${teacherId}`;
+export const payTarget = (teacherId: string): string => `teacher-pay ${teacherId}`;
 
 /** One stored receipt per file and payment: a stored file belongs to one payment. */
 function useReceiptOnce(teacherId: string) {
@@ -46,7 +46,7 @@ export function usePayTeacher(
     void queryClient.invalidateQueries({ queryKey });
   };
   return useMoneySave<PayInput, TeacherPaymentResult>({
-    target: targetOf(teacherId),
+    target: payTarget(teacherId),
     standing: paid,
     makeId: () => crypto.randomUUID(),
     save: async ({ body, file, earningIds }, clientRequestId) =>
@@ -59,14 +59,4 @@ export function usePayTeacher(
     effects: { onSuccess: readAgain, onError: readAgain },
     onAnswer,
   });
-}
-
-/** A voided payment must not answer the next one, so the app forgets the saves of its teacher. */
-export function forgetTeacherPay(client: QueryClient, teacherId: string): void {
-  const cache = client.getMutationCache();
-  const answered = cache.findAll({
-    predicate: ({ options, state }) =>
-      options.mutationKey?.at(-1) === targetOf(teacherId) && state.status !== 'pending',
-  });
-  for (const save of answered) cache.remove(save);
 }

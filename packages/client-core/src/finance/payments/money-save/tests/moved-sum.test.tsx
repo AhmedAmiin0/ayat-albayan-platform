@@ -28,6 +28,18 @@ describe('useMoneySave: the sum that a lost payment moved itself', () => {
     expect(app.ids()).toEqual(['r1', 'r1', 'r2']);
   });
 
+  it('counts what the form had booked before the list does, where the form works that out', async () => {
+    const app = moneyApp();
+    const first = app.open({ standing: (last) => last?.answer?.amount ?? 0 });
+    await first.press(40);
+    await app.asked[0]?.answer({ amount: 40 });
+    await first.press(5);
+    await app.asked[1]?.lose();
+    first.close();
+    await app.open({ standing: 40 }).press(5);
+    expect(app.ids()).toEqual(['r1', 'r2', 'r2']);
+  });
+
   it('forgotten once it is voided or refunded, it does not answer the next payment', async () => {
     const app = moneyApp();
     const first = app.open();

@@ -1,6 +1,6 @@
 import { paymentCalls, settingsCalls } from '@ab/client-core';
 import type { StudentBalanceView } from '@ab/money';
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { listKey, pathKey, call } from '@ab/mobile-kit';
 
 // Money reads (docs/11 §6–7). Keys follow lib/query-keys, so invalidating ['students', id] reaches
@@ -17,13 +17,21 @@ export const balanceKey = (studentId: string) => pathKey(balancePath(studentId))
  * minutes: Today asks once per student on its cards (GET /lessons/day carries no balance), not on
  * every return to the app.
  */
-export function useStudentBalance(studentId: string) {
-  return useQuery({
+const balanceQuery = (studentId: string) =>
+  queryOptions({
     queryKey: balanceKey(studentId),
     queryFn: () => call<StudentBalanceView>({ path: balancePath(studentId) }),
     staleTime: 5 * MINUTE,
   });
-}
+
+export const useStudentBalance = (studentId: string) => useQuery(balanceQuery(studentId));
+
+/**
+ * Read anew for every form that opens: an app shut right after a press starts again with the
+ * balance of before that payment, and no longer knows its id.
+ */
+export const useBalanceToPay = (studentId: string) =>
+  useQuery({ ...balanceQuery(studentId), refetchOnMount: 'always' });
 
 const settings = settingsCalls(call);
 

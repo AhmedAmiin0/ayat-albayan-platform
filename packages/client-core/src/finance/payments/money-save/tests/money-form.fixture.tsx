@@ -3,12 +3,15 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import { forgetMoneySaves } from '../forget-money-saves';
-import type { MoneySend } from '../money-save.types';
+import type { MoneySaveOptions, MoneySend } from '../money-save.types';
 import { useMoneySave } from '../use-money-save';
 
 interface Paid {
   amount: number;
 }
+
+/** The form's own options, which a test may change. */
+type Shown = Partial<Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'item'>>;
 
 interface Asked {
   id: string;
@@ -50,11 +53,11 @@ export function moneyApp() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const open = (first: { target?: string; standing?: number; item?: string } = {}) => {
+  const open = (first: Shown = {}) => {
     const onAnswer = vi.fn();
-    const at = { target: 'payment p1', standing: 0, item: undefined, ...first };
+    const at = { target: 'payment p1', standing: 0, ...first };
     const view = renderHook(
-      (props) => useMoneySave({ ...props, makeId, save, effects, onAnswer }),
+      (props: typeof at) => useMoneySave({ ...props, makeId, save, effects, onAnswer }),
       {
         initialProps: at,
         wrapper,
@@ -62,7 +65,7 @@ export function moneyApp() {
     );
     const press = (...amounts: number[]) =>
       settled(() => amounts.forEach((amount) => view.result.current.send({ amount })));
-    const show = (next: Partial<typeof at>) => view.rerender({ ...at, ...next });
+    const show = (next: Shown) => view.rerender({ ...at, ...next });
     return { form: view.result, onAnswer, press, show, close: view.unmount };
   };
   return {

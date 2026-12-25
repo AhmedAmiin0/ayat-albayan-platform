@@ -1,3 +1,4 @@
+import { useMoneySave } from '@ab/client-core';
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { paidAtFor } from '@/features/finance/payments';
@@ -6,7 +7,6 @@ import {
   recordSalesPayment,
   refreshAfterSalesWrite,
 } from '@/features/sales/sales-money/api';
-import { useFollowedSave } from '@/features/sales/sales-money/followed-save';
 import { bookedEarlier, isOtherAmount, packageNow } from './package-now';
 import type { TransferInput } from './transfer.types';
 import { useReceiptPaths } from './use-receipt-paths';
@@ -24,7 +24,7 @@ interface SalesPaymentOptions {
 export function useSalesPayment({ subscriptionId, listed, bind, onSaved }: SalesPaymentOptions) {
   const client = useQueryClient();
   const receiptPaths = useReceiptPaths(bind);
-  const save = useFollowedSave<TransferInput, SalesPaymentView>({
+  const save = useMoneySave<TransferInput, SalesPaymentView>({
     target: `sales-payment ${subscriptionId}`,
     standing: (last) => packageNow(listed, last)?.paid ?? 0,
     makeId: () => crypto.randomUUID(),

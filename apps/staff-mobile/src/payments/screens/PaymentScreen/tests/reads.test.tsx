@@ -1,8 +1,9 @@
 import { focusManager, type QueryClient } from '@tanstack/react-query';
-import { screen, waitFor } from '@testing-library/react-native';
+import { cleanup, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { paidOf } from '@/core/lib/money/format';
+import { balanceOf } from '@/payments/fixtures';
 import { balanceKey } from '@/payments/hooks/queries';
 import { awayAndBack } from '@/payments/testing/away-and-back';
 import {
@@ -92,4 +93,20 @@ test('back after the answer was lost: the balance counts it, the press repeats t
   await record();
   await sent(2);
   await expectOneBooking(server);
+});
+
+test('the app was shut after the press: the balance it had saved takes no new payment', async () => {
+  const server = paymentServer(mockApi);
+  await openAndEnter(client);
+  await record();
+  await sent(1);
+  await cleanup();
+  const restarted = createTestQueryClient();
+  restarted.setQueryData(balanceKey('s1'), balanceOf(paid(0)));
+  const through = server.readsWait();
+  await openAndEnter(restarted);
+  expect(button(m.record)).toBeNull();
+  await through();
+  await screen.findByText(paidOf(paid(40)));
+  expect(server.ids()).toHaveLength(1);
 });

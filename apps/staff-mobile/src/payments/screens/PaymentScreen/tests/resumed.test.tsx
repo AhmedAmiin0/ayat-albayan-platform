@@ -77,7 +77,7 @@ test('opened again after a lost answer, on the old sum: on the one she had picke
   server.readsFail();
   await server.loses();
   await first.unmount();
-  client.setQueryData(balanceKey('s1'), read(0));
+  server.readsSay(0);
 
   await open(client);
   expect(await pill(newer())).toBeChecked();

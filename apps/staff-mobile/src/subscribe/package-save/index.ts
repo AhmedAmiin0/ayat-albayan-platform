@@ -1,1 +1,1 @@
-export { usePackageSave } from './use-package-save';
+export { useNewPackage } from './use-new-package';

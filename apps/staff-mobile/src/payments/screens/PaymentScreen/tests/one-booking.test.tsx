@@ -3,8 +3,6 @@ import type { QueryClient } from '@tanstack/react-query';
 import { ApiError, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { paidOf } from '@/core/lib/money/format';
-import { balanceOf } from '@/payments/fixtures';
-import { balanceKey } from '@/payments/hooks/queries';
 import {
   button,
   expectEntryKept,
@@ -93,7 +91,7 @@ test('closed after a lost answer, opened again on the old sum: the id is repeate
   server.readsFail();
   await server.loses();
   await first.unmount();
-  client.setQueryData(balanceKey('s1'), balanceOf(paid(0)));
+  server.readsSay(0);
   await openAndEnter(client);
   expect(screen.getByText(paidOf(paid(0)))).toBeTruthy();
   await record();

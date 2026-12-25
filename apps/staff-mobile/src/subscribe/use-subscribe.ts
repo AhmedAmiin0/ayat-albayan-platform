@@ -4,7 +4,7 @@ import { subscriptionRoutes } from '@ab/shared';
 import { keepPreviousData, skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import { call, pathKey } from '@ab/mobile-kit';
 import { subscriptionKeys } from '@/core/lib/keys';
-import { usePackageSave } from '@/subscribe/package-save';
+import { useNewPackage } from '@/subscribe/package-save';
 import { priceChangedQuote } from '@/subscribe/price-changed';
 
 /**
@@ -48,7 +48,7 @@ export type NewPackage = Pick<SubscribeInput, 'studentId'> & {
 /** POST /subscriptions; the student's packages are not on this screen. */
 export function useCreateSubscription(form: NewPackage) {
   const client = useQueryClient();
-  return usePackageSave<SubscribeInput, SubscriptionView>({
+  return useNewPackage<SubscribeInput, SubscriptionView>({
     ...form,
     form: 'package',
     save: (input, clientRequestId) =>

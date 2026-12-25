@@ -36,7 +36,10 @@ export type MoneySaveEffects<TInput, TAnswer, TShown> = Pick<
 
 export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
   target: MoneySaveMark['target'];
-  standing: MoneySaveMark['standing'];
+  /** Or how to tell it from the form's last save, whose booking the lists may not count yet. */
+  standing:
+    | MoneySaveMark['standing']
+    | ((last: SentSave<TInput, TAnswer> | undefined) => MoneySaveMark['standing']);
   item?: MoneySaveMark['item'];
   makeId: () => string;
   save: (input: TInput, clientRequestId: string) => Promise<TAnswer>;

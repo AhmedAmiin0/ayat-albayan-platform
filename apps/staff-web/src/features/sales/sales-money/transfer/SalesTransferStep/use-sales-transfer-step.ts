@@ -6,7 +6,7 @@ import { type SubmitEvent, useId, useState } from 'react';
 import { moneyText, todayIn } from '@/features/finance/subscriptions';
 import type { Bind } from '@/features/sales/sales-money/api';
 import { transferErrorText } from '@/features/sales/sales-money/errors';
-import { heldClose } from '@/features/sales/sales-money/followed-save';
+import { heldClose } from '@/features/sales/sales-money/held-close';
 import { offeredWith } from '@/features/sales/sales-money/transfer/package-now';
 import { attachmentsFor, type ReceiptChoice } from '@/features/sales/sales-money/transfer/receipt';
 import type { TransferForm } from '@/features/sales/sales-money/transfer/transfer.types';

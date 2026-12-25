@@ -54,7 +54,7 @@ function followedBy<TInput, TAnswer>(
 export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   options: MoneySaveOptions<TInput, TAnswer, TShown>,
 ): MoneySave<TInput, TAnswer> {
-  const { target, standing, item, makeId, save, effects, onAnswer } = options;
+  const { target, item, makeId, save, effects, onAnswer } = options;
   const client = useQueryClient();
   const mutationKey = savesKey(target);
   const [form] = useState(() => Symbol('money form'));
@@ -78,6 +78,8 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   const followed = followedBy(saves, { form, found });
   const last = followed?.id === cleared ? undefined : followed;
   useAnswerTold(last, onAnswer);
+  const standing =
+    typeof options.standing === 'function' ? options.standing(last) : options.standing;
 
   const send = (input: TInput) => {
     // Asked at the press itself: a second press before the redraw finds the first one.

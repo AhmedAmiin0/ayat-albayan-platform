@@ -1,4 +1,4 @@
-import { useMoneySave } from '@ab/client-core';
+import { usePackageSave } from '@ab/client-core';
 import type { SubscriptionPricing, SubscriptionView } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -25,7 +25,7 @@ type PackageInput = Omit<CreateSubscriptionBody, 'clientRequestId'>;
 export function useSaveSubscription({ studentId, pricing, onSaved }: PackageToSave) {
   const queryClient = useQueryClient();
   const standing = JSON.stringify(pricing);
-  const { send, saving, last, error, clear } = useMoneySave<PackageInput, SubscriptionView>({
+  const { send, saving, last, error, clear } = usePackageSave<PackageInput, SubscriptionView>({
     target: `package ${studentId}`,
     standing,
     makeId: () => crypto.randomUUID(),

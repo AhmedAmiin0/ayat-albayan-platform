@@ -114,8 +114,7 @@ test('only the method chosen: that is an entry too, the package stays when it is
 
 test('another student in the same screen starts afresh', async () => {
   const client = createTestQueryClient();
-  client.setQueryData(balanceKey('s1'), alone(50));
-  client.setQueryData(balanceKey('s2'), balanceOf(subscription()));
+  mockApi.onRead(({ path }) => (path.includes('/s2/') ? balanceOf(subscription()) : alone(50)));
   const { rerender } = await renderWithQuery(<PaymentScreen />, client);
   await fireEvent.changeText(await amount(), '50');
   mockParams.id = 's2';
