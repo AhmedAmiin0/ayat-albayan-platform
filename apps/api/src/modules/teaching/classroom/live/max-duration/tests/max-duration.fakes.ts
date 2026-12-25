@@ -4,6 +4,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
 import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import type { FetchLike } from '@/common/infra/http/failure';
+import { roomControls } from '@/modules/teaching/classroom/engines/room-control.fakes';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody, twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import type { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
@@ -126,7 +127,8 @@ export function jobWith(parts: JobParts = {}) {
     store as unknown as InternalMeetingsRepo,
     audit as unknown as AuditService,
   );
-  const closer = new RoomCloser(lk.api, recordings as unknown as RecordingRepo);
+  const recorded = recordings as unknown as RecordingRepo;
+  const closer = new RoomCloser(roomControls(lk.api), recorded, lk.api);
   const job = new MeetingMaxDurationJob(
     repo as unknown as MaxDurationRepo,
     closer,

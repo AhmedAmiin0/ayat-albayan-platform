@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   cutoffOf,
-  liveRooms,
   meetingOverdue,
   openTooLong,
   ownedRooms,
@@ -51,25 +50,6 @@ describe('meetingOverdue', () => {
 });
 
 describe('rooms', () => {
-  const secs = (min: number) => String(Math.floor(NOW.getTime() / 1000) - min * 60);
-
-  it('reads ListRooms: creation_time_ms first, else creation_time (seconds)', () => {
-    const answer = {
-      rooms: [
-        { name: 'a', creation_time: secs(10), creation_time_ms: String(NOW.getTime() - 60_000) },
-        { name: 'b', creation_time: secs(10) },
-        { name: 'c' },
-        { nope: true },
-      ],
-    };
-    const rooms = liveRooms(answer);
-    expect(rooms.map((r) => r.name)).toEqual(['a', 'b', 'c']);
-    expect(rooms[0]?.createdAt?.toISOString()).toBe('2026-10-30T11:59:00.000Z');
-    expect(rooms[1]?.createdAt?.toISOString()).toBe('2026-10-30T11:50:00.000Z');
-    expect(rooms[2]?.createdAt).toBeNull();
-    expect(liveRooms({})).toEqual([]);
-  });
-
   it('keeps only rooms the platform named, minus the ones already handled', () => {
     const rooms = [`lesson-${L1}`, `meeting-${M1}`, 'standup', 'lesson-123', `x-lesson-${L1}`]
       .map((name) => ({ name, createdAt: new Date(0) }));

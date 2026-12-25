@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ADMIN, CONFIG, LESSON_ID, queries } from '@/modules/teaching/classroom/classroom.fakes';
+import { roomControls } from '@/modules/teaching/classroom/engines/room-control.fakes';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import { KickService } from '@/modules/teaching/classroom/moderation/kick.service';
@@ -18,7 +19,7 @@ const kick = () =>
   new KickService(
     rolesOf({ q: queries() }),
     mod as unknown as ModerationRepo,
-    new LivekitApi(CONFIG, h),
+    roomControls(new LivekitApi(CONFIG, h)),
     persons as unknown as RoomPersonRepo,
   ).remove({ user: ADMIN, lessonId: LESSON_ID, identity: 'guest-0123456789ab' });
 const removed = () =>

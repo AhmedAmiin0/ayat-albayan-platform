@@ -2,6 +2,7 @@ import type { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ADMIN, ASSISTANT, CONFIG, LESSON_ID, queries, TEACHER } from '@/modules/teaching/classroom/classroom.fakes';
 import { KickService } from '@/modules/teaching/classroom/moderation/kick.service';
+import { roomControls } from '@/modules/teaching/classroom/engines/room-control.fakes';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import { http, moderation, participantRow, roomPersons, rolesOf } from '@/modules/teaching/classroom/moderation/moderation.fakes';
@@ -12,7 +13,7 @@ let mod: ReturnType<typeof moderation>;
 let h: ReturnType<typeof http>;
 let persons: ReturnType<typeof roomPersons>;
 const service = (config: typeof CONFIG | null = CONFIG) =>
-  new KickService(rolesOf({ q: queries() }), mod as unknown as ModerationRepo, new LivekitApi(config, h), persons as unknown as RoomPersonRepo);
+  new KickService(rolesOf({ q: queries() }), mod as unknown as ModerationRepo, roomControls(new LivekitApi(config, h)), persons as unknown as RoomPersonRepo);
 const kick = (user = ADMIN, identity = 'guest-0123456789ab', svc = service()) => svc.remove({ user, lessonId: LESSON_ID, identity });
 const fail = async (p: Promise<unknown>) => (await p.catch((e: HttpException) => e)) as HttpException;
 

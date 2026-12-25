@@ -9,23 +9,23 @@ import { ConflictException, ForbiddenException, Inject, Injectable, Logger } fro
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { CLASSROOM_WEB_ORIGIN } from '@/modules/teaching/classroom/classroom.config';
+import { RoomControlRegistry } from '@/modules/teaching/classroom/engines';
 import { meetingEnded } from './internal-meetings.join.service';
 import { InternalMeetingsRepo, type MeetingRow } from './internal-meetings.repo';
 import { canManageMeeting, hashMeetingToken, newMeetingToken } from './internal-meetings.token';
-import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 
 /** Ended, cancelled or revoked, whatever its scheduled window says. */
 const endedForGood = (row: MeetingRow, now: Date): boolean =>
   meetingState({ ...row, starts_at: null, planned_end_at: null }, now) === 'ended';
 
-/** No LiveKit call on creation, so it works before the classroom server is configured. */
+/** No call to a room server on creation, so it works before the classroom server is configured. */
 @Injectable()
 export class InternalMeetingsService {
   private readonly log = new Logger(InternalMeetingsService.name);
 
   constructor(
     private readonly queries: InternalMeetingsRepo,
-    private readonly livekit: LivekitApi,
+    private readonly rooms: RoomControlRegistry,
     @Inject(CLASSROOM_WEB_ORIGIN) private readonly origin: string,
   ) {}
 
@@ -42,13 +42,14 @@ export class InternalMeetingsService {
     this.closeRoom(input.id, now);
   }
 
-  /** Closes the LiveKit room for everyone inside; never throws, never waits. */
+  /** Closes the room for everyone inside; never throws, never waits. */
   closeRoom(id: string, now: Date): void {
-    if (!this.livekit.configured) return;
+    if (!this.rooms.configured) return;
     const room = meetingRoomName(id);
-    this.livekit
-      .deleteRoom(room, now)
-      .catch((e: unknown) => this.log.warn(`delete room ${room}: ${String(e)}`));
+    this.rooms
+      .of(room)
+      .then((control) => control.close(room, now))
+      .catch((e: unknown) => this.log.warn(`close room ${room}: ${String(e)}`));
   }
 
   /**

@@ -7065,14 +7065,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/classroom/internal-meetings/internal-meetings.kick.service.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/classroom/internal-meetings/internal-meetings.repo.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -7247,11 +7239,6 @@
       "count": 2
     },
     "typescript/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/live/max-duration/max-duration.rule.ts": {
-    "ab/no-shape-checks": {
       "count": 1
     }
   },
@@ -7558,11 +7545,6 @@
   "src/modules/teaching/classroom/moderation/mute-limit.ts": {
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/moderation/mute.service.ts": {
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/modules/teaching/classroom/moderation/tests/kick.service.test.ts": {

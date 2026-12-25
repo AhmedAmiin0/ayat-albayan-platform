@@ -4,6 +4,7 @@ import { ADMIN, ASSISTANT, CONFIG, GUARDIAN, TEACHER } from '@/modules/teaching/
 import { MEETING_ID, meetingQueries } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
 import { InternalMeetingKickService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.kick.service';
 import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
+import { roomControls } from '@/modules/teaching/classroom/engines/room-control.fakes';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
@@ -11,7 +12,7 @@ import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 let mq: ReturnType<typeof meetingQueries>;
 let post: ReturnType<typeof http>;
 const service = (config: typeof CONFIG | null = CONFIG) =>
-  new InternalMeetingKickService(mq as unknown as InternalMeetingsRepo, new LivekitApi(config, post));
+  new InternalMeetingKickService(mq as unknown as InternalMeetingsRepo, roomControls(new LivekitApi(config, post)));
 const fail = async (p: Promise<unknown>) => (await p.catch((e: HttpException) => e)) as HttpException;
 const GUEST = 'guest-0123456789ab';
 

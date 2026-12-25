@@ -5,6 +5,7 @@ import { MEETING_ID, meetingQueries, meetingRow, NOW, scheduledRow } from '@/mod
 import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
 import { hashMeetingToken } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.token';
+import { roomControls } from '@/modules/teaching/classroom/engines/room-control.fakes';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
@@ -13,8 +14,10 @@ const ORIGIN = 'https://app.example.test';
 let mq: ReturnType<typeof meetingQueries>;
 let post: ReturnType<typeof http>;
 const service = (config: typeof CONFIG | null = CONFIG) =>
-  new InternalMeetingsService(mq as unknown as InternalMeetingsRepo, new LivekitApi(config, post), ORIGIN);
+  new InternalMeetingsService(mq as unknown as InternalMeetingsRepo, roomControls(new LivekitApi(config, post)), ORIGIN);
 const fail = async (p: Promise<unknown>) => (await p.catch((e: HttpException) => e)) as HttpException;
+/** The room is closed without anyone waiting for it. */
+const settled = () => new Promise((done) => setImmediate(done));
 const tokenOf = (url: string) => url.slice(`${ORIGIN}/m/`.length);
 
 beforeEach(() => {
@@ -26,10 +29,12 @@ describe('InternalMeetingsService', () => {
   it('end: the creator or an admin; stamps ends_at and closes the LiveKit room', async () => {
     await service().end({ user: TEACHER, id: MEETING_ID }, NOW);
     expect(mq.end).toHaveBeenCalledWith(MEETING_ID, NOW.toISOString());
+    await settled();
     const [url, init] = post.mock.calls[0] ?? [];
     expect(url).toBe('https://livekit.example.test/twirp/livekit.RoomService/DeleteRoom');
     expect(sentBody(init)).toEqual({ room: `meeting-${MEETING_ID}` });
     await service(null).end({ user: ADMIN, id: MEETING_ID }, NOW);
+    await settled();
     expect(post).toHaveBeenCalledTimes(1);
   });
 
@@ -67,6 +72,7 @@ describe('InternalMeetingsService', () => {
   ])('closeIfEnded: a room joined after its meeting was %s is closed again', async (_, over) => {
     mq.byId.mockResolvedValueOnce(meetingRow(over));
     await service().closeIfEnded(MEETING_ID, NOW);
+    await settled();
     expect(sentBody(post.mock.calls[0]?.[1])).toEqual({ room: `meeting-${MEETING_ID}` });
   });
 
@@ -74,6 +80,7 @@ describe('InternalMeetingsService', () => {
     await service().closeIfEnded(MEETING_ID, NOW);
     mq.byId.mockRejectedValueOnce(new Error('db down'));
     await expect(service().closeIfEnded(MEETING_ID, NOW)).resolves.toBeUndefined();
+    await settled();
     expect(post).not.toHaveBeenCalled();
   });
 });

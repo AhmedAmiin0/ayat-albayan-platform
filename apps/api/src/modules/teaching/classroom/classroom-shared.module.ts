@@ -15,6 +15,7 @@ import {
 } from './classroom.config';
 import { ClassroomRepo } from './classroom.repo';
 import { ClassroomSettings } from './classroom.settings';
+import { ROOM_CONTROL_PROVIDERS, RoomControlRegistry } from './engines';
 import { FamilyJoinLinks } from './join/family-link/family-join.links';
 import { InternalMeetingsRepo } from './internal-meetings/internal-meetings.repo';
 import { InternalMeetingsService } from './internal-meetings/internal-meetings.service';
@@ -66,13 +67,13 @@ import { RecordingStarter } from './recordings/recording.starter';
     ...[ClassroomSettings, ClassroomRepo, LivekitApi, LessonRoleService, RoomAdmission],
     ...AGORA_PROVIDERS,
     ...[RoomServerRepo, RoomServerPins, ServerPeople, LivekitRooms, AgoraRooms, RoomServers],
-    ...[JoinServer, CloudMeter],
+    ...[JoinServer, CloudMeter, ...ROOM_CONTROL_PROVIDERS],
     ...[WebhookIntake, ModerationRepo, RecordingRepo, RecordingStarter, InternalMeetingsRepo],
     ...[InternalMeetingsService, FamilyJoinLinks],
   ],
   exports: [
     ...AGORA_PROVIDERS,
-    ...[CLASSROOM_CLOUD_CONFIG, WebhookIntake, RoomServerPins],
+    ...[CLASSROOM_CLOUD_CONFIG, WebhookIntake, RoomServerPins, RoomControlRegistry],
     ...[CLASSROOM_CONFIG, CLASSROOM_WEB_ORIGIN, PublicJoinLimit, ClassroomSettings, ClassroomRepo],
     ...[LivekitApi, LessonRoleService, RoomAdmission, ModerationRepo, RecordingRepo],
     ...[RecordingStarter, InternalMeetingsRepo, InternalMeetingsService, FamilyJoinLinks],

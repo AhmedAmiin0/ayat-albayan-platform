@@ -8,6 +8,7 @@ import {
 } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
 import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
+import { roomControls } from '@/modules/teaching/classroom/engines/room-control.fakes';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 
@@ -17,7 +18,7 @@ describe('a meeting link against the links table (docs/72 Part 6)', () => {
   it('a meeting link is the shared /m/', async () => {
     const meetings = new InternalMeetingsService(
       meetingQueries() as unknown as InternalMeetingsRepo,
-      new LivekitApi(CONFIG, http()),
+      roomControls(new LivekitApi(CONFIG, http())),
       LINK_ORIGIN,
     );
     const { url } = await meetings.newLink({ user: ADMIN, id: MEETING_ID }, NOW);

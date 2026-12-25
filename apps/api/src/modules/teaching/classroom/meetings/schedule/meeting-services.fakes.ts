@@ -8,6 +8,7 @@ import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
 import { meetingQueries } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
 import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
+import { roomControls } from '@/modules/teaching/classroom/engines/room-control.fakes';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { MeetingCreateDeps, MeetingCreateService } from './meeting-create.service';
 import { MeetingInviteFlow } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.flow';
@@ -41,7 +42,8 @@ export function meetingServices() {
   );
   const flow = new MeetingInviteFlow(invitees, sender, ORIGIN);
   const resolver = new MeetingInviteeResolver(picks, new MeetingInvitePolicies(m.teacherScopes as unknown as TeacherScopes));
-  const meetings = new InternalMeetingsService(queries, new LivekitApi(CONFIG, post), ORIGIN);
+  const rooms = roomControls(new LivekitApi(CONFIG, post));
+  const meetings = new InternalMeetingsService(queries, rooms, ORIGIN);
   return {
     mq,
     m,

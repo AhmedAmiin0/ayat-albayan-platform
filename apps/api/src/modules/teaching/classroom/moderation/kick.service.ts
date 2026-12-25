@@ -1,10 +1,10 @@
 import { canRemove, JOIN_ROLES, lessonRoomName, type JoinRole } from '@ab/schedule';
-import { BadGatewayException, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
+import { RoomControlRegistry } from '@/modules/teaching/classroom/engines';
 import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
 import { LessonRoleService } from '@/modules/teaching/classroom/join/lesson-role.service';
-import { LivekitApi, LivekitError } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { ModerationRepo, principalOf, type ParticipantRow } from './moderation.repo';
 import { RoomPersonRepo } from './room-person.repo';
 
@@ -28,13 +28,13 @@ export class KickService {
   constructor(
     private readonly roles: LessonRoleService,
     private readonly moderation: ModerationRepo,
-    private readonly livekit: LivekitApi,
+    private readonly rooms: RoomControlRegistry,
     @Inject(RoomPersonRepo) private readonly persons: RoomPersonRepo,
   ) {}
 
-  /** 404 participant_not_found, 403 cannot_remove, 503 classroom_not_configured, 502 LiveKit. */
+  /** 404 participant_not_found, 403 cannot_remove, 503 classroom_not_configured, 502 refused. */
   async remove(input: KickInput): Promise<void> {
-    if (!this.livekit.configured) throw notConfigured();
+    if (!this.rooms.configured) throw notConfigured();
     const { lesson, role } = await this.roles.resolve(input.user, input.lessonId);
     const target = await this.moderation.participant(lesson.id, input.identity);
     if (!target) throw notFound('participant_not_found');
@@ -62,11 +62,7 @@ export class KickService {
   }
 
   private async disconnect(room: string, identities: readonly string[]): Promise<void> {
-    try {
-      for (const identity of identities) await this.livekit.revokeAndRemove({ room, identity });
-    } catch (e) {
-      if (e instanceof LivekitError) throw new BadGatewayException({ code: 'livekit_error', message: e.message });
-      throw e;
-    }
+    const control = await this.rooms.of(room);
+    for (const identity of identities) await control.revokeAndRemove({ room, identity });
   }
 }
