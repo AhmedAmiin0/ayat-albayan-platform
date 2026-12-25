@@ -1,0 +1,36 @@
+name: work-off-proof
+on:
+  push:
+    branches: [lane/work-off-proof]
+permissions:
+  contents: read
+concurrency:
+  group: work-off-proof
+  cancel-in-progress: true
+jobs:
+  breaks:
+    name: breaks ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/4', '2/4', '3/4', '4/4']
+    env:
+      SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/supabase-ports
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile
+      - run: pnpm supabase start -x "$SUPABASE_EXCLUDE" || { pnpm supabase stop --no-backup; pnpm supabase start -x "$SUPABASE_EXCLUDE"; }
+      - run: pnpm env:local
+      - run: node breaks/run.mjs
+        working-directory: e2e
+        env:
+          PART: ${{ matrix.part }}
