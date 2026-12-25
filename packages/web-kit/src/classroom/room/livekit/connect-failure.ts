@@ -1,6 +1,7 @@
-import type { AppSide } from '@ab/catalog';
+import { appSideSchema, type AppSide } from '@ab/catalog';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ENGINE_LOAD } from '@ab/web-kit/classroom/room/engine';
+import { z } from 'zod';
 
 const E = t.classroom.error;
 
@@ -19,14 +20,16 @@ type Words = (at: ConnectFailure) => string;
 
 const unreachable: Words = () => E.server_unreachable;
 
+const byNetwork = z.object({ online: z.string(), offline: z.string() }).readonly();
+
 /**
  * A reload brings the family back to its page, not into the room: it joins from the card there, a
  * lesson's or a meeting's.
  */
-const NOT_LOADED: Readonly<Record<AppSide, Readonly<Record<'online' | 'offline', string>>>> = {
+const NOT_LOADED = z.record(appSideSchema, byNetwork).readonly().decode({
   staff: { online: E.engine_load, offline: E.engine_load_offline },
   family: { online: E.engine_load_family, offline: E.engine_load_offline_family },
-};
+});
 const notLoaded: Words = ({ side, online }) => NOT_LOADED[side][online ? 'online' : 'offline'];
 
 /** What went wrong by livekit-client's ConnectionError reason, or by our own (ENGINE_LOAD). */
