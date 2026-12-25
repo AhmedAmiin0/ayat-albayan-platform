@@ -10,8 +10,14 @@ import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 // Synthetic values only (the repo is public).
 const TYPED = 'سفر، وللتواصل 0100 000 0123';
 const READ = 'سفر، وللتواصل •••';
+const MOVED = 'أعتذر، نعوضها 16/12/2026 5 م';
 const AT = { starts_at: '2026-10-04T14:00:00Z', ends_at: '2026-10-04T14:45:00Z' };
-const CLASH = { kind: 'student_busy', student_id: STUDENT_ID, ...AT };
+const CLASH = {
+  kind: 'student_busy',
+  studentId: STUDENT_ID,
+  startsAt: AT.starts_at,
+  endsAt: AT.ends_at,
+};
 const PROPOSAL = {
   id: '00000000-0000-4000-8000-0000000000f1',
   status: 'pending',
@@ -37,6 +43,7 @@ describe('lessonForTeacher: what a teacher may read of a lesson', () => {
     '%s: the reason as written, without the number in it',
     (status) => {
       expect(reasonOf(status, TYPED)).toBe(READ);
+      expect(reasonOf(status, MOVED)).toBe(MOVED);
       expect(reasonOf(status, null)).toBeNull();
     },
   );
@@ -51,8 +58,10 @@ describe('lessonForTeacher: what a teacher may read of a lesson', () => {
   });
 
   it('no override reason and no stored clash: both are the admin’s own notes', () => {
-    const shown = lessonForTeacher(view({ override_reason: 'دفعت 500', conflicts: [CLASH] }));
-    expect(shown).toMatchObject({ override_reason: null, conflicts: [] });
+    const stored = view({ override_reason: 'دفعت 500', conflicts: [CLASH] });
+    expect(stored.override_reason).toBe('دفعت 500');
+    expect(stored.conflicts).toHaveLength(1);
+    expect(lessonForTeacher(stored)).toMatchObject({ override_reason: null, conflicts: [] });
   });
 
   it('a move request keeps its time and loses the number in its note', () => {
