@@ -722,6 +722,15 @@
     "platform/work-items-report-paper.sql.spec.ts",
     "platform/work-items-upkeep.sql.spec.ts",
     "platform/work-items.sql.spec.ts",
-    "platform/worker-lease.sql.spec.ts"
+    "platform/worker-lease.sql.spec.ts",
+    "teaching/lesson-answers/lesson-sequence.sql.spec.ts",
+    "teaching/lesson-answers/not-chargeable.sql.spec.ts",
+    "teaching/lesson-answers/package-balance.sql.spec.ts",
+    "teaching/lesson-answers/package-lessons.sql.spec.ts",
+    "teaching/lesson-answers/pause-window.sql.spec.ts",
+    "teaching/lesson-answers/shared-lesson.sql.spec.ts",
+    "teaching/lesson-answers/teacher-clash.sql.spec.ts",
+    "teaching/lesson-answers/teacher-pay.sql.spec.ts",
+    "teaching/lesson-answers/teacher-scope.sql.spec.ts"
   ]
 }
