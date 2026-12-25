@@ -1,6 +1,6 @@
 import type { StudentStatus } from '@ab/catalog';
 import type { DuplicateStudentBody, StudentRef } from '@ab/shared';
-import { studentCalls, teachersFor, type TaughtChild } from '@ab/client-core';
+import { studentCalls } from '@ab/client-core';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { ApiError, call } from '@ab/web-kit';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
@@ -58,21 +58,6 @@ export const studentQuery = (id: string) =>
     queryKey: studentKeys.detail(id),
     queryFn: () => students.get(id),
   });
-
-export const teacherOptionsQuery = queryOptions({
-  queryKey: studentKeys.teacherOptions(),
-  queryFn: () => students.teacherOptions(),
-  staleTime: 5 * 60_000,
-});
-
-/** Who may teach this child (R-OPEN): the answer follows the file, so it is never kept as fresh. */
-export const teachersForQuery = (child: TaughtChild) => {
-  const query = teachersFor(child);
-  return queryOptions({
-    queryKey: studentKeys.teachersFor(query),
-    queryFn: () => students.teacherOptions(query),
-  });
-};
 
 export const createStudent = students.create;
 

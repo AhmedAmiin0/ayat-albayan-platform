@@ -1,4 +1,4 @@
-import { teacherListKind, teacherListNote } from '@ab/client-core';
+import { otherTeachersNote } from '@ab/client-core';
 import type { ProfileCourseView } from '@ab/shared';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { Button, Field, Input, SegmentedControl, t } from '@ab/web-kit';
@@ -32,13 +32,19 @@ const keepOptions = () => [
   { value: 'change' as const, label: t.courseActions.teacher.changeDays },
 ];
 
+const noteOver = (others: BookingTeacherOption[], made: ProfileCourseView['girl_list']) =>
+  otherTeachersNote(others, {
+    made,
+    words: t.genderRule,
+    none: t.courseActions.teacher.noTeachers,
+  });
+
 export function TeacherPickStep(props: TeacherPickStepProps) {
   const { view, teachers, draft, onDraft, today, onNext } = props;
   const words = t.courseActions;
   const current = teachers.find((x) => x.id === view.course.teacherId)?.display_name_ar ?? '—';
   const others = teachers.filter((x) => x.id !== view.course.teacherId);
-  const note = teacherListNote(teacherListKind(teachers), t.genderRule);
-  const empty = [words.teacher.noTeachers, note].filter(Boolean).join(' ');
+  const note = noteOver(others, view.girl_list);
   const ready = draft.teacherId !== '' && draft.from !== '' && draft.from >= today;
   return (
     <div className="grid gap-4">
@@ -46,7 +52,7 @@ export function TeacherPickStep(props: TeacherPickStepProps) {
         <span className="text-ink-3">{words.teacher.current}: </span>
         <span className="font-semibold">{current}</span>
       </p>
-      {others.length === 0 && <p className="text-sm text-ink-3">{empty}</p>}
+      {others.length === 0 && <p className="text-sm text-ink-3">{note}</p>}
       <TeacherSelect
         label={words.teacher.pick}
         teachers={others.map(asCard)}

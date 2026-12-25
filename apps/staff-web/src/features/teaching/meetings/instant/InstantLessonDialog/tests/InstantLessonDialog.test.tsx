@@ -2,8 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
-import { CLASH, STUDENT, TEACHER, TEACHER_ID } from './instant.fixture';
-import { InstantLessonDialog } from './InstantLessonDialog';
+import {
+  CLASH,
+  STUDENT,
+  TEACHER,
+  TEACHER_ID,
+} from '@/features/teaching/meetings/instant/instant.fixture';
+import { InstantLessonDialog } from '@/features/teaching/meetings/instant/InstantLessonDialog';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());

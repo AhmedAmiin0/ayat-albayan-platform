@@ -3,7 +3,6 @@ import {
   bothAnswers,
   isForGirl,
   isListEmpty,
-  useForgetUnlisted,
   useTeacherList,
 } from '@ab/client-core';
 import { t } from '@ab/web-kit';
@@ -20,19 +19,16 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
   const teachers = useTeachersForAll({ children, program, gender });
   const anybody = askedOnceMore(children, { data: teachers.data, asked: gender });
   const forAnybody = useTeachersForAll({ children: anybody, program, gender });
+  // Until the second question is answered an empty list may be a girl's: no gender to choose yet.
+  const answer = bothAnswers(teachers, forAnybody);
   const { showsGender, note, nobody } = useTeacherList({
-    ...teachers,
+    ...answer,
     isGirl: isForGirl(children, forAnybody.data),
     asked: gender,
     words: t.genderRule,
   });
   const patch = (change: Parameters<typeof teacherPatch>[1]) =>
     onChange(teacherPatch(draft, change, asked));
-  useForgetUnlisted({
-    id: draft.teacher?.id,
-    options: teachers.data,
-    forget: () => patch({ teacher: null }),
-  });
   usePreselected({
     ready: teachers.data !== undefined,
     value: hintedOption(teachers.data, hintOf(draft, asked)),
@@ -40,7 +36,7 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
     pick: (teacher) => patch({ teacher }),
   });
   return {
-    ...bothAnswers(teachers, forAnybody),
+    ...answer,
     patch,
     showsGender,
     note,

@@ -3,7 +3,7 @@ import { t } from '@ab/web-kit';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { showStep } from './teacher-step.fixture';
-import { ALI, cardsOf, MAN, SARA, WOMAN } from './teacher-step-data.fixture';
+import { ALI, byPart, cardsOf, MAN, SARA, WOMAN } from './teacher-step-data.fixture';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
@@ -12,16 +12,26 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 }));
 
 const START = '2026-10-04T14:00:00.000Z';
+const LATER = '2026-10-07T14:00:00.000Z';
 const teacher = (name: string) => screen.findByRole('radio', { name: new RegExp(name) });
 
 afterEach(cleanup);
 
 describe('a teacher picked before the list changed', () => {
-  it('is forgotten with the start when the list of the child does not hold him', async () => {
+  it('is picked no more, nor his start, when the list of the child does not hold him', async () => {
     mockApi.onRead(() => Promise.resolve(cardsOf({ girl_list: 'women_only' }, WOMAN)));
-    const seen = showStep({ draft: { students: [SARA], teacher: MAN, startsAt: START } });
+    const seen = showStep({
+      draft: { students: [SARA], teacher: MAN, startsAt: START, extra: [LATER] },
+    });
+    expect(await teacher('أبرار')).toHaveProperty('checked', false);
+    expect(seen.draft).toMatchObject({ teacher: null, startsAt: null, extra: [] });
+  });
+
+  it('the first of the children who leaves him out decides', async () => {
+    mockApi.onRead(byPart({ [ALI.id]: [MAN, WOMAN], [SARA.id]: [WOMAN] }));
+    const seen = showStep({ draft: { students: [ALI, SARA], teacher: MAN, startsAt: START } });
     await teacher('أبرار');
-    await vi.waitFor(() => expect(seen.draft).toMatchObject({ teacher: null, startsAt: null }));
+    expect(seen.draft.teacher).toBeNull();
   });
 
   it('stays when the list holds him, and while no list could be read', async () => {

@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
@@ -6,19 +5,18 @@ import {
   Button,
   Cartouche,
   EmptyState,
-  FormAlert,
   Icon,
   PageHead,
   Pager,
   Toast,
   t,
 } from '@ab/web-kit';
-import { studentListQuery, studentStatusCountsQuery } from '@/features/people/students/api';
 import { BulkAssign } from '@/features/people/assistants/students/BulkAssign';
 import { useStudentPick } from '@/features/people/assistants/students/use-student-pick';
 import { CreateStudentDialog } from '@/features/people/students/create/CreateStudentDialog';
 import { setFilter } from './filters';
-import { studentListState } from './list-state';
+import { GirlsDialog, GirlsNotice, isWomanOffered, useGirls } from './girls';
+import { ListFailed, useStudentList } from './list-state';
 import { isUnfiltered, studentTableControls, type StudentsSearch } from './search';
 import { studentColumns } from './studentColumns';
 import { StudentKindSwitch } from './StudentKindSwitch';
@@ -46,26 +44,27 @@ export function StudentsPage({
   onChange,
   onOpen,
 }: StudentsPageProps) {
-  const list = useQuery(studentListQuery(search, page, { filters, sort, columns: colFilters }));
-  const { data } = list;
-  const state = studentListState(list);
-  const counts = useQuery(studentStatusCountsQuery({ ...filters, status: undefined }));
-  // The counts know the R-STU-01 filters only: under a search or a column filter they would not match the list.
-  const narrowed = Boolean(search) || Object.values(colFilters ?? {}).some(Boolean);
+  const list = useStudentList({ search, page, filters, sort, columns: colFilters });
+  const { data, state } = list;
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const dismiss = useCallback(() => setNotice(null), []);
   const pick = useStudentPick();
-  const columns = useMemo(() => studentColumns(onOpen, pick.column), [onOpen, pick.column]);
   const view = { search, page: 1, filters, sort, columns: colFilters };
+  const girls = useGirls({ view, answer: data, onOpen, onDone: setNotice });
+  const columns = useMemo(
+    () => studentColumns(onOpen, pick.column, girls.column),
+    [onOpen, pick.column, girls.column],
+  );
   const none = data?.total === 0 && isUnfiltered(view);
   const controls = studentTableControls(view, onChange);
   const kinds = (
-    <StudentKindSwitch status={filters.status} counts={narrowed ? undefined : counts.data} onChange={(st) => onChange({ ...view, filters: setFilter(filters, 'status', st) })} />
+    <StudentKindSwitch status={filters.status} counts={list.counts} onChange={(st) => onChange({ ...view, filters: setFilter(filters, 'status', st) })} />
   );
   const extra = useStudentFilters({
     value: filters,
     onChange: (next) => onChange({ ...view, filters: next }),
+    hasWoman: isWomanOffered(data, filters),
     onClearAll: (keys) =>
       onChange({ ...view, filters: {}, columns: withoutKeys(colFilters, keys) }),
   });
@@ -86,14 +85,8 @@ export function StudentsPage({
           </Button>
         </div>
       </PageHead>
-      {state.failed && (
-        <FormAlert className="mb-3">
-          {t.common.loadFailed}{' '}
-          <Button type="button" variant="secondary" size="sm" onClick={() => void list.refetch()}>
-            {t.common.retry}
-          </Button>
-        </FormAlert>
-      )}
+      {state.failed && <ListFailed onRetry={list.retry} />}
+      <GirlsNotice view={view} answer={data} onChange={onChange} />
       {none ? (
         // One primary action per screen, and the head already holds it.
         <TableBox center>
@@ -140,6 +133,7 @@ export function StudentsPage({
           }}
         />
       )}
+      <GirlsDialog {...girls.dialog} />
       {/* Keyed so the merge toast gets its own full 10 s after the register one (journey 6). */}
       {notice && <Toast key={notice} message={notice} duration={10_000} onDismiss={dismiss} />}
     </>

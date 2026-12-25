@@ -1,4 +1,4 @@
-import { EDITABLE_VALUE_KEYS } from '@ab/settings';
+import { EDITABLE_VALUE_KEYS, OWN_EDITOR_KEYS, VALUE_GROUPS } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit';
 import { GROUP_IDS, groupKeys, groupLabel, groupOfKey, isOwnedGroup, OWNER_PAGE, resolveGroup } from './value-groups-view';
@@ -7,9 +7,15 @@ describe('«القيم» groups', () => {
   it('lists the editable groups, then «قيم مخصصة», then the three module views', () => {
     expect(GROUP_IDS.slice(-5)).toEqual(['custom', 'notifications', 'sending', 'teacher_chat', 'google']);
     expect(GROUP_IDS[0]).toBe('schedule');
-    expect(GROUP_IDS.flatMap((id) => (isOwnedGroup(id) ? [] : groupKeys(id)))).toEqual(
-      EDITABLE_VALUE_KEYS,
-    );
+    const listed = GROUP_IDS.flatMap((id) => (isOwnedGroup(id) ? [] : groupKeys(id)));
+    expect(listed).toEqual([...OWN_EDITOR_KEYS, ...EDITABLE_VALUE_KEYS]);
+    expect(listed).toHaveLength(75);
+  });
+
+  it('«الجدول والحلقات» starts with who teaches the girls (R-OPEN-03)', () => {
+    expect(groupKeys('schedule')).toEqual(['gender_rule', ...VALUE_GROUPS.schedule]);
+    expect(groupKeys('schedule')).toHaveLength(7);
+    expect(groupOfKey('gender_rule')).toBe('schedule');
   });
 
   it('a missing or unknown group opens the first group', () => {
@@ -31,7 +37,7 @@ describe('«القيم» groups', () => {
     expect(OWNER_PAGE.notifications.search).toEqual({ tab: 'catalogue' });
     expect(OWNER_PAGE.sending.search).toBeUndefined();
     expect(OWNER_PAGE.google.to).toBe('/admin/settings/google');
-    expect(OWNER_PAGE.gender_rule.search).toEqual({ group: 'schedule' });
+    expect(OWNER_PAGE).not.toHaveProperty('gender_rule');
     for (const id of ['notifications', 'sending'] as const) {
       for (const key of groupKeys(id)) expect(EDITABLE_VALUE_KEYS).not.toContain(key);
     }

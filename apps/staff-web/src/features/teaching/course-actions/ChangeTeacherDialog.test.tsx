@@ -28,12 +28,12 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const words = t.courseActions;
 
-async function open() {
+async function open(subscriptionId: string | null = SUB) {
   const onDone = vi.fn();
   renderWithClient(
     <ChangeTeacherDialog
       studentId="s1"
-      subscriptionId={SUB}
+      subscriptionId={subscriptionId ?? undefined}
       mode="admin"
       onClose={vi.fn()}
       onDone={onDone}
@@ -79,10 +79,18 @@ describe('ChangeTeacherDialog «تغيير المعلم» (owner 2026-10-30)', (
     expect(screen.getByText('أبرار')).toBeTruthy();
   });
 
-  it('a girl with no other woman to go to: the empty line says why', async () => {
-    routeCourse(apiFetch, [{ ...TEACHERS[0], girl_list: 'women_only' }]);
-    await open();
-    expect(screen.getByText(new RegExp(t.genderRule.listNote))).toBeTruthy();
+  it('a student whose card knows no package: the route takes the current one', async () => {
+    const { select } = await open(null);
+    expect(apiFetch).toHaveBeenCalledWith('/students/s1/course-teacher/change');
+    expect(Array.from(select.options).map((o) => o.value)).toEqual(['', NEW_T]);
+  });
+
+  it('no current package after all: the dialog says so', async () => {
+    apiFetch.mockRejectedValue(new ApiError(404, { code: 'subscription_not_found' }));
+    renderWithClient(
+      <ChangeTeacherDialog studentId="s1" mode="admin" onClose={vi.fn()} onDone={vi.fn()} />,
+    );
+    expect(await screen.findByText(words.errors.subscription_not_found)).toBeTruthy();
   });
 
   it('same days: checks and saves with the new teacher from the next lesson', async () => {

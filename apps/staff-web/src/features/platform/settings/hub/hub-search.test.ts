@@ -1,6 +1,7 @@
 import { isCrmSettingKey, SETTING_KEYS } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { settingText } from '@/components/settings/search/setting-text';
+import { groupKeys } from '@/features/platform/settings/values/lib/value-groups-view';
 import { t } from '@ab/web-kit';
 import { searchHub } from './hub-search';
 
@@ -49,6 +50,12 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     const hit = byId(t.genderRule.name, 'setting:gender_rule');
     expect(hit?.href).toBe('/admin/settings/values?group=schedule');
     expect(hit?.where).toBe(`${t.settingsValues.title} › ${H.groups.schedule}`);
+    expect(groupKeys('schedule')).toContain('gender_rule');
+  });
+
+  it('every setting that is found says the name of its group', () => {
+    const named = SETTING_KEYS.map((key) => byId(key, `setting:${key}`)?.where ?? '');
+    expect(named.filter((where) => !where || where.includes('undefined'))).toEqual([]);
   });
 
   it('finds a setting by its description (hint)', () => {

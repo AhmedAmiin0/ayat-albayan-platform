@@ -1,6 +1,6 @@
 import { ApiError, t } from '@ab/web-kit';
 import { describe, expect, it } from 'vitest';
-import { mergeErrorText, saveErrorText } from './save-error';
+import { createdMergeErrorText, mergeErrorText, saveErrorText } from './save-error';
 
 const refused = new ApiError(409, { code: 'gender_rule' });
 
@@ -12,6 +12,16 @@ describe('saveErrorText', () => {
 
   it('a boy’s file set to girl while a man teaches: the teacher first, then the gender', () => {
     expect(saveErrorText(refused, { gender: 'female' })).toBe(t.genderRule.genderRefused);
+  });
+
+  it('her planned lessons are with a man: move them under «change teacher» first', () => {
+    const withLessons = new ApiError(409, { code: 'gender_rule', man_in: 'lessons' });
+    const inFile = new ApiError(409, { code: 'gender_rule', man_in: 'file' });
+    expect(saveErrorText(withLessons, { gender: 'female' })).toBe(
+      t.genderRule.genderRefusedLessons,
+    );
+    expect(saveErrorText(inFile, { gender: 'female' })).toBe(t.genderRule.genderRefused);
+    expect(saveErrorText(withLessons)).toBe(t.genderRule.refused);
   });
 
   it('anything else is the general error', () => {
@@ -26,5 +36,16 @@ describe('mergeErrorText', () => {
 
   it('anything else is the general error', () => {
     expect(mergeErrorText(new ApiError(500))).toBe(t.common.error);
+  });
+});
+
+describe('createdMergeErrorText', () => {
+  it('the new file was added and stays: it is named, and the lessons to move come first', () => {
+    const text = createdMergeErrorText(refused, ' ريم ');
+    expect(text).toBe(t.genderRule.createdNotMerged.replace('{name}', 'ريم'));
+  });
+
+  it('anything else is the general error', () => {
+    expect(createdMergeErrorText(new ApiError(500), 'ريم')).toBe(t.common.error);
   });
 });

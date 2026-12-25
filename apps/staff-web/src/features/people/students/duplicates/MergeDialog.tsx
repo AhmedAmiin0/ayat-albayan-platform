@@ -11,12 +11,15 @@ export type MergeDialogProps = {
   merged: Named;
   onConfirm: () => Promise<void>;
   onCancel: () => void;
+  /** The refusal in the caller's words; absent = both files stood before. */
+  errorText?: (error: unknown) => string;
 };
 
 const label = (s: Named) => (s.code ? `${s.name} (${s.code})` : s.name);
 
 /** Confirms a merge with the exact wording of students.mergeConfirm. */
-export function MergeDialog({ kept, merged, onConfirm, onCancel }: MergeDialogProps) {
+export function MergeDialog(props: MergeDialogProps) {
+  const { kept, merged, onConfirm, onCancel, errorText = mergeErrorText } = props;
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const text = t.students.mergeConfirm.replace('{merged}', label(merged)).replace('{kept}', label(kept));
@@ -27,7 +30,7 @@ export function MergeDialog({ kept, merged, onConfirm, onCancel }: MergeDialogPr
     try {
       await onConfirm();
     } catch (error) {
-      setFailed(mergeErrorText(error));
+      setFailed(errorText(error));
     } finally {
       setBusy(false);
     }

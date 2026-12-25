@@ -79,7 +79,7 @@ export function routeCourse(apiFetch: Mock, teachers: unknown[] = TEACHERS): voi
     slots: [SUN, MON, WED].map((at) => ({ starts_at: at, ends_at: at, conflicts: [] })),
   };
   apiFetch.mockImplementation((path: string) => {
-    if (path.includes('/change?subscriptionId=')) return Promise.resolve(VIEW);
+    if (/\/change(\?subscriptionId=.*)?$/.test(path)) return Promise.resolve(VIEW);
     if (path.endsWith('/course-teacher/teachers')) return Promise.resolve(teachers);
     if (path.includes('/booking/slots')) return Promise.resolve(slots);
     if (path.includes('/booking/weekly-slots')) return Promise.resolve(WEEKLY);

@@ -1,6 +1,18 @@
-import { OWNED_VALUE_GROUPS, SETTING_KEYS, VALUE_GROUPS, type SettingKey } from '@ab/settings';
+import {
+  isEditableValueKey,
+  OWNED_VALUE_GROUPS,
+  SETTING_KEYS,
+  VALUE_GROUP_IDS,
+  valueGroupKeys,
+  type OwnedValueGroupId,
+  type SettingKey,
+} from '@ab/settings';
 import { matchesSetting, matchesText } from '@/components/settings/search/settings-search';
 import { settingText } from '@/components/settings/search/setting-text';
+import {
+  groupLabel,
+  type ValuesGroupId,
+} from '@/features/platform/settings/values/lib/value-groups-view';
 import { groupsMatch, INTEGRATIONS_PAGE_GROUPS, LEGACY_LINE_GROUPS, SAFETY_GROUPS } from '@/features/platform/integrations/integration-places';
 import { linesMatch } from '@/features/messaging/messaging/lines/lines-match';
 import { catalogueMatch } from '@/features/messaging/notification-catalogue/catalogue-match';
@@ -23,41 +35,37 @@ export interface HubHit {
   settingKey?: SettingKey;
 }
 
-type GroupId = keyof typeof t.settingsHub.groups;
-
-const GROUP_OF = new Map<SettingKey, { group: GroupId; owned: boolean }>();
-for (const [group, keys] of Object.entries(VALUE_GROUPS)) {
-  for (const k of keys) GROUP_OF.set(k, { group: group as GroupId, owned: false });
+const GROUP_OF = new Map<SettingKey, ValuesGroupId>();
+for (const group of VALUE_GROUP_IDS) {
+  for (const k of valueGroupKeys(group)) GROUP_OF.set(k, group);
 }
 for (const [group, keys] of Object.entries(OWNED_VALUE_GROUPS)) {
-  for (const k of keys) GROUP_OF.set(k, { group: group as GroupId, owned: true });
+  for (const k of keys) GROUP_OF.set(k, group as OwnedValueGroupId);
 }
 
 const H = t.settingsHub;
 const VALUES = t.settingsValues.title;
 const COMMS = t.settingsPages.communications;
+/** The page's own word for a group stands in where the hub has none. */
+const HUB_WORDS: Partial<Record<ValuesGroupId, string>> = H.groups;
 
 /** Owned groups with a page of their own: their keys open that page (docs/77 §5). */
 const CRM_HIT = { where: t.crmSections.title, href: HUB_PATHS.crm };
 const OWN_PAGE: Partial<Record<string, { where: string; href: string }>> = {
   crm: CRM_HIT,
   crm_connections: CRM_HIT,
-  gender_rule: {
-    where: `${VALUES} › ${H.groups.schedule}`,
-    href: `${HUB_PATHS.values}?group=schedule`,
-  },
 };
 
-/** An editable key opens its group with the search; an owned key opens its read-only group. */
+/** An editable key opens its group with the search; every other key opens its group. */
 function settingHit(key: SettingKey, query: string): HubHit {
-  const place = GROUP_OF.get(key);
+  const group = GROUP_OF.get(key);
   const base = { id: `setting:${key}`, label: settingText(key).label, settingKey: key };
-  const page = place ? OWN_PAGE[place.group] : undefined;
+  const page = group ? OWN_PAGE[group] : undefined;
   if (page) return { ...base, ...page };
-  if (!place) return { ...base, where: VALUES, href: HUB_PATHS.values };
-  const where = `${VALUES} › ${H.groups[place.group]}`;
-  const params = new URLSearchParams({ group: place.group });
-  if (!place.owned) params.set('q', query.trim());
+  if (!group) return { ...base, where: VALUES, href: HUB_PATHS.values };
+  const where = `${VALUES} › ${HUB_WORDS[group] ?? groupLabel(group)}`;
+  const params = new URLSearchParams({ group });
+  if (isEditableValueKey(key)) params.set('q', query.trim());
   return { ...base, where, href: `${HUB_PATHS.values}?${params.toString()}` };
 }
 

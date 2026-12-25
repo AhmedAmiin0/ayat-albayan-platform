@@ -1,26 +1,25 @@
-import { QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { StudentProfileForm } from '@/features/people/students/profile/StudentProfileForm/StudentProfileForm';
 import { toProfileValues, toStudentPatch } from '@/features/people/students/profile/profile-form';
 import type { StudentProfile } from '@ab/shared';
+import { mockCall } from '@ab/testing/mock-call';
 
 // docs/30 §1, a docs/13 deviation.
 
 const api = vi.hoisted(() => ({ updateStudent: vi.fn() }));
-vi.mock('@/features/people/students/api', async (importOriginal) => {
-  const { studentKeys } = await import('@/features/people/keys');
-  return {
-    ...(await importOriginal<object>()),
-    ...api,
-    teachersForQuery: () =>
-      queryOptions({
-        queryKey: studentKeys.teacherOptions(),
-        queryFn: async () => [],
-      }),
-  };
-});
+vi.mock('@/features/people/students/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...api,
+}));
+const mockApi = mockCall();
+mockApi.answer('GET', '/students/teacher-options', []);
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const C = t.familyAuth.contactIsSelf;
 const STUDENT = {

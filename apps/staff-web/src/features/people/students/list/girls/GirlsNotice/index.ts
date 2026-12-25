@@ -1,0 +1,1 @@
+export { GirlsNotice } from './GirlsNotice';

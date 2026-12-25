@@ -1,26 +1,25 @@
 import { STUDENT_STATUSES } from '@ab/catalog';
-import { QueryClient, QueryClientProvider, queryOptions } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { StudentProfileForm } from '@/features/people/students/profile/StudentProfileForm/StudentProfileForm';
 import type { StudentProfile } from '@ab/shared';
+import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const TEACHER_ID = vi.hoisted(() => '11111111-1111-4111-8111-111111111111');
 const ABRAR = vi.hoisted(() => ({ id: TEACHER_ID, display_name_ar: 'أبرار', meeting_link: null }));
 const api = vi.hoisted(() => ({ updateStudent: vi.fn(), teachers: vi.fn() }));
-vi.mock('@/features/people/students/api', async (importOriginal) => {
-  const { studentKeys } = await import('@/features/people/keys');
-  return {
-    ...(await importOriginal<object>()),
-    ...api,
-    teachersForQuery: (child: object) =>
-      queryOptions({
-        queryKey: studentKeys.teachersFor(child),
-        queryFn: async () => api.teachers(child),
-      }),
-  };
-});
+vi.mock('@/features/people/students/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  updateStudent: api.updateStudent,
+}));
+const mockApi = mockCall();
+mockApi.onRead(byPath(async (path) => api.teachers(path)));
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const STUDENT = {
   id: 's1',
@@ -84,7 +83,7 @@ describe('StudentProfileForm (R-STU-05)', () => {
     api.teachers.mockResolvedValue([hers]);
     renderForm({ gender: 'female', teacher_id: TEACHER_ID });
     expect(await screen.findByRole('option', { name: `أبرار · ${t.genderRule.hers}` })).toBeTruthy();
-    expect(api.teachers).toHaveBeenCalledWith({ id: 's1' });
+    expect(api.teachers).toHaveBeenCalledWith('/students/teacher-options?studentId=s1');
     expect(screen.getByLabelText<HTMLSelectElement>(t.students.teacher).value).toBe(TEACHER_ID);
     expect(screen.getByText(`${t.genderRule.listNote} ${t.genderRule.hersNote}`)).toBeTruthy();
   });

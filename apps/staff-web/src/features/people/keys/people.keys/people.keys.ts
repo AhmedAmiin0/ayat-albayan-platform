@@ -20,8 +20,6 @@ export const studentKeys: StudentKeys = {
   list: (q) => [...students, 'list', q],
   statusCounts: (filters) => [...students, 'status-counts', filters],
   detail: (id) => [...students, id],
-  teacherOptions: () => [...students, 'teacher-options'],
-  teachersFor: (child) => [...students, 'teacher-options', child],
 };
 
 export const recordingKeys: RecordingKeys = {

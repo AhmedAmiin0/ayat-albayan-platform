@@ -1,5 +1,5 @@
 import { GENDERS, PROGRAMS, STUDENT_STATUSES } from '@ab/catalog';
-import { useForm } from '@tanstack/react-form';
+import { useForm, useSelector } from '@tanstack/react-form';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -46,7 +46,6 @@ interface StudentProfileFormProps {
 /** Editable student profile (R-STU-05), saved with PATCH /students/:id. */
 export function StudentProfileForm({ student, chatPhone }: StudentProfileFormProps) {
   const queryClient = useQueryClient();
-  const teachers = useTeacherChoices(student);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   // Pause and stop statuses lead to their dialogs; other statuses are set at once.
   const status = useStatusPick(student.id);
@@ -56,21 +55,13 @@ export function StudentProfileForm({ student, chatPhone }: StudentProfileFormPro
     if (picked) status.pick(picked, put);
     else put();
   };
-  const hints = { ...HINTS, status: status.hint, teacher_id: teachers.hint };
-
-  const selects: Record<SelectName, { value: string; label: string }[]> = {
-    gender: [{ value: '', label: '—' }, ...GENDERS.map((g) => ({ value: g, label: t.enums.gender[g] }))],
-    program: PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] })),
-    status: STUDENT_STATUSES.map((s) => ({ value: s, label: t.enums.studentStatus[s] })),
-    teacher_id: teachers.options,
-  };
-
   // The values the form loaded: only changed fields are sent, a changed status with expected_status.
   const base = useRef(toProfileValues(student));
   const form = useForm({
     defaultValues: toProfileValues(student),
     onSubmit: async ({ value }) => {
-      const r = await saveProfile({ student, values: value, base: base.current, queryClient });
+      const values = { ...value, teacher_id: teachers.sent(value.teacher_id) };
+      const r = await saveProfile({ student, values, base: base.current, queryClient });
       setMessage(r.message);
       if (r.saved) {
         base.current = r.saved;
@@ -82,6 +73,17 @@ export function StudentProfileForm({ student, chatPhone }: StudentProfileFormPro
       }
     },
   });
+  const teachers = useTeacherChoices(student, useSelector(form.store, (s) => s.values.gender));
+  const hints = { ...HINTS, status: status.hint, teacher_id: teachers.hint };
+
+  const selects: Record<SelectName, { value: string; label: string }[]> = {
+    gender: [{ value: '', label: '—' }, ...GENDERS.map((g) => ({ value: g, label: t.enums.gender[g] }))],
+    program: PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] })),
+    status: STUDENT_STATUSES.map((s) => ({ value: s, label: t.enums.studentStatus[s] })),
+    teacher_id: teachers.options,
+  };
+  const shown = (name: SelectName, value: string) =>
+    name === 'teacher_id' ? teachers.shown(value) : value;
   // An untouched form follows a refetched student (useForm resets it from the new defaults first).
   useEffect(() => {
     if (!form.state.isTouched) base.current = toProfileValues(student);
@@ -103,7 +105,7 @@ export function StudentProfileForm({ student, chatPhone }: StudentProfileFormPro
                 name === 'tz' ? (
                   <TimeZoneSelect {...p} value={field.state.value} onValue={(tz) => field.handleChange(tz)} />
                 ) : isSelect(name) ? (
-                  <Select {...p} value={field.state.value}
+                  <Select {...p} value={shown(name, field.state.value)}
                     onChange={(e) => pick(name, e.target.value, field.handleChange)}>
                     {selects[name].map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </Select>

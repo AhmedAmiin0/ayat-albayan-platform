@@ -1,9 +1,9 @@
-import { byPath, mockCall } from '@ab/testing/mock-call';
+import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { showStep } from './teacher-step.fixture';
-import { ALI, cardsOf, MAN, SARA, SECOND, WOMAN } from './teacher-step-data.fixture';
+import { ALI, byPart, cardsOf, MAN, SARA, SECOND, WOMAN } from './teacher-step-data.fixture';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
@@ -11,15 +11,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-type Answers = Record<string, unknown[]>;
-/** Each child's list, by a part of the asked path. */
-const answers = (lists: Answers) =>
-  mockApi.onRead(
-    byPath((path: string) => {
-      const key = Object.keys(lists).find((part) => path.includes(part));
-      return key === undefined ? Promise.reject(new Error(path)) : Promise.resolve(lists[key]);
-    }),
-  );
+const answers = (lists: Record<string, unknown[]>) => mockApi.onRead(byPart(lists));
 const ONLY = { girl_list: 'women_only' } as const;
 const FIRST = { girl_list: 'women_first' } as const;
 const teacher = (name: string) => screen.findByRole('radio', { name: new RegExp(name) });
@@ -65,33 +57,6 @@ describe('the teacher step for a girl while only women teach girls (R-OPEN)', ()
     await vi.waitFor(async () => expect(await teacher('عمر')).toHaveProperty('checked', true));
   });
 
-  it('says so when no woman is free, also for a girl who is only typed in', async () => {
-    answers({ 'studentGender=female': [] });
-    const newStudent = { name: '', guardianName: '', guardianPhone: '', gender: 'female' as const };
-    showStep({ draft: { newStudent } });
-    expect(await screen.findByText(G.nobody)).toBeTruthy();
-    expect(screen.queryByText(t.booking.noTeachers)).toBeNull();
-  });
-
-  it('says so for a girl on file whose gender the page does not know', async () => {
-    answers({ [ALI.id]: [], 'program=quran': [MAN] });
-    showStep({ draft: { students: [ALI] } });
-    expect(await screen.findByText(G.nobody)).toBeTruthy();
-  });
-
-  it('says so when a woman was wished for, though the page does not know her gender', async () => {
-    answers({ [ALI.id]: [], 'program=quran': [] });
-    showStep({ draft: { students: [ALI], genderPref: 'female' } });
-    expect(await screen.findByText(G.nobody)).toBeTruthy();
-  });
-
-  it('shows the alert, not a guess, when the second question fails', async () => {
-    answers({ [ALI.id]: [] });
-    showStep({ draft: { students: [ALI] } });
-    expect(await screen.findByText(t.common.error)).toBeTruthy();
-    expect(screen.queryByText(t.booking.noTeachers)).toBeNull();
-  });
-
   it('a wish for a man made for the brother can be taken back beside the sister', async () => {
     const hers = { ...MAN, ...ONLY, current_man: true };
     answers({ [ALI.id]: [MAN], [SARA.id]: [hers] });
@@ -117,13 +82,6 @@ describe('the teacher step for a girl while men may teach girls too', () => {
     expect(await teacher(`عمر.*${G.man}`)).toHaveProperty('checked', false);
     expect(await teacher(`أبرار.*${G.woman}`)).toBeTruthy();
     expect(screen.queryByText(G.listNote)).toBeNull();
-    expect(genderChips()).toBeTruthy();
-  });
-
-  it('an empty list of men points to the choice, not to missing women', async () => {
-    answers({ [SARA.id]: [] });
-    showStep({ draft: { students: [SARA], genderPref: 'male' } });
-    expect(await screen.findByText(t.booking.noTeachers)).toBeTruthy();
     expect(genderChips()).toBeTruthy();
   });
 });

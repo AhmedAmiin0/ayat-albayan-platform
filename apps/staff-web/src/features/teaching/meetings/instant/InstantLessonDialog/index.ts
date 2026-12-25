@@ -1,0 +1,1 @@
+export { InstantLessonDialog } from './InstantLessonDialog';

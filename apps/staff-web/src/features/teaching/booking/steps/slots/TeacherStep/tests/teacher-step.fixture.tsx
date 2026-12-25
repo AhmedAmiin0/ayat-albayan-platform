@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import { useState } from 'react';
 import { emptyDraft, type BookingDraft } from '@/features/teaching/booking/draft/draft';
 import type { BookHint } from '@/features/teaching/booking/hint';
+import { useListedDraft } from '@/features/teaching/booking/wizard-draft';
 import { TeacherStep } from '@/features/teaching/booking/steps/slots/TeacherStep';
 
 interface Shown {
@@ -15,9 +16,10 @@ export function showStep({ draft = {}, hint }: Shown) {
   const seen: { draft: BookingDraft } = { draft: { ...emptyDraft(), ...draft } };
   function Host() {
     const [value, setValue] = useState(seen.draft);
-    seen.draft = value;
+    const draft = useListedDraft(value);
+    seen.draft = draft;
     const patch = (change: Partial<BookingDraft>) => setValue((d) => ({ ...d, ...change }));
-    return <TeacherStep draft={value} hint={hint ?? null} onChange={patch} />;
+    return <TeacherStep draft={draft} hint={hint ?? null} onChange={patch} />;
   }
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(

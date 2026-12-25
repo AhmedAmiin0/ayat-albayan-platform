@@ -1,8 +1,8 @@
 import { bookAssignSchema, type AssignedAudience } from '@ab/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, teacherLabel } from '@ab/web-kit';
-import { teacherOptionsQuery } from '@/features/people/students';
+import { useTeachersFor } from '@/features/people/students';
 import { bookWrites } from '@/features/teaching/classroom/books-library/api';
 import { AUDIENCE_OPTIONS, startAudience, startTeachers } from './assign-dialog.helpers';
 import type { AssignDialogProps } from './AssignDialog.types';
@@ -11,7 +11,7 @@ const a = t.bookLibrary.assignDialog;
 
 /** All teachers, or the chosen ones (at least one, as the API's bookAssignSchema says). */
 export function useAssignDialog({ book, onClose }: AssignDialogProps) {
-  const teachers = useQuery(teacherOptionsQuery);
+  const teachers = useTeachersFor();
   const save = useMutation(bookWrites(useQueryClient()).assign);
   const [audience, setAudience] = useState<AssignedAudience>(startAudience(book));
   const [chosen, setChosen] = useState<string[]>(startTeachers(book));

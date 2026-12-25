@@ -9,7 +9,8 @@ import {
   studentKeys,
   teacherKeys,
 } from '@/features/people/keys';
-import { userKeys } from '@ab/client-core';
+import { teachersForQuery, userKeys } from '@ab/client-core';
+import { call } from '@ab/web-kit';
 
 const staleAfter = async (keys: readonly (readonly unknown[])[], root: readonly unknown[]) => {
   const client = new QueryClient();
@@ -54,8 +55,8 @@ describe('people keys', () => {
       studentKeys.list({ page: 1 }),
       studentKeys.statusCounts({}),
       studentKeys.detail('s1'),
-      studentKeys.teacherOptions(),
-      studentKeys.teachersFor({ studentId: 's1' }),
+      teachersForQuery(call).queryKey,
+      teachersForQuery(call, { id: 's1' }).queryKey,
     ];
     expect(await staleAfter(reads, studentKeys.all)).toEqual(reads);
   });

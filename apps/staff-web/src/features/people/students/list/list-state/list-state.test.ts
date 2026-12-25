@@ -23,4 +23,14 @@ describe('studentListState (UX-R2-21)', () => {
       emptyText: t.common.notFound,
     });
   });
+
+  it('an empty answer can have its own words; a failure and a first read keep theirs', () => {
+    const nobody = t.genderRule.noneWaiting;
+    const words = [
+      { data: { items: [] }, isError: false },
+      { data: undefined, isError: true },
+      { data: undefined, isError: false },
+    ].map((list) => studentListState(list, nobody).emptyText);
+    expect(words).toEqual([nobody, '', t.common.loading]);
+  });
 });

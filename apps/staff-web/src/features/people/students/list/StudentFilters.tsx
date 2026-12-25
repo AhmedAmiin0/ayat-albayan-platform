@@ -1,21 +1,23 @@
 import { STUDENT_PACKAGE_FILTERS, NO_TEACHER } from '@ab/shared';
 import { PROGRAMS } from '@ab/catalog';
 import { tzChoices, tzOptionLabel } from '@ab/time';
-import { useQuery } from '@tanstack/react-query';
 import type { FilterOption } from '@/components/data-table/data-table-features';
 import { SelectFilterField } from '@/components/table-toolbar/fields';
 import { tzCity, t, teacherLabel } from '@ab/web-kit';
-import { teacherOptionsQuery } from '@/features/people/students/api';
+import { useTeachersFor } from '@/features/people/students/use-teachers-for';
 import { selectedStatuses, setFilter, toggleStatus, type StudentsFilters } from './filters';
+import { WomanFilterField } from './girls/WomanFilterField';
 import { StatusChips } from './StatusChips';
 
 export interface StudentFiltersProps {
   value: StudentsFilters;
   onChange: (next: StudentsFilters) => void;
+  /** Offers the girls who need a woman teacher (R-OPEN-02). */
+  hasWoman?: boolean;
 }
 
 const s = t.students;
-type SelectKey = Exclude<keyof StudentsFilters, 'status'>;
+type SelectKey = Exclude<keyof StudentsFilters, 'status' | 'woman'>;
 
 /** Value '' means no filter. */
 export function studentFilterOptions(teachers: { id: string; display_name_ar: string; display_name_en?: string | null }[], tz = ''): Record<SelectKey, FilterOption[]> {
@@ -45,8 +47,8 @@ export const STUDENT_SELECT_LABELS: Record<SelectKey, string> = {
 };
 
 /** R-STU-01. */
-export function StudentFilters({ value, onChange }: StudentFiltersProps) {
-  const teachers = useQuery(teacherOptionsQuery);
+export function StudentFilters({ value, onChange, hasWoman = false }: StudentFiltersProps) {
+  const teachers = useTeachersFor();
   const options = studentFilterOptions(teachers.data ?? [], value.tz);
   const keys = Object.keys(STUDENT_SELECT_LABELS) as SelectKey[];
   return (
@@ -69,6 +71,7 @@ export function StudentFilters({ value, onChange }: StudentFiltersProps) {
           onChange={(v) => onChange(setFilter(value, key, v))}
         />
       ))}
+      {hasWoman && <WomanFilterField value={value} onChange={onChange} />}
     </>
   );
 }

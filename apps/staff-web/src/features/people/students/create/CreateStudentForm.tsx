@@ -16,6 +16,7 @@ import { ageError, EMPTY_STUDENT, phoneError, requiredError, type CreateStudentV
 import { AgeField, ContactIsSelfField, GenderField } from '@/features/people/students/profile/FactFields';
 import { ProgramField } from '@/features/people/students/profile/ProgramField';
 import { TeacherField } from '@/features/people/students/profile/TeacherField';
+import { useListedTeacher } from './use-listed-teacher';
 
 type CreateStudentFormProps = {
   onSubmit: (values: CreateStudentValues) => Promise<void>;
@@ -43,7 +44,11 @@ export function CreateStudentForm({
 }: CreateStudentFormProps) {
   const formId = useId();
   const defaultValues: CreateStudentValues = { ...EMPTY_STUDENT, ...initial };
-  const form = useForm({ defaultValues, onSubmit: ({ value }) => onSubmit(value) });
+  const listedTeacher = useListedTeacher();
+  const form = useForm({
+    defaultValues,
+    onSubmit: ({ value }) => onSubmit({ ...value, teacher_id: listedTeacher(value) }),
+  });
   const gender = useSelector(form.store, (s) => s.values.gender);
   const compact = initial !== undefined;
   const lockedPhone = Boolean(initial?.guardianPhone);

@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { STUDENT, TEACHER } from './instant.fixture';
-import { InstantLessonDialog } from './InstantLessonDialog';
+import { STUDENT, TEACHER } from '@/features/teaching/meetings/instant/instant.fixture';
+import { InstantLessonDialog } from '@/features/teaching/meetings/instant/InstantLessonDialog';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -29,13 +29,18 @@ const offer = (his: readonly object[], hers: Answer) =>
 const teacherField = () => screen.getByLabelText<HTMLSelectElement>(new RegExp(t.meetings.teacher));
 const add = async (name: string) =>
   fireEvent.click(await screen.findByRole('checkbox', { name: new RegExp(name) }));
+const teacherLists = () => mockApi.reads().filter(({ path }) => path.includes('/teachers'));
 const start = () => fireEvent.click(screen.getByRole('button', { name: t.meetings.start }));
 
-async function pickForAli(teacher: typeof TEACHER) {
+function search() {
   fireEvent.change(screen.getByRole('textbox', { name: t.common.search }), {
     target: { value: 'سهيلة' },
   });
   fireEvent.submit(screen.getByRole('search'));
+}
+
+async function pickForAli(teacher: typeof TEACHER) {
+  search();
   await add(ALI.name);
   await screen.findByRole('option', { name: teacher.display_name_ar });
   fireEvent.change(teacherField(), { target: { value: teacher.id } });
@@ -76,6 +81,37 @@ describe('«حلقة فورية» with a girl (R-OPEN)', () => {
     await vi.waitFor(() => expect(waiting).toHaveLength(1));
     waiting.forEach((answer) => answer([TEACHER]));
     await vi.waitFor(() => expect(teacherField().value).toBe(TEACHER.id));
+  });
+
+  it('a girl whose program only men teach: the field says that no woman is free', async () => {
+    offer([MAN], async () => []);
+    search();
+    await add(SARA.name);
+    expect(await screen.findByText(t.genderRule.nobody)).toBeTruthy();
+    expect(teacherField().options).toHaveLength(1);
+  });
+
+  it('a program nobody teaches at all is no matter of women', async () => {
+    offer([], async () => []);
+    search();
+    await add(SARA.name);
+    await vi.waitFor(() => expect(teacherLists()).toHaveLength(2));
+    await act(async () => undefined);
+    expect(screen.queryByText(t.genderRule.nobody)).toBeNull();
+  });
+
+  it('asks for anybody only over an empty list, and says nothing before it is answered', async () => {
+    const waiting: ((teachers: object[]) => void)[] = [];
+    mockApi.onRead(({ path }) => {
+      if (path.startsWith('/students')) return { items: [SARA], total: 1, page: 1, pageSize: 25 };
+      return path.includes(SARA.id) ? [] : new Promise((resolve) => waiting.push(resolve));
+    });
+    search();
+    await add(SARA.name);
+    await vi.waitFor(() => expect(waiting).toHaveLength(1));
+    expect(screen.queryByText(t.genderRule.nobody)).toBeNull();
+    waiting.forEach((answer) => answer([MAN]));
+    expect(await screen.findByText(t.genderRule.nobody)).toBeTruthy();
   });
 
   it('says why a man was refused for a girl', async () => {
