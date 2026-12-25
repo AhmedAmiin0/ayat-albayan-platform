@@ -2,7 +2,8 @@ import { Global, Injectable, Logger, Module } from '@nestjs/common';
 import { PackageEvents } from './package-events';
 import type { ScheduleChange, ScheduleChangeListener } from './schedule-change';
 
-export type { ScheduleChange } from './schedule-change';
+export type { LeaveLessonChange, ScheduleChange } from './schedule-change';
+export { isLeaveLessonChange } from './leave-lesson-change';
 export { PackageEvents } from './package-events';
 
 export type LessonsChangedListener = (lessonIds: readonly string[]) => Promise<void>;

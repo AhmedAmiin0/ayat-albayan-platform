@@ -17,6 +17,12 @@ interface Moved {
   /** Set for a stand-in at the same hour: the teacher who held the lesson until now. */
   standInFrom?: string;
 }
+/** «As usual»: a lesson inside days off stays with its teacher, who alone hears it. */
+interface Kept {
+  kind: 'lesson_kept';
+  lessonId: string;
+  timeOffId: string;
+}
 interface Pause {
   pauseId: string;
   studentId: string;
@@ -30,8 +36,12 @@ export type ScheduleChange =
    */
   | (Actor & Moved)
   | (Actor & { kind: 'lesson_cancelled'; lessonId: string })
+  | (Actor & Kept)
   /** The student's lessons the pause took (cancelled, or left in a group). */
   | (Actor & Pause & { kind: 'course_paused'; lessonIds: readonly string[] })
   | (Actor & Pause & { kind: 'course_resumed' });
+
+/** What a leave made of a lesson (docs/81 §5.7): nobody may read «moved» in it. */
+export type LeaveLessonChange = (Actor & Moved & { standInFrom: string }) | (Actor & Kept);
 
 export type ScheduleChangeListener = (change: ScheduleChange) => Promise<void>;

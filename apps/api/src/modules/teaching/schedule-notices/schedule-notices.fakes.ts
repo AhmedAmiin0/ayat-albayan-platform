@@ -10,6 +10,8 @@ import type { NoticeLessonRow, TakenLessonRow } from './notice.build';
 import { NoticeGate } from './notice.gate';
 import type { ScheduleNoticesRepo } from './schedule-notices.repo';
 import { NoticeDeps, ScheduleNotices } from './schedule-notices.service';
+import { StandInNotices } from './stand-in';
+import type { FirstTeacher } from './stand-in/stand-in.types';
 import type { Notice, NoticeGuardian, NoticeStudent, NoticeTeacher } from './notice.types';
 
 export const NOW = new Date('2026-11-01T06:00:00Z');
@@ -86,7 +88,8 @@ function policy(rows: Partial<NotificationRuleRow>[] = []): NotificationPolicy {
 export function harness(o: { rows?: Partial<NotificationRuleRow>[]; approved?: boolean } = {}) {
   const seen = new Set<string>();
   const repo = {
-    lesson: vi.fn(async () => lessonRow()),
+    lesson: vi.fn(async (): Promise<NoticeLessonRow | null> => lessonRow()),
+    teacher: vi.fn(async (): Promise<FirstTeacher | null> => null),
     student: vi.fn(async () => student()),
     lessons: vi.fn(async (): Promise<TakenLessonRow[]> => []),
     pauseRules: vi.fn(async () => ['R1']),
@@ -107,6 +110,9 @@ export function harness(o: { rows?: Partial<NotificationRuleRow>[]; approved?: b
   const events = new LessonEvents();
   const notices = new ScheduleNotices(repo as unknown as ScheduleNoticesRepo, deps, events);
   notices.onModuleInit();
+  const reads = repo as unknown as ScheduleNoticesRepo;
+  const standIns = new StandInNotices(reads, push as unknown as PushService, events);
+  standIns.onModuleInit();
   const queued = () => repo.queue.mock.calls.flatMap(([rows]) => rows.map((r) => r.dedup_key));
-  return { repo, push, sender, events, notices, queued };
+  return { repo, push, sender, events, notices, standIns, queued };
 }

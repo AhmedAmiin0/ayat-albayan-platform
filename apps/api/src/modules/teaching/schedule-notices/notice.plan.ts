@@ -55,6 +55,12 @@ export function families(students: readonly NoticeStudent[]): Family[] {
   return [...byGuardian.values()];
 }
 
+/** The guardian and their students; an adult who is their own guardian shares the profile: once. */
+export const readersOf = ({ guardian, students }: Family) => [
+  guardian,
+  ...students.filter((s) => s.profile_id !== guardian.profile_id),
+];
+
 /** One profile's bell / push; none for the person who made the change or a profile-less one. */
 function push(notice: Notice, to: PushTo): PushTarget | null {
   if (!to.profileId || to.profileId === notice.actorId) return null;
@@ -113,14 +119,13 @@ function teacherParts(notice: Notice, now: Date, plan: NoticePlan): void {
 /** Each family: one WhatsApp to the guardian naming their students (see familyWhatsApp); bells. */
 function familyParts(notice: Notice, now: Date, plan: NoticePlan): void {
   const at = notice.at;
-  for (const { guardian, students } of families(notice.students)) {
+  for (const family of families(notice.students)) {
+    const { guardian, students } = family;
     const names = namesOf(students);
     const template = noticeTemplate(notice, { name: guardian.name, tz: guardian.tz, names, at });
     const to = { phone: guardian.phone_e164, to: `g:${guardian.id}`, guardianId: guardian.id };
     if (notice.familyWhatsApp) add(plan, { row: message(notice, { ...to, template }, now) });
-    // An adult student who is their own guardian shares the profile: one bell.
-    const own = students.filter((s) => s.profile_id !== guardian.profile_id);
-    for (const p of [guardian, ...own]) {
+    for (const p of readersOf(family)) {
       add(plan, { bell: push(notice, { profileId: p.profile_id, tz: p.tz, names, at }) });
     }
   }

@@ -8,9 +8,10 @@ import {
 } from '@/modules/messaging/reminders';
 import type { NoticeLessonRow, TakenLessonRow } from './notice.build';
 import type { NoticeKey, NoticeStudent } from './notice.types';
+import type { FirstTeacher } from './stand-in/stand-in.types';
 
 const LESSON_SELECT =
-  'id, starts_at, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students(student:students(id, name, tz, profile_id, guardian:guardians(id, name, phone_e164, tz, profile_id)))' as const;
+  'id, starts_at, stand_in_for, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students(student:students(id, name, tz, profile_id, guardian:guardians(id, name, phone_e164, tz, profile_id)))' as const;
 const TAKEN_SELECT =
   'id, starts_at, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at))' as const;
 const NEXT_SELECT =
@@ -38,6 +39,11 @@ export class ScheduleNoticesRepo {
       .eq('id', id)
       .maybeSingle());
     return data;
+  }
+
+  async teacher(id: string): Promise<FirstTeacher | null> {
+    const found = this.db.from('teachers').select('profile_id, tz').eq('id', id);
+    return maybe(await found.maybeSingle());
   }
 
   async student(id: string): Promise<NoticeStudent | null> {

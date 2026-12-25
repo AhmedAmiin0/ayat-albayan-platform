@@ -11,6 +11,12 @@ export interface Moving {
   standIn?: boolean;
 }
 
+/** Who holds the new lesson: the link it opens, and a name when that is another teacher. */
+export interface Holder {
+  meeting_link: string | null;
+  display_name_ar?: string;
+}
+
 export interface RescheduleOneInput extends Moving {
   lessonId: string;
 }
