@@ -51,6 +51,10 @@ describe('what a dropped call means', () => {
     expect(await endOf('NETWORK_ERROR', says(refusal(409, 'room_moved')))).toBe('moved');
   });
 
+  it('is an entry that ran out when the pass did', async () => {
+    expect(await endOf(undefined, says(refusal(401, 'pass_invalid')))).toBe('expired');
+  });
+
   it('does not wait for an answer that never comes', async () => {
     vi.useFakeTimers();
     const end = endOf('NETWORK_ERROR', () => new Promise(() => undefined));

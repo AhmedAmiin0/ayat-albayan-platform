@@ -38,6 +38,12 @@ describe('closingOf', () => {
     expect(closingSpec('moved', 'family')).toBe(CLOSINGS.moved);
   });
 
+  it('tells a person whose entry ran out why the call stopped, and lets them join again', () => {
+    expect(closingOf({ ...base, status: 'expired' })).toBe('expired');
+    const { title, rejoin } = closingSpec('expired', 'staff');
+    expect([title, rejoin]).toEqual([t.classroom.error.pass_invalid, true]);
+  });
+
   it('offers a rejoin only where one can work', () => {
     expect(CLOSINGS.left.rejoin && CLOSINGS.closed.rejoin && CLOSINGS.failed.rejoin).toBe(true);
     const none = [CLOSINGS.final, CLOSINGS.removed, CLOSINGS.duplicate].map((x) => x.rejoin);

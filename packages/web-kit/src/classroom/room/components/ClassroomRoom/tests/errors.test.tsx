@@ -1,6 +1,7 @@
 import type { RoomJoinResult } from '@ab/schedule';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { ApiError } from '@ab/web-kit/lib/http/api';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom/ClassroomRoom';
 import { fakeClient, tile, type FakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
@@ -32,6 +33,14 @@ describe('ClassroomRoom errors', () => {
     render(<ClassroomRoom join={JOIN} make={() => c} />);
     fireEvent.click(screen.getByRole('button', { name: t.classroom.shareOn }));
     expect(await screen.findByText(t.classroom.error.share_failed)).toBeTruthy();
+  });
+
+  it('a refused screen share gives the api’s reason', async () => {
+    const c = fakeClient({ tiles: [tile({ key: 'me', isLocal: true })] });
+    c.setShare.mockRejectedValue(new ApiError(403, { code: 'share_not_allowed' }));
+    render(<ClassroomRoom join={JOIN} make={() => c} />);
+    fireEvent.click(screen.getByRole('button', { name: t.classroom.shareOn }));
+    expect(await screen.findByText(t.classroom.error.share_not_allowed)).toBeTruthy();
   });
 
   it('a connect failure, after its automatic retry, closes the room with a retry', async () => {

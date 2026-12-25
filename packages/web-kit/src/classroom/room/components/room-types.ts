@@ -14,7 +14,8 @@ export type RoomStatus =
   | 'closed'
   | 'duplicate'
   | 'removed'
-  | 'moved';
+  | 'moved'
+  | 'expired';
 
 /** One square of the grid: a person's camera, or a screen they share. */
 export interface TileView {

@@ -29,6 +29,12 @@ export function mediaErrorText(device: MediaDevice | 'share', error: unknown): s
   return t.classroom.error.device_missing;
 }
 
+/** The words for a mic, camera or share that did not start: the api's refusal, else the device's. */
+export function controlErrorText(control: MediaDevice | 'share', error: unknown): string {
+  const refused = classroomErrorKey(apiErrorCode(error)) !== 'unknown';
+  return refused ? classroomErrorText(error) : mediaErrorText(control, error);
+}
+
 /** The `opens_at` of a 403 join_not_open_yet, if the body carries one. */
 export function opensAtOf(error: unknown): string | null {
   const body = (error as { body?: { opens_at?: unknown } | null }).body;

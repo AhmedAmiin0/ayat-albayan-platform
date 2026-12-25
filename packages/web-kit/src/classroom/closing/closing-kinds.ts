@@ -17,6 +17,7 @@ export type ClosingKind =
   | 'final'
   | 'removed'
   | 'duplicate'
+  | 'expired'
   | 'failed';
 
 export interface ClosingSpec {
@@ -37,6 +38,7 @@ export const CLOSINGS: Readonly<Record<ClosingKind, ClosingSpec>> = {
   final: { icon: 'check', title: t.classroom.closedHint, body: t.roomFlow.ended.body, rejoin: false, presence: false },
   removed: { icon: 'x', title: t.classroom.error.removed_from_room, body: null, rejoin: false, presence: false },
   duplicate: { icon: 'x', title: t.classroom.error.duplicate, body: null, rejoin: false, presence: false },
+  expired: { icon: 'clock', title: t.classroom.error.pass_invalid, body: null, rejoin: true, presence: false },
   failed: { icon: 'x', title: t.classroom.error.connect_failed, body: null, rejoin: true, presence: false },
 };
 
@@ -56,6 +58,7 @@ const BY_STATUS: Readonly<Partial<Record<RoomStatus, ClosingKind>>> = {
   moved: 'moved',
   closed: 'closed',
   duplicate: 'duplicate',
+  expired: 'expired',
   removed: 'removed',
 };
 

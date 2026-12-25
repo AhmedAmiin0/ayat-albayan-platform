@@ -1,6 +1,6 @@
 import { chatOpen, dropsChat, type RoomJoinResult } from '@ab/schedule';
 import { useCallback, useRef } from 'react';
-import { mediaErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
+import { controlErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
 import type {
   DataPacketIn,
   DataSendOptions,
@@ -51,7 +51,7 @@ export function useRoom(
       const c = client.current;
       if (!c) return;
       setNotes([]);
-      job(c).catch((error: unknown) => setNotes([mediaErrorText(source, error)]));
+      job(c).catch((error: unknown) => setNotes([controlErrorText(source, error)]));
     },
     [client, setNotes],
   );

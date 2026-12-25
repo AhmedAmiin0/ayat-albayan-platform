@@ -130,7 +130,7 @@ inside before they leave, and tells a seat that never connected. A shared screen
 6. If the web server sends a Content-Security-Policy with the staff or family site (its settings
    are not in this repo, docs/51), `connect-src` must allow `https:` and `wss:` to `*.agora.io` and
    `*.sd-rtn.com` on any port. A page that is not allowed joins nothing.
-7. In «القيم» → «خادم الحلقات» choose Agora, and hold one test lesson between two computers.
+7. In «القيم» → «خادم الحلقات» choose «Agora أولًا», and hold one test lesson between two computers.
 
 ## 7. Not proven without an account
 

@@ -5309,9 +5309,9 @@
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number.",
       "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved.",
-      "classroomServer": "Which server each new lesson or meeting opens on. «Automatic» uses LiveKit Cloud up to its monthly hour limit, then the academy's own server. «Always LiveKit Cloud» ignores the limit: once the free plan is spent, nobody can enter. «Agora» is for people who join from the website, up to its own hour limit; everything else opens as in «Automatic». When someone joins a lesson on Agora from the phone app, the lesson moves to LiveKit: the people in it drop for a moment and come back by themselves. In any other case a lesson with people in it never moves. A service whose keys are not saved in «Integrations» is never used.",
-      "classroomCloudHours": "Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan ends at about 83 hours, so the default of 82 leaves about 80 participant minutes: less than one 45-minute lesson for two. After that nobody can enter a lesson on LiveKit Cloud, so someone who drops cannot come back until everyone has left it. Take about 1.5 hours off the limit for each lesson that usually runs at the same time. Only used with «Automatic» and «Agora»; 0 means never use LiveKit Cloud.",
-      "classroomAgoraHours": "Hours of all participants on Agora added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour, and a shared screen counts as one more participant. With cameras on, the free plan ends at about 41 hours, and Agora then suspends the service. Lessons running when the limit is reached finish on Agora, so lower the limit if many lessons run at the same time. Only used with «Agora»; 0 means never use it."
+      "classroomServer": "Which server each new lesson or meeting opens on. «Automatic»: LiveKit Cloud up to its monthly hour limit, then the academy's own server. «Always LiveKit Cloud»: no limit, so once the free plan is spent nobody can enter until you change this setting. «Agora first»: for people who join from the website, up to its hour limit, then as in «Automatic». The phone app does not work with Agora: when someone joins from it, the lesson moves to LiveKit, and the people in it drop for a moment and come back by themselves. A service is not used until all its keys are saved in «Integrations».",
+      "classroomCloudHours": "Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan ends at about 83 hours, so the default of 82 leaves about 80 participant minutes: less than one 45-minute lesson for two. After that nobody can enter a lesson on LiveKit Cloud, so someone who drops cannot come back until everyone has left it. Take about 1.5 hours off the limit for each lesson that usually runs at the same time. Only used with «Automatic» and «Agora first»; 0 means never use LiveKit Cloud.",
+      "classroomAgoraHours": "Hours of all participants on Agora added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour, and a shared screen counts as one more participant. With cameras on, the free plan ends at about 41 hours, and Agora then suspends the service. At the limit new lessons open as in «Automatic», and running ones finish on Agora, so take about 1.5 hours off the limit for each lesson that usually runs at the same time. Only used with «Agora first»; 0 means never use it."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -5377,7 +5377,7 @@
     "classroomServerLocal": "Academy server",
     "classroomCloudHours": "LiveKit Cloud hour limit per month",
     "classroomAgoraHours": "Agora hour limit per month",
-    "classroomServerAgora": "Agora"
+    "classroomServerAgora": "Agora first"
   },
   "language": {
     "label": "Language",
@@ -5886,7 +5886,7 @@
       "lesson_not_live": "The lesson cannot be ended now: its time has not started and nobody is in the room",
       "end_not_open_yet": "You can end the lesson for everyone only in its last minutes. To leave on your own, use the leave button.",
       "reopen_closed": "The lesson time is over, so it cannot be reopened",
-      "pass_invalid": "Your entry to the room has expired, join again",
+      "pass_invalid": "Your entry to the lesson has expired, join again",
       "room_moved": "The room moved to another server, join again to be with the others",
       "share_not_allowed": "You cannot share your screen now; ask the teacher to allow it",
       "link_expired": "This link has expired",
@@ -6007,6 +6007,7 @@
       },
       "notConfigured": "Recording is not enabled on the server",
       "notConfiguredHint": "Sessions are not recorded until an administrator sets up recording (RECORDING_S3_* and LiveKit Egress).",
+      "onAgora": "This lesson is on Agora, where lessons are not recorded.",
       "emptyMeeting": "No recordings for this meeting yet"
     },
     "openNow": "Open the room now",
@@ -7837,7 +7838,7 @@
       },
       "AGORA_APP_ID": {
         "label": "App ID",
-        "hint": "From the project page at console.agora.io: 32 letters and digits. Create the project in secured mode (App ID with a certificate) and turn on Co-host authentication in it: without it Agora does not enforce what each person may do."
+        "hint": "From the project page at console.agora.io: 32 letters and digits. Create the project in secured mode (App ID with a certificate) and turn on Co-host authentication in it: without it Agora does not enforce what each person may do. Agora is not used until all five fields are saved."
       },
       "AGORA_APP_CERTIFICATE": {
         "label": "App Certificate",
@@ -7849,11 +7850,11 @@
       },
       "AGORA_CUSTOMER_SECRET": {
         "label": "Customer Secret",
-        "hint": "Can be downloaded once, from the same page, after the customer ID is created."
+        "hint": "Can be downloaded once, from the same page, after the customer ID is created. If it is lost, create a new customer ID."
       },
       "AGORA_WEBHOOK_SECRET": {
         "label": "Notifications secret",
-        "hint": "In the project’s Notifications, add <API address>/agora/webhook for the RTC channel events 101 to 108, then copy the secret it shows. Without the notifications no hours are counted and nobody shows as inside a lesson, so new lessons open on LiveKit."
+        "hint": "In the project’s Notifications, add <API address>/agora/webhook for the RTC channel events 101 to 108, then copy the secret it shows. Without the notifications no hours are counted and nobody shows as inside a lesson, so new lessons open on LiveKit. Save all five fields here before running the health check in Agora: until then the server refuses its calls."
       }
     },
     "developer": "For developers",

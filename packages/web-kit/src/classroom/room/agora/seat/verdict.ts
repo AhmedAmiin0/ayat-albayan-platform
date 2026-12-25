@@ -24,9 +24,13 @@ export const verdictOf = (error: unknown): RoomStatus | null =>
 export const isRefusal = (error: unknown): boolean =>
   statusOf(error) >= 400 && statusOf(error) < 500 && statusOf(error) !== TOO_MANY;
 
+/** An expired pass gets no new token, but does not end a call whose token still holds. */
+const verdictOnceOut = (error: unknown): RoomStatus | null =>
+  apiErrorCode(error) === 'pass_invalid' ? 'expired' : verdictOf(error);
+
 /** Asks a seat route only for its refusal; null when it has none, or does not answer. */
 export const askVerdict = (ask: () => Promise<unknown>): Promise<RoomStatus | null> =>
-  inTime(ask(), ASK_MS).then(() => null, verdictOf);
+  inTime(ask(), ASK_MS).then(() => null, verdictOnceOut);
 
 /** Reasons that need no question: the seat itself was banned, or taken by another page. */
 const BY_REASON: ReadonlyMap<string, RoomStatus> = new Map([

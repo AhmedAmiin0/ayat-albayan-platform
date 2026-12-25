@@ -1,4 +1,4 @@
-import type { JoinRole } from '@ab/schedule';
+import type { JoinRole, RoomJoinResult } from '@ab/schedule';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -15,14 +15,17 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const R = t.classroom.recordings;
 
-function open(role: JoinRole, opts: { room?: string; recording?: 'on' | 'off' } = {}) {
+type Over = Partial<Pick<RoomJoinResult, 'room' | 'recording' | 'agora'>>;
+
+function open(role: JoinRole, opts: Over = {}) {
   const c = fakeClient({ tiles: [tile({ key: 'me', isLocal: true, role })] });
   const join = {
     url: 'wss://lk.test',
     token: 'tok',
     room: opts.room ?? 'lesson-L1',
     role,
-    recording: opts.recording ?? 'on',
+    recording: opts.recording ?? ('on' as const),
+    ...(opts.agora && { agora: opts.agora }),
   };
   render(
     <QueryClientProvider
@@ -41,6 +44,13 @@ describe('every room is recorded', () => {
 
   it('no warning while recording works, nor for a teacher', () => {
     open('admin');
+    expect(screen.queryByText(R.notConfigured)).toBeNull();
+  });
+
+  it('on Agora the admin reads that nothing is recorded there: no setting would change it', () => {
+    const agora = { app_id: 'app-1', uid: 1, identity: 'admin-1', pass: 'pass-1' };
+    open('admin', { recording: 'off', agora });
+    expect(screen.getByRole('note').textContent).toBe(R.onAgora);
     expect(screen.queryByText(R.notConfigured)).toBeNull();
   });
 

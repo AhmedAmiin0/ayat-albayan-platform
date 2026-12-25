@@ -6,11 +6,11 @@ import { InAppNotice } from '@ab/web-kit/classroom/flow/InAppNotice';
 import { ReconnectStrip } from '@ab/web-kit/classroom/flow/ReconnectStrip';
 import type { RoomKit } from '@ab/web-kit/classroom/flow/room-kit';
 import { RoomTopBar } from '@ab/web-kit/classroom/flow/RoomTopBar';
-import { RecordingOffAlert } from '@ab/web-kit/classroom/recordings/RecordingsPanel';
 import { ShareRequestsPanel } from '@ab/web-kit/classroom/share/ShareRequestsPanel';
 import type { ShareRequests } from '@ab/web-kit/classroom/share/use-share-requests';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { RoomHeader } from '@ab/web-kit/classroom/room/components/RoomHeader';
+import { RecordingNote } from './RecordingNote';
 
 interface Props {
   room: RoomController;
@@ -45,7 +45,7 @@ export function RoomTop({ room, join, kit, share, onPeople }: Props) {
           {...kit.inApp}
         />
       )}
-      {join.role === 'admin' && join.recording === 'off' && <RecordingOffAlert />}
+      {join.role === 'admin' && <RecordingNote join={join} />}
       {trialNote && <p role="note" className="text-xs text-ink-2">{t.classroom.chatClosedTrial}</p>}
       {room.notes.map((n) => (
         <FormAlert key={n}>{n}</FormAlert>
