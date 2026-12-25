@@ -23,9 +23,9 @@ export class ArchiveReadsRepo {
   }
 
   /**
-   * When the last archive with staff papers began that is not `done`: what it holds is written down
-   * nowhere, because drive_backup_objects gets its rows with a confirmed part. However it ended, its
-   * file may be on Drive: the answer that said so may have been lost.
+   * When the last archive with staff papers began that is not `done`: what it holds is written
+   * down nowhere, because drive_backup_objects gets its rows with a confirmed part. However it
+   * ended, its file may be on Drive: the answer that said so may have been lost.
    */
   async lastUnconfirmed(): Promise<string | null> {
     const { data, error } = await this.db

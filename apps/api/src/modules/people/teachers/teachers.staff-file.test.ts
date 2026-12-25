@@ -30,7 +30,6 @@ describe('another number for a teacher with a staff file', () => {
   let isPartOn: boolean;
   let fake: ReturnType<typeof fakeDb>;
   const settings = {
-    ...fakeSettings(),
     all: () => fakeSettings({ hr_enabled: true, hr_staff_file_enabled: isPartOn }).all(),
   };
   const teacher = (profile_id: string | null) =>
