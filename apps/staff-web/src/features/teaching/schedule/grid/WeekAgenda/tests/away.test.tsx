@@ -73,6 +73,13 @@ describe('a teacher on leave in the week of a phone (docs/81 §5.11)', () => {
     expect(day.getByRole('button')).toBeTruthy();
   });
 
+  it('stands beside a late lesson that is on the next day for the reader, as its own day', () => {
+    const cairoDay = { starts_at: '2027-01-16T22:00:00.000Z', ends_at: '2027-01-17T22:00:00.000Z' };
+    const late = lesson({ starts_at: '2027-01-17T21:15:00.000Z', teacher: FATMA });
+    show({ teachers: [away(cairoDay)], lessons: [late] });
+    expect(dayText(/18 يناير/)).toMatch(new RegExp(`${AWAY} · الأحد، 17 يناير`));
+  });
+
   it('a leave of a part of the day says from when to when', () => {
     show({
       teachers: [
