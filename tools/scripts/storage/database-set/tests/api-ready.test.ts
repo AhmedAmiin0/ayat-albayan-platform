@@ -4,11 +4,12 @@ import { runSet } from '../testing/run-set.ts';
 
 const SCRIPT = '../../tools/scripts/storage/database-set/api-ready.sh';
 
-// An api that is up until it is told to stop, and what it answers with the settings it got.
+// An api that is up until it is told to stop, and what it answers with the settings it got. It is
+// up only when it can be stopped: `started` comes last.
 const NODE = `echo "rows=$SUPABASE_ROWS_URL key=$SUPABASE_SECRET_KEY old=$SUPABASE_URL,$SUPABASE_SERVICE_ROLE_KEY role=$APP_ROLE" >> "$TRIAL/calls"
-echo "$SUPABASE_ROWS_URL $SUPABASE_SECRET_KEY" > "$TRIAL/started"
 echo 'a word of the api'
 trap 'rm "$TRIAL/started"; echo stopped >> "$TRIAL/calls"; exit 0' TERM
+echo "$SUPABASE_ROWS_URL $SUPABASE_SECRET_KEY" > "$TRIAL/started"
 while :; do read -t 0.1 _ <> "$TRIAL/wait" || true; done`;
 const CURL = `case "$*" in
   */health) [ -f "$TRIAL/started" ] && [ "$NEVER_UP" != yes ] && printf 200 || printf 000 ;;
