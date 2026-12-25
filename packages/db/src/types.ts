@@ -8008,6 +8008,21 @@ export type Database = {
         };
       };
       integration_secret_clear: { Args: { p_key: string }; Returns: boolean };
+      keep_lesson_in_leave: {
+        Args: { p_actor: string; p_lesson: string; p_time_off: string };
+        Returns: string;
+      };
+      leaves_with_open_lessons: {
+        Args: { p_time_off?: string };
+        Returns: {
+          time_off_id: string;
+          teacher_id: string;
+          starts_at: string;
+          ends_at: string;
+          lesson_ids: string[];
+          next_at: string;
+        }[];
+      };
       pick_trial_date: { Args: { p: Json }; Returns: Json };
       short_link_record_visit: {
         Args: {
@@ -8029,6 +8044,10 @@ export type Database = {
           name: string;
           updated_at: string;
         }[];
+      };
+      taught_teachers: {
+        Args: { p_students: string[] };
+        Returns: { student_id: string; teacher_ids: string[] }[];
       };
       teacher_confirm_lesson: {
         Args: { p_actor: string; p_lesson: string; p_teacher: string };
@@ -8246,25 +8265,6 @@ export type Database = {
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
       staff_leader_of: { Args: { member: string }; Returns: string | null };
-      leaves_with_open_lessons: {
-        Args: { p_time_off?: string };
-        Returns: {
-          time_off_id: string;
-          teacher_id: string;
-          starts_at: string;
-          ends_at: string;
-          lesson_ids: string[];
-          next_at: string;
-        }[];
-      };
-      keep_lesson_in_leave: {
-        Args: { p_actor: string; p_lesson: string; p_time_off: string };
-        Returns: string;
-      };
-      taught_teachers: {
-        Args: { p_students: string[] };
-        Returns: { student_id: string; teacher_ids: string[] }[];
-      };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };
