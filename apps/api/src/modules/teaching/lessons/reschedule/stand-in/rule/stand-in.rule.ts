@@ -2,13 +2,13 @@ import { isOpenLesson, standInRefusal, type StandInPick } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
 import { HrPartGate } from '@/modules/platform/hr-gate';
-import { type Teacher, TeachersRepo } from '@/modules/people/teachers';
 import {
   type AskedLesson,
   AskedLessonsRepo,
 } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
+import { StandInTeachersRepo } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
 
-type Picked = Pick<Teacher, 'id' | 'gender' | 'status'>;
+type Picked = StandInPick['teacher'];
 
 interface StandInAsk {
   lessonId: string;
@@ -36,7 +36,7 @@ export class StandInRule {
   constructor(
     private readonly gate: HrPartGate,
     private readonly lessons: AskedLessonsRepo,
-    private readonly teachers: TeachersRepo,
+    private readonly teachers: StandInTeachersRepo,
   ) {}
 
   async check(ask: StandInAsk, now = new Date()): Promise<boolean> {
@@ -50,7 +50,7 @@ export class StandInRule {
     if (teacherId === undefined || !(await this.gate.on('leave_lessons'))) return null;
     const [lesson, teacher] = await Promise.all([
       this.lessons.one(lessonId),
-      this.teachers.get(teacherId),
+      this.teachers.picked(teacherId),
     ]);
     return lesson && teacher && isHandOver(lesson, teacher) ? pickOf(lesson, teacher) : null;
   }

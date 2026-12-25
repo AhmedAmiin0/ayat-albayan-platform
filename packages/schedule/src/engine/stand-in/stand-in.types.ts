@@ -73,7 +73,7 @@ export interface StandInPick {
     starts_at: Date;
     /** The family asked for another time and has no answer yet. */
     has_open_request: boolean;
-    students: readonly Pick<StandInStudent, 'gender'>[];
+    students: readonly Pick<StandInStudent, 'gender' | 'is_test'>[];
   };
-  teacher: Pick<StandInTeacher, 'id' | 'gender' | 'status'>;
+  teacher: Pick<StandInTeacher, 'id' | 'gender' | 'status' | 'is_test'>;
 }

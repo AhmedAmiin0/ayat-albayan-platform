@@ -1,8 +1,10 @@
+import type { Gender } from '@ab/catalog';
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LESSON_ID, lessonRow, OTHER_TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { AskedLessonsRepo } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 import { askedLesson } from '@/modules/teaching/lessons/reschedule/stand-in/asked/asked-lesson.mapper';
+import { StandInTeachersRepo } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
 import { aLessonRow } from '@/modules/teaching/lessons/reschedule/stand-in/tests/asked-lesson.builder';
 import { LeaveDecisionsRepo } from '@/modules/teaching/lessons/store/leave-decision';
 import { lessonsApp } from '@/modules/teaching/lessons/test-app';
@@ -22,6 +24,10 @@ const DECISIONS = [
 let h: Awaited<ReturnType<typeof lessonsApp>>;
 const send = (route: string, body: object) =>
   h.call({ method: 'POST', url: `/lessons/${LESSON_ID}/${route}`, body });
+const picked = (gender: Gender) =>
+  vi
+    .spyOn(h.app.get(StandInTeachersRepo, { strict: false }), 'picked')
+    .mockResolvedValue({ id: OTHER_TEACHER_ID, gender, status: 'active', is_test: false });
 const waits = (answer: boolean) =>
   vi.spyOn(h.app.get(LeaveDecisionsRepo, { strict: false }), 'waits').mockResolvedValue(answer);
 
@@ -34,8 +40,8 @@ describe('a decision sent from the page of a leave (docs/81 §5.3)', () => {
     h.reset();
     vi.useFakeTimers({ now: new Date('2026-10-02T10:00:00Z'), toFake: ['Date'] });
     h.settings.all.mockResolvedValue(PART_ON);
-    const picked = { id: OTHER_TEACHER_ID, gender: 'female', status: 'active', meeting_link: null };
-    h.teachers.get.mockResolvedValue(picked);
+    h.teachers.get.mockResolvedValue({ id: OTHER_TEACHER_ID, meeting_link: null });
+    picked('female');
     const asked = vi.spyOn(h.app.get(AskedLessonsRepo, { strict: false }), 'one');
     asked.mockResolvedValue(askedLesson(aLessonRow().build()));
   });
@@ -63,7 +69,7 @@ describe('a decision sent from the page of a leave (docs/81 §5.3)', () => {
     waits(false);
     h.lessons.get.mockResolvedValue(lessonRow({ status: 'rescheduled' }));
     expect((await send('cancel', DECISIONS[2][2])).json().code).toBe('leave_decided');
-    h.teachers.get.mockResolvedValue({ id: OTHER_TEACHER_ID, gender: 'male', status: 'active' });
+    picked('male');
     expect((await send('reschedule', STAND_IN)).json().code).toBe('leave_decided');
   });
 
