@@ -1,6 +1,6 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t, isolate } from '@ab/mobile-kit';
-import { renderWithQuery } from '@/test/query';
+import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 import { ActivityScreen } from './ActivityScreen';
 import { activityRow } from '@/ops/shared/fixtures';
 import { mockCall } from '@ab/testing/mock-call';
@@ -109,4 +109,20 @@ test('403 or offline with nothing loaded: the error state', async () => {
   mockApi.onRead(() => Promise.reject(new Error('offline')));
   await renderWithQuery(<ActivityScreen />);
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
+});
+
+const staffItems = () =>
+  [t.activity.entities.staff, t.activity.entities.departments, t.activity.entities.hr].filter(
+    (name) => screen.queryByRole('tab', { name }) !== null,
+  );
+
+test('the items of the staff file are offered only while it is on (docs/81 §1)', async () => {
+  const client = createTestQueryClient();
+  await renderWithQuery(<ActivityScreen />, client);
+  await screen.findByText(t.activity.actions.expenses.create);
+  expect(staffItems()).toEqual([]);
+  await act(async () =>
+    seedPublicConfig(client, { hr_enabled: true, hr_staff_file_enabled: true }),
+  );
+  await waitFor(() => expect(staffItems()).toHaveLength(3));
 });

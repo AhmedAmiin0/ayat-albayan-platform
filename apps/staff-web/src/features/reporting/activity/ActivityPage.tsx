@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
 import { Cartouche, EmptyState, PageHead, Pager, QueryState, t } from '@ab/web-kit';
+import { useHrPartOn } from '@/features/people/staff';
 import type { ListUrlState } from '@/lib/list/list-url';
 import { activityControls } from './activity-controls';
 import { activityQuery } from './activity.api';
@@ -17,6 +18,7 @@ export interface ActivityPageProps {
 export function ActivityPage({ search, onSearch }: ActivityPageProps) {
   const activity = useQuery(activityQuery(search));
   const data = activity.data;
+  const columns = activityColumns(useHrPartOn('staff_file'));
   // Nothing logged at all: the empty state; no match under a filter keeps the filter row.
   const none = data?.total === 0 && Object.keys(search.filters).length === 0;
   const controls = activityControls(search, onSearch);
@@ -39,7 +41,7 @@ export function ActivityPage({ search, onSearch }: ActivityPageProps) {
             <DataTable
               fill
               stacked
-              columns={activityColumns}
+              columns={columns}
               data={page.items}
               getRowId={(r) => r.id}
               emptyText={t.common.notFound}

@@ -1,9 +1,11 @@
+import { offeredNames } from '@ab/client-core';
 import { ACTIVITY_RESULTS, ACTIVITY_ROLES, type ActivityView } from '@ab/shared';
 import { Link } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { ColumnFilterDef, DataTableFeatures } from '@/components/data-table/DataTable';
 import { StatusChip, t, useClock, useViewerTz } from '@ab/web-kit';
 import {
+  actionGroupLabel,
   actionLabel,
   durationText,
   entityLabel,
@@ -17,18 +19,21 @@ import {
 const col = createColumnHelper<DataTableFeatures, ActivityView>();
 
 /** Action groups (key prefixes) that have labels; any other prefix still works from the URL. */
-const actionFilter: ColumnFilterDef = {
+const actionFilter = (staffFile: boolean): ColumnFilterDef => ({
   kind: 'select',
-  options: Object.keys(t.activity.actions).map((g) => ({
+  options: offeredNames(t.activity.actions, staffFile).map((g) => ({
     value: g,
-    label: g === 'authSession' ? t.activity.entities.activity : entityLabel(g),
+    label: actionGroupLabel(g),
   })),
-};
+});
 const roleFilter: ColumnFilterDef = { kind: 'select', options: ACTIVITY_ROLES.map((r) => ({ value: r, label: roleLabel(r) })) };
-const entityFilter: ColumnFilterDef = {
+const entityFilter = (staffFile: boolean): ColumnFilterDef => ({
   kind: 'select',
-  options: Object.keys(t.activity.entities).map((e) => ({ value: e, label: entityLabel(e) })),
-};
+  options: offeredNames(t.activity.entities, staffFile).map((e) => ({
+    value: e,
+    label: entityLabel(e),
+  })),
+});
 const resultFilter: ColumnFilterDef = {
   kind: 'select',
   options: ACTIVITY_RESULTS.map((r) => ({ value: r, label: t.activity.results[r] })),
@@ -54,7 +59,7 @@ function AtCell({ iso }: { iso: string }) {
 }
 
 /** Time, action, result and duration sort server-side; user, action, entity, result filter. */
-export const activityColumns = col.columns([
+const columnsWith = (staffFile: boolean) => col.columns([
   col.accessor('at', {
     header: () => t.activity.at,
     cell: (c) => <AtCell iso={c.getValue()} />,
@@ -76,12 +81,12 @@ export const activityColumns = col.columns([
     cell: (c) => (
       <span className="font-semibold">{actionLabel(c.getValue(), c.row.original.entity)}</span>
     ),
-    meta: { className: 'max-sm:order-1 max-sm:flex-[1_1_60%]', sortKey: 'action', filter: actionFilter },
+    meta: { className: 'max-sm:order-1 max-sm:flex-[1_1_60%]', sortKey: 'action', filter: actionFilter(staffFile) },
   }),
   col.accessor('entity', {
     header: () => t.activity.entity,
     cell: (c) => <EntityCell row={c.row.original} />,
-    meta: { className: 'max-sm:hidden', filter: entityFilter },
+    meta: { className: 'max-sm:hidden', filter: entityFilter(staffFile) },
   }),
   col.accessor('status', {
     id: 'result',
@@ -95,3 +100,8 @@ export const activityColumns = col.columns([
     meta: { className: 'max-sm:hidden', sortKey: 'duration_ms' },
   }),
 ]);
+/** Both built once: the table keeps its state while the same columns are given again. */
+const WITH_STAFF_FILE = columnsWith(true);
+const WITHOUT_STAFF_FILE = columnsWith(false);
+export const activityColumns = (staffFile: boolean) =>
+  staffFile ? WITH_STAFF_FILE : WITHOUT_STAFF_FILE;

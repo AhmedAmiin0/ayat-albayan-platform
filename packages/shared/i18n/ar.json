@@ -6846,7 +6846,15 @@
       "translations": "الترجمات",
       "staff": "موظف/ة",
       "departments": "قسم",
-      "hr": "شؤون الموظفين"
+      "hr": "شؤون الموظفين",
+      "papers": "ورقة موظف/ة",
+      "paper-kinds": "نوع ورقة"
+    },
+    "groups": {
+      "authSession": "جلسة الدخول",
+      "staffPapers": "ورقة موظف/ة",
+      "myPapers": "ورقة شخصية",
+      "paperKinds": "نوع ورقة"
     },
     "verbs": {
       "create": "إضافة",
@@ -6862,7 +6870,10 @@
       "editContract": "تعديل عقد",
       "endWork": "إنهاء عمل",
       "undoEnd": "التراجع عن إنهاء عمل",
-      "importPeople": "إضافة الموجودين إلى"
+      "importPeople": "إضافة الموجودين إلى",
+      "setPart": "تفعيل جزء أو إيقافه في",
+      "saveValues": "تعديل إعدادات",
+      "keep": "الإبقاء على"
     },
     "actions": {
       "authSession": {
