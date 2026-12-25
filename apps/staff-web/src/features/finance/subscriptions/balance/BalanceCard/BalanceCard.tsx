@@ -31,71 +31,84 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
     setCancelling(null);
     setToast(message);
   };
-  if (balance.isLoadingError) return <FormAlert className="mb-6">{t.common.error}</FormAlert>;
   const view = balance.data;
   const current = view?.current ?? null;
   const owed = current && owesMore(current) ? current : null;
 
   return (
-    <section aria-labelledby="balance-title" className="mb-6 grid gap-2 border-b border-rule pb-5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 id="balance-title" className="font-display text-h3 font-bold">
-          {t.subscriptions.balance}
-        </h2>
-        {current && (
-          <StatusChip
-            size="sm"
-            {...subscriptionStatusStyle[current.status]}
-            label={t.enums.subscriptionStatus[current.status]}
+    <>
+      {balance.isError && <FormAlert className="mb-6">{t.common.error}</FormAlert>}
+      {/* Hidden, not taken away: no button may act on an old balance, but a dialog opened from one
+          of them (drawn on the body) keeps its entry. */}
+      <section
+        hidden={balance.isError}
+        aria-labelledby="balance-title"
+        className="mb-6 grid gap-2 border-b border-rule pb-5"
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 id="balance-title" className="font-display text-h3 font-bold">
+            {t.subscriptions.balance}
+          </h2>
+          {current && (
+            <StatusChip
+              size="sm"
+              {...subscriptionStatusStyle[current.status]}
+              label={t.enums.subscriptionStatus[current.status]}
+            />
+          )}
+          {view && unpaidFlagged(current, view.remaining) && (
+            <StatusChip size="sm" tone="act" glyph="struck" label={t.subscriptions.unpaidFlag} />
+          )}
+          <div className="ms-auto flex gap-2">
+            {owed && (
+              <Button type="button" variant="secondary" size="sm" onClick={() => setPaying(owed)}>
+                {t.payments.record}
+              </Button>
+            )}
+            {current && <EditUsedBeforeAction pkg={current} />}
+            {current && <EditStartDateAction pkg={current} />}
+            {current && cancelOffered(current) && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setCancelling(current)}
+              >
+                {t.subscriptions.cancel.action}
+              </Button>
+            )}
+            <Button type="button" variant="secondary" size="sm" onClick={() => setCreating(true)}>
+              {t.subscriptions.new}
+            </Button>
+          </div>
+        </div>
+        {view && !current && <p className="text-sm text-ink-3">{t.subscriptions.empty}</p>}
+        {view && current && <BalanceDetails view={view} current={current} />}
+        {paying && (
+          <RecordPaymentDialog
+            subscription={paying}
+            onClose={() => setPaying(null)}
+            onSaved={saved(t.payments.saved)}
           />
         )}
-        {view && unpaidFlagged(current, view.remaining) && (
-          <StatusChip size="sm" tone="act" glyph="struck" label={t.subscriptions.unpaidFlag} />
+        {cancelling && (
+          <CancelPackageDialog
+            subscriptionId={cancelling.id}
+            label={`${packageName(cancelling)} · ${student.name}`}
+            cancel={(body) => cancelSubscription(cancelling.id, body)}
+            onClose={() => setCancelling(null)}
+            onDone={(message) => saved(message)()}
+          />
         )}
-        <div className="ms-auto flex gap-2">
-          {owed && (
-            <Button type="button" variant="secondary" size="sm" onClick={() => setPaying(owed)}>
-              {t.payments.record}
-            </Button>
-          )}
-          {current && <EditUsedBeforeAction pkg={current} />}
-          {current && <EditStartDateAction pkg={current} />}
-          {current && cancelOffered(current) && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setCancelling(current)}>
-              {t.subscriptions.cancel.action}
-            </Button>
-          )}
-          <Button type="button" variant="secondary" size="sm" onClick={() => setCreating(true)}>
-            {t.subscriptions.new}
-          </Button>
-        </div>
-      </div>
-      {view && !current && <p className="text-sm text-ink-3">{t.subscriptions.empty}</p>}
-      {view && current && <BalanceDetails view={view} current={current} />}
-      {paying && (
-        <RecordPaymentDialog
-          subscription={paying}
-          onClose={() => setPaying(null)}
-          onSaved={saved(t.payments.saved)}
-        />
-      )}
-      {cancelling && (
-        <CancelPackageDialog
-          subscriptionId={cancelling.id}
-          label={`${packageName(cancelling)} · ${student.name}`}
-          cancel={(body) => cancelSubscription(cancelling.id, body)}
-          onClose={() => setCancelling(null)}
-          onDone={(message) => saved(message)()}
-        />
-      )}
-      {creating && (
-        <CreateSubscriptionDialog
-          student={student}
-          onClose={() => setCreating(false)}
-          onSaved={saved(t.subscriptions.saved)}
-        />
-      )}
+        {creating && (
+          <CreateSubscriptionDialog
+            student={student}
+            onClose={() => setCreating(false)}
+            onSaved={saved(t.subscriptions.saved)}
+          />
+        )}
+      </section>
       {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
-    </section>
+    </>
   );
 }
