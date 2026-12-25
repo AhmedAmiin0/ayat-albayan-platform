@@ -13,8 +13,8 @@ export const NAME_MASK = PHONE_MASK;
 
 /**
  * Words the family, staff or a provider wrote, and template values by position. A key that is
- * not listed is never read as text: ids, instants, cursors, hashes, signed links and template
- * buttons hold long digit runs, and a mask would break them.
+ * not listed is never read as text: ids, instants, cursors, hashes and signed links hold long digit
+ * runs, and a mask would break them.
  */
 const TEXT_KEYS: ReadonlySet<string> = new Set([
   ...['body', 'last_body', 'caption', 'text', 'footer', 'error_text', 'snippet'],
@@ -40,6 +40,14 @@ const PAYLOAD_HASH = 'sha256';
 const readInPayload = (s: string, key: string): boolean =>
   key !== PAYLOAD_HASH && (!PAYLOAD_IDS.has(key) || linkHoldsPhone(s));
 
+/** What stands behind a template's buttons and its file: tokens and links, read as a link is. */
+const BUTTON_KEYS: ReadonlySet<string> = new Set(['button', 'buttons', 'payloads', 'url', 'path']);
+/** An instant in seconds or milliseconds, as files and rooms are named by. */
+const UNIX_TIME = /(?<![\d+])1[6-9]\d{8}(?:\d{3})?(?!\d)/gu;
+
+const buttonHoldsPhone = (s: string, { key, inTemplate }: MaskAt): boolean =>
+  inTemplate && BUTTON_KEYS.has(key) && linkHoldsPhone(s.replace(UNIX_TIME, 'at'));
+
 interface StringRule {
   when: (s: string, at: MaskAt) => boolean;
   to: (s: string, at: MaskAt) => string | null;
@@ -53,6 +61,7 @@ interface StringRule {
 const STRING_RULES: readonly StringRule[] = [
   { when: (s) => s.startsWith('wamid.'), to: () => null },
   { when: (_s, { key }) => TEXT_KEYS.has(key), to: maskBody },
+  { when: buttonHoldsPhone, to: maskBody },
   { when: (s, { key }) => NULLABLE_NAMES.has(key) && isPhoneOnly(s), to: () => null },
   { when: (_s, { key }) => key.endsWith('name'), to: maskPhones },
   { when: (s) => E164_RE.test(s), to: (s, { keys }) => keys.ref(s) },

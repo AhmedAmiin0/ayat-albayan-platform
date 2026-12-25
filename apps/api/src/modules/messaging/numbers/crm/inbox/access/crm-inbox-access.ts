@@ -29,10 +29,9 @@ export class CrmInboxAccess {
     const role = inboxRoleSchema.safeParse(user.role);
     if (!role.success) throw new ForbiddenException();
     if (as && !can(user, 'inbox.preview_as')) throw forbidden('preview_not_allowed');
-    const own = { id: user.id, role: role.data, keys: user.permissions ?? [] };
-    return as
-      ? { ...own, role: as, preview: as, keys: systemPermissionsOf(as), masked: as === 'teacher' }
-      : { ...own, preview: null, masked: role.data === 'teacher' };
+    const own = { role: role.data, preview: null, keys: user.permissions ?? [] };
+    const seen = as ? { role: as, preview: as, keys: systemPermissionsOf(as) } : own;
+    return { id: user.id, ...seen, masked: [role.data, seen.role].includes('teacher') };
   }
 
   async sees(viewer: CrmViewer, id: string): Promise<boolean> {

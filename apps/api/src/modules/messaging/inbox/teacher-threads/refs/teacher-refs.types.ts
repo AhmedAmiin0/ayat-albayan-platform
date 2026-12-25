@@ -17,5 +17,7 @@ export interface MaskAt {
   key: string;
   /** Inside messages.interactive_payload: what the family or WhatsApp put into a message. */
   inPayload: boolean;
+  /** Inside what a sent template was filled with, or what WhatsApp draws around it. */
+  inTemplate: boolean;
   keys: ThreadKeys;
 }

@@ -8,9 +8,6 @@ import {
   type CrmConversation,
 } from '@/modules/messaging/numbers/crm/inbox/store';
 
-/** A teacher (or a teacher preview) never sees a deal, so never the lead's owner. */
-const seesLeadOwner = (viewer: CrmViewer): boolean => viewer.role !== 'teacher';
-
 /**
  * GET …/:id and every write's answer: status, owner, who else has it open (fresh within the
  * presence window) and the lead's owner apart, which the inbox never changes.
@@ -37,7 +34,8 @@ export class CrmInboxStateReader {
     const conv = await this.conversation(id);
     const [viewers, owner] = await Promise.all([
       this.viewing(viewer, { id, now }),
-      seesLeadOwner(viewer) ? this.state.leadOwner(conv.external_id) : null,
+      // A teacher (or a teacher preview) never sees a deal, so never the lead's owner.
+      viewer.masked ? null : this.state.leadOwner(conv.external_id),
     ]);
     const people = await this.names.names([conv.assignee_id, owner, ...viewers].flatMap(idOf));
     return {

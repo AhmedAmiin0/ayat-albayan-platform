@@ -11,10 +11,12 @@ const NULLED_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 const PAYLOAD_KEY = 'interactive_payload';
+const TEMPLATE_KEYS: ReadonlySet<string> = new Set(['template_params', 'template']);
 const inside = (at: MaskAt, key: string): MaskAt => ({
   ...at,
   key,
   inPayload: at.inPayload || key === PAYLOAD_KEY,
+  inTemplate: at.inTemplate || TEMPLATE_KEYS.has(key),
 });
 
 /** One kind of JSON value: its masked copy, or null when the value is not of that kind. */
@@ -58,10 +60,10 @@ function maskAt(value: unknown, at: MaskAt): unknown {
  * A teacher's answer from the inbox (docs/71 Part 2, R-TCH-03): every E.164 value becomes the
  * chat's thread ref, wamids and wa.me links become null, and a contact name that is only a phone
  * number is null (or masked where a string is required). A number typed into a text, a template
- * value, a file name, a longer name or any field of a received payload becomes the mask: the family
- * still gets the text as it was written, only what the teacher reads changes. A Date or a number
- * passes as is.
+ * value or its button, a file name, a longer name or any field of a received payload becomes the
+ * mask: the family still gets the text as it was written, only what the teacher reads changes. A
+ * Date or a number passes as is.
  */
 export function maskForTeacher(body: unknown, keys: ThreadKeys): unknown {
-  return maskAt(body, { key: '', inPayload: false, keys });
+  return maskAt(body, { key: '', inPayload: false, inTemplate: false, keys });
 }

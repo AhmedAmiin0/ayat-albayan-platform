@@ -68,4 +68,22 @@ describe('whom a note may name, and what the answer tells (docs/71 Part 2)', () 
     expect(await name(COLLEAGUE, 'sales')).toEqual([400, 'invalid_mention']);
     expect(t.inbox.team).not.toHaveBeenCalled();
   });
+
+  it('a teacher reads only the mentions of herself and of the office, the office reads all', async () => {
+    const mentions = [USERS.sales.id, COLLEAGUE, USERS.teacher.id];
+    const note = {
+      ...{ id: 'e0000000-0000-4000-8000-0000000000e1', conversation_id: ID, body: 'x', mentions },
+      ...{ author_id: USERS.sales.id, created_at: '2026-12-18T08:00:00.000Z', edited_at: null },
+    };
+    t.notes.list.mockResolvedValue([note]);
+    const read = async (token: Token, as = '') => {
+      const url = `/crm/inbox/conversations/${ID}/notes${as}`;
+      return (await t.call({ method: 'GET', url, token })).json().items[0].mentions;
+    };
+    expect(await read('teacher')).toEqual([USERS.sales.id, USERS.teacher.id]);
+    expect(await read('admin', '?as=teacher')).toEqual([USERS.sales.id]);
+    t.inbox.team.mockClear();
+    for (const token of ['sales', 'admin'] as const) expect(await read(token)).toEqual(mentions);
+    expect(t.inbox.team).not.toHaveBeenCalled();
+  });
 });

@@ -18,15 +18,21 @@ import {
 interface NoteReader {
   viewer: CrmViewer;
   people: ReadonlyMap<string, string>;
+  /** Whom a masked reader may find mentioned beside herself. */
+  office: ReadonlySet<string>;
 }
 
+/** A colleague who teaches is mentioned in a chat she holds, so a mention would name the holder. */
+const mentionsFor = (mentions: string[], { viewer, office }: NoteReader): string[] =>
+  viewer.masked ? mentions.filter((id) => id === viewer.id || office.has(id)) : mentions;
+
 /** The note as its reader may read it: a teacher without its numbers. Storage keeps the text. */
-const toNote = (r: CrmNoteRow, { viewer, people }: NoteReader): CrmInboxNote => ({
+const toNote = (r: CrmNoteRow, reader: NoteReader): CrmInboxNote => ({
   id: r.id,
   conversation_id: r.conversation_id,
-  author: personOf(r.author_id, people) ?? { id: r.author_id, name: '' },
-  body: viewer.masked ? maskBody(r.body) : r.body,
-  mentions: r.mentions,
+  author: personOf(r.author_id, reader.people) ?? { id: r.author_id, name: '' },
+  body: reader.viewer.masked ? maskBody(r.body) : r.body,
+  mentions: mentionsFor(r.mentions, reader),
   created_at: r.created_at,
   edited_at: r.edited_at,
 });
@@ -55,8 +61,8 @@ export class CrmNotesService {
     const viewer = this.access.viewer(input.user, input.as);
     await this.access.assertSees(viewer, input.id);
     const found = await this.notes.list(input.id);
-    const people = namesFor(viewer, await this.people.names(found.map((n) => n.author_id)));
-    const notes: CrmInboxNotes = { items: found.map((n) => toNote(n, { viewer, people })) };
+    const reader = await this.reader(viewer, found);
+    const notes: CrmInboxNotes = { items: found.map((n) => toNote(n, reader)) };
     return notes;
   }
 
@@ -72,7 +78,6 @@ export class CrmNotesService {
       body: input.body.body,
       mentions,
     });
-    const people = namesFor(viewer, await this.people.names([viewer.id]));
     const row: CrmNoteRow = {
       ...added,
       conversation_id: input.id,
@@ -81,8 +86,21 @@ export class CrmNotesService {
       mentions,
       edited_at: null,
     };
-    return toNote(row, { viewer, people });
+    return toNote(row, await this.reader(viewer, [row]));
   }
+
+  private async reader(viewer: CrmViewer, notes: readonly CrmNoteRow[]): Promise<NoteReader> {
+    const [names, office] = await Promise.all([
+      this.people.names(notes.map((n) => n.author_id)),
+      viewer.masked && notes.some((n) => n.mentions.length > 0) ? this.office() : new Set<string>(),
+    ]);
+    return { viewer, people: namesFor(viewer, names), office };
+  }
+
+  private async office(): Promise<ReadonlySet<string>> {
+    return new Set((await this.people.team()).map((p) => p.profile_id));
+  }
+
   /**
    * A colleague who teaches sees the chat only while they hold it, so an answer about one would
    * tell a teacher who holds it. The office sees every chat.
@@ -90,7 +108,6 @@ export class CrmNotesService {
   private async mentionable(viewer: CrmViewer, ask: { id: string; profiles: readonly string[] }) {
     const seers = await this.people.seers({ ...ask, asRole: null });
     if (!viewer.masked || ask.profiles.length === 0) return seers;
-    const office = await this.people.team();
-    return new Set(office.map((p) => p.profile_id).filter((id) => seers.has(id)));
+    return new Set([...(await this.office())].filter((id) => seers.has(id)));
   }
 }
