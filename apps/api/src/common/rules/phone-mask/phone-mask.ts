@@ -17,7 +17,7 @@ const BULLET = '(?<!•)•(?!•)';
 const DASHES = '\\-\\u2010-\\u2015\\u2043\\u2212\\uFE63\\uFF0D\\u0640';
 const SIGN = `(?:[${DASHES}._/\\\\()+|~=\\u2800'\\u2018\\u2019]|${BULLET})`;
 
-/** A short number that opens a line or a bracket and counts what follows: «2- », «(30 دقيقة)». */
+/** A short number that opens a line or a bracket and counts what follows: «2- », «(30 minutes)». */
 const COUNT = `[\\n(]${MARKS}${DIGIT}{1,3}(?: ?[${DASHES}.)] ?|[ \\u00A0]+)(?!\\u0640)\\p{L}`;
 /** Separators and marks share no sign: one that is both makes a long text take minutes. */
 const SEPARATOR = `(?!${COUNT})(?:${BLANK}|${SIGN})`;
