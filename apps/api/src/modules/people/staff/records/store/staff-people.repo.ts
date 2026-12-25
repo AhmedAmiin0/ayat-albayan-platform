@@ -48,6 +48,11 @@ export class StaffPeopleRepo {
     return personRow.parse(maybe(res));
   }
 
+  async hasTeacher(teacherId: string): Promise<boolean> {
+    const members = this.db.from('staff_members').select('id');
+    return maybe(await members.eq('teacher_id', teacherId).maybeSingle()) !== null;
+  }
+
   /** Who the given people are, each once. */
   async named(ids: readonly string[]): Promise<StaffNamedRow[]> {
     const read = (chunk: string[]) =>

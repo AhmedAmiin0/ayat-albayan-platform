@@ -18,6 +18,15 @@ const linkAfter = (person: StaffPersonRow, change: StaffChange): StaffLink =>
     ? { teacher_id: change.teacher_id ?? null, profile_id: change.profile_id ?? null }
     : person;
 
+const isAnother = (next: string | null, now: string | null): boolean =>
+  next !== null && next !== now;
+
+/** A teacher counts as a login: the row follows the one the teacher has, now or later. */
+export function givesAnotherLogin(person: StaffPersonRow, change: StaffChange): boolean {
+  const { teacher_id, profile_id } = linkAfter(person, change);
+  return isAnother(teacher_id, person.teacher_id) || isAnother(profile_id, person.profile_id);
+}
+
 const OWN_NOTHING = { own_name: null, own_phone_e164: null };
 
 const sentOwn = ({ own_name, own_phone_e164 }: StaffChange) => ({

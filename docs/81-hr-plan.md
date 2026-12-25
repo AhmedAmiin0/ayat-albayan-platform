@@ -106,7 +106,7 @@ outcome job and the decisions, `lesson_at_same_hour` for a link or a «yes» sen
 | `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |
 | `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read`, `staff.papers` or the person's leader, fields cut (docs/81 §4); write: `staff.write` |
 | `GET /hr/staff/candidates`, `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
-| `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same |
+| `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same; another login for the row: `staff.papers` too |
 | `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |
 | `GET /hr/staff/:id/ending`, `POST /hr/staff/:id/end`, `DELETE /hr/staff/:id/end` | `staff_file` · `staff.write` |
 | `POST /hr/staff/:id/papers/upload-url` → signed slot, `GET, POST /hr/staff/:id/papers`, `POST …/:paperId/accept` `{ valid_until?, replaces? }`, `DELETE /hr/staff/:id/papers/:paperId`, `POST …/:paperId/open` → `{ url }` | `staff_file` · `staff.papers` |

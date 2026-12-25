@@ -4,6 +4,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import { PermissionCache } from '@/common/auth/permission.cache';
 import { fakePhotos } from '@/common/storage/avatars/avatars.fakes';
 import { FakeRoleStore } from '@/modules/people/roles/roles.fakes';
+import type { StaffLoginRule } from '@/modules/people/staff';
 import { UserAccess } from './users.access';
 import { UsersCreateService } from './lifecycle/users.create.service';
 import { FakeAuthAdmin } from './auth/users.fakes.auth';
@@ -28,7 +29,8 @@ export function setupUsers(rows: UserRow[] = [row('admin1', 'admin')], links: Li
   const cache = new PermissionCache();
   const audit = { record: vi.fn().mockResolvedValue(undefined) };
   const config = { passwordMinLength: 8, setPasswordUrl: 'https://app.example.test/set-password' };
-  const access = new UserAccess(roles, store);
+  const staffFiles = { assertMayLink: vi.fn<StaffLoginRule['assertMayLink']>() };
+  const access = new UserAccess(roles, store, staffFiles as unknown as StaffLoginRule);
   const journal = new UserJournal(cache, audit as unknown as AuditService);
   const logins = new UserLogins(auth, config);
   const photos = fakePhotos({ admin1: 'https://storage.test/admin1' });
@@ -41,6 +43,7 @@ export function setupUsers(rows: UserRow[] = [row('admin1', 'admin')], links: Li
     roles,
     cache,
     audit,
+    staffFiles,
     users,
     updater: new UsersUpdateService(access, users, writer, journal),
     creator: new UsersCreateService(store, access, logins, journal),

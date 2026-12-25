@@ -48,6 +48,16 @@ describe('StaffPeopleRepo', () => {
     expect(argsOf('staff_people', 'eq')).toEqual(['profile_id', 'login-1']);
   });
 
+  it('knows whether a teacher has a row, and reads no more of it than that', async () => {
+    const { db, calls } = fakeDb({ staff_members: [{ data: { id: M1 } }, { data: null }] });
+    const repo = new StaffPeopleRepo(db);
+    expect([await repo.hasTeacher('t-1'), await repo.hasTeacher('t-2')]).toEqual([true, false]);
+    expect(calls.filter((c) => c.method !== 'maybeSingle').map((c) => c.args)).toEqual([
+      ...[['id'], ['teacher_id', 't-1']],
+      ...[['id'], ['teacher_id', 't-2']],
+    ]);
+  });
+
   it('names people in one read, and asks nothing for none', async () => {
     const named = { id: M1, name: 'هدى سمير', teacher_id: null, profile_id: null };
     const { db, trips, argsOf } = fakeDb({ staff_people: [{ data: [named] }] });
