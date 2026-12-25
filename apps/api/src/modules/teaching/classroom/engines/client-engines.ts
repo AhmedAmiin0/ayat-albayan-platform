@@ -8,7 +8,7 @@ const engineHeaders = z.object({ [ROOM_ENGINES_HEADER]: roomEnginesHeaderSchema 
 const callerSchema = z.object({ ip: z.string() });
 
 /** What the calling client can run besides LiveKit; an unknown or missing header is nothing. */
-export const enginesOf = (ctx: ExecutionContext): ClientEngine[] =>
+const enginesOf = (ctx: ExecutionContext): ClientEngine[] =>
   headersOf(engineHeaders, ctx)[ROOM_ENGINES_HEADER];
 
 /** `@ClientEngines() engines` of a signed-in join (x-ab-engines, docs/81 §2). */

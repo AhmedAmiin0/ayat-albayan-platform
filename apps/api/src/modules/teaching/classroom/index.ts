@@ -1,6 +1,7 @@
 export {
   AGORA_CONFIG,
   agoraConfigOf,
+  type AgoraEnv,
   type AgoraConfigSource,
   AgoraSeats,
   verifyPass,

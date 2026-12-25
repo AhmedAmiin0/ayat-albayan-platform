@@ -3,12 +3,12 @@ import { lessonRoomName } from '@ab/schedule';
 import type { LessonRoomBookList, TypedBook } from '@ab/shared';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
-import type { AgoraEnv } from '@/config/env/env.agora';
 import { featureRoot } from '@/common/infra/test-root';
 import { StorageService } from '@/common/storage/storage.service';
 import { TeachersRepo } from '@/modules/people/teachers';
 import {
   AGORA_CONFIG,
+  type AgoraEnv,
   AgoraSeats,
   CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,

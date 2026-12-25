@@ -6,8 +6,8 @@ const LOGGED_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 /**
  * Never logged, whatever the method: liveness probes and the provider webhooks (high volume,
  * machine traffic, not user actions; each keeps its own store of what it received), the seat routes
- * a room page on Agora calls by itself, and the room pages' trace, which is a log line by design and
- * never a database row.
+ * a room page on Agora calls by itself, and the room pages' trace, which is a log line by design
+ * and never a database row.
  */
 const SKIPPED_ROUTES = [
   '/health',

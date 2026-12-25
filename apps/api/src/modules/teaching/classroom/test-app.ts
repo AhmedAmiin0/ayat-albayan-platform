@@ -10,6 +10,7 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier
 import { Outbox } from '@/modules/messaging/inbox/send/outbox';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { TemplateRegistry } from '@/modules/messaging/whatsapp/templates/catalog/template.registry';
+import { AGORA_HTTP } from './agora';
 import { AssistantLessonsRepo } from './assistants/assistants.lessons';
 import { AssistantsRepo } from './assistants/assistants.repo';
 import { CLASSROOM_CLOUD_CONFIG, CLASSROOM_CONFIG, CLASSROOM_WEB_ORIGIN, RECORDING_CONFIG } from './classroom.config';
@@ -66,6 +67,7 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     recordings: recordingQueries(),
     roomServers: repoFake(),
     http: http(),
+    agoraHttp: http(),
     storage: {
       signedDownloads: vi.fn(),
       writesTo: () => 'supabase',
@@ -93,6 +95,7 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     .overrideProvider(RecordingRepo).useValue(m.recordings)
     .overrideProvider(RoomServerRepo).useValue(m.roomServers)
     .overrideProvider(LIVEKIT_HTTP).useValue((...a: Parameters<typeof m.http>) => m.http(...a))
+    .overrideProvider(AGORA_HTTP).useValue((...a: Parameters<typeof m.http>) => m.agoraHttp(...a))
     .overrideProvider(RECORDING_CONFIG).useValue(S3)
     .overrideProvider(StorageService).useValue(m.storage)
     .overrideProvider(StudentLinkRepo).useValue(m.studentLinks)

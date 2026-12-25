@@ -1,10 +1,10 @@
 import { agoraRoomRoutes, lessonRoomName, ROOM_ENGINES_HEADER } from '@ab/schedule';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AgoraApi } from '@/modules/teaching/classroom/agora';
 import { AGORA, seat } from '@/modules/teaching/classroom/agora/agora.fakes';
 import { AgoraSeatsRepo } from '@/modules/teaching/classroom/agora/seats';
 import { CONFIG, LESSON_ID, LINK_TOKEN, OPEN } from '@/modules/teaching/classroom/classroom.fakes';
 import { repoFake } from '@/modules/teaching/classroom/livekit/servers/tests/room-servers.fakes';
+import { sentBody } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import { classroomApp } from '@/modules/teaching/classroom/test-app';
 
 const ROOM = lessonRoomName(LESSON_ID);
@@ -20,24 +20,32 @@ const KEYS = {
   AGORA_WEBHOOK_SECRET: AGORA.webhookSecret,
 };
 
+/** Someone is inside, and every ban is carried out. */
+const agoraAnswers = async (url: string): Promise<Response> =>
+  url.includes('/channel/user/')
+    ? Response.json({ success: true, data: { channel_exist: true, users: [1001] } })
+    : Response.json({ status: 'success' });
+
 /** A lesson whose room is on Agora, through every controller it meets (docs/81). */
 describe('a lesson room on Agora over HTTP', () => {
   let h: Awaited<ReturnType<typeof classroomApp>>;
-  let bans: ReturnType<typeof spies>;
-  const spies = () => {
-    const api = h.app.get(AgoraApi);
+  const seated = () => {
     const seats = h.app.get(AgoraSeatsRepo);
-    vi.spyOn(api, 'inside').mockResolvedValue('someone');
     vi.spyOn(seats, 'insert').mockResolvedValue(true);
     vi.spyOn(seats, 'byUid').mockImplementation(async (uid) => seat({ uid, room: ROOM }));
     vi.spyOn(seats, 'inRoom').mockResolvedValue([seat({ room: ROOM })]);
     vi.spyOn(seats, 'byIdentity').mockResolvedValue(seat({ room: ROOM }));
     vi.spyOn(seats, 'remove').mockResolvedValue(undefined);
-    return {
-      uids: vi.spyOn(api, 'banUids').mockResolvedValue(undefined),
-      channel: vi.spyOn(api, 'closeChannel').mockResolvedValue(undefined),
-    };
   };
+  /** The bans Agora was asked for: whom (undefined = the whole room) and for how long. */
+  const bans = () =>
+    h.agoraHttp.mock.calls
+      .filter(([url]) => url.endsWith('/kicking-rule'))
+      .map(([, init]) => sentBody(init));
+  const ban = (uid?: number) => ({
+    ...{ appid: AGORA.appId, cname: ROOM, time_in_seconds: FOUR_HOURS },
+    ...{ privileges: ['join_channel'], ...(uid === undefined ? {} : { uid }) },
+  });
   const join = (headers: Record<string, string>) =>
     h.call({
       ...{ method: 'POST', url: `/public/join/${LINK_TOKEN}`, token: null, headers },
@@ -58,7 +66,8 @@ describe('a lesson room on Agora over HTTP', () => {
     vi.setSystemTime(OPEN);
     h.reset();
     Object.assign(h.roomServers, repoFake({ server: 'agora' }));
-    bans = spies();
+    h.agoraHttp.mockImplementation(agoraAnswers);
+    seated();
   });
 
   it('a join answers a seat, and its pass opens the seat routes', async () => {
@@ -78,14 +87,14 @@ describe('a lesson room on Agora over HTTP', () => {
     expect(res.json()).toMatchObject({ url: CONFIG.url });
     expect(res.json().agora).toBeUndefined();
     expect(h.roomServers.leaveAgora).toHaveBeenCalledWith(ROOM, 'local');
-    expect(bans.channel).toHaveBeenCalledWith(ROOM, FOUR_HOURS);
+    await vi.waitFor(() => expect(bans()).toEqual([ban()]));
     expect((await join(CAN_RUN)).json().agora).toBeUndefined();
   });
 
   it('a removal puts both numbers of the seat out', async () => {
     const url = `/lessons/${LESSON_ID}/room/participants/${seat().identity}/remove`;
     expect((await h.call({ method: 'POST', url })).statusCode).toBe(204);
-    expect(bans.uids).toHaveBeenCalledWith(ROOM, [1001, 2001], FOUR_HOURS);
+    expect(bans()).toEqual([ban(1001), ban(2001)]);
     expect(h.http).not.toHaveBeenCalled();
   });
 

@@ -6,7 +6,6 @@ export { RoomServers } from './room-servers';
 export type {
   LivekitServer,
   Probe,
-  RoomAsk,
   RoomPlace,
   RoomSeat,
   RoomServer,
