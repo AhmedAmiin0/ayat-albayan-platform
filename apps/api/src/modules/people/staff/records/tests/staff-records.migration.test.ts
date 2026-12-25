@@ -44,6 +44,12 @@ describe('the functions of the staff records', () => {
     expect(flat).toContain('revoke all on public.staff_people from public, anon, authenticated;');
   });
 
+  it('tells the own manager from the leader who counts, after the columns that were there', () => {
+    const { flat } = staffMigration('staff_people');
+    expect(flat).toContain('public.staff_leader_of(m.id) as leader_id');
+    expect(flat).toContain('m.version, m.manager_id from public.staff_members m');
+  });
+
   it('counts as staff the roles the catalog does, wherever a login is asked about', () => {
     const lists = [...staffMigration('staff_import').flat.matchAll(/p\.role in \(([^)]*)\)/g)];
     expect(lists).toHaveLength(2);
@@ -62,9 +68,11 @@ describe('the functions of the staff records', () => {
     );
   });
 
-  it('ends the work only over the version that was read, and never by itself', () => {
+  it('ends the work and takes it back only over the version that was read, never by itself', () => {
     const { flat } = staffMigration('staff_end');
-    expect(flat).toContain('where m.id = p_member and m.version = p_version;');
+    expect(flat.match(/m\.id = p_member and m\.version = p_version/g)).toHaveLength(2);
+    expect(flat).toContain('function public.staff_undo_end(p_member uuid, p_version integer)');
+    expect(flat).not.toContain('staff_undo_end(uuid)');
     expect(flat).not.toMatch(/create trigger|cron/);
   });
 

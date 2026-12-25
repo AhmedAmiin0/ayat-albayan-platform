@@ -9,7 +9,7 @@ export function FileDialogs({ person, task, onClose }: FileDialogsProps) {
     <>
       {task === 'edit' && <EditStaffDialog person={person} onClose={onClose} />}
       {task === 'end' && <EndWorkDialog person={person} onClose={onClose} />}
-      {task === 'undo' && <UndoEndDialog personId={person.id} onClose={onClose} />}
+      {task === 'undo' && <UndoEndDialog person={person} onClose={onClose} />}
     </>
   );
 }

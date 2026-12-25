@@ -6,7 +6,7 @@ import type { ExistingDialogProps, ImportOutcome } from './ExistingDialog.types'
 import { choiceOf, importPeople, outcomeOf } from './existing-dialog.helpers';
 
 /** Everybody who works here is chosen at first, so what is kept is whose box was pressed. */
-export function useExistingDialog({ candidates }: ExistingDialogProps) {
+export function useExistingDialog({ candidates, onClose }: ExistingDialogProps) {
   const [pressed, setPressed] = useState<readonly string[]>([]);
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
   const save = useHrWrite(importPeople, (result, people) => setOutcome(outcomeOf(result, people)));
@@ -24,6 +24,8 @@ export function useExistingDialog({ candidates }: ExistingDialogProps) {
       isChosen: (one: StaffCandidate) => chosen.includes(one),
       onToggle: toggle,
     },
+    /** Who was left out is said by the answer, so the dialog waits for it. */
+    leave: () => (save.isPending && outcome === null ? undefined : onClose()),
     actions: { count: chosen.length, busy: save.isPending, onSend: () => save.mutate(chosen) },
     error: hrErrorText(save.error),
   };

@@ -1,16 +1,7 @@
-import {
-  workKindSchema,
-  type StaffCandidate,
-  type StaffCreate,
-  type StaffDepartment,
-} from '@ab/shared';
+import { workKindSchema, type StaffCandidate, type StaffCreate } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { HR_ERROR_TEXT } from '@/features/people/staff/api';
-import {
-  departmentOptions,
-  textOf,
-  WORK_OPTIONS,
-} from '@/features/people/staff/records/person-fields';
+import { textOf, WORK_OPTIONS } from '@/features/people/staff/records/person-fields';
 import {
   candidateKey,
   roleText,
@@ -38,12 +29,7 @@ export const whoOptions = (candidates: readonly StaffCandidate[]) => [
   })),
 ];
 
-/** What is chosen from a list, in the order of the form. */
-export const choiceFields = (groups: readonly StaffDepartment[] | undefined) =>
-  [
-    { name: 'department_id', label: N.department, options: departmentOptions(groups) },
-    { name: 'work_kind', label: N.workKind, options: WORK_OPTIONS },
-  ] as const;
+export const WORK = { label: N.workKind, options: WORK_OPTIONS };
 
 interface Person {
   candidate: StaffCandidate | undefined;

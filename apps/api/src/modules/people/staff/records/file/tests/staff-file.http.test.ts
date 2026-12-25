@@ -40,6 +40,7 @@ describe('GET /hr/staff/:id', () => {
       ...{ version: 4, teacher_id: null, profile_id: null, phone_e164: '+966500000101' },
       department: { id: ID.department, name: 'التدريس' },
       manager: { id: ID.leader, name: 'سارة حسن', avatar_url: null },
+      manager_id: null,
       ...{ work_kind: 'employee', lives_abroad: false, started_on: '2026-01-04' },
       ...{ ended_on: null, end_kind: null },
       contracts: [
@@ -51,6 +52,13 @@ describe('GET /hr/staff/:id', () => {
       ],
       papers: { state: 'missing', count: 1 },
     });
+  });
+
+  it('says whose choice the leader is: their own, or nobody beside the one of the department', async () => {
+    expect((await read()).body).toMatchObject({ manager: { id: ID.leader }, manager_id: null });
+    t.people.person.mockResolvedValue({ ...ROW, manager_id: ID.leader });
+    const { body } = await read();
+    expect(body).toMatchObject({ manager: { id: ID.leader }, manager_id: ID.leader });
   });
 
   it('leaves out the contracts without staff.read, and does not read them', async () => {

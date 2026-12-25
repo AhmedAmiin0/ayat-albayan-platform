@@ -1,5 +1,6 @@
 import { PhoneNumberField, RadioChips, t } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
+import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import { StaffPicker } from '@/features/people/staff/StaffPicker';
 import type { EditStaffDialogProps } from './EditStaffDialog.types';
@@ -22,18 +23,16 @@ export function EditStaffDialog(props: EditStaffDialogProps) {
         {(f) => <f.TextField label={t.hr.newPerson.jobTitle} maxLength={80} />}
       </form.AppField>
       <form.AppField name="department_id">
-        {(f) => <SelectField {...v.department} value={f.state.value} onChange={f.handleChange} />}
-      </form.AppField>
-      <form.AppField name="manager">
         {(f) => (
-          <StaffPicker
-            legend={t.hr.list.columns.manager}
-            hint={t.hr.file.edit.managerHint}
-            exceptId={props.person.id}
+          <DepartmentField
+            kept={props.person.department}
             value={f.state.value}
             onChange={f.handleChange}
           />
         )}
+      </form.AppField>
+      <form.AppField name="manager">
+        {(f) => <StaffPicker {...v.leader} value={f.state.value} onChange={f.handleChange} />}
       </form.AppField>
       <form.AppField name="work_kind">
         {(f) => <SelectField {...v.work} value={f.state.value} onChange={f.handleChange} />}

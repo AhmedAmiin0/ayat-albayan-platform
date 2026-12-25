@@ -33,7 +33,9 @@ export function ContractCard(props: ContractCardProps) {
           )}
         </div>
         {form && <ContractDialog staffId={props.person.id} form={form} onClose={v.closeForm} />}
-        {v.readsPast && <PastContracts contracts={v.past} onClose={v.closePast} />}
+        {v.readsPast && (
+          <PastContracts contracts={v.past} onEdit={v.onEdit} onClose={v.closePast} />
+        )}
       </section>
     </Card>
   );

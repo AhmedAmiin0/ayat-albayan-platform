@@ -8,7 +8,13 @@ const CLOCK = { now: new Date('2026-12-22T09:00:00.000Z'), tz: 'Asia/Riyadh' };
 const PERSON = {
   ...{ id: M1, name: 'هدى سمير', phone_e164: '+966500000101', role: 'teacher' },
   ...{ teacher_id: null, profile_id: null, job_title: null, department_id: null },
-  ...{ department_name: null, leader_id: LEADER, work_kind: 'employee', lives_abroad: null },
+  ...{
+    department_name: null,
+    manager_id: null,
+    leader_id: LEADER,
+    work_kind: 'employee',
+    lives_abroad: null,
+  },
   ...{ started_on: null, ended_on: null, end_kind: null, version: 3 },
 };
 
@@ -39,6 +45,23 @@ describe('StaffPeopleRepo', () => {
     expect(calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([
       ['id', M1],
       ['id', LEADER],
+    ]);
+  });
+
+  it('asks for the own manager beside the leader who counts', async () => {
+    const { db, argsOf } = fakeDb({ staff_people: [{ data: { ...PERSON, manager_id: LEADER } }] });
+    expect(await new StaffPeopleRepo(db).person(M1)).toMatchObject({ manager_id: LEADER });
+    const [columns] = argsOf('staff_people', 'select') as [string];
+    expect(columns.split(/,\s*/)).toEqual(expect.arrayContaining(['manager_id', 'leader_id']));
+  });
+
+  it('knows whether a teacher has a row, and reads no more of it than that', async () => {
+    const { db, calls } = fakeDb({ staff_members: [{ data: { id: M1 } }, { data: null }] });
+    const repo = new StaffPeopleRepo(db);
+    expect([await repo.hasTeacher('t-1'), await repo.hasTeacher('t-2')]).toEqual([true, false]);
+    expect(calls.filter((c) => c.method !== 'maybeSingle').map((c) => c.args)).toEqual([
+      ...[['id'], ['teacher_id', 't-1']],
+      ...[['id'], ['teacher_id', 't-2']],
     ]);
   });
 

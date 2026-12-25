@@ -12,16 +12,19 @@ import {
 import { StaffAccess } from './staff-access';
 import { StaffClock } from './staff-clock.settings';
 import { StaffJournal } from './staff-journal';
+import { StaffLoginRule } from './staff-login-rule';
 
 const REPOS = [
   ...[StaffPeopleRepo, StaffMembersRepo, StaffContractsRepo, StaffKindsRepo],
   ...[StaffImportRepo, StaffOpenWorkRepo, StaffDepartmentsRepo],
 ];
 
-/** What every module of the staff file injects: the gate, the access rule, the clock, the repos. */
+const RULES = [StaffAccess, StaffLoginRule, StaffClock, StaffJournal];
+
+/** What every module of the staff file injects: the gate, the rules, the clock, the repos. */
 @Module({
   imports: [HrGateModule],
-  providers: [...REPOS, StaffAccess, StaffClock, StaffJournal],
-  exports: [...REPOS, StaffAccess, StaffClock, StaffJournal, HrGateModule],
+  providers: [...REPOS, ...RULES],
+  exports: [...REPOS, ...RULES, HrGateModule],
 })
 export class StaffAccessModule {}

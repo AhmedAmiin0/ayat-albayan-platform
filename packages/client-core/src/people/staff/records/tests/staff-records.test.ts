@@ -96,11 +96,11 @@ describe('the writes of the staff file', () => {
     const writes = staffRecordMutations(call);
     const body = { ended_on: '2026-12-31', end_kind: 'resigned' as const, version: 1 };
     await writes.end.mutationFn({ id: ID, body });
-    await writes.undoEnd.mutationFn(ID);
+    await writes.undoEnd.mutationFn({ id: ID, version: 2 });
     const sent = request.mock.calls.map((args: unknown[]) => args[0]);
     expect(sent).toEqual([
       expect.objectContaining({ method: 'POST', path: `/hr/staff/${ID}/end`, body }),
-      expect.objectContaining({ method: 'DELETE', path: `/hr/staff/${ID}/end` }),
+      expect.objectContaining({ method: 'DELETE', path: `/hr/staff/${ID}/end?version=2` }),
     ]);
   });
 });

@@ -1,13 +1,14 @@
 import { PhoneNumberField } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
+import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
-import { OWN_NAME } from './new-person-dialog.helpers';
+import { OWN_NAME, WORK } from './new-person-dialog.helpers';
 import type { NewPersonDialogProps } from './NewPersonDialog.types';
 import { useNewPersonDialog } from './use-new-person-dialog';
 
 /** The least a file needs; the rest is written in the file itself, which opens next. */
 export function NewPersonDialog(props: NewPersonDialogProps) {
-  const { words, form, entry, choices, who, keyOf } = useNewPersonDialog(props);
+  const { words, form, entry, who, keyOf } = useNewPersonDialog(props);
   return (
     <StaffFormDialog
       form={form}
@@ -33,11 +34,12 @@ export function NewPersonDialog(props: NewPersonDialogProps) {
       <form.AppField name="job_title">
         {(f) => <f.TextField label={words.jobTitle} maxLength={80} />}
       </form.AppField>
-      {choices.map(({ name, ...choice }) => (
-        <form.AppField key={name} name={name}>
-          {(f) => <SelectField {...choice} value={f.state.value} onChange={f.handleChange} />}
-        </form.AppField>
-      ))}
+      <form.AppField name="department_id">
+        {(f) => <DepartmentField value={f.state.value} onChange={f.handleChange} />}
+      </form.AppField>
+      <form.AppField name="work_kind">
+        {(f) => <SelectField {...WORK} value={f.state.value} onChange={f.handleChange} />}
+      </form.AppField>
       <form.AppField name="started_on">
         {(f) => <f.TextField label={words.startedOn} type="date" dir="ltr" />}
       </form.AppField>

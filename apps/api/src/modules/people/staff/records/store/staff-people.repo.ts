@@ -18,7 +18,8 @@ import {
 import type { StaffFactsAsk, StaffPageAsk } from './store.types';
 
 const PERSON = `id, name, phone_e164, role, teacher_id, profile_id, job_title, department_id,
-  department_name, leader_id, work_kind, lives_abroad, started_on, ended_on, end_kind, version`;
+  department_name, manager_id, leader_id, work_kind, lives_abroad, started_on, ended_on, end_kind,
+  version`;
 const NAMED = 'id, name, teacher_id, profile_id';
 const NOBODY = { working: 0, away_today: 0 };
 
@@ -46,6 +47,11 @@ export class StaffPeopleRepo {
       .eq('profile_id', profileId)
       .maybeSingle();
     return personRow.parse(maybe(res));
+  }
+
+  async hasTeacher(teacherId: string): Promise<boolean> {
+    const members = this.db.from('staff_members').select('id');
+    return maybe(await members.eq('teacher_id', teacherId).maybeSingle()) !== null;
   }
 
   /** Who the given people are, each once. */

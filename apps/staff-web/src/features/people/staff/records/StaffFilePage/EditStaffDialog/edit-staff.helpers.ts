@@ -1,5 +1,5 @@
 import type { PhoneCheck } from '@ab/client-core';
-import { workKindSchema, type StaffFile } from '@ab/shared';
+import { workKindSchema, type StaffDepartment, type StaffFile } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { changedFields } from '@/features/people/staff/api';
 import { residenceOf, textOf, type Residence } from '@/features/people/staff/records/person-fields';
@@ -26,18 +26,29 @@ export const phoneIssues = ({ state }: PhoneCheck) =>
 export const isLinked = ({ teacher_id, profile_id }: StaffFile): boolean =>
   teacher_id !== null || profile_id !== null;
 
+/** The leader of the department counts without being anybody's choice, so the form starts empty. */
+const ownManager = ({ manager_id, manager }: StaffFile) => (manager_id === null ? null : manager);
+
 export const startOf = (file: StaffFile): Edited => ({
   phone: file.phone_e164,
   values: {
     own_name: file.name,
     job_title: file.job_title ?? '',
     department_id: file.department?.id ?? '',
-    manager: file.manager,
+    manager: ownManager(file),
     work_kind: file.work_kind ?? '',
     residence: residenceOf(file.lives_abroad),
     started_on: file.started_on ?? '',
   },
 });
+
+const E = t.hr.file.edit;
+/** Whom «nobody» leads to: the leader of the chosen department, never the person themselves. */
+export function leaderHint(personId: string, department: StaffDepartment | undefined): string {
+  const leader = department?.leader ?? null;
+  const counts = leader !== null && leader.id !== personId;
+  return counts ? E.managerHintNamed.replace('{name}', leader.name) : E.managerHint;
+}
 
 const LIVES_ABROAD: Readonly<Record<Residence, boolean | null>> = {
   unset: null,

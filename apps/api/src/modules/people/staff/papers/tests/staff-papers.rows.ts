@@ -29,7 +29,7 @@ export const ruleOf = ({ position: _at, ...rule }: StaffPaperKind): PaperKindRul
 export const person = (row: Partial<StaffPersonRow> = {}): StaffPersonRow => ({
   ...{ id: ID.member, name: 'هدى سمير', phone_e164: '+966500000101', role: 'teacher' },
   ...{ teacher_id: ID.teacher, profile_id: ID.login, job_title: null },
-  ...{ department_id: null, department_name: null, leader_id: null },
+  ...{ department_id: null, department_name: null, manager_id: null, leader_id: null },
   ...{ work_kind: 'employee', lives_abroad: false, started_on: '2026-01-04' },
   ...{ ended_on: null, end_kind: null, version: 1 },
   ...row,

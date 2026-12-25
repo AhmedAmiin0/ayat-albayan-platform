@@ -114,6 +114,8 @@ describe('adding those the academy already knows', () => {
     mockApi.answer('GET', '/hr/staff/candidates', { items: [] });
     fireEvent.click(dialog.getByRole('button', { name: addName(3) }));
     expect(await dialog.findByText('أُضيف شخص واحد')).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('nobody left to add: no button', async () => {

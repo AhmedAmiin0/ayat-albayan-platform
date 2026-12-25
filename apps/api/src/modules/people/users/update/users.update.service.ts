@@ -78,6 +78,7 @@ export class UsersUpdateService {
       this.assertSafe({ moved, actor, self: id === actor.id });
     }
     const record = this.recordOf({ input, before, to: chosen?.choice.role });
+    await this.access.assertMayLink(actor, record);
     await this.writer.check(id, input, record);
     await this.writer.write(id, { patch, input, record, before });
     if (chosen) this.journal.forget();

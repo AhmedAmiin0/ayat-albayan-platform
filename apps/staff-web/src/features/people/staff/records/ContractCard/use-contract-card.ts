@@ -21,6 +21,11 @@ export function useContractCard({ contracts }: ContractCardProps) {
   useLostFocus(card, form !== null);
   const { past, current, next } = contractPlan(contracts);
   const writes = can('staff.write');
+  /** The list of those that are over gives way to the form. */
+  const edit = (contract: StaffContract) => {
+    setReadsPast(false);
+    setForm(editForm(contract));
+  };
   return {
     card,
     blocks: current.map(placeOf),
@@ -28,7 +33,7 @@ export function useContractCard({ contracts }: ContractCardProps) {
     emptyText: past.length === 0 ? C.none : C.noneNow,
     pastLabel: C.past.replace('{n}', String(past.length)),
     form,
-    onEdit: writes ? (contract: StaffContract) => setForm(editForm(contract)) : null,
+    onEdit: writes ? edit : null,
     onNext: writes ? () => setForm(next) : null,
     nextLabel: next.title,
     closeForm: () => setForm(null),

@@ -1,9 +1,10 @@
 import type { StaffFile } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { StaffAccess } from '@/modules/people/staff/records/access';
+import { assertMayGiveLogin, StaffAccess } from '@/modules/people/staff/records/access';
 import { StaffFileView } from '@/modules/people/staff/records/shown';
 import type { StaffCreateBody, StaffPatchBody } from './file.types';
+import { givesAnotherLogin } from './person-change';
 import { StaffMemberWriter } from './staff-member.writer';
 
 /** One person's file (docs/81-hr.md §6). */
@@ -25,7 +26,9 @@ export class StaffFileService {
   }
 
   async patch(id: string, body: StaffPatchBody, user: AuthUser): Promise<StaffFile> {
-    await this.writer.patch(await this.access.toWrite(user, id), body, user.id);
+    const person = await this.access.toWrite(user, id);
+    if (givesAnotherLogin(person, body)) assertMayGiveLogin(user.permissions ?? []);
+    await this.writer.patch(person, body, user.id);
     return this.written(id, user);
   }
 

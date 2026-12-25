@@ -967,6 +967,20 @@
     "id"
    ]
   },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "version"
+   ]
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
@@ -1093,6 +1107,18 @@
         "name",
         "avatar_url"
        ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
       },
       {
        "type": "null"
@@ -1427,6 +1453,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",
@@ -15236,6 +15263,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -15564,6 +15603,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",
@@ -62090,6 +62130,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -62418,6 +62470,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",
@@ -85382,6 +85435,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -85710,6 +85775,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",
@@ -86146,6 +86212,18 @@
       }
      ]
     },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "work_kind": {
      "anyOf": [
       {
@@ -86474,6 +86552,7 @@
     "profile_id",
     "phone_e164",
     "manager",
+    "manager_id",
     "work_kind",
     "lives_abroad",
     "started_on",

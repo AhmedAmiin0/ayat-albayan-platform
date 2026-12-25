@@ -22,15 +22,18 @@ export interface ListScene extends HrRender {
   /** One page, or what each asked page answers. */
   pages?: StaffRow[] | ((asked: URLSearchParams) => Page);
   candidates?: StaffCandidate[];
+  /** What the departments answer, or a promise that fails. */
+  departments?: unknown;
 }
 
+const DEPARTMENTS = { items: [TEACHING, COORDINATION], without: 0 };
 const askedOf = (path: string) => new URL(path, 'http://x').searchParams;
 
 /** The list over these pages, two departments and nobody left to add. Returns what was opened. */
 export function openList(api: MockCall, scene: ListScene = {}) {
-  const { search = {}, pages = [], candidates = [], ...rest } = scene;
+  const { search = {}, pages = [], candidates = [], departments = DEPARTMENTS, ...rest } = scene;
   const opened: string[] = [];
-  api.answer('GET', '/hr/departments', { items: [TEACHING, COORDINATION], without: 0 });
+  api.answer('GET', '/hr/departments', departments);
   api.answer('GET', '/hr/staff/candidates', { items: candidates });
   api.onRead(({ path }) => {
     if (!/^\/hr\/staff(\?|$)/.test(path)) return undefined;

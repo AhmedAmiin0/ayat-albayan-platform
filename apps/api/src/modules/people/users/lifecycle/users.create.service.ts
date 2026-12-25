@@ -41,7 +41,10 @@ export class UsersCreateService {
     if (typeof chosen === 'string' || chosen === null) throw badRequest(chosen ?? 'unknown_role');
     assertMayAssign(actor, state, chosen.record);
     const kind = linkKindOf(input.role);
-    if (kind) await this.records.assertLinkable(kind, input);
+    if (kind) {
+      await this.access.assertMayLink(actor, { kind, request: input });
+      await this.records.assertLinkable(kind, input);
+    }
     const prepared = this.logins.prepare({ mode: input.credential, password: input.password });
     const { id, adopted } = await this.login(input, prepared.password);
     try {

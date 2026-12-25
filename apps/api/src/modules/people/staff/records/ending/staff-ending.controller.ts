@@ -32,9 +32,9 @@ export class StaffEndingController {
 
   @Route(staffEndingRoutes.undo)
   undoEnd(
-    @RouteInput() { params }: RouteInputOf<typeof staffEndingRoutes.undo>,
+    @RouteInput() { params, query }: RouteInputOf<typeof staffEndingRoutes.undo>,
     @CurrentUser() user: AuthUser,
   ): Promise<StaffFile> {
-    return this.ending.undo(params.id, user);
+    return this.ending.undo({ id: params.id, version: query.version }, user);
   }
 }

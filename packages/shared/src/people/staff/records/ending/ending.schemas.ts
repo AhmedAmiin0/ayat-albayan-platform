@@ -26,3 +26,6 @@ export const staffEndSchema = z.object({
   version: z.int(),
 });
 export type StaffEnd = z.infer<typeof staffEndSchema>;
+
+/** DELETE /hr/staff/:id/end: 409 changed when somebody set another end since. */
+export const staffEndUndoQuerySchema = z.object({ version: z.coerce.number().int().min(1) });

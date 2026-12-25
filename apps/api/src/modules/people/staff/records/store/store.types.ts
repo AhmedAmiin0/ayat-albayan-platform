@@ -56,10 +56,14 @@ export interface StaffContractChange {
   contract: StaffContractCreate;
 }
 
-/** The last day of work, written over the version that was read. */
-export interface StaffEndChange {
+/** A row and the version of it that was read. */
+export interface StaffVersion {
   id: string;
   version: number;
+}
+
+/** The last day of work, written over the version that was read. */
+export interface StaffEndChange extends StaffVersion {
   day: string;
   kind: StaffEndKind;
 }

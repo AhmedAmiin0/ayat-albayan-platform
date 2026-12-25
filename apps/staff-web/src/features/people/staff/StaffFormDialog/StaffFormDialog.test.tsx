@@ -17,7 +17,11 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
 });
 
-function Host({ send }: { send: () => Promise<void> }) {
+interface HostProps {
+  send: () => Promise<void>;
+  onClose?: () => void;
+}
+function Host({ send, onClose = vi.fn() }: HostProps) {
   const form = useAppForm(
     mappedRouteForm({
       route: staffEndingRoutes.end,
@@ -29,7 +33,8 @@ function Host({ send }: { send: () => Promise<void> }) {
     }),
   );
   return (
-    <StaffFormDialog form={form} title="end" onClose={vi.fn()}>
+    <StaffFormDialog form={form} title="end" onClose={onClose}>
+      <p role="alert" />
       <form.AppField name="ended_on">{(f) => <f.TextField label="day" />}</form.AppField>
     </StaffFormDialog>
   );
@@ -55,7 +60,7 @@ describe('a form that is refused', () => {
     render(<Host send={() => Promise.reject(new ApiError(409, { code: 'changed' }))} />);
     fill();
     save();
-    const line = await screen.findByRole('alert');
+    const line = (await screen.findByText(t.hr.staff.errors.changed)).closest('[role="alert"]');
     await waitFor(() => expect(shown).toHaveBeenCalledWith(line));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: t.common.save }));
   });
@@ -76,5 +81,29 @@ describe('a form that is refused', () => {
     save();
     await waitFor(() => expect(send).toHaveBeenCalled());
     expect(shown).not.toHaveBeenCalled();
+  });
+});
+
+describe('a form on its way', () => {
+  const cancel = () => screen.getByRole<HTMLButtonElement>('button', { name: t.common.cancel });
+  const cross = () => screen.getByRole('button', { name: t.common.close });
+  const waysOut = [cancel, cross].map((way) => () => fireEvent.click(way()));
+  waysOut.push(() => fireEvent.keyDown(document, { key: 'Escape' }));
+
+  it('cannot be closed, and can again once it is refused', async () => {
+    const onClose = vi.fn();
+    let refuse: (error: Error) => void = () => undefined;
+    const send = vi.fn(() => new Promise<void>((_, reject) => (refuse = reject)));
+    render(<Host send={send} onClose={onClose} />);
+    fill();
+    save();
+    await waitFor(() => expect(send).toHaveBeenCalled());
+    expect(cancel().disabled).toBe(true);
+    waysOut.forEach((leave) => leave());
+    expect(onClose).not.toHaveBeenCalled();
+    refuse(new ApiError(409, { code: 'changed' }));
+    await waitFor(() => expect(cancel().disabled).toBe(false));
+    waysOut.forEach((leave) => leave());
+    expect(onClose).toHaveBeenCalledTimes(3);
   });
 });

@@ -12847,11 +12847,14 @@
       "edit": {
         "title": "Edit the file of {name}",
         "linked": "The name and the WhatsApp number come from this person’s account and are edited there.",
-        "managerHint": "With nobody chosen, the leader of the department is the direct leader."
+        "managerHint": "With nobody chosen, the leader of the department is the direct leader.",
+        "managerHintNamed": "With nobody chosen, the direct leader is the leader of the department: {name}."
       },
       "changed": {
         "plain": "Somebody else edited this file before you. It now shows as it is, and what you typed is kept. Check it, then save again.",
-        "fields": "Somebody else edited this file before you: {fields}. It now shows as it is, and what you typed is kept. Check it, then save again."
+        "fields": "Somebody else edited this file before you: {fields}. It now shows as it is, and what you typed is kept. Check it, then save again.",
+        "end": "Somebody else edited this file before you. It now shows as it is, and what you typed is kept. Check it, then press “{button}” again.",
+        "undo": "Somebody else edited this file before you. It now shows as it is. Check it, then press “{button}” again."
       },
       "contract": {
         "none": "No contract yet",
@@ -12887,7 +12890,8 @@
           "paidBy": "Paid by",
           "notice": "Notice before the contract is ended (in days)",
           "noticeError": "Enter a number from 0 to 365, or leave it empty",
-          "openNow": "The current contract has no last day. Set it first, so that the new one can start after it."
+          "openNow": "The current contract has no last day. Set it first, so that the new one can start after it.",
+          "openNext": "The next contract has no last day. Set it first, so that the new one can start after it."
         }
       },
       "papers": {

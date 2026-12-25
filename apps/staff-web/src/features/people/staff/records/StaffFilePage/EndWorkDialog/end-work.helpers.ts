@@ -10,7 +10,7 @@ export const END_KINDS = STAFF_END_KINDS.map((value) => ({
   value,
   label: t.hr.staff.endKinds[value],
 }));
-export const END_MESSAGES = { changed: t.hr.file.changed.plain };
+export const END_MESSAGES = { changed: t.hr.file.changed.end.replace('{button}', G.submit) };
 export const EMPTY: EndValues = { ended_on: '', end_kind: '' };
 
 const FIELDS = ['ended_on', 'end_kind'] as const;

@@ -22,6 +22,7 @@ const readRepos = () => ({
   people: {
     person: vi.fn<StaffPeopleRepo['person']>(nobody),
     ofLogin: vi.fn<StaffPeopleRepo['ofLogin']>(nobody),
+    hasTeacher: vi.fn<StaffPeopleRepo['hasTeacher']>(answer(false)),
     named: vi.fn<StaffPeopleRepo['named']>(none),
     page: vi.fn<StaffPeopleRepo['page']>(none),
     counts: vi.fn<StaffPeopleRepo['counts']>(answer({ working: 0, away_today: 0 })),

@@ -37,7 +37,8 @@ export function staffRecordMutations(call: Call): StaffRecordMutations {
       staleKeys: person,
     },
     undoEnd: {
-      mutationFn: (id) => call({ route: ending.undo, params: { id } }),
+      mutationFn: ({ id, version }) =>
+        call({ route: ending.undo, params: { id }, query: { version } }),
       staleKeys: person,
     },
     addDepartment: {

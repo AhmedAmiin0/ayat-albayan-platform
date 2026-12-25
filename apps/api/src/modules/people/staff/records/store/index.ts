@@ -20,4 +20,5 @@ export type {
   StaffLink,
   StaffMemberUpdate,
   StaffPageAsk,
+  StaffVersion,
 } from './store.types';

@@ -3,7 +3,8 @@
 -- of its papers are told by one moment.
 --
 -- 1. staff_people: who a staff row is, with the name and phone of the teacher, the login or the row
---    itself, the role, the department's name and the leader (staff_leader_of). Service role only.
+--    itself, the role, the department's name, the leader who counts (staff_leader_of) and the one
+--    chosen for this person alone (manager_id). Service role only.
 -- 2. staff_away_today: whether a teacher is off at some time of the day it is where they live.
 -- 3. staff_page: one page by name, p_limit + 1 rows after (p_after_name, p_after_id). p_leader cuts
 --    the rows to one leader's people, p_ids to a set the API already chose (the state of papers).
@@ -31,7 +32,8 @@ select m.id,
   coalesce(p.role, case when t.id is not null then 'teacher'::public.user_role end) as role,
   m.teacher_id, m.profile_id, m.job_title,
   m.department_id, d.name as department_name, public.staff_leader_of(m.id) as leader_id,
-  m.work_kind, m.lives_abroad, m.started_on, m.ended_on, m.end_kind, m.version
+  m.work_kind, m.lives_abroad, m.started_on, m.ended_on, m.end_kind, m.version,
+  m.manager_id
 from public.staff_members m
 left join public.teachers t on t.id = m.teacher_id
 left join public.profiles p on p.id = m.profile_id
