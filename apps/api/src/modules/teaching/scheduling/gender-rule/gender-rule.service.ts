@@ -22,7 +22,7 @@ const assertSavable = (plan: RulePlan, { confirmed }: GenderRuleSave): void => {
 
 interface Around {
   mayChange: boolean;
-  girls: readonly string[];
+  girls: number;
 }
 
 const shown = ({ rule, second }: StoredRule, { mayChange, girls }: Around): GenderRuleView => ({
@@ -30,7 +30,7 @@ const shown = ({ rule, second }: StoredRule, { mayChange, girls }: Around): Gend
   changed: rule.changed,
   may_change: mayChange,
   second: second?.value ?? null,
-  girls_with_man: girls.length,
+  girls_with_man: girls,
 });
 
 /** GET and PUT /settings/gender-rule: who teaches the girls (docs/03 R-OPEN). */

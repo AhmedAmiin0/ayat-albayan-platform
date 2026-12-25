@@ -4751,12 +4751,7 @@
   },
   "src/modules/people/students/students.controller.test.ts": {
     "typescript/dot-notation": {
-      "count": 6
-    }
-  },
-  "src/modules/people/students/students.controller.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
+      "count": 5
     }
   },
   "src/modules/people/students/students.filters.ts": {
@@ -4774,11 +4769,6 @@
       "count": 1
     }
   },
-  "src/modules/people/students/students.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/people/students/students.service.ts": {
     "complexity": {
       "count": 1
@@ -4791,11 +4781,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/modules/people/students/students.sort.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
     }
   },
   "src/modules/people/teacher-students/teacher-students.fakes.ts": {

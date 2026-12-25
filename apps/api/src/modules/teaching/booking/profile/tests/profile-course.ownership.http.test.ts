@@ -28,6 +28,7 @@ describe('profile course changes while «اشتراط التعيين» is ON', (
     }
     const view = await t.get('sales', `${TIMES}?subscriptionId=${SUB_ID}`);
     expect([view.statusCode, view.json().code]).toEqual([403, 'not_your_student']);
+    expect(t.m.fit.listFor).not.toHaveBeenCalled();
     expect(t.m.writer.apply).not.toHaveBeenCalled();
     expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
     expect(t.m.sales.ownership).toHaveBeenCalledWith(SALES);

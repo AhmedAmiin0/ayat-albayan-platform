@@ -3,18 +3,28 @@ import {
   isManForGirl,
   teacherChoices,
   teacherFits,
+  type GirlList,
   type ListedTeacher,
   type TeachersFor,
 } from '@ab/schedule';
+import { GENDER_RULE_REFUSED, type ManIn } from '@ab/settings';
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
-import { after, filePairs, mergePairs, teaches } from './teacher-fit.pairs';
+import { GirlsWithManRepo } from './girls-with-man.repo';
+import { after, filePairs, menPairs, mergePairs } from './teacher-fit.pairs';
 import { TeacherFitRepo } from './teacher-fit.repo';
 import { TeacherFitSettings } from './teacher-fit.settings';
-import type { FileChange, NewPair, Pair, TeacherChoice } from './teacher-fit.types';
+import type {
+  FileChange,
+  GirlWithMan,
+  NewPair,
+  NewPairs,
+  Pair,
+  TeacherChoice,
+} from './teacher-fit.types';
 
-const fits = (pair: Pair, ruleOn: boolean): boolean =>
-  teacherFits({ ...pair, ruleOn, chosenBy: 'person' });
+const fits = (pair: Pair): boolean => teacherFits({ ...pair, ruleOn: true, chosenBy: 'person' });
+const kindOf = (ruleOn: boolean): GirlList => (ruleOn ? 'women_only' : 'women_first');
 
 /**
  * Refuses a new pair of a male teacher and a girl with 409 gender_rule, before the save writes
@@ -24,6 +34,7 @@ const fits = (pair: Pair, ruleOn: boolean): boolean =>
 export class TeacherFit {
   constructor(
     private readonly repo: TeacherFitRepo,
+    private readonly girls: GirlsWithManRepo,
     private readonly settings: TeacherFitSettings,
   ) {}
 
@@ -44,12 +55,17 @@ export class TeacherFit {
       this.settings.forList(),
     ]);
     const hers = [...planned.values()].flat().concat(teacher_id ?? []);
-    const girl_list = ruleOn ? 'women_only' : 'women_first';
     return teacherChoices({ teachers, student: gender, hers, ruleOn }).map((t) => ({
       ...t,
-      girl_list,
+      girl_list: kindOf(ruleOn),
       ...(isManForGirl(t.gender, gender) && hers.includes(t.id) ? { current_man: true } : {}),
     }));
+  }
+
+  /** How the teachers of this girl are listed, told beside an empty list too; else null. */
+  async listFor(studentId: string): Promise<GirlList | null> {
+    const [file] = await this.repo.students([studentId]);
+    return file?.gender === 'female' ? kindOf(await this.settings.forList()) : null;
   }
 
   /** While the rule is on, a wish for a teacher's gender saved in a girl's file says nothing. */
@@ -57,20 +73,22 @@ export class TeacherFit {
     return student === 'female' && (await this.settings.forList());
   }
 
-  async assertPair({ teacherId, studentIds = [], newStudents = [] }: NewPair): Promise<void> {
-    const [teacher, files, planned] = await Promise.all([
-      this.repo.teacherGender(teacherId),
+  assertPair({ teacherId, ...students }: NewPair): Promise<void> {
+    return this.assertPairs({ ...students, teacherIds: [teacherId] });
+  }
+
+  /** One check for the whole save: without a man, or without a girl, it ends after the files. */
+  async assertPairs({ teacherIds, studentIds = [], newStudents = [] }: NewPairs): Promise<void> {
+    const [genders, files] = await Promise.all([
+      this.repo.genders(teacherIds),
       this.repo.students(studentIds),
-      this.repo.plannedMen(studentIds),
     ]);
-    await this.assertFits([
-      ...files.map((file) => ({
-        teacher,
-        student: file.gender,
-        isHers: teaches(teacherId, file, planned),
-      })),
-      ...newStudents.map((gender) => ({ teacher, student: gender ?? null, isHers: false })),
-    ]);
+    const men = [...genders].filter(([, gender]) => gender === 'male').map(([id]) => id);
+    if (men.length === 0) return;
+    const girls = files.filter((file) => file.gender === 'female');
+    const ids = girls.map((girl) => girl.id);
+    const planned = await this.repo.plannedMen(ids, men);
+    await this.assertFits(menPairs({ men, girls, planned, newStudents }));
   }
 
   async assertFile(edit: FileChange): Promise<void> {
@@ -81,11 +99,13 @@ export class TeacherFit {
       this.repo.plannedMen([before.id]),
       this.genderOf(next.teacher_id),
     ]);
-    await this.assertFits(filePairs({ edit, planned, teacher }));
+    const { file, lessons } = filePairs({ edit, planned, teacher });
+    const manIn = { man_in: fits(file) ? 'lessons' : 'file' } as const;
+    await this.assertFits([file, ...lessons], manIn);
   }
 
   async assertTeacherGender(teacherId: string, gender: Gender | undefined): Promise<void> {
-    if (gender !== 'male' || (await this.repo.teacherGender(teacherId)) === 'male') return;
+    if (gender !== 'male' || (await this.genderOf(teacherId)) === 'male') return;
     const student = (await this.repo.teachesGirl(teacherId)) ? 'female' : null;
     await this.assertFits([{ teacher: gender, student, isHers: false }]);
   }
@@ -104,17 +124,23 @@ export class TeacherFit {
   }
 
   /** The girls who still have a man: they go on until the office has found a woman for them. */
-  girlsWithMan(): Promise<string[]> {
-    return this.repo.girlsTaughtByMen();
+  async girlsWithMan(): Promise<number> {
+    return (await this.girls.list()).length;
   }
 
-  private genderOf(teacherId: string | null): Promise<Gender | null> {
-    return teacherId ? this.repo.teacherGender(teacherId) : Promise.resolve(null);
+  /** The same girls while only women teach girls; null while men may too: then nobody waits. */
+  async girlsWaiting(): Promise<GirlWithMan[] | null> {
+    return (await this.settings.forList()) ? this.girls.list() : null;
+  }
+
+  private async genderOf(teacherId: string | null): Promise<Gender | null> {
+    if (!teacherId) return null;
+    return (await this.repo.genders([teacherId])).get(teacherId) ?? null;
   }
 
   /** The setting is read only when the answer depends on it. */
-  private async assertFits(pairs: readonly Pair[]): Promise<void> {
-    if (pairs.every((pair) => fits(pair, true))) return;
-    if (await this.settings.forSave()) throw conflict('gender_rule');
+  private async assertFits(pairs: readonly Pair[], details: { man_in?: ManIn } = {}) {
+    if (pairs.every(fits)) return;
+    if (await this.settings.forSave()) throw conflict(GENDER_RULE_REFUSED, details);
   }
 }

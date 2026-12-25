@@ -43,11 +43,12 @@ export const aRow = (over: Partial<ConfigRow> = {}): ConfigRow => ({
 interface World {
   rows?: ConfigRow[];
   second?: SecondQuestion;
-  girls?: string[];
+  /** How many girls have a man now. */
+  girls?: number;
 }
 
 /** The service over rows in memory, with what it wrote, logged and announced. */
-export function genderRule({ rows = [aRow()], second, girls = [] }: World = {}) {
+export function genderRule({ rows = [aRow()], second, girls = 0 }: World = {}) {
   const logged: AuditEntry[] = [];
   const announced: string[] = [];
   const audit = { record: vi.fn((entry: AuditEntry) => Promise.resolve(void logged.push(entry))) };

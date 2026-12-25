@@ -58,11 +58,14 @@ export class ProfileCourse {
     const subscriptionId = picked ?? (await this.repo.currentSubscription(studentId));
     await this.ownedBy(studentId, subscriptionId);
     await this.course.owned(subscriptionId, actorOf(user));
-    const view = await this.views.view(subscriptionId);
+    const [view, girl_list] = await Promise.all([
+      this.views.view(subscriptionId),
+      this.course.girlList(studentId),
+    ]);
     const course = await this.queries.course(subscriptionId);
     const upcoming = await this.repo.upcoming(course.map((r) => r.rule_id));
     const nextLesson = changeEffectiveFrom(upcoming, { tz: view.course.tz, now: new Date() });
-    return asResponse(profileCourseViewSchema, { ...view, nextLesson });
+    return asResponse(profileCourseViewSchema, { ...view, nextLesson, girl_list });
   }
 
   /** 403 not_your_student before anything of another assistant's student is read (actorOf). */

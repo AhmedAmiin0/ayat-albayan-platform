@@ -43,7 +43,7 @@ describe('GET /settings/gender-rule (R-OPEN)', () => {
 
   it('counts the girls who have a man now, also while the rule is off', async () => {
     const rows = [aRow({ value: false, updatedBy: BOSS })];
-    const { service } = genderRule({ rows, girls: ['g1', 'g2'] });
+    const { service } = genderRule({ rows, girls: 2 });
     expect((await service.view(BOSS)).girls_with_man).toBe(2);
   });
 });

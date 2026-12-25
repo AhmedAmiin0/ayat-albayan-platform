@@ -5,10 +5,10 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier
 import { DB } from '@/common/db/db.module';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { featureRoot } from '@/common/infra/test-root';
-import { readerOf } from '@/common/settings/settings.fakes';
+import { fakeSettings } from '@/common/settings/settings.fakes';
+import { SettingsService } from '@/common/settings/settings.service';
 import { family, studentRow } from '@/modules/people/students/testing/students.rows';
 import { StudentsModule } from './students.module';
-import { StudentsSettings } from './students.settings';
 
 const results: Record<string, FakeResult[]> = {};
 const fake = fakeDb(results);
@@ -33,8 +33,8 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
       .useValue(systemResolver)
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
-      .overrideProvider(StudentsSettings)
-      .useValue(readerOf(StudentsSettings, { meeting_link_auto: true }))
+      .overrideProvider(SettingsService)
+      .useValue(fakeSettings({ meeting_link_auto: true }))
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     await app.init();
@@ -64,10 +64,13 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
   });
 
   it('list: forwards the filters; junk filters → 400 (R-STU-01)', async () => {
-    results['v_student_list'] = [{ data: [], count: 0 }];
-    const ok = await send({ method: 'GET', url: '/students?status=trial,active&teacher=none&package=unpaid&weekly=yes' });
-    expect(ok.statusCode).toBe(200);
-    expect(fake.argsOf('v_student_list', 'in')).toEqual(['status', ['trial', 'active']]);
+    results.v_student_list = [{ data: [], count: 0 }];
+    const girl = { id: 's1', code: 'AB-0183', teacher: { display_name_ar: 'أبرار' } };
+    results.students = [{ data: [girl] }, { data: [] }, { data: [] }];
+    const ok = await send({ method: 'GET', url: '/students?status=trial,active&teacher=none&package=unpaid&weekly=yes&woman=needed' });
+    expect([ok.statusCode, ok.json().girls_with_man]).toEqual([200, 1]);
+    const lists = fake.calls.filter((c) => c.table === 'v_student_list' && c.method === 'in').map((c) => c.args);
+    expect(lists).toEqual([['status', ['trial', 'active']], ['code', ['AB-0183']]]);
     expect(fake.argsOf('v_student_list', 'is')).toEqual(['teacher_id', null]);
     const bad = await send({ method: 'GET', url: '/students?package=free' });
     expect(bad.statusCode).toBe(400);
@@ -76,7 +79,7 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
   it('status-counts returns a count per status', async () => {
     const n = [1, 2, 4, 3, 5, 6, 0, 0];
     results['v_student_list'] = n.map((count) => ({ count }));
-    const res = await send({ method: 'GET', url: '/students/status-counts?teacher=none' });
+    const res = await send({ method: 'GET', url: '/students/status-counts?teacher=none&woman=needed' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
       new: 1,

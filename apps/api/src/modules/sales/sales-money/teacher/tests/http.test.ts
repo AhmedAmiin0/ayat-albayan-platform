@@ -33,6 +33,7 @@ describe('POST /sales/subscriptions with teacherId; GET /sales/subscriptions/tea
     resetMocks(m);
     salesDefaults(m);
     assign.mockClear();
+    ensure.mockClear();
     subscribe.mockClear();
   });
 
@@ -77,6 +78,8 @@ describe('POST /sales/subscriptions with teacherId; GET /sales/subscriptions/tea
   it('another assistant’s student: 403 not_your_student, nothing assigned; a bad id is 400', async () => {
     const res = await call({ method: 'POST', url: '/sales/subscriptions', token: 'salesB', body: { ...CREATE, teacherId: TEACHER } });
     expect([res.statusCode, res.json().code]).toEqual([403, 'not_your_student']);
+    // A refused teacher would tell that she is a girl.
+    expect(ensure).not.toHaveBeenCalled();
     expect((await call({ method: 'POST', url: '/sales/subscriptions', token: 'salesA', body: { ...CREATE, teacherId: 'x' } })).statusCode).toBe(400);
     expect(assign).not.toHaveBeenCalled();
   });

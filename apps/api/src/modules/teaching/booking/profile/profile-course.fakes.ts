@@ -65,7 +65,7 @@ function mocks() {
     options: { list: vi.fn() },
     sales: { ownership: vi.fn() },
     packages: { studentBalance: vi.fn() },
-    fit: { assertPair: vi.fn() },
+    fit: { assertPair: vi.fn(), assertPairs: vi.fn(), listFor: vi.fn() },
   };
 }
 
@@ -99,6 +99,7 @@ function reset(m: ReturnType<typeof mocks>): void {
   m.drafts.status.mockResolvedValue('active');
   m.ruleExtend.extend.mockResolvedValue({ rule_id: 'ra', until: '', inserted: 1, conflicts: [] });
   m.views.view.mockResolvedValue(VIEW);
+  m.fit.listFor.mockResolvedValue(null);
 }
 
 /** `settings`: the academy switches (default: the ownership rule off, any student). */

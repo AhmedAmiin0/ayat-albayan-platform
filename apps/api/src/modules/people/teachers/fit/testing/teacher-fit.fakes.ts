@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { Gender } from '@ab/catalog';
+import type { GirlsWithManRepo } from '@/modules/people/teachers/fit/girls-with-man.repo';
 import type { TeacherFitRepo } from '@/modules/people/teachers/fit/teacher-fit.repo';
 import { TeacherFit } from '@/modules/people/teachers/fit/teacher-fit.service';
 import type { TeacherFitSettings } from '@/modules/people/teachers/fit/teacher-fit.settings';
@@ -23,34 +24,58 @@ export const aStudentFile = (over: Partial<StudentFile> = {}): StudentFile => ({
   ...over,
 });
 
-function fitRepo(world: FitWorld): TeacherFitRepo {
-  const { students = [aStudentFile()], planned = {} } = world;
-  const teachers = world.teachers ?? { [MAN]: 'male', [WOMAN]: 'female' };
-  const of = <T>(value: T): Promise<T> => Promise.resolve(value);
-  const girls = new Set(students.filter((s) => s.gender === 'female').map((s) => s.id));
+const of = <T>(value: T): Promise<T> => Promise.resolve(value);
+
+const filled = (world: FitWorld): Required<FitWorld> => ({
+  ruleOn: true,
+  teachers: { [MAN]: 'male', [WOMAN]: 'female' },
+  students: [aStudentFile()],
+  planned: {},
+  ...world,
+});
+
+function fitRepo({ teachers, students, planned }: Required<FitWorld>): TeacherFitRepo {
+  const menOf = (id: string, among?: readonly string[]) =>
+    (planned[id] ?? []).filter((man) => among?.includes(man) ?? true);
+  const hasTeacher = (id: string, file: StudentFile) =>
+    file.teacher_id === id || menOf(file.id).includes(id);
   const repo: Pick<TeacherFitRepo, keyof TeacherFitRepo> = {
-    teacherGender: (id) => of(teachers[id] ?? null),
+    genders: (ids) => of(new Map(Object.entries(teachers).filter(([id]) => ids.includes(id)))),
     students: (ids) => of(students.filter((s) => ids.includes(s.id))),
-    plannedMen: (ids) => of(new Map(ids.map((id) => [id, planned[id] ?? []]))),
-    teachesGirl: (id) =>
-      of(
-        students.some(
-          (s) => girls.has(s.id) && (s.teacher_id === id || planned[s.id]?.includes(id)),
-        ),
-      ),
-    girlsTaughtByMen: () => of([...girls]),
+    plannedMen: (ids, among) => of(new Map(ids.map((id) => [id, menOf(id, among)]))),
+    teachesGirl: (id) => of(students.some((s) => s.gender === 'female' && hasTeacher(id, s))),
   };
   return repo as TeacherFitRepo;
 }
 
-/** The check over plain lists, with the two reads of the setting to count. */
-export function watchedFit(world: FitWorld = {}) {
-  const { ruleOn = true } = world;
-  const forList = vi.fn(() => Promise.resolve(ruleOn));
-  const forSave = vi.fn(() => Promise.resolve(ruleOn));
+/** Every girl of the world with the first of her men, who goes by his id. */
+function girlsRepo({ teachers, students, planned }: Required<FitWorld>) {
+  const menOf = ({ id, teacher_id }: StudentFile) =>
+    [teacher_id ?? '', ...(planned[id] ?? [])].filter((t) => teachers[t] === 'male');
+  const girls = students.filter((s) => s.gender === 'female');
+  const list = girls.flatMap((girl) =>
+    menOf(girl)
+      .slice(0, 1)
+      .map((man) => ({ id: girl.id, code: `AB-${girl.id}`, man })),
+  );
+  return { list: vi.fn(() => of(list)) };
+}
+
+/** The two reads of the setting, to count and to hand in. */
+export function watchedRule(ruleOn = true) {
+  const forList = vi.fn(() => of(ruleOn));
+  const forSave = vi.fn(() => of(ruleOn));
   const settings: Pick<TeacherFitSettings, keyof TeacherFitSettings> = { forList, forSave };
-  const fit = new TeacherFit(fitRepo(world), settings as TeacherFitSettings);
-  return { fit, forList, forSave };
+  return { forList, forSave, settings: settings as TeacherFitSettings };
+}
+
+/** The check over plain lists, with the reads to count. */
+export function watchedFit(world: FitWorld = {}) {
+  const whole = filled(world);
+  const { settings, ...reads } = watchedRule(whole.ruleOn);
+  const girls = girlsRepo(whole);
+  const fit = new TeacherFit(fitRepo(whole), girls as unknown as GirlsWithManRepo, settings);
+  return { fit, ...reads, girlsWithMan: girls.list };
 }
 
 /** The check as another module injects it, over plain lists. */

@@ -92,6 +92,16 @@ export class CourseChange {
     return this.deps.fit.assertPair({ teacherId, studentIds: [studentId] });
   }
 
+  /** The same for every teacher of a course at once. */
+  assertTeachers(teacherIds: readonly string[], studentId: string): Promise<void> {
+    return this.deps.fit.assertPairs({ teacherIds, studentIds: [studentId] });
+  }
+
+  /** How the teachers of a girl are listed; null for every other student. */
+  girlList(studentId: string) {
+    return this.deps.fit.listFor(studentId);
+  }
+
   private async planned(req: CourseMove, actor: ChangeActor, sub: CourseSub): Promise<Planned> {
     const loaded = await this.load(sub);
     if (req.teacherId) await this.assertTeacher(req.teacherId, sub.student_id);

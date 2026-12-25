@@ -61,25 +61,30 @@ describe('GET / POST /students/:id/course-extend', () => {
   });
 
   it('a girl whose course would go on with a man: 409 gender_rule, nothing booked (R-OPEN)', async () => {
-    t().m.fit.assertPair.mockRejectedValue(conflict('gender_rule'));
+    t().m.fit.assertPairs.mockRejectedValue(conflict('gender_rule'));
     for (const res of [await t().get('admin', URL), await t().post('admin', URL, { subscriptionId: SUB_ID })]) {
       expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
     }
-    expect(t().m.fit.assertPair).toHaveBeenCalledWith({ teacherId: T_OLD, studentIds: [S1] });
+    expect(t().m.fit.assertPairs).toHaveBeenCalledWith({ teacherIds: [T_OLD], studentIds: [S1] });
     expect(t().m.extendRepo.extendRules).not.toHaveBeenCalled();
     expect(t().m.ruleExtend.extend).not.toHaveBeenCalled();
     t().m.lessons.ofCourse.mockResolvedValue(held(8));
     expect((await t().get('admin', URL)).statusCode).toBe(200);
   });
 
-  it('asks for the teacher of every day that goes on, not only of the first', async () => {
+  it('asks once for the teachers of all days that go on, not only of the first', async () => {
     t().m.queries.rules.mockResolvedValue([RULE_A, { ...RULE_B, teacher_id: 'second' }]);
-    t().m.fit.assertPair.mockImplementation(async ({ teacherId }: { teacherId: string }) => {
-      if (teacherId === 'second') throw conflict('gender_rule');
-    });
-    const res = await t().post('admin', URL, { subscriptionId: SUB_ID });
-    expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
-    expect(t().m.extendRepo.extendRules).not.toHaveBeenCalled();
+    expect((await t().get('admin', URL)).statusCode).toBe(200);
+    const asked = { teacherIds: [T_OLD, 'second'], studentIds: [S1] };
+    expect(t().m.fit.assertPairs.mock.calls).toEqual([[asked]]);
+  });
+
+  it('does not ask for the teacher of a day that ended: he teaches none of the new lessons', async () => {
+    const left = { ...RULE_B, status: 'ended', ends_on: '2026-10-28', teacher_id: 'left' };
+    t().m.queries.rules.mockResolvedValue([RULE_A, left]);
+    expect((await t().post('admin', URL, { subscriptionId: SUB_ID })).statusCode).toBe(200);
+    const asked = { teacherIds: [T_OLD], studentIds: [S1] };
+    expect(t().m.fit.assertPairs.mock.calls).toEqual([[asked]]);
   });
 
   it('a stopped package is 409 already_cancelled; a teacher 403', async () => {

@@ -1,5 +1,11 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { aManForAGirl, REFUSED } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
+import {
+  aFit,
+  aManForAGirl,
+  aStudentFile,
+  REFUSED,
+  WOMAN,
+} from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { BODY, S1, setup } from '@/modules/teaching/booking/course-change/course-change.fakes';
 import { ROLE_ADMIN } from '@/common/auth/auth.fakes';
 
@@ -31,5 +37,21 @@ describe('the rest of a course never goes from a woman to a man (R-OPEN)', () =>
     t.writer.replay.mockResolvedValue(first);
     const move = { ...BODY, teacherId: MAN, clientRequestId: requestId };
     await expect(t.service.change(move, actor)).resolves.toEqual(first);
+  });
+
+  it('asks for all teachers of the days that go on in one check', async () => {
+    const fit = aFit({
+      teachers: { [WOMAN]: 'female', [MAN]: 'male' },
+      students: [aStudentFile({ id: S1 })],
+    });
+    const { service } = setup({ fit });
+    await service.assertTeachers([WOMAN], S1);
+    await expect(service.assertTeachers([WOMAN, MAN], S1)).rejects.toMatchObject(REFUSED);
+  });
+
+  it('says how the teachers of a girl are listed', async () => {
+    const { service } = setup({ fit: aManForAGirl(MAN, [S1]) });
+    expect(await service.girlList(S1)).toBe('women_only');
+    expect(await service.girlList('nobody')).toBeNull();
   });
 });

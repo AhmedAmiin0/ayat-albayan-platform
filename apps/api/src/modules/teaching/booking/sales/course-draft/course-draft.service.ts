@@ -1,5 +1,6 @@
 import type { BookingRequest, CourseDraftSaved } from '@ab/shared';
 import type { BookingResult } from '@ab/schedule';
+import { GENDER_RULE_REFUSED } from '@ab/settings';
 import { HttpException, HttpStatus, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { PackageEvents } from '@/common/infra/events/lesson-events';
@@ -13,7 +14,7 @@ type ConfirmOutcome = 'none' | 'held' | 'booked' | 'clash' | 'teacher' | 'failed
 
 /** What the staff are told: a man for a girl, a time that was taken, or a failure. */
 function missReason(e: unknown): 'clash' | 'teacher' | 'failed' {
-  if (errorCode(e) === 'gender_rule') return 'teacher';
+  if (errorCode(e) === GENDER_RULE_REFUSED) return 'teacher';
   return e instanceof HttpException && e.getStatus() < 500 ? 'clash' : 'failed';
 }
 

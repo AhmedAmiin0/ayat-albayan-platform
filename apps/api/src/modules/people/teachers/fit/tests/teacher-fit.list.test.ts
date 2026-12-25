@@ -74,3 +74,59 @@ describe('a list of teachers for one student (R-OPEN)', () => {
     expect((await listFor({})).forList).not.toHaveBeenCalled();
   });
 });
+
+describe('what a list for a girl is, asked beside the list itself', () => {
+  const onlyWomen = (gender: 'female' | 'male' | null, ruleOn = true) =>
+    watchedFit({ ruleOn }).fit.onlyWomen(gender);
+
+  it('drops the wish for a gender in her file only for a girl and only while the rule is on', async () => {
+    expect(await onlyWomen('female')).toBe(true);
+    expect(await onlyWomen('female', false)).toBe(false);
+    expect([await onlyWomen('male'), await onlyWomen(null)]).toEqual([false, false]);
+  });
+
+  it('says how her teachers are listed, also when nobody would be in the list', async () => {
+    const kind = (world: FitWorld) => watchedFit({ teachers: {}, ...world }).fit.listFor('girl');
+    expect(await kind({})).toBe('women_only');
+    expect(await kind({ ruleOn: false })).toBe('women_first');
+  });
+
+  it('says nothing for a boy, a student without a gender and nobody, and reads no setting', async () => {
+    for (const gender of ['male', null] as const) {
+      const { fit, forList } = watchedFit({ students: [aStudentFile({ gender })] });
+      expect([await fit.listFor('girl'), await fit.listFor('nobody')]).toEqual([null, null]);
+      expect(forList).not.toHaveBeenCalled();
+    }
+  });
+});
+
+describe('the girls who wait for a woman (R-OPEN-02)', () => {
+  const students = [
+    aStudentFile({ id: 'in-file', teacher_id: MAN }),
+    aStudentFile({ id: 'in-lesson', teacher_id: WOMAN }),
+    aStudentFile({ id: 'with-woman', teacher_id: WOMAN }),
+    aStudentFile({ id: 'boy', gender: 'male', teacher_id: MAN }),
+  ];
+  const world = { students, planned: { 'in-lesson': [MAN] } };
+
+  it('are named with their man while the rule is on, by the setting of the lists', async () => {
+    const { fit, forSave } = watchedFit(world);
+    expect(await fit.girlsWaiting()).toEqual([
+      { id: 'in-file', code: 'AB-in-file', man: MAN },
+      { id: 'in-lesson', code: 'AB-in-lesson', man: MAN },
+    ]);
+    expect(forSave).not.toHaveBeenCalled();
+  });
+
+  it('are nobody’s question while the rule is off: null, and no girl is read', async () => {
+    const { fit, girlsWithMan } = watchedFit({ ...world, ruleOn: false });
+    expect(await fit.girlsWaiting()).toBeNull();
+    expect(girlsWithMan).not.toHaveBeenCalled();
+  });
+
+  it('are counted for the page of the rule whatever the rule says', async () => {
+    for (const ruleOn of [true, false]) {
+      expect(await watchedFit({ ...world, ruleOn }).fit.girlsWithMan()).toBe(2);
+    }
+  });
+});

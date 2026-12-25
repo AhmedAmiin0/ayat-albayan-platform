@@ -21,7 +21,7 @@ import { listTeacherOptions } from './students.repo';
 
 type Student = Tables<'students'>;
 
-/** Students writes (R-STU-01..05). Reads live in students.queries.ts. */
+/** Students writes (R-STU-01..05). Reads live in reads/. */
 @Injectable()
 export class StudentsService {
   private readonly leadLink: LeadLink;

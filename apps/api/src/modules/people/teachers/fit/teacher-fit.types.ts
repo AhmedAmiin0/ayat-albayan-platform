@@ -11,12 +11,28 @@ export interface StudentFile {
 /** Student id → the men who teach them in a running rule or in a lesson ahead. */
 export type MenByStudent = ReadonlyMap<string, readonly string[]>;
 
-/** A person gives these students this teacher. */
-export interface NewPair {
-  teacherId: string;
+interface NewStudents {
   studentIds?: readonly string[];
   /** The genders of students who have no file yet. */
   newStudents?: readonly (Gender | null | undefined)[];
+}
+
+/** A person gives these students this teacher. */
+export interface NewPair extends NewStudents {
+  teacherId: string;
+}
+
+/** One save gives these students several teachers: each student each of them. */
+export interface NewPairs extends NewStudents {
+  teacherIds: readonly string[];
+}
+
+/** A girl whom a man teaches now: in her file, in a running rule or in a lesson ahead. */
+export interface GirlWithMan {
+  id: string;
+  code: string | null;
+  /** His name as the lists show it. */
+  man: string;
 }
 
 /** The two fields of a student's file that make a pair; an absent one stays as it is. */
@@ -38,4 +54,10 @@ export interface MergedFiles {
   planned: MenByStudent;
   /** The gender of the teacher the kept file names. */
   teacher: Gender | null;
+}
+
+/** The pairs a changed file would hold: with the teacher it names, and with the men still ahead. */
+export interface FilePairs {
+  file: Pair;
+  lessons: Pair[];
 }
