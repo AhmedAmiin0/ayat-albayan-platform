@@ -1013,18 +1013,24 @@ export type Database = {
           tag_id: string;
           added_by: string | null;
           added_at: string;
+          via: string;
+          via_run: string | null;
         };
         Insert: {
           contact_id: string;
           tag_id: string;
           added_by?: string | null;
           added_at?: string;
+          via?: string;
+          via_run?: string | null;
         };
         Update: {
           contact_id?: string;
           tag_id?: string;
           added_by?: string | null;
           added_at?: string;
+          via?: string;
+          via_run?: string | null;
         };
         Relationships: [
           {
@@ -1515,6 +1521,237 @@ export type Database = {
             columns: ['subscription_id'];
             isOneToOne: false;
             referencedRelation: 'subscriptions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      crm_automation_runs: {
+        Row: {
+          id: string;
+          automation_id: string;
+          version_id: string;
+          contact_id: string;
+          event_key: string;
+          state: string;
+          end_reason: string | null;
+          next_step: string | null;
+          due_at: string | null;
+          lease_until: string | null;
+          depth: number;
+          cause_run_id: string | null;
+          is_test: boolean;
+          once: boolean;
+          started_at: string;
+          updated_at: string;
+          version: number;
+        };
+        Insert: {
+          id?: string;
+          automation_id: string;
+          version_id: string;
+          contact_id: string;
+          event_key: string;
+          state?: string;
+          end_reason?: string | null;
+          next_step?: string | null;
+          due_at?: string | null;
+          lease_until?: string | null;
+          depth?: number;
+          cause_run_id?: string | null;
+          is_test?: boolean;
+          once: boolean;
+          started_at?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          id?: string;
+          automation_id?: string;
+          version_id?: string;
+          contact_id?: string;
+          event_key?: string;
+          state?: string;
+          end_reason?: string | null;
+          next_step?: string | null;
+          due_at?: string | null;
+          lease_until?: string | null;
+          depth?: number;
+          cause_run_id?: string | null;
+          is_test?: boolean;
+          once?: boolean;
+          started_at?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crm_automation_runs_automation_id_fkey';
+            columns: ['automation_id'];
+            isOneToOne: false;
+            referencedRelation: 'crm_automations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_automation_runs_version_id_fkey';
+            columns: ['version_id'];
+            isOneToOne: false;
+            referencedRelation: 'crm_automation_versions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      crm_automation_steps: {
+        Row: {
+          run_id: string;
+          step_key: string;
+          outcome: string;
+          message_id: string | null;
+          done_at: string;
+        };
+        Insert: {
+          run_id: string;
+          step_key: string;
+          outcome: string;
+          message_id?: string | null;
+          done_at?: string;
+        };
+        Update: {
+          run_id?: string;
+          step_key?: string;
+          outcome?: string;
+          message_id?: string | null;
+          done_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crm_automation_steps_run_id_fkey';
+            columns: ['run_id'];
+            isOneToOne: false;
+            referencedRelation: 'crm_automation_runs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      crm_automation_versions: {
+        Row: {
+          id: string;
+          automation_id: string;
+          no: number;
+          trigger_kind: string;
+          trigger: Json;
+          steps: Json;
+          published_by: string | null;
+          published_at: string;
+        };
+        Insert: {
+          id?: string;
+          automation_id: string;
+          no: number;
+          trigger_kind: string;
+          trigger: Json;
+          steps: Json;
+          published_by?: string | null;
+          published_at?: string;
+        };
+        Update: {
+          id?: string;
+          automation_id?: string;
+          no?: number;
+          trigger_kind?: string;
+          trigger?: Json;
+          steps?: Json;
+          published_by?: string | null;
+          published_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crm_automation_versions_automation_id_fkey';
+            columns: ['automation_id'];
+            isOneToOne: false;
+            referencedRelation: 'crm_automations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_automation_versions_published_by_fkey';
+            columns: ['published_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      crm_automations: {
+        Row: {
+          id: string;
+          name: string;
+          state: string;
+          stop_reason: string | null;
+          live_version: string | null;
+          draft: Json;
+          sender_key: string | null;
+          once: boolean;
+          include_families: boolean;
+          on_by: string | null;
+          imported: boolean;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+          version: number;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          state?: string;
+          stop_reason?: string | null;
+          live_version?: string | null;
+          draft: Json;
+          sender_key?: string | null;
+          once?: boolean;
+          include_families?: boolean;
+          on_by?: string | null;
+          imported?: boolean;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          state?: string;
+          stop_reason?: string | null;
+          live_version?: string | null;
+          draft?: Json;
+          sender_key?: string | null;
+          once?: boolean;
+          include_families?: boolean;
+          on_by?: string | null;
+          imported?: boolean;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crm_automations_sender_key_fkey';
+            columns: ['sender_key'];
+            isOneToOne: false;
+            referencedRelation: 'wa_numbers';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_automations_live_fk';
+            columns: ['live_version'];
+            isOneToOne: false;
+            referencedRelation: 'crm_automation_versions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_automations_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];
@@ -7355,6 +7592,136 @@ export type Database = {
       course_stop_plan: { Args: { p_at: string; p_subscription: string }; Returns: Json };
       create_booking: { Args: { p_actor: string; p_booking: Json }; Returns: Json };
       create_instant_lesson: { Args: { p_actor: string; p_booking: Json }; Returns: Json };
+      crm_api_on: { Args: Record<PropertyKey, never>; Returns: boolean };
+      crm_automation_advance: {
+        Args: { p_run: string; p_step: Json; p_version: number };
+        Returns: boolean;
+      };
+      crm_automation_assert_may: { Args: { p_actor: string }; Returns: undefined };
+      crm_automation_audit: {
+        Args: { p_action: string; p_actor: string; p_after: Json; p_id: string };
+        Returns: undefined;
+      };
+      crm_automation_claim: {
+        Args: { p_limit: number; p_now: string };
+        Returns: {
+          automation_id: string;
+          contact_id: string;
+          depth: number;
+          is_test: boolean;
+          next_step: string | null;
+          run_id: string;
+          started_at: string;
+          version: number;
+          version_id: string;
+        }[];
+      };
+      crm_automation_create: { Args: { p_actor: string; p_draft: Json }; Returns: string };
+      crm_automation_end: {
+        Args: {
+          p_actor: string | null;
+          p_before: string | null;
+          p_contact: string;
+          p_reason: string;
+        };
+        Returns: number;
+      };
+      crm_automation_end_runs: {
+        Args: {
+          p_automation: string | null;
+          p_before: string | null;
+          p_contact: string | null;
+          p_reason: string;
+        };
+        Returns: number;
+      };
+      crm_automation_excluded: {
+        Args: { p_contact: string; p_families: boolean };
+        Returns: boolean;
+      };
+      crm_automation_facts: {
+        Args: { p_day_start: string; p_runs: string[] };
+        Returns: {
+          automation_state: string;
+          contact_found: boolean;
+          conversation_id: string | null;
+          fields: Json;
+          follow_up_paused: boolean;
+          has_guardian: boolean;
+          include_families: boolean;
+          is_lead: boolean;
+          last_inbound_at: string | null;
+          lead_status: string | null;
+          on_by: string | null;
+          on_by_active: boolean;
+          run_id: string;
+          run_state: string;
+          sender_key: string | null;
+          staff_wrote: boolean;
+          steps: Json;
+          stopped: boolean;
+          tag_ids: string[];
+          today_sent: number;
+          zone: string;
+        }[];
+      };
+      crm_automation_halt: { Args: { p_id: string; p_reason: string }; Returns: boolean };
+      crm_automation_matches: {
+        Args: { p_facts: Json; p_kind: string; p_trigger: Json };
+        Returns: boolean;
+      };
+      crm_automation_may: { Args: { p_actor: string }; Returns: boolean };
+      crm_automation_merge: { Args: { p_kept: string; p_merged: string }; Returns: number };
+      crm_automation_off_all: { Args: { p_reason: string }; Returns: number };
+      crm_automation_on_message: { Args: { p_message: string }; Returns: Json };
+      crm_automation_publish: {
+        Args: { p_actor: string; p_id: string; p_live: Json; p_version: number };
+        Returns: string;
+      };
+      crm_automation_save: {
+        Args: { p_actor: string; p_draft: Json; p_id: string; p_version: number };
+        Returns: string;
+      };
+      crm_automation_section_flipped: { Args: { p_since: string }; Returns: boolean };
+      crm_automation_set: {
+        Args: {
+          p_actor: string | null;
+          p_from: string;
+          p_id: string;
+          p_reason: string | null;
+          p_to: string;
+          p_version: number;
+        };
+        Returns: string;
+      };
+      crm_automation_start: {
+        Args: { p_contact: string; p_event_key: string; p_facts: Json; p_kind: string };
+        Returns: Json;
+      };
+      crm_automation_starts: {
+        Args: { p_since: string };
+        Returns: { automation_id: string; starts: number }[];
+      };
+      crm_automation_tag: {
+        Args: { p_op: string; p_run: string; p_step: Json; p_tag: string; p_version: number };
+        Returns: boolean;
+      };
+      crm_automation_tell: { Args: { p_id: string }; Returns: undefined };
+      crm_automation_test: {
+        Args: { p_actor: string; p_contact: string; p_id: string };
+        Returns: Json;
+      };
+      crm_automations_on: { Args: Record<PropertyKey, never>; Returns: boolean };
+      crm_contacts_tag_via: {
+        Args: {
+          p_by: string;
+          p_contact: string;
+          p_run: string | null;
+          p_tag: string;
+          p_via: string;
+        };
+        Returns: boolean;
+      };
       crm_conversation_parity: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -8157,6 +8524,7 @@ export type Database = {
         | 'lesson_call'
         | 'lesson_call_missed'
         | 'inbox_mention'
+        | 'automation_stopped'
         | 'app_update_required'
         | 'family_app_update';
       report_status: 'draft' | 'submitted';
@@ -8383,6 +8751,7 @@ export const Constants = {
         'lesson_call',
         'lesson_call_missed',
         'inbox_mention',
+        'automation_stopped',
         'app_update_required',
         'family_app_update',
       ],

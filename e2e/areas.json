@@ -603,6 +603,10 @@
     }
   },
   "developOnly": [
+    "messaging/crm-automation-start.sql.spec.ts",
+    "messaging/crm-automation-runs.sql.spec.ts",
+    "messaging/crm-automation-trigger.sql.spec.ts",
+    "messaging/crm-automation-race.sql.spec.ts",
     "messaging/quiet-import.sql.spec.ts",
     "messaging/thread-summary-slow.sql.spec.ts",
     "messaging/message-opt-outs.sql.spec.ts",
