@@ -11,7 +11,7 @@ const view = (over: Partial<GenderRuleView> = {}): GenderRuleView => ({
 const lines = (now: Partial<GenderRuleView>, chosen: boolean) =>
   ruleLines({ view: view(now), chosen, words });
 
-describe('what the page says under the two answers (R-OPEN-02)', () => {
+describe('what the page says under the two answers (R-OPEN-03)', () => {
   it('names each answer', () => {
     expect([ruleAnswer(true, words), ruleAnswer(false, words)]).toEqual(['WOMEN', 'BOTH']);
   });

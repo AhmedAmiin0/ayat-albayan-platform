@@ -33,7 +33,7 @@ function open(view: GenderRuleView = stands) {
 }
 const sent = () => request.mock.calls.map(([{ method, body }]) => [method, body] as unknown[]);
 
-describe('useGenderRuleEditor: one editor for the web and the phone (R-OPEN-02)', () => {
+describe('useGenderRuleEditor: one editor for the web and the phone (R-OPEN-03)', () => {
   beforeEach(() => {
     request.mockReset();
     onSaved.mockReset();

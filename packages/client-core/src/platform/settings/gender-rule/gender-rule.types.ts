@@ -19,6 +19,14 @@ export type GenderRuleWords = Readonly<
   >
 >;
 
+/** The two answers as a segmented control and a row of pills name them. */
+export type AnswerKey = 'women' | 'both';
+
+export interface RuleOption {
+  value: AnswerKey;
+  label: string;
+}
+
 export interface RuleChoice {
   view: GenderRuleView;
   /** The answer picked on the page, saved or not. */
