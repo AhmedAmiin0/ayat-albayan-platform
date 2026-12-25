@@ -64,8 +64,9 @@ jobs:
             Always run the review agents of step 4, whatever the size of the change, and wait for all of
             them: your own reading of the diff does not replace them. Read the changes with `gh pr diff`.
             End with at least one new comment on the pull request: an inline comment for each new issue,
-            or, when there is none, one `gh pr comment` that starts with "## Code review". Do not post
-            again an issue that an earlier inline comment already reports.
+            or one `gh pr comment` when there is none or an inline comment is refused.
+            Start every `gh pr comment` with "## Code review". Do not post again an issue that an earlier
+            inline comment already reports.
             The next step of this job reads the log of this run. It fails the check unless the diff was
             read, the review agents reported back and the new comment is on the pull request.
           claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
