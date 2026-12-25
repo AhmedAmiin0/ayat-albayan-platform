@@ -4,7 +4,7 @@ import { kindName } from '@/features/people/staff/records/PapersCard/paper-text'
 import type { MissingRowProps } from './MissingRow.types';
 
 /** A kind this person needs and nobody added yet. */
-export function MissingRow({ kind, onTask }: MissingRowProps) {
+export function MissingRow({ kind, canAdd, onTask }: MissingRowProps) {
   const name = kindName(kind);
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-rule py-3">
@@ -19,13 +19,15 @@ export function MissingRow({ kind, onTask }: MissingRowProps) {
         </Pill>
       </div>
       <div className="ms-auto flex justify-end sm:min-w-48">
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => onTask({ do: 'add', kindId: kind.id })}
-        >
-          {t.hr.file.papers.addMissing.replace('{name}', name)}
-        </Button>
+        {canAdd && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => onTask({ do: 'add', kindId: kind.id })}
+          >
+            {t.hr.file.papers.addMissing.replace('{name}', name)}
+          </Button>
+        )}
       </div>
     </li>
   );

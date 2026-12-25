@@ -4,11 +4,11 @@ import type { PaperTask } from '@/features/people/staff/records/PapersCard/paper
 import { missingKinds, waitingFirst } from './papers-list.helpers';
 import type { PapersListProps } from './PapersList.types';
 
-export function usePapersList({ list }: PapersListProps) {
+export function usePapersList({ person, list }: PapersListProps) {
   const [task, setTask] = useState<PaperTask | null>(null);
   const card = useRef<HTMLElement>(null);
   useLostFocus(card, task !== null);
-  const missing = missingKinds(list);
+  const missing = missingKinds(list, person);
   return {
     card,
     task,

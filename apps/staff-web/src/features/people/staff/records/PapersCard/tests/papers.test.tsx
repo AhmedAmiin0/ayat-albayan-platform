@@ -12,6 +12,7 @@ import {
   IDENTITY,
   KINDS,
   openFile,
+  PERSON,
   type FileScene,
 } from '@/features/people/staff/testing/file-host';
 
@@ -88,6 +89,15 @@ describe('the papers of a file', () => {
     expect(
       row(name).getByRole('button', { name: P.addMissing.replace('{name}', name) }),
     ).toBeTruthy();
+  });
+
+  it('that of a contract stands without a way in for whoever may not see the contract', async () => {
+    const { contracts: _, ...file } = PERSON;
+    const kinds = KINDS.map((kind) => ({ ...kind, missing: true }));
+    await openPapers([], { file, papers: { papers: [], kinds } });
+    expect(row(KINDS[0]?.name_ar ?? '').getByText(P.missing)).toBeTruthy();
+    expect(row(KINDS[0]?.name_ar ?? '').queryByRole('button')).toBeNull();
+    expect(row('الهوية').getByRole('button')).toBeTruthy();
   });
 
   it('without any it says so and what adding one gives', async () => {

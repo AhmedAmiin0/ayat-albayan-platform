@@ -15,7 +15,7 @@ import {
   olderPapers,
   suggestedOlder,
 } from '@/features/people/staff/records/PapersCard/ReplacesField';
-import type { PaperValues } from './PaperDialog.types';
+import type { PaperValues, ShownPaperValues } from './PaperDialog.types';
 
 const F = t.hr.file.papers.form;
 type Kinds = StaffPapers['kinds'];
@@ -32,7 +32,7 @@ export const offeredKinds = ({ kinds }: StaffPapers, { contracts }: StaffFile): 
 export const kindOptions = (kinds: Kinds) =>
   kinds.map((kind) => ({ value: kind.id, label: kindName(kind) }));
 
-export const isOfContract = (kinds: Kinds, kindId: string): boolean =>
+const isOfContract = (kinds: Kinds, kindId: string): boolean =>
   kinds.some((kind) => kind.id === kindId && isContractKind(kind));
 
 export const contractOptions = (contracts: readonly StaffContract[]) =>
@@ -41,27 +41,46 @@ export const contractOptions = (contracts: readonly StaffContract[]) =>
     label: `${t.hr.staff.contractKinds[kind]} · ${dayText(from_day)}`,
   }));
 
-interface Opened {
+interface Choices {
   list: StaffPapers;
   kinds: Kinds;
   contracts: readonly StaffContract[];
-  kindId: string | null;
 }
 const firstKind = (kinds: Kinds): string =>
   (kinds.find(({ missing }) => missing) ?? kinds[0])?.id ?? '';
 const firstContract = (contracts: readonly StaffContract[]): string =>
   (contracts.find(({ state }) => state !== 'ended') ?? contracts[0])?.id ?? '';
 
-export function startOf({ list, kinds, contracts, kindId }: Opened): PaperValues {
-  const kind_id = kindId ?? firstKind(kinds);
-  return {
-    kind_id,
-    file: null,
-    title: '',
-    valid_until: '',
-    contract_id: firstContract(contracts),
-    replaces: suggestedOlder(olderPapers(list, kind_id)),
-  };
+const chosenOr = (choices: readonly { id: string }[], chosen: string | null, other: string) =>
+  choices.find(({ id }) => id === chosen)?.id ?? other;
+
+export const startOf = ({ kinds, contracts }: Choices, kindId: string | null): PaperValues => ({
+  kind_id: chosenOr(kinds, kindId, firstKind(kinds)),
+  file: null,
+  title: '',
+  valid_until: '',
+  contract_id: firstContract(contracts),
+  replaces: null,
+});
+
+const NO_PAPER = { id: '' };
+
+/**
+ * What the fields show is what is sent: the lists may be read again while the form is open, and a
+ * select whose choice is gone shows another one. Until somebody chooses the older paper it follows
+ * from the rest; for a contract it is never the paper of another contract.
+ */
+export function shownValues(
+  { list, kinds, contracts }: Choices,
+  values: PaperValues,
+): ShownPaperValues {
+  const kind_id = chosenOr(kinds, values.kind_id, firstKind(kinds));
+  const contract_id = chosenOr(contracts, values.contract_id, firstContract(contracts));
+  const older = olderPapers(list, kind_id);
+  const ofContract = isOfContract(kinds, kind_id);
+  const alike = older.filter((paper) => !ofContract || paper.contract_id === contract_id);
+  const replaces = chosenOr([NO_PAPER, ...older], values.replaces, suggestedOlder(alike));
+  return { ...values, kind_id, contract_id, replaces, ofContract };
 }
 
 /** What is wrong with a file, before a byte of it leaves the browser; null: nothing. */
@@ -75,12 +94,12 @@ export function fileProblem(file: File | null): string | undefined {
   return issue ? new Map(Object.entries(PAPER_MESSAGES)).get(issue.message) : undefined;
 }
 
-export function paperIssues(values: PaperValues, ofContract: boolean): ApiIssue[] {
+export function paperIssues(values: ShownPaperValues): ApiIssue[] {
   const file = values.file
     ? fileIssue(values.file)
     : { path: 'file', message: 'file_needed', code: 'custom' };
   const contract =
-    ofContract && values.contract_id === ''
+    values.ofContract && values.contract_id === ''
       ? { path: '', message: 'paper_contract_needed', code: 'custom' }
       : null;
   return [file, contract].filter((issue) => issue !== null);
@@ -90,11 +109,11 @@ export function paperIssues(values: PaperValues, ofContract: boolean): ApiIssue[
  * Everything but the stored path, which is known only after the upload: the name of the file
  * stands in for it, so the rest is checked before the file is sent.
  */
-export const bodyOf = (v: PaperValues, ofContract: boolean): StaffPaperCreate => ({
+export const bodyOf = (v: ShownPaperValues): StaffPaperCreate => ({
   kind_id: v.kind_id,
   path: v.file?.name ?? '',
   title: textOf(v.title),
-  valid_until: ofContract ? null : textOf(v.valid_until),
+  valid_until: v.ofContract ? null : textOf(v.valid_until),
   replaces: textOf(v.replaces),
-  contract_id: ofContract ? v.contract_id : null,
+  contract_id: v.ofContract ? v.contract_id : null,
 });

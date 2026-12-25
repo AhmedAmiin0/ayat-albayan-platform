@@ -11,11 +11,11 @@ import { usePaperDialog } from './use-paper-dialog';
 
 /** A paper the office adds: it is accepted at once (docs/81 §6). */
 export function PaperDialog(props: PaperDialogProps) {
-  const { form, ...v } = usePaperDialog(props);
+  const { form, values, ...v } = usePaperDialog(props);
   return (
     <StaffFormDialog form={form} {...v.dialog} onClose={props.onClose}>
       <form.AppField name="kind_id">
-        {(f) => <SelectField {...v.kind} value={f.state.value} onChange={v.pickKind} />}
+        {() => <SelectField {...v.kind} value={values.kind_id} onChange={v.pickKind} />}
       </form.AppField>
       <form.AppField name="file">
         {(f) => (
@@ -27,30 +27,22 @@ export function PaperDialog(props: PaperDialogProps) {
         )}
       </form.AppField>
       <form.AppField name="title">{(f) => <f.TextField {...TITLE} />}</form.AppField>
-      <form.Subscribe selector={(s) => v.ofContract(s.values)}>
-        {(ofContract) =>
-          ofContract ? (
-            <form.AppField name="contract_id">
-              {(f) => (
-                <ContractField
-                  contracts={v.contracts}
-                  value={f.state.value}
-                  onChange={f.handleChange}
-                />
-              )}
-            </form.AppField>
-          ) : (
-            <form.AppField name="valid_until">{(f) => <f.TextField {...LAST_DAY} />}</form.AppField>
-          )
-        }
-      </form.Subscribe>
-      <form.Subscribe selector={(s) => v.olderOf(s.values)}>
-        {(older) => (
-          <form.AppField name="replaces">
-            {(f) => <ReplacesField older={older} value={f.state.value} onChange={f.handleChange} />}
-          </form.AppField>
-        )}
-      </form.Subscribe>
+      {values.ofContract ? (
+        <form.AppField name="contract_id">
+          {(f) => (
+            <ContractField
+              contracts={v.contracts}
+              value={values.contract_id}
+              onChange={f.handleChange}
+            />
+          )}
+        </form.AppField>
+      ) : (
+        <form.AppField name="valid_until">{(f) => <f.TextField {...LAST_DAY} />}</form.AppField>
+      )}
+      <form.AppField name="replaces">
+        {(f) => <ReplacesField older={v.older} value={values.replaces} onChange={f.handleChange} />}
+      </form.AppField>
     </StaffFormDialog>
   );
 }

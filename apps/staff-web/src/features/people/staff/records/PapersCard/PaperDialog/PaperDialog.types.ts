@@ -15,5 +15,13 @@ export interface PaperValues {
   valid_until: string;
   /** Only read for the paper of a contract. */
   contract_id: string;
+  /** The older paper this one takes the place of, empty: none; null while nobody chose. */
+  replaces: string | null;
+}
+
+/** The values as the fields show them, which is also how they are sent. */
+export interface ShownPaperValues extends PaperValues {
   replaces: string;
+  /** It has the contract's last day and none of its own. */
+  ofContract: boolean;
 }

@@ -36,8 +36,8 @@ export function PapersList(props: PapersListProps) {
                   onTask={v.setTask}
                 />
               ))}
-              {v.missing.map((kind) => (
-                <MissingRow key={kind.id} kind={kind} onTask={v.setTask} />
+              {v.missing.map(({ kind, canAdd }) => (
+                <MissingRow key={kind.id} kind={kind} canAdd={canAdd} onTask={v.setTask} />
               ))}
             </ul>
             <p className="border-t border-rule py-3 text-xs text-ink-2">
