@@ -57,6 +57,9 @@ describe('RecordingRepo.mayRecord: what a room may be recorded for', () => {
     const group = await asked({ counted_on: 'seat' });
     expect(group.answer).toBe(false);
     expect(group.argsOf('lessons', 'eq')).toEqual(['id', 'L']);
+    expect(group.argsOf('lessons', 'select')).toEqual([
+      'rule:schedule_rules!lessons_rule_id_fkey(counted_on)',
+    ]);
   });
 
   it('a meeting: yes, without a read; a lesson that is gone: no', async () => {
