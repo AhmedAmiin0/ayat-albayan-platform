@@ -107,7 +107,7 @@ grant on `teacher_time_off`, because the API reads and writes it (`days_off_thro
 | `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · read: `staff.read` or `settings.read`; write: `staff.write` |
 | `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |
 | `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read`, `staff.papers` or the person's leader, fields cut (docs/81 §4); write: `staff.write` |
-| `GET /hr/staff/candidates`, `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
+| `GET /hr/staff/candidates` (`same_name_file?` `{ id, name }`: a file without an account under the same name), `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
 | `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same; another login for the row: `staff.papers` too |
 | `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |
 | `GET /hr/staff/:id/ending`, `POST /hr/staff/:id/end`, `DELETE /hr/staff/:id/end?version` (`version` sent back with both; 409 `changed`) | `staff_file` · `staff.write` |
