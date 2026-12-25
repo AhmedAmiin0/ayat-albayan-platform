@@ -90,3 +90,13 @@ test('an approved run that then failed stays red even beside a waiting twin', ()
   ];
   assert.match(verdict({ checks: [...base, ...runs] }) ?? '', /claude-review failure/);
 });
+
+test('a review that reviewed nothing ends failed, and that blocks the merge', () => {
+  for (const conclusion of ['failure', 'timed_out'] as const) {
+    const empty = [aRun('claude-review', { conclusion })];
+    const reason = verdict({ checks: [...base, ...empty] });
+    assert.equal(reason, `not green: claude-review ${conclusion}`);
+  }
+  const exempt = [aRun('claude-review', { conclusion: 'skipped' })];
+  assert.equal(verdict({ checks: [...base, ...exempt] }), null);
+});
