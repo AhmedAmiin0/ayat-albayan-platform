@@ -143,7 +143,7 @@ apps/staff-web/src/features/people/roles/RoleDialog/
 - **Tests and rule 14.**
   - Tests go in `Name/tests/` when there are 2+, otherwise beside the component.
   - An extracted hook is covered through its component's test. A `tests/use-name.test.ts` (with `renderHook`) is added only for branches the component test does not reach, and is written red-first for new behaviour.
-  - Rule 14's coverage job and Stryker are not in `.github/workflows` yet. CLAUDE.md says review holds new code to the rule until its check exists, so every new `use-name.ts` counts as a changed logic file.
+  - Rule 14's coverage and mutation checks run in `test-strength.yml` (docs/57 §7.4): every new `use-name.ts` counts as a new logic file.
   - Q2's default is docs/59 §3 class B as written: tests cover the code before the move.
     - «Covered» means every line of `S` runs in the workspace's unit tests on base.
     - The routine measures it with a coverage run in its cloud session (`vitest --coverage` / `jest --coverage`).

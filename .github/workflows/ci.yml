@@ -100,12 +100,14 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       e2e: ${{ steps.move.outputs.e2e || steps.diff.outputs.e2e }}
       image: ${{ steps.diff.outputs.image }}
       code: ${{ steps.diff.outputs.code }}
       e2e_matrix: ${{ steps.e2e.outputs.e2e_matrix }}
       e2e_specs: ${{ steps.e2e.outputs.e2e_specs }}
+      draft: ${{ steps.draft.outputs.draft }}
       tree: ${{ steps.diff.outputs.tree }}
       verified: ${{ steps.verified.outputs.verified }}
     steps:
@@ -139,7 +141,7 @@ jobs:
           e2e=false; code=false
           # Here-strings, not pipes: with pipefail an early `grep -q` exit could make the test read false.
           if grep -qvE '^(apps/(staff-mobile|family-mobile)/|packages/mobile-kit/|docs/|tools/migrate/|tools/scripts/|.*\.md$)' <<< "$files" \
-            || grep -qE '^tools/scripts/(ci-checks/e2e-shards|env/write-local-env)\.mjs$' <<< "$files"; then e2e=true; fi
+            || grep -qE '^tools/scripts/((ci-checks/e2e-shards|env/write-local-env)\.mjs$|env/local-status/)' <<< "$files"; then e2e=true; fi
           if grep -qvE '^docs/|\.md$' <<< "$files" || grep -qx 'docs/09-deployment.md' <<< "$files" \
             || grep -q '^docs/design/brand/tools/' <<< "$files"; then code=true; fi
           # Job «image»: what apps/api/Dockerfile reads to install (the lockfile, the workspace manifests, .npmrc,
@@ -217,6 +219,10 @@ jobs:
             || echo '{"full":true,"reason":"selection step failed"}' > "$sel"
           jq -r '"::notice::e2e: " + (if .full then "full suite (" + .reason + ")" else .reason end)' "$sel" || true
           node tools/scripts/ci-checks/e2e-areas/plan.mjs "$sel" | tee -a "$GITHUB_OUTPUT" || true
+      - name: Still a draft?
+        id: draft
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/draft
 
   # Lint, typecheck and the unit tests on parallel machines. The tests used to be one 13-minute job where
   # web (13 min), api (9.5 min) and mobile (5 min) fought over 4 CPUs; each now has its own machine(s),
@@ -441,6 +447,7 @@ jobs:
       - run: pnpm guard:knip
       - run: pnpm guard:queries
       - run: pnpm guard:cycles
+      - run: pnpm guard:rings
       - run: pnpm guard:packages
       - run: pnpm guard:ownership
       - run: pnpm guard:tsconfig
@@ -687,7 +694,7 @@ jobs:
     # A draft PR skips e2e (marking it ready starts a run that has it); pushes are never drafts.
     if: >-
       needs.changes.outputs.e2e == 'true' && vars.RUN_E2E != 'false'
-      && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
+      && needs.changes.outputs.draft != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The matrix comes from «changes» (plan.mjs): on a PR only the shards its selected specs need, plus

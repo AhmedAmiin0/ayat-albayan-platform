@@ -1,0 +1,195 @@
+# The proof that our own database set works (deploy/database): started from nothing each night, with
+# keys that live as long as the run. All migrations go through it, then sign-in, the six journeys and
+# the three ways of live messages: first with the old kind of keys, then with the new kind alone.
+# The memory of each part goes into the run's summary.
+# No secret and no address of a server: nothing here can reach the live database.
+# A red night stops nobody. GitHub tells only the person who last changed the plan below.
+name: database-set
+
+on:
+  schedule:
+    - cron: '41 22 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - deploy/database/**
+      - tools/scripts/storage/database-set/**
+      - tools/scripts/storage/database/restore/start.sh
+      - tools/scripts/env/write-local-env.mjs
+      - tools/scripts/env/local-status/**
+      - packages/db/supabase/config.toml
+      - e2e/tests/platform/database-set*
+      - e2e/support/platform/database-set*
+      - .github/actions/supabase-ports/**
+      - .github/workflows/database-set.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-set-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  night:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # Without a shell named here a step has no pipefail: a red program before a pipe is green.
+    defaults:
+      run:
+        shell: bash
+    env:
+      SET_TOOLS: tools/scripts/storage/database-set
+      SET_FILES_DOOR: open
+      # The smoke set of ci.yml, then the specs of the set itself.
+      SPECS: >-
+        journey-1-lead-to-trial.spec.ts journey-2-report.spec.ts
+        journey-3-payment-renewal.spec.ts journey-4-reschedule-conflict.spec.ts
+        journey-5-availability-wizard.spec.ts journey-6-duplicate-student.spec.ts
+        inbox-template-status.spec.ts settings-switches.spec.ts
+        database-set.api.spec.ts database-set-live.api.spec.ts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/supabase-ports
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile
+
+      - run: sudo rm -f /var/lib/man-db/auto-update
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm --filter e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install the browser (only on a cache miss)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter e2e exec playwright install chromium
+      - name: Install the browser's system libraries (only if missing)
+        run: |
+          pw() { pnpm --filter e2e exec playwright "$@"; }
+          if pw install-deps --dry-run chromium; then exit 0; fi
+          for wait in 0 20 60; do
+            sleep "$wait"
+            if pw install-deps chromium; then exit 0; fi
+            echo "::warning::installing the browser's system libraries failed: retrying"
+          done
+          echo "::error::apt failed 3 times"; exit 1
+      - name: Turbo cache (GitHub Actions cache, shared with ci)
+        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+      - name: Build what the e2e servers run
+        run: pnpm turbo build --filter=e2e^... --cache-dir=.turbo/cache
+
+      - name: Make every password and key of this run
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/set" "$RUNNER_TEMP/data"
+          {
+            echo "SET_KEYS=$RUNNER_TEMP/set/keys.env"
+            echo "SET_DATA=$RUNNER_TEMP/data"
+            echo "SAMPLES=$RUNNER_TEMP/samples.txt"
+          } >> "$GITHUB_ENV"
+          cd tools/scripts
+          node --import tsx storage/database-set/keys/cli.ts "$RUNNER_TEMP/set"
+      - name: Start the set
+        run: |
+          nohup "$SET_TOOLS/memory/memory.sh" watch > /dev/null 2>&1 &
+          deploy/database/start.sh
+      - name: Run all migrations
+        run: |
+          # The password through the environment: a command line can be read by every program.
+          PGPASSWORD="$(sed -n 's/^SET_PASSWORD_POSTGRES=//p' "$SET_KEYS")"
+          export PGPASSWORD
+          DB_URL="$(jq -r '.DB_URL | sub(":[^:@/]+@"; "@")' "$RUNNER_TEMP/set/status.json")"
+          cd packages/db
+          pnpm exec supabase db push --yes --db-url "$DB_URL"
+      - name: Live messages are installed
+        run: '"$SET_TOOLS/check.sh" live'
+      - name: Each door opens to its own user alone
+        run: '"$SET_TOOLS/check.sh" doors'
+
+      - run: pnpm env:local
+        env:
+          SUPABASE_STATUS_FILE: ${{ runner.temp }}/set/status.json
+      # Not through turbo: it drops names it does not know, and the specs of the set would skip.
+      # No traces: they would carry the headers of each request out of the machine.
+      - name: Sign-in, the journeys and live messages
+        env:
+          CI: 'true'
+          E2E_LINES: single
+          SUPABASE_STATUS_FILE: ${{ runner.temp }}/set/status.json
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/ran.json
+        run: >-
+          pnpm --filter e2e exec playwright test --project=desktop --trace off
+          --reporter=github,html,json $SPECS
+      - name: Every one of them ran
+        run: |
+          cd tools/scripts
+          node --import tsx storage/database-set/ran/cli.ts "$RUNNER_TEMP/ran.json" $SPECS
+
+      # Once more with the new kind of keys alone; the api reads rows by the address inside.
+      - name: The settings of the new keys
+        run: pnpm env:local
+        env:
+          SUPABASE_STATUS_FILE: ${{ runner.temp }}/set/status-new.json
+      - name: The api goes by its new settings
+        run: '"$SET_TOOLS/api-ready.sh"'
+      - name: The same specs with the new keys
+        env:
+          CI: 'true'
+          E2E_LINES: single
+          SUPABASE_STATUS_FILE: ${{ runner.temp }}/set/status-new.json
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/ran-new.json
+        run: >-
+          pnpm --filter e2e exec playwright test --project=desktop --trace off
+          --reporter=github,html,json $SPECS
+      - name: Every one of them ran again
+        run: |
+          cd tools/scripts
+          node --import tsx storage/database-set/ran/cli.ts "$RUNNER_TEMP/ran-new.json" $SPECS
+
+      - name: Update the set with the same numbers
+        run: |
+          before="$(docker ps -q | sort)"
+          deploy/database/update.sh
+          [ "$(docker ps -q | sort)" = "$before" ] || { echo "::error::the same numbers changed a part"; exit 1; }
+      - name: The memory of each part
+        run: |
+          "$SET_TOOLS/memory/memory.sh" tell | tee -a "$GITHUB_STEP_SUMMARY"
+      # After the memory: new containers forget that an old one was killed.
+      - name: New containers find the old rows
+        run: |
+          deploy/database/stop.sh
+          deploy/database/start.sh
+          "$SET_TOOLS/check.sh" kept
+      - name: Our numbers beside those of the provider's tool
+        run: |
+          {
+            echo '```'
+            deploy/database/own-versions.sh
+            pnpm --filter @ab/db exec supabase services
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Logs of the parts
+        if: failure()
+        run: cd / && docker compose -p ayat-database logs --no-color --tail 200
+      - name: Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-database-set
+          path: e2e/playwright-report
+          retention-days: 7
+      - name: Stop the set
+        if: always()
+        run: deploy/database/stop.sh

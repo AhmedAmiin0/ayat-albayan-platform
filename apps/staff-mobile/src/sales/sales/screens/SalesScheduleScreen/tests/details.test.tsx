@@ -1,3 +1,4 @@
+import { salesStudentDetails } from '@ab/shared/testing';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t, ltr } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
@@ -33,9 +34,10 @@ const LESSONS = [
 
 beforeEach(() => {
   mockApi.reset('read');
-  mockApi.onRead(async ({ path }) =>
-    path === '/sales/teachers' ? [teacher()] : { date: '2026-10-12', lessons: LESSONS },
-  );
+  mockApi.onRead(async ({ path }) => {
+    if (path.startsWith('/sales/students/')) return salesStudentDetails();
+    return path === '/sales/teachers' ? [teacher()] : { date: '2026-10-12', lessons: LESSONS };
+  });
   fakeNow(new Date('2026-10-12T15:10:00.000Z'));
 });
 afterEach(() => jest.useRealTimers());

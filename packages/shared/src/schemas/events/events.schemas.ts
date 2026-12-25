@@ -2,7 +2,8 @@ import { appSideSchema, conversationStatusSchema, leadStatusSchema } from '@ab/c
 import { instant } from '@ab/core';
 import { z } from 'zod';
 
-const envelope = z.object({ id: z.uuid(), occurred_at: instant });
+// guid, not uuid: a repeatable event takes its id from `md5(…)::uuid`, which sets no uuid version.
+const envelope = z.object({ id: z.guid(), occurred_at: instant });
 
 const eventOf = <K extends string, P extends z.ZodObject>(kind: K, payload: P) =>
   envelope.extend({ kind: z.literal(kind), payload });

@@ -9,6 +9,19 @@ jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
 }));
 
+const realFetch = globalThis.fetch;
+const copy = { ok: true, status: 200, arrayBuffer: async () => new Uint8Array([0, 1, 2]).buffer };
+const readCopy = jest.fn(async () => copy);
+beforeEach(() => {
+  readCopy.mockClear();
+  globalThis.fetch = readCopy as unknown as typeof fetch;
+});
+afterAll(() => {
+  globalThis.fetch = realFetch;
+});
+
+const anyFile = jest.fn();
+
 const asset = (over: Record<string, unknown>) => ({
   uri: 'file:///a',
   width: 10,
@@ -17,17 +30,78 @@ const asset = (over: Record<string, unknown>) => ({
   ...over,
 });
 
-test('a PDF with its own name, its bytes from base64; cancelled → null', async () => {
+/**
+ * A picked PDF as a phone gives it: a local copy's uri, never base64 (that field is web only), and
+ * a size that need not match the 3 bytes the copy holds.
+ */
+const pdf = {
+  uri: 'file:///cache/DocumentPicker/plan.pdf',
+  name: 'خطة.pdf',
+  mimeType: 'application/pdf',
+  size: 4,
+  lastModified: 0,
+};
+
+test('a PDF: the bytes of its local copy, its own name, size and type', async () => {
   jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
     canceled: false,
-    assets: [
-      { name: 'خطة.pdf', uri: 'file:///a.pdf', mimeType: 'application/pdf', lastModified: 0, base64: 'AAEC' },
-    ],
+    assets: [pdf],
   });
-  expect(await pickChannelPdf()).toMatchObject({ name: 'خطة.pdf', size: 3, mime: 'application/pdf' });
-  const cancelled = { canceled: true, assets: null } as const;
-  jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce(cancelled);
-  expect(await pickChannelPdf()).toBeNull();
+  const file = await pickChannelPdf(anyFile);
+  expect(file).toMatchObject({ name: 'خطة.pdf', size: 3, mime: 'application/pdf' });
+  expect(file && [...new Uint8Array(file.bytes)]).toEqual([0, 1, 2]);
+  expect(readCopy).toHaveBeenCalledWith(pdf.uri);
+  const asked = { type: 'application/pdf', copyToCacheDirectory: true };
+  expect(DocumentPicker.getDocumentAsync).toHaveBeenCalledWith(asked);
+});
+
+test('backing out of the PDF picker is null, nothing read', async () => {
+  jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+    canceled: true,
+    assets: null,
+  });
+  expect(await pickChannelPdf(anyFile)).toBeNull();
+  expect(readCopy).not.toHaveBeenCalled();
+});
+
+test('a PDF whose copy cannot be read is an error, not a back-out', async () => {
+  jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+    canceled: false,
+    assets: [pdf],
+  });
+  readCopy.mockRejectedValueOnce(new Error('unreadable'));
+  await expect(pickChannelPdf(anyFile)).rejects.toThrow('unreadable');
+});
+
+test('a PDF the screen refuses by its size is never read', async () => {
+  jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+    canceled: false,
+    assets: [{ ...pdf, size: 90_000_000 }],
+  });
+  const refuse = jest.fn(() => {
+    throw new Error('too large');
+  });
+  await expect(pickChannelPdf(refuse)).rejects.toThrow('too large');
+  expect(refuse).toHaveBeenCalledWith({ mime: pdf.mimeType, name: pdf.name, size: 90_000_000 });
+  expect(readCopy).not.toHaveBeenCalled();
+});
+
+test.each([undefined, 0])('a size the phone does not know (%s) is not judged', async (size) => {
+  jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+    canceled: false,
+    assets: [{ ...pdf, size }],
+  });
+  const check = jest.fn();
+  expect(await pickChannelPdf(check)).toMatchObject({ size: 3 });
+  expect(check).not.toHaveBeenCalled();
+});
+
+test('a phone that names no type still gives a PDF', async () => {
+  jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+    canceled: false,
+    assets: [{ ...pdf, mimeType: undefined }],
+  });
+  expect(await pickChannelPdf(anyFile)).toMatchObject({ mime: 'application/pdf' });
 });
 
 test('a photo from the phone’s photos: compressed JPEG bytes, no EXIF', async () => {

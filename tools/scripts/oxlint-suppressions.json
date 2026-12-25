@@ -460,11 +460,6 @@
       "count": 8
     }
   },
-  "env/write-local-env.mjs": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
   "imports/absolute-imports.mjs": {
     "max-depth": {
       "count": 2

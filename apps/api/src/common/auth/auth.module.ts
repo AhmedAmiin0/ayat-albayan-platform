@@ -15,7 +15,7 @@ import { MeZoneRepo } from './me-zone.repo';
 import { PermissionCache } from './permission.cache';
 import { PERMISSION_RESOLVER } from './permissions';
 import { TestFlagRepo, TestFlagReader } from './test-flag';
-import { createTokenVerifier, type AuthUser } from './verify-token';
+import { tokenVerifierOf, type AuthUser } from './verify-token';
 
 @ApiBearerAuth()
 @Controller()
@@ -45,11 +45,7 @@ export class AuthController {
     {
       provide: TOKEN_VERIFIER,
       inject: [McpRepo],
-      useFactory: (repo: McpRepo) => {
-        const env = loadEnv();
-        const jwtSecret = env.SUPABASE_JWT_SECRET;
-        return mcpVerifier(createTokenVerifier({ supabaseUrl: env.SUPABASE_URL, jwtSecret }), repo);
-      },
+      useFactory: (repo: McpRepo) => mcpVerifier(tokenVerifierOf(loadEnv()), repo),
     },
     {
       provide: PermissionCache,
