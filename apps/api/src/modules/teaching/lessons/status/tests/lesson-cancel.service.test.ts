@@ -51,6 +51,12 @@ describe('LessonCancelService.cancel (R-SCH-07)', () => {
     expect(appliedChange(on.writer)?.changes[0]).toMatchObject({ to_status: 'excused', chargeable: true });
   });
 
+  it('a late cancel of one lesson of a group, by the student: no package charged', async () => {
+    const { service, writer } = setup(lessonRow({ rule: seatRuleRow() }), 6);
+    await service.cancel({ lessonId: LESSON_ID, body: body({ by: 'student' }), actor: ADMIN });
+    expect(appliedChange(writer)?.changes[0]).toMatchObject({ to_status: 'excused', chargeable: false });
+  });
+
   it('only open lessons can be cancelled → 409 invalid_transition with the cancel event', async () => {
     const { service } = setup(lessonRow({ status: 'completed' }));
     await expect(service.cancel({ lessonId: LESSON_ID, body: body({ by: 'admin' }), actor: ADMIN })).rejects.toMatchObject({

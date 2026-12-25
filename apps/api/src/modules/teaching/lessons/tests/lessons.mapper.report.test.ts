@@ -17,6 +17,10 @@ describe('toLessonView — each student’s report state (the lesson details she
     expect(LESSON_SELECT).toContain('report:lesson_reports(id, status, submitted_at, sent_at)');
   });
 
+  it('the select tells what the lesson counts on: the staff outcomes ask it (countsOnPackage)', () => {
+    expect(LESSON_SELECT).toMatch(/rule:schedule_rules!lessons_rule_id_fkey\([^)]*\bcounted_on\b/);
+  });
+
   it('a submitted report inside its window: can_edit, edit_until = first submit + minutes, not sent', () => {
     expect(report({ id: 'r1', status: 'submitted', submitted_at: '2026-11-11 10:00:00+00', sent_at: null })).toEqual({
       id: 'r1', status: 'submitted', submitted_at: '2026-11-11T10:00:00.000Z', sent_at: null,

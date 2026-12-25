@@ -12,8 +12,9 @@ import {
 } from '../../../support/teaching/seat-lessons';
 
 // While no rule is counted on a seat, the reports of two siblings leave their lesson as the text of
-// before did: with a rule or without one, still open or settled already. The other functions that
-// write: same-effects.sql.spec.ts.
+// before did: with a rule or without one, still open or settled already. On a «confirmed» one only
+// the child's row is sent, so that both texts are asked about an open lesson. The other functions
+// that write: same-effects.sql.spec.ts.
 
 const ALL: Attendance[] = ['on_time', 'late', 'absent', 'excused'];
 /** What the two reports say; null = the second one is not sent. */
@@ -52,7 +53,7 @@ test.describe('without a group the reports settle a lesson as before', () => {
         const children = [await childRow(tx), await childRow(tx)];
         const lesson = await reportedLesson(tx, { teacher, rule, children });
         await keepOld(tx, 'submit_report');
-        const cases = ['scheduled', 'completed'].flatMap((status) =>
+        const cases = ['scheduled', 'confirmed', 'completed'].flatMap((status) =>
           PAIRS.map((says) => ({ lesson, status, says })),
         );
         const { old, now } = await withBoth(tx, 'submit_report', async (sp, fn) => {
@@ -61,7 +62,7 @@ test.describe('without a group the reports settle a lesson as before', () => {
           return seen;
         });
         const statuses = new Set(now.map((row) => row?.status));
-        expect(statuses).toEqual(new Set(['completed', 'late', 'no_show', 'excused']));
+        expect(statuses).toEqual(new Set(['confirmed', 'completed', 'late', 'no_show', 'excused']));
         expect(now).toEqual(old);
       });
     });

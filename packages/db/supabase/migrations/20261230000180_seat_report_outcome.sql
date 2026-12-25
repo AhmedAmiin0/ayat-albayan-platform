@@ -2,9 +2,8 @@
 -- the outcome from every student's attendance, and there a student without one counts for nothing:
 -- right for siblings, who all get the outcome of the first report, wrong for a group, where nobody
 -- is marked for the others. For a lesson not counted on the package (no rule = it is):
---   one child who came is enough for «held»;
---   while a child has no attendance yet, the others being away or late says nothing: the lesson
---     stays as it is, open or as its room settled it;
+--   while a child has no attendance yet, one who came, on time or late, is enough for «held», and
+--     the others being away says nothing: the lesson stays as it is, open or settled by its room;
 --   once every child has one, the lesson follows them, open or not, as it does for siblings.
 -- So the outcome does not depend on whose report comes first, nor on whether the room was read
 -- before the reports. A cancelled or moved lesson is refused above, so an open one is all it closes.
