@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AUTOMATIC_KEYS, isAutomatic } from '@/modules/messaging/whatsapp/sender/send-stale';
+import { isAutomatic } from '@/modules/messaging/whatsapp/sender/hold/automatic';
+import { AUTOMATIC_KEYS } from '@/modules/messaging/whatsapp/sender/send-stale';
 import { JOIN_LINK_TEMPLATE } from '@/modules/teaching/classroom/join/join-link.service';
 
 describe('lesson_join_link: the admin send and the reminders job (settings.meeting_link_auto)', () => {

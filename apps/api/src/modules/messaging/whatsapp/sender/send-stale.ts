@@ -4,7 +4,6 @@ import {
   followUpKeyCycle,
   isLessonTimed,
   messageExpired,
-  TEACHER_LESSON_KEYS,
   type TemplateKey,
 } from '@ab/shared';
 import type { LeadStatus, LessonStatus } from '@ab/catalog';
@@ -29,6 +28,8 @@ export interface StaleInput {
   lead_id: string | null;
   lesson: { status: LessonStatus } | null;
   lead: StaleLead | null;
+  /** The person has an open marketing stop (message_opt_outs), read by the worker at send time. */
+  marketing_stopped?: boolean;
 }
 
 const OPEN_LESSON: readonly LessonStatus[] = ['scheduled', 'confirmed'];
@@ -83,9 +84,14 @@ interface Drop {
 const staffGone = (row: DropInput): string | null =>
   row.staff && isStaffAlert(row.template_key) ? staffStale(row.staff, row.phone_e164 ?? '') : null;
 
+/** A follow-up to a person with an open marketing stop (asked at send time, docs/77 §8). */
+const marketingStopped = (row: DropInput): string | null =>
+  row.template_key === 'follow_up_slots' && row.marketing_stopped === true ? 'marketing stopped' : null;
+
 const STALE_CHECKS: readonly ((row: DropInput) => string | null)[] = [
   staffGone,
   (row) => (newStudentRetimed(row) ? 'lesson retimed' : null),
+  marketingStopped,
   staleReason,
 ];
 
@@ -120,31 +126,3 @@ function followUpStale({ lead, dedup_key }: StaleInput): string | null {
 
 /** Job-queued keys; every other key is sent because someone acted (checked by a test). */
 export const AUTOMATIC_KEYS: readonly TemplateKey[] = [...REMINDER_KEYS, 'follow_up_slots', 'renewal_due', 'lesson_rating'];
-const AUTOMATIC: ReadonlySet<string> = new Set(AUTOMATIC_KEYS);
-
-/** The hold of an automatic row while the switch is OFF (failed, no push). */
-export const AUTO_OFF = { code: 'auto_off', text: 'automatic messages are off in settings' } as const;
-
-interface AutoRow {
-  template_key: string | null;
-  created_by: string | null;
-  dedup_key?: string | null;
-}
-
-/**
- * teacher_lesson_v3 / _v4 carry the same-day reminder (automatic) and the new-student alert (a
- * booking): the reminder's dedup key names it, so only that one is held while the switch is OFF.
- */
-const remindsTeacher = (row: AutoRow): boolean =>
-  TEACHER_LESSON_KEYS.some((k) => k === row.template_key) &&
-  (row.dedup_key ?? '').startsWith('teacher_lesson_reminder:');
-
-/**
- * A job-made row of an automatic kind, held (failed 'auto_off') while settings.auto_messages_enabled
- * is OFF. created_by tells them apart: the jobs leave it null; an admin's inbox send of the same
- * template carries the admin (ThreadSendService) and goes. Booking confirmations and report_ready
- * are never automatic here.
- */
-export function isAutomatic(row: AutoRow): boolean {
-  return row.created_by === null && (AUTOMATIC.has(row.template_key ?? '') || remindsTeacher(row));
-}

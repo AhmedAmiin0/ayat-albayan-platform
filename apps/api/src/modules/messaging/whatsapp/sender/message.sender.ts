@@ -3,19 +3,17 @@ import {
   type OnApplicationBootstrap,
 } from '@nestjs/common';
 import { stopWithin } from '@/common/jobs';
-import { overlayNumbers, type OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
+import type { OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
 import { loadEnv } from '@/config/env/env';
 import type { KickOptions } from '@/config/role/kick-options';
 import { MessageWorker } from './message.worker';
-import { routeOf } from '@/modules/messaging/whatsapp/numbers/number-route';
 import { NumberRoutes } from '@/modules/messaging/whatsapp/numbers/number-routes';
-import { lineOf } from './send-line';
 import { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
 import { SenderRepo } from './sender.repo';
 import { onPaceDue } from './pace';
-import { emptySummary, reportPass, type SendSummary } from './pass';
+import { emptySummary, passRead, reportPass, type SendSummary } from './pass';
 import {
-  drainLanes, LaneLocks, LaneTickers, pooledKeys, type Lane, type PassItem, type PassRun,
+  drainLanes, LaneTickers, pooledKeys, SENDER_LOCKS, type Lane, type PassItem, type PassRun,
 } from './drain';
 import { senderTiming } from './sender-timing';
 import { BackgroundJob } from '@/config/role/background-job';
@@ -43,7 +41,7 @@ export class MessageSender implements OnApplicationBootstrap, BeforeApplicationS
   private readonly log = new Logger(MessageSender.name);
   private readonly tickers = new LaneTickers(MessageSender.name, (lane, kicked) =>
     this.runOnce(new Date(), { lane, kicked }));
-  private readonly locks = new LaneLocks();
+  private readonly locks = SENDER_LOCKS;
 
   constructor(
     private readonly gate: SendGate,
@@ -97,41 +95,14 @@ export class MessageSender implements OnApplicationBootstrap, BeforeApplicationS
     return this.queries.anyDue(now, options.lane);
   }
 
-  private pass(run: SenderRun, now: Date): Promise<void> {
-    const numbers = overlayNumbers();
-    if (numbers === null) return this.linesPass(run, now);
-    return this.numbersPass({ run, now, numbers });
+  private async pass(run: SenderRun, now: Date): Promise<void> {
+    const rows = (keys: string[]) => this.due(run, { keys, now });
+    const read = await passRead({ queries: this.queries, routes: this.routes }, { now, rows });
+    if (read) await this.drain(run, read.numbers, read.items);
   }
 
   private due(run: SenderRun, input: { keys: string[]; now: Date }) {
     return this.queries.due({ ...input, limit: BATCH, ...(run.lane ? { lane: run.lane } : {}) });
-  }
-
-  /** Legacy (comms_source = legacy): line by line. */
-  private async linesPass(run: SenderRun, now: Date): Promise<void> {
-    const templates = new Map((await this.queries.approvedTemplates()).map((t) => [t.key, t]));
-    const rows = await this.due(run, { keys: [...templates.keys()], now });
-    await this.drain(run, null, rows.map((row) => {
-      const template = templates.get(row.template_key ?? '') ?? null;
-      return { job: { row, template, now }, pause: lineOf(row, template, this.queries.chatConfigured) };
-    }));
-  }
-
-  /**
-   * Module mode (docs/23c): each row's number from routeOf (none = the worker leaves it queued). A
-   * broken token pauses that NUMBER for the rest of the pass; the role's other numbers keep sending.
-   */
-  private async numbersPass(input: { run: SenderRun; now: Date; numbers: readonly OverlayNumber[] }): Promise<void> {
-    const { run, now } = input;
-    if (!this.routes) return;
-    const { pass, templates: rows } = await this.routes.pass(input.numbers);
-    const templates = new Map(rows.map((t) => [t.key, t]));
-    const due = await this.due(run, { keys: [...templates.keys()], now });
-    await this.drain(run, input.numbers, due.map((row) => {
-      const template = templates.get(row.template_key ?? '') ?? null;
-      const route = routeOf(pass, { row, template });
-      return { job: { row, template, now, route }, pause: route?.numberId ?? null };
-    }));
   }
 
   /** drain/: lanes by pause key in parallel, the switches read before every row. */

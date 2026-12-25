@@ -67,12 +67,11 @@ export {
   SENDING,
   UNCERTAIN,
 } from './sender/send-plan';
+export { AUTO_OFF, isAutomatic } from './sender/hold/automatic';
 export {
-  AUTO_OFF,
   AUTOMATIC_KEYS,
   type DropInput,
   dropReason,
-  isAutomatic,
   type StaleInput,
   type StaleLead,
   staleReason,

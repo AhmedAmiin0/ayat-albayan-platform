@@ -28,3 +28,6 @@ export class LaneLocks {
     if (last) this.tails.delete(key);
   }
 }
+
+/** The process's one set of lane locks: MessageSender's lanes and the slow lane share it. */
+export const SENDER_LOCKS = new LaneLocks();

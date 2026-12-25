@@ -5,7 +5,8 @@ import {
   sendUnconfirmed,
   type RetryRefusal,
 } from '@ab/shared';
-import { AUTO_OFF, staleDrop } from '@/modules/messaging/whatsapp/sender/send-stale';
+import { AUTO_OFF } from '@/modules/messaging/whatsapp/sender/hold/automatic';
+import { staleDrop } from '@/modules/messaging/whatsapp/sender/send-stale';
 import type { RetryContext, RetryRow } from './retry-refusal.types';
 
 type Refuses = (row: RetryRow, ctx: RetryContext) => boolean;

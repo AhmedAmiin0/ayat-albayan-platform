@@ -56,10 +56,9 @@ export class SenderRepo {
   }
 
   /**
-   * Due rows, oldest first: queued outbound, scheduled_for and next_attempt_at reached, and a
-   * session text or an approved template. Rows of other templates are not read at all, so a
-   * pile waiting for Meta's approval never starves the rest. Nor are chat-stamped texts while the
-   * chat client is not configured (they would fill the batch forever).
+   * Due rows, oldest first: queued outbound, scheduled_for and next_attempt_at reached, a session
+   * text or an approved template (a pile waiting for Meta's approval never starves the rest), no
+   * chat-stamped text while the chat client is not configured, and never a slow-lane row.
    */
   async due(input: DueInput): Promise<DueMessage[]> {
     const now = input.now.toISOString();
@@ -73,7 +72,8 @@ export class SenderRepo {
       .or(`next_attempt_at.is.null,next_attempt_at.lte.${now}`)
       .or(`template_key.is.null${approved}`)
       .or(NOT_APP_SENT)
-      .or('line.is.null,line.neq.calls'); // never a row of the calls number (docs/28 §10)
+      .or('line.is.null,line.neq.calls') // never a row of the calls number (docs/28 §10)
+      .is('send_lane', null); // the slow lane reads its own rows (drain/slow-lane)
     const allowed = this.allowed;
     const laned = input.lane ? query.or(LANE_ROWS[input.lane]) : query; // docs/42 42-7
     const sendable = this.chatConfigured ? laned : laned.or(NOT_CHAT_TEXT);

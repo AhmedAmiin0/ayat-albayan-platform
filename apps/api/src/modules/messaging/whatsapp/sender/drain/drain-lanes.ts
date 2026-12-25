@@ -39,11 +39,11 @@ function lanesOf(items: readonly PassItem[]): Map<string, PassItem[]> {
 }
 
 type Switches = Awaited<ReturnType<SendGate['switches']>>;
-const CLOSED: Switches = { open: false, automaticOn: false };
+export const CLOSED: Switches = { open: false, automaticOn: false };
 const log = new Logger('MessageSender');
 
 /** The switches; an unreadable read fails CLOSED (the lane stops as on OFF, nothing is sent). */
-function switchesOf(gate: SendGate): Promise<Switches> {
+export function switchesOf(gate: SendGate): Promise<Switches> {
   return gate.switches().catch((e: unknown) => {
     log.error(`send switches unreadable, lane stopped: ${e instanceof Error ? e.message : String(e)}`);
     return CLOSED;

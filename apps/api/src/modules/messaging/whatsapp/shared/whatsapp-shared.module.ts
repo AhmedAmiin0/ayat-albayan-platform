@@ -9,6 +9,9 @@ import {
 } from '@/modules/messaging/whatsapp/messages/crm-sent';
 import { NumberRoutes } from '@/modules/messaging/whatsapp/numbers/number-routes';
 import { RouteRepo } from '@/modules/messaging/whatsapp/numbers/route.repo';
+import { SlowRepo } from '@/modules/messaging/whatsapp/sender/drain';
+import { SlowSender } from '@/modules/messaging/whatsapp/sender/drain/slow-sender';
+import { SlowReads } from '@/modules/messaging/whatsapp/sender/pass/slow-reads';
 import { LineOutages } from '@/modules/messaging/whatsapp/sender/hold/line-outages';
 import { PaymentHoldRepo } from '@/modules/messaging/whatsapp/sender/hold/payment-hold.repo';
 import { PaymentHolds } from '@/modules/messaging/whatsapp/sender/hold/payment-holds';
@@ -74,7 +77,7 @@ const WINDOW_PROVIDERS = [
     ...[WhatsappSettings, SendGate, SenderRepo, RouteRepo, NumberRoutes, MessageDispatch, CodeSend],
     ...[PaymentHoldRepo, PaymentHolds, LineOutages, EvolutionPaceRepo],
     ...WINDOW_PROVIDERS,
-    ...[MessageWorker, MessageSender, SenderWake],
+    ...[MessageWorker, MessageSender, SenderWake, SlowRepo, SlowReads, SlowSender],
   ],
   exports: [
     ...[WHATSAPP_CLIENT, WHATSAPP_LINES, TemplatesRepo, TemplateRegistry, TemplateVerifier],
