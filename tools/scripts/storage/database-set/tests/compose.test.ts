@@ -23,18 +23,13 @@ test('every part has its memory limit, together 3,584 MB', () => {
   );
 });
 
-test('only the database and the gateway have a port, on this machine unless told otherwise', () => {
+test('the port of the gateway can move to another address, that of the database stays here', () => {
   const open = Object.entries(services).filter(([, { ports }]) => ports.length > 0);
   assert.deepEqual(open.map(([name]) => name).sort(), ['db', 'gateway']);
   assert.deepEqual(open.flatMap(([, { ports }]) => ports).sort(), [
     '${SET_DOOR_ADDRESS:-127.0.0.1}:${SET_API_PORT:-54321}:8000',
-    '${SET_DOOR_ADDRESS:-127.0.0.1}:${SET_DATABASE_PORT:-54322}:5432',
+    '127.0.0.1:${SET_DATABASE_PORT:-54322}:5432',
   ]);
-});
-
-test('a part waits until the one it needs is healthy, not only started', () => {
-  const waits = JSON.stringify(parts).match(/"condition":"\w+"/g) ?? [];
-  assert.deepEqual([...new Set(waits)], ['"condition":"service_healthy"']);
 });
 
 test('no part leaves its network or gets rights over the machine', () => {

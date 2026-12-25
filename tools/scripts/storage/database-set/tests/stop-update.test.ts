@@ -18,7 +18,8 @@ test('update loads the images first, then changes the parts', () => {
   const { status, calls, log } = runSet('update.sh');
   assert.equal(status, 0, log);
   const steps = calls.map((call) => / (pull|run|up|exec)\b/.exec(` ${call}`)?.[1]);
-  assert.deepEqual(steps, ['exec', 'pull', 'run', 'up', 'exec']);
+  assert.deepEqual(steps.slice(0, 6), ['exec', 'pull', 'run', 'run', 'up', 'exec']);
+  assert.match(calls[2] ?? '', /^run --rm --network none --entrypoint postgres \S+ --version$/);
 });
 
 for (const [has, sentence] of [
@@ -32,6 +33,17 @@ for (const [has, sentence] of [
     assert.deepEqual([status, calls.length], [1, 1]);
     assert.match(log, sentence);
   });
+
+test('update judges the image that was loaded, not the number beside its fingerprint', () => {
+  for (const loaded of ['postgres (PostgreSQL) 18.1', '']) {
+    const docker = GOOD.replace("echo 'postgres (PostgreSQL) 17.12'", `echo '${loaded}'`);
+    const { status, calls, log } = runSet('update.sh', { docker });
+    assert.deepEqual([status, calls.length], [1, 3]);
+    assert.match(log, /::error::the set has Postgres 17.*the loaded image/);
+  }
+  const docker = `case "$*" in *--entrypoint*) exit 1 ;; esac\n${GOOD}`;
+  assert.match(runSet('update.sh', { docker }).log, /::error::the set has Postgres 17/);
+});
 
 test('update leaves everything as it is when an image cannot be loaded', () => {
   const docker = `case "$*" in *" pull"*) exit 1 ;; esac\n${GOOD}`;

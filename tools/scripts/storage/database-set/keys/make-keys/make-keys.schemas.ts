@@ -40,13 +40,4 @@ export const tokenSchema = z.strictObject({
   exp: z.int(),
 });
 
-export const statusSchema = z.strictObject({
-  API_URL: z.url(),
-  ANON_KEY: z.string().min(1),
-  JWT_SECRET: z.string().min(1),
-  SERVICE_ROLE_KEY: z.string().min(1),
-  DB_URL: z.url(),
-});
-
-export type SetStatus = z.infer<typeof statusSchema>;
 export type TokenRole = z.infer<typeof tokenSchema>['role'];

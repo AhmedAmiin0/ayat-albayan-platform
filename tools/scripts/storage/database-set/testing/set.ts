@@ -28,6 +28,9 @@ export const envLines = (text: string): Record<string, string> =>
   );
 
 export const versions: SetVersions = versionsSchema.parse(envLines(setFile('versions.env')));
+/** The number of an image as its tag has it, without the «v». */
+export const numberOf = (name: keyof SetVersions): string =>
+  /:v?([^@]+)@/.exec(versions[name])?.[1] ?? '';
 export const compose: SetCompose = composeSchema.parse(
   parse(setFile('compose.yml'), { merge: true }),
 );

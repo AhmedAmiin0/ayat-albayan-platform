@@ -17,6 +17,8 @@ export interface SetInput {
 export interface SetRun {
   /** The folder that SET_DATA named. */
   readonly data: string;
+  /** The folder of this run: the stand-ins, their notes and the data lie in it. */
+  readonly trial: string;
   readonly status: number | null;
   /** Everything the script wrote, as the public log of a run would show it. */
   readonly log: string;

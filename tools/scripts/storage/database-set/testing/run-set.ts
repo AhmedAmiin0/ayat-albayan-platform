@@ -5,10 +5,38 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { makeKeys } from '../keys/index.ts';
 import type { SetInput, SetRun } from './run-set.types.ts';
-import { envLines, SET_FOLDER } from './set.ts';
+import { envLines, numberOf, SET_FOLDER } from './set.ts';
+
+/** The number that each running part must tell: Postgres knows only the first two of its tag. */
+export const NUMBERS = {
+  db: numberOf('SET_POSTGRES').split('.').slice(0, 2).join('.'),
+  auth: numberOf('SET_AUTH'),
+  rest: numberOf('SET_REST'),
+  realtime: numberOf('SET_REALTIME'),
+  storage: numberOf('SET_STORAGE'),
+  gateway: numberOf('SET_GATEWAY'),
+};
+/** What each program answers when it is asked for its own version. */
+export const ANSWERS = {
+  db: `postgres (PostgreSQL) ${NUMBERS.db}`,
+  auth: `{"version":"v${NUMBERS.auth}","name":"GoTrue","description":"sign-in"}`,
+  rest: `PostgREST ${NUMBERS.rest}`,
+  realtime: `16.4.0.9 ${NUMBERS.realtime}`,
+  storage: NUMBERS.storage,
+  gateway: `envoy  version: 0a1b2c/${NUMBERS.gateway}/Clean/RELEASE/BoringSSL`,
+};
 
 /** A docker that does all it is asked, on a set of Postgres 17 whose live part is ready. */
-export const GOOD = `case "$*" in *PG_VERSION*) echo 17 ;; *to_regclass*) echo t ;; esac`;
+export const goodDocker = (answers: Partial<typeof ANSWERS> = {}): string =>
+  [
+    'case "$*" in *PG_VERSION*) echo 17 ;; *to_regclass*) echo t ;;',
+    `*"--entrypoint postgres "*) echo 'postgres (PostgreSQL) 17.12' ;;`,
+    ...Object.entries({ ...ANSWERS, ...answers }).map(
+      ([part, answer]) => `*" exec -T ${part} "*) echo '${answer}' ;;`,
+    ),
+    'esac',
+  ].join('\n');
+export const GOOD = goodDocker();
 
 const keysText = (): string =>
   Object.entries(makeKeys({ api: 'http://127.0.0.1:54321', database: 54322 }).env)
@@ -56,5 +84,12 @@ export function runSet(script: string, input: SetInput = {}): SetRun {
     encoding: 'utf8',
   });
   const calls = readFileSync(at('calls'), 'utf8').split('\n').filter(Boolean);
-  return { status, log: `${stdout}${stderr}`, calls, keys: envLines(text), data: at('data') };
+  return {
+    status,
+    log: `${stdout}${stderr}`,
+    calls,
+    keys: envLines(text),
+    data: at('data'),
+    trial: folder,
+  };
 }

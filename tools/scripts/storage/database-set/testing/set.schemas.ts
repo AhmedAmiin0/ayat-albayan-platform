@@ -21,6 +21,7 @@ const serviceSchema = z.looseObject({
   mem_limit: z.string(),
   healthcheck: z.looseObject({ test: z.array(z.string()).min(2), interval: z.string() }),
   logging: z.strictObject({ driver: z.string(), options: z.record(z.string(), z.string()) }),
+  depends_on: z.record(z.string(), z.strictObject({ condition: z.string() })).default({}),
   ports: z.array(z.string()).default([]),
   volumes: z.array(z.string()).default([]),
   env_file: z.array(z.string()).default([]),

@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { envLines, ROOT } from '../../testing/set.ts';
-import { signingListSchema, statusSchema } from '../make-keys/index.ts';
+import { localStatusSchema } from '../../../../env/local-status/index.ts';
+import { signingListSchema } from '../make-keys/index.ts';
 
 const CLI = fileURLToPath(new URL('../cli.ts', import.meta.url));
 const listOf = (text: string): unknown => JSON.parse(text.replace(/^'|'$/g, ''));
@@ -39,7 +40,7 @@ test('cli writes both files for their owner alone, and they agree', () => {
   const read = (name: string): string => readFileSync(join(folder, name), 'utf8');
   for (const name of ['keys.env', 'status.json'])
     assert.equal(statSync(join(folder, name)).mode & 0o777, 0o600, name);
-  const written = statusSchema.parse(JSON.parse(read('status.json')));
+  const written = localStatusSchema.strict().parse(JSON.parse(read('status.json')));
   const keys = envLines(read('keys.env'));
   assert.deepEqual(
     [written.JWT_SECRET, written.ANON_KEY, written.SERVICE_ROLE_KEY, written.API_URL],
@@ -55,7 +56,9 @@ test('in a workflow every secret is masked before anything else is printed, `d` 
   assert.equal(lines.length, masked.length + 1);
   const keys = envLines(readFileSync(join(folder, 'keys.env'), 'utf8'));
   const [signing] = signingListSchema.parse(listOf(keys.JWT_KEYS ?? ''));
-  const written = statusSchema.parse(JSON.parse(readFileSync(join(folder, 'status.json'), 'utf8')));
+  const written = localStatusSchema
+    .strict()
+    .parse(JSON.parse(readFileSync(join(folder, 'status.json'), 'utf8')));
   const { API_URL, SET_ISSUER, JWT_KEYS, JWT_JWKS, ...secrets } = keys;
   assert.ok(API_URL && SET_ISSUER && JWT_KEYS && JWT_JWKS);
   const shared = Buffer.from(written.JWT_SECRET).toString('base64url');

@@ -62,7 +62,17 @@ test('it knows no address of a database but the one that the keys of this run ho
   assert.doesNotMatch(text, /postgres(?:ql)?:\/\/|supabase\.(?:co|com)|--linked|project-ref/);
   assert.match(
     stepWith('supabase db push').run,
-    /DB_URL="\$\(jq -r \.DB_URL "\$RUNNER_TEMP\/set\/status\.json"\)"/,
+    /DB_URL="\$\(jq -r '\.DB_URL[^']*' "\$RUNNER_TEMP\/set\/status\.json"\)"/,
   );
   assert.match(stepWith('supabase db push').run, /db push --yes --db-url "\$DB_URL"$/m);
+});
+
+test('the password of the database stands in no command line', () => {
+  const { run } = stepWith('supabase db push');
+  assert.match(run, /^export PGPASSWORD$/m);
+  assert.match(run, /^DB_URL="\$\(jq -r '\.DB_URL \| sub\(":\[\^:@\/\]\+@"; "@"\)' /m);
+});
+
+test('the numbers in the summary are those that the running parts tell', () => {
+  assert.match(stepWith('supabase services').run, /^ *deploy\/database\/own-versions\.sh$/m);
 });

@@ -16,7 +16,7 @@ services:
     mem_limit: 2048m
     # Queries that run in parallel share memory here; docker's own 64 MB is too little for them.
     shm_size: 256m
-    ports: ['${SET_DOOR_ADDRESS:-127.0.0.1}:${SET_DATABASE_PORT:-54322}:5432']
+    ports: ['127.0.0.1:${SET_DATABASE_PORT:-54322}:5432']
     volumes:
       - ./postgres/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
       - ./postgres/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
@@ -142,7 +142,8 @@ services:
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?}
       SET_FILES_DOOR: ${SET_FILES_DOOR:-shut}
 
-# Fixed, because pg_hba.conf names it: what comes from outside arrives from the gateway's address.
+# Fixed, because pg_hba.conf names it: what comes in through a port on 127.0.0.1 arrives from the
+# network's own address. Through a port on another address docker keeps the caller's.
 networks:
   default:
     ipam:

@@ -103,7 +103,10 @@ jobs:
           deploy/database/start.sh
       - name: Run all migrations
         run: |
-          DB_URL="$(jq -r .DB_URL "$RUNNER_TEMP/set/status.json")"
+          # The password through the environment: a command line can be read by every program.
+          PGPASSWORD="$(sed -n 's/^SET_PASSWORD_POSTGRES=//p' "$SET_KEYS")"
+          export PGPASSWORD
+          DB_URL="$(jq -r '.DB_URL | sub(":[^:@/]+@"; "@")' "$RUNNER_TEMP/set/status.json")"
           cd packages/db
           pnpm exec supabase db push --yes --db-url "$DB_URL"
       - name: Live messages are installed
@@ -149,7 +152,7 @@ jobs:
         run: |
           {
             echo '```'
-            sed -nE 's/^SET_([A-Z]+)=(.*)@.*$/\1 \2/p' deploy/database/versions.env
+            deploy/database/own-versions.sh
             pnpm --filter @ab/db exec supabase services
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"

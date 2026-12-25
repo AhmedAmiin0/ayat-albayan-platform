@@ -13,6 +13,7 @@ against it, and writes down the memory of each part.
 | `postgres/`                        | users, who may come in from where, limits                                        |
 | `gateway/`                         | the few ways inside; `keys.lua` asks for a key first                             |
 | `start.sh`, `stop.sh`, `update.sh` | the only way it is started, stopped and changed                                  |
+| `own-versions.sh`                  | asks each running part what it is; `start.sh` ends with it                       |
 
 ## Start and stop
 
@@ -30,12 +31,23 @@ deploy/database/stop.sh
   change them in the database.
 - Only its owner may enter `SET_DATA`: `start.sh` makes it so and refuses a folder that is open.
 - `SET_FILES_DOOR=open` opens the way to the files. It is shut otherwise.
-- Both ports listen on this machine only. `SET_DOOR_ADDRESS` names one address of a private network
-  instead; TLS and the public name belong in front of it. A proxy there must be made known to the
-  gateway (`xff_num_trusted_hops`), or all people share one allowance of sign-ins.
+- Both ports listen on this machine only. `SET_DOOR_ADDRESS` moves the gateway's port to one IPv4
+  address of a private network; TLS and the public name belong in front of it. A proxy there must be
+  made known to the gateway (`xff_num_trusted_hops`), or all people share one allowance of sign-ins.
+- The database's port never leaves 127.0.0.1. A second server or a caller from another machine needs
+  lines of its own in `pg_hba.conf`; they come with the step that brings that machine.
 - `pg_hba.conf` lets four users in through the door: one for migrations, one for copies of the
-  rows, one for counts of the platform's own tables, one for a second server.
+  rows, one for counts of the platform's own tables, one that copies the whole server.
 - The migrations come after the start: nobody can sign in before they ran.
+
+## A start that was cut off
+
+The first good start writes the file `started` into `SET_DATA`. Without it `start.sh` refuses a
+folder that holds a database, because half a database looks like a whole one.
+
+- The set never ran: `stop.sh`, then start with another empty folder as `SET_DATA`.
+- The folder is a copy of a set that worked, or rows were written: keep it. When the database in it
+  is known to be whole, make the empty file `started` in it by hand.
 
 ## Raise a number
 
@@ -43,7 +55,10 @@ deploy/database/stop.sh
    The number of sign-in stands in the weekly restore as well; a test holds the two equal.
 2. Wait for a green night, then seven calm days.
 3. `update.sh` loads the new images first and changes the parts then. It refuses another major of
-   Postgres: that is a move of its own.
+   Postgres, asked of the loaded image itself: that is a move of its own.
+4. After the start each part tells its own version. A part that is not what `versions.env` names is
+   red: docker reads the fingerprint only and ignores the number beside it. Postgres tells 17.12 of
+   17.12.0.012, so the last two are compared by a person.
 
 The provider promises nothing for a mixture other than the one of its kit. That is what the night is
 for. Once a month: compare the numbers with those of the live project and read the notes of the kit.

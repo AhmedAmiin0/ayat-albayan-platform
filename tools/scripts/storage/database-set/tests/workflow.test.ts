@@ -60,7 +60,7 @@ test('Playwright runs without turbo, which would drop the name that switches the
 
 test('no step may fail in silence; the end runs always, the logs only on red', () => {
   assert.ok(steps.every((step) => !step['continue-on-error']));
-  assert.doesNotMatch(text, /\|\| true/);
+  assert.doesNotMatch(text, /\|\|\s*(true|:|exit 0|echo)/);
   const conditions = steps.filter((step) => step.if).map((step) => [step.name, step.if]);
   assert.deepEqual(conditions, [
     ['Install the browser (only on a cache miss)', "steps.pw-cache.outputs.cache-hit != 'true'"],
@@ -73,7 +73,10 @@ test('no step may fail in silence; the end runs always, the logs only on red', (
 test('the same numbers change no part, and the rows outlive the containers', () => {
   const { run } = stepWith('update.sh');
   assert.match(run, /before="\$\(docker ps -q \| sort\)"\ndeploy\/database\/update\.sh\n/);
-  assert.match(run, /\[ "\$\(docker ps -q \| sort\)" = "\$before" \]/);
+  assert.match(
+    run,
+    /\[ "\$\(docker ps -q \| sort\)" = "\$before" \] \|\| \{ echo "::error::[^"]+"; exit 1; \}$/m,
+  );
   assert.match(
     stepWith('check.sh" kept').run,
     /^deploy\/database\/stop\.sh\ndeploy\/database\/start\.sh\n"\$SET_TOOLS\/check\.sh" kept$/m,
