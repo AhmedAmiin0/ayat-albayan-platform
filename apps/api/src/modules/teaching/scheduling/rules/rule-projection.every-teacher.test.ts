@@ -32,7 +32,7 @@ async function starts(rules: FakeResult[], lessons: FakeResult[] = []) {
 }
 
 describe('RuleProjectionRepo.everyTeacher: the hours of each teacher no lesson holds yet', () => {
-  it("gives each teacher the pending hours of their own rules, without the ones that exist", async () => {
+  it('gives each teacher the pending hours of their own rules, without the ones that exist', async () => {
     const { times } = await starts([{ data: RULES }], [{ data: [HELD] }]);
     expect(times).toEqual({
       t1: [['mondays', '2026-10-05T14:00:00.000Z']],

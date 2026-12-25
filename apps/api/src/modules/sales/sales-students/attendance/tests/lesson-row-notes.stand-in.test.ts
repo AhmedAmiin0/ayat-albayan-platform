@@ -25,7 +25,10 @@ const held = (at = AT): AttendanceLessonRow =>
     stand_in_for: TEACHER_ROW,
     rescheduled_from_id: 'given',
     moved_from: {
-      starts_at: AT, cancel_reason: 'سبب مكتوب', teacher_id: TEACHER_ROW, stand_in_for: null,
+      starts_at: AT,
+      cancel_reason: 'سبب مكتوب',
+      teacher_id: TEACHER_ROW,
+      stand_in_for: null,
     },
   });
 const table = (lessons: AttendanceLessonRow[]) =>
@@ -58,7 +61,9 @@ describe('a lesson a stand-in holds at the same hour did not move (docs/81 §5.7
     const later = '2026-10-21T15:00:00+00:00';
     const there = new Date(later).toISOString();
     expect(moveOf(given(later))).toEqual({
-      moved_from: null, moved_to: there, move_reason: 'سبب مكتوب',
+      moved_from: null,
+      moved_to: there,
+      move_reason: 'سبب مكتوب',
     });
     expect(moveOf(held(later)).moved_from).toBe(new Date(AT).toISOString());
     expect(table([given(later)]).totals.rescheduled).toBe(1);
