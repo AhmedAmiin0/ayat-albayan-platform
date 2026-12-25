@@ -11,7 +11,7 @@ interface Paid {
 }
 
 /** The form's own options, which a test may change. */
-type Shown = Partial<Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'item' | 'fits'>>;
+type Shown = Partial<Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'fits'>>;
 
 interface Asked {
   id: string;

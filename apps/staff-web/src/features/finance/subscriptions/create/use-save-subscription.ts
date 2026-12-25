@@ -18,16 +18,19 @@ interface PackageToSave {
 type PackageInput = Omit<CreateSubscriptionBody, 'clientRequestId'>;
 
 /**
- * POST /subscriptions, one package for one open form whatever is changed in it (rule 8). A failed
+ * POST /subscriptions, one package until a save has its answer, whatever is changed in the form or
+ * asked for by a later one: neither sees the packages, so an `earlier` one is named. A failed
  * save reads the money again, the quotes with it, so that after a `price_changed` the preview
  * shows the newest price while the admin confirms it (docs/71 Part 4).
  */
 export function useSaveSubscription({ studentId, pricing, onSaved }: PackageToSave) {
   const queryClient = useQueryClient();
-  const standing = JSON.stringify(pricing);
-  const { send, saving, last, error, clear } = usePackageSave<PackageInput, SubscriptionView>({
+  const { send, saving, last, earlier, error, clear } = usePackageSave<
+    PackageInput,
+    SubscriptionView
+  >({
     target: `package ${studentId}`,
-    standing,
+    standing: '',
     makeId: () => crypto.randomUUID(),
     save: (body, clientRequestId) => createSubscription({ ...body, clientRequestId }),
     effects: {
@@ -37,11 +40,12 @@ export function useSaveSubscription({ studentId, pricing, onSaved }: PackageToSa
     onAnswer: () => onSaved(),
   });
   // A save found on its way may be of another package: its new price is not this one's.
-  const sameTerms = JSON.stringify(last?.input.pricing) === standing;
+  const sameTerms = JSON.stringify(last?.input.pricing) === JSON.stringify(pricing);
   const changed = sameTerms ? priceChangedQuote(error) : null;
   return {
     send,
     saving,
+    earlier,
     error,
     changed,
     failure: error !== null && changed === null,

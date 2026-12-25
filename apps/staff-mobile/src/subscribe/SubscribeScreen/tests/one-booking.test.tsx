@@ -2,7 +2,7 @@ import type { SubscriptionView } from '@ab/money';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { profile, quote, saved } from '@/subscribe/fixtures';
+import { profile, quote, savedFor } from '@/subscribe/fixtures';
 import { SubscribeScreen } from '@/subscribe/SubscribeScreen/SubscribeScreen';
 import {
   bookingServer,
@@ -31,8 +31,8 @@ const newPackage = (): PackageForm => {
   return {
     server: bookingServer(mockApi, {
       path: '/subscriptions',
-      book: () => {
-        const sub = saved(`sub-${made.length + 1}`);
+      book: ({ body }) => {
+        const sub = savedFor(body, `sub-${made.length + 1}`);
         made.push(sub);
         return sub;
       },
@@ -44,9 +44,7 @@ const newPackage = (): PackageForm => {
     fill: async () => fireEvent.press(await screen.findByRole('radio', hour)),
     filled: () => expect(screen.getByRole('radio', hour)).toBeChecked(),
     told: () => expect(screen.getByText(t.subscriptions.saved)).toBeTruthy(),
-    otherPrice: async () =>
-      fireEvent.press(await screen.findByRole('radio', { name: t.pricing.durations['30'] })),
-    cancelled: () => made.forEach((sub) => Object.assign(sub, { status: 'cancelled' })),
+    made,
   };
 };
 

@@ -7,6 +7,7 @@ import type {
   SalesQuoteView,
 } from '@ab/shared';
 import { DEFAULT_RENEWAL_PRICING } from '@ab/money';
+import { soldPackage } from '@ab/money/testing';
 import { thread } from '@/inbox/shared/thread-fixtures';
 
 // Invented answers of the salesperson's money endpoints (no real people).
@@ -39,6 +40,10 @@ export function openSub(
     ...fields,
   };
 }
+
+/** The package that the API makes of a save's `body`. */
+export const soldSub = (body: unknown, id = SUB): SalesMoneySubscriptionView =>
+  openSub({ ...soldPackage(body, openSub()), id });
 
 export function kid(fields: Partial<SalesFamilyStudent> = {}): SalesFamilyStudent {
   return { id: KID, code: 'AB-0201', name: 'ريم', status: 'trial', open: [], renew_due: false, renewal: DEFAULT_RENEWAL_PRICING, teacher_id: null, ...fields };

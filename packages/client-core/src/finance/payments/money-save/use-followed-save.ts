@@ -4,7 +4,7 @@ import { repeatedMark } from './repeated-mark';
 
 type Saves<TInput, TAnswer> = readonly SentSave<TInput, TAnswer>[];
 
-interface OpenForm<TInput, TAnswer> extends Pick<MoneySaveMark, 'form' | 'item' | 'target'> {
+interface OpenForm<TInput, TAnswer> extends Pick<MoneySaveMark, 'form' | 'target'> {
   fits: MoneySaveOptions<TInput, TAnswer>['fits'];
 }
 
@@ -68,10 +68,10 @@ export function useFollowedSave<TInput, TAnswer>(
  */
 export function useLostBefore(
   saves: Saves<unknown, unknown>,
-  { target, form, item, standing }: Omit<MoneySaveMark, 'clientRequestId'>,
+  { target, form, standing }: Omit<MoneySaveMark, 'clientRequestId'>,
 ): readonly string[] {
   const lost = () => {
-    const mark = repeatedMark(saves, { form, standing, item });
+    const mark = repeatedMark(saves, { form, standing });
     return mark ? [mark.clientRequestId] : [];
   };
   const [held, setHeld] = useState(() => ({ target, ids: lost() }));

@@ -3,7 +3,7 @@ import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { familyOf, kid, openSub, salesQuote } from '@/sales-subscribe/testing/fixtures';
+import { familyOf, kid, salesQuote, soldSub } from '@/sales-subscribe/testing/fixtures';
 import { linkQuote } from '@/sales-subscribe/testing/link-fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
 
@@ -38,12 +38,12 @@ const serve = (child = kid()) =>
 beforeEach(() => {
   jest.clearAllMocks();
   serve();
-  mockApiSend.mockImplementation(async (_m: string, path: string) =>
+  mockApiSend.mockImplementation(async (_m: string, path: string, body: unknown) =>
     path === '/sales/payment-links/quote'
       ? linkQuote()
       : path === '/sales/subscriptions/quote'
         ? salesQuote
-        : openSub(),
+        : soldSub(body),
   );
 });
 

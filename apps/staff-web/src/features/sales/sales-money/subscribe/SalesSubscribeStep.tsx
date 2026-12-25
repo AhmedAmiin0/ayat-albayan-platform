@@ -6,6 +6,7 @@ import { Button, Dialog, SegmentedControl, t } from '@ab/web-kit';
 import {
   CustomAmountToggle,
   CustomPriceField,
+  EarlierPackage,
   PricingFields,
   pricingLessons,
 } from '@/features/finance/subscriptions';
@@ -60,7 +61,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
     setError,
   } = useSubscribeStart(lessonsTotal);
   const startFrom = (from: string) => patch({ startsOn: from, alreadyStarted: from < today });
-  const save = useSalesSave({ studentId, pricing, onClose, onSaved });
+  const save = useSalesSave({ studentId, child, onClose, onSaved });
   const { saving, close } = save;
   const unpaid = useUnpaidCancel(() => [save.clear, pay.create.reset].forEach((clear) => clear()));
   const submit = (e: SubmitEvent) => {
@@ -124,6 +125,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
               onChange={patch}
               error={error}
             />
+            <EarlierPackage made={save.earlier} />
             {!online && save.error && (
               <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} {...ways} />
             )}

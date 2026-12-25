@@ -1,4 +1,5 @@
 import type { QuoteResponse, StudentBalanceView, SubscriptionView } from '@ab/money';
+import { soldPackage } from '@ab/money/testing';
 import type { StudentProfileView } from '@ab/shared';
 import { subscription } from '@/payments/fixtures';
 import { profile as student } from '@/students/shared/test-data';
@@ -39,6 +40,12 @@ export const quote: QuoteResponse = {
 
 /** A saved package row (the payments fixture's shape) with this id. */
 export const saved = (id: string): SubscriptionView => subscription({ id });
+
+/** The package that the API makes of a save's `body`. */
+export function savedFor(body: unknown, id = 'new-sub'): SubscriptionView {
+  const row = saved(id);
+  return { ...row, ...soldPackage(body, row) };
+}
 
 export function balance(current: SubscriptionView | null): StudentBalanceView {
   return { student_id: CHILD, remaining: 0, current, packages: current ? [current] : [] };

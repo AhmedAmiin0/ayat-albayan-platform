@@ -3,7 +3,15 @@ import type { SalesFamilyStudent, SalesMoneySubscriptionView } from '@ab/shared'
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
-import { familyOf, KID, KID2, kid, openSub, salesQuote } from '@/sales-subscribe/testing/fixtures';
+import {
+  familyOf,
+  KID,
+  KID2,
+  kid,
+  openSub,
+  salesQuote,
+  soldSub,
+} from '@/sales-subscribe/testing/fixtures';
 import {
   bookingServer,
   ONE_BOOKING,
@@ -33,8 +41,8 @@ const newPackage = (...siblings: SalesFamilyStudent[]): PackageForm => {
   return {
     server: bookingServer(mockApi, {
       path: '/sales/subscriptions',
-      book: () => {
-        const sub = openSub({ id: `sub-${made.length + 1}`, duration: 60 });
+      book: ({ body }) => {
+        const sub = soldSub(body, `sub-${made.length + 1}`);
         made.push(sub);
         return sub;
       },
@@ -53,9 +61,7 @@ const newPackage = (...siblings: SalesFamilyStudent[]): PackageForm => {
       const course = expect.objectContaining({ studentId: KID, subscriptionId: id });
       expect(mockReplace.mock.calls).toEqual([[expect.objectContaining({ params: course })]]);
     },
-    otherPrice: async () =>
-      fireEvent.press(await screen.findByRole('radio', { name: t.pricing.durations['30'] })),
-    cancelled: () => made.forEach((sub) => Object.assign(sub, { status: 'cancelled' })),
+    made,
   };
 };
 

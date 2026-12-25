@@ -32,7 +32,7 @@ const sentSave = <TInput, TAnswer>({
 export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   options: MoneySaveOptions<TInput, TAnswer, TShown>,
 ): MoneySave<TInput, TAnswer> {
-  const { target, item, makeId, save, effects, fits, onAnswer } = options;
+  const { target, makeId, save, effects, fits, onAnswer } = options;
   const client = useQueryClient();
   const mutationKey = savesKey(target);
   const [form] = useState(() => Symbol('money form'));
@@ -52,20 +52,19 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   })
     .flat()
     .filter((sent) => sent.mark.target === target);
-  const followed = useFollowedSave(saves, { target, form, item, fits });
+  const followed = useFollowedSave(saves, { target, form, fits });
   const last = followed?.id === cleared ? undefined : followed;
   useAnswerTold(last, onAnswer);
   const standing =
     typeof options.standing === 'function' ? options.standing(last) : options.standing;
-  const lostBefore = useLostBefore(saves, { target, form, item, standing });
+  const lostBefore = useLostBefore(saves, { target, form, standing });
 
   const send = (input: TInput) => {
     // Asked at the press itself: a second press before the redraw finds the first one.
     if (client.isMutating({ mutationKey }) > 0) return;
     const told = followed?.mark.clientRequestId ?? '';
-    const follows = [...lostBefore, told];
-    const repeated = repeatedMark(saves, { form, follows, standing, item });
-    const mark = repeated ?? { target, clientRequestId: makeId(), standing, item };
+    const repeated = repeatedMark(saves, { form, follows: [...lostBefore, told], standing });
+    const mark = repeated ?? { target, clientRequestId: makeId(), standing };
     const moved = mark.clientRequestId !== told && mark.standing !== standing;
     mutate({ input, mark: { ...mark, form, moved } });
   };
@@ -73,6 +72,9 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     send,
     saving: saves.some(({ status }) => status === 'pending'),
     last,
+    tries: saves
+      .filter(({ mark }) => mark.clientRequestId === last?.mark.clientRequestId)
+      .map(({ input }) => input),
     error: last?.error ?? null,
     clear: () => setCleared(followed?.id),
   };
