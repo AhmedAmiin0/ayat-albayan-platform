@@ -1,5 +1,9 @@
 import {
-  checkPhone, type Country, defaultCountry, type PhoneCheck, splitInternational,
+  checkPhone,
+  type Country,
+  defaultCountry,
+  type PhoneCheck,
+  splitInternational,
 } from '@ab/client-core';
 import { useState } from 'react';
 import { browserRegion } from './browser-country';
@@ -17,17 +21,22 @@ export interface PhoneEntry {
   check: PhoneCheck;
 }
 
+/** What a text says beside the country picked so far: a whole number brings its own country. */
+const read = (text: string, country: Country) =>
+  splitInternational(text, country) ?? { country, national: text };
+
 /**
  * The number field's state (#752, docs/50 §4), shared by the family sign-in and the short-link
- * gate /l/<code>: it starts in the browser's region (else Saudi Arabia) and is checked as typed.
+ * gate /l/<code>: it starts in the browser's region (else Saudi Arabia), or from a stored number,
+ * and is checked as typed.
  */
-export function usePhoneEntry(): PhoneEntry {
-  const [country, setCountry] = useState<Country>(firstCountry);
-  const [typed, setRaw] = useState('');
-  const setTyped = (text: string) => {
-    const split = splitInternational(text, country);
-    setCountry(split?.country ?? country);
-    setRaw(split?.national ?? text);
+export function usePhoneEntry(stored = ''): PhoneEntry {
+  const [{ country, national: typed }, setEntry] = useState(() => read(stored, firstCountry()));
+  return {
+    country,
+    setCountry: (picked) => setEntry((now) => ({ ...now, country: picked })),
+    typed,
+    setTyped: (text) => setEntry((now) => read(text, now.country)),
+    check: checkPhone(country, typed),
   };
-  return { country, setCountry, typed, setTyped, check: checkPhone(country, typed) };
 }
