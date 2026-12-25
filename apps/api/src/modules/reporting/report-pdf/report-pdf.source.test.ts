@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { ReportPdfSource } from './report-pdf.source';
-import { sourceTables as tables } from './report-pdf.source.fakes';
+import { sourceTables as tables } from './tests/report-pdf.source.fakes';
 
 /** A clock before every fixture lesson, since the next lesson is read after the lesson itself. */
 const EPOCH = new Date(0);

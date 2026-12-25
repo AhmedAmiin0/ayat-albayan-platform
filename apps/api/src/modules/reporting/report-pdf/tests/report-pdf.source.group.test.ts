@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { ReportPdfSource } from '@/modules/reporting/report-pdf/report-pdf.source';
-import { sourceReport, sourceTables } from '@/modules/reporting/report-pdf/report-pdf.source.fakes';
+import { sourceReport, sourceTables } from './report-pdf.source.fakes';
 
 const EPOCH = new Date(0);
 const AT = { starts_at: '2026-09-29T14:00:00+00:00', ends_at: '2026-09-29T15:00:00+00:00' };
