@@ -13,7 +13,7 @@ const DAY_MS = 86_400_000;
 const REMINDER_OUT = ['sent', 'delivered', 'read'] as const;
 const sinceSchema = z.iso.datetime({ offset: true });
 const OPEN_SELECT =
-  `id, status, ends_at, time_edited_at, ${RULE_MARK}, lesson_students(student_id, attendance, student:students(tz))` as const;
+  `id, status, ends_at, time_edited_at, ${RULE_MARK}, lesson_students(student_id, student:students(tz))` as const;
 const VISIT_SELECT =
   'lesson_id, role, left_at, link:lesson_join_links(student_id, sent_for_student_id)';
 

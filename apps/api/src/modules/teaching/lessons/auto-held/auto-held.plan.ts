@@ -1,4 +1,4 @@
-import type { Attendance, LessonStatus, SubscriptionStatus } from '@ab/catalog';
+import type { LessonStatus, SubscriptionStatus } from '@ab/catalog';
 import { countsOnPackage, isAutoHeldDue, startOfLocalDay } from '@ab/schedule';
 import type { HeldSeats } from './seat';
 
@@ -19,7 +19,6 @@ export interface OpenEndedLesson {
   lesson_students: {
     student_id: string;
     student: { tz: string } | null;
-    attendance?: Attendance | null;
   }[];
 }
 

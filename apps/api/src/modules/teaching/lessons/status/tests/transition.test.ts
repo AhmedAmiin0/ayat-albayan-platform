@@ -34,6 +34,15 @@ describe('cancelChange — chargeable on cancel (R-SCH-07)', () => {
     expect(cancelChange(LESSON, ctx({ by: 'student', lateCancelHours: 6 })).chargeable).toBe(true);
     expect(cancelChange(LESSON, ctx({ by: 'student', lateCancelHours: 3 })).chargeable).toBe(false);
   });
+
+  it('a lesson of a group course: no package is charged, no word on its children', () => {
+    const late = ctx({ by: 'student', lateCancelHours: 6 });
+    const change = cancelChange({ ...LESSON, rule: { counted_on: 'seat' } }, late);
+    expect(change).toMatchObject({ to_status: 'excused', chargeable: false });
+    expect(change).not.toHaveProperty('attendance');
+    const own = cancelChange({ ...LESSON, rule: { counted_on: 'package' } }, late);
+    expect(own).toMatchObject({ attendance: 'excused', chargeable: true });
+  });
 });
 
 describe('CANCEL_EVENT / invalidTransition', () => {

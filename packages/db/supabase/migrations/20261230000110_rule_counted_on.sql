@@ -7,7 +7,7 @@
 --   schedule_rules.series_title    the name the day page and the report paper print.
 --   pay_fixed_minor, pay_head_minor  the teacher's pay for one lesson, in hundredths, for the whole
 --                                  lesson or per child on it; both null = the teacher's own rate.
---                                  A package rule has none of the four.
+--                                  A package rule has none of the four, a seat rule no package.
 --   v_series_lessons               the number of a lesson inside its series; a cancelled or moved
 --                                  lesson has none. For the service role only: under row level
 --                                  security a reader would count the lessons he may see.
@@ -16,8 +16,10 @@
 --   schedule_rule_students_package_only  refuses a child on a rule not counted on the package: whose
 --                                  student a child is, and what the horizon job writes, is read there.
 -- SQL test: e2e/tests/teaching/seat-lessons/rule-counted-on.sql.spec.ts
--- MANUAL ROLLBACK, the last of 150, 140, 130, 120 (their functions read these columns). First end
---   every seat rule: older code writes lessons for any active rule. Then drop trigger
+-- MANUAL ROLLBACK, after the code's and the last of 180, 150, 140, 130, 120 (their functions read
+--   these columns). Only while no seat rule has a lesson: without the mark a group lesson is a
+--   private one, so it uses up packages and opens files. Once one has, end the seat rules, revert the
+--   code alone and leave these files in place; nothing older writes the columns. Then drop trigger
 --   schedule_rule_students_package_only on public.schedule_rule_students; drop function
 --   public.schedule_rule_students_package_only(); drop trigger schedule_rules_series_fixed on
 --   public.schedule_rules; drop function public.schedule_rules_series_fixed(); drop view
@@ -42,7 +44,9 @@ alter table public.schedule_rules
     check (pay_fixed_minor is null or pay_head_minor is null),
   add constraint schedule_rules_package_is_plain
     check (counted_on <> 'package'
-           or num_nonnulls(series_id, series_title, pay_fixed_minor, pay_head_minor) = 0);
+           or num_nonnulls(series_id, series_title, pay_fixed_minor, pay_head_minor) = 0),
+  add constraint schedule_rules_seat_off_package
+    check (counted_on = 'package' or num_nonnulls(subscription_id, package) = 0);
 
 create index schedule_rules_series_idx on public.schedule_rules (series_id)
   where series_id is not null;

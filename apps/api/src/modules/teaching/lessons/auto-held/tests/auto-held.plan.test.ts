@@ -27,7 +27,7 @@ const lesson = (
   ...over,
 });
 
-const NONE: ReadonlyMap<string, readonly string[]> = new Map();
+const NONE: ReadonlySet<string> = new Set();
 
 describe('currentPackageStart', () => {
   const who = { studentId: 's1', tz: 'Asia/Riyadh', at: NOW };
@@ -102,7 +102,7 @@ describe('dueLessons', () => {
       dueLessons({
         lessons: [seat],
         packages: [pkg('2026-11-02')],
-        heldSeats: new Map(held.map((id) => [id, ['s1']])),
+        heldSeats: new Set(held),
         now: NOW,
       });
     expect(due([seat.id])).toEqual([seat]);

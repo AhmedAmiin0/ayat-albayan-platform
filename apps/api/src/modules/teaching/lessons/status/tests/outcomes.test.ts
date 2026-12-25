@@ -43,4 +43,20 @@ describe('outcomeChange — attendance outcomes (R-SCH-03, R-SCH-07, R-STU-04)',
     expect(change).toMatchObject({ to_status: 'late', attendance: 'late', chargeable: true });
     expect(change.students).toBeUndefined();
   });
+
+  it('a lesson of a group course: nothing on a child nobody named, and no charge', () => {
+    const seat = { ...base, lesson: { ...lesson, rule: { counted_on: 'seat' } } };
+    expect(outcomeChange(seat)).toEqual({
+      id: 'L1',
+      from_status: 'confirmed',
+      to_status: 'completed',
+      chargeable: false,
+    });
+    const named = outcomeChange({
+      ...seat,
+      students: [{ studentId: 'S2', event: 'mark_no_show' }],
+    });
+    expect(named).not.toHaveProperty('attendance');
+    expect(named.students).toEqual([{ student_id: 'S2', attendance: 'absent', chargeable: false }]);
+  });
 });

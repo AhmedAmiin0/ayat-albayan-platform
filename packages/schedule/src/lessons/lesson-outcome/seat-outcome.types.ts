@@ -10,6 +10,6 @@ export interface RoomVisitor {
 export interface SeatLesson {
   status: LessonStatus;
   ends_at: string;
-  /** Its teacher taught at least one child in the room (childrenTaught). */
+  /** Seen in its room (tookPlace). */
   held: boolean;
 }

@@ -1,4 +1,4 @@
-import { attendanceSchema, type LessonStatus } from '@ab/catalog';
+import { type Attendance, attendanceSchema, type LessonStatus } from '@ab/catalog';
 import {
   countsOnPackage,
   isChargeable,
@@ -30,12 +30,17 @@ export type OutcomeInput = {
   event: StatusRouteEvent;
   /** Per-student events in a group / sibling lesson; the others follow `event` (R-STU-04). */
   students?: readonly { studentId: string; event: StatusRouteEvent }[];
-  /** False: only the students named get an attendance; the others' is not known yet. */
-  forAll?: boolean;
   now: Date;
   /** settings.late_cancel_hours; null = OFF. */
   lateCancelHours: number | null;
 };
+
+/**
+ * What a lesson-wide outcome says of every student on it. In a group course it says nothing: each
+ * child has a report of their own, and an outcome must not write over the one already sent.
+ */
+export const attendanceOfAll = (rule: OutcomeInput['lesson']['rule'], attendance: Attendance) =>
+  countsOnPackage(rule) ? { attendance } : {};
 
 /**
  * The change set entry of an attendance outcome (R-SCH-03, R-SCH-07): the lesson moves to `to`,
@@ -56,7 +61,7 @@ export function outcomeChange(input: OutcomeInput): LessonChange {
     id: input.lesson.id,
     from_status: input.lesson.status,
     to_status: input.to,
-    ...(input.forAll === false ? {} : { attendance: ATTENDANCE[input.event] }),
+    ...attendanceOfAll(input.lesson.rule, ATTENDANCE[input.event]),
     chargeable: charge(input.to),
     ...(students.length > 0 ? { students } : {}),
   };

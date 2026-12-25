@@ -1,4 +1,4 @@
-import { attended, ATTENDANCE_EVENT, nextVersion } from '@ab/shared';
+import { ATTENDANCE_EVENT, nextVersion } from '@ab/shared';
 import type { Attendance, LessonStatus } from '@ab/catalog';
 import {
   applyLessonEvent,
@@ -70,32 +70,25 @@ export function submitPayload(input: SubmitPlanInput): SubmitPayload {
   };
 }
 
-/** A private lesson is as its student says; of a group course, only a child who came knows. */
-const saysItWasHeldOrNot = ({ lesson, attendance }: SubmitPlanInput): boolean =>
-  countsOnPackage(lesson.rule) || attended(attendance);
-
 /**
  * The lesson side of a submit (R-REP-03 «mark lesson completed», event = ATTENDANCE_EVENT):
  * - an open lesson (scheduled | confirmed) moves to the event's status; the other students of a
- *   group lesson follow the lesson-wide event until their own reports arrive;
- * - in a group course nothing is said about the others, and one child being away leaves the lesson
- *   open: the room or the report of a child who came says that it was held;
+ *   sibling lesson follow the lesson-wide event until their own reports arrive;
  * - a lesson that already has an outcome: this student's attendance and chargeable are synced,
- *   only when they differ (the report is the source of truth for its student).
- * Either way submit_report (migration 131) then re-derives lessons.status from every student's
- * attendance, so a sibling's report or a corrected one also corrects the lesson (payouts,
- * R-PAY-02).
+ *   only when they differ (the report is the source of truth for its student);
+ * - a lesson of a group course: the same, open or not, for one child does not speak for the others.
+ * Either way submit_report (migration 20261230000180) then re-derives lessons.status from every
+ * student's attendance, so a sibling's report or a corrected one also corrects the lesson
+ * (payouts, R-PAY-02), and a group lesson closes with the reports of its children.
  */
 export function lessonOutcome(input: SubmitPlanInput): Pick<SubmitPayload, 'lesson_change' | 'student'> {
   const { lesson, now, lateCancelHours } = input;
   const event = ATTENDANCE_EVENT[input.attendance];
-  if (isOpenLesson(lesson.status) && saysItWasHeldOrNot(input)) {
+  if (isOpenLesson(lesson.status) && countsOnPackage(lesson.rule)) {
     const to = applyLessonEvent(lesson.status, event);
     if (!to) return {};
     const students = [{ studentId: input.report.student_id, event }];
-    const forAll = countsOnPackage(lesson.rule);
-    const facts = { lesson, to, event, students, forAll };
-    const change = outcomeChange({ ...facts, now, lateCancelHours });
+    const change = outcomeChange({ lesson, to, event, students, now, lateCancelHours });
     const audit = {
       entity: 'lessons',
       entity_id: lesson.id,

@@ -56,7 +56,6 @@ describe('AutoHeldRepo', () => {
     await new AutoHeldRepo(f.db).openEnded({ from: new Date(0), until: new Date(1) });
     const select = String(f.argsOf('lessons', 'select')?.[0]);
     expect(select).toContain('lessons_rule_id_fkey(counted_on)');
-    expect(select).toContain('lesson_students(student_id, attendance,');
   });
 
   it('seatVisits: who came into the rooms of these lessons; no ids, no read', async () => {

@@ -1,6 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../../support/core/rls';
-import { childRow, ruleRow, teacherRow } from '../../../support/teaching/lesson-rows';
+import { childRow, packageRow, ruleRow, teacherRow } from '../../../support/teaching/lesson-rows';
 import { seatRule } from '../../../support/teaching/seat-lessons';
 import { outcome } from '../../../support/teaching/teacher-clash';
 
@@ -16,6 +17,44 @@ test.describe('a package rule and a seat rule', () => {
       const id = await ruleRow(tx, { teacher: await teacherRow(tx) });
       const fields = [{ series_title: 'دورة' }, { pay_fixed_minor: 5000 }, { pay_head_minor: 900 }];
       for (const change of fields)
+        expect(
+          await outcome(
+            tx,
+            (sp) => sp`update public.schedule_rules set ${sp(change)} where id = ${id}`,
+          ),
+        ).toContain('23514');
+      const born = (series: string) =>
+        outcome(
+          tx,
+          (sp) => sp`insert into public.schedule_rules
+            (teacher_id, duration_min, start_time_local, tz, byday, starts_on, series_id)
+            select teacher_id, duration_min, start_time_local, tz, byday, starts_on, ${series}
+            from public.schedule_rules where id = ${id}`,
+        );
+      expect(await born(randomUUID())).toContain('23514');
+    });
+  });
+
+  test('a rule with a child never turns into the rule of a group', async () => {
+    await rolledBack(async (tx) => {
+      const rule = await ruleRow(tx, { teacher: await teacherRow(tx) });
+      await tx`insert into public.schedule_rule_students (rule_id, student_id)
+        values (${rule}, ${await childRow(tx)})`;
+      const turned = await outcome(
+        tx,
+        (sp) => sp`update public.schedule_rules
+          set counted_on = 'seat', series_id = gen_random_uuid() where id = ${rule}`,
+      );
+      expect(turned).toBe('P0001 series_fixed');
+    });
+  });
+
+  test('a seat rule stands on no package', async () => {
+    await rolledBack(async (tx) => {
+      const [teacher, child] = [await teacherRow(tx), await childRow(tx)];
+      const { id } = await seatRule(tx, { teacher });
+      const bought = await packageRow(tx, { child, startsIn: 0, total: 8 });
+      for (const change of [{ package: '8' }, { subscription_id: bought }])
         expect(
           await outcome(
             tx,

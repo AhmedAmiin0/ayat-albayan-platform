@@ -10,8 +10,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import type { OpenEndedLesson } from './auto-held.plan';
 import { AutoHeldRepo } from './auto-held.repo';
-import { type AutoLesson, writeAuto, type AutoTo } from './auto-outcome';
-import { heldSeats, type HeldSeats, seatIdsOf, seenIn } from './seat';
+import { writeAuto, type AutoTo } from './auto-outcome';
+import { heldSeats, type HeldSeats, seatIdsOf } from './seat';
 
 /** Lessons per verdict this pass; lost = changed meanwhile (the compare-and-set lost). */
 export interface SettleSummary {
@@ -88,13 +88,12 @@ export class OutcomeSettleService {
     const summary = { ...EMPTY };
     for (const lesson of open) {
       const verdict = verdictOf(lesson, seen, { now, graceMs, since });
-      const due = { ...lesson, seen: seenIn(lesson, seen.heldSeats) };
-      await this.apply(due, ON_DECISION[verdict], summary);
+      await this.apply(lesson, ON_DECISION[verdict], summary);
     }
     return summary;
   }
 
-  private async apply(lesson: AutoLesson, rule: Rule, summary: SettleSummary): Promise<void> {
+  private async apply(lesson: OpenEndedLesson, rule: Rule, summary: SettleSummary): Promise<void> {
     const w = { store: this.store, log: this.log };
     const written = rule.to === null || (await writeAuto(w, lesson, rule.to));
     summary[written ? rule.tally : 'lost'] += 1;

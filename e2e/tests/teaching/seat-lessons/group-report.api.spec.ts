@@ -28,6 +28,19 @@ test.describe('the reports of the children of a group', () => {
     });
   });
 
+  test('every child away: the last report closes the lesson, nobody confirms it', async ({
+    request,
+  }) => {
+    const group = await runningGroup(`c${TAG}`);
+    const { lesson, first, second } = group;
+    await sendReport(request, group, { child: first, attendance: 'absent' });
+    await sendReport(request, group, { child: second, attendance: 'absent' });
+    expect(await outcomeOf(lesson)).toMatchObject({
+      status: 'no_show',
+      children: { [first]: AWAY, [second]: AWAY },
+    });
+  });
+
   test('the absent child last: the lesson and its pay stay', async ({ request }) => {
     const group = await runningGroup(`b${TAG}`);
     const { lesson, first, second } = group;

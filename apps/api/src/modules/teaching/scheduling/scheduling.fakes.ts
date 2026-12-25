@@ -7,8 +7,6 @@ import type { RuleWithLinks } from './schedule.repo';
 export const RULE_ID = '00000000-0000-4000-8000-0000000000a1';
 export const TEACHER_ID = '00000000-0000-4000-8000-0000000000b1';
 export const STUDENT_ID = '00000000-0000-4000-8000-0000000000c1';
-
-/** Sun + Tue 17:00 Riyadh (14:00Z), 45 min, from Sun 2026-10-04, one student, teacher link. */
 export const SERIES_ID = '00000000-0000-4000-8000-0000000000e1';
 
 /** The rule of a group course: it holds nobody, its children stand on the lessons. */
@@ -22,6 +20,7 @@ export const seatRuleRow = (over: Partial<RuleWithLinks> = {}): RuleWithLinks =>
     ...over,
   });
 
+/** Sun + Tue 17:00 Riyadh (14:00Z), 45 min, from Sun 2026-10-04, one student, teacher link. */
 export function ruleRow(over: Partial<RuleWithLinks> = {}): RuleWithLinks {
   return {
     id: RULE_ID,

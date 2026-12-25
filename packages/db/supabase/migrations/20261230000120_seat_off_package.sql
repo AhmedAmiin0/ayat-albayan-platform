@@ -8,8 +8,8 @@
 -- With no seat rule in the database each gives the rows it gave before. Both are read by the service
 -- role: to somebody who may not see the rule, a group lesson looks like one without a rule.
 -- SQL test: e2e/tests/teaching/seat-lessons/seat-off-package.sql.spec.ts
--- MANUAL ROLLBACK, before the one of 110: re-run the three definitions from the files named above,
---   the view as «create or replace».
+-- MANUAL ROLLBACK, before the one of 110 and only while no seat rule has a lesson: re-run
+--   the three definitions from the files named above, the view as «create or replace».
 
 set local lock_timeout = '5s';
 

@@ -16,6 +16,7 @@ const WRITTEN_IN = {
   raise_teacher_clash: '20261123000200_teacher_clash_lock.sql',
   v_lesson_sequence: '20261001000071_lessons.sql',
   sync_teacher_earning: '20261005000200_teacher_pay_rule.sql',
+  submit_report: '20261001000167_report_program.sql',
 } as const;
 
 export type ChangedName = keyof typeof WRITTEN_IN;

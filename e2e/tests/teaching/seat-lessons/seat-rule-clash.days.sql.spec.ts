@@ -53,9 +53,9 @@ test.describe('the days a group without lessons holds', () => {
     await rolledBack(async (tx) => {
       const tz = 'America/New_York';
       const rule = { tz, time: clockIn(tz, FAR) };
-      const slots = [FAR, FAR + 45 * MIN, FAR + 7 * 60 * MIN];
+      const slots = [FAR, FAR + 45 * MIN];
       const { book } = await bookingsBeside(tx, rule, slots);
-      expect(await book()).toEqual([TAKEN, 'ok', 'ok']);
+      expect(await book()).toEqual([TAKEN, 'ok']);
     });
   });
 

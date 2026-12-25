@@ -1,11 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../../support/core/rls';
-import { type ChangedName, keepOld, plainWorld } from '../../../support/teaching/seat-lessons';
+import {
+  type ChangedName,
+  IN_A_GROUP,
+  keepOld,
+  plainWorld,
+} from '../../../support/teaching/seat-lessons';
 
-// While no rule is counted on a seat, what is read answers as the text it replaced, over every
-// teacher, child and lesson of the database. The functions that write: same-effects.sql.spec.ts.
+// Of a child who is in no group, what is read answers as the text it replaced, over every teacher,
+// child and lesson of the database. The functions that write: same-effects.sql.spec.ts.
 
-const lessonsOf = (from: string) => `select lesson_id, student_id, starts_at, seq from ${from}`;
+const lessonsOf = (from: string) =>
+  `select lesson_id, student_id as child, starts_at, seq from ${from}`;
 const perTeacher = (from: string) =>
   `select t.id as teacher, x.child from public.teachers t cross join lateral ${from}(t.id) x(child)`;
 const perChild = (from: string) =>
@@ -17,6 +23,10 @@ const READERS: [ChangedName, (from: string) => string][] = [
   ['channel_teacher_ids', perChild],
   ['teacher_channel_student_ids', perTeacher],
 ];
+
+/** The api specs before this one may have left a group in the database. */
+const outsideGroups = (rows: string): string =>
+  `select * from (${rows}) x where child not in (${IN_A_GROUP})`;
 
 const countOf = (rows: string): string => `(select count(*)::int from (${rows}) c)`;
 
@@ -30,7 +40,8 @@ test.describe('without a group the changed readers answer as before', () => {
       await rolledBack(async (tx) => {
         await plainWorld(tx);
         await keepOld(tx, name);
-        const [old, now] = [rowsOf(`public.old_${name}`), rowsOf(`public.${name}`)];
+        const from = (view: string) => outsideGroups(rowsOf(`public.${view}`));
+        const [old, now] = [from(`old_${name}`), from(name)];
         const [row] = await tx.unsafe(`select ${countOf(`${old} except all ${now}`)} as gone,
           ${countOf(`${now} except all ${old}`)} as added, ${countOf(now)} > 0 as some`);
         expect(row).toEqual({ gone: 0, added: 0, some: true });

@@ -1,11 +1,8 @@
-import { childrenTaught, countsOnPackage, type RoomVisitor } from '@ab/schedule';
-import type { ChildrenOf, HeldSeats, RuledLesson, VisitRow } from './seat-visits.types';
-
-const seatsOf = <L extends RuledLesson>(lessons: readonly L[]): L[] =>
-  lessons.filter((l) => !countsOnPackage(l.rule));
+import { countsOnPackage, type RoomVisitor, tookPlace } from '@ab/schedule';
+import type { HeldSeats, RuledLesson, VisitRow } from './seat-visits.types';
 
 export const seatIdsOf = (lessons: readonly RuledLesson[]): string[] =>
-  seatsOf(lessons).map((l) => l.id);
+  lessons.filter((l) => !countsOnPackage(l.rule)).map((l) => l.id);
 
 const visitorOf = ({ role, link }: VisitRow): RoomVisitor => ({
   role,
@@ -23,12 +20,5 @@ export function heldSeats(
 ): HeldSeats {
   const cameTo = (l: RuledLesson): RoomVisitor[] =>
     visits.filter((v) => v.lesson_id === l.id && isOfThisTime(v, l)).map(visitorOf);
-  const taught = seatsOf(lessons).map((l) => [l.id, childrenTaught(cameTo(l))] as const);
-  return new Map(taught.filter(([, children]) => children.length > 0));
+  return new Set(seatIdsOf(lessons.filter((l) => tookPlace(cameTo(l)))));
 }
-
-/** The children to mark present: seen in the room, and no report has spoken about them yet. */
-export const seenIn = (lesson: ChildrenOf, held: HeldSeats): string[] =>
-  lesson.lesson_students
-    .filter((ls) => !ls.attendance && held.get(lesson.id)?.includes(ls.student_id))
-    .map((ls) => ls.student_id);

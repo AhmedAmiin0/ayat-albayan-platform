@@ -1,17 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../../support/core/rls';
 import { pauseRow } from '../../../support/teaching/lesson-rows';
-import { keepOld, plainWorld, withBoth } from '../../../support/teaching/seat-lessons';
+import { IN_A_GROUP, keepOld, plainWorld, withBoth } from '../../../support/teaching/seat-lessons';
 
 // While no rule is counted on a seat, the changed functions that write or refuse do to a world of
-// plain lessons what the text they replaced does. Those that read: same-rows.sql.spec.ts.
+// plain lessons what the text they replaced does. Those that read: same-rows.sql.spec.ts. The
+// reports of a lesson: same-outcomes.sql.spec.ts.
 
-/** Marks written through this trigger function: each lesson of the database, asked for and not. */
+/** Marks written through this trigger function: each private lesson, asked for and not. */
 async function marksBy(tx: Tx, fn: string) {
   await tx.unsafe(`create temp table marks (lesson_id uuid, student_id uuid, chargeable boolean);
     create trigger mark before insert on marks for each row execute function ${fn}()`);
-  await tx`insert into marks select ls.lesson_id, ls.student_id, w.wanted
-    from public.lesson_students ls cross join (values (true), (false)) w(wanted)`;
+  await tx.unsafe(`insert into marks select ls.lesson_id, ls.student_id, w.wanted
+    from public.lesson_students ls cross join (values (true), (false)) w(wanted)
+    where ls.student_id not in (${IN_A_GROUP})`);
   return [
     ...(await tx<{ chargeable: boolean }[]>`select * from marks
       order by lesson_id, student_id, chargeable`),

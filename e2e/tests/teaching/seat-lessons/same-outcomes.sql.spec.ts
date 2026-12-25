@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test';
+import type { Attendance } from '@ab/catalog';
+import { rolledBack, type Tx } from '../../../support/core/rls';
+import { childRow, ruleRow, teacherRow } from '../../../support/teaching/lesson-rows';
+import {
+  keepOld,
+  type ReportedLesson,
+  reportedLesson,
+  submitReport,
+  undone,
+  withBoth,
+} from '../../../support/teaching/seat-lessons';
+
+// While no rule is counted on a seat, the reports of two siblings leave their lesson as the text of
+// before did: with a rule or without one, still open or settled already. The other functions that
+// write: same-effects.sql.spec.ts.
+
+const ALL: Attendance[] = ['on_time', 'late', 'absent', 'excused'];
+/** What the two reports say; null = the second one is not sent. */
+const PAIRS = ALL.flatMap((first) => [null, ...ALL].map((second) => [first, second] as const));
+
+interface Case {
+  lesson: ReportedLesson;
+  status: string;
+  says: (typeof PAIRS)[number];
+}
+
+async function leaves(tx: Tx, fn: string, { lesson, status, says }: Case) {
+  await tx`update public.lessons set status = ${status}::text::public.lesson_status
+    where id = ${lesson.id}`;
+  for (const [of, attendance] of says.entries())
+    if (attendance) await submitReport(tx, { lesson, of, attendance }, fn);
+  const [row] = await tx<{ status: string }[]>`select l.status::text,
+      (select jsonb_agg(jsonb_build_array(ls.attendance, ls.chargeable) order by ls.student_id)
+       from public.lesson_students ls where ls.lesson_id = l.id) as children,
+      (select jsonb_agg(jsonb_build_array(a.before, a.after) order by a.after::text)
+       from public.audit_log a where a.entity = 'lessons' and a.entity_id = l.id) as audited
+    from public.lessons l where l.id = ${lesson.id}`;
+  return row;
+}
+
+test.describe('without a group the reports settle a lesson as before', () => {
+  test.beforeEach(() =>
+    test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
+  );
+
+  for (const kind of ['of a rule', 'without a rule'])
+    test(`a lesson ${kind}`, async () => {
+      await rolledBack(async (tx) => {
+        const teacher = await teacherRow(tx);
+        const rule = kind === 'of a rule' ? await ruleRow(tx, { teacher, package: '8' }) : null;
+        const children = [await childRow(tx), await childRow(tx)];
+        const lesson = await reportedLesson(tx, { teacher, rule, children });
+        await keepOld(tx, 'submit_report');
+        const cases = ['scheduled', 'completed'].flatMap((status) =>
+          PAIRS.map((says) => ({ lesson, status, says })),
+        );
+        const { old, now } = await withBoth(tx, 'submit_report', async (sp, fn) => {
+          const seen = [];
+          for (const one of cases) seen.push(await undone(sp, (t) => leaves(t, fn, one)));
+          return seen;
+        });
+        const statuses = new Set(now.map((row) => row?.status));
+        expect(statuses).toEqual(new Set(['completed', 'late', 'no_show', 'excused']));
+        expect(now).toEqual(old);
+      });
+    });
+});

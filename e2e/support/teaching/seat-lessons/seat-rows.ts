@@ -19,6 +19,12 @@ const dailyAt17 = () => ({
   payHead: null,
 });
 
+/** The children on a lesson of a group, those the api specs commit too: each stands apart from what
+ * a comparison with the text of before may count. */
+export const IN_A_GROUP = `select ls.student_id from public.lesson_students ls
+  join public.lessons l on l.id = ls.lesson_id
+  join public.schedule_rules r on r.id = l.rule_id where r.counted_on <> 'package'`;
+
 /** An active daily rule at 17:00 from last month on, counted on a seat. */
 export async function seatRule(tx: Tx, input: SeatRuleInput): Promise<SeatRule> {
   const series = randomUUID();

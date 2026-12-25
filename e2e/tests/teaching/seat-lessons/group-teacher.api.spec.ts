@@ -30,6 +30,17 @@ const monthOf = (lesson: string) =>
     return row?.month ?? '';
   });
 
+/** The attendance table of the child in the month of this lesson, as this teacher reads it. */
+const tableOf = async (
+  request: APIRequestContext,
+  { teacher, child, lesson }: { teacher: FlowTeacher; child: string; lesson: string },
+) => {
+  const path = `/teachers/me/students/${child}/attendance?month=${await monthOf(lesson)}`;
+  const res = await apiAs(request, teacher.token)('get', path);
+  expect(res.status()).toBe(200);
+  return res.text();
+};
+
 const OPEN = { file: 200, attendance: 200, reports: 200, recordings: 200 };
 const SHUT = { file: 404, attendance: 404, reports: 403, recordings: 403 };
 
@@ -44,11 +55,7 @@ test.describe('the teacher of a group and the child’s private papers', () => {
     request,
   }) => {
     const { own, child, lessons } = world;
-    const month = await monthOf(lessons.imported);
-    const path = `/teachers/me/students/${child}/attendance?month=${month}`;
-    const res = await apiAs(request, own.token)('get', path);
-    expect(res.status()).toBe(200);
-    const text = await res.text();
+    const text = await tableOf(request, { teacher: own, child, lesson: lessons.imported });
     expect(text).toContain(lessons.imported);
     expect(text).toContain(lessons.onPackage);
     expect(text).not.toContain(lessons.ofGroup);
@@ -71,11 +78,14 @@ test.describe('the teacher of a group and the child’s private papers', () => {
   test('a seat opens nothing to the group’s teacher; one private lesson does', async ({
     request,
   }) => {
-    const { own, group, stranger, child } = world;
+    const { own, group, stranger, child, lessons } = world;
     expect(await statusesFor(request, { teacher: own, child })).toEqual(OPEN);
     expect(await statusesFor(request, { teacher: stranger, child })).toEqual(SHUT);
     expect(await statusesFor(request, { teacher: group, child })).toEqual(SHUT);
-    await standIn(world);
+    const lesson = await standIn(world);
     expect(await statusesFor(request, { teacher: group, child })).toEqual(OPEN);
+    const text = await tableOf(request, { teacher: group, child, lesson });
+    expect(text).toContain(lesson);
+    expect(text).not.toContain(lessons.ofGroup);
   });
 });

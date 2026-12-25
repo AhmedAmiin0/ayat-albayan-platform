@@ -2,7 +2,7 @@ import type { Tx } from '../../core/rls';
 import type { ChangedName } from './old-text';
 
 /** Runs `work`, answers what it saw and undoes it. */
-async function undone<T>(tx: Tx, work: (sp: Tx) => Promise<T>): Promise<T> {
+export async function undone<T>(tx: Tx, work: (sp: Tx) => Promise<T>): Promise<T> {
   const seen: T[] = [];
   const stop = new Error('undo');
   await tx
