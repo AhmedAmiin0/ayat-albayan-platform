@@ -79,10 +79,14 @@ describe('choosing one person of the staff', () => {
     expect(names()).toEqual([P.none]);
   });
 
-  it('a failed read says so, and the one chosen is still there', async () => {
+  it('a failed read says so and is tried again, and the one chosen is still there', async () => {
     mockApi.onRead(() => Promise.reject(new ApiError(500, {})));
     renderHr(<Host initial={{ id: HUDA.id, name: HUDA.name, avatar_url: null }} />);
     expect(await screen.findByText(P.loadError)).toBeTruthy();
     expect(checked()).toBe('هدى سمير');
+    mockApi.onRead(() => pageOf([HUDA, NOURA]));
+    fireEvent.click(screen.getByRole('button', { name: t.common.retry }));
+    expect(await screen.findByRole('radio', { name: /نورة سالم/ })).toBeTruthy();
+    expect(screen.queryByText(P.loadError)).toBeNull();
   });
 });

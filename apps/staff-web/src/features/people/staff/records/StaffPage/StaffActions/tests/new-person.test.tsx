@@ -3,7 +3,7 @@ import { aStaffMember } from '@ab/shared/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { openList } from '@/features/people/staff/testing/list-host';
 import { CANDIDATES, COORDINATION, HUDA } from '@/features/people/staff/testing/people';
 
@@ -96,5 +96,15 @@ describe('a new person on the staff list', () => {
     await openForm([]);
     expect(screen.queryByLabelText(new RegExp(`^${N.who}`))).toBeNull();
     expect(screen.getByLabelText(new RegExp(`^${N.name}`))).toBeTruthy();
+  });
+
+  it('departments that cannot be read are said, and asked for again', async () => {
+    openList(mockApi, { departments: Promise.reject(new ApiError(500, {})) });
+    fireEvent.click(await screen.findByRole('button', { name: t.hr.list.add }));
+    const dialog = within(screen.getByRole('dialog', { name: N.title }));
+    expect((await dialog.findByRole('alert')).textContent).toContain(t.hr.departments.loadError);
+    mockApi.answer('GET', '/hr/departments', { items: [COORDINATION], without: 0 });
+    fireEvent.click(dialog.getByRole('button', { name: t.common.retry }));
+    expect(await dialog.findByRole('option', { name: COORDINATION.name })).toBeTruthy();
   });
 });

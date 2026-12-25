@@ -1,0 +1,11 @@
+import { useQuery } from '@tanstack/react-query';
+import { t } from '@ab/web-kit';
+import { departments } from '@/features/people/staff/api';
+import { departmentOptions } from '@/features/people/staff/records/person-fields';
+import type { DepartmentFieldProps } from './DepartmentField.types';
+
+export function useDepartmentField({ value, onChange, kept }: DepartmentFieldProps) {
+  const groups = useQuery(departments);
+  const options = departmentOptions(groups.data?.items, kept);
+  return { groups, select: { label: t.hr.newPerson.department, options, value, onChange } };
+}
