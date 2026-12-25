@@ -14,7 +14,7 @@ const OFFICE = [
   { method: 'POST', url: `${OF}/upload-url`, body: FILE },
   { method: 'POST', url: OF, body: PAPER },
   { method: 'POST', url: `${ONE}/accept`, body: {} },
-  { method: 'DELETE', url: ONE },
+  { method: 'DELETE', url: `${ONE}?seen=accepted` },
   { method: 'POST', url: `${ONE}/open` },
 ] as const;
 const OWN = [

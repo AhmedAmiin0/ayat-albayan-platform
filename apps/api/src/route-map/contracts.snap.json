@@ -1438,6 +1438,22 @@
     "paperId"
    ]
   },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "seen": {
+     "type": "string",
+     "enum": [
+      "waiting",
+      "accepted"
+     ]
+    }
+   },
+   "required": [
+    "seen"
+   ]
+  },
   "response": "empty"
  },
  "DELETE /i18n/:locale/:key": {

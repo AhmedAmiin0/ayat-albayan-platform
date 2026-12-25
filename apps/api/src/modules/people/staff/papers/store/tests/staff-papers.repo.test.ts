@@ -88,17 +88,22 @@ describe('StaffPapersRepo: writes', () => {
     ]);
   });
 
-  it('hides a deleted paper, only as this member’s', async () => {
-    const { db, calls } = fakeDb({ staff_papers: [{}] });
+  it.each([
+    ['waiting', true],
+    ['accepted', false],
+  ] as const)('claims a paper the page showed as %s', async (seen, p_waiting) => {
+    const { db, argsOf } = fakeDb({ 'rpc:staff_paper_claim': [{ data: false }] });
+    expect(await new StaffPapersRepo(db).claim(REF, seen)).toBe(false);
+    const asked = { p_member: ID.member, p_paper: ID.paper, p_waiting };
+    expect(argsOf('rpc:staff_paper_claim', 'rpc')).toEqual([asked]);
+  });
+
+  it('hides a deleted paper in one call, only as this member’s', async () => {
+    const { db, trips, argsOf } = fakeDb({ 'rpc:staff_paper_hide': [{}] });
     await new StaffPapersRepo(db).hide(REF);
-    expect(calls[0]).toMatchObject({
-      method: 'update',
-      args: [{ deleted_at: expect.any(String) }],
-    });
-    expect(filters(calls).slice(0, 2)).toEqual([
-      ['id', ID.paper],
-      ['member_id', ID.member],
-    ]);
+    expect(trips).toEqual(['rpc:staff_paper_hide']);
+    const asked = { p_member: ID.member, p_paper: ID.paper };
+    expect(argsOf('rpc:staff_paper_hide', 'rpc')).toEqual([asked]);
   });
 });
 

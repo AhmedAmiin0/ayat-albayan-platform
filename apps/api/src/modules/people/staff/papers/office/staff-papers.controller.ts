@@ -65,11 +65,12 @@ export class StaffPapersController {
   @Route(staffPaperRoutes.remove)
   @HttpCode(204)
   async remove(
-    @RouteInput() { params }: RouteInputOf<typeof staffPaperRoutes.remove>,
+    @RouteInput() { params, query }: RouteInputOf<typeof staffPaperRoutes.remove>,
     @CurrentUser() user: AuthUser,
   ): Promise<void> {
     const { person } = await this.access.toRead(user, params.id);
-    await this.decisions.remove({ memberId: person.id, id: params.paperId }, user.id);
+    const ref = { memberId: person.id, id: params.paperId };
+    await this.decisions.remove(ref, query.seen, user.id);
   }
 
   @Route(staffPaperRoutes.open)

@@ -55,7 +55,7 @@ describe('a member and somebody else’s paper', () => {
     const calls = [
       { method: 'POST', url: `${under}/open` },
       { method: 'POST', url: `${under}/accept`, body: {} },
-      { method: 'DELETE', url: under },
+      { method: 'DELETE', url: `${under}?seen=accepted` },
     ] as const;
     for (const route of calls)
       expect(await t.call(route)).toMatchObject({ status: 404, body: { code: 'paper_not_found' } });

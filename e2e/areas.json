@@ -641,6 +641,7 @@
     "people/hr-access.sql.spec.ts",
     "people/hr-leaders.sql.spec.ts",
     "people/hr-one-person.sql.spec.ts",
+    "people/hr-paper-delete.sql.spec.ts",
     "people/hr-paper-writes.sql.spec.ts",
     "people/hr-papers-ending.sql.spec.ts",
     "people/hr-papers.sql.spec.ts",

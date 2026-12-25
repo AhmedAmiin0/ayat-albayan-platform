@@ -30,6 +30,7 @@ const repos = () => ({
     send: vi.fn<StaffPapersRepo['send']>(answer(ID.paper)),
     add: vi.fn<StaffPapersRepo['add']>(answer(ID.paper)),
     accept: vi.fn<StaffPapersRepo['accept']>(answer(true)),
+    claim: vi.fn<StaffPapersRepo['claim']>(answer(true)),
     hide: vi.fn<StaffPapersRepo['hide']>(nothing),
   },
   opens: { write: vi.fn<StaffOpensRepo['write']>(nothing) },

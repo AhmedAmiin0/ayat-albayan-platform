@@ -11,6 +11,6 @@ export function useDeletePaper({ personId, paper, onClose }: DeletePaperProps) {
     remove,
     title: t.hr.file.papers.delete.title.replace('{name}', paperName(paper)),
     text: paper.backed_up === true ? D.copyStays : D.gone,
-    onYes: () => remove.mutate(paper.id, { onSuccess: onClose }),
+    onYes: () => remove.mutate(paper, { onSuccess: onClose }),
   };
 }

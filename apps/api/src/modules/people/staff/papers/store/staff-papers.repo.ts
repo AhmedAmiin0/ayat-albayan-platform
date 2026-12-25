@@ -1,4 +1,4 @@
-import { STORAGE_PROVIDERS, storedPath, type StaffPaperAccept } from '@ab/shared';
+import { STORAGE_PROVIDERS, storedPath, type PaperSeen, type StaffPaperAccept } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
@@ -87,14 +87,17 @@ export class StaffPapersRepo {
     return maybe(res, ACCEPT_ERRORS);
   }
 
-  /** The row stays and says that a paper was here; its file must be gone before this. */
+  /** From here nobody accepts it. False: it is gone, or accepted though seen as waiting. */
+  async claim({ memberId, id }: StaffPaperRef, seen: PaperSeen): Promise<boolean> {
+    const asked = { p_member: memberId, p_paper: id, p_waiting: seen === 'waiting' };
+    return maybe(await this.db.rpc('staff_paper_claim', asked));
+  }
+
+  /**
+   * The row stays and says that a paper was here, and the paper it had replaced has its place back.
+   * The file must be gone before this.
+   */
   async hide({ memberId, id }: StaffPaperRef): Promise<void> {
-    const res = await this.db
-      .from('staff_papers')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('id', id)
-      .eq('member_id', memberId)
-      .is('deleted_at', null);
-    done(res);
+    done(await this.db.rpc('staff_paper_hide', { p_member: memberId, p_paper: id }));
   }
 }
