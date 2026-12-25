@@ -15,6 +15,7 @@ describe('ENTRIES', () => {
         'scripts/storage-copy',
         'scripts/storage-move',
         'scripts/minio-drive-restore',
+        'scripts/row-check',
       ]),
     );
   });

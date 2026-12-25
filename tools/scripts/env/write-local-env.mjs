@@ -1,12 +1,10 @@
 // Writes .env files for api, both web apps and e2e from the running local Supabase stack.
-// Usage: pnpm env:local (after `pnpm supabase start`). Local-only keys; never used for prod.
-import { execSync } from 'node:child_process';
+// Usage: pnpm env:local (after `pnpm supabase start`, or with SUPABASE_STATUS_FILE for our own set,
+// deploy/database). Local-only keys; never used for prod.
 import { writeFileSync } from 'node:fs';
+import { readLocalStatus } from './local-status/index.ts';
 
-const raw = execSync('pnpm --silent --filter @ab/db exec supabase status -o json', {
-  encoding: 'utf8',
-});
-const s = JSON.parse(raw.slice(raw.indexOf('{')));
+const s = readLocalStatus(process.env);
 const web = {
   VITE_SUPABASE_URL: s.API_URL,
   VITE_SUPABASE_ANON_KEY: s.ANON_KEY,

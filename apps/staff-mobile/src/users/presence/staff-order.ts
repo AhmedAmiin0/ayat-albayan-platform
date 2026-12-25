@@ -1,6 +1,6 @@
 import type { PresenceWatch } from '@ab/client-core';
 import type { StaffPresenceRow } from '@ab/shared';
-import { byLastSeen, peerOnline } from '@/core/lib/presence';
+import { byLastSeen, peerOnline } from '@ab/mobile-kit';
 
 export interface StaffLine {
   row: StaffPresenceRow;

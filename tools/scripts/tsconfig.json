@@ -17,6 +17,7 @@
     "units/**/*.ts",
     "ci-checks/lint/structure/**/*.ts",
     "ci-checks/lint/testing/**/*.ts",
-    "storage/**/*.ts"
+    "storage/**/*.ts",
+    "env/local-status/**/*.ts"
   ]
 }
