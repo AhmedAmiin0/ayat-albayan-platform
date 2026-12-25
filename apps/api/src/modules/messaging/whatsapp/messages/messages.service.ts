@@ -1,4 +1,4 @@
-import { isHoldFailure, type MessageView } from '@ab/shared';
+import { isBroadcastRow, isHoldFailure, type MessageView } from '@ab/shared';
 import { WA_LINES } from '@ab/catalog';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MessageSender } from '@/modules/messaging/whatsapp/sender/message.sender';
@@ -54,7 +54,7 @@ export class MessagesService {
 
   /** The admin sent it from their own WhatsApp (the wa.me link): never sent again. */
   async sentManually(id: string): Promise<MessageChange> {
-    const before = await this.row(id);
+    const before = await this.manualRow(id);
     const notManual = () => httpError(409, 'not_manual', { status: before.status });
     if (!needsManualSend(before)) throw notManual();
     const after = await this.queries.markSentManually(id, new Date());
@@ -67,13 +67,20 @@ export class MessagesService {
    * A sent file cannot ride along in wa.me: 409 media_handoff (retry stays allowed).
    */
   async handOff(id: string): Promise<MessageChange> {
-    const before = await this.row(id);
+    const before = await this.manualRow(id);
     const notManual = () => httpError(409, 'not_manual', { status: before.status });
     if (!needsManualSend(before)) throw notManual();
     if (before.media_path) throw httpError(409, 'media_handoff');
     const after = await this.queries.handOff(id);
     if (!after) throw notManual();
     return { before, view: await this.views.view(after) };
+  }
+
+  /** A campaign row is never sent by hand either (rule 12): 409 broadcast_row. */
+  private async manualRow(id: string): Promise<RetryRow> {
+    const row = await this.row(id);
+    if (isBroadcastRow(row)) throw httpError(409, 'broadcast_row', { status: row.status });
+    return row;
   }
 
   private async row(id: string): Promise<RetryRow> {

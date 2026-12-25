@@ -5,7 +5,7 @@ import type { StaleLead } from '@/modules/messaging/whatsapp/sender/send-stale';
 type RetryColumns =
   | 'id' | 'direction' | 'status' | 'line' | 'number_id' | 'error_code' | 'attempts'
   | 'media_path' | 'template_key' | 'dedup_key' | 'lesson_id' | 'lead_id' | 'expires_at'
-  | 'created_by' | 'wa_message_id' | 'updated_at' | 'phone_e164';
+  | 'created_by' | 'wa_message_id' | 'updated_at' | 'phone_e164' | 'origin_kind';
 
 /** What a retry is judged on: the row with its lesson and lead (MessagesRepo.get). */
 export type RetryRow = Pick<MessageRow, RetryColumns> & {

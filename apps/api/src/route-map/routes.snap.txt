@@ -93,6 +93,11 @@ GET /chat-lists access=inbox.lists guards=ListsUserGuard code=- ChatListsControl
 GET /config/custom access=settings.read guards=- code=- CustomConfigController.list
 GET /config/entries access=settings.read guards=- code=- ConfigEntriesController.list
 GET /config/meta access=settings.read guards=- code=- SettingsMetaController.get
+GET /crm/broadcasts access=broadcast.send guards=CrmSectionGuard code=- BroadcastsListController.page
+GET /crm/broadcasts/:id access=broadcast.send guards=CrmSectionGuard code=- BroadcastDraftController.read
+GET /crm/broadcasts/:id/people access=broadcast.send guards=CrmSectionGuard code=- BroadcastReportController.people
+GET /crm/broadcasts/:id/preview access=broadcast.send guards=CrmSectionGuard code=- BroadcastDraftController.preview
+GET /crm/broadcasts/templates access=broadcast.send guards=CrmSectionGuard code=- BroadcastsListController.usable
 GET /crm/contact-imports/:id access=contacts.import guards=CrmSectionGuard code=- CrmImportController.one
 GET /crm/contact-imports/:id/invalid.csv access=contacts.import guards=CrmSectionGuard code=- CrmImportController.invalid
 GET /crm/contact-views access=contacts.read guards=CrmSectionGuard code=- CrmViewsController.list
@@ -348,6 +353,7 @@ PATCH /admin/users/:id/test access=users.write guards=- code=- UserTestControlle
 PATCH /books/:id access=books.manage guards=- code=- LibraryController.patch
 PATCH /chat-lists/:id access=inbox.lists guards=ListsUserGuard code=- ChatListsController.rename
 PATCH /config/entries/:key access=settings.write guards=- code=- ConfigEntriesController.update
+PATCH /crm/broadcasts/:id access=broadcast.send guards=CrmSectionGuard code=- BroadcastDraftController.patch
 PATCH /crm/contact-views/:id access=contacts.read guards=CrmSectionGuard code=- CrmViewsController.rename
 PATCH /crm/contacts/:id access=contacts.edit guards=CrmSectionGuard code=- CrmContactController.edit
 PATCH /crm/fields/:id access=fields.manage guards=CrmSectionGuard code=- CrmFieldsController.edit
@@ -439,6 +445,8 @@ POST /calls/:id/end access=inbox.send guards=- code=200 CallsController.end
 POST /calls/:id/reject access=inbox.send guards=- code=200 CallsController.reject
 POST /calls/permission/:phone/request access=inbox.send guards=- code=201 CallPermissionController.request
 POST /chat-lists access=inbox.lists guards=ListsUserGuard code=201 ChatListsController.create
+POST /crm/broadcasts access=broadcast.send guards=CrmSectionGuard code=201 BroadcastsListController.create
+POST /crm/broadcasts/:id/tag access=broadcast.send guards=CrmSectionGuard code=- BroadcastReportController.tag
 POST /crm/contact-imports access=contacts.import guards=CrmSectionGuard code=201 CrmImportController.upload
 POST /crm/contact-imports/:id/run access=contacts.import guards=CrmSectionGuard code=202 CrmImportController.run
 POST /crm/contact-views access=contacts.read guards=CrmSectionGuard code=201 CrmViewsController.create

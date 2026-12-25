@@ -1,5 +1,6 @@
 import {
   APP_SEND_UNCONFIRMED,
+  isBroadcastRow,
   isHoldFailure,
   JOB_DROPPED,
   messageExpired,
@@ -47,6 +48,8 @@ const beingChecked: Refuses = (r, ctx) =>
   ctx.now.getTime() - Date.parse(r.updated_at) < CHECKING_MS;
 
 const REFUSALS: readonly (readonly [RetryRefusal, Refuses])[] = [
+  // docs/77-crm-campaigns-plan rule 12: a campaign row may have arrived; the next campaign retries.
+  ['broadcast_row', (r) => isBroadcastRow(r)],
   ['not_retryable', closed],
   ['auto_off', autoOff],
   ['expired', expired],

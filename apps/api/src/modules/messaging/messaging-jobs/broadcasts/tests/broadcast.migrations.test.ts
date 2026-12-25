@@ -19,7 +19,7 @@ const definers = (text: string): string[] =>
   code(text)
     .split(/(?=create or replace function)/)
     .filter((part) => part.startsWith('create or replace function'))
-    .filter((part) => /security definer/.test(part.slice(0, part.indexOf('$$'))))
+    .filter((part) => part.slice(0, part.indexOf('$$')).includes('security definer'))
     .map((part) => part.slice(0, part.indexOf('$$')));
 
 describe('the campaigns migrations', () => {
@@ -42,7 +42,9 @@ describe('the campaigns migrations', () => {
     const text = code(sql(file));
     for (const [, name] of text.matchAll(FUNCTION)) {
       expect(text).toMatch(
-        new RegExp(`revoke all on function ${name}\\([^)]*\\)\\s+from public, anon, authenticated`),
+        new RegExp(
+          `revoke all on function ${name ?? ''}\\([^)]*\\)\\s+from public, anon, authenticated`,
+        ),
       );
     }
   });

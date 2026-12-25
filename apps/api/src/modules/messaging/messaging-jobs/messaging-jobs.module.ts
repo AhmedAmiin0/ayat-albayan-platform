@@ -5,6 +5,7 @@ import { PushReceiptsModule } from '@/modules/messaging/push/push-receipts.modul
 import { RemindersModule } from '@/modules/messaging/reminders/reminders.module';
 import { FamilyPushModule } from './family-push/family-push.module';
 import { LessonAttendModule } from './lesson-attend';
+import { CrmBroadcastsModule } from './broadcasts';
 import { OptOutsModule } from './opt-outs';
 
 /**
@@ -12,7 +13,7 @@ import { OptOutsModule } from './opt-outs';
  * receipts check. The jobs only queue; the WhatsApp sender owns the gate, expiry and retries.
  * The family app's pushes (docs/50 §5 item 6): lesson_starting and report_sent. The attendance
  * ask and rings before a lesson (docs/76). The update push when an app's lowest build is raised.
- * The marketing stop list every marketing sender asks.
+ * The marketing stop list every marketing sender asks. «الحملات» (docs/77-crm-campaigns-plan).
  */
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { OptOutsModule } from './opt-outs';
     LessonAttendModule,
     AppUpdateModule,
     OptOutsModule,
+    CrmBroadcastsModule,
   ],
 })
 export class MessagingJobsModule {}

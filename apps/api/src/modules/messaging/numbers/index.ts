@@ -8,3 +8,4 @@ export { EVOLUTION_NUMBER_OFF, EVOLUTION_SEND_ERROR } from './evolution/evolutio
 export { MetaAppsModule } from './meta-apps/admin';
 export { CrmContactsModule, registerImportBodyLimit } from './crm/contacts';
 export { CrmInboxModule } from './crm/inbox';
+export { CrmGateModule, CrmSection } from './crm/gate';

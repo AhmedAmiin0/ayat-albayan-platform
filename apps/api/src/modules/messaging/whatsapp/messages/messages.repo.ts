@@ -19,7 +19,7 @@ const NOT_APP_SEND_UNCONFIRMED = `error_code.is.null,error_code.neq.${APP_SEND_U
 
 /** The row's own columns M1–M3 read, with the lesson and lead the retry refusal judges. */
 const ROW_COLUMNS =
-  'id, direction, status, line, number_id, error_code, attempts, media_path, template_key, dedup_key, lesson_id, lead_id, expires_at, created_by, wa_message_id, updated_at, phone_e164, lesson:lessons(starts_at, status), lead:leads(status, follow_up_paused, last_inbound_at, created_at)';
+  'id, direction, status, line, number_id, error_code, attempts, media_path, template_key, dedup_key, lesson_id, lead_id, expires_at, created_by, wa_message_id, updated_at, phone_e164, origin_kind, lesson:lessons(starts_at, status), lead:leads(status, follow_up_paused, last_inbound_at, created_at)';
 
 const heldAgain = (at: Date) =>
   ({ error_code: AWAITING_REPLY, scheduled_for: at.toISOString(), expires_at: null }) as const;

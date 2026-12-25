@@ -11,7 +11,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 // The channel-account columns (docs/77 §4) are read from phase 4 on; today's reads are unchanged.
 export type NumberRow = Omit<
   Database['public']['Tables']['wa_numbers']['Row'],
-  'channel' | 'page_id' | 'ig_user_id'
+  'channel' | 'page_id' | 'ig_user_id' | 'meta_daily_limit'
 >;
 type Health = Pick<NumberRow, 'health' | 'checked_at'> & { display_phone_e164?: string };
 

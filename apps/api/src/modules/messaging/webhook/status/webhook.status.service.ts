@@ -1,3 +1,4 @@
+import { isBroadcastRow } from '@ab/shared';
 import { ar } from '@/common/infra/i18n/server-text';
 import { Inject, Injectable } from '@nestjs/common';
 import { PushService } from '@/common/push/push.service';
@@ -58,7 +59,8 @@ export class StatusService {
     if (!patch) return true;
     if (!(await this.queries.moveStatus({ id: row.id, from: row.status, patch }))) return false;
     // Only for a message we sent: one sent outside the app (attempts 0) never pushes.
-    if (patch.status === 'failed' && row.attempts > 0) await this.pushFailed(row, e.waMessageId);
+    if (patch.status === 'failed' && row.attempts > 0 && !isBroadcastRow(row))
+      await this.pushFailed(row, e.waMessageId);
     return true;
   }
 

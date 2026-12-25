@@ -30,6 +30,8 @@ export interface OutboundRow {
   created_by: string | null;
   sent_by_teacher_id: string | null;
   interactive_payload: Json | null;
+  /** The job that wrote it (messages.origin_kind); a campaign row rings nobody per row. */
+  origin_kind: string | null;
 }
 
 export interface StatusMove {

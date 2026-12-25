@@ -4806,6 +4806,7 @@
          "commission_earned",
          "payment_received",
          "inbox_mention",
+         "broadcast_held",
          "app_update_required"
         ]
        },
@@ -5028,6 +5029,7 @@
            "commission_earned",
            "payment_received",
            "inbox_mention",
+           "broadcast_held",
            "app_update_required"
           ]
          },
@@ -9640,6 +9642,1045 @@
    },
    "required": [
     "meta"
+   ]
+  }
+ },
+ "GET /crm/broadcasts": {
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "running",
+      "paused",
+      "held",
+      "done",
+      "cancelled"
+     ]
+    },
+    "cursor": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    }
+   },
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "state": {
+        "default": "done",
+        "type": "string",
+        "enum": [
+         "draft",
+         "scheduled",
+         "running",
+         "paused",
+         "held",
+         "done",
+         "cancelled"
+        ]
+       },
+       "wait_reason": {
+        "default": null,
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "rest",
+           "day_cap",
+           "no_room",
+           "sender_busy",
+           "section_off"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "held_reason": {
+        "default": null,
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "fail_rate",
+           "spam_limit",
+           "no_balance",
+           "token",
+           "template_paused",
+           "sender_gone"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "template_key": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "starts_at": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "started_at": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "finished_at": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "people_total": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "outcomes": {
+        "default": {},
+        "type": "object",
+        "propertyNames": {
+         "type": "string",
+         "enum": [
+          "waiting",
+          "queued",
+          "sent",
+          "delivered",
+          "read",
+          "failed",
+          "uncertain",
+          "left_out",
+          "stopped"
+         ]
+        },
+        "additionalProperties": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "version": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991
+       },
+       "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "state",
+       "wait_reason",
+       "held_reason",
+       "template_key",
+       "starts_at",
+       "started_at",
+       "finished_at",
+       "people_total",
+       "outcomes",
+       "version",
+       "created_at"
+      ]
+     }
+    },
+    "next_cursor": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "today": {
+     "type": "object",
+     "properties": {
+      "rows": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "cap": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "room": {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "rows",
+      "cap",
+      "room"
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "items",
+    "next_cursor",
+    "today",
+    "server_now"
+   ]
+  }
+ },
+ "GET /crm/broadcasts/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "state": {
+     "default": "done",
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "running",
+      "paused",
+      "held",
+      "done",
+      "cancelled"
+     ]
+    },
+    "wait_reason": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "rest",
+        "day_cap",
+        "no_room",
+        "sender_busy",
+        "section_off"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "held_reason": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "fail_rate",
+        "spam_limit",
+        "no_balance",
+        "token",
+        "template_paused",
+        "sender_gone"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "template_key": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "starts_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "started_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "finished_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "people_total": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "outcomes": {
+     "default": {},
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "enum": [
+       "waiting",
+       "queued",
+       "sent",
+       "delivered",
+       "read",
+       "failed",
+       "uncertain",
+       "left_out",
+       "stopped"
+      ]
+     },
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "sender_key": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "params": {
+     "default": {},
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^\\d+$"
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "const": "first_name"
+         },
+         "fallback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         }
+        },
+        "required": [
+         "source",
+         "fallback"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "const": "text"
+         },
+         "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "source",
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     }
+    },
+    "audience": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "source": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "filter"
+            },
+            "contact_view": {
+             "default": "all",
+             "type": "string",
+             "enum": [
+              "all",
+              "leads",
+              "guardians"
+             ]
+            },
+            "tags_any": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "tags_all": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "tags_none": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "field": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "field_id": {
+                 "type": "string",
+                 "format": "uuid",
+                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                },
+                "value": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 500
+                }
+               },
+               "required": [
+                "field_id",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "stages": {
+             "default": [],
+             "maxItems": 20,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "enum": [
+               "lead:new",
+               "lead:contacted",
+               "lead:interested_no_slot",
+               "lead:trial_booked",
+               "lead:trial_done",
+               "lead:converted",
+               "lead:no_reply",
+               "lead:lost",
+               "student:new",
+               "student:trial",
+               "student:pending_subscription",
+               "student:active",
+               "student:pending_renewal",
+               "student:expired",
+               "student:paused",
+               "student:churned"
+              ]
+             }
+            }
+           },
+           "required": [
+            "kind",
+            "field"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "view"
+            },
+            "view_id": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            }
+           },
+           "required": [
+            "kind",
+            "view_id"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "people"
+            },
+            "contact_ids": {
+             "minItems": 1,
+             "maxItems": 1000,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            }
+           },
+           "required": [
+            "kind",
+            "contact_ids"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "group"
+            },
+            "group": {
+             "type": "string",
+             "enum": [
+              "package_finished",
+              "trial_attended",
+              "will_subscribe",
+              "never_answered"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "group"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        },
+        "include": {
+         "default": {
+          "families": false,
+          "never_wrote": false
+         },
+         "type": "object",
+         "properties": {
+          "families": {
+           "default": false,
+           "type": "boolean"
+          },
+          "never_wrote": {
+           "default": false,
+           "type": "boolean"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "source"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "per_minute": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "day_cap": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 250
+    },
+    "left_out": {
+     "default": {},
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "enum": [
+       "stopped",
+       "never_wrote",
+       "recent_ad",
+       "no_address",
+       "wrong_number"
+      ]
+     },
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "tests_sent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "last_test_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "copy_of": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "state",
+    "wait_reason",
+    "held_reason",
+    "template_key",
+    "starts_at",
+    "started_at",
+    "finished_at",
+    "people_total",
+    "outcomes",
+    "version",
+    "created_at",
+    "sender_key",
+    "params",
+    "audience",
+    "per_minute",
+    "day_cap",
+    "left_out",
+    "tests_sent",
+    "last_test_at",
+    "copy_of",
+    "server_now"
+   ]
+  }
+ },
+ "GET /crm/broadcasts/:id/people": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "outcome": {
+     "type": "string",
+     "enum": [
+      "waiting",
+      "queued",
+      "sent",
+      "delivered",
+      "read",
+      "failed",
+      "uncertain",
+      "left_out",
+      "stopped"
+     ]
+    },
+    "cursor": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    }
+   },
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "contact_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "outcome": {
+        "default": "stopped",
+        "type": "string",
+        "enum": [
+         "waiting",
+         "queued",
+         "sent",
+         "delivered",
+         "read",
+         "failed",
+         "uncertain",
+         "left_out",
+         "stopped"
+        ]
+       },
+       "reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "error_code": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "sent_at": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "replied_at": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "contact_id",
+       "name",
+       "outcome",
+       "reason",
+       "error_code",
+       "sent_at",
+       "replied_at"
+      ]
+     }
+    },
+    "next_cursor": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "items",
+    "next_cursor",
+    "server_now"
+   ]
+  }
+ },
+ "GET /crm/broadcasts/:id/preview": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "total": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "left_out": {
+     "default": {},
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "enum": [
+       "stopped",
+       "never_wrote",
+       "recent_ad",
+       "no_address",
+       "wrong_number"
+      ]
+     },
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "counts_only": {
+     "type": "boolean"
+    },
+    "sample_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "body": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "total",
+    "left_out",
+    "counts_only",
+    "sample_name",
+    "body"
+   ]
+  }
+ },
+ "GET /crm/broadcasts/templates": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "key": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "body": {
+        "type": "string"
+       },
+       "params": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "number_ids": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        }
+       }
+      },
+      "required": [
+       "key",
+       "name",
+       "body",
+       "params",
+       "number_ids"
+      ]
+     }
+    }
+   },
+   "required": [
+    "items"
    ]
   }
  },
@@ -19307,6 +20348,7 @@
          "lesson_call_missed",
          "inbox_mention",
          "app_update_required",
+         "broadcast_held",
          "lesson_starting",
          "report_sent",
          "lesson_live",
@@ -53843,6 +54885,7 @@
       "commission_earned",
       "payment_received",
       "inbox_mention",
+      "broadcast_held",
       "app_update_required"
      ]
     },
@@ -54065,6 +55108,7 @@
         "commission_earned",
         "payment_received",
         "inbox_mention",
+        "broadcast_held",
         "app_update_required"
        ]
       },
@@ -54474,6 +55518,7 @@
       "commission_earned",
       "payment_received",
       "inbox_mention",
+      "broadcast_held",
       "app_update_required"
      ]
     },
@@ -54696,6 +55741,7 @@
         "commission_earned",
         "payment_received",
         "inbox_mention",
+        "broadcast_held",
         "app_update_required"
        ]
       },
@@ -56017,6 +57063,848 @@
    },
    "required": [
     "entry"
+   ]
+  }
+ },
+ "PATCH /crm/broadcasts/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "sender_key": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "template_key": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "params": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^\\d+$"
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "const": "first_name"
+         },
+         "fallback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         }
+        },
+        "required": [
+         "source",
+         "fallback"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "const": "text"
+         },
+         "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "source",
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     }
+    },
+    "audience": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "source": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "filter"
+            },
+            "contact_view": {
+             "default": "all",
+             "type": "string",
+             "enum": [
+              "all",
+              "leads",
+              "guardians"
+             ]
+            },
+            "tags_any": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "tags_all": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "tags_none": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "field": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "field_id": {
+                 "type": "string",
+                 "format": "uuid",
+                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                },
+                "value": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 500
+                }
+               },
+               "required": [
+                "field_id",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "stages": {
+             "default": [],
+             "maxItems": 20,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "enum": [
+               "lead:new",
+               "lead:contacted",
+               "lead:interested_no_slot",
+               "lead:trial_booked",
+               "lead:trial_done",
+               "lead:converted",
+               "lead:no_reply",
+               "lead:lost",
+               "student:new",
+               "student:trial",
+               "student:pending_subscription",
+               "student:active",
+               "student:pending_renewal",
+               "student:expired",
+               "student:paused",
+               "student:churned"
+              ]
+             }
+            }
+           },
+           "required": [
+            "kind",
+            "field"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "view"
+            },
+            "view_id": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            }
+           },
+           "required": [
+            "kind",
+            "view_id"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "people"
+            },
+            "contact_ids": {
+             "minItems": 1,
+             "maxItems": 1000,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            }
+           },
+           "required": [
+            "kind",
+            "contact_ids"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "group"
+            },
+            "group": {
+             "type": "string",
+             "enum": [
+              "package_finished",
+              "trial_attended",
+              "will_subscribe",
+              "never_answered"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "group"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        },
+        "include": {
+         "default": {
+          "families": false,
+          "never_wrote": false
+         },
+         "type": "object",
+         "properties": {
+          "families": {
+           "default": false,
+           "type": "boolean"
+          },
+          "never_wrote": {
+           "default": false,
+           "type": "boolean"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "source"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "per_minute": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "day_cap": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 250
+    }
+   },
+   "required": [
+    "version"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "state": {
+     "default": "done",
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "running",
+      "paused",
+      "held",
+      "done",
+      "cancelled"
+     ]
+    },
+    "wait_reason": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "rest",
+        "day_cap",
+        "no_room",
+        "sender_busy",
+        "section_off"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "held_reason": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "fail_rate",
+        "spam_limit",
+        "no_balance",
+        "token",
+        "template_paused",
+        "sender_gone"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "template_key": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "starts_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "started_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "finished_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "people_total": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "outcomes": {
+     "default": {},
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "enum": [
+       "waiting",
+       "queued",
+       "sent",
+       "delivered",
+       "read",
+       "failed",
+       "uncertain",
+       "left_out",
+       "stopped"
+      ]
+     },
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "sender_key": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "params": {
+     "default": {},
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^\\d+$"
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "const": "first_name"
+         },
+         "fallback": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         }
+        },
+        "required": [
+         "source",
+         "fallback"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "const": "text"
+         },
+         "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "source",
+         "value"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     }
+    },
+    "audience": {
+     "default": null,
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "source": {
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "filter"
+            },
+            "contact_view": {
+             "default": "all",
+             "type": "string",
+             "enum": [
+              "all",
+              "leads",
+              "guardians"
+             ]
+            },
+            "tags_any": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "tags_all": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "tags_none": {
+             "default": [],
+             "maxItems": 50,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            },
+            "field": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "field_id": {
+                 "type": "string",
+                 "format": "uuid",
+                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                },
+                "value": {
+                 "type": "string",
+                 "minLength": 1,
+                 "maxLength": 500
+                }
+               },
+               "required": [
+                "field_id",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "stages": {
+             "default": [],
+             "maxItems": 20,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "enum": [
+               "lead:new",
+               "lead:contacted",
+               "lead:interested_no_slot",
+               "lead:trial_booked",
+               "lead:trial_done",
+               "lead:converted",
+               "lead:no_reply",
+               "lead:lost",
+               "student:new",
+               "student:trial",
+               "student:pending_subscription",
+               "student:active",
+               "student:pending_renewal",
+               "student:expired",
+               "student:paused",
+               "student:churned"
+              ]
+             }
+            }
+           },
+           "required": [
+            "kind",
+            "field"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "view"
+            },
+            "view_id": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            }
+           },
+           "required": [
+            "kind",
+            "view_id"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "people"
+            },
+            "contact_ids": {
+             "minItems": 1,
+             "maxItems": 1000,
+             "type": "array",
+             "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+             }
+            }
+           },
+           "required": [
+            "kind",
+            "contact_ids"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "kind": {
+             "type": "string",
+             "const": "group"
+            },
+            "group": {
+             "type": "string",
+             "enum": [
+              "package_finished",
+              "trial_attended",
+              "will_subscribe",
+              "never_answered"
+             ]
+            }
+           },
+           "required": [
+            "kind",
+            "group"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        },
+        "include": {
+         "default": {
+          "families": false,
+          "never_wrote": false
+         },
+         "type": "object",
+         "properties": {
+          "families": {
+           "default": false,
+           "type": "boolean"
+          },
+          "never_wrote": {
+           "default": false,
+           "type": "boolean"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "source"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "per_minute": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "day_cap": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 250
+    },
+    "left_out": {
+     "default": {},
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "enum": [
+       "stopped",
+       "never_wrote",
+       "recent_ad",
+       "no_address",
+       "wrong_number"
+      ]
+     },
+     "additionalProperties": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "tests_sent": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "last_test_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "copy_of": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "state",
+    "wait_reason",
+    "held_reason",
+    "template_key",
+    "starts_at",
+    "started_at",
+    "finished_at",
+    "people_total",
+    "outcomes",
+    "version",
+    "created_at",
+    "sender_key",
+    "params",
+    "audience",
+    "per_minute",
+    "day_cap",
+    "left_out",
+    "tests_sent",
+    "last_test_at",
+    "copy_of",
+    "server_now"
    ]
   }
  },
@@ -74902,6 +76790,111 @@
     "name",
     "count",
     "auto_rule"
+   ]
+  }
+ },
+ "POST /crm/broadcasts": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "contact_ids": {
+     "minItems": 1,
+     "maxItems": 1000,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+     }
+    },
+    "copy_of": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ "POST /crm/broadcasts/:id/tag": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "tag_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "who": {
+     "type": "string",
+     "enum": [
+      "waiting",
+      "queued",
+      "sent",
+      "delivered",
+      "read",
+      "failed",
+      "uncertain",
+      "left_out",
+      "stopped"
+     ]
+    }
+   },
+   "required": [
+    "tag_id",
+    "who"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "added": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "skipped": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "added",
+    "skipped"
    ]
   }
  },

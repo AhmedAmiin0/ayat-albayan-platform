@@ -62,6 +62,7 @@ export function outbound(over: Partial<OutboundRow> = {}): OutboundRow {
     created_by: null,
     sent_by_teacher_id: null,
     interactive_payload: null,
+    origin_kind: null,
     ...over,
   };
 }
