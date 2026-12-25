@@ -19,7 +19,6 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 
-const SLOW = { timeout: 3000 };
 const puts = () => mockApiSend.mock.calls.filter(([m]) => m === 'PUT');
 const offline = () => Promise.reject(new TypeError('Network request failed'));
 const serverBody = (report = reportView()) =>
@@ -41,7 +40,7 @@ async function failOnce() {
   mockApiSend.mockImplementation(async () => reportView({ notes: 'ملاحظة' }));
   const hook = await open();
   await act(() => hook.result.current.set('notes', 'ملاحظة'));
-  await waitFor(() => expect(hook.result.current.saveState.kind).toBe('failed'), SLOW);
+  await waitFor(() => expect(hook.result.current.saveState.kind).toBe('failed'));
   return hook;
 }
 
@@ -54,7 +53,7 @@ test('a failed save, then a reconnect: exactly one PUT with the same body', asyn
   await failOnce();
   await act(() => onlineManager.setOnline(false));
   await act(() => onlineManager.setOnline(true));
-  await waitFor(() => expect(puts()).toHaveLength(2), SLOW);
+  await waitFor(() => expect(puts()).toHaveLength(2));
   expect(puts()[1]).toEqual(puts()[0]);
   await waitFor(async () => expect(await readStoredDraft('r-1')).toBeNull());
   await new Promise((done) => setTimeout(done, 1000));
@@ -65,23 +64,29 @@ test('a failed save, then the app comes back to the front: one retry', async () 
   captureAppState();
   await failOnce();
   await backgroundThenActive();
-  await waitFor(() => expect(puts()).toHaveLength(2), SLOW);
+  await waitFor(() => expect(puts()).toHaveLength(2));
   expect(puts()[1]).toEqual(puts()[0]);
 });
 
 test('after an app restart the typed values are shown, then saved', async () => {
   const kept = { notes: 'محفوظ', recited: 'الملك 1-5', attendance: 'on_time' };
-  await AsyncStorage.setItem(REPORT_DRAFTS_KEY, JSON.stringify({ 'r-1': { body: JSON.stringify(kept), base: serverBody() } }));
+  await AsyncStorage.setItem(
+    REPORT_DRAFTS_KEY,
+    JSON.stringify({ 'r-1': { body: JSON.stringify(kept), base: serverBody() } }),
+  );
   mockApiSend.mockImplementation(async () => reportView({ notes: 'محفوظ' }));
   const { result } = await open();
   await waitFor(() => expect(result.current.values.notes).toBe('محفوظ'));
   expect(result.current.values.recited).toBe('الملك 1-5');
   expect(result.current.values.attendance).toBe('on_time');
-  await waitFor(() => expect(puts()).toHaveLength(1), SLOW);
+  await waitFor(() => expect(puts()).toHaveLength(1));
 });
 
 test('a sent report ignores a stored draft', async () => {
-  await AsyncStorage.setItem(REPORT_DRAFTS_KEY, JSON.stringify({ 'r-1': { body: '{"notes":"قديم"}', base: serverBody() } }));
+  await AsyncStorage.setItem(
+    REPORT_DRAFTS_KEY,
+    JSON.stringify({ 'r-1': { body: '{"notes":"قديم"}', base: serverBody() } }),
+  );
   const { result } = await open(reportView({ status: 'submitted', version: 1, notes: 'المرسل' }));
   await act(() => new Promise((done) => setTimeout(done, 50)));
   expect(result.current.values.notes).toBe('المرسل');
@@ -94,7 +99,7 @@ test('a successful send clears the stored draft', async () => {
   );
   const { result } = await open();
   await act(() => result.current.set('attendance', 'absent'));
-  await waitFor(async () => expect(await readStoredDraft('r-1')).not.toBeNull(), SLOW);
+  await waitFor(async () => expect(await readStoredDraft('r-1')).not.toBeNull());
   await act(() => result.current.send());
   await waitFor(() => expect(result.current.report.status).toBe('submitted'));
   await waitFor(async () => expect(await readStoredDraft('r-1')).toBeNull());
@@ -115,6 +120,6 @@ test('a save the server refuses is not kept for a retry', async () => {
   mockApiSend.mockImplementation(() => Promise.reject(new ApiError(422)));
   const { result } = await open();
   await act(() => result.current.set('notes', 'ملاحظة'));
-  await waitFor(() => expect(result.current.saveState.kind).toBe('failed'), SLOW);
+  await waitFor(() => expect(result.current.saveState.kind).toBe('failed'));
   await waitFor(async () => expect(await readStoredDraft('r-1')).toBeNull());
 });

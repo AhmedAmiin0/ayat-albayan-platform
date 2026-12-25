@@ -161,6 +161,7 @@ Every signed-in login (any role, custom roles, students and guardians) manages i
 
 ### 3.16 Groundwork for more academies
 - **R-GND-01** What the academy has today, as the code defines it, stays as it is while its name, look, addresses, currency and programmes move from the code into the database. Tests hold the API's modules (nested ones too), the classes that act by themselves when it starts (listeners, jobs), its routes, contracts and background jobs, the permissions, settings, integration keys, domain events and push notices as lists in the repository (`kept/__snapshots__/`, `route-map/*.snap.*`); a list changes only in a PR that means to change it.
+- **R-GND-02** The academy's day turns at 03:00 on its own wall clock, not at midnight, so a lesson that ends after midnight belongs to the evening it began in. On the night of a clock change it is still 03:00 on the wall; where 03:00 comes twice, the second one counts, and where it is skipped, the day turns as the clock jumps to 04:00 (in the Chatham Islands, where it jumps to 03:45, at 04:00). No screen or job uses this day yet; `lesson_rings.academy_day` still turns at midnight.
 
 ## 4. Non-functional requirements
 - **R-NFR-01** Arabic RTL UI, Arabic + English teacher names, Hijri date optional display; UI text in clear Modern Standard Arabic (owner, 2026-10-03); Meta-approved WhatsApp templates keep their approved text until resubmitted.
