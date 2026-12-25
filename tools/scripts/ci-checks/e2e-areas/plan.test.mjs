@@ -68,3 +68,17 @@ test('ci.yml: the e2e fallback matrix is the full plan; only PRs select; every s
     ci.jobs.guards.steps.some((s) => s.run === 'node tools/scripts/ci-checks/e2e-areas/guard.mjs'),
   );
 });
+
+test('ci.yml: a change of what env:local reads or writes runs the e2e specs, other scripts do not', () => {
+  const ci = parse(
+    readFileSync(new URL('../../../../.github/workflows/ci.yml', import.meta.url), 'utf8'),
+  );
+  const { run } = ci.jobs.changes.steps.find((s) => s.id === 'diff');
+  const scripts = new RegExp(
+    run.match(/grep -qE '(\^tools\/scripts\/[^']+)' <<< "\$files"; then e2e/)[1],
+  );
+  for (const f of ['env/write-local-env.mjs', 'env/local-status/local-status.ts'])
+    assert.match(`tools/scripts/${f}`, scripts);
+  for (const f of ['env/other.mjs', 'storage/database-set/check.sh'])
+    assert.doesNotMatch(`tools/scripts/${f}`, scripts);
+});

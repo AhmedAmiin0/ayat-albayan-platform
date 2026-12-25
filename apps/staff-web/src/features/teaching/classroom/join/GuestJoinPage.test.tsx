@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { fakeClient } from '@ab/web-kit/testing';
@@ -28,7 +28,10 @@ const submit = (name: string) => {
 };
 
 describe('GuestJoinPage', () => {
-  afterEach(() => fetchMock.mockReset());
+  afterEach(() => {
+    fetchMock.mockReset();
+    sessionStorage.clear();
+  });
 
   it('needs a name before it calls the API', () => {
     open();
@@ -61,6 +64,17 @@ describe('GuestJoinPage', () => {
       .filter(([url]) => url.endsWith('/public/join/tok-1'))
       .map(([, init]) => init.body);
     expect(joins).toEqual([JSON.stringify({ name: 'سهيلة' }), JSON.stringify({ name: 'سهيلة' })]);
+  });
+
+  it('finds the name again after a reload of the page', async () => {
+    reply(200, { url: 'wss://lk', token: 'g', room: 'lesson-1', role: 'guest' });
+    open();
+    submit('سهيلة');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    cleanup();
+    open();
+    const field = screen.getByLabelText<HTMLInputElement>(new RegExp(t.classroom.guest.name));
+    expect(field.value).toBe('سهيلة');
   });
 
   it.each([

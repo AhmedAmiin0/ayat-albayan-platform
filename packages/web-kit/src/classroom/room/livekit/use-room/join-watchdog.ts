@@ -1,7 +1,10 @@
 import type { RoomEventName } from '@ab/schedule';
 import { z } from 'zod';
 import { ENGINE_LOAD } from '@ab/web-kit/classroom/room/engine';
-import { connectFailureText } from '@ab/web-kit/classroom/room/livekit/connect-failure';
+import {
+  connectFailureText,
+  type ConnectFailure,
+} from '@ab/web-kit/classroom/room/livekit/connect-failure';
 import type { MediaFailure, RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
 import type { ConnectWatch, JoinFault } from './use-room.types';
 
@@ -68,9 +71,10 @@ export const needsReload = (fault: JoinFault): boolean => faultReason(fault) ===
 const STALLED = { reasonName: 'Timeout' };
 
 /** The words of the failed screen: a stalled join reads as a server that cannot be reached. */
-export const faultText = (url: string, fault: JoinFault): string =>
+export const faultText = (at: Pick<ConnectFailure, 'url' | 'side'>, fault: JoinFault): string =>
   connectFailureText({
-    url,
+    ...at,
+    online: navigator.onLine,
     error: fault.kind === 'timeout' ? STALLED : fault.error,
     pageProtocol: window.location.protocol,
   });

@@ -2,6 +2,7 @@ import { cardOpener, type ResourceRef } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { portalApi, useClock } from '@ab/web-kit';
+import { warmRoomEngine } from '@ab/web-kit/room';
 import { chatError, inNewTab, lessonUrl, resourceUrl } from './family-chat.helpers';
 import type { JoinedMeeting, Props } from './FamilyChat.types';
 
@@ -18,6 +19,7 @@ export function useFamilyChat({ student }: Props) {
   const enter = (meetingId: string) => portalApi.meetingJoin({ studentId: student.id, meetingId });
   const meeting = useMutation({
     mutationFn: enter,
+    onMutate: () => warmRoomEngine(),
     onSuccess: (join, meetingId) => setRoom({ join, joinAgain: () => enter(meetingId) }),
   });
   const resource = useMutation({

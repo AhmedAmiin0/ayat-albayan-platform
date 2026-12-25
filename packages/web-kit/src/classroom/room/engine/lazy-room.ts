@@ -1,14 +1,14 @@
-import {
-  EMPTY_SNAPSHOT,
-  type DataPacketIn,
-  type ModeratedEvent,
-  type RoomClient,
-  type RoomPresence,
-  type RoomSnapshot,
+import type {
+  DataPacketIn,
+  ModeratedEvent,
+  RoomClient,
+  RoomPresence,
+  RoomSnapshot,
 } from '@ab/web-kit/classroom/room/components/room-types';
 import { channel } from './channel';
 import { ENGINE_LOAD, refused } from './engine-fault';
 import type { LoadRoomEngine } from './engine.types';
+import { heldCall } from './held-call';
 import { inTime } from './in-time';
 
 /** The download's own limit: the server's deadline (CONNECT_TIMEOUT_MS) starts after it. */
@@ -27,14 +27,16 @@ export function lazyRoom(load: LoadRoomEngine, limitMs = ENGINE_LOAD_MS): RoomCl
   const data = channel<DataPacketIn>();
   const moderated = channel<ModeratedEvent>();
   const presence = channel<RoomPresence>();
-  let held = EMPTY_SNAPSHOT;
+  const held = heldCall(snaps.emit);
   let client: RoomClient | null = null;
 
   const open = async (): Promise<RoomClient> => {
     const make = await inTime(load(), limitMs).catch(unloadable);
-    if (held.status === 'ended') throw refused('Cancelled');
+    if (held.snapshot().status === 'ended') throw refused('Cancelled');
     client = make();
     client.subscribe(snaps.emit);
+    // From here a toggle reads the engine's state, so the buttons must show the same one.
+    snaps.emit(client.snapshot());
     client.onData(data.emit);
     client.onModerated(moderated.emit);
     client.onPresence(presence.emit);
@@ -46,22 +48,14 @@ export function lazyRoom(load: LoadRoomEngine, limitMs = ENGINE_LOAD_MS): RoomCl
   const run = (job: (c: RoomClient) => Promise<void>): Promise<void> =>
     client ? job(client) : opening.then(job, () => undefined);
 
-  const endUnopened = () => {
-    held = { ...EMPTY_SNAPSHOT, status: 'ended' };
-    snaps.emit(held);
-  };
-
   return {
-    connect: (...args) => opening.then((c) => c.connect(...args)),
+    connect: (url, token, media) => opening.then((c) => c.connect(url, token, held.media(media))),
     whenOpen: (job) => void opening.then(job, () => undefined),
-    disconnect: () => {
-      if (client) client.disconnect();
-      else endUnopened();
-    },
-    snapshot: () => client?.snapshot() ?? held,
+    disconnect: () => (client ?? held).disconnect(),
+    snapshot: () => (client ?? held).snapshot(),
     subscribe: snaps.on,
-    setMic: (on) => run((c) => c.setMic(on)),
-    setCamera: (on) => run((c) => c.setCamera(on)),
+    setMic: (on) => (client ?? held).setMic(on),
+    setCamera: (on) => (client ?? held).setCamera(on),
     setShare: (on) => run((c) => c.setShare(on)),
     startAudio: () => run((c) => c.startAudio()),
     attachVideo: (key, el) => client?.attachVideo(key, el) ?? (() => undefined),

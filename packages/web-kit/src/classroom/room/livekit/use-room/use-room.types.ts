@@ -1,9 +1,11 @@
+import type { AppSide } from '@ab/catalog';
 import type { RoomControl, RoomJoinResult } from '@ab/schedule';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type {
   DataPacketIn,
   DataSendOptions,
   MediaChoice,
+  MediaDevice,
   MediaFailure,
   ModeratedEvent,
   RoomClient,
@@ -12,7 +14,27 @@ import type {
   RoomSnapshot,
 } from '@ab/web-kit/classroom/room/components/room-types';
 
-export interface RoomController {
+export interface RoomOptions {
+  /** The device check's choice; none: the client's default, both on. */
+  media?: MediaChoice | undefined;
+  /** Whose app this is (staff by default): a failed join is worded for it. */
+  side?: AppSide;
+}
+
+/** A press runs its job on the room's client; a device that refuses becomes a note. */
+export type RunJob = (
+  job: (client: RoomClient) => Promise<void>,
+  source: MediaDevice | 'share',
+) => void;
+
+export interface DeviceToggles {
+  /** What each button last asked for in this room; nothing: it was not pressed. */
+  pressed: RefObject<Partial<MediaChoice>>;
+  toggleMic: () => void;
+  toggleCamera: () => void;
+}
+
+export interface RoomController extends DeviceToggles {
   snap: RoomSnapshot;
   /** The join's microphone and camera are on by now, or could not start. */
   mediaTried: boolean;
@@ -24,8 +46,6 @@ export interface RoomController {
   reload: boolean;
   /** The browser refused the last try to play the room's sound. */
   audioFailed: boolean;
-  toggleMic: () => void;
-  toggleCamera: () => void;
   toggleShare: () => void;
   enableAudio: () => void;
   leave: () => void;
@@ -59,11 +79,9 @@ export interface ConnectWatch {
   onFault: (fault: JoinFault) => void;
 }
 
-export interface ConnectionInput {
+export interface ConnectionInput extends RoomOptions {
   join: RoomJoinResult;
   make: (join: RoomJoinResult) => RoomClient;
-  /** The device check's choice; none: the client's default, both on. */
-  media: MediaChoice | undefined;
   /** Hooks a new client up to the room's listeners; returns the unhook. */
   wire: (client: RoomClient) => () => void;
 }
@@ -82,6 +100,7 @@ export interface RoomConnection {
 
 export interface JoinRunInput {
   join: RoomJoinResult;
+  side: AppSide;
   client: RefObject<RoomClient | null>;
 }
 

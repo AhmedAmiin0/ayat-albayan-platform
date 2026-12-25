@@ -13,6 +13,13 @@ const ticket = {
   upload: { bucket: 'b', path: 'p', token: 't', signed_url: 'https://x.test/p' },
 };
 
+const big = {
+  name: 'big.pdf',
+  size: 2 * 1024 * 1024,
+  type: 'application/pdf',
+  arrayBuffer: async () => new ArrayBuffer(0),
+};
+
 function wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>;
 }
@@ -28,12 +35,6 @@ function setup(uploaded: () => unknown) {
 describe('useBookUpload', () => {
   it('refuses a file over the size setting without sending it', () => {
     const { api, hook } = setup(() => aLessonBook());
-    const big = {
-      name: 'big.pdf',
-      size: 2 * 1024 * 1024,
-      type: 'application/pdf',
-      arrayBuffer: async () => new ArrayBuffer(0),
-    };
     act(() => hook.result.current.pick(big));
     expect(hook.result.current.state).toBe('too_large');
     expect(api.writes()).toEqual([]);
@@ -52,5 +53,19 @@ describe('useBookUpload', () => {
     });
     act(() => hook.result.current.pick(aPdf('scan.pdf')));
     await waitFor(() => expect(hook.result.current.state).toBe('not_pdf'));
+  });
+
+  it('a reset drops the last refusal and the last failure', async () => {
+    const { hook } = setup(() => {
+      throw new ApiError(400, { code: 'book_not_pdf' });
+    });
+    act(() => hook.result.current.pick(big));
+    expect(hook.result.current.state).toBe('too_large');
+    act(() => hook.result.current.reset());
+    expect(hook.result.current.state).toBe('idle');
+    act(() => hook.result.current.pick(aPdf('scan.pdf')));
+    await waitFor(() => expect(hook.result.current.state).toBe('not_pdf'));
+    act(() => hook.result.current.reset());
+    await waitFor(() => expect(hook.result.current.state).toBe('idle'));
   });
 });

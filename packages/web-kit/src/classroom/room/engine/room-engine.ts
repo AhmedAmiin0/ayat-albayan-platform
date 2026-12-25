@@ -4,7 +4,7 @@ import { keepEngine, lastEngine } from './last-engine';
 import { ENGINE_LOAD_MS, lazyRoom } from './lazy-room';
 
 // The only imports of the rooms: a static one would put its SDK in every page that shows a join
-// button (docs/35), and in the pages whose room is on the other engine.
+// button (docs/51 §2), and in the pages whose room is on the other engine.
 const LOADERS: EngineLoaders = {
   livekit: async () =>
     (await import('@ab/web-kit/classroom/room/livekit/livekit-room')).createLivekitRoom,

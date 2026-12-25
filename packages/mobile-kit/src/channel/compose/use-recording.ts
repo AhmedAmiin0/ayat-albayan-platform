@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { useChannelMedia, type ChannelPickedFile } from '../media-port';
+import { useChannelMedia, type ChannelRecorder } from '../media-port';
 import { useElapsed } from './use-elapsed';
 
-/** Without a recorder in this app, `available` is false. */
-export function useRecording(onDone: (file: ChannelPickedFile) => void) {
+/**
+ * Without a recorder in this app, `available` is false. A finished note goes to `onStop` as a
+ * picker does, so a file the phone cannot read is an error there and never a lost note.
+ */
+export function useRecording(onStop: (note: ChannelRecorder['stop']) => void) {
   const recorder = useChannelMedia().recorder;
   const [on, setOn] = useState(false);
   const ms = useElapsed(on, recorder?.elapsedMs);
@@ -11,10 +14,9 @@ export function useRecording(onDone: (file: ChannelPickedFile) => void) {
     const started = (await recorder?.start().catch(() => false)) ?? false;
     setOn(started);
   };
-  const stop = async () => {
+  const stop = () => {
     setOn(false);
-    const file = (await recorder?.stop().catch(() => null)) ?? null;
-    if (file) onDone(file);
+    if (recorder) onStop(recorder.stop);
   };
   const cancel = () => {
     setOn(false);
@@ -25,7 +27,7 @@ export function useRecording(onDone: (file: ChannelPickedFile) => void) {
     on,
     ms,
     start: () => void start(),
-    stop: () => void stop(),
+    stop,
     cancel,
   };
 }

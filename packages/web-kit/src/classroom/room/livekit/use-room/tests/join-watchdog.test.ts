@@ -108,6 +108,7 @@ describe('unanswered: what the deadline counts as stalled', () => {
 });
 
 describe('a fault in words and codes', () => {
+  const AT = { url: 'wss://lk.test', side: 'staff' } as const;
   const failed = (error: unknown): JoinFault => ({ kind: 'error', error });
   const named = Object.assign(new Error('x'), { name: 'NotAllowedError' });
 
@@ -127,7 +128,14 @@ describe('a fault in words and codes', () => {
 
   it('a stalled join reads as a server out of reach, a refused one as connect_failed', () => {
     const { server_unreachable, connect_failed } = t.classroom.error;
-    expect(faultText('wss://lk.test', { kind: 'timeout' })).toBe(server_unreachable);
-    expect(faultText('wss://lk.test', failed(new Error('boom')))).toBe(connect_failed);
+    expect(faultText(AT, { kind: 'timeout' })).toBe(server_unreachable);
+    expect(faultText(AT, failed(new Error('boom')))).toBe(connect_failed);
+  });
+
+  it('a download that failed reads by the device being online or not, at that moment', () => {
+    const lost = failed({ reasonName: 'EngineLoad' });
+    expect(faultText(AT, lost)).toBe(t.classroom.error.engine_load);
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValueOnce(false);
+    expect(faultText(AT, lost)).toBe(t.classroom.error.engine_load_offline);
   });
 });

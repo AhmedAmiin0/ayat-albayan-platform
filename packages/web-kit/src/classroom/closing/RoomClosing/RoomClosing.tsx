@@ -14,7 +14,12 @@ export function RoomClosing(props: RoomClosingProps) {
       ) : (
         <>
           <ClosingText {...props} />
-          <ClosingButtons again={again} onBack={props.onBack} busy={busy} />
+          <ClosingButtons
+            again={again}
+            reload={props.reload}
+            onBack={props.onBack}
+            busy={busy}
+          />
         </>
       )}
     </ClosingFrame>

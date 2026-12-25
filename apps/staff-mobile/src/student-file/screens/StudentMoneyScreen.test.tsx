@@ -92,5 +92,5 @@ test('empty and failed states; a missing permission hides its tab', async () => 
     throw new ApiError(500);
   });
   await renderWithQuery(<StudentMoneyScreen />, createTestQueryClient({ meFromApi: true }));
-  expect(await screen.findByText(M.error, undefined, { timeout: 3000 })).toBeTruthy();
+  expect(await screen.findByText(M.error)).toBeTruthy();
 });

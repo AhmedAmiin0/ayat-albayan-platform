@@ -32,6 +32,7 @@ describe('StudentLinkPage /s/:token', () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
   afterEach(() => {
     cleanup();
+    sessionStorage.clear();
     fetchMock.mockReset();
     vi.useRealTimers();
   });
@@ -73,6 +74,19 @@ describe('StudentLinkPage /s/:token', () => {
     expect(await screen.findByText(t.classroom.error.join_closed)).toBeTruthy();
     const joins = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/tok-1/join'));
     expect(joins).toHaveLength(2);
+  });
+
+  it('finds the typed name again after a reload of the page', async () => {
+    vi.setSystemTime(new Date('2026-10-05T16:05:00Z'));
+    const open = page({ ...LESSON, window: { ...LESSON.window, state: 'open' } });
+    fetchMock.mockImplementation(() => Promise.resolve(open.clone()));
+    show();
+    const field = () => screen.findByLabelText<HTMLInputElement>(t.studentLink.page.name);
+    fireEvent.change(await field(), { target: { value: 'أم سهيلة' } });
+    fireEvent.click(screen.getByRole('button', { name: t.studentLink.page.enter }));
+    cleanup();
+    show();
+    expect((await field()).value).toBe('أم سهيلة');
   });
 
   it('nothing booked: says so, with no button', async () => {

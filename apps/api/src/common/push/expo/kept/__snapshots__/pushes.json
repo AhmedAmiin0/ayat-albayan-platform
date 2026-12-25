@@ -1,0 +1,890 @@
+[
+ {
+  "kind": "new_lead",
+  "permissions": [
+   "notifications.push",
+   "inbox.read"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "رسالة من رقم جديد",
+    "body": "{name}: {text}",
+    "data": {
+     "kind": "new_lead"
+    },
+    "sound": "default",
+    "channelId": "default",
+    "priority": "high",
+    "_contentAvailable": true
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "رسالة من رقم جديد",
+    "body": "{name}: {text}",
+    "data": {
+     "kind": "new_lead"
+    },
+    "sound": "default",
+    "channelId": "default",
+    "priority": "high",
+    "_contentAvailable": true
+   }
+  ]
+ },
+ {
+  "kind": "new_message",
+  "permissions": [
+   "notifications.push",
+   "inbox.read"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "رسالة جديدة من {name}",
+    "body": "{text}",
+    "data": {
+     "kind": "new_message"
+    },
+    "sound": "default",
+    "channelId": "default",
+    "priority": "high",
+    "_contentAvailable": true
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "رسالة جديدة من {name}",
+    "body": "{text}",
+    "data": {
+     "kind": "new_message"
+    },
+    "sound": "default",
+    "channelId": "default",
+    "priority": "high",
+    "_contentAvailable": true
+   }
+  ]
+ },
+ {
+  "kind": "lesson_needs_confirmation",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "حلقة تحتاج تأكيد",
+    "body": "حلقة {names} {when} لم تتأكد بعد",
+    "data": {
+     "kind": "lesson_needs_confirmation"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "حلقة تحتاج تأكيد",
+    "body": "حلقة {names} {when} لم تتأكد بعد",
+    "data": {
+     "kind": "lesson_needs_confirmation"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "report_submitted",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "تقرير حلقة جديد",
+    "body": "كُتب تقرير حلقة {student} مع {teacher}",
+    "data": {
+     "kind": "report_submitted"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "تقرير حلقة جديد",
+    "body": "كُتب تقرير حلقة {student} مع {teacher}",
+    "data": {
+     "kind": "report_submitted"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "reminder_failed",
+  "permissions": [
+   "notifications.push",
+   "inbox.read"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "رسالة لم تُرسل",
+    "body": "«{template}» إلى {name} لم تُرسل — أرسلها بنفسك من المحادثة",
+    "data": {
+     "kind": "reminder_failed"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "رسالة لم تُرسل",
+    "body": "«{template}» إلى {name} لم تُرسل — أرسلها بنفسك من المحادثة",
+    "data": {
+     "kind": "reminder_failed"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "payment_due",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "باقة تحتاج إلى دفع أو تجديد",
+    "body": "باقة {student}: {left}",
+    "data": {
+     "kind": "payment_due"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "باقة تحتاج إلى دفع أو تجديد",
+    "body": "باقة {student}: {left}",
+    "data": {
+     "kind": "payment_due"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "new_student",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "طالب جديد في حلقاتك",
+    "body": "{student}: أول حلقة {when}",
+    "data": {
+     "kind": "new_student"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "طالب جديد في حلقاتك",
+    "body": "{student}: أول حلقة {when}",
+    "data": {
+     "kind": "new_student"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "meeting_invite",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "دعوة إلى اجتماع",
+    "body": "{title}: {when}",
+    "data": {
+     "kind": "meeting_invite"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "دعوة إلى اجتماع",
+    "body": "{title}: {when}",
+    "data": {
+     "kind": "meeting_invite"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "google_sync_alert",
+  "permissions": [
+   "notifications.push",
+   "settings.read"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "مزامنة Google تحتاج إلى انتباه",
+    "body": "",
+    "data": {
+     "kind": "google_sync_alert"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "مزامنة Google تحتاج إلى انتباه",
+    "body": "",
+    "data": {
+     "kind": "google_sync_alert"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "channel_message",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "رسالة في محادثة {student}",
+    "body": "{name}: {text}",
+    "data": {
+     "kind": "channel_message"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "رسالة في محادثة {student}",
+    "body": "{name}: {text}",
+    "data": {
+     "kind": "channel_message"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "commission_earned",
+  "permissions": [
+   "notifications.push",
+   "self.sales_earnings"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "عمولة جديدة",
+    "body": "{amount} — {code} {student}",
+    "data": {
+     "kind": "commission_earned"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "عمولة جديدة",
+    "body": "{amount} — {code} {student}",
+    "data": {
+     "kind": "commission_earned"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "lesson_rescheduled",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "تغيير موعد حلقة",
+    "body": "حلقة {student}: من {from} إلى {when}",
+    "data": {
+     "kind": "lesson_rescheduled"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "تغيير موعد حلقة",
+    "body": "حلقة {student}: من {from} إلى {when}",
+    "data": {
+     "kind": "lesson_rescheduled"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "lesson_cancelled",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "إلغاء حلقة",
+    "body": "أُلغيت حلقة {student} المحددة في {when}",
+    "data": {
+     "kind": "lesson_cancelled"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "إلغاء حلقة",
+    "body": "أُلغيت حلقة {student} المحددة في {when}",
+    "data": {
+     "kind": "lesson_cancelled"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "course_paused",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "إيقاف الحلقات مؤقتًا",
+    "body": "أُوقفت حلقات {student} مؤقتًا ابتداءً من {when}",
+    "data": {
+     "kind": "course_paused"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "إيقاف الحلقات مؤقتًا",
+    "body": "أُوقفت حلقات {student} مؤقتًا ابتداءً من {when}",
+    "data": {
+     "kind": "course_paused"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "course_resumed",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "استئناف الحلقات",
+    "body": "استُؤنفت حلقات {student}، وأول حلقة في {when}",
+    "data": {
+     "kind": "course_resumed"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "استئناف الحلقات",
+    "body": "استُؤنفت حلقات {student}، وأول حلقة في {when}",
+    "data": {
+     "kind": "course_resumed"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "payment_received",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "تم استلام دفعة",
+    "body": "{student}: {amount}",
+    "data": {
+     "kind": "payment_received"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "تم استلام دفعة",
+    "body": "{student}: {amount}",
+    "data": {
+     "kind": "payment_received"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "lesson_attend_ask",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "هل ستحضر الحلقة؟",
+    "body": "حلقة {student} {when}: أكِّد حضورك أو اعتذر.",
+    "data": {
+     "kind": "lesson_attend_ask"
+    },
+    "sound": "default",
+    "channelId": "default",
+    "categoryId": "lesson_attend"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "هل ستحضر الحلقة؟",
+    "body": "حلقة {student} {when}: أكِّد حضورك أو اعتذر.",
+    "data": {
+     "kind": "lesson_attend_ask"
+    },
+    "sound": "default",
+    "channelId": "default",
+    "categoryId": "lesson_attend"
+   }
+  ]
+ },
+ {
+  "kind": "lesson_attend_ring",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "الحلقة تبدأ قريبًا",
+    "body": "حلقة {student} {when} ولم يصل ردّك بعد: أكِّد حضورك الآن.",
+    "data": {
+     "kind": "lesson_attend_ring"
+    },
+    "sound": "default",
+    "channelId": "default",
+    "categoryId": "lesson_attend",
+    "priority": "high"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "الحلقة تبدأ قريبًا",
+    "body": "حلقة {student} {when} ولم يصل ردّك بعد: أكِّد حضورك الآن.",
+    "data": {
+     "kind": "lesson_attend_ring"
+    },
+    "sound": "default",
+    "channelId": "lesson_ring",
+    "categoryId": "lesson_attend",
+    "priority": "high"
+   }
+  ]
+ },
+ {
+  "kind": "lesson_call",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "{caller} يرنّ عليك",
+    "body": "الحلقة جارية الآن. افتح التطبيق لتنضمّ إليها.",
+    "data": {
+     "kind": "lesson_call"
+    },
+    "sound": "default",
+    "channelId": "default",
+    "priority": "high"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "data": {
+     "kind": "lesson_call"
+    },
+    "priority": "high",
+    "ttl": 30
+   }
+  ]
+ },
+ {
+  "kind": "lesson_call_missed",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "فاتتك مكالمة الحلقة",
+    "body": "رنّ عليك {caller} ولم تُجب. افتح التطبيق لتنضمّ إلى الحلقة.",
+    "data": {
+     "kind": "lesson_call_missed"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "فاتتك مكالمة الحلقة",
+    "body": "رنّ عليك {caller} ولم تُجب. افتح التطبيق لتنضمّ إلى الحلقة.",
+    "data": {
+     "kind": "lesson_call_missed"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "inbox_mention",
+  "permissions": [
+   "notifications.push",
+   "inbox.read"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "أشار إليك {name} في ملاحظة",
+    "body": "{body}",
+    "data": {
+     "kind": "inbox_mention"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "أشار إليك {name} في ملاحظة",
+    "body": "{body}",
+    "data": {
+     "kind": "inbox_mention"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "app_update_required",
+  "permissions": [
+   "notifications.push"
+  ],
+  "family": false,
+  "child": false,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "يجب تحديث التطبيق",
+    "body": "إن لم تحدّث التطبيق بعد، فافتحه لتحدّثه من Google Play.",
+    "data": {
+     "kind": "app_update_required"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "يجب تحديث التطبيق",
+    "body": "إن لم تحدّث التطبيق بعد، فافتحه لتحدّثه من Google Play.",
+    "data": {
+     "kind": "app_update_required"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "lesson_starting",
+  "permissions": [
+   "notifications.push",
+   "self.portal"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "الحلقة على وشك البدء",
+    "body": "حلقة {student} في {when}: يمكنك الدخول الآن",
+    "data": {
+     "kind": "lesson_starting"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "الحلقة على وشك البدء",
+    "body": "حلقة {student} في {when}: يمكنك الدخول الآن",
+    "data": {
+     "kind": "lesson_starting"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "report_sent",
+  "permissions": [
+   "notifications.push",
+   "self.portal"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "وصل تقرير الحلقة",
+    "body": "تقرير حلقة {student} في {when} متاح الآن",
+    "data": {
+     "kind": "report_sent"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "وصل تقرير الحلقة",
+    "body": "تقرير حلقة {student} في {when} متاح الآن",
+    "data": {
+     "kind": "report_sent"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "lesson_live",
+  "permissions": [
+   "notifications.push",
+   "self.portal"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "بدأت الحلقة",
+    "body": "اضغط لتدخل حلقة {student} مباشرةً والميكروفون مفتوح.",
+    "data": {
+     "kind": "lesson_live"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "بدأت الحلقة",
+    "body": "اضغط لتدخل حلقة {student} مباشرةً والميكروفون مفتوح.",
+    "data": {
+     "kind": "lesson_live"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "lesson_request_declined",
+  "permissions": [
+   "notifications.push",
+   "self.portal"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "لم يتغيّر موعد حلقة {student}",
+    "body": "تبقى حلقة {when} في موعدها.{note}",
+    "data": {
+     "kind": "lesson_request_declined"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "لم يتغيّر موعد حلقة {student}",
+    "body": "تبقى حلقة {when} في موعدها.{note}",
+    "data": {
+     "kind": "lesson_request_declined"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ },
+ {
+  "kind": "family_app_update",
+  "permissions": [
+   "notifications.push",
+   "self.portal"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "يجب تحديث التطبيق",
+    "body": "إن لم تحدّث التطبيق بعد، فافتحه لتحدّثه من Google Play.",
+    "data": {
+     "kind": "family_app_update"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "يجب تحديث التطبيق",
+    "body": "إن لم تحدّث التطبيق بعد، فافتحه لتحدّثه من Google Play.",
+    "data": {
+     "kind": "family_app_update"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
+ }
+]

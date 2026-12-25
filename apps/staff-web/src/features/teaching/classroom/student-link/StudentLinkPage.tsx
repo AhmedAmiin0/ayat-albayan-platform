@@ -13,6 +13,7 @@ import { joinByStudentLink, studentLinkView } from '@/features/teaching/classroo
 import type { StudentLinkJoin } from '@ab/client-core';
 import type { RoomClient } from '@ab/web-kit';
 import { MovingRoom, useWarmRoomEngine } from '@ab/web-kit/room';
+import { keepGuestName, keptGuestName } from '@/features/teaching/classroom/join/guest-name';
 import { StudentLessonPanel } from './StudentLessonPanel';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 
@@ -35,6 +36,10 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
     retry: false,
   });
   const join = useMutation({ mutationFn: ({ input }: Ask) => joinByStudentLink(input) });
+  const enter = (name: string) => {
+    keepGuestName({ linkToken: token, name });
+    join.mutate({ input: { token, ...(name && { name }) }, moved: false });
+  };
 
   if (join.data) {
     const { data: room, variables } = join;
@@ -63,9 +68,8 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
             now={now}
             pending={join.isPending}
             error={join.error}
-            onJoin={(name) =>
-              join.mutate({ input: { token, ...(name && { name }) }, moved: false })
-            }
+            keptName={keptGuestName(token)}
+            onJoin={enter}
           />
         )}
       </div>

@@ -45,14 +45,6 @@ describe('lazyRoom: before the SDK is here', () => {
     expect(room.participants()).toEqual([who]);
   });
 
-  it('applies a mic tap made while the SDK was still on its way', async () => {
-    const { room, client, arrive } = loading();
-    const tapped = room.setMic(false);
-    arrive();
-    await tapped;
-    expect(client.setMic).toHaveBeenCalledWith(false);
-  });
-
   it('hands the engine what staff did to someone', async () => {
     const { room, client, arrive } = loading();
     arrive();

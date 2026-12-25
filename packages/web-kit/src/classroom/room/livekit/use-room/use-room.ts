@@ -4,7 +4,6 @@ import { controlErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
 import type {
   DataPacketIn,
   DataSendOptions,
-  MediaChoice,
   MediaDevice,
   ModeratedEvent,
   RoomClient,
@@ -12,17 +11,17 @@ import type {
 } from '@ab/web-kit/classroom/room/components/room-types';
 import { requestScreenLock, useScreenAwake } from './screen-awake';
 import { useAudioUnlock } from './use-audio-unlock';
+import { useDeviceToggles } from './use-device-toggles';
 import { useRoomConnection } from './use-room-connection';
-import type { RoomController } from './use-room.types';
+import type { RoomController, RoomOptions } from './use-room.types';
 
 /**
- * Owns one client for the life of the component: connects on mount (with the device check's
- * `media` choice; none: the client's default, both on), disconnects on unmount.
+ * Owns one client for the life of the component: connects on mount, disconnects on unmount.
  */
 export function useRoom(
   join: RoomJoinResult,
   make: (join: RoomJoinResult) => RoomClient,
-  media?: MediaChoice,
+  options: RoomOptions = {},
 ): RoomController {
   const data = useRef(new Set<(packet: DataPacketIn) => void>());
   const moderated = useRef(new Set<(e: ModeratedEvent) => void>());
@@ -41,7 +40,7 @@ export function useRoom(
       offPresence();
     };
   };
-  const connection = useRoomConnection({ join, make, media, wire });
+  const connection = useRoomConnection({ join, make, wire, ...options });
   const { client, snap, mediaTried, notes, setNotes, failure, reload } = connection;
   const audio = useAudioUnlock({ blocked: !snap.canPlayAudio, client, join });
   const awake = useScreenAwake({ status: snap.status, join, request: requestScreenLock });
@@ -55,6 +54,8 @@ export function useRoom(
     },
     [client, setNotes],
   );
+
+  const devices = useDeviceToggles(run);
 
   const attach = useCallback(
     (key: string, el: HTMLVideoElement) =>
@@ -100,8 +101,7 @@ export function useRoom(
     failure,
     reload,
     audioFailed: audio.failed,
-    toggleMic: () => run((c) => c.setMic(!c.snapshot().micOn), 'mic'),
-    toggleCamera: () => run((c) => c.setCamera(!c.snapshot().camOn), 'cam'),
+    ...devices,
     toggleShare: () => run((c) => c.setShare(!c.snapshot().shareOn), 'share'),
     enableAudio: audio.play,
     leave: () => {

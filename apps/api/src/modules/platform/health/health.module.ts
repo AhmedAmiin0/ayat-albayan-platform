@@ -5,7 +5,15 @@ import { BeatReader, BeatsModule, jobBeats } from '@/common/jobs/beats';
 import { StorageOpsModule } from '@/common/storage/probe';
 import { AppLinksModule } from '@/modules/platform/app-links';
 import { HealthController } from './health.controller';
-import { JobsStatusController, JobWatchJob, StaleAlerts, WATCH_SOURCE } from './jobs';
+import {
+  GivenUpAlerts,
+  GivenUpJob,
+  GivenUpRepo,
+  JobsStatusController,
+  JobWatchJob,
+  StaleAlerts,
+  WATCH_SOURCE,
+} from './jobs';
 import { readinessDeps } from './readiness.deps';
 import { ReadinessRepo } from './readiness.repo';
 import { READINESS_DEPS, ReadinessService } from './readiness.service';
@@ -13,8 +21,9 @@ import { ReadyController } from './ready.controller';
 
 /**
  * /health (liveness, the load balancer's), /ready (readiness: deploy gate, uptime monitor) and the
- * background jobs' heartbeats: GET /admin/jobs and the stale-job bell alert. AppLinksModule rides
- * along: app.module is at its line cap and both are public probes read by outside services.
+ * background jobs' heartbeats: GET /admin/jobs and the bell alerts for a stale job and for given-up
+ * events. AppLinksModule rides along: app.module is at its line cap and both are public probes read
+ * by outside services.
  */
 @Module({
   imports: [StorageOpsModule, BeatsModule, AppLinksModule],
@@ -31,6 +40,9 @@ import { ReadyController } from './ready.controller';
     StaleAlerts,
     { provide: WATCH_SOURCE, useValue: { book: jobBeats, now: Date.now } },
     JobWatchJob,
+    GivenUpRepo,
+    GivenUpAlerts,
+    GivenUpJob,
   ],
 })
 export class HealthModule {}

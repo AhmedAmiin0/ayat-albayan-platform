@@ -62,9 +62,8 @@ describe('entering an Agora room', () => {
     client.join.mockRejectedValueOnce(sdkError('NETWORK_TIMEOUT'));
     const error: unknown = await connect().catch((cause: unknown) => cause);
     expect(error).toMatchObject({ reasonName: 'NETWORK_TIMEOUT' });
-    expect(connectFailureText({ url: '', error, pageProtocol: 'https:' })).toBe(
-      t.classroom.error.server_unreachable,
-    );
+    const page = { url: '', pageProtocol: 'https:', side: 'staff', online: true } as const;
+    expect(connectFailureText({ ...page, error })).toBe(t.classroom.error.server_unreachable);
     expect(room.snapshot().status).toBe('connecting');
   });
 

@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { IntegrationConfigRepo } from '@/common/configuration/integrations/integration-config.repo';
 import { loadEnv } from '@/config/env/env';
 import { importEnv, type ImportStore } from './import-env';
+import { scriptAccess } from './script-access';
 
 // `pnpm --filter api config:import-env` (local), or inside the API container:
 //   docker compose exec ayat-api node dist/scripts/config-import-env.js [--overwrite]
@@ -12,9 +13,7 @@ import { importEnv, type ImportStore } from './import-env';
 
 async function main(): Promise<void> {
   const env = loadEnv(process.env);
-  const db = createClient<Database>(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const db = createClient<Database>(...scriptAccess(env));
   const queries = new IntegrationConfigRepo(db);
   const store: ImportStore = {
     existing: async () => {
