@@ -49,7 +49,7 @@ async function openEdit(scene: FileScene = {}, onceThere = (): unknown => undefi
   await dialog.findByRole('option', { name: COORDINATION.name });
   return { store, dialog };
 }
-/** The form with the account of سارة حسن chosen. */
+/** The form with the account of the first candidate chosen. */
 async function openChosen(scene: FileScene = {}) {
   const opened = await openEdit(scene);
   await opened.dialog.findByRole('option', { name: new RegExp(login?.name ?? '') });
