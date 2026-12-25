@@ -4,7 +4,6 @@ import type { AcademySettings } from '@ab/settings';
 import { vi } from 'vitest';
 import type { FetchLike } from '@/common/infra/http/failure';
 import { readerOf } from '@/common/settings/settings.fakes';
-import type { AgoraMonth } from '@/modules/teaching/classroom/agora';
 import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import { twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
@@ -12,7 +11,6 @@ import {
   AgoraRooms,
   LivekitRooms,
   type LivekitServer,
-  type Probe,
   type RoomServer,
   RoomServerPins,
   type RoomServerRepo,
@@ -20,6 +18,7 @@ import {
   type RoomServerState,
   ServerPeople,
 } from '@/modules/teaching/classroom/livekit/servers';
+import { agoraFake, APP_ID } from './agora-server.fakes';
 
 export const CLOUD = {
   url: 'wss://academy.livekit.cloud',
@@ -29,8 +28,14 @@ export const CLOUD = {
 export const NOW = new Date('2026-12-20T16:00:00.000Z');
 export const ROOM = 'lesson-1';
 
+/** What room_servers keeps of a room's life on Agora. */
+interface Past {
+  opened_on?: RoomServer;
+  agora_app_id?: string | null;
+}
+
 /** RoomServerRepo over one room: `state` as stored, changed by pin and the two moves. */
-export function repoFake(over: Partial<RoomServerState> = {}) {
+export function repoFake(over: Partial<RoomServerState> = {}, past: Past = {}) {
   const state: RoomServerState = {
     server: null,
     pinned_at: null,
@@ -38,7 +43,10 @@ export function repoFake(over: Partial<RoomServerState> = {}) {
     unheard: false,
     ...over,
   };
+  const opened_on = past.opened_on ?? state.server ?? 'local';
+  const agora_app_id = past.agora_app_id === undefined ? APP_ID : past.agora_app_id;
   return {
+    openingOf: vi.fn(async () => ({ opened_on, agora_app_id })),
     state: vi.fn(async () => ({ ...state })),
     serverOf: vi.fn(async () => state.server),
     pin: vi.fn(async (_room: string, server: RoomServer) => (state.server ??= server)),
@@ -105,18 +113,6 @@ export const peopleOn = (...busy: string[]) =>
     }),
   );
 
-/** Agora as the picker sees it; its keys are saved and nobody is inside unless `over` says so. */
-export const agoraFake = (
-  over: { configured?: boolean; month?: AgoraMonth; inside?: Probe } = {},
-) => ({
-  api: {
-    configured: over.configured ?? true,
-    inside: vi.fn(async (): Promise<Probe> => over.inside ?? 'nobody'),
-    closeChannel: vi.fn(async () => undefined),
-  },
-  usage: { read: vi.fn(async () => over.month ?? { used_minutes: 0, unheard: false }) },
-});
-
 interface Parts {
   repo?: ReturnType<typeof repoFake>;
   http?: ReturnType<typeof peopleOn>;
@@ -137,7 +133,7 @@ export function serversOf(parts: Parts = {}) {
     asRepo,
     settings,
     livekit,
-    new AgoraRooms(agora.api, agora.usage),
+    new AgoraRooms(agora.api, agora.usage, asRepo),
   );
   /** The LiveKit settings of the join, or 'agora'. */
   const admit = async (now = NOW, engines: ClientEngine[] = []) => {

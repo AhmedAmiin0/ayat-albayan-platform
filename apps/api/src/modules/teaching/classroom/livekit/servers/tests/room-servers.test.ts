@@ -20,13 +20,13 @@ describe('RoomServers.admit: a new room', () => {
   it('opens on LiveKit Cloud under the limit and is remembered', async () => {
     const t = serversOf();
     expect(await t.admit()).toBe(CLOUD);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'cloud');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'cloud', null);
   });
 
   it('opens on our server once the month reached 82 hours', async () => {
     const t = serversOf({ repo: repoFake({ used_minutes: FULL }) });
     expect(await t.admit()).toBe(CONFIG);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local', null);
   });
 
   it('no webhook: opens on our server and warns why, pointing to the setup', async () => {
@@ -48,7 +48,7 @@ describe('RoomServers.admit: a new room', () => {
   it('stays on our server when people are already in it there', async () => {
     const t = serversOf({ http: peopleOn(LOCAL_HOST) });
     expect(await t.admit()).toBe(CONFIG);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local', null);
   });
 
   it('two first joins at once both follow the stored server', async () => {

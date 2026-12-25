@@ -2,8 +2,8 @@ import type { AcademySettings } from '@ab/settings';
 import { Logger } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
+import { agoraFake, APP_ID } from './agora-server.fakes';
 import {
-  agoraFake,
   CLOUD,
   CLOUD_HOST,
   LOCAL_HOST,
@@ -32,19 +32,19 @@ describe('RoomServers.admit: a new room with Agora chosen', () => {
   it('opens on Agora for a web client and is remembered', async () => {
     const { t, web } = opening();
     expect(await web()).toBe('agora');
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'agora');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'agora', APP_ID);
   });
 
   it('opens on Agora without LiveKit Cloud too', async () => {
     const { t, web } = opening({ cloud: null });
     expect(await web()).toBe('agora');
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'agora');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'agora', APP_ID);
   });
 
   it('a phone opens it where auto would, and Agora is not asked', async () => {
     const { t, phone } = opening();
     expect(await phone()).toBe(CLOUD);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'cloud');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'cloud', null);
     expect(t.agora.usage.read).not.toHaveBeenCalled();
     expect(t.agora.api.inside).not.toHaveBeenCalled();
   });
@@ -52,7 +52,7 @@ describe('RoomServers.admit: a new room with Agora chosen', () => {
   it('a phone on an academy without LiveKit Cloud: our server, remembered for the next', async () => {
     const { t, phone, web } = opening({ cloud: null });
     expect(await phone()).toBe(CONFIG);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local', null);
     expect(await web()).toBe(CONFIG);
   });
 
@@ -99,7 +99,7 @@ describe('RoomServers.admit: Agora must take the key, and nobody may be on LiveK
   it('people already in it on our server keep it there', async () => {
     const { t, web } = opening({ http: peopleOn(LOCAL_HOST) });
     expect(await web()).toBe(CONFIG);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local', null);
   });
 
   it('people already in it on LiveKit Cloud keep it there', async () => {

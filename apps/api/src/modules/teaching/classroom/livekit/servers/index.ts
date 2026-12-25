@@ -2,6 +2,7 @@ export { CloudMeter } from './cloud-meter';
 export { JoinServer } from './join-server';
 export { RoomServerPins } from './room-server-pins';
 export { RoomServerRepo } from './room-server.repo';
+export { isEmpty } from './room-server.rule';
 export { RoomServers } from './room-servers';
 export type {
   LivekitServer,

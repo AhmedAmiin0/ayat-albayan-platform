@@ -4,6 +4,7 @@ import { livekitServerSchema, probeSchema } from './room-server.schemas';
 import type {
   AgoraChoice,
   LivekitServer,
+  Probe,
   RoomServerState,
   ServerChoice,
 } from './room-servers.types';
@@ -32,11 +33,13 @@ const BY_MODE: Record<ServerChoice['mode'], (choice: ServerChoice) => LivekitSer
 /** The LiveKit server a room opened now goes to (docs/80 §2). */
 export const wantedServer = (choice: ServerChoice): LivekitServer => BY_MODE[choice.mode](choice);
 
-/** A room on LiveKit Cloud that should now be local, and whose first joiner had time to connect. */
+/** The first joiner had time to connect, so a room that looks empty is. */
+const hasSettled = ({ pinned_at }: RoomServerState, now: Date): boolean =>
+  pinned_at !== null && now.getTime() - Date.parse(pinned_at) > SETTLE_MS;
+
+/** A room on LiveKit Cloud that should now be local. */
 export const mayLeaveCloud = (state: RoomServerState, want: LivekitServer, now: Date): boolean =>
-  want === 'local' &&
-  state.pinned_at !== null &&
-  now.getTime() - Date.parse(state.pinned_at) > SETTLE_MS;
+  want === 'local' && hasSettled(state, now);
 
 /** The hours alone send this room to our server because no webhook came (docs/80 §3). */
 export const unheardSendsLocal = (choice: ServerChoice): boolean =>
@@ -78,7 +81,7 @@ export const asksForAgora: Rule<AgoraChoice> = (choice) =>
 export const agoraHasHours = (month: AgoraMonth, limitHours: number): boolean =>
   !month.unheard && month.used_minutes < limitHours * HOUR_MIN;
 
-/** A room already on Agora stays whatever the setting and the hours say: people are in it. */
+/** Before anything is asked about a room already on Agora: could this client even join it there? */
 export const mayStayOnAgora: Rule<AgoraClient> = (client) =>
   [hasAgoraKeys, canRunAgora].every((holds) => holds(client));
 
@@ -99,3 +102,12 @@ export const AGORA_KEEPS = z.record(probeSchema, z.boolean()).readonly().decode(
   refused: false,
   unknown: true,
 });
+
+const EMPTY: ReadonlySet<Probe> = new Set(['nobody', 'absent']);
+
+/** The answers that mean nobody is there; a refusal, or no answer, says nothing about it. */
+export const isEmpty = (inside: Probe): boolean => EMPTY.has(inside);
+
+/** Nobody would be cut off, so the setting and the hours of now decide again (docs/81 §1). */
+export const agoraDecidesAgain = (inside: Probe, state: RoomServerState, now: Date): boolean =>
+  isEmpty(inside) && hasSettled(state, now);

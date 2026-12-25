@@ -2,7 +2,8 @@ import type { AcademySettings } from '@ab/settings';
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG } from '@/modules/teaching/classroom/classroom.fakes';
-import { agoraFake, answering, CLOUD, NOW, repoFake, ROOM, serversOf } from './room-servers.fakes';
+import { agoraFake } from './agora-server.fakes';
+import { answering, CLOUD, NOW, repoFake, ROOM, serversOf } from './room-servers.fakes';
 
 // A room already on Agora: who keeps it there, who moves it to LiveKit, and two joins at once
 // (docs/81 §1). A move is final and closes the channel for the life of its tokens.
@@ -25,8 +26,9 @@ afterEach(() => {
 });
 
 describe('RoomServers.admit: a room on Agora stays', () => {
-  it('for another web client, whatever the setting and the hours say now', async () => {
-    const agora = agoraFake({ month: { used_minutes: 90 * 60, unheard: true } });
+  it('while someone is inside, whatever the setting and the hours say now', async () => {
+    const month = { used_minutes: 90 * 60, unheard: true };
+    const agora = agoraFake({ month, inside: 'someone' });
     const { t, web } = onAgora({ agora, settings: { classroom_server: 'local' } });
     expect(await web()).toBe('agora');
     expect(t.repo.leaveAgora).not.toHaveBeenCalled();
@@ -34,7 +36,17 @@ describe('RoomServers.admit: a room on Agora stays', () => {
   });
 
   it('while Agora does not answer: people may be inside', async () => {
-    expect(await onAgora({ agora: agoraFake({ inside: 'unknown' }) }).web()).toBe('agora');
+    const agora = agoraFake({ inside: 'unknown' });
+    expect(await onAgora({ agora, settings: { classroom_server: 'auto' } }).web()).toBe('agora');
+  });
+
+  it('empty too, while Agora is chosen and has hours', async () => {
+    expect(await onAgora().web()).toBe('agora');
+  });
+
+  it('empty, in the two minutes its first joiner may still be connecting', async () => {
+    const repo = repoFake({ server: 'agora', pinned_at: '2026-12-20T15:58:01.000Z' });
+    expect(await onAgora({ repo, settings: { classroom_server: 'auto' } }).web()).toBe('agora');
   });
 });
 
@@ -58,6 +70,28 @@ describe('RoomServers.admit: a room on Agora moves', () => {
     const { t, web } = onAgora({ agora, cloud: null });
     expect(await web()).toBe(CONFIG);
     expect(t.repo.leaveAgora).toHaveBeenCalledWith(ROOM, 'local');
+  });
+
+  it.each(['nobody', 'absent'] as const)('%s inside, and Agora not chosen now', async (inside) => {
+    const { web } = onAgora({
+      agora: agoraFake({ inside }),
+      settings: { classroom_server: 'auto' },
+    });
+    expect(await web()).toBe(CLOUD);
+  });
+
+  it('empty, and its hours reached the limit', async () => {
+    const agora = agoraFake({ month: { used_minutes: 40 * 60, unheard: false } });
+    expect(await onAgora({ agora }).web()).toBe(CLOUD);
+  });
+
+  it('when the keys are of another project now: two people would sit in two channels', async () => {
+    const repo = repoFake(
+      { server: 'agora', pinned_at: EARLIER },
+      { agora_app_id: 'a-former-one' },
+    );
+    const agora = agoraFake({ inside: 'someone' });
+    expect(await onAgora({ repo, agora }).web()).toBe(CLOUD);
   });
 
   it('when Agora refuses the plan or the key', async () => {

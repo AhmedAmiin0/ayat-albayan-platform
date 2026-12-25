@@ -26,13 +26,13 @@ describe('RoomServers.admit: Cloud must accept the key before a room opens there
   it.each([401, 429, 503])('Cloud answers %s: the room opens on our server', async (status) => {
     const { t, pending } = opened(status);
     expect(await pending).toBe(CONFIG);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local', null);
   });
 
   it('a Cloud that cannot be reached: our server', async () => {
     const { t, pending } = opened('network');
     expect(await pending).toBe(CONFIG);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local', null);
   });
 
   it('a Cloud that does not answer within 5 seconds: our server, without waiting longer', async () => {
@@ -40,13 +40,13 @@ describe('RoomServers.admit: Cloud must accept the key before a room opens there
     const { t, pending } = opened('hang');
     await vi.advanceTimersByTimeAsync(5_000);
     expect(await pending).toBe(CONFIG);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'local', null);
   });
 
   it.each(['empty', 404] as const)('Cloud answers %s: the room opens on Cloud', async (cloud) => {
     const { t, pending } = opened(cloud);
     expect(await pending).toBe(CLOUD);
-    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'cloud');
+    expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'cloud', null);
   });
 
   it('asks both servers at once, each only who is inside', async () => {
@@ -65,7 +65,7 @@ describe('RoomServers.admit: Cloud must accept the key before a room opens there
       const { t, pending } = opened('empty', local);
       await vi.advanceTimersByTimeAsync(5_000);
       expect(await pending).toBe(CLOUD);
-      expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'cloud');
+      expect(t.repo.pin).toHaveBeenCalledWith(ROOM, 'cloud', null);
     },
   );
 

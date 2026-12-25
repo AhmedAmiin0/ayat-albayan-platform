@@ -7,6 +7,7 @@ import type { ServerGrant } from '@/modules/teaching/classroom/livekit/livekit-t
 import type {
   livekitServerSchema,
   probeSchema,
+  roomOpeningSchema,
   roomServerSchema,
   roomServerStateSchema,
 } from './room-server.schemas';
@@ -17,6 +18,8 @@ export type RoomServer = z.infer<typeof roomServerSchema>;
 export type LivekitServer = z.infer<typeof livekitServerSchema>;
 
 export type RoomServerState = z.infer<typeof roomServerStateSchema>;
+
+export type RoomOpening = z.infer<typeof roomOpeningSchema>;
 
 export type Probe = z.infer<typeof probeSchema>;
 

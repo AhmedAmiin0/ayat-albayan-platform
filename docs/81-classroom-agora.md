@@ -13,16 +13,21 @@ engine an admin may choose. This page is the contract between the API and the we
   3. this UTC month's Agora hours are under `classroom_agora_hours` (default 40, 0 = never);
   4. Agora's notifications are arriving (the «unheard» rule of docs/80 §3);
   5. Agora answers a call signed with our keys, and nobody is in this room on LiveKit already.
-- A room that is on Agora **stays there** when the limit is reached or the setting changes, so the
-  hours can pass the limit by the lessons then running. It leaves only for a client that cannot run
-  Agora, or when Agora refuses our keys at a join (a wrong key, the plan spent). No answer from
-  Agora moves nothing.
+- A room with someone inside on Agora **stays there** when the limit is reached or the setting
+  changes, so the hours can pass the limit by the lessons then running. An empty one, opened more
+  than two minutes ago, is decided again at its next join by the rules above.
+- Whoever is inside, a room leaves Agora for a client that cannot run it, when Agora refuses our keys
+  at a join (a wrong key, the plan spent), and when the saved App ID is not the one it opened with
+  (`room_servers.agora_app_id`: another project is another channel). No answer from Agora moves
+  nothing.
 - Agora's free plan is 10,000 standard minutes a month and HD video counts four to one: about 41
   hours of one person with cameras on. Past it Agora suspends the service, so the limit is ours.
 - **Phones cannot run Agora yet** (its SDK is native and needs a store build). A client that cannot
   run Agora and joins a room that is on it moves the room to LiveKit: the room's server changes, the
   Agora channel is closed for the life of its tokens, and the people inside rejoin by themselves.
-  A room that left Agora never goes back.
+  The close is tried four times in 20 seconds and again at each later join, and every page asks for
+  `people` at least every two minutes, so nobody is left talking alone. A room that left Agora
+  never goes back.
 - `LIVEKIT_*` stay required, as in docs/80 §4: without them every join answers 503, Agora or not.
 - Nothing is recorded on Agora (`recording: 'off'`), and no LiveKit call is made for a room that is
   on it.
@@ -43,7 +48,8 @@ agora: z.object({ app_id: z.string(), uid: z.number().int(), identity: z.string(
   the usual `<role>-<12 hex>`, so moderation, presence and the boards keep their keys.
 - `pass`: our own signed proof of this seat (room, uid, expiry; HMAC keyed from the app certificate).
   It opens the routes below and the lesson book pages, where the LiveKit token does today. It lives
-  6 hours; after that the seat's token cannot be renewed and the person joins again.
+  6 hours, or until another certificate is saved; after that the page ends the call and offers to
+  join again.
 - Token privileges: join, audio, video and data; a **guardian gets no data privilege**. They bind
   only with «Co-host authentication» on in Agora's console (§6).
 
@@ -59,6 +65,10 @@ staff allowed. The page shows its share button from it and stops a share that lo
 All three: 401 `pass_invalid`; 403 `removed_from_room`; 410 `lesson_ended` / `meeting_ended`; 409
 `room_moved` when the room is no longer on Agora.
 
+After a lesson's planned end `token` and `screen` serve who is still inside as before. Who left gets
+a token only until the join window closes, then 410 `join_closed`, as a new join would; a cancelled
+or moved lesson answers `join_closed` too.
+
 ## 3. Feature by feature
 
 | Feature | LiveKit | Agora |
@@ -66,12 +76,12 @@ All three: 401 `pass_invalid`; 403 `removed_from_room`; 410 `lesson_ended` / `me
 | Name and role of each person | in the signed token | `people`, by the uid Agora vouches for |
 | Mic, camera, chosen devices, speaking | SDK | SDK (camera 480p, dual stream, low-stream fallback) |
 | Screen share, board as video | second track | a second client on `screen_uid`; only `screen` gives its token |
-| Allow / stop someone's screen | UpdateParticipant | `share_allowed` on the seat; a stop also bans its `screen_uid` for 10 s and gives the seat a new one |
+| Allow / stop someone's screen | UpdateParticipant | `share_allowed` on the seat; a stop gives the seat a new `screen_uid` and bans the old ones (`retired_screens`) for the token's life |
 | Mute someone | server mute | the API checks the right, the muter's client tells the target over data; the target checks the sender's role with `canMute` |
-| Remove someone | revoke + remove | ban the uid and screen uid (`kicking-rule`) for the token's life; no new token |
-| End for everyone, longest duration | DeleteRoom | ban the channel for 10 s, so the lesson can be opened again; everyone's screen closes |
+| Remove someone | revoke + remove | ban the uid and every screen uid (`kicking-rule`) of each seat they took within a token's life, left or not; no new token |
+| End for everyone, longest duration | DeleteRoom | ban the channel for 10 s, so the lesson can be opened again; everyone's screen closes. Who comes in later with an old token closes it again and is not marked inside |
 | Who is inside, attendance, rings | webhooks | notifications 103/104/107/108/102 → the same events |
-| Open rooms (the longest duration) | ListRooms | seats and stays of the last day, each checked with Agora |
+| Open rooms (the longest duration) | ListRooms | seats and stays of the last day, each checked with Agora; a room is as old as its unbroken occupation (20 s of nobody ends it) |
 | Hours used | `livekit_cloud_sessions` | `agora_stays`, from each leave's `duration`, screens included |
 | Chat, whiteboard, Quran page, books, video | data channel | data stream (§4) |
 | Sound blocked by the browser | `startAudio` | `onAutoplayFailed`, then play again on the tap |
@@ -112,10 +122,15 @@ picks by the room's stored server. Every service that called `LivekitApi` for a 
 call goes through it. `…/classroom/agora/`: token, pass, REST client, seats, notifications, hours.
 
 Tables (service role only, RLS on): `agora_seats` (`uid` key, `screen_uid`, `room`, `identity`,
-`name`, `role`, `share_allowed`, `screen_kind`, `admitted_at`, `joined_at`, `removed_at`) and
-`agora_stays` (`notice_id` key, `room`, `uid`, `seconds`, `left_at`). `agora_usage()` gives the
+`name`, `role`, `share_allowed`, `screen_kind`, `retired_screens`, `admitted_at`, `joined_at`,
+`event_seq`, `event_at`, `removed_at`) and `agora_stays` (`notice_id` key, `room`, `uid`, `seconds`, `left_at`). `agora_usage()` gives the
 month's minutes and «unheard». `joined_at` is Agora's own join notification: it counts the people
 inside before they leave, and tells a seat that never connected. A shared screen counts once it ends.
+
+Agora times its notifications in whole seconds and sends them in any order. `agora_event()` orders
+those of one seat by their `clientSeq`: a leave and a join of the same second are stored a
+millisecond apart, and an event that a newer one overtook counts its hours but changes nobody's
+presence. When the hours cannot be stored the webhook answers 5xx, and Agora sends it again.
 
 ## 6. Setup
 
@@ -126,7 +141,10 @@ inside before they leave, and tells a seat that never connected. A shared screen
    101–108, and copy the secret it shows.
 5. In «التكاملات» → «الحلقات عبر Agora» save `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE`,
    `AGORA_CUSTOMER_ID`, `AGORA_CUSTOMER_SECRET` and `AGORA_WEBHOOK_SECRET`, all five, **before**
-   running the health check of step 4: until then the webhook refuses every call.
+   running the health check of step 4: until then the webhook refuses every call. To save the keys of
+   **another** project later, first choose another server in «القيم» and wait until the lessons on
+   Agora end: the new keys cannot close the old project's channels, so people inside would be parted
+   from those who join after the change until their page asks again.
 6. If the web server sends a Content-Security-Policy with the staff or family site (its settings
    are not in this repo, docs/51), `connect-src` must allow `https:` and `wss:` to `*.agora.io` and
    `*.sd-rtn.com` on any port. A page that is not allowed joins nothing.

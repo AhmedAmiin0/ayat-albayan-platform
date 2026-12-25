@@ -15,8 +15,8 @@ export class RoomServers {
 
   /** What the stored server means for this join; only a LiveKit answer may differ from it. */
   private readonly stays: Record<RoomServer, (v: RoomVisit) => Promise<RoomServer>> = {
-    local: () => Promise.resolve('local'),
-    cloud: (v) => this.livekit.keep(v),
+    local: (v) => this.onLivekit(v, 'local'),
+    cloud: async (v) => this.onLivekit(v, await this.livekit.keep(v)),
     agora: async (v) => ((await this.agora.keeps(v)) ? 'agora' : this.leaveAgora(v)),
   };
 
@@ -39,9 +39,10 @@ export class RoomServers {
 
   /** With one server only there is nothing to remember, and a later choice stays open. */
   private async open(v: RoomVisit): Promise<RoomServer> {
-    const server = (await this.opensOnAgora(v)) ? 'agora' : await this.livekit.pick(v);
+    const onAgora = await this.opensOnAgora(v);
+    const server = onAgora ? 'agora' : await this.livekit.pick(v);
     if (!this.livekit.hasCloud && !this.agora.configured) return server;
-    const pinned = await this.repo.pin(v.room, server);
+    const pinned = await this.repo.pin(v.room, server, onAgora ? this.agora.appId : null);
     this.log.log(`${v.room} on ${pinned}, cloud minutes this month: ${v.state.used_minutes}`);
     return pinned;
   }
@@ -53,6 +54,11 @@ export class RoomServers {
       this.livekit.occupied(v),
     ]);
     return answers && !occupied;
+  }
+
+  private onLivekit({ room, state }: RoomVisit, server: LivekitServer): Promise<LivekitServer> {
+    if (state.server !== null) this.agora.closeLeftOver(room);
+    return Promise.resolve(server);
   }
 
   /** Closed on Agora too: whoever was still there rejoins, and lands on the new server. */

@@ -3,12 +3,14 @@ import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one } from '@/common/db/errors';
 import {
   livekitServerSchema,
+  roomOpeningSchema,
   roomServerSchema,
   roomServerStateSchema,
 } from './room-server.schemas';
 import type {
   CloudSession,
   LivekitServer,
+  RoomOpening,
   RoomServer,
   RoomServerState,
 } from './room-servers.types';
@@ -32,13 +34,19 @@ export class RoomServerRepo {
 
   /**
    * The first join wins: two at once both get the server that was stored. `opened_on` never
-   * changes, so the «no webhook» count survives a move (migration 20261229000700).
+   * changes, so the «no webhook» count survives a move (migration 20261229000700). `agoraAppId`:
+   * the project of Agora it opens in, null on LiveKit.
    */
-  async pin(room: string, server: RoomServer): Promise<RoomServer> {
-    const row = { room, server, opened_on: server };
+  async pin(room: string, server: RoomServer, agoraAppId: string | null): Promise<RoomServer> {
+    const row = { room, server, opened_on: server, agora_app_id: agoraAppId };
     const once = { onConflict: 'room', ignoreDuplicates: true };
     done(await this.db.from('room_servers').upsert(row, once));
     return (await this.serverOf(room)) ?? server;
+  }
+
+  async openingOf(room: string): Promise<RoomOpening | null> {
+    const found = this.db.from('room_servers').select('opened_on, agora_app_id').eq('room', room);
+    return roomOpeningSchema.nullable().parse(maybe(await found.maybeSingle()));
   }
 
   async moveToLocal(room: string): Promise<void> {
@@ -47,7 +55,13 @@ export class RoomServerRepo {
 
   /** Only a room still on Agora changes: of two moves at once both get the one stored first. */
   async leaveAgora(room: string, to: LivekitServer): Promise<LivekitServer> {
-    const moved = this.db.from('room_servers').update({ server: to }).eq('room', room);
+    // From then on the room uses the hours of LiveKit Cloud, which must hear of it (docs/80 §3).
+    const cloudSince: Record<LivekitServer, string | null> = {
+      cloud: new Date().toISOString(),
+      local: null,
+    };
+    const change = { server: to, cloud_since: cloudSince[to] };
+    const moved = this.db.from('room_servers').update(change).eq('room', room);
     done(await moved.eq('server', 'agora'));
     return livekitServerSchema.nullable().parse(await this.serverOf(room)) ?? to;
   }

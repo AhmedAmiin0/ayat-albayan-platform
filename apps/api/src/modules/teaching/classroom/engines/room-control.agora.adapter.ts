@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
 import { AgoraApi, AgoraSeats, type Seat } from '@/modules/teaching/classroom/agora';
 import { TOKEN_TTL_S } from '@/modules/teaching/classroom/livekit/livekit-token';
-import type { Probe } from '@/modules/teaching/classroom/livekit/servers';
+import { isEmpty } from '@/modules/teaching/classroom/livekit/servers';
 import { AgoraList } from './agora-list';
 import { onPerson } from './room-control.errors';
 import type {
@@ -13,11 +13,14 @@ import type {
   ShareRight,
 } from './room-control.port';
 
-/** Long enough to put them out; more would also refuse a share or a lesson that is opened again. */
+/** Long enough to put them out; more would also refuse a lesson that is opened again. */
 const BRIEFLY_S = 10;
 
-/** The answers that mean a room is over; a refusal, or no answer, says nothing about it. */
-const EMPTY: ReadonlySet<Probe> = new Set(['nobody', 'absent']);
+/** Every screen this seat was ever given: a token of any of them may still be good. */
+const screensOf = ({ screen_uid, retired_screens }: Seat): number[] => [
+  screen_uid,
+  ...retired_screens,
+];
 
 /** Rooms on Agora: rights live on our seats, and a ban is its only way to put someone out. */
 @Injectable()
@@ -41,7 +44,7 @@ export class AgoraRoomControl implements RoomControl {
     const seat = await this.seats.seatOf(room, identity);
     if (!seat) return;
     await this.seats.remove(room, identity);
-    await onPerson(this.api.banUids(room, [seat.uid, seat.screen_uid], TOKEN_TTL_S));
+    await onPerson(this.api.banUids(room, [seat.uid, ...screensOf(seat)], TOKEN_TTL_S));
   }
 
   revokeAndRemove(person: RoomPerson): Promise<void> {
@@ -53,11 +56,11 @@ export class AgoraRoomControl implements RoomControl {
     await this.seated(person);
   }
 
-  /** The stop gives the seat a new screen number, so the ban is on the one it had. */
+  /** A stop gives the seat a new screen number, so the ban is on those it had. */
   async setScreenShare({ allow, ...person }: ShareRight): Promise<void> {
     const seat = await this.seated(person);
     await this.seats.allowShare(seat, allow);
-    if (!allow) await onPerson(this.api.banUids(person.room, [seat.screen_uid], BRIEFLY_S));
+    if (!allow) await onPerson(this.api.banUids(person.room, screensOf(seat), TOKEN_TTL_S));
   }
 
   async close(room: string): Promise<boolean> {
@@ -70,7 +73,7 @@ export class AgoraRoomControl implements RoomControl {
     const open = await this.rooms.open(new Date());
     const asked = open.map(async (room) => ({ room, inside: await this.api.inside(room.name) }));
     const answers = await Promise.all(asked);
-    return answers.filter(({ inside }) => !EMPTY.has(inside)).map(({ room }) => room);
+    return answers.filter(({ inside }) => !isEmpty(inside)).map(({ room }) => room);
   }
 
   private async seated({ room, identity }: RoomPerson): Promise<Seat> {

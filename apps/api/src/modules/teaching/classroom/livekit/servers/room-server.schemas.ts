@@ -5,6 +5,13 @@ export const roomServerSchema = z.enum(['cloud', 'local', 'agora']);
 /** The two LiveKit servers: a room that left Agora is on one of them. */
 export const livekitServerSchema = roomServerSchema.exclude(['agora']);
 
+/** What room_servers keeps of where a room opened (migration 20261229000710). */
+export const roomOpeningSchema = z.object({
+  opened_on: roomServerSchema,
+  /** The project of Agora it opened in; null = it opened on LiveKit. */
+  agora_app_id: z.string().nullable(),
+});
+
 /** The one row of room_server_state (migration 20261229000700). */
 export const roomServerStateSchema = z.object({
   server: roomServerSchema.nullable(),
