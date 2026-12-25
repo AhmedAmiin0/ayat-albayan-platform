@@ -1,9 +1,9 @@
-import { defineWork } from '@/common/jobs/work';
+import { defineWork, workKind } from '@/common/jobs/work';
 import { reportPaperPayload } from './report-paper.schemas';
 
 /** A lesson report's PDF and the family's message (R-REP-03). */
 export const reportPaper = defineWork({
-  kind: 'report.paper',
+  kind: workKind.enum['report.paper'],
   lane: 'paper',
   payload: reportPaperPayload,
   subject: (p) => p.report_id,

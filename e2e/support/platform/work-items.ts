@@ -1,4 +1,5 @@
 import type { Tx } from '../core/rls';
+import type { Asked, Claim, Item, Result } from './work-items.types';
 
 // The work queue in Postgres (migration work_items) as its functions see it: probe kinds the API
 // knows nothing about, so no worker ever takes a row of these specs.
@@ -6,44 +7,12 @@ import type { Tx } from '../core/rls';
 export const PROBE = 'probe.first';
 export const SECOND = 'probe.second';
 
-interface Item {
-  id: string;
-  kind: string;
-  subject: string;
-  key: string;
-  payload: unknown;
-  state: string;
-  tries: number;
-  waits: number;
-  token: string | null;
-  code: string | null;
-  due_at: Date;
-  first_due_at: Date;
-  useful_until: Date;
-}
-
-interface Asked {
-  subject: string;
-  key: string;
-  kind?: string;
-  dueAt?: string;
-}
-
 /** The new item's id, or null for a known key. */
 export async function ask(tx: Tx, { subject, key, kind = PROBE, dueAt }: Asked) {
   const options = tx.json(dueAt === undefined ? {} : { due_at: dueAt });
   const [row] = await tx<{ id: string | null }[]>`
     select public.enqueue_work(${kind}, ${subject}, ${key}, ${tx.json({ n: 1 })}, ${options}) as id`;
   return row?.id ?? null;
-}
-
-interface Claim {
-  kinds?: string[];
-  atOnce?: number;
-  take?: number;
-  holdMs?: number;
-  /** Only this item. */
-  id?: string | null;
 }
 
 const ONE: Required<Claim> = { kinds: [PROBE], atOnce: 1, take: 1, holdMs: 60_000, id: null };
@@ -61,9 +30,6 @@ export async function held(tx: Tx, subject = 'a'): Promise<Item> {
   if (!item) throw new Error('nothing claimed');
   return item;
 }
-
-/** finish_work's answer of a taker: {state, code, wait_ms}. */
-export type Result = Record<'state', string> & Record<string, string | number>;
 
 /** false when `item` is no longer held with this token. */
 export async function finish(tx: Tx, item: Pick<Item, 'id' | 'token'>, result: Result) {

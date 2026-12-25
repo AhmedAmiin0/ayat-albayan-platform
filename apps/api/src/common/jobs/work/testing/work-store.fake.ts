@@ -29,8 +29,8 @@ const APPLY: Apply = {
   returned: (r, _f, now) => (giveBack(r), (r.dueAt = now)),
   planned: (r, f, now) => {
     const at = now + f.wait_ms;
-    giveBack(r);
-    Object.assign(r, { waits: 0, dueAt: at, firstDueAt: at, usefulUntil: at + USEFUL_MS });
+    const asNew = { tries: 0, waits: 0, code: null };
+    Object.assign(r, { ...asNew, dueAt: at, firstDueAt: at, usefulUntil: at + USEFUL_MS });
   },
 };
 

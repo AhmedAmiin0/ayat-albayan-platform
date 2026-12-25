@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
-import { ask, finish, held, PROBE } from '../../support/platform/work-items';
+import { ask, finish, held, itemOf, PROBE } from '../../support/platform/work-items';
 
 // The table's own upkeep (migration work_items: clean_work_items, work_health), and that no family,
 // teacher or visitor reaches any of it.
@@ -33,8 +33,34 @@ test.describe('work items: upkeep and rights (SQL)', () => {
       await finish(tx, await held(tx, 'a'), { state: 'failed', code: 'print_failed' });
       await held(tx, 'b');
       await ask(tx, { subject: 'c', key: 'c:1' });
+      await tx`update public.work_items set first_due_at = now() - interval '2 hours'
+        where key = 'c:1'`;
+      const oldest_due_at = (await itemOf(tx, 'c:1')).first_due_at;
       const rows = await tx`select * from public.work_health() where kind = ${PROBE}`;
-      expect(rows).toEqual([expect.objectContaining({ waiting: 1, held: 1, failed: 1 })]);
+      expect(rows).toEqual([
+        { kind: PROBE, waiting: 1, held: 1, failed: 1, oldest_due_at },
+      ]);
+    });
+  });
+
+  test('due_work offers what is due and free, and holds nothing', async () => {
+    await rolledBack(async (tx) => {
+      await held(tx, 'a');
+      const id = await ask(tx, { subject: 'b', key: 'b:1' });
+      const offered = () => tx`select * from public.due_work(${[PROBE]}, 10)`;
+      expect(await offered()).toEqual([{ id, kind: PROBE, tries: 0 }]);
+      expect(await offered()).toHaveLength(1);
+    });
+  });
+
+  test('many at once: says how many were new', async () => {
+    await rolledBack(async (tx) => {
+      await ask(tx, { subject: 'a', key: 'a:1' });
+      const item = (key: string) => ({ kind: PROBE, subject: key, key, payload: { n: 1 } });
+      const asked = tx.json([item('a:1'), item('b:1')]);
+      const [row] = await tx`select public.enqueue_work_items(${asked}) as added`;
+      expect(row).toEqual({ added: 1 });
+      expect((await itemOf(tx, 'b:1')).due_at).toBeInstanceOf(Date);
     });
   });
 

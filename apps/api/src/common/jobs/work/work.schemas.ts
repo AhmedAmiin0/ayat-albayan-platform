@@ -5,6 +5,10 @@ import { blankIsUnset } from '@/config/env/env.blank';
 export const workLane = z.enum(['paper']);
 export type WorkLane = z.infer<typeof workLane>;
 
+/** Every kind of work, the most important first: in its lane it goes before all later kinds. */
+export const workKind = z.enum(['report.paper']);
+export type WorkKind = z.infer<typeof workKind>;
+
 /** Each name has a factory in work-delivery.registry.ts. */
 export const workDeliveryName = z.enum(['table']);
 export type WorkDeliveryName = z.infer<typeof workDeliveryName>;

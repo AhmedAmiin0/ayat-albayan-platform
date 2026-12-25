@@ -18,7 +18,10 @@ takerContract('report.paper', () => {
       tell: () => w.breaks.add('tell'),
       ready: () => w.breaks.add('ready'),
     },
-    overtake: () => edit('second'),
+    overtake: () => {
+      w.row.status = 'rendering';
+      edit('second');
+    },
     seen: () => ({ state: STATE[w.row.status] ?? 'waiting', told: w.sent.size }),
   };
 });

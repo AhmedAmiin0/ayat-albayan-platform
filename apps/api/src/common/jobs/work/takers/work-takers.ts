@@ -15,7 +15,7 @@ export class WorkTakers {
 
   register(taker: WorkTaker): void {
     const { kind } = taker.spec;
-    if (!this.knows(kind)) throw new Error(`work kind ${kind} has no place in KINDS_BY_IMPORTANCE`);
+    if (!this.knows(kind)) throw new Error(`work kind ${kind} is not in workKind`);
     if (this.takers.has(kind)) throw new Error(`work kind ${kind} has two takers`);
     this.takers.set(kind, taker);
   }

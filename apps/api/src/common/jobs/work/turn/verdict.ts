@@ -28,6 +28,12 @@ const refusedTooLong = ({ item, now }: VerdictFacts): boolean =>
 export const restMs = (refusals: number): number =>
   Math.min(REST_CAP_MS, REST_MS * 2 ** (refusals - 1));
 
+/** Longer than any rest: the host's clock was set back meanwhile, so the rest is over. */
+export const stillRests = (until: number, now: Date): boolean => {
+  const left = until - now.getTime();
+  return left > 0 && left <= REST_CAP_MS;
+};
+
 /** Every try was started and none ended: the process died each time, so it is not tried again. */
 export const startsTooLate = (item: { tries: number }, pausesMs: readonly number[]): boolean =>
   item.tries > triesOf(pausesMs);

@@ -45,8 +45,8 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
     return DONE;
   }
 
-  async gaveUp({ payload }: Job, code: string): Promise<void> {
-    await this.repo.failed(payload, code);
+  gaveUp({ payload }: Job, code: string): Promise<boolean> {
+    return this.repo.failed(payload, code);
   }
 
   /** Frees the browser: a few dozen reports a day do not need it resident. */

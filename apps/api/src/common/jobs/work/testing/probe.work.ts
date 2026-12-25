@@ -1,18 +1,17 @@
 import { vi } from 'vitest';
 import { z } from 'zod';
 import type { WorkEnd } from '@/common/jobs/work/work.schemas';
-import type { WorkSpec, WorkTaker } from '@/common/jobs/work/work.types';
+import type { WorkSpec } from '@/common/jobs/work/work.types';
+import type { ProbePayload, ProbeTaker } from './probe.work.types';
 
 // Test helper (not a test): kinds that exist only in the delivery contract.
 
-const payload = z.strictObject({ n: z.int() });
-type Payload = typeof payload;
-export type ProbeTaker = WorkTaker<Payload>;
+const payload: ProbePayload = z.strictObject({ n: z.int() });
 
 export const PROBE_KIND = 'probe.first';
 export const PROBE_LIMIT_MS = 200;
 
-const probeSpec = (kind: string): WorkSpec<Payload> => ({
+const probeSpec = (kind: string): WorkSpec<ProbePayload> => ({
   kind,
   lane: 'paper',
   payload,
@@ -32,7 +31,7 @@ export function probeTaker(
   return {
     spec: probeSpec(kind),
     take: vi.fn(take),
-    gaveUp: vi.fn<ProbeTaker['gaveUp']>(() => Promise.resolve()),
+    gaveUp: vi.fn<ProbeTaker['gaveUp']>(() => Promise.resolve(true)),
     idle: vi.fn(() => Promise.resolve()),
   };
 }

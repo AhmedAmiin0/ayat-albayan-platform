@@ -157,10 +157,11 @@ $$;
 
 -- p_result: {state: done | failed | retry | later | planned | returned, code, wait_ms}. Only the
 -- token of the present hold counts: a process that came too late changes nothing (false). retry used
--- a try; later, planned and returned give it back. first_due_at starts again at a planned end and at
--- the first refusal, so an item that waited long for a process is not given up for its age. With a
--- newer item of its subject open, one that is not done ends as replaced. A failed one writes its
--- event in the same commit.
+-- a try; later and returned give it back; planned starts the count again, so errors while an item
+-- waits for its own time never add up. first_due_at starts again at a planned end and at the first
+-- refusal, so an item that waited long for a process is not given up for its age. With a newer item
+-- of its subject open, one that is not done ends as replaced. A failed one writes its event in the
+-- same commit.
 create or replace function public.finish_work(p_id bigint, p_token uuid, p_result jsonb)
   returns boolean
   language plpgsql security definer set search_path = '' as $$
@@ -203,7 +204,8 @@ begin
     + make_interval(secs => coalesce((p_result ->> 'wait_ms')::numeric, 0)::float8 / 1000);
   update public.work_items w
      set token = null, code = v_code, due_at = v_due,
-         tries = case when v_state = 'retry' then w.tries else greatest(w.tries - 1, 0) end,
+         tries = case v_state when 'retry' then w.tries when 'planned' then 0
+                              else greatest(w.tries - 1, 0) end,
          waits = case v_state when 'later' then w.waits + 1 when 'planned' then 0 else w.waits end,
          first_due_at = case when v_state = 'planned' then v_due
                              when v_state = 'later' and w.waits = 0 then v_now

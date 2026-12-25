@@ -1,8 +1,53 @@
-import { describe, expect, it, vi } from 'vitest';
-import { DONE, gate, probeTaker } from '@/common/jobs/work/testing/probe.work';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DONE, gate, PROBE_LIMIT_MS, probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { tableHarness } from '@/common/jobs/work/testing/table-harness';
 
+afterEach(() => vi.useRealTimers());
+
 describe('TableDelivery: what the table can do to a lane', () => {
+  it('looks by itself: what a dead process held, and what comes later, needs no call', async () => {
+    vi.useFakeTimers();
+    const h = tableHarness();
+    const taker = probeTaker();
+    const first = await h.ask({ payload: { n: 1 } });
+    await h.dieWithOne();
+    const process = h.process();
+    process.start([taker]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(taker.take).not.toHaveBeenCalled();
+    h.passTime(60_000);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(h.row(first).state).toBe('done');
+    const second = await h.ask({ payload: { n: 2 } });
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(h.row(second).state).toBe('done');
+    await process.stop(1_000);
+  });
+
+  it('holds an item longer than its turn may take, so nobody else gets it meanwhile', async () => {
+    const h = tableHarness();
+    const claim = vi.spyOn(h.store, 'claim');
+    const process = h.process();
+    process.start([probeTaker()]);
+    await process.look('paper');
+    await process.stop(1_000);
+    expect(claim.mock.calls[0]?.[0].holdMs).toBeGreaterThan(PROBE_LIMIT_MS);
+  });
+
+  it('a clock set back while the lane rests does not make the rest longer', async () => {
+    const h = tableHarness();
+    await h.ask({});
+    const process = h.process();
+    process.start([probeTaker(() => Promise.resolve({ state: 'later', code: 'busy' }))]);
+    await process.look('paper');
+    await process.look('paper');
+    expect(h.store.claims).toBe(1);
+    h.passTime(-6 * 3_600_000);
+    await process.look('paper');
+    expect(h.store.claims).toBe(2);
+    await process.stop(1_000);
+  });
+
   it('a database that is away: look never throws, and the next look works', async () => {
     const h = tableHarness();
     const taker = probeTaker();

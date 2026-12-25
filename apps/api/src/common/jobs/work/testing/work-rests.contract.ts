@@ -66,6 +66,20 @@ export function workRestsContract(name: string, make: WorkHarnessFactory): void 
       expect(h.row(1)).toMatchObject({ state: 'open', code: null });
     });
 
+    it('errors with planned waits in between never use the tries up', async () => {
+      const taker = probeTaker(() => Promise.resolve({ state: 'planned', wait_ms: SECOND }));
+      const { h, process, lookAfter } = await lane(taker, 1);
+      for (const _ of [1, 2, 3, 4]) {
+        taker.take.mockRejectedValueOnce(new Error('down'));
+        await lookAfter(120);
+        await lookAfter(120);
+      }
+      await process.stop(SECOND);
+      expect(taker.take).toHaveBeenCalledTimes(8);
+      expect(taker.gaveUp).not.toHaveBeenCalled();
+      expect(h.row(1)).toMatchObject({ state: 'open', tries: 0 });
+    });
+
     it('tells its takers when the lane is empty, once, and not when there was nothing', async () => {
       const taker = probeTaker();
       const { h, process, lookAfter } = await lane(taker, 0);

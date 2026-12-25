@@ -9,6 +9,7 @@ import { loadEnv } from '@/config/env/env';
 import { BackgroundJob } from '@/config/role/background-job';
 
 const MINUTE = 60_000;
+// poll: a report without an item and a kind that nobody takes make no event.
 const TIMING = { firstMs: 2 * MINUTE, everyMs: 10 * MINUTE };
 /** An item that may run and is still there after this long: nothing takes this kind any more. */
 const TOO_LONG_MS = 60 * MINUTE;

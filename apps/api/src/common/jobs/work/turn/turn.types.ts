@@ -21,6 +21,12 @@ export interface VerdictFacts {
   random: () => number;
 }
 
+/** Why no try is left. */
+export interface GivingUp {
+  code: string;
+  facts: VerdictFacts;
+}
+
 export interface TurnInput {
   taker: WorkTaker;
   item: WorkItem;

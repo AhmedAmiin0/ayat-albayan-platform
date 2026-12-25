@@ -6,6 +6,3 @@ export const AT_ONCE = z.record(workLane, z.int().positive()).readonly().decode(
   /** One browser prints one paper; more needs memory the worker does not have. */
   paper: 1,
 });
-
-/** Every kind of work, the most important first: in its lane it goes before all later kinds. */
-export const KINDS_BY_IMPORTANCE = ['report.paper'] as const;

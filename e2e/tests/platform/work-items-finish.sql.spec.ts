@@ -10,8 +10,8 @@ import {
   held,
   itemOf,
   PROBE,
-  type Result,
 } from '../../support/platform/work-items';
+import type { Result } from '../../support/platform/work-items.types';
 
 // How a claimed item ends or waits again (migration work_items: finish_work).
 
@@ -108,6 +108,24 @@ test.describe('work items: finishing (SQL)', () => {
       expect(Math.abs(item.due_at.getTime() - before - DAY_MS)).toBeLessThan(HOUR_MS);
       expect(item.first_due_at).toEqual(item.due_at);
       expect(item.useful_until.getTime()).toBe(item.due_at.getTime() + 14 * DAY_MS);
+    });
+  });
+
+  test('planned forgets the tries before it: only errors in a row use them up', async () => {
+    await rolledBack(async (tx) => {
+      await ended(tx, { state: 'retry', code: 'threw', wait_ms: 0 });
+      const [second] = await claim(tx);
+      expect(second?.tries).toBe(2);
+      await finish(tx, second ?? { id: '0', token: null }, { state: 'planned', wait_ms: 0 });
+      expect(await itemOf(tx, 'a:1')).toMatchObject({ state: 'open', tries: 0, waits: 0 });
+    });
+  });
+
+  test('failed, and asked for again later: the newer one closes it', async () => {
+    await rolledBack(async (tx) => {
+      await ended(tx, { state: 'failed', code: 'print_failed' });
+      await ask(tx, { subject: 'a', key: 'a:2' });
+      expect(await itemOf(tx, 'a:1')).toMatchObject({ state: 'stopped', code: 'replaced' });
     });
   });
 

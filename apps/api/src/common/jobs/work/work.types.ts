@@ -35,8 +35,11 @@ export interface WorkJob<P extends z.ZodObject = z.ZodObject> {
 export interface WorkTaker<P extends z.ZodObject = z.ZodObject> {
   readonly spec: WorkSpec<P>;
   take(job: WorkJob<P>): Promise<WorkEnd>;
-  /** No tries left: set the thing itself (the report, the import) to failed. */
-  gaveUp(job: WorkJob<P>, code: string): Promise<void>;
+  /**
+   * No tries left: set the thing itself (the report, the import) to failed. false: it waits no
+   * more, because the last try did its work or it was asked for again; nobody is told then.
+   */
+  gaveUp(job: WorkJob<P>, code: string): Promise<boolean>;
   /** The lane is empty: let go of what its turns shared, e.g. the browser. */
   idle?(): Promise<void>;
   /** Writes an item for each thing that waits without one; says how many (it should be none). */
@@ -63,7 +66,7 @@ export interface WorkClaim {
   holdMs: number;
 }
 
-/** What finish_work stores: `retry` used a try; `later`, `planned` and `returned` give it back. */
+/** `retry` used a try; `later` and `returned` give it back; `planned` starts the count again. */
 export type WorkFinish =
   | { state: 'done' }
   | { state: 'planned'; wait_ms: number }

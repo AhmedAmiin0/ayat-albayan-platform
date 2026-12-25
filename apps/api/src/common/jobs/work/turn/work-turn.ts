@@ -2,7 +2,7 @@ import { errorMessage } from '@ab/core';
 import { Logger } from '@nestjs/common';
 import { workEnd } from '@/common/jobs/work/work.schemas';
 import type { WorkFinish, WorkJob, WorkTaker } from '@/common/jobs/work/work.types';
-import type { TryOutcome, TurnInput, Verdict, VerdictFacts } from './turn.types';
+import type { GivingUp, TryOutcome, TurnInput, Verdict, VerdictFacts } from './turn.types';
 import { giveUpFailed, startsTooLate, verdictOf } from './verdict';
 import { WorkStopped } from './work-stopped';
 
@@ -33,13 +33,14 @@ async function tryOnce(taker: WorkTaker, job: WorkJob): Promise<TryOutcome> {
   }
 }
 
-async function giveUp(taker: WorkTaker, job: WorkJob, code: string): Promise<boolean> {
+async function giveUp(taker: WorkTaker, job: WorkJob, why: GivingUp): Promise<WorkFinish> {
+  const { code, facts } = why;
   try {
-    await taker.gaveUp(job, code);
-    return true;
+    const waited = await taker.gaveUp(job, code);
+    return waited ? { state: 'failed', code } : { state: 'done' };
   } catch (e) {
     log.error(`${nameOf(taker, job)}: could not be given up: ${errorMessage(e)}`);
-    return false;
+    return giveUpFailed(code, facts);
   }
 }
 
@@ -67,6 +68,5 @@ export async function runTurn(input: TurnInput): Promise<WorkFinish> {
     ? { state: 'give_up', code: item.code ?? 'stopped_midway' }
     : verdictOf(await tryOnce(taker, job), facts);
   if (verdict.state !== 'give_up') return verdict;
-  const told = await giveUp(taker, job, verdict.code);
-  return told ? { state: 'failed', code: verdict.code } : giveUpFailed(verdict.code, facts);
+  return giveUp(taker, job, { code: verdict.code, facts });
 }

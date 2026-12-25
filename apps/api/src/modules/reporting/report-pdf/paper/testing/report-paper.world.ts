@@ -44,8 +44,9 @@ function fakeRepo(w: World) {
       if (waits(t)) Object.assign(w.row, { status: 'ready', path });
     }),
     failed: vi.fn((t: PaperTurn, error: string) => {
-      if (waits(t)) Object.assign(w.row, { status: 'failed', error });
-      return Promise.resolve();
+      const mine = waits(t);
+      if (mine) Object.assign(w.row, { status: 'failed', error });
+      return Promise.resolve(mine);
     }),
     askMissing: vi.fn(() => Promise.resolve(0)),
   };
@@ -90,10 +91,11 @@ export function paperProcess(w: World, { rules = {}, through = same }: ProcessOp
   return { repo, publisher, queries, taker };
 }
 
-/** The teacher edits it: a new version, so a new round (trigger of migration 20261231000100). */
+/** The teacher edits it. As in the trigger, one that waits already keeps its round. */
 export function edit(w: World, text: string): void {
   w.text = text;
-  Object.assign(w.row, { status: 'pending', round: w.row.round + 1 });
+  const asksAgain = w.row.status !== 'pending';
+  Object.assign(w.row, { status: 'pending', round: w.row.round + Number(asksAgain) });
 }
 
 export function paperWorld(rules: FakePolicyInput = {}) {

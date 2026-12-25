@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DONE, probeTaker, type ProbeTaker } from '@/common/jobs/work/testing/probe.work';
+import { DONE, probeTaker } from '@/common/jobs/work/testing/probe.work';
+import type { ProbeTaker } from '@/common/jobs/work/testing/probe.work.types';
 import { WorkStopped } from '@/common/jobs/work/turn/work-stopped';
 import { runTurn } from '@/common/jobs/work/turn/work-turn';
 import type { WorkItem } from '@/common/jobs/work/work.schemas';
@@ -91,7 +92,7 @@ describe('runTurn: one try of one item', () => {
       code: 'threw',
       wait_ms: 60_000,
     });
-    taker.gaveUp.mockResolvedValue(undefined);
+    taker.gaveUp.mockResolvedValue(true);
     await expect(turn(taker, { tries: 4, code: 'threw' })).resolves.toEqual({
       state: 'failed',
       code: 'threw',
@@ -104,6 +105,12 @@ describe('runTurn: one try of one item', () => {
     await turn(taker, { tries: 4 });
     const job = { item: 5, attempt: 4, payload: { n: 1 } };
     expect(taker.gaveUp).toHaveBeenCalledWith(expect.objectContaining(job), 'stopped_midway');
+  });
+
+  it('nothing left to give up: the last try did its work, so the item ends as done', async () => {
+    const taker = probeTaker();
+    taker.gaveUp.mockResolvedValue(false);
+    await expect(turn(taker, { tries: 4 })).resolves.toEqual({ state: 'done' });
   });
 
   it('a done item ends as done', async () => {

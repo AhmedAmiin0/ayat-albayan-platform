@@ -54,7 +54,7 @@ export function takerContract<P extends z.ZodObject>(
 
     it('given up: a person sees it failed, and a late try does not make it after all', async () => {
       const h = make();
-      await h.taker.gaveUp(jobOf(h, 4), 'threw');
+      await expect(h.taker.gaveUp(jobOf(h, 4), 'threw')).resolves.toBe(true);
       expect(h.seen()).toEqual({ state: 'failed', told: 0 });
       await expect(h.taker.take(jobOf(h, 4))).resolves.toEqual({ state: 'done' });
       expect(h.seen()).toEqual({ state: 'failed', told: 0 });
@@ -63,8 +63,16 @@ export function takerContract<P extends z.ZodObject>(
     it('given up when overtaken: the newer one is left alone', async () => {
       const h = make();
       h.overtake();
-      await h.taker.gaveUp(jobOf(h, 4), 'threw');
+      await expect(h.taker.gaveUp(jobOf(h, 4), 'threw')).resolves.toBe(false);
       expect(h.seen().state).toBe('waiting');
+    });
+
+    it('given up after it was made: it stays made, and nothing was given up', async () => {
+      const h = make();
+      await h.taker.take(jobOf(h, 3));
+      const made = h.seen();
+      await expect(h.taker.gaveUp(jobOf(h, 4), 'stopped_midway')).resolves.toBe(false);
+      expect(h.seen()).toEqual(made);
     });
   });
 }

@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { AT_ONCE } from '@/common/jobs/work/lanes';
-import { restMs, runTurn, WorkStopped } from '@/common/jobs/work/turn';
+import { restMs, runTurn, stillRests, WorkStopped } from '@/common/jobs/work/turn';
 import type { WorkItem } from '@/common/jobs/work/work.schemas';
 import type { WorkClaim, WorkFinish, WorkTaker } from '@/common/jobs/work/work.types';
 import { Ticker } from '@/common/jobs/ticker';
@@ -57,7 +57,7 @@ export class TableLane {
   }
 
   private claim(): Promise<WorkItem[]> {
-    if (this.opts.now().getTime() < this.restUntil) return Promise.resolve([]);
+    if (stillRests(this.restUntil, this.opts.now())) return Promise.resolve([]);
     const atOnce = AT_ONCE[this.opts.lane];
     const limits = this.opts.takers.map((t) => t.spec.limitMs);
     const claim: WorkClaim = {

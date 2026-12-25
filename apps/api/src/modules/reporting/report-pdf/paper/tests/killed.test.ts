@@ -95,4 +95,18 @@ describe('report.paper: the process is killed at any point', () => {
     expect(w.row).toMatchObject({ status: 'failed', error: 'stopped_midway' });
     expect(w.sent.size).toBe(0);
   });
+
+  it('killed in the third try when the report was ready: done, and nothing is given up', async () => {
+    const { w, store, ask, killAfter, another, pass } = setup();
+    await ask();
+    for (const _ of reportPaper.pausesMs) {
+      await killAfter(4);
+      pass();
+    }
+    await killAfter(CALLS - 1);
+    expect([w.row.status, store.rows[0]?.state]).toEqual(['ready', 'open']);
+    await another();
+    expect(store.rows[0]).toMatchObject({ state: 'done', tries: 3 + 1 });
+    expect(w.sent.size).toBe(1);
+  });
 });
