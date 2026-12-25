@@ -28,7 +28,8 @@ engine an admin may choose. This page is the contract between the API and the we
   Agora channel is closed for the life of its tokens, and the people inside rejoin by themselves.
   The close is tried four times in 20 seconds and again at each later join, and every page asks for
   `people` at least every two minutes, so nobody is left talking alone. A room that left Agora
-  never goes back.
+  never goes back. The Quran page and the books come back by themselves; the whiteboard, the shared
+  video, the right to share a screen and the open requests for it are lost for everyone.
 - `LIVEKIT_*` stay required, as in docs/80 §4: without them every join answers 503, Agora or not.
 - Nothing is recorded on Agora (`recording: 'off'`), and no LiveKit call is made for a room that is
   on it.
