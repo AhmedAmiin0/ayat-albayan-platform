@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LessonStatus } from '@ab/catalog';
 import type { OutcomeClock } from '../lesson-outcome';
 import { decideSeatOutcome, tookPlace } from '../seat-outcome';
+import type { RoomVisitor } from '../seat-outcome.types';
 
 const ENDS = '2026-11-03T16:00:00Z';
 const clock = (now: string, graceMin = 30): OutcomeClock => ({
@@ -16,8 +17,8 @@ const lesson = (held: boolean, status: LessonStatus = 'scheduled') => ({
   held,
 });
 
-const teacher = { role: 'teacher', studentId: null };
-const child = { role: 'guest', studentId: 's1' };
+const teacher: RoomVisitor = { role: 'teacher', studentId: null };
+const child: RoomVisitor = { role: 'guest', studentId: 's1' };
 
 describe('tookPlace: the teacher and a child of the group came into the room', () => {
   it('needs both sides', () => {
@@ -28,7 +29,7 @@ describe('tookPlace: the teacher and a child of the group came into the room', (
     expect(tookPlace([])).toBe(false);
   });
 
-  it.each([
+  it.each<[string, RoomVisitor]>([
     ['a parent watching without the child', { role: 'guardian', studentId: null }],
     ['a parent who watches with a link of the child', { role: 'guardian', studentId: 's1' }],
     ['a guest whose link is for no student', { role: 'guest', studentId: null }],

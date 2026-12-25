@@ -1,8 +1,9 @@
 import type { LessonStatus } from '@ab/catalog';
+import type { JoinRole } from '../../classroom';
 
 /** Someone who came into a lesson's room, and the student their join link was made for. */
 export interface RoomVisitor {
-  role: string;
+  role: JoinRole;
   studentId: string | null;
 }
 
