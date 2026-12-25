@@ -79,6 +79,7 @@ export class UsersUpdateService {
     }
     const record = this.recordOf({ input, before, to: chosen?.choice.role });
     await this.access.assertMayLink(actor, record);
+    await this.access.assertMayRenumber(actor, { before, phone: input.phone_e164 });
     await this.writer.check(id, input, record);
     await this.writer.write(id, { patch, input, record, before });
     if (chosen) this.journal.forget();
