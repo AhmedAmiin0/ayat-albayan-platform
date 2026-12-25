@@ -1,4 +1,4 @@
-import { ApiError } from '@ab/client-core';
+import { ApiError, invalidateKeys, staffKeys } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 import { dehydrate } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -20,11 +20,14 @@ const M = t.hr.phone.papers;
 const PATH = '/hr/me/papers';
 const ON = { hr_enabled: true, hr_staff_file_enabled: true };
 
+/** TanStack Query tells the screen a tick after a read starts. */
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 async function show(switches: Partial<typeof ON> = {}) {
   const client = createTestQueryClient();
   seedPublicConfig(client, { ...ON, ...switches });
   await renderWithQuery(<MyPapersScreen home="/more/account" />, client);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  await act(tick);
   return client;
 }
 
@@ -72,4 +75,17 @@ test('nothing of a paper goes into the cache the phone saves', async () => {
   expect(saved).toContain('settings');
   expect(saved).not.toContain('/hr/me');
   expect(saved).not.toContain(IDENTITY.name_ar);
+});
+
+test('a read nobody pulled for never shows the pull spinner; the person’s own pull does', async () => {
+  const pull = () => screen.getByTestId('refresh-page').props.refreshControl.props;
+  mockApi.answer('GET', PATH, myPapers([identityPaper()]));
+  const client = await show();
+  mockApi.answer('GET', PATH, new Promise(() => undefined));
+  void invalidateKeys(client, [staffKeys.me()]);
+  await act(tick);
+  expect(mockApi.reads()).toHaveLength(2);
+  expect(pull().refreshing).toBe(false);
+  await act(async () => pull().onRefresh());
+  expect(pull().refreshing).toBe(true);
 });

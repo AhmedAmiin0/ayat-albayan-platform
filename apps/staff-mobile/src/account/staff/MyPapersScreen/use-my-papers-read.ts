@@ -1,6 +1,6 @@
 import { myPapersQuery } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { call } from '@ab/mobile-kit';
+import { call, usePullRefresh } from '@ab/mobile-kit';
 import { useStaffFileOn } from '@/account/staff/use-staff-file-on';
 import { publicConfigQuery } from '@/core/lib/query/public-config';
 import { readStateOf } from '@/core/lib/query/read-state';
@@ -15,7 +15,7 @@ export function useMyPapersRead() {
   return {
     state: readStateOf(on || !isAnswered, read),
     data: papers.data,
-    refreshing: read.isRefetching,
-    refresh: () => void read.refetch(),
+    pull: usePullRefresh(read.refetch),
+    retry: () => void read.refetch(),
   };
 }

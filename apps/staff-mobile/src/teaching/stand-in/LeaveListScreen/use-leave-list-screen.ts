@@ -2,7 +2,7 @@ import { leavesWithLessonsQuery } from '@ab/client-core';
 import type { LeaveWithLessons } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { call, t, type ViewerClock } from '@ab/mobile-kit';
+import { call, t, usePullRefresh, type ViewerClock } from '@ab/mobile-kit';
 import { useViewerClock, whenIn } from '@/core/lib/clock';
 import { readStateOf } from '@/core/lib/query/read-state';
 import { backWithin } from '@/core/nav/back-within';
@@ -29,8 +29,8 @@ export function useLeaveListScreen(): LeaveListView {
   return {
     state,
     rows: leaves.map((leave) => rowOf(leave, viewer)),
-    refreshing: query.isRefetching,
-    refresh: () => void query.refetch(),
+    pull: usePullRefresh(query.refetch),
+    retry: () => void query.refetch(),
     back: () => backWithin('/more'),
   };
 }

@@ -15,7 +15,7 @@ import {
 } from '@/teaching/stand-in/decision';
 import { decisionFailure } from '@/teaching/stand-in/decision-failure';
 import type { DecisionDraft } from '@/teaching/stand-in/decision.types';
-import { leaveWrites } from '@/teaching/stand-in/leave-api';
+import { decidingKey, leaveWrites } from '@/teaching/stand-in/leave-api';
 import { lessonNotes, studentNames } from '@/teaching/stand-in/leave-words';
 import { toldWords } from '@/teaching/stand-in/told-words';
 import type { LessonDecisionProps, LessonDecisionView } from './LessonDecision.types';
@@ -26,17 +26,19 @@ const refusalOf = ({ data, isPending }: ReturnType<typeof useSave>): unknown =>
   data?.saved === false && !isPending ? data.error : null;
 
 /** One decision through the same queue as the web's list of them; it answers, never throws. */
-function useSave(onSaved: () => void) {
+function useSave({ timeOffId, onSaved }: Pick<LessonDecisionProps, 'timeOffId' | 'onSaved'>) {
   const client = useQueryClient();
   return useMutation({
+    mutationKey: decidingKey(timeOffId),
     mutationFn: async (decision: LeaveDecision) => {
       const [result] = await saveDecisions({ writes: leaveWrites, decisions: [decision] });
       return result;
     },
     onSuccess: (result) => (result?.saved === true ? onSaved() : undefined),
-    // After a refusal too: somebody else may have decided, and the list tells.
+    // After a refusal too: somebody else may have decided, and the list tells. Not awaited, or a
+    // slow read of it would hold back the refusal, and the page, after the answer came.
     onSettled: (_result, _error, { choice }) =>
-      invalidateKeys(client, leaveWrites[choice].staleKeys()),
+      void invalidateKeys(client, leaveWrites[choice].staleKeys()),
   });
 }
 
@@ -68,7 +70,7 @@ export function useLessonDecision(props: LessonDecisionProps): LessonDecisionVie
   const { row, timeOffId } = props;
   const viewer = useViewerClock();
   const { draft, setDraft, candidates, teacher } = useDraft(row);
-  const saving = useSave(props.onSaved);
+  const saving = useSave(props);
   const decision = decisionOf({ row, timeOffId, draft });
   const refused = refusalOf(saving);
   const { choice } = draft;

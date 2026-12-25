@@ -1,13 +1,14 @@
 import { coverListQuery } from '@ab/client-core';
 import type { CoverRow } from '@ab/shared';
 import { teacherName } from '@ab/schedule';
-import { useQuery } from '@tanstack/react-query';
+import { useIsMutating, useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useRef } from 'react';
 import type { ScrollView } from 'react-native';
-import { call, locale, t } from '@ab/mobile-kit';
+import { call, locale, t, usePullRefresh } from '@ab/mobile-kit';
 import { readStateOf } from '@/core/lib/query/read-state';
 import { backWithin } from '@/core/nav/back-within';
+import { decidingKey } from '@/teaching/stand-in/leave-api';
 import { useLeaveLessonsOn } from '@/teaching/stand-in/use-leave-lessons-on';
 import type { LeaveScreenView } from './LeaveScreen.types';
 
@@ -29,8 +30,9 @@ export function useLeaveScreen(): LeaveScreenView {
     state,
     rows,
     subtitle: rows[0] && leaveOf(rows[0]),
-    refreshing: query.isRefetching,
-    refresh: () => void query.refetch(),
+    saving: useIsMutating({ mutationKey: decidingKey(id) }) > 0,
+    pull: usePullRefresh(query.refetch),
+    retry: () => void query.refetch(),
     back: () => backWithin('/more/leave-lessons'),
   };
 }

@@ -1,4 +1,4 @@
-import { ApiError } from '@ab/client-core';
+import { ApiError, refreshStandIns } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
@@ -24,12 +24,16 @@ jest.mock('expo-router', () => ({
 const M = t.hr.phone.lessons;
 const PATH = '/lessons/in-leave';
 
+/** TanStack Query tells the screen a tick after a read starts. */
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 async function show(on = true, permissions = ['lessons.write']) {
   const client = createTestQueryClient();
   seedPublicConfig(client, { hr_enabled: false, hr_leave_lessons_enabled: on });
   client.setQueryData(pathKey('/auth/me'), { role: 'admin', permissions });
   await renderWithQuery(<LeaveListScreen />, client);
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  await act(tick);
+  return client;
 }
 
 beforeEach(() => {
@@ -75,4 +79,17 @@ test('a failed read offers another try', async () => {
   mockApi.answer('GET', PATH, leavesOf(1));
   await fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
   expect(await screen.findByText('حلقة واحدة تحتاج قرارًا')).toBeTruthy();
+});
+
+test('a read nobody pulled for never shows the pull spinner; the person’s own pull does', async () => {
+  const pull = () => screen.getByTestId('refresh-page').props.refreshControl.props;
+  mockApi.answer('GET', PATH, leavesOf(3));
+  const client = await show();
+  mockApi.answer('GET', PATH, new Promise(() => undefined));
+  refreshStandIns(client, { kind: 'lesson.stand_in_set' });
+  await act(tick);
+  expect(mockApi.reads()).toHaveLength(2);
+  expect(pull().refreshing).toBe(false);
+  await act(async () => pull().onRefresh());
+  expect(pull().refreshing).toBe(true);
 });

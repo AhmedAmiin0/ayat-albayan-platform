@@ -10,11 +10,11 @@ export function LeaveListScreen() {
     <RefreshPage
       title={t.hr.phone.lessons.title}
       onBack={s.back}
-      refreshing={s.refreshing}
-      onRefresh={s.refresh}
+      refreshing={s.pull.refreshing}
+      onRefresh={s.pull.onRefresh}
     >
       {s.state === null ? null : (
-        <ReadWait state={s.state} off={t.hr.phone.lessons.off} onRetry={s.refresh} />
+        <ReadWait state={s.state} off={t.hr.phone.lessons.off} onRetry={s.retry} />
       )}
       {s.state === null && s.rows.length === 0 ? (
         <EmptyState title={t.hr.phone.lessons.empty} />

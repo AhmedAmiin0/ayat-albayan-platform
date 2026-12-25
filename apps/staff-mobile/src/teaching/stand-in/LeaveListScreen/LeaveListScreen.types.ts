@@ -1,4 +1,5 @@
 import type { ReadState } from '@/core/lib/query/read-state';
+import type { RefreshPageProps } from '@/core/ui/layout/RefreshPage';
 
 export interface LeaveRow {
   id: string;
@@ -12,7 +13,7 @@ export interface LeaveListView {
   /** null once `rows` may be shown. */
   state: ReadState | null;
   rows: readonly LeaveRow[];
-  refreshing: boolean;
-  refresh: () => void;
+  pull: Pick<RefreshPageProps, 'refreshing' | 'onRefresh'>;
+  retry: () => void;
   back: () => void;
 }

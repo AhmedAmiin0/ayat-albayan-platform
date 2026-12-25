@@ -20,7 +20,7 @@ const shownOf = (state: ReadState | null, data: StaffPapers = NOTHING): StaffPap
 
 export function useMyPapersScreen({ home }: MyPapersScreenProps): MyPapersView {
   const can = usePermissions();
-  const { state, data, refreshing, refresh } = useMyPapersRead();
+  const { state, data, pull, retry } = useMyPapersRead();
   const [formKind, setFormKind] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const bodyRef = useRef<ScrollView>(null);
@@ -53,8 +53,8 @@ export function useMyPapersScreen({ home }: MyPapersScreenProps): MyPapersView {
     canSend: formKind === null && firstKind !== null,
     startSending: () => openForm(firstKind),
     closeForm: () => openForm(null),
-    refreshing,
-    refresh,
+    pull,
+    retry,
     back: () => backWithin(home),
   };
 }

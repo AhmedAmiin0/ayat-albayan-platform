@@ -15,8 +15,9 @@ export function MyPapersScreen(props: MyPapersScreenProps) {
       ref={s.bodyRef}
       title={t.hr.phone.papers.title}
       onBack={s.back}
-      refreshing={s.refreshing}
-      onRefresh={s.refresh}
+      busy={s.sending.isPending}
+      refreshing={s.pull.refreshing}
+      onRefresh={s.pull.onRefresh}
     >
       {s.state === null ? (
         <>
@@ -39,7 +40,7 @@ export function MyPapersScreen(props: MyPapersScreenProps) {
           state={s.state}
           off={t.hr.phone.papers.off}
           missing={t.hr.phone.papers.none}
-          onRetry={s.refresh}
+          onRetry={s.retry}
         />
       )}
       {s.reviews ? <Note>{t.hr.phone.papers.officeHint}</Note> : null}
