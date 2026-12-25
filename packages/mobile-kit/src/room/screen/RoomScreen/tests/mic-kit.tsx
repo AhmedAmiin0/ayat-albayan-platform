@@ -33,7 +33,7 @@ const settled = (change: () => void) =>
     return Promise.resolve();
   });
 export const comeBack = () => settled(backInApp);
-/** «افتح الإعدادات» pressed in the notice, then the way back. */
+/** The settings button pressed in the notice, then the way back. */
 export async function visitSettings() {
   await press(t.mobileRoom.permission.openSettings);
   await comeBack();
