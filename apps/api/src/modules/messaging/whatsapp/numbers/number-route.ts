@@ -125,14 +125,25 @@ function templateNumber(pass: RoutePass, template: TemplateRow | null): string |
   });
 }
 
+/** A campaign row is counted on its stamp (docs/77-crm-campaigns-plan rule 7): it never moves. */
+function campaignNumber(pass: RoutePass, at: { row: DueMessage; template: TemplateRow | null }) {
+  const n = pass.numbers.find((x) => x.id === at.row.number_id && x.purpose === 'chat');
+  const id = n ? routeSession(pass.numbers, { numberId: n.id, line: 'chat' }) : null;
+  return id !== null && at.template && approvedOn(pass, at.template)(id) ? id : null;
+}
+
+const pick = (pass: RoutePass, at: { row: DueMessage; template: TemplateRow | null }) => {
+  if (at.row.origin_kind === 'broadcast') return campaignNumber(pass, at);
+  const stamped = !at.row.template_key || movedReopen(at.row);
+  return stamped ? stampedNumber(pass, at.row) : templateNumber(pass, at.template);
+};
+
 /** The row's number now; null = none can send it (it stays queued, untouched). Sessions never fall back. */
 export function routeOf(
   pass: RoutePass,
   at: { row: DueMessage; template: TemplateRow | null },
 ): NumberRoute | null {
-  const { row, template } = at;
-  const stamped = !row.template_key || movedReopen(row);
-  const id = stamped ? stampedNumber(pass, row) : templateNumber(pass, template);
+  const id = pick(pass, at);
   const n = id === null ? undefined : pass.numbers.find((x) => x.id === id);
   return n ? { numberId: n.id, line: n.purpose } : null;
 }
