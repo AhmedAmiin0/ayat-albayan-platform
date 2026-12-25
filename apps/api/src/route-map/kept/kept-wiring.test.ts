@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { AppModule } from '@/app.module';
 import { backgroundJobs, kickable } from '@/config/role/background-job';
 import { compiledApp } from '@/route-map/route-map.test-util';
+import { untakenOf } from './untaken.test-util';
 
 const classSchema = z.custom<{ name: string }>((v) => typeof v === 'function');
 const importSchema = z.union([
@@ -18,18 +19,21 @@ const moduleNames = (): string[] =>
     .parse(Reflect.getMetadata(MODULE_METADATA.IMPORTS, AppModule))
     .map((m) => m.name);
 
+/** The whole AppModule is compiled: seconds on a busy runner. */
+const SLOW = { timeout: 60_000 };
 const HOOKS = ['onModuleInit', 'onApplicationBootstrap'] as const;
 
-/** `Class hook`, for every hook of the class. */
-const hooksOf = ({ name, prototype }: { name: string; prototype: object }): string[] =>
-  HOOKS.filter((hook) => hook in prototype).map((hook) => `${name} ${hook}`);
+// The built instance, not the provider's own metatype: that one is a bare function for a factory.
+const instances = z.array(z.unknown()).transform((all) => all.filter((v) => v instanceof Object));
 
-const hookedClass = z.custom<{ name: string; prototype: object }>(
-  (v) => typeof v === 'function' && v.prototype !== undefined,
-);
+/** `Class hook`, for every hook of the instance. */
+const hooksOf = (instance: object): string[] =>
+  HOOKS.filter((hook) => hook in instance).map((hook) => `${instance.constructor.name} ${hook}`);
 
 const listOf = (lines: string[]): string => `${lines.toSorted().join('\n')}\n`;
 
+// After a change that is meant, from the repository's root (path first, or -u rewrites all lists):
+// pnpm --filter api exec vitest run src/route-map/kept -u
 // A folder move or a generated list wires the same program: same modules in the same order (the
 // order decides the boot hooks), same jobs under the same names (the worker's kick route).
 describe('the wiring of the API (R-GND-01)', () => {
@@ -46,7 +50,7 @@ describe('the wiring of the API (R-GND-01)', () => {
     await expect(listOf(lines)).toMatchFileSnapshot('./__snapshots__/jobs.txt');
   });
 
-  it('keeps every module, nested ones too', async () => {
+  it('keeps every module, nested ones too', SLOW, async () => {
     const app = await compiledApp();
     const names = [...app.get(ModulesContainer).values()].map((m) => m.name);
     await app.close();
@@ -54,17 +58,24 @@ describe('the wiring of the API (R-GND-01)', () => {
   });
 
   // Listeners, jobs and warm-ups register themselves on start: no caller misses one that is gone.
-  it('keeps every class that acts by itself when the API starts', async () => {
+  it('keeps every class that acts by itself when the API starts', SLOW, async () => {
     const app = await compiledApp();
-    const classes = app
-      .get(DiscoveryService)
-      .getProviders()
-      .map((p) => p.metatype);
+    const built = instances.parse(
+      app
+        .get(DiscoveryService)
+        .getProviders()
+        .map((p) => p.instance),
+    );
     await app.close();
-    const lines = classes.flatMap((c) => {
-      const found = hookedClass.safeParse(c);
-      return found.success ? hooksOf(found.data) : [];
-    });
+    const lines = built.flatMap(hooksOf);
     await expect(listOf(lines)).toMatchFileSnapshot('./__snapshots__/start-hooks.txt');
+  });
+
+  // One of these may do its work in its constructor; without any other the app does not compile.
+  it('keeps every provider that nothing needs', SLOW, async () => {
+    const app = await compiledApp();
+    const modules = [...app.get(ModulesContainer).values()];
+    await app.close();
+    await expect(listOf(untakenOf(modules))).toMatchFileSnapshot('./__snapshots__/untaken.txt');
   });
 });

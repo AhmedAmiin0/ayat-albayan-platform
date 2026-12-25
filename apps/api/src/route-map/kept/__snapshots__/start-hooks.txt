@@ -3,6 +3,7 @@ AlertsJob onApplicationBootstrap
 AlertsJob onModuleInit
 AppUpdateListener onModuleInit
 AutoHeldJob onApplicationBootstrap
+BeatMirror onModuleInit
 BookRenderJob onApplicationBootstrap
 CallsSweeper onApplicationBootstrap
 ClientUsageService onModuleInit
