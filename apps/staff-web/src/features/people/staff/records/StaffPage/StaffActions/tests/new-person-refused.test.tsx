@@ -4,8 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { ApiError, t } from '@ab/web-kit';
 import { openList } from '@/features/people/staff/testing/list-host';
+import { hangUp, tell } from '@/features/people/staff/testing/live';
 import { CANDIDATES, HUDA } from '@/features/people/staff/testing/people';
 
+vi.mock('@ab/web-kit/lib/http/supabase', async () => ({
+  supabase: (await import('@/features/people/staff/testing/live')).supabase,
+}));
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
@@ -15,7 +19,10 @@ vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/people/staff/testing/fake-link')).FakeLink,
 }));
-afterEach(() => mockApi.reset());
+afterEach(() => {
+  mockApi.reset();
+  hangUp();
+});
 
 const N = t.hr.newPerson;
 const TAKEN = t.hr.staff.errors.person_taken;
@@ -66,6 +73,7 @@ describe('two at once: somebody added the chosen person a moment ago', () => {
     type(N.name, 'هالة فؤاد');
     save();
     await waitFor(() => expect(document.activeElement).toBe(field(N.who)));
+    await screen.findByRole('button', { name: N.submit });
     expect(mockApi.writes()).toHaveLength(1);
     type(N.who, '');
     expect(screen.queryByText(TAKEN)).toBeNull();
@@ -77,6 +85,19 @@ describe('two at once: somebody added the chosen person a moment ago', () => {
       own_name: 'هالة فؤاد',
       job_title: 'مشرف',
     });
+  });
+
+  it('once the other file is deleted they are free again, and the next save goes out', async () => {
+    const made = aStaffMember().file();
+    const opened = await openTaken(OTHERS);
+    await waitFor(() => expect(field(N.name)).not.toBeNull());
+    mockApi.answer('GET', '/hr/staff/candidates', { items: CANDIDATES });
+    await tell();
+    await waitFor(() => expect(field(N.name)).toBeNull());
+    expect(screen.queryByText(TAKEN)).toBeNull();
+    mockApi.onWrite(() => made);
+    save();
+    await waitFor(() => expect(opened).toEqual([made.id]));
   });
 
   it('with nobody else to choose they can still be let go, and the question stays', async () => {

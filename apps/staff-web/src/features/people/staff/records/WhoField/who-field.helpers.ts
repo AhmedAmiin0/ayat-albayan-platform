@@ -7,6 +7,11 @@ import type { WhoFieldProps } from './WhoField.types';
 /** Where a save says that the chosen one got a file meanwhile, found here or by the server. */
 export const WHO_CODES = { person_taken: 'who' } as const;
 export const WHO_GONE = [{ path: 'who', message: 'person_taken' }];
+/**
+ * The form keeps an error of a field until the field changes, and here it is the list that does:
+ * each save asks anew.
+ */
+export const WHO_ASKED = { onSubmit: () => undefined };
 
 /**
  * Whoever left the list while chosen stays the choice, by name, until somebody lets them go: a

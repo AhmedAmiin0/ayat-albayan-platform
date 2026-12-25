@@ -1,14 +1,15 @@
 import { t } from '@ab/web-kit';
 import { LoadedSelect } from '@/features/people/staff/records/LoadedSelect';
 import type { WhoFieldProps } from './WhoField.types';
-import { whoSelect } from './who-field.helpers';
+import { useWhoField } from './use-who-field';
 
 /** Whose file it is, by the account they have. */
 export function WhoField(props: WhoFieldProps) {
+  const select = useWhoField(props);
   const { waiting, failed, retry } = props.accounts;
   return (
     <LoadedSelect
-      select={whoSelect(props)}
+      select={select}
       waiting={waiting}
       failed={failed}
       failure={t.hr.existing.loadError}

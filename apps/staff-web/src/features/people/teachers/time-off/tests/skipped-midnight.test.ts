@@ -100,3 +100,26 @@ describe('while the leave part is off', () => {
     expect(read(FRIDAY, {})).toMatch(/1:00 ص.*1:00 ص$/);
   });
 });
+
+describe('one hour after the midnight of the next day', () => {
+  // The first edge starts a day, and the second is where the form ends the day before it.
+  const HOUR = span('2027-04-30T21:00:00.000Z', '2027-04-30T22:00:00.000Z');
+
+  it('has hours, and its days do not run backwards', () => {
+    expect(wholeDaysZone(HOUR, OFFICE)).toBeNull();
+    expect(read(HOUR)).toMatch(/\d:00/);
+    expect(draftOf(HOUR)).toMatchObject(days('2027-05-01'));
+  });
+
+  it.each([
+    ['of the teacher', OFFICE],
+    ['of the reader', { tz: 'Asia/Riyadh', readerTz: CAIRO }],
+  ])('in the zone %s it takes a new reason and keeps its hour', (_whose, zones) => {
+    const off = { ...OFF, ...HOUR };
+    const draft = { ...shownDraftOf(off, zones), reason: 'سفر' };
+    expect(editedTimeOffBody(off, draft, zones)).toEqual({
+      ok: true,
+      body: { ...HOUR, reason: 'سفر' },
+    });
+  });
+});

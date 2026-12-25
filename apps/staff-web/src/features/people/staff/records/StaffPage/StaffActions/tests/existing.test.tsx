@@ -65,7 +65,7 @@ describe('adding those the academy already knows', () => {
     const dialog = await openDialog();
     fireEvent.click(dialog.getByRole('button', { name: addName(3) }));
     expect(await dialog.findByText('أُضيف شخصان')).toBeTruthy();
-    const row = dialog.getByText('عمر خالد').closest('li');
+    const row = dialog.getByText(/^عمر خالد/).closest('li');
     expect(row?.textContent).toContain(t.hr.staff.importSkips.already_there);
     expect(dialog.queryByRole('button', { name: t.common.cancel })).toBeNull();
     const [, close] = dialog.getAllByRole('button', { name: t.common.close });

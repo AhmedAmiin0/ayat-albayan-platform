@@ -1,7 +1,7 @@
 import type { StaleWrite } from '@ab/client-core';
 import type { StaffCandidate, StaffImport, StaffImportResult } from '@ab/shared';
 import { staffWrites } from '@/features/people/staff/api';
-import { candidateKey, choicesOf, withMark } from '@/features/people/staff/records/candidates';
+import { candidateKey, choicesOf, choiceText } from '@/features/people/staff/records/candidates';
 import type { ImportAsk, ImportOutcome } from './ExistingDialog.types';
 
 const bodyOf = (people: readonly StaffCandidate[]): StaffImport => ({
@@ -45,9 +45,7 @@ export function outcomeOf(
   { added, skipped }: StaffImportResult,
   { shown }: ImportAsk,
 ): ImportOutcome {
-  const names = new Map(
-    choicesOf(shown).map((one) => [candidateKey(one.person), withMark(one.person.name, one)]),
-  );
+  const names = new Map(choicesOf(shown).map((one) => [candidateKey(one.person), choiceText(one)]));
   return {
     added: added.length,
     skipped: skipped.map((one) => {

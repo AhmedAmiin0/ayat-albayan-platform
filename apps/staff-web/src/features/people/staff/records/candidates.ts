@@ -9,9 +9,14 @@ type Links = Pick<StaffCandidate, 'teacher_id' | 'profile_id'>;
 
 const sameId = (one: string | null, other: string | null): boolean => one !== null && one === other;
 
-/** One id in common is enough: a login may have become a teacher's since the list was read. */
-export const isSamePerson = (one: Links, other: Links): boolean =>
-  sameId(one.teacher_id, other.teacher_id) || sameId(one.profile_id, other.profile_id);
+/**
+ * Somebody chosen, as the list has them now. One id in common is enough: a login may have become a
+ * teacher's since the list was read. When it was taken off a teacher instead, both of them stand
+ * there and the teacher is whom the choice named.
+ */
+export const samePersonIn = (people: readonly StaffCandidate[], who: Links) =>
+  people.find((one) => sameId(one.teacher_id, who.teacher_id)) ??
+  people.find((one) => sameId(one.profile_id, who.profile_id));
 
 const E = t.hr.existing;
 
@@ -66,16 +71,20 @@ export const choicesOf = (people: readonly StaffCandidate[]): Choice[] =>
     people.map((person): Choice => ({ person, mark: '' })),
   );
 
-/** A role, or a name, with what tells this one apart. */
+/** A role with what tells this one apart. */
 export const withMark = (words: string, { mark }: Pick<Choice, 'mark'>): string =>
   spaced([words, mark]);
+
+/** The whole of a choice in one line, which no other one of the list has. */
+export const choiceText = ({ person, mark }: Choice): string =>
+  withMark(`${person.name} (${roleText(person)})`, { mark });
 
 /** Everybody who can be chosen, under the words for somebody without an account. */
 export const whoOptions = (people: readonly StaffCandidate[], nobody: string) => [
   { value: '', label: nobody },
   ...choicesOf(people).map((choice) => ({
     value: candidateKey(choice.person),
-    label: withMark(`${choice.person.name} (${roleText(choice.person)})`, choice),
+    label: choiceText(choice),
   })),
 ];
 

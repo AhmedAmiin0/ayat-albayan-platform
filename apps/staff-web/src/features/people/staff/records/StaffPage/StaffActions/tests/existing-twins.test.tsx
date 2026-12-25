@@ -55,7 +55,8 @@ describe('two of one name among those the academy already knows', () => {
     fireEvent.click(dialog.getAllByRole('checkbox', { name: /محمد أحمد/ })[0] ?? document.body);
     fireEvent.click(dialog.getByRole('button', { name: E.submit.replace('{n}', '2') }));
     const place = E.oneOf.replace('{n}', '3').replace('{total}', '3');
-    expect(await dialog.findByText(`${third.name} · ${E.noNumber} · ${place}`)).toBeTruthy();
+    const said = `${third.name} (${ROLE}) · ${E.noNumber} · ${place}`;
+    expect(await dialog.findByText(said)).toBeTruthy();
   });
 
   it('are told apart in the answer too, when one of them was left out', async () => {
@@ -66,6 +67,20 @@ describe('two of one name among those the academy already knows', () => {
     mockApi.onWrite(() => ({ added: [HUDA.id], skipped }));
     const dialog = await openDialog(TWINS);
     fireEvent.click(dialog.getByRole('button', { name: E.submit.replace('{n}', '2') }));
-    expect(await dialog.findByText(`${second?.name ?? ''} ${TAILS[1] ?? ''}`)).toBeTruthy();
+    const said = `${second?.name ?? ''} (${ROLE}) ${TAILS[1] ?? ''}`;
+    expect(await dialog.findByText(said)).toBeTruthy();
+  });
+
+  it('with another role are told apart in the answer by it, as in the list', async () => {
+    const [teacher] = TWINS;
+    if (!teacher) throw new Error('no twin');
+    const profile_id = 'f7000000-0000-4000-8000-000000000099';
+    const sales = { ...teacher, teacher_id: null, profile_id, role: 'sales' as const };
+    const skipped = [{ teacher_id: null, profile_id, reason: 'already_there' as const }];
+    mockApi.onWrite(() => ({ added: [HUDA.id], skipped }));
+    const dialog = await openDialog([teacher, sales]);
+    fireEvent.click(dialog.getByRole('button', { name: E.submit.replace('{n}', '2') }));
+    const said = `${sales.name} (${t.activity.roles.sales})`;
+    expect(await dialog.findByText(said)).toBeTruthy();
   });
 });

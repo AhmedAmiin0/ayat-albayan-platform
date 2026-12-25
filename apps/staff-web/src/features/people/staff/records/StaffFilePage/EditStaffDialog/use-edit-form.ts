@@ -46,9 +46,10 @@ export function useEditForm({ person, onClose }: EditStaffDialogProps) {
   }
   async function goOn(error: unknown) {
     if (apiErrorCode(error) === 'changed') {
-      const next = keepTyped(editedOf(form.state.values), known, await readAgain());
+      const mine = editedOf(form.state.values);
+      const next = keepTyped(mine, known, await readAgain());
       EDIT_FIELDS.forEach((name) => form.setFieldValue(name, next.values[name]));
-      entry.setTyped(next.phone ?? '');
+      if (next.phone !== mine.phone) entry.setTyped(next.phone ?? '');
     }
     throw error;
   }

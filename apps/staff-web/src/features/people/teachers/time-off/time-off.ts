@@ -48,11 +48,14 @@ function dayOf({ iso, tz }: Edge, days: number): string | undefined {
   return [date, addCalendarDays(date, 1)].find((day) => isAt(iso, dayStart(day, { days, tz })));
 }
 
-/** The first and last day of an entry that is whole days in `tz`; null when it has hours. */
+/**
+ * The first and last day of an entry that is whole days in `tz`; null when it has hours. An hour
+ * between two edges of one night ends a day before the one it starts.
+ */
 function wholeDays({ starts_at, ends_at }: Span, tz: string): Days | null {
   const from = dayOf({ iso: starts_at, tz }, 0);
   const to = dayOf({ iso: ends_at, tz }, 1);
-  return from !== undefined && to !== undefined ? { from, to } : null;
+  return from !== undefined && to !== undefined && from <= to ? { from, to } : null;
 }
 
 const onMidnights = (span: Span, tz: string): boolean =>

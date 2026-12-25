@@ -2,7 +2,7 @@ import { PhoneNumberField, t, WarnLine } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
 import { SameNameFile } from '@/features/people/staff/records/SameNameFile';
-import { WhoField } from '@/features/people/staff/records/WhoField';
+import { WHO_ASKED, WhoField } from '@/features/people/staff/records/WhoField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import { OWN_NAME, WORK } from './new-person-dialog.helpers';
 import type { NewPersonDialogProps } from './NewPersonDialog.types';
@@ -19,7 +19,7 @@ export function NewPersonDialog(props: NewPersonDialogProps) {
       onClose={props.onClose}
     >
       {isAsked && (
-        <form.AppField name="who">
+        <form.AppField name="who" validators={WHO_ASKED}>
           {({ state, handleChange }) => (
             <WhoField
               {...who}

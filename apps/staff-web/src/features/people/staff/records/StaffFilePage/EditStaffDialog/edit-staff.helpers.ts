@@ -101,9 +101,13 @@ export function theirChanges(before: StaffFile, now: StaffFile): string[] {
   return Object.keys(changes).flatMap((key) => LABELS.get(key) ?? []);
 }
 
-/** What was typed stays; a field nobody typed in shows what is stored now. */
+/**
+ * What was typed stays, a name or number that an account now hides too: they show again without it.
+ * A field nobody typed in shows what is stored now.
+ */
 export function keepTyped(mine: Edited, before: StaffFile, now: StaffFile): Edited {
-  const typed = Object.keys(changedFields(rowOf(mine, false), rowOf(startOf(before), false)));
+  const row = rowOf({ ...mine, account: undefined }, false);
+  const typed = Object.keys(changedFields(row, rowOf(startOf(before), false)));
   const stored = startOf(now);
   const from = (key: string): Edited => (typed.includes(key) ? mine : stored);
   return {
