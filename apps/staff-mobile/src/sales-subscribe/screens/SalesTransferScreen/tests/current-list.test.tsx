@@ -1,3 +1,4 @@
+import { currentServerNow } from '@ab/client-core';
 import type { SalesFamilyView } from '@ab/shared';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { QueryClient } from '@tanstack/react-query';
@@ -37,7 +38,8 @@ let client: QueryClient;
 beforeEach(() => {
   mockApi.reset();
   client = createTestQueryClient();
-  client.setQueryData(salesKeys.family(PHONE), owes(180), { updatedAt: Date.now() - 60_000 });
+  const updatedAt = currentServerNow().getTime() - 60_000;
+  client.setQueryData(salesKeys.family(PHONE), owes(180), { updatedAt });
 });
 
 test('nothing is saved on the list from before while it is read again', async () => {

@@ -16,6 +16,13 @@ const labelOf = ({ saving, reading }: { saving: boolean; reading: boolean }): st
   return reading ? t.common.loading : t.salesMoney.saveTransfer;
 };
 
+type Sending = Pick<ReturnType<typeof useSalesPayment>, 'error' | 'saving'>;
+
+/** What the save came to, or else why the list the transfer is entered on is not current. */
+const problemOf = (pay: Sending, { gone, read }: TransferFormProps, unread: boolean) =>
+  transferProblem({ error: pay.error, saving: pay.saving, gone }) ??
+  (unread ? UNREAD[read] : undefined);
+
 export function useTransferForm(props: TransferFormProps) {
   const { sub, bind, entry, gone, read, clientRequestId, onChange } = props;
   const now = useNow();
@@ -41,9 +48,7 @@ export function useTransferForm(props: TransferFormProps) {
     set: (patch: Partial<TransferDraft>) => onChange((d) => ({ ...d, ...patch })),
     setAttachments: (next: (list: TransferDraft['attachments']) => TransferDraft['attachments']) =>
       onChange((d) => ({ ...d, attachments: next(d.attachments) })),
-    problem:
-      transferProblem({ error: pay.error, saving: pay.saving, gone }) ??
-      (unread ? UNREAD[read] : undefined),
+    problem: problemOf(pay, props, unread),
     label: labelOf({ saving: pay.saving, reading }),
     busy: pay.saving || reading,
     unread,

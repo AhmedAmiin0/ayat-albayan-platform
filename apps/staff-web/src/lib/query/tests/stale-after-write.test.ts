@@ -10,7 +10,7 @@ const booked = { paid: 40 };
 /** A read of the balance that answers when told to, with what was true when it began. */
 function slowRead(client: QueryClient) {
   const wire = onTheWay<typeof old>();
-  const read = client.fetchQuery({ queryKey: KEY, queryFn: () => wire.promise });
+  const read = client.query({ queryKey: KEY, queryFn: () => wire.promise });
   read.catch(() => undefined);
   return async () => {
     wire.resolve(old);
@@ -26,7 +26,7 @@ describe('staleAfterWrite', () => {
     await staleAfterWrite(client, ['money']);
     await answersLate();
     expect(client.getQueryState(KEY)?.isInvalidated).toBe(true);
-    const next = client.fetchQuery({ queryKey: KEY, queryFn: () => booked, staleTime: 60_000 });
+    const next = client.query({ queryKey: KEY, queryFn: () => booked, staleTime: 60_000 });
     expect(await next).toEqual(booked);
   });
 

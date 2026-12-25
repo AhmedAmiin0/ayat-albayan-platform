@@ -5,13 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useState } from 'react';
-import type {
-  MoneySave,
-  MoneySaveMark,
-  MoneySaveOptions,
-  MoneySend,
-  SentSave,
-} from './money-save.types';
+import type { MoneySave, MoneySaveOptions, MoneySend, SentSave } from './money-save.types';
 import { repeatedMark } from './repeated-mark';
 import { MONEY_SAVES, savesKey } from './saves-key';
 import { useAnswerTold } from './use-answer-told';

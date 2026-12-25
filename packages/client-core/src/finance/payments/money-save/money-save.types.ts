@@ -12,7 +12,7 @@ export interface MoneySaveMark {
   standing: string | number;
   /** Where a target can take several things (packages of a student): another one is no repeat. */
   item?: string | undefined;
-  /** That sum had moved by this press, and the form had not been told of a try: it may be a second. */
+  /** That sum had moved by this press, and the form knew of no try: it may be a second one. */
   moved?: boolean;
 }
 
@@ -52,7 +52,7 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
   makeId: () => string;
   save: (input: TInput, clientRequestId: string) => Promise<TAnswer>;
   effects?: MoneySaveEffects<TInput, TAnswer, TShown>;
-  /** Whether the booking of a save found on its way is what stands in this form; if left out, yes. */
+  /** Whether the booking of a save found on its way is what stands in the form; left out: yes. */
   fits?: (answer: TAnswer, input: TInput) => boolean;
   /** Tells the open form the answer: to its own save, or to one it found on its way. */
   onAnswer?: (answer: TAnswer, input: TInput, sent: FollowedSave<TInput, TAnswer>) => void;

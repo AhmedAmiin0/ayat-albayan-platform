@@ -44,6 +44,17 @@ const paidBy = ({ voided_at, amount }: Answer['payment']): number =>
 
 const earlierIn = (last: Sent | undefined) => last?.answer && earlierOf(last, last.answer);
 
+/** The next payment uploads anew: the one before it holds the old path. */
+function useReceiptPath(teacherId: string) {
+  const [receiptOnce] = useState(() => uploadOnce<string>());
+  return async ({ receipt }: PayInput, clientRequestId: string) =>
+    receipt
+      ? receiptOnce(`${clientRequestId} ${receipt.uri}`, () =>
+          uploadTeacherReceipt(teacherId, receipt),
+        )
+      : null;
+}
+
 /**
  * Records a teacher payment: the receipt goes up first (once, a retry after a failed POST does not
  * upload it again), then the payment with its clientRequestId, which goes out again until the API
@@ -51,17 +62,9 @@ const earlierIn = (last: Sent | undefined) => last?.answer && earlierOf(last, la
  */
 export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptions) {
   const client = useQueryClient();
-  const [receiptOnce] = useState(() => uploadOnce<string>());
+  const receiptPath = useReceiptPath(teacherId);
   const [paidAtFirst] = useState(paid);
   const [paidEarlier, setPaidEarlier] = useState(0);
-
-  // The next payment uploads anew: the one before it holds the old path.
-  const receiptPath = async ({ receipt }: PayInput, clientRequestId: string) =>
-    receipt
-      ? receiptOnce(`${clientRequestId} ${receipt.uri}`, () =>
-          uploadTeacherReceipt(teacherId, receipt),
-        )
-      : null;
 
   const { send, saving, last, error } = useMoneySave({
     target: `teacher-pay ${teacherId}`,

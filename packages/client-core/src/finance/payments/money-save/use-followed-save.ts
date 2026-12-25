@@ -28,16 +28,25 @@ function followedBy<TInput, TAnswer>(
   return saves.findLast(({ mark }) => mark.clientRequestId === own?.mark.clientRequestId);
 }
 
+type Asking<TInput, TAnswer> = Pick<OpenForm<TInput, TAnswer>, 'form' | 'fits'>;
+
+function isAsked<TInput, TAnswer>(
+  { answer, input, mark }: SentSave<TInput, TAnswer>,
+  { form, fits }: Asking<TInput, TAnswer>,
+): boolean {
+  if (mark.form === form) return !mark.moved;
+  return answer === undefined || !fits || fits(answer, input);
+}
+
 /** Settled when the answer comes: what is entered after it does not change what it answered. */
 function useAsked<TInput, TAnswer>(
   save: SentSave<TInput, TAnswer> | undefined,
-  { form, fits }: Pick<OpenForm<TInput, TAnswer>, 'form' | 'fits'>,
+  at: Asking<TInput, TAnswer>,
 ): boolean {
   const [settled, setSettled] = useState<{ id: number; asked: boolean }>();
   if (save?.answer === undefined) return true;
   if (settled?.id === save.id) return settled.asked;
-  const { answer, input, mark } = save;
-  const asked = mark.form === form ? !mark.moved : (fits?.(answer, input) ?? true);
+  const asked = isAsked(save, at);
   setSettled({ id: save.id, asked });
   return asked;
 }
