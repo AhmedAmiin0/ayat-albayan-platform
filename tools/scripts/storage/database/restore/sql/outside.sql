@@ -7,6 +7,7 @@ with wanted (kind, name, since) as (values
   ('policy', 'inbox_staff_read', '20261028000860'),
   ('policy', 'presence_watch', '20261030000985'),
   ('policy', 'presence_track', '20261030000985'),
+  ('policy', 'hr_staff_read', '20261231000115'),
   ('extension', 'supabase_vault', '20261012000310'),
   ('extension', 'pg_trgm', '20261106000400'),
   ('extension', 'btree_gist', '20261231000100'),
