@@ -78,6 +78,15 @@ describe('choosing a stand-in (docs/81 §5.5)', () => {
     expect(within(row).getByText(W.reasons.byHand)).toBeTruthy();
   });
 
+  it('the teacher who is away is not in the names', async () => {
+    const { id, display_name_ar } = MARYAM.lesson.teacher;
+    const away = { id, display_name_ar, meeting_link: null };
+    mockApi.answer('GET', '/students/teacher-options', [away, ...NAMES]);
+    const dialog = await openPicker();
+    await within(dialog).findByRole('option', { name: OMAR.name });
+    expect(within(dialog).queryByRole('option', { name: display_name_ar })).toBeNull();
+  });
+
   it('without the right to read the names there is only the list', async () => {
     const dialog = await openPicker({ keys: ['lessons.read', 'lessons.write'] });
     await within(dialog).findAllByRole('listitem');

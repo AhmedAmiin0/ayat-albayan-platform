@@ -55,7 +55,7 @@ describe('choosing for each lesson', () => {
     const row = await choose(YUSUF, 'move');
     expect(within(row).getByText(S.told.move)).toBeTruthy();
     expect(buttonIn(row, W.pickTime)).toBeTruthy();
-    expect(screen.getByText(counted(W.ready, 1))).toBeTruthy();
+    expect(screen.getByText(counted(W.readyOf, 1).replace('{of}', '2'))).toBeTruthy();
   });
 
   it('nobody fits but a name can still be chosen', async () => {

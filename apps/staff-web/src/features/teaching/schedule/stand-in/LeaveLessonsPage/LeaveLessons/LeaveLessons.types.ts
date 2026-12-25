@@ -1,15 +1,12 @@
 import type { CoverRow, LeaveChoice } from '@ab/shared';
-import type { RowNames } from '@/features/teaching/schedule/stand-in/decisions';
+import type { RowAnswer, RowNames } from '@/features/teaching/schedule/stand-in/decisions';
 
 export interface LeaveLessonsProps {
   timeOffId: string;
 }
 
 /** How a sent decision went; a row that was not sent has none. */
-export type RowOutcome =
-  | { state: 'saving' }
-  | { state: 'saved' }
-  | { state: 'failed'; reason: string };
+export type RowOutcome = { state: 'saving' } | { state: 'saved' } | RowAnswer;
 export type RowOutcomes = Readonly<Record<string, RowOutcome>>;
 
 /** What a row asks the page for. */
@@ -19,13 +16,14 @@ export interface RowActions {
   onPickTeacher: (row: CoverRow) => void;
 }
 
-export interface Unsaved extends RowNames {
+export interface Unsaved extends RowNames, RowAnswer {
   lessonId: string;
-  reason: string;
 }
 
-/** The last save in words; a refused row still on the page says its reason itself. */
+/** The last save in words; a row still on the page says its reason itself and is counted here. */
 export interface SaveSummary {
   saved: number;
   gone: readonly Unsaved[];
+  refused: number;
+  unsure: number;
 }

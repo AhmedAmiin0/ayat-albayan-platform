@@ -1,13 +1,14 @@
 import { mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import type { RescheduleFormProps } from '@/features/teaching/schedule/reschedule/RescheduleForm';
 import {
   ASKED_TIME,
   cover,
   HALA,
   LAYAN,
+  LEAVE,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { buttonIn, LIST, openLeave, rowOf } from './page.testing';
 
@@ -23,9 +24,12 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 }));
 // The move sheet has its own tests; here only when it opens, where, and what its end does.
 vi.mock('@/features/teaching/schedule/reschedule/RescheduleForm', () => ({
-  RescheduleForm: ({ lesson, near, onBack, onDone }: RescheduleFormProps) => (
+  RescheduleForm: ({ lesson, near, fromLeave, onBack, onDone }: RescheduleFormProps) => (
     <section aria-label="sheet">
-      <output>{`${lesson.id} ${near ?? ''}`}</output>
+      <output>{`${lesson.id} ${near ?? ''} ${fromLeave?.timeOffId ?? ''}`}</output>
+      <button type="button" onClick={() => fromLeave?.onRefused(refused.with)}>
+        refuse
+      </button>
       <button type="button" onClick={() => onDone('moved')}>
         book
       </button>
@@ -37,6 +41,8 @@ vi.mock('@/features/teaching/schedule/reschedule/RescheduleForm', () => ({
 }));
 
 const W = t.hr.standIn.web;
+const E = t.hr.standIn.errors;
+const refused = vi.hoisted(() => ({ with: new Error('none') }));
 const sheet = () => screen.getByRole('region', { name: 'sheet' });
 
 beforeEach(() => {
@@ -82,5 +88,50 @@ describe('another time (docs/81 §5.3)', () => {
     });
     fireEvent.click(other);
     expect(within(sheet()).getByText(new RegExp(ASKED_TIME))).toBeTruthy();
+  });
+});
+
+describe('the sheet moves in the name of this leave (docs/81 §5.3)', () => {
+  const refuse = async (error: Error, rows = [HALA]) => {
+    refused.with = error;
+    openLeave(mockApi, [HALA]);
+    fireEvent.click(buttonIn(await rowOf(HALA), W.pickTime));
+    mockApi.answer('GET', LIST, cover(...rows));
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'refuse' }));
+  };
+
+  it('names the leave', async () => {
+    openLeave(mockApi, [HALA]);
+    fireEvent.click(buttonIn(await rowOf(HALA), W.pickTime));
+    expect(within(sheet()).getByText(new RegExp(LEAVE))).toBeTruthy();
+  });
+
+  it.each([
+    ['stale_time', W.staleTime],
+    ['leave_decided', E.leave_decided],
+  ])('409 %s: the row says why and the list is read again', async (code, reason) => {
+    await refuse(new ApiError(409, { code }));
+    const alert = await within(await rowOf(HALA)).findByRole('alert');
+    expect(alert.textContent).toContain(reason);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(mockApi.reads().filter(({ path }) => path === LIST)).toHaveLength(2);
+  });
+
+  it('somebody else decided: the row is gone and its answer is still read', async () => {
+    await refuse(new ApiError(409, { code: 'leave_decided' }), []);
+    await screen.findByText(W.allDecided);
+    expect(screen.getByRole('alert').textContent).toContain(E.leave_decided);
+  });
+
+  it('no answer: it is not known, never «not saved»', async () => {
+    await refuse(new TypeError('Failed to fetch'));
+    const alert = await within(await rowOf(HALA)).findByRole('alert');
+    expect(alert.textContent).toContain(W.unsure);
+  });
+
+  it('another refusal is answered in the sheet, which stays', async () => {
+    await refuse(new ApiError(409, { code: 'slot_not_available' }));
+    expect(sheet()).toBeTruthy();
+    expect(within(await screen.findByRole('dialog')).getByText(new RegExp(LEAVE))).toBeTruthy();
   });
 });

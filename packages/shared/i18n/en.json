@@ -12951,7 +12951,7 @@
         "keep": "As usual"
       },
       "errors": {
-        "leave_decided": "This lesson no longer waits for an answer here: somebody answered it, or the days off changed",
+        "leave_decided": "This lesson no longer waits for an answer here: somebody answered it, or the time off changed",
         "lesson_started": "This lesson has started, so its teacher cannot be changed",
         "proposal_pending": "The family asked for another time for this lesson. Answer the request first",
         "teacher_not_active": "This teacher is not active. Choose another one",
@@ -13000,8 +13000,8 @@
       "web": {
         "title": "Lessons that need a stand-in",
         "listEmpty": "No lessons need a stand-in",
-        "listEmptyHint": "When days off have booked lessons, those lessons appear here.",
-        "leaveOf": "Days off: {name}",
+        "listEmptyHint": "When time off has booked lessons, those lessons appear here.",
+        "leaveOf": "Time off: {name}",
         "toDecide": "Lessons to decide",
         "toDecideCount": {
           "one": "1 lesson to decide",
@@ -13053,6 +13053,15 @@
         "pickTeacherOf": "{action} for {student}, {when}",
         "noLesson": "This lesson does not take place",
         "staysWith": "The lesson stays as it is",
+        "started": {
+          "mark": "Its hour has come",
+          "choose": "Choose “As usual” or “Cancel”.",
+          "toldKeep": "The family and the teacher get no message."
+        },
+        "missing": {
+          "person": "Choose the stand-in first.",
+          "answer": "Answer the family's request first."
+        },
         "picker": {
           "title": "A stand-in for {student}",
           "fits": "They fit this time",
@@ -13077,6 +13086,12 @@
           "few": "{n} decisions ready to save",
           "other": "{n} decisions ready to save"
         },
+        "readyOf": {
+          "one": "1 decision of {of} ready to save",
+          "two": "2 decisions of {of} ready to save",
+          "few": "{n} decisions of {of} ready to save",
+          "other": "{n} decisions of {of} ready to save"
+        },
         "noneReady": "No decision is ready to save. Choose a stand-in or a time.",
         "familyReads": "The family reads: “{text}”",
         "rowSaving": "Saving…",
@@ -13088,9 +13103,26 @@
           "other": "{n} decisions saved"
         },
         "notSaved": "Not saved for {student}, {when}: {reason}",
-        "allDecided": "No lessons to decide in these days off",
+        "refusedCount": {
+          "one": "1 decision was not saved. Read why in its lesson",
+          "two": "2 decisions were not saved. Read why in each lesson",
+          "few": "{n} decisions were not saved. Read why in each lesson",
+          "other": "{n} decisions were not saved. Read why in each lesson"
+        },
+        "unsureCount": {
+          "one": "1 decision may or may not be saved. Check its lesson",
+          "two": "2 decisions may or may not be saved. Check each lesson",
+          "few": "{n} decisions may or may not be saved. Check each lesson",
+          "other": "{n} decisions may or may not be saved. Check each lesson"
+        },
+        "unsureOf": "{student}, {when}: {reason}",
+        "unsure": "No clear answer arrived, so it is not known whether this decision was saved. Check the list before you save again.",
+        "staleTime": "This lesson has another time now. Check the decision, then save.",
+        "off": "This page is not available now",
+        "allDecided": "No lessons to decide in this time off",
         "allDecidedHint": "If the weekly schedule adds another lesson in these days, it appears here.",
-        "allLeaves": "All days off",
+        "allLeaves": "All time off",
+        "oneLeave": "A teacher's time off",
         "leave": {
           "title": "Leave this page?",
           "body": "You changed decisions that are not saved yet.",
@@ -13132,18 +13164,19 @@
             "few": "and {n} more lessons",
             "other": "and {n} more lessons"
           },
+          "zone": "Times are in the teacher's time ({city})",
           "saving": "Saving closes these days and changes no lesson. The office then decides for each lesson.",
           "deleting": "Deleting changes no lesson.",
           "failed": "The lessons in these days could not be counted. Saving changes no lesson."
         },
         "saved": {
-          "title": "Days off saved",
+          "title": "Time off saved",
           "body": "These days are closed and no lesson changed.",
           "open": "Decide for each lesson"
         },
         "edit": "Edit time off",
         "zoneHint": "Days are in the teacher's time ({city})",
-        "inLeave": "On leave"
+        "inLeave": "Time off"
       }
     },
     "phone": {

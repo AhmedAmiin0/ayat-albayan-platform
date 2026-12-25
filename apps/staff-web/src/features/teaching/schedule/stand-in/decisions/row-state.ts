@@ -1,5 +1,5 @@
 import type { LeaveDecision } from '@ab/client-core';
-import type { CoverRow, LeaveChoice } from '@ab/shared';
+import { LEAVE_CHOICES, type CoverRow, type LeaveChoice } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import type { RowsContext, RowState, StandInPerson } from './decisions.types';
 
@@ -25,8 +25,16 @@ const DECISIONS: Readonly<
   keep: ({ lesson }, { timeOffId }) => ({ choice: 'keep', input: { lesson, timeOffId } }),
 };
 
-const firstChoice = ({ proposed, asked_time }: CoverRow): LeaveChoice =>
-  proposed !== null && asked_time === null ? 'stand_in' : 'move';
+const AFTER_START: ReadonlySet<LeaveChoice> = new Set(['cancel', 'keep']);
+
+/** Once its hour has come only a cancel and «as usual» are left (docs/81 §5.8). */
+export const choicesOf = ({ started }: CoverRow): readonly LeaveChoice[] =>
+  started ? LEAVE_CHOICES.filter((choice) => AFTER_START.has(choice)) : LEAVE_CHOICES;
+
+const firstChoice = ({ started, proposed, asked_time }: CoverRow): LeaveChoice | null => {
+  if (started) return null;
+  return proposed !== null && asked_time === null ? 'stand_in' : 'move';
+};
 
 /** Each lesson with its choice, a proposal chosen but never sent by itself (docs/81 §5.3). */
 export const rowStates = (
@@ -35,8 +43,9 @@ export const rowStates = (
 ): RowState[] =>
   rows.map((row) => {
     const draft = drafts[row.lesson.id];
-    const choice = draft?.choice ?? firstChoice(row);
+    // A choice made before the hour may not be there any more.
+    const choice = choicesOf(row).find((c) => c === draft?.choice) ?? firstChoice(row);
     const person = draft?.person ?? row.proposed;
-    const decision = DECISIONS[choice](row, { person, timeOffId });
+    const decision = choice && DECISIONS[choice](row, { person, timeOffId });
     return { row, choice, person, decision, touched: draft !== undefined };
   });

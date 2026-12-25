@@ -125,7 +125,7 @@ describe('saving the decisions, one after the other (docs/81 §5.3)', () => {
     mockApi.answer('GET', LIST, cover(MARYAM));
     await save();
     const row = await rowOf(MARYAM);
-    expect((await within(row).findByRole('alert')).textContent).toContain(t.common.error);
+    expect((await within(row).findByRole('alert')).textContent).toContain(W.unsure);
     mockApi.answer('POST', pathOf(MARYAM, 'reschedule'), MARYAM.lesson);
     mockApi.answer('GET', LIST, cover());
     await waitFor(() => expect(saveButton()).toHaveProperty('disabled', false));

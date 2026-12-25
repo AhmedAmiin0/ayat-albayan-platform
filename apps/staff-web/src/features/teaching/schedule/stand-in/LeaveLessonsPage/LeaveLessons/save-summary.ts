@@ -1,9 +1,10 @@
-import type { RowState } from '@/features/teaching/schedule/stand-in/decisions';
+import type { CoverRow } from '@ab/shared';
 import { rowNames } from '@/features/teaching/schedule/stand-in/decisions';
-import type { RowOutcomes, SaveSummary, Unsaved } from './LeaveLessons.types';
+import type { RowOutcome, RowOutcomes, SaveSummary, Unsaved } from './LeaveLessons.types';
+import { isUnsaved } from './row-outcome';
 
 interface SummaryInput {
-  sent: readonly RowState[];
+  sent: readonly CoverRow[];
   outcomes: RowOutcomes;
   /** The lessons still on the page. */
   shown: ReadonlySet<string>;
@@ -11,17 +12,23 @@ interface SummaryInput {
 }
 
 /**
- * After a save: how many were done, and the refused ones that somebody else decided since. Null
- * when there is neither: the refused rows on the page speak for themselves.
+ * After a save: how many were done, the others that left the page since with their reason, and how
+ * many are still on it: on a phone their reasons may be out of sight.
  */
-export function saveSummary({ sent, outcomes, shown, clock }: SummaryInput): SaveSummary | null {
-  const outcomeOf = ({ row }: RowState) => outcomes[row.lesson.id];
-  const gone = sent.flatMap((s): Unsaved[] => {
-    const outcome = outcomeOf(s);
-    const lessonId = s.row.lesson.id;
-    if (outcome?.state !== 'failed' || shown.has(lessonId)) return [];
-    return [{ lessonId, reason: outcome.reason, ...rowNames(s.row, clock) }];
+export function saveSummary({ sent, outcomes, shown, clock }: SummaryInput): SaveSummary {
+  const count = (rows: readonly CoverRow[], state: RowOutcome['state']) =>
+    rows.filter(({ lesson }) => outcomes[lesson.id]?.state === state).length;
+  const here = sent.filter(({ lesson }) => shown.has(lesson.id));
+  const gone = sent.flatMap((row): Unsaved[] => {
+    const lessonId = row.lesson.id;
+    const outcome = outcomes[lessonId];
+    if (shown.has(lessonId) || !isUnsaved(outcome)) return [];
+    return [{ lessonId, ...outcome, ...rowNames(row, clock) }];
   });
-  const saved = sent.filter((s) => outcomeOf(s)?.state === 'saved').length;
-  return saved + gone.length === 0 ? null : { saved, gone };
+  return {
+    saved: count(sent, 'saved'),
+    gone,
+    refused: count(here, 'failed'),
+    unsure: count(here, 'unsure'),
+  };
 }

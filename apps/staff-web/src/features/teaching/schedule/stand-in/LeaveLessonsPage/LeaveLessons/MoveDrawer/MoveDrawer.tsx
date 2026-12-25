@@ -12,7 +12,13 @@ export function MoveDrawer(props: MoveDrawerProps) {
       {v.answering ? (
         <ProposalBox lesson={v.lesson} onDone={props.onDone} onPickOther={v.openSheet} />
       ) : (
-        <RescheduleForm lesson={v.lesson} near={v.near} onBack={v.onBack} onDone={props.onDone} />
+        <RescheduleForm
+          lesson={v.lesson}
+          near={v.near}
+          fromLeave={v.fromLeave}
+          onBack={v.onBack}
+          onDone={props.onDone}
+        />
       )}
     </Drawer>
   );

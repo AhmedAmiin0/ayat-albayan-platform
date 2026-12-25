@@ -3,8 +3,12 @@ import { type ChangeEvent, useId, useState } from 'react';
 import { teacherOptionsQuery } from '@/features/people/students';
 import type { ByNameProps } from './ByName.types';
 
-export function useByName({ onPick }: ByNameProps) {
-  const names = useQuery(teacherOptionsQuery);
+export function useByName({ row, onPick }: ByNameProps) {
+  // The teacher of the lesson is the one who is away.
+  const names = useQuery({
+    ...teacherOptionsQuery,
+    select: (all) => all.filter(({ id }) => id !== row.lesson.teacher.id),
+  });
   const [id, setId] = useState('');
   const chosen = names.data?.find((teacher) => teacher.id === id);
   return {
