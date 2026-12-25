@@ -57,18 +57,28 @@ export function withOpenPackage(
   return { students };
 }
 
-/** When the family's list in use was read. */
-export const familyReadAt = (client: QueryClient, phone: string): number =>
-  client.getQueryState(salesKeys.family(phone))?.dataUpdatedAt ?? 0;
+/** When the newest list of any chat was read: two chats of one family list the same package. */
+export const familiesReadAt = (client: QueryClient): number =>
+  Math.max(
+    0,
+    ...client
+      .getQueryCache()
+      .findAll({ queryKey: salesKeys.families })
+      .map(({ state }) => state.dataUpdatedAt),
+  );
 
 /** Whether the list in use was read after the chat's last save: every save makes it old. */
 export const familyReadSince = (client: QueryClient, phone: string): boolean =>
   client.getQueryState(salesKeys.family(phone))?.isInvalidated === false;
 
 export function refreshFamily(client: QueryClient, phone: string): void {
+  // Of every chat: the other number of the family has a list of its own.
+  const lists = { queryKey: salesKeys.families };
   void client.invalidateQueries({ queryKey: pathKey('/threads') });
-  // Also with no screen open: a read begun before the booking would answer the old sums later.
-  void client.invalidateQueries({ queryKey: salesKeys.family(phone), refetchType: 'all' });
+  // A read begun before the booking would answer the old sums later.
+  void client.cancelQueries(lists);
+  void client.invalidateQueries(lists);
+  void client.refetchQueries({ queryKey: salesKeys.family(phone), type: 'inactive' });
   // The student pages stay mounted under the form and show its package.
   void client.invalidateQueries({ queryKey: pathKey('/sales/students') });
 }

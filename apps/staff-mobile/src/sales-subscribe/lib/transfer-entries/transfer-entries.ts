@@ -7,7 +7,6 @@ import type {
   TransferEntries,
   TransferEntry,
   TransferSave,
-  TransferTry,
 } from './transfer-entries.types';
 
 type Start = Pick<TransferEntry, 'sub' | 'clientRequestId'>;
@@ -57,10 +56,28 @@ export function leftEntry(
   return { ...at, booked: told ? undefined : { ...at.booked, seen: true } };
 }
 
+const sentOf = (saves: readonly TransferSave[], ended: TransferSave['status']) =>
+  saves.flatMap(({ status, variables }) => (status === ended && variables ? variables.entry : []));
+
+type WithId = Pick<TransferEntry, 'clientRequestId'>;
+
+const hasId = (all: readonly WithId[], at: WithId | undefined): boolean =>
+  all.some(({ clientRequestId }) => clientRequestId === at?.clientRequestId);
+
+/** The entry with the id of the package's last save without an answer. */
+function repeating(
+  at: TransferEntry | undefined,
+  lost: readonly TransferEntry[],
+): TransferEntry | undefined {
+  const last = lost.findLast(({ sub }) => sub.id === at?.sub.id);
+  return at && last ? { ...at, clientRequestId: last.clientRequestId } : at;
+}
+
 /**
- * This screen's entries over what the chat has sent: a save outlives the screen it was made on, and
- * without it the old rest would be offered under a new id. A booking that was in the list already
- * when this screen was opened is over.
+ * This screen's entries over what was sent for the family: a save outlives the screen it was made
+ * on, and without it the old rest would be offered under a new id. An entry that was never sent
+ * takes the id of a save without an answer, which may be booked. A booking that was in the list
+ * already when this screen was opened is over.
  */
 export function withSent(
   mine: TransferEntries,
@@ -68,16 +85,14 @@ export function withSent(
 ): TransferEntries {
   const answers = saves.flatMap(({ data }) => data ?? []);
   const sent = saves.flatMap(({ variables }) => variables?.entry ?? []);
+  const lost = sentOf(saves, 'error').filter((entry) => !hasId(answers, entry));
   const now = (entry: TransferEntry | undefined) => {
-    const at = answers.reduce(bookedEntry, entry);
+    const at = answers.reduce(bookedEntry, hasId(sent, entry) ? entry : repeating(entry, lost));
     return at?.booked && inList(at.booked, openedWith) ? undefined : at;
   };
   const all = { ...Object.fromEntries(sent.map((entry) => [entry.sub.id, entry])), ...mine };
   return Object.fromEntries(Object.entries(all).map(([id, entry]) => [id, now(entry)]));
 }
-
-const sentOf = (saves: readonly TransferTry[], ended: TransferTry['status']) =>
-  saves.flatMap(({ status, variables }) => (status === ended && variables ? variables.entry : []));
 
 /**
  * The ids without an answer that the list has counted: its paid sum is another than one of their
@@ -85,7 +100,7 @@ const sentOf = (saves: readonly TransferTry[], ended: TransferTry['status']) =>
  * booked one.
  */
 export function countedIds(
-  saves: readonly TransferTry[],
+  saves: readonly TransferSave[],
   list: readonly SalesMoneySubscriptionView[],
 ): string[] {
   const onTheWay = sentOf(saves, 'pending').map((entry) => entry.clientRequestId);

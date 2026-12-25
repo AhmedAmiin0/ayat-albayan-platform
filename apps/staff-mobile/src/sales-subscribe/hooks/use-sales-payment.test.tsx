@@ -26,7 +26,7 @@ const sentAs = (clientRequestId: string) => {
     attachments: [],
   };
   const entry = { sub, draft: draftFor(sub), clientRequestId };
-  return { ...sent, paidAt: '2026-10-12T09:00:00.000Z', entry };
+  return { ...sent, paidAt: '2026-10-12T09:00:00.000Z', entry, phone: PHONE };
 };
 
 /** Two open screens of one chat: the package is only looked at `here`, and paid for `there`. */
@@ -35,8 +35,7 @@ async function twoScreens() {
   const wrapper = queryWrapper(createTestQueryClient());
   const screenWith = (clientRequestId: string) =>
     renderHook(
-      (id: string) =>
-        useSalesPayment({ sub, phone: PHONE, bind: {}, clientRequestId: id, onBooked: jest.fn() }),
+      (id: string) => useSalesPayment({ sub, bind: {}, clientRequestId: id, onBooked: jest.fn() }),
       { initialProps: clientRequestId, wrapper },
     );
   const here = await screenWith(HERE);

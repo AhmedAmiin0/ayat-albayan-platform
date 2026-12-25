@@ -9,18 +9,17 @@ import {
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { useAttachmentPaths } from '@/payments/receipts/attachments';
-import { familyReadAt, refreshFamily } from '@/sales-subscribe/lib/family';
+import { familiesReadAt, refreshFamily } from '@/sales-subscribe/lib/family';
 import type { BookedAnswer, SentTransfer } from '@/sales-subscribe/lib/transfer-entries';
 import { uploadSalesReceipt } from './upload-sales-receipt';
 
 const payments = salesPaymentCalls(call);
-const savesKey = (phone: string) => ['sales', 'payments', 'create', phone];
+const SAVES = ['sales', 'payments', 'create'];
 
 type Save = MutationState<BookedAnswer, Error, SentTransfer>;
 
-/** Every save of the chat the app still knows, the latest last, whichever screen sent it. */
-export const useTransferSaves = (phone: string) =>
-  useMutationState<Save>({ filters: { mutationKey: savesKey(phone) } });
+/** Every save the app still knows, the latest last, whichever screen and chat sent it. */
+export const useTransferSaves = () => useMutationState<Save>({ filters: { mutationKey: SAVES } });
 
 const onTheWay =
   (subscriptionId: string) =>
@@ -29,7 +28,6 @@ const onTheWay =
 
 interface SalesPaymentOptions {
   sub: SalesMoneySubscriptionView;
-  phone: string;
   /** The chat's phone for a child not hers (sales.renew_any); none for hers. */
   bind: { phone?: string };
   /** The entry's id: a save and its refusal are found by it. */
@@ -40,12 +38,13 @@ interface SalesPaymentOptions {
 
 /** R-ASST-04: each photo uploads once; the API sets the bank method. */
 export function useSalesPayment(options: SalesPaymentOptions) {
-  const { sub, phone, bind, clientRequestId, onBooked } = options;
+  const { sub, bind, clientRequestId, onBooked } = options;
   const client = useQueryClient();
   const attachmentPaths = useAttachmentPaths((id, receipt) =>
     uploadSalesReceipt(id, receipt, bind),
   );
-  const mutationKey = [...savesKey(phone), sub.id];
+  // By the package alone: a family with two numbers has two chats, and both list it.
+  const mutationKey = [...SAVES, sub.id];
   const { mutate } = useMutation({
     mutationKey,
     gcTime: REMEMBERED_MS,
@@ -67,20 +66,20 @@ export function useSalesPayment(options: SalesPaymentOptions) {
         booking: {
           payment,
           earlier: bookedOtherwise(input, payment),
-          listReadAt: familyReadAt(client, phone),
+          listReadAt: familiesReadAt(client),
           seen: false,
         },
       };
     },
     onSuccess: (answer, input) => onBooked(input.subscriptionId, answer),
-    onSettled: () => refreshFamily(client, phone),
+    onSettled: (_answer, _error, { phone }) => refreshFamily(client, phone),
   });
   const send = (input: SentTransfer) => {
     // Asked at the press itself: a second press before the redraw finds the first one.
     if (client.isMutating({ mutationKey }) === 0) mutate(input);
   };
   // Read by the entry's id: what `useMutation` knows of a save goes with the form that sent it.
-  const saves = useTransferSaves(phone);
+  const saves = useTransferSaves();
   const last = saves.findLast((save) => save.variables?.entry.clientRequestId === clientRequestId);
   return {
     send,

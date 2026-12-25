@@ -1,9 +1,9 @@
 import { requestIdFor } from '@ab/client-core';
-import type { SalesMoneySubscriptionView } from '@ab/shared';
+import type { SalesFamilyView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { requestId } from '@/core/lib/http/request-id';
-import { familyReadSince } from '@/sales-subscribe/lib/family';
+import { familyReadSince, openPackages } from '@/sales-subscribe/lib/family';
 import {
   bookedEntry,
   changedEntry,
@@ -21,27 +21,46 @@ import { useTransferSaves } from './use-sales-payment';
 
 type NextEntry = (at: TransferEntry | undefined) => TransferEntry | undefined;
 
-interface OwedList {
-  readAt: number;
-  open: readonly SalesMoneySubscriptionView[];
+interface ChatFamily {
+  phone: string;
+  data: SalesFamilyView | undefined;
+  dataUpdatedAt: number;
 }
 
-/** The chat's saves without those that were booked and counted before this screen was opened. */
-function useOpenSaves(phone: string, open: OwedList['open']) {
-  const client = useQueryClient();
-  const saves = useTransferSaves(phone);
-  const [counted] = useState(() => countedIds(saves, familyReadSince(client, phone) ? open : []));
-  return saves.filter(
-    ({ variables }) => !variables || !counted.includes(variables.entry.clientRequestId),
+/** The saves of this chat, and what the family's other chat sent for the same children. */
+function useFamilySaves({ phone, data }: ChatFamily) {
+  const listed = data?.students.map(({ id }) => id) ?? [];
+  return useTransferSaves().filter(
+    ({ variables }) =>
+      variables && (variables.phone === phone || listed.includes(variables.entry.sub.student.id)),
   );
 }
 
+/** What was sent for the family, without what was booked and counted before this screen opened. */
+function useSent(family: ChatFamily) {
+  const client = useQueryClient();
+  const saves = useFamilySaves(family);
+  const open = () => ({
+    openedWith: family.dataUpdatedAt,
+    counted: countedIds(
+      saves,
+      familyReadSince(client, family.phone) ? openPackages(family.data) : [],
+    ),
+  });
+  const [{ openedWith, counted }, setOpened] = useState(open);
+  // A chat opened for the first time has no list yet: it opens with the first one that comes.
+  if (openedWith === 0 && family.dataUpdatedAt > 0) setOpened(open());
+  return {
+    saves: saves.filter((save) => !counted.includes(save.variables?.entry.clientRequestId ?? '')),
+    openedWith,
+  };
+}
+
 /** What is entered for each package, kept while another one is on the screen. */
-export function useTransferEntries(phone: string, list: OwedList) {
+export function useTransferEntries(family: ChatFamily) {
   const [firstId] = useState(() => requestIdFor(requestId));
-  const [openedWith] = useState(list.readAt);
   const [mine, setMine] = useState<TransferEntries>({});
-  const sent = { saves: useOpenSaves(phone, list.open), openedWith };
+  const sent = useSent(family);
   const entries = withSent(mine, sent);
   const put = (id: string, next: NextEntry) =>
     setMine((all) => {

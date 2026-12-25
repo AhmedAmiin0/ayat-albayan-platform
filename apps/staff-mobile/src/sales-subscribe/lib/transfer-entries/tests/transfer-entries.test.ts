@@ -1,4 +1,4 @@
-import { openSub, salesPayment } from '@/sales-subscribe/testing/fixtures';
+import { openSub, PHONE, salesPayment } from '@/sales-subscribe/testing/fixtures';
 import {
   besides,
   bookedEntry,
@@ -7,7 +7,7 @@ import {
   heldSubs,
   leftEntry,
   withSent,
-} from './transfer-entries';
+} from '@/sales-subscribe/lib/transfer-entries';
 import { draftFor } from '@/sales-subscribe/lib/transfer-form';
 
 const sub = openSub();
@@ -88,13 +88,19 @@ const input = {
   paidAt: '',
   note: null,
   attachments: [],
+  phone: PHONE,
 };
-const onItsWay = { data: undefined, variables: { ...input, entry: noted } };
-const answered = { ...onItsWay, data: answer };
+const onItsWay = {
+  data: undefined,
+  status: 'pending' as const,
+  variables: { ...input, entry: noted },
+};
+const answered = { ...onItsWay, data: answer, status: 'success' as const };
 
 test('sent by a screen that is closed: its entry, and its booking once it is answered', () => {
   const lost = {
     ...onItsWay,
+    status: 'error' as const,
     variables: { ...input, entry: { ...noted, clientRequestId: 'lost' } },
   };
   expect(withSent({}, { saves: [lost, onItsWay], openedWith: 7 })).toEqual({ [sub.id]: noted });

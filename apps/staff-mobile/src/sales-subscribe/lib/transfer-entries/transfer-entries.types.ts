@@ -38,15 +38,14 @@ export interface BookedAnswer {
 export interface SentTransfer extends TransferInput {
   /** What the transfer was made from: a screen opened later has only this of it. */
   entry: TransferEntry;
+  /** The chat it was sent from. */
+  phone: string;
 }
 
-/** A save of the chat, on its way or answered. */
+/** A save, on its way or answered. */
 export interface TransferSave {
   data: BookedAnswer | undefined;
   variables: SentTransfer | undefined;
-}
-
-/** The same with how it ended. */
-export interface TransferTry extends TransferSave {
+  /** How it ended. */
   status: 'idle' | 'pending' | 'error' | 'success';
 }

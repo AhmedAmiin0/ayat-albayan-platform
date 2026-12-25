@@ -24,7 +24,7 @@ const problemOf = (pay: Sending, { gone, read }: TransferFormProps, unread: bool
   (unread ? UNREAD[read] : undefined);
 
 export function useTransferForm(props: TransferFormProps) {
-  const { sub, bind, entry, gone, read, clientRequestId, onChange } = props;
+  const { sub, phone, bind, entry, gone, read, clientRequestId, onChange } = props;
   const now = useNow();
   const pay = useSalesPayment(props);
   const { unread, reading } = waitsFor(read, pay.known);
@@ -35,7 +35,7 @@ export function useTransferForm(props: TransferFormProps) {
     onChange((d) => d);
     setTried(true);
     if (check.input) {
-      pay.send({ ...check.input, entry: { sub, draft, clientRequestId } });
+      pay.send({ ...check.input, entry: { sub, draft, clientRequestId }, phone });
     }
   };
   return {

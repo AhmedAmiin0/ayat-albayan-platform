@@ -15,7 +15,7 @@ interface FamilyList {
 /** The package on the screen, with what was entered for it; `first`: the one the screen is for. */
 export function useOwedPackage(family: FamilyList, first: string | undefined) {
   const open = openPackages(family.data);
-  const entries = useTransferEntries(family.phone, { readAt: family.dataUpdatedAt, open });
+  const entries = useTransferEntries(family);
   const [picked, setPicked] = useState<string>();
   const wanted = picked ?? first;
   const packages = heldSubs(entries.all, wanted).reduce(withHeld, open);
