@@ -1,7 +1,7 @@
 import {
   courseMoveErrorCode,
   type CourseMoveKind,
-  type CourseRef as SubRef,
+  type CourseMoveRef,
 } from '@ab/client-core';
 import { useState, type ReactNode } from 'react';
 import { Modal, ScrollView } from 'react-native';
@@ -14,7 +14,8 @@ import { SheetLines } from './SheetLines';
 import { TeacherStep, type TeacherPick } from './TeacherStep';
 
 interface CourseMoveSheetProps {
-  sub: SubRef;
+  /** Without a `subscriptionId`: the student's current package. */
+  sub: CourseMoveRef;
   kind: CourseMoveKind;
   onClose: () => void;
   /** Saved: the sheet closes and the file says so. */
@@ -35,8 +36,9 @@ export function CourseMoveSheet({ sub, kind, onClose, onDone }: CourseMoveSheetP
   const step = (): ReactNode => {
     if (view.isError) return <ErrorLine message={c.errors[courseMoveErrorCode(view.error)]} />;
     if (!view.data) return <SheetLines lines={[t.common.loading]} />;
-    const currentId = view.data.course.teacherId;
-    return <TeacherStep studentId={sub.studentId} currentId={currentId} onPick={setTeacher} />;
+    const { course, girl_list: made } = view.data;
+    const from = { studentId: sub.studentId, currentId: course.teacherId, made };
+    return <TeacherStep {...from} onPick={setTeacher} />;
   };
   const picked = { teacherId: teacher?.teacherId, review: teacher?.keep, lines: teacher?.lines };
   const target = { calls, title, override: admin, ...picked };

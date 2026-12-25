@@ -11,7 +11,7 @@ import { teacherMoveTarget } from './move-target';
 import { TeacherMove } from './TeacherMove';
 import { TeacherPickStep, type TeacherDraft } from './TeacherPickStep';
 
-type StepsProps = Omit<MoveDialogProps, 'onClose' | 'subscriptionId'> & {
+type StepsProps = Omit<ChangeTeacherDialogProps, 'onClose' | 'subscriptionId'> & {
   view: ProfileCourseView;
   teachers: BookingTeacherOption[];
 };
@@ -56,6 +56,11 @@ function TeacherSteps({ studentId, mode, view, teachers, onDone }: StepsProps) {
   );
 }
 
+/** Without a package id (the students' list knows none) the route takes the current package. */
+export type ChangeTeacherDialogProps = Omit<MoveDialogProps, 'subscriptionId'> & {
+  subscriptionId?: string | undefined;
+};
+
 /** Remaining lessons move from the next lesson by default; the clash check is the new teacher's. */
 export function ChangeTeacherDialog({
   studentId,
@@ -63,7 +68,7 @@ export function ChangeTeacherDialog({
   mode,
   onClose,
   onDone,
-}: MoveDialogProps) {
+}: ChangeTeacherDialogProps) {
   const view = useQuery(profileCourseQuery({ studentId, subscriptionId, kind: 'teacher' }));
   const teachers = useQuery(courseTeachersQuery(studentId));
   const error = view.error ?? teachers.error;

@@ -58,11 +58,14 @@ export class ProfileCourse {
     const subscriptionId = picked ?? (await this.repo.currentSubscription(studentId));
     await this.ownedBy(studentId, subscriptionId);
     await this.course.owned(subscriptionId, actorOf(user));
-    const view = await this.views.view(subscriptionId);
+    const [view, girl_list] = await Promise.all([
+      this.views.view(subscriptionId),
+      this.course.girlList(studentId),
+    ]);
     const course = await this.queries.course(subscriptionId);
     const upcoming = await this.repo.upcoming(course.map((r) => r.rule_id));
     const nextLesson = changeEffectiveFrom(upcoming, { tz: view.course.tz, now: new Date() });
-    return asResponse(profileCourseViewSchema, { ...view, nextLesson });
+    return asResponse(profileCourseViewSchema, { ...view, nextLesson, girl_list });
   }
 
   /** 403 not_your_student before anything of another assistant's student is read (actorOf). */
@@ -96,7 +99,7 @@ export class ProfileCourse {
 
   private async guarded<T>(move: Move, run: (actor: ChangeActor) => Promise<T>): Promise<T> {
     await this.ownedBy(move.studentId, move.body.subscriptionId);
-    if (move.body.teacherId !== undefined) await this.assertTeacher(move.body);
+    if (move.body.teacherId !== undefined) await this.assertTeacher(move);
     return run(actorOf(move.user));
   }
 
@@ -107,14 +110,18 @@ export class ProfileCourse {
   }
 
   /**
-   * 404 teacher_not_found, 409 teacher_inactive, 400 same_teacher (the course's teacher already).
+   * 404 teacher_not_found, 409 teacher_inactive, 400 same_teacher (the course's teacher already),
+   * 409 gender_rule: a replay answers before the course asks it, but the file still gets the
+   * teacher. 403 comes first: the rule's answer tells that she is a girl.
    */
-  private async assertTeacher(body: CourseMove): Promise<void> {
+  private async assertTeacher({ studentId, body, user }: Move): Promise<void> {
+    await this.assertStudent(studentId, user);
     const teacher = body.teacherId ? await this.repo.teacher(body.teacherId) : null;
     if (!teacher) throw notFound('teacher_not_found');
     if (teacher.status !== 'active') throw conflict('teacher_inactive');
     const rules = await this.queries.rules(body.subscriptionId);
     const current = rules.find((r) => r.status === 'active')?.teacher_id;
     if (current === teacher.id) throw badRequest('same_teacher');
+    await this.course.assertTeacher(teacher.id, studentId);
   }
 }

@@ -43,6 +43,7 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'contact.merged': fanOut('contact.merged', listeners),
   'contact.import_finished': fanOut('contact.import_finished', listeners),
   'app.min_build_raised': fanOut('app.min_build_raised', listeners),
+  'gender_rule.changed': fanOut('gender_rule.changed', listeners),
 });
 
 export function eventHandlerMap(

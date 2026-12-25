@@ -4,11 +4,12 @@ import { backWithin } from '@/core/nav/back-within';
 import { useState } from 'react';
 import { useTabOpen } from '@/core/auth/use-tab-open';
 import { ScrollView, View } from 'react-native';
-import { t, BackButton, Button, ScreenHeader, locale } from '@ab/mobile-kit';
+import { t, BackButton, ScreenHeader, locale } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { BookedPanel } from '@/booking/shared/BookedPanel';
 import { bookFailure } from '@/booking/shared/booking-errors';
+import { KeepTeacher } from '@/booking/shared/KeepTeacher';
 import { InvoiceStep } from '@/booking/invoice/InvoiceStep';
 import { makeupDraft, type MakeupDraft, type MakeupSource } from './makeup-draft';
 import { MakeupConfirm } from './MakeupConfirm';
@@ -67,12 +68,10 @@ export function MakeupWizard({ source }: { source: MakeupSource }) {
           />
         ) : step === 'teacher' ? (
           <View style={{ gap: 12 }}>
-            <Button
-              label={t.booking.mobile.keepTeacher.replace('{teacher}', draft.teacher.name)}
-              onPress={onward}
-            />
+            <KeepTeacher studentId={source.studentId} teacher={draft.teacher} onKeep={onward} />
             <TeacherStep
               {...filter}
+              students={[{ id: source.studentId }]}
               onFilter={(f) => setFilter((old) => ({ ...old, ...f }))}
               onPick={(teacher) => {
                 patch({

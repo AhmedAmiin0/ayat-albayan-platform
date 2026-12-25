@@ -61,6 +61,7 @@ export {
   type CourseKey,
   type CourseKeys,
   courseKeys,
+  type CourseMoveRef,
   type CourseRef,
   type PauseKeys,
   pauseKeys,

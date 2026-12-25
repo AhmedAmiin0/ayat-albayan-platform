@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 // Test-only fakes for FamilyInvoices (R-PAY-03): the real BookingInvoices over its own fakes.
 import { vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
@@ -13,7 +14,11 @@ export function familySetup() {
   const files = invoiceSetup();
   const repo = { storedFamilies: vi.fn().mockResolvedValue([]), insert: vi.fn() };
   const queries = fakeQueries();
-  const parties = new BookingParties(queries as unknown as BookingRepo, readerOf(BookingSettings));
+  const parties = new BookingParties(
+    queries as unknown as BookingRepo,
+    readerOf(BookingSettings),
+    aFit(),
+  );
   const families = new FamilyInvoices(
     files.invoices,
     repo as unknown as FamilyInvoicesRepo,

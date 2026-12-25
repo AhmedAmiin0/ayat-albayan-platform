@@ -256,6 +256,7 @@ GET /sales/teachers/:id/overview access=self.sales_academy guards=- code=- Sales
 GET /saved-replies access=inbox.read guards=RepliesUserGuard code=- SavedRepliesController.all
 GET /script-relay/api/v1/me access=public guards=RelayLimit code=- RelayController.me
 GET /settings access=settings.read guards=- code=- SettingsController.get
+GET /settings/gender-rule access=settings.read guards=- code=- GenderRuleController.view
 GET /settings/integrations access=settings.read guards=- code=- IntegrationConfigController.list
 GET /settings/integrations/storage-backup access=settings.write guards=- code=- BackupStatusController.view
 GET /settings/public access=public guards=- code=- PublicConfigController.get
@@ -688,6 +689,7 @@ PUT /reports/:id/draft access=reports.write guards=- code=- ReportsController.dr
 PUT /reports/:id/v2/draft access=reports.write guards=- code=- ReportV2Controller.draft
 PUT /sales/booking/course/draft access=self.sales_money guards=- code=- SalesCourseController.draft
 PUT /sales/students/:id/channel/seat access=self.sales guards=- code=- SalesChannelController.takeSeat
+PUT /settings/gender-rule access=settings.read guards=- code=- GenderRuleController.save
 PUT /settings/integrations access=settings.write guards=- code=- IntegrationConfigController.put
 PUT /settings/integrations/secrets/:key access=settings.write guards=- code=- IntegrationConfigController.putSecret
 PUT /students/:studentId/price-plan access=pricing.manage guards=- code=- PriceListsController.changePlan

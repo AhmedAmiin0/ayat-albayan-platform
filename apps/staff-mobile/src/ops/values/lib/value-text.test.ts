@@ -1,4 +1,11 @@
-import { EDITABLE_VALUE_KEYS, OWNED_VALUE_GROUPS, type SettingKey } from '@ab/settings';
+import {
+  EDITABLE_VALUE_KEYS,
+  OWN_EDITOR_KEYS,
+  OWNED_VALUE_GROUPS,
+  VALUE_GROUP_IDS,
+  VALUE_GROUPS,
+  type SettingKey,
+} from '@ab/settings';
 import { t } from '@ab/mobile-kit';
 import { GROUP_IDS, groupKeys, groupLabel } from './value-groups';
 import { boundsOf, hintOf, impactOf, labelOf, optionLabel, textAt, valueText } from './value-text';
@@ -61,4 +68,13 @@ test('groups: every chip has a name and keys; owned groups come last', () => {
     'crm_connections',
   ]);
   expect(groupLabel('teacher_chat')).toBe(t.mobileValues.groups.teacher_chat);
+});
+
+test('who teaches the girls has no chip: it is the first row of its own group (R-OPEN-03)', () => {
+  expect(GROUP_IDS).not.toContain('gender_rule');
+  expect(GROUP_IDS.map(groupLabel)).not.toContain(t.genderRule.name);
+  expect(groupKeys('schedule')).toEqual(['gender_rule', ...VALUE_GROUPS.schedule]);
+  const listed = VALUE_GROUP_IDS.flatMap(groupKeys);
+  expect(listed).toEqual([...OWN_EDITOR_KEYS, ...EDITABLE_VALUE_KEYS]);
+  expect(listed).toHaveLength(75);
 });

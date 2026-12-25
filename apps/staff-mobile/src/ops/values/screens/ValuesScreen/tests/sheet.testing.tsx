@@ -4,6 +4,7 @@ import { renderWithQuery } from '@/test/query';
 import { settings } from '@/ops/shared/fixtures';
 import { groupLabel } from '@/ops/values/lib/value-groups';
 import { labelOf } from '@/ops/values/lib/value-text';
+import { aRule } from '@/ops/values/testing/gender-rule.builder';
 import { meta, WRITER } from '@/ops/values/testing/values-fixtures';
 import { ValuesScreen } from '@/ops/values/screens/ValuesScreen/ValuesScreen';
 
@@ -14,6 +15,7 @@ export function serveValues(api: MockCall) {
   const reads: Record<string, unknown> = {
     '/auth/me': { role: 'admin', permissions: WRITER },
     '/config/meta': meta,
+    '/settings/gender-rule': aRule(),
   };
   api.onRead(({ path: p }) => Promise.resolve(reads[p] ?? stored));
   api.onWrite(() => stored);

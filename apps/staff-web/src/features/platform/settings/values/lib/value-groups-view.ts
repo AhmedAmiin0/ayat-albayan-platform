@@ -1,7 +1,7 @@
 import {
   OWNED_VALUE_GROUPS,
   VALUE_GROUP_IDS,
-  VALUE_GROUPS,
+  valueGroupKeys,
   type OwnedValueGroupId,
   type SettingKey,
   type ValueGroupId,
@@ -63,7 +63,7 @@ const isOwnedRows = (id: ValuesGroupId): id is keyof typeof OWNED_VALUE_GROUPS =
 export function groupKeys(id: ValuesGroupId): readonly SettingKey[] {
   if (id === 'custom' || id === 'google') return [];
   if (isOwnedRows(id)) return OWNED_VALUE_GROUPS[id];
-  return VALUE_GROUPS[id];
+  return valueGroupKeys(id);
 }
 
 const CRM_PAGE = { to: '/admin/settings/crm-sections', label: t.crmSections.title };

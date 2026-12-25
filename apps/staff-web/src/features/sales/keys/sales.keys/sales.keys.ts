@@ -35,7 +35,7 @@ export const salesKeys: SalesKeys = {
 export const salesSubscriptionKeys: SalesSubscriptionKeys = {
   all: subscriptions,
   list: (kind) => [...subscriptions, kind],
-  teachers: () => [...subscriptions, 'teachers'],
+  teachers: (studentId) => [...subscriptions, 'teachers', studentId],
   history: (id) => [...subscriptions, 'history', id],
 };
 

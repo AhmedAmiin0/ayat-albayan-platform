@@ -26,6 +26,8 @@ const CODES = [
   // Correcting a completed lesson the auto-held job did not close.
   'not_auto_held',
   'earning_paid',
+  // A substitute man for a girl (R-OPEN).
+  'gender_rule',
   ...TIME_EDIT_ERRORS,
 ];
 

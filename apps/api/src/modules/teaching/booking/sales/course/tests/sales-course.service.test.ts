@@ -7,6 +7,7 @@ import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-dr
 import { SalesCourse } from '@/modules/teaching/booking/sales/course/sales-course.service';
 import { CourseViews } from '@/modules/teaching/booking/sales/course/sales-course.view';
 import type { StartBack } from '@/modules/finance/subscriptions';
+import { aManForAGirl, REFUSED } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 
 /** No payment link held and no draft. */
 const noDrafts = { held: async () => false, get: async () => null };
@@ -39,7 +40,8 @@ function setup(sub: CourseSubscription | null = SUB, rules: CourseRule[] = []) {
   const start = { back: vi.fn().mockResolvedValue({}) };
   const repo = queries as unknown as SalesCourseRepo;
   const drafts = noDrafts as unknown as CourseDraftRepo;
-  const course = new SalesCourse(repo, drafts, start as unknown as StartBack);
+  const fit = aManForAGirl(BODY.teacherId, [S1]);
+  const course = new SalesCourse(repo, drafts, start as unknown as StartBack, fit);
   return { queries, course, start, views: new CourseViews(repo, drafts) };
 }
 
@@ -108,6 +110,16 @@ describe('SalesCourse.options — the course guard (R-ASST-01, R-ASST-04)', () =
     expect(await course.isReplay(bookingRequestSchema.parse(BODY))).toBe(false);
     queries.requested.mockResolvedValue(true);
     expect(await course.isReplay(bookingRequestSchema.parse({ ...BODY, clientRequestId: 'e0000000-0000-4000-8000-00000000000e' }))).toBe(true);
+  });
+});
+
+describe('SalesCourse.assertTeacher (R-OPEN)', () => {
+  it('refuses a man for a girl and lets another teacher through', async () => {
+    const { course } = setup();
+    const req = bookingRequestSchema.parse(BODY);
+    await expect(course.assertTeacher(req)).rejects.toMatchObject(REFUSED);
+    const other = { ...req, teacherId: 'a0000000-0000-4000-8000-000000000002' };
+    await expect(course.assertTeacher(other)).resolves.toBeUndefined();
   });
 });
 

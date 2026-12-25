@@ -1,21 +1,48 @@
-import type { Gender, Program } from '@ab/catalog';
-import { useQuery } from '@tanstack/react-query';
+import { joinTeacherLists, teachersFor, type TaughtChild } from '@ab/client-core';
+import { PROGRAMS, type Gender, type Program, type RouteOwner } from '@ab/catalog';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { pathKey } from '@ab/mobile-kit';
 import { bookingCallsOf } from './booking-calls';
 import { bookingPath, useBookingMode } from './booking-mode';
 
-/** GET /booking/teachers?program&gender? (docs/10 route 12; sales: /sales/booking/teachers): active teachers by name, with load. */
-export function useBookingTeachers(f: {
+interface TeachersAsked {
   program: Program;
   gender: Gender | null;
-  enabled?: boolean;
-}) {
-  const params = { program: f.program, gender: f.gender ?? undefined };
-  const mode = useBookingMode();
-  return useQuery({
+  /** Who is to be taught; nothing is asked without one. */
+  students: readonly TaughtChild[];
+}
+
+interface OneList extends Pick<TeachersAsked, 'program' | 'gender'> {
+  child: TaughtChild;
+}
+
+const teachersQuery = (mode: RouteOwner, { program, gender, child }: OneList) => {
+  const params = { program, gender: gender ?? undefined, ...teachersFor(child) };
+  return {
     queryKey: [...pathKey(bookingPath(mode, '/teachers')), params],
     queryFn: () => bookingCallsOf[mode].teachers(params),
-    enabled: f.enabled ?? true,
+  };
+};
+
+/**
+ * GET /booking/teachers (docs/10 route 12; sales: /sales/booking/teachers): the active teachers
+ * who may teach all these children together (R-OPEN), one list asked per child.
+ */
+export function useBookingTeachers({ program, gender, students }: TeachersAsked) {
+  const mode = useBookingMode();
+  return useQueries({
+    queries: students.map((child) => teachersQuery(mode, { program, gender, child })),
+    combine: joinTeacherLists,
+  });
+}
+
+/** Each program's list of teachers for these children, for a page that has not asked which one. */
+export function useProgramLists(children: readonly TaughtChild[]) {
+  const mode = useBookingMode();
+  return useQueries({
+    queries: children.flatMap((child) =>
+      PROGRAMS.map((program) => teachersQuery(mode, { program, gender: null, child })),
+    ),
   });
 }
 

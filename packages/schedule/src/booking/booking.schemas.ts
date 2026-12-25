@@ -1,13 +1,16 @@
 import { GENDERS, PROGRAMS } from '@ab/catalog';
 import { id, instant } from '@ab/core';
 import { z } from 'zod';
+import { teacherCardSchema, teachersForSchema } from '../engine';
 import { conflictSchema } from '../lessons';
 import { lessonDuration } from '../schemas';
 
-/** GET /booking/teachers?studentId | program & gender? (docs/10 §5 #12). */
-export const teacherOptionsQuerySchema = z
-  .object({
-    studentId: z.uuid().optional(),
+/**
+ * GET /booking/teachers?studentId | program & gender? & studentGender? (docs/10 §5 #12).
+ * `gender` is the teacher's.
+ */
+export const teacherOptionsQuerySchema = teachersForSchema
+  .extend({
     program: z.enum(PROGRAMS).optional(),
     gender: z.enum(GENDERS).optional(),
   })
@@ -57,7 +60,7 @@ export const outsideSlotsQuerySchema = gridQuery;
 export type OutsideSlotsQuery = z.output<typeof outsideSlotsQuerySchema>;
 
 /** GET /booking/teachers items (R-SCH-06). */
-export const bookingTeacherOptionSchema = z.object({
+export const bookingTeacherOptionSchema = teacherCardSchema.extend({
   id: id(),
   display_name_ar: z.string(),
   gender: z.enum(GENDERS),

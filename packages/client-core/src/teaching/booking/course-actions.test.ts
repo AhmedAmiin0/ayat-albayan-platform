@@ -29,6 +29,7 @@ describe('error codes', () => {
     for (const code of [
       'conflict',
       'same_teacher',
+      'gender_rule',
       'course_finished',
       'teacher_inactive',
       'no_change',

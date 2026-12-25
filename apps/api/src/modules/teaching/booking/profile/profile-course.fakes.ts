@@ -1,4 +1,5 @@
 // HTTP harness of the profile course actions (test-only, excluded from the build by *.fakes.ts).
+import { TeacherFit } from '@/modules/people/teachers/fit';
 import type { AcademySettings } from '@ab/settings';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -64,6 +65,7 @@ function mocks() {
     options: { list: vi.fn() },
     sales: { ownership: vi.fn() },
     packages: { studentBalance: vi.fn() },
+    fit: { assertPair: vi.fn(), assertPairs: vi.fn(), listFor: vi.fn() },
   };
 }
 
@@ -97,6 +99,7 @@ function reset(m: ReturnType<typeof mocks>): void {
   m.drafts.status.mockResolvedValue('active');
   m.ruleExtend.extend.mockResolvedValue({ rule_id: 'ra', until: '', inserted: 1, conflicts: [] });
   m.views.view.mockResolvedValue(VIEW);
+  m.fit.listFor.mockResolvedValue(null);
 }
 
 /** `settings`: the academy switches (default: the ownership rule off, any student). */
@@ -111,6 +114,8 @@ export async function profileApp(
     .useValue(m.sales)
     .overrideProvider(PackagesService)
     .useValue(m.packages)
+    .overrideProvider(TeacherFit)
+    .useValue(m.fit)
     .overrideProvider(ConflictChecker)
     .useValue(m.checker)
     .overrideProvider(CourseChangeRepo)

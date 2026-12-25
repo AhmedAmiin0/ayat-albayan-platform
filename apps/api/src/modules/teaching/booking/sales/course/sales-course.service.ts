@@ -5,6 +5,7 @@ import {
 } from '@ab/shared';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { StartBack } from '@/modules/finance/subscriptions';
+import { TeacherFit } from '@/modules/people/teachers';
 import {
   plannedCourseEnd,
   plannedCourseFirstDay,
@@ -15,6 +16,9 @@ import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/c
 import { SalesCourseRepo } from './sales-course.repo';
 import { courseProblem } from './sales-course.rules';
 import { httpError } from '@/common/http/errors';
+
+const studentIdsOf = (req: BookingRequest): string[] =>
+  'studentIds' in req ? req.studentIds : [];
 
 /**
  * The assistant books the weekly course of the subscription she sold (R-ASST-01,
@@ -31,6 +35,7 @@ export class SalesCourse {
     private readonly queries: SalesCourseRepo,
     private readonly drafts: CourseDraftRepo,
     private readonly start: StartBack,
+    private readonly fit: TeacherFit,
   ) {}
 
   /**
@@ -42,7 +47,7 @@ export class SalesCourse {
    * instead of the one the wizard would pick.
    */
   async options(req: BookingRequest, only?: string): Promise<PrepareOptions> {
-    const studentId = 'studentIds' in req ? (req.studentIds[0] ?? '') : '';
+    const [studentId = ''] = studentIdsOf(req);
     const now = new Date();
     if (req.startsAt && Date.parse(req.startsAt) < now.getTime()) throw httpError(HttpStatus.BAD_REQUEST, 'date_in_past');
     const [sub, rules, rows] = await Promise.all([
@@ -68,6 +73,13 @@ export class SalesCourse {
    */
   async isReplay(req: BookingRequest): Promise<boolean> {
     return req.clientRequestId ? this.queries.requested(req.clientRequestId) : false;
+  }
+
+  /**
+   * 409 gender_rule before a draft is saved (R-OPEN-01): after the payment it could only be missed.
+   */
+  assertTeacher(req: BookingRequest): Promise<void> {
+    return this.fit.assertPair({ teacherId: req.teacherId, studentIds: studentIdsOf(req) });
   }
 
   /** Is the package held (unpaid with an open link): booked only after its payment? */

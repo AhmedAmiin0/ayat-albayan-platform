@@ -26,6 +26,21 @@ describe('studentRoutes (R-STU-01..05)', () => {
     expect(studentRoutes.update.response.parse(row)).toEqual(row);
   });
 
+  it('says how many girls a man teaches, and who teaches each one now (R-OPEN-02)', () => {
+    const girl = { ...listItem, man_name: 'Omar' };
+    const page = { items: [girl], total: 1, page: 1, pageSize: 20, girls_with_man: 1 };
+    expect(studentRoutes.list.response.parse(page)).toEqual(page);
+    const ruleOff = { ...page, items: [listItem], girls_with_man: null };
+    expect(studentRoutes.list.response.parse(ruleOff)).toEqual(ruleOff);
+    const wrong = { ...page, girls_with_man: -1 };
+    expect(studentRoutes.list.response.safeParse(wrong).success).toBe(false);
+  });
+
+  it('counts the statuses without the filter that has no kinds (R-OPEN-02)', () => {
+    const query = { teacher: 'none', woman: 'needed' };
+    expect(studentRoutes.statusCounts.query.parse(query)).toEqual({ teacher: 'none' });
+  });
+
   it('answers a classroom teacher’s profile, and one from an older API without the flag', () => {
     const classroom = { ...profile, meeting_link: null, platform_classroom: true };
     expect(studentRoutes.get.response.parse(classroom)).toEqual(classroom);

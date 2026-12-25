@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ar } from '@/common/infra/i18n/server-text';
 import type { PushService } from '@/common/push/push.service';
 import { CourseDue } from '@/modules/finance/subscriptions/course-due/course-due';
 import type { CourseDueRepo, UnbookedPackage } from '@/modules/finance/subscriptions/course-due/course-due.repo';
@@ -51,6 +52,20 @@ describe('CourseDue (owner 2026-11-06)', () => {
     const subject = 'course_draft_clash:sub1:2026-11-06T10:00:00.000Z';
     expect(push.notifyAdmins).toHaveBeenCalledWith('payment_due', expect.objectContaining({ subject, data: DATA }));
     expect(push.notifyProfiles).toHaveBeenCalledWith(expect.objectContaining({ subject, profileIds: ['s9'] }));
+  });
+
+  it('says why the days were not booked: a taken time, a man for a girl, or a failure', async () => {
+    const { due, push } = setup({ package: async () => PKG });
+    const miss = { savedBy: 's9', savedAt: '2026-11-06T10:00:00.000Z' };
+    for (const reason of ['clash', 'teacher', 'failed'] as const) {
+      await due.clash('sub1', { ...miss, reason });
+    }
+    const { clashText, teacherText, failText } = ar.courseDraft;
+    const said = [clashText, teacherText, failText].map((left) => [
+      'payment_due',
+      expect.objectContaining({ vars: { student: 'سهيلة', left } }),
+    ]);
+    expect(push.notifyAdmins.mock.calls).toEqual(said);
   });
 
   it('the clash alert never throws', async () => {

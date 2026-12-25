@@ -29,6 +29,8 @@ export const OWNER_MAY_DESCRIBE: Readonly<Record<SettingOwner, (user: AuthUser) 
   notifications: (user) => can(user, 'notifications.manage'),
   teacher_chat: (user) => can(user, 'settings.write'),
   crm_sections: (user) => can(user, 'settings.write'),
+  // The row's last writer is the person the page names as having changed the rule.
+  gender_rule: () => false,
 };
 
 /** settings.write is checked by the route; this adds the owner's permission for an owned key. */

@@ -74,6 +74,8 @@ describe('teacher form (R-TCH-01)', () => {
 
   it('maps API errors to Arabic messages', () => {
     expect(apiErrorMessage(new ApiError(409, { message: 'duplicate' }))).toBe(t.teachers.phoneTaken);
+    const refused = new ApiError(409, { code: 'gender_rule' });
+    expect(apiErrorMessage(refused)).toBe(t.genderRule.teacherRefused);
     const issues = [{ path: 'phone_e164', message: 'invalid_length' }];
     expect(apiErrorMessage(new ApiError(400, { issues }))).toBe(
       t.common.phoneErrors.invalid_length,

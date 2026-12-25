@@ -17,7 +17,8 @@ import { openTransferOf, salesCancelUnpaid, startFrom } from '@/sales-subscribe/
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
 import { checkStart, type StartDraft } from '@/sales-subscribe/lib/start-date';
 import { StartDateField } from './StartDateField';
-import { SalesTeacherPills, useTeacherPick } from './SalesTeacherPills';
+import { useTeacherPick } from '@/sales-subscribe/hooks/use-teacher-pick';
+import { SalesTeacherPills } from './SalesTeacherPills';
 import { useSalesCreateSubscription, useSalesQuote } from '@/sales-subscribe/hooks/use-sales-subscribe';
 import { LinkCreated } from '@/sales-subscribe/payment-link/LinkCreated';
 import { linkErrorText } from '@/sales-subscribe/payment-link/link-text';
@@ -117,7 +118,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
           <CustomPriceField price={custom} />
         </>
       )}
-      <SalesTeacherPills hidden={studentId === ''} value={teacher.teacherId} onChange={teacher.setTeacher} />
+      <SalesTeacherPills hidden={studentId === ''} pick={teacher} />
       <StartDateField
         canSet={canSet}
         days={[...startDays(now, RIYADH_TZ), start.day].sort()}

@@ -6,7 +6,8 @@ import { Ltr, StatusChip, t } from '@ab/web-kit';
 import { pickColumn } from '@/features/people/assistants/students/pick-column';
 import type { PickColumn } from '@/features/people/assistants/students/use-student-pick';
 import { TestChip } from '@/features/people/test-accounts';
-import { stacked } from './stacked-rows';
+import { ChooseWoman, type GirlsColumn, ManLine } from './girls';
+import { stacked, stackedGirls } from './stacked-rows';
 import { studentNote } from '@/features/people/students/profile/student-note';
 import { StudentNote } from '@/features/people/students/profile/StudentNote';
 import { StudentRowActions } from './StudentRowActions';
@@ -23,14 +24,21 @@ const text = { kind: 'text' } as const;
  * filter, program / teacher / status are filtered by StudentFilterBar above the table. The
  * hamish note folds under the name when the page is 940px or narrower. The name is a button: the
  * keyboard / screen-reader path to the profile at every width (the row click is for pointers).
+ * `girls`: the rows are girls who need a woman teacher (R-OPEN-02).
  */
-export function studentColumns(onOpen: (studentId: string) => void, pick?: PickColumn) {
+export function studentColumns(
+  onOpen: (studentId: string) => void,
+  pick?: PickColumn,
+  girls?: GirlsColumn,
+) {
+  const place = girls ? stackedGirls : stacked;
+  const onChoose = girls?.onChoose;
   return col.columns([
     ...(pick ? [pickColumn(pick)] : []),
     col.accessor('code', {
       header: () => t.students.code,
       cell: (c) => <Ltr>{c.getValue() ?? '—'}</Ltr>,
-      meta: { className: quiet(stacked.code), sortKey: 'code', filter: text },
+      meta: { className: quiet(place.code), sortKey: 'code', filter: text },
     }),
     col.accessor('name', {
       header: () => t.students.name,
@@ -46,6 +54,7 @@ export function studentColumns(onOpen: (studentId: string) => void, pick?: PickC
           >
             {c.getValue()}
           </button>
+          {girls && <ManLine man={c.row.original.man_name} />}
           <TestChip when={c.row.original.is_test === true} className="mt-1" />
           <StudentNote
             text={studentNote(c.row.original)}
@@ -53,7 +62,7 @@ export function studentColumns(onOpen: (studentId: string) => void, pick?: PickC
           />
         </>
       ),
-      meta: { className: stacked.name, sortKey: 'name', filter: text },
+      meta: { className: place.name, sortKey: 'name', filter: text },
     }),
     col.accessor('guardian_name', {
       header: () => t.students.guardian,
@@ -68,7 +77,7 @@ export function studentColumns(onOpen: (studentId: string) => void, pick?: PickC
         </>
       ),
       meta: {
-        className: stacked.guardian,
+        className: place.guardian,
         sortKey: 'guardian',
         filter: text,
         filterKey: 'guardian',
@@ -77,12 +86,17 @@ export function studentColumns(onOpen: (studentId: string) => void, pick?: PickC
     col.accessor('program', {
       header: () => t.students.program,
       cell: (c) => t.enums.program[c.getValue()],
-      meta: { className: quiet(stacked.program), sortKey: 'program' },
+      meta: { className: quiet(place.program), sortKey: 'program' },
     }),
     col.accessor('teacher_name', {
       header: () => t.students.teacher,
-      cell: (c) => <TeacherCell row={c.row.original} onOpen={onOpen} />,
-      meta: { className: quiet(stacked.teacher), sortKey: 'teacher' },
+      cell: (c) =>
+        onChoose ? (
+          <ChooseWoman girl={c.row.original} onChoose={onChoose} />
+        ) : (
+          <TeacherCell row={c.row.original} onOpen={onOpen} />
+        ),
+      meta: { className: quiet(place.teacher), sortKey: 'teacher' },
     }),
     col.accessor('status', {
       header: () => t.students.status,
@@ -92,13 +106,13 @@ export function studentColumns(onOpen: (studentId: string) => void, pick?: PickC
           label={t.enums.studentStatus[c.getValue()]}
         />
       ),
-      meta: { className: stacked.status, sortKey: 'status' },
+      meta: { className: place.status, sortKey: 'status' },
     }),
     col.display({
       id: 'actions',
       header: () => <span className="sr-only">{t.common.actions}</span>,
       cell: (c) => <StudentRowActions row={c.row.original} onOpen={onOpen} />,
-      meta: { className: `w-[1%] ${stacked.actions}` },
+      meta: { className: `w-[1%] ${place.actions}` },
     }),
     col.display({
       id: 'hamish',

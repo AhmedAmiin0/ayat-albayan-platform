@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
+import type { Planned } from '@/modules/teaching/booking/course-change/course-change.planner';
 
 // Both teacher and family hear any reschedule; pure, CourseChangeNotices announces it.
 
@@ -32,6 +33,21 @@ const ADDED = z.object({
 export function addedLessons(payload: unknown): Timed[] {
   const parsed = ADDED.safeParse(payload);
   return parsed.success ? parsed.data.new_rules.flatMap((r) => r.lessons) : [];
+}
+
+interface ToldInput {
+  planned: Planned;
+  payload: Record<string, unknown>;
+  actorId: string;
+  teacherId: string | undefined;
+}
+
+/** Who hears the change (CourseChangeNotices): the moved and new lessons, a new teacher. */
+export function toldOf({ planned, payload, actorId, teacherId }: ToldInput): CourseTold {
+  const teacherChanged = teacherId !== undefined && teacherId !== planned.active[0]?.teacher_id;
+  const added = addedLessons(payload);
+  const studentIds = [planned.sub.student_id];
+  return { moved: planned.moved, added, actorId, studentIds, teacherChanged };
 }
 
 const at = (l: Timed): number => Date.parse(l.starts_at);

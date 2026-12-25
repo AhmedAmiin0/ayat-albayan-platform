@@ -43,3 +43,12 @@ test('counts: numbers only, the total needs every status', () => {
   expect(countOf({ items: [] }, 'trial')).toBeUndefined();
   expect(totalOf(undefined)).toBeUndefined();
 });
+
+const girls: StudentFilters = { ...NO_FILTERS, woman: 'needed' };
+
+test('girls who need a woman: asked of the list, never of the counts, and counted as a filter', () => {
+  expect(listParams(girls)).toMatchObject({ woman: 'needed' });
+  expect('woman' in countParams(girls)).toBe(false);
+  expect(activeCount(girls)).toBe(1);
+  expect(listParams(NO_FILTERS).woman).toBeUndefined();
+});

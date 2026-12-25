@@ -1,5 +1,7 @@
 import {
   familySearchKey,
+  genderRefusalWord,
+  isGenderRefusal,
   peopleEditCalls,
   peopleEditErrorText,
   peopleEditKey,
@@ -32,7 +34,10 @@ export const useFamilySearch = (search: string) =>
 export const peopleWrites = peopleEditWrites(call);
 
 /** The API's refusal in MSA, the generic sentence for anything else. */
-const peopleErrorText = (e: unknown): string => peopleEditErrorText(e, t.peopleEdit.errors);
+const peopleErrorText = (e: unknown): string =>
+  isGenderRefusal(e)
+    ? t.genderRule[genderRefusalWord(e)]
+    : peopleEditErrorText(e, t.peopleEdit.errors);
 
 const ME = JSON.stringify(pathKey('/auth/me'));
 

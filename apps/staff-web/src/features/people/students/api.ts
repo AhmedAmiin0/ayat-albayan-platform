@@ -59,12 +59,6 @@ export const studentQuery = (id: string) =>
     queryFn: () => students.get(id),
   });
 
-export const teacherOptionsQuery = queryOptions({
-  queryKey: studentKeys.teacherOptions(),
-  queryFn: () => students.teacherOptions(),
-  staleTime: 5 * 60_000,
-});
-
 export const createStudent = students.create;
 
 export const updateStudent = students.update;

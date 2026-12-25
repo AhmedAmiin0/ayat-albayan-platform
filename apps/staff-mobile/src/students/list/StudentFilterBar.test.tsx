@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
-import { renderWithQuery } from '@/test/query';
-import { StudentsScreen } from '@/students/screens/StudentsScreen';
+import { counts } from '@/students/list/testing/girls-server';
+import { openStudents } from '@/students/list/testing/open-students';
 import { listItem, page } from '@/students/shared/test-data';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -11,18 +11,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-const counts = {
-  new: 6,
-  trial: 2,
-  pending_subscription: 7,
-  active: 5,
-  pending_renewal: 4,
-  expired: 8,
-  paused: 1,
-  churned: 3,
-};
 function serve() {
   mockApi.onRead(async ({ path }) => {
     if (path.startsWith('/students/status-counts')) return counts;
@@ -44,7 +33,7 @@ beforeEach(() => mockApi.reset('read'));
 
 test('status pills show the API counts, and picking one filters the list on the server', async () => {
   serve();
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   expect(
     await screen.findByRole('tab', { name: `${t.enums.studentStatus.active} 5` }),
   ).toBeTruthy();
@@ -60,7 +49,7 @@ test('status pills show the API counts, and picking one filters the list on the 
 
 test('the panel filters by teacher, program, package, weekly, tz and sorts; clear resets', async () => {
   serve();
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   await fireEvent.press(await screen.findByText(L.filtersShow));
   await fireEvent.press(await screen.findByRole('tab', { name: 'منى' }));
   await fireEvent.press(screen.getByRole('tab', { name: t.students.packageFilter.low }));
@@ -87,7 +76,7 @@ test('the panel filters by teacher, program, package, weekly, tz and sorts; clea
 
 test('a time zone pill filters by tz; the counts follow the other filters', async () => {
   serve();
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   await fireEvent.press(await screen.findByText(L.filtersShow));
   await fireEvent.press(await screen.findByRole('tab', { name: new RegExp(t.tz['Africa/Cairo']) }));
   await waitFor(() => expect(listCalls().at(-1)).toContain('tz=Africa%2FCairo'));
@@ -105,7 +94,7 @@ test('a time zone pill filters by tz; the counts follow the other filters', asyn
 
 test('under a search the pills show no counts (they know the filters only, not the search)', async () => {
   serve();
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   expect(
     await screen.findByRole('tab', { name: `${t.enums.studentStatus.active} 5` }),
   ).toBeTruthy();

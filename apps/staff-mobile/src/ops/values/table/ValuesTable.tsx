@@ -2,6 +2,7 @@ import type { AcademySettings, SettingKey } from '@ab/settings';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { t, type, useTheme, AppText, InsetGroup } from '@ab/mobile-kit';
+import { GenderRuleRow } from '@/ops/values/gender-rule';
 import { useSavingKeys } from '@/ops/values/hooks/use-save-value';
 import { editorOf } from '@/ops/values/lib/value-draft';
 import { labelOf, valueText } from '@/ops/values/lib/value-text';
@@ -43,16 +44,20 @@ export function ValuesTable({ keys, settings, canWrite, onOpen }: ValuesTablePro
   const saving = useSavingKeys();
   return (
     <TableFrame>
-      {keys.map((key) => (
-        <ValueRow
-          key={key}
-          label={labelOf(key)}
-          value={valueText(key, settings[key])}
-          editable={canWrite && editorOf(key) !== 'readonly'}
-          saving={saving.includes(key)}
-          onPress={() => onOpen(key)}
-        />
-      ))}
+      {keys.map((key) =>
+        key === 'gender_rule' ? (
+          <GenderRuleRow key={key} saved={settings[key]} onOpen={() => onOpen(key)} />
+        ) : (
+          <ValueRow
+            key={key}
+            label={labelOf(key)}
+            value={valueText(key, settings[key])}
+            editable={canWrite && editorOf(key) !== 'readonly'}
+            saving={saving.includes(key)}
+            onPress={() => onOpen(key)}
+          />
+        ),
+      )}
     </TableFrame>
   );
 }

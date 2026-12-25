@@ -36,6 +36,8 @@ const merged = z.strictObject({ ...contact, merged_id: z.uuid(), by_id: z.uuid()
 const importFinished = z.strictObject({ import_id: z.uuid() });
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
+/** Who teaches the girls was changed (R-OPEN): a listener reads the present value itself. */
+const genderRuleChanged = z.strictObject({ by_id: z.uuid() });
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
 const CATALOGUE = [
@@ -61,6 +63,7 @@ const CATALOGUE = [
   eventOf('contact.merged', merged),
   eventOf('contact.import_finished', importFinished),
   eventOf('app.min_build_raised', minBuildRaised),
+  eventOf('gender_rule.changed', genderRuleChanged),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

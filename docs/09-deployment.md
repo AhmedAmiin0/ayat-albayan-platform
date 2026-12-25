@@ -561,6 +561,14 @@ Notes on `claude-tasks`: PRs it opens with the built-in token do not start `ci` 
 - **Migrations:** forward-only, no automatic undo. Write a new migration that reverses the change. Supabase keeps no backup on the Free plan: lost rows come back only from our own daily copy, docs/backups.md «Restore».
 - **OTA:** run `mobile` with `ota-update` on a `develop` that is reverted, or on expo.dev → Updates → republish an older update to the branch.
 - **Server `.env`:** `deploy-staging` leaves `.env.bak-*` next to it.
+- **Who teaches the girls** (R-OPEN, docs/03 §3.17): the FIRST way back is the setting, never a revert. It needs no deploy and no phone update. Only a system admin may do it; everybody else just reads the answer:
+  1. Web: «الإعدادات» → «القيم» → «الجدول والحلقات» → the first row «من يدرّس الطالبات؟» → «غيّر». Phone: tap the same row in «القيم».
+  2. Choose «معلمون ومعلمات» and press «حفظ».
+  3. Answer the question «هل تسمح للمعلمين الرجال بتدريس الطالبات؟» with «اسمح بالمعلمين والمعلمات» (the second yes).
+  - Changes from then on: the lists for a girl show women first, then men, and a save with a man passes instead of 409 `gender_rule`; the filter «تحتاج إلى معلمة» and its number leave the students' list.
+  - Does not change: the lessons, courses and files that exist. No man is picked for a girl by himself; a person always chooses him.
+  - Back to «معلمات فقط»: the same row, saved at once without a second yes. A girl who got a man meanwhile keeps him and stands in the filter.
+  - A revert of the code comes second. It also needs the phone update in the same hour (`mobile` with `ota-update`, see **OTA** above; check that the run is green): until then the phones ask the server for a rule it no longer has.
 
 ### Deliberately NOT automated
 

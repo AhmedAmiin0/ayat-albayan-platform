@@ -103,7 +103,7 @@ function courseGrant(user: AuthUser): CourseGrant {
   return can(user, 'sales.renew_any') ? 'any' : true;
 }
 
-/** An assistant's wizard reads: the admin's, naming only her students (any while not enforced). */
+/** An assistant's wizard reads (docs/16 rows 37-38): the admin's, while enforced hers only. */
 @Injectable()
 export class SalesBookingOptions {
   constructor(
@@ -112,13 +112,13 @@ export class SalesBookingOptions {
     private readonly slotsService: SlotsService,
   ) {}
 
-  /** No teachers' meeting links (the room is entered via the API); platform_classroom stays. */
+  /** No teachers' meeting links; for any student with renew_any, as the slots are. */
   async teacherOptions(q: TeacherOptionsQuery, user: AuthUser): Promise<BookingTeacherOption[]> {
-    if (q.studentId) assertOwnStudents([q.studentId], await this.scope.of(user));
+    const id = can(user, 'sales.renew_any') ? undefined : q.studentId;
+    if (id) assertOwnStudents([id], await this.scope.of(user));
     return (await this.teachers.list(q)).map((t) => ({ ...t, meeting_link: null }));
   }
 
-  /** docs/16 rows 37-38. */
   async slots(q: SlotsQuery, user: AuthUser): Promise<SlotsResponse> {
     return this.slotsService.slots({ ...q, ...(await this.scoped(q, user)) });
   }

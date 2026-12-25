@@ -103,6 +103,16 @@ describe('profile course changes: roles and routes', () => {
     expect(t.m.repo.upcoming).toHaveBeenCalledWith(['ra', 'rb']);
   });
 
+  it('the view says how the teachers of this girl are listed, and null for anybody else', async () => {
+    const said = async () => (await t.get('sales', TEACHER)).json().girl_list;
+    expect(await said()).toBeNull();
+    for (const kind of ['women_only', 'women_first']) {
+      t.m.fit.listFor.mockResolvedValue(kind);
+      expect(await said()).toBe(kind);
+    }
+    expect(t.m.fit.listFor).toHaveBeenLastCalledWith(S1);
+  });
+
   it("the change's audit names the sales actor (change_course payload)", async () => {
     await t.post('sales', TIMES, BODY);
     const payload = t.m.writer.apply.mock.calls[0]?.[0].payload;

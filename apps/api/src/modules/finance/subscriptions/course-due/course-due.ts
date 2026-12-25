@@ -15,12 +15,13 @@ interface CourseBook {
 interface DraftMiss {
   savedBy: string;
   savedAt: string;
-  reason?: 'clash' | 'failed';
+  reason?: 'clash' | 'teacher' | 'failed';
 }
 
 /** The alert's line per reason (read at send time: admins' text overrides apply). */
 const MISS_TEXT: Record<NonNullable<DraftMiss['reason']>, () => string> = {
   clash: () => ar.courseDraft.clashText,
+  teacher: () => ar.courseDraft.teacherText,
   failed: () => ar.courseDraft.failText,
 };
 

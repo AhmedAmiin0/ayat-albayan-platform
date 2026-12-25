@@ -7,6 +7,8 @@ interface TeacherSeed {
   meetingLink?: string;
   phone?: string;
   programs?: string[];
+  /** A woman when left out. */
+  gender?: 'male' | 'female';
 }
 
 /** A teacher row without a login, so it never touches the e2e teacher; returns its id. */
@@ -15,7 +17,7 @@ export async function insertTeacher(seed: TeacherSeed): Promise<string> {
     const programs = `{${(seed.programs ?? ['quran']).join(',')}}`;
     const [row] = await sql<{ id: string }[]>`
       insert into public.teachers (display_name_ar, gender, programs, tz, meeting_link, phone_e164)
-      values (${seed.name}, 'female', ${programs}::public.program[], 'Asia/Riyadh',
+      values (${seed.name}, ${seed.gender ?? 'female'}, ${programs}::public.program[], 'Asia/Riyadh',
         ${seed.meetingLink ?? null}, ${seed.phone ?? null}) returning id`;
     if (!row) throw new Error('teacher not written');
     return row.id;

@@ -70,6 +70,11 @@ describe('canEditDescription', () => {
     expect(canEditDescription(rule, rights(['notifications.manage']))).toBe(true);
   });
 
+  it('nobody describes the rule for girls: its row says who changed the rule', () => {
+    const rule = { ...base, ownedBy: 'gender_rule' as const };
+    expect(canEditDescription(rule, rights(['settings.write'], true))).toBe(false);
+  });
+
   it('the teacher chat rows need settings.write, as their save does', () => {
     const mode = entryOf('teacher_student_chat_mode');
     expect(mode.ownedBy).toBe('teacher_chat');

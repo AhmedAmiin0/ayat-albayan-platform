@@ -21,6 +21,7 @@ test.each([
   ['rule_not_active', 409],
   ['date_in_past', 400],
   ['no_occurrences', 400],
+  ['gender_rule', 409],
 ] as const)('%s reads as its lessons.error line', (code, status) => {
   expect(rescheduleFailure(new ApiError(status, { code }), '24', 'Asia/Riyadh')).toEqual({ kind: 'error', text: t.lessons.error[code] });
 });

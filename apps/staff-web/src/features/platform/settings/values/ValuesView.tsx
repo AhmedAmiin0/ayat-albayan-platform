@@ -12,7 +12,9 @@ import { ConfirmValueDialog } from './sheet/ConfirmValueDialog';
 import type { DescribeTarget } from './description/describe-target';
 import { DescriptionDialog } from './description/DescriptionDialog';
 import { UndoToast } from './sheet/UndoToast';
+import { RuleSavedToast } from './gender-rule';
 import { useDescribeRights } from './description/use-describe-rights';
+import { useRuleNotice } from './hooks/use-rule-notice';
 import { useValuesController } from './hooks/use-values-controller';
 import { ValuesBody } from './ValuesBody';
 import { ValuesContext } from './values-context';
@@ -42,6 +44,13 @@ export function ValuesView({ search, onSearch, renderGuard }: ValuesViewProps) {
     entries,
     describe: setDescribing,
   });
+  const rule = useRuleNotice({
+    isShown: ctl.note !== null || customNote !== null,
+    drop: () => {
+      ctl.dismissNote();
+      setCustomNote(null);
+    },
+  });
   const dirtyNames = ctl.api.drafts.dirtyKeys().map((k) => settingText(k).label);
   return (
     <ValuesContext.Provider value={ctl.api}>
@@ -52,6 +61,7 @@ export function ValuesView({ search, onSearch, renderGuard }: ValuesViewProps) {
         failed={settings.isError}
         onRetry={() => void settings.refetch()}
         custom={custom}
+        onRuleSaved={rule.show}
       />
       <p aria-live="polite" className="sr-only">
         {ctl.said}
@@ -75,6 +85,13 @@ export function ValuesView({ search, onSearch, renderGuard }: ValuesViewProps) {
           message={t.settingsValues.saved}
           onDismiss={ctl.dismissNote}
           onUndo={() => ctl.note && ctl.undo(ctl.note)}
+        />
+      )}
+      {rule.saved && (
+        <RuleSavedToast
+          key={rule.saved.changed?.at}
+          view={rule.saved}
+          onDismiss={rule.dismiss}
         />
       )}
       {customNote && !ctl.note && (

@@ -52,7 +52,7 @@ export class LinkCreate {
     await this.mayAssign(input, user);
     const replay = await this.deps.links.byRequest(input.clientRequestId);
     if (replay) return this.replayed(replay, input, user);
-    if (input.teacherId) await this.extra.sales.teachers.ensureActive(input.teacherId);
+    await this.ensureTeacher(input);
     const row = await this.made(input, user, now);
     const { student_id, subscription_id, kind, amount, reference_price, currency } = row;
     const after = { student_id, subscription_id, kind, amount, reference_price, currency };
@@ -79,6 +79,10 @@ export class LinkCreate {
     }
   }
 
+  private async ensureTeacher({ studentId, teacherId }: PaymentLinkCreate): Promise<void> {
+    if (teacherId) await this.extra.sales.teachers.ensure({ studentId, teacherId });
+  }
+
   private async assign(input: PaymentLinkCreate, user: AuthUser): Promise<void> {
     const { studentId, teacherId } = input;
     if (teacherId)
@@ -98,6 +102,7 @@ export class LinkCreate {
     if (!mine) throw conflict('client_request_reused');
     const row = await this.deps.links.get(replay.id);
     if (!row) throw notFound('link_not_found');
+    await this.ensureTeacher(input);
     await this.assign(input, user);
     return this.deps.views.one(row);
   }

@@ -3,8 +3,8 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import { fakeSettings, readerOf } from '@/common/settings/settings.fakes';
 import { TeachersSettings, type TeachersSettingsValues } from './teachers.settings';
 
-/** Pinned by hand: every key TeachersController and AvailabilityQueries read. */
-const EXPECTED = ['meeting_link_auto', 'teachers_always_available'] as const;
+/** Pinned by hand: every key TeachersController, AvailabilityQueries and TeacherFit read. */
+const EXPECTED = ['gender_rule', 'meeting_link_auto', 'teachers_always_available'] as const;
 
 describe('TeachersSettings', () => {
   it('reads exactly the keys its consumers use, with the registry defaults', async () => {

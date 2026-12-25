@@ -1,5 +1,5 @@
 import { id, instant, localDate } from '@ab/core';
-import { conflictSchema } from '@ab/schedule';
+import { conflictSchema, girlListSchema } from '@ab/schedule';
 import { z } from 'zod';
 import { bookedCourseSchema } from '../booked-course.schemas';
 
@@ -31,5 +31,7 @@ export type CourseChangeView = z.infer<typeof courseChangeViewSchema>;
 /** The profile's view adds the course's next open lesson (local date, course zone); null = none. */
 export const profileCourseViewSchema = courseChangeViewSchema.extend({
   nextLesson: z.object({ startsOn: localDate, startsAt: instant }).nullable(),
+  /** How this girl's teachers are listed, also when nobody is in the list (R-OPEN-01). */
+  girl_list: girlListSchema.nullable().optional(),
 });
 export type ProfileCourseView = z.infer<typeof profileCourseViewSchema>;

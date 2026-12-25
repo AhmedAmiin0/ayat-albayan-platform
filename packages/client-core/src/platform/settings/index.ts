@@ -40,3 +40,17 @@ export {
   type ConfigEntryPatch,
 } from './config-entries';
 export { publicConfigCalls, type PublicConfigCalls } from './public-config';
+export {
+  genderRuleKeys,
+  genderRuleQuery,
+  genderRuleSaveError,
+  pickRuleAnswer,
+  ruleAnswer,
+  ruleAnswerKey,
+  ruleLines,
+  ruleOptions,
+  showsGirls,
+  useGenderRuleEditor,
+  type GenderRuleEditor,
+  type GenderRuleWords,
+} from './gender-rule';

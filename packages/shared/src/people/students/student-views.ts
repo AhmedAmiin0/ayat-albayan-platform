@@ -1,4 +1,5 @@
 import type { Gender, Program, StudentStatus } from '@ab/catalog';
+import type { TeacherCard } from '@ab/schedule';
 import type { z } from 'zod';
 import type { familyPhoneSchema } from '../guardians';
 import type { studentLabelSchema } from './roster';
@@ -32,10 +33,12 @@ export interface StudentListItem extends StudentRef {
   has_weekly?: boolean;
   /** A test student (docs/56); absent from an older API = real. */
   is_test?: boolean;
+  /** The man who teaches this girl today, only while the rule is on (R-OPEN-02). */
+  man_name?: string | null;
 }
 
-/** GET /students/teacher-options: the active teachers. */
-export interface TeacherOption {
+/** GET /students/teacher-options: the active teachers, or those who may teach one student. */
+export interface TeacherOption extends TeacherCard {
   id: string;
   display_name_ar: string;
   meeting_link: string | null;

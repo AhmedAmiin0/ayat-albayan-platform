@@ -1,4 +1,5 @@
 import { defineRoute, id } from '@ab/core';
+import { teachersForSchema } from '@ab/schedule';
 import { z } from 'zod';
 import { salesQuoteSchema, salesSubscriptionCreateSchema } from '../money';
 import { packageCancelBodySchema } from '../package-cancel';
@@ -21,6 +22,7 @@ export const salesSubscribeRoutes = {
     ...ACCESS,
     method: 'GET',
     path: '/sales/subscriptions/teachers',
+    query: teachersForSchema,
     response: z.array(salesTeacherOptionSchema),
   }),
   quote: defineRoute({

@@ -47,6 +47,7 @@
    "crm_api_enabled"
   ],
   "schedule": [
+   "gender_rule",
    "booking_horizon_weeks",
    "late_cancel_hours",
    "makeup_window_days",
@@ -548,6 +549,20 @@
     "max": 720,
     "labelKey": "settings.lessonOutcomeGraceMinutes",
     "hintKey": "settings.hints.lessonOutcomeGraceMinutes"
+   }
+  },
+  {
+   "key": "gender_rule",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "ownedBy": "gender_rule",
+    "form": false,
+    "patch": false,
+    "type": "bool",
+    "default": true,
+    "labelKey": "genderRule.name",
+    "hintKey": "genderRule.hint"
    }
   },
   {

@@ -42,6 +42,9 @@ export class CourseExtendReader {
     const plan = planExtend(facts);
     if (!plan) throw notFound('course_not_found');
     if (plan.paused) throw conflict('course_paused');
+    // Only the days that go on: 409 gender_rule when a man among them would be new to a girl.
+    const next = rules.filter((r) => plan.ruleIds.includes(r.id)).map((r) => r.teacher_id);
+    if (plan.starts.length > 0) await this.course.assertTeachers([...new Set(next)], studentId);
     return { id, plan };
   }
 }

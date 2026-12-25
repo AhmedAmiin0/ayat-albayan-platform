@@ -1,10 +1,10 @@
 import { queryStateOf, t, type QueryStateKind } from '@ab/web-kit';
 
-const EMPTY_TEXT: Readonly<Record<QueryStateKind, () => string>> = {
+const EMPTY_TEXT: Readonly<Record<QueryStateKind, (nobody: string) => string>> = {
   loading: () => t.common.loading,
   error: () => '',
-  empty: () => t.common.notFound,
-  data: () => t.common.notFound,
+  empty: (nobody) => nobody,
+  data: (nobody) => nobody,
 };
 
 interface ListQuery {
@@ -13,7 +13,7 @@ interface ListQuery {
 }
 
 /** The table's empty line says loading only while loading, never beside a failure. */
-export function studentListState(list: ListQuery) {
+export function studentListState(list: ListQuery, nobody: string = t.common.notFound) {
   const kind = queryStateOf(list);
-  return { failed: kind === 'error', emptyText: EMPTY_TEXT[kind]() };
+  return { failed: kind === 'error', emptyText: EMPTY_TEXT[kind](nobody) };
 }

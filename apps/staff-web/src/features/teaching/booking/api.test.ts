@@ -52,6 +52,14 @@ describe('bookingTeachersQuery', () => {
       '{"program":"arabic","gender":"female"}',
     );
   });
+
+  it('asks who may teach this child (R-OPEN)', () => {
+    const asked = { program: 'quran', gender: null } as const;
+    const key = (child: object) => bookingTeachersQuery({ ...asked, child }).queryKey.at(-1);
+    expect(key({ id: 's1', gender: 'female' })).toBe('{"program":"quran","studentId":"s1"}');
+    expect(key({ gender: 'female' })).toBe('{"program":"quran","studentGender":"female"}');
+    expect(key({ gender: '' })).toBe('{"program":"quran"}');
+  });
 });
 
 describe('bookingCheckQuery', () => {

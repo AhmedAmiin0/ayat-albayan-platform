@@ -1,6 +1,8 @@
+import { otherTeachersNote } from '@ab/client-core';
 import type { ProfileCourseView } from '@ab/shared';
 import type { BookingTeacherOption } from '@ab/schedule';
-import { Button, Field, Input, SegmentedControl, Select, t } from '@ab/web-kit';
+import { Button, Field, Input, SegmentedControl, t } from '@ab/web-kit';
+import { TeacherSelect } from '@/components/TeacherSelect';
 
 export interface TeacherDraft {
   teacherId: string;
@@ -19,42 +21,30 @@ export interface TeacherPickStepProps {
   onNext: () => void;
 }
 
-type SelectProps = Pick<TeacherPickStepProps, 'draft' | 'onDraft'> & {
-  others: readonly BookingTeacherOption[];
-};
-
-/** The new teacher: every other teacher of the student's program (no availability: disabled). */
-function TeacherSelect({ others, draft, onDraft }: SelectProps) {
-  return (
-    <Field label={t.courseActions.teacher.pick}>
-      {(p) => (
-        <Select
-          {...p}
-          value={draft.teacherId}
-          onChange={(e) => onDraft({ teacherId: e.target.value })}
-        >
-          <option value="">—</option>
-          {others.map((x) => (
-            <option key={x.id} value={x.id} disabled={!x.has_availability}>
-              {x.display_name_ar}
-            </option>
-          ))}
-        </Select>
-      )}
-    </Field>
-  );
-}
+const asCard = (option: BookingTeacherOption) => ({
+  ...option,
+  name: option.display_name_ar,
+  isOff: !option.has_availability,
+});
 
 const keepOptions = () => [
   { value: 'keep' as const, label: t.courseActions.teacher.keepDays },
   { value: 'change' as const, label: t.courseActions.teacher.changeDays },
 ];
 
+const noteOver = (others: BookingTeacherOption[], made: ProfileCourseView['girl_list']) =>
+  otherTeachersNote(others, {
+    made,
+    words: t.genderRule,
+    none: t.courseActions.teacher.noTeachers,
+  });
+
 export function TeacherPickStep(props: TeacherPickStepProps) {
   const { view, teachers, draft, onDraft, today, onNext } = props;
   const words = t.courseActions;
   const current = teachers.find((x) => x.id === view.course.teacherId)?.display_name_ar ?? '—';
   const others = teachers.filter((x) => x.id !== view.course.teacherId);
+  const note = noteOver(others, view.girl_list);
   const ready = draft.teacherId !== '' && draft.from !== '' && draft.from >= today;
   return (
     <div className="grid gap-4">
@@ -62,8 +52,14 @@ export function TeacherPickStep(props: TeacherPickStepProps) {
         <span className="text-ink-3">{words.teacher.current}: </span>
         <span className="font-semibold">{current}</span>
       </p>
-      {others.length === 0 && <p className="text-sm text-ink-3">{words.teacher.noTeachers}</p>}
-      <TeacherSelect others={others} draft={draft} onDraft={onDraft} />
+      {others.length === 0 && <p className="text-sm text-ink-3">{note}</p>}
+      <TeacherSelect
+        label={words.teacher.pick}
+        teachers={others.map(asCard)}
+        none="—"
+        value={draft.teacherId}
+        onChange={(teacherId) => onDraft({ teacherId })}
+      />
       <SegmentedControl
         label={words.teacher.title}
         options={keepOptions()}

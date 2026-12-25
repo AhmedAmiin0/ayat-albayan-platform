@@ -42,6 +42,7 @@ export function setup(state: { held: boolean[]; status?: string; booked?: boolea
       options: vi.fn(async () => opts),
       isBooked: vi.fn(async () => state.booked ?? false),
       isReplay: vi.fn(async () => false),
+      assertTeacher: vi.fn(async () => undefined),
     },
     booking: { book: vi.fn(async () => BOOKING) },
     due: { clash: vi.fn(async () => undefined) },

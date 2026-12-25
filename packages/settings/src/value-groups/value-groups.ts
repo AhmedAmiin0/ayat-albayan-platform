@@ -46,6 +46,18 @@ export const VALUE_GROUPS = {
 export type ValueGroupId = keyof typeof VALUE_GROUPS;
 export const VALUE_GROUP_IDS = Object.keys(VALUE_GROUPS) as ValueGroupId[];
 
+/** First rows of a group with an editor and a route of their own; the common save refuses them. */
+const OWN_EDITOR_ROWS: Partial<Record<ValueGroupId, readonly SettingKey[]>> = {
+  schedule: ['gender_rule'],
+};
+export const OWN_EDITOR_KEYS: readonly SettingKey[] = Object.values(OWN_EDITOR_ROWS).flat();
+
+/** The rows of a group as the values page lists them. */
+export const valueGroupKeys = (id: ValueGroupId): readonly SettingKey[] => [
+  ...(OWN_EDITOR_ROWS[id] ?? []),
+  ...VALUE_GROUPS[id],
+];
+
 /** Module-owned keys, read-only in the values page; the Google values live in google_settings. */
 export const OWNED_VALUE_GROUPS = {
   notifications: [

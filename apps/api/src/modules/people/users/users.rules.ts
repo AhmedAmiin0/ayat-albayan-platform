@@ -1,10 +1,10 @@
 import type { LinkKind } from '@ab/shared';
 import { permissionSchema, userRoleSchema, type Permission, type UserRole } from '@ab/catalog';
 import { z } from 'zod';
-import { isSystemAdmin, roleView } from '@/modules/people/roles/roles.logic';
+import { isSystemAdmin, isSystemAdminProfile, roleView } from '@/modules/people/roles/roles.logic';
 import type { RoleRecord } from '@/modules/people/roles/roles.store';
 import { forbidden } from '@/common/http/errors';
-import { assertOutranks, isSystemAdminProfile, missingFor, type UserState } from './users.logic';
+import { assertOutranks, missingFor, type UserState } from './users.logic';
 import type { StaffProfile } from './store/users.store';
 
 // Who may touch whom (review of the users-control PR, M2-M4). The actor's own profile comes from the

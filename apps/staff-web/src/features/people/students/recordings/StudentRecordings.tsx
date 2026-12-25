@@ -16,7 +16,7 @@ import { RecordingFiltersBar } from './RecordingFiltersBar';
 import type { TeacherChoice } from '@ab/client-core';
 import { studentRecordingsQuery } from './recordings-api';
 import { StudentRecordingRow } from './StudentRecordingRow';
-import { teacherOptionsQuery } from '@/features/people/students/api';
+import { useTeachersFor } from '@/features/people/students/use-teachers-for';
 
 const R = t.studentRecordings;
 
@@ -32,7 +32,7 @@ export function StudentRecordings({ studentId, role }: { studentId: string; role
   const [filters, setFilters] = useState<StudentRecordingFilters>({});
   const [page, setPage] = useState(1);
   const list = useQuery(studentRecordingsQuery({ studentId, filters, page }));
-  const teachers = useQuery({ ...teacherOptionsQuery, enabled: role === 'admin' });
+  const teachers = useTeachersFor({}, role === 'admin');
   const all = (teachers.data ?? []).map((x) => ({ id: x.id, name: teacherLabel(x) }));
   const filtered = Object.values(filters).some(Boolean);
   const change = (next: StudentRecordingFilters) => {

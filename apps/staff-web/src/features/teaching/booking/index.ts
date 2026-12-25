@@ -72,5 +72,6 @@ export {
 } from './mode';
 export { dayAtText } from './steps/slots/day-at';
 export { pickedText, SlotStep, type SlotStepProps } from './steps/slots/SlotStep';
+export { useTeachersForAll } from './steps/slots/use-teachers-for-all';
 export { TrialDatesSection } from './trial-date/TrialDatesSection';
 export { TrialDateDialog, type TrialDateDialogProps } from './trial-date/dialog/TrialDateDialog';

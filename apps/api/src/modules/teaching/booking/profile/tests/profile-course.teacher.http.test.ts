@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import {
   ADMIN,
   BODY,
@@ -61,6 +62,17 @@ describe('POST /students/:id/course-teacher/change', () => {
     expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
   });
 
+  it('a man for a girl: 409 gender_rule from the check and the change, the teacher stays (R-OPEN)', async () => {
+    t.m.fit.assertPair.mockRejectedValue(conflict('gender_rule'));
+    for (const url of [URL, `${URL}/check`]) {
+      const res = await t.post('admin', url, MOVE);
+      expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
+    }
+    expect(t.m.fit.assertPair).toHaveBeenCalledWith({ teacherId: T_NEW, studentIds: [S1] });
+    expect(t.m.writer.apply).not.toHaveBeenCalled();
+    expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
+  });
+
   it('the new teacher is busy: 409 conflict, the teacher stays', async () => {
     t.m.checker.check.mockResolvedValue([
       {
@@ -92,6 +104,14 @@ describe('POST /students/:id/course-teacher/change', () => {
     const res = await t.post('sales', URL, MOVE);
     expect([res.statusCode, res.json()]).toEqual([201, RESULT]);
     expect(t.m.writer.apply).not.toHaveBeenCalled();
+    expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
+  });
+
+  it('a used request id brings no man into the file of a girl either', async () => {
+    t.m.writer.replay.mockResolvedValue(RESULT);
+    t.m.fit.assertPair.mockRejectedValue(conflict('gender_rule'));
+    const res = await t.post('sales', URL, MOVE);
+    expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
     expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
   });
 

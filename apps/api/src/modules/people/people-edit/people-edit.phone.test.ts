@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { PeopleStudentPatch } from '@ab/shared';
 import { HttpException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
@@ -19,7 +20,7 @@ function setup(results: Record<string, FakeResult[]>) {
   const fake = fakeDb(results);
   const audit = new AuditService(fake.db);
   const guardians = new GuardiansService(fake.db);
-  const students = new StudentsService(fake.db, guardians, audit);
+  const students = new StudentsService(fake.db, guardians, audit, aFit());
   const service = new PeopleEditService(new PeopleEditRepo(fake.db), students, guardians, audit);
   const edit = (patch: PeopleStudentPatch, admin = false) =>
     service.editStudent({ id: 's1', patch, actorId: 'u1', admin });

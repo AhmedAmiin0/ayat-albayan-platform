@@ -1,5 +1,6 @@
 import type { BookingResult, InstantLessonRequest, InstantLessonResult } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { TeacherFit } from '@/modules/people/teachers';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { meetingLinkFor } from '@/modules/teaching/booking/core/booking.mapper';
 import { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
@@ -22,6 +23,7 @@ export class InstantLessonService {
     private readonly booking: BookingRepo,
     private readonly writes: InstantRepo,
     private readonly checker: ConflictChecker,
+    private readonly fit: TeacherFit,
   ) {}
 
   async create({ req, actorId }: InstantInput, now = new Date()): Promise<InstantLessonResult> {
@@ -31,6 +33,7 @@ export class InstantLessonService {
     if (!teacher) throw httpError(HttpStatus.NOT_FOUND, 'teacher_not_found');
     const students = await this.booking.students(req.studentIds);
     if (students.length !== req.studentIds.length) throw httpError(HttpStatus.NOT_FOUND, 'student_not_found');
+    await this.fit.assertPair({ teacherId: teacher.id, studentIds: req.studentIds });
     const plan = instantPlan({ now, tz: teacher.tz, durationMin: req.durationMin });
     const conflicts = await this.checker.check({
       teacherId: teacher.id,
