@@ -935,6 +935,488 @@
   },
   "response": "empty"
  },
+ "DELETE /hr/staff/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": "empty"
+ },
+ "DELETE /hr/staff/:id/end": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "avatar_url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "role": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "admin",
+        "teacher",
+        "guardian",
+        "assistant",
+        "sales",
+        "student"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "job_title": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "department": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "profile_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "phone_e164": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "manager": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "avatar_url"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "work_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "employee",
+        "freelancer",
+        "volunteer"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "lives_abroad": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "started_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ended_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "end_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "resigned",
+        "ended_by_us",
+        "term_over",
+        "other"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "contracts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "open",
+         "fixed",
+         "trial"
+        ]
+       },
+       "paid_by": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "lesson",
+           "month"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "from_day": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+       },
+       "until_day": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "trial_until": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "notice_days": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_no": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_on": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "upcoming",
+         "valid",
+         "ending",
+         "ended"
+        ]
+       },
+       "days_left": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "kind",
+       "paid_by",
+       "from_day",
+       "until_day",
+       "trial_until",
+       "notice_days",
+       "registered_no",
+       "registered_on",
+       "id",
+       "state",
+       "days_left"
+      ]
+     }
+    },
+    "papers": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "missing"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ended"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        }
+       },
+       "required": [
+        "state",
+        "kind"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ending"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        },
+        "days_left": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "kind",
+        "days_left"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "complete"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "avatar_url",
+    "role",
+    "job_title",
+    "department",
+    "version",
+    "teacher_id",
+    "profile_id",
+    "phone_e164",
+    "manager",
+    "work_kind",
+    "lives_abroad",
+    "started_on",
+    "ended_on",
+    "end_kind"
+   ]
+  }
+ },
  "DELETE /i18n/:locale/:key": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -13242,6 +13724,322 @@
    ]
   }
  },
+ "GET /hr/departments": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "leader": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+           },
+           "name": {
+            "type": "string"
+           },
+           "avatar_url": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "id",
+           "name",
+           "avatar_url"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "position": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "active": {
+        "type": "boolean"
+       },
+       "people": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "faces": {
+        "maxItems": 6,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+          },
+          "name": {
+           "type": "string"
+          },
+          "avatar_url": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "id",
+          "name",
+          "avatar_url"
+         ]
+        }
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "leader",
+       "position",
+       "active",
+       "people",
+       "faces"
+      ]
+     }
+    },
+    "without": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "items",
+    "without"
+   ]
+  }
+ },
+ "GET /hr/me": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "avatar_url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "role": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "admin",
+        "teacher",
+        "guardian",
+        "assistant",
+        "sales",
+        "student"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "job_title": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "department": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "leads": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "name"
+      ]
+     }
+    },
+    "papers": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "missing"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ended"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        }
+       },
+       "required": [
+        "state",
+        "kind"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ending"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        },
+        "days_left": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "kind",
+        "days_left"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "complete"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "avatar_url",
+    "role",
+    "job_title",
+    "department",
+    "leads",
+    "papers"
+   ]
+  }
+ },
  "GET /hr/settings": {
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -13362,6 +14160,996 @@
     "papers_backup",
     "on",
     "parts"
+   ]
+  }
+ },
+ "GET /hr/staff": {
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "q": {
+     "type": "string",
+     "maxLength": 100
+    },
+    "department": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "string",
+       "const": "none"
+      }
+     ]
+    },
+    "state": {
+     "default": "working",
+     "type": "string",
+     "enum": [
+      "working",
+      "away",
+      "left"
+     ]
+    },
+    "papers": {
+     "type": "string",
+     "enum": [
+      "missing",
+      "ended",
+      "ending",
+      "complete"
+     ]
+    },
+    "cursor": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    }
+   }
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "avatar_url": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "role": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "admin",
+           "teacher",
+           "guardian",
+           "assistant",
+           "sales",
+           "student"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "job_title": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "department": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+           },
+           "name": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "name"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "manager": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+           },
+           "name": {
+            "type": "string"
+           },
+           "avatar_url": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "id",
+           "name",
+           "avatar_url"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "work_kind": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "employee",
+           "freelancer",
+           "volunteer"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "contract": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "open",
+             "fixed",
+             "trial"
+            ]
+           },
+           "paid_by": {
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               "lesson",
+               "month"
+              ]
+             },
+             {
+              "type": "null"
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "paid_by"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "ended_on": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "papers": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "state": {
+            "type": "string",
+            "const": "missing"
+           },
+           "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+           }
+          },
+          "required": [
+           "state",
+           "count"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "state": {
+            "type": "string",
+            "const": "ended"
+           },
+           "kind": {
+            "type": "object",
+            "properties": {
+             "name_ar": {
+              "type": "string"
+             },
+             "name_en": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            },
+            "required": [
+             "name_ar",
+             "name_en"
+            ]
+           }
+          },
+          "required": [
+           "state",
+           "kind"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "state": {
+            "type": "string",
+            "const": "ending"
+           },
+           "kind": {
+            "type": "object",
+            "properties": {
+             "name_ar": {
+              "type": "string"
+             },
+             "name_en": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            },
+            "required": [
+             "name_ar",
+             "name_en"
+            ]
+           },
+           "days_left": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+           }
+          },
+          "required": [
+           "state",
+           "kind",
+           "days_left"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "state": {
+            "type": "string",
+            "const": "complete"
+           }
+          },
+          "required": [
+           "state"
+          ]
+         }
+        ]
+       },
+       "away_today": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "avatar_url",
+       "role",
+       "job_title",
+       "department",
+       "manager",
+       "work_kind",
+       "ended_on"
+      ]
+     }
+    },
+    "next_cursor": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "counts": {
+     "type": "object",
+     "properties": {
+      "working": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "papers_ending": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "away_today": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "working"
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "items",
+    "next_cursor",
+    "counts",
+    "server_now"
+   ]
+  }
+ },
+ "GET /hr/staff/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "avatar_url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "role": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "admin",
+        "teacher",
+        "guardian",
+        "assistant",
+        "sales",
+        "student"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "job_title": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "department": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "profile_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "phone_e164": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "manager": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "avatar_url"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "work_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "employee",
+        "freelancer",
+        "volunteer"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "lives_abroad": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "started_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ended_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "end_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "resigned",
+        "ended_by_us",
+        "term_over",
+        "other"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "contracts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "open",
+         "fixed",
+         "trial"
+        ]
+       },
+       "paid_by": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "lesson",
+           "month"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "from_day": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+       },
+       "until_day": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "trial_until": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "notice_days": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_no": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_on": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "upcoming",
+         "valid",
+         "ending",
+         "ended"
+        ]
+       },
+       "days_left": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "kind",
+       "paid_by",
+       "from_day",
+       "until_day",
+       "trial_until",
+       "notice_days",
+       "registered_no",
+       "registered_on",
+       "id",
+       "state",
+       "days_left"
+      ]
+     }
+    },
+    "papers": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "missing"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ended"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        }
+       },
+       "required": [
+        "state",
+        "kind"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ending"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        },
+        "days_left": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "kind",
+        "days_left"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "complete"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "avatar_url",
+    "role",
+    "job_title",
+    "department",
+    "version",
+    "teacher_id",
+    "profile_id",
+    "phone_e164",
+    "manager",
+    "work_kind",
+    "lives_abroad",
+    "started_on",
+    "ended_on",
+    "end_kind"
+   ]
+  }
+ },
+ "GET /hr/staff/:id/ending": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "profile_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "open": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "item": {
+        "type": "string",
+        "enum": [
+         "students",
+         "lessons",
+         "login",
+         "papers",
+         "leave",
+         "pay"
+        ]
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "item",
+       "count"
+      ]
+     }
+    }
+   },
+   "required": [
+    "teacher_id",
+    "profile_id",
+    "open"
+   ]
+  }
+ },
+ "GET /hr/staff/candidates": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "teacher_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "profile_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "name": {
+        "type": "string"
+       },
+       "avatar_url": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "role": {
+        "type": "string",
+        "enum": [
+         "admin",
+         "teacher",
+         "guardian",
+         "assistant",
+         "sales",
+         "student"
+        ]
+       }
+      },
+      "required": [
+       "teacher_id",
+       "profile_id",
+       "name",
+       "avatar_url",
+       "role"
+      ]
+     }
+    }
+   },
+   "required": [
+    "items"
    ]
   }
  },
@@ -58281,6 +60069,148 @@
    ]
   }
  },
+ "PATCH /hr/departments/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "leader_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "position": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "active": {
+     "type": "boolean"
+    }
+   }
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "leader": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "avatar_url"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "position": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "active": {
+     "type": "boolean"
+    },
+    "people": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "faces": {
+     "maxItems": 6,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "avatar_url": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "avatar_url"
+      ]
+     }
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "leader",
+    "position",
+    "active",
+    "people",
+    "faces"
+   ]
+  }
+ },
  "PATCH /hr/settings": {
   "body": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -58457,6 +60387,843 @@
     "papers_backup",
     "on",
     "parts"
+   ]
+  }
+ },
+ "PATCH /hr/staff/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "profile_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "own_name": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "own_phone_e164": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "job_title": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "department_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "work_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "employee",
+        "freelancer",
+        "volunteer"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "lives_abroad": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "started_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "version"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "avatar_url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "role": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "admin",
+        "teacher",
+        "guardian",
+        "assistant",
+        "sales",
+        "student"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "job_title": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "department": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "profile_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "phone_e164": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "manager": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "avatar_url"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "work_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "employee",
+        "freelancer",
+        "volunteer"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "lives_abroad": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "started_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ended_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "end_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "resigned",
+        "ended_by_us",
+        "term_over",
+        "other"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "contracts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "open",
+         "fixed",
+         "trial"
+        ]
+       },
+       "paid_by": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "lesson",
+           "month"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "from_day": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+       },
+       "until_day": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "trial_until": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "notice_days": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_no": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_on": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "upcoming",
+         "valid",
+         "ending",
+         "ended"
+        ]
+       },
+       "days_left": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "kind",
+       "paid_by",
+       "from_day",
+       "until_day",
+       "trial_until",
+       "notice_days",
+       "registered_no",
+       "registered_on",
+       "id",
+       "state",
+       "days_left"
+      ]
+     }
+    },
+    "papers": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "missing"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ended"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        }
+       },
+       "required": [
+        "state",
+        "kind"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ending"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        },
+        "days_left": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "kind",
+        "days_left"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "complete"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "avatar_url",
+    "role",
+    "job_title",
+    "department",
+    "version",
+    "teacher_id",
+    "profile_id",
+    "phone_e164",
+    "manager",
+    "work_kind",
+    "lives_abroad",
+    "started_on",
+    "ended_on",
+    "end_kind"
+   ]
+  }
+ },
+ "PATCH /hr/staff/:id/contracts/:contractId": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "contractId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id",
+    "contractId"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "open",
+      "fixed",
+      "trial"
+     ]
+    },
+    "paid_by": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "lesson",
+        "month"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "from_day": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "until_day": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "trial_until": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "notice_days": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 365
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registered_no": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registered_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "open",
+      "fixed",
+      "trial"
+     ]
+    },
+    "paid_by": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "lesson",
+        "month"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "from_day": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "until_day": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "trial_until": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "notice_days": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 365
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registered_no": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registered_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "upcoming",
+      "valid",
+      "ending",
+      "ended"
+     ]
+    },
+    "days_left": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "kind",
+    "paid_by",
+    "from_day",
+    "until_day",
+    "trial_until",
+    "notice_days",
+    "registered_no",
+    "registered_on",
+    "id",
+    "state",
+    "days_left"
    ]
   }
  },
@@ -80225,6 +82992,1549 @@
     "created_by",
     "created_at",
     "updated_at"
+   ]
+  }
+ },
+ "POST /hr/departments": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "leader_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "name"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "leader": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "avatar_url"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "position": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "active": {
+     "type": "boolean"
+    },
+    "people": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991
+    },
+    "faces": {
+     "maxItems": 6,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "avatar_url": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "avatar_url"
+      ]
+     }
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "leader",
+    "position",
+    "active",
+    "people",
+    "faces"
+   ]
+  }
+ },
+ "POST /hr/staff": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "profile_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "own_name": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "own_phone_e164": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "job_title": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "department_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "manager_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "work_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "employee",
+        "freelancer",
+        "volunteer"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "lives_abroad": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "started_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "applicant_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "avatar_url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "role": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "admin",
+        "teacher",
+        "guardian",
+        "assistant",
+        "sales",
+        "student"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "job_title": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "department": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "profile_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "phone_e164": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "manager": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "avatar_url"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "work_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "employee",
+        "freelancer",
+        "volunteer"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "lives_abroad": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "started_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ended_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "end_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "resigned",
+        "ended_by_us",
+        "term_over",
+        "other"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "contracts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "open",
+         "fixed",
+         "trial"
+        ]
+       },
+       "paid_by": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "lesson",
+           "month"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "from_day": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+       },
+       "until_day": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "trial_until": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "notice_days": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_no": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_on": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "upcoming",
+         "valid",
+         "ending",
+         "ended"
+        ]
+       },
+       "days_left": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "kind",
+       "paid_by",
+       "from_day",
+       "until_day",
+       "trial_until",
+       "notice_days",
+       "registered_no",
+       "registered_on",
+       "id",
+       "state",
+       "days_left"
+      ]
+     }
+    },
+    "papers": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "missing"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ended"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        }
+       },
+       "required": [
+        "state",
+        "kind"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ending"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        },
+        "days_left": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "kind",
+        "days_left"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "complete"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "avatar_url",
+    "role",
+    "job_title",
+    "department",
+    "version",
+    "teacher_id",
+    "profile_id",
+    "phone_e164",
+    "manager",
+    "work_kind",
+    "lives_abroad",
+    "started_on",
+    "ended_on",
+    "end_kind"
+   ]
+  }
+ },
+ "POST /hr/staff/:id/contracts": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "open",
+      "fixed",
+      "trial"
+     ]
+    },
+    "paid_by": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "lesson",
+        "month"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "from_day": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "until_day": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "trial_until": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "notice_days": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 365
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registered_no": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registered_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "kind",
+    "paid_by",
+    "from_day",
+    "until_day",
+    "trial_until",
+    "notice_days",
+    "registered_no",
+    "registered_on"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "enum": [
+      "open",
+      "fixed",
+      "trial"
+     ]
+    },
+    "paid_by": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "lesson",
+        "month"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "from_day": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "until_day": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "trial_until": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "notice_days": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 365
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registered_no": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registered_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "upcoming",
+      "valid",
+      "ending",
+      "ended"
+     ]
+    },
+    "days_left": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "kind",
+    "paid_by",
+    "from_day",
+    "until_day",
+    "trial_until",
+    "notice_days",
+    "registered_no",
+    "registered_on",
+    "id",
+    "state",
+    "days_left"
+   ]
+  }
+ },
+ "POST /hr/staff/:id/end": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "ended_on": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "end_kind": {
+     "type": "string",
+     "enum": [
+      "resigned",
+      "ended_by_us",
+      "term_over",
+      "other"
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "ended_on",
+    "end_kind",
+    "version"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "name": {
+     "type": "string"
+    },
+    "avatar_url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "role": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "admin",
+        "teacher",
+        "guardian",
+        "assistant",
+        "sales",
+        "student"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "job_title": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "department": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "name"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "teacher_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "profile_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "phone_e164": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "manager": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "name": {
+         "type": "string"
+        },
+        "avatar_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "avatar_url"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "work_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "employee",
+        "freelancer",
+        "volunteer"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "lives_abroad": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "started_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ended_on": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "end_kind": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "resigned",
+        "ended_by_us",
+        "term_over",
+        "other"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "contracts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "open",
+         "fixed",
+         "trial"
+        ]
+       },
+       "paid_by": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "lesson",
+           "month"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "from_day": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+       },
+       "until_day": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "trial_until": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "notice_days": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 365
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_no": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "registered_on": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "state": {
+        "type": "string",
+        "enum": [
+         "upcoming",
+         "valid",
+         "ending",
+         "ended"
+        ]
+       },
+       "days_left": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "kind",
+       "paid_by",
+       "from_day",
+       "until_day",
+       "trial_until",
+       "notice_days",
+       "registered_no",
+       "registered_on",
+       "id",
+       "state",
+       "days_left"
+      ]
+     }
+    },
+    "papers": {
+     "oneOf": [
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "missing"
+        },
+        "count": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "count"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ended"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        }
+       },
+       "required": [
+        "state",
+        "kind"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "ending"
+        },
+        "kind": {
+         "type": "object",
+         "properties": {
+          "name_ar": {
+           "type": "string"
+          },
+          "name_en": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "name_ar",
+          "name_en"
+         ]
+        },
+        "days_left": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 9007199254740991
+        }
+       },
+       "required": [
+        "state",
+        "kind",
+        "days_left"
+       ]
+      },
+      {
+       "type": "object",
+       "properties": {
+        "state": {
+         "type": "string",
+         "const": "complete"
+        }
+       },
+       "required": [
+        "state"
+       ]
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "avatar_url",
+    "role",
+    "job_title",
+    "department",
+    "version",
+    "teacher_id",
+    "profile_id",
+    "phone_e164",
+    "manager",
+    "work_kind",
+    "lives_abroad",
+    "started_on",
+    "ended_on",
+    "end_kind"
+   ]
+  }
+ },
+ "POST /hr/staff/import": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "people": {
+     "minItems": 1,
+     "maxItems": 200,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "teacher_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "profile_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       }
+      }
+     }
+    }
+   },
+   "required": [
+    "people"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "added": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+     }
+    },
+    "skipped": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "teacher_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "profile_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "reason": {
+        "type": "string",
+        "enum": [
+         "already_there",
+         "not_found",
+         "login_mismatch"
+        ]
+       }
+      },
+      "required": [
+       "teacher_id",
+       "profile_id",
+       "reason"
+      ]
+     }
+    }
+   },
+   "required": [
+    "added",
+    "skipped"
    ]
   }
  },

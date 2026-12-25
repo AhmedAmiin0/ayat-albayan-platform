@@ -1,0 +1,70 @@
+import { STAFF_ROLES } from '@ab/catalog';
+import { STAFF_IMPORT_SKIPS, STAFF_LIST_STATES } from '@ab/shared';
+import { describe, expect, it } from 'vitest';
+import { staffMigration } from '@/modules/people/staff/tests/staff-migrations.test-util';
+
+// Read as text; e2e/tests/people/hr-records-*.sql.spec.ts runs them on a real database.
+
+const FILES = [
+  'staff_teacher_link',
+  'staff_people',
+  'staff_import',
+  'staff_end',
+  'staff_live',
+  'staff_departments_read',
+] as const;
+
+const literalsOf = (text: string): string[] =>
+  [...text.matchAll(/'(\w+)'/g)].map(([, value = '']) => value);
+
+describe('the functions of the staff records', () => {
+  it.each(FILES)('%s pins every search path and takes every function from a client', (file) => {
+    const { raw, flat } = staffMigration(file);
+    expect(raw.startsWith('-- module: hr\n')).toBe(true);
+    expect(raw).toContain('MANUAL ROLLBACK');
+    const made = [...flat.matchAll(/create or replace function (public\.\w+)\(/g)];
+    expect(flat.match(/set search_path = ''/g)).toHaveLength(made.length);
+    const [revoked = ''] = /revoke execute on function .*? from public, anon/.exec(flat) ?? [];
+    for (const [, name = ''] of made) expect(revoked).toContain(`${name}(`);
+  });
+
+  it('gives a signed-in client one function: may it join the live topic', () => {
+    const grants = FILES.flatMap((file) => [
+      ...staffMigration(file).flat.matchAll(/grant \w+ on ([^;]+?) to ([^;]+);/g),
+    ]);
+    const toClients = grants.filter(([, , to = '']) => to !== 'service_role');
+    expect(toClients.map(([, what, to]) => [what, to])).toEqual([
+      ['function public.staff_live_reader()', 'authenticated'],
+    ]);
+  });
+
+  it('keeps the view of names from every client', () => {
+    const { flat } = staffMigration('staff_people');
+    expect(flat).toContain('view public.staff_people with (security_invoker = true)');
+    expect(flat).toContain('revoke all on public.staff_people from public, anon, authenticated;');
+  });
+
+  it('counts as staff the roles the catalog does, wherever a login is asked about', () => {
+    const lists = [...staffMigration('staff_import').flat.matchAll(/p\.role in \(([^)]*)\)/g)];
+    expect(lists).toHaveLength(2);
+    for (const [, list = ''] of lists) expect(literalsOf(list)).toEqual([...STAFF_ROLES]);
+  });
+
+  it('answers only with the reasons and states the contracts name', () => {
+    const reasons = [
+      ...staffMigration('staff_import').flat.matchAll(/(?:then|select) '(\w+)'/g),
+    ].map(([, reason]) => reason);
+    expect(new Set(reasons)).toEqual(new Set(STAFF_IMPORT_SKIPS));
+    const [, states = ''] =
+      /case p_state (.*?) end/.exec(staffMigration('staff_people').flat) ?? [];
+    expect(literalsOf(states)).toEqual(
+      STAFF_LIST_STATES.filter((s) => s !== 'working').toReversed(),
+    );
+  });
+
+  it('ends the work only over the version that was read, and never by itself', () => {
+    const { flat } = staffMigration('staff_end');
+    expect(flat).toContain('where m.id = p_member and m.version = p_version;');
+    expect(flat).not.toMatch(/create trigger|cron/);
+  });
+});

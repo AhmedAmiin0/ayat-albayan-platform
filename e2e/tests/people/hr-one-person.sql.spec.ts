@@ -31,13 +31,13 @@ test.describe('one staff row per person', () => {
         teacher: await teacher(tx, { name: 'معلمة أولى', login: first }),
       });
       const again = () => staff(tx, { login: first });
-      expect(await refusal(tx, again)).toBe('staff_members_profile_id_key');
+      expect(await refusal(tx, again)).toBe('staff_members_teacher_id_key');
       await tx`update public.staff_members set profile_id = null where id = ${member}`;
-      expect(await refusal(tx, again)).toBe('staff_members_one_person');
+      expect(await refusal(tx, again)).toBe('staff_members_teacher_id_key');
       await staff(tx, { login: second });
       const later = await teacher(tx, { name: 'معلمة ثانية', login: second });
       const asTeacher = () => staff(tx, { teacher: later });
-      expect(await refusal(tx, asTeacher)).toBe('staff_members_profile_id_key');
+      expect(await refusal(tx, asTeacher)).toBe('staff_members_teacher_id_key');
     });
   });
 

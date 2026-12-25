@@ -2,6 +2,7 @@ import type { LinkCandidate, LinkedRecord, LinkKind } from '@ab/shared';
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { Db } from '@/common/db/db.module';
 import { done, maybe, pgError } from '@/common/db/errors';
+import { PERSON_TAKEN_ERRORS } from '@/modules/people/staff';
 import type { LinkTarget } from './users.store';
 
 // The teachers / students / guardians rows a login links to. One small block per table: the
@@ -31,7 +32,7 @@ export async function linkTarget(db: Db, kind: LinkKind, id: string): Promise<Li
 /** Sets profile_id only while it is null; false = somebody linked it first. */
 export async function link(db: Db, ctx: { kind: LinkKind; id: string; profileId: string }): Promise<boolean> {
   const { data, error } = await db.from(LINK_TABLE[ctx.kind]).update({ profile_id: ctx.profileId }).eq('id', ctx.id).is('profile_id', null).select('id');
-  if (error) throw pgError(error);
+  if (error) throw pgError(error, PERSON_TAKEN_ERRORS);
   return data.length > 0;
 }
 

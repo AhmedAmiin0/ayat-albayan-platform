@@ -66,6 +66,15 @@ Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf. It is in
 the MinIO `init.sh`; one API test keeps `init.sh` equal to `BUCKETS`. `backup.sh` leaves it out
 always, the Drive runner unless `hr_papers_backup` is on (docs/81 §6).
 
+`…111` to `…116` (part «staff records»): a login on file that becomes a teacher keeps its one row
+(`staff_teacher_link`); the view `staff_people` with `staff_page`, `staff_counts` and
+`staff_paper_facts` (`staff_people`); `staff_link_problem`, `staff_candidates` and `staff_import`
+(`staff_import`); `staff_end_work` and `staff_undo_end`, which also close and reopen the running
+contract (`staff_end`); the outbox row and the broadcast on the private topic `hr:staff`, event
+`staff_changed`, for the holders of `staff.read` or `staff.papers` (`staff_live`);
+`staff_departments_read`. A leader and the person themselves get no broadcast and read again when
+they open the page.
+
 `…110_staff_keys.sql`: the keys for the system admin role. `…120_staff_settings.sql` only if the
 settings seeder does not create the rows itself. `…130_stand_in.sql`: `lessons.stand_in_for` and the
 before-insert trigger that carries it on; `apply_lesson_changes` with an optional `keep_confirmed`
@@ -83,7 +92,7 @@ while the part is off. «كالمعتاد» is a line of `audit_log` (`kept_in_l
 | `PATCH /hr/settings` (single values of §2) | none · `settings.write` |
 | `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · read: `staff.read` or `settings.read`; write: `staff.write` |
 | `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |
-| `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read` or `staff.papers`, fields cut (docs/81 §4); write: `staff.write` |
+| `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read`, `staff.papers` or the person's leader, fields cut (docs/81 §4); write: `staff.write` |
 | `GET /hr/staff/candidates`, `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
 | `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same |
 | `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |

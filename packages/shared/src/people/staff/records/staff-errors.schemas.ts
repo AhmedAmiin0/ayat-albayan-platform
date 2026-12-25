@@ -13,6 +13,10 @@ export const STAFF_ERRORS = [
   'end_before_start',
   'contract_overlap',
   'not_empty',
+  'staff_not_found',
+  'person_not_found',
+  'department_not_found',
+  'contract_not_found',
 ] as const;
 export const staffErrorSchema = z.enum(STAFF_ERRORS);
 export type StaffError = z.infer<typeof staffErrorSchema>;

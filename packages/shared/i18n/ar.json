@@ -3096,6 +3096,7 @@
     "errors": {
       "email_taken": "هذا البريد الإلكتروني مستخدم في حساب آخر.",
       "link_taken": "هذا السجل مرتبط بحساب بالفعل.",
+      "person_taken": "حساب الدخول هذا مسجّل في ملف موظف/ة آخر.",
       "cannot_disable_self": "لا يمكنك تعطيل حسابك بنفسك.",
       "cannot_delete_self": "لا يمكنك حذف حسابك بنفسك.",
       "last_admin": "يجب أن يبقى مدير واحد على الأقل مفعّلًا.",
@@ -6835,7 +6836,10 @@
       "threads": "محادثة",
       "activity": "جلسة الدخول",
       "i18n": "الترجمات",
-      "translations": "الترجمات"
+      "translations": "الترجمات",
+      "staff": "موظف/ة",
+      "departments": "قسم",
+      "hr": "شؤون الموظفين"
     },
     "verbs": {
       "create": "إضافة",
@@ -6846,7 +6850,12 @@
       "submit": "إرسال",
       "changeStatus": "تغيير حالة",
       "merge": "دمج",
-      "draft": "حفظ مسودة"
+      "draft": "حفظ مسودة",
+      "addContract": "إضافة عقد",
+      "editContract": "تعديل عقد",
+      "endWork": "إنهاء عمل",
+      "undoEnd": "التراجع عن إنهاء عمل",
+      "importPeople": "إضافة الموجودين إلى"
     },
     "actions": {
       "authSession": {
@@ -6882,6 +6891,15 @@
       "translations": {
         "save": "تعديل ترجمة",
         "restore": "استعادة نص أصلي"
+      },
+      "staff": {
+        "create": "إضافة موظف/ة",
+        "update": "تعديل ملف موظف/ة",
+        "remove": "حذف ملف موظف/ة"
+      },
+      "departments": {
+        "create": "إضافة قسم",
+        "update": "تعديل قسم"
       }
     }
   },
@@ -12500,6 +12518,10 @@
         "until_day_required": "حدّد آخر يوم في العقد",
         "end_before_start": "آخر يوم قبل أول يوم، صحّح التاريخ",
         "contract_overlap": "لهذا الشخص عقد آخر في المدة نفسها",
+        "staff_not_found": "لم نجد هذا الملف",
+        "person_not_found": "لم نجد هذا المعلم/ة أو حساب الدخول",
+        "department_not_found": "لم نجد هذا القسم",
+        "contract_not_found": "لم نجد هذا العقد",
         "not_empty": "في هذا الملف بيانات محفوظة، فلا يمكن حذفه"
       }
     },

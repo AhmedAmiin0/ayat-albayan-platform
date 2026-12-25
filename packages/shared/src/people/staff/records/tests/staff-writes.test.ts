@@ -73,6 +73,13 @@ describe('contracts', () => {
     expect(messages(create({ until_day: '2026-01-03' }))).toEqual(['end_before_start']);
   });
 
+  it('refuses what its table would refuse: an early end of trial, a long number', () => {
+    expect(create({ trial_until: '2026-01-04' }).success).toBe(true);
+    expect(messages(create({ trial_until: '2026-01-03' }))).toEqual(['end_before_start']);
+    expect(create({ registered_no: '7'.repeat(60) }).success).toBe(true);
+    expect(create({ registered_no: '7'.repeat(61) }).success).toBe(false);
+  });
+
   it('is paid by the lesson, by the month, or not said', () => {
     expect(
       [create({ paid_by: 'lesson' }), create({ paid_by: 'month' })].map((r) => r.success),

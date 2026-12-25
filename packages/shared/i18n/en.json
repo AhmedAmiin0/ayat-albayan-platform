@@ -3096,6 +3096,7 @@
     "errors": {
       "email_taken": "This email is already used by another account.",
       "link_taken": "This record already has a login.",
+      "person_taken": "This login is on the staff file of someone else.",
       "cannot_disable_self": "You cannot disable your own account.",
       "cannot_delete_self": "You cannot delete your own account.",
       "last_admin": "At least one active admin must remain.",
@@ -6835,7 +6836,10 @@
       "threads": "Conversation",
       "activity": "Sign-in session",
       "i18n": "Translations",
-      "translations": "Translations"
+      "translations": "Translations",
+      "staff": "Staff member",
+      "departments": "Department",
+      "hr": "Staff files"
     },
     "verbs": {
       "create": "Create",
@@ -6846,7 +6850,12 @@
       "submit": "Submit",
       "changeStatus": "Change status",
       "merge": "Merge",
-      "draft": "Save draft"
+      "draft": "Save draft",
+      "addContract": "Add a contract:",
+      "editContract": "Edit a contract:",
+      "endWork": "End work:",
+      "undoEnd": "Take back the end of work:",
+      "importPeople": "Add current people:"
     },
     "actions": {
       "authSession": {
@@ -6882,6 +6891,15 @@
       "translations": {
         "save": "Edit a translation",
         "restore": "Restore an original text"
+      },
+      "staff": {
+        "create": "Added a staff member",
+        "update": "Edited a staff file",
+        "remove": "Deleted a staff file"
+      },
+      "departments": {
+        "create": "Added a department",
+        "update": "Edited a department"
       }
     }
   },
@@ -12494,6 +12512,10 @@
         "until_day_required": "Set the last day of the contract",
         "end_before_start": "The last day is before the first day. Correct the date",
         "contract_overlap": "This person has another contract in the same period",
+        "staff_not_found": "We could not find this file",
+        "person_not_found": "We could not find this teacher or login",
+        "department_not_found": "We could not find this department",
+        "contract_not_found": "We could not find this contract",
         "not_empty": "This file holds saved records, so it cannot be deleted"
       }
     },

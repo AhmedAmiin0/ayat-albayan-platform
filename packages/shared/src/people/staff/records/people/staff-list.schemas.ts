@@ -12,6 +12,7 @@ export type StaffListState = z.infer<typeof staffListStateSchema>;
 
 /** A row of docs/design/hr/Staff.dc.html; a key the caller has no right to is absent. */
 export const staffRowSchema = staffJobSchema.extend({
+  /** Who leads the person: the manager named on the row, else the department's leader. */
   manager: staffPersonSchema.nullable(),
   work_kind: workKindSchema.nullable(),
   /** The contract that holds today, null without one; absent without staff.read. */

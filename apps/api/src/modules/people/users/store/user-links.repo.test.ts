@@ -25,6 +25,14 @@ describe('UserLinksRepo', () => {
     });
   });
 
+  it('says who is taken, not the phone, when the login is on another staff file', async () => {
+    const message = 'violates unique constraint "staff_members_teacher_id_key"';
+    const { db } = fakeDb({ teachers: [{ error: { code: '23505', message } }] });
+    await expect(new UserLinksRepo(db).createTeacher(teacher)).rejects.toMatchObject({
+      ...{ status: 409, response: { code: 'person_taken' } },
+    });
+  });
+
   it('copies the profile name / phone to the linked teacher record', async () => {
     const { db, argsOf } = fakeDb({ teachers: [{}] });
     await new UserLinksRepo(db).syncTeacher('u1', { display_name_ar: 'أ. عمر' });

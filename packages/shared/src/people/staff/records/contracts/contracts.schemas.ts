@@ -23,7 +23,7 @@ const fields = z.object({
   until_day: localDate.nullable(),
   trial_until: localDate.nullable(),
   notice_days: z.int().min(0).max(365).nullable(),
-  registered_no: z.string().trim().min(1).max(80).nullable(),
+  registered_no: z.string().trim().min(1).max(60).nullable(),
   registered_on: localDate.nullable(),
 });
 
@@ -37,6 +37,8 @@ export type StaffContract = z.infer<typeof staffContractSchema>;
 
 type Fields = z.infer<typeof fields>;
 const endsAfterStart = (c: Fields): boolean => c.until_day === null || c.until_day >= c.from_day;
+const triesAfterStart = (c: Fields): boolean =>
+  c.trial_until === null || c.trial_until >= c.from_day;
 const hasNeededEnd = (c: Fields): boolean => c.kind !== 'fixed' || c.until_day !== null;
 
 /**
@@ -45,7 +47,8 @@ const hasNeededEnd = (c: Fields): boolean => c.kind !== 'fixed' || c.until_day !
  */
 export const staffContractCreateSchema = fields
   .refine(hasNeededEnd, { message: 'until_day_required', path: ['until_day'] })
-  .refine(endsAfterStart, { message: 'end_before_start', path: ['until_day'] });
+  .refine(endsAfterStart, { message: 'end_before_start', path: ['until_day'] })
+  .refine(triesAfterStart, { message: 'end_before_start', path: ['trial_until'] });
 export type StaffContractCreate = z.infer<typeof staffContractCreateSchema>;
 
 export const staffContractPatchSchema = partialOf(fields).refine(hasAnyValue, {
