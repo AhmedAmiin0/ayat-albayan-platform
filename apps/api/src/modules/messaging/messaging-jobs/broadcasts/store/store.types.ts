@@ -1,4 +1,4 @@
-import type { Tables } from '@ab/db';
+import type { Json, Tables } from '@ab/db';
 
 /** The columns of crm_broadcasts the API reads (BROADCAST_COLUMNS). */
 export type BroadcastRecord = Pick<
@@ -55,4 +55,14 @@ export interface BroadcastTemplateRecord {
   body_ar: string;
   params: unknown;
   number_ids: string[];
+}
+
+/** crm_broadcast_move's arguments (migration 20270102000130). */
+export interface BroadcastMoveArgs {
+  id: string;
+  actor: string | null;
+  from: string;
+  to: string;
+  version: number;
+  seen: Json;
 }

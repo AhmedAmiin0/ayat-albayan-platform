@@ -2,16 +2,7 @@ import type { Json } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError, rows } from '@/common/db/errors';
-
-/** crm_broadcast_move's arguments (migration 20270102000130). */
-export interface BroadcastMoveArgs {
-  id: string;
-  actor: string | null;
-  from: string;
-  to: string;
-  version: number;
-  seen: Json;
-}
+import type { BroadcastMoveArgs } from './store.types';
 
 /** The campaigns' writes and the job's reads; every state change goes through SQL. */
 @Injectable()

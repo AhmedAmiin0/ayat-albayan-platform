@@ -1,5 +1,6 @@
 import { academyDayStart } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
+import { z } from 'zod';
 import { ar } from '@/common/infra/i18n/server-text';
 import { PushService } from '@/common/push/push.service';
 import { BroadcastsSettings } from '@/modules/messaging/messaging-jobs/broadcasts/access';
@@ -13,6 +14,12 @@ import { sliceSchema, type SliceCampaign } from './slice.schemas';
 /** One after another: every move takes the campaigns lock (852), so none waits on another. */
 const inTurn = <T>(items: readonly T[], step: (item: T) => Promise<void>): Promise<void> =>
   items.reduce<Promise<void>>((before, item) => before.then(() => step(item)), Promise.resolve());
+
+const changedSchema = z.object({ changed: z.literal(true) });
+
+/** Only a hold that happened rings: another move or a failed one leaves the bell quiet. */
+const movedNow = (answer: { data: unknown; error: unknown }): boolean =>
+  answer.error === null && changedSchema.safeParse(answer.data).success;
 
 interface Day {
   zone: string;
@@ -74,7 +81,7 @@ export class BroadcastPass {
     const held = holdReasonOf(c);
     if (held !== null) {
       const seen = { held_reason: held };
-      await this.run.move({
+      const moved = await this.run.move({
         id: c.id,
         actor: null,
         from: 'running',
@@ -82,6 +89,7 @@ export class BroadcastPass {
         version: c.version,
         seen,
       });
+      if (!movedNow(moved)) return;
       this.log.warn(`campaign ${c.id} held: ${held}`);
       await this.push.notifyAdmins('broadcast_held', {
         subject: `broadcast:${c.id}:${c.version}`,

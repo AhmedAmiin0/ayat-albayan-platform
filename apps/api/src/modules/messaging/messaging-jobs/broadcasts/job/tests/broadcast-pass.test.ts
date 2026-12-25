@@ -26,7 +26,9 @@ function world(opts: { on?: boolean; campaigns?: unknown[] } = {}) {
     sectionOn: vi.fn(() => Promise.resolve(opts.on ?? true)),
     pauseAll: vi.fn(() => Promise.resolve(1)),
     slice: vi.fn(() => Promise.resolve({ campaigns: opts.campaigns ?? [] })),
-    move: vi.fn(() => Promise.resolve({ data: { changed: true }, error: null })),
+    move: vi.fn((): Promise<{ data: unknown; error: unknown }> =>
+      Promise.resolve({ data: { changed: true }, error: null }),
+    ),
     due: vi.fn(() => Promise.resolve([])),
   };
   const reads = {
@@ -75,6 +77,18 @@ describe('one pass of the campaigns job', () => {
       'broadcast_held',
       expect.objectContaining({ subject: `broadcast:${ID}:2` }),
     );
+  });
+
+  it.each([
+    ['someone moved it first', { data: { changed: false, code: 'state_changed' }, error: null }],
+    ['the move failed', { data: null, error: { message: 'boom', code: 'XX000' } }],
+  ])('a hold that did not happen rings nobody (%s)', async (_why, answer) => {
+    const w = world({
+      campaigns: [campaign({ hold: { finished_rows: 1, failed_rows: 1, codes: ['131042'] } })],
+    });
+    w.run.move.mockResolvedValueOnce(answer);
+    await w.pass.once(NOW);
+    expect(w.push.notifyAdmins).not.toHaveBeenCalled();
   });
 
   it('a finished campaign ends; a running one with no fact is left alone', async () => {
