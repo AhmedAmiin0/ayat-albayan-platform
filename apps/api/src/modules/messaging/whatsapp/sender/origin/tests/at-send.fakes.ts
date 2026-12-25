@@ -32,7 +32,7 @@ export function world(opts: { allowed?: boolean } = {}) {
   return { atSend, queries, repo, marketing, owners };
 }
 
-export const base: Partial<DueMessage> = {
+const base: Partial<DueMessage> = {
   template_key: null,
   body: 'نص',
   lesson: null,

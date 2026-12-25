@@ -1,5 +1,6 @@
 import type { ConversationChannel } from '@ab/catalog';
 import type { MarketingState, OptOutSource } from '@ab/shared';
+import type { AuditEntry } from '@/common/audit/audit.service';
 
 /** One way to reach a person: a channel and its id there (E.164 on WhatsApp). */
 export interface OptOutAddress {
@@ -24,10 +25,7 @@ export interface OpenStop {
 }
 
 /** Who the audit row is about (a contact, a guardian, a message). */
-export interface OptOutTarget {
-  entity: string;
-  entityId: string;
-}
+export type OptOutTarget = Pick<AuditEntry, 'entity' | 'entityId'>;
 
 /** A stop or an allow of the WhatsApp phones `ids`. */
 export interface OptOutWrite {

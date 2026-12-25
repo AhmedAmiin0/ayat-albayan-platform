@@ -9,7 +9,7 @@ import type { DueMessage, SenderRepo } from '@/modules/messaging/whatsapp/sender
 import type { PassItem } from '@/modules/messaging/whatsapp/sender/drain';
 
 /** A pass's rows ready to drain, and the numbers they route over (null: legacy). */
-export interface PassRead {
+interface PassRead {
   items: PassItem[];
   numbers: readonly OverlayNumber[] | null;
 }

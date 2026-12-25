@@ -10,7 +10,7 @@ import { laneOfRow, type Lane } from './lanes';
 import { phonePool, type Step } from './phone-pool';
 
 /** At most one slow pass every this many ms. */
-export const SLOW_EVERY_MS = 15_000;
+const SLOW_EVERY_MS = 15_000;
 
 interface SlowDeps {
   gate: SendGate;
