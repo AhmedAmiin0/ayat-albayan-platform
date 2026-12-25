@@ -20,7 +20,7 @@ export function LessonDecision(props: LessonDecisionProps) {
         onChange={s.choose}
         accessibilityLabel={t.hr.phone.lessons.decisionFor.replace('{student}', s.names)}
         role="radiogroup"
-        fit
+        wrap
       />
       {s.draft.choice === null ? null : (
         <ChoicePanel

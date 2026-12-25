@@ -18,6 +18,7 @@ export function useCandidates(row: CoverRow, choosing: boolean): Candidates {
   return {
     list: items ?? proposalOf(row),
     count: items?.length ?? null,
+    pending: query.isLoading,
     failed: query.isError,
     retry: () => void query.refetch(),
   };

@@ -2,6 +2,7 @@ import type { PickedFile, SignedUploadSpec } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 import { aPaper } from '@ab/shared/testing';
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { t } from '@ab/mobile-kit';
 import { MyPapersScreen } from '@/account/staff';
 import { IDENTITY, myPapers, RESIDENCE } from '@/account/staff/testing/papers.fixture';
@@ -107,4 +108,25 @@ test('after a failure another kind may be opened, without the failure of the fir
   await press(RESIDENCE.name_ar);
   expect(isKind(RESIDENCE.name_ar)).toBeTruthy();
   expect(screen.queryByText(M.offline)).toBeNull();
+});
+
+test('back does not leave while a paper is on its way; once its failure is said it does', async () => {
+  const { fail } = await sendIdentity();
+  // The list is slow to come again: only the answer counts.
+  mockApi.answer('GET', PATH, new Promise(() => undefined));
+  await press(t.common.back);
+  expect(router.replace).not.toHaveBeenCalled();
+  await act(async () => fail(new TypeError('Network request failed')));
+  expect(await screen.findByText(M.offline)).toBeTruthy();
+  await press(t.common.back);
+  expect(router.replace).toHaveBeenCalledWith('/more/account');
+});
+
+test('back works again as soon as the paper arrived', async () => {
+  const { arrive } = await sendIdentity();
+  mockApi.answer('GET', PATH, new Promise(() => undefined));
+  await act(async () => arrive());
+  expect(await screen.findByText(M.sent)).toBeTruthy();
+  await press(t.common.back);
+  expect(router.replace).toHaveBeenCalledWith('/more/account');
 });

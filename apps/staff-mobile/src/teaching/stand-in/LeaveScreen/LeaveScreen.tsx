@@ -13,8 +13,9 @@ export function LeaveScreen() {
       title={t.hr.phone.lessons.one}
       subtitle={s.subtitle}
       onBack={s.back}
-      refreshing={s.refreshing}
-      onRefresh={s.refresh}
+      busy={s.saving}
+      refreshing={s.pull.refreshing}
+      onRefresh={s.pull.onRefresh}
     >
       {s.state === null ? (
         <LeaveDecisions key={s.timeOffId} timeOffId={s.timeOffId} rows={s.rows} onStep={s.toTop} />
@@ -23,7 +24,7 @@ export function LeaveScreen() {
           state={s.state}
           off={t.hr.phone.lessons.off}
           missing={t.hr.phone.lessons.gone}
-          onRetry={s.refresh}
+          onRetry={s.retry}
         />
       )}
     </RefreshPage>

@@ -4,6 +4,7 @@ import type { AccountHome } from '@/account/account.types';
 import type { Ref } from 'react';
 import type { ScrollView } from 'react-native';
 import type { ReadState } from '@/core/lib/query/read-state';
+import type { RefreshPageProps } from '@/core/ui/layout/RefreshPage';
 
 export interface MyPapersScreenProps {
   /** The account page it was opened from, for back on a tapped notice. */
@@ -40,7 +41,7 @@ export interface MyPapersView {
   /** Does nothing while a paper is on its way. */
   openForm: (kindId: string) => void;
   closeForm: () => void;
-  refreshing: boolean;
-  refresh: () => void;
+  pull: Pick<RefreshPageProps, 'refreshing' | 'onRefresh'>;
+  retry: () => void;
   back: () => void;
 }

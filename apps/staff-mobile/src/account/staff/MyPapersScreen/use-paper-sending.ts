@@ -11,8 +11,9 @@ export function usePaperSending(onSent: () => void): PaperSending {
   const { mutate, reset, isPending, error } = useMutation({
     mutationFn: add.mutationFn,
     onSuccess: onSent,
-    // Also after a failure: without an answer the paper may be there already.
-    onSettled: () => invalidateKeys(client, add.staleKeys()),
+    // Also after a failure: without an answer the paper may be there already. Not awaited, or a
+    // slow read of the list would hold back the failure, and the page, after the answer came.
+    onSettled: () => void invalidateKeys(client, add.staleKeys()),
   });
   return { send: mutate, reset, isPending, error };
 }

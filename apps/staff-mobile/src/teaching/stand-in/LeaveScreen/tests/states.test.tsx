@@ -77,11 +77,27 @@ test('opened after everything was decided: it says so', async () => {
   expect(await screen.findByText(M.allDecided)).toBeTruthy();
 });
 
+test('while the names are read the page says so and holds their place, then they stand there', async () => {
+  let come: (answer: object) => void = () => undefined;
+  mockApi.answer('GET', LIST, coverList(first));
+  mockApi.answer('GET', `/lessons/${FIRST}/stand-ins`, new Promise((resolve) => (come = resolve)));
+  await show();
+  expect(await screen.findByLabelText(t.common.loading)).toBeTruthy();
+  const rows = { includeHiddenElements: true };
+  expect(screen.getAllByTestId('skeleton-card', rows)).toHaveLength(3);
+  expect(screen.getByRole('radio', { name: /هدى سمير/ })).toBeChecked();
+  expect(screen.getByRole('button', { name: M.save })).toBeEnabled();
+  await act(async () => come({ server_now: first.lesson.starts_at, items: [candidate()] }));
+  expect(await screen.findByText(M.available.one)).toBeTruthy();
+  expect(screen.queryByLabelText(t.common.loading)).toBeNull();
+});
+
 test('the names cannot be read: the proposal can still be taken, and read again', async () => {
   mockApi.answer('GET', LIST, coverList(first));
   mockApi.answer('GET', `/lessons/${FIRST}/stand-ins`, Promise.reject(new TypeError('offline')));
   await show();
   expect(await screen.findByText(t.common.loadFailed)).toBeTruthy();
+  expect(screen.queryByLabelText(t.common.loading)).toBeNull();
   expect(screen.getByRole('radio', { name: /هدى سمير/ })).toBeChecked();
   expect(screen.getByRole('button', { name: M.save })).toBeEnabled();
 });
