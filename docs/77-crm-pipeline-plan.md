@@ -571,9 +571,11 @@ functions take `p_custom` from the API.
   `e2e/tests/sales/crm-deals-{access,writes,contacts,race,absorb-race}.sql.spec.ts` and
   `crm-pipelines-manage.sql.spec.ts` (a deal created during a merge and during an absorb, with two
   real sessions).
-- Codes beyond the brief: `pipeline_not_empty` (a pipeline with open deals is not archived) and
-  `stage_missing` (a stage gone or of another pipeline). `deal.stage_changed` has `to` null when a
-  deal is archived.
+- Codes beyond the brief: `pipeline_not_empty` (a pipeline with open deals is not archived),
+  `stage_missing` (a stage gone or of another pipeline) and `name_taken` (a second live pipeline,
+  or a second live stage of one pipeline, with the same name). `deal.stage_changed` has `to` null
+  when a deal is archived. A deal write locks the pipeline before the stage, as an archive does; a
+  rename keeps the old name in its audit row, and every change of order is audited.
 
 ### Task 9: API (built)
 
