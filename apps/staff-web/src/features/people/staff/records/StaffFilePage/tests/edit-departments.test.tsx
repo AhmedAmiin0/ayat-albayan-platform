@@ -25,10 +25,11 @@ afterEach(() => mockApi.reset());
 const DEPARTMENTS = '/hr/departments';
 const LIST = { items: [TEACHING, COORDINATION], without: 0 };
 
-async function openEdit(departments: unknown) {
+/** Answered only once the page is there: a promise that fails sooner is caught by nobody. */
+async function openEdit(departments: () => unknown) {
   openFile(mockApi);
-  mockApi.answer('GET', DEPARTMENTS, departments);
   await fileTitle();
+  mockApi.answer('GET', DEPARTMENTS, departments());
   fireEvent.click(button(t.common.edit));
   return dialogOf(t.hr.file.edit.title.replace('{name}', PERSON.name));
 }
@@ -38,7 +39,7 @@ const names = (dialog: Awaited<ReturnType<typeof openEdit>>) =>
 describe('the departments of the edit form', () => {
   it('while they load it says so, and the own one is there', async () => {
     let answer: (list: typeof LIST) => void = () => undefined;
-    const dialog = await openEdit(new Promise((resolve) => (answer = resolve)));
+    const dialog = await openEdit(() => new Promise((resolve) => (answer = resolve)));
     expect(dialog.getByText(t.common.loading)).toBeTruthy();
     expect(names(dialog)).toContain(TEACHING.name);
     answer(LIST);
@@ -47,7 +48,7 @@ describe('the departments of the edit form', () => {
   });
 
   it('a list that cannot be read says so and is tried again', async () => {
-    const dialog = await openEdit(Promise.reject(new ApiError(500, {})));
+    const dialog = await openEdit(() => Promise.reject(new ApiError(500, {})));
     const line = await dialog.findByRole('alert');
     expect(line.textContent).toContain(t.hr.departments.loadError);
     mockApi.answer('GET', DEPARTMENTS, LIST);

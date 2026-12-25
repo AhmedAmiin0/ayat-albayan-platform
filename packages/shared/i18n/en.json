@@ -3124,6 +3124,9 @@
       "users_has_history": "A user with linked records cannot be deleted.",
       "generic": "The request failed, try again."
     },
+    "needsRight": {
+      "staff.papers": "Changing the phone number or login of somebody with a staff file needs the “View and manage staff papers” permission, and so does creating or changing an account that has it."
+    },
     "validation": {
       "email": "Enter a valid email",
       "name": "Enter the name (at least 2 characters)",

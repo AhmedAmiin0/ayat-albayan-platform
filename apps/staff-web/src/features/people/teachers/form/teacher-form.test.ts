@@ -78,6 +78,9 @@ describe('teacher form (R-TCH-01)', () => {
     expect(apiErrorMessage(new ApiError(400, { issues }))).toBe(
       t.common.phoneErrors.invalid_length,
     );
+    const refused = { code: 'permission_not_held', permission: 'staff.papers' };
+    expect(apiErrorMessage(new ApiError(403, refused))).toBe(t.users.needsRight['staff.papers']);
+    expect(apiErrorMessage(new ApiError(403, { code: 'forbidden' }))).toBe(t.common.error);
     expect(apiErrorMessage(new ApiError(500))).toBe(t.common.error);
     expect(apiErrorMessage(new Error('network'))).toBe(t.common.error);
   });

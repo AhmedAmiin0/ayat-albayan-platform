@@ -2,7 +2,7 @@ import { aStaffMember } from '@ab/shared/testing';
 import { createEvent, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { button, fileTitle, openFile } from '@/features/people/staff/testing/file-host';
 
 const mockApi = mockCall({ strict: true });
@@ -45,5 +45,24 @@ describe('following what is still open', () => {
   it('a link opened in a new tab leaves the dialog as it is', async () => {
     click(await papersLink(), { ctrlKey: true });
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+  });
+
+  it('cannot be followed while the end is on its way, and can again once it is refused', async () => {
+    const G = t.hr.file.ending;
+    const link = await papersLink();
+    let refuse: (error: Error) => void = () => undefined;
+    mockApi.onWrite(() => new Promise((_, reject) => (refuse = reject)));
+    fireEvent.change(screen.getByLabelText(new RegExp(`^${G.lastDay}`)), {
+      target: { value: '2026-12-31' },
+    });
+    fireEvent.click(screen.getByRole('radio', { name: t.hr.staff.endKinds.resigned }));
+    expect(link.closest('[inert]')).toBeNull();
+    fireEvent.click(button(G.submit));
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
+    expect(link.closest('[inert]')).not.toBeNull();
+    refuse(new ApiError(409, { code: 'changed' }));
+    const words = t.hr.file.changed.end.replace('{button}', G.submit);
+    expect(await screen.findByText(words)).toBeTruthy();
+    await waitFor(() => expect(link.closest('[inert]')).toBeNull());
   });
 });

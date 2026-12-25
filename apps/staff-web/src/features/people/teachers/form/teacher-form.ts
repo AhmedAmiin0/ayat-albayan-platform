@@ -1,3 +1,4 @@
+import { needsRightText } from '@ab/client-core';
 import { teacherCreateSchema, type TeacherCreate } from '@ab/shared';
 import type { Gender, Program, TeacherStatus } from '@ab/catalog';
 import type { TeacherMeetingMode } from '@ab/schedule';
@@ -103,11 +104,12 @@ export function issueMessage(issue: Issue): string {
   return t.common.error;
 }
 
-/** API failure → Arabic message (409 = duplicate phone, 400 = first validation issue). */
+/** API failure → its words: a phone that is taken, the first bad field, or the right it needs. */
 export function apiErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return t.common.error;
   if (error.status === 409) return t.teachers.phoneTaken;
   const body = error.body as { issues?: Issue[] } | null;
   const first = body?.issues?.[0];
-  return error.status === 400 && first ? issueMessage(first) : t.common.error;
+  const badField = error.status === 400 && first ? issueMessage(first) : null;
+  return badField ?? needsRightText(error, t.users.needsRight) ?? t.common.error;
 }

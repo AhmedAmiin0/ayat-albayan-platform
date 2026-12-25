@@ -16,15 +16,17 @@ export function PapersList(props: PapersListProps) {
           title={t.hr.file.tabs.papers}
           className="pb-3"
           action={
-            <Button size="sm" onClick={v.addAny}>
-              <Icon name="plus" />
-              {t.hr.file.papers.add}
-            </Button>
+            v.canAdd && (
+              <Button size="sm" onClick={v.addAny}>
+                <Icon name="plus" />
+                {t.hr.file.papers.add}
+              </Button>
+            )
           }
         />
         {v.isEmpty ? (
           <EmptyState title={t.hr.file.papers.empty} className="my-3">
-            {t.hr.file.papers.emptyHint}
+            {v.canAdd && t.hr.file.papers.emptyHint}
           </EmptyState>
         ) : (
           <ul>

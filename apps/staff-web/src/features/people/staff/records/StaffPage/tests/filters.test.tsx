@@ -59,16 +59,16 @@ describe('finding people in the staff list', () => {
     const panel = openFilters();
     choose(panel, L.filters.state, 'left');
     choose(panel, L.filters.department, TEACHING.id);
-    choose(panel, L.filters.papers, 'missing');
+    choose(panel, L.filters.papers, 'past_keep');
     closeFilters();
     await waitFor(() =>
-      expect(last()).toEqual({ state: 'left', department: TEACHING.id, papers: 'missing' }),
+      expect(last()).toEqual({ state: 'left', department: TEACHING.id, papers: 'past_keep' }),
     );
     const chip = `${L.filters.department}: ${TEACHING.name}`;
     fireEvent.click(
       screen.getByRole('button', { name: t.table.removeFilter.replace('{filter}', chip) }),
     );
-    await waitFor(() => expect(last()).toEqual({ state: 'left', papers: 'missing' }));
+    await waitFor(() => expect(last()).toEqual({ state: 'left', papers: 'past_keep' }));
   });
 
   it('nobody matches: the filters stay, so they can be taken off', async () => {

@@ -6,7 +6,7 @@ export {
   type Prefill,
 } from './create-form';
 export { editBody, initialEditForm, recordMissing, roleLocked, type EditForm } from './edit-form';
-export { userErrors, type UserErrorText } from './errors';
+export { needsRightText, userErrors, type NeedsRightText, type UserErrorText } from './errors';
 export { userChecks, type FieldKey, type FormErrors, type UserCheckText } from './validation';
 export {
   tidyUsername,
