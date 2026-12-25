@@ -30,6 +30,13 @@ const isOneWalk = (mask: Mask, shape: Shape): void => {
   expect(long).toBeLessThan((short + 0.2) * 40);
 };
 
+it('reads a long text in one pass, whatever it repeats', () => {
+  const started = performance.now();
+  for (const part of ['1', '1 ', '1\uFEFF', '\uFEFF', '\u200F ', '16/12/', '1/1/2010-', '('])
+    maskPhones(`1${part.repeat(40_000 / part.length)}`);
+  expect(performance.now() - started).toBeLessThan(2_000);
+});
+
 describe('a long text takes one walk: ten times the text, about ten times', () => {
   const LISTED = ['16/12/2026 ', '2026-12-16 - ', '10.30-', '1-9 ', '95/100 ', '100% ', '16/12 5 '];
   const SPLIT = ['16/12/2026\n', '0100 123 4567\n', '9 آيات\n', '582-604\n9 آيات ', ' (30 م) '];

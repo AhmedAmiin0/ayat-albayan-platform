@@ -1,9 +1,12 @@
 import { globSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 
+/** Measures time: on a machine shared by several runs it is red without a mistake. */
+const isTimed = (test: string): boolean => test.endsWith('.timing.test.ts');
+
 /** All tests in the closest folder (or `tests/` there) that has some. */
 function near(file: string, cwd: string, folder = dirname(file)): string[] {
-  const tests = globSync(`${folder}/{,tests/}*.test.ts`, { cwd });
+  const tests = globSync(`${folder}/{,tests/}*.test.ts`, { cwd }).filter((test) => !isTimed(test));
   return tests.length > 0 || folder === '.' ? tests : near(file, cwd, dirname(folder));
 }
 

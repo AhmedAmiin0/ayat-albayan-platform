@@ -126,11 +126,4 @@ describe('a teacher never reads a phone number (docs/72 Part 7 item 6)', () => {
     for (const more of ['أم ريم 0100 123 4567', 'أم ريم', '2026-12-16', '123456', ''])
       expect(isPhoneOnly(more)).toBe(false);
   });
-
-  it('reads a long text in one pass, whatever it repeats', () => {
-    const started = performance.now();
-    for (const part of ['1', '1 ', '1\uFEFF', '\uFEFF', '\u200F ', '16/12/', '1/1/2010-', '('])
-      maskPhones(`1${part.repeat(40_000 / part.length)}`);
-    expect(performance.now() - started).toBeLessThan(2_000);
-  });
 });

@@ -18,11 +18,13 @@ const root = workspace({
   'src/pay/pay.rules.test.ts': '',
   'src/pay/pay.service.test.ts': '',
   'src/pay/tests/pay.rules.late.test.ts': '',
+  'src/pay/tests/pay.rules.timing.test.ts': '',
   'src/marks/marks.service.ts': '',
   'src/marks/tests/marks.save.http.test.ts': "import { MarksModule } from '@/marks';",
   'src/marks/tests/marks.rules.test.ts': '',
   'src/rows/tests/plan.test.ts': '',
   'src/rows/row/read-row.ts': '',
+  'src/rows/row/read-row.timing.test.ts': '',
   'src/rows/rows.schemas.ts': '',
 });
 
@@ -42,6 +44,11 @@ describe('testsBeside', () => {
   });
 
   it('without a test next to it, those of the closest folder above that has some', () => {
+    expect(testsBeside(['src/rows/row/*.ts'], root)).toEqual(['src/rows/tests/plan.test.ts']);
+  });
+
+  it('leaves out a test that measures time: red on a busy machine, it notices no mistake', () => {
+    expect(testsBeside(['src/pay/*.rules.ts'], root).join()).not.toContain('timing');
     expect(testsBeside(['src/rows/row/*.ts'], root)).toEqual(['src/rows/tests/plan.test.ts']);
   });
 

@@ -686,7 +686,8 @@ changed and who decided it.
    pattern, is tried on every test of the run, and with those of the whole workspace one that no
    test notices took two minutes and ended as a timeout, which counts as noticed. There a mistake
    also meets the quickest test files of `apps/api` first (`QuickFirst`), as its slowest take ten
-   seconds.
+   seconds. A test that measures time is named `x.timing.test.ts`; in `apps/api` and `shared` it
+   takes no part in this run, where a busy machine makes it red, not the mistake.
 5. **Repo tests:** the repo gap (§7.1) closes with a counting fake `Db` that records the PostgREST
    chain (`from/select/eq/in/range/order`) so each repo method gets a shape test (columns, filters,
    bounds), and the important ones also run against the CI Supabase in the e2e job. The counting
