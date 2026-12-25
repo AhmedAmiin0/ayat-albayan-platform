@@ -118,8 +118,8 @@ test('a read begun before the booking answers after it: what is paid is not show
   const oldRead = server.readsWait(0);
   await awayAndBack(client, balanceKey('s1'));
   await first.unmount();
-  await server.answers();
   server.readsAgain();
+  await server.answers();
   const opened = openAndEnter(client);
   await oldRead();
   await opened;

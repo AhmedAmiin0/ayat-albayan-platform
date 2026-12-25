@@ -33,10 +33,10 @@ interface PayTeacherOptions {
 type Sent = FollowedSave<PayInput, Answer>;
 
 /** What an earlier try booked: not what the form asks, or voided since. Teacher money is EGP. */
-function earlierOf({ asked, input }: Sent, { payment }: Answer) {
+function earlierOf({ asked, input }: Sent, { payment, replayed }: Answer) {
   const voided = payment.voided_at !== null;
   const other = voided || bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment);
-  return !asked || other ? payment : undefined;
+  return !asked || (replayed && other) ? payment : undefined;
 }
 
 const paidBy = ({ voided_at, amount }: Answer['payment']): number =>

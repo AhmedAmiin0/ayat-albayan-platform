@@ -14,5 +14,4 @@ export {
   type SentTransfer,
   type TransferEntries,
   type TransferEntry,
-  type TransferTry,
 } from './transfer-entries.types';

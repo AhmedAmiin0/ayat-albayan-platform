@@ -92,7 +92,7 @@ test('after success the next payment gets a new clientRequestId; the teacher’s
     (c) => (c[2] as { clientRequestId: string }).clientRequestId,
   );
   expect(a).not.toBe(b);
-  expect(spy).toHaveBeenCalledWith({ queryKey: ['teacher-earnings', 't1'] });
+  expect(spy).toHaveBeenCalledWith({ queryKey: ['teacher-earnings', 't1'], refetchType: 'all' });
 });
 
 test('an earlier try booked another amount: not paid, and the next payment uploads its slip anew', async () => {
