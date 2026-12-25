@@ -251,7 +251,7 @@ Lesson report PDFs (R-REP-03) are work items of the kind `report.paper` («Heavy
 
 - **API image** (`apps/api/Dockerfile`): the runtime stage sets `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright` and runs `playwright-core/cli.js install --with-deps --only-shell chromium` (headless shell + system libraries), plus `fonts-hosny-amiri` as a fallback font and `fonts-noto-color-emoji` for the country flag on the price list PDF. The PDF embeds its own Amiri and IBM Plex Sans Arabic, so the container needs no other text fonts.
 - **e2e (CI runner)**: leave `PLAYWRIGHT_BROWSERS_PATH` unset; playwright-core uses the default cache (`~/.cache/ms-playwright` on the Linux runner), filled by ci.yml's «Install the browser (only on a cache miss)» step (`pnpm --filter e2e exec playwright install chromium`). Never on the owner's PC.
-- **Bumping playwright-core**: bump `apps/api` and `e2e` together, rebuild the image. A browser mismatch shows as `pdf_status = 'failed'` with "Executable doesn't exist" in `lesson_reports.pdf_error`; the admin retry (R12) re-queues it once fixed.
+- **Bumping playwright-core**: bump `apps/api` and `e2e` together, rebuild the image. A browser mismatch shows as `pdf_status = 'failed'` with only the code `threw` in `lesson_reports.pdf_error`; the reason ("Executable doesn't exist") stands in the log of `ayat-worker`, on the line `report.paper item … try …`. The admin retry (R12) re-queues it once fixed.
 - The logo is read at runtime from `packages/catalog/brand/mark.png`, so the image keeps the whole repo (`COPY . .`); don't move that file without updating `report-pdf/pdf-assets.ts`.
 
 ## Stripe payment links — with FEATURE_STRIPE test or live (docs/30)

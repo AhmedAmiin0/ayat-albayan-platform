@@ -742,9 +742,10 @@ lessons that are over do not go out any more.
    the worker again, because they remember the old switches for a minute or longer.
 3. Look into «المحادثات» for some minutes: does a message go out and arrive?
 
-A report that had no PDF yet in the copy gets it, but no message goes to the family, also when an
-admin makes it again later: most likely the old platform has sent it since. Such a report does not
-show in the family portal by itself, because it was never sent from here; staff see it.
+A report that waited for its PDF in the copy gets it; one whose PDF had failed gets it only when an
+admin makes it again. No message goes to the family in either case: most likely the old platform has
+sent it since. Such a report does not show in the family portal by itself, because it was never sent
+from here; staff see it.
 
 What waited in the copy stays held. Most of it was sent long ago. This shows how much there is of
 each kind, for example `message|report_ready|12`:
