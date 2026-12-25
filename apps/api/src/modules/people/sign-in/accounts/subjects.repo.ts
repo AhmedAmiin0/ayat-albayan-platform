@@ -13,7 +13,7 @@ import type {
 } from '@/modules/people/sign-in/sign-in.ports';
 import type { LinkKind } from '@ab/shared';
 import { isStaff } from '@/modules/people/sign-in/sign-in.roles';
-import { familyByPhone } from './family-subjects.repo';
+import { familyByPhone, guardianByPhone, studentByCode } from './family-subjects.repo';
 import { teacherByPhone } from './teacher-subjects.repo';
 
 const PROFILE = 'id, role, disabled_at, phone_e164';
@@ -32,11 +32,9 @@ interface ProfileRow {
   phone_e164: string | null;
 }
 
-/**
- * The phone a staff reset code may go to is the profile's own (admins and the user edit it), never the
- * teacher row's: anyone with teachers.write could point that one at their own WhatsApp (review, docs/30 §3).
- */
-
+// The phone a staff reset code may go to is the profile's own (admins and the user edit it), never
+// the teacher row's: anyone with teachers.write could point that one at their own WhatsApp
+// (docs/30 §3).
 const toProfile = (r: ProfileRow): ProfileRec => ({
   id: r.id,
   role: r.role,
@@ -49,41 +47,12 @@ const toProfile = (r: ProfileRow): ProfileRec => ({
 export class SubjectsRepo implements SubjectStore {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  async guardianByPhone(phone: string): Promise<GuardianRec | null> {
-    const data = maybe(
-      await this.db
-        .from('guardians')
-        .select('id, name, phone_e164, tz, profile_id')
-        .eq('phone_e164', phone)
-        .maybeSingle(),
-    );
-    return data
-      ? {
-          id: data.id,
-          name: data.name,
-          phone: data.phone_e164,
-          tz: data.tz,
-          profileId: data.profile_id,
-        }
-      : null;
+  guardianByPhone(phone: string): Promise<GuardianRec | null> {
+    return guardianByPhone(this.db, phone);
   }
 
-  async studentByCode(code: string): Promise<StudentRec | null> {
-    const data = maybe(
-      await this.db
-        .from('students')
-        .select('id, name, tz, profile_id, guardian:guardians!inner(phone_e164)')
-        .eq('code', code)
-        .maybeSingle(),
-    );
-    if (!data) return null;
-    return {
-      id: data.id,
-      name: data.name,
-      tz: data.tz,
-      profileId: data.profile_id,
-      guardianPhone: data.guardian.phone_e164,
-    };
+  studentByCode(code: string): Promise<StudentRec | null> {
+    return studentByCode(this.db, code);
   }
 
   profileById(id: string): Promise<ProfileRec | null> {
