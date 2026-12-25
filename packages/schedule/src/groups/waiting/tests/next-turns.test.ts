@@ -83,6 +83,14 @@ describe('nextTurns: only a child who may have the seat', () => {
     const teacher = { ...WOMAN, isApproved: false };
     expect(idsOf(aTurnsInput({ waiting, teacher }))).toStrictEqual([]);
   });
+
+  it('nobody in a mixed group that goes beyond the age of sitting together', () => {
+    const group = { ...aTurnsInput({}).group, gender: 'mixed' as const, ageTo: 9 };
+    const turnsUntil = (mixedUntilAge: number) =>
+      idsOf(aTurnsInput({ waiting: [first], group, mixedUntilAge }));
+    expect(turnsUntil(9)).toStrictEqual(['first']);
+    expect(turnsUntil(8)).toStrictEqual([]);
+  });
 });
 
 describe('a girl and a man’s group: never paired by themselves', () => {

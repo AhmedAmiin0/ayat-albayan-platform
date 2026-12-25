@@ -1,4 +1,4 @@
-import { GENDERS } from '@ab/catalog';
+import { genderSchema } from '@ab/catalog';
 import { z } from 'zod';
 
 export const GROUP_GENDERS = ['girls', 'boys', 'mixed'] as const;
@@ -7,7 +7,7 @@ export type GroupGender = z.infer<typeof groupGenderSchema>;
 
 /** The children a group is for. */
 export const GROUP_TAKES = z
-  .record(groupGenderSchema, z.array(z.enum(GENDERS)).readonly())
+  .record(groupGenderSchema, z.array(genderSchema).readonly())
   .readonly()
   .decode({ girls: ['female'], boys: ['male'], mixed: ['female', 'male'] });
 

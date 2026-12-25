@@ -10,3 +10,8 @@ export const groupTimesSchema = z
     message: 'duplicate_day',
   });
 export type GroupTimes = z.infer<typeof groupTimesSchema>;
+
+/** Why the lessons of a group cannot be written as planned; the word a booking says too. */
+export const PLAN_REFUSALS = ['day_times_overlap'] as const;
+export const planRefusalSchema = z.enum(PLAN_REFUSALS);
+export type PlanRefusal = z.infer<typeof planRefusalSchema>;

@@ -1,6 +1,6 @@
 import type { Gender } from '@ab/catalog';
 import { describe, expect, it } from 'vitest';
-import { type GroupGender, mayMixAtAge, seatRefusals } from '..';
+import { type GroupGender, isAllowedWithReason, mayMixAtAge, seatRefusals } from '..';
 import { aSeatAsk } from '../../testing';
 
 const refusalsOf = (gender: GroupGender, child: Gender | null) =>
@@ -47,10 +47,9 @@ describe('boys and girls in one group: a question of the age alone', () => {
 
   it('a reason written for the age never seats an older child in a mixed group', () => {
     const ask = aSeatAsk().group({ gender: 'mixed', ageTo: 8 }).child({ age: 10 });
-    expect(seatRefusals(ask.with({ mixedUntilAge: 8 }).build())).toStrictEqual([
-      'group_not_mixed',
-      'age_outside',
-    ]);
+    const refusals = seatRefusals(ask.with({ mixedUntilAge: 8 }).build());
+    expect(refusals).toStrictEqual(['group_not_mixed', 'age_outside']);
+    expect(isAllowedWithReason(refusals)).toBe(false);
   });
 
   it('a group is judged by its oldest age: mixed until 8 allows 6 to 8, not 6 to 9', () => {

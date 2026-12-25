@@ -55,20 +55,13 @@ describe('lessonsLeft: all lessons but those that have begun', () => {
   });
 });
 
-describe('lessonsBegun: what a child had, of the lessons it is on', () => {
+describe('lessonsBegun: the lessons that took place or run now', () => {
   it('counts from the first second, and never a cancelled or moved lesson', () => {
     const own = weeklyLessons('completed', 'cancelled_by_teacher', 'no_show', 'scheduled');
     expect(lessonsBegun(own, justBefore(weekOf(1)))).toBe(0);
     expect(lessonsBegun(own, weekOf(1))).toBe(1);
     expect(lessonsBegun(own, weekOf(3))).toBe(2);
     expect(lessonsBegun(own, weekOf(9))).toBe(3);
-  });
-
-  it('stays for a child who joined late when a lesson before it is cancelled afterwards', () => {
-    const [first, ...own] = weeklyLessons('cancelled_by_teacher', 'completed', 'scheduled');
-    const lessons = first ? [first, ...own] : own;
-    expect(lessonsLeft({ meetings: 3, lessons }, weekOf(2))).toBe(2);
-    expect(lessonsBegun(own, weekOf(2))).toBe(1);
   });
 });
 

@@ -51,6 +51,12 @@ describe('visitChoices: one visit to another group of the course after a missed 
     expect(idsOf(aVisitInput({ lessons: [aVisitLesson('x', { group })] }))).toStrictEqual([]);
   });
 
+  it('a mixed group only when it ends at the age of sitting together', () => {
+    const lessons = [aVisitLesson('x', { group: { gender: 'mixed', ageTo: 9 } })];
+    expect(idsOf(aVisitInput({ lessons, mixedUntilAge: 9 }))).toStrictEqual(['x']);
+    expect(idsOf(aVisitInput({ lessons, mixedUntilAge: 8 }))).toStrictEqual([]);
+  });
+
   it('a lesson at an hour the child is busy, or of a teacher who takes no more children', () => {
     const busy = aVisitLesson('busy', { isStudentBusy: true });
     const paused = aVisitLesson('paused', { teacher: { ...WOMAN, isApproved: false } });

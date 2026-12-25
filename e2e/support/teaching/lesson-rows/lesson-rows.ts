@@ -52,13 +52,18 @@ export async function siblingRow(tx: Tx, child: string): Promise<string> {
   );
 }
 
-/** A daily rule from last month on. */
+/** An active rule from last month on, in Riyadh. */
 export async function ruleRow(tx: Tx, rule: RuleRow): Promise<string> {
+  const at = rule.weeklyAt ?? null;
   return idOf(
     await tx<{ id: string }[]>`insert into public.schedule_rules
       (teacher_id, duration_min, start_time_local, tz, byday, starts_on, package)
-      values (${rule.teacher}, 45, '17:00', 'Asia/Riyadh', '{0,1,2,3,4,5,6}',
-              (now() at time zone 'Asia/Riyadh')::date - 30, ${rule.package ?? null}) returning id`,
+      select ${rule.teacher}::uuid, 45, coalesce(w.at::time, '17:00'), 'Asia/Riyadh',
+             case when w.at is null then '{0,1,2,3,4,5,6}'::smallint[]
+                  else array[extract(dow from w.at)::smallint] end,
+             (now() at time zone 'Asia/Riyadh')::date - 30, ${rule.package ?? null}::public.package_size
+        from (select ${at}::text::timestamptz at time zone 'Asia/Riyadh' as at) w
+      returning id`,
   );
 }
 

@@ -1,4 +1,4 @@
-import { GENDERS, type Gender } from '@ab/catalog';
+import { type Gender, genderSchema } from '@ab/catalog';
 import { z } from 'zod';
 import type { TurnKind } from './waiting.schemas';
 
@@ -7,8 +7,6 @@ interface Pair {
   child: Gender | null;
   isRuleOn: boolean;
 }
-
-const genderSchema = z.enum(GENDERS);
 
 /** The children a teacher may get without a person choosing it, whatever the setting says. */
 const PAIRED_BY_ITSELF = z

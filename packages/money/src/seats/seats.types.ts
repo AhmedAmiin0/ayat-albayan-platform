@@ -18,8 +18,8 @@ export interface SoldSeat {
 
 export interface SeatClosing extends SoldSeat {
   /**
-   * The lessons of this child that have begun (lessonsBegun of @ab/schedule, over the lessons she
-   * is on): those of the group say nothing about a child who joined late.
+   * The lessons that count for this seat and have begun (lessonsHad of @ab/schedule). A visit, or
+   * a lesson of another seat of the child, is none.
    */
   had: number;
   /** The sum of the seat's payment lines, money given back counted off. */

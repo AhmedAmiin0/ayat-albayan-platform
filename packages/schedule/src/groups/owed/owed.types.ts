@@ -11,3 +11,9 @@ export interface GroupSeries {
   /** Every lesson written for the group, cancelled and moved ones too; empty until it runs. */
   lessons: readonly SeriesLesson[];
 }
+
+/** A lesson a child is on. */
+export interface ChildLesson extends SeriesLesson {
+  /** The seat the child has this lesson for; null for a visit and for a private lesson. */
+  seatId: string | null;
+}

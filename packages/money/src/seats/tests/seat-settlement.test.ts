@@ -14,6 +14,15 @@ describe('settleSeat: what a closed seat leaves behind', () => {
     });
   });
 
+  it('left, a price that does not divide: the odd unit goes back, none is lost', () => {
+    const odd = { priceMinor: 5, lessons: 2, had: 1, paidMinor: 5 };
+    expect(settleSeat({ ...odd, refund: 'left' })).toStrictEqual({
+      ...NOTHING,
+      keptMinor: 2,
+      backMinor: 3,
+    });
+  });
+
   it('left, half paid: only what is above the lessons had goes back', () => {
     expect(settleSeat({ ...seat, paidMinor: 5_000, refund: 'left' })).toStrictEqual({
       keptMinor: 4_000,
