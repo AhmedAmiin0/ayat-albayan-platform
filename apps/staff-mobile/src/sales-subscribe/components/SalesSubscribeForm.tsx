@@ -17,7 +17,7 @@ import {
   salesCancelUnpaid,
   startFrom,
 } from '@/sales-subscribe/lib/open-package-actions';
-import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
+import { packageErrorText, salesErrorText } from '@/sales-subscribe/lib/sales-errors';
 import { checkStart, type StartDraft } from '@/sales-subscribe/lib/start-date';
 import { subscribeWords } from '@/sales-subscribe/lib/subscribe-words';
 import { StartDateField } from './StartDateField';
@@ -120,7 +120,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
       {failed ? (
         <OpenPackageError
           error={failed}
-          text={online ? linkErrorText(failed, salesErrorText(failed)) : salesErrorText(failed)}
+          text={online ? linkErrorText(failed, salesErrorText(failed)) : packageErrorText(failed)}
           onOpen={openTransfer}
           {...(canSet ? { onStartFrom: startFrom(setStart) } : {})}
           cancelUnpaid={salesCancelUnpaid(phone, online ? pay.reset : save.clear)}

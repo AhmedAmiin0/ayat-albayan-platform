@@ -20,7 +20,7 @@ export function useStudentPayment({ studentId }: StudentPaymentProps): StudentPa
     ...headOf(held.sub),
     phase: phaseOf({ allowed, data, isError, sub: held.sub }),
     read,
-    reason: read === 'offline' ? t.payments.mobile.offline : undefined,
+    reason: read === 'offline' ? t.mobileFinance.offline : undefined,
     retry: () => void refetch(),
     back,
   };

@@ -26,7 +26,7 @@ interface FormState {
 /** The line above the button. An answer that came leaves no doubt about what was recorded. */
 function problemOf(state: FormState): string | undefined {
   const { offline, unread, cancelled, error, earlier } = state;
-  if (offline && !earlier) return t.payments.mobile.offline;
+  if (offline && !earlier) return t.mobileFinance.offline;
   if (cancelled) return t.payments.error.subscription_cancelled;
   if (error) return paymentErrorText(error);
   return unread ? t.common.loadFailed : undefined;

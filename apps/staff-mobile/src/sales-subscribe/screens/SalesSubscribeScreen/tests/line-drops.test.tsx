@@ -46,7 +46,7 @@ test('the line drops during the save: the form stays with its reason, the second
   line.up = false;
   await save();
   await waitFor(() => expect(client.getQueryState(salesKeys.family(PHONE))?.status).toBe('error'));
-  expect(await screen.findByText(t.payments.mobile.offline)).toBeTruthy();
+  expect(await screen.findByText(t.subscriptions.mobile.offline)).toBeTruthy();
   line.up = true;
   await save();
   await waitFor(() => expect(mockReplace).toHaveBeenCalled());

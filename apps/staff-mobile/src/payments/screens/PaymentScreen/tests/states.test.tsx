@@ -46,14 +46,14 @@ test('offline: the saved package shows but saving is blocked until «حاول م
   });
   mockApi.onRead(() => Promise.reject(offline));
   await renderWithQuery(<PaymentScreen />, client);
-  expect(await screen.findByText(m.offline)).toBeTruthy();
+  expect(await screen.findByText(t.mobileFinance.offline)).toBeTruthy();
   expect(screen.getByRole('header', { name: 'دفعة لـهدى' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: m.record })).toBeNull();
 
   mockApi.onRead(() => balanceOf(subscription()));
   await fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
   expect(await screen.findByRole('button', { name: m.record })).toBeTruthy();
-  expect(screen.queryByText(m.offline)).toBeNull();
+  expect(screen.queryByText(t.mobileFinance.offline)).toBeNull();
 });
 
 test('the network drops while saving: says so, keeps what was typed', async () => {

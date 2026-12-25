@@ -1,6 +1,6 @@
 import { ApiError, t } from '@ab/mobile-kit';
 import { UploadError } from '@ab/client-core';
-import { salesErrorText, transferProblem } from './sales-errors';
+import { packageErrorText, salesErrorText, transferProblem } from './sales-errors';
 
 test('the API codes in her words', () => {
   expect(salesErrorText(new ApiError(403, { code: 'not_your_student' }))).toBe(t.salesMoney.error.not_your_student);
@@ -56,4 +56,11 @@ test('no answer, a failed upload, an unknown code', () => {
   expect(salesErrorText(new UploadError('x'))).toBe(t.payments.mobile.uploadFailed);
   expect(salesErrorText(new ApiError(500, null))).toBe(t.salesMoney.error.generic);
   expect(salesErrorText(new ApiError(400, { code: 'nope' }))).toBe(t.salesMoney.error.generic);
+});
+
+test('a package save without an answer speaks of the package, any other failure in her words', () => {
+  const offline = new TypeError('Network request failed');
+  expect(packageErrorText(offline)).toBe(t.subscriptions.mobile.offline);
+  const refused = new ApiError(403, { code: 'not_your_student' });
+  expect(packageErrorText(refused)).toBe(t.salesMoney.error.not_your_student);
 });

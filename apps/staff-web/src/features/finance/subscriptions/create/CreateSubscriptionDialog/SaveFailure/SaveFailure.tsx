@@ -4,13 +4,18 @@ import { apiErrorText } from '@/features/finance/subscriptions/format';
 import { OpenPackageAlert } from '@/features/finance/subscriptions/create/OpenPackageAlert';
 import type { SaveFailureProps } from './SaveFailure.types';
 
+/** No answer at all (fetch's TypeError) may still be a saved package, so it says so. */
+const failureText = (error: unknown): string =>
+  error instanceof TypeError
+    ? t.subscriptions.mobile.offline
+    : apiErrorText(error, { ...t.subscriptions.error, ...t.packagePayment.error });
+
 /** Why the package was not saved; a refusal over an open package says what to do about it. */
 export function SaveFailure({ error, studentName, onStartFrom, onCancelUnpaid }: SaveFailureProps) {
-  const text = apiErrorText(error, { ...t.subscriptions.error, ...t.packagePayment.error });
   return (
     <OpenPackageAlert
       error={error}
-      text={text}
+      text={failureText(error)}
       onStartFrom={onStartFrom}
       onCancelUnpaid={onCancelUnpaid}
       action={() => (

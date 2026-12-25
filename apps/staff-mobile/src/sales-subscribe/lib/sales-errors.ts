@@ -30,6 +30,10 @@ export function salesErrorText(error: unknown): string {
   return currency === undefined ? text : text.replace('{currency}', currency);
 }
 
+/** The same for the save of a package: without an answer it may be there already. */
+export const packageErrorText = (error: unknown): string =>
+  isOffline(error) ? t.subscriptions.mobile.offline : salesErrorText(error);
+
 /** The refusals that say by themselves why a package left the family's list. */
 const tellsWhyGone: Record<string, string | undefined> = {
   subscription_cancelled: t.payments.error.subscription_cancelled,
