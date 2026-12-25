@@ -23,20 +23,18 @@ campaign) · creating on the phone (it lists, reports, pauses, resumes, cancels)
 (an offer lives in the template's approved text) · a push per message or at the end, stored
 counters, delete · the old CRM's campaign history (the import, docs/77 §9).
 
-## What it stands on (read on `origin/lane/crm-base` `084cdc3c87`; confirm on develop)
+## What it stands on (`origin/lane/crm-base` `9a450f71f1`; confirm on develop)
 
-Pushed, SQL only: `message_opt_outs` (`mig/20261231000100_message_opt_outs.sql`: `channel`,
-`external_id`, `topic` `marketing`, `source`, `ended_at`; an open stop has `ended_at` null, one per
-`(channel, external_id, topic)`); `messages.send_lane` (null or `'slow'`), `origin_kind`
-(`broadcast`, `automation`, `answer`, `api`), `origin_id`, indexes `messages_origin_idx` and
-`messages_slow_due_idx (scheduled_for) where status = 'queued' and send_lane = 'slow'` (`…200`); a
-slow row never becomes a chat's newest (`…300`); `quiet_import()` (`…400`).
-
-Not pushed yet (the brief's names; write the real ones in here before Task 5): the TypeScript
-`queueChatMessage`, `marketingAllowed({ addresses })`, the `beforeSend` owner registry and the slow
-lane's drain. **Today the sender reads no `send_lane`**: a slow row would go at normal pace with no
-check. So no task that writes a campaign row into `messages` (Task 5's slice and test) is merged
-before that drain and `beforeSend` are on develop. Never a second stop list, feeder or queue.
+Pushed: `message_opt_outs` (`mig/20261231000100`: an open stop has `ended_at` null, one per
+`(channel, external_id, topic)`) with its writes `message_opt_outs_stop` / `…_allow` (`…500`);
+`messages.send_lane` (null or `'slow'`), `origin_kind` (`broadcast`, `automation`, `answer`, `api`),
+`origin_id`, `messages_origin_idx`, `messages_slow_due_idx` (`…200`); a slow row never becomes a
+chat's newest (`…300`); `quiet_import()` (`…400`); `MarketingAllowed.allowed({ addresses })` (token
+`MARKETING_ALLOWED`, `apps/api/src/common/marketing/`; false when any address has an open stop or
+the read fails). Not pushed (the brief's names; write the real ones here before Task 5):
+`queueChatMessage`, the `beforeSend` registry, the slow lane's drain. **Today the sender reads no
+`send_lane`**: no task that writes a campaign row into `messages` (Task 5) is merged before that
+drain and `beforeSend` are on develop. Never a second stop list, feeder or queue.
 
 ## Decided rules, with the reason
 
@@ -102,9 +100,10 @@ before that drain and `beforeSend` are on develop. Never a second stop list, fee
     by themselves (`S/hold/`). One push `broadcast_held` **(new kind)**, subject
     `broadcast:<id>:<version>`. Reason: a stop nobody hears of loses the day; a resume by itself
     could burn the number.
-11. **Stop is at once.** `beforeSend` asks `marketingAllowed` again and answers `drop` for a person
-    who stopped, wrote to us after the start, became a family without the tick, or whose campaign
-    is cancelled; paused and held answer `wait`. Codes, reminders and reports never pass this owner.
+11. **Stop is at once.** `beforeSend` asks `MarketingAllowed.allowed` again and answers `drop` for a
+    person who stopped, wrote to us after the start, became a family without the tick, or whose
+    campaign is cancelled; paused and held answer `wait`. Codes, reminders and reports never pass
+    this owner.
 12. **Not sent twice.** `messages.dedup_key = 'broadcast:<id>:<contact>'` (unique today); `unique
     (broadcast_id, contact_id)` and `unique (broadcast_id, channel, external_id)` on people; a row
     that ends `uncertain`, `crm_uncertain` or tried-and-expired is «غير مؤكد» and no button sends it
@@ -252,8 +251,7 @@ Each file: `set local lock_timeout = '5s'`, a MANUAL ROLLBACK header, safe to ru
   `packages/catalog/src/enums/messaging.ts`, `shared/notifications/catalogue/catalogue.other.ts`,
   `kind-permissions.ts` and `phone/core/push/notification-route/` (Task 2).
 
-Rollback: drop the functions, the indexes, then the tables; the `wa_numbers` column stays (expand
-only, harmless unread). Run after the code rollback. `packages/db/src/types.ts` by hand.
+Rollback: drop functions, indexes, tables (the `wa_numbers` column stays), after the code rollback.
 
 ## Contracts (`shared/messaging/chat/crm/broadcasts/` (new), exported from `crm/index.ts`)
 
@@ -434,7 +432,7 @@ custom-pipeline filter comes after it).
 
 ## Corrections to the foundation (for `lane/crm-base`)
 
-1. Give `marketingAllowed` a SQL twin the slice can call in its transaction:
+1. Give `MarketingAllowed.allowed` a SQL twin the slice can call in its transaction:
    `crm_marketing_allowed(p_channel text, p_external_ids text[]) returns boolean`, false when any
    open `message_opt_outs` row (`ended_at` null, topic `marketing`) matches; `service_role` only.
 2. `beforeSend` answers `{ kind: 'send' } | { kind: 'wait', until } | { kind: 'drop', reason }`
@@ -444,7 +442,9 @@ custom-pipeline filter comes after it).
 3. Ask `beforeSend` for every row with an `origin_kind`, in whatever lane it waits, and keep
    `send_lane = 'slow'` rows out of the `chat` and `main` lanes' reads (`S/drain/lanes.ts:14-16`
    drains `line = 'chat'` today, which a campaign row has).
-4. Export a kick for the slow lane (`MessageSender.kick({ lane: 'slow' })`).
-5. `message_opt_outs_whatsapp_e164` allows 7 digits (`{6,14}`); the platform's `e164` domain
-   (`mig/20261001000001_enums.sql:21`) needs 8 (`{7,14}`). Use the domain's pattern.
-6. In «nothing else of that number is due», rows with `number_id` null count for the line's default.
+4. Export a kick for the slow lane (`MessageSender.kick({ lane: 'slow' })`); rows with `number_id`
+   null count for the line's default in «nothing else of that number is due».
+5. `message_opt_outs_whatsapp_e164` allows `{6,14}` digits; the `e164` domain
+   (`mig/20261001000001_enums.sql:21`) needs `{7,14}`. Use the domain's pattern.
+6. `20261231000500` is taken twice: `…_message_opt_out_writes.sql` here and `…_crm_answers.sql` on
+   `lane/crm-answers`. One lane renumbers before either merges.

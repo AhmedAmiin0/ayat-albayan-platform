@@ -27,8 +27,9 @@ foundation's slow lane, and ends the moment the person or a staff member writes 
   (`mig/20261231000400_quiet_import.sql`).
 - **(base), not pushed yet:** `queueChatMessage({ contactId, sender, content, lane, origin,
   dedupKey, expiresAt })` → `{ messageId, already }` or `window_closed`, `opted_out`, `no_number`,
-  `number_not_direct`, `template_not_ready`; `beforeSend`; `marketingAllowed`. Every send of this
-  plan passes `lane: 'slow'` (`send_lane 'slow'`). Task 5 waits for them.
+  `number_not_direct`, `template_not_ready`; `beforeSend`. Pushed: `MarketingAllowed.allowed({
+  addresses })` (`apps/api/src/common/marketing/`). Every send of this plan passes `lane: 'slow'`
+  (`send_lane 'slow'`). Task 5 waits for them.
 - **(p5):** `lead.status_changed { lead_id, from, to }` from `crm_pipeline_lead_event()` (trigger
   `leads_pipeline_event`, `mig/20261230000110_lead_status_event.sql`), sent only while
   `crm_pipeline_on()`; `FollowUpTiming.read()` (`api/messaging/follow-ups/follow-up-timing.ts`),
@@ -93,9 +94,9 @@ repairs all five; if develop has repaired them by then, Task 2 only adds its tes
    `too_many_starts`) and the job rings the admins once (push `automation_stopped` **(new)**); a
    schedule firing of more than 200 people stops it the same way; depth 3 is the last (a fourth
    level starts nothing). Test runs count in none of these.
-9. **Advertising.** Every automation message is advertising: `marketingAllowed` when the step is
-   planned and again in `beforeSend`; rest hours 23:00–08:00 in the person's zone (campaigns rule 8)
-   move a send to 08:00.
+9. **Advertising.** Every automation message is advertising: `MarketingAllowed.allowed` when the
+   step is planned and again in `beforeSend`; rest hours 23:00–08:00 in the person's zone (campaigns
+   rule 8) move a send to 08:00.
 10. **A run ends** (`ended`, `end_reason`) when: the person writes (`replied`; not the message that
     started it), a staff member writes in that chat (`staff_wrote`), the person stops (`stopped`),
     the contact gets a guardian without the tick (`became_family`), staff paused the follow-ups
