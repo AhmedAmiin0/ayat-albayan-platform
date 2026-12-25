@@ -1,4 +1,11 @@
-import { meetingModeOf, usesPlatform, type Attendance, type Grade, type Program } from '@ab/shared';
+import {
+  lessonAcademyDefault,
+  meetingModeOf,
+  usesPlatform,
+  type Attendance,
+  type Grade,
+  type Program,
+} from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { loadEnv } from '@/config/env/env';
@@ -61,7 +68,7 @@ export class GoogleSyncSource {
   ) {}
 
   async lesson(lessonId: string): Promise<LessonSource | null> {
-    const [l, managed, { meeting_link_auto: auto }] = await Promise.all([
+    const [l, managed, academy] = await Promise.all([
       this.db.from('lessons').select(LESSON).eq('id', lessonId).maybeSingle(),
       this.db.from('v_calendar_managed_lessons').select('id, platform_origin').eq('id', lessonId).maybeSingle(),
       this.settings.read(),
@@ -70,6 +77,7 @@ export class GoogleSyncSource {
     if (managed.error) throw fail('origin', managed.error);
     if (!l.data) return null;
     const row = l.data;
+    const auto = lessonAcademyDefault(row.rule?.package, academy);
     const platform = usesPlatform(meetingModeOf(row.teacher?.meeting_mode), auto);
     const kind: LessonKind = row.rule?.package === 'trial' ? 'trial' : row.makeup_of_id ? 'makeup' : 'package';
     const lesson: EventLesson = {

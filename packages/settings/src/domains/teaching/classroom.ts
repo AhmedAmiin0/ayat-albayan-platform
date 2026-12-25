@@ -50,6 +50,15 @@ export const CLASSROOM_SETTINGS = {
     labelKey: 'settings.meetingLinkAuto', hintKey: 'settings.hints.meetingLinkAuto',
   },
   /**
+   * The academy default of a trial lesson (lessonAcademyDefault), in place of meeting_link_auto:
+   * ON our classroom, OFF Meet with the teacher's fixed link. A teacher's own meeting_mode wins.
+   */
+  trial_lessons_platform: {
+    module: 'classroom', group: 'classroom', confirm: 'simple', reachesFamilies: true,
+    type: 'bool', default: true, public: true,
+    labelKey: 'settings.trialLessonsPlatform', hintKey: 'settings.hints.trialLessonsPlatform',
+  },
+  /**
    * ON (default): the mobile app opens platform lessons and internal meetings in its own
    * LiveKit room (docs/35); OFF: the browser, as before. An APK without the native module
    * always opens the browser.

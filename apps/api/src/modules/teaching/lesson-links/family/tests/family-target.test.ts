@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { familyTarget } from './family-target';
-import type { FamilyLesson, FamilyTargetContext } from './family-target.types';
+import { familyTarget } from '@/modules/teaching/lesson-links/family/family-target';
+import type {
+  FamilyLesson,
+  FamilyTargetContext,
+} from '@/modules/teaching/lesson-links/family/family-target.types';
 
+const OFF = { meeting_link_auto: false, trial_lessons_platform: false };
+const ON = { meeting_link_auto: true, trial_lessons_platform: true };
 const MEET = 'https://meet.google.com/abc-defg-hij';
 const lesson = (over: Partial<FamilyLesson> = {}): FamilyLesson => ({
   starts_at: '2026-12-17T16:00:00.000Z',
@@ -9,10 +14,11 @@ const lesson = (over: Partial<FamilyLesson> = {}): FamilyLesson => ({
   status: 'scheduled',
   meeting_link: MEET,
   meeting_mode: 'static',
+  package: null,
   ...over,
 });
 const at = (iso: string, over: Partial<FamilyTargetContext> = {}): FamilyTargetContext => ({
-  auto: false,
+  academy: OFF,
   inApp: false,
   classroom: true,
   back: false,
@@ -65,7 +71,7 @@ describe('familyTarget: the way in', () => {
   });
 
   it('the academy default makes a teacher without a mode a platform one', () => {
-    const t = familyTarget(lesson({ meeting_mode: null }), { ...OPEN, auto: true, inApp: true });
+    const t = familyTarget(lesson({ meeting_mode: null }), { ...OPEN, academy: ON, inApp: true });
     expect(t.way).toBe('classroom');
   });
 

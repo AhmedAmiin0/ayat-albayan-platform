@@ -14,6 +14,7 @@ const KEYS = [
   'makeup_window_days',
   'teachers_always_available',
   'meeting_link_auto',
+  'trial_lessons_platform',
   'upload_max_mb',
 ] as const satisfies readonly SettingKey[];
 export type BookingSettingsValues = SettingsSlice<(typeof KEYS)[number]>;

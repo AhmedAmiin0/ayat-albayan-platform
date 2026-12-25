@@ -8,6 +8,7 @@ const BEFORE = [
   'reminder_lookahead_hours',
   'auto_messages_enabled',
   'meeting_link_auto',
+  'trial_lessons_platform',
   'join_opens_before_min',
   'join_closes_after_min',
   'lesson_confirmation_required',

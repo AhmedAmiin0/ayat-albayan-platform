@@ -22,6 +22,8 @@ describe('the confirmation words', () => {
   it('a switch’s yes button names what it does, on and off', () => {
     expect(plainYes('teachers_always_available', true)).toBe(v.confirmYes.teachersAlwaysAvailable.on);
     expect(plainYes('meeting_link_auto', false)).toBe(v.confirmYes.meetingLinkAuto.off);
+    expect(plainYes('trial_lessons_platform', true)).toBe(v.confirmYes.trialLessonsPlatform.on);
+    expect(plainYes('trial_lessons_platform', false)).toBe(v.confirmYes.trialLessonsPlatform.off);
     expect(plainYes('sales_auto_assign', true)).toBe(v.confirmYes.salesAutoAssign.on);
     expect(plainYes('sales_require_assignee', false)).toBe(v.confirmYes.salesRequireAssignee.off);
     expect(plainYes('fx_fresh_hours', 6)).toBe(v.confirm.plainYes);

@@ -70,7 +70,7 @@ export const lessonRow = (over: Partial<PortalLessonRow> = {}): PortalLessonRow 
     ...over,
   }) as PortalLessonRow;
 
-const SETTINGS = { meeting_link_auto: false, family_payment_instructions: 'تحويل' };
+const SETTINGS = { meeting_link_auto: false, trial_lessons_platform: false, family_payment_instructions: 'تحويل' };
 
 export async function portalApp() {
   const scope = {
@@ -80,6 +80,7 @@ export async function portalApp() {
   const lessons = {
     readSettings: vi.fn(async () => ({
       meeting_link_auto: false,
+      trial_lessons_platform: false,
       join_opens_before_min: 10,
       join_closes_after_min: 120,
       family_meetings_in_app: false,

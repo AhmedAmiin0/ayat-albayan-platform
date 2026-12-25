@@ -23,7 +23,7 @@ describe('BookingPlanner — lead → guardian + student + trial (R-LEAD-06)', (
   });
 
   it('moves the lead to trial_booked and links the RPC-made guardian in the message', async () => {
-    const { planner } = fakePlanner();
+    const { planner } = fakePlanner({ trial_lessons_platform: false });
     const { payload } = await planner.prepare(leadRequest());
     expect(payload.lead).toEqual({ id: IDS.lead, from: 'new', to: 'trial_booked' });
     expect(payload.messages).toEqual([
@@ -37,7 +37,7 @@ describe('BookingPlanner — lead → guardian + student + trial (R-LEAD-06)', (
   });
 
   it('reuses the guardian that already has this phone (id and time zone)', async () => {
-    const { planner, queries } = fakePlanner();
+    const { planner, queries } = fakePlanner({ trial_lessons_platform: false });
     queries.guardianByPhone.mockResolvedValue({ id: IDS.g2, tz: 'Africa/Cairo', students: [] });
     const { payload } = await planner.prepare(leadRequest({ meetingLink: 'https://meet.google.com/abc-defg-hij' }));
     expect(payload.messages[0]).toMatchObject({

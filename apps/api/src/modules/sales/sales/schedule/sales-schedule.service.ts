@@ -42,7 +42,7 @@ export class SalesScheduleService {
       this.schedule.overlapping({ ...riyadhDayRange(date), teacherId: q.teacherId }),
       this.settings.read(),
     ]);
-    return { date, lessons: rows.map((row) => toScheduleLesson(row, settings.meeting_link_auto)) };
+    return { date, lessons: rows.map((row) => toScheduleLesson(row, settings)) };
   }
 
   /** The week or month grid: lessons overlapping [from, to), the day's fields. */
@@ -54,7 +54,7 @@ export class SalesScheduleService {
     return {
       from: window.from.toISOString(),
       to: window.to.toISOString(),
-      lessons: rows.map((row) => toScheduleLesson(row, settings.meeting_link_auto)),
+      lessons: rows.map((row) => toScheduleLesson(row, settings)),
     };
   }
 }

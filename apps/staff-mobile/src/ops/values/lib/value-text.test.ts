@@ -30,6 +30,7 @@ test('valueText: digits, on/off, lists, objects, options', () => {
   expect(valueText('booking_horizon_weeks', 5)).toBe('5');
   expect(valueText('late_cancel_hours', null)).toBe(m.off);
   expect(valueText('meeting_link_auto', true)).toBe(m.on);
+  expect(valueText('trial_lessons_platform', false)).toBe(m.off);
   expect(valueText('follow_up_hours', [24, 72])).toBe(`24${t.common.listSeparator}72`);
   expect(valueText('academy_contact', { site: 'a.com', email: 'x@a.com' })).toBe('a.com · x@a.com');
   expect(valueText('recording_consent_notice', null)).toBe(t.mobileValues.empty);

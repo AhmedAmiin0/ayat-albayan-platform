@@ -1,17 +1,23 @@
 import { reminderDue } from '@ab/shared';
-import { meetingModeOf, usesPlatform, type JoinWindowConfig } from '@ab/schedule';
+import {
+  lessonAcademyDefault,
+  meetingModeOf,
+  usesPlatform,
+  type AcademyMeetingSwitches,
+  type JoinWindowConfig,
+} from '@ab/schedule';
 import { linkExpiry } from '@/modules/teaching/classroom/join/join-link.token';
 import type { QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import { isOpen, type ReminderLesson } from './reminders.plan';
 
-// Which link the reminders carry, per lesson: its teacher's meeting_mode (migration 490), else the
-// academy default settings.meeting_link_auto. Pure, decided
-// when the job queues and never written back: lessons.meeting_link keeps the fixed link in both
-// modes, so switching a teacher (or the academy) back to the fixed link brings it straight back.
+// Which link the reminders carry, per lesson: its teacher's meeting_mode, else that lesson's
+// academy default (lessonAcademyDefault: trials have their own switch). Pure, decided when the
+// job queues, never written back: lessons.meeting_link keeps the fixed link, so switching back
+// restores it.
 
 export interface RoomContext {
-  /** settings.meeting_link_auto: the academy default, for a teacher whose meeting_mode is null. */
-  auto: boolean;
+  /** The academy switches, read once per tick; each lesson picks its own default. */
+  academy: AcademyMeetingSwitches;
   /** LIVEKIT_* configured (env or the database's integration config), read every tick. */
   livekit: boolean;
   /** lesson_join_link approved on Meta: only then can the family get its own link. */
@@ -20,15 +26,21 @@ export interface RoomContext {
   origin: string;
 }
 
-/** The lesson is held in our classroom: usesPlatform(its teacher's mode, the academy default). */
-export const platformLesson = (lesson: Pick<ReminderLesson, 'teacher'>, ctx: RoomContext): boolean =>
-  usesPlatform(meetingModeOf(lesson.teacher?.meeting_mode), ctx.auto);
+type ModeLesson = Pick<ReminderLesson, 'teacher' | 'rule'>;
+type RoomLesson = ModeLesson & Pick<ReminderLesson, 'meeting_link'>;
+
+/** The lesson is held in our classroom: usesPlatform(its teacher's mode, its academy default). */
+export const platformLesson = (lesson: ModeLesson, ctx: RoomContext): boolean =>
+  usesPlatform(
+    meetingModeOf(lesson.teacher?.meeting_mode),
+    lessonAcademyDefault(lesson.rule?.package, ctx.academy),
+  );
 
 /**
  * Our classroom instead of the lesson's fixed link: always for a platform lesson once LiveKit is
  * configured; for a static one only without a link, and only once the family's link can go too.
  */
-export const roomFor = (lesson: Pick<ReminderLesson, 'meeting_link' | 'teacher'>, ctx: RoomContext): boolean =>
+export const roomFor = (lesson: RoomLesson, ctx: RoomContext): boolean =>
   ctx.livekit && (platformLesson(lesson, ctx) || (!lesson.meeting_link && ctx.joinOk));
 
 /** The lesson's room for staff (login required): what the teacher's reminder links to. */

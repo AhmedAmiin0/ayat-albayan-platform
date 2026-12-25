@@ -2,9 +2,11 @@ import type { BookingRequest } from '@ab/shared';
 import {
   bookingKindOf,
   isSingleLesson,
+  lessonAcademyDefault,
   meetingModeOf,
   usesPlatform,
   type Conflict,
+  type Occurrence,
   probeOccurrences,
 } from '@ab/schedule';
 import { uploadMaxBytes } from '@ab/settings';
@@ -15,7 +17,6 @@ import { bookingPayload, type CourseLabel } from '@/modules/teaching/booking/cor
 import { BookingParties, type Resolved } from '@/modules/teaching/booking/core/booking.parties';
 import type { Plan } from './booking.plan';
 import type { BookingTeacher } from '@/modules/teaching/booking/core/types';
-import type { Occurrence } from '@ab/schedule';
 import { planSeries } from './booking.series-plan';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { assertNotPast, bookableConflicts } from './outside-hours';
@@ -64,14 +65,13 @@ function assertInvoice(req: BookingRequest, invoiceWaived: boolean): void {
 
 /**
  * Everything POST /booking decides before writing (docs/10 §5 #14, R-SCH-04, R-SCH-06, R-LEAD-06,
- * R-SCH-10): resolve students / lead, the missed lesson of a makeup, generate the horizon's
- * occurrences (one for a trial or a makeup), check every one for conflicts (409 unless
- * override.reason), pick the meeting link and draft one confirmation per guardian (with no link
- * when the teacher holds lessons in our classroom: usesPlatform(meeting_mode,
- * settings.meeting_link_auto)). `conflicts` runs the same check for the wizard before its last step
- * (nothing written). The invoice is not here: it is a file, resolved by BookingInvoices after this
- * plan holds. ponytail: check-then-write, so two admins booking the same slot at the same second
- * can both pass; add a per-teacher advisory lock + re-check in create_booking if that ever happens.
+ * R-SCH-10): students / lead, a makeup's missed lesson, the horizon's occurrences (one for a trial
+ * or a makeup), their conflicts (409 unless override.reason), the meeting link and one confirmation
+ * per guardian, with no link when the lessons are in our classroom (usesPlatform(meeting_mode,
+ * lessonAcademyDefault(package, settings)): a trial follows trial_lessons_platform). `conflicts` is
+ * the wizard's same check, nothing written. BookingInvoices resolves the invoice file. ponytail:
+ * check-then-write, so two admins booking one slot at the same second can both pass; add a
+ * per-teacher advisory lock + re-check in create_booking if that ever happens.
  */
 @Injectable()
 export class BookingPlanner {
@@ -106,9 +106,9 @@ export class BookingPlanner {
       overrides: who.overrides,
       teacherLink: teacher.meeting_link,
     });
-    // The lessons keep the link either way; a platform teacher's confirmation names none (no lesson
-    // id yet, so no classroom token).
-    const platform = usesPlatform(meetingModeOf(teacher.meeting_mode), settings.meeting_link_auto);
+    // The lessons keep the link either way; a platform confirmation names none (no lesson id yet).
+    const academy = lessonAcademyDefault(req.package, settings);
+    const platform = usesPlatform(meetingModeOf(teacher.meeting_mode), academy);
     const confirmationLink = platform ? null : meetingLink;
     const payload = bookingPayload({ req, kind, teacher, who, lead, plan, siblings, first, conflicts, meetingLink, confirmationLink, makeupOf, course: opts.course });
     const invoiceMaxBytes = uploadMaxBytes(settings);

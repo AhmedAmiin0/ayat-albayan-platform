@@ -93,7 +93,8 @@ export class RescheduleOneService {
       student_ids: studentIds,
     };
     const contacts = await this.store.queries.contacts(studentIds);
-    const auto = await this.store.queries.meetingLinkAuto({ teacherId });
+    const pkg = old.rule?.package ?? null;
+    const auto = await this.store.queries.meetingLinkAuto({ teacherId, pkg });
     await this.store.commit({
       change: {
         actor: actor.id,

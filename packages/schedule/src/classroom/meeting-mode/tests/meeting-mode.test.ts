@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heldOnMeet, meetingModeOf, TEACHER_MEETING_MODES, usesPlatform } from './meeting-mode';
+import { heldOnMeet, meetingModeOf, TEACHER_MEETING_MODES, usesPlatform } from '..';
 
 const LINK = 'https://meet.google.com/abc-defg-hij';
 

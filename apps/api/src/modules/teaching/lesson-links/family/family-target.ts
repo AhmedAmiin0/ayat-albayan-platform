@@ -1,4 +1,4 @@
-import { isClosedLesson, meetingModeOf, usesPlatform } from '@ab/schedule';
+import { isClosedLesson, lessonAcademyDefault, meetingModeOf, usesPlatform } from '@ab/schedule';
 import type { FamilyJoinState } from '@ab/shared';
 import { storedLink } from '@/modules/teaching/lesson-links/join-target';
 import type { FamilyLesson, FamilyTarget, FamilyTargetContext } from './family-target.types';
@@ -27,8 +27,14 @@ interface WayInput {
   link: string | null;
 }
 
+const onPlatform = (lesson: FamilyLesson, ctx: FamilyTargetContext): boolean =>
+  usesPlatform(
+    meetingModeOf(lesson.meeting_mode),
+    lessonAcademyDefault(lesson.package, ctx.academy),
+  );
+
 const inClassroom = ({ lesson, ctx }: WayInput): boolean =>
-  ctx.inApp && ctx.classroom && usesPlatform(meetingModeOf(lesson.meeting_mode), ctx.auto);
+  ctx.inApp && ctx.classroom && onPlatform(lesson, ctx);
 
 /** Only our own classroom is kept: a Meet link's room is not ours to see. */
 const keptOpen = (ctx: FamilyTargetContext, way: FamilyWay): boolean =>

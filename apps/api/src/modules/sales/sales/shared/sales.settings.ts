@@ -12,6 +12,7 @@ const KEYS = [
   'sales_auto_assign',
   'sales_require_assignee',
   'meeting_link_auto',
+  'trial_lessons_platform',
   'join_opens_before_min',
   'join_closes_after_min',
 ] as const satisfies readonly SettingKey[];

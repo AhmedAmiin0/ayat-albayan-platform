@@ -1,5 +1,7 @@
-// Per-teacher meeting mode (teachers.meeting_mode, migration 490). null follows
-// the academy default (settings.meeting_link_auto); a teacher's own mode always wins.
+import type { AcademyMeetingSwitches } from './meeting-mode.types';
+
+// Per-teacher meeting mode (teachers.meeting_mode, migration 490). null follows the academy
+// default of the lesson (lessonAcademyDefault); a teacher's own mode always wins.
 
 export const TEACHER_MEETING_MODES = ['static', 'platform'] as const;
 /** 'static' = the fixed link (Meet, Zoom, …); 'platform' = our classroom. */
@@ -8,6 +10,18 @@ export type TeacherMeetingMode = (typeof TEACHER_MEETING_MODES)[number];
 /** Whether a teacher's lessons are held in our classroom: the teacher's mode, else the academy switch. */
 export const usesPlatform = (mode: TeacherMeetingMode | null, academyAuto: boolean): boolean =>
   mode === null ? academyAuto : mode === 'platform';
+
+/** A trial lesson: its schedule rule's package is 'trial' (a moved trial keeps its rule). */
+export const isTrialPackage = (pkg: string | null | undefined): boolean => pkg === 'trial';
+
+/**
+ * The academy default of one lesson, passed where usesPlatform and heldOnMeet take `academyAuto`:
+ * settings.trial_lessons_platform for a trial, else settings.meeting_link_auto.
+ */
+export const lessonAcademyDefault = (
+  pkg: string | null | undefined,
+  switches: AcademyMeetingSwitches,
+): boolean => (isTrialPackage(pkg) ? switches.trial_lessons_platform : switches.meeting_link_auto);
 
 /** teachers.meeting_mode as read from the database (text + check): anything unknown follows the academy. */
 export const meetingModeOf = (value: string | null | undefined): TeacherMeetingMode | null =>

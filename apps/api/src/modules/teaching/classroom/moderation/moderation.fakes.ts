@@ -63,7 +63,7 @@ export function moderation() {
     roomLessons: vi.fn<ModerationRepo['roomLessons']>().mockResolvedValue([]),
     participant: vi.fn().mockResolvedValue(participantRow()),
     isBlocked: vi.fn().mockResolvedValue(false),
-    roomFlags: vi.fn().mockResolvedValue({ trial: false, mode: null, link: null }),
+    roomFlags: vi.fn().mockResolvedValue({ trial: false, pkg: null, mode: null, link: null }),
     block: vi.fn().mockResolvedValue(undefined),
   };
 }

@@ -1,4 +1,12 @@
-import { heldOnMeet, isFamilySide, lessonRoomName, type JoinRole, type RoomJoinResult, type RoomTarget } from '@ab/schedule';
+import {
+  heldOnMeet,
+  isFamilySide,
+  lessonAcademyDefault,
+  lessonRoomName,
+  type JoinRole,
+  type RoomJoinResult,
+  type RoomTarget,
+} from '@ab/schedule';
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
@@ -80,7 +88,7 @@ export class RoomAdmission {
     this.record(lessonTarget(input.lessonId), now);
     // chat: false in a trial lesson; the clients hide and drop the text chat (tools/livekit/README.md).
     // meet ignores a student's own link override: a staff join belongs to no single student.
-    const meet = heldOnMeet(flags.mode, flags.link, settings.meeting_link_auto);
+    const meet = heldOnMeet(flags.mode, flags.link, lessonAcademyDefault(flags.pkg, settings));
     const recording = this.recordingState;
     return { url: config.url, token, room, role: input.role, recording, chat: !flags.trial, meet };
   }

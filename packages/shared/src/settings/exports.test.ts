@@ -75,7 +75,7 @@ const DEFAULTS_LITERAL = Object.freeze({
   payout_count_trials: false, fx_fresh_hours: 24, upload_max_mb: 10, academy_whatsapp_e164: '+966536900446',
   academy_timezone: 'Asia/Riyadh', feedback_rate_window_min: 10, sales_auto_assign: true, sales_require_assignee: false, renewal_commission_enabled: true, renewal_commission_percent: 50,
   academy_contact: { site: 'ayatalbayan.com' }, recording_consent_notice: null, recording_retention_days: null,
-  activity_retention_days: 180,
+  activity_retention_days: 180, trial_lessons_platform: true,
   family_login_enabled: false, login_code_ttl_minutes: 10, login_code_max_attempts: 5,
   presence_enabled: true, maintenance_mode: false, app_min_build_staff: 0, app_min_build_family: 0,
   ...Object.fromEntries(root.CRM_SETTING_KEYS.map((k) => [k, false])),
@@ -92,9 +92,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 100 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(100);
-    expect(root.SETTING_KEYS).toHaveLength(100);
+  it('SETTING_DEFAULTS holds the 101 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(101);
+    expect(root.SETTING_KEYS).toHaveLength(101);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
@@ -123,7 +123,7 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
       | 'teacher_statements_enabled' | 'teacher_feedback_enabled'
       | 'family_chat_enabled' | 'family_meetings_in_app'
       | 'maintenance_mode' | 'teacher_student_chat_mode' | 'classroom_mushaf_enabled'
-      | 'app_min_build_staff' | 'app_min_build_family'
+      | 'app_min_build_staff' | 'app_min_build_family' | 'trial_lessons_platform'
       | 'classroom_books_enabled' | 'books_max_mb' | CrmSettingKey | 'classroom_video_enabled'
       | 'classroom_phone_share_enabled' | 'classroom_phone_board_enabled'
     >();

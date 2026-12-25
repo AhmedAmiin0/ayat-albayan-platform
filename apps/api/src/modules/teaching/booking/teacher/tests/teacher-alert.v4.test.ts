@@ -26,7 +26,10 @@ const run = async (over: { v3?: boolean; v4?: boolean; auto?: boolean; link?: st
   vi.stubEnv('WEB_ORIGIN', 'https://app.example');
   const { auto = false, link = MEET, ...flags } = over;
   const fake = fakeTeacherAlert({ lessons: lesson(link), approved: false, ...flags });
-  fake.queries.academyAuto.mockImplementation(async () => auto);
+  fake.queries.academy.mockImplementation(async () => ({
+    meeting_link_auto: auto,
+    trial_lessons_platform: auto,
+  }));
   fake.queries.students.mockImplementation(async () => [{ id: 's1', name: 'سهيلة', code: 'AB-0101' }]);
   await fake.alert.toTeachers({ lessonIds: ['L1'], studentIds: ['s1'], kind: 'trial' });
   const [row] = (fake.queries.queue.mock.calls[0]?.[0] ?? []) as Row[];
