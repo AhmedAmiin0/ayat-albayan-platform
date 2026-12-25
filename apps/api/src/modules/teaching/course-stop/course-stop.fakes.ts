@@ -57,10 +57,13 @@ function mocks() {
   return {
     repo: {
       ...{ current: vi.fn(), subscription: vi.fn(), plan: vi.fn(), paid: vi.fn() },
-      ...{ stop: vi.fn(), starts: vi.fn() },
+      ...{ stop: vi.fn(), starts: vi.fn(), standIns: vi.fn() },
     },
     writes: { recorded: vi.fn() },
-    events: { changed: vi.fn(), onChanged: vi.fn(), onScheduleChange: vi.fn() },
+    events: {
+      ...{ changed: vi.fn(), onChanged: vi.fn() },
+      ...{ scheduleChanged: vi.fn(), onScheduleChange: vi.fn() },
+    },
     refunds: { pkg: vi.fn(), money: vi.fn(), intents: vi.fn() },
     stripe: { refunds: { list: vi.fn(), create: vi.fn() } },
     clients: { client: vi.fn() },
@@ -98,6 +101,7 @@ function reset(m: ReturnType<typeof mocks>): void {
   m.repo.paid.mockResolvedValue(290);
   m.repo.starts.mockImplementation(async (ids: string[]) => ids.map(() => '2026-11-18T14:00:00Z'));
   m.repo.stop.mockResolvedValue(STOPPED);
+  m.repo.standIns.mockResolvedValue([]);
   m.writes.recorded.mockResolvedValue(undefined);
   m.events.changed.mockResolvedValue(undefined);
   const created = (w: { amount: number }) => Promise.resolve({ amount: w.amount });

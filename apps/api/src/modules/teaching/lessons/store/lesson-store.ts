@@ -26,7 +26,7 @@ export type Commit = {
    * (lesson_rescheduled): FamilyMoveNotice first chooses the family's one message for it.
    */
   notice?: ScheduleChange;
-  /** Announced after `notice`, as they are (lostLessonNotices). */
+  /** Announced after `notice`, as they are (lostLessonNotices, endedStandInNotices). */
   lost?: readonly ScheduleChange[];
 };
 

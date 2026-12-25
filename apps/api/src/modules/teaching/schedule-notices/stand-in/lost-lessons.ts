@@ -1,15 +1,31 @@
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import type { LostLesson } from './lost-lessons.types';
 
-interface Loss {
+interface Taken {
   lost: readonly LostLesson[];
-  /** Whose the course is after the change: they hear the change itself. */
-  teacherId: string;
   actorId: string;
 }
+interface Loss extends Taken {
+  /** Whose the course is after the change: they hear the change itself. */
+  teacherId: string;
+}
 
-export const hasStandIn = (lessons: readonly LostLesson[]): boolean =>
-  lessons.some((lesson) => Boolean(lesson.stand_in_for));
+const isStandIns = (lesson: LostLesson): boolean => Boolean(lesson.stand_in_for);
+
+export const hasStandIn = (lessons: readonly LostLesson[]): boolean => lessons.some(isStandIns);
+
+/** Each teacher hears it once, for their own first of the lessons. */
+function firstOfEach(lessons: readonly LostLesson[], actorId: string): ScheduleChange[] {
+  const sorted = [...lessons].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const isFirst = (lesson: LostLesson) =>
+    sorted.find((other) => other.teacher_id === lesson.teacher_id) === lesson;
+  return sorted.filter(isFirst).map((lesson) => ({
+    kind: 'lesson_cancelled',
+    lessonId: lesson.id,
+    actorId,
+    audience: 'teacher',
+  }));
+}
 
 /**
  * While somebody stands in, the lessons of one course have more than one teacher: each one who
@@ -18,15 +34,15 @@ export const hasStandIn = (lessons: readonly LostLesson[]): boolean =>
  */
 export function lostLessonNotices({ lost, teacherId, actorId }: Loss): ScheduleChange[] {
   if (!hasStandIn(lost)) return [];
-  const theirs = lost
-    .filter((lesson) => lesson.teacher_id !== teacherId)
-    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-  const isFirst = (lesson: LostLesson) =>
-    theirs.find((other) => other.teacher_id === lesson.teacher_id) === lesson;
-  return theirs.filter(isFirst).map((lesson) => ({
-    kind: 'lesson_cancelled',
-    lessonId: lesson.id,
+  return firstOfEach(
+    lost.filter((lesson) => lesson.teacher_id !== teacherId),
     actorId,
-    audience: 'teacher',
-  }));
+  );
 }
+
+/**
+ * A course or series that ends is told to nobody but whoever was called in by name for one of its
+ * lessons (docs/81-hr.md §5.7).
+ */
+export const endedStandInNotices = ({ lost, actorId }: Taken): ScheduleChange[] =>
+  firstOfEach(lost.filter(isStandIns), actorId);

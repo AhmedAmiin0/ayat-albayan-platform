@@ -4,7 +4,7 @@ import { CourseStopRepo } from './course-stop.repo';
 
 function chain(result: unknown) {
   const q: Record<string, ReturnType<typeof vi.fn>> = {};
-  for (const k of ['select', 'eq', 'order']) q[k] = vi.fn(() => q);
+  for (const k of ['select', 'eq', 'order', 'in', 'not']) q[k] = vi.fn(() => q);
   q.maybeSingle = vi.fn(async () => result);
   return Object.assign(q, {
     then: (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok),
@@ -40,6 +40,14 @@ describe('CourseStopRepo', () => {
       await expect(repoOf(chain({ data, error: null })).subscription('s1', student)).rejects.toThrow(
         'subscription_not_found',
       );
+  });
+
+  it('standIns: of the lessons that went, those somebody stands in for', async () => {
+    const lesson = { id: 'l1', starts_at: 'x', teacher_id: 't2', stand_in_for: 't1' };
+    const q = chain({ data: [lesson], error: null });
+    expect(await repoOf(q).standIns(['l1', 'l2'])).toEqual([lesson]);
+    expect(q.in).toHaveBeenCalledWith('id', ['l1', 'l2']);
+    expect(q.not).toHaveBeenCalledWith('stand_in_for', 'is', null);
   });
 
   it('plan: course_stop_plan at now, parsed', async () => {

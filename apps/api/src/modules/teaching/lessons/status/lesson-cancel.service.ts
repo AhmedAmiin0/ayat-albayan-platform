@@ -13,6 +13,7 @@ import { ScheduleRepo, type RuleWithLinks } from '@/modules/teaching/scheduling/
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { AutoHeldCorrection, isAutoHeldCorrection } from '@/modules/teaching/lessons/auto-held/auto-held-correction';
+import { endedStandInNotices } from '@/modules/teaching/schedule-notices';
 import {
   CANCEL_EVENT,
   cancelChange,
@@ -37,10 +38,15 @@ interface EndRule {
   actor: AuthUser;
 }
 
+const stillToCome =
+  (now: Date) =>
+  (lesson: { starts_at: string }): boolean =>
+    Date.parse(lesson.starts_at) > now.getTime();
+
 /**
  * Cancel one occurrence, or this one and the rest of its rule (R-SCH-07). Returns the ids of
  * every cancelled lesson. One lesson: its teacher and family hear it (lesson_cancelled).
- * Ending a series is a course end, not a lesson's cancellation: no notice.
+ * Ending a series is a course end, not a lesson's cancellation: no notice but to a stand-in.
  */
 @Injectable()
 export class LessonCancelService {
@@ -110,6 +116,7 @@ export class LessonCancelService {
         after: { ends_on: addDays(from, -1), from, by: body.by, reason: body.reason, cancelled: open.map((l) => l.id) },
       },
       transition: { from: open[0]?.status ?? 'scheduled', event: CANCEL_EVENT[body.by] },
+      lost: endedStandInNotices({ lost: open.filter(stillToCome(ctx.now)), actorId: actor.id }),
     });
     return open.map((l) => l.id);
   }
