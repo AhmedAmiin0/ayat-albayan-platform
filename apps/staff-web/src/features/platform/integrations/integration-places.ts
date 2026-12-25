@@ -27,6 +27,7 @@ export const INTEGRATIONS_PAGE_GROUPS: readonly IntegrationGroup[] = [
   'calls',
   'livekit',
   'livekit_cloud',
+  'agora',
   'expo',
   'web_push',
   'fx',

@@ -8,3 +8,4 @@ export * from './wa-errors';
 export * from './evolution';
 export * from './storage';
 export * from './urls';
+export * from './agora';

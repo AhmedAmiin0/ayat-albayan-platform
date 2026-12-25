@@ -5,7 +5,7 @@ import { STORAGE_DRIVERS, STORAGE_PLAIN_KEYS } from '../storage';
 import { z } from 'zod';
 
 /** The form's groups, in page order. */
-export const INTEGRATION_GROUPS = ['wa_notifications', 'wa_chat', 'kapso', 'wacrm', 'evolution', 'wa_safety', 'calls', 'livekit', 'livekit_cloud', 'expo', 'web_push', 'fx', 'google', 'giphy', 'storage', 'stripe'] as const;
+export const INTEGRATION_GROUPS = ['wa_notifications', 'wa_chat', 'kapso', 'wacrm', 'evolution', 'wa_safety', 'calls', 'livekit', 'livekit_cloud', 'agora', 'expo', 'web_push', 'fx', 'google', 'giphy', 'storage', 'stripe'] as const;
 export type IntegrationGroup = (typeof INTEGRATION_GROUPS)[number];
 
 export const INTEGRATION_PLAIN_KEYS = [
@@ -30,6 +30,8 @@ export const INTEGRATION_PLAIN_KEYS = [
   'CALLS_TURN_URLS',
   'LIVEKIT_URL',
   'LIVEKIT_CLOUD_URL',
+  'AGORA_APP_ID',
+  'AGORA_CUSTOMER_ID',
   'EXPO_API_BASE',
   'WEB_PUSH_VAPID_PUBLIC_KEY',
   'WEB_PUSH_SUBJECT',
@@ -51,6 +53,9 @@ export const INTEGRATION_SECRET_KEYS = [
   'LIVEKIT_API_SECRET',
   'LIVEKIT_CLOUD_API_KEY',
   'LIVEKIT_CLOUD_API_SECRET',
+  'AGORA_APP_CERTIFICATE',
+  'AGORA_CUSTOMER_SECRET',
+  'AGORA_WEBHOOK_SECRET',
   'EXPO_ACCESS_TOKEN',
   'WEB_PUSH_VAPID_PRIVATE_KEY',
   'KAPSO_API_KEY',

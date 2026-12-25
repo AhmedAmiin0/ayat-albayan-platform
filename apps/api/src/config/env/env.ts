@@ -14,6 +14,7 @@ import { CALLS_SHAPE } from './env.calls';
 import { LOGIN_CODE_SHAPE } from './env.login-code';
 import { THREAD_REF_SHAPE } from './env.thread-ref';
 import { LIVEKIT_SHAPE, overlayPinned } from './env.livekit';
+import { AGORA_SHAPE } from './env.agora';
 import { RECORDING_SHAPE } from './env.recording';
 import { STRIPE_SHAPE } from './env.stripe';
 import { STORAGE_SHAPE } from './env.storage';
@@ -83,11 +84,10 @@ const schema = z.object({
    * pushes are recorded but never leave the server (local, e2e), like WA_API_BASE.
    */
   EXPO_API_BASE: z.preprocess(blankIsUnset, z.url().optional()),
-  ...WEB_PUSH_SHAPE,
-  ...CALLS_SHAPE, ...GOOGLE_SHAPE,
+  ...WEB_PUSH_SHAPE, ...CALLS_SHAPE, ...GOOGLE_SHAPE,
   /** HMAC key of feedback links (>= 32 chars); unset means 503 and every public link is refused. */
   FEEDBACK_TOKEN_SECRET: z.preprocess(blankIsUnset, z.string().min(32).optional()),
-  ...LOGIN_CODE_SHAPE, ...LIVEKIT_SHAPE, ...THREAD_REF_SHAPE,
+  ...LOGIN_CODE_SHAPE, ...LIVEKIT_SHAPE, ...AGORA_SHAPE, ...THREAD_REF_SHAPE,
   GIPHY_API_KEY: optionalSecret,
   ...STRIPE_SHAPE,
   ...STORAGE_SHAPE, ...SENDER_SHAPE, ...RECORDING_SHAPE, ...EVENTS_SHAPE,

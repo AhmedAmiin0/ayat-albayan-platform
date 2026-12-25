@@ -35,7 +35,7 @@ describe('migration 380: the bell and browser push', () => {
     const fn = /integration_secret_key_ok\(p_key text\)[\s\S]*?array\[([\s\S]*?)\]/.exec(bell)?.[1] ?? '';
     const listed = [...fn.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]);
     const later = ['KAPSO_', 'GOOGLE_', 'WACRM_', 'CALLS_', 'STRIPE_', 'GIPHY_', 'EVOLUTION_', 'MINIO_',
-      'LIVEKIT_CLOUD_'];
+      'LIVEKIT_CLOUD_', 'AGORA_'];
     const ofItsDay = INTEGRATION_SECRET_KEYS.filter((k) => !later.some((p) => k.startsWith(p)));
     expect(listed.sort()).toEqual(ofItsDay.sort());
   });

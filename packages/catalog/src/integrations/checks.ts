@@ -5,6 +5,7 @@ import {
   type IntegrationPlainKey,
   type IntegrationSecretKey,
 } from './keys';
+import { agoraCustomerId, agoraHexKey } from './agora';
 import { evolutionBase, evolutionInternalHosts } from './evolution';
 import { parseAllowedRecipients } from './recipients';
 import { STORAGE_VALUE_CHECKS } from './storage';
@@ -76,6 +77,8 @@ export const INTEGRATION_VALUE_CHECKS: Record<IntegrationPlainKey, z.ZodType> = 
   CALLS_TURN_URLS: iceUrls,
   LIVEKIT_URL: livekitUrl.max(INTEGRATION_VALUE_MAX),
   LIVEKIT_CLOUD_URL: livekitCloudUrl.max(INTEGRATION_VALUE_MAX),
+  AGORA_APP_ID: agoraHexKey,
+  AGORA_CUSTOMER_ID: agoraCustomerId,
   EXPO_API_BASE: url,
   WEB_PUSH_VAPID_PUBLIC_KEY: vapidPublicKey,
   WEB_PUSH_SUBJECT: vapidSubject,
@@ -132,6 +135,7 @@ export type IntegrationSecretInput = z.infer<typeof integrationSecretSchema>;
 const SECRET_CHECKS: Partial<Record<IntegrationSecretKey, z.ZodType<string>>> = {
   STRIPE_API_KEY: stripeApiKey,
   STRIPE_WEBHOOK_SECRET: stripeWebhookSecret,
+  AGORA_APP_CERTIFICATE: agoraHexKey,
 };
 
 /** The check of a secret's value (already trimmed by integrationSecretSchema). */
