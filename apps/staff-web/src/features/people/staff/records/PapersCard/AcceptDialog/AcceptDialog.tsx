@@ -6,8 +6,6 @@ import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import type { AcceptDialogProps } from './AcceptDialog.types';
 import { useAcceptDialog } from './use-accept-dialog';
 
-const A = t.hr.file.papers.accept;
-
 /** What somebody sent: read it, set its last day, and take it over. */
 export function AcceptDialog(props: AcceptDialogProps) {
   const { form, title, older } = useAcceptDialog(props);
@@ -15,8 +13,8 @@ export function AcceptDialog(props: AcceptDialogProps) {
     <StaffFormDialog
       form={form}
       title={title}
-      description={A.intro}
-      submitLabel={A.submit}
+      description={t.hr.file.papers.accept.intro}
+      submitLabel={t.hr.file.papers.accept.submit}
       onClose={props.onClose}
     >
       <div className="grid justify-items-start gap-2">

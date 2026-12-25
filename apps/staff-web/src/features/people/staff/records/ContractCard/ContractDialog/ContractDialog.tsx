@@ -2,23 +2,20 @@ import { RadioChips, t, WarnLine } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import {
-  CONTRACT_MESSAGES,
   FIRST_DAY,
   KINDS,
   lastDayField,
   PAID_BY,
   REST_FIELDS,
+  TEXTS,
   TRIAL_FIELD,
 } from './contract-dialog.helpers';
 import type { ContractDialogProps } from './ContractDialog.types';
 import { useContractDialog } from './use-contract-dialog';
 
-const TEXTS = { messages: CONTRACT_MESSAGES };
-
 /** One contract without an amount: that is written with the pay. */
 export function ContractDialog(props: ContractDialogProps) {
-  const { form, kindName } = useContractDialog(props);
-  const { title, note } = props.form;
+  const { form, kindName, title, note } = useContractDialog(props);
   return (
     <StaffFormDialog form={form} title={title} {...TEXTS} onClose={props.onClose}>
       {note !== undefined && <WarnLine message={note} />}

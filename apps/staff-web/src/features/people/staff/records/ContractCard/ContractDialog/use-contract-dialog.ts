@@ -10,7 +10,7 @@ import type { ContractDialogProps } from './ContractDialog.types';
 export function useContractDialog({ staffId, form: opened, onClose }: ContractDialogProps) {
   const add = useHrWrite(staffWrites.addContract);
   const edit = useHrWrite(staffWrites.editContract);
-  const { contract, start } = opened;
+  const { contract, start, title, note } = opened;
   async function save(body: StaffContractCreate) {
     if (contract === null) return add.mutateAsync({ id: staffId, body });
     const patch = contractPatch(body, contract);
@@ -29,5 +29,5 @@ export function useContractDialog({ staffId, form: opened, onClose }: ContractDi
       },
     }),
   );
-  return { form, kindName: useId() };
+  return { form, title, note, kindName: useId() };
 }

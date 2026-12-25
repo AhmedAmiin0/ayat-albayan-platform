@@ -7,8 +7,7 @@ import { useEditStaffDialog } from './use-edit-staff-dialog';
 
 /** Everything of a file but its contract and papers; a name or number of an account stays there. */
 export function EditStaffDialog(props: EditStaffDialogProps) {
-  const v = useEditStaffDialog(props);
-  const { form } = v;
+  const { form, ...v } = useEditStaffDialog(props);
   return (
     <StaffFormDialog form={form} title={v.title} messages={v.messages} onClose={props.onClose}>
       {v.linked ? (

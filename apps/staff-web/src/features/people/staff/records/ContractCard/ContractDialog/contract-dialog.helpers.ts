@@ -17,7 +17,8 @@ const F = t.hr.file.contract.form;
 const C = t.hr.file.contract;
 const S = t.hr.staff;
 
-export const CONTRACT_MESSAGES = { ...HR_ERROR_TEXT, notice_days: F.noticeError };
+/** For the dialog and for every field, which says its own issue. */
+export const TEXTS = { messages: { ...HR_ERROR_TEXT, notice_days: F.noticeError } };
 
 export const KINDS = CONTRACT_KINDS.map((value) => ({ value, label: S.contractKinds[value] }));
 export const PAID_BY = {

@@ -5,8 +5,6 @@ import { PaperTasks } from '@/features/people/staff/records/PapersCard/PaperTask
 import type { PapersListProps } from './PapersList.types';
 import { usePapersList } from './use-papers-list';
 
-const P = t.hr.file.papers;
-
 /** What waits, what is there, then what is still missing, each with its own way on. */
 export function PapersList(props: PapersListProps) {
   const v = usePapersList(props);
@@ -19,13 +17,13 @@ export function PapersList(props: PapersListProps) {
           action={
             <Button size="sm" onClick={v.addAny}>
               <Icon name="plus" />
-              {P.add}
+              {t.hr.file.papers.add}
             </Button>
           }
         />
         {v.isEmpty ? (
-          <EmptyState title={P.empty} className="my-3">
-            {P.emptyHint}
+          <EmptyState title={t.hr.file.papers.empty} className="my-3">
+            {t.hr.file.papers.emptyHint}
           </EmptyState>
         ) : (
           <>
@@ -42,7 +40,9 @@ export function PapersList(props: PapersListProps) {
                 <MissingRow key={kind.id} kind={kind} onTask={v.setTask} />
               ))}
             </ul>
-            <p className="border-t border-rule py-3 text-xs text-ink-2">{P.logged}</p>
+            <p className="border-t border-rule py-3 text-xs text-ink-2">
+              {t.hr.file.papers.logged}
+            </p>
           </>
         )}
         <PaperTasks {...props} task={v.task} onClose={v.close} />

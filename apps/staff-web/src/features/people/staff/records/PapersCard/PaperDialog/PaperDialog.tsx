@@ -11,8 +11,7 @@ import { usePaperDialog } from './use-paper-dialog';
 
 /** A paper the office adds: it is accepted at once (docs/81 §6). */
 export function PaperDialog(props: PaperDialogProps) {
-  const v = usePaperDialog(props);
-  const { form } = v;
+  const { form, ...v } = usePaperDialog(props);
   return (
     <StaffFormDialog form={form} {...v.dialog} onClose={props.onClose}>
       <form.AppField name="kind_id">

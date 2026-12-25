@@ -9,14 +9,12 @@ import {
 import { StatePill } from '@/features/people/staff/records/StatePill';
 import type { PaperRowProps } from './PaperRow.types';
 
-const P = t.hr.file.papers;
-
 /** One paper: what it is, how long it runs, and what can be done with it. */
 export function PaperRow({ personId, paper, onTask }: PaperRowProps) {
   const name = paperName(paper);
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-rule py-3">
-      <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
+      <div className="flex min-w-0 grow basis-full items-center gap-3 sm:basis-56">
         <IconTile name={kindIcon(paper.kind)} />
         <div className="min-w-0">
           <p className="font-semibold wrap-anywhere">{name}</p>
@@ -31,15 +29,15 @@ export function PaperRow({ personId, paper, onTask }: PaperRowProps) {
           <Button
             size="sm"
             variant="secondary"
-            aria-label={P.reviewOf.replace('{name}', name)}
+            aria-label={t.hr.file.papers.reviewOf.replace('{name}', name)}
             onClick={() => onTask({ do: 'accept', paper })}
           >
-            {P.review}
+            {t.hr.file.papers.review}
           </Button>
         )}
         <OpenPaper personId={personId} paper={paper} look="icon" />
         <IconButton
-          label={P.deleteOf.replace('{name}', name)}
+          label={t.hr.file.papers.deleteOf.replace('{name}', name)}
           onClick={() => onTask({ do: 'delete', paper })}
         >
           <Icon name="trash" />

@@ -20,7 +20,7 @@ export interface FileScene extends HrRender {
 export type FileStore = Required<Pick<FileScene, 'file' | 'papers' | 'ending'>>;
 
 export const CONTRACT = aContract().fixed('2026-01-04', '2027-01-03').endingIn(12).build();
-/** نورة سالم, whose row holds her own name: she sells, and Huda leads her. */
+/** Somebody whose row holds the name itself: in sales, with a manager of their own. */
 export const PERSON: StaffFile = aStaffMember()
   .named(NOURA.id, NOURA.name)
   .unlinked('مبيعات')

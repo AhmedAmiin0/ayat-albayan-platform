@@ -7,11 +7,10 @@ import { useContractCard } from './use-contract-card';
 
 /** The contract that runs, the one after it, and the way to the ones before (docs/81 §6). */
 export function ContractCard(props: ContractCardProps) {
-  const v = useContractCard(props);
-  const { form } = v;
+  const { form, card, ...v } = useContractCard(props);
   return (
     <Card asChild className="grid gap-4 p-5">
-      <section ref={v.card} tabIndex={-1} aria-label={t.hr.file.tabs.contract}>
+      <section ref={card} tabIndex={-1} aria-label={t.hr.file.tabs.contract}>
         {v.blocks.length === 0 && (
           <div>
             <SectionHeader title={t.hr.file.tabs.contract} />

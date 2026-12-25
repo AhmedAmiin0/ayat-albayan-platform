@@ -1,12 +1,12 @@
+import type { StaffFile } from '@ab/shared';
 import { useRef, useState } from 'react';
 import { usePermissions } from '@ab/web-kit';
 import { useStaffPapers } from '@/features/people/staff/api';
 import { useLostFocus } from '@/features/people/staff/focus';
 import type { FileTask } from '@/features/people/staff/records/StaffFilePage/FileDialogs';
 import { fileTabs } from './staff-file-view.helpers';
-import type { StaffFileViewProps } from './StaffFileView.types';
 
-export function useStaffFileView({ person }: StaffFileViewProps) {
+export function useStaffFileView(person: StaffFile) {
   const [task, setTask] = useState<FileTask>(null);
   const { can } = usePermissions();
   const { allowed, papers } = useStaffPapers(person.id);

@@ -9,9 +9,8 @@ import type { StaffFileViewProps } from './StaffFileView.types';
 import { useStaffFileView } from './use-staff-file-view';
 
 /** The head above one part of the file at a time, kept in ?tab=. */
-export function StaffFileView(props: StaffFileViewProps) {
-  const { person, tab, onTab } = props;
-  const { title, tabs, onEdit, onEnd, onUndo, task, close } = useStaffFileView(props);
+export function StaffFileView({ person, tab, onTab }: StaffFileViewProps) {
+  const { title, tabs, onEdit, onEnd, onUndo, task, close } = useStaffFileView(person);
   return (
     <>
       <StaffFileHead person={person} titleRef={title} onEdit={onEdit} onEnd={onEnd} />
