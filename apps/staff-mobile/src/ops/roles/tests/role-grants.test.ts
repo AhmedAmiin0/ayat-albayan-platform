@@ -78,7 +78,7 @@ test('grants changed ignores order', () => {
 
 test('the rows are each area then its grants, self left out', () => {
   if (!people || !first) throw new Error('catalogue has no people area');
-  const rows = grantRows();
+  const rows = grantRows(permissionGroups());
   expect(rows[0]).toEqual({ kind: 'area', id: `area:${people.area}`, area: people.area, keys });
   expect(rows[1]).toEqual({ kind: 'grant', id: `grant:${first}`, key: first });
   const total = permissionGroups().reduce((n, g) => n + 1 + g.keys.length, 0);

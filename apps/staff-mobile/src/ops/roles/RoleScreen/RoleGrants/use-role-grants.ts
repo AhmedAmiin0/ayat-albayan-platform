@@ -1,5 +1,6 @@
 import type { Permission } from '@ab/catalog';
-import { t } from '@ab/mobile-kit';
+import { t, usePublicConfig } from '@ab/mobile-kit';
+import { shownPermissionGroups } from '@ab/shared';
 import { useState } from 'react';
 import {
   grantRows,
@@ -22,6 +23,7 @@ export function useRoleGrants({ role }: RoleGrantsProps): RoleGrantsState {
   const [draft, setDraft] = useState<Permission[] | null>(null);
   const [notice, setNotice] = useState<RoleNotice | null>(null);
   const [asking, setAsking] = useState(false);
+  const config = usePublicConfig();
   const writes = useRoleWrites((done) => {
     setDraft(null);
     setAsking(false);
@@ -37,7 +39,7 @@ export function useRoleGrants({ role }: RoleGrantsProps): RoleGrantsState {
   };
   return {
     hint: kindHint(kind),
-    rows: grantRows(),
+    rows: grantRows(shownPermissionGroups(config)),
     grants,
     locked: grantsLocked(kind),
     toggle: (key) => edit(toggleGrant(grants, key)),
