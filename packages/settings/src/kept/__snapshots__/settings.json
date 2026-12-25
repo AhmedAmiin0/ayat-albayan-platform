@@ -1,0 +1,1553 @@
+{
+ "sections": [
+  "messaging",
+  "schedule",
+  "classroom",
+  "reports",
+  "accounts",
+  "uploads",
+  "academy",
+  "sales",
+  "appearance"
+ ],
+ "layout": {
+  "messaging": [
+   "messaging_enabled",
+   "auto_messages_enabled",
+   "crm_cutover_done",
+   "comms_source",
+   "feedback_mode",
+   "reminder_minutes_before",
+   "reminder_24h_enabled",
+   "teacher_whatsapp_new_student",
+   "teacher_whatsapp_lesson_reminder",
+   "follow_up_hours",
+   "reminder_lookahead_hours",
+   "follow_up_slots_from_hours",
+   "follow_up_slots_to_days",
+   "quick_reply_window_hours",
+   "chat_reopen_template",
+   "crm_media_host",
+   "crm_media_copy_all",
+   "short_link_base",
+   "short_link_default_days",
+   "short_link_purge_days",
+   "short_link_extra_hosts",
+   "whatsapp_calls_enabled",
+   "calls_permission_template",
+   "crm_inbox_enabled",
+   "crm_contacts_enabled",
+   "crm_pipeline_enabled",
+   "crm_broadcasts_enabled",
+   "crm_automations_enabled",
+   "crm_ai_enabled",
+   "crm_dashboard_enabled",
+   "crm_instagram_enabled",
+   "crm_messenger_enabled",
+   "crm_api_enabled"
+  ],
+  "schedule": [
+   "gender_rule",
+   "booking_horizon_weeks",
+   "late_cancel_hours",
+   "makeup_window_days",
+   "teachers_always_available",
+   "lesson_confirmation_required",
+   "lesson_outcome_grace_minutes",
+   "lesson_attend_ring_enabled",
+   "lesson_ring_first_min",
+   "lesson_ring_second_min",
+   "lesson_call_enabled",
+   "lesson_call_daily_max",
+   "lesson_call_ring_seconds"
+  ],
+  "classroom": [
+   "join_opens_before_min",
+   "join_closes_after_min",
+   "default_meeting_title",
+   "meeting_max_minutes",
+   "end_for_all_before_min",
+   "meeting_link_auto",
+   "meetings_in_app",
+   "classroom_mushaf_enabled",
+   "classroom_books_enabled",
+   "classroom_video_enabled",
+   "classroom_phone_share_enabled",
+   "classroom_phone_board_enabled"
+  ],
+  "reports": [
+   "report_teacher_edit_minutes",
+   "report_teacher_edit_hours",
+   "report_form_v2"
+  ],
+  "accounts": [
+   "reporting_currency",
+   "renewal_alert_remaining",
+   "subscription_expiry_days",
+   "flag_future_lessons_when_unpaid",
+   "payout_count_late",
+   "payout_count_no_show",
+   "payout_count_trials",
+   "fx_fresh_hours",
+   "refund_attended_rate_percent"
+  ],
+  "uploads": [
+   "upload_max_mb",
+   "books_max_mb",
+   "books_max_pages"
+  ],
+  "academy": [
+   "academy_whatsapp_e164",
+   "academy_timezone",
+   "feedback_rate_window_min",
+   "academy_contact",
+   "recording_consent_notice",
+   "family_login_enabled",
+   "login_code_ttl_minutes",
+   "login_code_max_attempts",
+   "family_chat_enabled",
+   "family_meetings_in_app",
+   "family_payment_instructions",
+   "presence_enabled",
+   "recording_retention_days",
+   "activity_retention_days",
+   "teacher_chats_enabled",
+   "teacher_student_messages_enabled",
+   "teacher_earnings_enabled",
+   "teacher_statements_enabled",
+   "teacher_feedback_enabled",
+   "teacher_student_chat_mode",
+   "teacher_chat_number_id",
+   "maintenance_mode",
+   "app_min_build_staff",
+   "app_min_build_family"
+  ],
+  "sales": [
+   "sales_auto_assign",
+   "sales_require_assignee",
+   "renewal_commission_enabled",
+   "renewal_commission_percent"
+  ],
+  "appearance": []
+ },
+ "settings": [
+  {
+   "key": "messaging_enabled",
+   "def": {
+    "module": "messaging",
+    "group": "safety",
+    "ownedBy": "messages_gate",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "form": false,
+    "labelKey": "templates.settings.messagingEnabled",
+    "hintKey": "templates.settings.messagingEnabledHint"
+   }
+  },
+  {
+   "key": "auto_messages_enabled",
+   "def": {
+    "module": "messaging",
+    "group": "safety",
+    "ownedBy": "messages_gate",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "form": false,
+    "labelKey": "templates.settings.autoMessages",
+    "hintKey": "templates.settings.autoMessagesHint"
+   }
+  },
+  {
+   "key": "crm_cutover_done",
+   "def": {
+    "module": "messaging",
+    "group": "safety",
+    "ownedBy": "messages_gate",
+    "type": "bool",
+    "default": false,
+    "form": false,
+    "labelKey": "templates.settings.crmDone",
+    "hintKey": "templates.settings.crmDoneHint"
+   }
+  },
+  {
+   "key": "comms_source",
+   "def": {
+    "module": "messaging",
+    "group": "safety",
+    "ownedBy": "communications",
+    "reachesFamilies": true,
+    "type": "enum",
+    "default": "legacy",
+    "options": [
+     "legacy",
+     "module"
+    ],
+    "form": false,
+    "patch": false,
+    "labelKey": "settings.commsSource",
+    "hintKey": "settings.hints.commsSource"
+   }
+  },
+  {
+   "key": "whatsapp_calls_enabled",
+   "def": {
+    "module": "messaging",
+    "group": "messaging",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "calls.settings.enabled",
+    "hintKey": "calls.settings.enabledHint"
+   }
+  },
+  {
+   "key": "calls_permission_template",
+   "def": {
+    "module": "messaging",
+    "group": "messaging",
+    "reachesFamilies": true,
+    "type": "string",
+    "default": "",
+    "minLength": 0,
+    "maxLength": 512,
+    "labelKey": "calls.settings.permissionTemplate",
+    "hintKey": "calls.settings.permissionTemplateHint"
+   }
+  },
+  {
+   "key": "quick_reply_window_hours",
+   "def": {
+    "module": "messaging",
+    "group": "messaging",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 48,
+    "min": 1,
+    "max": 168,
+    "labelKey": "settings.quickReplyWindowHours",
+    "hintKey": "settings.hints.quickReplyWindowHours"
+   }
+  },
+  {
+   "key": "chat_reopen_template",
+   "def": {
+    "module": "messaging",
+    "group": "messaging",
+    "reachesFamilies": true,
+    "type": "string",
+    "default": "welcome_greeting",
+    "minLength": 0,
+    "maxLength": 512,
+    "labelKey": "settings.chatReopenTemplate",
+    "hintKey": "settings.hints.chatReopenTemplate"
+   }
+  },
+  {
+   "key": "crm_media_host",
+   "def": {
+    "module": "messaging",
+    "group": "messaging",
+    "type": "string",
+    "default": "",
+    "minLength": 0,
+    "maxLength": 100,
+    "labelKey": "settings.crmMediaHost",
+    "hintKey": "settings.hints.crmMediaHost"
+   }
+  },
+  {
+   "key": "crm_media_copy_all",
+   "def": {
+    "module": "messaging",
+    "group": "messaging",
+    "confirm": "simple",
+    "type": "bool",
+    "default": false,
+    "labelKey": "settings.crmMediaCopyAll",
+    "hintKey": "settings.hints.crmMediaCopyAll"
+   }
+  },
+  {
+   "key": "short_link_base",
+   "def": {
+    "module": "messaging",
+    "group": "reports",
+    "reachesFamilies": true,
+    "type": "string",
+    "default": "",
+    "minLength": 0,
+    "maxLength": 100,
+    "labelKey": "settings.shortLinkBase",
+    "hintKey": "settings.hints.shortLinkBase"
+   }
+  },
+  {
+   "key": "short_link_default_days",
+   "def": {
+    "module": "messaging",
+    "group": "reports",
+    "type": "int",
+    "default": 7,
+    "min": 1,
+    "max": 365,
+    "labelKey": "settings.shortLinkDefaultDays",
+    "hintKey": "settings.hints.shortLinkDefaultDays"
+   }
+  },
+  {
+   "key": "short_link_purge_days",
+   "def": {
+    "module": "messaging",
+    "group": "reports",
+    "type": "int",
+    "default": 30,
+    "min": 1,
+    "max": 365,
+    "labelKey": "settings.shortLinkPurgeDays",
+    "hintKey": "settings.hints.shortLinkPurgeDays"
+   }
+  },
+  {
+   "key": "short_link_extra_hosts",
+   "def": {
+    "module": "messaging",
+    "group": "reports",
+    "type": "string",
+    "default": "",
+    "minLength": 0,
+    "maxLength": 500,
+    "labelKey": "settings.shortLinkExtraHosts",
+    "hintKey": "settings.hints.shortLinkExtraHosts"
+   }
+  },
+  {
+   "key": "reminder_minutes_before",
+   "def": {
+    "module": "notifications",
+    "group": "notifications",
+    "ownedBy": "notifications",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 60,
+    "min": 5,
+    "max": 720,
+    "labelKey": "templates.settings.reminderMinutesBefore",
+    "hintKey": "settings.hints.reminderMinutesBefore"
+   }
+  },
+  {
+   "key": "reminder_24h_enabled",
+   "def": {
+    "module": "notifications",
+    "group": "notifications",
+    "ownedBy": "notifications",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "templates.settings.reminder24hEnabled",
+    "hintKey": "templates.settings.reminder24hHint"
+   }
+  },
+  {
+   "key": "teacher_whatsapp_new_student",
+   "def": {
+    "module": "notifications",
+    "group": "notifications",
+    "ownedBy": "notifications",
+    "type": "bool",
+    "default": true,
+    "labelKey": "templates.settings.teacherWhatsappNewStudent",
+    "hintKey": "templates.settings.teacherWhatsappNewStudentHint"
+   }
+  },
+  {
+   "key": "teacher_whatsapp_lesson_reminder",
+   "def": {
+    "module": "notifications",
+    "group": "notifications",
+    "ownedBy": "notifications",
+    "type": "bool",
+    "default": true,
+    "labelKey": "templates.settings.teacherWhatsappLessonReminder",
+    "hintKey": "templates.settings.teacherWhatsappLessonReminderHint"
+   }
+  },
+  {
+   "key": "reminder_lookahead_hours",
+   "def": {
+    "module": "notifications",
+    "group": "messaging",
+    "type": "int",
+    "default": 25,
+    "min": 25,
+    "max": 72,
+    "labelKey": "settings.reminderLookaheadHours",
+    "hintKey": "settings.hints.reminderLookaheadHours"
+   }
+  },
+  {
+   "key": "follow_up_hours",
+   "def": {
+    "module": "follow_ups",
+    "group": "notifications",
+    "ownedBy": "notifications",
+    "reachesFamilies": true,
+    "type": "int_list",
+    "default": [
+     24,
+     72
+    ],
+    "min": 1,
+    "max": 720,
+    "maxItems": 5,
+    "labelKey": "templates.settings.followUpHours",
+    "hintKey": "templates.settings.followUpHoursHint"
+   }
+  },
+  {
+   "key": "follow_up_slots_from_hours",
+   "def": {
+    "module": "follow_ups",
+    "group": "notifications",
+    "ownedBy": "notifications",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 12,
+    "min": 1,
+    "max": 168,
+    "labelKey": "settings.followUpSlotsFromHours",
+    "hintKey": "settings.hints.followUpSlotsFromHours"
+   }
+  },
+  {
+   "key": "follow_up_slots_to_days",
+   "def": {
+    "module": "follow_ups",
+    "group": "notifications",
+    "ownedBy": "notifications",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 7,
+    "min": 1,
+    "max": 30,
+    "labelKey": "settings.followUpSlotsToDays",
+    "hintKey": "settings.hints.followUpSlotsToDays"
+   }
+  },
+  {
+   "key": "feedback_mode",
+   "def": {
+    "module": "feedback",
+    "group": "notifications",
+    "ownedBy": "notifications",
+    "reachesFamilies": true,
+    "type": "enum",
+    "default": "buttons",
+    "options": [
+     "buttons",
+     "link"
+    ],
+    "form": false,
+    "labelKey": "templates.settings.feedbackMode"
+   }
+  },
+  {
+   "key": "feedback_rate_window_min",
+   "def": {
+    "module": "feedback",
+    "group": "academy",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 10,
+    "min": 1,
+    "max": 120,
+    "labelKey": "settings.feedbackRateWindowMin",
+    "hintKey": "settings.hints.feedbackRateWindowMin"
+   }
+  },
+  {
+   "key": "booking_horizon_weeks",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "type": "int",
+    "default": 5,
+    "min": 1,
+    "max": 12,
+    "labelKey": "settings.bookingHorizonWeeks",
+    "hintKey": "settings.hints.bookingHorizonWeeks"
+   }
+  },
+  {
+   "key": "late_cancel_hours",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": null,
+    "min": 1,
+    "max": 168,
+    "nullable": true,
+    "onValue": 24,
+    "labelKey": "settings.lateCancelHours",
+    "toggleLabelKey": "settings.lateCancel",
+    "toggleHintKey": "settings.lateCancelHint"
+   }
+  },
+  {
+   "key": "makeup_window_days",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 60,
+    "min": 1,
+    "max": 365,
+    "public": true,
+    "labelKey": "settings.makeupWindowDays",
+    "hintKey": "settings.hints.makeupWindowDays"
+   }
+  },
+  {
+   "key": "teachers_always_available",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "confirm": "simple",
+    "type": "bool",
+    "default": true,
+    "labelKey": "settings.teachersAlwaysAvailable",
+    "hintKey": "settings.hints.teachersAlwaysAvailable"
+   }
+  },
+  {
+   "key": "lesson_confirmation_required",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "type": "bool",
+    "default": true,
+    "public": true,
+    "labelKey": "settings.lessonConfirmationRequired",
+    "hintKey": "settings.hints.lessonConfirmationRequired"
+   }
+  },
+  {
+   "key": "lesson_outcome_grace_minutes",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "type": "int",
+    "default": 30,
+    "min": 0,
+    "max": 720,
+    "labelKey": "settings.lessonOutcomeGraceMinutes",
+    "hintKey": "settings.hints.lessonOutcomeGraceMinutes"
+   }
+  },
+  {
+   "key": "gender_rule",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "ownedBy": "gender_rule",
+    "form": false,
+    "patch": false,
+    "type": "bool",
+    "default": true,
+    "labelKey": "genderRule.name",
+    "hintKey": "genderRule.hint"
+   }
+  },
+  {
+   "key": "lesson_attend_ring_enabled",
+   "def": {
+    "module": "scheduling",
+    "group": "attend",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "settings.lessonAttendRingEnabled",
+    "hintKey": "settings.hints.lessonAttendRingEnabled"
+   }
+  },
+  {
+   "key": "lesson_ring_first_min",
+   "def": {
+    "module": "scheduling",
+    "group": "attend",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 10,
+    "min": 6,
+    "max": 30,
+    "labelKey": "settings.lessonRingFirstMin",
+    "hintKey": "settings.hints.lessonRingFirstMin"
+   }
+  },
+  {
+   "key": "lesson_ring_second_min",
+   "def": {
+    "module": "scheduling",
+    "group": "attend",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 5,
+    "min": 1,
+    "max": 5,
+    "labelKey": "settings.lessonRingSecondMin",
+    "hintKey": "settings.hints.lessonRingSecondMin"
+   }
+  },
+  {
+   "key": "lesson_call_enabled",
+   "def": {
+    "module": "scheduling",
+    "group": "attend",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "settings.lessonCallEnabled",
+    "hintKey": "settings.hints.lessonCallEnabled"
+   }
+  },
+  {
+   "key": "lesson_call_daily_max",
+   "def": {
+    "module": "scheduling",
+    "group": "attend",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 2,
+    "min": 1,
+    "max": 5,
+    "labelKey": "settings.lessonCallDailyMax",
+    "hintKey": "settings.hints.lessonCallDailyMax"
+   }
+  },
+  {
+   "key": "lesson_call_ring_seconds",
+   "def": {
+    "module": "scheduling",
+    "group": "attend",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 30,
+    "min": 15,
+    "max": 60,
+    "labelKey": "settings.lessonCallRingSeconds",
+    "hintKey": "settings.hints.lessonCallRingSeconds"
+   }
+  },
+  {
+   "key": "join_opens_before_min",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 15,
+    "min": 0,
+    "max": 180,
+    "public": true,
+    "labelKey": "settings.joinOpensBeforeMin",
+    "hintKey": "settings.hints.joinOpensBeforeMin"
+   }
+  },
+  {
+   "key": "join_closes_after_min",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 120,
+    "min": 0,
+    "max": 720,
+    "public": true,
+    "labelKey": "settings.joinClosesAfterMin",
+    "hintKey": "settings.hints.joinClosesAfterMin"
+   }
+  },
+  {
+   "key": "end_for_all_before_min",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "type": "int",
+    "default": 10,
+    "min": 0,
+    "max": 180,
+    "labelKey": "settings.endForAllBeforeMin",
+    "hintKey": "settings.hints.endForAllBeforeMin"
+   }
+  },
+  {
+   "key": "default_meeting_title",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "reachesFamilies": true,
+    "type": "string",
+    "default": "اجتماع",
+    "minLength": 1,
+    "maxLength": 60,
+    "labelKey": "settings.defaultMeetingTitle",
+    "hintKey": "settings.hints.defaultMeetingTitle"
+   }
+  },
+  {
+   "key": "meeting_max_minutes",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "type": "int",
+    "default": 120,
+    "min": 0,
+    "max": 1440,
+    "labelKey": "settings.meetingMaxMinutes",
+    "hintKey": "settings.hints.meetingMaxMinutes"
+   }
+  },
+  {
+   "key": "meeting_link_auto",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.meetingLinkAuto",
+    "hintKey": "settings.hints.meetingLinkAuto"
+   }
+  },
+  {
+   "key": "meetings_in_app",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "type": "bool",
+    "default": true,
+    "public": true,
+    "labelKey": "settings.meetingsInApp",
+    "hintKey": "settings.hints.meetingsInApp"
+   }
+  },
+  {
+   "key": "classroom_mushaf_enabled",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.classroomMushafEnabled",
+    "hintKey": "settings.hints.classroomMushafEnabled"
+   }
+  },
+  {
+   "key": "classroom_books_enabled",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.classroomBooksEnabled",
+    "hintKey": "settings.hints.classroomBooksEnabled"
+   }
+  },
+  {
+   "key": "books_max_mb",
+   "def": {
+    "module": "classroom",
+    "group": "uploads",
+    "type": "int",
+    "default": 50,
+    "min": 1,
+    "max": 50,
+    "public": true,
+    "labelKey": "settings.booksMaxMb",
+    "hintKey": "settings.hints.booksMaxMb"
+   }
+  },
+  {
+   "key": "books_max_pages",
+   "def": {
+    "module": "classroom",
+    "group": "uploads",
+    "type": "int",
+    "default": 400,
+    "min": 1,
+    "max": 2000,
+    "labelKey": "settings.booksMaxPages",
+    "hintKey": "settings.hints.booksMaxPages"
+   }
+  },
+  {
+   "key": "classroom_video_enabled",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.classroomVideoEnabled",
+    "hintKey": "settings.hints.classroomVideoEnabled"
+   }
+  },
+  {
+   "key": "classroom_phone_share_enabled",
+   "def": {
+    "module": "classroom",
+    "group": "system",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.classroomPhoneShareEnabled",
+    "hintKey": "settings.hints.classroomPhoneShareEnabled"
+   }
+  },
+  {
+   "key": "classroom_phone_board_enabled",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.classroomPhoneBoardEnabled",
+    "hintKey": "settings.hints.classroomPhoneBoardEnabled"
+   }
+  },
+  {
+   "key": "recording_consent_notice",
+   "def": {
+    "module": "recordings",
+    "group": "academy",
+    "reachesFamilies": true,
+    "type": "json",
+    "default": null,
+    "nullable": true,
+    "public": true,
+    "shape": [
+     {
+      "name": "ar",
+      "kind": "text",
+      "max": 1000
+     },
+     {
+      "name": "en",
+      "kind": "text",
+      "max": 1000
+     }
+    ],
+    "labelKey": "config.recordingConsentNotice",
+    "hintKey": "config.recordingConsentNoticeHint"
+   }
+  },
+  {
+   "key": "recording_retention_days",
+   "def": {
+    "module": "recordings",
+    "group": "retention",
+    "confirm": "typed",
+    "type": "int",
+    "default": null,
+    "min": 1,
+    "max": 3650,
+    "nullable": true,
+    "onValue": 90,
+    "labelKey": "config.recordingRetentionDays",
+    "toggleLabelKey": "config.recordingRetentionOn",
+    "toggleHintKey": "config.recordingRetentionHint"
+   }
+  },
+  {
+   "key": "report_teacher_edit_minutes",
+   "def": {
+    "module": "reports",
+    "group": "reports",
+    "type": "int",
+    "default": 30,
+    "min": 0,
+    "max": 1440,
+    "labelKey": "settings.reportTeacherEditMinutes",
+    "hintKey": "settings.hints.reportTeacherEditMinutes"
+   }
+  },
+  {
+   "key": "report_teacher_edit_hours",
+   "def": {
+    "module": "reports",
+    "group": "reports",
+    "type": "int",
+    "default": 24,
+    "min": 0,
+    "max": 168,
+    "labelKey": "settings.reportTeacherEditHours",
+    "hintKey": "settings.hints.reportTeacherEditHours"
+   }
+  },
+  {
+   "key": "report_form_v2",
+   "def": {
+    "module": "reports",
+    "group": "reports",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "settings.reportFormV2",
+    "hintKey": "settings.hints.reportFormV2"
+   }
+  },
+  {
+   "key": "renewal_alert_remaining",
+   "def": {
+    "module": "subscriptions",
+    "group": "accounts",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 2,
+    "min": 0,
+    "max": 10,
+    "labelKey": "settings.renewalAlertRemaining",
+    "hintKey": "settings.hints.renewalAlertRemaining"
+   }
+  },
+  {
+   "key": "subscription_expiry_days",
+   "def": {
+    "module": "subscriptions",
+    "group": "accounts",
+    "type": "int",
+    "default": 7,
+    "min": 1,
+    "max": 90,
+    "labelKey": "settings.subscriptionExpiryDays",
+    "hintKey": "settings.hints.subscriptionExpiryDays"
+   }
+  },
+  {
+   "key": "flag_future_lessons_when_unpaid",
+   "def": {
+    "module": "subscriptions",
+    "group": "accounts",
+    "type": "bool",
+    "default": true,
+    "labelKey": "settings.flagFutureLessonsWhenUnpaid",
+    "hintKey": "settings.hints.flagFutureLessonsWhenUnpaid"
+   }
+  },
+  {
+   "key": "refund_attended_rate_percent",
+   "def": {
+    "module": "subscriptions",
+    "group": "accounts",
+    "type": "int",
+    "default": 100,
+    "min": 0,
+    "max": 300,
+    "labelKey": "settings.refundAttendedRate",
+    "hintKey": "settings.hints.refundAttendedRate"
+   }
+  },
+  {
+   "key": "payout_count_late",
+   "def": {
+    "module": "payouts",
+    "group": "payouts",
+    "type": "bool",
+    "default": false,
+    "labelKey": "settings.payoutCountLate",
+    "hintKey": "settings.hints.payoutCountLate"
+   }
+  },
+  {
+   "key": "payout_count_no_show",
+   "def": {
+    "module": "payouts",
+    "group": "payouts",
+    "type": "bool",
+    "default": false,
+    "labelKey": "settings.payoutCountNoShow",
+    "hintKey": "settings.hints.payoutCountNoShow"
+   }
+  },
+  {
+   "key": "payout_count_trials",
+   "def": {
+    "module": "payouts",
+    "group": "payouts",
+    "type": "bool",
+    "default": false,
+    "labelKey": "settings.payoutCountTrials"
+   }
+  },
+  {
+   "key": "reporting_currency",
+   "def": {
+    "module": "finance",
+    "group": "accounts",
+    "type": "currency",
+    "default": "SAR",
+    "labelKey": "settings.reportingCurrency",
+    "hintKey": "settings.hints.reportingCurrency"
+   }
+  },
+  {
+   "key": "fx_fresh_hours",
+   "def": {
+    "module": "finance",
+    "group": "accounts",
+    "type": "int",
+    "default": 24,
+    "min": 1,
+    "max": 168,
+    "labelKey": "settings.fxFreshHours",
+    "hintKey": "settings.hints.fxFreshHours"
+   }
+  },
+  {
+   "key": "upload_max_mb",
+   "def": {
+    "module": "uploads",
+    "group": "uploads",
+    "type": "int",
+    "default": 10,
+    "min": 1,
+    "max": 10,
+    "public": true,
+    "labelKey": "settings.uploadMaxMb",
+    "hintKey": "settings.hints.uploadMaxMb"
+   }
+  },
+  {
+   "key": "academy_whatsapp_e164",
+   "def": {
+    "module": "academy",
+    "group": "academy",
+    "reachesFamilies": true,
+    "type": "e164",
+    "default": "+966536900446",
+    "public": true,
+    "labelKey": "settings.academyWhatsapp",
+    "hintKey": "settings.hints.academyWhatsapp"
+   }
+  },
+  {
+   "key": "academy_timezone",
+   "def": {
+    "module": "academy",
+    "group": "academy",
+    "type": "tz",
+    "default": "Asia/Riyadh",
+    "labelKey": "settings.academyTimezone",
+    "hintKey": "settings.hints.academyTimezone"
+   }
+  },
+  {
+   "key": "academy_contact",
+   "def": {
+    "module": "academy",
+    "group": "academy",
+    "reachesFamilies": true,
+    "type": "json",
+    "default": {
+     "site": "ayatalbayan.com"
+    },
+    "public": true,
+    "shape": [
+     {
+      "name": "site",
+      "kind": "string",
+      "format": "host",
+      "max": 100
+     },
+     {
+      "name": "email",
+      "kind": "string",
+      "format": "email",
+      "max": 120
+     }
+    ],
+    "labelKey": "config.academyContact",
+    "hintKey": "config.academyContactHint"
+   }
+  },
+  {
+   "key": "maintenance_mode",
+   "def": {
+    "module": "academy",
+    "group": "system",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "settings.maintenanceMode",
+    "hintKey": "settings.hints.maintenanceMode"
+   }
+  },
+  {
+   "key": "app_min_build_staff",
+   "def": {
+    "module": "academy",
+    "group": "system",
+    "confirm": "simple",
+    "public": true,
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 100000,
+    "labelKey": "settings.appMinBuildStaff",
+    "hintKey": "settings.hints.appMinBuildStaff"
+   }
+  },
+  {
+   "key": "app_min_build_family",
+   "def": {
+    "module": "academy",
+    "group": "system",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "public": true,
+    "type": "int",
+    "default": 0,
+    "min": 0,
+    "max": 100000,
+    "labelKey": "settings.appMinBuildFamily",
+    "hintKey": "settings.hints.appMinBuildFamily"
+   }
+  },
+  {
+   "key": "sales_auto_assign",
+   "def": {
+    "module": "sales",
+    "group": "sales",
+    "confirm": "simple",
+    "type": "bool",
+    "default": true,
+    "form": false,
+    "labelKey": "sales.assign.auto",
+    "hintKey": "sales.assign.autoHint"
+   }
+  },
+  {
+   "key": "sales_require_assignee",
+   "def": {
+    "module": "sales",
+    "group": "sales",
+    "confirm": "simple",
+    "type": "bool",
+    "default": false,
+    "labelKey": "sales.assign.require",
+    "hintKey": "sales.assign.requireHint"
+   }
+  },
+  {
+   "key": "renewal_commission_enabled",
+   "def": {
+    "module": "sales",
+    "group": "sales",
+    "type": "bool",
+    "default": true,
+    "labelKey": "sales.renewalCommission.enabledLabel",
+    "hintKey": "sales.renewalCommission.enabledHint"
+   }
+  },
+  {
+   "key": "renewal_commission_percent",
+   "def": {
+    "module": "sales",
+    "group": "sales",
+    "type": "int",
+    "default": 50,
+    "min": 0,
+    "max": 100,
+    "labelKey": "sales.renewalCommission.label",
+    "hintKey": "sales.renewalCommission.hint"
+   }
+  },
+  {
+   "key": "activity_retention_days",
+   "def": {
+    "module": "activity",
+    "group": "retention",
+    "confirm": "typed",
+    "type": "int",
+    "default": 180,
+    "min": 1,
+    "max": 3650,
+    "labelKey": "config.activityRetentionDays",
+    "hintKey": "config.activityRetentionDaysHint"
+   }
+  },
+  {
+   "key": "family_login_enabled",
+   "def": {
+    "module": "family_login",
+    "group": "academy",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "familyAuth.settings.enabled",
+    "hintKey": "familyAuth.settings.enabledHint"
+   }
+  },
+  {
+   "key": "login_code_ttl_minutes",
+   "def": {
+    "module": "family_login",
+    "group": "academy",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 10,
+    "min": 3,
+    "max": 30,
+    "labelKey": "familyAuth.settings.ttl",
+    "hintKey": "familyAuth.settings.ttlHint"
+   }
+  },
+  {
+   "key": "login_code_max_attempts",
+   "def": {
+    "module": "family_login",
+    "group": "academy",
+    "reachesFamilies": true,
+    "type": "int",
+    "default": 5,
+    "min": 3,
+    "max": 10,
+    "labelKey": "familyAuth.settings.attempts",
+    "hintKey": "familyAuth.settings.attemptsHint"
+   }
+  },
+  {
+   "key": "family_chat_enabled",
+   "def": {
+    "module": "family_app",
+    "group": "family",
+    "confirm": "simple",
+    "reachesFamilies": true,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "familyAuth.settings.chat",
+    "hintKey": "familyAuth.settings.chatHint"
+   }
+  },
+  {
+   "key": "family_meetings_in_app",
+   "def": {
+    "module": "family_app",
+    "group": "family",
+    "reachesFamilies": true,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "familyAuth.settings.meetings",
+    "hintKey": "familyAuth.settings.meetingsHint"
+   }
+  },
+  {
+   "key": "family_payment_instructions",
+   "def": {
+    "module": "family_app",
+    "group": "family",
+    "reachesFamilies": true,
+    "type": "string",
+    "default": "",
+    "minLength": 0,
+    "maxLength": 1000,
+    "labelKey": "familyAuth.settings.paymentInstructions",
+    "hintKey": "familyAuth.settings.paymentInstructionsHint"
+   }
+  },
+  {
+   "key": "presence_enabled",
+   "def": {
+    "module": "presence",
+    "group": "messaging",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": true,
+    "labelKey": "settings.presenceEnabled",
+    "hintKey": "settings.hints.presenceEnabled"
+   }
+  },
+  {
+   "key": "teacher_chats_enabled",
+   "def": {
+    "module": "teacher_pages",
+    "group": "teachers",
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.teacherChatsEnabled",
+    "hintKey": "settings.hints.teacherChatsEnabled",
+    "ownedBy": "teacher_chat",
+    "form": false,
+    "patch": false
+   }
+  },
+  {
+   "key": "teacher_student_messages_enabled",
+   "def": {
+    "module": "teacher_pages",
+    "group": "teachers",
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.teacherStudentMessagesEnabled",
+    "hintKey": "settings.hints.teacherStudentMessagesEnabled",
+    "ownedBy": "teacher_chat",
+    "form": false,
+    "patch": false
+   }
+  },
+  {
+   "key": "teacher_earnings_enabled",
+   "def": {
+    "module": "teacher_pages",
+    "group": "teachers",
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.teacherEarningsEnabled",
+    "hintKey": "settings.hints.teacherEarningsEnabled"
+   }
+  },
+  {
+   "key": "teacher_statements_enabled",
+   "def": {
+    "module": "teacher_pages",
+    "group": "teachers",
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.teacherStatementsEnabled",
+    "hintKey": "settings.hints.teacherStatementsEnabled"
+   }
+  },
+  {
+   "key": "teacher_feedback_enabled",
+   "def": {
+    "module": "teacher_pages",
+    "group": "teachers",
+    "type": "bool",
+    "default": false,
+    "public": true,
+    "labelKey": "settings.teacherFeedbackEnabled",
+    "hintKey": "settings.hints.teacherFeedbackEnabled"
+   }
+  },
+  {
+   "key": "teacher_student_chat_mode",
+   "def": {
+    "module": "teacher_pages",
+    "group": "teachers",
+    "ownedBy": "teacher_chat",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "enum",
+    "default": "app",
+    "options": [
+     "app",
+     "whatsapp"
+    ],
+    "labelKey": "settings.teacherStudentChatMode",
+    "hintKey": "settings.hints.teacherStudentChatMode"
+   }
+  },
+  {
+   "key": "teacher_chat_number_id",
+   "def": {
+    "module": "teacher_pages",
+    "group": "teachers",
+    "ownedBy": "teacher_chat",
+    "form": false,
+    "patch": false,
+    "type": "string",
+    "default": "",
+    "minLength": 0,
+    "maxLength": 36,
+    "labelKey": "settings.teacherChatNumberId",
+    "hintKey": "settings.hints.teacherChatNumberId"
+   }
+  },
+  {
+   "key": "crm_inbox_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.inbox.name",
+    "hintKey": "crmSections.rows.inbox.desc"
+   }
+  },
+  {
+   "key": "crm_contacts_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.contacts.name",
+    "hintKey": "crmSections.rows.contacts.desc"
+   }
+  },
+  {
+   "key": "crm_pipeline_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.pipeline.name",
+    "hintKey": "crmSections.rows.pipeline.desc"
+   }
+  },
+  {
+   "key": "crm_broadcasts_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.broadcasts.name",
+    "hintKey": "crmSections.rows.broadcasts.desc"
+   }
+  },
+  {
+   "key": "crm_automations_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.automations.name",
+    "hintKey": "crmSections.rows.automations.desc"
+   }
+  },
+  {
+   "key": "crm_ai_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.ai.name",
+    "hintKey": "crmSections.rows.ai.desc"
+   }
+  },
+  {
+   "key": "crm_dashboard_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.dashboard.name",
+    "hintKey": "crmSections.rows.dashboard.desc"
+   }
+  },
+  {
+   "key": "crm_instagram_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.instagram.name",
+    "hintKey": "crmSections.rows.instagram.desc"
+   }
+  },
+  {
+   "key": "crm_messenger_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.messenger.name",
+    "hintKey": "crmSections.rows.messenger.desc"
+   }
+  },
+  {
+   "key": "crm_api_enabled",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "crmSections.rows.api.name",
+    "hintKey": "crmSections.rows.api.desc"
+   }
+  }
+ ]
+}

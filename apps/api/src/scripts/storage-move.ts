@@ -7,6 +7,7 @@ import { minioStore } from '@/common/storage/store/s3-client';
 import { SupabaseStore } from '@/common/storage/store/objects.supabase';
 import { loadEnv, validOverlay } from '@/config/env/env';
 import { storageEnv, type MinioEnv, type StorageEnv } from '@/config/env/env.storage';
+import { scriptAccess } from './script-access';
 import { parseMoveArgs, type MoveArgs } from './storage-move/args';
 import { columnsFor } from './storage-move/columns';
 import { MoveRepo } from './storage-move/move-db.supabase';
@@ -46,10 +47,10 @@ const stillMinio = (db: Db) => async (): Promise<void> => {
 
 async function run(args: MoveArgs) {
   const boot = loadEnv(process.env);
-  const auth = { auth: { persistSession: false, autoRefreshToken: false } };
-  const db = createClient<Database>(boot.SUPABASE_URL, boot.SUPABASE_SERVICE_ROLE_KEY, auth);
+  const access = scriptAccess(boot);
+  const db = createClient<Database>(...access);
   const minio = await requireMinio(await savedStorage(db));
-  const loose = createClient(boot.SUPABASE_URL, boot.SUPABASE_SERVICE_ROLE_KEY, auth);
+  const loose = createClient(...access);
   const repo = new MoveRepo(loose);
   const [from, to] = [new SupabaseStore(db), minioStore(minio)];
   const columns = columnsFor(args.table);

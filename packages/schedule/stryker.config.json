@@ -28,6 +28,11 @@
     "src/lessons/chargeable.ts",
     "src/lessons/teacher-lessons/teacher-change.ts",
     "src/lessons/series/week-plan/week-plan.ts",
-    "src/classroom/lesson-call/lesson-call.gate.ts"
+    "src/classroom/lesson-call/lesson-call.gate.ts",
+    "src/groups/**/*.ts",
+    "!src/groups/**/*.types.ts",
+    "!src/groups/**/index.ts",
+    "!src/groups/testing/**",
+    "!src/**/*.test.ts"
   ]
 }

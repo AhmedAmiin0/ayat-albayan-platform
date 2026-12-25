@@ -160,7 +160,24 @@ Every signed-in login (any role, custom roles, students and guardians) manages i
 - **R-MEET-03** Sales get «الاجتماعات» back (web `/sales/meetings` and its nav entry, mobile where a sales tree exists), reversing docs/16 row 12b; the picker offers sales every staff member and every student of the `/sales/students/all` scope.
 
 ### 3.16 Groundwork for more academies
+- **R-GND-01** What the academy has today, as the code defines it, stays as it is while its name, look, addresses, currency and programmes move from the code into the database. Tests hold the API's modules (nested ones too), the classes with a start hook (listeners, jobs), every provider that nothing needs and that could go unseen, its routes, their fixed headers, contracts and background jobs, the permissions, settings, integration keys, domain events and push notices, the texts that name the academy and what is written to Google as lists in the repository (`kept/__snapshots__/`, `route-map/*.snap.*`); a list changes only in a PR that means to change it. To update one, put the path before `-u`, or vitest rewrites every snapshot of the workspace: `pnpm --filter <workspace> exec vitest run <path of the kept test> -u`.
 - **R-GND-02** The academy's day turns at 03:00 on its own wall clock, not at midnight, so a lesson that ends after midnight belongs to the evening it began in. On the night of a clock change it is still 03:00 on the wall; where 03:00 comes twice, the second one counts, and where it is skipped, the day turns as the clock jumps to 04:00 (in the Chatham Islands, where it jumps to 03:45, at 04:00). No screen or job uses this day yet; `lesson_rings.academy_day` still turns at midnight.
+
+Each group below gets its own section, with its journeys in §5, from the first PR that builds in it. That PR writes its requirements before its first test.
+
+| Prefix | Group |
+|---|---|
+| R-GND | groundwork: name, addresses, currency, time zone and programmes as data |
+| R-LOOK | the look of an academy: logo, colours, papers |
+| R-CTL | setting up and looking after an academy |
+| R-RUN | installing, updating, background work, copies and restore |
+| R-CRM | stages, deals, campaigns and automations |
+| R-QUIZ | quizzes and exams |
+| R-GRP | group courses |
+| R-SHOP | the shop of courses |
+| R-OPEN | open doors: joining, safety, legal texts |
+| R-ANY | subjects other than the Quran |
+| R-HR | leave, stand-ins and adjustments to pay |
 
 ### 3.17 Who teaches whom, and the academy open to everyone (R-OPEN)
 - **R-OPEN-01** Girls are taught by women: the setting `gender_rule` (on by default) decides it. While it is on, no save makes a NEW pair of a male teacher and a female student (a booking, a change of teacher or of the student's gender, a new trial date, a moved lesson with a substitute, an instant lesson, a renewal, a package or payment link that names a teacher, a merge): 409 `gender_rule`, nothing is written, and what was typed stays in the form. A pair that exists already stays, so a girl goes on, renews and moves her times with the man who teaches her today. He teaches her today when he stands in her file, or has a schedule rule that still runs or a lesson ahead with her; after that he is new to her again. While it is off, a man teaches a girl only when a person picked him, never by an automatic choice. A student without a gender on file is not restricted for staff.
