@@ -1,9 +1,8 @@
 import type { StaffDepartment } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { t, usePermissions } from '@ab/web-kit';
+import { t, useLostFocus, usePermissions } from '@ab/web-kit';
 import { departments } from '@/features/people/staff/api';
-import { useLostFocus } from '@/features/people/staff/focus';
 import type { AddingProps } from '@/features/people/staff/settings/tab-page.types';
 
 /** The departments and the one open form. */

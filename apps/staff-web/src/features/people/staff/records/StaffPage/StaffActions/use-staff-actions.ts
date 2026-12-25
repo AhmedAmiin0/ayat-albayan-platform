@@ -1,6 +1,5 @@
 import { useState, type RefObject } from 'react';
-import { usePermissions } from '@ab/web-kit';
-import { useLostFocus } from '@/features/people/staff/focus';
+import { useLostFocus, usePermissions } from '@ab/web-kit';
 import { useStaffCandidates } from '@/features/people/staff/records/use-staff-candidates';
 
 type OpenDialog = 'person' | 'existing' | null;
