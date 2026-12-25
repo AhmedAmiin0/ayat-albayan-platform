@@ -60,7 +60,7 @@ export class PushReceiptsJob extends TickerJob {
         summary.marked += await this.mark(row, tokens, done);
       }
     } catch (e) {
-      this.log.warn(`push receipts run aborted: ${e instanceof Error ? e.message : String(e)}`);
+      this.log.error(`push receipts run aborted: ${e instanceof Error ? e.message : String(e)}`);
     }
     if (summary.settled > 0) this.log.log(`push receipts: ${JSON.stringify(summary)}`);
     return summary;

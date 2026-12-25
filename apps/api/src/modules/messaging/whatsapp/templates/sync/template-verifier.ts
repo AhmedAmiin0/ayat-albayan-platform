@@ -15,6 +15,7 @@ import { CRM_MANAGED } from '@/modules/messaging/whatsapp/templates/catalog/temp
 import { TemplateRegistry } from '@/modules/messaging/whatsapp/templates/catalog/template.registry';
 import { TemplatesRepo } from '@/modules/messaging/whatsapp/templates/catalog/templates.repo';
 import { refreshCrmCopies, rememberSync, syncLine } from './template-line-sync';
+import { allEnded } from '@/modules/messaging/whatsapp/sender/drain/phone-pool';
 import { CrmCopiesRepo } from '@/modules/messaging/whatsapp/messages/crm-sent/crm-copies.repo';
 import {
   WHATSAPP_LINES, type WhatsappLines,
@@ -116,11 +117,11 @@ export class TemplateVerifier
     return { lines: results, templates: await this.catalog.list() };
   }
 
-  /** Each configured crm line's template text kept as our copy (CrmCopyRefresh); lines read. */
+  /** Each configured crm line's text kept as our copy (CrmCopyRefresh); rejects after the last. */
   async refreshCrmCopies(now: Date = new Date()): Promise<WaLine[]> {
     const deps = { queries: this.queries, lines: this.lines, log: this.log, copies: this.copies };
     const crm = this.configuredLines().filter(onCrm);
-    for (const line of crm) await refreshCrmCopies(deps, line, now);
+    await allEnded(crm.map((line) => refreshCrmCopies(deps, line, now)));
     return crm;
   }
 
