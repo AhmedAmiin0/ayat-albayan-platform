@@ -20,12 +20,15 @@
         "apps/api/src/modules/messaging/saved-replies/",
         "apps/api/src/modules/messaging/calls/",
         "apps/api/src/modules/messaging/follow-ups/",
-        "apps/api/src/modules/messaging/push/"
+        "apps/api/src/modules/messaging/push/",
+        "apps/staff-web/src/routes/admin/(crm)/campaigns/",
+        "apps/api/src/modules/messaging/messaging-jobs/broadcasts/"
       ],
       "specs": [
         "sales/assistant-scope.api.spec.ts",
         "teaching/booking-makeup-invoice.spec.ts",
         "messaging/chat-lists.spec.ts",
+        "messaging/crm-campaigns.spec.ts",
         "messaging/crm-inbox.spec.ts",
         "sales/chat-subscribe.spec.ts",
         "messaging/inbound-new-lead.spec.ts",

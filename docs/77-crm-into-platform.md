@@ -89,7 +89,8 @@ phone routes stay alive for installed apps until the next store build has replac
     `conversation_reads (profile_id, conversation_id, last_read_at)` for unread counts per person.
   - Contacts: `tags`, `contact_tags`, `custom_fields`, `contact_field_values`.
   - Sales: `pipelines`, `pipeline_stages`, `deals`.
-  - Sending: `broadcasts`, `broadcast_recipients (unique (broadcast_id, contact_id))`,
+  - Sending: `crm_broadcasts`, `crm_broadcast_people (unique (broadcast_id, contact_id))`
+    (built names; columns and rules in `docs/77-crm-campaigns-plan.md`),
     `automations`, `automation_steps`, `automation_runs (unique dedup_key)`.
   - AI and integrations: `ai_knowledge_items`, `api_keys` (hash only), `webhook_endpoints`,
     `webhook_deliveries` (through the outbox).
@@ -203,6 +204,8 @@ money, whatever the keys say.
 - **Broadcasts:** a wizard (audience → template and variables → review → send or schedule). It
   excludes people who opted out and people already messaged by the same broadcast, sends through
   the existing send queue with a daily cap, and keeps a report per recipient.
+  People read it as «الحملات»; the decided rules, the screens and the tests are in
+  `docs/77-crm-campaigns-plan.md`.
 - **Automations:**
   - Triggers: tag added, new message, stage changed, a time.
   - Steps: wait, send, condition with branches, add or remove a tag, assign, stop.
