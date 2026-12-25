@@ -472,16 +472,17 @@ sequenceDiagram
   A->>DB: submit_report, PDF pending and its work item, one commit
   A->>W: Look at the paper lane now
   W->>DB: Claim the work item, then the report version
+  W->>DB: Read the report_ready rule: is the family told?
   W->>W: Render HTML to an A4 PDF in headless Chromium
   W->>S: Upload the PDF to the reports bucket
-  W->>DB: Read the report_ready rule and queue the guardian message
+  W->>DB: Queue the guardian message, if the rule is on
   W->>DB: Mark the PDF ready, then the work item done
   W->>P: Sender sends the template with the PDF link
   P->>G: WhatsApp message
   P-->>A: Status webhooks move the delivery ticks
 ```
 
-Sources: modules/reporting/reports/submit/report-pdf.queue.ts:28; modules/reporting/report-pdf/report-pdf.job.ts:71-145; report-pdf/render/pdf-renderer.ts; report-pdf/report-pdf.publisher.ts:50-62. The taker is report-pdf/paper/report-paper.taker.ts; with `WORK_OFF=report.paper` the old timer (report-pdf.job.ts) prints instead. A process that dies midway loses nothing: the hold on its item ends and the next one starts over. A report_ready rule that cannot be read holds the report back rather than sending it wrong; after 50 refusals (about four hours), or a day of them, the report shows as failed and the admins get a bell.
+Sources: modules/reporting/reports/submit/report-pdf.queue.ts:28; modules/reporting/report-pdf/report-pdf.job.ts:71-145; report-pdf/render/pdf-renderer.ts; report-pdf/report-pdf.publisher.ts:50-62. The taker is report-pdf/paper/report-paper.taker.ts; with `WORK_OFF=report.paper` the old timer (report-pdf.job.ts) prints instead. A process that dies midway loses nothing: the hold on its item ends and the next one starts over. A report_ready rule that cannot be read holds the report back before it is printed rather than sending it wrong; after 50 refusals (about four hours), or a day of them, the report shows as failed and the admins get a bell.
 
 ### 7.4 Payments and payouts
 

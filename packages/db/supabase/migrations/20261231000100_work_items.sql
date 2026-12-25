@@ -1,6 +1,7 @@
--- Heavy work as rows (docs/57 rule 20; R-NFR-07, R-REP-03). One row of work_items is one piece of
--- slow work: it is written in the transaction of the change that causes it, so the work exists iff
--- the change committed, and what delivers it (apps/api common/jobs/work) can be lost at any time.
+-- Heavy work as rows (docs/09 «Heavy work»; R-NFR-07, R-REP-03). One row of work_items is one
+-- piece of slow work: it is written in the transaction of the change that causes it, so the work
+-- exists iff the change committed, and what delivers it (apps/api common/jobs/work) can be lost at
+-- any time.
 -- States: open → done | failed | stopped. A held row carries a token and is due again when its hold
 -- ends, so a dead process gives it back by that alone. (kind, key) is the dedup key (rule 8). Two
 -- rows of one subject never run together, and a newer one replaces an older one nobody holds.
