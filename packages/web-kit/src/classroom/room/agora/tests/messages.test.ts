@@ -83,8 +83,10 @@ describe('a mute in an Agora room', () => {
     const moderated = vi.fn();
     room.onModerated(moderated);
     await aPeer(client, 13).say(mute('microphone'), { topic: 'ab-room' });
-    await vi.waitFor(() => expect(room.snapshot().micOn).toBe(false));
-    expect(moderated).toHaveBeenCalledExactlyOnceWith({ source: 'microphone' });
+    await vi.waitFor(() =>
+      expect(moderated).toHaveBeenCalledExactlyOnceWith({ source: 'microphone' }),
+    );
+    expect(room.snapshot().micOn).toBe(false);
     await aPeer(client, 13).say(mute('microphone'), { topic: 'ab-room' });
     await room.setMic(true);
     expect(room.snapshot().micOn).toBe(true);
