@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GOOGLE_SEED_DEFS } from '../google-defs';
 import { SEED_ENTRIES } from './seed-entries';
 import { liveSqlObjects, sqlSettingsReaders } from './sql-readers';
+import { CRM_PINS } from './crm-pins.test-util';
 
 // Vite's raw import (vitest): the shared lib has no Node typings, so the migrations are read this way.
 declare global {
@@ -77,20 +78,7 @@ const PINS: Pin[] = [
     re: /s\.key = 'renewal_commission_percent' and jsonb_typeof\(s\.value\) = 'number'\), (\d+)\)/,
     parse: Number,
   },
-  ...(['crm_automations_enabled', 'crm_api_enabled'] as const).map((key) => ({
-    fn: key === 'crm_api_enabled' ? 'public.crm_api_on' : 'public.crm_automations_on',
-    key,
-    re: new RegExp(
-      `s\\.key = '${key}' and jsonb_typeof\\(s\\.value\\) = 'boolean'\\s*\\), (true|false)\\)`,
-    ),
-    parse: bool,
-  })),
-  {
-    fn: 'public.crm_automation_facts',
-    key: 'academy_timezone',
-    re: /s\.key = 'academy_timezone'\),\s*'([^']+)'\)/,
-    parse: String,
-  },
+  ...CRM_PINS,
   {
     fn: 'public.can_read_channel',
     key: 'family_chat_enabled',
