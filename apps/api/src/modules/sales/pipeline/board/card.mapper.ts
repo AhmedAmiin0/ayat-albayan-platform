@@ -1,4 +1,5 @@
 import { LEAD_STATUSES } from '@ab/catalog';
+import { phoneE164 } from '@ab/core';
 import { nextFollowUpAt, type PipelineCard, type PipelinePerson } from '@ab/shared';
 import { shownBody } from '@/common/infra/crm-history/crm-history-link';
 import { lockOf } from '@/modules/sales/pipeline/move';
@@ -7,6 +8,10 @@ import { factsOf } from './card-facts';
 import { judge } from './judge';
 
 const FOLLOW_UP_STAGES: readonly string[] = ['interested_no_slot', 'no_reply'];
+
+/** A stored number the shared phone rules refuse goes out as none: each client parses the board. */
+const phoneOf = (row: PipelineCardRow): string | null =>
+  phoneE164.nullable().catch(null).parse(row.phone);
 
 const ownerOf = (row: PipelineCardRow, ctx: CardContext): PipelinePerson | null =>
   row.owner_id === null ? null : (ctx.names.get(row.owner_id) ?? { id: row.owner_id, name: '' });
@@ -33,7 +38,7 @@ export function cardOf(row: PipelineCardRow, ctx: CardContext): PipelineCard {
     lead_id: row.lead_id,
     stage: row.status,
     name: row.name,
-    phone: row.phone,
+    phone: phoneOf(row),
     owner: ownerOf(row, ctx),
     channel: 'whatsapp',
     last_at: row.last_at,

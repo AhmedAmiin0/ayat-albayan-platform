@@ -13,11 +13,14 @@ import { signInSales } from '../../support/sales/sales-portal';
 const seedBoard = () =>
   withSql(
     (sql) => sql`insert into public.leads (phone_e164, name, status, last_inbound_at)
-      select '+96650000690' || lpad(g::text, 2, '0'), 'عميل المسار ' || g,
+      select '+9665000069' || lpad(g::text, 2, '0'), 'عميل المسار ' || g,
         case when g = 13 then 'lost' else 'contacted' end::public.lead_status, now()
       from generate_series(1, 13) g
       on conflict do nothing`,
   );
+
+/** The filled stage's heading: the board itself, not any group of the shell, has loaded. */
+const FULL_STAGE = '#pipeline-stage-contacted';
 
 test.beforeAll(async () => {
   test.skip(test.info().project.name !== 'desktop', 'sizes its own viewport; once is enough');
@@ -32,7 +35,7 @@ for (const lang of ['ar', 'en'] as const) {
     const page = await asRole('admin');
     if (lang === 'en') await page.addInitScript(inEnglish);
     await gotoLoaded(page, '/admin/pipeline?owner=all');
-    await expect(page.getByRole('group').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(FULL_STAGE)).toBeVisible({ timeout: 30_000 });
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await expectOneScroller(page, `/admin/pipeline ${lang} @${size.width}`, '/admin/pipeline');
@@ -45,7 +48,7 @@ for (const lang of ['ar', 'en'] as const) {
     const page = await signInSales(browser, sales.email);
     if (lang === 'en') await page.addInitScript(inEnglish);
     await page.goto('/sales/pipeline?owner=all');
-    await expect(page.getByRole('group').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(FULL_STAGE)).toBeVisible({ timeout: 30_000 });
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await expectOneScroller(page, `/sales/pipeline ${lang} @${size.width}`, '/sales/pipeline');
@@ -61,7 +64,8 @@ for (const size of SIZES.filter((s) => s.width > 390))
     const page = await asRole('admin');
     await page.setViewportSize(size);
     await gotoLoaded(page, '/admin/pipeline?owner=all&tab=board');
-    const heading = page.locator('#pipeline-stage-contacted');
+    const heading = page.locator(FULL_STAGE);
+    await expect(heading).toBeVisible({ timeout: 30_000 });
     const tenth = page.locator('section').filter({ has: heading }).getByRole('article').nth(9);
     await tenth.scrollIntoViewIfNeeded({ timeout: 30_000 });
     await expect(tenth).toBeInViewport();

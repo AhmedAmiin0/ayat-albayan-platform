@@ -29,6 +29,7 @@ interface CardRowBuilder {
   withId: (id: string) => CardRowBuilder;
   inStage: (status: LeadStatus) => CardRowBuilder;
   ofFamily: (family: 'none' | 'family' | 'teacher') => CardRowBuilder;
+  withPhone: (phone: string | null) => CardRowBuilder;
   subscribed: () => CardRowBuilder;
   assignedTo: (id: string | null) => CardRowBuilder;
   ownedBy: (id: string | null) => CardRowBuilder;
@@ -43,6 +44,7 @@ export function aCardRow(row: PipelineCardRow = BASE): CardRowBuilder {
     withId: (lead_id) => next({ lead_id }),
     inStage: (status) => next({ status }),
     ofFamily: (family) => next({ family }),
+    withPhone: (phone) => next({ phone }),
     subscribed: () => next({ family: 'family', subscribed: true }),
     assignedTo: (assigned_to) => next({ assigned_to }),
     ownedBy: (owner_id) => next({ owner_id }),
