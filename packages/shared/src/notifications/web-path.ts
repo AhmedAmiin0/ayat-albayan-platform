@@ -109,6 +109,8 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   lesson_call_missed: lessonRingStaffPath,
   // A note names no number: the inbox list, where the chat's note is.
   inbox_mention: (area) => inbox(area, null),
+  // An automation stopped itself; only admins get this kind.
+  automation_stopped: (area) => (area === 'admin' ? '/admin/automations' : HOME_BY_ROLE[area]),
   ...HOME_ROUTES,
 };
 

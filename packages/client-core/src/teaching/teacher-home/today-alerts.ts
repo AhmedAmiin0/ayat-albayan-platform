@@ -54,6 +54,7 @@ const BELL_SHOWN: Readonly<Record<AnyPushKind, boolean>> = {
   lesson_call: false,
   lesson_call_missed: false,
   inbox_mention: false,
+  automation_stopped: false,
   // An update push is for the phone, whose update cover already asks for it.
   app_update_required: false,
   // The family app's kinds never reach a teacher (they need the portal scope).

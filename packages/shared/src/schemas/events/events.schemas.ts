@@ -33,6 +33,9 @@ const tagAdded = z.strictObject({ ...contact, tag_id: z.uuid() });
 const tagRemoved = tagAdded.extend({ by_id: z.uuid() });
 const merged = z.strictObject({ ...contact, merged_id: z.uuid(), by_id: z.uuid().nullable() });
 const importFinished = z.strictObject({ import_id: z.uuid() });
+/** docs/77-crm-automations-plan: an inbound message stored; an automation saved or switched. */
+const received = z.strictObject({ message_id: z.uuid(), conversation_id: z.uuid() });
+const automationUpdated = z.strictObject({ automation_id: z.uuid() });
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
 
@@ -59,6 +62,8 @@ const CATALOGUE = [
   eventOf('contact.tag_removed', tagRemoved),
   eventOf('contact.merged', merged),
   eventOf('contact.import_finished', importFinished),
+  eventOf('message.received', received),
+  eventOf('automation.updated', automationUpdated),
   eventOf('app.min_build_raised', minBuildRaised),
 ] as const;
 

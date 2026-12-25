@@ -4895,6 +4895,10 @@
       "title": "{name} mentioned you in a note",
       "body": "{body}"
     },
+    "automation_stopped": {
+      "title": "An automation stopped itself",
+      "body": "«{name}»: more than 200 starts in an hour"
+    },
     "lesson_starting": {
       "title": "Lesson starting soon",
       "body": "{student}'s lesson at {when}: you can join now"
@@ -5186,6 +5190,7 @@
       "course_resumed": "Lessons resumed",
       "payment_received": "Payment received",
       "inbox_mention": "Mention in an internal note",
+      "automation_stopped": "Automation stopped",
       "lesson_starting": "Lesson starting soon",
       "report_sent": "Lesson report received",
       "lesson_live": "Lesson started",
@@ -8410,6 +8415,10 @@
       "inbox_mention": {
         "name": "Mention in an internal note",
         "trigger": "When a team member is mentioned in an internal note on a chat, in the bell only"
+      },
+      "automation_stopped": {
+        "name": "Automation stopped",
+        "trigger": "When an automation stops by itself, to admins only"
       },
       "lesson_starting": {
         "name": "Lesson starting soon",
@@ -12323,6 +12332,167 @@
           "fields": "Custom fields"
         }
       }
+    },
+    "automations": {
+      "title": "Automations",
+      "new": "New automation",
+      "tabs": {
+        "steps": "Steps",
+        "runs": "Run log",
+        "settings": "Settings"
+      },
+      "states": {
+        "off": "Off",
+        "on": "On",
+        "stopped": "Stopped itself"
+      },
+      "stopReasons": {
+        "too_many_starts": "The automation stopped itself: more than 200 starts in an hour",
+        "actor_gone": "Stopped because the staff member who switched it on is no longer active"
+      },
+      "triggers": {
+        "tag_added": "When a tag is added",
+        "message": "On a new message",
+        "stage_changed": "When the stage changes",
+        "schedule": "On a day and hour"
+      },
+      "notReady": "Not available yet",
+      "messageMatch": {
+        "first_ever": "The client's first message",
+        "any": "Any message",
+        "has_word": "A message with one of the words"
+      },
+      "steps": {
+        "wait": "Wait",
+        "send": "Send a message",
+        "condition": "Condition",
+        "tag": "Add or remove a tag",
+        "assign": "Assign",
+        "end": "End"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "conditions": {
+        "has_tag": "Has a tag",
+        "field_equals": "A field equals",
+        "stage_is": "The stage is",
+        "new_client": "Still a new client",
+        "answered": "Replied since the start"
+      },
+      "includeFamilies": "Include registered families",
+      "once": "Once per client",
+      "problems": {
+        "text_outside_window": "Free text may arrive more than 24 hours after the client's last message; choose an approved template",
+        "template_not_ready": "The template is not approved on this number",
+        "adds_own_start": "This step adds the start's own tag",
+        "too_big": "More than 20 steps or 3 levels",
+        "not_ready": "This start is not available yet",
+        "no_start": "Choose how the automation starts",
+        "no_steps": "Add at least one step",
+        "no_sender": "Choose the sending number"
+      },
+      "problemsTitle": "Cannot publish yet",
+      "jumpTo": "Go to the step",
+      "followUpsActive": "Does not work with automatic follow-ups for the same clients; stop the follow-ups first",
+      "stopForContact": "Stop automations for this client",
+      "stoppedForContact": "Automations stopped for this client",
+      "endReasons": {
+        "replied": "The client replied",
+        "staff_wrote": "A staff member wrote",
+        "stopped": "Asked to stop",
+        "became_family": "Became a family",
+        "paused_by_staff": "Staff paused the follow-ups",
+        "follow_ups_active": "Automatic follow-ups handle them",
+        "staff_stop": "Stopped by staff",
+        "turned_off": "The automation was switched off",
+        "section_off": "The section was switched off",
+        "window_closed": "The reply window closed",
+        "merged": "The contact was merged",
+        "contact_gone": "The contact no longer exists"
+      },
+      "runStates": {
+        "waiting": "Waiting",
+        "working": "Working",
+        "done": "Done",
+        "ended": "Ended",
+        "failed": "Could not finish"
+      },
+      "errors": {
+        "stale": "A colleague saved a change before you; reload the page",
+        "state_changed": "The automation's state changed; try again",
+        "no_version": "Publish the automation first",
+        "not_team": "A test goes only to a team member's number",
+        "generic": "The request could not be completed"
+      },
+      "offline": "No internet connection; switching and testing are not possible now",
+      "imported": "Moved from the old system and switched off; check its steps before switching it on",
+      "neverPublished": "Not published yet",
+      "empty": "No automations yet",
+      "emptyHint": "Create an automation that sends a message or adds a tag when something happens",
+      "emptyRuns": "No runs yet",
+      "loading": "Loading…",
+      "error": "Could not load",
+      "retry": "Try again",
+      "noRight": "You may not manage automations",
+      "startsToday": "Starts today: {count}",
+      "version": "Version {no}",
+      "publish": "Publish",
+      "save": "Save",
+      "saved": "Draft saved",
+      "published": "Automation published",
+      "turnOn": "Switch on",
+      "turnOff": "Switch off",
+      "switchLabel": "Run «{name}»",
+      "confirmOn": "Sending starts for the clients the start applies to. Switch it on?",
+      "test": "Test on a team number",
+      "testContact": "Contact for the test",
+      "testSend": "Start the test",
+      "testStarted": "The test started",
+      "testHint": "A test goes only to a team member's number, and every wait in it lasts 30 seconds",
+      "addStep": "Add a step",
+      "removeStep": "Remove the step",
+      "chooseStep": "Choose a step to edit",
+      "name": "Name",
+      "sender": "Sending number",
+      "start": "Start",
+      "minutes": "Wait in minutes",
+      "untilHour": "Until an hour of the client's day",
+      "hour": "Hour",
+      "weekdays": "Days",
+      "messageKind": "Message type",
+      "template": "Approved template",
+      "text": "Text",
+      "buttons": "Text with buttons",
+      "buttonLabel": "Button {n}",
+      "firstName": "First name",
+      "fallback": "Name fallback",
+      "value": "Value",
+      "tag": "Tag",
+      "field": "Field",
+      "stage": "Stage",
+      "add": "Add",
+      "remove": "Remove",
+      "assignTurn": "By turn among the available",
+      "assignPerson": "A chosen staff member",
+      "words": "Words, one per line",
+      "columns": {
+        "name": "Automation",
+        "state": "State",
+        "start": "Start",
+        "startsToday": "Starts today",
+        "updated": "Last change"
+      },
+      "runColumns": {
+        "contact": "Client",
+        "state": "State",
+        "reason": "Reason",
+        "started": "Started"
+      },
+      "testRun": "Test",
+      "hiddenName": "Name hidden",
+      "loadMore": "Show more",
+      "back": "Automations",
+      "filterAll": "All"
     }
   },
   "courseDays": {

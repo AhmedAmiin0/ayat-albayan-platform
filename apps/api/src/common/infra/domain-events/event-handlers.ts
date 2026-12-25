@@ -42,6 +42,8 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'contact.tag_removed': fanOut('contact.tag_removed', listeners),
   'contact.merged': fanOut('contact.merged', listeners),
   'contact.import_finished': fanOut('contact.import_finished', listeners),
+  'message.received': fanOut('message.received', listeners),
+  'automation.updated': fanOut('automation.updated', listeners),
   'app.min_build_raised': fanOut('app.min_build_raised', listeners),
 });
 

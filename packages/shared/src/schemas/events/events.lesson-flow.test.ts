@@ -57,6 +57,8 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'contact.tag_removed',
       'contact.merged',
       'contact.import_finished',
+      'message.received',
+      'automation.updated',
       'app.min_build_raised',
     ]);
   });

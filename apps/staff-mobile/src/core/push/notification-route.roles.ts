@@ -64,6 +64,7 @@ const SALES_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
   lesson_call: toSalesToday,
   lesson_call_missed: toSalesToday,
   inbox_mention: toSalesThread,
+  automation_stopped: () => SALES_MORE,
   app_update_required: () => SALES_MORE,
 };
 

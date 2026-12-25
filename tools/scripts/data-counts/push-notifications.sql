@@ -11,5 +11,5 @@ where kind::text not in (
   'commission_earned', 'lesson_rescheduled', 'lesson_cancelled', 'course_paused', 'course_resumed',
   'payment_received', 'lesson_starting', 'report_sent', 'lesson_live', 'lesson_request_declined',
   'lesson_attend_ask', 'lesson_attend_ring', 'lesson_call', 'lesson_call_missed', 'inbox_mention',
-  'app_update_required', 'family_app_update'
+  'automation_stopped', 'app_update_required', 'family_app_update'
 );
