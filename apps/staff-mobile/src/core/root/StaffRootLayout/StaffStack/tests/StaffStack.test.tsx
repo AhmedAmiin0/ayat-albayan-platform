@@ -3,7 +3,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient, pathKey } from '@ab/mobile-kit';
 import { OBSERVE_MARKER as MARKER } from '@ab/testing/expo-observe';
 import { fullAccessMe } from '@/test/staff-me';
-import RootLayout from '../../../../../app/_layout';
+import RootLayout from '../../../../../../app/_layout';
 import { mockCall } from '@ab/testing/mock-call';
 import { realtime } from '@ab/testing/presence-realtime';
 
