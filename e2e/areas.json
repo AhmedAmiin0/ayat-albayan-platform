@@ -619,6 +619,8 @@
     "platform/api-statement-timeout.sql.spec.ts",
     "platform/app-min-build-push.sql.spec.ts",
     "teaching/apply-lesson-changes-v3.sql.spec.ts",
+    "teaching/days-off-access.sql.spec.ts",
+    "teaching/leave-answers.sql.spec.ts",
     "teaching/leaves-with-open-lessons.sql.spec.ts",
     "teaching/stand-in-confirmed.sql.spec.ts",
     "teaching/stand-in-for.sql.spec.ts",
