@@ -1,3 +1,4 @@
+import type { TablesInsert } from '@ab/db';
 import type { TemplateKey } from '@ab/shared';
 import type { PushKind } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
@@ -40,7 +41,10 @@ export async function approvedTemplates(
 }
 
 /** insert … on conflict (dedup_key) do nothing (rule 8); returns how many rows were new. */
-export async function queueMessages(db: Db, rows: readonly QueuedMessage[]): Promise<number> {
+export async function queueMessages(
+  db: Db,
+  rows: readonly (QueuedMessage | TablesInsert<'messages'>)[],
+): Promise<number> {
   if (rows.length === 0) return 0;
   const { data, error } = await db
     .from('messages')

@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import { IntegrationConfigModule } from '@/common/configuration/integrations/integration-config.module';
 import { NumbersModule } from '@/modules/messaging/numbers';
+import {
+  ChatOutRepo, ChatOutService, QUEUE_CHAT_MESSAGE,
+} from '@/modules/messaging/whatsapp/chat-out';
 import { CodeSend } from '@/modules/messaging/whatsapp/direct/code-send';
 import { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
 import { LiveWhatsappClient } from '@/modules/messaging/whatsapp/live-client';
@@ -81,14 +84,15 @@ const WINDOW_PROVIDERS = [
     ...[PaymentHoldRepo, PaymentHolds, LineOutages, EvolutionPaceRepo],
     ...WINDOW_PROVIDERS,
     ...[MessageWorker, MessageSender, SenderWake, SlowRepo, SlowReads, SlowSender],
-    ...[AtSend, AtSendRepo, BeforeSendRegistry, MarketingRefusal],
+    ...[AtSend, AtSendRepo, BeforeSendRegistry, MarketingRefusal, ChatOutRepo, ChatOutService],
+    { provide: QUEUE_CHAT_MESSAGE, useExisting: ChatOutService },
   ],
   exports: [
     ...[WHATSAPP_CLIENT, WHATSAPP_LINES, TemplatesRepo, TemplateRegistry, TemplateVerifier],
     ...[TemplateEditor, TemplateNames, CrmCopiesRepo, CrmSentText],
     ...[SendGate, CodeSend, MessageSender, ReopenRequest],
     ...[manualSend.ReopenCancel, manualSend.ReopenPick, manualSend.AppSendAdopt],
-    BeforeSendRegistry,
+    ...[BeforeSendRegistry, QUEUE_CHAT_MESSAGE],
   ],
 })
 export class WhatsappSharedModule {}

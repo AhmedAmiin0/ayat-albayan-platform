@@ -48,3 +48,14 @@ const graphDriverSchema = z.enum(GRAPH_DRIVERS);
 /** A configured line on a Graph driver; a meta line has no provider field (absent = meta). */
 export const onGraph = (env: WhatsappEnv | null | undefined): boolean =>
   env !== null && env !== undefined && graphDriverSchema.safeParse(env.provider ?? 'meta').success;
+
+/**
+ * The drivers that answer a send at once and record an unclear one as uncertain, never resent, so
+ * a job's row goes at most once. The CRM queues on its side and Evolution may resend: not direct.
+ */
+const ONCE = z.record(z.enum(['meta', 'kapso', 'crm', 'evolution']), z.boolean()).readonly()
+  .decode({ meta: true, kapso: true, crm: false, evolution: false });
+
+/** A configured line or number whose driver promises «once»; an unconfigured one cannot send. */
+export const promisesOnce = (env: WhatsappEnv | null | undefined): boolean =>
+  env !== null && env !== undefined && ONCE[env.provider ?? 'meta'];
