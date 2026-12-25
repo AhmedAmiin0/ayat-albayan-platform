@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { type Me, meQuery } from '@/features/people/auth';
+import { type Me, meQuery } from '@ab/web-kit/auth/me';
 import { usePresenceSelf } from './use-presence-self';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -46,7 +46,9 @@ describe('usePresenceSelf: track while the tab is visible (docs/33 §1.1)', () =
     mockApi.onRead(() => ({ enabled: true }));
     const hook = mount({ id: 'u1' });
     await waitFor(() => expect(track.calls).toEqual(['u1']));
-    expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/presence/me' });
+    expect(mockApi.reads()).toEqual([
+      expect.objectContaining({ method: 'GET', path: '/presence/me' }),
+    ]);
     setVisibility('hidden');
     expect(track.leaves).toBe(1);
     setVisibility('visible');

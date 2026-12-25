@@ -1,17 +1,22 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { t } from '@ab/web-kit';
+import { type Me, meQuery, t } from '@ab/web-kit';
 import type { PushEnv } from '@ab/web-kit/push/web-push-support';
 import { home, kid } from '@ab/web-kit/testing';
 import { renderAt } from '@/test/render-at';
 import { FamilyShell } from './FamilyShell';
 import { mockCall } from '@ab/testing/mock-call';
+import { realtime } from '@ab/testing/presence-realtime';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
+vi.mock('@ab/web-kit/lib/http/supabase', async () => {
+  const fake = await import('@ab/testing/presence-realtime');
+  return fake.realtime.module();
+});
 // A browser that can take push and has not yet: jsdom alone reads as unsupported.
 vi.mock('@ab/web-kit/push/web-push-support', async (orig) => ({
   ...(await orig<object>()),
@@ -25,8 +30,11 @@ vi.mock('@ab/web-kit/push/web-push-support', async (orig) => ({
   }),
 }));
 
+const GUARDIAN: Me = { id: 'g1', email: null, role: 'guardian', permissions: [] };
+
 beforeEach(() => {
   mockApi.reset('read');
+  realtime.reset();
   mockApi.answer('GET', '/me/web-push/key', { publicKey: 'AQID' });
   mockApi.onRead(async ({ path }) =>
     path === '/portal/me' ? home({ kind: 'student', students: [kid()] }) : { items: [], unread: 0 },
@@ -77,5 +85,19 @@ describe('FamilyShell', () => {
     const offer = await screen.findByRole('region', { name: t.bell.push.banner.label });
     expect(screen.getByRole('main').firstElementChild).toBe(offer);
     expect(screen.getAllByRole('region', { name: t.bell.push.banner.label })).toHaveLength(1);
+  });
+
+  it('shows the family online to its teacher while a page is open (docs/33 §1.1)', async () => {
+    mockApi.answer('GET', '/presence/me', { enabled: true });
+    const { client } = renderAt(
+      <FamilyShell>
+        <p>page</p>
+      </FamilyShell>,
+      '/portal',
+    );
+    client.setQueryData<Me | null>(meQuery.queryKey, GUARDIAN);
+    await waitFor(() => expect(realtime.isOpen(GUARDIAN.id)).toBe(true));
+    realtime.joinAll();
+    expect(realtime.tracked(GUARDIAN.id)).toHaveLength(1);
   });
 });

@@ -85,6 +85,18 @@ test('online first, then newest last seen, never seen last; «متصلون ال�
   expect(seen.getByText(p.lastSeen.replace('{when}', when))).toBeTruthy();
 });
 
+test('the admin in the list is online without a second channel on their own topic', async () => {
+  const client = createTestQueryClient();
+  client.setQueryData(pathKey('/auth/me'), { ...fullAccessMe('admin'), id: 'me' });
+  mockApi.onRead(() => ({ enabled: true, staff: [row('me', null), row('a', ago(30))] }));
+  await renderWithQuery(<StaffPresenceSection />, client);
+  await waitFor(() => expect(realtime.isOpen('a')).toBe(true));
+  expect(realtime.isOpen('me')).toBe(false);
+  await act(async () => realtime.joinAll());
+  const own = within(screen.getByTestId('staff-presence-me'));
+  expect(await own.findByText(p.online)).toBeTruthy();
+});
+
 test('not a base-role admin: no section, no request', async () => {
   const client = createTestQueryClient();
   client.setQueryData(pathKey('/auth/me'), fullAccessMe('assistant'));

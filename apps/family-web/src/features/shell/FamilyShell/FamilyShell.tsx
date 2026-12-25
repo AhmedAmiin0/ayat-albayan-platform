@@ -4,9 +4,11 @@ import { ChildSwitch } from '@/features/shell/ChildSwitch';
 import { TabBar } from '@/features/shell/TabBar';
 import type { FamilyShellProps } from './FamilyShell.types';
 import { Brand } from './Brand';
+import { useFamilyShell } from './use-family-shell';
 
 /** docs/51 §1: logical utilities only. */
 export function FamilyShell({ children }: FamilyShellProps) {
+  useFamilyShell();
   return (
     <div className="min-h-dvh shell:grid shell:grid-cols-[15rem_minmax(0,1fr)]">
       <aside
