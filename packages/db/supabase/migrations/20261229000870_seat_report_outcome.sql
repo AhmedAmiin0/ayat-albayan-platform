@@ -4,8 +4,8 @@
 -- is marked for the others. For a lesson not counted on the package (no rule = it is):
 --   one child who came, on time or late, is enough for «held», now or once all have a report: the
 --     teacher taught the group, so its pay never hangs on payout_count_late;
---   while nobody came and a child has no attendance yet, the lesson stays as it is, open or settled
---     by its room;
+--   while nobody came and a child has no attendance yet, the lesson stays as it is: open, or held
+--     when its room, the staff or a report corrected since said so;
 --   once every child has one and nobody came, the lesson follows them, open or not.
 -- So the outcome does not depend on whose report comes first, nor on whether the room was read
 -- before the reports. A cancelled or moved lesson is refused above, so an open one is all it closes.
