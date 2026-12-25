@@ -1,8 +1,19 @@
+import type { TablesInsert, TablesUpdate } from '@ab/db';
 import type { AgoraJoin, JoinRole } from '@ab/schedule';
 import type { z } from 'zod';
 import type { seatSchema } from './agora-seats.schemas';
 
 export type Seat = z.infer<typeof seatSchema>;
+
+export type SeatNumbers = Pick<Seat, 'uid' | 'screen_uid'>;
+
+export type NewSeat = SeatNumbers &
+  Pick<TablesInsert<'agora_seats'>, 'room' | 'identity' | 'name' | 'role' | 'admitted_at'>;
+
+export type SeatChange = Pick<
+  TablesUpdate<'agora_seats'>,
+  'share_allowed' | 'screen_kind' | 'screen_uid'
+>;
 
 export interface SeatRequest {
   room: string;

@@ -1,30 +1,75 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  AGORA_CONFIG,
+  agoraConfigOf,
+  type AgoraConfigSource,
+} from '@/modules/teaching/classroom/agora/agora.config';
+import { mintSeatToken, signPass } from '@/modules/teaching/classroom/agora/token';
+import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
+import { AgoraSeatsRepo } from './agora-seats.repo';
 import type { Seat, SeatRequest, SeatTaken } from './agora-seats.types';
+import { newScreenNumber, newSeatNumbers } from './seat-numbers';
 
-const notBuilt = (): Promise<never> => Promise.reject(new Error('agora seats: not built yet'));
+/** agora_seats.name; a longer one is cut, never a reason to refuse a join. */
+const NAME_MAX = 200;
+
+/** Draws again once: with 2^31 numbers, a second clash means that something else is wrong. */
+async function placed<T>(draw: () => T, write: (drawn: T) => Promise<boolean>): Promise<T> {
+  const first = draw();
+  if (await write(first)) return first;
+  const second = draw();
+  if (await write(second)) return second;
+  throw new Error('agora seats: no free number');
+}
 
 /** Who holds which number in a room on Agora: names, roles and rights live here (docs/81 §2). */
 @Injectable()
 export class AgoraSeats {
+  constructor(
+    @Inject(AGORA_CONFIG) private readonly source: AgoraConfigSource,
+    @Inject(AgoraSeatsRepo) private readonly repo: Omit<AgoraSeatsRepo, 'byUid'>,
+  ) {}
+
   /** 503 classroom_not_configured without the AGORA_* keys. */
-  take(_input: SeatRequest, _now: Date): Promise<SeatTaken> {
-    return notBuilt();
+  async take(input: SeatRequest, now: Date): Promise<SeatTaken> {
+    const config = agoraConfigOf(this.source);
+    if (!config) throw notConfigured();
+    const { room, role, identity, ttlSeconds } = input;
+    const name = input.name.slice(0, NAME_MAX);
+    const person = { room, role, identity, name, admitted_at: now.toISOString() };
+    const { uid } = await placed(newSeatNumbers, (n) => this.repo.insert({ ...person, ...n }));
+    const pass = signPass(config, { room, uid }, now);
+    const token = mintSeatToken(config, { room, uid, role, ttlSeconds }, now);
+    return { agora: { app_id: config.appId, uid, identity, pass }, token };
   }
 
   /** The seat of an identity, a removed one too (`removed_at`). */
-  seatOf(_room: string, _identity: string): Promise<Seat | null> {
-    return notBuilt();
+  seatOf(room: string, identity: string): Promise<Seat | null> {
+    return this.repo.byIdentity(room, identity);
   }
 
-  allowShare(_seat: Seat, _allow: boolean): Promise<void> {
-    return notBuilt();
+  /**
+   * A stop also gives the seat a new screen number: the caller bans the one in `seat`, and that
+   * ban would otherwise outlive the stop and refuse the screen when it is allowed again.
+   */
+  async allowShare(seat: Seat, allow: boolean): Promise<void> {
+    await (allow ? this.repo.change(seat.uid, { share_allowed: true }) : this.stopShare(seat));
   }
 
-  remove(_room: string, _identity: string): Promise<void> {
-    return notBuilt();
+  private stopShare({ uid }: Seat): Promise<number> {
+    const stopped = { share_allowed: false, screen_kind: null };
+    return placed(
+      () => newScreenNumber(uid),
+      (screen_uid) => this.repo.change(uid, { ...stopped, screen_uid }),
+    );
   }
 
-  peopleIn(_room: string): Promise<Seat[]> {
-    return notBuilt();
+  /** The seat's pass opens nothing any more; the caller still puts its numbers out (AgoraApi). */
+  remove(room: string, identity: string): Promise<void> {
+    return this.repo.remove(room, identity);
+  }
+
+  peopleIn(room: string): Promise<Seat[]> {
+    return this.repo.inRoom(room);
   }
 }
