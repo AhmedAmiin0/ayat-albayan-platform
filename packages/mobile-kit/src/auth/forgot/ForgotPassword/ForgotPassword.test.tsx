@@ -12,12 +12,15 @@ jest.mock('../../../lib/http/api', () => ({
 
 const onBack = jest.fn();
 
+// The code step counts seconds: on the real clock a slow machine is already at 59.
 beforeEach(() => {
+  jest.useFakeTimers();
   jest.clearAllMocks();
   mockApi.clear();
   mockApi.onRead(() => ({ available: false, staff: true }));
   mockApi.onWrite(() => undefined);
 });
+afterEach(() => jest.useRealTimers());
 
 async function toCodeStep() {
   await render(<ForgotPassword onBack={onBack} />);
