@@ -40,7 +40,8 @@ const namesFor = (viewer: CrmViewer, names: ReadonlyMap<string, string>) =>
 /**
  * A chat's internal notes (docs/77-crm-inbox-plan): the team's own, never sent, forwarded or
  * copied. Only who sees the chat reads or writes them, a teacher their own chats; a mention must
- * name someone who sees the chat too (400 invalid_mention), each once.
+ * name someone who sees the chat too (400 invalid_mention), each once. A teacher names only the
+ * office.
  */
 @Injectable()
 export class CrmNotesService {
@@ -63,8 +64,8 @@ export class CrmNotesService {
     const viewer = this.access.viewer(input.user);
     await this.access.assertSees(viewer, input.id);
     const mentions = [...new Set(input.body.mentions)];
-    const seers = await this.people.seers({ id: input.id, profiles: mentions, asRole: null });
-    if (mentions.some((m) => !seers.has(m))) throw badRequest('invalid_mention');
+    const allowed = await this.mentionable(viewer, { id: input.id, profiles: mentions });
+    if (mentions.some((m) => !allowed.has(m))) throw badRequest('invalid_mention');
     const added = await this.notes.add({
       conversationId: input.id,
       authorId: viewer.id,
@@ -81,5 +82,15 @@ export class CrmNotesService {
       edited_at: null,
     };
     return toNote(row, { viewer, people });
+  }
+  /**
+   * A colleague who teaches sees the chat only while they hold it, so an answer about one would
+   * tell a teacher who holds it. The office sees every chat.
+   */
+  private async mentionable(viewer: CrmViewer, ask: { id: string; profiles: readonly string[] }) {
+    const seers = await this.people.seers({ ...ask, asRole: null });
+    if (!viewer.masked || ask.profiles.length === 0) return seers;
+    const office = await this.people.team();
+    return new Set(office.map((p) => p.profile_id).filter((id) => seers.has(id)));
   }
 }
