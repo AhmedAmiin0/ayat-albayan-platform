@@ -46,6 +46,12 @@ export function seriesDays(
   return repeatDays(startsAt, tz, shiftByday({ byday: lesson.rule_byday ?? [], from, to }));
 }
 
+/** Whose weeks a move is about: a series goes on with its own teacher, not with a stand-in. */
+export const movedTeacher = (
+  { teacher, regular_teacher }: Pick<LessonView, 'teacher' | 'regular_teacher'>,
+  scope: Scope,
+): LessonView['teacher'] => (scope === 'rule' ? (regular_teacher ?? teacher) : teacher);
+
 interface RescheduleInput {
   lesson: LessonView;
   scope: Scope;
@@ -64,7 +70,7 @@ export const reasonField = (text = ''): { reason?: string } =>
 /**
  * `one` moves this lesson to the slot (with its reason, when one was typed). `rule` ends the
  * series the day before and starts a weekly one at the slot's local day and time in the family
- * zone, same teacher and length. Null when the length is not a bookable duration.
+ * zone, its own teacher and length. Null when the length is not a bookable duration.
  */
 export function rescheduleBody(input: RescheduleInput): RescheduleRequest | null {
   if (input.scope === 'one') {
@@ -77,7 +83,7 @@ export function rescheduleBody(input: RescheduleInput): RescheduleRequest | null
   return {
     scope: 'rule',
     newRule: {
-      teacherId: input.lesson.teacher.id,
+      teacherId: movedTeacher(input.lesson, 'rule').id,
       byday: repeatDays(input.startsAt, tz, input.byday),
       startTimeLocal: rule.startTimeLocal,
       tz,

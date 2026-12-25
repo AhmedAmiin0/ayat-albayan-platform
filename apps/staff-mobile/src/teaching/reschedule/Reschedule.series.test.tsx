@@ -80,3 +80,17 @@ test('series scope on a Sunday lesson: Saturday’s slots (before it) are not of
   expect(screen.queryByRole('radio', { name: 'السبت 3 أكتوبر' })).toBeNull();
   expect(screen.getByRole('radio', { name: 'الأحد 4 أكتوبر' })).toBeTruthy();
 });
+
+test('the lesson of a stand-in: one lesson asks the hours of the stand-in, the series those of its own teacher', async () => {
+  const regular_teacher = { id: 't9', display_name_ar: 'سلمى', tz: 'Africa/Cairo' };
+  await open(lesson({ id: 'covered', regular_teacher }));
+  await screen.findByRole('radio', { name: '17:00' });
+  const asked = () => mockApi.reads().map(({ path }) => /teacherId=(\w+)/.exec(path)?.[1]);
+  expect(new Set(asked())).toEqual(new Set(['t1']));
+  await fireEvent.press(screen.getByRole('radio', { name: t.lessons.scope.rule }));
+  await fireEvent.press(await screen.findByRole('radio', { name: 'الأحد 4 أكتوبر' }));
+  await fireEvent.press(screen.getByRole('radio', { name: '17:00' }));
+  expect(asked().at(-1)).toBe('t9');
+  await fireEvent.press(screen.getByRole('button', { name: t.lessons.rescheduleSubmit }));
+  expect(mockApi.writes()).toMatchObject([{ body: { newRule: { teacherId: 't9' } } }]);
+});

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ConflictNotice, ruleFromSlot } from '@/booking';
 import { t, Button, DayToggles, FilterPills, ErrorLine, FormLabel } from '@ab/mobile-kit';
 import type { useReschedule } from './queries';
-import { repeatDays, rescheduleBody, seriesDays } from './reschedule-body';
+import { movedTeacher, repeatDays, rescheduleBody, seriesDays } from './reschedule-body';
 import { useRescheduleFailure, type RescheduleFailure } from './reschedule-errors';
 import { LessonSlotPicker } from './LessonSlotPicker';
 
@@ -53,7 +53,7 @@ export function MoveFields({ lesson, durationMin, tz, move, scope, onScope, reas
         <ConflictNotice lines={failure.lines} onChangeSlot={() => pick(null)} />
       ) : (
         <LessonSlotPicker
-          lesson={lesson}
+          lesson={{ ...lesson, teacher: movedTeacher(lesson, scope) }}
           durationMin={durationMin}
           tz={tz}
           value={startsAt}
