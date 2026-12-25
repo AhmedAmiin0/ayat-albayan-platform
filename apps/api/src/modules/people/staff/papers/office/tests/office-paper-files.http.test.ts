@@ -19,7 +19,7 @@ const orderOf = (mock: { mock: { invocationCallOrder: number[] } }) =>
 describe('DELETE /hr/staff/:id/papers/:paperId', () => {
   const remove = (query = '?seen=accepted') => t.call({ method: 'DELETE', url: `${ONE}${query}` });
   const nothingGone = () => {
-    for (const asked of [t.storage.remove, t.papers.hide, t.audit.record])
+    for (const asked of [t.storage.removeEverywhere, t.papers.hide, t.audit.record])
       expect(asked).not.toHaveBeenCalled();
   };
 
@@ -28,9 +28,9 @@ describe('DELETE /hr/staff/:id/papers/:paperId', () => {
     async (seen) => {
       expect(await remove(`?seen=${seen}`)).toMatchObject({ status: 204, body: null });
       expect(t.papers.claim).toHaveBeenCalledExactlyOnceWith(REF, seen);
-      expect(t.storage.remove).toHaveBeenCalledExactlyOnceWith(STORED);
+      expect(t.storage.removeEverywhere).toHaveBeenCalledExactlyOnceWith(STORED);
       expect(t.papers.hide).toHaveBeenCalledExactlyOnceWith(REF);
-      const steps = [t.papers.claim, t.storage.remove, t.papers.hide].map(orderOf);
+      const steps = [t.papers.claim, t.storage.removeEverywhere, t.papers.hide].map(orderOf);
       expect(steps).toEqual(steps.toSorted((a, b) => a - b));
       expect(t.audit.record.mock.calls[0]?.[0]).toMatchObject({ action: 'staff.paper_delete' });
     },
@@ -58,7 +58,7 @@ describe('DELETE /hr/staff/:id/papers/:paperId', () => {
   });
 
   it('leaves the row and writes no line when the file did not go', async () => {
-    t.storage.remove.mockRejectedValue(new Error('store down'));
+    t.storage.removeEverywhere.mockRejectedValue(new Error('store down'));
     expect((await remove()).status).toBe(500);
     expect(t.papers.hide).not.toHaveBeenCalled();
     expect(t.audit.record).not.toHaveBeenCalled();

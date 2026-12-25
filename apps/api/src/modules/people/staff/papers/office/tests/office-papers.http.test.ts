@@ -83,14 +83,14 @@ describe('POST /hr/staff/:id/papers', () => {
       refused('paper_not_uploaded'),
     );
     expect(t.papers.add).not.toHaveBeenCalled();
-    expect(t.storage.remove).not.toHaveBeenCalled();
+    expect(t.storage.removeEverywhere).not.toHaveBeenCalled();
   });
 
   it('refuses a page dressed as a PDF and removes it', async () => {
     t.storage.head.mockResolvedValue(new TextEncoder().encode('<html><body>'));
     expect(await add(PAPER)).toMatchObject(refused('paper_type'));
     expect(t.papers.add).not.toHaveBeenCalled();
-    expect(t.storage.remove).toHaveBeenCalledExactlyOnceWith(STORED);
+    expect(t.storage.removeEverywhere).toHaveBeenCalledExactlyOnceWith(STORED);
   });
 
   it.each([
@@ -100,7 +100,7 @@ describe('POST /hr/staff/:id/papers', () => {
     t.rules.all.mockResolvedValue([{ ...identity, active: false }]);
     expect(await add({ ...PAPER, kind_id })).toMatchObject(refused('paper_kind_off'));
     expect(t.papers.add).not.toHaveBeenCalled();
-    expect(t.storage.remove).toHaveBeenCalledExactlyOnceWith(STORED);
+    expect(t.storage.removeEverywhere).toHaveBeenCalledExactlyOnceWith(STORED);
   });
 
   it('refuses a contract paper a day of its own before it reads the file', async () => {

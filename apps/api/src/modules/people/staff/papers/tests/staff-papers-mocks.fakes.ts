@@ -59,7 +59,7 @@ const outside = () => ({
     ),
     info: vi.fn<StorageService['info']>(answer({ size: 1000, contentType: 'application/pdf' })),
     head: vi.fn<StorageService['head']>(answer(new TextEncoder().encode('%PDF-1.7 abc'))),
-    remove: vi.fn<StorageService['remove']>(nothing),
+    removeEverywhere: vi.fn<StorageService['removeEverywhere']>(nothing),
   },
   copies: { among: vi.fn<DriveBackupCopies['among']>(answer(new Set())) },
   push: { notifyProfiles: vi.fn<PushService['notifyProfiles']>(nothing) },

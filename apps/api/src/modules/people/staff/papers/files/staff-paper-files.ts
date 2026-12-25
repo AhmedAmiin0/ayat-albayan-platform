@@ -49,9 +49,9 @@ export class StaffPaperFiles {
     return (await this.storage.signedDownload(ref)).url;
   }
 
-  /** Throws when the store does not confirm it. */
+  /** Throws when a store does not confirm it: a second copy is never left without a word. */
   remove(path: string): Promise<void> {
-    return this.storage.remove(refFor(path));
+    return this.storage.removeEverywhere(refFor(path));
   }
 
   private async uploaded(path: string) {

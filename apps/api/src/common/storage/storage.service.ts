@@ -7,7 +7,7 @@ import type { Bucket } from './storage.paths';
 import { defaultSource } from './store/default-source.supabase';
 import type { ListPage, ObjectKey, ObjectPage, ObjectStore } from './store/object-store';
 import { byProvider, dropCopies, missingWhenUnconfigured, STORE_SOURCE } from './store/routing';
-import { signMany, signOne, transfer } from './store/routing';
+import { removeFromEvery, signMany, signOne, transfer } from './store/routing';
 import type { Download, ManyPaths, ObjectRef, S3Target, Upload, UploadSlot } from './store/routing';
 import type { StoreSource } from './store/store-source';
 import { orFallback } from '@/common/infra/errors';
@@ -131,6 +131,11 @@ export class StorageService {
 
   async remove(ref: ObjectRef): Promise<void> {
     await this.removeMany({ bucket: ref.bucket, paths: [ref.path] });
+  }
+
+  /** Gone from every store, or it throws; removeMany answers only for the store of the path. */
+  removeEverywhere(ref: ObjectRef): Promise<void> {
+    return removeFromEvery(this.stores, ref);
   }
 
   /** One call per store (a missing path is a no-op), then the bulk copy's MinIO twin if any. */

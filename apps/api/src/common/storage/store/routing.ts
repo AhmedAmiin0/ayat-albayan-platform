@@ -125,6 +125,17 @@ export async function dropCopies(
   await holder?.remove(o).catch(() => undefined);
 }
 
+/**
+ * For a file that must not be found again: the bulk copy may hold a second one, and a store that
+ * fails is said. A «minio:» path without a MinIO config throws, because its file is still there.
+ */
+export async function removeFromEvery(stores: StoreSource, ref: ObjectRef): Promise<void> {
+  const named = stores.store(storageProviderOf(ref.path));
+  const keys = [storageKeyOf(ref.path)];
+  const all = new Set([named, ...stores.every()]);
+  await Promise.all([...all].map((store) => store.remove({ bucket: ref.bucket, keys })));
+}
+
 /** A «minio:» path while MinIO is not configured holds nothing: missing (null), never a 500. */
 export function missingWhenUnconfigured(e: unknown): null {
   if (e instanceof StorageNotConfigured) return null;
