@@ -13,9 +13,9 @@ export function usePackageSave<TInput, TAnswer extends SavedPackage>(
 ): PackageSave<TInput, TAnswer> {
   const money: MoneySave<TInput, TAnswer> = useMoneySave<TInput, TAnswer>({
     ...options,
-    onAnswer: (answer, input) => {
+    onAnswer: (answer, input, sent) => {
       if (isCancelled(answer)) money.send(input);
-      else options.onAnswer?.(answer, input);
+      else options.onAnswer?.(answer, input, sent);
     },
   });
   const answer = money.last?.answer;

@@ -3,8 +3,8 @@ import type { MoneySaveMark, SentSave } from './money-save.types';
 type Remembered = Pick<SentSave<unknown, unknown>, 'status' | 'mark'>;
 
 interface Press extends Pick<MoneySaveMark, 'form' | 'standing' | 'item'> {
-  /** The id of the save that the pressed form follows, its own or one it found on its way. */
-  follows?: string | undefined;
+  /** The ids that are the form's to repeat: followed ones, and one still open when it came. */
+  follows?: readonly string[];
 }
 
 const isBooked = ({ status }: Remembered): boolean => status === 'success';
@@ -23,11 +23,11 @@ const unanswered = (sent: readonly Remembered[]): MoneySaveMark[] => {
  */
 export function repeatedMark(
   sent: readonly Remembered[],
-  { form, follows, standing, item }: Press,
+  { form, follows = [], standing, item }: Press,
 ): MoneySaveMark | null {
   const saves = sent.filter(({ mark }) => mark.item === item);
   const open = unanswered(saves);
-  const own = open.findLast((mark) => mark.form === form || mark.clientRequestId === follows);
+  const own = open.findLast((mark) => mark.form === form || follows.includes(mark.clientRequestId));
   if (own) return own;
   const last = saves.at(-1)?.mark;
   return open.find((mark) => mark === last && mark.standing === standing) ?? null;

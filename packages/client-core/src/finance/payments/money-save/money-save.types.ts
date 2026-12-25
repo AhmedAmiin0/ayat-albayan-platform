@@ -12,6 +12,8 @@ export interface MoneySaveMark {
   standing: string | number;
   /** Where a target can take several things (packages of a student): another one is no repeat. */
   item?: string | undefined;
+  /** That sum had moved by this press, and the form had not been told of a try: it may be a second. */
+  moved?: boolean;
 }
 
 /** A press: what was filled in, with its mark. */
@@ -28,6 +30,12 @@ export interface SentSave<TInput, TAnswer> extends MoneySend<TInput> {
   error: Error | null;
 }
 
+/** The save that an open form follows: its last own one, or the one it found on its way. */
+export interface FollowedSave<TInput, TAnswer> extends SentSave<TInput, TAnswer> {
+  /** Its booking is what the form asked for, as far as can be told; settled with the answer. */
+  asked: boolean;
+}
+
 /** Runs for every save, also when its form is closed by then: caches, never the form itself. */
 export type MoneySaveEffects<TInput, TAnswer, TShown> = Pick<
   UseMutationOptions<TAnswer, Error, MoneySend<TInput>, TShown>,
@@ -39,13 +47,15 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
   /** Or how to tell it from the form's last save, whose booking the lists may not count yet. */
   standing:
     | MoneySaveMark['standing']
-    | ((last: SentSave<TInput, TAnswer> | undefined) => MoneySaveMark['standing']);
+    | ((last: FollowedSave<TInput, TAnswer> | undefined) => MoneySaveMark['standing']);
   item?: MoneySaveMark['item'];
   makeId: () => string;
   save: (input: TInput, clientRequestId: string) => Promise<TAnswer>;
   effects?: MoneySaveEffects<TInput, TAnswer, TShown>;
+  /** Whether the booking of a save found on its way is what stands in this form; if left out, yes. */
+  fits?: (answer: TAnswer, input: TInput) => boolean;
   /** Tells the open form the answer: to its own save, or to one it found on its way. */
-  onAnswer?: (answer: TAnswer, input: TInput) => void;
+  onAnswer?: (answer: TAnswer, input: TInput, sent: FollowedSave<TInput, TAnswer>) => void;
 }
 
 export interface MoneySave<TInput, TAnswer> {
@@ -53,8 +63,7 @@ export interface MoneySave<TInput, TAnswer> {
   send: (input: TInput) => void;
   /** A save of the target is on its way, from this form or from an earlier one. */
   saving: boolean;
-  /** The save this form follows: its last own one, or the one it found on its way. */
-  last: SentSave<TInput, TAnswer> | undefined;
+  last: FollowedSave<TInput, TAnswer> | undefined;
   /** Why that save failed. */
   error: Error | null;
   /** Clears what the last save came to off the form; its id stays known. */

@@ -2,6 +2,7 @@ export { packageKey, pendingRequestId, requestIdFor, type PendingRequestId } fro
 export { uploadOnce } from './upload-once';
 export * from './booked-amount';
 export * from './money-save';
+export * from './ticked-rows';
 export * from './teacher-earnings-api';
 export * from './my-earnings-api';
 export * from './payouts-api';

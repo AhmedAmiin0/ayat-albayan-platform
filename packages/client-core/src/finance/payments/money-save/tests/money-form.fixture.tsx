@@ -11,7 +11,7 @@ interface Paid {
 }
 
 /** The form's own options, which a test may change. */
-type Shown = Partial<Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'item'>>;
+type Shown = Partial<Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'item' | 'fits'>>;
 
 interface Asked {
   id: string;
@@ -57,7 +57,11 @@ export function moneyApp() {
     const onAnswer = vi.fn();
     const at = { target: 'payment p1', standing: 0, ...first };
     const view = renderHook(
-      (props: typeof at) => useMoneySave({ ...props, makeId, save, effects, onAnswer }),
+      (props: typeof at) =>
+        useMoneySave({
+          ...{ ...props, makeId, save, effects },
+          onAnswer: (answer, input) => onAnswer(answer, input),
+        }),
       {
         initialProps: at,
         wrapper,
