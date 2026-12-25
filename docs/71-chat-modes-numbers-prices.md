@@ -70,12 +70,34 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
   - a number typed into a text reads `•••`: message texts, captions, quotes, template values, file
     names and search snippets, notes, bell rows and push texts, cancel and move texts, the family's
     note of a review. One rule, `apps/api/src/common/rules/phone-mask`: seven digits or more in a
-    text, eight or more in a link. Days, times, prices and verses stay, and in doubt it is hidden.
+    text, eight or more in a link. In doubt it is hidden.
     The stored text never changes: the family gets a message as the teacher wrote it, staff read
     everything whole. The answer to a text she has just sent repeats it as she typed it, because
     installed apps know their own send by that text. A correction or an edit of hers that carries
     `•••` over a text with a number is refused (400 `number_hidden`), as the family would read the
     dots;
+  - what stays and what is hidden: a run of digits is read as a whole, with every sign, blank and
+    new line between them, and only then cut, where a part is harmless by itself. These stay:
+    - days, alone, in a list or a range, with hours, pages, marks or a count beside them:
+      «16/12/2026 18/12/2026», «16-12 - 20-12», «16-12-26 5 م»; hours with a dot, «10.30 - 11.30»,
+      and behind a full day with a dash too, «16/12/2026 17-00»;
+    - marks out of 5, 10 to 60 or 100, and percents: «98.75/100», «100% 95%»;
+    - verses, and ranges that touch or are at most ten long: «2/255 3/18», «1-20 21-40»; a counted
+      list, up or down: «30 29 28 27»;
+    - round prices and one amount with two decimals: «100 200 300», «12500.00»;
+    - a count under any of these or under one range when its word is a unit: «78-114», then
+      «10 صفحات» on the next line;
+    - the names a phone gives a file, «Recording_20261216.m4a», and the ids of Zoom, Teams, Google
+      Docs and Google Maps links on their own site;
+  - known limits, each held by a test in `phone-mask/tests/spared-runs.test.ts`:
+    - harmless but hidden: pages in no order («95 90 85 70»), long ranges that do not touch
+      («582-604», then «1-20»), «23 آية» under one range (آية is a name too), «16/12/26 5» without
+      «م» or «ص», two school years («2025-2026»), sums of a million, a day in one piece outside a
+      file name;
+    - a number that passes: one whose cuts write such a list («22.45 10.30», «16-12 20-11»,
+      «98 99 100»), one cut into round groups, one whose last digits stand before a unit («12-34»,
+      then «567 صفحة»), one cut by commas, stars, colons, middle dots or four blanks, and one of up
+      to six digits;
   - what is hidden is not searchable either: both message searches read a teacher's rows after the
     mask, and a chat or review filter with a digit in it finds nothing (the reviews list says so);
   - the staff inbox never names the colleague who holds a chat: `assignee` is she or null, `held`

@@ -83,7 +83,31 @@ describe('the day in a file name a phone or WhatsApp gives by itself', () => {
     stays(['signal-2026-12-16-103045.jpg', 'Screenshot 2026-12-16 103045.png']);
   });
 
+  it('stays, with its time cut by dashes or without a time', () => {
+    stays(['Screenshot_2026-12-16-10-30-45-123_com.whatsapp.jpg', 'photo_2026-12-16_10-30-45.jpg']);
+    stays(['video_2026-12-16_14-35-52.mp4', 'Recording_20261216.m4a', 'PXL-20261216.jpeg']);
+  });
+
+  it('stays with a copy number of two digits, and with words behind its ending', () => {
+    stays(['20261216_103045_12.jpg', '14.05.22 (12).jpeg', 'Recording_20261216.m4a من أم سارة']);
+  });
+
+  it('a number beside such a name is masked with it', () => {
+    for (const run of ['0100 20261216_103045', '0100 2026-12-16 103045', '0100 14.05.22 (1)'])
+      expect(maskPhones(run)).toMatch(/^•••\)?$/u);
+    expect(maskPhones('14.05.22 (1234')).toBe('•••');
+    expect(maskPhones('Recording_20261216 a.m4a')).toBe('Recording_••• a.m4a');
+  });
+
   it('a number in the shape of such a name is masked', () => {
+    expect(maskPhones('photo_2026-12-16_10-75-45.jpg')).toBe('photo_•••.jpg');
+    expect(maskPhones('photo_2026-13-16_10-30-45.jpg')).toBe('photo_•••.jpg');
+    expect(maskPhones('photo_2026-12-16_10-30-45-1234.jpg')).toBe('photo_•••.jpg');
+    expect(maskPhones('Recording_20261316.m4a')).toBe('Recording_•••.m4a');
+    expect(maskPhones('Recording_20261216')).toBe('Recording_•••');
+    expect(maskPhones('Recording_20261216.pages')).toBe('Recording_•••.pages');
+    expect(maskPhones('رقمي_20261216.m4a')).toBe('رقمي_•••.m4a');
+    expect(maskPhones('call 20261216.m4a')).toBe('call •••.m4a');
     expect(maskPhones('IMG-01001234-WA0012.jpg')).toBe('IMG-•••.jpg');
     expect(maskPhones('20261316_103045.jpg')).toBe('•••.jpg');
     expect(maskPhones('20261216_993045.jpg')).toBe('•••.jpg');

@@ -3,6 +3,7 @@ import {
   isCalendarDay,
   isDayAndMonth,
   isFileDay,
+  isShortDay,
   isTime,
 } from '@/common/rules/phone-mask/calendar-day';
 
@@ -27,7 +28,7 @@ describe('a real calendar day, never a number cut like one', () => {
   });
 
   it('refuses mixed separators and any other shape', () => {
-    for (const fake of ['2026-12/16', '91-23-4567', '20261216', '+2026-12-16', ''])
+    for (const fake of ['2026-12/16', '91-23-4567', '20261216', '+2026-12-16', '', '2026-12-161'])
       expect(isCalendarDay(fake)).toBe(false);
   });
 
@@ -37,6 +38,14 @@ describe('a real calendar day, never a number cut like one', () => {
     for (const fake of ['16-12-26', '16.12.26', '16/12/19', '16/12/50', '16/13/26', '16/12/266'])
       expect(isCalendarDay(fake)).toBe(false);
   });
+});
+
+it('a day never begins or ends inside a longer number', () => {
+  for (const fake of ['116/12/2026', '16/12/20261', '2026-12-1612'])
+    expect(isCalendarDay(fake)).toBe(false);
+  expect(isShortDay('16-12-26')).toBe(true);
+  for (const fake of ['116-12-26', '16-12-266', '16.12.26']) expect(isShortDay(fake)).toBe(false);
+  expect(isFileDay('120261216')).toBe(false);
 });
 
 describe('the parts of a day', () => {

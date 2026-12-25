@@ -15,3 +15,17 @@ export const latinDigits = (text: string): string =>
 
 /** The digits of a text, whatever their script. */
 export const digitCount = (text: string): number => text.match(/\p{Nd}/gu)?.length ?? 0;
+
+/** From seven digits on a run can be a phone: the shortest local number has seven. */
+const FEWEST_DIGITS = 7;
+export const isShort = (run: string): boolean => digitCount(run) < FEWEST_DIGITS;
+
+const DASHES = /[\u2010-\u2015\u2043\u2212\uFE63\uFF0D\u0640]/gu;
+/** A run in one way of writing: latin digits, points and dashes, no mark, no bracket around it. */
+export const plainRun = (run: string): string =>
+  latinDigits(withoutMarks(run))
+    .replace(DASHES, '-')
+    .replace(/\u066B/gu, '.')
+    .replace(/\u066A/gu, '%')
+    .replace(/^\(|\)$/gu, '')
+    .trim();

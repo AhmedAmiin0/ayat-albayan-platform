@@ -79,12 +79,35 @@ describe('known gaps of the rule', () => {
     ]);
   });
 
+  it('a number whose cuts write a harmless list passes as that list', () => {
+    stays(['22.45 10.30', '16-12 20-11', '2010-01-23 45', '10/12/2016 100']);
+    stays(['12-34 35-67', '98 99 100', '95/100 10/20', '1-2/3-4/5-6/7-8']);
+    for (const text of ['412-430\n57 صفحة', '12-34\n567 صفحة', '582-604\n5 أم سارة'])
+      expect(maskPhones(text)).toBe(text);
+  });
+
+  it('four blanks end a number, as they do between two columns', () => {
+    stays(['0100    123    4567']);
+  });
+
   it('a text cut inside a number keeps up to six digits of it', () => {
     stays(['050123', '+20 100 1']);
   });
 
   it('some harmless lists are hidden: pages, two years, a verse range after a slash', () => {
     hidden(['12 15 18 21', '2025-2026', '2/255-286', '582-604 610']);
+    hidden(['95 90 85 70', '582-604\n1-20', '50-123 / 45-67', '2/255 36/12', '2025/2026']);
+  });
+
+  it('a count or an hour is hidden where it might be the end of a number', () => {
+    for (const text of ['52-60\n100', '582-604\n23', '142-176 (30', '99-105\n11'])
+      expect(maskPhones(`${text} آية`)).toBe('••• آية');
+    expect(maskPhones('16/12/26 5 مناسب')).toBe('••• مناسب');
+    expect(maskPhones('0501234567\n2- أم سارة')).toBe('•••- أم سارة');
+  });
+
+  it('a day in one piece is hidden outside a file name', () => {
+    hidden(['20261216']);
   });
 
   it('prices that are not all round and sums of a million are hidden though harmless', () => {
