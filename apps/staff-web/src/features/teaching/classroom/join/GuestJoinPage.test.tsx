@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { fakeClient } from '@ab/web-kit/testing';
@@ -46,6 +46,20 @@ describe('GuestJoinPage', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://api.test/public/join/tok-1');
     expect(JSON.parse(init.body as string)).toEqual({ name: 'سهيلة' });
+  });
+
+  it('joins again by itself, under the same name, when the room moves to another engine', async () => {
+    reply(200, { url: 'wss://lk', token: 'g', room: 'lesson-1', role: 'guest' });
+    const client = open();
+    submit('سهيلة');
+    await waitFor(() => expect(client.connect).toHaveBeenCalledOnce());
+    reply(200, { url: 'wss://lk', token: 'g2', room: 'lesson-1', role: 'guest' });
+    act(() => client.push({ status: 'moved' }));
+    await waitFor(() => expect(client.connect).toHaveBeenLastCalledWith('wss://lk', 'g2'));
+    const joins = (fetchMock.mock.calls as [string, RequestInit][])
+      .filter(([url]) => url.endsWith('/public/join/tok-1'))
+      .map(([, init]) => init.body);
+    expect(joins).toEqual([JSON.stringify({ name: 'سهيلة' }), JSON.stringify({ name: 'سهيلة' })]);
   });
 
   it.each([

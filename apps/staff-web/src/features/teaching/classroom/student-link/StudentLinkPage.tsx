@@ -27,8 +27,11 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
   });
   const join = useMutation({ mutationFn: joinByStudentLink });
 
-  if (join.data)
-    return <LinkRoom join={join.data} make={make} onRejoin={() => join.reset()} />;
+  if (join.data) {
+    const { data: room, variables } = join;
+    const again = () => join.mutate(variables);
+    return <LinkRoom join={room} make={make} onRejoin={() => join.reset()} onMoved={again} />;
+  }
   const data = view.data;
   return (
     <main className="min-h-dvh bg-page px-4 py-6 sm:py-10">

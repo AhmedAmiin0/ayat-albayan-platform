@@ -70,7 +70,9 @@ export function GuestJoinPage(props: Props) {
   const join = useMutation({ mutationFn: (send: Send) => send() });
 
   if (join.data) {
-    return <LinkRoom join={join.data} make={make} onRejoin={() => join.reset()} />;
+    const { data, variables } = join;
+    const again = () => join.mutate(variables);
+    return <LinkRoom join={data} make={make} onRejoin={() => join.reset()} onMoved={again} />;
   }
   const submit = (e: SubmitEvent) => {
     e.preventDefault();

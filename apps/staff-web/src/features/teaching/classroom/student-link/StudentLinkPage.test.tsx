@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { fakeClient } from '@ab/web-kit/testing';
@@ -59,6 +59,20 @@ describe('StudentLinkPage /s/:token', () => {
     const [url, init] = fetchMock.mock.calls[1] ?? [];
     expect(String(url)).toContain('/public/student/tok-1/join');
     expect(JSON.parse(String((init as RequestInit).body))).toEqual({});
+  });
+
+  it('says why when the room moved and the new join is refused', async () => {
+    vi.setSystemTime(new Date('2026-10-05T16:05:00Z'));
+    fetchMock.mockResolvedValueOnce(page({ ...LESSON, window: { ...LESSON.window, state: 'open' } }));
+    fetchMock.mockResolvedValueOnce(json(200, { url: 'wss://lk', token: 'g', room: 'lesson-l-1', role: 'guest' }));
+    const client = show();
+    fireEvent.click(await screen.findByRole('button', { name: t.studentLink.page.enter }));
+    await waitFor(() => expect(client.connect).toHaveBeenCalled());
+    fetchMock.mockResolvedValueOnce(json(410, { code: 'join_closed' }));
+    act(() => client.push({ status: 'moved' }));
+    expect(await screen.findByText(t.classroom.error.join_closed)).toBeTruthy();
+    const joins = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/tok-1/join'));
+    expect(joins).toHaveLength(2);
   });
 
   it('nothing booked: says so, with no button', async () => {
