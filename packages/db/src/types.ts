@@ -8028,6 +8028,14 @@ export type Database = {
         };
         Returns: number;
       };
+      crm_marketing_allowed: {
+        Args: { p_channel: string; p_external_ids: string[] };
+        Returns: boolean;
+      };
+      crm_contact_address: {
+        Args: { p_contact_ids: string[] };
+        Returns: { contact_id: string; external_id: string | null }[];
+      };
       messages_reaction_backfill: { Args: never; Returns: number };
       teacher_unread: {
         Args: { p_phones: string[]; p_teacher_id: string };

@@ -1,4 +1,4 @@
-export { answeredLine, onLastLine } from './last-line';
+export { answeredLine, LINE_INBOUND, onLastLine } from './last-line';
 export type { LineInbounds } from './last-line.types';
 export { LineTemplates } from './line-templates';
 export { ReopenLine } from './reopen-line';

@@ -1,5 +1,4 @@
 import { AWAITING_REPLY, sessionWindowOpen } from '@ab/shared';
-import type { WaLine } from '@ab/catalog';
 import { z } from 'zod';
 import {
   activeNumberId,
@@ -8,7 +7,7 @@ import {
 } from '@/common/configuration/integrations/numbers-overlay';
 import { httpError } from '@/common/http/errors';
 import { lineEnvs, loadEnv, type WhatsappEnv } from '@/config/env/env';
-import { onGraph, windowless } from '@/modules/messaging/whatsapp';
+import { LINE_INBOUND, onGraph, windowless } from '@/modules/messaging/whatsapp';
 import type { ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
 import { pickNumber } from './send-number';
 import type { ChatNumber, LineAt, SendFromLine } from './send-line.types';
@@ -28,11 +27,6 @@ interface PinnedRoute {
 
 /** pickNumber found an open window on the number (else it answers a code). */
 const pickedNumber = z.object({ number_id: z.string() });
-
-const LINE_INBOUND: Record<WaLine, (t: ThreadRow) => string | null> = {
-  chat: (t) => t.last_chat_inbound_at,
-  notifications: (t) => t.last_notifications_inbound_at,
-};
 
 /** Module mode: the number's own window (pickNumber over it alone), its own credentials. */
 function moduleRoute(numbers: readonly OverlayNumber[], pinned: ChatNumber): PinnedRoute | null {
@@ -55,12 +49,12 @@ function legacyRoute(pinned: ChatNumber): PinnedRoute | null {
   const lines = lineEnvs(loadEnv());
   const env = lines[pinned.purpose];
   if (!env) return null;
-  const inbound = LINE_INBOUND[pinned.purpose];
+  const column = LINE_INBOUND[pinned.purpose];
   return {
     from: lines.chat ? { line: pinned.purpose } : {},
     env,
     holds: pinned.purpose === 'chat',
-    open: (thread, at) => Promise.resolve(sessionWindowOpen(inbound(thread), at.now)),
+    open: (thread, at) => Promise.resolve(sessionWindowOpen(thread[column], at.now)),
   };
 }
 

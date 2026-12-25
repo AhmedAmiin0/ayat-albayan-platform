@@ -4729,6 +4729,7 @@
       "sending": "Sending now",
       "handed_off": "Waiting for you to confirm you sent it yourself",
       "stale": "No longer needed: the lesson was cancelled or changed, or the lead replied or asked to stop messages",
+      "dropped": "Not sent: stopped before it went because it no longer fit, such as a request to stop messages or the end of the reply window.",
       "auto_off": "Not sent because automatic messages are off — turn them on in Settings, then try again",
       "uncertain": "It may have arrived. We are waiting for the CRM to confirm it; don't send it again before checking WhatsApp.",
       "crm_uncertain": "It may have arrived. We are waiting for the CRM to confirm it; don't send it again before checking WhatsApp.",

@@ -21,6 +21,18 @@ describe('queueChatMessage refusals', () => {
     expect(w.repo.queue).not.toHaveBeenCalled();
   });
 
+  it('the window is per number: wrote to notifications an hour ago, a chat text is refused', async () => {
+    const w = world({ inbound: { notifications: HOUR } });
+    w.repo.idOf.mockRejectedValue(new Error('none'));
+    await expect(w.service.queue(input())).resolves.toEqual({
+      ok: false,
+      refusal: 'window_closed',
+    });
+    expect(w.repo.lastInboundAt).toHaveBeenCalledWith(expect.any(String), 'chat');
+    const notifications = input({ sender: { line: 'notifications' } });
+    await expect(w.service.queue(notifications)).resolves.toMatchObject({ ok: true });
+  });
+
   it('a person who never wrote: window_closed for a text, a template still goes', async () => {
     const w = world({ lastInboundMsAgo: null });
     w.repo.idOf.mockRejectedValue(new Error('none'));

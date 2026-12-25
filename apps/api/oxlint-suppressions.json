@@ -2186,7 +2186,7 @@
   },
   "src/modules/messaging/follow-ups/follow-ups.repo.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 2
@@ -4103,7 +4103,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 4
+      "count": 1
     }
   },
   "src/modules/messaging/whatsapp/sender/message.worker.ts": {
@@ -4121,7 +4121,7 @@
   },
   "src/modules/messaging/whatsapp/sender/send-stale.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/module-boundaries": {
       "count": 2
@@ -4142,7 +4142,7 @@
   },
   "src/modules/messaging/whatsapp/sender/sender.repo.ts": {
     "stylistic/max-len": {
-      "count": 8
+      "count": 7
     },
     "ab/module-boundaries": {
       "count": 1
