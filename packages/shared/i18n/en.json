@@ -12836,7 +12836,8 @@
       "edit": {
         "title": "Edit the file of {name}",
         "linked": "The name and the WhatsApp number come from this person’s account and are edited there.",
-        "managerHint": "With nobody chosen, the leader of the department is the direct leader."
+        "managerHint": "With nobody chosen, the leader of the department is the direct leader.",
+        "managerHintNamed": "With nobody chosen, the direct leader is the leader of the department: {name}."
       },
       "changed": {
         "plain": "Somebody else edited this file before you. It now shows as it is, and what you typed is kept. Check it, then save again.",

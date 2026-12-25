@@ -32,15 +32,7 @@ export function EditStaffDialog(props: EditStaffDialogProps) {
         )}
       </form.AppField>
       <form.AppField name="manager">
-        {(f) => (
-          <StaffPicker
-            legend={t.hr.list.columns.manager}
-            hint={t.hr.file.edit.managerHint}
-            exceptId={props.person.id}
-            value={f.state.value}
-            onChange={f.handleChange}
-          />
-        )}
+        {(f) => <StaffPicker {...v.leader} value={f.state.value} onChange={f.handleChange} />}
       </form.AppField>
       <form.AppField name="work_kind">
         {(f) => <SelectField {...v.work} value={f.state.value} onChange={f.handleChange} />}
