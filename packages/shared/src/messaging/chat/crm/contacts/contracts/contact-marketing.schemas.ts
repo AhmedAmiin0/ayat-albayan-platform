@@ -22,5 +22,7 @@ export const crmMarketingSetSchema = z.object({
   allowed: z.boolean(),
   note: z.string().trim().min(1).max(500).optional(),
 });
+export type CrmMarketingSet = z.infer<typeof crmMarketingSetSchema>;
 
 export const meMarketingSetSchema = z.object({ allowed: z.boolean() });
+export type MeMarketingSet = z.infer<typeof meMarketingSetSchema>;

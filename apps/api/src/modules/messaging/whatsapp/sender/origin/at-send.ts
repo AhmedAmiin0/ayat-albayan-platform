@@ -1,5 +1,5 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { MARKETING_ALLOWED, type MarketingAllowed } from '@/common/marketing';
+import { MARKETING_STOPS, type MarketingStops } from '@/common/rules/marketing';
 import type { SendOutcome } from '@/modules/messaging/whatsapp/sender/message.job';
 import { dropReason } from '@/modules/messaging/whatsapp/sender/send-stale';
 import type { DueMessage } from '@/modules/messaging/whatsapp/sender/sender.due';
@@ -31,7 +31,7 @@ export class AtSend {
     private readonly queries: SenderRepo,
     @Optional() private readonly owners?: BeforeSendRegistry,
     @Optional() private readonly repo?: AtSendRepo,
-    @Optional() @Inject(MARKETING_ALLOWED) private readonly marketing?: MarketingAllowed,
+    @Optional() @Inject(MARKETING_STOPS) private readonly stops?: MarketingStops,
   ) {}
 
   async check({ row, now }: AtSendInput): Promise<SendOutcome | null> {
@@ -70,10 +70,12 @@ export class AtSend {
     return this.stopped(row);
   }
 
-  /** An open stop on the phone; an unreadable answer counts as stopped (the port's rule). */
+  /**
+   * An open stop on the phone. An unreadable list throws: the worker leaves the row queued and
+   * tries it next pass, so a short outage never drops a follow-up for good.
+   */
   private async stopped(row: DueMessage): Promise<boolean> {
-    if (!this.marketing) return false;
-    const addresses = [{ channel: 'whatsapp' as const, externalId: row.phone_e164 }];
-    return !(await this.marketing.allowed({ addresses }));
+    if (!this.stops) return false;
+    return (await this.stops.open([row.phone_e164])).length > 0;
   }
 }

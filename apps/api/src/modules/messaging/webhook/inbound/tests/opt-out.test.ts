@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { MarketingStops } from '@/common/marketing';
+import type { MarketingStops } from '@/common/rules/marketing';
 import { InboundOptOut } from '@/modules/messaging/webhook/inbound/webhook.opt-out';
 import type { WebhookRepo } from '@/modules/messaging/webhook/shared/webhook.repo';
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
@@ -91,5 +91,14 @@ describe('a marketing stop by a person who is not a lead', () => {
       sender: { who: lead, phone: PHONE },
     });
     expect(w.stop).not.toHaveBeenCalled();
+  });
+
+  it('a failed stop write never throws (the stored message is kept)', async () => {
+    const w = world();
+    w.stop.mockRejectedValue(new Error('down'));
+    const m = event({ body: 'وقف' });
+    await expect(
+      w.optOut.check({ m, leadId: null, sender: { who: family, phone: PHONE } }),
+    ).resolves.toBeUndefined();
   });
 });

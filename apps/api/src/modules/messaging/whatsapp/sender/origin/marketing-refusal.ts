@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { MARKETING_STOPS, type MarketingStops } from '@/common/marketing';
+import { MARKETING_STOPS, type MarketingStops } from '@/common/rules/marketing';
 import type { DueMessage } from '@/modules/messaging/whatsapp/sender/sender.due';
 import { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';
 import { marketingOriginSchema } from './origin.schemas';

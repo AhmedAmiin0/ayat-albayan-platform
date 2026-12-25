@@ -18,8 +18,13 @@ export class SlowReads {
     return this.slow.waiting(now);
   }
 
-  anyDue(now: Date, lane: Lane): Promise<boolean> {
-    return this.queries.anyDue(now, lane);
+  /**
+   * A row the chat or main pass would send now: due()'s own filters, so a row that can never go
+   * (a template waiting for approval) does not hold the slow lane back for ever.
+   */
+  async anyDue(now: Date, lane: Lane): Promise<boolean> {
+    const keys = (await this.queries.approvedTemplates()).map((t) => t.key);
+    return (await this.queries.due({ keys, now, limit: 1, lane })).length > 0;
   }
 
   async items(now: Date): Promise<PassItem[]> {

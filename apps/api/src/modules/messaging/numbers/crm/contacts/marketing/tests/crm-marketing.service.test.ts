@@ -92,4 +92,16 @@ describe('CrmMarketingService', () => {
     await service.write({ user: sales, id: CONTACT, body: { allowed: true } });
     expect(optOuts.allow).toHaveBeenCalled();
   });
+
+  it('a contact the caller cannot see: 404, nothing read or written', async () => {
+    const { service, optOuts, access } = world('word');
+    vi.mocked(access.assertSees).mockRejectedValue(new Error('contact_not_found'));
+    await expect(
+      service.write({ user: sales, id: CONTACT, body: { allowed: false } }),
+    ).rejects.toThrow('contact_not_found');
+    await expect(service.read(sales, CONTACT)).rejects.toThrow('contact_not_found');
+    expect(optOuts.stop).not.toHaveBeenCalled();
+    expect(optOuts.allow).not.toHaveBeenCalled();
+    expect(optOuts.state).not.toHaveBeenCalled();
+  });
 });

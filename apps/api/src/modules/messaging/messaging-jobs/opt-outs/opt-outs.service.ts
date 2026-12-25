@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { marketingStateOf } from './opt-outs.mapper';
 import { OptOutsRepo } from './opt-outs.repo';
-import type { MarketingStops, OpenStop, OptOutWrite } from '@/common/marketing';
+import type { MarketingStops, OpenStop, OptOutWrite } from '@/common/rules/marketing';
 
 const whatsapp = (ids: readonly string[]) =>
   ids.map((externalId) => ({ channel: 'whatsapp' as const, externalId }));

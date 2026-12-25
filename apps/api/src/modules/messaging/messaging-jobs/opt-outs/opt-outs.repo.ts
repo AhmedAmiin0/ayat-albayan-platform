@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe } from '@/common/db/errors';
 import { readChunked } from '@/common/db/read-all';
-import type { OpenStop, OptOutAddress, OptOutWrite } from '@/common/marketing';
+import type { OpenStop, OptOutAddress, OptOutWrite } from '@/common/rules/marketing';
 
 const OPEN = 'channel, external_id, source, created_at';
 const unique = <T>(items: readonly T[]): T[] => [...new Set(items)];

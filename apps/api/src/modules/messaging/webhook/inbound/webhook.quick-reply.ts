@@ -5,6 +5,7 @@ import { LessonStatusService } from '@/modules/teaching/lessons/status/lesson-st
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
 import { payloadLesson } from './webhook.inbound';
 import { InboundOptOut } from './webhook.opt-out';
+import type { OptOutInput } from './webhook.opt-out.types';
 import { WebhookRepo, type Contact } from '@/modules/messaging/webhook/shared/webhook.repo';
 
 /** Audit trail marker for what the webhook does on a guardian's / lead's behalf. */
@@ -16,7 +17,7 @@ interface ReplyAction {
   lessonId: string | null;
   leadId: string | null;
   /** Who wrote and from which phone: the marketing stop of a person who is not a lead. */
-  sender?: { who: Contact; phone: string };
+  sender?: OptOutInput['sender'];
 }
 
 /** R-MSG-04, R-SCH-03: a reschedule is the admin's job, carried by the push (docs/12 §3.5). */

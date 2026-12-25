@@ -1,6 +1,6 @@
 import { optOutAsked, type OptOutAnswer } from '@ab/shared';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { MARKETING_STOPS, type MarketingStops, type OptOutTarget } from '@/common/marketing';
+import { MARKETING_STOPS, type MarketingStops, type OptOutTarget } from '@/common/rules/marketing';
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
 import { WebhookRepo, type Contact } from '@/modules/messaging/webhook/shared/webhook.repo';
 import type { OptOutInput } from './webhook.opt-out.types';
@@ -48,7 +48,11 @@ export class InboundOptOut {
     target: OptOutTarget;
   }): Promise<void> {
     const source = input.m.replyKey ? ('button' as const) : ('word' as const);
-    await this.stops?.stop({ ids: [input.phone], source, byId: null, target: input.target });
+    const write = { ids: [input.phone], source, byId: null, target: input.target };
+    // Best effort: a failed write must never undo the stored message (InboundService's undo).
+    await this.stops?.stop(write).catch((e: unknown) => {
+      this.log.warn(`marketing stop of ${input.m.waMessageId} not written: ${String(e)}`);
+    });
   }
 
   private async answer(m: InboundEvent, who: Contact): Promise<OptOutAnswer> {

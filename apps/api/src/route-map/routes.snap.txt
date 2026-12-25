@@ -151,7 +151,7 @@ GET /lessons/:id/word-marks access=reports.read guards=- code=- WordMarksControl
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
 GET /lessons/month access=lessons.read guards=- code=- LessonsController.month
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
-GET /me/marketing access=self.portal guards=CrmSectionGuard code=- MeMarketingController.read
+GET /me/marketing access=self.portal guards=- code=- MeMarketingController.read
 GET /me/notifications access=notifications.push guards=- code=- NotificationsController.list
 GET /me/profile access=signed-in guards=- code=- AccountController.profile
 GET /me/web-push/key access=notifications.push guards=- code=- WebPushController.key
@@ -675,7 +675,7 @@ PUT /crm/inbox/availability access=inbox.claim|inbox.assign guards=CrmSectionGua
 PUT /i18n/:locale/:key access=translations.manage guards=- code=204 TranslationsController.save
 PUT /me/avatar access=signed-in guards=- code=- AccountController.setAvatar
 PUT /me/email access=signed-in guards=- code=- AccountController.changeEmail
-PUT /me/marketing access=self.portal guards=CrmSectionGuard code=- MeMarketingController.write
+PUT /me/marketing access=self.portal guards=- code=- MeMarketingController.write
 PUT /me/password access=signed-in guards=- code=204 AccountController.changePassword
 PUT /me/push-tokens access=notifications.push guards=- code=200 MeController.add
 PUT /me/setup access=signed-in guards=- code=204 AccountController.setup

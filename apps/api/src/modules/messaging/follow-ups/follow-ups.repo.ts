@@ -1,7 +1,7 @@
 import { FOLLOW_UP_STATUSES, type FollowUpNote } from '@ab/shared';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { MARKETING_STOPS, type MarketingStops } from '@/common/marketing';
+import { MARKETING_STOPS, type MarketingStops } from '@/common/rules/marketing';
 import { OwnNumbers } from '@/modules/messaging/numbers';
 import type { QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import { approvedTemplates, queueMessages } from '@/modules/messaging/reminders/reminders.repo';

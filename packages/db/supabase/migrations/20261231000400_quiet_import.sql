@@ -32,6 +32,7 @@ create or replace function public.quiet_import() returns boolean
   select coalesce(pg_catalog.current_setting('app.quiet_import', true) = 'on', false)
 $$;
 revoke all on function public.quiet_import() from public, anon, authenticated;
+grant execute on function public.quiet_import() to service_role;
 
 create or replace function public.crm_contacts_tell(p_kind text, p_payload jsonb, p_id uuid)
 returns void
@@ -96,11 +97,6 @@ begin
   end;
   return null;
 end $$;
-
-create or replace function public.crm_inbox_status_follow() … with migration
---     20261227000110_inbox_status.sql's body, verbatim.
-
-set local lock_timeout = '5s';
 
 create or replace function public.crm_inbox_status_follow() returns trigger
   language plpgsql security definer set search_path = '' as $$

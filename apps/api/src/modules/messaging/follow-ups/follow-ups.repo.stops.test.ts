@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { MarketingStops } from '@/common/marketing';
+import type { MarketingStops } from '@/common/rules/marketing';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { sampleLead } from './follow-ups.fakes';
 import { FollowUpsRepo } from './follow-ups.repo';

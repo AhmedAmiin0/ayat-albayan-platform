@@ -74,6 +74,20 @@ test.describe('message_opt_outs (20261231000100)', () => {
     });
   });
 
+  test('deleting a lead that stopped itself ends that stop, not a family one', async () => {
+    await rolledBack(async (tx) => {
+      const id = await newLead(tx, PHONE);
+      await pause(tx, id, 'lead');
+      await tx`delete from public.leads where id = ${id}`;
+      expect(await openStops(tx, PHONE)).toEqual([]);
+      const other = await newLead(tx, OTHER);
+      await pause(tx, other, 'lead');
+      await tx`update public.message_opt_outs set source = 'family' where external_id = ${OTHER}`;
+      await tx`delete from public.leads where id = ${other}`;
+      expect(await openStops(tx, OTHER)).toEqual([{ source: 'family' }]);
+    });
+  });
+
   test('a whatsapp address must be E.164 and one open stop per address', async () => {
     await rolledBack(async (tx) => {
       const bad = tx.savepoint(

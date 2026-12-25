@@ -1,15 +1,14 @@
-import type { MarketingState } from '@ab/shared';
+import { optOutSourceSchema, type MarketingState } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { z } from 'zod';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { httpError } from '@/common/http/errors';
 import { CrmContactsAccess } from '@/modules/messaging/numbers/crm/contacts/access';
-import { MARKETING_STOPS, type MarketingStops, type OpenStop } from '@/common/marketing';
+import { MARKETING_STOPS, type MarketingStops, type OpenStop } from '@/common/rules/marketing';
 import { MarketingPeopleRepo } from './marketing-people.repo';
 import type { CrmMarketingWrite } from './marketing-routes.types';
 
 /** Sources where the person stopped by themselves; staff undo them only with a note why. */
-const selfSourceSchema = z.enum(['button', 'word', 'family', 'meta', 'import']);
+const selfSourceSchema = optOutSourceSchema.exclude(['staff']);
 const stoppedByThemselves = (open: readonly OpenStop[]): boolean =>
   open.some((row) => selfSourceSchema.safeParse(row.source).success);
 

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { overlayNumbers } from '@/common/configuration/integrations/numbers-overlay';
 import { wakeOn } from '@/common/jobs';
-import { MARKETING_ALLOWED, type MarketingAllowed } from '@/common/marketing';
+import { MARKETING_ALLOWED, type MarketingAllowed } from '@/common/rules/marketing';
 import { lineEnvs, loadEnv } from '@/config/env/env';
 import { promisesOnce } from '@/modules/messaging/whatsapp/drivers/driver-caps';
 import { SenderRepo } from '@/modules/messaging/whatsapp/sender/sender.repo';

@@ -5,8 +5,9 @@
 --   * origin_kind / origin_id: the owner the sender asks right before such a row goes; a row
 --     without an origin asks nobody.
 --   * Two partial indexes: the rows of one origin; the slow lane's due read.
---   * Checks added not valid (no scan under the lock), then validated (a share update exclusive
---     lock only: writes go on).
+--   * Checks added not valid, then validated. All of it runs in the migration's one transaction,
+--     so the add column lock is held to the end: at today's size (tens of thousands of rows) the
+--     scans and index builds take well under a second; lock_timeout keeps it from queueing.
 -- No row is changed; RLS on messages is untouched. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback and the rollback of 20261231000300):

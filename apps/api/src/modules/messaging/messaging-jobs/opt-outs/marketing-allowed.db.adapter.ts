@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OptOutsRepo } from './opt-outs.repo';
-import type { MarketingAllowed, OptOutAddress } from '@/common/marketing';
+import type { MarketingAllowed, OptOutAddress } from '@/common/rules/marketing';
 
 /** MarketingAllowed over message_opt_outs. A failed read refuses: a stop is never overlooked. */
 @Injectable()

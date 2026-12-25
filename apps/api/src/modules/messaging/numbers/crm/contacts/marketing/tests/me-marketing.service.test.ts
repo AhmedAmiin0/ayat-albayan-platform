@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { answerOf } from '@/common/db/testing/db-answer';
-import type { MarketingStops } from '@/common/marketing';
+import type { MarketingStops } from '@/common/rules/marketing';
 import { MeMarketingService } from '@/modules/messaging/numbers/crm/contacts/marketing/me-marketing.service';
 import type { MarketingPeopleRepo } from '@/modules/messaging/numbers/crm/contacts/marketing/marketing-people.repo';
 

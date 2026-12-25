@@ -1,5 +1,5 @@
 import { optOutSourceSchema, type MarketingState } from '@ab/shared';
-import type { OpenStop } from '@/common/marketing';
+import type { OpenStop } from '@/common/rules/marketing';
 
 const ALLOWED: MarketingState = { allowed: true, since: null, source: null };
 

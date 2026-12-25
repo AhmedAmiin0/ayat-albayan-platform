@@ -2,11 +2,16 @@ import { meMarketingRoutes as routes, type MarketingState } from '@ab/shared';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { CrmContactsController } from '@/modules/messaging/numbers/crm/contacts/access';
+import { Controller } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
 import { MeMarketingService } from './me-marketing.service';
 
-/** The signed-in guardian's own marketing stop; 404 while contacts are off. */
-@CrmContactsController()
+/**
+ * The signed-in guardian's own marketing stop. Not behind a CRM switch: the stop list applies to
+ * every marketing send, switches on or off.
+ */
+@ApiBearerAuth()
+@Controller()
 export class MeMarketingController {
   constructor(private readonly marketing: MeMarketingService) {}
 

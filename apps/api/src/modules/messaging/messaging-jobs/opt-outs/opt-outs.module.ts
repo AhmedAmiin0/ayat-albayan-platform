@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { DbMarketingAllowed } from './marketing-allowed.db.adapter';
-import { MARKETING_ALLOWED, MARKETING_STOPS } from '@/common/marketing';
+import { MARKETING_ALLOWED, MARKETING_STOPS } from '@/common/rules/marketing';
 import { OptOutsRepo } from './opt-outs.repo';
 import { OptOutsService } from './opt-outs.service';
 

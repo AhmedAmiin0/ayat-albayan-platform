@@ -1,6 +1,9 @@
 import { TEACHER_LESSON_KEYS } from '@ab/shared';
 import { z } from 'zod';
 import { AUTOMATIC_KEYS } from '@/modules/messaging/whatsapp/sender/send-stale';
+import type { AutoRow } from './automatic.types';
+
+export { AUTOMATIC_KEYS };
 
 const AUTOMATIC: ReadonlySet<string> = new Set(AUTOMATIC_KEYS);
 
@@ -9,13 +12,6 @@ export const AUTO_OFF = {
   code: 'auto_off',
   text: 'automatic messages are off in settings',
 } as const;
-
-interface AutoRow {
-  template_key: string | null;
-  created_by: string | null;
-  dedup_key?: string | null;
-  origin_kind?: string | null;
-}
 
 /** Job origins that act on their own (an automation, an answer); a broadcast is sent by staff. */
 const heldOriginSchema = z.enum(['automation', 'answer']);
@@ -32,8 +28,9 @@ const remindsTeacher = (row: AutoRow): boolean =>
 /**
  * A job-made row of an automatic kind, held (failed 'auto_off') while
  * settings.auto_messages_enabled is OFF. created_by tells them apart: the jobs leave it null; an
- * admin's inbox send of the same template carries the admin (ThreadSendService) and goes. Booking confirmations and report_ready
- * are never automatic here; rows an automation or an answer wrote always are.
+ * admin's inbox send of the same template carries the admin (ThreadSendService) and goes.
+ * Booking confirmations and report_ready are never automatic here; rows an automation or an
+ * answer wrote always are.
  */
 export function isAutomatic(row: AutoRow): boolean {
   const automatic = AUTOMATIC.has(row.template_key ?? '') || remindsTeacher(row) || heldOrigin(row);

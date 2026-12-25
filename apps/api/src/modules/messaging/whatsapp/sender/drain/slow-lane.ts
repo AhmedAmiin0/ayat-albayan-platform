@@ -1,6 +1,7 @@
 import { Ticker } from '@/common/jobs';
 import type { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
 import type { MessageWorker } from '@/modules/messaging/whatsapp/sender/message.worker';
+import type { SendOutcome } from '@/modules/messaging/whatsapp/sender/message.job';
 import { emptySummary, type SendSummary } from '@/modules/messaging/whatsapp/sender/pass';
 import { SENDER_FIRST_RUN_MS } from '@/modules/messaging/whatsapp/sender/sender-timing';
 import { CLOSED, switchesOf, type PassItem } from './drain-lanes';
@@ -18,7 +19,7 @@ interface SlowDeps {
   locks: LaneLocks;
   /** One indexed read: is any slow row due? */
   waiting: (now: Date) => Promise<boolean>;
-  /** Is any chat or main row of this lane due now (slow rows aside)? */
+  /** Is any chat or main row of this lane due and sendable now (as due() reads them)? */
   anyDue: (now: Date, lane: Lane) => Promise<boolean>;
   /** The due slow rows (SLOW_BATCH) with their template, route and lock key. */
   items: (now: Date) => Promise<PassItem[]>;
@@ -59,13 +60,20 @@ export class SlowLane {
   }
 
   private async one(item: PassItem, summary: SendSummary): Promise<Step> {
-    const gate = this.ticker.stopping ? CLOSED : await switchesOf(this.deps.gate);
-    if (!gate.open) return 'closed';
-    if (await this.deps.anyDue(new Date(), laneOfRow(item.job.row))) return 'closed';
-    const job = { ...item.job, now: new Date(), autoOn: gate.automaticOn };
-    const send = () => this.deps.worker.process(job);
-    const outcome = await this.deps.locks.run(item.pause ?? '', send);
+    const outcome = await this.deps.locks.run(item.pause ?? '', () => this.send(item));
+    if (outcome === null) return 'closed';
     summary[outcome] += 1;
     return outcome === 'paused' ? 'closed' : 'next';
+  }
+
+  /**
+   * Under the number's lock: the switches, the other lanes and «now» are read after any wait for
+   * it, so a reminder that fell due meanwhile still goes first. null = the pass ends here.
+   */
+  private async send(item: PassItem): Promise<SendOutcome | null> {
+    const gate = this.ticker.stopping ? CLOSED : await switchesOf(this.deps.gate);
+    if (!gate.open) return null;
+    if (await this.deps.anyDue(new Date(), laneOfRow(item.job.row))) return null;
+    return this.deps.worker.process({ ...item.job, now: new Date(), autoOn: gate.automaticOn });
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { MarketingStops } from '@/common/marketing';
+import type { MarketingStops } from '@/common/rules/marketing';
 import { MarketingRefusal } from '@/modules/messaging/whatsapp/sender/origin/marketing-refusal';
 import { dueMessage } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { WaError } from '@/modules/messaging/whatsapp/whatsapp.types';

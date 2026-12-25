@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows } from '@/common/db/errors';
+import type { GuardianPhones } from './marketing-routes.types';
 
 /** A person holds a handful of numbers; a read never asks for more. */
 const MAX_PHONES = 50;
@@ -24,7 +25,7 @@ export class MarketingPeopleRepo {
   }
 
   /** The guardian of this login and its own phones (not a student's own number); null: none. */
-  async guardianOf(profileId: string): Promise<{ id: string; phones: string[] } | null> {
+  async guardianOf(profileId: string): Promise<GuardianPhones | null> {
     const found = maybe(
       await this.db
         .from('guardians')
