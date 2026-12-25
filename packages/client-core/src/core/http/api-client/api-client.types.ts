@@ -39,6 +39,8 @@ export interface ApiClientOptions {
   accessToken: () => Promise<string | null>;
   /** `web/<build>` or `mobile/<build>`. */
   clientTag: () => string;
+  /** What this app can do that others cannot, on every request (`x-ab-engines`). Default: none. */
+  headers?: Readonly<Record<string, string>>;
   /** The transport; mobile wraps fetch to report reachability. Default: global fetch. */
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
   /** Sent on every request; 'include' keeps a cookie the API sets on another origin. */

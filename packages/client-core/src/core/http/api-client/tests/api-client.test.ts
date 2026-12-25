@@ -52,6 +52,19 @@ describe('createApiClient', () => {
     expect(headers.get('X-AB-Client')).toBe('mobile/1');
   });
 
+  it('sends what its app says of itself, and only then', async () => {
+    fetchMock.mockImplementation(async () => new Response('{}', { status: 200 }));
+    const headersOf = () => Object.fromEntries(new Headers(lastCall()[1].headers));
+    await createApiClient(opts()).request({ path: '/x' });
+    expect(Object.keys(headersOf()).toSorted()).toEqual([
+      'authorization',
+      'x-ab-client',
+      'x-ab-upload',
+    ]);
+    await createApiClient(opts({ headers: { 'x-ab-extra': 'one' } })).request({ path: '/x' });
+    expect(headersOf()).toMatchObject({ 'x-ab-extra': 'one', 'x-ab-client': 'web/dev' });
+  });
+
   it('reads the base URL on every call', async () => {
     fetchMock.mockImplementation(async () => new Response('{}', { status: 200 }));
     let base = 'http://a';

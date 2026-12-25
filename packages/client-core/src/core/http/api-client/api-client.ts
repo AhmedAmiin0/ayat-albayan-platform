@@ -19,13 +19,20 @@ import { requestInit } from './request-init';
 
 const ignore = (): void => undefined;
 
-/** The API's answer once it is 2xx; anything else throws ApiError with the parsed error body. */
-async function respond(opts: ApiClientOptions, path: string, init: RequestInit): Promise<Response> {
-  const token = await opts.accessToken();
+/** The request's own headers, this client's on top. */
+function headersOf(opts: ApiClientOptions, init: RequestInit): Headers {
   const headers = new Headers(init.headers);
+  Object.entries(opts.headers ?? {}).forEach(([name, value]) => headers.set(name, value));
   headers.set(CLIENT_HEADER, opts.clientTag());
   // This build fills a MinIO slot (signed-upload.ts): the API may sign one (docs/45 §4 step 9).
   headers.set(UPLOAD_CAPABILITY_HEADER, UPLOAD_SLOT_V2);
+  return headers;
+}
+
+/** The API's answer once it is 2xx; anything else throws ApiError with the parsed error body. */
+async function respond(opts: ApiClientOptions, path: string, init: RequestInit): Promise<Response> {
+  const token = await opts.accessToken();
+  const headers = headersOf(opts, init);
   if (token) headers.set('Authorization', `Bearer ${token}`);
   const send = opts.fetch ?? fetch;
   const credentials = opts.credentials ? { credentials: opts.credentials } : {};
