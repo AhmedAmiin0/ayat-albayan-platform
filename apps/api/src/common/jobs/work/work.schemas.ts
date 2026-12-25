@@ -70,14 +70,17 @@ export type WorkHealth = z.infer<typeof workHealth>;
 
 const kindList = z.string().transform((s) => s.split(/[\s,]+/).filter(Boolean));
 
-/** Its own text: zod's would show the value, and the value holds a password. */
-const queueUrl = z.url({ protocol: /^rediss?$/, error: 'must be redis:// or rediss://' });
+/** The store of the `bullmq` delivery. A password with / # or ? ends the address too early. */
+export const queueStoreUrl = z.url({ protocol: /^rediss?$/ });
 
 export const WORK_SHAPE = {
   /** What hands the rows of work_items to their takers; unset = straight from the table. */
   WORK_DELIVERY: z.preprocess(blankIsUnset, workDeliveryName.default('table')),
-  /** The store of `bullmq`, with its password. Never REDIS_URL: that one forgets on purpose. */
-  WORK_QUEUE_URL: z.preprocess(blankIsUnset, queueUrl.optional()),
+  /**
+   * The store of `bullmq`, with its password. Never REDIS_URL: that one forgets on purpose. Read as
+   * an address only by that delivery: a wrong one must not stop the processes that never use it.
+   */
+  WORK_QUEUE_URL: z.preprocess(blankIsUnset, z.string().optional()),
   /** Kinds nobody takes: their rows wait. While report.paper is off the old timer prints. */
   WORK_OFF: z.preprocess(blankIsUnset, kindList.default([])),
 };

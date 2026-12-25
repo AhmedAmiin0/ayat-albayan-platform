@@ -23,6 +23,8 @@ export interface TicketLane {
    * Rejects within seconds when the store does not answer.
    */
   offer(tickets: readonly Ticket[], atOnce: number): Promise<void>;
+  /** true: this process takes no further ticket until it hears false; what it has in hand goes on. */
+  hold(is: boolean): void;
   /** Takes no further ticket; resolves when the turns in hand are over. */
   close(): Promise<void>;
 }

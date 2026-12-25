@@ -18,6 +18,13 @@ const PER_COPY: Record<string, string> = {
   'modules/people/presence/last-seen.service.ts': 'flushes this copy’s own queued last-seen users',
 };
 
+/** A taker runs work, so its stop waits for what is in hand, for a bounded time. */
+const PER_TAKER: Record<string, string> = {
+  ...PER_COPY,
+  'common/jobs/shutdown/stop-within.ts': 'the most a stop may take',
+  'common/jobs/work/table/table-lane.ts': 'what the item in hand may still take',
+};
+
 /** Jobs that start no timer in a test boot, and why (every other registered job must). */
 const NO_TIMERS = new Map([
   ['config-reload', 'its kick is all it does'],
@@ -65,6 +72,7 @@ describe('process roles on the real AppModule (docs/09)', () => {
     const probe = await bootIn('taker', 25);
     expect([...probe.jobTimers.keys()]).toEqual(['work']);
     expect(probe.tickers).toEqual(['work']);
+    expect([...probe.otherTimers].filter((file) => !(file in PER_TAKER))).toEqual([]);
     expect(probe.released).toBe(0);
   }, 60_000);
 

@@ -1,0 +1,72 @@
+import { randomUUID } from 'node:crypto';
+import { Queue } from 'bullmq';
+import Redis from 'ioredis';
+import { onTestFinished, describe, expect, it, vi } from 'vitest';
+import { BullmqTicketStore } from '@/common/jobs/work/bullmq/store';
+import { storeUrl } from '@/common/jobs/work/testing/bullmq-harness';
+import { gate } from '@/common/jobs/work/testing/probe.work';
+
+const url = storeUrl();
+const ticket = (item: number) => ({ id: `w-${String(item)}-0`, data: { item }, rank: 1 });
+
+/** One process on a queue of its own, and a second pair of eyes on it. */
+async function world(onTicket: () => Promise<void>) {
+  const prefix = `test:${randomUUID()}`;
+  const connection = new Redis(url, { maxRetriesPerRequest: null });
+  const queue = new Queue('paper', { connection, prefix });
+  const store = new BullmqTicketStore({ url, prefix });
+  const lane = store.open({ lane: 'paper', atOnce: 1, onTicket });
+  onTestFinished(async () => {
+    await lane.close();
+    await store.close();
+    await queue.obliterate({ force: true });
+    await queue.close();
+    connection.disconnect();
+  });
+  await vi.waitFor(async () => expect(await queue.getWorkersCount()).toBe(1));
+  const waiting = () => queue.getJobCountByTypes('wait', 'prioritized');
+  return { lane, waiting, inHand: () => queue.getActiveCount() };
+}
+
+describe('BullmqTicketLane on a real store', () => {
+  it.each([false, true])(
+    'closing waits for the ticket in hand and tells the store it is over, on hold: %s',
+    async (held) => {
+      const { opened, open } = gate();
+      const onTicket = vi.fn(() => opened);
+      const { lane, inHand } = await world(onTicket);
+      await lane.offer([ticket(1)], 1);
+      await vi.waitFor(() => expect(onTicket).toHaveBeenCalled());
+      lane.hold(held);
+      expect(await inHand()).toBe(1);
+      const closing = lane.close();
+      open();
+      await closing;
+      expect(await inHand()).toBe(0);
+    },
+  );
+
+  it('on hold it leaves a ticket where it is, and takes it when it may go on', async () => {
+    const onTicket = vi.fn(() => Promise.resolve());
+    const { lane, waiting } = await world(onTicket);
+    await lane.offer([ticket(1)], 1);
+    await vi.waitFor(() => expect(onTicket).toHaveBeenCalledTimes(1));
+    onTicket.mockImplementationOnce(() => (lane.hold(true), Promise.resolve()));
+    await lane.offer([ticket(2), ticket(3)], 1);
+    await vi.waitFor(() => expect(onTicket).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(await waiting()).toBe(1);
+    lane.hold(false);
+    await vi.waitFor(() => expect(onTicket).toHaveBeenCalledTimes(3));
+  });
+
+  it('a ticket whose turn broke is gone: the row says when it is tried again', async () => {
+    const onTicket = vi.fn(() => Promise.reject(new Error('db away')));
+    const { lane, waiting, inHand } = await world(onTicket);
+    await lane.offer([ticket(1)], 1);
+    await vi.waitFor(async () => {
+      expect(onTicket).toHaveBeenCalledTimes(1);
+      expect((await waiting()) + (await inHand())).toBe(0);
+    });
+  });
+});

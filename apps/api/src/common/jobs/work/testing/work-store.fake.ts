@@ -50,6 +50,8 @@ export class FakeWorkStore implements WorkStore {
   readonly rows: FakeRow[] = [];
   /** Every claim, so a test can see that a delivery asked for nothing. */
   claims = 0;
+  /** The items that claims named: what a ticket brought. */
+  readonly named: number[] = [];
 
   constructor(private readonly now: () => number) {}
 
@@ -59,6 +61,7 @@ export class FakeWorkStore implements WorkStore {
 
   claim(c: WorkClaim): Promise<WorkItem[]> {
     this.claims += 1;
+    if (c.item !== undefined) this.named.push(c.item);
     const now = this.now();
     const held = this.rows.filter((r) => c.kinds.includes(r.kind) && this.held(r)).length;
     const due = this.takeables(c.kinds)

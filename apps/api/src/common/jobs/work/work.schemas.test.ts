@@ -21,8 +21,16 @@ describe('deliveryFor', () => {
     await expect(delivery.stop(1_000)).resolves.toBe('stopped');
   });
 
-  it('bullmq without the address of its store stops the start, and says what is missing', () => {
-    expect(() => deliveryFor('bullmq', deps)).toThrow('WORK_DELIVERY=bullmq needs WORK_QUEUE_URL');
+  it.each([
+    undefined,
+    'https://:secret@ayat-queue',
+    ':secret@ayat-queue:6379',
+    'redis://:sec/ret@ayat-queue:6379',
+    'redis://:sec#ret@ayat-queue:6379',
+  ])('bullmq stops the start at %s, says what it needs and never shows a password', (queueUrl) => {
+    const start = () => deliveryFor('bullmq', { ...deps, queueUrl });
+    expect(start).toThrow(/^WORK_DELIVERY=bullmq needs WORK_QUEUE_URL.*letters and digits/);
+    expect(start).not.toThrow(/sec|ret/);
   });
 });
 
@@ -43,19 +51,12 @@ describe('WORK_DELIVERY and WORK_OFF', () => {
     expect(env.safeParse({ WORK_DELIVERY: 'kafka' }).success).toBe(false);
   });
 
-  it('the address the server builds without a password does not stop a process', () => {
-    const url = 'redis://:@ayat-queue:6379';
-    expect(env.parse({ WORK_QUEUE_URL: url }).WORK_QUEUE_URL).toBe(url);
-  });
+  it.each(['redis://:@ayat-queue:6379', 'redis://:sec/ret@ayat-queue:6379'])(
+    'the address %s stops nobody while the table delivers',
+    (url) => expect(env.parse({ WORK_QUEUE_URL: url }).WORK_QUEUE_URL).toBe(url),
+  );
 
-  it('the address of the queue store is redis:// or rediss://, and an error never shows it', () => {
-    const url = 'redis://:secret@ayat-queue:6379';
-    expect(env.parse({ WORK_QUEUE_URL: url }).WORK_QUEUE_URL).toBe(url);
+  it('a blank address is none', () => {
     expect(env.parse({ WORK_QUEUE_URL: ' ' }).WORK_QUEUE_URL).toBeUndefined();
-    for (const wrong of ['https://:secret@ayat-queue', ':secret@ayat-queue:6379']) {
-      const { error } = env.safeParse({ WORK_QUEUE_URL: wrong });
-      expect(error?.message).toMatch(/WORK_QUEUE_URL/);
-      expect(error?.message).not.toMatch(/secret/);
-    }
   });
 });

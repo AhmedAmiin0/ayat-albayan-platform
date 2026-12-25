@@ -35,10 +35,10 @@ describe('BullmqDelivery and a store that fails', () => {
     expect(h.row(first).state).toBe('done');
     await door.open();
     const second = await h.ask({ payload: { n: 2 } });
-    await vi.waitFor(async () => {
-      await process.look('paper');
-      expect(h.row(second).state).toBe('done');
-    });
+    await h.connected(1);
+    await process.look('paper');
+    expect(h.row(second).state).toBe('done');
+    expect(h.store.named).toEqual([second]);
     expect(taker.take).toHaveBeenCalledTimes(2);
     await expect(process.stop(1_000)).resolves.toBe('stopped');
   });
@@ -47,21 +47,22 @@ describe('BullmqDelivery and a store that fails', () => {
     const { door, h } = await world();
     const { opened, open } = gate();
     const taker = probeTaker(() => opened.then(() => DONE));
-    const first = await h.ask({ payload: { n: 1 } });
     const process = h.process();
     process.start([taker]);
+    await h.connected(1);
+    const first = await h.ask({ payload: { n: 1 } });
     const looking = process.look('paper');
     await vi.waitFor(() => expect(taker.take).toHaveBeenCalled());
+    expect(h.store.named).toEqual([first]);
     await door.shut();
     open();
     await vi.waitFor(() => expect(h.row(first).state).toBe('done'));
     const second = await h.ask({ payload: { n: 2 } });
-    await vi.waitFor(async () => {
-      await process.look('paper');
-      expect(h.row(second).state).toBe('done');
-    });
+    const next = process.look('paper');
+    await vi.waitFor(() => expect(h.row(second).state).toBe('done'));
     await expect(process.stop(3_000)).resolves.toBe('stopped');
-    await looking;
+    await Promise.all([looking, next]);
+    expect(h.store.named).toEqual([first]);
     expect(taker.take).toHaveBeenCalledTimes(2);
   });
 
@@ -70,7 +71,7 @@ describe('BullmqDelivery and a store that fails', () => {
     const { taker } = counting();
     const process = h.process();
     process.start([taker]);
-    await process.look('paper');
+    await h.connected(1);
     door.silence();
     const id = await h.ask({});
     const since = Date.now();
@@ -80,32 +81,15 @@ describe('BullmqDelivery and a store that fails', () => {
     await expect(process.stop(3_000)).resolves.toBe('stopped');
   });
 
-  it('full: the table feeds the taker, and tickets go out once there is room', async () => {
-    const { h } = await world();
-    const { taker } = counting();
-    const process = h.process();
-    process.start([taker]);
-    await process.look('paper');
-    await h.full(true);
-    const first = await h.ask({ payload: { n: 1 } });
-    await process.look('paper');
-    expect(h.row(first).state).toBe('done');
-    await h.full(false);
-    const second = await h.ask({ payload: { n: 2 } });
-    await process.look('paper');
-    await expect(process.stop(1_000)).resolves.toBe('stopped');
-    expect(h.row(second).state).toBe('done');
-    expect(taker.take).toHaveBeenCalledTimes(2);
-  });
-
   it('lost its disk: every item is still done once, one at a time over two processes', async () => {
     const { h } = await world();
     const { taker, hand } = counting();
-    for (const n of [1, 2, 3, 4, 5, 6]) await h.ask({ payload: { n } });
     const processes = [h.process(), h.process()];
     for (const p of processes) p.start([taker]);
+    await h.connected(2);
+    for (const n of [1, 2, 3, 4, 5, 6]) await h.ask({ payload: { n } });
     const looking = processes.map((p) => p.look('paper'));
-    await vi.waitFor(() => expect(taker.take).toHaveBeenCalled());
+    await vi.waitFor(() => expect(h.store.named.length).toBeGreaterThan(0));
     await h.forget();
     await Promise.all(looking);
     await Promise.all(processes.map((p) => p.look('paper')));

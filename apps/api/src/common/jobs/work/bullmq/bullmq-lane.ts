@@ -25,7 +25,7 @@ export class BullmqLane {
     this.turns = new LaneTurns(opts);
     const run = () => this.round();
     this.ticker = new Ticker({ name: `WorkJob:${lane}`, ...TIMING, run });
-    const onTicket = async (data: unknown) => void (await this.turns.take(itemOf(data)));
+    const onTicket = (data: unknown) => this.work(data);
     this.tickets = tickets.open({ lane, atOnce: AT_ONCE[lane], onTicket });
   }
 
@@ -46,15 +46,23 @@ export class BullmqLane {
   }
 
   private async round(): Promise<void> {
+    const rests = this.turns.resting;
+    this.tickets.hold(rests);
     const due = await this.due();
-    if (due.length === 0) return this.turns.emptied();
-    if (await this.offered(due)) return;
+    if (rests || due.length === 0) await this.turns.emptied();
+    if (due.length === 0 || (await this.offered(due))) return;
     if (await this.turns.take()) void this.ticker.kick();
   }
 
+  /** What refused this item refuses the next one here too: its ticket is left to other processes. */
+  private async work(data: unknown): Promise<void> {
+    await this.turns.take(itemOf(data));
+    if (this.turns.resting) this.tickets.hold(true);
+  }
+
+  /** Asked while this process rests, too: another one may be well. */
   private due(): Promise<WorkDue[]> {
-    const quiet = !this.opts.fills || this.turns.resting;
-    if (quiet) return Promise.resolve([]);
+    if (!this.opts.fills) return Promise.resolve([]);
     return this.opts.store.due({ kinds: this.turns.kinds, limit: WINDOW });
   }
 

@@ -5,8 +5,17 @@ import {
   type TranslationKeysPage,
   type TranslationKeysQuery,
 } from '@ab/i18n';
-import { BadRequestException, Injectable, Logger, NotFoundException, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+  type OnApplicationBootstrap,
+  type OnModuleDestroy,
+} from '@nestjs/common';
 import { createHash } from 'node:crypto';
+import { SharedCache } from '@/common/infra/cache/shared-cache';
 import { ar } from '@/common/infra/i18n/server-text';
 import { kickConfigReload } from '@/config/role/worker-kick';
 import { DEFAULTS, listKeys, overrideProblem, type OverrideMaps } from './translations.catalog';
@@ -49,7 +58,12 @@ export class TranslationsService implements OnApplicationBootstrap, OnModuleDest
   private maps: OverrideMaps = { ar: {}, en: {} };
   private etags: Record<Locale, string> = { ar: etagOf({}), en: etagOf({}) };
 
-  constructor(private readonly queries: TranslationsRepo) {}
+  constructor(
+    private readonly queries: TranslationsRepo,
+    @Optional() private readonly shared?: SharedCache,
+  ) {
+    shared?.on('translations', () => void this.refresh());
+  }
 
   onApplicationBootstrap(): void {
     const tick = () => void this.refresh();
@@ -97,10 +111,14 @@ export class TranslationsService implements OnApplicationBootstrap, OnModuleDest
     await this.reload();
   }
 
-  /** After a save or restore: here, then the worker and the other API copies (kickConfigReload). */
+  /**
+   * After a save or restore: here, then the worker and the other API copies (kickConfigReload). The
+   * announcement also reaches a process that no kick knows: a taker that prints reports.
+   */
   private async reload(): Promise<void> {
     await this.refresh();
     kickConfigReload();
+    void this.shared?.invalidate({ topic: 'translations' });
   }
 
   private apply(maps: Record<Locale, FlatStrings>): void {

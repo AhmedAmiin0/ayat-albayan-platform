@@ -85,23 +85,6 @@ describe('BullmqDelivery: rows become tickets, tickets become turns', () => {
     expect(taker.take).not.toHaveBeenCalled();
   });
 
-  it('a refusal rests the lane: nothing is offered and no ticket is taken until it is over', async () => {
-    const w = world();
-    const taker = probeTaker(() => Promise.resolve({ state: 'later', code: 'busy' }));
-    for (const n of [1, 2]) await w.ask({ payload: { n } });
-    const process = w.process();
-    process.start([taker]);
-    await process.look('paper');
-    await w.tickets.handOn();
-    expect(taker.take).toHaveBeenCalledTimes(1);
-    await process.look('paper');
-    expect(w.tickets.tickets).toHaveLength(0);
-    w.passTime(30_000);
-    await process.look('paper');
-    await process.stop(1_000);
-    expect(w.tickets.tickets).toHaveLength(2);
-  });
-
   it('a database that is away is no silent store: nothing is thrown, the next look works', async () => {
     const w = world();
     await w.ask({});

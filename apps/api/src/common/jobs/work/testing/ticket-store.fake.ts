@@ -13,12 +13,14 @@ export class FakeTicketStore implements TicketStore {
   readonly tickets: Ticket[] = [];
   readonly limits: number[] = [];
   lanes: TicketLaneOptions[] = [];
+  private readonly held = new Set<TicketLaneOptions>();
   private inHand: Promise<void> | undefined;
 
   open(options: TicketLaneOptions): TicketLane {
     this.lanes.push(options);
     return {
       offer: (tickets, atOnce) => this.offer(tickets, atOnce),
+      hold: (is) => void (is ? this.held.add(options) : this.held.delete(options)),
       close: async () => {
         this.lanes = this.lanes.filter((lane) => lane !== options);
         await this.inHand;
@@ -26,17 +28,23 @@ export class FakeTicketStore implements TicketStore {
     };
   }
 
-  /** Hands every ticket to the last lane that opened, one after the other. */
+  /** Hands the tickets on, one after the other; those that no lane takes stay. */
   async handOn(): Promise<void> {
-    const lane = this.lanes.at(-1);
-    for (const ticket of this.tickets.splice(0)) {
-      this.inHand = lane?.onTicket(ticket.data);
+    let lane = this.taking();
+    while (lane && this.tickets.length > 0) {
+      this.inHand = lane.onTicket(this.tickets.shift()?.data);
       await this.inHand;
+      lane = this.taking();
     }
   }
 
   close(): Promise<void> {
     return Promise.resolve();
+  }
+
+  /** The last lane that opened and is not on hold. */
+  private taking(): TicketLaneOptions | undefined {
+    return this.lanes.findLast((lane) => !this.held.has(lane));
   }
 
   private offer(tickets: readonly Ticket[], atOnce: number): Promise<void> {

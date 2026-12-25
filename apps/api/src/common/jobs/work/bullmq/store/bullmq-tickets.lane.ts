@@ -8,6 +8,7 @@ import type {
   TicketLaneOptions,
 } from '@/common/jobs/work/bullmq/ticket-store.port';
 import { STORE_LIMIT_MS } from './queue-store.connect';
+import { ToldOnce } from './told-once';
 
 /** A new main version of the library gets a new prefix and an empty store: nothing is converted. */
 const PREFIX = 'ab:work:6';
@@ -38,7 +39,8 @@ async function answer<T>(work: Promise<T>): Promise<T> {
  * it never repeats one by itself (tries belong to the row), and a ticket is gone once it was read.
  */
 export class BullmqTicketLane implements TicketLane {
-  private readonly log = new Logger('WorkTickets');
+  private readonly offers = new ToldOnce(new Logger('WorkTickets'));
+  private readonly takes = new ToldOnce(new Logger('WorkTickets'));
   private readonly queue: Queue;
   private readonly worker: Worker;
   private readonly inHand = new Set<Promise<void>>();
@@ -49,7 +51,8 @@ export class BullmqTicketLane implements TicketLane {
     private readonly connections: Connections,
   ) {
     const { offers, takes, prefix = PREFIX } = connections;
-    this.queue = new Queue(lane.lane, { connection: offers, prefix });
+    // Its check of the store's version is made once: one late answer would end every later offer.
+    this.queue = new Queue(lane.lane, { connection: offers, prefix, skipVersionCheck: true });
     this.worker = new Worker(lane.lane, (job) => this.work(job.data), {
       connection: takes,
       prefix,
@@ -57,17 +60,32 @@ export class BullmqTicketLane implements TicketLane {
       maxStalledCount: 0,
     });
     this.queue.on('error', noop);
-    this.worker.on('error', (error) => this.tell(error));
-    this.worker.on('failed', (_job, error) => this.tell(error));
+    this.worker.on('completed', () => this.takes.over());
+    this.worker.on('error', (error) => this.troubled(error));
+    this.worker.on('failed', (_job, error) => this.troubled(error));
   }
 
   async offer(tickets: readonly Ticket[], atOnce: number): Promise<void> {
     if (this.connections.offers.status !== 'ready') throw new Error('the queue store is away');
-    await answer(this.write(tickets, atOnce));
+    try {
+      await answer(this.write(tickets, atOnce));
+    } catch (error) {
+      this.offers.warn(`no ticket offered, work goes on from the table: ${String(error)}`);
+      throw error;
+    }
+    this.offers.over();
+  }
+
+  hold(is: boolean): void {
+    if (this.closing) return;
+    const told = is ? this.worker.pause(true) : this.worker.resume();
+    told.catch(noop);
   }
 
   async close(): Promise<void> {
     this.closing = true;
+    // Only the first pause waits for what is in hand, so one on hold goes on for this moment.
+    this.worker.resume().catch(noop);
     const told = this.worker.pause();
     told.catch(noop);
     await Promise.allSettled(this.inHand);
@@ -103,8 +121,13 @@ export class BullmqTicketLane implements TicketLane {
     return this.connections.takes.status === 'ready';
   }
 
-  /** While the store is away every command fails; that is told once, where it connects. */
-  private tell(error: Error): void {
-    if (this.reached) this.log.warn(error.message);
+  /**
+   * BullMQ asks a store that refuses again without a break, so this process takes nothing until the
+   * next round lets it go on. While the store is away that is told once, where it connects.
+   */
+  private troubled(error: Error): void {
+    if (!this.reached) return;
+    this.takes.warn(error.message);
+    this.hold(true);
   }
 }

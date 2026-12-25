@@ -2,17 +2,20 @@ import type { StopOutcome } from '@/common/jobs/shutdown';
 import type { WorkDelivery } from '@/common/jobs/work/work-delivery.port';
 import type { WorkLane } from '@/common/jobs/work/work.schemas';
 import type { WorkTaker } from '@/common/jobs/work/work.types';
+import type { TicketCounts } from './settled-delivery.types';
 
 // Test helper (not a test): a delivery whose look only offers tickets, seen as one whose look lasts
 // until the work is over, as the contracts mean it.
+
+/** A ticket nobody took for so long waits for a process that rests. */
+const LEFT_MS = 300;
 
 export class SettledDelivery implements WorkDelivery {
   private running = false;
 
   constructor(
     private readonly inner: WorkDelivery,
-    /** Tickets that wait or are in hand. */
-    private readonly open: () => Promise<number>,
+    private readonly tickets: () => Promise<TicketCounts>,
   ) {}
 
   start(takers: readonly WorkTaker[]): void {
@@ -34,7 +37,14 @@ export class SettledDelivery implements WorkDelivery {
   }
 
   private async settled(): Promise<void> {
-    while (this.running && (await this.open()) > 0)
+    let last: TicketCounts = { waiting: 0, inHand: 0 };
+    let since = Date.now();
+    while (this.running && Date.now() - since < LEFT_MS) {
+      const now = await this.tickets();
+      if (now.waiting + now.inHand === 0) return;
+      if (now.inHand > 0 || now.waiting !== last.waiting) since = Date.now();
+      last = now;
       await new Promise((resolve) => setTimeout(resolve, 5));
+    }
   }
 }
