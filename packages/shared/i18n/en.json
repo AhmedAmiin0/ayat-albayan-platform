@@ -6335,6 +6335,7 @@
     "pickChild": "Choose the student",
     "noOwnStudents": "No student of this family is registered to you.",
     "nothingDue": "None of your students in this family has a package with money due.",
+    "noLongerDue": "This package is no longer among those with money due; it may have been paid or cancelled. Check the student's payments before you record the transfer again.",
     "startsOn": "Start day",
     "price": "Amount to transfer",
     "priceHint": "The price comes from the price list; tell the family so they can transfer it.",

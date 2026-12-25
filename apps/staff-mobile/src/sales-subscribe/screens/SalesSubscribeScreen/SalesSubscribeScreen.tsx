@@ -58,7 +58,7 @@ export function SalesSubscribeScreen() {
           title={renewing ? t.students.renew : t.salesMoney.newSubscription}
           leading={<BackButton onPress={back} />}
         />
-        {family.isError ? (
+        {family.isLoadingError ? (
           <ErrorState onRetry={() => void family.refetch()} />
         ) : !family.data ? null : students.length === 0 ? (
           <EmptyState title={t.salesMoney.noOwnStudents} />

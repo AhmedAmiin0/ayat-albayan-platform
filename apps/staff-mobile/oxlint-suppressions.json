@@ -3566,11 +3566,6 @@
       "count": 4
     }
   },
-  "src/sales-subscribe/components/TransferForm.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-subscribe/hooks/use-sales-payment.ts": {
     "ab/module-boundaries": {
       "count": 1
@@ -3685,20 +3680,6 @@
   "src/sales-subscribe/screens/SalesSubscribeScreen/tests/riyadh.test.tsx": {
     "typescript/no-floating-promises": {
       "count": 1
-    }
-  },
-  "src/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/sales/app/screens/SalesMoreScreen/SalesMoreScreen.tsx": {

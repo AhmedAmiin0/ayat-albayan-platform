@@ -1,5 +1,12 @@
 import { QueryClient } from '@tanstack/react-query';
-import { chosenOpen, openPackages, ownStudents, refreshFamily, withOpenPackage } from './family';
+import {
+  chosenOpen,
+  openPackages,
+  ownStudents,
+  refreshFamily,
+  withHeld,
+  withOpenPackage,
+} from './family';
 import { familyOf, KID2, kid, openSub, SUB } from '@/sales-subscribe/testing/fixtures';
 
 test('open packages over all her students; the picked one, else the only one', () => {
@@ -11,6 +18,14 @@ test('open packages over all her students; the picked one, else the only one', (
   expect(chosenOpen(open, 'sub-2')?.id).toBe('sub-2');
   expect(chosenOpen(open, undefined)).toBeUndefined();
   expect(chosenOpen([openSub()], 'gone')?.id).toBe(SUB);
+});
+
+test('a held package stays among the open ones, with the figures of the last read that listed it', () => {
+  const [seen, now] = [openSub({ due: 180 }), openSub({ due: 80 })];
+  const other = openSub({ id: 'sub-2' });
+  expect(chosenOpen(withHeld([now, other], seen), seen.id)).toBe(now);
+  expect(withHeld([other], seen)).toEqual([seen, other]);
+  expect(withHeld([other], undefined)).toEqual([other]);
 });
 
 test('a just-created package joins its student once; nothing cached stays nothing', () => {

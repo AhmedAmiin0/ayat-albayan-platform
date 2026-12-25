@@ -35,6 +35,14 @@ export function chosenOpen(
   return open.find((o) => o.id === picked) ?? (open.length === 1 ? open[0] : undefined);
 }
 
+/** The open packages with the one an entry is on, even after it left the family's list. */
+export function withHeld(
+  open: readonly SalesMoneySubscriptionView[],
+  held: SalesMoneySubscriptionView | undefined,
+): readonly SalesMoneySubscriptionView[] {
+  return held === undefined || open.some((o) => o.id === held.id) ? open : [held, ...open];
+}
+
 /** The package she just created, owed in full: listed before the refetch answers. */
 export function withOpenPackage(
   family: SalesFamilyView | undefined,

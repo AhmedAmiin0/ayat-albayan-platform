@@ -15,7 +15,8 @@ interface SalesReceiptFieldProps {
   /** The package's student (whose family chat is listed) and the package (where the copy goes). */
   target: { studentId: string; subscriptionId: string; bind?: { phone?: string } };
   value: readonly ReceiptChoice[];
-  onChange: (value: ReceiptChoice[]) => void;
+  /** The change, not the list: a chat copy may be answered after another file was added. */
+  onChange: (next: (list: readonly ReceiptChoice[]) => ReceiptChoice[]) => void;
 }
 
 /** R-ASST-04: optional, up to 5; chat files are copied at once, photos upload on save. */
@@ -23,7 +24,7 @@ export function SalesReceiptField({ target, value, onChange }: SalesReceiptField
   const [browsing, setBrowsing] = useState(false);
   const copy = useCopyChatReceipt();
   const m = t.salesMoney;
-  const add = (item: ReceiptChoice) => onChange(withAttachment(value, item));
+  const add = (item: ReceiptChoice) => onChange((list) => withAttachment(list, item));
 
   const fromChat = (item: SalesChatReceipt) => {
     // Already in the list: another copy would only be a second object of the same file.
@@ -49,7 +50,7 @@ export function SalesReceiptField({ target, value, onChange }: SalesReceiptField
           item={item}
           n={i + 1}
           text={m}
-          onRemove={() => onChange(withoutAttachment(value, i))}
+          onRemove={() => onChange((list) => withoutAttachment(list, i))}
         />
       ))}
       {attachmentsFull(value) ? (

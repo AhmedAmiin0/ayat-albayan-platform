@@ -1,6 +1,6 @@
 import { ApiError, t } from '@ab/mobile-kit';
 import { UploadError } from '@ab/client-core';
-import { salesErrorText } from './sales-errors';
+import { salesErrorText, transferProblem } from './sales-errors';
 
 test('the API codes in her words', () => {
   expect(salesErrorText(new ApiError(403, { code: 'not_your_student' }))).toBe(t.salesMoney.error.not_your_student);
@@ -26,6 +26,29 @@ test('currency_mismatch names the package currency from the body', () => {
   expect(text).toBe(t.salesMoney.error.currency_mismatch.replace('{currency}', 'SAR'));
   expect(text).toContain('SAR');
   expect(text).not.toContain('{currency}');
+});
+
+test('a package cancelled meanwhile says so, not «try again»', () => {
+  const error = new ApiError(409, { code: 'subscription_cancelled' });
+  expect(salesErrorText(error)).toBe(t.payments.error.subscription_cancelled);
+});
+
+test('a package that is not there any more says so, not «try again»', () => {
+  const error = new ApiError(404, { code: 'subscription_not_found' });
+  expect(salesErrorText(error)).toBe(t.payments.error.subscription_not_found);
+});
+
+test('the transfer form: a package that left the list replaces an older «try again»', () => {
+  const offline = new TypeError('Network request failed');
+  const cancelled = new ApiError(409, { code: 'subscription_cancelled' });
+  const line = (error: Error | null, gone: boolean) =>
+    transferProblem({ error, saving: false, gone });
+  expect(line(null, false)).toBeUndefined();
+  expect(line(offline, false)).toBe(t.payments.mobile.offline);
+  expect(line(null, true)).toBe(t.salesMoney.noLongerDue);
+  expect(line(offline, true)).toBe(t.salesMoney.noLongerDue);
+  expect(line(cancelled, true)).toBe(t.payments.error.subscription_cancelled);
+  expect(transferProblem({ error: null, saving: true, gone: true })).toBeUndefined();
 });
 
 test('no answer, a failed upload, an unknown code', () => {

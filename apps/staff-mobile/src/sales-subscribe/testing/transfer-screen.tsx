@@ -1,0 +1,50 @@
+import type { SalesFamilyView } from '@ab/shared';
+import { t } from '@ab/mobile-kit';
+import type { MockCall } from '@ab/testing/mock-call';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { z } from 'zod';
+import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen';
+import { renderWithQuery } from '@/test/query';
+import { familyOf, KID2, kid, openSub } from './fixtures';
+
+const sentId = z.object({ clientRequestId: z.uuid() });
+
+/** «سالم», the second child, and the package he owes 90 on. */
+export const brother = openSub({
+  id: 'sub-2',
+  student: { id: KID2, code: 'AB-0202', name: 'سالم' },
+  due: 90,
+});
+export const brotherKid = kid({ id: KID2, name: 'سالم', open: [brother] });
+export const both = familyOf(kid({ open: [openSub()] }), brotherKid);
+export const brotherOnly = familyOf(kid(), brotherKid);
+export const noneOpen = familyOf(kid());
+
+/** The transfer screen over an API the test speaks for: `before` is read until `now` is called. */
+export async function openTransfer(mockApi: MockCall, before: SalesFamilyView) {
+  mockApi.onRead(() => before);
+  const { client } = await renderWithQuery(<SalesTransferScreen />);
+  await screen.findByText(t.payments.subscription);
+  const now = (family: SalesFamilyView) => mockApi.onRead(() => family);
+  // Query results reach the screen on a timer: let it run, so the test sees the new family.
+  const again = () =>
+    act(async () => {
+      await client.invalidateQueries();
+      await new Promise((drawn) => setTimeout(drawn, 0));
+    });
+  const settled = () => waitFor(() => expect(client.isFetching()).toBe(0));
+  return { now, again, settled };
+}
+
+export const transfersOf = (mockApi: MockCall) =>
+  mockApi.writes().filter((w) => w.path === '/sales/payments');
+export const requestIdsOf = (mockApi: MockCall) =>
+  transfersOf(mockApi).map((w) => sentId.parse(w.body).clientRequestId);
+
+export const save = () =>
+  fireEvent.press(screen.getByRole('button', { name: t.salesMoney.saveTransfer }));
+export const pickChild = (name: string) =>
+  fireEvent.press(screen.getByRole('radio', { name: new RegExp(name) }));
+export const amountField = () => screen.getByLabelText(t.payments.amount);
+export const enterAmount = async (text: string) =>
+  fireEvent.changeText(await screen.findByLabelText(t.payments.amount), text);
