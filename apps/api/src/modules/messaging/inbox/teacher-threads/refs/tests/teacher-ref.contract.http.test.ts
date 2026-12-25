@@ -16,6 +16,8 @@ function expectNoPhone(label: string, body: string): void {
 }
 
 const send = { text: `أهلًا، اتصلوا على ${TYPED}`, clientRequestId: REQ };
+/** The answer to a sent text repeats what she typed; everything else in it is checked. */
+const withoutHerText = (body: string): string => body.replace(JSON.stringify(send.text), '""');
 const words = (q: string): string => `search?q=${encodeURIComponent(q)}`;
 
 /** The routes of a chat for one caller; `key` names the chat: a teacher's ref, staff's phone. */
@@ -57,9 +59,15 @@ describe('teacher thread refs: the inbox contract (docs/71 Part 2, R-TCH-03, R-M
     async (_l, w) => {
       const res = await t.call({ ...w, token: 'teacher' });
       expect([w.label, res.statusCode < 300]).toEqual([w.label, true]);
-      expectNoPhone(w.label, res.body);
+      expectNoPhone(w.label, withoutHerText(res.body));
     },
   );
+
+  it('the answer to a sent text repeats it once, in its body', async () => {
+    const res = await t.call({ ...walk(refOf(PHONE))[6], token: 'teacher' });
+    expect(res.json()).toMatchObject({ body: send.text, phone_e164: refOf(PHONE) });
+    expect(res.body.split(TYPED)).toHaveLength(2);
+  });
 
   it.each(['sales', 'admin'])('the same walk as %s still carries the number', async (token) => {
     // A forward answers with the ids of the copies only, so it has no text to show.

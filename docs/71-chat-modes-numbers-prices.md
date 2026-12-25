@@ -72,7 +72,8 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     note of a review. One rule, `apps/api/src/common/rules/phone-mask`: seven digits or more in a
     text, eight or more in a link. Days, times, prices and verses stay, and in doubt it is hidden.
     The stored text never changes: the family gets a message as the teacher wrote it, staff read
-    everything whole;
+    everything whole. The answer to a text she has just sent repeats it as she typed it, because
+    installed apps know their own send by that text;
   - what is hidden is not searchable either: both message searches read a teacher's rows after the
     mask, and a chat or review filter with a digit in it finds nothing;
   - the staff inbox never names the colleague who holds a chat: `assignee` is she or null, `held`

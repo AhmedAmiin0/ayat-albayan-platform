@@ -10,8 +10,8 @@ import { httpError } from '@/common/http/errors';
 import { routeOf } from '@/common/http/route';
 import { ThreadRefs, type ThreadKeys } from '@/common/infra/crypto/thread-ref';
 import { TeacherScopes } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
+import { answerForTeacher } from './own-answer';
 import { staffInput, teacherInput } from './teacher-keys';
-import { maskForTeacher } from './teacher-mask';
 import type { RefRequest } from './teacher-refs.types';
 
 const onThreadRoute = (ctx: ExecutionContext): boolean =>
@@ -19,7 +19,7 @@ const onThreadRoute = (ctx: ExecutionContext): boolean =>
 
 /**
  * Every inbox route under /threads (docs/71 Part 2, R-TCH-03, R-MSG-05): a teacher's refs become
- * phones before the pipes and the answer leaves masked (maskForTeacher), so no route needs its own
+ * phones before the pipes and the answer leaves masked (answerForTeacher), so no route needs its own
  * code. Without TEACHER_THREAD_REF_SECRET a teacher gets 503 thread_ref_secret_missing. Guards run
  * first, so a route a teacher may not use stays 403. The scope is read once per request (rule 9).
  */
@@ -47,7 +47,7 @@ export class TeacherRefInterceptor implements NestInterceptor {
     return from(this.keysOf(user)).pipe(
       mergeMap((keys) => {
         Object.assign(req, teacherInput(req, keys));
-        return next.handle().pipe(map((body) => maskForTeacher(body, keys)));
+        return next.handle().pipe(map((body) => answerForTeacher(body, req.body, keys)));
       }),
     );
   }
