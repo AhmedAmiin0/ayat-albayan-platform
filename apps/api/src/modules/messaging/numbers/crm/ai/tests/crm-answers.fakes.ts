@@ -42,10 +42,10 @@ function mocks() {
   return {
     settings: {
       all: vi.fn(async (): Promise<AcademySettings> => SETTING_DEFAULTS),
-      write: vi.fn(async () => {}),
+      write: vi.fn(async () => undefined),
     },
     audit: { record: vi.fn() },
-    limit: { takeOrThrow: vi.fn(async () => {}) },
+    limit: { takeOrThrow: vi.fn(async () => undefined) },
     inbox: { seers: vi.fn() },
     chat: { kind: vi.fn(), recent: vi.fn() },
     answers: { byRequest: vi.fn(), byId: vi.fn(), add: vi.fn(), setState: vi.fn(), use: vi.fn() },

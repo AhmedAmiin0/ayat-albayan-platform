@@ -2,7 +2,7 @@ import type { CrmAnswerSettings } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { loadEnv } from '@/config/env/env';
 
-/** The provider key from the integrations page (Vault) or env; only whether it is set ever leaves here. */
+/** The provider key from the integrations page (Vault) or env; only whether it is set leaves. */
 @Injectable()
 export class AnswersKey {
   read(): string | undefined {

@@ -16,7 +16,9 @@ describe('migration 20261022000610: Google sync tables', () => {
     const fn = /integration_secret_key_ok\(p_key text\)[\s\S]*?array\[([\s\S]*?)\]/.exec(tables)?.[1] ?? '';
     const listed = [...fn.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]);
     // The CRM keys came later (migration 20261025000640, wacrm-driver.migration.test.ts).
-    expect(listed.sort()).toEqual(INTEGRATION_SECRET_KEYS.filter((k) => !k.startsWith('WACRM_') && !k.startsWith('CALLS_') && !k.startsWith('STRIPE_') && !k.startsWith('GIPHY_') && !k.startsWith('EVOLUTION_') && !k.startsWith('MINIO_') && !k.startsWith('ANSWERS_')).sort());
+    const later = ['WACRM_', 'CALLS_', 'STRIPE_', 'GIPHY_', 'EVOLUTION_', 'MINIO_', 'ANSWERS_'];
+    const ofItsDay = INTEGRATION_SECRET_KEYS.filter((k) => !later.some((p) => k.startsWith(p)));
+    expect(listed.sort()).toEqual(ofItsDay.sort());
   });
 
   it('RLS on every new table, admin read only, no client writes', () => {

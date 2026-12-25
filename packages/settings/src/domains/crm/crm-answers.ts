@@ -8,7 +8,7 @@ export const crmAnswerModeSchema = z.enum(CRM_ANSWER_MODES);
 export const CRM_ANSWER_WHEN = ['outside_hours', 'always'] as const;
 export const crmAnswerWhenSchema = z.enum(CRM_ANSWER_WHEN);
 
-/** The provider that writes the drafts; its key lives in the integrations page (ANSWERS_API_KEY). */
+/** The provider that writes the drafts; its key (ANSWERS_API_KEY) is on the integrations page. */
 export const CRM_ANSWER_PROVIDERS = ['claude'] as const;
 export const crmAnswerProviderSchema = z.enum(CRM_ANSWER_PROVIDERS);
 

@@ -1,5 +1,7 @@
 // Invented recorded responses of the provider's API, fed through the SDK's own fetch option.
 import { vi } from 'vitest';
+import { z } from 'zod';
+import { parseJson } from '@/common/infra/http/http';
 import type { AnswerAsk } from '@/modules/messaging/numbers/crm/ai/answer/answer.types';
 import {
   ClaudeAnswerAdapter,
@@ -72,24 +74,22 @@ export function adapterWith(answer: Answer, opts: { key?: string | null; model?:
     (k) => claudeClient({ key: k, fetch, timeoutMs: 50 }),
     { read: () => key ?? undefined },
     {
-      model: async () => {
-        if (opts.model === 'boom') throw new Error('settings down');
-        return opts.model ?? '';
-      },
+      model: () =>
+        opts.model === 'boom'
+          ? Promise.reject(new Error('settings down'))
+          : Promise.resolve(opts.model ?? ''),
     },
   );
   return { adapter, fetch };
 }
 
+const sent = z.tuple([z.unknown(), z.object({ body: z.string(), headers: z.instanceof(Headers) })]);
+
+/** The JSON body of the first request the SDK sent. */
 export const sentBody = (fetch: ReturnType<typeof vi.fn>): Record<string, unknown> => {
-  const init: unknown = fetch.mock.calls[0]?.[1];
-  const body = init && typeof init === 'object' && 'body' in init ? String(init.body) : '{}';
-  const parsed: unknown = JSON.parse(body);
-  return parsed && typeof parsed === 'object' ? { ...parsed } : {};
+  const call = sent.parse(fetch.mock.calls[0]);
+  return z.record(z.string(), z.unknown()).parse(parseJson(call[1].body));
 };
 
-export const sentBeta = (fetch: ReturnType<typeof vi.fn>): string | null => {
-  const init: unknown = fetch.mock.calls[0]?.[1];
-  const headers = init && typeof init === 'object' && 'headers' in init ? init.headers : undefined;
-  return headers instanceof Headers ? headers.get('anthropic-beta') : null;
-};
+export const sentBeta = (fetch: ReturnType<typeof vi.fn>): string | null =>
+  sent.parse(fetch.mock.calls[0])[1].headers.get('anthropic-beta');

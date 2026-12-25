@@ -1,14 +1,13 @@
 import type { CrmAnswerReply } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
-import { AuditService } from '@/common/audit/audit.service';
 import { AnswerRegistry, type AnswerKnowledge } from '@/modules/messaging/numbers/crm/ai/answer';
 import { AnswersSettings } from '@/modules/messaging/numbers/crm/ai/settings';
-import { AnswersRepo, KnowledgeRepo } from '@/modules/messaging/numbers/crm/ai/store';
+import { KnowledgeRepo } from '@/modules/messaging/numbers/crm/ai/store';
 import { failureError } from './answer-failures';
 import { answerOutcome } from './answer-outcome';
-import { replyOf } from './answer-reply.mapper';
+import { AnswerRecorder } from './answer-recorder.service';
 import { handOverReason } from '@/modules/messaging/numbers/crm/ai/draft/checks';
-import type { AnswerOutcome, AnswerRun } from './draft.types';
+import type { AnswerOutcome, AnswerRun } from './flow.types';
 import { answerInstructions } from './instructions';
 import { questionOf } from '@/modules/messaging/numbers/crm/ai/draft/outgoing';
 
@@ -31,19 +30,18 @@ export class AnswerFlow {
   constructor(
     private readonly registry: AnswerRegistry,
     private readonly settings: AnswersSettings,
-    private readonly answers: AnswersRepo,
     private readonly knowledge: KnowledgeRepo,
-    private readonly audit: AuditService,
+    private readonly recorder: AnswerRecorder,
   ) {}
 
   async run(run: AnswerRun): Promise<CrmAnswerReply> {
     const own = handOverReason(run.turns);
-    if (own) return this.record(run, { state: 'handed_over', reason: own, ...none });
+    if (own) return this.recorder.record(run, { state: 'handed_over', reason: own, ...none });
     const offered = await this.knowledge.find(questionOf(run.turns), TEXTS_OFFERED);
     if (offered.length === 0) {
-      return this.record(run, { state: 'handed_over', reason: 'no_knowledge', ...none });
+      return this.recorder.record(run, { state: 'handed_over', reason: 'no_knowledge', ...none });
     }
-    return this.record(run, await this.ask(run, offered));
+    return this.recorder.record(run, await this.ask(run, offered));
   }
 
   private async ask(run: AnswerRun, offered: AnswerKnowledge[]): Promise<AnswerOutcome> {
@@ -59,30 +57,5 @@ export class AnswerFlow {
     if (result.kind !== 'failed') return answerOutcome(result, offered);
     this.log.warn(`answers provider failed: ${result.failure}`);
     throw failureError(result.failure);
-  }
-
-  private async record(run: AnswerRun, o: AnswerOutcome): Promise<CrmAnswerReply> {
-    const shown = o.state === 'shown' ? o : null;
-    const row = await this.answers.add({
-      mode: run.mode,
-      conversationId: run.conversationId,
-      forMessageId: run.forMessageId,
-      askedBy: run.user.id,
-      requestId: run.requestId,
-      state: o.state,
-      text: shown?.text ?? null,
-      sources: shown?.sources.map((k) => k.id) ?? [],
-      reason: o.state === 'handed_over' ? o.reason : null,
-      tokensIn: o.tokensIn,
-      tokensOut: o.tokensOut,
-    });
-    await this.audit.record({
-      actorId: run.user.id,
-      entity: 'crm_ai_answers',
-      entityId: row.id,
-      action: `answer_${run.mode}`,
-      after: { conversation_id: run.conversationId, state: o.state, reason: row.reason },
-    });
-    return replyOf(row, shown?.sources ?? []);
   }
 }

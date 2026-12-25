@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import type { AnswerResult, AnswerTokens } from '../answer.types';
+import { parseJson } from '@/common/infra/http/http';
+import type {
+  AnswerResult,
+  AnswerTokens,
+} from '@/modules/messaging/numbers/crm/ai/answer/answer.types';
 import { WIRE_KINDS, WIRE_REASONS } from './wire-request';
 
 const messageSchema = z.object({
@@ -31,15 +35,6 @@ const tokensOf = ({ usage }: Message): AnswerTokens => ({
     (usage.cache_read_input_tokens ?? 0),
   tokensOut: usage.output_tokens,
 });
-
-const parseJson = (text: string): unknown => {
-  try {
-    const value: unknown = JSON.parse(text);
-    return value;
-  } catch {
-    return null;
-  }
-};
 
 const BY_KIND: Record<WireAnswer['kind'], (a: WireAnswer, t: AnswerTokens) => AnswerResult> = {
   answer: (a, t) => ({ kind: 'answered', text: a.text, sourceIds: a.source_ids, ...t }),

@@ -21,9 +21,9 @@ async function chatOf(tx: Tx, phone: string): Promise<string> {
   return c.id;
 }
 
-async function text(tx: Tx, title: string, body: string, active = true): Promise<string> {
+async function text(tx: Tx, t: { title: string; body: string; active?: boolean }) {
   const [k] = await tx<{ id: string }[]>`insert into public.crm_ai_knowledge (title, body, active)
-    values (${title}, ${body}, ${active}) returning id`;
+    values (${t.title}, ${t.body}, ${t.active ?? true}) returning id`;
   if (!k) throw new Error('text not written');
   return k.id;
 }
@@ -39,7 +39,7 @@ test.describe('crm answers SQL (20261231000500)', () => {
   test('nobody signed in reads or writes the answers tables, the admin neither', async () => {
     await rolledBack(async (tx) => {
       const admin = await userId(tx, USERS.admin.email);
-      await text(tx, 'المواعيد', 'نعمل من الأحد إلى الخميس.');
+      await text(tx, { title: 'المواعيد', body: 'نعمل من الأحد إلى الخميس.' });
       const read = () => tx`select id from public.crm_ai_knowledge`;
       await expect(tx.savepoint(() => as(tx, admin, read))).rejects.toThrow(/permission denied/);
       const write = () => tx`insert into public.crm_ai_answers (mode, request_id, state)
@@ -52,11 +52,19 @@ test.describe('crm answers SQL (20261231000500)', () => {
 
   test('the search matches Arabic spelling variants, active texts only, at most five', async () => {
     await rolledBack(async (tx) => {
-      const trial = await text(tx, 'الحلقة التجريبية', 'الحلقة التجريبية مجانية لكل طالب.');
-      await text(tx, 'الحلقة القديمة', 'الحلقة التجريبية كانت مدفوعة.', false);
+      const trial = await text(tx, {
+        title: 'الحلقة التجريبية',
+        body: 'الحلقة التجريبية مجانية لكل طالب.',
+      });
+      await text(tx, {
+        title: 'الحلقة القديمة',
+        body: 'الحلقة التجريبية كانت مدفوعة.',
+        active: false,
+      });
       expect((await find(tx, 'هل الحلقه التجريبيه مجانيه؟')).map((r) => r.id)).toEqual([trial]);
       expect(await find(tx, 'xyz qqq')).toEqual([]);
-      for (let i = 0; i < 7; i += 1) await text(tx, `نص ${i}`, 'الحلقة التجريبية');
+      await tx`insert into public.crm_ai_knowledge (title, body)
+        select 'نص ' || n, 'الحلقة التجريبية' from generate_series(1, 7) n`;
       expect((await find(tx, 'الحلقة التجريبية', 50)).length).toBe(5);
     });
   });

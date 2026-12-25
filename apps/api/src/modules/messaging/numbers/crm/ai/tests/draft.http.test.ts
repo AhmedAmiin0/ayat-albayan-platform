@@ -83,7 +83,7 @@ describe('POST /crm/answers/draft', () => {
   });
 
   it('one running draft per person and chat: a second at once is 409 answers_draft_running', async () => {
-    let release = (): void => {};
+    let release = (): void => undefined;
     const slow = new Promise<void>((done) => {
       release = done;
     });
@@ -101,7 +101,7 @@ describe('POST /crm/answers/draft', () => {
   });
 
   it('the same request id on two chats at once calls the provider once', async () => {
-    let release = (): void => {};
+    let release = (): void => undefined;
     const slow = new Promise<void>((done) => {
       release = done;
     });

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AnswerFlow, AnswerRecorder } from '@/modules/messaging/numbers/crm/ai/draft/flow';
 import { RateLimitRepo } from '@/common/http/rate-limit.repo';
 import { AnswerModule } from '@/modules/messaging/numbers/crm/ai/answer';
 import {
@@ -7,7 +8,7 @@ import {
   KnowledgeRepo,
 } from '@/modules/messaging/numbers/crm/ai/store';
 import { CrmInboxAccessModule } from '@/modules/messaging/numbers/crm/inbox/access';
-import { AnswerFlow } from './answer-flow.service';
+import { DraftGate } from './draft-gate.service';
 import { DraftController } from './draft.controller';
 import { DraftService } from './draft.service';
 import { AnswerStateService } from './state.service';
@@ -19,7 +20,7 @@ import { TryService } from './try.service';
   controllers: [DraftController],
   providers: [
     ...[AnswersChatRepo, AnswersRepo, KnowledgeRepo, RateLimitRepo],
-    ...[AnswerFlow, DraftService, TryService, AnswerStateService],
+    ...[AnswerRecorder, DraftGate, AnswerFlow, DraftService, TryService, AnswerStateService],
   ],
 })
 export class DraftModule {}

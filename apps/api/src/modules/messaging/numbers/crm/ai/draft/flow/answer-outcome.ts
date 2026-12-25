@@ -1,7 +1,7 @@
 import { type CrmAnswerHandOverReason, crmAnswerHandOverReasonSchema } from '@ab/shared';
 import type { AnswerKnowledge, AnswerResult } from '@/modules/messaging/numbers/crm/ai/answer';
 import { offeredSources, unbackedClaim } from '@/modules/messaging/numbers/crm/ai/draft/checks';
-import type { AnswerOutcome } from './draft.types';
+import type { AnswerOutcome } from './flow.types';
 
 type Read = Exclude<AnswerResult, { kind: 'failed' }>;
 

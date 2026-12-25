@@ -12,7 +12,7 @@ import { initOf, urlOf, whereOf } from './request';
 const TEXT_CAP = 300;
 
 /** The one JSON.parse of the api's outbound calls: not JSON → null (the schema decides). */
-function parseJson(text: string): unknown {
+export function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {

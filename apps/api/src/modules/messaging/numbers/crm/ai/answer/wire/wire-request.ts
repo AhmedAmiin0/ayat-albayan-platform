@@ -1,5 +1,9 @@
 import { CRM_ANSWER_HAND_OVER_REASONS } from '@ab/shared';
-import type { AnswerAsk, AnswerKnowledge, AnswerTurn } from '../answer.types';
+import type {
+  AnswerAsk,
+  AnswerKnowledge,
+  AnswerTurn,
+} from '@/modules/messaging/numbers/crm/ai/answer/answer.types';
 
 export const WIRE_KINDS = ['answer', 'no_answer', 'hand_over'] as const;
 export const WIRE_REASONS = ['none', ...CRM_ANSWER_HAND_OVER_REASONS] as const;
