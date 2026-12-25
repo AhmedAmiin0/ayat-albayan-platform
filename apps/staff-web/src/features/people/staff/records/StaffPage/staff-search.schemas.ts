@@ -1,4 +1,4 @@
-import { staffListQuerySchema } from '@ab/shared';
+import { staffListQuerySchema, staffListStateSchema } from '@ab/shared';
 import { z } from 'zod';
 
 const shape = staffListQuerySchema.shape;
@@ -11,7 +11,8 @@ const loose = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefi
 const staffSearchSchema = z.object({
   q: loose(shape.q),
   department: loose(shape.department),
-  state: loose(shape.state),
+  // Without the query's own default, which would write «working» into every address.
+  state: loose(staffListStateSchema),
   papers: loose(shape.papers),
   after: loose(z.array(shape.cursor.unwrap()).max(200)),
 });

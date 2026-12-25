@@ -10,5 +10,11 @@ export const Route = createFileRoute('/admin/(people)/staff/')({
 function StaffRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <StaffPage search={search} onSearch={(next) => void navigate({ search: next })} />;
+  return (
+    <StaffPage
+      search={search}
+      onSearch={(next) => void navigate({ search: next })}
+      onOpen={(staffId) => void navigate({ to: '/admin/staff/$staffId', params: { staffId } })}
+    />
+  );
 }

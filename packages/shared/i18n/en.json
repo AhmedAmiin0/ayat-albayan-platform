@@ -12694,6 +12694,81 @@
       "nobody": "No name matches your search",
       "more": "Type part of the name to see others."
     },
+    "list": {
+      "search": "Search by name",
+      "add": "New person",
+      "addExisting": "Add existing people: {n}",
+      "loadError": "The staff list could not be loaded.",
+      "columns": {
+        "person": "Person",
+        "department": "Department",
+        "manager": "Direct leader",
+        "work": "Paid",
+        "papers": "Papers",
+        "state": "State"
+      },
+      "noDepartment": "No department",
+      "noManager": "No leader",
+      "noContract": "No contract",
+      "quick": {
+        "papers": "Papers ending",
+        "away": "On leave today"
+      },
+      "filters": {
+        "state": "State",
+        "department": "Department",
+        "papers": "Papers",
+        "all": "All"
+      },
+      "paperStates": {
+        "missing": "Missing",
+        "ended": "Ended",
+        "ending": "Ending soon",
+        "complete": "Complete"
+      },
+      "empty": "Nobody on the staff list yet",
+      "emptyHint": "Add the people who work at the academy, so each has a file.",
+      "noMatch": "Nobody matches your search",
+      "working": {
+        "one": "One person working now",
+        "two": "Two people working now",
+        "few": "{n} people working now",
+        "other": "{n} people working now"
+      },
+      "pager": "Pages of the staff list",
+      "left": "Last day: {day}"
+    },
+    "newPerson": {
+      "title": "New person",
+      "who": "Who is it?",
+      "whoOwn": "Somebody without an account",
+      "whoHint": "Teachers and people with an account who are not added yet.",
+      "name": "Name",
+      "phone": "WhatsApp number",
+      "phoneHint": "Optional. Choose the country, then enter the number.",
+      "jobTitle": "Job title",
+      "department": "Department",
+      "workKind": "Kind of work",
+      "startedOn": "First day of work",
+      "submit": "Add and open the file"
+    },
+    "existing": {
+      "title": "Add existing people",
+      "intro": "Teachers and people with an account who have no file yet. A file is made for each person you choose, and nobody gets a message.",
+      "all": "Choose all",
+      "submit": "Add {n}",
+      "atOnce": "{n} can be added at a time. The rest show after that.",
+      "none": "Everybody has been added already",
+      "loadError": "The names could not be loaded.",
+      "added": {
+        "one": "One person added",
+        "two": "Two people added",
+        "few": "{n} people added",
+        "other": "{n} people added"
+      },
+      "nobodyAdded": "Nobody was added",
+      "skipped": "Not added"
+    },
     "standIn": {
       "choices": {
         "stand_in": "Stand-in",

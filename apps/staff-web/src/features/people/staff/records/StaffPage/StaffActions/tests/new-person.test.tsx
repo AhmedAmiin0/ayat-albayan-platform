@@ -1,0 +1,108 @@
+import type { StaffCandidate } from '@ab/shared';
+import { aStaffMember } from '@ab/shared/testing';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mockCall } from '@ab/testing/mock-call';
+import { ApiError, t } from '@ab/web-kit';
+import { openList } from '@/features/people/staff/testing/list-host';
+import { CANDIDATES, COORDINATION, HUDA } from '@/features/people/staff/testing/people';
+
+const mockApi = mockCall({ strict: true });
+vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
+  ...(await orig<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+vi.mock('@tanstack/react-router', async (orig) => ({
+  ...(await orig<object>()),
+  Link: (await import('@/features/people/staff/testing/fake-link')).FakeLink,
+}));
+afterEach(() => mockApi.reset());
+
+const N = t.hr.newPerson;
+const made = aStaffMember().file();
+const sent = () => mockApi.writes().map(({ method, path, body }) => ({ method, path, body }));
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(new RegExp(`^${label}`)), { target: { value } });
+const save = () => fireEvent.click(screen.getByRole('button', { name: N.submit }));
+
+async function openForm(candidates: StaffCandidate[] = CANDIDATES) {
+  const opened = openList(mockApi, { pages: [HUDA], candidates });
+  await screen.findByRole('link', { name: HUDA.name });
+  fireEvent.click(screen.getByRole('button', { name: t.hr.list.add }));
+  const dialog = within(screen.getByRole('dialog', { name: N.title }));
+  return { opened, dialog };
+}
+
+describe('a new person on the staff list', () => {
+  it('somebody without an account is added by name, and the file opens', async () => {
+    mockApi.onWrite(() => made);
+    const { opened } = await openForm();
+    type(N.name, 'هالة فؤاد');
+    type(N.jobTitle, 'محاسبة');
+    type(N.department, COORDINATION.id);
+    type(N.workKind, 'freelancer');
+    type(N.startedOn, '2027-01-10');
+    save();
+    await waitFor(() => expect(opened).toEqual([made.id]));
+    expect(sent()).toEqual([
+      {
+        method: 'POST',
+        path: '/hr/staff',
+        body: {
+          teacher_id: null,
+          profile_id: null,
+          own_name: 'هالة فؤاد',
+          own_phone_e164: null,
+          job_title: 'محاسبة',
+          department_id: COORDINATION.id,
+          work_kind: 'freelancer',
+          started_on: '2027-01-10',
+        },
+      },
+    ]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('for somebody who has an account the name and number come from it', async () => {
+    mockApi.onWrite(() => made);
+    const { opened, dialog } = await openForm();
+    type(N.name, 'اسم كُتب قبل الاختيار');
+    const [, candidate] = CANDIDATES;
+    type(N.who, dialog.getByRole<HTMLOptionElement>('option', { name: /محمود علي/ }).value);
+    expect(screen.queryByLabelText(new RegExp(`^${N.name}`))).toBeNull();
+    save();
+    await waitFor(() => expect(opened).toHaveLength(1));
+    expect(sent()[0]?.body).toMatchObject({
+      teacher_id: candidate?.teacher_id,
+      profile_id: candidate?.profile_id,
+      own_name: null,
+      own_phone_e164: null,
+    });
+  });
+
+  it('without a name nothing is sent, and a number that is none is said', async () => {
+    await openForm();
+    save();
+    expect(await screen.findByText(t.common.required)).toBeTruthy();
+    type(N.name, 'هالة فؤاد');
+    type(N.phone, '12');
+    save();
+    await waitFor(() => expect(screen.queryByText(t.common.required)).toBeNull());
+    expect(sent()).toEqual([]);
+  });
+
+  it('two at once: somebody added them a moment ago', async () => {
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'person_taken' })));
+    const { opened, dialog } = await openForm();
+    type(N.who, dialog.getByRole<HTMLOptionElement>('option', { name: /محمود علي/ }).value);
+    save();
+    expect(await screen.findByText(t.hr.staff.errors.person_taken)).toBeTruthy();
+    expect(opened).toEqual([]);
+  });
+
+  it('with nobody left to choose the form asks for the name alone', async () => {
+    await openForm([]);
+    expect(screen.queryByLabelText(new RegExp(`^${N.who}`))).toBeNull();
+    expect(screen.getByLabelText(new RegExp(`^${N.name}`))).toBeTruthy();
+  });
+});
