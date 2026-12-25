@@ -1,6 +1,8 @@
 import { BOARD_SYNC_MAX_BYTES, type BoardMessage, type Stroke } from '@ab/shared/board';
 import type { BoardState } from './board.types';
 
+type BoardSync = Extract<BoardMessage, { t: 'sync' }>;
+
 interface Batch {
   strokes: Stroke[];
   size: number;
@@ -20,7 +22,7 @@ const adder =
   };
 
 /** The whole board as `sync` messages of about `max` bytes each; an empty board still sends one. */
-export function syncMessages(state: BoardState, max = BOARD_SYNC_MAX_BYTES): BoardMessage[] {
+export function syncMessages(state: BoardState, max = BOARD_SYNC_MAX_BYTES): BoardSync[] {
   const flags = {
     studentsCanDraw: state.studentsCanDraw,
     open: state.open,

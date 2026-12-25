@@ -18,30 +18,25 @@ import type {
   RoomSender,
   RoomStatus,
 } from '@ab/web-kit/classroom/room/components/room-types';
+import { listeners } from './board-channel.fixture';
 import { useBoardSync } from './use-board-sync';
 
 afterEach(() => vi.useRealTimers());
 
 function fakeRoom(others: RoomSender[] = []) {
-  let presence: (e: RoomPresence) => void = () => undefined;
-  let data: (packet: DataPacketIn) => void = () => undefined;
+  const presence = listeners<RoomPresence>();
+  const data = listeners<DataPacketIn>();
   const sendData = vi.fn(async (_bytes: Uint8Array, _opts: DataSendOptions) => undefined);
   const room = {
     sendData,
-    onData: (l: (packet: DataPacketIn) => void) => {
-      data = l;
-      return () => undefined;
-    },
+    onData: data.on,
     participants: () => others,
-    onPresence: (l: (e: RoomPresence) => void) => {
-      presence = l;
-      return () => undefined;
-    },
+    onPresence: presence.on,
   };
   const join = (identity: string, role: RoomSender['role'] = 'guardian') =>
-    presence({ t: 'joined', who: { identity, role } });
+    presence.emit({ t: 'joined', who: { identity, role } });
   const hear = (msg: BoardMessage, from: RoomSender) =>
-    data({ bytes: encodeBoard(msg), topic: BOARD_TOPIC, from });
+    data.emit({ bytes: encodeBoard(msg), topic: BOARD_TOPIC, from });
   const sentTo = (identity: string) =>
     sendData.mock.calls.filter(([, o]) => o.to?.includes(identity));
   return { room, sendData, join, hear, sentTo };
@@ -99,6 +94,7 @@ describe('useBoardSync: who sends the board on a channel with little room', () =
           me: mine,
           state: { current: drawn },
           dispatch: vi.fn(),
+          scarce: true,
         }),
       );
       hear({ t: 'sync-request' }, asker);
@@ -109,7 +105,7 @@ describe('useBoardSync: who sends the board on a channel with little room', () =
   });
 });
 
-describe('useBoardSync after a drop', () => {
+describe('useBoardSync after a drop on a channel with little room', () => {
   it('asks again, and shows the board as the staff has it: what was cleared is gone', () => {
     const teacher = { identity: 't', role: 'teacher' as const };
     const me = { identity: 's', role: 'guest' as const };
@@ -121,7 +117,7 @@ describe('useBoardSync after a drop', () => {
     const asks = () =>
       sendData.mock.calls.filter(([bytes]) => decodeBoard(bytes)?.t === 'sync-request').length;
     const { rerender } = renderHook(
-      (status: RoomStatus) => useBoardSync({ room, status, me, state, dispatch }),
+      (status: RoomStatus) => useBoardSync({ room, status, me, state, dispatch, scarce: true }),
       { initialProps: 'connected' },
     );
     expect(asks()).toBe(1);

@@ -37,3 +37,19 @@ export interface BoardGreeter {
   hear: (event: BoardPresence) => void;
   stop: () => void;
 }
+
+export interface AskerPorts {
+  /** Sends the request; `tries`: how often it was sent before without an answer. */
+  ask: (tries: number) => void;
+  /** Whether a staff seat other than this one is in the room. */
+  hasStaff: () => boolean;
+}
+
+/** One connection's question for the board. */
+export interface BoardAsker {
+  start: () => void;
+  hear: (event: BoardPresence) => void;
+  /** Someone told a board. */
+  answered: (from: Drawer) => void;
+  stop: () => void;
+}

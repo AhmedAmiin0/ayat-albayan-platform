@@ -7,13 +7,14 @@ import {
   boardGreeter,
   decodeBoard,
   encodeBoard,
-  shouldAnswerSync,
-  syncMessages,
+  heldBoard,
+  tellBoard,
   type BoardInput,
   type BoardState,
   type Drawer,
 } from '@ab/client-core/board';
 import { BOARD_TOPIC, type BoardMessage } from '@ab/shared/board';
+import { useBoardAsk } from './use-board-ask';
 
 export interface BoardSyncOptions {
   room: Pick<RoomController, 'sendData' | 'onData' | 'participants' | 'onPresence'>;
@@ -22,8 +23,8 @@ export interface BoardSyncOptions {
   state: RefObject<BoardState>;
   dispatch: (input: BoardInput) => void;
   /**
-   * The engine carries little data, and loses none on the way to a newcomer (docs/82 §4): who can
-   * ask for the board is not sent it unasked as well.
+   * The engine carries little data (Agora, docs/82 §4): who can ask for the board is not sent it
+   * unasked, one seat answers, and a page asks again until it is told.
    */
   scarce?: boolean;
 }
@@ -39,10 +40,11 @@ function useBoardGreet({ room, status, me, state, send, scarce }: GreetOptions):
   const { participants, onPresence } = room;
   useEffect(() => {
     if (status !== 'connected' || me.identity === '') return undefined;
+    const board = () => (scarce ? tellBoard : heldBoard)(state.current, me);
     const greet = boardGreeter({
       me,
-      holds: () => shouldAnswerSync(state.current, me.role),
-      give: (identity) => syncMessages(state.current).forEach((msg) => send(msg, [identity])),
+      holds: () => board().length > 0,
+      give: (identity) => board().forEach((msg) => send(msg, [identity])),
       ...(scarce && { greets: cannotAsk }),
     });
     participants().forEach((who) => greet.hear({ t: 'here', who }));
@@ -56,25 +58,21 @@ function useBoardGreet({ room, status, me, state, send, scarce }: GreetOptions):
 
 /**
  * The board on the data channel (topic `board`, reliable): incoming messages go to the reducer,
- * a sync-request is answered to the asker only, and we ask ourselves on each connecting: after a
- * drop too, since nothing that was drawn or cleared meanwhile comes again.
+ * a sync-request is answered to the asker only, and we ask for the board ourselves.
  */
 export function useBoardSync(options: BoardSyncOptions): BoardSend {
-  const { room, status, me, state, dispatch } = options;
+  const { room, me, state, dispatch, scarce } = options;
   const { sendData, onData, participants } = room;
   const send = useCallback<BoardSend>(
     (msg, to) => sendData(encodeBoard(msg), { topic: BOARD_TOPIC, ...(to && { to }) }),
     [sendData],
   );
-  const answer = useEffectEvent((asker: string) =>
-    boardAnswer({ board: state.current, me, room: [me, ...participants()], asker }).forEach((msg) =>
-      send(msg, [asker]),
-    ),
-  );
-  const ask = useEffectEvent(() => {
-    const msg: BoardMessage = { t: 'sync-request' };
-    dispatch({ msg, from: me });
-    send(msg);
+  const answer = useEffectEvent((asker: string, tries: number | undefined) => {
+    const board = state.current;
+    const msgs = scarce
+      ? boardAnswer({ board, me, room: [me, ...participants()], asker, tries })
+      : heldBoard(board, me);
+    msgs.forEach((msg) => send(msg, [asker]));
   });
 
   useEffect(() => {
@@ -83,16 +81,13 @@ export function useBoardSync(options: BoardSyncOptions): BoardSend {
       const msg = decodeBoard(packet.bytes);
       if (!msg) return;
       if (msg.t !== 'sync-request') return dispatch({ msg, from: packet.from });
-      answer(packet.from.identity);
+      answer(packet.from.identity, msg.tries);
     };
     return onData(handle);
   }, [onData, dispatch]);
 
   useBoardGreet({ ...options, send });
-
-  useEffect(() => {
-    if (status === 'connected') ask();
-  }, [status]);
+  useBoardAsk({ ...options, send });
 
   return send;
 }

@@ -1,7 +1,7 @@
 export { boardReducer, shouldAnswerSync } from './board-reducer';
 export { canAllowStudents, canDraw, canManageBoard } from './board-permissions';
 export { syncMessages } from './board-sync';
-export { boardAnswer } from './board-answer';
+export { boardAnswer, heldBoard, tellBoard } from './board-answer';
 export {
   BOARD_SIZE,
   EMPTY_BOARD,

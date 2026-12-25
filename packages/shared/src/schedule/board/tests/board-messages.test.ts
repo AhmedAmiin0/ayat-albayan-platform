@@ -37,6 +37,14 @@ describe('board messages', () => {
     expect(parse(old).data).toEqual({ ...old, allowed: [] });
   });
 
+  it('counts the tries of a request, and marks the part of a board', () => {
+    const again = { t: 'sync-request', tries: 1 };
+    const flags = { studentsCanDraw: false, open: true, allowed: [] };
+    const part = { t: 'sync', strokes: [stroke], ...flags, partial: true };
+    expect([again, part].map((msg) => parse(msg).data)).toEqual([again, part]);
+    expect(parse({ t: 'sync-request', tries: -1 }).success).toBe(false);
+  });
+
   it('drops keys it does not know instead of refusing the message', () => {
     expect(parse({ t: 'clear', extra: 1 }).data).toEqual({ t: 'clear' });
   });

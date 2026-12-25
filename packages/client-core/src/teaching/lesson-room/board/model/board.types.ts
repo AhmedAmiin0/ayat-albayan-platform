@@ -14,6 +14,8 @@ export interface BoardState {
    * it was away it never heard, so they stay only if the staff's answer has them.
    */
   doubted: string[];
+  /** Nothing of the board is missing here: a staff seat told it, or cleared it, since. */
+  whole: boolean;
 }
 
 /** A participant as a receiver trusts it: the LiveKit identity and the role from its token. */
@@ -35,6 +37,8 @@ export interface BoardRequest {
   /** This viewer included. */
   room: readonly Drawer[];
   asker: string;
+  /** How often it asked before without an answer. */
+  tries?: number | undefined;
 }
 
 export type BoardPerms = Pick<BoardState, 'studentsCanDraw' | 'allowed'>;

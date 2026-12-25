@@ -28,7 +28,20 @@ describe('who answers a board request, and with what', () => {
   });
 
   it('an empty board too: the asker may still show what was cleared', () => {
-    expect(answerOf(TEACHER, room, EMPTY_BOARD)).toEqual([[]]);
+    const cleared = boardReducer(drawn, { msg: { t: 'clear' }, from: TEACHER });
+    expect(answerOf(TEACHER, room, cleared)).toEqual([[]]);
+  });
+
+  it('nobody is told a board is empty by a page that only just opened', () => {
+    expect(answerOf(TEACHER, room, EMPTY_BOARD)).toEqual([]);
+  });
+
+  it('a request that was not answered goes to the next staff seat, then round again', () => {
+    const answers = (tries: number) =>
+      [TEACHER, ASSISTANT].filter(
+        (me) => boardAnswer({ board: drawn, me, room, asker: TWO.identity, tries }).length > 0,
+      );
+    expect([0, 1, 2].map(answers)).toEqual([[TEACHER], [ASSISTANT], [TEACHER]]);
   });
 
   it('no staff seat but the asker: each holder its own strokes, all a receiver takes', () => {
@@ -37,6 +50,36 @@ describe('who answers a board request, and with what', () => {
     expect(teacherAsks(ONE)).toMatchObject([{ t: 'sync', strokes: [{ id: 'o1' }] }]);
     expect(teacherAsks(TWO)).toMatchObject([{ t: 'sync', strokes: [{ id: 'w1' }] }]);
     expect(teacherAsks(ONE, EMPTY_BOARD)).toEqual([]);
+  });
+});
+
+describe('a page that may not hold the whole board', () => {
+  const opened: BoardState = { ...EMPTY_BOARD, open: true };
+  const tells = (board: BoardState) =>
+    boardAnswer({ board, me: TEACHER, room: [TEACHER, TWO], asker: TWO.identity });
+  const shows = (board: BoardState) => {
+    const asked = boardReducer(drawn, { msg: { t: 'sync-request' }, from: TWO });
+    return tells(board).reduce((state, msg) => boardReducer(state, { msg, from: TEACHER }), asked);
+  };
+
+  it('takes nothing from the asker', () => {
+    expect(tells(opened)).toMatchObject([{ t: 'sync', strokes: [], open: true, partial: true }]);
+    expect(shows(opened).strokes).toHaveLength(3);
+  });
+
+  it('holds it once a staff seat told it the board, or cleared it', () => {
+    const told = tells({ ...opened, whole: true }).reduce(
+      (state, msg) => boardReducer(state, { msg, from: ASSISTANT }),
+      EMPTY_BOARD,
+    );
+    const cleared = boardReducer(opened, { msg: { t: 'clear' }, from: ASSISTANT });
+    expect([told, cleared].map((board) => shows(board).strokes)).toEqual([[], []]);
+  });
+
+  it('still does not after a part of it', () => {
+    const [part] = tells(opened);
+    const heard = part ? boardReducer(EMPTY_BOARD, { msg: part, from: ASSISTANT }) : EMPTY_BOARD;
+    expect(shows(heard).strokes).toHaveLength(3);
   });
 });
 

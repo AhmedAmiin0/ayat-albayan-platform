@@ -37,13 +37,16 @@ export const boardMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('perm'), studentsCanDraw: z.boolean() }),
   z.object({ t: z.literal('open'), open: z.boolean() }),
   z.object({ t: z.literal('allow'), who: z.string(), allow: z.boolean() }),
-  z.object({ t: z.literal('sync-request') }),
+  // `tries`: how often this board was asked for before without an answer (docs/82 §4).
+  z.object({ t: z.literal('sync-request'), tries: z.number().int().min(0).optional() }),
   z.object({
     t: z.literal('sync'),
     strokes: z.array(boardStroke),
     studentsCanDraw: z.boolean(),
     open: z.boolean(),
     allowed: z.array(z.string()).optional().default([]),
+    // The sender may lack some strokes: the receiver keeps its own beside these.
+    partial: z.boolean().optional(),
   }),
 ]);
 export type BoardMessage = z.output<typeof boardMessage>;

@@ -102,10 +102,16 @@ everyone in the room. The engine hides that behind `sendData` / `onData`:
   message never passes an older one of its own topic, or a cleared board would come back. A newer
   answer to the same people replaces the older one that still waits;
 - one seat answers who asks for the board: the teacher, else the staff seat with the lowest
-  identity; with no other staff seat, everyone sends their own strokes. On Agora only a guardian,
-  who cannot ask, is sent the board unasked;
-- a page asks for the board again each time it reconnects, and then drops the strokes the answer no
-  longer has;
+  identity, and the next one at each further try; with no other staff seat, everyone sends their own
+  strokes. On Agora only a guardian, who cannot ask, is sent the board unasked;
+- a page asks for the board each time it connects, after 3 and 10 seconds more, and when a staff seat
+  comes or goes, until it is told. It then drops the strokes the answer no longer has, unless the
+  answer is `partial`: the page that sent it opened later than they were drawn, and no staff seat has
+  told it the board or cleared it since. Such a page says nothing of a board it holds nothing of. A
+  room on LiveKit asks and answers as it always did;
+- a guardian who loses the connection for less than about 20 seconds never counts as gone, and cannot
+  ask: what was drawn, cleared, opened or turned meanwhile on the whiteboard, the Quran page and the
+  books is missing on their page until it changes again there or they join again;
 - a message with `to` reaches everyone but is dropped by all who are not named. Nothing private may
   be sent this way; today `to` only answers a late joiner;
 - the sender is Agora's uid looked up in `people`, never the payload. Data from a guardian is

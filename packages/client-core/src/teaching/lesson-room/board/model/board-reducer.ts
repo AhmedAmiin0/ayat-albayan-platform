@@ -33,6 +33,7 @@ const settled = (state: BoardState): BoardState => ({
   ...state,
   strokes: state.strokes.filter((s) => !state.doubted.includes(s.id)),
   doubted: [],
+  whole: true,
 });
 
 const ownSigned = (stroke: Stroke, from: Drawer): boolean => stroke.by === from.identity;
@@ -50,7 +51,7 @@ const sync: Handler<'sync'> = (state, { msg, from }) => {
       msg.strokes.filter((s) => ownSigned(s, from)),
     );
   }
-  const merged = merge(settled(state), msg.strokes);
+  const merged = merge(msg.partial ? state : settled(state), msg.strokes);
   return { ...merged, studentsCanDraw: msg.studentsCanDraw, open: msg.open, allowed: msg.allowed };
 };
 
@@ -73,7 +74,7 @@ const HANDLERS: Handlers = {
   draw: (state, { msg, from }) =>
     ownSigned(msg.stroke, from) && canDraw(from, state) ? appendTo(state, msg.stroke) : state,
   undo,
-  clear: staffOnly((state) => ({ ...state, strokes: [] })),
+  clear: staffOnly((state) => ({ ...state, strokes: [], whole: true })),
   perm: (state, { msg, from }) =>
     canAllowStudents(from.role) ? { ...state, studentsCanDraw: msg.studentsCanDraw } : state,
   open: staffOnly((state, { msg }) => ({ ...state, open: msg.open })),
