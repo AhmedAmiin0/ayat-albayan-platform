@@ -8,7 +8,7 @@ import { PackagePicker } from './PackagePicker';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ShortfallNote } from './ShortfallNote';
 import { type PaymentDraft, withMethod } from '@/payments/lib/payment-form';
-import type { ReadState } from '@/payments/lib/read-state.types';
+import type { ReadState } from '@/payments/lib/read-state';
 import { ReceiptPicker } from '@/core/ui/form/ReceiptPicker';
 import { usePaymentForm } from '@/payments/hooks/use-payment-form';
 

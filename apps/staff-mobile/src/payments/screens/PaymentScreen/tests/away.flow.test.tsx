@@ -9,6 +9,8 @@ import { paymentBackend } from '@/payments/testing/flow-backend';
 // The answer of a save can land while the person is on another screen of the app.
 const p = t.payments;
 const go = (move: () => void) => act(async () => move());
+/** The payment forms on the screen and behind it. */
+const formsInTabs = () => screen.queryAllByLabelText(p.amount, { includeHiddenElements: true });
 const students = () => fireEvent.press(screen.getByRole('button', { name: t.nav.students }));
 
 /** The form of s1 with its save on the way, left for `href`; `under`: what it was opened from. */
@@ -49,6 +51,7 @@ test('booked while a chat is open over the form: the chat stays, and back leads 
 test('booked while she is in another tab: the same student opened from there gets an empty form', async () => {
   const { app, backend, wire } = await leaveDuringSave('/more/teachers');
   await go(() => wire.resolve(payment()));
+  await waitFor(() => expect(formsInTabs()).toHaveLength(0));
   await go(() => pushInTab('/students/payment/s1'));
   expect(app.pathname()).toBe('/students/payment/s1');
   expect(await screen.findByLabelText(p.amount)).toHaveProp('value', '');

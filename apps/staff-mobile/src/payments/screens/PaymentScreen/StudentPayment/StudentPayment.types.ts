@@ -1,5 +1,5 @@
 import type { SubscriptionView } from '@ab/money';
-import type { ReadState } from '@/payments/lib/read-state.types';
+import type { ReadState } from '@/payments/lib/read-state';
 
 export interface StudentPaymentProps {
   studentId: string;
