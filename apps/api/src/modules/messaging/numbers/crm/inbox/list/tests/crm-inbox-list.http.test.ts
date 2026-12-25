@@ -121,13 +121,15 @@ describe('GET /crm/inbox/conversations', () => {
     expect(t.inbox.page).not.toHaveBeenCalled();
   });
 
-  it("a teacher's page carries refs, never a phone, and «محادثات طلابي» is the SQL tab all", async () => {
+  it("a teacher's page: refs, no phone, no owner's name; «محادثات طلابي» is the SQL tab all", async () => {
     t.inbox.chats.mockResolvedValue(new Map([[PHONE, chat(PHONE, `اتصل على ${PHONE}`)]]));
     const res = await t.call(list('tab=students', 'teacher'));
     expect(res.statusCode).toBe(200);
     expect(res.json().items[0].thread).toMatch(/^t_/);
     expect(res.json().items[0].display_name).toBeNull();
     expect(res.json().items[0].last_preview).toBe('اتصل على •••');
+    expect(res.json().items[0]).toMatchObject({ assignee: null, held: true });
+    expect(res.body).not.toContain('سارة');
     expect(res.body).not.toContain('501234567');
     expect(t.inbox.page).toHaveBeenCalledWith(expect.objectContaining({ tab: 'all' }));
   });
