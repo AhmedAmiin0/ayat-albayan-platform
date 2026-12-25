@@ -24,7 +24,7 @@ export class CrmCopyRefresh extends TickerJob {
   /** The crm lines read ([] on a failure, logged). */
   async runOnce(now: Date = new Date()): Promise<WaLine[]> {
     return this.verifier.refreshCrmCopies(now).catch((e: unknown) => {
-      this.log.warn(`crm template copies not refreshed: ${said(e)}`);
+      this.log.error(`crm template copies not refreshed: ${said(e)}`);
       return [];
     });
   }

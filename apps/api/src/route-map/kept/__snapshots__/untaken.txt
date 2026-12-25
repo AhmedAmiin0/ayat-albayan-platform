@@ -20,6 +20,7 @@ EventsModule DomainEventsJob
 ExpensesModule ExpensesJob
 FamilyPushModule FamilyPushJob
 FollowUpsModule FollowUpsJob
+HealthModule GivenUpJob
 HealthModule JobWatchJob
 InboundCatchUpModule InboundCatchUpJob
 InboxJobsModule InboxAutoAssignJob

@@ -15,6 +15,7 @@ expenses ExpensesJob kick=-
 external-catch-up ExternalCatchUpJob kick=-
 family-push FamilyPushJob kick=-
 follow-ups FollowUpsJob kick=-
+given-up-watch GivenUpJob kick=-
 google-sync GoogleSyncJob kick=kick
 horizon HorizonJob kick=-
 inbound-catch-up InboundCatchUpJob kick=-

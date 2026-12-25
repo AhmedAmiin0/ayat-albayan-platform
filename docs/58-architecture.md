@@ -644,10 +644,10 @@ A merge to develop that passes ci reaches production, alone or folded into a lat
 |---|---|
 | 10 s | calls-sweeper |
 | 30 s, or when kicked | message-sender (chat and main lanes) |
-| 1 min | report-pdf, google-sync, family-push, crm-media-copy |
+| 1 min | report-pdf (goes on at once while a full turn printed something), google-sync, family-push, crm-media-copy |
 | 5 min | reminders, follow-ups, lesson-rating, crm-confirm-sweep, meeting-max-duration |
 | 10 min | lessons-auto-held, external-catch-up, inbound-catch-up |
-| 15 min | subscription-alerts, push-receipts, short-link-expiry |
+| 15 min | subscription-alerts, push-receipts, short-link-expiry, given-up-watch |
 | Hourly | course-pause-resume, recording-maintenance |
 | 6 h | expenses |
 | Daily | horizon, student-expiry, activity-retention, wa-media-retention, crm-template-copy |

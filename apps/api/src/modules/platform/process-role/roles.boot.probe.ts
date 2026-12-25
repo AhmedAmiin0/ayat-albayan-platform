@@ -1,6 +1,7 @@
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
+import { z } from 'zod';
 import { AppModule } from '@/app.module';
 import { backgroundJobs } from '@/config/role/background-job';
 import { Ticker } from '@/common/jobs';
@@ -11,12 +12,16 @@ interface BootProbe {
   jobTimers: Map<string, number>;
   otherTimers: Set<string>;
   tickers: string[];
+  /** The heartbeat name of every Ticker a job started, by the job's name. */
+  beats: [job: string, beat: string][];
   /** Worker lease releases at app.close() (docs/09 «Worker handover»). */
   released: number;
 }
 
 type Boot = (this: unknown) => unknown;
 type TimerFn = (...args: unknown[]) => unknown;
+
+const tickerSchema = z.object({ opts: z.object({ name: z.string() }) });
 
 const APP = /apps[/\\]api[/\\]src[/\\]([^:)]+)/;
 
@@ -71,6 +76,7 @@ function watchJobs(probe: BootProbe): () => string | null {
   vi.spyOn(Ticker.prototype, 'start').mockImplementation(function start(this: Ticker) {
     const job = current ?? 'outside a job';
     probe.tickers.push(job);
+    probe.beats.push([job, tickerSchema.parse(this).opts.name]);
     probe.jobTimers.set(job, (probe.jobTimers.get(job) ?? 0) + 1);
   });
   return () => current;
@@ -89,6 +95,7 @@ export async function bootIn(role: string, hours = 0, lease = true): Promise<Boo
     jobTimers: new Map(),
     otherTimers: new Set(),
     tickers: [],
+    beats: [],
     released: 0,
   };
   vi.spyOn(WorkerLeaseRepo.prototype, 'take').mockResolvedValue(lease);

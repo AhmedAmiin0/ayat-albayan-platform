@@ -29,6 +29,16 @@ describe('the crm inbox events (docs/77-crm-inbox-plan Task 3)', () => {
     expect(event.ok && event.event.payload).toEqual(payload);
   });
 
+  // `md5(…)::uuid` in crm_inbox_tell and its like: seven in eight carry no uuid version or variant.
+  it('takes an id the database made from a text, and still refuses what is no id', () => {
+    const payload = { conversation_id: ID, assignee_id: OTHER, by_id: OTHER };
+    const withId = (id: string) =>
+      parseDomainEvent({ id, kind: 'conversation.assigned', payload, occurred_at: AT });
+    expect(withId('d41d8cd9-8f00-b204-e980-0998ecf8427e').ok).toBe(true);
+    expect(withId('00000000-0000-0000-0000-00000000000a').ok).toBe(true);
+    expect(withId('d41d8cd98f00b204e9800998ecf8427').ok).toBe(false);
+  });
+
   it.each([
     [
       'an assignment without who did it',
