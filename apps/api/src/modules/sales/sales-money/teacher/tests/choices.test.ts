@@ -19,7 +19,8 @@ describe('the teacher of a new package (R-OPEN)', () => {
     const { db } = fakeDb({ teachers: [{ data: TEACHERS }, { data: TEACHERS }] });
     const teachers = new SalesTeacherAssign(db, aFit());
     const woman = { id: WOMAN, name: 'W', gender: 'female' };
-    expect(await teachers.options({ studentId: 'girl' })).toEqual([woman]);
+    const hers = [{ ...woman, girl_list: 'women_only' }];
+    expect(await teachers.options({ studentId: 'girl' })).toEqual(hers);
     expect(await teachers.options()).toEqual([{ id: MAN, name: 'M', gender: 'male' }, woman]);
   });
 

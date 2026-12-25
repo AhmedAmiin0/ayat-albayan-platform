@@ -2,7 +2,8 @@ import { byPath, mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ALI, cardsOf, MAN, SARA, SECOND, showStep, WOMAN } from './teacher-step.fixture';
+import { showStep } from './teacher-step.fixture';
+import { ALI, cardsOf, MAN, SARA, SECOND, WOMAN } from './teacher-step-data.fixture';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
