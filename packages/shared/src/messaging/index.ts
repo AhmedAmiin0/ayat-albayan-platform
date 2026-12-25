@@ -4,6 +4,7 @@ export * from './lesson/meeting-link';
 export * from './templates/params';
 export * from './templates/prefill';
 export * from './replies/quick-reply';
+export * from './replies/opt-out-asked';
 export * from './lesson/rating';
 export * from './templates/render';
 export * from './templates/template-block/template-block';

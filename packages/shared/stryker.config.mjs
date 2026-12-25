@@ -1,4 +1,4 @@
-// Mutation tests of the CRM decisions (docs/77 §4, §5; rule 14): `pnpm --filter @ab/shared
+// Mutation tests of the CRM decisions and the marketing stop rule (docs/77 §4, §5; rule 14): `pnpm --filter @ab/shared
 // mutation:crm`. Only these files are mutated; their own tests run.
 const UNIT = 'src/messaging/chat/crm';
 
@@ -33,6 +33,7 @@ export default {
     `${UNIT}/inbox/multi-copy/multi-copy.ts`,
     `${UNIT}/inbox/inbox-tabs/inbox-tabs.ts`,
     'src/messaging/chat/reply-window/reply-window.ts',
+    'src/messaging/replies/opt-out-asked/opt-out-asked.ts',
   ],
   plugins: ['@stryker-mutator/vitest-runner'],
   coverageAnalysis: 'perTest',
