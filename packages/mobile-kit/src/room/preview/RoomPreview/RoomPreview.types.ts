@@ -3,6 +3,6 @@ import type { useRoomPreview } from '../../state/use-room-preview';
 
 export interface RoomPreviewProps {
   PreviewVideo: RoomPlatform['PreviewVideo'];
-  preview: Omit<ReturnType<typeof useRoomPreview>, 'wanted'>;
+  preview: ReturnType<typeof useRoomPreview>;
   onJoin: () => void;
 }

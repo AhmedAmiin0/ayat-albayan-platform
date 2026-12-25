@@ -66,12 +66,18 @@ names no package, so it serves the fork as well.
   - what the phone refuses now, of what is wanted, is said before joining in one line (the microphone, the
     camera, or both) with the one button that helps: allow, or «افتح الإعدادات» with the steps there. Neither
     button shows on while its device is refused. «انضم» stays under the part that scrolls.
+  - one place (`state/wish`) holds what the person last wanted, in the preview or the room, whichever came
+    later. Before any press it is the kept choice (from the push: the microphone on, the camera as kept). A
+    join and a rejoin turn on just that.
   - in the room, a microphone that was wanted but is off gets one card with its button («اسمح بالميكروفون»,
-    «افتح الإعدادات» or «إعادة المحاولة») and a cross. A new try keeps the card, its button busy. iOS tells
-    only when the microphone is turned on, so there only this card shows. On Android, a microphone allowed in
-    the settings during the lesson comes on by itself; on iOS changing that switch closes the app. The app's
-    error report gets the reason alone (`room microphone off: blocked`); the family app sends no reports, so
-    there it stays on the phone.
+    «افتح الإعدادات», «إعادة المحاولة» or «شغّل الميكروفون») and a cross. A new try keeps the card, its button
+    busy. iOS tells only when the microphone is turned on, so there only this card shows.
+  - a microphone opens only by a press, or on the way back from the card's own «افتح الإعدادات» on Android
+    (on iOS changing that switch closes the app). Allowed any other way, such as for a voice note in the
+    chat, it stays off until the button is pressed.
+  - a microphone held by a phone call or another app is not noticed: the room shows it on.
+  - the app's error report gets the reason alone (`room microphone off: blocked`); the family app sends no
+    reports, so there it stays on the phone.
   - a preview of one's own camera, with mic and camera toggles, before «انضم».
   - in the room: كتم / الكاميرا / تبديل الكاميرا / مكبر الصوت ↔ السماعة / مغادرة (red).
   - a participant grid with names (one column for one or two, two columns above that). A shared screen is

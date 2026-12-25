@@ -12,6 +12,7 @@ import {
   mount,
   NO,
   press,
+  visitSettings,
   watchPhone,
 } from './mic-kit';
 
@@ -37,7 +38,7 @@ async function joinFailed() {
 
 test('joined while blocked: the room says so, opens the settings, and reports it once', async () => {
   await joinBlocked();
-  expect(screen.getByText(R.mic.blocked)).toBeTruthy();
+  expect(screen.getByText(R.mic.blockedAndroid)).toBeTruthy();
   await press(R.permission.openSettings);
   expect(Linking.openSettings).toHaveBeenCalledTimes(1);
   await press(R.controls.mute);
@@ -47,11 +48,11 @@ test('joined while blocked: the room says so, opens the settings, and reports it
 
 test('allowed in the settings during the lesson: the mic comes on by itself', async () => {
   await joinBlocked();
-  await comeBack();
+  await visitSettings();
   expect(p.media.askMic).not.toHaveBeenCalled();
   p.media.check.mockResolvedValue(ALL);
   p.media.askMic.mockResolvedValue('granted');
-  await comeBack();
+  await visitSettings();
   expect(p.client.setMic).toHaveBeenCalledWith(true);
   await connected(p, true);
   expect(screen.queryByTestId('room-mic-blocked')).toBeNull();
@@ -118,13 +119,15 @@ test('each reason is reported once, whichever button met it', async () => {
   expect(p.reportMicOff.mock.calls).toEqual([['failed'], ['blocked']]);
 });
 
-test('refused once (not blocked), then allowed in the settings: it comes on as well', async () => {
+test('refused once (not blocked), then allowed elsewhere: its button turns it on', async () => {
   p = fakePlatform(NO, NO);
   await allow(p);
   await join(p, false);
   expect(screen.getByTestId('room-mic-denied')).toBeTruthy();
   p.media.check.mockResolvedValue(ALL);
-  p.media.askMic.mockResolvedValue('granted');
   await comeBack();
+  expect(p.client.setMic).not.toHaveBeenCalled();
+  p.media.askMic.mockResolvedValue('granted');
+  await press(R.mic.turnOn);
   expect(p.client.setMic).toHaveBeenCalledWith(true);
 });

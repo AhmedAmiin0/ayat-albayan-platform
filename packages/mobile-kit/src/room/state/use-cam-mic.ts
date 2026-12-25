@@ -18,14 +18,26 @@ export function useCamMic(
     setAnswer(next);
     return next;
   };
+  const question = useRef<Promise<CamMicAnswer> | null>(null);
+  // Android answers a second question at once with nothing, which would read as blocked.
+  const oneAtATime = (put: () => Promise<CamMicAnswer>) => {
+    question.current ??= put().finally(() => {
+      question.current = null;
+    });
+    return question.current;
+  };
+  const askBoth = async () => keep(await media.ask());
+  const askOne = async () => {
+    const mic = await media.askMic();
+    const now = keep({ ...latest.current, mic });
+    dispatch({ type: 'rechecked', answer: now });
+    return now;
+  };
   return {
     answer,
+    now: () => latest.current,
     seen: (now) => keep(keptAnswer(latest.current, now)),
-    ask: async () => keep(await media.ask()),
-    askMic: async () => {
-      const mic = await media.askMic();
-      dispatch({ type: 'rechecked', answer: keep({ ...latest.current, mic }) });
-      return mic;
-    },
+    ask: () => oneAtATime(askBoth),
+    askMic: async () => (await oneAtATime(askOne)).mic,
   };
 }

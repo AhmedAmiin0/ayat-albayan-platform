@@ -41,6 +41,7 @@ export function RoomLive(props: RoomLiveProps) {
           <MicNotice
             off={controls.micOff}
             onFix={controls.turnMicOn}
+            onSettings={controls.openMicSettings}
             onClose={controls.closeMicNotice}
           />
         </View>

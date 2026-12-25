@@ -32,6 +32,7 @@ const controls = (mutedByStaff: boolean, micOff: MicOff | null) => ({
   mutedByStaff,
   micOff,
   turnMicOn: noop,
+  openMicSettings: noop,
   closeMicNotice: noop,
 });
 

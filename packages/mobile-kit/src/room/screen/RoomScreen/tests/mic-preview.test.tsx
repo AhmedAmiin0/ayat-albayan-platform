@@ -2,7 +2,7 @@ import { act, screen } from '@testing-library/react-native';
 import { CREDS, fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { CamMicAnswer } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
-import { ALL, allow, backInApp, BLOCKED, comeBack, mount, NO, press, watchPhone } from './mic-kit';
+import { allow, backInApp, BLOCKED, comeBack, mount, NO, press, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 const CAM_ONLY: CamMicAnswer = { mic: 'denied', cam: 'granted' };
@@ -80,17 +80,6 @@ test('the mic allowed after the camera: no notice left, the camera stays on', as
   expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: true });
 });
 
-test('a kept choice never joins once the preview asked for the mic: «انضم» does', async () => {
-  p = fakePlatform(NO, CAM_ONLY);
-  p.devices.load.mockResolvedValue({ mic: false, cam: true });
-  await allow(p, { rememberChoice: true });
-  p.media.askMic.mockResolvedValue('granted');
-  await press(R.mic.allow);
-  expect(p.client.connect).not.toHaveBeenCalled();
-  await press(R.preview.join);
-  expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: true });
-});
-
 test('a camera turned off before allowing the mic stays off', async () => {
   p = fakePlatform(NO, CAM_ONLY);
   p.devices.load.mockResolvedValue({ mic: true, cam: true });
@@ -101,15 +90,4 @@ test('a camera turned off before allowing the mic stays off', async () => {
   expect(p.client.connect).not.toHaveBeenCalled();
   await press(R.preview.join);
   expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: false });
-});
-
-test('a kept choice waits for «انضم» after the settings too', async () => {
-  p = fakePlatform(NO, BLOCKED);
-  p.devices.load.mockResolvedValue({ mic: false, cam: true });
-  await allow(p, { rememberChoice: true });
-  p.media.check.mockResolvedValue(ALL);
-  await comeBack();
-  expect(p.client.connect).not.toHaveBeenCalled();
-  await press(R.preview.join);
-  expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: true });
 });

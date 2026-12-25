@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Linking, Platform } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import type { MicOff } from '../../../model/mic.types';
 import { MicNotice } from './MicNotice';
@@ -15,13 +15,14 @@ const off = (part: Partial<MicOff>): MicOff => ({
   ...part,
 });
 const draw = (part: Partial<MicOff>, onFix = jest.fn(), onClose = jest.fn()) =>
-  render(<MicNotice off={off(part)} onFix={onFix} onClose={onClose} />);
+  render(<MicNotice off={off(part)} onFix={onFix} onSettings={jest.fn()} onClose={onClose} />);
 
 beforeEach(() => jest.clearAllMocks());
 
 test.each([
   ['denied', M.denied, M.allow],
   ['failed', M.failed, t.common.retry],
+  ['off', M.off, M.turnOn],
 ] as const)('%s: says no one hears you, its button tries again', async (problem, line, label) => {
   const onFix = jest.fn();
   await draw({ problem }, onFix);
@@ -36,12 +37,19 @@ test.each([
   ['android', M.blockedAndroid],
 ] as const)('blocked on %s: the way in its settings, which the button opens', async (os, line) => {
   jest.replaceProperty(Platform, 'OS', os);
-  const open = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
   const onFix = jest.fn();
-  await draw({ problem: 'blocked' }, onFix);
+  const onSettings = jest.fn();
+  await render(
+    <MicNotice
+      off={off({ problem: 'blocked' })}
+      onFix={onFix}
+      onSettings={onSettings}
+      onClose={jest.fn()}
+    />,
+  );
   expect(screen.getByText(line)).toBeTruthy();
   await press(settings);
-  expect(open).toHaveBeenCalledTimes(1);
+  expect(onSettings).toHaveBeenCalledTimes(1);
   expect(onFix).not.toHaveBeenCalled();
 });
 
@@ -74,14 +82,28 @@ test('TalkBack reads the line, and VoiceOver hears it when it shows', async () =
 test('the same words after another failed try are a new line, so TalkBack reads them', async () => {
   await draw({ said: 1 });
   const first = screen.getByText(M.failed);
-  await screen.rerender(<MicNotice off={off({ said: 1 })} onFix={jest.fn()} onClose={jest.fn()} />);
+  await screen.rerender(
+    <MicNotice
+      off={off({ said: 1 })}
+      onFix={jest.fn()}
+      onSettings={jest.fn()}
+      onClose={jest.fn()}
+    />,
+  );
   expect(screen.getByText(M.failed)).toBe(first);
-  await screen.rerender(<MicNotice off={off({ said: 2 })} onFix={jest.fn()} onClose={jest.fn()} />);
+  await screen.rerender(
+    <MicNotice
+      off={off({ said: 2 })}
+      onFix={jest.fn()}
+      onSettings={jest.fn()}
+      onClose={jest.fn()}
+    />,
+  );
   expect(screen.getByText(M.failed)).not.toBe(first);
 });
 
 test('the showcase shows every problem in both directions', async () => {
   await render(<MicNoticeShowcase />);
   expect(screen.getByTestId('showcase-rtl')).toBeTruthy();
-  expect(screen.getAllByTestId(/^room-mic-/)).toHaveLength(8);
+  expect(screen.getAllByTestId(/^room-mic-/)).toHaveLength(10);
 });

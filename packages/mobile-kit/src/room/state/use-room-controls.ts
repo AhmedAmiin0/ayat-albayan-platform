@@ -3,12 +3,14 @@ import type { AudioOutput } from '../model/audio-output';
 import type { CamMic, MicProblem } from '../model/mic.types';
 import type { RoomClient, RoomPlatform, RoomSnapshot } from '../model/room-types';
 import { useRoomMic } from './use-room-mic';
+import type { Wish } from './wish';
 
 interface ControlsInput {
   client: RoomClient;
   platform: RoomPlatform;
   snap: RoomSnapshot;
   access: CamMic;
+  press: Wish['press'];
 }
 
 /**
@@ -31,7 +33,7 @@ function useMutedByStaff(micOn: boolean, connected: boolean) {
  * Joining never forces an output; `reset` per join since each join starts on the front camera
  * and with no one's mute on it.
  */
-export function useRoomControls({ client, platform, snap, access }: ControlsInput) {
+export function useRoomControls({ client, platform, snap, access, press }: ControlsInput) {
   const { audio } = platform;
   const mic = useRoomMic({
     client,
@@ -44,10 +46,12 @@ export function useRoomControls({ client, platform, snap, access }: ControlsInpu
   const muted = useMutedByStaff(snap.micOn, snap.status === 'connected');
   /** One's own try answers the staff's mute, so their notice goes and never returns with it. */
   const turnMicOn = () => {
+    press({ mic: true });
     muted.clear();
     void mic.turnOn();
   };
   const turnMicOff = () => {
+    press({ mic: false });
     muted.mutingSelf();
     void client.setMic(false);
   };
@@ -57,9 +61,13 @@ export function useRoomControls({ client, platform, snap, access }: ControlsInpu
     mutedByStaff: muted.byStaff,
     micOff: mic.off,
     turnMicOn,
+    openMicSettings: mic.openSettings,
     closeMicNotice: mic.clear,
     toggleMic: snap.micOn ? turnMicOff : turnMicOn,
-    toggleCam: () => void client.setCamera(!snap.camOn),
+    toggleCam: () => {
+      press({ cam: !snap.camOn });
+      void client.setCamera(!snap.camOn);
+    },
     switchCamera: async () => setFront(await client.switchCamera()),
     nextOutput: async () => setOutput(await audio.next(output)),
     recheckMic: mic.recheck,

@@ -14,17 +14,19 @@ export function MicNoticeShowcase() {
     <View style={{ gap: space[6], padding: space[6], backgroundColor: color.cover }}>
       {(['rtl', 'ltr'] as const).map((direction) => (
         <View key={direction} testID={`showcase-${direction}`} style={{ direction, gap: space[4] }}>
-          {(['denied', 'blocked', 'failed'] as const).map((problem) => (
+          {(['denied', 'blocked', 'failed', 'off'] as const).map((problem) => (
             <MicNotice
               key={problem}
               off={{ problem, trying: false, said: 1 }}
               onFix={noop}
+              onSettings={noop}
               onClose={noop}
             />
           ))}
           <MicNotice
             off={{ problem: 'failed', trying: true, said: 1 }}
             onFix={noop}
+            onSettings={noop}
             onClose={noop}
           />
         </View>

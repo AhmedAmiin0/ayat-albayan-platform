@@ -1783,7 +1783,9 @@
       "denied": "Your microphone is off, so no one can hear you. Allow the app to use it.",
       "blocked": "Your microphone is off, so no one can hear you. Allow it in the device settings, then come back.",
       "blockedAndroid": "Your microphone is off, so no one can hear you. In the settings choose “Permissions”, then “Microphone”, and allow it, then come back.",
-      "failed": "The microphone could not start, so no one can hear you. End any phone call or call in another app, then try again.",
+      "failed": "The microphone could not start, so no one can hear you. Check the internet connection, then try again.",
+      "off": "Your microphone is off, so no one can hear you.",
+      "turnOn": "Turn on the microphone",
       "trying": "Turning on the microphone…",
       "allow": "Allow"
     },

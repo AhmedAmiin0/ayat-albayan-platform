@@ -18,6 +18,7 @@ export interface LiveControls extends RoomControlsActions {
   /** Why one's own microphone is off though it was asked for; null when all is well. */
   micOff: MicOff | null;
   turnMicOn: () => void;
+  openMicSettings: () => void;
   closeMicNotice: () => void;
 }
 

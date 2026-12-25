@@ -3,7 +3,7 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { MicTurn } from '../../../model/mic.types';
 import { t } from '../../../../lib/i18n/i18n';
-import { comeBack, join, mount, press, watchPhone } from './mic-kit';
+import { comeBack, join, mount, press, visitSettings, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 let p: FakePlatform;
@@ -38,31 +38,43 @@ test('a new try keeps the notice, its button busy; said again only when it fails
   expect(said(R.mic.failed)).toBe(2);
 });
 
-test('the try on coming back shows and says nothing while the answer is the same', async () => {
+test('the try after the settings changes nothing on screen until the answer differs', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   await joinedWith('refused');
-  await comeBack();
+  const line = screen.getByText(R.mic.blockedAndroid);
+  await visitSettings();
   expect(p.client.setMic).toHaveBeenCalledWith(true);
-  expect(screen.getByText(R.mic.blocked)).toBeTruthy();
   expect(busy()).toBeNull();
+  expect(screen.getByText(R.mic.blockedAndroid)).toBe(line);
   await act(async () => turned('refused'));
-  expect(screen.getByText(R.mic.blocked)).toBeTruthy();
-  expect(said(R.mic.blocked)).toBe(1);
-  await comeBack();
+  expect(screen.getByText(R.mic.blockedAndroid)).toBe(line);
+  await visitSettings();
   await act(async () => turned('failed'));
   expect(screen.getByText(R.mic.failed)).toBeTruthy();
   expect(p.reportMicOff.mock.calls).toEqual([['blocked'], ['failed']]);
 });
 
-test('closed during the try on coming back: it stays closed', async () => {
-  await joinedWith('refused');
+test('a microphone that did not start is not taken for a refusal that is over', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await joinedWith('failed');
   await comeBack();
+  expect(screen.getByText(R.mic.failed)).toBeTruthy();
+  expect(p.client.setMic).not.toHaveBeenCalled();
+});
+
+test('closed during the try after the settings: it stays closed', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await joinedWith('refused');
+  await visitSettings();
   await press(t.common.close);
   await act(async () => turned('refused'));
   expect(screen.queryByTestId(/^room-mic-/)).toBeNull();
 });
 
 test("one's own try is not doubled by the phone's dialog bringing the app back", async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
   await joinedWith('refused');
+  await press(R.permission.openSettings);
   await press(R.controls.mute);
   await comeBack();
   expect(p.client.setMic).toHaveBeenCalledTimes(1);

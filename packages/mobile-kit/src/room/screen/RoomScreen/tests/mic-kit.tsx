@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AppState, Linking, type AppStateStatus } from 'react-native';
+import { AppState, Linking, Platform, type AppStateStatus } from 'react-native';
 import { CREDS, LESSON, withInsets, type FakePlatform } from '../../../state/room-test-kit';
 import type { CamMicAnswer } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
 import { RoomScreen } from '../RoomScreen';
 
-// Test-only: the room screen with a phone that refuses the microphone, and its returns to the app.
+// Test-only: the room screen on an Android phone (iOS refuses only once a device is used) that
+// refuses the microphone, and its returns to the app.
 
 export const NO: CamMicAnswer = { mic: 'denied', cam: 'denied' };
 export const BLOCKED: CamMicAnswer = { mic: 'blocked', cam: 'granted' };
@@ -15,6 +16,7 @@ const listeners: ((s: AppStateStatus) => void)[] = [];
 
 export function watchPhone() {
   jest.restoreAllMocks();
+  jest.replaceProperty(Platform, 'OS', 'android');
   listeners.length = 0;
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_e, fn) => {
     listeners.push(fn);
@@ -31,6 +33,11 @@ const settled = (change: () => void) =>
     return Promise.resolve();
   });
 export const comeBack = () => settled(backInApp);
+/** «افتح الإعدادات» pressed in the notice, then the way back. */
+export async function visitSettings() {
+  await press(t.mobileRoom.permission.openSettings);
+  await comeBack();
+}
 
 interface Entry {
   direct?: boolean;

@@ -1,21 +1,15 @@
 import { useReducer, useState, useSyncExternalStore, type ActionDispatch } from 'react';
 import type { CamMic } from '../model/mic.types';
 import { nextPhase, type PhaseEvent, type RoomPhase } from '../model/room-phase';
-import type {
-  CamMicAnswer,
-  MediaAnswer,
-  MediaWish,
-  RoomCredentials,
-  RoomPlatform,
-} from '../model/room-types';
+import type { CamMicAnswer, MediaAnswer, RoomCredentials, RoomPlatform } from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
-import { useAutoJoin } from './use-auto-join';
 import { useCamMic } from './use-cam-mic';
 import { useKeepAwake } from './use-keep-awake';
 import { useRoomControls } from './use-room-controls';
 import { useRoomJoin } from './use-room-join';
 import { useRoomLifecycle } from './use-room-lifecycle';
 import { useRoomPreview } from './use-room-preview';
+import { useAutoJoin, useWish } from './wish';
 
 export interface RoomSessionInput {
   platform: RoomPlatform;
@@ -58,8 +52,9 @@ export function useRoomSession(input: RoomSessionInput) {
   const [phase, dispatch] = useReducer(nextPhase, START);
   const snap = useSyncExternalStore(client.subscribe, client.snapshot);
   const access = useCamMic(platform.media, dispatch);
-  const preview = useRoomPreview(platform, phase.step === 'preview', access);
-  const controls = useRoomControls({ client, platform, snap, access });
+  const wish = useWish({ devices: platform.devices, direct, remember: rememberChoice });
+  const preview = useRoomPreview({ platform, showing: phase.step === 'preview', access, wish });
+  const controls = useRoomControls({ client, platform, snap, access, press: wish.press });
   const onChecked = checkedWith(access, controls.recheckMic);
   useRoomLifecycle({ client, platform, dispatch, onChecked });
   const room = useRoomJoin({
@@ -68,18 +63,14 @@ export function useRoomSession(input: RoomSessionInput) {
     target,
     dispatch,
     fetchJoin,
+    allowed: access.now,
     onJoinedAs: input.onJoinedAs,
     onJoining: controls.reset,
     onJoined: (micOff) => void controls.joined(micOff),
   });
-  const joinWith = (wish: MediaWish) => room.join(access.answer, wish);
-  const keepChoice = useAutoJoin({
-    phase,
-    devices: platform.devices,
-    direct,
-    remember: rememberChoice,
-    join: (w) => void joinWith(w),
-  });
+  const join = () => room.join(wish.wanted);
+  const refused = preview.refusal !== null;
+  useAutoJoin({ phase, wish, refused, join: () => void join() });
   useKeepAwake({ screen: platform.screen, live: phase.step === 'live' });
   return {
     target,
@@ -92,9 +83,9 @@ export function useRoomSession(input: RoomSessionInput) {
     /** When this join went live (epoch ms): the recording pill's timer. */
     joinedAt: room.joinedAt,
     ...answers({ access, dispatch }),
-    join: async () => {
-      keepChoice(preview.wanted);
-      await joinWith(preview.wanted);
+    join: () => {
+      wish.confirm();
+      return join();
     },
     leave: room.leave,
     /** One's own end for everyone (only a reopener may end): final unless reopened in time. */
