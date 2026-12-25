@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { DealContact, DealsOfChat } from '@ab/shared';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { DealAccess } from './deal-access';
-import { dealOfChatOf } from './deal.mapper';
+import { dealOfChatOf, shownPhone } from './deal.mapper';
 import { DealPeople } from './deal-people';
 import { DealRepo } from './deal.repo';
 
@@ -31,6 +31,8 @@ export class DealLookupService {
   async contacts(q: string, user: AuthUser): Promise<{ items: DealContact[] }> {
     const viewer = await this.access.viewer(user);
     const found = await this.deals.contacts(viewer.id, q);
-    return { items: found.map((r) => ({ id: r.contact_id, name: r.name, phone: r.phone })) };
+    return {
+      items: found.map((r) => ({ id: r.contact_id, name: r.name, phone: shownPhone(r.phone) })),
+    };
   }
 }
