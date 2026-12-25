@@ -1,10 +1,23 @@
-import { canGoNext, currentMonth, shiftMonth, summaryYears, yearRange } from '@/finance/shared/month/month';
+import {
+  canGoNext,
+  currentMonth,
+  lastMonth,
+  shiftMonth,
+  summaryYears,
+  yearRange,
+} from '@/finance/shared/month/month';
 
 const NOW = new Date('2026-10-05T09:00:00Z');
 
 test('the current month follows the Riyadh clock, not UTC', () => {
   expect(currentMonth(NOW)).toBe('2026-10');
   expect(currentMonth(new Date('2026-09-30T22:30:00Z'))).toBe('2026-10');
+});
+
+test('the month that ended is the one before the Riyadh month, across a year edge', () => {
+  expect(lastMonth(NOW)).toBe('2026-09');
+  expect(lastMonth(new Date('2026-12-31T20:30:00Z'))).toBe('2026-11');
+  expect(lastMonth(new Date('2026-12-31T21:30:00Z'))).toBe('2026-12');
 });
 
 test('shiftMonth crosses year edges', () => {

@@ -60,6 +60,15 @@ describe('NotificationItem', () => {
     expect(onPick).toHaveBeenCalled();
   });
 
+  it('a kind this build does not know: its text shows, and a tap only marks it read', async () => {
+    const onPick = vi.fn();
+    row({ ...ITEM, kind: null }, onPick);
+    fireEvent.click(screen.getByText(ITEM.body));
+    await waitFor(() => expect(bellWrite).toHaveBeenCalledWith(markRead({ ids: [ITEM.id] })));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
   it('the kind decides the path (a teacher chat by its ref); a read row posts nothing', () => {
     role.current = 'teacher';
     const ref = `t_${'a'.repeat(43)}`;

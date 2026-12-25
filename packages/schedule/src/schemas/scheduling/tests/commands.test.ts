@@ -36,6 +36,7 @@ describe('RescheduleRequest (R-SCH-07)', () => {
     ['one with a local time instead of an instant', { scope: 'one', startsAt: '2026-10-06 15:00' }],
     ['rule without newRule', { scope: 'rule', startsAt: '2026-10-06T15:00:00Z' }],
     ['an unknown scope', { scope: 'all', startsAt: '2026-10-06T15:00:00Z' }],
+    ['lessons of 40 minutes', { scope: 'rule', newRule: { ...NEW_RULE, durationMin: 40 } }],
   ])('rejects %s', (_name, body) => {
     expect(rescheduleRequestSchema.safeParse(body).success).toBe(false);
   });

@@ -2,11 +2,13 @@ import {
   CUSTOM_COUNT_MAX,
   CUSTOM_COUNT_MIN,
   DISCOUNT_MAX,
-  durationFromText,
+  defaultDurationOf,
   lessonsOf,
+  openingDuration,
   PACKAGE_IDS,
   SITE_COUNTRIES,
   type RenewalPricing,
+  type WeeklyDuration,
 } from '@ab/money';
 import type { PlanChoice } from '@/finance/pricing/selection';
 import { INITIAL_FORM, type SubscribeForm } from './subscribe-form';
@@ -40,18 +42,23 @@ function discountOf(text: string | undefined): string | undefined {
   return text && Number.isFinite(n) && n >= 0 && n <= DISCOUNT_MAX ? String(n) : undefined;
 }
 
+const pillOf = (minutes: WeeklyDuration | null) => (minutes === null ? null : (`${minutes}` as const));
+
+/** The plan's usual length, unless the route names one; one that is not sold stays open. */
+const durationOf = (plan: PlanChoice, minutes: string | undefined) =>
+  pillOf(minutes ? openingDuration(plan, Number(minutes)) : defaultDurationOf(plan));
+
 /** The form a route opens with: the defaults, overridden by every valid param. */
 export function formFrom(p: FormPrefill): SubscribeForm {
   const plan = planOf(p) ?? INITIAL_FORM.plan;
   const count = countOf(p.count);
-  const duration = durationFromText(plan, p.minutes ?? '');
   const discount = discountOf(p.discount);
   const country = SITE_COUNTRIES.find((c) => c === p.country);
   return {
     ...INITIAL_FORM,
     plan,
     ...(count === undefined ? {} : { count }),
-    duration: `${duration}`,
+    duration: durationOf(plan, p.minutes),
     ...(discount === undefined ? {} : { discount }),
     ...(country ? { country } : {}),
   };
@@ -59,5 +66,7 @@ export function formFrom(p: FormPrefill): SubscribeForm {
 
 /** A renewal's calculator inputs (renewalPricing, e.g. GET /sales/money/family `renewal`) as the form. */
 export function renewalForm(p: RenewalPricing): SubscribeForm {
-  return { plan: p.pkg, count: p.count, duration: `${p.duration}`, discount: String(p.discount), country: p.country || 'guardian' };
+  const discount = String(p.discount);
+  const country = p.country || 'guardian';
+  return { plan: p.pkg, count: p.count, duration: pillOf(p.duration), discount, country };
 }

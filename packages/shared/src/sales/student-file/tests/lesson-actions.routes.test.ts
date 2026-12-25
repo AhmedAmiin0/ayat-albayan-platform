@@ -37,6 +37,7 @@ describe('salesLessonActionRoutes', () => {
   it('answers the moved lesson or the lesson and its status', () => {
     const moved = { id: ID, starts_at: AT, status: 'confirmed' };
     expect(routes.confirm.response.parse(moved)).toEqual(moved);
+    expect(routes.confirm.response.parse({ ...moved, later: 1 })).toEqual(moved);
     expect(routes.reschedule.response.safeParse({ ...moved, starts_at: 'soon' }).success).toBe(
       false,
     );

@@ -153,9 +153,6 @@
     }
   },
   "src/pricing/renewal.ts": {
-    "complexity": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     },

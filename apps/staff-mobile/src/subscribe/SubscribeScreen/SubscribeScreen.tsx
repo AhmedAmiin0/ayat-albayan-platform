@@ -74,6 +74,11 @@ export function SubscribeScreen() {
   const base = useTreeBase();
   const books = useHolds('booking.write');
   const wizard = inTree(base, { pathname: '/inbox/sales-course', params: { studentId } });
+  const submit = () => {
+    if (!pricing) return;
+    const body = { studentId, pricing, startsOn, ...used.body, ...custom.body };
+    save.mutate({ ...body, ...expectedPriceOf(quote.data) });
+  };
 
   return (
     <Screen>
@@ -94,7 +99,7 @@ export function SubscribeScreen() {
           onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
           discountExtra={<CustomAmountPill on={custom.on} onChange={custom.setOn} />}
         />
-        <PriceSection quote={quote} />
+        {pricing ? <PriceSection quote={quote} /> : null}
         <CustomPriceField price={custom} />
         <StartDayField
           days={startDays(now, tz, params.startsOn)}
@@ -130,12 +135,7 @@ export function SubscribeScreen() {
             label={save.isPending ? t.common.saving : t.inbox.subscription.make}
             busy={save.isPending}
             disabled={!priced || !custom.ok}
-            onPress={() =>
-              save.mutate({
-                ...{ studentId, pricing, startsOn, ...used.body, ...custom.body },
-                ...expectedPriceOf(quote.data),
-              })
-            }
+            onPress={submit}
           />
         )}
       </KeyboardScroll>

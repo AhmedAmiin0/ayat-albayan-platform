@@ -1284,6 +1284,7 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin to change them",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it"
     },
+    "courseLengthUnknown": "This version does not know the lesson length of this subscription. Update the app or reload the page, then book the lesson days",
     "courseBlockedAdmin": {
       "subscription_required": "This student has no active package. Record the package payment first, then book the lesson days",
       "course_exists": "This student already has weekly lessons in this period; change them from the lessons card on the student page"
@@ -2002,12 +2003,14 @@
       "USD": "USD"
     },
     "durationLabel": "Pick the lesson duration",
+    "durationOpen": "The lesson length of the last package is not offered here; pick another one to see the price",
     "durations": {
       "30": "30 minutes",
       "45": "45 minutes",
       "60": "60 minutes",
       "90": "90 minutes"
     },
+    "durationOther": "{n} minutes",
     "frequencies": {
       "weekly": "Once",
       "starter": "Twice",
@@ -2792,6 +2795,7 @@
     },
     "saved": "Subscription saved",
     "empty": "No subscriptions for this student yet",
+    "olderOwes": "No current package; money is still owed on an earlier one: {package}",
     "error": {
       "student_not_found": "This student doesn't exist",
       "subscription_not_found": "This subscription doesn't exist",
@@ -2861,6 +2865,9 @@
       "chooseSubscription": "Choose package",
       "takePhoto": "Take receipt photo",
       "pickPhoto": "Choose from photos",
+      "pickPdf": "Choose a PDF",
+      "pdfPicked": "PDF file: {name}",
+      "notPdf": "This file is not a valid PDF; pick another one",
       "retake": "Retake",
       "cameraTitle": "Camera permission",
       "cameraRationale": "We need the camera so you can photograph the transfer receipt and record it with the payment.",
@@ -10337,6 +10344,7 @@
       "extend": "Books the package lessons that have no date",
       "renew": "A new package starting on the day you pick",
       "pay": "Added to the current package payments",
+      "payOlder": "Added to the payments of the earlier package that still owes",
       "stop": "Upcoming lessons are cancelled; you choose what is refunded or still owed"
     },
     "pay": "Record a payment",
@@ -10971,7 +10979,8 @@
     "media": {
       "image": "Image",
       "pdf": "PDF",
-      "audio": "Audio"
+      "audio": "Audio",
+      "file": "File"
     },
     "open": "Open",
     "listen": "Listen",

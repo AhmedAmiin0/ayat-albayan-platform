@@ -1,7 +1,7 @@
 import { linkPrice, useLinkTarget } from '@ab/client-core';
 import { parseAmount } from '@ab/money';
 import { minLinkAmount } from '@ab/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useDebounced } from '@/features/finance/pricing';
 import { createPaymentLink, quotePaymentLink } from '@/features/sales/payment-links';
@@ -17,10 +17,10 @@ export function useLinkPay({ studentId, pricing, onCreated }: LinkPayOpts) {
   const queryClient = useQueryClient();
   const [requestId] = useState(() => crypto.randomUUID());
   const settled = useDebounced(pricing, 300);
+  const asked = pricing && settled;
   const quote = useQuery({
-    queryKey: paymentLinkKeys.quote(studentId, settled),
-    queryFn: () => quotePaymentLink({ studentId, pricing: settled }),
-    enabled: !!studentId,
+    queryKey: paymentLinkKeys.quote(studentId, asked),
+    queryFn: studentId && asked ? () => quotePaymentLink({ studentId, pricing: asked }) : skipToken,
   });
   const create = useMutation({
     mutationFn: createPaymentLink,
@@ -37,6 +37,7 @@ export function useLinkPay({ studentId, pricing, onCreated }: LinkPayOpts) {
   const amount = useLinkAmount({ key, price, maxDiscountPct: cap });
   const minAmount = price ? minLinkAmount(price.reference, cap) : null;
   const ready = !!q && settled === pricing && !quote.isFetching && !create.isPending;
+  const sendable = ready ? asked : null;
   return {
     quote,
     target,
@@ -53,9 +54,9 @@ export function useLinkPay({ studentId, pricing, onCreated }: LinkPayOpts) {
     submit: (extra: LinkExtra) => {
       amount.tried();
       const agreed = parseAmount(amount.text);
-      if (!price || !ready || amount.problem || agreed === null) return;
+      if (!sendable || !price || amount.problem || agreed === null) return;
       const pays = target.pkg ? { subscriptionId: target.pkg.id } : {};
-      const body = { studentId, pricing: settled, amount: agreed, ...pays };
+      const body = { studentId, pricing: sendable, amount: agreed, ...pays };
       create.mutate({ ...body, currency: price.currency, clientRequestId: requestId, ...extra });
     },
   };

@@ -13,7 +13,7 @@ export const REPORT_PAGE_LINES_MAX = 200;
  * title as it was then, so a disabled or renamed book never changes an old report. The PDF prints
  * it as the book and page, then the non-zero counts and the notes (bookReport in ar.json).
  */
-export const reportPageLine = z.strictObject({
+export const reportPageLine = z.object({
   book_id: z.uuid(),
   book: z.string().trim().min(1).max(TITLE_MAX),
   page: z.int().min(1).max(2000),
@@ -25,6 +25,8 @@ export const reportPageLine = z.strictObject({
 });
 export type ReportPageLine = z.infer<typeof reportPageLine>;
 
+export const sentPageLine = z.strictObject(reportPageLine.shape);
+
 const WORD_MAX = 60;
 
 /**
@@ -32,7 +34,7 @@ const WORD_MAX = 60;
  * word and its letter as they were in the mark's own version. The PDF prints it as the book, the
  * verse, the half and the word, then the kind (bookReport.verse in ar.json).
  */
-export const reportVerseMark = z.strictObject({
+export const reportVerseMark = z.object({
   book_id: z.uuid(),
   book: z.string().trim().min(1).max(TITLE_MAX),
   verse: z.int().min(1).max(999),
@@ -43,3 +45,5 @@ export const reportVerseMark = z.strictObject({
   note: z.string().trim().min(1).max(NOTE_MAX).nullable(),
 });
 export type ReportVerseMark = z.infer<typeof reportVerseMark>;
+
+export const sentVerseMark = z.strictObject(reportVerseMark.shape);

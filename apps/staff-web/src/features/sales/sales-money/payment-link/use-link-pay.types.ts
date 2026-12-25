@@ -10,8 +10,8 @@ export type LinkExtra = Omit<
 export interface LinkPayOpts {
   /** Empty while online payment is not picked: nothing is asked. */
   studentId: string;
-  /** One object per form (the step keeps it): the debounce settles on this very object. */
-  pricing: SubscriptionPricing;
+  /** One object per form: the debounce settles on it; null = no length chosen, nothing is asked. */
+  pricing: SubscriptionPricing | null;
   onCreated: (link: PaymentLinkView) => Promise<void>;
 }
 

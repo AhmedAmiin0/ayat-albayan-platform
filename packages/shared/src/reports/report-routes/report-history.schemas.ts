@@ -10,7 +10,7 @@ const score = z.number().nullable();
 const reportStudentSchema = z.object({ id: z.string(), code: z.string(), name: z.string() });
 
 const sendState = {
-  attendance: z.enum(ATTENDANCES).nullable(),
+  attendance: z.enum(ATTENDANCES).nullable().catch(null),
   grade_overall: z.enum(GRADES).nullable(),
   status: z.enum(REPORT_STATUSES),
   pdf_status: z.enum(PDF_STATUSES).nullable(),

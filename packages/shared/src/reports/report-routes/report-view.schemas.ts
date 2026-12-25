@@ -1,4 +1,4 @@
-import { PDF_STATUSES, REPORT_STATUSES } from '@ab/catalog';
+import { ATTENDANCES, PDF_STATUSES, REPORT_STATUSES } from '@ab/catalog';
 import { z } from 'zod';
 import { reportPageReportSchema } from '../page';
 import { reportAttachmentViewSchema } from '../page-access';
@@ -11,6 +11,8 @@ export const reportViewSchema = reportPageReportSchema.extend({
   lesson_id: z.string(),
   student_id: z.string(),
   teacher_id: z.string(),
+  /** Closed, unlike the page's: the form sends it back, and an unknown one read as none is lost. */
+  attendance: z.enum(ATTENDANCES).nullable(),
   status: z.enum(REPORT_STATUSES),
   version: z.int().min(0),
   pdf_status: z.enum(PDF_STATUSES).nullable(),

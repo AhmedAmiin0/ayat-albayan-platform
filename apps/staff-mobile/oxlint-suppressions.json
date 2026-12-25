@@ -932,11 +932,6 @@
       "count": 1
     }
   },
-  "src/earnings/components/PaymentItem.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/earnings/components/SessionItem.tsx": {
     "ab/no-restricted-syntax": {
       "count": 2
@@ -1387,7 +1382,7 @@
   },
   "src/inbox/composer/voice/send-voice.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/inbox/composer/voice/use-voice-recorder.ts": {
@@ -2718,11 +2713,6 @@
       "count": 1
     }
   },
-  "src/money/receivables/ReceivableItem.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/money/receivables/ReceivablesScreen/ReceivablesScreen.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -3231,14 +3221,6 @@
       "count": 1
     }
   },
-  "src/payments/screens/PaymentScreen/PaymentScreen.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/payments/screens/PaymentScreen/tests/submit.test.tsx": {
     "typescript/no-unsafe-enum-assignment": {
       "count": 1
@@ -3554,7 +3536,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     },
     "typescript/no-confusing-void-expression": {
       "count": 1
@@ -3594,11 +3576,6 @@
   },
   "src/sales-subscribe/hooks/use-sales-payment.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/hooks/use-sales-subscribe.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -4329,9 +4306,6 @@
     }
   },
   "src/subscribe/subscribe-form/subscribe-form.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -4804,11 +4778,6 @@
     }
   },
   "src/users/create/CredentialPicker.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/users/create/CredentialResult.tsx": {
     "stylistic/max-len": {
       "count": 1
     }

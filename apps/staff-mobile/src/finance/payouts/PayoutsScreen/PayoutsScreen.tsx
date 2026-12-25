@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { BackButton, LazyList, Screen, ScreenHeader, t } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { currentMonth } from '@/finance/shared/month';
+import { lastMonth } from '@/finance/shared/month';
 import { MonthPicker } from '@/finance/shared/MonthPicker';
 import { PayoutDetail } from '@/finance/payouts/PayoutDetail';
 import { PayoutRow } from '@/finance/payouts/PayoutRow';
@@ -12,7 +12,7 @@ import { StaleNote, StateNote } from '@/finance/shared/StateNote';
 
 /** The server owns every payout rule. */
 export function PayoutsScreen() {
-  const [month, setMonth] = useState(currentMonth());
+  const [month, setMonth] = useState(lastMonth());
   const [openId, setOpenId] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);

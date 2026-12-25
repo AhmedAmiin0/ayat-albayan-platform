@@ -1,6 +1,12 @@
 import { packageKey, requestIdFor, salesSubscribeCalls } from '@ab/client-core';
 import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
@@ -9,17 +15,20 @@ import { salesKeys } from '@/core/lib/keys';
 
 const subscribe = salesSubscribeCalls(call);
 
-/** POST /sales/subscriptions/quote: the price she tells the family (no fx details). Keyed by its body. */
+/**
+ * POST /sales/subscriptions/quote: the price she tells the family (no fx details). Keyed by its
+ * body; without a pricing (no length chosen) nothing is asked and no earlier price stays.
+ */
 export function useSalesQuote(
   studentId: string,
-  pricing: SubscriptionPricing,
+  pricing: SubscriptionPricing | null,
   bind: { phone?: string } = {},
 ) {
   return useQuery({
     queryKey: salesKeys.quote(studentId, pricing, bind),
-    queryFn: () => subscribe.quote({ studentId, pricing, ...bind }),
-    placeholderData: keepPreviousData,
-    enabled: studentId !== '',
+    queryFn:
+      studentId && pricing ? () => subscribe.quote({ studentId, pricing, ...bind }) : skipToken,
+    placeholderData: pricing ? keepPreviousData : undefined,
   });
 }
 

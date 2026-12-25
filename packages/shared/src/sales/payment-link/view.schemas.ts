@@ -1,4 +1,4 @@
-import { DURATIONS, PACKAGE_SIZES } from '@ab/catalog';
+import { PACKAGE_SIZES } from '@ab/catalog';
 import { quoteSchema } from '@ab/money';
 import { z } from 'zod';
 import { PAYMENT_LINK_STATUSES, paymentLinkKindSchema, paymentLinkStatusSchema } from './schemas';
@@ -23,7 +23,7 @@ export const paymentLinkViewSchema = z.object({
   /** null = a custom lesson count. */
   package: z.enum(PACKAGE_SIZES).nullable(),
   lessons: z.number(),
-  duration: z.literal(DURATIONS),
+  duration: z.int().positive(),
   expires_at: z.string(),
   paid_at: z.string().nullable(),
   created_at: z.string(),
@@ -36,7 +36,7 @@ export type PaymentLinkView = z.infer<typeof paymentLinkViewSchema>;
 export const openUnpaidPackageSchema = z.object({
   id: z.string(),
   package: z.enum(PACKAGE_SIZES).nullable(),
-  duration: z.literal(DURATIONS),
+  duration: z.int().positive(),
   lessons_total: z.number(),
   starts_on: z.string(),
   price: z.number(),

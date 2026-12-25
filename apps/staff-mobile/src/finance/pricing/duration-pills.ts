@@ -26,3 +26,7 @@ export const planPatch = (plan: PlanChoice, duration: `${WeeklyDuration}`) => ({
   plan,
   duration: `${durationAfterSwitch({ to: plan, duration: minutesOf(duration) })}` as const,
 });
+
+/** The same while no length is chosen: it stays open until a person picks one. */
+export const openPlanPatch = (plan: PlanChoice, duration: `${WeeklyDuration}` | null) =>
+  duration === null ? { plan, duration } : planPatch(plan, duration);

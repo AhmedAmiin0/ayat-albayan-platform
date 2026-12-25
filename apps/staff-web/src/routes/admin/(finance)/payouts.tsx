@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { currentMonth } from '@/features/finance/payouts/api';
+import { lastMonth } from '@/features/finance/payouts/api';
 import {
   PayoutsPage,
   payoutsTabSearch,
@@ -17,7 +17,7 @@ export const Route = createFileRoute('/admin/(finance)/payouts')({
 });
 
 function PayoutsRoute() {
-  const { month = currentMonth(), tab } = Route.useSearch();
+  const { month = lastMonth(), tab } = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
     <PayoutsPage

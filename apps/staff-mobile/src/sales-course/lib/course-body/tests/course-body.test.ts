@@ -112,3 +112,14 @@ test('a prefilled day keeps its explicit time in the body (DST-safe)', () => {
   expect(courseRequest({ ...input, picks: [SUN_17, THU_18] })?.dayTimes).toEqual([{ weekday: 4, startTimeLocal: '17:59' }]);
   expect(courseRequest({ ...input, picks: [SUN_17, TUE_17] })).not.toHaveProperty('dayTimes');
 });
+
+test('a package of 40 minutes reads as minutes; it has no request, never one of 45', () => {
+  const view = courseView({
+    subscription: { id: 's', package: '8', duration: 40, lessons_total: 8, starts_on: '2026-10-04' },
+  });
+  expect(courseFixedText(view.subscription)).toContain('40 دقيقة');
+  const ask = { view, teacherId: maryam.id, picks: [SUN_17], requestId: REQ };
+  expect(courseRequest(ask)).toBeNull();
+  expect(courseBlock(view, 'sales')).toBe('length_unknown');
+  expect(courseBlock(view, 'admin')).toBe('length_unknown');
+});

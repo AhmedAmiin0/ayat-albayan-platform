@@ -262,6 +262,7 @@ GET /settings/public access=public guards=- code=- PublicConfigController.get
 GET /short-links access=short_links.manage guards=- code=- ManagedLinksController.list
 GET /short-links/:code access=short_links.manage guards=- code=- ManagedLinksController.detail
 GET /short-links/people access=short_links.manage guards=- code=- ManagedLinksController.people
+GET /short-links/rules access=short_links.manage guards=- code=- ManagedLinksController.rules
 GET /students access=students.read guards=- code=- StudentsController.list
 GET /students/:id access=students.read guards=- code=- StudentsController.get
 GET /students/:id/assistants access=assistants.read guards=- code=- AssistantsController.forStudent

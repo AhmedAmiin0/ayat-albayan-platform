@@ -4,6 +4,7 @@ import {
   durationAfterSwitch,
   durationFromText,
   durationsOf,
+  openingDuration,
   pricedPackage,
   tierDuration,
 } from './durations';
@@ -48,6 +49,24 @@ describe('durationFromText: a picker value read back', () => {
   it('anything else is the package default', () => {
     expect(durationFromText('standard', '90')).toBe(45);
     expect(durationFromText('weekly', '')).toBe(90);
+  });
+});
+
+describe('openingDuration: the length a picker opens on for a package sold before', () => {
+  it('keeps a length the package is sold at', () => {
+    expect(openingDuration('premium', 60)).toBe(60);
+    expect(openingDuration('weekly', 90)).toBe(90);
+  });
+
+  it('90 outside weekly opens on 45: only weekly has a 90-minute price', () => {
+    expect(openingDuration('premium', 90)).toBe(45);
+    expect(openingDuration('custom', 90)).toBe(45);
+  });
+
+  it('a length no package is sold at opens on none, never on the usual one', () => {
+    expect(openingDuration('standard', 40)).toBeNull();
+    expect(openingDuration('weekly', 50)).toBeNull();
+    expect(openingDuration('custom', Number.NaN)).toBeNull();
   });
 });
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { DIR, checkAll, checkNames, lintSql } from './migration-check.mjs';
+import { DIR, checkAll, checkNames, lintSql, removedMigrations } from './migration-check.mjs';
 
 test('checkNames accepts ordered unique names', () => {
   assert.deepEqual(checkNames(['20261001000001_a.sql', '20261001000002_b.sql']), []);
@@ -41,6 +41,25 @@ test('checkAll only lints added files', () => {
   const e = checkAll({ files: ['a.sql', 'b.sql'], baseFiles: ['a.sql'], read });
   assert.ok(e.some((x) => x.startsWith('b.sql: unbalanced')));
   assert.ok(!e.some((x) => x.startsWith('a.sql: empty')));
+});
+
+test('a deleted migration that is on develop is named', () => {
+  const fork = ['20261001000001_a.sql', '20261001000002_b.sql'];
+  const removed = removedMigrations(['20261001000001_a.sql'], fork);
+  assert.equal(removed.length, 1);
+  assert.match(removed[0], /^20261001000002_b\.sql: .*deleted/);
+  assert.deepEqual(removedMigrations(fork, fork), []);
+});
+
+test('a renamed migration counts as deleted', () => {
+  const removed = removedMigrations(['20261001000009_a.sql'], ['20261001000001_a.sql']);
+  assert.match(removed[0], /^20261001000001_a\.sql/);
+});
+
+test('a migration added and removed inside the branch is fine', () => {
+  const fork = ['20261001000001_a.sql'];
+  assert.deepEqual(removedMigrations([...fork, '20261001000003_c.sql'], fork), []);
+  assert.deepEqual(removedMigrations(fork, fork), []);
 });
 
 test('the repository migrations have valid, unique, ordered names', () => {

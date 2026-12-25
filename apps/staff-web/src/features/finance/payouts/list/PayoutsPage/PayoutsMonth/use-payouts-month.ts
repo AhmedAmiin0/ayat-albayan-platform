@@ -12,6 +12,7 @@ import {
   type PayoutView,
 } from '@/features/finance/payouts/api';
 import { payoutColumns } from '@/features/finance/payouts/list/payout-columns';
+import { usePayoutRights } from '@/features/finance/payouts/list/use-payout-rights';
 import type { PayoutDialog } from '@/features/finance/payouts/pay/PayoutDialogs';
 
 const teacherOptions = (rows: readonly PayoutView[]) =>
@@ -51,6 +52,7 @@ export function usePayoutsMonth({ month }: { month: string }) {
   const rows = list.data ?? [];
   const direct = { approve: approve.move.mutate, receipt: (p: PayoutView) => receipt.mutate(p.id) };
   const columns = payoutColumns({
+    may: usePayoutRights(),
     teachers: teacherOptions(rows),
     approving: approve.approving,
     onAction: (p, action) =>

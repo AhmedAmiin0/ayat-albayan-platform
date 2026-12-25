@@ -15,11 +15,8 @@ describe('renewalPricingSchema', () => {
     expect(renewalPricingSchema.parse(seed)).toEqual(seed);
   });
 
-  it('refuses a tier, duration or country the calculator does not offer', () => {
+  it('refuses a tier or country the calculator does not offer', () => {
     expect(accepts({ ...DEFAULT_RENEWAL_PRICING, pkg: 'gold' })).toBe(false);
-    expect(accepts({ ...DEFAULT_RENEWAL_PRICING, duration: 50 })).toBe(false);
-    expect(accepts({ ...DEFAULT_RENEWAL_PRICING, duration: 90 })).toBe(false);
-    expect(accepts({ ...DEFAULT_RENEWAL_PRICING, pkg: 'custom', duration: 90 })).toBe(false);
     expect(accepts({ ...DEFAULT_RENEWAL_PRICING, country: 'EG' })).toBe(false);
   });
 
@@ -27,6 +24,22 @@ describe('renewalPricingSchema', () => {
     for (const duration of [30, 45, 60, 90]) {
       expect(accepts({ ...DEFAULT_RENEWAL_PRICING, pkg: 'weekly', duration })).toBe(true);
     }
+  });
+
+  it('accepts no length: the last package had one that is not sold, so a person picks it', () => {
+    const open = { ...DEFAULT_RENEWAL_PRICING, duration: null };
+    expect(renewalPricingSchema.parse(open)).toEqual(open);
+  });
+
+  it.each([
+    ['standard', 50],
+    ['standard', 90],
+    ['custom', 90],
+    ['weekly', 75],
+  ])('reads a length %s is not sold at as none, never as another one: %i', (pkg, duration) => {
+    const seed = { ...DEFAULT_RENEWAL_PRICING, pkg };
+    const read = renewalPricingSchema.parse({ ...seed, duration });
+    expect(read).toEqual({ ...seed, duration: null });
   });
 
   it('refuses a lesson count or a discount outside the calculator range', () => {

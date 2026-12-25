@@ -104,9 +104,12 @@ function report(l: LessonView, now: Date): TodayAlert | null {
 
 const onDay = (iso: string, i: AlertInput, day: string) => localDateIn(new Date(iso), i.tz) === day;
 
+/** A kind this build does not know stays in the bell. */
+const lifted = (n: NotificationItem): boolean => n.kind !== null && BELL_SHOWN[n.kind];
+
 const bellAlerts = (i: AlertInput, day: string): TodayAlert[] =>
   i.bell
-    .filter((n) => n.read_at === null && BELL_SHOWN[n.kind] && onDay(n.created_at, i, day))
+    .filter((n) => n.read_at === null && lifted(n) && onDay(n.created_at, i, day))
     .map((item) => ({ kind: 'bell', key: `bell:${item.id}`, item }));
 
 /** A move inside today is mentioned once, on the new lesson. */

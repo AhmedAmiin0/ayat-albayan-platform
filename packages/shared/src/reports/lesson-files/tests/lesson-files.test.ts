@@ -5,6 +5,7 @@ import {
   lessonFileMediaOf,
   lessonFileRegisterSchema,
   lessonFileUploadSchema,
+  lessonFileViewSchema,
   portalLessonFileSchema,
 } from '..';
 
@@ -39,6 +40,16 @@ describe('lessonFileRegisterSchema', () => {
     });
     expect(v.visible_to_family).toBe(true);
     expect(v.title).toBe('ورقة');
+  });
+});
+
+describe('lessonFileViewSchema', () => {
+  it('reads a file of a later kind as teacher material, and a later medium as a plain file', () => {
+    const file = {
+      id: 'f', lesson_id: 'l', kind: 'quiz', title: 'ورقة', mime: 'video/mp4', size: 1,
+      media: 'video', visible_to_family: true, created_at: '2026-11-17T10:00:00.000Z',
+    };
+    expect(lessonFileViewSchema.parse(file)).toEqual({ ...file, kind: 'material', media: 'file' });
   });
 });
 

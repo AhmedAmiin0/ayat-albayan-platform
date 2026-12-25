@@ -9,7 +9,7 @@ import { attendanceKindSchema } from '../student/details-answer.schemas';
 const count = z.number().int().nonnegative();
 
 /** The row's report state for the teacher: write / edit (inside the window) / view. */
-export const attendanceRowReportSchema = z.strictObject({
+export const attendanceRowReportSchema = z.object({
   status: z.enum(REPORT_STATUSES),
   submitted_at: instant.nullable(),
   sent_at: instant.nullable(),
@@ -18,15 +18,15 @@ export const attendanceRowReportSchema = z.strictObject({
 });
 export type AttendanceRowReport = z.infer<typeof attendanceRowReportSchema>;
 
-/** `kind` is null when moved; `attendance` null: unmarked. */
-export const attendanceTableRowSchema = z.strictObject({
+/** `kind` is null when moved; `attendance` null: unmarked. Null also for a mark not known here. */
+export const attendanceTableRowSchema = z.object({
   lesson_id: id(),
   starts_at: instant,
   duration_min: count,
   teacher_name: z.string().nullable(),
   status: z.enum(LESSON_STATUSES),
-  attendance: z.enum(ATTENDANCES).nullable(),
-  kind: attendanceKindSchema.nullable(),
+  attendance: z.enum(ATTENDANCES).nullable().catch(null),
+  kind: attendanceKindSchema.nullable().catch(null),
   /** A report of this student for this lesson was submitted (sent). */
   report_sent: z.boolean(),
   /** That report's id (it opens for any student); else null. */
@@ -61,7 +61,7 @@ export const ATTENDANCE_TOTAL_KINDS = [
 export const attendanceTotalKindSchema = z.enum(ATTENDANCE_TOTAL_KINDS);
 export type AttendanceTotalKind = z.infer<typeof attendanceTotalKindSchema>;
 
-export const studentAttendanceTableSchema = z.strictObject({
+export const studentAttendanceTableSchema = z.object({
   month: monthParam,
   /** Every month with a past lesson, newest first (the current one always). */
   months: z.array(monthParam),

@@ -4,7 +4,7 @@ import { markKind } from '../../reports';
 import { bandColor, bandHeight, bandWidth, pageUnit } from './band.schemas';
 import { bookPageSchema, bookVersionSchema } from './books.schemas';
 
-const storedRing = z.strictObject({
+const storedRing = z.object({
   id: id(),
   kind: markKind,
   x: pageUnit,
@@ -12,7 +12,7 @@ const storedRing = z.strictObject({
   note: z.string().nullable(),
 });
 
-const storedBand = z.strictObject({
+const storedBand = z.object({
   id: id(),
   kind: z.literal('highlight'),
   x: pageUnit,
@@ -26,8 +26,13 @@ const storedBand = z.strictObject({
 export const storedPageMarkSchema = z.discriminatedUnion('kind', [storedRing, storedBand]);
 export type StoredPageMark = z.infer<typeof storedPageMarkSchema>;
 
+/** The page's marks; one of a kind this build cannot draw is left out, the page still opens. */
+const pageMarks = z
+  .array(storedPageMarkSchema.nullable().catch(null))
+  .transform((marks) => marks.filter((mark) => mark !== null));
+
 /** One page that carries a mark of the lesson, its image signed for a short while. */
-export const lessonBookPageSchema = z.strictObject({
+export const lessonBookPageSchema = z.object({
   book_id: id(),
   title: z.string(),
   page: bookPageSchema,
@@ -35,7 +40,7 @@ export const lessonBookPageSchema = z.strictObject({
   url: z.url(),
   w: z.int().min(1),
   h: z.int().min(1),
-  marks: z.array(storedPageMarkSchema),
+  marks: pageMarks,
 });
 export type LessonBookPage = z.infer<typeof lessonBookPageSchema>;
 
@@ -43,7 +48,7 @@ export type LessonBookPage = z.infer<typeof lessonBookPageSchema>;
  * GET /lessons/:id/book-pages: the lesson's marked pages any time after the lesson, only pages
  * that carry a mark of that lesson (docs/78 Part 1 «Later view»).
  */
-export const lessonBookPagesSchema = z.strictObject({
+export const lessonBookPagesSchema = z.object({
   pages: z.array(lessonBookPageSchema),
   expires_at: instant,
 });

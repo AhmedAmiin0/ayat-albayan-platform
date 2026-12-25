@@ -37,6 +37,10 @@ describe('«بدأت الحلقة» (lesson_live, owner 2026-11-16)', () => {
 });
 
 describe('alertTarget', () => {
+  it('a kind this build does not know: its tap opens nothing', () => {
+    expect(alertTarget(item({ kind: null, data: { studentId: S, reportId: R } }))).toBeNull();
+  });
+
   it('a sent report opens the report; a bad id opens nothing', () => {
     expect(alertTarget(item({ data: { studentId: S, reportId: R } }))).toEqual({
       screen: 'report',

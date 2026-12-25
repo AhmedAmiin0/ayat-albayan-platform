@@ -1,8 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { bySend, mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import type { Scope } from '@/features/finance/teacher-earnings/api';
 import { page, PAYMENT } from '@/features/finance/teacher-earnings/fixtures';
 import { PaymentsHistory } from './PaymentsHistory';
@@ -19,7 +20,7 @@ const VOIDED = { ...PAYMENT, id: 'p2', voided_at: '2026-10-05T09:00:00Z', void_r
 function show(scope: Scope) {
   mockApi.onRead(() => page([PAYMENT, VOIDED]));
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={signedIn('earnings.write')}>
       <PaymentsHistory scope={scope} />
     </QueryClientProvider>,
   );

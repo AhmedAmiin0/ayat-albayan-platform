@@ -1,6 +1,7 @@
-import type { PortalLessonFile, PortalRecording } from '@ab/shared';
+import type { LessonFileMedia, PortalLessonFile, PortalRecording } from '@ab/shared';
 
-// A voice note never opens in the viewer; it plays in its own player.
+// A voice note never opens in the viewer; it plays in its own player. A file of any other type is
+// downloaded.
 
 /** Zoom of a picture, in percent: from half size to three times, a quarter per step. */
 export const ZOOM = { min: 50, max: 300, step: 25, start: 100 } as const;
@@ -9,10 +10,12 @@ export const ZOOM = { min: 50, max: 300, step: 25, start: 100 } as const;
 export const zoomBy = (zoom: number, direction: 1 | -1): number =>
   Math.min(ZOOM.max, Math.max(ZOOM.min, zoom + direction * ZOOM.step));
 
+const VIEWABLE: readonly LessonFileMedia[] = ['image', 'pdf'];
+
 /** The files the viewer shows: pictures and PDFs, in the list's order. */
 export const viewableFiles = <F extends Pick<PortalLessonFile, 'media'>>(
   files: readonly F[],
-): F[] => files.filter((file) => file.media !== 'audio');
+): F[] => files.filter((file) => VIEWABLE.includes(file.media));
 
 export interface ViewerPage<F> {
   /** 1-based. */

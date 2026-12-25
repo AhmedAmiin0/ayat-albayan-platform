@@ -62,7 +62,7 @@ const TARGETS: Partial<Record<AnyPushKind, Reader>> = {
 
 /** Where tapping the row goes; null = it only marks the row read. */
 export const alertTarget = (item: Pick<NotificationItem, 'kind' | 'data'>): AlertTarget | null =>
-  TARGETS[item.kind]?.(item.data) ?? null;
+  (item.kind && TARGETS[item.kind]?.(item.data)) ?? null;
 
 const pushData = z.record(z.string(), z.string());
 

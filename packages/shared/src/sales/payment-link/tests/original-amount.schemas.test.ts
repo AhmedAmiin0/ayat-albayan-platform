@@ -34,6 +34,14 @@ const view = {
   created_at: '2026-11-29T00:00:00Z',
 };
 
+describe('the lesson length of a link', () => {
+  it('reads a link for a package of 40 minutes', () => {
+    const later = { ...view, duration: 40 };
+    expect(paymentLinkViewSchema.parse(later)).toEqual(later);
+    expect(paymentLinkViewSchema.safeParse({ ...view, duration: 0 }).success).toBe(false);
+  });
+});
+
 describe('the original amount of a converted link', () => {
   it('parses on the public page and the staff view', () => {
     expect(publicPaymentLinkSchema.parse({ ...page, original }).original).toEqual(original);

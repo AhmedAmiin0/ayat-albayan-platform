@@ -21,7 +21,7 @@ test('the gallery hands its photo to the form', async () => {
   const onChange = jest.fn();
   await render(<ReceiptPicker receipt={null} onChange={onChange} />);
   await fireEvent.press(screen.getByRole('button', { name: m.pickPhoto }));
-  expect(pick).toHaveBeenCalledWith('library');
+  expect(pick).toHaveBeenCalledWith('library', expect.anything());
   expect(onChange).toHaveBeenCalledWith(photo(1000));
 });
 
@@ -30,6 +30,16 @@ test('over the 10 MB bucket limit: refused before any upload', async () => {
   const onChange = jest.fn();
   await render(<ReceiptPicker receipt={null} onChange={onChange} />);
   await fireEvent.press(screen.getByRole('button', { name: m.takePhoto }));
+  expect(await screen.findByText(t.payments.error.receipt_too_large)).toBeTruthy();
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('a PDF over the limit is refused before the upload', async () => {
+  pick.mockResolvedValue({ ...photo(RECEIPT_MAX_BYTES + 1), mime: 'application/pdf' });
+  const onChange = jest.fn();
+  await render(<ReceiptPicker receipt={null} onChange={onChange} />);
+  await fireEvent.press(screen.getByRole('button', { name: m.pickPdf }));
+  expect(pick).toHaveBeenCalledWith('pdf', expect.anything());
   expect(await screen.findByText(t.payments.error.receipt_too_large)).toBeTruthy();
   expect(onChange).not.toHaveBeenCalled();
 });

@@ -21,10 +21,7 @@ describe('priceListResponseSchema (GET /pricing/list)', () => {
   it.each([
     ['a currency the site does not quote', { ...list, fx: null, currency: 'EGP' }],
     ['a country the site does not price', { ...list, fx: null, country: 'EG' }],
-    [
-      'a duration no price exists for',
-      { ...list, fx: null, groups: [{ duration: 50, packages: [] }] },
-    ],
+    ['a group of no length', { ...list, fx: null, groups: [{ duration: 0, packages: [] }] }],
     ['a group without its packages', { ...list, fx: null, groups: [{ duration: 45 }] }],
     [
       'a price that is not a number',
@@ -38,6 +35,11 @@ describe('priceListResponseSchema (GET /pricing/list)', () => {
     ['a rate without its provider', { ...list, fx: { ...fx, provider: undefined } }],
   ])('refuses %s', (_why, body) => {
     expect(priceListResponseSchema.safeParse(body).success).toBe(false);
+  });
+
+  it('takes the prices of 40-minute lessons', () => {
+    const groups = [...list.groups, { duration: 40, packages: [] }];
+    expect(priceListResponseSchema.parse({ ...list, groups, fx: null }).groups).toEqual(groups);
   });
 
   it('takes a site-currency list as it is, fx null', () => {

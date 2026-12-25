@@ -111,3 +111,21 @@ test('the one «جدّد الاشتراك» with several children (no studentId)
   // A sibling not due gets a new package: the title says so.
   expect(screen.getByRole('header', { name: t.salesMoney.newSubscription })).toBeTruthy();
 });
+
+test('a last package of 40 minutes: no length chosen, no price asked and saving closed until one is', async () => {
+  const open = { ...PREMIUM, duration: null };
+  mockApiFetch.mockResolvedValue(
+    familyOf(kid({ status: 'expired', renew_due: true, renewal: open })),
+  );
+  mockParams.current = { phone: PHONE, studentId: KID, renew: '1' };
+  await renderWithQuery(<SalesSubscribeScreen />);
+  expect(await screen.findByText(p.durationOpen)).toBeTruthy();
+  const save = { name: t.salesMoney.saveSubscription };
+  expect(screen.getByRole('button', { ...save, disabled: true })).toBeTruthy();
+  expect(lastQuote()).toBeUndefined();
+  await fireEvent.press(screen.getByRole('radio', { name: p.durations['60'] }));
+  await waitFor(() =>
+    expect(lastQuote()).toMatchObject({ pricing: { tier: 'premium', duration: 60 } }),
+  );
+  expect(await screen.findByRole('button', { ...save, disabled: false })).toBeTruthy();
+});

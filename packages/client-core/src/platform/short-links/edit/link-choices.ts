@@ -1,7 +1,7 @@
 import { SHORT_LINK_MAX_DAYS } from '@ab/shared';
 import { addDaysIn, localDateIn, zonedInstant, type ZonedClock as LinkClock } from '@ab/time';
 import { roleKey, type RoleKey } from '../link-people';
-import { EXPIRY_DAY_CHOICES, expiresAtOf, type LinkExpiry } from '../link-form';
+import { expiresAtOf, type LinkExpiry } from '../link-form';
 
 /** shortLinks.people.filters.<key>. */
 export const PEOPLE_FILTERS = ['all', 'guardians', 'students', 'teachers', 'staff'] as const;
@@ -22,11 +22,12 @@ const GROUP: Readonly<Record<RoleKey, Exclude<PeopleFilter, 'all'>>> = {
 export const inPeopleFilter = (filter: PeopleFilter, role: string): boolean =>
   filter === 'all' || GROUP[roleKey(role)] === filter;
 
-export type ExpiryChip = (typeof EXPIRY_DAY_CHOICES)[number] | 'date';
+export type ExpiryChip = number | 'date';
 
-export function expiryChip(expiry: LinkExpiry): ExpiryChip {
+/** The lit chip among `choices` (expiryDayChoices). */
+export function expiryChip(expiry: LinkExpiry, choices: readonly number[]): ExpiryChip {
   const days = expiry.kind === 'days' ? expiry.days : -1;
-  return EXPIRY_DAY_CHOICES.find((d) => d === days) ?? 'date';
+  return choices.find((d) => d === days) ?? 'date';
 }
 
 /** A custom expiry date ends at the close of the picked day, in the viewer's zone. */

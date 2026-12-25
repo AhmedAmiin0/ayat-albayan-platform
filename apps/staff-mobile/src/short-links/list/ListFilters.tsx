@@ -15,7 +15,7 @@ export const FIRST_VIEW: ListView = { status: 'all', owner: 'all', search: '' };
 interface ListFiltersProps {
   view: ListView;
   onChange: (view: ListView) => void;
-  /** short_links.all: the other owners on the loaded rows (ownerChoices); null hides the pills. */
+  /** short_links.all: everyone else who made a link (useOtherOwners); null hides the pills. */
   owners: LinkOwner[] | null;
 }
 

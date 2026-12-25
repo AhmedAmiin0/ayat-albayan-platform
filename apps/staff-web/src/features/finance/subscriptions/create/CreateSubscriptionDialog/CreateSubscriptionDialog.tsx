@@ -33,7 +33,7 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
         <form id={v.formId} className="grid gap-5" onSubmit={v.submit} noValidate>
           <PickedStudent student={v.student} fixed={v.fixedStudent} onPick={v.setStudent} />
           <PricingFields form={v.form} set={v.setPricing} />
-          {v.student && <QuotePreview studentId={v.student.id} pricing={v.pricing} />}
+          {v.student && v.pricing && <QuotePreview studentId={v.student.id} pricing={v.pricing} />}
           {v.student && <CustomAmountToggle {...v.price.toggle} />}
           <CustomPriceField price={v.price} />
           <StartFields day={v.day} notes={v.notes} onNotes={v.setNotes} />

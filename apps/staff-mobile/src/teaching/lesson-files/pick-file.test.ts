@@ -16,7 +16,7 @@ const photo = { uri: 'file:///cache/p.jpg', width: 9, height: 9, mimeType: 'imag
 const pdf = { uri: 'file:///cache/w.pdf', name: 'ورقة الواجب.pdf', mimeType: 'application/pdf', lastModified: 0 };
 
 const realFetch = globalThis.fetch;
-const fetchMock = jest.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(7) }));
+const fetchMock = jest.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(7) }));
 beforeEach(() => {
   jest.clearAllMocks();
   globalThis.fetch = fetchMock as unknown as typeof fetch;

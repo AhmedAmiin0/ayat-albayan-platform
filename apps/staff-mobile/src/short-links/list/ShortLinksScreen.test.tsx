@@ -3,12 +3,16 @@ import { router } from 'expo-router';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { clientWithMe, ME, OTHER, row } from '@/short-links/testing/link-fixtures';
+import { RULES } from '@ab/client-core/short-links/testing';
 import { ShortLinksScreen } from './ShortLinksScreen';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 
 const mockApiFetch = jest.fn();
 const mockApi = mockCall();
-mockApi.onRead(byPath((mockPath: string) => mockApiFetch(mockPath)));
+const mockRules = jest.fn();
+const mockReads = (path: string) =>
+  path === '/short-links/rules' ? mockRules() : mockApiFetch(path);
+mockApi.onRead(byPath(mockReads));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
@@ -29,6 +33,7 @@ const rows = [
 beforeEach(() => {
   jest.clearAllMocks();
   mockApiFetch.mockResolvedValue({ rows, total: 3 });
+  mockRules.mockResolvedValue(RULES);
 });
 
 test('the admin: every link with state, short URL, use, owner, and the owner pills', async () => {
@@ -52,6 +57,17 @@ test('the admin: one owner pill per other owner on the rows filters by that owne
   await fireEvent.press(await screen.findByRole('tab', { name: 'الزهراء' }));
   await waitFor(() =>
     expect(mockApiFetch).toHaveBeenCalledWith(`/short-links?owner=${OTHER}&pageSize=100`),
+  );
+});
+
+test('an owner whose link is not on this page is offered, never the viewer twice', async () => {
+  const away = { id: '55555555-5555-4555-8555-555555555555', name: 'Away Owner' };
+  mockRules.mockResolvedValue({ ...RULES, owners: [away, { id: ME, name: 'Me Myself' }] });
+  await renderWithQuery(<ShortLinksScreen can={all} base="/more/short-links" />, clientWithMe());
+  await fireEvent.press(await screen.findByRole('tab', { name: away.name }));
+  expect(screen.queryByRole('tab', { name: 'Me Myself' })).toBeNull();
+  await waitFor(() =>
+    expect(mockApiFetch).toHaveBeenCalledWith(`/short-links?owner=${away.id}&pageSize=100`),
   );
 });
 

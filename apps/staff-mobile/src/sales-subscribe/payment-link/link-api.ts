@@ -7,7 +7,13 @@ import {
 } from '@ab/client-core';
 import type { PaymentLinkCreate, PaymentLinkView } from '@ab/shared';
 import type { SubscriptionPricing } from '@ab/money';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
@@ -17,13 +23,15 @@ import { salesKeys, studentKeys } from '@/core/lib/keys';
 
 const links = paymentLinkCalls(call);
 
-/** POST /sales/payment-links/quote: the reference price and the admin's cap. Keyed by its body. */
-export function useLinkQuote(studentId: string, pricing: SubscriptionPricing) {
+/**
+ * POST /sales/payment-links/quote: the reference price and the admin's cap. Keyed by its body;
+ * nothing is asked without a pricing (no length chosen).
+ */
+export function useLinkQuote(studentId: string, pricing: SubscriptionPricing | null) {
   return useQuery({
     queryKey: salesKeys.linkQuote(studentId, pricing),
-    queryFn: () => links.quote({ studentId, pricing }),
-    placeholderData: keepPreviousData,
-    enabled: studentId !== '',
+    queryFn: studentId && pricing ? () => links.quote({ studentId, pricing }) : skipToken,
+    placeholderData: pricing ? keepPreviousData : undefined,
   });
 }
 

@@ -57,6 +57,12 @@ test('no staff yet says so', async () => {
   expect(await screen.findByText(p.staffEmpty)).toBeTruthy();
 });
 
+test('a role this build does not know: the name without a role word', async () => {
+  mockApi.onRead(() => ({ enabled: true, staff: [{ ...row('a', null), role: null }] }));
+  await renderWithQuery(<StaffPresenceSection />);
+  expect(await screen.findByText('اسم a')).toBeTruthy();
+});
+
 test('online first, then newest last seen, never seen last; «متصلون الآن: 1»', async () => {
   const staff = [row('a', ago(30)), row('b', null), row('c', ago(5)), row('d', ago(50))];
   mockApi.onRead(() => ({ enabled: true, staff }));

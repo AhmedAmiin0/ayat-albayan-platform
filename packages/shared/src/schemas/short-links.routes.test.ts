@@ -1,6 +1,7 @@
 import { routePath } from '@ab/core';
 import { describe, expect, it } from 'vitest';
 import { shortLinkGateRoutes, shortLinkRoutes } from './short-links.routes';
+import { shortCodeSchema } from './short-links';
 
 describe('shortLinkRoutes', () => {
   it('names the managed routes the api serves today (routes.snap.txt)', () => {
@@ -9,6 +10,7 @@ describe('shortLinkRoutes', () => {
       'GET /short-links',
       'GET /short-links/:code',
       'GET /short-links/people',
+      'GET /short-links/rules',
       'PATCH /short-links/:code',
       'POST /short-links',
       'POST /short-links/:code/resend',
@@ -29,6 +31,12 @@ describe('shortLinkRoutes', () => {
 
   it('refuses a code the server never makes, like the api does', () => {
     expect(shortLinkRoutes.detail.params.safeParse({ code: 'no' }).success).toBe(false);
+  });
+
+  it('a rules answer without owners is whole: only who sees every link gets them', () => {
+    const rules = { defaultDays: 7, purgeDays: 30, hosts: ['meet.google.com'] };
+    expect(shortLinkRoutes.rules.response.parse(rules)).toEqual(rules);
+    expect(shortCodeSchema.safeParse('rules').success).toBe(false);
   });
 
   it('parses a list answer with the page schema', () => {

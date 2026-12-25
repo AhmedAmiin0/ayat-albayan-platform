@@ -28,14 +28,14 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
   const [cancelId, setCancelId] = useState<string | null>(null);
   const pricing = usePricingBody(form);
   const { save, changed, failure } = useSaveSubscription(props.onSaved);
-  const view = dialogView(student, save.isPending);
+  const view = dialogView({ student, saving: save.isPending, open: pricing === null });
   const quote = useSubscriptionQuote(view.studentId, pricing);
   const price = useCustomPrice({ quote: quote.data, active: student !== null });
-  const day = useStartDay(pricingLessons(pricing));
+  const day = useStartDay(pricingLessons(form));
   const clientRequestId = useFormRequestId();
   const send = (shown: number | undefined) => {
     const custom = price.check();
-    if (!student || !day.startsOn || !custom) return;
+    if (!student || !pricing || !day.startsOn || !custom) return;
     const body = { studentId: student.id, pricing, startsOn: day.startsOn, ...day.extra };
     const extra = { ...custom, ...expectedPricePart(custom, shown), clientRequestId };
     save.mutate({ ...body, notes: notes.trim() || null, ...extra });

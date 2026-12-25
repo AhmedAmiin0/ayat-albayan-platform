@@ -25,7 +25,7 @@ export function StaffPresenceRow({ line, clock }: { line: StaffLine; clock: Pres
       >
         {row.name}
         <AppText style={{ fontFamily: type.ui[400], fontSize: type.size.xs, color: color.ink2 }}>
-          {`${t.common.listSeparator}${roleText(row.role)}`}
+          {row.role && `${t.common.listSeparator}${roleText(row.role)}`}
         </AppText>
       </AppText>
       <View style={{ flex: 1 }} />

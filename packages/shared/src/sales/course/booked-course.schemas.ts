@@ -1,5 +1,5 @@
 import { id, localDate } from '@ab/core';
-import { dayTimeSchema, lessonDuration } from '@ab/schedule';
+import { dayTimeSchema } from '@ab/schedule';
 import { z } from 'zod';
 
 /**
@@ -11,7 +11,7 @@ export const bookedCourseSchema = z.object({
   teacherId: id(),
   /** The course teacher's zone (a clash is also shown in it). */
   teacherTz: z.string(),
-  durationMin: lessonDuration,
+  durationMin: z.int().positive(),
   /** The rules' zone (the family's when booked). */
   tz: z.string(),
   /**

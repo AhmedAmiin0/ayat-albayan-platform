@@ -296,7 +296,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 6
+      "count": 5
     },
     "typescript/no-confusing-void-expression": {
       "count": 2
@@ -354,11 +354,6 @@
   "src/features/finance/finance/MoneyKpis.tsx": {
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/features/finance/finance/ReceivablesPage.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/features/finance/finance/api.ts": {
@@ -438,9 +433,6 @@
       "count": 1
     },
     "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -731,9 +723,6 @@
   "src/features/finance/subscriptions/create/pricing-form/pricing-form.ts": {
     "stylistic/max-len": {
       "count": 1
-    },
-    "ab/no-shape-checks": {
-      "count": 1
     }
   },
   "src/features/finance/subscriptions/format.ts": {
@@ -795,7 +784,7 @@
   },
   "src/features/finance/teacher-earnings/TeacherEarningsPage.tsx": {
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/finance/teacher-earnings/api.ts": {
@@ -1947,7 +1936,7 @@
   },
   "src/features/messaging/notifications/NotificationItem.tsx": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/features/messaging/notifications/NotificationList.tsx": {
@@ -4109,9 +4098,6 @@
     }
   },
   "src/features/sales/sales-money/course/course-draft.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    },
     "ab/module-boundaries": {
       "count": 2
     }

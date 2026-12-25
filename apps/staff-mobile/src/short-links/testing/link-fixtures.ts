@@ -1,4 +1,4 @@
-import { currentServerNow } from '@ab/client-core';
+import { inDays } from '@ab/client-core/short-links/testing';
 import type { ShortLinkDetail, ShortLinkPerson, ShortLinkRow } from '@ab/shared';
 import { pathKey } from '@ab/mobile-kit';
 import { createTestQueryClient } from '@/test/query';
@@ -10,10 +10,6 @@ export const ME = '11111111-1111-4111-8111-111111111111';
 export const OTHER = '22222222-2222-4222-8222-222222222222';
 const GUARDIAN = '33333333-3333-4333-8333-333333333333';
 const TEACHER = '44444444-4444-4444-8444-444444444444';
-
-const DAY = 86_400_000;
-const inDays = (days: number): string =>
-  new Date(currentServerNow().getTime() + days * DAY).toISOString();
 
 const CODE = 'K7q2M9xT';
 

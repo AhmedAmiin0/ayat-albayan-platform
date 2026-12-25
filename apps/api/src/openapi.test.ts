@@ -57,6 +57,7 @@ describe('OpenAPI document', () => {
       'GET /short-links short-links',
       'GET /short-links/:code short-links',
       'GET /short-links/people short-links',
+      'GET /short-links/rules short-links',
       'PATCH /short-links/:code short-links',
       'POST /short-links short-links',
       'POST /short-links/:code/resend short-links',

@@ -1,6 +1,5 @@
 import {
   ALL_PAYMENT_METHODS,
-  DURATIONS,
   PACKAGE_SIZES,
   PAYMENT_KINDS,
   STUDENT_STATUSES,
@@ -47,7 +46,7 @@ export const salesMoneySubscriptionViewSchema = z.object({
   student: salesStudentRefSchema,
   /** null = a custom lesson count. */
   package: z.enum(PACKAGE_SIZES).nullable(),
-  duration: z.literal(DURATIONS),
+  duration: z.int().positive(),
   lessons_total: z.number(),
   /** Taken before the platform; absent from older APIs. */
   lessons_used_before: z.number().optional(),

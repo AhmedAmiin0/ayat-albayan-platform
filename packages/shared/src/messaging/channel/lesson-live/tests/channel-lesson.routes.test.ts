@@ -55,7 +55,7 @@ describe('channelLessonRoutes', () => {
       server_now: NOW,
     });
     const leak = { items: [{ ...item, phone: '+966500000000' }], server_now: NOW };
-    expect(routes.teacherRunningAll.response.safeParse(leak).success).toBe(false);
+    expect(routes.teacherRunningAll.response.parse(leak).items[0]).not.toHaveProperty('phone');
   });
 
   it('lets each audience in by its own permission under the student-channels tag', () => {

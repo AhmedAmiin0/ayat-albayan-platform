@@ -92,6 +92,12 @@ describe('reportHistoryRoutes', () => {
     expect(routes.student.response.safeParse({ ...body, items: [bad] }).success).toBe(false);
   });
 
+  it('a mark this build does not know reads as none, and the history still opens', () => {
+    const later = { ...SUMMARY, attendance: 'left_early' };
+    const read = routes.student.response.parse({ ...page([later, SUMMARY]), series: [] });
+    expect(read.items).toEqual([{ ...SUMMARY, attendance: null }, SUMMARY]);
+  });
+
   it('answers my missing reports and my sent reports page', () => {
     expect(routes.pending.response.parse([PENDING])).toEqual([PENDING]);
     const unknown = { ...PENDING, status: 'missed' };

@@ -1,7 +1,7 @@
-import type { PackageSize } from '@ab/catalog';
+import { DURATIONS, type Duration, type PackageSize } from '@ab/catalog';
 import { packagePerWeek } from '@ab/money';
 import { wallParts } from '@ab/schedule';
-import type { CourseSubscription, SalesCourseView } from './sales-course';
+import type { CourseObstacle, CourseSubscription, SalesCourseView } from './sales-course';
 import { continueFrom } from './course-follow';
 
 // The assistant books the weekly course of a subscription she sold (R-ASST-01):
@@ -33,6 +33,28 @@ export const courseBodyPackage = (
   sub: Pick<CourseSubscription, 'package'>,
 ): Exclude<PackageSize, 'trial'> =>
   sub.package === null || sub.package === 'trial' ? '8' : sub.package;
+
+/**
+ * What a course is booked from: the sold subscription and its length; null while one is missing or
+ * the length is one this build cannot book. It is never replaced by another length: the course
+ * would not be the one the family paid for.
+ */
+export function courseBasis(
+  view: Pick<SalesCourseView, 'subscription'>,
+): { sub: CourseSubscription; durationMin: Duration } | null {
+  const sub = view.subscription;
+  const durationMin = DURATIONS.find((min) => min === sub?.duration);
+  return sub && durationMin ? { sub, durationMin } : null;
+}
+
+/** Why the course cannot be booked here: the API's own reason first, or a length not bookable. */
+export function courseObstacle(
+  view: Pick<SalesCourseView, 'blocked' | 'subscription'>,
+): CourseObstacle | null {
+  if (view.blocked) return view.blocked;
+  if (!view.subscription) return 'subscription_required';
+  return courseBasis(view) ? null : 'length_unknown';
+}
 
 /**
  * The first local day the course may start: the subscription's, or after a previous course's last

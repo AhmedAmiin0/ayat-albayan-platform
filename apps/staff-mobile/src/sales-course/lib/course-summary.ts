@@ -1,5 +1,6 @@
 import type { BookingRequest, SalesCourseView } from '@ab/shared';
 import { counted } from '@ab/core';
+import { durationText } from '@ab/schedule';
 import type { SummaryRow } from '@/booking/trial/lib/confirm-summary';
 import type { ViewerClock } from '@/core/lib/clock';
 import { t, whenText } from '@ab/mobile-kit';
@@ -12,7 +13,7 @@ export function courseFixedText(sub: SalesCourseView['subscription']): string {
   const size = sub.package
     ? t.enums.packageSize[sub.package]
     : counted(t.schedule.lessonCount, sub.lessons_total);
-  return `${size} · ${durations[String(sub.duration)] ?? String(sub.duration)}`;
+  return `${size} · ${durationText(sub.duration, durations, t.editTime.durationOther)}`;
 }
 
 interface CourseRowsInput {

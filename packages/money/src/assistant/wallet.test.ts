@@ -38,6 +38,14 @@ describe('walletTotals', () => {
     });
   });
 
+  it('1,001 lines add up to the cent', () => {
+    const many = Array.from({ length: 1001 }, () => line(0.1));
+    const earnings = Array.from({ length: 1001 }, () => earning(0.1));
+    expect(walletTotals(many, earnings, AT)).toEqual({
+      EGP: { due: 100.1, paid: 0, this_month: 100.1 },
+    });
+  });
+
   it('owed = not on a paid statement (none, draft or approved); paid = on a paid one', () => {
     const lines = [
       line(10),

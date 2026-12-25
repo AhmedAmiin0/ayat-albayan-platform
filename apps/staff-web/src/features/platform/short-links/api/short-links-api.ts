@@ -7,6 +7,6 @@ export { SHORT_LINKS_KEY } from '@ab/client-core';
 
 const client = call;
 
-export const { listQuery, detailQuery, peopleQuery } = shortLinkQueries(client);
+export const { listQuery, detailQuery, peopleQuery, rulesQuery } = shortLinkQueries(client);
 
 export const linkSends = shortLinkSends(client);

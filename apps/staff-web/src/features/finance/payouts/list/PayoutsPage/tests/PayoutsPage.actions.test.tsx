@@ -1,7 +1,8 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAYOUT } from '@/features/finance/subscriptions/money-fixture';
 import { t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import { mockApi, renderPage } from './payouts-page.fixtures';
 
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
@@ -46,6 +47,24 @@ describe('PayoutsPage (R-PAY-02, R-TCH-04, E3)', () => {
         body: expect.objectContaining({ method: 'bank', receiptPath: null }),
       }),
     );
+  });
+
+  it('a reader sees no write button; each action asks for its own right', async () => {
+    const paid = { ...PAYOUT, id: 'po-3', status: 'paid' as const, has_receipt: true };
+    const rows = [PAYOUT, { ...PAYOUT, id: 'po-2', status: 'approved' as const }, paid];
+    const p = t.payouts;
+    const writes = [p.regenerate, p.markPaid, t.finance.reopen, t.finance.unpay];
+    const shown = () =>
+      [p.approve, ...writes].filter((name) => screen.queryByRole('button', { name }));
+    const seenWith = async (...rights: Parameters<typeof signedIn>) => {
+      cleanup();
+      renderPage(rows, 'month', signedIn('payouts.read', ...rights));
+      expect(await screen.findByRole('button', { name: t.earnings.viewReceipt })).toBeTruthy();
+      return shown();
+    };
+    expect(await seenWith()).toEqual([]);
+    expect(await seenWith('payouts.write')).toEqual(writes);
+    expect(await seenWith('payouts.approve')).toEqual([p.approve]);
   });
 
   it('approved → «إعادة فتح» after a confirm; paid → «إلغاء الدفع» needs a reason', async () => {

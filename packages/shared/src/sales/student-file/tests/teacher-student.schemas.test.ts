@@ -37,9 +37,13 @@ describe('teacherStudentHeadSchema', () => {
     expect(head.parse({ ...file, course: null }).course).toBeNull();
   });
 
-  it('refuses money, an unknown status or a negative count', () => {
-    expect(head.safeParse({ ...file, price: 100 }).success).toBe(false);
-    expect(head.safeParse({ ...file, course: { ...course, price: 1 } }).success).toBe(false);
+  it('never hands money to the reader', () => {
+    const priced = head.parse({ ...file, price: 100, course: { ...course, price: 1 } });
+    expect(priced).not.toHaveProperty('price');
+    expect(priced.course).toEqual(course);
+  });
+
+  it('refuses an unknown status or a negative count', () => {
     expect(head.safeParse({ ...file, status: 'x' }).success).toBe(false);
     const left = { ...course, lessons_remaining: -1 };
     expect(head.safeParse({ ...file, course: left }).success).toBe(false);

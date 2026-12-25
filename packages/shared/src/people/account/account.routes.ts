@@ -9,7 +9,7 @@ import {
   profileUpdateSchema,
 } from './account.schemas';
 import { accountSetupSchema } from './account-setup';
-import { localeUpdateSchema } from './locale';
+import { localeAnswerSchema, localeUpdateSchema } from './locale';
 
 const access = { tags: ['me'] } as const;
 
@@ -32,7 +32,7 @@ export const accountRoutes = {
     method: 'PATCH',
     path: '/me/locale',
     body: localeUpdateSchema,
-    response: localeUpdateSchema,
+    response: localeAnswerSchema,
   }),
   profile: defineRoute({
     ...access,

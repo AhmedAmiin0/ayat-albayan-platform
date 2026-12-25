@@ -92,10 +92,10 @@ describe('priceListText — one message with every price', () => {
     expect(text[3]?.[4]).toBe('• Bulk (28 lessons): 2,970\u00A0$');
   });
 
-  it('a duration without a label falls back to its minutes', () => {
+  it('a duration without a label is said in minutes, never a bare number', () => {
     const bare = { ...labels, durations: {} };
     const text = blocks(priceListText(priceList({ ...base, table: PRICE_TABLE_V1 }), bare));
-    expect(text[1]?.[0]).toBe('Lessons of 30:');
-    expect(text[4]).toEqual(['Weekly (4 lessons - 90 each): 145\u00A0SR']);
+    expect(text[1]?.[0]).toBe('Lessons of 30 minutes:');
+    expect(text[4]).toEqual(['Weekly (4 lessons - 90 minutes each): 145\u00A0SR']);
   });
 });
