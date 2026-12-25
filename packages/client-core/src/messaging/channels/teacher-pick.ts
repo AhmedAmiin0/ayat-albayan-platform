@@ -16,6 +16,14 @@ interface ChoiceInput {
   options?: readonly (TeacherCard & { id: string })[] | undefined;
 }
 
+/** Her pick for this student, unless the list was read again without that teacher. */
+function pickOf({ studentId, pick, options }: ChoiceInput): string | undefined {
+  if (pick?.studentId !== studentId) return undefined;
+  const { teacherId } = pick;
+  const isGone = teacherId !== '' && options?.every(({ id }) => id !== teacherId) === true;
+  return isGone ? undefined : teacherId;
+}
+
 /**
  * The teacher to send: her pick for this student, else the student's own (students.teacher_id, the trial's)
  * while still active and not a man for a girl; '' = none. `body` is what POST /sales/subscriptions carries: teacherId only when set.
@@ -27,6 +35,6 @@ export function teacherChoice(
   const stored = students.find((s) => s.id === input.studentId)?.teacher_id ?? '';
   const isDefault = (o: TeacherCard & { id: string }) => o.id === stored && mayPreselect(o);
   const own = input.options && !input.options.some(isDefault) ? '' : stored;
-  const teacherId = input.pick?.studentId === input.studentId ? input.pick.teacherId : own;
+  const teacherId = pickOf(input) ?? own;
   return { teacherId, body: teacherId ? { teacherId } : {} };
 }

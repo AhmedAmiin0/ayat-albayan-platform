@@ -8213,6 +8213,13 @@
        "female"
       ]
      },
+     "girl_list": {
+      "type": "string",
+      "enum": [
+       "women_only",
+       "women_first"
+      ]
+     },
      "current_man": {
       "type": "boolean"
      },
@@ -32512,6 +32519,13 @@
        "female"
       ]
      },
+     "girl_list": {
+      "type": "string",
+      "enum": [
+       "women_only",
+       "women_first"
+      ]
+     },
      "current_man": {
       "type": "boolean"
      },
@@ -37308,6 +37322,13 @@
        "female"
       ]
      },
+     "girl_list": {
+      "type": "string",
+      "enum": [
+       "women_only",
+       "women_first"
+      ]
+     },
      "current_man": {
       "type": "boolean"
      },
@@ -39722,6 +39743,13 @@
          "enum": [
           "male",
           "female"
+         ]
+        },
+        "girl_list": {
+         "type": "string",
+         "enum": [
+          "women_only",
+          "women_first"
          ]
         },
         "current_man": {
@@ -42166,6 +42194,13 @@
        "female"
       ]
      },
+     "girl_list": {
+      "type": "string",
+      "enum": [
+       "women_only",
+       "women_first"
+      ]
+     },
      "current_man": {
       "type": "boolean"
      },
@@ -43712,6 +43747,13 @@
       "enum": [
        "male",
        "female"
+      ]
+     },
+     "girl_list": {
+      "type": "string",
+      "enum": [
+       "women_only",
+       "women_first"
       ]
      },
      "current_man": {

@@ -72,7 +72,7 @@ export function WizardStep(props: WizardStepProps) {
       <TeacherStep
         program={draft.program}
         gender={draft.gender}
-        students={studentsOf(draft)}
+        students={studentsOf(draft, booking.choice)}
         onFilter={patch}
         onPick={(teacher) => {
           patch({ teacher, ...NO_PICKS });

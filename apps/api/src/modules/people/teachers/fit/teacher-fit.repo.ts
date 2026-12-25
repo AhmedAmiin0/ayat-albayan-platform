@@ -8,7 +8,9 @@ import type { MenByStudent, StudentFile } from './teacher-fit.types';
 const occupying = [...OCCUPYING_LESSON_STATUSES];
 /** The ids go into the address of the next query, which holds no more than this. */
 const MOST_GIRLS = 400;
-const stillRuns = (now: Date) => `ends_on.is.null,ends_on.gte.${now.toISOString().slice(0, 10)}`;
+/** A pause moves the last day on when it ends, so a paused rule runs whatever its last day says. */
+const stillRuns = (now: Date) =>
+  `status.eq.paused,ends_on.is.null,ends_on.gte.${now.toISOString().slice(0, 10)}`;
 
 /** What the rule for girls' teachers asks: who teaches whom today. */
 @Injectable()

@@ -5,7 +5,7 @@ import { ACADEMY_TZ } from '@ab/time';
 import type { BookingKind } from './contract';
 import type { InvoiceDraft, MissedPick } from './draft.invoice';
 import { invoiceParts } from './draft.families';
-import type { DraftStudent } from './draft.children.types';
+import type { DraftStudent } from './draft.children';
 import type { GuestPick } from './family.types';
 import { pickedRule } from './draft.days';
 import { courseParts } from './draft.course';

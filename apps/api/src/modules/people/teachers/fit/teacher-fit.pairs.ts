@@ -1,7 +1,7 @@
 import type { Gender } from '@ab/catalog';
 import type { FileChange, MenByStudent, MergedFiles, Pair, StudentFile } from './teacher-fit.types';
 
-export const menOf = (planned: MenByStudent, studentId: string): readonly string[] =>
+const menOf = (planned: MenByStudent, studentId: string): readonly string[] =>
   planned.get(studentId) ?? [];
 
 export const teaches = (

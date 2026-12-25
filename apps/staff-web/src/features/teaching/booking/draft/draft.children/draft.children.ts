@@ -1,5 +1,5 @@
 import type { TaughtChild } from '@ab/client-core';
-import type { BookingDraft } from './draft';
+import type { BookingDraft } from '@/features/teaching/booking/draft/draft';
 
 /** The children the draft is for: the picked students, else the one typed in on the lead path. */
 export const childrenOf = (

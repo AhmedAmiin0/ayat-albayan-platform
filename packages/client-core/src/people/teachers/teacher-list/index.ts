@@ -7,7 +7,13 @@ export {
   teacherListNote,
   teacherWithTag,
 } from './teacher-list-words';
-export { isForGirl, teachersFor, teachersForAll } from './teachers-for-all';
+export {
+  askedOnceMore,
+  isForGirl,
+  isListEmpty,
+  teachersFor,
+  teachersForAll,
+} from './teachers-for-all';
 export { useForgetUnlisted } from './use-forget-unlisted';
 export { useTeacherList } from './use-teacher-list';
 export type {

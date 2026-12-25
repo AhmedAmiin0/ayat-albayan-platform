@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { childrenOf } from './draft.children';
-import { emptyDraft } from './draft';
+import { emptyDraft } from '@/features/teaching/booking/draft/draft';
 
 const SARA = { id: 's1', name: 'Sara', code: 'AB-0001', gender: 'female' as const };
 const JOUD = { id: 's2', name: 'Joud', code: 'AB-0002' };

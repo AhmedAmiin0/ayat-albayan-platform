@@ -7,9 +7,29 @@ export function teachersFor({ id, gender }: TaughtChild): TeachersFor {
   return gender ? { studentGender: gender } : {};
 }
 
-/** Only what the page knows: a child on file may come without its gender. */
-export const isForGirl = (children: readonly TaughtChild[]): boolean =>
+const isKnownGirl = (children: readonly TaughtChild[]): boolean =>
   children.some((child) => child.gender === 'female');
+
+/**
+ * Whose list to ask for beside an empty one: a child on file may come without its gender, and only
+ * the girls' rule leaves teachers out, so teachers for anybody but none for this child say a girl.
+ */
+export const askedOnceMore = (
+  children: readonly TaughtChild[],
+  listed: readonly unknown[] | undefined,
+): readonly TaughtChild[] => (listed?.length === 0 && !isKnownGirl(children) ? [{}] : []);
+
+/** Nobody can be chosen, told only once `askedOnceMore` is answered: the reason hangs on it. */
+export const isListEmpty = (
+  listed: readonly unknown[] | undefined,
+  forAnybody: { isPending: boolean },
+): boolean => listed?.length === 0 && !forAnybody.isPending;
+
+/** `forAnybody`: the answer to `askedOnceMore`. */
+export const isForGirl = (
+  children: readonly TaughtChild[],
+  forAnybody: readonly unknown[] = [],
+): boolean => isKnownGirl(children) || forAnybody.length > 0;
 
 /**
  * Children booked together get one teacher, so only those who stand in every child's list. A

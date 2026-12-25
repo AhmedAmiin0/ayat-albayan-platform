@@ -1,4 +1,10 @@
-import { isForGirl, useForgetUnlisted, useTeacherList } from '@ab/client-core';
+import {
+  askedOnceMore,
+  isForGirl,
+  isListEmpty,
+  useForgetUnlisted,
+  useTeacherList,
+} from '@ab/client-core';
 import { t } from '@ab/web-kit';
 import { childrenOf } from '@/features/teaching/booking/draft/draft.children';
 import { teacherPatch } from '@/features/teaching/booking/hint';
@@ -11,9 +17,11 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
   const children = childrenOf(draft);
   const { program, genderPref: gender } = draft;
   const teachers = useTeachersForAll({ children, program, gender });
+  const anybody = askedOnceMore(children, teachers.data);
+  const forAnybody = useTeachersForAll({ children: anybody, program, gender });
   const { showsGender, note, nobody } = useTeacherList({
     ...teachers,
-    isGirl: isForGirl(children),
+    isGirl: isForGirl(children, forAnybody.data),
     asked: gender,
     words: t.genderRule,
   });
@@ -35,7 +43,7 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
     patch,
     showsGender,
     note,
-    empty: teachers.data?.length === 0 ? (nobody ?? t.booking.noTeachers) : undefined,
+    empty: isListEmpty(teachers.data, forAnybody) ? (nobody ?? t.booking.noTeachers) : undefined,
     isLastTrials: isLastTrials(draft, asked),
   };
 }

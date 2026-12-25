@@ -37,6 +37,10 @@ describe('config ownership (decided in code)', () => {
     expect([mayDescribe(editor, 'follow_up_hours'), mayDescribe(rules, 'follow_up_hours')]).toEqual([false, true]);
   });
 
+  it('nobody describes the rule for girls: its row says who changed the rule', () => {
+    expect(mayDescribe(user('admin', ['settings.write']), 'gender_rule')).toBe(false);
+  });
+
   it('Google rows are viewable by base admins only', () => {
     expect(mayView(user('sales', ['settings.read']), 'google_sync_enabled')).toBe(false);
     expect(mayView(user('admin', []), 'google_sync_enabled')).toBe(true);

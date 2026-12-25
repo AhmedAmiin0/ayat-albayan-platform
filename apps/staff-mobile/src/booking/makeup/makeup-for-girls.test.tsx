@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
+import { PROGRAMS } from '@ab/catalog';
 import { mockCall } from '@ab/testing/mock-call';
 import { maryam } from '@/booking/testing/fixtures';
 import { listsFor, omar, onlyWomen } from '@/booking/testing/girls';
@@ -42,10 +43,21 @@ test('a man who stood in once is not offered again for a girl (R-OPEN)', async (
   expect(screen.getByText(maryam.display_name_ar)).toBeTruthy();
 });
 
-test('a teacher missing for another reason, such as the program, may still be kept', async () => {
+test('a man who teaches another program is not offered again either', async () => {
+  const inArabic = listsFor(onlyWomen);
+  const inOthers = listsFor(onlyWomen, [maryam]);
+  mockApi.onRead(async ({ path }) =>
+    (path.includes('program=arabic') ? inArabic : inOthers)(path),
+  );
+  await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
+  expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
+  await waitFor(() => expect(keep(omar.display_name_ar)).toBeNull());
+});
+
+test('a teacher no list holds, such as one who left, may still be kept', async () => {
   const away = { id: '12121212-1212-4212-8212-121212121212', display_name_ar: 'هدى' };
   await renderWithQuery(<MakeupWizard source={missedWith(away)} />);
   expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
-  await waitFor(() => expect(mockApi.reads()).toHaveLength(2));
+  await waitFor(() => expect(mockApi.reads()).toHaveLength(2 * PROGRAMS.length));
   expect(keep(away.display_name_ar)).toBeTruthy();
 });

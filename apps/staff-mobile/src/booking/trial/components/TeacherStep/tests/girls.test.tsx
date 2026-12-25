@@ -74,6 +74,12 @@ test('no woman is free for a girl; for a boy the list is just empty', async () =
   expect(await screen.findByText(t.booking.noTeachers)).toBeTruthy();
 });
 
+test('no woman is free for a girl of whom the page knows only the file', async () => {
+  mockApi.onRead(async ({ path }) => (path.includes('studentId=') ? [] : [omar]));
+  await show({ students: [{ id: 's-1' }] });
+  expect(await screen.findByText(words.nobody)).toBeTruthy();
+});
+
 test('a group gets the teachers who may teach every child: one list per child', async () => {
   mockApi.onRead(async ({ path }) => (path.includes('studentId=s-2') ? onlyWomen : [maryam, omar]));
   await show({ students: [{ gender: 'male' }, { id: 's-2' }] });

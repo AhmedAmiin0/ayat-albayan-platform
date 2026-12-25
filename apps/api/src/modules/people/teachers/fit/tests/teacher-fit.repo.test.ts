@@ -4,7 +4,8 @@ import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { TeacherFitRepo } from '@/modules/people/teachers/fit/teacher-fit.repo';
 
 const NOW = '2027-01-04T09:00:00.000Z';
-const STILL_RUNS = 'ends_on.is.null,ends_on.gte.2027-01-04';
+/** A pause moves the last day on, so a paused rule runs whatever its last day says. */
+const STILL_RUNS = 'status.eq.paused,ends_on.is.null,ends_on.gte.2027-01-04';
 const none: FakeResult = { data: [] };
 const by = (student_id: string, teacher_id: string) => ({ student_id, by: { teacher_id } });
 

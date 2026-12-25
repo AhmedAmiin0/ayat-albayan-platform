@@ -107,6 +107,14 @@ describe('POST /students/:id/course-teacher/change', () => {
     expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
   });
 
+  it('a used request id brings no man into the file of a girl either', async () => {
+    t.m.writer.replay.mockResolvedValue(RESULT);
+    t.m.fit.assertPair.mockRejectedValue(conflict('gender_rule'));
+    const res = await t.post('sales', URL, MOVE);
+    expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
+    expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
+  });
+
   it("GET teachers lists the student's options (the booking wizard's filter)", async () => {
     t.m.options.list.mockResolvedValue([{ id: T_NEW }]);
     const res = await t.get('sales', `/students/${S1}/course-teacher/teachers`);

@@ -72,6 +72,20 @@ describe('the teacher step for a girl while only women teach girls (R-OPEN)', ()
     expect(screen.queryByText(t.booking.noTeachers)).toBeNull();
   });
 
+  it('says so for a girl on file whose gender the page does not know', async () => {
+    answers({ [ALI.id]: [], 'program=quran': [MAN] });
+    showStep({ draft: { students: [ALI] } });
+    expect(await screen.findByText(G.nobody)).toBeTruthy();
+  });
+
+  it('a wish for a man made for the brother can be taken back beside the sister', async () => {
+    const hers = { ...MAN, ...ONLY, current_man: true };
+    answers({ [ALI.id]: [MAN], [SARA.id]: [hers] });
+    showStep({ draft: { students: [ALI, SARA], genderPref: 'male' } });
+    await teacher('عمر');
+    expect(genderChips()).toBeTruthy();
+  });
+
   it('offers a brother and a sister only the teachers who may teach both', async () => {
     answers({ [ALI.id]: [MAN, WOMAN, SECOND], [SARA.id]: cardsOf(ONLY, WOMAN) });
     showStep({ draft: { students: [ALI, SARA] } });

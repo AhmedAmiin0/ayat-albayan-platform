@@ -24,6 +24,11 @@ describe('GET /settings/gender-rule (R-OPEN)', () => {
     expect((await genderRule({ rows: [] }).service.view(BOSS)).changed).toBeNull();
   });
 
+  it('names nobody either when somebody only described the setting', async () => {
+    const { service } = genderRule({ rows: [aRow({ updatedBy: OFFICE })] });
+    expect((await service.view(BOSS)).changed).toBeNull();
+  });
+
   it('says who changed it last and when', async () => {
     const { service } = genderRule({ rows: [aRow({ value: false, updatedBy: BOSS })] });
     expect((await service.view(OFFICE)).changed).toEqual({ at: AT, by: 'name of boss' });

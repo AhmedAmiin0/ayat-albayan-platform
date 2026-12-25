@@ -31,11 +31,7 @@ export function TrialTeacherPick({
     program,
     gender,
   });
-  const isLeftOut = useIsLeftOut({
-    studentId,
-    program: filter.program,
-    teacherId: current?.id,
-  });
+  const isLeftOut = useIsLeftOut({ studentId, teacherId: current?.id });
   const pick = (o: BookingTeacherOption) => onPick({ id: o.id, name: teacherName(o, locale) });
   return (
     <View style={{ gap: 12 }}>

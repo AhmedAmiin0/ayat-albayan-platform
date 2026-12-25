@@ -32,7 +32,7 @@ const durations: Record<string, string> = t.enums.duration;
 /** Starts now with the room open; a 409 clash lets the admin start anyway with a reason. */
 export function InstantLessonDialog({ onClose, onStarted }: Props) {
   const clock = { ...useClock(), tz: useViewerTz() };
-  const [typed, setDraft] = useState<InstantDraft>({ students: [], teacherId: '', durationMin: DEFAULT_DURATION, reason: '' });
+  const [typed, setTyped] = useState<InstantDraft>({ students: [], teacherId: '', durationMin: DEFAULT_DURATION, reason: '' });
   const [requestId] = useState(() => crypto.randomUUID());
   const [tried, setTried] = useState(false);
   const { students } = typed;
@@ -42,6 +42,8 @@ export function InstantLessonDialog({ onClose, onStarted }: Props) {
   // Another student may leave the picked teacher out: then nobody is picked.
   const teacherId = teachers?.find((x) => x.id === typed.teacherId)?.id ?? '';
   const draft = { ...typed, teacherId };
+  // From what was typed, not from the draft: its teacher is empty while a list loads.
+  const change = (part: Partial<InstantDraft>) => setTyped((old) => ({ ...old, ...part }));
   const start = useMutation({ mutationFn: startInstant, onSuccess: (r) => onStarted(r.lessonId) });
   const conflicts = conflictsOf(start.error);
   const clashed = conflicts !== null;
@@ -69,7 +71,7 @@ export function InstantLessonDialog({ onClose, onStarted }: Props) {
       <div className="grid gap-5">
         <MeetingStudentPicker
           picked={draft.students}
-          onPicked={(students) => setDraft({ ...draft, students })}
+          onPicked={(picked) => change({ students: picked })}
         />
         {tried && problem === 'students' && <FormAlert>{t.meetings.noStudents}</FormAlert>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -78,16 +80,14 @@ export function InstantLessonDialog({ onClose, onStarted }: Props) {
             disabled={!program}
             error={tried && problem === 'teacher' ? t.meetings.noTeacher : undefined}
             value={teacherId}
-            onChange={(picked) => setDraft({ ...draft, teacherId: picked })}
+            onChange={(picked) => change({ teacherId: picked })}
           />
           <Field label={t.meetings.duration} required>
             {(p) => (
               <Select
                 {...p}
                 value={String(draft.durationMin)}
-                onChange={(e) =>
-                  setDraft({ ...draft, durationMin: Number(e.target.value) as Duration })
-                }
+                onChange={(e) => change({ durationMin: Number(e.target.value) as Duration })}
               >
                 {DURATIONS.map((d) => (
                   <option key={d} value={d}>
@@ -115,7 +115,7 @@ export function InstantLessonDialog({ onClose, onStarted }: Props) {
                 <Input
                   {...p}
                   value={draft.reason}
-                  onChange={(e) => setDraft({ ...draft, reason: e.target.value })}
+                  onChange={(e) => change({ reason: e.target.value })}
                 />
               )}
             </Field>

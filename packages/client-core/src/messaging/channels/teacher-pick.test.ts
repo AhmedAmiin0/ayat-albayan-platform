@@ -30,6 +30,17 @@ describe('teacherChoice (owner 2026-10-29: the assistant assigns the teacher at 
     expect(teacherChoice(students, { studentId: 's1', pick, options: [man] }).teacherId).toBe('t1');
   });
 
+  it('a pick the list no longer holds is not sent: the choice starts again', () => {
+    const pick = { studentId: 's1', teacherId: 't2' };
+    const gone = { studentId: 's1', pick, options: [{ id: 't1' }] };
+    expect(teacherChoice(students, gone).teacherId).toBe('t1');
+    expect(teacherChoice(students, { ...gone, options: [{ id: 't9' }] }).body).toEqual({});
+    expect(teacherChoice(students, { ...gone, options: undefined }).teacherId).toBe('t2');
+    expect(teacherChoice(students, { ...gone, options: [{ id: 't2' }] }).teacherId).toBe('t2');
+    const none = { studentId: 's1', teacherId: '' };
+    expect(teacherChoice(students, { ...gone, pick: none }).teacherId).toBe('');
+  });
+
   it('«none» picked or no student: nothing sent', () => {
     expect(teacherChoice(students, { studentId: 's1', pick: { studentId: 's1', teacherId: '' } }).body).toEqual({});
     expect(teacherChoice(students, { studentId: '', pick: null }).body).toEqual({});

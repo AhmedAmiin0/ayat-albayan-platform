@@ -22,8 +22,10 @@ const missesWoman = (answer: TeacherListAnswer): boolean =>
 export function useTeacherList(answer: TeacherListAnswer): TeacherListHead {
   const kind = useListKind(answer);
   const onlyWomen = kind === 'women_only';
+  // A wish for a man made before the girl was added has to stay in sight to be taken back.
+  const isAskable = !onlyWomen || answer.asked === 'male';
   return {
-    showsGender: kind !== null && !onlyWomen,
+    showsGender: kind !== null && isAskable,
     note: onlyWomen && !isEmpty(answer) ? answer.words.listNote : undefined,
     nobody: missesWoman(answer) ? answer.words.nobody : undefined,
   };

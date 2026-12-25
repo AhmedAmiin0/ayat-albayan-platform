@@ -1,10 +1,6 @@
 import { readSettings } from '@ab/settings';
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import {
-  neverWritten,
-  type ConfigChange,
-  type ConfigRow,
-} from '@/common/configuration/config-store/config-store.types';
+import type { ConfigChange, ConfigRow } from '@/common/configuration/config-store/config-store.types';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { GENDER_RULE_SECOND, type SecondQuestion } from './gender-rule.second.port';
 import type { StoredAnswer, StoredRule } from './gender-rule.types';
@@ -49,7 +45,7 @@ export class GenderRuleSettings {
   }
 
   private async changed(row: ConfigRow | undefined): Promise<StoredAnswer<unknown>['changed']> {
-    if (!row?.updatedAt || neverWritten(row)) return null;
+    if (!row?.updatedAt || row.value === null) return null;
     const names = await this.store.names(row.updatedBy ? [row.updatedBy] : []);
     const [by = null] = names.values();
     return { at: row.updatedAt, by };
