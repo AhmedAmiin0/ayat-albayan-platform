@@ -23,6 +23,7 @@ describe('useMoneySave: the sum that a lost payment moved itself', () => {
     first.show({ standing: 40 });
     await first.press(40);
     await app.asked[1]?.lose();
+    expect(first.form.current.last?.mark.standing).toBe(0);
     first.close();
     await app.open({ standing: 40 }).press(40);
     expect(app.ids()).toEqual(['r1', 'r1', 'r2']);

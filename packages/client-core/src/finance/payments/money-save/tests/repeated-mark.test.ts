@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MoneySaveMark, SentSave } from '../money-save.types';
-import { repeatedId } from '../repeated-id';
+import { repeatedMark } from '../repeated-mark';
 
 const ME = Symbol('this form');
 const OTHER = Symbol('an earlier form');
@@ -14,7 +14,11 @@ const save = (
 };
 const at = (standing: number | string) => ({ form: ME, standing });
 
-describe('repeatedId: the id a press sends again', () => {
+/** The id that the press sends again. */
+const repeatedId = (...press: Parameters<typeof repeatedMark>) =>
+  repeatedMark(...press)?.clientRequestId ?? null;
+
+describe('repeatedMark: the id a press sends again', () => {
   it('has none before the first press', () => {
     expect(repeatedId([], at(0))).toBeNull();
   });
@@ -60,9 +64,8 @@ describe('repeatedId: the id a press sends again', () => {
     expect(repeatedId([save('r1'), save('r2')], { ...at(40), follows: 'r1' })).toBeNull();
   });
 
-  it('measures a later form by the sum before the first try, not before the last', () => {
-    const sent = [save('r1'), save('r1', { standing: 40 })];
-    expect(repeatedId(sent, at(40))).toBeNull();
-    expect(repeatedId(sent, at(0))).toBe('r1');
+  it('names the sum that the first try was sent on', () => {
+    const sent = [save('r1', { form: ME }), save('r2', { form: ME, standing: 40 })];
+    expect(repeatedMark(sent, at(80))).toMatchObject({ clientRequestId: 'r2', standing: 40 });
   });
 });

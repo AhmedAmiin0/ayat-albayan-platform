@@ -12,7 +12,7 @@ import type {
   MoneySend,
   SentSave,
 } from './money-save.types';
-import { repeatedId } from './repeated-id';
+import { repeatedMark } from './repeated-mark';
 import { MONEY_SAVES, savesKey } from './saves-key';
 import { useAnswerTold } from './use-answer-told';
 
@@ -85,8 +85,9 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     // Asked at the press itself: a second press before the redraw finds the first one.
     if (client.isMutating({ mutationKey }) > 0) return;
     const follows = followed?.mark.clientRequestId;
-    const clientRequestId = repeatedId(saves, { form, follows, standing, item }) ?? makeId();
-    const mark: MoneySaveMark = { target, clientRequestId, form, standing, item };
+    const repeated = repeatedMark(saves, { form, follows, standing, item });
+    const first = () => ({ target, clientRequestId: makeId(), standing, item });
+    const mark: MoneySaveMark = { ...(repeated ?? first()), form };
     mutate({ input, mark });
   };
   return {

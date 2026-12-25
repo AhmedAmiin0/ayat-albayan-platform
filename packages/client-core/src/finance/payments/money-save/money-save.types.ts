@@ -8,7 +8,7 @@ export interface MoneySaveMark {
   clientRequestId: string;
   /** The open form that sent it. */
   form: symbol;
-  /** What the server had said of the target by then: its paid sum. */
+  /** What the server said of the target before the first try with this id: its paid sum. */
   standing: string | number;
   /** Where a target can take several things (packages of a student): another one is no repeat. */
   item?: string | undefined;

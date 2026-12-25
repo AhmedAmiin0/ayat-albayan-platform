@@ -37,7 +37,8 @@ export function useSaveSubscription({ studentId, pricing, onSaved }: PackageToSa
     onAnswer: () => onSaved(),
   });
   // A save found on its way may be of another package: its new price is not this one's.
-  const changed = last?.mark.standing === standing ? priceChangedQuote(error) : null;
+  const sameTerms = JSON.stringify(last?.input.pricing) === standing;
+  const changed = sameTerms ? priceChangedQuote(error) : null;
   return {
     send,
     saving,

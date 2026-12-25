@@ -1,7 +1,7 @@
 import { bookedOtherwise, type MoneySaveEffects } from '@ab/client-core';
 import type { Page } from '@ab/core';
 import type { PaymentView, StudentBalanceView } from '@ab/money';
-import { useQueryClient, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { useQueryClient, type Query, type QueryKey } from '@tanstack/react-query';
 import { z } from 'zod';
 import { pathKey } from '@ab/mobile-kit';
 import { paymentKeys, studentKeys } from '@/core/lib/keys';
@@ -12,7 +12,6 @@ import {
   withPayment,
   type PaymentInput,
 } from '@/payments/lib/optimistic';
-import { sentPaymentOf } from './sent-payments';
 
 const listParams = z.object({ studentId: z.string() });
 
@@ -22,18 +21,6 @@ const studentLists = (studentId: string) => ({
   predicate: ({ queryKey }: Query) =>
     listParams.safeParse(queryKey[2]).data?.studentId === studentId,
 });
-
-interface Press {
-  clientRequestId: string;
-  standing: string | number;
-}
-
-/** A payment sent again after its sum moved: what is shown as paid holds it already. */
-function countedBefore(client: QueryClient, { clientRequestId, standing }: Press): boolean {
-  const sent = client.getMutationCache().getAll().flatMap(sentPaymentOf);
-  const first = sent.find((payment) => payment.clientRequestId === clientRequestId);
-  return first !== undefined && first.standing !== standing;
-}
 
 interface Shown {
   snapshot: [QueryKey, unknown][];
@@ -46,6 +33,10 @@ export function usePaidAtOnce(
   const client = useQueryClient();
   const lists = studentLists(studentId);
   const balance = { queryKey: balanceKey(studentId) };
+  const paidNow = ({ subscriptionId }: PaymentInput) =>
+    client
+      .getQueryData<StudentBalanceView>(balance.queryKey)
+      ?.packages.find(({ id }) => id === subscriptionId)?.paid;
   const show = (input: PaymentInput) => {
     const row = pendingPayment(input);
     client.setQueriesData<Page<PaymentView>>(lists, (page) => withPayment(page, row));
@@ -58,7 +49,8 @@ export function usePaidAtOnce(
     onMutate: async ({ input, mark }) => {
       await Promise.all([client.cancelQueries(lists), client.cancelQueries(balance)]);
       const snapshot = [...client.getQueriesData(lists), ...client.getQueriesData(balance)];
-      if (!countedBefore(client, mark)) show(input);
+      // Sent again after its sum moved: what is shown as paid counts it already.
+      if (paidNow(input) === mark.standing) show(input);
       return { snapshot };
     },
     // An earlier try with another amount was booked: the amount shown is not.
