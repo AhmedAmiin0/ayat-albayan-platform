@@ -29,7 +29,7 @@ export function mediaErrorText(device: MediaDevice | 'share', error: unknown): s
   return t.classroom.error.device_missing;
 }
 
-/** The words for a mic, camera or share that did not start: the api's refusal, else the device's. */
+/** The words for a control that did not start: the api's refusal, else the device's. */
 export function controlErrorText(control: MediaDevice | 'share', error: unknown): string {
   const refused = classroomErrorKey(apiErrorCode(error)) !== 'unknown';
   return refused ? classroomErrorText(error) : mediaErrorText(control, error);

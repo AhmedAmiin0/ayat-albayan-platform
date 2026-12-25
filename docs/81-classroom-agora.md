@@ -123,9 +123,10 @@ call goes through it. `…/classroom/agora/`: token, pass, REST client, seats, n
 
 Tables (service role only, RLS on): `agora_seats` (`uid` key, `screen_uid`, `room`, `identity`,
 `name`, `role`, `share_allowed`, `screen_kind`, `retired_screens`, `admitted_at`, `joined_at`,
-`event_seq`, `event_at`, `removed_at`) and `agora_stays` (`notice_id` key, `room`, `uid`, `seconds`, `left_at`). `agora_usage()` gives the
-month's minutes and «unheard». `joined_at` is Agora's own join notification: it counts the people
-inside before they leave, and tells a seat that never connected. A shared screen counts once it ends.
+`event_seq`, `event_at`, `removed_at`) and `agora_stays` (`notice_id` key, `room`, `uid`, `seconds`,
+`left_at`). `agora_usage()` gives the month's minutes and «unheard». `joined_at` is Agora's own join
+notification: it counts the people inside before they leave, and tells a seat that never connected.
+A shared screen counts once it ends.
 
 Agora times its notifications in whole seconds and sends them in any order. `agora_event()` orders
 those of one seat by their `clientSeq`: a leave and a join of the same second are stored a
