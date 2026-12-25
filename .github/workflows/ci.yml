@@ -141,7 +141,7 @@ jobs:
           e2e=false; code=false
           # Here-strings, not pipes: with pipefail an early `grep -q` exit could make the test read false.
           if grep -qvE '^(apps/(staff-mobile|family-mobile)/|packages/mobile-kit/|docs/|tools/migrate/|tools/scripts/|.*\.md$)' <<< "$files" \
-            || grep -qE '^tools/scripts/(ci-checks/e2e-shards|env/write-local-env)\.mjs$' <<< "$files"; then e2e=true; fi
+            || grep -qE '^tools/scripts/((ci-checks/e2e-shards|env/write-local-env)\.mjs$|env/local-status/)' <<< "$files"; then e2e=true; fi
           if grep -qvE '^docs/|\.md$' <<< "$files" || grep -qx 'docs/09-deployment.md' <<< "$files" \
             || grep -q '^docs/design/brand/tools/' <<< "$files"; then code=true; fi
           # Job «image»: what apps/api/Dockerfile reads to install (the lockfile, the workspace manifests, .npmrc,

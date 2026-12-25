@@ -41,7 +41,6 @@ export {
   channelPresenceKey,
   type PresenceChannelLike,
   type PresenceRealtimeLike,
-  presenceSelfKey,
   presenceTopic,
   type PresenceWatch,
   staffPresenceKey,

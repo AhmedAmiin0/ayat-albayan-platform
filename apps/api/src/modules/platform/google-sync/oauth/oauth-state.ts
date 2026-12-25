@@ -2,9 +2,9 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { safeEqual } from '@/common/infra/crypto/safe-equal';
 
 // The OAuth `state` (CSRF): base64url({ u: admin id, n: nonce, e: expiry }) + '.' + HMAC-SHA256.
-// The HMAC key is derived from the server's service key (never sent anywhere); the nonce's sha256
-// is kept on google_account, single use, so a state works once, for the admin who started it,
-// for 10 minutes.
+// The HMAC key is derived from GOOGLE_STATE_SECRET, or from the server's service key while that is
+// unset (neither is ever sent anywhere). The nonce's sha256 is kept on google_account, single use,
+// so a state works once, for the admin who started it, for 10 minutes.
 
 export const STATE_TTL_MS = 10 * 60_000;
 
