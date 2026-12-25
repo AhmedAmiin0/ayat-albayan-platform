@@ -12,6 +12,8 @@ export const STAFF_PAPER_ERRORS = [
   'paper_kind_office',
   'paper_kind_off',
   'paper_kind_name_taken',
+  'paper_not_found',
+  'paper_kind_not_found',
 ] as const;
 export const staffPaperErrorSchema = z.enum(STAFF_PAPER_ERRORS);
 export type StaffPaperError = z.infer<typeof staffPaperErrorSchema>;

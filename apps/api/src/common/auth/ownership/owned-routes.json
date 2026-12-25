@@ -149,6 +149,7 @@
   "POST /crm/inbox/conversations/:id/viewing": "apps/api/src/modules/messaging/numbers/crm/inbox/tests/crm-inbox.foreign-id.http.test.ts",
   "POST /family-requests/:id/approve": "apps/api/src/modules/teaching/lessons/family-requests/tests/family-requests.foreign-id.http.test.ts",
   "POST /family-requests/:id/reject": "apps/api/src/modules/teaching/lessons/family-requests/tests/family-requests.foreign-id.http.test.ts",
+  "POST /hr/me/papers/:paperId/open": "apps/api/src/modules/people/staff/papers/own/tests/own-papers.http.test.ts",
   "POST /lesson-files/:id/url": "apps/api/src/modules/teaching/student-recordings/lesson-files/lesson-files.foreign-id.test.ts",
   "POST /lessons/:id/confirm": "apps/api/src/modules/teaching/lessons/status/tests/lesson-actions.controller.test.ts",
   "POST /lessons/:id/end": "apps/api/src/modules/teaching/classroom/live/tests/lesson-end.foreign-id.http.test.ts",

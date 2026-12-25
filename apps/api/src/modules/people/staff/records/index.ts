@@ -10,4 +10,4 @@ export {
 } from './access';
 export { StaffRecordsModule } from './records.module';
 export { StaffPapersChips, StaffShownModule } from './shown';
-export type { StaffPersonRow } from './store';
+export { StaffKindsRepo, type StaffPersonRow } from './store';

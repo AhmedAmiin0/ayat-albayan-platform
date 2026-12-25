@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { as, rolledBack, userId } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
-import { ownStaff, refusal, STAFF_TABLES } from '../../support/people/hr';
+import { staffUser } from '../../support/messaging/crm';
+import { ownStaff, refusal, staff, STAFF_TABLES } from '../../support/people/hr';
 import { code } from '../../support/people/test-accounts';
 
 // Who reaches the staff tables (docs/81-hr.md §4): the API's service role and nobody else, and
@@ -62,6 +63,25 @@ test.describe('staff access', () => {
         size: 10485760,
         mimes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
       });
+    });
+  });
+
+  test('no client sees, adds or takes a file of the bucket, not even its own person', async () => {
+    await rolledBack(async (tx) => {
+      const login = await staffUser(tx, { tag: 'hr-bucket', role: 'teacher' });
+      const member = await staff(tx, { login });
+      const name = `${member}/11111111-1111-4111-8111-111111111111.pdf`;
+      const put = (file: string) =>
+        tx`insert into storage.objects (bucket_id, name) values ('staff-papers', ${file})`;
+      const seen = () => tx`select name from storage.objects where bucket_id = 'staff-papers'`;
+      const take = () => tx`update storage.objects set name = ${`${login}/taken.pdf`}
+        where bucket_id = 'staff-papers' returning name`;
+      await put(name);
+      for (const who of [login, await userId(tx, USERS.admin.email)]) {
+        expect([...(await as(tx, who, seen))]).toEqual([]);
+        expect([...(await as(tx, who, take))]).toEqual([]);
+        expect(await code(tx, () => as(tx, who, () => put(`${who}/own.pdf`)))).toBe(DENIED);
+      }
     });
   });
 });

@@ -1,6 +1,8 @@
 import type { Tx } from '../core/rls';
+import { asApi } from './hr-records';
 
-// Papers and contracts for hr-papers.sql.spec.ts (docs/81-hr.md §6), written as the owner role.
+// Papers and contracts for the hr-paper*.sql.spec.ts specs (docs/81-hr.md §6), written as the owner
+// role, and the API's own writes of a paper.
 
 const DAY = '2027-01-01';
 
@@ -42,3 +44,57 @@ export async function paper(tx: Tx, input: NewPaper): Promise<string> {
 
 export const replaces = (tx: Tx, input: { old: string; by: string }) =>
   tx`update public.staff_papers set replaced_by = ${input.by} where id = ${input.old}`;
+
+interface AddedPaper {
+  member: string;
+  kind: string;
+  actor: string;
+  contract?: string;
+  replaces?: string;
+}
+
+/** The office's own paper, as the API adds it: accepted at once. */
+export async function addPaper(tx: Tx, input: AddedPaper): Promise<string> {
+  const path = `${input.member}/${crypto.randomUUID()}.pdf`;
+  const [row] = await asApi(
+    tx,
+    () => tx<{ id: string }[]>`select public.staff_paper_add(${input.member}, ${input.kind},
+      ${input.contract ?? null}, ${path}, 'application/pdf', 1000, null, null,
+      ${input.replaces ?? null}, ${input.actor}) as id`,
+  );
+  if (!row) throw new Error('paper not added');
+  return row.id;
+}
+
+interface AcceptedPaper {
+  member: string;
+  id: string;
+  actor: string;
+  replaces?: string;
+  /** null = no last day; absent keeps the day the person wrote. */
+  day?: string | null;
+}
+
+/** Whether the paper still waited and is accepted now. */
+export async function acceptPaper(tx: Tx, input: AcceptedPaper): Promise<boolean> {
+  const [row] = await asApi(
+    tx,
+    () => tx<{ ok: boolean }[]>`select public.staff_paper_accept(${input.member}, ${input.id},
+      ${input.replaces ?? null}, ${input.actor}, ${input.day !== undefined},
+      ${input.day ?? null}) as ok`,
+  );
+  return row?.ok ?? false;
+}
+
+export interface StoredPaper {
+  accepted: boolean;
+  until: string | null;
+  replaced_by: string | null;
+}
+
+export async function stored(tx: Tx, id: string): Promise<StoredPaper | undefined> {
+  const [row] = await tx<StoredPaper[]>`select accepted_at is not null as accepted,
+      valid_until::text as until, replaced_by
+    from public.staff_papers where id = ${id}`;
+  return row;
+}

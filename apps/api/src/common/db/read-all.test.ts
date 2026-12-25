@@ -1,5 +1,5 @@
 import type { PostgrestError } from '@supabase/supabase-js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { IN_CHUNK, MAX_ROWS, readAll, readChunked, readChunkedAll } from './read-all';
 
 describe('readAll — never truncated at PostgREST max_rows', () => {
@@ -48,6 +48,13 @@ describe('readChunked — long .in() lists never hit HTTP 414', () => {
     expect(sizes).toEqual([IN_CHUNK, IN_CHUNK, 3]);
     expect(rows).toEqual(ids);
     expect(await readChunked([], async () => ({ data: ['x'], error: null }))).toEqual([]);
+  });
+
+  it('takes a smaller chunk for values longer than an id', async () => {
+    const keys = ['a', 'b', 'c', 'd', 'e'];
+    const read = vi.fn(async (chunk: string[]) => ({ data: chunk, error: null }));
+    expect(await readChunked(keys, read, 2)).toEqual(keys);
+    expect(read.mock.calls.map(([chunk]) => chunk.length)).toEqual([2, 2, 1]);
   });
 });
 

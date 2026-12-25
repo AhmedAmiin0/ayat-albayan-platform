@@ -3,7 +3,10 @@ import { jobBeats } from '@/common/jobs/beats';
 import { bootIn } from './roles.boot.probe';
 
 /** The interval jobs: each starts a Ticker, whose heartbeat ticker.beats.test.ts covers. */
-const INTERVAL_JOBS = ['expenses', 'report-pdf', 'crm-media-copy', 'calls-sweeper', 'google-sync'];
+const INTERVAL_JOBS = [
+  ...['expenses', 'report-pdf', 'crm-media-copy', 'calls-sweeper', 'google-sync'],
+  'staff-paper-reminders',
+];
 
 afterEach(() => {
   vi.useRealTimers();

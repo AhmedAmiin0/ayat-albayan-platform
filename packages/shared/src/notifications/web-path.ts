@@ -1,8 +1,10 @@
 import { ALL_PUSH_KINDS, HOME_BY_ROLE, type AnyPushKind, type UserRole } from '@ab/catalog';
 import { E164_RE } from '@ab/core';
 import { THREAD_REF_RE } from '../messaging';
+import { opensStaffPapers } from '../people/staff';
 import { OPEN_COURSE } from './course-notice';
 import { familyNotificationPath, HOME_ROUTES, lessonRingStaffPath } from './web-path-lesson';
+import { staffPapersWebPath } from './staff-papers';
 
 // Where a bell row opens on the web (R-NOT-01). `data` is PushService's { kind, ...event.data }:
 // untrusted JSON, so every field is checked (E.164 phone, thread ref, uuid ids) and anything else
@@ -66,6 +68,11 @@ const MEETINGS: Record<Area, string> = {
   assistant: '/assistant',
 };
 
+function meetingPath(area: Area, data: Data): string {
+  const id = uuid(data, 'meetingId');
+  return id ? `/meeting/${id}` : MEETINGS[area];
+}
+
 /** A chat message (docs/31 §2) opens that student's chat for teacher or assistant. */
 const CHANNEL: Record<Area, (studentId: string | null) => string> = {
   teacher: (id) => (id ? `/teacher/messages?student=${id}` : '/teacher/messages'),
@@ -86,10 +93,8 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   report_submitted: student,
   payment_due: student,
   new_student: lessonPath,
-  meeting_invite: (area, data) => {
-    const id = uuid(data, 'meetingId');
-    return id ? `/meeting/${id}` : MEETINGS[area];
-  },
+  meeting_invite: (area, data) =>
+    opensStaffPapers(data) ? staffPapersWebPath(area) : meetingPath(area, data),
   // Google sync (docs/24, docs/26b §1); only admins get this kind.
   google_sync_alert: (area) => (area === 'admin' ? '/admin/settings/google' : HOME_BY_ROLE[area]),
   channel_message: (area, data) => CHANNEL[area](uuid(data, 'studentId')),

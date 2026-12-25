@@ -13,15 +13,9 @@ import type {
   StaffOpenWorkRepo,
   StaffPeopleRepo,
 } from '@/modules/people/staff/records/store';
+import { answer, nobody, none, nothing } from '@/modules/people/staff/testing/answers.fakes';
 import { contractRow } from './staff-records.rows';
 
-const answer =
-  <V>(value: V) =>
-  (): Promise<V> =>
-    Promise.resolve(value);
-const none = answer([]);
-const nobody = answer(null);
-const nothing = answer(undefined);
 const noPhotos = answer(new Map<string, string>());
 
 const readRepos = () => ({

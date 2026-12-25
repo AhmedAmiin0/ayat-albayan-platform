@@ -8240,6 +8240,7 @@ export type Database = {
       presence_install: { Args: Record<PropertyKey, never>; Returns: boolean };
       presence_topic_profile: { Args: { p_topic: string }; Returns: string };
       presence_touch: { Args: { p_profiles: string[] }; Returns: undefined };
+      profiles_holding: { Args: { p_key: string }; Returns: string[] };
       publish_price_list: {
         Args: {
           p_actor: string;
@@ -8353,10 +8354,37 @@ export type Database = {
           work_kind: string | null;
         }[];
       };
+      staff_paper_accept: {
+        Args: {
+          p_member: string;
+          p_paper: string;
+          p_replaces: string | null;
+          p_actor: string;
+          p_set_day: boolean;
+          p_day: string | null;
+        };
+        Returns: boolean;
+      };
+      staff_paper_add: {
+        Args: {
+          p_member: string;
+          p_kind: string;
+          p_contract: string | null;
+          p_path: string;
+          p_mime: string;
+          p_size: number;
+          p_title: string | null;
+          p_day: string | null;
+          p_replaces: string | null;
+          p_actor: string;
+        };
+        Returns: string;
+      };
       staff_paper_facts: {
         Args: { p_ids: string[] | null; p_leader: string | null; p_now: string; p_tz: string };
         Returns: Json;
       };
+      staff_papers_ending: { Args: { p_from: string; p_until: string }; Returns: Json };
       staff_undo_end: { Args: { p_member: string }; Returns: boolean };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       teacher_rate_for: {

@@ -30,14 +30,17 @@ const REPORT_PAGE = ['ReportPageController.byPublicId', 'ReportPageController.by
 /** A managed short link's gate (docs/19): any signed-in user; the decision table answers. */
 const SHORT_LINK_GATE = ['GateSignedInController.open'];
 /** A leader reads their own people and everyone their own row; StaffAccess answers 404 else. */
-const STAFF_FILE = [
-  'StaffListController.list',
-  'StaffController.one',
-  'StaffMeController.mine',
+const STAFF_FILE = ['StaffListController.list', 'StaffController.one', 'StaffMeController.mine'];
+/** Everyone's own papers, found by the login alone. */
+const OWN_PAPERS = [
+  'MyPapersController.list',
+  'MyPapersController.uploadUrl',
+  'MyPapersController.add',
+  'MyPapersController.open',
 ];
 const SIGNED_IN_ONLY = [
   ...[...SESSION, ...ACCOUNT, ...PRESENCE, ...REPORT_PAGE, ...SHORT_LINK_GATE],
-  ...STAFF_FILE,
+  ...[...STAFF_FILE, ...OWN_PAPERS],
 ];
 
 describe('permission coverage', () => {
