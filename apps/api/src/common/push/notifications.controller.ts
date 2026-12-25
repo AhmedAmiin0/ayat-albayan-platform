@@ -10,7 +10,7 @@ import { loadEnv, webPushEnv } from '@/config/env/env';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { textFor } from '@/common/push/dispatch/reader-text';
+import { dataFor, textFor } from '@/common/push/dispatch/reader-text';
 import { NotificationsRepo } from './notifications.repo';
 
 type BellInput<K extends keyof typeof meNotificationRoutes> = RouteInputOf<
@@ -25,17 +25,21 @@ export class NotificationsController {
   constructor(private readonly queries: NotificationsRepo) {}
 
   /**
-   * Newest first; `unread` is the badge. Superseded rows (a retimed lesson) are hidden. The text is
-   * read again for the caller: a row written before the mask, or rewritten after an edit, has one
-   * text for all its readers.
+   * Newest first; `unread` is the badge. Superseded rows (a retimed lesson) are hidden. Each row is
+   * read again for the caller's role of today: one written before the mask, rewritten after an edit
+   * or sent while the login was an assistant's has one text and one data part for all its readers.
    */
   @Route(meNotificationRoutes.list)
   async list(
     @RouteInput() { query }: BellInput<'list'>,
     @CurrentUser() user: AuthUser,
   ): Promise<NotificationsPage> {
-    const page = await this.queries.list(user.id, query);
-    const items = page.items.map((item) => ({ ...item, ...textFor(user.role, item) }));
+    const page = await this.queries.list(user.id, query, user.role);
+    const items = page.items.map((item) => ({
+      ...item,
+      ...textFor(user.role, item),
+      data: dataFor(user.role, item.data),
+    }));
     return { ...page, items };
   }
 
