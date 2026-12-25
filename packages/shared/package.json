@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./mushaf": "./src/schedule/mushaf/index.ts",
+    "./quizzes": "./src/learning/quizzes/index.ts",
     "./board": "./src/schedule/board/index.ts",
     "./video": "./src/schedule/video/index.ts",
     "./testing": "./src/testing/index.ts",
@@ -18,7 +19,8 @@
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run",
-    "mutation:crm": "stryker run"
+    "mutation:crm": "stryker run",
+    "mutation:quizzes": "stryker run stryker.quizzes.config.mjs"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",
