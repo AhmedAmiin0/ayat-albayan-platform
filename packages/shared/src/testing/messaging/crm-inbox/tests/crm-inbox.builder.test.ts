@@ -42,6 +42,15 @@ describe('aConversationRow', () => {
     });
   });
 
+  it('heldByOther is what a teacher reads of a chat a colleague holds: no name', () => {
+    const row = aConversationRow().assignedTo(HIND).heldByOther().build();
+    expect(crmInboxRowSchema.parse(row)).toEqual({
+      ...aConversationRow().build(),
+      assignee: null,
+      held: true,
+    });
+  });
+
   it('a status other than snoozed clears the snooze end', () => {
     const row = aConversationRow().snoozedUntil(LATER).withStatus('closed').build();
     expect(row).toMatchObject({ status: 'closed', snoozed_until: null });

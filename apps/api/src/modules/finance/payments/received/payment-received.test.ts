@@ -20,6 +20,8 @@ function setup(owners: string[] = ['s1']) {
     { id: 'a2', role: 'admin', push_tokens: [] },
     { id: 'a3', role: 'admin', push_tokens: [], disabled_at: '2026-11-01T00:00:00Z' },
     { id: 's1', role: 'sales', push_tokens: ['ExponentPushToken[s1]'] },
+    { id: 't1', role: 'teacher', push_tokens: ['ExponentPushToken[t1]'] },
+    { id: 'x1', role: 'assistant', push_tokens: ['ExponentPushToken[x1]'] },
   ], { dedup: true });
   const repo = {
     adminIds: vi.fn(async () => ['a1', 'a2', 'a3']),
@@ -51,6 +53,13 @@ describe('PaymentReceived («تم استلام دفعة», payment_received)', (
     expect(s.transport).toHaveBeenCalledWith([expect.objectContaining({ to: 'ExponentPushToken[s1]' })]);
     // The lock screen: the sum masked, no digit of it.
     expect(s.transport).toHaveBeenCalledWith([expect.objectContaining({ body: 'سهيلة: •••' })]);
+  });
+
+  it('an owner who is no longer sales or admin is not told, by link or by a paid link', async () => {
+    const s = setup(['t1', 'x1', 's1']);
+    await s.received.notify({ payment: PAYMENT, recorderId: null, also: ['t1'] });
+    await flushPushes();
+    expect(s.rows().map((r) => r.profile_id)).toEqual(['a1', 'a2', 's1']);
   });
 
   it('who recorded it is not told; a disabled admin never is', async () => {

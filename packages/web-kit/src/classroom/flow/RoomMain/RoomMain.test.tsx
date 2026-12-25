@@ -17,7 +17,7 @@ const main = (layout: RoomLayout, on: boolean) => (
     tiles={[me, teacher]}
     slots={slots}
     board={<p>the board</p>}
-    waiting={{ on, note: <span>in 5 minutes</span> }}
+    waiting={{ on, joining: false, note: <span>in 5 minutes</span> }}
     wideStrip={false}
   />
 );

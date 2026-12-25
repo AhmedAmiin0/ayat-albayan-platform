@@ -14,8 +14,8 @@ export const SEND_UNCONFIRMED = 'send_unconfirmed';
 export const SEND_REPLAYED = 'send_replayed';
 
 /**
- * A text send's 2xx: its row, and from the API whether its request id replayed the FIRST row and,
- * for a correction, whether that first row IS this very request (the server decides, round 4).
+ * A text send's 2xx: its row, and from the API whether its request id replayed the FIRST row and
+ * whether that first row IS this very request (the server decides, from the stored row).
  */
 export type TextAnswer = MessageView & {
   replayed?: boolean | undefined;
@@ -45,15 +45,22 @@ function correctionEchoes(row: Answer, c: Correction): boolean {
 }
 
 /**
+ * A plain text is this send when its row is new or the API knows the first row as this very text.
+ * Only an answer without that word is compared by its body, which hides from a teacher a phone
+ * number she typed: by the body alone her own text would read as another one, and go out twice.
+ */
+const textEchoes = (row: Answer, text: string): boolean =>
+  row.replayed === false || row.same_request === true || bodyOf(row) === text.trim();
+
+/**
  * A 2xx text answer carrying another message than the one sent: a replay of the first one under
  * this id (checked on EVERY 2xx: a 4xx such as 409 session_closed or 400 reply_not_in_thread is
- * decided before the dedup lookup, so an id it released may still replay). The server only trims,
- * so a plain text always echoes the same body.
+ * decided before the dedup lookup, so an id it released may still replay).
  */
 export function replayedOther(row: Answer, sent: SentText): boolean {
   const echoes = sent.correction
     ? correctionEchoes(row, sent.correction)
-    : bodyOf(row) === sent.text.trim();
+    : textEchoes(row, sent.text);
   return !echoes;
 }
 

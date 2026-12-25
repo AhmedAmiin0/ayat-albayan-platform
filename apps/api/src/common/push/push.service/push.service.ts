@@ -2,46 +2,17 @@ import { webNotificationPath } from '@ab/shared';
 import type { AnyPushKind } from '@ab/catalog';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { pushText, type PushText } from '@/common/push/expo/expo-push';
+import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
 import { PushAudience, type Recipient } from '@/common/push/dispatch/push.audience';
 import { PushChannels } from '@/common/push/dispatch/push.channels';
-import { lockScreenText } from '@/common/push/dispatch/push.lock-screen';
+import { inOffice } from '@/common/push/dispatch/push.readers';
+import { subjectFor } from '@/common/push/dispatch/reader-text';
 import { pushDedupKey } from './push-dedup';
+import { noticeFor, noticeOf } from './push-notice';
+import type { PushDelivery, PushEvent, PushTarget } from './push.service.types';
 
 export type { PushTransport } from '@/common/push/expo/expo-deliver';
 export { PUSH_TRANSPORT } from '@/common/push/dispatch/push.channels';
-
-export interface PushEvent {
-  /** What the event is about, for the dedup key: a lead id, message id, lesson id, … */
-  subject: string;
-  /** Fills the {slots} of ar.json notifications.<kind>. */
-  vars: Record<string, string | number>;
-  /** Delivered to the app for navigation, e.g. { phone } or { lessonId }. */
-  data?: Record<string, string>;
-  /** Replaces notifications.<kind>.title when the generic new-message title is not enough. */
-  title?: string;
-  /** The bell row only: no browser or app push (the Google sync's alerts, docs/24). */
-  bellOnly?: boolean;
-  /** The bell row and the app push, no browser push (an app update notice: phones only). */
-  appOnly?: boolean;
-  /** Added to the app push's data only, never to the bell row (a lesson call's token). */
-  deviceData?: Record<string, string>;
-}
-
-/** One event for the given profiles (a teacher's new student, …). */
-export interface PushTarget extends PushEvent {
-  kind: AnyPushKind;
-  profileIds: readonly string[];
-}
-
-type Delivery = {
-  profile: Recipient;
-  target: PushTarget;
-  text: PushText;
-  /** What the browser / app shows (lock screen): lockScreenText; the bell row keeps `text`. */
-  device: PushText;
-  data: Record<string, string>;
-};
 
 /**
  * The bell and its pushes (R-MOB-01, R-NOT-01, R-NOT-02; docs/12 §6). One push_notifications row per
@@ -59,6 +30,7 @@ export class PushService {
     @Inject(DB) private readonly db: Db,
     private readonly audience: PushAudience,
     private readonly channels: PushChannels,
+    private readonly refs: ThreadRefs,
   ) {}
 
   /** Every enabled base-role admin (still filtered by permission per kind). */
@@ -71,15 +43,17 @@ export class PushService {
   }
 
   /**
-   * An assistant's alert (docs/21 §6): the family's owners permitted for the kind; none (a new lead,
-   * an unowned family, or no owner eligible) → every enabled salesperson. An admin owner's row
-   * deduplicates against notifyAdmins (same dedup key), so it does not spread to the assistants.
+   * An assistant's alert (docs/21 §6): the family's owners who are sales or admin today and may
+   * get the kind; none (a new lead, an unowned family, or no owner eligible) → every enabled
+   * salesperson. An admin owner's row deduplicates against notifyAdmins (same dedup key), so it
+   * does not spread to the assistants.
    */
   async notifySales(kind: AnyPushKind, event: PushEvent, owners: readonly string[]): Promise<void> {
     try {
-      const owned = owners.length ? await this.audience.recipients(kind, owners) : [];
+      const target = { ...event, kind, officeOnly: true };
+      const owned = owners.length ? await this.readers({ ...target, profileIds: owners }) : [];
       const ids = owned.length ? owned.map((p) => p.id) : await this.audience.salesIds();
-      await this.notifyProfiles({ ...event, kind, profileIds: ids });
+      await this.notifyProfiles({ ...target, profileIds: ids });
     } catch (e) {
       this.warn(`${kind}:${event.subject}`, e);
     }
@@ -93,31 +67,33 @@ export class PushService {
       const route = await this.audience.route(event.kind);
       if (!route.bell) return;
       const target = route.push ? event : { ...event, bellOnly: true };
-      const profiles = await this.audience.recipients(target.kind, ids);
-      const text = {
-        ...pushText(target.kind, target.vars),
-        ...(target.title ? { title: target.title } : {}),
-      };
-      const device = lockScreenText(target);
-      const data = { kind: target.kind, ...target.data };
-      for (const profile of profiles) await this.deliver({ profile, target, text, device, data });
+      const notice = noticeOf(target);
+      for (const profile of await this.readers({ ...target, profileIds: ids }))
+        await this.deliver({ profile, target, ...noticeFor(profile.role, notice) });
     } catch (e) {
       this.warn(`${event.kind}:${event.subject}`, e);
     }
   }
 
+  private async readers({ kind, profileIds, officeOnly }: PushTarget): Promise<Recipient[]> {
+    const permitted = await this.audience.recipients(kind, profileIds);
+    return officeOnly ? permitted.filter(inOffice) : permitted;
+  }
+
   /** One profile: the row (awaited), then (new rows only) the browsers and the app, not awaited. */
-  private async deliver({ profile, target, text, device, data }: Delivery): Promise<void> {
+  private async deliver({ profile, target, text, device, ...sent }: PushDelivery): Promise<void> {
     try {
+      const { kind, bellOnly, appOnly = false } = target;
+      const subject = subjectFor(profile.role, target.subject, this.refs);
       const { data: inserted, error } = await this.db
         .from('push_notifications')
         .upsert(
           {
             profile_id: profile.id,
-            kind: target.kind,
+            kind,
             ...text,
-            data,
-            dedup_key: pushDedupKey(target, profile.id),
+            data: sent.data,
+            dedup_key: pushDedupKey({ kind, subject }, profile.id),
           },
           { onConflict: 'dedup_key', ignoreDuplicates: true },
         )
@@ -125,15 +101,10 @@ export class PushService {
       if (error) throw new Error(error.message);
       const row = inserted[0];
       if (!row) return; // already notified
-      const web = {
-        ...device,
-        url: webNotificationPath(data, profile.role),
-        tag: `${target.kind}:${target.subject}`,
-      };
-      const toDevice = { ...data, ...target.deviceData };
-      const appOnly = target.appOnly === true;
-      if (!target.bellOnly)
-        void this.channels.send({ profile, row, text: device, data: toDevice, web, appOnly });
+      const url = webNotificationPath(sent.data, profile.role);
+      const web = { ...device, url, tag: `${kind}:${subject}` };
+      const push = { profile, row, text: device, data: sent.deviceData, web, appOnly };
+      if (!bellOnly) void this.channels.send(push);
     } catch (e) {
       this.warn(`${target.kind}:${target.subject} → ${profile.id}`, e);
     }

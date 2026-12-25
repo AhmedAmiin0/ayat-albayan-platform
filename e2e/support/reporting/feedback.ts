@@ -49,13 +49,17 @@ export async function completedLesson(
   return { lessonId, studentId, guardianId: family.guardianId };
 }
 
+/** The family's stored number, digits only. */
+export const phoneDigits = (guardianId: string): Promise<string> =>
+  withSql(async (sql) => {
+    const [g] = await sql<{ phone_e164: string }[]>`
+      select phone_e164 from public.guardians where id = ${guardianId}`;
+    return (g?.phone_e164 ?? '').replace(/\D/g, '');
+  });
 
 /** The link's token: the template's URL button value, as the stub captured it. */
 export async function tokenSentTo(guardianId: string): Promise<string> {
-  const phone = await withSql(async (sql) => {
-    const [g] = await sql<{ phone_e164: string }[]>`select phone_e164 from public.guardians where id = ${guardianId}`;
-    return (g?.phone_e164 ?? '').replace(/\D/g, '');
-  });
+  const phone = await phoneDigits(guardianId);
   let token = '';
   await expect
     .poll(

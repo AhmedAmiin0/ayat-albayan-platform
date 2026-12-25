@@ -76,7 +76,7 @@ export class ThreadsController {
     });
     const action = input.body.correctsId ? 'thread_correction' : 'thread_text';
     const view = await this.audited({ sent, action, user, scope, sales });
-    // `replayed`: the first row came back (docs/44 M1); `same_request`: it is this correction.
+    // `replayed`: the first row came back (docs/44 M1); `same_request`: it is this very text.
     return { ...view, replayed: sent.replayed, same_request: sent.sameRequest === true };
   }
 

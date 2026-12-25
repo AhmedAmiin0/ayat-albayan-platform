@@ -98,8 +98,11 @@ describe('feedbackPublicRoutes (R-FBK, no login)', () => {
     expect(feedbackPublicRoutes.form.params.parse({ token: 'a.b.c' })).toEqual({ token: 'a.b.c' });
   });
 
-  it('answers the form with the teacher, the kind and the phone only', () => {
-    expect(feedbackPublicRoutes.form.response.parse({ ...form, note: 'x' })).toEqual(form);
+  it('answers the form with the teacher, the kind and the end of the phone only', () => {
+    const { response } = feedbackPublicRoutes.form;
+    expect(response.parse({ ...form, note: 'x' })).toEqual(form);
+    const masked = { ...form, contactPhoneMasked: '••••67' };
+    expect(response.parse({ ...masked, note: 'x' })).toEqual(masked);
     const bad = { ...form, kind: 'gift' };
     expect(feedbackPublicRoutes.form.response.safeParse(bad).success).toBe(false);
   });

@@ -1,9 +1,11 @@
+import type { AppSide } from '@ab/catalog';
 import type { RoomJoinResult } from '@ab/schedule';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type {
   DataPacketIn,
   DataSendOptions,
   MediaChoice,
+  MediaDevice,
   MediaFailure,
   ModeratedEvent,
   RoomClient,
@@ -12,12 +14,30 @@ import type {
   RoomSnapshot,
 } from '@ab/web-kit/classroom/room/components/room-types';
 
+export interface RoomOptions {
+  /** The device check's choice; none: the client's default, both on. */
+  media?: MediaChoice | undefined;
+  /** Whose app this is (staff by default): a failed join is worded for it. */
+  side?: AppSide;
+}
+
+/** The device choice a join is given; empty: the client's default, both on. */
+export type JoinMedia = readonly [] | readonly [MediaChoice];
+
+export interface PressedDevices {
+  /** The page's own choice with what the buttons were last pressed to over it. */
+  over: (own: JoinMedia) => JoinMedia;
+  toggle: (device: MediaDevice, client: RoomClient) => Promise<void>;
+}
+
 export interface RoomController {
   snap: RoomSnapshot;
   /** Soft problems (mic denied, share failed): the call goes on. */
   notes: string[];
   /** The join itself failed, after its automatic retry. */
   failure: string | null;
+  /** The call's SDK did not load: only a page reload fetches it again for sure. */
+  reload: boolean;
   /** The browser refused the last try to play the room's sound. */
   audioFailed: boolean;
   toggleMic: () => void;
@@ -43,6 +63,8 @@ export type JoinFault = { kind: 'timeout' } | { kind: 'error'; error: unknown };
 
 export interface ConnectWatch {
   connect: () => Promise<MediaFailure[]>;
+  /** Starts the deadline: the time an engine's SDK takes to download is not the server's. */
+  whenOpen: (arm: () => void) => void;
   /** Asked at the deadline: is the join still waiting for the server? */
   stalled: () => boolean;
   /** Connected; the mic and camera that could not start. */
@@ -51,11 +73,11 @@ export interface ConnectWatch {
   onFault: (fault: JoinFault) => void;
 }
 
-export interface ConnectionInput {
+export interface ConnectionInput extends RoomOptions {
   join: RoomJoinResult;
   make: () => RoomClient;
-  /** The device check's choice; none: the client's default, both on. */
-  media: MediaChoice | undefined;
+  /** What a try starts with, asked as it starts. */
+  startWith: PressedDevices['over'];
   /** Hooks a new client up to the room's listeners; returns the unhook. */
   wire: (client: RoomClient) => () => void;
 }
@@ -66,12 +88,14 @@ export interface RoomConnection {
   notes: string[];
   setNotes: Dispatch<SetStateAction<string[]>>;
   failure: string | null;
+  reload: boolean;
   /** Ends this attempt's watch first: a join cancelled by leaving is not a failure to retry. */
   leave: () => void;
 }
 
 export interface JoinRunInput {
   join: RoomJoinResult;
+  side: AppSide;
   client: RefObject<RoomClient | null>;
 }
 
@@ -79,6 +103,8 @@ export interface JoinRunInput {
 export interface JoinRun {
   attempt: number;
   failure: string | null;
+  /** Joining again needs a page reload. */
+  reload: boolean;
   /** The watchdog's report of this attempt: retry it, or show the failed screen. */
   fail: (fault: JoinFault) => void;
 }

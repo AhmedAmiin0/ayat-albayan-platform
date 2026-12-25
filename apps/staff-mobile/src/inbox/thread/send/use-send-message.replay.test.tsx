@@ -32,7 +32,8 @@ const page = (rows = [old]) => ({ messages: rows, has_more: false }) as unknown 
 const noAnswer = () => new TypeError('Network request failed');
 const box = (id: string, text: string) => ({ id, out: { kind: 'text' as const, text }, pin: 'box' as const });
 const SERVER_ID = uid('srv-1');
-const serverRow = (body: string) => sentText({ id: SERVER_ID, body, status: 'sent' });
+const serverRow = (body: string) =>
+  sentText({ id: SERVER_ID, body, status: 'sent', replayed: true });
 
 async function setup() {
   const client = createTestQueryClient();

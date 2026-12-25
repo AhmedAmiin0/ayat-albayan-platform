@@ -33,10 +33,13 @@ export const visibleTo = (kind: Kind, row: Row): boolean => VISIBLE[kind](row);
 const phonesOf = (caller: DeltaCaller): string[] | null =>
   caller.kind === 'teacher' ? [...caller.scope.phones].sort() : null;
 
-/** r1: teacher rows carry thread refs (docs/71 Part 2), so stores of the phone format wipe. */
+/**
+ * r2: a teacher's rows carry thread refs and texts without phone numbers (docs/71 Part 2). A new
+ * prefix makes the phone wipe the rows it stored in an older form, whole numbers among them.
+ */
 const keyParts = (caller: DeltaCaller, mark: string | null) =>
   caller.kind === 'teacher'
-    ? { prefix: 'teacher:r1', refs: { mark } }
+    ? { prefix: 'teacher:r2', refs: { mark } }
     : { prefix: caller.kind, refs: {} };
 
 /**

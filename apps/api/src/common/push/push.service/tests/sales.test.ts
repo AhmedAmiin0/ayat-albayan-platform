@@ -11,9 +11,17 @@ const team = [
   { id: 'off', role: 'sales', push_tokens: [], disabled_at: '2026-10-05T09:00:00Z' },
   { id: 'noinbox', role: 'sales', push_tokens: [] },
   { id: 'adm', role: 'admin', push_tokens: [] },
+  { id: 'teaches', role: 'teacher', push_tokens: [] },
+  { id: 'helps', role: 'assistant', push_tokens: [] },
 ];
-const resolve: PermissionResolver = async (user) =>
-  user.id === 'noinbox' ? systemPermissionsOf('sales').filter((p) => p !== 'inbox.read') : systemResolver(user);
+const SALES = systemPermissionsOf('sales');
+/** Both may read the inbox, so only their role keeps a family's alert from them. */
+const INBOX_READERS = ['teaches', 'helps'];
+const GRANTS = new Map<string, typeof SALES>([
+  ['noinbox', SALES.filter((p) => p !== 'inbox.read')],
+  ...INBOX_READERS.map((id) => [id, SALES] as const),
+]);
+const resolve: PermissionResolver = async (user) => GRANTS.get(user.id) ?? systemResolver(user);
 const rowsOf = (writes: { op: string; value: unknown }[]) =>
   writes.filter((w) => w.op === 'upsert').map((w) => (w.value as { profile_id: string }).profile_id);
 
@@ -39,6 +47,14 @@ describe('PushService.notifySales: the owning assistant, else all (docs/21 §6)'
 
   it('an owner without inbox.read: every assistant permitted for the kind', async () => {
     expect((await sales(['noinbox'])).rows).toEqual(['A', 'B']);
+  });
+
+  it.each(INBOX_READERS)('an owner who sells no more (%s): as a family without an owner', async (id) => {
+    expect((await sales([id])).rows).toEqual(['A', 'B']);
+  });
+
+  it('beside an owner who sells no more: only the one who still does', async () => {
+    expect((await sales(['teaches', 'B'])).rows).toEqual(['B']);
   });
 
   it('no owners: every enabled assistant', async () => {

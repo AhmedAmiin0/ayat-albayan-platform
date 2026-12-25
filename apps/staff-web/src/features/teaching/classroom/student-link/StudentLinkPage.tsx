@@ -11,6 +11,8 @@ import {
 import { LinkRoom } from '@/features/teaching/classroom/video-switch';
 import { joinByStudentLink, studentLinkView } from '@/features/teaching/classroom/api/meetings-api';
 import type { RoomClient } from '@ab/web-kit';
+import { useWarmRoomEngine } from '@ab/web-kit/room';
+import { keepGuestName, keptGuestName } from '@/features/teaching/classroom/join/guest-name';
 import { StudentLessonPanel } from './StudentLessonPanel';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 
@@ -18,6 +20,7 @@ const REFRESH_MS = 30_000;
 
 /** No login or shell; join enables only while the room is open, re-read every 30 seconds. */
 export function StudentLinkPage({ token, make }: { token: string; make?: () => RoomClient }) {
+  useWarmRoomEngine();
   const now = useNow(REFRESH_MS);
   const view = useQuery({
     queryKey: classroomKeys.studentLink(token),
@@ -26,6 +29,10 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
     retry: false,
   });
   const join = useMutation({ mutationFn: joinByStudentLink });
+  const enter = (name: string) => {
+    keepGuestName({ linkToken: token, name });
+    join.mutate({ token, ...(name && { name }) });
+  };
 
   if (join.data)
     return <LinkRoom join={join.data} make={make} onRejoin={() => join.reset()} />;
@@ -50,7 +57,8 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
             now={now}
             pending={join.isPending}
             error={join.error}
-            onJoin={(name) => join.mutate({ token, ...(name && { name }) })}
+            keptName={keptGuestName(token)}
+            onJoin={enter}
           />
         )}
       </div>

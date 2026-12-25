@@ -5,6 +5,7 @@ import type { Role } from '@/common/auth/verify-token';
 import { UnpaidFlags } from '@/modules/finance/subscriptions/alerts/unpaid-flags.service';
 import type { PageQuery } from '@/common/http/http';
 import { asResponse } from '@/common/http/returns';
+import { lessonForTeacher } from './lesson-for-teacher';
 import type { LessonRow } from './lesson-row';
 import { toLessonView } from '@/modules/teaching/lessons/lessons.mapper';
 import { LessonsRepo, type LessonWindow } from '@/modules/teaching/lessons/lessons.repo';
@@ -24,9 +25,10 @@ const withPhoto = (view: LessonView, photos: ReadonlyMap<string, string>): Lesso
 
 /**
  * Loads lesson rows + their lesson numbers and maps them to LessonView for a role. Students on an
- * upcoming lesson whose package is unpaid with nothing left get `unpaid: true` (R-SUB-02). Staff
- * views carry the teacher's photo (one lookup and one signing call per response); a teacher's own
- * schedule does not (it is always her). A lesson whose room is live or ended carries `room`.
+ * upcoming lesson whose package is unpaid with nothing left get `unpaid: true` (R-SUB-02), for
+ * staff only: a teacher gets no money mark (lessonForTeacher). Staff views carry the teacher's
+ * photo (one lookup and one signing call per response); a teacher's own schedule does not (it is
+ * always her). A lesson whose room is live or ended carries `room`.
  */
 const settledIds = (rows: readonly LessonRow[]): string[] =>
   rows.filter((r) => SETTLED.includes(r.status)).map((r) => r.id);
@@ -43,13 +45,15 @@ export class LessonViews {
 
   async map(rows: readonly LessonRow[], role: Role | null): Promise<LessonView[]> {
     const now = Date.now();
+    const hers = role === 'teacher';
     const completed = rows.filter((r) => r.status === 'completed').map((r) => r.id);
+    const teacherIds = rows.map((r) => r.teacher_id);
     const [seq, flagged, [academy, reportMinutes], photos, held, rooms] = await Promise.all([
       this.lessons.seq(completed),
-      this.flagged(upcomingStudentIds(rows, now)),
+      hers ? new Set<string>() : this.flagged(upcomingStudentIds(rows, now)),
       Promise.all([this.lessons.academy(), this.lessons.reportMinutes()]),
-      role === 'teacher' ? new Map<string, string>() : this.extras.photos.ofTeachers(rows.map((r) => r.teacher_id)),
-      role === 'teacher' ? new Set<string>() : this.correctable(settledIds(rows)),
+      hers ? new Map<string, string>() : this.extras.photos.ofTeachers(teacherIds),
+      hers ? new Set<string>() : this.correctable(settledIds(rows)),
       this.extras.rooms.of(rows, new Date(now)),
     ]);
     const ctx = { role, seq, academy, reportMinutes, now: new Date(now) };
@@ -57,7 +61,7 @@ export class LessonViews {
     const full = (row: LessonRow) =>
       withRoom(withPhoto(withAutoHeld(view(row), held), photos), rooms);
     const views = rows.map(full);
-    return asResponse(lessonViewListSchema, views);
+    return asResponse(lessonViewListSchema, hers ? views.map(lessonForTeacher) : views);
   }
 
   /** Also a hint: the correction route checks it again. */

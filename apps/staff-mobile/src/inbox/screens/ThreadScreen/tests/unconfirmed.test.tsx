@@ -33,6 +33,7 @@ const ids = () =>
     .map((r): [string, string, unknown] => [r.method, r.path, r.body])
     .map((c) => (c[2] as { clientRequestId: string }).clientRequestId);
 const first = sentText({
+  replayed: true,
   id: uid('srv'),
   body: 'تمام',
   status: 'sent',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PUSH_KINDS, FAMILY_PUSH_KINDS } from '@ab/catalog';
-import { pushReaderOf, readerMayGet } from './push-readers';
+import { hiddenPushKinds, pushReaderOf, readerMayGet } from './push-readers';
 
 // docs/50 §4: a child student never sees a price, an amount or a payment, not even in a push.
 
@@ -17,9 +17,10 @@ const MONEY = ['payment_due', 'payment_received', 'commission_earned'] as const;
 const FAMILY_NEWS = [...FAMILY_PUSH_KINDS, ...LESSON, 'channel_message' as const];
 
 describe('pushReaderOf', () => {
-  it('staff roles are staff; a guardian is family', () => {
-    for (const role of ['admin', 'teacher', 'assistant', 'sales'] as const)
+  it('the office is staff, a teacher reads as herself; a guardian is family', () => {
+    for (const role of ['admin', 'assistant', 'sales'] as const)
       expect(pushReaderOf(role, false)).toBe('staff');
+    expect(pushReaderOf('teacher', false)).toBe('teacher');
     expect(pushReaderOf('guardian', false)).toBe('family');
   });
 
@@ -53,5 +54,21 @@ describe('readerMayGet', () => {
 
   it('staff: every kind (their permissions decide)', () => {
     for (const kind of ALL_PUSH_KINDS) expect(readerMayGet('staff', kind)).toBe(true);
+  });
+
+  it('a teacher: every kind but the ones that name a family’s money', () => {
+    const refused = ALL_PUSH_KINDS.filter((kind) => !readerMayGet('teacher', kind));
+    expect([...refused].sort()).toEqual([...MONEY].sort());
+  });
+});
+
+describe('hiddenPushKinds: what a bell list leaves out, old rows too', () => {
+  it('a teacher: the kinds she may not get', () => {
+    expect([...hiddenPushKinds('teacher')].sort()).toEqual([...MONEY].sort());
+  });
+
+  it('every other role and no role: nothing, a family’s bell is not read again', () => {
+    for (const role of ['admin', 'assistant', 'sales', 'guardian', 'student', null] as const)
+      expect(hiddenPushKinds(role)).toEqual([]);
   });
 });

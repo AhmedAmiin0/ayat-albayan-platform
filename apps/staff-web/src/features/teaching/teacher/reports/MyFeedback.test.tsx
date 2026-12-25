@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROW_DONE } from '@/features/teaching/feedback/feedback-fixture';
 import { t } from '@ab/web-kit';
@@ -49,6 +49,16 @@ describe('MyFeedback (teacher)', () => {
   it('says there is nothing yet', async () => {
     open({ items: [], total: 0, page: 1, pageSize: 20, average: null });
     expect(await screen.findByText(t.feedback.empty)).toBeTruthy();
+  });
+
+  it('a filter that matches nothing is not «no reviews yet»; digits in a note are not searched', async () => {
+    const none = { items: [], total: 0, page: 1, pageSize: 20, average: null };
+    open(none, { f_kind: 'trial' });
+    expect(await screen.findByText('لا توجد نتائج مطابقة')).toBeTruthy();
+    expect(screen.queryByText(t.feedback.empty)).toBeNull();
+    cleanup();
+    open(none, { f_note: '0100' });
+    expect(await screen.findByText(/لا يمكن البحث في الملاحظات بالأرقام/)).toBeTruthy();
   });
 
   it('sorts and filters on the server: no teacher filter, the URL state in the request (R-NFR-08)', async () => {

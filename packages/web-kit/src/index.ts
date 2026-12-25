@@ -1,4 +1,4 @@
-// The apps' kit (docs/64 PR 5): LiveKit and test data stay behind ./room and ./testing.
+// The apps' kit (docs/64 PR 5): the live room and test data stay behind ./room and ./testing.
 export * from './auth/MeTestChip/MeTestChip';
 export * from './auth/PasswordInput/PasswordInput';
 export * from './auth/TestChip/TestChip';

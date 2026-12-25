@@ -90,7 +90,8 @@ test('a 2xx with the pinned id and the same text: only the server row stays, the
 
 test('M1: a 2xx with the FIRST message: the note, the edit back in the box, the pin released', async () => {
   const { rows, send } = await setup();
-  mockApiSend.mockRejectedValueOnce(noAnswer()).mockResolvedValue(serverRow('وصلت'));
+  const first = { ...serverRow('وصلت'), replayed: true };
+  mockApiSend.mockRejectedValueOnce(noAnswer()).mockResolvedValue(first);
   await send(box('req-1', 'وصلت'));
   setComposerText(PHONE, '');
   await send(box('req-1', 'وصلت الآن'));
