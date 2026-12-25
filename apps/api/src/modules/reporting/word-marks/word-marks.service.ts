@@ -27,7 +27,7 @@ export class WordMarksService {
   async save(call: WordMarksCall & { body: SaveWordMarksBody }): Promise<SavedWordMarks> {
     const { lesson, teacherId } = await this.load(call);
     const studentId = call.body.student_id;
-    const refusal = saveRefusal({ lesson, teacherId, studentId });
+    const refusal = saveRefusal({ studentId, lesson, teacherId });
     if (refusal) throw httpError(refusalStatus(refusal), refusal);
     return this.repo.save({
       key: call.body.idempotency_key,

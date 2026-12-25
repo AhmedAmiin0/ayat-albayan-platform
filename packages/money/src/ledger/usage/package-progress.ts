@@ -27,7 +27,7 @@ export function packageProgress(
   total: number,
   opts: { forms: PackageProgressForms; threshold?: number },
 ): PackageProgress {
-  const remaining = total - used;
+  const remaining = -used + total;
   const { forms } = opts;
   const remainingLabel =
     remaining === 0
