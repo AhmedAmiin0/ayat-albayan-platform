@@ -40,7 +40,7 @@ export const staffPaperRoutes = {
     response: staffPaperSchema,
     ...access,
   }),
-  /** Takes over a paper the person sent; 409 paper_not_waiting. */
+  /** Takes over a paper the person sent; 409 paper_not_waiting, paper_file_gone. */
   accept: defineRoute({
     method: 'POST',
     path: '/hr/staff/:id/papers/:paperId/accept',

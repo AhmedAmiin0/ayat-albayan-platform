@@ -43,7 +43,7 @@ export const paperRow = (row: Partial<StaffPaperRow> = {}): StaffPaperRow => {
     kind: { id, key, name_ar, name_en, remind_days, keep_months },
     ...{ contract_id: null, contract: null, title: null, path: PATH },
     ...{ mime: 'application/pdf', size: 120_000, valid_until: null },
-    ...{ accepted_at: '2026-12-01T08:00:00.123456+00:00' },
+    ...{ accepted_at: '2026-12-01T08:00:00.123456+00:00', removing_at: null },
     created_at: '2026-12-01T08:00:00.123456+00:00',
     ...row,
   };

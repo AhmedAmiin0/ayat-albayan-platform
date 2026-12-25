@@ -7,10 +7,12 @@ import {
   foundPaper,
   StaffPapersRepo,
   type StaffPaperRef,
+  type StaffPaperRow,
 } from '@/modules/people/staff/papers/store';
 import { StaffJournal } from '@/modules/people/staff/records';
 
 const NOT_WAITING: StaffPaperError = 'paper_not_waiting';
+const FILE_GONE: StaffPaperError = 'paper_file_gone';
 
 /** What the office decides about a paper that is there: take it over, or delete it for good. */
 @Injectable()
@@ -23,7 +25,7 @@ export class PaperDecisions {
   ) {}
 
   async accept(ref: StaffPaperRef, body: StaffPaperAccept, actorId: string): Promise<StaffPaper> {
-    foundPaper(await this.papers.one(ref));
+    await this.assertFile(foundPaper(await this.papers.one(ref)));
     if (!(await this.papers.accept(ref, body, actorId))) throw conflict(NOT_WAITING);
     const line = { actorId, entityId: ref.memberId, fields: body };
     await this.journal.write({ ...line, action: 'paper_accept' });
@@ -41,5 +43,10 @@ export class PaperDecisions {
     await this.files.remove(path);
     await this.papers.hide(ref);
     await this.journal.write({ actorId, entityId: ref.memberId, action: 'paper_delete' });
+  }
+
+  /** A delete that stopped half way may have taken the file and left the row. */
+  private async assertFile({ removing_at, path }: StaffPaperRow): Promise<void> {
+    if (removing_at !== null && !(await this.files.isThere(path))) throw conflict(FILE_GONE);
   }
 }

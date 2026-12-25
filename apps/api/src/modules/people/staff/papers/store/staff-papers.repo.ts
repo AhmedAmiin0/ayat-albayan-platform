@@ -8,7 +8,7 @@ import { staffPaperRowSchema, type StaffPaperRow } from './rows';
 import type { AddedPaper, SentPaper, StaffPaperRef } from './store.types';
 
 const PAPER = `id, kind_id, contract_id, title, path, mime, size, valid_until, accepted_at,
-  created_at, kind:staff_paper_kinds(id, key, name_ar, name_en, remind_days, keep_months),
+  removing_at, created_at, kind:staff_paper_kinds(id, key, name_ar, name_en, remind_days, keep_months),
   contract:staff_contracts(id, until_day)`;
 const PAPERS_MAX = 200;
 const paperRows = z.array(staffPaperRowSchema);

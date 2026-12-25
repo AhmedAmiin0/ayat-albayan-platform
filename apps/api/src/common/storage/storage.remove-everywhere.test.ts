@@ -49,6 +49,20 @@ describe('StorageService.removeEverywhere: a file nobody may find again', () => 
     }
   });
 
+  it.each([
+    ['m1/a.pdf', 'supabase', 'minio'],
+    ['minio:m1/a.pdf', 'minio', 'supabase'],
+  ] as const)('%s keeps its own file while its copy stays', async (path, named, copy) => {
+    const t = setup();
+    const { delete: works } = t[copy].objects;
+    t[copy].objects.delete = down;
+    await expect(t.remove(path)).rejects.toThrow('storage remove failed');
+    expect([...t[named].objects.keys()]).toEqual([KEY, OTHER]);
+    t[copy].objects.delete = works;
+    await t.remove(path);
+    expect(t.left()).toEqual([[OTHER], [OTHER]]);
+  });
+
   it('asks only the store that is there while MinIO is not set up', async () => {
     const t = setup(null);
     await t.remove('m1/a.pdf');

@@ -12584,6 +12584,7 @@
         "paper_contract_day": "The last day of this paper is the last day of its contract. Change it in the contract",
         "paper_replaces_other": "Choose a paper of the same kind to replace",
         "paper_not_waiting": "This paper has already been accepted",
+        "paper_file_gone": "We could not find the file of this paper. Delete the paper and ask for it again",
         "paper_kind_office": "The office adds this kind of paper. Contact them",
         "paper_not_found": "We could not find this paper",
         "paper_kind_not_found": "We could not find this kind of paper"

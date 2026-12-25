@@ -9,6 +9,7 @@ export const STAFF_PAPER_ERRORS = [
   'paper_contract_day',
   'paper_replaces_other',
   'paper_not_waiting',
+  'paper_file_gone',
   'paper_kind_office',
   'paper_kind_off',
   'paper_kind_name_taken',

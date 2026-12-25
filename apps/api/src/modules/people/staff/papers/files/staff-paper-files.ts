@@ -49,6 +49,10 @@ export class StaffPaperFiles {
     return (await this.storage.signedDownload(ref)).url;
   }
 
+  async isThere(path: string): Promise<boolean> {
+    return (await this.storage.info(refFor(path))) !== null;
+  }
+
   /** Throws when a store does not confirm it: a second copy is never left without a word. */
   remove(path: string): Promise<void> {
     return this.storage.removeEverywhere(refFor(path));

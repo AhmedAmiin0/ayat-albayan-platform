@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { badRequest } from '@/common/http/errors';
 import { papersApp, type PapersApp } from '@/modules/people/staff/papers/tests/staff-papers.fakes';
-import { ID } from '@/modules/people/staff/papers/tests/staff-papers.rows';
+import { ID, paperRow, PATH } from '@/modules/people/staff/papers/tests/staff-papers.rows';
 
 const OF = `/hr/staff/${ID.member}/papers`;
 
@@ -46,6 +46,38 @@ describe('POST …/:paperId/accept', () => {
       status: 400,
       body: { code: 'paper_replaces_other' },
     });
+  });
+});
+
+describe('a paper somebody began to delete', () => {
+  const accept = () =>
+    t.call({ method: 'POST', url: `${OF}/${ID.paper}/accept`, body: { valid_until: null } });
+  const begun = { accepted_at: null, removing_at: '2026-12-22T05:00:00+00:00' };
+
+  it('is not accepted once its file is gone: 409, and nothing is written', async () => {
+    t.papers.one.mockResolvedValue(paperRow(begun));
+    t.storage.info.mockResolvedValue(null);
+    expect(await accept()).toMatchObject({ status: 409, body: { code: 'paper_file_gone' } });
+    expect(t.storage.info).toHaveBeenCalledExactlyOnceWith({ bucket: 'staff-papers', path: PATH });
+    for (const asked of [t.papers.accept, t.audit.record]) expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('is not accepted while the store does not answer', async () => {
+    t.papers.one.mockResolvedValue(paperRow(begun));
+    t.storage.info.mockRejectedValue(new Error('store down'));
+    expect((await accept()).status).toBe(500);
+    expect(t.papers.accept).not.toHaveBeenCalled();
+  });
+
+  it('is accepted when its file is still there', async () => {
+    t.papers.one.mockResolvedValue(paperRow(begun));
+    expect((await accept()).status).toBe(200);
+    expect(t.papers.accept).toHaveBeenCalledOnce();
+  });
+
+  it('is the only one whose file is looked for', async () => {
+    expect((await accept()).status).toBe(200);
+    expect(t.storage.info).not.toHaveBeenCalled();
   });
 });
 

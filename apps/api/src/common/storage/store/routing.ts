@@ -76,10 +76,7 @@ export const byProvider = (paths: readonly string[]): Map<StorageProvider, strin
 };
 
 /** Stored path → url, from the store's key → url; a key it could not sign is left out. */
-const urlsByPath = (
-  paths: readonly string[],
-  urls: Map<string, string>,
-): [string, string][] =>
+const urlsByPath = (paths: readonly string[], urls: Map<string, string>): [string, string][] =>
   paths.flatMap((path) => {
     const url = urls.get(storageKeyOf(path));
     return url ? [[path, url] as [string, string]] : [];
@@ -127,13 +124,15 @@ export async function dropCopies(
 
 /**
  * For a file that must not be found again: the bulk copy may hold a second one, and a store that
- * fails is said. A «minio:» path without a MinIO config throws, because its file is still there.
+ * fails is said. The copies go first, so that a failure among them leaves the file the path names.
+ * A «minio:» path without a MinIO config throws, because its file is still there.
  */
 export async function removeFromEvery(stores: StoreSource, ref: ObjectRef): Promise<void> {
   const named = stores.store(storageProviderOf(ref.path));
-  const keys = [storageKeyOf(ref.path)];
-  const all = new Set([named, ...stores.every()]);
-  await Promise.all([...all].map((store) => store.remove({ bucket: ref.bucket, keys })));
+  const removed = { bucket: ref.bucket, keys: [storageKeyOf(ref.path)] };
+  const copies = stores.every().filter((store) => store !== named);
+  await Promise.all(copies.map((store) => store.remove(removed)));
+  await named.remove(removed);
 }
 
 /** A «minio:» path while MinIO is not configured holds nothing: missing (null), never a 500. */
