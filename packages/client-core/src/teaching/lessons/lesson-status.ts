@@ -7,7 +7,7 @@ import { type LessonView, needsConfirmation } from '@ab/schedule';
 /** A scheduled lesson when no confirmation is required: informational, waiting. */
 export const UPCOMING_LESSON_STYLE: StatusStyle = { tone: 'neutral', glyph: 'hollow' };
 
-/** What a status word reads: a lesson somebody else holds at its hour is closed, never moved. */
+/** What a status word reads: a lesson somebody else holds is closed, never moved. */
 export type ShownStatus = LessonStatus | 'given_to_stand_in';
 
 /** The one place that asks for the server's mark (docs/81-hr.md §5.7). */

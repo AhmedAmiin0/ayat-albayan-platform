@@ -12,7 +12,7 @@ const STAND_IN = '7e000000-0000-4000-8000-000000000002';
 const AT = '2026-10-20T15:00:00+00:00';
 const NEITHER = { moved_from: null, moved_to: null, move_reason: null };
 
-/** The regular teacher's closed lesson and the stand-in's at the same hour. */
+/** The regular teacher's closed lesson and the stand-in's. */
 const given = (at = AT): AttendanceLessonRow =>
   lessonRow('given', AT, {
     status: 'rescheduled',
@@ -34,7 +34,7 @@ const held = (at = AT): AttendanceLessonRow =>
 const table = (lessons: AttendanceLessonRow[]) =>
   toAttendanceTable({ month: '2026-10', lessons, reports: [], starts: [], mine: true }, NOW);
 
-describe('a lesson a stand-in holds at the same hour did not move (docs/81 §5.7)', () => {
+describe('a lesson a stand-in holds did not move (docs/81 §5.7)', () => {
   it('the first teacher’s row says who has it, no move and never why', () => {
     expect(moveOf(given())).toEqual({ ...NEITHER, given_to_stand_in: true });
   });
@@ -57,15 +57,27 @@ describe('a lesson a stand-in holds at the same hour did not move (docs/81 §5.7
     expect(totals).toMatchObject({ held: 1, rescheduled: 0 });
   });
 
-  it('a stand-in at another hour is a move, as before', () => {
+  it('a stand-in at another hour is with another teacher too, never moved', () => {
     const later = '2026-10-21T15:00:00+00:00';
-    const there = new Date(later).toISOString();
-    expect(moveOf(given(later))).toEqual({
-      moved_from: null,
-      moved_to: there,
-      move_reason: 'سبب مكتوب',
+    expect(moveOf(given(later))).toEqual({ ...NEITHER, given_to_stand_in: true });
+    expect(moveOf(held(later))).toEqual(NEITHER);
+    const { items, totals } = table([given(later), held(later)]);
+    expect(items.map((row) => row.is_rescheduled)).toEqual([false, false]);
+    expect(totals).toMatchObject({ held: 1, rescheduled: 0 });
+  });
+
+  it('the stand-in’s own lesson moved to another hour is a move, as before', () => {
+    const later = '2026-10-21T15:00:00+00:00';
+    const from = { ...held(), status: 'rescheduled' as const };
+    const to = held(later);
+    const mine = { teacher_id: STAND_IN, stand_in_for: TEACHER_ROW };
+    const old = { ...from, moved_to: [{ starts_at: later, ...mine }] };
+    const next = { ...to, moved_from: { starts_at: AT, cancel_reason: 'سفر', ...mine } };
+    expect(moveOf(old)).toMatchObject({ moved_to: new Date(later).toISOString() });
+    expect(moveOf(next)).toMatchObject({
+      moved_from: new Date(AT).toISOString(),
+      move_reason: 'سفر',
     });
-    expect(moveOf(held(later)).moved_from).toBe(new Date(AT).toISOString());
-    expect(table([given(later)]).totals.rescheduled).toBe(1);
+    expect(table([given(), old, next]).totals).toMatchObject({ held: 1, rescheduled: 1 });
   });
 });

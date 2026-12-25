@@ -48,7 +48,7 @@ describe('todayAlerts', () => {
     expect(kinds({ lessons: [old, neu] })).toEqual(['changed:n']);
   });
 
-  it('says nothing of a lesson somebody else holds at the same hour (docs/81 §5.7)', () => {
+  it('says nothing of a lesson somebody else holds (docs/81 §5.7)', () => {
     const given = { status: 'rescheduled', given_to_stand_in: true } as const;
     expect(kinds({ lessons: [lesson({ id: 'g', ...given })] })).toEqual([]);
     expect(kinds({ lessons: [lesson({ id: 'm', status: 'rescheduled' })] })).toEqual(['changed:m']);
