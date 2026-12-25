@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ABRAR, FATMA, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
-import { WeekAgenda } from './WeekAgenda';
+import { lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
+import { T_ABRAR, T_FATMA } from '@/features/teaching/schedule/overview-fixture';
+import { WeekAgenda } from '@/features/teaching/schedule/grid/WeekAgenda';
 import { configWrapper } from '@ab/web-kit/testing';
 
 const DAY = '2026-10-04';
-const row = (teacher: typeof ABRAR) => ({
+const row = (teacher: typeof T_ABRAR) => ({
   id: teacher.id,
   teacher,
   name: teacher.display_name_ar,
@@ -18,12 +19,12 @@ describe('WeekAgenda (the week on a phone)', () => {
       <WeekAgenda
         days={[DAY]}
         today={DAY}
-        rows={[row(ABRAR), row(FATMA)]}
+        rows={[row(T_ABRAR), row(T_FATMA)]}
         onOpen={() => undefined}
       />,
       { wrapper: configWrapper() },
     );
-    expect(screen.getByText(ABRAR.display_name_ar, { exact: true }).tagName).toBe('SPAN');
-    expect(screen.getByText(FATMA.display_name_ar, { exact: true })).toBeTruthy();
+    expect(screen.getByText(T_ABRAR.display_name_ar, { exact: true }).tagName).toBe('SPAN');
+    expect(screen.getByText(T_FATMA.display_name_ar, { exact: true })).toBeTruthy();
   });
 });
