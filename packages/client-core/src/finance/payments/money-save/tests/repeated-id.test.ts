@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import type { MoneySaveMark, SentSave } from '../money-save.types';
+import { repeatedId } from '../repeated-id';
+
+const ME = Symbol('this form');
+const OTHER = Symbol('an earlier form');
+
+const save = (
+  id: string,
+  over: Partial<MoneySaveMark> & Pick<Partial<SentSave<object, object>>, 'status'> = {},
+) => {
+  const { status = 'error', form = OTHER, standing = 0, item } = over;
+  return { status, mark: { target: 'payment p1', clientRequestId: id, form, standing, item } };
+};
+const at = (standing: number | string) => ({ form: ME, standing });
+
+describe('repeatedId: the id a press sends again', () => {
+  it('has none before the first press', () => {
+    expect(repeatedId([], at(0))).toBeNull();
+  });
+
+  it('keeps the id of an unanswered save in its own form, whatever the server says by now', () => {
+    expect(repeatedId([save('r1', { form: ME })], at(40))).toBe('r1');
+  });
+
+  it('keeps it in a later form while the server still says the same', () => {
+    expect(repeatedId([save('r1')], at(0))).toBe('r1');
+    expect(repeatedId([save('r1', { status: 'pending' })], at(0))).toBe('r1');
+  });
+
+  it('gives a later form its own payment once the server counts another sum', () => {
+    expect(repeatedId([save('r1')], at(40))).toBeNull();
+    expect(repeatedId([save('r1', { standing: '0' })], at(0))).toBeNull();
+  });
+
+  it('starts a new payment after a booked one, in the same form too', () => {
+    expect(repeatedId([save('r1', { status: 'success', form: ME })], at(0))).toBeNull();
+  });
+
+  it('never goes back to an id whose first try was answered after its second', () => {
+    const sent = [save('r1', { status: 'success' }), save('r1', { form: ME })];
+    expect(repeatedId(sent, at(0))).toBeNull();
+  });
+
+  it('follows the last payment, not an older one still without an answer', () => {
+    const sent = [save('r1'), save('r2', { standing: 40 })];
+    expect(repeatedId(sent, at(40))).toBe('r2');
+    expect(repeatedId(sent, at(0))).toBeNull();
+  });
+
+  it('keeps an id for each thing bought: another price is a package of its own', () => {
+    const sent = [save('r1', { form: ME, item: 'short' }), save('r2', { form: ME, item: 'long' })];
+    expect(repeatedId(sent, { ...at(0), item: 'short' })).toBe('r1');
+    expect(repeatedId(sent, { ...at(0), item: 'long' })).toBe('r2');
+    expect(repeatedId(sent, { ...at(0), item: 'other' })).toBeNull();
+  });
+});
