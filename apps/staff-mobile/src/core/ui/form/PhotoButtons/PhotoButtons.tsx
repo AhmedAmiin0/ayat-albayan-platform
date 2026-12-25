@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Button, ErrorLine } from '@ab/mobile-kit';
+import { Button, ErrorLine, space } from '@ab/mobile-kit';
 import { ButtonRow } from '@/core/ui/actions';
 import type { PhotoButtonsProps } from './PhotoButtons.types';
 import { usePhotoButtons } from './use-photo-buttons';
@@ -8,7 +8,7 @@ import { usePhotoButtons } from './use-photo-buttons';
 export function PhotoButtons(props: PhotoButtonsProps) {
   const v = usePhotoButtons(props);
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: space[2] }}>
       <ButtonRow>
         <Button variant="secondary" label={props.camera} onPress={v.pickCamera} />
         <Button variant="secondary" label={props.library} onPress={v.pickLibrary} />
