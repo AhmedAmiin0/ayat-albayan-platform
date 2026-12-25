@@ -35,6 +35,8 @@ async function publishDevice<T extends ILocalTrack>(
   client: DevicePorts['client'],
   stayOpen: () => void,
 ): Promise<T> {
+  // The other device's prompt may have taken until after the leave.
+  stayOpen();
   const made = await open();
   try {
     stayOpen();

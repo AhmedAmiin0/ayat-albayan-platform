@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { connectFailureText } from '@ab/web-kit/classroom/room/livekit/connect-failure';
 import { openRoom } from '@ab/web-kit/classroom/room/agora/testing/agora-room.fixture';
 import { sdkError, sdkModule } from '@ab/web-kit/classroom/room/agora/testing/fake-sdk';
+import { FakeTrack } from '@ab/web-kit/classroom/room/agora/testing/fake-track';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 
 vi.mock('agora-rtc-sdk-ng/esm', async () => {
@@ -94,6 +95,20 @@ describe('leaving an Agora room', () => {
     expect(await joining).toEqual([]);
     expect(client.leave).toHaveBeenCalledTimes(2);
     expect(client.publish).not.toHaveBeenCalled();
+  });
+
+  it('while the browser still asks about the microphone: the camera never opens', async () => {
+    const { room, connect } = openRoom();
+    const answer = Promise.withResolvers<FakeTrack>();
+    sdkModule.createMicrophoneAudioTrack.mockReturnValueOnce(answer.promise);
+    const joining = connect();
+    await vi.waitFor(() => expect(sdkModule.createMicrophoneAudioTrack).toHaveBeenCalledOnce());
+    room.disconnect();
+    const late = new FakeTrack('mic');
+    answer.resolve(late);
+    await joining;
+    expect(late.closed).toBe(true);
+    expect(sdkModule.createCameraVideoTrack).not.toHaveBeenCalled();
   });
 
   it('after: every track is closed, both clients leave, twice is once', async () => {
