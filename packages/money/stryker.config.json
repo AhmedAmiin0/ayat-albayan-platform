@@ -29,6 +29,9 @@
     "src/pricing/price/price.ts",
     "src/pricing/quote/quote.ts",
     "src/pricing/price-list/price-list.ts",
+    "src/seats/*.ts",
+    "!src/seats/*.types.ts",
+    "!src/seats/index.ts",
     "!src/**/*.test.ts"
   ],
   "clearTextReporter": {
