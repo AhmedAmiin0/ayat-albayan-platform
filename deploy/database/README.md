@@ -28,7 +28,7 @@ deploy/database/stop.sh
 It makes two kinds of keys, and the gateway takes both. The old kind is a token signed with the
 shared secret. The new kind (`sb_publishable_…`, `sb_secret_…`) is only a word: the gateway puts a
 token of the same rights in its place, and that token never leaves the set. All four values of the
-new kind must be there, else the gateway knows none of it. `status-new.json` tells the new kind
+new kind must be in `keys.env`, else `start.sh` refuses. `status-new.json` tells the new kind
 alone, with the address of the gateway inside the network: the night runs its journeys with both.
 
 - `SET_DATA` holds the database, the root key of the vault and the files. Lose `postgres-config/`

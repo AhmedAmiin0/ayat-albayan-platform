@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Starts the built api with the file that `pnpm env:local` wrote and asks /ready, which reads a row.
-# Ready with both settings, not ready with either of them wrong: so the journeys after it really go
-# by SUPABASE_ROWS_URL and SUPABASE_SECRET_KEY, and no older setting steps in for them.
+# Ready with SUPABASE_ROWS_URL and SUPABASE_SECRET_KEY of the file although the older settings are
+# wrong, not ready with either of the two wrong: so the journeys after it really go by them.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../../../../apps/api"
 # No jobs, and no way to the live currency service. The port is of no other local server.
-export PORT=3200 APP_ROLE=api FX_API_URL=http://127.0.0.1:9/
+export PORT=3200 APP_ROLE=api FX_API_URL=http://127.0.0.1:9/ SHUTDOWN_DRAIN_MS=0
 words="$(mktemp)"
 running=''
 
@@ -48,7 +48,8 @@ tells() {
   echo "the api with $1: /ready says $2"
 }
 
-tells 'the settings of this set' 200
 # An address of the set's own network that no part has.
-tells 'a wrong SUPABASE_ROWS_URL' 503 SUPABASE_ROWS_URL=http://10.254.54.11:8000
+NOBODY=http://10.254.54.11:8000
+tells 'the new settings alone' 200 SUPABASE_URL=$NOBODY SUPABASE_SERVICE_ROLE_KEY=invented
+tells 'a wrong SUPABASE_ROWS_URL' 503 SUPABASE_ROWS_URL=$NOBODY
 tells 'a wrong SUPABASE_SECRET_KEY' 503 SUPABASE_SECRET_KEY=invented

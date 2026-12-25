@@ -5,7 +5,7 @@ import { runSet } from '../testing/run-set.ts';
 const SCRIPT = '../../tools/scripts/storage/database-set/api-ready.sh';
 
 // An api that is up until it is told to stop, and what it answers with the settings it got.
-const NODE = `echo "node $* rows=$SUPABASE_ROWS_URL key=$SUPABASE_SECRET_KEY role=$APP_ROLE" >> "$TRIAL/calls"
+const NODE = `echo "rows=$SUPABASE_ROWS_URL key=$SUPABASE_SECRET_KEY old=$SUPABASE_URL,$SUPABASE_SERVICE_ROLE_KEY role=$APP_ROLE" >> "$TRIAL/calls"
 echo "$SUPABASE_ROWS_URL $SUPABASE_SECRET_KEY" > "$TRIAL/started"
 echo 'a word of the api'
 trap 'rm "$TRIAL/started"; echo stopped >> "$TRIAL/calls"; exit 0' TERM
@@ -33,24 +33,26 @@ const run = (env: Readonly<Record<string, string>> = {}) =>
     },
   });
 
-test('green when the api is ready with both settings and with neither of them wrong', () => {
+test('green when the api is ready by the new settings of its file alone, and with neither of them wrong', () => {
   const { status, calls, log } = run();
   assert.equal(status, 0, log);
-  assert.deepEqual(
-    calls.map((call) => call.replace(/^node .* rows=/, 'rows=')),
-    [
-      'rows= key= role=api',
-      'stopped',
-      'rows=http://10.254.54.11:8000 key= role=api',
-      'stopped',
-      'rows= key=invented role=api',
-      'stopped',
-    ],
-  );
+  assert.deepEqual(calls, [
+    // Nothing but the file can give a row here: the older settings are wrong.
+    'rows= key= old=http://10.254.54.11:8000,invented role=api',
+    'stopped',
+    'rows=http://10.254.54.11:8000 key= old=, role=api',
+    'stopped',
+    'rows= key=invented old=, role=api',
+    'stopped',
+  ]);
 });
 
 for (const [name, env, sentence] of [
-  ['the good settings do not reach a row', { BOTH_GOOD: '503' }, /settings of this set: \/ready/],
+  [
+    'the file has no new settings, or they reach no row',
+    { BOTH_GOOD: '503' },
+    /new settings alone: \/ready/,
+  ],
   ['a wrong address goes by unseen', { WRONG_ROWS: '200' }, /wrong SUPABASE_ROWS_URL: \/ready/],
   ['a wrong key goes by unseen', { WRONG_KEY: '200' }, /wrong SUPABASE_SECRET_KEY: \/ready/],
   ['the api never starts', { NEVER_UP: 'yes' }, /did not start/],

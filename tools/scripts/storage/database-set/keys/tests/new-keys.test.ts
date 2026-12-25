@@ -47,7 +47,7 @@ for (const [name, role] of [
     assert.ok(!opens(`${head}.${body}.${'A'.repeat(86)}`));
   });
 
-test('the second status names no key of the old kind, and the rows at the address inside', () => {
+test('the second status names no token of the old kind, and the rows at the address inside', () => {
   assert.deepEqual(newStatus, {
     ...status,
     ANON_KEY: env.SUPABASE_PUBLISHABLE_KEY,
