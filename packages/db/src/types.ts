@@ -7597,6 +7597,10 @@ export type Database = {
         Args: { p_run: string; p_step: Json; p_version: number };
         Returns: boolean;
       };
+      crm_automation_assign: {
+        Args: { p_assign: Json; p_run: string; p_step: Json; p_version: number };
+        Returns: boolean;
+      };
       crm_automation_assert_may: { Args: { p_actor: string }; Returns: undefined };
       crm_automation_audit: {
         Args: { p_action: string; p_actor: string; p_after: Json; p_id: string };

@@ -11,10 +11,10 @@ export function StepCard({ step, picked, problem, onPick }: StepCardProps) {
         variant="secondary"
         aria-pressed={picked}
         onClick={() => onPick(step.key)}
-        className="h-auto min-h-11 w-full justify-start gap-3 whitespace-normal py-2 text-start aria-pressed:border-lapis"
+        className="h-auto min-h-11 w-full justify-start gap-3 whitespace-normal py-2 text-start aria-pressed:border-lapis aria-pressed:font-semibold"
       >
         <span className="font-semibold">{t.crm.automations.steps[step.kind]}</span>
-        <span className="text-xs text-ink-2">{stepSummary(step)}</span>
+        <span className="line-clamp-2 text-xs text-ink-2">{stepSummary(step)}</span>
       </Button>
       {problem && <FormAlert>{problemText(problem)}</FormAlert>}
     </div>

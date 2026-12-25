@@ -71,7 +71,7 @@ function mocks() {
     push: { notifyAdmins: vi.fn(async () => undefined) },
   };
 }
-export type AutomationMocks = ReturnType<typeof mocks>;
+type AutomationMocks = ReturnType<typeof mocks>;
 
 /** The automations switch for the next requests. */
 export const switchOn = (m: AutomationMocks, on: boolean): void => {

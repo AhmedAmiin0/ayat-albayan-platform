@@ -17,7 +17,7 @@ vi.mock('@/features/messaging/inbox', () => ({
   CallProvider: ({ children }: { children: ReactNode }) => children,
   useInboxRealtime: inboxRealtime,
 }));
-// The contacts and automations switches read the public settings; these tests are about the shells only.
+// The section switches read the public settings; these tests are about the shells only.
 vi.mock('@/features/messaging/contacts', () => ({
   contactsNavCan: (can: unknown) => can,
   useContactsOn: () => true,

@@ -1,5 +1,5 @@
 import { crmSectionOn } from '@ab/settings';
-import { usePublicConfig } from '@ab/mobile-kit';
+import { t, usePublicConfig } from '@ab/mobile-kit';
 import { useCrmViewer } from '@/inbox/leads/crm/use-crm-viewer';
 
 /** crm_automations_enabled and the viewer's keys; a teacher never manages or stops one. */
@@ -11,5 +11,6 @@ export function useAutomationsAccess() {
     on,
     manage: staff && viewer.can('automation.manage'),
     send: staff && viewer.can('inbox.send'),
+    offText: on ? t.crm.automations.noRight : t.common.notFound,
   };
 }

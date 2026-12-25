@@ -1,7 +1,7 @@
-import { useAutomationWrite } from '@ab/client-core';
-import { contactAutomationsQuery } from '@ab/client-core';
+import { contactAutomationsQuery, useAutomationWrite } from '@ab/client-core';
 import { usePermissions } from '@ab/web-kit';
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import {
   automationCalls,
   automationErrorText,
@@ -16,9 +16,16 @@ export function useStopAutomations({ contactId }: StopAutomationsProps) {
   const on = useAutomationsOn() && can('inbox.send');
   const open = useQuery({ ...contactAutomationsQuery(automationCalls, contactId), enabled: on });
   const stop = useAutomationWrite(automationWrites.contactStop);
+  const [asking, setAsking] = useState(false);
   return {
     shown: on && (open.data?.open === true || stop.isSuccess),
-    stop: () => stop.mutate(contactId),
+    ask: () => setAsking(true),
+    asking,
+    cancel: () => setAsking(false),
+    stop: () => {
+      setAsking(false);
+      stop.mutate(contactId);
+    },
     busy: stop.isPending,
     done: stop.isSuccess,
     error: automationErrorText(stop.error),

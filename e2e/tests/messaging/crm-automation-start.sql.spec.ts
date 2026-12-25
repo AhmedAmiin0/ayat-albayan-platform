@@ -87,7 +87,8 @@ test.describe('crm automation starts (20270102000220)', () => {
       await tx`update public.profiles set phone_e164 = ${A} where id = ${admin}`;
       const student = await contactFor(tx, B);
       const [g] = await tx<{ id: string }[]>`select id from public.guardians limit 1`;
-      const [s] = await tx<{ id: string }[]>`select id from public.students limit 1`;
+      const [s] = await tx<{ id: string }[]>`select id from public.students s
+        where not exists (select 1 from public.guardian_phones p where p.student_id = s.id) limit 1`;
       await tx`insert into public.guardian_phones (guardian_id, phone_e164, student_id)
         values (${g?.id ?? null}, ${B}, ${s?.id ?? null})`;
       for (const c of [staff, student]) {
@@ -110,8 +111,9 @@ test.describe('crm automation starts (20270102000220)', () => {
       await tx`select public.crm_automation_start('tag_added', 'tag:off', ${c.id},
         ${tx.json({ tag_id: tag })})`;
       await tx`insert into public.messages (direction, phone_e164, body) values ('inbound', ${A}, 'x')`;
-      const [e] = await tx<{ n: number }[]>`select count(*)::int as n from public.domain_events
-        where kind = 'message.received'`;
+      const [e] = await tx<{ n: number }[]>`select count(*)::int as n from public.domain_events d
+        join public.messages m on m.id = (d.payload ->> 'message_id')::uuid
+        where d.kind = 'message.received' and m.phone_e164 = ${A}`;
       expect({ runs: await runsOf(tx, auto), events: e?.n }).toEqual({ runs: [], events: 0 });
     });
   });

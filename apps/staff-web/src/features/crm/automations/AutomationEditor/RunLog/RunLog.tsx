@@ -1,4 +1,4 @@
-import { Button, QueryState, t } from '@ab/web-kit';
+import { Button, EmptyState, QueryState, t } from '@ab/web-kit';
 import { PickSelect } from '@/features/crm/automations/PickSelect';
 import type { RunLogProps } from './RunLog.types';
 import { RunTable } from './RunTable';
@@ -22,7 +22,7 @@ export function RunLog(props: RunLogProps) {
         rows={6}
         errorText={t.crm.automations.error}
         isEmpty={v.isEmpty}
-        empty={<p className="text-sm text-ink-3">{t.crm.automations.emptyRuns}</p>}
+        empty={<EmptyState title={t.crm.automations.emptyRuns} />}
       >
         {() => <RunTable rows={v.rows} />}
       </QueryState>

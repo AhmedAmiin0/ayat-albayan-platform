@@ -64,7 +64,7 @@ test('lists each automation and asks before switching one on', async () => {
   });
   await renderWithQuery(<AutomationsScreen />, client(true));
   expect(await screen.findByText(anAutomation().build().name)).toBeTruthy();
-  fireEvent(screen.getByRole('switch'), 'valueChange', true);
+  void fireEvent(screen.getByRole('switch'), 'valueChange', true);
   expect(await screen.findByText(w.confirmOn)).toBeTruthy();
   expect(mockApi.requests().filter((r) => r.method === 'POST')).toEqual([]);
 });

@@ -22,6 +22,11 @@ describe('«أوقف الأتمتة لهذا العميل» in the chat panel', 
     mockApi.answer('POST', `/crm/automations/contacts/${CONTACT}/stop`, { ended: 1 });
     renderAutomations(<StopAutomations contactId={CONTACT} />);
     fireEvent.click(await screen.findByRole('button', { name: w.stopForContact }));
+    expect(await screen.findByText(w.confirmStop)).toBeTruthy();
+    expect(mockApi.requests().filter((r) => r.method === 'POST')).toEqual([]);
+    fireEvent.click(
+      screen.getAllByRole('button', { name: w.stopForContact }).at(-1) as HTMLElement,
+    );
     expect(await screen.findByText(w.stoppedForContact)).toBeTruthy();
   });
 

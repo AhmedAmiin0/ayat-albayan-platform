@@ -10,7 +10,7 @@ import { StepsView } from './StepsView';
 import { TestDialog } from './TestDialog';
 import { useAutomationEditor } from './use-automation-editor';
 
-/** One automation: its head, problems, and the tabs «الخطوات», «سجل التشغيل», «الإعدادات». */
+/** One automation: its head, problems, and the steps, run log and settings tabs. */
 export function AutomationEditor({ id }: AutomationEditorProps) {
   const v = useAutomationEditor(id);
   if (!v.on) return <AutomationsOff />;

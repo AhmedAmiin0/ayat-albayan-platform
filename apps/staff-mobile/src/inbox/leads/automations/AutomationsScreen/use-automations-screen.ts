@@ -11,6 +11,8 @@ export function useAutomationsScreen() {
   const rows = list.data?.items ?? [];
   return {
     allowed: access.manage,
+    offText: access.offText,
+    loading: list.isPending,
     back: () => backWithin('/more'),
     rows,
     failed: list.isError,

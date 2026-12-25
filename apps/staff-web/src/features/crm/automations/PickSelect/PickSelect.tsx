@@ -1,7 +1,7 @@
 import { Field, Select, t } from '@ab/web-kit';
 import type { PickSelectProps } from './PickSelect.types';
 
-/** One labelled kit select over a list of options; «اختر» until something is picked. */
+/** One labelled kit select over a list of options; a choose line until something is picked. */
 export function PickSelect({ label, value, options, onPick, disabled = [] }: PickSelectProps) {
   return (
     <Field label={label}>

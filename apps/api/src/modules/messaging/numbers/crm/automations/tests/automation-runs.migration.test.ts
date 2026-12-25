@@ -14,7 +14,7 @@ const received = read('20270102000240_message_received.sql');
 describe('migration 20270102000230: running the steps', () => {
   it('claims with skip locked, a 2-minute lease and a new version', () => {
     expect(runs.sql).toContain('for update skip locked');
-    expect(runs.sql).toContain("lease_until = p_now + interval '2 minutes'");
+    expect(runs.sql).toContain("lease_until = now() + interval '2 minutes'");
     expect(runs.sql).toMatch(/version = r\.version \+ 1/);
   });
 
@@ -23,6 +23,21 @@ describe('migration 20270102000230: running the steps', () => {
       "where r.id = p_run and r.version = p_version and r.state = 'working';",
     );
     expect(runs.sql).toContain('on conflict (run_id, step_key) do nothing;');
+  });
+
+  it('locks an automation row for no key update, so a run insert never waits on it', () => {
+    expect(runs.sql).not.toMatch(/crm_automations a[^;]*for update/);
+    expect(runs.sql.match(/for no key update/g)).toHaveLength(2);
+  });
+
+  it('assigns only after the advance won, in one transaction', () => {
+    const at = runs.sql.indexOf('function public.crm_automation_assign(');
+    const body = runs.sql.slice(at, runs.sql.indexOf('end $$;', at));
+    expect(body.indexOf('crm_automation_advance')).toBeLessThan(body.indexOf('crm_inbox_assign'));
+  });
+
+  it('leaves behind the run a merge just ended', () => {
+    expect(runs.sql).toContain("m.end_reason is distinct from 'merged'");
   });
 
   it('locks runs in id order when it ends them', () => {
@@ -34,6 +49,12 @@ describe('migration 20270102000230: running the steps', () => {
       const at = runs.sql.indexOf(`function public.crm_automation_${fn}(`);
       expect(runs.sql.slice(at, at + 600)).toContain('crm_automation_assert_may(p_actor)');
     }
+  });
+
+  it('never lets a teacher-based role manage an automation, whatever its keys', () => {
+    expect(runs.sql).toContain(
+      "s.base <> 'teacher' and public.crm_inbox_holds(s.role_id, 'automation.manage')",
+    );
   });
 
   it('grants every function to the service role alone', () => {

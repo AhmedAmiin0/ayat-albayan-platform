@@ -63,6 +63,11 @@ describe('AutomationBeforeSend: the last word before a row goes (rules 9, 10)', 
     expect(await setup(opts).check.beforeSend(row, NOW)).toEqual({ kind: 'drop', reason });
   });
 
+  it('drops every row while the section is off, reading no run', async () => {
+    const t = setup({ on: false });
+    expect(await t.check.beforeSend(row, NOW)).toEqual({ kind: 'drop', reason: 'section_off' });
+  });
+
   it('drops a row without a run', async () => {
     expect(await setup().check.beforeSend({ ...row, originId: null }, NOW)).toEqual({
       kind: 'drop',

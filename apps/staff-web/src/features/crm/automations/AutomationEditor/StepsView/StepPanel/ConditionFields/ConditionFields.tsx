@@ -3,7 +3,7 @@ import { PickSelect } from '@/features/crm/automations/PickSelect';
 import type { ConditionFieldsProps } from './ConditionFields.types';
 import { useConditionFields } from './use-condition-fields';
 
-/** What the condition asks; its «نعم» and «لا» lists are edited in the column. */
+/** What the condition asks; its yes and no lists are edited in the column. */
 export function ConditionFields(props: ConditionFieldsProps) {
   const v = useConditionFields(props);
   return (

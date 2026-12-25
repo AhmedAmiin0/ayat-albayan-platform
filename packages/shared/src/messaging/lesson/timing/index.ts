@@ -1,1 +1,1 @@
-export { dayBeforeSendAt, FOLLOW_UP_STATUSES, reminderDue } from './timing';
+export { dayBeforeSendAt, reminderDue } from './timing';

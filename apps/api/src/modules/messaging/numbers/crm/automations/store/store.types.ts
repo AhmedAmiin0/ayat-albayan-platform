@@ -53,3 +53,12 @@ export interface TagWrite {
   op: 'add' | 'remove';
   step: Json;
 }
+
+export interface AssignWrite {
+  runId: string;
+  version: number;
+  conversationId: string;
+  profileId: string;
+  by: string;
+  step: Json;
+}

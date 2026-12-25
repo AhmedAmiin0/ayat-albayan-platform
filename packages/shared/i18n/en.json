@@ -12476,7 +12476,6 @@
       "remove": "Remove",
       "assignTurn": "By turn among the available",
       "assignPerson": "A chosen staff member",
-      "words": "Words, one per line",
       "columns": {
         "name": "Automation",
         "state": "State",
@@ -12498,10 +12497,15 @@
       "choose": "Choose",
       "messageWords": "Message words, separated by commas",
       "buttonsList": "Buttons, separated by commas",
-      "test_hint_contact": "Contact id of a team member’s number",
       "triggerTag": "The tag that starts the automation",
       "messageMatch_label": "Which message starts the automation",
-      "stopped": "Stopped"
+      "stopped": "Stopped",
+      "minutesUnit": "{n} minutes",
+      "atHour": "Until {h}:00 in the client's time",
+      "saveFirst": "Save the changes first, then publish",
+      "publishFirst": "Publish the automation first to switch it on or test it",
+      "confirmStop": "Every automation running for this client ends now. Stop them?",
+      "confirmRemove": "This step and what is inside it will be removed. Remove it?"
     }
   },
   "courseDays": {

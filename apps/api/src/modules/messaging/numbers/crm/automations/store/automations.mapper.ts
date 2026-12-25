@@ -16,7 +16,7 @@ export const draftOf = (record: AutomationRecord): AutomationDraft => {
   return { ...EMPTY_DRAFT, name: record.name };
 };
 
-export const EMPTY_DRAFT: AutomationDraft = {
+const EMPTY_DRAFT: AutomationDraft = {
   name: '',
   trigger: null,
   steps: [],

@@ -3,7 +3,7 @@ import { AutomationsOff } from '@/features/crm/automations/AutomationsOff';
 import { AutomationsTable } from './AutomationsTable';
 import { useAutomationsPage } from './use-automations-page';
 
-/** «الأتمتة»: one table of automations and «أتمتة جديدة». */
+/** The automations section: one table of automations and the new-automation button. */
 export function AutomationsPage() {
   const v = useAutomationsPage();
   if (!v.on) return <AutomationsOff />;

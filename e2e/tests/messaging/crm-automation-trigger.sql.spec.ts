@@ -10,8 +10,11 @@ import { contactFor, liveAutomation, switchAutomations } from './crm-automation.
 const A = '+966500077301';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-const received = (tx: Tx) =>
-  tx<{ id: string }[]>`select id::text from public.domain_events where kind = 'message.received'`;
+/** The message.received events of this phone's own messages, never another spec's. */
+const received = (tx: Tx, phone: string) =>
+  tx<{ id: string }[]>`select e.id::text from public.domain_events e
+    join public.messages m on m.id = (e.payload ->> 'message_id')::uuid
+    where e.kind = 'message.received' and m.phone_e164 = ${phone}`;
 
 async function oneRun(tx: Tx, phone: string) {
   await switchAutomations(tx, true);
@@ -32,7 +35,6 @@ test.describe('crm automation trigger and counts (20270102000230-240)', () => {
     await rolledBack(async (tx) => {
       await switchAutomations(tx, true);
       await contactFor(tx, A);
-      const before = (await received(tx)).length;
       await tx`insert into public.messages (direction, phone_e164, body) values ('inbound', ${A}, 'hi')`;
       await tx`insert into public.messages (direction, phone_e164, body, interactive_payload)
         values ('inbound', ${A}, '', ${tx.json({ type: 'reaction' })})`;
@@ -40,7 +42,7 @@ test.describe('crm automation trigger and counts (20270102000230-240)', () => {
         values ('inbound', ${A}, 'old', now() - interval '3 days')`;
       await tx`select set_config('app.quiet_import', 'on', true)`;
       await tx`insert into public.messages (direction, phone_e164, body) values ('inbound', ${A}, 'q')`;
-      const events = (await received(tx)).slice(before);
+      const events = await received(tx, A);
       expect(events).toHaveLength(1);
       expect(events[0]?.id).toMatch(UUID);
     });

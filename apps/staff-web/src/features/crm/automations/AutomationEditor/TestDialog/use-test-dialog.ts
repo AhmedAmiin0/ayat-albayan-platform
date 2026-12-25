@@ -1,5 +1,4 @@
-import { useAutomationWrite } from '@ab/client-core';
-import { crmContactsCalls, crmContactsPageQuery } from '@ab/client-core';
+import { crmContactsCalls, crmContactsPageQuery, useAutomationWrite } from '@ab/client-core';
 import { call } from '@ab/web-kit';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ChangeEvent } from 'react';

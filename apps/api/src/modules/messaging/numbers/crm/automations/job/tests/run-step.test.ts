@@ -96,12 +96,15 @@ describe('RunStep: one decision carried out', () => {
       facts,
       action: { kind: 'assign', to: 'turn', conversationId: chat, step },
     });
-    expect(t.repo.assign).toHaveBeenCalledWith({
+    expect(t.repo.assignStep).toHaveBeenCalledWith({
+      runId: RUN_ID,
+      version: run.version,
       conversationId: chat,
       profileId: turns[1]?.id,
       by: facts.on_by,
+      step,
     });
-    expect(t.repo.advance).toHaveBeenCalledWith(RUN_ID, run.version, step);
+    expect(t.repo.advance).not.toHaveBeenCalled();
   });
 
   it('skips an assignment with nobody available', async () => {
@@ -112,7 +115,7 @@ describe('RunStep: one decision carried out', () => {
       facts,
       action: { kind: 'assign', to: 'turn', conversationId: 'c', step },
     });
-    expect(t.repo.assign).not.toHaveBeenCalled();
+    expect(t.repo.assignStep).not.toHaveBeenCalled();
     expect(t.repo.advance).toHaveBeenCalledWith(RUN_ID, run.version, {
       ...step,
       outcome: 'skipped',

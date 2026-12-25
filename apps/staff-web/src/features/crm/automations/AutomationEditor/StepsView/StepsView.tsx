@@ -9,15 +9,15 @@ import { stepsViewOf } from './steps-view.helpers';
 export function StepsView(props: StepsViewProps) {
   const v = stepsViewOf(props);
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="grid content-start gap-0">
+    <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid content-start gap-0 md:col-span-2">
         <AddStep at={{ kind: 'after', key: null }} onAdd={v.add} />
         <StepList steps={v.steps} depth={1} ctx={v.list} />
       </div>
       {!props.narrow && (
         <aside
           aria-label={t.crm.automations.chooseStep}
-          className="rounded-md border border-rule p-3"
+          className="self-start rounded-md border border-rule p-3 md:sticky md:top-4"
         >
           {v.picked ? (
             <StepPanel step={v.picked} onChange={v.replace} onRemove={v.remove} />

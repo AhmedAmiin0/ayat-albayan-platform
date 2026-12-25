@@ -1,4 +1,4 @@
-import { Button, Notice, t } from '@ab/mobile-kit';
+import { Button, InlineConfirm, Notice, t } from '@ab/mobile-kit';
 import type { StopAutomationsRowProps } from './StopAutomationsRow.types';
 import { useStopAutomationsRow } from './use-stop-automations-row';
 
@@ -11,9 +11,18 @@ export function StopAutomationsRow(props: StopAutomationsRowProps) {
       <Button
         variant="danger"
         label={t.crm.automations.stopForContact}
-        onPress={s.stop}
+        onPress={s.ask}
         busy={s.busy}
       />
+      {s.asking && (
+        <InlineConfirm
+          message={t.crm.automations.confirmStop}
+          confirmLabel={t.crm.automations.stopForContact}
+          onConfirm={s.stop}
+          onCancel={s.cancel}
+          tone="danger"
+        />
+      )}
       {s.done && <Notice message={t.crm.automations.stoppedForContact} />}
       {s.error && <Notice message={s.error} />}
     </>

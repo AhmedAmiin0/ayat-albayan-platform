@@ -3,7 +3,8 @@ import { withSql } from '../../support/core/schedule';
 
 // Migration 20270102000230 under two real sessions (committed runs, deleted at the end): two
 // workers claiming at once each get a run once, and two starts for one contact at once leave one
-// open run. Database only; nothing is sent.
+// open run. Its runs fall due tomorrow, so the API's own job never claims them. Database only;
+// nothing is sent.
 
 test.describe('crm automation runs under two sessions', () => {
   test.beforeEach(() =>
@@ -22,15 +23,16 @@ test.describe('crm automation runs under two sessions', () => {
       try {
         await sql`insert into public.crm_automation_runs (automation_id, version_id, contact_id,
             event_key, next_step, due_at, once)
-          select ${a.id}, ${a.version}, gen_random_uuid(), 'race:' || g, 'w', now(), false
+          select ${a.id}, ${a.version}, gen_random_uuid(), 'race:' || g, 'w',
+            now() + interval '1 day', false
           from generate_series(1, 30) g`;
         const claim = () =>
           withSql(
-            (s) => s<{ run_id: string }[]>`select run_id
-          from public.crm_automation_claim(20, now())`,
+            (s) => s<{ run_id: string; automation_id: string }[]>`select run_id, automation_id
+          from public.crm_automation_claim(20, now() + interval '2 days')`,
           );
         const [one, two] = await Promise.all([claim(), claim()]);
-        const ids = [...one, ...two].map((r) => r.run_id);
+        const ids = [...one, ...two].filter((r) => r.automation_id === a.id).map((r) => r.run_id);
         expect(new Set(ids).size).toBe(ids.length);
         expect(ids.length).toBe(30);
       } finally {

@@ -81,8 +81,13 @@ export class RunStep {
     if (profileId === undefined || by === null) {
       return this.advance(input, { ...action.step, outcome: 'skipped' });
     }
-    await this.deps.repo.assign({ conversationId: action.conversationId, profileId, by });
-    await this.advance(input, action.step);
+    const { run } = input;
+    const write = { runId: run.run_id, version: run.version, profileId, by };
+    await this.deps.repo.assignStep({
+      ...write,
+      conversationId: action.conversationId,
+      step: { ...action.step },
+    });
   }
 
   private async halt({ run }: RunStepInput, action: Of<'halt'>): Promise<void> {

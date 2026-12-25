@@ -37,6 +37,8 @@ export class CrmAutomationsJob extends TickerJob {
   private readonly steps: RunStep;
   private lastPass: Date | null = null;
   private sweptOff = false;
+  /** Sends queued in this pass per contact: the facts were read once, before them (rule 8). */
+  private passSends = new Map<string, number>();
 
   constructor(
     private readonly repo: AutomationJobRepo,
@@ -85,6 +87,7 @@ export class CrmAutomationsJob extends TickerJob {
       runs.map((r) => r.run_id),
       await this.reads.dayStart(now),
     );
+    this.passSends = new Map();
     const ctx: PassContext = { now, sectionOn: true, followUpsOn: await this.reads.followUpsOn() };
     for (const run of runs) await this.one(run, facts.get(run.run_id), ctx);
     return runs.length;
@@ -100,7 +103,11 @@ export class CrmAutomationsJob extends TickerJob {
         });
         return;
       }
-      await this.steps.run({ run, facts, action: nextAction({ run, facts, ctx }) });
+      const sent = this.passSends.get(run.contact_id) ?? 0;
+      const seen = { ...facts, today_sent: facts.today_sent + sent };
+      const action = nextAction({ run, facts: seen, ctx });
+      if (action.kind === 'send') this.passSends.set(run.contact_id, sent + 1);
+      await this.steps.run({ run, facts, action });
     } catch (e) {
       this.log.warn(`automation run ${run.run_id} failed this pass: ${String(e)}`);
     }

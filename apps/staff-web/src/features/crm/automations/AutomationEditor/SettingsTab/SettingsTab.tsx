@@ -4,7 +4,7 @@ import type { SettingsTabProps } from './SettingsTab.types';
 import { TriggerFields } from './TriggerFields';
 import { useSettingsTab } from './use-settings-tab';
 
-/** Name, the start, the sending number, «once per client» and «ضمّ العائلات المسجلة». */
+/** Name, the start, the sending number, once per client and whether families are included. */
 export function SettingsTab(props: SettingsTabProps) {
   const v = useSettingsTab(props);
   if (v.draft === null) return null;

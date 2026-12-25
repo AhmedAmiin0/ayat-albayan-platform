@@ -15,7 +15,14 @@ export interface RunStepRepo {
   }): Promise<boolean>;
   halt(automationId: string, reason: string): Promise<boolean>;
   turns(): Promise<{ id: string; available: boolean; lastAssignedAt: string | null }[]>;
-  assign(input: { conversationId: string; profileId: string; by: string }): Promise<void>;
+  assignStep(input: {
+    runId: string;
+    version: number;
+    conversationId: string;
+    profileId: string;
+    by: string;
+    step: Json;
+  }): Promise<boolean>;
 }
 
 export interface StopBells {

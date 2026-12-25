@@ -10,7 +10,7 @@ import {
   type ClaimedRun,
   type RunFacts,
 } from './store.schemas';
-import type { TagWrite } from './store.types';
+import type { AssignWrite, TagWrite } from './store.types';
 
 const flag = z.boolean();
 
@@ -120,12 +120,18 @@ export class AutomationJobRepo {
     }));
   }
 
-  async assign(input: { conversationId: string; profileId: string; by: string }): Promise<void> {
-    const res = await this.db.rpc('crm_inbox_assign', {
-      p_conversation: input.conversationId,
-      p_profile: input.profileId,
-      p_by: input.by,
+  /** Advances first, then assigns, in one transaction: a lost lease assigns nobody. */
+  async assignStep(input: AssignWrite): Promise<boolean> {
+    const res = await this.db.rpc('crm_automation_assign', {
+      p_run: input.runId,
+      p_version: input.version,
+      p_assign: {
+        conversation_id: input.conversationId,
+        profile_id: input.profileId,
+        by: input.by,
+      },
+      p_step: input.step,
     });
-    maybe(res);
+    return flag.parse(maybe(res));
   }
 }

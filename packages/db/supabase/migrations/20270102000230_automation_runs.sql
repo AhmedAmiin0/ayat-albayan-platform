@@ -11,7 +11,8 @@
 --   * crm_automation_end(contact, reason, before, actor): ends the contact's open runs started
 --     before `before`; audited when a staff member
 --     stops them for one client.
---   * crm_automation_may(actor): automation.manage or the admin base role (rule 15).
+--   * crm_automation_may(actor): automation.manage, never on a teacher-based role (rule 15); the
+--     admin role holds every key (crm_inbox_holds).
 --   * crm_automation_create / _save / _publish / _set / _test: the editor's writes, each checking
 --     the actor's right again; publish writes a frozen version; set compares state and version.
 --     Leaving «on» ends the open runs ('turned_off').
@@ -24,7 +25,8 @@
 --   * crm_automation_starts(since): the job's count of starts. crm_automation_section_flipped(since):
 --     whether the section was switched off since, even if it is on again now.
 --   * crm_automation_on_message(message): see 220; ends 'replied', then the message start.
--- Locks: only _set, _halt and _off_all lock automation rows, then their runs; every other
+-- Locks: only _set, _halt and _off_all lock automation rows (for no key update, so a run insert's
+-- key-share check never waits on them), then their runs; every other
 -- function locks runs only, in id order. Service role only. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback and the rollback of 240):
@@ -41,6 +43,7 @@
 --     public.crm_automation_end_runs(uuid, uuid, text, timestamptz),
 --     public.crm_automation_assert_may(uuid), public.crm_automation_audit(uuid, uuid, text, jsonb),
 --     public.crm_automation_tag(uuid, int, uuid, text, jsonb),
+--     public.crm_automation_assign(uuid, int, jsonb, jsonb),
 --     public.crm_automation_advance(uuid, int, jsonb),
 --     public.crm_automation_facts(uuid[], timestamptz),
 --     public.crm_automation_claim(int, timestamptz), public.crm_automation_tell(uuid);
@@ -54,13 +57,13 @@ returns table (run_id uuid, automation_id uuid, version_id uuid, contact_id uuid
   with picked as (
     select r.id from public.crm_automation_runs r
     where (r.state = 'waiting' and r.due_at <= p_now)
-       or (r.state = 'working' and r.lease_until < p_now)
+       or (r.state = 'working' and r.lease_until < now())
     order by coalesce(r.due_at, r.lease_until), r.id
     limit greatest(p_limit, 0)
     for update skip locked
   )
   update public.crm_automation_runs r
-     set state = 'working', lease_until = p_now + interval '2 minutes',
+     set state = 'working', lease_until = now() + interval '2 minutes',
          version = r.version + 1, updated_at = now()
     from picked where r.id = picked.id
   returning r.id, r.automation_id, r.version_id, r.contact_id, r.next_step, r.depth,
@@ -168,6 +171,21 @@ begin
   return true;
 end $$;
 
+-- The assignment and the advance in one transaction, the advance first: a worker that lost its
+-- lease assigns nobody (rule 11).
+create or replace function public.crm_automation_assign(
+  p_run uuid, p_version int, p_assign jsonb, p_step jsonb
+) returns boolean
+  language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if not public.crm_automation_advance(p_run, p_version, p_step) then
+    return false;
+  end if;
+  perform public.crm_inbox_assign((p_assign ->> 'conversation_id')::uuid,
+    (p_assign ->> 'profile_id')::uuid, (p_assign ->> 'by')::uuid);
+  return true;
+end $$;
+
 -- Ends open runs of one contact, or of every contact when p_contact is null (section off).
 create or replace function public.crm_automation_end_runs(
   p_contact uuid, p_automation uuid, p_reason text, p_before timestamptz
@@ -209,7 +227,7 @@ end $$;
 create or replace function public.crm_automation_may(p_actor uuid) returns boolean
   language sql stable security definer set search_path = '' as $$
   select coalesce((
-    select s.base = 'admin' or public.crm_inbox_holds(s.role_id, 'automation.manage')
+    select s.base <> 'teacher' and public.crm_inbox_holds(s.role_id, 'automation.manage')
     from public.crm_inbox_scope(p_actor, null) s
   ), false)
 $$;
@@ -313,7 +331,7 @@ declare
   v public.crm_automations%rowtype;
 begin
   perform public.crm_automation_assert_may(p_actor);
-  select * into v from public.crm_automations a where a.id = p_id for update;
+  select * into v from public.crm_automations a where a.id = p_id for no key update;
   if not found then
     return 'not_found';
   end if;
@@ -357,7 +375,7 @@ declare
   v_n int;
 begin
   with locked as (
-    select a.id from public.crm_automations a where a.state = 'on' order by a.id for update
+    select a.id from public.crm_automations a where a.state = 'on' order by a.id for no key update
   )
   update public.crm_automations a
      set state = 'off', version = a.version + 1, updated_at = now()
@@ -421,7 +439,7 @@ begin
                     and (k.state in ('waiting', 'working')
                       or (k.once and not k.is_test and m.once and not m.is_test)));
   update public.crm_automation_runs m set contact_id = p_kept, updated_at = now()
-   where m.contact_id = p_merged
+   where m.contact_id = p_merged and m.end_reason is distinct from 'merged'
      and not exists (select 1 from public.crm_automation_runs k
                       where k.contact_id = p_kept and k.automation_id = m.automation_id
                         and ((k.state in ('waiting', 'working')
@@ -485,6 +503,8 @@ revoke all on function public.crm_automation_facts(uuid[], timestamptz)
   from public, anon, authenticated;
 revoke all on function public.crm_automation_advance(uuid, int, jsonb)
   from public, anon, authenticated;
+revoke all on function public.crm_automation_assign(uuid, int, jsonb, jsonb)
+  from public, anon, authenticated;
 revoke all on function public.crm_automation_tag(uuid, int, uuid, text, jsonb)
   from public, anon, authenticated;
 revoke all on function public.crm_automation_end_runs(uuid, uuid, text, timestamptz)
@@ -515,6 +535,7 @@ revoke all on function public.crm_automation_on_message(uuid) from public, anon,
 grant execute on function public.crm_automation_claim(int, timestamptz) to service_role;
 grant execute on function public.crm_automation_facts(uuid[], timestamptz) to service_role;
 grant execute on function public.crm_automation_advance(uuid, int, jsonb) to service_role;
+grant execute on function public.crm_automation_assign(uuid, int, jsonb, jsonb) to service_role;
 grant execute on function public.crm_automation_tag(uuid, int, uuid, text, jsonb) to service_role;
 grant execute on function public.crm_automation_end_runs(uuid, uuid, text, timestamptz)
   to service_role;

@@ -48,9 +48,9 @@ export function EditorHead(props: EditorHeadProps) {
         <FormAlert>{t.crm.automations.stopReasons[detail.stop_reason]}</FormAlert>
       )}
       {writes.error && <FormAlert>{writes.error}</FormAlert>}
-      {writes.notice && (
-        <p role="status" className="text-xs text-ok">
-          {writes.notice}
+      {v.status && (
+        <p role="status" className="text-xs text-ink-2">
+          {v.status}
         </p>
       )}
     </>

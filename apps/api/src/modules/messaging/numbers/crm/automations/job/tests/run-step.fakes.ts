@@ -15,7 +15,7 @@ export function runStepSetup(opts: Setup = {}) {
     tag: vi.fn(async () => true),
     halt: vi.fn(async () => opts.halted ?? true),
     turns: vi.fn(async () => opts.turns ?? []),
-    assign: vi.fn(async () => undefined),
+    assignStep: vi.fn(async () => true),
   };
   const queue = {
     queue: vi.fn(

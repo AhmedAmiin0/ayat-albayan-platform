@@ -5,7 +5,8 @@
 --     profile that switched it on, a uuid without FK: rule 14 stops the automation when it is
 --     disabled or gone).
 --   * crm_automation_versions: never changed or deleted once written (trigger
---     crm_automation_versions_frozen; rule 7). A run keeps its version.
+--     crm_automation_versions_frozen; rule 7). A run keeps its version. published_by has no FK:
+--     ON DELETE SET NULL would update a frozen row and block deleting a profile.
 --   * crm_automation_runs: contact_id has no FK (a merge deletes a contact; the merge listener
 --     moves runs). Rule 11: one run per (automation, event key); one open run per automation and
 --     contact; one run per automation and contact for a «once» automation (test runs apart).
@@ -56,7 +57,7 @@ create table if not exists public.crm_automation_versions (
     check (trigger_kind in ('tag_added', 'message', 'stage_changed', 'schedule')),
   trigger jsonb not null,
   steps jsonb not null,
-  published_by uuid references public.profiles (id) on delete set null,
+  published_by uuid,
   published_at timestamptz not null default now(),
   unique (automation_id, no)
 );

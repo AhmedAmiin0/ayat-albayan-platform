@@ -6,7 +6,7 @@ import {
 import { StopBellsService } from './stop-bells';
 
 /** More starts than this in an hour stop an automation (rule 8). */
-export const STARTS_AN_HOUR = 200;
+const STARTS_AN_HOUR = 200;
 const HOUR_MS = 60 * 60_000;
 
 /**

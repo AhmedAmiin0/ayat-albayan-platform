@@ -10,7 +10,12 @@ export function headState({ detail, writes, dirty }: EditorHeadProps) {
   const live = detail.live_no;
   const closed = [writes.busy, live === null].some(Boolean);
   const blocked = [writes.busy, dirty, detail.problems.length > 0].some(Boolean);
+  const hints: [boolean, string][] = [
+    [dirty, w.saveFirst],
+    [live === null, w.publishFirst],
+  ];
   return {
+    status: writes.notice ?? hints.find(([hit]) => hit)?.[1] ?? null,
     switchLabel: fill(w.switchLabel, 'name', detail.name),
     version: live === null ? w.neverPublished : fill(w.version, 'no', live),
     switchOff: closed,

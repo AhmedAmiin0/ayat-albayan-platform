@@ -6,7 +6,7 @@ import type { StepPanelProps } from './StepPanel.types';
 import { TagFields } from './TagFields';
 import { WaitFields } from './WaitFields';
 
-/** The chosen step's form; a change edits the draft at once (saved with «احفظ»). */
+/** The chosen step's form; a change edits the draft at once (kept by the save button). */
 export function StepPanel({ step, onChange, onRemove }: StepPanelProps) {
   return (
     <div className="grid gap-3">
