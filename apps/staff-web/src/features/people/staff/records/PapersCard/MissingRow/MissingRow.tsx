@@ -12,7 +12,7 @@ export function MissingRow({ kind, onTask }: MissingRowProps) {
         <IconTile name={kindIcon(kind)} tone="quiet" />
         <p className="min-w-0 font-semibold wrap-anywhere">{name}</p>
       </div>
-      <div className="sm:w-36">
+      <div className="sm:min-w-36">
         <Pill tone="bad">
           <Icon name="x" className="size-3.5" />
           {t.hr.file.papers.missing}
