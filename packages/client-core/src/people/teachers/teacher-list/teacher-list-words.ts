@@ -1,7 +1,12 @@
 import type { Gender } from '@ab/catalog';
 import type { TeacherCard } from '@ab/schedule';
 import { cardTag, teacherListKind } from './teacher-list';
-import type { TaggedName, TeacherListKind, TeacherListWords } from './teacher-list.types';
+import type {
+  EmptyChoice,
+  TaggedName,
+  TeacherListKind,
+  TeacherListWords,
+} from './teacher-list.types';
 
 const NOTE_OF = {
   women_only: 'listNote',
@@ -25,6 +30,15 @@ export function teacherWithTag({ name, card, words }: TaggedName): string {
   return tag === null ? name : `${name} · ${words[tag]}`;
 }
 
+const hasHerMan = (cards: readonly TeacherCard[] | undefined): boolean =>
+  cards?.some((card) => card.current_man) === true;
+
+/** The first line of a select where picking nobody changes nothing: her man goes on with her. */
+export const nobodyPicked = (
+  cards: readonly TeacherCard[] | undefined,
+  { words, none }: EmptyChoice,
+): string => (hasHerMan(cards) ? words.hersStays : none);
+
 /** A plain select's line: the note, and what holds for the man who teaches her today. */
 export function teacherFieldHint(
   cards: readonly TeacherCard[] | undefined,
@@ -32,6 +46,6 @@ export function teacherFieldHint(
   studentGender?: Gender | null,
 ): string | undefined {
   const note = teacherListNote(teacherListKind(cards, studentGender), words);
-  const hers = cards?.some((card) => card.current_man) ? words.hersNote : undefined;
+  const hers = hasHerMan(cards) ? words.hersNote : undefined;
   return [note, hers].filter(Boolean).join(' ') || undefined;
 }

@@ -1,4 +1,4 @@
-import { isForGirl, useTeacherList } from '@ab/client-core';
+import { isForGirl, useForgetUnlisted, useTeacherList } from '@ab/client-core';
 import { t } from '@ab/web-kit';
 import { childrenOf } from '@/features/teaching/booking/draft/draft.children';
 import { teacherPatch } from '@/features/teaching/booking/hint';
@@ -19,8 +19,17 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
   });
   const patch = (change: Parameters<typeof teacherPatch>[1]) =>
     onChange(teacherPatch(draft, change, asked));
-  const hinted = hintedOption(teachers.data, hintOf(draft, asked));
-  usePreselected(hinted, draft.teacher !== null, (teacher) => patch({ teacher }));
+  useForgetUnlisted({
+    id: draft.teacher?.id,
+    options: teachers.data,
+    forget: () => patch({ teacher: null }),
+  });
+  usePreselected({
+    ready: teachers.data !== undefined,
+    value: hintedOption(teachers.data, hintOf(draft, asked)),
+    picked: draft.teacher !== null,
+    pick: (teacher) => patch({ teacher }),
+  });
   return {
     ...teachers,
     patch,

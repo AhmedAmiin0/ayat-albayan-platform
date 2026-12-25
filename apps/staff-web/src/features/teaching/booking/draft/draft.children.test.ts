@@ -6,7 +6,12 @@ const SARA = { id: 's1', name: 'Sara', code: 'AB-0001', gender: 'female' as cons
 const JOUD = { id: 's2', name: 'Joud', code: 'AB-0002' };
 const typed = (gender?: 'female' | 'male' | '') => ({
   ...emptyDraft({ kind: 'trial' }),
-  newStudent: { name: 'Sara', guardianName: '', guardianPhone: '', ...(gender === undefined ? {} : { gender }) },
+  newStudent: {
+    name: 'Sara',
+    guardianName: '',
+    guardianPhone: '',
+    ...(gender === undefined ? {} : { gender }),
+  },
 });
 
 describe('childrenOf: whose lists of teachers the wizard asks for (R-OPEN)', () => {

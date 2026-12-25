@@ -77,6 +77,8 @@ describe('«المعلم/ة» in the subscribe step', () => {
     await dialog.findByRole('option', { name: option });
     const select = dialog.getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.teacher });
     expect(select.value).toBe('');
+    expect(dialog.getByRole('option', { name: t.genderRule.hersStays })).toBeTruthy();
+    expect(dialog.queryByRole('option', { name: t.salesMoney.teacherNone })).toBeNull();
     expect(dialog.getByText(new RegExp(t.genderRule.hersNote))).toBeTruthy();
     fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
     await vi.waitFor(() => expect(creates()).toHaveLength(1));

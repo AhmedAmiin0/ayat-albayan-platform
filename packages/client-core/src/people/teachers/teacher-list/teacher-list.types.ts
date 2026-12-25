@@ -9,13 +9,19 @@ export type TeacherCardTag = 'hers' | 'woman' | 'man';
 
 /** The texts `genderRule` of the signed-in person's language. */
 export type TeacherListWords = Readonly<
-  Record<'listNote' | 'nobody' | 'hersNote' | TeacherCardTag, string>
+  Record<'listNote' | 'nobody' | 'hersNote' | 'hersStays' | TeacherCardTag, string>
 >;
 
 export interface TaggedName {
   name: string;
   card: TeacherCard;
   words: TeacherListWords;
+}
+
+export interface EmptyChoice {
+  words: TeacherListWords;
+  /** The page's own word for a student without a teacher. */
+  none: string;
 }
 
 /** Who will be taught: `id` of a child on file; '' or null = the gender is not known yet. */

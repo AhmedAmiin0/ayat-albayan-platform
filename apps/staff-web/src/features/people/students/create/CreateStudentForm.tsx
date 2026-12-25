@@ -113,10 +113,7 @@ export function CreateStudentForm({
             />
           )}
         </form.Field>
-        <form.Field
-          name="gender"
-          listeners={{ onChange: ({ value }) => value === 'female' && form.resetField('teacher_id') }}
-        >
+        <form.Field name="gender">
           {(field) => <GenderField value={field.state.value} onChange={field.handleChange} />}
         </form.Field>
         {textField('guardianName')}

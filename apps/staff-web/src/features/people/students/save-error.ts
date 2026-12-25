@@ -11,3 +11,7 @@ export function saveErrorText(error: unknown, sent: Sent = {}): string {
   if (!isGenderRefusal(error)) return t.common.error;
   return sent.gender === 'female' ? t.genderRule.genderRefused : t.genderRule.refused;
 }
+
+/** The lessons of both files become one student's: a man's cannot move to a girl (R-OPEN). */
+export const mergeErrorText = (error: unknown): string =>
+  isGenderRefusal(error) ? t.genderRule.mergeRefused : t.common.error;

@@ -4,7 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ApiError, t } from '@ab/web-kit';
 import { ChangeTeacherDialog } from './ChangeTeacherDialog';
-import { NEW_T, NOW, OLD_T, routeCourse, routeSend, SUB, SUN, TEACHERS } from './course-actions-fixture';
+import {
+  NEW_T,
+  NOW,
+  OLD_T,
+  routeCourse,
+  routeSend,
+  SUB,
+  SUN,
+  TEACHERS,
+} from './course-actions-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());

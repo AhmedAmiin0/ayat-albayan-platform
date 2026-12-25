@@ -27,7 +27,7 @@ describe('MergeDialog (R-STU-03)', () => {
     const onConfirm = vi.fn().mockRejectedValue(new ApiError(409, { code: 'gender_rule' }));
     render(<MergeDialog kept={KEPT} merged={MERGED} onConfirm={onConfirm} onCancel={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: t.common.confirm }));
-    expect(await screen.findByText(t.genderRule.refused)).toBeTruthy();
+    expect(await screen.findByText(t.genderRule.mergeRefused)).toBeTruthy();
   });
 
   it('cancel calls onCancel', () => {

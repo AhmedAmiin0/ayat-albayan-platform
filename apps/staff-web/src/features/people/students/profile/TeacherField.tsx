@@ -1,3 +1,4 @@
+import { useForgetUnlisted } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
 import type { Gender } from '@ab/catalog';
 import { t, teacherLabel } from '@ab/web-kit';
@@ -13,6 +14,7 @@ interface TeacherFieldProps {
 
 export function TeacherField({ value, onChange, gender }: TeacherFieldProps) {
   const { data } = useQuery(teachersForQuery({ gender }));
+  useForgetUnlisted({ id: value || undefined, options: data, forget: () => onChange('') });
   return (
     <TeacherSelect
       label={t.students.teacher}

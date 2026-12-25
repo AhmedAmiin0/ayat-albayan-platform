@@ -1,10 +1,17 @@
 export { isGenderRefusal } from './gender-refusal';
 export { joinTeacherLists } from './join-teacher-lists';
 export { mayPreselect, teacherListKind } from './teacher-list';
-export { teacherFieldHint, teacherListNote, teacherWithTag } from './teacher-list-words';
+export {
+  nobodyPicked,
+  teacherFieldHint,
+  teacherListNote,
+  teacherWithTag,
+} from './teacher-list-words';
 export { isForGirl, teachersFor, teachersForAll } from './teachers-for-all';
+export { useForgetUnlisted } from './use-forget-unlisted';
 export { useTeacherList } from './use-teacher-list';
 export type {
+  EmptyChoice,
   ListedCard,
   TaggedName,
   TaughtChild,

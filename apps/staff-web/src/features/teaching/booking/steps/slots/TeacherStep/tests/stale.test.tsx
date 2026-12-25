@@ -1,0 +1,48 @@
+import { byPath, mockCall } from '@ab/testing/mock-call';
+import { t } from '@ab/web-kit';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ALI, cardsOf, MAN, SARA, showStep, WOMAN } from './teacher-step.fixture';
+
+const mockApi = mockCall();
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
+
+const START = '2026-10-04T14:00:00.000Z';
+const teacher = (name: string) => screen.findByRole('radio', { name: new RegExp(name) });
+
+afterEach(cleanup);
+
+describe('a teacher picked before the list changed', () => {
+  it('is forgotten with the start when the list of the child does not hold him', async () => {
+    mockApi.onRead(() => Promise.resolve(cardsOf({ girl_list: 'women_only' }, WOMAN)));
+    const seen = showStep({ draft: { students: [SARA], teacher: MAN, startsAt: START } });
+    await teacher('أبرار');
+    await vi.waitFor(() => expect(seen.draft).toMatchObject({ teacher: null, startsAt: null }));
+  });
+
+  it('stays when the list holds him, and while no list could be read', async () => {
+    mockApi.onRead(() => Promise.resolve([MAN, WOMAN]));
+    const listed = showStep({ draft: { students: [ALI], teacher: MAN, startsAt: START } });
+    expect(await teacher('عمر')).toHaveProperty('checked', true);
+    expect(listed.draft.startsAt).toBe(START);
+    cleanup();
+    mockApi.onRead(() => Promise.reject(new Error('offline')));
+    const unread = showStep({ draft: { students: [ALI], teacher: MAN } });
+    await screen.findByRole('alert');
+    expect(unread.draft.teacher?.id).toBe(MAN.id);
+  });
+
+  it('a suggested teacher missing from the first list is not picked by itself later', async () => {
+    mockApi.onRead(
+      byPath((path: string) => Promise.resolve(path.includes('program=quran') ? [WOMAN] : [MAN])),
+    );
+    const hint = { teacherId: MAN.id, startsAt: null };
+    showStep({ draft: { students: [ALI], program: 'quran' }, hint });
+    await teacher('أبرار');
+    fireEvent.click(screen.getByRole('button', { name: t.enums.program.arabic }));
+    expect(await teacher('عمر')).toHaveProperty('checked', false);
+  });
+});

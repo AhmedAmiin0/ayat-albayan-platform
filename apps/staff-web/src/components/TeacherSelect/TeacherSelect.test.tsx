@@ -28,7 +28,10 @@ describe('TeacherSelect: a plain select that says who may teach a girl (R-OPEN)'
 
   it('women only: the man who teaches her today is named, the note stands under the field', () => {
     const only = { girl_list: 'women_only' } as const;
-    const teachers = [{ ...MAN, ...only, current_man: true }, { ...WOMAN, ...only }];
+    const teachers = [
+      { ...MAN, ...only, current_man: true },
+      { ...WOMAN, ...only },
+    ];
     expect(show({ teachers }).texts).toEqual(['—', `عمر · ${G.hers}`, 'أبرار']);
     expect(screen.getByText(`${G.listNote} ${G.hersNote}`)).toBeTruthy();
   });

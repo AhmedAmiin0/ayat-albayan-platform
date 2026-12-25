@@ -1,11 +1,17 @@
 import type { TeacherCard } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
-import { teacherFieldHint, teacherListNote, teacherWithTag } from '../teacher-list-words';
+import {
+  nobodyPicked,
+  teacherFieldHint,
+  teacherListNote,
+  teacherWithTag,
+} from '../teacher-list-words';
 
 const words = {
   listNote: 'NOTE',
   nobody: 'NOBODY',
   hersNote: 'HERS NOTE',
+  hersStays: 'HERS STAYS',
   hers: 'HERS',
   woman: 'WOMAN',
   man: 'MAN',
@@ -54,5 +60,16 @@ describe('teacherFieldHint: the line under a plain select', () => {
   it('is absent for everybody else and before the list is there', () => {
     expect(teacherFieldHint([{}], words)).toBeUndefined();
     expect(teacherFieldHint(undefined, words, 'female')).toBeUndefined();
+  });
+});
+
+describe('nobodyPicked: the first line of a select where leaving it changes nothing', () => {
+  it('says that the man who teaches her today stays, not that she has no teacher', () => {
+    expect(nobodyPicked([hers, woman], { words, none: 'NONE' })).toBe('HERS STAYS');
+  });
+
+  it('is the page’s own word for everybody else and before the list is there', () => {
+    expect(nobodyPicked([woman], { words, none: 'NONE' })).toBe('NONE');
+    expect(nobodyPicked(undefined, { words, none: 'NONE' })).toBe('NONE');
   });
 });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Dialog, Ltr, t, FormAlert } from '@ab/web-kit';
-import { saveErrorText } from '@/features/people/students/save-error';
+import { mergeErrorText } from '@/features/people/students/save-error';
 
 type Named = { name: string; code?: string | null };
 
@@ -27,7 +27,7 @@ export function MergeDialog({ kept, merged, onConfirm, onCancel }: MergeDialogPr
     try {
       await onConfirm();
     } catch (error) {
-      setFailed(saveErrorText(error));
+      setFailed(mergeErrorText(error));
     } finally {
       setBusy(false);
     }

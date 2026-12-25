@@ -9,6 +9,7 @@ const WORDS = {
   listNote: 'only women',
   nobody: 'no woman free',
   hersNote: 'he stays',
+  hersStays: 'her man stays',
   hers: 'hers',
   woman: 'woman',
   man: 'man',

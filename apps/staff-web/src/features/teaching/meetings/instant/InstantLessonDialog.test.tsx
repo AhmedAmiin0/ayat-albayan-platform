@@ -72,7 +72,10 @@ describe('InstantLessonDialog «حلقة فورية»', () => {
   });
 
   it('a girl beside a boy: the teacher picked before is gone when he may not teach her', async () => {
-    const [ali, sara] = ['0b5e7d1a-2c3d-4e5f-9a8b-7c6d5e4f3a2b', '1c6f8e2b-3d4e-4f5a-8b9c-8d7e6f5a4b3c'];
+    const [ali, sara] = [
+      '0b5e7d1a-2c3d-4e5f-9a8b-7c6d5e4f3a2b',
+      '1c6f8e2b-3d4e-4f5a-8b9c-8d7e6f5a4b3c',
+    ];
     const man = { ...TEACHER, id: 'e8888888-8888-4888-8888-888888888882', display_name_ar: 'عمر' };
     const items = [
       { ...STUDENT, id: ali, name: 'علي' },

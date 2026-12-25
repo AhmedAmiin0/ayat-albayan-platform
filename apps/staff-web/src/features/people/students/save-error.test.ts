@@ -1,6 +1,6 @@
 import { ApiError, t } from '@ab/web-kit';
 import { describe, expect, it } from 'vitest';
-import { saveErrorText } from './save-error';
+import { mergeErrorText, saveErrorText } from './save-error';
 
 const refused = new ApiError(409, { code: 'gender_rule' });
 
@@ -16,5 +16,15 @@ describe('saveErrorText', () => {
 
   it('anything else is the general error', () => {
     expect(saveErrorText(new ApiError(500), { gender: 'female' })).toBe(t.common.error);
+  });
+});
+
+describe('mergeErrorText', () => {
+  it('lessons of a man would move to a girl: move them to a woman first', () => {
+    expect(mergeErrorText(refused)).toBe(t.genderRule.mergeRefused);
+  });
+
+  it('anything else is the general error', () => {
+    expect(mergeErrorText(new ApiError(500))).toBe(t.common.error);
   });
 });

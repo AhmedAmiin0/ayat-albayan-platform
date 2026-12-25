@@ -37,7 +37,10 @@ describe('the teacher step for a girl while only women teach girls (R-OPEN)', ()
   });
 
   it('names the man who teaches her today and does not pick him beforehand', async () => {
-    const [hers, woman] = [{ ...MAN, ...ONLY, current_man: true }, { ...WOMAN, ...ONLY }];
+    const [hers, woman] = [
+      { ...MAN, ...ONLY, current_man: true },
+      { ...WOMAN, ...ONLY },
+    ];
     answers({ [SARA.id]: [hers, woman] });
     const seen = showStep({
       draft: { students: [SARA] },
