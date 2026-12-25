@@ -416,6 +416,7 @@ the server:
 
 ```sh
 docker compose stop ayat-worker ayat-api-a ayat-api-b ayat-api-c ayat-api-d ayat-redis
+docker compose stop ayat-taker   # the second process for heavy work, if it was switched on
 ```
 
 Leave the rest running: MinIO holds the pictures and maybe your copy.
