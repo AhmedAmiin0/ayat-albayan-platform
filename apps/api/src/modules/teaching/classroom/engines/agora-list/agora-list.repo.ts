@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { done } from '@/common/db/errors';
 import { readAll, readChunked } from '@/common/db/read-all';
 import type { AgoraJoined, AgoraLeft } from './agora-list.types';
 
@@ -33,11 +34,19 @@ export class AgoraListRepo {
     );
   }
 
-  /** Which of these rooms are on Agora now. */
-  async onAgora(rooms: readonly string[]): Promise<ReadonlySet<string>> {
+  /** Which of these rooms are on Agora now, and when we last closed each there. */
+  async onAgora(rooms: readonly string[]): Promise<ReadonlyMap<string, string | null>> {
     const stored = await readChunked(rooms, (chunk) =>
-      this.db.from('room_servers').select('room').in('room', chunk).eq('server', 'agora'),
+      this.db
+        .from('room_servers')
+        .select('room, agora_closed_at')
+        .in('room', chunk)
+        .eq('server', 'agora'),
     );
-    return new Set(stored.map(({ room }) => room));
+    return new Map(stored.map(({ room, agora_closed_at }) => [room, agora_closed_at]));
+  }
+
+  async closed(room: string, at: string): Promise<void> {
+    done(await this.db.from('room_servers').update({ agora_closed_at: at }).eq('room', room));
   }
 }

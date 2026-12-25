@@ -44,3 +44,9 @@ export function openRooms(joins: readonly AgoraJoined[], leaves: readonly AgoraL
     return { name, createdAt: new Date(occupiedSince(at, stays)) };
   });
 }
+
+/** Who is back seconds after a close of ours is in a new room, as after DeleteRoom on LiveKit. */
+export const agedFrom = ({ name, createdAt }: LiveRoom, closedAt: string | null): LiveRoom => {
+  const ages = [createdAt?.getTime() ?? 0, Date.parse(closedAt ?? '') || 0];
+  return { name, createdAt: new Date(Math.max(...ages)) };
+};

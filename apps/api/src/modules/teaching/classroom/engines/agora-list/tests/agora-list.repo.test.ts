@@ -26,13 +26,23 @@ describe('AgoraListRepo', () => {
     expect(argsOf('agora_stays', 'select')).toEqual(['uid, room, seconds, left_at']);
   });
 
-  it('onAgora: which of these rooms are still there; no room, no read', async () => {
-    const { db, argsOf, trips } = fakeDb({ room_servers: [{ data: [{ room: 'lesson-1' }] }] });
+  it('onAgora: which of these rooms are still there, and our last close; no room, no read', async () => {
+    const rows = [{ room: 'lesson-1', agora_closed_at: JOINED }];
+    const { db, argsOf, trips } = fakeDb({ room_servers: [{ data: rows }] });
     const repo = new AgoraListRepo(db);
-    expect(await repo.onAgora(['lesson-1', 'lesson-2'])).toEqual(new Set(['lesson-1']));
+    expect(await repo.onAgora(['lesson-1', 'lesson-2'])).toEqual(new Map([['lesson-1', JOINED]]));
     expect(argsOf('room_servers', 'in')).toEqual(['room', ['lesson-1', 'lesson-2']]);
     expect(argsOf('room_servers', 'eq')).toEqual(['server', 'agora']);
-    expect(await repo.onAgora([])).toEqual(new Set());
+    expect(await repo.onAgora([])).toEqual(new Map());
     expect(trips).toHaveLength(1);
+  });
+
+  it('closed: when we last put everyone out of a room', async () => {
+    const { db, argsOf } = fakeDb({ room_servers: [{}, { error: { message: 'down' } }] });
+    const repo = new AgoraListRepo(db);
+    await repo.closed('lesson-1', JOINED);
+    expect(argsOf('room_servers', 'update')).toEqual([{ agora_closed_at: JOINED }]);
+    expect(argsOf('room_servers', 'eq')).toEqual(['room', 'lesson-1']);
+    await expect(repo.closed('lesson-1', JOINED)).rejects.toThrow();
   });
 });

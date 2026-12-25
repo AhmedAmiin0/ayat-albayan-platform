@@ -68,12 +68,16 @@ describe('AgoraRoomControl: the room', () => {
   it('close puts everyone out, briefly: a lesson that is reopened must let them back in', async () => {
     const t = agoraControl({ seats: [seat()] });
     expect(await t.control.close(LESSON_ROOM, NOW)).toBe(true);
-    expect(t.steps).toEqual([['closed', LESSON_ROOM, 10]]);
+    expect(t.steps).toEqual([
+      ['closed', LESSON_ROOM, 10],
+      ['remembered', LESSON_ROOM, NOW],
+    ]);
   });
 
-  it('close passes a refusal on: the job counts it', async () => {
+  it('close passes a refusal on: the job counts it, and the room keeps its age', async () => {
     const t = agoraControl({ seats: [], fails: new AgoraError(500, 'internal') });
     await expect(t.control.close(LESSON_ROOM, NOW)).rejects.toThrow(AgoraError);
+    expect(t.steps).toEqual([]);
   });
 
   it('list leaves out the rooms Agora says are empty, and keeps one it cannot tell about', async () => {

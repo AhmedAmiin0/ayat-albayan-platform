@@ -82,7 +82,7 @@ without times is open until it ends.
 | Remove someone | revoke + remove | no new token for any seat they took within a token's life, left or not; then a ban (`kicking-rule`) of the uid and screen uid of each |
 | End for everyone, longest duration | DeleteRoom | ban the channel for 10 s, so the lesson can be opened again; everyone's screen closes. Who comes in later with an old token closes it again and is not marked inside |
 | Who is inside, attendance, rings | webhooks | notifications 103/104/107/108/102 → the same events |
-| Open rooms (the longest duration) | ListRooms | seats and stays of the last day, each checked with Agora; a room is as old as its unbroken occupation (20 s of nobody ends it) |
+| Open rooms (the longest duration) | ListRooms | seats and stays of the last day, each checked with Agora; a room is as old as its unbroken occupation: 20 s of nobody ends it, and so does our own close (`room_servers.agora_closed_at`) |
 | Hours used | `livekit_cloud_sessions` | `agora_stays`, from each leave's `duration`, screens included |
 | Chat, whiteboard, Quran page, books, video | data channel | data stream (§4) |
 | Sound blocked by the browser | `startAudio` | `onAutoplayFailed`, then play again on the tap |

@@ -4969,6 +4969,7 @@ export type Database = {
       room_servers: {
         Row: {
           agora_app_id: string | null;
+          agora_closed_at: string | null;
           cloud_since: string | null;
           opened_on: string;
           pinned_at: string;
@@ -4977,6 +4978,7 @@ export type Database = {
         };
         Insert: {
           agora_app_id?: string | null;
+          agora_closed_at?: string | null;
           cloud_since?: string | null;
           opened_on: string;
           pinned_at?: string;
@@ -4985,6 +4987,7 @@ export type Database = {
         };
         Update: {
           agora_app_id?: string | null;
+          agora_closed_at?: string | null;
           cloud_since?: string | null;
           opened_on?: string;
           pinned_at?: string;

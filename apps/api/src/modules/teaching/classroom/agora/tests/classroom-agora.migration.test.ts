@@ -35,6 +35,11 @@ describe('migration classroom_agora', () => {
     expect(code).toContain(`validate constraint room_servers_${column}_check`);
   });
 
+  it('remembers when a room was last closed there, so its age starts again', () => {
+    expect(code).toContain('add column if not exists agora_closed_at timestamptz');
+    expect(sql).toMatch(/drop the columns cloud_since, agora_app_id\s+-- and agora_closed_at/);
+  });
+
   it('a seat takes every join role, and its screen the two kinds', () => {
     expect(wordsOf(/check \(role in \(([^)]*)\)\)/)).toEqual([...JOIN_ROLES]);
     expect(wordsOf(/check \(screen_kind in \(([^)]*)\)\)/)).toEqual(['screen', 'board']);

@@ -3,6 +3,7 @@
 --   * room_servers: a room may be on Agora, and may have opened there. One that left Agora for
 --     LiveKit keeps opened_on = 'agora'; cloud_since says since when it is on LiveKit Cloud, and
 --     room_server_state counts it from then on. agora_app_id: the Agora project it was opened in.
+--     agora_closed_at: when we last put everyone out of it, from when its age starts again.
 --   * setting classroom_agora_hours (40): never over a stored choice.
 --   * agora_seats: one row per join. Agora knows a person only by a number, so this is where the
 --     name, the role and the right to share live.
@@ -15,7 +16,8 @@
 -- public.agora_event(bigint, bigint, timestamptz); drop table public.agora_stays,
 -- public.agora_seats; delete the settings row; set server and opened_on of the 'agora' rows of
 -- room_servers to 'local'; restore its two checks, the secret list and room_server_state of
--- 20261229000700; drop the columns cloud_since and agora_app_id of room_servers.
+-- 20261229000700; on room_servers drop the columns cloud_since, agora_app_id
+-- and agora_closed_at.
 
 set local lock_timeout = '5s';
 
@@ -52,6 +54,7 @@ create index if not exists room_servers_opened_agora_idx
 alter table public.room_servers add column if not exists agora_app_id text
   check (char_length(agora_app_id) between 1 and 64);
 alter table public.room_servers add column if not exists cloud_since timestamptz;
+alter table public.room_servers add column if not exists agora_closed_at timestamptz;
 create index if not exists room_servers_cloud_since_idx
   on public.room_servers (cloud_since) where cloud_since is not null;
 

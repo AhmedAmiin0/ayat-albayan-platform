@@ -46,7 +46,7 @@ export class AgoraRoomControl implements RoomControl {
     >,
     @Inject(AgoraApi)
     private readonly api: Pick<AgoraApi, 'configured' | 'banUids' | 'closeChannel' | 'inside'>,
-    @Inject(AgoraList) private readonly rooms: Pick<AgoraList, 'open'>,
+    @Inject(AgoraList) private readonly rooms: Pick<AgoraList, 'open' | 'closed'>,
   ) {}
 
   get configured(): boolean {
@@ -81,8 +81,9 @@ export class AgoraRoomControl implements RoomControl {
     if (!allow) await this.banScreens(seat);
   }
 
-  async close(room: string): Promise<boolean> {
+  async close(room: string, now: Date): Promise<boolean> {
     await this.api.closeChannel(room, BRIEFLY_S);
+    await this.rooms.closed(room, now);
     return true;
   }
 

@@ -58,7 +58,11 @@ export function agoraControl({ seats, fails, spares, open = [], inside = {} }: A
     },
     inside: async (room: string): Promise<Probe> => inside[room] ?? 'someone',
   };
-  const control: RoomControl = new AgoraRoomControl(seatsFake, api, { open: async () => open });
+  const rooms = {
+    open: async () => open,
+    closed: async (room: string, now: Date) => void steps.push(['remembered', room, now]),
+  };
+  const control: RoomControl = new AgoraRoomControl(seatsFake, api, rooms);
   return { control, steps };
 }
 
