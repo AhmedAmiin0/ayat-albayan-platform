@@ -53,7 +53,7 @@ export const roleUpdateSchema = z.object({
   permissions: grants.optional(),
   /**
    * The rights the screen had read of this role before the change. A staff right the role holds
-   * that is not among them was never shown, so its absence takes nothing away (docs/81-hr.md §4).
+   * that is not among them was never shown, so its absence takes nothing away (docs/81-hr.md §1).
    */
   seen: grants.optional(),
 });
