@@ -94,7 +94,7 @@ while the part is off. «كالمعتاد» is a line of `audit_log` (`kept_in_l
 | Route | Part · right |
 |---|---|
 | `GET /hr/settings` → `{ parts: [{ part, on, live, needs }], leave_approval, pay… }` | none · `settings.read` |
-| `PUT /hr/settings/parts/:part` `{ on }` (`part` also `module`) → the whole view; 409 `hr_part_needs` | none · `settings.write` |
+| `PUT /hr/settings/parts/:part` `{ on }` (`part` also `module`) → the whole view; 409 `hr_part_not_built`, `hr_part_needs` | none · `settings.write` |
 | `PATCH /hr/settings` (single values of §2) | none · `settings.write` |
 | `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · read: `staff.read` or `settings.read`; write: `staff.write` |
 | `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |

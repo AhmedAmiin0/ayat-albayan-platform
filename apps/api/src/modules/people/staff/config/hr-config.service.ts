@@ -1,6 +1,7 @@
-import { HR_SWITCH_KEY, type HrSwitch } from '@ab/settings';
+import { HR_SWITCH_KEY, hrPartBuilt, type HrSwitch } from '@ab/settings';
 import {
   HR_PART_NEEDS_ERROR,
+  HR_PART_NOT_BUILT,
   hrValueRows,
   type HrPartToggle,
   type HrSettingsView,
@@ -19,6 +20,12 @@ const partOf = (view: HrSettingsView, name: HrSwitch | null | undefined) =>
 const waitsForAnother = (view: HrSettingsView, name: HrSwitch): boolean =>
   partOf(view, partOf(view, name)?.needs)?.on === false;
 
+/** Why this part cannot be turned on now, or null. */
+function onProblem(view: HrSettingsView, name: HrSwitch): string | null {
+  if (name !== 'module' && !hrPartBuilt(name)) return HR_PART_NOT_BUILT;
+  return waitsForAnother(view, name) ? HR_PART_NEEDS_ERROR : null;
+}
+
 /**
  * GET and writes of /hr/settings (docs/81-hr.md §1, §2), each write audited. Turning a part off
  * leaves the switch of a part built on it as it is: that part is not live until this one is back.
@@ -36,7 +43,8 @@ export class HrConfigService {
 
   async setPart({ part, on }: HrPartToggle, actorId: string): Promise<HrSettingsView> {
     const view = await this.settings.view();
-    if (on && waitsForAnother(view, part)) throw httpError(409, HR_PART_NEEDS_ERROR);
+    const problem = on ? onProblem(view, part) : null;
+    if (problem) throw httpError(409, problem);
     await this.settings.write({ [HR_SWITCH_KEY[part]]: on }, actorId);
     const was = partOf(view, part)?.on ?? view.on;
     await this.log(actorId, {

@@ -43,32 +43,24 @@ describe('HrConfigService.setPart (docs/81-hr.md §1)', () => {
     );
   });
 
-  it.each(['leave_requests', 'pay_run'] as const)(
-    'refuses %s before the staff file: 409, nothing written or audited',
+  it.each(['leave_requests', 'adjustments', 'pay_run'] as const)(
+    'refuses %s, which does not exist yet: 409, nothing written or audited',
     async (part) => {
-      const { svc, settings, audit } = setup({ hr_enabled: true });
+      const { svc, settings, audit } = setup({ hr_enabled: true, hr_staff_file_enabled: true });
       await expect(svc.setPart({ part, on: true }, ACTOR)).rejects.toMatchObject({
         status: 409,
-        response: { code: 'hr_part_needs' },
+        response: { code: 'hr_part_not_built' },
       });
       expect(settings.write).not.toHaveBeenCalled();
       expect(audit.record).not.toHaveBeenCalled();
     },
   );
 
-  it.each([
-    ['leave_lessons', 'hr_leave_lessons_enabled'],
-    ['adjustments', 'hr_adjustments_enabled'],
-  ] as const)('turns the base part %s on while the module is off', async (part, key) => {
+  it('turns the base part leave_lessons on while the module is off', async () => {
     const { svc, settings } = setup();
-    await svc.setPart({ part, on: true }, ACTOR);
-    expect(settings.write).toHaveBeenCalledExactlyOnceWith({ [key]: true }, ACTOR);
-  });
-
-  it('sets a part ready while the module itself is still off', async () => {
-    const { svc, settings } = setup({ hr_staff_file_enabled: true });
-    await svc.setPart({ part: 'pay_run', on: true }, ACTOR);
-    expect(settings.write).toHaveBeenCalledExactlyOnceWith({ hr_pay_run_enabled: true }, ACTOR);
+    await svc.setPart({ part: 'leave_lessons', on: true }, ACTOR);
+    const wrote = { hr_leave_lessons_enabled: true };
+    expect(settings.write).toHaveBeenCalledExactlyOnceWith(wrote, ACTOR);
   });
 
   it('turns the staff file off and leaves the parts built on it as they are', async () => {
@@ -77,7 +69,7 @@ describe('HrConfigService.setPart (docs/81-hr.md §1)', () => {
     expect(settings.write).toHaveBeenCalledExactlyOnceWith({ hr_staff_file_enabled: false }, ACTOR);
   });
 
-  it('always lets a part be turned off, also one that waits for another', async () => {
+  it('always lets a part be turned off, also one that does not exist yet', async () => {
     const { svc, settings } = setup({ hr_pay_run_enabled: true });
     await svc.setPart({ part: 'pay_run', on: false }, ACTOR);
     expect(settings.write).toHaveBeenCalledExactlyOnceWith({ hr_pay_run_enabled: false }, ACTOR);

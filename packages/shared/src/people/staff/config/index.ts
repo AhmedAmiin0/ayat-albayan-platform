@@ -1,6 +1,7 @@
 export { hrConfigRoutes } from './hr-config.routes';
 export {
   HR_PART_NEEDS_ERROR,
+  HR_PART_NOT_BUILT,
   HR_PART_OFF,
   hrPartToggleSchema,
   hrSettingsViewSchema,
