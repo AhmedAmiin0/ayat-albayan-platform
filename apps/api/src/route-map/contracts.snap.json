@@ -10945,6 +10945,9 @@
          }
         ]
        },
+       "held": {
+        "type": "boolean"
+       },
        "snoozed_until": {
         "anyOf": [
          {
@@ -11119,6 +11122,9 @@
        "type": "null"
       }
      ]
+    },
+    "held": {
+     "type": "boolean"
     },
     "snoozed_until": {
      "anyOf": [
@@ -25776,6 +25782,9 @@
      ]
     },
     "contactPhone": {
+     "type": "string"
+    },
+    "contactPhoneMasked": {
      "type": "string"
     },
     "alreadySubmitted": {
@@ -76507,6 +76516,9 @@
       }
      ]
     },
+    "held": {
+     "type": "boolean"
+    },
     "snoozed_until": {
      "anyOf": [
       {
@@ -76630,6 +76642,9 @@
        "type": "null"
       }
      ]
+    },
+    "held": {
+     "type": "boolean"
     },
     "snoozed_until": {
      "anyOf": [
@@ -76928,6 +76943,9 @@
        "type": "null"
       }
      ]
+    },
+    "held": {
+     "type": "boolean"
     },
     "snoozed_until": {
      "anyOf": [

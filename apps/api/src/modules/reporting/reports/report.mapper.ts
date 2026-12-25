@@ -15,6 +15,10 @@ import { v2Fields } from './v2/report-v2.mapper';
 /** Who reads the report and when: drives can_edit / edit_until (R-REP-02). */
 export type ViewContext = { role: UserRole | null; now: Date; minutes: number };
 
+/** The office mends a failed PDF, and what the sender answered can name the family's number. */
+const pdfErrorFor = (role: UserRole | null, { pdf_error }: ReportRow): string | null =>
+  role === 'teacher' ? null : pdf_error;
+
 const instant = (iso: string | null) => (iso === null ? null : new Date(iso));
 
 /** lesson_reports row → ReportView (docs/11 §4); attachments oldest first. */
@@ -45,7 +49,7 @@ export function reportView(row: ReportRow, ctx: ViewContext): ReportView {
     submitted_at: row.submitted_at,
     edited_at: row.edited_at,
     pdf_status: row.pdf_status,
-    pdf_error: row.pdf_error,
+    pdf_error: pdfErrorFor(ctx.role, row),
     sent_at: row.sent_at,
     attachments: [...row.attachments].sort((a, b) => a.created_at.localeCompare(b.created_at)),
     can_edit:

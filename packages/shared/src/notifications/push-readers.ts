@@ -1,10 +1,14 @@
-import type { AnyPushKind, UserRole } from '@ab/catalog';
+import { ALL_PUSH_KINDS, type AnyPushKind, type UserRole } from '@ab/catalog';
 
-// What a bell row may be about, by who reads it (docs/50 §2, §4): a child student never sees money.
-// PushAudience applies it at send time, after the kind's permissions (PUSH_KIND_PERMISSIONS).
+// What a bell row may be about, by who reads it (docs/50 §2, §4): a child student never sees
+// money, and a teacher never a family's. PushAudience applies it at send time, after the kind's
+// permissions (PUSH_KIND_PERMISSIONS).
 
-/** Staff; a family (a guardian, or an adult student who is their own contact); a child student. */
-export type PushReader = 'staff' | 'family' | 'child';
+/**
+ * The office; a teacher; a family (a guardian, or an adult student who is their own contact); a
+ * child student.
+ */
+export type PushReader = 'staff' | 'teacher' | 'family' | 'child';
 
 /** A lesson or its report: what every family reader may hear about. */
 const LESSON_PUSH_KINDS = [
@@ -28,6 +32,9 @@ const MONEY_PUSH_KINDS = [
   'payment_received',
 ] as const satisfies readonly AnyPushKind[];
 
+/** What names a family's money: a commission is a share of what one family paid. */
+const FAMILY_MONEY_KINDS: readonly AnyPushKind[] = [...MONEY_PUSH_KINDS, 'commission_earned'];
+
 /** The student's chat with the teacher: every family reader, a child too. */
 const CHAT_PUSH_KINDS = ['channel_message'] as const satisfies readonly AnyPushKind[];
 
@@ -44,6 +51,7 @@ const among =
 
 const READS: Readonly<Record<PushReader, (kind: AnyPushKind) => boolean>> = {
   staff: () => true,
+  teacher: (kind) => !FAMILY_MONEY_KINDS.includes(kind),
   family: among([...CHILD_PUSH_KINDS, ...MONEY_PUSH_KINDS]),
   child: among(CHILD_PUSH_KINDS),
 };
@@ -51,7 +59,7 @@ const READS: Readonly<Record<PushReader, (kind: AnyPushKind) => boolean>> = {
 /** A student login reads as family only when it is its own contact (students.contact_is_self). */
 const READER_OF: Readonly<Record<UserRole, (contactIsSelf: boolean) => PushReader>> = {
   admin: () => 'staff',
-  teacher: () => 'staff',
+  teacher: () => 'teacher',
   assistant: () => 'staff',
   sales: () => 'staff',
   guardian: () => 'family',
@@ -65,3 +73,12 @@ export function pushReaderOf(role: UserRole | null, contactIsSelf: boolean): Pus
 
 /** May this reader be told about `kind`? Staff: whatever their permissions allow. */
 export const readerMayGet = (reader: PushReader, kind: AnyPushKind): boolean => READS[reader](kind);
+
+/** The roles whose old rows are read again: the login may have been an assistant's when written. */
+const REREAD: ReadonlyMap<UserRole | null, PushReader> = new Map([['teacher', 'teacher']]);
+
+/** The kinds a role's bell list and its unread count leave out, however old the row. */
+export function hiddenPushKinds(role: UserRole | null): readonly AnyPushKind[] {
+  const reader = REREAD.get(role);
+  return reader ? ALL_PUSH_KINDS.filter((kind) => !readerMayGet(reader, kind)) : [];
+}

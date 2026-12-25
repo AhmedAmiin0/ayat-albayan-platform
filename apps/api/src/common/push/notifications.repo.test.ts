@@ -36,13 +36,13 @@ const ROW = { id: '5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f', kind: 'new_student', t
 describe('NotificationsQueries (R-NOT-01)', () => {
   it('lists the profile’s own rows, newest first, hiding superseded ones; counts unread', async () => {
     const { db } = recordingDb((calls) => (calls.some((c) => c[0] === 'is') ? { data: null, count: 4, error: null } : { data: [ROW], count: 9, error: null }));
-    const page = await new NotificationsRepo(db).list('p1', { page: 2, pageSize: 5 });
+    const page = await new NotificationsRepo(db).list('p1', { page: 2, pageSize: 5 }, 'sales');
     expect(page).toEqual({ items: [{ ...ROW, data: { kind: 'new_student', lessonId: 'l1' } }], total: 9, page: 2, pageSize: 5, unread: 4 });
   });
 
   it('scopes every query to the profile and the :old: filter', async () => {
     const { db, queries } = recordingDb(() => ({ data: [], count: 0, error: null }));
-    await new NotificationsRepo(db).list('p1', { page: 2, pageSize: 5 });
+    await new NotificationsRepo(db).list('p1', { page: 2, pageSize: 5 }, 'sales');
     for (const calls of queries) {
       expect(calls).toContainEqual(['eq', 'profile_id', 'p1']);
       expect(calls).toContainEqual(['not', 'dedup_key', 'like', '%:old:%']);
@@ -53,10 +53,19 @@ describe('NotificationsQueries (R-NOT-01)', () => {
 
   it('never lists or counts an update notice: the row only dedups its push', async () => {
     const { db, queries } = recordingDb(() => ({ data: [], count: 0, error: null }));
-    await new NotificationsRepo(db).list('p1', { page: 1, pageSize: 5 });
+    await new NotificationsRepo(db).list('p1', { page: 1, pageSize: 5 }, 'sales');
     const hidden = ['not', 'kind', 'in', '(app_update_required,family_app_update)'];
     expect(queries).toHaveLength(2);
     for (const calls of queries) expect(calls).toContainEqual(hidden);
+  });
+
+  it('a teacher: the kinds that name a family’s money are neither listed nor counted', async () => {
+    const { db, queries } = recordingDb(() => ({ data: [], count: 0, error: null }));
+    await new NotificationsRepo(db).list('p1', { page: 1, pageSize: 5 }, 'teacher');
+    const notices = 'app_update_required,family_app_update';
+    const hidden = `(${notices},payment_due,commission_earned,payment_received)`;
+    expect(queries).toHaveLength(2);
+    for (const calls of queries) expect(calls).toContainEqual(['not', 'kind', 'in', hidden]);
   });
 
   it('marks read only the profile’s unread rows (the ids given, or all)', async () => {
