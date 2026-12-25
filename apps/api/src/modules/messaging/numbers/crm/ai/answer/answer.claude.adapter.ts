@@ -1,7 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Inject, Injectable } from '@nestjs/common';
 import type { AnswerPort } from './answer.port';
-import type { AnswerAsk, AnswerFailure, AnswerResult } from './answer.types';
+import type { AnswerFailure } from './answer.schemas';
+import type { AnswerAsk, AnswerResult } from './answer.types';
 import { wireReply } from './wire/wire-reply';
 import { wireRequest } from './wire/wire-request';
 

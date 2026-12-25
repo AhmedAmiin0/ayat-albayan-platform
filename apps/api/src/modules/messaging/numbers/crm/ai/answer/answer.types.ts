@@ -1,3 +1,5 @@
+import type { AnswerFailure } from './answer.schemas';
+
 /** One of the academy's texts as offered to the provider. */
 export interface AnswerKnowledge {
   id: string;
@@ -18,14 +20,6 @@ export interface AnswerAsk {
   maxTokens: number;
   signal: AbortSignal;
 }
-
-export type AnswerFailure =
-  | 'missing_key'
-  | 'bad_key'
-  | 'busy'
-  | 'timeout'
-  | 'unreachable'
-  | 'bad_answer';
 
 export interface AnswerTokens {
   tokensIn: number;
