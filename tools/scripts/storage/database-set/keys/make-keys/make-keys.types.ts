@@ -4,6 +4,8 @@ import type { LocalStatus } from '../../../../env/local-status/index.ts';
 export interface SetAddress {
   readonly api: string;
   readonly database: number;
+  /** The gateway in the private network of the set: the api's own way to rows. */
+  readonly inside: string;
 }
 
 export interface SetKeys {
@@ -11,6 +13,8 @@ export interface SetKeys {
   readonly env: Readonly<Record<string, string>>;
   /** The five fields that `supabase status -o json` gives for a local database. */
   readonly status: LocalStatus;
+  /** The same database for a run without any key of the old kind. */
+  readonly newStatus: LocalStatus;
   /** Every value that no log may show. */
   readonly secrets: readonly string[];
 }
