@@ -9,7 +9,7 @@ import { freshDigits, seedLead } from '../../core/messages';
 export const SPACED = 'عبد الرحمن محمد عبد الله الحسيني القرشي الهاشمي من مدينة الرياض';
 const UNBROKEN = 'عبدالرحمنمحمدعبداللهالحسينيالقرشيالهاشميمنمدينةالرياضالجميلة';
 
-/** One after the other: freshDigits() reads the clock, so two calls at once share a number. */
+/** One after the other: freshDigits() reads the clock, so two seeds in one millisecond collide. */
 export async function seedLongNames(): Promise<void> {
   const seed = (name: string) =>
     seedLead({ phone: `+${freshDigits()}`, name, status: 'contacted', lastInboundHoursAgo: 0 });
