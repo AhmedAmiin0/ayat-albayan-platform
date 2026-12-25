@@ -11,9 +11,9 @@ const paper = (valid_until: string | null) => ({
   accepted_at: '2026-01-04T08:00:00+00:00',
 });
 
-function chipsWith(found: ReturnType<typeof facts>[]) {
+function chipsWith(found: ReturnType<typeof facts>[], asked = [IDENTITY]) {
   const people = { facts: vi.fn(async () => found) };
-  const kinds = { all: vi.fn(async () => [IDENTITY]) };
+  const kinds = { all: vi.fn(async () => asked) };
   const chips = new StaffPapersChips(
     people as unknown as StaffPeopleRepo,
     kinds as unknown as StaffKindsRepo,
@@ -46,5 +46,14 @@ describe('the state of papers of several people', () => {
     const { chips, people } = chipsWith([facts(ID.member)]);
     expect([...(await chips.ofWorking(ID.leader, CLOCK)).keys()]).toEqual([ID.member]);
     expect(people.facts).toHaveBeenCalledWith({ leader: ID.leader, ids: null }, CLOCK);
+  });
+
+  it('counts a missing contract for the office, and not for the person', async () => {
+    const asked = [aPaperKind('contract').build(), IDENTITY];
+    const { chips, people } = chipsWith([facts(ID.member)], asked);
+    const office = await chips.of([ID.member], CLOCK);
+    expect(office.get(ID.member)).toEqual({ state: 'missing', count: 2 });
+    expect(await chips.own(ID.member, CLOCK)).toEqual({ state: 'missing', count: 1 });
+    expect(people.facts).toHaveBeenLastCalledWith({ leader: null, ids: [ID.member] }, CLOCK);
   });
 });

@@ -18,6 +18,10 @@ test('a lesson write the server refuses keeps the words of the move sheet', () =
   });
 });
 
+test('the hour changed since the page was read: it says to look at it again', () => {
+  expect(refused('stale_time')).toEqual({ kind: 'error', text: t.hr.phone.lessons.staleTime });
+});
+
 test('an hour taken since: one line for each clash', () => {
   const conflicts = [{ kind: 'teacher_busy', startsAt: '2027-01-18T14:00:00.000Z' }];
   const failure = why(new ApiError(409, { code: 'conflict', conflicts }));

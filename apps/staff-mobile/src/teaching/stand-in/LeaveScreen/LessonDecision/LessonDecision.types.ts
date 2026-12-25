@@ -2,6 +2,7 @@ import type { CoverRow, LeaveChoice } from '@ab/shared';
 import type { FilterPill } from '@ab/mobile-kit';
 import type { RescheduleFailure } from '@/teaching/reschedule/reschedule-errors';
 import type { DecisionDraft } from '@/teaching/stand-in/decision.types';
+import type { ToldWords } from '@/teaching/stand-in/told-words.types';
 import type { Candidates } from './use-candidates.types';
 
 export interface LessonDecisionProps {
@@ -16,13 +17,18 @@ export interface LessonDecisionProps {
 export interface LessonDecisionView {
   names: string;
   tz: string;
-  asked: string | null;
+  /** What to know before choosing. */
+  notes: readonly string[];
+  answerRequest: (() => void) | null;
   choices: FilterPill<LeaveChoice>[];
   draft: DecisionDraft;
+  /** The marked pill; '' while nothing is chosen. */
+  choice: LeaveChoice | '';
+  choose: (choice: LeaveChoice | '') => void;
   change: (patch: Partial<DecisionDraft>) => void;
   candidates: Candidates;
-  /** The chosen stand-in's name, while that teacher is still on the list. */
-  teacher: string | null;
+  /** null while nothing is chosen. */
+  told: ToldWords | null;
   failure: RescheduleFailure | null;
   ready: boolean;
   saving: boolean;

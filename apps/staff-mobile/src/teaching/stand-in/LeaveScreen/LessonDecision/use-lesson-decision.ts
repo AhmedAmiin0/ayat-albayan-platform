@@ -1,15 +1,23 @@
 import { invalidateKeys, type LeaveDecision, saveDecisions } from '@ab/client-core';
-import { type CoverRow, LEAVE_CHOICES, type LeaveChoice } from '@ab/shared';
+import type { CoverRow, LeaveChoice } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { type FilterPill, t, type ViewerClock, whenText } from '@ab/mobile-kit';
+import { type FilterPill, t } from '@ab/mobile-kit';
 import { useViewerClock } from '@/core/lib/clock';
 import { familyTz } from '@/teaching/reschedule/reschedule-body';
-import { decisionOf, firstDraft } from '@/teaching/stand-in/decision';
+import {
+  decisionOf,
+  firstDraft,
+  isClosed,
+  offeredChoices,
+  openDraft,
+} from '@/teaching/stand-in/decision';
 import { decisionFailure } from '@/teaching/stand-in/decision-failure';
 import type { DecisionDraft } from '@/teaching/stand-in/decision.types';
 import { leaveWrites } from '@/teaching/stand-in/leave-api';
-import { studentNames } from '@/teaching/stand-in/leave-words';
+import { lessonNotes, studentNames } from '@/teaching/stand-in/leave-words';
+import { toldWords } from '@/teaching/stand-in/told-words';
 import type { LessonDecisionProps, LessonDecisionView } from './LessonDecision.types';
 import { useCandidates } from './use-candidates';
 
@@ -32,27 +40,28 @@ function useSave(onSaved: () => void) {
   });
 }
 
-const choicesFor = ({ proposed }: CoverRow): FilterPill<LeaveChoice>[] =>
-  LEAVE_CHOICES.map((value) => ({
+const choicesFor = (row: CoverRow): FilterPill<LeaveChoice>[] =>
+  offeredChoices(row).map((value) => ({
     value,
     label: t.hr.standIn.choices[value],
-    disabled: value === 'stand_in' && proposed === null,
+    disabled: isClosed(row, value),
   }));
 
-const askedWords = ({ asked_time, lesson }: CoverRow, viewer: ViewerClock): string | null =>
-  asked_time &&
-  t.hr.phone.lessons.asked.replace('{when}', whenText(asked_time, familyTz(lesson), viewer));
+/** Today, where families are answered; a stand-in needs no answer once the hour has come. */
+const requestOf = ({ asked_time, started }: CoverRow): (() => void) | null =>
+  asked_time === null || started ? null : () => router.navigate('/');
 
 /** A decision on its way is not changed: a second one could follow it for the same lesson. */
 const keepDraft = (): void => undefined;
 
 /** The draft and the names it may choose from; a teacher who left the list is chosen no more. */
 function useDraft(row: CoverRow) {
-  const [draft, setDraft] = useState(() => firstDraft(row));
+  const [held, setDraft] = useState(() => firstDraft(row));
+  const draft = openDraft(row, held);
   const candidates = useCandidates(row, draft.choice === 'stand_in');
   const chosen = candidates.list.find((teacher) => teacher.id === draft.teacherId);
   const checked: DecisionDraft = { ...draft, teacherId: chosen?.id ?? null };
-  return { draft: checked, setDraft, candidates, teacher: chosen?.name ?? null };
+  return { draft: checked, setDraft, candidates, teacher: chosen ?? null };
 }
 
 export function useLessonDecision(props: LessonDecisionProps): LessonDecisionView {
@@ -60,21 +69,27 @@ export function useLessonDecision(props: LessonDecisionProps): LessonDecisionVie
   const viewer = useViewerClock();
   const { draft, setDraft, candidates, teacher } = useDraft(row);
   const saving = useSave(props.onSaved);
-  const decision = decisionOf({ lesson: row.lesson, timeOffId, draft });
+  const decision = decisionOf({ row, timeOffId, draft });
   const refused = refusalOf(saving);
-  const change = (patch: Partial<DecisionDraft>) => {
+  const { choice } = draft;
+  const edit = (patch: Partial<DecisionDraft>) => {
     saving.reset();
-    setDraft((before) => ({ ...before, ...patch }));
+    // What the screen shows is what goes on, also when it is no longer what was held.
+    setDraft((before) => ({ ...openDraft(row, before), ...patch }));
   };
+  const change = saving.isPending ? keepDraft : edit;
   return {
     names: studentNames(row),
     tz: familyTz(row.lesson),
-    asked: askedWords(row, viewer),
+    notes: lessonNotes(row, viewer),
+    answerRequest: requestOf(row),
     choices: choicesFor(row),
     draft,
-    change: saving.isPending ? keepDraft : change,
+    choice: choice ?? '',
+    choose: (next) => (next === '' ? undefined : change({ choice: next })),
+    change,
     candidates,
-    teacher,
+    told: choice && toldWords({ row, choice, teacher, viewerTz: viewer.tz }),
     failure: refused === null ? null : decisionFailure(refused, viewer),
     ready: decision !== null,
     saving: saving.isPending,

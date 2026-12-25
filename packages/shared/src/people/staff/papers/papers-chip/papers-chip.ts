@@ -1,5 +1,5 @@
 import { hasLeft, lastDayState, type AcademyClock } from '../last-day';
-import type { PaperAudience } from '../paper-kinds';
+import { isSentByPeople, type PaperAudience } from '../paper-kinds';
 import { isAccepted, paperLastDay } from '../paper-state';
 import type { PapersChip } from './papers-chip.schemas';
 import type { DatedPaper, PaperKindRule, PaperOwner, PapersInput } from './papers-chip.types';
@@ -65,3 +65,15 @@ export function papersChip(input: PapersInput, clock: AcademyClock): PapersChip 
   const count = missingKinds(input, clock).length;
   return count > 0 ? { state: 'missing', count } : datedChip(input, clock);
 }
+
+/**
+ * The same line for the person's own eyes: a kind they cannot send is not theirs to miss, while
+ * the days of the paper the office added are told as ever.
+ */
+export const ownPapersChip = (input: PapersInput, clock: AcademyClock): PapersChip => {
+  const kinds = input.kinds.map((kind) => ({
+    ...kind,
+    required: kind.required && isSentByPeople(kind),
+  }));
+  return papersChip({ ...input, kinds }, clock);
+};

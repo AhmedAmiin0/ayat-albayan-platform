@@ -1,4 +1,10 @@
-import type { MyPaperCreate, PaperKindRule, StaffPaperCreate, StaffPaperError } from '@ab/shared';
+import {
+  isSentByPeople,
+  type MyPaperCreate,
+  type PaperKindRule,
+  type StaffPaperCreate,
+  type StaffPaperError,
+} from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { badRequest } from '@/common/http/errors';
 import { StaffPaperFiles } from '@/modules/people/staff/papers/files';
@@ -31,7 +37,7 @@ export class StaffPaperAdding {
     const { path, ...paper } = body;
     return this.files.take({ memberId, path }, async (file) => {
       const kind = await this.kindInUse(paper.kind_id);
-      if (kind.key === 'contract') throw refused('paper_kind_office');
+      if (!isSentByPeople(kind)) throw refused('paper_kind_office');
       return this.papers.send(memberId, { ...paper, file }, actorId);
     });
   }

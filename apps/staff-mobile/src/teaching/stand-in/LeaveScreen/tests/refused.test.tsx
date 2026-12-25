@@ -77,7 +77,7 @@ test('refused because somebody else decided: it says so, and the next one waits'
   await show(first, second);
   mockApi.answer('GET', LIST, coverList(second));
   await press(M.save);
-  expect(await screen.findByText(M.decidedElsewhere)).toBeTruthy();
+  expect(await screen.findByText(C.errors.leave_decided)).toBeTruthy();
   expect(screen.queryByRole('button', { name: M.save })).toBeNull();
   await press(M.skip);
   expect(await screen.findByText(/الموعد الحالي.*20 يناير/)).toBeTruthy();
@@ -87,7 +87,7 @@ test('decided elsewhere while the row is open: no other lesson slips under the b
   await show(first, second);
   mockApi.answer('GET', LIST, coverList(second));
   await pull();
-  expect(await screen.findByText(M.decidedElsewhere)).toBeTruthy();
+  expect(await screen.findByText(C.errors.leave_decided)).toBeTruthy();
   expect(screen.queryByRole('button', { name: M.save })).toBeNull();
   expect(mockApi.writes()).toHaveLength(0);
 });

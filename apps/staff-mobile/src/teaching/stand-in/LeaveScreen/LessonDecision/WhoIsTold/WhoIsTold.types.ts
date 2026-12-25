@@ -1,8 +1,5 @@
-import type { CoverRow, LeaveChoice } from '@ab/shared';
+import type { ToldWords } from '@/teaching/stand-in/told-words.types';
 
 export interface WhoIsToldProps {
-  choice: LeaveChoice;
-  row: CoverRow;
-  /** The chosen stand-in; the family's own sentence names one. */
-  teacher: string | null;
+  told: ToldWords;
 }

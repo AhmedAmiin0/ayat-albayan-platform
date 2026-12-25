@@ -104,6 +104,20 @@ test('a last day in the past cannot be picked', async () => {
   expect(first).toBe(localDateIn(currentServerNow(), viewerTz()));
 });
 
+test('a last day picked by mistake is taken off again, and none is sent', async () => {
+  await openForm();
+  expect(screen.queryByRole('button', { name: M.noUntil })).toBeNull();
+  await press(M.sources.document);
+  await screen.findByText(M.picked.replace('{name}', 'scan.pdf'));
+  await pickDay('paper-until', '2030-05-20');
+  await press(M.noUntil);
+  expect(screen.getByTestId('paper-until')).toHaveTextContent(t.lessonTimes.pickDate);
+  expect(screen.queryByRole('button', { name: M.noUntil })).toBeNull();
+  await press(M.send);
+  await screen.findByText(M.sent);
+  expect(mockApi.writes().at(-1)?.body).toEqual({ kind_id: IDENTITY.id, path: 'staff/p.pdf' });
+});
+
 test('the form can be left without sending; the button to open it is back', async () => {
   await openForm();
   await press(t.common.cancel);

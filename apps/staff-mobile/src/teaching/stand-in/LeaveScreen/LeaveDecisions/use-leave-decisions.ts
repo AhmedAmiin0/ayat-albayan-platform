@@ -5,9 +5,10 @@ import type { LeaveDecisionsProps, LeaveDecisionsView } from './LeaveDecisions.t
 
 const M = t.hr.phone.lessons;
 
-const messageOf = (saved: boolean, taken: boolean): string | null => {
-  const elsewhere = taken ? M.decidedElsewhere : null;
-  return saved ? M.savedAnd : elsewhere;
+/** A lesson that left the list by itself is told first: «saved» is about the one before it. */
+const messageOf = (saved: boolean, gone: boolean): string | null => {
+  const done = saved ? M.savedAnd : null;
+  return gone ? t.hr.standIn.errors.leave_decided : done;
 };
 
 /**

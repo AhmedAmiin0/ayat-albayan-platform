@@ -1,16 +1,12 @@
-import { invalidateKeys, type PaperDraft, type PickedFile, useServerNow } from '@ab/client-core';
+import { type PaperDraft, type PickedFile, useServerNow } from '@ab/client-core';
 import { paperKindName, staffPaperUploadSchema } from '@ab/shared';
 import { localDateIn } from '@ab/time';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { locale, t } from '@ab/mobile-kit';
 import { sendFailure } from '@/account/staff/paper-errors';
-import { myPaperWrites } from '@/account/staff/staff-api';
 import { useViewerTz } from '@/core/lib/clock';
 import type { SendPaperProps, SendPaperView } from './SendPaper.types';
 import { usePaperFile } from './use-paper-file';
-
-const { add } = myPaperWrites;
 
 /** The draft of one paper; the file's type and size are the ones the server is told. */
 function draftOf(file: PickedFile, kindId: string, until: string): PaperDraft {
@@ -24,22 +20,23 @@ function draftOf(file: PickedFile, kindId: string, until: string): PaperDraft {
   };
 }
 
-export function useSendPaper({ kinds, firstKind, onSent }: SendPaperProps): SendPaperView {
-  const client = useQueryClient();
+/** What is on its way was read when it left: the form shows that until the answer. */
+const keepDraft = (): void => undefined;
+
+export function useSendPaper({ kinds, firstKind, sending }: SendPaperProps): SendPaperView {
   const now = useServerNow();
   const tz = useViewerTz();
   const [kindId, setKind] = useState(firstKind);
   const [until, setUntil] = useState('');
-  const sending = useMutation({
-    mutationFn: add.mutationFn,
-    onSuccess: onSent,
-    // Also after a failure: without an answer the paper may be there already.
-    onSettled: () => invalidateKeys(client, add.staleKeys()),
-  });
   const chosen = usePaperFile(sending.reset);
   const { file } = chosen;
+  const { isPending, error } = sending;
   return {
-    kinds: kinds.map((kind) => ({ value: kind.id, label: paperKindName(kind, locale) })),
+    kinds: kinds.map((kind) => ({
+      value: kind.id,
+      label: paperKindName(kind, locale),
+      disabled: isPending,
+    })),
     kindId,
     setKind,
     picked: file && t.hr.phone.papers.picked.replace('{name}', file.name),
@@ -47,10 +44,10 @@ export function useSendPaper({ kinds, firstKind, onSent }: SendPaperProps): Send
     pick: chosen.pick,
     until,
     today: localDateIn(now, tz),
-    setUntil,
-    problem: chosen.problem ?? (sending.isError ? sendFailure(sending.error) : null),
+    setUntil: isPending ? keepDraft : setUntil,
+    problem: chosen.problem ?? (error && sendFailure(error)),
     ready: file !== null && !chosen.picking,
-    sending: sending.isPending,
-    send: () => (file ? sending.mutate(draftOf(file, kindId, until)) : undefined),
+    sending: isPending,
+    send: () => (file ? sending.send(draftOf(file, kindId, until)) : undefined),
   };
 }

@@ -13213,24 +13213,33 @@
           "other": "At this time: {n} names available"
         },
         "suggested": "Suggested",
-        "regular": "The lesson's first teacher",
+        "regular": "The regular teacher of this lesson",
         "taughtBefore": {
-          "male": "Taught {student} before",
-          "female": "Taught {student} before"
+          "male": "Has taught {student} before",
+          "female": "Has taught {student} before"
+        },
+        "taughtSome": {
+          "male": "Has taught a student of this lesson before",
+          "female": "Has taught a student of this lesson before"
         },
         "week": {
-          "one": "One lesson this week",
-          "two": "Two lessons this week",
-          "few": "{n} lessons this week",
-          "other": "{n} lessons this week"
+          "one": "One lesson in the week of this lesson",
+          "two": "Two lessons in the week of this lesson",
+          "few": "{n} lessons in the week of this lesson",
+          "other": "{n} lessons in the week of this lesson"
         },
-        "weekNone": "No lessons this week",
-        "overMax": "Already at the most students",
+        "weekNone": "No lessons in the week of this lesson",
+        "overMax": "Passes the maximum number of students",
         "womenOnly": "Only women teachers are shown, because a girl is in this lesson.",
         "genderUnknown": "Only women are listed because the student's gender is not recorded.",
         "nobody": "Nobody is free at this time",
         "newTime": "New time",
         "asked": "The family asked for another time: {when}",
+        "askedWhy": "A stand-in cannot be chosen before this request is answered. It is under “Family requests” on the Today screen.",
+        "answerAsked": "Answer the request",
+        "started": "The hour of this lesson has come. Choose “As usual” or “Cancel”.",
+        "startedKeep": "The lesson counts as usual. Nobody gets a message.",
+        "startedCancel": "The lesson is cancelled. Nobody gets a message.",
         "familyGets": "The family receives",
         "leaveUnsaid": "The message to the family does not mention the leave.",
         "save": "Save the decision",
@@ -13238,7 +13247,7 @@
         "skip": "Next",
         "place": "Lesson {n} of {of}",
         "savedAnd": "The decision is saved.",
-        "decidedElsewhere": "This lesson was decided before you. The list is up to date now",
+        "staleTime": "The time of this lesson changed after you opened it. Check the current time, then save the decision.",
         "offline": "The connection was lost before an answer arrived, so we are not sure the decision was saved. Check the list when you are back online"
       }
     },

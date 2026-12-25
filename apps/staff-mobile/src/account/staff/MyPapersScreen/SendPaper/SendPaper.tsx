@@ -1,6 +1,6 @@
 import { Button, ButtonRow, ErrorLine, FilterPills, Note, Section, t } from '@ab/mobile-kit';
 import { PICK_SOURCES } from '@/core/lib/receipts/pick-file';
-import { DatePickerField } from '@/core/ui/form/date-picker';
+import { LastDay } from './LastDay';
 import type { SendPaperProps } from './SendPaper.types';
 import { useSendPaper } from './use-send-paper';
 
@@ -30,14 +30,7 @@ export function SendPaper(props: SendPaperProps) {
         ))}
       </ButtonRow>
       {s.picked === null ? null : <Note alert>{s.picked}</Note>}
-      <DatePickerField
-        label={t.hr.phone.papers.until}
-        day={s.until}
-        range={{ min: s.today }}
-        onChange={s.setUntil}
-        note={null}
-        testID="paper-until"
-      />
+      <LastDay day={s.until} today={s.today} onChange={s.setUntil} fixed={s.sending} />
       {s.problem === null ? null : <ErrorLine message={s.problem} />}
       <Button
         label={s.sending ? t.hr.phone.papers.sending : t.hr.phone.papers.send}
