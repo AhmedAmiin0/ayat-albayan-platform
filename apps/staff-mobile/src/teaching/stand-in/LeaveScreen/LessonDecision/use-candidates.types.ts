@@ -5,6 +5,8 @@ export interface Candidates {
   list: readonly Candidate[];
   /** Everybody the rule allows; null before the answer. */
   count: number | null;
+  /** The full answer is on its way. */
+  pending: boolean;
   failed: boolean;
   retry: () => void;
 }
