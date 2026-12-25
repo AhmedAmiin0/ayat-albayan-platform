@@ -44,6 +44,8 @@ export const PUSH_KIND_PERMISSIONS: Readonly<Record<AnyPushKind, readonly Permis
   inbox_mention: INBOX,
   // A raised lowest build: every staff phone holding the app, teachers included.
   app_update_required: BELL,
+  // A campaign was held: only for who may send campaigns.
+  broadcast_held: ['notifications.push', 'broadcast.send'],
   // docs/50 §5.6: a lesson's join window opened; its report was sent to the family.
   lesson_starting: FAMILY,
   lesson_live: FAMILY,

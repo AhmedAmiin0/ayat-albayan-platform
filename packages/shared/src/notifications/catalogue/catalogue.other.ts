@@ -44,6 +44,8 @@ export const PUSH_ENTRIES = [
   { ...STAFF, key: 'payment_received', audience: 'staff', pushKind: 'payment_received' },
   // docs/77-crm-inbox-plan: an @mention in an internal note, the bell only (never a push).
   { ...STAFF, channels: ['bell'], key: 'inbox_mention', audience: 'staff', pushKind: 'inbox_mention' },
+  // docs/77-crm-campaigns-plan rule 10: the job held a campaign; one bell and push per hold.
+  { ...STAFF, key: 'broadcast_held', audience: 'staff', pushKind: 'broadcast_held' },
   // app_min_build_staff raised: every staff phone, so it updates before the app is opened. The
   // bell row is the push's dedup record.
   {

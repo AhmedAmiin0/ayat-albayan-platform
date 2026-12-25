@@ -15,6 +15,7 @@ const REFUSAL_TEXT = z
     expired: (t) => t.messages.errors.expired,
     stale: (t) => t.messages.retryRefusal.stale,
     uncertain_checking: (t) => t.messages.retryRefusal.uncertain_checking,
+    broadcast_row: (t) => t.messages.retryRefusal.broadcast_row,
   });
 
 /** Why the server refused a retry (409 with its refusal), else the generic error. */

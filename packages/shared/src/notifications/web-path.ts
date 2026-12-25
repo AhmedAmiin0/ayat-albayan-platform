@@ -109,6 +109,8 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   lesson_call_missed: lessonRingStaffPath,
   // A note names no number: the inbox list, where the chat's note is.
   inbox_mention: (area) => inbox(area, null),
+  // A held campaign; only admins get this kind.
+  broadcast_held: (area) => (area === 'admin' ? '/admin/campaigns' : HOME_BY_ROLE[area]),
   ...HOME_ROUTES,
 };
 

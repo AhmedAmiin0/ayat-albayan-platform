@@ -3,18 +3,14 @@ import { canOpen, tabOpen, type TabRoute } from '@/core/auth/route-permissions';
 import type { Can } from '@ab/mobile-kit';
 import { threadHref } from '@/inbox/thread/hooks/thread-cache';
 import { assistantRouteFor, salesRouteFor } from '@/core/push/notification-route.roles';
-import {
-  pushKind,
-  pushLessonRoom,
-  pushPhone,
-  pushStudentId,
-  pushThreadRef,
-} from '@/core/push/push-data';
+import { pushKind, pushLessonRoom, pushPhone, pushStudentId } from '@/core/push/push-data';
 import type { PushTree } from './push-tree.types';
+import { teacherRouteFor } from './teacher-route';
 
 // Where a tapped push (or a bell row) opens (R-MOB-01, R-NOT-01); the data is checked in push-data.
 
 export { pushKind, pushPhone } from '@/core/push/push-data';
+export { teacherRouteFor } from './teacher-route';
 
 const toThread = (data: unknown) => {
   const phone = pushPhone(data);
@@ -31,6 +27,8 @@ const ADMIN_MEETINGS = '/more/live/meetings';
 
 /** Academy settings hold the Google sync status card (docs/24 §3). */
 const ADMIN_SETTINGS = '/more/ops/settings';
+
+const ADMIN_CAMPAIGNS = '/more/campaigns';
 
 /**
  * A lead, message or failed reminder → its thread; a confirmation or an update push (its cover
@@ -62,15 +60,18 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   lesson_call: (data) => pushLessonRoom(data) ?? '/',
   lesson_call_missed: (data) => pushLessonRoom(data) ?? '/',
   inbox_mention: toThread,
+  broadcast_held: () => ADMIN_CAMPAIGNS,
   app_update_required: () => '/',
 };
 
-const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
+const tabOf = (href: string): TabRoute =>
+  href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today';
 
 /** More is always there; its rows need their own permission. */
 function adminOpens(href: string, can: Can): boolean {
   if (href === ADMIN_MEETINGS) return can('meetings.read');
   if (href === ADMIN_SETTINGS) return canOpen(can, 'settings');
+  if (href.startsWith(ADMIN_CAMPAIGNS)) return can('broadcast.send');
   return tabOpen(can, tabOf(href));
 }
 
@@ -80,59 +81,6 @@ export function routeFor(data: unknown, can: Can = () => true): string | null {
   if (!kind) return null;
   const href = ROUTES[kind](data);
   return adminOpens(href, can) ? href : '/more';
-}
-
-const TEACHER_TODAY = '/teacher/today';
-
-/** A family's message in a student channel (docs/31 §2) opens that student's chat. */
-const toTeacherChannel = (data: unknown) => {
-  const student = pushStudentId(data);
-  return student ? `/teacher/messages/${student}` : '/teacher/messages';
-};
-
-const toTeacherThread = (data: unknown, can: Can) => {
-  if (!canOpen(can, 'chats')) return TEACHER_TODAY;
-  const ref = pushThreadRef(data);
-  return ref ? `/teacher/chats/${ref}` : '/teacher/chats';
-};
-
-/**
- * The teacher tree's own routes: a message → that chat by its ref (Today without inbox.read);
- * a new student → her calendar (the new lesson is on it); a report → her reports; a meeting
- * invite → her meetings; anything about a lesson or a package → Today. Never an admin URL.
- */
-const TEACHER_ROUTES: Record<PushKind, (data: unknown, can: Can) => string> = {
-  new_lead: toTeacherThread,
-  new_message: toTeacherThread,
-  reminder_failed: toTeacherThread,
-  lesson_needs_confirmation: () => TEACHER_TODAY,
-  report_submitted: () => '/teacher/reports',
-  payment_due: () => TEACHER_TODAY,
-  new_student: () => '/teacher/schedule',
-  meeting_invite: () => '/teacher/more/meetings',
-  // Admins only (settings.read); never sent to a teacher.
-  google_sync_alert: () => TEACHER_TODAY,
-  channel_message: (data) => toTeacherChannel(data),
-  commission_earned: () => TEACHER_TODAY,
-  // A schedule change: her schedule, where the lesson moved or went.
-  lesson_rescheduled: () => '/teacher/schedule',
-  lesson_cancelled: () => '/teacher/schedule',
-  course_paused: () => '/teacher/schedule',
-  course_resumed: () => '/teacher/schedule',
-  // Admins and assistants only; never sent to a teacher.
-  payment_received: () => TEACHER_TODAY,
-  lesson_attend_ask: () => TEACHER_TODAY,
-  lesson_attend_ring: () => TEACHER_TODAY,
-  lesson_call: (data) => pushLessonRoom(data) ?? TEACHER_TODAY,
-  lesson_call_missed: (data) => pushLessonRoom(data) ?? TEACHER_TODAY,
-  inbox_mention: toTeacherThread,
-  app_update_required: () => TEACHER_TODAY,
-};
-
-/** The teacher screen a tapped push opens; null for anything that is not one of our pushes. */
-export function teacherRouteFor(data: unknown, can: Can = () => true): string | null {
-  const kind = pushKind(data);
-  return kind ? TEACHER_ROUTES[kind](data, can) : null;
 }
 
 const TREE_ROUTES: Record<PushTree, (data: unknown, can: Can) => string | null> = {

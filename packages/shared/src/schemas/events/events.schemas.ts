@@ -33,6 +33,8 @@ const tagAdded = z.strictObject({ ...contact, tag_id: z.uuid() });
 const tagRemoved = tagAdded.extend({ by_id: z.uuid() });
 const merged = z.strictObject({ ...contact, merged_id: z.uuid(), by_id: z.uuid().nullable() });
 const importFinished = z.strictObject({ import_id: z.uuid() });
+/** docs/77-crm-campaigns-plan: a campaign moved or its people changed; ids only. */
+const broadcastUpdated = z.strictObject({ broadcast_id: z.uuid() });
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
 
@@ -60,6 +62,7 @@ const CATALOGUE = [
   eventOf('contact.merged', merged),
   eventOf('contact.import_finished', importFinished),
   eventOf('app.min_build_raised', minBuildRaised),
+  eventOf('broadcast.updated', broadcastUpdated),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

@@ -52,6 +52,7 @@ export const PUSH_KINDS = [
   'lesson_call_missed',
   'inbox_mention',
   'app_update_required',
+  'broadcast_held',
 ] as const;
 /** Family app kinds (docs/50 §5 item 6), apart since staff apps map PUSH_KINDS exhaustively. */
 export const FAMILY_PUSH_KINDS = [

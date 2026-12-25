@@ -5,7 +5,11 @@ export const retryTextsSchema = z.object({
   common: z.object({ error: z.string() }),
   messages: z.object({
     errors: z.object({ expired: z.string(), auto_off: z.string() }),
-    retryRefusal: z.object({ stale: z.string(), uncertain_checking: z.string() }),
+    retryRefusal: z.object({
+      stale: z.string(),
+      uncertain_checking: z.string(),
+      broadcast_row: z.string(),
+    }),
   }),
 });
 export type RetryTexts = z.infer<typeof retryTextsSchema>;

@@ -4766,7 +4766,8 @@
     },
     "retryRefusal": {
       "stale": "This message no longer fits: the lesson time changed or it was cancelled",
-      "uncertain_checking": "The message may have arrived, and we are checking it now. Try again in a few minutes"
+      "uncertain_checking": "The message may have arrived, and we are checking it now. Try again in a few minutes",
+      "broadcast_row": "A campaign message is never sent again from the chat: it may have arrived. The next campaign reaches who it missed."
     }
   },
   "mobileLeads": {
@@ -4891,6 +4892,10 @@
     "payment_received": {
       "title": "Payment received",
       "body": "{student}: {amount}"
+    },
+    "broadcast_held": {
+      "title": "A campaign was held",
+      "body": "«{name}»: {reason}. Review it, then press «Resume»."
     },
     "inbox_mention": {
       "title": "{name} mentioned you in a note",
@@ -5186,6 +5191,7 @@
       "course_paused": "Lessons paused",
       "course_resumed": "Lessons resumed",
       "payment_received": "Payment received",
+      "broadcast_held": "Campaign held",
       "inbox_mention": "Mention in an internal note",
       "lesson_starting": "Lesson starting soon",
       "report_sent": "Lesson report received",
@@ -7341,7 +7347,7 @@
       "pipeline.read": "View the sales pipeline",
       "pipeline.move": "Move deals between stages",
       "pipeline.manage": "Manage pipelines and their stages",
-      "broadcast.send": "Send broadcasts",
+      "broadcast.send": "Send campaigns",
       "automation.manage": "Manage automations",
       "ai.manage": "Manage the AI assistant and its knowledge base",
       "crm.dashboard": "View the communication dashboard",
@@ -8407,6 +8413,10 @@
       "payment_received": {
         "name": "Payment received",
         "trigger": "When an incoming payment is recorded for a student, to the administration and the student's assistant"
+      },
+      "broadcast_held": {
+        "name": "Campaign held",
+        "trigger": "When a running campaign is held for review, to admins only"
       },
       "inbox_mention": {
         "name": "Mention in an internal note",
@@ -11518,9 +11528,9 @@
         "extra": "Stage source: lead statuses"
       },
       "broadcasts": {
-        "name": "Broadcasts",
+        "name": "Campaigns",
         "desc": "Bulk messages with approved WhatsApp templates",
-        "extra": "Daily cap: 500 messages"
+        "extra": "Daily cap: 250 messages"
       },
       "automations": {
         "name": "Automations",
@@ -11555,6 +11565,168 @@
     }
   },
   "crm": {
+    "campaigns": {
+      "title": "Campaigns",
+      "new": "New campaign",
+      "name": "Campaign name",
+      "defaultName": "New campaign",
+      "states": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "running": "Sending",
+        "paused": "Paused",
+        "held": "Held for review",
+        "done": "Finished",
+        "cancelled": "Cancelled"
+      },
+      "tabs": {
+        "all": "All",
+        "draft": "Drafts",
+        "running": "Running",
+        "done": "Finished"
+      },
+      "reach": "Reaches {n} · leaves out {m}",
+      "reasons": {
+        "stopped": "Asked to stop marketing messages",
+        "never_wrote": "Never wrote to us",
+        "recent_ad": "Got a marketing message in the last 7 days",
+        "no_address": "No WhatsApp number",
+        "wrong_number": "Number was wrong before"
+      },
+      "stopReasons": {
+        "stopped": "Asked to stop marketing messages",
+        "wrote_after_start": "Wrote to us after the start",
+        "became_family": "Became an enrolled family",
+        "cancelled": "Campaign cancelled",
+        "contact_gone": "Contact deleted",
+        "merged": "Merged into another contact",
+        "not_sent_in_time": "Not sent in time three times"
+      },
+      "waitReasons": {
+        "rest": "Rest hours for the recipients",
+        "day_cap": "Daily cap reached",
+        "no_room": "No room left today after lesson messages",
+        "sender_busy": "The number is busy with another campaign",
+        "section_off": "The campaigns section is off"
+      },
+      "holdReasons": {
+        "fail_rate": "Many recent messages failed",
+        "spam_limit": "WhatsApp limited sending on this number",
+        "no_balance": "A WhatsApp payment problem",
+        "token": "The number's link expired",
+        "template_paused": "WhatsApp paused the template",
+        "sender_gone": "The sending number is deleted or disabled"
+      },
+      "ticks": {
+        "families": "Include enrolled families",
+        "neverWrote": "Include people who never wrote to us"
+      },
+      "restHours": "Nothing is sent between 11 pm and 8 am in each person's own time",
+      "test": "Send me a copy",
+      "testSent": "A copy was sent to your number",
+      "outcomes": {
+        "waiting": "Waiting",
+        "queued": "Queued",
+        "sent": "Sent",
+        "delivered": "Delivered",
+        "read": "Read",
+        "failed": "Failed",
+        "uncertain": "Uncertain",
+        "left_out": "Left out",
+        "stopped": "Stopped"
+      },
+      "uncertainHint": "Uncertain: it may have arrived, so do not send it again. Open the chat to check.",
+      "estimateChanged": "The count just changed: {n} instead of {old}. Review, then confirm.",
+      "held": "We held the campaign: {reason}. Review it, then press «Resume».",
+      "noDigits": "No number is allowed in the fixed text; prices come from the approved template text.",
+      "today": "Today: {rows} of {cap} · {room} left",
+      "actions": {
+        "copy": "Duplicate",
+        "pause": "Pause",
+        "resume": "Resume",
+        "cancel": "Cancel campaign",
+        "cancelConfirm": "Cancel the campaign for good? Nothing more will be sent from it.",
+        "openChat": "Open chat",
+        "csv": "Download CSV",
+        "tag": "Tag recipients",
+        "start": "Start sending",
+        "schedule": "Schedule",
+        "confirmStart": "Confirm: send to {n}",
+        "back": "Back",
+        "next": "Next",
+        "save": "Save"
+      },
+      "steps": {
+        "audience": "Audience",
+        "message": "Message",
+        "review": "Review"
+      },
+      "audience": {
+        "source": "Who receives it",
+        "filter": "By tags and stages",
+        "view": "Saved view",
+        "people": "Picked people",
+        "group": "Ready group",
+        "tagsAny": "Any of the tags",
+        "tagsAll": "All of the tags",
+        "tagsNone": "None of the tags",
+        "stages": "Stages",
+        "picked": "{n} people picked"
+      },
+      "groups": {
+        "package_finished": "Package finished",
+        "trial_attended": "Attended a trial lesson",
+        "will_subscribe": "Plan to subscribe",
+        "never_answered": "Never answered"
+      },
+      "message": {
+        "sender": "Sending number",
+        "template": "Template",
+        "param": "Variable {n}",
+        "firstName": "First name",
+        "fallback": "Fallback when there is no name",
+        "text": "Fixed text",
+        "noTemplate": "No approved marketing template on this number.",
+        "perMinute": "Per minute",
+        "dayCap": "Daily cap"
+      },
+      "review": {
+        "preview": "Message preview",
+        "countsOnly": "Only counts are shown; names need the right to read chats.",
+        "when": "When to send",
+        "now": "Now",
+        "later": "At a set time"
+      },
+      "report": {
+        "title": "Campaign results",
+        "people": "Recipients",
+        "replied": "Replied within 7 days",
+        "askedStop": "Asked to stop"
+      },
+      "empty": {
+        "title": "No campaigns yet",
+        "body": "Create a campaign to send an approved marketing template to a chosen audience.",
+        "tab": "No campaigns here."
+      },
+      "errors": {
+        "not_draft": "The campaign is no longer a draft.",
+        "stale": "Someone else changed the campaign. Refresh, then try again.",
+        "state_changed": "The campaign's state just changed.",
+        "empty_audience": "Nobody is in the audience.",
+        "template_not_ready": "The template is not approved on the sending number.",
+        "sender_busy": "The sending number is busy with another campaign.",
+        "no_phone": "Your profile has no number.",
+        "test_too_soon": "Wait a minute before another copy.",
+        "needs_inbox_read": "Names need the right to read chats.",
+        "no_tag_right": "You may not edit contacts.",
+        "view_not_usable": "This view cannot be used for a campaign: remove its search, channel or owner.",
+        "param_has_number": "No number is allowed in the fixed text.",
+        "offline": "Offline. Changes wait until you are back online.",
+        "load": "Could not load campaigns."
+      },
+      "lastUpdated": "Last updated {when}",
+      "more": "Campaigns"
+    },
     "inbox": {
       "tabs": {
         "all": "All",
