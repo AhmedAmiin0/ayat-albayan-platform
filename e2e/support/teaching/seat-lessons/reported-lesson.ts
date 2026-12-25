@@ -42,25 +42,42 @@ const outcomeOf = (o: Submit & { status: string; child: string }) => {
   return { lesson_change: { actor: null, changes: [change] } };
 };
 
-export async function submitReport(
-  tx: Tx,
-  { lesson, of, attendance }: Submit,
-  fn = 'public.submit_report',
-): Promise<void> {
+const NOW = 'public.submit_report';
+
+/** The bare call; `submitReport` fills the payload for a report of a lesson. */
+export async function callSubmit(tx: Tx, payload: object, fn = NOW): Promise<void> {
+  await tx.unsafe(`select ${fn}($1::text::jsonb)`, [JSON.stringify(payload)]);
+}
+
+async function reportNow(tx: Tx, lesson: ReportedLesson, of: number) {
   const report = lesson.reports[of];
   const [now] = await tx<{ status: string; version: number }[]>`select l.status, r.version
     from public.lessons l join public.lesson_reports r on r.lesson_id = l.id
     where r.id = ${report?.id ?? null}`;
   if (!report || !now) throw new Error('no such report');
-  const { status, version } = now;
+  return { ...report, ...now };
+}
+
+export async function submitReport(
+  tx: Tx,
+  { lesson, of, attendance, form, opened }: Submit,
+  fn = NOW,
+): Promise<void> {
+  const { id, child, status, version } = await reportNow(tx, lesson, of);
   const payload = {
-    report_id: report.id,
-    expected_version: version,
+    report_id: id,
+    expected_version: opened ?? version,
     actor: null,
-    report: { attendance, version: version + 1, submitted_at: new Date(), edited_at: null },
-    ...outcomeOf({ lesson, of, attendance, status, child: report.child }),
+    report: {
+      ...form,
+      attendance,
+      version: version + 1,
+      submitted_at: new Date(),
+      edited_at: null,
+    },
+    ...outcomeOf({ lesson, of, attendance, status, child }),
   };
-  await tx.unsafe(`select ${fn}($1::text::jsonb)`, [JSON.stringify(payload)]);
+  await callSubmit(tx, payload, fn);
 }
 
 export async function statusOf(tx: Tx, lesson: ReportedLesson): Promise<string | undefined> {

@@ -21,4 +21,8 @@ export interface Submit {
   /** Whose report, by place. */
   of: number;
   attendance: Attendance;
+  /** What else the form says, by column of lesson_reports. */
+  form?: Record<string, string>;
+  /** The version the form was opened at, when it is not the one of now. */
+  opened?: number;
 }
