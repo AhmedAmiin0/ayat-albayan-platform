@@ -32,6 +32,7 @@ export function useRoomConnection({ join, make, media, wire }: ConnectionInput):
     const choice: [] | [MediaChoice] = chosen ? [{ mic, cam, micId, camId }] : [];
     const stop = watchConnect({
       connect: () => c.connect(join.url, join.token, ...choice),
+      whenOpen: (arm) => (c.whenOpen ? c.whenOpen(arm) : arm()),
       stalled: () => unanswered(c.snapshot()),
       onJoined: (fails) => setNotes(fails.map((f) => mediaErrorText(f.device, f.error))),
       onFault: (fault) => failed(fault),

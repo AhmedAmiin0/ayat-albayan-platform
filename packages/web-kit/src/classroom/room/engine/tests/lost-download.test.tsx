@@ -29,6 +29,7 @@ function open(load: Load) {
 const rejoin = () => fireEvent.click(screen.getByRole('button', { name: t.classroom.rejoin }));
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -42,6 +43,17 @@ describe('a call SDK that could not be downloaded', () => {
     rejoin();
     expect(reload).toHaveBeenCalledOnce();
     expect(onRejoin).not.toHaveBeenCalled();
+  });
+
+  it('does not reload while still offline: the page would give way to the browser’s error', async () => {
+    const { onRejoin } = open(offline);
+    expect(await screen.findByText(E.engine_load)).toBeTruthy();
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    rejoin();
+    expect(reload).not.toHaveBeenCalled();
+    expect(onRejoin).toHaveBeenCalledOnce();
   });
 
   it('says the same of a download that stalls, where every import waits on it', async () => {
@@ -65,9 +77,17 @@ describe('a call SDK that could not be downloaded', () => {
   });
 
   it('never blames the microphone for a tap made meanwhile', async () => {
-    open(offline);
+    let lose: (cause: unknown) => void = () => undefined;
+    const lost: Load = () =>
+      new Promise((_resolve, reject) => {
+        lose = reject;
+      });
+    const load = vi.fn<Load>().mockImplementationOnce(lost).mockImplementation(stalls);
+    open(load);
     fireEvent.click(screen.getByRole('button', { name: t.classroom.micOn }));
-    expect(await screen.findByText(E.engine_load)).toBeTruthy();
+    await act(async () => lose(new TypeError('Failed to fetch')));
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(t.classroom.joining)).toBeTruthy();
     expect(screen.queryByText(E.device_missing)).toBeNull();
   });
 });

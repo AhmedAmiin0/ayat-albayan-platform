@@ -21,7 +21,8 @@ export const unanswered = ({ status, signalled }: RoomSnapshot): boolean =>
 /**
  * livekit-client never retries a first join, so a join the server has not answered by the
  * deadline has failed. Timed on the snapshot, not on connect(): that also waits for the mic and
- * camera prompts. Returns the stop: after it, nothing is reported.
+ * camera prompts. A download that fails rejects connect() by itself. Returns the stop: after it,
+ * nothing is reported.
  */
 export function watchConnect(watch: ConnectWatch): () => void {
   let over = false;
@@ -30,9 +31,13 @@ export function watchConnect(watch: ConnectWatch): () => void {
     over = true;
     watch.onFault(f);
   };
-  const timer = setTimeout(() => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = () => {
     if (watch.stalled()) fault({ kind: 'timeout' });
-  }, CONNECT_TIMEOUT_MS);
+  };
+  watch.whenOpen(() => {
+    if (!over) timer = setTimeout(deadline, CONNECT_TIMEOUT_MS);
+  });
   // A join that ends after the stop or a fault is not this attempt's any more.
   const joined = (fails: MediaFailure[]) => over || watch.onJoined(fails);
   watch.connect().then(joined, (error: unknown) => fault({ kind: 'error', error }));

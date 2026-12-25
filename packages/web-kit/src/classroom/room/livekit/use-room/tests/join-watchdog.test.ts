@@ -17,7 +17,8 @@ import type { JoinFault } from '@ab/web-kit/classroom/room/livekit/use-room/use-
 function watch(connect: () => Promise<MediaFailure[]>, stalled = true) {
   const onFault = vi.fn();
   const onJoined = vi.fn();
-  const stop = watchConnect({ connect, stalled: () => stalled, onJoined, onFault });
+  const whenOpen = (arm: () => void) => arm();
+  const stop = watchConnect({ connect, whenOpen, stalled: () => stalled, onJoined, onFault });
   return { onFault, onJoined, stop };
 }
 const never = () => new Promise<MediaFailure[]>(() => undefined);
@@ -32,6 +33,18 @@ describe('watchConnect', () => {
     vi.advanceTimersByTime(CONNECT_TIMEOUT_MS - 1);
     expect(onFault).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
+    expect(onFault).toHaveBeenCalledExactlyOnceWith({ kind: 'timeout' });
+  });
+
+  it('starts the deadline when the engine opens: its download is not the server being slow', () => {
+    const onFault = vi.fn();
+    let opened: () => void = () => undefined;
+    const whenOpen = (arm: () => void) => void (opened = arm);
+    watchConnect({ connect: never, stalled: () => true, onJoined: vi.fn(), onFault, whenOpen });
+    vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
+    expect(onFault).not.toHaveBeenCalled();
+    opened();
+    vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
     expect(onFault).toHaveBeenCalledExactlyOnceWith({ kind: 'timeout' });
   });
 

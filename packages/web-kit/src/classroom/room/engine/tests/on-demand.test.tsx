@@ -40,6 +40,7 @@ const JOIN: RoomJoinResult = {
 
 describe('livekit-client on the web', () => {
   it('stays out of every page until a room opens, then connects through it', async () => {
+    await import('@ab/web-kit');
     const { ClassroomRoom } = await import('@ab/web-kit/room');
     expect(sdk.loads).toBe(0);
     render(<ClassroomRoom join={JOIN} />);

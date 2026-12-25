@@ -45,6 +45,8 @@ export type JoinFault = { kind: 'timeout' } | { kind: 'error'; error: unknown };
 
 export interface ConnectWatch {
   connect: () => Promise<MediaFailure[]>;
+  /** Starts the deadline: the time an engine's SDK takes to download is not the server's. */
+  whenOpen: (arm: () => void) => void;
   /** Asked at the deadline: is the join still waiting for the server? */
   stalled: () => boolean;
   /** Connected; the mic and camera that could not start. */

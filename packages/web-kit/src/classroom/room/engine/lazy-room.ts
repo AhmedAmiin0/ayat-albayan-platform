@@ -11,7 +11,7 @@ import { ENGINE_LOAD, refused } from './engine-fault';
 import type { LoadRoomEngine } from './engine.types';
 import { inTime } from './in-time';
 
-/** Under the join's own deadline (CONNECT_TIMEOUT_MS), which would blame the server instead. */
+/** The download's own limit: the server's deadline (CONNECT_TIMEOUT_MS) starts after it. */
 export const ENGINE_LOAD_MS = 14_000;
 
 const unloadable = (cause: unknown): never => {
@@ -53,6 +53,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
 
   return {
     connect: (...args) => opening.then((c) => c.connect(...args)),
+    whenOpen: (job) => void opening.then(job, () => undefined),
     disconnect: () => {
       if (client) client.disconnect();
       else endUnopened();
