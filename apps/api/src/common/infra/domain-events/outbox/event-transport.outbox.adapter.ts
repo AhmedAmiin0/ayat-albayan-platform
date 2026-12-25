@@ -57,7 +57,7 @@ export class OutboxTickerTransport implements EventTransport {
   private handlers: EventHandlers | null = null;
   private readonly passes = new Set<Promise<DrainSummary>>();
   private readonly ticker = new Ticker({
-    name: 'DomainEvents',
+    name: 'DomainEventsJob',
     ...TIMING,
     run: () => this.drainOnce(),
   });

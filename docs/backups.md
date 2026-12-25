@@ -185,8 +185,9 @@ the run tests its copy.
 2. It fetches the very file that was just stored on GitHub, and opens it.
 3. It starts an empty database and gives it the tables that our migrations made for this copy.
 4. It loads every row and every login.
-5. It compares: each row, each counter, the links between the tables, who may read and do what. One
-   difference is red. This is the step `Compare the restored copy`.
+5. It compares: each row, each counter, the links between the tables, who may read and do what, and
+   whether every rule on stored files is there. One difference is red. This is the step
+   `Compare the restored copy`.
 6. It asks whether the vault holds every key that these rows need. It gets only the **names** of the
    keys. The vault file is locked for you alone, also on this day.
 7. It switches the sending off and on again, with the files that you use after a loss.
@@ -864,5 +865,5 @@ The scripts and their tests: `tools/scripts/storage/database/`.
   that touches these files, breaks the database in many ways, and wants each of them found. Its job
   `lock` proves that the lock of the test finds its way to the job that makes the copy.
 
-A new switch that sends something, a new kind of key in the vault, or a new schema has to be known
-here too. Tests turn red when one is missing.
+A new switch that sends something, a new kind of key in the vault, a new rule on stored files, or a
+new schema has to be known here too. Tests turn red when one is missing.
