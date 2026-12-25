@@ -1,5 +1,5 @@
 // A transport that answers as Agora's REST API does and keeps what was sent (test-only).
-import { answering } from '@/common/infra/http/http.fakes';
+import type { FetchLike } from '@/common/infra/http/failure';
 import { AGORA } from '@/modules/teaching/classroom/agora/agora.fakes';
 import { AgoraApi } from '@/modules/teaching/classroom/agora/rest';
 
@@ -9,10 +9,16 @@ export const answer = (status: number, body: object | string = {}): Response =>
 const jsonOf = (body: RequestInit['body']): unknown =>
   JSON.parse(typeof body === 'string' ? body : '{}');
 
-export function apiAnswering(res: () => Response, config: typeof AGORA | null = AGORA) {
-  const http = answering(res);
+type Answer = (body: unknown) => Response;
+
+export function apiAnswering(res: Answer, config: typeof AGORA | null = AGORA) {
+  const calls: [string, RequestInit][] = [];
+  const http: FetchLike = (url, init) => {
+    calls.push([url, init]);
+    return Promise.resolve(res(jsonOf(init.body)));
+  };
   const sent = () =>
-    http.calls.map(([url, init]) => ({
+    calls.map(([url, init]) => ({
       url,
       method: init.method,
       auth: new Headers(init.headers).get('authorization'),

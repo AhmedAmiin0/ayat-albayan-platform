@@ -7,6 +7,7 @@ import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 
 const NOW = new Date('2026-10-30T12:00:00.000Z');
 const who = { room: 'lesson-1', identity: 'guest-0123456789ab' };
+const person = { room: who.room, inside: [who.identity], left: [] };
 const over = (answer: Parameters<typeof http>[0] = {}) => {
   const post = http(answer);
   const control = new LivekitRoomControl(new LivekitApi(CONFIG, post));
@@ -26,8 +27,24 @@ describe('LivekitRoomControl', () => {
     const t = over();
     await t.control.remove(who);
     expect(t.methods()).toEqual(['RemoveParticipant']);
-    await t.control.revokeAndRemove(who);
+    await t.control.revokeAndRemove(person);
     expect(t.methods().slice(1)).toEqual(['UpdateParticipant', 'RemoveParticipant']);
+  });
+
+  it('every window of theirs that is inside, in turn; one they left needs no call', async () => {
+    const t = over();
+    await t.control.revokeAndRemove({
+      ...person,
+      inside: ['guest-1', 'guest-2'],
+      left: ['guest-3'],
+    });
+    const asked = t.post.mock.calls.map(([, init]) => sentBody(init));
+    expect(asked).toEqual([
+      expect.objectContaining({ identity: 'guest-1' }),
+      { room: who.room, identity: 'guest-1' },
+      expect.objectContaining({ identity: 'guest-2' }),
+      { room: who.room, identity: 'guest-2' },
+    ]);
   });
 
   it('mutes the published track of that source', async () => {
@@ -51,7 +68,7 @@ describe('LivekitRoomControl', () => {
   it('someone who is not in the room: already gone for a removal, 404 for the rest', async () => {
     const { control } = over(gone);
     const missing = { status: 404, response: { code: 'participant_not_found' } };
-    await expect(control.revokeAndRemove(who)).resolves.toBeUndefined();
+    await expect(control.revokeAndRemove(person)).resolves.toBeUndefined();
     await expect(control.mute({ ...who, source: 'camera' })).rejects.toMatchObject(missing);
     const share = control.setScreenShare({ ...who, role: 'guest', allow: true });
     await expect(share).rejects.toMatchObject(missing);
@@ -61,7 +78,7 @@ describe('LivekitRoomControl', () => {
     const { control } = over(broken);
     const refused = { status: 502, response: { code: 'livekit_error' } };
     await expect(control.remove(who)).rejects.toMatchObject(refused);
-    await expect(control.revokeAndRemove(who)).rejects.toMatchObject(refused);
+    await expect(control.revokeAndRemove(person)).rejects.toMatchObject(refused);
     await expect(control.mute({ ...who, source: 'camera' })).rejects.toMatchObject(refused);
   });
 

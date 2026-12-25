@@ -6,6 +6,14 @@ export interface RoomPerson {
   identity: string;
 }
 
+/** Everything one person ever joined a room as, while a token of it may still be good. */
+export interface PersonInRoom {
+  room: string;
+  /** Not seen leaving; the one staff chose comes first. */
+  inside: readonly string[];
+  left: readonly string[];
+}
+
 export interface MutePerson extends RoomPerson {
   source: MuteSource;
 }
@@ -32,8 +40,8 @@ export interface RoomControl {
   readonly configured: boolean;
   /** Put out now; already gone counts as done. */
   remove(person: RoomPerson): Promise<void>;
-  /** Put out, and what they hold lets them back into nothing. */
-  revokeAndRemove(person: RoomPerson): Promise<void>;
+  /** Put out wherever they are inside, and what they hold lets them back into nothing. */
+  revokeAndRemove(person: PersonInRoom): Promise<void>;
   /** They may turn it back on themselves. */
   mute(person: MutePerson): Promise<void>;
   setScreenShare(person: ShareRight): Promise<void>;

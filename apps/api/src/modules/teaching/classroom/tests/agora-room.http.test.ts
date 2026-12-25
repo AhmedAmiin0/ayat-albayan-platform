@@ -35,7 +35,7 @@ describe('a lesson room on Agora over HTTP', () => {
     vi.spyOn(seats, 'byUid').mockImplementation(async (uid) => seat({ uid, room: ROOM }));
     vi.spyOn(seats, 'inRoom').mockResolvedValue([seat({ room: ROOM })]);
     vi.spyOn(seats, 'byIdentity').mockResolvedValue(seat({ room: ROOM }));
-    vi.spyOn(seats, 'remove').mockResolvedValue(undefined);
+    vi.spyOn(seats, 'remove').mockResolvedValue([seat({ room: ROOM })]);
   };
   /** The bans Agora was asked for: whom (undefined = the whole room) and for how long. */
   const bans = () =>

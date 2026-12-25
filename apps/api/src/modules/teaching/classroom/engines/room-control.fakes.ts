@@ -24,28 +24,38 @@ interface AgoraState {
   seats: readonly Seat[];
   /** What each of Agora's REST calls answers instead of doing it. */
   fails?: AgoraError;
+  /** The numbers Agora does not put out, for that reason. */
+  spares?: readonly number[];
   open?: LiveRoom[];
   inside?: Record<string, Probe>;
 }
 
 /** The Agora control over seats in memory; `steps` is what was done, in order. */
-export function agoraControl({ seats, fails, open = [], inside = {} }: AgoraState) {
+export function agoraControl({ seats, fails, spares, open = [], inside = {} }: AgoraState) {
   const steps: unknown[][] = [];
-  const rest = async (...step: unknown[]): Promise<void> => {
-    if (fails) throw fails;
-    steps.push(step);
-  };
+  const isSpared = (uid: number): boolean => spares?.includes(uid) ?? fails !== undefined;
   const seatsFake = {
     seatOf: async (room: string, identity: string) =>
       seats.find((s) => s.room === room && s.identity === identity) ?? null,
     allowShare: async ({ uid }: Seat, allow: boolean) => void steps.push(['share', uid, allow]),
-    remove: async (room: string, identity: string) => void steps.push(['removed', room, identity]),
+    toBan: async (uid: number, screens: readonly number[]) =>
+      void steps.push(['to ban', uid, screens]),
+    remove: async (room: string, identities: readonly string[]) => {
+      steps.push(['removed', room, ...identities]);
+      return seats.filter((s) => s.room === room && identities.includes(s.identity));
+    },
   };
   const api = {
     configured: true,
-    banUids: (room: string, uids: readonly number[], seconds: number) =>
-      rest('banned', room, uids, seconds),
-    closeChannel: (room: string, seconds: number) => rest('closed', room, seconds),
+    banUids: async (room: string, uids: readonly number[], seconds: number) => {
+      const out = uids.filter((uid) => !isSpared(uid));
+      if (out.length > 0) steps.push(['banned', room, out, seconds]);
+      return uids.filter(isSpared).map((uid) => ({ uid, error: fails }));
+    },
+    closeChannel: async (room: string, seconds: number) => {
+      if (fails) throw fails;
+      steps.push(['closed', room, seconds]);
+    },
     inside: async (room: string): Promise<Probe> => inside[room] ?? 'someone',
   };
   const control: RoomControl = new AgoraRoomControl(seatsFake, api, { open: async () => open });

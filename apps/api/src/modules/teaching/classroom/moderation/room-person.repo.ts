@@ -3,7 +3,12 @@ import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
 import { TOKEN_TTL_S } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { principalColumns, type Principal } from './moderation.repo';
-import { personLinkIds, type LessonStudentRow, type LinkRow } from './room-person.mapper';
+import {
+  identitiesFrom,
+  personLinkIds,
+  type LessonStudentRow,
+  type LinkRow,
+} from './room-person.mapper';
 
 const LIMIT = 50;
 
@@ -31,27 +36,28 @@ export class RoomPersonRepo {
   }
 
   /**
-   * Every identity those principals were admitted with in this lesson, the newest first: those
-   * inside, and those who left while a token of theirs may still open the room, since only a ban
-   * by number keeps it out of a room on Agora (docs/82 §3).
+   * Every identity those principals were admitted with in this lesson, who is inside first, the
+   * newest first: also those who left while a token of theirs may still open the room, since only a
+   * ban by number keeps it out of a room on Agora (docs/82 §3).
    */
-  async identitiesOf(lessonId: string, principals: readonly Principal[]): Promise<string[]> {
+  async identitiesOf(lessonId: string, principals: readonly Principal[]) {
     const links = idsOf(principals, 'join_link_id');
     const users = idsOf(principals, 'user_id');
     const or = [
       ...(links.length ? [`join_link_id.in.(${links.join(',')})`] : []),
       ...(users.length ? [`user_id.in.(${users.join(',')})`] : []),
     ];
-    if (or.length === 0) return [];
+    if (or.length === 0) return identitiesFrom([]);
     const data = rows(await this.db
       .from('classroom_participants')
-      .select('identity')
+      .select('identity, left_at')
       .eq('lesson_id', lessonId)
       .or(or.join(','))
       .or(`left_at.is.null,joined_at.gte.${tokensSince(new Date())}`)
+      .order('left_at', { ascending: false, nullsFirst: true })
       .order('joined_at', { ascending: false })
       .limit(LIMIT));
-    return data.map((r) => r.identity);
+    return identitiesFrom(data);
   }
 
   private async links(lessonId: string): Promise<LinkRow[]> {

@@ -76,9 +76,17 @@ export class AgoraSeats {
     await this.repo.change(seat.uid, { screen_kind: kind });
   }
 
-  /** The seat's pass opens nothing any more; the caller still puts its numbers out (AgoraApi). */
-  remove(room: string, identity: string): Promise<void> {
-    return this.repo.remove(room, identity);
+  /** The screens that Agora has yet to put out: a later stop, or a removal, asks for them again. */
+  async toBan(uid: number, screens: readonly number[]): Promise<void> {
+    await this.repo.change(uid, { retired_screens: [...screens] });
+  }
+
+  /**
+   * Their passes open nothing any more; the caller still puts their numbers out (AgoraApi). Answers
+   * the seats these identities took.
+   */
+  remove(room: string, identities: readonly string[]): Promise<Seat[]> {
+    return this.repo.remove(room, identities);
   }
 
   /** Agora times events in whole seconds: who reconnects leaves and joins in the same one. */

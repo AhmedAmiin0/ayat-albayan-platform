@@ -13,6 +13,7 @@ import { signJwt } from '@/modules/teaching/classroom/livekit/livekit-token';
 import type { FetchLike } from '@/common/infra/http/failure';
 import { twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import type { ModerationRepo, ParticipantRow, Principal } from './moderation.repo';
+import type { RoomPersonRepo } from './room-person.repo';
 import type { RecordingRow } from '@/modules/teaching/classroom/recordings/recording.repo';
 import type { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
 import { JoinServer, type RoomServers } from '@/modules/teaching/classroom/livekit/servers';
@@ -72,7 +73,7 @@ export function moderation() {
 /** Mocked RoomPersonRepo: the person is the one principal, holding no other identity. */
 export const roomPersons = () => ({
   principalsOf: vi.fn(async (_lessonId: string, p: Principal) => [p]),
-  identitiesOf: vi.fn().mockResolvedValue([]),
+  identitiesOf: vi.fn<RoomPersonRepo['identitiesOf']>(async () => ({ inside: [], left: [] })),
 });
 
 /** Mocked RecordingQueries: the claim succeeds. */

@@ -56,10 +56,11 @@ function services(room: string, over: Partial<Parameters<typeof agoraControl>[0]
   const roles = rolesOf({ q: queries() });
   const blocks = mod as unknown as ModerationRepo;
   const meetings = meetingQueries() as unknown as InternalMeetingsRepo;
-  const persons = roomPersons() as unknown as RoomPersonRepo;
+  const persons = roomPersons();
   return {
     steps,
-    kick: new KickService(roles, blocks, rooms, persons),
+    persons,
+    kick: new KickService(roles, blocks, rooms, persons as unknown as RoomPersonRepo),
     mute: new MuteService(roles, blocks, rooms),
     share: new ShareGrantService(roles, blocks, rooms),
     meetingKick: new InternalMeetingKickService(meetings, rooms),
@@ -83,6 +84,18 @@ describe('a lesson on Agora', () => {
       ['banned', LESSON, [1001, 2001], FOUR_HOURS],
     ]);
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it('every seat they took goes too: who is inside first, then a page they reloaded', async () => {
+    const again = seat({ room: LESSON, uid: 1002, screen_uid: 2002, identity: 'guest-2' });
+    const t = services(LESSON, { seats: [again, seat({ room: LESSON })] });
+    t.persons.identitiesOf.mockResolvedValue({ inside: [], left: ['guest-2'] });
+    await t.kick.remove({ user: ADMIN, lessonId: LESSON_ID, identity: GUEST });
+    expect(t.steps).toEqual([
+      ['removed', LESSON, GUEST, 'guest-2'],
+      ['banned', LESSON, [1001, 2001], FOUR_HOURS],
+      ['banned', LESSON, [1002, 2002], FOUR_HOURS],
+    ]);
   });
 
   it('a removal Agora refuses is 502 livekit_error, and the block stays', async () => {
@@ -118,6 +131,7 @@ describe('an internal meeting on Agora', () => {
     expect(t.steps).toEqual([
       ['share', 1001, false],
       ['banned', MEETING, [2001], FOUR_HOURS],
+      ['to ban', 1001, []],
       ['removed', MEETING, GUEST],
       ['banned', MEETING, [1001, 2001], FOUR_HOURS],
     ]);

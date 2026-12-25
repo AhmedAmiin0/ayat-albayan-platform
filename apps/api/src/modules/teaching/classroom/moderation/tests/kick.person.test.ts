@@ -45,9 +45,17 @@ describe('«إخراج» keeps the person out', () => {
   });
 
   it('disconnects every window they hold, the removed identity first, each once', async () => {
-    persons.identitiesOf.mockResolvedValue(['guest-0123456789ab', 'guest-ffffffffffff']);
+    const inside = ['guest-ffffffffffff', 'guest-0123456789ab'];
+    persons.identitiesOf.mockResolvedValue({ inside, left: [] });
     await kick();
     expect(removed()).toEqual(['guest-0123456789ab', 'guest-ffffffffffff']);
+  });
+
+  it('on LiveKit a window they had left needs no call, but the one staff chose does', async () => {
+    const left = ['guest-0123456789ab', 'guest-ffffffffffff'];
+    persons.identitiesOf.mockResolvedValue({ inside: [], left });
+    await kick();
+    expect(removed()).toEqual(['guest-0123456789ab']);
   });
 
   it('revokes before removing, so a reconnecting client hears and sends nothing', async () => {

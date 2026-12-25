@@ -10,7 +10,7 @@ const BASIC = `Basic ${Buffer.from('customer-1:customer-secret-1').toString('bas
 describe('AgoraApi, keeping someone out', () => {
   it('banUids writes one rule per number, for this room only, with the account’s key', async () => {
     const { api, sent } = apiAnswering(DONE);
-    await api.banUids(LESSON_ROOM, [1001, 2001], FOUR_HOURS);
+    expect(await api.banUids(LESSON_ROOM, [1001, 2001], FOUR_HOURS)).toEqual([]);
     const rule = {
       appid: AGORA.appId,
       cname: LESSON_ROOM,
@@ -48,7 +48,7 @@ describe('AgoraApi, keeping someone out', () => {
     ['a 200 that is not a success', () => answer(200, { status: 'failed' }), 502],
     ['a 200 that is not JSON', () => answer(200, '<html>'), 502],
   ])('%s throws AgoraError', async (_what, res, status) => {
-    const failed = apiAnswering(res).api.banUids(LESSON_ROOM, [1001], 60);
+    const failed = apiAnswering(res).api.closeChannel(LESSON_ROOM, 60);
     const error = await failed.catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AgoraError);
     expect(error).toMatchObject({ status });

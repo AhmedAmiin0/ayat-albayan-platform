@@ -65,10 +65,12 @@ export class AgoraSeatsRepo {
     return seatPlaceSchema.nullable().parse(found) ?? { at, fresh: true };
   }
 
-  /** Stamped once: a second removal keeps the first time. */
-  async remove(room: string, identity: string): Promise<void> {
+  /** Stamped once: a second removal keeps the first time. Answers the seats as they are now. */
+  async remove(room: string, identities: readonly string[]): Promise<Seat[]> {
     const removed = { removed_at: new Date().toISOString() };
-    const seat = this.db.from('agora_seats').update(removed).eq('room', room);
-    done(await seat.eq('identity', identity).is('removed_at', null));
+    const stamp = this.db.from('agora_seats').update(removed).eq('room', room);
+    done(await stamp.in('identity', identities).is('removed_at', null));
+    const seats = this.db.from('agora_seats').select(COLUMNS).eq('room', room);
+    return seatSchema.array().parse(rows(await seats.in('identity', identities)));
   }
 }

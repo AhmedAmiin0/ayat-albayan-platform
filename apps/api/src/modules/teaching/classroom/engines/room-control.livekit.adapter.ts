@@ -8,6 +8,7 @@ import { onPerson } from './room-control.errors';
 import type {
   LiveRoom,
   MutePerson,
+  PersonInRoom,
   RoomControl,
   RoomPerson,
   ShareRight,
@@ -26,8 +27,9 @@ export class LivekitRoomControl implements RoomControl {
     return onPerson(this.api.removeParticipant(person));
   }
 
-  revokeAndRemove(person: RoomPerson): Promise<void> {
-    return onPerson(this.api.revokeAndRemove(person));
+  /** Those who left are out already: only Agora has to keep an old token out by a ban. */
+  async revokeAndRemove({ room, inside }: PersonInRoom): Promise<void> {
+    for (const identity of inside) await onPerson(this.api.revokeAndRemove({ room, identity }));
   }
 
   mute(person: MutePerson): Promise<void> {

@@ -2,9 +2,10 @@ import { canRemove, lessonRoomName } from '@ab/schedule';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
-import { RoomControlRegistry } from '@/modules/teaching/classroom/engines';
+import { type PersonInRoom, RoomControlRegistry } from '@/modules/teaching/classroom/engines';
 import { LessonRoleService } from '@/modules/teaching/classroom/join/lesson-role.service';
 import { joinRoleOf, ModerationRepo, principalOf, type ParticipantRow } from './moderation.repo';
+import { chosenFirst } from './room-person.mapper';
 import { RoomPersonRepo } from './room-person.repo';
 
 interface BlockInput {
@@ -39,27 +40,22 @@ export class KickService {
     if (!targetRole || !canRemove(role, targetRole)) {
       throw new HttpException({ code: 'cannot_remove', message: 'cannot_remove' }, HttpStatus.FORBIDDEN);
     }
-    const identities = await this.block({ lessonId: lesson.id, target, blockedBy: input.user.id });
-    await this.disconnect(lessonRoomName(lesson.id), identities);
+    const theirs = await this.block({ lessonId: lesson.id, target, blockedBy: input.user.id });
+    const room = lessonRoomName(lesson.id);
+    await (await this.rooms.of(room)).revokeAndRemove({ room, ...theirs });
   }
 
   /** Blocks the person's every principal; answers every identity of theirs (the target's first). */
-  private async block(input: BlockInput): Promise<string[]> {
+  private async block(input: BlockInput): Promise<Omit<PersonInRoom, 'room'>> {
     const { lessonId, target } = input;
     const principal = principalOf(target);
-    if (!principal) return [target.identity];
+    if (!principal) return { inside: [target.identity], left: [] };
     const principals = await this.persons.principalsOf(lessonId, principal);
     const who = { identity: target.identity, role: target.role, name: target.name };
     for (const p of principals) {
       const blockedBy = input.blockedBy;
       await this.moderation.block({ lessonId, principal: p, blockedBy, target: who });
     }
-    const others = await this.persons.identitiesOf(lessonId, principals);
-    return [...new Set([target.identity, ...others])];
-  }
-
-  private async disconnect(room: string, identities: readonly string[]): Promise<void> {
-    const control = await this.rooms.of(room);
-    for (const identity of identities) await control.revokeAndRemove({ room, identity });
+    return chosenFirst(target.identity, await this.persons.identitiesOf(lessonId, principals));
   }
 }

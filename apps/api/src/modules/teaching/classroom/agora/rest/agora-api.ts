@@ -11,6 +11,8 @@ import { channelUsersSchema, ruleAnswerSchema } from './agora-answers.schemas';
 import { AgoraError } from './agora-error';
 import { agoraHttp } from './agora-http';
 import { probeOf, probeOfError } from './agora-probe';
+import { pacedBans } from './paced-bans';
+import type { BanMiss } from './paced-bans.types';
 
 /** Injection token of Agora's transport: a test double, or null for the global fetch. */
 export const AGORA_HTTP = Symbol('AGORA_HTTP');
@@ -48,9 +50,9 @@ export class AgoraApi {
     return agoraConfigOf(this.source)?.appId ?? null;
   }
 
-  /** Puts these numbers out of the room and keeps them out for `seconds`; throws AgoraError. */
-  async banUids(room: string, uids: readonly number[], seconds: number): Promise<void> {
-    await Promise.all(uids.map((uid) => this.ban({ room, uid, seconds })));
+  /** Puts these numbers out of the room for `seconds`; answers those it could not, never throws. */
+  banUids(room: string, uids: readonly number[], seconds: number): Promise<BanMiss[]> {
+    return pacedBans(uids, (uid) => this.ban({ room, uid, seconds }));
   }
 
   /**

@@ -1,4 +1,5 @@
 // Removal blocks every guest link of a lesson that belongs to one person.
+import type { PersonInRoom } from '@/modules/teaching/classroom/engines';
 
 /** A lesson_join_links row as the removal reads it. */
 export interface LinkRow {
@@ -43,3 +44,19 @@ export function personLinkIds(
   };
   return [...new Set([ownId, ...input.links.filter(theirs).map((l) => l.id)])];
 }
+
+type Identities = Omit<PersonInRoom, 'room'>;
+
+/** What they were admitted as, in the order read, apart by whether they were seen leaving. */
+export function identitiesFrom(
+  rows: readonly { identity: string; left_at: string | null }[],
+): Identities {
+  const inside = rows.filter((r) => r.left_at === null).map((r) => r.identity);
+  return { inside, left: rows.map((r) => r.identity).filter((id) => !inside.includes(id)) };
+}
+
+/** The one staff chose goes first, whatever was last heard of them. */
+export const chosenFirst = (chosen: string, { inside, left }: Identities): Identities => ({
+  inside: [...new Set([chosen, ...inside])],
+  left: left.filter((id) => id !== chosen),
+});

@@ -12,7 +12,8 @@ const refused = ({ message }: ProviderError): HttpException =>
 const answerTo = (e: ProviderError): HttpException =>
   e.code === 'not_found' ? notFound('participant_not_found') : refused(e);
 
-const httpErrorOf = (e: unknown): unknown =>
+/** What a provider refused, as our own HTTP error; anything else as it is. */
+export const httpErrorOf = (e: unknown): unknown =>
   e instanceof LivekitError || e instanceof AgoraError ? answerTo(e) : e;
 
 /** An act on one person: what its provider refuses, as our own HTTP error. */

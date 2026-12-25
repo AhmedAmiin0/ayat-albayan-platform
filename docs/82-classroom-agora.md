@@ -76,9 +76,9 @@ or moved lesson answers `join_closed` too.
 | Name and role of each person | in the signed token | `people`, by the uid Agora vouches for |
 | Mic, camera, chosen devices, speaking | SDK | SDK (camera 480p, dual stream, low-stream fallback) |
 | Screen share, board as video | second track | a second client on `screen_uid`; only `screen` gives its token |
-| Allow / stop someone's screen | UpdateParticipant | `share_allowed` on the seat; a stop gives the seat a new `screen_uid` and bans the old ones (`retired_screens`) for the token's life |
+| Allow / stop someone's screen | UpdateParticipant | `share_allowed` on the seat; a stop gives the seat a new `screen_uid` and bans the old one for the token's life; one Agora did not take stays in `retired_screens`, and the next stop or a removal bans it |
 | Mute someone | server mute | the API checks the right, the muter's client tells the target over data; the target checks the sender's role with `canMute` |
-| Remove someone | revoke + remove | ban the uid and every screen uid (`kicking-rule`) of each seat they took within a token's life, left or not; no new token |
+| Remove someone | revoke + remove | no new token for any seat they took within a token's life, left or not; then a ban (`kicking-rule`) of the uid and screen uid of each |
 | End for everyone, longest duration | DeleteRoom | ban the channel for 10 s, so the lesson can be opened again; everyone's screen closes. Who comes in later with an old token closes it again and is not marked inside |
 | Who is inside, attendance, rings | webhooks | notifications 103/104/107/108/102 → the same events |
 | Open rooms (the longest duration) | ListRooms | seats and stays of the last day, each checked with Agora; a room is as old as its unbroken occupation (20 s of nobody ends it) |
@@ -127,6 +127,11 @@ Tables (service role only, RLS on): `agora_seats` (`uid` key, `screen_uid`, `roo
 `left_at`). `agora_usage()` gives the month's minutes and «unheard». `joined_at` is Agora's own join
 notification: it counts the people inside before they leave, and tells a seat that never connected.
 A shared screen counts once it ends.
+
+Agora takes 10 REST calls a second from the whole account, so bans go out 4 at a time, twice a
+second, and one that is refused or gets no answer is asked again after a second. A removal bans the
+seats that are inside first: only they are waited for, and only they make it fail (502). The seats
+the person had left follow, and a failure there is logged.
 
 Agora times its notifications in whole seconds and sends them in any order. `agora_event()` orders
 those of one seat by their `clientSeq`: a leave and a join of the same second are stored a

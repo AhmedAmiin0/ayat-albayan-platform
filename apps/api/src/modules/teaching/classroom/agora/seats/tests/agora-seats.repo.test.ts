@@ -67,14 +67,19 @@ describe('AgoraSeatsRepo', () => {
     expect(used().map(([method]) => method)).toContain('limit');
   });
 
-  it('remove stamps the time once', async () => {
-    const { repo, used } = setup({});
-    await repo.remove(LESSON_ROOM, IDENTITY);
-    expect(used()).toEqual([
+  it('remove stamps the time once, then reads every one of those seats', async () => {
+    const both = [seat(), seat({ uid: 1002, screen_uid: 2002, identity: 'guest-2' })];
+    const { repo, used } = setup({}, { data: both });
+    expect(await repo.remove(LESSON_ROOM, [IDENTITY, 'guest-2'])).toEqual(both);
+    expect(used().slice(0, 4)).toEqual([
       ['update', { removed_at: expect.any(String) }],
       ['eq', 'room', LESSON_ROOM],
-      ['eq', 'identity', IDENTITY],
+      ['in', 'identity', [IDENTITY, 'guest-2']],
       ['is', 'removed_at', null],
+    ]);
+    expect(used().slice(5)).toEqual([
+      ['eq', 'room', LESSON_ROOM],
+      ['in', 'identity', [IDENTITY, 'guest-2']],
     ]);
   });
 });

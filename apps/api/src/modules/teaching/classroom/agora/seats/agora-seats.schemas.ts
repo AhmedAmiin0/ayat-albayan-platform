@@ -5,7 +5,7 @@ import { z } from 'zod';
 export const seatSchema = agoraPersonSchema.extend({
   room: z.string(),
   removed_at: z.string().nullable(),
-  /** The screen numbers a stop took from it; their tokens may still be good. */
+  /** The screen numbers a stop took from it that Agora has yet to put out. */
   retired_screens: z.array(z.int()),
 });
 

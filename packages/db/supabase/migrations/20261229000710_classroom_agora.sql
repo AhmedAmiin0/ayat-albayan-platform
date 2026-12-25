@@ -64,8 +64,9 @@ on conflict (key) do nothing;
 -- in their first lesson would look unheard, nobody would count before leaving, and a seat whose
 -- browser never connected could not be told from a person inside. It costs one update by primary
 -- key per join.
--- retired_screens: the screen numbers it had before a stop. Their tokens still hold for hours, so a
--- removal bans them too. event_seq, event_at: see agora_event.
+-- retired_screens: the screen numbers a stop took from it that Agora has yet to put out. Their tokens
+-- hold for hours, so the next stop or a removal asks for them again. event_seq, event_at: see
+-- agora_event.
 create table if not exists public.agora_seats (
   uid bigint primary key check (uid between 1 and 2147483647),
   screen_uid bigint not null unique check (screen_uid between 1 and 2147483647),

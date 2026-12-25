@@ -2,19 +2,24 @@ import { describe, expect, it } from 'vitest';
 import { AgoraError } from '@/modules/teaching/classroom/agora';
 import { LESSON_ROOM, NOW, seat } from '@/modules/teaching/classroom/agora/agora.fakes';
 import { agoraControl } from '@/modules/teaching/classroom/engines/room-control.fakes';
+import type { RoomControl } from '@/modules/teaching/classroom/engines/room-control.port';
 
 const FOUR_HOURS = 4 * 60 * 60;
 const who = { room: LESSON_ROOM, identity: seat().identity };
+const person = { room: LESSON_ROOM, inside: [who.identity], left: [] };
 const missing = { status: 404, response: { code: 'participant_not_found' } };
 const refused = { status: 502, response: { code: 'livekit_error' } };
 const removed = seat({ removed_at: NOW.toISOString() });
 
 describe('AgoraRoomControl: one person', () => {
-  it.each(['remove', 'revokeAndRemove'] as const)(
+  it.each([
+    ['remove', (c: RoomControl) => c.remove(who)],
+    ['revokeAndRemove', (c: RoomControl) => c.revokeAndRemove(person)],
+  ] as const)(
     '%s: the seat is dead first, then both of its numbers are out for the life of a token',
-    async (act) => {
+    async (_name, act) => {
       const t = agoraControl({ seats: [seat()] });
-      await t.control[act](who);
+      await act(t.control);
       expect(t.steps).toEqual([
         ['removed', LESSON_ROOM, who.identity],
         ['banned', LESSON_ROOM, [1001, 2001], FOUR_HOURS],
@@ -32,7 +37,7 @@ describe('AgoraRoomControl: one person', () => {
   it('someone who never took a seat is already gone', async () => {
     const t = agoraControl({ seats: [] });
     await expect(t.control.remove(who)).resolves.toBeUndefined();
-    expect(t.steps).toEqual([]);
+    expect(t.steps).toEqual([['removed', LESSON_ROOM, who.identity]]);
   });
 
   it('a removal that Agora refuses is 502, and the seat stays dead', async () => {
@@ -56,27 +61,6 @@ describe('AgoraRoomControl: one person', () => {
     const share = control.setScreenShare({ ...who, role: 'guest', allow: false });
     await expect(share).rejects.toMatchObject(missing);
     expect(steps).toEqual([]);
-  });
-
-  it('a share right is written on the seat', async () => {
-    const t = agoraControl({ seats: [seat()] });
-    await t.control.setScreenShare({ ...who, role: 'guest', allow: true });
-    expect(t.steps).toEqual([['share', 1001, true]]);
-  });
-
-  it('taking it back also puts the screen out, for the life of the token it holds', async () => {
-    const t = agoraControl({ seats: [seat({ share_allowed: true })] });
-    await t.control.setScreenShare({ ...who, role: 'guest', allow: false });
-    expect(t.steps).toEqual([
-      ['share', 1001, false],
-      ['banned', LESSON_ROOM, [2001], FOUR_HOURS],
-    ]);
-  });
-
-  it('taking it back again also bans the one whose ban Agora refused the first time', async () => {
-    const t = agoraControl({ seats: [seat({ screen_uid: 2002, retired_screens: [2001] })] });
-    await t.control.setScreenShare({ ...who, role: 'guest', allow: false });
-    expect(t.steps).toContainEqual(['banned', LESSON_ROOM, [2002, 2001], FOUR_HOURS]);
   });
 });
 
