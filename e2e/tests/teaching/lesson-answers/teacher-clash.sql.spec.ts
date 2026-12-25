@@ -4,6 +4,7 @@ import {
   lessonRow,
   lessonStatuses,
   moment,
+  ruleRow,
   teacherRow,
 } from '../../../support/teaching/lesson-rows';
 import { outcome } from '../../../support/teaching/teacher-clash';
@@ -42,6 +43,15 @@ async function busy(tx: Tx, status = 'scheduled') {
 }
 
 const SAME = { from: '10 days', to: '10 days 45 minutes' };
+
+/** A teacher with an active weekly rule for the hour of SAME, and the writer of its lessons. */
+async function weekly(tx: Tx) {
+  const teacher = await teacherRow(tx);
+  const rule = await ruleRow(tx, { teacher, weeklyAt: await moment(tx, SAME.from) });
+  const write = async (day: string, status = 'scheduled') =>
+    lessonRow(tx, { teacher, rule, at: await moment(tx, day), status });
+  return { teacher, write };
+}
 
 test.describe('raise_teacher_clash', () => {
   test.beforeEach(() =>
@@ -112,6 +122,29 @@ test.describe('raise_teacher_clash', () => {
       expect(await ask(tx, free, { teacher, ...SAME })).toBe(CLASH);
       expect(await ask(tx, free, { teacher, ...SAME, reason: 'بموافقة الإدارة' })).toBe('ok');
       expect(await ask(tx)).toBe('ok');
+    });
+  });
+
+  // Today's behaviour: a rule is never asked, only the lessons written for it hold its hours.
+  test('a weekly rule without a written lesson holds no hour', async () => {
+    await rolledBack(async (tx) => {
+      const { teacher, write } = await weekly(tx);
+      expect(await ask(tx, { teacher, ...SAME })).toBe('ok');
+      await write(SAME.from);
+      expect(await ask(tx, { teacher, ...SAME })).toBe(CLASH);
+    });
+  });
+
+  test('the week whose only lesson is cancelled is free, the week before it is not', async () => {
+    await rolledBack(async (tx) => {
+      for (const status of ['cancelled_by_teacher', 'cancelled_by_admin']) {
+        const { teacher, write } = await weekly(tx);
+        for (const day of ['3 days', '17 days']) await write(day);
+        await write(SAME.from, status);
+        expect(await ask(tx, { teacher, ...SAME }), status).toBe('ok');
+        const before = { teacher, from: '3 days', to: '3 days 45 minutes' };
+        expect(await ask(tx, before), status).toBe(CLASH);
+      }
     });
   });
 });
