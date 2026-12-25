@@ -1,4 +1,4 @@
-// Last step of claude-code-review.yml: a run that reviewed nothing must not be green.
+// Last step of the review workflow: a run that reviewed nothing must not be green.
 // Usage: node tools/scripts/automerge/review-gate/cli.ts <dir>
 // <dir> holds issues.json and pulls.json, the PR's comments as the job gathered them with gh;
 // EXECUTION_FILE, STARTED and REVIEWER come from the environment. Prints one error per reason.

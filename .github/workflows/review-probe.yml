@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: review-probe-gate-${{ github.event.pull_request.number }}
+  group: review-probe-start-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -32,32 +32,15 @@ jobs:
         working-directory: tools/scripts
       - run: pnpm --filter @ab/scripts typecheck
         if: always()
-  read-only:
+  not-started:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        settings: [new, old]
-    env:
-      OLD: /code-review:code-review --comment ${{ github.repository }}/pull/1671
-      NEW: |
-        /code-review:code-review --comment ${{ github.repository }}/pull/1671
-
-        Step 1 is already done: this pull request is open, is not a draft and needs a review of its
-        current head commit. Do not stop for a small or trivial change, or for an earlier comment.
-        Always run the review agents of step 4, whatever the size of the change, and wait for all of
-        them: your own reading of the diff does not replace them. Read the changes with `gh pr diff`.
-        End with at least one new comment on the pull request: an inline comment for each new issue,
-        or, when there is none, one `gh pr comment` that starts with "## Code review". Do not post
-        again an issue that an earlier inline comment already reports.
-        The next step of this job reads the log of this run. It fails the check unless the diff was
-        read, the review agents reported back and the new comment is on the pull request.
     permissions:
       contents: read
       pull-requests: read
       issues: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -73,41 +56,26 @@ jobs:
         env:
           # The action stops at the run's first result. Reviewers work in the background by default, so
           # that result came before any of them reported, and the job ended green with nothing reviewed.
-          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: ${{ matrix.settings == 'new' && '1' || '' }}
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
-          github_token: ${{ github.token }}
-          display_report: false
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
           plugins: 'code-review@claude-code-plugins'
           # The command's own step 1 stops at a PR it calls trivial or has commented on before.
-          prompt: ${{ matrix.settings == 'new' && env.NEW || env.OLD }}
+          prompt: |
+            /code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
+
+            Step 1 is already done: this pull request is open, is not a draft and needs a review of its
+            current head commit. Do not stop for a small or trivial change, or for an earlier comment.
+            Always run the review agents of step 4, whatever the size of the change, and wait for all of
+            them: your own reading of the diff does not replace them. Read the changes with `gh pr diff`.
+            End with at least one new comment on the pull request: an inline comment for each new issue,
+            or, when there is none, one `gh pr comment` that starts with "## Code review". Do not post
+            again an issue that an earlier inline comment already reports.
+            The next step of this job reads the log of this run. It fails the check unless the diff was
+            read, the review agents reported back and the new comment is on the pull request.
           claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
 
-      - name: Shape of the run
-        if: always()
-        run: |
-          node - "$RUNNER_TEMP/claude-execution-output.json" <<'JS'
-          const list = (v) => (Array.isArray(v) ? v : []);
-          const size = (v) => String(v ?? '').length;
-          const context = (u) => u && u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
-          const block = (b) => b.type === 'tool_use'
-            ? { tool: b.name, report: b.name === 'SubagentHandback' ? size(JSON.stringify(b.input)) : undefined, background: b.input?.run_in_background, model: b.input?.model, agent: b.input?.subagent_type,
-                gh: b.input?.command?.match(/gh (?:pr|api|issue)(?: (?:view|diff|comment|list))?|git (?:diff|show|log)/g) }
-            : { [b.type]: size(b.text ?? b.thinking) };
-          const shape = {
-            assistant: (m) => ({ ctx: context(m.message?.usage), content: list(m.message?.content).map(block) }),
-            user: (m) => ({ agent_status: m.tool_use_result?.status,
-              results: list(m.message?.content).map((b) => `${b.is_error ? 'error' : b.type} ${JSON.stringify(b.content ?? '').length}`) }),
-            system: (m) => ({ subtype: m.subtype, status: m.status, task_type: m.task_type,
-              live: list(m.tasks ?? m.background_tasks).length }),
-            result: (m) => ({ subtype: m.subtype, turns: m.num_turns, reason: m.terminal_reason, origin: m.origin?.kind,
-              live: list(m.background_tasks).length, ms: m.duration_ms, usd: m.total_cost_usd, chars: size(m.result),
-              denied: list(m.permission_denials).map((d) => d.tool_name) }),
-          };
-          for (const m of JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8')))
-            console.log(JSON.stringify({ t: m.type, sub: m.parent_tool_use_id ? true : undefined, ...shape[m.type]?.(m) }));
-          JS
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -118,10 +86,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: 1671
+          PR: ${{ github.event.pull_request.number }}
           EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
           STARTED: ${{ steps.start.outputs.at }}
-          REVIEWER: github-actions[bot]
+          REVIEWER: claude[bot]
         run: |
           d="$RUNNER_TEMP/review-gate" && mkdir -p "$d"
           for kind in issues pulls; do
