@@ -1,9 +1,11 @@
+import { withClosedDays } from './calendar-day';
 import { isFileStamp } from './file-stamp';
 import { isShort, plainRun } from './plain-text';
 import {
   isCounted,
   isDays,
   isDaysAndCount,
+  isHomework,
   isHours,
   isMarksOrVerses,
   isOneRange,
@@ -17,7 +19,18 @@ import { outlineOf } from './run-outline';
 // none starts with 0), so a phone passes as one only when it is cut into round groups.
 
 const ROUND_PRICES = /^[1-9]\d{0,2}0(?:[\s\-/\p{Sc}]{1,3}[1-9]\d{0,2}0)+$/u;
+/** Omani and Kuwaiti numbers are written in two fours, and one in a hundred ends both in a 0. */
+const UNEVEN_FOURS = /^(?=\d{4}[^\d\p{Sc}]+\d{4}$)(?!\d\d[05]0\D+\d\d[05]0$)/u;
+const isPrices = (text: string): boolean => ROUND_PRICES.test(text) && !UNEVEN_FOURS.test(text);
 const AMOUNT = /^[1-9]\d{0,5}\.\d{2}$/u;
+const PRODUCT = /^(?<times>\d{1,4})\s?×\s?(?<each>\d{1,4})\s?=\s?(?<sum>\d{1,6})$/u;
+const isProduct = (text: string): boolean => {
+  const { times, each, sum } = PRODUCT.exec(text)?.groups ?? {};
+  return Number(times) * Number(each) === Number(sum);
+};
+/** Behind a month in words: «2026 10.30», «2026 10.30 - 11.30». */
+const HOUR = String.raw`(?:[01]?\d|2[0-4])\.[0-5]\d`;
+const YEAR_AND_HOUR = new RegExp(String.raw`^20[2-4]\d\s${HOUR}(?:\s?-\s?${HOUR})?$`, 'u');
 
 type Rule = (text: string, shape: string) => boolean;
 
@@ -26,18 +39,20 @@ const LISTS: readonly Rule[] = [
   (_text, shape) => isMarksOrVerses(shape) || isHours(shape),
   isTouching,
   isCounted,
+  isHomework,
 ];
 const HARMLESS: readonly Rule[] = [
   isDaysAndCount,
   ...LISTS,
   isFileStamp,
-  (text) => ROUND_PRICES.test(text) || AMOUNT.test(text),
+  (text) => isPrices(text) || AMOUNT.test(text),
+  (text) => isProduct(text) || YEAR_AND_HOUR.test(text),
 ];
 
 const DAYS: readonly Rule[] = [isDays];
 
 const reads = (run: string, rules: readonly Rule[]): boolean => {
-  const text = plainRun(run);
+  const text = withClosedDays(plainRun(run));
   const shape = outlineOf(text);
   return rules.some((rule) => rule(text, shape));
 };

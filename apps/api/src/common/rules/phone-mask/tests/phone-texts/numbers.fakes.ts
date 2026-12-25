@@ -3,8 +3,9 @@ import type { Rand } from './seeded.types';
 
 // Invented numbers, cut in every way the rule must catch. The same seed gives the same texts.
 
-const SEPARATORS = [
-  ...[' ', '\u00A0', '\t', '\n', '.', '_', '-', '/', '(', ')', '+'],
+const BLANKS = [' ', ' ', '\u00A0', '\t', '\n'];
+const SIGNS = [
+  ...['.', '_', '-', '/', '(', ')', '+'],
   ...['\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015', '\u2212'],
   ...['|', '~', '=', "'", '\u2019', '\\', '\u2043', '\uFE63', '\uFF0D', '\u0640', '\u2800'],
   ...[';', '#', '"', '\u2026', '&', '!', '?', '\u061F', '\u2192', '[', ']', '\uFF0F', '\u2764'],
@@ -16,15 +17,13 @@ const INVISIBLE = [
 ];
 
 const mark = (rand: Rand): string => pick(rand, INVISIBLE);
-const separators = (rand: Rand): string =>
-  many(between(rand, 0, 3), () => pick(rand, SEPARATORS) + mark(rand));
-const spacedSign = (rand: Rand): string =>
-  [' ', pick(rand, ['-', '.', '\u2013', '|']), ' ']
-    .map((sign) => many(sign === ' ' ? between(rand, 1, 3) : 1, () => sign + mark(rand)))
-    .join('');
-/** Between two digits: often nothing, else up to three separators, or a sign among blanks. */
-const gap = (rand: Rand): string =>
-  rand() < 0.6 ? '' : mark(rand) + (rand() < 0.1 ? spacedSign : separators)(rand);
+const oneOf = (rand: Rand, from: readonly string[]): string => pick(rand, from) + mark(rand);
+const blanks = (rand: Rand): string => many(between(rand, 0, 3), () => oneOf(rand, BLANKS));
+/** Between two digits: often nothing, else up to six signs with up to three blanks around each. */
+const gap = (rand: Rand): string => {
+  const signs = many(between(rand, 0, 6), () => oneOf(rand, SIGNS) + blanks(rand));
+  return rand() < 0.6 ? '' : mark(rand) + blanks(rand) + signs;
+};
 
 const PREFIXES = ['', '+', '00', '0', '(0', '(+', '20', '+20', '966', '+966', '1'];
 const WORDS = ['', 'رقمي', 'رقمي: ', 'call', 'اتصل على ', 'phone=', '\u200F', '• ', '*', 'ـ'];

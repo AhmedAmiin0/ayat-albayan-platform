@@ -75,6 +75,14 @@ describe('a day beside a short number: how a lesson is agreed on', () => {
   });
 });
 
+describe('an hour behind a day whose month is a word', () => {
+  it('stays with the year before it', () => {
+    stays(['الأربعاء 16 ديسمبر 2026 10.30 ص', '16 ديسمبر 2026 10.30 - 11.30', '٢٠٢٦ ١٠.٣٠']);
+    for (const cut of ['2010 10.30', '2026 10.75', '2026 25.30', '2026 10.30 11.30', '2026 1030'])
+      expect(maskPhones(cut)).toBe('•••');
+  });
+});
+
 describe('the day in a file name a phone or WhatsApp gives by itself', () => {
   it('stays, with its time and its copy number', () => {
     stays(['IMG-20261216-WA0012.jpg', '20261216_103045.jpg', 'lesson-2026-12-16-1.pdf']);
@@ -90,6 +98,21 @@ describe('the day in a file name a phone or WhatsApp gives by itself', () => {
 
   it('stays with a copy number of two digits, and with words behind its ending', () => {
     stays(['20261216_103045_12.jpg', '14.05.22 (12).jpeg', 'Recording_20261216.m4a من أم سارة']);
+  });
+
+  it('stays in the name of a file saved on a computer, of a second copy, and with underscores', () => {
+    stays(['WhatsApp Image 2026-12-16 at 10.30.45_1a2b3c4d.jpg', 'at 10.30.45_a1234567.jpeg']);
+    stays([
+      'IMG_20261216_103045(1).jpg',
+      'IMG_20261216_103045 (12).jpg',
+      '20261216_103045123(2).jpg',
+    ]);
+    stays(['واجب_16_12_2026.pdf', 'lesson_2026_12_16.pdf', 'واجب_16_12_2026_2.pdf']);
+    expect(maskPhones('at 10.30.45_12345678.jpg')).toBe('at •••.jpg');
+    expect(maskPhones('at 10.75.45_1a2b3c4d.jpg')).toBe('at •••.jpg');
+    expect(maskPhones('at 10.30.45_1a2b3c4d5.jpg')).toBe('at •••a2b3c4d5.jpg');
+    expect(maskPhones('91_23_4567.pdf')).toBe('•••.pdf');
+    expect(maskPhones('IMG_20261216_103045(123).jpg')).toBe('IMG_•••.jpg');
   });
 
   it('a number beside such a name is masked with it', () => {

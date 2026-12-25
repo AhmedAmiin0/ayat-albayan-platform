@@ -90,6 +90,11 @@ describe('known gaps of the rule', () => {
     stays(['0100    123    4567']);
   });
 
+  it('more than six signs end a number too', () => {
+    stays(['0100.......123.......4567', '9912 ------- 3456']);
+    hidden(['0100......123......4567', '9912 ------ 3456']);
+  });
+
   it('a text cut inside a number keeps up to six digits of it', () => {
     stays(['050123', '+20 100 1']);
   });
@@ -97,6 +102,11 @@ describe('known gaps of the rule', () => {
   it('some harmless lists are hidden: pages, two years, a verse range after a slash', () => {
     hidden(['12 15 18 21', '2025-2026', '2/255-286', '582-604 610']);
     hidden(['95 90 85 70', '582-604\n1-20', '50-123 / 45-67', '2/255 36/12', '2025/2026']);
+  });
+
+  it('some lines of a homework are hidden: nothing beside the range tells it from a number', () => {
+    hidden(['30 (582-604)', '582-604 1-20 10/10', '27-12 142-150', '27/12 25-45', '10- 582-584']);
+    hidden(['2 (582-604)', '582 27/12', '1230 1540', '100 + 200 = 300', '16 / 12 / 26 5']);
   });
 
   it('a count or an hour is hidden where it might be the end of a number', () => {

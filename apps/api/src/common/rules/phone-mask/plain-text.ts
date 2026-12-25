@@ -21,10 +21,14 @@ const FEWEST_DIGITS = 7;
 export const isShort = (run: string): boolean => digitCount(run) < FEWEST_DIGITS;
 
 const DASHES = /[\u2010-\u2015\u2043\u2212\uFE63\uFF0D\u0640]/gu;
-/** A run in one way of writing: latin digits, points and dashes, no mark, no bracket around it. */
+/**
+ * A run in one way of writing: latin digits, points and dashes, no mark, no bracket around it. From
+ * right to left a backslash looks like a slash, so days are typed with it.
+ */
 export const plainRun = (run: string): string =>
   latinDigits(withoutMarks(run))
     .replace(DASHES, '-')
+    .replace(/\\/gu, '/')
     .replace(/\u066B/gu, '.')
     .replace(/\u066A/gu, '%')
     .replace(/^\(|\)$/gu, '')

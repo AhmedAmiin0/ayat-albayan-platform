@@ -81,6 +81,23 @@ describe('a number cut by a new line or a bracket, with a word behind it', () =>
   );
 });
 
+describe('a number with more than three signs in one gap', () => {
+  it.each([
+    ...['(07911) - 123456', '(01632) - 960123', '(9912) - 3456', '(050) - (123) - (4567)'],
+    ...['(+966) - (50) - (123) - (4567)', '07911 - (123456)', '(07911) / 123456', '(9912) -\n3456'],
+    ...[
+      '0501....234567',
+      '050----123----4567',
+      '9912 _ _ 3456',
+      '9912 ----> 3456',
+      '9912 - - - 3456',
+    ],
+    ...['9912 🇴🇲🇴🇲 3456', '0501 👨‍👩‍👧‍👦 234567', '9912\u200F \u200F-\u200F-\u200F-\u200F-\u200F 3456'],
+  ])('%s is hidden whole', (number) => {
+    expect(maskPhones(`رقمي ${number} الآن`)).toBe('رقمي ••• الآن');
+  });
+});
+
 describe('the signs that cut a number', () => {
   const LEFT_OUT = [',', '\u060C', '\u066C', '*', ':', '\u00B7'];
   const every = Array.from({ length: 0x1_fb_00 }, (_, code) => String.fromCodePoint(code)).filter(

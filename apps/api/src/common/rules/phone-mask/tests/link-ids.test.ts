@@ -51,6 +51,27 @@ describe('the long id of a link that is no phone', () => {
       'https://site.example/1234/20261216/5678',
       'https://docs.google.com/d/1234?gid=1234567890#5678',
     ],
+    ...[
+      'https://us06web.zoom.us/j/9371234567?pwd=aBcDeF123.1&omn=83012345678',
+      'https://zoom.us/j/81234567890?omn=83012345678&pwd=aBcDeF123.1#success',
+    ],
+    ...[
+      'https://apps.apple.com/app/id1118663303',
+      'https://apps.apple.com/eg/app/quran/id1118663303?l=ar',
+      'https://itunes.apple.com/app/id1118663303',
+    ],
+    ...[
+      'https://wordwall.net/resource/12345678',
+      'https://wordwall.net/ar/resource/12345678/quran',
+      'https://www.liveworksheets.com/w/ar/quran/12345678',
+    ],
+    ...[
+      'https://www.google.com/maps/search/?api=1&query=24.7135517%2C46.6752957',
+      'https://www.google.com/maps/search/24.7135517,+46.6752957?entry=tts',
+      'https://maps.google.com/maps?q=loc:24.7135517,46.6752957',
+      'https://maps.google.com/maps?q=24.7135517,%2046.6752957&z=17',
+    ],
+    ...['https://t.me/c/1234567890/123'],
     ...['https://archive.org/details/20161216-quran', 'https://soundcloud.com/x/tajweed-20201216'],
   ])('%s stays whole', (url) => {
     expect(maskBody(`شاهد ${url} الآن`)).toBe(`شاهد ${url} الآن`);
@@ -93,6 +114,20 @@ describe('the long id of a link that is no phone', () => {
       'https://site.example/?ftid=0x1458123456789abc:0x79df12345678e84b',
       'https://site.example/maps/@30.0444196,31.2357116,15z',
       'https://www.google.com/maps/30.0444196',
+      'https://zoom.us/j/81234567890?omn=201001234567',
+      'https://zoom.us/j/81234567890?tel=83012345678',
+      'https://site.example/j/1?omn=83012345678',
+      'https://apps.apple.com/app/1118663303',
+      'https://site.example/app/id1118663303',
+      'https://wordwall.net/resource/201001234567',
+      'https://site.example/resource/12345678',
+      'https://www.liveworksheets.com/12345678',
+      'https://site.example/w/ar/quran/12345678',
+      'https://www.google.com/maps/search/?query=loc:201001234567',
+      'https://site.example/?q=loc:24.7135517,46.6752957',
+      'https://t.me/c/1234567890',
+      'https://t.me/c/201001234567/123',
+      'https://t.me/+1234567890/123',
       'https://site.example/20161316-quran',
       'https://site.example/20161216-12',
     ])

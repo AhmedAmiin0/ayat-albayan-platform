@@ -1,5 +1,5 @@
 import { isShort } from './plain-text';
-import { rangesOf, withoutDays } from './run-outline';
+import { homeworkOutline, rangesOf, withoutDays } from './run-outline';
 
 // The lists a harmless run can be, read from its outline (run-outline.ts): letters for its pieces
 // and the signs between them. Every pattern reads a piece in one way only, or a long text that
@@ -8,8 +8,8 @@ import { rangesOf, withoutDays } from './run-outline';
 /** A piece that can be read as one of these letters. */
 const as = (letters: string): string => `(?=[a-z]*[${letters}])[a-z]+`;
 const SIGNS = '[^A-Za-z]+';
-/** Signs with a blank, a new line or a bracket among them. */
-const LOOSE = String.raw`[^A-Za-z]*[\s(][^A-Za-z]*`;
+/** Signs with a blank, a new line or a bracket among them: looked for ahead, as « - » has two. */
+const LOOSE = String.raw`(?=[^A-Za-z]*[\s(])[^A-Za-z]+`;
 /** Its number in a list: «2- ». */
 const NUMBERED = String.raw`(?:${as('o')}[-.)]\s{1,2})?`;
 const listOf = (letters: string, more = '*'): string =>
@@ -17,11 +17,13 @@ const listOf = (letters: string, more = '*'): string =>
 const only = (...shape: readonly string[]): RegExp => new RegExp(`^(?:${shape.join('|')})$`, 'u');
 
 /**
- * A full day is sure enough to stand beside anything harmless, or behind a bare hour; but a pair
- * with a slash that is no day, 16/13, is a wrong day there and no verse, so of the long ranges only
- * one with a dash does (w alone), as 17-30 does (t).
+ * A full day is sure enough to stand beside anything harmless, or behind the bare number of an hour
+ * or a lesson, «8 (27/12/2026)»; but a pair with a slash that is no day, 16/13, is a wrong day
+ * there and no verse, so of the long ranges only one with a dash does (w alone), as 17-30 does (t).
  */
-const BESIDE = String.raw`(?:${as('l')}[-.)]?\s{1,2})?(?:${as('dysmckrg')}|w?t|w)`;
+const BEFORE_DAY = `${as('l')}${LOOSE}(?=[a-z]*[dy])`;
+const BEFORE_REST = String.raw`${as('l')}[-.)]?\s{1,2}(?![a-z]*[dy])`;
+const BESIDE = `(?:${BEFORE_DAY}|${BEFORE_REST})?(?:${as('dysmckrg')}|w?t|w)`;
 const DAYS = `${BESIDE}(?:${SIGNS}${BESIDE})*`;
 /** Behind a blank two hours or a count; behind one sign only the copy number of a file. */
 const COUNT = String.raw`${LOOSE}(?:${as('h')}[\s-]{1,3}${as('i')}|${as('n')})|[-_]${as('l')}`;
@@ -51,8 +53,13 @@ const BRACKETS = String.raw`\)\s?\(`;
 const LISTS = only(listOf('k'), listOf('ru', '+'), `${as('v')}(?:${BRACKETS}${as('v')})+`);
 export const isMarksOrVerses = (shape: string): boolean => LISTS.test(shape);
 
-/** Hours, or days without a full year and the hours behind them; a bare hour needs its word. */
-const HOURS = only(listOf('c'), `${listOf('sm')}(?:${LOOSE}${listOf('c')})?`);
+/**
+ * Hours, or days without a full year and the hours behind them; a bare hour needs its word. As
+ * 10.30 is a day too, the hours begin behind the last piece that is none.
+ */
+const NO_HOUR = `(?![a-z]*c)${as('sm')}`;
+const DAYS_AND_HOURS = `(?:${NUMBERED}${as('sm')}${SIGNS})*${NUMBERED}${NO_HOUR}${LOOSE}`;
+const HOURS = only(listOf('c'), listOf('sm'), `${DAYS_AND_HOURS}${listOf('c')}`);
 export const isHours = (shape: string): boolean => HOURS.test(shape);
 
 const ONE_RANGE = only(as('w'));
@@ -71,17 +78,45 @@ export const isTouching = (text: string, shape: string): boolean => {
   return touches.length > 0 && touches.every(Boolean);
 };
 
-type Step = (last: number, next: number) => boolean;
-/** On by one, and from twelve to one as hours go. */
-const up: Step = (last, next) => next === last + 1 || (last === 12 && next === 1);
-const down: Step = (last, next) => next === last - 1;
+/** The number of its line, «1- », and how often it is read, «×5». */
+const LINE = String.raw`(?:o\s?[-.)]\s{1,2})?`;
+const TIMES = String.raw`(?:\s?×\s?[ol])?`;
+const PART = `${LINE}(?:[rq]${TIMES}|[km])`;
+const MARKED_PAGE = `[olb]${LOOSE}k`;
+/** The sign of TIMES is no gap, or «×5. » would be read in two ways. */
+const NEXT = `(?!\\s?×)${LOOSE}`;
+const HOMEWORK = only(`${PART}(?:${NEXT}${PART})*`, `${MARKED_PAGE}(?:${LOOSE}${MARKED_PAGE})*`);
+/** A range alone, two side by side, or pairs of digits all the way: 10/12 34-56. */
+const CUT = /^[rq]$|[rq][^A-Za-z]+[rq]|m[^A-Za-z]+q|q[^A-Za-z]+m/u;
+/**
+ * A range stays beside a mark, a day with a slash or the number of its line: a dash in one piece
+ * and a slash in the other is no way to cut a number.
+ */
+export const isHomework = (text: string): boolean => {
+  const shape = homeworkOutline(text);
+  return HOMEWORK.test(shape) && !CUT.test(shape);
+};
 
-/** «1 2 3 4 5 6 7» and «30 29 28 27»; single digits that go down are more like a number. */
+/** A way to count, and how a list that counts so is written. */
+interface Way {
+  step: (last: number, next: number) => boolean;
+  written: RegExp;
+}
+const WAYS: readonly Way[] = [
+  /** On by one, and from twelve to one as hours go. */
+  { step: (last, next) => next === last + 1 || (last === 12 && next === 1), written: /^\d/u },
+  /** Down by one; single digits that go down are more like a number. */
+  { step: (last, next) => next === last - 1, written: /^\d\d/u },
+  /** Days of a month or parts of the Quran, from one digit up to 31 at most: 2 5 9 12 16. */
+  { step: (last, next) => next > last, written: /^\d\D.*\D(?:[12]\d|3[01])$/su },
+];
+
+/** «1 2 3 4 5 6 7», «30 29 28 27» and «2 5 9 12 16». */
 export const isCounted = (text: string): boolean => {
-  const written = text.split(/\P{Nd}+/u);
-  const numbers = written.map(Number);
-  const every = (step: Step): boolean =>
-    numbers.slice(1).every((next, i) => step(numbers[i] ?? 0, next));
-  const plain = numbers.length > 2 && written.every((number) => /^[1-9]/u.test(number));
-  return plain && (every(up) || (text.search(/\D/u) > 1 && every(down)));
+  const numbers = text.split(/\P{Nd}+/u);
+  const plain = numbers.length > 2 && numbers.every((number) => /^[1-9]/u.test(number));
+  const counts = ({ step, written }: Way): boolean =>
+    written.test(text) &&
+    numbers.slice(1).every((next, i) => step(Number(numbers[i]), Number(next)));
+  return plain && WAYS.some(counts);
 };

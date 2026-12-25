@@ -5,7 +5,7 @@ import { isSpared, standsAlone } from './spared-runs';
 
 // A teacher never sees a family's phone (docs/72 Part 7 item 6): a family may name a file after a
 // number or type one, so what a teacher reads loses every run of 7 or more digits of any script,
-// after a + or a bracket, cut by up to three signs, with blanks around them or without.
+// after a + or a bracket, cut by up to six signs, with blanks around them or without.
 // One pattern, read left to right, takes the widest run first; then the run is judged as a whole
 // (spared-runs.ts) and cut only where a part is harmless by itself. A clock and WhatsApp's own file
 // names are taken before it, so that a number beside them is judged alone.
@@ -21,16 +21,18 @@ const BULLET = '(?<!•)•(?!•)';
 const LEFT_OUT = ',\\u060C\\u066C*:\\u00B7';
 /** Blanks, signs and marks share nothing: a sign that is two of them makes a long text endless. */
 const SIGN = `(?:(?!${INVISIBLE}|${BLANK})[^\\p{L}${DIGIT}•${LEFT_OUT}]|\\u0640|${BULLET})`;
-const BLANKS = `(?:${BLANK}${MARKS}){1,3}`;
-const SIGNS = `(?:(?:${BLANK}|${SIGN})${MARKS}){0,3}`;
-const GAP = `${MARKS}(?:${BLANKS}(?:${SIGN}${MARKS}){1,3}${BLANKS}|${SIGNS})`;
+/** Four blanks in a row part two columns. */
+const BLANKS = `(?:${BLANK}${MARKS}){0,3}`;
+const GAP = `${MARKS}${BLANKS}(?:${SIGN}${MARKS}${BLANKS}){0,6}`;
 
 const CLOCK = `(?<!${DIGIT})${DIGIT}{1,2}:${DIGIT}{2}(?!${DIGIT})`;
 const WHATSAPP_FILE = `(?<!${DIGIT})${DIGIT}{8}-WA${DIGIT}{4}(?!${DIGIT})`;
+/** Its eight letters and digits hold a letter, or they may be a number of eight digits. */
+const SAVED_FILE = `(?<!\\d)(?:\\d{2}\\.){2}\\d{2}_(?=\\d*[a-f])[\\da-f]{8}(?![\\da-z])`;
 const KEYCAP = '(?:\\uFE0F?\\u20E3)?';
 const RUN = `[+(]{0,2}${DIGIT}(?:${GAP}(?!${CLOCK})${DIGIT}){6,}${KEYCAP}(?:${MARKS}[)%\\u066A])?`;
 
-const RUNS = new RegExp(`${CLOCK}|${WHATSAPP_FILE}|${RUN}`, 'gu');
+const RUNS = new RegExp(`${CLOCK}|${WHATSAPP_FILE}|${SAVED_FILE}|${RUN}`, 'gu');
 
 /** The bracket that closes a hidden one goes with it; one opened before the number stays. */
 const hidden = (run: string): string => {

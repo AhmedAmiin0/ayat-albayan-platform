@@ -79,6 +79,31 @@ const counted: Make = (rand) => {
   return numbers.join(pick(rand, [' ', '-', ' - ', ' / ', '\n']));
 };
 
+/** As days are typed from right to left, or with blanks around their signs. */
+const typedDay: Make = (rand) =>
+  `${between(rand, 1, 28)}/${between(rand, 1, 12)}/${year(rand)}`.replaceAll(
+    '/',
+    pick(rand, ['\\', ' / ', '/ ', ' /', ' - ']),
+  );
+/** Pages or verses with a mark, a day or the number of their line beside them. */
+const pages: Make = (rand) => {
+  const from = between(rand, 100, 560);
+  return `${from}-${from + between(rand, 1, 44)}`;
+};
+const slashDay: Make = (rand) => dayAndMonth(rand, '/');
+const HOMEWORK: readonly Make[] = [
+  (rand) => `${pages(rand)} ${mark(rand)}`,
+  (rand) => `${between(rand, 50, 100)}% ${pages(rand)}`,
+  (rand) => `${slashDay(rand)} ${pages(rand)}`,
+  (rand) => `${slashDay(rand)} ${mark(rand)}`,
+  (rand) => `${pages(rand)} ×${between(rand, 2, 20)}`,
+  (rand) => `${between(rand, 1, 9)}- ${pages(rand)}`,
+];
+const homework: Make = (rand) => {
+  const line = HOMEWORK[Math.floor(rand() * HOMEWORK.length)] ?? pages;
+  return Array.from({ length: between(rand, 1, 4) }, () => line(rand)).join('\n');
+};
+
 const SIGNS = [' ', '\n', ' - ', ' / ', ' → ', ') ('];
 const LISTS: readonly Make[] = [
   (rand) => joined(rand, yearLast, SIGNS),
@@ -89,6 +114,8 @@ const LISTS: readonly Make[] = [
   (rand) => `${yearLast(rand)} ${joined(rand, hour, SIGNS)}`,
   touching,
   counted,
+  typedDay,
+  homework,
 ];
 
 /** Days, hours, marks, ranges or counted numbers in a row, in the digits people use. */

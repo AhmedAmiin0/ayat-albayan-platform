@@ -1,11 +1,15 @@
-import { INVISIBLE, latinDigits } from './plain-text';
+import { INVISIBLE, latinDigits, withoutMarks } from './plain-text';
 import { isListOrPages, isListOrRange, isLongList } from './spared-runs';
 
 // The last digits of a run can count the word behind it and be no part of a number: «582-604», new
 // line, «10 verses». A number can be cut there as well, with any word behind it, so the word
 // decides how sure the count is, and what stands before it has to make up for the rest.
 
-const COUNT = new RegExp(String.raw`[\s!?;(\u061F\u061B\u2026]\s?${INVISIBLE}*\p{Nd}{1,3}$`, 'u');
+/** Not \s, which holds U+FEFF, a mark as well: a row of them would be read again from each one. */
+const COUNT = new RegExp(
+  String.raw`[\p{White_Space}!?;(\u061F\u061B\u2026]\p{White_Space}?${INVISIBLE}*\p{Nd}{1,3}$`,
+  'u',
+);
 
 interface Cut {
   body: string;
@@ -37,7 +41,7 @@ const HOUR = /\D(?:[1-9]|1[0-2])$/u;
 const OF_THE_DAY = word(['م|ص|مساء|صباحا|صباحًا|ظهرا|ظهرًا|عصرا|عصرًا|am|pm']);
 
 /** The number of a line in a list, «2- revision», which stands behind a new line or a bracket. */
-const LINE = new RegExp(String.raw`[^\p{Nd}\p{Zs}]\s?${INVISIBLE}*\p{Nd}$`, 'u');
+const LINE = /[^\p{Nd}\p{Zs}]\s?\p{Nd}$/u;
 const ANY_WORD = /^[\s\-.)\u0640\u2010-\u2015\u2212]{0,3}\p{L}/u;
 
 interface Kind {
@@ -67,7 +71,7 @@ const KINDS: readonly Kind[] = [
   { fits: (_count, behind) => MAYBE_UNIT.test(behind), isUnder: isLongList, endsNumber: false },
 ];
 const kindOf = (count: string, behind: string): Kind | undefined =>
-  KINDS.find(({ fits }) => fits(latinDigits(count), behind));
+  KINDS.find(({ fits }) => fits(latinDigits(withoutMarks(count)), behind));
 
 /** «582-604», new line, «10» before «verses»: harmless with its count. */
 export const isListWithCount = (run: string, behind: string): boolean => {

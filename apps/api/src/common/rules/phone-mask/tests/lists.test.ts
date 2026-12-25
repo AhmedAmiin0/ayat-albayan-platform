@@ -107,6 +107,29 @@ describe('marks and counted lists', () => {
     hidden(['9 10 11 1 2', '10 11 12 2', '10 11 13 1']);
   });
 
+  it('a list that only goes up stays when it begins below ten and ends as a day or a part', () => {
+    stays([
+      'الحلقات أيام 2 - 5 - 9 - 12 - 16',
+      'الأجزاء 1 2 3 29 30',
+      '٥ ١٠ ١٥ ٢٠ ٢٥',
+      '7، 8 9 28 31',
+    ]);
+    hidden(['2 5 9 12 32', '2 9 5 12 16', '02 5 9 12 16', '2 5 5 12 16', '1 3 5 7 9 11 1']);
+    hidden(['10 12 15 28', '1 2 3 4 5 6 9', '5 1015 20 25']);
+  });
+
+  it('a mark out of 15 or 25 stays, and a product that is right', () => {
+    stays(['الدرجات 25/25 23/25 24/25', '15/15 14.5/15 12/15']);
+    stays(['250 × 4 = 1000', '٢٥٠ × ٤ = ١٠٠٠', '12×250=3000']);
+    hidden(['26/25 23/25', '16/15 14/15', '45/45 43/45', '250 × 4 = 1001', '250 × 4 - 1000']);
+  });
+
+  it('two groups of four are prices when both are whole fifties or name a currency', () => {
+    stays(['1500 2000', '7500 9000', '9000-9500', '7250 / 9750', '9420$ 2540$', '9420 $ 2540']);
+    stays(['1000 1250 1590', '250 9420']);
+    hidden(['9420 2540', '7060-2580', '5510 2340', '9500 2540', '9420 2500', '9420 - 2540']);
+  });
+
   it('round prices stay with their currency', () => {
     stays(['1500$ 2000$', '1500 $ 2000 $']);
   });

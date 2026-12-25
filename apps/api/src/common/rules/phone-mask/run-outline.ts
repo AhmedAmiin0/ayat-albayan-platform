@@ -5,7 +5,7 @@ import { isCalendarDay, isDayAndMonth, isShortDay } from './calendar-day';
 
 const PIECE = new RegExp(
   [
-    String.raw`(?<!\d)\d{1,4}(?<sep>[./-])\d{1,2}\k<sep>\d{1,4}(?!\d)`,
+    String.raw`(?<!\d)\d{1,4}(?<sep>[./_-])\d{1,2}\k<sep>\d{1,4}(?!\d)`,
     String.raw`(?<![\d./])\d{1,3}(?:\.\d{1,2})?(?:/\d{1,3}(?![\d./])|\s?%(?!\p{Nd}))`,
     String.raw`(?<![\d-])\d{1,3}-\d{1,3}(?![\d-])`,
     String.raw`(?<![\d./-]|-\s)\d{1,3}\s-\s\d{1,3}(?![\d./-]|\s-)`,
@@ -16,7 +16,7 @@ const PIECE = new RegExp(
 );
 
 const PAIR = /^(?<a>\d{1,2})[./-](?<b>\d{1,2})$/u;
-const MARK = /^(?<got>(?:0|[1-9]\d{0,2})(?:\.\d{1,2})?)(?:\/(?<of>5|[1-6]0|100)|%)$/u;
+const MARK = /^(?<got>(?:0|[1-9]\d{0,2})(?:\.\d{1,2})?)(?:\/(?<of>1?5|25|[1-6]0|100)|%)$/u;
 const RANGE = /^(?<from>[1-9]\d{0,2})[-/](?<to>[1-9]\d{0,2})$/u;
 
 const VERSE = /^(?<surah>[1-9]\d{0,2})\/(?<verse>[1-9]\d{0,2})$/u;
@@ -89,8 +89,9 @@ const READINGS: Readonly<Record<string, (piece: string) => boolean>> = {
 /** Upper case, so that no pattern takes it for a piece or for a sign. */
 const UNKNOWN = 'X';
 
+const writtenOf = (piece: string): string => piece.replace(/\s/gu, '');
 const readingsOf = (piece: string): string => {
-  const written = piece.replace(/\s/gu, '');
+  const written = writtenOf(piece);
   const letters = Object.entries(READINGS).filter(([, fits]) => fits(written));
   return letters.map(([letter]) => letter).join('') || UNKNOWN;
 };
@@ -105,4 +106,26 @@ export const withoutDays = (text: string): string =>
 
 /** The ranges of a run, in order. */
 export const rangesOf = (text: string): Range[] =>
-  [...text.matchAll(PIECE)].map(([piece]) => asRange(piece.replace(/\s/gu, ''))).filter(isRange);
+  [...text.matchAll(PIECE)].map(([piece]) => asRange(writtenOf(piece))).filter(isRange);
+
+const isTaught = (piece: string): boolean => {
+  const range = asRange(piece);
+  return isRange(range) && range.to <= PAGES.to && piece.includes('-');
+};
+/** What a line of homework is made of. A piece is the first of these it can be. */
+const HOMEWORK: readonly (readonly [string, (piece: string) => boolean])[] = [
+  /** A mark or a percent, then a day with a slash and without a full year. */
+  ['k', (piece) => /[/%]/u.test(piece) && isMark(piece)],
+  ['m', (piece) => piece.includes('/') && (isDayOfMonth(piece) || isShortDay(piece))],
+  /** A range of verses or pages, apart from one of two digits each: 34-56 may be half a number. */
+  ['q', (piece) => /^\d\d-\d\d$/u.test(piece) && isTaught(piece)],
+  ['r', isTaught],
+  /** Bare numbers: of one digit, of two, and a page of three. */
+  ['o', (piece) => /^[1-9]$/u.test(piece)],
+  ['l', (piece) => /^[1-9]\d$/u.test(piece)],
+  ['b', (piece) => /^[1-6]\d\d$/u.test(piece) && Number(piece) <= PAGES.to],
+];
+const homeworkOf = (piece: string): string =>
+  HOMEWORK.find(([, fits]) => fits(writtenOf(piece)))?.[0] ?? UNKNOWN;
+/** The run with one letter in place of every piece, as a teacher sets and marks homework. */
+export const homeworkOutline = (text: string): string => text.replace(PIECE, homeworkOf);

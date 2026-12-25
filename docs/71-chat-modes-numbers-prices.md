@@ -76,28 +76,43 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     The answer to a text she has just sent repeats it as she typed it, because installed apps know
     their own send by that text. A correction or an edit of hers that carries `•••` over a text
     with a number is refused (400 `number_hidden`), as the family would read the dots;
-  - what stays and what is hidden: a run of digits is read as a whole, with every sign, blank and
-    new line between them, and only then cut, where a part is harmless by itself. These stay:
+  - what stays and what is hidden: a run of digits is read as a whole, with up to six signs, the
+    blanks around them and new lines between two digits, and only then cut, where a part is
+    harmless by itself. A chat link (wa.me, api.whatsapp.com, t.me/+) that ends inside a number is
+    read together with the text behind it. These stay:
     - days, alone, in a list or a range, with hours, pages, marks or a count beside them:
-      «16/12/2026 18/12/2026», «16-12 - 20-12», «16-12-26 5 م»; hours with a dot, «10.30 - 11.30»,
-      and behind a full day with a dash too, «16/12/2026 17-00»;
-    - marks out of 5, 10 to 60 or 100, and percents: «98.75/100», «100% 95%»;
+      «16/12/2026 18/12/2026», «16-12 - 20-12», «16-12-26 5 م»; also typed as «16\12\2026»,
+      «16 / 12 / 2026» or «16_12_2026», and behind the number of a lesson, «8 (27/12/2026)»; hours
+      with a dot, «10.30 - 11.30», behind a year too, «2026 10.30», and behind a full day with a
+      dash, «16/12/2026 17-00»;
+    - marks out of 5, 15, 25, 100 or whole tens up to 60, and percents: «98.75/100», «100% 95%»;
     - verses, and ranges that touch or are at most ten long: «2/255 3/18», «1-20 21-40»; a counted
-      list, up or down: «30 29 28 27»;
-    - round prices and one amount with two decimals: «100 200 300», «12500.00»;
+      list, up or down, «30 29 28 27», and one that only goes up from below ten to 31 at most,
+      «2 - 5 - 9 - 12 - 16»;
+    - the lines of a homework: a range with a dash that ends at 604 at most, beside a mark or a
+      percent, «582-604 9/10», beside a day with a slash, «27/12: 142-150», behind the number of its
+      line, «1- 582-584», and before «×5»; a day beside its mark, «27/12 95/100»; a page before its
+      mark, «582 10/10»;
+    - round prices, one amount with two decimals, and a product that is right: «100 200 300»,
+      «12500.00», «250 × 4 = 1000»;
     - a count under any of these or under one range when its word is a unit: «78-114», then
       «10 صفحات» on the next line;
-    - the names a phone gives a file, «Recording_20261216.m4a», and the ids of Zoom, Teams, Google
-      Docs and Google Maps links on their own site;
+    - the names a phone, a computer or WhatsApp gives a file, «Recording_20261216.m4a»,
+      «… at 10.30.45_1a2b3c4d.jpg», «IMG_20261216_103045(1).jpg»;
+    - the ids of Zoom, Teams, Google Docs, Google Maps, the App Store, wordwall, liveworksheets and
+      private Telegram channels in links on their own site;
   - known limits, each held by a test in `phone-mask/tests/spared-runs.test.ts`:
     - harmless but hidden: pages in no order («95 90 85 70»), long ranges that do not touch
-      («582-604», then «1-20»), «23 آية» under one range (آية is a name too), «16/12/26 5» without
-      «م» or «ص», two school years («2025-2026»), sums of a million, a day in one piece outside a
-      file name;
+      («582-604», then «1-20»), a range in brackets behind a number («30 (582-604)»), a day with a
+      dash or pages of two digits each beside a day («27-12 142-150», «27/12 25-45»), numbers of
+      lines from 10 («10- 582-584»), «23 آية» under one range (آية is a name too), «16/12/26 5»
+      without «م» or «ص», two school years («2025-2026»), sums («100 + 200 = 300»), two prices of
+      four digits that are not both whole fifties, a sum of a million, a day in one piece outside a
+      file name. Each is also the way somebody cuts a number, so sparing it would show some;
     - a number that passes: one whose cuts write such a list («22.45 10.30», «16-12 20-11»,
-      «98 99 100»), one cut into round groups, one whose last digits stand before a unit («12-34»,
-      then «567 صفحة»), one cut by commas, stars, colons, middle dots or four blanks, and one of up
-      to six digits;
+      «98 99 100»), one cut into round groups (about one Omani number in 3,000, written 4-4), one
+      whose last digits stand before a unit («12-34», then «567 صفحة»), one cut by commas, stars,
+      colons, middle dots, four blanks in a row or seven signs, and one of up to six digits;
   - what is hidden is not searchable either: both message searches read a teacher's rows after the
     mask, and a chat or review filter with a digit in it finds nothing (the reviews list says so);
   - the staff inbox never names the colleague who holds a chat: `assignee` is she or null, `held`
