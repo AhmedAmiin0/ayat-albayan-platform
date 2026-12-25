@@ -1,2 +1,3 @@
 export { AgoraUsage } from './agora-usage';
-export type { AgoraMonth } from './agora-usage.types';
+export { AgoraUsageRepo } from './agora-usage.repo';
+export type { AgoraMonth, AgoraStay } from './agora-usage.types';
