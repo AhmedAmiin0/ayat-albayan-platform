@@ -1,15 +1,16 @@
-import { Cartouche, PageHead, t } from '@ab/web-kit';
+import { QueryState, t } from '@ab/web-kit';
 import { HrOff } from '@/features/people/staff/HrOff';
 import type { StaffFilePageProps } from './StaffFilePage.types';
+import { StaffFileView } from './StaffFileView';
 import { useStaffFilePage } from './use-staff-file-page';
 
-/** /admin/staff/:staffId: one person's file. */
+/** /admin/staff/:staffId: one person's file (board StaffFile, docs/81 §6). */
 export function StaffFilePage(props: StaffFilePageProps) {
-  const { readable, id } = useStaffFilePage(props);
-  if (!readable) return <HrOff />;
+  const { found, file } = useStaffFilePage(props);
+  if (!found) return <HrOff />;
   return (
-    <PageHead data-staff-id={id}>
-      <Cartouche>{t.hr.parts.staff_file.name}</Cartouche>
-    </PageHead>
+    <QueryState query={file} rows={6} errorText={t.hr.file.loadError}>
+      {(person) => <StaffFileView person={person} tab={props.tab} onTab={props.onTab} />}
+    </QueryState>
   );
 }

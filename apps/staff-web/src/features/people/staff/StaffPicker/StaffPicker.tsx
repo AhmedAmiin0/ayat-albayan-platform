@@ -11,6 +11,7 @@ export function StaffPicker(props: StaffPickerProps) {
       <span aria-hidden="true" className="text-xs font-semibold text-ink-2">
         {props.legend}
       </span>
+      {props.hint !== undefined && <p className="text-xs text-ink-2">{props.hint}</p>}
       <ColumnFilterText
         ariaLabel={t.hr.picker.search}
         placeholder={t.hr.picker.search}

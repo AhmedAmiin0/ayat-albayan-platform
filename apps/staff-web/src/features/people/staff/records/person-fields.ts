@@ -1,5 +1,6 @@
 import { WORK_KINDS, type DepartmentRef, type StaffDepartment } from '@ab/shared';
 import { t } from '@ab/web-kit';
+import { z } from 'zod';
 
 const S = t.hr.staff;
 
@@ -25,3 +26,18 @@ export const WORK_OPTIONS = [
 
 /** What was typed, or null for nothing. */
 export const textOf = (typed: string): string | null => typed.trim() || null;
+
+/** Where somebody lives, as the forms and the file name it; null: nobody said yet. */
+const residenceSchema = z.enum(['inside', 'abroad', 'unset']);
+export type Residence = z.infer<typeof residenceSchema>;
+export const RESIDENCE_OPTIONS = residenceSchema.options.map((value) => ({
+  value,
+  label: t.hr.file.residences[value],
+}));
+
+const OF_ANSWER = new Map<boolean | null, Residence>([
+  [true, 'abroad'],
+  [false, 'inside'],
+]);
+export const residenceOf = (livesAbroad: boolean | null): Residence =>
+  OF_ANSWER.get(livesAbroad) ?? 'unset';

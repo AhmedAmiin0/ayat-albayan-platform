@@ -1,0 +1,50 @@
+import { PhoneNumberField, RadioChips, t } from '@ab/web-kit';
+import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
+import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
+import { StaffPicker } from '@/features/people/staff/StaffPicker';
+import type { EditStaffDialogProps } from './EditStaffDialog.types';
+import { useEditStaffDialog } from './use-edit-staff-dialog';
+
+/** Everything of a file but its contract and papers; a name or number of an account stays there. */
+export function EditStaffDialog(props: EditStaffDialogProps) {
+  const v = useEditStaffDialog(props);
+  const { form } = v;
+  return (
+    <StaffFormDialog form={form} title={v.title} messages={v.messages} onClose={props.onClose}>
+      {v.linked ? (
+        <p className="text-sm text-ink-2">{t.hr.file.edit.linked}</p>
+      ) : (
+        <>
+          <form.AppField name="own_name">{(f) => <f.TextField {...v.name} />}</form.AppField>
+          <PhoneNumberField entry={v.entry} {...v.phone} />
+        </>
+      )}
+      <form.AppField name="job_title">
+        {(f) => <f.TextField label={t.hr.newPerson.jobTitle} maxLength={80} />}
+      </form.AppField>
+      <form.AppField name="department_id">
+        {(f) => <SelectField {...v.department} value={f.state.value} onChange={f.handleChange} />}
+      </form.AppField>
+      <form.AppField name="manager">
+        {(f) => (
+          <StaffPicker
+            legend={t.hr.list.columns.manager}
+            hint={t.hr.file.edit.managerHint}
+            exceptId={props.person.id}
+            value={f.state.value}
+            onChange={f.handleChange}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="work_kind">
+        {(f) => <SelectField {...v.work} value={f.state.value} onChange={f.handleChange} />}
+      </form.AppField>
+      <form.AppField name="residence">
+        {(f) => <RadioChips {...v.residence} value={f.state.value} onChange={f.handleChange} />}
+      </form.AppField>
+      <form.AppField name="started_on">
+        {(f) => <f.TextField label={t.hr.newPerson.startedOn} type="date" dir="ltr" />}
+      </form.AppField>
+    </StaffFormDialog>
+  );
+}

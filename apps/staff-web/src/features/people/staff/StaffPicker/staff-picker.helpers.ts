@@ -15,6 +15,7 @@ interface Option {
 /** What one search shows: nothing is found while the page is still on its way. */
 interface Found {
   page: StaffPage | undefined;
+  exceptId?: string | undefined;
   q: string;
   value: StaffPerson | null;
 }
@@ -28,9 +29,13 @@ const optionOf = (row: StaffRow): Option => ({
   detail: jobText(row) || undefined,
 });
 
+const rowsOf = ({ page, exceptId }: Found): StaffRow[] =>
+  page?.items.filter(({ id }) => id !== exceptId) ?? [];
+
 /** «Nobody», then the one chosen when the search leaves them out, then the first few found. */
-export function pickerOptions({ page, value }: Found): Option[] {
-  const first = page?.items.slice(0, SHOWN) ?? [];
+export function pickerOptions(found: Found): Option[] {
+  const { value } = found;
+  const first = rowsOf(found).slice(0, SHOWN);
   const kept = value !== null && !first.some(({ id }) => id === value.id) ? [value] : [];
   return [
     { value: NOBODY, label: t.hr.picker.none },
@@ -52,5 +57,5 @@ const NOTES = [
 ];
 
 /** The line under the choices: nobody to choose from, or more than can be shown. */
-export const pickerNote = ({ page, q }: Found): string | undefined =>
-  page && NOTES.find(({ fits }) => fits(page.items.length, q))?.text;
+export const pickerNote = (found: Found): string | undefined =>
+  found.page && NOTES.find(({ fits }) => fits(rowsOf(found).length, found.q))?.text;
