@@ -1,7 +1,7 @@
 import { fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { ApiError, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import { COORDINATION, TEACHING } from '@/features/people/staff/testing/people';
 import {
   button,
@@ -10,6 +10,7 @@ import {
   openFile,
   PERSON,
 } from '@/features/people/staff/testing/file-host';
+import { refusal } from '@/test/leave-harness';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -47,7 +48,7 @@ describe('the departments of the edit form', () => {
   });
 
   it('a list that cannot be read says so and is tried again', async () => {
-    const dialog = await openEdit(Promise.reject(new ApiError(500, {})));
+    const dialog = await openEdit(refusal(500));
     const line = await dialog.findByRole('alert');
     expect(line.textContent).toContain(t.hr.departments.loadError);
     mockApi.answer('GET', DEPARTMENTS, LIST);
