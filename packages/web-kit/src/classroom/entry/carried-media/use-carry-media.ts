@@ -5,22 +5,34 @@ import {
   type RoomStatus,
 } from '@ab/web-kit/classroom/room/components/room-types';
 import { carryMedia, dropCarriedMedia } from './carried-media';
-import type { CarryMediaInput } from './carried-media.types';
+import type { CarryMediaInput, DeviceSeen } from './carried-media.types';
 
 const LIVE: ReadonlySet<RoomStatus> = new Set<RoomStatus>(['connected', 'reconnecting']);
+
+/** The room is live before its devices open, so one that never was on yet is not turned off. */
+const isWanted = ({ isOn, wasOn, asked, tried }: DeviceSeen): boolean =>
+  isOn || (asked && !wasOn && !tried);
 
 /**
  * A move joins again without asking the person, so it must never open a microphone or camera they
  * had closed. The last live state is kept: by the time a room says it moved, both are already off.
  */
-export function useCarryMedia({ room, snap, media }: CarryMediaInput): void {
+export function useCarryMedia({ room, snap, media, mediaTried: tried }: CarryMediaInput): void {
   const { status, micOn, camOn } = snap;
   const last = useRef<MediaChoice>(media ?? BOTH_ON);
+  const wasOn = useRef({ mic: false, cam: false });
   useEffect(() => {
     if (LIVE.has(status)) {
-      last.current = { ...last.current, mic: micOn, cam: camOn };
+      const { mic, cam } = last.current;
+      const was = wasOn.current;
+      last.current = {
+        ...last.current,
+        mic: isWanted({ isOn: micOn, wasOn: was.mic, asked: mic, tried }),
+        cam: isWanted({ isOn: camOn, wasOn: was.cam, asked: cam, tried }),
+      };
+      wasOn.current = { mic: was.mic || micOn, cam: was.cam || camOn };
       dropCarriedMedia();
     }
     if (status === 'moved') carryMedia(room, last.current);
-  }, [room, status, micOn, camOn]);
+  }, [room, status, micOn, camOn, tried]);
 }

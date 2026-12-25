@@ -1,4 +1,5 @@
 import type { RoomJoinResult } from '@ab/schedule';
+import type { MediaFailure } from '@ab/web-kit/classroom/room/components/room-types';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom';
@@ -20,14 +21,59 @@ const chosen = (client: FakeClient) => client.connect.mock.calls[0]?.[2];
 const move = (client: FakeClient) =>
   act(() => client.push({ status: 'moved', micOn: false, camOn: false }));
 
-describe('the microphone and camera of a room that moved', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    vi.useFakeTimers({ toFake: ['Date'] });
-    later += A_WHILE_MS;
-    vi.setSystemTime(vi.getRealSystemTime() + later);
+/** The browser still asks for the microphone, or opens the camera: the start is not over. */
+const opening = (initial: Parameters<typeof fakeClient>[0]) => {
+  const client = fakeClient(initial);
+  const { promise, resolve } = Promise.withResolvers<MediaFailure[]>();
+  client.connect.mockReturnValue(promise);
+  return { client, started: (fails: MediaFailure[] = []) => act(async () => resolve(fails)) };
+};
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  later += A_WHILE_MS;
+  vi.setSystemTime(vi.getRealSystemTime() + later);
+});
+afterEach(() => void vi.useRealTimers());
+
+describe('a room that moves while the microphone and camera still open', () => {
+  const chosenAfter = (first: FakeClient) => {
+    const second = fakeClient();
+    const { unmount } = open(first);
+    return {
+      move: () => {
+        move(first);
+        unmount();
+        open(second);
+        return chosen(second);
+      },
+    };
+  };
+
+  it.each([
+    ['neither is on yet', { micOn: false, camOn: false }, { mic: true, cam: true }],
+    ['only the camera is not', { micOn: true, camOn: false }, { mic: true, cam: true }],
+  ])('starts both in the new room when %s', (_when, initial, media) => {
+    expect(chosenAfter(opening(initial).client).move()).toMatchObject(media);
   });
-  afterEach(() => void vi.useRealTimers());
+
+  it('keeps what was turned off meanwhile off', () => {
+    const { client } = opening({ micOn: true, camOn: false });
+    const room = chosenAfter(client);
+    act(() => client.push({ micOn: false }));
+    expect(room.move()).toMatchObject({ mic: false, cam: true });
+  });
+
+  it('opens nothing later that could not be opened at the start', async () => {
+    const { client, started } = opening({ micOn: true, camOn: false });
+    const room = chosenAfter(client);
+    await started([{ device: 'cam', error: new Error('busy') }]);
+    expect(room.move()).toMatchObject({ mic: true, cam: false });
+  });
+});
+
+describe('the microphone and camera of a room that moved', () => {
 
   it('start again as the person last had them', () => {
     const [first, second] = [fakeClient({ micOn: true, camOn: true }), fakeClient()];
@@ -49,7 +95,7 @@ describe('the microphone and camera of a room that moved', () => {
     expect(chosen(second)).toMatchObject({ mic: false, cam: true });
   });
 
-  it('bring no device check back to a family that chose not to be remembered', () => {
+  it('bring no device check back to a family that chose not to be remembered', async () => {
     const second = fakeClient();
     localStorage.setItem(
       'ab.classroom.media',
@@ -57,6 +103,7 @@ describe('the microphone and camera of a room that moved', () => {
     );
     const first = fakeClient({ micOn: true, camOn: false });
     const { unmount } = open(first, 'family');
+    await act(async () => undefined);
     move(first);
     unmount();
     localStorage.clear();

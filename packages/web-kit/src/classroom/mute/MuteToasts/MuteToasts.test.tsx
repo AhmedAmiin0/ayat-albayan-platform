@@ -18,6 +18,7 @@ function setup(toast: MuteToast | null = null) {
     notes: [],
     failure: null,
     reload: false,
+    mediaTried: true,
     audioFailed: false,
     toggleMic: vi.fn(),
     toggleCamera: vi.fn(),

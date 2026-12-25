@@ -70,8 +70,9 @@ const reloadOr = (rejoin?: () => void) => () =>
 function Call({ join, make = openRoomEngine, kit, media, ...page }: CallProps) {
   const { onRejoin, onMoved, onBack, rejoin = NOT_ASKED } = page;
   const room = useRoom(join, make, media);
-  const { status } = room.snap;
-  useCarryMedia({ room: join.room, snap: room.snap, media });
+  const { snap, mediaTried } = room;
+  const { status } = snap;
+  useCarryMedia({ room: join.room, snap, media, mediaTried });
   useForgetEndedMushaf({ status, room: join.room, options: kit.mushaf, books: kit.books });
   const { endedForAll, reopenUntil } = rejoin;
   const kind = closingOf({ status, failure: room.failure, endedForAll });

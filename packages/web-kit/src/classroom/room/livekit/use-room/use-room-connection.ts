@@ -19,6 +19,7 @@ export function useRoomConnection({ join, make, media, wire }: ConnectionInput):
   const client = useRef<RoomClient | null>(null);
   const stopWatch = useRef<() => void>(idle);
   const [seen, setSeen] = useState<SeenSnapshot>({ attempt: 0, snap: EMPTY_SNAPSHOT });
+  const [joined, setJoined] = useState<number | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
   const { attempt, failure, reload, fail } = useJoinRun({ join, client });
   const open = useEffectEvent(() => make(join));
@@ -35,7 +36,10 @@ export function useRoomConnection({ join, make, media, wire }: ConnectionInput):
       connect: () => c.connect(join.url, join.token, ...choice),
       whenOpen: (arm) => (c.whenOpen ? c.whenOpen(arm) : arm()),
       stalled: () => unanswered(c.snapshot()),
-      onJoined: (fails) => setNotes(fails.map((f) => mediaErrorText(f.device, f.error))),
+      onJoined: (fails) => {
+        setJoined(attempt);
+        setNotes(fails.map((f) => mediaErrorText(f.device, f.error)));
+      },
       onFault: (fault) => failed(fault),
     });
     stopWatch.current = stop;
@@ -54,5 +58,6 @@ export function useRoomConnection({ join, make, media, wire }: ConnectionInput):
   };
   // livekit reports a refused or dropped client as ended: a new attempt starts from connecting.
   const snap = seen.attempt === attempt ? seen.snap : EMPTY_SNAPSHOT;
-  return { client, snap, notes, setNotes, failure, reload, leave };
+  const mediaTried = joined === attempt;
+  return { client, snap, mediaTried, notes, setNotes, failure, reload, leave };
 }

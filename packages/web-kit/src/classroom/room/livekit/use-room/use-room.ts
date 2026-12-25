@@ -42,7 +42,7 @@ export function useRoom(
     };
   };
   const connection = useRoomConnection({ join, make, media, wire });
-  const { client, snap, notes, setNotes, failure, reload } = connection;
+  const { client, snap, mediaTried, notes, setNotes, failure, reload } = connection;
   const audio = useAudioUnlock({ blocked: !snap.canPlayAudio, client, join });
   const awake = useScreenAwake({ status: snap.status, join, request: requestScreenLock });
 
@@ -95,6 +95,7 @@ export function useRoom(
     onModerated,
     setBoardTrack: (track) => run((c) => c.setBoardTrack(track), 'share'),
     attach,
+    mediaTried,
     notes,
     failure,
     reload,

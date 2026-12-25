@@ -14,6 +14,8 @@ import type {
 
 export interface RoomController {
   snap: RoomSnapshot;
+  /** The join's microphone and camera are on by now, or could not start. */
+  mediaTried: boolean;
   /** Soft problems (mic denied, share failed): the call goes on. */
   notes: string[];
   /** The join itself failed, after its automatic retry. */
@@ -69,6 +71,7 @@ export interface ConnectionInput {
 export interface RoomConnection {
   client: RefObject<RoomClient | null>;
   snap: RoomSnapshot;
+  mediaTried: boolean;
   notes: string[];
   setNotes: Dispatch<SetStateAction<string[]>>;
   failure: string | null;

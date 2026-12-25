@@ -5,4 +5,15 @@ export interface CarryMediaInput {
   snap: Pick<RoomSnapshot, 'status' | 'micOn' | 'camOn'>;
   /** What this join started with; none: the client's default. */
   media: MediaChoice | undefined;
+  /** Its start is over: a device that is off now is not still opening. */
+  mediaTried: boolean;
+}
+
+export interface DeviceSeen {
+  isOn: boolean;
+  /** Whether it was on in this room before. */
+  wasOn: boolean;
+  /** Whether the join asked for it. */
+  asked: boolean;
+  tried: boolean;
 }
