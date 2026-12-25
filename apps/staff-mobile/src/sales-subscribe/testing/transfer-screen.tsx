@@ -11,7 +11,7 @@ import { chatImage, familyOf, KID2, kid, openSub, salesPayment } from './fixture
 const sentId = z.object({ clientRequestId: z.uuid() });
 
 /** The brother, the second child, and the package he owes 90 on. */
-export const brother = openSub({
+const brother = openSub({
   id: 'sub-2',
   student: { id: KID2, code: 'AB-0202', name: 'سالم' },
   due: 90,
