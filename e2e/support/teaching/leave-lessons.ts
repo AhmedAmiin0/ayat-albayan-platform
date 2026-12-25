@@ -24,7 +24,7 @@ interface SeededLesson {
 }
 
 export interface LeaveScene {
-  /** The teacher who is away: the e2e teacher «أبرار». */
+  /** The teacher who is away: the e2e account `teacher`. */
   teacherId: string;
   standIn: { id: string; name: string };
   sunday: string;
