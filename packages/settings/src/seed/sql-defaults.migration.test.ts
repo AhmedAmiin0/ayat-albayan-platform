@@ -77,6 +77,12 @@ const PINS: Pin[] = [
     re: /s\.key = 'renewal_commission_enabled' and s\.value = '(true|false)'::jsonb/,
     parse: (s) => !bool(s),
   },
+  {
+    fn: 'public.hr_leave_lessons_on',
+    key: 'hr_leave_lessons_enabled',
+    re: /s\.key = 'hr_leave_lessons_enabled'\), (true|false)\)/,
+    parse: bool,
+  },
 ];
 
 /** Known differences today: none. Add `'fn:key'` here (with a comment and a follow-up) rather than changing SQL in a test PR. */
