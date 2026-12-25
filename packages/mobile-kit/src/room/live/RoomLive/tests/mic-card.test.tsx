@@ -1,9 +1,10 @@
 import { fireEvent, screen, within, type RenderResult } from '@testing-library/react-native';
 import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { aPhoneBoard } from '../../../board/testing/phone-board.fixture';
 import { t } from '../../../../lib/i18n/i18n';
 import { palette, shape, type } from '../../../../theme';
 import type { MicOff } from '../../../model/mic';
-import { aVideo, drawRoom, QUIET } from './live-kit';
+import { aVideo, drawRoom, QUIET, redrawRoom } from './live-kit';
 
 const M = t.mobileRoom.mic;
 const P = t.classroom.phoneShare;
@@ -30,19 +31,16 @@ function boxesOf(node: Host): Host[] {
 }
 
 /** A teacher's room at its fullest: a pupil's request, every share row, the ring button. */
-const fullRoom = (micOff?: MicOff) =>
-  drawRoom(
-    {},
-    {
-      ...(micOff ? { micOff } : {}),
-      video: aVideo(),
-      ring: <Text>ring</Text>,
-      share: {
-        own: { ...QUIET.own, offer: 'share' },
-        grants: { ...QUIET.grants, asks: [{ identity: 'g', name: 'x' }] },
-      },
-    },
-  );
+const full = (micOff?: MicOff): Parameters<typeof redrawRoom>[0] => ({
+  ...(micOff ? { micOff } : {}),
+  video: aVideo(),
+  ring: <Text>ring</Text>,
+  share: {
+    own: { ...QUIET.own, offer: 'share' },
+    grants: { ...QUIET.grants, asks: [{ identity: 'g', name: 'x' }] },
+  },
+});
+const fullRoom = (micOff?: MicOff) => drawRoom({}, full(micOff));
 
 test('a long line leaves the people their part of the room', async () => {
   await fullRoom(BLOCKED);
@@ -79,6 +77,30 @@ test('while the card shows the share rows fold behind «more»; the request and 
   expect(screen.queryByRole('button', { name: P.share })).toBeNull();
   await fireEvent.press(button(t.common.more));
   expect(button(P.share)).toBeTruthy();
+});
+
+test('each card comes with the rows folded, also after «more» was open under the one before', async () => {
+  await fullRoom(BLOCKED);
+  await fireEvent.press(button(t.common.more));
+  await redrawRoom(full());
+  expect(button(P.share)).toBeTruthy();
+  await redrawRoom(full(BLOCKED));
+  expect(screen.queryByRole('button', { name: P.share })).toBeNull();
+});
+
+test('«more» open under a page: a card that comes then folds the rows too', async () => {
+  const board = aPhoneBoard({ board: { open: true } });
+  await drawRoom({}, { ...full(), board });
+  await fireEvent.press(button(t.common.more));
+  await redrawRoom({ ...full(BLOCKED), board });
+  expect(screen.queryByRole('button', { name: P.share })).toBeNull();
+});
+
+test('a pupil has one share row, as high as «more»: it stays in sight', async () => {
+  const own = { ...QUIET.own, family: true, offer: 'pending' as const };
+  await drawRoom({}, { micOff: BLOCKED, share: { ...QUIET, own } });
+  expect(screen.getByText(P.waiting)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t.common.more })).toBeNull();
 });
 
 test('without the card the rows show as before', async () => {

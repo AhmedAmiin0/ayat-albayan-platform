@@ -14,13 +14,18 @@ interface EntryInput {
 
 /** The two ways into the room: by itself where the choice is known, and the join button. */
 export function useEntry({ phase, wish, preview, join }: EntryInput) {
-  const enter = () => {
+  const enter = (wanted: MediaWish) => {
     wish.enter(preview.on.cam);
-    return join(wish.wanted);
+    return join(wanted);
   };
-  useAutoJoin({ phase, wish, refused: preview.refusal !== null, join: () => void enter() });
+  useAutoJoin({
+    phase,
+    wish,
+    refused: preview.refusal !== null,
+    join: () => void enter(wish.known),
+  });
   return () => {
     wish.confirm(preview.on.cam);
-    return enter();
+    return enter(wish.wanted);
   };
 }

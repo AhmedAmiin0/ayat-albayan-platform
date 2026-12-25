@@ -1,6 +1,7 @@
 import { createBookStore } from '@ab/client-core/books';
 import { createMushafStore } from '@ab/client-core/mushaf';
 import { createVideoStore } from '@ab/client-core/video';
+import { screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { AppText } from '../../../../ui';
 import type { MicOff } from '../../../model/mic';
@@ -85,10 +86,10 @@ const booksOf = (drawn: Drawn): RoomBooks => ({
   uploads: null,
 });
 
-export function drawRoom(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
+function roomOf(snap: Partial<RoomSnapshot>, drawn: Drawn) {
   const { mutedByStaff = false, board = aPhoneBoard(), share = QUIET } = drawn;
   const shown: RoomSnapshot = { ...EMPTY_SNAPSHOT, status: 'connected', tiles: [tile()], ...snap };
-  return renderWithQuery(
+  return (
     <RoomLive
       snap={shown}
       Video={Video}
@@ -109,7 +110,12 @@ export function drawRoom(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
       video={drawn.video}
       screen={share}
       ring={drawn.ring}
-    />,
-    freshQueryClient(),
+    />
   );
 }
+
+export const drawRoom = (snap: Partial<RoomSnapshot>, drawn: Drawn = {}) =>
+  renderWithQuery(roomOf(snap, drawn), freshQueryClient());
+
+/** The same room later: what it kept stays. */
+export const redrawRoom = (drawn: Drawn) => screen.rerender(roomOf({}, drawn));

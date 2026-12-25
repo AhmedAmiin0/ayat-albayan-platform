@@ -24,7 +24,7 @@ test('a voice note in the chat got the microphone allowed: the lesson does not o
   await comeBack();
   expect(p.client.setMic).not.toHaveBeenCalled();
   expect(screen.getByText(R.mic.off)).toBeTruthy();
-  await press(R.mic.turnOn);
+  await press(R.mic.turnOnSpoken);
   expect(p.client.setMic).toHaveBeenCalledWith(true);
   expect(p.reportMicOff.mock.calls).toEqual([['denied']]);
 });
@@ -37,7 +37,7 @@ test('the trip to the settings counts once: allowed later, the button turns it o
   allowedElsewhere();
   await comeBack();
   expect(p.client.setMic).not.toHaveBeenCalled();
-  expect(screen.getByRole('button', { name: R.mic.turnOn })).toBeTruthy();
+  expect(screen.getByRole('button', { name: R.mic.turnOnSpoken })).toBeTruthy();
 });
 
 test('a trip begun before a new join does not count in it', async () => {

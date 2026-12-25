@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Platform, ScrollView } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import type { MicOff } from '../../../model/mic';
 import { MicNotice } from './MicNotice';
@@ -23,7 +23,7 @@ afterEach(() => jest.restoreAllMocks());
 test.each([
   ['denied', M.denied, M.allow],
   ['failed', M.failed, t.common.retry],
-  ['off', M.off, M.turnOn],
+  ['off', M.off, M.turnOnSpoken],
 ] as const)('%s: says no one hears you, its button tries again', async (problem, line, label) => {
   const onFix = jest.fn();
   await draw({ problem }, onFix);
@@ -57,7 +57,7 @@ test.each([
 test('during a try its one button is busy and says so', async () => {
   await draw({ trying: true });
   expect(screen.getByText(M.failed)).toBeTruthy();
-  expect(screen.getByRole('button', { name: M.trying, busy: true })).toBeDisabled();
+  expect(screen.getByRole('button', { name: M.tryingSpoken, busy: true })).toBeDisabled();
   expect(screen.queryByRole('button', { name: t.common.retry })).toBeNull();
 });
 
@@ -70,6 +70,18 @@ test('the cross closes it, on a 44 pt target', async () => {
   });
   await press(t.common.close);
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('cut short on the button, the label is read in full', async () => {
+  await draw({ problem: 'off' });
+  expect(screen.getByRole('button', { name: M.turnOnSpoken })).toHaveTextContent(M.turnOn);
+});
+
+test('VoiceOver’s bar flashes when the line is laid out, as iOS hides it otherwise', async () => {
+  const flash = jest.spyOn(ScrollView.prototype, 'flashScrollIndicators');
+  await draw({});
+  await fireEvent(screen.getByTestId('mic-notice-scroll'), 'layout');
+  expect(flash).toHaveBeenCalled();
 });
 
 test('TalkBack reads the line, and VoiceOver hears it when it shows', async () => {
@@ -114,5 +126,5 @@ test('the words an admin changed after this file loaded are the ones shown', asy
   jest.replaceProperty(M, 'turnOn', 'button of the admin');
   await draw({ problem: 'off' });
   expect(screen.getByText('line of the admin')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'button of the admin' })).toBeTruthy();
+  expect(screen.getByText('button of the admin')).toBeTruthy();
 });

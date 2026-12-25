@@ -24,7 +24,7 @@ async function joinedWith(turn: MicTurn) {
   p.client.setMic.mockImplementation(() => new Promise((r) => (turned = r)));
 }
 const said = (line: string) => say.mock.calls.filter(([m]) => m === line).length;
-const busy = () => screen.queryByRole('button', { name: R.mic.trying, busy: true });
+const busy = () => screen.queryByRole('button', { name: R.mic.tryingSpoken, busy: true });
 
 test('a new try keeps the notice, its button busy; said again only when it fails', async () => {
   await joinedWith('failed');

@@ -128,6 +128,6 @@ test('refused once (not blocked), then allowed elsewhere: its button turns it on
   await comeBack();
   expect(p.client.setMic).not.toHaveBeenCalled();
   p.media.askMic.mockResolvedValue('granted');
-  await press(R.mic.turnOn);
+  await press(R.mic.turnOnSpoken);
   expect(p.client.setMic).toHaveBeenCalledWith(true);
 });

@@ -13,6 +13,23 @@ interface Fold {
   hidden: { video: boolean; board: boolean; screen: boolean };
 }
 
+/**
+ * What the rows make room for. The family side has one row at most, as high as «more», so the
+ * microphone card folds only the staff's.
+ */
+export function foldCause({
+  grid,
+  card,
+  family,
+}: {
+  grid: boolean;
+  card: boolean;
+  family: boolean;
+}) {
+  const page = grid ? null : 'page';
+  return card && !family ? 'card' : page;
+}
+
 const display = (on: boolean) => (on ? ('flex' as const) : ('none' as const));
 
 /** «More» only when it has something to reveal; the folded rows show while it is open. */

@@ -3,6 +3,7 @@ import { t } from '../../../../lib/i18n/i18n';
 import { Button, IconButton, MicOffIcon } from '../../../../ui';
 import { shape, space, useTheme } from '../../../../theme';
 import { CloseIcon } from '../../room-icons';
+import { cardSide } from './mic-notice.helpers';
 import { MicLine } from './MicLine';
 import type { MicNoticeProps } from './MicNotice.types';
 import { useMicNotice } from './use-mic-notice';
@@ -13,14 +14,13 @@ import { useMicNotice } from './use-mic-notice';
  */
 export function MicNotice(props: MicNoticeProps) {
   const { color } = useTheme();
-  const { box, message, label, fix } = useMicNotice(props);
-  const side = { marginHorizontal: space[2], paddingHorizontal: space[3] };
+  const { box, message, label, spoken, fix } = useMicNotice(props);
   return (
     <>
       <View
         testID={`room-mic-${props.off.problem}`}
         style={{
-          ...side,
+          ...cardSide,
           ...box,
           flexShrink: 1,
           marginTop: space[2],
@@ -42,7 +42,7 @@ export function MicNotice(props: MicNoticeProps) {
       <View
         testID="mic-notice-fix"
         style={{
-          ...side,
+          ...cardSide,
           marginBottom: space[2],
           paddingTop: space[2],
           paddingBottom: space[3],
@@ -51,7 +51,13 @@ export function MicNotice(props: MicNoticeProps) {
           backgroundColor: color.badSoft,
         }}
       >
-        <Button label={label} variant="secondary" busy={props.off.trying} onPress={fix} />
+        <Button
+          label={label}
+          accessibilityLabel={spoken}
+          variant="secondary"
+          busy={props.off.trying}
+          onPress={fix}
+        />
       </View>
     </>
   );

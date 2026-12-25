@@ -64,7 +64,7 @@ export function useRoomSession(input: RoomSessionInput) {
     remember: rememberChoice,
   });
   const preview = useRoomPreview({ platform, showing: phase.step === 'preview', access, wish });
-  const controls = useRoomControls({ client, platform, snap, access, press: wish.press });
+  const controls = useRoomControls({ client, platform, snap, access, wish });
   const onChecked = checkedWith(access, controls.recheckMic);
   useRoomLifecycle({ client, platform, dispatch, onChecked });
   const room = useRoomJoin({
@@ -76,7 +76,7 @@ export function useRoomSession(input: RoomSessionInput) {
     allowed: access.now,
     onJoinedAs: input.onJoinedAs,
     onJoining: controls.reset,
-    onLateCamera: wish.lateCamera,
+    onLateCamera: wish.cameraOn,
     onJoined: (micOff) => void controls.joined(micOff),
   });
   const join = useEntry({ phase, wish, preview, join: room.join });

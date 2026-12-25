@@ -1,15 +1,5 @@
-import type { DeviceChoice } from '../../model/device-memory.types';
 import type { MediaWish } from '../../model/room-types';
-
-/** The kept choice: undefined until it is read, null when none was ever kept. */
-export type Kept = DeviceChoice | null | undefined;
-
-export interface Entry {
-  /** Opened from the lesson-started push: straight in with the microphone on. */
-  direct: boolean;
-  /** The family's room: the kept choice skips the preview (the staff see it every time). */
-  remember: boolean;
-}
+import type { Entry, Kept } from './wish.types';
 
 const BOTH: MediaWish = { mic: true, cam: true };
 const UNREAD: MediaWish = { mic: true, cam: false };
@@ -24,6 +14,12 @@ export function startWish({ direct, remember }: Entry, kept: Kept): MediaWish {
   if (!remember) return BOTH;
   return kept === undefined ? UNREAD : { mic: kept?.mic ?? true, cam: camOf(kept, true) };
 }
+
+/** For going in unasked: a camera neither pressed nor kept stays off. */
+export const knownWish = (wanted: MediaWish, pressed: Partial<MediaWish>, kept: Kept) => ({
+  ...wanted,
+  cam: pressed.cam ?? camOf(kept, false),
+});
 
 /** Nothing left to ask in the preview; a camera never chosen counts once the phone allows it. */
 export const complete = (kept: Kept, camAllowed: boolean): boolean =>

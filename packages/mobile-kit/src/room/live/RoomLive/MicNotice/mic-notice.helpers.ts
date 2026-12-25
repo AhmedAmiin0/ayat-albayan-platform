@@ -10,6 +10,8 @@ const fixes = z
     z.object({
       message: z.string(),
       label: z.string(),
+      /** The label in full, where the button's is short. */
+      spoken: z.string().optional(),
       /** Asking again shows nothing any more, so the button goes to the phone's settings. */
       settings: z.boolean(),
     }),
@@ -25,9 +27,12 @@ export function fixesNow() {
     denied: { message: M.denied, label: M.allow, settings: false },
     blocked: { message: blocked, label: P.openSettings, settings: true },
     failed: { message: M.failed, label: t.common.retry, settings: false },
-    off: { message: M.off, label: M.turnOn, settings: false },
+    off: { message: M.off, label: M.turnOn, spoken: M.turnOnSpoken, settings: false },
   });
 }
+
+/** Both parts of the card, one under the other. */
+export const cardSide = { marginHorizontal: space[2], paddingHorizontal: space[3] };
 
 /**
  * The part with the line leaves the people in view, however long the line, and never gets lower

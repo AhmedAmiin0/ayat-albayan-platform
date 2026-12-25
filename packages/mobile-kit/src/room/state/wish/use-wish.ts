@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { DeviceMemory } from '../../model/device-memory.types';
 import type { MediaWish } from '../../model/room-types';
-import { cameraChosen, complete, startWish, type Entry, type Kept } from './kept';
-import type { Wish } from './wish.types';
+import { cameraChosen, complete, knownWish, startWish } from './kept';
+import type { Entry, Kept, Wish } from './wish.types';
 
 interface WishInput extends Entry {
   devices: DeviceMemory;
@@ -43,21 +43,21 @@ export function useWish({ devices, camAllowed, ...entry }: WishInput): Wish {
   };
   return {
     wanted,
+    known: knownWish(wanted, pressed, kept),
     ready: kept !== undefined,
     straight: entry.direct || (entry.remember && (entered || complete(kept, camAllowed))),
     press,
     allowCamera: () => void allowCamera(),
-    lateCamera: () => {
+    cameraOn: () => {
       press({ cam: true });
       void allowCamera();
     },
     enter: (cam) => {
       setEntered(true);
-      setPressed((was) => ({ ...was, cam }));
+      setPressed({ mic: wanted.mic, cam });
     },
     confirm: (camShown) => {
-      const refused = camPressed ?? kept?.cam;
-      void devices.save({ mic: wanted.mic, cam: camAllowed ? camShown : refused });
+      void devices.save({ mic: wanted.mic, cam: camShown || (camPressed ?? kept?.cam) });
     },
   };
 }

@@ -1,8 +1,16 @@
 import { View } from 'react-native';
 import { space, useTheme } from '../../../../theme';
+import type { MicOff } from '../../../model/mic';
 import { MicNotice } from './MicNotice';
 
 const noop = () => undefined;
+const STATES: readonly MicOff[] = [
+  { problem: 'denied', trying: false, said: 1 },
+  { problem: 'blocked', trying: false, said: 1 },
+  { problem: 'failed', trying: false, said: 1 },
+  { problem: 'off', trying: false, said: 1 },
+  { problem: 'failed', trying: true, said: 1 },
+];
 
 /**
  * Every problem on the room's cover, in an Arabic and an LTR row, in the current scheme; the last
@@ -14,21 +22,11 @@ export function MicNoticeShowcase() {
     <View style={{ gap: space[6], padding: space[6], backgroundColor: color.cover }}>
       {(['rtl', 'ltr'] as const).map((direction) => (
         <View key={direction} testID={`showcase-${direction}`} style={{ direction, gap: space[4] }}>
-          {(['denied', 'blocked', 'failed', 'off'] as const).map((problem) => (
-            <MicNotice
-              key={problem}
-              off={{ problem, trying: false, said: 1 }}
-              onFix={noop}
-              onSettings={noop}
-              onClose={noop}
-            />
+          {STATES.map((off) => (
+            <View key={`${off.problem}-${String(off.trying)}`}>
+              <MicNotice off={off} onFix={noop} onSettings={noop} onClose={noop} />
+            </View>
           ))}
-          <MicNotice
-            off={{ problem: 'failed', trying: true, said: 1 }}
-            onFix={noop}
-            onSettings={noop}
-            onClose={noop}
-          />
         </View>
       ))}
     </View>

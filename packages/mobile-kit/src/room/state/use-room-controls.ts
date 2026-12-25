@@ -10,7 +10,7 @@ interface ControlsInput {
   platform: RoomPlatform;
   snap: RoomSnapshot;
   access: CamMic;
-  press: Wish['press'];
+  wish: Pick<Wish, 'press' | 'cameraOn'>;
 }
 
 /**
@@ -30,9 +30,10 @@ function useMutedByStaff(micOn: boolean, connected: boolean) {
 }
 
 /** Turned on only once the phone allows it, asked like the microphone: one question at a time. */
-async function turnCam(on: boolean, ports: Pick<ControlsInput, 'client' | 'access' | 'press'>) {
+async function turnCam(on: boolean, ports: Pick<ControlsInput, 'client' | 'access' | 'wish'>) {
   if (on && !(await ports.access.camAllowed())) return;
-  ports.press({ cam: on });
+  if (on) ports.wish.cameraOn();
+  else ports.wish.press({ cam: false });
   await ports.client.setCamera(on);
 }
 
@@ -40,7 +41,7 @@ async function turnCam(on: boolean, ports: Pick<ControlsInput, 'client' | 'acces
  * Joining never forces an output; `reset` per join since each join starts on the front camera
  * and with no one's mute on it.
  */
-export function useRoomControls({ client, platform, snap, access, press }: ControlsInput) {
+export function useRoomControls({ client, platform, snap, access, wish }: ControlsInput) {
   const { audio } = platform;
   const mic = useRoomMic({
     client,
@@ -54,12 +55,12 @@ export function useRoomControls({ client, platform, snap, access, press }: Contr
   const muted = useMutedByStaff(snap.micOn, snap.status === 'connected');
   /** One's own try answers the staff's mute, so their notice goes and never returns with it. */
   const turnMicOn = () => {
-    press({ mic: true });
+    wish.press({ mic: true });
     muted.clear();
     void mic.turnOn();
   };
   const turnMicOff = () => {
-    press({ mic: false });
+    wish.press({ mic: false });
     muted.mutingSelf();
     void client.setMic(false);
   };
@@ -72,7 +73,7 @@ export function useRoomControls({ client, platform, snap, access, press }: Contr
     openMicSettings: mic.openSettings,
     closeMicNotice: mic.clear,
     toggleMic: snap.micOn ? turnMicOff : turnMicOn,
-    toggleCam: () => void turnCam(!snap.camOn, { client, access, press }),
+    toggleCam: () => void turnCam(!snap.camOn, { client, access, wish }),
     switchCamera: async () => setFront(await client.switchCamera()),
     nextOutput: async () => setOutput(await audio.next(output)),
     recheckMic: mic.recheck,

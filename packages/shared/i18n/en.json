@@ -1788,6 +1788,8 @@
       "turnOn": "Turn on",
       "on": "Your microphone is on.",
       "trying": "Turning on…",
+      "turnOnSpoken": "Turn on the microphone",
+      "tryingSpoken": "Turning on the microphone…",
       "allow": "Allow"
     },
     "preview": {
