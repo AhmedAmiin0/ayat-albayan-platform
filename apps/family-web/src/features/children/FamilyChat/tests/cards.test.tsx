@@ -1,5 +1,5 @@
 import type { ChannelCard } from '@ab/shared';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { channelMessage, channelPage, kid } from '@ab/web-kit/testing';
@@ -22,9 +22,18 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
   ...(await orig<object>()),
   call: (request: unknown) => mockApi.call(request),
 }));
+interface Overlay {
+  join: { room: string };
+  joinAgain: () => Promise<unknown>;
+}
 vi.mock('@ab/web-kit/room', async (orig) => ({
   ...(await orig<object>()),
-  RoomOverlay: ({ join }: { join: { room: string } }) => <div role="dialog">{join.room}</div>,
+  RoomOverlay: ({ join, joinAgain }: Overlay) => (
+    <div role="dialog">
+      {join.room}
+      <button onClick={() => void joinAgain()} />
+    </div>
+  ),
 }));
 
 const invite: ChannelCard = { type: 'meeting_invite', meeting_id: MEETING, starts_at: null };
@@ -54,6 +63,15 @@ describe('a meeting invite card in the family chat (docs/72 Part 7 item 8)', () 
     expect(mockApi.writes()).toContainEqual(
       expect.objectContaining({ method: 'POST', path: MEETING_JOIN_PATH }),
     );
+  });
+
+  it('a meeting that moved is joined again by the same call', async () => {
+    mockApi.onWrite(async () => joined);
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: t.studentChannel.cards.open }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button'));
+    const joins = () => mockApi.writes().filter(({ path }) => path === MEETING_JOIN_PATH);
+    await waitFor(() => expect(joins()).toHaveLength(2));
   });
 
   it('an ended meeting: no room, the reason under the lesson bar', async () => {

@@ -7,7 +7,8 @@ import { useAgendaLesson } from './use-agenda-lesson';
 
 /** Times are on the viewer's clock; only a guardian gets the attendance answer actions. */
 export function AgendaLesson({ entry, guardian }: AgendaLessonProps) {
-  const { lesson, student, now, tz, room, setRoom, open, range } = useAgendaLesson({ entry });
+  const v = useAgendaLesson({ entry });
+  const { lesson, student, now, tz, room, open, range } = v;
   return (
     <Card asChild className="grid gap-2 p-3">
       <li>
@@ -31,11 +32,11 @@ export function AgendaLesson({ entry, guardian }: AgendaLessonProps) {
             studentId={student.id}
             tz={tz}
             now={now}
-            onJoined={setRoom}
+            onJoined={v.setRoom}
           />
         )}
         {guardian && <LessonOptionsBar lesson={lesson} student={student} now={now} />}
-        {room && <RoomOverlay join={room} onRejoin={() => setRoom(null)} />}
+        {room && <RoomOverlay join={room} onRejoin={v.leave} joinAgain={v.joinAgain} />}
       </li>
     </Card>
   );

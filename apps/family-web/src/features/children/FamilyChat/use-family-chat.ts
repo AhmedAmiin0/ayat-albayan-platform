@@ -1,10 +1,9 @@
 import { cardOpener, type ResourceRef } from '@ab/client-core';
-import type { RoomJoinResult } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { portalApi, useClock } from '@ab/web-kit';
 import { chatError, inNewTab, lessonUrl, resourceUrl } from './family-chat.helpers';
-import type { Props } from './FamilyChat.types';
+import type { JoinedMeeting, Props } from './FamilyChat.types';
 
 /**
  * The family's chat (docs/72 Part 7 items 3, 4, 6, 8): the lesson bar opens the lesson's join
@@ -14,11 +13,12 @@ import type { Props } from './FamilyChat.types';
 export function useFamilyChat({ student }: Props) {
   const client = useQueryClient();
   const clock = useClock();
-  const [room, setRoom] = useState<RoomJoinResult | null>(null);
+  const [room, setRoom] = useState<JoinedMeeting | null>(null);
   const lesson = useMutation({ mutationFn: (lessonId: string) => lessonUrl(client, lessonId) });
+  const enter = (meetingId: string) => portalApi.meetingJoin({ studentId: student.id, meetingId });
   const meeting = useMutation({
-    mutationFn: (meetingId: string) => portalApi.meetingJoin({ studentId: student.id, meetingId }),
-    onSuccess: (joined) => setRoom(joined),
+    mutationFn: enter,
+    onSuccess: (join, meetingId) => setRoom({ join, joinAgain: () => enter(meetingId) }),
   });
   const resource = useMutation({
     mutationFn: (ref: ResourceRef) => resourceUrl(client, { ...ref, studentId: student.id }),

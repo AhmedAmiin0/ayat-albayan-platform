@@ -22,7 +22,7 @@ export function FamilyChat({ student }: Props) {
           />
         }
       />
-      {v.room && <RoomOverlay join={v.room} onRejoin={v.leave} />}
+      {v.room && <RoomOverlay {...v.room} onRejoin={v.leave} />}
     </>
   );
 }
