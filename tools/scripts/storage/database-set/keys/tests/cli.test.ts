@@ -41,7 +41,7 @@ test('cli writes its files for their owner alone, and they agree', () => {
   for (const name of ['keys.env', 'status.json', 'status-new.json'])
     assert.equal(statSync(join(folder, name)).mode & 0o777, 0o600, name);
   const written = localStatusSchema.strict().parse(JSON.parse(read('status.json')));
-  // The schema allows the two names of the new keys as well: here they would switch the first round.
+  // The schema allows the names of the new keys, too: here they would switch the first round.
   assert.deepEqual(Object.keys(written).sort(), [
     'ANON_KEY',
     'API_URL',
