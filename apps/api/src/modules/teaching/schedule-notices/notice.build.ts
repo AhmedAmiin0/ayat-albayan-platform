@@ -17,6 +17,8 @@ export interface NoticeLessonRow {
 export interface TakenLessonRow {
   id: string;
   starts_at: string;
+  /** As NoticeLessonRow; read for a resume only. */
+  stand_in_for?: string | null;
   teacher: NoticeTeacher | null;
 }
 
@@ -90,9 +92,18 @@ export function pausedNotice(change: Of<'course_paused'>, input: PausedInput): N
 }
 
 /**
- * ONE course_resumed per pause (none booked → null): the family hears the student's first lesson
- * back, each teacher their own first one.
+ * The lessons whose teachers hear of a resume, the next one always. Another teacher's lessons are
+ * on the pause's rules whether it took them or not, so theirs count only where somebody stands in:
+ * then both teachers of that lesson hear it, for the next one may be neither's own.
  */
+function heardOf(lessons: readonly TakenLessonRow[]): TakenLessonRow[] {
+  const both = lessons
+    .filter((lesson) => lesson.stand_in_for)
+    .flatMap((lesson) => [lesson.teacher?.id, lesson.stand_in_for]);
+  return lessons.filter((lesson, i) => i === 0 || both.includes(lesson.teacher?.id));
+}
+
+/** ONE course_resumed per pause (none booked → null); the family hears the first lesson back. */
 export function resumedNotice(change: Of<'course_resumed'>, input: ResumedInput): Notice | null {
   const [first] = input.lessons;
   if (!first) return null;
@@ -101,7 +112,7 @@ export function resumedNotice(change: Of<'course_resumed'>, input: ResumedInput)
     subject: change.pauseId,
     lessonId: first.id,
     at: new Date(first.starts_at),
-    teachers: firstPerTeacher(input.lessons),
+    teachers: firstPerTeacher(heardOf(input.lessons)),
     students: [input.student],
     familyWhatsApp: true,
     actorId: change.actorId,

@@ -4,15 +4,19 @@ import type { TakenLessonRow } from './notice.build';
 import { harness, NOW, teacher } from './schedule-notices.fakes';
 import { ScheduleNoticesRepo } from './schedule-notices.repo';
 
-// Whoever has lessons back hears the resume, each with their own first hour (docs/81-hr.md §5.7).
+// The teacher of the next lesson hears the resume. Where somebody stands in for a lesson that is
+// back, both of that lesson hear it too, each with their own first hour (docs/81-hr.md §5.7).
 const RESUME = { kind: 'course_resumed', pauseId: 'P1', studentId: 'S1', actorId: null } as const;
 const back = (id: string, starts_at: string, t = teacher()): TakenLessonRow => ({
   id,
   starts_at,
+  stand_in_for: null,
   teacher: t,
 });
 const OTHER = teacher({ id: 'T2', profile_id: 'pT2', phone_e164: '+966500000002' });
-const FIRST = back('n1', '2026-11-03T08:00:00Z');
+const THIRD = teacher({ id: 'T3', profile_id: 'pT3', phone_e164: '+966500000003' });
+/** T1 stands in for T2 in the next lesson back; the one after it is T2's own again. */
+const FIRST = { ...back('n1', '2026-11-03T08:00:00Z'), stand_in_for: 'T2' };
 const THEIRS = back('n2', '2026-11-05T10:00:00Z', OTHER);
 
 const resumed = async (lessons: TakenLessonRow[]) => {
@@ -22,12 +26,29 @@ const resumed = async (lessons: TakenLessonRow[]) => {
   return h;
 };
 
-describe('ScheduleNotices: a resume with lessons back at two teachers', () => {
+describe('ScheduleNotices: a resume without a stand-in', () => {
+  it('only the teacher of the next lesson hears it, though another one has lessons too', async () => {
+    const h = await resumed([back('n1', '2026-11-03T08:00:00Z'), THEIRS]);
+    expect(h.queued()).toEqual(['course_resumed:P1:t:T1', 'course_resumed:P1:g:G1']);
+  });
+});
+
+describe('ScheduleNotices: a resume that brings back a lesson of a stand-in', () => {
   it('both hear it once, the family once', async () => {
     const h = await resumed([FIRST, back('n3', '2026-11-04T08:00:00Z'), THEIRS]);
     expect(h.queued()).toEqual([
       'course_resumed:P1:t:T1',
       'course_resumed:P1:t:T2',
+      'course_resumed:P1:g:G1',
+    ]);
+  });
+
+  it('a stand-in further on hears it as well, whoever else has lessons does not', async () => {
+    const theirs = { ...back('n3', '2026-11-06T08:00:00Z', THIRD), stand_in_for: 'T1' };
+    const h = await resumed([back('n1', '2026-11-03T08:00:00Z'), THEIRS, theirs]);
+    expect(h.queued()).toEqual([
+      'course_resumed:P1:t:T1',
+      'course_resumed:P1:t:T3',
       'course_resumed:P1:g:G1',
     ]);
   });
@@ -68,6 +89,7 @@ describe('ScheduleNoticesRepo.lessonsBack', () => {
     const row = { ...FIRST, lesson_students: [{ student_id: 'S1' }] };
     const { db, argsOf } = fakeDb({ lessons: [{ data: [row] }] });
     expect(await new ScheduleNoticesRepo(db).lessonsBack(ASKED)).toEqual([FIRST]);
+    expect(argsOf('lessons', 'select')?.[0]).toContain('stand_in_for');
     expect(argsOf('lessons', 'in')).toEqual(['rule_id', ['R1']]);
     expect(argsOf('lessons', 'gt')).toEqual(['starts_at', NOW.toISOString()]);
     expect(argsOf('lessons', 'order')).toEqual(['starts_at']);

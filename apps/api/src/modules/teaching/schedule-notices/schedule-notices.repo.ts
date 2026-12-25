@@ -16,7 +16,7 @@ const LESSON_SELECT =
 const TAKEN_SELECT =
   'id, starts_at, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at))' as const;
 const BACK_SELECT =
-  'id, starts_at, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students!inner(student_id)' as const;
+  'id, starts_at, stand_in_for, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students!inner(student_id)' as const;
 const STUDENT_SELECT =
   'id, name, tz, profile_id, guardian:guardians(id, name, phone_e164, tz, profile_id)' as const;
 
@@ -34,11 +34,9 @@ export class ScheduleNoticesRepo {
 
   /** The lesson with its teacher and every student on it (and their guardian). */
   async lesson(id: string): Promise<NoticeLessonRow | null> {
-    const data = maybe(await this.db
-      .from('lessons')
-      .select(LESSON_SELECT)
-      .eq('id', id)
-      .maybeSingle());
+    const data = maybe(
+      await this.db.from('lessons').select(LESSON_SELECT).eq('id', id).maybeSingle(),
+    );
     return data;
   }
 
@@ -48,29 +46,32 @@ export class ScheduleNoticesRepo {
   }
 
   async student(id: string): Promise<NoticeStudent | null> {
-    const data = maybe(await this.db
-      .from('students')
-      .select(STUDENT_SELECT)
-      .eq('id', id)
-      .maybeSingle());
+    const data = maybe(
+      await this.db.from('students').select(STUDENT_SELECT).eq('id', id).maybeSingle(),
+    );
     return data;
   }
 
   /** The lessons a pause took (cancelled, or left in a group), with their teachers. */
   async lessons(ids: readonly string[]): Promise<TakenLessonRow[]> {
     if (ids.length === 0) return [];
-    const { data, error } = await this.db.from('lessons').select(TAKEN_SELECT).in('id', [...ids]);
+    const { data, error } = await this.db
+      .from('lessons')
+      .select(TAKEN_SELECT)
+      .in('id', [...ids]);
     if (error) throw pgError(error);
     return data;
   }
 
   /** The rules a pause held: its own (rule_ids) and the group ones it took the student out of. */
   async pauseRules(pauseId: string): Promise<string[]> {
-    const data = maybe(await this.db
-      .from('course_pauses')
-      .select('rule_ids, shared_rule_ids')
-      .eq('id', pauseId)
-      .maybeSingle());
+    const data = maybe(
+      await this.db
+        .from('course_pauses')
+        .select('rule_ids, shared_rule_ids')
+        .eq('id', pauseId)
+        .maybeSingle(),
+    );
     return data ? [...data.rule_ids, ...data.shared_rule_ids] : [];
   }
 
@@ -89,7 +90,12 @@ export class ScheduleNoticesRepo {
         .order('id')
         .range(from, to),
     );
-    return found.map(({ id, starts_at, teacher }) => ({ id, starts_at, teacher }));
+    return found.map(({ id, starts_at, stand_in_for, teacher }) => ({
+      id,
+      starts_at,
+      stand_in_for,
+      teacher,
+    }));
   }
 
   /** The template gate: queued only once the CRM / Meta approved it (as every producer). */
