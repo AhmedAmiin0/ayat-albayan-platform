@@ -1,17 +1,16 @@
 -- A group that still collects its seats already holds its hours. Its rule is active, but its
 -- lessons are written only when the group is confirmed, so raise_teacher_clash (20261123000200)
--- also looks at the active rules not counted on the package that have no lesson yet; one moved in
--- from another group is not one of their own. Their hours are worked out in the rule's own zone:
--- the local day of the slot, the day before (a lesson past midnight) and the day after. Once the
--- lessons exist they alone say which hours are taken, so an hour freed by moving one lesson is
--- free. A slot may name its rule_id: the lessons of a group being confirmed do not clash with their
--- own rule. An override_reason lets a slot pass, as before. Whoever writes a seat rule takes
--- lock_teachers and asks raise_teacher_clash for its hours first, in the same transaction, as a
--- booking does. In the hour a clock change skips or repeats, the hour held can be the other one
--- than the generator's (wallToUtc). SQL test:
--- e2e/tests/teaching/seat-lessons/seat-rule-clash*.sql.spec.ts MANUAL ROLLBACK, before the one of
--- 800: re-run raise_teacher_clash from 20261123000200_teacher_clash_lock.sql, then drop function
--- public.unwritten_rule_clash(jsonb).
+-- also looks at the active rules not counted on the package that have no lesson yet (one moved in
+-- from another group is not one of their own). Their hours are worked out in the rule's own zone:
+-- the local day of the slot, the day before (a lesson past midnight) and the day after. Once the lessons exist they alone say which hours are taken, so an
+-- hour freed by moving one lesson is free. A slot may name its rule_id: the lessons of a group
+-- being confirmed do not clash with their own rule. An override_reason lets a slot pass, as before.
+-- Whoever writes a seat rule takes lock_teachers and asks raise_teacher_clash for its hours first, in
+-- the same transaction, as a booking does. In the hour a clock change skips or repeats, the hour held
+-- can be the other one than the generator's (wallToUtc).
+-- SQL test: e2e/tests/teaching/seat-lessons/seat-rule-clash*.sql.spec.ts
+-- MANUAL ROLLBACK, before the one of 800: re-run raise_teacher_clash from 20261123000200_teacher_clash_lock.sql, then drop
+--   function public.unwritten_rule_clash(jsonb).
 
 set local lock_timeout = '5s';
 
