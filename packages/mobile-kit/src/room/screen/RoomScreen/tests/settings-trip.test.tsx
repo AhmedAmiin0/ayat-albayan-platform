@@ -121,3 +121,17 @@ test('the card closed before the way back: allowed elsewhere later, nothing open
   await comeBack();
   expect(p.client.setMic).not.toHaveBeenCalled();
 });
+
+test('turned on by its button before the way back, then muted: coming back opens nothing', async () => {
+  await joinBlocked();
+  await press(P.openSettings);
+  askEveryTime();
+  await press(R.controls.mute);
+  await kit.connected(p, true);
+  await press(R.controls.mute);
+  await kit.connected(p, false);
+  expect(p.client.setMic.mock.calls).toEqual([[true], [false]]);
+  p.media.check.mockResolvedValue(ALL);
+  await comeBack();
+  expect(p.client.setMic.mock.calls).toEqual([[true], [false]]);
+});

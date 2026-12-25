@@ -135,3 +135,8 @@ test('on Android TalkBack reads the line by itself, so it is not announced again
   await draw({});
   expect(say).not.toHaveBeenCalled();
 });
+
+test('a line longer than its part shows that it scrolls', async () => {
+  await draw({});
+  expect(screen.getByTestId('mic-notice-scroll').props.persistentScrollbar).toBe(true);
+});

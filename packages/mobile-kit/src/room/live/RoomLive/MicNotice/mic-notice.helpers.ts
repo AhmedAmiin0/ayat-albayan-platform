@@ -36,7 +36,8 @@ export const cardSide = { marginHorizontal: space[2], paddingHorizontal: space[3
 
 /**
  * The part with the line takes 30 % of the room at most and never gets lower than one line or than
- * the cross beside it. In a full teacher's room with large text no one stays in view beside it.
+ * the cross beside it. In a full teacher's room on a small phone the people can lose their part
+ * from text at 1.3, and with a request, at 2, the round buttons can leave the screen.
  */
 export const lineBox = (fontScale: number) => ({
   paddingTop: space[3],

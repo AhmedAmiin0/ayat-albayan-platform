@@ -41,11 +41,9 @@ function useAnswers({ phase, access, wish, dispatch }: AnswerPorts) {
   const skipped = useRef(false);
   return {
     allow: async () => {
-      const had = access.now().cam === 'granted';
       const answer = await access.ask();
       if (skipped.current) return;
-      // Allowed before, for a photo say: the phone was asked for the microphone alone.
-      if (!had && answer.cam === 'granted') wish.allowCamera();
+      if (answer.cam === 'granted') wish.allowCamera();
       dispatch({ type: 'answered', answer });
     },
     skip: () => {

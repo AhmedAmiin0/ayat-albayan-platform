@@ -78,7 +78,7 @@ names no package, so it serves the fork as well.
     Joined before the kept choice is read, only what was pressed changes it.
   - a camera the phone refused is no choice: it is kept as «not chosen», unless the person pressed its button
     or it was kept before. «Allow» to the phone's question then chooses it on, also when its button in the
-    room asked. Allowed in the settings, the preview shows once more, also after a press in the room.
+    room asked; so does «اسمح وتابع», which asks for both by its words. Allowed in the settings, the preview shows once more, also after a press in the room.
   - «تابع دونهما» opens nothing the phone came to allow while that step was up: the preview waits for «انضم».
   - the phone gets one question at a time (`state/use-one-question.ts`). In the room the camera button asks
     for the camera alone. When Android rebuilds the app's window under its box, the answer is lost: one

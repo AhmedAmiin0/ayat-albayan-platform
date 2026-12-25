@@ -11,7 +11,7 @@ import {
   phone,
   slowConnect,
 } from './lessons-kit';
-import { ALL, comeBack, press } from './mic-kit';
+import { ALL, comeBack, connected, press } from './mic-kit';
 
 const R = t.mobileRoom;
 
@@ -50,4 +50,22 @@ test.each([
   const connect = slowConnect(p);
   await press(R.permission.skip);
   await allowedMeanwhile(p, connect);
+});
+
+test.each([
+  ['by the join button', R.permission.allow, true],
+  ['straight in', R.permission.skip, false],
+])('kept on, shown off, joined %s, allowed later: a rejoin leaves it off', async (...way) => {
+  const [, answer, button] = way;
+  const p = await lesson(NO_CAM);
+  await press(answer);
+  if (button) await press(R.preview.join);
+  await entersWith(p, MIC_ONLY);
+  await connected(p, true);
+  p.media.check.mockResolvedValue(ALL);
+  await comeBack();
+  await act(async () => p.client.push({ status: 'dropped' }));
+  p.client.connect.mockClear();
+  await press(t.classroom.rejoin);
+  await entersWith(p, MIC_ONLY);
 });
