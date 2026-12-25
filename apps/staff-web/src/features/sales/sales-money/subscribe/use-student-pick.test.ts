@@ -68,4 +68,22 @@ describe('useStudentPick', () => {
     });
     expect(result.current.form).toEqual(OTHER);
   });
+
+  it('a renewal keeps the child on the form once it is no longer due', () => {
+    const [first, second] = [due('s1', SEED), due('s2', OTHER)];
+    const booked = student({ id: 's1', renew_due: false });
+    const { result, rerender } = renderHook(
+      (students) => useStudentPick({ students, renew: true }),
+      { initialProps: [first, second] },
+    );
+    act(() => {
+      result.current.pick('s1');
+    });
+    rerender([booked, second]);
+    expect(result.current.choices.map((s) => s.id)).toEqual(['s1', 's2']);
+    act(() => {
+      result.current.pick('s2');
+    });
+    expect(result.current.choices.map((s) => s.id)).toEqual(['s2']);
+  });
 });

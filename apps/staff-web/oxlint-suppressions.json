@@ -4200,17 +4200,6 @@
       "count": 3
     }
   },
-  "src/features/sales/sales-money/transfer/SalesTransferStep/SalesTransferStep.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/sales/sales-money/transfer/TransferFields.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -4222,14 +4211,6 @@
     },
     "ab/module-boundaries": {
       "count": 1
-    }
-  },
-  "src/features/sales/sales-money/transfer/use-sales-payment.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
     }
   },
   "src/features/sales/sales-money/use-sales-family-actions.tsx": {

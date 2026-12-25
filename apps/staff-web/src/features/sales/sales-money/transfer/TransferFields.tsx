@@ -1,6 +1,6 @@
 import { Field, Input, t } from '@ab/web-kit';
 import { dateLabel } from '@/features/teaching/schedule';
-import type { TransferForm } from './use-sales-payment';
+import type { TransferForm } from './transfer.types';
 
 type Props = {
   form: TransferForm;
