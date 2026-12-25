@@ -16,7 +16,7 @@ describe('who may use the campaigns (rule 15)', () => {
     switchOn(t, true);
   });
 
-  it.each(['sales', 'teacher', 'assistant', 'guardian'] as const)(
+  it.each(['sales', 'teacher', 'assistant', 'guardian', 'student'] as const)(
     '%s gets nothing and nothing is read',
     async (token) => {
       const res = await t.call({ method: 'GET', url: '/crm/broadcasts', token });
@@ -24,6 +24,12 @@ describe('who may use the campaigns (rule 15)', () => {
       expect(t.broadcasts.page).not.toHaveBeenCalled();
     },
   );
+
+  it('no login: 401, nothing read', async () => {
+    const res = await t.app.inject({ method: 'GET', url: '/crm/broadcasts' });
+    expect(res.statusCode).toBe(401);
+    expect(t.broadcasts.page).not.toHaveBeenCalled();
+  });
 
   it('an admin-based role without broadcast.send gets nothing', async () => {
     t.keys.set(USERS.custom.id, ['inbox.read']);

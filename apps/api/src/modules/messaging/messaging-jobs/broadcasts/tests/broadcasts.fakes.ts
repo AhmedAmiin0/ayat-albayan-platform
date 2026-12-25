@@ -25,6 +25,7 @@ export const USERS = {
   teacher: user('a0000000-0000-4000-8000-000000000003', 'teacher'),
   assistant: user('a0000000-0000-4000-8000-000000000004', 'assistant'),
   guardian: user('a0000000-0000-4000-8000-000000000006', 'guardian'),
+  student: user('a0000000-0000-4000-8000-000000000008', 'student'),
   custom: user('a0000000-0000-4000-8000-000000000007', 'admin'),
 } as const;
 type Token = keyof typeof USERS;
