@@ -55,10 +55,19 @@ describe('GET /config/entries, PUT …/description, GET /admin/config/parity', (
 
   it('no row names the staff module as its owner until one of its parts is on', async () => {
     expect((await list()).entries.map((e) => e.ownedBy)).not.toContain('hr_settings');
-    h.staff.anyOn.mockResolvedValueOnce(true);
+    const rows = [configRow('hr_leave_lessons_enabled', true)];
+    h.store.snapshot.mockResolvedValue({ rev: 2, rows });
     const { entries } = await list();
     expect(entries.map((e) => e.key)).toEqual(SEED_ENTRIES.map((e) => e.key));
     expect(entries.find((e) => e.key === 'hr_enabled')).toMatchObject({ ownedBy: 'hr_settings' });
+  });
+
+  it('a part that waits for the module switch adds no row by its own switch', async () => {
+    const rows = [configRow('hr_staff_file_enabled', true)];
+    h.store.snapshot.mockResolvedValue({ rev: 2, rows });
+    expect((await list()).entries.map((e) => e.key)).toEqual(BEFORE_STAFF);
+    rows.push(configRow('hr_enabled', true));
+    expect((await list()).entries.map((e) => e.ownedBy)).toContain('hr_settings');
   });
 
   it('a seeded row nobody wrote (JSON null, no writer) shows no «changed by»', async () => {

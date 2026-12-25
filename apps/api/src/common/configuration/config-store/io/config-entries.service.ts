@@ -11,13 +11,13 @@ import {
 } from '@ab/settings';
 import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { HrPartGate } from '@/modules/platform/hr-gate';
 import { CONFIG_KEYS, configDef, seedEntryOf } from '@/common/configuration/config-store/store/config-defs';
 import { decodeValue } from '@/common/configuration/config-store/store/config-decode';
 import { ConfigEntriesAudit } from './config-entries.audit';
 import { confirmationRequired, invalidValue, ownedByModule, ownerPermission, unknownKey } from './config-entries.errors';
 import { toConfigEntry, toConflict } from './config-entries.mapper';
 import { isModuleOwned, mayDescribe, mayView, ownerOf } from '@/common/configuration/config-store/boundaries/config-ownership';
+import { anyStaffPartOn } from '@/common/configuration/config-store/boundaries/staff-parts';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { ConfigConflictError, neverWritten, type ConfigSnapshot } from '@/common/configuration/config-store/config-store.types';
 
@@ -46,7 +46,6 @@ export class ConfigEntriesService {
   constructor(
     private readonly store: ConfigStore,
     private readonly audit: ConfigEntriesAudit,
-    private readonly staff: HrPartGate,
   ) {}
 
   /**
@@ -55,7 +54,7 @@ export class ConfigEntriesService {
    */
   async list(user: AuthUser): Promise<ConfigEntry[]> {
     const snap = await this.store.snapshot();
-    const staffRows = await this.staff.anyOn();
+    const staffRows = anyStaffPartOn(snap.rows);
     const listed = (key: string) => staffRows || ownerOf(key) !== 'hr_settings';
     return this.entries(snap, CONFIG_KEYS.filter((k) => mayView(user, k) && listed(k)));
   }
