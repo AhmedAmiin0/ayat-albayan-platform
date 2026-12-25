@@ -1,4 +1,4 @@
-import { teacherListKind, teacherListNote, teacherWithTag } from '@ab/client-core';
+import { otherTeachersNote, teacherWithTag } from '@ab/client-core';
 import type { TeacherCard } from '@ab/schedule';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -17,6 +17,8 @@ interface TeacherStepProps {
   studentId: string;
   /** The course's teacher: named as the current one, never offered. */
   currentId: string;
+  /** How the academy made this student's list; the list cannot say it once nobody is left. */
+  made: TeacherCard['girl_list'] | null;
   onPick: (pick: TeacherPick) => void;
 }
 
@@ -31,7 +33,7 @@ function pickLines(current: Option | undefined, picked: Option | undefined): str
   return [...now, c.reviewNew.replace('{name}', picked?.display_name_ar ?? '')];
 }
 
-export function TeacherStep({ studentId, currentId, onPick }: TeacherStepProps) {
+export function TeacherStep({ studentId, currentId, made, onPick }: TeacherStepProps) {
   const options = useTeacherOptions(studentId);
   const [picked, setPicked] = useState<string | null>(null);
   const c = t.courseActions.teacher;
@@ -44,12 +46,11 @@ export function TeacherStep({ studentId, currentId, onPick }: TeacherStepProps) 
   const lines = pickLines(current, others.find((o) => o.id === picked));
   const pick = (keep: boolean) => (picked ? onPick({ teacherId: picked, keep, lines }) : undefined);
   const words = t.genderRule;
-  const rule = teacherListNote(teacherListKind(options.data), words);
+  const note = otherTeachersNote(others, { made, words, none: c.noTeachers });
   const head = [
     ...(current ? [`${c.current}: ${current.display_name_ar}`] : []),
     c.pick,
-    ...(others.length === 0 ? [c.noTeachers] : []),
-    ...(rule ? [rule] : []),
+    ...(note ? [note] : []),
   ];
   return (
     <View style={{ gap: 12 }}>

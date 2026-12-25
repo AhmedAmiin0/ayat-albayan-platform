@@ -80,6 +80,32 @@ test('no woman is free for a girl of whom the page knows only the file', async (
   expect(await screen.findByText(words.nobody)).toBeTruthy();
 });
 
+test.each([
+  ['known by her gender', GIRL],
+  ['known by her file', { id: 's-1' }],
+])(
+  'nobody for a girl %s: the decided words alone, no choice of a gender above',
+  async (_, child) => {
+    mockApi.onRead(async ({ path }) => (/student(Id|Gender)=/.test(path) ? [] : [omar]));
+    await show({ students: [child] });
+    expect(await screen.findAllByText(words.nobody)).toHaveLength(1);
+    expect(genderPills()).toBeNull();
+    expect(screen.queryByRole('radio', { name: t.teachers.genderLabel.male })).toBeNull();
+    expect(screen.queryByText(words.listNote)).toBeNull();
+    expect(screen.queryByText(t.booking.noTeachers)).toBeNull();
+  },
+);
+
+test('the choice of a gender does not flash up while the second question is on its way', async () => {
+  mockApi.onRead(async ({ path }) =>
+    path.includes('studentId=') ? [] : new Promise(() => undefined),
+  );
+  await show({ students: [{ id: 's-1' }] });
+  await waitFor(() => expect(mockApi.reads()).toHaveLength(2));
+  expect(screen.getByText(t.common.loading)).toBeTruthy();
+  expect(genderPills()).toBeNull();
+});
+
 test('no woman is free where a woman was wished for, whoever the student is', async () => {
   serve([]);
   await show({ students: [{ id: 's-1' }], gender: 'female' });

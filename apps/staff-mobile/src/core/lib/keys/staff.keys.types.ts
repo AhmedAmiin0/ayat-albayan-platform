@@ -4,7 +4,6 @@ export interface StudentKeys {
   all: StaffKey;
   one: (id: string) => StaffKey;
   statusCounts: (filters: unknown) => StaffKey;
-  teacherOptions: () => StaffKey;
 }
 
 export interface InvoiceKeys {

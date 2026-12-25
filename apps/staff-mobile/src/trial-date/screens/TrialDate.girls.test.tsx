@@ -19,11 +19,23 @@ jest.mock('expo-router', () => ({
 
 const lists = listsFor(onlyWomen);
 
+const man = { id: omar.id, name: omar.display_name_ar };
+const history = historyOf([trialRow({ teacher: man })]);
+
 beforeEach(() => mockApi.clear());
 
+test('while her lists are on the way the man of her last trial is not suggested', async () => {
+  mockApi.onRead(async ({ path }) =>
+    path.includes('/trial-dates') ? history : new Promise(() => undefined),
+  );
+  await renderWithQuery(<TrialDateScreen />);
+  expect(await screen.findByText(t.booking.pickTeacher)).toBeTruthy();
+  expect(screen.queryByText(t.trialDate.lastTeacher)).toBeNull();
+  const keep = t.booking.mobile.keepTeacher.replace('{teacher}', man.name);
+  expect(screen.queryByRole('button', { name: keep })).toBeNull();
+});
+
 test('the man of her last trial is not kept for a new date: the page offers women (R-OPEN)', async () => {
-  const man = { id: omar.id, name: omar.display_name_ar };
-  const history = historyOf([trialRow({ teacher: man })]);
   mockApi.onRead(async ({ path }) => (path.includes('/trial-dates') ? history : lists(path)));
   await renderWithQuery(<TrialDateScreen />);
   expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();

@@ -1,17 +1,14 @@
 import type { StudentRecordingView } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { studentCalls, type TeacherChoice } from '@ab/client-core';
+import { teachersForQuery, type TeacherChoice } from '@ab/client-core';
 import type { TeacherOptionView } from '@ab/shared';
 import { call } from '@ab/mobile-kit';
-import { studentKeys } from '@/core/lib/keys';
 import { teacherLabel } from '@/student-file/recordings/recording-format';
 
 type Option = Pick<TeacherOptionView, 'id' | 'display_name_ar'> & {
   display_name_en?: string | null;
 };
-
-const students = studentCalls(call);
 
 /**
  * The teachers to filter by: every active teacher for the admin
@@ -30,12 +27,7 @@ function unionChoices(a: TeacherChoice[], b: TeacherChoice[]): TeacherChoice[] {
 }
 
 export function useTeacherChoices(rows: StudentRecordingView[], admin: boolean): TeacherChoice[] {
-  const options = useQuery({
-    queryKey: studentKeys.teacherOptions(),
-    queryFn: () => students.teacherOptions(),
-    enabled: admin,
-    staleTime: 10 * 60_000,
-  });
+  const options = useQuery({ ...teachersForQuery(call), enabled: admin });
   const current = useMemo(() => mergeChoices(rows, options.data ?? []), [rows, options.data]);
   // The server filters the rows: once one teacher is picked they hold only that teacher, so the
   // choices seen so far are remembered and the filter can be cleared again.

@@ -36,37 +36,14 @@ export function useBookingTeachers({ program, gender, students }: TeachersAsked)
   });
 }
 
-/** Whether each program's list for these children holds this teacher; undefined where it failed. */
-function useListed(teacherId: string, children: readonly TaughtChild[]) {
+/** Each program's list of teachers for these children, for a page that has not asked which one. */
+export function useProgramLists(children: readonly TaughtChild[]) {
   const mode = useBookingMode();
   return useQueries({
     queries: children.flatMap((child) =>
       PROGRAMS.map((program) => teachersQuery(mode, { program, gender: null, child })),
     ),
-    combine: (lists) => ({
-      // A list that failed and is asked again is pending once more, yet stays fetched.
-      isAnswered: lists.every(({ isFetched }) => isFetched),
-      holds: lists.map(({ data }) => data?.some(({ id }) => id === teacherId)),
-    }),
   });
-}
-
-/** In no list of hers, as far as they were answered. */
-const isMissing = ({ isAnswered, holds }: ReturnType<typeof useListed>): boolean =>
-  isAnswered && holds.includes(false) && !holds.includes(true);
-
-interface Suggested {
-  studentId: string;
-  /** The teacher of the last trial or of the missed lesson. */
-  teacherId: string | undefined;
-}
-
-/** Whether the girls' rule leaves out a teacher whom another page suggests for this student. */
-export function useIsLeftOut({ studentId, teacherId = '' }: Suggested): boolean {
-  const hers = useListed(teacherId, teacherId ? [{ id: studentId }] : []);
-  // One who left the academy is missing too: only the lists for anybody tell the two apart.
-  const all = useListed(teacherId, isMissing(hers) ? [{}] : []);
-  return all.holds.some((isThere, i) => isThere === true && hers.holds[i] === false);
 }
 
 interface SlotsParams {

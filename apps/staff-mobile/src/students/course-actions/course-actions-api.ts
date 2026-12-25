@@ -11,7 +11,7 @@ import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/reac
 import { useState } from 'react';
 import { ApiError, pathKey, call } from '@ab/mobile-kit';
 import { currentSource, readCurrentPackage } from './move-calls';
-import type { CourseRef as SubRef } from '@ab/client-core';
+import type { CourseMoveRef, CourseRef as SubRef } from '@ab/client-core';
 
 // The same routes in the admin and sales trees, each with its own key; shared with web.
 
@@ -84,7 +84,7 @@ export const useStopPreview = (sub: SubRef) =>
   });
 
 /** GET …/course-teacher|course-times/change?subscriptionId=: the course and its next lesson. */
-export const useMoveView = (sub: SubRef & { kind: CourseMoveKind }) =>
+export const useMoveView = (sub: CourseMoveRef & { kind: CourseMoveKind }) =>
   useQuery({
     queryKey: courseKeys.move(sub, sub.kind),
     queryFn: () => moves[sub.kind].view(sub.studentId, { subscriptionId: sub.subscriptionId }),

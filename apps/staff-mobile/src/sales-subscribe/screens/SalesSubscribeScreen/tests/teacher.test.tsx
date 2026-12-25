@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { ltr, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { familyOf, kid, openSub, salesQuote } from '@/sales-subscribe/testing/fixtures';
+import { familyOf, kid, KID2, openSub, salesQuote } from '@/sales-subscribe/testing/fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -91,4 +91,22 @@ test('no teacher yet: «لم يُعيَّن معلم/ة بعد» is picked and n
   await save();
   await waitFor(() => expect(creates()).toHaveLength(1));
   expect(creates()[0]).not.toHaveProperty('teacherId');
+});
+
+test('a second child is asked for by herself: the first one’s teachers do not stand in', async () => {
+  const second = kid({ id: KID2, code: 'AB-0202', name: 'سلمى' });
+  const pill = ({ name, code }: typeof second) => `${name} · ${ltr(code)}`;
+  mockApi.onRead(({ path }) => {
+    if (!isTeachers(path)) return Promise.resolve(familyOf(kid(), second));
+    return path.includes(KID2) ? new Promise(() => undefined) : Promise.resolve(TEACHERS);
+  });
+  await renderWithQuery(<SalesSubscribeScreen />, createTestQueryClient({ meFromApi: true }));
+  await fireEvent.press(await screen.findByRole('radio', { name: pill(kid()) }));
+  expect(await screen.findByRole('radio', { name: 'هدى' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: pill(second) }));
+  await waitFor(() => expect(screen.queryByRole('radio', { name: 'هدى' })).toBeNull());
+  const asked = mockApi.reads().filter(({ path }) => isTeachers(path));
+  expect(asked.map(({ path }) => path)).toEqual(
+    [kid().id, KID2].map((id) => `/sales/subscriptions/teachers?studentId=${id}`),
+  );
 });

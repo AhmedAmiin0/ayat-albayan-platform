@@ -4155,16 +4155,10 @@
     },
     "no-nested-ternary": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/students/list/StudentFilterGroups.tsx": {
     "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -4174,9 +4168,6 @@
     }
   },
   "src/students/list/student-filters.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -4184,11 +4175,6 @@
   "src/students/list/student-kinds.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/students/list/use-student-list-data.ts": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/students/profile/BalanceCard/BalanceCard.tsx": {

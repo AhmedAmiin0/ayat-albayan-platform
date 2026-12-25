@@ -87,14 +87,25 @@ test('the woman picked in his place may be kept after going back', async () => {
   await waitFor(() => expect(keep(maryam.display_name_ar)).toBeTruthy());
 });
 
-test('her own teacher of another program may be kept, and nobody else is asked about', async () => {
+test('her man of another program is no longer suggested, yet stands in her list as hers', async () => {
   const hers = [{ ...omar, girl_list: 'women_only' as const, current_man: true }];
   const [inArabic, inOthers] = [listsFor(hers), listsFor(onlyWomen, [maryam])];
   mockApi.onRead(async ({ path }) => (path.includes('program=arabic') ? inArabic : inOthers)(path));
   await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
   await waitFor(() => expect(mockApi.reads()).toHaveLength(PROGRAMS.length));
   expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
-  expect(keep(omar.display_name_ar)).toBeTruthy();
+  expect(keep(omar.display_name_ar)).toBeNull();
+  await fireEvent.press(screen.getByRole('radio', { name: t.enums.program.arabic }));
+  const marked = `${omar.display_name_ar} · ${t.genderRule.hers}`;
+  await fireEvent.press(await screen.findByText(marked));
+  expect(await screen.findByText(t.booking.mobile.noSlots)).toBeTruthy();
+});
+
+test('while her lists are on the way the man of the missed lesson is not suggested', async () => {
+  mockApi.onRead(() => new Promise(() => undefined));
+  await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
+  expect(screen.getAllByText(t.common.loading).length).toBeGreaterThan(0);
+  expect(keep(omar.display_name_ar)).toBeNull();
 });
 
 test('a teacher no list holds, such as one who left, may still be kept', async () => {
