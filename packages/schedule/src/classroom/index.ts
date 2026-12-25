@@ -19,3 +19,4 @@ export * from './lesson-join';
 export * from './lesson-call';
 export * from './room-events';
 export * from './room-end';
+export * from './agora-room';

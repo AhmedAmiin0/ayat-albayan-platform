@@ -63,6 +63,9 @@ export const CLASSROOM_ERRORS = [
   'lesson_on_meet',
   'end_not_open_yet',
   'reopen_closed',
+  'pass_invalid',
+  'room_moved',
+  'share_not_allowed',
 ] as const;
 export type ClassroomError = (typeof CLASSROOM_ERRORS)[number];
 

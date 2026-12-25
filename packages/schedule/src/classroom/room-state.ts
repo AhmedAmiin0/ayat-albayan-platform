@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { agoraJoinSchema } from './agora-room/agora-join.schemas';
 import { JOIN_ROLES } from './room';
 
 // Live room state from LiveKit join/leave webhooks plus lessons.room_ended_at.
@@ -60,6 +61,8 @@ export const roomJoinResultSchema = z.object({
    */
   end_opens_at: z.string().optional(),
   server_now: z.string().optional(),
+  /** The room is on Agora; absent = LiveKit. `url` is '' and `token` is Agora's then. */
+  agora: agoraJoinSchema.optional(),
 });
 export type RoomJoinResult = z.infer<typeof roomJoinResultSchema>;
 

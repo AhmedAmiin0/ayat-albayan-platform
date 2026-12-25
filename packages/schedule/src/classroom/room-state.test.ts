@@ -62,3 +62,18 @@ describe('roomJoinResultSchema meet flag', () => {
     expect(roomJoinResultSchema.parse(join).meet).toBeUndefined();
   });
 });
+
+describe('roomJoinResultSchema agora (docs/81 §2)', () => {
+  const agora = { app_id: 'a'.repeat(32), uid: 42, identity: 'guest-0123456789ab', pass: 'p' };
+  const join = { url: '', token: 't', room: 'lesson-1', role: 'guest', agora };
+
+  it('is absent on LiveKit and carries the seat on Agora', () => {
+    expect(roomJoinResultSchema.parse(join)).toEqual(join);
+    expect(roomJoinResultSchema.parse({ ...join, agora: undefined }).agora).toBeUndefined();
+  });
+
+  it('refuses a seat without its pass', () => {
+    const { pass: _, ...seat } = agora;
+    expect(roomJoinResultSchema.safeParse({ ...join, agora: seat }).success).toBe(false);
+  });
+});
