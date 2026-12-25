@@ -19,7 +19,7 @@ describe('dateClockText', () => {
 
 describe('engineTimeZone', () => {
   it('is a zone the clock can be shown in', () => {
-    const shown = weekdayDayMonth(at, { tz: engineTimeZone(), locale: 'en' });
+    const shown = weekdayDayMonth(at, { tz: engineTimeZone() ?? '', locale: 'en' });
     expect(shown).toMatch(/^(Thursday 29|Friday 30) October$/);
   });
 });
