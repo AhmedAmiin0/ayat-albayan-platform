@@ -12,7 +12,7 @@ import type {
   roomServerStateSchema,
 } from './room-server.schemas';
 
-/** cloud: the LiveKit Cloud project; local: the academy's own LiveKit server; agora: docs/81. */
+/** cloud: the LiveKit Cloud project; local: the academy's own LiveKit server; agora: docs/82. */
 export type RoomServer = z.infer<typeof roomServerSchema>;
 
 export type LivekitServer = z.infer<typeof livekitServerSchema>;
@@ -30,7 +30,7 @@ export interface ServerChoice {
   state: Pick<RoomServerState, 'used_minutes' | 'unheard'>;
 }
 
-/** What decides whether a new room is a question for Agora (docs/81 §1). */
+/** What decides whether a new room is a question for Agora (docs/82 §1). */
 export interface AgoraChoice {
   mode: AcademySettings['classroom_server'];
   /** The AGORA_* keys are saved. */

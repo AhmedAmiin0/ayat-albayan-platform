@@ -33,7 +33,7 @@ export class RoomPersonRepo {
   /**
    * Every identity those principals were admitted with in this lesson, the newest first: those
    * inside, and those who left while a token of theirs may still open the room, since only a ban
-   * by number keeps it out of a room on Agora (docs/81 §3).
+   * by number keeps it out of a room on Agora (docs/82 §3).
    */
   async identitiesOf(lessonId: string, principals: readonly Principal[]): Promise<string[]> {
     const links = idsOf(principals, 'join_link_id');

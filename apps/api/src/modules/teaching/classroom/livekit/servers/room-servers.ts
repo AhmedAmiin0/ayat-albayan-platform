@@ -5,7 +5,7 @@ import type { LivekitServer, RoomAsk, RoomPlace, RoomServer } from './room-serve
 import { AgoraRooms, LivekitRooms, type RoomVisit } from './rooms';
 
 /**
- * Picks the server of a room at its first join (docs/80 §2, docs/81 §1) and keeps every later join
+ * Picks the server of a room at its first join (docs/80 §2, docs/82 §1) and keeps every later join
  * there: people on two servers never meet, so a room with anyone inside does not move, but for a
  * client that cannot run Agora. The stored row decides between two joins at once.
  */

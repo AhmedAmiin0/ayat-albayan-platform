@@ -3,7 +3,7 @@ import type { SettingDef } from '../../defs';
 
 /**
  * auto: LiveKit Cloud up to classroom_cloud_hours, then the academy's own server. agora: Agora up
- * to classroom_agora_hours for a client that runs it, else as auto (docs/81 §1).
+ * to classroom_agora_hours for a client that runs it, else as auto (docs/82 §1).
  */
 export const CLASSROOM_SERVER_MODES = ['auto', 'cloud', 'local', 'agora'] as const;
 export const classroomServerModeSchema = z.enum(CLASSROOM_SERVER_MODES);
@@ -48,7 +48,7 @@ export const CLASSROOM_SETTINGS = {
     labelKey: 'settings.meetingMaxMinutes', hintKey: 'settings.hints.meetingMaxMinutes',
   },
   /**
-   * Where a new room opens (docs/80, docs/81). A room with people in it never moves, except from
+   * Where a new room opens (docs/80, docs/82). A room with people in it never moves, except from
    * Agora to LiveKit when someone joins from the phone app, which cannot run Agora.
    */
   classroom_server: {

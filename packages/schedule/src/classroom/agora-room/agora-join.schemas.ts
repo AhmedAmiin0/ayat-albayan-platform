@@ -6,7 +6,7 @@ const MAX_UID = 0x7fff_ffff;
 export const agoraUidSchema = z.number().int().min(1).max(MAX_UID);
 
 /**
- * What a join adds when its room is on Agora (docs/81 §2). `pass` is our own signed proof of the
+ * What a join adds when its room is on Agora (docs/82 §2). `pass` is our own signed proof of the
  * seat: it opens the seat routes and the lesson book pages, where the LiveKit token does.
  */
 export const agoraJoinSchema = z.object({

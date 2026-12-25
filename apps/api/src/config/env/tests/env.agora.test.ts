@@ -11,7 +11,7 @@ const AGORA = {
   AGORA_WEBHOOK_SECRET: 'webhook-secret',
 };
 
-describe('env: Agora (docs/81, optional, all five or none)', () => {
+describe('env: Agora (docs/82, optional, all five or none)', () => {
   it('all five keys make the Agora project', () => {
     expect(agoraEnv(loadEnv({ ...BASE, ...AGORA }))).toEqual({
       appId: 'a'.repeat(32),

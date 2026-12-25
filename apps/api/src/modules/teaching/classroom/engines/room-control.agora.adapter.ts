@@ -51,7 +51,7 @@ export class AgoraRoomControl implements RoomControl {
     return this.remove(person);
   }
 
-  /** Agora cannot mute: the muter's page tells the target's (docs/81 §3). */
+  /** Agora cannot mute: the muter's page tells the target's (docs/82 §3). */
   async mute(person: MutePerson): Promise<void> {
     await this.seated(person);
   }

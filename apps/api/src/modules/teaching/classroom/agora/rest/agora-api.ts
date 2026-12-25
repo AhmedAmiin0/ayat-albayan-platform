@@ -30,7 +30,7 @@ interface Rule {
   uid?: number;
 }
 
-/** Agora's REST API (docs/81 §3): it knows numbers and channels only, never names. */
+/** Agora's REST API (docs/82 §3): it knows numbers and channels only, never names. */
 @Injectable()
 export class AgoraApi {
   constructor(

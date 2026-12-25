@@ -14,7 +14,7 @@ import {
   serversOf,
 } from './room-servers.fakes';
 
-// Which new room opens on Agora (docs/81 §1); one already on it: room-servers.agora-leave.test.ts.
+// Which new room opens on Agora (docs/82 §1); one already on it: room-servers.agora-leave.test.ts.
 
 const WEB = ['agora'] as const;
 const settings: Partial<AcademySettings> = { classroom_server: 'agora' };
@@ -79,7 +79,7 @@ describe('RoomServers.admit: the hours of Agora', () => {
     const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     const agora = agoraFake({ month: { used_minutes: 0, unheard: true } });
     expect(await opening({ agora }).web()).toBe(CLOUD);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('docs/81 §6'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('docs/82 §6'));
   });
 
   it('hours that cannot be read are not zero hours', async () => {

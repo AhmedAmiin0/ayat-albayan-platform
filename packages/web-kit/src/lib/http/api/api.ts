@@ -14,7 +14,7 @@ import { supabase } from '@ab/web-kit/lib/http/supabase';
 // The one client lives in @ab/client-core (docs/27 E1); this module injects web's env, session and tag.
 export { ApiError, type SendMethod } from '@ab/client-core';
 
-/** The web can run every call engine: a join may then answer with an Agora room (docs/81 §2). */
+/** The web can run every call engine: a join may then answer with an Agora room (docs/82 §2). */
 const ENGINES = { [ROOM_ENGINES_HEADER]: CLIENT_ENGINES.join(',') };
 
 const client = createApiClient({

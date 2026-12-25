@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * Sent on every join by a client that can run more than LiveKit; absent = LiveKit only, so an
- * installed app or an old web page never gets an Agora answer (docs/81 §1).
+ * installed app or an old web page never gets an Agora answer (docs/82 §1).
  */
 export const ROOM_ENGINES_HEADER = 'x-ab-engines';
 

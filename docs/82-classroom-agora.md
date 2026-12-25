@@ -1,4 +1,4 @@
-# 81 — Agora as the third classroom engine
+# 82 — Agora as the third classroom engine
 
 The classroom runs on LiveKit (our own server, and LiveKit Cloud: docs/80). Agora is a third
 engine an admin may choose. This page is the contract between the API and the web room.

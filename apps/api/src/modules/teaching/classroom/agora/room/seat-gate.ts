@@ -11,7 +11,7 @@ import type { Proven, Welcome } from './agora-room.types';
 import { passInvalid } from './pass-invalid';
 import { SeatRoom } from './seat-room';
 
-/** The door of the seat routes: the pass is the whole credential (docs/81 §2). */
+/** The door of the seat routes: the pass is the whole credential (docs/82 §2). */
 @Injectable()
 export class SeatGate {
   constructor(

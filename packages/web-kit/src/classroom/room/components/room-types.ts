@@ -4,7 +4,7 @@ import type { JoinRole, MuteSource, RoomControl } from '@ab/schedule';
 
 /**
  * `closed`: the room was ended for everyone, or by the server's closer. `moved`: it goes on, on
- * another engine, and a new join lands there (docs/81 §1).
+ * another engine, and a new join lands there (docs/82 §1).
  */
 export type RoomStatus =
   | 'connecting'
@@ -96,7 +96,7 @@ export interface RoomClient {
   onData(listener: (packet: DataPacketIn) => void): () => void;
   /**
    * After the API accepted a mute or a share grant: tells the people it is about, on an engine
-   * whose server does not (docs/81 §4). LiveKit's does, so there it sends nothing.
+   * whose server does not (docs/82 §4). LiveKit's does, so there it sends nothing.
    */
   sendControl(message: RoomControl): Promise<void>;
   /** Publishes a canvas track as the screen share (the whiteboard); null stops it. */

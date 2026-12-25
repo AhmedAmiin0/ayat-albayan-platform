@@ -2,7 +2,7 @@
 
 The classroom can run on two LiveKit servers: **LiveKit Cloud** (its free plan) and the academy's
 **own server** (`LIVEKIT_*`, tools/livekit/README.md). Cloud is used until its monthly hours are
-nearly spent; then new rooms open on our own server. A third engine, Agora, is in docs/81.
+nearly spent; then new rooms open on our own server. A third engine, Agora, is in docs/82.
 
 ## 1. Settings
 
@@ -10,7 +10,7 @@ nearly spent; then new rooms open on our own server. A third engine, Agora, is i
 
 | Setting | Values | Default |
 |---|---|---|
-| `classroom_server` | `auto` (Cloud up to the limit) · `cloud` (always) · `local` (always ours) · `agora` (docs/81) | `auto` |
+| `classroom_server` | `auto` (Cloud up to the limit) · `cloud` (always) · `local` (always ours) · `agora` (docs/82) | `auto` |
 | `classroom_cloud_hours` | participant hours per month, `auto` and `agora` only; 0 = never Cloud | 82 |
 
 **An hour is one person connected for an hour**, as LiveKit bills it: a teacher and a student in a
@@ -33,7 +33,7 @@ lesson that usually runs at the same time.
   (2xx, or `not_found` for a room not made yet), asked beside our own server within 5 s. A refusal
   (a wrong key, the plan spent), a 5xx, a timeout or no connection opens it on our server and the
   API log warns. Our own server not answering never pins a room to it.
-- A room with people in it **never moves**, but for one on Agora (docs/81 §1). At the limit,
+- A room with people in it **never moves**, but for one on Agora (docs/82 §1). At the limit,
   running lessons finish on Cloud. The one hour between 82 and 83 is their margin: with many
   lessons at once, set a lower limit.
 - An empty Cloud room moves to our server at its next join, two minutes after it was first opened.
@@ -67,7 +67,7 @@ ago, the start of this UTC month, and a minute after the newest stay any webhook
 sends whole seconds from its own clock, so a room's first join can look older than its pin). Then `auto` opens new rooms
 on our own server and the API log warns, pointing here and to §4. It counts where a room first
 opened (`room_servers.opened_on`), so moving a stuck room to our server does not switch it off; a
-room that came to Cloud from Agora (docs/81) counts from that move (`room_servers.cloud_since`).
+room that came to Cloud from Agora (docs/82) counts from that move (`room_servers.cloud_since`).
 It tries Cloud again at once after any webhook arrives (for example one lesson under `cloud`), on
 the 1st of the month, or when those rooms are seven days old.
 

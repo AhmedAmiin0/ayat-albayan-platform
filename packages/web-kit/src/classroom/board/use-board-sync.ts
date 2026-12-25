@@ -22,7 +22,7 @@ export interface BoardSyncOptions {
   state: RefObject<BoardState>;
   dispatch: (input: BoardInput) => void;
   /**
-   * The engine carries little data, and loses none on the way to a newcomer (docs/81 §4): who can
+   * The engine carries little data, and loses none on the way to a newcomer (docs/82 §4): who can
    * ask for the board is not sent it unasked as well.
    */
   scarce?: boolean;

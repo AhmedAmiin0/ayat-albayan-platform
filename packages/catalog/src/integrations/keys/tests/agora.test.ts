@@ -5,7 +5,7 @@ import { INTEGRATION_GROUPS, INTEGRATION_KEYS } from '../keys';
 
 const HEX = '0123456789abcdef0123456789ABCDEF';
 
-describe('the agora group (docs/81 §6)', () => {
+describe('the agora group (docs/82 §6)', () => {
   it('sits after the two LiveKit groups: the ids are plain, the secrets go to Vault', () => {
     expect(INTEGRATION_GROUPS[INTEGRATION_GROUPS.indexOf('livekit_cloud') + 1]).toBe('agora');
     const keys = INTEGRATION_KEYS.filter((d) => d.group === 'agora').map((d) => [d.key, d.secret]);

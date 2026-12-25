@@ -11,7 +11,7 @@ const PERSON = {
   screen_kind: null,
 };
 
-describe('agoraRoomRoutes (docs/81 §2)', () => {
+describe('agoraRoomRoutes (docs/82 §2)', () => {
   it.each([
     ['people', '/public/classroom/agora/people'],
     ['token', '/public/classroom/agora/token'],

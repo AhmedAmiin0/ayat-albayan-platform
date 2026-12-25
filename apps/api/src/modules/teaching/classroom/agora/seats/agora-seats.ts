@@ -23,7 +23,7 @@ async function placed<T>(draw: () => T, write: (drawn: T) => Promise<boolean>): 
   throw new Error('agora seats: no free number');
 }
 
-/** Who holds which number in a room on Agora: names, roles and rights live here (docs/81 §2). */
+/** Who holds which number in a room on Agora: names, roles and rights live here (docs/82 §2). */
 @Injectable()
 export class AgoraSeats {
   constructor(

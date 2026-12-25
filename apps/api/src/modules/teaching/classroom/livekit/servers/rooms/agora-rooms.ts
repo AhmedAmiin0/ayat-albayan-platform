@@ -42,13 +42,13 @@ export class AgoraRooms {
     return this.api.appId;
   }
 
-  /** The rule of docs/81 §1; the month is read only when the rest of it holds. */
+  /** The rule of docs/82 §1; the month is read only when the rest of it holds. */
   async mayOpen({ room, engines, settings }: RoomVisit): Promise<boolean> {
     const mode = settings.classroom_server;
     if (!asksForAgora({ mode, engines, configured: this.configured })) return false;
     const month = await this.month(room);
     if (month.unheard) {
-      this.log.warn(`${room} not on Agora: its hours are not being counted, see docs/81 §6`);
+      this.log.warn(`${room} not on Agora: its hours are not being counted, see docs/82 §6`);
     }
     return agoraHasHours(month, settings.classroom_agora_hours);
   }

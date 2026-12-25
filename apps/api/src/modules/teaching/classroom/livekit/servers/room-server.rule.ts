@@ -22,7 +22,7 @@ const withinLimit = ({ limitHours, state }: ServerChoice): boolean =>
 
 const byHours = (choice: ServerChoice): LivekitServer => (withinLimit(choice) ? 'cloud' : 'local');
 
-/** agora: a room Agora may not take goes where auto would put it (docs/81 §1). */
+/** agora: a room Agora may not take goes where auto would put it (docs/82 §1). */
 const BY_MODE: Record<ServerChoice['mode'], (choice: ServerChoice) => LivekitServer> = {
   auto: byHours,
   agora: byHours,
@@ -108,6 +108,6 @@ const EMPTY: ReadonlySet<Probe> = new Set(['nobody', 'absent']);
 /** The answers that mean nobody is there; a refusal, or no answer, says nothing about it. */
 export const isEmpty = (inside: Probe): boolean => EMPTY.has(inside);
 
-/** Nobody would be cut off, so the setting and the hours of now decide again (docs/81 §1). */
+/** Nobody would be cut off, so the setting and the hours of now decide again (docs/82 §1). */
 export const agoraDecidesAgain = (inside: Probe, state: RoomServerState, now: Date): boolean =>
   isEmpty(inside) && hasSettled(state, now);

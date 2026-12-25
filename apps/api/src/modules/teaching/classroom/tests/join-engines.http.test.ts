@@ -18,7 +18,7 @@ const JOINS = [
   ['meeting link', `/public/meetings/${MEETING_TOKEN}/join`, null],
 ] as const;
 
-/** docs/81 §2: every join reads x-ab-engines and may answer with a seat on Agora. */
+/** docs/82 §2: every join reads x-ab-engines and may answer with a seat on Agora. */
 describe('the engines header on every join', () => {
   let h: Awaited<ReturnType<typeof classroomApp>>;
   beforeAll(async () => {

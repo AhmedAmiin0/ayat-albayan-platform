@@ -29,7 +29,7 @@ describe('wantedServer', () => {
     expect(auto(0, { unheard: true })).toBe('local');
   });
 
-  it('agora: a room it may not open goes where auto would put it (docs/81 §1)', () => {
+  it('agora: a room it may not open goes where auto would put it (docs/82 §1)', () => {
     const agora = (used: number, unheard = false) =>
       wantedServer({ mode: 'agora', limitHours: 82, state: state(used, unheard) });
     expect(agora(0)).toBe('cloud');

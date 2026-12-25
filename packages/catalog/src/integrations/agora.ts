@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Agora, the classroom's third engine (docs/81): the value checks of its keys.
+// Agora, the classroom's third engine (docs/82): the value checks of its keys.
 
 /** An App ID or an App Certificate: a token signed with anything else is refused in the room. */
 export const agoraHexKey = z.string().regex(/^[0-9a-f]{32}$/i, 'invalid_value');

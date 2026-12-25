@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 type SendStream = (this: unknown, message: Uint8Array, retry: boolean) => Promise<void>;
 
-/** The SDK's client has the method, but its public types do not (docs/81 §7). */
+/** The SDK's client has the method, but its public types do not (docs/82 §7). */
 const streamPort = z.object({
   sendStreamMessage: z.custom<SendStream>((method) => typeof method === 'function'),
 });

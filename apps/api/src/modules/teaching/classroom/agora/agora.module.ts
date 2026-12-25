@@ -12,7 +12,7 @@ import {
   SeatRoom,
 } from './room';
 
-/** Agora's public side: the seat routes and its notifications (docs/81 §2, §5). */
+/** Agora's public side: the seat routes and its notifications (docs/82 §2, §5). */
 @Module({
   imports: [ClassroomSharedModule, LiveRoomModule],
   controllers: [AgoraRoomController, AgoraWebhookController],

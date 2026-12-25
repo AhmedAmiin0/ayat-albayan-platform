@@ -8,7 +8,7 @@ import {
   recorder,
 } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 
-// A lesson whose room is on Agora (docs/81 §2): the answer keeps its shape and gains `agora`.
+// A lesson whose room is on Agora (docs/82 §2): the answer keeps its shape and gains `agora`.
 
 let mod: ReturnType<typeof moderation>;
 let rec: ReturnType<typeof recorder>;

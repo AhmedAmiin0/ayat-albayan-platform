@@ -11,7 +11,7 @@ import { readAgoraToken } from '@/modules/teaching/classroom/agora/token/agora-t
 import { LESSON } from '@/modules/teaching/classroom/classroom.fakes';
 import { agoraRoom, passOf } from './agora-room.fakes';
 
-// How long the pass of a join gives new tokens (docs/81 §2): as on LiveKit, who is inside may stay
+// How long the pass of a join gives new tokens (docs/82 §2): as on LiveKit, who is inside may stay
 // past the planned end, and who went out comes back only as a new join would.
 
 const minutesAfterEnd = (min: number): Date => new Date(Date.parse(LESSON.ends_at) + min * 60_000);

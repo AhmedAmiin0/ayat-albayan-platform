@@ -12,7 +12,7 @@ import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
 import { admissionOf, recorder } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 
-// The three ways into a meeting whose room is on Agora (docs/81 §2).
+// The three ways into a meeting whose room is on Agora (docs/82 §2).
 
 const servers = { admit: vi.fn(async () => ({ on: 'agora' as const })) };
 const take = vi.fn(async ({ identity }: { identity: string }) => ({

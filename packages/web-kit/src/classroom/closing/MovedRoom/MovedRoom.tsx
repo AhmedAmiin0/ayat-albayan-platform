@@ -3,7 +3,7 @@ import type { MovedRoomProps } from './MovedRoom.types';
 import { useMovedRoom } from './use-moved-room';
 
 /**
- * A room that moved to another engine (docs/81 §1): the page asks for one new join by itself,
+ * A room that moved to another engine (docs/82 §1): the page asks for one new join by itself,
  * which lands there, and says so meanwhile.
  */
 export function MovedRoom({ follow, refused, children }: MovedRoomProps) {

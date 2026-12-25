@@ -3,7 +3,7 @@ import { as, rolledBack, userId, type Tx } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
 import { minutesIntoMonth } from './classroom-servers.helpers';
 
-// Migration 20261229000710 (docs/81 §5) against the real database: how the month's Agora minutes
+// Migration 20261229000710 (docs/82 §5) against the real database: how the month's Agora minutes
 // are added up, «unheard», and that no client reaches the tables.
 
 interface Usage {

@@ -10,7 +10,7 @@ export const LOOK_MS = 120_000;
 
 const wait = (ms: number): Promise<void> => new Promise((done) => void setTimeout(done, ms));
 
-/** The people of the room, asked for again each time someone new is seen (docs/81 §2). */
+/** The people of the room, asked for again each time someone new is seen (docs/82 §2). */
 export function createDirectory({ load, changed, final }: DirectoryOptions): Directory {
   let people: readonly AgoraPerson[] = [];
   let pause = 0;

@@ -53,7 +53,7 @@ function batches({ later }: WireClock): () => number {
 
 const alone = (): number => 1;
 
-/** Messages over Agora's data stream (docs/81 §4): 1 KB packets, sent to all, at a set pace. */
+/** Messages over Agora's data stream (docs/82 §4): 1 KB packets, sent to all, at a set pace. */
 export function createWire(options: WireOptions): Wire {
   const { identity, send, deliver, writers = alone, clock = browserClock } = options;
   const queue = createPacedQueue({ send, clock, writers });

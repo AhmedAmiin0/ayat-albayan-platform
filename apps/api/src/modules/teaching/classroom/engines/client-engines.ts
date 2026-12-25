@@ -11,7 +11,7 @@ const callerSchema = z.object({ ip: z.string() });
 const enginesOf = (ctx: ExecutionContext): ClientEngine[] =>
   headersOf(engineHeaders, ctx)[ROOM_ENGINES_HEADER];
 
-/** `@ClientEngines() engines` of a signed-in join (x-ab-engines, docs/81 §2). */
+/** `@ClientEngines() engines` of a signed-in join (x-ab-engines, docs/82 §2). */
 export const ClientEngines = createParamDecorator((_data: unknown, ctx: ExecutionContext) =>
   enginesOf(ctx),
 );

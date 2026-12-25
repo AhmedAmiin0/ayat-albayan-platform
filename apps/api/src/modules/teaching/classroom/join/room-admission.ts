@@ -56,7 +56,7 @@ export class RoomAdmission {
     return this.server.local();
   }
 
-  /** On the server this room is on, picked at its first join (docs/80, docs/81). */
+  /** On the server this room is on, picked at its first join (docs/80, docs/82). */
   seat(ask: SeatAsk, now: Date): Promise<RoomSeat> {
     return this.server.seat(ask, now);
   }
@@ -97,7 +97,7 @@ export class RoomAdmission {
    * Any join (staff or guest, lesson or meeting) makes sure the room is being recorded; idempotent
    * (one running row per room). Fire and forget: the join never waits for (or fails on) it. 'off'
    * when RECORDING_S3_* or LiveKit are missing (the room warns the admin), and always on Agora,
-   * where nothing is recorded (docs/81 §1).
+   * where nothing is recorded (docs/82 §1).
    */
   recordingOf(seat: RoomSeat, target: RoomTarget, now: Date): 'on' | 'off' {
     if (seat.agora) return 'off';

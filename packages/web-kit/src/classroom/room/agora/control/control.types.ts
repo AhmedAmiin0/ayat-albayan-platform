@@ -10,7 +10,7 @@ export interface ControlOptions {
   mute: (source: MuteSource) => Promise<void>;
 }
 
-/** The engine's own messages: what LiveKit's server tells the people itself (docs/81 §4). */
+/** The engine's own messages: what LiveKit's server tells the people itself (docs/82 §4). */
 export interface Control {
   /** After the api accepted a mute or a share grant. */
   send: (message: RoomControl) => Promise<void>;

@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AgoraUsageRepo } from './agora-usage.repo';
 import type { AgoraMonth, AgoraStay } from './agora-usage.types';
 
-/** The hours used on Agora, counted from its own notifications (docs/81 §1). */
+/** The hours used on Agora, counted from its own notifications (docs/82 §1). */
 @Injectable()
 export class AgoraUsage {
   constructor(@Inject(AgoraUsageRepo) private readonly repo: AgoraUsageRepo) {}

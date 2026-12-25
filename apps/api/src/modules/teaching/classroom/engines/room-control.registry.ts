@@ -18,7 +18,7 @@ export class RoomControlRegistry {
     this.byServer = { cloud: livekit, local: livekit, agora };
   }
 
-  /** The classroom is set up. LiveKit decides: any room may have to move to it (docs/81 §1). */
+  /** The classroom is set up. LiveKit decides: any room may have to move to it (docs/82 §1). */
   get configured(): boolean {
     return this.livekit.configured;
   }

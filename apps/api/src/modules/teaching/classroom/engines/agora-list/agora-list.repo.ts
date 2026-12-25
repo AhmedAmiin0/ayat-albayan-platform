@@ -3,7 +3,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { readAll, readChunked } from '@/common/db/read-all';
 import type { AgoraJoined, AgoraLeft } from './agora-list.types';
 
-/** What Agora told us of its rooms (docs/81 §5): service role only. */
+/** What Agora told us of its rooms (docs/82 §5): service role only. */
 @Injectable()
 export class AgoraListRepo {
   constructor(@Inject(DB) private readonly db: Db) {}

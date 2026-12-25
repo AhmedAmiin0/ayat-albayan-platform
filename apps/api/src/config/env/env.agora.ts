@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Env } from './env';
 import { blankIsUnset, optionalSecret } from './env.blank';
 
-/** Agora (docs/81), optional: all five or none; unset = every room opens on LiveKit. */
+/** Agora (docs/82), optional: all five or none; unset = every room opens on LiveKit. */
 export const AGORA_SHAPE = {
   AGORA_APP_ID: z.preprocess(blankIsUnset, agoraHexKey.optional()),
   AGORA_APP_CERTIFICATE: z.preprocess(blankIsUnset, agoraHexKey.optional()),

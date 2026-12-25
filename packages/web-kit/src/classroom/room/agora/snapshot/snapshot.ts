@@ -86,7 +86,7 @@ export function snapshotOf({
     camOn: me.camera !== '',
     shareOn: me.share?.kind === 'screen',
     boardShareOn: me.share?.kind === 'board',
-    // Nothing is recorded on Agora (docs/81 §1).
+    // Nothing is recorded on Agora (docs/82 §1).
     isRecording: false,
     shareAllowed: mayShare(me),
   };

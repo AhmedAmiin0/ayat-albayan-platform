@@ -29,7 +29,7 @@ describe('POST /portal/students/:id/meetings/:meetingId/join', () => {
     expect(t.invites.invited).toHaveBeenCalledWith({ studentId: S1, meetingId: MEETING_ID });
   });
 
-  it('passes what the family’s page can run (docs/81 §2)', async () => {
+  it('passes what the family’s page can run (docs/82 §2)', async () => {
     const invitee = vi.spyOn(t.app.get(InternalMeetingJoinService), 'invitee');
     const authorization = 'Bearer guardianA';
     const headers = { authorization, [ROOM_ENGINES_HEADER]: 'agora' };

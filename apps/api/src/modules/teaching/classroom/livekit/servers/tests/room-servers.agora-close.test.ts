@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { agoraFake } from './agora-server.fakes';
 import { CLOUD, NOW, repoFake, ROOM, serversOf } from './room-servers.fakes';
 
-// The channel of a room that left Agora (docs/81 §1): whoever a lost close left there would talk
+// The channel of a room that left Agora (docs/82 §1): whoever a lost close left there would talk
 // alone, so the close is tried again, and once more at each later join.
 
 const FOUR_HOURS_S = 4 * 3600;

@@ -10,7 +10,7 @@ import { AgoraRoomService } from './agora-room.service';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
 
-/** No login: the pass of the join, in the body, is the proof (docs/81 §2). */
+/** No login: the pass of the join, in the body, is the proof (docs/82 §2). */
 @Controller()
 export class AgoraRoomController {
   constructor(private readonly room: AgoraRoomService) {}

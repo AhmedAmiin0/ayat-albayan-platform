@@ -22,7 +22,7 @@ interface HeldSeat extends InRoom {
 const holderOf = (seat: HeldSeat | null, room: string): InRoom | null =>
   seat?.room === room && seat.removed_at === null ? { room, identity: seat.identity } : null;
 
-/** Who holds a room's credential, on whichever server the room is (docs/80, docs/81). */
+/** Who holds a room's credential, on whichever server the room is (docs/80, docs/82). */
 @Injectable()
 export class RoomCaller {
   constructor(

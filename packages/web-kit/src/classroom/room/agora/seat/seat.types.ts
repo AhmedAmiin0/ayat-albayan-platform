@@ -14,7 +14,7 @@ export interface AgoraSeat {
   agora: AgoraJoin;
 }
 
-/** The seat's own routes (docs/81 §2), its pass filled in. */
+/** The seat's own routes (docs/82 §2), its pass filled in. */
 export interface SeatApi {
   people: () => Promise<readonly AgoraPerson[]>;
   token: () => Promise<string>;

@@ -4,7 +4,7 @@ import { ROOM_CONTROL_TOPIC, roomControlSchema } from '..';
 
 const TO = 'guest-0123456789ab';
 
-describe('roomControlSchema (docs/81 §4, topic ab-room)', () => {
+describe('roomControlSchema (docs/82 §4, topic ab-room)', () => {
   it('has a topic of its own, never the chat’s', () => {
     expect(ROOM_CONTROL_TOPIC).toBe('ab-room');
     expect(ROOM_CONTROL_TOPIC).not.toBe(CHAT_TOPIC);

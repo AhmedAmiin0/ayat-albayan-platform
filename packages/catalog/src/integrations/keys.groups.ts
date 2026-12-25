@@ -47,7 +47,7 @@ export const GROUP_OF: Record<IntegrationKey, IntegrationGroup> = {
   LIVEKIT_CLOUD_URL: 'livekit_cloud',
   LIVEKIT_CLOUD_API_KEY: 'livekit_cloud',
   LIVEKIT_CLOUD_API_SECRET: 'livekit_cloud',
-  // Agora (docs/81): optional; the websites use it when an admin chooses it, up to its own limit.
+  // Agora (docs/82): optional; the websites use it when an admin chooses it, up to its own limit.
   AGORA_APP_ID: 'agora',
   AGORA_APP_CERTIFICATE: 'agora',
   AGORA_CUSTOMER_ID: 'agora',

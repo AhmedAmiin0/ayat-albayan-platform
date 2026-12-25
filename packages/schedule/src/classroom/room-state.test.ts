@@ -63,7 +63,7 @@ describe('roomJoinResultSchema meet flag', () => {
   });
 });
 
-describe('roomJoinResultSchema agora (docs/81 §2)', () => {
+describe('roomJoinResultSchema agora (docs/82 §2)', () => {
   const agora = { app_id: 'a'.repeat(32), uid: 42, identity: 'guest-0123456789ab', pass: 'p' };
   const join = { url: '', token: 't', room: 'lesson-1', role: 'guest', agora };
 

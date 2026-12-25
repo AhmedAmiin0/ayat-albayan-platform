@@ -18,7 +18,7 @@ const HOUR_MS = 3_600_000;
 const inRoom = seat({ room: ROOM });
 const passFor = (room = ROOM, now = new Date()) => signPass(AGORA, { room, uid: inRoom.uid }, now);
 
-// docs/81 §2: on Agora the page holds a pass of ours where it holds LiveKit's token elsewhere.
+// docs/82 §2: on Agora the page holds a pass of ours where it holds LiveKit's token elsewhere.
 describe('pages for a lesson on Agora: the pass is the credential', () => {
   let t: App;
   beforeAll(async () => {

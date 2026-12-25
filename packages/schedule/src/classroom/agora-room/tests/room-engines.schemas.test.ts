@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLIENT_ENGINES, ROOM_ENGINES_HEADER, roomEnginesHeaderSchema } from '..';
 
-describe('the x-ab-engines header (docs/81 §2)', () => {
+describe('the x-ab-engines header (docs/82 §2)', () => {
   it('is lower case, as Node lists the request headers', () => {
     expect(ROOM_ENGINES_HEADER).toBe('x-ab-engines');
     expect(ROOM_ENGINES_HEADER).toBe(ROOM_ENGINES_HEADER.toLowerCase());

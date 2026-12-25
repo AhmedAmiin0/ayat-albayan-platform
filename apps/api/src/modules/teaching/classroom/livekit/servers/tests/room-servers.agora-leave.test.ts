@@ -6,7 +6,7 @@ import { agoraFake } from './agora-server.fakes';
 import { answering, CLOUD, NOW, repoFake, ROOM, serversOf } from './room-servers.fakes';
 
 // A room already on Agora: who keeps it there, who moves it to LiveKit, and two joins at once
-// (docs/81 §1). A move is final and closes the channel for the life of its tokens.
+// (docs/82 §1). A move is final and closes the channel for the life of its tokens.
 
 const FOUR_HOURS_S = 4 * 3600;
 const EARLIER = '2026-12-20T15:30:00.000Z';

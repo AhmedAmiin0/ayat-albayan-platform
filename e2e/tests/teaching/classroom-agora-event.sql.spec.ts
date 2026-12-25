@@ -3,7 +3,7 @@ import { as, rolledBack, userId, type Tx } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
 import { cloudRoom, emptyAll, minutesIntoMonth, stateOf } from './classroom-servers.helpers';
 
-// Migration 20261229000710 (docs/81 §5) against the real database: the order of one person's joins
+// Migration 20261229000710 (docs/82 §5) against the real database: the order of one person's joins
 // and leaves (agora_event), and a room that came from Agora in the «unheard» of LiveKit Cloud.
 
 const T = '2026-10-05T16:05:00.000Z';

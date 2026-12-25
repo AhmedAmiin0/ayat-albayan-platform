@@ -7,7 +7,7 @@ import {
   mayStayOnAgora,
 } from '@/modules/teaching/classroom/livekit/servers/room-server.rule';
 
-// docs/81 §1: every row must hold before a room opens on Agora.
+// docs/82 §1: every row must hold before a room opens on Agora.
 
 const asking = { mode: 'agora', configured: true, engines: ['agora'] } as const;
 

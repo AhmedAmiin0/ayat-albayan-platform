@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { muteSchema } from '../schemas';
 
-/** The data topic the Agora engine keeps for itself: never handed to the room (docs/81 §4). */
+/** The data topic the Agora engine keeps for itself: never handed to the room (docs/82 §4). */
 export const ROOM_CONTROL_TOPIC = 'ab-room';
 
 /**

@@ -1,6 +1,6 @@
 import type { AgoraEnv } from '@/config/env/env.agora';
 
-/** Injection token for Agora's keys (AGORA_*, docs/81 §6); null = no room is on Agora. */
+/** Injection token for Agora's keys (AGORA_*, docs/82 §6); null = no room is on Agora. */
 export const AGORA_CONFIG = Symbol('AGORA_CONFIG');
 
 export type AgoraConfig = AgoraEnv | null;

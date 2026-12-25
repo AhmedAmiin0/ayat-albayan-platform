@@ -21,7 +21,7 @@ function mayShare({ share_allowed, role, room }: Seat): boolean {
   return share_allowed || sources === undefined || sources.includes('screen_share');
 }
 
-/** What a person inside a room on Agora asks for, with the pass of their join (docs/81 §2). */
+/** What a person inside a room on Agora asks for, with the pass of their join (docs/82 §2). */
 @Injectable()
 export class AgoraRoomService {
   constructor(

@@ -26,7 +26,7 @@ import { ModerationModule } from './moderation.module';
 import { RoomOpenModule } from './room-open.module';
 
 /**
- * Online classrooms (docs/09, docs/81): staff, family links, internal meetings. The
+ * Online classrooms (docs/09, docs/82): staff, family links, internal meetings. The
  * student file's recordings (modules/student-recordings) sign links and read rows the same way and
  * the family portal (modules/people/portal) admits its own student like the student's link does,
  * and opens a meeting its student was invited to, so those modules are re-exported.

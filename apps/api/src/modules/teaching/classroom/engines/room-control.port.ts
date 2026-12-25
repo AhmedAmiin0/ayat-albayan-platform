@@ -23,7 +23,7 @@ export interface LiveRoom {
 }
 
 /**
- * What staff and the jobs do to a room on the server it is on (docs/81 §3). An act on one person
+ * What staff and the jobs do to a room on the server it is on (docs/82 §3). An act on one person
  * throws our own HTTP errors: 404 participant_not_found, 502 livekit_error when the provider
  * refuses. `close` and `list` pass the provider's error on: their callers only log or count it.
  */

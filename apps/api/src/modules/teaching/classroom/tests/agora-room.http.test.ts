@@ -26,7 +26,7 @@ const agoraAnswers = async (url: string): Promise<Response> =>
     ? Response.json({ success: true, data: { channel_exist: true, users: [1001] } })
     : Response.json({ status: 'success' });
 
-/** A lesson whose room is on Agora, through every controller it meets (docs/81). */
+/** A lesson whose room is on Agora, through every controller it meets (docs/82). */
 describe('a lesson room on Agora over HTTP', () => {
   let h: Awaited<ReturnType<typeof classroomApp>>;
   const seated = () => {

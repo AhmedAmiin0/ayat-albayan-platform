@@ -4,7 +4,7 @@ import { L1, lessonRow, portalApp, S1 } from './portal.fakes';
 
 const PLATFORM = { display_name_ar: 'أبرار', display_name_en: null, meeting_mode: 'platform' };
 
-// docs/81 §2: the family's page says what it can run, and only then may it get a seat on Agora.
+// docs/82 §2: the family's page says what it can run, and only then may it get a seat on Agora.
 describe('POST /portal/students/:id/lessons/:lessonId/join: x-ab-engines', () => {
   let t: Awaited<ReturnType<typeof portalApp>>;
   beforeAll(async () => {
