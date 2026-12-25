@@ -164,17 +164,17 @@ declare
   placed timestamptz;
 begin
   -- Two notices of one person may be handled at once: the second waits for the first.
-  select s.event_seq as seq, s.event_at as at into seen
+  select s.event_seq as last_seq, s.event_at as last_at into seen
     from public.agora_seats s where s.uid = p_uid for update;
   if not found then
     return;
   end if;
-  if seen.seq > p_seq then
-    return query select least(p_at, seen.at - interval '1 millisecond'), false;
+  if seen.last_seq > p_seq then
+    return query select least(p_at, seen.last_at - interval '1 millisecond'), false;
     return;
   end if;
-  placed := case when seen.seq = p_seq then seen.at
-    else greatest(p_at, seen.at + interval '1 millisecond') end;
+  placed := case when seen.last_seq = p_seq then seen.last_at
+    else greatest(p_at, seen.last_at + interval '1 millisecond') end;
   update public.agora_seats s set event_seq = p_seq, event_at = placed where s.uid = p_uid;
   return query select placed, true;
 end;

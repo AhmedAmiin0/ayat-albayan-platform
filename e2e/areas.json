@@ -253,6 +253,7 @@
         "teaching/classroom-servers.sql.spec.ts",
         "teaching/classroom-servers-unheard.sql.spec.ts",
         "teaching/classroom-agora.sql.spec.ts",
+        "teaching/classroom-agora-event.sql.spec.ts",
         "teaching/lesson-room-reopen.sql.spec.ts",
         "finance/assistant-money.api.spec.ts",
         "sales/assistant-scope.api.spec.ts",
