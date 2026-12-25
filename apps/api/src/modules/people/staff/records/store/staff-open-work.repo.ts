@@ -11,6 +11,7 @@ type Count = (leaving: Leaving, now: string) => Promise<number>;
 type Counted = PromiseLike<{ count: number | null; error: PostgrestError | null }>;
 
 const HEAD = { count: 'exact', head: true } as const;
+const UNPAID = ['earned', 'partially_paid'] as const;
 
 async function counted(query: Counted): Promise<number> {
   const res = await query;
@@ -68,16 +69,22 @@ export class StaffOpenWorkRepo {
       ),
     pay: async (leaving) => {
       const [lessons, months] = await Promise.all([
-        this.payouts(leaving),
+        this.earnings(leaving),
         this.statements(leaving),
       ]);
       return lessons + months;
     },
   };
 
-  private payouts({ teacher_id }: Leaving): Promise<number> {
+  /** The ledger of the balance page: a statement is made later, so it cannot say what is owed. */
+  private earnings({ teacher_id }: Leaving): Promise<number> {
     return of(teacher_id, (id) =>
-      this.db.from('teacher_payouts').select('id', HEAD).eq('teacher_id', id).neq('status', 'paid'),
+      this.db
+        .from('v_teacher_countable_earnings')
+        .select('id', HEAD)
+        .eq('teacher_id', id)
+        .in('status', [...UNPAID])
+        .gt('amount', 0),
     );
   }
 
