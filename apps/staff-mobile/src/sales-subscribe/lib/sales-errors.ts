@@ -44,8 +44,9 @@ interface TransferState {
 }
 
 /**
- * The line above «سجّل التحويل»: a package that left the list takes no transfer, so an older «try
- * again» gives way to that; none while a save is on its way, which may be what cleared the package.
+ * The line above the button that saves the transfer: a package that left the list takes no
+ * transfer, so an older «try again» gives way to that; none while a save is on its way, which
+ * may be what cleared the package.
  */
 export function transferProblem({ error, saving, gone }: TransferState): string | undefined {
   if (saving) return undefined;

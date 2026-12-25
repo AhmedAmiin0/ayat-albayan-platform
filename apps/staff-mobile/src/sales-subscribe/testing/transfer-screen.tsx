@@ -10,7 +10,7 @@ import { chatImage, familyOf, KID2, kid, openSub, salesPayment } from './fixture
 
 const sentId = z.object({ clientRequestId: z.uuid() });
 
-/** «سالم», the second child, and the package he owes 90 on. */
+/** The brother, the second child, and the package he owes 90 on. */
 export const brother = openSub({
   id: 'sub-2',
   student: { id: KID2, code: 'AB-0202', name: 'سالم' },
@@ -20,7 +20,7 @@ export const brotherKid = kid({ id: KID2, name: 'سالم', open: [brother] });
 export const both = familyOf(kid({ open: [openSub()] }), brotherKid);
 export const brotherOnly = familyOf(kid(), brotherKid);
 export const noneOpen = familyOf(kid());
-/** 100 of «ريم»'s 180, and the family once that is booked. */
+/** 100 of the sister's 180, and the family once that is booked. */
 export const hundred = { ...salesPayment(), amount: 100 };
 export const partPaid = familyOf(kid({ open: [openSub({ paid: 100, due: 80 })] }), brotherKid);
 
@@ -79,7 +79,7 @@ export async function copyOnTheWay(mockApi: MockCall, family: () => SalesFamilyV
   };
 }
 
-/** «ريم»'s 100 is on its way while «سالم»'s 50 is entered. */
+/** The sister's 100 is on its way while the brother's 50 is entered. */
 export async function saveThenLookAway(mockApi: MockCall) {
   const family = await openTransfer(mockApi, both);
   await pickChild('ريم');

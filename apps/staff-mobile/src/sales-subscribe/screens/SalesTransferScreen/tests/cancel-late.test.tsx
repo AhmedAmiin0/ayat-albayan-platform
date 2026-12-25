@@ -43,7 +43,7 @@ const free = { subscriptionId: SUB, block: null, lessons: 0 };
 const familyIs = (family: () => SalesFamilyView) =>
   mockApi.onRead(({ path }) => (isCheck(path) ? free : family()));
 
-/** «إلغاء الباقة», confirmed; the server answers when the test says so. */
+/** The package is cancelled and that is confirmed; the server answers when the test says so. */
 async function cancelOnTheWay() {
   const wire = new Map<'answer', (value: unknown) => void>();
   mockApi.onWrite(() => new Promise((answer) => wire.set('answer', answer)));

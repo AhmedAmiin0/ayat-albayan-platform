@@ -27,7 +27,7 @@ const hour = { name: t.pricing.durations['60'] };
 
 const brother = kid({ id: KID2, code: 'AB-0202', name: 'سالم' });
 
-/** An hour's package for «ريم», who has the family's packages. */
+/** An hour's package for the sister, who has the family's packages. */
 const newPackage = (...siblings: SalesFamilyStudent[]): PackageForm => {
   const made: SalesMoneySubscriptionView[] = [];
   return {

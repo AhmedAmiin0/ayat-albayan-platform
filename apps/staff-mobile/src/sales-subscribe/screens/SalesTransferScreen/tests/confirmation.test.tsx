@@ -38,7 +38,7 @@ const lineDown = () => {
   throw new TypeError('Network request failed');
 };
 
-/** «ريم»'s 100 is pressed twice: the second press comes before the screen has drawn the first. */
+/** Her 100 is pressed twice: the second press comes before the screen has drawn the first. */
 async function pressedTwice() {
   const family = await openTransfer(mockApi, both);
   await pickChild('سالم');
