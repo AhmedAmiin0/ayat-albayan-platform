@@ -11,6 +11,7 @@ const FILES = [
   'staff_import',
   'staff_end',
   'staff_live',
+  'staff_departments_read',
 ] as const;
 
 const literalsOf = (text: string): string[] =>

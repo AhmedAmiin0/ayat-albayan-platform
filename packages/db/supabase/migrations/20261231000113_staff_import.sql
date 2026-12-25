@@ -6,7 +6,8 @@
 --    answers login_mismatch. Creating and editing a row ask it too.
 -- 2. staff_candidates: who has no row yet, by name; a teacher with a login is one person.
 -- 3. staff_import: adds each person or says why not; the rest go on. It takes the lock of
---    staff_person_rules once for the whole list, so nobody is added twice at the same moment.
+--    staff_person_rules once for the whole list, so nobody is added twice at the same moment. The
+--    activity lines are written with the people, so none is added without a line.
 -- Expand only, idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback): drop the functions staff_import(jsonb, uuid),
@@ -73,6 +74,9 @@ begin
         'profile_id', v_asked.profile_id, 'reason', v_reason);
     end if;
   end loop;
+  insert into public.audit_log (actor_id, entity, entity_id, action)
+  select p_actor, 'staff_members', one.id::uuid, 'staff.import'
+  from jsonb_array_elements_text(v_added) as one (id);
   return jsonb_build_object('added', v_added, 'skipped', v_skipped);
 end $$;
 

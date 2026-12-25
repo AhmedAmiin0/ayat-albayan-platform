@@ -16,10 +16,10 @@ interface Imported {
   skipped: { teacher_id: string | null; profile_id: string | null; reason: string }[];
 }
 
-const importAll = (tx: Tx, people: Asked[]): Promise<Imported> =>
+const importAll = (tx: Tx, people: Asked[], by: string | null = null): Promise<Imported> =>
   asApi(tx, async () => {
     const [row] = await tx<{ result: Imported }[]>`select public.staff_import(
-      ${tx.json(people.map((one) => ({ ...one })))}::jsonb, null) as result`;
+      ${tx.json(people.map((one) => ({ ...one })))}::jsonb, ${by}) as result`;
     if (!row) throw new Error('nothing answered');
     return row.result;
   });
@@ -109,6 +109,19 @@ test.describe('people who are not on file yet', () => {
       expect(more).toEqual([]);
       expect(await onFile(tx, first)).toMatchObject({ teacher: teacherId, login });
       expect(await onFile(tx, second)).toMatchObject({ teacher: null, login: other });
+    });
+  });
+
+  test('writes one line for each person added, with who added them', async () => {
+    await rolledBack(async (tx) => {
+      const by = await staffUser(tx, { tag: 'hr-import-by', role: 'admin' });
+      const login = await staffUser(tx, { tag: 'hr-import-logged', role: 'sales' });
+      const { added } = await importAll(tx, [{ profile_id: login }, { profile_id: login }], by);
+      const lines = await tx<{ member: string; action: string; by: string; after: unknown }[]>`
+        select entity_id as member, action, actor_id as by, after from public.audit_log
+        where entity = 'staff_members' and actor_id = ${by}`;
+      expect(added).toHaveLength(1);
+      expect([...lines]).toEqual([{ member: added[0], action: 'staff.import', by, after: null }]);
     });
   });
 });

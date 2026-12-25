@@ -8281,6 +8281,10 @@ export type Database = {
         Args: { p_leader: string | null; p_now: string; p_tz: string };
         Returns: { away_today: number; working: number }[];
       };
+      staff_departments_read: {
+        Args: { p_faces: number; p_now: string; p_tz: string };
+        Returns: Json;
+      };
       staff_end_work: {
         Args: { p_day: string; p_kind: string; p_member: string; p_version: number };
         Returns: boolean;
