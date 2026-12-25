@@ -35,7 +35,7 @@ const ADMIN_SETTINGS = '/more/ops/settings';
 /**
  * A lead, message or failed reminder → its thread; a confirmation or an update push (its cover
  * sits over every screen) → Today; a report, payment or new student → the student; a meeting →
- * the list; Google sync → settings. Without its id, the list. Typed by PushKind: exhaustive.
+ * the list; an alert → its student, else settings. Without its id, the list. Exhaustive.
  */
 const ROUTES: Record<PushKind, (data: unknown) => string> = {
   new_lead: toThread,
@@ -46,7 +46,7 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   payment_due: toStudent,
   new_student: toStudent,
   meeting_invite: () => ADMIN_MEETINGS,
-  google_sync_alert: () => ADMIN_SETTINGS,
+  google_sync_alert: (data) => (pushStudentId(data) ? toStudent(data) : ADMIN_SETTINGS),
   // docs/31 §2: the chat's teacher, family and assistant; never sent to an admin.
   channel_message: () => '/',
   // Salespeople only; never sent to an admin.

@@ -11086,8 +11086,8 @@
     "noError": "none",
     "givenUpTitle": "Some background work was not finished",
     "givenUpReason": "Some background work failed after several tries and will not be tried again. Kind: {kind}. Ask your technical contact to look into it.",
-    "papersTitle": "Some reports were not prepared",
-    "papersReason": "The PDF of one or more reports could not be prepared after several tries and will not be tried again. Open the student's reports and press «Regenerate PDF»."
+    "paperTitle": "A report's PDF was not prepared for the family",
+    "paperReason": "{student}'s report could not be made into a PDF after several tries, and it will not reach the family. Open «Report history» in the student's file on the web and press «Regenerate PDF»."
   },
   "maintenance": {
     "planned": {

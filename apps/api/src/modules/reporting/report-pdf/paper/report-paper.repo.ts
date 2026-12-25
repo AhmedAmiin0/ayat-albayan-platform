@@ -4,7 +4,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 import { renderFrom } from '@/modules/reporting/report-pdf/ready/render-cutoff';
 import { ReportPdfSettings } from '@/modules/reporting/report-pdf/report-pdf.settings';
-import type { PaperTurn, WantedPaper } from './report-paper.types';
+import type { PaperStudent, PaperTurn, WantedPaper } from './report-paper.types';
 
 /** `rendering` too: a process that died while printing leaves it, and the next try goes on. */
 const WAITS = ['pending', 'rendering'] as const;
@@ -47,6 +47,18 @@ export class ReportPaperRepo {
 
   failed(turn: PaperTurn, code: string): Promise<boolean> {
     return this.change(turn, { pdf_status: 'failed', pdf_error: code });
+  }
+
+  /** The student of a report whose PDF failed; null: it has one, waits for one, or is gone. */
+  async whose(reportId: string): Promise<PaperStudent | null> {
+    const { data, error } = await this.db
+      .from('lesson_reports')
+      .select('link:lesson_students(student:students(id, name))')
+      .eq('id', reportId)
+      .eq('pdf_status', 'failed')
+      .maybeSingle();
+    if (error) throw pgError(error);
+    return data?.link.student ?? null;
   }
 
   /** An item for each report that waits without one; says how many. */

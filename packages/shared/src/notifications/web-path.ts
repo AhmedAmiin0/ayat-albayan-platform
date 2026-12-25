@@ -78,6 +78,12 @@ const CHANNEL: Record<Area, (studentId: string | null) => string> = {
 const lessonPath = (area: Area, data: Data): string =>
   area === 'teacher' ? '/teacher/calendar' : student(area, data);
 
+/** One student's report without its PDF, else the Google sync (docs/24, docs/26b §1). */
+const adminAlert = (data: Data): string => {
+  const id = uuid(data, 'studentId');
+  return id ? `/admin/students/${id}/reports` : '/admin/settings/google';
+};
+
 const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
   new_lead: inbox,
   new_message: inbox,
@@ -90,8 +96,7 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
     const id = uuid(data, 'meetingId');
     return id ? `/meeting/${id}` : MEETINGS[area];
   },
-  // Google sync (docs/24, docs/26b §1); only admins get this kind.
-  google_sync_alert: (area) => (area === 'admin' ? '/admin/settings/google' : HOME_BY_ROLE[area]),
+  google_sync_alert: (area, data) => (area === 'admin' ? adminAlert(data) : HOME_BY_ROLE[area]),
   channel_message: (area, data) => CHANNEL[area](uuid(data, 'studentId')),
   // The salesperson's wallet; only sales get this kind.
   commission_earned: (area) => (area === 'sales' ? '/sales/earnings' : HOME_BY_ROLE[area]),

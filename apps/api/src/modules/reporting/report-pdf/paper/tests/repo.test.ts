@@ -60,6 +60,17 @@ describe('ReportPaperRepo: the report row of one round', () => {
     expect(failed.eqs()).toEqual(MINE);
   });
 
+  it('whose: the student of a report whose PDF failed, else null', async () => {
+    const student = { id: 's1', name: 'سلمى' };
+    const t = setup({ [T]: [{ data: { link: { student } } }, { data: null }] });
+    await expect(t.repo.whose('r1')).resolves.toEqual(student);
+    expect(t.eqs()).toEqual([
+      ['id', 'r1'],
+      ['pdf_status', 'failed'],
+    ]);
+    await expect(t.repo.whose('r1')).resolves.toBeNull();
+  });
+
   it('askMissing: the SQL function, and how many it wrote', async () => {
     const t = setup({ 'rpc:ask_missing_report_papers': [{ data: 2 }] });
     await expect(t.repo.askMissing()).resolves.toBe(2);
@@ -68,5 +79,7 @@ describe('ReportPaperRepo: the report row of one round', () => {
   it('a database error is thrown, never read as «not wanted»', async () => {
     const t = setup({ [T]: [{ error: { message: 'timeout' } }] });
     await expect(t.repo.wanted(TURN)).rejects.toThrow('timeout');
+    const other = setup({ [T]: [{ error: { message: 'timeout' } }] });
+    await expect(other.repo.whose('r1')).rejects.toThrow('timeout');
   });
 });

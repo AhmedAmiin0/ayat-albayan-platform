@@ -3,27 +3,17 @@ import { localDateIn } from '@ab/time';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { EventListeners } from '@/common/infra/domain-events';
 import { ar } from '@/common/infra/i18n/server-text';
+import type { WorkKind } from '@/common/jobs/work';
 import { PushService } from '@/common/push/push.service';
-import type { GivenUpText } from './given-up.types';
 
 const ZONE = 'UTC';
 
-const general = (kind: string): GivenUpText => ({
-  title: ar.backgroundJobs.givenUpTitle,
-  reason: ar.backgroundJobs.givenUpReason.replace('{kind}', kind),
-});
-
-/** Kinds an admin can do something about, in their words; read late, for admins may edit them. */
-const OWN_WORDS: ReadonlyMap<string, () => GivenUpText> = new Map([
-  [
-    'report.paper',
-    () => ({ title: ar.backgroundJobs.papersTitle, reason: ar.backgroundJobs.papersReason }),
-  ],
-]);
+/** Their own module rings for each one, for it can name the thing and open it. */
+const TOLD_BY_THEIR_MODULE: ReadonlySet<string> = new Set<WorkKind>(['report.paper']);
 
 /**
- * work_item.failed → one admin bell a day and kind, as GivenUpAlerts does for lost events. A bell
- * that cannot be written is only logged (notifyAdmins); the report itself still shows it failed.
+ * work_item.failed → one admin bell a day and kind, as GivenUpAlerts does for lost events, unless
+ * the kind's own module tells it. A bell that cannot be written is only logged (notifyAdmins).
  */
 @Injectable()
 export class GivenUpWorkListener implements OnModuleInit {
@@ -36,13 +26,13 @@ export class GivenUpWorkListener implements OnModuleInit {
     this.listeners.register({ 'work_item.failed': (e) => this.tell(e) });
   }
 
-  private tell({ occurred_at: at, payload }: EventOf<'work_item.failed'>): Promise<void> {
+  private async tell({ occurred_at: at, payload }: EventOf<'work_item.failed'>): Promise<void> {
     const { kind } = payload;
-    const { title, reason } = OWN_WORDS.get(kind)?.() ?? general(kind);
-    return this.push.notifyAdmins('google_sync_alert', {
+    if (TOLD_BY_THEIR_MODULE.has(kind)) return;
+    await this.push.notifyAdmins('google_sync_alert', {
       subject: `work_given_up:${localDateIn(new Date(at), ZONE)}:${kind}`,
-      title,
-      vars: { reason },
+      title: ar.backgroundJobs.givenUpTitle,
+      vars: { reason: ar.backgroundJobs.givenUpReason.replace('{kind}', kind) },
       bellOnly: true,
     });
   }

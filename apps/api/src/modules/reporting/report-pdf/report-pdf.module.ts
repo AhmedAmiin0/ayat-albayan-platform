@@ -2,7 +2,7 @@ import { Inject, Module, type OnModuleInit } from '@nestjs/common';
 import { WorkModule, WorkTakers } from '@/common/jobs/work';
 import { ShortLinksModule } from '@/modules/platform/short-links';
 import { ReportFeedbackLink } from './feedback-link';
-import { ReportPaperRepo, ReportPaperTaker } from './paper';
+import { PaperBellListener, ReportPaperRepo, ReportPaperTaker } from './paper';
 import { PdfRenderer } from './render/pdf-renderer';
 import { ReportPdfJob } from './report-pdf.job';
 import { ReportPdfPublisher } from './report-pdf.publisher';
@@ -29,6 +29,7 @@ import { ReportReadyRepo } from './ready/report-ready.repo';
     ReportPdfJob,
     ReportPaperRepo,
     ReportPaperTaker,
+    PaperBellListener,
   ],
   exports: [ReportPdfJob],
 })

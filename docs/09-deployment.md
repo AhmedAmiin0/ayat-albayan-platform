@@ -72,11 +72,11 @@ One worker at a time runs the background jobs, held by a **worker lease** in the
 Work that is slow, or comes in masses, is a row in `work_items` first (migration `20261231000100_work_items.sql`; RLS on, no policy, functions for the service role only), written in the same commit as the change that needs it. So a stopped or killed process loses nothing. Code: `apps/api/src/common/jobs/work/`. Today one kind uses it: `report.paper`, the PDF of a lesson report.
 
 - **A turn:** `claim_work` hands an item to one process and counts the try; the hold lasts the kind's limit (`report.paper`: 2 minutes, plus 10 s). `finish_work` ends the turn and counts only with the token of that hold, so a process that comes back late changes nothing. A hold that ended (a killed process) is free again and the next one starts over.
-- **Tries:** `report.paper` gets three tries, 5 to 15 s and 30 to 90 s apart; then the item is `failed`, the report shows that it failed, and the admins get one bell a day.
-- **Refused** (the notification rules cannot be read, so it is unknown whether the family is told): no try is used and the lane rests, 30 s at first, then longer, up to 5 min. After 50 refusals (about four hours with one report waiting), or after a day with at least ten of them, the item ends as `failed` like above; a day without a worker alone ends nothing.
+- **Tries:** `report.paper` gets three tries, 5 to 15 s and 30 to 90 s apart; then the item is `failed`, the report shows that it failed, and the admins get a bell that names the student and opens their report history, where the PDF is asked for again (`paper-bell.listener.ts`). Any other kind rings one bell a day. Tries count only in a row: an item that waits for its own time (a report still inside the teacher's edit window) starts the count again.
+- **Refused** (the notification rules cannot be read, so it is unknown whether the family is told): no try is used and the lane rests, 30 s at first, then longer, up to 5 min. After 50 refusals (about four hours with one report waiting), or after a day with at least ten of them, the item ends as `failed` like above. The day starts at the first refusal, so a day without a worker ends nothing by itself.
 - **Stop for a deploy:** the paper in hand gets 16 s to end; what does not end goes back without a try used, and the next worker prints it.
 - **At once:** a lane (`paper`: 1) keeps its limit over all processes, for the count is taken in the database.
-- **Upkeep** (`work-upkeep`, every 10 min): removes items a week after they ended (failed ones after 90 days), ends those nobody could take within 14 days, asks again for reports that wait without an item, and lets its own heartbeat go stale (the bell of a stopped job) when an item could run for an hour and nobody took it.
+- **Upkeep** (`work-upkeep`, every 10 min): removes items a week after they ended (failed ones after 90 days), ends those nobody could take within 14 days, asks again for reports that wait without an item, and lets its own heartbeat go stale (the bell of a stopped job) when an item is still open an hour after it could first run: nobody takes it, or it is refused each time.
 
 | Variable | Unset | Meaning |
 |---|---|---|
@@ -85,7 +85,7 @@ Work that is slow, or comes in masses, is a row in `work_items` first (migration
 
 **Way back without a release:** put `WORK_OFF=report.paper` into the server's `.env`, then run the deploy workflow with `env_only`. Reports that wait are printed by the old timer; their items stay and end as `too_late` after 14 days without a bell. Taking the line out again (and another `env_only`) hands the work back; a report that was printed meanwhile is not printed again.
 
-**A restored copy:** the reports without a PDF in it get `lesson_reports.paper_quiet` (docs/backups.md, step 8): the PDF is made and nobody is told, whoever prints it and however often.
+**A restored copy:** the reports without a PDF in it get `lesson_reports.paper_quiet` (docs/backups.md, step 8): nobody is told, whoever prints it and however often. The ones that waited get their PDF by themselves; one that had failed, or never had one asked for, gets it only when a person asks («Regenerate PDF»), and quietly too.
 
 **Look** (SQL editor, reads only): `select * from work_health();` gives per kind what waits, what is in hand, what failed, and since when the oldest one waits.
 

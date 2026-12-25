@@ -21,38 +21,35 @@ function boot() {
 }
 
 describe('GivenUpWorkListener: one admin bell a day and kind of work given up', () => {
-  it('a report’s paper: in words an admin knows, with what to press; the bell only', async () => {
-    const t = boot();
-    await t.deliver(failed('report.paper'));
-    expect(t.notifyAdmins).toHaveBeenCalledExactlyOnceWith('google_sync_alert', {
-      subject: 'work_given_up:2026-12-24:report.paper',
-      title: ar.backgroundJobs.papersTitle,
-      vars: { reason: ar.backgroundJobs.papersReason },
-      bellOnly: true,
-    });
-    expect(ar.backgroundJobs.papersReason).toContain(ar.reports.retryPdf);
-  });
-
-  it('a kind without words of its own: the general text, which names the kind', async () => {
+  it('the general text names the kind; the bell only', async () => {
     const t = boot();
     await t.deliver(failed('probe.first'));
-    const event = t.notifyAdmins.mock.calls[0]?.[1];
-    expect(event?.title).toBe(ar.backgroundJobs.givenUpTitle);
-    expect(event?.vars.reason).toContain('probe.first');
+    expect(t.notifyAdmins).toHaveBeenCalledExactlyOnceWith('google_sync_alert', {
+      subject: 'work_given_up:2026-12-24:probe.first',
+      title: ar.backgroundJobs.givenUpTitle,
+      vars: { reason: ar.backgroundJobs.givenUpReason.replace('{kind}', 'probe.first') },
+      bellOnly: true,
+    });
+  });
+
+  it('a report’s paper is told by its own module, which names the student', async () => {
+    const t = boot();
+    await t.deliver(failed('report.paper'));
+    expect(t.notifyAdmins).not.toHaveBeenCalled();
   });
 
   it('the same day and kind have one subject (one bell), another day a new one', async () => {
     const t = boot();
-    await t.deliver(failed('report.paper', '2026-12-24T01:00:00.000Z'));
-    await t.deliver(failed('report.paper', '2026-12-24T09:00:00.000Z'));
-    await t.deliver(failed('report.paper', '2026-12-25T00:00:00.000Z'));
+    await t.deliver(failed('probe.first', '2026-12-24T01:00:00.000Z'));
+    await t.deliver(failed('probe.first', '2026-12-24T09:00:00.000Z'));
+    await t.deliver(failed('probe.first', '2026-12-25T00:00:00.000Z'));
     const subjects = t.notifyAdmins.mock.calls.map(([, event]) => event.subject);
     expect(new Set(subjects).size).toBe(2);
   });
 
-  it('never tells whose report it was: the bell carries no id', async () => {
+  it('carries no id: only the module of the kind knows whom it is about', async () => {
     const t = boot();
-    await t.deliver(failed('report.paper'));
+    await t.deliver(failed('probe.first'));
     expect(JSON.stringify(t.notifyAdmins.mock.calls)).not.toContain(REPORT);
   });
 });
