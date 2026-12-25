@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { staffPapersNoticeData } from '../people/staff/papers/notice';
-import { webNotificationPath } from './web-path';
+import { staffPapersNoticeData } from '../../people/staff';
+import { webNotificationPath } from '../web-path';
 
 const notice = { kind: 'meeting_invite', ...staffPapersNoticeData() };
 
