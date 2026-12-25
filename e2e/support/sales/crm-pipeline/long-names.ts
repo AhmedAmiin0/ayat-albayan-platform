@@ -9,16 +9,12 @@ import { freshDigits, seedLead } from '../../core/messages';
 export const SPACED = 'عبد الرحمن محمد عبد الله الحسيني القرشي الهاشمي من مدينة الرياض';
 const UNBROKEN = 'عبدالرحمنمحمدعبداللهالحسينيالقرشيالهاشميمنمدينةالرياضالجميلة';
 
+/** One after the other: freshDigits() reads the clock, so two seeds in one millisecond collide. */
 export async function seedLongNames(): Promise<void> {
-  // freshDigits follows the clock: both seeds run in one millisecond, so each adds its own digit.
-  const seed = (name: string, digit: number) =>
-    seedLead({
-      phone: `+${freshDigits()}${digit}`,
-      name,
-      status: 'contacted',
-      lastInboundHoursAgo: 0,
-    });
-  await Promise.all([seed(SPACED, 1), seed(UNBROKEN, 2)]);
+  const seed = (name: string) =>
+    seedLead({ phone: `+${freshDigits()}`, name, status: 'contacted', lastInboundHoursAgo: 0 });
+  await seed(SPACED);
+  await seed(UNBROKEN);
 }
 
 /** Opens the move dialog of the spaced card through its move button. */

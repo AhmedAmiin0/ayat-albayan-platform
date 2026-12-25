@@ -78,7 +78,8 @@ test.describe('the sales pipeline at real widths', () => {
         await shot(page, `move-confirm-${tag}`);
         await page.keyboard.press('Escape');
         await emptyPipeline(page);
-        await gotoLoaded(page, `/admin/pipeline?owner=all&stage=contacted&tab=${tab}`);
+        // The empty line is the wait: the inbox's own reads may still run beside it.
+        await page.goto(`/admin/pipeline?owner=all&stage=contacted&tab=${tab}`);
         await expect(page.getByText(words.crm.pipeline.states.empty).first()).toBeVisible();
         await shot(page, `empty-${tag}`);
       });
