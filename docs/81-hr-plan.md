@@ -66,6 +66,15 @@ Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf. It is in
 the MinIO `init.sh`; one API test keeps `init.sh` equal to `BUCKETS`. `backup.sh` leaves it out
 always, the Drive runner unless `hr_papers_backup` is on (docs/81 §6).
 
+`…111` to `…116` (part «staff records»): a login on file that becomes a teacher keeps its one row
+(`staff_teacher_link`); the view `staff_people` with `staff_page`, `staff_counts` and
+`staff_paper_facts` (`staff_people`); `staff_link_problem`, `staff_candidates` and `staff_import`
+(`staff_import`); `staff_end_work` and `staff_undo_end`, which also close and reopen the running
+contract (`staff_end`); the outbox row and the broadcast on the private topic `hr:staff`, event
+`staff_changed`, for the holders of `staff.read` or `staff.papers` (`staff_live`);
+`staff_departments_read`. A leader and the person themselves get no broadcast and read again when
+they open the page.
+
 `…110_staff_keys.sql`: the keys for the system admin role. `…120_staff_settings.sql` only if the
 settings seeder does not create the rows itself. `…130_stand_in.sql`: `lessons.stand_in_for` and the
 before-insert trigger that carries it on; `apply_lesson_changes` with an optional `keep_confirmed`
