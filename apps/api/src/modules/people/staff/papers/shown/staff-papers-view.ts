@@ -86,8 +86,8 @@ export class StaffPapersView {
 
   /** One question for all of them. */
   private async copied(rows: readonly StaffPaperRow[]): Promise<(row: StaffPaperRow) => boolean> {
-    const keys = rows.map((row) => storageKeyOf(row.path));
-    const copied = await this.copies.among({ bucket: BUCKETS.staffPapers, keys });
+    const files = rows.map((row) => ({ key: storageKeyOf(row.path), added_at: row.created_at }));
+    const copied = await this.copies.among({ bucket: BUCKETS.staffPapers, files });
     return (row) => copied.has(storageKeyOf(row.path));
   }
 }

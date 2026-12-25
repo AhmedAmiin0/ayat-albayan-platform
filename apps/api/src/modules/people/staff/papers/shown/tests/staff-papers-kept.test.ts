@@ -43,7 +43,7 @@ describe('StaffPapersView: papers past their keep time', () => {
     expect(replaced).toMatchObject([{ backed_up: true }]);
     const [ask] = copies.among.mock.calls.flat();
     expect(copies.among).toHaveBeenCalledOnce();
-    expect(ask?.keys).toEqual([PATH, OLD_PATH]);
+    expect(ask?.files.map(({ key }) => key)).toEqual([PATH, OLD_PATH]);
   });
 
   it('says nothing of it on the last day they are kept', async () => {
