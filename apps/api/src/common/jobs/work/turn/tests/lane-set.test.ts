@@ -35,9 +35,16 @@ describe('LaneSet', () => {
   it('a stop leaves a part of its time for giving items back; a later look reaches nobody', async () => {
     const { lane, lanes } = world();
     lanes.start([probeTaker()]);
-    await lanes.stop(1_000);
+    await expect(lanes.stop(1_000)).resolves.toBe('stopped');
     await lanes.look('paper');
     expect(lane.stop.mock.calls).toEqual([[800]]);
     expect(lane.look).not.toHaveBeenCalled();
+  });
+
+  it('a lane that never ends holds no shutdown up', async () => {
+    const { lane, lanes } = world();
+    lane.stop.mockReturnValue(new Promise(() => undefined));
+    lanes.start([probeTaker()]);
+    await expect(lanes.stop(20)).resolves.toBe('timed-out');
   });
 });

@@ -1,3 +1,5 @@
+import { stopWithin, type StopOutcome } from '@/common/jobs/shutdown';
+import type { WorkDelivery } from '@/common/jobs/work/work-delivery.port';
 import type { WorkLane } from '@/common/jobs/work/work.schemas';
 import type { WorkTaker } from '@/common/jobs/work/work.types';
 import type { OwnLane, RunningLane } from './lane-set.types';
@@ -5,8 +7,8 @@ import type { OwnLane, RunningLane } from './lane-set.types';
 /** The part of a stop in which items in hand may still end; the rest is for giving them back. */
 const GRACE = 0.8;
 
-/** The lanes of one process, whatever delivers their items: one for each lane that has a taker. */
-export class LaneSet {
+/** A delivery is the lanes of one process, one for each lane that has a taker; adapters say which. */
+export class LaneSet implements WorkDelivery {
   private lanes: ReadonlyMap<WorkLane, RunningLane> = new Map();
 
   constructor(private readonly laneOf: (own: OwnLane) => RunningLane) {}
@@ -20,10 +22,11 @@ export class LaneSet {
     for (const lane of this.lanes.values()) lane.start();
   }
 
-  async stop(withinMs: number): Promise<void> {
+  stop(withinMs: number): Promise<StopOutcome> {
     const lanes = [...this.lanes.values()];
     this.lanes = new Map();
-    await Promise.all(lanes.map((lane) => lane.stop(withinMs * GRACE)));
+    const stop = () => Promise.all(lanes.map((lane) => lane.stop(withinMs * GRACE)));
+    return stopWithin({ stop }, withinMs);
   }
 
   look(lane: WorkLane): Promise<void> {
