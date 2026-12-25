@@ -85,7 +85,7 @@ Work that is slow, or comes in masses, is a row in `work_items` first (migration
 | Variable | Unset | Meaning |
 |---|---|---|
 | `WORK_DELIVERY` | `table` | what hands the rows to their takers; `table` = every process that takes reads the table every 5 s, the worker also at once after a «run now»; `bullmq` = «Several processes» below |
-| `WORK_QUEUE_URL` | no store | the address of `bullmq`'s store with its password; the compose file builds it from `WORK_QUEUE_PASSWORD`. `bullmq` without it stops the start. Never `REDIS_URL`: the cache throws keys away when it is full |
+| `WORK_QUEUE_URL` | no store | the address of `bullmq`'s store with its password; the compose file builds it from `WORK_QUEUE_PASSWORD`. `bullmq` without it, or with one it cannot read, stops the start; the table never looks at it. Never `REDIS_URL`: the cache throws keys away when it is full |
 | `WORK_OFF` | nothing is off | kinds nobody takes, comma-separated. `report.paper` = the **way back**: the timer from before prints the reports: it reads `lesson_reports.pdf_status`, as it always did. A name that is no kind of this release is logged as a warning |
 
 **Way back without a release:** put `WORK_OFF=report.paper` into the server's `.env`, then run the deploy workflow with `env_only`. Reports that wait are printed by the old timer; one that it fails rings no bell while the line is there, as in the time before `work_items`. Their items stay and end as `too_late` after 14 days without a bell. Taking the line out again (and another `env_only`) hands the work back; a report that was printed meanwhile is not printed again, and one that failed meanwhile rings its bell then, without a new try.
@@ -120,8 +120,9 @@ The rows stay the truth: claims, limits, tries and pauses are the ones above. Bu
 | `ayat-queue` | `queue` | Valkey with a password, its own volume, `noeviction` (BullMQ asks for it), no port on the host | 96 MB |
 | `ayat-taker` | `taker` | the app with `APP_ROLE=taker`: heavy work only, no clock, no lease, `/health`, `/ready` and the kick route; it prints with a Chromium of its own | 768 MB |
 
-- **The store is away, empty or full:** a round it does not answer within 2 s takes straight from the table. When it is back the due rows become tickets again. No item is lost and none runs twice at a time, for the claim is taken in the database.
-- **A process dies with an item in hand:** as above, the hold ends and the next one starts over. Its ticket keeps BullMQ's place in the lane until the store notices (30 s).
+- **The store is away, empty or full:** a round it does not answer within 2 s takes straight from the table, and so does a round it refuses; the log says so once, not every time. A store that never starts does not stop a process either. When it is back the due rows become tickets again. No item is lost and none runs twice at a time, for the claim is taken in the database.
+- **A process dies with an item in hand:** as above, the hold ends and the next one starts over. Its ticket keeps BullMQ's place in the lane until the store notices (about a minute).
+- **A process rests** (its service refuses the work): it takes no further ticket until its rest is over; the tickets stay for the other processes.
 - **The worker is away:** a taker ends the tickets that are there; new ones come when a worker is back.
 - **At once:** the `paper` lane stays at 1 over all processes, so today a taker is a spare and not a second printer.
 - **A new main version of BullMQ** gets a new key prefix (`ab:work:6` in the code), so two versions never read each other's tickets during a roll.
@@ -147,6 +148,7 @@ Owner 2026-10-27: «Add redis for server caching». Code in `apps/api/src/common
 | Public custom config (`GET /settings/public`) | `custom-config:public` (60 s) | `custom-config` |
 | Integration overlay, numbers line config (Vault secrets) | **never** (values stay in each process) | `integrations` / `numbers`: the other processes reload from the database |
 | Notification rules snapshot, template display copies | never | `rules`, `templates` |
+| The admins' own wording (`TranslationsService`) | never | `translations`: every save and restore; without Redis the other processes read it again within five minutes |
 
 Each process keeps its own in-memory copy as before; Redis is asked on a miss, before the database. A write deletes the shared key (and again a second later, against a slower copy re-storing an old value), then publishes its topic on `ab:cache:invalidate` (every key and channel under `ab:cache:`); a process ignores its own announcements. The send gate (`whatsapp.settings.ts`) is never cached. **Failure is a miss:** no offline queue, 1 s connect and 250 ms command timeouts, every call capped at 500 ms; an error makes reads skip Redis for 5 s (deletes and announcements are always tried) and logs at most one warning a minute (never a value or the URL); the request reads the database. A write while Redis is down is not announced: the other processes catch up within their TTLs (the windows above). `/health` is unchanged (`{status:'ok'}`, public): it never shows the cache.
 

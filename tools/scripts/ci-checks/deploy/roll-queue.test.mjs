@@ -3,7 +3,8 @@
 // worker does everything from the table. Runs the real script against roll-fake.mjs.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { at, run } from '../roll-fake.mjs';
+import { at, run, SERVICES } from '../roll-fake.mjs';
+import { MARK } from './row-check.fixture.mjs';
 
 const UP = ['ayat-worker', 'ayat-pdf', 'ayat-api-a', 'ayat-api-b', 'ayat-lb'];
 const BOTH = ['ayat-queue', 'ayat-taker'];
@@ -34,12 +35,30 @@ test('--env-only recreates the taker, so it reads the new .env; the store keeps 
   assert.ok(at(r.log, START_QUEUE) >= 0);
 });
 
-test('a store or a taker that will not start only warns: the deploy goes on', () => {
-  const r = run('roll.sh', { up: UP, optional: BOTH, fail: [START_QUEUE, START_TAKER] });
+test('a store or a taker that cannot be created only warns: the release is live and noted', () => {
+  const up = [...UP, 'ayat-taker'];
+  const files = { 'src/.release-sha': 'abc' };
+  const r = run('roll.sh', { up, files, optional: BOTH, fail: ['ayat-queue', START_TAKER] });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /::warning::ayat-queue/);
-  assert.match(r.out, /::warning::ayat-taker/);
-  assert.ok(at(r.log, 'up -d --no-deps ayat-api-d') >= 0);
+  assert.match(r.out, /::warning::ayat-queue did not start/);
+  assert.match(r.out, /::warning::ayat-taker not healthy/);
+  assert.doesNotMatch(r.out, /ayat-taker healthy/, 'the old one that still runs is not the new one');
+  assert.equal(r.text('.api.sha'), 'abc');
+});
+
+test('the last call brings up all that must run, by name, and leaves the two optional ones out', () => {
+  const r = run('roll.sh', { up: UP, optional: BOTH });
+  const last = r.log.find((l) => l.includes('--no-recreate --remove-orphans'));
+  assert.deepEqual(last?.split('--remove-orphans ')[1]?.split(' ').toSorted(), SERVICES.toSorted());
+});
+
+test('the services cannot be read: the roll ends before it starts or stops anything', () => {
+  const up = [...UP, ...BOTH];
+  const r = run('roll.sh', { up, optional: BOTH, fail: ['config --services'] });
+  assert.notEqual(r.code, 0);
+  assert.deepEqual(r.log.filter((l) => / (up|stop) /.test(l)), []);
+  assert.ok(r.has(MARK), 'rollback.sh then only puts the files back');
+  assert.equal(r.names.staging, 'img-old', 'the name is the running image again');
 });
 
 test('a profile switched off: its container is stopped and removed, compose would leave it running', () => {
@@ -63,4 +82,12 @@ test('--stop-first: the taker runs jobs too, so it stops before the new worker s
   const stop = at(r.log, 'docker stop -t 30 id-ayat-taker');
   const start = at(r.log, 'up -d --no-deps ayat-worker');
   assert.ok(stop >= 0 && stop < start && start < at(r.log, START_TAKER), r.log.join('\n'));
+});
+
+test('--stop-first with a taker that will not stop: a warning, and the deploy goes on', () => {
+  const fail = ['stop -t 30 id-ayat-taker'];
+  const args = ['--stop-first'];
+  const r = run('roll.sh', { args, up: [...UP, ...BOTH], optional: BOTH, fail });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /::warning::the old ayat-taker did not stop/);
 });

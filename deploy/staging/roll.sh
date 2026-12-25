@@ -58,17 +58,18 @@ healthy() {
   return 1
 }
 
+# A failed `up` ends it here: behind `||` the shell goes on after an error, and the old container is healthy.
 roll() {
   # shellcheck disable=SC2086
-  dc up -d --no-deps $RECREATE "$1"
+  dc up -d --no-deps $RECREATE "$1" || return 1
   healthy "$1"
 }
 
 # This project's containers of one service (any state).
 ids() { docker ps -aq --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=$1"; }
 
-# Is the service's profile on (COMPOSE_PROFILES in .env)?
-enabled() { dc config --services | grep -qx "$1"; }
+# Is the service's profile on (COMPOSE_PROFILES in .env)? $SERVICES is read once, below.
+enabled() { echo "$SERVICES" | grep -qx "$1"; }
 
 # An optional service whose profile went off: compose itself would leave its container running.
 drop_disabled() {
@@ -218,6 +219,8 @@ elif [ -f .image-refused ]; then
   untouched 'ayat-api:staging names a refused image, deploy with a build'
 fi
 row_check || untouched 'the settings cannot read one row'
+# Read once, and not at all is a failed roll: an answer missing later would read as «switched off».
+SERVICES=$(dc config --services) || untouched 'the services cannot be read'
 # The shared cache first (docs/09 «Shared cache»): every copy and the worker find it as they start.
 dc up -d --no-deps ayat-redis
 # Heavy work's own two (docs/09 «Heavy work») never gate a deploy: without them ayat-worker does it all from the table.
@@ -226,7 +229,9 @@ if enabled ayat-queue; then
 fi
 # The taker runs jobs too.
 if [ "$STOP_FIRST" = yes ]; then
-  for c in $(ids ayat-taker); do docker stop -t 30 "$c" >/dev/null; done
+  for c in $(ids ayat-taker); do
+    docker stop -t 30 "$c" >/dev/null || echo '::warning::the old ayat-taker did not stop: it goes on until its own roll'
+  done
 fi
 
 legacy=$(ids ayat-api)
@@ -266,8 +271,10 @@ for s in ayat-taker ayat-queue; do
   drop_disabled "$s" || echo "::warning::$s is off in .env and could not be stopped"
 done
 
-# Anything left from an older layout of THIS project; old images of THIS project only.
-dc up -d --no-recreate --remove-orphans
+# Anything left from an older layout of THIS project; old images of THIS project only. By name, without heavy
+# work's own two: one of them that cannot be created has had its warning and must not fail a release that is live.
+# shellcheck disable=SC2046
+dc up -d --no-recreate --remove-orphans $(echo "$SERVICES" | grep -vx -e ayat-queue -e ayat-taker)
 docker image rm ayat-api:before >/dev/null 2>&1 || true
 rm -f .image-refused
 docker image prune -f --filter "label=com.docker.compose.project=$PROJECT" >/dev/null

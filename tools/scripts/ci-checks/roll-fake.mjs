@@ -14,6 +14,11 @@ import { fileURLToPath } from 'node:url';
 export const root = (p) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
 export const ROLE_FILE = 'src/apps/api/src/config/role/app-role.ts';
 const P = 'ayat-albayan-staging';
+/** docker-compose.yml's services without a profile. */
+export const SERVICES = [
+  ...['ayat-redis', 'ayat-worker', 'ayat-pdf', 'ayat-lb'],
+  ...['ayat-api-a', 'ayat-api-b', 'ayat-api-c', 'ayat-api-d'],
+];
 
 const DOCKER = `#!/bin/sh
 echo "docker $*" >> "$FAKE/log"
@@ -39,7 +44,7 @@ case "$*" in
   *ayat.worker-lease*) echo "$FAKE_LEASE" ;;
   *com.docker.compose.config-hash*)
     if [ -n "$FAKE_SAME" ]; then echo hash; else echo hash-old; fi ;;
-  "compose -p ${P} config --services") printf '%s\\n' "$FAKE_OPTIONAL" ;;
+  "compose -p ${P} config --services") printf '%s\\n' "$FAKE_SERVICES" ;;
   "compose -p ${P} config --hash "*) echo "$last hash" ;;
   "image inspect "*) cat "$FAKE/name-staging" || exit 1 ;;
   "inspect -f {{.Image}} "*) echo img-old ;;
@@ -118,7 +123,7 @@ export function run(
     mkdirSync(join(fake, 'bin'), { recursive: true });
     writeFakes(fake, up);
     const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), FAKE_LEASE: lease, FAKE_SAME: same ? '1' : '', FAKE_WAITS: String(waits), FAKE_REFUSALS: String(refusals), PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
-    Object.assign(env, { FAKE_ON_BUILD: onBuild, FAKE_OPTIONAL: optional.join('\n') });
+    Object.assign(env, { FAKE_ON_BUILD: onBuild, FAKE_SERVICES: [...SERVICES, ...optional].join('\n') });
     let out = '';
     let code = 0;
     try {
