@@ -38,6 +38,21 @@ describe('student channel edit / delete: open channel, text only, bell rows', ()
     expect((await t.call('DELETE', PORTAL, 'guardian')).statusCode).toBe(200);
   });
 
+  it('a teacher reads a number as •••: sent back in an edit it is refused, never stored', async () => {
+    const stored = 'الحلقة غدا، اتصلوا على 5550123';
+    const edit = async (body: string, as: 'teacher' | 'guardian') => {
+      const own = { sender_profile_id: as === 'teacher' ? 'p-t1' : 'p-g', sender_role: as };
+      t.edits.message.mockResolvedValue(messageRow({ id: M, created_at: now(), body: stored, ...own }));
+      const url = as === 'teacher' ? `/teachers/me/channels/${ST}/messages/${M}` : PORTAL;
+      return t.patch(url, as, { body });
+    };
+    const res = await edit('الحلقة بعد غد، اتصلوا على •••', 'teacher');
+    expect([res.statusCode, res.json().code]).toEqual([400, 'number_hidden']);
+    expect(t.edits.edit).not.toHaveBeenCalled();
+    expect((await edit('الحلقة بعد غد، اتصلوا على 5550123', 'teacher')).statusCode).toBe(200);
+    expect((await edit('الحلقة بعد غد، اتصلوا على •••', 'guardian')).statusCode).toBe(200);
+  });
+
   it('an edit rewrites the recipients’ bell rows with the new text; a delete with the deleted line', async () => {
     await t.patch(PORTAL, 'guardian', { body: 'النص الجديد' });
     expect(t.bell.rewrite).toHaveBeenCalledWith({ messageId: M, body: 'أم سلمى: النص الجديد' });

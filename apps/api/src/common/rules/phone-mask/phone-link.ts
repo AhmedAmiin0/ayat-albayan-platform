@@ -1,6 +1,6 @@
 import { splitLinks } from '@ab/shared';
 import { withoutIds, withoutSiteIds } from './link-ids';
-import { hasPhone, maskPhones, phonesIn } from './phone-mask';
+import { hasPhone, maskPhones, PHONE_MASK, phonesIn } from './phone-mask';
 import { digitCount } from './plain-text';
 
 // A teacher reads the chat's links (docs/72 Part 7 item 6) but never a family's phone, so a link
@@ -43,3 +43,7 @@ export const maskBody = (body: string): string =>
   splitLinks(body)
     .map(({ text, href }) => maskPart(text, href))
     .join('');
+
+/** An edit made from the masked text would store the mask in place of the number it stands for. */
+export const losesPhone = (stored: string, typed: string): boolean =>
+  typed.includes(PHONE_MASK) && maskBody(stored) !== stored;
