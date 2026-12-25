@@ -1,4 +1,3 @@
-import type { Permission } from '@ab/catalog';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { AccountHeaderAvatar } from '@/account/components/AccountHeaderAvatar';
@@ -20,11 +19,12 @@ import { ClockFormatPicker } from '@/more/appearance/ClockFormatPicker';
 import { ClassroomSection } from '@/more/sections/ClassroomSection';
 import { FinanceSection } from '@/more/sections/FinanceSection';
 import { MoneySection } from '@/more/sections/MoneySection';
+import type { MoreScreenProps } from './MoreScreen.types';
 import { useMoreScreen } from './use-more-screen';
 
 /** R-MOB-02, R-ACC-01. */
-export function MoreScreen({ can = () => true }: { can?: (permission: Permission) => boolean }) {
-  const { leaving, logout, crm } = useMoreScreen(can);
+export function MoreScreen({ can = () => true, admin = false }: MoreScreenProps) {
+  const { leaving, logout, crm } = useMoreScreen(can, admin);
   return (
     <Screen scroll>
       <ScreenHeader title={t.mobile.more} trailing={<AccountHeaderAvatar href="/more/account" />} />
@@ -35,11 +35,24 @@ export function MoreScreen({ can = () => true }: { can?: (permission: Permission
           <ListRow key={row.title} title={row.title} onPress={() => router.push(row.href)} />
         ))}
         {/* Dynamic roles: each list shows only when the held role grants it. */}
-        {can('teachers.read') && <ListRow title={t.nav.teachers} onPress={() => router.push('/more/teachers')} />}
-        {can('applicants.read') && <ListRow title={t.nav.jobApplicants} onPress={() => router.push('/more/job-applicants')} />}
-        {can('feedback.read') && <ListRow title={t.mobile.feedback.title} onPress={() => router.push('/more/feedback')} />}
-        {can('pricing.read') && <ListRow title={t.pricing.title} onPress={() => router.push('/more/pricing')} />}
-        {can('users.read') && <ListRow title={t.users.nav} onPress={() => router.push('/more/users')} />}
+        {can('teachers.read') && (
+          <ListRow title={t.nav.teachers} onPress={() => router.push('/more/teachers')} />
+        )}
+        {can('applicants.read') && (
+          <ListRow
+            title={t.nav.jobApplicants}
+            onPress={() => router.push('/more/job-applicants')}
+          />
+        )}
+        {can('feedback.read') && (
+          <ListRow title={t.mobile.feedback.title} onPress={() => router.push('/more/feedback')} />
+        )}
+        {can('pricing.read') && (
+          <ListRow title={t.pricing.title} onPress={() => router.push('/more/pricing')} />
+        )}
+        {can('users.read') && (
+          <ListRow title={t.users.nav} onPress={() => router.push('/more/users')} />
+        )}
       </InsetGroup>
       <SalesSection can={can} />
       <MoneySection can={can} />

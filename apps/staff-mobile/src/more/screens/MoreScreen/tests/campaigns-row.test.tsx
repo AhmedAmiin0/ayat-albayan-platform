@@ -16,17 +16,22 @@ const clientWith = (on: boolean) => {
 };
 
 test('campaigns off: no «الحملات» row, even with broadcast.send', async () => {
-  await renderWithQuery(<MoreScreen can={has('broadcast.send')} />, clientWith(false));
+  await renderWithQuery(<MoreScreen admin can={has('broadcast.send')} />, clientWith(false));
   expect(screen.queryByRole('button', { name: TITLE })).toBeNull();
 });
 
 test('campaigns on without broadcast.send: no row', async () => {
-  await renderWithQuery(<MoreScreen can={has('inbox.read')} />, clientWith(true));
+  await renderWithQuery(<MoreScreen admin can={has('inbox.read')} />, clientWith(true));
   expect(screen.queryByRole('button', { name: TITLE })).toBeNull();
 });
 
 test('campaigns on with broadcast.send: the row opens the list', async () => {
-  await renderWithQuery(<MoreScreen can={has('broadcast.send')} />, clientWith(true));
+  await renderWithQuery(<MoreScreen admin can={has('broadcast.send')} />, clientWith(true));
   await fireEvent.press(screen.getByRole('button', { name: TITLE }));
   expect(router.push).toHaveBeenCalledWith('/more/campaigns');
+});
+
+test('a base role that is not admin never sees the row, even with the key', async () => {
+  await renderWithQuery(<MoreScreen can={has('broadcast.send')} />, clientWith(true));
+  expect(screen.queryByRole('button', { name: TITLE })).toBeNull();
 });

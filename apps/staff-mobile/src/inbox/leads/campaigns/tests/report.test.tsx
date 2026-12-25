@@ -94,3 +94,12 @@ test('done: no menu at all', async () => {
   expect(await screen.findByText(C.states.done)).toBeTruthy();
   expect(screen.queryByTestId('campaign-menu')).toBeNull();
 });
+
+test('a failed read keeps the header with its way back', async () => {
+  mockApi.onRead(async () => {
+    throw new Error('offline');
+  });
+  await renderWithQuery(<CampaignScreen />, campaignsClient());
+  expect(await screen.findByText(C.errors.load)).toBeTruthy();
+  expect(screen.getByRole('header', { name: C.title })).toBeTruthy();
+});

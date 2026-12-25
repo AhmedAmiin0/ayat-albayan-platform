@@ -25,7 +25,7 @@ export function CampaignWizard(props: CampaignWizardProps) {
       <WizardSteps labels={v.labels} current={v.index} stepOf={t.booking.stepOf} />
       {v.step === 'audience' && <AudienceStep draft={v.draft} onChange={v.change} />}
       {v.step === 'message' && <MessageStep draft={v.draft} onChange={v.change} />}
-      {v.step === 'review' && <ReviewStep campaign={props.campaign} />}
+      {v.step === 'review' && <ReviewStep campaign={props.campaign} onBack={v.back} />}
       {v.error && <FormAlert>{v.error}</FormAlert>}
       {v.step !== 'review' && (
         <StickyBar>

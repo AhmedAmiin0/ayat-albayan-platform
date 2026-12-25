@@ -30,11 +30,19 @@ export function ReviewStep(props: ReviewStepProps) {
           {v.tested && <p className="text-sm text-ink-2">{t.crm.campaigns.testSent}</p>}
           {v.error && <FormAlert>{v.error}</FormAlert>}
           {v.asking && (
-            <InlineConfirm message={v.confirmText} onConfirm={v.start} onCancel={v.cancel} />
+            <InlineConfirm
+              message={v.confirmText}
+              busy={v.starting}
+              onConfirm={v.start}
+              onCancel={v.cancel}
+            />
           )}
           <StickyBar>
             <ButtonRow>
-              <Button variant="secondary" onClick={v.test}>
+              <Button variant="secondary" onClick={props.onBack}>
+                {t.crm.campaigns.actions.back}
+              </Button>
+              <Button variant="secondary" onClick={v.test} disabled={v.testing}>
                 {t.crm.campaigns.test}
               </Button>
               <Button onClick={v.ask} disabled={!v.canStart}>

@@ -21,10 +21,18 @@ export function CampaignScreen() {
       <OffScreen title={t.crm.campaigns.title} message={t.crm.campaigns.off} onBack={s.back} />
     );
   }
-  if (s.detail.isError) {
-    return <ErrorState message={t.crm.campaigns.errors.load} onRetry={s.retry} />;
+  if (!s.view || !s.detail.data) {
+    return (
+      <Screen>
+        <BackHeader title={t.crm.campaigns.title} onBack={s.back} />
+        {s.detail.isError ? (
+          <ErrorState message={t.crm.campaigns.errors.load} onRetry={s.retry} />
+        ) : (
+          <SkeletonCard />
+        )}
+      </Screen>
+    );
   }
-  if (!s.view || !s.detail.data) return <SkeletonCard />;
   return (
     <Screen scroll>
       <BackHeader

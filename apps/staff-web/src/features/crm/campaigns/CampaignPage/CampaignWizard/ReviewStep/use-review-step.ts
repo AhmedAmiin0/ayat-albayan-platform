@@ -32,6 +32,8 @@ export function useReviewStep({ campaign }: ReviewStepProps) {
       ),
     test: () => test.mutate(campaign.id),
     tested: test.isSuccess,
+    testing: test.isPending,
+    starting: start.isPending,
     error: failed ? broadcastErrorText(failed, C, { seen: view.total }) : null,
   };
 }

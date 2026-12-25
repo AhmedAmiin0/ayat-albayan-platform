@@ -56,10 +56,13 @@ describe('a campaign draft: the three steps', () => {
     );
   });
 
-  it('the next save carries the version the last save answered, not the stale one', async () => {
+  it('the next save carries the last answered version; the review can go back', async () => {
     await toReview();
     const saves = mockApi.writes().filter((w) => w.method === 'PATCH');
     expect(saves.map((w) => z.object({ version: z.int() }).parse(w.body).version)).toEqual([1, 2]);
+    await screen.findByText(C.restHours);
+    fireEvent.click(screen.getByRole('button', { name: C.actions.back }));
+    expect(await screen.findByRole('button', { name: C.actions.next })).toBeTruthy();
   });
 
   it('the review says who it reaches and why some are left out, and the message as sent', async () => {
