@@ -28,7 +28,7 @@ describe('the rest of a course never goes from a woman to a man (R-OPEN)', () =>
     expect(t.writer.apply).not.toHaveBeenCalled();
   });
 
-  it('new times with the same teacher ask nothing, and a retry gets its first answer', async () => {
+  it('new times go on with her teacher, and a retry gets its first answer', async () => {
     const t = setup({ fit: aManForAGirl(MAN, [S1]) });
     await expect(
       t.service.change({ ...BODY, clientRequestId: requestId }, actor),

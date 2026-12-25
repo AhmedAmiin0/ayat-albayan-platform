@@ -4452,23 +4452,6 @@
       "count": 2
     }
   },
-  "src/features/teaching/booking/BookingWizard/BookingWizard.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/WizardBody.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -4971,17 +4954,6 @@
   "src/features/teaching/meetings/NewMeetingMenu.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/teaching/meetings/instant/InstantLessonDialog.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/features/teaching/meetings/instant/instant-form.ts": {

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useHolds } from '@ab/mobile-kit';
 
-/** «اختر معلمة»: today's change of teacher, or her file while she has no package to change. */
+/** A woman for this girl: today's change of teacher, or her file while she has no package. */
 export function useWomanChoice() {
   const mayChange = useHolds('students.change_teacher');
   const [girlId, setGirlId] = useState<string | null>(null);

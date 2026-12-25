@@ -6,7 +6,7 @@ import { RuleChange } from './RuleChange';
 import { RuleReading } from './RuleReading';
 import type { RuleContentProps } from './RuleContent.types';
 
-/** The two answers, what the picked one changes, the last change and «حفظ». */
+/** The two answers, what the picked one changes, the last change and the save button. */
 export function RuleContent({ view, editor, lines, refused }: RuleContentProps) {
   if (!view.may_change) return <RuleReading view={view} />;
   return (

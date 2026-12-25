@@ -3,14 +3,13 @@ import { usesPlatform, type Conflict, type CourseChangeRequest } from '@ab/sched
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { toldOf } from './notices/course-change.notice-plan';
+import { leadFirst } from './course-change.lead';
 import { changePayload } from './course-change.payload';
 import type { RouteOwner as ChangeRole } from '@ab/catalog';
 import type { Loaded, Planned } from './course-change.planner';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
 import { CourseChangeDeps } from './course-change.writer';
-import {
-  SalesBookingScope,
-} from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
+import { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import { assertOwnStudents } from '@/modules/teaching/booking/sales/booking/sales-booking.scope';
 import { isSales } from '@/common/auth/roles';
 import { httpError } from '@/common/http/errors';
@@ -104,7 +103,9 @@ export class CourseChange {
 
   private async planned(req: CourseMove, actor: ChangeActor, sub: CourseSub): Promise<Planned> {
     const loaded = await this.load(sub);
-    if (req.teacherId) await this.assertTeacher(req.teacherId, sub.student_id);
+    // Asked also when nobody named a teacher: he may have left her while his rule is still active.
+    const teacherId = req.teacherId ?? loaded.active[0]?.teacher_id;
+    if (teacherId) await this.assertTeacher(teacherId, sub.student_id);
     return this.deps.planner.planned(req, actor.role, loaded);
   }
 
@@ -121,7 +122,7 @@ export class CourseChange {
     // A running rule without subscription_id it cannot own (a group, or one into the next package).
     if (active.some((r) => r.course?.clean === false))
       throw httpError(HttpStatus.CONFLICT, 'course_unattributed');
-    return { sub, active, all };
+    return { sub, active: leadFirst(active), all };
   }
 
   /** Every new lesson against the (new) teacher's and the student's time; moved lessons, old rules out. */

@@ -1,11 +1,12 @@
 import { courseDaysPerWeek, courseLessonCount, type BookedCourse } from '@ab/shared';
 import { DURATIONS, type PackageSize } from '@ab/catalog';
 import { type DayTime, wallParts } from '@ab/schedule';
+import { latestSet } from './latest-set';
 
 // Rules sharing a subscription_id (migration 470); pure; local dates compare as strings.
 
 /** One schedule_rules row of a course, with its subscription's plan. */
-export type CourseRuleRow = {
+export interface CourseRuleRow {
   id: string;
   subscription_id: string;
   teacher_id: string;
@@ -21,7 +22,7 @@ export type CourseRuleRow = {
   sub: { package: PackageSize | null; lessons_total: number; lessons_used_before?: number };
   /** The course teacher's zone. */
   teacher: { tz: string } | null;
-};
+}
 
 const hhmm = (time: string) => time.slice(0, 5);
 
@@ -33,9 +34,9 @@ const covers = (rows: readonly CourseRuleRow[], today: string): boolean =>
   rows.some((r) => r.status === 'active' && r.starts_on <= today && (r.ends_on ?? today) >= today);
 
 /**
- * The first day ≥ today any active rule of `rows` may still hold a lesson on (greatest(starts_on, today)
- * over those with ends_on null or ≥ today): a pending change keeps the old rules' days before its own
- * start. today when none.
+ * The first day ≥ today any active rule of `rows` may still hold a lesson on (greatest(starts_on,
+ * today) over those with ends_on null or ≥ today): a pending change keeps the old rules' days
+ * before its own start. today when none.
  */
 const opensFrom = (rows: readonly CourseRuleRow[], today: string): string =>
   rows
@@ -44,26 +45,14 @@ const opensFrom = (rows: readonly CourseRuleRow[], today: string): string =>
     .sort()[0] ?? today;
 
 /**
- * Capped rules that hold a day: a rule ended before its first day (a change, a cancel) ends the
- * day before it (ends_on = starts_on − 1, migration 20261219000300), maybe after the course's end.
- */
-const endRules = (rows: readonly CourseRuleRow[]): CourseRuleRow[] =>
-  rows.filter((r) => r.ends_on !== null && r.ends_on >= r.starts_on);
-
-/**
- * A course from its rules: the latest set (the rules ending on its last day; a rescheduled or
- * changed rule ended earlier), led by the first one (no first_rule_id); `running` when one of its
- * active rules (of any set: a pending change keeps the old ones) covers today in its zone; opensOn
- * from opensFrom. null without a capped rule that holds a day (endRules).
+ * A course from the latest set of its rules (latestSet); `running` when one of its active rules
+ * (of any set: a pending change keeps the old ones) covers today in its zone; opensOn from
+ * opensFrom. null without a latest set.
  */
 export function bookedCourse(rows: readonly CourseRuleRow[], now: Date): BookedCourse | null {
-  const deciding = endRules(rows);
-  const ends = deciding.map((r) => r.ends_on).filter((d): d is string => d !== null);
-  const endsOn = ends.sort().at(-1);
-  if (!endsOn) return null;
-  const latest = deciding.filter((r) => r.ends_on === endsOn);
-  const head = latest.find((r) => r.first_rule_id === null) ?? latest[0];
-  if (!head) return null;
+  const set = latestSet(rows);
+  if (!set) return null;
+  const { endsOn, latest, head } = set;
   const durationMin = DURATIONS.find((d) => d === head.duration_min);
   if (durationMin === undefined)
     throw new Error(`rule ${head.id} has duration ${head.duration_min}`);
@@ -102,15 +91,28 @@ export function studentCourses(rows: readonly CourseRuleRow[], now: Date): Booke
     .sort((a, b) => b.endsOn.localeCompare(a.endsOn));
 }
 
-/** The first day of its active rules starting after today in its zone (a course booked ahead), or null. */
-const upcomingFrom = (rows: readonly CourseRuleRow[], c: BookedCourse, now: Date): string | null => {
+/** The first day of its active rules after today in its zone (a course booked ahead), or null. */
+const upcomingFrom = (
+  rows: readonly CourseRuleRow[],
+  c: BookedCourse,
+  now: Date,
+): string | null => {
   const today = dayIn(now, c.tz);
   const own = rows.filter((r) => r.subscription_id === c.subscriptionId && r.status === 'active');
-  return own.map((r) => r.starts_on).filter((d) => d > today).sort()[0] ?? null;
+  return (
+    own
+      .map((r) => r.starts_on)
+      .filter((d) => d > today)
+      .sort()[0] ?? null
+  );
 };
 
 /** The running course, else the earliest upcoming, so a renewal booked ahead never hides it. */
-export function currentCourse(rows: readonly CourseRuleRow[], courses: readonly BookedCourse[], now: Date): BookedCourse | null {
+export function currentCourse(
+  rows: readonly CourseRuleRow[],
+  courses: readonly BookedCourse[],
+  now: Date,
+): BookedCourse | null {
   const running = courses.find((c) => c.running);
   if (running) return running;
   const ahead = courses
@@ -120,14 +122,14 @@ export function currentCourse(rows: readonly CourseRuleRow[], courses: readonly 
   return ahead[0]?.c ?? null;
 }
 
-type CourseFactsInput = {
+interface CourseFactsInput {
   rows: readonly CourseRuleRow[];
   now: Date;
   /** The newest unpaid / active subscription (the one the wizard books), if any. */
   subscriptionId: string | null;
   /** That subscription already has its course. */
   booked: boolean;
-};
+}
 
 /**
  * SalesCourseView.previous: the latest course of another subscription while the newest one has no

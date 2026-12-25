@@ -22,34 +22,49 @@ const withMan = ({ id, code }: Girl, { teacher }: Named): GirlWithMan => ({
 });
 const linked = (girl: LinkedGirl) => girl.links.map(({ by }) => withMan(girl, by));
 
-/** The girls whose teacher in the file, in a running rule or in a lesson ahead is a man. */
+const named = (girl: Girl & Named) => withMan(girl, girl);
+
+/** The girls whose teacher in a running rule, in the file or in a lesson ahead is a man. */
 @Injectable()
 export class GirlsWithManRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** Each girl once: with the man in her file first, then of a rule, then of a lesson. */
+  /** Each girl once: a rule tells who teaches her now better than her file, a lesson comes last. */
   async list(): Promise<GirlWithMan[]> {
     const now = new Date();
     const [inFile, inRule, inLesson] = await Promise.all([
-      this.inFile(),
+      this.inFile(now),
       this.inRule(now),
       this.inLesson(now),
     ]);
-    const found = [
-      ...rows(inFile).map((girl) => withMan(girl, girl)),
-      ...[...rows(inRule), ...rows(inLesson)].flatMap(linked),
-    ];
+    const byRule = rows(inRule).flatMap(linked);
+    const found = [...byRule, ...rows(inFile).map(named), ...rows(inLesson).flatMap(linked)];
     const byId = new Map<string, GirlWithMan>();
     for (const girl of found) if (!byId.has(girl.id)) byId.set(girl.id, girl);
     return [...byId.values()].slice(0, MOST_GIRLS);
   }
 
-  private inFile() {
+  /**
+   * A booking with a woman and the end of a course both leave the man in the file, so there he
+   * counts only for a girl who has not left and whom no woman teaches.
+   */
+  private inFile(now: Date) {
     return this.db
       .from('students')
-      .select('id, code, teacher:teachers!inner(display_name_ar)')
+      .select(
+        'id, code, teacher:teachers!inner(display_name_ar), womanRules:schedule_rule_students(by:schedule_rules!inner(teacher:teachers!inner(id))), womanLessons:lesson_students(by:lessons!inner(teacher:teachers!inner(id)))',
+      )
       .eq('gender', 'female')
       .eq('teacher.gender', 'male')
+      .neq('status', 'churned')
+      .eq('womanRules.by.teacher.gender', 'female')
+      .neq('womanRules.by.status', 'ended')
+      .or(stillRuns(now), { referencedTable: 'womanRules.by' })
+      .is('womanRules', null)
+      .eq('womanLessons.by.teacher.gender', 'female')
+      .in('womanLessons.by.status', AHEAD)
+      .gt('womanLessons.by.ends_at', now.toISOString())
+      .is('womanLessons', null)
       .order('code')
       .limit(MOST_GIRLS);
   }

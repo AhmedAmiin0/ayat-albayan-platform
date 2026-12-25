@@ -6301,17 +6301,6 @@
       "count": 2
     }
   },
-  "src/modules/teaching/booking/core/course-read.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    }
-  },
   "src/modules/teaching/booking/core/makeup/booking.makeup.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1

@@ -22,25 +22,51 @@ describe('GirlsWithManRepo.list: the girls whom a man teaches now', () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date(NOW), toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 
-  it('names each girl once: the man in her file first, then of a rule, then of a lesson', async () => {
+  it('names each girl once: the man of a running rule first, then in her file, then of a lesson', async () => {
     const { repo } = over(
-      { data: [inFile('a', 'file man')] },
-      { data: [inLink('a', 'rule man'), inLink('b', 'rule man')] },
+      { data: [inFile('a', 'file man'), inFile('b', 'file man')] },
+      { data: [inLink('a', 'rule man')] },
       { data: [inLink('a', 'lesson man'), inLink('b', 'lesson man'), inLink('c', 'lesson man')] },
     );
     expect(await repo.list()).toEqual([
-      { id: 'a', code: 'AB-a', man: 'file man' },
-      { id: 'b', code: 'AB-b', man: 'rule man' },
+      { id: 'a', code: 'AB-a', man: 'rule man' },
+      { id: 'b', code: 'AB-b', man: 'file man' },
       { id: 'c', code: 'AB-c', man: 'lesson man' },
     ]);
   });
 
-  it('asks for girls and men only, in a rule that still runs or a lesson ahead', async () => {
+  it('the man in her file counts only while no woman teaches her and she has not left', async () => {
+    const { repo, asked, argsOf } = over(none, none, none);
+    await repo.list();
+    const [columns] = argsOf('students', 'select') ?? [];
+    expect(columns).toContain('womanRules:schedule_rule_students(by:schedule_rules!inner(');
+    expect(columns).toContain('womanLessons:lesson_students(by:lessons!inner(');
+    expect(asked('is')).toEqual([
+      ['is', 'womanRules', null],
+      ['is', 'womanLessons', null],
+    ]);
+    expect(asked('eq', 'neq', 'or', 'in', 'gt').slice(0, 9)).toEqual([
+      ...[
+        ['eq', 'gender', 'female'],
+        ['eq', 'teacher.gender', 'male'],
+      ],
+      ['neq', 'status', 'churned'],
+      ...[
+        ['eq', 'womanRules.by.teacher.gender', 'female'],
+        ['neq', 'womanRules.by.status', 'ended'],
+      ],
+      ['or', STILL_RUNS, { referencedTable: 'womanRules.by' }],
+      ['eq', 'womanLessons.by.teacher.gender', 'female'],
+      ['in', 'womanLessons.by.status', [...OCCUPYING_LESSON_STATUSES]],
+      ['gt', 'womanLessons.by.ends_at', NOW],
+    ]);
+  });
+
+  it('a rule that still runs or a lesson ahead with a man counts whatever else she has', async () => {
     const { repo, asked } = over(none, none, none);
     expect(await repo.list()).toEqual([]);
     const isGirl = ['eq', 'gender', 'female'];
-    expect(asked('eq', 'neq', 'or', 'in', 'gt')).toEqual([
-      ...[isGirl, ['eq', 'teacher.gender', 'male']],
+    expect(asked('eq', 'neq', 'or', 'in', 'gt').slice(9)).toEqual([
       ...[isGirl, ['eq', 'links.by.teacher.gender', 'male'], ['neq', 'links.by.status', 'ended']],
       ['or', STILL_RUNS, { referencedTable: 'links.by' }],
       ...[isGirl, ['eq', 'links.by.teacher.gender', 'male']],

@@ -8,6 +8,8 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { fakeSettings } from '@/common/settings/settings.fakes';
 import { REQUIRE_ON } from '@/modules/sales/sales/rule/sales-ownership-rule.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
+import { TeacherFit } from '@/modules/people/teachers';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { SalesRepo } from '@/modules/sales/sales/shared';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { BODY, CLASH, RULE_A, RULE_B, S1, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/course-change.fakes';
@@ -58,6 +60,7 @@ describe('POST /sales/booking/course/change[/check] with sales.renew_any', () =>
       .overrideProvider(SalesRepo).useValue(sales)
       .overrideProvider(SettingsService).useValue(fakeSettings(REQUIRE_ON))
       .overrideProvider(ConflictChecker).useValue(checker)
+      .overrideProvider(TeacherFit).useValue(aFit())
       .overrideProvider(CourseChangeRepo).useValue(queries)
       .overrideProvider(CourseLessonRepo).useValue(lessons)
       .overrideProvider(CourseChangeWriter).useValue(writer)

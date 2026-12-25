@@ -40,6 +40,7 @@ export class TeacherFitRepo {
     return new Map(studentIds.map((id) => [id, [...new Set(menOf(id))]]));
   }
 
+  /** A girl who left keeps her teacher in the file, and he teaches her no more. */
   async teachesGirl(teacherId: string): Promise<boolean> {
     const now = new Date();
     const [byFile, byRule, byLesson] = await Promise.all([
@@ -48,6 +49,7 @@ export class TeacherFitRepo {
         .select('id')
         .eq('teacher_id', teacherId)
         .eq('gender', 'female')
+        .neq('status', 'churned')
         .limit(1),
       this.db
         .from('schedule_rule_students')

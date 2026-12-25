@@ -69,7 +69,7 @@ describe('TeacherFitRepo', () => {
     },
   );
 
-  it('asks only for girls of this teacher whose rule still runs or whose lesson is ahead', async () => {
+  it('asks for girls of this teacher who have not left, whose rule runs or whose lesson is ahead', async () => {
     const { repo, filters } = over({
       students: [none],
       schedule_rule_students: [none],
@@ -79,6 +79,7 @@ describe('TeacherFitRepo', () => {
     expect(filters('students')).toEqual([
       ['eq', 'teacher_id', 'm'],
       ['eq', 'gender', 'female'],
+      ['neq', 'status', 'churned'],
     ]);
     const girlOfHis = [
       ['eq', 'student.gender', 'female'],
