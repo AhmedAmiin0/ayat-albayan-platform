@@ -38,6 +38,22 @@ test.describe('work items: the room of a lane (SQL)', () => {
     });
   });
 
+  test('nor does an item that waits for its own time', async () => {
+    await rolledBack(async (tx) => {
+      await ask(tx, { subject: 'a', key: 'a:1', dueAt: '2099-01-01T00:00:00Z' });
+      await ask(tx, { subject: 'b', key: 'b:1' });
+      expect((await claim(tx)).map((i) => i.key)).toEqual(['b:1']);
+    });
+  });
+
+  test('a limit that was lowered below what is in hand leaves no room', async () => {
+    await rolledBack(async (tx) => {
+      for (const key of ['1', '2', '3']) await ask(tx, { subject: key, key });
+      expect(await claim(tx, { atOnce: 2, take: 2 })).toHaveLength(2);
+      expect(await claim(tx, { atOnce: 1 })).toHaveLength(0);
+    });
+  });
+
   test('no more than asked for, however much room there is', async () => {
     await rolledBack(async (tx) => {
       for (const key of ['1', '2', '3']) await ask(tx, { subject: key, key });

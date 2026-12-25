@@ -9,7 +9,7 @@ import { ask, claim, finish, itemOf } from '../../support/platform/work-items';
 
 const KIND = 'report.paper';
 
-async function report(tx: Tx, paper: string, status = 'submitted') {
+async function report(tx: Tx, paper: string | null, status = 'submitted') {
   const s = await seed(tx);
   await tx`update public.lessons set status = 'completed' where id = ${s.lesson}`;
   const [row] = await tx<{ id: string }[]>`insert into public.lesson_reports
@@ -34,15 +34,20 @@ test.describe('the report asks for its paper (SQL)', () => {
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
 
-  test('turning to pending writes one item with the report and its round', async () => {
-    await rolledBack(async (tx) => {
-      const { id } = await report(tx, 'failed');
-      await setStatus(tx, id, 'pending');
-      await setStatus(tx, id, 'pending');
-      expect(await states(tx, id)).toEqual([{ key: `${id}:1`, state: 'open' }]);
-      expect((await itemOf(tx, `${id}:1`, KIND)).payload).toEqual({ report_id: id, round: 1 });
+  for (const [before, paper] of [
+    ['a draft that never had one', null],
+    ['one that failed', 'failed'],
+  ] as const) {
+    test(`${before} turns to pending: one item with the report and its round`, async () => {
+      await rolledBack(async (tx) => {
+        const { id } = await report(tx, paper);
+        await setStatus(tx, id, 'pending');
+        await setStatus(tx, id, 'pending');
+        expect(await states(tx, id)).toEqual([{ key: `${id}:1`, state: 'open' }]);
+        expect((await itemOf(tx, `${id}:1`, KIND)).payload).toEqual({ report_id: id, round: 1 });
+      });
     });
-  });
+  }
 
   test('asked again while it prints: a new round waits behind the one in hand', async () => {
     await rolledBack(async (tx) => {
@@ -85,24 +90,25 @@ test.describe('the report asks for its paper (SQL)', () => {
       expect(await askMissing(tx)).toBe(1);
       expect(await askMissing(tx)).toBe(0);
       expect(await states(tx, id)).toEqual([{ key: `${id}:1`, state: 'open' }]);
+      expect((await itemOf(tx, `${id}:1`, KIND)).payload).toEqual({ report_id: id, round: 1 });
     });
   });
 
-  test('so does one whose item has ended, whatever waits for another report', async () => {
-    await rolledBack(async (tx) => {
-      await askMissing(tx);
-      await ask(tx, { subject: randomUUID(), key: 'another', kind: KIND });
-      const { id } = await report(tx, 'pending');
-      expect(await askMissing(tx)).toBe(1);
-      await tx`update public.work_items set state = 'stopped', code = 'too_late', ended_at = now()
-        where kind = ${KIND} and subject = ${id}`;
-      expect(await askMissing(tx)).toBe(1);
-      expect(await states(tx, id)).toEqual([
-        { key: `${id}:1`, state: 'stopped' },
-        { key: `${id}:2`, state: 'open' },
-      ]);
+  for (const state of ['stopped', 'failed', 'done']) {
+    test(`so does one whose item is ${state}, whatever else waits`, async () => {
+      await rolledBack(async (tx) => {
+        await askMissing(tx);
+        const { id } = await report(tx, 'pending');
+        await ask(tx, { subject: randomUUID(), key: 'another', kind: KIND });
+        await ask(tx, { subject: id, key: 'other-kind' });
+        expect(await askMissing(tx)).toBe(1);
+        await tx`update public.work_items set state = ${state}, ended_at = now()
+          where kind = ${KIND} and subject = ${id}`;
+        expect(await askMissing(tx)).toBe(1);
+        expect(await itemOf(tx, `${id}:2`, KIND)).toMatchObject({ state: 'open' });
+      });
     });
-  });
+  }
 
   for (const [paper, status] of [
     ['failed', 'submitted'],

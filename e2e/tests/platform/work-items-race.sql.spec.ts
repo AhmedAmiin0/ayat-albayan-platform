@@ -14,6 +14,13 @@ const own = <T>(run: (tx: Tx) => Promise<T>) => withSql((sql) => sql.begin(run))
 
 const askFor = (tx: Tx, subject: string, key: string) => ask(tx, { subject, key, kind: KIND });
 
+/** On a connection of its own; an answer that has to wait for another one is an error. */
+const claimAtOnce = () =>
+  own(async (tx) => {
+    await tx`set local lock_timeout = '3s'`;
+    return claim(tx, LANE);
+  });
+
 /** Ten connections ask in the same moment, each for all it can get; how many items were taken. */
 async function race({ items, atOnce }: { items: number; atOnce: number }): Promise<number> {
   await own(async (tx) => {
@@ -52,15 +59,19 @@ test.describe('work items: a lane over several processes (SQL)', () => {
     });
   }
 
+  test('a claim keeps the lane for others until its commit, not as long as it is connected', async () => {
+    await own((tx) => askFor(tx, 'a', 'a:1'));
+    await withSql(async (sql) => {
+      expect(await sql.begin((tx) => claim(tx, { ...LANE, atOnce: 1 }))).toHaveLength(1);
+      expect(await claimAtOnce()).toHaveLength(0);
+    });
+  });
+
   test('an item that is being replaced is passed over, without waiting for the change', async () => {
     await own((tx) => askFor(tx, 'a', 'a:1'));
     await own(async (change) => {
       await askFor(change, 'a', 'a:2');
-      const meanwhile = await own(async (tx) => {
-        await tx`set local lock_timeout = '3s'`;
-        return claim(tx, LANE);
-      });
-      expect(meanwhile).toHaveLength(0);
+      expect(await claimAtOnce()).toHaveLength(0);
     });
     expect((await own((tx) => claim(tx, LANE))).map((i) => i.key)).toEqual(['a:2']);
   });

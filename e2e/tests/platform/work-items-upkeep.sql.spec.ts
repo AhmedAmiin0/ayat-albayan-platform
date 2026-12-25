@@ -64,20 +64,24 @@ test.describe('work items: upkeep and rights (SQL)', () => {
     });
   });
 
-  test('it leaves what is still of use and what has ended, and says how many it touched', async () => {
+  test('it leaves what is of use and what ended this week, and counts what it ended and removed', async () => {
     await rolledBack(async (tx) => {
       const tidy = async () => (await tx`select public.clean_work_items() as said`)[0]?.said;
       await tidy();
-      for (const subject of ['done', 'old', 'older'])
-        await finish(tx, await held(tx, subject), { state: 'done' });
-      for (const subject of ['late', 'useful']) await ask(tx, { subject, key: `${subject}:1` });
-      await tx`update public.work_items set ended_at = now() - interval '8 days'
-        where kind = ${PROBE} and subject in ('old', 'older')`;
-      await tx`update public.work_items set useful_until = now()
-        where kind = ${PROBE} and subject in ('done', 'late')`;
+      const endedFor = (subject: string, state: string, days: number) =>
+        tx`update public.work_items set state = ${state}, token = null,
+          ended_at = now() - make_interval(days => ${days}), useful_until = now()
+          where kind = ${PROBE} and subject = ${subject}`;
+      const subjects = ['late', 'useful', 'young', 'done', 'stopped'];
+      for (const subject of subjects) await ask(tx, { subject, key: subject });
+      await endedFor('young', 'done', 6);
+      await endedFor('done', 'done', 8);
+      await endedFor('stopped', 'stopped', 8);
+      await tx`update public.work_items set useful_until = now() where key = 'late'`;
       expect(await tidy()).toEqual({ late: 1, removed: 2 });
-      expect(await itemOf(tx, 'done:1')).toMatchObject({ state: 'done', code: null });
-      expect(await itemOf(tx, 'useful:1')).toMatchObject({ state: 'open', code: null });
+      expect(await itemOf(tx, 'late')).toMatchObject({ state: 'stopped', code: 'too_late' });
+      expect(await itemOf(tx, 'useful')).toMatchObject({ state: 'open', code: null });
+      expect(await itemOf(tx, 'young')).toMatchObject({ state: 'done', code: null });
     });
   });
 

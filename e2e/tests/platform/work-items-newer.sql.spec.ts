@@ -13,8 +13,9 @@ import {
 } from '../../support/platform/work-items';
 import type { Item } from '../../support/platform/work-items.types';
 
-// Only a newer open item of its own kind and subject replaces one in hand (migration work_items:
-// finish_work); anything else beside it changes nothing, or the work and its bell would be lost.
+// Only a newer open item of its own kind and subject replaces one in hand that is not done
+// (migration work_items: finish_work). Anything else beside it changes nothing, or the work and its
+// bell would be lost.
 
 const FAILED = { state: 'failed', code: 'print_failed' };
 const RETRY = { state: 'retry', code: 'threw', wait_ms: 60_000 };
@@ -46,7 +47,7 @@ const BESIDE: Record<string, (tx: Tx) => Promise<Item>> = {
   },
 };
 
-test.describe('work items: what does not replace the one in hand (SQL)', () => {
+test.describe('work items: what replaces the one in hand (SQL)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
@@ -66,6 +67,19 @@ test.describe('work items: what does not replace the one in hand (SQL)', () => {
         const item = await arrange(tx);
         expect(await finish(tx, item, RETRY)).toBe(true);
         expect(await itemOf(tx, item.key)).toMatchObject({ state: 'open', code: 'threw' });
+      });
+    });
+  }
+
+  for (const state of ['retry', 'later', 'planned', 'returned']) {
+    test(`a newer one of its subject: after «${state}» it is over, and the newer one goes`, async () => {
+      await rolledBack(async (tx) => {
+        const item = await held(tx);
+        await ask(tx, { subject: 'a', key: 'a:2' });
+        expect(await finish(tx, item, { state, wait_ms: 60_000 })).toBe(true);
+        const replaced = { state: 'stopped', code: 'replaced', token: null };
+        expect(await itemOf(tx, 'a:1')).toMatchObject(replaced);
+        expect((await claim(tx)).map((i) => i.key)).toEqual(['a:2']);
       });
     });
   }

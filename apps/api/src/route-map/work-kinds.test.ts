@@ -20,7 +20,7 @@ const taker = z.looseObject({
 
 /**
  * Ids, numbers and closed lists: a row of work_items never holds a name or a text. Asked of what
- * the payload accepts, for only there a schema that drops an unknown field differs from a strict one.
+ * the payload accepts: only there a schema that drops an unknown field differs from a strict one.
  */
 const plain = z.union([
   z.looseObject({ type: z.enum(['integer', 'number', 'boolean']) }),

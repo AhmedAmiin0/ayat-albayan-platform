@@ -14,6 +14,8 @@ import {
 // Who may be taken now (migration work_items). Two functions answer: due_work offers and claim_work
 // hands out, so each case asks both.
 
+const LATER = '2099-01-01T00:00:00Z';
+
 interface Case {
   title: string;
   arrange: (tx: Tx) => Promise<unknown>;
@@ -29,6 +31,13 @@ async function newerInHand(tx: Tx): Promise<string> {
   return newer?.id ?? '';
 }
 
+/** a:1 has ended, and the time of its hold is over, too. */
+const over = (state: string) => async (tx: Tx) => {
+  const item = await held(tx);
+  await finish(tx, item, { state });
+  await endHold(tx, item.id);
+};
+
 const CASES: Case[] = [
   {
     title: 'one that was replaced is over, and nobody waits for it',
@@ -39,17 +48,23 @@ const CASES: Case[] = [
   },
   {
     title: 'one that is done is over, also when its hold has passed',
-    arrange: async (tx) => {
-      const item = await held(tx);
-      await finish(tx, item, { state: 'done' });
-      await endHold(tx, item.id);
-    },
+    arrange: over('done'),
     may: [],
   },
+  { title: 'so is one that has failed', arrange: over('failed'), may: [] },
   {
     title: 'of two that are open for one subject only the older one',
     arrange: async (tx) => {
       for (const key of ['a:1', 'a:2']) await ask(tx, { subject: 'a', key });
+      await committedLate(tx, 'a:1');
+    },
+    may: ['a:1'],
+  },
+  {
+    title: 'the older one, too, while the newer one is for later',
+    arrange: async (tx) => {
+      await ask(tx, { subject: 'a', key: 'a:1' });
+      await ask(tx, { subject: 'a', key: 'a:2', dueAt: LATER });
       await committedLate(tx, 'a:1');
     },
     may: ['a:1'],
@@ -86,7 +101,7 @@ const CASES: Case[] = [
   },
   {
     title: 'not one that is due later',
-    arrange: (tx) => ask(tx, { subject: 'a', key: 'a:1', dueAt: '2099-01-01T00:00:00Z' }),
+    arrange: (tx) => ask(tx, { subject: 'a', key: 'a:1', dueAt: LATER }),
     may: [],
   },
   {

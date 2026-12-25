@@ -23,17 +23,6 @@ test.describe('work items: asking (SQL)', () => {
     });
   });
 
-  test('however it goes on waiting, it is of use no longer than before', async () => {
-    await rolledBack(async (tx) => {
-      for (const state of ['retry', 'later', 'returned']) {
-        const item = await held(tx, state);
-        await finish(tx, item, { state, wait_ms: 60_000 });
-        const { useful_until } = item;
-        expect(await itemOf(tx, item.key)).toMatchObject({ state: 'open', useful_until });
-      }
-    });
-  });
-
   test('it replaces nothing of another kind with the same subject', async () => {
     await rolledBack(async (tx) => {
       await ask(tx, { subject: 'a', key: 'a:1', kind: SECOND });
@@ -57,14 +46,17 @@ test.describe('work items: asking (SQL)', () => {
     });
   });
 
-  test('many at once: each keeps its own time, and one without is due now', async () => {
+  test('many at once: each keeps its subject, payload and time, and one without a time is due now', async () => {
     await rolledBack(async (tx) => {
       const dueAt = inDays(3);
-      const item = (key: string) => ({ kind: PROBE, subject: key, key, payload: {} });
+      const item = (key: string) => ({ kind: PROBE, subject: 'a', key, payload: { of: key } });
       const asked = tx.json([{ ...item('later'), due_at: dueAt.toISOString() }, item('now')]);
       await tx`select public.enqueue_work_items(${asked})`;
-      expect((await itemOf(tx, 'later')).due_at).toEqual(dueAt);
-      expect((await itemOf(tx, 'now')).due_at.getTime()).toBeLessThan(Date.now() + DAY_MS);
+      const later = { subject: 'a', payload: { of: 'later' }, due_at: dueAt };
+      expect(await itemOf(tx, 'later')).toMatchObject(later);
+      const now = await itemOf(tx, 'now');
+      expect(now).toMatchObject({ subject: 'a', payload: { of: 'now' } });
+      expect(now.due_at.getTime()).toBeLessThan(Date.now() + DAY_MS);
     });
   });
 });

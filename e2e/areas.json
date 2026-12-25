@@ -730,6 +730,7 @@
     "platform/work-items-refused.sql.spec.ts",
     "platform/work-items-report-paper.sql.spec.ts",
     "platform/work-items-upkeep.sql.spec.ts",
+    "platform/work-items-wait.sql.spec.ts",
     "platform/work-items-who.sql.spec.ts",
     "platform/work-items.sql.spec.ts",
     "platform/worker-lease.sql.spec.ts",
