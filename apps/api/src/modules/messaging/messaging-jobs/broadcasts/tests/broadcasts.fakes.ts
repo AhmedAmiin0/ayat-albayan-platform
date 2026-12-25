@@ -10,7 +10,9 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { messagingRoot } from '@/common/infra/test-root';
 import { SettingsService } from '@/common/settings/settings.service';
 import { CrmBroadcastsModule } from '@/modules/messaging/messaging-jobs/broadcasts';
+import { CrmBroadcastsJob } from '@/modules/messaging/messaging-jobs/broadcasts/job';
 import {
+  BroadcastRunRepo,
   CrmBroadcastReadsRepo,
   CrmBroadcastsRepo,
 } from '@/modules/messaging/messaging-jobs/broadcasts/store';
@@ -63,6 +65,10 @@ export async function broadcastsApp() {
     .useValue(m.broadcasts)
     .overrideProvider(CrmBroadcastReadsRepo)
     .useValue(m.reads)
+    .overrideProvider(BroadcastRunRepo)
+    .useValue(m.run)
+    .overrideProvider(CrmBroadcastsJob)
+    .useValue(m.job)
     .compile();
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();

@@ -10,10 +10,15 @@
 --     name only for a viewer who sees names.
 --   * crm_broadcast_counts(viewer, ids): outcome counts per campaign.
 --   * crm_broadcast_people_page(viewer, id, outcome, after, limit): keyset on the people id.
+--   * crm_broadcast_send_check(message): what the campaign's before-send owner needs about one
+--     queued row, in one read: the campaign's state, a test copy or not, the person's state and
+--     reason, whether the address still has a live contact, a family without the tick, a message
+--     from the person since the start, its addresses and its zone (crm_safe_zone).
 -- Service role only. Idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback):
---   drop function if exists public.crm_broadcast_people_page(uuid, uuid, text, uuid, int),
+--   drop function if exists public.crm_broadcast_send_check(uuid),
+--     public.crm_broadcast_people_page(uuid, uuid, text, uuid, int),
 --     public.crm_broadcast_counts(uuid, uuid[]), public.crm_broadcast_preview(uuid, uuid),
 --     public.crm_broadcast_outcome(text, text, text, int), public.crm_broadcast_sees(uuid),
 --     public.crm_broadcast_may(uuid);
@@ -136,6 +141,51 @@ begin
   limit least(greatest(coalesce(p_limit, 25), 1), 100) + 1;
 end $$;
 
+create or replace function public.crm_broadcast_send_check(p_message uuid) returns jsonb
+  language plpgsql stable security definer set search_path = '' as $$
+declare
+  m record;
+  b public.crm_broadcasts;
+  p public.crm_broadcast_people;
+  k public.contacts;
+  v_ids text[];
+  v_tz text;
+begin
+  select g.origin_id, g.dedup_key, g.phone_e164::text as phone into m
+    from public.messages g where g.id = p_message and g.origin_kind = 'broadcast';
+  if not found then
+    return jsonb_build_object('found', false);
+  end if;
+  select * into b from public.crm_broadcasts where id = m.origin_id;
+  if not found then
+    return jsonb_build_object('found', false);
+  end if;
+  select * into p from public.crm_broadcast_people where message_id = p_message;
+  select c.* into k from public.contact_identities i join public.contacts c on c.id = i.contact_id
+    where i.channel = 'whatsapp' and i.external_id = m.phone;
+  v_ids := array(select i.external_id from public.contact_identities i
+    where i.contact_id = k.id and i.channel = 'whatsapp') || m.phone;
+  select coalesce(g.tz, l.tz) into v_tz from public.contacts c
+    left join public.guardians g on g.id = c.guardian_id
+    left join public.leads l on l.id = c.lead_id where c.id = k.id;
+  return jsonb_build_object(
+    'found', true,
+    'state', b.state,
+    'test', coalesce(m.dedup_key like 'broadcast:test:%', false),
+    'person_state', p.state,
+    'person_reason', p.reason,
+    'live', k.id is not null,
+    'family_without_tick', k.guardian_id is not null
+      and not coalesce((b.audience -> 'include' ->> 'families')::boolean, false),
+    'wrote_after_start', b.started_at is not null and exists (
+      select 1 from public.thread_summaries ts
+      where ts.phone_e164::text = any (v_ids) and ts.last_inbound_at > b.started_at),
+    'addresses', to_jsonb(v_ids),
+    'zone', public.crm_safe_zone(v_tz));
+end $$;
+
+revoke all on function public.crm_broadcast_send_check(uuid) from public, anon, authenticated;
+grant execute on function public.crm_broadcast_send_check(uuid) to service_role;
 revoke all on function public.crm_broadcast_may(uuid) from public, anon, authenticated;
 revoke all on function public.crm_broadcast_sees(uuid) from public, anon, authenticated;
 revoke all on function public.crm_broadcast_outcome(text, text, text, int)

@@ -76831,6 +76831,191 @@
    ]
   }
  },
+ "POST /crm/broadcasts/:id/move": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "running",
+      "paused",
+      "held",
+      "done",
+      "cancelled"
+     ]
+    },
+    "to": {
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "running",
+      "paused",
+      "held",
+      "done",
+      "cancelled"
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "from",
+    "to",
+    "version"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "state": {
+     "default": "done",
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "running",
+      "paused",
+      "held",
+      "done",
+      "cancelled"
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "state",
+    "version"
+   ]
+  }
+ },
+ "POST /crm/broadcasts/:id/start": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    },
+    "seen": {
+     "type": "object",
+     "properties": {
+      "total": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "left_out": {
+       "type": "object",
+       "propertyNames": {
+        "type": "string",
+        "enum": [
+         "stopped",
+         "never_wrote",
+         "recent_ad",
+         "no_address",
+         "wrong_number"
+        ]
+       },
+       "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      }
+     },
+     "required": [
+      "total",
+      "left_out"
+     ],
+     "additionalProperties": false
+    },
+    "starts_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "version",
+    "seen"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "state": {
+     "default": "done",
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "running",
+      "paused",
+      "held",
+      "done",
+      "cancelled"
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "state",
+    "version"
+   ]
+  }
+ },
  "POST /crm/broadcasts/:id/tag": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -76895,6 +77080,51 @@
    "required": [
     "added",
     "skipped"
+   ]
+  }
+ },
+ "POST /crm/broadcasts/:id/test": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "state": {
+     "default": "done",
+     "type": "string",
+     "enum": [
+      "draft",
+      "scheduled",
+      "running",
+      "paused",
+      "held",
+      "done",
+      "cancelled"
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "state",
+    "version"
    ]
   }
  },

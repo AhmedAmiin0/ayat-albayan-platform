@@ -59,7 +59,7 @@ export class BroadcastsListService {
 
   /** The number of the running campaign (else the chat line's default): rows, cap and room. */
   private async today(): Promise<BroadcastList['today']> {
-    const [running] = await this.repo.running();
+    const [running] = await this.reads.running();
     const sender = running?.sender_key ?? (await this.reads.defaultSender());
     const cap = running?.day_cap ?? 250;
     if (sender === null) return { rows: 0, cap, room: 0 };

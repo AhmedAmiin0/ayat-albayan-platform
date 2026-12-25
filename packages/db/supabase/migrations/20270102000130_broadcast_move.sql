@@ -6,7 +6,8 @@
 --     From a draft it writes the people of crm_broadcast_audience and compares their counts with
 --     what the person saw (seen.total, seen.left_out) in the same transaction: any difference
 --     raises estimate_changed (P0001) with the new counts in its detail, so nothing starts. An
---     empty audience raises empty_audience. A held move carries seen.held_reason.
+--     empty audience raises empty_audience. A held move carries seen.held_reason, a scheduled
+--     one seen.starts_at.
 --     A running sender already busy: «now» answers { changed: false, code: sender_busy }; a
 --     scheduled campaign stays scheduled with wait_reason sender_busy.
 --     One audit_log row (ids and counts only) and one broadcast.updated event per change.
@@ -127,6 +128,8 @@ begin
     left_out = case when p_to = 'draft' then '{}'::jsonb else left_out end,
     started_at = case when p_to = 'running' and started_at is null then now() else started_at end,
     run_since = case when p_to = 'running' then now() else run_since end,
+    starts_at = case when p_to = 'scheduled' then (p_seen ->> 'starts_at')::timestamptz
+      when p_to = 'draft' then null else starts_at end,
     started_by = case when p_from = 'draft' then p_actor else started_by end,
     finished_at = case when p_to in ('done', 'cancelled') then now() else finished_at end
   where id = b.id

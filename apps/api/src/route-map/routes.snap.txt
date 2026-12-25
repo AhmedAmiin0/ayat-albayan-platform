@@ -446,7 +446,10 @@ POST /calls/:id/reject access=inbox.send guards=- code=200 CallsController.rejec
 POST /calls/permission/:phone/request access=inbox.send guards=- code=201 CallPermissionController.request
 POST /chat-lists access=inbox.lists guards=ListsUserGuard code=201 ChatListsController.create
 POST /crm/broadcasts access=broadcast.send guards=CrmSectionGuard code=201 BroadcastsListController.create
+POST /crm/broadcasts/:id/move access=broadcast.send guards=CrmSectionGuard code=- BroadcastRunController.move
+POST /crm/broadcasts/:id/start access=broadcast.send guards=CrmSectionGuard code=202 BroadcastRunController.start
 POST /crm/broadcasts/:id/tag access=broadcast.send guards=CrmSectionGuard code=- BroadcastReportController.tag
+POST /crm/broadcasts/:id/test access=broadcast.send guards=CrmSectionGuard code=202 BroadcastRunController.test
 POST /crm/contact-imports access=contacts.import guards=CrmSectionGuard code=201 CrmImportController.upload
 POST /crm/contact-imports/:id/run access=contacts.import guards=CrmSectionGuard code=202 CrmImportController.run
 POST /crm/contact-views access=contacts.read guards=CrmSectionGuard code=201 CrmViewsController.create

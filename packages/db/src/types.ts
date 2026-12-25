@@ -8214,6 +8214,7 @@ export type Database = {
       crm_broadcast_room: { Args: { p_number: string; p_zone: string }; Returns: number };
       crm_broadcast_sees: { Args: { p_viewer: string }; Returns: boolean };
       crm_broadcast_slice: { Args: { p: Json }; Returns: Json };
+      crm_broadcast_send_check: { Args: { p_message: string }; Returns: Json };
       crm_broadcast_test: { Args: { p_id: string; p_viewer: string }; Returns: Json };
       crm_broadcasts_pause_all: { Args: { p_reason: string }; Returns: number };
       crm_safe_zone: { Args: { p_zone: string | null }; Returns: string };

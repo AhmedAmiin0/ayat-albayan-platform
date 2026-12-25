@@ -89,6 +89,8 @@ export { sendableTemplates } from './templates/gate/template-gate.repo';
 export { TemplatesRepo } from './templates/catalog/templates.repo';
 export type { ApprovalRow, ApprovalWrite, NumberRef } from './templates/catalog/types';
 export { WhatsappModule } from './whatsapp.module';
+export { BeforeSendRegistry } from './sender/origin';
+export type { BeforeSendOwner, BeforeSendRow, BeforeSendVerdict } from './sender/origin';
 export { ReopenRequest } from './sender/window/reopen-request';
 export { holdable } from './sender/window/window-rules';
 export { LINE_INBOUND, onLastLine, type LineInbounds } from './sender/window/reopen-line';

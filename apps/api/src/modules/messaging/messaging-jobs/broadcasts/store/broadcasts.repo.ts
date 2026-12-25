@@ -67,17 +67,6 @@ export class CrmBroadcastsRepo {
     return found?.id ?? null;
   }
 
-  /** The running campaigns' senders and caps, for «اليوم». */
-  async running(): Promise<{ sender_key: string | null; day_cap: number }[]> {
-    return rows(
-      await this.db
-        .from('crm_broadcasts')
-        .select('sender_key, day_cap')
-        .eq('state', 'running')
-        .limit(20),
-    );
-  }
-
   /** A view the viewer owns, or null (contact_views are private). */
   async ownView(input: { id: string; owner: string }): Promise<Json | null> {
     const found = maybe(

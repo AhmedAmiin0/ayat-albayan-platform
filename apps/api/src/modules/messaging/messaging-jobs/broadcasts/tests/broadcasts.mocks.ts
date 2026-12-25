@@ -41,9 +41,6 @@ export function broadcastMocks() {
     one: vi.fn((): Promise<Record<string, unknown> | null> => Promise.resolve(null)),
     create: vi.fn((): Promise<string> => Promise.resolve(B1)),
     patchDraft: vi.fn((): Promise<string | null> => Promise.resolve(null)),
-    running: vi.fn((): Promise<{ sender_key: string | null; day_cap: number }[]> =>
-      Promise.resolve([]),
-    ),
     ownView: vi.fn((): Promise<unknown> => Promise.resolve(null)),
   };
   const reads = {
@@ -52,12 +49,27 @@ export function broadcastMocks() {
     people: vi.fn((): Promise<unknown[]> => Promise.resolve([])),
     facts: vi.fn((): Promise<unknown[]> => Promise.resolve([])),
     templates: vi.fn((): Promise<unknown[]> => Promise.resolve([])),
+    running: vi.fn((): Promise<{ sender_key: string | null; day_cap: number }[]> =>
+      Promise.resolve([]),
+    ),
     room: vi.fn((): Promise<number> => Promise.resolve(250)),
     todayRows: vi.fn((): Promise<number> => Promise.resolve(0)),
     defaultSender: vi.fn((): Promise<string | null> => Promise.resolve(null)),
     tag: vi.fn((): Promise<number> => Promise.resolve(0)),
   };
+  const run = {
+    sectionOn: vi.fn((): Promise<boolean> => Promise.resolve(true)),
+    sendCheck: vi.fn((): Promise<unknown> => Promise.resolve({ found: false })),
+    move: vi.fn((): Promise<{ data: unknown; error: unknown }> =>
+      Promise.resolve({ data: { changed: true, state: 'running', version: 2 }, error: null }),
+    ),
+    pauseAll: vi.fn((): Promise<number> => Promise.resolve(0)),
+    slice: vi.fn((): Promise<unknown> => Promise.resolve({ campaigns: [] })),
+    test: vi.fn((): Promise<unknown> => Promise.resolve({ ok: true })),
+    due: vi.fn((): Promise<unknown[]> => Promise.resolve([])),
+  };
+  const job = { kick: vi.fn((): Promise<void> => Promise.resolve()) };
   const audit = { log: vi.fn(() => Promise.resolve()) };
-  return { settings, broadcasts, reads, audit };
+  return { settings, broadcasts, reads, run, job, audit };
 }
 export type BroadcastMocks = ReturnType<typeof broadcastMocks>;

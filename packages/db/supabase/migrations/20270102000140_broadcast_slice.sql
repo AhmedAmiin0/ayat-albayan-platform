@@ -205,8 +205,8 @@ begin
     v_sent := jsonb_build_object('added', 0, 'rested', 0);
     v_wait := null;
     if not exists (select 1 from public.wa_numbers w where w.id = b.sender_key and w.enabled) then
-      v_out := v_out || jsonb_build_object('id', b.id, 'version', b.version, 'added', 0,
-        'finished', false, 'sender_gone', true);
+      v_out := v_out || jsonb_build_object('id', b.id, 'version', b.version, 'name', b.name,
+        'added', 0, 'finished', false, 'sender_gone', true);
       continue;
     end if;
     select count(*) into v_queued from public.messages m
@@ -252,7 +252,7 @@ begin
       perform public.enqueue_domain_event('broadcast.updated',
         jsonb_build_object('broadcast_id', b.id), gen_random_uuid());
     end if;
-    v_out := v_out || jsonb_build_object('id', b.id, 'version', b.version,
+    v_out := v_out || jsonb_build_object('id', b.id, 'version', b.version, 'name', b.name,
       'added', (v_sent ->> 'added')::int, 'wait_reason', v_wait, 'hold', v_hold,
       'finished', not exists (select 1 from public.crm_broadcast_people q
         where q.broadcast_id = b.id and q.state = 'waiting')
