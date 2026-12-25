@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { PROGRAMS } from '@ab/catalog';
 import { mockCall } from '@ab/testing/mock-call';
@@ -64,6 +64,18 @@ test.each([
   await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
   expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
   await waitFor(() => expect(keep(omar.display_name_ar)).toBeNull());
+});
+
+test('he stays hidden while a list that failed is asked again', async () => {
+  const isHit = (path: string) => /program=arabic.*studentId=/.test(path);
+  const askedAgain = jest.fn(() => new Promise<never>(() => undefined));
+  mockApi.onRead(async ({ path }) => (isHit(path) ? Promise.reject(new Error()) : lists(path)));
+  await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
+  await waitFor(() => expect(keep(omar.display_name_ar)).toBeNull());
+  mockApi.onRead(async ({ path }) => (isHit(path) ? askedAgain() : lists(path)));
+  await fireEvent.press(screen.getByRole('radio', { name: t.enums.program.arabic }));
+  await waitFor(() => expect(askedAgain).toHaveBeenCalled());
+  expect(keep(omar.display_name_ar)).toBeNull();
 });
 
 test('her own teacher of another program may be kept, and nobody else is asked about', async () => {

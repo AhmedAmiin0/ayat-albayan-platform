@@ -44,15 +44,16 @@ function useListed(teacherId: string, children: readonly TaughtChild[]) {
       PROGRAMS.map((program) => teachersQuery(mode, { program, gender: null, child })),
     ),
     combine: (lists) => ({
-      isPending: lists.some(({ isPending }) => isPending),
+      // A list that failed and is asked again is pending once more, yet stays fetched.
+      isAnswered: lists.every(({ isFetched }) => isFetched),
       holds: lists.map(({ data }) => data?.some(({ id }) => id === teacherId)),
     }),
   });
 }
 
 /** In no list of hers, as far as they were answered. */
-const isMissing = ({ isPending, holds }: ReturnType<typeof useListed>): boolean =>
-  !isPending && holds.includes(false) && !holds.includes(true);
+const isMissing = ({ isAnswered, holds }: ReturnType<typeof useListed>): boolean =>
+  isAnswered && holds.includes(false) && !holds.includes(true);
 
 interface Suggested {
   studentId: string;
