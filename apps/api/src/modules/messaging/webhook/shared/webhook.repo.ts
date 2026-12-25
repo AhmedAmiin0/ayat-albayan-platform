@@ -6,6 +6,7 @@ import { familyOfPhone } from '@/common/db/family-of-phone';
 import { guardianOwnerIds } from '@/modules/sales/sales/sales-ownership';
 import { refillUnsupported } from '@/modules/messaging/webhook/inbound/inbound-refill';
 import { WebhookSettings } from './webhook.settings';
+import type { GuardianAsk, GuardianLesson } from './guardian-lesson.types';
 import type { Contact, OutboundRow, ReplyWindow, StatusMove } from './webhook.types';
 import { pgError } from '@/common/db/errors';
 
@@ -107,16 +108,16 @@ export class WebhookRepo {
     return (data ?? []).length > 0;
   }
 
-  /** The lesson exists and one of its students is this guardian's child (a payload is not trusted). */
-  async guardianLesson(input: { lessonId: string; guardianId: string }): Promise<boolean> {
+  /** The lesson, when one of its students is this guardian's child (a payload is not trusted). */
+  async guardianLesson(input: GuardianAsk): Promise<GuardianLesson | null> {
     const { data, error } = await this.db
       .from('lesson_students')
-      .select('lesson_id, student:students!inner(guardian_id)')
+      .select('lesson:lessons!inner(id, status), student:students!inner(guardian_id)')
       .eq('lesson_id', input.lessonId)
       .eq('student.guardian_id', input.guardianId)
       .limit(1);
     check(error);
-    return (data ?? []).length > 0;
+    return data?.[0]?.lesson ?? null;
   }
 
   /** docs/12 §3.5: never a message after the reply, e.g. a back-filled yes; else null. */
