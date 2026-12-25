@@ -1,3 +1,4 @@
+import { errorMessage } from '@ab/core';
 import { Ticker } from '@/common/jobs/ticker';
 import { AT_ONCE } from '@/common/jobs/work/lanes';
 import { LaneTurns } from '@/common/jobs/work/turn';
@@ -19,13 +20,17 @@ export class BullmqLane {
   private readonly turns: LaneTurns;
   private readonly ticker: Ticker;
   private readonly tickets: TicketLane;
+  /** Why a ticket broke off since the last round, which by itself only offers and would look well. */
+  private broke: string | undefined;
+  /** The last take broke off, so rounds ask the table themselves until one is answered. */
+  private doubts = false;
 
   constructor(private readonly opts: BullmqLaneOptions) {
     const { lane, tickets } = opts;
     this.turns = new LaneTurns(opts);
     const run = () => this.round();
     this.ticker = new Ticker({ name: `WorkJob:${lane}`, ...TIMING, run });
-    const onTicket = (data: unknown) => this.work(data);
+    const onTicket = (data: unknown) => this.onTicket(data);
     this.tickets = tickets.open({ lane, atOnce: AT_ONCE[lane], onTicket });
   }
 
@@ -50,8 +55,16 @@ export class BullmqLane {
     this.tickets.hold(rests);
     const due = await this.due();
     if (rests || due.length === 0) await this.turns.emptied();
-    if (due.length === 0 || (await this.offered(due))) return;
-    if (await this.another()) void this.ticker.kick();
+    const asks = due.length > 0 && (!(await this.offered(due)) || this.doubts);
+    if (asks && (await this.another())) void this.ticker.kick();
+    this.admit();
+  }
+
+  /** Once only: whether the database is well again shows in the next claim. */
+  private admit(): void {
+    const { broke } = this;
+    this.broke = undefined;
+    if (broke !== undefined) throw new Error(`a ticket broke off: ${broke}`);
   }
 
   /**
@@ -59,13 +72,31 @@ export class BullmqLane {
    * full elsewhere) or after a refusal, the tickets stay for others until the next round.
    */
   private async work(data: unknown): Promise<void> {
-    const took = (await this.turns.take(itemOf(data))) || (await this.another());
+    const took = (await this.take(itemOf(data))) || (await this.another());
     if (!took || this.turns.resting) this.tickets.hold(true);
+  }
+
+  private onTicket(data: unknown): Promise<void> {
+    return this.work(data).catch((e: unknown) => {
+      this.broke = errorMessage(e);
+      throw e;
+    });
   }
 
   /** Any item that is due, but none that begins while the lane stops: closing breaks its offers. */
   private another(): Promise<boolean> {
-    return this.ticker.stopping ? Promise.resolve(false) : this.turns.take();
+    return this.ticker.stopping ? Promise.resolve(false) : this.take();
+  }
+
+  private async take(item?: number): Promise<boolean> {
+    try {
+      const took = await this.turns.take(item);
+      this.doubts = false;
+      return took;
+    } catch (e) {
+      this.doubts = true;
+      throw e;
+    }
   }
 
   /** Asked while this process rests, too: another one may be well. */
