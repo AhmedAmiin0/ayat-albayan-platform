@@ -61,7 +61,8 @@ test('package test inputs extend the root inputs instead of replacing them', () 
     }
 });
 
-// Literal root(path) calls and new URL(../ path) strings → repo paths outside tools/scripts.
+// Literal root(path) calls, new URL(../ path) strings and globSync(pattern) → repo paths outside
+// tools/scripts; a pattern counts as covered when the inputs name the same one.
 // Paths built from variables (`${DIR}`, listFiles) are not seen: the inputs list them by hand.
 function outsideReads(file) {
   const text = readFileSync(file, 'utf8');
@@ -69,7 +70,8 @@ function outsideReads(file) {
   const fromUrl = [...text.matchAll(/new URL\(['`]((?:\.\.\/)+[^'`$]*)/g)].map((m) =>
     relative(ROOT, resolve(dirname(file), m[1])),
   );
-  return [...fromRoot, ...fromUrl].filter((p) => p && !p.startsWith('tools/scripts'));
+  const fromGlob = [...text.matchAll(/globSync\(['`]([^'`$]+)/g)].map((m) => m[1]);
+  return [...fromRoot, ...fromUrl, ...fromGlob].filter((p) => p && !p.startsWith('tools/scripts'));
 }
 
 test('every literal repo path the @ab/scripts code reads is a test input', () => {
@@ -81,6 +83,7 @@ test('every literal repo path the @ab/scripts code reads is a test input', () =>
   const reads = codeFiles(join(ROOT, 'tools/scripts')).flatMap(outsideReads);
   assert.ok(reads.includes('deploy/staging/roll.sh'), 'the scan finds root() reads');
   assert.ok(reads.includes('.github/workflows/ci.yml'), 'the scan finds URL reads');
+  assert.ok(reads.includes('apps/api/src/**/*.work.ts'), 'the scan finds patterns');
   assert.deepEqual([...new Set(reads.filter((p) => !covered(p)))], []);
 });
 
