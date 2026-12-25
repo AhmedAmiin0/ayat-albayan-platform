@@ -32,6 +32,17 @@ describe('«معاينة كـ» (inbox.preview_as)', () => {
     expect(mockApi.writes()).toEqual([]);
   });
 
+  it('preview as teacher: the hidden-number words, no owner', async () => {
+    const thread = `t_${'a'.repeat(43)}`;
+    const rows = [aConversationRow().withThread(thread).named(null).heldByOther().build()];
+    showList({ api: mockApi, role: 'admin', keys: ADMIN_KEYS, rows });
+    fireEvent.click(within(views()).getByRole('button', { name: W.screen.roles.teacher }));
+    const list = await screen.findByRole('list', { name: W.screen.listLabel });
+    expect(await within(list).findByText(W.screen.hiddenNumber)).toBeTruthy();
+    expect(list.textContent).not.toContain(thread);
+    expect(within(list).queryByText(W.tabs.unassigned)).toBeNull();
+  });
+
   it("as sales: the sales tabs by the role's own keys, then back to the admin's own view", async () => {
     showList({ api: mockApi, role: 'admin', keys: ADMIN_KEYS });
     fireEvent.click(within(views()).getByRole('button', { name: W.screen.roles.sales }));

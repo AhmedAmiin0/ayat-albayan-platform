@@ -36,6 +36,9 @@ export function mutationConfig(options: Options = {}): MutationConfig {
     vitest: { configFile: 'vitest.config.mts', related: true, ...vitest },
     mutate,
     coverageAnalysis: 'perTest',
+    // Measured while one run has the machine to itself; the others share it, and a run out of time
+    // counts as a mistake noticed.
+    timeoutFactor: 3,
     thresholds: { high: 90, low: 80, break: 80 },
     reporters: ['clear-text', 'progress', 'html', 'json'],
     jsonReporter: { fileName: 'reports/mutation/mutation.json' },

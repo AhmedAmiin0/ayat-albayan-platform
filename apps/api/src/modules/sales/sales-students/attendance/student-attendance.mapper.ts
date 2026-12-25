@@ -6,12 +6,19 @@ import {
   type StudentAttendanceTable,
 } from '@ab/shared';
 import { monthRangeIn, RIYADH_TZ, zonedPartsIn } from '@ab/time';
+import { maskBody } from '@/common/rules/phone-mask';
 import { isTrialLesson } from '@/modules/finance/subscriptions';
 import { moveOf, reasonShown, type AttendanceReader } from './lesson-row-notes';
 import type { AttendanceLessonRow, AttendanceReportRow } from './student-attendance.rows';
 import { rowReport, type ReportWindow } from './teacher-row-report';
 
 const KIND_OF = { staff: attendanceKind, teacher: teacherAttendanceKind } as const;
+
+/** People type numbers into a reason, and a teacher never reads a family's phone. */
+const TEXT_OF: Record<AttendanceReader, (text: string) => string> = {
+  staff: (text) => text,
+  teacher: maskBody,
+};
 
 /** "YYYY-MM" of an instant in a zone (Riyadh for staff, the teacher's own zone for her). */
 export const monthIn = (at: Date, tz: string): string => zonedPartsIn(at, tz).date.slice(0, 7);
@@ -36,6 +43,8 @@ interface RowOptions {
 function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
   const own = l.own[0];
   const attendance = own?.attendance ?? null;
+  const text = (typed: string | null) => typed && TEXT_OF[o.reader](typed);
+  const moved = moveOf(l);
   return {
     lesson_id: l.id,
     starts_at: new Date(l.starts_at).toISOString(),
@@ -46,11 +55,12 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
     kind: KIND_OF[o.reader](l.status, attendance),
     report_sent: o.reportId !== null,
     report_id: o.reportId,
-    cancel_reason: reasonShown[o.reader](l) ? l.cancel_reason : null,
+    cancel_reason: reasonShown[o.reader](l) ? text(l.cancel_reason) : null,
     is_trial: isTrialLesson(l, own?.chargeable ?? true),
     is_makeup: l.makeup_of_id !== null,
     is_rescheduled: l.rescheduled_from_id !== null,
-    ...moveOf(l),
+    ...moved,
+    move_reason: text(moved.move_reason),
   };
 }
 

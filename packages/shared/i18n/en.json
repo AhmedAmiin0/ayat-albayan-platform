@@ -4078,7 +4078,8 @@
         "empty_correction": "Write the corrected text after «Correction:»",
         "not_your_message": "You can only correct your own messages",
         "correction_other_number": "This correction would go from another academy number, so it cannot reply to the original; send it as a new message",
-        "too_long": "The correction with «Correction:» is longer than WhatsApp allows; shorten it"
+        "too_long": "The correction with «Correction:» is longer than WhatsApp allows; shorten it",
+        "number_hidden": "This text holds a hidden number (•••). Type the number in full or remove the dots, then try again."
       }
     },
     "searchPlaceholderTeacher": "Search by name or message text",
@@ -5650,6 +5651,7 @@
     "recommend": "Would you recommend the academy to a friend or relative?",
     "note": "Note or suggestion",
     "contact": "WhatsApp number to reach you",
+    "contactKept": "Leave this empty to keep the number ending in {masked}, or write another one.",
     "ratingValue": "{n} of 5",
     "submit": "Send your opinion",
     "sending": "Sending…",
@@ -5668,6 +5670,8 @@
     "answeredAt": "Answered {when}",
     "pending": "Waiting for a reply",
     "empty": "No feedback yet",
+    "noMatch": "No matching results",
+    "noMatchByDigits": "No matching results. Notes cannot be searched by digits.",
     "student": "Student",
     "teacherCol": "Teacher",
     "allTeachers": "All teachers",
@@ -9950,7 +9954,8 @@
         "family_chat_off": "The chat with the teacher is not available right now.",
         "attachment_path": "Couldn't find the uploaded file. Send it again.",
         "reply_not_found": "Couldn't find the message you are replying to.",
-        "not_a_text_message": "Only a message's text can be edited, not files."
+        "not_a_text_message": "Only a message's text can be edited, not files.",
+        "number_hidden": "This text holds a hidden number (•••). Type the number in full or remove the dots, then try again."
       },
       "menuHint": "Long press for the message options."
     },
@@ -11588,6 +11593,7 @@
         "assignTitle": "Who handles this chat",
         "assignedTo": "Assigned to: {name}",
         "assignedToMe": "Assigned to you",
+        "assignedToColleague": "A colleague has it",
         "claim": "Take this chat",
         "available": "Available for new chats"
       },

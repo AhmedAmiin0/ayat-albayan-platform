@@ -1,10 +1,11 @@
-import type {
-  NotificationItem,
-  NotificationsPage,
-  NotificationsQuery,
-  WebPushSubscriptionInput,
+import {
+  hiddenPushKinds,
+  type NotificationItem,
+  type NotificationsPage,
+  type NotificationsQuery,
+  type WebPushSubscriptionInput,
 } from '@ab/shared';
-import { appUpdatePushKindSchema } from '@ab/catalog';
+import { appUpdatePushKindSchema, type UserRole } from '@ab/catalog';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { done, pgError } from '@/common/db/errors';
 import { DB, type Db } from '@/common/db/db.module';
@@ -19,7 +20,7 @@ const SUPERSEDED = '%:old:%';
  * Update notices: their row is only the push's dedup record. Never served, since a client built
  * before these kinds parses `kind` strictly and would lose its whole bell page.
  */
-const PHONE_ONLY = `(${appUpdatePushKindSchema.options.join(',')})`;
+const PHONE_ONLY = appUpdatePushKindSchema.options;
 const COLUMNS = 'id, kind, title, body, data, created_at, read_at';
 const NEWEST_FIRST: SortSpec<never> = {
   columns: {},
@@ -39,14 +40,20 @@ export const WEB_PUSH_MAX_PER_PROFILE = 10;
 export class NotificationsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  async list(profileId: string, q: NotificationsQuery): Promise<NotificationsPage> {
+  /** `role`: today's, for a row may have been written while the login had another one. */
+  async list(
+    profileId: string,
+    q: NotificationsQuery,
+    role: UserRole | null,
+  ): Promise<NotificationsPage> {
+    const hidden = `(${[...PHONE_ONLY, ...hiddenPushKinds(role)].join(',')})`;
     const mine = () =>
       this.db
         .from('push_notifications')
         .select(COLUMNS, { count: 'exact' })
         .eq('profile_id', profileId)
         .not('dedup_key', 'like', SUPERSEDED)
-        .not('kind', 'in', PHONE_ONLY);
+        .not('kind', 'in', hidden);
     const [read, unread] = await Promise.all([
       readPage(mine, q, NEWEST_FIRST),
       this.db
@@ -55,7 +62,7 @@ export class NotificationsRepo {
         .eq('profile_id', profileId)
         .is('read_at', null)
         .not('dedup_key', 'like', SUPERSEDED)
-        .not('kind', 'in', PHONE_ONLY),
+        .not('kind', 'in', hidden),
     ]);
     if (unread.error) throw pgError(unread.error);
     const items: NotificationItem[] = read.rows.map(notificationItem);

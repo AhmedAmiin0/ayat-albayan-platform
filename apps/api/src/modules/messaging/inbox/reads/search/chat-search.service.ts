@@ -6,11 +6,16 @@ import { assertPhone } from '@/modules/messaging/inbox/teacher-threads/teacher-s
 import { ThreadReads } from '@/modules/messaging/inbox/reads/thread-reads';
 import { ChatSearchRepo, type SearchRow } from './chat-search.repo';
 import { searchPage } from './chat-search';
+import { teacherRow } from './teacher-rows';
 
-/** The rows a caller may read: sales never sees a link template's row (as in her pages). */
+/**
+ * The rows a caller may read: sales never sees a link template's row (as in her pages), a teacher
+ * never a phone number typed in one.
+ */
 type Visible = (rows: SearchRow[]) => SearchRow[];
 const ALL: Visible = (rows) => rows;
 const SALES: Visible = (rows) => rows.filter(visibleToSales);
+const TEACHER: Visible = (rows) => rows.map(teacherRow);
 
 /** Same visibility as reading the chat, per request (rule 9); teachers 403 outside scope. */
 @Injectable()
@@ -29,7 +34,8 @@ export class ChatSearchService {
   private async visibility(phone: string, user: AuthUser): Promise<Visible> {
     if (await this.reads.salesScope(user)) return SALES;
     const scope = await this.reads.scope(user);
-    if (scope) assertPhone(scope, phone);
-    return ALL;
+    if (!scope) return ALL;
+    assertPhone(scope, phone);
+    return TEACHER;
   }
 }

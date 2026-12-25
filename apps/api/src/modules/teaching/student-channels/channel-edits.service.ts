@@ -1,7 +1,8 @@
 import { CHANNEL_NOT_OPEN, channelActions, type ChannelMessageView } from '@ab/shared';
 import { Inject, Injectable, type HttpException } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
-import { conflict, forbidden, notFound } from '@/common/http/errors';
+import { badRequest, conflict, forbidden, notFound } from '@/common/http/errors';
+import { losesPhone } from '@/common/rules/phone-mask';
 import type { ChannelActor } from './channel-access';
 import { ChannelEditsRepo } from './channel-edits.repo';
 import { ChannelRepo, type ChannelMessageRow } from './channel.repo';
@@ -63,6 +64,10 @@ function rowRefusal(row: ChannelMessageRow, ask: RowAsk): HttpException | null {
   return rules.find(([broken]) => broken)?.[1]() ?? null;
 }
 
+/** A teacher reads a number as «•••»; the family would read those three dots in its place. */
+const hidesNumber = (actor: ChannelActor, row: ChannelMessageRow, typed: string): boolean =>
+  actor.mode === 'participant' && actor.role === 'teacher' && losesPhone(row.body, typed);
+
 /** Sender edits own text within 15 min, deletes within 48 h; admin deletes any; audited. */
 @Injectable()
 export class ChannelEdits {
@@ -78,6 +83,7 @@ export class ChannelEdits {
     now = new Date(),
   ): Promise<ChannelMessageView> {
     const { row, channelId } = await this.allowed(input, { op: 'edit', now });
+    if (hidesNumber(input.actor, row, input.body)) throw badRequest('number_hidden');
     const change = { id: row.id, actor: input.actor.profileId, at: now.toISOString() };
     const saved = await this.repo.edit({ ...change, previous: row.body, body: input.body });
     return this.done(input, { op: 'edit', saved, channelId });

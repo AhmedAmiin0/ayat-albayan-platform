@@ -48,15 +48,23 @@ describe('maskForTeacher: no phone, wamid or wa.me link reaches a teacher (docs/
     });
   });
 
-  it('message text stays as written, even a phone typed into it', () => {
+  it('a phone typed into a text, caption, quote or template value becomes the mask', () => {
     const view = {
-      body: PHONE,
+      body: `اتصلوا على ${PHONE} مساءً`,
       last_body: '966501234567',
       caption: '+966 50 123 4567',
-      reply_to: { body: '0501234567', sender_name: 'أبرار' },
-      template_params: { 1: PHONE, 2: 'أحمد' },
+      reply_to: { body: 'رقمي 0501234567', sender_name: 'أبرار' },
+      template_params: { 1: PHONE, 2: 'أحمد', crm: { body: ['هاتف 0501234567'] } },
+      template: { header: { type: 'text', text: 'للتواصل 0501234567' }, footer: '0501234567' },
     };
-    expect(maskForTeacher(view, keys)).toEqual(view);
+    expect(maskForTeacher(view, keys)).toEqual({
+      body: `اتصلوا على ${NAME_MASK} مساءً`,
+      last_body: NAME_MASK,
+      caption: NAME_MASK,
+      reply_to: { body: `رقمي ${NAME_MASK}`, sender_name: 'أبرار' },
+      template_params: { 1: NAME_MASK, 2: 'أحمد', crm: { body: [`هاتف ${NAME_MASK}`] } },
+      template: { header: { type: 'text', text: `للتواصل ${NAME_MASK}` }, footer: NAME_MASK },
+    });
   });
 
   it('id-like fields stay masked inside the payload', () => {

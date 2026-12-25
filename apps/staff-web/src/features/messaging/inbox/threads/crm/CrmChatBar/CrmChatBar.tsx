@@ -18,7 +18,7 @@ export function CrmChatBar(props: CrmChatBarProps) {
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn(CHIP, v.words.tone)}>{v.words.status}</span>
-        <span className="text-sm text-ink-2">{v.words.assigned}</span>
+        {v.words.assigned && <span className="text-sm text-ink-2">{v.words.assigned}</span>}
         {v.canClaim && (
           <Button size="sm" disabled={v.busy} onClick={v.claim}>
             {t.crm.inbox.actions.claim}

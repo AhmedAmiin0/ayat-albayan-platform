@@ -4,7 +4,7 @@ import type {
   TeacherFeedbackSummary,
   TeacherFeedbackView,
 } from '@ab/shared';
-import type { Page } from '@ab/core';
+import { hasDigit, type Page } from '@ab/core';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
@@ -17,7 +17,14 @@ import {
   toTeacherRowView,
   type People,
 } from '@/modules/teaching/feedback/feedback.mapper';
-import { FeedbackReadRepo, type FeedbackListRow } from './feedback.read.repo';
+import { FeedbackReadRepo, type FeedbackListRow, type FeedbackPage } from './feedback.read.repo';
+
+const NOTHING: FeedbackPage = { rows: [], total: 0 };
+/**
+ * A teacher reads a note without the numbers typed into it (docs/71 Part 2), but the database
+ * matches it as written: hit or no hit would tell her a number digit by digit.
+ */
+const asksDigits = ({ note }: FeedbackQuery): boolean => hasDigit(note ?? '');
 
 /** The admin sees everything, a teacher only their own rows (rule 9). */
 @Injectable()
@@ -47,7 +54,7 @@ export class FeedbackReadService {
     const teacherId = await this.teachers.idByProfile(user.id);
     if (!teacherId) throw notFound('teacher_not_linked');
     const [{ rows, total }, [average]] = await Promise.all([
-      this.queries.mine(teacherId, input),
+      asksDigits(input.filter) ? NOTHING : this.queries.mine(teacherId, input),
       this.queries.averages(teacherId),
     ]);
     const people = await this.people(rows);

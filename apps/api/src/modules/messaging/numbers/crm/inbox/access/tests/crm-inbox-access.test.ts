@@ -46,6 +46,19 @@ describe('CrmInboxAccess', () => {
     expect(code(() => access().viewer(userOf('sales'), 'teacher'))).toBe(403);
   });
 
+  it('a preview as teacher is masked as a teacher is', () => {
+    expect(access().viewer(userOf('admin'), 'teacher').masked).toBe(true);
+  });
+
+  it('a teacher who may preview stays masked, whatever she asks for', () => {
+    const keys = [...systemPermissionsOf('teacher'), 'inbox.preview_as' as const];
+    const teacher = { ...userOf('teacher'), permissions: keys };
+    for (const as of ['sales', 'teacher', undefined] as const)
+      expect(access().viewer(teacher, as).masked).toBe(true);
+    for (const as of ['sales', undefined] as const)
+      expect(access().viewer(userOf('admin'), as).masked).toBe(false);
+  });
+
   it('a chat the viewer cannot see is 404 conversation_not_found', async () => {
     const v = access().viewer(userOf('sales'));
     await expect(access().assertSees(v, ID)).rejects.toMatchObject({ status: 404 });

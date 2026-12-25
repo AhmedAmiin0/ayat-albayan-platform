@@ -1,6 +1,6 @@
+import { maskPhones } from '@/common/rules/phone-mask';
 import type { ChannelActor } from '@/modules/teaching/student-channels/channel-access';
 import type { ChannelViewer } from '@/modules/teaching/student-channels/reads/channel-read-state';
-import { maskPhones } from './phone-mask';
 
 /** A teacher never reads a family's phone (docs/72 Part 7 item 6); the family and staff do. */
 export const masksPhones = (actor: ChannelActor): boolean =>

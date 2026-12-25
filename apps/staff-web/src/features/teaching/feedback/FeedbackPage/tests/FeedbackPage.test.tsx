@@ -130,7 +130,7 @@ describe('FeedbackPage (admin)', () => {
         />
       </QueryClientProvider>,
     );
-    expect(await screen.findByText(t.feedback.empty)).toBeTruthy();
+    expect(await screen.findByText(t.feedback.noMatch)).toBeTruthy();
     expect(screen.getByRole('button', { name: t.table.clearAll })).toBeTruthy();
   });
 });

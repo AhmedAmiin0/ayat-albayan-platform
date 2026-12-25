@@ -80,6 +80,18 @@ describe('teacher mode H1/H2: only my families, my unread, no lead, no money (R-
     expect(t.queries.list).toHaveBeenCalledWith(expect.objectContaining({ search: 'ياسمين' }));
   });
 
+  it.each(['ياسمين 05', 'ياسمين _5', '٥ ياسمين'])(
+    'H1 a name with a digit («%s») finds nothing either: it would tell what a masked name hides',
+    async (term) => {
+      const url = `/threads?search=${encodeURIComponent(term)}`;
+      const res = await t.call({ method: 'GET', url, token: 'teacher' });
+      expect(res.json()).toEqual({ items: [], total: 0, page: 1, pageSize: 25 });
+      expect(t.queries.list).not.toHaveBeenCalled();
+      const sales = await t.call({ method: 'GET', url, token: 'sales' });
+      expect([sales.statusCode, sales.json().total]).toEqual([200, 1]);
+    },
+  );
+
   it('404 teacher_not_linked for a teacher login without a teachers row', async () => {
     const res = await t.call({ method: 'GET', url: '/threads', token: 'unlinked' });
     expect([res.statusCode, res.json().code]).toEqual([404, 'teacher_not_linked']);
