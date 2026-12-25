@@ -60,4 +60,12 @@ describe('visibility toggle ownership', () => {
     await service().setVisibility({ user: ADMIN, id: REC_ID, visible: false });
     expect(q.setVisible).toHaveBeenCalledWith(REC_ID, false);
   });
+
+  it('a group course with one child on the lesson is still a group (409)', async () => {
+    const lessons = { teacher_id: TEACHER_ID, rule: { counted_on: 'seat' } };
+    q.byId.mockResolvedValue(row({ lessons }));
+    const shown = service().setVisibility({ user: ADMIN, id: REC_ID, visible: true });
+    await expect(shown).rejects.toMatchObject({ response: { code: 'recording_group_lesson' } });
+    expect(q.setVisible).not.toHaveBeenCalled();
+  });
 });

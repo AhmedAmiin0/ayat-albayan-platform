@@ -1,7 +1,9 @@
 import type { Attendance, Grade, Program } from '@ab/catalog';
+import { countsOnPackage } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { packageNOf, slotPackagesOf } from './file-name';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
+import { packageNOf, seriesNumberOf, slotPackagesOf } from './file-name';
 import type { PdfAttachmentRow } from './render/pdf-files.types';
 import type { SlotPackage } from './render/pdf-model';
 import { loadFamilyExtras, type FamilyExtras } from './v2/family-source';
@@ -55,7 +57,7 @@ export interface ReportSource {
   guardian: { id: string; phone_e164: string; tz: string };
   /** phone_e164 / tz: report_ready_teacher (no phone: none sent). */
   teacher: { display_name_ar: string; phone_e164: string | null; tz: string };
-  /** v_lesson_sequence.seq: set once the lesson is completed. */
+  /** v_lesson_sequence.seq once the lesson is completed; in a group course its place there. */
   seq: number | null;
   /** Completed lessons before this one, read only when seq is null (lesson number fallback). */
   completedBefore: number;
@@ -87,7 +89,7 @@ export class ReportPdfSource {
     const report = res.data as unknown as ReportRow;
     const pair = { lesson_id: report.lesson_id, student_id: report.student_id };
     const [lesson, student, teacher, seq, packageN, packages] = await Promise.all([
-      this.db.from('lessons').select('starts_at, ends_at, rule:schedule_rules(package)').eq('id', report.lesson_id).maybeSingle(),
+      this.db.from('lessons').select('starts_at, ends_at, rule:schedule_rules(package, counted_on, series_id)').eq('id', report.lesson_id).maybeSingle(),
       this.db
         .from('students')
         .select('name, code, program, guardians(id, phone_e164, tz)')
@@ -100,7 +102,11 @@ export class ReportPdfSource {
     ]);
     const l = must(lesson, 'lesson');
     const s = must(student, 'student');
-    const n = must({ data: seq.data ?? { seq: null }, error: seq.error }, 'sequence').seq;
+    const own = must({ data: seq.data ?? { seq: null }, error: seq.error }, 'sequence').seq;
+    const seriesId = l.rule?.series_id ?? null;
+    const isPrivate = countsOnPackage(l.rule);
+    const inSeries = { id: report.lesson_id, series_id: seriesId };
+    const n = isPrivate ? own : await seriesNumberOf(this.db, inSeries);
     return {
       report,
       lesson: { starts_at: l.starts_at, ends_at: l.ends_at, trial: l.rule?.package === 'trial' },
@@ -109,20 +115,29 @@ export class ReportPdfSource {
       guardian: must({ data: s.guardians, error: null }, 'guardian'),
       teacher: must(teacher, 'teacher'),
       seq: n,
-      completedBefore: n === null ? await this.completedBefore(report.student_id, l.starts_at) : 0,
+      completedBefore:
+        isPrivate && n === null
+          ? await this.completedBefore(report.student_id, l.starts_at)
+          : 0,
       packageN,
       packages,
       ...(report.form_version === 2
-        ? { family: await loadFamilyExtras(this.db, report, { startsAt: l.starts_at, now }) }
+        ? {
+            family: await loadFamilyExtras(this.db, report, {
+              startsAt: l.starts_at,
+              now,
+              seriesId,
+            }),
+          }
         : {}),
     };
   }
 
-  /** Completed lessons of the student that started before `startsAt` (R-LES-03 fallback). */
+  /** Completed private lessons of the student before `startsAt` (R-LES-03 fallback). */
   private async completedBefore(studentId: string, startsAt: string): Promise<number> {
-    const { count, error } = await this.db
-      .from('lesson_students')
-      .select('lesson_id, lessons!inner(starts_at, status)', { count: 'exact', head: true })
+    const select = `lesson_id, lessons!inner(starts_at, status, ${PACKAGE_RULE})` as const;
+    const read = this.db.from('lesson_students').select(select, { count: 'exact', head: true });
+    const { count, error } = await onPackage(read, 'lessons')
       .eq('student_id', studentId)
       .eq('lessons.status', 'completed')
       .lt('lessons.starts_at', startsAt);

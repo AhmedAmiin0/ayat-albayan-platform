@@ -1,42 +1,12 @@
 import { COUNTS_FOR_MONEY } from '@ab/money';
 import { describe, expect, it } from 'vitest';
-import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
+import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { ReportPdfSource } from './report-pdf.source';
+import { sourceTables as tables } from './tests/report-pdf.source.fakes';
 
 /** A clock before every fixture lesson, since the next lesson is read after the lesson itself. */
 const EPOCH = new Date(0);
-
-const report = {
-  id: 'r1',
-  lesson_id: 'l1',
-  student_id: 's1',
-  teacher_id: 't1',
-  attendance: 'late',
-  version: 1,
-};
-
-function tables(over: Record<string, FakeResult[]> = {}): Record<string, FakeResult[]> {
-  return {
-    lesson_reports: [{ data: report }],
-    lessons: [{ data: { starts_at: '2026-09-29T14:00:00+00:00', ends_at: '2026-09-29T15:00:00+00:00' } }],
-    students: [
-      {
-        data: {
-          name: 'سلمى',
-          code: 'AB-0183',
-          program: 'quran',
-          guardians: { id: 'g1', phone_e164: '+966551234567', tz: 'Asia/Riyadh' },
-        },
-      },
-    ],
-    teachers: [{ data: { display_name_ar: 'هدى' } }],
-    v_lesson_sequence: [{ data: null }],
-    v_package_lessons: [{ data: { n: 6 } }],
-    subscriptions: [{ data: [{ id: 'p1', lessons_total: 8, starts_on: '2026-09-01', created_at: '2026-09-01T08:00:00Z' }] }],
-    lesson_students: [{ count: 4 }],
-    ...over,
-  };
-}
 
 describe('ReportPdfSource — one report and everything around it', () => {
   it('reads the lesson, student + guardian, teacher, sequence and packages', async () => {
@@ -57,6 +27,12 @@ describe('ReportPdfSource — one report and everything around it', () => {
     expect(calls.find((c) => c.table === 'v_package_lessons' && c.method === 'match')?.args).toEqual([
       { lesson_id: 'l1', student_id: 's1' },
     ]);
+  });
+
+  it('the completed-before count leaves out the lessons of a group course', async () => {
+    const f = fakeDb(tables());
+    await new ReportPdfSource(f.db).load('r1', EPOCH);
+    expect(seatsLeftOut(f, 'lesson_students', 'lessons.')).toBe(true);
   });
 
   it('skips the completed-before count when the lesson already has its sequence number', async () => {
@@ -89,7 +65,7 @@ describe('ReportPdfSource — one report and everything around it', () => {
     const lesson = (rule: { package: string } | null) => ({ lessons: [{ data: { starts_at: '2026-09-29T14:00:00+00:00', ends_at: '2026-09-29T15:00:00+00:00', rule } }] });
     const { db, calls } = fakeDb(tables(lesson({ package: 'trial' })));
     expect((await new ReportPdfSource(db).load('r1', EPOCH))?.lesson.trial).toBe(true);
-    expect(calls.find((c) => c.table === 'lessons' && c.method === 'select')?.args[0]).toContain('rule:schedule_rules(package)');
+    expect(calls.find((c) => c.table === 'lessons' && c.method === 'select')?.args[0]).toContain('rule:schedule_rules(package, counted_on, series_id)');
     expect((await new ReportPdfSource(fakeDb(tables(lesson({ package: 'monthly' }))).db).load('r1', EPOCH))?.lesson.trial).toBe(false);
     expect((await new ReportPdfSource(fakeDb(tables(lesson(null))).db).load('r1', EPOCH))?.lesson.trial).toBe(false);
   });

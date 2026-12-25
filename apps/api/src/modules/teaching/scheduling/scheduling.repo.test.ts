@@ -16,6 +16,8 @@ describe('ScheduleQueries', () => {
     expect(await q.activeRuleIds('2026-10-01')).toEqual([{ id: 'r1' }]);
     expect(calls).toContainEqual({ table: 'schedule_rules', method: 'eq', args: ['status', 'active'] });
     expect(calls).toContainEqual({ table: 'schedule_rules', method: 'or', args: ['ends_on.is.null,ends_on.gte.2026-10-01'] });
+    // A group that still collects seats would get lessons with nobody on them.
+    expect(calls).toContainEqual({ table: 'schedule_rules', method: 'eq', args: ['counted_on', 'package'] });
   });
 
   it('ruleStudents lists ids and link overrides', () => {

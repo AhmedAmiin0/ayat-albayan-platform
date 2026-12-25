@@ -44,13 +44,17 @@ export class ScheduleRepo {
     return data.length;
   }
 
-  /** Active rules that can still produce lessons on or after `today` (local dates are ≤ 1 day off). */
+  /**
+   * Active rules that can still produce lessons on or after `today` (local dates are ≤ 1 day off).
+   * The rules of a group are left out: the group writes its lessons itself, with its children.
+   */
   activeRuleIds(today: string): Promise<{ id: string }[]> {
     return readAll((from, to) =>
       this.db
         .from('schedule_rules')
         .select('id')
         .eq('status', 'active')
+        .eq('counted_on', 'package')
         .or(`ends_on.is.null,ends_on.gte.${today}`)
         .order('id')
         .range(from, to),

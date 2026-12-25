@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { OccurrenceGenerator } from '@/modules/teaching/scheduling/occurrences/occurrence-generator';
 import { RuleExtendService } from './rule-extend.service';
-import { ruleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
+import { ruleRow, seatRuleRow, SERIES_ID } from '@/modules/teaching/scheduling/scheduling.fakes';
 import { SchedulingSettings } from '@/modules/teaching/scheduling/scheduling.settings';
 import type { ScheduleRepo } from '@/modules/teaching/scheduling/schedule.repo';
 
@@ -35,6 +35,15 @@ describe('RuleExtendService — POST /schedule-rules/:id/extend (R-SCH-02, R-SCH
         response: { code: 'rule_not_active', message: 'rule_not_active' },
       });
     }
+    expect(generator.topUp).not.toHaveBeenCalled();
+  });
+
+  it('409 series_rule for the rule of a group: its own page adds the lessons', async () => {
+    rules.rule.mockResolvedValue(seatRuleRow());
+    await expect(service.extend({ ruleId: 'x', actorId: 'a' })).rejects.toMatchObject({
+      status: 409,
+      response: { code: 'series_rule', series_id: SERIES_ID },
+    });
     expect(generator.topUp).not.toHaveBeenCalled();
   });
 

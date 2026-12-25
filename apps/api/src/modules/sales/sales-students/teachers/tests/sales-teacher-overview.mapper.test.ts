@@ -15,6 +15,12 @@ describe('toTeacherOverview', () => {
     expect(out.weekly.map((s) => (s.at ?? '').slice(11, 16))).toEqual(['17:00', '17:00']);
   });
 
+  it('the weekly time of a group stays on the list as taken, though its rule names no student', () => {
+    const rules = [teacherRule({ students: [] })];
+    const { weekly } = toTeacherOverview({ rules, lessons: [] }, NOW);
+    expect(weekly.map(({ weekday, students }) => [weekday, students])).toEqual([[0, []], [2, []]]);
+  });
+
   it('a rule that ended is left out', () => {
     expect(toTeacherOverview({ rules: [teacherRule({ ends_on: '2026-10-01' })], lessons: [] }, NOW).weekly).toEqual([]);
   });

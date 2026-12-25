@@ -1,10 +1,12 @@
 import type { LessonStatus, SubscriptionStatus } from '@ab/catalog';
-import { isAutoHeldDue, startOfLocalDay } from '@ab/schedule';
+import { countsOnPackage, isAutoHeldDue, startOfLocalDay } from '@ab/schedule';
+import type { HeldSeats } from './seat';
 
 // Which open lessons the auto-held job closes: isAutoHeldDue on each, with every
 // student's CURRENT package start (the latest one, not cancelled, that has started by now): a
 // lesson
-// left open on an earlier package is never closed onto the balance now.
+// left open on an earlier package is never closed onto the balance now. A lesson of a group course
+// has no package behind it: it closes when it was held in its room.
 
 export interface OpenEndedLesson {
   id: string;
@@ -12,7 +14,12 @@ export interface OpenEndedLesson {
   ends_at: string;
   /** R-SCH-11: a reminder made before this edit was about the old time. */
   time_edited_at?: string | null;
-  lesson_students: { student_id: string; student: { tz: string } | null }[];
+  /** What the lesson counts on; no rule = the package. */
+  rule?: { counted_on: string } | null;
+  lesson_students: {
+    student_id: string;
+    student: { tz: string } | null;
+  }[];
 }
 
 export interface PackageRow {
@@ -50,28 +57,42 @@ export function currentPackageStart(rows: readonly PackageRow[], who: Who): Date
   return current ? startOf(current, who.tz) : null;
 }
 
-/** The lessons to hold now, in the order read. */
 interface DueInput {
   lessons: readonly OpenEndedLesson[];
   packages: readonly PackageRow[];
+  heldSeats: HeldSeats;
   now: Date;
   /** settings.lesson_outcome_grace_minutes in ms (default AUTO_HELD_GRACE_MS). */
   graceMs?: number;
 }
 
+const packageStartsOf = (lesson: OpenEndedLesson, { packages, now }: DueInput): (Date | null)[] =>
+  lesson.lesson_students.map((ls) =>
+    currentPackageStart(packages, {
+      studentId: ls.student_id,
+      tz: ls.student?.tz ?? 'UTC',
+      at: now,
+    }),
+  );
+
+const isDue = (lesson: OpenEndedLesson, input: DueInput): boolean => {
+  const { status, ends_at } = lesson;
+  const packageStarts = countsOnPackage(lesson.rule) ? packageStartsOf(lesson, input) : [];
+  return isAutoHeldDue({ status, ends_at, packageStarts }, input.now, input.graceMs);
+};
+
+/** The lessons to hold now, in the order read. */
 export function dueLessons(input: DueInput): OpenEndedLesson[] {
-  const { packages, now, graceMs } = input;
-  return input.lessons.filter((lesson) => {
-    const packageStarts = lesson.lesson_students.map((ls) => {
-      const tz = ls.student?.tz ?? 'UTC';
-      return currentPackageStart(packages, { studentId: ls.student_id, tz, at: now });
-    });
-    const candidate = { status: lesson.status, ends_at: lesson.ends_at, packageStarts };
-    return isAutoHeldDue(candidate, now, graceMs);
-  });
+  return input.lessons
+    .filter((l) => countsOnPackage(l.rule) || input.heldSeats.has(l.id))
+    .filter((l) => isDue(l, input));
 }
 
-/** Every student id on the lessons, each once. */
-export const studentIdsOf = (lessons: readonly OpenEndedLesson[]): string[] => [
-  ...new Set(lessons.flatMap((l) => l.lesson_students.map((ls) => ls.student_id))),
+/** Every student whose package decides about one of the lessons, each once. */
+export const packageStudentIds = (lessons: readonly OpenEndedLesson[]): string[] => [
+  ...new Set(
+    lessons
+      .filter((l) => countsOnPackage(l.rule))
+      .flatMap((l) => l.lesson_students.map((ls) => ls.student_id)),
+  ),
 ];

@@ -2,7 +2,7 @@ import type { WeeklyRule } from '@ab/schedule';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { badRequest, conflict } from '@/common/http/errors';
 import { localDateOf } from '@ab/schedule';
-import { ScheduleRepo, type RuleWithLinks } from '@/modules/teaching/scheduling/schedule.repo';
+import { refuseSeriesRule, type RuleWithLinks, ScheduleRepo } from '@/modules/teaching/scheduling';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
@@ -20,14 +20,15 @@ export class RulePlanner {
   ) {}
 
   /**
-   * 400 no_rule, 409 rule_not_active, 404 unknown teacher, 400 no_occurrences, 400 date_in_past
-   * for a start before today (it would close lessons nobody marked, issue B2), and 400
-   * starts_before_lesson for a start before the tapped lesson's day: the old lessons in between
+   * 400 no_rule, 409 series_rule, 409 rule_not_active, 404 unknown teacher, 400 no_occurrences,
+   * 400 date_in_past for a start before today (it would close lessons nobody marked, issue B2), and
+   * 400 starts_before_lesson for a start before the tapped lesson's day: the old lessons in between
    * would stay beside the new ones (the old rule is excluded from the clash check).
    */
   async plan(lesson: LessonRow, next: WeeklyRule): Promise<PlannedMove> {
     const old = lesson.rule_id ? await this.rules.rule(lesson.rule_id) : null;
     if (!old) throw badRequest('no_rule');
+    refuseSeriesRule(old);
     if (old.status !== 'active') throw conflict('rule_not_active');
     if (next.startsOn < localDateOf(new Date(), next.tz)) throw badRequest('date_in_past');
     if (next.startsOn < localDateOf(new Date(lesson.starts_at), next.tz)) throw badRequest('starts_before_lesson');

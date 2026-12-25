@@ -29,6 +29,7 @@ describe('RemindersQueries', () => {
     expect(callsOf(log, 'lessons')).toEqual(
       expect.arrayContaining([
         ['select', [expect.stringContaining('students(id, name, code, guardian:')]],
+        ['select', [expect.stringContaining('lessons_rule_id_fkey(counted_on)')]],
         ['in', ['status', ['scheduled', 'confirmed']]],
         ['gt', ['starts_at', '2026-10-04T13:00:00.000Z']],
         ['lte', ['starts_at', '2026-10-05T14:00:00.000Z']],

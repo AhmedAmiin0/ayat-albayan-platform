@@ -73,4 +73,17 @@ describe('ReportNumberRepo.lessonNumbers counts earlier lessons, never reads the
     expect(await new ReportNumberRepo(db).lessonNumbers(LESSON, [])).toEqual(new Map());
     expect(trips).toEqual([]);
   });
+
+  it('a lesson of a group course: its number in the series, the same for every child', async () => {
+    const rule = { counted_on: 'seat', series_id: 'g1' };
+    const f = fakeDb({ v_series_lessons: [{ data: { n: 3 } }] });
+    const out = await new ReportNumberRepo(f.db).lessonNumbers({ ...LESSON, rule }, ['s1', 's2']);
+    expect(out).toEqual(
+      new Map([
+        ['s1', 3],
+        ['s2', 3],
+      ]),
+    );
+    expect(f.trips).toEqual(['v_series_lessons']);
+  });
 });

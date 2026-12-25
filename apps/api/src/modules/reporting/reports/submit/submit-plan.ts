@@ -1,6 +1,12 @@
 import { ATTENDANCE_EVENT, nextVersion } from '@ab/shared';
 import type { Attendance, LessonStatus } from '@ab/catalog';
-import { applyLessonEvent, isChargeable, isOpenLesson, LESSON_EVENT_TARGET } from '@ab/schedule';
+import {
+  applyLessonEvent,
+  countsOnPackage,
+  isChargeable,
+  isOpenLesson,
+  LESSON_EVENT_TARGET,
+} from '@ab/schedule';
 import type { Json } from '@ab/db';
 import { outcomeChange } from '@/modules/teaching/lessons/status/outcomes';
 import type { ChangeSet } from '@/modules/teaching/scheduling/change-set';
@@ -14,7 +20,7 @@ export type SubmitPayload = {
   report: FormColumns & { version: number; submitted_at: string; edited_at: string | null };
   /** Open lesson: its outcome through apply_lesson_changes (compare-and-set on the status). */
   lesson_change?: ChangeSet;
-  /** Lesson already has an outcome: this student's lesson_students row, when it differs. */
+  /** Nothing to say about the lesson: this student's lesson_students row, when it differs. */
   student?: { attendance: Attendance; chargeable: boolean };
   /**
    * v2 reports: the structured content, stored by submit_report_content in the same transaction.
@@ -24,7 +30,13 @@ export type SubmitPayload = {
 
 export type SubmitPlanInput = {
   report: { id: string; version: number; submitted_at: string | null; student_id: string };
-  lesson: { id: string; status: LessonStatus; starts_at: string };
+  lesson: {
+    id: string;
+    status: LessonStatus;
+    starts_at: string;
+    /** What it counts on (countsOnPackage); no rule = the package. */
+    rule?: { counted_on: string } | null;
+  };
   /** This student's lesson_students row as it is now. */
   current: { attendance: Attendance | null; chargeable: boolean } | null;
   /** submitColumns(form): the whole form; attendance is required by reportSubmitSchema. */
@@ -61,17 +73,18 @@ export function submitPayload(input: SubmitPlanInput): SubmitPayload {
 /**
  * The lesson side of a submit (R-REP-03 «mark lesson completed», event = ATTENDANCE_EVENT):
  * - an open lesson (scheduled | confirmed) moves to the event's status; the other students of a
- *   group lesson follow the lesson-wide event until their own reports arrive;
+ *   sibling lesson follow the lesson-wide event until their own reports arrive;
  * - a lesson that already has an outcome: this student's attendance and chargeable are synced,
- *   only when they differ (the report is the source of truth for its student).
- * Either way submit_report (migration 131) then re-derives lessons.status from every student's
- * attendance, so a sibling's report or a corrected one also corrects the lesson (payouts,
- * R-PAY-02).
+ *   only when they differ (the report is the source of truth for its student);
+ * - a lesson of a group course: the same, open or not, for one child does not speak for the others.
+ * Either way submit_report (migration 20261229000870) then re-derives lessons.status from every
+ * student's attendance, so a sibling's report or a corrected one also corrects the lesson
+ * (payouts, R-PAY-02), and a group lesson closes with the reports of its children.
  */
 export function lessonOutcome(input: SubmitPlanInput): Pick<SubmitPayload, 'lesson_change' | 'student'> {
   const { lesson, now, lateCancelHours } = input;
   const event = ATTENDANCE_EVENT[input.attendance];
-  if (isOpenLesson(lesson.status)) {
+  if (isOpenLesson(lesson.status) && countsOnPackage(lesson.rule)) {
     const to = applyLessonEvent(lesson.status, event);
     if (!to) return {};
     const students = [{ studentId: input.report.student_id, event }];
@@ -86,12 +99,9 @@ export function lessonOutcome(input: SubmitPlanInput): Pick<SubmitPayload, 'less
     return { lesson_change: { actor: input.actor, changes: [change], audit } };
   }
   const startsAt = new Date(lesson.starts_at);
-  const chargeable = isChargeable({
-    status: LESSON_EVENT_TARGET[event],
-    startsAt,
-    at: now,
-    lateCancelHours,
-  });
+  const status = LESSON_EVENT_TARGET[event];
+  const chargeable =
+    countsOnPackage(lesson.rule) && isChargeable({ status, startsAt, at: now, lateCancelHours });
   const same =
     input.current?.attendance === input.attendance && input.current.chargeable === chargeable;
   return same ? {} : { student: { attendance: input.attendance, chargeable } };

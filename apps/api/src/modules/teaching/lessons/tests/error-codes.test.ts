@@ -10,6 +10,10 @@ const CODES = [
   'not_started',
   'slot_taken',
   'rule_not_active',
+  // A group's rule: moved, extended and ended from the group's own page.
+  'series_rule',
+  // The yes of one family (a WhatsApp answer, a sales confirm) on a lesson of a group.
+  'group_lesson',
   'no_rule',
   'no_occurrences',
   'range_too_large',

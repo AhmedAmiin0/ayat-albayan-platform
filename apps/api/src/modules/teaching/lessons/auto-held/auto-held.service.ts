@@ -2,9 +2,10 @@ import { autoHeldWindow } from '@ab/schedule';
 import { Injectable, Logger } from '@nestjs/common';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
-import { dueLessons, studentIdsOf } from './auto-held.plan';
+import { dueLessons, packageStudentIds } from './auto-held.plan';
 import { AutoHeldRepo } from './auto-held.repo';
 import { writeAuto } from './auto-outcome';
+import { heldSeats, seatIdsOf } from './seat';
 import { OutcomeSettleService, type SettleSummary } from './outcome-settle.service';
 
 const MINUTE = 60_000;
@@ -47,8 +48,9 @@ export class AutoHeldService {
     const window = autoHeldWindow(now, graceMs);
     const from = window.from.getTime() >= since.getTime() ? window.from : since;
     const open = await this.repo.openEnded({ ...window, from });
-    const packages = await this.repo.packages(studentIdsOf(open));
-    const due = dueLessons({ lessons: open, packages, now, graceMs });
+    const packages = await this.repo.packages(packageStudentIds(open));
+    const inRoom = heldSeats(open, await this.repo.seatVisits(seatIdsOf(open)));
+    const due = dueLessons({ lessons: open, packages, heldSeats: inRoom, now, graceMs });
     const w = { store: this.store, log: this.log };
     let held = 0;
     for (const lesson of due) held += Number(await writeAuto(w, lesson, 'completed'));

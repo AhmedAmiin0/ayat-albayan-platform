@@ -15,14 +15,19 @@ export interface PortalPastRow {
   /** Read only to decide the family's excuse (familyReason); never sent as is. */
   cancel_reason: string | null;
   /** The series' last day: a series-end text is never the family's excuse. */
-  rule: { package: PackageSize | null; ends_on: string | null; tz: string } | null;
+  rule: {
+    package: PackageSize | null;
+    ends_on: string | null;
+    tz: string;
+    counted_on: string;
+  } | null;
   teacher: { display_name_ar: string; display_name_en: string | null } | null;
   own: { student_id: string; attendance: Attendance | null }[];
 }
 
 const PAST_SELECT =
   'id, starts_at, ends_at, status, cancel_reason, ' +
-  'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz), ' +
+  'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz, counted_on), ' +
   'teacher:teachers(display_name_ar, display_name_en), ' +
   'own:lesson_students!inner(student_id, attendance)';
 interface BatchQuery {

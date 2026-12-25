@@ -48,6 +48,17 @@ describe('LessonStatusService.confirm (R-SCH-03, issue B2)', () => {
     expect(appliedChange(writer)?.changes[0]).toMatchObject({ confirmed_by: null });
   });
 
+  it('a lesson of a group course: a family never confirms it for the others, staff may', async () => {
+    const { service, writer } = setup(lessonRow({ rule: { byday: [0], counted_on: 'seat' } }));
+    for (const by of [{ actor: null }, { actor: ADMIN, anyLesson: true as const }]) {
+      const forFamily = service.confirm({ lessonId: LESSON_ID, ...by });
+      await expect(forFamily).rejects.toMatchObject({ response: { code: 'group_lesson' } });
+    }
+    expect(writer.apply).not.toHaveBeenCalled();
+    await service.confirm({ lessonId: LESSON_ID, actor: ADMIN });
+    expect(appliedChange(writer)?.changes[0]).toMatchObject({ to_status: 'confirmed' });
+  });
+
   it('a terminal lesson → 409 invalid_transition { from, event }', async () => {
     const { service } = setup(lessonRow({ status: 'completed' }));
     await expect(service.confirm({ lessonId: LESSON_ID, actor: ADMIN })).rejects.toMatchObject({

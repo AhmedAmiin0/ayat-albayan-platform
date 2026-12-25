@@ -29,6 +29,7 @@ export {
   type ProjectionInput,
   projectRules,
 } from './rules/rule-projection';
+export { refuseSeriesRule } from './rules/series-rule';
 export { ruleStudents, type RuleWithLinks, ScheduleRepo } from './schedule.repo';
 export { SchedulingModule } from './scheduling.module';
 export { SchedulingSettings } from './scheduling.settings';

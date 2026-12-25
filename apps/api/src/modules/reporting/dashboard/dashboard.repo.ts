@@ -3,6 +3,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { OwnNumbers } from '@/modules/messaging/numbers';
+import { RULE_MARK } from '@/common/db/on-package';
 import { readAll } from '@/common/db/read-all';
 import { pgError, rows } from '@/common/db/errors';
 import type { UtcRange as Window } from '@ab/time';
@@ -42,7 +43,7 @@ export class DashboardRepo {
     return readAll((from, to) =>
       this.db
         .from('lessons')
-        .select('id, status, teacher_id')
+        .select(`id, status, teacher_id, ${RULE_MARK}`)
         .gte('starts_at', w.from.toISOString())
         .lt('starts_at', w.to.toISOString())
         .order('starts_at')

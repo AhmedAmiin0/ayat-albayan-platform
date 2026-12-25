@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { MAX_ROWS } from '@/common/db/read-all';
+import { aVisit, bothIn } from '@/modules/teaching/lessons/auto-held/seat/testing';
 import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 
 describe('AutoHeldRepo', () => {
@@ -47,5 +49,34 @@ describe('AutoHeldRepo', () => {
     });
     expect(await new AutoHeldRepo(f.db).packages(['s1'])).toHaveLength(1);
     expect(f.argsOf('subscriptions', 'in')).toEqual(['student_id', ['s1']]);
+  });
+
+  it('openEnded reads what each lesson counts on', async () => {
+    const f = fakeDb({ lessons: [{ data: [] }] });
+    await new AutoHeldRepo(f.db).openEnded({ from: new Date(0), until: new Date(1) });
+    const select = String(f.argsOf('lessons', 'select')?.[0]);
+    expect(select).toContain('lessons_rule_id_fkey(counted_on)');
+  });
+
+  it('seatVisits: who came into the rooms of these lessons; no ids, no read', async () => {
+    const f = fakeDb({ classroom_participants: [{ data: bothIn('l1') }] });
+    expect(await new AutoHeldRepo(f.db).seatVisits(['l1'])).toHaveLength(2);
+    expect(f.argsOf('classroom_participants', 'in')).toEqual(['lesson_id', ['l1']]);
+    expect(f.argsOf('classroom_participants', 'not')).toEqual(['entered_at', 'is', null]);
+    const none = fakeDb({});
+    expect(await new AutoHeldRepo(none.db).seatVisits([])).toEqual([]);
+    expect(none.trips).toEqual([]);
+  });
+
+  it('seatVisits: reads on past the longest answer, in one fixed order', async () => {
+    const full = Array.from({ length: MAX_ROWS }, () => aVisit('l1'));
+    const f = fakeDb({ classroom_participants: [{ data: full }, { data: bothIn('l1') }] });
+    expect(await new AutoHeldRepo(f.db).seatVisits(['l1'])).toHaveLength(MAX_ROWS + 2);
+    const args = (m: string) => f.calls.filter((c) => c.method === m).map((c) => c.args);
+    expect(args('order').slice(0, 2)).toEqual([['lesson_id'], ['id']]);
+    expect(args('range')).toEqual([
+      [0, MAX_ROWS - 1],
+      [MAX_ROWS, 2 * MAX_ROWS - 1],
+    ]);
   });
 });

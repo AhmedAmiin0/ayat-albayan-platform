@@ -294,6 +294,7 @@
         "sales/sales-meetings.spec.ts",
         "sales/sales-starter.spec.ts",
         "platform/settings-gate.api.spec.ts",
+        "teaching/seat-lessons/group-teacher.api.spec.ts",
         "teaching/student-recordings-api.spec.ts",
         "people/teacher-isolation.spec.ts",
         "messaging/template-numbers.spec.ts"
@@ -316,6 +317,7 @@
         "apps/api/src/modules/sales/sales-students/attendance/"
       ],
       "specs": [
+        "teaching/seat-lessons/group-report.api.spec.ts",
         "platform/forms-parity.spec.ts",
         "reporting/guardian-deliveries.spec.ts",
         "reporting/journey-2-report.spec.ts",
@@ -412,6 +414,7 @@
         "people/student-lists.spec.ts",
         "people/student-own-phone.api.spec.ts",
         "people/student-profile.spec.ts",
+        "teaching/seat-lessons/group-teacher.api.spec.ts",
         "teaching/student-recordings-api.spec.ts",
         "people/student-statuses.spec.ts",
         "finance/subscriptions.spec.ts",
@@ -728,9 +731,24 @@
     "teaching/lesson-answers/pause-window.again.sql.spec.ts",
     "teaching/lesson-answers/pause-window.sql.spec.ts",
     "teaching/lesson-answers/shared-lesson.sql.spec.ts",
+    "teaching/lesson-answers/submit-report/submit-refused.sql.spec.ts",
+    "teaching/lesson-answers/submit-report/submit-row.sql.spec.ts",
+    "teaching/lesson-answers/submit-report/submit-writes.sql.spec.ts",
     "teaching/lesson-answers/teacher-clash.sql.spec.ts",
     "teaching/lesson-answers/teacher-pay.paid.sql.spec.ts",
     "teaching/lesson-answers/teacher-pay.sql.spec.ts",
-    "teaching/lesson-answers/teacher-scope.sql.spec.ts"
+    "teaching/lesson-answers/teacher-scope.sql.spec.ts",
+    "teaching/seat-lessons/rule-counted-on.guards.sql.spec.ts",
+    "teaching/seat-lessons/rule-counted-on.sql.spec.ts",
+    "teaching/seat-lessons/same-effects.sql.spec.ts",
+    "teaching/seat-lessons/same-outcomes.sql.spec.ts",
+    "teaching/seat-lessons/same-rows.sql.spec.ts",
+    "teaching/seat-lessons/seat-off-package.sql.spec.ts",
+    "teaching/seat-lessons/seat-report-outcome.sql.spec.ts",
+    "teaching/seat-lessons/seat-rule-clash.days.sql.spec.ts",
+    "teaching/seat-lessons/seat-rule-clash.sql.spec.ts",
+    "teaching/seat-lessons/seat-teacher-pay.sql.spec.ts",
+    "teaching/seat-lessons/seat-teacher-scope.sql.spec.ts",
+    "teaching/seat-lessons/series-numbers.sql.spec.ts"
   ]
 }

@@ -8,6 +8,7 @@ import {
   type PortalMonth,
   type PortalOutcome,
 } from '@ab/shared';
+import { countsOnPackage } from '@ab/schedule';
 import { z } from 'zod';
 import { familyReason } from '@/modules/sales/sales-students';
 import type { PortalPastRow } from './portal-history.repo';
@@ -33,8 +34,13 @@ const LIST = z.record(portalOutcomeSchema, portalHistoryStatusSchema).readonly()
   excused: 'absent',
 });
 
+/** In a group course the lesson being held says nothing of a child who has no report yet. */
+const notToldYet = ({ rule, own }: PortalPastRow): boolean =>
+  !countsOnPackage(rule) && !own[0]?.attendance;
+
 /** The student's outcome of a lesson (attendanceKind on its own row), null when in no list. */
 export function outcomeOf(row: PortalPastRow): PortalOutcome | null {
+  if (notToldYet(row)) return null;
   const kind = attendanceKind(row.status, row.own[0]?.attendance ?? null);
   return kind === null ? null : OUTCOME[kind];
 }

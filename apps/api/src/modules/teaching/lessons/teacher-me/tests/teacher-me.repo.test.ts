@@ -41,6 +41,16 @@ describe('TeacherMeQueries.me (R-TCH-03)', () => {
     expect(calls).toContainEqual({ table: 'schedule_rules', method: 'eq', args: ['status', 'active'] });
   });
 
+  it('the rule of a group names no student, so its children do not join my private students', async () => {
+    const { db } = fakeDb({
+      teachers: [{ data: ROW }],
+      students: [{ data: [student('1', 'أحمد')] }],
+      schedule_rules: [{ data: [{ schedule_rule_students: [] }] }],
+    });
+    const me = await new TeacherMeRepo(db, readerOf(LessonsSettings)).me('p1');
+    expect(me?.students.map((s) => s.name)).toEqual(['أحمد']);
+  });
+
   it('a DB error on either list throws', async () => {
     const { db } = fakeDb({
       teachers: [{ data: ROW }],

@@ -3,6 +3,7 @@ import type { Attendance, LessonStatus } from '@ab/catalog';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 import { WEEKLY_RULE_COLUMNS, type WeeklyRuleRow } from '@/modules/sales/sales/schedule/weekly-slot';
 
 /** An active rule of one of the page's students (never its link or subscription). */
@@ -34,7 +35,8 @@ const RULE_SELECT = `student_id, rule:schedule_rules!inner(${WEEKLY_RULE_COLUMNS
 const PACKAGE_SELECT =
   'id, student_id, package, status, starts_on, renews_on, lessons_total, created_at' as const;
 const BALANCE_SELECT = 'subscription_id, lessons_used, remaining, ended_at, projected_end_at' as const;
-const LESSON_SELECT = 'student_id, attendance, lesson:lessons!inner(starts_at, status)' as const;
+const LESSON_SELECT =
+  `student_id, attendance, lesson:lessons!inner(starts_at, status, ${PACKAGE_RULE})` as const;
 
 /** PostgREST answers at most 1000 rows (config.toml max_rows): lessons and packages are paged. */
 const PAGE = 1000;
@@ -87,7 +89,7 @@ export class SalesRosterRepo {
     return data;
   }
 
-  /** The students' lessons that started inside [from, to), in pages of PAGE rows. */
+  /** The students' private lessons that started inside [from, to), in pages of PAGE rows. */
   async lessons(
     studentIds: readonly string[],
     w: { from: Date; to: Date },
@@ -112,9 +114,8 @@ export class SalesRosterRepo {
     studentIds: readonly string[],
     w: { from: Date; to: Date; page: number },
   ): Promise<RosterLessonRow[]> {
-    const { data, error } = await this.db
-      .from('lesson_students')
-      .select(LESSON_SELECT)
+    const read = this.db.from('lesson_students').select(LESSON_SELECT);
+    const { data, error } = await onPackage(read, 'lesson')
       .in('student_id', [...studentIds])
       .gte('lesson.starts_at', w.from.toISOString())
       .lt('lesson.starts_at', w.to.toISOString())

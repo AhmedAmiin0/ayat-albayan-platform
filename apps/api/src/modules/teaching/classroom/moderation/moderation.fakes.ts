@@ -74,9 +74,10 @@ export const roomPersons = () => ({
   identitiesOf: vi.fn().mockResolvedValue([]),
 });
 
-/** Mocked RecordingQueries: the claim succeeds. */
+/** Mocked RecordingQueries: a private lesson whose claim succeeds. */
 export function recordingQueries() {
   return {
+    mayRecord: vi.fn().mockResolvedValue(true),
     claim: vi.fn().mockResolvedValue('00000000-0000-4000-8000-0000000000aa'),
     attachEgress: vi.fn().mockResolvedValue(undefined),
     finish: vi.fn().mockResolvedValue(undefined),

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError } from '@/common/db/errors';
+import { isPrivate, RECORDED } from './recorded-lesson';
 
 type Teacher = { display_name_ar: string; display_name_en: string | null } | null;
 
@@ -39,7 +40,6 @@ export interface ReportTexts {
 const LIMIT = 60;
 /** Old enough families are not cut at the list's page: an old recording still opens. */
 const SCAN = 1000;
-const REC = 'id, lesson_id, file_path, started_at, ended_at, size_bytes, lessons!inner(starts_at, teacher:teachers(display_name_ar, display_name_en), lesson_students(student_id))';
 type Reply<T> = PromiseLike<{ data: T | null; error: PostgrestError | null }>;
 
 /** Sent means submitted, PDF ready and report_ready delivered: the PDFs the family received. */
@@ -89,20 +89,20 @@ export class PortalReportsRepo {
 
   /**
    * Finished recordings of these lessons that staff made visible to the student
-   * (visible_to_student, default off), newest first, on one-student lessons only: a group file
-   * is every student's session.
+   * (visible_to_student, default off), newest first, of private lessons only: a group's file is
+   * every student's session.
    */
   async visibleRecordings(lessonIds: readonly string[]): Promise<PortalRecordingRow[]> {
     if (lessonIds.length === 0) return [];
     const data = await rows(this.db
       .from('lesson_recordings')
-      .select(REC)
+      .select(RECORDED)
       .in('lesson_id', [...lessonIds])
       .eq('visible_to_student', true)
       .eq('status', 'done')
       .order('started_at', { ascending: false }));
     return data.flatMap(({ lessons, lesson_id, ...r }) =>
-      lesson_id && lessons.lesson_students.length === 1
+      lesson_id && isPrivate(lessons)
         ? [{ ...r, lesson_id, lesson: { starts_at: lessons.starts_at, teacher: lessons.teacher } }]
         : []);
   }

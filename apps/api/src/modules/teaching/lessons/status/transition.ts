@@ -1,8 +1,15 @@
 import { cancelBySchema, type CancelBy, type LessonStatus } from '@ab/catalog';
-import { CANCEL_STATUS, isChargeable, lessonEventSchema, type LessonEvent } from '@ab/schedule';
+import {
+  CANCEL_STATUS,
+  countsOnPackage,
+  isChargeable,
+  lessonEventSchema,
+  type LessonEvent,
+} from '@ab/schedule';
 import { z } from 'zod';
 import type { LessonChange } from '@/modules/teaching/scheduling/change-set';
 import { conflict } from '@/common/http/errors';
+import { attendanceOfAll, type OutcomeInput } from './outcomes';
 
 /** 409 `{ code: 'invalid_transition', from, event }` (docs/10 §3). */
 export const invalidTransition = (from: LessonStatus, event: LessonEvent) =>
@@ -28,23 +35,18 @@ export type CancelContext = {
  * One lesson's cancellation (R-SCH-07): status from CANCEL_STATUS, reason kept, and
  * lesson_students.chargeable from the shared isChargeable rule at the time of cancelling.
  */
-export function cancelChange(
-  lesson: { id: string; status: LessonStatus; starts_at: string },
-  ctx: CancelContext,
-): LessonChange {
+export function cancelChange(lesson: OutcomeInput['lesson'], ctx: CancelContext): LessonChange {
   const to = CANCEL_STATUS[ctx.by];
-  const chargeable = isChargeable({
-    status: to,
-    startsAt: new Date(lesson.starts_at),
-    at: ctx.now,
-    lateCancelHours: ctx.lateCancelHours,
-  });
+  const { now: at, lateCancelHours } = ctx;
+  const startsAt = new Date(lesson.starts_at);
+  const chargeable =
+    countsOnPackage(lesson.rule) && isChargeable({ status: to, startsAt, at, lateCancelHours });
   return {
     id: lesson.id,
     from_status: lesson.status,
     to_status: to,
     ...(ctx.reason === null ? {} : { cancel_reason: ctx.reason }),
-    ...(to === 'excused' ? { attendance: 'excused' as const } : {}),
+    ...(to === 'excused' ? attendanceOfAll(lesson.rule, 'excused') : {}),
     chargeable,
   };
 }

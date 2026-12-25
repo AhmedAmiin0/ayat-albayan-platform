@@ -8,7 +8,7 @@ import { asResponse } from '@/common/http/returns';
 import type { LessonRow } from './lesson-row';
 import { toLessonView } from '@/modules/teaching/lessons/lessons.mapper';
 import { LessonsRepo, type LessonWindow } from '@/modules/teaching/lessons/lessons.repo';
-import { markUnpaid, upcomingStudentIds } from '@/modules/teaching/lessons/status/unpaid-mark';
+import { flaggedOn, markUnpaid, upcomingStudentIds } from '@/modules/teaching/lessons/status/unpaid-mark';
 import { withRoom } from '@/modules/teaching/lessons/live-room/lesson-room-states';
 import { LessonViewExtras } from './lesson-view-extras';
 import type { Page } from '@ab/core';
@@ -53,7 +53,8 @@ export class LessonViews {
       this.extras.rooms.of(rows, new Date(now)),
     ]);
     const ctx = { role, seq, academyAuto, reportMinutes, now: new Date(now) };
-    const view = (row: LessonRow) => markUnpaid(toLessonView(row, ctx), flagged, now);
+    const view = (row: LessonRow) =>
+      markUnpaid(toLessonView(row, ctx), flaggedOn(row, flagged), now);
     const full = (row: LessonRow) =>
       withRoom(withPhoto(withAutoHeld(view(row), held), photos), rooms);
     const views = rows.map(full);

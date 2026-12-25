@@ -53,6 +53,16 @@ describe('starting a lesson recording', () => {
     expect(h).not.toHaveBeenCalled();
   });
 
+  it('never records a lesson of a group course; not knowing records nothing either', async () => {
+    q.mayRecord.mockResolvedValueOnce(false);
+    expect(await starter().startFor(lessonTarget(LESSON_ID), OPEN)).toBe('off');
+    expect(q.mayRecord).toHaveBeenCalledWith(lessonTarget(LESSON_ID));
+    q.mayRecord.mockRejectedValueOnce(new Error('db down'));
+    expect(await starter().startFor(lessonTarget(LESSON_ID), OPEN)).toBe('failed');
+    expect(q.claim).not.toHaveBeenCalled();
+    expect(h).not.toHaveBeenCalled();
+  });
+
   it('off without RECORDING_S3_* or without LiveKit: no row, no call', async () => {
     expect(await starter({ s3: null }).startFor(lessonTarget(LESSON_ID), OPEN)).toBe('off');
     expect(await starter({ livekit: null }).startFor(lessonTarget(LESSON_ID), OPEN)).toBe('off');

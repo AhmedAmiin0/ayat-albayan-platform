@@ -3,7 +3,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
 import { ownerColumns } from './recording-target';
-import type { RoomTarget } from '@ab/schedule';
+import { countsOnPackage, type RoomTarget } from '@ab/schedule';
+import { RULE_MARK } from '@/common/db/on-package';
 
 export type RecordingRow = Tables<'lesson_recordings'>;
 /** The columns a room's recording list reads. */
@@ -27,6 +28,15 @@ export interface FinishInput {
 @Injectable()
 export class RecordingRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
+
+  /** Families of a group course never asked to have their children recorded with the others. */
+  async mayRecord(target: RoomTarget): Promise<boolean> {
+    if (target.kind === 'meeting') return true;
+    const lesson = maybe(
+      await this.db.from('lessons').select(RULE_MARK).eq('id', target.id).maybeSingle(),
+    );
+    return lesson !== null && countsOnPackage(lesson.rule);
+  }
 
   /**
    * Claims the room's one running recording before LiveKit is asked. null = one is already running

@@ -4,7 +4,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { loadEnv } from '@/config/env/env';
 import { firstWebOrigin } from '@/modules/teaching/classroom/classroom.config';
 import { classroomUrl } from '@/modules/messaging/reminders/plan/reminders.links';
-import type { EventLesson, LessonKind } from '@/modules/platform/google-sync/writers/calendar/event-format';
+import { type EventLesson, kindOf } from '@/modules/platform/google-sync/writers/calendar/event-format';
 import { GoogleSyncAcademySettings } from './google-sync.settings';
 
 /**
@@ -47,7 +47,7 @@ export interface ReportSource {
 }
 
 const LESSON =
-  'id, teacher_id, starts_at, ends_at, status, meeting_link, makeup_of_id, teacher:teachers(display_name_ar, meeting_mode, calendar_owner_changed_at), rule:schedule_rules!lessons_rule_id_fkey(byday, package), lesson_students(student:students(name, guardians(phone_e164)))';
+  'id, teacher_id, starts_at, ends_at, status, meeting_link, makeup_of_id, teacher:teachers(display_name_ar, meeting_mode, calendar_owner_changed_at), rule:schedule_rules!lessons_rule_id_fkey(byday, package, counted_on), lesson_students(student:students(name, guardians(phone_e164)))';
 const REPORT = 'id, lesson_id, student_id, teacher_id, status, version, pdf_path, pdf_status, attendance, program, recited, new_memorization, revision, grade_overall, notes, homework';
 
 const fail = (what: string, error: { message: string }) => new Error(`google ${what} read failed: ${error.message}`);
@@ -71,7 +71,6 @@ export class GoogleSyncSource {
     if (!l.data) return null;
     const row = l.data;
     const platform = usesPlatform(meetingModeOf(row.teacher?.meeting_mode), auto);
-    const kind: LessonKind = row.rule?.package === 'trial' ? 'trial' : row.makeup_of_id ? 'makeup' : 'package';
     const lesson: EventLesson = {
       id: row.id,
       startsAt: row.starts_at,
@@ -85,7 +84,7 @@ export class GoogleSyncSource {
       link: platform
         ? classroomUrl(firstWebOrigin(loadEnv().WEB_ORIGIN), row.id)
         : row.meeting_link,
-      kind,
+      kind: kindOf(row),
       byday: row.rule?.byday ?? null,
     };
     return {
