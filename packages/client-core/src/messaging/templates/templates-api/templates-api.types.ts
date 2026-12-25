@@ -1,7 +1,17 @@
 import type {
-  TemplateAuthorInput, TemplateCreateBody, TemplateCrmNameInput, TemplateCrmStatusInput,
-  TemplateEditInput, TemplateHealthInput, TemplateHealthView, TemplateLineInput,
-  TemplateLineView, TemplateMoveView, TemplateNumberInput, TemplateNumberSetView, TemplateView,
+  TemplateAuthorInput,
+  TemplateCreateBody,
+  TemplateCrmNameInput,
+  TemplateCrmStatusInput,
+  TemplateEditInput,
+  TemplateHealthInput,
+  TemplateHealthView,
+  TemplateLineInput,
+  TemplateLineView,
+  TemplateMoveView,
+  TemplateNumberInput,
+  TemplateNumberSetView,
+  TemplateView,
 } from '@ab/shared';
 
 export type TemplateListMode = 'admin' | 'author';

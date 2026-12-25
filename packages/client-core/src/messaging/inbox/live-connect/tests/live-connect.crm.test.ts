@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CRM_CONTACTS_LIVE_EVENT, CRM_INBOX_LIVE_EVENT, CRM_LIVE_JOINED } from '../../../templates';
+import {
+  CRM_BROADCASTS_LIVE_EVENT,
+  CRM_CONTACTS_LIVE_EVENT,
+  CRM_INBOX_LIVE_EVENT,
+  CRM_LIVE_JOINED,
+} from '../../../templates';
 import { createInboxLive } from '../../live-store';
 import { connectInboxLive, type LiveChannel, type LiveClient } from '../live-connect';
 
@@ -45,9 +50,11 @@ describe('connectInboxLive: the crm events', () => {
     await flush();
     handlers.get(CRM_INBOX_LIVE_EVENT)?.({ payload: { kind: 'conversation.note_added' } });
     handlers.get(CRM_CONTACTS_LIVE_EVENT)?.({ payload: { kind: 'contact.updated' } });
+    handlers.get(CRM_BROADCASTS_LIVE_EVENT)?.({ payload: { kind: 'broadcast.updated' } });
     expect(crm.mock.calls).toEqual([
       [{ kind: 'conversation.note_added' }],
       [{ kind: 'contact.updated' }],
+      [{ kind: 'broadcast.updated' }],
     ]);
   });
 

@@ -24,7 +24,7 @@ export function draftParams(
 /** The preview's params: each {{n}} shows its sample, or stays {{n}} while empty. */
 export function previewParams(samples: readonly string[]): Record<string, string> {
   const pair = (s: string, i: number): [string, string][] =>
-    (s.trim() ? [[String(i + 1), s.trim()]] : []);
+    s.trim() ? [[String(i + 1), s.trim()]] : [];
   const filledIn = samples.flatMap(pair);
   return Object.fromEntries(filledIn);
 }

@@ -249,8 +249,7 @@ begin
             and not (m.error_code = 'expired' and m.attempts = 0)))
       order by m.updated_at desc limit 50) x;
     if (v_sent ->> 'added')::int > 0 or v_changed > 0 then
-      perform public.enqueue_domain_event('broadcast.updated',
-        jsonb_build_object('broadcast_id', b.id), gen_random_uuid());
+      perform public.crm_broadcast_tell(b.id, gen_random_uuid());
     end if;
     v_out := v_out || jsonb_build_object('id', b.id, 'version', b.version, 'name', b.name,
       'added', (v_sent ->> 'added')::int, 'wait_reason', v_wait, 'hold', v_hold,

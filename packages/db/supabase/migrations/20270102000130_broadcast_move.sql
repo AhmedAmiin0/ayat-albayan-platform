@@ -18,16 +18,21 @@
 -- MANUAL ROLLBACK (after the code rollback):
 --   drop function if exists public.crm_broadcasts_pause_all(text),
 --     public.crm_broadcast_move(uuid, uuid, text, text, int, jsonb),
---     public.crm_broadcast_tell(uuid, int), public.crm_broadcast_audit(uuid, uuid, text, jsonb);
+--     public.crm_broadcast_tell(uuid, uuid), public.crm_broadcast_audit(uuid, uuid, text, jsonb);
 
 set local lock_timeout = '5s';
 
-create or replace function public.crm_broadcast_tell(p_id uuid, p_version int) returns void
+-- The event and the staff live topic (crm_broadcasts_changed, ids only), as crm_contacts_tell.
+create or replace function public.crm_broadcast_tell(p_id uuid, p_event uuid) returns void
   language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_payload jsonb := jsonb_build_object('broadcast_id', p_id);
 begin
-  perform public.enqueue_domain_event('broadcast.updated',
-    jsonb_build_object('broadcast_id', p_id),
-    public.domain_event_id('broadcast:' || p_id || ':' || p_version));
+  perform public.enqueue_domain_event('broadcast.updated', v_payload, p_event);
+  if to_regprocedure('realtime.send(jsonb,text,text,boolean)') is not null then
+    perform realtime.send(jsonb_build_object('kind', 'broadcast.updated', 'payload', v_payload),
+      'crm_broadcasts_changed', 'inbox:staff', true);
+  end if;
 end $$;
 
 create or replace function public.crm_broadcast_audit(
@@ -141,7 +146,8 @@ begin
     else p_to end;
   perform public.crm_broadcast_audit(b.id, p_actor, v_action,
     jsonb_build_object('state', b.state, 'version', b.version, 'people', b.people_total));
-  perform public.crm_broadcast_tell(b.id, b.version);
+  perform public.crm_broadcast_tell(b.id,
+    public.domain_event_id('broadcast:' || b.id || ':' || b.version));
   return jsonb_build_object('changed', true, 'state', b.state, 'version', b.version);
 exception when unique_violation then
   return jsonb_build_object('changed', false, 'code', 'sender_busy');
@@ -170,14 +176,13 @@ begin
     perform public.crm_broadcast_audit(b.id, null,
       case when b.state = 'running' then 'broadcast_paused' else 'broadcast_unscheduled' end,
       jsonb_build_object('reason', p_reason));
-    perform public.crm_broadcast_tell(b.id, (select version from public.crm_broadcasts
-      where id = b.id));
+    perform public.crm_broadcast_tell(b.id, gen_random_uuid());
     v_count := v_count + 1;
   end loop;
   return v_count;
 end $$;
 
-revoke all on function public.crm_broadcast_tell(uuid, int) from public, anon, authenticated;
+revoke all on function public.crm_broadcast_tell(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.crm_broadcast_audit(uuid, uuid, text, jsonb)
   from public, anon, authenticated;
 revoke all on function public.crm_broadcast_move(uuid, uuid, text, text, int, jsonb)

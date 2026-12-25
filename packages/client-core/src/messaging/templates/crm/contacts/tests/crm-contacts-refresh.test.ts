@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIVE_LIST_THROTTLE_MS } from '../../../../inbox/inbox-live';
+import { crmBroadcastsKeys } from '../../broadcasts';
 import { refreshCrmInbox } from '../../inbox/glue/crm-inbox-refresh';
 import { crmInboxKeys } from '../../inbox/crm-inbox.keys';
 import { crmContactsKeys as keys } from '../crm-contacts.keys';
@@ -62,6 +63,6 @@ describe('the contacts keys refresh at most once per LIVE_LIST_THROTTLE_MS', () 
     await refreshCrmInbox(client, updated(A));
     spy.mockClear();
     await refreshCrmInbox(client, CRM_LIVE_JOINED);
-    expect(stale()).toEqual([keys.all()]);
+    expect(stale()).toEqual([crmBroadcastsKeys.all(), keys.all()]);
   });
 });

@@ -1,4 +1,9 @@
-import { CRM_CONTACTS_LIVE_EVENT, CRM_INBOX_LIVE_EVENT, CRM_LIVE_JOINED } from '../../templates';
+import {
+  CRM_BROADCASTS_LIVE_EVENT,
+  CRM_CONTACTS_LIVE_EVENT,
+  CRM_INBOX_LIVE_EVENT,
+  CRM_LIVE_JOINED,
+} from '../../templates';
 import { INBOX_LIVE_EVENT, INBOX_LIVE_TOPIC } from '../inbox-live';
 import { createRejoin, isDropped } from '../../live-rejoin';
 import type { InboxLive, LiveTargets } from '../live-store';
@@ -49,7 +54,7 @@ interface Listeners {
 
 /** The topic's events: a thread change feeds the store, a crm change (inbox, contacts) the keys. */
 function listen(channel: LiveChannel, { live, targets, open }: Listeners): void {
-  for (const event of [CRM_INBOX_LIVE_EVENT, CRM_CONTACTS_LIVE_EVENT])
+  for (const event of [CRM_INBOX_LIVE_EVENT, CRM_CONTACTS_LIVE_EVENT, CRM_BROADCASTS_LIVE_EVENT])
     channel.on('broadcast', { event }, (message) => {
       if (open()) targets.crm?.(message.payload);
     });
