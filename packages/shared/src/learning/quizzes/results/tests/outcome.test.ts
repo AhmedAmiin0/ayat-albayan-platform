@@ -37,7 +37,11 @@ describe('outcomeOf', () => {
 });
 
 describe('answersShown', () => {
-  const facts = { released: true, may_try_again: false, all_right: false, others_may_sit: false };
+  const facts = {
+    ...{ released: true, all_right: false },
+    ...{ may_try_again: false, sitting_now: false },
+    ...{ others_may_sit: false, others_sitting_now: false },
+  };
 
   it('quiz: after her last try, or when all is right', () => {
     expect(answersShown('quiz', facts)).toBe(true);
@@ -55,8 +59,19 @@ describe('answersShown', () => {
     );
   });
 
+  it('not while she sits her last try, which no longer counts as one she may start', () => {
+    expect(answersShown('quiz', { ...facts, sitting_now: true })).toBe(false);
+    expect(answersShown('quiz', { ...facts, sitting_now: true, all_right: true })).toBe(false);
+    expect(answersShown('written', { ...facts, sitting_now: true })).toBe(false);
+  });
+
+  it('written exam: not while somebody else of that giving is in the middle of it', () => {
+    expect(answersShown('written', { ...facts, others_sitting_now: true })).toBe(false);
+    expect(answersShown('quiz', { ...facts, others_sitting_now: true })).toBe(true);
+  });
+
   it('oral exam: the marked words come with the result', () => {
-    expect(answersShown('oral', { ...facts, others_may_sit: true, may_try_again: true })).toBe(
+    expect(answersShown('oral', { ...facts, others_sitting_now: true, may_try_again: true })).toBe(
       true,
     );
   });

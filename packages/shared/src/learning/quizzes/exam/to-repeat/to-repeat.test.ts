@@ -8,7 +8,7 @@ const RANGES = [
   { surah: 78, from: 17, to: 30 },
   { surah: 112, from: 1, to: 4 },
 ];
-const PLACES = RANGES.map((range, i) => ({ no: i + 1, range, skipped: false }));
+const PLACES = RANGES.map((range, i) => ({ no: i + 1, range, state: 'heard' as const }));
 const repeat = (taps: ExamSession['taps'], over: Partial<ExamSession> = {}) =>
   toRepeat({ scheme: aScheme().build(), places: PLACES, taps, given: {}, ...over });
 
@@ -48,13 +48,14 @@ describe('toRepeat', () => {
 
   it('leaves out what was taken back or skipped', () => {
     expect(repeat([aTap({ word: '78:4:1', removed_at: '2026-12-24T10:09:00.000Z' })])).toEqual([]);
-    const skipped = PLACES.map((place) => ({ ...place, skipped: true }));
+    const skipped = PLACES.map((place) => ({ ...place, state: 'skipped' as const }));
     expect(repeat([aTap({ word: '78:4:1' })], { places: skipped })).toEqual([]);
   });
 
   it('never sends a child to ayahs that were not heard, or for a mark that does not count', () => {
     const outside = ['78:20:1', '77:4:1', '112:1:1'].map((word) => aTap({ word }));
     expect(repeat(outside)).toEqual([]);
+    expect(repeat([aTap({ place_no: 2, word: '78:16:1' })])).toEqual([]);
     const edges = ['78:1:1', '78:16:1'].map((word) => aTap({ word }));
     expect(repeat(edges)).toEqual([
       { surah: 78, from: 1, to: 1 },
@@ -65,7 +66,7 @@ describe('toRepeat', () => {
   });
 
   it('has nothing to name in an exam with numbers only', () => {
-    const numbers = [{ no: 1, range: null, skipped: false }];
+    const numbers = [{ no: 1, range: null, state: 'heard' as const }];
     expect(repeat([aTap({ word: null })], { places: numbers })).toEqual([]);
   });
 });

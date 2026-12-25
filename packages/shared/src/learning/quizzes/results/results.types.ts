@@ -18,12 +18,15 @@ export interface Outcome {
   passed: boolean | null;
 }
 
+/** A try that runs uses up her last one: `may_try_again` is false while she still sits it. */
 export interface AnswersFacts {
   released: boolean;
   may_try_again: boolean;
+  sitting_now: boolean;
   all_right: boolean;
   /** Somebody else of the same giving may still sit it. */
   others_may_sit: boolean;
+  others_sitting_now: boolean;
 }
 
 export interface StaffResult extends PointsSum {

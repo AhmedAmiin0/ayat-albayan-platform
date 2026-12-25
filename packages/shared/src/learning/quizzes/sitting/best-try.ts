@@ -21,15 +21,18 @@ export function bestTry<T extends TriedAttempt>(
   return first === undefined ? null : rest.reduce<T>(better, first);
 }
 
-const newer = (stored: SentAnswer | undefined, sent: SentAnswer): SentAnswer =>
-  stored !== undefined && new Date(stored.made_at) >= new Date(sent.made_at) ? stored : sent;
+const newer = (known: SentAnswer | undefined, next: SentAnswer): SentAnswer =>
+  known !== undefined && new Date(known.made_at) > new Date(next.made_at) ? known : next;
 
-/** One answer a question, the newest: sending twice or in another order changes nothing. */
+/**
+ * One answer a question, the newest: sending twice or in another order changes nothing. Of two with
+ * the same time the later in the list wins, so what is stored stands last.
+ */
 export function joinAnswers(
   stored: readonly SentAnswer[],
   sent: readonly SentAnswer[],
 ): SentAnswer[] {
-  const byNo = [...stored, ...sent].reduce(
+  const byNo = [...sent, ...stored].reduce(
     (known, one) => known.set(one.question_no, newer(known.get(one.question_no), one)),
     new Map<number, SentAnswer>(),
   );

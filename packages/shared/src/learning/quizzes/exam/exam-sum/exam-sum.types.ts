@@ -12,8 +12,8 @@ export interface ExamSession {
   given: Readonly<Record<string, number>>;
 }
 
-/** A heard place before it is known what it costs. */
-export type HeardPlace = Omit<ExamPlaceSum, 'costs'>;
+/** A place of the sum before it is known what it costs. */
+export type CountedPlace = Omit<ExamPlaceSum, 'costs'>;
 
 /** What each place costs in one part, in the order of the places. */
 export interface PartCosts {

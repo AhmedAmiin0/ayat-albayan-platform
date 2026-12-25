@@ -19,10 +19,14 @@ export type ExamPart = z.infer<typeof examPart>;
 
 export const placeNo = z.int().min(1).max(5);
 
+/** `waiting`: not heard yet. Without it an exam broken off looks like one without a mistake. */
+export const placeState = z.enum(['waiting', 'heard', 'skipped']);
+export type PlaceState = z.infer<typeof placeState>;
+
 /** `range` is null in an exam with numbers only. */
 export const examPlace = z.strictObject({
   no: placeNo,
   range: ayahRange.nullable(),
-  skipped: z.boolean(),
+  state: placeState,
 });
 export type ExamPlace = z.infer<typeof examPlace>;

@@ -33,5 +33,7 @@ describe('examSitting', () => {
       true,
       false,
     ]);
+    const twice = examSitting.safeParse({ ...sitting, places: [first, first] });
+    expect(twice.error?.issues.map(({ message }) => message)).toEqual(['same_place']);
   });
 });

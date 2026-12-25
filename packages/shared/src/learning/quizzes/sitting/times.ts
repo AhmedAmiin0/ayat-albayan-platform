@@ -2,7 +2,7 @@ import type { AttemptClock, SentTime } from './sitting.types';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
-/** A device corrects its clock only from a minute of difference on. */
+/** A device corrects its clock only from a minute of difference on, so it may be so much ahead. */
 const GRACE = MINUTE;
 const LATE_FOR = 24 * 60 * MINUTE;
 
@@ -35,12 +35,14 @@ const stillTaken = (now: number, end: number): boolean => now <= end + LATE_FOR;
 
 /**
  * The time to store for an answer, null when it is not taken. An attempt the clock closed still
- * takes for a day what was made in time: the line may have been down.
+ * takes for a day what was made in time: the line may have been down. A time a little in the future
+ * stays as it is: cut to now, an answer sent again would look newer than the one that replaced it.
  */
 export function acceptedTime(sent: SentTime): string | null {
   const now = msOf(sent.now);
-  const made = Math.min(msOf(sent.made_at), now);
+  const made = Math.min(msOf(sent.made_at), now + GRACE);
   const end = sent.ends_at === null ? Number.POSITIVE_INFINITY : msOf(sent.ends_at);
-  const taken = sent.closed_by !== 'person' && inTime(made, end) && stillTaken(now, end);
+  const taken =
+    sent.closed_by !== 'person' && inTime(Math.min(made, now), end) && stillTaken(now, end);
   return taken ? isoOf(made) : null;
 }

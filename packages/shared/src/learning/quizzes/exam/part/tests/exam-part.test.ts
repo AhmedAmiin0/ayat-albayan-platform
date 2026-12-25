@@ -13,6 +13,8 @@ describe('ayahRange', () => {
     expect(ayahRange.safeParse(range(115, 1, 1)).success).toBe(false);
     expect(ayahRange.safeParse(range(0, 1, 1)).success).toBe(false);
     expect(ayahRange.safeParse(range(114, 1, 6)).success).toBe(true);
+    const [issue] = ayahRange.safeParse(range(1, 1, 8)).error?.issues ?? [];
+    expect(issue?.message).toBe('ayahs_outside');
   });
 });
 
@@ -43,12 +45,18 @@ describe('examPart', () => {
 
 describe('examPlace', () => {
   it('is one of five, with or without ayahs', () => {
-    const place = { no: 1, range: range(1, 1, 7), skipped: false };
+    const place = { no: 1, range: range(1, 1, 7), state: 'heard' };
     expect(examPlace.parse(place)).toEqual(place);
     const holds = [0, 1, 5, 6].map((no) => examPlace.safeParse({ ...place, no }).success);
     expect(holds).toEqual([false, true, true, false]);
     expect(examPlace.safeParse({ ...place, range: null }).success).toBe(true);
     expect(examPlace.safeParse({ no: 1 }).success).toBe(false);
+  });
+
+  it('still waits, was heard or was skipped: an exam may go on another day', () => {
+    const states = ['waiting', 'heard', 'skipped', 'lost', undefined];
+    const holds = states.map((state) => examPlace.safeParse({ no: 1, range: null, state }).success);
+    expect(holds).toEqual([true, true, true, false, false]);
   });
 });
 

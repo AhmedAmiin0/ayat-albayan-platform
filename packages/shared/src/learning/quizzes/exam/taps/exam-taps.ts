@@ -3,16 +3,26 @@ import type { UndoTap } from './exam-taps.types';
 
 const live = (tap: ExamTap): boolean => tap.removed_at === null;
 
-export const liveTaps = (taps: readonly ExamTap[]): ExamTap[] => taps.filter(live);
-
 const sameMark = (a: ExamTap, b: ExamTap): boolean =>
   a.word !== null && a.word === b.word && a.kind === b.kind && a.place_no === b.place_no;
 
+/** What counts. A word that two devices marked stands there twice, but it is one mistake. */
+export const liveTaps = (taps: readonly ExamTap[]): ExamTap[] =>
+  taps
+    .filter(live)
+    .filter((tap, i, all) => all.findIndex((one) => one === tap || sameMark(one, tap)) === i);
+
+/** With every double of it: one left over would keep the word marked. */
 const takeBack = (
   taps: readonly ExamTap[],
   gone: ExamTap | undefined,
   at: string,
-): readonly ExamTap[] => taps.map((tap) => (tap === gone ? { ...tap, removed_at: at } : tap));
+): readonly ExamTap[] =>
+  taps.map((tap) =>
+    gone !== undefined && live(tap) && (tap === gone || sameMark(tap, gone))
+      ? { ...tap, removed_at: at }
+      : tap,
+  );
 
 /** A second tap on the same word takes the mark back; without a word each press is one more. */
 export function tapWord(taps: readonly ExamTap[], tap: ExamTap): readonly ExamTap[] {

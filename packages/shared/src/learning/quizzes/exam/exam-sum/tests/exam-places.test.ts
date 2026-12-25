@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { examSumOf } from '..';
 import { readyScheme, type SchemeBody } from '../../../schemes';
-import { aScheme, places, tapsOf } from '../../../testing';
+import { aScheme, aTap, places, tapsOf } from '../../../testing';
 
 describe('the places of an exam sum', () => {
   it('takes a lost place from its own part only, whichever kind stands first', () => {
@@ -23,7 +23,7 @@ describe('the places of an exam sum', () => {
     const { body } = readyScheme('quran_four_places');
     const sum = examSumOf({
       scheme: body,
-      places: places(4, [2]),
+      places: places(4, { 2: 'skipped' }),
       taps: tapsOf({ 1: { prompted: 4 }, 2: { prompted: 9 } }),
       given: { performance: 40, tajweed: 40 },
     });
@@ -32,13 +32,46 @@ describe('the places of an exam sum', () => {
     expect(sum.places.map(({ no }) => no)).toEqual([1, 3, 4]);
   });
 
+  it('keeps the share of a place that still waits, so the others cost the same before and after', () => {
+    const { body } = readyScheme('quran_four_places');
+    const taps = tapsOf({ 1: { prompted: 4 } });
+    const given = { performance: 40, tajweed: 40 };
+    const running = places(4, { 3: 'waiting', 4: 'waiting' });
+    const sum = examSumOf({ scheme: body, places: running, taps, given });
+    expect(sum.points).toBe(320);
+    expect(sum.places.map(({ heard }) => heard)).toEqual([true, true, false, false]);
+    expect(examSumOf({ scheme: body, places: places(4), taps, given }).points).toBe(320);
+  });
+
+  it('counts a word two devices marked once', () => {
+    const { body } = readyScheme('basic');
+    const word = { kind: 'mistake', word: '1:2:1' };
+    const { points } = examSumOf({
+      ...{ scheme: body, places: places(1), given: {} },
+      taps: [aTap(word), aTap(word)],
+    });
+    expect(points).toBe(400 - 8);
+  });
+
   it('tells per place what was counted and what is lost', () => {
     const { body } = readyScheme('quran_four_places');
     const taps = tapsOf({ 1: { prompted: 4, alerted: 1 } });
     const { places: seen } = examSumOf({ scheme: body, places: places(2), taps, given: {} });
     expect(seen).toEqual([
-      { no: 1, lost: true, counts: { prompted: 4, alerted: 1 }, costs: { memory: 160 } },
-      { no: 2, lost: false, counts: { prompted: 0, alerted: 0 }, costs: { memory: 0 } },
+      {
+        no: 1,
+        heard: true,
+        lost: true,
+        counts: { prompted: 4, alerted: 1 },
+        costs: { memory: 160 },
+      },
+      {
+        no: 2,
+        heard: true,
+        lost: false,
+        counts: { prompted: 0, alerted: 0 },
+        costs: { memory: 0 },
+      },
     ]);
   });
 

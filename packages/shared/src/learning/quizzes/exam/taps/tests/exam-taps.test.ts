@@ -38,6 +38,16 @@ describe('tapWord', () => {
     expect(tapWord(taps, aTap({ word: '1:2:2' }))).toHaveLength(2);
   });
 
+  it('takes back the same mark of both devices, else the word would stay marked', () => {
+    const [phone, laptop, press] = [aTap(), aTap(), aTap({ word: null })];
+    const gone = { removed_at: LATER };
+    expect(tapWord([phone, press, laptop], aTap({ made_at: LATER }))).toEqual([
+      { ...phone, ...gone },
+      press,
+      { ...laptop, ...gone },
+    ]);
+  });
+
   it('counts up without a word: each press is one more', () => {
     const one = tapWord([], aTap({ word: null }));
     expect(tapWord(one, aTap({ word: null }))).toHaveLength(2);
@@ -53,6 +63,13 @@ describe('undoTap', () => {
     expect(undoTap(none, { place_no: 1, kind: first.kind, at: LATER })).toEqual(none);
   });
 
+  it('takes back the same mark of both devices, but no mark that was gone before', () => {
+    const before = aTap({ removed_at: '2026-12-24T10:01:00.000Z' });
+    const [phone, laptop] = [aTap(), aTap()];
+    const undone = undoTap([before, phone, laptop], { place_no: 1, kind: phone.kind, at: LATER });
+    expect(undone.map((tap) => tap.removed_at)).toEqual([before.removed_at, LATER, LATER]);
+  });
+
   it('passes over a later tap of another kind or another place', () => {
     const wanted = aTap();
     const taps = [wanted, aTap({ place_no: 2 }), aTap({ kind: 'tajweed' })];
@@ -65,6 +82,15 @@ describe('liveTaps', () => {
   it('leaves out what was taken back', () => {
     const live = aTap();
     expect(liveTaps([live, aTap({ removed_at: LATER })])).toEqual([live]);
+  });
+
+  it('holds a word once a kind and place, and every press without a word', () => {
+    const [phone, laptop] = [aTap(), aTap()];
+    expect(liveTaps([phone, laptop])).toEqual([phone]);
+    const others = [aTap({ kind: 'tajweed' }), aTap({ place_no: 2 }), aTap({ word: '1:2:2' })];
+    expect(liveTaps([phone, ...others])).toEqual([phone, ...others]);
+    const presses = [aTap({ word: null }), aTap({ word: null })];
+    expect(liveTaps(presses)).toEqual(presses);
   });
 });
 

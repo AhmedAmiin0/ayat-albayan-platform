@@ -36,7 +36,11 @@ describe('quizVersionBody: all a result was made from, so no later edit touches 
 
   it('names the page files its words were counted in', () => {
     expect(holds({ ...written, text_set: undefined })).toBe(false);
-    expect(holds({ ...oral, text_set: '' })).toBe(false);
+    const sets = ['', '0123456789a', 'x0123456789', '0123456789x', '0123456789'];
+    expect(sets.map((set) => holds({ ...oral, text_set: set }))).toEqual([
+      ...[false, false, false, false],
+      true,
+    ]);
   });
 
   it('is one of the two, never a mix', () => {

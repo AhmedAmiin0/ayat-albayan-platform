@@ -24,7 +24,7 @@ const drawn = <T>(items: readonly T[], chance: number): T[] => {
 const session = (run: number) => {
   const [scheme = aScheme().build()] = drawn(SCHEMES, chanceOf(run, 1));
   const count = 1 + (chanceOf(run, 2) % 5);
-  const heard = places(count, chanceOf(run, 3) % 3 === 0 && count > 1 ? [1] : []);
+  const heard = places(count, chanceOf(run, 3) % 3 === 0 && count > 1 ? { 1: 'skipped' } : {});
   const tap = (n: number): ExamTap =>
     aTap({
       place_no: 1 + (chanceOf(run, 4, n) % count),

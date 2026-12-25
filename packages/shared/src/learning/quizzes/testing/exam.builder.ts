@@ -1,12 +1,14 @@
-import type { ExamPlace, ExamTap } from '../exam';
+import type { ExamPlace, ExamTap, PlaceState } from '../exam';
 import { aTap } from './tap.builder';
 
-/** Numbered places, those in `skipped` not heard. */
-export const places = (count: number, skipped: readonly number[] = []): ExamPlace[] =>
+type States = Readonly<Partial<Record<number, PlaceState>>>;
+
+/** Numbered places, all heard but those named: `places(4, { 2: 'skipped' })`. */
+export const places = (count: number, states: States = {}): ExamPlace[] =>
   Array.from({ length: count }, (_, i) => ({
     no: i + 1,
     range: null,
-    skipped: skipped.includes(i + 1),
+    state: states[i + 1] ?? 'heard',
   }));
 
 type Counts = Readonly<Record<string, number>>;

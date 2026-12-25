@@ -72,8 +72,14 @@ describe('acceptedTime', () => {
     expect(acceptedTime({ ...sent, ends_at: null })).toBe(at('10:05:00'));
   });
 
-  it('cuts a time in the future to now', () => {
-    expect(acceptedTime({ ...sent, made_at: at('10:09:00') })).toBe(at('10:05:10'));
+  it('cuts a time in the future to a minute from now, the most a device may be ahead', () => {
+    expect(acceptedTime({ ...sent, made_at: at('10:06:10') })).toBe(at('10:06:10'));
+    expect(acceptedTime({ ...sent, made_at: at('10:09:00') })).toBe(at('10:06:10'));
+  });
+
+  it('counts such a time as now for the end: a clock ahead costs her no answer', () => {
+    const last = { ...sent, now: at('10:20:30'), made_at: at('10:21:20') };
+    expect(acceptedTime(last)).toBe(at('10:21:20'));
   });
 
   it('gives a minute of grace after the end, no more', () => {

@@ -1,9 +1,9 @@
 import { totalOf } from '../../points';
 import type { SchemePart } from '../../schemes';
 import type { ExamPartSum, ExamPlaceSum, ExamSum, FinishRefusal } from './exam-sum.schemas';
-import type { ExamSession, HeardPlace, PartCosts } from './exam-sum.types';
+import type { CountedPlace, ExamSession, PartCosts } from './exam-sum.types';
 import { partCosts } from './place-costs';
-import { heardPlaces } from './place-counts';
+import { countedPlaces } from './place-counts';
 
 const tapsPoints = ({ part, costs }: PartCosts): number =>
   costs.length === 0 ? 0 : Math.max(0, part.out_of - totalOf(costs));
@@ -11,7 +11,7 @@ const tapsPoints = ({ part, costs }: PartCosts): number =>
 const givenPoints = (part: SchemePart, given: ExamSession['given']): number | null =>
   Object.hasOwn(given, part.key) ? Math.min(given[part.key] ?? 0, part.out_of) : null;
 
-const withCosts = (place: HeardPlace, i: number, parts: readonly PartCosts[]): ExamPlaceSum => ({
+const withCosts = (place: CountedPlace, i: number, parts: readonly PartCosts[]): ExamPlaceSum => ({
   ...place,
   costs: Object.fromEntries(parts.map(({ part, costs }) => [part.key, costs[i] ?? 0])),
 });
@@ -19,7 +19,7 @@ const withCosts = (place: HeardPlace, i: number, parts: readonly PartCosts[]): E
 /** The sum of an oral exam, the same on the phone without a line and on the server. */
 export function examSumOf(session: ExamSession): ExamSum {
   const { scheme, given } = session;
-  const places = heardPlaces(session);
+  const places = countedPlaces(session);
   const byTaps = partCosts(scheme, places);
   const parts = scheme.parts.map((part): ExamPartSum => {
     const tapped = byTaps.find((one) => one.part === part);
@@ -36,6 +36,7 @@ export function examSumOf(session: ExamSession): ExamSum {
 
 const REFUSALS: readonly { code: FinishRefusal; when: (sum: ExamSum) => boolean }[] = [
   { code: 'no_place_heard', when: ({ places }) => places.length === 0 },
+  { code: 'places_left', when: ({ places }) => places.some(({ heard }) => !heard) },
   { code: 'part_missing', when: ({ parts }) => parts.some(({ points }) => points === null) },
 ];
 

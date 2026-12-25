@@ -84,6 +84,9 @@ describe('examSumOf', () => {
     expect(open.parts.map((part) => part.points)).toEqual([320, null, 40]);
     expect(open.points).toBe(360);
     expect(examSum.parse(open)).toEqual(open);
+    const [place] = open.places;
+    const under = { ...open, places: [{ ...place, costs: { memory: -1 } }] };
+    expect(examSum.safeParse(under).success).toBe(false);
   });
 
   it('waits for a part whatever its key is, a word every object knows too', () => {
@@ -96,17 +99,25 @@ describe('examSumOf', () => {
 describe('finishRefusal', () => {
   const { body } = readyScheme('quran_four_places');
   const given = { performance: 40, tajweed: 40 };
-  const refusal = (skipped: number[], parts: Record<string, number>) =>
-    finishRefusal(examSumOf({ scheme: body, places: places(2, skipped), taps: [], given: parts }));
+  type States = Parameters<typeof places>[1];
+  const refusal = (states: States, parts: Record<string, number> = given) =>
+    finishRefusal(examSumOf({ scheme: body, places: places(2, states), taps: [], given: parts }));
 
   it('needs one heard place and every part of the examiner', () => {
-    expect(refusal([1], given)).toBeNull();
-    expect(refusal([1, 2], given)).toBe('no_place_heard');
-    expect(refusal([], { performance: 40 })).toBe('part_missing');
+    expect(refusal({ 1: 'skipped' })).toBeNull();
+    expect(refusal({ 1: 'skipped', 2: 'skipped' })).toBe('no_place_heard');
+    expect(refusal({}, { performance: 40 })).toBe('part_missing');
+  });
+
+  it('waits for every place: one nobody has heard yet looks like one without a mistake', () => {
+    expect(refusal({ 2: 'waiting' })).toBe('places_left');
+    expect(refusal({ 1: 'waiting', 2: 'waiting' })).toBe('places_left');
+    expect(refusal({ 1: 'skipped', 2: 'waiting' }, {})).toBe('places_left');
   });
 
   it('is worth nothing when no place was heard', () => {
-    const sum = examSumOf({ scheme: body, places: places(2, [1, 2]), taps: [], given });
+    const none = places(2, { 1: 'skipped', 2: 'skipped' });
+    const sum = examSumOf({ scheme: body, places: none, taps: [], given });
     expect(sum.parts.map((part) => part.points)).toEqual([0, 40, 40]);
   });
 });

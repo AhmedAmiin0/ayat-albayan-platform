@@ -21,8 +21,11 @@ export const outcomeOf = ({ kind, sum, waiting, rules }: MarkedSitting): Outcome
       };
 
 const SHOWN: Readonly<Record<SittingKind, (facts: AnswersFacts) => boolean>> = {
-  quiz: ({ may_try_again: again, all_right: allRight }) => allRight || !again,
-  written: ({ may_try_again: again, others_may_sit: others }) => !again && !others,
+  quiz: (facts) => !facts.sitting_now && (facts.all_right || !facts.may_try_again),
+  written: (facts) =>
+    ![facts.sitting_now, facts.may_try_again, facts.others_sitting_now, facts.others_may_sit].some(
+      Boolean,
+    ),
   oral: () => true,
 };
 

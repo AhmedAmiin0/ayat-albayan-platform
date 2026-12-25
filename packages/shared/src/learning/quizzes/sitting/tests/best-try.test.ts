@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestTry, joinAnswers, type AttemptState } from '..';
+import { acceptedTime, bestTry, joinAnswers, type AttemptState } from '..';
 
 const attempt = (no: number, points: number | null, over: object = {}) => ({
   no,
@@ -41,8 +41,8 @@ describe('joinAnswers', () => {
     made_at: madeAt,
     answer: { kind: 'text' as const, text: typed },
   });
-  const EARLY = '2026-12-24T10:00:00.000Z';
-  const LATE = '2026-12-24T10:01:00.000Z';
+  const at = (time: string): string => `2026-12-24T${time}.000Z`;
+  const [EARLY, LATE] = [at('10:00:00'), at('10:01:00')];
 
   it('keeps the newer answer of each question, in whatever order they arrive', () => {
     const [old, fresh, second] = [
@@ -63,5 +63,23 @@ describe('joinAnswers', () => {
   it('changes nothing when the same is sent twice', () => {
     const stored = [answer(1, EARLY, 'أ')];
     expect(joinAnswers(stored, [answer(1, EARLY, 'ب')])).toEqual(stored);
+  });
+
+  it('takes the later one of two answers sent together with the same time', () => {
+    const [first, last] = [answer(1, EARLY, 'أ'), answer(1, EARLY, 'ب')];
+    expect(joinAnswers([], [first, last])).toEqual([last]);
+  });
+
+  it('keeps her last choice from a clock 50 seconds ahead, however late the first is repeated', () => {
+    const arrives = (made: string, now: string, typed: string) => {
+      const sent = { made_at: at(made), now: at(now), ends_at: null, closed_by: null };
+      return answer(1, acceptedTime(sent) ?? '', typed);
+    };
+    const changed = joinAnswers(
+      [arrives('10:00:50', '10:00:00', 'أ')],
+      [arrives('10:00:55', '10:00:05', 'ب')],
+    );
+    expect(joinAnswers(changed, [arrives('10:00:50', '10:00:12', 'أ')])).toEqual(changed);
+    expect(changed).toMatchObject([{ answer: { text: 'ب' } }]);
   });
 });

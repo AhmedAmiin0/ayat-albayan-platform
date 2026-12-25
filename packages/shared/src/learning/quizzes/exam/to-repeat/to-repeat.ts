@@ -17,8 +17,8 @@ export function toRepeat(session: ExamSession): AyahRange[] {
   const kinds = new Set(session.scheme.kinds.map(({ key }) => key));
   const marks = liveTaps(session.taps).filter(({ kind }) => kinds.has(kind));
   const lost = examSumOf(session).places.flatMap((place) => (place.lost ? [place.no] : []));
-  const ranges = session.places.flatMap(({ no, range, skipped }) => {
-    if (range === null || skipped) return [];
+  const ranges = session.places.flatMap(({ no, range, state }) => {
+    if (range === null || state === 'skipped') return [];
     const words = marks.filter((tap) => tap.place_no === no).map(({ word }) => word);
     const whole = lost.includes(no) || words.includes(null);
     return whole ? [range] : words.flatMap(ayahsOf).filter((ayah) => holds(range, ayah));

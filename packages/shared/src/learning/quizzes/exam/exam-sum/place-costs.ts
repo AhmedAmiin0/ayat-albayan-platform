@@ -1,6 +1,6 @@
 import { totalOf } from '../../points';
 import type { SchemeBody, SchemePart } from '../../schemes';
-import type { HeardPlace, PartCosts } from './exam-sum.types';
+import type { CountedPlace, PartCosts } from './exam-sum.types';
 import { chargedCounts } from './place-counts';
 
 /** The shares add up to the whole exactly: what does not divide goes to the first places. */
@@ -11,7 +11,7 @@ const losingPart = ({ kinds, lose_after: lose }: SchemeBody): string | undefined
   kinds.find(({ key }) => key === lose?.kind)?.part;
 
 /** What each place costs in one part, before any ceiling. */
-function rawCosts(scheme: SchemeBody, part: SchemePart, places: readonly HeardPlace[]): number[] {
+function rawCosts(scheme: SchemeBody, part: SchemePart, places: readonly CountedPlace[]): number[] {
   const byKind = scheme.kinds
     .filter((kind) => kind.part === part.key)
     .map((kind) => chargedCounts(kind, places).map((count) => count * kind.cost));
@@ -22,7 +22,11 @@ function rawCosts(scheme: SchemeBody, part: SchemePart, places: readonly HeardPl
  * Where a place can be lost, no place costs more than its share. Without that ceiling one more
  * mistake could raise the sum: 25 alerts would cost 25 and the lost place only 20.
  */
-function placeCosts(scheme: SchemeBody, part: SchemePart, places: readonly HeardPlace[]): number[] {
+function placeCosts(
+  scheme: SchemeBody,
+  part: SchemePart,
+  places: readonly CountedPlace[],
+): number[] {
   const costs = rawCosts(scheme, part, places);
   if (scheme.lose_after === null) return costs;
   const loses = losingPart(scheme) === part.key;
@@ -33,7 +37,7 @@ function placeCosts(scheme: SchemeBody, part: SchemePart, places: readonly Heard
 }
 
 /** The costs of every part the taps take from. */
-export const partCosts = (scheme: SchemeBody, places: readonly HeardPlace[]): PartCosts[] =>
+export const partCosts = (scheme: SchemeBody, places: readonly CountedPlace[]): PartCosts[] =>
   scheme.parts
     .filter(({ by }) => by === 'taps')
     .map((part) => ({ part, costs: placeCosts(scheme, part, places) }));

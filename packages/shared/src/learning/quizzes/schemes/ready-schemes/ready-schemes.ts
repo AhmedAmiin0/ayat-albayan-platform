@@ -1,5 +1,5 @@
-import { toQuarters } from '../points';
-import { DEFAULT_STEPS } from './grade-steps';
+import { toQuarters } from '../../points';
+import { DEFAULT_STEPS } from '../grade-steps';
 import {
   ALERTED,
   byTeacher,
@@ -11,7 +11,7 @@ import {
   TAJWEED,
   tajweedPart,
   wholePart,
-} from './ready-kinds';
+} from '../ready-kinds';
 import type { ReadySchemeKey } from './ready-schemes.schemas';
 import type { ReadyScheme } from './ready-schemes.types';
 
