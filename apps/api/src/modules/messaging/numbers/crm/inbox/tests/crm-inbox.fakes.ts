@@ -3,7 +3,7 @@
 import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
 import type { Type } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModule } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { AuditService } from '@/common/audit/audit.service';
 import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
@@ -81,11 +81,23 @@ export function seesEverything(m: CrmMocks): void {
   m.notes.list.mockResolvedValue([]);
 }
 
-const verify = async (token: string): Promise<AuthUser> => {
-  const found = Object.entries(USERS).find(([name]) => name === token);
-  if (!found) throw new Error('bad token');
-  return found[1];
-};
+/** A token verifier where the token is the user's name in `users`. */
+export const verifierOf =
+  (users: Readonly<Record<string, AuthUser>>) =>
+  async (token: string): Promise<AuthUser> => {
+    const found = Object.entries(users).find(([name]) => name === token);
+    if (!found) throw new Error('bad token');
+    return found[1];
+  };
+const verify = verifierOf(USERS);
+
+/** A compiled test module as a ready Fastify app. */
+export async function startApp(mod: TestingModule): Promise<NestFastifyApplication> {
+  const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+  await app.init();
+  await app.getHttpAdapter().getInstance().ready();
+  return app;
+}
 
 /** `beside`: modules the app runs next to the inbox (the thread refs' interceptor). */
 export async function crmInboxApp(
@@ -118,9 +130,7 @@ export async function crmInboxApp(
     .overrideProvider(CrmInboxJobsRepo)
     .useValue(m.jobs)
     .compile();
-  const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
-  await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  const app = await startApp(mod);
   vi.spyOn(app.get(OwnNumbers), 'phones').mockResolvedValue(new Set());
   const call = (input: {
     method: 'GET' | 'POST' | 'PUT';

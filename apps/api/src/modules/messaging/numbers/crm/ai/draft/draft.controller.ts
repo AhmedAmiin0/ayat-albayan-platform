@@ -3,20 +3,17 @@ import {
   crmAnswerManageRoutes as manage,
   type CrmAnswerReply,
 } from '@ab/shared';
-import { Controller, HttpCode } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { HttpCode } from '@nestjs/common';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { CrmSection } from '@/modules/messaging/numbers/crm/gate';
+import { AnswersController } from '@/modules/messaging/numbers/crm/ai/section';
 import { DraftService } from './draft.service';
 import { AnswerStateService } from './state.service';
 import { TryService } from './try.service';
 
 /** Drafts for the inbox and the admin's trial; 404 while the «ai» section is off. */
-@ApiBearerAuth()
-@CrmSection('ai')
-@Controller()
+@AnswersController()
 export class DraftController {
   constructor(
     private readonly drafts: DraftService,

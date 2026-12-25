@@ -3,17 +3,14 @@ import {
   type CrmKnowledgeItem,
   type CrmKnowledgeList,
 } from '@ab/shared';
-import { Controller, HttpCode } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { HttpCode } from '@nestjs/common';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { CrmSection } from '@/modules/messaging/numbers/crm/gate';
+import { AnswersController } from '@/modules/messaging/numbers/crm/ai/section';
 import { KnowledgeService } from './knowledge.service';
 
-@ApiBearerAuth()
-@CrmSection('ai')
-@Controller()
+@AnswersController()
 export class KnowledgeController {
   constructor(private readonly knowledge: KnowledgeService) {}
 

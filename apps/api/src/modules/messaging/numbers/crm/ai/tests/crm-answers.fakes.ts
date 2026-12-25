@@ -1,7 +1,6 @@
 // HTTP test harness of the answers routes (test-only, *.fakes.ts): the real controllers, guards,
 // services and route schemas; the repos, settings, audit, limit and provider are fakes.
 import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
-import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { AuditService } from '@/common/audit/audit.service';
@@ -22,20 +21,23 @@ import {
   KnowledgeRepo,
 } from '@/modules/messaging/numbers/crm/ai/store';
 import { CrmInboxRepo } from '@/modules/messaging/numbers/crm/inbox/store';
+import {
+  startApp,
+  USERS as INBOX_USERS,
+  verifierOf,
+} from '@/modules/messaging/numbers/crm/inbox/tests/crm-inbox.fakes';
 
 export const CHAT = 'c0000000-0000-4000-8000-0000000000c1';
 export const REQ = '5f0c2a52-8a54-4f7b-9f0e-1b2c3d4e5f60';
 export const K1 = 'b0000000-0000-4000-8000-0000000000b1';
 export const ANSWER = 'd0000000-0000-4000-8000-0000000000d1';
 
-const user = (id: string, role: AuthUser['role']): AuthUser => ({ id, email: null, role });
-export const USERS = {
-  admin: user('a0000000-0000-4000-8000-000000000001', 'admin'),
-  sales: user('a0000000-0000-4000-8000-000000000002', 'sales'),
-  teacher: user('a0000000-0000-4000-8000-000000000003', 'teacher'),
-  assistant: user('a0000000-0000-4000-8000-000000000004', 'assistant'),
-  guardian: user('a0000000-0000-4000-8000-000000000005', 'guardian'),
-} as const;
+const guardian: AuthUser = {
+  id: 'a0000000-0000-4000-8000-000000000005',
+  email: null,
+  role: 'guardian',
+};
+export const USERS = { ...INBOX_USERS, guardian } as const;
 export type Token = keyof typeof USERS;
 
 function mocks() {
@@ -69,19 +71,13 @@ export const answersOn = (m: AnswersMocks, over: Partial<AcademySettings> = {}):
   });
 };
 
-const verify = async (token: string): Promise<AuthUser> => {
-  const found = Object.entries(USERS).find(([name]) => name === token);
-  if (!found) throw new Error('bad token');
-  return found[1];
-};
-
 export async function answersApp(resolve: PermissionResolver = systemResolver) {
   const m = mocks();
   const mod = await Test.createTestingModule({ imports: [featureRoot(CrmAnswersModule)] })
     .overrideProvider(PERMISSION_RESOLVER)
     .useValue(resolve)
     .overrideProvider(TOKEN_VERIFIER)
-    .useValue(verify)
+    .useValue(verifierOf(USERS))
     .overrideProvider(THREAD_REF_SECRET)
     .useValue('crm-answers-test-thread-ref-secret-01')
     .overrideProvider(SettingsService)
@@ -103,9 +99,7 @@ export async function answersApp(resolve: PermissionResolver = systemResolver) {
     .overrideProvider(ANSWER_ADAPTERS)
     .useValue({ claude: m.provider })
     .compile();
-  const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
-  await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  const app = await startApp(mod);
   const call = (input: { method: string; url: string; token?: Token; body?: object }) =>
     app.inject({
       method: input.method as 'GET',

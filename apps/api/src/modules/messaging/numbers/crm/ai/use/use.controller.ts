@@ -1,13 +1,9 @@
 import { crmAnswerManageRoutes as manage, type CrmAnswerUse } from '@ab/shared';
-import { Controller } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { CrmSection } from '@/modules/messaging/numbers/crm/gate';
+import { AnswersController } from '@/modules/messaging/numbers/crm/ai/section';
 import { UseService } from './use.service';
 
-@ApiBearerAuth()
-@CrmSection('ai')
-@Controller()
+@AnswersController()
 export class UseController {
   constructor(private readonly use: UseService) {}
 
