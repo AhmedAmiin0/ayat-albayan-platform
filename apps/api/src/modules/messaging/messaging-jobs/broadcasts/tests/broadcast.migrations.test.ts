@@ -114,4 +114,10 @@ describe('the campaigns migrations', () => {
     expect(slice).toContain("between time '08:00' and time '22:59:59'");
     expect(slice).toContain("p.state = 'waiting' and p_zones ? p.contact_id::text");
   });
+  it.each(files)('%s: every function body balances its parentheses', (file) => {
+    const bare = code(sql(file)).replace(/'[^']*'/g, "''");
+    for (const body of bare.split('$$').filter((_, n) => n % 2 === 1)) {
+      expect(body.split('(').length).toBe(body.split(')').length);
+    }
+  });
 });

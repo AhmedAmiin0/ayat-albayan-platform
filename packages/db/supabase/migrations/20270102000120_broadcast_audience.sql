@@ -178,7 +178,7 @@ begin
           and l.status::text in ('new', 'contacted', 'no_reply')
           and exists (select 1 from public.thread_summaries ts
             where ts.phone_e164::text = l.phone_e164::text and ts.last_direction::text = 'outbound'
-              and ts.last_message_at < now() - interval '2 days')))))
+              and ts.last_message_at < now() - interval '2 days'))))
   ),
   ids as (
     select s.id, s.guardian_id,

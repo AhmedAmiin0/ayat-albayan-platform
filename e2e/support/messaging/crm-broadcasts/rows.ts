@@ -21,8 +21,8 @@ async function noonZone(tx: Tx): Promise<string> {
 /** A sending number of the chat line and an approved marketing template; answers its id. */
 export async function sender(tx: Tx): Promise<string> {
   const [n] = await tx<{ id: string }[]>`insert into public.wa_numbers
-    (label, purpose, phone_number_id, display_phone_e164)
-    values ('e2e campaigns', 'chat', 'e2e-campaign-pnid', ${SENDER_PHONE}) returning id`;
+    (label, purpose, phone_number_id, display_phone_e164, enabled)
+    values ('e2e campaigns', 'chat', 'e2e-campaign-pnid', ${SENDER_PHONE}, true) returning id`;
   if (!n) throw new Error('no number');
   await tx`insert into public.message_templates (key, meta_name, language, category, body_ar,
     params, status, line)
