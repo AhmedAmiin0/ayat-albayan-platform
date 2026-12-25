@@ -3,7 +3,8 @@
 // `inspect` reports healthy). The worker handover (docs/09 «Worker handover»): `--scale
 // ayat-worker=2` starts id-ayat-worker-new beside id-ayat-worker, the worker's lease label is
 // FAKE_LEASE, `exec` (the /health lease ask) says held after FAKE_WAITS asks, and the running
-// worker is current (image and config hash) only with FAKE_SAME.
+// worker is current (image and config hash) only with FAKE_SAME. `name-<tag>` holds the image that
+// ayat-api:<tag> names. As in Docker's containerd image store, an image no name holds is not found.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,12 +29,16 @@ case "$*" in
     [ ! -f "$FAKE/up-$last" ] || echo "id-$last"; [ ! -f "$FAKE/more-$last" ] || cat "$FAKE/more-$last" ;;
   "compose -p ${P} up -d --no-deps --no-recreate --scale "*) echo "id-$last-new" >> "$FAKE/more-$last" ;;
   "compose -p ${P} up -d --no-deps"*) touch "$FAKE/up-$last" ;;
+  "compose -p ${P} build"*) eval "$FAKE_ON_BUILD"; if [ -n "$FAKE_SAME" ]; then echo img-old; else echo img-new; fi > "$FAKE/name-staging" ;;
+  "tag ayat-api:"*) cp "$FAKE/name-\${2#*:}" "$FAKE/name-\${3#*:}" || exit 1 ;;
+  "tag "*) grep -qx "$2" "$FAKE"/name-* || { echo "No such image: $2" >&2; exit 1; }; echo "$2" > "$FAKE/name-\${3#*:}" ;;
+  "image rm "*) rm "$FAKE/name-\${3#*:}" || exit 1 ;;
   "compose -p ${P} up -d") touch "$FAKE/up-ayat-api" ;;
   *ayat.worker-lease*) echo "$FAKE_LEASE" ;;
-  *com.docker.compose.config-hash*) echo hash ;;
+  *com.docker.compose.config-hash*) if [ -n "$FAKE_SAME" ]; then echo hash; else echo hash-old; fi ;;
   "compose -p ${P} config --hash "*) echo "$last hash" ;;
-  "image inspect "*) echo img ;;
-  "inspect -f {{.Image}} "*) if [ -n "$FAKE_SAME" ]; then echo img; else echo img-old; fi ;;
+  "image inspect "*) cat "$FAKE/name-staging" || exit 1 ;;
+  "inspect -f {{.Image}} "*) echo img-old ;;
   "inspect "*) echo healthy ;;
   "exec "*) n=$(($(cat "$FAKE/execs" 2>/dev/null || echo 0) + 1)); echo "$n" > "$FAKE/execs"
     [ "$n" -gt "\${FAKE_WAITS:-0}" ] || exit 1 ;;
@@ -46,12 +51,13 @@ exit 0
  * files (path → text); `fail`: substrings of docker calls that fail; `lease`: the running
  * worker's ayat.worker-lease label ('' = code from before the worker lease); `same`: the running
  * worker already has this image and compose definition; `waits`: lease asks answered «waiting»
- * before «held»; `refusals`: row checks refused before one passes. Returns the exit code, output,
- * call log, the pauses asked of `sleep` and which files exist afterwards.
+ * before «held»; `refusals`: row checks refused before one passes; `onBuild`: shell the build runs first. Returns the exit code, output,
+ * call log, the pauses asked of `sleep`, the image each ayat-api name holds and which files exist
+ * afterwards.
  */
 export function run(
   script,
-  { args = [], up = [], files = {}, fail = [], roles = true, lease = '1', same = false, waits = 0, refusals = 0 } = {},
+  { args = [], up = [], files = {}, fail = [], roles = true, lease = '1', same = false, waits = 0, refusals = 0, onBuild = '' } = {},
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'roll-'));
   try {
@@ -69,12 +75,13 @@ export function run(
     const fake = join(dir, '.fake');
     mkdirSync(join(fake, 'bin'), { recursive: true });
     for (const s of up) writeFileSync(join(fake, `up-${s}`), '');
+    if (up.length > 0) writeFileSync(join(fake, 'name-staging'), 'img-old\n');
     writeFileSync(join(fake, 'bin/docker'), DOCKER);
     writeFileSync(join(fake, 'bin/curl'), '#!/bin/sh\necho "curl $*" >> "$FAKE/log"\n');
     // healthy()'s 90 waits of 2 s, at once: a container that never gets healthy fails in a moment, not 3 minutes.
     writeFileSync(join(fake, 'bin/sleep'), '#!/bin/sh\necho "$*" >> "$FAKE/sleeps"\n');
     for (const b of ['docker', 'curl', 'sleep']) chmodSync(join(fake, 'bin', b), 0o755);
-    const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), FAKE_LEASE: lease, FAKE_SAME: same ? '1' : '', FAKE_WAITS: String(waits), FAKE_REFUSALS: String(refusals), PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
+    const env = { ...process.env, FAKE: fake, FAKE_FAIL: fail.join('\n'), FAKE_LEASE: lease, FAKE_SAME: same ? '1' : '', FAKE_WAITS: String(waits), FAKE_REFUSALS: String(refusals), FAKE_ON_BUILD: onBuild, PATH: `${join(fake, 'bin')}:${process.env.PATH}` };
     let out = '';
     let code = 0;
     try {
@@ -85,6 +92,7 @@ export function run(
     }
     const lines = (f) => (existsSync(join(fake, f)) ? readFileSync(join(fake, f), 'utf8').trim().split('\n') : []);
     const [log, sleeps] = ['log', 'sleeps'].map(lines);
+    const names = Object.fromEntries(['staging', 'before'].map((n) => [n, lines(`name-${n}`)[0]]));
     // A snapshot: the folder is gone once this returns.
     const after = new Map(
       readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -93,7 +101,7 @@ export function run(
     );
     const has = (p) => after.has(p);
     const text = (p) => after.get(p) ?? null;
-    return { code, out, log, sleeps, has, text };
+    return { code, out, log, sleeps, names, has, text };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

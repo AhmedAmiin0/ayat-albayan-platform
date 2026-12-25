@@ -19,6 +19,7 @@ cd "$(dirname "$0")"
 rm -f .roll-untouched
 PROJECT=ayat-albayan-staging
 BUILD=yes RECREATE='' STOP_FIRST=no
+ROW_CHECK=${ROW_CHECK:-yes}
 for arg in "$@"; do
   case "$arg" in
     '') ;;
@@ -160,7 +161,7 @@ lb() {
 # One row with the settings the containers will get (compose reads .env for it as for them), in a container of its
 # own: a wrong key or address stops here, while the running version still serves. Three tries: a short outage.
 row_check() {
-  [ "${ROW_CHECK:-yes}" != no ] || return 0
+  [ "$ROW_CHECK" != no ] || return 0
   for try in 1 2 3; do
     [ "$try" = 1 ] || sleep 5
     ! dc run --rm --no-deps -T ayat-worker node dist/scripts/row-check.js < /dev/null || return 0
@@ -168,19 +169,41 @@ row_check() {
   return 1
 }
 
-# Ends a roll that replaced nothing. The mark holds the shell that started this script: rollback.sh, started by the
-# same shell, then only puts the files back. The image name goes back to what runs, or a later --env-only would
-# start the refused build.
+# The running image keeps a name of its own while a build takes ayat-api:staging: Docker's containerd image store no
+# longer finds an image by its id once no name holds it. After a refusal that could not put the name back
+# (.image-refused), ayat-api:staging names the refused image: ayat-api:before stays the older one.
+KEPT=no
+keep_image() {
+  if [ -f .image-refused ] || docker tag ayat-api:staging ayat-api:before; then KEPT=yes; fi
+}
+name_back() {
+  if [ "$KEPT" = yes ] && docker tag ayat-api:before ayat-api:staging; then
+    rm -f .image-refused
+    return
+  fi
+  touch .image-refused
+  echo '::warning::ayat-api:staging still names the refused image: --env-only and --no-build refuse until a good build'
+}
+
+# Ends a roll before its first change. The mark holds the shell that started this script: rollback.sh, started by the
+# same shell, then only puts the files back. With ROW_CHECK=no a failed roll may have come before (rollback.sh).
 untouched() {
+  if [ "$ROW_CHECK" = no ]; then
+    echo "::error::$1: containers of two versions may be running (docs/09 «Roll back»)"
+    exit 1
+  fi
   echo "::error::$1: nothing was replaced, the running version keeps serving"
   echo "$PPID" > .roll-untouched
-  old=$(workers | head -n 1)
-  [ -z "$old" ] || docker tag "$(docker inspect -f '{{.Image}}' "$old")" ayat-api:staging ||
-    echo '::warning::ayat-api:staging still names the refused image: build before any --env-only'
+  [ "$BUILD" = no ] || name_back
   exit 1
 }
 
-[ "$BUILD" = no ] || dc build ayat-worker || untouched 'the image did not build'
+if [ "$BUILD" = yes ]; then
+  [ "$ROW_CHECK" = no ] || keep_image
+  dc build ayat-worker || untouched 'the image did not build'
+elif [ -f .image-refused ]; then
+  untouched 'ayat-api:staging names a refused image, deploy with a build'
+fi
 row_check || untouched 'the settings cannot read one row'
 # The shared cache first (docs/09 «Shared cache»): every copy and the worker find it as they start.
 dc up -d --no-deps ayat-redis
@@ -217,6 +240,8 @@ fi
 
 # Anything left from an older layout of THIS project; old images of THIS project only.
 dc up -d --no-recreate --remove-orphans
+docker image rm ayat-api:before >/dev/null 2>&1 || true
+rm -f .image-refused
 docker image prune -f --filter "label=com.docker.compose.project=$PROJECT" >/dev/null
 [ ! -f src/.release-sha ] || cp src/.release-sha .api.sha
 echo "staging rolled: $(dc ps --format '{{.Service}}={{.Status}}' | tr '\n' ' ')"

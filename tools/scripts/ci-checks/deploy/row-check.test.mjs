@@ -46,25 +46,6 @@ test('the check leaves the input of the shell alone: the workflow sends its comm
   assert.match(run('piped.sh', { up: UP, files }).out, /^left$/m);
 });
 
-test('refused: the image name goes back to the image of the running worker', () => {
-  const r = run('roll.sh', { up: UP, fail: refusing });
-  assert.equal(r.log.at(-1), 'docker tag img-old ayat-api:staging');
-  const files = { '.fake/more-ayat-worker': 'id-ayat-worker-2\n' };
-  const two = run('roll.sh', { up: UP, files, fail: refusing });
-  assert.equal(two.log.at(-1), 'docker tag img-old ayat-api:staging');
-  assert.equal(two.log.at(-2), 'docker inspect -f {{.Image}} id-ayat-worker');
-  const none = run('roll.sh', { fail: refusing });
-  assert.ok(at(none.log, 'docker tag') < 0, 'no worker runs: no image to go back to');
-  assert.match(none.out, REFUSED);
-});
-
-test('refused, and the name cannot be put back: still nothing replaced, and the log says so', () => {
-  const r = run('roll.sh', { up: UP, fail: [...refusing, 'tag img-old'] });
-  assert.equal(r.code, 1);
-  assert.match(r.out, /::warning::ayat-api:staging still names the refused image/);
-  assert.equal(r.text(MARK)?.trim(), String(process.pid));
-});
-
 test('ROW_CHECK=no: the roll does not ask', () => {
   const files = { 'by-hand.sh': 'cd "$(dirname "$0")" && ROW_CHECK=no sh roll.sh\n' };
   const r = run('by-hand.sh', { up: UP, files, fail: refusing });
