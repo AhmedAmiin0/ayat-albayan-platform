@@ -3,7 +3,6 @@ import {
   decodeBoard,
   EMPTY_BOARD,
   type BoardInput,
-  type BoardPresence,
   type BoardState,
 } from '@ab/client-core/board';
 import { BOARD_TOPIC } from '@ab/shared/board';
@@ -11,10 +10,11 @@ import { act, renderHook } from '@testing-library/react';
 import type {
   DataPacketIn,
   DataSendOptions,
+  RoomPresence,
   RoomSender,
   RoomStatus,
 } from '@ab/web-kit/classroom/room/components/room-types';
-import { useBoardSync } from './use-board-sync';
+import { useBoardSync, type BoardSyncOptions } from './use-board-sync';
 
 /** A room's event as the real ones give it: to everyone who listens. */
 export const listeners = <T>() => {
@@ -39,9 +39,9 @@ export function boardChannel(scarce: boolean) {
 
   return {
     sent,
-    page: (who: RoomSender, start: BoardState = EMPTY_BOARD) => {
+    page: (who: BoardSyncOptions['me'], start: BoardState = EMPTY_BOARD) => {
       const data = listeners<DataPacketIn>();
-      const presence = listeners<BoardPresence>();
+      const presence = listeners<RoomPresence>();
       const state = { current: start };
       const room = {
         sendData: async (bytes: Uint8Array, { to }: DataSendOptions) => {
@@ -67,7 +67,7 @@ export function boardChannel(scarce: boolean) {
       };
       return {
         goes,
-        sees: (event: BoardPresence) => act(() => presence.emit(event)),
+        sees: (event: RoomPresence) => act(() => presence.emit(event)),
         shows: () => [state.current.open, state.current.strokes.map((s) => s.id)],
       };
     },

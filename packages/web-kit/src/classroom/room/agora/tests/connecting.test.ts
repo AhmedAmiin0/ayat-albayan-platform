@@ -102,13 +102,16 @@ describe('leaving an Agora room', () => {
 
   it('while the browser still asks about the microphone: the camera never opens', async () => {
     const { room, connect } = openRoom();
-    const answer = Promise.withResolvers<FakeTrack>();
-    sdkModule.createMicrophoneAudioTrack.mockReturnValueOnce(answer.promise);
+    let answer: (track: FakeTrack) => void = () => undefined;
+    const prompt = new Promise<FakeTrack>((resolve) => {
+      answer = resolve;
+    });
+    sdkModule.createMicrophoneAudioTrack.mockReturnValueOnce(prompt);
     const joining = connect();
     await vi.waitFor(() => expect(sdkModule.createMicrophoneAudioTrack).toHaveBeenCalledOnce());
     room.disconnect();
     const late = new FakeTrack('mic');
-    answer.resolve(late);
+    answer(late);
     await joining;
     expect(late.closed).toBe(true);
     expect(sdkModule.createCameraVideoTrack).not.toHaveBeenCalled();

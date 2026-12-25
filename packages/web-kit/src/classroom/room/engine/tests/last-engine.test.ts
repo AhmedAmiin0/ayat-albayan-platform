@@ -4,14 +4,20 @@ import { openRoomEngine, warmRoomEngine } from '@ab/web-kit/classroom/room/engin
 
 const loads = vi.hoisted((): string[] => []);
 /** Both downloads stall until the file is done. */
-const line = vi.hoisted(() => Promise.withResolvers<object>());
+const line = vi.hoisted(() => {
+  let arrive: (engines: object) => void = () => undefined;
+  const download = new Promise<object>((resolve) => {
+    arrive = resolve;
+  });
+  return { download, arrive };
+});
 vi.mock('@ab/web-kit/classroom/room/agora', () => {
   loads.push('agora');
-  return line.promise;
+  return line.download;
 });
 vi.mock('@ab/web-kit/classroom/room/livekit/livekit-room', () => {
   loads.push('livekit');
-  return line.promise;
+  return line.download;
 });
 
 const LIVEKIT: RoomJoinResult = { url: '', token: 'tok', room: 'lesson-1', role: 'teacher' };
@@ -24,7 +30,7 @@ const LAST = 'ab.classroom.engine';
 const joins = (join: RoomJoinResult) => openRoomEngine(join).connect('', 'tok');
 
 beforeEach(() => localStorage.clear());
-afterAll(() => line.resolve({ openAgoraRoom: vi.fn(), createLivekitRoom: vi.fn() }));
+afterAll(() => line.arrive({ openAgoraRoom: vi.fn(), createLivekitRoom: vi.fn() }));
 
 it('a page that knows no room yet fetches the engine of this browser’s last room', async () => {
   localStorage.setItem(LAST, 'agora');

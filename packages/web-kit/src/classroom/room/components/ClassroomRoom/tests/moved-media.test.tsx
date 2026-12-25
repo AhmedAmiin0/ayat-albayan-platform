@@ -24,8 +24,11 @@ const move = (client: FakeClient) =>
 /** The browser still asks for the microphone, or opens the camera: the start is not over. */
 const opening = (initial: Parameters<typeof fakeClient>[0]) => {
   const client = fakeClient(initial);
-  const { promise, resolve } = Promise.withResolvers<MediaFailure[]>();
-  client.connect.mockReturnValue(promise);
+  let resolve: (fails: MediaFailure[]) => void = () => undefined;
+  const start = new Promise<MediaFailure[]>((done) => {
+    resolve = done;
+  });
+  client.connect.mockReturnValue(start);
   return { client, started: (fails: MediaFailure[] = []) => act(async () => resolve(fails)) };
 };
 
