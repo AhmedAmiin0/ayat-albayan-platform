@@ -7,6 +7,12 @@ export const candidateKey = ({ teacher_id, profile_id }: Links): string =>
 
 type Links = Pick<StaffCandidate, 'teacher_id' | 'profile_id'>;
 
+const sameId = (one: string | null, other: string | null): boolean => one !== null && one === other;
+
+/** One id in common is enough: a login may have become a teacher's since the list was read. */
+export const isSamePerson = (one: Links, other: Links): boolean =>
+  sameId(one.teacher_id, other.teacher_id) || sameId(one.profile_id, other.profile_id);
+
 const E = t.hr.existing;
 
 /** What they are, and whether they left or cannot sign in any more. */

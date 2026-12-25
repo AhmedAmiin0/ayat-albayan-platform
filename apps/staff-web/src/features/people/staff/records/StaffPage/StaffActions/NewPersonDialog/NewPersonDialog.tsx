@@ -10,7 +10,7 @@ import { useNewPersonDialog } from './use-new-person-dialog';
 
 /** The least a file needs; the rest is written in the file itself, which opens next. */
 export function NewPersonDialog(props: NewPersonDialogProps) {
-  const { words, form, entry, accounts, who } = useNewPersonDialog(props);
+  const { words, form, entry, account, isAsked, who } = useNewPersonDialog(props);
   return (
     <StaffFormDialog
       form={form}
@@ -18,25 +18,28 @@ export function NewPersonDialog(props: NewPersonDialogProps) {
       submitLabel={words.submit}
       onClose={props.onClose}
     >
-      {!accounts.isEmpty && (
+      {isAsked && (
         <form.AppField name="who">
-          {(f) => <WhoField {...who} value={f.state.value} onChange={f.handleChange} />}
+          {({ state, handleChange }) => (
+            <WhoField
+              {...who}
+              value={state.value}
+              issues={state.meta.errors}
+              onChange={handleChange}
+            />
+          )}
         </form.AppField>
       )}
-      <form.Subscribe selector={(state) => accounts.chosen(state.values.who)}>
-        {(chosen) =>
-          chosen ? (
-            <div role="status" className="empty:hidden">
-              <SameNameFile person={chosen} />
-            </div>
-          ) : (
-            <>
-              <form.AppField name="own_name">{(f) => <f.TextField {...OWN_NAME} />}</form.AppField>
-              <PhoneNumberField entry={entry} label={words.phone} hint={words.phoneHint} />
-            </>
-          )
-        }
-      </form.Subscribe>
+      {account ? (
+        <div role="status" className="empty:hidden">
+          <SameNameFile person={account} />
+        </div>
+      ) : (
+        <>
+          <form.AppField name="own_name">{(f) => <f.TextField {...OWN_NAME} />}</form.AppField>
+          <PhoneNumberField entry={entry} label={words.phone} hint={words.phoneHint} />
+        </>
+      )}
       <form.AppField name="job_title">
         {(f) => <f.TextField label={words.jobTitle} maxLength={80} />}
       </form.AppField>

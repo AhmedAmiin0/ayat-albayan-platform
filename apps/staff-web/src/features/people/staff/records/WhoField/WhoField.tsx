@@ -1,19 +1,14 @@
 import { t } from '@ab/web-kit';
-import { whoOptions } from '@/features/people/staff/records/candidates';
 import { LoadedSelect } from '@/features/people/staff/records/LoadedSelect';
 import type { WhoFieldProps } from './WhoField.types';
+import { whoSelect } from './who-field.helpers';
 
 /** Whose file it is, by the account they have. */
-export function WhoField({ accounts, nobody, value, onChange }: WhoFieldProps) {
-  const { people, waiting, failed, retry, chosen } = accounts;
+export function WhoField(props: WhoFieldProps) {
+  const { waiting, failed, retry } = props.accounts;
   return (
     <LoadedSelect
-      select={{
-        label: t.hr.newPerson.who,
-        options: whoOptions(people, nobody),
-        value: chosen(value) === undefined ? '' : value,
-        onChange,
-      }}
+      select={whoSelect(props)}
       waiting={waiting}
       failed={failed}
       failure={t.hr.existing.loadError}

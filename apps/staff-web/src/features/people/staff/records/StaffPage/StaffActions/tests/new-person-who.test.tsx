@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { ApiError, t } from '@ab/web-kit';
 import { openList, type ListScene } from '@/features/people/staff/testing/list-host';
-import { CANDIDATES, HUDA, NOURA } from '@/features/people/staff/testing/people';
+import { hangUp, tell } from '@/features/people/staff/testing/live';
+import { CANDIDATES, HUDA, NOURA, TWINS } from '@/features/people/staff/testing/people';
+
+vi.mock('@ab/web-kit/lib/http/supabase', async () => ({
+  supabase: (await import('@/features/people/staff/testing/live')).supabase,
+}));
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -14,7 +19,10 @@ vi.mock('@tanstack/react-router', async (orig) => ({
   ...(await orig<object>()),
   Link: (await import('@/features/people/staff/testing/fake-link')).FakeLink,
 }));
-afterEach(() => mockApi.reset());
+afterEach(() => {
+  mockApi.reset();
+  hangUp();
+});
 
 const N = t.hr.newPerson;
 const E = t.hr.existing;
@@ -63,5 +71,26 @@ describe('an account whose person may have a file already', () => {
     expect(link.getAttribute('href')).toBe(`/admin/staff/${FILE.id}`);
     choose(others[1]?.profile_id ?? '');
     expect(dialog.queryByRole('link')).toBeNull();
+  });
+});
+
+describe('the accounts of a new person', () => {
+  it('two of one name show the end of their numbers', async () => {
+    const dialog = await openForm(TWINS);
+    const [, one, two] = await dialog.findAllByRole('option', { name: /^(?!$)/ });
+    expect(one?.textContent).toMatch(/\u2066… 1234\u2069$/);
+    expect(two?.textContent).toMatch(/\u2066… 5678\u2069$/);
+  });
+
+  it('one that a colleague adds while it is chosen is said at once, at the field', async () => {
+    const [first, ...others] = CANDIDATES;
+    const dialog = await openForm(CANDIDATES);
+    await dialog.findByRole('option', { name: new RegExp(first?.name ?? '') });
+    const who = field(N.who);
+    if (who) fireEvent.change(who, { target: { value: first?.teacher_id } });
+    mockApi.answer('GET', '/hr/staff/candidates', { items: others });
+    await tell();
+    expect(await dialog.findByText(t.hr.staff.errors.person_taken)).toBeTruthy();
+    expect(field(N.who)?.selectedOptions[0]?.textContent).toContain(first?.name);
   });
 });
