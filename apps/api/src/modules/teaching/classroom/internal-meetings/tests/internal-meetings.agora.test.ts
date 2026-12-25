@@ -17,7 +17,11 @@ import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-m
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 
-const CLOSED = [['closed', meetingRoomName(MEETING_ID), 10]];
+const ROOM = meetingRoomName(MEETING_ID);
+const CLOSED = [
+  ['closed', ROOM, 10],
+  ['remembered', ROOM, NOW],
+];
 let mq: ReturnType<typeof meetingQueries>;
 let post: ReturnType<typeof http>;
 
