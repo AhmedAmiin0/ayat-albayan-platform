@@ -1,27 +1,13 @@
 import type { Json } from '@ab/db';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, pgError, rows } from '@/common/db/errors';
+import { maybe, rows } from '@/common/db/errors';
 import type { BroadcastMoveArgs } from './store.types';
 
 /** The campaigns' writes and the job's reads; every state change goes through SQL. */
 @Injectable()
 export class BroadcastRunRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
-
-  /**
-   * crm_broadcasts_enabled as stored now: a cache could keep a switched-off campaign sending
-   * (rule 16). Only a stored JSON true is on; a failed read throws.
-   */
-  async sectionOn(): Promise<boolean> {
-    const { data, error } = await this.db
-      .from('settings')
-      .select('value')
-      .eq('key', 'crm_broadcasts_enabled')
-      .maybeSingle();
-    if (error) throw pgError(error);
-    return data?.value === true;
-  }
 
   async sendCheck(messageId: string): Promise<Json> {
     return maybe(await this.db.rpc('crm_broadcast_send_check', { p_message: messageId }));

@@ -8,6 +8,7 @@ import {
 } from '@/modules/messaging/whatsapp';
 import { broadcastVerdict } from './before-send';
 import { sendCheckSchema } from './send-check.schemas';
+import { BroadcastsSettings } from '@/modules/messaging/messaging-jobs/broadcasts/access';
 import { BroadcastRunRepo } from '@/modules/messaging/messaging-jobs/broadcasts/store';
 
 /**
@@ -20,6 +21,7 @@ export class BroadcastBeforeSend implements BeforeSendOwner, OnModuleInit {
   constructor(
     private readonly owners: BeforeSendRegistry,
     private readonly repo: BroadcastRunRepo,
+    private readonly settings: BroadcastsSettings,
     @Inject(MARKETING_ALLOWED) private readonly marketing: MarketingAllowed,
   ) {}
 
@@ -29,7 +31,7 @@ export class BroadcastBeforeSend implements BeforeSendOwner, OnModuleInit {
 
   async beforeSend(row: BeforeSendRow): Promise<BeforeSendVerdict> {
     const [sectionOn, raw] = await Promise.all([
-      this.repo.sectionOn(),
+      this.settings.sectionOn(),
       this.repo.sendCheck(row.messageId),
     ]);
     const check = sendCheckSchema.parse(raw);

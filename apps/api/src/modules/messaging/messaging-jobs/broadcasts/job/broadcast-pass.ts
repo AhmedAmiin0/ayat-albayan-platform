@@ -45,7 +45,7 @@ export class BroadcastPass {
   ) {}
 
   async once(now: Date): Promise<void> {
-    if (!(await this.run.sectionOn())) {
+    if (!(await this.settings.sectionOn())) {
       const paused = await this.run.pauseAll('section_off');
       if (paused > 0) this.log.log(`campaigns paused, section off: ${paused}`);
       return;

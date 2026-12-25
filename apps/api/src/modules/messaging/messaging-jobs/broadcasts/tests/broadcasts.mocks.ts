@@ -59,7 +59,6 @@ export function broadcastMocks() {
     liveTag: vi.fn((): Promise<boolean> => Promise.resolve(true)),
   };
   const run = {
-    sectionOn: vi.fn((): Promise<boolean> => Promise.resolve(true)),
     sendCheck: vi.fn((): Promise<unknown> => Promise.resolve({ found: false })),
     move: vi.fn((): Promise<{ data: unknown; error: unknown }> =>
       Promise.resolve({ data: { changed: true, state: 'running', version: 2 }, error: null }),

@@ -23,7 +23,6 @@ const campaign = (over: Record<string, unknown> = {}) => ({
 
 function world(opts: { on?: boolean; campaigns?: unknown[] } = {}) {
   const run = {
-    sectionOn: vi.fn(() => Promise.resolve(opts.on ?? true)),
     pauseAll: vi.fn(() => Promise.resolve(1)),
     slice: vi.fn(() => Promise.resolve({ campaigns: opts.campaigns ?? [] })),
     move: vi.fn((): Promise<{ data: unknown; error: unknown }> =>
@@ -35,7 +34,10 @@ function world(opts: { on?: boolean; campaigns?: unknown[] } = {}) {
     room: vi.fn(() => Promise.resolve(180)),
     running: vi.fn(() => Promise.resolve([{ sender_key: SENDER, day_cap: 250 }])),
   };
-  const settings = { read: vi.fn(() => Promise.resolve({ academy_timezone: 'Asia/Riyadh' })) };
+  const settings = {
+    read: vi.fn(() => Promise.resolve({ academy_timezone: 'Asia/Riyadh' })),
+    sectionOn: vi.fn(() => Promise.resolve(opts.on ?? true)),
+  };
   const push = { notifyAdmins: vi.fn(() => Promise.resolve()) };
   const pass = new BroadcastPass(
     run as unknown as BroadcastRunRepo,

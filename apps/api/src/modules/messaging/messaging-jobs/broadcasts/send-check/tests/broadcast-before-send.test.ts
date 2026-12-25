@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { BroadcastsSettings } from '@/modules/messaging/messaging-jobs/broadcasts/access';
 import type { BroadcastRunRepo } from '@/modules/messaging/messaging-jobs/broadcasts/store';
 import { BroadcastBeforeSend } from '@/modules/messaging/messaging-jobs/broadcasts/send-check/broadcast-before-send';
 import { BeforeSendRegistry } from '@/modules/messaging/whatsapp';
@@ -11,7 +12,6 @@ const ROW = {
 
 function world(opts: { on?: boolean; check?: unknown; allowed?: boolean } = {}) {
   const repo = {
-    sectionOn: vi.fn(() => Promise.resolve(opts.on ?? true)),
     sendCheck: vi.fn(() =>
       Promise.resolve(
         opts.check ?? {
@@ -25,9 +25,15 @@ function world(opts: { on?: boolean; check?: unknown; allowed?: boolean } = {}) 
       ),
     ),
   };
+  const settings = { sectionOn: vi.fn(() => Promise.resolve(opts.on ?? true)) };
   const marketing = { allowed: vi.fn(() => Promise.resolve(opts.allowed ?? true)) };
   const owners = new BeforeSendRegistry();
-  const owner = new BroadcastBeforeSend(owners, repo as unknown as BroadcastRunRepo, marketing);
+  const owner = new BroadcastBeforeSend(
+    owners,
+    repo as unknown as BroadcastRunRepo,
+    settings as unknown as BroadcastsSettings,
+    marketing,
+  );
   owner.onModuleInit();
   return { owners, repo, marketing };
 }
