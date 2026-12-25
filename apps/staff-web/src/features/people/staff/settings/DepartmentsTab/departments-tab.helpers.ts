@@ -10,5 +10,5 @@ export const DEPARTMENT_HEADS = [
   { label: C.edit, hidden: true },
 ];
 
-export const hasNobody = ({ items, without }: StaffDepartments): boolean =>
-  items.length === 0 && without === 0;
+/** Until there is a department nobody can be given one, however many wait for theirs. */
+export const hasNoDepartment = ({ items }: StaffDepartments): boolean => items.length === 0;

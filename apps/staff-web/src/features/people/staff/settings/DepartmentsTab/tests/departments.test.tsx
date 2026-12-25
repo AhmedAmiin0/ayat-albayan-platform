@@ -81,10 +81,13 @@ describe('the departments (board SetDepartments)', () => {
     expect(screen.getByText(G.without.replace('{n}', '2'))).toBeTruthy();
   });
 
-  it('no department yet: it says what to do', async () => {
-    await open({ items: [], without: 0 });
+  it.each([0, 7])('no department yet and %i people: it says what to do first', async (without) => {
+    await open({ items: [], without });
     expect(await screen.findByText(G.empty)).toBeTruthy();
+    expect(screen.getByText(G.emptyHint)).toBeTruthy();
     expect(screen.getByRole('button', { name: G.add })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: G.assign })).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
   });
 
   it('a failed read says so', async () => {
