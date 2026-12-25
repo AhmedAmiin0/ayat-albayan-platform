@@ -40,6 +40,7 @@ export const AUTHENTICATED_DEFINERS: Record<string, string> = {
   'presence_enabled()': REALTIME_HELPER,
   'saved_replies_manager()': POLICY_HELPER,
   'saved_replies_reader()': POLICY_HELPER,
+  'staff_live_reader()': REALTIME_HELPER,
   'student_first_paid_at(p_student uuid)':
     'v_assistant_students reads it; any signed-in user can ask it for any student id',
 };
