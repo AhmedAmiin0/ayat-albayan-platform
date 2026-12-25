@@ -6854,7 +6854,9 @@
       "authSession": "Sign-in session",
       "staffPapers": "Staff paper",
       "myPapers": "Own paper",
-      "paperKinds": "Kind of paper"
+      "paperKinds": "Kind of paper",
+      "hrConfig": "Staff settings",
+      "standIn": "Lesson in a leave"
     },
     "verbs": {
       "create": "Create",
@@ -6870,10 +6872,7 @@
       "editContract": "Edit a contract:",
       "endWork": "End work:",
       "undoEnd": "Take back the end of work:",
-      "importPeople": "Add current people:",
-      "setPart": "Switch a part on or off:",
-      "saveValues": "Edit the settings:",
-      "keep": "Keep"
+      "importPeople": "Add current people:"
     },
     "actions": {
       "authSession": {
@@ -6934,6 +6933,13 @@
       "paperKinds": {
         "create": "Added a kind of paper",
         "update": "Edited a kind of paper"
+      },
+      "hrConfig": {
+        "setPart": "Switched a part of the staff settings on or off",
+        "saveValues": "Edited the staff settings"
+      },
+      "standIn": {
+        "keep": "Kept a lesson in a leave"
       }
     }
   },

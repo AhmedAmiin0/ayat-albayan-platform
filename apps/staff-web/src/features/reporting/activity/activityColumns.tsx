@@ -1,4 +1,5 @@
 import { offeredNames } from '@ab/client-core';
+import type { HrSwitches } from '@ab/settings';
 import { ACTIVITY_RESULTS, ACTIVITY_ROLES, type ActivityView } from '@ab/shared';
 import { Link } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
@@ -19,20 +20,14 @@ import {
 const col = createColumnHelper<DataTableFeatures, ActivityView>();
 
 /** Action groups (key prefixes) that have labels; any other prefix still works from the URL. */
-const actionFilter = (staffFile: boolean): ColumnFilterDef => ({
+const actionFilter = (groups: readonly string[]): ColumnFilterDef => ({
   kind: 'select',
-  options: offeredNames(t.activity.actions, staffFile).map((g) => ({
-    value: g,
-    label: actionGroupLabel(g),
-  })),
+  options: groups.map((g) => ({ value: g, label: actionGroupLabel(g) })),
 });
 const roleFilter: ColumnFilterDef = { kind: 'select', options: ACTIVITY_ROLES.map((r) => ({ value: r, label: roleLabel(r) })) };
-const entityFilter = (staffFile: boolean): ColumnFilterDef => ({
+const entityFilter = (items: readonly string[]): ColumnFilterDef => ({
   kind: 'select',
-  options: offeredNames(t.activity.entities, staffFile).map((e) => ({
-    value: e,
-    label: entityLabel(e),
-  })),
+  options: items.map((e) => ({ value: e, label: entityLabel(e) })),
 });
 const resultFilter: ColumnFilterDef = {
   kind: 'select',
@@ -58,8 +53,13 @@ function AtCell({ iso }: { iso: string }) {
   return <span className="tabular-nums text-ink-2">{formatAt(iso, clock)}</span>;
 }
 
+interface Offered {
+  groups: readonly string[];
+  items: readonly string[];
+}
+
 /** Time, action, result and duration sort server-side; user, action, entity, result filter. */
-const columnsWith = (staffFile: boolean) => col.columns([
+const columnsWith = ({ groups, items }: Offered) => col.columns([
   col.accessor('at', {
     header: () => t.activity.at,
     cell: (c) => <AtCell iso={c.getValue()} />,
@@ -81,12 +81,12 @@ const columnsWith = (staffFile: boolean) => col.columns([
     cell: (c) => (
       <span className="font-semibold">{actionLabel(c.getValue(), c.row.original.entity)}</span>
     ),
-    meta: { className: 'max-sm:order-1 max-sm:flex-[1_1_60%]', sortKey: 'action', filter: actionFilter(staffFile) },
+    meta: { className: 'max-sm:order-1 max-sm:flex-[1_1_60%]', sortKey: 'action', filter: actionFilter(groups) },
   }),
   col.accessor('entity', {
     header: () => t.activity.entity,
     cell: (c) => <EntityCell row={c.row.original} />,
-    meta: { className: 'max-sm:hidden', filter: entityFilter(staffFile) },
+    meta: { className: 'max-sm:hidden', filter: entityFilter(items) },
   }),
   col.accessor('status', {
     id: 'result',
@@ -100,8 +100,14 @@ const columnsWith = (staffFile: boolean) => col.columns([
     meta: { className: 'max-sm:hidden', sortKey: 'duration_ms' },
   }),
 ]);
-/** Both built once: the table keeps its state while the same columns are given again. */
-const WITH_STAFF_FILE = columnsWith(true);
-const WITHOUT_STAFF_FILE = columnsWith(false);
-export const activityColumns = (staffFile: boolean) =>
-  staffFile ? WITH_STAFF_FILE : WITHOUT_STAFF_FILE;
+
+/** Built once per choice of names: the table keeps its state while it is given the same columns. */
+const built = new Map<string, ReturnType<typeof columnsWith>>();
+export function activityColumns(values: HrSwitches) {
+  const groups = offeredNames(t.activity.actions, values);
+  const items = offeredNames(t.activity.entities, values);
+  const key = [...groups, ...items].join(' ');
+  const columns = built.get(key) ?? columnsWith({ groups, items });
+  built.set(key, columns);
+  return columns;
+}
