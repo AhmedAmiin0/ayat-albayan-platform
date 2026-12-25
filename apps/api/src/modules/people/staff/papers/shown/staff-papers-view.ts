@@ -8,7 +8,7 @@ import {
   type StaffPapers,
 } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
-import { DriveBackupCopies } from '@/modules/platform/drive-backup';
+import { DriveBackupCopies } from '@/modules/platform/drive-copies';
 import {
   foundPaper,
   StaffPapersRepo,

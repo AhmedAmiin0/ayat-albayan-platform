@@ -21,22 +21,4 @@ export class ArchiveReadsRepo {
     if (error) throw fail('last part read', error);
     return data?.part ?? 0;
   }
-
-  /**
-   * When the last archive with staff papers began that is not `done`: what it holds is written
-   * down nowhere, because drive_backup_objects gets its rows with a confirmed part. However it
-   * ended, its file may be on Drive: the answer that said so may have been lost.
-   */
-  async lastUnconfirmed(): Promise<string | null> {
-    const { data, error } = await this.db
-      .from('drive_backup_archives')
-      .select('started_at')
-      .eq('with_staff_papers', true)
-      .neq('status', 'done')
-      .order('started_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (error) throw fail('unconfirmed read', error);
-    return data?.started_at ?? null;
-  }
 }

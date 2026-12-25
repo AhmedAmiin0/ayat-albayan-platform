@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { ArchiveObjectsRepo } from './db/archive-objects.repo';
-import { ArchiveReadsRepo } from './db/archive-reads.repo';
-import { DriveBackupCopies } from './drive-backup.copies';
+import { DriveBackupCopies } from './drive-copies';
+import { DriveCopiesRepo } from './drive-copies.repo';
 
 const T = 'drive_backup_objects';
 const ARCHIVES = 'drive_backup_archives';
@@ -17,10 +16,7 @@ interface Given {
 
 const setup = ({ copied = { data: [] }, archive = {} }: Given = {}) => {
   const t = fakeDb({ [T]: [copied], [ARCHIVES]: [archive] });
-  return {
-    ...t,
-    copies: new DriveBackupCopies(new ArchiveObjectsRepo(t.db), new ArchiveReadsRepo(t.db)),
-  };
+  return { ...t, copies: new DriveBackupCopies(new DriveCopiesRepo(t.db)) };
 };
 
 describe('DriveBackupCopies.ofPapers: the files recorded as copied', () => {
@@ -42,11 +38,10 @@ describe('DriveBackupCopies.ofPapers: the files recorded as copied', () => {
   });
 
   it.each([
-    ['recorded files', { copied: { error: { message: 'boom' } } }, 'copies read'],
-    ['archives', { archive: { error: { message: 'boom' } } }, 'unconfirmed read'],
-  ])('says what failed when the read of the %s does', async (_label, given, what) => {
-    const asked = setup(given).copies.ofPapers([A]);
-    await expect(asked).rejects.toThrow(`drive backup ${what} failed: boom`);
+    ['recorded files', { copied: { error: { code: '08006', message: 'boom' } } }],
+    ['archives', { archive: { error: { code: '08006', message: 'boom' } } }],
+  ])('answers nothing when the read of the %s fails', async (_label, given) => {
+    await expect(setup(given).copies.ofPapers([A])).rejects.toThrow('boom');
   });
 });
 
@@ -57,6 +52,20 @@ describe('DriveBackupCopies.ofPapers: an archive nobody confirmed may hold a fil
   it('names a file that was there when the last such archive began, and no later one', async () => {
     const t = setup({ archive });
     expect(await t.copies.ofPapers([A, later])).toEqual(new Set([A.key]));
+  });
+
+  it('asks for the newest that took papers and is not done, however it ended', async () => {
+    const t = setup({ archive });
+    await t.copies.ofPapers([A]);
+    const asked = t.calls.filter((c) => c.table === ARCHIVES).map((c) => [c.method, c.args]);
+    expect(asked).toEqual([
+      ['select', ['started_at']],
+      ['eq', ['with_staff_papers', true]],
+      ['neq', ['status', 'done']],
+      ['order', ['started_at', { ascending: false }]],
+      ['limit', [1]],
+      ['maybeSingle', []],
+    ]);
   });
 
   it('keeps what is recorded beside it', async () => {

@@ -15,7 +15,7 @@ import {
 import { StaffKindsRepo } from '@/modules/people/staff/records';
 import { StaffPeopleRepo } from '@/modules/people/staff/records/store';
 import { staffHttp } from '@/modules/people/staff/testing/staff-http.fakes';
-import { DriveBackupCopies } from '@/modules/platform/drive-backup';
+import { DriveBackupCopies } from '@/modules/platform/drive-copies';
 import { papersMocks, type PapersMocks } from './staff-papers-mocks.fakes';
 import {
   contractKind,

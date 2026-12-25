@@ -12,7 +12,6 @@ import { DRIVE_BACKUP_FACTORY, type DriveBackupFactory } from './drive/drive-bac
 import { DriveBackupHttp } from './drive/drive-backup.http';
 import { DriveBackupAlerts } from './drive-backup.alerts';
 import { DriveBackupBuckets } from './drive-backup.buckets';
-import { DriveBackupCopies } from './drive-backup.copies';
 import { DriveBackupData } from './drive-backup.data';
 import { DriveBackupJob } from './drive-backup.job';
 import { DriveBackupRunner } from './drive-backup.runner';
@@ -45,12 +44,10 @@ export const httpBackupFactory: DriveBackupFactory = {
     DriveBackupAlerts,
     DriveBackupSettings,
     DriveBackupBuckets,
-    DriveBackupCopies,
     DriveBackupData,
     DriveBackupRunner,
     DriveBackupJob,
     BackupStatusService,
   ],
-  exports: [DriveBackupCopies],
 })
 export class DriveBackupModule {}

@@ -1,6 +1,6 @@
 // The view of the papers over mocked reads (test-only), at nine in the morning of 22 December 2026.
 import { vi } from 'vitest';
-import type { DriveBackupCopies } from '@/modules/platform/drive-backup';
+import type { DriveBackupCopies } from '@/modules/platform/drive-copies';
 import { StaffPapersView } from '@/modules/people/staff/papers/shown/staff-papers-view';
 import type { StaffPapersRepo } from '@/modules/people/staff/papers/store';
 import {

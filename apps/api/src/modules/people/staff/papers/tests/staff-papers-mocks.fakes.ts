@@ -5,7 +5,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import type { PushService } from '@/common/push/push.service';
 import type { SettingsService } from '@/common/settings/settings.service';
 import type { StorageService } from '@/common/storage/storage.service';
-import type { DriveBackupCopies } from '@/modules/platform/drive-backup';
+import type { DriveBackupCopies } from '@/modules/platform/drive-copies';
 import type {
   PaperKindsRepo,
   PaperNoticesRepo,

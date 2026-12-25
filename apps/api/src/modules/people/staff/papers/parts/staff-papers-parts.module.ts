@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DriveBackupModule } from '@/modules/platform/drive-backup';
+import { DriveCopiesModule } from '@/modules/platform/drive-copies';
 import { StaffPaperAdding } from '@/modules/people/staff/papers/adding';
 import { StaffPaperFiles, StaffPaperOpening } from '@/modules/people/staff/papers/files';
 import { StaffPapersBell } from '@/modules/people/staff/papers/notices';
@@ -19,7 +19,7 @@ const PARTS = [
 
 /** What the office's papers, the own ones, their kinds and the reminders all use. */
 @Module({
-  imports: [StaffAccessModule, DriveBackupModule],
+  imports: [StaffAccessModule, DriveCopiesModule],
   providers: PARTS,
   exports: [...PARTS, StaffAccessModule],
 })
