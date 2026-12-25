@@ -1,12 +1,11 @@
 import { Button, Icon, TabPanel, Tabs, t } from '@ab/web-kit';
-import { TAB_IDS, TAB_PAGE } from './settings-tabs.helpers';
+import { TAB_IDS } from './settings-tabs.helpers';
 import type { SettingsTabsProps } from './SettingsTabs.types';
 import { useSettingsTabs } from './use-settings-tabs';
 
 /** The tab row with the open tab's «new» button at its end, then that tab's page. */
 export function SettingsTabs(props: SettingsTabsProps) {
   const row = useSettingsTabs(props);
-  const TabPage = TAB_PAGE[row.open];
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-rule">
@@ -26,7 +25,7 @@ export function SettingsTabs(props: SettingsTabsProps) {
         )}
       </div>
       <TabPanel idPrefix={TAB_IDS} value={row.open}>
-        <TabPage settings={props.settings} adding={row.adding} onAdded={row.stopAdding} />
+        <row.TabPage settings={props.settings} adding={row.adding} onAdded={row.stopAdding} />
       </TabPanel>
     </>
   );

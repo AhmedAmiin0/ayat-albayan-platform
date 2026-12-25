@@ -5,27 +5,25 @@ import { useStaffFormDialog } from './use-staff-form-dialog';
 /** Any form of the staff module: its fields in a panel, with cancel and save under them. */
 export function StaffFormDialog(props: StaffFormDialogProps) {
   const { id, texts, submit } = useStaffFormDialog(props);
-  const { AppForm, FormFrame, FormSubmit } = props.form;
-  const actions = (
-    <>
-      <Button type="button" variant="ghost" onClick={props.onClose}>
-        {t.common.cancel}
-      </Button>
-      <FormSubmit form={id} label={submit} busyLabel={t.common.saving} />
-    </>
-  );
   return (
-    <AppForm>
+    <props.form.AppForm>
       <Dialog
         title={props.title}
         description={props.description}
         onClose={props.onClose}
-        actions={actions}
+        actions={
+          <>
+            <Button type="button" variant="ghost" onClick={props.onClose}>
+              {t.common.cancel}
+            </Button>
+            <props.form.FormSubmit form={id} label={submit} busyLabel={t.common.saving} />
+          </>
+        }
       >
-        <FormFrame id={id} messages={texts}>
+        <props.form.FormFrame id={id} messages={texts}>
           {props.children}
-        </FormFrame>
+        </props.form.FormFrame>
       </Dialog>
-    </AppForm>
+    </props.form.AppForm>
   );
 }

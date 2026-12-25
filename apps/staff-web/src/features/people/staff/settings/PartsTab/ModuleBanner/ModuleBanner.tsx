@@ -14,7 +14,7 @@ export function ModuleBanner({ on, parts, switches }: ModuleBannerProps) {
         shown && 'border-transparent bg-ok-soft',
       )}
     >
-      <IconTile name="badge" quiet={!shown} />
+      <IconTile name="badge" tone={shown ? 'raised' : 'quiet'} />
       <div className="min-w-0 flex-1 basis-60">
         <h2 className="text-lg font-bold">{name}</h2>
         <p className="text-sm text-ink-2">{desc}</p>

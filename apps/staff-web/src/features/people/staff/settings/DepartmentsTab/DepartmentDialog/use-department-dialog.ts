@@ -29,5 +29,9 @@ export function useDepartmentDialog({ department, onClose }: DepartmentDialogPro
     const hasChange = Object.keys(patch).length > 0;
     return hasChange ? edit.mutateAsync({ id: department.id, patch }) : department;
   }
-  return { form, title: department ? G.edit.replace('{name}', department.name) : G.add };
+  return {
+    words: G.dialog,
+    form,
+    title: department ? G.edit.replace('{name}', department.name) : G.add,
+  };
 }

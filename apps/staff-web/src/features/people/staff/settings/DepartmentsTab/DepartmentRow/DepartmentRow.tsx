@@ -1,6 +1,6 @@
 import { counted } from '@ab/core';
 import { Icon, IconButton, Pill, t } from '@ab/web-kit';
-import { CELL } from '@/features/people/staff/StaffTable';
+import { CELL, PHONE_LABEL } from '@/features/people/staff/StaffTable';
 import { IconTile } from '@/features/people/staff/settings/IconTile';
 import type { DepartmentRowProps } from './DepartmentRow.types';
 import { Faces } from './Faces';
@@ -13,15 +13,20 @@ export function DepartmentRow({ department, onEdit }: DepartmentRowProps) {
     <tr>
       <td className={`${CELL} max-sm:order-1 max-sm:min-w-0 max-sm:flex-1`}>
         <span className="flex items-center gap-3">
-          <IconTile name="users" quiet={!active} />
+          <IconTile name="users" tone={active ? 'soft' : 'quiet'} />
           <span className="min-w-0 font-semibold wrap-anywhere">{name}</span>
           {!active && <Pill tone="neutral">{G.off}</Pill>}
         </span>
       </td>
       <td className={`${CELL} max-sm:order-3 max-sm:basis-full`}>
-        <Leader department={department} onChoose={onEdit} />
+        <span className="flex flex-wrap items-center gap-2">
+          <span aria-hidden="true" className={PHONE_LABEL}>
+            {G.columns.leader}
+          </span>
+          <Leader department={department} onChoose={onEdit} />
+        </span>
       </td>
-      <td className={`${CELL} max-sm:order-4 max-sm:basis-full`}>
+      <td className={`${CELL} max-sm:order-4 max-sm:basis-full max-sm:mt-1`}>
         <span className="flex flex-wrap items-center gap-2 text-ink-2 tabular-nums">
           <Faces people={faces} />
           {people === 0 ? G.nobody : counted(G.people, people)}

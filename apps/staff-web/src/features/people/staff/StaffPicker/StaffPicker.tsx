@@ -5,14 +5,18 @@ import { useStaffPicker } from './use-staff-picker';
 
 /** One person out of those who work now, found by name; «nobody» is a choice of its own. */
 export function StaffPicker(props: StaffPickerProps) {
-  const P = t.hr.picker;
   const { name, q, setQ, options, chosen, pick, note, error } = useStaffPicker(props);
   return (
     <div className="grid gap-2">
       <span aria-hidden="true" className="text-xs font-semibold text-ink-2">
         {props.legend}
       </span>
-      <ColumnFilterText ariaLabel={P.search} placeholder={P.search} value={q} onChange={setQ} />
+      <ColumnFilterText
+        ariaLabel={t.hr.picker.search}
+        placeholder={t.hr.picker.search}
+        value={q}
+        onChange={setQ}
+      />
       <RadioChips
         name={name}
         legend={props.legend}

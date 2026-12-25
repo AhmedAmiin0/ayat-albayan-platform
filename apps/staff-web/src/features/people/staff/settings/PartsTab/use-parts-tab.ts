@@ -1,6 +1,6 @@
 import type { HrSwitch } from '@ab/settings';
 import { useQueryClient } from '@tanstack/react-query';
-import { usePermissions } from '@ab/web-kit';
+import { t, usePermissions } from '@ab/web-kit';
 import { hrErrorText, hrSettings, hrWrites, useHrWrite } from '@/features/people/staff/api';
 import type { PartsTabProps, PartSwitches } from './PartsTab.types';
 
@@ -20,6 +20,7 @@ export function usePartsTab({ settings }: PartsTabProps) {
     },
   };
   return {
+    words: t.hr.settingsPage.alone,
     switches,
     error: hrErrorText(save.error),
     mastered: settings.parts.filter((part) => part.mastered),

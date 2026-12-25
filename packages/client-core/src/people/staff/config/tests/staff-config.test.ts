@@ -1,8 +1,8 @@
 import { PUBLIC_CONFIG_QUERY_KEY, PUBLIC_SETTING_DEFAULTS, SETTING_DEFAULTS } from '@ab/settings';
 import { hrConfigRoutes, hrSettingsView } from '@ab/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { callWith } from '../../../core/http';
-import { hrSettingsMutations, hrSettingsQuery } from '..';
+import { callWith } from '../../../../core/http';
+import { hrSettingsMutations, hrSettingsQuery } from '../..';
 
 const VIEW = hrSettingsView({ ...SETTING_DEFAULTS, ...PUBLIC_SETTING_DEFAULTS });
 

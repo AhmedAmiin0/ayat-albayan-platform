@@ -1,2 +1,2 @@
 export { StaffTable } from './StaffTable';
-export { CELL } from './staff-table.helpers';
+export { CELL, PHONE_LABEL, STAFF_TABLE_BOX } from './staff-table.helpers';

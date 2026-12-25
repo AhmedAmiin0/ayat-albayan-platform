@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { t, usePermissions } from '@ab/web-kit';
 import { departments, paperKinds } from '@/features/people/staff/api';
 import { HR_TABS, type HrTab } from '@/features/people/staff/settings/hr-tabs.schemas';
-import { staffFileWorks, TAB_ADD } from './settings-tabs.helpers';
+import { staffFileWorks, TAB_ADD, TAB_PAGE } from './settings-tabs.helpers';
 import type { SettingsTabsProps } from './SettingsTabs.types';
 
 /** The tabs of the parts that work, their counts, and the «new» button of the open one. */
@@ -23,6 +23,7 @@ export function useSettingsTabs({ settings, tab, onTab }: SettingsTabsProps) {
   const add = TAB_ADD[open];
   return {
     open,
+    TabPage: TAB_PAGE[open],
     tabs: shown.map((value) => ({
       value,
       label: t.hr.settingsPage.tabs[value],

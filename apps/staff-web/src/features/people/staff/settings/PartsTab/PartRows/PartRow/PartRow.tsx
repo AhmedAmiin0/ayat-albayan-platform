@@ -1,11 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { cn, Icon, Switch, t } from '@ab/web-kit';
 import { IconTile } from '@/features/people/staff/settings/IconTile';
-import { PART_ICON, PART_TAB, partState } from './part-row.helpers';
+import { LINK, PART_ICON, PART_TAB, partState } from './part-row.helpers';
 import type { PartRowProps } from './PartRow.types';
-
-const LINK =
-  'inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-lapis hover:underline';
 
 /** One part: what it does, who uses it, the way to its settings, and its switch. */
 export function PartRow({ row, settings, switches }: PartRowProps) {
@@ -15,7 +12,7 @@ export function PartRow({ row, settings, switches }: PartRowProps) {
   const tab = row.live ? PART_TAB[row.part] : undefined;
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
-      <IconTile name={PART_ICON[row.part]} quiet={!row.live} />
+      <IconTile name={PART_ICON[row.part]} tone={row.live ? 'soft' : 'quiet'} />
       <div className="min-w-0 flex-1 basis-60">
         <p className={cn('font-semibold', !row.live && 'text-ink-2')}>{name}</p>
         <p className="text-sm text-ink-2">{desc}</p>

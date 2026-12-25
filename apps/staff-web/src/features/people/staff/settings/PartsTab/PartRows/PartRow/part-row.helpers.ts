@@ -6,6 +6,9 @@ import type { HrTab } from '@/features/people/staff/settings/hr-tabs.schemas';
 const W = t.hr.settingsPage;
 const NAMES = t.hr.parts;
 
+export const LINK =
+  'inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-lapis hover:underline';
+
 export const PART_ICON: Readonly<Record<HrPart, IconName>> = {
   staff_file: 'template',
   leave_requests: 'calendar',

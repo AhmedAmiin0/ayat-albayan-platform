@@ -3,8 +3,9 @@ import type { FacesProps } from './Faces.types';
 
 /** A few of the department's people beside its number, which is what is read aloud. */
 export function Faces({ people }: FacesProps) {
+  if (people.length === 0) return null;
   return (
-    <span aria-hidden="true" className="flex -space-x-2 rtl:space-x-reverse">
+    <span aria-hidden="true" className="flex -space-x-2">
       {people.map(({ id, name, avatar_url }) => (
         <Avatar
           key={id}

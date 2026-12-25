@@ -1,6 +1,8 @@
 import type { Permission } from '@ab/catalog';
 import { canDo, type Me } from '@ab/web-kit';
-import type { PageRight } from './admin-access.types';
+
+/** The key a page needs; of a list, any one opens it and the answer is cut by the others. */
+type PageRight = Permission | readonly Permission[];
 
 // The base role still gates /admin; inside, a custom role reaches only its permitted pages.
 // The order is the landing order (firstAllowedPage); the menu has its own.

@@ -1,12 +1,10 @@
 import { paperKindName } from '@ab/shared';
 import { Icon, IconButton, locale, Pill, Switch, t } from '@ab/web-kit';
-import { CELL } from '@/features/people/staff/StaffTable';
+import { CELL, PHONE_LABEL } from '@/features/people/staff/StaffTable';
 import { IconTile } from '@/features/people/staff/settings/IconTile';
 import { kindIcon, keepText, remindTexts } from './kind-row.helpers';
 import type { KindRowProps } from './KindRow.types';
 import { Reminders } from './Reminders';
-
-const PHONE_LABEL = 'text-xs text-ink-3 sm:hidden';
 
 export function KindRow({ kind, canWrite, isRequired, onRequire, onEdit }: KindRowProps) {
   const K = t.hr.paperKinds;
@@ -15,7 +13,7 @@ export function KindRow({ kind, canWrite, isRequired, onRequire, onEdit }: KindR
     <tr>
       <td className={`${CELL} max-sm:order-1 max-sm:min-w-0 max-sm:flex-1`}>
         <span className="flex items-center gap-3">
-          <IconTile name={kindIcon(kind)} quiet={!kind.active} />
+          <IconTile name={kindIcon(kind)} tone={kind.active ? 'soft' : 'quiet'} />
           <span className="min-w-0 font-semibold wrap-anywhere">{name}</span>
           {!kind.active && <Pill tone="neutral">{K.off}</Pill>}
         </span>

@@ -6,8 +6,7 @@ import { usePartsTab } from './use-parts-tab';
 
 /** Board Main: the module with the three parts it governs, then the two that stand alone. */
 export function PartsTab(props: PartsTabProps) {
-  const { switches, error, mastered, alone } = usePartsTab(props);
-  const W = t.hr.settingsPage.alone;
+  const { words, switches, error, mastered, alone } = usePartsTab(props);
   return (
     <div className="grid gap-4">
       {error !== null && <FormAlert>{error}</FormAlert>}
@@ -19,10 +18,10 @@ export function PartsTab(props: PartsTabProps) {
         switches={switches}
       />
       <div className="mt-2 grid gap-0.5">
-        <h2 className="text-base font-bold">{W.title}</h2>
-        <p className="text-sm text-ink-2">{W.desc}</p>
+        <h2 className="text-base font-bold">{words.title}</h2>
+        <p className="text-sm text-ink-2">{words.desc}</p>
       </div>
-      <PartRows label={W.title} parts={alone} settings={props.settings} switches={switches} />
+      <PartRows label={words.title} parts={alone} settings={props.settings} switches={switches} />
     </div>
   );
 }

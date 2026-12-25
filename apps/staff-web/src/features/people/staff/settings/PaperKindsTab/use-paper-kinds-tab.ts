@@ -1,7 +1,7 @@
 import type { StaffPaperKind } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { usePermissions } from '@ab/web-kit';
+import { t, usePermissions } from '@ab/web-kit';
 import { hrErrorText, kindWrites, paperKinds, useHrWrite } from '@/features/people/staff/api';
 import type { TabPageProps } from '@/features/people/staff/settings/tab-page.types';
 
@@ -16,6 +16,7 @@ export function usePaperKindsTab({ adding, onAdded }: TabPageProps) {
     onAdded();
   };
   return {
+    words: t.hr.paperKinds,
     kinds: useQuery(paperKinds),
     error: hrErrorText(save.error),
     dialog: adding || editing !== null ? { kind: editing, onClose: close } : null,
