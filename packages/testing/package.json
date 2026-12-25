@@ -8,6 +8,8 @@
     "./mock-call": "./src/mock-call/index.ts",
     "./page-golden": "./src/page-golden/index.ts",
     "./presence-realtime": "./src/presence-realtime/index.ts",
+    "./stryker": "./src/stryker/stryker.ts",
+    "./tests-beside": "./src/stryker/tests-beside.ts",
     "./vitest": "./src/vitest.ts"
   },
   "scripts": {
