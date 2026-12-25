@@ -96,6 +96,19 @@ describe('report.paper: the process is killed at any point', () => {
     expect(w.sent.size).toBe(0);
   });
 
+  it('killed after the report was marked failed: the item still ends as failed', async () => {
+    const { w, store, ask, killAfter, another, pass } = setup();
+    await ask();
+    for (const _ of [...reportPaper.pausesMs, 'last try']) {
+      await killAfter(4);
+      pass();
+    }
+    await killAfter(2);
+    expect([w.row.status, store.rows[0]?.state]).toEqual(['failed', 'open']);
+    await another();
+    expect(store.rows[0]).toMatchObject({ state: 'failed', code: 'stopped_midway' });
+  });
+
   it('killed in the third try when the report was ready: done, and nothing is given up', async () => {
     const { w, store, ask, killAfter, another, pass } = setup();
     await ask();

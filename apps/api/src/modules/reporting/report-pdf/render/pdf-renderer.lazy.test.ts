@@ -81,6 +81,17 @@ describe('PdfRenderer loads Chromium on the first report', () => {
     expect(launch).toHaveBeenCalledTimes(2);
   });
 
+  it('a browser that broke while it closed does not take the paper that is ready with it', async () => {
+    const renderer = new PdfRenderer();
+    const broken = fakeBrowser();
+    broken.close.mockRejectedValue(new Error('gone'));
+    launch.mockResolvedValue(broken);
+    for (let n = 1; n < 20; n += 1) await renderer.render('<p>1</p>');
+    await expect(renderer.render('<p>20</p>')).resolves.toBeInstanceOf(Uint8Array);
+    await renderer.render('<p>21</p>');
+    await expect(renderer.close()).resolves.toBeUndefined();
+  });
+
   it('freeing a browser that never closes ends, and the next paper gets a new one', async () => {
     vi.useFakeTimers();
     onTestFinished(() => void vi.useRealTimers());

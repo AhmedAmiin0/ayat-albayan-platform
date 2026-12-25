@@ -60,6 +60,13 @@ export function takerContract<P extends z.ZodObject>(
       expect(h.seen()).toEqual({ state: 'failed', told: 0 });
     });
 
+    it('given up twice, for the end of the first was lost: a person is still told', async () => {
+      const h = make();
+      await h.taker.gaveUp(jobOf(h, 4), 'threw');
+      await expect(h.taker.gaveUp(jobOf(h, 5), 'threw')).resolves.toBe(true);
+      expect(h.seen()).toEqual({ state: 'failed', told: 0 });
+    });
+
     it('given up when overtaken: the newer one is left alone', async () => {
       const h = make();
       h.overtake();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { webNotificationPath } from './web-path';
+import { webNotificationPath } from '../web-path';
 
 const STUDENT = '3f1c2a5e-8b7d-4c1e-9a2b-1d2e3f4a5b6c';
 const alert = (studentId?: unknown) => ({ kind: 'google_sync_alert', studentId });

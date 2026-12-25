@@ -1,8 +1,8 @@
 import { ALL_PUSH_KINDS, HOME_BY_ROLE, type AnyPushKind, type UserRole } from '@ab/catalog';
 import { E164_RE } from '@ab/core';
-import { THREAD_REF_RE } from '../messaging';
-import { OPEN_COURSE } from './course-notice';
-import { familyNotificationPath, HOME_ROUTES, lessonRingStaffPath } from './web-path-lesson';
+import { THREAD_REF_RE } from '../../messaging';
+import { OPEN_COURSE } from '../course-notice';
+import { familyNotificationPath, HOME_ROUTES, lessonRingStaffPath } from '../web-path-lesson';
 
 // Where a bell row opens on the web (R-NOT-01). `data` is PushService's { kind, ...event.data }:
 // untrusted JSON, so every field is checked (E.164 phone, thread ref, uuid ids) and anything else

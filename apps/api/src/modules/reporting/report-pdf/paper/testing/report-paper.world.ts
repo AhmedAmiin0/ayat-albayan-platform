@@ -30,8 +30,9 @@ const cut = (w: World, at: Step): Promise<void> =>
   w.breaks.delete(at) ? Promise.reject(new Error(`cut at ${at}`)) : Promise.resolve();
 
 function fakeRepo(w: World) {
-  const waits = (t: PaperTurn) =>
-    w.row.round === t.round && ['pending', 'rendering'].includes(w.row.status);
+  const isIn = (t: PaperTurn, ...from: string[]) =>
+    w.row.round === t.round && from.includes(w.row.status);
+  const waits = (t: PaperTurn) => isIn(t, 'pending', 'rendering');
   return {
     wanted: vi.fn((t: PaperTurn) => Promise.resolve(waits(t) ? { from: w.row.from } : null)),
     start: vi.fn((t: PaperTurn) => {
@@ -44,7 +45,7 @@ function fakeRepo(w: World) {
       if (waits(t)) Object.assign(w.row, { status: 'ready', path });
     }),
     failed: vi.fn((t: PaperTurn, error: string) => {
-      const mine = waits(t);
+      const mine = waits(t) || isIn(t, 'failed');
       if (mine) Object.assign(w.row, { status: 'failed', error });
       return Promise.resolve(mine);
     }),

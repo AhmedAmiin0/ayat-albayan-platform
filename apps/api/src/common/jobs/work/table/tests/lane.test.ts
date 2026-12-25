@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DONE, gate, PROBE_LIMIT_MS, probeTaker } from '@/common/jobs/work/testing/probe.work';
+import { DONE, gate, probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { tableHarness } from '@/common/jobs/work/testing/table-harness';
 
 afterEach(() => vi.useRealTimers());
@@ -24,14 +24,15 @@ describe('TableDelivery: what the table can do to a lane', () => {
     await process.stop(1_000);
   });
 
-  it('holds an item longer than its turn may take, so nobody else gets it meanwhile', async () => {
+  it('holds an item longer than the longest turn of its lane, so nobody else gets it', async () => {
     const h = tableHarness();
     const claim = vi.spyOn(h.store, 'claim');
     const process = h.process();
-    process.start([probeTaker()]);
+    const [quick, slow] = [probeTaker(), probeTaker(undefined, 'probe.second')];
+    process.start([quick, { ...slow, spec: { ...slow.spec, limitMs: 120_000 } }]);
     await process.look('paper');
     await process.stop(1_000);
-    expect(claim.mock.calls[0]?.[0].holdMs).toBeGreaterThan(PROBE_LIMIT_MS);
+    expect(claim.mock.calls[0]?.[0].holdMs).toBeGreaterThan(120_000);
   });
 
   it('a clock set back while the lane rests does not make the rest longer', async () => {

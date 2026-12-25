@@ -11086,8 +11086,10 @@
     "noError": "none",
     "givenUpTitle": "Some background work was not finished",
     "givenUpReason": "Some background work failed after several tries and will not be tried again. Kind: {kind}. Ask your technical contact to look into it.",
-    "paperTitle": "A report's PDF was not prepared for the family",
-    "paperReason": "{student}'s report could not be made into a PDF after several tries, and it will not reach the family. Open «Report history» in the student's file on the web and press «Regenerate PDF»."
+    "paperTitle": "No PDF: {student}'s report",
+    "paperReason": "Prepare it again on the web: open «Report history» in the student's file and press «Regenerate PDF». The PDF for the lesson on {date} failed after several tries, and the family may still be without it.",
+    "papersTitle": "Many reports have no PDF",
+    "papersReason": "Tell your technical contact: the PDFs of many reports failed within one day, so the cause is probably a general one. Once it is repaired, they can prepare them all again in one go."
   },
   "maintenance": {
     "planned": {

@@ -18,6 +18,7 @@ import type { Result } from '../../support/platform/work-items.types';
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 const BUSY = { state: 'later', code: 'busy' };
+const NOTHING = { id: '0', token: null };
 
 async function ended(tx: Tx, result: Result) {
   const item = await held(tx);
@@ -90,7 +91,7 @@ test.describe('work items: finishing (SQL)', () => {
         due_at = now() - interval '3 days' where key = 'a:1'`;
       const refuse = async () => {
         const [item] = await claim(tx);
-        await finish(tx, item ?? { id: '0', token: null }, { ...BUSY, wait_ms: 0 });
+        await finish(tx, item ?? NOTHING, { ...BUSY, wait_ms: 0 });
         return itemOf(tx, 'a:1');
       };
       const first = await refuse();
@@ -111,12 +112,14 @@ test.describe('work items: finishing (SQL)', () => {
     });
   });
 
-  test('planned forgets the tries before it: only errors in a row use them up', async () => {
+  test('planned forgets the tries and refusals before it: only those in a row count', async () => {
     await rolledBack(async (tx) => {
       await ended(tx, { state: 'retry', code: 'threw', wait_ms: 0 });
-      const [second] = await claim(tx);
-      expect(second?.tries).toBe(2);
-      await finish(tx, second ?? { id: '0', token: null }, { state: 'planned', wait_ms: 0 });
+      const [refused] = await claim(tx);
+      await finish(tx, refused ?? NOTHING, { ...BUSY, wait_ms: 0 });
+      const [third] = await claim(tx);
+      expect(third).toMatchObject({ tries: 2, waits: 1 });
+      await finish(tx, third ?? NOTHING, { state: 'planned', wait_ms: 0 });
       expect(await itemOf(tx, 'a:1')).toMatchObject({ state: 'open', tries: 0, waits: 0 });
     });
   });

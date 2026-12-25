@@ -4,10 +4,12 @@ import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 import { renderFrom } from '@/modules/reporting/report-pdf/ready/render-cutoff';
 import { ReportPdfSettings } from '@/modules/reporting/report-pdf/report-pdf.settings';
-import type { PaperStudent, PaperTurn, WantedPaper } from './report-paper.types';
+import type { FailedPaper, PaperTurn, WantedPaper } from './report-paper.types';
 
 /** `rendering` too: a process that died while printing leaves it, and the next try goes on. */
 const WAITS = ['pending', 'rendering'] as const;
+/** Given up again in the same round when the end of the first time was lost: still given up. */
+const MAY_FAIL = [...WAITS, 'failed'] as const;
 
 /**
  * lesson_reports.pdf_status as one round sees it. Every write asks for the round again, so an edit
@@ -46,19 +48,33 @@ export class ReportPaperRepo {
   }
 
   failed(turn: PaperTurn, code: string): Promise<boolean> {
-    return this.change(turn, { pdf_status: 'failed', pdf_error: code });
+    return this.change(turn, { pdf_status: 'failed', pdf_error: code }, MAY_FAIL);
   }
 
-  /** The student of a report whose PDF failed; null: it has one, waits for one, or is gone. */
-  async whose(reportId: string): Promise<PaperStudent | null> {
+  /** Whose report it is, when its PDF failed; null: it has one, waits for one, or is gone. */
+  async whose(reportId: string): Promise<FailedPaper | null> {
     const { data, error } = await this.db
       .from('lesson_reports')
-      .select('link:lesson_students(student:students(id, name))')
+      .select('link:lesson_students(student:students(id, name), lesson:lessons(starts_at))')
       .eq('id', reportId)
       .eq('pdf_status', 'failed')
       .maybeSingle();
     if (error) throw pgError(error);
-    return data?.link.student ?? null;
+    if (!data) return null;
+    const { student, lesson } = data.link;
+    return { student, startsAt: new Date(lesson.starts_at) };
+  }
+
+  /** How many PDFs failed since then, counted up to `upTo`. */
+  async failedSince(from: Date, upTo: number): Promise<number> {
+    const { data, error } = await this.db
+      .from('lesson_reports')
+      .select('id')
+      .eq('pdf_status', 'failed')
+      .gte('updated_at', from.toISOString())
+      .limit(upTo);
+    if (error) throw pgError(error);
+    return data.length;
   }
 
   /** An item for each report that waits without one; says how many. */
@@ -68,14 +84,18 @@ export class ReportPaperRepo {
     return data;
   }
 
-  private async change(turn: PaperTurn, values: TablesUpdate<'lesson_reports'>): Promise<boolean> {
+  private async change(
+    turn: PaperTurn,
+    values: TablesUpdate<'lesson_reports'>,
+    from: typeof WAITS | typeof MAY_FAIL = WAITS,
+  ): Promise<boolean> {
     const { data, error } = await this.db
       .from('lesson_reports')
       .update(values)
       .eq('id', turn.report_id)
       .eq('paper_round', turn.round)
       .eq('status', 'submitted')
-      .in('pdf_status', WAITS)
+      .in('pdf_status', from)
       .select('id');
     if (error) throw pgError(error);
     return data.length > 0;

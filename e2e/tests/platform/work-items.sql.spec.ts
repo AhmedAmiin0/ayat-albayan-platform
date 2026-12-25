@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
 import { withSql } from '../../support/core/schedule';
-import { ask, claim, endHold, itemOf, PROBE, SECOND } from '../../support/platform/work-items';
+import { ask, claim, endHold, HOLD_MS, itemOf, PROBE, SECOND } from '../../support/platform/work-items';
 
 // The work queue (migration work_items) against the real database: one item per key, the newest of
 // a subject wins, and of several claims at once only as many win as the lane allows.
@@ -89,6 +89,14 @@ test.describe('work items: asking and claiming (SQL)', () => {
       const [second] = await claim(tx, { atOnce: 5 });
       expect(second).toMatchObject({ key: 'a:1', tries: 2 });
       expect(second?.token).not.toBe(first?.token);
+    });
+  });
+
+  test('a hold lasts as long as it was asked for', async () => {
+    await rolledBack(async (tx) => {
+      await ask(tx, { subject: 'a', key: 'a:1' });
+      const [item] = await claim(tx);
+      expect(Math.abs(Number(item?.due_at) - Date.now() - HOLD_MS)).toBeLessThan(HOLD_MS / 2);
     });
   });
 

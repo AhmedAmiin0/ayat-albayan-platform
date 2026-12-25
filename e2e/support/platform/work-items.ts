@@ -6,6 +6,7 @@ import type { Asked, Claim, Item, Result } from './work-items.types';
 
 export const PROBE = 'probe.first';
 export const SECOND = 'probe.second';
+export const HOLD_MS = 60_000;
 
 /** The new item's id, or null for a known key. */
 export async function ask(tx: Tx, { subject, key, kind = PROBE, dueAt }: Asked) {
@@ -15,7 +16,7 @@ export async function ask(tx: Tx, { subject, key, kind = PROBE, dueAt }: Asked) 
   return row?.id ?? null;
 }
 
-const ONE: Required<Claim> = { kinds: [PROBE], atOnce: 1, take: 1, holdMs: 60_000, id: null };
+const ONE: Required<Claim> = { kinds: [PROBE], atOnce: 1, take: 1, holdMs: HOLD_MS, id: null };
 
 export function claim(tx: Tx, asked: Claim = {}) {
   const { kinds, atOnce, take, holdMs, id } = { ...ONE, ...asked };

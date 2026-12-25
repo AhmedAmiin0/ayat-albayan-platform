@@ -54,21 +54,40 @@ describe('ReportPaperRepo: the report row of one round', () => {
       { pdf_status: 'ready', pdf_path: 's/l.pdf', pdf_error: null },
     ]);
     expect(ready.eqs()).toEqual(MINE);
+    expect(ready.argsOf(T, 'in')).toEqual(['pdf_status', ['pending', 'rendering']]);
     const failed = setup({ [T]: [{ data: [] }] });
     await failed.repo.failed(TURN, 'too_long');
     expect(failed.argsOf(T, 'update')).toEqual([{ pdf_status: 'failed', pdf_error: 'too_long' }]);
     expect(failed.eqs()).toEqual(MINE);
   });
 
-  it('whose: the student of a report whose PDF failed, else null', async () => {
+  it('failed: true again for a round that was given up before, so its end is not lost', async () => {
+    const t = setup({ [T]: [{ data: [{ id: 'r1' }] }] });
+    await expect(t.repo.failed(TURN, 'threw')).resolves.toBe(true);
+    expect(t.argsOf(T, 'in')).toEqual(['pdf_status', ['pending', 'rendering', 'failed']]);
+  });
+
+  it('whose: the student and the lesson of a report whose PDF failed, else null', async () => {
     const student = { id: 's1', name: 'سلمى' };
-    const t = setup({ [T]: [{ data: { link: { student } } }, { data: null }] });
-    await expect(t.repo.whose('r1')).resolves.toEqual(student);
+    const link = { student, lesson: { starts_at: '2026-12-24T22:30:00+00:00' } };
+    const t = setup({ [T]: [{ data: { link } }, { data: null }] });
+    await expect(t.repo.whose('r1')).resolves.toEqual({
+      student,
+      startsAt: new Date('2026-12-24T22:30:00Z'),
+    });
     expect(t.eqs()).toEqual([
       ['id', 'r1'],
       ['pdf_status', 'failed'],
     ]);
     await expect(t.repo.whose('r1')).resolves.toBeNull();
+  });
+
+  it('failedSince: how many PDFs failed, and reads no more rows than asked for', async () => {
+    const t = setup({ [T]: [{ data: [{ id: 'r1' }, { id: 'r2' }] }] });
+    await expect(t.repo.failedSince(new Date('2026-12-24T09:00:00Z'), 6)).resolves.toBe(2);
+    expect(t.eqs()).toEqual([['pdf_status', 'failed']]);
+    expect(t.argsOf(T, 'gte')).toEqual(['updated_at', '2026-12-24T09:00:00.000Z']);
+    expect(t.argsOf(T, 'limit')).toEqual([6]);
   });
 
   it('askMissing: the SQL function, and how many it wrote', async () => {
@@ -81,5 +100,7 @@ describe('ReportPaperRepo: the report row of one round', () => {
     await expect(t.repo.wanted(TURN)).rejects.toThrow('timeout');
     const other = setup({ [T]: [{ error: { message: 'timeout' } }] });
     await expect(other.repo.whose('r1')).rejects.toThrow('timeout');
+    const count = setup({ [T]: [{ error: { message: 'timeout' } }] });
+    await expect(count.repo.failedSince(new Date(0), 6)).rejects.toThrow('timeout');
   });
 });
