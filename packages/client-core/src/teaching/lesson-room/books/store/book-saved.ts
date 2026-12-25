@@ -1,3 +1,4 @@
+import { academyKey } from '@ab/core';
 import type { PersistOptions } from 'zustand/middleware';
 import {
   forgetSavedItem,
@@ -28,7 +29,7 @@ function merge(persisted: unknown, current: BookState): BookState {
   return parsed.success ? { ...current, ...parsed.data } : current;
 }
 
-const nameOf = (saved: Pick<MushafSaved, 'key'>): string => `book:${saved.key}`;
+const nameOf = (saved: Pick<MushafSaved, 'key'>): string => academyKey('book', { part: saved.key });
 
 /** Drops a room's saved book without its store (the room ended). */
 export const forgetSavedBook = (saved: MushafSaved): void =>

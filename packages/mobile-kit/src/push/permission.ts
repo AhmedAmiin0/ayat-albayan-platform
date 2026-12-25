@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { deviceNowMs } from '@ab/client-core';
+import { deviceKey } from '@ab/core';
 import { Alert } from 'react-native';
 import { t } from '../lib/i18n/i18n';
 
 /** When the rationale was last shown (epoch ms), whatever the answer. */
-export const ASKED_KEY = 'push.asked';
+export const ASKED_KEY = deviceKey('pushAsked');
 /** Declining means later, not never: the rationale comes back a week on. */
 export const ASK_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 

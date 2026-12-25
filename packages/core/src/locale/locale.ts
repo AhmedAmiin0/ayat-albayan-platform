@@ -3,11 +3,13 @@
 // Parent-facing output (report PDFs, WhatsApp, exports, push) stays Arabic.
 // Digits stay Western in both languages (rule 10), hence -u-nu-latn on every Intl locale.
 
+import { deviceKey } from '../saved-keys';
+
 export const LOCALES = ['ar', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'ar';
 /** localStorage (web) / AsyncStorage (mobile) key of the saved choice. */
-export const LOCALE_STORAGE_KEY = 'ab.locale';
+export const LOCALE_STORAGE_KEY = deviceKey('locale');
 
 /** A saved value back to a Locale; anything unknown, or nothing saved, is the Arabic default. */
 export function parseLocale(value: unknown): Locale {

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAuthExit, shouldRetry } from '@ab/client-core';
+import { academyKey } from '@ab/core';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { focusManager, MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import type { PersistQueryClientOptions } from '@tanstack/react-query-persist-client';
@@ -49,7 +50,7 @@ export const PERSIST_THROTTLE_MS = 5_000;
 
 export const persister = createAsyncStoragePersister({
   storage: measuredStorage(AsyncStorage),
-  key: 'ab-query-cache',
+  key: academyKey('queryCache'),
   throttleTime: PERSIST_THROTTLE_MS,
 });
 

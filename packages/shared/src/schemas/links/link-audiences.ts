@@ -7,7 +7,8 @@ import { linkRowSchema } from './link-audiences.schemas';
  * for a family app screen. `app.` /join/<token> stays shared: the family app opens that page in a
  * browser itself, so claiming it would loop. The api's default short link base, payment pages,
  * meeting and student room links, and the teacher's classroom and report pages in plain-text
- * reminders have no app screen yet, so they stay shared.
+ * reminders have no app screen yet, so they stay shared. `/a/` is reserved for choosing an academy:
+ * no app claims it until one app serves several.
  */
 export const LINK_AUDIENCES = z
   .array(linkRowSchema)
@@ -54,6 +55,14 @@ export const LINK_AUDIENCES = z
       prefix: '/join/',
       app: 'staff',
       claimed: true,
+    },
+    { audience: 'shared', host: 'app.ayatalbayan.com', prefix: '/a/', app: null, claimed: false },
+    {
+      audience: 'shared',
+      host: 'family.ayatalbayan.com',
+      prefix: '/a/',
+      app: null,
+      claimed: false,
     },
     { audience: 'shared', host: 'app.ayatalbayan.com', prefix: '/l/', app: null, claimed: false },
     { audience: 'shared', host: 'app.ayatalbayan.com', prefix: '/r/', app: null, claimed: false },

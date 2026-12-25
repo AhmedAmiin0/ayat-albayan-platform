@@ -1,9 +1,10 @@
+import { academyKey } from '@ab/core';
 import { z } from 'zod';
 
 // New-report marks are kept on the device (docs/50 §6); rules and shape live here.
 
 /** The device key the apps store the opened report ids under. */
-export const SEEN_REPORTS_KEY = 'ab.portal.seen-reports';
+export const SEEN_REPORTS_KEY = academyKey('seenReports');
 /** The newest ids kept: an old device never grows without bound. */
 const SEEN_MAX = 500;
 

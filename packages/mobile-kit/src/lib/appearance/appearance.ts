@@ -1,3 +1,4 @@
+import { deviceKey } from '@ab/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Appearance } from 'react-native';
 import type { ThemePref as AppearancePref } from '@ab/catalog';
@@ -5,7 +6,7 @@ import type { ThemePref as AppearancePref } from '@ab/catalog';
 // Appearance.setColorScheme does not survive a restart, so the choice is restored on boot.
 
 export const APPEARANCE_PREFS: readonly AppearancePref[] = ['auto', 'light', 'dark'];
-export const APPEARANCE_KEY = 'appearance';
+export const APPEARANCE_KEY = deviceKey('appearance');
 
 export function toColorScheme(pref: AppearancePref): 'light' | 'dark' | 'unspecified' {
   return pref === 'auto' ? 'unspecified' : pref;
