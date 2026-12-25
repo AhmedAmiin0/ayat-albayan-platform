@@ -35,7 +35,7 @@ describe('heartbeats on the real AppModule (docs/09 «Readiness»)', () => {
   it('worker with WORK_OFF=report.paper: the old timer prints, and no lane takes papers', async () => {
     vi.stubEnv('WORK_OFF', 'report.paper');
     const probe = await bootIn('worker');
-    expect(probe.tickers).toContain('report-pdf');
+    expect(probe.beats).toContainEqual(['report-pdf', 'ReportPdfJob']);
     expect(probe.tickers).not.toContain('work');
   }, 60_000);
 
