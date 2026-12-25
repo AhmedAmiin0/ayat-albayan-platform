@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DIR, checkAll, checkNames, lintSql, removedMigrations } from './migration-check.mjs';
@@ -65,4 +68,44 @@ test('a migration added and removed inside the branch is fine', () => {
 test('the repository migrations have valid, unique, ordered names', () => {
   const files = readdirSync(fileURLToPath(new URL(`../../../${DIR}`, import.meta.url))).sort();
   assert.deepEqual(checkNames(files), []);
+});
+
+const SCRIPT = fileURLToPath(new URL('./migration-check.mjs', import.meta.url));
+
+/** A repository of its own, on `work`, a branch that left `develop` after two migrations. */
+function branchedRepo(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'migration-check-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+  const commit = () => { git('add', '-A'); git('commit', '-qm', 'step'); };
+  const add = (name) => { writeFileSync(join(dir, DIR, name), 'select 1;\n'); commit(); };
+  const remove = (name) => { rmSync(join(dir, DIR, name)); commit(); };
+  const check = () => spawnSync('node', [SCRIPT, 'develop'], { cwd: dir, encoding: 'utf8' });
+  mkdirSync(join(dir, DIR), { recursive: true });
+  git('init', '-q', '-b', 'develop');
+  git('config', 'user.name', 'Test');
+  git('config', 'user.email', 'test@example.com');
+  add('20261001000001_a.sql');
+  add('20261001000002_b.sql');
+  git('checkout', '-qb', 'work');
+  return { git, add, remove, check };
+}
+
+test('the check fails a branch that deleted a migration, and names the file', (t) => {
+  const repo = branchedRepo(t);
+  repo.remove('20261001000002_b.sql');
+  const { status, stderr } = repo.check();
+  assert.match(stderr, /^::error::20261001000002_b\.sql: deleted or renamed[^\n]*\n$/);
+  assert.equal(status, 1);
+});
+
+test('the check passes a branch that lacks a migration develop gained after it left', (t) => {
+  const repo = branchedRepo(t);
+  repo.git('checkout', '-q', 'develop');
+  repo.add('20261001000003_c.sql');
+  repo.git('checkout', '-q', 'work');
+  const { status, stdout, stderr } = repo.check();
+  assert.equal(stderr, '');
+  assert.equal(stdout, '2 migrations, 0 new, 0 problems\n');
+  assert.equal(status, 0);
 });
