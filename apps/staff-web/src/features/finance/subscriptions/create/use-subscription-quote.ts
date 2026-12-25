@@ -1,4 +1,5 @@
 import type { SubscriptionPricing } from '@ab/money';
+import type { SubscriptionQuote } from '@ab/shared';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useDebounced } from '@/features/finance/pricing';
@@ -16,13 +17,23 @@ export function usePricingBody(form: PricingForm): SubscriptionPricing | null {
   return held.form === form ? held.pricing : pricingBody(form);
 }
 
-/** Debounced; one query per student and inputs; none without a student or a length chosen. */
-export function useSubscriptionQuote(studentId: string, pricing: SubscriptionPricing | null) {
+/**
+ * What a quote asks for: the student at once, the inputs once they rest (one object per form).
+ * null without a student or while no length is chosen: nothing is priced.
+ */
+export function useQuoteBody(
+  studentId: string,
+  pricing: SubscriptionPricing | null,
+): SubscriptionQuote | null {
   const settled = useDebounced(pricing, 300);
-  const asked = pricing && settled;
+  return studentId && pricing && settled ? { studentId, pricing: settled } : null;
+}
+
+/** One query per student and inputs. */
+export function useSubscriptionQuote(studentId: string, pricing: SubscriptionPricing | null) {
+  const body = useQuoteBody(studentId, pricing);
   return useQuery({
-    queryKey: moneyKeys.quote(studentId, asked),
-    queryFn:
-      studentId && asked ? () => quoteSubscription({ studentId, pricing: asked }) : skipToken,
+    queryKey: moneyKeys.quote(studentId, body?.pricing),
+    queryFn: body ? () => quoteSubscription(body) : skipToken,
   });
 }

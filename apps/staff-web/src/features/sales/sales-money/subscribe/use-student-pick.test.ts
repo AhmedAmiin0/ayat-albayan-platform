@@ -30,6 +30,22 @@ describe('useStudentPick', () => {
     expect(result.current.form).toEqual(INITIAL_PRICING);
   });
 
+  it('has a package to price only with a student and a length', () => {
+    const open: PricingForm = { ...INITIAL_PRICING, duration: null };
+    const students = [due('s1', open), due('s2', SEED)];
+    const { result } = renderHook(() => useStudentPick({ students, renew: true }));
+    expect(result.current.chosen).toBeNull();
+    act(() => {
+      result.current.pick('s1');
+    });
+    expect(result.current.chosen).toBeNull();
+    act(() => {
+      result.current.setForm((f) => ({ ...f, duration: 60 }));
+    });
+    const pricing = { tier: 'standard', duration: 60, discount: 0 };
+    expect(result.current.chosen).toEqual({ studentId: 's1', pricing });
+  });
+
   it('keeps the edited calculator when a new subscription changes student', () => {
     const students = [student({ id: 's1' }), student({ id: 's2' })];
     const { result } = renderHook(() => useStudentPick({ students, picked: 's1', renew: false }));

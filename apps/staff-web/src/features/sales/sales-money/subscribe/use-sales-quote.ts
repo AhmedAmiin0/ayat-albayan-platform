@@ -1,7 +1,6 @@
 import type { SubscriptionPricing } from '@ab/money';
 import { skipToken, useQuery } from '@tanstack/react-query';
-import { useDebounced } from '@/features/finance/pricing';
-import { useCustomPrice } from '@/features/finance/subscriptions';
+import { useCustomPrice, useQuoteBody } from '@/features/finance/subscriptions';
 import { quoteSalesSubscription, type Bind } from '@/features/sales/sales-money/api';
 import { salesMoneyKeys } from '@/features/sales/keys';
 
@@ -15,14 +14,10 @@ interface Opts {
 
 /** POST /sales/subscriptions/quote (debounced): one query per student and inputs, shared. */
 export function useSalesQuote({ studentId, pricing, bind }: Opts) {
-  const settled = useDebounced(pricing, 300);
-  const asked = pricing && settled;
+  const body = useQuoteBody(studentId, pricing);
   return useQuery({
-    queryKey: salesMoneyKeys.quote(studentId, asked),
-    queryFn:
-      studentId && asked
-        ? () => quoteSalesSubscription({ studentId, pricing: asked, ...bind })
-        : skipToken,
+    queryKey: salesMoneyKeys.quote(studentId, body?.pricing),
+    queryFn: body ? () => quoteSalesSubscription({ ...body, ...bind }) : skipToken,
   });
 }
 

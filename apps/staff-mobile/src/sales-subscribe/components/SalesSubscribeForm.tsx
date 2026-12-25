@@ -6,22 +6,21 @@ import { useState } from 'react';
 import { useHolds, t, Button } from '@ab/mobile-kit';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { CustomAmountPill } from '@/payments';
-import { CustomPriceField, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
+import { OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
 import { PricingInputs } from '@/subscribe/PricingInputs';
 import { INITIAL_FORM, pricingOf, startDays } from '@/subscribe/subscribe-form';
 import { localDate } from '@/today';
 import { ChildPills } from './ChildPills';
 import { PayMethodPills } from './PayMethodPills';
-import { SalesPriceSection } from './SalesPriceSection';
 import { openTransferOf, salesCancelUnpaid, startFrom } from '@/sales-subscribe/lib/open-package-actions';
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
 import { checkStart, type StartDraft } from '@/sales-subscribe/lib/start-date';
 import { StartDateField } from './StartDateField';
+import { SubscribePrice } from './SubscribePrice';
 import { SalesTeacherPills, useTeacherPick } from './SalesTeacherPills';
 import { useSalesCreateSubscription, useSalesQuote } from '@/sales-subscribe/hooks/use-sales-subscribe';
 import { LinkCreated } from '@/sales-subscribe/payment-link/LinkCreated';
 import { linkErrorText } from '@/sales-subscribe/payment-link/link-text';
-import { OnlinePrice } from '@/sales-subscribe/payment-link/OnlinePrice';
 import { useLinkPay } from '@/sales-subscribe/payment-link/use-link-pay';
 import { useStripeOn } from '@/sales-subscribe/payment-link/use-stripe';
 
@@ -109,9 +108,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         discountExtra={<CustomAmountPill {...pill} />}
       />
       {canOnline ? <PayMethodPills value={method} onChange={setMethod} /> : null}
-      {pricing && online ? <OnlinePrice pay={pay} /> : null}
-      {pricing && !online ? <SalesPriceSection quote={quote} /> : null}
-      {online ? null : <CustomPriceField price={custom} />}
+      <SubscribePrice pricing={pricing} online={online} pay={pay} quote={quote} custom={custom} />
       <SalesTeacherPills hidden={studentId === ''} value={teacher.teacherId} onChange={teacher.setTeacher} />
       <StartDateField
         canSet={canSet}

@@ -22,7 +22,7 @@ export { cancelPackageWithLessons, packageCancelCheckQuery } from './cancel/pack
 export { CreateSubscriptionDialog } from './create/CreateSubscriptionDialog';
 export { useFormRequestId } from './create/use-form-request-id';
 export { OpenPackageAlert } from './create/OpenPackageAlert';
-export { usePricingBody } from './create/use-subscription-quote';
+export { usePricingBody, useQuoteBody } from './create/use-subscription-quote';
 export { CustomAmountToggle } from './custom-price/CustomAmountToggle';
 export { CustomPriceField } from './custom-price/CustomPriceField';
 export { type CustomPrice, useCustomPrice } from './custom-price/use-custom-price';

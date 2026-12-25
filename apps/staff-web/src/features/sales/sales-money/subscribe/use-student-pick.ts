@@ -1,6 +1,10 @@
 import type { SalesFamilyStudent } from '@ab/shared';
 import { useState } from 'react';
-import { INITIAL_PRICING, type PricingForm } from '@/features/finance/subscriptions';
+import {
+  INITIAL_PRICING,
+  type PricingForm,
+  usePricingBody,
+} from '@/features/finance/subscriptions';
 import type { StudentPickInput } from './SalesSubscribeStep.types';
 
 const onlyId = (choices: readonly SalesFamilyStudent[]): string =>
@@ -17,5 +21,9 @@ export function useStudentPick({ students, picked, renew }: StudentPickInput) {
     setStudentId(id);
     setForm((f) => (renew ? seedOf(id) : f));
   };
-  return { choices, studentId, form, setForm, pick };
+  // One object per form: the quotes' debounce settles on it.
+  const pricing = usePricingBody(form);
+  /** The package to price and save; null until there is a student and a length. */
+  const chosen = studentId && pricing ? { studentId, pricing } : null;
+  return { choices, studentId, form, setForm, pick, pricing, chosen };
 }
