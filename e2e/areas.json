@@ -734,6 +734,7 @@
     "teaching/lesson-answers/teacher-scope.sql.spec.ts",
     "finance/month-edges/already-started.sql.spec.ts",
     "finance/month-edges/commission-plan.sql.spec.ts",
+    "finance/month-edges/course-start.lessons.sql.spec.ts",
     "finance/month-edges/course-start.sql.spec.ts",
     "finance/month-edges/statement-parts.sql.spec.ts",
     "finance/month-edges/statement-year.sql.spec.ts",

@@ -23,6 +23,14 @@ const correction = (tx: Tx, by: string, c: { month: string; amount: number; curr
     (assistant_id, kind, amount, currency, reason, effective_month)
     values (${by}, 'manual', ${c.amount}, ${c.currency}, 'تصحيح', ${c.month})`;
 
+/** Another assistant with money of January: none of it is the first one's. */
+async function someoneElse(tx: Tx) {
+  const by = await assistantIn(tx, CAIRO, PERCENT);
+  const student = await child(tx, { by });
+  await paidAt(tx, { student, price: 7000, at: '2026-01-15T09:00:00Z' });
+  await correction(tx, by, { month: JANUARY, amount: 900, currency: 'SAR' });
+}
+
 const corrections = async (tx: Tx, by: string) =>
   one(
     await tx<{ n: number }[]>`select count(*)::int as n from public.assistant_adjustments
@@ -42,6 +50,7 @@ test.describe('what the draft of a month takes', () => {
       await paid(100, '2026-01-15T09:00:00Z');
       await paid(200, '2026-02-15T09:00:00Z');
       await paid(400, '2026-03-15T09:00:00Z');
+      await someoneElse(tx);
       const february = await generate(tx, by, FEBRUARY);
       expect(february.totals).toEqual({ SAR: { ...NONE, commissions: 30, total: 30 } });
       const march = await generate(tx, by, MARCH);
@@ -68,6 +77,7 @@ test.describe('what the draft of a month takes', () => {
       await correction(tx, by, { month: JANUARY, amount: 5, currency: 'SAR' });
       await correction(tx, by, { month: FEBRUARY, amount: -7.5, currency: 'EGP' });
       await correction(tx, by, { month: MARCH, amount: 11, currency: 'SAR' });
+      await someoneElse(tx);
       const { statement_id: id, totals } = await generate(tx, by, FEBRUARY);
       const taken = {
         EGP: { ...NONE, adjustments: -7.5, total: -7.5 },
@@ -97,6 +107,7 @@ test.describe('what the draft of a month takes', () => {
   test('refused: a statement that is not there, or no longer a draft', async () => {
     await rolledBack(async (tx) => {
       const by = await assistantIn(tx, RIYADH, PERCENT);
+      await correction(tx, by, { month: FEBRUARY, amount: 5, currency: 'SAR' });
       const { statement_id: id } = await generate(tx, by, FEBRUARY);
       expect(await code(tx, () => build(tx, randomUUID()))).toBe('statement_not_found');
       await tx`select public.approve_assistant_statement(${id}, null)`;

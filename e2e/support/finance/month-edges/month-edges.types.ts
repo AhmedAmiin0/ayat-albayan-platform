@@ -22,3 +22,10 @@ export interface Family {
   by?: string;
   broughtAt?: string;
 }
+
+export interface PaidPackage {
+  student: string;
+  price: number;
+  at: string;
+  currency?: string;
+}

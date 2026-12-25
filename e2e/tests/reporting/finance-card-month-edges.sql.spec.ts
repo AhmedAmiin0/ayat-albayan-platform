@@ -13,12 +13,16 @@ const monthOf = (month: number): string => `2003-${String(month).padStart(2, '0'
 const lastOf = (month: number): string =>
   new Date(Date.UTC(2003, month, 0)).toISOString().slice(0, 10);
 
-async function yearOf(tx: Tx, kind: string): Promise<Record<string, [number, number]>> {
+type MonthRow = [month: string, currency: string, amount: number, n: number];
+
+async function yearOf(tx: Tx, kind: string): Promise<MonthRow[]> {
   const from = await clock(tx, '2003-01-01 00:00', RIYADH);
   const to = await clock(tx, '2004-01-01 00:00', RIYADH);
   const rows = await cardRows(tx, { from, to, month: '2003-01-01' });
-  const own = rows.filter((row) => row.kind === kind);
-  return Object.fromEntries(own.map(({ month, amount, n }) => [month, [amount, n]]));
+  return rows
+    .filter((row) => row.kind === kind)
+    .map(({ month, currency, amount, n }): MonthRow => [month, currency, amount, n])
+    .sort(([a], [b]) => a.localeCompare(b));
 }
 
 test.describe('the finance card at the edges of the months', () => {
@@ -29,6 +33,8 @@ test.describe('the finance card at the edges of the months', () => {
   test('a payment belongs to its month in Riyadh', async () => {
     await rolledBack(async (tx) => {
       const student = await child(tx);
+      for (const outside of ['2002-12-31 23:59:59.999', '2004-01-01 00:00'])
+        await paidAt(tx, { student, price: 5000, at: await clock(tx, outside, RIYADH) });
       for (const month of MONTHS) {
         const first = await clock(tx, `${monthOf(month)}-01 00:00`, RIYADH);
         const last = await clock(tx, `${lastOf(month)} 23:59:59.999`, RIYADH);
@@ -36,7 +42,7 @@ test.describe('the finance card at the edges of the months', () => {
         await paidAt(tx, { student, price: 100 * month, at: last });
       }
       expect(await yearOf(tx, 'payment')).toEqual(
-        Object.fromEntries(MONTHS.map((month) => [monthOf(month), [110 * month, 2]])),
+        MONTHS.map((month) => [monthOf(month), 'SAR', 110 * month, 2]),
       );
     });
   });
@@ -55,7 +61,7 @@ test.describe('the finance card at the edges of the months', () => {
           await held(`${lastOf(month)} 23:00`, month % 2 === 0 ? 60 : 45);
         }
         expect(await yearOf(tx, 'cost')).toEqual(
-          Object.fromEntries(MONTHS.map((m) => [monthOf(m), [m % 2 === 0 ? 140 : 120, 2]])),
+          MONTHS.map((m) => [monthOf(m), 'EGP', m % 2 === 0 ? 140 : 120, 2]),
         );
       });
     });

@@ -52,6 +52,17 @@ test.describe('what a package earns the assistant', () => {
     });
   });
 
+  test('a percent of a package in dollars is in dollars, to the cent', async () => {
+    await rolledBack(async (tx) => {
+      const assistant = await assistantIn(tx, RIYADH, PERCENT);
+      const own = { student: await child(tx), price: 80.55, at: IN_NOVEMBER, currency: 'USD' };
+      const sub = await paidAt(tx, own);
+      expect(await planOf(tx, { assistant, sub })).toMatchObject([
+        { base: 80.55, baseCurrency: 'USD', amount: 8.06, currency: 'USD' },
+      ]);
+    });
+  });
+
   test('nothing: not paid in full, free, already started, no terms, no such package', async () => {
     await rolledBack(async (tx) => {
       const assistant = await assistantIn(tx, RIYADH, PERCENT);
@@ -84,21 +95,25 @@ test.describe('what a package earns the assistant', () => {
         expect(await rows('2026-02-01 02:59:59.999')).toBe(1);
       });
     });
+  }
 
-    test(`a payment of the day the student was brought counts, in ${tz}`, async () => {
+  for (const { tz, brought } of [
+    { tz: RIYADH, brought: '2026-03-01 00:30' },
+    { tz: CAIRO, brought: '2026-03-01 23:30' },
+  ])
+    test(`a payment of the whole day of ${brought} counts, in ${tz}`, async () => {
       await rolledBack(async (tx) => {
         const assistant = await assistantIn(tx, tz, PERCENT);
         const student = await child(tx);
-        const brought = await clock(tx, '2026-03-01 15:00', tz);
+        const at = await clock(tx, brought, tz);
         const rows = async (local: string) => {
           const sub = await paidAt(tx, { student, price: 200, at: await clock(tx, local, tz) });
-          return (await planOf(tx, { assistant, sub, brought })).length;
+          return (await planOf(tx, { assistant, sub, brought: at })).length;
         };
         expect(await rows('2026-02-28 23:59:59.999')).toBe(0);
         expect(await rows('2026-03-01 00:00')).toBe(1);
       });
     });
-  }
 
   test('one instant is the last day in Cairo and the first in Riyadh', async () => {
     await rolledBack(async (tx) => {

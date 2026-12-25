@@ -1,6 +1,6 @@
 import type { Tx } from '../../core/rls';
 import { assistant, one, pay, student, subscription } from '../../sales/assistant';
-import type { Family, PlanInput, PlanRow } from './month-edges.types';
+import type { Family, PaidPackage, PlanInput, PlanRow } from './month-edges.types';
 
 // Rows and instants at the edges of a day or a month, for the functions that decide by a local
 // calendar. Dates are fixed, never counted from today, so each case sits on the same edge forever.
@@ -38,9 +38,9 @@ export function child(tx: Tx, { by, broughtAt = LONG_AGO }: Family = {}): Promis
 /** A package of `price`, paid in full at `at`. */
 export async function paidAt(
   tx: Tx,
-  { student: owner, price, at }: { student: string; price: number; at: string },
+  { student: owner, price, at, currency = 'SAR' }: PaidPackage,
 ): Promise<string> {
-  const sub = await subscription(tx, owner, { price });
+  const sub = await subscription(tx, owner, { price, currency });
   await pay(tx, sub, { amount: price, at });
   return sub;
 }
