@@ -5,7 +5,10 @@ import { sqlSettingsReaders } from './sql-readers';
 // Vite's raw import (vitest): the shared lib has no Node typings, so the migrations are read this way.
 declare global {
   interface ImportMeta {
-    glob<T>(pattern: string | string[], options: { query: '?raw'; import: 'default'; eager: true }): Record<string, T>;
+    glob<T>(
+      pattern: string | string[],
+      options: { query: '?raw'; import: 'default'; eager: true },
+    ): Record<string, T>;
   }
 }
 
@@ -22,7 +25,11 @@ const readers = sqlSettingsReaders(MIGRATIONS);
  */
 const DOC_READERS = {
   'public.prune_activity_log': ['activity_retention_days'],
-  'public.lesson_counts_for_pay': ['payout_count_late', 'payout_count_no_show', 'payout_count_trials'],
+  'public.lesson_counts_for_pay': [
+    'payout_count_late',
+    'payout_count_no_show',
+    'payout_count_trials',
+  ],
   'public.v_student_list': ['renewal_alert_remaining'],
   'public.set_assistant_terms': ['academy_timezone'],
   'public.google_sync_on': ['google_sync_enabled'],
@@ -32,6 +39,9 @@ const DOC_READERS = {
   'public.renewal_commission_enabled': ['renewal_commission_enabled'],
   'public.renewal_commission_off_since': ['renewal_commission_enabled'],
   'public.can_read_channel': ['family_chat_enabled'],
+  'public.crm_automations_on': ['crm_automations_enabled'],
+  'public.crm_api_on': ['crm_api_enabled'],
+  'public.crm_automation_facts': ['academy_timezone'],
 };
 
 describe('every key a SQL reader names is seeded (docs/26 §2b)', () => {
