@@ -14,7 +14,11 @@ export function StaffPage(props: StaffPageProps) {
   return (
     <>
       <PageHead>
-        <div ref={v.title} tabIndex={-1} className="min-w-0 max-w-full shrink-0">
+        <div
+          ref={v.title}
+          tabIndex={-1}
+          className="-mx-1 min-w-0 max-w-full shrink-0 px-1 -outline-offset-2"
+        >
           <Cartouche>{t.hr.parts.module.name}</Cartouche>
         </div>
         <StaffActions titleRef={v.title} onOpen={props.onOpen} />
