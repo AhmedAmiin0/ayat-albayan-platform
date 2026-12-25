@@ -3,12 +3,12 @@ import { t } from '@ab/mobile-kit';
 import { AttachmentRow } from './AttachmentRow';
 import type { Attachment } from './attachments';
 
-const pdf = (name?: string): Attachment => ({
-  kind: 'file',
+const pdf = (name?: string) => ({
+  kind: 'file' as const,
   receipt: {
     uri: `file:///cache/${name ?? 'copy'}`,
     name,
-    mime: 'application/pdf',
+    mime: 'application/pdf' as const,
     bytes: new ArrayBuffer(0),
     size: 10,
   },
@@ -17,6 +17,7 @@ const text = {
   attachmentN: t.payments.attachmentN,
   attachmentRemove: t.payments.attachmentRemove,
 };
+const nth = (n: number) => text.attachmentN.replace('{n}', String(n));
 const row = (item: Attachment, n = 1) => (
   <AttachmentRow key={n} item={item} n={n} text={text} onRemove={jest.fn()} />
 );
@@ -43,5 +44,31 @@ test('a name keeps its own direction: in the Arabic app an English one sits at t
 test('a file that came without a name leaves no empty line', async () => {
   await render(row({ kind: 'chat', messageId: 'w1', path: 'a/b.jpg' }));
   const said = screen.getAllByText(/^/u).map((line) => String(line.props.children));
-  expect(said).toEqual([text.attachmentN.replace('{n}', '1'), text.attachmentRemove]);
+  expect(said).toEqual([nth(1), text.attachmentRemove]);
+});
+
+/** What a screen reader stops on, in order: spoken names and plain lines outside them. */
+const stops = () =>
+  screen
+    .getAllByText(/^/u)
+    .map((line) => String(line.props.children))
+    .filter((line) => !/^PDF$/u.test(line));
+
+test('a file is said once: its tile stays silent beside the number and the name', async () => {
+  await render(row(pdf('تحويل محرم.pdf')));
+  expect(stops()).toEqual([nth(1), 'تحويل محرم.pdf', text.attachmentRemove]);
+  expect(screen.queryByRole('image')).toBeNull();
+  expect(screen.queryByLabelText(/تحويل محرم/u)).toBeNull();
+});
+
+test('a photo is not said twice under its number', async () => {
+  const photo: Attachment = { kind: 'file', receipt: { ...pdf('a').receipt, mime: 'image/jpeg' } };
+  await render(row(photo));
+  expect(screen.getByText(nth(1))).toBeTruthy();
+  expect(screen.queryByLabelText(nth(1))).toBeNull();
+});
+
+test('a PDF without a name is still said to be one', async () => {
+  await render(row(pdf()));
+  expect(screen.getByLabelText(t.payments.mobile.pdfPicked.replace('{name}', nth(1)))).toBeTruthy();
 });

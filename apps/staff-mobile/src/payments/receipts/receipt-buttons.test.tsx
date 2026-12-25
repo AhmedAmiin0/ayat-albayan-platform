@@ -30,7 +30,8 @@ test('a PDF among the bank attachments is a named tile, never a picture', async 
   const text = { attachmentN: 'مرفق {n}', attachmentRemove: 'x' };
   const item: Attachment = { kind: 'file', receipt: slip };
   await render(<AttachmentRow item={item} n={1} text={text} onRemove={jest.fn()} />);
-  expect(screen.getByLabelText(m.pdfPicked.replace('{name}', 'slip.pdf'))).toBeTruthy();
+  const tile = m.pdfPicked.replace('{name}', 'slip.pdf');
+  expect(screen.getByLabelText(tile, { includeHiddenElements: true })).toBeTruthy();
   expect(screen.queryByTestId('receipt-picture')).toBeNull();
 });
 
