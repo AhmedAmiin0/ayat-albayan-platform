@@ -11150,7 +11150,9 @@
   "backgroundJobs": {
     "staleTitle": "A background job has stopped",
     "staleReason": "The background job «{name}» has not succeeded for {minutes} minutes; it normally runs every {every} minutes. Last error: {error}. Check the worker container's logs (ayat-worker).",
-    "noError": "none"
+    "noError": "none",
+    "givenUpTitle": "Some background work was not finished",
+    "givenUpReason": "Some background work failed after several tries and will not be tried again. Kind: {kind}. Ask your technical contact to look into it."
   },
   "maintenance": {
     "planned": {
