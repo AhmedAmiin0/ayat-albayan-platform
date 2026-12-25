@@ -29,6 +29,13 @@ function useMutedByStaff(micOn: boolean, connected: boolean) {
   return { byStaff, mutingSelf: () => setSelfOff(true), clear: () => setByStaff(false) };
 }
 
+/** Turned on only once the phone allows it, asked like the microphone: one question at a time. */
+async function turnCam(on: boolean, ports: Pick<ControlsInput, 'client' | 'access' | 'press'>) {
+  if (on && !(await ports.access.camAllowed())) return;
+  ports.press({ cam: on });
+  await ports.client.setCamera(on);
+}
+
 /**
  * Joining never forces an output; `reset` per join since each join starts on the front camera
  * and with no one's mute on it.
@@ -64,10 +71,7 @@ export function useRoomControls({ client, platform, snap, access, press }: Contr
     openMicSettings: mic.openSettings,
     closeMicNotice: mic.clear,
     toggleMic: snap.micOn ? turnMicOff : turnMicOn,
-    toggleCam: () => {
-      press({ cam: !snap.camOn });
-      void client.setCamera(!snap.camOn);
-    },
+    toggleCam: () => void turnCam(!snap.camOn, { client, access, press }),
     switchCamera: async () => setFront(await client.switchCamera()),
     nextOutput: async () => setOutput(await audio.next(output)),
     recheckMic: mic.recheck,

@@ -44,9 +44,11 @@ export function useWish({ devices, direct, remember }: WishInput): Wish {
     ready: kept !== undefined,
     straight: direct || (remember && (confirmed || Boolean(kept))),
     press: (part) => setPressed((was) => ({ ...(was ?? wanted), ...part })),
-    confirm: () => {
+    confirm: (camShown) => {
+      const choice = { mic: wanted.mic, cam: camShown };
       setConfirmed(true);
-      void devices.save(wanted);
+      setPressed(choice);
+      void devices.save(choice);
     },
   };
 }

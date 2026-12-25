@@ -60,9 +60,10 @@ test('during a try its one button is busy and says so', async () => {
   expect(screen.queryByRole('button', { name: t.common.retry })).toBeNull();
 });
 
-test('the cross closes it, on a 44 pt target', async () => {
+test('the cross closes it, on a 44 pt target at the top of a card that scrolls', async () => {
   const onClose = jest.fn();
   await draw({}, jest.fn(), onClose);
+  expect(screen.getByTestId('mic-notice-close')).toHaveStyle({ alignSelf: 'flex-start' });
   expect(screen.getByRole('button', { name: t.common.close })).toHaveStyle({
     width: 44,
     height: 44,

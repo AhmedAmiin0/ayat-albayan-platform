@@ -101,3 +101,14 @@ test('a reason is reported once a visit, also after closing the notice and after
   expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();
   expect(p.reportMicOff.mock.calls).toEqual([['blocked']]);
 });
+
+test('back on by the notice: said once, as its button is gone; a plain press says nothing', async () => {
+  await joinedWith('failed');
+  await press(t.common.retry);
+  expect(said(R.mic.on)).toBe(0);
+  await act(async () => turned('done'));
+  expect(said(R.mic.on)).toBe(1);
+  await press(R.controls.mute);
+  await act(async () => turned('done'));
+  expect(said(R.mic.on)).toBe(1);
+});

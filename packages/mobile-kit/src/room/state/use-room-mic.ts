@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Linking, Platform } from 'react-native';
+import { AccessibilityInfo, Linking, Platform } from 'react-native';
+import { t } from '../../lib/i18n/i18n';
 import { problemAfter, problemOf } from '../model/mic';
 import type { CamMic, MediaAnswer, MicOff, MicOffWhy, MicProblem } from '../model/mic';
 import { closedBy } from '../model/room-phase';
@@ -26,6 +27,9 @@ const corrected =
   (next: MicOffWhy | null) =>
   (was: Off): Off =>
     was && next && { ...was, problem: next };
+
+/** The notice goes with its button, so a screen reader is told that it worked. */
+const sayOn = () => AccessibilityInfo.announceForAccessibility(t.mobileRoom.mic.on);
 
 const REFUSED: readonly MicOffWhy[] = ['denied', 'blocked'];
 
@@ -56,28 +60,28 @@ export function useRoomMic({ client, micOn, askMic, report }: RoomMicInput) {
   // Gone to the settings from the notice: the one way it comes on without a press in the room.
   const trip = useRef(false);
   const reportOnce = useReportOnce(report);
-  const settle: Heard = (next) => {
-    setOff(answered(next));
-    reportOnce(next);
-  };
-  const correct: Heard = (next) => {
-    setOff(corrected(next));
-    reportOnce(next);
-  };
+  const hears =
+    (turnTo: typeof answered): Heard =>
+    (next) => {
+      setOff(turnTo(next));
+      reportOnce(next);
+    };
   const closed = () => closedBy(client.snapshot().status) !== undefined;
   const attempt = async (heard: Heard) => {
     const refused = problemOf(await askMic());
     // The room may close while the phone's question is up: never a microphone behind it.
     if (closed()) return;
     const next = refused ?? problemAfter(await client.setMic(true));
-    if (!closed()) heard(next);
+    if (closed()) return;
+    heard(next);
+    if (off && !next) sayOn();
   };
   return {
     off: off && !micOn ? { ...off, trying } : null,
-    settle,
+    settle: hears(answered),
     turnOn: () => {
       setTrying(true);
-      return attempt(settle).finally(() => setTrying(false));
+      return attempt(hears(answered)).finally(() => setTrying(false));
     },
     openSettings: () => {
       trip.current = true;
@@ -96,7 +100,7 @@ export function useRoomMic({ client, micOn, askMic, report }: RoomMicInput) {
       const back = trip.current;
       trip.current = false;
       if (trying || !allowedSince(off, mic)) return;
-      if (back) void attempt(correct);
+      if (back) void attempt(hears(corrected));
       else setOff(corrected('off'));
     },
   };

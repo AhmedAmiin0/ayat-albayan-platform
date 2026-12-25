@@ -20,6 +20,8 @@ interface JoinInput {
   onJoinedAs?: ((role: JoinRole | null) => void) | undefined;
   /** Before connecting: the controls start over (the front camera). */
   onJoining: () => void;
+  /** The camera was allowed while connecting, so it comes on after all. */
+  onLateCamera: () => void;
   /** Connected: the controls read the output LiveKit chose, and why the microphone is off. */
   onJoined: (micOff: MicProblem | null) => void;
 }
@@ -45,10 +47,16 @@ export function useRoomJoin(input: JoinInput) {
   const { client, platform, target, dispatch, fetchJoin, allowed } = input;
   const [joined, setJoined] = useState<JoinedAs | null>(null);
   const [joinedAt, setJoinedAt] = useState<number | null>(null);
-  /** Allowed while the room connected: on now, as it was wanted at the press. */
+  /**
+   * Allowed while the room connected: on now, as it was wanted at the press. Both start at once:
+   * after a wait the room may be over, or the person may have turned one off again.
+   */
   const catchUp = async (before: MediaWish, wanted: MediaWish) => {
     const late = mediaWish(allowed(), wanted);
-    if (late.cam && !before.cam) await client.setCamera(true);
+    if (late.cam && !before.cam) {
+      input.onLateCamera();
+      void client.setCamera(true);
+    }
     return late.mic && !before.mic ? client.setMic(true) : null;
   };
   /** The room closed during that late try, which is no microphone problem. */

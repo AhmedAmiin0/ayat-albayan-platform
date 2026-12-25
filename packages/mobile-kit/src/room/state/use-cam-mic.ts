@@ -39,5 +39,7 @@ export function useCamMic(
     seen: (now) => keep(keptAnswer(latest.current, now)),
     ask: () => oneAtATime(askBoth),
     askMic: async () => (await oneAtATime(askOne)).mic,
+    camAllowed: async () =>
+      latest.current.cam === 'granted' || (await oneAtATime(askBoth)).cam === 'granted',
   };
 }

@@ -64,3 +64,11 @@ test('one’s own microphone off: a card in its own ground, clear of the reconne
   expect(within(card).getByText(t.mobileRoom.mic.failed)).toHaveStyle({ color: color.ink });
   expect(screen.getByTestId('room-mic')).toHaveStyle({ padding: space[2] });
 });
+
+test('the card shrinks and scrolls with large text, so the controls stay on the screen', async () => {
+  await draw({}, { micOff: { problem: 'blocked', trying: false, said: 1 } });
+  const card = screen.getByTestId('mic-notice-scroll');
+  expect(card).toHaveStyle({ flexGrow: 0, flexShrink: 1, maxHeight: '50%' });
+  expect(within(card).getByTestId('room-mic-blocked')).toBeTruthy();
+  expect(within(card).queryByRole('button', { name: t.mobileRoom.controls.leave })).toBeNull();
+});

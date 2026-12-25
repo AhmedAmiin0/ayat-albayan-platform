@@ -66,6 +66,7 @@ export function useRoomSession(input: RoomSessionInput) {
     allowed: access.now,
     onJoinedAs: input.onJoinedAs,
     onJoining: controls.reset,
+    onLateCamera: () => wish.press({ cam: true }),
     onJoined: (micOff) => void controls.joined(micOff),
   });
   const join = () => room.join(wish.wanted);
@@ -84,7 +85,7 @@ export function useRoomSession(input: RoomSessionInput) {
     joinedAt: room.joinedAt,
     ...answers({ access, dispatch }),
     join: () => {
-      wish.confirm();
+      wish.confirm(preview.on.cam);
       return join();
     },
     leave: room.leave,

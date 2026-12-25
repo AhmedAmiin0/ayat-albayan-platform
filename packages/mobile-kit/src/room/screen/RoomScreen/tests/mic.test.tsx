@@ -58,7 +58,7 @@ test('allowed in the settings during the lesson: the mic comes on by itself', as
   expect(screen.queryByTestId('room-mic-blocked')).toBeNull();
 });
 
-test('both allowed in the settings: a rejoin after a drop has the camera as well', async () => {
+test('both allowed in the settings: a rejoin has the microphone, the camera waits', async () => {
   p = fakePlatform(NO, { mic: 'blocked', cam: 'blocked' });
   await allow(p);
   await join(p, false);
@@ -68,7 +68,7 @@ test('both allowed in the settings: a rejoin after a drop has the camera as well
   await act(async () => p.client.push({ status: 'dropped' }));
   await press(t.classroom.rejoin);
   await press(R.preview.join);
-  expect(p.client.connect).toHaveBeenLastCalledWith(CREDS, { mic: true, cam: true });
+  expect(p.client.connect).toHaveBeenLastCalledWith(CREDS, { mic: true, cam: false });
 });
 
 test('allowed but it does not start: said, reported, and a new try clears it', async () => {

@@ -1786,6 +1786,7 @@
       "failed": "The microphone could not start, so no one can hear you. Check the internet connection, then try again.",
       "off": "Your microphone is off, so no one can hear you.",
       "turnOn": "Turn on the microphone",
+      "on": "Your microphone is on.",
       "trying": "Turning on the microphone…",
       "allow": "Allow"
     },

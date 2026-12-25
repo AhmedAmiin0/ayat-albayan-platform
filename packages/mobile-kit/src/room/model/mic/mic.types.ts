@@ -25,4 +25,6 @@ export interface CamMic {
   seen: (now: CamMicAnswer) => CamMicAnswer;
   ask: () => Promise<CamMicAnswer>;
   askMic: () => Promise<MediaAnswer>;
+  /** Asks only when the camera is not allowed yet. */
+  camAllowed: () => Promise<boolean>;
 }

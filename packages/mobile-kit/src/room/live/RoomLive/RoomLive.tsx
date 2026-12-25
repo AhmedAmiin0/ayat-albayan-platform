@@ -1,11 +1,11 @@
 import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
-import { space, type, useTheme } from '../../../theme';
+import { type, useTheme } from '../../../theme';
 import { ShareAskBanner } from '../../screen-share';
 import { VideoStage } from '../../video';
 import { RoomControls } from '../RoomControls';
-import { MicNotice } from './MicNotice';
+import { MicCard } from './MicCard';
 import { RingDock } from './RingDock';
 import type { RoomLiveProps } from './RoomLive.types';
 import { RoomStage } from './RoomStage';
@@ -36,16 +36,7 @@ export function RoomLive(props: RoomLiveProps) {
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
-      {controls.micOff ? (
-        <View testID="room-mic" style={{ padding: space[2] }}>
-          <MicNotice
-            off={controls.micOff}
-            onFix={controls.turnMicOn}
-            onSettings={controls.openMicSettings}
-            onClose={controls.closeMicNotice}
-          />
-        </View>
-      ) : null}
+      <MicCard controls={controls} />
       <ShareAskBanner grants={screen.grants} />
       {video?.open ? <VideoStage room={video} /> : null}
       <RoomStage {...props} />

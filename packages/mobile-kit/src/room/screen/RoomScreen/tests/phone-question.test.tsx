@@ -46,6 +46,12 @@ test('the camera allowed while the room connects: it comes on, the microphone is
   await act(async () => connectedWith('done'));
   expect(p.client.setCamera.mock.calls).toEqual([[true]]);
   expect(p.client.setMic).not.toHaveBeenCalled();
+  await connected(p, true);
+  await act(async () => p.client.push({ status: 'dropped' }));
+  await press(t.classroom.rejoin);
+  expect(
+    await screen.findByRole('button', { name: R.controls.camera, selected: true }),
+  ).toBeTruthy();
 });
 
 test('allowed while connecting, but the room closed meanwhile: no microphone, no report', async () => {
@@ -103,4 +109,15 @@ test('allowed while connecting, but it does not start: the notice says that', as
   await connected(p, false);
   expect(screen.getByText(R.mic.failed)).toBeTruthy();
   expect(p.reportMicOff.mock.calls).toEqual([['failed']]);
+});
+
+test('both allowed while connecting come on at once: nothing opens later behind a mute', async () => {
+  await waiting(NO);
+  await press(R.permission.allowBoth);
+  await press(R.preview.join);
+  await act(async () => answerBoth(ALL));
+  p.client.setCamera.mockImplementation(() => new Promise(() => undefined));
+  await act(async () => connectedWith('done'));
+  expect(p.client.setCamera.mock.calls).toEqual([[true]]);
+  expect(p.client.setMic.mock.calls).toEqual([[true]]);
 });

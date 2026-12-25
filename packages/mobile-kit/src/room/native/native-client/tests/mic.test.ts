@@ -1,5 +1,6 @@
 import { createNativeClient } from '../native-client';
 import { fakeLivekit } from '../../fake-livekit';
+import type { RoomClient } from '../../../model/room-types';
 import type { LiveKitNative } from '../../livekit-native';
 
 const JOIN = { url: 'wss://lk', token: 't', role: 'teacher', chat: true } as const;
@@ -49,4 +50,28 @@ test('turning it off is done', async () => {
   const { client } = setup();
   await client.setMic(true);
   await expect(client.setMic(false)).resolves.toBe('done');
+});
+
+test.each([
+  ['the screen is gone', (c: RoomClient) => c.close()],
+  ['one left', (c: RoomClient) => c.disconnect()],
+])('%s: no microphone or camera opens any more', async (_, end) => {
+  const { client, local } = setup();
+  await client.connect(JOIN, { mic: false, cam: false });
+  end(client);
+  await expect(client.setMic(true)).resolves.toBe('failed');
+  await client.setCamera(true);
+  expect(local.setMicrophoneEnabled).not.toHaveBeenCalled();
+  expect(local.setCameraEnabled).not.toHaveBeenCalled();
+});
+
+test('dropped: nothing opens either, until a new join', async () => {
+  const { client, local, emit } = setup();
+  await client.connect(JOIN, { mic: false, cam: false });
+  emit('Disconnected');
+  await expect(client.setMic(true)).resolves.toBe('failed');
+  expect(local.setMicrophoneEnabled).not.toHaveBeenCalled();
+  client.disconnect();
+  await client.connect(JOIN, { mic: false, cam: false });
+  await expect(client.setMic(true)).resolves.toBe('done');
 });

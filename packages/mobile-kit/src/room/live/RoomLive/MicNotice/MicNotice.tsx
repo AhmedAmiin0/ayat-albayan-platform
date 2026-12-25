@@ -35,9 +35,11 @@ export function MicNotice(props: MicNoticeProps) {
         >
           {message}
         </AppText>
-        <IconButton label={t.common.close} onPress={props.onClose}>
-          <CloseIcon color={color.ink} />
-        </IconButton>
+        <View testID="mic-notice-close" style={{ alignSelf: 'flex-start' }}>
+          <IconButton label={t.common.close} onPress={props.onClose}>
+            <CloseIcon color={color.ink} />
+          </IconButton>
+        </View>
       </View>
       <Button label={label} variant="secondary" busy={props.off.trying} onPress={fix} />
     </View>
