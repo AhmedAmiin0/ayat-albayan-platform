@@ -1,19 +1,12 @@
-import {
-  canGrantShare,
-  JOIN_ROLES,
-  lessonRoomName,
-  meetingRoomName,
-  type JoinRole,
-} from '@ab/schedule';
-import { ForbiddenException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { canGrantShare, lessonRoomName, meetingRoomName } from '@ab/schedule';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { notFound } from '@/common/http/errors';
+import { forbidden, notFound } from '@/common/http/errors';
 import { RoomControlRegistry } from '@/modules/teaching/classroom/engines';
 import { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { meetingRoleOf, roleOfIdentity } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.token';
-import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
 import { LessonRoleService } from '@/modules/teaching/classroom/join/lesson-role.service';
-import { ModerationRepo } from './moderation.repo';
+import { joinRoleOf, ModerationRepo } from './moderation.repo';
 
 interface ShareGrantInput {
   user: AuthUser;
@@ -21,14 +14,6 @@ interface ShareGrantInput {
   id: string;
   identity: string;
   allow: boolean;
-}
-
-const cannotGrant = (): HttpException =>
-  new HttpException({ code: 'cannot_grant_share', message: 'cannot_grant_share' }, HttpStatus.FORBIDDEN);
-const asJoinRole = (role: string): JoinRole | null => JOIN_ROLES.find((r) => r === role) ?? null;
-
-function assertConfigured(rooms: RoomControlRegistry): void {
-  if (!rooms.configured) throw notConfigured();
 }
 
 /** The right lives on the LiveKit participant, or on the seat on Agora, and ends with it. */
@@ -42,13 +27,13 @@ export class ShareGrantService {
 
   /** 204; 400 body, 404 participant_not_found, 403 cannot_grant_share, 503, 502. */
   async lesson(input: ShareGrantInput): Promise<void> {
-    assertConfigured(this.rooms);
+    this.rooms.assertConfigured();
     const { allow } = input;
     const { lesson, role } = await this.roles.resolve(input.user, input.id);
     const target = await this.moderation.participant(lesson.id, input.identity);
     if (!target) throw notFound('participant_not_found');
-    const its = asJoinRole(target.role);
-    if (!its || !canGrantShare(role, its)) throw cannotGrant();
+    const its = joinRoleOf(target);
+    if (!its || !canGrantShare(role, its)) throw forbidden('cannot_grant_share');
     const room = lessonRoomName(lesson.id);
     const { identity } = target;
     await (await this.rooms.of(room)).setScreenShare({ room, identity, role: its, allow });
@@ -65,7 +50,7 @@ export class MeetingShareGrantService {
 
   /** 204; 400, 404 meeting_not_found / participant_not_found, 403, 503, 502. */
   async meeting(input: ShareGrantInput): Promise<void> {
-    assertConfigured(this.rooms);
+    this.rooms.assertConfigured();
     const { allow } = input;
     const meeting = await this.meetings.byId(input.id);
     if (!meeting) throw notFound('meeting_not_found');
@@ -73,7 +58,7 @@ export class MeetingShareGrantService {
     if (!role) throw new ForbiddenException();
     const target = roleOfIdentity(input.identity);
     if (!target) throw notFound('participant_not_found');
-    if (!canGrantShare(role, target)) throw cannotGrant();
+    if (!canGrantShare(role, target)) throw forbidden('cannot_grant_share');
     const room = meetingRoomName(meeting.id);
     const { identity } = input;
     await (await this.rooms.of(room)).setScreenShare({ room, identity, role: target, allow });

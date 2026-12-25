@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
 import { type RoomServer, RoomServerPins } from '@/modules/teaching/classroom/livekit/servers';
 import { AgoraRoomControl } from './room-control.agora.adapter';
 import { LivekitRoomControl } from './room-control.livekit.adapter';
@@ -20,6 +21,11 @@ export class RoomControlRegistry {
   /** The classroom is set up. LiveKit decides: any room may have to move to it (docs/81 §1). */
   get configured(): boolean {
     return this.livekit.configured;
+  }
+
+  /** 503 classroom_not_configured. */
+  assertConfigured(): void {
+    if (!this.configured) throw notConfigured();
   }
 
   async of(room: string): Promise<RoomControl> {

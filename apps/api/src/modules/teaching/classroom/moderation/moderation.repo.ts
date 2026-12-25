@@ -1,5 +1,5 @@
 import type { Tables, TablesInsert } from '@ab/db';
-import { meetingModeOf, type TeacherMeetingMode } from '@ab/schedule';
+import { JOIN_ROLES, meetingModeOf, type JoinRole, type TeacherMeetingMode } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { DB, type Db } from '@/common/db/db.module';
@@ -24,6 +24,10 @@ export function principalOf(row: Pick<ParticipantRow, 'user_id' | 'join_link_id'
   if (row.join_link_id) return { joinLinkId: row.join_link_id };
   return row.user_id ? { userId: row.user_id } : null;
 }
+
+/** The role a participant joined with; null for one the room no longer knows. */
+export const joinRoleOf = ({ role }: Pick<ParticipantRow, 'role'>): JoinRole | null =>
+  JOIN_ROLES.find((r) => r === role) ?? null;
 
 interface BlockInput {
   lessonId: string;

@@ -1,14 +1,11 @@
-import { canRemove, JOIN_ROLES, lessonRoomName, type JoinRole } from '@ab/schedule';
+import { canRemove, lessonRoomName } from '@ab/schedule';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { RoomControlRegistry } from '@/modules/teaching/classroom/engines';
-import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
 import { LessonRoleService } from '@/modules/teaching/classroom/join/lesson-role.service';
-import { ModerationRepo, principalOf, type ParticipantRow } from './moderation.repo';
+import { joinRoleOf, ModerationRepo, principalOf, type ParticipantRow } from './moderation.repo';
 import { RoomPersonRepo } from './room-person.repo';
-
-const asJoinRole = (role: string): JoinRole | null => JOIN_ROLES.find((r) => r === role) ?? null;
 
 interface BlockInput {
   lessonId: string;
@@ -34,11 +31,11 @@ export class KickService {
 
   /** 404 participant_not_found, 403 cannot_remove, 503 classroom_not_configured, 502 refused. */
   async remove(input: KickInput): Promise<void> {
-    if (!this.rooms.configured) throw notConfigured();
+    this.rooms.assertConfigured();
     const { lesson, role } = await this.roles.resolve(input.user, input.lessonId);
     const target = await this.moderation.participant(lesson.id, input.identity);
     if (!target) throw notFound('participant_not_found');
-    const targetRole = asJoinRole(target.role);
+    const targetRole = joinRoleOf(target);
     if (!targetRole || !canRemove(role, targetRole)) {
       throw new HttpException({ code: 'cannot_remove', message: 'cannot_remove' }, HttpStatus.FORBIDDEN);
     }

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RoomServer } from '@/modules/teaching/classroom/livekit/servers';
 import { RoomControlRegistry } from '@/modules/teaching/classroom/engines/room-control.registry';
 import { controlFake } from '@/modules/teaching/classroom/engines/room-control.fakes';
+import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
 
 const registry = (stored: RoomServer, on = { livekit: true, agora: true }) => {
   const livekit = controlFake({ configured: on.livekit });
@@ -36,5 +37,11 @@ describe('RoomControlRegistry', () => {
   it('is configured by LiveKit alone: any room may have to move to it', () => {
     expect(registry('local', { livekit: true, agora: false }).rooms.configured).toBe(true);
     expect(registry('agora', { livekit: false, agora: true }).rooms.configured).toBe(false);
+  });
+
+  it('assertConfigured: 503 classroom_not_configured until it is', () => {
+    const { rooms } = registry('local', { livekit: false, agora: true });
+    expect(() => rooms.assertConfigured()).toThrow(notConfigured());
+    expect(() => registry('local').rooms.assertConfigured()).not.toThrow();
   });
 });
