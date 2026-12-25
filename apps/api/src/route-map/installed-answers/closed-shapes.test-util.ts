@@ -1,9 +1,10 @@
 import { z } from 'zod';
-import type { RouteContract } from '@/route-map/route-map.types';
+import type { Shape } from './installed-answers.types';
 
-/** The parts of a JSON Schema node that say which keys an object takes. */
-const nodeSchema = z.object({
-  type: z.unknown().optional(),
+/** The parts of a JSON Schema node that say which keys an object takes, and which it needs. */
+export const nodeSchema = z.object({
+  type: z.union([z.string(), z.array(z.string())]).optional(),
+  required: z.array(z.string()).default([]),
   propertyNames: z.object({ enum: z.array(z.string()).optional() }).optional(),
   get properties() {
     return z.record(z.string(), nodeSchema).optional();
@@ -27,28 +28,23 @@ const nodeSchema = z.object({
 });
 type Node = z.infer<typeof nodeSchema>;
 
-interface Shape {
-  path: string;
-  keys: string[];
-  closed: boolean;
+/** A value without a type (`unknown`, a custom check) may be null too. */
+function takesNull({ type, anyOf, oneOf }: Node): boolean {
+  const shapes = [...anyOf, ...oneOf];
+  return shapes.length > 0 ? shapes.some(takesNull) : [type ?? 'null'].flat().includes('null');
 }
 
-/** Route → place in the answer → keys. */
-const placesSchema = z.record(z.string(), z.record(z.string(), z.array(z.string())));
-
-export const installedAnswersSchema = z.object({
-  /** The keys an installed copy of the schema takes at each place that refuses any other. */
-  answers: placesSchema,
-  /** The newer keys a route sends only on `with=`. */
-  asked: placesSchema,
-});
-type InstalledAnswers = z.infer<typeof installedAnswersSchema>;
+/** The value under a key: an object's own, or the one that all keys of a map share. */
+const valueAt = ({ properties, additionalProperties }: Node, key: string): Node =>
+  properties?.[key] ?? nodeSchema.safeParse(additionalProperties).data ?? nodeSchema.parse({});
 
 function shapesAt(node: Node, path: string): Shape[] {
   const fixed = node.propertyNames?.enum;
-  const keys = fixed ?? Object.keys(node.properties ?? {});
+  const keys = (fixed ?? Object.keys(node.properties ?? {})).toSorted();
   const closed = fixed !== undefined || node.additionalProperties === false;
-  return keys.length > 0 ? [{ path, keys: keys.toSorted(), closed }] : [];
+  const optional = keys.filter((key) => !node.required.includes(key));
+  const nullable = keys.filter((key) => takesNull(valueAt(node, key)));
+  return keys.length > 0 ? [{ path, keys, optional, nullable, closed }] : [];
 }
 
 /** The shapes of a union, `null` left out; numbered when there are two or more. */
@@ -77,7 +73,7 @@ const shapesOf = (node: Node, path = ''): Shape[] => [
 ];
 
 /** An answer that is a word (`empty`, a file) has no shapes. */
-function answerShapes(answer: unknown): Shape[] {
+export function answerShapes(answer: unknown): Shape[] {
   const node = nodeSchema.safeParse(answer);
   return node.success ? shapesOf(node.data) : [];
 }
@@ -89,35 +85,3 @@ export const closedShapes = (answer: unknown): Record<string, string[]> =>
       .filter((shape) => shape.closed)
       .map((shape) => [shape.path, shape.keys]),
   );
-
-const takesWith = (contract: RouteContract): boolean =>
-  nodeSchema.safeParse(contract.query).data?.properties?.with !== undefined;
-
-interface PlaceKeys {
-  /** `METHOD path .place`. */
-  at: string;
-  frozen: string[];
-  asked: string[];
-  now: string[];
-}
-
-const changesAt = ({ at, frozen, asked, now }: PlaceKeys): string[] => [
-  ...now.filter((key) => ![...frozen, ...asked].includes(key)).map((key) => `${at}.${key}`),
-  ...frozen.filter((key) => !now.includes(key)).map((key) => `${at}.${key} is gone`),
-];
-
-/** Each key an installed app would refuse the whole answer over: one it knows not, or misses. */
-export function changedKeys(
-  { answers, asked }: InstalledAnswers,
-  contracts: Record<string, RouteContract>,
-): string[] {
-  return Object.entries(answers).flatMap(([route, places]) => {
-    const contract = contracts[route] ?? {};
-    const shapes = answerShapes(contract.response);
-    const listed = takesWith(contract) ? asked[route] : undefined;
-    return Object.entries(places).flatMap(([path, frozen]) => {
-      const now = shapes.find((shape) => shape.path === path)?.keys ?? [];
-      return changesAt({ at: `${route} ${path}`, frozen, asked: listed?.[path] ?? [], now });
-    });
-  });
-}

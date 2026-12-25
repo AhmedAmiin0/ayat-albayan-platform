@@ -716,5 +716,249 @@
       ]
     }
   },
+  "optional": {
+    "GET /crm/contact-views": {
+      ".items[].filters": ["channel", "field", "owner", "q", "stage", "tag", "value", "view"]
+    },
+    "GET /lessons/:id/page-marks": {
+      ".marks[]": ["half", "letter_text", "verse", "word_text"]
+    },
+    "GET /lessons/:id/report-form": {
+      ".entries[].report.content.wordMarks[]": ["text"],
+      ".entries[].report.content.pageLines[]": ["highlight"]
+    },
+    "GET /public/report-pages/:publicId": {
+      ".report.content.wordMarks[]": ["text"],
+      ".report.content.pageLines[]": ["highlight"]
+    },
+    "GET /public/teacher-report/:token": {
+      ".entries[].report.content.wordMarks[]": ["text"],
+      ".entries[].report.content.pageLines[]": ["highlight"]
+    },
+    "GET /report-pages/:publicId": {
+      ".report.content.wordMarks[]": ["text"],
+      ".report.content.pageLines[]": ["highlight"]
+    },
+    "GET /report-pages/by-report/:id": {
+      ".report.content.wordMarks[]": ["text"],
+      ".report.content.pageLines[]": ["highlight"]
+    },
+    "GET /reports/:id": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "GET /sales/students/:id/attendance": {
+      ".items[]": ["move_reason", "moved_from", "moved_to", "report"]
+    },
+    "GET /settings": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "GET /students/:id/attendance": {
+      ".items[]": ["move_reason", "moved_from", "moved_to", "report"]
+    },
+    "GET /teachers/me/students/:id": {
+      ".upcoming[]": ["move_reason", "moved_from", "moved_to", "report"]
+    },
+    "GET /teachers/me/students/:id/attendance": {
+      ".items[]": ["move_reason", "moved_from", "moved_to", "report"]
+    },
+    "PATCH /crm/contact-views/:id": {
+      ".filters": ["channel", "field", "owner", "q", "stage", "tag", "value", "view"]
+    },
+    "PATCH /settings": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "POST /crm/contact-views": {
+      ".filters": ["channel", "field", "owner", "q", "stage", "tag", "value", "view"]
+    },
+    "POST /public/teacher-report/:token/reports/:id/submit": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "POST /public/teacher-report/:token/reports/:id/v2/submit": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "POST /reports/:id/pdf/retry": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "POST /reports/:id/submit": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "POST /reports/:id/v2/submit": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "PUT /messages/gate/auto": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "PUT /messages/gate/cutover": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "PUT /messages/gate/sending": {
+      ".recording_consent_notice": ["ar", "en"],
+      ".academy_contact": ["email", "site"]
+    },
+    "PUT /public/teacher-report/:token/reports/:id/draft": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "PUT /public/teacher-report/:token/reports/:id/v2/draft": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "PUT /reports/:id/draft": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    },
+    "PUT /reports/:id/v2/draft": {
+      ".content.wordMarks[]": ["text"],
+      ".content.pageLines[]": ["highlight"]
+    }
+  },
+  "nullable": {
+    "GET /lessons/:id/book-pages": {
+      ".pages[].marks[]#1": ["note"]
+    },
+    "GET /lessons/:id/page-marks": {
+      ".marks[]": ["letter_text", "note"]
+    },
+    "GET /lessons/:id/report-form": {
+      ".entries[].report.content.verseMarks[]": ["letter", "note"],
+      ".entries[].memory.last": ["new", "recited", "revision"]
+    },
+    "GET /portal/students/:id/channel/lesson-window": {
+      "": ["next"]
+    },
+    "GET /portal/students/:id/channel/running-lesson": {
+      "": ["running"]
+    },
+    "GET /public/report-pages/:publicId": {
+      ".report.content.verseMarks[]": ["letter", "note"]
+    },
+    "GET /public/teacher-report/:token": {
+      ".entries[].report.content.verseMarks[]": ["letter", "note"],
+      ".entries[].memory.last": ["new", "recited", "revision"]
+    },
+    "GET /report-pages/:publicId": {
+      ".report.content.verseMarks[]": ["letter", "note"]
+    },
+    "GET /report-pages/by-report/:id": {
+      ".report.content.verseMarks[]": ["letter", "note"]
+    },
+    "GET /reports/:id": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "GET /sales/registration-check": {
+      ".matches[]": ["teacher_name"]
+    },
+    "GET /sales/students/:id/attendance": {
+      ".items[]": [
+        "attendance",
+        "cancel_reason",
+        "kind",
+        "move_reason",
+        "moved_from",
+        "moved_to",
+        "report",
+        "report_id",
+        "teacher_name"
+      ],
+      ".items[].report": ["edit_until", "sent_at", "submitted_at"]
+    },
+    "GET /students/:id/attendance": {
+      ".items[]": [
+        "attendance",
+        "cancel_reason",
+        "kind",
+        "move_reason",
+        "moved_from",
+        "moved_to",
+        "report",
+        "report_id",
+        "teacher_name"
+      ],
+      ".items[].report": ["edit_until", "sent_at", "submitted_at"]
+    },
+    "GET /students/:id/reports": {
+      ".series[].rubrics": [
+        "commitment",
+        "engagement",
+        "memorization",
+        "recitation",
+        "revision",
+        "tajweed"
+      ]
+    },
+    "GET /teachers/me/channels/:id/lesson-window": {
+      "": ["next"]
+    },
+    "GET /teachers/me/channels/:id/running-lesson": {
+      "": ["running"]
+    },
+    "GET /teachers/me/students/:id": {
+      "": ["course"],
+      ".course": ["ended_at", "projected_end_at", "stopped_at"],
+      ".upcoming[]": [
+        "attendance",
+        "cancel_reason",
+        "kind",
+        "move_reason",
+        "moved_from",
+        "moved_to",
+        "report",
+        "report_id",
+        "teacher_name"
+      ],
+      ".upcoming[].report": ["edit_until", "sent_at", "submitted_at"]
+    },
+    "GET /teachers/me/students/:id/attendance": {
+      ".items[]": [
+        "attendance",
+        "cancel_reason",
+        "kind",
+        "move_reason",
+        "moved_from",
+        "moved_to",
+        "report",
+        "report_id",
+        "teacher_name"
+      ],
+      ".items[].report": ["edit_until", "sent_at", "submitted_at"]
+    },
+    "POST /public/teacher-report/:token/reports/:id/submit": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "POST /public/teacher-report/:token/reports/:id/v2/submit": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "POST /reports/:id/pdf/retry": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "POST /reports/:id/submit": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "POST /reports/:id/v2/submit": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "PUT /public/teacher-report/:token/reports/:id/draft": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "PUT /public/teacher-report/:token/reports/:id/v2/draft": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "PUT /reports/:id/draft": {
+      ".content.verseMarks[]": ["letter", "note"]
+    },
+    "PUT /reports/:id/v2/draft": {
+      ".content.verseMarks[]": ["letter", "note"]
+    }
+  },
   "asked": {}
 }

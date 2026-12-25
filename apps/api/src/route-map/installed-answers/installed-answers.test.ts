@@ -4,13 +4,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { contractMap } from '@/route-map/contracts.test-util';
 import type { RouteContract } from '@/route-map/route-map.types';
-import { changedKeys, closedShapes, installedAnswersSchema } from './closed-shapes.test-util';
+import { changedKeys, installedAnswersSchema } from './changed-keys.test-util';
+import { closedShapes } from './closed-shapes.test-util';
 
 const list = z.enum(['held', 'late']);
 const answer = (schema: z.ZodType): unknown => z.toJSONSchema(schema, { io: 'input' });
-const route = (response: z.ZodType, query?: z.ZodType): Record<string, RouteContract> => ({
-  'GET /x': { response: answer(response), ...(query ? { query: answer(query) } : {}) },
-});
 
 describe('closedShapes', () => {
   it('names each strict object and each map with fixed keys, by its place', () => {
@@ -39,46 +37,19 @@ describe('closedShapes', () => {
   });
 });
 
-describe('changedKeys', () => {
-  const installed = { answers: { 'GET /x': { '.items[]': ['id'] } }, asked: {} };
-  const rows = (shape: z.ZodRawShape) => z.object({ items: z.array(z.object(shape)) });
-  const grown = rows({ id: z.string(), phone: z.string().optional() });
-
-  it('names a new key with its route and place', () => {
-    expect(changedKeys(installed, route(grown))).toEqual(['GET /x .items[].phone']);
-  });
-
-  it('names a new key of a map with fixed keys', () => {
-    const totals = { answers: { 'GET /x': { '.totals': ['held'] } }, asked: {} };
-    const map = z.object({ totals: z.record(list, z.int()) });
-    expect(changedKeys(totals, route(map))).toEqual(['GET /x .totals.late']);
-  });
-
-  it('names a key that is gone, with its place or its whole route too', () => {
-    const gone = ['GET /x .items[].id is gone'];
-    expect(changedKeys(installed, route(rows({})))).toEqual(gone);
-    expect(changedKeys(installed, route(z.object({ extra: z.string() })))).toEqual(gone);
-    expect(changedKeys(installed, {})).toEqual(gone);
-  });
-
-  it('lets a key behind `with=` pass only when it is listed as asked', () => {
-    const query = z.object({ with: z.array(z.enum(['phone'])).optional() });
-    const listed = { ...installed, asked: { 'GET /x': { '.items[]': ['phone'] } } };
-    expect(changedKeys(installed, route(grown, query))).toEqual(['GET /x .items[].phone']);
-    expect(changedKeys(listed, route(grown, query))).toEqual([]);
-  });
-
-  it('still names a listed key when the route has no `with`', () => {
-    const listed = { ...installed, asked: { 'GET /x': { '.items[]': ['phone'] } } };
-    expect(changedKeys(listed, route(grown))).toEqual(['GET /x .items[].phone']);
-  });
-});
-
-// `answers` in installed-answers.json is the closed shapes of the apps already on phones and in
-// open tabs: they refuse the whole answer over one key too many or too few. It is never made again
-// from newer code; a route leaves it only when no running app holds the strict copy any more. A
-// new key goes out only on `with=` and stands in `asked`, once a test shows the plain call leaves
-// it out.
+// installed-answers.json holds the closed answer shapes of the apps already on phones and in open
+// tabs. They refuse the whole answer over one key too many or too few, over a missing key that is
+// not in `optional` and over a null in a key that is not in `nullable`. The file is never made
+// again from newer code; a route leaves it only when no running app holds the strict copy any
+// more. A new key goes out only on `with=` and stands in `asked`, once a test shows the plain call
+// leaves it out.
+//
+// An installed copy also refuses what this check cannot see: a new value of a closed list, another
+// type or a wider limit, a null inside a list, and a key that turns missing or null in an object
+// that was open in that copy. Three such keys may be null on purpose:
+// - `renewal.duration` of GET /sales/money/family, for a last package of a length that is not
+//   sold; the database allows no such length today.
+// - `role` of a presence answer and `kind` of a bell row, for a value the api itself does not know.
 describe('the answers installed apps read strictly', () => {
   const file = readFileSync(join(__dirname, 'installed-answers.json'), 'utf8');
   const installed = installedAnswersSchema.parse(JSON.parse(file));
@@ -87,7 +58,7 @@ describe('the answers installed apps read strictly', () => {
     contracts = await contractMap();
   }, 60_000);
 
-  it('an app in use refuses a new key: a route sends it only when asked with=', () => {
+  it('no route sends a new key unasked, or drops, leaves out or nulls one the apps need', () => {
     expect(Object.keys(installed.answers)).toHaveLength(67);
     expect(changedKeys(installed, contracts)).toEqual([]);
   });
