@@ -66,7 +66,8 @@ describe('booking_confirmation at the writes', () => {
     const payload = { actor: 'a1', messages: [msg] };
     const events = new LessonEvents();
     const notices = new CourseChangeNotices(fakeFamilyMove().move, events, {} as TeacherAlert);
-    const told = { moved: [], added: [], actorId: 'a1', studentIds: [], teacherChanged: false };
+    const nobody = { moved: [], added: [], studentIds: [] };
+    const told = { ...nobody, actorId: 'a1', teacherId: 't1', teacherChanged: false };
     const writer = new CourseChangeWriter(db, events, fakePolicy(rules), notices);
     await writer.apply({ payload, subscriptionId: 's1', told });
     expect(rpcArg(calls, 'change_course')).toEqual({ p: { ...payload, messages } });

@@ -8,6 +8,7 @@ import {
 import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { conflict, notFound } from '@/common/http/errors';
+import { SameHourLesson } from '@/modules/teaching/lesson-links';
 import {
   assertNotMoved,
   FamilyRequestService,
@@ -27,10 +28,16 @@ export interface ActionCall {
   lessonId: string;
 }
 
-/** The login's own student and that student's lesson, as ahead() checked them. */
+/** The login's own student and that student's lesson. */
 interface OwnLesson {
   student: PortalStudent;
   row: PortalLessonRow;
+}
+
+/** Still ahead and open, and the student's alone. */
+function assertAhead(row: PortalLessonRow): void {
+  if (!isFamilyActionable(row, new Date())) throw conflict('lesson_started');
+  if (isGroupLesson(row)) throw conflict('group_lesson');
 }
 
 /** The lesson services the family's buttons reuse (one injectable keeps the constructor small). */
@@ -40,6 +47,7 @@ export class PortalActionDeps {
     @Inject(LessonStatusService) readonly status: LessonStatusService,
     @Inject(LessonCancelService) readonly cancels: LessonCancelService,
     @Inject(FamilyRequestService) readonly requests: FamilyRequestService,
+    @Inject(SameHourLesson) readonly sameHour: SameHourLesson,
   ) {}
 }
 
@@ -52,15 +60,20 @@ export class PortalLessonActions {
     @Inject(PortalActionDeps) private readonly deps: PortalActionDeps,
   ) {}
 
-  /** `expectedStartsAt`: the time the push asked about (docs/76 §5). */
+  /**
+   * `expectedStartsAt`: the time the push asked about (docs/76 §5). A push sent before a stand-in
+   * was set names the lesson from before: the yes is for the one at the same hour (docs/81 §5.7).
+   */
   async confirm(
     call: ActionCall,
     body: { expectedStartsAt?: string } = {},
   ): Promise<PortalActionResult> {
-    const { row } = await this.ahead(call);
+    const asked = await this.own(call);
+    const row = await this.atSameHour(call, asked.row);
+    assertAhead(row);
     assertNotMoved(row.starts_at, body.expectedStartsAt);
-    await this.deps.status.confirm({ lessonId: call.lessonId, actor: call.user, anyLesson: true });
-    return this.result(call);
+    await this.deps.status.confirm({ lessonId: row.id, actor: call.user, anyLesson: true });
+    return this.result({ ...call, lessonId: row.id });
   }
 
   async cancel(call: ActionCall, body: PortalCancel): Promise<PortalActionResult> {
@@ -84,11 +97,24 @@ export class PortalLessonActions {
 
   /** The login's own student's lesson, still ahead and open, the student's alone. */
   async ahead(call: ActionCall): Promise<OwnLesson> {
+    const own = await this.own(call);
+    assertAhead(own.row);
+    return own;
+  }
+
+  private async own(call: ActionCall): Promise<OwnLesson> {
     const student = await this.scopes.student(call.user, call.studentId);
-    const row = await this.row(call);
-    if (!isFamilyActionable(row, new Date())) throw conflict('lesson_started');
-    if (isGroupLesson(row)) throw conflict('group_lesson');
-    return { student, row };
+    return { student, row: await this.row(call) };
+  }
+
+  /** The lesson that took this one's place at the same hour, if the student is on it. */
+  private async atSameHour(
+    { studentId }: ActionCall,
+    row: PortalLessonRow,
+  ): Promise<PortalLessonRow> {
+    const next = await this.deps.sameHour.after(row);
+    const moved = next && (await this.lessons.one({ studentId, lessonId: next }));
+    return moved || row;
   }
 
   private async row(call: ActionCall): Promise<PortalLessonRow> {

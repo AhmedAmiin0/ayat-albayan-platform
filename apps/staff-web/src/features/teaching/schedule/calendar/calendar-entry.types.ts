@@ -1,9 +1,10 @@
-import type { LessonStatus } from '@ab/catalog';
+import type { LessonView } from '@ab/schedule';
 
 /** What a calendar entry reads from any lesson: the admin's, the month's, sales' or hers. */
-export interface EntryLesson {
-  starts_at: string;
-  status: LessonStatus;
+export interface EntryLesson extends Pick<
+  LessonView,
+  'starts_at' | 'status' | 'given_to_stand_in'
+> {
   students: readonly { name: string }[];
 }
 

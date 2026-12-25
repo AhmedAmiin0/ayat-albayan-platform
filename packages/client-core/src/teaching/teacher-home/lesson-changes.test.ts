@@ -33,6 +33,11 @@ describe('lessonChange', () => {
     expect(lessonChange(old, { lessons: [old], now: NOW })?.to).toBeNull();
   });
 
+  it('a lesson somebody else holds at the same hour did not move: the bell told it already', () => {
+    const given = lesson({ id: 'a', status: 'rescheduled', given_to_stand_in: true });
+    expect(lessonChange(given, { lessons: [given], now: NOW })).toBeNull();
+  });
+
   it('a lesson moved in names the old start and the old reason', () => {
     const old = lesson({ id: 'a', starts_at: '2026-11-13T13:00:00Z', status: 'rescheduled', cancel_reason: 'سفر' });
     const neu = lesson({ id: 'b', rescheduled_from_id: 'a' });

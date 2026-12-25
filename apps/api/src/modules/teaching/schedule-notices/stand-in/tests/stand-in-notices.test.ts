@@ -84,6 +84,13 @@ describe('StandInNotices: «as usual»', () => {
     const subject = (pushes: readonly PushTarget[]) => pushes[0]?.subject;
     expect(subject(first.pushes)).not.toBe(subject(second.pushes));
   });
+
+  it('is told again when the same leave asked once more: the lesson moved or the leave grew', async () => {
+    const [first, again] = ['2026-10-30T09:00:00Z', '2026-10-30T10:00:00Z'];
+    const subject = async (at: string) => (await told(kept('O1', at))).pushes[0]?.subject;
+    expect(await subject(first)).toBe(await subject(first));
+    expect(await subject(first)).not.toBe(await subject(again));
+  });
 });
 
 describe('a stand-in on the lock screen', () => {

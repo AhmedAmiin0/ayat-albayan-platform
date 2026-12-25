@@ -78,7 +78,7 @@ describe('confirm by reply (R-SCH-03)', () => {
 
   it('a payload lesson that is not theirs (or no longer exists) is neither confirmed nor linked', async () => {
     const s = asGuardian();
-    s.queries.guardianLesson.mockResolvedValue(false);
+    s.queries.guardianLesson.mockResolvedValue(null);
     await s.inbound.handle(
       event({ type: 'button', body: 'تمام، هنحضر', replyKey: `confirm:${OTHER_LESSON}` }),
     );

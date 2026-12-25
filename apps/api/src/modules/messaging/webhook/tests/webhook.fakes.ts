@@ -1,4 +1,5 @@
 // Test fakes for the webhook services (not shipped behaviour).
+import type { LessonStatus } from '@ab/catalog';
 import type { TablesInsert } from '@ab/db';
 import { isUnsupportedMessage } from '@ab/shared';
 import { vi } from 'vitest';
@@ -6,6 +7,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import type { PushService } from '@/common/push/push.service';
 import { lead } from '@/modules/sales/leads/leads.fakes';
 import type { LeadsService } from '@/modules/sales/leads/leads.service';
+import type { SameHourLesson } from '@/modules/teaching/lesson-links';
 import type { RatingStore } from '@/modules/teaching/lesson-rating/rating.store';
 import type { LessonStatusService } from '@/modules/teaching/lessons/status/lesson-status.service';
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
@@ -22,6 +24,8 @@ export const LESSON_ID = '00000000-0000-4000-8000-0000000000a1';
 export const GUARDIAN_ID = '00000000-0000-4000-8000-0000000000b1';
 export const NEW_LEAD_ID = '00000000-0000-4000-8000-0000000000c1';
 export const AT = new Date('2026-10-03T13:00:00Z');
+
+interface AskedLesson { id: string; status: LessonStatus }
 
 export const nobody = (): Contact => ({ guardian: null, teacher: null, lead: null });
 
@@ -95,7 +99,10 @@ export function fakeQueries() {
     outboundByWaId: vi.fn().mockResolvedValue(null),
     numberIdFor: vi.fn().mockResolvedValue(null as string | null),
     moveStatus: vi.fn().mockResolvedValue(true),
-    guardianLesson: vi.fn().mockResolvedValue(true),
+    /** Any lesson is theirs, and still open. */
+    guardianLesson: vi.fn(async (ask: { lessonId: string }): Promise<AskedLesson | null> => {
+      return { id: ask.lessonId, status: 'scheduled' };
+    }),
     recentLessonOutbound: vi.fn().mockResolvedValue(null),
     replyWindowMs: vi.fn().mockResolvedValue(48 * 3_600_000),
     updateLead: vi.fn().mockResolvedValue(undefined),
@@ -114,6 +121,7 @@ export function fakeDeps() {
     },
     audit: { record: vi.fn().mockResolvedValue(undefined) },
     ratings: { record: vi.fn().mockResolvedValue(1) },
+    sameHour: { after: vi.fn(async (): Promise<string | null> => null) },
   };
 }
 type Deps = ReturnType<typeof fakeDeps>;
@@ -126,6 +134,7 @@ export function services(d: Deps = fakeDeps()) {
     queries,
     d.lessons as unknown as LessonStatusService,
     d.audit as unknown as AuditService,
+    d.sameHour as unknown as SameHourLesson,
   );
   const store = new InboundStore(
     queries,

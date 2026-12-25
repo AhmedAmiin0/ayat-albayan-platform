@@ -1,10 +1,10 @@
-import type { LessonStatus } from '@ab/catalog';
+import type { ShownStatus } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import type { LessonStatusText } from '@/core/ui/feedback/lesson-status';
 import type { RowWord } from './CompactLessonRow.types';
 
 interface WordsInput {
-  status: LessonStatus;
+  status: ShownStatus;
   running: boolean;
   hideStatus: boolean;
   text: Pick<LessonStatusText, 'word' | 'label' | 'look'>;

@@ -47,7 +47,9 @@ describe('reasonShown (docs/47 cancellation reasons)', () => {
 
 describe('moveOf (docs/47 move lines)', () => {
   const from = (teacher_id: string) => ({
-    moved_from: { starts_at: '2026-10-05T15:00:00+00:00', cancel_reason: 'سفر', teacher_id },
+    moved_from: {
+      starts_at: '2026-10-05T15:00:00+00:00', cancel_reason: 'سفر', teacher_id, stand_in_for: null,
+    },
     rescheduled_from_id: 'old',
   });
 
@@ -57,7 +59,10 @@ describe('moveOf (docs/47 move lines)', () => {
 
   it('the old row: where it went and its own reason', () => {
     const old = lessonRow('old', AT, {
-      status: 'rescheduled', cancel_reason: 'سفر', moved_to: [{ starts_at: '2026-11-03 15:00:00+00' }],
+      status: 'rescheduled', cancel_reason: 'سفر',
+      moved_to: [
+        { starts_at: '2026-11-03 15:00:00+00', teacher_id: TEACHER_ROW, stand_in_for: null },
+      ],
     });
     expect(moveOf(old)).toEqual({
       moved_from: null, moved_to: '2026-11-03T15:00:00.000Z', move_reason: 'سفر',

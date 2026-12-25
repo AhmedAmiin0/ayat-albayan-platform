@@ -85,15 +85,16 @@ ids only (`staff_papers_live`); `staff_papers_ending`, one read for the reminder
 `…110` (`staff_keys`): the keys for the system admin role. The settings rows come from the settings
 seeder and need no migration.
 
-`…130` to `…134` (part «leave and its lessons»): `lessons.stand_in_for`, the trigger that carries it
+`…130` to `…135` (part «leave and its lessons»): `lessons.stand_in_for`, the trigger that carries it
 on when a lesson moves again, and the event of a new stand-in (`stand_in`); `apply_lesson_changes`
 with `stand_in_for` and `keep_confirmed` per new lesson, the second only at the same start and when
 this call closes the confirmed row (`stand_in_apply`); `leaves_with_open_lessons`,
-`taught_teachers` and `keep_lesson_in_leave` («كالمعتاد», a line of `audit_log`, `kept_in_leave`)
-(`leaves_with_open_lessons`); `teacher_student_ids` and a stricter list for `teacher_thread_phones`
-(§5.10), as today while the part is off (`stand_in_scope`); `lessons_undecided_in_leave` for the
-outcome job and the decisions, `lesson_at_same_hour` for a link or a «yes» sent before the change
-(`stand_in_open`).
+`taught_teachers` and `keep_lesson_in_leave` («كالمعتاد», a line of `audit_log`, `kept_in_leave`,
+with the start and the days it was given for) (`leaves_with_open_lessons`); `teacher_student_ids`
+and a stricter list for `teacher_thread_phones` (§5.10), as today while the part is off
+(`stand_in_scope`); `lessons_undecided_in_leave` for the outcome job and the decisions,
+`lesson_at_same_hour` for a link or a «yes» sent before the change (`stand_in_open`); no client
+grant on `teacher_time_off`, because the API reads and writes it (`days_off_through_api`).
 
 ## Wave 1 routes
 

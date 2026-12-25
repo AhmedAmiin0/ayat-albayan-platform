@@ -3,6 +3,7 @@ import { COURSE_PAUSE_REASON } from '@ab/shared';
 import { AUTO_NO_SHOW_REASON } from '@ab/schedule';
 import { zonedPartsIn } from '@ab/time';
 import { z } from 'zod';
+import { givenToStandIn, isHandOver } from '@/modules/teaching/lessons';
 import type { AttendanceLessonRow } from './student-attendance.rows';
 
 /** Whose reading of a row: staff (attendanceKind) or the teacher (auto-held = unmarked). */
@@ -15,6 +16,7 @@ type NoteLesson = Pick<
   | 'starts_at'
   | 'rule'
   | 'teacher_id'
+  | 'stand_in_for'
   | 'moved_from'
   | 'moved_to'
   | 'time_edit_was'
@@ -88,13 +90,24 @@ interface MoveLines {
   moved_from: string | null;
   moved_to: string | null;
   move_reason: string | null;
+  given_to_stand_in?: true;
 }
+
+/** It has another teacher's lesson at the same hour: it replaced nothing (docs/81-hr.md §5.7). */
+export const tookOver = (l: NoteLesson): boolean =>
+  l.moved_from !== null && isHandOver(l.moved_from, l);
+
+/** Where it was before a move or a time edit. */
+const startBefore = (l: NoteLesson): string | null =>
+  l.moved_from && !tookOver(l) ? iso(l.moved_from.starts_at) : wasStart(l.time_edit_was);
 
 /** The row's move lines: where it went, what it replaced, and why (ISO instants). */
 export function moveOf(l: NoteLesson): MoveLines {
+  if (givenToStandIn(l))
+    return { moved_from: null, moved_to: null, move_reason: null, given_to_stand_in: true };
   const to = l.moved_to[0]?.starts_at;
   return {
-    moved_from: l.moved_from ? iso(l.moved_from.starts_at) : wasStart(l.time_edit_was),
+    moved_from: startBefore(l),
     moved_to: to === undefined ? null : iso(to),
     move_reason: moveReason(l),
   };

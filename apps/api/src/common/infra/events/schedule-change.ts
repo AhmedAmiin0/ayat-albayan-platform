@@ -22,6 +22,8 @@ interface Kept {
   kind: 'lesson_kept';
   lessonId: string;
   timeOffId: string;
+  /** One leave may ask twice about a lesson; each answer is news of its own. */
+  answeredAt: string;
 }
 interface Pause {
   pauseId: string;

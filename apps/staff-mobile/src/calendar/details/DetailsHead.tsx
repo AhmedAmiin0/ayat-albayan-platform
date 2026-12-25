@@ -1,4 +1,4 @@
-import { teacherConfirmed } from '@ab/client-core';
+import { shownStatus, teacherConfirmed } from '@ab/client-core';
 import { isRunningLesson } from '@ab/shared';
 import { View } from 'react-native';
 import { t, StatusChip, useNow } from '@ab/mobile-kit';
@@ -11,7 +11,7 @@ export function DetailsHead({ lesson }: { lesson: DetailsLesson }) {
   const now = useNow();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-      <LessonStatusChip status={lesson.status} full />
+      <LessonStatusChip status={shownStatus(lesson)} full />
       {isRunningLesson(lesson, now) ? (
         <StatusChip tone="ok" glyph="fill" label={t.lessons.sheet.live} />
       ) : null}

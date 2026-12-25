@@ -1,4 +1,3 @@
-import type { LessonStatus } from '@ab/catalog';
 import { meetingModeOf, OPEN_LESSON_STATUSES, usesPlatform } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
@@ -8,12 +7,13 @@ import { readPage, toPage } from '@/common/db/page';
 import type { PageQuery } from '@/common/http/http';
 import { maybe, pgError, rows } from '@/common/db/errors';
 import type { Contact } from './status/confirmation-messages';
+import type { LostLesson } from '@/modules/teaching/schedule-notices';
 import { LESSON_SELECT, type LessonRow } from './store/lesson-row';
 import { LessonsSettings } from './lessons.settings';
 import type { Page } from '@ab/core';
 
 export type LessonWindow = { from: Date; to: Date; teacherId?: string };
-type OpenLesson = { id: string; status: LessonStatus; starts_at: string };
+type OpenLesson = LostLesson & Pick<LessonRow, 'status'>;
 /** `${lesson_id}:${student_id}` → lesson number (v_lesson_sequence). */
 export type SeqMap = ReadonlyMap<string, number>;
 
@@ -118,7 +118,7 @@ export class LessonsRepo {
     return readAll((from, to) =>
       this.db
         .from('lessons')
-        .select('id, status, starts_at')
+        .select('id, status, starts_at, teacher_id, stand_in_for')
         .eq('rule_id', ruleId)
         .in('status', [...OPEN_LESSON_STATUSES])
         .gte('starts_at', cutoff.toISOString())

@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { View } from 'react-native';
 import { AgendaLessonRow } from '@/calendar';
@@ -65,7 +66,7 @@ export function TeacherLessonRow(p: TeacherLessonRowProps) {
           {word ? (
             <StatusChip tone={word.tone} glyph={word.glyph} label={word.label} size="sm" />
           ) : (
-            <LessonStatusChip status={lesson.status} size="sm" />
+            <LessonStatusChip status={shownStatus(lesson)} size="sm" />
           )}
         </View>
       }

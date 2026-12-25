@@ -4,9 +4,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readAll } from '@/common/db/read-all';
 import { generatedKey } from '@/modules/teaching/scheduling/rules/rule-projection';
+import type { LostLesson } from '@/modules/teaching/schedule-notices';
 import type { OpenCourseLesson } from './course-change.repo';
 
-export type MovedLesson = OpenCourseLesson & { rule_id: string | null; starts_at: string };
+export type MovedLesson = OpenCourseLesson & LostLesson & { rule_id: string | null };
 /** A lesson of the course, its rule and local day (a rule without subscription_id is bounded). */
 interface CourseLesson extends CourseLessonFact {
   id: string;
@@ -51,13 +52,13 @@ export class CourseLessonRepo {
 
   /**
    * The open lessons of these rules from `cutoff` on, earliest first: they move (rescheduled,
-   * chargeable false); their starts tell who hears it (CourseChangeNotices).
+   * chargeable false); their teachers and starts tell who hears it (CourseChangeNotices).
    */
   async openFrom(ruleIds: readonly string[], cutoff: Date): Promise<MovedLesson[]> {
     return readAll((from, to) =>
       this.db
         .from('lessons')
-        .select('id, status, rule_id, starts_at')
+        .select('id, status, rule_id, starts_at, teacher_id, stand_in_for')
         .in('rule_id', [...ruleIds])
         .in('status', [...OPEN_LESSON_STATUSES])
         .gte('starts_at', cutoff.toISOString())

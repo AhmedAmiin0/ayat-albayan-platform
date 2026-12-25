@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import { counted } from '@ab/core';
 import { clockOfParts, dateText, localDateIn, type ClockCycle } from '@ab/time';
 import { t, locale, type CalendarDayText, type CalendarItemText } from '@ab/mobile-kit';
@@ -24,8 +25,8 @@ export function calendarText<L extends CalendarLesson>(w: CalendarWords<L>): Cal
         .replace('{teacher}', w.teacher(l))
         .replace('{day}', dayLabel(localDateIn(new Date(l.starts_at), w.tz)))
         .replace('{time}', time(l))
-        .replace('{status}', w.status.label(l.status)),
-    look: (l) => w.status.look(l.status),
+        .replace('{status}', w.status.label(shownStatus(l))),
+    look: (l) => w.status.look(shownStatus(l)),
   };
 }
 

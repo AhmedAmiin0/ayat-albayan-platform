@@ -28,7 +28,6 @@ describe('KeepInLeave: the lesson stays as usual', () => {
   it.each([
     ['not_in_leave', 404, 'not_in_leave'],
     ['closed', 409, 'invalid_transition'],
-    ['started', 409, 'lesson_started'],
   ])('%s: %s %s', async (answer, status, code) => {
     await expect(setup({ data: answer }).keep()).rejects.toMatchObject({
       status,

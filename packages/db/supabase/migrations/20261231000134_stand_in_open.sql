@@ -3,8 +3,9 @@
 -- the leave lessons part is on.
 --
 -- 1. lessons_undecided_in_leave(lessons): of these, the ones still open inside a leave of their
---    teacher that nobody answered «as usual» since that leave was entered. The job that settles
---    ended lessons leaves them alone.
+--    teacher that nobody answered «as usual», by the words of leaves_with_open_lessons (what is
+--    in a leave, for whom a lesson is, when an answer counts). The job that settles ended lessons
+--    leaves them alone; it looks no further back than that list, so there is no bound here.
 -- 2. lesson_at_same_hour(lesson): the lesson that took the place of a moved one at the same hour,
 --    also after a second stand-in or a lesson given back; null when it was not moved, or when the
 --    hour changed. A link sent before the change opens that lesson. The walk goes by the index
@@ -22,6 +23,7 @@ create or replace function public.lessons_undecided_in_leave(p_lessons uuid[])
   select l.id from public.lessons l
    where l.id = any (p_lessons)
      and l.status in ('scheduled', 'confirmed')
+     and exists (select 1 from public.lesson_students ls where ls.lesson_id = l.id)
      and exists (
            select 1 from public.teacher_time_off o
             where o.teacher_id = l.teacher_id
@@ -30,7 +32,12 @@ create or replace function public.lessons_undecided_in_leave(p_lessons uuid[])
               and not exists (
                     select 1 from public.audit_log a
                      where a.entity = 'lessons' and a.entity_id = l.id
-                       and a.action = 'kept_in_leave' and a.at >= o.created_at));
+                       and a.action = 'kept_in_leave' and a.at >= o.created_at
+                       and (a.after ->> 'lesson_starts_at')::timestamptz = l.starts_at
+                       and (a.after ->> 'leave_starts_at')::timestamptz
+                           <= greatest(o.starts_at, l.starts_at)
+                       and (a.after ->> 'leave_ends_at')::timestamptz
+                           >= least(o.ends_at, l.ends_at)));
 $$;
 revoke execute on function public.lessons_undecided_in_leave(uuid[])
   from public, anon, authenticated;

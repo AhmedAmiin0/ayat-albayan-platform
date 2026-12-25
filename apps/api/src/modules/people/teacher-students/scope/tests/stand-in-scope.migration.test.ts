@@ -1,5 +1,5 @@
 import { HR_SWITCH_KEY } from '@ab/settings';
-import { CLOSED_LESSON_STATUSES } from '@ab/schedule';
+import { CANCEL_STATUS, CLOSED_LESSON_STATUSES } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import { staffMigration } from '@/modules/people/staff/tests/staff-migrations.test-util';
 
@@ -48,10 +48,14 @@ describe('who a teacher’s students are while the leave lessons part is on (doc
       expect(bodyOf(flat, fn)).toContain(`l.status not in (${CLOSED})`);
   });
 
-  it('a stand-in lesson counts until three days after it, and never for the phones', () => {
+  it('a stand-in lesson counts until three days after it, not once the family cancelled', () => {
+    const family = CANCEL_STATUS.student;
     expect(bodyOf(flat, 'teacher_student_ids')).toContain(
-      "(l.stand_in_for is null or l.ends_at >= now() - interval '3 days')",
+      `(l.stand_in_for is null or (l.status <> '${family}' and l.ends_at >= now() - interval '3 days'))`,
     );
+  });
+
+  it('a stand-in lesson never counts for the phones', () => {
     expect(bodyOf(flat, 'teacher_thread_phones')).toContain('and l.stand_in_for is null');
   });
 

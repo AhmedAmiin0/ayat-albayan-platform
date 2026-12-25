@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import { AT, harness, NOW } from '@/modules/teaching/schedule-notices/schedule-notices.fakes';
-import { row, STAND_IN, told } from '@/modules/teaching/schedule-notices/stand-in/stand-in.fakes';
+import {
+  kept,
+  row,
+  STAND_IN,
+  told,
+} from '@/modules/teaching/schedule-notices/stand-in/stand-in.fakes';
 
 describe('StandInNotices: who is not told', () => {
   it('whoever made the change', async () => {
@@ -9,9 +14,9 @@ describe('StandInNotices: who is not told', () => {
     expect(pushes.flatMap((p) => p.profileIds).sort()).toEqual(['pG1', 'pT1']);
   });
 
-  it('nobody about a lesson that has started', async () => {
-    const { pushes } = await told(STAND_IN, row(), AT);
-    expect(pushes).toEqual([]);
+  it('nobody about a lesson that has started, not even that it stays', async () => {
+    const news = [await told(STAND_IN, row(), AT), await told(kept('O1'), row(), AT)];
+    expect(news.map(({ pushes }) => pushes)).toEqual([[], []]);
   });
 
   it('a moved lesson is told as before, by the moved words alone', async () => {

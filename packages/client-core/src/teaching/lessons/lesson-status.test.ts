@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   lessonStatusLabel,
   lessonStatusLook,
+  shownStatus,
   UPCOMING_LESSON_STYLE,
 } from './lesson-status';
 
@@ -19,6 +20,7 @@ const words = {
     rescheduled: 'نُقلت',
   },
   upcoming: 'مجدولة',
+  givenAway: 'مع معلم آخر',
 };
 
 describe('lesson status words and look (owner 2026-11-02)', () => {
@@ -37,5 +39,13 @@ describe('lesson status words and look (owner 2026-11-02)', () => {
       expect(lessonStatusLabel('confirmed', required, words)).toBe('مؤكدة');
       expect(lessonStatusLook('completed', required)).toEqual(lessonStatusStyle.completed);
     }
+  });
+
+  it('a lesson somebody else holds at the same hour did not move (docs/81 §5.7)', () => {
+    const given = shownStatus({ status: 'rescheduled', given_to_stand_in: true });
+    expect(lessonStatusLabel(given, false, words)).toBe('مع معلم آخر');
+    expect(lessonStatusLook(given, false)).toEqual(lessonStatusStyle.rescheduled);
+    const moved = shownStatus({ status: 'rescheduled' });
+    expect(lessonStatusLabel(moved, false, words)).toBe('نُقلت');
   });
 });

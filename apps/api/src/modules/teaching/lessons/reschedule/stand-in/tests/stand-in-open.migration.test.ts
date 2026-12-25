@@ -1,4 +1,4 @@
-import { OPEN_LESSON_STATUSES } from '@ab/schedule';
+import { AUTO_HELD_MAX_AGE_MS, OPEN_LESSON_STATUSES } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import { staffMigration } from '@/modules/people/staff/tests/staff-migrations.test-util';
 
@@ -10,6 +10,11 @@ const bodyOf = (sql: string, fn: string): string => {
   const start = sql.indexOf(`function public.${fn}(`);
   return sql.slice(start, sql.indexOf('$$;', start));
 };
+
+const cover = staffMigration('leaves_with_open_lessons').flat;
+const list = bodyOf(cover, 'leaves_with_open_lessons');
+const keep = bodyOf(cover, 'keep_lesson_in_leave');
+const undecided = bodyOf(flat, 'lessons_undecided_in_leave');
 
 describe('what a leave leaves open, and where an old link leads (docs/81-hr.md §5.7, §5.8)', () => {
   it('is marked, waits at most five seconds and can be undone', () => {
@@ -28,22 +33,36 @@ describe('what a leave leaves open, and where an old link leads (docs/81-hr.md �
     );
   });
 
-  it('a lesson is in a leave, and answered, by the words of the cover list', () => {
-    const undecided = bodyOf(flat, 'lessons_undecided_in_leave');
-    const list = bodyOf(
-      staffMigration('leaves_with_open_lessons').flat,
-      'leaves_with_open_lessons',
-    );
+  it('a lesson is open, somebody’s and in a leave by the words of the cover list', () => {
     const open = `l.status in (${OPEN_LESSON_STATUSES.map((s) => `'${s}'`).join(', ')})`;
     const shared = [
       open,
       'l.starts_at < o.ends_at and l.ends_at > o.starts_at',
-      "a.action = 'kept_in_leave' and a.at >= o.created_at",
+      'exists (select 1 from public.lesson_students ls where ls.lesson_id = l.id)',
     ];
     for (const words of shared) {
       expect(undecided).toContain(words);
       expect(list).toContain(words);
     }
+  });
+
+  it('an answer counts for the hour and the days it was given for, in all three', () => {
+    const answered =
+      "a.action = 'kept_in_leave' and a.at >= o.created_at" +
+      " and (a.after ->> 'lesson_starts_at')::timestamptz = l.starts_at" +
+      " and (a.after ->> 'leave_starts_at')::timestamptz <= greatest(o.starts_at, l.starts_at)" +
+      " and (a.after ->> 'leave_ends_at')::timestamptz >= least(o.ends_at, l.ends_at)";
+    for (const body of [undecided, list, keep]) expect(body).toContain(answered);
+    const given =
+      "'lesson_starts_at', l.starts_at, 'leave_starts_at', o.starts_at, 'leave_ends_at', o.ends_at";
+    expect(keep).toContain(given);
+  });
+
+  it('the list looks as far back as the job that settles ended lessons', () => {
+    const days = AUTO_HELD_MAX_AGE_MS / 86_400_000;
+    expect(list).toContain(`l.ends_at >= now() - interval '${days} days'`);
+    expect(list).toContain(`o.ends_at >= now() - interval '${days} days'`);
+    expect(list).not.toContain('l.starts_at > now()');
   });
 
   it('follows a moved lesson only while the hour is the same, and always ends', () => {

@@ -4,8 +4,9 @@
 -- 1. hr_leave_lessons_on(): the part's own switch in settings; no row = off.
 -- 2. teacher_student_ids(teacher): the students assigned to the teacher, and those in a lesson of
 --    the last 90 days or later. While the part is on, a lesson that was moved away or cancelled
---    gives nobody a student, and a stand-in lesson does only until three days after it. So a
---    stand-in reads the student from the day the lesson is set.
+--    gives nobody a student, and a stand-in lesson does only until three days after it, and not
+--    once the family cancelled it (excused). So a stand-in reads the student from the day the
+--    lesson is set. A teacher's own excused lesson keeps the student, as before.
 -- 3. teacher_thread_phones(teacher): as before; while the part is on, a student who is the
 --    teacher's only by stand-in lessons brings no phone of the family.
 -- While the part is off both answer exactly as before: the added condition is true for every row.
@@ -36,7 +37,8 @@ create or replace function public.teacher_student_ids(p_teacher_id uuid)
    where l.teacher_id = p_teacher_id and l.starts_at >= now() - interval '90 days'
      and (not (select public.hr_leave_lessons_on())
           or (l.status not in ('cancelled_by_teacher', 'cancelled_by_admin', 'rescheduled')
-              and (l.stand_in_for is null or l.ends_at >= now() - interval '3 days')))
+              and (l.stand_in_for is null
+                   or (l.status <> 'excused' and l.ends_at >= now() - interval '3 days'))))
 $$;
 revoke execute on function public.teacher_student_ids(uuid) from public, anon, authenticated;
 grant execute on function public.teacher_student_ids(uuid) to service_role;

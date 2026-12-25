@@ -65,6 +65,13 @@ describe('TeacherLessonRow', () => {
     expect(li.queryByRole('link')).toBeNull();
   });
 
+  it('given to somebody else at its hour: the row says so and never that it moved', () => {
+    const given = { ...L, status: 'rescheduled' as const, given_to_stand_in: true };
+    const li = row('2026-10-04T10:00:00.000Z', given);
+    expect(li.getByText(t.lessons.givenAway.full)).toBeTruthy();
+    expect(li.queryByText(t.enums.lessonStatus.rescheduled)).toBeNull();
+  });
+
   it('the row opens the drawer, labelled by its names', () => {
     const onOpen = vi.fn();
     const li = row('2026-10-04T10:00:00.000Z', L, onOpen);

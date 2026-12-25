@@ -2,6 +2,8 @@ export {
   lessonStatusLabel,
   lessonStatusLook,
   type LessonStatusWords,
+  type ShownStatus,
+  shownStatus,
   UPCOMING_LESSON_STYLE,
 } from './lesson-status';
 export {

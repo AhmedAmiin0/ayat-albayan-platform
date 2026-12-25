@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { rolledBack, type Tx } from '../../support/core/rls';
+import { family, rolledBack, type Tx } from '../../support/core/rls';
 import { BASE, HOUR } from '../../support/edit-time';
 import { teacher } from '../../support/people/hr';
-import { keptAsUsual, leave, lessonAt, moveLesson } from '../../support/teaching/stand-in';
+import { keptAsUsual, undecidedOf } from '../../support/teaching/leave-answers';
+import { leave, lessonAt, moveLesson, openLeaves } from '../../support/teaching/stand-in';
 
 // lessons_undecided_in_leave and lesson_at_same_hour (migration stand_in_open, docs/81-hr.md §5.7
 // and §5.8). Rolled back; database only.
@@ -11,11 +12,13 @@ const DAY = 24 * HOUR;
 /** A day in the past at the hour of BASE: its lessons have ended. */
 const PAST = BASE - 20 * DAY;
 
-const undecidedOf = async (tx: Tx, lessons: string[]) => {
-  const rows = await tx<{ id: string }[]>`select id
-    from public.lessons_undecided_in_leave(${lessons}::uuid[]) as id`;
-  return rows.map((row) => row.id).sort();
-};
+/** A teacher whose days off are PAST to PAST + 1 day, and one student. */
+async function pastLeave(tx: Tx) {
+  const away = await teacher(tx, { name: 'معلمة في إجازة' });
+  const student = await family(tx, { phone: '+966500000134', teacherId: away });
+  const off = await leave(tx, { teacher: away, from: PAST, to: PAST + DAY });
+  return { away, student, off };
+}
 
 const sameHour = async (tx: Tx, lesson: string) => {
   const [row] = await tx<
@@ -37,30 +40,31 @@ test.describe('the lessons of a leave that nobody decided', () => {
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
 
-  test('open and inside a leave: undecided; outside it or with an outcome: not', async () => {
+  test('ended, open and inside a leave: undecided, and on the list; else neither', async () => {
     await rolledBack(async (tx) => {
-      const away = await teacher(tx, { name: 'معلمة في إجازة' });
+      const { away, student } = await pastLeave(tx);
       const other = await teacher(tx, { name: 'معلمة أخرى' });
-      await leave(tx, { teacher: away, from: PAST, to: PAST + DAY });
-      const inside = await lessonAt(tx, { teacher: away, at: PAST + HOUR });
-      const edge = await lessonAt(tx, { teacher: away, at: PAST - HOUR / 2 });
-      const held = { teacher: away, at: PAST + 2 * HOUR, status: 'completed' } as const;
-      const outside = await lessonAt(tx, { teacher: away, at: PAST + 2 * DAY });
-      const present = await lessonAt(tx, { teacher: other, at: PAST + HOUR });
-      const all = [inside, edge, await lessonAt(tx, held), outside, present];
+      const inside = await lessonAt(tx, { teacher: away, at: PAST + HOUR, student });
+      const edge = await lessonAt(tx, { teacher: away, at: PAST - HOUR / 2, student });
+      const held = { teacher: away, at: PAST + 2 * HOUR, student, status: 'completed' } as const;
+      const outside = await lessonAt(tx, { teacher: away, at: PAST + 2 * DAY, student });
+      const present = await lessonAt(tx, { teacher: other, at: PAST + HOUR, student });
+      const nobodys = await lessonAt(tx, { teacher: away, at: PAST + 4 * HOUR });
+      const all = [inside, edge, await lessonAt(tx, held), outside, present, nobodys];
       expect(await undecidedOf(tx, all)).toEqual([inside, edge].sort());
       expect(await undecidedOf(tx, [])).toEqual([]);
+      const listed = await openLeaves(tx, { teachers: [away, other] });
+      expect(listed.map((row) => row.lessons)).toEqual([[edge, inside]]);
     });
   });
 
   test('«as usual» decides it for that leave, not for one entered later', async () => {
     await rolledBack(async (tx) => {
-      const away = await teacher(tx, { name: 'معلمة في إجازة' });
-      const lesson = await lessonAt(tx, { teacher: away, at: PAST + HOUR });
-      const first = await leave(tx, { teacher: away, from: PAST, to: PAST + DAY });
+      const { away, student, off } = await pastLeave(tx);
+      const lesson = await lessonAt(tx, { teacher: away, at: PAST + HOUR, student });
       await tx`update public.teacher_time_off set created_at = now() - interval '2 days'
-        where id = ${first}`;
-      await keptAsUsual(tx, { lesson, hoursAgo: 24 });
+        where id = ${off}`;
+      await keptAsUsual(tx, { lesson, leave: off, hoursAgo: 24 });
       expect(await undecidedOf(tx, [lesson])).toEqual([]);
       await leave(tx, { teacher: away, from: PAST, to: PAST + 2 * HOUR });
       expect(await undecidedOf(tx, [lesson])).toEqual([lesson]);

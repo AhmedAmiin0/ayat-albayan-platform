@@ -135,8 +135,10 @@ interface ToldInput {
 
 /** Who hears the change (CourseChangeNotices): the moved and new lessons, a new teacher. */
 function toldOf({ planned, payload, actorId, teacherId }: ToldInput): CourseTold {
-  const teacherChanged = teacherId !== undefined && teacherId !== planned.active[0]?.teacher_id;
+  const before = planned.active[0]?.teacher_id ?? '';
+  const after = teacherId ?? before;
   const added = addedLessons(payload);
   const studentIds = [planned.sub.student_id];
-  return { moved: planned.moved, added, actorId, studentIds, teacherChanged };
+  const who = { actorId, studentIds, teacherId: after, teacherChanged: after !== before };
+  return { moved: planned.moved, added, ...who };
 }

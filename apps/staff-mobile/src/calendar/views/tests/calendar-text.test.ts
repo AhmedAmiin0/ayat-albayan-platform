@@ -40,6 +40,11 @@ test('a block is spoken with students, teacher, day, time and the status word', 
   );
 });
 
+test('a lesson given to somebody else at its hour is spoken as that', () => {
+  const given = { ...lessonA, status: 'rescheduled' as const, given_to_stand_in: true };
+  expect(calendarText(words).spoken(given)).toContain(t.lessons.givenAway.full);
+});
+
 test('the look is the lesson status look: a cancelled one is struck', () => {
   expect(calendarText(words).look(lessonA)).toEqual({ tone: 'neutral', glyph: 'struck' });
 });

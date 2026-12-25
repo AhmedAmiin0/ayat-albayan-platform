@@ -40,13 +40,20 @@ describe('WebhookQueries: which lesson a reply is about (docs/12 §3.5)', () => 
     const { db, log } = chainDb({ messages: [{ data: [] }], lesson_students: [{ data: [] }] });
     const q = new WebhookRepo(db, readerOf(WebhookSettings));
     await expect(q.recentLessonOutbound({ phone: '+966501234567', since: SINCE, until: UNTIL })).resolves.toBeNull();
-    await expect(q.guardianLesson({ lessonId: 'l1', guardianId: 'g1' })).resolves.toBe(false);
+    await expect(q.guardianLesson({ lessonId: 'l1', guardianId: 'g1' })).resolves.toBeNull();
     expect(callsOf(log, 'lesson_students')).toEqual(
       expect.arrayContaining([
         ['eq', ['lesson_id', 'l1']],
         ['eq', ['student.guardian_id', 'g1']],
       ]),
     );
+  });
+
+  it('the guardian’s own lesson comes with its status', async () => {
+    const lesson = { id: 'l1', status: 'rescheduled' };
+    const { db } = chainDb({ lesson_students: [{ data: [{ lesson }] }] });
+    const q = new WebhookRepo(db, readerOf(WebhookSettings));
+    await expect(q.guardianLesson({ lessonId: 'l1', guardianId: 'g1' })).resolves.toEqual(lesson);
   });
 
   it('deleteInbound removes only the inbound row of that wamid', async () => {

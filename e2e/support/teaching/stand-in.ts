@@ -122,12 +122,6 @@ export const openLeaves = (tx: Tx, input: { teachers: string[]; leave?: string }
     from public.leaves_with_open_lessons(${input.leave ?? null})
     where teacher_id in ${tx(input.teachers)}`;
 
-/** The answer «as usual» for a lesson, `hoursAgo` hours before now. */
-export const keptAsUsual = (tx: Tx, input: { lesson: string; hoursAgo?: number }) =>
-  tx`insert into public.audit_log (entity, entity_id, action, at)
-    values ('lessons', ${input.lesson}, 'kept_in_leave',
-      now() - make_interval(hours => ${input.hoursAgo ?? 0}))`;
-
 /** keep_lesson_in_leave as the API calls it; answers its one word. */
 export async function keepInLeave(
   tx: Tx,

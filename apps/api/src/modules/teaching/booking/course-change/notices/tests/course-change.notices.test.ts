@@ -11,8 +11,9 @@ import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/cou
 // change_course and who hears it: the family's ONE message (FamilyMoveNotice),
 // then ScheduleNotices and, for a new teacher, TeacherAlert. Nothing is sent: every sink is a fake.
 
-const SUN = { id: 'old-sun', starts_at: '2026-11-01T14:00:00Z' };
-const TUE = { id: 'old-tue', starts_at: '2026-11-03T14:00:00Z' };
+const REGULAR = { teacher_id: 't1', stand_in_for: null };
+const SUN = { id: 'old-sun', starts_at: '2026-11-01T14:00:00Z', ...REGULAR };
+const TUE = { id: 'old-tue', starts_at: '2026-11-03T14:00:00Z', ...REGULAR };
 const MON = { id: 'new-mon', starts_at: '2026-11-02T14:00:00.000Z' };
 const WED = { id: 'new-wed', starts_at: '2026-11-04T14:00:00.000Z' };
 const CONFIRM = { template_key: 'booking_confirmation', dedup_key: 'booking_confirmation:x:g1' };
@@ -34,6 +35,7 @@ function setup(o: { usable: boolean; told?: Partial<CourseTold> }) {
     actorId: 'pADMIN',
     studentIds: ['S1'],
     teacherChanged: false,
+    teacherId: 't1',
     ...o.told,
   };
   const payload = { actor: 'pADMIN', new_rules: [{ lessons: told.added }], messages: [CONFIRM] };

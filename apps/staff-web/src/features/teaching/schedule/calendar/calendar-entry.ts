@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import { clockOf } from '@ab/time';
 import type { CalendarEntry, Clock, LessonStatusText } from '@ab/web-kit';
 import { studentNames } from '@/features/teaching/schedule/lesson/lessons';
@@ -17,6 +18,6 @@ export function lessonEntry<L extends EntryLesson>(o: {
     time: clockOf(new Date(lesson.starts_at), { ...o.clock, tz: o.tz }),
     title: studentNames(lesson),
     detail: o.teacher(lesson),
-    status: o.words.chip(lesson.status),
+    status: o.words.chip(shownStatus(lesson)),
   });
 }

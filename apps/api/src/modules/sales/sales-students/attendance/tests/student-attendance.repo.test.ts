@@ -27,8 +27,8 @@ describe('StudentAttendanceQueries (whitelisted selects)', () => {
     const select = String(f.argsOf('lessons', 'select')?.[0]);
     expect(select).toContain('teacher_id, starts_at');
     expect(select).toContain('time_edit_was');
-    expect(select).toContain('moved_from:rescheduled_from_id(starts_at, cancel_reason, teacher_id)');
-    expect(select).toContain('moved_to:lessons!rescheduled_from_id(starts_at)');
+    expect(select).toContain('moved_from:rescheduled_from_id(starts_at, cancel_reason, teacher_id, stand_in_for)');
+    expect(select).toContain('moved_to:lessons!rescheduled_from_id(starts_at, teacher_id, stand_in_for)');
     expect(select).toContain('rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz)');
     expect(select).not.toContain('time_edit_reason');
     const eqs = f.calls.filter((c) => c.method === 'eq').map((c) => c.args);
