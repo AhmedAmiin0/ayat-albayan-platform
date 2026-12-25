@@ -1,7 +1,7 @@
 import { staffPresenceCall, staffPresenceKey } from '@ab/client-core';
 import type { StaffPresence, StaffPresenceRow } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useIsAdmin, useScreenFocused, call } from '@ab/mobile-kit';
+import { useIsAdmin, useMeId, useScreenFocused, call } from '@ab/mobile-kit';
 import { usePresenceClock, usePresenceWatch } from '@/core/lib/presence';
 import { staffOrder, watchOrder } from './staff-order';
 
@@ -36,7 +36,7 @@ export function useStaffPresence() {
     refetchInterval: admin && focused ? STAFF_REFRESH_MS : false,
   });
   const staff = staffOf(query.data) ?? NO_STAFF;
-  const watch = usePresenceWatch(watchOrder(staff), staff.length > 0);
+  const watch = usePresenceWatch(watchOrder(staff), staff.length > 0, useMeId(admin));
   const clock = usePresenceClock();
   const lines = staffOrder(staff, { watch, now: clock.now });
   return {

@@ -24,9 +24,12 @@ already in both apps.
 
 - Each signed-in user, while the app is open (web: tab visible; mobile: foreground), joins **their own
   private topic** `presence:<profile id>` and `track()`s one tiny meta `{ at }`. Nothing else is tracked.
+  The join says `presence.enabled`: without it Realtime skips the presence policy and refuses the topic.
 - A viewer **subscribes, never tracks**, to the topic of each person it shows: one in a chat header, the
   staff (≤ `PRESENCE_WATCH_MAX` = 80) on the staff list. Someone is online when their topic's presence state
   holds at least one meta (any device).
+  The viewer's own row is never joined: they are online by looking, and the client holds one channel per
+  topic.
 - Private topics: Realtime asks `realtime.messages` RLS at join (`extension = 'presence'`):
   - **insert** (track) only on one's own topic, and only while `presence_enabled` is on;
   - **select** (join, hear) when `public.presence_can_watch(target)` says so, the SQL twin of the API rule
