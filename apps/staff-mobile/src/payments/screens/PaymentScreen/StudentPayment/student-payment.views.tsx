@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { EmptyState, ErrorState, KeyboardScroll, t } from '@ab/mobile-kit';
+import { EmptyState, ErrorState, KeyboardScroll, space, t } from '@ab/mobile-kit';
 import { PaymentForm } from '@/payments/components/PaymentForm';
 import type { PaymentPhase, StudentPaymentView } from './StudentPayment.types';
 
@@ -7,7 +7,7 @@ export const PHASE_VIEWS: Record<PaymentPhase, (view: StudentPaymentView) => Rea
   form: ({ studentId, sub, packages, hold, offline, retry, back }) => (
     <KeyboardScroll
       style={{ flex: 1 }}
-      contentContainerStyle={{ paddingBottom: 32 }}
+      contentContainerStyle={{ paddingBottom: space[6] }}
       keyboardDismissMode="on-drag"
     >
       {sub ? (
