@@ -2,7 +2,7 @@ import type { StaffRow } from '@ab/shared';
 
 export interface StaffRowsProps {
   rows: StaffRow[];
-  /** A search or a filter is on, so nobody shown is not nobody at all. */
-  filtered: boolean;
+  /** A search, a filter or a later page: nobody shown is then not nobody at all. */
+  isPart: boolean;
   onOpen: (staffId: string) => void;
 }

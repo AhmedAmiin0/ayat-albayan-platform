@@ -21,7 +21,7 @@ export function StaffPage(props: StaffPageProps) {
       <QueryState query={v.page} rows={8} errorText={t.hr.list.loadError}>
         {(page) => (
           <>
-            <StaffRows rows={page.items} filtered={v.filtered} onOpen={props.onOpen} />
+            <StaffRows rows={page.items} isPart={v.isPart} onOpen={props.onOpen} />
             <StaffPager page={page} after={v.search.after ?? []} onWalk={v.walk} />
           </>
         )}

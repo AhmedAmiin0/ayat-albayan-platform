@@ -3,9 +3,9 @@ import { DataTable } from '@/components/data-table/DataTable';
 import { staffColumns } from './staff-columns';
 import type { StaffRowsProps } from './StaffRows.types';
 
-export function StaffRows({ rows, filtered, onOpen }: StaffRowsProps) {
+export function StaffRows({ rows, isPart, onOpen }: StaffRowsProps) {
   const L = t.hr.list;
-  if (rows.length === 0 && !filtered) return <EmptyState title={L.empty}>{L.emptyHint}</EmptyState>;
+  if (rows.length === 0 && !isPart) return <EmptyState title={L.empty}>{L.emptyHint}</EmptyState>;
   return (
     <DataTable
       fill

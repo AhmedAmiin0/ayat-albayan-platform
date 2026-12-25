@@ -19,7 +19,8 @@ export function useStaffPage({ search: raw, onSearch }: StaffPageProps) {
     search,
     page,
     counts: page.data?.counts,
-    filtered: isFiltered(search),
+    /** A later page can empty while it is open, so only a bare first page means nobody at all. */
+    isPart: isFiltered(search) || search.after !== undefined,
     filter: (patch: FilterPatch) => onSearch(withFilters(search, patch)),
     walk: (after: string[]) => onSearch({ ...search, after: after.length > 0 ? after : undefined }),
   };

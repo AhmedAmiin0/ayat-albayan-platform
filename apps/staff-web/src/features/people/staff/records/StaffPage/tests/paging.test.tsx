@@ -47,6 +47,14 @@ describe('walking the pages of the staff list', () => {
     await waitFor(() => expect(askedPages(mockApi).at(-1)).toEqual({ q: 'هدى' }));
   });
 
+  it('a later page that emptied meanwhile keeps the way back and is not «nobody at all»', async () => {
+    const emptied = () => pageOf([], { counts });
+    openList(mockApi, { pages: emptied, search: { after: ['two'] } });
+    await screen.findByRole('button', { name: t.common.prevPage });
+    expect(screen.queryByText(t.hr.list.empty)).toBeNull();
+    expect(prev().disabled).toBe(false);
+  });
+
   it('one page needs no way to another', async () => {
     openList(mockApi, { pages: [HUDA] });
     await screen.findByRole('link', { name: HUDA.name });
