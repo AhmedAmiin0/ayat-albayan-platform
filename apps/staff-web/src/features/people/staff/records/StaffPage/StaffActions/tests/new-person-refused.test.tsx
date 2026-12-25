@@ -29,7 +29,7 @@ const type = (label: string, value: string) => {
 };
 const save = () => fireEvent.click(screen.getByRole('button', { name: N.submit }));
 
-/** The form with محمود علي chosen, whom somebody else adds before it is saved. */
+/** The form with somebody chosen whom somebody else adds before it is saved. */
 async function openTaken(others: typeof CANDIDATES) {
   const opened = openList(mockApi, { pages: [HUDA], candidates: CANDIDATES });
   mockApi.onWrite(() => {

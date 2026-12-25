@@ -18,10 +18,9 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 afterEach(() => mockApi.reset());
 
 const E = t.hr.existing;
-const [first, second, last] = CANDIDATES;
-const left = (one?: StaffCandidate) => ({ ...one, active: false }) as StaffCandidate;
-/** سارة حسن left the academy, or her login is switched off. */
-const ONE_LEFT = [first, second, left(last)] as StaffCandidate[];
+/** She left the academy, or her login is switched off. */
+const LEFT = CANDIDATES.slice(2).map((one) => ({ ...one, active: false }));
+const ONE_LEFT = [...CANDIDATES.slice(0, 2), ...LEFT];
 
 async function openDialog(candidates: StaffCandidate[]) {
   openList(mockApi, { pages: [HUDA], candidates });
@@ -64,12 +63,12 @@ describe('adding those the academy already knows, when some do not work there no
     fireEvent.click(dialog.getByRole('button', addName(3)));
     expect(await dialog.findByText('أُضيف شخص واحد')).toBeTruthy();
     expect(mockApi.writes()[0]?.body).toMatchObject({
-      people: [{}, {}, { profile_id: last?.profile_id }],
+      people: [{}, {}, { profile_id: LEFT[0]?.profile_id }],
     });
   });
 
   it('nobody who works there is left: «all» has nobody to take, so it is not shown', async () => {
-    const dialog = await openDialog([left(last)]);
+    const dialog = await openDialog(LEFT);
     expect(dialog.queryByRole('checkbox', { name: new RegExp(E.all) })).toBeNull();
     expect(dialog.getByRole<HTMLButtonElement>('button', addName(0)).disabled).toBe(true);
   });
