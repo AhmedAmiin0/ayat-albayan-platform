@@ -12596,6 +12596,8 @@
       "loadError": "The staff settings could not be loaded.",
       "saveError": "The change could not be saved. Try again.",
       "needsFirst": "Turn on the part it needs first",
+      "notBuilt": "Not available yet",
+      "partOff": "This part was switched off in the staff settings, so nothing was saved.",
       "tabsLabel": "Staff settings",
       "tabs": {
         "parts": "Parts",

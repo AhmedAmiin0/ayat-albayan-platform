@@ -1,5 +1,5 @@
 import type { HrPartState, HrSettingsView } from '@ab/shared';
-import type { HrPart } from '@ab/settings';
+import { hrPartBuilt, type HrPart } from '@ab/settings';
 import { t, type IconName, type SwitchWords } from '@ab/web-kit';
 import type { HrTab } from '@/features/people/staff/settings/hr-tabs.schemas';
 
@@ -27,8 +27,10 @@ const missingPart = (row: HrPartState, settings: HrSettingsView): HrPart | null 
 const says = (sentence: string, part: HrPart | null) =>
   sentence.replace('{part}', NAMES[part ?? 'module'].name);
 
-/** Its switch as it stands: whether it may be pressed, its word, and what it still waits for. */
-export function partState(row: HrPartState, settings: HrSettingsView) {
+/** A part to come does nothing, whatever its switch was left at. */
+const TO_COME = { works: false, on: false, locked: true, words: W.words, note: W.notBuilt };
+
+function builtState(row: HrPartState, settings: HrSettingsView) {
   const missing = missingPart(row, settings);
   const waiting = row.on && !row.live;
   const locked = !row.on && missing !== null;
@@ -37,5 +39,10 @@ export function partState(row: HrPartState, settings: HrSettingsView) {
     [waiting, says(W.waits, missing)],
     [locked, says(W.needs, missing)],
   ];
-  return { locked, words, note: notes.find(([applies]) => applies)?.[1] ?? null };
+  const note = notes.find(([applies]) => applies)?.[1] ?? null;
+  return { works: row.live, on: row.on, locked, words, note };
 }
+
+/** Its switch as it stands: whether it may be pressed, its word, and what it still waits for. */
+export const partState = (row: HrPartState, settings: HrSettingsView) =>
+  hrPartBuilt(row.part) ? builtState(row, settings) : TO_COME;
