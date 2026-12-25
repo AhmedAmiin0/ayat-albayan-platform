@@ -6,6 +6,7 @@ import type { SubscriptionView } from '@/features/finance/subscriptions/api';
 import { apiErrorText, currencySymbol, moneyText, packageName, studentLabel } from '@/features/finance/subscriptions';
 import type { StudentLabel as PickedStudent } from '@ab/shared';
 import { AttachmentsField } from '@/features/finance/payments/attachments/AttachmentsField';
+import { CancelActions } from './CancelActions';
 import { paidAtDay } from './pay-day';
 import { PaymentFields, type PaymentForm } from './PaymentFields';
 import { ReceiptField, receiptProblem } from '@/features/finance/payments/attachments/ReceiptField';
@@ -25,6 +26,7 @@ type Props = {
   onSaved: () => void;
 };
 
+const noop = () => undefined;
 const defaultAmount = (s: SubscriptionView, kind: PaymentKind) => String(kind === 'refund' ? s.paid : dueOf(s, s.paid) || owedFor(s));
 /** What a `currency` payment still owes (less stays unpaid); null for a refund or another one. */
 const dueIn = (s: SubscriptionView | null, opts: { kind: PaymentKind; currency: string }): number | null =>
@@ -43,6 +45,8 @@ export function RecordPaymentDialog({ subscription, invoiceId, kind = 'payment',
   const [problem, setProblem] = useState<string | null>(null);
   const [amountError, setAmountError] = useState<string | null>(null);
   const save = useRecordPayment(onSaved);
+  // Closed under way and opened again, it would book a second payment with a new id.
+  const close = save.isPending ? noop : onClose;
   const pick = (s: SubscriptionView | null) => {
     setPicked(s);
     if (s) setForm((f) => ({ ...f, amount: defaultAmount(s, kind) }));
@@ -66,16 +70,13 @@ export function RecordPaymentDialog({ subscription, invoiceId, kind = 'payment',
   return (
     <Dialog
       title={title}
-      onClose={onClose}
+      onClose={close}
       actions={
-        <>
-          <Button type="button" variant="ghost" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <CancelActions onClose={close} busy={save.isPending}>
           <Button type="submit" form={formId} disabled={!picked || save.isPending}>
             {save.isPending ? t.payments.uploading : refund ? t.finance.refund : t.payments.record}
           </Button>
-        </>
+        </CancelActions>
       }
     >
       <form id={formId} className="grid gap-5" onSubmit={submit} noValidate>
@@ -103,6 +104,7 @@ export function RecordPaymentDialog({ subscription, invoiceId, kind = 'payment',
         )}
         {invoiceId ? <p className="text-sm text-ink-2">{t.finance.invoiceAsReceipt}</p> : <ReceiptField file={file} onChange={setFile} error={problem} />}
         {form.method === 'bank' && <AttachmentsField files={attachments} onChange={setAttachments} maxBytes={maxBytes} />}
+        {save.data && <FormAlert>{t.payments.bookedEarlier.replace('{amount}', moneyText(save.data.amount, save.data.currency))}</FormAlert>}
         {save.isError && <FormAlert>{uploadOrApiError(save.error)}</FormAlert>}
       </form>
     </Dialog>

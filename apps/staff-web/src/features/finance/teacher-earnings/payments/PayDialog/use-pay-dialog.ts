@@ -36,19 +36,21 @@ const messagesFor = (ceiling: number) => ({
   ...t.payments.error,
 });
 
-const summaryOf = (count: number, ceiling: number) =>
+const summaryOf = (count: number, owed: number) =>
   count > 0
     ? t.earnings.chosenSummary
         .replace('{count}', String(count))
-        .replace('{amount}', moneyText(ceiling, 'EGP'))
-    : `${t.earnings.payAll}: ${moneyText(ceiling, 'EGP')}`;
+        .replace('{amount}', moneyText(owed, 'EGP'))
+    : `${t.earnings.payAll}: ${moneyText(owed, 'EGP')}`;
 
 /** The amount defaults to what the ticked sessions owe; a refused pay keeps its own line. */
-export function usePayDialog({ teacher, selected, outstanding, onSaved }: PayDialogProps) {
+export function usePayDialog(props: PayDialogProps) {
+  const { teacher, selected, outstanding, onClose, onSaved } = props;
+  const owed = payCeiling(selected, outstanding);
   // As it was when the dialog opened: after a lost answer the balance read again may already count
   // this very payment, and the press that asks for its answer must still go out. The server refuses
   // an overpayment.
-  const [ceiling] = useState(() => payCeiling(selected, outstanding));
+  const [ceiling] = useState(owed);
   const maxBytes = useUploadMaxBytes();
   const { save, requestId } = usePayTeacher(teacher.id, onSaved);
   const form = useAppForm(
@@ -72,7 +74,10 @@ export function usePayDialog({ teacher, selected, outstanding, onSaved }: PayDia
     today: paidAtDay(),
     dayHint: dateLabel(day),
     blocked: ceiling <= 0,
-    summary: summaryOf(selected.size, ceiling),
+    summary: summaryOf(selected.size, owed),
+    busy: save.isPending,
+    // Closed under way and opened again, it would pay a second time with a new id.
+    close: save.isPending ? noop : onClose,
     refusal: save.isError ? payErrorText(save.error) : null,
   };
 }

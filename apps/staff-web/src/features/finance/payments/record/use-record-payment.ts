@@ -1,4 +1,5 @@
 import type { PaymentKind } from '@ab/catalog';
+import { bookedOtherwise, type BookedAmount, type SentAmount } from '@ab/client-core';
 import { parseAmount, paymentCreateSchema } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -24,11 +25,18 @@ export type SaveInput = {
   invoiceId?: string;
 };
 
-/** One clientRequestId per dialog and one upload per file, so a lost reply never books twice. */
+/** What an earlier try booked under this id, when its amount is not the one sent now. */
+const bookedBefore = (sent: SentAmount, booked: BookedAmount): SentAmount | null =>
+  bookedOtherwise(sent, booked) ? (booked.original ?? booked) : null;
+
+/**
+ * One clientRequestId and one upload per file until a payment is booked, so a lost reply never
+ * books twice.
+ */
 export function useRecordPayment(onSaved: () => void) {
   const queryClient = useQueryClient();
-  const [requestId] = useState(() => crypto.randomUUID());
-  const uploadOnce = useUploadOnce(uploadReceipt);
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  const uploadOnce = useUploadOnce(uploadReceipt, requestId);
 
   async function attachmentPaths(sub: SubscriptionView, input: SaveInput): Promise<string[]> {
     if (input.form.method !== 'bank') return [];
@@ -44,7 +52,7 @@ export function useRecordPayment(onSaved: () => void) {
       if (amount === null) throw new Error('amount');
       const receiptPath = file ? await uploadOnce(sub.id, file) : null;
       const attachments = await attachmentPaths(sub, input);
-      return recordPayment({
+      const booked = await recordPayment({
         subscriptionId: sub.id,
         amount,
         currency,
@@ -57,10 +65,12 @@ export function useRecordPayment(onSaved: () => void) {
         note: form.note.trim() || null,
         clientRequestId: requestId,
       });
+      return bookedBefore({ amount, currency }, booked);
     },
-    onSuccess: async () => {
+    onSuccess: async (earlier) => {
+      setRequestId(crypto.randomUUID());
       await refreshMoneyWrite(queryClient);
-      onSaved();
+      if (!earlier) onSaved();
     },
     onError: () => void queryClient.invalidateQueries({ queryKey: MONEY_KEY }),
   });

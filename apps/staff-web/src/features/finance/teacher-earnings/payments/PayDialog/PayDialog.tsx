@@ -10,9 +10,9 @@ export function PayDialog(props: PayDialogProps) {
     <pay.form.AppForm>
       <Dialog
         title={t.earnings.payFor.replace('{teacher}', props.teacher.name)}
-        onClose={props.onClose}
+        onClose={pay.close}
         actions={
-          <CancelActions onClose={props.onClose}>
+          <CancelActions onClose={pay.close} busy={pay.busy}>
             <pay.form.FormSubmit
               form={pay.formId}
               label={t.earnings.confirm}

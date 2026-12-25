@@ -35,16 +35,19 @@ export type Uploader = (input: { subscriptionId: string; file: File }) => Promis
 /**
  * Uploads each file once per package: the retry after a lost reply re-sends the same paths instead of
  * uploading the files again (the clientRequestId then returns the payment already recorded).
+ * Another `requestId` uploads anew: a stored file belongs to one payment (409 attachment_in_use).
  */
 export function useUploadOnce(
   upload: Uploader,
+  requestId = '',
 ): (subscriptionId: string, file: File) => Promise<string> {
-  const done = useRef(new Map<File, { subscriptionId: string; path: string }>());
+  const done = useRef(new Map<File, { scope: string; path: string }>());
   return async (subscriptionId, file) => {
+    const scope = `${requestId}/${subscriptionId}`;
     const hit = done.current.get(file);
-    if (hit?.subscriptionId === subscriptionId) return hit.path;
+    if (hit?.scope === scope) return hit.path;
     const path = await upload({ subscriptionId, file });
-    done.current.set(file, { subscriptionId, path });
+    done.current.set(file, { scope, path });
     return path;
   };
 }
