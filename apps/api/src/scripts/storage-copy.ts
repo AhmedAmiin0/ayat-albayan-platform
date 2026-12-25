@@ -19,8 +19,7 @@ async function main(): Promise<void> {
     validOverlay(await new IntegrationConfigRepo(db).rawValues(), () => undefined),
   );
   const minio = storageEnv(loadEnv()).minio;
-  if (!minio)
-    throw new Error('MinIO is not configured in «التكاملات» (endpoint, public URL, keys)');
+  if (!minio) throw new Error('MinIO is not configured in «التكاملات» (endpoint, public URL, keys)');
   const apply = process.argv.includes('--apply');
   const plan = {
     from: new SupabaseStore(db),

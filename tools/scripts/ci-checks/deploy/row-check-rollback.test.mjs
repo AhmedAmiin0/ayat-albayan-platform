@@ -78,7 +78,12 @@ test('a refused first deploy: no previous files, and rollback.sh still says noth
 test('the build of a rollback that rolls: it fails without claiming that nothing was replaced', () => {
   const files = { ...swapped, 'deploy.sh': ONE_SHELL };
   const second = 'if [ "$ROW_CHECK" = no ]; then exit 1; fi';
-  const r = run('deploy.sh', { up: UP, files, fail: ['up -d --no-deps ayat-api-a'], onBuild: second });
+  const r = run('deploy.sh', {
+    up: UP,
+    files,
+    fail: ['up -d --no-deps ayat-api-a'],
+    onBuild: second,
+  });
   assert.equal(r.code, 3, r.out);
   assert.match(r.out, /::error::the image did not build: .*two versions may be running/);
   assert.doesNotMatch(r.out, /nothing was replaced/);
