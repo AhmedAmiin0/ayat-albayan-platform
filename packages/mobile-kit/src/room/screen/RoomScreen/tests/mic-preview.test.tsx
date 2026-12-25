@@ -16,7 +16,7 @@ beforeEach(() => {
 test('blocked: the preview shows the mic off and the settings, also after a resume', async () => {
   p = fakePlatform(NO, BLOCKED);
   await allow(p);
-  expect(await screen.findByTestId('room-mic-blocked')).toBeTruthy();
+  expect(await screen.findByTestId('room-notice-mic-blocked')).toBeTruthy();
   expect(screen.getByRole('button', { name: R.controls.mute, selected: true })).toBeTruthy();
   await comeBack();
   expect(screen.getByRole('button', { name: R.permission.openSettings })).toBeTruthy();
@@ -29,7 +29,7 @@ test('only the camera blocked: its settings button also stays after a resume', a
   await allow(p);
   p.media.check.mockResolvedValue({ mic: 'granted', cam: 'denied' });
   await comeBack();
-  expect(screen.getByTestId('room-notice-blocked')).toBeTruthy();
+  expect(screen.getByTestId('room-notice-cam-blocked')).toBeTruthy();
 });
 
 test('«كتم» in an allowed preview: off, then on again, and it asks the phone nothing', async () => {
@@ -48,21 +48,23 @@ test("the dialog's own resume is read before the screen shows blocked: still the
   let answer: (a: CamMicAnswer) => void = () => undefined;
   p.media.ask.mockImplementation(() => new Promise((r) => (answer = r)));
   await allow(p);
+  p.media.check.mockResolvedValue(CAM_ONLY);
   await act(async () => {
     answer(BLOCKED);
     backInApp();
   });
-  expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();
+  expect(screen.getByTestId('room-notice-mic-blocked')).toBeTruthy();
 });
 
 test('skipped, then «كتم» in the preview: the phone asks, and joining has the mic on', async () => {
   p = fakePlatform(NO, { mic: 'granted', cam: 'denied' });
   await mount(p);
   await press(R.permission.skip);
-  expect(await screen.findByTestId('room-mic-denied')).toBeTruthy();
+  expect(await screen.findByTestId('room-notice-both-denied')).toBeTruthy();
   await press(R.controls.mute);
   expect(p.media.askMic).toHaveBeenCalledTimes(1);
-  expect(screen.queryByTestId('room-mic-denied')).toBeNull();
+  expect(screen.queryByTestId('room-notice-both-denied')).toBeNull();
+  expect(screen.getByTestId('room-notice-cam-denied')).toBeTruthy();
   await press(R.preview.join);
   expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: false });
 });
@@ -72,7 +74,7 @@ test('the mic allowed after the camera: no notice left, the camera stays on', as
   await allow(p);
   p.media.askMic.mockResolvedValue('granted');
   await press(R.mic.allow);
-  expect(screen.queryByTestId(/^room-(mic|notice)-/)).toBeNull();
+  expect(screen.queryByTestId(/^room-notice-/)).toBeNull();
   expect(screen.getByTestId('preview-cam-1')).toBeTruthy();
   await press(R.preview.join);
   expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: true });

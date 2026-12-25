@@ -2,6 +2,7 @@ import { createBookStore } from '@ab/client-core/books';
 import { createMushafStore } from '@ab/client-core/mushaf';
 import { createVideoStore } from '@ab/client-core/video';
 import { AppText } from '../../../../ui';
+import type { MicOff } from '../../../model/mic.types';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../../model/room-types';
 import { fakeFiles, fakeFont } from '../../../mushaf/testing/mushaf-pages.fixture';
 import { LEAD } from '../../../mushaf/testing/mushaf-stage.fixture';
@@ -19,7 +20,7 @@ import { RoomLive } from '../RoomLive';
 const { Video } = fakePlatform();
 const noop = jest.fn();
 
-const controls = (mutedByStaff: boolean) => ({
+const controls = (mutedByStaff: boolean, micOff: MicOff | null) => ({
   toggleMic: noop,
   toggleCam: noop,
   nextOutput: noop,
@@ -29,7 +30,7 @@ const controls = (mutedByStaff: boolean) => ({
   front: true,
   switchCamera: noop,
   mutedByStaff,
-  micProblem: null,
+  micOff,
   turnMicOn: noop,
   closeMicNotice: noop,
 });
@@ -59,6 +60,7 @@ export const aVideo = (): RoomVideo => ({
 
 interface Drawn {
   mutedByStaff?: boolean;
+  micOff?: MicOff;
   board?: PhoneBoard;
   share?: RoomScreenShare;
   video?: RoomVideo;
@@ -86,7 +88,7 @@ export function drawRoom(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
     <RoomLive
       snap={shown}
       Video={Video}
-      controls={controls(mutedByStaff)}
+      controls={controls(mutedByStaff, drawn.micOff ?? null)}
       chatUnread={null}
       mushaf={{
         mushaf: createMushafStore(LEAD),

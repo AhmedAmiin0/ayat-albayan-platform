@@ -63,12 +63,15 @@ names no package, so it serves the fork as well.
   - permission step with the MSA reason, then the camera and microphone request. Android uses
     `PermissionsAndroid`. iOS asks inside `getUserMedia`. A refusal joins without that device and says so;
     «لا تسأل مجددًا» offers «افتح الإعدادات».
-  - a microphone that was wanted but is off is said in one line, before joining and in the room, with the
-    one button that helps: «اسمح بالميكروفون», «افتح الإعدادات» or «إعادة المحاولة». On Android the mic
-    button never shows on while the phone refuses it; iOS tells only when the microphone is turned on, so
-    there the line shows in the room. Allowed in the settings during the lesson, it comes on by itself.
-    The app's error report gets the reason alone (`room microphone off: blocked`); the family app sends
-    no reports, so there it stays on the phone.
+  - what the phone refuses now, of what is wanted, is said before joining in one line (the microphone, the
+    camera, or both) with the one button that helps: allow, or «افتح الإعدادات» with the steps there. Neither
+    button shows on while its device is refused. «انضم» stays under the part that scrolls.
+  - in the room, a microphone that was wanted but is off gets one card with its button («اسمح بالميكروفون»,
+    «افتح الإعدادات» or «إعادة المحاولة») and a cross. A new try keeps the card, its button busy. iOS tells
+    only when the microphone is turned on, so there only this card shows. On Android, a microphone allowed in
+    the settings during the lesson comes on by itself; on iOS changing that switch closes the app. The app's
+    error report gets the reason alone (`room microphone off: blocked`); the family app sends no reports, so
+    there it stays on the phone.
   - a preview of one's own camera, with mic and camera toggles, before «انضم».
   - in the room: كتم / الكاميرا / تبديل الكاميرا / مكبر الصوت ↔ السماعة / مغادرة (red).
   - a participant grid with names (one column for one or two, two columns above that). A shared screen is

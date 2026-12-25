@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 import { t } from '../../../../lib/i18n/i18n';
+import { palette } from '../../../../theme';
 import { aPhoneBoard } from '../../../board/testing/phone-board.fixture';
 import { drawRoom as draw, QUIET } from './live-kit';
 
@@ -53,4 +54,13 @@ test('the phone screen share: the teacher’s request banner and one’s share b
   );
   expect(screen.getByTestId('share-asks')).toBeTruthy();
   expect(screen.getByRole('button', { name: t.classroom.phoneShare.share })).toBeTruthy();
+});
+
+test('one’s own microphone off: a card in its own ground, clear of the reconnecting bar', async () => {
+  const color = palette.light;
+  await draw({ status: 'reconnecting' }, { micOff: { problem: 'failed', trying: false, said: 1 } });
+  const card = screen.getByTestId('room-mic-failed');
+  expect(card).toHaveStyle({ backgroundColor: color.badSoft });
+  expect(within(card).getByText(t.mobileRoom.mic.failed)).toHaveStyle({ color: color.ink });
+  expect(screen.getByTestId('room-mic')).toHaveStyle({ paddingVertical: 8 });
 });

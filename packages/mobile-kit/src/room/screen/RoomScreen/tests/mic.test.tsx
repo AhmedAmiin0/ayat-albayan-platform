@@ -1,7 +1,6 @@
 import { act, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { CREDS, fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
-import type { MicTurn } from '../../../model/mic.types';
 import { t } from '../../../../lib/i18n/i18n';
 import {
   ALL,
@@ -78,16 +77,6 @@ test('allowed but it does not start: said, reported, and a new try clears it', a
   await press(t.common.retry);
   expect(p.client.setMic).toHaveBeenCalledWith(true);
   expect(screen.queryByTestId('room-mic-failed')).toBeNull();
-});
-
-test('a new try takes the notice away, and says it again when it fails again', async () => {
-  await joinFailed();
-  let turned: (turn: MicTurn) => void = () => undefined;
-  p.client.setMic.mockImplementation(() => new Promise((r) => (turned = r)));
-  await press(t.common.retry);
-  expect(screen.queryByTestId('room-mic-failed')).toBeNull();
-  await act(async () => turned('failed'));
-  expect(screen.getByTestId('room-mic-failed')).toBeTruthy();
 });
 
 test('a microphone that did not start is not tried again by coming back', async () => {

@@ -67,7 +67,7 @@ test('muted by the staff, then the mic does not start: their notice does not com
   expect(screen.queryByText(STAFF_MUTE)).toBeNull();
   p.client.setMic.mockImplementation(() => new Promise(() => undefined));
   await press(t.common.retry);
-  expect(micNotice()).toBeNull();
+  expect(screen.getByTestId('room-mic-failed')).toBeTruthy();
   expect(screen.queryByText(STAFF_MUTE)).toBeNull();
 });
 

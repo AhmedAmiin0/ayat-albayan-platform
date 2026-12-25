@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { micBefore } from '../model/mic-problem';
+import { mediaWish } from '../model/cam-mic';
+import { refusalOf } from '../model/mic-problem';
 import type { CamMic } from '../model/mic.types';
 import type { PreviewCamera, RoomPlatform } from '../model/room-types';
 
@@ -8,11 +9,13 @@ import type { PreviewCamera, RoomPlatform } from '../model/room-types';
  * (closed when it goes, and on unmount).
  */
 export function useRoomPreview(platform: RoomPlatform, showing: boolean, access: CamMic) {
-  const { answer, askMic } = access;
+  const { answer, ask, askMic } = access;
   const [wanted, setWanted] = useState({ mic: true, cam: true });
   const [camera, setCamera] = useState<PreviewCamera | null>(null);
-  const mic = micBefore(answer.mic, wanted.mic);
-  const open = showing && wanted.cam && answer.cam === 'granted';
+  /** As joining would have them: never on while the phone refuses it. */
+  const on = mediaWish(answer, wanted);
+  const refusal = refusalOf(answer, wanted);
+  const open = showing && on.cam;
   useEffect(() => {
     if (!open) return undefined;
     let live = true;
@@ -31,12 +34,18 @@ export function useRoomPreview(platform: RoomPlatform, showing: boolean, access:
   }, [open, platform]);
   return {
     wanted,
-    mic,
+    on,
+    refusal,
     streamUrl: open ? (camera?.streamUrl ?? null) : null,
     toggleMic: () => {
-      setWanted((w) => ({ ...w, mic: !mic.on }));
+      setWanted((w) => ({ ...w, mic: !on.mic }));
       if (answer.mic !== 'granted') void askMic();
     },
-    toggleCam: () => setWanted((w) => ({ ...w, cam: !w.cam })),
+    toggleCam: () => {
+      setWanted((w) => ({ ...w, cam: !on.cam }));
+      if (answer.cam !== 'granted') void ask();
+    },
+    /** The notice's button: what it names is asked for, both in one dialog. */
+    allow: () => void (refusal?.devices === 'mic' ? askMic() : ask()),
   };
 }

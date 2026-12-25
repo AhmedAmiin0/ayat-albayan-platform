@@ -6,6 +6,21 @@ export type MicTurn = 'done' | 'refused' | 'failed';
 /** Why no one hears this person: not allowed yet, only the settings help, or it did not start. */
 export type MicProblem = Exclude<MediaAnswer, 'granted'> | 'failed';
 
+/** One's own microphone off in the room, as its notice shows it. */
+export interface MicOff {
+  problem: MicProblem;
+  /** The person's own new try is running. */
+  trying: boolean;
+  /** Grows each time it is to be read out, also with the same words. */
+  said: number;
+}
+
+/** What the phone refuses of what is wanted before joining; both devices make one refusal. */
+export interface Refusal {
+  devices: 'mic' | 'cam' | 'both';
+  why: Exclude<MediaAnswer, 'granted'>;
+}
+
 /** What the phone allows this room: read, and asked for. */
 export interface CamMic {
   answer: CamMicAnswer;

@@ -1,0 +1,87 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo, Linking, Platform } from 'react-native';
+import { t } from '../../../../lib/i18n/i18n';
+import type { MicOff } from '../../../model/mic.types';
+import { MicNotice } from './MicNotice';
+import { MicNoticeShowcase } from './MicNotice.showcase';
+
+const M = t.mobileRoom.mic;
+const settings = t.mobileRoom.permission.openSettings;
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+const off = (part: Partial<MicOff>): MicOff => ({
+  problem: 'failed',
+  trying: false,
+  said: 1,
+  ...part,
+});
+const draw = (part: Partial<MicOff>, onFix = jest.fn(), onClose = jest.fn()) =>
+  render(<MicNotice off={off(part)} onFix={onFix} onClose={onClose} />);
+
+beforeEach(() => jest.clearAllMocks());
+
+test.each([
+  ['denied', M.denied, M.allow],
+  ['failed', M.failed, t.common.retry],
+] as const)('%s: says no one hears you, its button tries again', async (problem, line, label) => {
+  const onFix = jest.fn();
+  await draw({ problem }, onFix);
+  expect(screen.getByText(line)).toBeTruthy();
+  await press(label);
+  expect(onFix).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('button', { name: settings })).toBeNull();
+});
+
+test.each([
+  ['ios', M.blocked],
+  ['android', M.blockedAndroid],
+] as const)('blocked on %s: the way in its settings, which the button opens', async (os, line) => {
+  jest.replaceProperty(Platform, 'OS', os);
+  const open = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+  const onFix = jest.fn();
+  await draw({ problem: 'blocked' }, onFix);
+  expect(screen.getByText(line)).toBeTruthy();
+  await press(settings);
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(onFix).not.toHaveBeenCalled();
+});
+
+test('during a try its one button is busy and says so', async () => {
+  await draw({ trying: true });
+  expect(screen.getByText(M.failed)).toBeTruthy();
+  expect(screen.getByRole('button', { name: M.trying, busy: true })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: t.common.retry })).toBeNull();
+});
+
+test('the cross closes it, on a 44 pt target', async () => {
+  const onClose = jest.fn();
+  await draw({}, jest.fn(), onClose);
+  expect(screen.getByRole('button', { name: t.common.close })).toHaveStyle({
+    width: 44,
+    height: 44,
+  });
+  await press(t.common.close);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('TalkBack reads the line, and VoiceOver hears it when it shows', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  await draw({});
+  expect(screen.getByText(M.failed).props.accessibilityLiveRegion).toBe('polite');
+  expect(say).toHaveBeenCalledWith(M.failed);
+});
+
+test('the same words after another failed try are a new line, so TalkBack reads them', async () => {
+  await draw({ said: 1 });
+  const first = screen.getByText(M.failed);
+  await screen.rerender(<MicNotice off={off({ said: 1 })} onFix={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByText(M.failed)).toBe(first);
+  await screen.rerender(<MicNotice off={off({ said: 2 })} onFix={jest.fn()} onClose={jest.fn()} />);
+  expect(screen.getByText(M.failed)).not.toBe(first);
+});
+
+test('the showcase shows every problem in both directions', async () => {
+  await render(<MicNoticeShowcase />);
+  expect(screen.getByTestId('showcase-rtl')).toBeTruthy();
+  expect(screen.getAllByTestId(/^room-mic-/)).toHaveLength(8);
+});

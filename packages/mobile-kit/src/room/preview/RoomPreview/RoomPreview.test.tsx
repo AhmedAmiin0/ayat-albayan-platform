@@ -1,30 +1,34 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { RoomPreview } from './RoomPreview';
+import type { RoomPreviewProps } from './RoomPreview.types';
 
 const R = t.mobileRoom;
 const C = R.controls;
 
 const PreviewVideo = ({ streamUrl }: { streamUrl: string }) => <Text>{`video ${streamUrl}`}</Text>;
 
-const preview = (streamUrl: string | null) => ({
-  streamUrl,
-  wanted: { mic: true, cam: false },
-  mic: { on: true, problem: null },
+const preview = (part: Partial<RoomPreviewProps['preview']> = {}) => ({
+  streamUrl: null,
+  on: { mic: true, cam: false },
+  refusal: null,
   toggleMic: jest.fn(),
   toggleCam: jest.fn(),
+  allow: jest.fn(),
+  ...part,
 });
 
+const draw = (shown: RoomPreviewProps['preview'], onJoin = jest.fn()) =>
+  render(<RoomPreview PreviewVideo={PreviewVideo} preview={shown} onJoin={onJoin} />);
+
 test('with a stream: the video, no recording claim, the toggles and joining', async () => {
-  const shown = preview('cam-1');
+  const shown = preview({ streamUrl: 'cam-1' });
   const onJoin = jest.fn();
-  await render(
-    <RoomPreview PreviewVideo={PreviewVideo} preview={shown} notice={null} onJoin={onJoin} />,
-  );
+  await draw(shown, onJoin);
   expect(screen.getByText('video cam-1')).toBeTruthy();
   expect(screen.queryByText(t.classroom.recordedNotice)).toBeNull();
-  expect(screen.queryByTestId('room-notice-denied')).toBeNull();
+  expect(screen.queryByTestId(/^room-notice-/)).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: C.mute }));
   await fireEvent.press(screen.getByRole('button', { name: C.camera }));
   await fireEvent.press(screen.getByRole('button', { name: R.preview.join }));
@@ -33,31 +37,18 @@ test('with a stream: the video, no recording claim, the toggles and joining', as
   expect(onJoin).toHaveBeenCalledTimes(1);
 });
 
-test('no stream: the camera-off words, and the notice when access was refused', async () => {
-  await render(
-    <RoomPreview
-      PreviewVideo={PreviewVideo}
-      preview={preview(null)}
-      notice="denied"
-      onJoin={jest.fn()}
-    />,
-  );
+test('no stream: the camera-off words, and the notice asks the phone again', async () => {
+  const shown = preview({ refusal: { devices: 'cam', why: 'denied' } });
+  await draw(shown);
   expect(screen.getByText(R.preview.camOff)).toBeTruthy();
-  expect(screen.getByTestId('room-notice-denied')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: R.permission.allowCam }));
+  expect(shown.allow).toHaveBeenCalledTimes(1);
 });
 
-test('it scrolls, so «انضم» is reached with the largest text on a small phone', async () => {
-  await render(
-    <RoomPreview
-      PreviewVideo={PreviewVideo}
-      preview={{ ...preview(null), mic: { on: false, problem: 'blocked' } }}
-      notice="blocked"
-      onJoin={jest.fn()}
-    />,
-  );
-  expect(screen.getByTestId('room-preview').props.contentContainerStyle).toMatchObject({
-    flexGrow: 1,
-  });
-  expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();
-  expect(screen.queryByTestId('room-notice-blocked')).toBeNull();
+test('«انضم» stays under the part that scrolls, so a notice never pushes it off', async () => {
+  await draw(preview({ refusal: { devices: 'both', why: 'blocked' } }));
+  const scrolls = within(screen.getByTestId('room-preview-scroll'));
+  expect(scrolls.getByTestId('room-notice-both-blocked')).toBeTruthy();
+  expect(scrolls.queryByRole('button', { name: R.preview.join })).toBeNull();
+  expect(screen.getByRole('button', { name: R.preview.join })).toBeTruthy();
 });

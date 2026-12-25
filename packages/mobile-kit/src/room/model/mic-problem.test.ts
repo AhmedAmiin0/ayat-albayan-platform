@@ -1,4 +1,4 @@
-import { joinProblem, keptAnswer, micBefore, problemAfter, problemOf } from './mic-problem';
+import { joinProblem, keptAnswer, problemAfter, problemOf, refusalOf } from './mic-problem';
 
 const G = { mic: 'granted', cam: 'granted' } as const;
 const ON = { mic: true, cam: true };
@@ -37,9 +37,23 @@ test('a later check cannot tell blocked from denied: blocked stays until it is a
   expect(keptAnswer(G, denied)).toEqual(denied);
 });
 
-test('before joining: on only when wanted and allowed; left off is no problem', () => {
-  expect(micBefore('granted', true)).toEqual({ on: true, problem: null });
-  expect(micBefore('blocked', true)).toEqual({ on: false, problem: 'blocked' });
-  expect(micBefore('granted', false)).toEqual({ on: false, problem: null });
-  expect(micBefore('denied', false)).toEqual({ on: false, problem: null });
+test('what the phone refuses now, of what is wanted: one device, or both in one', () => {
+  const NO = { mic: 'denied', cam: 'denied' } as const;
+  expect(refusalOf(G, ON)).toBeNull();
+  expect(refusalOf(NO, ON)).toEqual({ devices: 'both', why: 'denied' });
+  expect(refusalOf({ ...G, mic: 'blocked' }, ON)).toEqual({ devices: 'mic', why: 'blocked' });
+  expect(refusalOf({ ...G, cam: 'denied' }, ON)).toEqual({ devices: 'cam', why: 'denied' });
+});
+
+test('one of the two blocked: only the settings help, for both', () => {
+  expect(refusalOf({ mic: 'denied', cam: 'blocked' }, ON)).toEqual({
+    devices: 'both',
+    why: 'blocked',
+  });
+});
+
+test('a device left off on purpose is not named', () => {
+  const NO = { mic: 'blocked', cam: 'denied' } as const;
+  expect(refusalOf(NO, { mic: false, cam: true })).toEqual({ devices: 'cam', why: 'denied' });
+  expect(refusalOf(NO, { mic: false, cam: false })).toBeNull();
 });

@@ -50,6 +50,10 @@ export const mount = (p: FakePlatform, entry: Entry = {}) =>
     ),
   );
 
+/** The preview's camera button, on or off as the person sees it. */
+export const camShown = (on: boolean) =>
+  screen.getByRole('button', { name: t.mobileRoom.controls.camera, selected: on });
+
 export const press = async (label: string) =>
   fireEvent.press(await screen.findByRole('button', { name: label }));
 

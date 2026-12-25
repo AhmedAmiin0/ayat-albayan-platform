@@ -55,7 +55,7 @@ export function useRoomControls({ client, platform, snap, access }: ControlsInpu
     output,
     front,
     mutedByStaff: muted.byStaff,
-    micProblem: mic.problem,
+    micOff: mic.off,
     turnMicOn,
     closeMicNotice: mic.clear,
     toggleMic: snap.micOn ? turnMicOff : turnMicOn,

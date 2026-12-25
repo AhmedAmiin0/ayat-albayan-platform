@@ -84,10 +84,9 @@ test('back from the settings with the permission given: the blocked notice goes 
   p = fakePlatform({ mic: 'denied', cam: 'denied' }, { mic: 'blocked', cam: 'blocked' });
   await mount();
   await fireEvent.press(await screen.findByRole('button', { name: R.permission.allow }));
-  expect(await screen.findByTestId('room-mic-blocked')).toBeTruthy();
+  expect(await screen.findByTestId('room-notice-both-blocked')).toBeTruthy();
   p.media.check.mockResolvedValue({ mic: 'granted', cam: 'granted' });
   await act(async () => listeners.forEach((l) => l('active')));
-  expect(screen.queryByTestId('room-mic-blocked')).toBeNull();
-  expect(screen.queryByTestId('room-notice-blocked')).toBeNull();
+  expect(screen.queryByTestId(/^room-notice-/)).toBeNull();
   expect(await screen.findByTestId('preview-cam-1')).toBeTruthy();
 });

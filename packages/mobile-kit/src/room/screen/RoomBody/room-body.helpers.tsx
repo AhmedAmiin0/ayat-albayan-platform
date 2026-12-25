@@ -40,11 +40,10 @@ const STEPS: StepViews = {
       onBrowser={screen.browser}
     />
   ),
-  preview: (phase, { screen, platform }) => (
+  preview: (_, { screen, platform }) => (
     <RoomPreview
       PreviewVideo={platform.PreviewVideo}
       preview={screen.session.preview}
-      notice={phase.notice}
       onJoin={() => void screen.session.join()}
     />
   ),

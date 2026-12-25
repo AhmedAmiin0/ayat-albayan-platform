@@ -1,4 +1,4 @@
-import type { MicProblem, MicTurn } from './mic.types';
+import type { MicProblem, MicTurn, Refusal } from './mic.types';
 import type { CamMicAnswer, MediaAnswer, MediaWish } from './room-types';
 
 const REFUSED: Record<MediaAnswer, MicProblem | null> = {
@@ -24,11 +24,16 @@ export const joinProblem = (
   turn: MicTurn,
 ): MicProblem | null => (wanted.mic ? (problemOf(answer.mic) ?? problemAfter(turn)) : null);
 
-/** The microphone as joining would have it: never on while the phone refuses it. */
-export const micBefore = (answer: MediaAnswer, wanted: boolean) => ({
-  on: wanted && answer === 'granted',
-  problem: wanted ? problemOf(answer) : null,
-});
+const DEVICES = ['mic', 'cam'] as const;
+
+/** Read from the answers as they are now; one device blocked sends both to the settings. */
+export function refusalOf(answer: CamMicAnswer, wanted: MediaWish): Refusal | null {
+  const refused = DEVICES.filter((device) => wanted[device] && answer[device] !== 'granted');
+  const [first, second] = refused;
+  if (!first) return null;
+  const blocked = refused.some((device) => answer[device] === 'blocked');
+  return { devices: second ? 'both' : first, why: blocked ? 'blocked' : 'denied' };
+}
 
 const kept = (before: MediaAnswer, now: MediaAnswer): MediaAnswer =>
   before === 'blocked' && now === 'denied' ? 'blocked' : now;
