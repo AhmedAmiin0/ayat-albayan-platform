@@ -6,10 +6,11 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-it('keeps the name for the tab, empty before one is typed', () => {
-  expect(keptGuestName()).toBe('');
-  keepGuestName('سهيلة');
-  expect(keptGuestName()).toBe('سهيلة');
+it('keeps the name typed on a link for the tab, and off every other link', () => {
+  expect(keptGuestName('tok-1')).toBe('');
+  keepGuestName({ linkToken: 'tok-1', name: 'سهيلة' });
+  expect(keptGuestName('tok-1')).toBe('سهيلة');
+  expect(keptGuestName('tok-2')).toBe('');
 });
 
 it('carries on without storage: a private window may block it', () => {
@@ -18,6 +19,6 @@ it('carries on without storage: a private window may block it', () => {
   };
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
-  expect(() => keepGuestName('سهيلة')).not.toThrow();
-  expect(keptGuestName()).toBe('');
+  expect(() => keepGuestName({ linkToken: 'tok-1', name: 'سهيلة' })).not.toThrow();
+  expect(keptGuestName('tok-1')).toBe('');
 });

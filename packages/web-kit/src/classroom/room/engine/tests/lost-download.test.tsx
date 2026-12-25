@@ -49,14 +49,19 @@ describe('a call SDK that could not be downloaded', () => {
     expect(onRejoin).not.toHaveBeenCalled();
   });
 
-  it('names the connection only when the device is offline', async () => {
+  it('names the connection only when the device is offline, where it rejoins instead', async () => {
     goOffline();
-    open(offline);
+    const { onRejoin } = open(offline);
     expect(await screen.findByText(E.engine_load_offline)).toBeTruthy();
     expect(screen.queryByText(E.engine_load)).toBeNull();
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+    press(t.classroom.reload);
+    expect(reload).not.toHaveBeenCalled();
+    expect(onRejoin).toHaveBeenCalledOnce();
   });
 
-  it('sends the family to the lesson card, which a reload brings back in place of the room', async () => {
+  it('sends the family back to the card it joined from, which a reload shows again', async () => {
     saveChoice({ mic: true, cam: true });
     render(<ClassroomRoom join={JOIN} make={() => lazyRoom(offline)} variant="family" />);
     expect(await screen.findByText(E.engine_load_family)).toBeTruthy();

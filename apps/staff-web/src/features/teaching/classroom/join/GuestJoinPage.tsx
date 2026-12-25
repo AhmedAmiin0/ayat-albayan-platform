@@ -68,7 +68,7 @@ export function GuestJoinPage(props: Props) {
   const { linkToken, make, joinWith = joinAsGuest, title = t.classroom.guest.title, intro = words, problem } = props;
   const { cycle } = useClock();
   const problemOf = problem ?? ((e: unknown) => problemText(e, cycle));
-  const [name, setName] = useState(keptGuestName);
+  const [name, setName] = useState(() => keptGuestName(linkToken));
   const [missing, setMissing] = useState(false);
   const join = useMutation({ mutationFn: (send: Send) => send() });
 
@@ -77,7 +77,7 @@ export function GuestJoinPage(props: Props) {
   }
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
-    keepGuestName(name);
+    keepGuestName({ linkToken, name });
     const send = sendFor({ known, linkToken, name, joinWith });
     setMissing(send === null);
     if (send) join.mutate(send);

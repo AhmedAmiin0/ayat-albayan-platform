@@ -41,7 +41,9 @@ test('a guest whose call SDK did not load reloads the page and gets in, the name
   await shot(guest, 'guest-sdk-not-loaded');
 
   await guest.unroute(SDK);
+  const reloaded = guest.waitForEvent('load');
   await guest.getByRole('button', { name: C.reload }).click();
+  await reloaded;
   await expect(name).toHaveValue('سهيلة');
   await guest.getByRole('button', { name: C.guest.join }).click();
   await expectConnected(guest, 2);

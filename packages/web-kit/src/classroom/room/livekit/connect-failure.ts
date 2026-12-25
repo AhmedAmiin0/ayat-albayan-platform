@@ -19,7 +19,10 @@ type Words = (at: ConnectFailure) => string;
 
 const unreachable: Words = () => E.server_unreachable;
 
-/** A reload brings the family back to its page, not into the room: it joins from the card there. */
+/**
+ * A reload brings the family back to its page, not into the room: it joins from the card there, a
+ * lesson's or a meeting's.
+ */
 const NOT_LOADED: Readonly<Record<AppSide, Readonly<Record<'online' | 'offline', string>>>> = {
   staff: { online: E.engine_load, offline: E.engine_load_offline },
   family: { online: E.engine_load_family, offline: E.engine_load_offline_family },
