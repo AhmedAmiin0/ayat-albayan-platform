@@ -36,7 +36,9 @@ const seen = { expectedStartsAt: startsAt, timeOffId: LEAVE_ID };
 const second = secondLesson().build();
 const toTop = jest.spyOn(ScrollView.prototype, 'scrollTo');
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
-const choose = (name: string | RegExp) => fireEvent.press(screen.getByRole('radio', { name }));
+/** The names come with a second answer, after the lesson itself. */
+const choose = async (name: string | RegExp) =>
+  fireEvent.press(await screen.findByRole('radio', { name }));
 const wrote = () => mockApi.writes().map(({ path, body }) => [path, body]);
 
 async function show(...rows: Parameters<typeof coverList>) {
