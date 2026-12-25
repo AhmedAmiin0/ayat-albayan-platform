@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import type { AttendanceTableRow, AttendanceTotalKind } from '@ab/shared';
 import type { StatusStyle } from '@ab/money';
 import { dateText, monthText, type ClockCycle } from '@ab/time';
@@ -32,10 +33,12 @@ export function totalsItems(
 
 /** A cancelled or moved lesson shows its status, which follows lesson_confirmation_required. */
 export function rowChip(
-  row: Pick<AttendanceTableRow, 'kind' | 'status'>,
+  row: Pick<AttendanceTableRow, 'kind' | 'status' | 'given_to_stand_in'>,
   status: Pick<LessonStatusText, 'look' | 'label'>,
 ): StatusStyle & { label: string } {
-  if (row.kind === null || row.kind === 'cancelled') return { ...status.look(row.status), label: status.label(row.status) };
+  const shown = shownStatus(row);
+  if (row.kind === null || row.kind === 'cancelled')
+    return { ...status.look(shown), label: status.label(shown) };
   return { ...ATTENDANCE_STYLE[row.kind], label: t.sales.student.kind[row.kind] };
 }
 

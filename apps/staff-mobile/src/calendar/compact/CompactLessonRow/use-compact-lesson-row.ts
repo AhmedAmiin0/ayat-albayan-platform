@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import { wallParts } from '@ab/schedule';
 import { isRunningLesson } from '@ab/shared';
 import { useWindowDimensions } from 'react-native';
@@ -21,7 +22,7 @@ export function useCompactLessonRow<L extends CompactLesson>(props: CompactLesso
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const text = useLessonStatusText();
-  const words = { status: lesson.status, running: isRunningLesson(lesson, useNow()), text };
+  const words = { status: shownStatus(lesson), running: isRunningLesson(lesson, useNow()), text };
   const time = lessonClock(lesson.starts_at, tz, cycle);
   // A `?date` (Riyadh) day: another day for the viewer is named (dated rows already say it).
   const hint = dated ? null : viewerDayHint(lesson.starts_at, tz);

@@ -1,5 +1,6 @@
 import { COURSE_PAUSE_REASON } from '@ab/shared';
 import { isOpenLesson, type LessonView } from '@ab/schedule';
+import { type ShownStatus, shownStatus } from '../lessons';
 
 // Only what the teacher may read; an admin's other cancel text can carry money, so it never shows.
 
@@ -16,14 +17,15 @@ export interface LessonChange {
 
 type ChangeLesson = Pick<
   LessonView,
-  'id' | 'status' | 'starts_at' | 'cancel_reason' | 'rescheduled_from_id'
+  'id' | 'status' | 'starts_at' | 'cancel_reason' | 'rescheduled_from_id' | 'given_to_stand_in'
 > & { time_edit?: LessonView['time_edit'] };
 
 type Reason = (l: ChangeLesson) => string | null;
 const own: Reason = (l) => l.cancel_reason;
 const pauseOnly: Reason = (l) => (l.cancel_reason === COURSE_PAUSE_REASON ? l.cancel_reason : null);
 
-const CANCELLED: Partial<Record<LessonView['status'], { who: ChangeWho; reason: Reason }>> = {
+/** A lesson given to a stand-in is not here: the bell has told the teacher (docs/81-hr.md §5.7). */
+const CANCELLED: Partial<Record<ShownStatus, { who: ChangeWho; reason: Reason }>> = {
   cancelled_by_teacher: { who: 'teacher', reason: own },
   cancelled_by_admin: { who: 'admin', reason: pauseOnly },
   rescheduled: { who: 'moved', reason: own },
@@ -38,7 +40,7 @@ const movedTo = (lessons: readonly ChangeLesson[], id: string): string | null =>
 
 /** A cancelled or moved-away lesson: who, the reason she may read, and where it went. */
 function closedChange(l: ChangeLesson, lessons: readonly ChangeLesson[]): LessonChange | null {
-  const rule = CANCELLED[l.status];
+  const rule = CANCELLED[shownStatus(l)];
   if (!rule) return null;
   return { who: rule.who, reason: rule.reason(l), from: null, to: movedTo(lessons, l.id) };
 }

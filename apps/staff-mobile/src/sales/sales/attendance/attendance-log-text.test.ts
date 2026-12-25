@@ -46,6 +46,14 @@ test("the chip: the student's day as «الحضور» says it; a cancelled or mo
   expect(rowChip(logRow({ kind: null, status: 'rescheduled' }), on).label).toBe(t.enums.lessonStatus.rescheduled);
 });
 
+test('a lesson somebody else holds this time never reads as moved (docs/81 §5.7)', () => {
+  const given = logRow({ kind: null, status: 'rescheduled', given_to_stand_in: true });
+  expect(rowChip(given, on)).toEqual({
+    ...lessonStatusStyle.rescheduled,
+    label: t.lessons.givenAway.full,
+  });
+});
+
 test('tags: trial, makeup, moved-in and late, only those that apply', () => {
   expect(rowTags(logRow())).toEqual([]);
   expect(rowTags(logRow({ is_trial: true, is_makeup: true, is_rescheduled: true, attendance: 'late' }))).toEqual([w.trial, w.makeup, w.moved, w.late]);

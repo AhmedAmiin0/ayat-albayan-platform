@@ -48,6 +48,12 @@ describe('todayAlerts', () => {
     expect(kinds({ lessons: [old, neu] })).toEqual(['changed:n']);
   });
 
+  it('says nothing of a lesson somebody else holds at the same hour (docs/81 §5.7)', () => {
+    const given = { status: 'rescheduled', given_to_stand_in: true } as const;
+    expect(kinds({ lessons: [lesson({ id: 'g', ...given })] })).toEqual([]);
+    expect(kinds({ lessons: [lesson({ id: 'm', status: 'rescheduled' })] })).toEqual(['changed:m']);
+  });
+
   it('only today in her zone, in start order', () => {
     const late = lesson({ id: 'late', status: 'cancelled_by_teacher', starts_at: '2026-11-14T15:00:00Z' });
     const early = lesson({ id: 'early', status: 'cancelled_by_teacher', starts_at: '2026-11-14T10:00:00Z' });

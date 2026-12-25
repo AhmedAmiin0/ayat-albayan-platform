@@ -14,6 +14,7 @@ import {
 } from '@ab/schedule';
 import { z } from 'zod';
 import type { Role } from '@/common/auth/verify-token';
+import { givenToStandIn } from './store/hand-over';
 import type { LessonRow } from './store/lesson-row';
 import { lessonReport, readerWindow } from './store/lesson-report';
 import type { SeqMap } from './lessons.repo';
@@ -78,7 +79,7 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
     meeting_link: row.meeting_link,
     // The lesson's own teacher decides (a substitute's mode applies), migration 490.
     platform_classroom: usesPlatform(meetingModeOf(row.teacher?.meeting_mode), ctx.academyAuto ?? false),
-    cancel_reason: row.cancel_reason,
+    ...closedAs(row, ctx.role),
     override_reason: row.override_reason,
     confirmed_at: row.confirmed_at === null ? null : iso(row.confirmed_at),
     teacher_confirmed_at: row.teacher_confirmed_at ? iso(row.teacher_confirmed_at) : null,
@@ -92,6 +93,18 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
     // R-SCH-11: only an admin edits a time in place; a teacher proposes (R-SCH-08) or notes it in the report.
     time_edit_mode: isAdmin(ctx) ? timeEditMode(row.status) : null,
     time_edit: timeEdit(row, ctx.role),
+  };
+}
+
+/** A teacher reads that somebody else holds the lesson, never why (docs/81-hr.md §5.7). */
+function closedAs(
+  row: LessonRow,
+  role: ViewContext['role'],
+): Pick<LessonView, 'cancel_reason' | 'given_to_stand_in'> {
+  if (!givenToStandIn(row)) return { cancel_reason: row.cancel_reason };
+  return {
+    cancel_reason: role === 'teacher' ? null : row.cancel_reason,
+    given_to_stand_in: true,
   };
 }
 

@@ -7,7 +7,7 @@ import {
 } from '@ab/shared';
 import { monthRangeIn, RIYADH_TZ, zonedPartsIn } from '@ab/time';
 import { isTrialLesson } from '@/modules/finance/subscriptions';
-import { moveOf, reasonShown, type AttendanceReader } from './lesson-row-notes';
+import { moveOf, reasonShown, tookOver, type AttendanceReader } from './lesson-row-notes';
 import type { AttendanceLessonRow, AttendanceReportRow } from './student-attendance.rows';
 import { rowReport, type ReportWindow } from './teacher-row-report';
 
@@ -49,7 +49,7 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
     cancel_reason: reasonShown[o.reader](l) ? l.cancel_reason : null,
     is_trial: isTrialLesson(l, own?.chargeable ?? true),
     is_makeup: l.makeup_of_id !== null,
-    is_rescheduled: l.rescheduled_from_id !== null,
+    is_rescheduled: l.rescheduled_from_id !== null && !tookOver(l),
     ...moveOf(l),
   };
 }
@@ -106,7 +106,9 @@ export function toAttendanceTable(input: TableInput, now: Date): StudentAttendan
     return { ...row, ...REPORT_OF[reader](report, { now, minutes }) };
   });
   items.sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
-  const totals = attendanceTableTotals(items.map(forTotals));
+  // A lesson a stand-in holds counts once, on the stand-in's row.
+  const counted = items.filter((row) => !row.given_to_stand_in);
+  const totals = attendanceTableTotals(counted.map(forTotals));
   const months = monthsOf(input.starts, now, tz);
   return { month: input.month, months, items, totals, mine: input.mine };
 }

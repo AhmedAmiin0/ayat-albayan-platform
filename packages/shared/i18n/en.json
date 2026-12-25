@@ -1536,6 +1536,10 @@
       "scheduled": "Scheduled",
       "scheduledShort": "Upcoming"
     },
+    "givenAway": {
+      "full": "With another teacher this time",
+      "short": "Another teacher"
+    },
     "correct": {
       "title": "Did the lesson not take place?",
       "hint": "This lesson was recorded as held automatically after it ended. If it did not take place, pick the reason.",

@@ -21,6 +21,13 @@ test('not required: «قادمة» / «مجدولة» in the neutral look, never
   expect(text.label('completed')).toBe(t.enums.lessonStatus.completed);
 });
 
+test('a lesson somebody else holds this time says so in the look of a closed one', () => {
+  const text = lessonStatusText(false);
+  expect(text.word('given_to_stand_in')).toBe(t.lessons.givenAway.short);
+  expect(text.label('given_to_stand_in')).toBe(t.lessons.givenAway.full);
+  expect(text.look('given_to_stand_in')).toEqual(lessonStatusStyle.rescheduled);
+});
+
 test('the hook follows the academy setting, ON by default (owner 2026-11-03)', async () => {
   const on = await renderHook(() => useLessonStatusText());
   expect(on.result.current.required).toBe(true);

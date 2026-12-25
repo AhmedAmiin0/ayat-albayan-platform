@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import type { AttendanceKind, AttendanceTableRow } from '@ab/shared';
 import { StatusChip, useLessonStatusText } from '@ab/web-kit';
 import { attendanceChip } from '@/features/teaching/teacher-board/cells/attendance-style';
@@ -6,8 +7,10 @@ import { attendanceChip } from '@/features/teaching/teacher-board/cells/attendan
 const ownDay = (kind: AttendanceKind | null): kind is Exclude<AttendanceKind, 'cancelled'> =>
   kind !== null && kind !== 'cancelled';
 
-export function AttendanceStatus({ row }: { row: Pick<AttendanceTableRow, 'kind' | 'status'> }) {
+type StatusRow = Pick<AttendanceTableRow, 'kind' | 'status' | 'given_to_stand_in'>;
+
+export function AttendanceStatus({ row }: { row: StatusRow }) {
   const status = useLessonStatusText();
-  const chip = ownDay(row.kind) ? attendanceChip(row.kind) : status.chip(row.status);
+  const chip = ownDay(row.kind) ? attendanceChip(row.kind) : status.chip(shownStatus(row));
   return <StatusChip size="sm" {...chip} />;
 }

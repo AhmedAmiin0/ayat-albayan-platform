@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import { lessonWhenAt } from '@ab/shared';
 import { subscriptionStatusStyle } from '@ab/money';
 import type { LessonView } from '@ab/schedule';
@@ -41,7 +42,7 @@ export function LessonDetails({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <StatusChip {...status.chip(lesson.status)} className="justify-self-start" />
+        <StatusChip {...status.chip(shownStatus(lesson))} className="justify-self-start" />
         <LessonTags lesson={lesson} />
         <TeacherConfirmedTag lesson={lesson} />
       </div>

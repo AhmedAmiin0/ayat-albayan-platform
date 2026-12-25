@@ -21,11 +21,11 @@ interface AttendanceWindow {
 
 const LESSON_COLUMNS =
   'id, teacher_id, starts_at, ends_at, status, cancel_reason, rule_id, instant, makeup_of_id, ' +
-  'rescheduled_from_id, time_edit_was';
+  'rescheduled_from_id, stand_in_for, time_edit_was';
 /** Self-FK embeds as in lesson-row.ts: the replaced lesson and the lesson it moved to. */
 const LESSON_EMBEDS =
-  'moved_from:rescheduled_from_id(starts_at, cancel_reason, teacher_id), ' +
-  'moved_to:lessons!rescheduled_from_id(starts_at), ' +
+  'moved_from:rescheduled_from_id(starts_at, cancel_reason, teacher_id, stand_in_for), ' +
+  'moved_to:lessons!rescheduled_from_id(starts_at, teacher_id, stand_in_for), ' +
   'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz), ' +
   'teacher:teachers(display_name_ar), own:lesson_students!inner(student_id, attendance, chargeable)';
 const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}`;

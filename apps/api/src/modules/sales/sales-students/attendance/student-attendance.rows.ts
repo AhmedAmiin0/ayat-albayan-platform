@@ -3,14 +3,15 @@ import type { Attendance, LessonStatus, PackageSize } from '@ab/catalog';
 
 // The rows StudentAttendanceRepo reads (whitelisted columns; docs/46 C5, docs/47).
 
+/** Who holds a lesson, and for whom while standing in (docs/81-hr.md §5.4). */
+type LessonHolder = Pick<Tables<'lessons'>, 'starts_at' | 'teacher_id' | 'stand_in_for'>;
+
 /**
  * A lesson of the student in the month: never its meeting_link, notes or a price. `own` is the
  * student's row only.
  */
-export interface AttendanceLessonRow {
+export interface AttendanceLessonRow extends LessonHolder {
   id: string;
-  teacher_id: string;
-  starts_at: string;
   ends_at: string;
   status: LessonStatus;
   cancel_reason: string | null;
@@ -21,8 +22,8 @@ export interface AttendanceLessonRow {
   /** The last in-place time edit's old times (migration 174), unparsed. */
   time_edit_was: Json | null;
   /** The lesson this one replaced (a one-lesson move), and the one it moved to. */
-  moved_from: { starts_at: string; cancel_reason: string | null; teacher_id: string } | null;
-  moved_to: { starts_at: string }[];
+  moved_from: (LessonHolder & { cancel_reason: string | null }) | null;
+  moved_to: LessonHolder[];
   /** `ends_on` (a calendar day in `tz`): a series end or a course stop (docs/47). */
   rule: { package: PackageSize | null; ends_on: string | null; tz: string } | null;
   teacher: { display_name_ar: string } | null;

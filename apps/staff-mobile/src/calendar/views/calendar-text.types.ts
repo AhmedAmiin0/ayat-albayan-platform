@@ -1,13 +1,10 @@
-import type { LessonStatus } from '@ab/catalog';
+import type { LessonView } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
 import type { LessonStatusText } from '@/core/ui/feedback/lesson-status';
 
 /** What the week and month draw of a lesson: every role's lessons have these. */
-export interface CalendarLesson {
-  id: string;
-  starts_at: string;
-  ends_at: string;
-  status: LessonStatus;
+export interface CalendarLesson
+  extends Pick<LessonView, 'id' | 'starts_at' | 'ends_at' | 'status' | 'given_to_stand_in'> {
   students: readonly { name: string }[];
 }
 
