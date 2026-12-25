@@ -11,7 +11,7 @@ import {
   slotBooking,
 } from '../../../support/teaching/teacher-clash';
 
-// Migration 20261230000140: a group that collects seats holds its hours before its lessons are
+// Migration 20261229000830: a group that collects seats holds its hours before its lessons are
 // written. FAR is 03:07Z, 06:07 in Riyadh.
 
 const MIN = 60_000;

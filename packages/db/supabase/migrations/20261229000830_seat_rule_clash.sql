@@ -9,7 +9,7 @@
 -- the same transaction, as a booking does. In the hour a clock change skips or repeats, the hour held
 -- can be the other one than the generator's (wallToUtc).
 -- SQL test: e2e/tests/teaching/seat-lessons/seat-rule-clash*.sql.spec.ts
--- MANUAL ROLLBACK, before the one of 110: re-run raise_teacher_clash from 20261123000200_teacher_clash_lock.sql, then drop
+-- MANUAL ROLLBACK, before the one of 800: re-run raise_teacher_clash from 20261123000200_teacher_clash_lock.sql, then drop
 --   function public.unwritten_rule_clash(jsonb).
 
 set local lock_timeout = '5s';

@@ -4,7 +4,7 @@ import { earningOf } from '../../../support/finance/earnings';
 import { childRow, lessonRow, moment, teacherRow } from '../../../support/teaching/lesson-rows';
 import { seatRule } from '../../../support/teaching/seat-lessons';
 
-// Migration 20261230000150: the pay of a group lesson. The teacher's rate for 45 minutes is 70.
+// Migration 20261229000840: the pay of a group lesson. The teacher's rate for 45 minutes is 70.
 
 /** A group lesson with three children, held or not, under this pay. */
 async function groupLesson(

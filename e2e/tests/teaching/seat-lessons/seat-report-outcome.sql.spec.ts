@@ -11,7 +11,7 @@ import {
   undone,
 } from '../../../support/teaching/seat-lessons';
 
-// Migration 20261230000180: the reports of two children of a group settle their lesson, whichever
+// Migration 20261229000870: the reports of two children of a group settle their lesson, whichever
 // comes first and whether or not the room was read before them.
 
 type Step = 'room' | [of: number, attendance: Attendance];

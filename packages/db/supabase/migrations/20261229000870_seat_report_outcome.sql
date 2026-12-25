@@ -9,7 +9,7 @@
 -- before the reports. A cancelled or moved lesson is refused above, so an open one is all it closes.
 -- With no seat rule in the database every submit writes what it wrote before.
 -- SQL test: e2e/tests/teaching/seat-lessons/seat-report-outcome.sql.spec.ts
--- MANUAL ROLLBACK, before the one of 110 and only while no seat rule has a lesson: re-run
+-- MANUAL ROLLBACK, before the one of 800 and only while no seat rule has a lesson: re-run
 --   submit_report from 20261001000167_report_program.sql.
 
 create or replace function public.submit_report(p jsonb) returns jsonb

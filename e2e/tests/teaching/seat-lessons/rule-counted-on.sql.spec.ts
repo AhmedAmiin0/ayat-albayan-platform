@@ -4,7 +4,7 @@ import { childRow, lessonRow, moment, teacherRow } from '../../../support/teachi
 import { seatRule } from '../../../support/teaching/seat-lessons';
 import { outcome } from '../../../support/teaching/teacher-clash';
 
-// Migration 20261230000110: what a rule's lessons are counted on, and the number of a lesson in
+// Migration 20261229000800: what a rule's lessons are counted on, and the number of a lesson in
 // its series.
 
 test.describe('a rule counted on a seat', () => {

@@ -7,7 +7,7 @@
 -- So a lesson paid per child gets its children before its outcome: with nobody on it, it pays 0.
 -- Unit twin: planEarningSync in @ab/money.
 -- SQL test: e2e/tests/teaching/seat-lessons/seat-teacher-pay.sql.spec.ts
--- MANUAL ROLLBACK, before the one of 110: re-run sync_teacher_earning from 20261005000200_teacher_pay_rule.sql, then drop
+-- MANUAL ROLLBACK, before the one of 800: re-run sync_teacher_earning from 20261005000200_teacher_pay_rule.sql, then drop
 --   function public.rule_pay_for(uuid, uuid).
 
 create or replace function public.rule_pay_for(p_rule uuid, p_lesson uuid) returns numeric

@@ -11,7 +11,7 @@ import {
 } from '../../../support/teaching/lesson-rows';
 import { seatRule } from '../../../support/teaching/seat-lessons';
 
-// Migration 20261230000120: lessons counted on a seat never move a number of the private package.
+// Migration 20261229000810: lessons counted on a seat never move a number of the private package.
 
 /** Every number the package shows for one child, as one text to compare. */
 async function numbers(tx: Tx, child: string): Promise<string> {

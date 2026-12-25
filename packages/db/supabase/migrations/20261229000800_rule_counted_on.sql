@@ -16,7 +16,7 @@
 --   schedule_rule_students_package_only  refuses a child on a rule not counted on the package: whose
 --                                  student a child is, and what the horizon job writes, is read there.
 -- SQL test: e2e/tests/teaching/seat-lessons/rule-counted-on.sql.spec.ts
--- MANUAL ROLLBACK, after the code's and the last of 180, 150, 140, 130, 120 (their functions read
+-- MANUAL ROLLBACK, after the code's and the last of 870, 840, 830, 820, 810 (their functions read
 --   these columns). Only while no seat rule has a lesson: without the mark a group lesson is a
 --   private one, so it uses up packages and opens files. Once one has, end the seat rules, revert the
 --   code alone and leave these files in place; nothing older writes the columns. Then drop trigger

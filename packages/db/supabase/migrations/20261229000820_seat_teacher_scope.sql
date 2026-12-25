@@ -6,7 +6,7 @@
 --     channel between the family and the private teacher; only an open channel, as before.
 -- With no seat rule in the database each gives the rows it gave before.
 -- SQL test: e2e/tests/teaching/seat-lessons/seat-teacher-scope.sql.spec.ts
--- MANUAL ROLLBACK, before the one of 110 and only while no seat rule has a lesson: re-run
+-- MANUAL ROLLBACK, before the one of 800 and only while no seat rule has a lesson: re-run
 --   the three definitions from the files named above, teacher_student_ids as «create or replace».
 
 create or replace function public.teacher_student_ids(p_teacher_id uuid)

@@ -3,7 +3,7 @@ import { rolledBack, type Tx } from '../../../support/core/rls';
 import { childRow, lessonRow, moment, teacherRow } from '../../../support/teaching/lesson-rows';
 import { seatRule } from '../../../support/teaching/seat-lessons';
 
-// Migration 20261230000130: a group lesson does not make its teacher the child's private teacher.
+// Migration 20261229000820: a group lesson does not make its teacher the child's private teacher.
 
 /** What each function says about this teacher and child. */
 async function scope(tx: Tx, o: { teacher: string; child: string }) {

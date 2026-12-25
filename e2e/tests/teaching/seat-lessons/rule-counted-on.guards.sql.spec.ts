@@ -5,7 +5,7 @@ import { childRow, packageRow, ruleRow, teacherRow } from '../../../support/teac
 import { seatRule } from '../../../support/teaching/seat-lessons';
 import { outcome } from '../../../support/teaching/teacher-clash';
 
-// Migration 20261230000110: what the database itself keeps apart, whoever writes.
+// Migration 20261229000800: what the database itself keeps apart, whoever writes.
 
 test.describe('a package rule and a seat rule', () => {
   test.beforeEach(() =>
