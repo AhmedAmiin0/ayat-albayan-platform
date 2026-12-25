@@ -7,5 +7,10 @@ import type { DepartmentFieldProps } from './DepartmentField.types';
 export function useDepartmentField({ value, onChange, kept }: DepartmentFieldProps) {
   const groups = useQuery(departments);
   const options = departmentOptions(groups.data?.items, kept);
-  return { groups, select: { label: t.hr.newPerson.department, options, value, onChange } };
+  return {
+    select: { label: t.hr.newPerson.department, options, value, onChange },
+    waiting: groups.isPending,
+    failed: groups.isLoadingError,
+    retry: () => void groups.refetch(),
+  };
 }

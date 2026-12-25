@@ -8,12 +8,10 @@ import { FactList } from '@/features/people/staff/records/FactList';
 import { StatePill } from '@/features/people/staff/records/StatePill';
 import type { PastContractsProps } from './PastContracts.types';
 
-const C = t.hr.file.contract;
-
 /** The contracts that are over; each can still be corrected, as when its last day was mistyped. */
 export function PastContracts({ contracts, onEdit, onClose }: PastContractsProps) {
   return (
-    <Dialog title={C.pastTitle} onClose={onClose}>
+    <Dialog title={t.hr.file.contract.pastTitle} onClose={onClose}>
       <ul className="grid gap-4">
         {contracts.map((contract) => (
           <li key={contract.id} className="rounded-md bg-sunk px-4 pt-3 pb-1">
@@ -23,11 +21,11 @@ export function PastContracts({ contracts, onEdit, onClose }: PastContractsProps
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label={`${C.edit}: ${dayText(contract.from_day)}`}
+                aria-label={`${t.hr.file.contract.edit}: ${dayText(contract.from_day)}`}
                 onClick={() => onEdit(contract)}
               >
                 <Icon name="pencil" />
-                {C.edit}
+                {t.hr.file.contract.edit}
               </Button>
             )}
           </li>

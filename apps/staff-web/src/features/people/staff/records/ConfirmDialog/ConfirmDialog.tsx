@@ -1,12 +1,13 @@
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import { hrErrorText } from '@/features/people/staff/api';
+import { leaveOf } from './confirm-dialog.helpers';
 import type { ConfirmDialogProps } from './ConfirmDialog.types';
 
 /** A change that asks first: cancel has the focus, and it stays until the answer is there. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { title, text, yes, onYes, onClose, write } = props;
+  const { title, text, yes, onYes, write } = props;
   const problem = hrErrorText(write.error, props.messages);
-  const leave = () => (write.isPending ? undefined : onClose());
+  const leave = leaveOf(props);
   return (
     <Dialog
       title={title}
