@@ -1,8 +1,8 @@
-import { useBackHeld } from '@/core/nav/use-back-held';
+import { usePageHeld } from '@/core/nav/use-page-held';
 import type { RefreshPageProps } from './RefreshPage.types';
 
-/** While the page is busy neither the arrow nor Android's back leaves it. */
+/** While the page is busy nothing leaves it but another tab. */
 export function useRefreshPage({ busy = false }: Pick<RefreshPageProps, 'busy'>) {
-  useBackHeld(busy);
+  usePageHeld(busy);
   return { busy };
 }
