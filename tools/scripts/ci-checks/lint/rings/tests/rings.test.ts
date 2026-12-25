@@ -1,26 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { test, type TestContext } from 'node:test';
+import { test } from 'node:test';
 import { problemsOf, ringsIn } from '../rings.ts';
-
-const SRC = 'apps/api/src';
-
-function tree(t: TestContext, files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), 'rings-'));
-  t.after(() => rmSync(root, { recursive: true }));
-  const all = {
-    'tsconfig.base.json': '{"compilerOptions":{"paths":{"@/*":["${configDir}/src/*"]}}}',
-    'apps/api/tsconfig.json': '{"extends":"../../tsconfig.base.json"}',
-    ...Object.fromEntries(Object.entries(files).map(([f, text]) => [`${SRC}/${f}`, text])),
-  };
-  for (const [file, text] of Object.entries(all)) {
-    mkdirSync(dirname(join(root, file)), { recursive: true });
-    writeFileSync(join(root, file), text);
-  }
-  return root;
-}
+import { SRC, tree } from './tree.ts';
 
 test('two features that reach each other through their index files are one ring', (t) => {
   const root = tree(t, {
@@ -45,6 +26,14 @@ test('a way back that only carries types, or only a test takes, makes no ring', 
   assert.deepEqual(ringsIn(root), []);
 });
 
+test('a ring through a test folder counts when the code itself imports it', (t) => {
+  const root = tree(t, {
+    'b.ts': "import './testing/b';",
+    'testing/b.ts': "import '../b';",
+  });
+  assert.deepEqual(ringsIn(root), [['b.ts', 'testing/b.ts'].map((f) => `${SRC}/${f}`)]);
+});
+
 test('the largest ring comes first', (t) => {
   const root = tree(t, {
     'a.ts': "import './b';",
@@ -59,26 +48,36 @@ test('the largest ring comes first', (t) => {
   );
 });
 
-test('more files in rings than the base branch is a problem; as many or fewer is not', () => {
-  const ring = (n: number): string[] => Array.from({ length: n }, (_, i) => `f${i}.ts`);
-  assert.deepEqual(problemsOf([ring(3)], [ring(3)]), []);
-  assert.deepEqual(problemsOf([ring(2)], [ring(3)]), []);
-  assert.deepEqual(problemsOf([ring(4)], [ring(3)]), [
-    '4 files in import loops, the base branch has 3',
-    '4 files in the largest loop, the base branch has 3',
-  ]);
-  assert.equal(problemsOf([ring(3), ring(2)], [ring(3)]).length, 1);
-});
+const rings = (...sizes: number[]): string[][] =>
+  sizes.map((size, r) => Array.from({ length: size }, (_, i) => `${r}-${i}.ts`));
 
-test('two rings that grow together into one are a problem even with as many files', () => {
-  assert.equal(
-    problemsOf(
-      [['a', 'b', 'c', 'd']],
-      [
-        ['a', 'b'],
-        ['c', 'd'],
-      ],
-    ).length,
-    1,
-  );
-});
+const allowed: { name: string; now: number[]; base: number[] }[] = [
+  { name: 'the same rings', now: [16, 11, 6], base: [16, 11, 6] },
+  { name: 'a smaller ring', now: [2], base: [3] },
+  { name: 'no ring left', now: [], base: [3] },
+  { name: 'a ring that splits', now: [3, 2], base: [5] },
+];
+for (const { name, now, base } of allowed) {
+  test(`problemsOf allows ${name}`, () => {
+    assert.deepEqual(problemsOf(rings(...now), rings(...base)), []);
+  });
+}
+
+const refused: { name: string; now: number[]; base: number[]; problem: string }[] = [
+  { name: 'the first ring', now: [2], base: [], problem: 'largest loop: 2 files' },
+  { name: 'a ring that grows', now: [4], base: [3], problem: 'largest loop: 4 files' },
+  { name: 'one ring more', now: [3, 2], base: [3], problem: '2 largest loops: 5 files' },
+  { name: 'two rings that join', now: [4], base: [2, 2], problem: 'largest loop: 4 files' },
+  {
+    name: 'a ring that grows while a smaller one goes',
+    now: [16, 12],
+    base: [16, 11, 6],
+    problem: '2 largest loops: 28 files',
+  },
+];
+for (const { name, now, base, problem } of refused) {
+  test(`problemsOf refuses ${name}`, () => {
+    const [first = ''] = problemsOf(rings(...now), rings(...base));
+    assert.ok(first.startsWith(`${problem}, the base branch has `), first);
+  });
+}

@@ -23,3 +23,7 @@ test('a one-way bridge keeps two loops apart', () => {
 test('a node that names itself, or a node outside the graph, makes no loop', () => {
   assert.deepEqual(loopsIn(graph({ a: 'az' })), []);
 });
+
+test('an edge to a node that is already done pulls nothing into the loop', () => {
+  assert.deepEqual(loopsIn(graph({ a: '', b: 'ac', c: 'b' })), [['b', 'c']]);
+});

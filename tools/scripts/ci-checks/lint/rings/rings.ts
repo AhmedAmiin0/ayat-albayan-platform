@@ -5,13 +5,11 @@ import { loopsIn } from './loops.ts';
 import { runtimeImports } from './runtime-imports.ts';
 
 const SRC = 'apps/api/src';
-/** Loaded by tests only: vitest starts elsewhere, so their loops say nothing of a start. */
-const TEST = /\.(?:test|spec|fakes?)\.ts$|\/(?:tests?|testing)\/|test-app[^/]*\.ts$|\.d\.ts$/;
 
 /** The files that import each other in a loop when the API starts, the largest loop first. */
 export function ringsIn(root: string): string[][] {
   const resolver: Resolver = { root, aliases: loadAliases(root), renamed: new Map() };
-  const files = globSync(`${SRC}/**/*.ts`, { cwd: root }).filter((f) => !TEST.test(f));
+  const files = globSync(`${SRC}/**/*.ts`, { cwd: root });
   const targets = (file: string): string[] =>
     runtimeImports(readFileSync(posix.join(root, file), 'utf8')).flatMap(
       (spec) => resolveSpec(resolver, file, spec)?.file ?? [],
@@ -22,14 +20,18 @@ export function ringsIn(root: string): string[][] {
 
 type Rings = readonly (readonly string[])[];
 
-const MEASURES = {
-  'files in import loops': (rings: Rings) => rings.flat().length,
-  'files in the largest loop': (rings: Rings) => Math.max(0, ...rings.map((r) => r.length)),
-};
+const filesOf = (rings: Rings, largest: number): number => rings.slice(0, largest).flat().length;
 
-/** A count above the base branch's own; the total alone would miss two loops growing into one. */
+const nameOf = (largest: number): string =>
+  largest === 1 ? 'largest loop' : `${largest} largest loops`;
+
+/**
+ * Where the n largest loops together hold more files than the base branch's, for every n: a loop
+ * that grows is seen even when another one goes, and a loop may still split. Largest first.
+ */
 export function problemsOf(now: Rings, base: Rings): string[] {
-  return Object.entries(MEASURES)
-    .filter(([, count]) => count(now) > count(base))
-    .map(([name, count]) => `${count(now)} ${name}, the base branch has ${count(base)}`);
+  return now
+    .map((_, i) => i + 1)
+    .filter((n) => filesOf(now, n) > filesOf(base, n))
+    .map((n) => `${nameOf(n)}: ${filesOf(now, n)} files, the base branch has ${filesOf(base, n)}`);
 }
