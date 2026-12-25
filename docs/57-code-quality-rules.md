@@ -674,14 +674,15 @@ changed and who decided it.
    summary. On a pull request (the same job «changed files») it runs over the changed files among
    them: a new file whole, of an old one the changed lines; when a test is deleted or loses lines,
    the file it is about whole. Above 500 lines in all the largest are left to the night, and the
-   summary says so. Each workspace has a `stryker.config.mjs` on the shared
-   `mutationConfig` (`@ab/testing/stryker`) and one script, `mutation`. In `packages/core`, `money`,
-   `schedule` and `time` it covers every logic file, a new one included (and the schemas with rules
-   of their own that their configs name); in `apps/api` every
-   `*.plan.ts`, `*.rules.ts` and `*.policy.ts`, `common/rules` and the few files its config names; in
-   `catalog`, `client-core` and `shared` the files their config names. A test that needs a process of
-   its own (another host zone, the main thread's stack) is left out in `vitest.mutation.config.mts`:
-   Stryker's tests run in worker threads.
+   summary says so. Each workspace has a `stryker.config.mjs` on the shared `mutationConfig`
+   (`@ab/testing/stryker`) and one script, `mutation`. In `packages/core`, `money`, `schedule` and
+   `time` it covers every logic file, a new one included (and the schemas with rules of their own
+   that their configs name); in `apps/api` every `*.plan.ts`, `*.rules.ts` and `*.policy.ts`,
+   `common/rules` and the few files its config names; in `catalog`, `client-core` and `shared` the
+   files their config names. A test that needs a process of its own (another host zone, the main
+   thread's stack) is left out in `vitest.mutation.config.mts`: Stryker's tests run in worker
+   threads. There a mistake meets the quickest test files of `apps/api` first (`QuickFirst`), as its
+   slowest take ten seconds.
 5. **Repo tests:** the repo gap (§7.1) closes with a counting fake `Db` that records the PostgREST
    chain (`from/select/eq/in/range/order`) so each repo method gets a shape test (columns, filters,
    bounds), and the important ones also run against the CI Supabase in the e2e job. The counting
