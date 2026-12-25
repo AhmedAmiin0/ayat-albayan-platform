@@ -24,10 +24,11 @@ describe('«من يتولى المحادثة»: claim and assign', () => {
     expect(await screen.findByText(A.assignedToMe)).toBeTruthy();
   });
 
-  it('a chat a colleague holds: no name, no claim button, and never «غير مسندة»', async () => {
+  it('a chat a colleague holds: «يتولاها زميل», no name, no claim button', async () => {
     const keys = ['inbox.read', 'inbox.claim'] as const;
     showBar({ api: mockApi, state: aState({ held: true }), role: 'teacher', keys: [...keys] });
     expect(await screen.findByText(t.crm.inbox.status.pending)).toBeTruthy();
+    expect(screen.getByText('يتولاها زميل')).toBeTruthy();
     expect(screen.queryByRole('button', { name: A.claim })).toBeNull();
     expect(screen.queryByText(t.crm.inbox.tabs.unassigned)).toBeNull();
   });

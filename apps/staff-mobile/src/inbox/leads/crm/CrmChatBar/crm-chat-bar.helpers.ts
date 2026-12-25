@@ -1,9 +1,10 @@
 import type { ConversationStatus } from '@ab/catalog';
+import { isCrmChatFree } from '@ab/client-core';
 import { nextStatus, type CrmInboxPerson, type CrmInboxState } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import { z } from 'zod';
 import type { CrmChat, CrmViewer } from '@/inbox/leads/crm/crm.types';
-import { assignedText, statusChip } from '@/inbox/leads/crm/crm-words';
+import { holderText, statusChip } from '@/inbox/leads/crm/crm-words';
 import type { CrmMay } from './CrmChatBar.types';
 import { barActionSchema, type BarAction } from './crm-chat-bar.schemas';
 
@@ -54,7 +55,7 @@ function actionsOf({ state, viewer, preview }: ActionsInput): CrmMay {
   const may = (key: Parameters<CrmViewer['can']>[0]) => !preview && viewer.can(key);
   const active = ACTIVE.has(state.status);
   return {
-    claim: may('inbox.claim') && state.assignee === null,
+    claim: may('inbox.claim') && isCrmChatFree(state),
     assign: may('inbox.assign'),
     close: may('inbox.close') && nextStatus(state.status, { kind: 'close' }).ok,
     snooze: may('inbox.close') && active,
@@ -72,15 +73,18 @@ function sharedOwner(state: CrmInboxState, chat: CrmChat): CrmInboxPerson | null
   return assignee !== null && assignee.id === owner?.id && !asTeacher(chat) ? assignee : null;
 }
 
+const assignedLine = (state: CrmInboxState, chat: CrmChat): string | null =>
+  state.held === true || !asTeacher(chat) ? holderText(state, chat.viewer.id) : null;
+
 /**
  * Who has the chat, in one line: the assignee and the lead's owner, or one phrase when they are
- * the same person. A teacher sees only the lead's owner.
+ * the same person. A teacher reads the lead's owner, and that a colleague has the chat.
  */
 function ownerLineOf(state: CrmInboxState, chat: CrmChat): string | null {
   const shared = sharedOwner(state, chat);
   if (shared !== null) return A.assignedOwner.replace('{name}', shared.name);
-  const assigned = asTeacher(chat) ? null : assignedText(state.assignee, chat.viewer.id);
-  const parts = [assigned, leadOwnerLine(state.lead_owner)].filter((p) => p !== null);
+  const lines = [assignedLine(state, chat), leadOwnerLine(state.lead_owner)];
+  const parts = lines.filter((p) => p !== null);
   return parts.length === 0 ? null : parts.join(' · ');
 }
 

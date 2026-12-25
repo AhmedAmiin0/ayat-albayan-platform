@@ -11584,6 +11584,7 @@
         "assignTitle": "Who handles this chat",
         "assignedTo": "Assigned to: {name}",
         "assignedToMe": "Assigned to you",
+        "assignedToColleague": "A colleague has it",
         "claim": "Take this chat",
         "available": "Available for new chats"
       },

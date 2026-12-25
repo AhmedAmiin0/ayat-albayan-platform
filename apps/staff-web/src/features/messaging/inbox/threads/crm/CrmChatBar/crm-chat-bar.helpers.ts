@@ -1,4 +1,4 @@
-import { snoozeEnd, type SnoozePreset } from '@ab/client-core';
+import { isCrmChatFree, snoozeEnd, type SnoozePreset } from '@ab/client-core';
 import type { Permission } from '@ab/catalog';
 import {
   nextStatus,
@@ -10,7 +10,7 @@ import { t, type Clock } from '@ab/web-kit';
 import { fullTime } from '@/features/messaging/inbox/format';
 import type { CrmChat, CrmViewer } from '@/features/messaging/inbox/threads/crm/crm-inbox.types';
 import {
-  assignedText,
+  holderText,
   STATUS_TONE,
   writeErrorText,
 } from '@/features/messaging/inbox/threads/crm/crm-words';
@@ -38,14 +38,11 @@ const viewingLines = (state: CrmInboxState, me: string | null): string[] =>
     .filter((p) => p.id !== me)
     .map((p) => t.crm.inbox.viewing.replace('{name}', p.name));
 
-/**
- * The bar's words: status and its tone, the owner, and who else is viewing. A teacher reads no
- * owner of a chat a colleague holds: «unassigned» would be wrong.
- */
+/** The bar's words: status and its tone, who has the chat, and who else is viewing. */
 export const barWords = (state: CrmInboxState, ctx: { me: string | null; clock: Clock }) => ({
   tone: STATUS_TONE[state.status],
   status: statusText(state, ctx.clock),
-  assigned: state.held ? null : assignedText(state.assignee, ctx.me),
+  assigned: holderText(state, ctx.me),
   viewing: viewingLines(state, ctx.me),
   assigneeId: state.assignee?.id ?? null,
 });
@@ -64,7 +61,7 @@ export function barRights({ state, can, serverNow }: RightsInput) {
     .filter((kind) => closer && moves[kind])
     .map((kind) => ({ kind, label: A[kind] }));
   return {
-    canClaim: can('inbox.claim') && state.assignee === null && state.held !== true,
+    canClaim: can('inbox.claim') && isCrmChatFree(state),
     canAssign: can('inbox.assign'),
     canSnooze: closer && moves.snooze,
     actions,

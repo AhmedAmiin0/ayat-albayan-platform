@@ -11590,6 +11590,7 @@
         "assignTitle": "من يتولى المحادثة",
         "assignedTo": "مسندة إلى: {name}",
         "assignedToMe": "مسندة إليكِ",
+        "assignedToColleague": "يتولاها زميل",
         "claim": "استلام المحادثة",
         "available": "متاحة لاستلام محادثات جديدة"
       },
