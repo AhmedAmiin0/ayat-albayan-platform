@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beatAfter } from '@/common/jobs/testing/beat-after.test-util';
 import { setNumbersOverlay, type OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
 import { syncLine } from '@/modules/messaging/whatsapp/templates/sync/template-line-sync';
 import type { MetaTemplate, WhatsappLines } from '@/modules/messaging/whatsapp/whatsapp.types';
@@ -21,6 +22,7 @@ const lines = (n: Client, c = client(false)) =>
 const copies = () => ({ save: vi.fn(async () => 0) });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   setNumbersOverlay(null);
 });
@@ -49,6 +51,13 @@ describe('CrmCopyRefresh', () => {
     vi.stubEnv('WA_PROVIDER', 'crm');
     const failing = client(true, vi.fn(async () => Promise.reject(new Error('down'))));
     await expect(new CrmCopyRefresh(verifier(failing, copies())).runOnce(NOW)).resolves.toEqual([]);
+  });
+
+  it('a read that failed is no success of the job', async () => {
+    vi.stubEnv('WA_PROVIDER', 'crm');
+    const failing = client(true, vi.fn(async () => Promise.reject(new Error('down'))));
+    const beat = await beatAfter(new CrmCopyRefresh(verifier(failing, copies())), 300_000);
+    expect(beat).toMatchObject({ lastOkAt: null, lastError: expect.stringContaining('down') });
   });
 });
 

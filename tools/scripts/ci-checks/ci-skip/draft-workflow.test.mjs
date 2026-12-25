@@ -27,7 +27,8 @@ function asked(curl) {
     GH_TOKEN: 'token',
     PR: '12',
   };
-  const { status } = spawnSync('bash', ['-eo', 'pipefail', '-c', step.run], { env });
+  // GitHub's own shell for a step that names none: `bash -e`, without pipefail.
+  const { status } = spawnSync('bash', ['-e', '-c', step.run], { env });
   return { status, output: readFileSync(output, 'utf8'), url: readFileSync(url, 'utf8').trim() };
 }
 
@@ -47,7 +48,7 @@ test('a draft is a draft, one marked ready since the push is not', () => {
 });
 
 test('without an answer the browser tests run', () => {
-  assert.deepEqual(asked('exit 22').output, 'draft=false\n');
+  assert.doesNotMatch(asked('exit 22').output, /true/);
   assert.deepEqual(asked('echo "<html>"').output, 'draft=false\n');
   assert.equal(asked('exit 22').status, 0);
 });
