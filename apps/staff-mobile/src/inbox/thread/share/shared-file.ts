@@ -23,7 +23,7 @@ async function readBytes(uri: string): Promise<ArrayBuffer> {
   return bytes.byteLength > 0 ? bytes : fail('file_upload')();
 }
 
-/** The copy's size, before a PDF of unknown size is read into JS; a missing one is file_upload. */
+/** The copy's size where the phone gave none; a copy that is gone is file_upload. */
 const readSize = (uri: string): Promise<number> => localFileSize(uri).catch(fail('file_upload'));
 
 /** Rendered, scaled down when over 1600 px, saved as JPEG (loaded lazily: loadManipulator). */
