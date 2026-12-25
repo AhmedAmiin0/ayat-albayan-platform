@@ -23,3 +23,8 @@ test('only the given tests run, and only the files are measured', () => {
   assert.ok(jest.includes('--collectCoverageFrom=src/b.ts'));
   assert.ok(jest.includes('--coverageDirectory=/tmp/out'));
 });
+
+test('the web is measured as it was written, without what the React Compiler adds', () => {
+  const run = { files: ['src/a.ts'], tests: ['src/a.test.ts'], out: '/tmp/out' };
+  assert.ok(coverageArgs('vitest', run).join(' ').includes('--mode coverage'));
+});
