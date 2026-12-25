@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { paidAtFor, recordPayment, uploadReceipt } from '@/features/finance/payments/api';
 import { useUploadOnce } from '@/features/finance/payments/attachments/attachments';
-import { staleAfterWrite } from '@/lib/query';
+import { isAnswer, staleAfterWrite } from '@/lib/query';
 import { paymentTarget } from './payment-target';
 import type { PaymentInput, PaymentTarget } from './RecordPaymentDialog.types';
 
@@ -31,6 +31,9 @@ export function useRecordPayment(
 ) {
   const queryClient = useQueryClient();
   const uploadOnce = useUploadOnce(uploadReceipt);
+  /** The sums are as before the save that this one takes back: the next such is a new one. */
+  const settleTakenBack = ({ sub: of }: PaymentInput) =>
+    forgetMoneySaves(queryClient, paymentTarget(TAKES_BACK[kind], of));
   return useMoneySave<PaymentInput, PaymentView>({
     target: paymentTarget(kind, sub ?? { id: '' }),
     standing: sub?.paid ?? 0,
@@ -51,10 +54,14 @@ export function useRecordPayment(
     },
     effects: {
       onSuccess: (_booked, { input }) => {
-        forgetMoneySaves(queryClient, paymentTarget(TAKES_BACK[kind], input.sub));
+        settleTakenBack(input);
         void refreshMoneyWrite(queryClient);
       },
-      onError: () => void staleAfterWrite(queryClient, MONEY_KEY),
+      onError: (error, { input }) => {
+        // Without an answer it may be booked all the same.
+        if (!isAnswer(error)) settleTakenBack(input);
+        void staleAfterWrite(queryClient, MONEY_KEY);
+      },
     },
     onAnswer,
   });

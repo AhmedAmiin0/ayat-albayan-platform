@@ -1,7 +1,7 @@
 import type { PaymentKind } from '@ab/catalog';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -25,39 +25,39 @@ const PARTLY = { ...WEEKLY, paid: 45 };
 const sentBody = z.looseObject({ clientRequestId: z.uuid(), amount: z.number() });
 const sent = () => mockApi.writes().map(({ body }) => sentBody.parse(body));
 
-it.each<[PaymentKind, PaymentKind]>([
+type Answer = (request: { body?: unknown }) => unknown;
+const lose: Answer = () => Promise.reject(new TypeError('no answer'));
+const book: Answer = ({ body }) => ({ ...PAYMENT, amount: sentBody.parse(body).amount });
+
+/** The window is opened, saved and left once the answer to it, or none, has come. */
+async function record(client: QueryClient, kind: PaymentKind, answer: Answer) {
+  mockApi.onWrite(answer);
+  const onSaved = vi.fn();
+  const { unmount } = render(
+    <QueryClientProvider client={client}>
+      <RecordPaymentDialog subscription={PARTLY} kind={kind} onClose={vi.fn()} onSaved={onSaved} />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: PRESS[kind] }));
+  await vi.waitFor(() =>
+    expect(onSaved.mock.calls.length + screen.queryAllByRole('alert').length).toBe(1),
+  );
+  unmount();
+  return onSaved.mock.calls.length > 0;
+}
+
+describe.each<[PaymentKind, PaymentKind]>([
   ['payment', 'refund'],
   ['refund', 'payment'],
-])('a lost %s taken back by a %s: the next one is a booking of its own', async (kind, back) => {
-  const client = new QueryClient();
-  const lose = () => Promise.reject(new TypeError('no answer'));
-  const book = ({ body }: { body?: unknown }) => ({
-    ...PAYMENT,
-    amount: sentBody.parse(body).amount,
+])('a lost %s taken back by a %s', (kind, back) => {
+  it.each([
+    ['answered', book, true],
+    ['lost too', lose, false],
+  ])('that is %s: the next one is a booking of its own', async (_fate, answer, saved) => {
+    const client = new QueryClient();
+    expect(await record(client, kind, lose)).toBe(false);
+    expect(await record(client, back, answer)).toBe(saved);
+    expect(await record(client, kind, book)).toBe(true);
+    expect(new Set(sent().map(({ clientRequestId }) => clientRequestId)).size).toBe(3);
   });
-  const record = (what: PaymentKind, answer: typeof book | typeof lose) => {
-    mockApi.onWrite(answer);
-    const onSaved = vi.fn();
-    const { unmount } = render(
-      <QueryClientProvider client={client}>
-        <RecordPaymentDialog
-          subscription={PARTLY}
-          kind={what}
-          onClose={vi.fn()}
-          onSaved={onSaved}
-        />
-      </QueryClientProvider>,
-    );
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: PRESS[what] }));
-    return { onSaved, unmount };
-  };
-  const lost = record(kind, lose);
-  await screen.findByRole('alert');
-  lost.unmount();
-  const taken = record(back, book);
-  await vi.waitFor(() => expect(taken.onSaved).toHaveBeenCalledOnce());
-  taken.unmount();
-  record(kind, book);
-  await vi.waitFor(() => expect(sent()).toHaveLength(3));
-  expect(new Set(sent().map(({ clientRequestId }) => clientRequestId)).size).toBe(3);
 });

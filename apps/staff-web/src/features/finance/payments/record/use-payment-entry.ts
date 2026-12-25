@@ -9,7 +9,10 @@ import { paymentTarget } from './payment-target';
 import { defaultAmount } from './payment-texts';
 import type { PaymentInput } from './RecordPaymentDialog.types';
 
-type Entry = Pick<PaymentInput, 'form' | 'currency' | 'file' | 'attachments'>;
+interface Entry extends Pick<PaymentInput, 'form' | 'currency' | 'file' | 'attachments'> {
+  /** Taken from a payment on its way: it is about that package alone. */
+  found?: boolean;
+}
 
 const newEntry = (): Entry => ({
   form: { amount: '', method: 'bank', day: paidAtDay(), note: '' },
@@ -35,10 +38,12 @@ function entryFor(client: QueryClient, held: Entry, { sub, kind }: Payable): Ent
     .getMutationCache()
     .find<unknown, Error, MoneySend<PaymentInput>>(onTheWay(paymentTarget(kind, sub)))?.state
     .variables?.input;
-  const owed = patched(held, { amount: defaultAmount(sub, kind) });
-  if (!sent) return { ...owed, currency: sub.currency };
-  const { form, currency, file, attachments } = sent;
-  return { form, currency, file, attachments };
+  if (sent) {
+    const { form, currency, file, attachments } = sent;
+    return { form, currency, file, attachments, found: true };
+  }
+  const start = held.found ? newEntry() : held;
+  return { ...patched(start, { amount: defaultAmount(sub, kind) }), currency: sub.currency };
 }
 
 /** What the admin fills in. */
