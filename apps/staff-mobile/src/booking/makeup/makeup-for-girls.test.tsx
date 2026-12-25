@@ -82,7 +82,7 @@ test('the woman picked in his place may be kept after going back', async () => {
   await renderWithQuery(<MakeupWizard source={missedWith(omar)} />);
   await waitFor(() => expect(keep(omar.display_name_ar)).toBeNull());
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
-  await waitFor(() => expect(screen.queryByText(t.genderRule.listNote)).toBeNull());
+  expect(await screen.findByText(t.booking.mobile.noSlots)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.common.back }));
   await waitFor(() => expect(keep(maryam.display_name_ar)).toBeTruthy());
 });
