@@ -9,6 +9,11 @@ export interface BoardState {
   open: boolean;
   /** Family seats the staff allowed to draw, by identity. */
   allowed: string[];
+  /**
+   * Strokes this viewer already had when it asked for the board: what was cleared or undone while
+   * it was away it never heard, so they stay only if the staff's answer has them.
+   */
+  doubted: string[];
 }
 
 /** A participant as a receiver trusts it: the LiveKit identity and the role from its token. */
@@ -21,6 +26,15 @@ export interface Drawer {
 export interface BoardInput {
   msg: BoardMessage;
   from: Drawer;
+}
+
+/** Someone asked for the board: what this viewer holds, and who is in the room. */
+export interface BoardRequest {
+  board: BoardState;
+  me: Drawer;
+  /** This viewer included. */
+  room: readonly Drawer[];
+  asker: string;
 }
 
 export type BoardPerms = Pick<BoardState, 'studentsCanDraw' | 'allowed'>;

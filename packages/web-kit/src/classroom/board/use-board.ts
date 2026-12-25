@@ -36,8 +36,15 @@ export interface BoardController {
   toggleVisible: () => void;
 }
 
+interface BoardOptions {
+  room: RoomController;
+  role: JoinRole;
+  /** The room's engine carries little data (BoardSyncOptions). */
+  scarce?: boolean;
+}
+
 /** The whiteboard of one room: shared strokes and flags, plus this viewer's pen and view. */
-export function useBoard({ room, role }: { room: RoomController; role: JoinRole }): BoardController {
+export function useBoard({ room, role, scarce = false }: BoardOptions): BoardController {
   const [state, dispatch] = useReducer(boardReducer, EMPTY_BOARD);
   const stateRef = useRef(state);
   useEffect(() => {
@@ -46,7 +53,8 @@ export function useBoard({ room, role }: { room: RoomController; role: JoinRole 
 
   const identity = room.snap.tiles.find((x) => x.isLocal)?.identity ?? '';
   const me = useMemo(() => ({ identity, role }), [identity, role]);
-  const send = useBoardSync({ room, status: room.snap.status, me, state: stateRef, dispatch });
+  const { status } = room.snap;
+  const send = useBoardSync({ room, status, me, state: stateRef, dispatch, scarce });
   const [tool, setTool] = useState<BoardTool>('pen');
   const [color, setColor] = useState<PenColor>('ink');
   const pen = usePen({ me, send, dispatch, tool, color });

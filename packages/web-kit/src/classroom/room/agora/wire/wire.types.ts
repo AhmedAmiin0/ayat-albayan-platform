@@ -31,17 +31,25 @@ export interface WireClock {
   later: (run: () => void, ms: number) => () => void;
 }
 
-/** `bulk` is a message too long for one second's budget: it waits behind the live ones. */
-export type PaceLane = 'live' | 'bulk';
+/** A message on its way out. */
+export interface OutLetter {
+  topic: string;
+  to: readonly string[];
+  /** The parts of one answer were given in one go, and share this number. */
+  batch: number;
+  packets: Uint8Array[];
+}
 
 export interface PaceOptions {
   send: (packet: Uint8Array) => Promise<void>;
   clock: WireClock;
+  /** How many people in the channel may send, this one included. */
+  writers: () => number;
 }
 
 export interface PacedQueue {
-  /** Resolves once every packet of the message was sent. */
-  push: (packets: readonly Uint8Array[], lane: PaceLane) => Promise<void>;
+  /** Resolves once every packet of the message was sent, or a newer one took its place. */
+  push: (letter: OutLetter) => Promise<void>;
   /** Refuses what waits, and everything after. */
   stop: () => void;
 }
@@ -52,6 +60,8 @@ export interface WireOptions {
   send: (packet: Uint8Array) => Promise<void>;
   /** The next letter of the same sender waits for it. */
   deliver: (uid: number, letter: WireLetter) => Promise<void> | void;
+  /** How many people here may send, this one included; alone by default. */
+  writers?: () => number;
   clock?: WireClock;
 }
 

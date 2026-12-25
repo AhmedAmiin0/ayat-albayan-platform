@@ -32,7 +32,7 @@ interface SharedOptions {
 
 /** The room's tools by the join's role; a guest's tools only ask. */
 export function useRoomTools(room: RoomController, join: RoomJoinResult, shared: SharedOptions) {
-  const board = useBoard({ room, role: join.role });
+  const board = useBoard({ room, role: join.role, scarce: join.agora !== undefined });
   const kick = useKick({ ...kickScope(join.room), role: join.role });
   const grant = thenTell(grantShareFor(join.room), ({ identity, allow }) =>
     room.sendControl({ t: 'share', to: identity, allow }),

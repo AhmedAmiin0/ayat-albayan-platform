@@ -1,8 +1,9 @@
 import type { JoinRole } from '@ab/schedule';
-import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useEffectEvent, type RefObject } from 'react';
 import type { DataPacketIn, RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import {
+  boardAnswer,
   boardGreeter,
   decodeBoard,
   encodeBoard,
@@ -10,6 +11,7 @@ import {
   syncMessages,
   type BoardInput,
   type BoardState,
+  type Drawer,
 } from '@ab/client-core/board';
 import { BOARD_TOPIC, type BoardMessage } from '@ab/shared/board';
 
@@ -19,38 +21,61 @@ export interface BoardSyncOptions {
   me: { identity: string; role: JoinRole };
   state: RefObject<BoardState>;
   dispatch: (input: BoardInput) => void;
+  /**
+   * The engine carries little data, and loses none on the way to a newcomer (docs/81 §4): who can
+   * ask for the board is not sent it unasked as well.
+   */
+  scarce?: boolean;
 }
 
 export type BoardSend = (msg: BoardMessage, to?: string[]) => void;
 
 type GreetOptions = Omit<BoardSyncOptions, 'dispatch'> & { send: BoardSend };
 
+const cannotAsk = (who: Drawer): boolean => who.role === 'guardian';
+
 /** A guardian's token cannot ask for the board: the holder sends it to each newcomer unasked. */
-function useBoardGreet({ room, status, me, state, send }: GreetOptions): void {
+function useBoardGreet({ room, status, me, state, send, scarce }: GreetOptions): void {
   const { participants, onPresence } = room;
   useEffect(() => {
     if (status !== 'connected' || me.identity === '') return undefined;
-    const greet = boardGreeter({ me, board: () => state.current, send });
+    const greet = boardGreeter({
+      me,
+      holds: () => shouldAnswerSync(state.current, me.role),
+      give: (identity) => syncMessages(state.current).forEach((msg) => send(msg, [identity])),
+      ...(scarce && { greets: cannotAsk }),
+    });
     participants().forEach((who) => greet.hear({ t: 'here', who }));
     const off = onPresence((event) => greet.hear(event));
     return () => {
       off();
       greet.stop();
     };
-  }, [participants, onPresence, status, me, state, send]);
+  }, [participants, onPresence, status, me, state, send, scarce]);
 }
 
 /**
  * The board on the data channel (topic `board`, reliable): incoming messages go to the reducer,
- * a sync-request is answered to the asker only, and on connecting we ask once ourselves.
+ * a sync-request is answered to the asker only, and we ask ourselves on each connecting: after a
+ * drop too, since nothing that was drawn or cleared meanwhile comes again.
  */
-export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOptions): BoardSend {
-  const { sendData, onData } = room;
+export function useBoardSync(options: BoardSyncOptions): BoardSend {
+  const { room, status, me, state, dispatch } = options;
+  const { sendData, onData, participants } = room;
   const send = useCallback<BoardSend>(
     (msg, to) => sendData(encodeBoard(msg), { topic: BOARD_TOPIC, ...(to && { to }) }),
     [sendData],
   );
-  const role = me.role;
+  const answer = useEffectEvent((asker: string) =>
+    boardAnswer({ board: state.current, me, room: [me, ...participants()], asker }).forEach((msg) =>
+      send(msg, [asker]),
+    ),
+  );
+  const ask = useEffectEvent(() => {
+    const msg: BoardMessage = { t: 'sync-request' };
+    dispatch({ msg, from: me });
+    send(msg);
+  });
 
   useEffect(() => {
     const handle = (packet: DataPacketIn) => {
@@ -58,22 +83,16 @@ export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOpt
       const msg = decodeBoard(packet.bytes);
       if (!msg) return;
       if (msg.t !== 'sync-request') return dispatch({ msg, from: packet.from });
-      const now = state.current;
-      if (shouldAnswerSync(now, role)) {
-        syncMessages(now).forEach((m) => send(m, [packet.from.identity]));
-      }
+      answer(packet.from.identity);
     };
     return onData(handle);
-  }, [onData, send, dispatch, state, role]);
+  }, [onData, dispatch]);
 
-  useBoardGreet({ room, status, me, state, send });
+  useBoardGreet({ ...options, send });
 
-  const asked = useRef(false);
   useEffect(() => {
-    if (status !== 'connected' || asked.current) return;
-    asked.current = true;
-    send({ t: 'sync-request' });
-  }, [status, send]);
+    if (status === 'connected') ask();
+  }, [status]);
 
   return send;
 }

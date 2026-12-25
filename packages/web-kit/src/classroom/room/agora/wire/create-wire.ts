@@ -1,11 +1,10 @@
 import { deflate, inflate } from './deflate';
 import { readEnvelope, writeEnvelope } from './envelope';
-import { framesOf, PACKET_MAX, readFrame } from './frame';
+import { framesOf, readFrame } from './frame';
 import { createInbox } from './inbox';
 import { inTurn } from './in-turn';
-import { SECOND_BYTES } from './pace-budget';
 import { createPacedQueue } from './paced-queue';
-import type { PaceLane, Wire, WireClock, WireLetter, WireMessage, WireOptions } from './wire.types';
+import type { Wire, WireClock, WireLetter, WireMessage, WireOptions } from './wire.types';
 
 /** A shorter payload gains nothing from deflating. */
 const DEFLATE_OVER = 256;
@@ -35,13 +34,30 @@ async function unpack({ deflated, body }: WireMessage): Promise<WireLetter | nul
   return payload && { ...letter, payload };
 }
 
-/** What fits one second's budget keeps its place; only longer gives way to live messages. */
-const laneOf = (packets: number): PaceLane =>
-  packets * PACKET_MAX > SECOND_BYTES ? 'bulk' : 'live';
+/** One number for all that is sent before the page gets to do anything else. */
+function batches({ later }: WireClock): () => number {
+  let batch = 0;
+  let open = false;
+  const close = () => {
+    open = false;
+  };
+  return () => {
+    if (!open) {
+      batch += 1;
+      later(close, 0);
+    }
+    open = true;
+    return batch;
+  };
+}
+
+const alone = (): number => 1;
 
 /** Messages over Agora's data stream (docs/81 §4): 1 KB packets, sent to all, at a set pace. */
-export function createWire({ identity, send, deliver, clock = browserClock }: WireOptions): Wire {
-  const queue = createPacedQueue({ send, clock });
+export function createWire(options: WireOptions): Wire {
+  const { identity, send, deliver, writers = alone, clock = browserClock } = options;
+  const queue = createPacedQueue({ send, clock, writers });
+  const batchNow = batches(clock);
   const inbox = createInbox(clock.now);
   // Deflating and inflating end when they end: each sender's messages still go in order.
   const outgoing = inTurn();
@@ -61,11 +77,12 @@ export function createWire({ identity, send, deliver, clock = browserClock }: Wi
 
   return {
     async send(payload, { topic, to = [] }) {
+      const batch = batchNow();
       const queued = await outgoing(async () => {
         const message = await pack({ topic, to, payload });
         lastId += 1;
         const packets = framesOf({ id: lastId, ...message });
-        return { done: queue.push(packets, laneOf(packets.length)) };
+        return { done: queue.push({ topic, to, batch, packets }) };
       });
       await queued.done;
     },

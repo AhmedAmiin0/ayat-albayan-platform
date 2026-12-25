@@ -1,21 +1,9 @@
-import type { BoardMessage } from '@ab/shared/board';
 import { repeater } from '../../mushaf/room/channel-repeats';
 import type { Repeats } from '../../mushaf/room/channel-repeats.types';
-import {
-  canManageBoard,
-  shouldAnswerSync,
-  syncMessages,
-  type BoardState,
-  type Drawer,
-} from '../model';
-import type { BoardGreeter, BoardPresence } from './board-room.port';
+import { canManageBoard, type Drawer } from '../model';
+import type { BoardGreeter, BoardPresence, GreeterPorts } from './board-room.port';
 
-interface GreeterPorts {
-  me: Drawer;
-  /** The board as this seat holds it now. */
-  board: () => BoardState;
-  send: (msg: BoardMessage, to: string[]) => void;
-}
+const everyone = (): boolean => true;
 
 const firstOf = (ids: Iterable<string>): string => [...ids].sort()[0] ?? '';
 
@@ -24,13 +12,18 @@ const firstOf = (ids: Iterable<string>): string => [...ids].sort()[0] ?? '';
  * now and in the repeats (what is sent before the newcomer listens is lost). The holder is one
  * staff seat: the first staff identity in the room, so a teacher and an admin never both send.
  */
-export function boardGreeter({ me, board, send }: GreeterPorts): BoardGreeter {
+export function boardGreeter({
+  me,
+  holds: holdsBoard,
+  greets = everyone,
+  give,
+}: GreeterPorts): BoardGreeter {
   const staff = new Set<string>([me.identity]);
   const due = new Map<string, Repeats>();
   const holds = (): boolean =>
-    canManageBoard(me.role) && shouldAnswerSync(board(), me.role) && firstOf(staff) === me.identity;
+    canManageBoard(me.role) && holdsBoard() && firstOf(staff) === me.identity;
   const welcome = (identity: string) => {
-    if (holds()) syncMessages(board()).forEach((msg) => send(msg, [identity]));
+    if (holds()) give(identity);
   };
   const forget = (identity: string) => {
     due.get(identity)?.stop();
@@ -44,6 +37,7 @@ export function boardGreeter({ me, board, send }: GreeterPorts): BoardGreeter {
     joined: (who) => {
       seen(who);
       forget(who.identity);
+      if (!greets(who)) return;
       const repeats = repeater(() => welcome(who.identity));
       due.set(who.identity, repeats);
       welcome(who.identity);

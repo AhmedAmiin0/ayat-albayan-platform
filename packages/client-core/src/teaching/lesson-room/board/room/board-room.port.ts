@@ -22,6 +22,16 @@ export interface BoardTransport {
   presence(listener: (event: BoardPresence) => void): () => void;
 }
 
+export interface GreeterPorts {
+  me: Drawer;
+  /** Whether this seat holds a board worth sending. */
+  holds: () => boolean;
+  /** Whom to send it unasked; everyone by default. */
+  greets?: (who: Drawer) => boolean;
+  /** Sends the whole board to one participant. */
+  give: (identity: string) => void;
+}
+
 /** The holder's greeting of newcomers: `hear` each presence event, `stop` on disconnect. */
 export interface BoardGreeter {
   hear: (event: BoardPresence) => void;

@@ -6,6 +6,7 @@ export const EMPTY_BOARD: BoardState = {
   studentsCanDraw: false,
   open: false,
   allowed: [],
+  doubted: [],
 };
 
 /** The web canvas' pixel size (CSS scales it), also the size of the shared-board video: 16:9. */

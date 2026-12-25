@@ -9,11 +9,13 @@ type Handler<T extends BoardMessageType> = (
 ) => BoardState;
 type Handlers = { [T in BoardMessageType]: Handler<T> };
 
-function appendTo(state: BoardState, stroke: Stroke): BoardState {
+function appendTo(known: BoardState, stroke: Stroke): BoardState {
+  // Still being drawn: no longer an old stroke whose end this viewer may have missed.
+  const state = { ...known, doubted: known.doubted.filter((id) => id !== stroke.id) };
   const i = state.strokes.findIndex((s) => s.id === stroke.id);
   const old = state.strokes[i];
   if (!old) return { ...state, strokes: [...state.strokes, stroke] };
-  if (old.by !== stroke.by) return state;
+  if (old.by !== stroke.by) return known;
   const grown = { ...old, pts: [...old.pts, ...stroke.pts] };
   return { ...state, strokes: state.strokes.map((s, at) => (at === i ? grown : s)) };
 }
@@ -26,6 +28,13 @@ function merge(state: BoardState, incoming: readonly Stroke[]): BoardState {
   return { ...state, strokes: [...byId.values()] };
 }
 
+/** The staff's answer decides on what was here before the question. */
+const settled = (state: BoardState): BoardState => ({
+  ...state,
+  strokes: state.strokes.filter((s) => !state.doubted.includes(s.id)),
+  doubted: [],
+});
+
 const ownSigned = (stroke: Stroke, from: Drawer): boolean => stroke.by === from.identity;
 
 /**
@@ -35,9 +44,13 @@ const ownSigned = (stroke: Stroke, from: Drawer): boolean => stroke.by === from.
  */
 const sync: Handler<'sync'> = (state, { msg, from }) => {
   if (!canDraw(from, state)) return state;
-  const staff = canManageBoard(from.role);
-  const merged = merge(state, staff ? msg.strokes : msg.strokes.filter((s) => ownSigned(s, from)));
-  if (!staff) return merged;
+  if (!canManageBoard(from.role)) {
+    return merge(
+      state,
+      msg.strokes.filter((s) => ownSigned(s, from)),
+    );
+  }
+  const merged = merge(settled(state), msg.strokes);
   return { ...merged, studentsCanDraw: msg.studentsCanDraw, open: msg.open, allowed: msg.allowed };
 };
 
@@ -66,7 +79,9 @@ const HANDLERS: Handlers = {
   open: staffOnly((state, { msg }) => ({ ...state, open: msg.open })),
   allow: staffOnly(allowOne),
   sync,
-  'sync-request': (state) => state,
+  // Applied by the viewer who asks, to their own board: a request changes no one else's.
+  'sync-request': (state) =>
+    state.strokes.length === 0 ? state : { ...state, doubted: state.strokes.map((s) => s.id) },
 };
 
 const handlerOf = <T extends BoardMessageType>(t: T): Handler<T> => HANDLERS[t];

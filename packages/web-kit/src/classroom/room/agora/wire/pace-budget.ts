@@ -1,13 +1,20 @@
 const WINDOW_MS = 1000;
 
-/** Under Agora's own limits: 30 packets a second in the whole channel, 6 KB for one person. */
-const PACKETS_MAX = 20;
+/** Agora's limit for the whole channel, whoever sends. */
+const CHANNEL_PACKETS = 30;
 
-/** The bytes one person may send in a second. */
-export const SECOND_BYTES = 5 * 1024;
+/** Alone, the rest is left to whoever comes next; hardly ever do more than three write at once. */
+const PACKETS_MAX = 20;
+const PACKETS_MIN = 10;
+
+const shareOf = (writers: number): number =>
+  Math.max(PACKETS_MIN, Math.min(PACKETS_MAX, Math.floor(CHANNEL_PACKETS / writers)));
+
+/** The bytes one person may send in a second, under Agora's 6 KB. */
+const SECOND_BYTES = 5 * 1024;
 
 /** What was sent in the last second, and how long the next packet must wait. */
-export function createBudget(now: () => number) {
+export function createBudget(now: () => number, writers: () => number) {
   let spent: { at: number; size: number }[] = [];
   return {
     /** 0 = now; else ask again after so many ms, when the oldest packet leaves the second. */
@@ -15,7 +22,7 @@ export function createBudget(now: () => number) {
       const at = now();
       spent = spent.filter((sent) => at - sent.at < WINDOW_MS);
       const bytes = spent.reduce((sum, sent) => sum + sent.size, size);
-      const fits = spent.length < PACKETS_MAX && bytes <= SECOND_BYTES;
+      const fits = spent.length < shareOf(writers()) && bytes <= SECOND_BYTES;
       const [oldest] = spent;
       return fits || !oldest ? 0 : oldest.at + WINDOW_MS - at;
     },

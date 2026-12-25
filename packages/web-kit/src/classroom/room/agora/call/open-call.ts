@@ -34,7 +34,14 @@ export function openCall(options: CallOptions, events: CallEvents): Call {
     events.moderated({ source });
   };
   const me = { identity: seat.agora.identity, role: seat.role };
-  const { wire, control } = openLetters({ client, me, directory, data: events.data, mute });
+  const { wire, control } = openLetters({
+    client,
+    me,
+    directory,
+    data: events.data,
+    mute,
+    others: roster.senders,
+  });
 
   const end = () => {
     [directory, roster, wire, sound].forEach((part) => part.stop());

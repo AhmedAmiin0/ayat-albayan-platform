@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { connectBoard } from '..';
+import { boardGreeter, connectBoard } from '..';
 import { createBoardStore } from '../../store';
 import { memoryRoom } from './board-memory-room';
 
@@ -62,5 +62,21 @@ describe('the board for a newcomer (a guardian cannot send a sync-request)', () 
     expect(senders.size).toBe(1);
     expect(guardian.view.getState().board.open).toBe(true);
     offs.forEach((off) => off());
+  });
+
+  it('greets only whom it is told to: the others ask for the board themselves', () => {
+    vi.useFakeTimers();
+    const give = vi.fn();
+    const greet = boardGreeter({
+      me: { identity: 't', role: 'teacher' },
+      holds: () => true,
+      greets: (who) => who.role === 'guardian',
+      give,
+    });
+    greet.hear({ t: 'joined', who: { identity: 's', role: 'guest' } });
+    greet.hear({ t: 'joined', who: { identity: 'g', role: 'guardian' } });
+    vi.advanceTimersByTime(10_000);
+    greet.stop();
+    expect(new Set(give.mock.calls.flat())).toEqual(new Set(['g']));
   });
 });

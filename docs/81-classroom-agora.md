@@ -85,8 +85,16 @@ everyone in the room. The engine hides that behind `sendData` / `onData`:
 
 - a frame is a small binary header (version, message id, part, parts, flags), the topic, the
   addressees, then the payload; a payload over 256 bytes is deflated; a message over one packet is split;
-- a paced queue sends at most 20 packets and 5 KB a second; live messages go before the parts of a
-  long one (a whole board for a late joiner), and order holds within each kind;
+- a paced queue sends at most 5 KB a second, and the person's part of the channel's 30 packets:
+  20 alone, else 30 divided by the people who may send (guardians may not), never under 10;
+- topic `ab-room` goes first, then what is for everyone, then the answers to a late joiner. A
+  message never passes an older one of its own topic, or a cleared board would come back. A newer
+  answer to the same people replaces the older one that still waits;
+- one seat answers who asks for the board: the teacher, else the staff seat with the lowest
+  identity; with no other staff seat, everyone sends their own strokes. On Agora only a guardian,
+  who cannot ask, is sent the board unasked;
+- a page asks for the board again each time it reconnects, and then drops the strokes the answer no
+  longer has;
 - a message with `to` reaches everyone but is dropped by all who are not named. Nothing private may
   be sent this way; today `to` only answers a late joiner;
 - the sender is Agora's uid looked up in `people`, never the payload. Data from a guardian is

@@ -56,6 +56,20 @@ describe('messages in an Agora room', () => {
     ]);
   });
 
+  it('leaves the others their part of the channel; a guardian needs none', async () => {
+    const sentIn = async (uids: number[]) => {
+      const { room, client } = await connected();
+      uids.forEach((uid) => client.comes(uid));
+      const words = Array.from({ length: 30 }, () => room.sendData(bytes, { topic: 'chat' }));
+      await new Promise((done) => void setTimeout(done, 100));
+      room.disconnect();
+      await Promise.allSettled(words);
+      return client.sendStreamMessage.mock.calls.length;
+    };
+    expect(await sentIn([11, 12])).toBe(15);
+    expect(await sentIn([11, 12, 13])).toBe(10);
+  });
+
   it('sends nothing from a guardian’s page', async () => {
     const seat = aSeat({ role: 'guardian' });
     const { room, client } = await connected(seat);

@@ -1,5 +1,6 @@
 import { ROOM_CONTROL_TOPIC, type JoinRole, type MuteSource } from '@ab/schedule';
 import type { IAgoraRTCClient } from 'agora-rtc-sdk-ng/esm';
+import type { RoomSender } from '@ab/web-kit/classroom/room/components/room-types';
 import { createControl, type Control } from '@ab/web-kit/classroom/room/agora/control';
 import type { Directory } from '@ab/web-kit/classroom/room/agora/people';
 import { sendStream } from '@ab/web-kit/classroom/room/agora/sdk';
@@ -12,13 +13,15 @@ interface LettersOptions {
   directory: Directory;
   data: CallEvents['data'];
   mute: (source: MuteSource) => Promise<void>;
+  /** The other people here. */
+  others: () => readonly RoomSender[];
 }
 
+const mayWrite = ({ role }: RoomSender): boolean => role !== 'guardian';
+
 /** What the people of the room write to each other, and the engine's own messages among it. */
-export function openLetters({ client, me, directory, data, mute }: LettersOptions): {
-  wire: Wire;
-  control: Control;
-} {
+export function openLetters(options: LettersOptions): { wire: Wire; control: Control } {
+  const { client, me, directory, data, mute, others } = options;
   const deliver = async (uid: number, { topic, payload }: WireLetter): Promise<void> => {
     const from = await directory.known(uid);
     // A guardian only listens, on LiveKit too: what a changed page of theirs sends is dropped.
@@ -30,6 +33,7 @@ export function openLetters({ client, me, directory, data, mute }: LettersOption
     identity: me.identity,
     send: (packet) => sendStream(client, packet),
     deliver,
+    writers: () => 1 + others().filter(mayWrite).length,
   });
   const control = createControl({ me, directory, send: wire.send, mute });
   client.on('stream-message', (uid, packet) => void wire.receive(Number(uid), packet));

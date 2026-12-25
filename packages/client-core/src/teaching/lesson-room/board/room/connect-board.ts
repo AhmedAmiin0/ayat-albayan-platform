@@ -8,12 +8,15 @@ import type { BoardPacket, BoardTransport } from './board-room.port';
 const messageOf = (packet: BoardPacket): BoardMessage | null =>
   packet.topic === BOARD_TOPIC ? decodeBoard(packet.bytes) : null;
 
+const holds = (board: BoardStore): boolean =>
+  shouldAnswerSync(board.view.getState().board, board.me.role);
+
+const give = (board: BoardStore, identity: string): void =>
+  syncMessages(board.view.getState().board).forEach((msg) => board.send(msg, [identity]));
+
 /** A late joiner asked: whoever holds the board answers, to the asker only. */
 function answer(board: BoardStore, asker: Drawer): void {
-  const state = board.view.getState().board;
-  if (shouldAnswerSync(state, board.me.role)) {
-    syncMessages(state).forEach((msg) => board.send(msg, [asker.identity]));
-  }
+  if (holds(board)) give(board, asker.identity);
 }
 
 const HEARD = {
@@ -37,8 +40,8 @@ function hear(board: BoardStore, packet: BoardPacket): void {
 export function connectBoard(board: BoardStore, transport: BoardTransport): () => void {
   const greet = boardGreeter({
     me: board.me,
-    board: () => board.view.getState().board,
-    send: (msg, to) => board.send(msg, to),
+    holds: () => holds(board),
+    give: (identity) => give(board, identity),
   });
   const offs = [
     board.onSend((msg, to) => transport.send(encodeBoard(msg), to)),
