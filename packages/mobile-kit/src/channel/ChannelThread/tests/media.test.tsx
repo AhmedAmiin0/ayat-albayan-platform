@@ -53,6 +53,8 @@ test('a photo: the signed upload, then the message that carries it', async () =>
       body: expect.objectContaining({ body: '', attachment }),
     }),
   );
+  const once = [`${BASE}/attachments/upload-url`, `${BASE}/messages`];
+  expect(mockApi.writes().map((w) => w.path)).toEqual(once);
 });
 
 test('a type the chat does not take is refused before any upload', async () => {

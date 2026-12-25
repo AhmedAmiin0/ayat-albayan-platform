@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '../../../lib/i18n/i18n';
 import type { ChannelMediaPort, ChannelPickedFile } from '../../media-port';
@@ -53,7 +53,10 @@ test('a PDF over its cap is refused before it is read, with the cap of a PDF', a
 });
 
 test('backing out of the next pick clears an earlier upload’s error', async () => {
-  await openThread({ pickPhoto: async () => file({ mime: 'text/plain' }), pickPdf: async () => null });
+  await openThread({
+    pickPhoto: async () => file({ mime: 'text/plain' }),
+    pickPdf: async () => null,
+  });
   await attach(c.media.gallery);
   expect(await screen.findByText(c.media.badType)).toBeTruthy();
   await attach(c.media.document);
@@ -88,4 +91,28 @@ test('a voice note the phone cannot read says so and sends nothing; the next one
   expect(uploads()).toEqual([]);
   await recordNote();
   await waitFor(() => expect(screen.queryByText(c.media.failed)).toBeNull());
+});
+
+test('a second tap while the picker is open is ignored: backing out then says nothing', async () => {
+  let backOut: (file: null) => void = () => undefined;
+  const pickPdf = jest.fn<Promise<ChannelPickedFile | null>, []>();
+  pickPdf.mockReturnValueOnce(new Promise((resolve) => (backOut = resolve)));
+  pickPdf.mockRejectedValueOnce(new Error('another pick is already open'));
+  await openThread({ pickPdf });
+  await attach(c.media.document);
+  await attach(c.media.document);
+  await act(async () => backOut(null));
+  expect(screen.queryByText(c.media.failed)).toBeNull();
+  expect(pickPdf).toHaveBeenCalledTimes(1);
+  await attach(c.media.document);
+  expect(await screen.findByText(c.media.failed)).toBeTruthy();
+});
+
+test('a voice note is sent even while a picker never answered', async () => {
+  const note = file({ mime: 'audio/mp4', name: 'voice.m4a', durationMs: 1000 });
+  const recorder = { start: async () => true, stop: async () => note, cancel: jest.fn() };
+  await openThread({ pickPdf: () => new Promise(() => undefined), recorder });
+  await attach(c.media.document);
+  await recordNote();
+  await waitFor(() => expect(uploads()).toHaveLength(1));
 });

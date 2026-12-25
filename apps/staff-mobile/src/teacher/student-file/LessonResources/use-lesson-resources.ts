@@ -4,7 +4,7 @@ import {
   uploadProblem,
   type ChannelFileFields,
 } from '@ab/client-core';
-import { t, type ChannelMediaPort, type ChannelPickedFile } from '@ab/mobile-kit';
+import { t, useOnePick, type ChannelMediaPort, type ChannelPickedFile } from '@ab/mobile-kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useStaffChannelMedia } from '@/student-file';
@@ -28,6 +28,7 @@ const check = (file: ChannelFileFields) => {
 /** Her materials on the lesson from the phone's pickers and microphone; each posts a chat card. */
 export function useLessonResources({ lessonId }: LessonResourcesProps): LessonResourcesView {
   const media = useStaffChannelMedia();
+  const onePick = useOnePick();
   const [notice, setNotice] = useState<string | null>(null);
   const [pickError, setPickError] = useState<unknown>(null);
   const clear = () => {
@@ -49,11 +50,12 @@ export function useLessonResources({ lessonId }: LessonResourcesProps): LessonRe
   const open = (pick: NonNullable<Pick>, add: (f: ChannelPickedFile) => void) => {
     clear();
     upload.reset();
-    void pick(check).then((f) => {
+    return pick(check).then((f) => {
       if (f) add(f);
     }, setPickError);
   };
-  const fromPicker = (pick: Pick) => (pick ? () => open(pick, addFile) : null);
+  // Pickers only: a finished voice note must never be dropped because a picker is still open.
+  const fromPicker = (pick: Pick) => (pick ? () => onePick(() => open(pick, addFile)) : null);
   const problem = pickError ?? upload.error;
   return {
     items: data?.items ?? [],
@@ -62,7 +64,7 @@ export function useLessonResources({ lessonId }: LessonResourcesProps): LessonRe
     notice,
     pickPdf: fromPicker(media.pickPdf),
     pickPhoto: fromPicker(media.pickPhoto),
-    addVoice: (note) => open(note, addVoice),
+    addVoice: (note) => void open(note, addVoice),
     onLinkAdded: () => setNotice(r.added),
   };
 }

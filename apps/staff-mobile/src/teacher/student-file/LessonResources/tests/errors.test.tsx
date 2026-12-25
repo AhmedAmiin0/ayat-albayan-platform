@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { ChannelFileFields } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -91,4 +91,25 @@ test('backing out of the next pick clears an earlier upload’s error', async ()
   expect(await screen.findByText(r.problems.type)).toBeOnTheScreen();
   await pick();
   await gone(r.problems.type);
+});
+
+test('a second tap while the picker is open is ignored: backing out then says nothing', async () => {
+  let backOut: (file: null) => void = () => undefined;
+  mockPickPdf.mockReturnValueOnce(new Promise((resolve) => (backOut = resolve)));
+  mockPickPdf.mockRejectedValueOnce(new Error('another pick is already open'));
+  await pick();
+  await pick();
+  await act(async () => backOut(null));
+  expect(screen.queryByText(r.problems.failed)).toBeNull();
+  expect(mockPickPdf).toHaveBeenCalledTimes(1);
+  await pick();
+  expect(await screen.findByText(r.problems.failed)).toBeOnTheScreen();
+});
+
+test('a voice note is sent even while a picker never answered', async () => {
+  mockPickPdf.mockReturnValueOnce(new Promise(() => undefined));
+  mockStop.mockResolvedValueOnce(note);
+  await pick();
+  await recordNote();
+  await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
 });

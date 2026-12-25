@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
-import { BOOK_PREPARING_EVERY_MS } from '@ab/client-core/books';
+import { BOOK_PREPARING_EVERY_MS, type PickedFile } from '@ab/client-core/books';
 import { t } from '../../../../lib/i18n/i18n';
 import { bookRoom } from '../../testing/book-room.fixture';
 import { own, picked, readyOwn, uploadRoom, V } from './books-upload.fixture';
@@ -91,6 +91,38 @@ describe('the phone books sheet: a teacher uploads a PDF in the lesson', () => {
     expect(upload).not.toHaveBeenCalled();
     await fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
     await waitFor(() => expect(within(sheet).queryByText(U.failed)).toBeNull());
+  });
+
+  it('a second tap while the picker is open is ignored: the file then sent is never «failed»', async () => {
+    const { file } = picked();
+    let choose: (file: PickedFile) => void = () => undefined;
+    const pick = jest.fn<Promise<PickedFile | null>, []>();
+    pick.mockReturnValueOnce(new Promise((resolve) => (choose = resolve)));
+    pick.mockRejectedValue(new Error('another pick is already open'));
+    const { sheet, upload } = await uploadRoom({ lists: [], options: { pick } });
+    await fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
+    await fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
+    await act(async () => choose(file));
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    expect(within(sheet).queryByText(U.failed)).toBeNull();
+    expect(pick).toHaveBeenCalledTimes(1);
+  });
+
+  it('an older refusal does not come back after a pick that failed and one cancelled', async () => {
+    const { file } = picked({ size: 2 * 1024 * 1024 });
+    const tooLarge = U.too_large.replace('{mb}', '1');
+    const pick = jest.fn<Promise<PickedFile | null>, []>();
+    pick.mockResolvedValueOnce(file).mockRejectedValueOnce(new Error('unreadable'));
+    pick.mockResolvedValueOnce(null);
+    const { sheet } = await uploadRoom({ lists: [], options: { pick } });
+    const tap = () => fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
+    await tap();
+    expect(await within(sheet).findByText(tooLarge)).toBeTruthy();
+    await tap();
+    expect(await within(sheet).findByText(U.failed)).toBeTruthy();
+    await tap();
+    await waitFor(() => expect(within(sheet).queryByText(U.failed)).toBeNull());
+    expect(within(sheet).queryByText(tooLarge)).toBeNull();
   });
 
   it('a cancelled pick sends nothing and says nothing', async () => {

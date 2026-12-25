@@ -1,5 +1,5 @@
-import type { ChannelFileFields } from '@ab/client-core';
 import { createContext, use } from 'react';
+import type { ChannelFileCheck } from './media-port.types';
 
 // What the chat needs from the phone that the kit does not carry (docs/31 §2): a picker, the
 // recorder and a player live in each app (expo-image-picker, expo-document-picker, expo-audio),
@@ -18,12 +18,6 @@ export interface ChannelPickedFile {
   durationMs?: number;
 }
 
-/**
- * The screen's own rule (its types and size caps differ: chat, lesson materials), which throws its
- * refusal. A picker that knows the size asks it before the bytes are read into memory.
- */
-export type ChannelFileCheck = (file: ChannelFileFields) => void;
-
 export interface ChannelVoiceStatus {
   playing: boolean;
   positionMs: number;
@@ -40,7 +34,7 @@ export interface ChannelVoicePlayer {
 /** The microphone: `start` resolves false when it may not record (no permission). */
 export interface ChannelRecorder {
   start: () => Promise<boolean>;
-  /** The note to send, null when nothing was recorded; rejects when its file cannot be read. */
+  /** The note to send, null when nothing was recorded; rejects when it is lost or unreadable. */
   stop: () => Promise<ChannelPickedFile | null>;
   cancel: () => void;
   /** How long the note has been recording, for the bar's clock; absent → the kit counts. */

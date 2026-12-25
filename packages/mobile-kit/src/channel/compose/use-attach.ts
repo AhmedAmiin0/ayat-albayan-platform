@@ -6,7 +6,9 @@ import {
   type ChannelRef,
 } from '@ab/client-core';
 import { useState } from 'react';
-import { useChannelMedia, type ChannelFileCheck, type ChannelPickedFile } from '../media-port';
+import { useOnePick } from '../../ui';
+import { useChannelMedia, type ChannelPickedFile, type ChannelRecorder } from '../media-port';
+import type { ChannelFileCheck } from '../media-port.types';
 import { fileErrorText } from '../send/channel-file';
 import { useSendFile } from '../send/use-channel-send';
 import type { ComposerReply } from './use-composer';
@@ -25,6 +27,7 @@ const tapOf = (picker: Picker | undefined, pick: (p: Picker) => void) =>
 export function useAttach(ref: ChannelRef, reply: ComposerReply) {
   const port = useChannelMedia();
   const send = useSendFile(ref);
+  const onePick = useOnePick();
   const [last, setLast] = useState('');
   const [pickError, setPickError] = useState<unknown>(null);
   const sendFile = (file: ChannelPickedFile) => {
@@ -38,13 +41,15 @@ export function useAttach(ref: ChannelRef, reply: ComposerReply) {
     const problem = channelFileProblem(file);
     if (problem) throw new ChannelFileError(problem);
   };
-  const pick = (picker: Picker) => {
+  const take = (from: Picker) => {
     setPickError(null);
     if (send.isError) send.reset();
-    void picker(check).then((file) => {
+    return from(check).then((file) => {
       if (file) sendFile(file);
     }, setPickError);
   };
+  // Pickers only: a finished voice note must never be dropped because a picker is still open.
+  const pick = (picker: Picker) => onePick(() => take(picker));
   const sources = {
     photo: tapOf(port.pickPhoto, pick),
     camera: tapOf(port.pickCamera, pick),
@@ -54,7 +59,7 @@ export function useAttach(ref: ChannelRef, reply: ComposerReply) {
   return {
     sources,
     any: Object.values(sources).some(Boolean),
-    pick,
+    sendNote: (stop: ChannelRecorder['stop']) => void take(stop),
     uploading: send.isPending,
     error: problem ? fileErrorText(problem, last) : null,
   };

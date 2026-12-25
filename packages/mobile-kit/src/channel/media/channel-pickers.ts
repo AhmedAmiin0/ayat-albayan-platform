@@ -1,7 +1,8 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { readLocalFile } from '../../lib/http/local-file';
-import type { ChannelFileCheck, ChannelPickedFile } from '../media-port';
+import type { ChannelPickedFile } from '../media-port';
+import type { ChannelFileCheck } from '../media-port.types';
 
 // The chat's pickers on both phones: a PDF from the phone's files and (the family app's) a photo
 // from its photos or the camera. A photo's bytes come from the picker's base64, a PDF's from its
