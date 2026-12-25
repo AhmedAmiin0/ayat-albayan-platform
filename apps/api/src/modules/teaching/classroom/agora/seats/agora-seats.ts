@@ -1,3 +1,4 @@
+import type { AgoraScreenKind } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   AGORA_CONFIG,
@@ -27,7 +28,7 @@ async function placed<T>(draw: () => T, write: (drawn: T) => Promise<boolean>): 
 export class AgoraSeats {
   constructor(
     @Inject(AGORA_CONFIG) private readonly source: AgoraConfigSource,
-    @Inject(AgoraSeatsRepo) private readonly repo: Omit<AgoraSeatsRepo, 'byUid'>,
+    @Inject(AgoraSeatsRepo) private readonly repo: Pick<AgoraSeatsRepo, keyof AgoraSeatsRepo>,
   ) {}
 
   /** 503 classroom_not_configured without the AGORA_* keys. */
@@ -41,6 +42,11 @@ export class AgoraSeats {
     const pass = signPass(config, { room, uid }, now);
     const token = mintSeatToken(config, { room, uid, role, ttlSeconds }, now);
     return { agora: { app_id: config.appId, uid, identity, pass }, token };
+  }
+
+  /** The seat of a number, a removed one too; null for a screen's number. */
+  byUid(uid: number): Promise<Seat | null> {
+    return this.repo.byUid(uid);
   }
 
   /** The seat of an identity, a removed one too (`removed_at`). */
@@ -62,6 +68,11 @@ export class AgoraSeats {
       () => newScreenNumber(uid),
       (screen_uid) => this.repo.change(uid, { ...stopped, screen_uid }),
     );
+  }
+
+  /** What the seat's second number is about to send; the others in the room read it. */
+  async showScreen(seat: Seat, kind: AgoraScreenKind): Promise<void> {
+    await this.repo.change(seat.uid, { screen_kind: kind });
   }
 
   /** The seat's pass opens nothing any more; the caller still puts its numbers out (AgoraApi). */

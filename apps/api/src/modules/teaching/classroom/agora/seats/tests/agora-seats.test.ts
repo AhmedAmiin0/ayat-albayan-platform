@@ -13,6 +13,7 @@ function setup(config: typeof AGORA | null = AGORA) {
     insert: vi.fn().mockResolvedValue(true),
     change: vi.fn().mockResolvedValue(true),
     remove: vi.fn().mockResolvedValue(undefined),
+    byUid: vi.fn().mockResolvedValue(seat()),
     byIdentity: vi.fn().mockResolvedValue(seat()),
     inRoom: vi.fn().mockResolvedValue([seat()]),
   };
@@ -78,6 +79,18 @@ describe('AgoraSeats, one person of the room', () => {
     expect(uid).toBe(1001);
     expect(change).toMatchObject({ share_allowed: false, screen_kind: null });
     expect([1001, 2001]).not.toContain(change.screen_uid);
+  });
+
+  it('asking for a screen keeps what it shows, so the others can tell a board from a screen', async () => {
+    const { repo, seats } = setup();
+    await seats.showScreen(seat(), 'board');
+    expect(repo.change).toHaveBeenCalledWith(1001, { screen_kind: 'board' });
+  });
+
+  it('knows a seat by its number alone, which is all Agora sends', async () => {
+    const { repo, seats } = setup();
+    expect(await seats.byUid(1001)).toEqual(seat());
+    expect(repo.byUid).toHaveBeenCalledWith(1001);
   });
 
   it('reads and removes by room and identity', async () => {
