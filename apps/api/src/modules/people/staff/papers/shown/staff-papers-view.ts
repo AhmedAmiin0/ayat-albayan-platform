@@ -1,4 +1,4 @@
-import { storageKeyOf, type PaperKindRef, type StaffPaper, type StaffPapers } from '@ab/shared';
+import { isSentByPeople, storageKeyOf, type StaffPaper, type StaffPapers } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { BUCKETS } from '@/common/storage/storage.paths';
 import { DriveBackupCopies } from '@/modules/platform/drive-backup';
@@ -10,8 +10,6 @@ import {
 } from '@/modules/people/staff/papers/store';
 import { StaffClock, StaffKindsRepo, type StaffPersonRow } from '@/modules/people/staff/records';
 import { askedKinds, shownPaper } from './staff-paper.mapper';
-
-const isSentByPeople = (kind: PaperKindRef): boolean => kind.key !== 'contract';
 
 /** A person's papers as the office reads them and as they read their own (docs/81-hr.md §6). */
 @Injectable()

@@ -41,6 +41,33 @@ describe('GET /hr/me', () => {
     expect(t.people.facts.mock.calls[0]?.[0]).toEqual({ leader: null, ids: [ID.member] });
   });
 
+  describe('the contract, which only the office adds', () => {
+    const identity = aPaperKind('identity').build();
+    const contract = aPaperKind('contract').build();
+    const held = (kind_id: string, valid_until: string | null) => ({
+      ...{ kind_id, contract_id: null, valid_until },
+      accepted_at: '2026-01-04T08:00:00+00:00',
+    });
+    const papersOf = async (papers: ReturnType<typeof held>[]) => {
+      t.people.ofLogin.mockResolvedValue(OWN);
+      t.kinds.all.mockResolvedValue([contract, identity]);
+      t.people.facts.mockResolvedValue([facts(ID.member, { papers })]);
+      return (await me()).body.papers;
+    };
+
+    it('is not counted as missing: the person has no way to send it', async () => {
+      expect(await papersOf([])).toEqual({ state: 'missing', count: 1 });
+      expect(await papersOf([held(identity.id, null)])).toEqual({ state: 'complete' });
+    });
+
+    it('is still told once it ended', async () => {
+      const papers = [held(identity.id, null), held(contract.id, '2020-01-01')];
+      expect(await papersOf(papers)).toMatchObject({
+        ...{ state: 'ended', kind: { name_ar: contract.name_ar } },
+      });
+    });
+  });
+
   it('is 404 for a login with no staff row, and asks nothing more', async () => {
     expect(await me()).toMatchObject({ status: 404, body: { code: 'staff_not_found' } });
     expect(t.departments.ledBy).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import { papersChip, type AcademyClock, type PapersChip } from '@ab/shared';
+import { ownPapersChip, papersChip, type AcademyClock, type PapersChip } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import {
   StaffKindsRepo,
@@ -28,10 +28,19 @@ export class StaffPapersChips {
     return this.chips({ leader, ids: null }, clock);
   }
 
+  /** What one person reads of the own papers. */
+  async own(id: string, clock: AcademyClock): Promise<PapersChip> {
+    const [held] = await this.inputs({ leader: null, ids: [id] }, clock);
+    return held === undefined ? { state: 'complete' } : ownPapersChip(held.input, clock);
+  }
+
   private async chips(ask: StaffFactsAsk, clock: AcademyClock): Promise<Chips> {
+    const people = await this.inputs(ask, clock);
+    return new Map(people.map(({ id, input }) => [id, papersChip(input, clock)]));
+  }
+
+  private async inputs(ask: StaffFactsAsk, clock: AcademyClock) {
     const [facts, kinds] = await Promise.all([this.people.facts(ask, clock), this.kinds.all()]);
-    return new Map(
-      facts.map(({ member_id, ...held }) => [member_id, papersChip({ kinds, ...held }, clock)]),
-    );
+    return facts.map(({ member_id: id, ...held }) => ({ id, input: { kinds, ...held } }));
   }
 }

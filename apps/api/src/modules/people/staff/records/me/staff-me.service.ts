@@ -15,9 +15,9 @@ export class StaffMeService {
   ) {}
 
   async of(own: StaffPersonRow): Promise<StaffMe> {
-    const [leads, chips, photos] = await Promise.all([
+    const [leads, papers, photos] = await Promise.all([
       this.departments.ledBy(own.id),
-      this.papers.of([own.id], await this.clock.read()),
+      this.papers.own(own.id, await this.clock.read()),
       this.faces.photos([own]),
     ]);
     const { id, name, role, job_title } = own;
@@ -25,7 +25,7 @@ export class StaffMeService {
       ...{ id, name, role, job_title, leads },
       avatar_url: photos.get(id) ?? null,
       department: departmentRef(own),
-      papers: chips.get(id) ?? { state: 'complete' },
+      papers,
     };
   }
 }
