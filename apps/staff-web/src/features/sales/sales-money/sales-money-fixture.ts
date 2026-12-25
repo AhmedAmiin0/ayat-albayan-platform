@@ -5,6 +5,7 @@ import type {
   SalesQuoteView,
 } from '@ab/shared';
 import { DEFAULT_RENEWAL_PRICING, PRICE_TABLE_V1, quote } from '@ab/money';
+import { soldPackage } from '@ab/money/testing';
 
 // Test rows shaped like the sales money endpoints (docs/16). Not imported by app code.
 
@@ -45,6 +46,13 @@ export const SALES_QUOTE: SalesQuoteView = (() => {
     perLesson: q.perLesson,
   };
 })();
+
+/** What POST /sales/subscriptions answers for `body`, at the quoted price unless it has its own. */
+export function soldSub(body: unknown): SalesMoneySubscriptionView {
+  const { starts_on } = OPEN_SUB;
+  const made = soldPackage(body, { price: SALES_QUOTE.afterDiscount, starts_on });
+  return { ...OPEN_SUB, ...made, due: made.price };
+}
 
 export function paymentView(status: SalesPaymentView['student']['status'] = 'active'): SalesPaymentView {
   return {

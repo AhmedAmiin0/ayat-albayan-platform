@@ -57,7 +57,7 @@ function followedBy<TInput, TAnswer>(
 export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   options: MoneySaveOptions<TInput, TAnswer, TShown>,
 ): MoneySave<TInput, TAnswer> {
-  const { target, item, makeId, save, effects, onAnswer } = options;
+  const { target, makeId, save, effects, onAnswer } = options;
   const client = useQueryClient();
   const mutationKey = savesKey(target);
   const [form] = useState(() => Symbol('money form'));
@@ -88,8 +88,8 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     // Asked at the press itself: a second press before the redraw finds the first one.
     if (client.isMutating({ mutationKey }) > 0) return;
     const follows = followed?.mark.clientRequestId;
-    const repeated = repeatedMark(saves, { form, follows, standing, item });
-    const first = () => ({ target, clientRequestId: makeId(), standing, item });
+    const repeated = repeatedMark(saves, { form, follows, standing });
+    const first = () => ({ target, clientRequestId: makeId(), standing });
     const mark: MoneySaveMark = { ...(repeated ?? first()), form };
     mutate({ input, mark });
   };
@@ -97,6 +97,9 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     send,
     saving: saves.some(({ status }) => status === 'pending'),
     last,
+    tries: saves
+      .filter(({ mark }) => mark.clientRequestId === last?.mark.clientRequestId)
+      .map(({ input }) => input),
     error: last?.error ?? null,
     clear: () => setCleared(followed?.id),
   };

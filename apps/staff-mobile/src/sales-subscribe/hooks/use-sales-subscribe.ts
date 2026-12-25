@@ -48,18 +48,16 @@ interface SalesNewPackage {
   studentId: string;
   /** The picked child, with the packages the family still owes for it. */
   child: Pick<SalesFamilyStudent, 'open'> | undefined;
-  pricing: SubscriptionPricing | null;
   onSaved?: (sub: SalesMoneySubscriptionView) => void;
 }
 
 /** POST /sales/subscriptions: the new package is in the family's list before that is read again. */
 export function useSalesCreateSubscription(form: SalesNewPackage) {
-  const { phone, studentId, child, pricing, onSaved } = form;
+  const { phone, studentId, child, onSaved } = form;
   const client = useQueryClient();
   return useNewPackage<SalesSubscribeInput, SalesMoneySubscriptionView>({
     form: 'sales-package',
     studentId,
-    pricing,
     known: child?.open,
     save: (input, clientRequestId) => subscribe.create({ ...input, clientRequestId }),
     effects: {

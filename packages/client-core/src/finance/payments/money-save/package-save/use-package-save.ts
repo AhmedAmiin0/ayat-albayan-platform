@@ -1,23 +1,47 @@
+import { riyadhToday } from '@ab/time';
+import { useServerNow } from '../../../../core/clock';
 import type { MoneySave, MoneySaveOptions } from '../money-save.types';
 import { useMoneySave } from '../use-money-save';
-import type { PackageSave, SavedPackage } from './package-save.types';
+import { madeOtherwise } from './made-otherwise';
+import type {
+  AnsweredPackage,
+  AskedPackage,
+  PackageSave,
+  SavedPackage,
+} from './package-save.types';
 
-const isCancelled = ({ status }: SavedPackage): boolean => status === 'cancelled';
+type Outcome = 'saved' | 'earlier' | 'cancelled';
+
+function outcomeOf(answered: AnsweredPackage): Outcome {
+  if (answered.made.status === 'cancelled') return 'cancelled';
+  return madeOtherwise(answered) ? 'earlier' : 'saved';
+}
 
 /**
- * Rule 8 for a new package. The API answers a repeated id with that package as it is now, and one
- * cancelled since is not what was asked for: the form then makes its own.
+ * Rule 8 for a new package. The API answers a repeated id with that package as it is now: one that
+ * is not what was asked for is named by the form, and for one cancelled since it makes its own.
  */
-export function usePackageSave<TInput, TAnswer extends SavedPackage>(
+export function usePackageSave<TInput extends AskedPackage, TAnswer extends SavedPackage>(
   options: MoneySaveOptions<TInput, TAnswer>,
 ): PackageSave<TInput, TAnswer> {
+  const today = riyadhToday(useServerNow());
   const money: MoneySave<TInput, TAnswer> = useMoneySave<TInput, TAnswer>({
     ...options,
-    onAnswer: (answer, input) => {
-      if (isCancelled(answer)) money.send(input);
-      else options.onAnswer?.(answer, input);
+    onAnswer: (made, asked) => {
+      const told: Record<Outcome, () => void> = {
+        saved: () => options.onAnswer?.(made, asked),
+        earlier: () => undefined,
+        cancelled: () => money.send(asked),
+      };
+      told[outcomeOf({ made, asked, today, tries: money.tries })]();
     },
   });
-  const answer = money.last?.answer;
-  return { ...money, saved: answer && !isCancelled(answer) ? answer : undefined };
+  const { last, tries } = money;
+  const made = last?.answer;
+  const outcome = made && outcomeOf({ made, asked: last.input, today, tries });
+  return {
+    ...money,
+    saved: outcome === 'saved' ? made : undefined,
+    earlier: outcome === 'earlier' ? made : undefined,
+  };
 }

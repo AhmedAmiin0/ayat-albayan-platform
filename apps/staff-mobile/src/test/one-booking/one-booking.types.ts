@@ -1,3 +1,4 @@
+import type { SubscriptionView } from '@ab/money';
 import type { CallHandler, SeenCall } from '@ab/testing/mock-call';
 import type { ReactElement } from 'react';
 
@@ -42,9 +43,14 @@ export interface MoneyForm {
   told: () => void;
 }
 
-/** A form that makes packages: each price is a package of its own. */
+/** What a form of packages says of one, admin or sales. */
+export type MadePackage = Pick<
+  SubscriptionView,
+  'package' | 'duration' | 'lessons_total' | 'price' | 'currency' | 'starts_on' | 'status' | 'paid'
+>;
+
+/** A form that makes packages, each of the length that is chosen on it. */
 export interface PackageForm extends MoneyForm {
-  otherPrice: () => Promise<void>;
-  /** The packages made so far are cancelled elsewhere. */
-  cancelled: () => void;
+  /** The packages made so far, as the server has them: a test may change them there. */
+  made: MadePackage[];
 }

@@ -20,6 +20,7 @@ export { BalanceCard } from './balance/BalanceCard';
 export { CancelPackageDialog } from './cancel/CancelPackageDialog';
 export { cancelPackageWithLessons, packageCancelCheckQuery } from './cancel/package-cancel-check';
 export { CreateSubscriptionDialog } from './create/CreateSubscriptionDialog';
+export { EarlierPackage } from './create/EarlierPackage';
 export { OpenPackageAlert } from './create/OpenPackageAlert';
 export { usePricingBody, useQuoteBody } from './create/use-subscription-quote';
 export { CustomAmountToggle } from './custom-price/CustomAmountToggle';

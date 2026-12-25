@@ -1,3 +1,4 @@
+import { soldPackage } from '@ab/money/testing';
 import { studentListItemFixture, studentProfileFixture } from '@ab/shared/testing';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, vi } from 'vitest';
@@ -59,7 +60,7 @@ const PAYS = {
 const PACKAGE = {
   permissions: [],
   post: '/subscriptions',
-  view: () => WEEKLY,
+  view: (body) => ({ ...WEEKLY, ...soldPackage(body, WEEKLY) }),
   entry: t.subscriptions.notes,
   press: t.common.save,
   saving: t.common.saving,

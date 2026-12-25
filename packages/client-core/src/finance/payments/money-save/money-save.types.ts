@@ -10,8 +10,6 @@ export interface MoneySaveMark {
   form: symbol;
   /** What the server said of the target before the first try with this id: its paid sum. */
   standing: string | number;
-  /** Where a target can take several things (packages of a student): another one is no repeat. */
-  item?: string | undefined;
 }
 
 /** A press: what was filled in, with its mark. */
@@ -40,7 +38,6 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
   standing:
     | MoneySaveMark['standing']
     | ((last: SentSave<TInput, TAnswer> | undefined) => MoneySaveMark['standing']);
-  item?: MoneySaveMark['item'];
   makeId: () => string;
   save: (input: TInput, clientRequestId: string) => Promise<TAnswer>;
   effects?: MoneySaveEffects<TInput, TAnswer, TShown>;
@@ -55,6 +52,8 @@ export interface MoneySave<TInput, TAnswer> {
   saving: boolean;
   /** The save this form follows: its last own one, or the one it found on its way. */
   last: SentSave<TInput, TAnswer> | undefined;
+  /** What was sent with the id of that save, by any form; it books only the first that arrived. */
+  tries: readonly TInput[];
   /** Why that save failed. */
   error: Error | null;
   /** Clears what the last save came to off the form; its id stays known. */

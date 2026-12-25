@@ -1,4 +1,5 @@
 import { formatAmount } from '@ab/money';
+import { soldPackage } from '@ab/money/testing';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
@@ -23,8 +24,10 @@ const posts = () =>
     .filter((r) => r.path === '/subscriptions')
     .map((r) => r.body as Record<string, unknown>);
 
-async function open(create: () => Promise<unknown>) {
-  mockApi.onWrite(({ path }) => (path === '/subscriptions/quote' ? QUOTE : create()));
+const sell = (body: unknown) => Promise.resolve({ ...WEEKLY, ...soldPackage(body, WEEKLY) });
+
+async function open(create: (body: unknown) => Promise<unknown>) {
+  mockApi.onWrite(({ path, body }) => (path === '/subscriptions/quote' ? QUOTE : create(body)));
   const onSaved = vi.fn();
   renderWithClient(
     <CreateSubscriptionDialog student={STUDENT} onClose={vi.fn()} onSaved={onSaved} />,
@@ -39,14 +42,14 @@ describe('the price the admin saw is the price saved (docs/71 Part 4)', () => {
   afterEach(() => mockApi.reset());
 
   it('sends the quote shown as expectedPrice', async () => {
-    const { save } = await open(() => Promise.resolve(WEEKLY));
+    const { save } = await open(sell);
     save();
     await vi.waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]?.expectedPrice).toBe(145);
   });
 
   it('a typed custom price is the price: no expectedPrice goes with it', async () => {
-    const { dialog, save } = await open(() => Promise.resolve(WEEKLY));
+    const { dialog, save } = await open(sell);
     fireEvent.click(dialog.getByRole('button', { name: t.paymentLinks.customAmount }));
     save();
     await vi.waitFor(() => expect(posts()).toHaveLength(1));
@@ -55,10 +58,10 @@ describe('the price the admin saw is the price saved (docs/71 Part 4)', () => {
 
   it('409 price_changed: shows the new price, and a confirm saves at it', async () => {
     let first = true;
-    const create = () => {
+    const create = (body: unknown) => {
       const reply = first
         ? Promise.reject(new ApiError(409, { code: 'price_changed', quote: NEWER }))
-        : Promise.resolve(WEEKLY);
+        : sell(body);
       first = false;
       return reply;
     };

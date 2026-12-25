@@ -1,5 +1,4 @@
 import { useServerNow } from '@ab/client-core';
-import { RIYADH_TZ } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
@@ -11,7 +10,6 @@ import {
   Button,
   BackButton,
   ErrorState,
-  ltr,
   Screen,
   ScreenHeader,
   KeyboardScroll,
@@ -22,6 +20,7 @@ import { localDate } from '@/today';
 import { adminCancelPackage, CustomAmountPill } from '@/payments';
 import { CustomPriceField } from '@/subscribe/custom-price/CustomPriceField';
 import { useCustomPrice } from '@/subscribe/custom-price/use-custom-price';
+import { EarlierPackage } from '@/subscribe/EarlierPackage';
 import { NoCommissionNote } from '@/subscribe/NoCommissionNote';
 import { OpenPackageError } from '@/subscribe/OpenPackageError';
 import { PricingInputs } from '@/subscribe/PricingInputs';
@@ -31,7 +30,7 @@ import { PriceSection, SavedPanel, StartDayField, StudentPills } from '@/subscri
 import { useCreateSubscription, useSubscriptionQuote } from '@/subscribe/use-subscribe';
 import { expectedPriceOf } from '@/subscribe/price-changed';
 import { usePastUsedBefore } from '@/subscribe/UsedBeforeField';
-import type { StudentProfileView, StudentRef } from '@ab/shared';
+import { childLine, familyOf } from './student-family';
 
 type Params = FormPrefill & { studentId?: string; startsOn?: string; renew?: string };
 
@@ -43,14 +42,6 @@ const openPackages = () => router.push('/more/money/subscriptions');
 function useProfile(id: string) {
   return useQuery({ ...studentProfileQuery(id), enabled: id !== '' });
 }
-
-/** The child with its siblings (the pills) and the family's zone (the day chips). */
-const familyOf = (p: StudentProfileView | undefined) =>
-  // docs/34 b: no family yet reads as the academy's zone (a data default, not a display).
-  p ? { family: [p, ...p.siblings], tz: p.tz } : { family: [], tz: RIYADH_TZ };
-
-const childLine = (s: StudentRef | undefined) =>
-  s ? [s.name, s.code ? ltr(s.code) : null].filter(Boolean).join(' · ') : undefined;
 
 /** A first day before the academy's today also asks lessons already used, sent only above 0. */
 export function SubscribeScreen() {
@@ -66,7 +57,7 @@ export function SubscribeScreen() {
   const startsOn = picked ?? today;
   const pricing = pricingOf(form);
   const quote = useSubscriptionQuote(studentId, pricing);
-  const save = useCreateSubscription({ studentId, pricing });
+  const save = useCreateSubscription(studentId);
   const priced = quote.isSuccess && !quote.isPlaceholderData;
   const used = usePastUsedBefore({ startsOn, quote: quote.data, now, today });
   // Off sends the default body, on adds the typed package price.
@@ -117,6 +108,7 @@ export function SubscribeScreen() {
           now={now}
         />
         {used.field}
+        <EarlierPackage made={save.earlier} />
         {save.error ? (
           <OpenPackageError
             error={save.error}

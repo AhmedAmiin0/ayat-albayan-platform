@@ -5,7 +5,7 @@ import { t, ltr, money } from '@ab/mobile-kit';
 import { pickDay } from '@/test/pickers/native-picker';
 import { localDay } from '@/core/lib/money/format';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { balance, CHILD, profile, quote, saved, SISTER } from '@/subscribe/fixtures';
+import { balance, CHILD, profile, quote, savedFor, SISTER } from '@/subscribe/fixtures';
 import { SubscribeScreen } from '@/subscribe/SubscribeScreen/SubscribeScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -36,8 +36,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
   mockApi.onRead(async ({ path }) => (path.endsWith('/balance') ? balance(null) : profile));
-  mockApi.onWrite(async ({ method: _method, path }) =>
-    path === '/subscriptions/quote' ? quote : saved('new-sub'),
+  mockApi.onWrite(async ({ path, body }) =>
+    path === '/subscriptions/quote' ? quote : savedFor(body),
   );
 });
 afterEach(() => jest.useRealTimers());

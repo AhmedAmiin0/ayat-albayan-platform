@@ -30,7 +30,7 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
   const pricing = usePricingBody(form);
   const studentId = student?.id ?? '';
   const save = useSaveSubscription({ studentId, pricing, onSaved: props.onSaved });
-  const { saving, changed, failure, error } = save;
+  const { saving, earlier, changed, failure, error } = save;
   const quote = useSubscriptionQuote(studentId, pricing);
   const price = useCustomPrice({ quote: quote.data, active: student !== null });
   const day = useStartDay(pricingLessons(form));
@@ -44,7 +44,7 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
   return {
     ...dialogView({ student, saving, open: pricing === null }),
     ...{ formId: useId(), student, setStudent, saving, pricing, form, notes, setNotes },
-    ...{ price, day, changed, failure, error, cancelId, setCancelId },
+    ...{ price, day, earlier, changed, failure, error, cancelId, setCancelId },
     // Left under way, it could not say what the answer was, nor for which student.
     close: saving ? noop : props.onClose,
     fixedStudent: props.student !== undefined || saving,

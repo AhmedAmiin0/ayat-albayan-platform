@@ -1,6 +1,7 @@
 import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { soldPackage } from '@ab/money/testing';
 import { studentListItemFixture } from '@ab/shared/testing';
 import { ApiError, t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -21,8 +22,10 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 const { student } = WEEKLY;
 const client = { now: appClient() };
 const never = () => new Promise<never>(() => undefined);
-const saves = (answer: () => unknown) =>
-  mockApi.onWrite(({ path }) => (path === '/subscriptions/quote' ? WEEKLY.price_source : answer()));
+const saves = (answer: (body: unknown) => unknown) =>
+  mockApi.onWrite(({ path, body }) =>
+    path === '/subscriptions/quote' ? WEEKLY.price_source : answer(body),
+  );
 const row = studentListItemFixture({ id: student.id, name: student.name });
 
 afterEach(() => onlineManager.setOnline(true));
@@ -78,7 +81,7 @@ it('the student stays the one whose package is on its way', async () => {
 });
 
 it('the answer frees the dialog, however long the money is read again', async () => {
-  saves(() => WEEKLY);
+  saves((body) => ({ ...WEEKLY, ...soldPackage(body, WEEKLY) }));
   const { save, onSaved } = open();
   vi.spyOn(client.now, 'invalidateQueries').mockImplementation(never);
   save();

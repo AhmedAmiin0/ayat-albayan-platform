@@ -18,7 +18,7 @@ test('a lost answer for one child, then a save for a sibling: a new key, never h
   const client = createTestQueryClient();
   const { result, rerender } = await renderHook(
     (studentId: string) =>
-      useSalesCreateSubscription({ phone: '+10000000000', studentId, child: undefined, pricing }),
+      useSalesCreateSubscription({ phone: '+10000000000', studentId, child: undefined }),
     { initialProps: 'child-a', wrapper: queryWrapper(client) },
   );
   const save = async (studentId: string) => {

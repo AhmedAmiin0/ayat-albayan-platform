@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { salesKeys } from '@/core/lib/keys';
-import { familyOf, KID, kid, openSub, PHONE, salesQuote } from '@/sales-subscribe/testing/fixtures';
+import { familyOf, KID, kid, PHONE, salesQuote, soldSub } from '@/sales-subscribe/testing/fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
 import { renderWithQuery } from '@/test/query';
 
@@ -35,8 +35,8 @@ beforeEach(() => {
   line.up = true;
   mockApi.answer('GET', '/sales/subscriptions/teachers', []);
   mockApi.onRead(() => overTheLine(familyOf(kid())));
-  mockApi.onWrite(({ path }) =>
-    overTheLine(path === '/sales/subscriptions/quote' ? salesQuote : openSub()),
+  mockApi.onWrite(({ path, body }) =>
+    overTheLine(path === '/sales/subscriptions/quote' ? salesQuote : soldSub(body)),
   );
 });
 

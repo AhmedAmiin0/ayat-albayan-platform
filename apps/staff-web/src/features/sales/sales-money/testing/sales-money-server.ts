@@ -8,6 +8,7 @@ import {
   OPEN_SUB,
   paymentView,
   SALES_QUOTE,
+  soldSub,
 } from '@/features/sales/sales-money/sales-money-fixture';
 import { onceById, saveAnswers } from './save-answers';
 
@@ -20,15 +21,14 @@ const paid = z.looseObject({
 const bought = z.looseObject({
   clientRequestId: z.uuid(),
   studentId: z.string(),
-  pricing: z.looseObject({ duration: z.number() }),
 });
 
 const isOwed = (pkg: SalesMoneySubscriptionView) => pkg.due > 0;
 
 /**
- * The sales money API as it books: a known clientRequestId is answered with its first booking
- * whatever is sent with it now, a stored file belongs to one payment, and the family lists only
- * the packages still owed. `answers` decides what becomes of the next saves.
+ * The sales money API as it books: a known clientRequestId is answered with its first booking, a
+ * package as it is by now, whatever is sent with it. A stored file belongs to one payment, and the
+ * family lists only the packages still owed. `answers` decides what becomes of the next saves.
  */
 export function salesMoneyServer(family: SalesFamilyStudent[]) {
   const packages = new Map(family.flatMap((s) => s.open).map((pkg) => [pkg.id, pkg]));
@@ -51,16 +51,16 @@ export function salesMoneyServer(family: SalesFamilyStudent[]) {
     });
   };
   const create = (body: unknown) => {
-    const { clientRequestId, studentId, pricing } = bought.parse(body);
+    const { clientRequestId, studentId } = bought.parse(body);
     const pkg = created.book(clientRequestId, () => {
       const child = family.find(({ id }) => id === studentId) ?? OPEN_SUB.student;
       const { id, code, name } = child;
-      const made = { ...OPEN_SUB, id: crypto.randomUUID(), student: { id, code, name } };
-      return { ...made, duration: pricing.duration };
+      return { ...soldSub(body), id: crypto.randomUUID(), student: { id, code, name } };
     });
     if (pkg.student.id !== studentId) throw new ApiError(409, { code: 'client_request_reused' });
-    packages.set(pkg.id, packages.get(pkg.id) ?? pkg);
-    return pkg;
+    const now = packages.get(pkg.id) ?? pkg;
+    packages.set(pkg.id, now);
+    return now;
   };
   const nextPath = () => `${OPEN_SUB.id}/${(stored += 1)}.jpg`;
   const writes: Record<string, (body: unknown) => unknown> = {
@@ -90,6 +90,9 @@ export function salesMoneyServer(family: SalesFamilyStudent[]) {
   };
   return {
     answers,
+    /** Every package is paid elsewhere. */
+    payInFull: () =>
+      packages.forEach((pkg, id) => packages.set(id, { ...pkg, paid: pkg.price, due: 0 })),
     read: ({ path }: SeenCall) => reads[path.split('?')[0] ?? '']?.() ?? {},
     write: ({ path, body }: SeenCall) => writes[path]?.(body),
     booked: () => [

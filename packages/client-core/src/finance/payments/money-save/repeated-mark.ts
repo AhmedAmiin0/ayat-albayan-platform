@@ -2,7 +2,7 @@ import type { MoneySaveMark, SentSave } from './money-save.types';
 
 type Remembered = Pick<SentSave<unknown, unknown>, 'status' | 'mark'>;
 
-interface Press extends Pick<MoneySaveMark, 'form' | 'standing' | 'item'> {
+interface Press extends Pick<MoneySaveMark, 'form' | 'standing'> {
   /** The id of the save that the pressed form follows, its own or one it found on its way. */
   follows?: string | undefined;
 }
@@ -23,12 +23,11 @@ const unanswered = (sent: readonly Remembered[]): MoneySaveMark[] => {
  */
 export function repeatedMark(
   sent: readonly Remembered[],
-  { form, follows, standing, item }: Press,
+  { form, follows, standing }: Press,
 ): MoneySaveMark | null {
-  const saves = sent.filter(({ mark }) => mark.item === item);
-  const open = unanswered(saves);
+  const open = unanswered(sent);
   const own = open.findLast((mark) => mark.form === form || mark.clientRequestId === follows);
   if (own) return own;
-  const last = saves.at(-1)?.mark;
+  const last = sent.at(-1)?.mark;
   return open.find((mark) => mark === last && mark.standing === standing) ?? null;
 }

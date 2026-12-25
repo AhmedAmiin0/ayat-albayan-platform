@@ -2,6 +2,7 @@ import { Button, Dialog, t } from '@ab/web-kit';
 import { CancelActions } from '@/features/finance/payments';
 import { CustomAmountToggle } from '@/features/finance/subscriptions/custom-price/CustomAmountToggle';
 import { CustomPriceField } from '@/features/finance/subscriptions/custom-price/CustomPriceField';
+import { EarlierPackage } from '@/features/finance/subscriptions/create/EarlierPackage';
 import { PricingFields } from '@/features/finance/subscriptions/create/PricingFields';
 import { QuotePreview } from '@/features/finance/subscriptions/create/QuotePreview';
 import { CancelUnpaid } from './CancelUnpaid';
@@ -35,6 +36,7 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
           {v.student && <CustomAmountToggle {...v.price.toggle} />}
           <CustomPriceField price={v.price} />
           <StartFields day={v.day} notes={v.notes} onNotes={v.setNotes} />
+          <EarlierPackage made={v.earlier} />
           {v.failure && (
             <SaveFailure
               error={v.error}

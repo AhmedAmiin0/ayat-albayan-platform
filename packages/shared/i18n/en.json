@@ -2794,6 +2794,7 @@
       }
     },
     "saved": "Subscription saved",
+    "madeEarlier": "Your earlier try made a package: {package}, {duration}, {price}, starting {day}; the one you chose now was not made. Check the student's packages, then make a new one if needed.",
     "empty": "No subscriptions for this student yet",
     "olderOwes": "No current package; money is still owed on an earlier one: {package}",
     "error": {

@@ -9,8 +9,8 @@ const save = (
   id: string,
   over: Partial<MoneySaveMark> & Pick<Partial<SentSave<object, object>>, 'status'> = {},
 ) => {
-  const { status = 'error', form = OTHER, standing = 0, item } = over;
-  return { status, mark: { target: 'payment p1', clientRequestId: id, form, standing, item } };
+  const { status = 'error', form = OTHER, standing = 0 } = over;
+  return { status, mark: { target: 'payment p1', clientRequestId: id, form, standing } };
 };
 const at = (standing: number | string) => ({ form: ME, standing });
 
@@ -50,13 +50,6 @@ describe('repeatedMark: the id a press sends again', () => {
     const sent = [save('r1'), save('r2', { standing: 40 })];
     expect(repeatedId(sent, at(40))).toBe('r2');
     expect(repeatedId(sent, at(0))).toBeNull();
-  });
-
-  it('keeps an id for each thing bought: another price is a package of its own', () => {
-    const sent = [save('r1', { form: ME, item: 'short' }), save('r2', { form: ME, item: 'long' })];
-    expect(repeatedId(sent, { ...at(0), item: 'short' })).toBe('r1');
-    expect(repeatedId(sent, { ...at(0), item: 'long' })).toBe('r2');
-    expect(repeatedId(sent, { ...at(0), item: 'other' })).toBeNull();
   });
 
   it('keeps the id a form follows, whatever the server says by now', () => {

@@ -6,12 +6,9 @@ import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { appClient } from '@/features/finance/subscriptions/payments-fixture';
 import { student } from '@/features/sales/sales-money/sales-money-fixture';
-import { MONEY_FORMS, type MoneyForm } from '@/features/sales/sales-money/testing/money-forms';
-import {
-  openChat,
-  openForm,
-  settled,
-} from '@/features/sales/sales-money/testing/sales-chat.render';
+import { openSale } from '@/features/sales/sales-money/subscribe/testing/open-sale';
+import { MONEY_FORMS } from '@/features/sales/sales-money/testing/money-forms';
+import { settled } from '@/features/sales/sales-money/testing/sales-chat.render';
 import { salesMoneyServer } from '@/features/sales/sales-money/testing/sales-money-server';
 
 const mockApi = mockCall();
@@ -38,30 +35,13 @@ describe('a package is sold once, and to its own child', () => {
     mockApi.onRead(server.read);
     mockApi.onWrite(server.write);
   };
-  const openSale = async (form: MoneyForm) => {
-    const view = await openChat(client);
-    const entry = openForm(form);
-    const child = () =>
-      entry.dialog.getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.pickChild });
-    return {
-      ...entry,
-      leave: view.unmount,
-      child,
-      pick: ({ id }: SalesFamilyStudent) => fireEvent.change(child(), { target: { value: id } }),
-      last: (minutes: number) =>
-        fireEvent.change(entry.dialog.getByRole('combobox', { name: t.subscriptions.duration }), {
-          target: { value: `${minutes}` },
-        }),
-    };
-  };
-
   beforeEach(() => serve(student()));
   afterEach(() => onlineManager.setOnline(true));
 
   it('after a lost answer the sister gets a package of her own', async () => {
     serve(SOHAILA, SISTER);
     server.answers.next('lost');
-    const { pick, pay, booked } = await openSale(MONEY_FORMS.renewal);
+    const { pick, pay, booked } = await openSale(client, MONEY_FORMS.renewal);
     pick(SOHAILA);
     await pay();
     server.answers.next('answered');
@@ -74,7 +54,7 @@ describe('a package is sold once, and to its own child', () => {
   it('a child whose renewal is booked by the lost try stays the one picked', async () => {
     serve(SOHAILA, SISTER);
     server.answers.next('lost');
-    const { child, pick, pay, booked } = await openSale(MONEY_FORMS.renewal);
+    const { child, pick, pay, booked } = await openSale(client, MONEY_FORMS.renewal);
     pick(SOHAILA);
     await pay();
     expect(child().selectedOptions[0]?.value).toBe(SOHAILA.id);
@@ -87,7 +67,7 @@ describe('a package is sold once, and to its own child', () => {
   it('nothing can be picked, cancelled or closed while it saves', async () => {
     serve(SOHAILA, SISTER);
     server.answers.next('held');
-    const { dialog, child, pick, pay, booked } = await openSale(MONEY_FORMS.renewal);
+    const { dialog, child, pick, pay, booked } = await openSale(client, MONEY_FORMS.renewal);
     pick(SOHAILA);
     await pay();
     expect(child().closest('fieldset')?.disabled).toBe(true);
@@ -102,32 +82,18 @@ describe('a package is sold once, and to its own child', () => {
 
   it('offline it fails at once and can be closed', async () => {
     server.answers.next('lost');
-    const { dialog, pay } = await openSale(MONEY_FORMS.package);
+    const { dialog, pay } = await openSale(client, MONEY_FORMS.package);
     onlineManager.setOnline(false);
     await pay();
-    expect(dialog.getByRole('alert').textContent).toBe(t.salesMoney.error.generic);
+    expect(dialog.getByRole('alert').textContent).toBe(t.subscriptions.mobile.offline);
     fireEvent.click(dialog.getByRole('button', { name: t.common.cancel }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('the answer moves on to the transfer though the family is still being read again', async () => {
-    const { pay, booked } = await openSale(MONEY_FORMS.package);
+    const { pay, booked } = await openSale(client, MONEY_FORMS.package);
     mockApi.onRead(never);
     await pay();
     expect(booked()).toBe(true);
-  });
-
-  it('opened during the save, which is then lost: another length is still that package', async () => {
-    server.answers.next('held');
-    const first = await openSale(MONEY_FORMS.package);
-    first.last(60);
-    await first.pay();
-    first.leave();
-    const { pay, booked } = await openSale(MONEY_FORMS.package);
-    server.answers.lose();
-    await settled();
-    server.answers.next('answered');
-    await pay();
-    expect([booked(), server.booked()]).toEqual([true, ['سهيلة: 60']]);
   });
 });
