@@ -16,14 +16,14 @@ when it is installed, a staff link opens the staff app, a shared link always ope
 |---|---|---|
 | customer | `app.ayatalbayan.com/report/`, `/feedback/`; `family.ayatalbayan.com/join/`, `/lesson/` | family app `com.ayatalbayan.family` |
 | staff | `app.ayatalbayan.com/teacher-report/`; `api.ayatalbayan.com/join/` (teacher join) | staff app `com.ayatalbayan.admin` |
-| shared | `app.ayatalbayan.com/l/`, `/r/`, `/join/<token>` (guest and family room tokens), meeting invites, `api.ayatalbayan.com/meet/` | browser only |
+| shared | `app.ayatalbayan.com/l/`, `/r/`, `/join/<token>` (guest and family room tokens), meeting invites, `api.ayatalbayan.com/meet/`; `/a/` on `app.` and `family.` is reserved for choosing an academy | browser only |
 
 - The `/report/`, `/feedback/` and teacher links are inside Meta-approved template buttons, so the
   hosts stay; the apps claim those exact prefixes instead of a template change.
 - `app.ayatalbayan.com/join/<token>` stays shared: the family app opens that page in a browser
   itself, so claiming it would loop. The customer lesson link is docs/71 Part 3's
   `family.ayatalbayan.com/join/<lessonId>`.
-- One table, `packages/shared/src/platform/links/link-audiences.ts` (zod enum of audiences, rows of
+- One table, `packages/shared/src/schemas/links/link-audiences.ts` (zod enum of audiences, rows of
   host + prefix + app), is the only source. Tests pin that every link builder's output matches a
   row, that each app's `app.json` `intentFilters` (`autoVerify: true`) list exactly its rows, and
   that no prefix is claimed twice.
