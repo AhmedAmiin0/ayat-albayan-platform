@@ -113,6 +113,14 @@ describe('writing a contract', () => {
     expect(dialog.getByText(F.openNow)).toBeTruthy();
   });
 
+  it('when it is the next one that has no last day, that one is named', async () => {
+    const id = 'f1000000-0000-4000-8000-000000000008';
+    const next = aContract().named(id).upcoming('2027-01-04').build();
+    const { dialog } = await openForm(C.add, [next, CONTRACT]);
+    expect(dialog.getByText(F.openNext)).toBeTruthy();
+    expect(dialog.queryByText(F.openNow)).toBeNull();
+  });
+
   it('days that touch another contract are said under the first day, and stay', async () => {
     const { dialog } = await openForm(C.add, []);
     mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'contract_overlap' })));

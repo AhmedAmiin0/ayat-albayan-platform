@@ -12879,7 +12879,8 @@
           "paidBy": "Paid by",
           "notice": "Notice before the contract is ended (in days)",
           "noticeError": "Enter a number from 0 to 365, or leave it empty",
-          "openNow": "The current contract has no last day. Set it first, so that the new one can start after it."
+          "openNow": "The current contract has no last day. Set it first, so that the new one can start after it.",
+          "openNext": "The next contract has no last day. Set it first, so that the new one can start after it."
         }
       },
       "papers": {

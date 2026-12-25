@@ -19,6 +19,7 @@ interface ContractBuilder {
   kind: (kind: ContractKind) => ContractBuilder;
   paidBy: (unit: ContractPaidBy) => ContractBuilder;
   fixed: (from: string, until: string) => ContractBuilder;
+  upcoming: (from: string) => ContractBuilder;
   endingIn: (days: number) => ContractBuilder;
   ended: (daysAgo: number) => ContractBuilder;
   build: () => StaffContract;
@@ -31,6 +32,7 @@ export function aContract(row: StaffContract = OPEN): ContractBuilder {
     kind: (kind) => aContract({ ...row, kind }),
     paidBy: (paid_by) => aContract({ ...row, paid_by }),
     fixed: (from_day, until_day) => aContract({ ...row, kind: 'fixed', from_day, until_day }),
+    upcoming: (from_day) => aContract({ ...row, from_day, state: 'upcoming', days_left: null }),
     endingIn: (days_left) => aContract({ ...row, state: 'ending', days_left }),
     ended: (daysAgo) => aContract({ ...row, state: 'ended', days_left: -daysAgo }),
     build: () => row,

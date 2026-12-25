@@ -67,7 +67,8 @@ export function contractPlan(contracts: readonly StaffContract[]) {
   const [last, ...earlier] = contracts.filter(({ state }) => state !== 'ended');
   if (last === undefined) return { past, current: [], next: newForm() };
   const lastDay = last.state === 'upcoming' ? null : last.until_day;
-  const note = last.until_day === null ? C.form.openNow : undefined;
+  const openNote = last.state === 'upcoming' ? C.form.openNext : C.form.openNow;
+  const note = last.until_day === null ? openNote : undefined;
   return {
     past,
     current: [...earlier.toReversed(), last],
