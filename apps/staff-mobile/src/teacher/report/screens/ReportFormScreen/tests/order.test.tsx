@@ -63,14 +63,12 @@ test('the program picked rides in the autosaved draft', async () => {
   mockApi.onWrite(() => reportView());
   await open();
   await fireEvent.press(screen.getByRole('radio', { name: t.enums.program.arabic }));
-  await waitFor(
-    () =>
-      expect(mockApi.writes()).toContainEqual({
-        method: 'PUT',
-        path: '/reports/r-1/draft',
-        body: expect.objectContaining({ program: 'arabic' }),
-      }),
-    { timeout: 3000 },
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PUT',
+      path: '/reports/r-1/draft',
+      body: expect.objectContaining({ program: 'arabic' }),
+    }),
   );
 });
 
