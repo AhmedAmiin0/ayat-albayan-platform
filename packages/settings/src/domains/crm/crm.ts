@@ -9,9 +9,16 @@ import { CRM_ANSWER_SETTINGS } from './crm-answers';
  */
 const section = (name: string) =>
   ({
-    module: 'crm', group: 'messaging', ownedBy: 'crm_sections', form: false, patch: false,
-    public: true, type: 'bool', default: false,
-    labelKey: `crmSections.rows.${name}.name`, hintKey: `crmSections.rows.${name}.desc`,
+    module: 'crm',
+    group: 'messaging',
+    ownedBy: 'crm_sections',
+    form: false,
+    patch: false,
+    public: true,
+    type: 'bool',
+    default: false,
+    labelKey: `crmSections.rows.${name}.name`,
+    hintKey: `crmSections.rows.${name}.desc`,
   }) as const;
 
 export const CRM_SETTINGS = {

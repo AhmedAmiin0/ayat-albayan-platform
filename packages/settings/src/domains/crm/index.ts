@@ -20,4 +20,9 @@ export {
   isCrmSettingKey,
   type CrmSection,
 } from './crm-sections';
-export type { CrmSettingKey, CrmSwitches } from './crm.types';
+export type {
+  CrmAnswerProvider,
+  CrmAnswerSettingKey,
+  CrmSettingKey,
+  CrmSwitches,
+} from './crm.types';

@@ -19,6 +19,8 @@ export {
   crmSettingKeySchema,
   isCrmSettingKey,
   type CrmSection,
+  type CrmAnswerProvider,
+  type CrmAnswerSettingKey,
   type CrmSettingKey,
   type CrmSwitches,
 } from './crm';
