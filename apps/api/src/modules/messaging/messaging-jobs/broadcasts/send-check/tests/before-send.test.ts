@@ -75,6 +75,17 @@ describe('the campaign owner right before a row goes (rules 8, 10, 11, 16)', () 
     expect(verdict(test, { now: NIGHT }).kind).toBe('wait');
   });
 
+  it.each(['draft', 'scheduled', 'paused'] as const)(
+    'a test copy of a %s campaign goes too: it is sent from the review step',
+    (state) => {
+      expect(verdict(check({ state, test: true }))).toEqual({ kind: 'send' });
+    },
+  );
+
+  it('a test copy waits while the switch is off', () => {
+    expect(verdict(check({ state: 'draft', test: true }), { on: false }).kind).toBe('wait');
+  });
+
   it('a paused campaign beats a stop: the row waits, the stop drops it once resumed', () => {
     expect(verdict(check({ state: 'paused' }), { allowed: false }).kind).toBe('wait');
   });

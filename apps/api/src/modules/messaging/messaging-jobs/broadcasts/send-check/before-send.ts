@@ -65,7 +65,13 @@ export function broadcastVerdict(input: VerdictInput): BeforeSendVerdict {
   return STEPS[step](input);
 }
 
-const stepOf = (check: SendCheck): Step => (check.found ? BY_STATE[check.state] : 'drop');
+/** A test copy is sent from the review step, so the campaign is still a draft (rule 14). */
+const isTestCopy = (check: SendCheck): boolean => check.found && check.test;
+
+const stepOf = (check: SendCheck): Step => {
+  if (isTestCopy(check)) return 'go';
+  return check.found ? BY_STATE[check.state] : 'drop';
+};
 
 /** A running campaign asks about the person (a test copy only about the hour). */
 function personVerdict(input: VerdictInput): BeforeSendVerdict {
