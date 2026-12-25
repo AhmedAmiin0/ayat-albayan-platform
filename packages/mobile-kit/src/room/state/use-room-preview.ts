@@ -17,7 +17,7 @@ interface PreviewInput {
  * (closed when it goes, and on unmount).
  */
 export function useRoomPreview({ platform, showing, access, wish }: PreviewInput) {
-  const { answer, ask, askMic } = access;
+  const { answer, ask, askMic, openSettings } = access;
   const { wanted, press } = wish;
   const [camera, setCamera] = useState<PreviewCamera | null>(null);
   /** As joining would have them: never on while the phone refuses it. */
@@ -43,6 +43,7 @@ export function useRoomPreview({ platform, showing, access, wish }: PreviewInput
   return {
     on,
     refusal,
+    openSettings,
     streamUrl: open ? (camera?.streamUrl ?? null) : null,
     toggleMic: () => {
       press({ mic: !on.mic });

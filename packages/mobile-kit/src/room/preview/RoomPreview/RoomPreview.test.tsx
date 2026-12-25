@@ -16,6 +16,7 @@ const preview = (part: Partial<RoomPreviewProps['preview']> = {}) => ({
   toggleMic: jest.fn(),
   toggleCam: jest.fn(),
   allow: jest.fn(),
+  openSettings: jest.fn(),
   ...part,
 });
 

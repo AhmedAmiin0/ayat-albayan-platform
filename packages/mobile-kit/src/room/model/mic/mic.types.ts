@@ -24,7 +24,12 @@ export interface CamMic {
   /** A check's result, on opening and on each return to the app; returns what now holds. */
   seen: (now: CamMicAnswer) => CamMicAnswer;
   ask: () => Promise<CamMicAnswer>;
+  /** A question is out, its answer not here yet. */
+  asking: () => boolean;
+  /** Asks only when the microphone is not allowed yet. */
   askMic: () => Promise<MediaAnswer>;
-  /** Asks only when the camera is not allowed yet. */
+  /** Asks only when the camera is not allowed yet, and for it alone. */
   camAllowed: () => Promise<boolean>;
+  /** After it «blocked» no longer holds: the settings may let the phone ask again. */
+  openSettings: () => void;
 }

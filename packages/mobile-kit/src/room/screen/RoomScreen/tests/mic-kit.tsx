@@ -26,6 +26,8 @@ export function watchPhone() {
 }
 
 export const backInApp = () => listeners.forEach((l) => l('active'));
+/** Out of the app, also under the phone's own question. */
+export const outOfApp = () => listeners.forEach((l) => l('background'));
 /** The effects a push starts run before the test goes on. */
 const settled = (change: () => void) =>
   act(() => {

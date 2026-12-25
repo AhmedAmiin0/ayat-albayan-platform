@@ -30,10 +30,12 @@ export function localControls({ lk }: Pick<LiveKitNative, 'lk'>, room: Room, emi
         (e: unknown) => (refusal.safeParse(e).success ? 'refused' : 'failed'),
       );
   return {
-    start: async (media: MediaWish): Promise<MicTurn> => {
+    /** The room may be over once the microphone has started: then no camera behind it. */
+    start: async (media: MediaWish, over: () => boolean): Promise<MicTurn> => {
       front = true;
       const mic = media.mic ? await turnMic(true) : 'done';
-      if (media.cam) await quiet(() => me().setCameraEnabled(true, { facingMode: facing() }));
+      if (media.cam && !over())
+        await quiet(() => me().setCameraEnabled(true, { facingMode: facing() }));
       return mic;
     },
     setMic: async (on: boolean) => {

@@ -72,7 +72,11 @@ names no package, so it serves the fork as well.
     refused then and allowed later stays off until pressed; a refused microphone stays wanted.
   - «انضم» keeps the choice for later lessons. A camera the phone refused is no choice: it is kept as «not
     chosen», unless the person pressed its button or it was kept before. «Allow» for the camera then chooses
-    it on, also from its button in the room; allowed outside the lesson, the preview shows once more. Turned off by hand, it stays off.
+    it on, also from its button in the room; allowed outside the lesson, the preview shows once more.
+    Turned off by hand, it stays off. Joined before the kept choice is read, only what was pressed changes it.
+  - the phone gets one question at a time (`state/use-one-question.ts`). In the room the camera button asks
+    for the camera alone. When Android rebuilds the app's window under its box, the answer is lost: one
+    second after the return to the app the wait ends, and what the check says by then counts.
   - in the room, a microphone that was wanted but is off gets one card with its button («اسمح بالميكروفون»,
     «افتح الإعدادات», «إعادة المحاولة» or «شغّل الميكروفون») and a cross. A new try keeps the card, its button
     busy. Only the card's line gives way: it scrolls in at most 30 % of the room, and never gets lower than
@@ -80,7 +84,8 @@ names no package, so it serves the fork as well.
     behind «المزيد»; a pupil has one row at most, and it stays.
     iOS tells only when the microphone is turned on, so there only this card shows.
   - a microphone opens only by a press, or on the way back from the card's own «افتح الإعدادات» on Android
-    (on iOS changing that switch closes the app). Allowed any other way, such as for a voice note in the
+    (on iOS changing that switch closes the app). On that way back the phone is asked, since its check cannot
+    tell «ask every time» from blocked; before joining, the line then offers «allow» again. Allowed any other way, such as for a voice note in the
     chat, it stays off until the button is pressed.
   - a microphone held by a phone call or another app is not noticed: the room shows it on.
   - the app's error report gets the reason alone (`room microphone off: blocked`); the family app sends no

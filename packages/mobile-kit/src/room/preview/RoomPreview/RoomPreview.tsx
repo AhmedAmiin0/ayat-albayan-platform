@@ -39,7 +39,13 @@ export function RoomPreview({ PreviewVideo, preview, onJoin }: RoomPreviewProps)
             </View>
           )}
         </View>
-        {refusal ? <PreviewNotice refusal={refusal} onAllow={preview.allow} /> : null}
+        {refusal ? (
+          <PreviewNotice
+            refusal={refusal}
+            onAllow={preview.allow}
+            onSettings={preview.openSettings}
+          />
+        ) : null}
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space[5] }}>
           <MicButton on={on.mic} onPress={preview.toggleMic} />
           <CameraButton on={on.cam} onPress={preview.toggleCam} />

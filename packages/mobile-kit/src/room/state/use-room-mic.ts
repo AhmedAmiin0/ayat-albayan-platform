@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AccessibilityInfo, Linking } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { t } from '../../lib/i18n/i18n';
 import { mediaRefusal, problemAfter, problemOf } from '../model/mic';
 import type { CamMic, MediaAnswer, MicOff, MicOffWhy, MicProblem } from '../model/mic';
@@ -9,7 +9,7 @@ import type { RoomClient, RoomPlatform } from '../model/room-types';
 interface RoomMicInput {
   client: RoomClient;
   micOn: boolean;
-  askMic: CamMic['askMic'];
+  access: Pick<CamMic, 'answer' | 'askMic' | 'openSettings'>;
   /** Without it a check never says that a refusal is over. */
   tellsRefusal: boolean;
   report: RoomPlatform['reportMicOff'];
@@ -33,9 +33,12 @@ const corrected =
 /** The notice goes with its button, so a screen reader is told that it worked. */
 const sayOn = () => AccessibilityInfo.announceForAccessibility(t.mobileRoom.mic.on);
 
-/** The card is up for a refusal, and the phone allows the microphone now. */
-const allowedSince = (off: Off, mic: MediaAnswer) =>
-  mediaRefusal.safeParse(off?.problem).success && mic === 'granted';
+/** The card is up for the phone's refusal, not for a microphone that did not start. */
+const isRefusal = (off: Off) => mediaRefusal.safeParse(off?.problem).success;
+
+/** Another question may have been answered since: a second «no» leaves only the settings. */
+const problemNow = (problem: MicOffWhy, mic: MediaAnswer): MicOffWhy =>
+  problem === 'denied' && mic === 'blocked' ? 'blocked' : problem;
 
 /** Each reason once per visit, however often it is met. */
 function useReportOnce(report: RoomMicInput['report']) {
@@ -47,16 +50,21 @@ function useReportOnce(report: RoomMicInput['report']) {
   };
 }
 
-/** One's own microphone in the room: turning it on, and why it is off when it should be on. */
-export function useRoomMic({ client, micOn, askMic, tellsRefusal, report }: RoomMicInput) {
+/** Why it is off. On or off since, that is over, so a later mute never brings it back. */
+function useOff(micOn: boolean) {
   const [off, setOff] = useState<Off>(null);
-  const [trying, setTrying] = useState(false);
   const [was, setWas] = useState(micOn);
-  // On or off since: why it did not start is over, so a later mute never brings it back.
   if (was !== micOn) {
     setWas(micOn);
     setOff(null);
   }
+  return [off, setOff] as const;
+}
+
+/** One's own microphone in the room: turning it on, and why it is off when it should be on. */
+export function useRoomMic({ client, micOn, access, tellsRefusal, report }: RoomMicInput) {
+  const [off, setOff] = useOff(micOn);
+  const [trying, setTrying] = useState(false);
   // Gone to the settings from the notice: the one way it comes on without a press in the room.
   const trip = useRef(false);
   const reportOnce = useReportOnce(report);
@@ -68,7 +76,7 @@ export function useRoomMic({ client, micOn, askMic, tellsRefusal, report }: Room
     };
   const closed = () => closedBy(client.snapshot().status) !== undefined;
   const attempt = async (heard: Heard) => {
-    const refused = problemOf(await askMic());
+    const refused = problemOf(await access.askMic());
     // The room may close while the phone's question is up: never a microphone behind it.
     if (closed()) return;
     const next = refused ?? problemAfter(await client.setMic(true));
@@ -77,7 +85,10 @@ export function useRoomMic({ client, micOn, askMic, tellsRefusal, report }: Room
     if (off && !next) sayOn();
   };
   return {
-    off: off && !micOn ? { ...off, trying } : null,
+    off:
+      off && !micOn
+        ? { ...off, trying, problem: problemNow(off.problem, access.answer.mic) }
+        : null,
     settle: hears(answered),
     turnOn: () => {
       setTrying(true);
@@ -85,7 +96,7 @@ export function useRoomMic({ client, micOn, askMic, tellsRefusal, report }: Room
     },
     openSettings: () => {
       trip.current = true;
-      void Linking.openSettings();
+      access.openSettings();
     },
     clear: () => {
       trip.current = false;
@@ -93,15 +104,16 @@ export function useRoomMic({ client, micOn, askMic, tellsRefusal, report }: Room
       setTrying(false);
     },
     /**
-     * Back in the app. Allowed on that trip, the microphone comes on; allowed any other way (a
-     * voice note in the chat asks the same question), it stays off until the button is pressed.
+     * Back in the app. After that trip the phone is asked, as its check cannot tell «ask every
+     * time» from blocked, and once allowed the microphone comes on. Allowed any other way (a voice
+     * note in the chat asks the same question), it stays off until the button is pressed.
      */
     recheck: (mic: MediaAnswer) => {
       const back = trip.current;
       trip.current = false;
-      if (trying || !tellsRefusal || !allowedSince(off, mic)) return;
+      if (trying || !tellsRefusal || !isRefusal(off)) return;
       if (back) void attempt(hears(corrected));
-      else setOff(corrected('off'));
+      else if (mic === 'granted') setOff(corrected('off'));
     },
   };
 }

@@ -121,3 +121,13 @@ test('both allowed while connecting come on at once: nothing opens later behind 
   expect(p.client.setCamera.mock.calls).toEqual([[true]]);
   expect(p.client.setMic.mock.calls).toEqual([[true]]);
 });
+
+test('the microphone asked while joining opens no camera that was kept off', async () => {
+  p = fakePlatform(NO, NO_MIC);
+  p.devices.load.mockResolvedValue({ mic: true, cam: false });
+  await allow(p, { rememberChoice: true });
+  p.media.askMic.mockImplementation(() => new Promise(() => undefined));
+  await press(R.mic.allow);
+  await press(R.preview.join);
+  expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: false, cam: false });
+});

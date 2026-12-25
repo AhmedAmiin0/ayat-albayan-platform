@@ -35,7 +35,7 @@ export function createNativeClient({ lk }: LiveKitNative): RoomClient {
       if (closed) void room.disconnect();
       ensureOpen();
       steadyEngine(room.engine);
-      const mic = await local.start(media);
+      const mic = await local.start(media, over);
       ensureAlive();
       store.setStatus('connected');
       return mic;

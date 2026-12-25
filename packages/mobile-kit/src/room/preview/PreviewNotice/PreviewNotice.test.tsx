@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { PreviewNotice } from './PreviewNotice';
 
@@ -15,7 +14,9 @@ test.each([
   ['both', P.bothDenied, P.allowBoth],
 ] as const)('%s refused: named, and its button asks the phone', async (devices, line, label) => {
   const onAllow = jest.fn();
-  await render(<PreviewNotice refusal={{ devices, why: 'denied' }} onAllow={onAllow} />);
+  await render(
+    <PreviewNotice refusal={{ devices, why: 'denied' }} onAllow={onAllow} onSettings={jest.fn()} />,
+  );
   expect(screen.getByText(line).props.accessibilityLiveRegion).toBe('polite');
   await fireEvent.press(screen.getByRole('button', { name: label }));
   expect(onAllow).toHaveBeenCalledTimes(1);
@@ -29,9 +30,11 @@ test.each([
 ] as const)(
   '%s blocked: the way in the settings, which the button opens',
   async (devices, line) => {
-    const open = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    const open = jest.fn();
     const onAllow = jest.fn();
-    await render(<PreviewNotice refusal={{ devices, why: 'blocked' }} onAllow={onAllow} />);
+    await render(
+      <PreviewNotice refusal={{ devices, why: 'blocked' }} onAllow={onAllow} onSettings={open} />,
+    );
     expect(screen.getByText(line)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: P.openSettings }));
     expect(open).toHaveBeenCalledTimes(1);
@@ -43,7 +46,7 @@ test('the words an admin changed after this file loaded are the ones shown', asy
   jest.replaceProperty(M, 'denied', 'line of the admin');
   jest.replaceProperty(M, 'allow', 'button of the admin');
   const refusal = { devices: 'mic', why: 'denied' } as const;
-  await render(<PreviewNotice refusal={refusal} onAllow={jest.fn()} />);
+  await render(<PreviewNotice refusal={refusal} onAllow={jest.fn()} onSettings={jest.fn()} />);
   expect(screen.getByText('line of the admin')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'button of the admin' })).toBeTruthy();
 });

@@ -134,6 +134,7 @@ export interface RoomPlatform {
     check: () => Promise<CamMicAnswer>;
     ask: () => Promise<CamMicAnswer>;
     askMic: () => Promise<MediaAnswer>;
+    askCam: () => Promise<MediaAnswer>;
   };
   /** Tells the app's error report why a microphone stayed off: the reason alone, no person. */
   reportMicOff: (problem: MicProblem) => void;

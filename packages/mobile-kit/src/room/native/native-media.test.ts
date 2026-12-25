@@ -59,3 +59,14 @@ test('the microphone alone: one Android question; iOS asks inside getUserMedia',
   expect(await nativeMedia().askMic()).toBe('granted');
   expect(request).toHaveBeenCalledTimes(2);
 });
+
+test('the camera alone: one Android question, the microphone not in it', async () => {
+  os('android');
+  const request = jest.spyOn(PermissionsAndroid, 'request').mockResolvedValueOnce('granted');
+  request.mockClear();
+  expect(await nativeMedia().askCam()).toBe('granted');
+  expect(request.mock.calls).toEqual([[P.CAMERA]]);
+  os('ios');
+  expect(await nativeMedia().askCam()).toBe('granted');
+  expect(request).toHaveBeenCalledTimes(1);
+});

@@ -1,4 +1,3 @@
-import { Linking } from 'react-native';
 import { z } from 'zod';
 import { t } from '../../../lib/i18n/i18n';
 import { CameraOffIcon, MicOffIcon } from '../../../ui';
@@ -20,12 +19,12 @@ function wordsNow() {
 }
 
 /** Its line, its icon, and the one tap that helps. */
-export function refusalView({ refusal, onAllow }: PreviewNoticeProps) {
+export function refusalView({ refusal, onAllow, onSettings }: PreviewNoticeProps) {
   const now = wordsNow()[refusal.devices];
   const { openSettings } = t.mobileRoom.permission;
   const fix =
     refusal.why === 'blocked'
-      ? { label: openSettings, onPress: () => void Linking.openSettings() }
+      ? { label: openSettings, onPress: onSettings }
       : { label: now.allow, onPress: onAllow };
   return {
     line: now[refusal.why],

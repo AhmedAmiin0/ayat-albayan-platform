@@ -1,4 +1,4 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid, Platform, type Permission } from 'react-native';
 import { camMicFromAndroid, fromAndroid } from '../model/cam-mic';
 import type { CamMicAnswer, PreviewCamera, RoomPlatform } from '../model/room-types';
 import type { MediaAnswer } from '../model/mic';
@@ -27,17 +27,18 @@ async function askCamMic(): Promise<CamMicAnswer> {
   return camMicFromAndroid(r[P.RECORD_AUDIO], r[P.CAMERA]);
 }
 
-/** The microphone by itself (its button, the notice); no dialog when already allowed. */
-async function askMic(): Promise<MediaAnswer> {
+/** One device by itself (its button, the notice); no dialog when already allowed. */
+async function askOne(device: Permission): Promise<MediaAnswer> {
   if (Platform.OS !== 'android') return 'granted';
-  return fromAndroid(await PermissionsAndroid.request(P.RECORD_AUDIO));
+  return fromAndroid(await PermissionsAndroid.request(device));
 }
 
 export const nativeMedia = (): RoomPlatform['media'] => ({
   tellsRefusal: Platform.OS === 'android',
   check: checkCamMic,
   ask: askCamMic,
-  askMic,
+  askMic: () => askOne(P.RECORD_AUDIO),
+  askCam: () => askOne(P.CAMERA),
 });
 
 /** One's own front camera before joining; null when it cannot open (refused, busy, none). */

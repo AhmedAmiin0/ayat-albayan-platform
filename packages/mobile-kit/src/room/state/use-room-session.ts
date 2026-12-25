@@ -79,7 +79,7 @@ export function useRoomSession(input: RoomSessionInput) {
     onLateCamera: wish.cameraOn,
     onJoined: (micOff) => void controls.joined(micOff),
   });
-  const join = useEntry({ phase, wish, preview, join: room.join });
+  const join = useEntry({ phase, wish, preview, asking: access.asking, join: room.join });
   useKeepAwake({ screen: platform.screen, live: phase.step === 'live' });
   return {
     target,

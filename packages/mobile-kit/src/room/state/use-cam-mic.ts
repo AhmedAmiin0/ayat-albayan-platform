@@ -1,8 +1,10 @@
 import { useRef, useState, type ActionDispatch } from 'react';
+import { Linking } from 'react-native';
 import { keptAnswer } from '../model/mic';
 import type { CamMic } from '../model/mic';
 import type { PhaseEvent } from '../model/room-phase';
 import type { CamMicAnswer, RoomPlatform } from '../model/room-types';
+import { useOneQuestion } from './use-one-question';
 
 const NONE: CamMicAnswer = { mic: 'denied', cam: 'denied' };
 
@@ -18,28 +20,35 @@ export function useCamMic(
     setAnswer(next);
     return next;
   };
-  const question = useRef<Promise<CamMicAnswer> | null>(null);
-  // Android answers a second question at once with nothing, which would read as blocked.
-  const oneAtATime = (put: () => Promise<CamMicAnswer>) => {
-    question.current ??= put().finally(() => {
-      question.current = null;
-    });
-    return question.current;
-  };
+  // Set by the settings button: what was blocked may be asked for again after that visit.
+  const trip = useRef(false);
+  const question = useOneQuestion(() => latest.current);
   const askBoth = async () => keep(await media.ask());
-  const askOne = async () => {
-    const mic = await media.askMic();
-    const now = keep({ ...latest.current, mic });
+  const askOne = async (part: Promise<Partial<CamMicAnswer>>) => {
+    const now = keep({ ...latest.current, ...(await part) });
     dispatch({ type: 'rechecked' });
     return now;
   };
+  const askMic = () => askOne(media.askMic().then((mic) => ({ mic })));
+  const askCam = () => askOne(media.askCam().then((cam) => ({ cam })));
+  /** Asks only for a device that is not allowed yet. */
+  const allowed = async (device: keyof CamMicAnswer, put: () => Promise<CamMicAnswer>) =>
+    latest.current[device] === 'granted' ? 'granted' : (await question.ask(put))[device];
   return {
     answer,
     now: () => latest.current,
-    seen: (now) => keep(keptAnswer(latest.current, now)),
-    ask: () => oneAtATime(askBoth),
-    askMic: async () => (await oneAtATime(askOne)).mic,
-    camAllowed: async () =>
-      latest.current.cam === 'granted' || (await oneAtATime(askBoth)).cam === 'granted',
+    seen: (now) => {
+      const fresh = trip.current;
+      trip.current = false;
+      return keep(fresh ? now : keptAnswer(latest.current, now));
+    },
+    ask: () => question.ask(askBoth),
+    asking: question.asking,
+    askMic: () => allowed('mic', askMic),
+    camAllowed: async () => (await allowed('cam', askCam)) === 'granted',
+    openSettings: () => {
+      trip.current = true;
+      void Linking.openSettings();
+    },
   };
 }

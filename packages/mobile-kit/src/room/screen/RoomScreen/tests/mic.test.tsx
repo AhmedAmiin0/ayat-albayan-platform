@@ -49,7 +49,7 @@ test('joined while blocked: the room says so, opens the settings, and reports it
 test('allowed in the settings during the lesson: the mic comes on by itself', async () => {
   await joinBlocked();
   await visitSettings();
-  expect(p.media.askMic).not.toHaveBeenCalled();
+  expect(p.client.setMic).not.toHaveBeenCalled();
   p.media.check.mockResolvedValue(ALL);
   p.media.askMic.mockResolvedValue('granted');
   await visitSettings();
@@ -112,7 +112,7 @@ test('closed by hand: it stays closed, and coming back does not open the mic', a
 
 test('each reason is reported once, whichever button met it', async () => {
   await joinFailed();
-  p.media.askMic.mockResolvedValue('blocked');
+  p.client.setMic.mockResolvedValue('refused');
   await press(t.common.retry);
   await press(R.controls.mute);
   expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();

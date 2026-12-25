@@ -1,0 +1,104 @@
+import { act, screen } from '@testing-library/react-native';
+import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
+import type { MediaAnswer } from '../../../model/mic';
+import { t } from '../../../../lib/i18n/i18n';
+import { ALL, backInApp, connected, mount, NO, outOfApp, press, watchPhone } from './mic-kit';
+
+const R = t.mobileRoom;
+const LONG = 5000;
+let p: FakePlatform;
+let answerMic: (a: MediaAnswer) => void;
+
+beforeEach(() => {
+  watchPhone();
+  jest.useFakeTimers();
+});
+afterEach(() => jest.useRealTimers());
+
+const settle = (change: () => void) => act(async () => change());
+const after = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
+const busy = () => screen.queryByRole('button', { name: R.mic.tryingSpoken, busy: true });
+
+/** In the room, the phone's box open over it. */
+async function boxOpen() {
+  p = fakePlatform(NO);
+  p.media.askMic.mockImplementation(() => new Promise((r) => (answerMic = r)));
+  await mount(p);
+  await press(R.permission.skip);
+  await press(R.preview.join);
+  await connected(p, false);
+  await press(R.mic.allow);
+  await settle(outOfApp);
+  expect(busy()).toBeTruthy();
+}
+
+test('the answer never comes, but the check says allowed: the microphone comes on', async () => {
+  await boxOpen();
+  p.media.check.mockResolvedValue(ALL);
+  await settle(backInApp);
+  await after(LONG);
+  expect(p.client.setMic.mock.calls).toEqual([[true]]);
+});
+
+test('no answer and still not allowed: the button works again, and asks again', async () => {
+  await boxOpen();
+  await settle(backInApp);
+  await after(LONG);
+  expect(busy()).toBeNull();
+  expect(screen.getByTestId('room-mic-denied')).toBeTruthy();
+  await press(R.mic.allow);
+  expect(p.media.askMic).toHaveBeenCalledTimes(2);
+});
+
+test('the box still open, however long: no second question', async () => {
+  await boxOpen();
+  await after(LONG);
+  await press(R.controls.mute);
+  await settle(backInApp);
+  await settle(outOfApp);
+  await after(LONG);
+  await press(R.controls.mute);
+  expect(p.media.askMic).toHaveBeenCalledTimes(1);
+});
+
+test('the answer a moment after the return counts', async () => {
+  await boxOpen();
+  await settle(backInApp);
+  await after(200);
+  expect(busy()).toBeTruthy();
+  await settle(() => answerMic('granted'));
+  expect(p.client.setMic.mock.calls).toEqual([[true]]);
+});
+
+test('an answer after the wait was given up still reaches the card', async () => {
+  await boxOpen();
+  await settle(backInApp);
+  await after(LONG);
+  await settle(() => answerMic('blocked'));
+  expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();
+  expect(screen.getByRole('button', { name: R.permission.openSettings })).toBeTruthy();
+});
+
+test('a question put after the return is not the one that is given up', async () => {
+  p = fakePlatform(NO);
+  p.media.askMic.mockImplementation(() => new Promise(() => undefined));
+  await mount(p);
+  await press(R.permission.skip);
+  await press(R.preview.join);
+  await connected(p, false);
+  await settle(outOfApp);
+  await settle(backInApp);
+  await press(R.mic.allow);
+  await after(LONG);
+  expect(busy()).toBeTruthy();
+});
+
+test('already allowed: the phone is asked nothing', async () => {
+  p = fakePlatform();
+  await mount(p);
+  await press(R.preview.join);
+  await connected(p, false);
+  await press(R.controls.mute);
+  expect(p.media.askMic).not.toHaveBeenCalled();
+  expect(p.client.setMic.mock.calls).toEqual([[true]]);
+});

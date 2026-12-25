@@ -9,11 +9,13 @@ interface EntryInput {
   wish: Wish;
   /** What the preview shows as on, and what it names as refused. */
   preview: { on: MediaWish; refusal: Refusal | null };
+  /** The phone's question is still open: its «allow» counts for this join. */
+  asking: () => boolean;
   join: (wanted: MediaWish) => Promise<void>;
 }
 
 /** The two ways into the room: by itself where the choice is known, and the join button. */
-export function useEntry({ phase, wish, preview, join }: EntryInput) {
+export function useEntry({ phase, wish, preview, asking, join }: EntryInput) {
   const enter = (wanted: MediaWish) => {
     wish.enter(preview.on.cam);
     return join(wanted);
@@ -26,6 +28,7 @@ export function useEntry({ phase, wish, preview, join }: EntryInput) {
   });
   return () => {
     wish.confirm(preview.on.cam);
-    return enter(wish.wanted);
+    const cam = preview.on.cam || wish.known.cam || (asking() && wish.wanted.cam);
+    return enter({ ...wish.wanted, cam });
   };
 }

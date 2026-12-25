@@ -25,7 +25,7 @@ test('joined twice in one visit, the camera refused at first: still not chosen',
 test('joined before the kept choice is read: a rejoin keeps the microphone of that join', async () => {
   const p = fakePlatform();
   let read: (kept: MediaWish) => void = () => undefined;
-  p.devices.load.mockImplementation(() => new Promise((r) => (read = r)));
+  p.devices.load.mockReturnValue(new Promise<MediaWish>((r) => (read = r)));
   await mount(p, { rememberChoice: true });
   await press(R.preview.join);
   await connected(p, true);
@@ -36,4 +36,28 @@ test('joined before the kept choice is read: a rejoin keeps the microphone of th
   await waitFor(() =>
     expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: false }),
   );
+});
+
+test('shown off and joined, then allowed in the settings while it connects: it stays off', async () => {
+  const p = fakePlatform(NO_CAM);
+  let connect: (turn: 'done') => void = () => undefined;
+  p.client.connect.mockImplementation(() => new Promise((r) => (connect = r)));
+  await mount(p, { rememberChoice: true });
+  await press(R.permission.skip);
+  await press(R.preview.join);
+  p.media.check.mockResolvedValue(ALL);
+  await comeBack();
+  await act(async () => connect('done'));
+  expect(p.client.setCamera).not.toHaveBeenCalled();
+  expect(p.devices.save.mock.calls).toEqual([[{ mic: true }]]);
+});
+
+test('joined before the kept choice is read: it is not written over', async () => {
+  const p = fakePlatform();
+  let read: (kept: MediaWish) => void = () => undefined;
+  p.devices.load.mockReturnValue(new Promise<MediaWish>((r) => (read = r)));
+  await mount(p, { rememberChoice: true });
+  await press(R.preview.join);
+  await act(async () => read({ mic: false, cam: false }));
+  expect(p.devices.save.mock.calls).toEqual([[{ mic: false, cam: false }]]);
 });

@@ -46,7 +46,7 @@ export function useRoomControls({ client, platform, snap, access, wish }: Contro
   const mic = useRoomMic({
     client,
     micOn: snap.micOn,
-    askMic: access.askMic,
+    access,
     tellsRefusal: platform.media.tellsRefusal,
     report: platform.reportMicOff,
   });

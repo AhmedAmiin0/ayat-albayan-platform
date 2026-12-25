@@ -28,11 +28,13 @@ function useKept(devices: DeviceMemory) {
     const now = cameraChosen(before);
     if (now && now !== before) await devices.save(now);
   };
-  return { kept, allowCamera };
+  /** Read again where the first reading has not answered yet; null once it has. */
+  const unread = () => (kept === undefined ? devices.load() : Promise.resolve(null));
+  return { kept, allowCamera, unread };
 }
 
 export function useWish({ devices, camAllowed, ...entry }: WishInput): Wish {
-  const { kept, allowCamera } = useKept(devices);
+  const { kept, allowCamera, unread } = useKept(devices);
   const [pressed, setPressed] = useState<Partial<MediaWish>>({});
   const [camPressed, setCamPressed] = useState<boolean | undefined>(undefined);
   const [entered, setEntered] = useState(false);
@@ -40,6 +42,12 @@ export function useWish({ devices, camAllowed, ...entry }: WishInput): Wish {
   const press = (part: Partial<MediaWish>) => {
     setPressed((was) => ({ ...was, ...part }));
     setCamPressed((was) => part.cam ?? was);
+  };
+  const keepChoice = async (camShown: boolean) => {
+    // Joined before it was read: what is not pressed stays as it was kept.
+    const before = await unread();
+    const { mic } = { ...wanted, ...before, ...pressed };
+    await devices.save({ mic, cam: camShown || (camPressed ?? (before ?? kept)?.cam) });
   };
   return {
     wanted,
@@ -56,8 +64,6 @@ export function useWish({ devices, camAllowed, ...entry }: WishInput): Wish {
       setEntered(true);
       setPressed({ mic: wanted.mic, cam });
     },
-    confirm: (camShown) => {
-      void devices.save({ mic: wanted.mic, cam: camShown || (camPressed ?? kept?.cam) });
-    },
+    confirm: (camShown) => void keepChoice(camShown),
   };
 }
