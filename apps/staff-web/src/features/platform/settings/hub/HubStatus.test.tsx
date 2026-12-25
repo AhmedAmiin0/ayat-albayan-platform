@@ -69,6 +69,13 @@ describe('HubStatus («الحالة الآن» of each hub row)', () => {
     expect(await screen.findByText(t.hr.settingsPage.partsOn.one)).toBeTruthy();
   });
 
+  it('«الموظفون»: every part there is so far works, and two of the five are counted', async () => {
+    const both = { hr_leave_lessons_enabled: true, hr_staff_file_enabled: true };
+    answerHub(apiFetch, { hr: hrWith({ hr_enabled: true, ...both }) });
+    renderHub(<HubStatus destination="hr" />);
+    expect(await screen.findByText(t.hr.settingsPage.partsOn.two)).toBeTruthy();
+  });
+
   it('«الموظفون» as it starts: no part works', async () => {
     answerHub(apiFetch, { hr: hrWith({}) });
     renderHub(<HubStatus destination="hr" />);

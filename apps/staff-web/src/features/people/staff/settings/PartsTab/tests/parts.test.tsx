@@ -94,7 +94,12 @@ describe('the parts of «الموظفون» (docs/81 §1, board Main)', () => {
     expect(links[0]?.getAttribute('aria-label')).toBe(
       W.partSettingsOf.replace('{part}', P.staff_file.name),
     );
-    expect(screen.getByText(W.partsAll)).toBeTruthy();
+  });
+
+  it('one part of the three works: it is counted, and «all» is not said above two that do not', async () => {
+    await openSettings(mockApi, { stored: FILE_ON });
+    expect(screen.getByText(W.partsOn.one)).toBeTruthy();
+    expect(screen.queryByText(W.partsAll)).toBeNull();
   });
 
   it('while the staff file is off there is no way to its settings', async () => {
