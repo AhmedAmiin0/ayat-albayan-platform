@@ -1,4 +1,4 @@
-import type { ChannelPickedFile } from '@ab/mobile-kit';
+import type { ChannelRecorder } from '@ab/mobile-kit';
 import type { LessonResourceView } from '@ab/shared';
 
 export interface LessonResourcesProps {
@@ -14,6 +14,6 @@ export interface LessonResourcesView {
   /** The phone's pickers that exist: a PDF, a photo. */
   pickPdf: (() => void) | null;
   pickPhoto: (() => void) | null;
-  addVoice: (note: ChannelPickedFile) => void;
+  addVoice: (note: ChannelRecorder['stop']) => void;
   onLinkAdded: () => void;
 }

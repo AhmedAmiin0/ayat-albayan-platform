@@ -9,11 +9,25 @@ cd "$(dirname "$0")"
 PROJECT=ayat-albayan-staging
 dc() { docker compose -p "$PROJECT" "$@"; }
 
+# Did the roll that this same shell started end before it replaced anything (roll.sh, .roll-untouched)?
+UNTOUCHED=no
+[ "$(cat .roll-untouched 2>/dev/null || true)" != "$PPID" ] || UNTOUCHED=yes
+rm -f .roll-untouched
+
+if [ "$UNTOUCHED" = yes ] && [ ! -d src.old ]; then
+  echo 'staging: no previous files (the first deploy); nothing had been replaced, so nothing is rolled'
+  exit 0
+fi
 [ -d src.old ] || { echo '::error::no src.old: nothing to roll back to'; exit 1; }
 # The image is about to change: unknown until a roll that ends well writes it again (roll.sh).
 rm -f .api.sha
 rm -rf src.bad && mv src src.bad && mv src.old src
 for f in docker-compose.yml roll.sh lb/Caddyfile; do [ ! -f "$f.old" ] || cat "$f.old" > "$f"; done
+
+if [ "$UNTOUCHED" = yes ]; then
+  echo 'staging: the previous files are back; nothing had been replaced, so nothing is rolled'
+  exit 0
+fi
 
 # This project's containers of one service (any state).
 ids() { docker ps -aq --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=$1"; }
@@ -43,7 +57,8 @@ if grep -q '^  ayat-lb:' docker-compose.yml; then
     dc build ayat-worker
     stop ayat-worker
   fi
-  sh roll.sh
+  # Not asked for a row: the roll that failed had read one, and code from before the check has no script for it.
+  ROW_CHECK=no sh roll.sh
 else
   # The previous layout was the single ayat-api container (every job + 3110). Build first (the new copies keep
   # serving meanwhile), then the worker (the one job runner) and the LB (it holds 3110) stop BEFORE the single

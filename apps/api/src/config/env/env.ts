@@ -17,6 +17,7 @@ import { LIVEKIT_SHAPE, overlayPinned } from './env.livekit';
 import { RECORDING_SHAPE } from './env.recording';
 import { STRIPE_SHAPE } from './env.stripe';
 import { STORAGE_SHAPE } from './env.storage';
+import { SUPABASE_SHAPE } from './env.supabase';
 import { SENDER_SHAPE } from './whatsapp/env.sender';
 import { EVENTS_SHAPE } from '@/common/infra/domain-events/events-transport.schemas';
 import { webOrigin } from '@/common/http/public-origin';
@@ -37,12 +38,7 @@ export { googleEnv, googleRedirectUri, type GoogleEnv, type GoogleEndpoints } fr
 const schema = z.object({
   PORT: z.coerce.number().default(3000),
   WEB_ORIGIN: webOrigin,
-  SUPABASE_URL: z.url(),
-  SUPABASE_JWT_SECRET: z.string().min(32).optional(),
-  /** Server-only key for the DbModule client (bypasses RLS; Nest guards enforce access). */
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  /** Anon key: re-checks a current password on an isolated client (R-ACC-02..04); unset = service key. */
-  SUPABASE_ANON_KEY: optionalSecret,
+  ...SUPABASE_SHAPE,
   /** SAR-based latest-rates endpoint (docs/08 §4); a keyed ExchangeRate-API URL also works. */
   FX_API_URL: z.url().default('https://open.er-api.com/v6/latest/SAR'),
   /** Graph API base. No default: local/e2e = tools/wa-stub; only production names graph.facebook.com. */

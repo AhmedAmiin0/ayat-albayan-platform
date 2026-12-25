@@ -11,6 +11,7 @@ import {
   SwitchRow,
   t,
   type,
+  useOnePick,
   useTheme,
 } from '@ab/mobile-kit';
 import { PICK_SOURCES, pickFile } from '@/core/lib/receipts/pick-file';
@@ -30,6 +31,7 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
   const { color } = useTheme();
   const small = { fontSize: type.size.xs };
   const upload = useUploadFile();
+  const onePick = useOnePick();
   const [kind, setKind] = useState<LessonFileKind>('homework');
   const [visible, setVisible] = useState(true);
   const [problem, setProblem] = useState<UploadProblem | null>(null);
@@ -39,9 +41,13 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
     const failed = { onError: () => setProblem('failed') };
     if (!refused) upload.mutate({ lessonId, kind, visible, file }, failed);
   };
-  const pick = async (source: PickSource): Promise<void> => {
-    const file = await pickFile(source, LESSON_PICK);
-    if (file) send(file);
+  const pick = (source: PickSource): Promise<void> => {
+    setProblem(null);
+    upload.reset();
+    const picked = (file: PickedFile | null) => {
+      if (file) send(file);
+    };
+    return pickFile(source, LESSON_PICK).then(picked, () => setProblem('failed'));
   };
   return (
     <View style={{ gap: 10 }}>
@@ -56,7 +62,7 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
             variant="secondary"
             label={F.sources[s]}
             busy={upload.isPending}
-            onPress={() => void pick(s)}
+            onPress={() => onePick(() => pick(s))}
           />
         ))}
       </ButtonRow>

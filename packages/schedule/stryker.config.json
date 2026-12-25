@@ -33,6 +33,11 @@
     "src/engine/stand-in/propose-stand-ins.ts",
     "src/engine/stand-in/regular-teacher.ts",
     "src/engine/stand-in/stand-in-refusal.ts",
-    "src/engine/stand-in/leave-of.ts"
+    "src/engine/stand-in/leave-of.ts",
+    "src/groups/**/*.ts",
+    "!src/groups/**/*.types.ts",
+    "!src/groups/**/index.ts",
+    "!src/groups/testing/**",
+    "!src/**/*.test.ts"
   ]
 }

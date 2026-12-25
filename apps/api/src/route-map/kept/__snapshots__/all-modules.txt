@@ -55,6 +55,7 @@ DashboardModule
 DbModule
 DiscoveryModule
 DriveBackupModule
+DriveCopiesModule
 EventListenersModule
 EventsModule
 EvolutionConfigModule

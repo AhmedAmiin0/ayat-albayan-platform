@@ -1,0 +1,16 @@
+GET /.well-known/assetlinks.json Cache-Control: public, max-age=300
+GET /auth/mcp Cache-Control: no-store
+GET /integrations/google/callback redirect 302 by the handler
+GET /public/report-pages/:publicId Cache-Control: no-store
+GET /public/report-pages/:publicId/access Cache-Control: no-store
+GET /public/short-links/:code Cache-Control: no-store
+GET /ready Cache-Control: no-store
+GET /settings/public Cache-Control: public, max-age=60
+POST /auth/mcp Cache-Control: no-store
+POST /hr/me/papers/:paperId/open Cache-Control: no-store
+POST /hr/staff/:id/papers/:paperId/open Cache-Control: no-store
+POST /public/report-pages/:publicId/verify Cache-Control: no-store
+POST /public/short-links/:code/open Cache-Control: no-store
+POST /public/short-links/:code/otp/verify Cache-Control: no-store
+POST /users Cache-Control: no-store
+POST /users/:id/reset-password Cache-Control: no-store
