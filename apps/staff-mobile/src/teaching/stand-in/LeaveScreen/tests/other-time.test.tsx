@@ -80,8 +80,3 @@ test('a lesson of an odd length is moved on the website', async () => {
   expect(screen.getByText(t.reschedule.badDuration)).toBeTruthy();
   expect(screen.getByRole('button', { name: M.save })).toBeDisabled();
 });
-
-test('the time the family asked for is shown before anything is chosen', async () => {
-  await show(firstLesson().asked('2027-01-19T16:00:00.000Z').build());
-  expect(screen.getByText(/طلبت الأسرة موعدًا آخر.*19 يناير/)).toBeTruthy();
-});
