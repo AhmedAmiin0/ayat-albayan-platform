@@ -1,7 +1,6 @@
 import { Outlet, useChildMatches, useRouterState } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { Cartouche, WebPushBanner } from '@ab/web-kit';
-import { usePresenceSelf } from '@/features/platform/presence';
+import { Cartouche, usePresenceSelf, WebPushBanner } from '@ab/web-kit';
 import { RouteFade } from './RouteFade';
 import { AdminLayout } from './AdminLayout';
 import { FixedTopBarLayout } from './FixedTopBarLayout';

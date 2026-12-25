@@ -20,7 +20,7 @@ const MINUTE = 60_000;
 export class TokenExpiryJob implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly log = new Logger(TokenExpiryJob.name);
   private readonly ticker = new Ticker({
-    name: 'MetaTokenExpiry',
+    name: TokenExpiryJob.name,
     firstMs: 27 * MINUTE,
     everyMs: 1_440 * MINUTE,
     run: () => this.runOnce(),

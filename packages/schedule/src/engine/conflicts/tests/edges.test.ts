@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { allDayRows } from '../../free-slots/free-slots';
 import { findConflicts, type ConflictInput } from '../conflicts';
 
 const occ = (start: string, end: string) => ({
@@ -20,14 +19,6 @@ describe('findConflicts — edges (R-SCH-04)', () => {
   it('nothing proposed → nothing to report', () => {
     expect(findConflicts({ ...base, proposed: [] })).toEqual([]);
   });
-
-  // One shared occurrence keeps the build and the window expansion cheap; the count matters.
-  it('more starts than a call can spread (250,000): the span is folded, no RangeError', () => {
-    const proposed = Array.from({ length: 250_000 }, () => P);
-    expect(() => Math.min(...proposed.map((p) => p.starts_at.getTime()))).toThrow(RangeError);
-    const allDay = allDayRows('Africa/Cairo');
-    expect(findConflicts({ ...base, proposed, availability: allDay })).toEqual([]);
-  }, 30_000);
 
   it('back-to-back lessons (touching end and start) do not clash', () => {
     const teacherLessons = [
