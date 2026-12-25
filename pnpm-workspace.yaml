@@ -54,6 +54,11 @@ minimumReleaseAgeExclude:
   - '@oxlint/binding-win32-ia32-msvc@1.95.0'
   - '@oxlint/binding-win32-x64-msvc@1.95.0'
   - oxlint@1.95.0
+  - '@agora-js/media@4.25.0'
+  - '@agora-js/protocol@4.25.0'
+  - '@agora-js/report@4.25.0'
+  - '@agora-js/shared@4.25.0'
+  - agora-rtc-sdk-ng@4.25.0
 # One @types/react for every workspace: two copies made React's JSX types differ between an app and
 # the kit sources it type-checks (the cause of the old tsconfig `react` paths).
 catalog:
