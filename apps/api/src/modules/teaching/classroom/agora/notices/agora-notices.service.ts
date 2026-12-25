@@ -1,15 +1,16 @@
 import { errorMessage } from '@ab/core';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { AgoraSeats } from '@/modules/teaching/classroom/agora/seats';
+import { AgoraSeats, type SeatPlace } from '@/modules/teaching/classroom/agora/seats';
 import { AgoraUsage } from '@/modules/teaching/classroom/agora/usage';
 import { RoomPresenceService } from '@/modules/teaching/classroom/live/room-presence.service';
 import { targetOfRoom } from '@/modules/teaching/classroom/recordings/recording-target';
-import type { AgoraNotice, NoticeKind } from './agora-notice.types';
+import type { AgoraNotice, MarkedAt, NoticeKind } from './agora-notice.types';
 import { RoomOnAgora } from './room-on-agora';
 
 /**
- * What a notice changes: the hours used, and who is inside. Never throws, and one part's failure
- * never stops the other: Agora must get its answer, or it sends the notice again.
+ * What a notice changes: the hours used, and who is inside. Hours that cannot be written throw:
+ * Agora then sends the notice again, and nothing else would ever count them. Who is inside is best
+ * effort, and never waits for that.
  */
 @Injectable()
 export class AgoraNotices {
@@ -22,6 +23,12 @@ export class AgoraNotices {
     finished: () => Promise.resolve(),
   };
 
+  private readonly place: Record<NoticeKind, (n: AgoraNotice) => Promise<SeatPlace>> = {
+    joined: (n) => this.seats.placeOf(n),
+    left: (n) => this.seats.placeOf(n),
+    finished: ({ at }) => Promise.resolve({ at, fresh: true }),
+  };
+
   /** Whose notice it is; '' is the whole room, null nobody we know (a screen, a strange number). */
   private readonly who: Record<NoticeKind, (n: AgoraNotice) => Promise<string | null>> = {
     joined: (n) => this.identityOf(n),
@@ -32,19 +39,26 @@ export class AgoraNotices {
   constructor(
     @Inject(AgoraUsage) private readonly usage: Pick<AgoraUsage, 'joined' | 'left'>,
     @Inject(RoomOnAgora) private readonly room: Pick<RoomOnAgora, 'accepts'>,
-    @Inject(AgoraSeats) private readonly seats: Pick<AgoraSeats, 'byUid'>,
+    @Inject(AgoraSeats) private readonly seats: Pick<AgoraSeats, 'byUid' | 'placeOf'>,
     @Inject(RoomPresenceService) private readonly presence: Pick<RoomPresenceService, 'record'>,
   ) {}
 
   /** A room we did not name is the test call of Agora's console: nothing to do. */
   async take(notice: AgoraNotice, now: Date): Promise<void> {
     if (targetOfRoom(notice.room) === null) return;
-    const parts = [this.count[notice.kind](notice), this.mark(notice, now)];
-    await Promise.all(parts.map((part) => part.catch((e: unknown) => this.warn(notice, e))));
+    const { at, fresh } = await this.place[notice.kind](notice);
+    const told = { ...notice, at };
+    const marked = this.mark(told, { fresh, now }).catch((e: unknown) => this.warn(notice, e));
+    try {
+      await this.count[notice.kind](told);
+    } finally {
+      await marked;
+    }
   }
 
-  private async mark(notice: AgoraNotice, now: Date): Promise<void> {
-    if (!(await this.room.accepts(notice))) return;
+  /** Not from an event that a newer one of the same person already overtook. */
+  private async mark(notice: AgoraNotice, { fresh, now }: MarkedAt): Promise<void> {
+    if (!fresh || !(await this.room.accepts(notice))) return;
     const identity = await this.who[notice.kind](notice);
     if (identity === null) return;
     const { kind, room, at } = notice;

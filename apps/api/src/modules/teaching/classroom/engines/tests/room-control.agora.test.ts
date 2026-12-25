@@ -22,6 +22,13 @@ describe('AgoraRoomControl: one person', () => {
     },
   );
 
+  it('the screens a stop took from the seat go too: their tokens are still good', async () => {
+    const t = agoraControl({ seats: [seat({ screen_uid: 2003, retired_screens: [2001, 2002] })] });
+    await t.control.remove(who);
+    const banned = ['banned', LESSON_ROOM, [1001, 2003, 2001, 2002], FOUR_HOURS];
+    expect(t.steps).toContainEqual(banned);
+  });
+
   it('someone who never took a seat is already gone', async () => {
     const t = agoraControl({ seats: [] });
     await expect(t.control.remove(who)).resolves.toBeUndefined();
@@ -57,13 +64,19 @@ describe('AgoraRoomControl: one person', () => {
     expect(t.steps).toEqual([['share', 1001, true]]);
   });
 
-  it('taking it back also puts the screen out, for ten seconds', async () => {
+  it('taking it back also puts the screen out, for the life of the token it holds', async () => {
     const t = agoraControl({ seats: [seat({ share_allowed: true })] });
     await t.control.setScreenShare({ ...who, role: 'guest', allow: false });
     expect(t.steps).toEqual([
       ['share', 1001, false],
-      ['banned', LESSON_ROOM, [2001], 10],
+      ['banned', LESSON_ROOM, [2001], FOUR_HOURS],
     ]);
+  });
+
+  it('taking it back again also bans the one whose ban Agora refused the first time', async () => {
+    const t = agoraControl({ seats: [seat({ screen_uid: 2002, retired_screens: [2001] })] });
+    await t.control.setScreenShare({ ...who, role: 'guest', allow: false });
+    expect(t.steps).toContainEqual(['banned', LESSON_ROOM, [2002, 2001], FOUR_HOURS]);
   });
 });
 

@@ -12,7 +12,7 @@ describe('POST …/people', () => {
   it('names everyone of the room, and says nothing else of the seats', async () => {
     const { service, seats } = agoraRoom();
     const { people } = await service.people(CALL, NOW);
-    const { room: _room, removed_at: _removed, ...person } = seat();
+    const { room: _room, removed_at: _removed, retired_screens: _old, ...person } = seat();
     expect(people).toEqual([person]);
     expect(seats.peopleIn).toHaveBeenCalledWith(LESSON_ROOM);
   });

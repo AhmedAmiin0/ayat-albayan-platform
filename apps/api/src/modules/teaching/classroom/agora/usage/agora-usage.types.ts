@@ -11,3 +11,8 @@ export type AgoraMonth = z.infer<typeof agoraMonthSchema>;
 
 /** One leave of one number, as Agora reported it; `notice_id` counts it once. */
 export type AgoraStay = TablesInsert<'agora_stays'>;
+
+export interface LastSeen {
+  joined_at: string | null;
+  left_at: string | null;
+}

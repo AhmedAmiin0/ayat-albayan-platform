@@ -16,6 +16,7 @@ function setup(config: typeof AGORA | null = AGORA) {
     byUid: vi.fn().mockResolvedValue(seat()),
     byIdentity: vi.fn().mockResolvedValue(seat()),
     inRoom: vi.fn().mockResolvedValue([seat()]),
+    placeOf: vi.fn().mockResolvedValue({ at: NOW.toISOString(), fresh: true }),
   };
   return { repo, seats: new AgoraSeats(config, repo) };
 }
@@ -79,6 +80,12 @@ describe('AgoraSeats, one person of the room', () => {
     expect(uid).toBe(1001);
     expect(change).toMatchObject({ share_allowed: false, screen_kind: null });
     expect([1001, 2001]).not.toContain(change.screen_uid);
+  });
+
+  it('and remembers every number it had, for a removal', async () => {
+    const { repo, seats } = setup();
+    await seats.allowShare(seat({ screen_uid: 2002, retired_screens: [2001] }), false);
+    expect(repo.change.mock.lastCall?.[1]).toMatchObject({ retired_screens: [2001, 2002] });
   });
 
   it('asking for a screen keeps what it shows, so the others can tell a board from a screen', async () => {

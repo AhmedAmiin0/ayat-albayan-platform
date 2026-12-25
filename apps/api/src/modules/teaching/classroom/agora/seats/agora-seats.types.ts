@@ -1,7 +1,7 @@
 import type { TablesInsert, TablesUpdate } from '@ab/db';
 import type { AgoraJoin, JoinRole } from '@ab/schedule';
 import type { z } from 'zod';
-import type { seatSchema } from './agora-seats.schemas';
+import type { seatPlaceSchema, seatSchema } from './agora-seats.schemas';
 
 export type Seat = z.infer<typeof seatSchema>;
 
@@ -12,8 +12,18 @@ export type NewSeat = SeatNumbers &
 
 export type SeatChange = Pick<
   TablesUpdate<'agora_seats'>,
-  'share_allowed' | 'screen_kind' | 'screen_uid'
+  'share_allowed' | 'screen_kind' | 'screen_uid' | 'retired_screens'
 >;
+
+/** A join or a leave as Agora told it: `at` is a whole second, `seq` grows with every event. */
+export interface SeatEvent {
+  uid: number;
+  seq: number;
+  at: string;
+}
+
+/** The event's own instant among the others of its seat; `fresh`: none of them is newer. */
+export type SeatPlace = z.infer<typeof seatPlaceSchema>;
 
 export interface SeatRequest {
   room: string;

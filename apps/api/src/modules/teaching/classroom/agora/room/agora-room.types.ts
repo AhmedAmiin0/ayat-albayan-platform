@@ -19,4 +19,9 @@ export interface Welcome {
   keys: AgoraEnv;
 }
 
+/** How long a new token connects; absent is the staff default. */
+export interface TokenLife {
+  ttlSeconds?: number;
+}
+
 export type SeatAsk = 'people' | 'token';

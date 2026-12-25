@@ -43,6 +43,22 @@ describe('AgoraUsage', () => {
     expect(used()).toEqual([['upsert', stay, { onConflict: 'notice_id', ignoreDuplicates: true }]]);
   });
 
+  it.each([
+    ['came in and is still there', { joined_at: AT, left_at: null }, false],
+    ['went out after that', { joined_at: AT, left_at: '2026-10-05T16:05:00.001+00:00' }, true],
+    ['came back since', { joined_at: AT, left_at: '2026-10-05T16:04:59.999+00:00' }, false],
+    ['went out, and the way in was lost', { joined_at: null, left_at: AT }, true],
+    ['was never heard of', { joined_at: null, left_at: null }, false],
+  ])('has left, or not: %s', async (_what, { joined_at, left_at }, gone) => {
+    const stay = left_at === null ? null : { left_at };
+    const { usage, used } = setup({
+      agora_seats: [{ data: { joined_at } }],
+      agora_stays: [{ data: stay }],
+    });
+    expect(await usage.hasLeft(1001)).toBe(gone);
+    expect(used()).toContainEqual(['order', 'left_at', { ascending: false }]);
+  });
+
   it('a failed write throws, so the caller can log it', async () => {
     await expect(setup({ agora_seats: [DOWN] }).usage.joined(1, AT)).rejects.toThrow();
   });

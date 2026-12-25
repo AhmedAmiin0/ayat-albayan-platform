@@ -3,14 +3,21 @@ import { ClassroomSharedModule } from '@/modules/teaching/classroom/classroom-sh
 import { LiveRoomModule } from '@/modules/teaching/classroom/live';
 import { RoomServerRepo } from '@/modules/teaching/classroom/livekit/servers';
 import { AgoraNotices, AgoraWebhookController, AgoraWebhookService, RoomOnAgora } from './notices';
-import { AgoraRoomController, AgoraRoomService, SeatGate, SeatLimit, SeatRoom } from './room';
+import {
+  AgoraRoomController,
+  AgoraRoomService,
+  SeatGate,
+  SeatLife,
+  SeatLimit,
+  SeatRoom,
+} from './room';
 
 /** Agora's public side: the seat routes and its notifications (docs/81 §2, §5). */
 @Module({
   imports: [ClassroomSharedModule, LiveRoomModule],
   controllers: [AgoraRoomController, AgoraWebhookController],
   providers: [
-    ...[RoomServerRepo, SeatLimit, SeatRoom, SeatGate, AgoraRoomService],
+    ...[RoomServerRepo, SeatLimit, SeatRoom, SeatGate, SeatLife, AgoraRoomService],
     ...[RoomOnAgora, AgoraNotices, AgoraWebhookService],
   ],
 })

@@ -7,11 +7,12 @@ const said = { id: 'notice-1', room: LESSON_ROOM, at: AT };
 
 describe('noticeOf', () => {
   it.each([103, 107])('%d is someone coming in', (event) => {
-    expect(noticeOf(posted(event))).toEqual({ ...said, kind: 'joined', uid: 1001, seconds: 0 });
+    const joined = { ...said, kind: 'joined', uid: 1001, seconds: 0, seq: 1 };
+    expect(noticeOf(posted(event))).toEqual(joined);
   });
 
   it.each([104, 108])('%d is someone leaving, with the seconds Agora counted', (event) => {
-    const left = { ...said, kind: 'left', uid: 1001, seconds: 610 };
+    const left = { ...said, kind: 'left', uid: 1001, seconds: 610, seq: 1 };
     expect(noticeOf(posted(event, { reason: 1, duration: 610 }))).toEqual(left);
   });
 
@@ -21,7 +22,11 @@ describe('noticeOf', () => {
 
   it('102 is the end of the whole room', () => {
     const gone = posted(102, { uid: undefined, lastUid: 1001 });
-    expect(noticeOf(gone)).toEqual({ ...said, kind: 'finished', uid: 0, seconds: 0 });
+    expect(noticeOf(gone)).toEqual({ ...said, kind: 'finished', uid: 0, seconds: 0, seq: 1 });
+  });
+
+  it.each([undefined, 'x', 2 ** 60])('without a usable order (%s) the time orders it', (seq) => {
+    expect(noticeOf(posted(103, { clientSeq: seq }))).toMatchObject({ seq: TS * 1000 });
   });
 
   it.each([

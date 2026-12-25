@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { RoomPersonRepo } from '@/modules/teaching/classroom/moderation/room-person.repo';
@@ -6,6 +6,24 @@ import { RoomPersonRepo } from '@/modules/teaching/classroom/moderation/room-per
 const DUPLICATE = { status: 409, body: { message: 'duplicate' } };
 const FAILED = { status: 500, body: 'db error XX000: boom' };
 const KICKED = [{ userId: 'u1' }];
+
+describe('RoomPersonRepo.identitiesOf', () => {
+  it('everyone inside, and who went out while a token of theirs may still let them in', async () => {
+    vi.useFakeTimers({ now: new Date('2026-10-05T17:00:00.000Z') });
+    const seen = [{ identity: 'guest-1' }, { identity: 'guest-2' }];
+    const { db, calls } = fakeDb({ classroom_participants: [{ data: seen }] });
+    const found = await new RoomPersonRepo(db).identitiesOf('l1', KICKED);
+    vi.useRealTimers();
+    expect(found).toEqual(['guest-1', 'guest-2']);
+    const filters = calls.filter((c) => c.method === 'or').map((c) => c.args[0]);
+    expect(filters).toEqual([
+      'user_id.in.(u1)',
+      'left_at.is.null,joined_at.gte.2026-10-05T13:00:00.000Z',
+    ]);
+    const newestFirst = ['joined_at', { ascending: false }];
+    expect(calls.find((c) => c.method === 'order')?.args).toEqual(newestFirst);
+  });
+});
 
 describe('RoomPersonRepo error paths: the answer a failed query gives today', () => {
   it('a unique violation is 409 duplicate', async () => {

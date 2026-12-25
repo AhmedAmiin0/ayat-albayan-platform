@@ -25,7 +25,7 @@ export class AgoraListRepo {
     return readAll((from, to) =>
       this.db
         .from('agora_stays')
-        .select('uid, left_at')
+        .select('uid, room, seconds, left_at')
         .gt('left_at', since)
         .order('left_at')
         .order('notice_id')

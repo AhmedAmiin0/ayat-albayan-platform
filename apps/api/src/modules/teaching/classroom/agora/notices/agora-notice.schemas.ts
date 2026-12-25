@@ -15,6 +15,8 @@ const roomSchema = z.object({
   channelName: z.string().min(1).max(ID_MAX),
   /** When it happened, in whole Unix seconds of Agora's clock. */
   ts: z.int().positive(),
+  /** Grows with every event of one number: `ts` alone cannot order two of the same second. */
+  clientSeq: z.int().nonnegative().optional().catch(undefined),
 });
 const personSchema = roomSchema.extend({
   uid: agoraUidSchema,
@@ -31,7 +33,8 @@ const noticeAs =
   (kind: NoticeKind) =>
   ({ noticeId, payload }: Said): AgoraNotice => {
     const { channelName: room, ts, uid = 0, duration: seconds = 0 } = payload;
-    return { id: noticeId, kind, room, uid, seconds, at: new Date(ts * S_MS).toISOString() };
+    const { clientSeq: seq = ts * S_MS } = payload;
+    return { id: noticeId, kind, room, uid, seconds, seq, at: new Date(ts * S_MS).toISOString() };
   };
 
 /** A live stream's host, or anyone in a call, came in (103, 107) or left (104, 108). */

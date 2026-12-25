@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClassroomSharedModule } from '@/modules/teaching/classroom/classroom-shared.module';
 import { MaxDurationModule } from '@/modules/teaching/classroom/live/max-duration';
+import { EndedRooms } from './ended-rooms';
 import { LessonEndController } from './lesson-end.controller';
 import { LessonEndRepo } from './lesson-end.repo';
 import { LessonEndService } from './lesson-end.service';
@@ -19,7 +20,7 @@ import { RoomPresenceService } from './room-presence.service';
   controllers: [LessonEndController],
   providers: [
     ...[LessonEndRepo, LessonEndService, LessonLiveRepo, LessonLivePush],
-    ...[RoomPresenceRepo, RoomPresenceService, RoomHooks],
+    ...[RoomPresenceRepo, RoomPresenceService, RoomHooks, EndedRooms],
   ],
   exports: [RoomPresenceService, RoomHooks],
 })

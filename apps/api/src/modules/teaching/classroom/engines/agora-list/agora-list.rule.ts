@@ -20,11 +20,27 @@ function insideOf(joins: readonly AgoraJoined[], leaves: readonly AgoraLeft[]) {
     .filter(({ uid, at }) => at > (lastLeave.get(uid) ?? 0));
 }
 
-/** The rooms with someone inside, each as old as its oldest person: Agora keeps no room age. */
+/** LiveKit keeps a room this long after its last leaver: a dropped call starts no new one. */
+const GAP_MS = 20_000;
+
+const latestFirst = (a: AgoraLeft, b: AgoraLeft): number =>
+  Date.parse(b.left_at) - Date.parse(a.left_at);
+
+/** From `at` back over the stays that reach it: when the room last stopped being empty. */
+const occupiedSince = (at: number, stays: readonly AgoraLeft[]): number =>
+  stays.toSorted(latestFirst).reduce((since, { left_at, seconds }) => {
+    const left = Date.parse(left_at);
+    return left + GAP_MS < since ? since : Math.min(since, left - seconds * 1000);
+  }, at);
+
+/** The rooms with someone inside, each as old as its unbroken occupation: Agora keeps no age. */
 export function openRooms(joins: readonly AgoraJoined[], leaves: readonly AgoraLeft[]): LiveRoom[] {
-  const since = new Map<string, number>();
+  const firstIn = new Map<string, number>();
   for (const { room, at } of insideOf(joins, leaves)) {
-    since.set(room, Math.min(since.get(room) ?? at, at));
+    firstIn.set(room, Math.min(firstIn.get(room) ?? at, at));
   }
-  return [...since].map(([name, at]) => ({ name, createdAt: new Date(at) }));
+  return [...firstIn].map(([name, at]) => {
+    const stays = leaves.filter(({ room }) => room === name);
+    return { name, createdAt: new Date(occupiedSince(at, stays)) };
+  });
 }

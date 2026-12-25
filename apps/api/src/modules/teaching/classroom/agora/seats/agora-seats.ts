@@ -8,7 +8,7 @@ import {
 import { mintSeatToken, signPass } from '@/modules/teaching/classroom/agora/token';
 import { notConfigured } from '@/modules/teaching/classroom/join/join-gate';
 import { AgoraSeatsRepo } from './agora-seats.repo';
-import type { Seat, SeatRequest, SeatTaken } from './agora-seats.types';
+import type { Seat, SeatEvent, SeatPlace, SeatRequest, SeatTaken } from './agora-seats.types';
 import { newScreenNumber, newSeatNumbers } from './seat-numbers';
 
 /** agora_seats.name; a longer one is cut, never a reason to refuse a join. */
@@ -56,14 +56,15 @@ export class AgoraSeats {
 
   /**
    * A stop also gives the seat a new screen number: the caller bans the one in `seat`, and that
-   * ban would otherwise outlive the stop and refuse the screen when it is allowed again.
+   * ban outlives the stop, so it would refuse the screen when it is allowed again.
    */
   async allowShare(seat: Seat, allow: boolean): Promise<void> {
     await (allow ? this.repo.change(seat.uid, { share_allowed: true }) : this.stopShare(seat));
   }
 
-  private stopShare({ uid }: Seat): Promise<number> {
-    const stopped = { share_allowed: false, screen_kind: null };
+  private stopShare({ uid, screen_uid: old, retired_screens }: Seat): Promise<number> {
+    const retired = { retired_screens: [...retired_screens, old] };
+    const stopped = { share_allowed: false, screen_kind: null, ...retired };
     return placed(
       () => newScreenNumber(uid),
       (screen_uid) => this.repo.change(uid, { ...stopped, screen_uid }),
@@ -78,6 +79,11 @@ export class AgoraSeats {
   /** The seat's pass opens nothing any more; the caller still puts its numbers out (AgoraApi). */
   remove(room: string, identity: string): Promise<void> {
     return this.repo.remove(room, identity);
+  }
+
+  /** Agora times events in whole seconds: who reconnects leaves and joins in the same one. */
+  placeOf(event: SeatEvent): Promise<SeatPlace> {
+    return this.repo.placeOf(event);
   }
 
   peopleIn(room: string): Promise<Seat[]> {

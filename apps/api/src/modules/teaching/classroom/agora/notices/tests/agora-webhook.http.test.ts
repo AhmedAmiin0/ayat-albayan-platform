@@ -64,6 +64,11 @@ describe('POST /agora/webhook (public, signed by Agora)', () => {
     expect(notices.take).not.toHaveBeenCalled();
   });
 
+  it('5xx when the notice could not be stored: Agora sends it again', async () => {
+    notices.take.mockRejectedValue(new Error('db down'));
+    expect((await post(JSON.stringify(posted(104)))).statusCode).toBe(500);
+  });
+
   it('the console’s test call and an event we do not use get their 200', async () => {
     const test = { channelName: 'test_webhook', uid: 12_121_212 };
     const answers = [

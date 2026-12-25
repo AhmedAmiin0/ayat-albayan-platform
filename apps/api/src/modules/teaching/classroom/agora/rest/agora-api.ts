@@ -43,6 +43,11 @@ export class AgoraApi {
     return agoraConfigOf(this.source) !== null;
   }
 
+  /** The project every call is about; null without the keys. */
+  get appId(): string | null {
+    return agoraConfigOf(this.source)?.appId ?? null;
+  }
+
   /** Puts these numbers out of the room and keeps them out for `seconds`; throws AgoraError. */
   async banUids(room: string, uids: readonly number[], seconds: number): Promise<void> {
     await Promise.all(uids.map((uid) => this.ban({ room, uid, seconds })));

@@ -10,7 +10,10 @@ import { noticeOf } from './agora-notice.schemas';
 import type { AgoraPost, AgoraWebhookAnswer } from './agora-notice.types';
 import { AgoraNotices } from './agora-notices.service';
 
-/** 401 unless Agora signed it with this project's secret; anything it did sign gets a 200. */
+/**
+ * 401 unless Agora signed it with this project's secret. Anything it did sign gets a 200, unless
+ * its hours could not be stored: Agora sends that one again.
+ */
 @Injectable()
 export class AgoraWebhookService {
   constructor(

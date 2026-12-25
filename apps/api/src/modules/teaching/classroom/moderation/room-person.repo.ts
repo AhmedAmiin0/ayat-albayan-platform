@@ -1,10 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
+import { TOKEN_TTL_S } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { principalColumns, type Principal } from './moderation.repo';
 import { personLinkIds, type LessonStudentRow, type LinkRow } from './room-person.mapper';
 
 const LIMIT = 50;
+
+/** Nobody's token is older than this. */
+const tokensSince = (now: Date): string =>
+  new Date(now.getTime() - TOKEN_TTL_S * 1000).toISOString();
 
 type Column = 'join_link_id' | 'user_id';
 
@@ -25,7 +30,11 @@ export class RoomPersonRepo {
     return personLinkIds(linkId, { links, students }).map((joinLinkId) => ({ joinLinkId }));
   }
 
-  /** Every identity those principals were admitted with in this lesson and not seen leaving. */
+  /**
+   * Every identity those principals were admitted with in this lesson, the newest first: those
+   * inside, and those who left while a token of theirs may still open the room, since only a ban
+   * by number keeps it out of a room on Agora (docs/81 §3).
+   */
   async identitiesOf(lessonId: string, principals: readonly Principal[]): Promise<string[]> {
     const links = idsOf(principals, 'join_link_id');
     const users = idsOf(principals, 'user_id');
@@ -38,8 +47,9 @@ export class RoomPersonRepo {
       .from('classroom_participants')
       .select('identity')
       .eq('lesson_id', lessonId)
-      .is('left_at', null)
       .or(or.join(','))
+      .or(`left_at.is.null,joined_at.gte.${tokensSince(new Date())}`)
+      .order('joined_at', { ascending: false })
       .limit(LIMIT));
     return data.map((r) => r.identity);
   }

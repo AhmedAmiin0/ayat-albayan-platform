@@ -42,6 +42,18 @@ describe('AgoraSeatsRepo', () => {
     expect(used()).toContainEqual(['eq', 'identity', IDENTITY]);
   });
 
+  it('asks the database for the place of an event; a screen’s number has none', async () => {
+    const said = { uid: 1001, seq: 7, at: NOW.toISOString() };
+    const placed = { happened_at: '2026-10-05T16:05:00.001+00:00', fresh: false };
+    const { db, calls } = fakeDb({ 'rpc:agora_event': [{ data: placed }, {}, DOWN] });
+    const repo = new AgoraSeatsRepo(db);
+    expect(await repo.placeOf(said)).toEqual({ at: '2026-10-05T16:05:00.001Z', fresh: false });
+    const args = { p_uid: 1001, p_seq: 7, p_at: said.at };
+    expect(calls[0]?.args).toEqual([args]);
+    expect(await repo.placeOf(said)).toEqual({ at: said.at, fresh: true });
+    await expect(repo.placeOf(said)).rejects.toThrow();
+  });
+
   it('refuses a row whose role this code does not know', async () => {
     const odd = { ...seat(), role: 'owner' };
     await expect(setup({ data: odd }).repo.byUid(1001)).rejects.toThrow();

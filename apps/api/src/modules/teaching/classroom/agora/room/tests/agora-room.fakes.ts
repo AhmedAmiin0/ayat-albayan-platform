@@ -1,4 +1,5 @@
 // The seat routes' service over hand-made reads (test-only).
+import { DEFAULT_JOIN_WINDOW } from '@ab/schedule';
 import { vi } from 'vitest';
 import {
   AGORA,
@@ -9,6 +10,7 @@ import {
   seat,
 } from '@/modules/teaching/classroom/agora/agora.fakes';
 import { AgoraRoomService } from '@/modules/teaching/classroom/agora/room/agora-room.service';
+import { SeatLife } from '@/modules/teaching/classroom/agora/room/seat-life';
 import { SeatGate } from '@/modules/teaching/classroom/agora/room/seat-gate';
 import { SeatLimit } from '@/modules/teaching/classroom/agora/room/seat-limit';
 import { SeatRoom } from '@/modules/teaching/classroom/agora/room/seat-room';
@@ -39,7 +41,11 @@ export function agoraRoom(held: Seat | null = seat(), config: typeof AGORA | nul
     peopleIn: vi.fn().mockResolvedValue(held ? [held] : []),
     showScreen: vi.fn().mockResolvedValue(undefined),
   };
-  const lessons = { lesson: vi.fn().mockResolvedValue({ ...LESSON, id: LESSON_ID }) };
+  const lessons = {
+    lesson: vi.fn().mockResolvedValue({ ...LESSON, id: LESSON_ID }),
+    joinWindow: vi.fn().mockResolvedValue(DEFAULT_JOIN_WINDOW),
+  };
+  const usage = { hasLeft: vi.fn().mockResolvedValue(false) };
   const meetings = { byId: vi.fn().mockResolvedValue(MEETING) };
   const moderation = {
     participant: vi.fn().mockResolvedValue(PARTICIPANT),
@@ -48,6 +54,6 @@ export function agoraRoom(held: Seat | null = seat(), config: typeof AGORA | nul
   const servers = { serverOf: vi.fn().mockResolvedValue('agora') };
   const room = new SeatRoom(lessons, meetings, moderation, servers);
   const gate = new SeatGate(config, seats, room);
-  const service = new AgoraRoomService(gate, seats, new SeatLimit());
-  return { service, seats, lessons, meetings, moderation, servers, MEETING };
+  const service = new AgoraRoomService(gate, seats, new SeatLimit(), new SeatLife(lessons, usage));
+  return { service, seats, lessons, usage, meetings, moderation, servers, MEETING };
 }

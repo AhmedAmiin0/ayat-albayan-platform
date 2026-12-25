@@ -6,5 +6,8 @@ export interface AgoraJoined {
 
 export interface AgoraLeft {
   uid: number;
+  room: string;
+  /** How long they had been inside. */
+  seconds: number;
   left_at: string;
 }

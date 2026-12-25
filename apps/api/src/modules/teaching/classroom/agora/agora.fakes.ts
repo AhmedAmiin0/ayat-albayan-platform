@@ -25,6 +25,7 @@ export const seat = (over: Partial<Seat> = {}): Seat => ({
   role: 'guest',
   share_allowed: false,
   screen_kind: null,
+  retired_screens: [],
   removed_at: null,
   ...over,
 });

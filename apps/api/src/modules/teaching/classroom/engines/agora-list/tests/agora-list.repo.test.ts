@@ -19,10 +19,11 @@ describe('AgoraListRepo', () => {
   });
 
   it('leavesSince: every leave in the same time', async () => {
-    const rows = [{ uid: 1, left_at: JOINED }];
+    const rows = [{ uid: 1, room: 'lesson-1', seconds: 60, left_at: JOINED }];
     const { db, argsOf } = fakeDb({ agora_stays: [{ data: rows }] });
     expect(await new AgoraListRepo(db).leavesSince(SINCE)).toEqual(rows);
     expect(argsOf('agora_stays', 'gt')).toEqual(['left_at', SINCE]);
+    expect(argsOf('agora_stays', 'select')).toEqual(['uid, room, seconds, left_at']);
   });
 
   it('onAgora: which of these rooms are still there; no room, no read', async () => {

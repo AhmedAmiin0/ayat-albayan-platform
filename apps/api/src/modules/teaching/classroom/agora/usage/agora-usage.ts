@@ -17,6 +17,12 @@ export class AgoraUsage {
     return this.repo.stampJoined(uid, at);
   }
 
+  /** Came in and went out again, by Agora's own word: false for a seat it never told us of. */
+  async hasLeft(uid: number): Promise<boolean> {
+    const { joined_at, left_at } = await this.repo.lastOf(uid);
+    return left_at !== null && Date.parse(left_at) >= Date.parse(joined_at ?? left_at);
+  }
+
   left(stay: AgoraStay): Promise<void> {
     return this.repo.addStay(stay);
   }

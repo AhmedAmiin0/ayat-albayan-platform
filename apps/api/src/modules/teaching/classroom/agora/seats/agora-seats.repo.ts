@@ -2,11 +2,12 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
-import { seatSchema } from './agora-seats.schemas';
-import type { NewSeat, Seat, SeatChange } from './agora-seats.types';
+import { seatPlaceSchema, seatSchema } from './agora-seats.schemas';
+import type { NewSeat, Seat, SeatChange, SeatEvent, SeatPlace } from './agora-seats.types';
 
 const COLUMNS =
-  'uid, screen_uid, room, identity, name, role, share_allowed, screen_kind, removed_at';
+  'uid, screen_uid, retired_screens, room, identity, name, role, share_allowed, screen_kind, ' +
+  'removed_at';
 
 /** Every rejoin is a new seat, so a long meeting has more seats than people. */
 const ROOM_SEATS = 300;
@@ -55,6 +56,13 @@ export class AgoraSeatsRepo {
       .order('admitted_at', { ascending: false })
       .limit(ROOM_SEATS);
     return seatSchema.array().parse(rows(await seats));
+  }
+
+  /** Where an event stands among those of its seat; a number that is no seat keeps its time. */
+  async placeOf({ uid, seq, at }: SeatEvent): Promise<SeatPlace> {
+    const args = { p_uid: uid, p_seq: seq, p_at: at };
+    const found = maybe(await this.db.rpc('agora_event', args).maybeSingle());
+    return seatPlaceSchema.nullable().parse(found) ?? { at, fresh: true };
   }
 
   /** Stamped once: a second removal keeps the first time. */

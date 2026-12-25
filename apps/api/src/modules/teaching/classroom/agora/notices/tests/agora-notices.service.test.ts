@@ -5,7 +5,7 @@ import { AgoraNotices } from '@/modules/teaching/classroom/agora/notices/agora-n
 import { RoomOnAgora } from '@/modules/teaching/classroom/agora/notices/room-on-agora';
 import { notices, AT } from './agora-notices.fakes';
 
-const said = { id: 'notice-1', room: LESSON_ROOM, at: AT };
+const said = { id: 'notice-1', room: LESSON_ROOM, at: AT, seq: 7 };
 const JOINED: AgoraNotice = { ...said, kind: 'joined', uid: 1001, seconds: 0 };
 const LEFT: AgoraNotice = { ...said, kind: 'left', uid: 1001, seconds: 610 };
 const FINISHED: AgoraNotice = { ...said, kind: 'finished', uid: 0, seconds: 0 };
@@ -33,6 +33,26 @@ describe('AgoraNotices', () => {
     const stay = { notice_id: 'notice-1', room: LESSON_ROOM, uid: 1001, seconds: 610, left_at: AT };
     expect(parts.usage.left).toHaveBeenCalledWith(stay);
     expect(parts.presence.record).toHaveBeenCalledWith({ ...person, kind: 'left' }, NOW);
+  });
+
+  it('is stored at its place among the person’s events, not at Agora’s whole second', async () => {
+    const at = '2026-10-05T16:05:00.001Z';
+    const parts = notices();
+    parts.seats.placeOf.mockResolvedValue({ at, fresh: true });
+    await take(parts, JOINED);
+    expect(parts.seats.placeOf).toHaveBeenCalledWith(JOINED);
+    expect(parts.usage.joined).toHaveBeenCalledWith(1001, at);
+    expect(parts.presence.record).toHaveBeenCalledWith({ ...person, kind: 'joined', at }, NOW);
+  });
+
+  it('an older leave that comes after the next join counts, and marks nobody gone', async () => {
+    const at = '2026-10-05T16:04:59.999Z';
+    const parts = notices();
+    parts.seats.placeOf.mockResolvedValue({ at, fresh: false });
+    await take(parts, LEFT);
+    const stay = expect.objectContaining({ seconds: 610, left_at: at });
+    expect(parts.usage.left).toHaveBeenCalledWith(stay);
+    expect(parts.presence.record).not.toHaveBeenCalled();
   });
 
   it('a screen, or a number that is no seat, is counted but is never a person', async () => {
@@ -101,13 +121,20 @@ describe('AgoraNotices, a room that moved to LiveKit', () => {
   });
 });
 
-describe('AgoraNotices never throws: Agora would send the same notice again', () => {
+describe('AgoraNotices, when something is down', () => {
   const down = () => vi.fn().mockRejectedValue(new Error('db down'));
 
-  it('a failed count does not keep the person from being marked', async () => {
+  it('hours that could not be written fail the notice: Agora sends it again', async () => {
     const parts = { ...notices(), usage: { joined: down(), left: down() } };
-    await expect(take(parts, JOINED)).resolves.toBeUndefined();
+    await expect(take(parts, LEFT)).rejects.toThrow('db down');
     expect(parts.presence.record).toHaveBeenCalledOnce();
+  });
+
+  it('so does an order that could not be read: nothing is stored at a guessed time', async () => {
+    const parts = notices();
+    parts.seats.placeOf.mockRejectedValue(new Error('db down'));
+    await expect(take(parts, LEFT)).rejects.toThrow('db down');
+    expect(parts.usage.left).not.toHaveBeenCalled();
   });
 
   it('a failed seat read, presence or closing is only logged', async () => {

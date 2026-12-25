@@ -14,7 +14,14 @@ export interface AgoraNotice {
   uid: number;
   /** How long this number was inside; only a leave says it. */
   seconds: number;
+  /** The later of two events of one number has the higher one, whatever order they come in. */
+  seq: number;
   at: string;
+}
+
+export interface MarkedAt {
+  fresh: boolean;
+  now: Date;
 }
 
 export type AgoraHeaders = z.infer<typeof agoraHeadersSchema>;

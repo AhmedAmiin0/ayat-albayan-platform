@@ -117,7 +117,7 @@ describe('an internal meeting on Agora', () => {
     await t.meetingKick.remove(inMeeting);
     expect(t.steps).toEqual([
       ['share', 1001, false],
-      ['banned', MEETING, [2001], 10],
+      ['banned', MEETING, [2001], FOUR_HOURS],
       ['removed', MEETING, GUEST],
       ['banned', MEETING, [1001, 2001], FOUR_HOURS],
     ]);

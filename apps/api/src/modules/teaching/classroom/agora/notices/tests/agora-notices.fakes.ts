@@ -2,7 +2,7 @@
 import { vi } from 'vitest';
 import { hmacSha256Hex } from '@/common/infra/crypto/hmac';
 import { AGORA, LESSON_ROOM, seat } from '@/modules/teaching/classroom/agora/agora.fakes';
-import type { Seat } from '@/modules/teaching/classroom/agora/seats';
+import type { Seat, SeatEvent } from '@/modules/teaching/classroom/agora/seats';
 
 /** 2026-10-05T16:05:00Z in the whole seconds Agora sends. */
 export const TS = 1_791_216_300;
@@ -21,7 +21,10 @@ export const signatureOf = (raw: Buffer | string): string =>
 
 export function notices(held: Seat | null = seat()) {
   return {
-    seats: { byUid: vi.fn().mockResolvedValue(held) },
+    seats: {
+      byUid: vi.fn().mockResolvedValue(held),
+      placeOf: vi.fn(async ({ at }: SeatEvent) => ({ at, fresh: true })),
+    },
     servers: { serverOf: vi.fn().mockResolvedValue('agora') },
     usage: {
       joined: vi.fn().mockResolvedValue(undefined),
