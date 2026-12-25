@@ -8,17 +8,25 @@ import type { FeedbackFormView } from '@/features/teaching/feedback/types';
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
 
-const FORM: FeedbackFormView = { teacherName: 'أبرار', kind: 'trial', contactPhone: '+201001234567', alreadySubmitted: false };
+const FORM: FeedbackFormView = {
+  teacherName: 'أبرار',
+  kind: 'trial',
+  contactPhone: '',
+  contactPhoneMasked: '••••67',
+  alreadySubmitted: false,
+};
+/** The hint around its {masked} slot. */
+const [KEPT = ''] = t.feedback.contactKept.split('{masked}');
 
 const reply = (status: number, body: unknown = null) =>
   new Response(body === null ? null : JSON.stringify(body), { status });
 
-function renderForm(onDone = vi.fn()) {
+function renderForm(onDone = vi.fn(), form = FORM) {
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}
     >
-      <FeedbackForm token="tok.sig" form={FORM} onDone={onDone} />
+      <FeedbackForm token="tok.sig" form={form} onDone={onDone} />
     </QueryClientProvider>,
   );
   return onDone;
@@ -27,7 +35,7 @@ function renderForm(onDone = vi.fn()) {
 describe('FeedbackForm «رأيك يهمّنا»', () => {
   afterEach(() => fetchMock.mockReset());
 
-  it('has the three Google Form questions in order with their stars, and the prefilled read-only ones', () => {
+  it('has the three Google Form questions in order with their stars, and the read-only ones', () => {
     renderForm();
     const titles = [
       t.feedback.teacher,
@@ -43,8 +51,7 @@ describe('FeedbackForm «رأيك يهمّنا»', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(screen.getByLabelText(t.feedback.teacher)).toHaveProperty('readOnly', true);
     expect((screen.getByLabelText<HTMLInputElement>(t.feedback.teacher)).value).toBe('أبرار');
-    // The family can correct the number; the lesson type is the lesson's own, shown as a fixed line.
-    expect((screen.getByLabelText<HTMLInputElement>(t.feedback.contact)).value).toBe('+201001234567');
+    // The family can write another number; the lesson type is the lesson's own, a fixed line.
     expect(screen.getByLabelText(t.feedback.contact)).toHaveProperty('readOnly', false);
     expect(screen.getByText(t.enums.feedbackKind.trial)).toBeTruthy();
     expect(screen.queryByText(t.enums.feedbackKind.subscription)).toBeNull();
@@ -52,6 +59,25 @@ describe('FeedbackForm «رأيك يهمّنا»', () => {
     expect(screen.getAllByRole('radio', { name: /من 5/ })).toHaveLength(5);
     expect(screen.getByText(t.feedback.ratingLow)).toBeTruthy();
     expect(screen.getByText(t.feedback.ratingHigh)).toBeTruthy();
+  });
+
+  it('the number field starts empty and says which number stays, by its last two digits', () => {
+    renderForm();
+    const field = screen.getByLabelText<HTMLInputElement>(t.feedback.contact);
+    expect(field.value).toBe('');
+    const hint = document.getElementById(field.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toContain(KEPT);
+    expect(hint?.textContent).toContain('••••67');
+  });
+
+  it.each([
+    ['no stored number', ''],
+    ['the answer of an older api, shown as before', '+201001234567'],
+  ])('%s: no hint about a number that stays', (_, contactPhone) => {
+    const { contactPhoneMasked: _masked, ...older } = FORM;
+    renderForm(vi.fn(), { ...older, contactPhone });
+    const field = screen.getByLabelText<HTMLInputElement>(t.feedback.contact);
+    expect([field.value, field.getAttribute('aria-describedby')]).toEqual([contactPhone, null]);
   });
 
   it('refuses to send without a rating and an answer to the recommendation, naming each', () => {
@@ -62,7 +88,7 @@ describe('FeedbackForm «رأيك يهمّنا»', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('a corrected number goes out as E.164; one that is not a number stops the send', async () => {
+  it('another number goes out as E.164; one that is not a number stops the send', async () => {
     fetchMock.mockResolvedValue(reply(200, { submitted: true }));
     const onDone = renderForm();
     fireEvent.click(screen.getByRole('radio', { name: t.feedback.rowRating.replace('{n}', '4') }));
@@ -78,7 +104,7 @@ describe('FeedbackForm «رأيك يهمّنا»', () => {
     expect(JSON.parse(String(init.body)).contactPhone).toBe('+966551234567');
   });
 
-  it('sends rating, recommend, note and phone only — never the kind or the teacher', async () => {
+  it('sends rating, recommend and note only — no number was written, never the kind or the teacher', async () => {
     fetchMock.mockResolvedValue(reply(200, { submitted: true }));
     const onDone = renderForm();
     fireEvent.click(screen.getByRole('radio', { name: t.feedback.rowRating.replace('{n}', '5') }));
@@ -93,7 +119,6 @@ describe('FeedbackForm «رأيك يهمّنا»', () => {
       rating: 5,
       recommend: 'yes',
       note: 'ما شاء الله',
-      contactPhone: '+201001234567',
     });
     expect(new Headers(init.headers).has('Authorization')).toBe(false);
   });

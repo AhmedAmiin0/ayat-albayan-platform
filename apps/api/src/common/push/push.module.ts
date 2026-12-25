@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { threadRefsProviders } from '@/common/infra/crypto/thread-ref';
 import { loadEnv, webPushEnv } from '@/config/env/env';
 import { expoTransport } from './expo/expo-transport';
 import { NotificationsController, WebPushController } from './notifications.controller';
@@ -22,6 +23,7 @@ import { fetchTransport, WEB_PUSH_KEYS, WEB_PUSH_TRANSPORT, WebPushSender, type 
     PushService,
     PushAudience,
     PushChannels,
+    ...threadRefsProviders,
     CallSignal,
     CallSignalRepo,
     NotificationsRepo,

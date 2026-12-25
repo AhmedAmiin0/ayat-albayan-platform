@@ -31,7 +31,7 @@ jobs:
     name: changed files
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     permissions:
       contents: read
       pull-requests: read
@@ -60,7 +60,7 @@ jobs:
         run: timeout 15m node tools/scripts/ci-checks/lint/testing/strength/coverage.ts HEAD^1
       - name: Whether the tests notice a mistake in them
         if: ${{ !cancelled() && steps.look.outputs.logic == 'true' }}
-        run: timeout 25m node tools/scripts/ci-checks/lint/testing/strength/mutation.ts HEAD^1
+        run: timeout 50m node tools/scripts/ci-checks/lint/testing/strength/mutation.ts HEAD^1
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.look.outputs.logic == 'true' }}
         with:

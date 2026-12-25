@@ -12,6 +12,8 @@ import {
 const URL = `/crm/inbox/conversations/${ID}/notes`;
 const NOTE = 'e0000000-0000-4000-8000-0000000000e1';
 const AT = '2026-12-18T08:00:00.000Z';
+const TYPED = 'رقم الأم +966 50 123 4567، والموعد 2026-12-20 الساعة 10:30';
+const MASKED = 'رقم الأم •••، والموعد 2026-12-20 الساعة 10:30';
 const add = (body: object, token: 'admin' | 'sales' | 'teacher' = 'sales') => ({
   method: 'POST' as const,
   url: URL,
@@ -94,6 +96,27 @@ describe('GET / POST /crm/inbox/conversations/:id/notes', () => {
     const res = await t.call({ method: 'GET', url: URL, token: 'teacher' });
     expect(res.statusCode).toBe(200);
     expect(res.body).not.toContain('501234567');
+  });
+
+  it('a teacher reads a note without the number in it, sales read it whole', async () => {
+    t.notes.list.mockResolvedValue([
+      {
+        ...{ id: NOTE, conversation_id: ID, author_id: USERS.sales.id, body: TYPED },
+        ...{ mentions: [], created_at: AT, edited_at: null },
+      },
+    ]);
+    const read = async (url: string, token: 'admin' | 'sales' | 'teacher') =>
+      (await t.call({ method: 'GET', url, token })).json().items[0].body;
+    expect(await read(URL, 'teacher')).toBe(MASKED);
+    expect(await read(`${URL}?as=teacher`, 'admin')).toBe(MASKED);
+    expect(await read(URL, 'sales')).toBe(TYPED);
+  });
+
+  it('add stores the text as written; a teacher reads hers back without the number', async () => {
+    const res = await t.call(add({ body: TYPED, mentions: [] }, 'teacher'));
+    expect(t.notes.add).toHaveBeenCalledWith(expect.objectContaining({ body: TYPED }));
+    expect(res.json().body).toBe(MASKED);
+    expect((await t.call(add({ body: TYPED, mentions: [] }, 'sales'))).json().body).toBe(TYPED);
   });
 
   it('an empty note is 400', async () => {

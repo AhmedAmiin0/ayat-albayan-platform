@@ -14,7 +14,7 @@ export const feedbackSubmitSchema = z.object({
   rating: z.int().min(1).max(5),
   recommend: z.enum(FEEDBACK_RECOMMEND),
   note: z.preprocess(blankIsAbsent, z.string().trim().max(2000).optional()),
-  /** Any typed phone → E.164; the page sends the prefilled number back. */
+  /** Any typed phone → E.164; blank keeps the stored number, which the page never receives. */
   contactPhone: z.preprocess(blankIsAbsent, phoneE164.optional()),
 });
 export type FeedbackSubmit = z.output<typeof feedbackSubmitSchema>;

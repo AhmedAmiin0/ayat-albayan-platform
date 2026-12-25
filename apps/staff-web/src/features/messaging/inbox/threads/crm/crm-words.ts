@@ -1,12 +1,12 @@
 import { conversationStatusSchema } from '@ab/catalog';
-import { crmAssignedText, crmWriteErrorText, oldestMinutes } from '@ab/client-core';
+import { crmHolderText, crmWriteErrorText, oldestMinutes, type CrmHolder } from '@ab/client-core';
 import type { CrmInboxPerson, CrmInboxTeam } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { z } from 'zod';
 
-/** Who owns the chat: me, a named colleague, or nobody. */
-export const assignedText = (assignee: CrmInboxPerson | null, me: string | null): string =>
-  crmAssignedText(t.crm.inbox, assignee, me);
+/** Who has the chat: me, a colleague (named, or not to a teacher), or nobody. */
+export const holderText = (chat: CrmHolder, me: string | null): string =>
+  crmHolderText(t.crm.inbox, chat, me);
 
 /** A refused write in words; a lost claim names who won it (read again after the 409). */
 export const writeErrorText = (error: unknown, winner: CrmInboxPerson | null): string =>

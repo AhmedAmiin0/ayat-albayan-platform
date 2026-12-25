@@ -56,10 +56,9 @@ describe('PushService: family kinds and readers', () => {
     expect(rows).toEqual(['g1', 'kid', 'adult', 't1']);
   });
 
-  it('money news: the guardian and the adult student, never the child', async () => {
+  it('money news: the guardian and the adult student, never the child or a teacher', async () => {
     const { rows } = await told('payment_received');
-    expect(rows).toEqual(expect.arrayContaining(['g1', 'adult', 't1']));
-    expect(rows).not.toContain('kid');
+    expect(rows).toEqual(['g1', 'adult']);
   });
 
   it('a student login with no students row reads as a child (fail closed)', async () => {

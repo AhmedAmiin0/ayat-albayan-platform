@@ -28,17 +28,39 @@ describe('feedback mapper', () => {
     expect(Object.keys(v)).not.toContain('teacher');
   });
 
-  it('the public form view is the teacher, the kind and the prefilled phone only', () => {
+  it('a number the family typed into the note is masked for the teacher, whole for the admin', () => {
+    const row = listRow({ note: 'ممتازة، رقمي 0100 000 0123' });
+    expect(toTeacherRowView(row, people).note).toBe('ممتازة، رقمي •••');
+    expect(toRowView(row, people).note).toBe('ممتازة، رقمي 0100 000 0123');
+    expect(toTeacherRowView(listRow({ note: null }), people).note).toBeNull();
+  });
+
+  it('a meeting link in the note stays whole, a phone link loses its number', () => {
+    const note = 'نكمل على https://zoom.us/j/81234567890?pwd=abc';
+    expect(toTeacherRowView(listRow({ note }), people).note).toBe(note);
+    const chat = listRow({ note: 'https://wa.me/201000000123' });
+    expect(toTeacherRowView(chat, people).note).toBe('https://wa.me/•••');
+  });
+
+  it('the public form view never carries the number, only its last two digits', () => {
     expect(toFormView(publicContext())).toEqual({
       teacherName: 'أبرار',
       kind: 'subscription',
-      contactPhone: GUARDIAN_PHONE,
+      contactPhone: '',
+      contactPhoneMasked: '••••67',
       alreadySubmitted: false,
     });
     expect(toFormView(publicContext({ submitted_at: NOW.toISOString(), contact_phone: '+20100000000' }))).toMatchObject({
-      contactPhone: '+20100000000',
+      contactPhone: '',
+      contactPhoneMasked: '••••00',
       alreadySubmitted: true,
     });
+  });
+
+  it('no stored number: nothing is said about one', () => {
+    const view = toFormView({ ...publicContext(), guardianPhone: '' });
+    expect(view).not.toHaveProperty('contactPhoneMasked');
+    expect(view.contactPhone).toBe('');
   });
 
   it('an answer without a typed phone keeps the number the link went to', () => {

@@ -10,6 +10,14 @@ const target = {
   data: { lessonId: 'lesson-1', studentId: STUDENT },
   profileIds: ['t1', 't1', 'a1'],
 };
+// Synthetic values only (the repo is public).
+const PHONE = '+201000000123';
+const SLASHED = '0100/000/0123';
+const chat = (text: string) => ({
+  ...target,
+  kind: 'channel_message' as const,
+  vars: { student: 'سهيلة', name: 'أم سهيلة', text },
+});
 const profiles = [
   { id: 't1', role: 'teacher', push_tokens: ['ExponentPushToken[t]'] },
   { id: 'a1', role: 'admin', push_tokens: [] },
@@ -53,5 +61,27 @@ describe('PushService.notifyProfiles (R-NOT-01, R-NOT-03)', () => {
     await flushPushes();
     expect(writes.filter((w) => w.op === 'upsert')).toHaveLength(2);
     expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('one event, two readers: the teacher’s row has no number, the admin’s has it', async () => {
+    const { db, writes } = fakePushDb(profiles);
+    await pushService(db).notifyProfiles(chat(`رقمي ${PHONE}`));
+    expect(writes.filter((w) => w.op === 'upsert').map((w) => w.value)).toEqual([
+      expect.objectContaining({ profile_id: 't1', body: 'أم سهيلة: رقمي •••' }),
+      expect.objectContaining({ profile_id: 'a1', body: `أم سهيلة: رقمي ${PHONE}` }),
+    ]);
+  });
+
+  it('a number written with slashes is masked in what a teacher’s device shows', async () => {
+    const { db } = fakePushDb(profiles);
+    const transport = vi.fn<PushTransport>(async (m) => okTickets(m.length));
+    const { web, send } = fakeWeb();
+    await pushService(db, { transport, web }).notifyProfiles(chat(`رقمي ${SLASHED}`));
+    await flushPushes();
+    expect(transport.mock.calls[0]?.[0][0]?.body).toBe('أم سهيلة: رقمي •••');
+    expect(send.mock.calls).toEqual([
+      ['t1', expect.objectContaining({ body: 'أم سهيلة: رقمي •••' })],
+      ['a1', expect.objectContaining({ body: `أم سهيلة: رقمي ${SLASHED}` })],
+    ]);
   });
 });

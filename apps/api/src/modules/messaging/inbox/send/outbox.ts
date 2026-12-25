@@ -10,12 +10,12 @@ import { ThreadMessagesRepo } from '@/modules/messaging/inbox/threads/store';
 
 /**
  * The row as the clients see it; `replayed` = a repeated request id, nothing new was queued;
- * `sameRequest` (a correction's replay only) = that first row IS this request (round 4 of #694);
+ * `sameRequest` (a text's replay only) = that first row IS this request (round 4 of #694);
  * `echo` = what the STORED row holds (a hidden row's view shows no body: #694 follow-up, item 1).
  */
 export type Sent = { view: MessageView; replayed: boolean; sameRequest?: boolean; echo?: Echo };
 
-/** The stored row's fields a correction's retry is compared with (correction-checks.ts). */
+/** The stored row's fields a text's retry is compared with (correction-checks.ts). */
 type Echo = Pick<MessageRow, 'body' | 'corrects_id' | 'correction_text'>;
 
 const echoOf = (row: Echo): Echo => ({

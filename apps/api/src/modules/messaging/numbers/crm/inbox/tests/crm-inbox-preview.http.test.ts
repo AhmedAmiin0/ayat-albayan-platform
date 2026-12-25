@@ -1,5 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { crmInboxApp, ID, inboxOn, seesEverything, type CrmInboxApp } from './crm-inbox.fakes';
+import {
+  crmInboxApp,
+  ID,
+  inboxOn,
+  PHONE,
+  seesEverything,
+  USERS,
+  type CrmInboxApp,
+} from './crm-inbox.fakes';
 
 const ONE = `/crm/inbox/conversations/${ID}`;
 const WRITES = [
@@ -47,6 +55,24 @@ describe('«معاينة كـ»: read only', () => {
     );
     expect(t.inbox.seers).toHaveBeenCalledWith(expect.objectContaining({ asRole: 'teacher' }));
     nothingWritten();
+  });
+
+  it('as teacher: thread is a ref, no number, no owner', async () => {
+    const AT = '2026-12-18T08:00:00.000Z';
+    t.inbox.page.mockResolvedValue([
+      {
+        ...{ conversation_id: ID, phone_e164: PHONE, channel: 'whatsapp', status: 'open' },
+        ...{ assignee_id: USERS.sales.id, assigned_at: AT, snoozed_until: null },
+        ...{ last_message_at: AT, my_unread: 0 },
+      },
+    ]);
+    t.inbox.names.mockResolvedValue(new Map([[USERS.sales.id, 'سارة']]));
+    const url = '/crm/inbox/conversations?tab=students&as=teacher';
+    const res = await t.call({ method: 'GET', url });
+    expect(res.json().items[0]).toMatchObject({ assignee: null, held: true });
+    expect(res.json().items[0].thread).toMatch(/^t_/);
+    expect(res.body).not.toContain('501234567');
+    expect(res.body).not.toContain('سارة');
   });
 
   it.each(WRITES)('$method $url is 403 preview_read_only', async (w) => {
