@@ -3,11 +3,11 @@
 import type { Permission } from '@ab/catalog';
 import { SETTING_DEFAULTS } from '@ab/settings';
 import type { Type } from '@nestjs/common';
-import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { AuditService } from '@/common/audit/audit.service';
-import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
+import { bootWith } from '@/common/auth/auth.fakes';
+import { systemResolver } from '@/common/auth/auth.guard';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { featureRoot } from '@/common/infra/test-root';
 import { SettingsService } from '@/common/settings/settings.service';
@@ -33,12 +33,6 @@ export const USERS = {
 } as const;
 type Token = keyof typeof USERS;
 
-const verify = async (token: string): Promise<AuthUser> => {
-  const found = Object.entries(USERS).find(([name]) => name === token);
-  if (!found) throw new Error('bad token');
-  return found[1];
-};
-
 const PROVIDERS: readonly (readonly [Type, keyof StaffMocks])[] = [
   [StaffPeopleRepo, 'people'],
   [StaffKindsRepo, 'kinds'],
@@ -63,18 +57,10 @@ export async function staffApp() {
   const m = staffMocks();
   const keys = new Map<string, readonly Permission[]>();
   const resolve = async (u: AuthUser) => keys.get(u.id) ?? systemResolver(u);
-  let builder = Test.createTestingModule({ imports: [featureRoot(StaffRecordsModule)] })
-    .overrideProvider(PERMISSION_RESOLVER)
-    .useValue(resolve)
-    .overrideProvider(TOKEN_VERIFIER)
-    .useValue(verify);
+  let builder = Test.createTestingModule({ imports: [featureRoot(StaffRecordsModule)] });
   for (const [token, name] of PROVIDERS)
     builder = builder.overrideProvider(token).useValue(m[name]);
-  const app = (await builder.compile()).createNestApplication<NestFastifyApplication>(
-    new FastifyAdapter(),
-  );
-  await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  const app = await bootWith(builder, USERS, resolve);
   const call = async ({ token = 'admin', body, ...route }: CallInput) => {
     const headers = { authorization: `Bearer ${token}` };
     const res = await app.inject({ ...route, headers, ...(body ? { payload: body } : {}) });
