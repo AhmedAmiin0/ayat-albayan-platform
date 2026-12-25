@@ -1,4 +1,4 @@
-import { teacherFieldHint, teacherWithTag } from '@ab/client-core';
+import { nobodyPicked, teacherFieldHint, teacherWithTag } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { useState } from 'react';
 import type { SalesTeacherPillsProps } from './SalesTeacherPills.types';
@@ -11,7 +11,8 @@ export function useSalesTeacherPills({ teachers = [], teacherId }: SalesTeacherP
   const words = t.genderRule;
   const shown = teachers.filter((x) => x.id === teacherId || x.name.includes(q.trim()));
   // «none» only while nothing is set: leaving it never removes a teacher (no teacherId is sent).
-  const none = teacherId === '' ? [{ value: '', label: t.salesMoney.teacherNone }] : [];
+  const nobody = nobodyPicked(teachers, { words, none: t.salesMoney.teacherNone });
+  const none = teacherId === '' ? [{ value: '', label: nobody }] : [];
   const pills = shown.map((card) => ({
     value: card.id,
     label: teacherWithTag({ name: card.name, card, words }),

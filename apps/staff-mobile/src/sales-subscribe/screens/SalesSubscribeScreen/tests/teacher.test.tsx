@@ -63,7 +63,8 @@ test('a girl whose trial was with a man: he is shown as hers, never chosen befor
   await renderWithQuery(<SalesSubscribeScreen />, createTestQueryClient({ meFromApi: true }));
   const hers = `أبرار · ${t.genderRule.hers}`;
   expect(await screen.findByRole('radio', { name: hers, checked: false })).toBeTruthy();
-  expect(screen.getByRole('radio', { name: m.teacherNone, checked: true })).toBeTruthy();
+  expect(screen.getByRole('radio', { name: t.genderRule.hersStays, checked: true })).toBeTruthy();
+  expect(screen.queryByRole('radio', { name: m.teacherNone })).toBeNull();
   const rule = `${t.genderRule.listNote} ${t.genderRule.hersNote}`;
   expect(screen.getByText(rule)).toBeTruthy();
   const asked = mockApi.reads().filter(({ path }) => isTeachers(path));

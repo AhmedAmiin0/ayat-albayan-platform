@@ -24,14 +24,16 @@ export function useKnownTeacher(
   const students = teacherId === undefined ? [] : [{ id: student.id }];
   const teachers = useBookingTeachers({ program: student.program, gender: null, students });
   const known = teacherId !== undefined;
+  // An old list stays after a failed refetch: it says nothing about the teacher any more.
+  const isRead = known && !teachers.isError && teachers.data !== undefined;
   const found = teachers.data?.find((o) => o.id === teacherId);
-  const bookable = known && found?.has_availability === true;
+  const bookable = isRead && found?.has_availability === true;
   return {
     name: found ? teacherName(found, locale) : '',
     bookable,
     pending: known && teachers.isPending,
     failed: known && teachers.isError,
-    unavailable: known && teachers.data !== undefined && !bookable,
+    unavailable: isRead && !bookable,
     refetch: teachers.refetch,
   };
 }
