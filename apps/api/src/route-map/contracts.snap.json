@@ -840,6 +840,37 @@
   },
   "response": "empty"
  },
+ "DELETE /crm/answers/knowledge/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "version"
+   ]
+  },
+  "response": "empty"
+ },
  "DELETE /crm/contact-views/:id": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2105,7 +2136,8 @@
       "GIPHY_API_KEY",
       "STRIPE_API_KEY",
       "STRIPE_WEBHOOK_SECRET",
-      "MINIO_SECRET_KEY"
+      "MINIO_SECRET_KEY",
+      "ANSWERS_API_KEY"
      ]
     }
    },
@@ -2176,7 +2208,8 @@
        "GIPHY_API_KEY",
        "STRIPE_API_KEY",
        "STRIPE_WEBHOOK_SECRET",
-       "MINIO_SECRET_KEY"
+       "MINIO_SECRET_KEY",
+       "ANSWERS_API_KEY"
       ]
      },
      "group": {
@@ -2194,6 +2227,7 @@
        "web_push",
        "fx",
        "google",
+       "answers",
        "giphy",
        "storage",
        "stripe"
@@ -9537,7 +9571,8 @@
            "google_sync",
            "notifications",
            "teacher_chat",
-           "crm_sections"
+           "crm_sections",
+           "crm_answers"
           ]
          },
          {
@@ -9640,6 +9675,191 @@
    },
    "required": [
     "meta"
+   ]
+  }
+ },
+ "GET /crm/answers/knowledge": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "title": {
+        "type": "string"
+       },
+       "body": {
+        "type": "string"
+       },
+       "active": {
+        "type": "boolean"
+       },
+       "position": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "version": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+       },
+       "updated_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       }
+      },
+      "required": [
+       "id",
+       "title",
+       "body",
+       "active",
+       "position",
+       "version",
+       "updated_at"
+      ]
+     }
+    }
+   },
+   "required": [
+    "items"
+   ]
+  }
+ },
+ "GET /crm/answers/settings": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "off",
+      "draft",
+      "auto"
+     ]
+    },
+    "max_per_chat": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "when": {
+     "type": "string",
+     "enum": [
+      "outside_hours",
+      "always"
+     ]
+    },
+    "families": {
+     "type": "boolean"
+    },
+    "provider": {
+     "type": "string",
+     "enum": [
+      "claude"
+     ]
+    },
+    "tone": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "model": {
+     "type": "string",
+     "maxLength": 100
+    },
+    "key": {
+     "type": "string",
+     "enum": [
+      "saved",
+      "missing"
+     ]
+    }
+   },
+   "required": [
+    "mode",
+    "max_per_chat",
+    "when",
+    "families",
+    "provider",
+    "tone",
+    "model",
+    "key"
+   ]
+  }
+ },
+ "GET /crm/answers/use": {
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "month": {
+     "type": "string",
+     "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    }
+   }
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "month": {
+     "type": "string"
+    },
+    "drafts": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "sent": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "changed": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "refused": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "handed_over": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "tokens_in": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "tokens_out": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "month",
+    "drafts",
+    "sent",
+    "changed",
+    "refused",
+    "handed_over",
+    "tokens_in",
+    "tokens_out"
    ]
   }
  },
@@ -38167,6 +38387,45 @@
     },
     "crm_api_enabled": {
      "type": "boolean"
+    },
+    "crm_answers_mode": {
+     "type": "string",
+     "enum": [
+      "off",
+      "draft",
+      "auto"
+     ]
+    },
+    "crm_answers_max_per_chat": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "crm_answers_when": {
+     "type": "string",
+     "enum": [
+      "outside_hours",
+      "always"
+     ]
+    },
+    "crm_answers_families": {
+     "type": "boolean"
+    },
+    "crm_answers_provider": {
+     "type": "string",
+     "enum": [
+      "claude"
+     ]
+    },
+    "crm_answers_tone": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 1000
+    },
+    "crm_answers_model": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 100
     }
    },
    "required": [
@@ -38269,7 +38528,14 @@
     "crm_dashboard_enabled",
     "crm_instagram_enabled",
     "crm_messenger_enabled",
-    "crm_api_enabled"
+    "crm_api_enabled",
+    "crm_answers_mode",
+    "crm_answers_max_per_chat",
+    "crm_answers_when",
+    "crm_answers_families",
+    "crm_answers_provider",
+    "crm_answers_tone",
+    "crm_answers_model"
    ]
   }
  },
@@ -38337,7 +38603,8 @@
        "GIPHY_API_KEY",
        "STRIPE_API_KEY",
        "STRIPE_WEBHOOK_SECRET",
-       "MINIO_SECRET_KEY"
+       "MINIO_SECRET_KEY",
+       "ANSWERS_API_KEY"
       ]
      },
      "group": {
@@ -38355,6 +38622,7 @@
        "web_push",
        "fx",
        "google",
+       "answers",
        "giphy",
        "storage",
        "stripe"
@@ -55859,7 +56127,8 @@
           "google_sync",
           "notifications",
           "teacher_chat",
-          "crm_sections"
+          "crm_sections",
+          "crm_answers"
          ]
         },
         {
@@ -55911,6 +56180,132 @@
    },
    "required": [
     "entry"
+   ]
+  }
+ },
+ "PATCH /crm/answers/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string",
+     "enum": [
+      "sent",
+      "changed",
+      "refused"
+     ]
+    }
+   },
+   "required": [
+    "state"
+   ]
+  },
+  "response": "empty"
+ },
+ "PATCH /crm/answers/knowledge/:id": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "body": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 8000
+    },
+    "active": {
+     "type": "boolean"
+    },
+    "position": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    }
+   },
+   "required": [
+    "version"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "title": {
+     "type": "string"
+    },
+    "body": {
+     "type": "string"
+    },
+    "active": {
+     "type": "boolean"
+    },
+    "position": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "body",
+    "active",
+    "position",
+    "version",
+    "updated_at"
    ]
   }
  },
@@ -63285,6 +63680,45 @@
     "crm_api_enabled": {
      "type": "boolean"
     },
+    "crm_answers_mode": {
+     "type": "string",
+     "enum": [
+      "off",
+      "draft",
+      "auto"
+     ]
+    },
+    "crm_answers_max_per_chat": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "crm_answers_when": {
+     "type": "string",
+     "enum": [
+      "outside_hours",
+      "always"
+     ]
+    },
+    "crm_answers_families": {
+     "type": "boolean"
+    },
+    "crm_answers_provider": {
+     "type": "string",
+     "enum": [
+      "claude"
+     ]
+    },
+    "crm_answers_tone": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 1000
+    },
+    "crm_answers_model": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 100
+    },
     "saved": {
      "type": "array",
      "items": {
@@ -63389,7 +63823,14 @@
        "crm_dashboard_enabled",
        "crm_instagram_enabled",
        "crm_messenger_enabled",
-       "crm_api_enabled"
+       "crm_api_enabled",
+       "crm_answers_mode",
+       "crm_answers_max_per_chat",
+       "crm_answers_when",
+       "crm_answers_families",
+       "crm_answers_provider",
+       "crm_answers_tone",
+       "crm_answers_model"
       ]
      }
     },
@@ -63503,7 +63944,14 @@
        "crm_dashboard_enabled",
        "crm_instagram_enabled",
        "crm_messenger_enabled",
-       "crm_api_enabled"
+       "crm_api_enabled",
+       "crm_answers_mode",
+       "crm_answers_max_per_chat",
+       "crm_answers_when",
+       "crm_answers_families",
+       "crm_answers_provider",
+       "crm_answers_tone",
+       "crm_answers_model"
       ]
      }
     }
@@ -63609,6 +64057,13 @@
     "crm_instagram_enabled",
     "crm_messenger_enabled",
     "crm_api_enabled",
+    "crm_answers_mode",
+    "crm_answers_max_per_chat",
+    "crm_answers_when",
+    "crm_answers_families",
+    "crm_answers_provider",
+    "crm_answers_tone",
+    "crm_answers_model",
     "saved",
     "moved",
     "invalid"
@@ -74796,6 +75251,274 @@
     "name",
     "count",
     "auto_rule"
+   ]
+  }
+ },
+ "POST /crm/answers/draft": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "conversation_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "request_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "conversation_id",
+    "request_id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "type": "string",
+       "const": "draft"
+      },
+      "id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "text": {
+       "type": "string"
+      },
+      "sources": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ]
+       }
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "text",
+      "sources"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "type": "string",
+       "const": "hand_over"
+      },
+      "id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "reason": {
+       "type": "string",
+       "enum": [
+        "asks_for_person",
+        "payment",
+        "cancel",
+        "complaint",
+        "child_welfare",
+        "no_knowledge",
+        "provider_declined",
+        "unchecked_claim"
+       ]
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "reason"
+     ]
+    }
+   ]
+  }
+ },
+ "POST /crm/answers/knowledge": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "body": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 8000
+    },
+    "active": {
+     "default": true,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "title",
+    "body"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "title": {
+     "type": "string"
+    },
+    "body": {
+     "type": "string"
+    },
+    "active": {
+     "type": "boolean"
+    },
+    "position": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "version": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "body",
+    "active",
+    "position",
+    "version",
+    "updated_at"
+   ]
+  }
+ },
+ "POST /crm/answers/try": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "question": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 1000
+    }
+   },
+   "required": [
+    "question"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "type": "string",
+       "const": "draft"
+      },
+      "id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "text": {
+       "type": "string"
+      },
+      "sources": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "title"
+        ]
+       }
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "text",
+      "sources"
+     ]
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "type": "string",
+       "const": "hand_over"
+      },
+      "id": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "reason": {
+       "type": "string",
+       "enum": [
+        "asks_for_person",
+        "payment",
+        "cancel",
+        "complaint",
+        "child_welfare",
+        "no_knowledge",
+        "provider_declined",
+        "unchecked_claim"
+       ]
+      }
+     },
+     "required": [
+      "kind",
+      "id",
+      "reason"
+     ]
+    }
    ]
   }
  },
@@ -125039,7 +125762,8 @@
           "google_sync",
           "notifications",
           "teacher_chat",
-          "crm_sections"
+          "crm_sections",
+          "crm_answers"
          ]
         },
         {
@@ -125091,6 +125815,120 @@
    },
    "required": [
     "entry"
+   ]
+  }
+ },
+ "PUT /crm/answers/settings": {
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "off",
+      "draft",
+      "auto"
+     ]
+    },
+    "max_per_chat": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "when": {
+     "type": "string",
+     "enum": [
+      "outside_hours",
+      "always"
+     ]
+    },
+    "families": {
+     "type": "boolean"
+    },
+    "provider": {
+     "type": "string",
+     "enum": [
+      "claude"
+     ]
+    },
+    "tone": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "model": {
+     "type": "string",
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "mode",
+    "max_per_chat",
+    "when",
+    "families",
+    "provider",
+    "tone",
+    "model"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "off",
+      "draft",
+      "auto"
+     ]
+    },
+    "max_per_chat": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "when": {
+     "type": "string",
+     "enum": [
+      "outside_hours",
+      "always"
+     ]
+    },
+    "families": {
+     "type": "boolean"
+    },
+    "provider": {
+     "type": "string",
+     "enum": [
+      "claude"
+     ]
+    },
+    "tone": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "model": {
+     "type": "string",
+     "maxLength": 100
+    },
+    "key": {
+     "type": "string",
+     "enum": [
+      "saved",
+      "missing"
+     ]
+    }
+   },
+   "required": [
+    "mode",
+    "max_per_chat",
+    "when",
+    "families",
+    "provider",
+    "tone",
+    "model",
+    "key"
    ]
   }
  },
@@ -126441,6 +127279,45 @@
     },
     "crm_api_enabled": {
      "type": "boolean"
+    },
+    "crm_answers_mode": {
+     "type": "string",
+     "enum": [
+      "off",
+      "draft",
+      "auto"
+     ]
+    },
+    "crm_answers_max_per_chat": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "crm_answers_when": {
+     "type": "string",
+     "enum": [
+      "outside_hours",
+      "always"
+     ]
+    },
+    "crm_answers_families": {
+     "type": "boolean"
+    },
+    "crm_answers_provider": {
+     "type": "string",
+     "enum": [
+      "claude"
+     ]
+    },
+    "crm_answers_tone": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 1000
+    },
+    "crm_answers_model": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 100
     }
    },
    "required": [
@@ -126543,7 +127420,14 @@
     "crm_dashboard_enabled",
     "crm_instagram_enabled",
     "crm_messenger_enabled",
-    "crm_api_enabled"
+    "crm_api_enabled",
+    "crm_answers_mode",
+    "crm_answers_max_per_chat",
+    "crm_answers_when",
+    "crm_answers_families",
+    "crm_answers_provider",
+    "crm_answers_tone",
+    "crm_answers_model"
    ]
   }
  },
@@ -127021,6 +127905,45 @@
     },
     "crm_api_enabled": {
      "type": "boolean"
+    },
+    "crm_answers_mode": {
+     "type": "string",
+     "enum": [
+      "off",
+      "draft",
+      "auto"
+     ]
+    },
+    "crm_answers_max_per_chat": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "crm_answers_when": {
+     "type": "string",
+     "enum": [
+      "outside_hours",
+      "always"
+     ]
+    },
+    "crm_answers_families": {
+     "type": "boolean"
+    },
+    "crm_answers_provider": {
+     "type": "string",
+     "enum": [
+      "claude"
+     ]
+    },
+    "crm_answers_tone": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 1000
+    },
+    "crm_answers_model": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 100
     }
    },
    "required": [
@@ -127123,7 +128046,14 @@
     "crm_dashboard_enabled",
     "crm_instagram_enabled",
     "crm_messenger_enabled",
-    "crm_api_enabled"
+    "crm_api_enabled",
+    "crm_answers_mode",
+    "crm_answers_max_per_chat",
+    "crm_answers_when",
+    "crm_answers_families",
+    "crm_answers_provider",
+    "crm_answers_tone",
+    "crm_answers_model"
    ]
   }
  },
@@ -127602,6 +128532,45 @@
     },
     "crm_api_enabled": {
      "type": "boolean"
+    },
+    "crm_answers_mode": {
+     "type": "string",
+     "enum": [
+      "off",
+      "draft",
+      "auto"
+     ]
+    },
+    "crm_answers_max_per_chat": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "crm_answers_when": {
+     "type": "string",
+     "enum": [
+      "outside_hours",
+      "always"
+     ]
+    },
+    "crm_answers_families": {
+     "type": "boolean"
+    },
+    "crm_answers_provider": {
+     "type": "string",
+     "enum": [
+      "claude"
+     ]
+    },
+    "crm_answers_tone": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 1000
+    },
+    "crm_answers_model": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 100
     }
    },
    "required": [
@@ -127704,7 +128673,14 @@
     "crm_dashboard_enabled",
     "crm_instagram_enabled",
     "crm_messenger_enabled",
-    "crm_api_enabled"
+    "crm_api_enabled",
+    "crm_answers_mode",
+    "crm_answers_max_per_chat",
+    "crm_answers_when",
+    "crm_answers_families",
+    "crm_answers_provider",
+    "crm_answers_tone",
+    "crm_answers_model"
    ]
   }
  },
@@ -135254,7 +136230,8 @@
        "GIPHY_API_KEY",
        "STRIPE_API_KEY",
        "STRIPE_WEBHOOK_SECRET",
-       "MINIO_SECRET_KEY"
+       "MINIO_SECRET_KEY",
+       "ANSWERS_API_KEY"
       ]
      },
      "group": {
@@ -135272,6 +136249,7 @@
        "web_push",
        "fx",
        "google",
+       "answers",
        "giphy",
        "storage",
        "stripe"
@@ -135349,7 +136327,8 @@
       "GIPHY_API_KEY",
       "STRIPE_API_KEY",
       "STRIPE_WEBHOOK_SECRET",
-      "MINIO_SECRET_KEY"
+      "MINIO_SECRET_KEY",
+      "ANSWERS_API_KEY"
      ]
     }
    },
@@ -135434,7 +136413,8 @@
        "GIPHY_API_KEY",
        "STRIPE_API_KEY",
        "STRIPE_WEBHOOK_SECRET",
-       "MINIO_SECRET_KEY"
+       "MINIO_SECRET_KEY",
+       "ANSWERS_API_KEY"
       ]
      },
      "group": {
@@ -135452,6 +136432,7 @@
        "web_push",
        "fx",
        "google",
+       "answers",
        "giphy",
        "storage",
        "stripe"

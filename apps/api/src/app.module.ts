@@ -68,7 +68,7 @@ import { TeachersModule } from './modules/people/teachers/teachers.module';
 import { UsersModule } from './modules/people/users/users.module';
 import { TranslationsModule } from './modules/platform/translations/translations.module';
 import { WebhookModule } from './modules/messaging/webhook/webhook.module';
-import { CrmContactsModule, CrmInboxModule, OwnNumbersModule } from './modules/messaging/numbers';
+import { CrmAnswersModule, CrmContactsModule, CrmInboxModule, OwnNumbersModule } from './modules/messaging/numbers';
 import { WhatsappModule } from './modules/messaging/whatsapp/whatsapp.module';
 import { ScriptRelayModule } from './modules/messaging/whatsapp';
 @Module({
@@ -133,7 +133,7 @@ import { ScriptRelayModule } from './modules/messaging/whatsapp';
     WhatsappModule,
     OwnNumbersModule,
     NotificationRulesModule,
-    ...[InboxModule, CrmInboxModule, CrmContactsModule],
+    ...[InboxModule, CrmInboxModule, CrmContactsModule, CrmAnswersModule],
     SavedRepliesModule,
     FeedbackModule,
     LessonRatingModule,
