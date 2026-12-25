@@ -75,6 +75,26 @@ describe('the room overlay’s own «ادخل مرة أخرى»', () => {
     renderPortal(<RoomOverlay join={FIRST} onRejoin={onRejoin} />);
     act(() => props().onRejoin?.());
     expect(onRejoin).toHaveBeenCalled();
+    expect(props().onMoved).toBeUndefined();
     expect(apiSend).not.toHaveBeenCalled();
+  });
+});
+
+describe('a room overlay whose room moved to another engine', () => {
+  it('joins again by itself with the page’s own call, leaving the card alone', async () => {
+    const [onRejoin, joinAgain] = [vi.fn(), vi.fn()];
+    joinAgain.mockResolvedValue({ ...FIRST, token: 't2' });
+    renderPortal(<RoomOverlay join={FIRST} onRejoin={onRejoin} joinAgain={joinAgain} />);
+    act(() => props().onMoved?.());
+    expect(await screen.findByText('t2')).toBeTruthy();
+    expect(joinAgain).toHaveBeenCalledOnce();
+    expect(onRejoin).not.toHaveBeenCalled();
+  });
+
+  it('joins the lesson again where the overlay knows it', async () => {
+    apiSend.mockResolvedValue({ ...FIRST, token: 't2' });
+    renderPortal(<RoomOverlay join={FIRST} onRejoin={() => undefined} about={about} />);
+    act(() => props().onMoved?.());
+    expect(await screen.findByText('t2')).toBeTruthy();
   });
 });

@@ -1,5 +1,6 @@
 import type { RoomJoinResult } from '@ab/schedule';
 import { closingOf, endedRoomOf } from '@ab/web-kit/classroom/closing/closing-kinds';
+import { MovedRoom } from '@ab/web-kit/classroom/closing/MovedRoom';
 import { RoomClosing, type RejoinState } from '@ab/web-kit/classroom/closing/RoomClosing';
 import { DeviceCheck } from '@ab/web-kit/classroom/entry/DeviceCheck';
 import { useRoomEntry } from '@ab/web-kit/classroom/entry/use-room-entry';
@@ -23,9 +24,11 @@ import { useForgetEndedMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use
 export interface ClassroomRoomProps {
   join: RoomJoinResult;
   /** Test seam: a fake client instead of livekit-client. */
-  make?: () => RoomClient;
+  make?: (join: RoomJoinResult) => RoomClient;
   /** After leaving, the parent asks for a fresh token to rejoin. */
   onRejoin?: () => void;
+  /** The room moved to another engine: the page joins again by itself; `onRejoin` by default. */
+  onMoved?: (() => void) | undefined;
   /** Staff (default) or the family portal: the family's extras (room-variant.ts). */
   variant?: RoomVariant;
   /** The lesson as the page knows it: the top line, the waiting note, who is inside. */
@@ -51,17 +54,25 @@ interface CallProps extends ClassroomRoomProps {
   media: MediaChoice | undefined;
 }
 
+type Rejoin = NonNullable<ClassroomRoomProps['rejoin']>;
+
+/** A page that asked for no new join yet. */
+const NOT_ASKED: Rejoin = { busy: false, note: null, endedForAll: false };
+
+const wasRefused = ({ endedForAll, note }: Rejoin): boolean => endedForAll || note !== null;
+
 const reloadPage = () => window.location.reload();
 
 /** Connected (or connecting) with the chosen devices, until a closing screen takes over. */
-function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoin }: CallProps) {
+function Call({ join, make = openRoomEngine, kit, media, ...page }: CallProps) {
+  const { onRejoin, onMoved, onBack, rejoin = NOT_ASKED } = page;
   const room = useRoom(join, make, media);
   const { status } = room.snap;
   useForgetEndedMushaf({ status, room: join.room, options: kit.mushaf, books: kit.books });
-  const endedForAll = rejoin?.endedForAll ?? false;
+  const { endedForAll, reopenUntil } = rejoin;
   const kind = closingOf({ status, failure: room.failure, endedForAll });
   if (kind === null) return <LiveRoom room={room} join={join} kit={kit} />;
-  return (
+  const closing = (
     <RoomClosing
       kind={kind}
       variant={kit.variant}
@@ -70,8 +81,14 @@ function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoi
       onRejoin={room.reload ? reloadPage : onRejoin}
       onBack={onBack}
       rejoin={rejoin}
-      ended={endedRoomOf(join.room, rejoin?.reopenUntil)}
+      ended={endedRoomOf(join.room, reopenUntil)}
     />
+  );
+  if (status !== 'moved') return closing;
+  return (
+    <MovedRoom follow={onMoved ?? onRejoin} refused={wasRefused(rejoin)}>
+      {closing}
+    </MovedRoom>
   );
 }
 
