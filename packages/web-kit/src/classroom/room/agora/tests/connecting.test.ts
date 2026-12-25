@@ -26,6 +26,9 @@ describe('entering an Agora room', () => {
       (step) => step.mock.invocationCallOrder[0] ?? 0,
     );
     expect(twoSizes).toBeLessThan(join ?? 0);
+    expect(client.setLowStreamParameter).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ width: 320, height: 240 }),
+    );
     expect(client.enableAudioVolumeIndicator).toHaveBeenCalledOnce();
     expect(room.snapshot()).toMatchObject({ status: 'connected', micOn: true, camOn: true });
     expect(seen).not.toContain('connected:false');

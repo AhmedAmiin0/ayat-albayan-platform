@@ -20,6 +20,7 @@ export const sdkModule = {
   createScreenVideoTrack: making('screen'),
   createCustomVideoTrack: vi.fn(boardTrack),
   RemoteStreamFallbackType: { LOW_STREAM: 1 },
+  RemoteStreamType: { HIGH_STREAM: 0, LOW_STREAM: 1 },
   setLogLevel: vi.fn(),
   disableLogUpload: vi.fn(),
   setParameter: vi.fn(),

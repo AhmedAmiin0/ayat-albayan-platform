@@ -51,6 +51,12 @@ export interface RemoteOptions {
   changed: () => void;
 }
 
+export interface PictureOptions {
+  client: IAgoraRTCClient;
+  /** Whether this uid is a person's own client: any other picture is a shared screen. */
+  isCamera: (uid: number) => boolean;
+}
+
 /** The room's sound against the browser's autoplay rule. */
 export interface Sound {
   isAllowed: () => boolean;

@@ -23,6 +23,8 @@ export class FakeRtc extends FakeEmitter {
   publish = vi.fn((_track: FakeTrack) => Promise.resolve());
   unpublish = vi.fn((_track: FakeTrack) => Promise.resolve());
   enableDualStream = vi.fn(() => Promise.resolve());
+  setLowStreamParameter = vi.fn();
+  setRemoteVideoStreamType = vi.fn((_uid: number, _type: number) => Promise.resolve());
   setStreamFallbackOption = vi.fn((_uid: number, _type: number) => Promise.resolve());
   enableAudioVolumeIndicator = vi.fn();
   renewToken = vi.fn((_token: string) => Promise.resolve());

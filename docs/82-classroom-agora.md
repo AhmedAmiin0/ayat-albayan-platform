@@ -21,7 +21,8 @@ engine an admin may choose. This page is the contract between the API and the we
   (`room_servers.agora_app_id`: another project is another channel). No answer from Agora moves
   nothing.
 - Agora's free plan is 10,000 standard minutes a month and HD video counts four to one: about 41
-  hours of one person with cameras on. Past it Agora suspends the service, so the limit is ours.
+  hours of one person with cameras on, fewer when screens are shared (§7). Past it Agora suspends the
+  service, so the limit is ours.
 - **Phones cannot run Agora yet** (its SDK is native and needs a store build). A client that cannot
   run Agora and joins a room that is on it moves the room to LiveKit: the room's server changes, the
   Agora channel is closed for the life of its tokens, and the people inside rejoin by themselves.
@@ -75,7 +76,7 @@ without times is open until it ends.
 | Feature | LiveKit | Agora |
 |---|---|---|
 | Name and role of each person | in the signed token | `people`, by the uid Agora vouches for |
-| Mic, camera, chosen devices, speaking | SDK | SDK (camera 480p, dual stream, low-stream fallback) |
+| Mic, camera, chosen devices, speaking | SDK | SDK: camera 640 × 480, and a small picture of 320 × 240 from the fourth camera on (the third beside a shared screen) or on a weak network |
 | Screen share, board as video | second track | a second client on `screen_uid`; only `screen` gives its token |
 | Allow / stop someone's screen | UpdateParticipant | `share_allowed` on the seat; a stop gives the seat a new `screen_uid` and bans the old one for the token's life; one Agora did not take stays in `retired_screens`, and the next stop or a removal bans it |
 | Mute someone | server mute | the API checks the right, the muter's client tells the target over data; the target checks the sender's role with `canMute` |
@@ -167,5 +168,11 @@ presence. When the hours cannot be stored the webhook answers 5xx, and Agora sen
 
 The web SDK's `sendStreamMessage` works but is missing from its public types. The first test lesson
 must check the whiteboard, a removal, the end for everyone, and that the hours match Agora's page.
-Agora bills by the picture each person receives, so a shared screen (1600 × 900 at most) beside the
-cameras may cost more than the four to one of §1: compare the hours after a lesson with a share.
+
+Agora bills each person by the sum of the pixels they receive: four to one up to 921,600 (HD), nine
+to one up to 2,073,600, sixteen to one up to 3,686,400. Cameras alone stay in HD: three large ones or
+twelve small ones. A shared screen (1600 × 900 at most) is nine to one for whoever sees it, with two
+large or eight small cameras beside it, and sixteen to one with more. Our hours count the screen as
+one more person at four to one, which is too little: with a screen shared all along the free plan
+ends at about 35 of our hours in lessons of two, and 26 in lessons of four. Compare the hours after
+a lesson with a share, and lower the limit of §1 where sharing is common.

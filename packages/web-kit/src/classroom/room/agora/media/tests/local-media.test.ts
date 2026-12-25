@@ -34,7 +34,7 @@ describe('my microphone and camera on Agora', () => {
       microphoneId: 'mic-2',
     });
     expect(openCamera).toHaveBeenCalledExactlyOnceWith({
-      encoderConfig: '480p_8',
+      encoderConfig: '480p_1',
       cameraId: 'cam-3',
     });
     expect(published()).toEqual(['mic', 'camera']);

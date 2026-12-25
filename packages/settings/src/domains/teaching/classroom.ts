@@ -62,7 +62,10 @@ export const CLASSROOM_SETTINGS = {
     type: 'int', default: 82, min: 0, max: 10_000,
     labelKey: 'settings.classroomCloudHours', hintKey: 'settings.hints.classroomCloudHours',
   },
-  /** agora only: participant hours per UTC month; with cameras its free plan ends at 41. */
+  /**
+   * agora only: participant hours per UTC month; with cameras its free plan ends at 41, and
+   * sooner when screens are shared (docs/82 §7).
+   */
   classroom_agora_hours: {
     module: 'classroom', group: 'classroom',
     type: 'int', default: 40, min: 0, max: 10_000,

@@ -10,11 +10,15 @@ async function toldOrThrow(life: Life, error: unknown): Promise<void> {
   throw refused(agoraCodeOf(error) || 'JoinFailed', error);
 }
 
+/** A quarter of the camera's own picture, for rooms of five or more and for a weak network. */
+const SMALL_PICTURE = { width: 320, height: 240, framerate: 15, bitrate: 140 };
+
 /** Enters the channel; a room that moved or ended meanwhile is a status, not an error. */
 async function enter({ client, life }: Call, { seat, token }: JoinOptions): Promise<void> {
   const { app_id, uid } = seat.agora;
   try {
     // Set before joining; a browser that cannot send two sizes sends one.
+    client.setLowStreamParameter(SMALL_PICTURE);
     await client.enableDualStream().catch(() => undefined);
     if (!life.isOver()) await client.join(app_id, seat.room, token, uid);
   } catch (error) {

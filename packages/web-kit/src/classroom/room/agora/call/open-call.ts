@@ -4,6 +4,7 @@ import { createLife } from '@ab/web-kit/classroom/room/agora/life';
 import {
   createLocalMedia,
   createSound,
+  sizePictures,
   watchRemote,
   watchSpeakers,
 } from '@ab/web-kit/classroom/room/agora/media';
@@ -15,12 +16,19 @@ import type { Call, CallEvents, CallOptions } from './call.types';
 
 /** Builds a seat's call; nothing connects before `client.join`. */
 export function openCall(options: CallOptions, events: CallEvents): Call {
-  const { seat, api, changed } = options;
+  const { seat, api } = options;
   setUpSdk();
   const client = createClient(AS_HOST);
+  const isCamera = (uid: number) => directory.byUid(uid) !== undefined;
+  const fitPictures = sizePictures({ client, isCamera });
+  const changed = () => {
+    fitPictures();
+    options.changed();
+  };
   const life = createLife({ ask: api.token, changed, over: () => end() });
   const { directory, roster, share, isMine } = openPeople({
     ...options,
+    changed,
     client,
     life,
     presence: events.presence,

@@ -20,8 +20,11 @@ const microphone: DeviceKit<IMicrophoneAudioTrack> = {
   turn: (track, on) => track.setMuted(!on),
 };
 
-/** 848 × 480 at 15 frames, the tiles' shape: Agora counts a larger picture as more minutes. */
-const CAMERA_480P = '480p_8';
+/**
+ * 640 × 480 at 15 frames: three of them are exactly Agora's HD class, and three of the tiles' own
+ * shape (848 × 480) would be billed more than twice as much (docs/82 §7).
+ */
+const CAMERA_480P = '480p_1';
 
 const webcam: DeviceKit<ICameraVideoTrack> = {
   create: (cameraId) =>

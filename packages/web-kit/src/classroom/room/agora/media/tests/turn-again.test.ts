@@ -30,7 +30,7 @@ describe('turning the camera on again', () => {
     const { camera, track } = await turnedOff();
     track.setEnabled.mockRejectedValueOnce(sdkError('DEVICE_NOT_FOUND'));
     await camera.set(true);
-    expect(openCamera).toHaveBeenLastCalledWith({ encoderConfig: '480p_8' });
+    expect(openCamera).toHaveBeenLastCalledWith({ encoderConfig: '480p_1' });
     expect([track.closed, published().length, camera.isOn()]).toEqual([true, 2, true]);
   });
 
