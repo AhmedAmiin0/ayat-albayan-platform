@@ -1,10 +1,8 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
-import { freshQueryClient, renderWithQuery } from '../../../testing/query';
-import { ChannelThread } from '../ChannelThread';
-import type { ChannelMediaPort, ChannelPickedFile } from '../../media-port';
 import { channelPage } from '../../testing/channel-fixtures';
 import { mockCall } from '@ab/testing/mock-call';
+import { file, openThread as open } from './media.fixture';
 
 // Photos, PDFs and voice notes through the app's port: POST upload-url → PUT → POST message.
 const mockApi = mockCall();
@@ -19,10 +17,6 @@ const signed = {
   ...{ bucket: 'channel-media', path: 'minio:channel-media/c1/f.jpg' },
   ...{ token: 't', signed_url: 'https://files.example.org/put' },
 };
-const file = (over: Partial<ChannelPickedFile> = {}): ChannelPickedFile => ({
-  ...{ mime: 'image/jpeg', name: 'photo.jpg', size: 3, bytes: new ArrayBuffer(3) },
-  ...over,
-});
 const put = jest.fn(async () => ({ ok: true, status: 200 }));
 const realFetch = globalThis.fetch;
 afterAll(() => {
@@ -37,12 +31,6 @@ beforeEach(() => {
   put.mockClear();
   globalThis.fetch = put as never;
 });
-
-const open = (media: ChannelMediaPort) =>
-  renderWithQuery(
-    <ChannelThread refs={{ audience: 'portal', studentId: 's1' }} media={media} />,
-    freshQueryClient(),
-  );
 
 test('a photo: the signed upload, then the message that carries it', async () => {
   await open({ pickPhoto: async () => file() });
@@ -65,6 +53,8 @@ test('a photo: the signed upload, then the message that carries it', async () =>
       body: expect.objectContaining({ body: '', attachment }),
     }),
   );
+  const once = [`${BASE}/attachments/upload-url`, `${BASE}/messages`];
+  expect(mockApi.writes().map((w) => w.path)).toEqual(once);
 });
 
 test('a type the chat does not take is refused before any upload', async () => {
