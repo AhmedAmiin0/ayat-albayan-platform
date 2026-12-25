@@ -34,7 +34,7 @@ const PAYER = ['students.read', 'payments.write'];
 beforeEach(() => mockPush.mockReset());
 
 test('without students.read a receivable row is not a button', async () => {
-  await show(<ReceivableItem row={receivable()} />, ['receivables.read']);
+  await show(<ReceivableItem row={receivable()} />, ['receivables.read', 'payments.write']);
   expect(screen.queryByRole('button', { name: new RegExp(STUDENT.name) })).toBeNull();
   expect(mockPush).not.toHaveBeenCalled();
 });
@@ -52,7 +52,7 @@ test('with both rights it opens the payment form', async () => {
 });
 
 test('without students.read a package row has neither the tap nor «سجّل دفعة»', async () => {
-  await show(<SubscriptionItem sub={owing} />, ['subscriptions.read']);
+  await show(<SubscriptionItem sub={owing} />, ['subscriptions.read', 'payments.write']);
   expect(
     screen.queryByRole('button', { name: new RegExp(t.mobileMoney.recordPayment) }),
   ).toBeNull();
