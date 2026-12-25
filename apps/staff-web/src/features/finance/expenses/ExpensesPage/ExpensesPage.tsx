@@ -24,14 +24,14 @@ import type { ExpenseAction } from '@/features/finance/expenses/ExpenseActions';
 import { expenseColumns } from '@/features/finance/expenses/expense-columns';
 import { ExpenseYearTable } from '@/features/finance/expenses/ExpenseYearTable';
 import { TableBox } from '@/components/data-table/TableBox';
-import { usePermissions } from '@/features/people/auth';
+import { useExpensesPage } from './use-expenses-page';
 
 type Props = { month: string; onMonth: (month: string) => void };
 
 /** /admin/expenses (R-RPT-02, E4): a month's expenses (drafts to confirm; every column sorts/filters), or the 12-month table; CSV. */
 export function ExpensesPage({ month, onMonth }: Props) {
   const queryClient = useQueryClient();
-  const canWrite = usePermissions().can('expenses.write');
+  const { canWrite } = useExpensesPage();
   const list = useQuery(expensesQuery(month));
   const categories = useQuery(categoriesQuery);
   const [year, setYear] = useState(false);

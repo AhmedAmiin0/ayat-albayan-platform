@@ -13,17 +13,17 @@ import {
 } from '@ab/web-kit';
 import { CsvButton, downloadCsv } from '@/features/reporting/exports';
 import { currentMonth } from '@/features/finance/payouts/api';
-import { usePermissions } from '@/features/people/auth';
-import { balanceQuery, type Scope } from './api';
-import { EarningsCards } from './EarningsCards';
-import { PayButton } from './PayButton';
-import { PayDialog } from './payments/PayDialog';
-import { PaymentsHistory } from './payments/PaymentsHistory';
-import { SessionsPanel } from './SessionsPanel';
+import { balanceQuery, type Scope } from '@/features/finance/teacher-earnings/api';
+import { EarningsCards } from '@/features/finance/teacher-earnings/EarningsCards';
+import { PayButton } from '@/features/finance/teacher-earnings/PayButton';
+import { PayDialog } from '@/features/finance/teacher-earnings/payments/PayDialog';
+import { PaymentsHistory } from '@/features/finance/teacher-earnings/payments/PaymentsHistory';
+import { SessionsPanel } from '@/features/finance/teacher-earnings/SessionsPanel';
+import { useTeacherEarningsPage } from './use-teacher-earnings-page';
 
 export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
   const scope: Scope = { kind: 'admin', teacherId };
-  const canWrite = usePermissions().can('earnings.write');
+  const { canWrite } = useTeacherEarningsPage();
   const balance = useQuery(balanceQuery(scope));
   const [selected, setSelected] = useState<Map<string, TeacherEarningView>>(new Map());
   const [paying, setPaying] = useState(false);

@@ -777,12 +777,12 @@
       "count": 1
     }
   },
-  "src/features/finance/teacher-earnings/TeacherEarningsPage.test.tsx": {
+  "src/features/finance/teacher-earnings/TeacherEarningsPage/TeacherEarningsPage.test.tsx": {
     "typescript/restrict-template-expressions": {
       "count": 1
     }
   },
-  "src/features/finance/teacher-earnings/TeacherEarningsPage.tsx": {
+  "src/features/finance/teacher-earnings/TeacherEarningsPage/TeacherEarningsPage.tsx": {
     "ab/module-boundaries": {
       "count": 1
     }
@@ -797,7 +797,7 @@
       "count": 1
     }
   },
-  "src/features/finance/teacher-earnings/payments/PaymentsHistory.tsx": {
+  "src/features/finance/teacher-earnings/payments/PaymentsHistory/PaymentsHistory.tsx": {
     "complexity": {
       "count": 1
     },

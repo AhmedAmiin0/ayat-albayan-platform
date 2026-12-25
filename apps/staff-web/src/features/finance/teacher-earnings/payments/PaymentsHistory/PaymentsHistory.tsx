@@ -5,11 +5,11 @@ import { DataTable } from '@/components/data-table/DataTable';
 import { Dialog, FormAlert, Pager, t } from '@ab/web-kit';
 import { financeFileKeys } from '@/features/finance/keys';
 import { apiErrorText } from '@/features/finance/subscriptions';
-import { usePermissions } from '@/features/people/auth';
 import type { FilterSearch, SortSearch } from '@/lib/list/list-search';
 import { paymentsQuery, receiptUrl, type Scope } from '@/features/finance/teacher-earnings/api';
-import { teacherPaymentColumns } from './teacher-payment-columns';
-import { VoidPaymentDialog } from './VoidPaymentDialog';
+import { teacherPaymentColumns } from '@/features/finance/teacher-earnings/payments/teacher-payment-columns';
+import { VoidPaymentDialog } from '@/features/finance/teacher-earnings/payments/VoidPaymentDialog';
+import { usePaymentsHistory } from './use-payments-history';
 
 function Receipt({ scope, payment, onClose }: { scope: Scope; payment: TeacherPaymentView; onClose: () => void }) {
   const signed = useQuery({
@@ -42,8 +42,7 @@ export function PaymentsHistory({ scope }: { scope: Scope }) {
   const [receipt, setReceipt] = useState<TeacherPaymentView | null>(null);
   const [voiding, setVoiding] = useState<TeacherPaymentView | null>(null);
   const list = useQuery(paymentsQuery(scope, { page, sort, filters }));
-  const canWrite = usePermissions().can('earnings.write');
-  const canVoid = scope.kind === 'admin' && canWrite;
+  const { canVoid } = usePaymentsHistory(scope);
   const columns = useMemo(
     () =>
       teacherPaymentColumns({

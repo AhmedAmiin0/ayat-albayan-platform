@@ -4,7 +4,7 @@ import { bySend, mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { signedIn } from '@/test/signed-in';
-import { BALANCE, page, PAYMENT, SESSIONS } from './fixtures';
+import { BALANCE, page, PAYMENT, SESSIONS } from '@/features/finance/teacher-earnings/fixtures';
 import { TeacherEarningsPage } from './TeacherEarningsPage';
 
 vi.mock('@tanstack/react-router', async () => ({
