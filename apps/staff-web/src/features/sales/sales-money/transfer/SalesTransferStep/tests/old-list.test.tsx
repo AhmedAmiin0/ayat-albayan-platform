@@ -74,6 +74,8 @@ describe('a transfer on a list from before the last booking', () => {
     const second = openTransfer();
     expect(second.button().disabled).toBe(true);
     await second.payOf('80');
+    fireEvent.submit(second.button().form ?? document.body);
+    await settled();
     expect(server.booked()).toEqual(booked(80));
     await listed();
     expect(second.button().disabled).toBe(false);

@@ -2,13 +2,15 @@ import { t } from '@ab/web-kit';
 import { useQuery } from '@tanstack/react-query';
 import { isCurrent, whyOld } from '@/features/finance/subscriptions';
 import { salesFamilyQuery } from '@/features/sales/sales-money/api';
+import type { SalesTransferStepProps } from './SalesTransferStep.types';
 
 /**
  * The last read of the chat's family. A new transfer waits for a current one: on an old list the
  * last booking is not counted yet, and the next one could not be told from it. `known`: it was
  * sent before, and the server books its id once whatever the list says.
  */
-export function useFamilyRead(phone: string, known: boolean) {
+export function useFamilyRead(chat: SalesTransferStepProps['chat'], known: boolean) {
+  const phone = chat?.phone ?? '';
   const list = useQuery({ ...salesFamilyQuery(phone), enabled: phone !== '' });
   const waits = phone !== '' && !known && !isCurrent(list);
   return {

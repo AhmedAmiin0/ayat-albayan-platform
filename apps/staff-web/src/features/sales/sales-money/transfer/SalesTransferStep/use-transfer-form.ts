@@ -15,6 +15,8 @@ interface Entered {
   /** No amount while none is typed: the one offered follows what is still due. */
   form: Omit<TransferForm, 'amount'> & { amount: string | null };
   attachments: ReceiptChoice[];
+  /** Taken from a transfer on its way: its files are about that package alone. */
+  found?: boolean;
 }
 
 /** What is entered for a package: nothing yet, or the transfer that waits for its answer. */
@@ -23,7 +25,7 @@ function enteredFor(client: QueryClient, id: string, blank: Entered): Entered {
     .getMutationCache()
     .find<unknown, Error, MoneySend<TransferInput>>(onTheWay(transferTarget(id)))?.state
     .variables?.input;
-  return sent ? { form: sent.form, attachments: sent.attachments } : blank;
+  return sent ? { form: sent.form, attachments: sent.attachments, found: true } : blank;
 }
 
 const dueText = (sub: Package | undefined): string => (sub ? String(sub.due || sub.price) : '');
@@ -47,6 +49,8 @@ export function useTransferForm(first: Package | undefined, today: string) {
     setAttachments: (chosen: ReceiptChoice[]) =>
       setEntered((held) => ({ ...held, attachments: chosen })),
     startFor: (id: string) =>
-      setEntered((held) => enteredFor(client, id, { ...held, form: blank })),
+      setEntered(({ found, attachments: held }) =>
+        enteredFor(client, id, { form: blank, attachments: found ? [] : held }),
+      ),
   };
 }

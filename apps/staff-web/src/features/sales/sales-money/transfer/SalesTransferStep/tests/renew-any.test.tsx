@@ -31,12 +31,7 @@ async function open(mine: boolean) {
   ]);
   apiSend.mockResolvedValue(paymentView());
   renderWithClient(
-    <SalesMoneyFlow
-      start="transfer"
-      phone={PHONE}
-      students={students}
-      onClose={vi.fn()}
-    />,
+    <SalesMoneyFlow start="transfer" phone={PHONE} students={students} onClose={vi.fn()} />,
   );
   const dialog = within(screen.getByRole('dialog', { name: t.salesMoney.stepTransfer }));
   const save = dialog.getByRole<HTMLButtonElement>('button', { name: t.salesMoney.saveTransfer });

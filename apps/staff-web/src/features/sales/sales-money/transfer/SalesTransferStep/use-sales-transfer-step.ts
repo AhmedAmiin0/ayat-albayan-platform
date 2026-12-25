@@ -55,7 +55,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
   const listed = listedNow(props, picked);
   const save = useSalesPayment({ subscriptionId: picked?.id ?? '', listed, bind, onSaved });
   const { sub, saving } = save;
-  const family = useFamilyRead(chat?.phone ?? '', save.known);
+  const family = useFamilyRead(chat, save.known);
   const form = entry.formOf(sub);
   const attachments = attachmentsFor(entry.attachments, sub?.id ?? '');
 
@@ -67,7 +67,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
     e.preventDefault();
     const amount = parseAmount(form.amount) ?? 0;
     setAmountError(amount > 0 ? null : t.salesMoney.error.amount);
-    if (!sub || amount <= 0) return;
+    if (!sub || amount <= 0 || family.waits) return;
     // Offered or typed, it is what this press sends: a retry sends it again.
     entry.setForm(form);
     save.send({ sub, amount, form, attachments });
@@ -87,6 +87,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
       setForm: entry.setForm,
       today,
       amountError,
+      saving,
       attachments,
       setAttachments: entry.setAttachments,
       maxBytes,

@@ -47,11 +47,13 @@ export function TransferEntry(props: TransferEntryProps) {
         today={today}
         amountError={amountError}
       />
-      <ShortfallNote
-        amount={form.amount}
-        due={sub.due}
-        currencyLabel={currencySymbol(sub.currency)}
-      />
+      {!props.saving && (
+        <ShortfallNote
+          amount={form.amount}
+          due={sub.due}
+          currencyLabel={currencySymbol(sub.currency)}
+        />
+      )}
     </>
   );
 }
