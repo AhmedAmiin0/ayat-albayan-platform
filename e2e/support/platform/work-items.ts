@@ -46,6 +46,19 @@ export async function itemOf(tx: Tx, key: string, kind = PROBE): Promise<Item> {
   return row;
 }
 
+/** What may be handed on now, in the order it is offered. */
+export async function offered(tx: Tx, kinds = [PROBE], limit = 10): Promise<string[]> {
+  const rows = await tx<{ key: string }[]>`
+    select w.key from public.due_work(${kinds}, ${limit}) with ordinality as d(id, kind, tries, place)
+    join public.work_items w on w.id = d.id order by d.place`;
+  return rows.map((r) => r.key);
+}
+
+/** An item that was asked for earlier and committed later: open, though a newer one is there. */
+export const committedLate = (tx: Tx, key: string) =>
+  tx`update public.work_items set state = 'open', code = null, ended_at = null
+     where kind = ${PROBE} and key = ${key}`;
+
 /** The hold of a process that died has ended. */
 export const endHold = (tx: Tx, id: string) =>
   tx`update public.work_items set due_at = now() - interval '1 second' where id = ${id}`;

@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
-import { ask, endHold, finish, held, itemOf, PROBE } from '../../support/platform/work-items';
+import {
+  ask,
+  endHold,
+  finish,
+  held,
+  itemOf,
+  PROBE,
+  SECOND,
+} from '../../support/platform/work-items';
 
 // The table's own upkeep (migration work_items: clean_work_items, work_health), and that no family,
 // teacher or visitor reaches any of it.
@@ -56,16 +64,41 @@ test.describe('work items: upkeep and rights (SQL)', () => {
     });
   });
 
-  test('work_health counts per kind', async () => {
+  test('it leaves what is still of use and what has ended, and says how many it touched', async () => {
     await rolledBack(async (tx) => {
-      await finish(tx, await held(tx, 'a'), { state: 'failed', code: 'print_failed' });
-      await held(tx, 'b');
-      await ask(tx, { subject: 'c', key: 'c:1' });
-      await tx`update public.work_items set first_due_at = now() - interval '2 hours'
-        where key = 'c:1'`;
-      const oldest_due_at = (await itemOf(tx, 'c:1')).first_due_at;
-      const rows = await tx`select * from public.work_health() where kind = ${PROBE}`;
-      expect(rows).toEqual([{ kind: PROBE, waiting: 1, held: 1, failed: 1, oldest_due_at }]);
+      const tidy = async () => (await tx`select public.clean_work_items() as said`)[0]?.said;
+      await tidy();
+      for (const subject of ['done', 'old', 'older'])
+        await finish(tx, await held(tx, subject), { state: 'done' });
+      for (const subject of ['late', 'useful']) await ask(tx, { subject, key: `${subject}:1` });
+      await tx`update public.work_items set ended_at = now() - interval '8 days'
+        where kind = ${PROBE} and subject in ('old', 'older')`;
+      await tx`update public.work_items set useful_until = now()
+        where kind = ${PROBE} and subject in ('done', 'late')`;
+      expect(await tidy()).toEqual({ late: 1, removed: 2 });
+      expect(await itemOf(tx, 'done:1')).toMatchObject({ state: 'done', code: null });
+      expect(await itemOf(tx, 'useful:1')).toMatchObject({ state: 'open', code: null });
+    });
+  });
+
+  test('work_health counts per kind; the age is that of the oldest open item that is due', async () => {
+    await rolledBack(async (tx) => {
+      const hoursAgo = (key: string, hours: number) =>
+        tx`update public.work_items set first_due_at = now() - make_interval(hours => ${hours})
+           where key = ${key}`;
+      await finish(tx, await held(tx, 'failed'), { state: 'failed', code: 'print_failed' });
+      await held(tx, 'held');
+      await endHold(tx, (await held(tx, 'lapsed')).id);
+      await ask(tx, { subject: 'waits', key: 'waits:1' });
+      await ask(tx, { subject: 'a', key: 'a:1', kind: SECOND, dueAt: '2099-01-01T00:00:00Z' });
+      await hoursAgo('failed:1', 3);
+      await hoursAgo('lapsed:1', 2);
+      const oldest_due_at = (await itemOf(tx, 'lapsed:1')).first_due_at;
+      const rows = await tx`select * from public.work_health() where kind like 'probe.%'`;
+      expect(rows).toEqual([
+        { kind: PROBE, waiting: 2, held: 1, failed: 1, oldest_due_at },
+        { kind: SECOND, waiting: 1, held: 0, failed: 0, oldest_due_at: null },
+      ]);
     });
   });
 
