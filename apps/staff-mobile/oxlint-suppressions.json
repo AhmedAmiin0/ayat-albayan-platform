@@ -3182,11 +3182,6 @@
       "count": 1
     }
   },
-  "src/payments/components/PaymentForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/payments/index.ts": {
     "stylistic/max-len": {
       "count": 1

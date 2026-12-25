@@ -9,6 +9,7 @@ export { partPaidLine } from '@/core/lib/money/format';
 export { ShortfallNote } from './components/ShortfallNote';
 // Payment link requires FEATURE_STRIPE (test or live).
 export { AmountField } from './components/AmountField';
+export { MethodField } from './components/MethodField';
 export { CustomAmountPill } from './components/CustomAmountPill';
 export { instantDay, localDay } from '@/core/lib/money/format';
 export { AdminAmountEdit } from './amount-edit/AdminAmountEdit';

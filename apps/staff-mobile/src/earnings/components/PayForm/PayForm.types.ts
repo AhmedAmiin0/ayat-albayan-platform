@@ -1,5 +1,3 @@
-import type { PaymentMethod } from '@ab/catalog';
-import type { FilterPill } from '@ab/mobile-kit';
 import type { TeacherEarningsBalanceView, TeacherEarningView } from '@ab/money';
 import type { PayDraft } from '@/earnings/lib/pay-draft';
 
@@ -11,9 +9,6 @@ export interface PayFormProps {
   onDone: (replayed: boolean) => void;
 }
 
-/** '' = none picked yet: the receipt says which one, so none is preselected. */
-export type MethodChoice = PaymentMethod | '';
-
 export interface PayFormView {
   now: Date;
   /** What this pays: the ticked sessions, or everything owed. */
@@ -21,8 +16,6 @@ export interface PayFormView {
   draft: PayDraft;
   errors: { amount?: string; method?: string };
   set: (patch: Partial<PayDraft>) => void;
-  methods: FilterPill<MethodChoice>[];
-  pickMethod: (method: MethodChoice) => void;
   submit: () => void;
   submitLabel: string;
   busy: boolean;

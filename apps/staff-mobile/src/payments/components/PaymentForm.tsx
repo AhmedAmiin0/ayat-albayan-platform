@@ -1,8 +1,8 @@
-import { PAYMENT_METHODS, type PaymentMethod } from '@ab/catalog';
 import { dueOf, type SubscriptionView } from '@ab/money';
 import { View } from 'react-native';
-import { t, Button, FilterPills, type FilterPill, ErrorLine, FormLabel } from '@ab/mobile-kit';
+import { t, Button, ErrorLine } from '@ab/mobile-kit';
 import { AmountField } from './AmountField';
+import { MethodField } from './MethodField';
 import { AttachmentsField } from '@/payments/receipts/AttachmentsField';
 import { PackagePicker } from './PackagePicker';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
@@ -11,12 +11,6 @@ import { type PaymentDraft, withMethod } from '@/payments/lib/payment-form';
 import type { ReadState } from '@/payments/lib/read-state';
 import { ReceiptPicker } from '@/core/ui/form/ReceiptPicker';
 import { usePaymentForm } from '@/payments/hooks/use-payment-form';
-
-// '' = no method picked yet: the receipt says which one, so none is preselected.
-const methodPills = (): FilterPill<PaymentMethod | ''>[] => PAYMENT_METHODS.map((m) => ({
-  value: m,
-  label: t.enums.paymentMethod[m],
-}));
 
 interface Busy {
   saving: boolean;
@@ -63,17 +57,11 @@ export function PaymentForm(props: PaymentFormProps) {
         due={dueOf(sub, sub.paid)}
         currency={sub.currency}
       />
-      <View style={{ gap: 6 }}>
-        <FormLabel>{t.payments.method}</FormLabel>
-        <FilterPills
-          role="radiogroup"
-          accessibilityLabel={t.payments.method}
-          items={methodPills()}
-          value={draft.method ?? ''}
-          onChange={(method) => (method ? v.edit((d) => withMethod(d, method)) : undefined)}
-        />
-        {errors.method ? <ErrorLine message={errors.method} /> : null}
-      </View>
+      <MethodField
+        value={draft.method}
+        onChange={(method) => v.edit((d) => withMethod(d, method))}
+        error={errors.method}
+      />
       <PaidDayPicker daysAgo={draft.daysAgo} onChange={(daysAgo) => set({ daysAgo })} now={v.now} />
       {draft.method === 'bank' ? (
         <AttachmentsField

@@ -32,7 +32,7 @@ export const button = (name: string) => screen.queryByRole('button', { name });
 export const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 export const confirm = () => press(e.confirm);
 
-export const openScreen = (client: QueryClient) =>
+const openScreen = (client: QueryClient) =>
   renderWithQuery(<TeacherEarningsScreen />, client);
 
 export const openForm = async () =>

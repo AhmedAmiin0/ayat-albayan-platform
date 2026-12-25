@@ -1,9 +1,9 @@
-import { Button, ErrorLine, FilterPills, FormLabel, t } from '@ab/mobile-kit';
+import { Button, ErrorLine, t } from '@ab/mobile-kit';
 import { View } from 'react-native';
 import { Note } from '@/core/ui/feedback/Note';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ReceiptPicker } from '@/core/ui/form/ReceiptPicker';
-import { AmountField } from '@/payments';
+import { AmountField, MethodField } from '@/payments';
 import type { PayFormProps } from './PayForm.types';
 import { usePayForm } from './use-pay-form';
 
@@ -23,17 +23,11 @@ export function PayForm(props: PayFormProps) {
         currency="EGP"
         error={errors.amount}
       />
-      <View style={{ gap: 6 }}>
-        <FormLabel>{t.payments.method}</FormLabel>
-        <FilterPills
-          role="radiogroup"
-          accessibilityLabel={t.payments.method}
-          items={v.methods}
-          value={draft.method ?? ''}
-          onChange={v.pickMethod}
-        />
-        {errors.method ? <ErrorLine message={errors.method} /> : null}
-      </View>
+      <MethodField
+        value={draft.method}
+        onChange={(method) => set({ method })}
+        error={errors.method}
+      />
       <PaidDayPicker daysAgo={draft.daysAgo} onChange={(daysAgo) => set({ daysAgo })} now={v.now} />
       <ReceiptPicker receipt={draft.receipt} onChange={(receipt) => set({ receipt })} />
       <Note>{t.earnings.allocation}</Note>

@@ -1,12 +1,7 @@
-import { PAYMENT_METHODS } from '@ab/catalog';
 import type { TeacherEarningView, TeacherPaymentView } from '@ab/money';
-import { t, type FilterPill } from '@ab/mobile-kit';
+import { t } from '@ab/mobile-kit';
 import { egp } from '@/earnings/lib/format';
 import { earningsErrorText } from '@/earnings/lib/earnings-errors';
-import type { MethodChoice } from './PayForm.types';
-
-export const methodPills = (): FilterPill<MethodChoice>[] =>
-  PAYMENT_METHODS.map((value) => ({ value, label: t.enums.paymentMethod[value] }));
 
 export function summaryOf(
   selected: ReadonlyMap<string, TeacherEarningView>,
