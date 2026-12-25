@@ -1,4 +1,4 @@
-import { isCrmSettingKey, SETTING_KEYS } from '@ab/settings';
+import { CRM_ANSWER_SETTING_KEYS, isCrmSettingKey, SETTING_KEYS } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { settingText } from '@/components/settings/search/setting-text';
 import { t } from '@ab/web-kit';
@@ -13,11 +13,13 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(searchHub('   ')).toEqual([]);
   });
 
-  it('every one of the 100 settings is found by its key: under «القيم», or the crm sections page', () => {
-    expect(SETTING_KEYS).toHaveLength(100);
+  it('every one of the 107 settings is found by its key: under «القيم», or the crm sections page', () => {
+    expect(SETTING_KEYS).toHaveLength(107);
+    const answers: readonly string[] = CRM_ANSWER_SETTING_KEYS;
     for (const key of SETTING_KEYS) {
       const hit = byId(key, `setting:${key}`);
-      const page = isCrmSettingKey(key) ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;
+      const crm = isCrmSettingKey(key) || answers.includes(key);
+      const page = crm ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;
       expect(hit?.href, key).toMatch(page);
       expect(hit?.settingKey).toBe(key);
     }
