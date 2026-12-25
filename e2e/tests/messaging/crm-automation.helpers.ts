@@ -3,7 +3,7 @@ import type { Tx } from '../../support/core/rls';
 // Rows for the automations SQL specs (migrations 20270102000210-240), written as the owner.
 
 export const switchAutomations = (tx: Tx, on: boolean) =>
-  tx`insert into public.settings (key, value) values ('crm_automations_enabled', ${on}::jsonb)
+  tx`insert into public.settings (key, value) values ('crm_automations_enabled', to_jsonb(${on}::boolean))
     on conflict (key) do update set value = excluded.value`;
 
 /** A contact with a WhatsApp chat: the first inbound message makes the chat and its contact. */

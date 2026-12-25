@@ -50,7 +50,9 @@ describe('migration 20270102000220: how a run starts', () => {
     for (const part of [...parts, 'not p_families']) expect(who).toContain(part);
   });
 
-  it('gives the tag event a valid uuid', () => {
-    expect(body('crm_contacts_tag_via')).toContain('public.domain_event_id(');
+  it('tells the tag event exactly as before, same key and id', () => {
+    expect(body('crm_contacts_tag_via')).toContain(
+      "md5('contact-tag:' || p_contact || ':' || p_tag || ':' || extract(epoch from v_at))::uuid",
+    );
   });
 });

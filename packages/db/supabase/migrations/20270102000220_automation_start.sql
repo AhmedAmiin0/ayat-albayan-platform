@@ -6,8 +6,8 @@
 --     academy's own numbers, a student's own number, a contact without a WhatsApp number, a lead
 --     whose follow-ups staff paused; a family only when the automation includes families.
 --   * crm_contacts_tag_via(contact, tag, by, via, run): crm_contacts_tag_one with who added it
---     (rule 3); tag_one keeps its signature and writes 'person'. The event id is the same key
---     text through domain_event_id, so it is a valid uuid.
+--     (rule 3); tag_one keeps its signature and writes 'person'. The event and its id are exactly
+--     today's (the reader takes such ids: fix/job-repairs).
 --   * crm_contacts_import_apply: its body from 20261229000170, verbatim, except that its tags are
 --     written with via 'import' in the import's own transaction.
 --   * crm_automation_start(kind, event key, contact, facts): one run per live version of an «on»
@@ -90,8 +90,7 @@ begin
   end if;
   perform public.crm_contacts_tell('contact.tag_added',
     jsonb_build_object('contact_id', p_contact, 'tag_id', p_tag),
-    public.domain_event_id(
-      'contact-tag:' || p_contact || ':' || p_tag || ':' || extract(epoch from v_at)));
+    md5('contact-tag:' || p_contact || ':' || p_tag || ':' || extract(epoch from v_at))::uuid);
   return true;
 end $$;
 
