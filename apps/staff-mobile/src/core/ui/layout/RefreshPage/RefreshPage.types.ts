@@ -5,7 +5,7 @@ export interface RefreshPageProps {
   title: string;
   subtitle?: string | undefined;
   onBack: () => void;
-  /** Something is being sent: back waits for the answer, so a failure is always told. */
+  /** Something is being sent: leaving waits for the answer, so a failure is always told. */
   busy?: boolean;
   /** The person's own pull (`usePullRefresh`), never a read that starts by itself. */
   refreshing: boolean;
