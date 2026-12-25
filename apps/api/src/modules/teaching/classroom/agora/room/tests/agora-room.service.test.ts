@@ -16,6 +16,14 @@ describe('POST …/people', () => {
     expect(people).toEqual([person]);
     expect(seats.peopleIn).toHaveBeenCalledWith(LESSON_ROOM);
   });
+
+  it('says who may share now: staff by their role, the family side once allowed', async () => {
+    const { service, seats } = agoraRoom();
+    const allowed = seat({ share_allowed: true });
+    seats.peopleIn.mockResolvedValue([teacher, seat(), allowed, seat({ role: 'guardian' })]);
+    const { people } = await service.people(CALL, NOW);
+    expect(people.map((person) => person.share_allowed)).toEqual([true, false, true, false]);
+  });
 });
 
 describe('POST …/token', () => {

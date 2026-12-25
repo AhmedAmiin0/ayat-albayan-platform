@@ -19,11 +19,12 @@ export type AgoraScreenRequest = z.infer<typeof agoraScreenRequestSchema>;
 /** One seat of the room, by the uid Agora vouches for (its data and media name no one). */
 export const agoraPersonSchema = z.object({
   uid: agoraUidSchema,
-  /** The seat's second client, for its screen or board; fixed from the join, used or not. */
+  /** The seat's second client, for its screen or board; a stopped share gives it a new one. */
   screen_uid: agoraUidSchema,
   identity: z.string(),
   name: z.string(),
   role: joinRoleSchema,
+  /** May share a screen now: by their role, or by a staff grant. */
   share_allowed: z.boolean(),
   /** What `screen_uid` last asked to publish; null = it never asked. */
   screen_kind: agoraScreenKindSchema.nullable(),

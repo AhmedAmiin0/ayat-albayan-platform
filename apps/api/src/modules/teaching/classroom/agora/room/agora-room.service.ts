@@ -30,10 +30,12 @@ export class AgoraRoomService {
     @Inject(SeatLimit) private readonly limit: SeatLimit,
   ) {}
 
-  /** Names and roles come from here: Agora vouches for a number only. */
+  /** Names, roles and rights come from here: Agora vouches for a number only. */
   async people(call: SeatCall, now: Date): Promise<AgoraPeople> {
     const { seat } = await this.admit(call, 'people', now);
-    return asResponse(agoraPeopleSchema, { people: await this.seats.peopleIn(seat.room) });
+    const seats = await this.seats.peopleIn(seat.room);
+    const people = seats.map((one) => ({ ...one, share_allowed: mayShare(one) }));
+    return asResponse(agoraPeopleSchema, { people });
   }
 
   /** Agora cuts a person off when their token ends, so the client asks shortly before. */
