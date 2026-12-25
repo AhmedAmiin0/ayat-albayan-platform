@@ -28,6 +28,20 @@ test('the dev server keeps its port in every mode', () => {
 });
 
 test('every web app serves the mushaf files with the immutable cache header', () => {
-  const names = webConfig(base).plugins.flat().map((p) => p && p.name);
+  const names = webConfig(base)
+    .plugins.flat()
+    .map((p) => p && p.name);
   assert.ok(names.includes('ab:mushaf-cache'));
+});
+
+const withCompiler = async (mode) => {
+  const plugins = (await Promise.all(webConfig({ ...base, mode }).plugins)).flat();
+  return plugins.some((plugin) => plugin?.name === '@rolldown/plugin-babel');
+};
+
+test('only a coverage run leaves the React Compiler out', async () => {
+  assert.equal(await withCompiler('coverage'), false);
+  for (const mode of [undefined, 'development', 'test', 'e2e', 'production']) {
+    assert.equal(await withCompiler(mode), true, mode);
+  }
 });
