@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { signOutDevice, usePublicConfig, type Can } from '@ab/mobile-kit';
+import { leaveLessonsOn } from '@/core/auth/leave-lessons-on';
 import { contactsRowShown } from '@/more/sections/ContactsMoreRow';
-import { leaveLessonsOn } from '@/teaching';
 
 export function useMoreScreen(can: Can = () => true) {
   const [leaving, setLeaving] = useState(false);

@@ -7,4 +7,4 @@ export { LessonSlotPicker } from './reschedule/LessonSlotPicker';
 export { CorrectOutcome } from './correct/CorrectOutcome';
 export { reasonField } from './reschedule/reschedule-body';
 export { LessonFilesScreen, TeacherLessonFilesScreen } from './lesson-files';
-export { LeaveListScreen, leaveLessonsOn, LeaveScreen } from './stand-in';
+export { LeaveListScreen, LeaveScreen } from './stand-in';
