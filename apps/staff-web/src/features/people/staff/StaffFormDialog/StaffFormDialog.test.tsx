@@ -34,6 +34,7 @@ function Host({ send, onClose = vi.fn() }: HostProps) {
   );
   return (
     <StaffFormDialog form={form} title="end" onClose={onClose}>
+      <p role="alert" />
       <form.AppField name="ended_on">{(f) => <f.TextField label="day" />}</form.AppField>
     </StaffFormDialog>
   );
@@ -59,7 +60,7 @@ describe('a form that is refused', () => {
     render(<Host send={() => Promise.reject(new ApiError(409, { code: 'changed' }))} />);
     fill();
     save();
-    const line = await screen.findByRole('alert');
+    const line = (await screen.findByText(t.hr.staff.errors.changed)).closest('[role="alert"]');
     await waitFor(() => expect(shown).toHaveBeenCalledWith(line));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: t.common.save }));
   });
