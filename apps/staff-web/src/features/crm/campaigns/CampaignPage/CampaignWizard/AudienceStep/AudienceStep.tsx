@@ -1,14 +1,19 @@
-import { RadioChips, t } from '@ab/web-kit';
+import { Field, Input, RadioChips, t } from '@ab/web-kit';
 import type { StepProps } from '@/features/crm/campaigns/CampaignPage/CampaignWizard/CampaignWizard.types';
 import { AudienceTicks } from './AudienceTicks';
 import { FilterPicks } from './FilterPicks';
 import { useAudienceStep } from './use-audience-step';
 
-/** Who receives it (the BroadcastAudience board): one source, then the two ticks. */
+/** Its name and who receives it (the BroadcastAudience board): one source, then the ticks. */
 export function AudienceStep(props: StepProps) {
   const v = useAudienceStep(props);
   return (
     <div className="grid gap-5">
+      <Field label={t.crm.campaigns.name}>
+        {(c) => (
+          <Input {...c} value={props.draft.name} onChange={(e) => v.rename(e.target.value)} />
+        )}
+      </Field>
       <RadioChips
         name="source"
         legend={t.crm.campaigns.audience.source}

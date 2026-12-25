@@ -43,17 +43,16 @@ async function toReview() {
 }
 
 describe('a campaign draft: the three steps', () => {
-  it('opens on the audience step with both ticks off', async () => {
+  it('opens on the audience step with both ticks off; the name is saved', async () => {
     mockApi.answer('GET', ONE, draft);
     renderCampaigns(<CampaignPage id={draft.id} />);
-    expect(await screen.findByRole('checkbox', { name: C.ticks.families })).toHaveProperty(
-      'checked',
-      false,
-    );
-    expect(screen.getByRole('checkbox', { name: C.ticks.neverWrote })).toHaveProperty(
-      'checked',
-      false,
-    );
+    const tick = async (name: string) =>
+      Reflect.get(await screen.findByRole('checkbox', { name }), 'checked');
+    expect([await tick(C.ticks.families), await tick(C.ticks.neverWrote)]).toEqual([false, false]);
+    mockApi.answer('PATCH', ONE, draft);
+    fireEvent.change(screen.getByRole('textbox', { name: C.name }), { target: { value: 'عرض' } });
+    fireEvent.click(screen.getByRole('button', { name: C.actions.next }));
+    await vi.waitFor(() => expect(mockApi.writes()[0]?.body).toMatchObject({ name: 'عرض' }));
   });
 
   it('the next save carries the last answered version; the review can go back', async () => {

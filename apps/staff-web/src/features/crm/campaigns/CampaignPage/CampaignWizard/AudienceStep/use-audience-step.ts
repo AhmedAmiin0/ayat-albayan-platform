@@ -26,6 +26,7 @@ export function useAudienceStep({ draft, onChange }: StepProps) {
   const include = audience?.include ?? NO_TICKS;
   const set = (next: BroadcastAudience) => onChange({ audience: next });
   return {
+    rename: (name: string) => onChange({ name }),
     ...picksOf(source),
     kind,
     kinds: kindsOf(source.kind === 'people').map((value) => ({ value, label: W[value] })),
