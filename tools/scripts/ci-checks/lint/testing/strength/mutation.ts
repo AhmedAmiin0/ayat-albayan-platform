@@ -27,7 +27,8 @@ function passes({ workspace, changes }: WorkspaceChanges): boolean {
   const mutate = mutateArgs(changes);
   console.log(`mutation: ${workspace}\n  ${mutate.join('\n  ')}`);
   const args = ['--filter', `./${workspace}`, 'mutation', '--mutate', mutate.join(',')];
-  return spawnSync('pnpm', args, { stdio: 'inherit' }).status === 0;
+  const env = { ...process.env, MUTATED: changes.map(({ file }) => file).join(',') };
+  return spawnSync('pnpm', args, { stdio: 'inherit', env }).status === 0;
 }
 
 const linesOf = (file: string): number => codeLines(readFileSync(file, 'utf8')).size;

@@ -681,8 +681,12 @@ changed and who decided it.
    `common/rules` and the few files its config names; in `catalog`, `client-core` and `shared` the
    files their config names. A test that needs a process of its own (another host zone, the main
    thread's stack) is left out in `vitest.mutation.config.mts`: Stryker's tests run in worker
-   threads. There a mistake meets the quickest test files of `apps/api` first (`QuickFirst`), as its
-   slowest take ten seconds.
+   threads. In `apps/api` and `shared` a pull request's run takes only the tests in the folders of
+   its changed files (`testsOfRun`): a mistake in a line that runs as its file loads, such as a
+   pattern, is tried on every test of the run, and with those of the whole workspace one that no
+   test notices took two minutes and ended as a timeout, which counts as noticed. There a mistake
+   also meets the quickest test files of `apps/api` first (`QuickFirst`), as its slowest take ten
+   seconds.
 5. **Repo tests:** the repo gap (§7.1) closes with a counting fake `Db` that records the PostgREST
    chain (`from/select/eq/in/range/order`) so each repo method gets a shape test (columns, filters,
    bounds), and the important ones also run against the CI Supabase in the e2e job. The counting
