@@ -6,6 +6,7 @@ import { WorkRepo } from '@/common/jobs/work/repo';
 import { TableDelivery } from '@/common/jobs/work/table';
 import { WorkTakers } from '@/common/jobs/work/takers';
 import { PROBE_KIND, probeTaker } from '@/common/jobs/work/testing/probe.work';
+import { aClaimedItem } from '@/common/jobs/work/testing/work-item.builder';
 
 // The real jobs, lane and repo over a database that answers with an error, as in production.
 
@@ -14,16 +15,7 @@ type Answers = Parameters<typeof fakeDb>[0];
 const LANE = { firstMs: 30_000, beat: 'WorkJob:paper' };
 const UPKEEP_FIRST_MS = 120_000;
 const AWAY = { error: { message: 'canceling statement due to statement timeout' } };
-const ITEM = {
-  id: 7,
-  kind: PROBE_KIND,
-  payload: { n: 1 },
-  tries: 1,
-  waits: 0,
-  token: '5a1e2b3c-4d5e-4f60-8a71-b2c3d4e5f607',
-  code: null,
-  first_due_at: '2026-12-24T12:00:00.123456+00:00',
-};
+const ITEM = aClaimedItem().build();
 
 function takersOf(taker = probeTaker()) {
   const takers = new WorkTakers([PROBE_KIND]);
@@ -80,7 +72,7 @@ describe('what the heartbeat says of heavy work', () => {
 
   it('work that could not even be given up shows as the last error of its lane', async () => {
     const answers = {
-      'rpc:claim_work': [{ data: [{ ...ITEM, tries: 9 }] }, { data: [] }],
+      'rpc:claim_work': [{ data: [aClaimedItem().tried(9).build()] }, { data: [] }],
       'rpc:finish_work': [{ data: true }],
     };
     const taker = probeTaker();

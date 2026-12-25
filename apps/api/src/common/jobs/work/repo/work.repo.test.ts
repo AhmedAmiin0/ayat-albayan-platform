@@ -1,19 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { aClaimedItem } from '@/common/jobs/work/testing/work-item.builder';
 import { WorkRepo } from './work.repo';
 
 // The RPCs of migration 20261231000100; e2e/tests/platform/work-items*.sql.spec.ts proves the SQL.
 
-const ROW = {
-  id: 7,
-  kind: 'report.paper',
-  payload: { report_id: 'r1' },
-  tries: 1,
-  waits: 0,
-  token: '5a1e2b3c-4d5e-4f60-8a71-b2c3d4e5f607',
-  code: null,
-  first_due_at: '2026-12-24T12:00:00.123456+00:00',
-};
+const ROW = aClaimedItem().of('report.paper', { report_id: 'r1' }).build();
 const CLAIM = {
   lane: 'paper',
   kinds: ['report.paper'],

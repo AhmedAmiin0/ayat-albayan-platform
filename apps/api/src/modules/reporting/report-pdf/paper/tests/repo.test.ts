@@ -103,4 +103,18 @@ describe('ReportPaperRepo: the report row of one round', () => {
     const why = setup({ [T]: [{ error: { message: 'timeout' } }] });
     await expect(why.repo.givenUp(TURN)).rejects.toThrow('timeout');
   });
+
+  it.each<[string, (repo: ReportPaperRepo) => Promise<unknown>]>([
+    ['start', (repo) => repo.start(TURN)],
+    ['ready', (repo) => repo.ready(TURN, 's/l.pdf')],
+    ['failed', (repo) => repo.failed(TURN, 'threw')],
+    ['askMissing', (repo) => repo.askMissing()],
+  ])(
+    '%s: a write the database refuses is thrown, never read as «the round is over»',
+    (_, write) => {
+      const refused = [{ error: { message: 'timeout' } }];
+      const t = setup({ [T]: refused, 'rpc:ask_missing_report_papers': refused });
+      return expect(write(t.repo)).rejects.toThrow('timeout');
+    },
+  );
 });

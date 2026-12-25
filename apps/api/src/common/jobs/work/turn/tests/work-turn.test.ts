@@ -1,27 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DONE, probeTaker } from '@/common/jobs/work/testing/probe.work';
+import { DONE, PROBE_KIND, probeTaker } from '@/common/jobs/work/testing/probe.work';
 import type { ProbeTaker } from '@/common/jobs/work/testing/probe.work.types';
+import { aClaimedItem } from '@/common/jobs/work/testing/work-item.builder';
 import { WorkStopped } from '@/common/jobs/work/turn/work-stopped';
 import { runTurn } from '@/common/jobs/work/turn/work-turn';
-import type { WorkItem } from '@/common/jobs/work/work.schemas';
 
 const NOW = new Date('2026-12-24T12:00:00Z');
-const item = (over: Partial<WorkItem> = {}): WorkItem => ({
-  id: 5,
-  kind: 'probe.first',
-  payload: { n: 1 },
-  tries: 1,
-  waits: 0,
-  token: 't',
-  code: null,
-  first_due_at: NOW.toISOString(),
-  ...over,
-});
+const tried = (n: number, code?: string) => aClaimedItem().tried(n, code).build();
 
-const turn = (taker: ProbeTaker, over: Partial<WorkItem> = {}, stopping?: AbortSignal) =>
+const turn = (taker: ProbeTaker, item = tried(1), stopping?: AbortSignal) =>
   runTurn({
     taker,
-    item: item(over),
+    item,
     stopping: stopping ?? new AbortController().signal,
     restMs: 30_000,
     now: () => NOW,
@@ -31,7 +21,7 @@ const turn = (taker: ProbeTaker, over: Partial<WorkItem> = {}, stopping?: AbortS
 describe('runTurn: one try of one item', () => {
   it('a payload the spec does not know is never handed over and never tried again', async () => {
     const taker = probeTaker();
-    await expect(turn(taker, { payload: { n: 'x' } })).resolves.toEqual({
+    await expect(turn(taker, aClaimedItem().of(PROBE_KIND, { n: 'x' }).build())).resolves.toEqual({
       state: 'failed',
       code: 'bad_payload',
     });
@@ -70,7 +60,7 @@ describe('runTurn: one try of one item', () => {
           signal.addEventListener('abort', () => reject(new Error('cut off')));
         }),
     );
-    const running = turn(taker, { tries: 3 }, stop.signal);
+    const running = turn(taker, tried(3), stop.signal);
     stop.abort(new WorkStopped());
     await expect(running).resolves.toEqual({ state: 'returned' });
     expect(taker.gaveUp).not.toHaveBeenCalled();
@@ -78,7 +68,7 @@ describe('runTurn: one try of one item', () => {
 
   it('a process that stops already starts no taker and gives the item back', async () => {
     const taker = probeTaker(() => new Promise(() => undefined));
-    await expect(turn(taker, {}, AbortSignal.abort(new WorkStopped()))).resolves.toEqual({
+    await expect(turn(taker, tried(1), AbortSignal.abort(new WorkStopped()))).resolves.toEqual({
       state: 'returned',
     });
     expect(taker.take).not.toHaveBeenCalled();
@@ -87,13 +77,13 @@ describe('runTurn: one try of one item', () => {
   it('gaveUp that throws is asked again later, and the item keeps its code', async () => {
     const taker = probeTaker(() => Promise.reject(new Error('down')));
     taker.gaveUp.mockRejectedValue(new Error('db away'));
-    await expect(turn(taker, { tries: 3 })).resolves.toEqual({
+    await expect(turn(taker, tried(3))).resolves.toEqual({
       state: 'retry',
       code: 'threw',
       wait_ms: 60_000,
     });
     taker.gaveUp.mockResolvedValue(true);
-    await expect(turn(taker, { tries: 4, code: 'threw' })).resolves.toEqual({
+    await expect(turn(taker, tried(4, 'threw'))).resolves.toEqual({
       state: 'failed',
       code: 'threw',
     });
@@ -102,15 +92,15 @@ describe('runTurn: one try of one item', () => {
 
   it('gaveUp gets the job it is about', async () => {
     const taker = probeTaker();
-    await turn(taker, { tries: 4 });
-    const job = { item: 5, attempt: 4, payload: { n: 1 } };
+    await turn(taker, tried(4));
+    const job = { item: 7, attempt: 4, payload: { n: 1 } };
     expect(taker.gaveUp).toHaveBeenCalledWith(expect.objectContaining(job), 'stopped_midway');
   });
 
   it('nothing left to give up: the last try did its work, so the item ends as done', async () => {
     const taker = probeTaker();
     taker.gaveUp.mockResolvedValue(false);
-    await expect(turn(taker, { tries: 4 })).resolves.toEqual({ state: 'done' });
+    await expect(turn(taker, tried(4))).resolves.toEqual({ state: 'done' });
   });
 
   it('a done item ends as done', async () => {
