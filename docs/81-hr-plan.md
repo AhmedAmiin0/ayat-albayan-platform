@@ -117,7 +117,7 @@ grant on `teacher_time_off`, because the API reads and writes it (`days_off_thro
 | `GET /lessons/in-leave` → leaves with open lessons and the number | `leave_lessons` · `lessons.write` |
 | `GET /lessons/in-leave/:timeOffId` → `coverListSchema`: rows of the whole lesson view today's move sheet needs, students, asked time, proposed teacher, who is told | the same |
 | `GET /lessons/:id/stand-ins` → everyone who may teach it, the regular teacher first; lessons that day and that week | the same |
-| `POST /lessons/:id/keep-in-leave` `{ time_off_id }` («كالمعتاد») | the same |
+| `POST /lessons/:id/keep-in-leave` `{ time_off_id, expected_starts_at? }` («كالمعتاد») | the same |
 | `POST /lessons/:id/reschedule` [today], `scope: 'one'`, same `startsAt`, another `teacherId`; the refusals of docs/81 §5.6 while the part is on | as today |
 | `POST /lessons/:id/cancel` [today] | as today |
 

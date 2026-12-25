@@ -36,8 +36,13 @@ export class LeavesRepo {
     );
   }
 
-  async keep({ lessonId, timeOffId, actorId }: KeepInput): Promise<KeepAnswer> {
-    const args = { p_lesson: lessonId, p_time_off: timeOffId, p_actor: actorId };
+  async keep(input: KeepInput): Promise<KeepAnswer> {
+    const args = {
+      p_lesson: input.lessonId,
+      p_time_off: input.timeOffId,
+      p_actor: input.actorId,
+      p_expected_starts_at: input.expectedStartsAt,
+    };
     return keepAnswerSchema.parse(await callRpc(this.db, 'keep_lesson_in_leave', args));
   }
 }

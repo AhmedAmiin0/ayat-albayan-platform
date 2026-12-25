@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { family, rolledBack, type Tx } from '../../support/core/rls';
-import { BASE, HOUR, MIN } from '../../support/edit-time';
+import { BASE, HOUR, iso, MIN } from '../../support/edit-time';
 import { teacher } from '../../support/people/hr';
 import { undecidedOf } from '../../support/teaching/leave-answers';
 import {
@@ -47,6 +47,28 @@ test.describe('a lesson of a leave kept as usual', () => {
       expect([...(await answers())]).toEqual([
         { leave: off, hour: new Date(BASE + HOUR), ...days },
       ]);
+    });
+  });
+
+  test('refuses an answer for another hour than the lesson has, and writes nothing', async () => {
+    await rolledBack(async (tx) => {
+      const { off, lesson, answers } = await world(tx);
+      await tx`update public.lessons set starts_at = ${iso(BASE + 2 * HOUR)},
+          ends_at = ${iso(BASE + 2 * HOUR + 45 * MIN)} where id = ${lesson}`;
+      expect(await keepInLeave(tx, { lesson, leave: off, seen: BASE + HOUR })).toBe('moved');
+      expect(await answers()).toHaveLength(0);
+      expect(await keepInLeave(tx, { lesson, leave: off, seen: BASE + 2 * HOUR })).toBe('kept');
+      const again = await keepInLeave(tx, { lesson, leave: off, seen: BASE + 2 * HOUR });
+      expect([again, (await answers()).length]).toEqual(['already', 1]);
+    });
+  });
+
+  test('an app that names no hour is served', async () => {
+    await rolledBack(async (tx) => {
+      const { off, lesson } = await world(tx);
+      const [row] = await tx<{ answer: string }[]>`
+        select public.keep_lesson_in_leave(${lesson}, ${off}, null) as answer`;
+      expect(row?.answer).toBe('kept');
     });
   });
 

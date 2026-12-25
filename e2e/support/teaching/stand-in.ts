@@ -122,13 +122,14 @@ export const openLeaves = (tx: Tx, input: { teachers: string[]; leave?: string }
     from public.leaves_with_open_lessons(${input.leave ?? null})
     where teacher_id in ${tx(input.teachers)}`;
 
-/** keep_lesson_in_leave as the API calls it; answers its one word. */
+/** keep_lesson_in_leave as the API calls it; without `seen`, as an older app. Its one word. */
 export async function keepInLeave(
   tx: Tx,
-  input: { lesson: string; leave: string },
+  input: { lesson: string; leave: string; seen?: number },
 ): Promise<string> {
+  const seen = input.seen === undefined ? null : iso(input.seen);
   const [row] = await tx<{ answer: string }[]>`
-    select public.keep_lesson_in_leave(${input.lesson}, ${input.leave}, null) as answer`;
+    select public.keep_lesson_in_leave(${input.lesson}, ${input.leave}, null, ${seen}) as answer`;
   if (!row) throw new Error('no answer');
   return row.answer;
 }

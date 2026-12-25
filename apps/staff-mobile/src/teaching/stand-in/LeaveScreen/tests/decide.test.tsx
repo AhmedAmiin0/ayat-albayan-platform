@@ -31,6 +31,8 @@ const C = t.hr.standIn;
 const LIST = `/lessons/in-leave/${LEAVE_ID}`;
 const first = firstLesson().build();
 const startsAt = first.lesson.starts_at;
+/** Every decision names what the sender saw. */
+const seen = { expectedStartsAt: startsAt, timeOffId: LEAVE_ID };
 const second = secondLesson().build();
 const toTop = jest.spyOn(ScrollView.prototype, 'scrollTo');
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
@@ -86,10 +88,7 @@ test('a chosen stand-in is saved for the same hour, then the next lesson comes',
   await press(M.save);
   expect(await screen.findByText(M.savedAnd)).toBeTruthy();
   expect(wrote()).toEqual([
-    [
-      `/lessons/${FIRST}/reschedule`,
-      { scope: 'one', startsAt, teacherId: SARA, expectedStartsAt: startsAt, timeOffId: LEAVE_ID },
-    ],
+    [`/lessons/${FIRST}/reschedule`, { scope: 'one', startsAt, teacherId: SARA, ...seen }],
   ]);
   expect(await screen.findByText(/الموعد الحالي.*20 يناير/)).toBeTruthy();
   expect(screen.getByRole('radio', { name: /هدى سمير/ })).toBeChecked();
@@ -103,10 +102,7 @@ test('a cancel is the teacher’s, with the one neutral sentence', async () => {
   await press(M.save);
   expect(await screen.findByText(M.allDecided)).toBeTruthy();
   expect(wrote()).toEqual([
-    [
-      `/lessons/${FIRST}/cancel`,
-      { scope: 'one', by: 'teacher', reason: C.cancelReason, timeOffId: LEAVE_ID },
-    ],
+    [`/lessons/${FIRST}/cancel`, { scope: 'one', by: 'teacher', reason: C.cancelReason, ...seen }],
   ]);
 });
 
@@ -115,7 +111,8 @@ test('«as usual» names the leave it was answered for', async () => {
   await choose(C.choices.keep);
   await press(M.save);
   await screen.findByText(M.allDecided);
-  expect(wrote()).toEqual([[`/lessons/${FIRST}/keep-in-leave`, { time_off_id: LEAVE_ID }]]);
+  const answer = { time_off_id: LEAVE_ID, expected_starts_at: startsAt };
+  expect(wrote()).toEqual([[`/lessons/${FIRST}/keep-in-leave`, answer]]);
 });
 
 test('while it saves nothing else can be chosen, so one lesson is never decided twice', async () => {

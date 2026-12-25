@@ -13,6 +13,7 @@ import { ScheduleRepo, type RuleWithLinks } from '@/modules/teaching/scheduling/
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { AutoHeldCorrection, isAutoHeldCorrection } from '@/modules/teaching/lessons/auto-held/auto-held-correction';
+import { assertSeenTime } from '@/modules/teaching/lessons/reschedule/one';
 import { endedStandInNotices } from '@/modules/teaching/schedule-notices';
 import {
   CANCEL_EVENT,
@@ -60,9 +61,11 @@ export class LessonCancelService {
   /**
    * POST /lessons/:id/cancel. By the teacher / student on a completed lesson: the auto-held
    * correction (AutoHeldCorrection; 409 not_auto_held unless the job closed it, no report since).
+   * 409 stale_time when the sender saw it at another hour.
    */
   async cancel({ lessonId, body, actor }: CancelInput): Promise<string[]> {
     const lesson = await this.store.get(lessonId);
+    assertSeenTime(lesson, body);
     const event = CANCEL_EVENT[body.by];
     const correcting = isAutoHeldCorrection(lesson, body);
     if (correcting) return [await this.correction.correct({ lesson, body, actor })];

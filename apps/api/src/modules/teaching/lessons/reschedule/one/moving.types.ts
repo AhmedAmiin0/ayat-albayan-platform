@@ -3,6 +3,9 @@ import type { AuthUser } from '@/common/auth/verify-token';
 
 export type MoveOne = Extract<RescheduleRequest, { scope: 'one' }>;
 
+/** The hour the sender saw; an older app names none. */
+export type SeenTime = Pick<MoveOne, 'expectedStartsAt'>;
+
 /** What a move of one lesson knows besides the lesson itself. */
 export interface Moving {
   body: MoveOne;

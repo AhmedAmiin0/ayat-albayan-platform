@@ -55,14 +55,15 @@ export const rescheduleScopeSchema = z.enum(['one', 'rule']);
  * in it, because somebody else answered or the days changed (docs/81 §5.3).
  */
 const fromLeave = { timeOffId: z.uuid().optional() };
+/** The start the sender saw: 409 `stale_time` when the lesson has another one by now. */
+const seenAt = { expectedStartsAt: instant.optional() };
 
 /** POST /lessons/:id/reschedule (R-SCH-07): one occurrence, or this rule from `startsOn` on. */
 export const rescheduleRequestSchema = z.discriminatedUnion('scope', [
   z.object({
     scope: z.literal('one'),
     startsAt: instant,
-    /** The start the sender saw: 409 `stale_time` when the lesson has another one by now. */
-    expectedStartsAt: instant.optional(),
+    ...seenAt,
     ...fromLeave,
     /** docs/47 optional move reason; the teacher sees it in the student file. */
     reason: moveReasonSchema,
@@ -79,17 +80,22 @@ export const rescheduleRequestSchema = z.discriminatedUnion('scope', [
 
 /**
  * POST /lessons/:id/cancel (R-SCH-07). `rule` = this occurrence and every later one, never from the
- * page of a leave: that one answers for one lesson.
+ * page of a leave: that one answers for one lesson, at the hour it was seen.
  */
 export const cancelRequestSchema = z
   .object({
     scope: rescheduleScopeSchema,
     by: z.enum(CANCEL_BY),
     reason: requiredText,
+    ...seenAt,
     ...fromLeave,
   })
   .refine((body) => body.scope === 'one' || body.timeOffId === undefined, {
     path: ['timeOffId'],
+    message: 'one_lesson_only',
+  })
+  .refine((body) => body.scope === 'one' || body.expectedStartsAt === undefined, {
+    path: ['expectedStartsAt'],
     message: 'one_lesson_only',
   });
 

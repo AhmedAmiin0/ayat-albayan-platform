@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { staffMigration } from '@/modules/people/staff/tests/staff-migrations.test-util';
+import { keepAnswerSchema } from '@/modules/teaching/lessons/reschedule/stand-in/leaves/keep-answer.schemas';
 
 // Read as text; e2e/tests/teaching/stand-in*.sql.spec.ts and leaves-with-open-lessons.sql.spec.ts
 // run them.
@@ -63,5 +64,16 @@ describe('the stand-in migrations (docs/81-hr.md §5)', () => {
     const keep = flat.slice(flat.indexOf('function public.keep_lesson_in_leave('));
     expect(keep).toMatch(/where x\.id = p_lesson for update;.+insert into public\.audit_log/);
     expect(keep).toContain("'kept_in_leave'");
+  });
+
+  it('«as usual» for another hour than the locked lesson has is refused, not written', () => {
+    const { flat } = staffMigration('leaves_with_open_lessons');
+    const keep = flat.slice(flat.indexOf('function public.keep_lesson_in_leave('));
+    expect(keep).toContain('p_expected_starts_at timestamptz default null');
+    const refused = "if l.starts_at <> p_expected_starts_at then return 'moved'; end if;";
+    expect(keep).toMatch(/for update;.+ return 'moved'; .+insert into public\.audit_log/);
+    expect(keep).toContain(refused);
+    const answers = [...keep.matchAll(/return '(\w+)';/g)].map(([, answer]) => answer);
+    expect([...new Set(answers)].sort()).toEqual([...keepAnswerSchema.options].sort());
   });
 });

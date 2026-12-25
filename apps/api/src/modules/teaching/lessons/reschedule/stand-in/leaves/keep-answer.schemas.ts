@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** What keep_lesson_in_leave answers. */
-const KEEP_ANSWERS = ['kept', 'already', 'not_in_leave', 'closed'] as const;
+const KEEP_ANSWERS = ['kept', 'already', 'not_in_leave', 'closed', 'moved'] as const;
 export const keepAnswerSchema = z.enum(KEEP_ANSWERS);
 export type KeepAnswer = z.infer<typeof keepAnswerSchema>;
 
@@ -16,4 +16,5 @@ export const KEEP_REFUSALS = z
     already: null,
     not_in_leave: { status: 404, code: 'not_in_leave' },
     closed: { status: 409, code: 'invalid_transition' },
+    moved: { status: 409, code: 'stale_time' },
   });
