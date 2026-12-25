@@ -4,7 +4,7 @@ import { report } from '../report.ts';
 import type { Covered } from '../../strength.types.ts';
 
 const row = (file: string, over: Partial<Covered>): Covered => ({
-  ...{ file, added: false, changed: [1], lines: 100, branches: 100, touched: 100 },
+  ...{ file, added: false, whole: false, changed: [1], lines: 100, branches: 100, touched: 100 },
   ...over,
 });
 
@@ -12,7 +12,7 @@ test('the table names every file with its verdict, the failing ones first', () =
   const lines = report([
     row('a.ts', {}),
     row('b.ts', { lines: 12.5 }),
-    row('c.ts', { added: true, changed: null, touched: null, lines: 0 }),
+    row('c.ts', { added: true, whole: true, changed: [], touched: null, lines: 0 }),
     row('d.ts', { touched: 50 }),
   ]);
   assert.deepEqual(lines.slice(-4), [

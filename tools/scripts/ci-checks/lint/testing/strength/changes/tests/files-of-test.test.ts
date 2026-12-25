@@ -20,5 +20,13 @@ test('one with a name of its own is about its whole folder', () => {
 });
 
 test('one that went together with its file is about nothing that is left', () => {
-  assert.deepEqual(filesOfTest('a/pay/gone.test.ts', TRACKED, ['a/pay/gone.ts']), []);
+  assert.deepEqual(
+    filesOfTest('a/pay/gone.test.ts', TRACKED, new Map([['a/pay/gone.ts', null]])),
+    [],
+  );
+});
+
+test('one named after a file that moved is about it at its new place', () => {
+  const gone = new Map([['a/pay/gone.ts', 'a/pay/gone/gone.ts']]);
+  assert.deepEqual(filesOfTest('a/pay/gone.test.ts', TRACKED, gone), ['a/pay/gone/gone.ts']);
 });

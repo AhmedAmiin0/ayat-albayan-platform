@@ -11,7 +11,7 @@ const MAP = {
   s: { 0: 1, 1: 4, 2: 0 },
 };
 const change = (over: object) => ({
-  ...{ file: 'packages/money/src/a.ts', added: false, changed: [2] },
+  ...{ file: 'packages/money/src/a.ts', added: false, whole: false, changed: [2] },
   ...over,
 });
 const summary = (pct: number | 'Unknown') => ({ lines: { pct }, branches: { pct } });
@@ -31,10 +31,15 @@ test('each file gets its shares', () => {
   const file = '/repo/packages/money/src/a.ts';
   const json = { summary: { total: summary(50), [file]: summary(95) }, map: { [file]: MAP } };
   assert.deepEqual(
-    readCoverage(json, '/repo', [change({}), change({ added: true, changed: null })]),
+    readCoverage(json, '/repo', [change({}), change({ added: true, whole: true, changed: [] })]),
     [
       { ...change({}), lines: 95, branches: 95, touched: 100 },
-      { ...change({ added: true, changed: null }), lines: 95, branches: 95, touched: null },
+      {
+        ...change({ added: true, whole: true, changed: [] }),
+        lines: 95,
+        branches: 95,
+        touched: null,
+      },
     ],
   );
 });

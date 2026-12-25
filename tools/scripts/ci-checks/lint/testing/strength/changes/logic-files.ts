@@ -3,7 +3,7 @@ import type { Change, WorkspaceChanges } from '../strength.types.ts';
 const SOURCE = /^(?:apps|packages)\/[^/]+\/src\/.+\.ts$/;
 const OTHER_KIND =
   /\.(?:test|test-util|fakes?|fixtures?|probe|types|schemas|routes|keys|builder|module|d|gen)\.ts$/;
-const OTHER_PLACE = /\/(?:index|schemas|[^/]+-schemas)\.ts$|\/(?:tests?|testing)\//;
+const OTHER_PLACE = /\/(?:index|(?:[^/]+-)?(?:schemas|types))\.ts$|\/(?:tests?|testing)\//;
 
 // Schemas that hold a rule of their own, not only a shape.
 const RULES: ReadonlySet<string> = new Set([
@@ -11,9 +11,13 @@ const RULES: ReadonlySet<string> = new Set([
   'packages/schedule/src/groups/times/times.schemas.ts',
 ]);
 
+/** Workspaces without tests of their own to measure: generated types, set-ups, test tools. */
+const TOOLING = /^packages\/(?:config|db|testing)\//;
+
 /** A source file with decisions in it: no types, schemas, barrels, wiring or test files. */
 export const isLogic = (file: string): boolean =>
-  RULES.has(file) || (SOURCE.test(file) && !OTHER_KIND.test(file) && !OTHER_PLACE.test(file));
+  RULES.has(file) ||
+  (SOURCE.test(file) && ![TOOLING, OTHER_KIND, OTHER_PLACE].some((left) => left.test(file)));
 
 const workspaceOf = (file: string): string => file.split('/', 2).join('/');
 

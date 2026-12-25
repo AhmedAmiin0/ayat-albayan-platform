@@ -43,7 +43,7 @@ export function readCoverage(json: unknown, root: string, changes: readonly Chan
       ...change,
       lines: found?.lines.pct ?? 0,
       branches: found?.branches.pct ?? 0,
-      touched: change.changed === null ? null : touchedShare(change.changed, map[path]),
+      touched: change.changed.length === 0 ? null : touchedShare(change.changed, map[path]),
     };
   });
 }

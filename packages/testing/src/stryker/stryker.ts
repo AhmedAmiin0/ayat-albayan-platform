@@ -16,7 +16,7 @@ interface MutationConfig {
 export const NO_LOGIC: readonly string[] = [
   '!src/**/*.{test,test-util,fake,fakes,fixture,fixtures,probe}.ts',
   '!src/**/*.{types,schemas,routes,keys,builder,module,d,gen}.ts',
-  '!src/**/{index,schemas,*-schemas}.ts',
+  '!src/**/{index,schemas,*-schemas,types,*-types}.ts',
   '!src/**/{test,tests,testing}/**',
 ];
 

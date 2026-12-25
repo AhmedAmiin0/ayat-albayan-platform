@@ -2,6 +2,8 @@ const FROM = /^(?:import|export)\b[^;'"`]*?\bfrom\s*(['"])[^'"\n]+\1;?/gm;
 const BARE = /^import\s*(['"])[^'"\n]+\1;?/gm;
 const NO_CODE = /^\s*(?:$|\/\/|\/?\*)/;
 
+const LATE = /\b(import|require|mock|\w+Actual|\w+Mock)\((['"])[^'"\n]+\2/g;
+
 const statements = (text: string): RegExpExecArray[] => [
   ...text.matchAll(FROM),
   ...text.matchAll(BARE),
@@ -58,3 +60,6 @@ export function isSameCode(old: string, text: string): boolean {
   const shared = [...before].filter((line) => now.has(line));
   return shared.length * 2 >= Math.max(before.size, now.size);
 }
+
+/** A line without the module path of a late import or a mock. */
+export const withoutPaths = (line: string): string => line.replace(LATE, '$1(');

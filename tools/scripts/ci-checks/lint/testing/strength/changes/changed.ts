@@ -48,3 +48,12 @@ export function parseHunks(text: string): Hunk[] {
     at: Number(at),
   }));
 }
+
+/** Reads `git diff -U0` of many files: the hunks of each, under its new name. */
+export function parsePatch(text: string): Map<string, Hunk[]> {
+  const parts = text.split(/^diff --git /m).map((part) => ({
+    file: /^\+\+\+ b\/(.+)$/m.exec(part)?.[1],
+    hunks: parseHunks(part),
+  }));
+  return new Map(parts.flatMap(({ file, hunks }) => (file === undefined ? [] : [[file, hunks]])));
+}

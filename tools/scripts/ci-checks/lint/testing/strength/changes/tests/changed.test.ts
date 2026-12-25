@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pairMoves, parseEntries, parseHunks } from '../changed.ts';
+import { pairMoves, parseEntries, parseHunks, parsePatch } from '../changed.ts';
 
 test('entries are read with their old and new name', () => {
   const text = 'A\ta.ts\nM\tb.ts\nD\tc.ts\nR087\td.ts\te/d.ts\n';
@@ -56,4 +56,18 @@ test('hunks give the lines taken out and put in', () => {
     { removed: [3], added: [3, 4], at: 3 },
     { removed: [9, 10], added: [], at: 11 },
   ]);
+});
+
+test('a patch gives the hunks of every file under its new name', () => {
+  const one =
+    'diff --git a/a.ts b/n/a.ts\n--- a/a.ts\n+++ b/n/a.ts\n@@ -1 +1 @@\n-x\n+diff --git y\n';
+  const two = 'diff --git a/b.ts b/b.ts\n--- a/b.ts\n+++ b/b.ts\n@@ -4 +4,2 @@\n-x\n+y\n+z\n';
+  const gone = 'diff --git a/c.ts b/c.ts\n--- a/c.ts\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n';
+  assert.deepEqual(
+    [...parsePatch(one + two + gone)],
+    [
+      ['n/a.ts', [{ removed: [1], added: [1], at: 1 }]],
+      ['b.ts', [{ removed: [4], added: [4, 5], at: 4 }]],
+    ],
+  );
 });

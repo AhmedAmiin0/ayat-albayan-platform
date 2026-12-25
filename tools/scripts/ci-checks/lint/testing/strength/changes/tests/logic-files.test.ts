@@ -28,6 +28,10 @@ const NOT_LOGIC = [
   'apps/staff-web/src/routeTree.gen.ts',
   'apps/staff-web/src/features/finance/payouts/Payouts/Payouts.tsx',
   'packages/money/vitest.config.mts',
+  'packages/db/src/types.ts',
+  'packages/testing/src/vitest.ts',
+  'apps/staff-web/src/features/sales/leads/types.ts',
+  'packages/mobile-kit/src/room/model/room-types.ts',
   'tools/scripts/units/scan/tree.ts',
   'docs/57-code-quality-rules.md',
 ];
@@ -35,7 +39,7 @@ const NOT_LOGIC = [
 for (const file of LOGIC) test(`${file} holds logic`, () => assert.equal(isLogic(file), true));
 for (const file of NOT_LOGIC) test(`${file} is left out`, () => assert.equal(isLogic(file), false));
 
-const change = (file: string) => ({ file, added: true, changed: null });
+const change = (file: string) => ({ file, added: true, whole: true, changed: [] });
 
 test('changes are grouped by workspace, named from its folder', () => {
   const groups = byWorkspace(

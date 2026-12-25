@@ -32,6 +32,7 @@ test('the tests of the whole app only for a file that lies there', () => {
   assert.deepEqual(nearTests(['src/app.ts'], TESTS), ['src/tests/app.test.ts']);
 });
 
-test('none near', () => {
-  assert.deepEqual(nearTests(['src/a/b/c/d.ts'], TESTS), []);
+test('with none near, any one test: a run is what tells which lines hold code', () => {
+  assert.deepEqual(nearTests(['src/a/b/c/d.ts'], TESTS), ['src/pay/pay.test.ts']);
+  assert.deepEqual(nearTests(['src/a/b/c/d.ts'], []), []);
 });

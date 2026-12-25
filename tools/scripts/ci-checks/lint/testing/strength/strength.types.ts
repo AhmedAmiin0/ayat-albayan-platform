@@ -11,11 +11,25 @@ export interface Hunk {
   at: number;
 }
 
+export interface Moved {
+  old: string;
+  file: string;
+}
+
+/** A file on both sides of the branch. */
+export interface Compared {
+  before: string;
+  now: string;
+  hunks: readonly Hunk[];
+}
+
 export interface Change {
   file: string;
   added: boolean;
-  /** The changed lines of code; null: the whole file counts. */
-  changed: readonly number[] | null;
+  /** Look at all of it, not only at the changed lines: it is new, or one of its tests was cut. */
+  whole: boolean;
+  /** The changed lines of code of a file that was there before. */
+  changed: readonly number[];
 }
 
 export interface WorkspaceChanges {
@@ -28,7 +42,7 @@ export interface WorkspaceChanges {
 export interface Covered extends Change {
   lines: number;
   branches: number;
-  /** Of the changed lines; null when the whole file counts. */
+  /** Of the changed lines; null when there are none. */
   touched: number | null;
 }
 

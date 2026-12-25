@@ -12,8 +12,8 @@ function ranges(lines: readonly number[]): [number, number][] {
 
 /** Stryker's `--mutate` entries: a whole file, or only its changed lines (`file.ts:3-5`). */
 export const mutateArgs = (changes: readonly Change[]): string[] =>
-  changes.flatMap(({ file, changed }) =>
-    changed === null ? [file] : ranges(changed).map(([from, to]) => `${file}:${from}-${to}`),
+  changes.flatMap(({ file, whole, changed }) =>
+    whole ? [file] : ranges(changed).map(([from, to]) => `${file}:${from}-${to}`),
   );
 
 /** Takes up to `most` changed lines, the small changes first, so one big file stops no other. */
@@ -23,7 +23,10 @@ export function fit(
   most: number,
 ): Picked {
   const sized = changes
-    .map((change) => ({ change, size: change.changed?.length ?? linesOf(change.file) }))
+    .map((change) => ({
+      change,
+      size: change.whole ? linesOf(change.file) : change.changed.length,
+    }))
     .toSorted((a, b) => a.size - b.size);
   const upTo = (index: number): number =>
     sized.slice(0, index + 1).reduce((sum, { size }) => sum + size, 0);
