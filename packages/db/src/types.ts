@@ -3593,6 +3593,7 @@ export type Database = {
           room_ended_at: string | null;
           room_opened_at: string | null;
           rule_id: string | null;
+          stand_in_for: string | null;
           starts_at: string;
           status: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -3623,6 +3624,7 @@ export type Database = {
           room_ended_at?: string | null;
           room_opened_at?: string | null;
           rule_id?: string | null;
+          stand_in_for?: string | null;
           starts_at: string;
           status?: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -3653,6 +3655,7 @@ export type Database = {
           room_ended_at?: string | null;
           room_opened_at?: string | null;
           rule_id?: string | null;
+          stand_in_for?: string | null;
           starts_at?: string;
           status?: Database['public']['Enums']['lesson_status'];
           teacher_id?: string;
@@ -7986,6 +7989,7 @@ export type Database = {
           rescheduled_from_id: string | null;
           room_opened_at: string | null;
           rule_id: string | null;
+          stand_in_for: string | null;
           starts_at: string;
           status: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -8004,6 +8008,21 @@ export type Database = {
         };
       };
       integration_secret_clear: { Args: { p_key: string }; Returns: boolean };
+      keep_lesson_in_leave: {
+        Args: { p_actor: string; p_lesson: string; p_time_off: string };
+        Returns: string;
+      };
+      leaves_with_open_lessons: {
+        Args: { p_time_off?: string };
+        Returns: {
+          time_off_id: string;
+          teacher_id: string;
+          starts_at: string;
+          ends_at: string;
+          lesson_ids: string[];
+          next_at: string;
+        }[];
+      };
       pick_trial_date: { Args: { p: Json }; Returns: Json };
       short_link_record_visit: {
         Args: {
@@ -8025,6 +8044,10 @@ export type Database = {
           name: string;
           updated_at: string;
         }[];
+      };
+      taught_teachers: {
+        Args: { p_students: string[] };
+        Returns: { student_id: string; teacher_ids: string[] }[];
       };
       teacher_confirm_lesson: {
         Args: { p_actor: string; p_lesson: string; p_teacher: string };

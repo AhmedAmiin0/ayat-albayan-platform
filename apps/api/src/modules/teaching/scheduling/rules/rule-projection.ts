@@ -31,11 +31,7 @@ export const generatedKey = (ruleId: string, localDate: string): string => `${ru
  * exactly like the generator skips it. `id` is the rule's id: there is no lesson row yet.
  */
 export function projectRules(input: ProjectionInput): Projected {
-  const window = {
-    from: new Date(Math.max(input.span.from.getTime() - LOOKBACK_MS, input.now.getTime())),
-    to: input.span.to,
-  };
-  const pending = input.rules.flatMap((rule) => pendingOf(rule, { input, window }));
+  const pending = pendingIn(input);
   const wanted = new Set(input.studentIds);
   const teacher = pending.filter((p) => p.rule.teacher_id === input.teacherId).map((p) => p.busy);
   const students = pending.flatMap(({ rule, busy }) =>
@@ -44,14 +40,33 @@ export function projectRules(input: ProjectionInput): Projected {
   return { teacher, students };
 }
 
+/** The same for every teacher at once: each one's own pending hours, in no order between rules. */
+export function projectTeachers(input: PendingInput): Map<string, BusyLesson[]> {
+  const byTeacher = new Map<string, BusyLesson[]>();
+  for (const { rule, busy } of pendingIn(input)) {
+    byTeacher.set(rule.teacher_id, [...(byTeacher.get(rule.teacher_id) ?? []), busy]);
+  }
+  return byTeacher;
+}
+
+type PendingInput = Omit<ProjectionInput, 'teacherId' | 'studentIds'>;
+
 interface Pending {
   rule: ProjectedRule;
   busy: BusyLesson;
 }
 
 interface PendingCtx {
-  input: ProjectionInput;
+  input: PendingInput;
   window: UtcWindow;
+}
+
+function pendingIn(input: PendingInput): Pending[] {
+  const window = {
+    from: new Date(Math.max(input.span.from.getTime() - LOOKBACK_MS, input.now.getTime())),
+    to: input.span.to,
+  };
+  return input.rules.flatMap((rule) => pendingOf(rule, { input, window }));
 }
 
 /** The rule's occurrences in the window that no generated row holds yet, in time order. */

@@ -147,8 +147,11 @@ GET /lessons/:id/recordings access=recordings.read guards=- code=- ModerationCon
 GET /lessons/:id/report-form access=reports.read guards=- code=- ReportEntryController.form
 GET /lessons/:id/resources access=lessons.read guards=- code=- LessonResourcesController.staffList
 GET /lessons/:id/ring access=classroom.join guards=- code=- LessonCallController.staffState
+GET /lessons/:id/stand-ins access=lessons.write guards=HrPartGuard code=- StandInController.teachers
 GET /lessons/:id/word-marks access=reports.read guards=- code=- WordMarksController.list
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
+GET /lessons/in-leave access=lessons.write guards=HrPartGuard code=- StandInController.list
+GET /lessons/in-leave/:timeOffId access=lessons.write guards=HrPartGuard code=- StandInController.rows
 GET /lessons/month access=lessons.read guards=- code=- LessonsController.month
 GET /lessons/overview access=lessons.read guards=- code=- LessonsController.overview
 GET /me/notifications access=notifications.push guards=- code=- NotificationsController.list
@@ -300,6 +303,7 @@ GET /teachers access=teachers.read guards=- code=- TeachersController.list
 GET /teachers/:id access=teachers.read guards=- code=- TeachersController.get
 GET /teachers/:id/availability access=availability.read guards=OwnTeacherGuard code=- AvailabilityController.grid
 GET /teachers/:id/time-off access=availability.read guards=OwnTeacherGuard code=- AvailabilityController.timeOff
+GET /teachers/:id/time-off/touched access=availability.read guards=HrPartGuard,OwnTeacherGuard code=- TouchedLessonsController.touched
 GET /teachers/me access=self.teacher guards=- code=- TeacherMeController.me
 GET /teachers/me/channels access=self.teacher guards=- code=- TeacherChannelsController.mine
 GET /teachers/me/channels/:id/lesson-window access=self.teacher guards=- code=- ChannelLessonController.teacherWindow
@@ -484,6 +488,7 @@ POST /lessons/:id/files access=recordings.manage guards=- code=- LessonFilesCont
 POST /lessons/:id/files/upload-url access=recordings.manage guards=- code=200 LessonFilesController.uploadUrl
 POST /lessons/:id/join-link access=classroom.links guards=- code=200 ClassroomController.sendLink
 POST /lessons/:id/join-link/url access=classroom.host guards=- code=200 ClassroomController.linkUrl
+POST /lessons/:id/keep-in-leave access=lessons.write guards=HrPartGuard code=204 StandInController.keep
 POST /lessons/:id/page-marks access=reports.write guards=- code=200 PageMarksController.save
 POST /lessons/:id/propose access=self.teacher guards=- code=- LessonProposalsController.propose
 POST /lessons/:id/reschedule access=lessons.write guards=- code=200 LessonRescheduleController.reschedule

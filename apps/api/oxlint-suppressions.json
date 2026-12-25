@@ -8092,9 +8092,6 @@
     }
   },
   "src/modules/teaching/lessons/reschedule/reschedule-one.service.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     },
@@ -8501,7 +8498,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/scheduling/rules/rule-projection.ts": {

@@ -4,6 +4,7 @@ import {
   INBOX_INACTIVE_LEAVE_MS,
   type LiveTargets,
   refreshCrmInbox,
+  refreshStandIns,
 } from '@ab/client-core';
 import { onlineManager } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -46,6 +47,7 @@ const targets: LiveTargets = {
   },
   // A gated inbox write (CRM_INBOX_LIVE_EVENT): the keys it names go stale, never a poll.
   crm: (payload) => void refreshCrmInbox(client, payload),
+  lessons: (payload) => void refreshStandIns(client, payload),
 };
 
 /**

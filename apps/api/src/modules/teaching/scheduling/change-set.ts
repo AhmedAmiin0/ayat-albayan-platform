@@ -33,6 +33,10 @@ export type NewLesson = {
   override_reason: string | null;
   rescheduled_from_id: string | null;
   student_ids: string[];
+  /** The teacher a stand-in takes it from; the database settles whose lesson it is. */
+  stand_in_for?: string;
+  /** Stay confirmed: the database allows it at the same start only (docs/81 §5.4). */
+  keep_confirmed?: true;
 };
 
 export type NewRule = {

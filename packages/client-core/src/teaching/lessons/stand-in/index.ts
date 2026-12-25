@@ -1,7 +1,7 @@
 export { leaveCancelBody, otherTimeBody, standInBody } from './decision-bodies';
 export { leaveLessonMutations } from './leave-lesson.mutations';
 export { saveDecisions } from './save-decisions';
-export { standInStaleKeys } from './stand-in-live';
+export { refreshStandIns, STAND_IN_LIVE_EVENT, standInStaleKeys } from './stand-in-live';
 export { timeOffStaleKeys } from './time-off.keys';
 export {
   coverListQuery,
