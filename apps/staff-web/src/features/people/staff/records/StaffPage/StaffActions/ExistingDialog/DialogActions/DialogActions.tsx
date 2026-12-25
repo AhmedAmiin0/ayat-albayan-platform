@@ -5,7 +5,7 @@ export function DialogActions({ count, busy, onSend, isDone, onClose }: DialogAc
   if (isDone) return <Button onClick={onClose}>{t.common.close}</Button>;
   return (
     <>
-      <Button variant="ghost" onClick={onClose}>
+      <Button variant="ghost" disabled={busy} onClick={onClose}>
         {t.common.cancel}
       </Button>
       <Button disabled={count === 0 || busy} aria-busy={busy || undefined} onClick={onSend}>

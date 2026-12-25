@@ -1,5 +1,5 @@
 import type { StaffCandidate } from '@ab/shared';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
@@ -71,5 +71,22 @@ describe('adding those the academy already knows, when some do not work there no
     const dialog = await openDialog(LEFT);
     expect(dialog.queryByRole('checkbox', { name: new RegExp(E.all) })).toBeNull();
     expect(dialog.getByRole<HTMLButtonElement>('button', addName(0)).disabled).toBe(true);
+  });
+});
+
+describe('while they are being added', () => {
+  it('the dialog stays, so that who was left out is not missed', async () => {
+    let answer: (result: object) => void = () => undefined;
+    mockApi.onWrite(() => new Promise<object>((resolve) => (answer = resolve)));
+    const dialog = await openDialog(CANDIDATES);
+    fireEvent.click(dialog.getByRole('button', addName(3)));
+    const cancel = () => dialog.queryByRole<HTMLButtonElement>('button', { name: t.common.cancel });
+    await waitFor(() => expect(cancel()?.disabled).toBe(true));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(dialog.getByRole('button', { name: t.common.close }));
+    answer({ added: [HUDA.id], skipped: [] });
+    expect(await dialog.findByText('أُضيف شخص واحد')).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

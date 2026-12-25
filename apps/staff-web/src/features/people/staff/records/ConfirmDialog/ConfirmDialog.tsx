@@ -2,18 +2,19 @@ import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import { hrErrorText } from '@/features/people/staff/api';
 import type { ConfirmDialogProps } from './ConfirmDialog.types';
 
-/** A change that asks first: cancel has the focus, and a refusal is said in its own words. */
+/** A change that asks first: cancel has the focus, and it stays until the answer is there. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const { title, text, yes, onYes, onClose, write } = props;
   const problem = hrErrorText(write.error);
+  const leave = () => (write.isPending ? undefined : onClose());
   return (
     <Dialog
       title={title}
-      onClose={onClose}
+      onClose={leave}
       compact
       actions={
         <>
-          <Button variant="secondary" data-autofocus onClick={onClose}>
+          <Button variant="secondary" data-autofocus disabled={write.isPending} onClick={leave}>
             {t.common.cancel}
           </Button>
           <Button
