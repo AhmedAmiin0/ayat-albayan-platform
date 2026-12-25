@@ -31,7 +31,7 @@ function readers({ lesson, first }: DecidedLesson): Record<Hearer, Reader[]> {
 
 const subjectOf = ({ change, lesson }: DecidedLesson): string =>
   change.kind === 'lesson_kept'
-    ? `${lesson.id}:kept:${change.timeOffId}`
+    ? `${lesson.id}:kept:${change.timeOffId}:${change.answeredAt}`
     : `${lesson.id}@${Date.parse(lesson.starts_at)}`;
 
 function event(decided: DecidedLesson, { tz, students }: Reader) {

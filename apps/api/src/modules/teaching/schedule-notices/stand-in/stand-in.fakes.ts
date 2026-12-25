@@ -19,10 +19,11 @@ export const STAND_IN: ScheduleChange = {
   standInFrom: 'T1',
   actorId: 'pADMIN',
 };
-export const kept = (timeOffId: string): ScheduleChange => ({
+export const kept = (timeOffId: string, answeredAt = '2026-10-30T09:00:00Z'): ScheduleChange => ({
   kind: 'lesson_kept',
   lessonId: 'L1',
   timeOffId,
+  answeredAt,
   actorId: 'pADMIN',
 });
 export const row = (over: Parameters<typeof lessonRow>[0] = {}) =>

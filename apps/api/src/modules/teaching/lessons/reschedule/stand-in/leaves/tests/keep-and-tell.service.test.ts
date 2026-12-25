@@ -22,11 +22,14 @@ function setup(answer: string) {
 }
 
 describe('KeepAndTell: the teacher hears that the lesson stays (docs/81 §5.7)', () => {
-  it('the answer is announced once, with who gave it', async () => {
+  it('the answer is announced once, with who gave it and when', async () => {
     const { keep, heard } = setup('kept');
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-02T10:00:00Z') });
     await expect(keep()).resolves.toBe(true);
+    vi.useRealTimers();
+    const answered = { timeOffId: LEAVE, answeredAt: '2026-10-02T10:00:00.000Z' };
     expect(heard.mock.calls).toEqual([
-      [{ kind: 'lesson_kept', lessonId: LESSON_ID, timeOffId: LEAVE, actorId: ADMIN.id }],
+      [{ kind: 'lesson_kept', lessonId: LESSON_ID, ...answered, actorId: ADMIN.id }],
     ]);
   });
 
@@ -36,7 +39,7 @@ describe('KeepAndTell: the teacher hears that the lesson stays (docs/81 §5.7)',
     expect(heard).not.toHaveBeenCalled();
   });
 
-  it.each(['not_in_leave', 'closed', 'started'])('a refusal (%s) announces nothing', async (no) => {
+  it.each(['not_in_leave', 'closed'])('a refusal (%s) announces nothing', async (no) => {
     const { keep, heard } = setup(no);
     await expect(keep()).rejects.toThrow();
     expect(heard).not.toHaveBeenCalled();

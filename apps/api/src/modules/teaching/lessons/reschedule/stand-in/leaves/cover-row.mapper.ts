@@ -5,15 +5,19 @@ import { type AskedLesson, programsOf } from '@/modules/teaching/lessons/resched
 interface Shown {
   view: LessonView;
   proposed: CoverTeacher | null;
+  now: Date;
 }
 
-export const coverRow = (lesson: AskedLesson, { view, proposed }: Shown): CoverRow => ({
+/** From its very start a lesson can only be cancelled or stay as usual (docs/81 §5.8). */
+export const hasStarted = ({ starts_at }: AskedLesson, now: Date): boolean => starts_at <= now;
+
+export const coverRow = (lesson: AskedLesson, { view, proposed, now }: Shown): CoverRow => ({
   students: lesson.students.map(({ id, name, gender }) => ({ id, name, gender })),
   group: null,
   programs: programsOf(lesson),
   lesson: view,
   asked_time: lesson.asked_time === null ? null : new Date(lesson.asked_time).toISOString(),
-  started: false,
+  started: hasStarted(lesson, now),
   days: null,
   way: 'lesson',
   proposed,

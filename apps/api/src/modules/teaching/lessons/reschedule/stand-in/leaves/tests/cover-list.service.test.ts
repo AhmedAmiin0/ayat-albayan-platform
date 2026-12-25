@@ -31,6 +31,8 @@ interface Case {
   asked?: ReturnType<typeof aLessonRow>[];
 }
 
+const BOTH = [lesson(LATE, AT.late), lesson(EARLY, AT.early)];
+
 function setup({ open = [EARLY, LATE], leave = { id: LEAVE }, asked = [] }: Case) {
   const leaves = open.length > 0 ? [{ time_off_id: LEAVE, lesson_ids: open }] : [];
   const world = standInWorld({
@@ -49,7 +51,8 @@ function setup({ open = [EARLY, LATE], leave = { id: LEAVE }, asked = [] }: Case
     { window } as unknown as LessonViews,
     world.candidates,
   );
-  return { ...world, window, list: () => service.of(LEAVE) };
+  const list = (now = '2026-10-02T10:00:00Z') => service.of(LEAVE, new Date(now));
+  return { ...world, window, list };
 }
 
 describe('CoverLists.of: the lessons of one leave, each with a proposal', () => {
@@ -95,6 +98,33 @@ describe('CoverLists.of: the lessons of one leave, each with a proposal', () => 
     const cover = await list();
     expect([cover.left, cover.next]).toEqual([1, '2026-10-05T14:00:00.000Z']);
     expect(cover.rows.map((row) => row.lesson.id)).toEqual([LATE]);
+  });
+
+  it('a lesson that has just begun is on the list, first, and nobody is proposed', async () => {
+    const early = '2026-10-04T14:00:00.000Z';
+    const before = await setup({ asked: BOTH }).list('2026-10-04T13:59:59.999Z');
+    expect(before.rows.map((row) => row.started)).toEqual([false, false]);
+    const cover = await setup({ asked: BOTH }).list(early);
+    expect(cover).toMatchObject({ server_now: early, left: 2, next: early });
+    expect(cover.rows.map((row) => [row.lesson.id, row.started, row.proposed?.id])).toEqual([
+      [EARLY, true, undefined],
+      [LATE, false, HUDA],
+    ]);
+  });
+
+  it('asks who could teach only for the lessons still to come', async () => {
+    const { list, candidates, trips } = setup({ asked: BOTH });
+    const propose = vi.spyOn(candidates, 'propose');
+    await list('2026-10-04T14:20:00.000Z');
+    expect(propose.mock.calls.map(([rows]) => rows.map((row) => row.id))).toEqual([[LATE]]);
+    const ended = setup({ asked: BOTH });
+    const cover = await ended.list('2026-10-06T10:00:00.000Z');
+    expect(cover.rows.map((row) => [row.started, row.proposed])).toEqual([
+      [true, null],
+      [true, null],
+    ]);
+    expect(trips).toContain('teachers');
+    expect(ended.trips).toEqual([RPC, 'lessons']);
   });
 
   it('a leave with nothing left is an empty list; no lesson or teacher is read', async () => {

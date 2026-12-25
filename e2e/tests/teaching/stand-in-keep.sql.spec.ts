@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { family, rolledBack, type Tx } from '../../support/core/rls';
 import { BASE, HOUR, MIN } from '../../support/edit-time';
 import { teacher } from '../../support/people/hr';
+import { undecidedOf } from '../../support/teaching/leave-answers';
 import {
   keepInLeave,
   leave,
@@ -21,8 +22,13 @@ async function world(tx: Tx) {
   const student = await family(tx, { phone: '+966500000133', teacherId: id });
   const off = await leave(tx, { teacher: id, from: BASE, to: BASE + DAY });
   const lesson = await lessonAt(tx, { teacher: id, at: BASE + HOUR, student });
-  const answers = () => tx<{ after: { time_off_id: string } }[]>`select after from public.audit_log
-    where entity = 'lessons' and entity_id = ${lesson} and action = 'kept_in_leave'`;
+  const answers = () => tx<{ leave: string; hour: Date; from: Date; to: Date }[]>`
+    select after ->> 'time_off_id' as leave,
+           (after ->> 'lesson_starts_at')::timestamptz as hour,
+           (after ->> 'leave_starts_at')::timestamptz as from,
+           (after ->> 'leave_ends_at')::timestamptz as to
+      from public.audit_log
+     where entity = 'lessons' and entity_id = ${lesson} and action = 'kept_in_leave'`;
   return { id, student, off, lesson, answers };
 }
 
@@ -37,20 +43,30 @@ test.describe('a lesson of a leave kept as usual', () => {
       expect(await keepInLeave(tx, { lesson, leave: off })).toBe('kept');
       expect(await openLeaves(tx, { teachers: [id] })).toHaveLength(0);
       expect(await keepInLeave(tx, { lesson, leave: off })).toBe('already');
-      expect((await answers()).map((row) => row.after)).toEqual([{ time_off_id: off }]);
+      const days = { from: new Date(BASE), to: new Date(BASE + DAY) };
+      expect([...(await answers())]).toEqual([
+        { leave: off, hour: new Date(BASE + HOUR), ...days },
+      ]);
     });
   });
 
-  test('refuses a lesson decided before, begun, or of no such leave', async () => {
+  test('a lesson that has begun is answered too, and is the job’s again', async () => {
     await rolledBack(async (tx) => {
-      const { id, student, off, lesson, answers } = await world(tx);
+      const { id, student } = await world(tx);
+      const today = await leave(tx, { teacher: id, from: Date.now() - DAY, to: Date.now() + HOUR });
+      const begun = await lessonAt(tx, { teacher: id, at: Date.now() - 10 * MIN, student });
+      expect(await undecidedOf(tx, [begun])).toEqual([begun]);
+      expect(await keepInLeave(tx, { lesson: begun, leave: today })).toBe('kept');
+      expect(await undecidedOf(tx, [begun])).toEqual([]);
+    });
+  });
+
+  test('refuses a lesson decided before, or of no such leave', async () => {
+    await rolledBack(async (tx) => {
+      const { off, lesson, answers } = await world(tx);
       const other = await teacher(tx, { name: 'معلمة أخرى' });
       const theirs = await leave(tx, { teacher: other, from: BASE, to: BASE + DAY });
       expect(await keepInLeave(tx, { lesson, leave: theirs })).toBe('not_in_leave');
-      const today = await leave(tx, { teacher: id, from: Date.now() - DAY, to: Date.now() + HOUR });
-      const begun = await lessonAt(tx, { teacher: id, at: Date.now() - 10 * MIN, student });
-      expect(await keepInLeave(tx, { lesson: begun, leave: today })).toBe('started');
-      expect(await keepInLeave(tx, { lesson: begun, leave: off })).toBe('not_in_leave');
       await moveLesson(tx, { lesson, fromStatus: 'scheduled', teacher: other, at: BASE + HOUR });
       expect(await keepInLeave(tx, { lesson, leave: off })).toBe('closed');
       expect(await answers()).toHaveLength(0);

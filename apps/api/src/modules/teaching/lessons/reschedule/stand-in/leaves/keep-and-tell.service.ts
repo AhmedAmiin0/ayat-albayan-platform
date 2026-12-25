@@ -16,7 +16,8 @@ export class KeepAndTell extends KeepInLeave {
 
   override async keep(input: KeepInput): Promise<boolean> {
     const isAnswer = await super.keep(input);
-    if (isAnswer) await this.events.scheduleChanged({ kind: 'lesson_kept', ...input });
+    const answeredAt = new Date().toISOString();
+    if (isAnswer) await this.events.scheduleChanged({ kind: 'lesson_kept', ...input, answeredAt });
     return isAnswer;
   }
 }

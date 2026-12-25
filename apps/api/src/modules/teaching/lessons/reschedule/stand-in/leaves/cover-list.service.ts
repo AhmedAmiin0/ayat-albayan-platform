@@ -8,13 +8,13 @@ import {
 } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 import { StandInCandidates } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';
-import { coverRow } from './cover-row.mapper';
+import { coverRow, hasStarted } from './cover-row.mapper';
 import { LeavesRepo } from './leaves.repo';
 
 const byStart = (a: AskedLesson, b: AskedLesson): number =>
   a.starts_at.getTime() - b.starts_at.getTime() || a.id.localeCompare(b.id);
 
-/** GET /lessons/in-leave/:timeOffId: the open lessons of one leave, each with a proposal. */
+/** GET /lessons/in-leave/:timeOffId: a leave's open lessons, with a proposal for those to come. */
 @Injectable()
 export class CoverLists {
   constructor(
@@ -26,13 +26,15 @@ export class CoverLists {
 
   async of(timeOffId: string, now = new Date()): Promise<CoverList> {
     const lessons = await this.open(timeOffId);
+    const toCome = lessons.filter((lesson) => !hasStarted(lesson, now));
     const [views, proposals] = await Promise.all([
       this.viewsOf(lessons),
-      this.candidates.propose(lessons.map(standInRow)),
+      this.candidates.propose(toCome.map(standInRow)),
     ]);
     const rows = lessons.flatMap((lesson) => {
       const view = views.get(lesson.id);
-      return view ? [coverRow(lesson, { view, proposed: proposals.get(lesson.id) ?? null })] : [];
+      const proposed = proposals.get(lesson.id) ?? null;
+      return view ? [coverRow(lesson, { view, proposed, now })] : [];
     });
     const next = lessons[0]?.starts_at.toISOString() ?? null;
     return { server_now: now.toISOString(), left: rows.length, next, rows };
