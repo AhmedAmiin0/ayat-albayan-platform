@@ -777,11 +777,6 @@
       "count": 1
     }
   },
-  "src/features/finance/teacher-earnings/TeacherEarningsPage/TeacherEarningsPage.test.tsx": {
-    "typescript/restrict-template-expressions": {
-      "count": 1
-    }
-  },
   "src/features/finance/teacher-earnings/TeacherEarningsPage/TeacherEarningsPage.tsx": {
     "ab/module-boundaries": {
       "count": 1

@@ -2,7 +2,7 @@ import { mappedRouteForm } from '@ab/client-core';
 import { earningIdsOf, parseAmount, payCeiling } from '@ab/money';
 import { teacherEarningRoutes } from '@ab/shared';
 import { useSelector } from '@tanstack/react-form';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { t, useAppForm, useUploadMaxBytes } from '@ab/web-kit';
 import { paidAtDay, paidAtFor } from '@/features/finance/payments';
 import { moneyText } from '@/features/finance/subscriptions';
@@ -45,7 +45,10 @@ const summaryOf = (count: number, ceiling: number) =>
 
 /** The amount defaults to what the ticked sessions owe; a refused pay keeps its own line. */
 export function usePayDialog({ teacher, selected, outstanding, onSaved }: PayDialogProps) {
-  const ceiling = payCeiling(selected, outstanding);
+  // As it was when the dialog opened: after a lost answer the balance read again may already count
+  // this very payment, and the press that asks for its answer must still go out. The server refuses
+  // an overpayment.
+  const [ceiling] = useState(() => payCeiling(selected, outstanding));
   const maxBytes = useUploadMaxBytes();
   const { save, requestId } = usePayTeacher(teacher.id, onSaved);
   const form = useAppForm(

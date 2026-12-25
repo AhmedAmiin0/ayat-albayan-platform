@@ -30,7 +30,7 @@ export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
   const [toast, setToast] = useState<string | null>(null);
   const ledger = useMutation({ mutationFn: () => downloadCsv({ kind: 'teacher-ledger', params: { month: currentMonth(), teacherId } }) });
 
-  if (balance.isError) return <FormAlert>{t.common.notFound}</FormAlert>;
+  if (balance.isLoadingError) return <FormAlert>{t.common.notFound}</FormAlert>;
   if (!balance.data) return <ListSkeleton />;
   const data = balance.data;
   const canPay = data.outstanding > 0;
