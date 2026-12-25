@@ -445,7 +445,7 @@ It copies the **current non-empty** env values of the keys above into the table 
 
 ## Before and after a fill
 
-A step that fills or moves settings on the live server must change nothing a family or a teacher reads. `keep` shows whether it did: it records a check sum of every setting, message template, notification rule, translation, saved reply, price list, role and WhatsApp number setting, and of what `GET /settings/public` answers, and later names what differs. It prints names only (`changed settings/academy_timezone/value`), never a value, and it only reads.
+A step that fills or moves settings on the live server must change nothing a family or a teacher reads. `keep` shows whether it did: it records a check sum of every setting, message template (with its approval, also per number), notification rule, translation, saved reply, price list, role, WhatsApp number and Meta app setting, of the day each saved secret was last written, and of what `GET /settings/public` answers, and later names what differs. It prints names only (`changed settings/academy_timezone/value`), never a value, and it only reads.
 
 ```bash
 # On the VPS, in /opt/ayat-albayan-staging, before the step and again after it:
@@ -453,7 +453,9 @@ A step that fills or moves settings on the live server must change nothing a fam
 docker compose exec -T ayat-api-a node dist/scripts/keep.js compare < keep-before.json
 ```
 
-`compare` ends with 0 and `same: <n> checked` when nothing differs, with 1 and one line for each `changed`, `gone` or `new` name, and with 2 when it could not tell. Rows the step adds on purpose show as `new`. The API keeps settings for a short while, so wait a minute after the step. The record stands on the server's disk, not in the container, so it lives through a deploy; delete it afterwards, and never send it anywhere: a check sum of a short value can be guessed. Rows of people, lessons and money are not in it: they change by themselves all day.
+`compare` ends with 0 and `same: <n> checked` when nothing differs, with 1 and one line for each `changed`, `gone` or `new` name, and with 2 when it could not tell. Rows the step adds on purpose show as `new`. The API keeps settings for a short while, so wait a minute after the step. The record stands on the server's disk, not in the container, so it lives through a deploy; a version of `keep` that watches something else refuses it («record again»), so record and compare on the same image where you can. Delete it afterwards, and never send it anywhere: a check sum of a short value can be guessed. Rows of people, lessons and money are not in it: they change by themselves all day.
+
+Some lines may not be the step's doing: a template's or its number's `status` can be Meta's decision, a `saved_replies` line can be a member of staff who edited a reply, and `…secret…/updated_at` also changes when the same secret is saved again. Not watched at all: the server's `.env`.
 
 ## GitHub Actions
 

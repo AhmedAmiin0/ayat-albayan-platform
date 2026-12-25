@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
+import { unexpected } from './keep.error';
 import { KeyCell, Parts } from './keep.schemas';
-import type { CompareInput, Comparison, KeepRow, KeptTable, SumsByName } from './keep.types';
+import type { CompareInput, Comparison, KeepRow, KeptPlace, SumsByName } from './keep.types';
 
 /** The order of an object's keys means nothing, so it must not change the sum. */
 function inOrder(_key: string, value: unknown): unknown {
@@ -9,7 +10,7 @@ function inOrder(_key: string, value: unknown): unknown {
   return Object.fromEntries(Object.entries(parts.data).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-const sumOf = (value: unknown): string =>
+export const sumOf = (value: unknown): string =>
   createHash('sha256').update(JSON.stringify(value, inOrder)).digest('hex');
 
 /** Many small records as one. */
@@ -20,11 +21,21 @@ export const joined = (all: readonly SumsByName[]): SumsByName =>
 export const sumsOf = (place: string, entries: KeepRow): SumsByName =>
   Object.fromEntries(Object.entries(entries).map(([name, v]) => [`${place}/${name}`, sumOf(v)]));
 
-/** One sum for each cell of a table, named `<table>/<key>/<column>`. */
-export function sumsOfRows({ table, key, read }: KeptTable, rows: readonly KeepRow[]): SumsByName {
+/** One sum for each cell of a place, named `<place>/<key>/<column>`. */
+export function sumsOfRows({ place, key, read }: KeptPlace, rows: readonly KeepRow[]): SumsByName {
+  const keyOf = (row: KeepRow, column: string) => {
+    const cell = KeyCell.safeParse(row[column]);
+    if (!cell.success) throw unexpected(place);
+    return cell.data;
+  };
+  const cellOf = (row: KeepRow, column: string) => {
+    const cell = row[column];
+    if (cell === undefined) throw unexpected(place);
+    return [column, cell] as const;
+  };
   const ofRow = (row: KeepRow): SumsByName => {
-    const place = [table, ...key.map((column) => KeyCell.parse(row[column]))].join('/');
-    return sumsOf(place, Object.fromEntries(read.map((column) => [column, row[column] ?? null])));
+    const name = [place, ...key.map((column) => keyOf(row, column))].join('/');
+    return sumsOf(name, Object.fromEntries(read.map((column) => cellOf(row, column))));
   };
   return joined(rows.map(ofRow));
 }

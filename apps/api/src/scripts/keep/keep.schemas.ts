@@ -8,6 +8,8 @@ export const Sums = z.record(z.string(), z.hash('sha256'));
 /** What `record` writes and `compare` reads back. */
 const KeepRecord = z.strictObject({
   version: z.literal(1),
+  /** The sum of what was watched: another version of the program may watch something else. */
+  watched: z.hash('sha256'),
   sums: Sums.refine((sums) => Object.keys(sums).length > 0),
 });
 

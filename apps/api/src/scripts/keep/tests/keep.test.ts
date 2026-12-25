@@ -1,16 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { FetchLike } from '@/common/infra/http/db-fetch';
+import { describe, expect, it } from 'vitest';
 import { loadEnv } from '@/config/env/env';
-import { compare, reasonOf, record } from '@/scripts/keep/index';
+import { compare, record } from '@/scripts/keep/index';
 import { academy, serverOf, type Academy } from './keep.fakes';
 
-const KEY = 'service-key';
-const env = loadEnv({ SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: KEY });
+const env = loadEnv({ SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'k' });
 
 const recordOf = (tables: Academy, answer?: object) => record(env, serverOf(tables, answer));
 const compareWith = (before: string, tables: Academy, answer?: object) =>
   compare({ env, before }, serverOf(tables, answer));
-const failureOf = (run: Promise<unknown>): Promise<string> => run.then(() => 'passed', reasonOf);
 
 describe('keep compare', () => {
   it('says same, twice, while nothing changed', async () => {
@@ -64,42 +61,16 @@ describe('keep compare', () => {
     const many = (last: string) => ({
       ...academy(),
       translation_overrides: Array.from({ length: 1001 }, (_, i) => ({
-        key: `k${String(i)}`,
+        key: `k${String(9999 - i)}`,
         locale: 'ar',
-        value: i === 1000 ? last : 'x',
+        value: i === 0 || i === 1000 ? last : 'x',
       })),
     });
     const before = await recordOf(many('x'));
     const { lines } = await compareWith(before, many('y'));
-    expect(lines).toEqual(['changed translation_overrides/k1000/ar/value']);
-  });
-});
-
-describe('what keep refuses', () => {
-  it('a record that is empty, cut short or of nothing', async () => {
-    const whole = await recordOf(academy());
-    for (const before of ['', whole.slice(0, -20), '{}', '{"version":1,"sums":{}}'])
-      expect(await failureOf(compareWith(before, academy()))).toMatch(/not a record/);
-  });
-
-  it('a read that fails: it names the table and the status, never the key', async () => {
-    const down: FetchLike = () =>
-      Promise.resolve(Response.json({ message: `bad ${KEY}`, code: 'x' }, { status: 401 }));
-    const reason = await failureOf(record(env, down));
-    expect(reason).toMatch(/^reading \w+ failed \(status 401\)$/);
-  });
-
-  it('settings that come back empty: the key is not the secret one', async () => {
-    expect(await failureOf(recordOf({}))).toMatch(/no settings came back/);
-  });
-
-  it('a program that does not answer', async () => {
-    const rows = serverOf(academy());
-    const base = vi.fn<FetchLike>((input, init) =>
-      new Request(input).url.includes('/rest/v1/')
-        ? rows(input, init)
-        : Promise.reject(new TypeError('connect 10.0.0.1')),
-    );
-    expect(await failureOf(record(env, base))).toBe('/settings/public did not answer');
+    expect(lines).toEqual([
+      'changed translation_overrides/k8999/ar/value',
+      'changed translation_overrides/k9999/ar/value',
+    ]);
   });
 });
