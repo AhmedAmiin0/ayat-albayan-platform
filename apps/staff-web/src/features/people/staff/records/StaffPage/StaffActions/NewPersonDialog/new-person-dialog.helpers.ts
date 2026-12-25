@@ -1,5 +1,4 @@
 import {
-  WORK_KINDS,
   workKindSchema,
   type StaffCandidate,
   type StaffCreate,
@@ -8,13 +7,17 @@ import {
 import { t } from '@ab/web-kit';
 import { HR_ERROR_TEXT } from '@/features/people/staff/api';
 import {
+  departmentOptions,
+  textOf,
+  WORK_OPTIONS,
+} from '@/features/people/staff/records/person-fields';
+import {
   candidateKey,
   roleText,
 } from '@/features/people/staff/records/StaffPage/StaffActions/candidates';
 import type { NewPersonValues } from './NewPersonDialog.types';
 
 const N = t.hr.newPerson;
-const S = t.hr.staff;
 
 export const START: NewPersonValues = {
   who: '',
@@ -38,25 +41,12 @@ export const whoOptions = (candidates: readonly StaffCandidate[]) => [
   })),
 ];
 
-/** One that is switched off stays in old files and is not offered to a new person. */
-const departmentOptions = (groups: readonly StaffDepartment[] = []) => [
-  { value: '', label: t.hr.list.noDepartment },
-  ...groups.filter(({ active }) => active).map(({ id, name }) => ({ value: id, label: name })),
-];
-
-const WORK_OPTIONS = [
-  { value: '', label: t.common.unset },
-  ...WORK_KINDS.map((value) => ({ value, label: S.workKinds[value] })),
-];
-
 /** What is chosen from a list, in the order of the form. */
 export const choiceFields = (groups: readonly StaffDepartment[] | undefined) =>
   [
     { name: 'department_id', label: N.department, options: departmentOptions(groups) },
     { name: 'work_kind', label: N.workKind, options: WORK_OPTIONS },
   ] as const;
-
-const textOf = (typed: string): string | null => typed.trim() || null;
 
 interface Person {
   candidate: StaffCandidate | undefined;

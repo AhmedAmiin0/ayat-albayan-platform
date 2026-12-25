@@ -1,6 +1,6 @@
 import { Card, cn, Switch, t } from '@ab/web-kit';
 import { partsOnText } from '@/features/people/staff/api';
-import { IconTile } from '@/features/people/staff/settings/IconTile';
+import { IconTile } from '@/features/people/staff/IconTile';
 import type { ModuleBannerProps } from './ModuleBanner.types';
 
 /** The switch over the three parts, and how many of them work. */
