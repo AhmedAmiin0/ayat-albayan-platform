@@ -87,3 +87,10 @@ test('a test taken out or cut brings the whole file it is named after', () => {
 test('a file deleted with its test leaves nothing to measure', () => {
   assert.deepEqual(changesOf({ [PAY]: null, [PAY_TEST]: null }), []);
 });
+
+test('a new file with the name of a deleted one is new', () => {
+  const file = 'packages/money/src/x/pay.ts';
+  assert.deepEqual(changesOf({ [PAY]: null, [file]: 'export const tax = 5;\n' }), [
+    { file, added: true, changed: null },
+  ]);
+});

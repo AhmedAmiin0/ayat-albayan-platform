@@ -15,19 +15,39 @@ test('entries are read with their old and new name', () => {
 
 test('a small file that comes out as deleted and added is one that moved', () => {
   const entries = parseEntries('A\tnew/a.ts\nD\told/a.ts\nD\told/b.ts\nA\tnew/c.ts\n');
-  assert.deepEqual(pairMoves(entries), [
-    { old: 'old/a.ts', file: 'new/a.ts' },
-    { old: null, file: 'new/c.ts' },
-    { old: 'old/b.ts', file: null },
-  ]);
+  assert.deepEqual(
+    pairMoves(entries, () => true),
+    [
+      { old: 'old/a.ts', file: 'new/a.ts' },
+      { old: null, file: 'new/c.ts' },
+      { old: 'old/b.ts', file: null },
+    ],
+  );
 });
 
 test('of two deleted files with one name each goes to one added file at most', () => {
   const entries = parseEntries('A\tn/a.ts\nA\tm/a.ts\nD\to/a.ts\n');
-  assert.deepEqual(pairMoves(entries), [
-    { old: 'o/a.ts', file: 'n/a.ts' },
-    { old: null, file: 'm/a.ts' },
+  assert.deepEqual(
+    pairMoves(entries, () => true),
+    [
+      { old: 'o/a.ts', file: 'n/a.ts' },
+      { old: null, file: 'm/a.ts' },
+    ],
+  );
+});
+
+test('two files that share only their name are one deleted and one new', () => {
+  const entries = parseEntries('A\tnew/a.ts\nD\told/a.ts\n');
+  const asked: string[] = [];
+  const isSame = (old: string, file: string): boolean => {
+    asked.push(`${old} ${file}`);
+    return false;
+  };
+  assert.deepEqual(pairMoves(entries, isSame), [
+    { old: null, file: 'new/a.ts' },
+    { old: 'old/a.ts', file: null },
   ]);
+  assert.deepEqual(asked, ['old/a.ts new/a.ts']);
 });
 
 test('hunks give the lines taken out and put in', () => {

@@ -23,9 +23,12 @@
         "$TURBO_ROOT$/e2e/shard-durations.json",
         "$TURBO_ROOT$/e2e/tests/**",
         "$TURBO_ROOT$/refactor/lanes-v2/**",
-        "$TURBO_ROOT$/apps/staff-mobile/package.json",
         "$TURBO_ROOT$/apps/*/stryker.config.mjs",
         "$TURBO_ROOT$/packages/*/stryker.config.mjs",
+        "$TURBO_ROOT$/apps/*/package.json",
+        "$TURBO_ROOT$/packages/*/package.json",
+        "$TURBO_ROOT$/packages/testing/src/stryker/**",
+        "$TURBO_ROOT$/packages/{core,money,schedule,time}/src/**",
         "$TURBO_ROOT$/patches/**",
         "$TURBO_ROOT$/package.json",
         "$TURBO_ROOT$/pnpm-workspace.yaml"

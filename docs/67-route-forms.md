@@ -263,7 +263,7 @@ Write each test red first, and list «behaviour -> test» in the PR body.
 **4. Pilots**
 - The existing NameSection.test.tsx and AccountScreen.test.tsx assertions stay unchanged (trimmed body, t.account.save, t.account.saving, saveIn label). Move NameSection.test.tsx into the folder. Add the lock-regression case to one pilot.
 
-**Mutation testing**: there is no Stryker config on develop. Do not create one in this lane. Name issue-key and failure-errors in the PR body as the mutation-test targets for the Stryker setup lane.
+**Mutation testing**: docs/57 §7.4. The set-up is shared; add issue-key and failure-errors to the files that the package's `stryker.config.mjs` names.
 
 == DESIGN REVIEW ==
 - TextField and FormFrame in each kit get a Name.showcase.tsx covering states, RTL/LTR, dark, reduced motion, a 44 px target, role alert and a11y labels.

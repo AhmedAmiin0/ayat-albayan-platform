@@ -17,21 +17,23 @@ export function parseEntries(text: string): Entry[] {
     });
 }
 
-/** Git calls a small file that moved and got other import paths deleted and added: join the two. */
-export function pairMoves(entries: readonly Entry[]): Entry[] {
-  const gone = entries.filter(({ file }) => file === null).map(({ old }) => old);
-  const joined = entries
-    .filter(({ file }) => file !== null)
-    .map((entry) => {
-      const at = gone.findIndex((old) => isSameName(old, entry));
-      return at < 0 ? entry : { ...entry, old: gone.splice(at, 1)[0] ?? null };
-    });
+/**
+ * Git calls a small file that moved and got other import paths deleted and added: joins the two if
+ * they have one name and `isSame` finds the same code in them.
+ */
+export function pairMoves(
+  entries: readonly Entry[],
+  isSame: (old: string, file: string) => boolean,
+): Entry[] {
+  const gone = entries.flatMap(({ old, file }) => (file === null && old !== null ? [old] : []));
+  const isMove = (old: string, file: string): boolean =>
+    posix.basename(old) === posix.basename(file) && isSame(old, file);
+  const joined = entries.flatMap(({ old, file }) => {
+    if (file === null) return [];
+    const at = old === null ? gone.findIndex((path) => isMove(path, file)) : -1;
+    return [{ old: at < 0 ? old : (gone.splice(at, 1)[0] ?? null), file }];
+  });
   return [...joined, ...gone.map((old) => ({ old, file: null }))];
-}
-
-function isSameName(old: string | null, { old: known, file }: Entry): boolean {
-  if (known !== null || old === null || file === null) return false;
-  return posix.basename(old) === posix.basename(file);
 }
 
 const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm;

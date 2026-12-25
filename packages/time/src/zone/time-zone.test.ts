@@ -18,9 +18,9 @@ describe('tzChoices', () => {
   });
 
   it('every zone offered is one the engine knows', () => {
-    const resolved = (timeZone: string): string =>
-      new Intl.DateTimeFormat('en', { timeZone }).resolvedOptions().timeZone;
-    expect(TZ_OPTIONS.map(resolved)).toHaveLength(14);
+    for (const timeZone of TZ_OPTIONS) {
+      expect(() => new Intl.DateTimeFormat('en', { timeZone }), timeZone).not.toThrow();
+    }
   });
 });
 

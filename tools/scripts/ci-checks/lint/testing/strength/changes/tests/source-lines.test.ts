@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { codeLines, newBindings } from '../source-lines.ts';
+import { codeLines, isSameCode, newBindings } from '../source-lines.ts';
 
 const FILE = `import { addDays } from './days';
 import {
@@ -29,4 +29,16 @@ test('a binding that now stands for something else is new', () => {
   const text = FILE.replace('{ addDays }', '{ addWeeks as addDays }');
   assert.deepEqual(newBindings(FILE, text), ['addDays']);
   assert.deepEqual(newBindings(FILE, `import * as days from './days';\n`), ['days']);
+});
+
+test('two texts are the same code when at least half of the lines of each are in the other', () => {
+  const [one, two, three] = ['a();', 'b();', 'c();'];
+  assert.equal(isSameCode(`${one}\n${two}`, `// moved\n${two}\n${three}`), true);
+  assert.equal(isSameCode(one, `${one}\n${two}\n${three}`), false);
+  assert.equal(isSameCode(one, two), false);
+});
+
+test('files without code, such as two barrels, are the same code', () => {
+  assert.equal(isSameCode(`export * from './a';`, `export * from './b';`), true);
+  assert.equal(isSameCode(`export * from './a';`, 'a();'), false);
 });

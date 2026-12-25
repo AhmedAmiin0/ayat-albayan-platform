@@ -7,7 +7,7 @@ const REPORTING = 'src/modules/reporting';
 export const DECISIONS = [
   'src/common/rules/**/*.ts',
   'src/common/jobs/work/turn/{verdict,work-turn}.ts',
-  'src/modules/**/*.{plan,rules,policy}.ts',
+  'src/**/*.{plan,rules,policy}.ts',
   'src/modules/sales/pipeline/{move/board-move,trial/trial-state}.ts',
   `${REPORTING}/report-pdf/{ready/render-cutoff,paper/report-paper.taker}.ts`,
   `${REPORTING}/word-marks/word-marks.service.ts`,

@@ -8,6 +8,8 @@ on:
     paths:
       - 'apps/**/*.ts'
       - 'packages/**/*.ts'
+      - 'apps/**/*.test.tsx'
+      - 'packages/**/*.test.tsx'
       - '!**/*.types.ts'
       - '**/stryker.config.mjs'
       - 'tools/scripts/ci-checks/lint/testing/strength/**'

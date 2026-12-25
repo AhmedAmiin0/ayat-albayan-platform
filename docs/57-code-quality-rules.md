@@ -640,8 +640,8 @@ package is at 90.8 % branches, api `modules/finance` at 87.4 / 72.9.
   inspected (run 44482650589, «test others») failed on a runner shutdown (exit 143), not a test. No
   test-level flake is visible in that window; the coverage job (§7.4) should also upload the JUnit
   report so flakes become countable.
-- **Nothing enforces red-first.** Rule 4 asks for tests next to code; no check looks at changed files,
-  coverage, or whether a test failed before the fix.
+- **Nothing enforces red-first.** Rule 4 asks for tests next to code; no check looks at whether a test
+  failed before the fix (changed files and coverage: §7.4).
 
 ### 7.3 What TDD changes in practice
 
@@ -901,8 +901,8 @@ default test, a render-count test for #5).
    each platform's (phones read bigger) as two named scales from one source, or one scale?
 5. **Showcase access:** `/_design` and the phone «Design» screen visible to admins in production, or
    only in preview/staging builds?
-6. **Coverage gate number:** ≥ 90 % lines and ≥ 80 % branches on changed logic files (proposed), report-only
-   for the first week?
+6. **Coverage gate number:** built, §7.4: 90 % lines and 80 % branches of a new logic file, 90 % of the
+   changed lines of an old one.
 7. **Events transport:** outbox table + Supabase Realtime broadcast (proposed, uses what exists), or add
    pg-boss now for the API-side listeners as well?
 8. **Zustand persistence on the web:** drafts in `sessionStorage` (today: tab life) or `localStorage`

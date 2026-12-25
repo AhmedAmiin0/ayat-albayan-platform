@@ -46,3 +46,15 @@ export function newBindings(old: string, text: string): string[] {
     .filter((binding) => !before.has(binding))
     .map(localName);
 }
+
+function codeOf(text: string): Set<string> {
+  const lines = text.split('\n');
+  return new Set([...codeLines(text)].map((line) => lines[line - 1]?.trim() ?? ''));
+}
+
+/** Whether two files are one that moved: half of the lines of code of each are in the other. */
+export function isSameCode(old: string, text: string): boolean {
+  const [before, now] = [codeOf(old), codeOf(text)];
+  const shared = [...before].filter((line) => now.has(line));
+  return shared.length * 2 >= Math.max(before.size, now.size);
+}

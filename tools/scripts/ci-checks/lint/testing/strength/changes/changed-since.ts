@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { pairMoves, parseEntries, parseHunks } from './changed.ts';
 import { filesOfTest } from './files-of-test.ts';
-import { codeLines, newBindings } from './source-lines.ts';
+import { codeLines, isSameCode, newBindings } from './source-lines.ts';
 import type { Change, Entry, Hunk } from '../strength.types.ts';
 
 interface Moved {
@@ -30,17 +30,20 @@ class Branch {
   }
 
   entries(): Entry[] {
-    const text = this.git('diff', '-M', '--name-status', `${this.#base}..HEAD`);
-    return pairMoves(parseEntries(text)).filter(({ old, file }) => CODE.test(file ?? old ?? ''));
+    // -l0: git stops looking for moves above a number of files, and the large moves are above it.
+    const text = this.git('diff', '-M', '-l0', '--name-status', `${this.#base}..HEAD`);
+    const code = parseEntries(text).filter(({ old, file }) => CODE.test(file ?? old ?? ''));
+    return pairMoves(code, (old, file) => isSameCode(...this.#sides({ old, file })));
   }
 
-  compare({ old, file }: Moved): { before: string; now: string; hunks: Hunk[] } {
-    const sides = [`${this.#base}:${old}`, `HEAD:${file}`] as const;
-    return {
-      before: this.git('show', sides[0]),
-      now: this.git('show', sides[1]),
-      hunks: parseHunks(this.git('diff', '-U0', ...sides)),
-    };
+  #sides({ old, file }: Moved): [string, string] {
+    return [this.git('show', `${this.#base}:${old}`), this.git('show', `HEAD:${file}`)];
+  }
+
+  compare(moved: Moved): { before: string; now: string; hunks: Hunk[] } {
+    const [before, now] = this.#sides(moved);
+    const diff = this.git('diff', '-U0', `${this.#base}:${moved.old}`, `HEAD:${moved.file}`);
+    return { before, now, hunks: parseHunks(diff) };
   }
 }
 
