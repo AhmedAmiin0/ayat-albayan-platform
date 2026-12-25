@@ -25,6 +25,8 @@ export const HR_KEYS: Permission[] = [
 export interface HrRender {
   keys?: Permission[];
   on?: boolean;
+  /** False: the public settings are asked for, as after a reload. */
+  known?: boolean;
 }
 
 /** Realtime never answers here, so no test opens a socket; one about it brings its own client. */
@@ -33,18 +35,22 @@ function keepOffline(): void {
   vi.spyOn(supabase.realtime, 'setAuth').mockReturnValue(new Promise(() => undefined));
 }
 
-export function renderHr(ui: ReactElement, { keys = HR_KEYS, on = true }: HrRender = {}) {
+/** The public settings with the module and its staff file on, or both off. */
+export const hrSwitches = (on: boolean) => ({
+  ...PUBLIC_SETTING_DEFAULTS,
+  hr_enabled: on,
+  hr_staff_file_enabled: on,
+  custom: {},
+});
+
+export function renderHr(ui: ReactElement, scene: HrRender = {}) {
+  const { keys = HR_KEYS, on = true, known = true } = scene;
   keepOffline();
   const me: Me = { id: ME, email: null, role: 'admin', permissions: keys };
   const client = new QueryClient();
   client.setDefaultOptions({ queries: { retry: false }, mutations: { retry: false } });
   client.setQueryData(meQuery.queryKey, me);
-  client.setQueryData(publicConfigQuery.queryKey, {
-    ...PUBLIC_SETTING_DEFAULTS,
-    hr_enabled: on,
-    hr_staff_file_enabled: on,
-    custom: {},
-  });
+  if (known) client.setQueryData(publicConfigQuery.queryKey, hrSwitches(on));
   render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
   return client;
 }
