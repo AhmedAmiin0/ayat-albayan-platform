@@ -5,6 +5,7 @@ import { renderWithQuery } from '@/test/query';
 import { InboxScreen } from '@/inbox/screens/InboxScreen';
 import { thread, uid } from '@/inbox/shared/thread-fixtures';
 import { mockCall } from '@ab/testing/mock-call';
+import { routeParams } from '@/inbox/leads/crm/contacts/testing/route-params';
 
 // An English run: the native flag is LTR (jest.setup reports RTL, the Arabic default).
 jest.mock('react-native/Libraries/ReactNative/I18nManager', () => {
@@ -18,7 +19,14 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  ...jest
+    .requireActual('@/inbox/leads/crm/contacts/testing/route-params')
+    .screenRouterMock({ push: jest.fn() }),
+}));
+beforeEach(() => {
+  routeParams().params = {};
+});
 
 const teacher: ThreadView = {
   ...thread,

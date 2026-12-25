@@ -9,6 +9,7 @@ export interface CardActionsProps {
   busy: boolean;
   /** The move button, where the reader returns when the move sheet closes. */
   moveRef?: Ref<View>;
-  onChat: () => void;
+  /** None on a deal card: a deal has no chat button. */
+  onChat?: () => void;
   onMove: () => void;
 }

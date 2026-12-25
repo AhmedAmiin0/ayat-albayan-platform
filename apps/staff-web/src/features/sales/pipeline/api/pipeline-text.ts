@@ -1,6 +1,6 @@
 import type { LeadStatus } from '@ab/catalog';
 import { formatPhone } from '@ab/core';
-import type { PipelineCard, PipelineMoveReason } from '@ab/shared';
+import type { DealCard, PipelineCard, PipelineMoveReason } from '@ab/shared';
 import { clockOf, weekdayDayMonth } from '@ab/time';
 import { t, viewerZone, type Clock } from '@ab/web-kit';
 
@@ -13,6 +13,10 @@ export function cardName(card: Pick<PipelineCard, 'name' | 'phone'>): string {
   if (card.name !== null && card.name.trim() !== '') return card.name;
   return card.phone === null ? P.card.noName : formatPhone(card.phone);
 }
+
+/** A deal's title, or its word when the title holds a number the viewer may not see. */
+export const dealTitle = (card: Pick<DealCard, 'title'>): string =>
+  card.title ?? P.deals.hiddenTitle;
 
 /** A name for a sentence: a number is isolated left to right inside the Arabic words. */
 export const spokenName = (card: Pick<PipelineCard, 'name' | 'phone'>): string =>
@@ -45,3 +49,6 @@ export function reasonText({ reason, at, clock, now }: ReasonAsk): string {
   const when = Date.parse(at) <= now.getTime() ? P.move.soon : `${day} ${time}`;
   return fill(P.reasons[reason], { day, time, when });
 }
+
+/** A name, title or stage inside a sentence: isolated (U+2068 … U+2069) in either direction. */
+export const isolated = (text: string): string => `\u2068${text}\u2069`;

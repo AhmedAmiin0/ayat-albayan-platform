@@ -12,7 +12,8 @@ const baseSchema = z.enum(['admin', 'sales']);
  * nothing, so no pipeline read is ever sent.
  */
 export function usePipelineAccess(): PipelineAccess {
-  const on = crmSectionOn(usePublicConfig(), 'pipeline');
+  const config = usePublicConfig();
+  const on = crmSectionOn(config, 'pipeline');
   const can = usePermissions();
   const actor = useMeActor();
   const base = baseSchema.safeParse(actor?.role).data ?? null;
@@ -23,6 +24,8 @@ export function usePipelineAccess(): PipelineAccess {
     read: holds('pipeline.read'),
     move: holds('pipeline.move'),
     inbox: holds('inbox.read'),
+    contacts: holds('contacts.read'),
+    custom: on && config.crm_pipeline_source === 'custom',
     me: actor?.id ?? null,
   };
 }

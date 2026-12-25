@@ -8,7 +8,7 @@ import type { PipelineHeadProps } from './PipelineHead.types';
  * the More menu with the subtitle and the note. Under 768 px the app bar already names the page, so
  * the title is spoken only and the controls move to the chip row.
  */
-export function PipelineHead({ board, narrow, views, onOwner }: PipelineHeadProps) {
+export function PipelineHead({ board, narrow, views, settingsNote, onOwner }: PipelineHeadProps) {
   return (
     <PageHead className="mb-3 max-md:mb-0">
       <Cartouche className="max-md:sr-only">{t.crm.pipeline.title}</Cartouche>
@@ -18,7 +18,7 @@ export function PipelineHead({ board, narrow, views, onOwner }: PipelineHeadProp
           {board?.owners_shown === true && (
             <OwnerFilter owner={board.owner} owners={board.owners} onChange={onOwner} />
           )}
-          <PipelineHelp canMove={board?.can_move === true} />
+          <PipelineHelp canMove={board?.can_move === true} settingsNote={settingsNote} />
         </div>
       )}
     </PageHead>

@@ -11,11 +11,11 @@ export function StageRow({ row, disabled, onPick }: StageRowProps) {
       </li>
     );
   return (
-    <li className="grid gap-1" data-move-stage={row.move.stage}>
+    <li className="grid gap-1" data-move-stage={row.key}>
       <Button
         variant="secondary"
         disabled={disabled}
-        onClick={() => onPick(row)}
+        onClick={() => onPick(row.key)}
         className="justify-start"
       >
         {row.label}

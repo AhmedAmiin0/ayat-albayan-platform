@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { OWNED_SETTING_KEYS } from '../../ownership';
 import { SETTING_DEFAULTS, SETTINGS_REGISTRY } from '../../registry';
-import { CRM_SECTION_KEY, CRM_SECTIONS, CRM_SETTING_KEYS, crmSectionOn } from './index';
+import {
+  CRM_PIPELINE_SOURCES,
+  CRM_SECTION_KEY,
+  CRM_SECTIONS,
+  CRM_SETTING_KEYS,
+  crmPipelineSourceSchema,
+  crmSectionOn,
+  isCrmSettingKey,
+} from './index';
 
 const ALL_OFF = SETTING_DEFAULTS;
 
@@ -49,5 +57,32 @@ describe('crmSectionOn: the one question later phases ask', () => {
     const values = { ...ALL_OFF, crm_pipeline_enabled: true };
     expect(crmSectionOn(values, 'pipeline')).toBe(true);
     expect(CRM_SECTIONS.filter((s) => crmSectionOn(values, s))).toEqual(['pipeline']);
+  });
+});
+
+describe('crm_pipeline_source: the stage source of the pipeline (docs/77-crm-pipeline-plan)', () => {
+  it('is lead statuses by default, or custom, public, owned by the crm sections route', () => {
+    expect(CRM_PIPELINE_SOURCES).toEqual(['lead_status', 'custom']);
+    expect(SETTINGS_REGISTRY.crm_pipeline_source).toMatchObject({
+      type: 'enum',
+      default: 'lead_status',
+      options: CRM_PIPELINE_SOURCES,
+      module: 'crm',
+      ownedBy: 'crm_sections',
+      form: false,
+      patch: false,
+      public: true,
+    });
+    expect(OWNED_SETTING_KEYS.crm_pipeline_source).toBe('crm_sections');
+  });
+
+  it('is no section switch', () => {
+    expect(CRM_SETTING_KEYS).not.toContain('crm_pipeline_source');
+    expect(isCrmSettingKey('crm_pipeline_source')).toBe(false);
+  });
+
+  it('reads anything unknown as lead statuses', () => {
+    expect(crmPipelineSourceSchema.catch('lead_status').parse('custom')).toBe('custom');
+    expect(crmPipelineSourceSchema.catch('lead_status').parse('boards')).toBe('lead_status');
   });
 });

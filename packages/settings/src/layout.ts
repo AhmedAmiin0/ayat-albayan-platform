@@ -48,6 +48,7 @@ export const SETTINGS_LAYOUT = {
     'whatsapp_calls_enabled',
     'calls_permission_template',
     ...CRM_SETTING_KEYS,
+    'crm_pipeline_source',
   ],
   schedule: [...SCHEDULE_KEYS, ...ATTEND_KEYS],
   classroom: ['join_opens_before_min', 'join_closes_after_min', 'default_meeting_title', 'meeting_max_minutes',
