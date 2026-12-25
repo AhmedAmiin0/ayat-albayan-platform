@@ -7,8 +7,8 @@ export interface EditStaffDialogProps {
 }
 
 export interface EditValues {
-  /** Whose account the file is tied to, by key; empty for nobody's. */
-  who: string;
+  /** Whose account the file is tied to; null for nobody's. */
+  who: StaffCandidate | null;
   own_name: string;
   job_title: string;
   department_id: string;

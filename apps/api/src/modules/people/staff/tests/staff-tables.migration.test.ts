@@ -40,6 +40,13 @@ describe('the staff migrations (docs/81-hr.md §6)', () => {
     expect(flat).toContain(`revoke all on ${all} from anon, authenticated;`);
   });
 
+  it.each(['leader_id', 'manager_id'])('deletes no row that is named as %s', (column) => {
+    const { flat } = staffMigration('staff_tables');
+    expect(flat).toMatch(
+      new RegExp(`${column} uuid references public\\.staff_members \\(id\\)[,;]`),
+    );
+  });
+
   it('lets the API add an opening and read it, nothing more', () => {
     const { flat } = staffMigration('staff_papers');
     expect(flat).toContain('revoke all on public.staff_opens from service_role;');

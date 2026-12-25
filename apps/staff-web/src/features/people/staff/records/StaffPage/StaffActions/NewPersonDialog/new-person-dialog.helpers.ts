@@ -7,7 +7,7 @@ import type { NewPersonValues } from './NewPersonDialog.types';
 const N = t.hr.newPerson;
 
 export const START: NewPersonValues = {
-  who: '',
+  who: null,
   own_name: '',
   job_title: '',
   department_id: '',

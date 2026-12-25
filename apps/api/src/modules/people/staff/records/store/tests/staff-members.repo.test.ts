@@ -54,8 +54,11 @@ describe('StaffMembersRepo', () => {
     ]);
   });
 
-  it('says a row with a contract, paper or opening is not empty', async () => {
-    const held = violates('23503', 'staff_papers_member_id_fkey');
+  it.each([
+    ['holds a contract, paper or opening', 'staff_papers_member_id_fkey'],
+    ['leads a department', 'staff_departments_leader_id_fkey'],
+  ])('says a row is not empty when it %s', async (_when, named) => {
+    const held = violates('23503', named);
     const { db } = fakeDb({ staff_members: [held] });
     expect(await answerOf(new StaffMembersRepo(db).remove(M1))).toEqual([409, 'not_empty']);
   });

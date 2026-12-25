@@ -9,7 +9,7 @@ import { choiceOf, importPeople, outcomeOf } from './existing-dialog.helpers';
 export function useExistingDialog({ candidates, onClose }: ExistingDialogProps) {
   const [pressed, setPressed] = useState<readonly string[]>([]);
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
-  const save = useHrWrite(importPeople, (result, people) => setOutcome(outcomeOf(result, people)));
+  const save = useHrWrite(importPeople, (result, asked) => setOutcome(outcomeOf(result, asked)));
   const said = useRef<HTMLParagraphElement>(null);
   useFocusOnChange(said, outcome);
   const shown = candidates.slice(0, STAFF_IMPORT_MAX);
@@ -29,7 +29,11 @@ export function useExistingDialog({ candidates, onClose }: ExistingDialogProps) 
     },
     /** Who was left out is said by the answer, so the dialog waits for it. */
     leave: () => (save.isPending && outcome === null ? undefined : onClose()),
-    actions: { count: chosen.length, busy: save.isPending, onSend: () => save.mutate(chosen) },
+    actions: {
+      count: chosen.length,
+      busy: save.isPending,
+      onSend: () => save.mutate({ chosen, shown }),
+    },
     error: hrErrorText(save.error),
   };
 }

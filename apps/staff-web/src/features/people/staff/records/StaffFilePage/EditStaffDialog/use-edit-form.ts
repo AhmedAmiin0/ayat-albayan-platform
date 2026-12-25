@@ -2,7 +2,8 @@ import { apiErrorCode, mappedRouteForm } from '@ab/client-core';
 import { staffPatchSchema, staffRoutes } from '@ab/shared';
 import { useAppForm, usePermissions, usePhoneEntry } from '@ab/web-kit';
 import { changedFields, staffWrites, useHrWrite } from '@/features/people/staff/api';
-import { useStaffCandidates } from '@/features/people/staff/records/use-staff-candidates';
+import { useAccountChoice } from '@/features/people/staff/records/use-account-choice';
+import { WHO_CODES, WHO_GONE } from '@/features/people/staff/records/WhoField';
 import {
   EDIT_FIELDS,
   isLinked,
@@ -26,13 +27,14 @@ export function useEditForm({ person, onClose }: EditStaffDialogProps) {
   const { can } = usePermissions();
   /** An account opens the file to whoever signs in with it, so the server asks for this right. */
   const canTie = !linked && can('staff.papers');
-  const accounts = useStaffCandidates(canTie);
-  const accountOf = ({ who }: EditValues) => accounts.chosen(who);
+  const accounts = useAccountChoice(canTie, edit);
   const editedOf = (values: EditValues) => ({
     values,
     phone: entry.check.e164,
-    account: accountOf(values),
+    account: accounts.accountOf(values.who),
   });
+  const isNamed = ({ who }: EditValues) => linked || accounts.accountOf(who) !== undefined;
+  const ownIssues = (v: EditValues) => (isNamed(v) ? [] : phoneIssues(entry.check));
 
   async function send({ version, ...row }: { version: number }) {
     const changes = changedFields(row, rowOf(startOf(known), linked));
@@ -54,10 +56,13 @@ export function useEditForm({ person, onClose }: EditStaffDialogProps) {
     mappedRouteForm({
       route: staffRoutes.patch,
       defaultValues: startOf(known).values,
-      check: (v: EditValues) => (linked || accountOf(v) ? [] : phoneIssues(entry.check)),
+      codeFields: WHO_CODES,
+      check: (v: EditValues) => (accounts.isGone(v.who) ? WHO_GONE : ownIssues(v)),
       toBody: (v: EditValues) => ({ ...rowOf(editedOf(v), linked), version: known.version }),
       send: (body) => send(body).catch(goOn),
     }),
   );
-  return { form, entry, linked, theirs, accounts, canTie };
+  /** The number the file holds itself, or the one typed for it. */
+  const ownPhone = known.phone_e164 ?? entry.check.e164;
+  return { form, entry, linked, theirs, accounts, canTie, ownPhone };
 }

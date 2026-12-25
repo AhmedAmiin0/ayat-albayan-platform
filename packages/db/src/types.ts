@@ -8311,6 +8311,7 @@ export type Database = {
         Returns: {
           active: boolean;
           name: string;
+          phone_tail: string | null;
           profile_id: string | null;
           role: Database['public']['Enums']['user_role'];
           teacher_id: string | null;

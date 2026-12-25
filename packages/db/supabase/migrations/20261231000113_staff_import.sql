@@ -5,7 +5,8 @@
 --    a family's login and a test account all answer not_found; a login that is not that teacher's
 --    answers login_mismatch. Creating and editing a row ask it too.
 -- 2. staff_candidates: who has no row yet, by name; a teacher with a login is one person. Not
---    active: the teacher left, or the login is switched off.
+--    active: the teacher left, or the login is switched off. phone_tail: the last four digits of
+--    the number that staff_people will show, to tell two of one name apart; the rest stays here.
 -- 3. staff_import: adds each person or says why not; the rest go on. It takes the lock of
 --    staff_person_rules once for the whole list, so nobody is added twice at the same moment. The
 --    activity lines are written with the people, so none is added without a line.
@@ -32,10 +33,12 @@ $$;
 
 create or replace function public.staff_candidates()
   returns table (
-    teacher_id uuid, profile_id uuid, name text, role public.user_role, active boolean)
+    teacher_id uuid, profile_id uuid, name text, role public.user_role, active boolean,
+    phone_tail text)
   language sql stable security definer set search_path = '' as $$
   select t.id, p.id, person.name, coalesce(p.role, 'teacher'),
-    coalesce(t.status = 'active', true) and p.disabled_at is null
+    coalesce(t.status = 'active', true) and p.disabled_at is null,
+    right(coalesce(t.phone_e164, p.phone_e164), 4)
   from public.teachers t
   full join public.profiles p on p.id = t.profile_id
   cross join lateral (select coalesce(t.display_name_ar, p.full_name) as name) person

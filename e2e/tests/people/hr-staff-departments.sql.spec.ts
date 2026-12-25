@@ -76,6 +76,24 @@ test.describe('the departments', () => {
     });
   });
 
+  test('keeps its leader: an empty file is deleted only once somebody else leads', async () => {
+    await rolledBack(async (tx) => {
+      const leader = await ownStaff(tx, 'مسؤولة بلا بيانات');
+      const next = await ownStaff(tx, 'المسؤولة بعدها');
+      const id = await department(tx, 'قسم له مسؤولة', leader);
+      const remove = () => tx`delete from public.staff_members where id = ${leader}`;
+      const leaderNow = async () => {
+        const { items } = await read(tx);
+        return items.find((one) => one.id === id)?.leader_id;
+      };
+      expect(await refusal(tx, () => asApi(tx, remove))).toBe('staff_departments_leader_id_fkey');
+      expect(await leaderNow()).toBe(leader);
+      await tx`update public.staff_departments set leader_id = ${next} where id = ${id}`;
+      expect(await refusal(tx, remove)).toBe('ok');
+      expect(await leaderNow()).toBe(next);
+    });
+  });
+
   test('takes a name once, whatever its spaces', async () => {
     await rolledBack(async (tx) => {
       await department(tx, 'قسم التجربة');

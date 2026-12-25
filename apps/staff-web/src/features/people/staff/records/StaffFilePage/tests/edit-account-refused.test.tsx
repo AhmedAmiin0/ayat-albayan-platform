@@ -61,14 +61,18 @@ describe('an account that cannot be tied to the file', () => {
     expect(field(N.who)?.value).toBe(login?.profile_id);
   });
 
-  it('somebody else made a file for it a moment ago: the name is asked for again', async () => {
+  it('somebody else made a file for it a moment ago: said once, where it was chosen', async () => {
     const others = { items: CANDIDATES.slice(0, 2) };
     const { dialog } = await refused(409, { code: 'person_taken' }, () =>
       mockApi.answer('GET', '/hr/staff/candidates', others),
     );
     expect(await dialog.findByText(ERRORS.person_taken)).toBeTruthy();
     await waitFor(() => expect(field(N.name)?.value).toBe(PERSON.name));
-    expect(field(N.who)?.value).toBe('');
+    expect(dialog.getAllByText(ERRORS.person_taken)).toHaveLength(1);
+    expect(field(N.who)?.value).toBe(login?.profile_id);
+    save();
+    await waitFor(() => expect(document.activeElement).toBe(field(N.who)));
+    expect(sentOf(mockApi)).toHaveLength(1);
   });
 
   it('somebody else changed the file first: the choice stays for the next save', async () => {
@@ -85,9 +89,14 @@ describe('an account that cannot be tied to the file', () => {
     });
   });
 
-  it('somebody else tied the file first: theirs stays and nothing is asked here', async () => {
+  it.each([
+    ['another account', CANDIDATES[1]],
+    ['the same account', login],
+  ])('somebody else tied the file to %s first: theirs stays', async (_which, theirs) => {
     const { dialog, store } = await refused(409, { code: 'changed' }, () => {
-      store.file = { ...PERSON, profile_id: CANDIDATES[1]?.profile_id ?? null, version: 2 };
+      store.file = { ...PERSON, profile_id: theirs?.profile_id ?? null, version: 2 };
+      const items = CANDIDATES.filter((one) => one !== theirs);
+      mockApi.answer('GET', '/hr/staff/candidates', { items });
     });
     await waitFor(() => expect(field(N.who)).toBeNull());
     expect(dialog.getByText(t.hr.file.edit.linked)).toBeTruthy();

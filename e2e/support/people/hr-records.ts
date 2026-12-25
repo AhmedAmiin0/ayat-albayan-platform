@@ -1,4 +1,5 @@
 import type { Tx } from '../core/rls';
+import { staffUser } from '../messaging/crm';
 
 // The functions of the staff records as the API calls them (docs/81-hr-plan.md), for the
 // hr-staff-*.sql.spec.ts specs. Every person is invented.
@@ -12,6 +13,13 @@ export async function asApi<T>(tx: Tx, query: () => Promise<T>): Promise<T> {
   await tx`reset role`;
   return result;
 }
+
+/** A login of a test account: the staff file never lists one. */
+export const testLogin = async (tx: Tx, tag: string): Promise<string> => {
+  const login = await staffUser(tx, { tag, role: 'teacher' });
+  await tx`update public.profiles set is_test = true where id = ${login}`;
+  return login;
+};
 
 interface StaffPageAsk {
   /** The database holds other specs' people too: only these are listed. */

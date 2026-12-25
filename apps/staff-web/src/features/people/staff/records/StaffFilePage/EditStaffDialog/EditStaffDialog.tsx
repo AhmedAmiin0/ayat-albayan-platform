@@ -4,6 +4,7 @@ import { DepartmentField } from '@/features/people/staff/records/DepartmentField
 import { WhoField } from '@/features/people/staff/records/WhoField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import { StaffPicker } from '@/features/people/staff/StaffPicker';
+import { AccountNote } from './AccountNote';
 import type { EditStaffDialogProps } from './EditStaffDialog.types';
 import { useEditStaffDialog } from './use-edit-staff-dialog';
 
@@ -14,12 +15,18 @@ export function EditStaffDialog(props: EditStaffDialogProps) {
     <StaffFormDialog form={form} title={v.title} messages={v.messages} onClose={props.onClose}>
       {v.canTie && (
         <form.AppField name="who">
-          {(f) => <WhoField {...v.who} value={f.state.value} onChange={f.handleChange} />}
+          {({ state, handleChange }) => (
+            <WhoField
+              {...v.who}
+              value={state.value}
+              issues={state.meta.errors}
+              onChange={handleChange}
+            />
+          )}
         </form.AppField>
       )}
-      {v.isNamed ? (
-        <p className="text-sm text-ink-2">{t.hr.file.edit.linked}</p>
-      ) : (
+      <AccountNote {...v.note} />
+      {!v.isNamed && (
         <>
           <form.AppField name="own_name">{(f) => <f.TextField {...v.name} />}</form.AppField>
           <PhoneNumberField entry={v.entry} {...v.phone} />

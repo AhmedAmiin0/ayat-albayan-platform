@@ -2,7 +2,8 @@
 -- The people of the academy and their contracts (docs/81-hr.md §6).
 --
 -- 1. staff_departments: a department and who leads it. A leader who has ended stays on the row
---    until the office names another: the API shows it, the database does not refuse it.
+--    until the office names another: the API shows it, the database does not refuse it. The row of
+--    whoever leads a department or a person is not deleted (23503): the office names another first.
 -- 2. staff_members: one row per person. A teacher or a login keeps its own name and phone; only a
 --    person with neither carries own_name. Deleting a teacher or a login leaves the row, which then
 --    keeps the name itself (staff_person_rules). lives_abroad: null = not asked yet. version is
@@ -66,7 +67,7 @@ create table if not exists public.staff_members (
 );
 
 alter table public.staff_departments
-  add column if not exists leader_id uuid references public.staff_members (id) on delete set null;
+  add column if not exists leader_id uuid references public.staff_members (id);
 
 create table if not exists public.staff_contracts (
   id uuid primary key default gen_random_uuid(),

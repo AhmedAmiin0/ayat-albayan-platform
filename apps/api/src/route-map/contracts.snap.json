@@ -16109,6 +16109,17 @@
        "active": {
         "type": "boolean"
        },
+       "phone_tail": {
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^\\d{4}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
        "same_name_file": {
         "anyOf": [
          {

@@ -16,6 +16,12 @@ export const staffCandidateSchema = z.object({
   role: userRoleSchema,
   /** False: a teacher who left or a login that is switched off; never picked beforehand. */
   active: z.boolean(),
+  /** The last four digits of the account's number, null when it has none: two may share a name. */
+  phone_tail: z
+    .string()
+    .regex(/^\d{4}$/)
+    .nullable()
+    .optional(),
   /** A file without an account under the same name: perhaps this person's own. */
   same_name_file: staffFileNameSchema.nullable().optional(),
 });

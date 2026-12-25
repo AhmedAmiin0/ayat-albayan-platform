@@ -81,6 +81,14 @@ describe('the functions of the staff records', () => {
     expect(flat).toContain("not (c.kind = 'fixed' and c.until_day_was is null)");
   });
 
+  it('gives the end of the number that the file will show, and never the whole number', () => {
+    const { flat } = staffMigration('staff_import');
+    expect(flat).toContain('right(coalesce(t.phone_e164, p.phone_e164), 4)');
+    expect(flat.match(/phone_e164/g)).toHaveLength(2);
+    const shown = 'coalesce(t.phone_e164, p.phone_e164, m.own_phone_e164)';
+    expect(staffMigration('staff_people').flat).toContain(shown);
+  });
+
   it('says of everybody not on file yet whether they still work here', () => {
     const { flat } = staffMigration('staff_import');
     expect(flat).toContain("coalesce(t.status = 'active', true) and p.disabled_at is null");

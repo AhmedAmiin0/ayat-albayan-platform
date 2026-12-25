@@ -33,7 +33,7 @@ const ownManager = ({ manager_id, manager }: StaffFile) => (manager_id === null 
 export const startOf = (file: StaffFile): Edited => ({
   phone: file.phone_e164,
   values: {
-    who: '',
+    who: null,
     own_name: file.name,
     job_title: file.job_title ?? '',
     department_id: file.department?.id ?? '',
@@ -51,6 +51,10 @@ export function leaderHint(personId: string, department: StaffDepartment | undef
   const counts = leader !== null && leader.id !== personId;
   return counts ? E.managerHintNamed.replace('{name}', leader.name) : E.managerHint;
 }
+
+/** Named as the roles page names the right. */
+export const needsRightText = (): string =>
+  E.needsRight.replace('{right}', t.permissions.items['staff.papers']);
 
 const LIVES_ABROAD: Readonly<Record<Residence, boolean | null>> = {
   unset: null,
@@ -105,7 +109,7 @@ export function keepTyped(mine: Edited, before: StaffFile, now: StaffFile): Edit
   return {
     phone: from('own_phone_e164').phone,
     values: {
-      who: mine.values.who,
+      who: isLinked(now) ? null : mine.values.who,
       own_name: from('own_name').values.own_name,
       job_title: from('job_title').values.job_title,
       department_id: from('department_id').values.department_id,

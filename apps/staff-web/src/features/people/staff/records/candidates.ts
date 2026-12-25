@@ -7,15 +7,78 @@ export const candidateKey = ({ teacher_id, profile_id }: Links): string =>
 
 type Links = Pick<StaffCandidate, 'teacher_id' | 'profile_id'>;
 
+const sameId = (one: string | null, other: string | null): boolean => one !== null && one === other;
+
+/** One id in common is enough: a login may have become a teacher's since the list was read. */
+export const isSamePerson = (one: Links, other: Links): boolean =>
+  sameId(one.teacher_id, other.teacher_id) || sameId(one.profile_id, other.profile_id);
+
+const E = t.hr.existing;
+
 /** What they are, and whether they left or cannot sign in any more. */
 export const roleText = ({ role, active }: Pick<StaffCandidate, 'role' | 'active'>): string =>
-  [t.activity.roles[role], ...(active ? [] : [t.hr.existing.inactive])].join(' · ');
+  [t.activity.roles[role], ...(active ? [] : [E.inactive])].join(' · ');
+
+const spaced = (parts: readonly string[]): string => parts.filter((part) => part !== '').join(' ');
+
+interface Choice {
+  person: StaffCandidate;
+  /** What tells them apart from another who reads the same; '' for everybody else. */
+  mark: string;
+}
+interface Place {
+  n: number;
+  total: number;
+}
+type MarkOf = (person: StaffCandidate, place: Place) => string;
+
+/** The end of their number, left to right; undefined is an answer that says nothing of one. */
+const numberMark: MarkOf = ({ phone_tail }) => {
+  if (phone_tail === undefined) return '';
+  return phone_tail === null ? `· ${E.noNumber}` : `\u2066… ${phone_tail}\u2069`;
+};
+const placeMark: MarkOf = (_person, { n, total }) =>
+  `· ${E.oneOf.replace('{n}', String(n)).replace('{total}', String(total))}`;
+
+/** A screen shows many spaces as one, so names that differ only there read the same. */
+const readsAs = ({ person, mark }: Choice): string =>
+  spaced([person.name.trim(), roleText(person), mark]).replace(/\s+/g, ' ');
+
+/** One more mark for each of those that read the same. */
+function toldApart(choices: readonly Choice[], markOf: MarkOf): Choice[] {
+  const alike = new Map<string, Choice[]>();
+  for (const one of choices) {
+    const words = readsAs(one);
+    alike.set(words, [...(alike.get(words) ?? []), one]);
+  }
+  return choices.map((one) => {
+    const twins = alike.get(readsAs(one)) ?? [one];
+    const place = { n: twins.indexOf(one) + 1, total: twins.length };
+    const more = twins.length > 1 ? markOf(one.person, place) : '';
+    return { ...one, mark: spaced([one.mark, more]) };
+  });
+}
+
+/** The people as choices no two of which read the same: by their numbers, else by their place. */
+export const choicesOf = (people: readonly StaffCandidate[]): Choice[] =>
+  [numberMark, placeMark].reduce(
+    toldApart,
+    people.map((person): Choice => ({ person, mark: '' })),
+  );
+
+/** A role, or a name, with what tells this one apart. */
+export const withMark = (words: string, { mark }: Pick<Choice, 'mark'>): string =>
+  spaced([words, mark]);
 
 /** Everybody who can be chosen, under the words for somebody without an account. */
 export const whoOptions = (people: readonly StaffCandidate[], nobody: string) => [
   { value: '', label: nobody },
-  ...people.map((one) => ({
-    value: candidateKey(one),
-    label: `${one.name} (${roleText(one)})`,
+  ...choicesOf(people).map((choice) => ({
+    value: candidateKey(choice.person),
+    label: withMark(`${choice.person.name} (${roleText(choice.person)})`, choice),
   })),
 ];
+
+/** Tied to an account that has no number, a file keeps none. */
+export const losesNumber = (account: StaffCandidate | undefined, phone: string | null): boolean =>
+  phone !== null && account?.phone_tail === null;

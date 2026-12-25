@@ -48,7 +48,7 @@ All: `id uuid` key, `created_at`, `updated_at` (existing trigger function), `cre
 
 | Table | Columns | Checks |
 |---|---|---|
-| `staff_departments` | `name` 1..60, `leader_id` → `staff_members`, `position`, `active` | name unique ignoring case and spaces |
+| `staff_departments` | `name` 1..60, `leader_id` → `staff_members`, `position`, `active` | name unique ignoring case and spaces; the row of a leader is not deleted (409 `not_empty`) |
 | `staff_members` | `teacher_id`, `profile_id`, `applicant_id` null (each unique) · `own_name` 1..120, `own_phone_e164` · `job_title` ≤ 80 · `department_id`, `manager_id` · `work_kind` employee, freelancer, volunteer, null · `lives_abroad` boolean null · `started_on`, `ended_on`, `end_kind` resigned, ended_by_us, term_over, other · `version int` | own name exactly when both links are empty · both links `on delete set null` · not her own manager · ended_on ≥ started_on · ended_on and end_kind both or neither |
 | `staff_contracts` | `member_id`, `kind` open, fixed, trial · `paid_by` lesson, month, null · `from_day`, `until_day`, `trial_until`, `notice_days` 0..365, `registered_no`, `registered_on` | fixed needs `until_day` · no two overlap for a person (gist exclusion) |
 | `staff_paper_kinds` | `key` null for the academy's own and used by rules only, `name_ar` 1..60, `name_en` null (falls back to Arabic), `audience` everyone, teachers, abroad · `required`, `remind_days int[]` (≤ 5, 0..365, descending), `keep_months` null 0..240, `position`, `active` | `name_ar` unique · seeded in both languages: contract, identity, ijazah, health_certificate, residence with the values on the board SetPapers |
@@ -107,7 +107,7 @@ grant on `teacher_time_off`, because the API reads and writes it (`days_off_thro
 | `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · read: `staff.read` or `settings.read`; write: `staff.write` |
 | `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |
 | `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read`, `staff.papers` or the person's leader, fields cut (docs/81 §4); write: `staff.write` |
-| `GET /hr/staff/candidates` (`same_name_file?` `{ id, name }`: a file without an account under the same name), `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
+| `GET /hr/staff/candidates` (`phone_tail?`: the last four digits of the account's number, null when it has none; `same_name_file?` `{ id, name }`: a file without an account under the same name), `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
 | `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same; another login for the row: `staff.papers` too |
 | `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |
 | `GET /hr/staff/:id/ending`, `POST /hr/staff/:id/end`, `DELETE /hr/staff/:id/end?version` (`version` sent back with both; 409 `changed`) | `staff_file` · `staff.write` |

@@ -18,7 +18,8 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 afterEach(() => mockApi.reset());
 
 const N = t.hr.newPerson;
-const [first, , last] = CANDIDATES;
+const TAKEN = t.hr.staff.errors.person_taken;
+const [first, taken, last] = CANDIDATES;
 const OTHERS = [first, last].filter((one) => one !== undefined);
 const field = (label: string) =>
   screen.queryByLabelText<HTMLInputElement | HTMLSelectElement>(new RegExp(`^${label}`));
@@ -42,26 +43,32 @@ async function openTaken(others: typeof CANDIDATES) {
   type(N.who, dialog.getByRole<HTMLOptionElement>('option', { name: /محمود علي/ }).value);
   type(N.jobTitle, 'مشرف');
   save();
-  await dialog.findByText(t.hr.staff.errors.person_taken);
+  await dialog.findByText(TAKEN);
   return opened;
 }
 
 describe('two at once: somebody added the chosen person a moment ago', () => {
-  it('it says so, and the form asks for a name again with what was typed kept', async () => {
+  it('it says so where they were chosen, once, with what was typed kept', async () => {
     const opened = await openTaken(OTHERS);
     await waitFor(() => expect(field(N.name)).not.toBeNull());
-    expect(field(N.who)?.value).toBe('');
+    expect(field(N.who)?.value).toBe(taken?.teacher_id);
+    expect(field(N.who)?.getAttribute('aria-invalid')).toBe('true');
     expect(field(N.jobTitle)?.value).toBe('مشرف');
-    expect(screen.getByText(t.hr.staff.errors.person_taken)).toBeTruthy();
+    expect(screen.getAllByText(TAKEN)).toHaveLength(1);
     expect(opened).toEqual([]);
   });
 
-  it('a typed name can then be saved', async () => {
+  it('nothing is sent until they are let go; a typed name can then be saved', async () => {
     const made = aStaffMember().file();
     const opened = await openTaken(OTHERS);
     await waitFor(() => expect(field(N.name)).not.toBeNull());
     mockApi.onWrite(() => made);
     type(N.name, 'هالة فؤاد');
+    save();
+    await waitFor(() => expect(document.activeElement).toBe(field(N.who)));
+    expect(mockApi.writes()).toHaveLength(1);
+    type(N.who, '');
+    expect(screen.queryByText(TAKEN)).toBeNull();
     save();
     await waitFor(() => expect(opened).toEqual([made.id]));
     expect(mockApi.writes()[1]?.body).toMatchObject({
@@ -72,11 +79,12 @@ describe('two at once: somebody added the chosen person a moment ago', () => {
     });
   });
 
-  it('with nobody else to choose the form asks for the name alone', async () => {
+  it('with nobody else to choose they can still be let go, and the question stays', async () => {
     await openTaken([]);
     await waitFor(() => expect(field(N.name)).not.toBeNull());
-    expect(field(N.who)).toBeNull();
-    expect(screen.getByText(t.hr.staff.errors.person_taken)).toBeTruthy();
+    type(N.who, '');
+    expect(screen.queryByText(TAKEN)).toBeNull();
+    expect(field(N.who)?.textContent).toBe(N.whoOwn);
   });
 });
 

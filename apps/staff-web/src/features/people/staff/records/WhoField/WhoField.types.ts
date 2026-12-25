@@ -1,12 +1,14 @@
 import type { StaffCandidate } from '@ab/shared';
 
 export interface WhoFieldProps {
-  /** Those who have an account and no file, as `useStaffCandidates` reads them. */
+  /** Those who have an account and no file, as `useAccountChoice` reads them. */
   accounts: Accounts;
   /** The words of the first choice: somebody without an account. */
   nobody: string;
-  value: string;
-  onChange: (value: string) => void;
+  value: StaffCandidate | null;
+  onChange: (value: StaffCandidate | null) => void;
+  /** What the last save found wrong with the choice. */
+  issues: readonly unknown[];
 }
 
 interface Accounts {
@@ -14,5 +16,6 @@ interface Accounts {
   waiting: boolean;
   failed: boolean;
   retry: () => void;
-  chosen: (key: string) => StaffCandidate | undefined;
+  accountOf: (who: StaffCandidate | null) => StaffCandidate | undefined;
+  isGone: (who: StaffCandidate | null) => boolean;
 }
