@@ -25,3 +25,14 @@ test('each schedule keeps its view under its own name', async () => {
     expect(names).toEqual(['ab.schedule.admin', 'ab.schedule.sales', 'ab.schedule.teacher']);
   });
 });
+
+test.each([
+  ['ab.schedule.admin', adminScheduleView],
+  ['ab.schedule.sales', salesScheduleView],
+  ['ab.schedule.teacher', teacherScheduleView],
+])('a phone opens %s as it was left', async (name, view) => {
+  const saved = { period: 'month', dayStyle: 'compact', weekStyle: 'table' };
+  await AsyncStorage.setItem(name, JSON.stringify({ state: saved, version: 1 }));
+  await view.persist.rehydrate();
+  expect(view.getState()).toMatchObject(saved);
+});
