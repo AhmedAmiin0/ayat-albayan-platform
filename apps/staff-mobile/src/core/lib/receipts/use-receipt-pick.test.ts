@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { RECEIPT_MAX_BYTES } from '@ab/money';
 import { t } from '@ab/mobile-kit';
 import { pickReceipt, type Receipt } from './receipt';
+import { receiptProblemSchema, type ReceiptProblem } from './receipt-problem.schemas';
 import { useReceiptPick } from './use-receipt-pick';
 
 jest.mock('./receipt', () => ({ pickReceipt: jest.fn() }));
@@ -12,6 +13,13 @@ const photo = (size: number): Receipt => ({
   bytes: new ArrayBuffer(0),
   size,
 });
+
+const refuseWith =
+  (problem: ReceiptProblem): typeof pickReceipt =>
+  async (_source, rules) => {
+    rules?.onRefused(problem);
+    return null;
+  };
 
 const shown = async () => {
   const onPicked = jest.fn();
@@ -45,14 +53,31 @@ test.each([
   ['too_large', 'too big'],
   ['not_pdf', t.payments.mobile.notPdf],
 ] as const)('refused by the picker (%s): says why, hands nothing on', async (problem, text) => {
-  picker.mockImplementation(async (_source, rules) => {
-    rules?.onRefused(problem);
-    return null;
-  });
+  picker.mockImplementation(refuseWith(problem));
   const { result, onPicked } = await shown();
   await act(async () => result.current.pick('pdf'));
   expect(result.current.error).toBe(text);
   expect(onPicked).not.toHaveBeenCalled();
+});
+
+test('every reason a file may be refused for has words of its own', async () => {
+  const { result } = await shown();
+  const said = new Set<string | undefined>([undefined, t.common.error]);
+  for (const problem of receiptProblemSchema.options) {
+    picker.mockImplementation(refuseWith(problem));
+    await act(async () => result.current.pick('pdf'));
+    said.add(result.current.error);
+  }
+  expect(said.size).toBe(receiptProblemSchema.options.length + 2);
+});
+
+test('the words are the admins’ own, though those come after this file is loaded', async () => {
+  const words = jest.replaceProperty(t.payments.mobile, 'notPdf', 'their words');
+  picker.mockImplementation(refuseWith('not_pdf'));
+  const { result } = await shown();
+  await act(async () => result.current.pick('pdf'));
+  words.restore();
+  expect(result.current.error).toBe('their words');
 });
 
 test('a picker that fails says so; the next pick clears it', async () => {

@@ -1,5 +1,4 @@
-/** Why a picked file is refused on the phone, before any upload. */
-export type ReceiptProblem = 'not_pdf' | 'too_large';
+import type { ReceiptProblem } from './receipt-problem.schemas';
 
 export interface PickRules {
   /** A PDF over it is refused unread: its bytes would fill the phone's memory. */

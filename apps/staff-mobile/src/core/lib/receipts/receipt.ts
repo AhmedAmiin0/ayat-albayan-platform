@@ -3,7 +3,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { readLocalFile } from '@ab/mobile-kit';
 import { ensureCameraPermission } from './camera-permission';
-import type { PickRules, ReceiptProblem } from './pick-rules.types';
+import type { PickRules } from './pick-rules.types';
+import type { ReceiptProblem } from './receipt-problem.schemas';
 
 export type ReceiptSource = 'camera' | 'library' | 'pdf';
 export type ReceiptMime = (typeof RECEIPT_MIMES)[number];
