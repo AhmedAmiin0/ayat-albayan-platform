@@ -11,6 +11,7 @@ import {
 } from '@ab/settings';
 import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
+import { HrPartGate } from '@/modules/platform/hr-gate';
 import { CONFIG_KEYS, configDef, seedEntryOf } from '@/common/configuration/config-store/store/config-defs';
 import { decodeValue } from '@/common/configuration/config-store/store/config-decode';
 import { ConfigEntriesAudit } from './config-entries.audit';
@@ -45,12 +46,18 @@ export class ConfigEntriesService {
   constructor(
     private readonly store: ConfigStore,
     private readonly audit: ConfigEntriesAudit,
+    private readonly staff: HrPartGate,
   ) {}
 
-  /** Every SEED_ENTRIES key merged with its row; the Google rows only for base admins. */
+  /**
+   * Every SEED_ENTRIES key merged with its row; the Google rows only for base admins, the staff
+   * module's only while one of its parts is on (docs/81-hr.md §1).
+   */
   async list(user: AuthUser): Promise<ConfigEntry[]> {
     const snap = await this.store.snapshot();
-    return this.entries(snap, CONFIG_KEYS.filter((k) => mayView(user, k)));
+    const staffRows = await this.staff.anyOn();
+    const listed = (key: string) => staffRows || ownerOf(key) !== 'hr_settings';
+    return this.entries(snap, CONFIG_KEYS.filter((k) => mayView(user, k) && listed(k)));
   }
 
   /** 404 unknown_key · 409 owned_by_module · 422 invalid · 428 confirmation_required · 409 conflict. */

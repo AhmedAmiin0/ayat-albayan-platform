@@ -30,8 +30,14 @@ export const leavesWithLessonsSchema = z.object({
 });
 export type LeavesWithLessons = z.infer<typeof leavesWithLessonsSchema>;
 
-/** POST /lessons/:id/keep-in-leave, «as usual»: the lesson is asked about no more. */
-export const keepInLeaveSchema = z.object({ time_off_id: id() });
+/**
+ * POST /lessons/:id/keep-in-leave, «as usual»: the lesson is asked about no more. The hour is the
+ * one the sender saw: 409 `stale_time` when the lesson has another one by now.
+ */
+export const keepInLeaveSchema = z.object({
+  time_off_id: id(),
+  expected_starts_at: instant.optional(),
+});
 export type KeepInLeave = z.infer<typeof keepInLeaveSchema>;
 
 export const touchedLessonsQuerySchema = z

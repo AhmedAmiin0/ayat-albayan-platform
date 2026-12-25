@@ -76,6 +76,9 @@ describe('the stand-in routes (docs/81 §5)', () => {
     const input = { lessonId: LESSON_ID, timeOffId: LEAVE, actorId: ADMIN.id };
     expect(h.answers.keep).toHaveBeenCalledWith(input);
     expect(await status({ method: 'POST', url: KEEP, body: {} })).toBe(400);
+    const seen = { time_off_id: LEAVE, expected_starts_at: NOW };
+    expect(await status({ method: 'POST', url: KEEP, body: seen })).toBe(204);
+    expect(h.answers.keep).toHaveBeenLastCalledWith({ ...input, expectedStartsAt: NOW });
   });
 
   it.each(ROUTES.slice(0, 4))('a teacher or a family never reaches $url', async (route) => {

@@ -8,6 +8,7 @@ type Actions = typeof lessonActionRoutes;
 
 export type RescheduleBody = RouteBody<Moves['reschedule']>;
 export type CancelBody = RouteBody<Actions['cancel']>;
+export type KeepBody = RouteBody<(typeof standInRoutes)['keep']>;
 export type CoverLesson = CoverRow['lesson'];
 
 /** Where a cover list comes from; the page and its picker never know why. */

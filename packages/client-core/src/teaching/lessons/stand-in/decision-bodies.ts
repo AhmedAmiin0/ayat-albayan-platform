@@ -1,4 +1,4 @@
-import type { CancelBody, LeaveChoiceInputs, RescheduleBody } from './stand-in.types';
+import type { CancelBody, KeepBody, LeaveChoiceInputs, RescheduleBody } from './stand-in.types';
 
 /** What the sender saw: refused with 409 once the hour or the question is another one. */
 const seenIn = ({ lesson, timeOffId }: LeaveChoiceInputs['keep']) => ({
@@ -22,12 +22,14 @@ export const otherTimeBody = (ask: LeaveChoiceInputs['move']): RescheduleBody =>
 });
 
 /** The teacher's, so it never counts for the student; `reason` is hr.standIn.cancelReason. */
-export const leaveCancelBody = ({
-  reason,
-  timeOffId,
-}: LeaveChoiceInputs['cancel']): CancelBody => ({
+export const leaveCancelBody = (ask: LeaveChoiceInputs['cancel']): CancelBody => ({
   scope: 'one',
   by: 'teacher',
-  reason,
-  timeOffId,
+  reason: ask.reason,
+  ...seenIn(ask),
+});
+
+export const keepBody = ({ lesson, timeOffId }: LeaveChoiceInputs['keep']): KeepBody => ({
+  time_off_id: timeOffId,
+  expected_starts_at: lesson.starts_at,
 });

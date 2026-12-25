@@ -10,7 +10,7 @@ import { lessonAt } from '../../support/teaching/stand-in';
 const FUNCTIONS = [
   'leaves_with_open_lessons(uuid)',
   'taught_teachers(uuid[])',
-  'keep_lesson_in_leave(uuid, uuid, uuid)',
+  'keep_lesson_in_leave(uuid, uuid, uuid, timestamptz)',
 ];
 
 test.describe('the reads behind a stand-in', () => {

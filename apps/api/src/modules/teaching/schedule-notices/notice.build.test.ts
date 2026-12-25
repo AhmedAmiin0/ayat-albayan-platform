@@ -61,12 +61,28 @@ describe('pausedNotice: ONE course_paused per pause, never one lesson_cancelled 
 
 describe('resumedNotice: ONE course_resumed with the first lesson back', () => {
   it('names the first lesson back and its teacher', () => {
-    const n = resumedNotice({ kind: 'course_resumed', ...PAUSE }, { student: student(), next: taken('n1', AT.toISOString()) });
+    const lessons = [taken('n1', AT.toISOString()), taken('n2', '2026-11-05T08:00:00Z')];
+    const n = resumedNotice({ kind: 'course_resumed', ...PAUSE }, { student: student(), lessons });
     expect(n).toMatchObject({ key: 'course_resumed', subject: 'P1', lessonId: 'n1', at: AT });
-    expect(n?.teachers.map((t) => t.teacher.id)).toEqual(['T1']);
+    expect(n?.teachers).toEqual([{ teacher: teacher(), at: AT, lessonId: 'n1' }]);
+  });
+
+  it('each teacher with lessons back: their own first one; the family: the first of all', () => {
+    const other = teacher({ id: 'T2', profile_id: 'pT2' });
+    const lessons = [
+      taken('n1', AT.toISOString()),
+      taken('n2', '2026-11-05T08:00:00Z', other),
+      taken('n3', '2026-11-09T08:00:00Z', other),
+    ];
+    const n = resumedNotice({ kind: 'course_resumed', ...PAUSE }, { student: student(), lessons });
+    expect(n).toMatchObject({ lessonId: 'n1', at: AT });
+    expect(n?.teachers).toEqual([
+      { teacher: teacher(), at: AT, lessonId: 'n1' },
+      { teacher: other, at: new Date('2026-11-05T08:00:00Z'), lessonId: 'n2' },
+    ]);
   });
 
   it('no lesson booked yet → no notice', () => {
-    expect(resumedNotice({ kind: 'course_resumed', ...PAUSE }, { student: student(), next: null })).toBeNull();
+    expect(resumedNotice({ kind: 'course_resumed', ...PAUSE }, { student: student(), lessons: [] })).toBeNull();
   });
 });

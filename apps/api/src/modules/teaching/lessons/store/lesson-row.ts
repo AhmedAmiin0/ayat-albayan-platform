@@ -7,7 +7,7 @@ const LESSON_EMBEDS =
   'teacher:teachers(id, display_name_ar, display_name_en, tz, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(byday, package, subscription_id, meeting_link), lesson_students(student_id, attendance, chargeable, student:students(id, code, name, tz, meeting_link_override), report:lesson_reports(id, status, submitted_at, sent_at)), proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(id, proposed_starts_at, note, status, created_at, requested_by), original:makeup_of_id(id, starts_at), makeups:lessons!makeup_of_id(id, starts_at, status, makeup_student_id)' as const;
 /** Whose lesson it is, and the row that took its place (givenToStandIn). */
 const LESSON_HOLDERS =
-  'stand_in_for, moved_to:lessons!rescheduled_from_id(starts_at, teacher_id, stand_in_for)' as const;
+  'stand_in_for, moved_to:lessons!rescheduled_from_id(teacher_id, stand_in_for)' as const;
 
 /** One select for every lesson view: the row, its teacher and its students. */
 export const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}, ${LESSON_HOLDERS}` as const;
@@ -29,7 +29,7 @@ export type LessonRow = {
   rescheduled_from_id: string | null;
   /** The regular teacher while another one holds it, and what took its place; optional in fakes. */
   stand_in_for?: string | null;
-  moved_to?: { starts_at: string; teacher_id: string; stand_in_for?: string | null }[];
+  moved_to?: { teacher_id: string; stand_in_for?: string | null }[];
   /** Migration 190: the room opened early, and an instant lesson; optional in test fakes. */
   room_opened_at?: string | null;
   /** End for everyone stamp (migration 20261117100100); optional in test fakes. */

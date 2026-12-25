@@ -5,6 +5,8 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { DB, type Db } from '@/common/db/db.module';
 import { conflict, notFound } from '@/common/http/errors';
 import { maybe, pgError, raisedAs, rows, type PgErrorMap } from '@/common/db/errors';
+import { readChunked } from '@/common/db/read-all';
+import type { LostLesson } from '@/modules/teaching/schedule-notices';
 import { stopPlan, stopRow, type StopPlan, type StopRow } from './course-stop.mapper';
 
 /** The package a stop reads (subscriptions row). */
@@ -92,6 +94,17 @@ export class CourseStopRepo {
     if (ids.length === 0) return [];
     const data = rows(await this.db.from('lessons').select('starts_at').in('id', [...ids]));
     return data.map((l) => l.starts_at).sort();
+  }
+
+  /** Those of these lessons that somebody stands in for. */
+  async standIns(ids: readonly string[]): Promise<LostLesson[]> {
+    return readChunked(ids, (chunk) =>
+      this.db
+        .from('lessons')
+        .select('id, starts_at, teacher_id, stand_in_for')
+        .in('id', chunk)
+        .not('stand_in_for', 'is', null),
+    );
   }
 
   /** Net paid in the package currency: shown, never changed. */

@@ -4623,7 +4623,7 @@
   },
   "src/modules/people/roles/roles.fakes.ts": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 2
     }
   },
   "src/modules/people/roles/roles.logic.ts": {

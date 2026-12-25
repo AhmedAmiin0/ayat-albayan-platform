@@ -17,7 +17,8 @@ function setup(answer: string) {
   const heard = vi.fn(async (_change: ScheduleChange) => undefined);
   events.onScheduleChange(heard);
   const service = new KeepAndTell(new LeavesRepo(db), events);
-  const keep = () => service.keep({ lessonId: LESSON_ID, timeOffId: LEAVE, actorId: ADMIN.id });
+  const asked = { lessonId: LESSON_ID, timeOffId: LEAVE, actorId: ADMIN.id };
+  const keep = () => service.keep({ ...asked, expectedStartsAt: '2026-10-04T14:00:00.000Z' });
   return { keep, heard };
 }
 
@@ -39,7 +40,7 @@ describe('KeepAndTell: the teacher hears that the lesson stays (docs/81 §5.7)',
     expect(heard).not.toHaveBeenCalled();
   });
 
-  it.each(['not_in_leave', 'closed'])('a refusal (%s) announces nothing', async (no) => {
+  it.each(['not_in_leave', 'closed', 'moved'])('a refusal (%s) announces nothing', async (no) => {
     const { keep, heard } = setup(no);
     await expect(keep()).rejects.toThrow();
     expect(heard).not.toHaveBeenCalled();

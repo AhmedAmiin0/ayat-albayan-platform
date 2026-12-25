@@ -14,7 +14,7 @@ const closed = (over: Partial<LessonRow> = {}) =>
 const seen = (row: LessonRow, role: Role = 'teacher'): LessonView =>
   toLessonView(row, { role, seq: new Map() });
 
-describe('toLessonView: a lesson a stand-in holds at the same hour (docs/81 §5.7)', () => {
+describe('toLessonView: a lesson a stand-in holds (docs/81 §5.7)', () => {
   it('is marked, and the teacher never reads why', () => {
     const row = closed({ moved_to: [HELD_FOR_HER] });
     expect(seen(row)).toMatchObject({ given_to_stand_in: true, cancel_reason: null });
@@ -30,8 +30,15 @@ describe('toLessonView: a lesson a stand-in holds at the same hour (docs/81 §5.
     expect(seen(closed(mine)).given_to_stand_in).toBe(true);
   });
 
+  it('stays so when only the hour of the stand-in’s lesson is corrected', () => {
+    const later = { ...HELD_FOR_HER, starts_at: '2026-10-04T14:30:00+00:00' };
+    expect(seen(closed({ moved_to: [later] }))).toMatchObject({
+      given_to_stand_in: true,
+      cancel_reason: null,
+    });
+  });
+
   it.each<[string, Partial<LessonRow>]>([
-    ['another hour', { moved_to: [{ ...HELD_FOR_HER, starts_at: '2026-10-04T15:00:00+00:00' }] }],
     ['the same teacher', { moved_to: [{ ...HELD_FOR_HER, teacher_id: TEACHER_ID }] }],
     ['a teacher of before the part, who stands in for nobody', { moved_to: [next] }],
     ['nothing followed', { moved_to: [] }],
@@ -44,7 +51,7 @@ describe('toLessonView: a lesson a stand-in holds at the same hour (docs/81 §5.
 
   it('comes with the lesson itself, in one read for every row', () => {
     expect(LESSON_SELECT).toContain(
-      'moved_to:lessons!rescheduled_from_id(starts_at, teacher_id, stand_in_for)',
+      'moved_to:lessons!rescheduled_from_id(teacher_id, stand_in_for)',
     );
   });
 });

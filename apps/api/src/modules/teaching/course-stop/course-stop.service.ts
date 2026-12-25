@@ -1,9 +1,10 @@
 import type { CourseStopPreview, CourseStopRequest, CourseStopResult } from '@ab/shared';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { conflict } from '@/common/http/errors';
 import { MoneyWrites } from '@/modules/finance/subscriptions';
+import { endedStandInNotices } from '@/modules/teaching/schedule-notices';
 import { CourseStopRepo } from './course-stop.repo';
 import { storedOwed, toResult, toStopped } from './course-stop.mapper';
 import { StopRefundGate, type OwedDecision, type RefundSub } from './refund';
@@ -21,9 +22,14 @@ interface StopInput {
   actor: AuthUser;
 }
 
-/** Stops the course but keeps the money, in one transaction (migration 991); silent on purpose. */
+/**
+ * Stops the course but keeps the money, in one transaction (migration 991); silent on purpose, but
+ * for whoever stands in for one of its lessons (docs/81-hr.md §5.7).
+ */
 @Injectable()
 export class CourseStop {
+  private readonly log = new Logger(CourseStop.name);
+
   constructor(
     private readonly repo: CourseStopRepo,
     private readonly writes: MoneyWrites,
@@ -81,6 +87,7 @@ export class CourseStop {
     });
     // Again on a replay (all idempotent): a crash after the commit never loses the follow-ups.
     await this.events.changed(row.cancelled_lessons);
+    await this.tellStandIns(row.cancelled_lessons, actor.id);
     const entry = { actorId: actor.id, entity: 'subscriptions', entityId: body.subscriptionId };
     await this.writes.recorded({ ...entry, action: 'cancel' }, studentId);
     const reason = body.reason;
@@ -88,6 +95,20 @@ export class CourseStop {
       ? await this.refunds.execute({ plan, actor: { id: actor.id, reason } })
       : null;
     return toResult(body.subscriptionId, row, refund);
+  }
+
+  /**
+   * All the lessons that went, whatever the hour is by now: a replay then names the same one, and
+   * the keys of its notice let nothing ring twice. A failure never holds up the money.
+   */
+  private async tellStandIns(lessonIds: readonly string[], actorId: string): Promise<void> {
+    try {
+      const lost = await this.repo.standIns(lessonIds);
+      const notices = endedStandInNotices({ lost, actorId });
+      await Promise.all(notices.map((notice) => this.events.scheduleChanged(notice)));
+    } catch (e) {
+      this.log.warn(`stand-in notice failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   /** Refund checks; the chosen amount is at most the net paid. */

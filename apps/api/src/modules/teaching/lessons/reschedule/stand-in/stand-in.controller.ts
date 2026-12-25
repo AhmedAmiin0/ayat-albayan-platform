@@ -47,7 +47,7 @@ export class StandInController {
     @RouteInput() { params, body }: RouteInputOf<typeof routes.keep>,
     @CurrentUser() user: AuthUser,
   ): Promise<void> {
-    const input = { lessonId: params.id, timeOffId: body.time_off_id, actorId: user.id };
-    await this.keeper.keep(input);
+    const { time_off_id: timeOffId, expected_starts_at: expectedStartsAt } = body;
+    await this.keeper.keep({ lessonId: params.id, timeOffId, expectedStartsAt, actorId: user.id });
   }
 }

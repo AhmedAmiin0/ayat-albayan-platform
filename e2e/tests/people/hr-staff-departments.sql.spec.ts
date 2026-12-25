@@ -54,15 +54,25 @@ test.describe('the departments', () => {
     });
   });
 
-  test('keeps an empty and a switched-off one, and counts who has none', async () => {
+  test('keeps an empty and a switched-off one', async () => {
     await rolledBack(async (tx) => {
       const id = await department(tx, 'قسم مغلق');
       await tx`update public.staff_departments set active = false where id = ${id}`;
-      await ownStaff(tx, 'بلا قسم');
-      const { items, without } = await read(tx);
+      const { items } = await read(tx);
       const [shown] = items.filter((one) => one.id === id);
       expect(shown).toMatchObject({ active: false, people: 0, face_ids: [], leader_id: null });
-      expect(without).toBeGreaterThan(0);
+    });
+  });
+
+  test('counts as without one only who still works and is in none', async () => {
+    await rolledBack(async (tx) => {
+      const id = await department(tx, 'قسم للمقارنة');
+      const before = await read(tx);
+      await ownStaff(tx, 'بلا قسم');
+      const gone = await ownStaff(tx, 'بلا قسم وانتهى عملها');
+      await endedOn(tx, { member: gone, day: '2026-12-21' });
+      await inDepartment(tx, { name: 'لها قسم', department: id });
+      expect((await read(tx)).without - before.without).toBe(1);
     });
   });
 

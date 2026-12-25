@@ -42,7 +42,7 @@ describe("the bodies of a decision: today's reschedule and cancel of one lesson"
   it('a cancel is the teacher’s, so it never counts for the student', () => {
     const reason = 'تعذّر عقد الحلقة';
     const body = leaveCancelBody({ lesson, reason, timeOffId: LEAVE });
-    expect(body).toEqual({ scope: 'one', by: 'teacher', reason, timeOffId: LEAVE });
+    expect(body).toEqual({ scope: 'one', by: 'teacher', reason, ...seen });
     expect(cancelRequestSchema.safeParse(body).success).toBe(true);
   });
 });
@@ -69,7 +69,10 @@ describe('leaveLessonMutations', () => {
       expect.objectContaining({ path: `${root}/reschedule`, body: standInBody(asks.stand_in) }),
       expect.objectContaining({ path: `${root}/reschedule`, body: otherTimeBody(asks.move) }),
       expect.objectContaining({ path: `${root}/cancel`, body: leaveCancelBody(asks.cancel) }),
-      expect.objectContaining({ path: `${root}/keep-in-leave`, body: { time_off_id: LEAVE } }),
+      expect.objectContaining({
+        path: `${root}/keep-in-leave`,
+        body: { time_off_id: LEAVE, expected_starts_at: lesson.starts_at },
+      }),
     ]);
   });
 

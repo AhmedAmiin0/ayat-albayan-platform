@@ -1,7 +1,6 @@
 import type { LessonStatus } from '@ab/catalog';
 
 interface Held {
-  starts_at: string;
   teacher_id: string;
   stand_in_for?: string | null;
 }
@@ -15,15 +14,14 @@ interface Followed extends Held {
 const standsIn = (lesson: Held): boolean => (lesson.stand_in_for ?? null) !== null;
 
 /**
- * The same hour and another teacher, one of the two a stand-in: nothing moved, whoever reads it
- * (docs/81-hr.md §5.7). Between two teachers without a stand-in it stays a move, as before.
+ * Another teacher, one of the two a stand-in: nothing moved, whoever reads it (docs/81-hr.md §5.7).
+ * The hour does not count, because a stand-in's lesson may be corrected in place afterwards.
+ * Between two teachers without a stand-in it stays a move, as before.
  */
 export const isHandOver = (from: Held, to: Held): boolean =>
-  Date.parse(from.starts_at) === Date.parse(to.starts_at) &&
-  from.teacher_id !== to.teacher_id &&
-  [from, to].some(standsIn);
+  from.teacher_id !== to.teacher_id && [from, to].some(standsIn);
 
-/** A closed lesson that somebody else holds at its own hour. */
+/** A closed lesson that somebody else holds. */
 export const givenToStandIn = (lesson: Followed): boolean =>
   lesson.status === 'rescheduled' &&
   (lesson.moved_to ?? []).some((next) => isHandOver(lesson, next));

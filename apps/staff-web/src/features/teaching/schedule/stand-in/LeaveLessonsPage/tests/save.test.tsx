@@ -68,7 +68,7 @@ describe('saving the decisions, one after the other (docs/81 §5.3)', () => {
       }),
       expect.objectContaining({
         path: pathOf(HALA, 'keep-in-leave'),
-        body: { time_off_id: LEAVE },
+        body: { time_off_id: LEAVE, expected_starts_at: HALA.lesson.starts_at },
       }),
     ]);
     expect(await screen.findByText(W.allDecided)).toBeTruthy();

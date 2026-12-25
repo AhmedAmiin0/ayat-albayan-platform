@@ -75,7 +75,7 @@ const lessonExtrasSchema = z.object({
   rule_byday: z.array(z.number().int().min(0).max(6)).nullish(),
   /** Whose lesson it is while a stand-in holds it (docs/81 §5.4); null: the teacher's own. */
   regular_teacher: lessonTeacherSchema.nullish(),
-  /** Closed because a stand-in holds it at the same hour: never «moved» (docs/81 §5.7). */
+  /** Closed because a stand-in holds it: never «moved» (docs/81 §5.7). */
   given_to_stand_in: z.boolean().optional(),
   /** The rule is a trial; a one-off move keeps it; absent in an old cache. */
   trial: z.boolean().optional(),

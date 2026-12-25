@@ -93,7 +93,7 @@ interface MoveLines {
   given_to_stand_in?: true;
 }
 
-/** It has another teacher's lesson at the same hour: it replaced nothing (docs/81-hr.md §5.7). */
+/** Another teacher's lesson, given or given back: it replaced nothing (docs/81-hr.md §5.7). */
 export const tookOver = (l: NoteLesson): boolean =>
   l.moved_from !== null && isHandOver(l.moved_from, l);
 

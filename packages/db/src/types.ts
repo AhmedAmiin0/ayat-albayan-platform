@@ -8043,7 +8043,12 @@ export type Database = {
       };
       integration_secret_clear: { Args: { p_key: string }; Returns: boolean };
       keep_lesson_in_leave: {
-        Args: { p_actor: string; p_lesson: string; p_time_off: string };
+        Args: {
+          p_actor: string;
+          p_expected_starts_at?: string;
+          p_lesson: string;
+          p_time_off: string;
+        };
         Returns: string;
       };
       leaves_with_open_lessons: {

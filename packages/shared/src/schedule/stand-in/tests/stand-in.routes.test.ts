@@ -40,9 +40,14 @@ describe('standInRoutes (docs/81 §5)', () => {
     expect(parsed.leaves[0]?.teacher.tz).toBe('Africa/Cairo');
   });
 
-  it('takes a leave id only for «as usual»', () => {
+  it('«as usual» needs the leave, and takes the hour the sender saw', () => {
+    const seen = { time_off_id: ID, expected_starts_at: NOW };
+    expect(routes.keep.body.parse(seen)).toEqual(seen);
     expect(routes.keep.body.safeParse({ time_off_id: ID }).success).toBe(true);
     expect(routes.keep.body.safeParse({}).success).toBe(false);
+    expect(routes.keep.body.safeParse({ ...seen, expected_starts_at: 'monday' }).success).toBe(
+      false,
+    );
   });
 });
 

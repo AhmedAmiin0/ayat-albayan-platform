@@ -1,5 +1,5 @@
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
-import type { Notice, NoticeStudent, NoticeTeacher } from './notice.types';
+import type { Notice, NoticeReader, NoticeStudent, NoticeTeacher } from './notice.types';
 
 // A ScheduleChange and what ScheduleNoticesRepo read for it → the Notice to plan. Pure.
 
@@ -29,7 +29,8 @@ interface PausedInput {
 }
 interface ResumedInput {
   student: NoticeStudent;
-  next: TakenLessonRow | null;
+  /** The lessons back, the first one first. */
+  lessons: readonly TakenLessonRow[];
 }
 
 export const studentsOf = (row: NoticeLessonRow): NoticeStudent[] =>
@@ -57,11 +58,11 @@ export function lessonNotice(change: LessonChange, row: NoticeLessonRow): Notice
 }
 
 /** Each distinct teacher with their own earliest lesson among `rows` (sorted by start). */
-function firstPerTeacher(rows: readonly TakenLessonRow[]): Notice['teachers'] {
-  const seen = new Map<string, { teacher: NoticeTeacher; at: Date }>();
+function firstPerTeacher(rows: readonly TakenLessonRow[]): Required<NoticeReader>[] {
+  const seen = new Map<string, Required<NoticeReader>>();
   for (const r of rows) {
     if (!r.teacher || seen.has(r.teacher.id)) continue;
-    seen.set(r.teacher.id, { teacher: r.teacher, at: new Date(r.starts_at) });
+    seen.set(r.teacher.id, { teacher: r.teacher, at: new Date(r.starts_at), lessonId: r.id });
   }
   return [...seen.values()];
 }
@@ -81,24 +82,26 @@ export function pausedNotice(change: Of<'course_paused'>, input: PausedInput): N
     subject: change.pauseId,
     lessonId: null,
     at: new Date(first.starts_at),
-    teachers: firstPerTeacher(ahead),
+    teachers: firstPerTeacher(ahead).map(({ teacher, at }) => ({ teacher, at })),
     students: [input.student],
     familyWhatsApp: true,
     actorId: change.actorId,
   };
 }
 
-/** ONE course_resumed per pause, naming the student's first lesson back (none booked → null). */
+/**
+ * ONE course_resumed per pause (none booked → null): the family hears the student's first lesson
+ * back, each teacher their own first one.
+ */
 export function resumedNotice(change: Of<'course_resumed'>, input: ResumedInput): Notice | null {
-  const { next } = input;
-  if (!next) return null;
-  const at = new Date(next.starts_at);
+  const [first] = input.lessons;
+  if (!first) return null;
   return {
     key: 'course_resumed',
     subject: change.pauseId,
-    lessonId: next.id,
-    at,
-    teachers: next.teacher ? [{ teacher: next.teacher, at }] : [],
+    lessonId: first.id,
+    at: new Date(first.starts_at),
+    teachers: firstPerTeacher(input.lessons),
     students: [input.student],
     familyWhatsApp: true,
     actorId: change.actorId,

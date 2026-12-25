@@ -36,6 +36,13 @@ export interface NoticeStudent {
   guardian: NoticeGuardian | null;
 }
 
+/** A teacher, the time their message names and, on a resume, the lesson of theirs it opens. */
+export interface NoticeReader {
+  teacher: NoticeTeacher;
+  at: Date;
+  lessonId?: string;
+}
+
 /** One change, ready to plan. */
 export interface Notice {
   key: NoticeKey;
@@ -48,7 +55,7 @@ export interface Notice {
   /** lesson_rescheduled only: the old start. */
   from?: Date;
   /** Each teacher with the time their own message names (a pause: their own first lesson taken). */
-  teachers: readonly { teacher: NoticeTeacher; at: Date }[];
+  teachers: readonly NoticeReader[];
   students: readonly NoticeStudent[];
   /**
    * The family gets this notice's WhatsApp. False only for a move whose booking confirmation went

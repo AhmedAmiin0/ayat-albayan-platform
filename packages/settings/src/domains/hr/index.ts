@@ -6,6 +6,7 @@ export {
   HR_SWITCH_KEY,
   HR_SWITCH_KEYS,
   HR_SWITCHES,
+  hrAnyPartOn,
   hrPartBuilt,
   hrPartOn,
   hrPartSchema,

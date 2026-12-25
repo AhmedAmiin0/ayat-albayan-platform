@@ -33,7 +33,7 @@ describe('lessonChange', () => {
     expect(lessonChange(old, { lessons: [old], now: NOW })?.to).toBeNull();
   });
 
-  it('a lesson somebody else holds at the same hour did not move: the bell told it already', () => {
+  it('a lesson somebody else holds did not move: the bell told it already', () => {
     const given = lesson({ id: 'a', status: 'rescheduled', given_to_stand_in: true });
     expect(lessonChange(given, { lessons: [given], now: NOW })).toBeNull();
   });

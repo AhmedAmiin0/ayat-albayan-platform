@@ -12,10 +12,13 @@
 --    starts_at is indexed with the teacher and ends_at is not, and no lesson runs longer than a
 --    day: the bound of 15 days on the start changes no answer.
 -- 2. taught_teachers(students): the teachers each student has had a held lesson with.
--- 3. keep_lesson_in_leave(lesson, time_off, actor): the answer «as usual», one audit row. It locks
---    the lesson first, so of two people who decide it at once the second reads that it is closed.
---    A lesson that began or ended is answered too: the job then settles it.
---    Answers: kept, already (nothing written), not_in_leave, closed.
+-- 3. keep_lesson_in_leave(lesson, time_off, actor, expected_starts_at): the answer «as usual», one
+--    audit row. It locks the lesson first, so of two people who decide it at once the second reads
+--    that it is closed. A lesson that began or ended is answered too: the job then settles it.
+--    expected_starts_at is the hour the sender saw. It is compared with the locked lesson, because
+--    an answer given for one hour must never be written for another. Without it (an older app)
+--    nothing is compared.
+--    Answers: kept, already, not_in_leave, closed, moved; only kept writes.
 --
 -- When an answer counts, in 1, in 3 and in lessons_undecided_in_leave: it was given after the leave
 -- was entered, the lesson still has the start it was given for, and the part of the lesson that is
@@ -26,7 +29,7 @@
 --
 -- MANUAL ROLLBACK (after the code rollback): drop the functions
 --   leaves_with_open_lessons(uuid), taught_teachers(uuid[]) and
---   keep_lesson_in_leave(uuid, uuid, uuid).
+--   keep_lesson_in_leave(uuid, uuid, uuid, timestamptz).
 
 set local lock_timeout = '5s';
 
@@ -82,7 +85,8 @@ $$;
 revoke execute on function public.taught_teachers(uuid[]) from public, anon, authenticated;
 grant execute on function public.taught_teachers(uuid[]) to service_role;
 
-create or replace function public.keep_lesson_in_leave(p_lesson uuid, p_time_off uuid, p_actor uuid)
+create or replace function public.keep_lesson_in_leave(
+  p_lesson uuid, p_time_off uuid, p_actor uuid, p_expected_starts_at timestamptz default null)
   returns text
   language plpgsql set search_path = '' as $$
 declare
@@ -97,6 +101,7 @@ begin
      and l.ends_at > x.starts_at;
   if not found then return 'not_in_leave'; end if;
   if l.status not in ('scheduled', 'confirmed') then return 'closed'; end if;
+  if l.starts_at <> p_expected_starts_at then return 'moved'; end if;
   if exists (select 1 from public.audit_log a
               where a.entity = 'lessons' and a.entity_id = l.id
                 and a.action = 'kept_in_leave' and a.at >= o.created_at
@@ -112,6 +117,7 @@ begin
                              'leave_starts_at', o.starts_at, 'leave_ends_at', o.ends_at));
   return 'kept';
 end $$;
-revoke execute on function public.keep_lesson_in_leave(uuid, uuid, uuid)
+revoke execute on function public.keep_lesson_in_leave(uuid, uuid, uuid, timestamptz)
   from public, anon, authenticated;
-grant execute on function public.keep_lesson_in_leave(uuid, uuid, uuid) to service_role;
+grant execute on function public.keep_lesson_in_leave(uuid, uuid, uuid, timestamptz)
+  to service_role;

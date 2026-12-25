@@ -2,7 +2,7 @@ import { standInRoutes } from '@ab/shared';
 import type { Call } from '../../../core/http';
 import { lessonActionCalls } from '../action-calls';
 import { lessonMoveCalls } from '../move-calls';
-import { leaveCancelBody, otherTimeBody, standInBody } from './decision-bodies';
+import { keepBody, leaveCancelBody, otherTimeBody, standInBody } from './decision-bodies';
 import { lessonDecisionKeys as staleKeys } from './stand-in-live';
 import type { LeaveLessonMutations } from './stand-in.types';
 
@@ -23,12 +23,8 @@ export function leaveLessonMutations(call: Call): LeaveLessonMutations {
       staleKeys,
     },
     keep: {
-      mutationFn: ({ lesson, timeOffId }) =>
-        call({
-          route: standInRoutes.keep,
-          params: { id: lesson.id },
-          body: { time_off_id: timeOffId },
-        }),
+      mutationFn: (ask) =>
+        call({ route: standInRoutes.keep, params: { id: ask.lesson.id }, body: keepBody(ask) }),
       staleKeys,
     },
   };

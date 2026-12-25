@@ -41,7 +41,7 @@ describe('lesson status words and look (owner 2026-11-02)', () => {
     }
   });
 
-  it('a lesson somebody else holds at the same hour did not move (docs/81 §5.7)', () => {
+  it('a lesson somebody else holds did not move (docs/81 §5.7)', () => {
     const given = shownStatus({ status: 'rescheduled', given_to_stand_in: true });
     expect(lessonStatusLabel(given, false, words)).toBe('مع معلم آخر');
     expect(lessonStatusLook(given, false)).toEqual(lessonStatusStyle.rescheduled);

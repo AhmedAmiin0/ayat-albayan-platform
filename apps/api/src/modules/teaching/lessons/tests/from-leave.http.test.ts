@@ -73,12 +73,22 @@ describe('a decision sent from the page of a leave (docs/81 §5.3)', () => {
     expect((await send('reschedule', STAND_IN)).json().code).toBe('leave_decided');
   });
 
-  it('still waits, but its hour was corrected meanwhile: 409 stale_time', async () => {
+  it.each(DECISIONS)('%s: its hour was corrected meanwhile, 409', async (_what, route, body) => {
     waits(true);
     h.lessons.get.mockResolvedValue(lessonRow({ starts_at: '2026-10-04T16:00:00+00:00' }));
-    const res = await send('reschedule', { ...STAND_IN, expectedStartsAt: SAME });
+    const res = await send(route, { ...body, expectedStartsAt: SAME });
     expect([res.statusCode, res.json().code]).toEqual([409, 'stale_time']);
     expect(h.writer.apply).not.toHaveBeenCalled();
+    expect(h.notices.lesson).not.toHaveBeenCalled();
+    // An app that names no hour is served as before.
+    expect((await send(route, body)).statusCode).toBe(200);
+  });
+
+  it('a cancel that names the hour the lesson has, in any spelling, is written', async () => {
+    waits(true);
+    const expectedStartsAt = '2026-10-04T16:00:00+02:00';
+    expect((await send('cancel', { ...DECISIONS[2][2], expectedStartsAt })).statusCode).toBe(200);
+    expect(h.writer.apply).toHaveBeenCalledOnce();
   });
 
   it('cannot end the series: 400, nothing written', async () => {

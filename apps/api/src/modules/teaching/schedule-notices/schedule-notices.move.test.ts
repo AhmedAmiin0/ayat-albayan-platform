@@ -55,7 +55,7 @@ describe('ScheduleNotices: a resume names the RESUMED course', () => {
     const h = harness();
     h.repo.pauseRules.mockResolvedValue(['R1', 'G9']);
     await h.notices.handle({ kind: 'course_resumed', pauseId: 'P1', studentId: 'S1', actorId: null }, NOW);
-    expect(h.repo.nextLesson).toHaveBeenCalledWith({ studentId: 'S1', ruleIds: ['R1', 'G9'], after: NOW });
+    expect(h.repo.lessonsBack).toHaveBeenCalledWith({ studentId: 'S1', ruleIds: ['R1', 'G9'], after: NOW });
   });
 
   it('no lesson back on those rules (another course runs on): nobody is told', async () => {

@@ -2,7 +2,7 @@ import { joinNames, lessonWhenText, type OutboundTemplate } from '@ab/shared';
 import type { PushTarget } from '@/common/push/push.service';
 import { queuedRow, staffReachable, type QueuedMessage } from '@/modules/messaging/reminders';
 import { noticeTemplate } from './notice-text';
-import type { Notice, NoticeGuardian, NoticeStudent } from './notice.types';
+import type { Notice, NoticeGuardian, NoticeReader, NoticeStudent } from './notice.types';
 
 // Who hears a schedule change, and how (both the teacher and the student are told).
 // Pure: ScheduleNotices reads, this plans, the dedup keys make a retry or a double tap a no-op.
@@ -103,16 +103,22 @@ function add(plan: NoticePlan, parts: { row?: QueuedMessage | null; bell?: PushT
   if (parts.bell) plan.pushes.push(parts.bell);
 }
 
+/** The notice as this teacher gets it: about their own lesson, where they have one. */
+const ownNotice = (notice: Notice, { lessonId, at }: NoticeReader): Notice =>
+  lessonId ? { ...notice, lessonId, at } : notice;
+
 /** Each teacher: WhatsApp while still on staff with a number, and their bell. */
 function teacherParts(notice: Notice, now: Date, plan: NoticePlan): void {
   const names = namesOf(notice.students);
-  for (const { teacher, at } of notice.teachers) {
+  for (const reader of notice.teachers) {
+    const { teacher, at } = reader;
     const { tz } = teacher;
-    const template = noticeTemplate(notice, { name: teacher.display_name_ar, tz, names, at });
+    const own = ownNotice(notice, reader);
+    const template = noticeTemplate(own, { name: teacher.display_name_ar, tz, names, at });
     const phone = staffReachable(teacher) ? teacher.phone_e164 : null;
     const to = { to: `t:${teacher.id}`, guardianId: null, template };
-    const row = phone ? message(notice, { ...to, phone }, now) : null;
-    add(plan, { row, bell: push(notice, { profileId: teacher.profile_id, tz, names, at }) });
+    const row = phone ? message(own, { ...to, phone }, now) : null;
+    add(plan, { row, bell: push(own, { profileId: teacher.profile_id, tz, names, at }) });
   }
 }
 

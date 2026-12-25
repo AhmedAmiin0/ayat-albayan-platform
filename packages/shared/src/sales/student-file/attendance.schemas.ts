@@ -40,7 +40,7 @@ export const attendanceTableRowSchema = z.strictObject({
   /** The start of the lesson it replaced, else its time before an edit (docs/47). */
   moved_from: instant.nullish(),
   moved_to: instant.nullish(),
-  /** The same hour with another teacher: a stand-in, so not a move (docs/81 §5.7). */
+  /** Another teacher holds it this time: a stand-in, so not a move (docs/81 §5.7). */
   given_to_stand_in: z.boolean().optional(),
   /** A one-lesson move's reason (same teacher only). */
   move_reason: z.string().nullish(),

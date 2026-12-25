@@ -13,6 +13,7 @@ import {
   type RoleState,
 } from './roles.logic';
 import { regrantAudit, resetGrants, type Regrant } from './roles.reset';
+import { StaffRights } from './roles.staff-rights';
 import { ROLE_STORE, type ProfileRecord, type RoleStore } from './roles.store';
 
 /** profiles.role equals the held base_role; 409 on last_admin or self_lockout before writing. */
@@ -22,11 +23,12 @@ export class RolesService {
     @Inject(ROLE_STORE) private readonly store: RoleStore,
     private readonly cache: PermissionCache,
     private readonly audit: AuditService,
+    private readonly staff: StaffRights,
   ) {}
 
   async list(): Promise<RoleView[]> {
     const state = await this.state();
-    return state.roles.map((r) => roleView(state, r));
+    return this.staff.shown(state.roles.map((r) => roleView(state, r)));
   }
 
   async users(): Promise<StaffUserView[]> {
@@ -52,7 +54,7 @@ export class RolesService {
     const role = grants.findRole(state, id);
     if (input.permissions) {
       grants.assertEditable(role);
-      const permissions = cleanGrants(input.permissions);
+      const permissions = cleanGrants(await this.staff.kept(role, input.permissions));
       const actorId = input.actorId;
       await this.regrant({ state, role, permissions, actorId, action: 'permissions_update' });
     }
@@ -114,7 +116,9 @@ export class RolesService {
 
   private async view(id: string): Promise<RoleView> {
     const state = await this.state();
-    return roleView(state, grants.findRole(state, id));
+    const role = grants.findRole(state, id);
+    const [answer = roleView(state, role)] = await this.staff.shown([roleView(state, role)]);
+    return answer;
   }
 
   private async state(): Promise<RoleState> {
