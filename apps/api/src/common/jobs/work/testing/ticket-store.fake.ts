@@ -38,10 +38,6 @@ export class FakeTicketStore implements TicketStore {
     }
   }
 
-  close(): Promise<void> {
-    return Promise.resolve();
-  }
-
   /** The last lane that opened and is not on hold. */
   private taking(): TicketLaneOptions | undefined {
     return this.lanes.findLast((lane) => !this.held.has(lane));

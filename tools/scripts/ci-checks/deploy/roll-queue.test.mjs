@@ -8,7 +8,8 @@ import { MARK } from './row-check.fixture.mjs';
 
 const UP = ['ayat-worker', 'ayat-pdf', 'ayat-api-a', 'ayat-api-b', 'ayat-lb'];
 const BOTH = ['ayat-queue', 'ayat-taker'];
-const START_QUEUE = 'up -d --no-deps ayat-queue';
+/** It waits: a store that exits again (no password) was started all the same, says `up`. */
+const START_QUEUE = 'up -d --no-deps --wait --wait-timeout 30 ayat-queue';
 const START_TAKER = 'up -d --no-deps ayat-taker';
 const NEW_WORKER = '--scale ayat-worker=2 ayat-worker';
 
@@ -35,10 +36,10 @@ test('--env-only recreates the taker, so it reads the new .env; the store keeps 
   assert.ok(at(r.log, START_QUEUE) >= 0);
 });
 
-test('a store or a taker that cannot be created only warns: the release is live and noted', () => {
+test('a store or a taker that does not come up only warns: the release is live and noted', () => {
   const up = [...UP, 'ayat-taker'];
   const files = { 'src/.release-sha': 'abc' };
-  const r = run('roll.sh', { up, files, optional: BOTH, fail: ['ayat-queue', START_TAKER] });
+  const r = run('roll.sh', { up, files, optional: BOTH, fail: [START_QUEUE, START_TAKER] });
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /::warning::ayat-queue did not start/);
   assert.match(r.out, /::warning::ayat-taker not healthy/);

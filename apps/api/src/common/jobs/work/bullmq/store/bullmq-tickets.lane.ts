@@ -1,23 +1,17 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Logger } from '@nestjs/common';
 import { Queue, Worker } from 'bullmq';
-import type { Redis } from 'ioredis';
 import type {
   Ticket,
   TicketLane,
   TicketLaneOptions,
 } from '@/common/jobs/work/bullmq/ticket-store.port';
-import { STORE_LIMIT_MS } from './queue-store.connect';
+import { connectQueueStore, STORE_LIMIT_MS } from './queue-store.connect';
+import type { QueueStoreAddress } from './queue-store.types';
 import { ToldOnce } from './told-once';
 
 /** A new main version of the library gets a new prefix and an empty store: nothing is converted. */
 const PREFIX = 'ab:work:6';
-
-interface Connections {
-  offers: Redis;
-  takes: Redis;
-  prefix?: string | undefined;
-}
 
 const noop = (): void => undefined;
 
@@ -37,6 +31,7 @@ async function answer<T>(work: Promise<T>): Promise<T> {
 /**
  * One lane as a BullMQ queue and this process's worker on it. BullMQ only hands tickets around:
  * it never repeats one by itself (tries belong to the row), and a ticket is gone once it was read.
+ * Its connections are its own: a lane that ends late takes nothing from the one after it.
  */
 export class BullmqTicketLane implements TicketLane {
   private readonly offers = new ToldOnce(new Logger('WorkTickets'));
@@ -44,13 +39,15 @@ export class BullmqTicketLane implements TicketLane {
   private readonly queue: Queue;
   private readonly worker: Worker;
   private readonly inHand = new Set<Promise<void>>();
+  private readonly connections: ReturnType<typeof connectQueueStore>;
   private closing = false;
 
   constructor(
     private readonly lane: TicketLaneOptions,
-    private readonly connections: Connections,
+    { url, prefix = PREFIX }: QueueStoreAddress,
   ) {
-    const { offers, takes, prefix = PREFIX } = connections;
+    this.connections = connectQueueStore(url, new Logger('WorkTickets'));
+    const { offers, takes } = this.connections;
     // Its check of the store's version is made once: one late answer would end every later offer.
     this.queue = new Queue(lane.lane, { connection: offers, prefix, skipVersionCheck: true });
     this.worker = new Worker(lane.lane, (job) => this.work(job.data), {
@@ -84,15 +81,16 @@ export class BullmqTicketLane implements TicketLane {
 
   async close(): Promise<void> {
     this.closing = true;
-    // Only the first pause waits for what is in hand, so one on hold goes on for this moment.
-    this.worker.resume().catch(noop);
-    const told = this.worker.pause();
-    told.catch(noop);
+    this.worker.pause(true).catch(noop);
     await Promise.allSettled(this.inHand);
+    const { reached } = this;
     // The store hears that each ticket is over: an open one would keep its place in the lane.
-    if (this.reached) await answer(told).catch(noop);
-    await this.worker.close(true);
+    const told = this.worker.close(!reached);
+    told.catch(noop);
+    if (reached) await answer(told).catch(noop);
     await this.queue.close().catch(noop);
+    this.connections.offers.disconnect();
+    this.connections.takes.disconnect();
   }
 
   private async write(tickets: readonly Ticket[], atOnce: number): Promise<void> {

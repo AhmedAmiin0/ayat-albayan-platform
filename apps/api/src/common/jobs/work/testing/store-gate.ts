@@ -13,6 +13,10 @@ interface StoreGate {
   /** Everybody gets in and nobody gets an answer. */
   silence(): void;
   open(): Promise<void>;
+  /** Connections that are open now. */
+  inside(): number;
+  /** Connections that came in since the test began. */
+  visits(): number;
   /** The second INFO of every connection (the first is the connection's own) is answered late. */
   lateInfo(ms: number): void;
 }
@@ -25,10 +29,12 @@ export async function storeGate(url: string): Promise<StoreGate> {
   const door = new URL(url);
   door.hostname = '127.0.0.1';
   const sockets = new Set<Socket>();
+  const clients = new Set<Socket>();
   let silent = false;
   let lateMs = 0;
   let server: Server | undefined;
   let own = 0;
+  let visits = 0;
 
   const enter = (client: Socket): void => {
     const store = connect(Number(port), hostname);
@@ -37,6 +43,9 @@ export async function storeGate(url: string): Promise<StoreGate> {
       socket.on('error', () => undefined);
       socket.on('close', () => (client.destroy(), store.destroy(), sockets.delete(socket)));
     }
+    clients.add(client);
+    visits += 1;
+    client.on('close', () => clients.delete(client));
     let infos = 0;
     let answers: Promise<unknown> = Promise.resolve();
     client.on('data', (sent) => {
@@ -71,5 +80,13 @@ export async function storeGate(url: string): Promise<StoreGate> {
   await open();
   onTestFinished(shut);
   door.port = String(own);
-  return { url: door.href, shut, open, silence: () => (silent = true), lateInfo: (ms) => (lateMs = ms) };
+  return {
+    url: door.href,
+    shut,
+    open,
+    inside: () => clients.size,
+    visits: () => visits,
+    silence: () => (silent = true),
+    lateInfo: (ms) => (lateMs = ms),
+  };
 }

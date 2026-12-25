@@ -14,12 +14,7 @@ describe('BullmqTicketStore without its store', () => {
       'the queue store is away',
     );
     await lane.close();
-    await store.close();
     expect(Date.now() - since).toBeLessThan(1_000);
     expect(onTicket).not.toHaveBeenCalled();
-  });
-
-  it('connects to nothing before a lane opens, so closing it unused is nothing', async () => {
-    await expect(new BullmqTicketStore({ url: NOWHERE }).close()).resolves.toBeUndefined();
   });
 });

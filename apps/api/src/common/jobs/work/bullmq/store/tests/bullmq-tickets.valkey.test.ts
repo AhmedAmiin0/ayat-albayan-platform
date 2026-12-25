@@ -10,15 +10,14 @@ const url = storeUrl();
 const ticket = (item: number) => ({ id: `w-${String(item)}-0`, data: { item }, rank: 1 });
 
 /** One process on a queue of its own, and a second pair of eyes on it. */
-async function world(onTicket: () => Promise<void>) {
+async function world(onTicket: () => Promise<void>, atOnce = 1) {
   const prefix = `test:${randomUUID()}`;
   const connection = new Redis(url, { maxRetriesPerRequest: null });
   const queue = new Queue('paper', { connection, prefix });
   const store = new BullmqTicketStore({ url, prefix });
-  const lane = store.open({ lane: 'paper', atOnce: 1, onTicket });
+  const lane = store.open({ lane: 'paper', atOnce, onTicket });
   onTestFinished(async () => {
     await lane.close();
-    await store.close();
     await queue.obliterate({ force: true });
     await queue.close();
     connection.disconnect();
@@ -45,6 +44,21 @@ describe('BullmqTicketLane on a real store', () => {
       expect(await inHand()).toBe(0);
     },
   );
+
+  it('while it closes, one of two in hand ends: the next ticket stays for others', async () => {
+    const [first, second] = [gate(), gate()];
+    const onTicket = vi.fn(() => second.opened).mockImplementationOnce(() => first.opened);
+    const { lane, waiting, inHand } = await world(onTicket, 2);
+    await lane.offer([ticket(1), ticket(2)], 2);
+    await vi.waitFor(() => expect(onTicket).toHaveBeenCalledTimes(2));
+    await lane.offer([ticket(3), ticket(4)], 2);
+    const closing = lane.close();
+    first.open();
+    await vi.waitFor(async () => expect(await inHand()).toBe(1));
+    second.open();
+    await closing;
+    expect([await waiting(), await inHand()]).toEqual([2, 0]);
+  });
 
   it('on hold it leaves a ticket where it is, and takes it when it may go on', async () => {
     const onTicket = vi.fn(() => Promise.resolve());

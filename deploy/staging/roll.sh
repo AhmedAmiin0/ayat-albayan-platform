@@ -225,7 +225,7 @@ SERVICES=$(dc config --services) || untouched 'the services cannot be read'
 dc up -d --no-deps ayat-redis
 # Heavy work's own two (docs/09 «Heavy work») never gate a deploy: without them ayat-worker does it all from the table.
 if enabled ayat-queue; then
-  dc up -d --no-deps ayat-queue || echo '::warning::ayat-queue did not start: heavy work goes on from the table'
+  dc up -d --no-deps --wait --wait-timeout 30 ayat-queue || echo '::warning::ayat-queue did not start: heavy work goes on from the table'
 fi
 # The taker runs jobs too.
 if [ "$STOP_FIRST" = yes ]; then

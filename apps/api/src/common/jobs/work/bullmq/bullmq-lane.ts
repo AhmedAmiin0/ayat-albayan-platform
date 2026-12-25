@@ -54,10 +54,13 @@ export class BullmqLane {
     if (await this.turns.take()) void this.ticker.kick();
   }
 
-  /** What refused this item refuses the next one here too: its ticket is left to other processes. */
+  /**
+   * A ticket whose item is over is worth any other that is due. With nothing to take (the lane is
+   * full elsewhere) or after a refusal, the tickets stay for others until the next round.
+   */
   private async work(data: unknown): Promise<void> {
-    await this.turns.take(itemOf(data));
-    if (this.turns.resting) this.tickets.hold(true);
+    const took = (await this.turns.take(itemOf(data))) || (await this.turns.take());
+    if (!took || this.turns.resting) this.tickets.hold(true);
   }
 
   /** Asked while this process rests, too: another one may be well. */

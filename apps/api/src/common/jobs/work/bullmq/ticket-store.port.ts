@@ -23,14 +23,13 @@ export interface TicketLane {
    * Rejects within seconds when the store does not answer.
    */
   offer(tickets: readonly Ticket[], atOnce: number): Promise<void>;
-  /** true: this process takes no further ticket until it hears false; what it has in hand goes on. */
+  /** true: this process takes no further ticket until it hears false; what is in hand goes on. */
   hold(is: boolean): void;
-  /** Takes no further ticket; resolves when the turns in hand are over. */
+  /** Takes no further ticket; resolves when what is in hand is over and the store is let go of. */
   close(): Promise<void>;
 }
 
 /** The place where processes share tickets. Losing all of it loses no work. */
 export interface TicketStore {
   open(options: TicketLaneOptions): TicketLane;
-  close(): Promise<void>;
 }
