@@ -1,6 +1,7 @@
 import { FOLLOW_UP_STATUSES, type FollowUpNote } from '@ab/shared';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { MARKETING_STOPS, type MarketingStops } from '@/common/marketing';
 import { OwnNumbers } from '@/modules/messaging/numbers';
 import type { QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import { approvedTemplates, queueMessages } from '@/modules/messaging/reminders/reminders.repo';
@@ -32,12 +33,17 @@ export class FollowUpsRepo {
     @Inject(DB) private readonly db: Db,
     /** The academy's own numbers: their old lead never gets a follow-up. */
     @Optional() private readonly own?: OwnNumbers,
+    /** The marketing stop list (global); absent (unit tests) = nobody stopped. */
+    @Optional() @Inject(MARKETING_STOPS) private readonly stops?: MarketingStops,
   ) {}
 
-  /** Leads in a follow-up status, not paused, with a follow-up left (stage < stages); never our own numbers. */
+  /**
+   * Leads in a follow-up status, not paused, with a follow-up left (stage < stages); never our own
+   * numbers, nor a phone with an open marketing stop (a family member's stop counts too).
+   */
   async candidates(stages: number): Promise<FollowUpLeadRow[]> {
     const own = this.own ? await this.own.notIn() : null;
-    return readAll((from, to) => {
+    const leads = await readAll<FollowUpLeadRow>((from, to) => {
       let query = this.db
         .from('leads')
         .select(LEAD_SELECT)
@@ -47,6 +53,14 @@ export class FollowUpsRepo {
       if (own) query = query.not('phone_e164', 'in', own);
       return query.order('id').range(from, to);
     });
+    const stopped = await this.stopped(leads.map((l) => l.phone_e164));
+    return leads.filter((l) => !stopped.has(l.phone_e164));
+  }
+
+  /** The phones with an open marketing stop; a failed read throws (the run sends nothing). */
+  private async stopped(phones: readonly string[]): Promise<ReadonlySet<string>> {
+    const open = this.stops && phones.length > 0 ? await this.stops.open(phones) : [];
+    return new Set(open.map((o) => o.external_id));
   }
 
   async approved(): Promise<boolean> {

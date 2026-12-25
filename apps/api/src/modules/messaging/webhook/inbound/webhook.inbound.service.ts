@@ -80,7 +80,7 @@ export class InboundService {
     });
     if (!stored) return false; // replay of a wamid we already handled
     try {
-      await this.replies.act({ intent, m, lessonId, leadId: lead.id });
+      await this.replies.act({ intent, m, lessonId, leadId: lead.id, sender: { who, phone } });
       await this.rate({ m, who, rating, lessonId });
     } catch (e) {
       await this.undo(m.waMessageId, opts.deadline);

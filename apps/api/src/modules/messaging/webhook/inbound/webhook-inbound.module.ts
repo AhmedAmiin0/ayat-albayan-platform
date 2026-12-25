@@ -5,6 +5,7 @@ import { LessonsModule } from '@/modules/teaching/lessons';
 import { WebhookSharedModule } from '@/modules/messaging/webhook/shared';
 import { InboundService } from './webhook.inbound.service';
 import { InboundStore } from './webhook.inbound.store';
+import { InboundOptOut } from './webhook.opt-out';
 import { QuickReplies } from './webhook.quick-reply';
 import { InboundReactions } from './webhook.reaction';
 
@@ -14,7 +15,7 @@ import { InboundReactions } from './webhook.reaction';
  */
 @Module({
   imports: [WebhookSharedModule, LeadsModule, LessonsModule, LessonRatingModule],
-  providers: [InboundService, InboundStore, InboundReactions, QuickReplies],
+  providers: [InboundService, InboundStore, InboundReactions, QuickReplies, InboundOptOut],
   exports: [InboundService],
 })
 export class WebhookInboundModule {}

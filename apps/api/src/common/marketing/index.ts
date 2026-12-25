@@ -4,5 +4,6 @@ export type {
   MarketingStops,
   OpenStop,
   OptOutAddress,
+  OptOutTarget,
   OptOutWrite,
 } from './marketing.types';

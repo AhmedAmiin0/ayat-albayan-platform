@@ -1,12 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, rows } from '@/common/db/errors';
+import { maybe } from '@/common/db/errors';
+import { readChunked } from '@/common/db/read-all';
 import type { OpenStop, OptOutAddress, OptOutWrite } from '@/common/marketing';
 
 const OPEN = 'channel, external_id, source, created_at';
-/** A person has a handful of addresses; a read never asks for more. */
-const MAX_ADDRESSES = 200;
-
 const unique = <T>(items: readonly T[]): T[] => [...new Set(items)];
 const sameAddress = (row: OpenStop, a: OptOutAddress): boolean =>
   row.channel === a.channel && row.external_id === a.externalId;
@@ -16,18 +14,19 @@ const sameAddress = (row: OpenStop, a: OptOutAddress): boolean =>
 export class OptOutsRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** The open marketing stops of these addresses, in one read (message_opt_outs_open_key). */
+  /** The open marketing stops of these addresses: one read per 100 ids (open-stop index). */
   async openFor(addresses: readonly OptOutAddress[]): Promise<OpenStop[]> {
-    const ids = unique(addresses.map((a) => a.externalId)).slice(0, MAX_ADDRESSES);
-    const found = rows(
-      await this.db
+    const channels = unique(addresses.map((a) => a.channel));
+    const ids = unique(addresses.map((a) => a.externalId));
+    const found = await readChunked(ids, (chunk) =>
+      this.db
         .from('message_opt_outs')
         .select(OPEN)
-        .in('channel', unique(addresses.map((a) => a.channel)))
-        .in('external_id', ids)
+        .in('channel', channels)
+        .in('external_id', chunk)
         .eq('topic', 'marketing')
         .is('ended_at', null)
-        .limit(MAX_ADDRESSES),
+        .limit(chunk.length * channels.length),
     );
     return found.filter((row) => addresses.some((a) => sameAddress(row, a)));
   }

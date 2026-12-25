@@ -1,9 +1,10 @@
 import { RATING_TEMPLATE, type QuickReplyIntent } from '@ab/shared';
-import { HttpException, Injectable, Logger } from '@nestjs/common';
+import { HttpException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { LessonStatusService } from '@/modules/teaching/lessons/status/lesson-status.service';
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
 import { payloadLesson } from './webhook.inbound';
+import { InboundOptOut } from './webhook.opt-out';
 import { WebhookRepo, type Contact } from '@/modules/messaging/webhook/shared/webhook.repo';
 
 /** Audit trail marker for what the webhook does on a guardian's / lead's behalf. */
@@ -14,12 +15,16 @@ interface ReplyAction {
   m: InboundEvent;
   lessonId: string | null;
   leadId: string | null;
+  /** Who wrote and from which phone: the marketing stop of a person who is not a lead. */
+  sender?: { who: Contact; phone: string };
 }
 
 /** R-MSG-04, R-SCH-03: a reschedule is the admin's job, carried by the push (docs/12 §3.5). */
 @Injectable()
 export class QuickReplies {
   private readonly log = new Logger(QuickReplies.name);
+  /** A non-lead's marketing stop (property: the constructor holds the lesson and audit deps). */
+  @Optional() @Inject(InboundOptOut) private readonly optOut?: InboundOptOut;
 
   constructor(
     private readonly queries: WebhookRepo,
@@ -71,9 +76,10 @@ export class QuickReplies {
     return !input.rating || answered.template_key === RATING_TEMPLATE ? answered.lesson_id : null;
   }
 
-  async act({ intent, m, lessonId, leadId }: ReplyAction): Promise<void> {
+  async act({ intent, m, lessonId, leadId, sender }: ReplyAction): Promise<void> {
     if (intent === 'confirm' && lessonId) await this.confirm(lessonId, m);
     if (intent === 'stop' && leadId) await this.stop(leadId, m);
+    await this.optOut?.check({ m, leadId, sender });
   }
 
   /**
