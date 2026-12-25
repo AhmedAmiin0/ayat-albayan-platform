@@ -1,6 +1,7 @@
 import {
   APP_SEND_UNCONFIRMED,
   isHoldFailure,
+  JOB_DROPPED,
   messageExpired,
   sendUnconfirmed,
   type RetryRefusal,
@@ -14,9 +15,12 @@ type Refuses = (row: RetryRow, ctx: RetryContext) => boolean;
 /** crm-confirm waits 2 min and runs every 5: two passes have looked by then (docs/19). */
 const CHECKING_MS = 10 * 60_000;
 
-/** Not failed, a calls-number row (docs/28 §10: staff ask again) or handed to WhatsApp. */
+/** Codes a staff retry never reopens: handed to WhatsApp, or dropped by the job that wrote it. */
+const CLOSED_CODES: ReadonlySet<string | null> = new Set([APP_SEND_UNCONFIRMED, JOB_DROPPED]);
+
+/** Not failed, a calls-number row (docs/28 §10: staff ask again), or a closed code. */
 const closed: Refuses = (r) =>
-  r.status !== 'failed' || r.line === 'calls' || r.error_code === APP_SEND_UNCONFIRMED;
+  r.status !== 'failed' || r.line === 'calls' || CLOSED_CODES.has(r.error_code);
 
 /** A held row while automatic messages are still OFF would be held again at once. */
 const autoOff: Refuses = (r, ctx) => r.error_code === AUTO_OFF.code && !ctx.automaticOn;

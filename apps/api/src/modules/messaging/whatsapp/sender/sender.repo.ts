@@ -14,6 +14,7 @@ import type { TemplateRow, WaSent } from '@/modules/messaging/whatsapp/whatsapp.
 import { pgError } from '@/common/db/errors';
 
 export type { DueMessage } from './sender.due';
+type ExpireCode = 'expired' | 'stale' | 'auto_off' | 'dropped';
 
 /** Without a chat client, chat-stamped texts are never read (they would fill the batch forever). */
 const NOT_CHAT_TEXT = 'template_key.not.is.null,line.is.null,line.neq.chat';
@@ -135,11 +136,10 @@ export class SenderRepo {
   }
 
   /**
-   * Never sent, no push: past its use (`expired`: a reminder after the lesson started), no longer
-   * wanted (`stale`: its lesson was cancelled, the lead paused or replied; the reason in error_text)
-   * or held (`auto_off`: automatic messages are OFF; the admin's retry re-queues it).
+   * Never sent, no push: `expired`, `stale`, held (`auto_off`) or `dropped` by the job that wrote
+   * it; error_text carries the reason, attempts stay as they were.
    */
-  async expire(id: string, why: { code: 'expired' | 'stale' | 'auto_off'; text: string }): Promise<void> {
+  async expire(id: string, why: { code: ExpireCode; text: string }): Promise<void> {
     const { error } = await this.db
       .from('messages')
       .update({ status: 'failed', error_code: why.code, error_text: why.text, next_attempt_at: null })

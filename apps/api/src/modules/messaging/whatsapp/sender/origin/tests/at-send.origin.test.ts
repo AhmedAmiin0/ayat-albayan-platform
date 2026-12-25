@@ -6,8 +6,8 @@ describe('AtSend: rows a job wrote', () => {
     const w = world();
     await expect(w.atSend.check(job(origin('broadcast')))).resolves.toBe('stale');
     expect(w.queries.expire).toHaveBeenCalledWith(expect.any(String), {
-      code: 'stale',
-      text: 'dropped: no_owner:broadcast',
+      code: 'dropped',
+      text: 'no_owner:broadcast',
     });
   });
 
@@ -22,6 +22,10 @@ describe('AtSend: rows a job wrote', () => {
     const w = world();
     w.owners.register('answer', { beforeSend: async () => ({ kind: 'drop', reason: 'replied' }) });
     await expect(w.atSend.check(job(origin('answer')))).resolves.toBe('stale');
+    expect(w.queries.expire).toHaveBeenCalledWith(expect.any(String), {
+      code: 'dropped',
+      text: 'replied',
+    });
   });
 
   it('a failing owner: the row waits a minute, it never goes unasked', async () => {
@@ -43,8 +47,8 @@ describe('AtSend: rows a job wrote', () => {
     w.owners.register('broadcast', { beforeSend: async () => ({ kind: 'send' }) });
     await expect(w.atSend.check(job(origin('broadcast')))).resolves.toBe('stale');
     expect(w.queries.expire).toHaveBeenCalledWith(expect.any(String), {
-      code: 'stale',
-      text: 'dropped: opted_out',
+      code: 'dropped',
+      text: 'opted_out',
     });
   });
 

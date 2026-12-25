@@ -1,7 +1,7 @@
 import { backoffDelay, normalizePhone } from '@ab/core';
 import { WA_ERROR as E } from '@ab/catalog';
 import { APP_SEND_UNCONFIRMED } from './chat/thread-reopen';
-import { REOPEN_NOT_NEEDED } from './message-actions/whatsapp-send';
+import { JOB_DROPPED, REOPEN_NOT_NEEDED } from './message-actions/whatsapp-send';
 
 // WhatsApp Cloud API rules the sender, the webhook and the inbox share (docs/12 §3).
 
@@ -119,6 +119,7 @@ const RETRY_POINTLESS = new Set<string>([
   String(E.reEngagement),
   'expired',
   'stale',
+  JOB_DROPPED,
   'handed_off',
   // Outside the window on a row that is not held (a teacher's text): only a template reopens it.
   'window_closed',

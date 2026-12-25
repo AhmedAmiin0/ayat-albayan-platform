@@ -1,3 +1,5 @@
+import ar from '@ab/shared/i18n/ar.json' with { type: 'json' };
+import en from '@ab/shared/i18n/en.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 import { sendErrorReason } from './send-error';
 
@@ -23,5 +25,13 @@ describe('sendErrorReason (R-MSG-05)', () => {
     expect(sendErrorReason(null, errors)).toBe('Something went wrong (—)');
     expect(sendErrorReason(undefined, errors)).toBe('Something went wrong (—)');
     expect(sendErrorReason('', errors)).toBe('Something went wrong (—)');
+  });
+
+  it('a row its job dropped before it went has its own words in both languages', () => {
+    for (const words of [ar.messages.errors, en.messages.errors]) {
+      const reason = sendErrorReason('dropped', words);
+      expect(reason).toBe(words.dropped);
+      expect(reason).not.toBe(sendErrorReason('stale', words));
+    }
   });
 });

@@ -25,6 +25,7 @@ describe('refusalOf: why a staff retry cannot succeed', () => {
     ['not failed', { status: 'sent' as const }],
     ['a calls-number row', { line: 'calls' as const }],
     ['handed to WhatsApp', { error_code: 'app_send_unconfirmed' }],
+    ['dropped by the job that wrote it', { error_code: 'dropped' }],
   ])('%s: not_retryable', (_, over) => {
     expect(refusalOf(failed(over), ctx)).toBe('not_retryable');
   });
@@ -52,7 +53,10 @@ describe('refusalOf: why a staff retry cannot succeed', () => {
   });
 
   it('a reminder whose lesson was cancelled: stale (the worker would drop it)', () => {
-    const row = failed({ template_key: 'lesson_reminder', lesson: lesson(60, 'cancelled_by_admin') });
+    const row = failed({
+      template_key: 'lesson_reminder',
+      lesson: lesson(60, 'cancelled_by_admin'),
+    });
     expect(refusalOf(row, ctx)).toBe('stale');
   });
 
@@ -73,9 +77,12 @@ describe('refusalOf: an uncertain crm send is being checked', () => {
     failed({ error_code: 'uncertain', updated_at: at(-3), ...over });
   const crm = { ...ctx, viaCrm: true };
 
-  it.each(['uncertain', 'crm_uncertain'])('%s under 10 min ago on crm: uncertain_checking', (code) => {
-    expect(refusalOf(uncertain({ error_code: code }), crm)).toBe('uncertain_checking');
-  });
+  it.each(['uncertain', 'crm_uncertain'])(
+    '%s under 10 min ago on crm: uncertain_checking',
+    (code) => {
+      expect(refusalOf(uncertain({ error_code: code }), crm)).toBe('uncertain_checking');
+    },
+  );
 
   it('10 min or more since it failed: the check had its passes, retry allowed', () => {
     expect(refusalOf(uncertain({ updated_at: at(-10) }), crm)).toBeNull();
