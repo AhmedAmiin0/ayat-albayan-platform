@@ -81,13 +81,18 @@ replaces in one transaction (`staff_papers_write`); a trigger that tells `staff_
 ids only (`staff_papers_live`); `staff_papers_ending`, one read for the reminder job
 (`staff_papers_ending`). The job runs every hour and rings from 08:00 of the academy's zone on.
 
-`…110_staff_keys.sql`: the keys for the system admin role. `…120_staff_settings.sql` only if the
-settings seeder does not create the rows itself. `…130_stand_in.sql`: `lessons.stand_in_for` and the
-before-insert trigger that carries it on; `apply_lesson_changes` with an optional `keep_confirmed`
-per new lesson (same start, closed from `confirmed` in the same call); the function for leaves with
-open lessons; `teacher_student_ids` and a stricter list for `teacher_thread_phones` (§5.10), as today
-while the part is off. «كالمعتاد» is a line of `audit_log` (`kept_in_leave`). `…140_holders.sql`:
-`profiles_holding(key)`.
+`…110` (`staff_keys`): the keys for the system admin role. The settings rows come from the settings
+seeder and need no migration.
+
+`…130` to `…134` (part «leave and its lessons»): `lessons.stand_in_for`, the trigger that carries it
+on when a lesson moves again, and the event of a new stand-in (`stand_in`); `apply_lesson_changes`
+with `stand_in_for` and `keep_confirmed` per new lesson, the second only at the same start and when
+this call closes the confirmed row (`stand_in_apply`); `leaves_with_open_lessons`,
+`taught_teachers` and `keep_lesson_in_leave` («كالمعتاد», a line of `audit_log`, `kept_in_leave`)
+(`leaves_with_open_lessons`); `teacher_student_ids` and a stricter list for `teacher_thread_phones`
+(§5.10), as today while the part is off (`stand_in_scope`); `lessons_undecided_in_leave` for the
+outcome job and the decisions, `lesson_at_same_hour` for a link or a «yes» sent before the change
+(`stand_in_open`).
 
 ## Wave 1 routes
 
