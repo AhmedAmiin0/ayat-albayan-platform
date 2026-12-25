@@ -1,20 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { connectFailureText, isInsecureRoomUrl } from './connect-failure';
+import { connectFailureText, isInsecureRoomUrl, type ConnectFailure } from './connect-failure';
+
+const E = t.classroom.error;
+const words = (error: unknown, over: Partial<ConnectFailure> = {}) =>
+  connectFailureText({
+    ...{ url: 'wss://lk', error, pageProtocol: 'https:', side: 'staff', online: true },
+    ...over,
+  });
 
 describe('connectFailureText', () => {
   it('ws:// on an https page is the server config (mixed content), whatever the error', () => {
     expect(isInsecureRoomUrl('ws://lk.example:7880', 'https:')).toBe(true);
     expect(isInsecureRoomUrl('wss://lk.example', 'https:')).toBe(false);
     expect(isInsecureRoomUrl('ws://localhost:7880', 'http:')).toBe(false);
-    expect(connectFailureText({ url: 'ws://lk', error: new Error('x'), pageProtocol: 'https:' })).toBe(t.classroom.error.insecure_url);
+    expect(words(new Error('x'), { url: 'ws://lk' })).toBe(E.insecure_url);
   });
 
   it('an unreachable server says so; anything else stays the generic retry line', () => {
-    const unreachable = { reasonName: 'ServerUnreachable' };
-    expect(connectFailureText({ url: 'wss://lk', error: unreachable, pageProtocol: 'https:' })).toBe(t.classroom.error.server_unreachable);
-    expect(connectFailureText({ url: 'wss://lk', error: { reasonName: 'Timeout' }, pageProtocol: 'https:' })).toBe(t.classroom.error.server_unreachable);
-    expect(connectFailureText({ url: 'wss://lk', error: { reasonName: 'NotAllowed' }, pageProtocol: 'https:' })).toBe(t.classroom.error.connect_failed);
-    expect(connectFailureText({ url: 'wss://lk', error: null, pageProtocol: 'https:' })).toBe(t.classroom.error.connect_failed);
+    expect(words({ reasonName: 'ServerUnreachable' })).toBe(E.server_unreachable);
+    expect(words({ reasonName: 'Timeout' })).toBe(E.server_unreachable);
+    expect(words({ reasonName: 'NotAllowed' })).toBe(E.connect_failed);
+    expect(words(null)).toBe(E.connect_failed);
+  });
+
+  it.each([
+    { side: 'staff', online: true, text: E.engine_load },
+    { side: 'staff', online: false, text: E.engine_load_offline },
+    { side: 'family', online: true, text: E.engine_load_family },
+    { side: 'family', online: false, text: E.engine_load_offline_family },
+  ] as const)('a call SDK that did not load: $side, online $online', ({ side, online, text }) => {
+    expect(words({ reasonName: 'EngineLoad' }, { side, online })).toBe(text);
   });
 });

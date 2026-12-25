@@ -1,5 +1,7 @@
-// The parts that load livekit-client (docs/35): an app imports them only where a room opens.
+// The live room and the cards that open it. None of them brings in livekit-client: it loads when a
+// room opens (classroom/room/engine).
 export * from './classroom/room/components/ClassroomRoom';
+export { useWarmRoomEngine, warmRoomEngine } from './classroom/room/engine';
 export { RoomClosing } from './classroom/closing/RoomClosing';
 export { staffEndedRoom } from './classroom/closing/closing-kinds';
 export * from './portal/ChildPanel/ChildPanel';
