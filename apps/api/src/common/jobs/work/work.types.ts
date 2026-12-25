@@ -54,6 +54,13 @@ export interface WorkRequest {
   payload: Record<string, unknown>;
 }
 
+/** Those of one kind that were given up since `from`, counted up to `upTo`. */
+export interface WorkFailedSince {
+  kind: string;
+  from: Date;
+  upTo: number;
+}
+
 export interface WorkClaim {
   lane: WorkLane;
   /** The most important first. */

@@ -69,11 +69,12 @@ test.describe('work items: upkeep and rights (SQL)', () => {
       const [grants] = await tx`
         select c.relrowsecurity as rls,
           has_table_privilege('authenticated', 'public.work_items', 'select') as read,
+          has_table_privilege('service_role', 'public.work_items', 'select') as counts,
           has_function_privilege('authenticated', 'public.claim_work(jsonb)', 'execute') as claim,
           has_function_privilege('anon', 'public.enqueue_work(text, text, text, jsonb, jsonb)',
             'execute') as ask
         from pg_class c where c.oid = 'public.work_items'::regclass`;
-      expect(grants).toEqual({ rls: true, read: false, claim: false, ask: false });
+      expect(grants).toEqual({ rls: true, read: false, counts: true, claim: false, ask: false });
     });
   });
 });

@@ -1,8 +1,9 @@
 import type { EventOf } from '@ab/shared';
-import { ACADEMY_TZ, localDateIn } from '@ab/time';
+import { ACADEMY_TZ } from '@ab/time';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import { EventListeners } from '@/common/infra/domain-events';
 import { ar } from '@/common/infra/i18n/server-text';
+import { WORK_QUEUE, type WorkQueue } from '@/common/jobs/work';
 import { PushService } from '@/common/push/push.service';
 import { fill } from '@/modules/reporting/report-pdf/render/pdf-text';
 import { reportDate } from '@/modules/reporting/report-pdf/report-ready';
@@ -17,30 +18,32 @@ const DAY_MS = 86_400_000;
 const NAMED_A_DAY = 5;
 
 /** By the item: the same news twice is one bell, and a retry that fails is a new item. */
-const namedBell = ({ item_id: item, subject: reportId }: GivenUp, paper: FailedPaper) => ({
-  subject: `report_paper:${reportId}:${String(item)}`,
+const namedBell = ({ item_id: item, subject: report }: GivenUp, paper: FailedPaper) => ({
+  subject: `report_paper:${report}:${String(item)}`,
   title: fill(ar.backgroundJobs.paperTitle, { student: paper.student.name }),
   vars: {
     reason: fill(ar.backgroundJobs.paperReason, { date: reportDate(paper.startsAt, ACADEMY_TZ) }),
   },
-  data: { reportId, studentId: paper.student.id },
 });
 
+/** Once an hour while it lasts: a repair that did not hold must be heard of the same day. */
 const manyBell = (at: Date) => ({
-  subject: `report_papers:${localDateIn(at, 'UTC')}`,
+  subject: `report_papers:${at.toISOString().slice(0, 13)}`,
   title: ar.backgroundJobs.papersTitle,
   vars: { reason: ar.backgroundJobs.papersReason },
 });
 
 /**
  * work_item.failed of a report's paper → an admin bell that names the student and opens their
- * report history, where the PDF is asked for again: no list shows the reports without one.
+ * report history, where the PDF is asked for again: no list shows the reports without one. A bell
+ * that cannot be written is only logged (notifyAdmins).
  */
 @Injectable()
 export class PaperBellListener implements OnModuleInit {
   constructor(
     @Inject(EventListeners) private readonly listeners: EventListeners,
     @Inject(ReportPaperRepo) private readonly repo: ReportPaperRepo,
+    @Inject(WORK_QUEUE) private readonly work: WorkQueue,
     @Inject(PushService) private readonly push: PushService,
   ) {}
 
@@ -54,8 +57,10 @@ export class PaperBellListener implements OnModuleInit {
     if (!paper) return;
     const at = new Date(event.occurred_at);
     const dayBefore = new Date(at.getTime() - DAY_MS);
-    const failed = await this.repo.failedSince(dayBefore, NAMED_A_DAY + 1);
+    const since = { from: dayBefore, upTo: NAMED_A_DAY + 1 };
+    const failed = await this.work.failedSince(reportPaper, since);
     const bell = failed > NAMED_A_DAY ? manyBell(at) : namedBell(event.payload, paper);
-    await this.push.notifyAdmins('google_sync_alert', { ...bell, bellOnly: true });
+    const data = { reportId, studentId: paper.student.id };
+    await this.push.notifyAdmins('google_sync_alert', { ...bell, data, bellOnly: true });
   }
 }

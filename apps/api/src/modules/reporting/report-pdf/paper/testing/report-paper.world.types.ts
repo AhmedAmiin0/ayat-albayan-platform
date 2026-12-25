@@ -18,6 +18,6 @@ export interface World {
 export type Through = <T extends object>(part: T) => T;
 
 export interface ProcessOptions {
-  rules?: FakePolicyInput;
+  rules?: FakePolicyInput | undefined;
   through?: Through;
 }

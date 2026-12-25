@@ -49,6 +49,7 @@ function fakeRepo(w: World) {
       if (mine) Object.assign(w.row, { status: 'failed', error });
       return Promise.resolve(mine);
     }),
+    givenUp: vi.fn((t: PaperTurn) => Promise.resolve(isIn(t, 'failed') ? w.row.error : null)),
     askMissing: vi.fn(() => Promise.resolve(0)),
   };
 }

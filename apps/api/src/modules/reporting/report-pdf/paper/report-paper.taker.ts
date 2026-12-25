@@ -32,7 +32,7 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
 
   async take({ payload, signal }: Job): Promise<WorkEnd> {
     const paper = await this.repo.wanted(payload);
-    if (!paper) return DONE;
+    if (!paper) return this.over(payload);
     const now = new Date();
     // Looked at again within a minute, so a window made shorter counts for this report too.
     if (paper.from > now) {
@@ -56,6 +56,12 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
 
   askMissing(): Promise<number> {
     return this.repo.askMissing();
+  }
+
+  /** A round given up before, whose end was lost, ends as given up: its bell hangs on that. */
+  private async over(turn: PaperTurn): Promise<WorkEnd> {
+    const code = await this.repo.givenUp(turn);
+    return code === null ? DONE : { state: 'failed', code };
   }
 
   /** null: the notification rules could not be read. */

@@ -82,12 +82,11 @@ describe('ReportPaperRepo: the report row of one round', () => {
     await expect(t.repo.whose('r1')).resolves.toBeNull();
   });
 
-  it('failedSince: how many PDFs failed, and reads no more rows than asked for', async () => {
-    const t = setup({ [T]: [{ data: [{ id: 'r1' }, { id: 'r2' }] }] });
-    await expect(t.repo.failedSince(new Date('2026-12-24T09:00:00Z'), 6)).resolves.toBe(2);
-    expect(t.eqs()).toEqual([['pdf_status', 'failed']]);
-    expect(t.argsOf(T, 'gte')).toEqual(['updated_at', '2026-12-24T09:00:00.000Z']);
-    expect(t.argsOf(T, 'limit')).toEqual([6]);
+  it('givenUp: why this very round was given up, else null', async () => {
+    const t = setup({ [T]: [{ data: { pdf_error: 'threw' } }, { data: null }] });
+    await expect(t.repo.givenUp(TURN)).resolves.toBe('threw');
+    expect(t.eqs()).toEqual([...MINE, ['pdf_status', 'failed']]);
+    await expect(t.repo.givenUp(TURN)).resolves.toBeNull();
   });
 
   it('askMissing: the SQL function, and how many it wrote', async () => {
@@ -100,7 +99,7 @@ describe('ReportPaperRepo: the report row of one round', () => {
     await expect(t.repo.wanted(TURN)).rejects.toThrow('timeout');
     const other = setup({ [T]: [{ error: { message: 'timeout' } }] });
     await expect(other.repo.whose('r1')).rejects.toThrow('timeout');
-    const count = setup({ [T]: [{ error: { message: 'timeout' } }] });
-    await expect(count.repo.failedSince(new Date(0), 6)).rejects.toThrow('timeout');
+    const why = setup({ [T]: [{ error: { message: 'timeout' } }] });
+    await expect(why.repo.givenUp(TURN)).rejects.toThrow('timeout');
   });
 });

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestOf } from '@/common/jobs/work';
 import { TableDelivery } from '@/common/jobs/work/table';
 import { FakeWorkStore } from '@/common/jobs/work/testing/work-store.fake';
+import type { FakePolicyInput } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import { reportPaper } from '@/modules/reporting/report-pdf/paper/report-paper.work';
 import { mortal } from '@/modules/reporting/report-pdf/paper/testing/mortal';
 import {
@@ -23,15 +24,15 @@ function setup() {
   const w = newWorld();
   const store = new FakeWorkStore(() => clock.ms);
   const ask = () => store.add([requestOf(reportPaper, { ...PAYLOAD, round: w.row.round })]);
-  const run = (through?: Through) => {
+  const run = (through?: Through, rules?: FakePolicyInput) => {
     const wrap: Through = through ?? ((part) => part);
     const delivery = new TableDelivery({ store: wrap(store), now: () => new Date(clock.ms) });
-    delivery.start([paperProcess(w, { through: wrap }).taker]);
+    delivery.start([paperProcess(w, { through: wrap, rules }).taker]);
     return delivery;
   };
   /** Runs one process until its `steps`-th call and leaves it as it is. */
-  const killAfter = async (steps: number) => {
-    void run(mortal(steps)).look('paper');
+  const killAfter = async (steps: number, rules?: FakePolicyInput) => {
+    void run(mortal(steps), rules).look('paper');
     await new Promise((resolve) => setImmediate(resolve));
   };
   /** Until nothing is held any more. */
@@ -107,6 +108,17 @@ describe('report.paper: the process is killed at any point', () => {
     expect([w.row.status, store.rows[0]?.state]).toEqual(['failed', 'open']);
     await another();
     expect(store.rows[0]).toMatchObject({ state: 'failed', code: 'stopped_midway' });
+  });
+
+  it('refused for good, and its end is lost: the item still ends as failed', async () => {
+    const { w, store, ask, another, killAfter, pass } = setup();
+    await ask();
+    Object.assign(store.rows[0] ?? {}, { waits: 49 });
+    await killAfter(3, { fail: true });
+    expect([w.row.status, store.rows[0]?.state]).toEqual(['failed', 'open']);
+    pass();
+    await another();
+    expect(store.rows[0]).toMatchObject({ state: 'failed', code: 'rules_unread' });
   });
 
   it('killed in the third try when the report was ready: done, and nothing is given up', async () => {

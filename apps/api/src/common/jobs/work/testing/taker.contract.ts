@@ -52,11 +52,11 @@ export function takerContract<P extends z.ZodObject>(
       expect(h.seen()).toEqual({ state: 'waiting', told: 0 });
     });
 
-    it('given up: a person sees it failed, and a late try does not make it after all', async () => {
+    it('given up: a person sees it failed; a late try makes nothing and ends the same way', async () => {
       const h = make();
       await expect(h.taker.gaveUp(jobOf(h, 4), 'threw')).resolves.toBe(true);
       expect(h.seen()).toEqual({ state: 'failed', told: 0 });
-      await expect(h.taker.take(jobOf(h, 4))).resolves.toEqual({ state: 'done' });
+      await expect(h.taker.take(jobOf(h, 4))).resolves.toEqual({ state: 'failed', code: 'threw' });
       expect(h.seen()).toEqual({ state: 'failed', told: 0 });
     });
 

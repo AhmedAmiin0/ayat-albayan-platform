@@ -5177,7 +5177,7 @@
       "payment_due": "Package needs payment or renewal",
       "new_student": "New student",
       "meeting_invite": "Meeting invitation",
-      "google_sync_alert": "Google sync alert",
+      "google_sync_alert": "System alert for the admins",
       "channel_message": "Student channel message",
       "commission_earned": "New commission",
       "lesson_rescheduled": "Lesson time changed",
@@ -8376,8 +8376,8 @@
         "trigger": "When a meeting is set, moved or cancelled"
       },
       "google_sync_alert": {
-        "name": "Google sync alert",
-        "trigger": "When the Google account link expires or a teacher has no mapped calendar"
+        "name": "System alerts for the admins",
+        "trigger": "When the system needs an admin: the Google account link expired, a teacher has no mapped calendar, a background job stopped or did not finish, or a report's PDF could not be made"
       },
       "channel_message": {
         "name": "Message in the student chat",

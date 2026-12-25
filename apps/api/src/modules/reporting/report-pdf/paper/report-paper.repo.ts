@@ -65,16 +65,18 @@ export class ReportPaperRepo {
     return { student, startsAt: new Date(lesson.starts_at) };
   }
 
-  /** How many PDFs failed since then, counted up to `upTo`. */
-  async failedSince(from: Date, upTo: number): Promise<number> {
+  /** Why this very round was given up; null: it was not. */
+  async givenUp({ report_id: id, round }: PaperTurn): Promise<string | null> {
     const { data, error } = await this.db
       .from('lesson_reports')
-      .select('id')
+      .select('pdf_error')
+      .eq('id', id)
+      .eq('paper_round', round)
+      .eq('status', 'submitted')
       .eq('pdf_status', 'failed')
-      .gte('updated_at', from.toISOString())
-      .limit(upTo);
+      .maybeSingle();
     if (error) throw pgError(error);
-    return data.length;
+    return data?.pdf_error ?? null;
   }
 
   /** An item for each report that waits without one; says how many. */

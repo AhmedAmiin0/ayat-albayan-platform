@@ -13,6 +13,7 @@ import {
 } from '@/common/jobs/work/work.schemas';
 import type {
   WorkClaim,
+  WorkFailedSince,
   WorkFinish,
   WorkRequest,
   WorkStore,
@@ -45,6 +46,18 @@ export class WorkRepo implements WorkStore, WorkUpkeep {
     const { data, error } = await this.db.rpc('finish_work', args);
     if (error) throw pgError(error);
     return data;
+  }
+
+  async failedSince({ kind, from, upTo }: WorkFailedSince): Promise<number> {
+    const { data, error } = await this.db
+      .from('work_items')
+      .select('id')
+      .eq('kind', kind)
+      .eq('state', 'failed')
+      .gte('ended_at', from.toISOString())
+      .limit(upTo);
+    if (error) throw pgError(error);
+    return data.length;
   }
 
   async clean(): Promise<WorkCleaned> {

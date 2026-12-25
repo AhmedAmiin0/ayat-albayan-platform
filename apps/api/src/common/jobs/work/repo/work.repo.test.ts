@@ -52,6 +52,24 @@ describe('WorkRepo', () => {
     expect(argsOf('rpc:enqueue_work_items', 'rpc')).toEqual([{ p_items: [REQUEST, REQUEST] }]);
   });
 
+  it('failedSince: by the time each one ended, and no more rows than asked for', async () => {
+    const { db, calls, argsOf } = fakeDb({ work_items: [{ data: [{ id: 1 }, { id: 2 }] }] });
+    const asked = { kind: 'report.paper', from: new Date('2026-12-24T09:00:00Z'), upTo: 6 };
+    await expect(new WorkRepo(db).failedSince(asked)).resolves.toBe(2);
+    expect(calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([
+      ['kind', 'report.paper'],
+      ['state', 'failed'],
+    ]);
+    expect(argsOf('work_items', 'gte')).toEqual(['ended_at', '2026-12-24T09:00:00.000Z']);
+    expect(argsOf('work_items', 'limit')).toEqual([6]);
+  });
+
+  it('failedSince: a database error is thrown, never read as «none»', async () => {
+    const { db } = fakeDb({ work_items: [{ error: { message: 'timeout' } }] });
+    const asked = { kind: 'report.paper', from: new Date(0), upTo: 6 };
+    await expect(new WorkRepo(db).failedSince(asked)).rejects.toThrow('timeout');
+  });
+
   it('clean and health: parsed answers', async () => {
     const health = {
       kind: 'report.paper',
