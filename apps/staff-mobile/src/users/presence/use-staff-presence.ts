@@ -1,8 +1,14 @@
 import { staffPresenceCall, staffPresenceKey } from '@ab/client-core';
 import type { StaffPresence, StaffPresenceRow } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useIsAdmin, useMeId, useScreenFocused, call } from '@ab/mobile-kit';
-import { usePresenceClock, usePresenceWatch } from '@/core/lib/presence';
+import {
+  call,
+  useIsAdmin,
+  useMeId,
+  usePresenceClock,
+  usePresenceWatch,
+  useScreenFocused,
+} from '@ab/mobile-kit';
 import { staffOrder, watchOrder } from './staff-order';
 
 /** Last seen moves by the minute at most (the API's throttle): re-read it once a minute. */

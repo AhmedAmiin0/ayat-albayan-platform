@@ -1,8 +1,9 @@
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { queryClient, t } from '@ab/mobile-kit';
+import { type GateStatus, queryClient, t } from '@ab/mobile-kit';
 import Layout from '../../../../app/_layout';
 import Login from '../../../../app/login';
 import { mockCall } from '@ab/testing/mock-call';
+import { realtime } from '@ab/testing/presence-realtime';
 
 // The startup is interactive once the first screen is whole (useFamilyStack `ready`): signed out,
 // that waits for the sign-in codes, so the marker must not mount before they are known.
@@ -13,7 +14,11 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({ useAuthGate: () => 'out' }));
+jest.mock('@ab/mobile-kit/lib/http/supabase', () =>
+  jest.requireActual('@ab/testing/presence-realtime').realtime.module(),
+);
+const mockGate: { status: GateStatus } = { status: 'out' };
+jest.mock('@ab/mobile-kit/auth/use-auth-gate', () => ({ useAuthGate: () => mockGate.status }));
 jest.mock('expo-screen-capture', () => ({
   preventScreenCaptureAsync: jest.fn(async () => undefined),
   allowScreenCaptureAsync: jest.fn(async () => undefined),
@@ -33,7 +38,11 @@ function openWithHeldCodes() {
   return { router: renderRouter(routes, { initialUrl: '/login' }), release };
 }
 
-beforeEach(() => queryClient.clear());
+beforeEach(() => {
+  mockGate.status = 'out';
+  realtime.reset();
+  queryClient.clear();
+});
 
 test('no interactive mark while the first screen is not ready', async () => {
   const { router } = openWithHeldCodes();
@@ -55,4 +64,28 @@ test('capture is blocked from launch, before the first screen is ready and signe
   await router;
   await waitFor(() => expect(capture.preventScreenCaptureAsync).toHaveBeenCalled());
   expect(capture.allowScreenCaptureAsync).not.toHaveBeenCalled();
+});
+
+const ANSWERS: Readonly<Record<string, unknown>> = {
+  '/auth/me': { id: 'g1', role: 'guardian', permissions: [] },
+  '/presence/me': { enabled: true },
+  '/portal/me': { kind: 'guardian', students: [] },
+};
+
+test('signed in: the family shows online to its teacher while the app is open', async () => {
+  mockGate.status = 'guardian';
+  mockApi.onRead(({ path }) => ANSWERS[path] ?? {});
+  const routes = { _layout: Layout, index: () => null };
+  await renderRouter(routes, { initialUrl: '/' });
+  await waitFor(() => expect(realtime.isOpen('g1')).toBe(true));
+  await act(async () => realtime.joinAll());
+  expect(realtime.tracked('g1')).toHaveLength(1);
+});
+
+test('signed out: nobody is shown online', async () => {
+  const { router, release } = openWithHeldCodes();
+  await router;
+  await act(async () => release());
+  expect(await screen.findByText(t.familyApp.signIn.withPassword)).toBeTruthy();
+  expect(realtime.topics()).toEqual([]);
 });

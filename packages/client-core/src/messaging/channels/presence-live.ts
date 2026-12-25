@@ -5,7 +5,6 @@ import { currentServerNow } from '../../core/clock';
 // people it shows. RLS (migration 985) refuses a track elsewhere and a watch the API would not
 // allow.
 
-export const presenceSelfKey = ['presence', 'me'] as const;
 export const staffPresenceKey = ['presence', 'staff'] as const;
 export const channelPresenceKey = (audience: string, studentId: string) =>
   ['presence', 'channel', audience, studentId] as const;

@@ -8,7 +8,9 @@ vi.mock('@tanstack/react-router', () => ({
   useChildMatches: () => [{}],
   useRouterState: () => '/teacher/students',
 }));
-vi.mock('@/features/platform/presence', () => ({ usePresenceSelf: () => undefined }));
+vi.mock('@ab/web-kit/components/channel/presence/use-presence-self', () => ({
+  usePresenceSelf: () => undefined,
+}));
 vi.mock('@/components/shell/nav/tab-title', () => ({ useTabTitle: () => undefined }));
 vi.mock('./AdminLayout', () => ({
   AdminLayout: ({ children }: { children: ReactNode }) => <main>{children}</main>,
