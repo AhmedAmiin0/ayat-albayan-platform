@@ -17,6 +17,7 @@ import type { MushafRoomOptions } from '@ab/web-kit/classroom/room/mushaf/room/r
 import { useRoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/use-room-mushaf';
 import { useClassroomVideo } from '@ab/web-kit/classroom/room/video/use-classroom-video';
 import type { VideoRoomOptions } from '@ab/web-kit/classroom/room/video/room-video.types';
+import { thenTell } from './then-tell';
 
 /** Staff may act on this tile (mute its mic or camera, remove the person). */
 const actsOn = (tile: TileView, kick: KickController, mute: MuteController): boolean =>
@@ -33,8 +34,14 @@ interface SharedOptions {
 export function useRoomTools(room: RoomController, join: RoomJoinResult, shared: SharedOptions) {
   const board = useBoard({ room, role: join.role });
   const kick = useKick({ ...kickScope(join.room), role: join.role });
-  const share = useShareRequests({ room, role: join.role, grant: grantShareFor(join.room), board });
-  const mute = useMute({ role: join.role, tiles: room.snap.tiles, call: muteFor(join.room) });
+  const grant = thenTell(grantShareFor(join.room), ({ identity, allow }) =>
+    room.sendControl({ t: 'share', to: identity, allow }),
+  );
+  const share = useShareRequests({ room, role: join.role, grant, board });
+  const call = thenTell(muteFor(join.room), ({ identity, source }) =>
+    room.sendControl({ t: 'mute', to: identity, source }),
+  );
+  const mute = useMute({ role: join.role, tiles: room.snap.tiles, call });
   const mushaf = useRoomMushaf({ room, join, options: shared.mushaf });
   const books = useRoomBooks({ room, join, options: shared.books });
   const video = useClassroomVideo({ room, join, options: shared.video });
