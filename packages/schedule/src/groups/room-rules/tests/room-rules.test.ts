@@ -42,12 +42,28 @@ describe('childMedia: what a child may switch on', () => {
     expect(childMedia({ speak: 'open', camera }, inside, NOW).camera).toBe(expected);
   });
 
-  it('nobody of the academy inside for two minutes: silent and dark, and back as before', () => {
-    const rules = { speak: 'ask', camera: 'choice' } as const;
-    const allowed = { ...inside, maySpeak: true };
-    const alone = { ...allowed, staff: gone(120) };
-    expect(childMedia(rules, alone, NOW)).toStrictEqual({ microphone: false, camera: false });
-    expect(childMedia(rules, allowed, NOW)).toStrictEqual({ microphone: true, camera: true });
+  describe.each([
+    ['gone for two minutes', gone(120)],
+    ['never inside', { isInside: false, leftAt: null }],
+  ])('nobody of the academy is there, %s: silent and dark', (_, staff) => {
+    it.each([
+      ['open', false],
+      ['open', true],
+      ['ask', false],
+      ['ask', true],
+    ] as const)('speaking %s, allowed by the teacher %s', (speak, maySpeak) => {
+      for (const camera of ['choice', 'on'] as const)
+        expect(childMedia({ speak, camera }, { maySpeak, staff }, NOW), camera).toStrictEqual({
+          microphone: false,
+          camera: false,
+        });
+    });
+  });
+
+  it('one of them comes back: as it was before', () => {
+    const child = { maySpeak: true, staff: { isInside: true, leftAt: secondsAgo(600) } };
+    const media = childMedia({ speak: 'ask', camera: 'choice' }, child, NOW);
+    expect(media).toStrictEqual({ microphone: true, camera: true });
   });
 });
 

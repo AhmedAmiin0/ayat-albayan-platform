@@ -4,6 +4,7 @@ import { ruleOccurrences } from '../../../engine';
 
 const SUN = 0;
 const TUE = 2;
+const THU = 4;
 const FRI = 5;
 const at = (weekday: number, startTimeLocal: string) => ({ weekday, startTimeLocal });
 const base = { startsOn: '2027-01-03', meetings: 4, durationMin: 60, tz: 'Asia/Riyadh' };
@@ -47,7 +48,11 @@ describe('groupPlan: the fixed number of lessons of a group', () => {
   });
 
   it('no day picked: nothing to write', () => {
-    expect(groupPlan({ ...base, times: [] })).toStrictEqual({ rules: [], lessons: [] });
+    expect(groupPlan({ ...base, times: [] })).toStrictEqual({
+      rules: [],
+      lessons: [],
+      refusals: [],
+    });
   });
 
   it('keeps its hour on the wall when the clocks change (Cairo, April 2027)', () => {
@@ -67,6 +72,39 @@ describe('groupPlan and an hour the clock jumps over (Cairo, Friday 30 April 202
     const window = { from: new Date('2027-04-01T00:00:00Z'), to: new Date('2027-06-01T00:00:00Z') };
     expect(plan.lessons).toHaveLength(3);
     expect(plan.rules.flatMap((rule) => ruleOccurrences(rule, window))).toStrictEqual(plan.lessons);
+  });
+});
+
+describe('groupPlan: no lesson begins before the one before it has ended', () => {
+  const refusalsOf = (durationMin: number, startsOn: string) => {
+    const times = [at(THU, '23:30'), at(FRI, '01:00')];
+    const cairo = { tz: 'Africa/Cairo', meetings: 2 };
+    return groupPlan({ ...cairo, times, durationMin, startsOn }).refusals;
+  };
+
+  it('two days apart by the clock meet in the night it jumps (Cairo, 29 April 2027)', () => {
+    expect(refusalsOf(60, '2027-04-22')).toStrictEqual([]);
+    expect(refusalsOf(60, '2027-04-29')).toStrictEqual(['day_times_overlap']);
+  });
+
+  it('back to back is no refusal, one minute more is', () => {
+    expect(refusalsOf(30, '2027-04-29')).toStrictEqual([]);
+    expect(refusalsOf(90, '2027-04-22')).toStrictEqual([]);
+    expect(refusalsOf(91, '2027-04-22')).toStrictEqual(['day_times_overlap']);
+  });
+
+  it('a pair late in the course is found too, and the plan is still shown whole', () => {
+    const times = [at(THU, '23:30'), at(FRI, '01:00')];
+    const plan = groupPlan({
+      ...base,
+      tz: 'Africa/Cairo',
+      startsOn: '2027-04-15',
+      meetings: 6,
+      times,
+    });
+    expect(plan.refusals).toStrictEqual(['day_times_overlap']);
+    expect(plan.lessons).toHaveLength(6);
+    expect(plan.rules).toHaveLength(2);
   });
 });
 

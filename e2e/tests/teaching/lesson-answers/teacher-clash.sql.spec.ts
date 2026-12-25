@@ -1,39 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack, type Tx } from '../../../support/core/rls';
 import {
+  askClash as ask,
+  childRow,
+  CLASH,
   lessonRow,
   lessonStatuses,
   moment,
   ruleRow,
   teacherRow,
 } from '../../../support/teaching/lesson-rows';
-import { outcome } from '../../../support/teaching/teacher-clash';
 
 // raise_teacher_clash(slots) by itself: which lessons hold an hour of a teacher.
-
-const CLASH = 'P0001 teacher_clash';
-
-interface Slot {
-  teacher: string;
-  /** From and to, moved from now(). */
-  from: string;
-  to: string;
-  id?: string;
-  reason?: string;
-}
-
-async function ask(tx: Tx, ...slots: Slot[]): Promise<string> {
-  const rows: Record<string, string | null>[] = [];
-  for (const s of slots)
-    rows.push({
-      id: s.id ?? null,
-      teacher_id: s.teacher,
-      starts_at: await moment(tx, s.from),
-      ends_at: await moment(tx, s.to),
-      override_reason: s.reason ?? null,
-    });
-  return outcome(tx, (sp) => sp`select public.raise_teacher_clash(${sp.json(rows)})`);
-}
 
 /** A teacher with one lesson from ten days ahead, 45 minutes long. */
 async function busy(tx: Tx, status = 'scheduled') {
@@ -44,10 +22,10 @@ async function busy(tx: Tx, status = 'scheduled') {
 
 const SAME = { from: '10 days', to: '10 days 45 minutes' };
 
-/** A teacher with an active weekly rule for the hour of SAME, and the writer of its lessons. */
+/** A teacher with an active weekly rule of a package at the hour of SAME; `write` adds a lesson. */
 async function weekly(tx: Tx) {
   const teacher = await teacherRow(tx);
-  const rule = await ruleRow(tx, { teacher, weeklyAt: await moment(tx, SAME.from) });
+  const rule = await ruleRow(tx, { teacher, package: '8', weeklyAt: await moment(tx, SAME.from) });
   const write = async (day: string, status = 'scheduled') =>
     lessonRow(tx, { teacher, rule, at: await moment(tx, day), status });
   return { teacher, write };
@@ -66,6 +44,26 @@ test.describe('raise_teacher_clash', () => {
         if ((await ask(tx, { teacher, ...SAME })) === CLASH) holding.push(status);
       }
       expect(holding.sort()).toEqual(['completed', 'confirmed', 'late', 'no_show', 'scheduled']);
+    });
+  });
+
+  test('a trial, a make-up and an instant lesson hold their hour like any other', async () => {
+    await rolledBack(async (tx) => {
+      const [teacher, child] = [await teacherRow(tx), await childRow(tx)];
+      const at = await moment(tx, '-9 days');
+      const missed = await lessonRow(tx, { teacher, at, status: 'excused', children: [child] });
+      const kinds = {
+        trial: { rule: await ruleRow(tx, { teacher, package: 'trial' }) },
+        makeup: { makeupOf: { lesson: missed, child } },
+        instant: { instant: true },
+      };
+      for (const [i, [name, kind]] of Object.entries(kinds).entries()) {
+        const from = `${String(20 + i)} days`;
+        const slot = { teacher, from, to: `${from} 45 minutes` };
+        expect(await ask(tx, slot), name).toBe('ok');
+        await lessonRow(tx, { teacher, at: await moment(tx, from), children: [child], ...kind });
+        expect(await ask(tx, slot), name).toBe(CLASH);
+      }
     });
   });
 
@@ -125,7 +123,7 @@ test.describe('raise_teacher_clash', () => {
     });
   });
 
-  // Today's behaviour: a rule is never asked, only the lessons written for it hold its hours.
+  // Today's behaviour: a rule of a package is never asked, only its written lessons hold its hours.
   test('a weekly rule without a written lesson holds no hour', async () => {
     await rolledBack(async (tx) => {
       const { teacher, write } = await weekly(tx);
@@ -135,15 +133,16 @@ test.describe('raise_teacher_clash', () => {
     });
   });
 
-  test('the week whose only lesson is cancelled is free, the week before it is not', async () => {
+  test('the week whose only lesson is cancelled is free, the weeks around it are not', async () => {
     await rolledBack(async (tx) => {
       for (const status of ['cancelled_by_teacher', 'cancelled_by_admin']) {
         const { teacher, write } = await weekly(tx);
-        for (const day of ['3 days', '17 days']) await write(day);
         await write(SAME.from, status);
+        for (const from of ['3 days', '17 days']) {
+          await write(from);
+          expect(await ask(tx, { teacher, from, to: `${from} 45 minutes` }), status).toBe(CLASH);
+        }
         expect(await ask(tx, { teacher, ...SAME }), status).toBe('ok');
-        const before = { teacher, from: '3 days', to: '3 days 45 minutes' };
-        expect(await ask(tx, before), status).toBe(CLASH);
       }
     });
   });

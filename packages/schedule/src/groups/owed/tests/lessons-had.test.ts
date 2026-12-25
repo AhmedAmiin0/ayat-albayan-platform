@@ -1,3 +1,4 @@
+import { LESSON_STATUSES } from '@ab/catalog';
 import { describe, expect, it } from 'vitest';
 import { lessonsHad, lessonsLeft } from '..';
 import { lessonsOfChild, weekOf } from '../../testing';
@@ -49,9 +50,9 @@ describe('lessonsHad: what a child had of one seat', () => {
     expect(lessonsHad('own', own, weekOf(2))).toBe(1);
   });
 
-  it('a cancelled or moved lesson is none, a missed one is', () => {
-    const statuses = ['cancelled_by_teacher', DONE, 'rescheduled', 'no_show', AHEAD] as const;
-    expect(lessonsHad('own', lessonsOfChild('own', 3, ...statuses), weekOf(6))).toBe(2);
+  it.each(LESSON_STATUSES)('a lesson that has begun and is %s', (status) => {
+    const isGone = ['cancelled_by_teacher', 'cancelled_by_admin', 'rescheduled'].includes(status);
+    expect(lessonsHad('own', lessonsOfChild('own', 3, status), weekOf(3))).toBe(isGone ? 0 : 1);
   });
 });
 

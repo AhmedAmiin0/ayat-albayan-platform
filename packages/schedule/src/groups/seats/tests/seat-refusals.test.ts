@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAllowedWithReason, seatRefusals } from '..';
+import { isAllowedWithReason, SEAT_REFUSALS, seatRefusals } from '..';
 import { aSeatAsk } from '../../testing';
 
 describe('seatRefusals: place, gender, age and joining late', () => {
@@ -96,17 +96,30 @@ describe('seatRefusals: the first reason is the one to say', () => {
     const ask = aSeatAsk().full().child({ gender: 'male' });
     expect(seatRefusals(ask.build())).toStrictEqual(['group_not_mixed', 'group_full']);
   });
+
+  it('the order they are said in: about the child, then the group, a full one last', () => {
+    expect(SEAT_REFUSALS).toStrictEqual([
+      'already_seated',
+      'gender_missing',
+      'group_not_mixed',
+      'gender_rule',
+      'age_outside',
+      'join_closed',
+      'teacher_not_approved',
+      'student_busy',
+      'group_full',
+    ]);
+  });
 });
 
 describe('isAllowedWithReason: what the office may pass with a reason', () => {
-  it('the age alone', () => {
-    expect(isAllowedWithReason(['age_outside'])).toBe(true);
+  it('of all refusals the age alone', () => {
+    const passed = SEAT_REFUSALS.filter((refusal) => isAllowedWithReason([refusal]));
+    expect(passed).toStrictEqual(['age_outside']);
   });
 
   it('never together with another refusal, and nothing to pass without one', () => {
     expect(isAllowedWithReason(['age_outside', 'group_full'])).toBe(false);
-    expect(isAllowedWithReason(['gender_rule'])).toBe(false);
-    expect(isAllowedWithReason(['student_busy'])).toBe(false);
     expect(isAllowedWithReason([])).toBe(false);
   });
 });

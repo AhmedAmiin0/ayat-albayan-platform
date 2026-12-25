@@ -1,5 +1,5 @@
 import type { Occurrence, OccurrenceTiming } from '../../engine';
-import type { GroupTimes } from './times.schemas';
+import type { GroupTimes, PlanRefusal } from './times.schemas';
 
 export interface GroupPlanInput {
   times: GroupTimes;
@@ -16,4 +16,6 @@ export interface GroupPlan {
   /** One rule for each distinct time; it ends on the day of its own last lesson. */
   rules: OccurrenceTiming[];
   lessons: Occurrence[];
+  /** What is wrong with its lessons among themselves; that the teacher is free is asked apart. */
+  refusals: PlanRefusal[];
 }
