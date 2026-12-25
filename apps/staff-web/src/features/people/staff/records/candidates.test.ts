@@ -6,6 +6,7 @@ import { choicesOf, whoOptions } from './candidates';
 
 const E = t.hr.existing;
 const NOBODY = 'لا أحد';
+const endsIn = (digits: string) => `· ${E.numberEnds.replace('{digits}', digits)}`;
 const LABEL = `محمد أحمد (${t.activity.roles.teacher})`;
 const oneOf = (n: number, total: number) =>
   E.oneOf.replace('{n}', String(n)).replace('{total}', String(total));
@@ -13,11 +14,11 @@ const labels = (people: readonly StaffCandidate[]) =>
   whoOptions(people, NOBODY).map(({ label }) => label);
 
 describe('choices that carry the same name and role', () => {
-  it('each show the end of their number, which reads left to right', () => {
+  it('each show the end of their number, in words', () => {
     expect(labels(TWINS)).toEqual([
       NOBODY,
-      `${LABEL} \u2066… 1234\u2069`,
-      `${LABEL} \u2066… 5678\u2069`,
+      `${LABEL} ${endsIn('1234')}`,
+      `${LABEL} ${endsIn('5678')}`,
     ]);
   });
 
@@ -31,7 +32,7 @@ describe('choices that carry the same name and role', () => {
 
   it('are still apart when their numbers end alike, or when no number was answered', () => {
     const alike = TWINS.map((one) => ({ ...one, phone_tail: '1234' }));
-    expect(labels(alike)[2]).toBe(`${LABEL} \u2066… 1234\u2069 · ${oneOf(2, 2)}`);
+    expect(labels(alike)[2]).toBe(`${LABEL} ${endsIn('1234')} · ${oneOf(2, 2)}`);
     const unsaid = TWINS.map(({ phone_tail: _unsaid, ...one }) => one);
     expect(labels(unsaid)[2]).toBe(`${LABEL} · ${oneOf(2, 2)}`);
   });
@@ -42,10 +43,7 @@ describe('choices that carry the same name and role', () => {
       name: ['محمد  أحمد ', 'محمد أحمد'][i] ?? '',
     }));
     if (!one || !two) throw new Error('no twins');
-    expect(choicesOf([one, two]).map(({ mark }) => mark)).toEqual([
-      '\u2066… 1234\u2069',
-      '\u2066… 5678\u2069',
-    ]);
+    expect(choicesOf([one, two]).map(({ mark }) => mark)).toEqual([endsIn('1234'), endsIn('5678')]);
   });
 });
 

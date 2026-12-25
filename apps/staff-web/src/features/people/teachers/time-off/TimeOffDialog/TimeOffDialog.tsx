@@ -26,13 +26,13 @@ export function TimeOffDialog(props: TimeOffDialogProps) {
       }
     >
       <form id={v.formId} className="grid gap-4 sm:grid-cols-2" onSubmit={v.submit} noValidate>
-        <TimeOffFields draft={v.draft} onChange={v.change} />
+        <TimeOffFields draft={v.draft} errors={v.dayErrors} onChange={v.change} />
         {v.touched && (
           <div className="sm:col-span-2">
             <TouchedLessons read={v.touched} act="saving" tz={props.tz} />
           </div>
         )}
-        {v.error && <FormAlert className="sm:col-span-2">{v.error}</FormAlert>}
+        {v.failed && <FormAlert className="sm:col-span-2">{t.common.error}</FormAlert>}
       </form>
     </Dialog>
   );

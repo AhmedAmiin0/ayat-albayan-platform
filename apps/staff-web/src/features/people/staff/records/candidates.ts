@@ -37,10 +37,13 @@ interface Place {
 }
 type MarkOf = (person: StaffCandidate, place: Place) => string;
 
-/** The end of their number, left to right; undefined is an answer that says nothing of one. */
+/** The end of a number, by which people of one name are told apart. */
+export const numberEnds = (digits: string): string => E.numberEnds.replace('{digits}', digits);
+
+/** The end of their number; undefined is an answer that says nothing of one. */
 const numberMark: MarkOf = ({ phone_tail }) => {
   if (phone_tail === undefined) return '';
-  return phone_tail === null ? `· ${E.noNumber}` : `\u2066… ${phone_tail}\u2069`;
+  return `· ${phone_tail === null ? E.noNumber : numberEnds(phone_tail)}`;
 };
 const placeMark: MarkOf = (_person, { n, total }) =>
   `· ${E.oneOf.replace('{n}', String(n)).replace('{total}', String(total))}`;
@@ -78,6 +81,12 @@ export const withMark = (words: string, { mark }: Pick<Choice, 'mark'>): string 
 /** The whole of a choice in one line, which no other one of the list has. */
 export const choiceText = ({ person, mark }: Choice): string =>
   withMark(`${person.name} (${roleText(person)})`, { mark });
+
+/** What tells the chosen one apart, for whoever sees a long line cut off; none for the others. */
+export function choiceHint(people: readonly StaffCandidate[], chosen: StaffCandidate | null) {
+  const choice = choicesOf(people).find(({ person, mark }) => person === chosen && mark !== '');
+  return choice && withMark(roleText(choice.person), choice);
+}
 
 /** Everybody who can be chosen, under the words for somebody without an account. */
 export const whoOptions = (people: readonly StaffCandidate[], nobody: string) => [

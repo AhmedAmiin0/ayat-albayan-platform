@@ -9,6 +9,7 @@ const N = t.hr.newPerson;
 export const START: NewPersonValues = {
   who: null,
   own_name: '',
+  own_phone: '',
   job_title: '',
   department_id: '',
   work_kind: '',

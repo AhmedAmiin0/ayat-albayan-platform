@@ -13,7 +13,7 @@ const E = t.hr.file.edit;
 const N = t.hr.newPerson;
 
 export function useEditStaffDialog(props: EditStaffDialogProps) {
-  const { theirs, linked, accounts, ownPhone, ...edit } = useEditForm(props);
+  const { theirs, linked, accounts, ownPhone, entry, ...edit } = useEditForm(props);
   const groups = useQuery(departments);
   const { person } = props;
   const departmentId = useSelector(edit.form.store, (s) => s.values.department_id);
@@ -27,14 +27,14 @@ export function useEditStaffDialog(props: EditStaffDialogProps) {
     note: {
       isNamed,
       isTie: account !== undefined,
-      losesNumber: losesNumber(account, ownPhone),
-      needsRight: linked || edit.canTie ? null : needsRightText(),
+      lostNumber: losesNumber(account, ownPhone) ? E.numberLost : undefined,
+      needsRight: linked || edit.canTie ? undefined : needsRightText(),
     },
     who: { accounts, nobody: E.noAccount },
     title: E.title.replace('{name}', person.name),
     messages: { changed: changedText(theirs) },
     name: { label: N.name, maxLength: 120, messages: HR_ERROR_TEXT, required: true },
-    phone: { label: N.phone, hint: N.phoneHint },
+    phone: { entry, hint: N.phoneHint },
     leader: {
       legend: t.hr.list.columns.manager,
       hint: leaderHint(person.id, department),

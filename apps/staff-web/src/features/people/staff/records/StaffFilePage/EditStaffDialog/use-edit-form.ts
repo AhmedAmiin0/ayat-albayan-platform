@@ -3,15 +3,9 @@ import { staffPatchSchema, staffRoutes } from '@ab/shared';
 import { useAppForm, usePermissions, usePhoneEntry } from '@ab/web-kit';
 import { changedFields, staffWrites, useHrWrite } from '@/features/people/staff/api';
 import { useAccountChoice } from '@/features/people/staff/records/use-account-choice';
+import { phoneIssues } from '@/features/people/staff/records/OwnPhoneField';
 import { WHO_CODES, WHO_GONE } from '@/features/people/staff/records/WhoField';
-import {
-  EDIT_FIELDS,
-  isLinked,
-  keepTyped,
-  phoneIssues,
-  rowOf,
-  startOf,
-} from './edit-staff.helpers';
+import { EDIT_FIELDS, isLinked, keepTyped, rowOf, startOf } from './edit-staff.helpers';
 import type { EditStaffDialogProps, EditValues } from './EditStaffDialog.types';
 import { useKnownFile } from './use-known-file';
 

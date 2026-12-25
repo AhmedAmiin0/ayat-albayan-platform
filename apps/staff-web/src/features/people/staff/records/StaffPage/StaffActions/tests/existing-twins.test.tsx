@@ -19,7 +19,7 @@ afterEach(() => mockApi.reset());
 
 const E = t.hr.existing;
 const ROLE = t.activity.roles.teacher;
-const TAILS = ['\u2066… 1234\u2069', '\u2066… 5678\u2069'];
+const TAILS = ['1234', '5678'].map((digits) => `· ${E.numberEnds.replace('{digits}', digits)}`);
 const oneOf = (n: number) => E.oneOf.replace('{n}', String(n)).replace('{total}', '2');
 
 async function openDialog(candidates: StaffCandidate[]) {

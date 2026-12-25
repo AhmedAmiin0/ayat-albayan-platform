@@ -2,10 +2,10 @@ import { Field, Input, t } from '@ab/web-kit';
 import type { TimeOffFieldsProps } from './TimeOffFields.types';
 
 /** Whole days, picked (rule 6: never a typed time). Dates are LTR islands. */
-export function TimeOffFields({ draft, onChange }: TimeOffFieldsProps) {
+export function TimeOffFields({ draft, errors, onChange }: TimeOffFieldsProps) {
   return (
     <>
-      <Field label={t.availability.startsAt}>
+      <Field label={t.availability.startsAt} error={errors.from}>
         {(p) => (
           <Input
             {...p}
@@ -17,7 +17,7 @@ export function TimeOffFields({ draft, onChange }: TimeOffFieldsProps) {
           />
         )}
       </Field>
-      <Field label={t.availability.endsAt}>
+      <Field label={t.availability.endsAt} error={errors.to}>
         {(p) => (
           <Input
             {...p}

@@ -1,11 +1,19 @@
 import { t } from '@ab/web-kit';
+import type { TimeOffDraft } from '@/features/people/teachers/time-off/time-off';
 import type { DaysProblem } from '@/features/people/teachers/time-off/time-off.types';
+import type { DayErrors } from './TimeOffDialog.types';
 
-type ProblemWords = Readonly<Record<DaysProblem, string>>;
-
+const W = t.hr.standIn.web.daysProblem;
+const { required, endBeforeStart } = t.common;
 /** The words of any form, which this one keeps while the leave part is off. */
-const FORM: ProblemWords = { missing: t.common.required, order: t.common.endBeforeStart };
+const FORM = { from: required, to: required, order: endBeforeStart };
 
-/** The box stands under the reason, which may stay empty, so it has to name the days. */
-export const problemWords = (on: boolean): ProblemWords =>
-  on ? t.hr.standIn.web.daysProblem : FORM;
+type Typed = { ok: true } | { ok: false; problem: DaysProblem };
+
+/** What is wrong with the days, said at the first day that is missing, else at the last day. */
+export function dayErrors(typed: Typed, { from }: TimeOffDraft, on: boolean): DayErrors {
+  if (typed.ok) return {};
+  const words = on ? W : FORM;
+  if (typed.problem === 'order') return { to: words.order };
+  return from === '' ? { from: words.from } : { to: words.to };
+}

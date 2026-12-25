@@ -46,6 +46,16 @@ const save = () => {
 };
 const fill = () =>
   fireEvent.change(screen.getByLabelText('day'), { target: { value: '2026-12-31' } });
+/** Sent and not answered; the returned function refuses it. */
+async function sendWaiting(): Promise<() => void> {
+  let refuse: (error: Error) => void = () => undefined;
+  const send = vi.fn(() => new Promise<void>((_, reject) => (refuse = reject)));
+  render(<Host send={send} />);
+  fill();
+  save();
+  await waitFor(() => expect(send).toHaveBeenCalled());
+  return () => refuse(new ApiError(409, { code: 'changed' }));
+}
 
 describe('a form that is refused', () => {
   it('goes to the first field that is wrong', async () => {
@@ -63,6 +73,23 @@ describe('a form that is refused', () => {
     const line = (await screen.findByText(t.hr.staff.errors.changed)).closest('[role="alert"]');
     await waitFor(() => expect(shown).toHaveBeenCalledWith(line));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: t.common.save }));
+  });
+
+  it('gives the focus back to the button, which the browser took while it was off', async () => {
+    const refuse = await sendWaiting();
+    screen.getByRole('button', { name: t.common.saving }).blur();
+    refuse();
+    await screen.findByText(t.hr.staff.errors.changed);
+    const button = screen.getByRole('button', { name: t.common.save });
+    await waitFor(() => expect(document.activeElement).toBe(button));
+  });
+
+  it('leaves the focus where somebody put it meanwhile', async () => {
+    const refuse = await sendWaiting();
+    screen.getByLabelText('day').focus();
+    refuse();
+    await waitFor(() => expect(shown).toHaveBeenCalled());
+    expect(document.activeElement).toBe(screen.getByLabelText('day'));
   });
 
   it('shows it again when the next try is refused too', async () => {

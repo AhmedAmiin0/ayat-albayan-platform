@@ -51,7 +51,7 @@ describe('who a new person is, when the accounts did not load', () => {
   it('says that they are on their way', async () => {
     const dialog = await openForm(new Promise<never>(() => undefined));
     expect(field(N.who)).not.toBeNull();
-    expect(dialog.getByRole('status').textContent).toBe(t.common.loading);
+    expect(dialog.getByText(t.common.loading).getAttribute('role')).toBe('status');
   });
 });
 
@@ -78,8 +78,19 @@ describe('the accounts of a new person', () => {
   it('two of one name show the end of their numbers', async () => {
     const dialog = await openForm(TWINS);
     const [, one, two] = await dialog.findAllByRole('option', { name: /^(?!$)/ });
-    expect(one?.textContent).toMatch(/\u2066… 1234\u2069$/);
-    expect(two?.textContent).toMatch(/\u2066… 5678\u2069$/);
+    expect(one?.textContent).toMatch(/ 1234$/);
+    expect(two?.textContent).toMatch(/ 5678$/);
+  });
+
+  it('once chosen says what it brings, who will see the file and that it is final', async () => {
+    const dialog = await openForm(CANDIDATES);
+    await dialog.findByRole('option', { name: /محمود علي/ });
+    const { linked, tie } = t.hr.file.edit;
+    const said = () => [linked, tie].map((line) => dialog.queryByText(line) !== null);
+    expect(said()).toEqual([false, false]);
+    const who = field(N.who);
+    if (who) fireEvent.change(who, { target: { value: CANDIDATES[1]?.teacher_id } });
+    expect(said()).toEqual([true, true]);
   });
 
   it('a number typed before an account without one is chosen is said to be lost', async () => {
@@ -89,11 +100,11 @@ describe('the accounts of a new person', () => {
     const change = (label: string, value: string) =>
       fireEvent.change(dialog.getByLabelText(new RegExp(`^${label}`)), { target: { value } });
     change(N.who, first?.teacher_id ?? '');
-    expect(dialog.queryByText(t.hr.file.edit.numberLost)).toBeNull();
+    expect(dialog.queryByText(N.numberLost)).toBeNull();
     change(N.who, '');
     change(N.phone, '+966500000105');
     change(N.who, first?.teacher_id ?? '');
-    expect(dialog.getByText(t.hr.file.edit.numberLost)).toBeTruthy();
+    expect(dialog.getByText(N.numberLost)).toBeTruthy();
   });
 
   it('one that a colleague adds while it is chosen is said at once, at the field', async () => {

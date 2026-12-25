@@ -11,3 +11,6 @@ export interface TimeOffDialogProps {
 }
 
 export type DraftPatch = Partial<TimeOffDraft>;
+
+/** What is wrong with the days, by the day it is said at. */
+export type DayErrors = Partial<Record<'from' | 'to', string>>;

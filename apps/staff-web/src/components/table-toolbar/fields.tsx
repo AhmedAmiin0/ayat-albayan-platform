@@ -8,14 +8,16 @@ export interface SelectFilterFieldProps {
   /** The first option is all, value '' meaning no filter. */
   options: FilterOption[];
   onChange: (value: string) => void;
+  /** Said under the select. */
+  hint?: string;
   /** Said under the select, which is then marked as wrong. */
   error?: string;
 }
 
 export function SelectFilterField(props: SelectFilterFieldProps) {
-  const { label, value, options, onChange, error } = props;
+  const { label, value, options, onChange, hint, error } = props;
   return (
-    <Field label={label} error={error}>
+    <Field label={label} hint={hint} error={error}>
       {(p) => (
         <Select {...p} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
           {options.map((o) => (

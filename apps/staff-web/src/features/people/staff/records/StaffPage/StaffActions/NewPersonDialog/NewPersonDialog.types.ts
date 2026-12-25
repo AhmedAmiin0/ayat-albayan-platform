@@ -9,6 +9,8 @@ export interface NewPersonValues {
   /** Whose account it is; null for somebody without one. */
   who: StaffCandidate | null;
   own_name: string;
+  /** What was last written as the number; the entry of the form reads it. */
+  own_phone: string;
   job_title: string;
   department_id: string;
   work_kind: string;

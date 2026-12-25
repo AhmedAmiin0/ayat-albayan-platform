@@ -1,10 +1,10 @@
-import { PhoneNumberField, RadioChips, t } from '@ab/web-kit';
+import { RadioChips, t } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
-import { WHO_ASKED, WhoField } from '@/features/people/staff/records/WhoField';
+import { OwnPhoneField } from '@/features/people/staff/records/OwnPhoneField';
+import { AccountNote, WHO_ASKED, WhoField } from '@/features/people/staff/records/WhoField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import { StaffPicker } from '@/features/people/staff/StaffPicker';
-import { AccountNote } from './AccountNote';
 import type { EditStaffDialogProps } from './EditStaffDialog.types';
 import { useEditStaffDialog } from './use-edit-staff-dialog';
 
@@ -15,21 +15,16 @@ export function EditStaffDialog(props: EditStaffDialogProps) {
     <StaffFormDialog form={form} title={v.title} messages={v.messages} onClose={props.onClose}>
       {v.canTie && (
         <form.AppField name="who" validators={WHO_ASKED}>
-          {({ state, handleChange }) => (
-            <WhoField
-              {...v.who}
-              value={state.value}
-              issues={state.meta.errors}
-              onChange={handleChange}
-            />
-          )}
+          {(field) => <WhoField {...v.who} field={field} />}
         </form.AppField>
       )}
       <AccountNote {...v.note} />
       {!v.isNamed && (
         <>
           <form.AppField name="own_name">{(f) => <f.TextField {...v.name} />}</form.AppField>
-          <PhoneNumberField entry={v.entry} {...v.phone} />
+          <form.AppField name="own_phone">
+            {(field) => <OwnPhoneField {...v.phone} field={field} />}
+          </form.AppField>
         </>
       )}
       <form.AppField name="job_title">

@@ -88,6 +88,9 @@ describe('a new person on the staff list', () => {
     type(N.phone, '12');
     save();
     expect(await screen.findByText(t.common.phoneErrors.invalid_length)).toBeTruthy();
+    const number = screen.getByLabelText(new RegExp(`^${N.phone}`));
+    await waitFor(() => expect(document.activeElement).toBe(number));
+    expect(number.getAttribute('aria-invalid')).toBe('true');
     expect(screen.queryByText(t.common.required)).toBeNull();
     expect(sent()).toEqual([]);
   });

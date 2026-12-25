@@ -1,9 +1,9 @@
-import type { PhoneCheck } from '@ab/client-core';
 import { workKindSchema, type StaffDepartment, type StaffFile } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { changedFields } from '@/features/people/staff/api';
+import { numberEnds } from '@/features/people/staff/records/candidates';
 import { residenceOf, textOf, type Residence } from '@/features/people/staff/records/person-fields';
-import type { Edited, EditValues } from './EditStaffDialog.types';
+import type { Edited, EditValues, Theirs } from './EditStaffDialog.types';
 
 const N = t.hr.newPerson;
 
@@ -18,11 +18,6 @@ export const EDIT_FIELDS = [
   'started_on',
 ] as const satisfies readonly (keyof EditValues)[];
 
-const UNFINISHED: readonly PhoneCheck['state'][] = ['bad', 'typing'];
-/** A number that is not one yet is said on the form; none at all is allowed. */
-export const phoneIssues = ({ state }: PhoneCheck) =>
-  UNFINISHED.includes(state) ? [{ path: '', message: 'invalid_length' }] : [];
-
 /** Whoever has a teacher row or an account is named there, not on their file. */
 export const isLinked = ({ teacher_id, profile_id }: StaffFile): boolean =>
   teacher_id !== null || profile_id !== null;
@@ -35,6 +30,7 @@ export const startOf = (file: StaffFile): Edited => ({
   values: {
     who: null,
     own_name: file.name,
+    own_phone: '',
     job_title: file.job_title ?? '',
     department_id: file.department?.id ?? '',
     manager: ownManager(file),
@@ -94,11 +90,16 @@ const LABELS = new Map([
   ['started_on', N.startedOn],
 ]);
 
-/** The fields somebody else changed between two readings of one file, by their labels. */
-export function theirChanges(before: StaffFile, now: StaffFile): string[] {
+/** Whose account it is, by the end of the number too: two people may have one name. */
+const accountText = ({ name, phone_e164 }: StaffFile): string =>
+  phone_e164 === null ? name : `${name} (${numberEnds(phone_e164.slice(-4))})`;
+
+/** What somebody else changed between two readings of one file. */
+export function theirChanges(before: StaffFile, now: StaffFile): Theirs {
   const linked = isLinked(now);
   const changes = changedFields(rowOf(startOf(now), linked), rowOf(startOf(before), linked));
-  return Object.keys(changes).flatMap((key) => LABELS.get(key) ?? []);
+  const fields = Object.keys(changes).flatMap((key) => LABELS.get(key) ?? []);
+  return { fields, ...(linked && !isLinked(before) && { account: accountText(now) }) };
 }
 
 /**
@@ -115,6 +116,7 @@ export function keepTyped(mine: Edited, before: StaffFile, now: StaffFile): Edit
     values: {
       who: isLinked(now) ? null : mine.values.who,
       own_name: from('own_name').values.own_name,
+      own_phone: mine.values.own_phone,
       job_title: from('job_title').values.job_title,
       department_id: from('department_id').values.department_id,
       manager: from('manager_id').values.manager,
@@ -126,5 +128,12 @@ export function keepTyped(mine: Edited, before: StaffFile, now: StaffFile): Edit
 }
 
 const C = t.hr.file.changed;
-export const changedText = (fields: readonly string[]): string =>
-  fields.length === 0 ? C.plain : C.fields.replace('{fields}', fields.join(t.common.listSeparator));
+const withFields = (words: string, fields: readonly string[]): string =>
+  fields.length === 0 ? '' : words.replace('{fields}', fields.join(t.common.listSeparator));
+
+/** An account took the place of what was chosen or typed, so not all of it was kept. */
+const tiedText = (account: string, fields: readonly string[]): string =>
+  [C.tied.replace('{who}', account), withFields(C.also, fields), C.check].filter(Boolean).join(' ');
+
+export const changedText = ({ fields, account }: Theirs): string =>
+  account === undefined ? withFields(C.fields, fields) || C.plain : tiedText(account, fields);

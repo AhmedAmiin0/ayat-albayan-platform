@@ -26,6 +26,8 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 afterEach(() => mockApi.reset());
 
 const E = t.hr.file.edit;
+const N = t.hr.newPerson;
+const endsIn = (digits: string) => t.hr.existing.numberEnds.replace('{digits}', digits);
 const [, , LOGIN] = CANDIDATES;
 const NUMBERED = { ...PERSON, phone_e164: '+966500000105' };
 const WITHOUT = { ...PERSON, phone_e164: null };
@@ -42,7 +44,7 @@ async function openChosen(scene: FileScene, key = LOGIN?.profile_id ?? '') {
   const dialog = await openEdit(scene);
   await dialog.findAllByRole('option', { name: new RegExp(scene.candidates?.[0]?.name ?? '') });
   const choose = (value: string) =>
-    fireEvent.change(dialog.getByLabelText(t.hr.newPerson.who), { target: { value } });
+    fireEvent.change(dialog.getByLabelText(N.who), { target: { value } });
   choose(key);
   return { dialog, choose };
 }
@@ -64,12 +66,20 @@ describe('what a tie does is said before it is saved', () => {
   });
 
   it.each([
-    ['their numbers', TWINS, /\u2066… 5678\u2069$/],
+    ['their numbers', TWINS, new RegExp(`${endsIn('5678')}$`)],
     ['the words that neither has one', NUMBERLESS, new RegExp(`${t.hr.existing.noNumber} · .*2`)],
   ])('two of one name are told apart by %s', async (_by, candidates, ending) => {
     const { dialog } = await openChosen({ candidates }, candidates[1]?.teacher_id ?? '');
-    const who = dialog.getByLabelText<HTMLSelectElement>(t.hr.newPerson.who);
+    const who = dialog.getByLabelText<HTMLSelectElement>(N.who);
     expect(who.selectedOptions[0]?.textContent).toMatch(ending);
+    // A closed select cuts a long line at its end, where they differ.
+    const under = document.getElementById(who.getAttribute('aria-describedby') ?? '');
+    expect(under?.textContent).toMatch(ending);
+  });
+
+  it('nothing stands under a choice that nobody else reads like', async () => {
+    const { dialog } = await openChosen({ candidates: CANDIDATES });
+    expect(dialog.getByLabelText(N.who).getAttribute('aria-describedby')).toBeNull();
   });
 });
 
@@ -77,7 +87,8 @@ describe('the number that is written in the file', () => {
   it('is said to be lost when the chosen account has none', async () => {
     const scene = { file: NUMBERED, candidates: accountWith(null) };
     const { dialog, choose } = await openChosen(scene);
-    expect(dialog.getByText(E.numberLost).getAttribute('role')).toBe('status');
+    expect(dialog.getByText(E.numberLost).closest('[role="status"]')).not.toBeNull();
+    expect([dialog.queryByText(E.linked), dialog.getByText(E.linkedName)]).toContain(null);
     choose('');
     expect(dialog.queryByText(E.numberLost)).toBeNull();
   });
@@ -87,8 +98,8 @@ describe('the number that is written in the file', () => {
     const change = (label: string, value: string) =>
       fireEvent.change(dialog.getByLabelText(new RegExp(`^${label}`)), { target: { value } });
     await dialog.findByRole('option', { name: new RegExp(LOGIN?.name ?? '') });
-    change(t.hr.newPerson.phone, '+966500000105');
-    change(t.hr.newPerson.who, LOGIN?.profile_id ?? '');
+    change(N.phone, '+966500000105');
+    change(N.who, LOGIN?.profile_id ?? '');
     expect(dialog.getByText(E.numberLost)).toBeTruthy();
   });
 
@@ -110,7 +121,7 @@ describe('whoever may not see staff papers', () => {
   it('reads which right a tie needs, in the words of the roles page', async () => {
     const dialog = await openEdit({ keys, candidates: CANDIDATES });
     expect(dialog.getByText(line)).toBeTruthy();
-    expect(dialog.queryByLabelText(t.hr.newPerson.who)).toBeNull();
+    expect(dialog.queryByLabelText(N.who)).toBeNull();
   });
 
   it('reads nothing of it on a file that has its account', async () => {

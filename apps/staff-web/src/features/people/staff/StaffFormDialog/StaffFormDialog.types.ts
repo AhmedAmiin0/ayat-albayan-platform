@@ -1,6 +1,16 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { FormMessages } from '@ab/client-core';
-import type { AttemptStore } from '@/features/people/staff/focus';
+
+interface Attempts {
+  isSubmitting: boolean;
+  submissionAttempts: number;
+}
+
+/** The part of a form's store that says how sending goes. */
+interface AttemptStore {
+  get: () => Attempts;
+  subscribe: (listener: (state: Attempts) => void) => { unsubscribe: () => void };
+}
 
 /** What useAppForm returns, as far as the dialog draws it. */
 export interface DialogForm {

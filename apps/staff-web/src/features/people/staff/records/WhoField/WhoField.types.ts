@@ -5,9 +5,18 @@ export interface WhoFieldProps {
   accounts: Accounts;
   /** The words of the first choice: somebody without an account. */
   nobody: string;
+  /** The field of the form: what was chosen, and what the last save found wrong with it. */
+  field: ChosenField;
+}
+
+interface ChosenField {
+  state: { value: StaffCandidate | null; meta: { errors: readonly unknown[] } };
+  handleChange: (value: StaffCandidate | null) => void;
+}
+
+export interface WhoSelect extends Omit<WhoFieldProps, 'field'> {
   value: StaffCandidate | null;
   onChange: (value: StaffCandidate | null) => void;
-  /** What the last save found wrong with the choice. */
   issues: readonly unknown[];
 }
 

@@ -12823,6 +12823,7 @@
       "name": "Name",
       "phone": "WhatsApp number",
       "phoneHint": "Optional. Choose the country, then enter the number.",
+      "numberLost": "This person’s account has no number, and the number you typed will not be saved. Add it to the account first.",
       "jobTitle": "Job title",
       "department": "Department",
       "workKind": "Kind of work",
@@ -12836,6 +12837,7 @@
       "allHint": "Except those who are not active or may have a file",
       "mayHaveFile": "May have a file: {name}",
       "noNumber": "no number",
+      "numberEnds": "number ends in {digits}",
       "oneOf": "account {n} of {total}",
       "inactive": "Not active",
       "submit": "Add {n}",
@@ -12874,7 +12876,8 @@
         "title": "Edit the file of {name}",
         "noAccount": "No account",
         "linked": "The name and the WhatsApp number come from this person’s account and are edited there.",
-        "tie": "Whoever signs in with this account will see this file and its papers. After you save, this choice cannot be changed here.",
+        "linkedName": "The name comes from this person’s account and is edited there.",
+        "tie": "Whoever signs in with this account will see the file and its papers. After you save, this choice cannot be changed here.",
         "numberLost": "This person’s account has no number, so the WhatsApp number in this file will not be kept. Add it to the account first.",
         "needsRight": "Linking this file to an account needs the “{right}” permission.",
         "managerHint": "With nobody chosen, the leader of the department is the direct leader.",
@@ -12883,6 +12886,9 @@
       "changed": {
         "plain": "Somebody else edited this file before you. It now shows as it is, and what you typed is kept. Check it, then save again.",
         "fields": "Somebody else edited this file before you: {fields}. It now shows as it is, and what you typed is kept. Check it, then save again.",
+        "tied": "Somebody else linked this file to the account of {who} before you, so the name and the WhatsApp number come from that account now. What you chose or typed in their place was not saved.",
+        "also": "Also changed in the file: {fields}.",
+        "check": "Check the file, then save again.",
         "end": "Somebody else edited this file before you. It now shows as it is, and what you typed is kept. Check it, then press “{button}” again.",
         "undo": "Somebody else edited this file before you. It now shows as it is. Check it, then press “{button}” again."
       },
@@ -13246,7 +13252,8 @@
         },
         "edit": "Edit time off",
         "daysProblem": {
-          "missing": "Choose the first and the last day of the time off.",
+          "from": "Choose the first day off.",
+          "to": "Choose the last day off.",
           "order": "The last day is before the first day."
         },
         "zoneHint": "Days are in the teacher's time ({city})",
