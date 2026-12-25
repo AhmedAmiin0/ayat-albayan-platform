@@ -22,7 +22,7 @@ const unloadable = (cause: unknown): never => {
  * A room whose SDK is fetched when the room opens. Until it is here the room reads as still
  * connecting; a download that fails or stalls fails the join with the reason ENGINE_LOAD.
  */
-export function lazyRoom(load: LoadRoomEngine): RoomClient {
+export function lazyRoom(load: LoadRoomEngine, limitMs = ENGINE_LOAD_MS): RoomClient {
   const snaps = channel<RoomSnapshot>();
   const data = channel<DataPacketIn>();
   const moderated = channel<ModeratedEvent>();
@@ -31,7 +31,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
   let client: RoomClient | null = null;
 
   const open = async (): Promise<RoomClient> => {
-    const make = await inTime(load(), ENGINE_LOAD_MS).catch(unloadable);
+    const make = await inTime(load(), limitMs).catch(unloadable);
     if (held.status === 'ended') throw refused('Cancelled');
     client = make();
     client.subscribe(snaps.emit);
