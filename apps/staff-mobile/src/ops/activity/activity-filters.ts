@@ -1,4 +1,5 @@
 import { offeredNames } from '@ab/client-core';
+import type { HrSwitches } from '@ab/settings';
 import { ACTIVITY_ROLES } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import type { ListParams } from '@ab/mobile-kit';
@@ -16,7 +17,7 @@ export const ALL = 'all';
 export const NO_FILTERS: ActivityFilters = { role: ALL, entity: ALL, from: '', to: '' };
 
 export const ROLES = ACTIVITY_ROLES;
-export const entitiesOf = (staffFile: boolean) => offeredNames(t.activity.entities, staffFile);
+export const entitiesOf = (values: HrSwitches) => offeredNames(t.activity.entities, values);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 

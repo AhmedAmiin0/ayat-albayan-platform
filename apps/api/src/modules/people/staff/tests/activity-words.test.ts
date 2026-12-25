@@ -8,7 +8,7 @@ import {
 import ar from '@ab/shared/i18n/ar.json';
 import en from '@ab/shared/i18n/en.json';
 import { describe, expect, it } from 'vitest';
-import { entityOf } from '@/common/telemetry/activity/activity.route';
+import { actionKey, entityOf } from '@/common/telemetry/activity/activity.route';
 
 const ROUTES = [
   ...Object.values(hrConfigRoutes),
@@ -29,8 +29,15 @@ describe('the lines HR writes in the activity log', () => {
     for (const { entities } of LANGUAGES) expect(Object.keys(entities)).toContain(item);
   });
 
-  // These three have no words of their own: their line is the verb, then the item.
-  it.each(['setPart', 'saveValues', 'keep'])('the verb %s has words in both languages', (verb) => {
-    for (const { verbs } of LANGUAGES) expect(Object.keys(verbs)).toContain(verb);
+  it.each([
+    ['HrConfigController', 'setPart'],
+    ['HrConfigController', 'saveValues'],
+    ['StandInController', 'keep'],
+  ])('%s, %s: the line has words, and so has its group in the filter', (controller, handler) => {
+    const [group = '', verb = ''] = actionKey(controller, handler).split('.');
+    for (const { actions, groups } of LANGUAGES) {
+      expect(actions).toHaveProperty([group, verb]);
+      expect(groups).toHaveProperty(group);
+    }
   });
 });

@@ -6854,7 +6854,9 @@
       "authSession": "جلسة الدخول",
       "staffPapers": "ورقة موظف/ة",
       "myPapers": "ورقة شخصية",
-      "paperKinds": "نوع ورقة"
+      "paperKinds": "نوع ورقة",
+      "hrConfig": "إعدادات الموظفين",
+      "standIn": "حلقة في إجازة"
     },
     "verbs": {
       "create": "إضافة",
@@ -6870,10 +6872,7 @@
       "editContract": "تعديل عقد",
       "endWork": "إنهاء عمل",
       "undoEnd": "التراجع عن إنهاء عمل",
-      "importPeople": "إضافة الموجودين إلى",
-      "setPart": "تفعيل جزء أو إيقافه في",
-      "saveValues": "تعديل إعدادات",
-      "keep": "الإبقاء على"
+      "importPeople": "إضافة الموجودين إلى"
     },
     "actions": {
       "authSession": {
@@ -6934,6 +6933,13 @@
       "paperKinds": {
         "create": "إضافة نوع ورقة",
         "update": "تعديل نوع ورقة"
+      },
+      "hrConfig": {
+        "setPart": "تشغيل جزء من إعدادات الموظفين أو إيقافه",
+        "saveValues": "تعديل إعدادات الموظفين"
+      },
+      "standIn": {
+        "keep": "الإبقاء على حلقة في إجازة"
       }
     }
   },

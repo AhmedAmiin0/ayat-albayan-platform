@@ -28,18 +28,34 @@ const dayStart = (date: string, at: { days: number; tz: string }) => {
   return wallInstant(later, hhmmIn(start, at.tz), at.tz).toISOString();
 };
 
-const atMidnight = (iso: string, tz: string) => hhmmIn(new Date(iso), tz) === '00:00';
+const clockOf = (iso: string, tz: string): string => hhmmIn(new Date(iso), tz);
+const dateOf = (iso: string, tz: string): string => localDateIn(new Date(iso), tz);
+const dayBefore = (iso: string, tz: string): string => addCalendarDays(dateOf(iso, tz), -1);
+
+/** What the clock shows when `date` starts in `tz`: 01:00 on a day without a midnight. */
+const firstClock = (date: string, tz: string): string => hhmmIn(wallToUtc(date, 0, tz), tz);
+
+const opensDay = (iso: string, tz: string): boolean =>
+  clockOf(iso, tz) === firstClock(dateOf(iso, tz), tz);
+
+/** `dayStart` ends a day that starts at 01:00 at 01:00 of the next one. */
+const closesDay = (iso: string, tz: string): boolean =>
+  opensDay(iso, tz) || clockOf(iso, tz) === firstClock(dayBefore(iso, tz), tz);
+
+type SpanRule = (span: Span, tz: string) => boolean;
+const onDays: SpanRule = (span, tz) => opensDay(span.starts_at, tz) && closesDay(span.ends_at, tz);
+const onMidnights: SpanRule = (span, tz) =>
+  [span.starts_at, span.ends_at].every((iso) => clockOf(iso, tz) === '00:00');
 
 /**
  * The zone in which an entry is whole days, the teacher's before the reader's; null when it has
- * hours, which read in the reader's zone and are not counted in days (docs/81 §5).
+ * hours, which read in the reader's zone and are not counted in days (docs/81 §5). Without a zone
+ * the leave part is off, and only midnights are the edge of a day, as before the part.
  */
-export function wholeDaysZone(
-  { starts_at, ends_at }: Span,
-  { tz, readerTz = viewerZone() }: DayZones,
-): string | null {
-  const isWhole = (zone: string) => atMidnight(starts_at, zone) && atMidnight(ends_at, zone);
-  return [tz ?? readerTz, readerTz].find(isWhole) ?? null;
+export function wholeDaysZone(span: Span, { tz, readerTz }: DayZones): string | null {
+  const reader = readerTz ?? viewerZone();
+  const isWhole = tz === undefined && readerTz === undefined ? onMidnights : onDays;
+  return [tz ?? reader, reader].find((zone) => isWhole(span, zone)) ?? null;
 }
 
 type Body = { ok: true; body: TimeOffCreate } | { ok: false; problem: DaysProblem };
@@ -57,14 +73,18 @@ export function toTimeOffBody(draft: TimeOffDraft, tz = viewerZone()): Body {
   return { ok: false, problem: missing ? 'missing' : 'order' };
 }
 
-const lastDayOf = (endIso: string): Date => new Date(Date.parse(endIso) - 60_000);
+/** The last day of whole days, and the day the last minute of an entry with hours falls on. */
+const lastDateOf = (span: Span, tz: string): string =>
+  onDays(span, tz)
+    ? dayBefore(span.ends_at, tz)
+    : localDateIn(Date.parse(span.ends_at) - 60_000, tz);
 
 type Entry = Span & { reason: string | null };
 
 /** The first and last day of an entry in `tz`. */
 export const timeOffDraftOf = (off: Entry, tz: string): TimeOffDraft => ({
-  from: localDateIn(new Date(off.starts_at), tz),
-  to: localDateIn(lastDayOf(off.ends_at), tz),
+  from: dateOf(off.starts_at, tz),
+  to: lastDateOf(off, tz),
   reason: off.reason ?? '',
 });
 
@@ -96,7 +116,8 @@ export function formatTimeOff(startIso: string, endIso: string, clock: Clock & D
   const start = new Date(startIso);
   const days = wholeDaysZone({ starts_at: startIso, ends_at: endIso }, clock);
   if (days !== null) {
-    return dateRangeText({ from: start, to: lastDayOf(endIso) }, { tz: days, locale }, DAYS);
+    const last = wallToUtc(dayBefore(endIso, days), 0, days);
+    return dateRangeText({ from: start, to: last }, { tz: days, locale }, DAYS);
   }
   const zoned = { ...clock, tz: clock.readerTz ?? viewerZone() };
   return `${dateAndClock(start, zoned, DAYS)} – ${dateAndClock(new Date(endIso), zoned, DAYS)}`;

@@ -27,6 +27,14 @@ describe('the days of a leave', () => {
     expect(text).toMatch(/17.*19 يناير · 3 أيام$/);
     expect(text).not.toMatch(/16|:00/);
   });
+
+  it('up to and over a day without a midnight they are counted too', () => {
+    const start = '2027-04-24T22:00:00.000Z';
+    const toThursday = { starts_at: start, ends_at: '2027-04-29T22:00:00.000Z' };
+    expect(days(toThursday, CAIRO)).toMatch(/25.*29 أبريل · 5 أيام$/);
+    const toFriday = { starts_at: start, ends_at: '2027-04-30T22:00:00.000Z' };
+    expect(days(toFriday, CAIRO)).toMatch(/25.*30 أبريل · 6 أيام$/);
+  });
 });
 
 describe('a leave with hours', () => {

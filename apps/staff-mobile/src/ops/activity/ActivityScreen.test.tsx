@@ -126,3 +126,11 @@ test('the items of the staff file are offered only while it is on (docs/81 §1)'
   );
   await waitFor(() => expect(staffItems()).toHaveLength(3));
 });
+
+test('with the leave part alone only the item of the switches is offered', async () => {
+  const client = createTestQueryClient();
+  await renderWithQuery(<ActivityScreen />, client);
+  await screen.findByText(t.activity.actions.expenses.create);
+  await act(async () => seedPublicConfig(client, { hr_leave_lessons_enabled: true }));
+  await waitFor(() => expect(staffItems()).toEqual([t.activity.entities.hr]));
+});
