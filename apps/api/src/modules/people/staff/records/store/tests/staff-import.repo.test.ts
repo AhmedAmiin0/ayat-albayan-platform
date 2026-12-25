@@ -5,6 +5,16 @@ import { StaffImportRepo } from '@/modules/people/staff/records/store/staff-impo
 import { ID } from '@/modules/people/staff/records/tests/staff-records.rows';
 
 describe('StaffImportRepo', () => {
+  it('reads who has no file yet, with the end of the number and nothing more of it', async () => {
+    const person = {
+      ...{ teacher_id: ID.teacher, profile_id: null, name: 'هدى سمير' },
+      ...{ role: 'teacher', active: true, phone_tail: '0105' },
+    };
+    const row = { ...person, phone_e164: '+966500000105' };
+    const { db } = fakeDb({ 'rpc:staff_candidates': [{ data: [row] }] });
+    expect(await new StaffImportRepo(db).candidates()).toEqual([person]);
+  });
+
   it('reads the files without an account in one bounded read', async () => {
     const file = { id: ID.member, name: 'سمر طارق' };
     const { db, calls, trips } = fakeDb({ staff_members: [{ data: [file] }] });

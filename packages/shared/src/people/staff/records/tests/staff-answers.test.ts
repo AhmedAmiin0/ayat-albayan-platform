@@ -118,4 +118,14 @@ describe('somebody who has no file yet', () => {
     const nameless = { ...person, same_name_file: { id: ID } };
     expect(staffCandidateSchema.safeParse(nameless).success).toBe(false);
   });
+
+  it('comes with the end of the number, never the whole of it, or with null for none', () => {
+    for (const phone_tail of ['1234', null])
+      expect(staffCandidateSchema.parse({ ...person, phone_tail })).toEqual({
+        ...person,
+        phone_tail,
+      });
+    for (const phone_tail of ['+966500000105', '05', ''])
+      expect(staffCandidateSchema.safeParse({ ...person, phone_tail }).success).toBe(false);
+  });
 });
