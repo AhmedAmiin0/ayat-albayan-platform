@@ -108,6 +108,8 @@ describe('known gaps of the rule', () => {
   it('some lines of a homework are hidden: nothing beside the range tells it from a number', () => {
     hidden(['30 (582-604)', '582-604 1-20 10/10', '27-12 142-150', '27/12 25-45', '10- 582-584']);
     hidden(['2 (582-604)', '582 27/12', '1230 1540', '100 + 200 = 300', '16 / 12 / 26 5']);
+    hidden(['(1) - 582-584', '142-150 - ×5', '102-120\n-----\n30']);
+    expect(maskPhones('102-120 - (30 دقيقة)')).toBe('••• دقيقة)');
   });
 
   it('a count or an hour is hidden where it might be the end of a number', () => {

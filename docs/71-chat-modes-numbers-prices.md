@@ -105,7 +105,8 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     - harmless but hidden: pages in no order («95 90 85 70»), long ranges that do not touch
       («582-604», then «1-20»), a range in brackets behind a number («30 (582-604)»), a day with a
       dash or pages of two digits each beside a day («27-12 142-150», «27/12 25-45»), numbers of
-      lines from 10 («10- 582-584»), «23 آية» under one range (آية is a name too), «16/12/26 5»
+      lines from 10 («10- 582-584»), a range and a count with a dash or a row of signs between
+      («102-120 - (30 دقيقة)»), «23 آية» under one range (آية is a name too), «16/12/26 5»
       without «م» or «ص», two school years («2025-2026»), sums («100 + 200 = 300»), two prices of
       four digits that are not both whole fifties, a sum of a million, a day in one piece outside a
       file name. Each is also the way somebody cuts a number, so sparing it would show some;
