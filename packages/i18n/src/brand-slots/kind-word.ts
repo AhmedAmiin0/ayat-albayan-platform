@@ -1,7 +1,7 @@
 const wordsOf = (text: string): string[] => text.split(/\s+/).filter(Boolean);
 
 /**
- * What the full name says besides the short one: «معهد النور» without «النور» → «معهد». Empty when
+ * What the full name says besides the short one: the word for "institute" or "academy". Empty when
  * nothing is left or the short name is not in the full one, so the line above the name is left out.
  */
 export function kindWord(name: string, short: string): string {
