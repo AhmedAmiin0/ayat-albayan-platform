@@ -40,7 +40,7 @@ const CLOSING: Partial<Record<DisconnectReason, RoomStatus>> = {
 const closingStatus = (reason: DisconnectReason | undefined): RoomStatus =>
   (reason === undefined ? undefined : CLOSING[reason]) ?? 'ended';
 
-/** The real client: one livekit-client Room behind the RoomClient interface (ported from tools/livekit/join.html). */
+/** The real client: one livekit-client Room behind the RoomClient interface. */
 export function createLivekitRoom(): RoomClient {
   const room = new Room({ adaptiveStream: true, dynacast: true });
   const listeners = new Set<(s: RoomSnapshot) => void>();
