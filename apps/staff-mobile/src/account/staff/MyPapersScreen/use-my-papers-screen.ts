@@ -8,6 +8,7 @@ import { useStaffFileOn } from '@/account/staff/use-staff-file-on';
 import { readStateOf, type ReadState } from '@/core/lib/query/read-state';
 import { backWithin } from '@/core/nav/back-within';
 import type { MyPapersScreenProps, MyPapersView, PaperKind } from './MyPapersScreen.types';
+import { usePaperSending } from './use-paper-sending';
 
 const NOTHING: StaffPapers = { papers: [], kinds: [] };
 
@@ -29,7 +30,16 @@ export function useMyPapersScreen({ home }: MyPapersScreenProps): MyPapersView {
   const state = readStateOf(on, query);
   const shown = shownOf(state, query.data);
   const firstKind = shown.kinds[0]?.id ?? null;
+  const sending = usePaperSending(() => {
+    setSent(true);
+    setFormKind(null);
+    // «Sent» is said at the top, above where the button was.
+    bodyRef.current?.scrollTo({ y: 0, animated: false });
+  });
   const openForm = (kindId: string | null) => {
+    // Another kind would replace the form that says how this paper went.
+    if (sending.isPending && formKind !== null) return;
+    sending.reset();
     setSent(false);
     setFormKind(kindId);
   };
@@ -40,18 +50,13 @@ export function useMyPapersScreen({ home }: MyPapersScreenProps): MyPapersView {
     kinds: shown.kinds,
     needed: neededOf(shown),
     formKind,
+    sending,
     sent,
     reviews: state !== 'off' && can('staff.papers'),
     openForm,
     canSend: formKind === null && firstKind !== null,
     startSending: () => openForm(firstKind),
     closeForm: () => openForm(null),
-    onSent: () => {
-      setSent(true);
-      setFormKind(null);
-      // «Sent» is said at the top, above where the button was.
-      bodyRef.current?.scrollTo({ y: 0, animated: false });
-    },
     refreshing: query.isRefetching,
     refresh: () => void query.refetch(),
     back: () => backWithin(home),

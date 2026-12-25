@@ -27,7 +27,7 @@ export function MyPapersScreen(props: MyPapersScreenProps) {
               key={s.formKind}
               kinds={s.kinds}
               firstKind={s.formKind}
-              onSent={s.onSent}
+              sending={s.sending}
               onCancel={s.closeForm}
             />
           )}

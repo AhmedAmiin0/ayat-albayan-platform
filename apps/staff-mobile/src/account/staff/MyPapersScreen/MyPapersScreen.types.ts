@@ -1,3 +1,4 @@
+import type { PaperDraft } from '@ab/client-core';
 import type { StaffPapers } from '@ab/shared';
 import type { AccountHome } from '@/account/account.types';
 import type { Ref } from 'react';
@@ -10,6 +11,14 @@ export interface MyPapersScreenProps {
 }
 
 export type PaperKind = StaffPapers['kinds'][number];
+
+export interface PaperSending {
+  send: (draft: PaperDraft) => void;
+  isPending: boolean;
+  /** Why the last one did not arrive; null until then and after `reset`. */
+  error: Error | null;
+  reset: () => void;
+}
 
 export interface MyPapersView {
   bodyRef: Ref<ScrollView>;
@@ -24,12 +33,13 @@ export interface MyPapersView {
   /** A form may be opened: none is, and the office takes at least one kind. */
   canSend: boolean;
   startSending: () => void;
+  sending: PaperSending;
   sent: boolean;
   /** The office is told of papers too, and accepts them on the website only. */
   reviews: boolean;
+  /** Does nothing while a paper is on its way. */
   openForm: (kindId: string) => void;
   closeForm: () => void;
-  onSent: () => void;
   refreshing: boolean;
   refresh: () => void;
   back: () => void;
