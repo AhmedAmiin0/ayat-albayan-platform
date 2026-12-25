@@ -5,7 +5,7 @@ import { AutoHeldCorrection } from './auto-held-correction';
 import { AutoHeldJob } from './auto-held.job';
 import { AutoHeldRepo } from './auto-held.repo';
 import { AutoHeldService } from './auto-held.service';
-import { LeaveAutoHeldRepo } from './leave-auto-held.repo';
+import { LeaveAutoHeldRepo } from './leave';
 import { OutcomeCorrection } from './outcome-correction';
 import { OutcomeSettleService } from './outcome-settle.service';
 

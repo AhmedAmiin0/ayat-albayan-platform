@@ -5,7 +5,7 @@ import { HrPartGate } from '@/modules/people/staff';
 import { HrSettings } from '@/modules/people/staff/gate/hr.settings';
 import { LessonAutoHeldModule } from '@/modules/teaching/lessons/auto-held';
 import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
-import { LeaveAutoHeldRepo } from '@/modules/teaching/lessons/auto-held/leave-auto-held.repo';
+import { LeaveAutoHeldRepo } from '@/modules/teaching/lessons/auto-held/leave';
 
 const RPC = 'rpc:lessons_undecided_in_leave';
 const WINDOW = { from: new Date('2026-10-19T12:00:00Z'), until: new Date('2026-11-02T11:30:00Z') };

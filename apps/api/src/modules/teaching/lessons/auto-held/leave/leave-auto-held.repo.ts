@@ -2,8 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readChunked } from '@/common/db/read-all';
 import { HrPartGate } from '@/modules/people/staff';
-import type { OpenEndedLesson } from './auto-held.plan';
-import { AutoHeldRepo } from './auto-held.repo';
+import type { OpenEndedLesson } from '@/modules/teaching/lessons/auto-held/auto-held.plan';
+import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 
 /**
  * The outcome job's reads, without the lessons of a leave that nobody decided: while the leave
