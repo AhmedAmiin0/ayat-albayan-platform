@@ -44,5 +44,9 @@ export function useBookUpload(input: BookUploadInput): BookUpload {
       setRefused(refusal);
       if (refusal === null) start(file);
     },
+    reset: () => {
+      setRefused(null);
+      send.reset();
+    },
   };
 }
