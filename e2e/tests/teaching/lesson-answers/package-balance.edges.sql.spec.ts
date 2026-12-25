@@ -11,8 +11,8 @@ import {
   teacherRow,
 } from '../../../support/teaching/lesson-rows';
 
-// v_subscription_balance: which package of a child fills first, and from which day a booked lesson
-// can end it. Two packages of a child differ in their total, so a change of places shows.
+// v_subscription_balance: which package of a child fills first, and from which day on the booked
+// lessons count. Two packages of a child differ in their total, so a change of places shows.
 
 /** Rows of one transaction share now(): the day a package was recorded is set by hand. */
 const recorded = (tx: Tx, o: { id: string; daysAgo: number }) =>
@@ -91,7 +91,7 @@ test.describe('the order and the first day of packages', () => {
     });
   });
 
-  test('booked lessons before the first day, on the clock of the child, do not end it', async () => {
+  test('what is booked before the first package, on the clock of the child, does not count', async () => {
     await rolledBack(async (tx) => {
       const teacher = await teacherRow(tx);
       const [near, far] = [await childRow(tx), await childRow(tx, { tz: 'America/New_York' })];
@@ -110,6 +110,27 @@ test.describe('the order and the first day of packages', () => {
       const secondFar = await book(8, '17:00');
       expect(await endOf(near)).toMatchObject({ used: 0, projected: secondNear });
       expect(await endOf(far)).toMatchObject({ used: 0, projected: secondFar });
+    });
+  });
+
+  // Today's behaviour: one day for all packages, so a lesson before the next package can end it.
+  test('the next package counts from the day of the first, unless that was cancelled unused', async () => {
+    await rolledBack(async (tx) => {
+      const cancelled = { total: 8, status: 'cancelled' };
+      const firsts = [
+        { first: { total: 2, status: 'expired' }, end: 1 },
+        { first: { ...cancelled, cancelKind: 'stopped' as const, usedAtStop: 2 }, end: 1 },
+        { first: { ...cancelled, cancelKind: 'unused' as const }, end: 2 },
+      ];
+      for (const { first, end } of firsts) {
+        const child = await childRow(tx);
+        await packageRow(tx, { child, startsIn: -30, ...first });
+        const next = await packageRow(tx, { child, startsIn: 2, total: 2 });
+        await lessonRun(tx, { child, from: -20, count: 2, status: 'completed' });
+        const booked = await lessonRun(tx, { child, from: 1, count: 3, status: 'scheduled' });
+        const answer = { used: 0, projected: booked[end] };
+        expect(await packageBalance(tx, next), JSON.stringify(first)).toMatchObject(answer);
+      }
     });
   });
 });

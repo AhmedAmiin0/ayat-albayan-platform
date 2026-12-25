@@ -25,3 +25,10 @@ export async function lessonRun(
   }
   return starts;
 }
+
+/** Every status a package can have but `cancelled`, which takes it out of the count. */
+export async function openPackageStatuses(tx: Tx): Promise<string[]> {
+  const rows = await tx<{ status: string }[]>`select s::text as status
+    from unnest(enum_range(null::public.subscription_status)) s where s <> 'cancelled'`;
+  return rows.map((r) => r.status);
+}

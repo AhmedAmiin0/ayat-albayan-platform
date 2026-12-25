@@ -78,7 +78,7 @@ test.describe('the teacher of a child', () => {
     });
   });
 
-  test('a trial, a make-up and an instant lesson each open the same as any other', async () => {
+  test('a trial, a make-up and an instant lesson each open the file and the chat', async () => {
     await rolledBack(async (tx) => {
       const [teacher, own] = [await teacherRow(tx), await teacherRow(tx)];
       const child = await childRow(tx, { teacher: own });
