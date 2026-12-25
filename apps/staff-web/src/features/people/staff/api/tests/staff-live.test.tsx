@@ -1,27 +1,16 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
 import { askedOf, fileTitle, openFile, PERSON } from '@/features/people/staff/testing/file-host';
 import { askedPages, openList } from '@/features/people/staff/testing/list-host';
+import { hangUp, joined, tell } from '@/features/people/staff/testing/live';
 import { HUDA, NOURA, pageOf } from '@/features/people/staff/testing/people';
 import { FILE_ON, openSettings } from '@/features/people/staff/testing/settings-host';
 
-type Hear = (message: { payload: unknown }) => void;
-const live = vi.hoisted(() => {
-  const heard: Hear[] = [];
-  const channel = {
-    on: (_type: string, _filter: object, hear: Hear) => (heard.push(hear), channel),
-    subscribe: () => channel,
-  };
-  const supabase = {
-    channel: vi.fn((_topic: string) => channel),
-    removeChannel: vi.fn(async () => 'ok'),
-    realtime: { setAuth: vi.fn(async () => undefined) },
-  };
-  return { heard, supabase };
-});
-vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: live.supabase }));
+vi.mock('@ab/web-kit/lib/http/supabase', async () => ({
+  supabase: (await import('@/features/people/staff/testing/live')).supabase,
+}));
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -34,17 +23,8 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 }));
 afterEach(() => {
   mockApi.reset();
-  live.heard.length = 0;
-  live.supabase.channel.mockClear();
+  hangUp();
 });
-
-const joined = () => live.supabase.channel.mock.calls.map(([topic]) => topic);
-/** Somebody else changed a person of the staff list. */
-const tell = async () => {
-  await waitFor(() => expect(live.heard).toHaveLength(1));
-  const payload = { member_id: HUDA.id };
-  act(() => live.heard[0]?.({ payload: { kind: 'staff_member.changed', payload } }));
-};
 
 describe('what somebody else changes shows on the open page (docs/81-hr-plan.md)', () => {
   it('the list asks again, and shows who was added', async () => {
