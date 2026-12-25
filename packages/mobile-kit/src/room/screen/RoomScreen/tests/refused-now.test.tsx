@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 import { CREDS, fakePlatform } from '../../../state/room-test-kit';
 import { t } from '../../../../lib/i18n/i18n';
 import { ALL, allow, camShown, comeBack, mount, NO, press, watchPhone } from './mic-kit';
@@ -63,4 +63,16 @@ test('an allowed camera turned off and on asks the phone nothing', async () => {
   await press(R.controls.camera);
   expect(camShown(true)).toBeTruthy();
   expect(p.media.ask).not.toHaveBeenCalled();
+});
+
+test('the camera allowed while the microphone is asked: that answer does not undo it', async () => {
+  const p = fakePlatform(NO, NO);
+  await allow(p);
+  let answer: (a: 'granted') => void = () => undefined;
+  p.media.askMic.mockImplementation(() => new Promise((r) => (answer = r)));
+  await press(R.controls.mute);
+  p.media.check.mockResolvedValue({ mic: 'denied', cam: 'granted' });
+  await comeBack();
+  await act(async () => answer('granted'));
+  expect(screen.queryByTestId(/^room-notice-/)).toBeNull();
 });

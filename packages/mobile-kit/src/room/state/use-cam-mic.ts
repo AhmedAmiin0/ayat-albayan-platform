@@ -25,7 +25,8 @@ export function useCamMic(
   const question = useOneQuestion(() => latest.current);
   const askBoth = async () => keep(await media.ask());
   const askOne = async (part: Promise<Partial<CamMicAnswer>>) => {
-    const now = keep({ ...latest.current, ...(await part) });
+    const got = await part;
+    const now = keep({ ...latest.current, ...got });
     dispatch({ type: 'rechecked' });
     return now;
   };

@@ -1,10 +1,11 @@
-import { screen } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
+import type { MediaAnswer } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
 import * as kit from './mic-kit';
 
-const { ALL, allow, BLOCKED, comeBack, join, NO, press, visitSettings } = kit;
+const { ALL, allow, BLOCKED, comeBack, join, NO, outOfApp, press, visitSettings } = kit;
 const R = t.mobileRoom;
 const P = R.permission;
 let p: FakePlatform;
@@ -68,4 +69,45 @@ test('before joining, still blocked: asked by its button, it leads to the settin
   await press(R.mic.allow);
   await comeBack();
   expect(screen.getByRole('button', { name: P.openSettings })).toBeTruthy();
+});
+
+test.each(['ended', 'removed', 'dropped', 'duplicate'] as const)(
+  '%s during the trip: no question over the closed room',
+  async (status) => {
+    await joinBlocked();
+    await press(P.openSettings);
+    await act(async () => p.client.push({ status }));
+    await comeBack();
+    expect(p.media.askMic).not.toHaveBeenCalled();
+  },
+);
+
+test('allowed in its own box after the trip: the card stays as it was until it is on', async () => {
+  await joinBlocked();
+  let answer: (a: MediaAnswer) => void = () => undefined;
+  p.media.askMic.mockImplementation(() => new Promise((r) => (answer = r)));
+  p.client.setMic.mockImplementation(() => new Promise(() => undefined));
+  await visitSettings();
+  await act(async () => outOfApp());
+  p.media.check.mockResolvedValue(ALL);
+  await comeBack();
+  expect(screen.getByText(R.mic.blockedAndroid)).toBeTruthy();
+  await act(async () => answer('granted'));
+  await comeBack();
+  expect(screen.getByText(R.mic.blockedAndroid)).toBeTruthy();
+  expect(p.client.setMic.mock.calls).toEqual([[true]]);
+});
+
+test('a try that never ended before a new join does not hold its way back', async () => {
+  await joinBlocked();
+  p.media.askMic.mockImplementation(() => new Promise(() => undefined));
+  await visitSettings();
+  await act(async () => p.client.push({ status: 'dropped' }));
+  p.media.check.mockResolvedValue(ALL);
+  await comeBack();
+  await press(t.classroom.rejoin);
+  p.client.connect.mockResolvedValue('refused');
+  await join(p, false);
+  await visitSettings();
+  expect(p.client.setMic.mock.calls).toEqual([[true]]);
 });

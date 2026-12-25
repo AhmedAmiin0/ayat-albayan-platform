@@ -51,22 +51,13 @@ function useReportOnce(report: RoomMicInput['report']) {
 }
 
 /** Why it is off. On or off since, that is over, so a later mute never brings it back. */
-function useOff(micOn: boolean) {
+function useOff(micOn: boolean, report: RoomMicInput['report']) {
   const [off, setOff] = useState<Off>(null);
   const [was, setWas] = useState(micOn);
   if (was !== micOn) {
     setWas(micOn);
     setOff(null);
   }
-  return [off, setOff] as const;
-}
-
-/** One's own microphone in the room: turning it on, and why it is off when it should be on. */
-export function useRoomMic({ client, micOn, access, tellsRefusal, report }: RoomMicInput) {
-  const [off, setOff] = useOff(micOn);
-  const [trying, setTrying] = useState(false);
-  // Gone to the settings from the notice: the one way it comes on without a press in the room.
-  const trip = useRef(false);
   const reportOnce = useReportOnce(report);
   const hears =
     (turnTo: typeof answered): Heard =>
@@ -74,8 +65,19 @@ export function useRoomMic({ client, micOn, access, tellsRefusal, report }: Room
       setOff(turnTo(next));
       reportOnce(next);
     };
+  return { off, setOff, hears };
+}
+
+/** One's own microphone in the room: turning it on, and why it is off when it should be on. */
+export function useRoomMic({ client, micOn, access, tellsRefusal, report }: RoomMicInput) {
+  const { off, setOff, hears } = useOff(micOn, report);
+  const [trying, setTrying] = useState(false);
+  // Gone to the settings from the notice: the one way it comes on without a press in the room.
+  const trip = useRef(false);
+  // Its own box closing is a return to the app too, which must not touch the notice.
+  const running = useRef(false);
   const closed = () => closedBy(client.snapshot().status) !== undefined;
-  const attempt = async (heard: Heard) => {
+  const tryOn = async (heard: Heard) => {
     const refused = problemOf(await access.askMic());
     // The room may close while the phone's question is up: never a microphone behind it.
     if (closed()) return;
@@ -83,6 +85,13 @@ export function useRoomMic({ client, micOn, access, tellsRefusal, report }: Room
     if (closed()) return;
     heard(next);
     if (off && !next) sayOn();
+  };
+  const attempt = (heard: Heard) => {
+    if (closed()) return Promise.resolve();
+    running.current = true;
+    return tryOn(heard).finally(() => {
+      running.current = false;
+    });
   };
   return {
     off:
@@ -100,6 +109,7 @@ export function useRoomMic({ client, micOn, access, tellsRefusal, report }: Room
     },
     clear: () => {
       trip.current = false;
+      running.current = false;
       setOff(null);
       setTrying(false);
     },
@@ -111,7 +121,7 @@ export function useRoomMic({ client, micOn, access, tellsRefusal, report }: Room
     recheck: (mic: MediaAnswer) => {
       const back = trip.current;
       trip.current = false;
-      if (trying || !tellsRefusal || !isRefusal(off)) return;
+      if (running.current || !tellsRefusal || !isRefusal(off)) return;
       if (back) void attempt(hears(corrected));
       else if (mic === 'granted') setOff(corrected('off'));
     },
