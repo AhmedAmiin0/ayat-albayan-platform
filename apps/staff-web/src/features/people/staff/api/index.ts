@@ -20,3 +20,4 @@ export { useHrPartOn } from './use-hr-part-on';
 export { useHrWrite } from './use-hr-write';
 export { useStaffPapers } from './use-staff-papers';
 export { useStaffReadable } from './use-staff-readable';
+export { useSwitchSaves } from './use-switch-saves';

@@ -42,7 +42,7 @@ describe('switching a part (docs/81 §1)', () => {
     mockApi.onWrite(saves({ hr_enabled: true, hr_staff_file_enabled: true }));
     await openSettings(mockApi, { stored: { hr_enabled: true } });
     press(P.staff_file.name);
-    expect(await screen.findByText(W.partsOn.one)).toBeTruthy();
+    expect(await screen.findByText(W.partsAll)).toBeTruthy();
     expect(writes()).toEqual([
       { method: 'PUT', path: '/hr/settings/parts/staff_file', body: { on: true } },
     ]);
@@ -71,29 +71,39 @@ describe('switching a part (docs/81 §1)', () => {
     );
   });
 
-  it('while a save is on its way the switch shows the new state and takes no second press', async () => {
-    let answer: (view: unknown) => void = () => undefined;
-    mockApi.onWrite(() => new Promise((resolve) => (answer = resolve)));
+  it('while a save is on its way that switch takes no second press, and another one is saved', async () => {
+    const answers: ((view: unknown) => void)[] = [];
+    mockApi.onWrite(() => new Promise((resolve) => answers.push(resolve)));
     await openSettings(mockApi);
     press(P.module.name);
     await waitFor(() => expect(switchOf(P.module.name).checked).toBe(true));
     press(P.module.name);
-    press(P.adjustments.name);
-    expect(writes()).toHaveLength(1);
-    expect(switchOf(P.module.name).disabled).toBe(false);
-    await act(async () => answer(hrView({ hr_enabled: true })));
+    press(P.leave_lessons.name);
+    await waitFor(() => expect(answers).toHaveLength(2));
+    expect(writes().map(({ path }) => path)).toEqual([
+      '/hr/settings/parts/module',
+      '/hr/settings/parts/leave_lessons',
+    ]);
+    const stored = { hr_enabled: true, hr_leave_lessons_enabled: true };
+    mockApi.answer('GET', '/hr/settings', hrView(stored));
+    await act(async () => answers.forEach((answer) => answer(hrView(stored))));
+    expect(switchOf(P.module.name).checked).toBe(true);
+    expect(switchOf(P.leave_lessons.name).checked).toBe(true);
   });
 
-  it('two at once: somebody switched off the part it needs, so it is said and shown again', async () => {
-    mockApi.onWrite(() => {
-      mockApi.answer('GET', '/hr/settings', hrView({ hr_enabled: true }));
-      return Promise.reject(new ApiError(409, { code: 'hr_part_needs' }));
-    });
-    await openSettings(mockApi, { stored: FILE_ON });
-    press(P.pay_run.name);
-    expect(await screen.findByText(W.needsFirst)).toBeTruthy();
-    await waitFor(() => expect(switchOf(P.staff_file.name).checked).toBe(false));
-    expect(switchOf(P.pay_run.name).checked).toBe(false);
+  it('one that is refused is said, also when another one was pressed meanwhile', async () => {
+    const ends: { resolve: (view: unknown) => void; reject: (e: Error) => void }[] = [];
+    mockApi.onWrite(() => new Promise((resolve, reject) => ends.push({ resolve, reject })));
+    await openSettings(mockApi);
+    press(P.module.name);
+    press(P.leave_lessons.name);
+    await waitFor(() => expect(ends).toHaveLength(2));
+    await act(async () => ends[0]?.reject(new ApiError(500, {})));
+    expect(await screen.findByText(W.saveError)).toBeTruthy();
+    expect(switchOf(P.module.name).checked).toBe(false);
+    expect(switchOf(P.leave_lessons.name).checked).toBe(true);
+    await act(async () => ends[1]?.resolve(hrView({ hr_leave_lessons_enabled: true })));
+    expect(screen.getByText(W.saveError)).toBeTruthy();
   });
 
   it('a failed save goes back to what is stored and says so', async () => {

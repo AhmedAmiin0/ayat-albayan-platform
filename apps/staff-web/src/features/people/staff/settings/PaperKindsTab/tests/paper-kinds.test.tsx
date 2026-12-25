@@ -81,6 +81,21 @@ describe('the kinds of papers (docs/81 §2, board SetPapers)', () => {
     ]);
   });
 
+  it('a second kind pressed while the first is being saved is saved too', async () => {
+    mockApi.onWrite(() => new Promise(() => undefined));
+    await open([contract, identity]);
+    const [first, second] = [contract, identity].map((kind) => requiredOf(kind.name_ar));
+    const press = (name = '') => fireEvent.click(switchOf(name));
+    press(first);
+    press(first);
+    press(second);
+    await waitFor(() => expect(mockApi.writes()).toHaveLength(2));
+    expect(mockApi.writes().map(({ path }) => path)).toEqual([
+      `/hr/paper-kinds/${contract.id}`,
+      `/hr/paper-kinds/${identity.id}`,
+    ]);
+  });
+
   it('a refused «required» goes back and says so', async () => {
     mockApi.onWrite(() => Promise.reject(new ApiError(500, {})));
     await open([contract]);
