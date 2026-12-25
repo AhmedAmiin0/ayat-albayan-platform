@@ -7,6 +7,15 @@
     "test the database: packages/db changes run everything); pushes to develop/main always run the full suite."
   ],
   "areas": {
+    "crm-automations": {
+      "about": "the automations section: its admin pages, the phone screens' api and the job",
+      "paths": [
+        "apps/staff-web/src/routes/admin/(crm)/automations/",
+        "apps/staff-web/src/features/crm/automations/",
+        "apps/api/src/modules/messaging/numbers/crm/automations/"
+      ],
+      "specs": ["messaging/crm-automations.spec.ts"]
+    },
     "inbox": {
       "about": "chat: the inbox pages and the thread, chat-list, saved-reply, call, follow-up and push APIs",
       "paths": [
