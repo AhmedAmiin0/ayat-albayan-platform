@@ -27,6 +27,7 @@
     "src/lessons/teacher-lessons/teacher-change.ts",
     "src/lessons/series/week-plan/week-plan.ts",
     "src/classroom/lesson-call/lesson-call.gate.ts",
+    "src/engine/stand-in/hand-over.ts",
     "src/engine/stand-in/may-teach.ts",
     "src/engine/stand-in/who-fits.ts",
     "src/engine/stand-in/rank-stand-ins.ts",

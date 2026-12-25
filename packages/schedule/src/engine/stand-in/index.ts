@@ -1,3 +1,4 @@
+export { givenToStandIn, isHandOver } from './hand-over';
 export { leaveOf } from './leave-of';
 export { mayTeach } from './may-teach';
 export { proposeStandIns } from './propose-stand-ins';

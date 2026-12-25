@@ -1,9 +1,8 @@
 import type { Json } from '@ab/db';
 import { COURSE_PAUSE_REASON } from '@ab/shared';
-import { AUTO_NO_SHOW_REASON } from '@ab/schedule';
+import { AUTO_NO_SHOW_REASON, givenToStandIn, isHandOver } from '@ab/schedule';
 import { zonedPartsIn } from '@ab/time';
 import { z } from 'zod';
-import { givenToStandIn, isHandOver } from '@/modules/teaching/lessons';
 import type { AttendanceLessonRow } from './student-attendance.rows';
 
 /** Whose reading of a row: staff (attendanceKind) or the teacher (auto-held = unmarked). */

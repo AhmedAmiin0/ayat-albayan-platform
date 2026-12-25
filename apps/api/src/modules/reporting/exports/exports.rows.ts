@@ -6,6 +6,7 @@ import {
   type Program,
   type StudentStatus,
 } from '@ab/catalog';
+import { givenToStandIn } from '@ab/schedule';
 import { clockTime, RIYADH_TZ } from '@ab/time';
 import { ar } from '@/common/infra/i18n/server-text';
 import { riyadhDate } from '@/modules/reporting/dashboard/range';
@@ -72,6 +73,10 @@ export interface LessonIn {
   starts_at: string;
   ends_at: string;
   status: LessonStatus;
+  teacher_id: string;
+  stand_in_for?: string | null;
+  /** The row that took its place. */
+  moved_to?: { teacher_id: string; stand_in_for?: string | null }[];
   teacher: { display_name_ar: string } | null;
   lesson_students: {
     attendance: Attendance | null;
@@ -98,6 +103,10 @@ function durationLabel(l: Pick<LessonIn, 'starts_at' | 'ends_at'>): Cell {
   return d === undefined ? minutes : ar.enums.duration[d];
 }
 
+/** The word of the attendance log: a lesson somebody stood in for was not moved. */
+const statusWord = (l: LessonIn): string =>
+  givenToStandIn(l) ? ar.lessons.givenAway.full : ar.enums.lessonStatus[l.status];
+
 /** One row per (lesson, student), the owner's sheet grain; a lesson without students keeps one row. */
 export function lessonRows(rows: readonly LessonIn[]): Cell[][] {
   return [
@@ -110,7 +119,7 @@ export function lessonRows(rows: readonly LessonIn[]): Cell[][] {
         durationLabel(l),
         safeText(l.teacher?.display_name_ar),
       ];
-      const status = ar.enums.lessonStatus[l.status];
+      const status = statusWord(l);
       if (l.lesson_students.length === 0) return [[...head, '', '', status, '', '']];
       return l.lesson_students.map((ls) => [
         ...head,

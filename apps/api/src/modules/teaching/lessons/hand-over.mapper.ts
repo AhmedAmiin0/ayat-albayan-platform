@@ -1,6 +1,5 @@
-import type { LessonView } from '@ab/schedule';
+import { givenToStandIn, type LessonView } from '@ab/schedule';
 import type { Role } from '@/common/auth/verify-token';
-import { givenToStandIn } from './store/hand-over';
 import type { LessonRow } from './store/lesson-row';
 
 type Closed = Pick<LessonView, 'cancel_reason' | 'given_to_stand_in'>;
