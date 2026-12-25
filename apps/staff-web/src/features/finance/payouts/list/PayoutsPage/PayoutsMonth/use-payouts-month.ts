@@ -12,6 +12,7 @@ import {
   type PayoutView,
 } from '@/features/finance/payouts/api';
 import { payoutColumns } from '@/features/finance/payouts/list/payout-columns';
+import { usePermissions } from '@/features/people/auth';
 import { usePayoutRights } from '@/features/finance/payouts/list/use-payout-rights';
 import type { PayoutDialog } from '@/features/finance/payouts/pay/PayoutDialogs';
 
@@ -69,6 +70,7 @@ export function usePayoutsMonth({ month }: { month: string }) {
     closeDialog: () => setDialog(null),
     approve,
     generate,
+    canGenerate: usePermissions().can('payouts.write'),
     isEmpty: (data: readonly PayoutView[]) => data.length === 0,
     /** The rows the table shows (its filters), summed in cents. */
     totalOf: (shown: readonly PayoutView[]) => sumByCurrency(shown).EGP ?? 0,

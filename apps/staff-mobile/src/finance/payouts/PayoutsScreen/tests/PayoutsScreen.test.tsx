@@ -57,10 +57,11 @@ test('going back a month reads that month', async () => {
   await waitFor(() => expect(mockApiFetch).toHaveBeenLastCalledWith(`/payouts?month=${before}`));
 });
 
-test('an empty month, a failed load with nothing cached', async () => {
+test('an empty month says so, and names no button: this screen has none to calculate it', async () => {
   mockApiFetch.mockResolvedValue([]);
   await renderWithQuery(<PayoutsScreen />);
   expect(await screen.findByText(t.payouts.empty)).toBeTruthy();
+  expect(screen.queryByText(t.payouts.generate, { exact: false })).toBeNull();
 });
 
 test('a failed first load offers a retry', async () => {

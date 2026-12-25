@@ -28,7 +28,7 @@ export function MonthActions(props: MonthActionsProps) {
             disabled={v.ledger.isPending}
             onClick={() => v.ledger.mutate()}
           />
-          {v.canGenerate && (
+          {props.canGenerate && (
             <Button type="button" disabled={props.generating} onClick={props.onGenerate}>
               {props.hasRows ? t.payouts.regenerate : t.payouts.generate}
             </Button>
