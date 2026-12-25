@@ -15,7 +15,7 @@ export function developBody(file: string, fn: string): string {
 }
 
 /** Every row outside deals holding one of the contacts, the merges and this run's events. */
-export async function contactState(tx: Tx, ids: readonly string[]): Promise<unknown[]> {
+async function contactState(tx: Tx, ids: readonly string[]): Promise<unknown[]> {
   const tables = await tx<{ t: string }[]>`select c.table_name as t
     from information_schema.columns c join information_schema.tables x
       on x.table_schema = c.table_schema and x.table_name = c.table_name

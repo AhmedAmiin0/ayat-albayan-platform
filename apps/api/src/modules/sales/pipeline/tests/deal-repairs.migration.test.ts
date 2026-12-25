@@ -41,7 +41,9 @@ describe('migration 20261230000140: the deal board read', () => {
   });
 
   it('reads the deals of one contact by its index in the contact panel', () => {
-    expect(flat(cards.sql, 'crm_deals_of_conversation')).toContain('where d.contact_id = v_contact');
+    expect(flat(cards.sql, 'crm_deals_of_conversation')).toContain(
+      'where d.contact_id = v_contact',
+    );
   });
 
   it('needs both parts of a page mark', () => {

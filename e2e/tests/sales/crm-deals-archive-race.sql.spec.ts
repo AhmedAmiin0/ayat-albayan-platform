@@ -66,7 +66,11 @@ test.describe('a deal written while its pipeline or stage is archived (150, 160)
         sql,
         (tx) => createDeal(tx, { viewer: w.admin, ...w, stage: w.one }),
         async (tx) => {
-          answer = await archive(tx, { fn: 'crm_pipeline_archive', viewer: w.admin, id: w.pipeline });
+          answer = await archive(tx, {
+            fn: 'crm_pipeline_archive',
+            viewer: w.admin,
+            id: w.pipeline,
+          });
         },
       );
       expect(answer).toBe('pipeline_not_empty');
