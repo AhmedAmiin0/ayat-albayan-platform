@@ -21,6 +21,15 @@ export function bestTry<T extends TriedAttempt>(
   return first === undefined ? null : rest.reduce<T>(better, first);
 }
 
+/**
+ * The time a device gives an answer it makes at `now`: always later than the one it replaces, which
+ * may stand a little in the future when the clock that made it ran ahead.
+ */
+export const madeAt = (now: string, replaced: SentAnswer | undefined): string =>
+  replaced === undefined || new Date(now) > new Date(replaced.made_at)
+    ? now
+    : new Date(new Date(replaced.made_at).getTime() + 1).toISOString();
+
 const newer = (known: SentAnswer | undefined, next: SentAnswer): SentAnswer =>
   known !== undefined && new Date(known.made_at) > new Date(next.made_at) ? known : next;
 

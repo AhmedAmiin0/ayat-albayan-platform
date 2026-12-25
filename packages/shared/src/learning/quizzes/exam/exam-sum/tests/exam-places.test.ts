@@ -43,6 +43,16 @@ describe('the places of an exam sum', () => {
     expect(examSumOf({ scheme: body, places: places(4), taps, given }).points).toBe(320);
   });
 
+  it('counts the marks of a place while it is being heard', () => {
+    const { body } = readyScheme('quran_four_places');
+    const taps = tapsOf({ 1: { prompted: 4 }, 2: { alerted: 1 } });
+    const sumWith = (states: Parameters<typeof places>[1]) =>
+      examSumOf({ scheme: body, places: places(4, states), taps, given: {} });
+    const [running, over] = [sumWith({ 1: 'waiting' }), sumWith({})];
+    expect(running.points).toBe(over.points);
+    expect(running.places).toEqual(over.places.map((one) => ({ ...one, heard: one.no !== 1 })));
+  });
+
   it('counts a word two devices marked once', () => {
     const { body } = readyScheme('basic');
     const word = { kind: 'mistake', word: '1:2:1' };

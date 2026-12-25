@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptedTime, bestTry, joinAnswers, type AttemptState } from '..';
+import { acceptedTime, bestTry, joinAnswers, madeAt, type AttemptState } from '..';
 
 const attempt = (no: number, points: number | null, over: object = {}) => ({
   no,
@@ -81,5 +81,14 @@ describe('joinAnswers', () => {
     );
     expect(joinAnswers(changed, [arrives('10:00:50', '10:00:12', 'أ')])).toEqual(changed);
     expect(changed).toMatchObject([{ answer: { text: 'ب' } }]);
+  });
+
+  it('keeps a change made by a right clock over the answer of one that ran ahead', () => {
+    const ahead = answer(1, at('10:00:50'), 'أ');
+    const change = answer(1, madeAt(at('10:00:20'), ahead), 'ب');
+    expect(change.made_at).toBe('2026-12-24T10:00:50.001Z');
+    expect(joinAnswers([ahead], [change])).toEqual([change]);
+    expect(madeAt(at('10:02:00'), ahead)).toBe(at('10:02:00'));
+    expect(madeAt(at('10:02:00'), undefined)).toBe(at('10:02:00'));
   });
 });

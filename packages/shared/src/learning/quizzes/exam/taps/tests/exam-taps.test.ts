@@ -70,6 +70,12 @@ describe('undoTap', () => {
     expect(undone.map((tap) => tap.removed_at)).toEqual([before.removed_at, LATER, LATER]);
   });
 
+  it('takes back the last mark of the page, not the double another device sent later', () => {
+    const [first, last, double] = [aTap(), aTap({ word: '1:3:1' }), aTap()];
+    const undone = undoTap([first, last, double], { place_no: 1, kind: first.kind, at: LATER });
+    expect(undone).toEqual([first, { ...last, removed_at: LATER }, double]);
+  });
+
   it('passes over a later tap of another kind or another place', () => {
     const wanted = aTap();
     const taps = [wanted, aTap({ place_no: 2 }), aTap({ kind: 'tajweed' })];

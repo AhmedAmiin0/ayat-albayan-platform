@@ -30,11 +30,11 @@ export function tapWord(taps: readonly ExamTap[], tap: ExamTap): readonly ExamTa
   return marked === undefined ? [...taps, tap] : takeBack(taps, marked, tap.made_at);
 }
 
-/** The minus button beside the counts. */
+/** The minus button beside the counts: it takes back the last of what they count. */
 export const undoTap = (taps: readonly ExamTap[], undo: UndoTap): readonly ExamTap[] =>
   takeBack(
     taps,
-    taps.findLast((tap) => live(tap) && tap.place_no === undo.place_no && tap.kind === undo.kind),
+    liveTaps(taps).findLast((tap) => tap.place_no === undo.place_no && tap.kind === undo.kind),
     undo.at,
   );
 
