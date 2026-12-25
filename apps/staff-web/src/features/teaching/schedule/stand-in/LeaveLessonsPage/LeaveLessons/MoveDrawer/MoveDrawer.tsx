@@ -1,4 +1,4 @@
-import { Drawer } from '@ab/web-kit';
+import { Drawer, t } from '@ab/web-kit';
 import { ProposalBox } from '@/features/teaching/schedule/reschedule/proposals/ProposalBox';
 import { RescheduleForm } from '@/features/teaching/schedule/reschedule/RescheduleForm';
 import type { MoveDrawerProps } from './MoveDrawer.types';
@@ -17,6 +17,7 @@ export function MoveDrawer(props: MoveDrawerProps) {
           near={v.near}
           fromLeave={v.fromLeave}
           onBack={v.onBack}
+          backLabel={t.common.back}
           onDone={props.onDone}
         />
       )}

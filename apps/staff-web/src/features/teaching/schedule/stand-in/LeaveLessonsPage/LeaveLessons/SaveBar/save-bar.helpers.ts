@@ -5,6 +5,12 @@ import type { SaveBarProps } from './SaveBar.types';
 
 const W = t.hr.standIn.web;
 
+/**
+ * On a phone the page keeps room for a toast at its end (PageFrame). The bar covers that room, or
+ * the choices of other lessons would stay there to be pressed right under the save.
+ */
+export const COVERS_THE_END = 'max-sm:-bottom-16 max-sm:-mb-16 max-sm:pb-16';
+
 /** The first stand-in's message to the family, as one example of all of them. */
 export const familyExample = (ready: readonly RowState[]): string | null =>
   ready.map(familyReadsText).find((text) => text !== null) ?? null;

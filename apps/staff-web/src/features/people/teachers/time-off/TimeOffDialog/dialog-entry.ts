@@ -5,10 +5,11 @@ import { addTimeOff, editTimeOff } from '@/features/people/teachers/api';
 import {
   editedTimeOffBody,
   emptyTimeOffDraft,
-  timeOffDraftOf,
+  shownDraftOf,
   toTimeOffBody,
   type TimeOffDraft,
 } from '@/features/people/teachers/time-off/time-off';
+import type { DayZones } from '@/features/people/teachers/time-off/time-off.types';
 
 interface Words {
   title: string;
@@ -23,19 +24,22 @@ export interface DialogEntry {
   send: (body: TimeOffCreate) => Promise<TimeOff>;
 }
 
-const newEntry = (teacherId: string, tz: string): DialogEntry => ({
+const newEntry = (teacherId: string, { tz }: DayZones): DialogEntry => ({
   words: { title: t.availability.timeOffAdd, submit: t.availability.timeOffAdd },
   draft: emptyTimeOffDraft,
   body: (draft) => toTimeOffBody(draft, tz),
   send: (body) => addTimeOff(teacherId, body),
 });
 
-const oldEntry = (off: TimeOff, teacherId: string, tz: string): DialogEntry => ({
+const oldEntry = (off: TimeOff, teacherId: string, zones: DayZones): DialogEntry => ({
   words: { title: t.hr.standIn.web.edit, submit: t.common.save },
-  draft: timeOffDraftOf(off, tz),
-  body: (draft) => editedTimeOffBody(off, draft, tz),
+  draft: shownDraftOf(off, zones),
+  body: (draft) => editedTimeOffBody(off, draft, zones),
   send: (body) => editTimeOff({ id: teacherId, timeOffId: off.id }, body),
 });
 
-export const entryOf = (off: TimeOff | undefined, teacherId: string, tz: string): DialogEntry =>
-  off ? oldEntry(off, teacherId, tz) : newEntry(teacherId, tz);
+export const entryOf = (
+  off: TimeOff | undefined,
+  teacherId: string,
+  zones: DayZones,
+): DialogEntry => (off ? oldEntry(off, teacherId, zones) : newEntry(teacherId, zones));

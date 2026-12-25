@@ -1,13 +1,13 @@
 import { Link } from '@tanstack/react-router';
-import { Button, StickyBar, t } from '@ab/web-kit';
-import { familyExample, problemLines, readyText } from './save-bar.helpers';
+import { Button, cn, StickyBar, t } from '@ab/web-kit';
+import { COVERS_THE_END, familyExample, problemLines, readyText } from './save-bar.helpers';
 import type { SaveBarProps } from './SaveBar.types';
 
 export function SaveBar(props: SaveBarProps) {
   const W = t.hr.standIn.web;
   const example = familyExample(props.ready);
   return (
-    <StickyBar className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <StickyBar className={cn('flex flex-wrap items-center gap-x-4 gap-y-2', COVERS_THE_END)}>
       <div className="grid min-w-0 flex-1 basis-72 gap-0.5 text-sm">
         {problemLines(props.summary).map((line) => (
           <p key={line} className="font-semibold text-danger">

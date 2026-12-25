@@ -21,6 +21,17 @@ export const OFF = {
   teacher_id: TEACHER,
 };
 
+/** An entry with hours: 24 January, 9:00 to 13:00 in Cairo and 10:00 to 14:00 in Riyadh. */
+export const HOURS = {
+  starts_at: '2027-01-24T07:00:00.000Z',
+  ends_at: '2027-01-24T11:00:00.000Z',
+};
+/** 17 to 19 January as an office in Riyadh saved them for a teacher in Cairo. */
+export const RIYADH_DAYS = {
+  starts_at: '2027-01-16T21:00:00.000Z',
+  ends_at: '2027-01-19T21:00:00.000Z',
+};
+
 /** `n` booked lessons, one an hour from Sunday 17 January 14:00 UTC, each with its own student. */
 export const touched = (n: number, more: Partial<TouchedLessons> = {}): TouchedLessons => ({
   server_now: NOW,

@@ -1,5 +1,5 @@
 import { timeOffFixture } from '@ab/shared/testing';
-import { locale, t } from '@ab/web-kit';
+import { locale } from '@ab/web-kit';
 import { describe, expect, it } from 'vitest';
 import {
   editedTimeOffBody,
@@ -35,7 +35,7 @@ describe('days off in the zone of the teacher (docs/81 §5)', () => {
 
 describe('editing days off', () => {
   const edit = (patch: { from?: string; to?: string; reason?: string }, off = OFF) =>
-    editedTimeOffBody(off, { ...timeOffDraftOf(off, CAIRO), ...patch }, CAIRO);
+    editedTimeOffBody(off, { ...timeOffDraftOf(off, CAIRO), ...patch }, { tz: CAIRO });
 
   it('a shorter leave ends the day after its new last day', () => {
     expect(edit({ to: '2027-01-18' })).toEqual({
@@ -52,7 +52,7 @@ describe('editing days off', () => {
     const riyadh = 'Asia/Riyadh';
     const shown = timeOffDraftOf(OFF, riyadh);
     expect(shown).toMatchObject({ from: '2027-01-17', to: '2027-01-20' });
-    expect(editedTimeOffBody(OFF, { ...shown, from: '2027-01-18' }, riyadh)).toEqual({
+    expect(editedTimeOffBody(OFF, { ...shown, from: '2027-01-18' }, { tz: riyadh })).toEqual({
       ok: true,
       body: {
         starts_at: '2027-01-17T21:00:00.000Z',
@@ -72,7 +72,7 @@ describe('editing days off', () => {
   });
 
   it('refuses a last day before the first, and an empty day', () => {
-    expect(edit({ to: '2027-01-10' })).toEqual({ ok: false, error: t.common.endBeforeStart });
-    expect(edit({ from: '' })).toEqual({ ok: false, error: t.common.required });
+    expect(edit({ to: '2027-01-10' })).toEqual({ ok: false, problem: 'order' });
+    expect(edit({ from: '' })).toEqual({ ok: false, problem: 'missing' });
   });
 });

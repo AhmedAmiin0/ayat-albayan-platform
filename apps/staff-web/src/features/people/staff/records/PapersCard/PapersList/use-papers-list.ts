@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useLostFocus } from '@/features/people/staff/focus';
+import { useLostFocus } from '@ab/web-kit';
 import { offeredKinds } from '@/features/people/staff/records/PapersCard/PaperDialog';
 import type { PaperTask } from '@/features/people/staff/records/PapersCard/papers-card.types';
 import { missingKinds, waitingFirst } from './papers-list.helpers';

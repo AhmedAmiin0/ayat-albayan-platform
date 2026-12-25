@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 function renderForm(moved: LessonView, more: Partial<RescheduleFormProps> = {}) {
-  render(
+  return render(
     <QueryClientProvider client={new QueryClient()}>
       <RescheduleForm lesson={moved} onBack={vi.fn()} onDone={vi.fn()} {...more} />
     </QueryClientProvider>,
@@ -69,6 +69,17 @@ describe('a move from the page of a leave (docs/81 §5.3)', () => {
     await pickFree();
     fireEvent.click(submit());
     expect(await sent()).toEqual({ scope: 'one', startsAt: FREE });
+  });
+
+  it('its way out says where it goes: back, and to the lesson only from the schedule', () => {
+    const back = (name: string) => screen.queryByRole('button', { name });
+    const fromLeave = { timeOffId: LEAVE, onRefused: vi.fn() };
+    const { unmount } = renderForm(L, { fromLeave, backLabel: t.common.back });
+    expect(back(t.common.back)).toBeTruthy();
+    expect(back(t.lessons.back)).toBeNull();
+    unmount();
+    renderForm(L);
+    expect(back(t.lessons.back)).toBeTruthy();
   });
 
   it('a refusal is told to that page', async () => {

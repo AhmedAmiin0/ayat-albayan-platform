@@ -43,7 +43,7 @@ export function RescheduleForm(props: RescheduleFormProps) {
           busy={move.busy}
           onChangeSlot={move.changeSlot}
           onOverride={move.override}
-          onBack={props.onBack}
+          back={props}
           submit={
             <form.FormSubmit
               form={formId}

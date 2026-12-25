@@ -3,6 +3,7 @@ import { mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { HOURS, RIYADH_DAYS } from '@/features/people/teachers/time-off/testing/leave.fixtures';
 import { LeaveListPage } from '@/features/teaching/schedule/stand-in';
 import { LEAVE, leaveList } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { refusal, renderLeave } from '@/test/leave-harness';
@@ -18,6 +19,7 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 }));
 
 const W = t.hr.standIn.web;
+const ZONE = t.schedule.zoneNote.replace('{city}', t.tz['Asia/Riyadh']);
 
 beforeEach(() => {
   mockApi.reset();
@@ -32,6 +34,21 @@ describe('the leaves whose lessons need a stand-in (docs/81 §5.2)', () => {
     expect(link.textContent).toMatch(/17.*19 يناير · 3 أيام/);
     expect(link.textContent).toContain(counted(W.toDecideCount, 4));
     expect(link.textContent).toMatch(/الأحد 17 يناير/);
+  });
+
+  it.each([
+    ['with hours reads in the zone the page names, uncounted', HOURS, /10:00 ص – .*2:00 م (?!·)/],
+    [
+      'of days typed in an office elsewhere reads as those days',
+      RIYADH_DAYS,
+      /17.*19 يناير · 3 أيام/,
+    ],
+  ])('a leave %s', async (_, span, text) => {
+    mockApi.answer('GET', '/lessons/in-leave', leaveList(1, span));
+    renderLeave(<LeaveListPage />);
+    const link = await screen.findByRole('link', { name: /محمود علي/ });
+    expect(link.textContent).toMatch(text);
+    expect(screen.getByText(ZONE)).toBeTruthy();
   });
 
   it('nothing waits: says so, and how the list fills', async () => {

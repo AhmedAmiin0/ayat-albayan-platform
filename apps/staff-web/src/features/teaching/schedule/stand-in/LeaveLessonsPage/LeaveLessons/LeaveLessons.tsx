@@ -15,7 +15,7 @@ export function LeaveLessons(props: LeaveLessonsProps) {
   const { sheet, sheets, ...v } = useLeaveLessons(props);
   return (
     <>
-      <SaveReport summary={v.summary} />
+      <SaveReport {...v.report} />
       {v.missing ? (
         <LeaveGone />
       ) : (

@@ -43,6 +43,7 @@ export function TimeOffList(props: TimeOffListProps) {
         )}
       </QueryState>
       <p className="mt-2 text-xs text-ink-3">{v.hint}</p>
+      {v.hoursNote && <p className="mt-1 text-xs text-ink-3">{v.hoursNote}</p>}
       {v.form && <TimeOffDialog {...props} {...v.form} onClose={v.closeForm} />}
       {v.pending && <TimeOffDelete {...props} pending={v.pending} onClose={v.cancel} />}
     </section>

@@ -74,6 +74,36 @@ describe('shortening days off', () => {
   });
 });
 
+describe('days that cannot be saved', () => {
+  const problem = () => screen.getByRole('alert').textContent;
+
+  it('a missing day asks for the days, not for «this field» under the reason', () => {
+    open();
+    type(A.startsAt, '2027-01-17');
+    press(A.timeOffAdd);
+    expect(problem()).toBe('اختر أول يوم وآخر يوم في الإجازة.');
+    expect(mockApi.requests()).toEqual([]);
+  });
+
+  it('a last day before the first speaks of days, never of a time', () => {
+    open();
+    type(A.startsAt, '2027-01-19');
+    type(A.endsAt, '2027-01-17');
+    press(A.timeOffAdd);
+    expect(problem()).toBe('آخر يوم يسبق أول يوم.');
+  });
+
+  it('says what it always said while the part is off', () => {
+    open({ on: false });
+    press(A.timeOffAdd);
+    expect(problem()).toBe(t.common.required);
+    type(A.startsAt, '2027-01-19');
+    type(A.endsAt, '2027-01-17');
+    press(A.timeOffAdd);
+    expect(problem()).toBe(t.common.endBeforeStart);
+  });
+});
+
 describe('with the part off the form is today’s form', () => {
   it('asks for nothing, says the days are in the zone of this device, and closes on save', async () => {
     open({ on: false });
