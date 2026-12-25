@@ -5670,6 +5670,8 @@
     "answeredAt": "Answered {when}",
     "pending": "Waiting for a reply",
     "empty": "No feedback yet",
+    "noMatch": "No matching results",
+    "noMatchByDigits": "No matching results. Notes cannot be searched by digits.",
     "student": "Student",
     "teacherCol": "Teacher",
     "allTeachers": "All teachers",

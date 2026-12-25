@@ -4,7 +4,7 @@ import type {
   TeacherFeedbackSummary,
   TeacherFeedbackView,
 } from '@ab/shared';
-import type { Page } from '@ab/core';
+import { hasDigit, type Page } from '@ab/core';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
@@ -24,7 +24,7 @@ const NOTHING: FeedbackPage = { rows: [], total: 0 };
  * A teacher reads a note without the numbers typed into it (docs/71 Part 2), but the database
  * matches it as written: hit or no hit would tell her a number digit by digit.
  */
-const asksDigits = ({ note }: FeedbackQuery): boolean => /\p{Nd}/u.test(note ?? '');
+const asksDigits = ({ note }: FeedbackQuery): boolean => hasDigit(note ?? '');
 
 /** The admin sees everything, a teacher only their own rows (rule 9). */
 @Injectable()

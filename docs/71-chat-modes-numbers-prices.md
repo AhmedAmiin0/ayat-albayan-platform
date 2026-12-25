@@ -77,7 +77,7 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     `•••` over a text with a number is refused (400 `number_hidden`), as the family would read the
     dots;
   - what is hidden is not searchable either: both message searches read a teacher's rows after the
-    mask, and a chat or review filter with a digit in it finds nothing;
+    mask, and a chat or review filter with a digit in it finds nothing (the reviews list says so);
   - the staff inbox never names the colleague who holds a chat: `assignee` is she or null, `held`
     says that a colleague has it, `viewers` is empty, and a note of hers may mention the office
     only. An admin's preview as teacher reads the same;

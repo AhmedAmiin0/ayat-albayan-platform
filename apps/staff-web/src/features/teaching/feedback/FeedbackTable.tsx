@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { DataTable, type DataTableFilters, type DataTableSort, type FilterOption } from '@/components/data-table/DataTable';
-import { t } from '@ab/web-kit';
 import { feedbackColumns } from './feedback-columns';
+import { emptyReviews } from './format';
 import type { FeedbackListRow } from '@ab/shared';
 
 export interface FeedbackTableProps {
@@ -26,7 +26,7 @@ export function FeedbackTable({ rows, showTeacher, teachers, sort, filters }: Fe
       columns={columns}
       data={rows}
       getRowId={(r) => r.id}
-      emptyText={t.feedback.empty}
+      emptyText={emptyReviews(filters.values, showTeacher)}
       sort={sort}
       filters={filters}
     />
