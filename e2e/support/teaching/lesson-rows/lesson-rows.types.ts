@@ -21,6 +21,8 @@ export interface ChildRow {
 export interface RuleRow {
   teacher: string;
   package?: string | null;
+  /** A lesson start: the rule is for its weekday and clock time alone, else daily at 17:00. */
+  weeklyAt?: string;
 }
 
 export interface LessonRow {

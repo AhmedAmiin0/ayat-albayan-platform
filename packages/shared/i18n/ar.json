@@ -11088,7 +11088,9 @@
   "backgroundJobs": {
     "staleTitle": "مهمة خلفية متوقفة",
     "staleReason": "لم تنجح المهمة الخلفية «{name}» منذ {minutes} دقيقة، وهي تعمل عادةً كل {every} دقيقة. آخر خطأ: {error}. راجع سجلات حاوية العامل (ayat-worker).",
-    "noError": "لا يوجد"
+    "noError": "لا يوجد",
+    "givenUpTitle": "عمل في الخلفية لم يكتمل",
+    "givenUpReason": "تعذّر إكمال عمل في الخلفية بعد عدة محاولات، ولن يُعاد تلقائيًا. النوع: {kind}. أبلغ المسؤول التقني ليراجعه."
   },
   "maintenance": {
     "planned": {

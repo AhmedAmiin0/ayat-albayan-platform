@@ -40,6 +40,7 @@ export * from './components/channel/api';
 export * from './components/lesson-call';
 export * from './components/channel/presence/PresenceStatus/PresenceStatus';
 export * from './components/channel/presence/presence-pick';
+export * from './components/channel/presence/use-presence-self';
 export * from './components/channel/presence/use-presence-watch';
 export * from './components/legal';
 export * from './components/shell/BrandLockup';

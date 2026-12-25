@@ -83,14 +83,6 @@
       "count": 1
     }
   },
-  "src/common/auth/verify-token.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/dot-notation": {
-      "count": 5
-    }
-  },
   "src/common/configuration/config-store/boundaries/config-seeder.test.ts": {
     "typescript/dot-notation": {
       "count": 3
@@ -262,11 +254,6 @@
   },
   "src/common/configuration/integrations/wacrm-driver.migration.test.ts": {
     "typescript/prefer-includes": {
-      "count": 1
-    }
-  },
-  "src/common/db/db.module.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -834,7 +821,7 @@
   },
   "src/config/env/env.ts": {
     "stylistic/max-len": {
-      "count": 10
+      "count": 9
     }
   },
   "src/config/env/whatsapp/env.crm.test.ts": {
@@ -898,7 +885,7 @@
   },
   "src/config/role/worker-kick.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/main.ts": {
@@ -5546,15 +5533,6 @@
     }
   },
   "src/modules/reporting/report-pdf/report-pdf.job.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    },
     "ab/module-boundaries": {
       "count": 1
     }
