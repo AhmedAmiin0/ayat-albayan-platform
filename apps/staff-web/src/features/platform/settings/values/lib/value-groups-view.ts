@@ -87,6 +87,7 @@ export const OWNER_PAGE: Record<
   google: { to: '/admin/settings/google', label: t.settingsValues.editFrom.google },
   crm: CRM_PAGE,
   crm_connections: CRM_PAGE,
+  crm_answers: CRM_PAGE,
 };
 
 export function groupOfKey(key: SettingKey): ValuesGroupId | undefined {

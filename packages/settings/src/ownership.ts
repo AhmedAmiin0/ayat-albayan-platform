@@ -9,6 +9,7 @@ export const SETTING_OWNERS = [
   'notifications',
   'teacher_chat',
   'crm_sections',
+  'crm_answers',
 ] as const;
 export const settingOwnerSchema = z.enum(SETTING_OWNERS);
 export type SettingOwner = z.infer<typeof settingOwnerSchema>;
@@ -20,7 +21,7 @@ export type SettingOwner = z.infer<typeof settingOwnerSchema>;
  * the 8 notification keys (RULE_SETTING_KEYS, docs/23 phase 4) → PATCH /admin/notifications/:key;
  * the teacher chat mode, number and the two chat switches → PUT /admin/teacher-chat
  * (docs/71 Part 2); the ten CRM section switches → PUT /admin/crm/sections/:section
- * (docs/77 §5).
+ * (docs/77 §5); the answers values → PUT /crm/answers/settings (docs/77 §8).
  */
 export const OWNED_SETTING_KEYS = {
   messaging_enabled: 'messages_gate',
@@ -54,6 +55,13 @@ export const OWNED_SETTING_KEYS = {
   crm_instagram_enabled: 'crm_sections',
   crm_messenger_enabled: 'crm_sections',
   crm_api_enabled: 'crm_sections',
+  crm_answers_mode: 'crm_answers',
+  crm_answers_max_per_chat: 'crm_answers',
+  crm_answers_when: 'crm_answers',
+  crm_answers_families: 'crm_answers',
+  crm_answers_provider: 'crm_answers',
+  crm_answers_tone: 'crm_answers',
+  crm_answers_model: 'crm_answers',
 } as const satisfies Record<string, SettingOwner>;
 
 export type OwnedSettingKey = keyof typeof OWNED_SETTING_KEYS;

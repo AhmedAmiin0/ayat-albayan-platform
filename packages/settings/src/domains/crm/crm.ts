@@ -1,4 +1,5 @@
 import type { SettingDef } from '../../defs';
+import { CRM_ANSWER_SETTINGS } from './crm-answers';
 
 /**
  * docs/77 §5: one switch per CRM section, off until its phase lands and the owner turns it on.
@@ -24,4 +25,5 @@ export const CRM_SETTINGS = {
   crm_instagram_enabled: section('instagram'),
   crm_messenger_enabled: section('messenger'),
   crm_api_enabled: section('api'),
+  ...CRM_ANSWER_SETTINGS,
 } as const satisfies Record<string, SettingDef>;

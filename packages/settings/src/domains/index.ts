@@ -2,6 +2,15 @@
 // them into SETTINGS_REGISTRY, the one public view of every entry.
 export { academyWhatsappUrl } from './academy';
 export {
+  CRM_ANSWER_MODES,
+  CRM_ANSWER_PROVIDERS,
+  CRM_ANSWER_SETTING_KEYS,
+  CRM_ANSWER_TONE_MAX,
+  CRM_ANSWER_MODEL_MAX,
+  CRM_ANSWER_WHEN,
+  crmAnswerModeSchema,
+  crmAnswerProviderSchema,
+  crmAnswerWhenSchema,
   CRM_SECTION_KEY,
   CRM_SECTIONS,
   CRM_SETTING_KEYS,

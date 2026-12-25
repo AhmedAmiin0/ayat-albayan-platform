@@ -88,7 +88,7 @@ const schema = z.object({
   /** HMAC key of feedback links (>= 32 chars); unset means 503 and every public link is refused. */
   FEEDBACK_TOKEN_SECRET: z.preprocess(blankIsUnset, z.string().min(32).optional()),
   ...LOGIN_CODE_SHAPE, ...LIVEKIT_SHAPE, ...THREAD_REF_SHAPE,
-  GIPHY_API_KEY: optionalSecret,
+  GIPHY_API_KEY: optionalSecret, ANSWERS_API_KEY: optionalSecret,
   ...STRIPE_SHAPE,
   ...STORAGE_SHAPE, ...SENDER_SHAPE, ...RECORDING_SHAPE, ...EVENTS_SHAPE,
   /**

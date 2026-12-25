@@ -1,4 +1,5 @@
 import type { SettingKey } from '../registry';
+import { CRM_ANSWER_SETTING_KEYS } from '../domains/crm';
 import { ATTEND_KEYS, SCHEDULE_KEYS } from '../domains/teaching/schedule-keys';
 import { TEACHER_CHAT_KEYS } from '../domains/teaching/teacher-chat';
 import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teaching/teacher-pages';
@@ -63,6 +64,7 @@ export const OWNED_VALUE_GROUPS = {
   crm: ['crm_inbox_enabled', 'crm_contacts_enabled', 'crm_pipeline_enabled', 'crm_broadcasts_enabled',
     'crm_automations_enabled', 'crm_ai_enabled', 'crm_dashboard_enabled'],
   crm_connections: ['crm_instagram_enabled', 'crm_messenger_enabled', 'crm_api_enabled'],
+  crm_answers: CRM_ANSWER_SETTING_KEYS,
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type OwnedValueGroupId = keyof typeof OWNED_VALUE_GROUPS | 'google';
 

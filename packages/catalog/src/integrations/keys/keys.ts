@@ -5,7 +5,7 @@ import { STORAGE_DRIVERS, STORAGE_PLAIN_KEYS } from '../storage';
 import { z } from 'zod';
 
 /** The form's groups, in page order. */
-export const INTEGRATION_GROUPS = ['wa_notifications', 'wa_chat', 'kapso', 'wacrm', 'evolution', 'wa_safety', 'calls', 'livekit', 'expo', 'web_push', 'fx', 'google', 'giphy', 'storage', 'stripe'] as const;
+export const INTEGRATION_GROUPS = ['wa_notifications', 'wa_chat', 'kapso', 'wacrm', 'evolution', 'wa_safety', 'calls', 'livekit', 'expo', 'web_push', 'fx', 'google', 'answers', 'giphy', 'storage', 'stripe'] as const;
 export type IntegrationGroup = (typeof INTEGRATION_GROUPS)[number];
 
 export const INTEGRATION_PLAIN_KEYS = [
@@ -61,6 +61,7 @@ export const INTEGRATION_SECRET_KEYS = [
   'STRIPE_API_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'MINIO_SECRET_KEY',
+  'ANSWERS_API_KEY',
 ] as const;
 
 export type IntegrationPlainKey = (typeof INTEGRATION_PLAIN_KEYS)[number];

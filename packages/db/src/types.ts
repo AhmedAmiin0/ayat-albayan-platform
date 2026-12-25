@@ -1519,6 +1519,133 @@ export type Database = {
           },
         ];
       };
+      crm_ai_answers: {
+        Row: {
+          asked_by: string | null;
+          conversation_id: string | null;
+          created_at: string;
+          for_message_id: string | null;
+          id: string;
+          mode: string;
+          reason: string | null;
+          request_id: string;
+          sources: string[];
+          state: string;
+          text: string | null;
+          tokens_in: number;
+          tokens_out: number;
+        };
+        Insert: {
+          asked_by?: string | null;
+          conversation_id?: string | null;
+          created_at?: string;
+          for_message_id?: string | null;
+          id?: string;
+          mode: string;
+          reason?: string | null;
+          request_id: string;
+          sources?: string[];
+          state: string;
+          text?: string | null;
+          tokens_in?: number;
+          tokens_out?: number;
+        };
+        Update: {
+          asked_by?: string | null;
+          conversation_id?: string | null;
+          created_at?: string;
+          for_message_id?: string | null;
+          id?: string;
+          mode?: string;
+          reason?: string | null;
+          request_id?: string;
+          sources?: string[];
+          state?: string;
+          text?: string | null;
+          tokens_in?: number;
+          tokens_out?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crm_ai_answers_asked_by_fkey';
+            columns: ['asked_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_ai_answers_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_ai_answers_for_message_id_fkey';
+            columns: ['for_message_id'];
+            isOneToOne: false;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      crm_ai_knowledge: {
+        Row: {
+          active: boolean;
+          body: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          position: number;
+          search: unknown;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        Insert: {
+          active?: boolean;
+          body: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          position?: number;
+          search?: never;
+          title: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          active?: boolean;
+          body?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          position?: number;
+          search?: never;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'crm_ai_knowledge_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'crm_ai_knowledge_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       crm_inbound_queue: {
         Row: {
           attempts: number;
@@ -7286,6 +7413,24 @@ export type Database = {
       course_stop_plan: { Args: { p_at: string; p_subscription: string }; Returns: Json };
       create_booking: { Args: { p_actor: string; p_booking: Json }; Returns: Json };
       create_instant_lesson: { Args: { p_actor: string; p_booking: Json }; Returns: Json };
+      crm_ai_knowledge_find: {
+        Args: { p_question: string; p_limit: number };
+        Returns: { id: string; title: string; body: string }[];
+      };
+      crm_answers_chat_kind: { Args: { p_conversation: string }; Returns: string };
+      crm_ai_answers_purge: { Args: Record<PropertyKey, never>; Returns: number };
+      crm_ai_answers_use: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          changed: number;
+          drafts: number;
+          handed_over: number;
+          refused: number;
+          sent: number;
+          tokens_in: number;
+          tokens_out: number;
+        }[];
+      };
       crm_conversation_parity: {
         Args: Record<PropertyKey, never>;
         Returns: {

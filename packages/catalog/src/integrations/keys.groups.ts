@@ -55,6 +55,8 @@ export const GROUP_OF: Record<IntegrationKey, IntegrationGroup> = {
   GOOGLE_CLIENT_SECRET: 'google',
   // The chat's GIF panel; unset = the panel asks an admin for the key.
   GIPHY_API_KEY: 'giphy',
+  // Suggested answers in the inbox (docs/77 §8); unset = the draft route answers 409.
+  ANSWERS_API_KEY: 'answers',
   // Object storage (docs/45): which one keeps new files, and the MinIO server.
   STORAGE_DRIVER: 'storage',
   MINIO_ENDPOINT: 'storage',

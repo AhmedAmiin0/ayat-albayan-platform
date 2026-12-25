@@ -7509,6 +7509,7 @@
       "fx": "Exchange rates",
       "google": "Google (Calendar, Drive and Sheets)",
       "giphy": "Chat GIFs (GIPHY)",
+      "answers": "Suggested answers",
       "storage": "File storage (MinIO)",
       "stripe": "Online payments (Stripe)",
       "evolution": "Evolution API (self-hosted WhatsApp server)"
@@ -7754,6 +7755,10 @@
       "STRIPE_MAX_DISCOUNT_PCT": {
         "label": "Maximum discount on payment links (%)",
         "hint": "The lowest amount allowed is the calculator price minus this percentage. Leave empty for no limit."
+      },
+      "ANSWERS_API_KEY": {
+        "label": "Suggested answers provider key (Claude)",
+        "hint": "The server writes reply suggestions with it. Secret: kept in the vault, never shown once saved."
       },
       "GIPHY_API_KEY": {
         "label": "GIPHY API key",
@@ -9360,6 +9365,7 @@
       "teacher_chat": "Teacher chats (view only)",
       "crm": "Communication sections (view only)",
       "crm_connections": "Channels and integrations (view only)",
+      "crm_answers": "Suggested answers (view only)",
       "teachers": "Teacher pages",
       "family": "Family app",
       "system": "System",
@@ -12427,5 +12433,43 @@
     "reopened": "The lesson was reopened. You can enter now.",
     "rejoin": "Enter the lesson",
     "failed": "Could not reopen the lesson. Try again."
+  },
+  "crmAnswers": {
+    "settings": {
+      "mode": "Suggested answers mode",
+      "maxPerChat": "Most automatic replies in one chat",
+      "when": "When automatic replies run",
+      "families": "Suggest answers in family chats too",
+      "provider": "Answers provider",
+      "tone": "Reply style",
+      "model": "Model (leave empty for the recommended one)"
+    },
+    "errors": {
+      "answers_mode_off": "Suggested answers are off. Turn them on in their settings first.",
+      "answers_auto_not_ready": "Automatic replies are not available yet. Choose «Suggest answers».",
+      "answers_not_for_this_chat": "Answers are not suggested in this chat: it is not a new client's chat.",
+      "answers_draft_running": "A suggestion for this chat is being written. Wait until it is done.",
+      "answers_key_missing": "The answers provider key is not saved yet. Add it in «Integrations».",
+      "answers_key_bad": "The provider refused the saved key. Check it in «Integrations».",
+      "answers_provider_busy": "The provider is busy. Try again in a minute.",
+      "answers_provider_timeout": "The provider took too long. Try again.",
+      "answers_provider_unreachable": "The provider could not be reached. Try later.",
+      "answers_bad_answer": "The provider sent an answer that is not valid, so it is not shown. Try again.",
+      "answers_request_reused": "This request number belongs to another request.",
+      "answers_not_yours": "Only the person who asked can change this suggestion's state.",
+      "answer_not_found": "This suggestion was not found.",
+      "knowledge_not_found": "This text was not found.",
+      "knowledge_version_conflict": "Someone else changed this text a moment ago. Reload it, then save."
+    },
+    "handOver": {
+      "asks_for_person": "The client asks for a person: better reply yourself.",
+      "payment": "The client asks about paying: better reply yourself.",
+      "cancel": "The client wants to cancel or get a refund: better reply yourself.",
+      "complaint": "The message is a complaint: better reply yourself.",
+      "child_welfare": "The message is about a child's health or conduct: better reply yourself.",
+      "no_knowledge": "Nothing in the academy's texts answers this question.",
+      "provider_declined": "The provider declined to write a reply to this message.",
+      "unchecked_claim": "The suggestion named an amount or a promise that is not in the academy's texts, so it is not shown."
+    }
   }
 }

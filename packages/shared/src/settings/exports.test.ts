@@ -79,6 +79,8 @@ const DEFAULTS_LITERAL = Object.freeze({
   family_login_enabled: false, login_code_ttl_minutes: 10, login_code_max_attempts: 5,
   presence_enabled: true, maintenance_mode: false, app_min_build_staff: 0, app_min_build_family: 0,
   ...Object.fromEntries(root.CRM_SETTING_KEYS.map((k) => [k, false])),
+  crm_answers_mode: 'off', crm_answers_max_per_chat: 3, crm_answers_when: 'outside_hours',
+  crm_answers_families: false, crm_answers_provider: 'claude', crm_answers_tone: '', crm_answers_model: '',
   teacher_chats_enabled: false, teacher_earnings_enabled: false, teacher_statements_enabled: false,
   teacher_student_messages_enabled: false, teacher_feedback_enabled: false,
   family_chat_enabled: false, family_payment_instructions: '', family_meetings_in_app: false,
@@ -92,9 +94,9 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expect(surface[name]).toBeDefined();
   });
 
-  it('SETTING_DEFAULTS holds the 100 keys with today\'s values', () => {
-    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(100);
-    expect(root.SETTING_KEYS).toHaveLength(100);
+  it('SETTING_DEFAULTS holds the 107 keys with today\'s values', () => {
+    expect(Object.keys(DEFAULTS_LITERAL)).toHaveLength(107);
+    expect(root.SETTING_KEYS).toHaveLength(107);
     expect(root.SETTING_DEFAULTS).toEqual(DEFAULTS_LITERAL);
   });
 
