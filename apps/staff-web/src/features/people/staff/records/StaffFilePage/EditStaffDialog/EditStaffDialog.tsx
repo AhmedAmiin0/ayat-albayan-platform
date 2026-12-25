@@ -4,6 +4,7 @@ import { DepartmentField } from '@/features/people/staff/records/DepartmentField
 import { WhoField } from '@/features/people/staff/records/WhoField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import { StaffPicker } from '@/features/people/staff/StaffPicker';
+import { AccountNote } from './AccountNote';
 import type { EditStaffDialogProps } from './EditStaffDialog.types';
 import { useEditStaffDialog } from './use-edit-staff-dialog';
 
@@ -24,7 +25,7 @@ export function EditStaffDialog(props: EditStaffDialogProps) {
           )}
         </form.AppField>
       )}
-      {v.isNamed && <p className="text-sm text-ink-2">{t.hr.file.edit.linked}</p>}
+      <AccountNote {...v.note} />
       {!v.isNamed && (
         <>
           <form.AppField name="own_name">{(f) => <f.TextField {...v.name} />}</form.AppField>

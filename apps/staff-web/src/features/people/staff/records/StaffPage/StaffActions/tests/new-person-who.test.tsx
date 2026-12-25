@@ -82,6 +82,20 @@ describe('the accounts of a new person', () => {
     expect(two?.textContent).toMatch(/\u2066… 5678\u2069$/);
   });
 
+  it('a number typed before an account without one is chosen is said to be lost', async () => {
+    const [first] = CANDIDATES;
+    const dialog = await openForm(first ? [{ ...first, phone_tail: null }] : []);
+    await dialog.findByRole('option', { name: new RegExp(first?.name ?? '') });
+    const change = (label: string, value: string) =>
+      fireEvent.change(dialog.getByLabelText(new RegExp(`^${label}`)), { target: { value } });
+    change(N.who, first?.teacher_id ?? '');
+    expect(dialog.queryByText(t.hr.file.edit.numberLost)).toBeNull();
+    change(N.who, '');
+    change(N.phone, '+966500000105');
+    change(N.who, first?.teacher_id ?? '');
+    expect(dialog.getByText(t.hr.file.edit.numberLost)).toBeTruthy();
+  });
+
   it('one that a colleague adds while it is chosen is said at once, at the field', async () => {
     const [first, ...others] = CANDIDATES;
     const dialog = await openForm(CANDIDATES);

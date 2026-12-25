@@ -12866,6 +12866,9 @@
         "title": "Edit the file of {name}",
         "noAccount": "No account",
         "linked": "The name and the WhatsApp number come from this person’s account and are edited there.",
+        "tie": "Whoever signs in with this account will see this file and its papers. After you save, this choice cannot be changed here.",
+        "numberLost": "This person’s account has no number, so the WhatsApp number in this file will not be kept. Add it to the account first.",
+        "needsRight": "Linking this file to an account needs the “{right}” permission.",
         "managerHint": "With nobody chosen, the leader of the department is the direct leader.",
         "managerHintNamed": "With nobody chosen, the direct leader is the leader of the department: {name}."
       },

@@ -1,4 +1,4 @@
-import { PhoneNumberField } from '@ab/web-kit';
+import { PhoneNumberField, t, WarnLine } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
 import { SameNameFile } from '@/features/people/staff/records/SameNameFile';
@@ -10,7 +10,7 @@ import { useNewPersonDialog } from './use-new-person-dialog';
 
 /** The least a file needs; the rest is written in the file itself, which opens next. */
 export function NewPersonDialog(props: NewPersonDialogProps) {
-  const { words, form, entry, account, isAsked, who } = useNewPersonDialog(props);
+  const { words, form, entry, account, isAsked, who, losesNumber } = useNewPersonDialog(props);
   return (
     <StaffFormDialog
       form={form}
@@ -40,6 +40,7 @@ export function NewPersonDialog(props: NewPersonDialogProps) {
           <PhoneNumberField entry={entry} label={words.phone} hint={words.phoneHint} />
         </>
       )}
+      {losesNumber && <WarnLine message={t.hr.file.edit.numberLost} />}
       <form.AppField name="job_title">
         {(f) => <f.TextField label={words.jobTitle} maxLength={80} />}
       </form.AppField>

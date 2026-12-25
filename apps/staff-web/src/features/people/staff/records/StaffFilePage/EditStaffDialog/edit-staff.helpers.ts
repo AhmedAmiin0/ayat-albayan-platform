@@ -52,6 +52,10 @@ export function leaderHint(personId: string, department: StaffDepartment | undef
   return counts ? E.managerHintNamed.replace('{name}', leader.name) : E.managerHint;
 }
 
+/** Named as the roles page names the right. */
+export const needsRightText = (): string =>
+  E.needsRight.replace('{right}', t.permissions.items['staff.papers']);
+
 const LIVES_ABROAD: Readonly<Record<Residence, boolean | null>> = {
   unset: null,
   inside: false,

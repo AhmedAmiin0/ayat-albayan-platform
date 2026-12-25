@@ -3,6 +3,7 @@ import { staffRoutes } from '@ab/shared';
 import { useSelector } from '@tanstack/react-form';
 import { t, useAppForm, usePhoneEntry } from '@ab/web-kit';
 import { staffWrites, useHrWrite } from '@/features/people/staff/api';
+import { losesNumber } from '@/features/people/staff/records/candidates';
 import { useAccountChoice } from '@/features/people/staff/records/use-account-choice';
 import { WHO_CODES, WHO_GONE } from '@/features/people/staff/records/WhoField';
 import { bodyOf, START } from './new-person-dialog.helpers';
@@ -44,5 +45,7 @@ export function useNewPersonDialog({ onClose, onOpen }: NewPersonDialogProps) {
     account,
     isAsked: wasAnswered || !accounts.isEmpty,
     who: { accounts, nobody: N.whoOwn },
+    /** The number typed before the account was chosen. */
+    losesNumber: losesNumber(account, entry.check.e164),
   };
 }

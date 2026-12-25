@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import { t } from '@ab/web-kit';
 import { departments, HR_ERROR_TEXT } from '@/features/people/staff/api';
+import { losesNumber } from '@/features/people/staff/records/candidates';
 import { RESIDENCE_OPTIONS, WORK_OPTIONS } from '@/features/people/staff/records/person-fields';
-import { changedText, leaderHint } from './edit-staff.helpers';
+import { changedText, leaderHint, needsRightText } from './edit-staff.helpers';
 import type { EditStaffDialogProps } from './EditStaffDialog.types';
 import { useEditForm } from './use-edit-form';
 
@@ -12,16 +13,23 @@ const E = t.hr.file.edit;
 const N = t.hr.newPerson;
 
 export function useEditStaffDialog(props: EditStaffDialogProps) {
-  const { theirs, linked, accounts, ...edit } = useEditForm(props);
+  const { theirs, linked, accounts, ownPhone, ...edit } = useEditForm(props);
   const groups = useQuery(departments);
   const { person } = props;
   const departmentId = useSelector(edit.form.store, (s) => s.values.department_id);
   const account = useSelector(edit.form.store, (s) => accounts.accountOf(s.values.who));
   const department = groups.data?.items.find(({ id }) => id === departmentId);
+  /** The account the file has, or the one just chosen, brings the name and the number. */
+  const isNamed = linked || account !== undefined;
   return {
     ...edit,
-    /** The account the file has, or the one just chosen, brings the name and the number. */
-    isNamed: linked || account !== undefined,
+    isNamed,
+    note: {
+      isNamed,
+      isTie: account !== undefined,
+      losesNumber: losesNumber(account, ownPhone),
+      needsRight: linked || edit.canTie ? null : needsRightText(),
+    },
     who: { accounts, nobody: E.noAccount },
     title: E.title.replace('{name}', person.name),
     messages: { changed: changedText(theirs) },

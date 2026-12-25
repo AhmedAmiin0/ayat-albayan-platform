@@ -62,5 +62,7 @@ export function useEditForm({ person, onClose }: EditStaffDialogProps) {
       send: (body) => send(body).catch(goOn),
     }),
   );
-  return { form, entry, linked, theirs, accounts, canTie };
+  /** The number the file holds itself, or the one typed for it. */
+  const ownPhone = known.phone_e164 ?? entry.check.e164;
+  return { form, entry, linked, theirs, accounts, canTie, ownPhone };
 }

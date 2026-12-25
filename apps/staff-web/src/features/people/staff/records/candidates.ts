@@ -78,3 +78,7 @@ export const whoOptions = (people: readonly StaffCandidate[], nobody: string) =>
     label: withMark(`${choice.person.name} (${roleText(choice.person)})`, choice),
   })),
 ];
+
+/** Tied to an account that has no number, a file keeps none. */
+export const losesNumber = (account: StaffCandidate | undefined, phone: string | null): boolean =>
+  phone !== null && account?.phone_tail === null;
