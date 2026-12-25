@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { money, t } from '@ab/mobile-kit';
 import { TreeBaseProvider } from '@/core/nav/tree-base';
 import { KID, salesPayment } from '@/sales-subscribe/testing/fixtures';
 import { TransferDone } from '@/sales-subscribe/components/TransferDone/TransferDone';
@@ -34,4 +34,12 @@ test('the admin tree (double role) links without a prefix', async () => {
   expect(screen.getByText(t.salesMoney.transferSaved)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.booking.bookCourseDays }));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/inbox/sales-course', params: { studentId: KID } });
+});
+
+test('the payment of an earlier press: her last amount is not called saved', async () => {
+  const earlier = t.payments.bookedEarlier.replace('{amount}', money(180, 'SAR'));
+  await render(<TransferDone payment={salesPayment()} onDone={jest.fn()} />);
+  expect(screen.queryByText(earlier)).toBeNull();
+  await screen.rerender(<TransferDone payment={salesPayment()} earlier onDone={jest.fn()} />);
+  expect(screen.getByText(earlier)).toBeTruthy();
 });

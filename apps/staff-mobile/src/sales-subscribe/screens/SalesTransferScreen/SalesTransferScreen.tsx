@@ -7,8 +7,11 @@ import {
   Screen,
   ScreenHeader,
   KeyboardScroll,
+  Notice,
 } from '@ab/mobile-kit';
+import { OpenPackagePicker } from '@/sales-subscribe/components/OpenPackagePicker';
 import { TransferDone } from '@/sales-subscribe/components/TransferDone';
+import { bookedText } from '@/sales-subscribe/lib/package-text';
 import { OwedTransfer } from './OwedTransfer';
 import { useSalesTransferScreen } from './use-sales-transfer-screen';
 
@@ -27,7 +30,15 @@ export function SalesTransferScreen() {
           {...(v.sub ? { subtitle: `${v.sub.student.name} · ${ltr(v.sub.student.code)}` } : {})}
           leading={<BackButton onPress={v.back} />}
         />
-        {v.done ? <TransferDone payment={v.done} onDone={v.back} /> : null}
+        {v.others.booked.map((payment) => (
+          <Notice key={payment.id} message={bookedText(payment)} />
+        ))}
+        {v.done ? (
+          <TransferDone payment={v.done.payment} earlier={v.done.earlier} onDone={v.back} />
+        ) : null}
+        {v.done && v.others.entered ? (
+          <OpenPackagePicker packages={v.packages} value={v.sub} onChange={v.pick} hideDue />
+        ) : null}
         {v.phase === 'failed' ? <ErrorState onRetry={v.retry} /> : null}
         {v.phase === 'nothing' ? <EmptyState title={v.nothing} /> : null}
         {v.phase === 'owed' ? <OwedTransfer view={v} /> : null}

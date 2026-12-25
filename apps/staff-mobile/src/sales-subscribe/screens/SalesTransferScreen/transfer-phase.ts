@@ -1,5 +1,6 @@
-import type { SalesFamilyView, SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
+import type { SalesFamilyView, SalesMoneySubscriptionView } from '@ab/shared';
 import { cancelOffered } from '@ab/money';
+import type { Booking } from '@/sales-subscribe/lib/transfer-entries.types';
 import type { TransferPhase } from './SalesTransferScreen.types';
 
 type Package = SalesMoneySubscriptionView;
@@ -10,7 +11,7 @@ interface FamilyRead {
   /** The package on the screen has an entry. */
   entered: boolean;
   packages: readonly Package[];
-  done: SalesPaymentView | undefined;
+  done: Booking | undefined;
 }
 
 /** In this order: an older list stays usable only under an entry; an error page would lose it. */

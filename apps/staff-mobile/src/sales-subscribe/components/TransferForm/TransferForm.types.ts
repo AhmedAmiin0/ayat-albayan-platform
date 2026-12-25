@@ -1,5 +1,9 @@
-import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
-import type { DraftChange, TransferEntry } from '@/sales-subscribe/lib/transfer-entries.types';
+import type { SalesMoneySubscriptionView } from '@ab/shared';
+import type {
+  BookedAnswer,
+  DraftChange,
+  TransferEntry,
+} from '@/sales-subscribe/lib/transfer-entries.types';
 
 export interface TransferFormProps {
   sub: SalesMoneySubscriptionView;
@@ -11,5 +15,5 @@ export interface TransferFormProps {
   entry: TransferEntry | undefined;
   /** Any entry, and the save; the id is the form's own, used while the package has none yet. */
   onChange: (clientRequestId: string, change: DraftChange) => void;
-  onBooked: (payment: SalesPaymentView, subscriptionId: string) => void;
+  onBooked: (subscriptionId: string, answer: Omit<BookedAnswer, 'nextId'>) => void;
 }

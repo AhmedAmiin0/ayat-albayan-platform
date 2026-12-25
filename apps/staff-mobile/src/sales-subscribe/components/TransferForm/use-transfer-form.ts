@@ -9,15 +9,15 @@ import type { TransferFormProps } from './TransferForm.types';
 export function useTransferForm(props: TransferFormProps) {
   const { sub, entry, gone, onChange } = props;
   const now = useNow();
-  const pay = useSalesPayment(props);
   const [ownId] = useState(requestId);
+  const clientRequestId = entry?.clientRequestId ?? ownId;
+  const pay = useSalesPayment({ ...props, clientRequestId });
   const [tried, setTried] = useState(false);
   const draft = entry?.draft ?? draftFor(sub);
   const check = checkTransfer(draft, { sub, now });
   const submit = () => {
     onChange(ownId, (d) => d);
     setTried(true);
-    const clientRequestId = entry?.clientRequestId ?? ownId;
     if (check.input) pay.mutate({ ...check.input, clientRequestId });
   };
   return {
@@ -27,8 +27,8 @@ export function useTransferForm(props: TransferFormProps) {
     set: (patch: Partial<TransferDraft>) => onChange(ownId, (d) => ({ ...d, ...patch })),
     setAttachments: (next: (list: TransferDraft['attachments']) => TransferDraft['attachments']) =>
       onChange(ownId, (d) => ({ ...d, attachments: next(d.attachments) })),
-    problem: transferProblem({ error: pay.error, saving: pay.isPending, gone }),
-    saving: pay.isPending,
+    problem: transferProblem({ error: pay.error, saving: pay.saving, gone }),
+    saving: pay.saving,
     submit,
   };
 }

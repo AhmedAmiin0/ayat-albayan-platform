@@ -57,6 +57,10 @@ export function withOpenPackage(
   return { students };
 }
 
+/** When the family's list in use was read. */
+export const familyReadAt = (client: QueryClient, phone: string): number =>
+  client.getQueryState(salesKeys.family(phone))?.dataUpdatedAt ?? 0;
+
 export function refreshFamily(client: QueryClient, phone: string): void {
   void client.invalidateQueries({ queryKey: pathKey('/threads') });
   void client.invalidateQueries({ queryKey: salesKeys.family(phone) });

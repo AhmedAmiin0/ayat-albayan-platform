@@ -5,7 +5,8 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { z } from 'zod';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen';
 import { renderWithQuery } from '@/test/query';
-import { familyOf, KID2, kid, openSub } from './fixtures';
+import { onTheWay } from '@/payments/testing/on-the-way';
+import { familyOf, KID2, kid, openSub, salesPayment } from './fixtures';
 
 const sentId = z.object({ clientRequestId: z.uuid() });
 
@@ -19,6 +20,12 @@ export const brotherKid = kid({ id: KID2, name: 'سالم', open: [brother] });
 export const both = familyOf(kid({ open: [openSub()] }), brotherKid);
 export const brotherOnly = familyOf(kid(), brotherKid);
 export const noneOpen = familyOf(kid());
+/** 100 of «ريم»'s 180, and the family once that is booked. */
+export const hundred = { ...salesPayment(), amount: 100 };
+export const partPaid = familyOf(kid({ open: [openSub({ paid: 100, due: 80 })] }), brotherKid);
+
+/** Query results reach the screen on a timer. */
+export const drawn = () => act(async () => new Promise((draw) => setTimeout(draw, 0)));
 
 /** The transfer screen over an API the test speaks for: `before` is read until `now` is called. */
 export async function openTransfer(mockApi: MockCall, before: SalesFamilyView) {
@@ -48,3 +55,15 @@ export const pickChild = (name: string) =>
 export const amountField = () => screen.getByLabelText(t.payments.amount);
 export const enterAmount = async (text: string) =>
   fireEvent.changeText(await screen.findByLabelText(t.payments.amount), text);
+
+/** «ريم»'s 100 is on its way while «سالم»'s 50 is entered. */
+export async function saveThenLookAway(mockApi: MockCall) {
+  const family = await openTransfer(mockApi, both);
+  await pickChild('ريم');
+  await enterAmount('100');
+  const wire = onTheWay(mockApi);
+  await save();
+  await pickChild('سالم');
+  await enterAmount('50');
+  return { family, wire };
+}

@@ -23,8 +23,8 @@ const nothingText = (family: SalesFamilyView | undefined) =>
 export function useSalesTransferScreen() {
   const params = useLocalSearchParams<{ phone?: string; subscriptionId?: string }>();
   const phone = params.phone ?? '';
-  const { data, isError, refetch } = useSalesFamily(phone);
-  const { open, ...owed } = useOwedPackage(data, params.subscriptionId);
+  const { data, dataUpdatedAt, isError, refetch } = useSalesFamily(phone);
+  const { open, ...owed } = useOwedPackage({ data, dataUpdatedAt }, params.subscriptionId);
   const { sub, packages, done } = owed;
   const bind = bindingOf(data, { sub, phone });
   const entered = Boolean(owed.entry?.draft);

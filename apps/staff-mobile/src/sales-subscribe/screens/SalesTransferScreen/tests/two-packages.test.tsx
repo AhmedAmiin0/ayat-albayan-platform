@@ -91,16 +91,21 @@ test('the answer is lost and the other child is looked at: the second press send
   expect(transfersOf(mockApi)).toMatchObject([{ body: same }, { body: same }]);
 });
 
-test('booked while the other child is on the screen: the next transfer is a new one', async () => {
+test('booked while the other child is on the screen: told once, then the next is a new one', async () => {
   const family = await openTransfer(mockApi, both);
   await pickChild('ريم');
   await enterAmount('100');
   const wire = onTheWay(mockApi);
   await save();
   await pickChild('سالم');
+  await enterAmount('50');
   family.now(familyOf(kid({ open: [openSub({ paid: 100, due: 80 })] }), brotherKid));
   await wire.answer(salesPayment());
   await family.settled();
+  await pickChild('ريم');
+  expect(await screen.findByText(m.becameSubscribed)).toBeTruthy();
+  expect(screen.queryByLabelText(t.payments.amount)).toBeNull();
+  await pickChild('سالم');
   await pickChild('ريم');
   await waitFor(() => expect(amountField()).toHaveProp('value', '80'));
   await save();

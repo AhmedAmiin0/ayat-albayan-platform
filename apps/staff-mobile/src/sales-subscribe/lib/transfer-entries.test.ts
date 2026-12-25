@@ -1,8 +1,9 @@
-import { openSub } from '@/sales-subscribe/testing/fixtures';
-import { bookedEntry, changedEntry } from './transfer-entries';
+import { openSub, salesPayment } from '@/sales-subscribe/testing/fixtures';
+import { besides, bookedEntry, changedEntry, heldSubs, leftEntry } from './transfer-entries';
 import { draftFor } from './transfer-form';
 
 const sub = openSub();
+const brother = openSub({ id: 'sub-2' });
 const start = { sub, clientRequestId: 'first' };
 const noted = changedEntry(undefined, start, (d) => ({ ...d, note: 'من الأب' }));
 
@@ -27,10 +28,47 @@ test('a later change keeps the rest and the first id, and takes the package as i
   });
 });
 
-test('after a booked transfer: nothing entered, and a new id that the next change keeps', () => {
-  const booked = bookedEntry(noted, 'renewed');
-  expect(booked).toEqual({ sub, draft: null, clientRequestId: 'renewed' });
-  const next = changedEntry(booked, start, (d) => d);
-  expect(next).toEqual({ sub, draft: draftFor(sub), clientRequestId: 'renewed' });
-  expect(bookedEntry(undefined, 'renewed')).toBeUndefined();
+const booking = { payment: salesPayment(), earlier: false, listReadAt: 7, seen: false };
+const answer = { clientRequestId: 'first', nextId: 'renewed', booking };
+const booked = bookedEntry(noted, answer);
+
+test('after a booked transfer: nothing entered, its confirmation, and a new id for the next', () => {
+  expect(booked).toEqual({ sub, draft: null, clientRequestId: 'renewed', booked: booking });
+  expect(bookedEntry(undefined, answer)).toBeUndefined();
+});
+
+test('a second answer for the same id leaves what is entered since', () => {
+  const next = changedEntry(leftEntry(booked, 8), start, (d) => ({ ...d, amountText: '80' }));
+  expect(bookedEntry(next, { ...answer, nextId: 'third' })).toBe(next);
+});
+
+test('a booking is told as long as no newer list is read, and is an ordinary package after it', () => {
+  const again = leftEntry(booked, 7);
+  expect(again).toEqual({ ...booked, booked: { ...booking, seen: true } });
+  const told = leftEntry(again, 8);
+  expect(told).toEqual({ sub, draft: null, clientRequestId: 'renewed' });
+  expect(changedEntry(told, start, (d) => d)).toEqual({
+    sub,
+    draft: draftFor(sub),
+    clientRequestId: 'renewed',
+  });
+  expect(leftEntry(noted, 8)).toBe(noted);
+});
+
+test('a photo that comes after the booking does not offer the old rest again', () => {
+  expect(changedEntry(booked, start, (d) => d)).toBe(booked);
+});
+
+test('held although the list has lost them: every entry, and the confirmation on the screen', () => {
+  const entries = { [sub.id]: booked, 'sub-2': { ...noted, sub: brother }, 'sub-3': undefined };
+  expect(heldSubs(entries, sub.id)).toEqual([sub, brother]);
+  expect(heldSubs(entries, 'sub-2')).toEqual([brother]);
+});
+
+test('beside the package on the screen: is anything entered, and what was booked unseen', () => {
+  const entries = { [sub.id]: booked, 'sub-2': { ...noted, sub: brother } };
+  expect(besides(entries, sub.id)).toEqual({ entered: true, booked: [] });
+  expect(besides(entries, 'sub-2')).toEqual({ entered: false, booked: [booking.payment] });
+  const seen = { [sub.id]: leftEntry(booked, 7) };
+  expect(besides(seen, 'sub-2')).toEqual({ entered: false, booked: [] });
 });

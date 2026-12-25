@@ -22,22 +22,21 @@ interface SalesReceiptFieldProps {
 /** R-ASST-04: optional, up to 5; chat files are copied at once, photos upload on save. */
 export function SalesReceiptField({ target, value, onChange }: SalesReceiptFieldProps) {
   const [browsing, setBrowsing] = useState(false);
-  const copy = useCopyChatReceipt();
   const m = t.salesMoney;
   const add = (item: ReceiptChoice) => onChange((list) => withAttachment(list, item));
+  const copy = useCopyChatReceipt((copied) => {
+    setBrowsing(false);
+    add(copied);
+  });
 
   const fromChat = (item: SalesChatReceipt) => {
     // Already in the list: another copy would only be a second object of the same file.
     if (value.some((a) => a.kind === 'chat' && a.messageId === item.message_id)) return setBrowsing(false);
-    copy.mutate(
-      { subscriptionId: target.subscriptionId, messageId: item.message_id, ...target.bind },
-      {
-        onSuccess: (r) => {
-          setBrowsing(false);
-          add({ kind: 'chat', messageId: item.message_id, path: r.receipt_path });
-        },
-      },
-    );
+    copy.mutate({
+      subscriptionId: target.subscriptionId,
+      messageId: item.message_id,
+      ...target.bind,
+    });
   };
 
   return (

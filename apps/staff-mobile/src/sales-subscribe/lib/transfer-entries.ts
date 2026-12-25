@@ -1,28 +1,79 @@
+import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { draftFor } from './transfer-form';
-import type { DraftChange, TransferEntry } from './transfer-entries.types';
+import type {
+  BookedAnswer,
+  DraftChange,
+  TransferEntries,
+  TransferEntry,
+} from './transfer-entries.types';
 
 type Start = Pick<TransferEntry, 'sub' | 'clientRequestId'>;
 
-/** One more change of what is entered for a package; an id that is already in use stays. */
+/**
+ * One more change of what is entered for a package; an id that is already in use stays. A file that
+ * comes after the booking changes nothing: a new entry would offer the rest from before it.
+ */
 export function changedEntry(
   at: TransferEntry | undefined,
   start: Start,
   change: DraftChange,
 ): TransferEntry {
+  const entry: TransferEntry = at ?? { ...start, draft: null };
+  if (entry.booked) return entry;
   return {
     sub: start.sub,
-    draft: change(at?.draft ?? draftFor(start.sub)),
-    clientRequestId: at?.clientRequestId ?? start.clientRequestId,
+    draft: change(entry.draft ?? draftFor(start.sub)),
+    clientRequestId: entry.clientRequestId,
   };
 }
 
 /**
  * After a booked transfer nothing is entered any more, and the next one is a new request: with the
- * old id the server would only answer the first transfer again.
+ * old id the server would only answer the first transfer again. An id that is no longer the
+ * entry's is booked already: its second answer must not touch the next transfer.
  */
 export function bookedEntry(
   at: TransferEntry | undefined,
-  clientRequestId: string,
+  { clientRequestId, nextId, booking }: BookedAnswer,
 ): TransferEntry | undefined {
-  return at && { ...at, draft: null, clientRequestId };
+  return at?.clientRequestId === clientRequestId
+    ? { ...at, draft: null, clientRequestId: nextId, booked: booking }
+    : at;
+}
+
+/** Another package is picked: a confirmation shown over a newer list has told all there is. */
+export function leftEntry(
+  at: TransferEntry | undefined,
+  listReadAt: number,
+): TransferEntry | undefined {
+  if (!at?.booked) return at;
+  const told = listReadAt > at.booked.listReadAt;
+  return { ...at, booked: told ? undefined : { ...at.booked, seen: true } };
+}
+
+const entriesOf = (all: TransferEntries): TransferEntry[] =>
+  Object.values(all).flatMap((entry) => entry ?? []);
+
+/**
+ * The packages that stay although a new read no longer lists them (paid or cancelled meanwhile):
+ * an entry must neither vanish nor move to another package, nor a confirmation lose its child.
+ */
+export const heldSubs = (
+  all: TransferEntries,
+  shown: string | undefined,
+): SalesMoneySubscriptionView[] =>
+  entriesOf(all)
+    .filter((entry) => entry.draft !== null || (entry.booked && entry.sub.id === shown))
+    .map((entry) => entry.sub);
+
+/** What the packages beside the one on the screen hold. */
+export function besides(
+  all: TransferEntries,
+  shown: string | undefined,
+): { entered: boolean; booked: SalesPaymentView[] } {
+  const others = entriesOf(all).filter((entry) => entry.sub.id !== shown);
+  return {
+    entered: others.some((entry) => entry.draft !== null),
+    booked: others.flatMap(({ booked }) => (booked && !booked.seen ? booked.payment : [])),
+  };
 }
