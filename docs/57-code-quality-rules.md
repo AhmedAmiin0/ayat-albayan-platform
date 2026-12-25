@@ -655,8 +655,9 @@ changed and who decided it.
 
 1. **Changed-files coverage** (built: `.github/workflows/test-strength.yml`, job «changed
    files»; code in `tools/scripts/ci-checks/lint/testing/strength/`): runs the tests near the
-   logic a pull request changes (their folder and the two above it, rule 4) and writes each file's
-   share into the run's summary. Two things fail it, besides a red test: a **new** logic file below
+   logic a pull request changes (their folder and the two above it, rule 4) and the tests it writes
+   itself, wherever they lie, and writes each file's share into the run's summary. Web files are
+   measured without the React Compiler, whose own branches nobody wrote. Two things fail it, besides a red test: a **new** logic file below
    **90 % lines / 80 % branches**, and an old one of whose **changed lines** less than **90 %** are
    tested. The rest of an old file is only named: many are still below (§7.1), and a small fix must
    not be held up by old debt. A file that only moved, or whose import paths or comments alone
