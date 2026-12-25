@@ -12983,7 +12983,7 @@
         "gender_rule": "A girl is in this lesson. Choose a woman teacher"
       },
       "told": {
-        "stand_in": "The family, the stand-in and the first teacher are told.",
+        "stand_in": "The family, the stand-in and the teacher on time off are told.",
         "move": "The family and the teacher are told the new time.",
         "cancel": "The lesson is cancelled, and the family and the teacher are told.",
         "keep": "The teacher is told that the lesson stays as it is. The family gets no message."
@@ -13127,7 +13127,7 @@
           "few": "{n} decisions of {of} ready to save",
           "other": "{n} decisions of {of} ready to save"
         },
-        "noneReady": "No decision is ready to save. Choose a stand-in or a time.",
+        "noneReady": "No decision is ready to save. Choose one for a lesson.",
         "familyReads": "The family reads: “{text}”",
         "rowSaving": "Saving…",
         "rowSaved": "Saved",
