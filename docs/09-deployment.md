@@ -125,6 +125,7 @@ The rows stay the truth: claims, limits, tries and pauses are the ones above. Bu
 - **A process rests** (its service refuses the work): it takes no further ticket until its rest is over; the tickets stay for the other processes.
 - **The worker is away:** a taker ends the tickets that are there; new ones come when a worker is back.
 - **At once:** the `paper` lane stays at 1 over all processes, so today a taker is a spare and not a second printer.
+- **Heartbeat:** a ticket that breaks off (the database refuses the claim or the end) fails the lane's next round, so the bell of a stopped job rings as it does without tickets. `/admin/jobs` and that bell speak for the worker alone, and so do the `jobs` of a taker's `/ready`, which itself tells only whether the taker reaches the database and Redis. How its lane is doing stands in the log of `ayat-taker`.
 - **A new main version of BullMQ** gets a new key prefix (`ab:work:6` in the code), so two versions never read each other's tickets during a roll.
 
 **Switch it on** (only at the owner's word), in the server's `.env`, then the deploy workflow with `env_only`:
@@ -132,6 +133,8 @@ The rows stay the truth: claims, limits, tries and pauses are the ones above. Bu
 1. `WORK_QUEUE_PASSWORD=` 16 or more letters and digits (`openssl rand -hex 24`), and `queue` added to `COMPOSE_PROFILES`; `ayat-queue` starts, and nothing uses it yet.
 2. `WORK_DELIVERY=bullmq`.
 3. For a second process: `taker` added to `COMPOSE_PROFILES`.
+
+With `bullmq` on, the row check refuses a password with other signs than letters and digits before anything is replaced. Until one more code deploy has run after the release that brought `bullmq`, `rollback.sh` by hand goes back to code that does not know it and will not start: take `WORK_DELIVERY` out of `.env` first.
 
 **Switch it off:** take `WORK_DELIVERY` out and deploy with `env_only`: the next round reads the table. Then take the profiles out: `roll.sh` stops and removes their containers. The volume `queue-data` holds only tickets and may go. A store that is not healthy within 30 s, or a taker that does not come up, is a warning in the deploy, never a failed one: the worker does the work alone.
 

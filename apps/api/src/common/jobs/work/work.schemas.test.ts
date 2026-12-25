@@ -22,11 +22,22 @@ describe('deliveryFor', () => {
   });
 
   it.each([
+    'redis://:abc123@ayat-queue:6379',
+    'redis://:@ayat-queue:6379',
+    'rediss://default:abc123@queue.test:6380/1',
+  ])('bullmq takes the address %s', (queueUrl) => {
+    expect(deliveryFor('bullmq', { ...deps, queueUrl })).toBeInstanceOf(BullmqDelivery);
+  });
+
+  it.each([
     undefined,
     'https://:secret@ayat-queue',
     ':secret@ayat-queue:6379',
     'redis://:sec/ret@ayat-queue:6379',
     'redis://:sec#ret@ayat-queue:6379',
+    'redis://:sec%zzret@ayat-queue:6379',
+    'redis://:sec-ret@ayat-queue:6379',
+    'redis://ayat-queue:6379?password=secret',
   ])('bullmq stops the start at %s, says what it needs and never shows a password', (queueUrl) => {
     const start = () => deliveryFor('bullmq', { ...deps, queueUrl });
     expect(start).toThrow(/^WORK_DELIVERY=bullmq needs WORK_QUEUE_URL.*letters and digits/);

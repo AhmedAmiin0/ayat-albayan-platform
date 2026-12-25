@@ -70,8 +70,20 @@ export type WorkHealth = z.infer<typeof workHealth>;
 
 const kindList = z.string().transform((s) => s.split(/[\s,]+/).filter(Boolean));
 
-/** The store of the `bullmq` delivery. A password with / # or ? ends the address too early. */
-export const queueStoreUrl = z.url({ protocol: /^rediss?$/ });
+/** user:password@host:port/number, the first and the last part optional. */
+const QUEUE_STORE = /^rediss?:\/\/([a-z0-9]*:[a-z0-9]*@)?[a-z0-9.-]+(:\d+)?(\/\d+)?$/i;
+
+/**
+ * The store of the `bullmq` delivery. Its password is letters and digits: some other signs end the
+ * address too early, one stops the client as its lane starts, and the store itself refuses the rest.
+ */
+export const queueStoreUrl = z.url().regex(QUEUE_STORE);
+
+/** What a delivery needs beyond its name; the app without it does not start. */
+export const workDeliverySettings = z.discriminatedUnion('WORK_DELIVERY', [
+  z.object({ WORK_DELIVERY: z.literal('table') }),
+  z.object({ WORK_DELIVERY: z.literal('bullmq'), WORK_QUEUE_URL: queueStoreUrl }),
+]);
 
 export const WORK_SHAPE = {
   /** What hands the rows of work_items to their takers; unset = straight from the table. */

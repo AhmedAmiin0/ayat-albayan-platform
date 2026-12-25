@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // deploy/staging/roll.sh decides on the exit code alone.
 
@@ -53,4 +53,32 @@ it('a wrong setting: ends with 1 and names the setting, never its value', async 
   const end = await ran(Response.json([{ id: 'r1' }]));
   const err = 'row check failed: wrong settings: WORKER_KICK_SECRET\n';
   expect(end).toEqual({ code: 1, out: '', err });
+});
+
+describe('the store of the tickets', () => {
+  const ROW = () => Response.json([{ id: 'r1' }]);
+  const UNREADABLE = 'redis://:ab/cd@ayat-queue:6379';
+
+  it.each([
+    ['a password that ends the address too early', UNREADABLE],
+    ['a password the store refuses', 'redis://:ab-cd@ayat-queue:6379'],
+    ['a password the client cannot decode', 'redis://:ab%zz@ayat-queue:6379'],
+    ['no address', ''],
+  ])('%s: ends with 1 when the delivery needs it', async (_, url) => {
+    vi.stubEnv('WORK_DELIVERY', 'bullmq');
+    vi.stubEnv('WORK_QUEUE_URL', url);
+    const err = 'row check failed: wrong settings: WORK_QUEUE_URL\n';
+    expect(await ran(ROW())).toEqual({ code: 1, out: '', err });
+  });
+
+  it('the same address stops nothing while the work comes from the table', async () => {
+    vi.stubEnv('WORK_QUEUE_URL', UNREADABLE);
+    expect(await ran(ROW())).toMatchObject({ code: 0, err: '' });
+  });
+
+  it('an address that can be read passes', async () => {
+    vi.stubEnv('WORK_DELIVERY', 'bullmq');
+    vi.stubEnv('WORK_QUEUE_URL', 'redis://:abcd@ayat-queue:6379');
+    expect(await ran(ROW())).toMatchObject({ code: 0, err: '' });
+  });
 });
