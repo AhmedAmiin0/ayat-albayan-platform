@@ -1,5 +1,4 @@
 import {
-  permissionGroups,
   roleRoutes as routes,
   type PermissionGroup,
   type RoleView,
@@ -11,17 +10,20 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { RolesService } from './roles.service';
+import { StaffRights } from './roles.staff-rights';
 
 /** All behind roles.manage. */
 @ApiBearerAuth()
 @Controller()
 export class RolesController {
-  constructor(private readonly roles: RolesService) {}
+  constructor(
+    private readonly roles: RolesService,
+    private readonly staff: StaffRights,
+  ) {}
 
-  /** The matrix sections (self.* scope keys left out); labels come from i18n. */
   @Route(routes.permissions)
-  catalog(): PermissionGroup[] {
-    return permissionGroups();
+  catalog(): Promise<PermissionGroup[]> {
+    return this.staff.groups();
   }
 
   @Route(routes.list)

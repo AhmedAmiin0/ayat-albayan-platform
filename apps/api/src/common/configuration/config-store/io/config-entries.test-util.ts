@@ -6,11 +6,17 @@ import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { AppModule } from '@/app.module';
 import { AuditService } from '@/common/audit/audit.service';
-import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard';
+import {
+  PERMISSION_RESOLVER,
+  systemResolver,
+  TOKEN_VERIFIER,
+  type TokenVerifier,
+} from '@/common/auth/auth.guard';
 import type { PermissionResolver } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { fakeConfigStore } from '@/common/configuration/config-store/config-store.fakes';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
+import { HrPartGate } from '@/modules/platform/hr-gate';
 
 export const USERS: Record<string, AuthUser> = {
   admin: { id: 'a0000000-0000-4000-8000-000000000001', email: null, role: 'admin' },
@@ -38,10 +44,11 @@ export interface Call {
   body?: object;
 }
 
-/** Boots AppModule over a fake ConfigStore (mutable rows) and a fake audit. */
+/** Boots AppModule over a fake ConfigStore (mutable rows), a fake audit and no staff part on. */
 export async function configEntriesApp() {
   const store = fakeConfigStore();
   const audit = { record: vi.fn(async () => undefined) };
+  const staff = { anyOn: vi.fn().mockResolvedValue(false) };
   const mod = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(PERMISSION_RESOLVER)
     .useValue(resolver)
@@ -49,6 +56,8 @@ export async function configEntriesApp() {
     .useValue(verify)
     .overrideProvider(ConfigStore)
     .useValue(store)
+    .overrideProvider(HrPartGate)
+    .useValue(staff)
     .overrideProvider(AuditService)
     .useValue(audit)
     .compile();
@@ -57,5 +66,5 @@ export async function configEntriesApp() {
   await app.getHttpAdapter().getInstance().ready();
   const call = ({ method, url, token = 'admin', body }: Call) =>
     app.inject({ method, url, headers: { authorization: `Bearer ${token}` }, payload: body });
-  return { app, store, audit, call };
+  return { app, store, staff, audit, call };
 }

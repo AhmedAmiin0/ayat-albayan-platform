@@ -70,3 +70,7 @@ export function hrPartOn(values: HrSwitches, part: HrPart): boolean {
   const own = values[HR_SWITCH_KEY[part]] && masterAllows(values, part);
   return own && neededLive(values, HR_PART_NEEDS[part]);
 }
+
+/** Whether any part is live. */
+export const hrAnyPartOn = (values: HrSwitches): boolean =>
+  HR_PARTS.some((part) => hrPartOn(values, part));

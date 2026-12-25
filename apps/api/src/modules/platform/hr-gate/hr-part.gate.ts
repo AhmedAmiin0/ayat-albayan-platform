@@ -1,4 +1,4 @@
-import { hrPartOn, type HrPart } from '@ab/settings';
+import { hrAnyPartOn, hrPartOn, type HrPart } from '@ab/settings';
 import { HR_PART_OFF } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
@@ -15,6 +15,14 @@ export class HrPartGate {
 
   async on(part: HrPart): Promise<boolean> {
     return hrPartOn(await this.settings.read(), part);
+  }
+
+  /**
+   * Whether any part is live. While none is, an answer that every admin gets names nothing of the
+   * module: an app from before it reads roles, rights and settings rows by closed lists.
+   */
+  async anyOn(): Promise<boolean> {
+    return hrAnyPartOn(await this.settings.read());
   }
 
   async assertOn(part: HrPart): Promise<void> {

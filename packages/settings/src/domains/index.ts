@@ -23,6 +23,7 @@ export {
   HR_SWITCHES,
   HR_VALUE_KEYS,
   hrLeaveApprovalSchema,
+  hrAnyPartOn,
   hrPartBuilt,
   hrPartOn,
   hrPartSchema,

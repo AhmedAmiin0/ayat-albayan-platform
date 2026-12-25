@@ -7,12 +7,16 @@ import { configRow } from '@/common/configuration/config-store/config-store.fake
 
 type Entry = {
   key: string;
+  ownedBy: string | null;
   version: number;
   stored: boolean;
   value: unknown;
   updatedAt: string | null;
   updatedByName: string | null;
 };
+
+/** What the page listed before the staff module: its keys all start alike. */
+const BEFORE_STAFF = SEED_ENTRIES.map((e) => e.key).filter((key) => !key.startsWith('hr_'));
 
 describe('GET /config/entries, PUT …/description, GET /admin/config/parity', () => {
   let h: Awaited<ReturnType<typeof configEntriesApp>>;
@@ -41,12 +45,20 @@ describe('GET /config/entries, PUT …/description, GET /admin/config/parity', (
     h.store.names.mockResolvedValue(new Map([['admin-1', 'منى']]));
   });
 
-  it('every seed key for a base admin; a missing row is version 0 with the default; a teacher is 403', async () => {
+  it('every seed key of today for a base admin; a missing row is version 0 with the default; a teacher is 403', async () => {
     const { entries } = await list();
-    expect(entries.map((e) => e.key)).toEqual(SEED_ENTRIES.map((e) => e.key));
+    expect(entries.map((e) => e.key)).toEqual(BEFORE_STAFF);
     expect(entries.find((e) => e.key === 'upload_max_mb')).toMatchObject({ value: 4, version: 7, stored: true, updatedByName: 'منى' });
     expect(entries.find((e) => e.key === 'booking_horizon_weeks')).toMatchObject({ value: 5, version: 0, stored: false, updatedAt: null });
     expect((await list('teacher')).status).toBe(403);
+  });
+
+  it('no row names the staff module as its owner until one of its parts is on', async () => {
+    expect((await list()).entries.map((e) => e.ownedBy)).not.toContain('hr_settings');
+    h.staff.anyOn.mockResolvedValueOnce(true);
+    const { entries } = await list();
+    expect(entries.map((e) => e.key)).toEqual(SEED_ENTRIES.map((e) => e.key));
+    expect(entries.find((e) => e.key === 'hr_enabled')).toMatchObject({ ownedBy: 'hr_settings' });
   });
 
   it('a seeded row nobody wrote (JSON null, no writer) shows no «changed by»', async () => {
@@ -55,7 +67,7 @@ describe('GET /config/entries, PUT …/description, GET /admin/config/parity', (
 
   it('the Google rows are listed to base admins only', async () => {
     const keys = (await list('editor')).entries.map((e) => e.key);
-    expect(keys).toEqual(SEED_ENTRIES.map((e) => e.key).filter((k) => !k.startsWith('google_')));
+    expect(keys).toEqual(BEFORE_STAFF.filter((k) => !k.startsWith('google_')));
     expect(keys).toEqual(expect.arrayContaining(['messaging_enabled', 'comms_source']));
   });
 

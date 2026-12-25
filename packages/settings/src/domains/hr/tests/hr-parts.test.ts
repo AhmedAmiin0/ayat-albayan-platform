@@ -4,6 +4,7 @@ import {
   HR_PART_MASTERED,
   HR_PARTS,
   HR_SWITCH_KEYS,
+  hrAnyPartOn,
   hrPartBuilt,
   hrPartOn,
   type HrPart,
@@ -58,6 +59,7 @@ describe('hrPartOn (docs/81-hr.md §1)', () => {
   it('needs the own switch: the module alone turns nothing on', () => {
     const off = Object.fromEntries(HR_SWITCH_KEYS.map((key) => [key, false]));
     expect(live({ ...off, hr_enabled: true })).toEqual([]);
+    expect(hrAnyPartOn({ ...allOn, ...off, hr_enabled: true })).toBe(false);
     expect(live({ ...off, hr_staff_file_enabled: true })).toEqual([]);
     expect(live({ ...off, hr_enabled: true, hr_staff_file_enabled: true })).toEqual(['staff_file']);
     expect(live({ ...off, hr_adjustments_enabled: true })).toEqual(['adjustments']);

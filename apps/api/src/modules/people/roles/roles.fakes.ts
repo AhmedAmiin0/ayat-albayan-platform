@@ -1,7 +1,12 @@
 import { defaultGrantsOf, USER_ROLES } from '@ab/catalog';
+import type { HrSwitches } from '@ab/settings';
 import type { AuditEntry, AuditService } from '@/common/audit/audit.service';
 import { PermissionCache } from '@/common/auth/permission.cache';
+import { HrPartGate } from '@/modules/platform/hr-gate';
+import { HrSettings } from '@/modules/platform/hr-gate/hr.settings';
+import { readerOf } from '@/common/settings/settings.fakes';
 import { RolesService } from './roles.service';
+import { StaffRights } from './roles.staff-rights';
 import type { NewRole, ProfileRecord, RoleNames, RoleRecord, RoleStore } from './roles.store';
 
 /** The five system roles as migration 20261005000220 seeds them, ids 'sys-<key>'. */
@@ -76,12 +81,18 @@ class FakeAudit {
   }
 }
 
+/** The switches are read at each call, so a test may flip them in between; all off by default. */
+export const staffRights = (switches: Partial<HrSwitches> = {}): StaffRights =>
+  new StaffRights(new HrPartGate(readerOf(HrSettings, switches)));
+
 /** The service on a fake store, a real cache and a fake audit. */
-export function rolesHarness(profiles: ProfileRecord[]): { store: FakeRoleStore; cache: PermissionCache; audit: FakeAudit; svc: RolesService } {
+export function rolesHarness(profiles: ProfileRecord[], switches: Partial<HrSwitches> = {}) {
   const store = new FakeRoleStore(undefined, profiles);
   const cache = new PermissionCache();
   const audit = new FakeAudit();
-  return { store, cache, audit, svc: new RolesService(store, cache, audit as unknown as AuditService) };
+  const audited = audit as unknown as AuditService;
+  const svc = new RolesService(store, cache, audited, staffRights(switches));
+  return { store, cache, audit, svc };
 }
 
 export const fakeAudit = (): AuditService => new FakeAudit() as unknown as AuditService;

@@ -22,6 +22,13 @@ describe('HrPartGate (docs/81-hr.md §1): off = the routes do not exist', () => 
     await expect(g.assertOn('staff_file')).rejects.toMatchObject(OFF);
   });
 
+  it('says whether any part is live: the module or a needy part alone is none', async () => {
+    expect(await gate().anyOn()).toBe(false);
+    expect(await gate({ hr_enabled: true, hr_pay_run_enabled: true }).anyOn()).toBe(false);
+    expect(await gate({ hr_leave_lessons_enabled: true }).anyOn()).toBe(true);
+    expect(await gate({ hr_enabled: true, hr_staff_file_enabled: true }).anyOn()).toBe(true);
+  });
+
   it('keeps a part shut while the part it needs is off', async () => {
     const on = { hr_enabled: true, hr_pay_run_enabled: true };
     expect(await gate(on).on('pay_run')).toBe(false);
