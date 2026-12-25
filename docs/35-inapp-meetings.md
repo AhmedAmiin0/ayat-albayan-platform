@@ -63,6 +63,12 @@ names no package, so it serves the fork as well.
   - permission step with the MSA reason, then the camera and microphone request. Android uses
     `PermissionsAndroid`. iOS asks inside `getUserMedia`. A refusal joins without that device and says so;
     «لا تسأل مجددًا» offers «افتح الإعدادات».
+  - a microphone that was wanted but is off is said in one line, before joining and in the room, with the
+    one button that helps: «اسمح بالميكروفون», «افتح الإعدادات» or «إعادة المحاولة». On Android the mic
+    button never shows on while the phone refuses it; iOS tells only when the microphone is turned on, so
+    there the line shows in the room. Allowed in the settings during the lesson, it comes on by itself.
+    The app's error report gets the reason alone (`room microphone off: blocked`); the family app sends
+    no reports, so there it stays on the phone.
   - a preview of one's own camera, with mic and camera toggles, before «انضم».
   - in the room: كتم / الكاميرا / تبديل الكاميرا / مكبر الصوت ↔ السماعة / مغادرة (red).
   - a participant grid with names (one column for one or two, two columns above that). A shared screen is

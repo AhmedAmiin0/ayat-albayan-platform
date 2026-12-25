@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import type { CamMicAnswer, PreviewCamera, RoomPlatform } from '../model/room-types';
-
-const NONE: CamMicAnswer = { mic: 'denied', cam: 'denied' };
+import { micBefore } from '../model/mic-problem';
+import type { CamMic } from '../model/mic.types';
+import type { PreviewCamera, RoomPlatform } from '../model/room-types';
 
 /**
- * The step before joining: what was allowed, what the user leaves on, and one's own camera while
- * the preview shows (closed when it goes, and on unmount).
+ * The step before joining: what the user leaves on, and one's own camera while the preview shows
+ * (closed when it goes, and on unmount).
  */
-export function useRoomPreview(platform: RoomPlatform, showing: boolean) {
-  const [answer, setAnswer] = useState<CamMicAnswer>(NONE);
+export function useRoomPreview(platform: RoomPlatform, showing: boolean, access: CamMic) {
+  const { answer, askMic } = access;
   const [wanted, setWanted] = useState({ mic: true, cam: true });
   const [camera, setCamera] = useState<PreviewCamera | null>(null);
+  const mic = micBefore(answer.mic, wanted.mic);
   const open = showing && wanted.cam && answer.cam === 'granted';
   useEffect(() => {
     if (!open) return undefined;
@@ -29,11 +30,13 @@ export function useRoomPreview(platform: RoomPlatform, showing: boolean) {
     };
   }, [open, platform]);
   return {
-    answer,
-    setAnswer,
     wanted,
+    mic,
     streamUrl: open ? (camera?.streamUrl ?? null) : null,
-    toggleMic: () => setWanted((w) => ({ ...w, mic: !w.mic })),
+    toggleMic: () => {
+      setWanted((w) => ({ ...w, mic: !mic.on }));
+      if (answer.mic !== 'granted') void askMic();
+    },
     toggleCam: () => setWanted((w) => ({ ...w, cam: !w.cam })),
   };
 }

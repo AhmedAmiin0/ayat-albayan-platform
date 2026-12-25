@@ -2,6 +2,8 @@ import { apiErrorCode, deviceNowMs, endedInfoOf } from '@ab/client-core';
 import { useState, type ActionDispatch } from 'react';
 import { mediaWish } from '../model/cam-mic';
 import { takeHandoff } from '../model/join-handoff';
+import { joinProblem } from '../model/mic-problem';
+import type { MicProblem } from '../model/mic.types';
 import type { PhaseEvent } from '../model/room-phase';
 import type {
   CamMicAnswer,
@@ -22,8 +24,8 @@ interface JoinInput {
   onJoinedAs?: ((role: JoinRole | null) => void) | undefined;
   /** Before connecting: the controls start over (the front camera). */
   onJoining: () => void;
-  /** Connected: the controls read the output LiveKit chose. */
-  onJoined: () => void;
+  /** Connected: the controls read the output LiveKit chose, and why the microphone is off. */
+  onJoined: (micOff: MicProblem | null) => void;
 }
 
 /** One's role, the chat flag and the Meet flag of the current join (null before the first one). */
@@ -56,10 +58,10 @@ export function useRoomJoin(input: JoinInput) {
       setJoined({ role, chat, meet, token, endOpensAt });
       input.onJoinedAs?.(creds.role);
       await platform.audio.start();
-      await client.connect(creds, mediaWish(answer, wanted));
+      const turn = await client.connect(creds, mediaWish(answer, wanted));
       dispatch({ type: 'joined' });
       setJoinedAt(deviceNowMs());
-      input.onJoined();
+      input.onJoined(joinProblem(answer, wanted, turn));
     } catch (e) {
       client.disconnect();
       void platform.audio.stop();

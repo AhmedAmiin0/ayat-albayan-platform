@@ -5,7 +5,7 @@ export interface RoomPreviewProps {
   PreviewVideo: RoomPlatform['PreviewVideo'];
   preview: Pick<
     ReturnType<typeof useRoomPreview>,
-    'streamUrl' | 'wanted' | 'toggleMic' | 'toggleCam'
+    'streamUrl' | 'wanted' | 'mic' | 'toggleMic' | 'toggleCam'
   >;
   notice: 'denied' | 'blocked' | null;
   onJoin: () => void;

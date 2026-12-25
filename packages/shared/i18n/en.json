@@ -1775,6 +1775,12 @@
       "blocked": "The camera or microphone is blocked in the device settings. Allow them there, then come back.",
       "openSettings": "Open settings"
     },
+    "mic": {
+      "denied": "Your microphone is off, so no one can hear you. Allow the app to use it.",
+      "blocked": "Your microphone is off, so no one can hear you. Allow it in the device settings, then come back.",
+      "failed": "The microphone could not start, so no one can hear you. End any phone call, then try again.",
+      "allow": "Allow the microphone"
+    },
     "preview": {
       "title": "Before you join",
       "camOff": "Camera off",

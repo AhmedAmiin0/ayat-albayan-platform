@@ -36,7 +36,7 @@ const STEPS: StepViews = {
   permission: (_, { screen }) => (
     <RoomPermission
       onAllow={() => void screen.session.allow()}
-      onSkip={() => void screen.session.skip()}
+      onSkip={screen.session.skip}
       onBrowser={screen.browser}
     />
   ),

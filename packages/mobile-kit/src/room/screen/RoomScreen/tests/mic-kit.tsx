@@ -1,0 +1,68 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { AppState, Linking, type AppStateStatus } from 'react-native';
+import { CREDS, LESSON, withInsets, type FakePlatform } from '../../../state/room-test-kit';
+import type { CamMicAnswer } from '../../../model/room-types';
+import { t } from '../../../../lib/i18n/i18n';
+import { RoomScreen } from '../RoomScreen';
+
+// Test-only: the room screen with a phone that refuses the microphone, and its returns to the app.
+
+export const NO: CamMicAnswer = { mic: 'denied', cam: 'denied' };
+export const BLOCKED: CamMicAnswer = { mic: 'blocked', cam: 'granted' };
+export const ALL: CamMicAnswer = { mic: 'granted', cam: 'granted' };
+
+const listeners: ((s: AppStateStatus) => void)[] = [];
+
+export function watchPhone() {
+  jest.restoreAllMocks();
+  listeners.length = 0;
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_e, fn) => {
+    listeners.push(fn);
+    return { remove: jest.fn() };
+  });
+  jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+}
+
+export const backInApp = () => listeners.forEach((l) => l('active'));
+/** The effects a push starts run before the test goes on. */
+const settled = (change: () => void) =>
+  act(() => {
+    change();
+    return Promise.resolve();
+  });
+export const comeBack = () => settled(backInApp);
+
+interface Entry {
+  direct?: boolean;
+  rememberChoice?: boolean;
+}
+
+export const mount = (p: FakePlatform, entry: Entry = {}) =>
+  render(
+    withInsets(
+      <RoomScreen
+        platform={p}
+        target={LESSON}
+        onExit={jest.fn()}
+        fetchJoin={jest.fn(() => Promise.resolve(CREDS))}
+        {...entry}
+      />,
+    ),
+  );
+
+export const press = async (label: string) =>
+  fireEvent.press(await screen.findByRole('button', { name: label }));
+
+/** The permission step answered with the phone's own dialog. */
+export async function allow(p: FakePlatform, entry: Entry = {}) {
+  await mount(p, entry);
+  await press(t.mobileRoom.permission.allow);
+}
+
+export const connected = (p: FakePlatform, micOn: boolean) =>
+  settled(() => p.client.push({ status: 'connected', micOn, camOn: false }));
+
+export async function join(p: FakePlatform, micOn: boolean) {
+  await press(t.mobileRoom.preview.join);
+  await connected(p, micOn);
+}

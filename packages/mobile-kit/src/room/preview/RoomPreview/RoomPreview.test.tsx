@@ -11,6 +11,7 @@ const PreviewVideo = ({ streamUrl }: { streamUrl: string }) => <Text>{`video ${s
 const preview = (streamUrl: string | null) => ({
   streamUrl,
   wanted: { mic: true, cam: false },
+  mic: { on: true, problem: null },
   toggleMic: jest.fn(),
   toggleCam: jest.fn(),
 });
@@ -43,4 +44,20 @@ test('no stream: the camera-off words, and the notice when access was refused', 
   );
   expect(screen.getByText(R.preview.camOff)).toBeTruthy();
   expect(screen.getByTestId('room-notice-denied')).toBeTruthy();
+});
+
+test('it scrolls, so «انضم» is reached with the largest text on a small phone', async () => {
+  await render(
+    <RoomPreview
+      PreviewVideo={PreviewVideo}
+      preview={{ ...preview(null), mic: { on: false, problem: 'blocked' } }}
+      notice="blocked"
+      onJoin={jest.fn()}
+    />,
+  );
+  expect(screen.getByTestId('room-preview').props.contentContainerStyle).toMatchObject({
+    flexGrow: 1,
+  });
+  expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();
+  expect(screen.queryByTestId('room-notice-blocked')).toBeNull();
 });

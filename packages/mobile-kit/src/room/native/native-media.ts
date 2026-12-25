@@ -1,6 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
-import { camMicFromAndroid } from '../model/cam-mic';
-import type { CamMicAnswer, PreviewCamera } from '../model/room-types';
+import { camMicFromAndroid, fromAndroid } from '../model/cam-mic';
+import type { CamMicAnswer, MediaAnswer, PreviewCamera } from '../model/room-types';
 import type { LiveKitNative } from './livekit-native';
 
 const P = PermissionsAndroid.PERMISSIONS;
@@ -24,6 +24,12 @@ export async function askCamMic(): Promise<CamMicAnswer> {
   if (Platform.OS !== 'android') return GRANTED;
   const r = await PermissionsAndroid.requestMultiple([P.RECORD_AUDIO, P.CAMERA]);
   return camMicFromAndroid(r[P.RECORD_AUDIO], r[P.CAMERA]);
+}
+
+/** The microphone by itself (its button, the notice); no dialog when already allowed. */
+export async function askMic(): Promise<MediaAnswer> {
+  if (Platform.OS !== 'android') return 'granted';
+  return fromAndroid(await PermissionsAndroid.request(P.RECORD_AUDIO));
 }
 
 /** One's own front camera before joining; null when it cannot open (refused, busy, none). */

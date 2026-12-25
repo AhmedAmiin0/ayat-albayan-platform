@@ -1,6 +1,7 @@
 import type { JoinRole } from '@ab/schedule';
 import type { ComponentType } from 'react';
 import type { AudioOutput } from './audio-output';
+import type { MicProblem, MicTurn } from './mic.types';
 import type { RoomData } from './room-data.types';
 
 /**
@@ -77,15 +78,15 @@ export interface MediaWish {
 export interface RoomClient extends RoomData {
   /**
    * Connects, then turns on what `media` asks for; a refused device stays off (never a failed
-   * join).
+   * join). Resolves to how the microphone went.
    */
-  connect: (join: RoomCredentials, media: MediaWish) => Promise<void>;
+  connect: (join: RoomCredentials, media: MediaWish) => Promise<MicTurn>;
   disconnect: () => void;
   /** The screen is gone: disconnects, and a pending or later connect rejects (no room left). */
   close: () => void;
   snapshot: () => RoomSnapshot;
   subscribe: (listener: () => void) => () => void;
-  setMic: (on: boolean) => Promise<void>;
+  setMic: (on: boolean) => Promise<MicTurn>;
   setCamera: (on: boolean) => Promise<void>;
   /** One's screen on or off; resolves false when the phone refused (the system dialog). */
   setScreenShare: (on: boolean) => Promise<boolean>;
@@ -135,7 +136,13 @@ export interface RoomPlatform {
   Video: ComponentType<{ video: unknown; mirror: boolean; fit: 'cover' | 'contain' }>;
   PreviewVideo: ComponentType<{ streamUrl: string }>;
   openPreview: () => Promise<PreviewCamera | null>;
-  media: { check: () => Promise<CamMicAnswer>; ask: () => Promise<CamMicAnswer> };
+  media: {
+    check: () => Promise<CamMicAnswer>;
+    ask: () => Promise<CamMicAnswer>;
+    askMic: () => Promise<MediaAnswer>;
+  };
+  /** Tells the app's error report why a microphone stayed off: the reason alone, no person. */
+  reportMicOff: (problem: MicProblem) => void;
   audio: RoomAudio;
   devices: DeviceMemory;
   screen: ScreenAwake;

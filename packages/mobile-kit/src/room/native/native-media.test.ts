@@ -1,6 +1,6 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 import type { LiveKitNative } from './livekit-native';
-import { askCamMic, checkCamMic, openPreview } from './native-media';
+import { askCamMic, askMic, checkCamMic, openPreview } from './native-media';
 
 const os = (name: 'ios' | 'android') =>
   Object.defineProperty(Platform, 'OS', { get: () => name, configurable: true });
@@ -36,4 +36,18 @@ test('the preview: the stream url and a stop; none when the camera cannot open',
   expect(stop).toHaveBeenCalled();
   expect(await openPreview(lkWith(async () => ({ mediaStream: undefined, stop })))).toBeNull();
   expect(await openPreview(lkWith(async () => Promise.reject(new Error('NotAllowed'))))).toBeNull();
+});
+
+test('the microphone alone: one Android question; iOS asks inside getUserMedia', async () => {
+  os('android');
+  const request = jest
+    .spyOn(PermissionsAndroid, 'request')
+    .mockResolvedValueOnce('never_ask_again')
+    .mockResolvedValueOnce('denied');
+  expect(await askMic()).toBe('blocked');
+  expect(await askMic()).toBe('denied');
+  expect(request).toHaveBeenCalledWith(P.RECORD_AUDIO);
+  os('ios');
+  expect(await askMic()).toBe('granted');
+  expect(request).toHaveBeenCalledTimes(2);
 });

@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { AppText, Notice } from '../../../ui';
 import { type, useTheme } from '../../../theme';
+import { MicNotice } from '../../preview/MicNotice';
 import { ShareAskBanner } from '../../screen-share';
 import { VideoStage } from '../../video';
 import { RoomControls } from '../RoomControls';
@@ -33,6 +34,15 @@ export function RoomLive(props: RoomLiveProps) {
       {controls.mutedByStaff ? (
         <View style={{ paddingHorizontal: 8, paddingBottom: 8 }}>
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
+        </View>
+      ) : null}
+      {controls.micProblem ? (
+        <View style={{ paddingHorizontal: 8, paddingBottom: 8 }}>
+          <MicNotice
+            problem={controls.micProblem}
+            onFix={controls.turnMicOn}
+            onClose={controls.closeMicNotice}
+          />
         </View>
       ) : null}
       <ShareAskBanner grants={screen.grants} />
