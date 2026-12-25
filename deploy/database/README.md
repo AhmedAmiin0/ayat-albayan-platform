@@ -25,6 +25,12 @@ deploy/database/stop.sh
 
 `keys/cli.ts` makes every password and key anew. It needs an empty folder outside the checkout.
 
+It makes two kinds of keys, and the gateway takes both. The old kind is a token signed with the
+shared secret. The new kind (`sb_publishable_…`, `sb_secret_…`) is only a word: the gateway puts a
+token of the same rights in its place, and that token never leaves the set. All four values of the
+new kind must be in `keys.env`, else `start.sh` refuses. `status-new.json` tells the new kind
+alone, with the address of the gateway inside the network: the night runs its journeys with both.
+
 - `SET_DATA` holds the database, the root key of the vault and the files. Lose `postgres-config/`
   and no saved key of the vault can be read again: a copy of the data needs that folder, too.
 - The passwords in `keys.env` are read at the very first start only. Another file later does not

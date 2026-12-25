@@ -5,9 +5,7 @@ name: ayat-database
 
 x-part: &part
   restart: unless-stopped
-  logging:
-    driver: json-file
-    options: { max-size: 10m, max-file: '3' }
+  logging: { driver: json-file, options: { max-size: 10m, max-file: '3' } }
 
 services:
   db:
@@ -94,8 +92,7 @@ services:
       METRICS_JWT_SECRET: ${JWT_SECRET:?}
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?}
       RELEASE_COOKIE: ${RELEASE_COOKIE:?}
-      # One machine: the parts of a cluster talk to nobody.
-      ERL_AFLAGS: -proto_dist inet_tcp
+      ERL_AFLAGS: -proto_dist inet_tcp # one machine: the parts of a cluster talk to nobody
       GEN_RPC_SOCKET_IP: 127.0.0.1
       CLUSTER_STRATEGIES: ''
       RLIMIT_NOFILE: 10000
@@ -140,11 +137,14 @@ services:
     environment:
       ANON_KEY: ${ANON_KEY:?}
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?}
+      ANON_KEY_ASYMMETRIC: ${ANON_KEY_ASYMMETRIC:?}
+      SERVICE_ROLE_KEY_ASYMMETRIC: ${SERVICE_ROLE_KEY_ASYMMETRIC:?}
       SET_FILES_DOOR: ${SET_FILES_DOOR:-shut}
 
-# Fixed, because pg_hba.conf names it: what comes in through a port on 127.0.0.1 arrives from the
-# network's own address. Through a port on another address docker keeps the caller's.
+# Fixed, because pg_hba.conf names it: a caller through a port on 127.0.0.1 has the network's own
+# address. Through a port on another address docker keeps the caller's.
 networks:
   default:
-    ipam:
-      config: [{ subnet: 10.254.54.0/24, ip_range: 10.254.54.128/25, gateway: 10.254.54.1 }]
+    ipam: { config: [{ subnet: 10.254.54.0/24, ip_range: 10.254.54.128/25, gateway: 10.254.54.1 }] }
