@@ -5,8 +5,6 @@ import { END_KINDS, END_MESSAGES, LAST_DAY } from './end-work.helpers';
 import type { EndWorkDialogProps } from './EndWorkDialog.types';
 import { useEndWorkDialog } from './use-end-work-dialog';
 
-const G = t.hr.file.ending;
-
 /** The last day and the reason; what is still open is a list to walk through, never a lock. */
 export function EndWorkDialog(props: EndWorkDialogProps) {
   const { form, title, kindName } = useEndWorkDialog(props);
@@ -14,8 +12,8 @@ export function EndWorkDialog(props: EndWorkDialogProps) {
     <StaffFormDialog
       form={form}
       title={title}
-      description={G.intro}
-      submitLabel={G.submit}
+      description={t.hr.file.ending.intro}
+      submitLabel={t.hr.file.ending.submit}
       messages={END_MESSAGES}
       onClose={props.onClose}
     >
@@ -25,7 +23,7 @@ export function EndWorkDialog(props: EndWorkDialogProps) {
           <div className="grid gap-1.5">
             <RadioChips
               name={kindName}
-              legend={G.kind}
+              legend={t.hr.file.ending.kind}
               options={END_KINDS}
               value={f.state.value}
               onChange={f.handleChange}
@@ -39,7 +37,7 @@ export function EndWorkDialog(props: EndWorkDialogProps) {
           </div>
         )}
       </form.AppField>
-      <OpenItems person={props.person} />
+      <OpenItems person={props.person} onLeave={props.onClose} />
     </StaffFormDialog>
   );
 }

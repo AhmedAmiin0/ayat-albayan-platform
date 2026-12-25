@@ -2,6 +2,13 @@ import type { Permission } from '@ab/catalog';
 import type { StaffEnding, StaffOpenItem } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { linkOptions } from '@tanstack/react-router';
+import type { MouseEvent } from 'react';
+
+/** A link opened in a new tab or window leaves this one as it is. */
+export function leaving(event: MouseEvent, onLeave: (() => void) | undefined): void {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  onLeave?.();
+}
 
 const NAMES = t.hr.staff.openItems;
 
