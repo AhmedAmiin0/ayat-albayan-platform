@@ -637,14 +637,13 @@ Because the gate depends on `SettingsService` cache, a kill switch flipped by PA
 | Shared boundary tests (outside API) | `packages/shared/src/settings/boundaries.test.ts`, `exports.test.ts`, `layout.test.ts`; `apps/web/src/features/platform/settings/boundaries.test.ts` | per docs/25 §3. |
 | Instances | `deploy/staging/docker-compose.yml:6-14` (single `ayat-api` service, no replicas); `main.ts:21` plain `app.listen`, no cluster; docs/09:17 "single API instance" assumption (feedback limiter) | **Today exactly 1 instance.** All caches are in-process: `SettingsService` (30 s), integration overlay (refresh `SETTINGS_CACHE_MS`), `PermissionCache` (30 s), translations (`translations.service.ts:9` 5 min). Invalidation is local only; cross-instance staleness bounded by TTL. Jobs comment "move to pg_cron / pg-boss when the API scales out" (`scheduling/horizon.job.ts:23`, `reminders/ticker.ts:16`). |
 | LISTEN/NOTIFY / realtime | grep over `apps/api/src` | **none** (no `pg_notify`, `LISTEN`, Supabase realtime channel). |
-| pg-boss | not used (only comments: `webhook/webhook.service.ts:23`, `google-sync/google-sync.job.ts:22`). | |
 | `loadEnv()` | `env.ts:128-134` | parsed per call everywhere (SendGate, dispatch, sender timing, google job poll); overlay refreshed by `IntegrationConfigService` (boot, interval, after admin write). `INTEGRATION_CONFIG_FROM_DB=false` disables DB entirely (unit tests). |
 
 ---
 
 ### 5. In-process jobs (setInterval) and settings they read
 
-All jobs are in-process `setTimeout(first)+setInterval(every)` timers started in `onApplicationBootstrap` (no pg-boss, no @Cron). Settings freshness = `SETTINGS_CACHE_MS` (30 s) on top of the job period.
+All jobs are in-process `setTimeout(first)+setInterval(every)` timers started in `onApplicationBootstrap` (no pg_cron, no @Cron). Settings freshness = `SETTINGS_CACHE_MS` (30 s) on top of the job period.
 
 | Job | File:line | First / every | Settings read (via) |
 |---|---|---|---|

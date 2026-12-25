@@ -98,6 +98,8 @@ jobs:
         run: NAMES="$WORK/names.txt" bash "$RESTORE/needs.sh"
       - name: Restore · switch the sending off and on again
         run: bash "$RESTORE/sending.sh"
+      - name: Restore · does the report that waited get its PDF, without a message?
+        run: bash "$RESTORE/testing/check.sh" papers
       - name: Restore · put the saved keys back
         run: bash "$RESTORE/testing/check.sh" vault
 

@@ -61,7 +61,15 @@ test('package test inputs extend the root inputs instead of replacing them', () 
     }
 });
 
-// Literal root(path) calls and new URL(../ path) strings → repo paths outside tools/scripts.
+/** `{a,b}/x` → `a/x` and `b/x`: a script and the inputs may write the same files either way. */
+function expand(pattern) {
+  const [braces, names = ''] = /\{([^{}]*)\}/.exec(pattern) ?? [];
+  if (!braces) return [pattern];
+  return names.split(',').flatMap((name) => expand(pattern.replace(braces, () => name)));
+}
+
+// Literal root(path) calls, new URL(../ path) strings and globSync(pattern) → repo paths outside
+// tools/scripts; a pattern counts as covered when the inputs name the same one.
 // Paths built from variables (`${DIR}`, listFiles) are not seen: the inputs list them by hand.
 function outsideReads(file) {
   const text = readFileSync(file, 'utf8');
@@ -69,18 +77,20 @@ function outsideReads(file) {
   const fromUrl = [...text.matchAll(/new URL\(['`]((?:\.\.\/)+[^'`$]*)/g)].map((m) =>
     relative(ROOT, resolve(dirname(file), m[1])),
   );
-  return [...fromRoot, ...fromUrl].filter((p) => p && !p.startsWith('tools/scripts'));
+  const fromGlob = [...text.matchAll(/globSync\(['`]([^'`$]+)/g)].flatMap((m) => expand(m[1]));
+  return [...fromRoot, ...fromUrl, ...fromGlob].filter((p) => p && !p.startsWith('tools/scripts'));
 }
 
 test('every literal repo path the @ab/scripts code reads is a test input', () => {
   const globs = testInputs('tools/scripts')
     .filter((g) => g.startsWith('$TURBO_ROOT$/'))
-    .map((g) => g.slice('$TURBO_ROOT$/'.length));
+    .flatMap((g) => expand(g.slice('$TURBO_ROOT$/'.length)));
   const covered = (p) =>
     globs.some((g) => (g.endsWith('/**') ? `${p}/`.startsWith(g.slice(0, -2)) : g === p));
   const reads = codeFiles(join(ROOT, 'tools/scripts')).flatMap(outsideReads);
   assert.ok(reads.includes('deploy/staging/roll.sh'), 'the scan finds root() reads');
   assert.ok(reads.includes('.github/workflows/ci.yml'), 'the scan finds URL reads');
+  assert.ok(reads.includes('apps/api/src/**/*.work.ts'), 'the scan finds patterns');
   assert.deepEqual([...new Set(reads.filter((p) => !covered(p)))], []);
 });
 

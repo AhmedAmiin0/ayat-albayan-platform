@@ -80,8 +80,8 @@ test('a night, then the way back in the order of an emergency, then every damage
     ...['../tools.sh', 'key.sh', 'install.sh', 'check.sh tests'],
     ...['check.sh source', 'check.sh rows', 'check.sh night', 'check.sh leave'],
     ...['open.sh', 'start.sh', 'check.sh target', 'load.sh', 'compare.sh'],
-    ...['names.sh', 'check.sh names', 'needs.sh', 'sending.sh', 'check.sh vault'],
-    ...['load.sh', 'compare.sh', 'check.sh damage', 'clean.sh'],
+    ...['names.sh', 'check.sh names', 'needs.sh', 'sending.sh', 'check.sh papers'],
+    ...['check.sh vault', 'load.sh', 'compare.sh', 'check.sh damage', 'clean.sh'],
   ]);
   assert.equal(env.RESTORE, FOLDER);
   const missing = scripts

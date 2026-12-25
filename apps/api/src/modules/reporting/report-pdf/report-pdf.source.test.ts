@@ -59,6 +59,15 @@ describe('ReportPdfSource — one report and everything around it', () => {
     ]);
   });
 
+  it('asks whether the report is quiet and hands it on: a restored copy tells nobody', async () => {
+    const quiet = { ...report, paper_quiet: true };
+    const { db, calls } = fakeDb(tables({ lesson_reports: [{ data: quiet }] }));
+    const src = await new ReportPdfSource(db).load('r1', EPOCH);
+    expect(src?.report.paper_quiet).toBe(true);
+    const read = calls.find((c) => c.table === 'lesson_reports' && c.method === 'select');
+    expect(String(read?.args[0]).split(', ')).toContain('paper_quiet');
+  });
+
   it('skips the completed-before count when the lesson already has its sequence number', async () => {
     const { db, calls } = fakeDb(tables({ v_lesson_sequence: [{ data: { seq: 9 } }] }));
     const src = await new ReportPdfSource(db).load('r1', EPOCH);

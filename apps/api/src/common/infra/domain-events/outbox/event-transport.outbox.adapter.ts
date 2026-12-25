@@ -27,7 +27,7 @@ const DEFAULTS: Required<OutboxTransportOptions> = {
   batch: 25,
   maxPasses: 40,
 };
-// poll: the ticker is the delivery itself until a queue adapter replaces it; the partial due
+// poll: the ticker is the delivery itself, so an event needs nothing but Postgres; the partial due
 // index keeps an empty tick to one index probe. First run late: every API test boots AppModule.
 const TIMING = { firstMs: 30_000, everyMs: 5_000 };
 

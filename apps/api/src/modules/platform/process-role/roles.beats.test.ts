@@ -4,7 +4,14 @@ import { backgroundJobs } from '@/config/role/background-job';
 import { bootIn } from './roles.boot.probe';
 
 /** The interval jobs: each starts a Ticker, whose heartbeat ticker.beats.test.ts covers. */
-const INTERVAL_JOBS = ['expenses', 'report-pdf', 'crm-media-copy', 'calls-sweeper', 'google-sync'];
+const INTERVAL_JOBS = [
+  'expenses',
+  'work',
+  'work-upkeep',
+  'crm-media-copy',
+  'calls-sweeper',
+  'google-sync',
+];
 
 afterEach(() => {
   vi.useRealTimers();
@@ -22,6 +29,14 @@ describe('heartbeats on the real AppModule (docs/09 «Readiness»)', () => {
   it('worker: every interval job beats through its Ticker', async () => {
     const probe = await bootIn('worker');
     expect(INTERVAL_JOBS.filter((n) => !probe.tickers.includes(n))).toEqual([]);
+    expect(probe.tickers).not.toContain('report-pdf');
+  }, 60_000);
+
+  it('worker with WORK_OFF=report.paper: the old timer prints, and no lane takes papers', async () => {
+    vi.stubEnv('WORK_OFF', 'report.paper');
+    const probe = await bootIn('worker');
+    expect(probe.beats).toContainEqual(['report-pdf', 'ReportPdfJob']);
+    expect(probe.tickers).not.toContain('work');
   }, 60_000);
 
   // A job logs its own error under its class name, and BeatBook.failLogged finds the beat by it:

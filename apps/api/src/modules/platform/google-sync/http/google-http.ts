@@ -12,7 +12,7 @@ import {
   toGoogleError,
 } from './google-error';
 
-/** Today's `timeout: 30_000, retry: false`: the core never retries (backoff and pg-boss do). */
+/** Today's `timeout: 30_000, retry: false`: the core never retries (backoff does). */
 const TIMEOUT_MS = 30_000;
 
 /**

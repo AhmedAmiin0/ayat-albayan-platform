@@ -115,7 +115,7 @@ flowchart LR
 Three facts surprise most new readers.
 
 - Everything named "staging" is production: the compose project, the server folder, the deploy workflow and the GitHub environment (deploy/staging/docker-compose.yml:42-43; .github/workflows/db-migrate.yml:2-3).
-- There is no pg-boss and no pg_cron. The 29 jobs are in-process timers inside the worker (apps/api/src/common/jobs/ticker.ts:20-27).
+- There is no pg-boss and no pg_cron. Clocks are in-process timers inside the worker (apps/api/src/common/jobs/ticker/ticker.ts); heavy work (a report's paper) is a row in `work_items`, handed on through one port (apps/api/src/common/jobs/work, docs/09 «Heavy work»).
 - The API opens no Postgres connections. It reaches the database over HTTPS through PostgREST with the service-role key (apps/api/src/common/db/db.module.ts:10-24).
 
 ## 2. Deployment and environments
@@ -469,19 +469,21 @@ sequenceDiagram
   participant P as WhatsApp provider
   participant G as Guardian
   T->>A: Submit the lesson report
-  A->>DB: submit_report, PDF pending
-  A->>W: Run report-pdf now
-  W->>DB: Claim the pending report version
+  A->>DB: submit_report, PDF pending and its work item, one commit
+  A->>W: Look at the paper lane now
+  W->>DB: Claim the work item
+  W->>DB: Read the report_ready rule: is the family told?
+  W->>DB: Claim the report version
   W->>W: Render HTML to an A4 PDF in headless Chromium
   W->>S: Upload the PDF to the reports bucket
-  W->>DB: Read the report_ready rule and queue the guardian message
-  W->>DB: Mark the PDF ready
+  W->>DB: Queue the guardian message, if the rule is on
+  W->>DB: Mark the PDF ready, then the work item done
   W->>P: Sender sends the template with the PDF link
   P->>G: WhatsApp message
   P-->>A: Status webhooks move the delivery ticks
 ```
 
-Sources: modules/reporting/reports/submit/report-pdf.queue.ts:28; modules/reporting/report-pdf/report-pdf.job.ts:71-145; report-pdf/render/pdf-renderer.ts; report-pdf/report-pdf.publisher.ts:50-62. A report stuck in rendering is put back in the queue (report-pdf.job.ts), and a report_ready rule that cannot be read holds the report back rather than sending it wrong.
+Sources: modules/reporting/reports/submit/report-pdf.queue.ts:28; modules/reporting/report-pdf/report-pdf.job.ts:71-145; report-pdf/render/pdf-renderer.ts; report-pdf/report-pdf.publisher.ts:50-62. The taker is report-pdf/paper/report-paper.taker.ts; with `WORK_OFF=report.paper` the old timer (report-pdf.job.ts) prints instead. A process that dies midway loses nothing: the hold on its item ends and the next one starts over. A report_ready rule that cannot be read holds the report back before it is printed rather than sending it wrong; after 50 refusals (about four hours), or a day of them, the report shows as failed and the admins get a bell.
 
 ### 7.4 Payments and payouts
 
@@ -615,7 +617,7 @@ Security findings and their fixes are tracked in a private operations report kep
 
 ### Docs
 
-docs/04-architecture.md is on CLAUDE.md's "Read first" list but predates the current stack (it names pg-boss jobs, other hosting and an OpenAPI contract diff). Trust this document and the code where they differ. docs/ has no index yet, and some file numbers repeat.
+docs/04-architecture.md is on CLAUDE.md's "Read first" list but predates the current stack (it names other hosting and an OpenAPI contract diff). Trust this document and the code where they differ. docs/ has no index yet, and some file numbers repeat.
 
 ## 10. Operations: deploy, rollback and jobs
 
@@ -644,9 +646,10 @@ A merge to develop that passes ci reaches production, alone or folded into a lat
 |---|---|
 | 10 s | calls-sweeper |
 | 30 s, or when kicked | message-sender (chat and main lanes) |
-| 1 min | report-pdf (goes on at once while a full turn printed something), google-sync, family-push, crm-media-copy |
+| 5 s, or when kicked | work: one look per lane of heavy work (today: `paper`) |
+| 1 min | report-pdf (only with `WORK_OFF=report.paper`; goes on at once while a full turn printed something), google-sync, family-push, crm-media-copy |
 | 5 min | reminders, follow-ups, lesson-rating, crm-confirm-sweep, meeting-max-duration |
-| 10 min | lessons-auto-held, external-catch-up, inbound-catch-up |
+| 10 min | lessons-auto-held, external-catch-up, inbound-catch-up, work-upkeep |
 | 15 min | subscription-alerts, push-receipts, short-link-expiry, given-up-watch |
 | Hourly | course-pause-resume, recording-maintenance |
 | 6 h | expenses |

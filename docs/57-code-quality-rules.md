@@ -127,8 +127,8 @@ Notes per rule (what is already there and what is missing):
   for Google (`google-client.port.ts`), WhatsApp (`WhatsappClient` in `whatsapp.types.ts`), LiveKit
   (`RoomClient` ×2), sign-in codes (2 `*.adapter.ts`), settings rules (`settings-rules.port.ts`); Stripe
   (7 files import `stripe` directly) and S3/MinIO (5 files import `@aws-sdk` directly) are not wrapped.
-- **R9.** The `Ticker` comment says it: «one API instance … Move to pg_cron / pg-boss when the API
-  scales out». Module-level stores and in-memory caches (`memory-cache.store.ts`) assume one process;
+- **R9.** The clocks run in one worker (`Ticker`, the worker lease); heavy work is a row in
+  `work_items` that several processes can share (docs/09 «Heavy work»). Module-level stores and in-memory caches (`memory-cache.store.ts`) assume one process;
   a Redis cache exists (`common/infra/cache/redis-*.ts`). §4 and §10 make events the scale path.
 
 ## 2. Conventions
@@ -286,7 +286,7 @@ packages/shared/src/events/
 packages/shared/src/teaching/lesson.events.ts
 apps/api/src/common/events/
   event-bus.port.ts     // publish(event), on(name, listener)
-  event-bus.in-process.adapter.ts   // today (one instance); outbox + pg-boss adapter when scaled out
+  event-bus.in-process.adapter.ts   // today (one instance); the outbox adapter delivers across processes
   events.outbox.repo.ts // insert in the same transaction; dedup key = event id (rule 8)
 apps/api/src/modules/finance/subscriptions/alerts/alerts.listener.ts // on('lesson.held')
 packages/db migration: realtime.send(topic 'events:staff', event name, ids) from the outbox
@@ -437,6 +437,7 @@ hot request paths kept), the `readAll` callers (22 files that page through a who
 | Supabase Realtime **postgres_changes** | `cc/messaging/channels/channel-live.ts` (`channel_messages`), `cc/messaging/calls/calls-realtime.ts` | student channel, calls |
 | Realtime presence | `cc/messaging/channels/presence-live.ts`, `presence-watch.ts` | who is online in a channel |
 | Webhooks in | `messaging/webhook/*` (Meta, Evolution, Kapso), Stripe, LiveKit | outside events into the API |
+| Work queue: rows in `work_items` behind `work-queue.port.ts` | `apps/api/src/common/jobs/work` | heavy, slow or mass work (docs/09 «Heavy work») |
 | No pg-boss / pg_cron jobs from the API, no socket gateway, no `EventEmitter` | — | — |
 
 ### 4.2 Polling sites (clients)
@@ -903,7 +904,7 @@ default test, a render-count test for #5).
    only in preview/staging builds?
 6. **Coverage gate number:** built, §7.4: 90 % lines and 80 % branches of a new logic file, 90 % of the
    changed lines of an old one.
-7. **Events transport:** outbox table + Supabase Realtime broadcast (proposed, uses what exists), or add
-   pg-boss now for the API-side listeners as well?
+7. **Events transport:** decided: the outbox table + Supabase Realtime broadcast; heavy work goes to
+   `work_items`, never into a listener.
 8. **Zustand persistence on the web:** drafts in `sessionStorage` (today: tab life) or `localStorage`
    (survive a closed tab)?

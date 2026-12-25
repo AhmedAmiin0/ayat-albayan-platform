@@ -592,6 +592,8 @@ Good: the same two lines as in step 4. Now they speak of the new project.
 ### 8. Sending off
 
 The copy remembers messages that were waiting. Without this step families would get them again.
+Reports that waited for their PDF get it in the copy, and nobody is told: the lost platform may
+have done it. One whose PDF had failed gets it when a person asks for it again, also quietly.
 
 ```sh
 psql "$TARGET_URL" -X -v ON_ERROR_STOP=1 -f "$R/sql/sending-off.sql"
@@ -669,6 +671,8 @@ This makes the changes that came after the copy. Often there are none, and that 
 `start.sh` said in step 4: `… of them older than the newest in the copy`. Was that number not `0`?
 Then add `--include-all` to both commands.
 
+Were there changes? Then do step 8 once more: a new change can bring work of its own that waits.
+
 ### 12. Start the platform, still silent
 
 First let the background worker start, or the deploy waits for it and turns red. All switches of
@@ -738,7 +742,16 @@ lessons that are over do not go out any more.
    the worker again, because they remember the old switches for a minute or longer.
 3. Look into «المحادثات» for some minutes: does a message go out and arrive?
 
-What waited in the copy stays held. Most of it was sent long ago. This shows how much there is of
+A report that waited for its PDF in the copy gets it; one whose PDF had failed gets it only when an
+admin makes it again. No message goes to the family in either case: most likely the old platform has
+sent it since. Such a report does not show in the family portal by itself, because it was never sent
+from here; staff see it.
+
+Other heavy work that waited in the copy and can itself reach somebody is not held but ended
+(`stopped`, code `restored`), and the worker removes those rows a week later: asking for it again is
+a decision of the academy. Today no such work exists.
+
+What else waited in the copy stays held. Most of it was sent long ago. This shows how much there is of
 each kind, for example `message|report_ready|12`:
 
 ```sh

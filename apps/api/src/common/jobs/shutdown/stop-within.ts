@@ -1,10 +1,8 @@
 import { Logger } from '@nestjs/common';
+import type { StopOutcome, Stoppable } from './shutdown.types';
 
 /** Below Docker's 30 s stop_grace_period (deploy/staging/docker-compose.yml). */
 export const SHUTDOWN_BOUND_MS = 20_000;
-
-interface Stoppable { stop: () => Promise<unknown> }
-type StopOutcome = 'stopped' | 'timed-out';
 
 const log = new Logger('Shutdown');
 const report: Record<StopOutcome, (ms: number) => void> = {

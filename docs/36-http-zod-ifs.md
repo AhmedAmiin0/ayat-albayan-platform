@@ -278,7 +278,7 @@ export function createApiClient(opts: ApiClientOptions): ApiClient; // timeout: 
 export const publicApi: ApiClient; // createApiClient({ …, accessToken: async () => null })
 ```
 
-No function takes more than 3 parameters. The core has no retries: send paths must never resend an `uncertain` request, and retries stay where they are today (send-plan, google `backoff.ts`, pg-boss).
+No function takes more than 3 parameters. The core has no retries: send paths must never resend an `uncertain` request, and retries stay where they are today (send-plan, google `backoff.ts`, `work_items`).
 
 ## 5. Risks
 

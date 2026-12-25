@@ -1,8 +1,9 @@
 -- Stops everything a restored academy would send by itself (docs/backups.md). Run it after the rows
 -- are in and BEFORE any api or worker starts. Plain SQL: it also runs in the project's SQL editor.
--- Safe to run again, deletes nothing: the values of before stay in restore_ops.sending_before, and
--- a second run does not remember its own work. Sending on again: first sending-on-worker.sql, last
--- sending-on-switches.sql.
+-- Safe to run again, deletes nothing: the values of before stay in restore_ops.sending_before (but
+-- for heavy work, which stays ended, and for reports without a PDF, which stay quiet), and a second
+-- run does not remember its own work.
+-- Sending on again: first sending-on-worker.sql, last sending-on-switches.sql.
 begin;
 
 -- On the database the academy works with this would stop the academy, and hold for good what waits.
@@ -99,6 +100,32 @@ where direction = 'outbound' and status = 'queued'
   and next_attempt_at is distinct from '2100-01-01T00:00:00Z';
 update public.domain_events set next_attempt_at = '2100-01-01T00:00:00Z'
 where processed_at is null and parked_at is null and next_attempt_at <> '2100-01-01T00:00:00Z';
+
+-- A report that waited for its PDF gets it once a worker runs, and nobody is told: the old platform
+-- has done that since. The same for one whose PDF had failed or was never asked for, when a person
+-- asks for it here. A copy from before the column has nothing to hold here.
+do $$
+begin
+  if exists (select from information_schema.columns
+             where table_schema = 'public' and table_name = 'lesson_reports'
+               and column_name = 'paper_quiet') then
+    update public.lesson_reports set paper_quiet = true
+    where status = 'submitted' and pdf_status is distinct from 'ready' and not paper_quiet;
+    perform public.ask_missing_report_papers();
+  end if;
+end $$;
+
+-- Heavy work that can itself reach a person or another company is stopped for good: the old
+-- platform may have done it since. Only the kinds named here go on; they write to our own rows and
+-- files alone (reaches: 'inside' in their x.work.ts). A new kind is stopped until it is named.
+do $$
+begin
+  if to_regclass('public.work_items') is not null then
+    update public.work_items
+       set state = 'stopped', code = 'restored', token = null, ended_at = now()
+     where state = 'open' and kind <> all (array['report.paper']);
+  end if;
+end $$;
 
 commit;
 

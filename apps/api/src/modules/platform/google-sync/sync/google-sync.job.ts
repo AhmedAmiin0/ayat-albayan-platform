@@ -26,8 +26,8 @@ export function msUntilReconcile(now: Date): number {
 /**
  * The Google sync worker (docs/24 §3): drains the outbox every minute (GOOGLE_SYNC_POLL_MS in e2e)
  * and after a kick (an admin action), and re-queues the window's platform lessons daily at 05:00
- * Riyadh. ponytail: in-process and single-flight like ReportPdfJob, not pg-boss: the claim is a
- * row-locked compare-and-set with a token, so a second API instance only shares the work.
+ * Riyadh. In-process and single-flight on its own table (one calendar takes one write at a time):
+ * the claim is a row-locked compare-and-set with a token, so a second process only shares the work.
  */
 @BackgroundJob({ name: 'google-sync', kick: 'kick' })
 @Injectable()

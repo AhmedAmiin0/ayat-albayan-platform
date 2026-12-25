@@ -43,7 +43,8 @@ export function minioStore(m: MinioEnv): S3Store {
   const internal = s3Client(m, m.endpoint);
   const publicHost = s3Client(m, m.publicUrl);
   return new S3Store({
-    send: (command: S3Command) => internal.send(command as Parameters<S3Client['send']>[0]),
+    send: (command: S3Command, abortSignal) =>
+      internal.send(command as Parameters<S3Client['send']>[0], { abortSignal }),
     // A slot's size and type stay request headers MinIO checks (absent on a GET: nothing to sign).
     // An upload slot is one-off: signed now, it keeps its full 15 minutes.
     sign: (command, seconds) => {

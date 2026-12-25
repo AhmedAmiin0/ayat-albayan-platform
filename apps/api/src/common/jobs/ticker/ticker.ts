@@ -27,8 +27,8 @@ interface TickerOptions extends TickerTiming {
  * In-process interval with single flight: a tick while the previous run is still going joins it
  * instead of starting a second one, so a slow database never stacks runs; kick() queues one more
  * run instead (timer 'kick' makes the timers kick). Timers are unref'd.
- * ponytail: in-process timers, one process at a time (the worker lease, docs/09 «Worker
- * handover»); move to pg_cron / pg-boss if the jobs must run on more than one.
+ * One process at a time (the worker lease, docs/09 «Worker handover»); work that several processes
+ * share goes to work_items instead (docs/09 «Heavy work»).
  */
 export class Ticker {
   private readonly log: Logger;

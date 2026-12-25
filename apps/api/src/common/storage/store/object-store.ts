@@ -14,6 +14,8 @@ export interface PutObject extends ObjectKey {
   contentType: string;
   /** Only when no object holds the key (If-None-Match: *); a present one throws ObjectExists. */
   ifAbsent?: boolean;
+  /** Ends the request, so it cannot land late over a newer object. S3 only: Supabase has no cut. */
+  signal?: AbortSignal | undefined;
 }
 
 /** A put with ifAbsent found the key already taken (S3 412): the object there was kept. */

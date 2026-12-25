@@ -88,9 +88,10 @@ export class StorageService {
 
   /** Server-side write (overwrites); the stored path to keep. A refused write throws. */
   async upload(ref: Upload): Promise<string> {
-    const t = this.target(ref);
-    await t.store.put({ ...t.key, body: ref.body, contentType: ref.contentType });
-    return t.path;
+    const { body, contentType, signal } = ref;
+    const { store, key, path } = this.target(ref);
+    await store.put({ ...key, body, contentType, signal });
+    return path;
   }
 
   download(ref: ObjectRef): Promise<Uint8Array | null> {

@@ -11,7 +11,7 @@ const STEPS = [...SCRIPT.matchAll(/^ {2}([a-z]+)\) \w+ ;;$/gm)].map(([, name = '
 const ANY = { node: '', pnpm: '', psql: '', sudo: '' };
 
 test('every step but the unit tests stops at an address that is not the local one', () => {
-  assert.equal(STEPS.length, 9);
+  assert.equal(STEPS.length, 10);
   const near = ['', `${LOCAL_URL}?host=db.example.com`, LOCAL_URL.replace('54322', '1')];
   // The first is the address of another machine that every trial gets without a word of its own.
   const envs: Record<string, string>[] = [{}, ...near.map((TARGET_URL) => ({ TARGET_URL }))];

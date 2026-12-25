@@ -21,6 +21,7 @@ ExpensesModule ExpensesJob
 FamilyPushModule FamilyPushJob
 FollowUpsModule FollowUpsJob
 HealthModule GivenUpJob
+HealthModule GivenUpWorkListener
 HealthModule JobWatchJob
 InboundCatchUpModule InboundCatchUpJob
 InboxJobsModule InboxAutoAssignJob
@@ -41,6 +42,7 @@ ProcessRoleModule ConfigReloadJob
 PushReceiptsModule PushReceiptsJob
 RemindersModule RemindersJob
 ReportPageModule ReportPublicLimit
+ReportPdfModule PaperBellListener
 ScheduleNoticesModule ScheduleNotices
 ScriptRelayModule RelayLimit
 ShortLinksAdminModule GateLimit
@@ -72,4 +74,5 @@ WhatsappSharedModule SenderWake
 WhatsappSharedModule Symbol(WHATSAPP_CLIENT) = LiveWhatsappClient
 WhatsappSharedModule TemplateMissing
 WhatsappSharedModule WindowHold
+WorkModule WorkUpkeepJob
 WorkerLeaseModule WorkerLease
