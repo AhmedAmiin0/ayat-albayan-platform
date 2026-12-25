@@ -1,14 +1,13 @@
 name: test-strength
 # Do the tests notice a mistake (docs/57 §7.4)? Every night all logic that has mutation tests; on a
-# pull request only the logic files it changes, plus how much of them the tests reach. That is one
-# machine, for a few seconds when the pull request is a draft or changes no logic file.
+# pull request only the logic it changes, plus how much of that the tests reach. That is one machine,
+# for a few seconds when the pull request is a draft or changes no logic (nor takes a test away).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'apps/**/*.ts'
       - 'packages/**/*.ts'
-      - '!**/*.test.ts'
       - '!**/*.types.ts'
       - '**/stryker.config.mjs'
       - 'tools/scripts/ci-checks/lint/testing/strength/**'
@@ -59,7 +58,7 @@ jobs:
         run: timeout 15m node tools/scripts/ci-checks/lint/testing/strength/coverage.ts HEAD^1
       - name: Whether the tests notice a mistake in them
         if: ${{ !cancelled() && steps.look.outputs.logic == 'true' }}
-        run: timeout 20m node tools/scripts/ci-checks/lint/testing/strength/mutation.ts HEAD^1
+        run: timeout 25m node tools/scripts/ci-checks/lint/testing/strength/mutation.ts HEAD^1
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.look.outputs.logic == 'true' }}
         with:
@@ -94,6 +93,9 @@ jobs:
       - uses: ./.github/actions/pnpm-store
       - run: pnpm i --frozen-lockfile
       - run: pnpm --filter "./${{ matrix.workspace }}" mutation
+      - name: Every file below the limit
+        if: ${{ !cancelled() }}
+        run: node tools/scripts/ci-checks/lint/testing/strength/weak-files-page.ts '${{ matrix.workspace }}'
       - name: Name the report after its workspace
         id: report
         if: ${{ !cancelled() }}

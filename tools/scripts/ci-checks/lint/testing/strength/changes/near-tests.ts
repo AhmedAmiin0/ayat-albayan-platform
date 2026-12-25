@@ -8,7 +8,7 @@ function foldersOf(file: string): string[] {
 }
 
 /** The unit's folder of a test: the folder that holds it, or that holds its `tests/`. */
-const unitOf = (test: string): string => posix.dirname(test).replace(/\/tests$/, '');
+export const unitOf = (test: string): string => posix.dirname(test).replace(/\/tests$/, '');
 
 /**
  * The tests of a file's unit and of the units around it (rule 4: tests next to the code). The tests

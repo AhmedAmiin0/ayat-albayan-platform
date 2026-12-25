@@ -24,5 +24,5 @@ export const API_TEST = {
 
 export default mergeConfig(testConfig(), {
   ...API_TEST,
-  test: { ...API_TEST.test, include: ['bundle/**/*.test.mjs', 'lint.blocks.test.mjs'] },
+  test: { ...API_TEST.test, include: ['bundle/**/*.test.mjs', '*.test.mjs'] },
 });

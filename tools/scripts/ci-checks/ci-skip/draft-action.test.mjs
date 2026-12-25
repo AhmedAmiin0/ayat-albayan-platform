@@ -1,5 +1,5 @@
-// .github/actions/draft: only a pull request that is a draft NOW skips the work (test-strength.yml,
-// classroom-live.yml).
+// .github/actions/draft: only a pull request that is a draft NOW skips the work of ci.yml,
+// test-strength.yml and classroom-live.yml.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -48,8 +48,12 @@ test('without an answer, or without a pull request, the work runs', () => {
   assert.deepEqual(asked(`echo '{"draft":true}'`, ''), { status: 0, output: 'draft=false\n' });
 });
 
-test('neither workflow goes by the copy in the event', () => {
-  for (const file of ['test-strength.yml', 'classroom-live.yml']) {
+test('it does not wait long for an answer', () => {
+  assert.match(step.run, /curl [^|]*--max-time 20 --retry 2/);
+});
+
+test('no workflow goes by the copy in the event', () => {
+  for (const file of ['ci.yml', 'test-strength.yml', 'classroom-live.yml']) {
     const text = github(`workflows/${file}`);
     assert.doesNotMatch(text, /github\.event\.pull_request\.draft/, file);
     assert.match(text, /uses: \.\/\.github\/actions\/draft/, file);

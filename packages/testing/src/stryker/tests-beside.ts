@@ -1,28 +1,28 @@
-import { globSync, readFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { globSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
 
-/** Tests in its folder, or in `tests/` there: those with its name, else those that import it. */
-function testsOf(file: string, cwd: string): string[] {
-  const name = basename(file, '.ts');
-  const near = globSync(`${dirname(file)}/{,tests/}*.test.ts`, { cwd });
-  const own = near.filter((test) => basename(test).startsWith(`${name}.`));
-  const imports = [`/${name}'`, "from '.'", "from '..'"];
-  const importing = (test: string): boolean => {
-    const text = readFileSync(join(cwd, test), 'utf8');
-    return imports.some((from) => text.includes(from));
-  };
-  return own.length > 0 ? own : near.filter(importing);
+/** Tests carrying its name; else all in the closest folder (or `tests/` there) that has some. */
+function testsOf(file: string, cwd: string, folder = dirname(file)): string[] {
+  const near = globSync(`${folder}/{,tests/}*.test.ts`, { cwd });
+  const own = near.filter((test) => basename(test).startsWith(`${basename(file, '.ts')}.`));
+  if (own.length > 0) return own;
+  return near.length > 0 || folder === '.' ? near : testsOf(file, cwd, dirname(folder));
+}
+
+/** The files that patterns name, read as Stryker does: `!` leaves out, a later one takes in. */
+function named(patterns: readonly string[], cwd: string): string[] {
+  const files = new Set<string>();
+  for (const pattern of patterns) {
+    const found = globSync(pattern.replace(/^!/, ''), { cwd });
+    found.forEach((file) => (pattern.startsWith('!') ? files.delete(file) : files.add(file)));
+  }
+  return [...files];
 }
 
 /**
- * The tests beside the files a mutation run names (`!` leaves out). In a workspace with much wiring
- * vitest's `related` is most of the suite, and the first run then takes longer than Stryker waits.
+ * The tests beside the files a mutation run names. In a workspace with much wiring vitest's
+ * `related` is most of the suite, and the first run then takes longer than Stryker waits.
  */
 export function testsBeside(patterns: readonly string[], cwd = process.cwd()): string[] {
-  const exclude = patterns.filter((p) => p.startsWith('!')).map((p) => p.slice(1));
-  const files = globSync(
-    patterns.filter((p) => !p.startsWith('!')),
-    { cwd, exclude },
-  );
-  return [...new Set(files.flatMap((file) => testsOf(file, cwd)))].sort();
+  return [...new Set(named(patterns, cwd).flatMap((file) => testsOf(file, cwd)))].sort();
 }

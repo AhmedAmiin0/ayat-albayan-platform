@@ -655,11 +655,12 @@ changed and who decided it.
 
 1. **Changed-files coverage** (built: `.github/workflows/test-strength.yml`, job «changed
    files»; code in `tools/scripts/ci-checks/lint/testing/strength/`): runs the tests near the
-   logic files a pull request changes (their folder and the two above it, rule 4) and writes each
-   file's share into the run's summary. A file whose import paths alone changed is left out. A **new**
-   logic file below **90 % lines / 80 % branches** fails it, and so does a red test. A file
-   that was there before is only named: many are still below (§7.1), and a small fix must not be held
-   up by old debt. The workspace totals have no floor yet.
+   logic a pull request changes (their folder and the two above it, rule 4) and writes each file's
+   share into the run's summary. Two things fail it, besides a red test: a **new** logic file below
+   **90 % lines / 80 % branches**, and an old one of whose **changed lines** less than **90 %** are
+   tested. The rest of an old file is only named: many are still below (§7.1), and a small fix must
+   not be held up by old debt. A file that only moved, or whose import paths or comments alone
+   changed, does not count. The workspace totals have no floor yet.
 2. **No focused or silent skips:** `vitest/no-focused-tests`, `jest/no-focused-tests`, and a rule that
    allows `skip` only as `test.skip(condition, 'reason')`/`it.skipIf(cond)` (error, no baseline needed:
    0 today).
@@ -668,10 +669,14 @@ changed and who decided it.
    untested files sit in `refactor/guards/untested.json` and may only shrink.
 4. **Mutation testing** (built, the same workflow): Stryker puts small mistakes into the logic, one at
    a time, and counts how many the tests notice; below **80 %** fails. Every night it runs over
-   everything listed here (job «all logic»), on a pull request only over the changed files among them
-   (the same job «changed files»). Each workspace has a `stryker.config.mjs` on the shared
+   everything listed here (job «all logic») and names every file below the limit in the run's
+   summary. On a pull request (the same job «changed files») it runs over the changed files among
+   them: a new file whole, of an old one the changed lines; when a test is deleted or loses lines,
+   the file it is about whole. Above 500 lines in all the largest are left to the night, and the
+   summary says so. Each workspace has a `stryker.config.mjs` on the shared
    `mutationConfig` (`@ab/testing/stryker`) and one script, `mutation`. In `packages/core`, `money`,
-   `schedule` and `time` it covers every logic file, a new one included; in `apps/api` every
+   `schedule` and `time` it covers every logic file, a new one included (and the schemas with rules
+   of their own that their configs name); in `apps/api` every
    `*.plan.ts`, `*.rules.ts` and `*.policy.ts`, `common/rules` and the few files its config names; in
    `catalog`, `client-core` and `shared` the files their config names. A test that needs a process of
    its own (another host zone, the main thread's stack) is left out in `vitest.mutation.config.mts`:

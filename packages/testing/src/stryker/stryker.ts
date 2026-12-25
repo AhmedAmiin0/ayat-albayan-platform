@@ -14,9 +14,10 @@ interface MutationConfig {
 
 /** What holds no decisions: types, schemas, wiring, barrels and what tests bring along. */
 export const NO_LOGIC: readonly string[] = [
-  '!src/**/*.{test,test-util,fakes,types,schemas,routes,keys,builder}.ts',
+  '!src/**/*.{test,test-util,fake,fakes,fixture,fixtures,probe}.ts',
+  '!src/**/*.{types,schemas,routes,keys,builder,module,d,gen}.ts',
   '!src/**/{index,schemas,*-schemas}.ts',
-  '!src/**/{tests,testing}/**',
+  '!src/**/{test,tests,testing}/**',
 ];
 
 /** Every source file with decisions in it. */
@@ -35,7 +36,8 @@ export function mutationConfig(options: Options = {}): MutationConfig {
     mutate,
     coverageAnalysis: 'perTest',
     thresholds: { high: 90, low: 80, break: 80 },
-    reporters: ['clear-text', 'progress', 'html'],
+    reporters: ['clear-text', 'progress', 'html', 'json'],
+    jsonReporter: { fileName: 'reports/mutation/mutation.json' },
     htmlReporter: { fileName: 'reports/mutation/index.html' },
     clearTextReporter: { allowColor: false, logTests: false, reportMutants: true },
     tempDirName: '.stryker-tmp',
