@@ -26,6 +26,11 @@ export interface FilterPillsProps<V extends string> {
    * its date): a 4pt gap, never growing; with large text the strip shrinks and scrolls sideways.
    */
   dense?: boolean;
+  /**
+   * Keep the picked pill in view: the scrolling row moves to it once laid out (a list that opens
+   * on a later stage). Off by default, so existing rows stay as they are.
+   */
+  follow?: boolean;
 }
 
 /** The frame the pills sit in: a wrapping row or one sideways-scrolling row. */
@@ -35,4 +40,6 @@ export interface PillsRowProps {
   fit: boolean;
   dense: boolean;
   children: ReactNode;
+  /** The picked value, when the row follows the pick (each child's key is its value). */
+  follow?: string;
 }

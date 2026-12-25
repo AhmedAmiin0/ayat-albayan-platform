@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { functionBody, migration } from './contact-migrations.test-util';
+import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
 const page = migration('20261229000150_contact_page.sql');
 const phase2 = migration('20261227000130_inbox_page.sql');

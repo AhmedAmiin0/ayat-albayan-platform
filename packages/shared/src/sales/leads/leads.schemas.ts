@@ -1,10 +1,9 @@
-import { LEAD_SOURCES, LEAD_STATUSES } from '@ab/catalog';
+import { LEAD_SOURCES, leadStatusSchema } from '@ab/catalog';
 import { instant, pageQuery } from '@ab/core';
 import { z } from 'zod';
 import { FOLLOW_UP_NOTES } from '../../messaging';
 import { leadColumnQueryShape } from '../../people/schemas';
 
-export const leadStatusSchema = z.enum(LEAD_STATUSES);
 export const leadSourceSchema = z.enum(LEAD_SOURCES);
 /** 'lead' means they opted out, so resuming needs the admin's explicit confirm (R-LEAD-05). */
 export const LEAD_PAUSERS = ['lead', 'admin'] as const;

@@ -119,6 +119,7 @@ PageMarksModule
 PaymentsModule
 PayoutsModule
 PeopleEditModule
+PipelineModule
 PortalModule
 PresenceModule
 PriceListsModule

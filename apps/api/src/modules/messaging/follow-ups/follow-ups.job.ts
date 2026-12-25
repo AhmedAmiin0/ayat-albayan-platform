@@ -1,14 +1,12 @@
 import { nextFollowUpAt, type FollowUpNote } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
-import { ruleOf, timingOf } from '@/common/rules/rule-of';
 import { Ticker, TickerJob } from '@/common/jobs';
-import { NotificationPolicy } from '@/modules/messaging/notification-rules';
-import { FollowUpSlots, type SlotWindow } from './follow-up-slots';
+import { FollowUpSlots } from './follow-up-slots';
+import { FollowUpTiming } from './follow-up-timing';
 import {
   followUpDedupKey, followUpRow, followUpStep, leadZone, pickTwoSlots, sameInstant,
   type FollowUpLeadRow,
 } from './follow-ups.plan';
-import { FollowUpsSettings } from './follow-ups.settings';
 import { FollowUpsRepo } from './follow-ups.repo';
 import { BackgroundJob } from '@/config/role/background-job';
 
@@ -55,8 +53,7 @@ export class FollowUpsJob extends TickerJob {
   constructor(
     private readonly queries: FollowUpsRepo,
     private readonly slots: FollowUpSlots,
-    private readonly settings: FollowUpsSettings,
-    private readonly policy: NotificationPolicy,
+    private readonly timings: FollowUpTiming,
   ) {
     super();
   }
@@ -72,10 +69,8 @@ export class FollowUpsJob extends TickerJob {
       ...{ notDue: 0, waitingTemplate: 0, noSlots: 0, failed: 0 },
     };
     try {
-      const { auto_messages_enabled: auto } = await this.settings.read();
-      if (!auto) return summary; // automatic messages OFF (docs/09 cut-over): nothing queued or advanced
-      const timing = await this.timing();
-      if (!timing) return summary; // the follow_up_slots rule OFF or unread: nothing queued or advanced
+      const timing = await this.timings.read();
+      if (!timing) return summary; // automatic messages or the rule OFF: nothing queued or advanced
       const { hours, ...win } = timing;
       const leads = await this.queries.candidates(hours.length);
       summary.leads = leads.length;
@@ -89,15 +84,6 @@ export class FollowUpsJob extends TickerJob {
     }
     if (summary.queued + summary.advanced + summary.failed > 0) this.log.log(`follow-ups: ${JSON.stringify(summary)}`);
     return summary;
-  }
-
-  /** The follow_up_slots rule's timing while it is on; null when off or unreadable (logged by the policy). */
-  private async timing(): Promise<({ hours: readonly number[] } & SlotWindow) | null> {
-    const snap = await this.policy.snapshot();
-    const rule = snap && ruleOf(snap, 'follow_up_slots');
-    if (!snap || !rule?.enabled) return null;
-    const s = snap.settings; // a legacy value the rule schema refuses is still used as before
-    return timingOf(rule, 'follow_up_slots') ?? { hours: s.follow_up_hours, slots_from_hours: s.follow_up_slots_from_hours, slots_to_days: s.follow_up_slots_to_days };
   }
 
   private async process(t: Tick): Promise<Outcome> {

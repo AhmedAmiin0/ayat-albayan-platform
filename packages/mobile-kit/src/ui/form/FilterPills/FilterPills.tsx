@@ -16,11 +16,19 @@ export function FilterPills<V extends string>({
   wrap = false,
   fit = false,
   dense = false,
+  follow,
 }: FilterPillsProps<V>) {
   const Row = wrap ? WrapRow : ScrollRow;
   const pill = role === 'radiogroup' ? 'radio' : 'tab';
+  const followed = follow ? value : undefined;
   return (
-    <Row role={role} accessibilityLabel={accessibilityLabel} fit={fit} dense={dense}>
+    <Row
+      role={role}
+      accessibilityLabel={accessibilityLabel}
+      fit={fit}
+      dense={dense}
+      follow={followed}
+    >
       {items.map((item) => (
         <PillButton
           key={item.value}

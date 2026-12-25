@@ -342,7 +342,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 4
+      "count": 2
     }
   },
   "src/components/ui/layout/use-narrow.ts": {

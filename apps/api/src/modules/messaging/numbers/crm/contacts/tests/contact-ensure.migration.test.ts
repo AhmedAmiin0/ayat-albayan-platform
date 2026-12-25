@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { functionBody, migration } from './contact-migrations.test-util';
+import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
 const phase1 = migration('20261222000110_crm_conversation_ensure.sql');
 const ensure = migration('20261229000120_contact_ensure.sql');

@@ -1,0 +1,2 @@
+export { LeadCard } from './LeadCard';
+export type { LeadCardProps } from './LeadCard.types';

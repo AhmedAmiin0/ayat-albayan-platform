@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { functionBody, migration } from './contact-migrations.test-util';
+import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
 const follow = migration('20261229000162_contact_name_follow.sql');
 

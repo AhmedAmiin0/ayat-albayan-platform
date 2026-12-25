@@ -6,9 +6,12 @@ export const SALES_FALLBACK = '/account';
 
 const isContacts = (item: { to: string }): boolean => item.to.startsWith('/sales/contacts');
 
-/** Nav order with the contacts page last: it answers «not found» while its switch is off. */
+/** docs/77-crm-pipeline-plan «The screens»: no landing page picks the pipeline. */
+const isPipeline = (item: { to: string }): boolean => item.to.startsWith('/sales/pipeline');
+
+/** Nav order with contacts last (not found while its switch is off) and no pipeline. */
 const LANDING_ORDER = [
-  ...SALES_NAV_ITEMS.filter((item) => !isContacts(item)),
+  ...SALES_NAV_ITEMS.filter((item) => !isContacts(item) && !isPipeline(item)),
   ...SALES_NAV_ITEMS.filter(isContacts),
 ];
 

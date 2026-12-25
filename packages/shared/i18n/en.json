@@ -7338,7 +7338,7 @@
       "tags.manage": "Manage tags",
       "fields.manage": "Manage custom fields",
       "pipeline.read": "View the sales pipeline",
-      "pipeline.move": "Move deals between stages",
+      "pipeline.move": "Move leads and deals between stages",
       "pipeline.manage": "Manage pipelines and their stages",
       "broadcast.send": "Send broadcasts",
       "automation.manage": "Manage automations",
@@ -11556,6 +11556,92 @@
     }
   },
   "crm": {
+    "pipeline": {
+      "title": "Sales pipeline",
+      "tabs": {
+        "board": "Board",
+        "list": "List"
+      },
+      "views": "View",
+      "stages": "Stages",
+      "subtitle": "Move a card to another stage. Some stages open the booking or the subscription first.",
+      "note": "The stages here are the lead statuses themselves.",
+      "updatedAt": "Last updated {time}",
+      "owner": {
+        "label": "Owner",
+        "button": "Owner: {value}",
+        "spoken": "Owner: {name}",
+        "all": "All",
+        "mine": "My leads",
+        "none": "No owner",
+        "unknownMark": "?"
+      },
+      "card": {
+        "noName": "Unnamed lead",
+        "move": "Move to…",
+        "moveSpoken": "Move {name} to another stage",
+        "chat": "Chat",
+        "otherNumber": "Another number of the same person",
+        "trialAt": "Lesson {day} at {time}",
+        "trialEnded": "The lesson has ended. Did they attend?",
+        "trialAttended": "Attended the lesson",
+        "trialMissed": "The lesson was not held",
+        "trialNone": "No trial lesson booked",
+        "column": "{stage}, {count}"
+      },
+      "states": {
+        "empty": "Nobody is in this stage now.",
+        "emptyMine": "No leads are assigned to you.",
+        "showAll": "Show all",
+        "showAllCount": "Show all ({n})",
+        "failed": "The sales pipeline could not be loaded.",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "move": {
+        "title": "Move {name}",
+        "current": "The current stage.",
+        "confirm": "Confirm the move",
+        "back": "Back",
+        "openTrial": "Open the trial booking",
+        "openSubscribe": "Open the subscription form",
+        "movesItself": "The card moves by itself once saved.",
+        "chatTrial": "This number belongs to a registered family. Book the lesson from the chat, then move the card here.",
+        "chatSubscribe": "The subscription is recorded from the chat.",
+        "openChat": "Open the chat",
+        "moved": "{name} moved to «{stage}».",
+        "view": "View",
+        "soon": "within minutes"
+      },
+      "reasons": {
+        "converted_fixed": "This lead is subscribed; their status is managed from the student file.",
+        "new_is_automatic": "This stage starts by itself with the first message.",
+        "contact_first": "Move them to «Contacted» first.",
+        "not_from_here": "They cannot move to this stage from their current one.",
+        "already_subscribed": "This lead has a subscription, managed from the chat.",
+        "teacher_number": "This is a teacher's number: no booking and no subscription.",
+        "trial_ahead": "They have a trial lesson {day} at {time}. Cancel it first.",
+        "trial_not_yet": "The trial lesson has not happened yet: {day} at {time}.",
+        "trial_not_held": "The trial lesson was not held.",
+        "no_right": "You do not have the right to do this.",
+        "no_number": "This lead's number is hidden from you, so this cannot be opened.",
+        "follow_up": "The platform will send an automatic WhatsApp follow-up {when}.",
+        "no_trial_found": "We find no trial lesson for this lead. Did they attend one?",
+        "lost": "The lead moves to «Lost / declined» and automatic follow-ups stop. You can bring them back to «Contacted» later.",
+        "book_trial": "Open the trial booking",
+        "subscribe": "Open the subscription form"
+      },
+      "locked": {
+        "other_owner": "Another person is the sales owner of this lead.",
+        "no_owner": "This lead has no sales owner yet."
+      },
+      "errors": {
+        "stage_changed": "This lead's stage changed to «{stage}» a moment ago.",
+        "not_your_lead": "Another person is the sales owner of this lead.",
+        "gone": "This lead is no longer in the pipeline.",
+        "failed": "The move failed. Check your connection and try again."
+      }
+    },
     "inbox": {
       "tabs": {
         "all": "All",

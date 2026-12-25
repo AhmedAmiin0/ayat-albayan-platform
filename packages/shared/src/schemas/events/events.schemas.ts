@@ -1,4 +1,4 @@
-import { appSideSchema, conversationStatusSchema } from '@ab/catalog';
+import { appSideSchema, conversationStatusSchema, leadStatusSchema } from '@ab/catalog';
 import { instant } from '@ab/core';
 import { z } from 'zod';
 
@@ -34,6 +34,12 @@ const tagAdded = z.strictObject({ ...contact, tag_id: z.uuid() });
 const tagRemoved = tagAdded.extend({ by_id: z.uuid() });
 const merged = z.strictObject({ ...contact, merged_id: z.uuid(), by_id: z.uuid().nullable() });
 const importFinished = z.strictObject({ import_id: z.uuid() });
+/** The crm pipeline (docs/77-crm-pipeline-plan): `from` null = the lead was just created. */
+const leadStatusChanged = z.strictObject({
+  lead_id: z.uuid(),
+  from: leadStatusSchema.nullable(),
+  to: leadStatusSchema,
+});
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
 
@@ -61,6 +67,7 @@ const CATALOGUE = [
   eventOf('contact.merged', merged),
   eventOf('contact.import_finished', importFinished),
   eventOf('app.min_build_raised', minBuildRaised),
+  eventOf('lead.status_changed', leadStatusChanged),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

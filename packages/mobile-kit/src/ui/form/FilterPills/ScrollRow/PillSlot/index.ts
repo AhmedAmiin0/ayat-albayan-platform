@@ -1,0 +1,1 @@
+export { PillSlot } from './PillSlot';

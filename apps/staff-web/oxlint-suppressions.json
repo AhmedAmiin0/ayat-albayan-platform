@@ -1437,7 +1437,7 @@
       "count": 1
     }
   },
-  "src/features/messaging/inbox/sales/sales-register.ts": {
+  "src/features/messaging/inbox/sales/sales-register/sales-register.ts": {
     "stylistic/max-len": {
       "count": 1
     },
