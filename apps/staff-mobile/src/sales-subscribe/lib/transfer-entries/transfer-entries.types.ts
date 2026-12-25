@@ -1,5 +1,5 @@
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
-import type { TransferDraft, TransferInput } from './transfer-form';
+import type { TransferDraft, TransferInput } from '@/sales-subscribe/lib/transfer-form';
 
 export interface Booking {
   payment: SalesPaymentView;

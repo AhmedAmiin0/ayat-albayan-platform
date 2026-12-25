@@ -7,7 +7,7 @@ import {
   leftEntry,
   withSent,
 } from './transfer-entries';
-import { draftFor } from './transfer-form';
+import { draftFor } from '@/sales-subscribe/lib/transfer-form';
 
 const sub = openSub();
 const brother = openSub({ id: 'sub-2' });

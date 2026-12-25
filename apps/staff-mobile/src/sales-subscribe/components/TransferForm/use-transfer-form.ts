@@ -6,7 +6,7 @@ import { checkTransfer, draftFor, type TransferDraft } from '@/sales-subscribe/l
 import type { TransferFormProps } from './TransferForm.types';
 
 export function useTransferForm(props: TransferFormProps) {
-  const { sub, entry, gone, clientRequestId, onChange } = props;
+  const { sub, bind, entry, gone, clientRequestId, onChange } = props;
   const now = useNow();
   const pay = useSalesPayment(props);
   const [tried, setTried] = useState(false);
@@ -16,10 +16,13 @@ export function useTransferForm(props: TransferFormProps) {
     onChange((d) => d);
     setTried(true);
     if (check.input) {
-      pay.mutate({ ...check.input, entry: { sub, draft, clientRequestId } });
+      pay.send({ ...check.input, entry: { sub, draft, clientRequestId } });
     }
   };
   return {
+    sub,
+    gone,
+    receiptFor: { studentId: sub.student.id, subscriptionId: sub.id, bind },
     now,
     draft,
     errors: tried ? check.errors : {},

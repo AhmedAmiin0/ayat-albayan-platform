@@ -1,6 +1,6 @@
 import type { SalesFamilyView, SalesMoneySubscriptionView } from '@ab/shared';
 import { cancelOffered } from '@ab/money';
-import type { Booking } from '@/sales-subscribe/lib/transfer-entries.types';
+import type { Booking } from '@/sales-subscribe/lib/transfer-entries';
 import type { TransferPhase } from './SalesTransferScreen.types';
 
 type Package = SalesMoneySubscriptionView;

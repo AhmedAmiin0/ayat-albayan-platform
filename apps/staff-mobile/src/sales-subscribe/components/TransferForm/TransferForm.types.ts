@@ -3,7 +3,7 @@ import type {
   BookedAnswer,
   DraftChange,
   TransferEntry,
-} from '@/sales-subscribe/lib/transfer-entries.types';
+} from '@/sales-subscribe/lib/transfer-entries';
 
 export interface TransferFormProps {
   sub: SalesMoneySubscriptionView;

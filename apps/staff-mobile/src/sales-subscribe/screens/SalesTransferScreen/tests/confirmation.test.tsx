@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
+import { onTheWay } from '@/payments/testing/on-the-way';
 import { bookedText, dueText } from '@/sales-subscribe/lib/package-text';
 import { familyOf, kid, openSub, salesPayment } from '@/sales-subscribe/testing/fixtures';
 import {
@@ -13,6 +14,7 @@ import {
   openTransfer,
   partPaid,
   pickChild,
+  requestIdsOf,
   save,
   saveThenLookAway,
   transfersOf,
@@ -36,22 +38,20 @@ const lineDown = () => {
   throw new TypeError('Network request failed');
 };
 
-/** «ريم»'s 100 goes out twice: the second press comes before the screen has drawn the first. */
+/** «ريم»'s 100 is pressed twice: the second press comes before the screen has drawn the first. */
 async function pressedTwice() {
   const family = await openTransfer(mockApi, both);
   await pickChild('سالم');
   await enterAmount('50');
   await pickChild('ريم');
   await enterAmount('100');
-  const answers: (() => Promise<void>)[] = [];
-  const answered = (answer: (payment: unknown) => void) => () => act(async () => answer(hundred));
-  mockApi.onWrite(() => new Promise((answer) => answers.push(answered(answer))));
+  const wire = onTheWay(mockApi);
   const button = screen.getByRole('button', { name: m.saveTransfer });
   await act(async () => {
     await Promise.all([fireEvent.press(button), fireEvent.press(button)]);
   });
   family.now(partPaid);
-  return { answers, family };
+  return { wire, family };
 }
 
 const confirmed = async () => {
@@ -119,18 +119,18 @@ test('the answer is lost and the amount is changed: the earlier amount is what i
   expect(screen.getByText(earlier)).toBeTruthy();
 });
 
-test('one press answered twice: the second answer leaves the next transfer alone', async () => {
-  const { answers, family } = await pressedTwice();
-  await answers[0]?.();
+test('pressed twice: one request, and the next transfer is a new one', async () => {
+  const { wire, family } = await pressedTwice();
+  expect(transfersOf(mockApi)).toHaveLength(1);
+  await wire.answer(hundred);
   await confirmed();
   await family.settled();
   await drawn();
   await pickChild('سالم');
   await pickChild('ريم');
   await enterAmount('80');
-  await answers[1]?.();
-  await family.settled();
-  expect(amountField()).toHaveProp('value', '80');
-  await fireEvent.press(screen.getByRole('button', { name: m.saveTransfer }));
-  await waitFor(() => expect(transfersOf(mockApi)).toHaveLength(3));
+  await save();
+  await waitFor(() => expect(transfersOf(mockApi)).toHaveLength(2));
+  const [first, second] = requestIdsOf(mockApi);
+  expect(second).not.toBe(first);
 });

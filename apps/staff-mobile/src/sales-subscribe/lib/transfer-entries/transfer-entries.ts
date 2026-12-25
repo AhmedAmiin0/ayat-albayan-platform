@@ -1,5 +1,5 @@
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
-import { draftFor } from './transfer-form';
+import { draftFor } from '@/sales-subscribe/lib/transfer-form';
 import type {
   BookedAnswer,
   Booking,

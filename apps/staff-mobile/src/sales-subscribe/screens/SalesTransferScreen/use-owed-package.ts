@@ -4,7 +4,7 @@ import { useCurrent } from '@/sales-subscribe/hooks/use-current';
 import { useTransferEntries } from '@/sales-subscribe/hooks/use-transfer-entries';
 import { chosenOpen, openPackages, withHeld } from '@/sales-subscribe/lib/family';
 import { besides, heldSubs } from '@/sales-subscribe/lib/transfer-entries';
-import type { DraftChange } from '@/sales-subscribe/lib/transfer-entries.types';
+import type { DraftChange } from '@/sales-subscribe/lib/transfer-entries';
 
 interface FamilyList {
   data: SalesFamilyView | undefined;

@@ -12,6 +12,7 @@ import {
   openTransfer,
   partPaid,
   pickChild,
+  save,
   saveThenLookAway,
   transfersOf,
 } from '@/sales-subscribe/testing/transfer-screen';
@@ -56,11 +57,28 @@ test('refused: the reason stands under her entry when she comes back', async () 
   const { family, wire } = await saveThenLookAway(mockApi);
   await wire.refuse(new ApiError(400, { code: 'currency_mismatch', currency: 'SAR' }));
   await family.settled();
+  await drawn();
   const reason = m.error.currency_mismatch.replace('{currency}', 'SAR');
   expect(screen.queryByText(reason)).toBeNull();
   await pickChild('ريم');
   expect(await screen.findByText(reason)).toBeTruthy();
   expect(amountField()).toHaveProp('value', '100');
+});
+
+test('refused and pressed again: it is saving, without the old reason', async () => {
+  const family = await openTransfer(mockApi, both);
+  await pickChild('ريم');
+  mockApi.onWrite(() => {
+    throw new ApiError(400, { code: 'currency_mismatch', currency: 'SAR' });
+  });
+  await save();
+  const reason = m.error.currency_mismatch.replace('{currency}', 'SAR');
+  expect(await screen.findByText(reason)).toBeTruthy();
+  await family.settled();
+  onTheWay(mockApi);
+  await save();
+  expect(await screen.findByRole('button', { name: m.saving })).toBeDisabled();
+  expect(screen.queryByText(reason)).toBeNull();
 });
 
 test('refused as cancelled and gone from the list: the entry is still there with the reason', async () => {

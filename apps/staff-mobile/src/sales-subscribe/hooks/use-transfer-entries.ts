@@ -12,7 +12,7 @@ import type {
   DraftChange,
   TransferEntries,
   TransferEntry,
-} from '@/sales-subscribe/lib/transfer-entries.types';
+} from '@/sales-subscribe/lib/transfer-entries';
 import { useTransferSaves } from './use-sales-payment';
 
 type NextEntry = (at: TransferEntry | undefined) => TransferEntry | undefined;
