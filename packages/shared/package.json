@@ -19,8 +19,7 @@
     "dev": "tsgo --noEmit --watch",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run",
-    "mutation:crm": "stryker run",
-    "mutation:quizzes": "stryker run stryker.quizzes.config.mjs"
+    "mutation": "stryker run"
   },
   "devDependencies": {
     "@ab/config": "workspace:*",

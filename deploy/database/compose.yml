@@ -1,0 +1,150 @@
+# Our own set of the programs the database provider runs (README.md). Cut from the provider's kit,
+# github.com/supabase/supabase, folder docker, release self-hosted/v0.8.7, Apache License 2.0.
+# Started by start.sh only: it brings the keys, the numbers and the folder of the data.
+name: ayat-database
+
+x-part: &part
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: '3' } }
+
+services:
+  db:
+    <<: *part
+    image: ${SET_POSTGRES:?}
+    mem_limit: 2048m
+    # Queries that run in parallel share memory here; docker's own 64 MB is too little for them.
+    shm_size: 256m
+    ports: ['127.0.0.1:${SET_DATABASE_PORT:-54322}:5432']
+    volumes:
+      - ./postgres/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./postgres/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ./postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgres/limits.conf:/etc/postgresql-custom/conf.d/limits.conf:ro
+      - ${SET_DATA:?}/postgres:/var/lib/postgresql/data
+      # Holds the root key of the vault: without this folder no saved key can be read again.
+      - ${SET_DATA:?}/postgres-config:/etc/postgresql-custom
+    healthcheck: { test: [CMD, pg_isready, -U, postgres, -h, localhost], interval: 5s, retries: 30 }
+    environment:
+      # The image gives this one to supabase_admin; roles.sql gives every other user its own.
+      POSTGRES_PASSWORD: ${SET_PASSWORD_ADMIN:?}
+      SET_PASSWORD_POSTGRES: ${SET_PASSWORD_POSTGRES:?}
+      SET_PASSWORD_DUMP: ${SET_PASSWORD_DUMP:?}
+      SET_PASSWORD_COUNTS: ${SET_PASSWORD_COUNTS:?}
+      SET_PASSWORD_COPY: ${SET_PASSWORD_COPY:?}
+      SET_PASSWORD_AUTH: ${SET_PASSWORD_AUTH:?}
+      SET_PASSWORD_REST: ${SET_PASSWORD_REST:?}
+      SET_PASSWORD_STORAGE: ${SET_PASSWORD_STORAGE:?}
+
+  auth:
+    <<: *part
+    image: ${SET_AUTH:?}
+    mem_limit: 256m
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      { test: [CMD, wget, -q, --spider, 'http://localhost:9999/health'], interval: 5s, retries: 12 }
+    env_file: [settings.env]
+    environment:
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${SET_PASSWORD_AUTH:?}@db:5432/postgres
+      API_EXTERNAL_URL: ${SET_ISSUER:?}
+      GOTRUE_JWT_ISSUER: ${SET_ISSUER:?}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?}
+      # The only part that gets the private half: it signs, everyone else only checks.
+      GOTRUE_JWT_KEYS: ${JWT_KEYS:?}
+
+  rest:
+    <<: *part
+    image: ${SET_REST:?}
+    mem_limit: 256m
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: [CMD, postgrest, --ready], interval: 5s, retries: 12 }
+    env_file: [settings.env]
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${SET_PASSWORD_REST:?}@db:5432/postgres
+      PGRST_JWT_SECRET: ${JWT_JWKS:?}
+
+  realtime:
+    <<: *part
+    image: ${SET_REALTIME:?}
+    # It takes its tenant «realtime-dev» from this name.
+    container_name: realtime-dev.supabase-realtime
+    mem_limit: 640m
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -sSfL --head -o /dev/null -H "Authorization: Bearer $$ANON_KEY"
+          http://localhost:4000/api/tenants/realtime-dev/health
+      interval: 5s
+      retries: 24
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${SET_PASSWORD_ADMIN:?}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: SET search_path TO _realtime
+      DB_ENC_KEY: ${DB_ENC_KEY:?}
+      ANON_KEY: ${ANON_KEY:?}
+      API_JWT_SECRET: ${JWT_SECRET:?}
+      API_JWT_JWKS: ${JWT_JWKS:?}
+      METRICS_JWT_SECRET: ${JWT_SECRET:?}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?}
+      RELEASE_COOKIE: ${RELEASE_COOKIE:?}
+      ERL_AFLAGS: -proto_dist inet_tcp # one machine: the parts of a cluster talk to nobody
+      GEN_RPC_SOCKET_IP: 127.0.0.1
+      CLUSTER_STRATEGIES: ''
+      RLIMIT_NOFILE: 10000
+      APP_NAME: realtime
+      SEED_SELF_HOST: 'true'
+      RUN_JANITOR: 'true'
+      DISABLE_HEALTHCHECK_LOGGING: 'true'
+
+  storage:
+    <<: *part
+    image: ${SET_STORAGE:?}
+    mem_limit: 256m
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck:
+      { test: [CMD, wget, -q, --spider, 'http://storage:5000/status'], interval: 5s, retries: 12 }
+    volumes: ['${SET_DATA:?}/files:/var/lib/storage']
+    env_file: [settings.env]
+    environment:
+      DATABASE_URL: postgres://supabase_storage_admin:${SET_PASSWORD_STORAGE:?}@db:5432/postgres
+      STORAGE_PUBLIC_URL: ${API_URL:?}
+      ANON_KEY: ${ANON_KEY:?}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY:?}
+      AUTH_JWT_SECRET: ${JWT_SECRET:?}
+      JWT_JWKS: ${JWT_JWKS:?}
+
+  gateway:
+    <<: *part
+    image: ${SET_GATEWAY:?}
+    mem_limit: 128m
+    # Without these two docker's own search list is tried first, for every name of a part.
+    dns_opt: ['ndots:1']
+    dns_search: .
+    ports: ['${SET_DOOR_ADDRESS:-127.0.0.1}:${SET_API_PORT:-54321}:8000']
+    networks: { default: { ipv4_address: 10.254.54.10 } }
+    entrypoint: [/bin/sh, /etc/envoy/set/docker-entrypoint.sh]
+    user: '101:101'
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    healthcheck:
+      { test: [CMD-SHELL, timeout 1 bash -c '</dev/tcp/127.0.0.1/8000'], interval: 5s, retries: 12 }
+    volumes: ['./gateway:/etc/envoy/set:ro']
+    environment:
+      ANON_KEY: ${ANON_KEY:?}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY:?}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?}
+      ANON_KEY_ASYMMETRIC: ${ANON_KEY_ASYMMETRIC:?}
+      SERVICE_ROLE_KEY_ASYMMETRIC: ${SERVICE_ROLE_KEY_ASYMMETRIC:?}
+      SET_FILES_DOOR: ${SET_FILES_DOOR:-shut}
+
+# Fixed, because pg_hba.conf names it: a caller through a port on 127.0.0.1 has the network's own
+# address. Through a port on another address docker keeps the caller's.
+networks:
+  default:
+    ipam: { config: [{ subnet: 10.254.54.0/24, ip_range: 10.254.54.128/25, gateway: 10.254.54.1 }] }

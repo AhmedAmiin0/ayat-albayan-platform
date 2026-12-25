@@ -3,5 +3,6 @@
 export * from './assistant';
 export * from './ledger';
 export * from './pricing';
+export * from './seats';
 export * from './status-style/status-style';
 export * from './status-style/commission-status-style';
