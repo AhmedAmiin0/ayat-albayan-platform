@@ -135,6 +135,8 @@ export function createLivekitRoom(): RoomClient {
     },
     sendData: (bytes, opts) => sendData(room, bytes, opts),
     onData: (listener) => listenData(room, listener),
+    // Its server mutes and changes permissions itself.
+    sendControl: () => Promise.resolve(),
     participants: () => presentIn(room),
     onPresence: (listener) => listenPresence(room, listener),
     startAudio: async () => {

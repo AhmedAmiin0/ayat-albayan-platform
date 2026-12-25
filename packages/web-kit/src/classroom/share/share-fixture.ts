@@ -42,6 +42,7 @@ export function fakeRoom(snap: Partial<RoomSnapshot> = {}): RoomController {
     leave: vi.fn(),
     attach: vi.fn(() => () => undefined),
     sendData: vi.fn(),
+    sendControl: vi.fn(() => Promise.resolve()),
     onData: vi.fn(() => () => undefined),
     participants: () => [],
     onPresence: vi.fn(() => () => undefined),

@@ -21,7 +21,7 @@ import type { RoomController } from './use-room.types';
  */
 export function useRoom(
   join: RoomJoinResult,
-  make: () => RoomClient,
+  make: (join: RoomJoinResult) => RoomClient,
   media?: MediaChoice,
 ): RoomController {
   const data = useRef(new Set<(packet: DataPacketIn) => void>());
@@ -89,6 +89,7 @@ export function useRoom(
     snap,
     sendData,
     onData,
+    sendControl: (message) => client.current?.sendControl(message) ?? Promise.resolve(),
     participants,
     onPresence,
     onModerated,

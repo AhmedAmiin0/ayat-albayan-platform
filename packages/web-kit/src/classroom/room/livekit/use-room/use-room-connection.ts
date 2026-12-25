@@ -21,11 +21,12 @@ export function useRoomConnection({ join, make, media, wire }: ConnectionInput):
   const [seen, setSeen] = useState<SeenSnapshot>({ attempt: 0, snap: EMPTY_SNAPSHOT });
   const [notes, setNotes] = useState<string[]>([]);
   const { attempt, failure, reload, fail } = useJoinRun({ join, client });
+  const open = useEffectEvent(() => make(join));
   const hookUp = useEffectEvent(wire);
   const failed = useEffectEvent(fail);
 
   useEffect(() => {
-    const c = make();
+    const c = open();
     client.current = c;
     const off = c.subscribe((snap) => setSeen({ attempt, snap }));
     const unhook = hookUp(c);
@@ -44,7 +45,7 @@ export function useRoomConnection({ join, make, media, wire }: ConnectionInput):
       c.disconnect();
       client.current = null;
     };
-  }, [join.url, join.token, make, chosen, mic, cam, micId, camId, attempt]);
+  }, [join.url, join.token, chosen, mic, cam, micId, camId, attempt]);
 
   const leave = () => {
     stopWatch.current();

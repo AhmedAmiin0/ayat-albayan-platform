@@ -1,4 +1,4 @@
-import type { RoomJoinResult } from '@ab/schedule';
+import type { RoomControl, RoomJoinResult } from '@ab/schedule';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type {
   DataPacketIn,
@@ -31,6 +31,8 @@ export interface RoomController {
   /** Data channel: survives a client swap because the listeners live in the hook. */
   sendData: (bytes: Uint8Array, opts: DataSendOptions) => void;
   onData: (listener: (packet: DataPacketIn) => void) => () => void;
+  /** Tells the room of a mute or a share grant the API accepted (RoomClient.sendControl). */
+  sendControl: (message: RoomControl) => Promise<void>;
   /** The other participants now, then each who connects or leaves (survives a client swap). */
   participants: () => RoomSender[];
   onPresence: (listener: (e: RoomPresence) => void) => () => void;
@@ -55,7 +57,7 @@ export interface ConnectWatch {
 
 export interface ConnectionInput {
   join: RoomJoinResult;
-  make: () => RoomClient;
+  make: (join: RoomJoinResult) => RoomClient;
   /** The device check's choice; none: the client's default, both on. */
   media: MediaChoice | undefined;
   /** Hooks a new client up to the room's listeners; returns the unhook. */
@@ -98,7 +100,7 @@ export interface AudioUnlock {
   /** The browser refused to play the room's sound (snapshot canPlayAudio false). */
   blocked: boolean;
   client: RefObject<RoomClient | null>;
-  join: Pick<RoomJoinResult, 'room' | 'token' | 'role'>;
+  join: Pick<RoomJoinResult, 'room' | 'token' | 'role' | 'agora'>;
 }
 
 export interface AudioPlay {

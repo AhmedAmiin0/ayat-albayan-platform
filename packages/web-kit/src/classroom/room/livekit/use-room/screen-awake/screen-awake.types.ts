@@ -16,7 +16,7 @@ export interface HoldInput {
 
 export interface ScreenAwakeInput {
   status: RoomStatus;
-  join: Pick<RoomJoinResult, 'room' | 'token' | 'role'>;
+  join: Pick<RoomJoinResult, 'room' | 'token' | 'role' | 'agora'>;
   request: RequestScreenLock;
 }
 

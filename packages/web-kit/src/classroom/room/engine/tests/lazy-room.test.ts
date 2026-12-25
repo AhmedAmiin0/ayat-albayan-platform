@@ -53,6 +53,14 @@ describe('lazyRoom: before the SDK is here', () => {
     expect(client.setMic).toHaveBeenCalledWith(false);
   });
 
+  it('hands the engine what staff did to someone', async () => {
+    const { room, client, arrive } = loading();
+    arrive();
+    const mute = { t: 'mute', to: 'guest-1', source: 'camera' } as const;
+    await room.sendControl(mute);
+    expect(client.sendControl).toHaveBeenCalledExactlyOnceWith(mute);
+  });
+
   it('leaving ends the room and never opens the engine', async () => {
     const { room, make, arrive } = loading();
     const snaps = vi.fn();

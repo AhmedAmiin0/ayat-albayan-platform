@@ -41,6 +41,8 @@ export const closingSpec = (kind: ClosingKind, variant: RoomVariant): ClosingSpe
 
 const BY_STATUS: Readonly<Partial<Record<RoomStatus, ClosingKind>>> = {
   ended: 'left',
+  // Only when the page could not follow it by itself (MovedRoom).
+  moved: 'left',
   closed: 'closed',
   duplicate: 'duplicate',
   removed: 'removed',

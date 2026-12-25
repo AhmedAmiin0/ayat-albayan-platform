@@ -48,6 +48,7 @@ export interface FakeClient extends RoomClient {
   /** As if a staff member muted my microphone or camera. */
   moderate: (e: ModeratedEvent) => void;
   sendData: ReturnType<typeof vi.fn<RoomClient['sendData']>>;
+  sendControl: ReturnType<typeof vi.fn<RoomClient['sendControl']>>;
   setBoardTrack: ReturnType<typeof vi.fn<RoomClient['setBoardTrack']>>;
   connect: ReturnType<typeof vi.fn<RoomClient['connect']>>;
   disconnect: ReturnType<typeof vi.fn<RoomClient['disconnect']>>;
@@ -92,6 +93,7 @@ export function fakeClient(
       return () => void moderated.delete(l);
     },
     sendData: vi.fn<RoomClient['sendData']>(() => Promise.resolve()),
+    sendControl: vi.fn<RoomClient['sendControl']>(() => Promise.resolve()),
     onData(l) {
       data.add(l);
       return () => void data.delete(l);

@@ -1,8 +1,11 @@
-import type { JoinRole, MuteSource } from '@ab/schedule';
+import type { JoinRole, MuteSource, RoomControl } from '@ab/schedule';
 
 /** What the room UI knows about a call. livekit-client stays behind RoomClient so tests inject a fake. */
 
-/** `closed`: the room was ended for everyone, or by the server's closer. */
+/**
+ * `closed`: the room was ended for everyone, or by the server's closer. `moved`: it goes on, on
+ * another engine, and a new join lands there (docs/81 §1).
+ */
 export type RoomStatus =
   | 'connecting'
   | 'connected'
@@ -10,13 +13,14 @@ export type RoomStatus =
   | 'ended'
   | 'closed'
   | 'duplicate'
-  | 'removed';
+  | 'removed'
+  | 'moved';
 
 /** One square of the grid: a person's camera, or a screen they share. */
 export interface TileView {
   /** Stable key: the identity, or `<identity>:screen`. */
   key: string;
-  /** The LiveKit identity (the remove call's `:identity`). */
+  /** `<role>-<12 hex>`, on every engine (the remove call's `:identity`). */
   identity: string;
   name: string;
   /** From the token metadata; null when absent or malformed. */
@@ -87,6 +91,11 @@ export interface RoomClient {
   sendData(bytes: Uint8Array, opts: DataSendOptions): Promise<void>;
   /** Every data packet from another participant; returns the unsubscribe. */
   onData(listener: (packet: DataPacketIn) => void): () => void;
+  /**
+   * After the API accepted a mute or a share grant: tells the people it is about, on an engine
+   * whose server does not (docs/81 §4). LiveKit's does, so there it sends nothing.
+   */
+  sendControl(message: RoomControl): Promise<void>;
   /** Publishes a canvas track as the screen share (the whiteboard); null stops it. */
   setBoardTrack(track: MediaStreamTrack | null): Promise<void>;
   /** A staff member muted my mic or camera; returns the unsubscribe. */

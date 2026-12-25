@@ -66,6 +66,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
     attachVideo: (key, el) => client?.attachVideo(key, el) ?? (() => undefined),
     sendData: (bytes, opts) => run((c) => c.sendData(bytes, opts)),
     onData: data.on,
+    sendControl: (message) => run((c) => c.sendControl(message)),
     setBoardTrack: (track) => run((c) => c.setBoardTrack(track)),
     onModerated: moderated.on,
     participants: () => client?.participants() ?? [],
