@@ -12,7 +12,7 @@ describe('what the api’s refusal says of the room', () => {
     [refusal(410, 'meeting_ended'), 'closed'],
     [refusal(403, 'removed_from_room'), 'removed'],
     [refusal(403, 'share_not_allowed'), null],
-    [refusal(401, 'pass_invalid'), null],
+    [refusal(401, 'pass_invalid'), 'expired'],
     [refusal(500, 'internal'), null],
     [new TypeError('Failed to fetch'), null],
   ])('%s → %s', (error, status) => {

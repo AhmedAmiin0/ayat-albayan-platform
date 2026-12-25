@@ -1,23 +1,7 @@
-import type { AgoraPerson } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aPerson } from '@ab/web-kit/classroom/room/agora/testing/people.builder';
-import { createDirectory, RETRY_MS } from '@ab/web-kit/classroom/room/agora/people';
-
-/** A people route answered by hand: each `load` call waits for `answer` or `fail`. */
-function route() {
-  const asked: { answer: (p: AgoraPerson[]) => void; fail: (e: unknown) => void }[] = [];
-  const load = vi.fn(
-    () => new Promise<AgoraPerson[]>((answer, fail) => void asked.push({ answer, fail })),
-  );
-  return { load, asked, last: () => asked.at(-1) };
-}
-
-function open(final: (error: unknown) => boolean = () => false) {
-  const people = route();
-  const changed = vi.fn();
-  const directory = createDirectory({ load: people.load, changed, final });
-  return { ...people, changed, directory };
-}
+import { openDirectory as open } from '@ab/web-kit/classroom/room/agora/testing/directory.fixture';
+import { RETRY_MS } from '@ab/web-kit/classroom/room/agora/people';
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
 

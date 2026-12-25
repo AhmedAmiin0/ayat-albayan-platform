@@ -9,6 +9,11 @@ const TOO_MANY = 429;
 
 const statusOf = (error: unknown): number => (error instanceof ApiError ? error.status : 0);
 
+/** Our pass gone bad gets no name and no token any more: the person comes in again. */
+const BY_CODE: ReadonlyMap<string, RoomStatus> = new Map([
+  ['removed_from_room', 'removed'],
+  ['pass_invalid', 'expired'],
+]);
 const BY_STATUS: ReadonlyMap<number, RoomStatus> = new Map([
   [409, 'moved'],
   [410, 'closed'],
@@ -16,21 +21,15 @@ const BY_STATUS: ReadonlyMap<number, RoomStatus> = new Map([
 
 /** Why the api refused this seat; null when its answer says nothing about the room. */
 export const verdictOf = (error: unknown): RoomStatus | null =>
-  apiErrorCode(error) === 'removed_from_room'
-    ? 'removed'
-    : (BY_STATUS.get(statusOf(error)) ?? null);
+  BY_CODE.get(apiErrorCode(error) ?? '') ?? BY_STATUS.get(statusOf(error)) ?? null;
 
 /** The api answered and said no: asking again would get the same. */
 export const isRefusal = (error: unknown): boolean =>
   statusOf(error) >= 400 && statusOf(error) < 500 && statusOf(error) !== TOO_MANY;
 
-/** An expired pass gets no new token, but does not end a call whose token still holds. */
-const verdictOnceOut = (error: unknown): RoomStatus | null =>
-  apiErrorCode(error) === 'pass_invalid' ? 'expired' : verdictOf(error);
-
 /** Asks a seat route only for its refusal; null when it has none, or does not answer. */
 export const askVerdict = (ask: () => Promise<unknown>): Promise<RoomStatus | null> =>
-  inTime(ask(), ASK_MS).then(() => null, verdictOnceOut);
+  inTime(ask(), ASK_MS).then(() => null, verdictOf);
 
 /** Reasons that need no question: the seat itself was banned, or taken by another page. */
 const BY_REASON: ReadonlyMap<string, RoomStatus> = new Map([

@@ -53,6 +53,13 @@ describe('where an Agora call stands', () => {
     expect(life.status()).toBe('connected');
   });
 
+  it('ends when our pass is no good any more: no name and no token would come again', () => {
+    const { life } = open();
+    life.connected();
+    expect(life.refused(new ApiError(401, { code: 'pass_invalid' }))).toBe(true);
+    expect(life.status()).toBe('expired');
+  });
+
   it('explains a failed join when the api knows why', async () => {
     const moved = open(() => Promise.reject(MOVED));
     expect(await moved.life.explain()).toBe(true);
