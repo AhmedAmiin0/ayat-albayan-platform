@@ -65,6 +65,17 @@ describe('useRoom: a press the engine refused, and the try after it', () => {
     expect(await nextStart()).toEqual({ mic: false, cam: true });
   });
 
+  it('goes back to the press before the refused one', async () => {
+    const { first, toggleMic, nextStart } = openRoom();
+    await toggleMic();
+    act(() => first.push({ micOn: true }));
+    await toggleMic();
+    act(() => first.push({ micOn: false }));
+    first.setMic.mockRejectedValueOnce(refusal);
+    await toggleMic();
+    expect(await nextStart()).toEqual({ mic: false, cam: true });
+  });
+
   it('keeps a press the failing try had no time for', async () => {
     const { first, toggleMic, nextStart } = openRoom(CLOSED);
     const drop = slowPress(first);
