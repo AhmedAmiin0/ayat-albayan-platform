@@ -7,7 +7,7 @@ import type { OwnLane, RunningLane } from './lane-set.types';
 /** The part of a stop in which items in hand may still end; the rest is for giving them back. */
 const GRACE = 0.8;
 
-/** A delivery is the lanes of one process, one for each lane that has a taker; adapters say which. */
+/** A delivery: the lanes of one process, one for each that has a taker. The adapters say which. */
 export class LaneSet implements WorkDelivery {
   private lanes: ReadonlyMap<WorkLane, RunningLane> = new Map();
 

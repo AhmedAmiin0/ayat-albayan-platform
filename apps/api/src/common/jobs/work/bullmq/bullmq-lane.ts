@@ -51,7 +51,7 @@ export class BullmqLane {
     const due = await this.due();
     if (rests || due.length === 0) await this.turns.emptied();
     if (due.length === 0 || (await this.offered(due))) return;
-    if (await this.turns.take()) void this.ticker.kick();
+    if (await this.another()) void this.ticker.kick();
   }
 
   /**
@@ -59,8 +59,13 @@ export class BullmqLane {
    * full elsewhere) or after a refusal, the tickets stay for others until the next round.
    */
   private async work(data: unknown): Promise<void> {
-    const took = (await this.turns.take(itemOf(data))) || (await this.turns.take());
+    const took = (await this.turns.take(itemOf(data))) || (await this.another());
     if (!took || this.turns.resting) this.tickets.hold(true);
+  }
+
+  /** Any item that is due, but none that begins while the lane stops: closing breaks its offers. */
+  private another(): Promise<boolean> {
+    return this.ticker.stopping ? Promise.resolve(false) : this.turns.take();
   }
 
   /** Asked while this process rests, too: another one may be well. */

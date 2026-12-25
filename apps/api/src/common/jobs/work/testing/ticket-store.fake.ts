@@ -6,7 +6,7 @@ import type {
 } from '@/common/jobs/work/bullmq/ticket-store.port';
 
 // Test helper (not a test): the tickets of one lane in memory. They are handed on when the test
-// says so; `silent` = the store does not answer.
+// says so; `silent` = the store does not answer. As in a real store, a closed lane offers nothing.
 
 export class FakeTicketStore implements TicketStore {
   silent = false;
@@ -19,7 +19,10 @@ export class FakeTicketStore implements TicketStore {
   open(options: TicketLaneOptions): TicketLane {
     this.lanes.push(options);
     return {
-      offer: (tickets, atOnce) => this.offer(tickets, atOnce),
+      offer: (tickets, atOnce) =>
+        this.lanes.includes(options)
+          ? this.offer(tickets, atOnce)
+          : Promise.reject(new Error('closed')),
       hold: (is) => void (is ? this.held.add(options) : this.held.delete(options)),
       close: async () => {
         this.lanes = this.lanes.filter((lane) => lane !== options);
