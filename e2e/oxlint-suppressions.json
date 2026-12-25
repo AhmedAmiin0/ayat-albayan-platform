@@ -550,11 +550,6 @@
       "count": 1
     }
   },
-  "tests/reporting/feedback.spec.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "tests/reporting/guardian-deliveries.spec.ts": {
     "complexity": {
       "count": 1
