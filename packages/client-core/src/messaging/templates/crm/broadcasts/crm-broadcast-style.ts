@@ -5,6 +5,7 @@ import {
   type BroadcastOutcome,
 } from '@ab/shared';
 import { z } from 'zod';
+import type { BroadcastOutcomePart } from './crm-broadcast-style.types';
 
 const glyphSchema = z.enum(['fill', 'half', 'hollow', 'struck']);
 const toneSchema = z.enum(['ok', 'act', 'bad', 'neutral']);
@@ -46,7 +47,7 @@ const OUTCOME_LOOK = z
 export function broadcastOutcomeParts(
   counts: Partial<Record<BroadcastOutcome, number>>,
   label: (outcome: BroadcastOutcome) => string,
-) {
+): BroadcastOutcomePart[] {
   return BROADCAST_OUTCOMES.map((key) => {
     const look = OUTCOME_LOOK[key];
     return {

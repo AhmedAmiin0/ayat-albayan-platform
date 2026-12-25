@@ -1,4 +1,5 @@
-import { Button, ButtonRow, FormAlert, InlineConfirm, QueryState, StickyBar, t } from '@ab/web-kit';
+import { FormAlert, InlineConfirm, QueryState, t } from '@ab/web-kit';
+import { ReviewBar } from './ReviewBar';
 import type { ReviewStepProps } from './ReviewStep.types';
 import { useReviewStep } from './use-review-step';
 
@@ -37,19 +38,13 @@ export function ReviewStep(props: ReviewStepProps) {
               onCancel={v.cancel}
             />
           )}
-          <StickyBar>
-            <ButtonRow>
-              <Button variant="secondary" onClick={props.onBack}>
-                {t.crm.campaigns.actions.back}
-              </Button>
-              <Button variant="secondary" onClick={v.test} disabled={v.testing}>
-                {t.crm.campaigns.test}
-              </Button>
-              <Button onClick={v.ask} disabled={!v.canStart}>
-                {t.crm.campaigns.actions.start}
-              </Button>
-            </ButtonRow>
-          </StickyBar>
+          <ReviewBar
+            canStart={v.canStart}
+            testing={v.testing}
+            onBack={props.onBack}
+            onTest={v.test}
+            onStart={v.ask}
+          />
         </div>
       )}
     </QueryState>
