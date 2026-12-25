@@ -1,4 +1,9 @@
+import { z } from 'zod';
 import type { SettingDef } from '../../defs';
+
+/** auto: LiveKit Cloud up to classroom_cloud_hours, then the academy's own server. */
+export const CLASSROOM_SERVER_MODES = ['auto', 'cloud', 'local'] as const;
+export const classroomServerModeSchema = z.enum(CLASSROOM_SERVER_MODES);
 
 /** Online lessons: the join window, internal meetings and the per-lesson link. */
 export const CLASSROOM_SETTINGS = {
@@ -38,6 +43,18 @@ export const CLASSROOM_SETTINGS = {
     module: 'classroom', group: 'classroom',
     type: 'int', default: 120, min: 0, max: 1440,
     labelKey: 'settings.meetingMaxMinutes', hintKey: 'settings.hints.meetingMaxMinutes',
+  },
+  /** Which LiveKit server a new room opens on (docs/80); a room with people in it never moves. */
+  classroom_server: {
+    module: 'classroom', group: 'classroom', confirm: 'simple',
+    type: 'enum', default: 'auto', options: CLASSROOM_SERVER_MODES,
+    labelKey: 'settings.classroomServer', hintKey: 'settings.hints.classroomServer',
+  },
+  /** auto only: participant hours on LiveKit Cloud per UTC month; its free plan ends at 83. */
+  classroom_cloud_hours: {
+    module: 'classroom', group: 'classroom',
+    type: 'int', default: 82, min: 0, max: 10_000,
+    labelKey: 'settings.classroomCloudHours', hintKey: 'settings.hints.classroomCloudHours',
   },
   /**
    * ON: messages carry our classroom link per lesson (family: lesson_join_link, teacher:

@@ -11,6 +11,10 @@ export interface ParticipantEvent {
   kind: z.infer<typeof participantKindSchema>;
   room: string;
   identity: string;
+  /** LiveKit's id of this one connection ('' when LiveKit sent none). */
+  sid: string;
+  /** When that connection began. */
+  joinedAt: string | null;
   at: string | null;
 }
 
@@ -22,15 +26,21 @@ const KIND = z.record(liveKitEventSchema, participantKindSchema).readonly().deco
 
 const S_MS = 1000;
 
-/** WebhookEvent.createdAt: Unix seconds (protojson int64: a string, or a number). */
-const createdAtSchema = z.union([z.string().regex(/^\d+$/), z.number().int().nonnegative()]);
+/** createdAt and joinedAt: Unix seconds (protojson int64: a string, or a number). */
+const secondsSchema = z.union([z.string().regex(/^\d+$/), z.number().int().nonnegative()]);
+
+const participantSchema = z.object({
+  identity: z.string().optional(),
+  sid: z.string().optional(),
+  joinedAt: secondsSchema.optional(),
+});
 
 /** LiveKit's WebhookEvent as far as presence reads it (protojson; other fields pass). */
 const participantEventSchema = z.object({
   event: liveKitEventSchema,
   room: z.object({ name: z.string().min(1) }),
-  participant: z.object({ identity: z.string().optional() }).optional(),
-  createdAt: createdAtSchema.optional(),
+  participant: participantSchema.optional(),
+  createdAt: secondsSchema.optional(),
 });
 
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' ? (v as Record<string, unknown>) : null);
@@ -46,8 +56,9 @@ export function participantEventOf(event: unknown): ParticipantEvent | null {
   const parsed = participantEventSchema.safeParse(event);
   if (!parsed.success) return null;
   const { event: name, room, participant, createdAt } = parsed.data;
-  const identity = participant?.identity ?? '';
-  return { kind: KIND[name], room: room.name, identity, at: isoOf(createdAt) };
+  const { identity = '', sid = '', joinedAt } = participant ?? {};
+  const times = { joinedAt: isoOf(joinedAt), at: isoOf(createdAt) };
+  return { kind: KIND[name], room: room.name, identity, sid, ...times };
 }
 
 /** ParticipantInfo.kind EGRESS (protojson name, or 2): the recorder itself, not a person. */

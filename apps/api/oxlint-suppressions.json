@@ -7277,9 +7277,6 @@
     }
   },
   "src/modules/teaching/classroom/livekit/livekit-webhook.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 1
     },
