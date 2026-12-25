@@ -730,6 +730,7 @@
     "teaching/lesson-answers/pause-window.sql.spec.ts",
     "teaching/lesson-answers/shared-lesson.sql.spec.ts",
     "teaching/lesson-answers/submit-report/submit-refused.sql.spec.ts",
+    "teaching/lesson-answers/submit-report/submit-row.sql.spec.ts",
     "teaching/lesson-answers/submit-report/submit-writes.sql.spec.ts",
     "teaching/lesson-answers/teacher-clash.sql.spec.ts",
     "teaching/lesson-answers/teacher-pay.paid.sql.spec.ts",

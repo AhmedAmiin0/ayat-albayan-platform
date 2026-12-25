@@ -44,9 +44,12 @@ const outcomeOf = (o: Submit & { status: string; child: string }) => {
 
 const NOW = 'public.submit_report';
 
-/** The bare call; `submitReport` fills the payload for a report of a lesson. */
-export async function callSubmit(tx: Tx, payload: object, fn = NOW): Promise<void> {
-  await tx.unsafe(`select ${fn}($1::text::jsonb)`, [JSON.stringify(payload)]);
+/** The bare call and the row it answers; `submitReport` fills the payload for a report. */
+export async function callSubmit(tx: Tx, payload: object, fn = NOW): Promise<unknown> {
+  const [row] = await tx.unsafe<{ report: unknown }[]>(`select ${fn}($1::text::jsonb) as report`, [
+    JSON.stringify(payload),
+  ]);
+  return row?.report;
 }
 
 async function reportNow(tx: Tx, lesson: ReportedLesson, of: number) {
@@ -60,7 +63,7 @@ async function reportNow(tx: Tx, lesson: ReportedLesson, of: number) {
 
 export async function submitReport(
   tx: Tx,
-  { lesson, of, attendance, form, opened }: Submit,
+  { lesson, of, attendance, form, opened, read }: Submit,
   fn = NOW,
 ): Promise<void> {
   const { id, child, status, version } = await reportNow(tx, lesson, of);
@@ -75,7 +78,7 @@ export async function submitReport(
       submitted_at: new Date(),
       edited_at: null,
     },
-    ...outcomeOf({ lesson, of, attendance, status, child }),
+    ...outcomeOf({ lesson, of, attendance, status: read ?? status, child }),
   };
   await callSubmit(tx, payload, fn);
 }

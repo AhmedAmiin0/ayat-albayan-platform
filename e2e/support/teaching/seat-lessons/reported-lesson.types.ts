@@ -25,4 +25,6 @@ export interface Submit {
   form?: Record<string, string>;
   /** The version the form was opened at, when it is not the one of now. */
   opened?: number;
+  /** The status the api read, when the lesson has moved on since. */
+  read?: string;
 }
