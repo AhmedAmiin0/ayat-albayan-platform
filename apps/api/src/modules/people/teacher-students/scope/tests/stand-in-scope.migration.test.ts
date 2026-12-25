@@ -58,7 +58,9 @@ describe('who a teacher’s students are while the leave lessons part is on (doc
   it.each(FUNCTIONS)('%s pins its search path and stays with the service role', (fn) => {
     expect(bodyOf(flat, fn)).toContain("security definer set search_path = ''");
     expect(flat).toMatch(
-      new RegExp(`revoke execute on function public\\.${fn}\\([^;]* from public, anon, authenticated;`),
+      new RegExp(
+        `revoke execute on function public\\.${fn}\\([^;]* from public, anon, authenticated;`,
+      ),
     );
     expect(flat).toMatch(
       new RegExp(`grant execute on function public\\.${fn}\\([^;]* to service_role;`),
