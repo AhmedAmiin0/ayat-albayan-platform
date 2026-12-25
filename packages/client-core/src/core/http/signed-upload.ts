@@ -97,8 +97,9 @@ export type SlotBucket = (bucket: string) => {
 };
 
 /**
- * How many seconds a cache may answer for a file of these buckets (docs/81-hr.md §6): in Supabase
- * the upload says it, not the link. Every other bucket keeps supabase-js's own hour.
+ * How many seconds a browser may answer for a file of these buckets (docs/81-hr.md §6): in Supabase
+ * the upload says it, not the link. Its edge cache does not go by this and may answer the same
+ * address until the file is deleted. Every other bucket keeps supabase-js's own hour.
  */
 const CACHE_SECONDS: ReadonlyMap<string, string> = new Map([['staff-papers', '0']]);
 
