@@ -12765,6 +12765,7 @@
       "filters": {
         "state": "الحالة",
         "department": "القسم",
+        "someDepartment": "قسم محدد",
         "papers": "الأوراق",
         "all": "الكل"
       },

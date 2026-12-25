@@ -12759,6 +12759,7 @@
       "filters": {
         "state": "State",
         "department": "Department",
+        "someDepartment": "One department",
         "papers": "Papers",
         "all": "All"
       },
