@@ -2,7 +2,7 @@
 
 The classroom can run on two LiveKit servers: **LiveKit Cloud** (its free plan) and the academy's
 **own server** (`LIVEKIT_*`, tools/livekit/README.md). Cloud is used until its monthly hours are
-nearly spent; then new rooms open on our own server.
+nearly spent; then new rooms open on our own server. A third engine, Agora, is in docs/81.
 
 ## 1. Settings
 
@@ -10,8 +10,8 @@ nearly spent; then new rooms open on our own server.
 
 | Setting | Values | Default |
 |---|---|---|
-| `classroom_server` | `auto` (Cloud up to the limit) · `cloud` (always) · `local` (always ours) | `auto` |
-| `classroom_cloud_hours` | participant hours per month, `auto` only; 0 = never Cloud | 82 |
+| `classroom_server` | `auto` (Cloud up to the limit) · `cloud` (always) · `local` (always ours) · `agora` (docs/81) | `auto` |
+| `classroom_cloud_hours` | participant hours per month, `auto` and `agora` only; 0 = never Cloud | 82 |
 
 **An hour is one person connected for an hour**, as LiveKit bills it: a teacher and a student in a
 30-minute lesson use one hour. The free plan gives 5,000 participant minutes (about 83 hours) and
@@ -33,8 +33,9 @@ lesson that usually runs at the same time.
   (2xx, or `not_found` for a room not made yet), asked beside our own server within 5 s. A refusal
   (a wrong key, the plan spent), a 5xx, a timeout or no connection opens it on our server and the
   API log warns. Our own server not answering never pins a room to it.
-- A room with people in it **never moves**. At the limit, running lessons finish on Cloud. The one
-  hour between 82 and 83 is their margin: with many lessons at once, set a lower limit.
+- A room with people in it **never moves**, but for one on Agora (docs/81 §1). At the limit,
+  running lessons finish on Cloud. The one hour between 82 and 83 is their margin: with many
+  lessons at once, set a lower limit.
 - An empty Cloud room moves to our server at its next join, two minutes after it was first opened.
   Empty means a definite answer: a 2xx with nobody, or a refusal below 500. A 5xx, a timeout or no
   connection is asked once more (5 s each); still unknown, the room moves and the log warns.

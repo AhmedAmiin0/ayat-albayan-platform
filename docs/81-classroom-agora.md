@@ -11,20 +11,28 @@ engine an admin may choose. This page is the contract between the API and the we
   1. the five `AGORA_*` keys are saved;
   2. the person opening the room is on a client that can run Agora (§2);
   3. this UTC month's Agora hours are under `classroom_agora_hours` (default 40, 0 = never);
-  4. Agora's notifications are arriving (the «unheard» rule of docs/80 §3).
+  4. Agora's notifications are arriving (the «unheard» rule of docs/80 §3);
+  5. Agora answers a call signed with our keys, and nobody is in this room on LiveKit already.
+- A room that is on Agora **stays there** when the limit is reached or the setting changes, so the
+  hours can pass the limit by the lessons then running. It leaves only for a client that cannot run
+  Agora, or when Agora refuses our keys at a join (a wrong key, the plan spent). No answer from
+  Agora moves nothing.
 - Agora's free plan is 10,000 standard minutes a month and HD video counts four to one: about 41
   hours of one person with cameras on. Past it Agora suspends the service, so the limit is ours.
 - **Phones cannot run Agora yet** (its SDK is native and needs a store build). A client that cannot
   run Agora and joins a room that is on it moves the room to LiveKit: the room's server changes, the
   Agora channel is closed for the life of its tokens, and the people inside rejoin by themselves.
   A room that left Agora never goes back.
-- Nothing is recorded on Agora (`recording: 'off'`), and no LiveKit call is made for its rooms.
+- `LIVEKIT_*` stay required, as in docs/80 §4: without them every join answers 503, Agora or not.
+- Nothing is recorded on Agora (`recording: 'off'`), and no LiveKit call is made for a room that is
+  on it.
 - Installed apps and old web pages send no engine header, so they never receive an Agora answer.
 
 ## 2. The join
 
-A web client that can run Agora sends the header `x-ab-engines: agora` on every join (staff lesson,
-guest link, family portal, meetings). The answer keeps its shape and gains one optional object:
+A web client that can run Agora sends the header `x-ab-engines: agora` on every API call; only the
+joins read it (staff lesson, guest link, family portal, meetings). The answer keeps its shape and
+gains one optional object:
 
 ```ts
 /** The room is on Agora; absent = LiveKit. `url` is '' and `token` is Agora's then. */
@@ -34,7 +42,8 @@ agora: z.object({ app_id: z.string(), uid: z.number().int(), identity: z.string(
 - `uid`: a random 31-bit number, new at each join (Agora's kick takes numbers only). `identity` is
   the usual `<role>-<12 hex>`, so moderation, presence and the boards keep their keys.
 - `pass`: our own signed proof of this seat (room, uid, expiry; HMAC keyed from the app certificate).
-  It opens the routes below and the lesson book pages, where the LiveKit token does today.
+  It opens the routes below and the lesson book pages, where the LiveKit token does today. It lives
+  6 hours; after that the seat's token cannot be renewed and the person joins again.
 - Token privileges: join, audio, video and data; a **guardian gets no data privilege**. They bind
   only with «Co-host authentication» on in Agora's console (§6).
 
@@ -43,6 +52,9 @@ agora: z.object({ app_id: z.string(), uid: z.number().int(), identity: z.string(
 | `POST /public/classroom/agora/people` | `{ people: [{ uid, screen_uid, identity, name, role, share_allowed, screen_kind }] }` of this room, removed people left out |
 | `POST /public/classroom/agora/token` | `{ token }`, before the current one ends |
 | `POST /public/classroom/agora/screen` `{ pass, kind: 'screen' \| 'board' }` | `{ token, uid }` of the seat's own screen; 403 `share_not_allowed` |
+
+`share_allowed` is the right itself: true for the roles that may always share, and for anyone the
+staff allowed. The page shows its share button from it and stops a share that lost it.
 
 All three: 401 `pass_invalid`; 403 `removed_from_room`; 410 `lesson_ended` / `meeting_ended`; 409
 `room_moved` when the room is no longer on Agora.
@@ -54,11 +66,12 @@ All three: 401 `pass_invalid`; 403 `removed_from_room`; 410 `lesson_ended` / `me
 | Name and role of each person | in the signed token | `people`, by the uid Agora vouches for |
 | Mic, camera, chosen devices, speaking | SDK | SDK (camera 480p, dual stream, low-stream fallback) |
 | Screen share, board as video | second track | a second client on `screen_uid`; only `screen` gives its token |
-| Allow / stop someone's screen | UpdateParticipant | `share_allowed` on the seat; a stop also bans `screen_uid` |
+| Allow / stop someone's screen | UpdateParticipant | `share_allowed` on the seat; a stop also bans its `screen_uid` for 10 s and gives the seat a new one |
 | Mute someone | server mute | the API checks the right, the muter's client tells the target over data; the target checks the sender's role with `canMute` |
 | Remove someone | revoke + remove | ban the uid and screen uid (`kicking-rule`) for the token's life; no new token |
-| End for everyone, longest duration | DeleteRoom | ban the channel; everyone's screen closes |
+| End for everyone, longest duration | DeleteRoom | ban the channel for 10 s, so the lesson can be opened again; everyone's screen closes |
 | Who is inside, attendance, rings | webhooks | notifications 103/104/107/108/102 → the same events |
+| Open rooms (the longest duration) | ListRooms | seats and stays of the last day, each checked with Agora |
 | Hours used | `livekit_cloud_sessions` | `agora_stays`, from each leave's `duration`, screens included |
 | Chat, whiteboard, Quran page, books, video | data channel | data stream (§4) |
 | Sound blocked by the browser | `startAudio` | `onAutoplayFailed`, then play again on the tap |
@@ -91,8 +104,10 @@ picks by the room's stored server. Every service that called `LivekitApi` for a 
 call goes through it. `…/classroom/agora/`: token, pass, REST client, seats, notifications, hours.
 
 Tables (service role only, RLS on): `agora_seats` (`uid` key, `screen_uid`, `room`, `identity`,
-`name`, `role`, `share_allowed`, `screen_kind`, `admitted_at`, `removed_at`) and `agora_stays` (`notice_id`
-key, `room`, `uid`, `seconds`, `left_at`). `agora_usage()` gives the month's minutes and «unheard».
+`name`, `role`, `share_allowed`, `screen_kind`, `admitted_at`, `joined_at`, `removed_at`) and
+`agora_stays` (`notice_id` key, `room`, `uid`, `seconds`, `left_at`). `agora_usage()` gives the
+month's minutes and «unheard». `joined_at` is Agora's own join notification: it counts the people
+inside before they leave, and tells a seat that never connected. A shared screen counts once it ends.
 
 ## 6. Setup
 
@@ -102,10 +117,16 @@ key, `room`, `uid`, `seconds`, `left_at`). `agora_usage()` gives the month's min
 4. In the project's Notifications add `<API address>/agora/webhook` for the RTC channel events
    101–108, and copy the secret it shows.
 5. In «التكاملات» → «الحلقات عبر Agora» save `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE`,
-   `AGORA_CUSTOMER_ID`, `AGORA_CUSTOMER_SECRET` and `AGORA_WEBHOOK_SECRET`.
-6. In «القيم» → «خادم الحلقات» choose Agora, and hold one test lesson between two computers.
+   `AGORA_CUSTOMER_ID`, `AGORA_CUSTOMER_SECRET` and `AGORA_WEBHOOK_SECRET`, all five, **before**
+   running the health check of step 4: until then the webhook refuses every call.
+6. If the web server sends a Content-Security-Policy with the staff or family site (its settings
+   are not in this repo, docs/51), `connect-src` must allow `https:` and `wss:` to `*.agora.io` and
+   `*.sd-rtn.com` on any port. A page that is not allowed joins nothing.
+7. In «القيم» → «خادم الحلقات» choose Agora, and hold one test lesson between two computers.
 
 ## 7. Not proven without an account
 
 The web SDK's `sendStreamMessage` works but is missing from its public types. The first test lesson
 must check the whiteboard, a removal, the end for everyone, and that the hours match Agora's page.
+Agora bills by the picture each person receives, so a shared screen (1600 × 900 at most) beside the
+cameras may cost more than the four to one of §1: compare the hours after a lesson with a share.
