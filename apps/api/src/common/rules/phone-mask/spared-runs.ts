@@ -35,8 +35,10 @@ const outline = (text: string): string =>
 /** Its number in a list or the hour before it. */
 const BEFORE = String.raw`(?:[1-9]\d?[-.)]?\s{1,2})?`;
 const HOURS = String.raw`(?:[01]?\d|2[0-4])[\s.-]{1,3}[0-5]?\d`;
-/** Behind blanks an hour, two hours or a mark; behind one sign only a copy number, as more digits
- *  are a number cut into twos: 2010-01-23-45-67. */
+/**
+ * Behind blanks an hour, two hours or a mark; behind one sign only a copy number, as more digits
+ * are a number cut into twos: 2010-01-23-45-67.
+ */
 const BEHIND = String.raw`(?:[\s(][\s()-]{0,2}(?:${HOURS}|\d{1,3})|[-_]\d{1,2})?`;
 const DAYS = /^(?:[dm]\s*-\s*)*d$/u;
 const DAYS_BESIDE = new RegExp(`^${BEFORE}(?:[dm]\\s*-\\s*)*d${BEHIND}$`, 'u');
