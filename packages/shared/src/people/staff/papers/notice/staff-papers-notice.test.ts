@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OPEN_COURSE } from './course-notice';
+import { OPEN_COURSE } from '../../../../notifications';
 import { opensStaffPapers, staffPapersNoticeData } from './staff-papers-notice';
 
 describe('a notice about staff papers', () => {

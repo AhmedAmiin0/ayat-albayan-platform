@@ -1,2 +1,2 @@
-export { MyPapersScreen, type MyPapersScreenProps } from './MyPapersScreen';
+export { MyPapersScreen } from './MyPapersScreen';
 export { StaffSection } from './StaffSection';
