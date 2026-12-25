@@ -15,6 +15,7 @@ const TEXT: Readonly<Record<PapersChipState, (facts: Facts) => string>> = {
   missing: ({ count }) => counted(C.missing, count),
   ended: () => C.ended,
   ending: ({ days_left }) => (days_left === 0 ? C.endsToday : counted(C.endsIn, days_left)),
+  past_keep: ({ count }) => counted(C.pastKeep, count),
 };
 
 export function chipText(chip: PapersChip): string {
@@ -28,4 +29,5 @@ export const CHIP_LOOK = {
   missing: { tone: 'bad', icon: 'x' },
   ended: { tone: 'bad', icon: 'clock' },
   ending: { tone: 'act', icon: 'clock' },
+  past_keep: { tone: 'neutral', icon: 'clock' },
 } as const satisfies Record<PapersChipState, { tone: string; icon: IconName }>;

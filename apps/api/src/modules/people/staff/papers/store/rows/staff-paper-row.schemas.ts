@@ -1,12 +1,15 @@
 import { id, instant, localDate } from '@ab/core';
-import { paperKindRefSchema, paperMimeSchema } from '@ab/shared';
+import { paperMimeSchema, staffPaperKindSchema } from '@ab/shared';
 import { z } from 'zod';
 
 /** A paper with its kind and, for a contract paper, the contract it ends with. */
 export const staffPaperRowSchema = z.object({
   id: id(),
   kind_id: id(),
-  kind: paperKindRefSchema.extend({ remind_days: z.array(z.int()) }),
+  kind: staffPaperKindSchema.pick({
+    ...{ id: true, key: true, name_ar: true, name_en: true },
+    ...{ remind_days: true, keep_months: true },
+  }),
   contract_id: id().nullable(),
   contract: z.object({ id: id(), until_day: localDate.nullable() }).nullable(),
   title: z.string().nullable(),

@@ -1,4 +1,4 @@
-import type { AcademyClock } from '@ab/shared';
+import type { AcademyClock, StaffListState } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import type { StaffReader } from '@/modules/people/staff/records/access';
 import { StaffFaces, StaffPapersChips } from '@/modules/people/staff/records/shown';
@@ -15,8 +15,16 @@ export class StaffListShown {
     private readonly people: StaffFaces,
   ) {}
 
-  async chips({ leader, sees }: StaffReader, clock: AcademyClock): Promise<StaffChips> {
-    return sees.papers ? this.papers.ofWorking(leader, clock) : NO_CHIPS;
+  /** Of everybody working for any list, because its count needs them. */
+  async chips(
+    { leader, sees }: StaffReader,
+    state: StaffListState,
+    clock: AcademyClock,
+  ): Promise<StaffChips> {
+    if (!sees.papers) return NO_CHIPS;
+    const left = state === 'left' ? [this.papers.ofLeft(leader, clock)] : [];
+    const read = await Promise.all([this.papers.ofWorking(leader, clock), ...left]);
+    return new Map(read.flatMap((chips) => [...chips]));
   }
 
   async faces(rows: readonly StaffPageRow[]): Promise<Pick<StaffListExtras, 'photos' | 'leaders'>> {

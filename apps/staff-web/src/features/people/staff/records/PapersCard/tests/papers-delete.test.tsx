@@ -3,7 +3,7 @@ import type { StaffPaper } from '@ab/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import {
   button,
   dialogOf,
@@ -29,6 +29,7 @@ afterEach(() => mockApi.reset());
 const P = t.hr.file.papers;
 const D = t.hr.papers.deleteDialog;
 const NAME = 'الهوية';
+const ONE = `/hr/staff/${PERSON.id}/papers/${IDENTITY.id}`;
 
 async function askDelete(paper: StaffPaper = IDENTITY) {
   const store = openFile(mockApi, { tab: 'papers', papers: { papers: [paper], kinds: KINDS } });
@@ -60,12 +61,26 @@ describe('deleting a paper', () => {
     });
     fireEvent.click(dialog.getByRole('button', { name: P.delete.yes }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(sentOf(mockApi)).toEqual([
-      { method: 'DELETE', path: `/hr/staff/${PERSON.id}/papers/${IDENTITY.id}`, body: undefined },
-    ]);
+    expect(sentOf(mockApi)).toEqual([{ method: 'DELETE', path: `${ONE}?seen=accepted` }]);
     expect(screen.queryByText(NAME)).toBeNull();
     const papers = screen.getByRole('region', { name: t.hr.file.tabs.papers });
     await waitFor(() => expect(document.activeElement).toBe(papers));
+  });
+
+  it('one accepted meanwhile stays: the reason is said and the list read again', async () => {
+    const waiting = aPaper().waiting().build();
+    const { store, dialog } = await askDelete(waiting);
+    mockApi.onWrite(() => {
+      store.papers = { ...store.papers, papers: [IDENTITY] };
+      return Promise.reject(new ApiError(409, { code: 'paper_not_waiting' }));
+    });
+    expect(screen.getByText(t.hr.papers.states.waiting)).toBeTruthy();
+    fireEvent.click(dialog.getByRole('button', { name: P.delete.yes }));
+    const alert = await dialog.findByRole('alert');
+    expect(alert.textContent).toBe(t.hr.papers.errors.paper_not_waiting);
+    expect(sentOf(mockApi)).toEqual([{ method: 'DELETE', path: `${ONE}?seen=waiting` }]);
+    await waitFor(() => expect(screen.queryByText(t.hr.papers.states.waiting)).toBeNull());
+    expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
   it('cancel deletes nothing and gives the focus back', async () => {

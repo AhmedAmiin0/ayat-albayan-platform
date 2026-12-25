@@ -1,4 +1,4 @@
-import { addDays, calendarDaysBetween, localDateIn } from '@ab/time';
+import { calendarDaysBetween, localDateIn } from '@ab/time';
 import { hasLeft, type AcademyClock } from '../last-day';
 import { isAccepted } from '../paper-state';
 import type { PaperKindRule } from '../papers-chip';
@@ -48,14 +48,15 @@ function dueOf({ about, id, last_day, kind }: Ending, today: string): DueReminde
     id,
     last_day,
     days,
-    key: `staff_${about}_ends:${id}:${addDays(last_day, -days)}`,
+    key: `staff_${about}_ends:${id}:${last_day}:${days}`,
   }));
 }
 
 /**
  * The reminders of one person that are due today, at most one a paper or contract (docs/81 §6).
  * A run missed on a reminder day is caught up by the next one: the key stays the same until the
- * next reminder day, and that of the last day for the week after it.
+ * next reminder day, and that of the last day for the week after it. The last day stands in it
+ * too: a contract that ends on another day than before is told again, on whatever day that is.
  */
 export function remindersDue(input: RemindInput, clock: AcademyClock): DueReminder[] {
   const today = localDateIn(clock.now, clock.tz);

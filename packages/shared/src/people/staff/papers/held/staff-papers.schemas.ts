@@ -86,6 +86,10 @@ export const staffPaperAcceptSchema = z.object({
 });
 export type StaffPaperAccept = z.infer<typeof staffPaperAcceptSchema>;
 
+/** How the page showed a paper: a delete meant for a waiting one never takes an accepted one. */
+export const paperSeenSchema = z.enum(['waiting', 'accepted']);
+export type PaperSeen = z.infer<typeof paperSeenSchema>;
+
 /** The address lives 60 seconds (docs/81 §6). */
 export const staffPaperOpenSchema = z.object({ url: z.url() });
 export type StaffPaperOpen = z.infer<typeof staffPaperOpenSchema>;

@@ -1,6 +1,7 @@
 import type { RouteBody, RouteResult } from '@ab/core';
 import type {
   PaperMime,
+  PaperSeen,
   StaffPaper,
   StaffPaperAccept,
   StaffPaperCreate,
@@ -26,7 +27,7 @@ export interface PaperCalls {
 /** Only the office accepts or removes a paper. */
 export interface StaffPaperCalls extends PaperCalls {
   accept: (paperId: string, body: StaffPaperAccept) => Promise<StaffPaper>;
-  remove: (paperId: string) => Promise<void>;
+  remove: (paperId: string, seen: PaperSeen) => Promise<void>;
 }
 
 /** What a person fills in, and the file they picked. */
@@ -45,7 +46,8 @@ export interface PaperMutations {
 
 export interface StaffPaperMutations {
   accept: StaleWrite<{ paperId: string; body: StaffPaperAccept }, StaffPaper>;
-  remove: StaleWrite<string, void>;
+  /** Takes the paper as the page shows it: accepted meanwhile, a waiting one stays (409). */
+  remove: StaleWrite<Pick<StaffPaper, 'id' | 'state'>, void>;
 }
 
 export interface StaffPaperKindMutations {

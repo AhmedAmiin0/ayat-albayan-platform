@@ -8,7 +8,8 @@ export function staffPaperCalls(call: Call, id: string): StaffPaperCalls {
     add: (body) => call({ route: office.add, params: { id }, body }),
     open: (paperId) => call({ route: office.open, params: { id, paperId } }),
     accept: (paperId, body) => call({ route: office.accept, params: { id, paperId }, body }),
-    remove: (paperId) => call({ route: office.remove, params: { id, paperId } }),
+    remove: (paperId, seen) =>
+      call({ route: office.remove, params: { id, paperId }, query: { seen } }),
   };
 }
 

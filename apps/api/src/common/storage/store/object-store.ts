@@ -43,6 +43,11 @@ export interface SignedGet extends ObjectKey {
   seconds: number;
   /** Save-as name (Content-Disposition attachment; filename*=UTF-8''…). */
   download?: string;
+  /**
+   * No browser and no cache may keep the answer. A Supabase link cannot say it: there the upload
+   * did (client-core slotUploader).
+   */
+  noStore?: boolean;
 }
 
 export interface SignedPut {

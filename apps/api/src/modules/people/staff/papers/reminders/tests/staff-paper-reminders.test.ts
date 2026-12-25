@@ -14,7 +14,7 @@ import {
 
 /** An identity paper reminds 30 and 7 days before its last day, 20 February. */
 const LAST = '2027-02-20';
-const KEY = `staff_paper_ends:${ID.paper}`;
+const KEY = `staff_paper_ends:${ID.paper}:${LAST}`;
 const paper = {
   ...{ id: ID.paper, kind_id: identity.id, contract_id: null },
   ...{ valid_until: LAST, accepted_at: '2026-12-01T08:00:00.000Z' },
@@ -61,13 +61,13 @@ const bellKey = (subject: string, id: string) => `meeting_invite:${subject}:${id
 
 describe('StaffPaperReminders: when a paper or contract ends', () => {
   it.each([
-    ['on the first reminder day', '2027-01-21T09:00', '2027-01-21'],
-    ['the day after a missed run, under the same key', '2027-01-22T09:00', '2027-01-21'],
-    ['on the next reminder day', '2027-02-13T09:00', '2027-02-13'],
-    ['on the last day', `${LAST}T09:00`, LAST],
-    ['within the week after it', '2027-02-26T09:00', LAST],
-  ])('rings the holders and the person %s', async (_label, at, day) => {
-    expect(await given({ at }).rung()).toEqual([[`${KEY}:${day}`, BOTH]]);
+    ['on the first reminder day', '2027-01-21T09:00', 30],
+    ['the day after a missed run, under the same key', '2027-01-22T09:00', 30],
+    ['on the next reminder day', '2027-02-13T09:00', 7],
+    ['on the last day', `${LAST}T09:00`, 0],
+    ['within the week after it', '2027-02-26T09:00', 0],
+  ])('rings the holders and the person %s', async (_label, at, days) => {
+    expect(await given({ at }).rung()).toEqual([[`${KEY}:${days}`, BOTH]]);
   });
 
   it.each([
@@ -90,7 +90,7 @@ describe('StaffPaperReminders: when a paper or contract ends', () => {
   it('reminds of a contract by the days of its kind, and tells only the office of a person without a login', async () => {
     const people = [one({ profile_id: null, papers: [], contracts: [contract] })];
     const at = '2026-12-22T09:00';
-    const key = `staff_contract_ends:${ID.contract}:2026-12-22`;
+    const key = `staff_contract_ends:${ID.contract}:${LAST}:60`;
     expect(await given({ at, people }).rung()).toEqual([[key, [ID.admin]]]);
   });
 });
@@ -109,11 +109,11 @@ describe('StaffPaperReminders: what a notice says and to whom', () => {
 
   it('rings a holder once for their own paper', async () => {
     const people = [one({ profile_id: ID.admin })];
-    expect(await given({ people }).rung()).toEqual([[`${KEY}:2027-01-21`, [ID.admin]]]);
+    expect(await given({ people }).rung()).toEqual([[`${KEY}:30`, [ID.admin]]]);
   });
 
   it('leaves out who was told, and asks for all of them at once', async () => {
-    const subject = `${KEY}:2027-01-21`;
+    const subject = `${KEY}:30`;
     const told = given({ told: [bellKey(subject, ID.admin)] });
     expect(await told.rung()).toEqual([[subject, [ID.login]]]);
     const asked = BOTH.map((id) => bellKey(subject, id));

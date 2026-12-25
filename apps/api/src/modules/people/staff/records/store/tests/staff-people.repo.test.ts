@@ -75,6 +75,17 @@ describe('StaffPeopleRepo', () => {
     expect(await new StaffPeopleRepo(db).counts(null, CLOCK)).toEqual(none);
   });
 
+  it.each([
+    ['everybody working', {}, false],
+    ['everybody who has left', { left: true }, true],
+  ])('asks the paper facts of %s', async (_label, who, p_left) => {
+    const { db, argsOf } = fakeDb({ 'rpc:staff_paper_facts': [{ data: [] }] });
+    await new StaffPeopleRepo(db).facts({ leader: M1, ids: null, ...who }, CLOCK);
+    expect(argsOf('rpc:staff_paper_facts', 'rpc')).toMatchObject([
+      { p_leader: M1, p_ids: null, p_left },
+    ]);
+  });
+
   it('refuses paper facts that are not what the function promises', async () => {
     const { db } = fakeDb({ 'rpc:staff_paper_facts': [{ data: [{ member_id: M1 }] }] });
     const read = new StaffPeopleRepo(db).facts({ leader: null, ids: null }, CLOCK);

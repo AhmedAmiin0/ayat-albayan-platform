@@ -17,12 +17,21 @@ interface Facts {
   owner: { is_teacher: boolean; lives_abroad: boolean | null; ended_on: string | null };
   papers: { accepted_at: string | null }[];
   contracts: { id: string; until_day: string | null }[];
+  /** The kind of each replaced paper. */
+  replaced: string[];
 }
 
-const factsOf = (tx: Tx, input: { ids: string[] | null; now: string }): Promise<Facts[]> =>
+interface FactsAsk {
+  ids: string[] | null;
+  now: string;
+  /** Without ids: everybody who has left instead of everybody working. */
+  left?: boolean;
+}
+
+const factsOf = (tx: Tx, { ids, now, left = false }: FactsAsk): Promise<Facts[]> =>
   asApi(tx, async () => {
     const [row] = await tx<{ facts: Facts[] }[]>`select public.staff_paper_facts(null,
-      ${input.ids === null ? null : tx.array(input.ids)}::uuid[], ${input.now},
+      ${ids === null ? null : tx.array(ids)}::uuid[], ${left}, ${now},
       'Asia/Riyadh') as facts`;
     return row?.facts ?? [];
   });
@@ -82,7 +91,7 @@ test.describe('the days of the staff list', () => {
     });
   });
 
-  test('the facts of the papers leave out the deleted and the replaced, and who has left', async () => {
+  test('the facts of the papers leave out the deleted, and tell the replaced apart', async () => {
     await rolledBack(async (tx) => {
       const member = await ownStaff(tx, 'صاحبة الأوراق');
       const contract = await openContract(tx, member);
@@ -97,9 +106,18 @@ test.describe('the days of the staff list', () => {
       expect(facts?.owner).toEqual({ is_teacher: false, lives_abroad: null, ended_on: null });
       expect(facts?.contracts).toEqual([{ id: contract, until_day: null }]);
       expect(facts?.papers.map((p) => p.accepted_at === null).toSorted()).toEqual([false, true]);
+      expect(facts?.replaced).toEqual([identity]);
+    });
+  });
+
+  test('the facts are of everybody working or of everybody who has left', async () => {
+    await rolledBack(async (tx) => {
+      const member = await ownStaff(tx, 'انتهى عمله');
       await endedOn(tx, { member, day: DAY });
-      const all = await factsOf(tx, { ids: null, now: NEXT });
-      expect(all.map((f) => f.member_id)).not.toContain(member);
+      const isAmong = async (now: string, left: boolean) =>
+        (await factsOf(tx, { ids: null, now, left })).some((f) => f.member_id === member);
+      expect([await isAmong(LATE, false), await isAmong(LATE, true)]).toEqual([true, false]);
+      expect([await isAmong(NEXT, false), await isAmong(NEXT, true)]).toEqual([false, true]);
       expect(await factsOf(tx, { ids: [member], now: NEXT })).toHaveLength(1);
     });
   });

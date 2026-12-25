@@ -18,5 +18,7 @@ export const staffPaperFactsSchema = z.object({
       accepted_at: instant.nullable(),
     }),
   ),
+  /** The kind of each replaced paper that was not deleted. */
+  replaced: z.array(id()),
 });
 export type StaffPaperFacts = z.infer<typeof staffPaperFactsSchema>;

@@ -1,4 +1,4 @@
-import { staffPaperKindRoutes as kinds } from '@ab/shared';
+import { staffPaperKindRoutes as kinds, type PaperSeen, type StaffPaper } from '@ab/shared';
 import type { Call, SignedUploadFn } from '../../../core/http';
 import { staffKeys as keys } from '../staff.keys';
 import { STAFF_EVENT_KEYS } from '../staff-live';
@@ -24,10 +24,13 @@ export const paperMutations = (calls: PaperCalls, upload: SignedUploadFn): Paper
   open: { mutationFn: calls.open, staleKeys: () => [] },
 });
 
+const seenAs = (state: StaffPaper['state']): PaperSeen =>
+  state === 'waiting' ? 'waiting' : 'accepted';
+
 /** The office's own two: taking over what the person sent, and removing a paper. */
 export const staffPaperMutations = (calls: StaffPaperCalls): StaffPaperMutations => ({
   accept: { mutationFn: ({ paperId, body }) => calls.accept(paperId, body), staleKeys: paper },
-  remove: { mutationFn: calls.remove, staleKeys: paper },
+  remove: { mutationFn: ({ id, state }) => calls.remove(id, seenAs(state)), staleKeys: paper },
 });
 
 /** A kind's name, audience or reminders change every person's chip. */

@@ -45,6 +45,7 @@ export const facts = (
   owner: { is_teacher: false, lives_abroad: null, ended_on: null },
   contracts: [],
   papers: [],
+  replaced: [],
   ...more,
 });
 

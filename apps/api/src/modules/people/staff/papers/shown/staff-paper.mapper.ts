@@ -1,5 +1,6 @@
 import {
   isKindFor,
+  isPastKeep,
   missingKinds,
   paperStanding,
   type AcademyClock,
@@ -26,6 +27,22 @@ export function shownPaper(row: StaffPaperRow, clock: AcademyClock): StaffPaper 
     ...paperStanding(ask, clock),
   };
 }
+
+interface OfficeAsk {
+  person: Pick<StaffPersonRow, 'ended_on'>;
+  clock: AcademyClock;
+  isCopied: (row: StaffPaperRow) => boolean;
+}
+
+/** With what a delete leaves, and that one is proposed: no key at all while it is not. */
+export const officePaper = (
+  row: StaffPaperRow,
+  { person, clock, isCopied }: OfficeAsk,
+): StaffPaper => ({
+  ...shownPaper(row, clock),
+  backed_up: isCopied(row),
+  ...(isPastKeep(row.kind, person, clock) ? { past_keep: true } : {}),
+});
 
 interface HeldBy {
   person: StaffPersonRow;

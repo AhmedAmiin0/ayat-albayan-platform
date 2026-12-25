@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { noAnswer } from './deadline';
-import { SignedUploadError, uploadToSlot } from './signed-upload';
+import { SignedUploadError, slotUploader, uploadToSlot } from './signed-upload';
 import { uploadTimeoutFor } from './timeouts';
 
 const file = { body: new Uint8Array([1, 2, 3]), contentType: 'image/png' };
@@ -77,5 +77,21 @@ describe('uploadToSlot on a stalled line', () => {
     const upload = uploadToSlot(slot('sub/a.png'), file, never).catch((x: unknown) => x);
     await vi.advanceTimersByTimeAsync(deadline);
     expect(await upload).toEqual(noAnswer());
+  });
+});
+
+describe('slotUploader over the app’s supabase-js client', () => {
+  const optionsFor = async (bucket: string) => {
+    const uploadToSignedUrl = vi.fn(async (..._args: unknown[]) => ({ error: null }));
+    await slotUploader(() => ({ uploadToSignedUrl }))({ ...slot('sub/a.png'), bucket }, file);
+    return uploadToSignedUrl.mock.calls[0]?.[3];
+  };
+
+  it('stores a staff paper so that no cache answers for it, and any other file as ever', async () => {
+    expect(await optionsFor('staff-papers')).toEqual({
+      contentType: 'image/png',
+      cacheControl: '0',
+    });
+    expect(await optionsFor('receipts')).toEqual({ contentType: 'image/png' });
   });
 });

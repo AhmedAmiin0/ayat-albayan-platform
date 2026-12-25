@@ -18,6 +18,7 @@ const NOW = { now: new Date('2026-12-22T06:00:00Z'), tz: 'Asia/Riyadh' };
 export function papersView() {
   const papers = {
     ofMember: vi.fn<StaffPapersRepo['ofMember']>(async () => []),
+    replacedOf: vi.fn<StaffPapersRepo['replacedOf']>(async () => []),
     one: vi.fn<StaffPapersRepo['one']>(async () => null),
   };
   const kinds = {

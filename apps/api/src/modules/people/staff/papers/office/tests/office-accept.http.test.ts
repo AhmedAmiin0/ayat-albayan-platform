@@ -55,12 +55,13 @@ describe('a member and somebody else’s paper', () => {
     const calls = [
       { method: 'POST', url: `${under}/open` },
       { method: 'POST', url: `${under}/accept`, body: {} },
-      { method: 'DELETE', url: under },
+      { method: 'DELETE', url: `${under}?seen=accepted` },
     ] as const;
     for (const route of calls)
       expect(await t.call(route)).toMatchObject({ status: 404, body: { code: 'paper_not_found' } });
-    for (const asked of [t.papers.accept, t.papers.hide, t.opens.write, t.storage.remove])
+    for (const asked of [t.papers.accept, t.papers.hide, t.opens.write])
       expect(asked).not.toHaveBeenCalled();
-    expect(t.storage.signedDownload).not.toHaveBeenCalled();
+    for (const asked of [t.storage.removeEverywhere, t.storage.signedDownload])
+      expect(asked).not.toHaveBeenCalled();
   });
 });

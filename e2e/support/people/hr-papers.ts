@@ -86,6 +86,27 @@ export async function acceptPaper(tx: Tx, input: AcceptedPaper): Promise<boolean
   return row?.ok ?? false;
 }
 
+interface PaperRef {
+  member: string;
+  id: string;
+}
+
+/** Whether the paper may be deleted now; `waiting`: the page showed it as not accepted yet. */
+export async function claimPaper(
+  tx: Tx,
+  { member, id, waiting }: PaperRef & { waiting: boolean },
+): Promise<boolean> {
+  const [row] = await asApi(
+    tx,
+    () => tx<{ ok: boolean }[]>`select
+      public.staff_paper_claim(${member}, ${id}, ${waiting}) as ok`,
+  );
+  return row?.ok ?? false;
+}
+
+export const hidePaper = (tx: Tx, { member, id }: PaperRef) =>
+  asApi(tx, () => tx`select public.staff_paper_hide(${member}, ${id})`);
+
 interface StoredPaper {
   accepted: boolean;
   until: string | null;

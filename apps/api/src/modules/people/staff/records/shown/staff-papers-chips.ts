@@ -28,6 +28,11 @@ export class StaffPapersChips {
     return this.chips({ leader, ids: null }, clock);
   }
 
+  /** Everybody who has left, or only one leader's people. */
+  ofLeft(leader: string | null, clock: AcademyClock): Promise<Chips> {
+    return this.chips({ leader, ids: null, left: true }, clock);
+  }
+
   /** What one person reads of the own papers. */
   async own(id: string, clock: AcademyClock): Promise<PapersChip> {
     const [held] = await this.inputs({ leader: null, ids: [id] }, clock);

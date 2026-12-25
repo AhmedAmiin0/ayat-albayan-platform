@@ -5694,6 +5694,7 @@ export type Database = {
           member_id: string;
           mime: string;
           path: string;
+          removing_at: string | null;
           replaced_by: string | null;
           size: number;
           title: string | null;
@@ -5712,6 +5713,7 @@ export type Database = {
           member_id: string;
           mime: string;
           path: string;
+          removing_at?: string | null;
           replaced_by?: string | null;
           size: number;
           title?: string | null;
@@ -5730,6 +5732,7 @@ export type Database = {
           member_id?: string;
           mime?: string;
           path?: string;
+          removing_at?: string | null;
           replaced_by?: string | null;
           size?: number;
           title?: string | null;
@@ -8381,10 +8384,21 @@ export type Database = {
         };
         Returns: string;
       };
+      staff_paper_claim: {
+        Args: { p_member: string; p_paper: string; p_waiting: boolean };
+        Returns: boolean;
+      };
       staff_paper_facts: {
-        Args: { p_ids: string[] | null; p_leader: string | null; p_now: string; p_tz: string };
+        Args: {
+          p_ids: string[] | null;
+          p_leader: string | null;
+          p_left: boolean;
+          p_now: string;
+          p_tz: string;
+        };
         Returns: Json;
       };
+      staff_paper_hide: { Args: { p_member: string; p_paper: string }; Returns: undefined };
       staff_papers_ending: { Args: { p_from: string; p_until: string }; Returns: Json };
       staff_undo_end: { Args: { p_member: string }; Returns: boolean };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };

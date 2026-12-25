@@ -52,7 +52,7 @@ All: `id uuid` key, `created_at`, `updated_at` (existing trigger function), `cre
 | `staff_members` | `teacher_id`, `profile_id`, `applicant_id` null (each unique) · `own_name` 1..120, `own_phone_e164` · `job_title` ≤ 80 · `department_id`, `manager_id` · `work_kind` employee, freelancer, volunteer, null · `lives_abroad` boolean null · `started_on`, `ended_on`, `end_kind` resigned, ended_by_us, term_over, other · `version int` | own name exactly when both links are empty · both links `on delete set null` · not her own manager · ended_on ≥ started_on · ended_on and end_kind both or neither |
 | `staff_contracts` | `member_id`, `kind` open, fixed, trial · `paid_by` lesson, month, null · `from_day`, `until_day`, `trial_until`, `notice_days` 0..365, `registered_no`, `registered_on` | fixed needs `until_day` · no two overlap for a person (gist exclusion) |
 | `staff_paper_kinds` | `key` null for the academy's own and used by rules only, `name_ar` 1..60, `name_en` null (falls back to Arabic), `audience` everyone, teachers, abroad · `required`, `remind_days int[]` (≤ 5, 0..365, descending), `keep_months` null 0..240, `position`, `active` | `name_ar` unique · seeded in both languages: contract, identity, ijazah, health_certificate, residence with the values on the board SetPapers |
-| `staff_papers` | `member_id`, `kind_id`, `contract_id` null, `title` ≤ 80 null, `path`, `mime`, `size` ≤ 10 MB, `valid_until`, `accepted_at`, `accepted_by`, `replaced_by`, `deleted_at` | `path` unique · `contract_id` exactly for the kind `contract`, which has no `valid_until` (trigger) · a waiting paper replaces nothing · index `valid_until` while live |
+| `staff_papers` | `member_id`, `kind_id`, `contract_id` null, `title` ≤ 80 null, `path`, `mime`, `size` ≤ 10 MB, `valid_until`, `accepted_at`, `accepted_by`, `replaced_by`, `removing_at`, `deleted_at` | `path` unique · `contract_id` exactly for the kind `contract`, which has no `valid_until` (trigger) · a waiting paper replaces nothing · `removing_at`: a delete is on its way, nobody accepts it for five minutes · index `valid_until` while live |
 | `staff_opens` | `member_id`, `what` paper, health, account · `subject_id`, `opened_by`, `opened_at` | insert only (trigger) |
 
 Trigger `staff_members_one_person`: with `teacher_id` set, `profile_id` is that teacher's login or
@@ -78,7 +78,8 @@ are open (`connectStaffLive`).
 
 `…140` to `…143` (part «staff papers»): `profiles_holding(key)`, the logins that hold a key, for the
 notices (`holders`); `staff_paper_add` and `staff_paper_accept`, which write a paper and what it
-replaces in one transaction (`staff_papers_write`); a trigger that tells `staff_paper.changed` with
+replaces in one transaction, `staff_paper_claim` before a file is removed and `staff_paper_hide`
+after it, which gives the replaced paper its place back (`staff_papers_write`); a trigger that tells `staff_paper.changed` with
 ids only (`staff_papers_live`); `staff_papers_ending`, one read for the reminder job
 (`staff_papers_ending`). The job runs every hour and rings from 08:00 of the academy's zone on.
 
@@ -110,7 +111,7 @@ grant on `teacher_time_off`, because the API reads and writes it (`days_off_thro
 | `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same |
 | `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |
 | `GET /hr/staff/:id/ending`, `POST /hr/staff/:id/end`, `DELETE /hr/staff/:id/end` | `staff_file` · `staff.write` |
-| `POST /hr/staff/:id/papers/upload-url` → signed slot, `GET, POST /hr/staff/:id/papers`, `POST …/:paperId/accept` `{ valid_until?, replaces? }`, `DELETE /hr/staff/:id/papers/:paperId`, `POST …/:paperId/open` → `{ url }` | `staff_file` · `staff.papers` |
+| `POST /hr/staff/:id/papers/upload-url` → signed slot, `GET, POST /hr/staff/:id/papers`, `POST …/:paperId/accept` `{ valid_until?, replaces? }`, `DELETE /hr/staff/:id/papers/:paperId?seen=waiting\|accepted` (409 `paper_not_waiting`), `POST …/:paperId/open` → `{ url }` | `staff_file` · `staff.papers` |
 | `GET /hr/me`, `POST /hr/me/papers/upload-url`, `GET, POST /hr/me/papers` → `{ papers, kinds }`, `POST /hr/me/papers/:paperId/open` | `staff_file` · signed-in staff with an own row (else 404) |
 | `GET /teachers/:id/time-off/touched?from&to` → `{ lessons, later, stand_ins }` | `leave_lessons` · as today's time-off list (`OwnTeacherGuard`) |
 | `GET /lessons/in-leave` → leaves with open lessons and the number | `leave_lessons` · `lessons.write` |

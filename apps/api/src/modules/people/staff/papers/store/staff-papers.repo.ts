@@ -1,4 +1,4 @@
-import { STORAGE_PROVIDERS, storedPath, type StaffPaperAccept } from '@ab/shared';
+import { STORAGE_PROVIDERS, storedPath, type PaperSeen, type StaffPaperAccept } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
@@ -8,7 +8,7 @@ import { staffPaperRowSchema, type StaffPaperRow } from './rows';
 import type { AddedPaper, SentPaper, StaffPaperRef } from './store.types';
 
 const PAPER = `id, kind_id, contract_id, title, path, mime, size, valid_until, accepted_at,
-  created_at, kind:staff_paper_kinds(id, key, name_ar, name_en, remind_days),
+  created_at, kind:staff_paper_kinds(id, key, name_ar, name_en, remind_days, keep_months),
   contract:staff_contracts(id, until_day)`;
 const PAPERS_MAX = 200;
 const paperRows = z.array(staffPaperRowSchema);
@@ -25,15 +25,12 @@ export class StaffPapersRepo {
 
   /** Neither the deleted nor the replaced ones, newest first. */
   async ofMember(memberId: string): Promise<StaffPaperRow[]> {
-    const res = await this.db
-      .from('staff_papers')
-      .select(PAPER)
-      .eq('member_id', memberId)
-      .is('deleted_at', null)
-      .is('replaced_by', null)
-      .order('created_at', { ascending: false })
-      .limit(PAPERS_MAX);
-    return paperRows.parse(rows(res));
+    return paperRows.parse(rows(await this.kept(memberId).is('replaced_by', null)));
+  }
+
+  /** Those a newer paper took the place of, newest first. */
+  async replacedOf(memberId: string): Promise<StaffPaperRow[]> {
+    return paperRows.parse(rows(await this.kept(memberId).not('replaced_by', 'is', null)));
   }
 
   async one({ memberId, id }: StaffPaperRef): Promise<StaffPaperRow | null> {
@@ -87,14 +84,27 @@ export class StaffPapersRepo {
     return maybe(res, ACCEPT_ERRORS);
   }
 
-  /** The row stays and says that a paper was here; its file must be gone before this. */
+  /** From here nobody accepts it. False: it is gone, or accepted though seen as waiting. */
+  async claim({ memberId, id }: StaffPaperRef, seen: PaperSeen): Promise<boolean> {
+    const asked = { p_member: memberId, p_paper: id, p_waiting: seen === 'waiting' };
+    return maybe(await this.db.rpc('staff_paper_claim', asked));
+  }
+
+  /**
+   * The row stays and says that a paper was here, and the paper it had replaced has its place back.
+   * The file must be gone before this.
+   */
   async hide({ memberId, id }: StaffPaperRef): Promise<void> {
-    const res = await this.db
+    done(await this.db.rpc('staff_paper_hide', { p_member: memberId, p_paper: id }));
+  }
+
+  private kept(memberId: string) {
+    return this.db
       .from('staff_papers')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('id', id)
+      .select(PAPER)
       .eq('member_id', memberId)
-      .is('deleted_at', null);
-    done(res);
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(PAPERS_MAX);
   }
 }

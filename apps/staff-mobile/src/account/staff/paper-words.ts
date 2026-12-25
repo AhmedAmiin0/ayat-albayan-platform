@@ -16,6 +16,7 @@ const CHIP: { [S in PapersChipState]: (chip: ChipOf<S>) => string } = {
   ended: ({ kind }) => C.ended.replace('{kind}', paperKindName(kind, locale)),
   ending: ({ kind, days_left }) =>
     endingForm(days_left).replace('{kind}', paperKindName(kind, locale)),
+  past_keep: ({ count }) => counted(C.pastKeep, count),
 };
 
 const wordsOf = <S extends PapersChipState>(chip: ChipOf<S> & { state: S }): string =>

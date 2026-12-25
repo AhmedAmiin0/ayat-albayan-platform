@@ -1,4 +1,4 @@
-import type { StaffPaper, StaffPaperAccept, StaffPaperError } from '@ab/shared';
+import type { PaperSeen, StaffPaper, StaffPaperAccept, StaffPaperError } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
 import { StaffPaperFiles } from '@/modules/people/staff/papers/files';
@@ -30,9 +30,14 @@ export class PaperDecisions {
     return this.view.officeOne(ref);
   }
 
-  /** The file first: while it is still there the row must say so. */
-  async remove(ref: StaffPaperRef, actorId: string): Promise<void> {
+  /**
+   * The file before the row: while it is still there the row must say so. The claim before both:
+   * it keeps an accept from landing between them, which would leave a paper without its file.
+   */
+  async remove(ref: StaffPaperRef, seen: PaperSeen, actorId: string): Promise<void> {
+    const isClaimed = await this.papers.claim(ref, seen);
     const { path } = foundPaper(await this.papers.one(ref));
+    if (!isClaimed) throw conflict(NOT_WAITING);
     await this.files.remove(path);
     await this.papers.hide(ref);
     await this.journal.write({ actorId, entityId: ref.memberId, action: 'paper_delete' });

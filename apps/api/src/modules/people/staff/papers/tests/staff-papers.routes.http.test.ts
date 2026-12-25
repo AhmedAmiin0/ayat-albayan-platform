@@ -14,7 +14,7 @@ const OFFICE = [
   { method: 'POST', url: `${OF}/upload-url`, body: FILE },
   { method: 'POST', url: OF, body: PAPER },
   { method: 'POST', url: `${ONE}/accept`, body: {} },
-  { method: 'DELETE', url: ONE },
+  { method: 'DELETE', url: `${ONE}?seen=accepted` },
   { method: 'POST', url: `${ONE}/open` },
 ] as const;
 const OWN = [
@@ -73,7 +73,7 @@ describe('every route of the papers', () => {
     const gone = { status: 404, body: { code: 'staff_not_found' } };
     expect(await t.call({ ...route, url })).toMatchObject(gone);
     expect(t.storage.signedUpload).not.toHaveBeenCalled();
-    expect(t.storage.remove).not.toHaveBeenCalled();
+    expect(t.storage.removeEverywhere).not.toHaveBeenCalled();
   });
 
   it.each(OWN)('$method $url answers a login that is not staff 404', async (route) => {

@@ -83,11 +83,24 @@ describe('opening and removing a paper', () => {
     const body = { valid_until: '2027-01-03' };
     await expect(accept.mutationFn({ paperId: ID, body })).resolves.toEqual(accepted);
     expect(request).toHaveBeenLastCalledWith(expect.objectContaining({ body }));
-    await remove.mutationFn(ID);
+    await remove.mutationFn({ id: ID, state: 'ended' });
     const path = `/hr/staff/${ID}/papers/${ID}`;
-    expect(sentBy(request)).toEqual([`POST ${path}/accept`, `DELETE ${path}`]);
+    expect(sentBy(request)).toEqual([`POST ${path}/accept`, `DELETE ${path}?seen=accepted`]);
     expect(accept.staleKeys()).toEqual([keys.people(), keys.me()]);
     expect(remove.staleKeys()).toEqual([keys.people(), keys.me()]);
+  });
+});
+
+describe('removing a paper', () => {
+  it.each([
+    ['waiting', 'waiting'],
+    ['valid', 'accepted'],
+    ['ending', 'accepted'],
+    ['ended', 'accepted'],
+  ] as const)('one shown as %s is asked for as %s', async (state, seen) => {
+    const { call, request } = answering(undefined);
+    await staffPaperMutations(staffPaperCalls(call, ID)).remove.mutationFn({ id: ID, state });
+    expect(sentBy(request)).toEqual([`DELETE /hr/staff/${ID}/papers/${ID}?seen=${seen}`]);
   });
 });
 

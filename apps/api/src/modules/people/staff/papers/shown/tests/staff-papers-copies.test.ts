@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 
 describe('StaffPapersView: whether a copy stands on Google Drive', () => {
-  it('asks once for all papers, by their keys without a marker', async () => {
+  it('asks once for all papers, by the key without a marker and when each came', async () => {
     const second = `${ID.member}/22222222-2222-4222-8222-222222222222.pdf`;
     papers.ofMember.mockResolvedValue([
       paperRow({ path: `minio:${PATH}` }),
@@ -22,7 +22,9 @@ describe('StaffPapersView: whether a copy stands on Google Drive', () => {
       [ID.paper, true],
       [ID.foreign, false],
     ]);
-    const asked = { bucket: 'staff-papers', keys: [PATH, second] };
+    const { created_at: added_at } = paperRow();
+    const files = [PATH, second].map((key) => ({ key, added_at }));
+    const asked = { bucket: 'staff-papers', files };
     expect(copies.among).toHaveBeenCalledExactlyOnceWith(asked);
   });
 

@@ -29,7 +29,7 @@ function filesOf(stored: Partial<Stored> = {}) {
     signedDownload: vi.fn<StorageService['signedDownload']>(async () => SIGNED),
     info: vi.fn<StorageService['info']>(async () => info),
     head: vi.fn<StorageService['head']>(async () => head),
-    remove: vi.fn<StorageService['remove']>(async () => undefined),
+    removeEverywhere: vi.fn<StorageService['removeEverywhere']>(async () => undefined),
   };
   const papers = { holdsFile: vi.fn<StaffPapersRepo['holdsFile']>(async () => onRow) };
   const files = new StaffPaperFiles(
@@ -52,10 +52,10 @@ describe('StaffPaperFiles: where a file goes and comes from', () => {
     expect(slot?.path).toMatch(new RegExp(`^${ID.member}/[0-9a-f-]{36}\\.png$`));
   });
 
-  it('gives an address that lives 60 seconds', async () => {
+  it('gives an address that lives 60 seconds and whose answer nobody keeps', async () => {
     const { files, storage } = filesOf();
     expect(await files.address(PATH)).toBe('https://files.test/signed');
-    expect(storage.signedDownload).toHaveBeenCalledWith({ ...FILE, seconds: 60 });
+    expect(storage.signedDownload).toHaveBeenCalledWith({ ...FILE, seconds: 60, noStore: true });
   });
 });
 
@@ -64,7 +64,7 @@ describe('StaffPaperFiles.take: the first bytes decide', () => {
     const { take, record, storage } = filesOf({ head: bytes('RIFF1234WEBP') });
     expect(await take()).toBe(ID.paper);
     expect(record).toHaveBeenCalledWith({ path: PATH, mime: 'image/webp', size: 1000 });
-    expect(storage.remove).not.toHaveBeenCalled();
+    expect(storage.removeEverywhere).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -75,12 +75,12 @@ describe('StaffPaperFiles.take: the first bytes decide', () => {
     const { take, record, storage } = filesOf(stored);
     await expect(take()).rejects.toMatchObject(refusal(code));
     expect(record).not.toHaveBeenCalled();
-    expect(storage.remove).toHaveBeenCalledExactlyOnceWith(FILE);
+    expect(storage.removeEverywhere).toHaveBeenCalledExactlyOnceWith(FILE);
   });
 
   it('refuses the paper the same way when the removal fails', async () => {
     const { take, storage } = filesOf({ head: HTML });
-    storage.remove.mockRejectedValue(new Error('store down'));
+    storage.removeEverywhere.mockRejectedValue(new Error('store down'));
     await expect(take()).rejects.toMatchObject(refusal('paper_type'));
   });
 
@@ -91,7 +91,7 @@ describe('StaffPaperFiles.take: the first bytes decide', () => {
     const { take, record, storage } = filesOf(stored);
     await expect(take()).rejects.toMatchObject(refusal('paper_not_uploaded'));
     expect(record).not.toHaveBeenCalled();
-    expect(storage.remove).not.toHaveBeenCalled();
+    expect(storage.removeEverywhere).not.toHaveBeenCalled();
   });
 });
 
@@ -109,7 +109,7 @@ describe('StaffPaperFiles.take: only a file of this member, once', () => {
     await expect(take(path)).rejects.toMatchObject(refusal('paper_not_uploaded'));
     expect(record).not.toHaveBeenCalled();
     expect(papers.holdsFile).not.toHaveBeenCalled();
-    for (const asked of [storage.info, storage.head, storage.remove])
+    for (const asked of [storage.info, storage.head, storage.removeEverywhere])
       expect(asked).not.toHaveBeenCalled();
   });
 
@@ -117,7 +117,7 @@ describe('StaffPaperFiles.take: only a file of this member, once', () => {
     const { take, record, storage } = filesOf({ onRow: true });
     await expect(take()).rejects.toMatchObject(refusal('paper_not_uploaded'));
     expect(record).not.toHaveBeenCalled();
-    expect(storage.remove).not.toHaveBeenCalled();
+    expect(storage.removeEverywhere).not.toHaveBeenCalled();
   });
 });
 
@@ -126,7 +126,7 @@ describe('StaffPaperFiles.take: a paper that is not written', () => {
     const { take, record, storage } = filesOf();
     record.mockRejectedValue(badRequest('paper_kind_off'));
     await expect(take()).rejects.toMatchObject(refusal('paper_kind_off'));
-    expect(storage.remove).toHaveBeenCalledExactlyOnceWith(FILE);
+    expect(storage.removeEverywhere).toHaveBeenCalledExactlyOnceWith(FILE);
   });
 
   it('keeps the file when somebody else’s request made it a paper meanwhile', async () => {
@@ -134,7 +134,7 @@ describe('StaffPaperFiles.take: a paper that is not written', () => {
     papers.holdsFile.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     record.mockRejectedValue(badRequest('paper_not_uploaded'));
     await expect(take()).rejects.toMatchObject(refusal('paper_not_uploaded'));
-    expect(storage.remove).not.toHaveBeenCalled();
+    expect(storage.removeEverywhere).not.toHaveBeenCalled();
   });
 
   it.each([new Error('connection lost'), new InternalServerErrorException('connection lost')])(
@@ -143,7 +143,7 @@ describe('StaffPaperFiles.take: a paper that is not written', () => {
       const { take, record, storage } = filesOf();
       record.mockRejectedValue(failure);
       await expect(take()).rejects.toThrow('connection lost');
-      expect(storage.remove).not.toHaveBeenCalled();
+      expect(storage.removeEverywhere).not.toHaveBeenCalled();
     },
   );
 });

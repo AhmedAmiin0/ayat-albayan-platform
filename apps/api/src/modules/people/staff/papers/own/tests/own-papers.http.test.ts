@@ -72,14 +72,14 @@ describe('POST /hr/me/papers', () => {
     expect(await send({ ...PAPER, kind_id: contractKind.id })).toMatchObject(refused);
     expect(t.papers.send).not.toHaveBeenCalled();
     expect(t.push.notifyProfiles).not.toHaveBeenCalled();
-    expect(t.storage.remove).toHaveBeenCalledExactlyOnceWith(STORED);
+    expect(t.storage.removeEverywhere).toHaveBeenCalledExactlyOnceWith(STORED);
   });
 
   it('refuses the path of somebody else and leaves their file alone', async () => {
     const refused = { status: 400, body: { code: 'paper_not_uploaded' } };
     expect(await send({ ...PAPER, path: FOREIGN_PATH })).toMatchObject(refused);
     expect(t.papers.send).not.toHaveBeenCalled();
-    expect(t.storage.remove).not.toHaveBeenCalled();
+    expect(t.storage.removeEverywhere).not.toHaveBeenCalled();
   });
 
   it('takes the paper even when nobody can be told', async () => {
