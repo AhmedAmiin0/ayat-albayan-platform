@@ -60,7 +60,8 @@ repairs all five; if develop has repaired them by then, Task 2 only adds its tes
    people a firing). Reason: the four of docs/77 §8.
 2. **Who may be in a run:** the campaigns plan rule 4. Never teachers, staff, job applicants, the
    academy's own numbers, a student's own number; families only when the automation's
-   `include_families` is ticked; a lead whose follow-ups staff paused (`leads.follow_up_paused`
+   `include_families` is ticked (the address is the campaigns rule 4 one: the guardian's primary
+   number without `student_id`); a lead whose follow-ups staff paused (`leads.follow_up_paused`
    true) gets nothing. A start from an excluded person writes no run.
 3. **Tags written by an import start nothing.** `contact_tags` gets `via text not null default
    'person' check in ('person','import','automation')` and `via_run uuid` **(new)**;
@@ -70,11 +71,11 @@ repairs all five; if develop has repaired them by then, Task 2 only adds its tes
    Reason: a CSV must not message old leads; the cause is exact, not a time window.
 4. **Steps.** `wait` (5 minutes to 30 days, or until an hour in the person's zone, counted as up to
    24 hours), `send` (template, text, or text with up to 3 buttons), `condition` (has tag, field
-   equals, stage is, still a new client, answered since the start) with `yes` and `no` lists,
-   `tag` (add or remove), `assign` (a person, or `turn`: the first row of `crm_inbox_turns()`,
-   `mig/20261227000140_inbox_writes.sql:170`), `end`. At most 20 steps, 3 levels, no jump back: a
-   tree in one zod schema. `assign` acts on the contact's newest WhatsApp conversation; none =
-   outcome `skipped`.
+   equals, stage is, still a new client, answered since the start) with `yes` and `no` lists, `tag`
+   (add or remove), `assign` (a person, or `turn`: `pickByTurn` over the available people of
+   `crm_inbox_turns()`, as the inbox's auto-assign does, `C/inbox/jobs/assign-plan.ts:13-20`),
+   `end`. At most 20 steps, 3 levels, no jump back: a tree in one zod schema. `assign` acts on the
+   contact's newest WhatsApp conversation; none = outcome `skipped`.
 5. **Templates and values:** the campaigns plan rules 1 and 2 (not `AUTOMATIC_KEYS`, not
    code-bound, approved on the sending number; values `first_name` or `text` without a digit). Any
    category; a marketing one also obeys the 7-day gap (campaigns rule 6).
@@ -101,7 +102,8 @@ repairs all five; if develop has repaired them by then, Task 2 only adds its tes
     (`paused_by_staff`), the follow-ups job would write to the same lead (`follow_ups_active`),
     staff press «أوقف الأتمتة لهذا العميل» (`staff_stop`), the automation is switched off
     (`turned_off`), the section is (`section_off`), the window closed for a text
-    (`window_closed`), the contact was merged into one that already runs it (`merged`). Checked
+    (`window_closed`), the contact was merged into one that already runs it (`merged`) or is gone
+    before the merge listener moved the run (`contact_gone`). Checked
     when a step is claimed and again in `beforeSend` (a drop); `replied` is also written at once by
     the `message.received` listener.
 11. **Nobody twice.** A start is `unique (automation_id, event_key)`; one open run per automation
@@ -109,14 +111,17 @@ repairs all five; if develop has repaired them by then, Task 2 only adds its tes
     `'automation:<run>:<step_key>'`, so a crash between the send and the step note sends nothing
     twice (`already` is true, the step is noted). A row with an unknown end is never sent again.
 12. **Claiming.** `for update skip locked`, a 2-minute lease, compare and set on `version`. Locks:
-    the automation row first, then runs, in every function.
+    only `crm_automation_set` and `crm_automation_off_all` lock automation rows, and then their
+    runs; every other function locks runs only, in id order. The 200-an-hour stop is made by the
+    job (a count on `(automation_id, started_at)`), so no start waits on a hot automation row.
 13. **The follow-ups job.** While `FollowUpTiming.read()` is not null, an automation whose start is
     `stage_changed` to `interested_no_slot` or `no_reply` (`FOLLOW_UP_STATUSES`,
     `shared/messaging/lesson/timing/timing.ts:14`), or a `schedule` whose audience can include new
     clients, cannot be switched on (409 `follow_ups_active`); after that, rule 10's
     `follow_ups_active` ends any run whose lead the job would write to.
 14. **Actor.** A tag removal or an assignment by an automation is written with the profile that last
-    switched it on (`crm_automations.on_by`), since `conversation.assigned.by_id` and
+    switched it on (`crm_automations.on_by`, a uuid without FK); a disabled or removed `on_by`
+    stops the automation (`actor_gone`) instead. Reason: `conversation.assigned.by_id` and
     `contact.tag_removed.by_id` are required uuids (`events.schemas.ts:26,33`).
 15. **Who.** `automation.manage` and the admin base role, checked in the service and in SQL
     (`crm_inbox_scope(p_viewer, null).base`, `crm_inbox_holds(role, 'automation.manage')`); the
@@ -125,9 +130,12 @@ repairs all five; if develop has repaired them by then, Task 2 only adds its tes
 16. **Test run.** On a contact whose WhatsApp address is the phone of an active staff profile (role
     not guardian or student, not disabled); else 409 `not_team`. `is_test`, `event_key
     'test:<uuid>'`, every wait 30 s, rest hours kept, real sends to that phone only.
-17. **Switch off.** `beforeSend` drops automation rows at once; the job's next pass calls
-    `crm_automation_off_all('section_off')`: every `on` automation → `off` and every open run ends.
-    The sections service is not changed. On again starts nothing until an automation is switched on.
+17. **Switch off.** `beforeSend` drops automation rows at once and starts write nothing; the job's
+    next pass calls `crm_automation_off_all('section_off')`: every `on` automation → `off`, every
+    open run ends. An off that was on again before that pass is still seen: the job reads the
+    newest `crm_section` audit rows for `automations` since its last pass (`audit_log`, written by
+    `CrmSectionsService.save`). The sections service is not changed. On again starts nothing until
+    an automation is switched on.
 
 ## Data (migrations: the first free numbers after develop's newest)
 
@@ -138,8 +146,8 @@ File rules as in the campaigns plan (lock timeout, rollback header, revokes, `se
 - `…_automation_tables.sql` **(new)**:
   - `crm_automations (id uuid pk, name text 1–80, state text check in ('off','on','stopped') default
     'off', stop_reason text, live_version uuid, draft jsonb not null, sender_key uuid → wa_numbers,
-    once boolean not null default true, include_families boolean not null default false, on_by uuid
-    → profiles on delete set null, imported boolean not null default false, created_by, created_at,
+    once boolean not null default true, include_families boolean not null default false, on_by uuid,
+    imported boolean not null default false, created_by, created_at,
     updated_at, version int not null default 1)`; `stop_reason` iff stopped; `on` needs
     `live_version` and `on_by`.
   - `crm_automation_versions (id uuid pk, automation_id → crm_automations on delete cascade, no int,
@@ -163,10 +171,9 @@ File rules as in the campaigns plan (lock timeout, rollback header, revokes, `se
   p_facts jsonb) returns jsonb` and `crm_automation_start_many(p_automation uuid, p_firing text,
   p_contacts uuid[]) returns jsonb` (event key `p_firing || ':' || contact`) **(new)**: match live
   versions of `on` automations by `trigger_kind` and `p_facts` (`{ tag_id }`, `{ words, first_ever
-  }`, `{ to }`), apply rules 2, 3 and 8, lock each matched automation row, insert runs `on conflict
-  do nothing`, stop an automation past 200 starts in the last hour; return the stopped ids for the
-  bell. Off: writes nothing. `crm_contacts_import_apply` from its newest body plus the `via`
-  update.
+  }`, `{ to }`), apply rules 2, 3 and 8 (a tag row already gone starts nothing), insert runs `on
+  conflict do nothing`, lock nothing else. Off: writes nothing. `crm_contacts_import_apply` from its
+  newest body plus the `via` update.
 - `…_automation_runs.sql` **(new)**: `crm_automation_claim(p_limit int, p_now timestamptz)` returns
   `(run_id, automation_id, version_id, contact_id, next_step, depth, is_test, started_at, version)`;
   `crm_automation_facts(p_runs uuid[])` returns per run the contact's tags, field values, stage,
@@ -181,7 +188,9 @@ File rules as in the campaigns plan (lock timeout, rollback header, revokes, `se
   `crm_automation_merge(p_kept, p_merged)` (moves open runs and `once` rows; a clash ends the moved
   run `merged`). All audited where a person acts.
 - `…_message_received.sql`: trigger `messages_received_event` **(new)** `after insert on messages
-  for each row when (new.direction = 'inbound')`: returns at once for a reaction, edit or revoke
+  for each row when (new.direction = 'inbound')`; its whole body sits in one block that turns any
+  error into a warning (as `mig/20261227000110_inbox_status.sql:28-49`), checks included. It
+  returns at once for a reaction, edit or revoke
   marker (`message_is_reaction(new.interactive_payload)`, as `mig/20261227000110_inbox_status.sql:
   30-31`), a row older than one day, `quiet_import()`, the academy's own numbers, or while no reader
   is on (`crm_automations_on() or crm_api_on()` **(new)**, written like phase 5's
@@ -248,8 +257,9 @@ columns' readers (the columns stay); restore `crm_pipeline_lead_event` and
   lane's kick.
 - `beforeSend` owner `AutomationBeforeSend` **(new)**, read only: drop on a rule-10 end, wait in
   rest.
-- `automation.updated` from `crm_automation_set` and publish; `cc` maps it to the list and editor
-  keys through the CRM's live map (`cc/messaging/templates/crm/inbox/glue/crm-inbox-refresh.ts`).
+- `automation.updated` (outbox) from `crm_automation_set` and publish, for listeners only; there is
+  no Realtime topic for admins alone, so the list and editor refetch on focus and after their own
+  writes (no timer).
 
 ## Screens
 
@@ -278,7 +288,7 @@ problems «نص حر قد يصل بعد 24 ساعة من آخر رسالة لل�
 نفسها: أكثر من 200 بداية في ساعة» · «لا تعمل مع رسائل المتابعة التلقائية لنفس العملاء؛ أوقف المتابعة
 أولًا» · «أوقف الأتمتة لهذا العميل» · end reasons «ردّ العميل / كتب أحد الموظفين / طلب الإيقاف /
 أصبح من العائلات / أوقف الموظفون متابعته / المتابعة التلقائية تتولاه / أوقفها موظف / أُطفئت الأتمتة
-/ أُطفئ القسم / انتهت نافذة الرد / دُمجت جهة الاتصال».
+/ أُطفئ القسم / انتهت نافذة الرد / دُمجت جهة الاتصال / لم تعد جهة الاتصال موجودة».
 
 ## Tasks (in order; each test first)
 
@@ -296,7 +306,8 @@ problems «نص حر قد يصل بعد 24 ساعة من آخر رسالة لل�
 5. **API.** `C/automations/{list,editor,runs,test,job,listeners,send-check,store,access}/` (new;
    the folders with a controller are Nest modules; `editor` holds draft, publish and state), the
    chat stop route in `runs`. Failing first: «Tests, http» and `next-action.ts` (Stryker). Needs:
-   4, `lane/crm-base`'s TypeScript part.
+   4, `lane/crm-base`'s TypeScript part, and `packages/time/src/zone/rest-hours.ts` (the campaigns
+   plan's Task 4 makes it; whichever lands first makes it, the other reuses it).
 6. **Client core.** `cc/messaging/templates/crm/automations/` (new). Needs: 3.
 7. **Web.** As in «Screens», nav, `ADMIN_PAGES`, the contact panel button. Design review. Needs: 6.
 8. **Phone.** As in «Screens». Design review. Needs: 6.
@@ -337,7 +348,8 @@ the campaigns plan's Tasks 2–3: 10.
 ## Corrections to the foundation
 
 The campaigns plan's six, plus: `queueChatMessage` takes a `sender` that is a `wa_numbers.id`, and
-`origin: { kind: 'automation', id: <run id> }`, so `beforeSend` finds the run.
+`origin: { kind: 'automation', id: <run id> }`, so `beforeSend` finds the run; and the address it
+picks for a contact follows the campaigns rule 4 (never a student's own number).
 
 ## Folder counts
 
