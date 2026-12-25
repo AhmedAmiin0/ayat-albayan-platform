@@ -4,7 +4,6 @@ import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { packageFrom, paidOf } from '@/core/lib/money/format';
 import { balanceOf, OLD_SUB_ID, payment, SUB_ID, subscription } from '@/payments/fixtures';
-import { balanceKey } from '@/payments/hooks/queries';
 import { PaymentScreen } from '@/payments/screens/PaymentScreen/PaymentScreen';
 import { bookingServer } from '@/payments/testing/booking-server';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
