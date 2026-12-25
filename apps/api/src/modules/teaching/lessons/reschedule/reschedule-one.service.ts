@@ -9,6 +9,7 @@ import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/l
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
 import {
+  assertSeenTime,
   isSameStart,
   movedNotice,
   movedTo,
@@ -19,19 +20,25 @@ import {
   type RescheduleOneInput,
 } from './one';
 
-/** The audit's `after`: where it went, the clash override and the move reason (docs/47). */
 interface MovedTo {
   id: string;
   starts_at: string;
   teacher_id: string;
   override_reason: string | null;
 }
-const auditAfter = (next: MovedTo, reason: string | undefined) => ({
-  lesson_id: next.id,
-  starts_at: next.starts_at,
-  teacher_id: next.teacher_id,
-  override_reason: next.override_reason,
-  reason: reason ?? null,
+/** `after`: where it went, the clash override and the move reason (docs/47). */
+const auditOf = (old: LessonRow, next: MovedTo, reason: string | undefined) => ({
+  entity: 'lessons',
+  entityId: old.id,
+  action: 'reschedule',
+  before: { status: old.status, starts_at: old.starts_at, teacher_id: old.teacher_id },
+  after: {
+    lesson_id: next.id,
+    starts_at: next.starts_at,
+    teacher_id: next.teacher_id,
+    override_reason: next.override_reason,
+    reason: reason ?? null,
+  },
 });
 
 /** The optional reason (docs/47) is kept as cancel_reason; absent when none was given. */
@@ -67,6 +74,7 @@ export class RescheduleOneService {
     const { body, actor } = input;
     const old = await this.store.get(input.lessonId);
     if (!isOpenLesson(old.status)) throw invalidTransition(old.status, 'reschedule');
+    assertSeenTime(old, body);
     if (isUnmoved(old, body)) return old.id;
     const teacherId = body.teacherId ?? old.teacher_id;
     const holder = await this.holderOf(old, teacherId);
@@ -101,13 +109,7 @@ export class RescheduleOneService {
         lessons: [next],
         messages: confirmationMessages(forMessages(told, auto), contacts),
       },
-      audit: {
-        entity: 'lessons',
-        entityId: old.id,
-        action: 'reschedule',
-        before: { status: old.status, starts_at: old.starts_at, teacher_id: old.teacher_id },
-        after: auditAfter(next, body.reason),
-      },
+      audit: auditOf(old, next, body.reason),
       transition: { from: old.status, event: 'reschedule' },
       notice: movedNotice(old, next.id, input),
     });

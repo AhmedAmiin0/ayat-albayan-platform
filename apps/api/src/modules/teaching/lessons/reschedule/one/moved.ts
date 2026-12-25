@@ -1,10 +1,19 @@
 import type { Occurrence } from '@ab/schedule';
+import { conflict } from '@/common/http/errors';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
-import type { Holder, Moving } from './moving.types';
+import type { Holder, MoveOne, Moving } from './moving.types';
 
 export const isSameStart = (old: LessonRow, startsAt: string): boolean =>
   Date.parse(startsAt) === Date.parse(old.starts_at);
+
+const iso = (at: string): string => new Date(at).toISOString();
+
+/** 409 `stale_time`, with the time it has now, when the sender saw the lesson at another one. */
+export function assertSeenTime(old: LessonRow, { expectedStartsAt }: MoveOne): void {
+  if (expectedStartsAt === undefined || isSameStart(old, expectedStartsAt)) return;
+  throw conflict('stale_time', { starts_at: iso(old.starts_at), ends_at: iso(old.ends_at) });
+}
 
 /** The new start with the lesson's own length. */
 export function movedTo(old: LessonRow, startsAt: string): Occurrence {
