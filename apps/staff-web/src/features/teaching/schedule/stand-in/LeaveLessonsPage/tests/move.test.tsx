@@ -95,7 +95,9 @@ describe('the sheet moves in the name of this leave (docs/81 §5.3)', () => {
   const refuse = async (error: Error, rows = [HALA]) => {
     refused.with = error;
     openLeave(mockApi, [HALA]);
-    fireEvent.click(buttonIn(await rowOf(HALA), W.pickTime));
+    const opener = buttonIn(await rowOf(HALA), W.pickTime);
+    opener.focus();
+    fireEvent.click(opener);
     mockApi.answer('GET', LIST, cover(...rows));
     fireEvent.click(within(sheet()).getByRole('button', { name: 'refuse' }));
   };
@@ -121,6 +123,15 @@ describe('the sheet moves in the name of this leave (docs/81 §5.3)', () => {
     await refuse(new ApiError(409, { code: 'leave_decided' }), []);
     await screen.findByText(W.allDecided);
     expect(screen.getByRole('alert').textContent).toContain(E.leave_decided);
+  });
+
+  it('and the page goes to that answer, which stands above the list', async () => {
+    const taken = vi.spyOn(HTMLElement.prototype, 'focus');
+    await refuse(new ApiError(409, { code: 'leave_decided' }), []);
+    const report = screen.getByRole('region', { name: W.title });
+    await waitFor(() => expect(document.activeElement).toBe(report));
+    expect(taken).toHaveBeenLastCalledWith({ preventScroll: false });
+    taken.mockRestore();
   });
 
   it('no answer: it is not known, never «not saved»', async () => {

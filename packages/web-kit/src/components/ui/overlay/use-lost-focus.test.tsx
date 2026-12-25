@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useRef, useState } from 'react';
-import { describe, expect, it } from 'vitest';
-import { Dialog } from '@ab/web-kit';
-import { useLostFocus } from '.';
+import { describe, expect, it, vi } from 'vitest';
+import { Dialog } from './Dialog';
+import { useLostFocus } from './use-lost-focus';
 
 type Leaves = 'never' | 'with the dialog' | 'later';
 
@@ -11,7 +11,7 @@ function Host({ row: leaves }: { row: Leaves }) {
   const [open, setOpen] = useState(false);
   const [row, setRow] = useState(true);
   const title = useRef<HTMLHeadingElement>(null);
-  useLostFocus(title, open);
+  useLostFocus(title, open, { preventScroll: leaves === 'later' });
   const close = () => {
     setRow(leaves !== 'with the dialog');
     setOpen(false);
@@ -63,6 +63,17 @@ describe('the focus once a dialog closes', () => {
     render(<Host row="with the dialog" />);
     openAndClose();
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'papers' }));
+  });
+
+  it.each([
+    ['with the dialog', false],
+    ['later', true],
+  ] as const)('and scrolls there or not, as it is told: %s', (row, preventScroll) => {
+    render(<Host row={row} />);
+    const taken = vi.spyOn(screen.getByRole('heading', { name: 'papers' }), 'focus');
+    openAndClose();
+    fireEvent.click(screen.getByRole('button', { name: 'read again' }));
+    expect(taken).toHaveBeenCalledExactlyOnceWith({ preventScroll });
   });
 
   it('goes to the heading when the opener leaves a moment later', () => {
