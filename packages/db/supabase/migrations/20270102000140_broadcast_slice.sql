@@ -103,7 +103,7 @@ declare
   v_key text;
 begin
   for c in select p.* from public.crm_broadcast_people p
-    where p.broadcast_id = b.id and p.state = 'waiting'
+    where p.broadcast_id = b.id and p.state = 'waiting' and p_zones ? p.contact_id::text
     order by p.id limit p_n for update skip locked
   loop
     v_stop := null;
@@ -221,14 +221,21 @@ begin
     if v_n > 0 then
       select coalesce(jsonb_object_agg(z.contact_id, public.crm_safe_zone(z.tz)), '{}'::jsonb)
         into v_zones
+      -- Only people in their day are picked, so those resting never hold the head of the queue.
       from (select p2.contact_id, coalesce(g.tz, l.tz) tz
         from public.crm_broadcast_people p2
         join public.contacts k on k.id = p2.contact_id
         left join public.guardians g on g.id = k.guardian_id
         left join public.leads l on l.id = k.lead_id
         where p2.broadcast_id = b.id and p2.state = 'waiting'
+          and (now() at time zone public.crm_safe_zone(coalesce(g.tz, l.tz)))::time
+            between time '08:00' and time '22:59:59'
         order by p2.id limit v_n) z;
       v_sent := public.crm_broadcast_send(b, v_n, v_zones);
+      if v_zones = '{}'::jsonb and exists (select 1 from public.crm_broadcast_people q
+          where q.broadcast_id = b.id and q.state = 'waiting') then
+        v_sent := v_sent || jsonb_build_object('rested', 1);
+      end if;
     end if;
     v_wait := case when (v_sent ->> 'added')::int > 0 then null
       when v_wait is not null then v_wait

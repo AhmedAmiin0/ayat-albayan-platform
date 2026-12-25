@@ -109,4 +109,9 @@ describe('the campaigns migrations', () => {
     expect(members).not.toMatch(/= any \(x\.phones\)\)\s*\n\s*and p\.role/);
     expect(members.match(/any \(x\.all_ids\)/g)?.length).toBe(5);
   });
+  it('picks only people in their day, so those resting never hold the queue', () => {
+    const slice = code(sql(files.find((f) => f.includes('_slice')) ?? ''));
+    expect(slice).toContain("between time '08:00' and time '22:59:59'");
+    expect(slice).toContain("p.state = 'waiting' and p_zones ? p.contact_id::text");
+  });
 });
