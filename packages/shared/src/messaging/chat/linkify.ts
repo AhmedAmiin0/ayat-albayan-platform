@@ -9,8 +9,12 @@ export interface TextPart {
 }
 
 const URL_RE = /https?:\/\/[^\s]+|www\.[^\s]+/g;
-/** Sentence punctuation that ends a URL written inside a sentence: «… https://a.b/c.» */
-const TRAILING_RE = /[.,،؛)]+$/;
+/**
+ * A URL without the punctuation of the sentence around it: «… https://a.b/c.» It is read from the
+ * last character back, as a search for the punctuation starts again at every bracket inside.
+ */
+const TRIMMED_RE = /^.*[^.,،؛)]/;
+const trimmed = (url: string): string => TRIMMED_RE.exec(url)?.[0] ?? '';
 /** Before `www.`, a Latin letter, digit or URL character means it is inside another word: «awww.x». */
 const GLUED_RE = /[\w.@/:-]/;
 /** `www.` then a host with at least one more label: «www.x.com», not «www.» or «www.x». */
@@ -30,7 +34,7 @@ export function splitLinks(text: string): TextPart[] {
   let last = 0;
   let plain = '';
   for (const match of text.matchAll(URL_RE)) {
-    const url = match[0].replace(TRAILING_RE, '');
+    const url = trimmed(match[0]);
     const start = match.index;
     const href = hrefOf(url, text.charAt(start - 1));
     plain += text.slice(last, start);
