@@ -23,7 +23,8 @@ async function world(tx: Tx, phone: string): Promise<World> {
     values ('inbound', ${phone}, 'e2e first', now() - interval '3 days')`;
   await tx`update public.conversations set status = 'closed', closed_at = null
     where channel = 'whatsapp' and external_id = ${phone}`;
-  const [c] = await tx<{ now: Date; n: number }[]>`select clock_timestamp() as now,
+  // now(): a row written in this transaction is stamped with it (updated_at's default).
+  const [c] = await tx<{ now: Date; n: number }[]>`select now() as now,
     (select count(*)::int from public.domain_events) as n`;
   return { cursor: c?.now ?? new Date(), events: c?.n ?? 0, sends: await captureSends(tx) };
 }
@@ -40,7 +41,8 @@ async function after(tx: Tx, phone: string, w: World) {
       where channel = 'whatsapp' and external_id = ${phone}) as status,
     (select count(*)::int from public.domain_events) - ${w.events}::int as events,
     (select count(*)::int from public.messages
-      where phone_e164 = ${phone} and updated_at > ${w.cursor}) as synced`;
+      where phone_e164 = ${phone} and body like 'e2e old%'
+        and updated_at >= ${w.cursor}) as synced`;
   return { ...r, sends: (await w.sends()).flat().length };
 }
 
