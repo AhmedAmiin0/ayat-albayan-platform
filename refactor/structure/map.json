@@ -559,7 +559,7 @@
       "layer": "api"
     },
     {
-      "from": "apps/api/src/modules/teaching/classroom/family-link/",
+      "from": "apps/api/src/modules/teaching/classroom/join/family-link/",
       "to": "apps/api/src/modules/teaching/lesson-links/family-link/",
       "layer": "api"
     },

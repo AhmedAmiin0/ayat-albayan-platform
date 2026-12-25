@@ -5,7 +5,7 @@ import {
   meetingOverdue,
   openTooLong,
   ownedRooms,
-} from '@/modules/teaching/classroom/max-duration/max-duration.rule';
+} from '@/modules/teaching/classroom/live/max-duration/max-duration.rule';
 import { L1, M1, NOW, overdue } from './max-duration.fakes';
 
 const cutoff = cutoffOf(120, NOW) ?? new Date(0);

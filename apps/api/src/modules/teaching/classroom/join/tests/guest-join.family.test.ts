@@ -14,10 +14,10 @@ import {
 } from '@/modules/teaching/classroom/classroom.fakes';
 import { admissionOf, moderation, recorder } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { LESSON_LINK_ID, studentLinkQueries } from '@/modules/teaching/classroom/student-link/student-link.fakes';
-import { familyJoinExpiry, signFamilyJoin } from '@/modules/teaching/classroom/family-link/family-join.token';
+import { familyJoinExpiry, signFamilyJoin } from '@/modules/teaching/classroom/join/family-link/family-join.token';
 import { GuestJoinService } from '@/modules/teaching/classroom/join/guest-join.service';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
-import { FAMILY_SECRET, resolverOf } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { FAMILY_SECRET, resolverOf } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 
 // The family app's browser link (/join/<signed token>): the same guest join, through the
 // (lesson, student) row the portal join uses.

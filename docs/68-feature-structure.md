@@ -65,7 +65,7 @@ feature folders, group folders and an optional `tests/`.
   views, package-cancel, payment-edit), registration, schedule, students (attendance, details, lesson-actions,
   teachers).
 - **teaching (10 features and 1 group):** booking (core, invoice, instant, slots, trial-date, booking-extras),
-  classroom (assistants, room-open, meetings, live, livekit, max-duration, moderation, recordings), feedback,
+  classroom (assistants, room-open, meetings, live (max-duration), livekit, moderation, recordings), feedback,
   lesson-files (recordings, assets, retention), lesson-links, lesson-rating, lessons (overview, day, status,
   reschedule, time-edit, family-requests, proposals, auto-held), scheduling, student-channels, teacher-home
   (today, alerts, board, lessons, schedule). The **courses** group holds course-card, course-change,

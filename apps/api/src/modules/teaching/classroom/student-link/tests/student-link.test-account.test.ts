@@ -1,7 +1,7 @@
 import type { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CONFIG, EARLY, LESSON_ID, queries, STUDENT_ID } from '@/modules/teaching/classroom/classroom.fakes';
-import { familyLinks, FAMILY_SECRET } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { familyLinks, FAMILY_SECRET } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
 import { admissionOf, moderation, recorder } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { studentLinkQueries } from '@/modules/teaching/classroom/student-link/student-link.fakes';

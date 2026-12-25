@@ -5,7 +5,7 @@ import { admissionOf, moderation, recorder } from '@/modules/teaching/classroom/
 import { CLOSED, CONFIG, decode, EARLY, LESSON_ID, LINK_TOKEN, linkRow, OPEN, queries } from '@/modules/teaching/classroom/classroom.fakes';
 import { GuestJoinService } from '@/modules/teaching/classroom/join/guest-join.service';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
-import { resolverOf } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { resolverOf } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { hashLinkToken } from '@/modules/teaching/classroom/join/join-link.token';
 
 let q: ReturnType<typeof queries>;

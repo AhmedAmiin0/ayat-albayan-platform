@@ -15,9 +15,9 @@ import {
   assertWindowOpen,
 } from './join-gate';
 import { PublicJoinLimit } from './join-limit';
-import { JoinLinkResolver, tokenKind } from '@/modules/teaching/classroom/family-link/join-link.resolver';
-import { linkStudentOf } from '@/modules/teaching/classroom/max-duration/kept-rooms';
-import type { RoomPerson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import { JoinLinkResolver, tokenKind } from '@/modules/teaching/classroom/join/family-link/join-link.resolver';
+import { linkStudentOf } from '@/modules/teaching/classroom/live/max-duration/kept-rooms';
+import type { RoomPerson } from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 import { RoomAdmission } from './room-admission';
 
 /** The body by token kind: only the family app's signed link may leave the name out. */

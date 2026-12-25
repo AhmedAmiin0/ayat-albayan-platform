@@ -14,7 +14,7 @@ import {
   OPEN,
   queries,
 } from '@/modules/teaching/classroom/classroom.fakes';
-import { resolverOf } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { resolverOf } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { GuestJoinService } from '@/modules/teaching/classroom/join/guest-join.service';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
 

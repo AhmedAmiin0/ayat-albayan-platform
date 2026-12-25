@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   studentMayRejoin,
   teacherMayRejoin,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms';
+} from '@/modules/teaching/classroom/live/max-duration/kept-rooms';
 import type {
   RoomLesson,
   RoomPerson,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+} from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 import { L1, NOW, roomLesson, S1, seat, STUDENT, TEACHER } from './max-duration.fakes';
 
 const WIN = { opensBeforeMin: 15, closesAfterMin: 120 };

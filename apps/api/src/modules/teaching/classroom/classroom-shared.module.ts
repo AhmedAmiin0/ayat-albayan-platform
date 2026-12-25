@@ -14,7 +14,7 @@ import {
 } from './classroom.config';
 import { ClassroomRepo } from './classroom.repo';
 import { ClassroomSettings } from './classroom.settings';
-import { FamilyJoinLinks } from './family-link/family-join.links';
+import { FamilyJoinLinks } from './join/family-link/family-join.links';
 import { InternalMeetingsRepo } from './internal-meetings/internal-meetings.repo';
 import { InternalMeetingsService } from './internal-meetings/internal-meetings.service';
 import { PublicJoinLimit } from './join/join-limit';

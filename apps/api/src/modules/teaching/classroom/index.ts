@@ -46,6 +46,6 @@ export {
   roomOf,
   studentMayRejoin,
   teacherMayRejoin,
-} from './max-duration/kept-rooms';
-export type { RoomLesson, RoomPerson } from './max-duration/kept-rooms.types';
-export { readRoomLessons } from './max-duration/max-duration.repo';
+} from './live/max-duration/kept-rooms';
+export type { RoomLesson, RoomPerson } from './live/max-duration/kept-rooms.types';
+export { readRoomLessons } from './live/max-duration/max-duration.repo';

@@ -13,11 +13,11 @@ import {
 import {
   familyJoinExpiry,
   signFamilyJoin,
-} from '@/modules/teaching/classroom/family-link/family-join.token';
+} from '@/modules/teaching/classroom/join/family-link/family-join.token';
 import {
   FAMILY_SECRET,
   resolverOf,
-} from '@/modules/teaching/classroom/family-link/family-link.fakes';
+} from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import {
   admissionOf,
   moderation,

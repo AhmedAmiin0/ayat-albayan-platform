@@ -4,8 +4,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
-import { readRoomLessons } from '@/modules/teaching/classroom/max-duration/max-duration.repo';
-import type { RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import { readRoomLessons } from '@/modules/teaching/classroom/live/max-duration/max-duration.repo';
+import type { RoomLesson } from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 
 export type ParticipantRow = Tables<'classroom_participants'>;
 

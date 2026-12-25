@@ -5,7 +5,7 @@ import type { ClassroomRepo } from '@/modules/teaching/classroom/classroom.repo'
 import { CONFIG, decode, LESSON_ID, LINK_TOKEN, OPEN, queries, TEACHER } from '@/modules/teaching/classroom/classroom.fakes';
 import { GuestJoinService } from '@/modules/teaching/classroom/join/guest-join.service';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
-import { resolverOf } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { resolverOf } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { admissionOf, moderation, recorder, rolesOf } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { RoomJoinService } from '@/modules/teaching/classroom/join/room-join.service';
 

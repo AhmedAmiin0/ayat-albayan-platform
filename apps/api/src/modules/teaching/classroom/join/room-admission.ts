@@ -7,7 +7,7 @@ import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/liv
 import { ModerationRepo, principalColumns, type Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
 import { lessonTarget } from '@/modules/teaching/classroom/recordings/recording-target';
-import type { RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import type { RoomLesson } from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 
 interface Admission {
   lessonId: string;

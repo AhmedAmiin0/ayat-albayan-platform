@@ -7,12 +7,12 @@ import type { FetchLike } from '@/common/infra/http/failure';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody, twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
 import type { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
-import type { Inside, RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
-import type { MaxDurationRepo, OverdueMeeting } from '@/modules/teaching/classroom/max-duration/max-duration.repo';
-import type { MaxDurationSettings } from '@/modules/teaching/classroom/max-duration/max-duration.settings';
-import { MeetingAutoEnd } from '@/modules/teaching/classroom/max-duration/meeting-auto-end';
-import { MeetingMaxDurationJob } from '@/modules/teaching/classroom/max-duration/meeting-max-duration.job';
-import { RoomCloser } from '@/modules/teaching/classroom/max-duration/room-closer';
+import type { Inside, RoomLesson } from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
+import type { MaxDurationRepo, OverdueMeeting } from '@/modules/teaching/classroom/live/max-duration/max-duration.repo';
+import type { MaxDurationSettings } from '@/modules/teaching/classroom/live/max-duration/max-duration.settings';
+import { MeetingAutoEnd } from '@/modules/teaching/classroom/live/max-duration/meeting-auto-end';
+import { MeetingMaxDurationJob } from '@/modules/teaching/classroom/live/max-duration/meeting-max-duration.job';
+import { RoomCloser } from '@/modules/teaching/classroom/live/max-duration/room-closer';
 
 export const NOW = new Date('2026-10-30T12:00:00.000Z');
 export const M1 = '00000000-0000-4000-8000-0000000000a1';

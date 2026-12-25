@@ -9,13 +9,13 @@ import {
   queries,
   STUDENT_ID,
 } from '@/modules/teaching/classroom/classroom.fakes';
-import { verifyFamilyJoin } from '@/modules/teaching/classroom/family-link/family-join.token';
+import { verifyFamilyJoin } from '@/modules/teaching/classroom/join/family-link/family-join.token';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
 import {
   FAMILY_SECRET,
   familyLinks,
   WEB_ORIGIN,
-} from '@/modules/teaching/classroom/family-link/family-link.fakes';
+} from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { admissionOf, moderation, recorder } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { studentLinkQueries } from '@/modules/teaching/classroom/student-link/student-link.fakes';
 import type { StudentLinkRepo } from '@/modules/teaching/classroom/student-link/student-link.repo';

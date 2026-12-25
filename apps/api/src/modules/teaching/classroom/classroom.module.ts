@@ -8,14 +8,14 @@ import { LessonCallModule } from '@/modules/teaching/classroom/live/lesson-call'
 import { RoomEventsModule } from '@/modules/teaching/classroom/live/room-events';
 import { RoomReopenModule } from '@/modules/teaching/classroom/live/room-reopen';
 import { LivekitWebhookModule } from '@/modules/teaching/classroom/livekit';
-import { MaxDurationModule } from '@/modules/teaching/classroom/max-duration';
+import { MaxDurationModule } from '@/modules/teaching/classroom/live/max-duration';
 import { MeetingsModule } from '@/modules/teaching/classroom/meetings';
 import { RecordingsModule } from '@/modules/teaching/classroom/recordings';
 import { StudentLinkModule } from '@/modules/teaching/classroom/student-link';
 import { ClassroomSharedModule } from './classroom-shared.module';
 import { ClassroomController, JoinLinkStaffController } from './classroom.controller';
 import { ClassroomPublicController } from './classroom.public.controller';
-import { JoinLinkResolver } from './family-link/join-link.resolver';
+import { JoinLinkResolver } from './join/family-link/join-link.resolver';
 import { GuestJoinService } from './join/guest-join.service';
 import { JoinLinkCopyService } from './join/join-link.copy.service';
 import { JoinLinkService } from './join/join-link.service';

@@ -10,7 +10,7 @@ import { ConflictException, ForbiddenException, Inject, Injectable, Logger } fro
 import type { AuthUser } from '@/common/auth/verify-token';
 import type { JoinLesson } from '@/modules/teaching/classroom/classroom.repo';
 import { LessonRoleService } from '@/modules/teaching/classroom/join/lesson-role.service';
-import { RoomCloser } from '@/modules/teaching/classroom/max-duration/room-closer';
+import { RoomCloser } from '@/modules/teaching/classroom/live/max-duration/room-closer';
 import { lessonTarget } from '@/modules/teaching/classroom/recordings/recording-target';
 import { LessonEndRepo } from './lesson-end.repo';
 import { RoomPresenceRepo } from './room-presence.repo';

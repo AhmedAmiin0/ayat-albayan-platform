@@ -7250,6 +7250,21 @@
       "count": 1
     }
   },
+  "src/modules/teaching/classroom/live/max-duration/max-duration.rule.ts": {
+    "ab/no-shape-checks": {
+      "count": 1
+    }
+  },
+  "src/modules/teaching/classroom/live/max-duration/meeting-max-duration.job.ts": {
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "src/modules/teaching/classroom/live/max-duration/tests/max-duration.fakes.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
   "src/modules/teaching/classroom/livekit/livekit-api.mute.ts": {
     "ab/no-shape-checks": {
       "count": 2
@@ -7316,21 +7331,6 @@
   "src/modules/teaching/classroom/livekit/tests/livekit-webhook.test.ts": {
     "stylistic/max-len": {
       "count": 2
-    }
-  },
-  "src/modules/teaching/classroom/max-duration/max-duration.rule.ts": {
-    "ab/no-shape-checks": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/max-duration/meeting-max-duration.job.ts": {
-    "max-depth": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/classroom/max-duration/tests/max-duration.fakes.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "src/modules/teaching/classroom/meetings/invites/meeting-invite.flow.ts": {

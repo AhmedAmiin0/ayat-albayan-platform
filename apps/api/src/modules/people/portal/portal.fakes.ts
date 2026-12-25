@@ -13,7 +13,7 @@ import { SettingsService } from '@/common/settings/settings.service';
 import { StorageService } from '@/common/storage/storage.service';
 import { PackagesService } from '@/modules/finance/subscriptions';
 import { FAMILY_JOIN_SECRET } from '@/modules/teaching/classroom/classroom.config';
-import { FAMILY_SECRET } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { FAMILY_SECRET } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
 import { StudentLinkRepo } from '@/modules/teaching/classroom/student-link/student-link.repo';
 import { PortalHistoryRepo } from './history/portal-history.repo';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { keptRooms, lessonIdsOf } from '@/modules/teaching/classroom/max-duration/kept-rooms';
-import type { RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
-import type { OwnedRoom } from '@/modules/teaching/classroom/max-duration/max-duration.rule';
+import { keptRooms, lessonIdsOf } from '@/modules/teaching/classroom/live/max-duration/kept-rooms';
+import type { RoomLesson } from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
+import type { OwnedRoom } from '@/modules/teaching/classroom/live/max-duration/max-duration.rule';
 import { L1, L2, M1, NOW, roomLesson, seat, STUDENT, TEACHER } from './max-duration.fakes';
 
 const WIN = { opensBeforeMin: 15, closesAfterMin: 120 };

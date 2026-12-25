@@ -5,7 +5,7 @@ import {
   familyJoinExpiry,
   signFamilyJoin,
   verifyFamilyJoin,
-} from '@/modules/teaching/classroom/family-link/family-join.token';
+} from '@/modules/teaching/classroom/join/family-link/family-join.token';
 import { looksLikeLinkToken } from '@/modules/teaching/classroom/join/join-link.token';
 
 const SECRET = 's'.repeat(40);

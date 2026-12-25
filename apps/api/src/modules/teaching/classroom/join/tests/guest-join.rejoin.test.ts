@@ -10,18 +10,18 @@ import {
   queries,
   STUDENT_ID,
 } from '@/modules/teaching/classroom/classroom.fakes';
-import { resolverOf } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { resolverOf } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { GuestJoinService } from '@/modules/teaching/classroom/join/guest-join.service';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
 import type {
   Inside,
   RoomPerson,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+} from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 import {
   roomLesson,
   seat,
   TEACHER,
-} from '@/modules/teaching/classroom/max-duration/tests/max-duration.fakes';
+} from '@/modules/teaching/classroom/live/max-duration/tests/max-duration.fakes';
 import {
   admissionOf,
   moderation,

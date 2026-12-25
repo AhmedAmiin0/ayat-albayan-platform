@@ -3,11 +3,11 @@ import {
   keptRooms,
   linkStudentOf,
   withInside,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms';
+} from '@/modules/teaching/classroom/live/max-duration/kept-rooms';
 import type {
   EnteredRow,
   RoomLessonRow,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+} from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 import { L1, L2, NOW, S1 } from './max-duration.fakes';
 
 const ENDS = '2026-10-30T11:50:00.000Z';

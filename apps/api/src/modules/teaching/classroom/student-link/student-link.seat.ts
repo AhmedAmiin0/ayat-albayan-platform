@@ -1,6 +1,6 @@
 import { roomNameOfStudent } from '@ab/schedule';
 import { ar } from '@/common/infra/i18n/server-text';
-import type { RoomPerson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import type { RoomPerson } from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 import type { Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import type { PortalLessonInput } from './student-link.flags';
 import type { FamilySeat, GuardianSeat } from './student-link.types';

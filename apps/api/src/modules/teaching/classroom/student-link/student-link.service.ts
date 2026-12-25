@@ -4,7 +4,7 @@ import type { JoinWindowConfig, RoomJoinResult, StudentLinkView } from '@ab/sche
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
-import { FamilyJoinLinks } from '@/modules/teaching/classroom/family-link/family-join.links';
+import { FamilyJoinLinks } from '@/modules/teaching/classroom/join/family-link/family-join.links';
 import {
   assertNotEnded,
   assertStudentWindow,

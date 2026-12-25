@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { MaxDurationRepo } from '@/modules/teaching/classroom/max-duration/max-duration.repo';
+import { MaxDurationRepo } from '@/modules/teaching/classroom/live/max-duration/max-duration.repo';
 import { L1, L2, S1 } from './max-duration.fakes';
 
 const ENDS = '2026-10-30T11:50:00.000Z';

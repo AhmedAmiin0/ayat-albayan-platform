@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
-import { JoinLinkResolver } from '@/modules/teaching/classroom/family-link/join-link.resolver';
+import { JoinLinkResolver } from '@/modules/teaching/classroom/join/family-link/join-link.resolver';
 import { LessonRoleService } from './lesson-role.service';
 
 /**

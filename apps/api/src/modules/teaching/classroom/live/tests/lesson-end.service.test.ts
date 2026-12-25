@@ -9,7 +9,7 @@ import {
   queries,
   TEACHER,
 } from '@/modules/teaching/classroom/classroom.fakes';
-import type { RoomCloser } from '@/modules/teaching/classroom/max-duration/room-closer';
+import type { RoomCloser } from '@/modules/teaching/classroom/live/max-duration/room-closer';
 import { rolesOf } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import type { LessonEndRepo } from '@/modules/teaching/classroom/live/lesson-end.repo';
 import { LessonEndService } from '@/modules/teaching/classroom/live/lesson-end.service';

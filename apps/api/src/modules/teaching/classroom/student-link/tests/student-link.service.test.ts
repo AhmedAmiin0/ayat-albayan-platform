@@ -2,7 +2,7 @@ import { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CLOSED, CONFIG, decode, EARLY, LESSON_ID, OPEN, queries, STUDENT_ID } from '@/modules/teaching/classroom/classroom.fakes';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
-import { familyLinks } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { familyLinks } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { hashLinkToken } from '@/modules/teaching/classroom/join/join-link.token';
 import { admissionOf, moderation, recorder } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { LATER_LESSON, LESSON_LINK_ID, STUDENT_LESSON, STUDENT_TOKEN, studentLinkQueries } from '@/modules/teaching/classroom/student-link/student-link.fakes';

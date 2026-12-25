@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { jobWith, M1, NOW } from './max-duration.fakes';
-import { MeetingAutoEnd } from '@/modules/teaching/classroom/max-duration/meeting-auto-end';
+import { MeetingAutoEnd } from '@/modules/teaching/classroom/live/max-duration/meeting-auto-end';
 
 const ender = () => {
   const t = jobWith();

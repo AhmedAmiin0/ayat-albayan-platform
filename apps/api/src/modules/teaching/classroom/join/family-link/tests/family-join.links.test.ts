@@ -2,8 +2,8 @@ import { linkRowOf } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { LESSON_ID, STUDENT_ID } from '@/modules/teaching/classroom/classroom.fakes';
 import { LINK_ORIGIN, SHARED_LINK } from '@/modules/teaching/classroom/tests/links.fakes';
-import { FamilyJoinLinks } from '@/modules/teaching/classroom/family-link/family-join.links';
-import { FAMILY_SECRET } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { FamilyJoinLinks } from '@/modules/teaching/classroom/join/family-link/family-join.links';
+import { FAMILY_SECRET } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 
 const CLOSES = '2026-10-05T19:00:00Z';
 const issue = (origin: string) =>

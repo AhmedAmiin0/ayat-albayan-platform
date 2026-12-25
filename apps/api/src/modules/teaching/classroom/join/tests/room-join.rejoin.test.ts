@@ -15,12 +15,12 @@ import { RoomJoinService } from '@/modules/teaching/classroom/join/room-join.ser
 import type {
   Inside,
   RoomPerson,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+} from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 import {
   roomLesson,
   seat,
   STUDENT,
-} from '@/modules/teaching/classroom/max-duration/tests/max-duration.fakes';
+} from '@/modules/teaching/classroom/live/max-duration/tests/max-duration.fakes';
 import {
   admissionOf,
   moderation,

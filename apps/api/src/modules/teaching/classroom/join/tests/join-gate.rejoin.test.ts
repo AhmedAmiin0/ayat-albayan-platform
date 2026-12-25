@@ -8,12 +8,12 @@ import type {
   Inside,
   RoomLesson,
   RoomPerson,
-} from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+} from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 import {
   roomLesson,
   STUDENT,
   TEACHER,
-} from '@/modules/teaching/classroom/max-duration/tests/max-duration.fakes';
+} from '@/modules/teaching/classroom/live/max-duration/tests/max-duration.fakes';
 import type { ModerationRepo } from '@/modules/teaching/classroom/moderation/moderation.repo';
 
 // A connection that dropped after the end may come back while the other side keeps the room.

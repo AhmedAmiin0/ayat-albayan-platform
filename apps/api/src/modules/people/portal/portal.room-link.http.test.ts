@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { verifyFamilyJoin } from '@/modules/teaching/classroom/family-link/family-join.token';
-import { FAMILY_SECRET } from '@/modules/teaching/classroom/family-link/family-link.fakes';
+import { verifyFamilyJoin } from '@/modules/teaching/classroom/join/family-link/family-join.token';
+import { FAMILY_SECRET } from '@/modules/teaching/classroom/join/family-link/family-link.fakes';
 import { L1, lessonRow, portalApp, S1, S2, S3 } from './portal.fakes';
 
 type App = Awaited<ReturnType<typeof portalApp>>;

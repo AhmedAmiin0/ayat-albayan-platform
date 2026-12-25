@@ -11,8 +11,8 @@ import {
   type WindowLesson,
 } from '@ab/schedule';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { pastEnd, studentMayRejoin, teacherMayRejoin } from '@/modules/teaching/classroom/max-duration/kept-rooms';
-import type { KeepAt, RejoinAt, RoomLesson } from '@/modules/teaching/classroom/max-duration/kept-rooms.types';
+import { pastEnd, studentMayRejoin, teacherMayRejoin } from '@/modules/teaching/classroom/live/max-duration/kept-rooms';
+import type { KeepAt, RejoinAt, RoomLesson } from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 
 /** What the gates read of a lesson: its window, the room_ended_at stamp and (a lesson's) status. */
 type GateLesson = WindowLesson & { room_ended_at?: string | null; status?: string };

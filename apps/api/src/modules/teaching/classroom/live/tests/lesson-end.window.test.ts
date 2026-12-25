@@ -2,7 +2,7 @@ import type { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_JOIN_WINDOW } from '@ab/schedule';
 import { ADMIN, LESSON_ID, queries, TEACHER } from '@/modules/teaching/classroom/classroom.fakes';
-import type { RoomCloser } from '@/modules/teaching/classroom/max-duration/room-closer';
+import type { RoomCloser } from '@/modules/teaching/classroom/live/max-duration/room-closer';
 import { rolesOf } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import type { LessonEndRepo } from '@/modules/teaching/classroom/live/lesson-end.repo';
 import { LessonEndService } from '@/modules/teaching/classroom/live/lesson-end.service';

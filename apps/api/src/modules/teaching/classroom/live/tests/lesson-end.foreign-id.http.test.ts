@@ -1,7 +1,7 @@
 import { DEFAULT_JOIN_WINDOW } from '@ab/schedule';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LESSON_ID } from '@/modules/teaching/classroom/classroom.fakes';
-import { RoomCloser } from '@/modules/teaching/classroom/max-duration/room-closer';
+import { RoomCloser } from '@/modules/teaching/classroom/live/max-duration/room-closer';
 import { classroomApp } from '@/modules/teaching/classroom/test-app';
 import { LessonEndRepo } from '@/modules/teaching/classroom/live/lesson-end.repo';
 import { RoomPresenceRepo } from '@/modules/teaching/classroom/live/room-presence.repo';
