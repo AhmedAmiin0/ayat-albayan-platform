@@ -29,14 +29,14 @@ const reasonCode = (reason: string): string => reason.replace(/[^A-Za-z0-9_]/g, 
 
 /** One fire-and-forget trace line for this room (R-NFR-07); a failed send is dropped. */
 export function reportRoomEvent(
-  join: Pick<RoomJoinResult, 'room' | 'token' | 'role'>,
+  join: Pick<RoomJoinResult, 'room' | 'token' | 'role' | 'agora'>,
   event: RoomEventName,
   reason?: string,
 ): void {
   const report: RoomEventReport = {
     event,
     room: join.room,
-    identity: tokenIdentity(join.token),
+    identity: join.agora?.identity ?? tokenIdentity(join.token),
     role: join.role,
     ua: uaFamily(navigator.userAgent),
     ...(reason && { reason: reasonCode(reason) }),

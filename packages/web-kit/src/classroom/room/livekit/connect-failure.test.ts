@@ -18,6 +18,17 @@ describe('connectFailureText', () => {
     expect(connectFailureText({ url: 'wss://lk', error: null, pageProtocol: 'https:' })).toBe(t.classroom.error.connect_failed);
   });
 
+  it('words Agora’s own codes the same way; its join has no address to blame', () => {
+    const wordsOf = (reasonName: string) =>
+      connectFailureText({ url: '', error: { reasonName }, pageProtocol: 'https:' });
+    const unreachable = ['CAN_NOT_GET_GATEWAY_SERVER', 'NETWORK_TIMEOUT', 'WS_ABORT', 'ICE_FAILED'];
+    expect(unreachable.map(wordsOf)).toEqual(
+      unreachable.map(() => t.classroom.error.server_unreachable),
+    );
+    expect(wordsOf('UID_CONFLICT')).toBe(t.classroom.error.connect_failed);
+    expect(wordsOf('INVALID_PARAMS')).toBe(t.classroom.error.connect_failed);
+  });
+
   it('a call SDK that did not load asks to check the internet, not the server', () => {
     const text = connectFailureText({
       url: 'wss://lk',

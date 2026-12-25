@@ -33,7 +33,9 @@ const portsOf = (options: BookRoomOptions) => ({
 function accessOf({ join, options }: RoomBooksInput): BookAccess | null {
   const lessonId = options.lessonId ?? lessonOfRoom(join.room);
   const call = options.call ?? apiCall;
-  return lessonId === null ? null : { call, lessonId, token: join.token };
+  // The proof of being in the room: Agora's token says nothing the API can read (docs/81 §2).
+  const token = join.agora?.pass ?? join.token;
+  return lessonId === null ? null : { call, lessonId, token };
 }
 
 /**

@@ -1,6 +1,6 @@
 import { decodeBook, encodeBook } from '@ab/client-core/books';
 import { aBookPagesAnswer, aRoomBook, aTypedText, LESSON_ID } from '@ab/client-core/books/testing';
-import { lessonRoomName, type JoinRole } from '@ab/schedule';
+import { lessonRoomName, type AgoraJoin, type JoinRole } from '@ab/schedule';
 import {
   BOOK_TOPIC,
   bookPagesRequestSchema,
@@ -31,6 +31,8 @@ export interface BookRoomInput {
   /** The teacher's books (one by default) and each book's page count. */
   list?: LessonRoomBook[];
   count?: number;
+  /** The room is on Agora. */
+  agora?: AgoraJoin;
 }
 
 /** The API of the room's books: the teacher's list, one signed page per read, a typed text. */
@@ -45,14 +47,15 @@ export function booksApi(list: LessonRoomBook[] = [aRoomBook()], count = 12) {
 }
 
 /** The viewer in a connected room, its LiveKit identity `me-1`. */
-export function openBookRoom({ role, books, mushaf, meet, list, count }: BookRoomInput) {
+export function openBookRoom({ role, books, mushaf, meet, list, count, agora }: BookRoomInput) {
   const client = fakeClient({ tiles: [tile({ key: 'me-1', isLocal: true, role })] });
   const api = booksApi(list, count);
   const upload = vi.fn(async () => ({ error: null }));
   const storage = memoryStorage();
   const options = { enabled: true, lessonId: LESSON_ID, call: api.call, upload, storage, ...books };
   const words = { enabled: true, files: fakeFiles(), font: fakeFont(), storage: memoryStorage() };
-  const join = { url: 'wss://lk.test', token: 'tok', room: lessonRoomName(LESSON_ID), role, meet };
+  const seat = { token: 'tok', room: lessonRoomName(LESSON_ID), role, meet };
+  const join = { url: agora ? '' : 'wss://lk.test', ...seat, ...(agora && { agora }) };
   const view = renderWithClient(
     <ClassroomRoom
       join={join}

@@ -41,6 +41,15 @@ describe('reportRoomEvent', () => {
     expect(sent[0]?.reason).toBe(`Badthing${'x'.repeat(32)}`);
   });
 
+  it('takes the identity of an Agora join from the join: its token cannot be read', async () => {
+    const sent: RoomEventReport[] = [];
+    installRoomEvents((r) => Promise.resolve(sent.push(r)));
+    const agora = { app_id: 'app', uid: 7, identity: 'guest-0123456789ab', pass: 'pass' };
+    reportRoomEvent({ ...JOIN, token: '007abc', agora }, 'auto_retry');
+    await flush();
+    expect(sent[0]?.identity).toBe('guest-0123456789ab');
+  });
+
   it('never throws when sending fails', async () => {
     const send = vi.fn(() => Promise.reject(new Error('offline')));
     installRoomEvents(send);

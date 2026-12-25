@@ -63,6 +63,6 @@ export interface RoomBooks {
 
 export interface RoomBooksInput {
   room: RoomController;
-  join: Pick<RoomJoinResult, 'role' | 'meet' | 'token' | 'room'>;
+  join: Pick<RoomJoinResult, 'role' | 'meet' | 'token' | 'room' | 'agora'>;
   options: BookRoomOptions;
 }

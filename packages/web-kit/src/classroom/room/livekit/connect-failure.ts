@@ -3,8 +3,26 @@ import { ENGINE_LOAD } from '@ab/web-kit/classroom/room/engine';
 
 const UNREACHABLE = 'server_unreachable';
 
-/** What went wrong by livekit-client's ConnectionError reason, or by our own (ENGINE_LOAD). */
+/** Agora's codes for a server that gave no answer, or that this network cannot hold a call with. */
+const AGORA_UNREACHABLE = [
+  'CAN_NOT_GET_GATEWAY_SERVER',
+  'CAN_NOT_GET_PROXY_SERVER',
+  'VOID_GATEWAY_ADDRESS',
+  'NETWORK_ERROR',
+  'NETWORK_TIMEOUT',
+  'NETWORK_RESPONSE_ERROR',
+  'TIMEOUT',
+  'API_INVOKE_TIMEOUT',
+  'WS_ABORT',
+  'WS_DISCONNECT',
+  'WS_ERR',
+  'ICE_FAILED',
+  'PC_CLOSED',
+];
+
+/** What went wrong by the SDK's reason (livekit's ConnectionError, Agora's code) or our own. */
 const BY_REASON: ReadonlyMap<string, keyof typeof t.classroom.error> = new Map([
+  ...AGORA_UNREACHABLE.map((code) => [code, UNREACHABLE] as const),
   ['ServerUnreachable', UNREACHABLE],
   ['WebSocket', UNREACHABLE],
   ['Timeout', UNREACHABLE],
@@ -19,7 +37,7 @@ const reasonOf = (e: unknown): string =>
   typeof e === 'object' && e !== null && 'reasonName' in e && typeof e.reasonName === 'string' ? e.reasonName : '';
 
 export interface ConnectFailure {
-  /** The join's LiveKit URL (LIVEKIT_URL on the API). */
+  /** The join's LiveKit URL (LIVEKIT_URL on the API); '' in a room on Agora. */
   url: string;
   error: unknown;
   /** location.protocol of this page. */
