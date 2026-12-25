@@ -15,7 +15,6 @@ interface Imported {
   added: string[];
   skipped: { teacher_id: string | null; profile_id: string | null; reason: string }[];
 }
-
 interface Candidate {
   teacher: string | null;
   login: string | null;
@@ -125,11 +124,8 @@ test.describe('people who are not on file yet', () => {
         'not_found',
         'not_found',
       ]);
-      expect(result.skipped[4]).toEqual({
-        teacher_id: nobody,
-        profile_id: null,
-        reason: 'not_found',
-      });
+      const unknown = { teacher_id: nobody, profile_id: null, reason: 'not_found' };
+      expect(result.skipped[4]).toEqual(unknown);
       const [first = '', second = '', ...more] = result.added;
       expect(more).toEqual([]);
       expect(await onFile(tx, first)).toMatchObject({ teacher: teacherId, login });
