@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { forgetRequestId } from '@/features/finance/payments';
 import { ConfirmDialog } from '@/features/finance/payments/record/ConfirmDialog';
 import { MONEY_KEY } from '@/features/finance/subscriptions/api';
 import { apiErrorText, moneyText } from '@/features/finance/subscriptions';
@@ -17,6 +18,8 @@ export function VoidPaymentDialog({
   const save = useMutation({
     mutationFn: (reason: string) => voidTeacherPayment(payment.id, reason),
     onSuccess: async () => {
+      // The voided payment must not answer the next one.
+      forgetRequestId(payment.teacher_id);
       await queryClient.invalidateQueries({ queryKey: MONEY_KEY });
       onClose();
     },

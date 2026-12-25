@@ -85,6 +85,11 @@ describe('RecordPaymentDialog: the amount was changed after a lost answer', () =
     expect(screen.queryByText(t.payments.saved)).toBeNull();
     expect(dialog.getByDisplayValue('65')).toBeTruthy();
     expect(balanceReads()).toBeGreaterThan(readsBefore);
+    const left = t.payments.paidOf
+      .replace('{paid}', moneyText(80, 'SAR'))
+      .replace('{price}', moneyText(145, 'SAR'));
+    expect(dialog.getByText(new RegExp(left))).toBeTruthy();
+    expect(dialog.queryByRole('status')).toBeNull();
     answerPayments(() => ({ ...PAYMENT, amount: 65 }));
     save();
     expect(await screen.findByText(t.payments.saved)).toBeTruthy();

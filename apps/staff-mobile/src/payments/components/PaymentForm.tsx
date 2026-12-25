@@ -8,6 +8,7 @@ import { PackagePicker } from './PackagePicker';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ShortfallNote } from './ShortfallNote';
 import { type PaymentDraft, withMethod } from '@/payments/lib/payment-form';
+import type { ReadState } from '@/payments/lib/read-state.types';
 import { ReceiptPicker } from '@/core/ui/form/ReceiptPicker';
 import { usePaymentForm } from '@/payments/hooks/use-payment-form';
 
@@ -17,8 +18,13 @@ const methodPills = (): FilterPill<PaymentMethod | ''>[] => PAYMENT_METHODS.map(
   label: t.enums.paymentMethod[m],
 }));
 
-function submitLabel(pending: boolean, draft: PaymentDraft): string {
-  if (!pending) return t.payments.mobile.record;
+interface Busy {
+  saving: boolean;
+  reading: boolean;
+}
+
+function submitLabel({ saving, reading }: Busy, draft: PaymentDraft): string {
+  if (!saving) return reading ? t.common.loading : t.payments.mobile.record;
   return draft.receipt || draft.attachments.some((a) => a.kind === 'file') ? t.payments.uploading : t.common.saving;
 }
 
@@ -30,8 +36,8 @@ interface PaymentFormProps {
   packages: SubscriptionView[];
   /** A pick, and any entry: what was entered is about the package on the screen. */
   onHold: (subscriptionId: string) => void;
-  /** The last read got no answer from the network: nothing may be sent until a retry gets one. */
-  offline: boolean;
+  /** The last read of the balance: a new payment is sent only on current figures. */
+  read: ReadState;
   onRetry: () => void;
   /** After the API recorded the payment, once this screen is in front. */
   onDone: () => void;
@@ -39,13 +45,13 @@ interface PaymentFormProps {
 
 /** R-PAY-01, R-MOB-02: bank transfers take up to 5 attachments; a refused save keeps all input. */
 export function PaymentForm(props: PaymentFormProps) {
-  const { sub, packages, offline, onRetry } = props;
+  const { sub, packages, onHold, onRetry } = props;
   const v = usePaymentForm(props);
   const { draft, errors, set } = v;
 
   return (
     <View style={{ gap: 20 }}>
-      <PackagePicker packages={packages} value={sub} onChange={v.pick} />
+      <PackagePicker packages={packages} value={sub} disabled={v.saving} onChange={onHold} />
       <AmountField
         value={draft.amountText}
         onChange={(amountText) => set({ amountText })}
@@ -79,13 +85,13 @@ export function PaymentForm(props: PaymentFormProps) {
       )}
       {v.earlier ? <ErrorLine message={v.earlier} /> : null}
       {v.problem ? <ErrorLine message={v.problem} /> : null}
-      {offline ? (
+      {v.unread ? (
         <Button variant="secondary" label={t.mobile.retry} onPress={onRetry} />
       ) : (
         <Button
-          label={submitLabel(v.saving, draft)}
+          label={submitLabel(v, draft)}
           onPress={v.submit}
-          busy={v.saving}
+          busy={v.saving || v.reading}
           disabled={v.closed}
         />
       )}

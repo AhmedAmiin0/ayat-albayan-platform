@@ -1,7 +1,7 @@
-import { paymentCalls, pendingRequestId, uploadOnce } from '@ab/client-core';
+import { bookedOtherwise, paymentCalls, pendingRequestId, uploadOnce } from '@ab/client-core';
 import type { Page } from '@ab/core';
 import { paymentCreateSchema, type PaymentView, type StudentBalanceView } from '@ab/money';
-import { useMutation, useQueryClient, type Query } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type Query, type QueryKey } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call, pathKey } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
@@ -69,13 +69,20 @@ function useSentFiles() {
   };
 }
 
-type Booked = (payment: PaymentView, input: PaymentInput) => void;
+interface Shown {
+  snapshot: [QueryKey, unknown][];
+}
 
-/** R-MOB-03 optimistic; one upload and one clientRequestId per payment so retries never double. */
-export function useRecordPayment(studentId: string, onBooked?: Booked) {
+/**
+ * R-MOB-03 optimistic; one upload and one clientRequestId per payment so retries never double.
+ * `onBooked`: this payment is recorded, not an earlier try with another amount (`earlier`).
+ */
+export function useRecordPayment(studentId: string, onBooked?: () => void) {
   const client = useQueryClient();
   const [request] = useState(() => pendingRequestId(requestId));
   const sentFiles = useSentFiles();
+  const rollBack = (shown?: Shown) =>
+    shown?.snapshot.forEach(([key, data]) => client.setQueryData(key, data));
 
   const record = useMutation({
     mutationKey: ['payments', 'record', studentId],
@@ -91,13 +98,14 @@ export function useRecordPayment(studentId: string, onBooked?: Booked) {
       client.setQueryData<StudentBalanceView>(balance.queryKey, (b) => withPaid(b, input));
       return { snapshot };
     },
-    onSuccess: (payment, input) => {
-      request.settle(input.subscriptionId);
-      onBooked?.(payment, input);
+    onSuccess: (payment, input, shown) => {
+      // A second answer for the same id may come when the next payment already has its own.
+      if (request.current(input.subscriptionId) === input.clientRequestId)
+        request.settle(input.subscriptionId);
+      if (bookedOtherwise(input, payment)) rollBack(shown);
+      else onBooked?.();
     },
-    onError: (_error, _input, context) => {
-      context?.snapshot.forEach(([key, data]) => client.setQueryData(key, data));
-    },
+    onError: (_error, _input, shown) => rollBack(shown),
     // Not awaited: the form closes as soon as the API answers; the pending row stands until then.
     onSettled: () => {
       void client.invalidateQueries({ queryKey: paymentKeys.all });
@@ -107,8 +115,10 @@ export function useRecordPayment(studentId: string, onBooked?: Booked) {
         void client.invalidateQueries({ queryKey });
     },
   });
+  const { data, variables } = record;
   return {
     ...record,
+    earlier: data && bookedOtherwise(variables, data) ? data : undefined,
     /** The id is taken at the press: a second one before the redraw is the same payment. */
     mutate: (input: PaymentInput) =>
       record.mutate({ ...input, clientRequestId: request.current(input.subscriptionId) }),

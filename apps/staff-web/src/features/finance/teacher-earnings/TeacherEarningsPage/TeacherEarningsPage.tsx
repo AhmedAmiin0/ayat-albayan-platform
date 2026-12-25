@@ -1,7 +1,4 @@
-import type { TeacherEarningView } from '@ab/money';
-import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
 import {
   Cartouche,
   FormAlert,
@@ -11,9 +8,7 @@ import {
   t,
   teacherLabel,
 } from '@ab/web-kit';
-import { CsvButton, downloadCsv } from '@/features/reporting/exports';
-import { currentMonth } from '@/features/finance/payouts/api';
-import type { Scope } from '@/features/finance/teacher-earnings/api';
+import { CsvButton } from '@/features/reporting/exports';
 import { EarningsCards } from '@/features/finance/teacher-earnings/EarningsCards';
 import { PayButton } from '@/features/finance/teacher-earnings/PayButton';
 import { PayDialog } from '@/features/finance/teacher-earnings/payments/PayDialog';
@@ -26,20 +21,14 @@ import { useTeacherEarningsPage } from './use-teacher-earnings-page';
  * on the old one, but a dialog opened from here (drawn on the body) keeps its entry.
  */
 export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
-  const scope: Scope = { kind: 'admin', teacherId };
-  const { canWrite, data, isError } = useTeacherEarningsPage(scope);
-  const [selected, setSelected] = useState<Map<string, TeacherEarningView>>(new Map());
-  const [paying, setPaying] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const ledger = useMutation({ mutationFn: () => downloadCsv({ kind: 'teacher-ledger', params: { month: currentMonth(), teacherId } }) });
+  const { scope, canWrite, canPay, data, problem, ...page } = useTeacherEarningsPage(teacherId);
 
-  if (!data) return isError ? <FormAlert>{t.common.notFound}</FormAlert> : <ListSkeleton />;
-  const canPay = data.outstanding > 0;
+  if (!data) return problem ? <FormAlert>{problem}</FormAlert> : <ListSkeleton />;
 
   return (
     <>
-      {isError && <FormAlert>{t.common.notFound}</FormAlert>}
-      <div hidden={isError}>
+      {problem && <FormAlert>{problem}</FormAlert>}
+      <div hidden={problem !== null}>
         <PageHead className="mb-3.5">
           <Cartouche>{`${t.earnings.title} · ${teacherLabel(data.teacher)}`}</Cartouche>
           <div className="ms-auto flex flex-wrap gap-2.5">
@@ -48,32 +37,32 @@ export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
             </Link>
             <CsvButton
               label={t.finance.ledgerCsv}
-              disabled={ledger.isPending}
-              onClick={() => ledger.mutate()}
+              disabled={page.ledger.isPending}
+              onClick={() => page.ledger.mutate()}
             />
             {canWrite && (
-              <PayButton chosen={selected.size} disabled={!canPay} onPay={() => setPaying(true)} />
+              <PayButton
+                chosen={page.selection.selected.size}
+                disabled={!canPay}
+                onPay={() => page.setPaying(true)}
+              />
             )}
           </div>
         </PageHead>
         <EarningsCards balance={data} />
-        <SessionsPanel scope={scope} {...(canWrite ? { selected, onSelected: setSelected } : {})} />
+        <SessionsPanel scope={scope} {...(canWrite ? page.selection : {})} />
         <PaymentsHistory scope={scope} />
       </div>
-      {paying && (
+      {page.paying && (
         <PayDialog
           teacher={{ id: teacherId, name: teacherLabel(data.teacher) }}
-          selected={selected}
+          selected={page.selection.selected}
           outstanding={data.outstanding}
-          onClose={() => setPaying(false)}
-          onSaved={(replayed) => {
-            setPaying(false);
-            setSelected(new Map());
-            setToast(replayed ? t.earnings.replayed : t.earnings.saved);
-          }}
+          onClose={() => page.setPaying(false)}
+          onSaved={page.onPaid}
         />
       )}
-      {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
+      {page.toast && <Toast message={page.toast} onDismiss={() => page.setToast(null)} />}
     </>
   );
 }

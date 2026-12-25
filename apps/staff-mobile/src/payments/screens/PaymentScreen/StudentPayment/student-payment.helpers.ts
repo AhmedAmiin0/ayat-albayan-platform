@@ -1,5 +1,8 @@
 import type { StudentBalanceView, SubscriptionView } from '@ab/money';
 import { ltr, t } from '@ab/mobile-kit';
+import type { FetchStatus } from '@tanstack/react-query';
+import { isOffline } from '@/core/lib/money/payment-errors';
+import type { ReadState } from '@/payments/lib/read-state.types';
 import type { PaymentPhase, StudentPaymentView } from './StudentPayment.types';
 
 interface BalanceRead {
@@ -21,6 +24,17 @@ const PHASES: readonly { phase: PaymentPhase; holds: (read: BalanceRead) => bool
 
 export const phaseOf = (read: BalanceRead): PaymentPhase =>
   PHASES.find(({ holds }) => holds(read))?.phase ?? 'loading';
+
+interface LastRead {
+  isError: boolean;
+  error: Error | null;
+  fetchStatus: FetchStatus;
+}
+
+export function readStateOf({ isError, error, fetchStatus }: LastRead): ReadState {
+  if (isError) return isOffline(error) ? 'offline' : 'failed';
+  return fetchStatus === 'idle' ? 'current' : 'reading';
+}
 
 export const headOf = (
   sub: SubscriptionView | null,

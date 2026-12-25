@@ -52,7 +52,7 @@ export function usePayDialog(props: PayDialogProps) {
   // an overpayment.
   const [ceiling] = useState(owed);
   const maxBytes = useUploadMaxBytes();
-  const { save, requestId } = usePayTeacher(teacher.id, onSaved);
+  const { save, requestId } = usePayTeacher({ teacherId: teacher.id, outstanding }, onSaved);
   const form = useAppForm(
     mappedRouteForm({
       route: teacherEarningRoutes.record,
@@ -76,7 +76,7 @@ export function usePayDialog(props: PayDialogProps) {
     blocked: ceiling <= 0,
     summary: summaryOf(selected.size, owed),
     busy: save.isPending,
-    // Closed under way and opened again, it would pay a second time with a new id.
+    // Left under way, it could not say what the answer was.
     close: save.isPending ? noop : onClose,
     refusal: save.isError ? payErrorText(save.error) : null,
   };

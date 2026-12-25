@@ -1,5 +1,5 @@
 import type { PaymentKind } from '@ab/catalog';
-import { CURRENCY_ISOS, dueOf, owedFor, parseAmount } from '@ab/money';
+import { CURRENCY_ISOS, dueOf, netPaid, owedFor, parseAmount, type PaymentView } from '@ab/money';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, Field, FormAlert, Select, t, useUploadMaxBytes } from '@ab/web-kit';
 import type { SubscriptionView } from '@/features/finance/subscriptions/api';
@@ -12,6 +12,7 @@ import { PaymentFields, type PaymentForm } from './PaymentFields';
 import { ReceiptField, receiptProblem } from '@/features/finance/payments/attachments/ReceiptField';
 import { ShortfallNote } from './ShortfallNote';
 import { SubscriptionPicker } from './SubscriptionPicker';
+import { usePickedPackage } from './use-picked-package';
 import { useRecordPayment } from './use-record-payment';
 
 type Props = {
@@ -32,20 +33,28 @@ const defaultAmount = (s: SubscriptionView, kind: PaymentKind) => String(kind ==
 const dueIn = (s: SubscriptionView | null, opts: { kind: PaymentKind; currency: string }): number | null =>
   s && opts.kind === 'payment' && opts.currency === s.currency ? dueOf(s, s.paid) : null;
 
+/** The booked amount as the family sent it. */
+const earlierText = (p: PaymentView) =>
+  t.payments.bookedEarlier.replace('{amount}', moneyText((p.original ?? p).amount, (p.original ?? p).currency));
+
 /** Any currency with a rate (R-PAY-01); attachments only for a bank payment. */
 export function RecordPaymentDialog({ subscription, invoiceId, kind = 'payment', student: preset, onClose, onSaved }: Props) {
   const formId = useId();
   const maxBytes = useUploadMaxBytes();
   const [student, setStudent] = useState<PickedStudent | null>(preset ?? null);
-  const [picked, setPicked] = useState<SubscriptionView | null>(subscription ?? null);
+  const { picked, requestId, setPicked } = usePickedPackage(subscription ?? null, kind);
   const [form, setForm] = useState<PaymentForm>({ amount: subscription ? defaultAmount(subscription, kind) : '', method: 'bank', day: paidAtDay(), note: '' });
   const [currency, setCurrency] = useState(subscription?.currency ?? '');
   const [file, setFile] = useState<File | null>(null);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const [amountError, setAmountError] = useState<string | null>(null);
-  const save = useRecordPayment(onSaved);
-  // Closed under way and opened again, it would book a second payment with a new id.
+  const save = useRecordPayment(onSaved, (sub, booked) => {
+    const paid = netPaid([{ kind: 'payment', amount: sub.paid }, booked]);
+    if (picked?.id === sub.id) setPicked({ ...sub, paid });
+  });
+  const earlier = save.data?.subscription_id === picked?.id ? save.data : null;
+  // Left under way, it could not say what the answer was: a refusal, or another amount booked.
   const close = save.isPending ? noop : onClose;
   const pick = (s: SubscriptionView | null) => {
     setPicked(s);
@@ -62,7 +71,7 @@ export function RecordPaymentDialog({ subscription, invoiceId, kind = 'payment',
     setProblem(bad && t.payments.error[bad]);
     const amountOk = parseAmount(form.amount) !== null;
     setAmountError(amountOk ? null : form.amount.trim() ? t.payments.mobile.amountInvalid : t.common.required);
-    if (!bad && amountOk && picked) save.mutate({ sub: picked, form, file, attachments, currency: currency || picked.currency, kind, ...(invoiceId ? { invoiceId } : {}) });
+    if (!bad && amountOk && picked) save.mutate({ sub: picked, clientRequestId: requestId, form, file, attachments, currency: currency || picked.currency, kind, ...(invoiceId ? { invoiceId } : {}) });
   };
   const refund = kind === 'refund';
   const title = refund ? t.finance.refundTitle : picked ? t.payments.mobile.recordFor.replace('{student}', studentLabel(picked.student)) : t.payments.record;
@@ -104,7 +113,7 @@ export function RecordPaymentDialog({ subscription, invoiceId, kind = 'payment',
         )}
         {invoiceId ? <p className="text-sm text-ink-2">{t.finance.invoiceAsReceipt}</p> : <ReceiptField file={file} onChange={setFile} error={problem} />}
         {form.method === 'bank' && <AttachmentsField files={attachments} onChange={setAttachments} maxBytes={maxBytes} />}
-        {save.data && <FormAlert>{t.payments.bookedEarlier.replace('{amount}', moneyText(save.data.amount, save.data.currency))}</FormAlert>}
+        {earlier && <FormAlert>{earlierText(earlier)}</FormAlert>}
         {save.isError && <FormAlert>{uploadOrApiError(save.error)}</FormAlert>}
       </form>
     </Dialog>

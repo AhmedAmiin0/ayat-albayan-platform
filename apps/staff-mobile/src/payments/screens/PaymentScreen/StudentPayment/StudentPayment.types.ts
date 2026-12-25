@@ -1,4 +1,5 @@
 import type { SubscriptionView } from '@ab/money';
+import type { ReadState } from '@/payments/lib/read-state.types';
 
 export interface StudentPaymentProps {
   studentId: string;
@@ -16,8 +17,7 @@ export interface StudentPaymentView {
   sub: SubscriptionView | null;
   packages: SubscriptionView[];
   hold: (subscriptionId: string) => void;
-  /** The last read got no answer from the network. */
-  offline: boolean;
+  read: ReadState;
   /** Why nothing could be read, when the reason is known. */
   reason: string | undefined;
   retry: () => void;

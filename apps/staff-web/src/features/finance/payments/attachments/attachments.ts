@@ -39,10 +39,9 @@ export type Uploader = (input: { subscriptionId: string; file: File }) => Promis
  */
 export function useUploadOnce(
   upload: Uploader,
-  requestId = '',
-): (subscriptionId: string, file: File) => Promise<string> {
+): (subscriptionId: string, file: File, requestId?: string) => Promise<string> {
   const done = useRef(new Map<File, { scope: string; path: string }>());
-  return async (subscriptionId, file) => {
+  return async (subscriptionId, file, requestId = '') => {
     const scope = `${requestId}/${subscriptionId}`;
     const hit = done.current.get(file);
     if (hit?.scope === scope) return hit.path;

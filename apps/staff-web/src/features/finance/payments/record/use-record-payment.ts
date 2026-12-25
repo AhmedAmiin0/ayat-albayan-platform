@@ -1,8 +1,7 @@
 import type { PaymentKind } from '@ab/catalog';
-import { bookedOtherwise, type BookedAmount, type SentAmount } from '@ab/client-core';
-import { parseAmount, paymentCreateSchema } from '@ab/money';
+import { bookedOtherwise, type SentAmount } from '@ab/client-core';
+import { parseAmount, paymentCreateSchema, type PaymentView } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import {
   MONEY_KEY,
   refreshMoneyWrite,
@@ -11,9 +10,11 @@ import {
 import { paidAtFor, recordPayment, uploadReceipt } from '@/features/finance/payments/api';
 import { useUploadOnce } from '@/features/finance/payments/attachments/attachments';
 import type { PaymentForm } from './PaymentFields';
+import { forgetRequestId } from './request-ids';
 
 export type SaveInput = {
   sub: SubscriptionView;
+  clientRequestId: string;
   form: PaymentForm;
   file: File | null;
   /** Sent only for a bank payment; the dialog clears them when the method changes. */
@@ -26,31 +27,36 @@ export type SaveInput = {
 };
 
 /** What an earlier try booked under this id, when its amount is not the one sent now. */
-const bookedBefore = (sent: SentAmount, booked: BookedAmount): SentAmount | null =>
-  bookedOtherwise(sent, booked) ? (booked.original ?? booked) : null;
+const bookedBefore = (sent: SentAmount, booked: PaymentView): PaymentView | null =>
+  bookedOtherwise(sent, booked) ? booked : null;
 
 /**
- * One clientRequestId and one upload per file until a payment is booked, so a lost reply never
- * books twice.
+ * One upload per file and clientRequestId, so a lost reply never books twice. `onEarlier` gets the
+ * payment that an earlier try booked with another amount.
  */
-export function useRecordPayment(onSaved: () => void) {
+export function useRecordPayment(
+  onSaved: () => void,
+  onEarlier: (sub: SubscriptionView, booked: PaymentView) => void,
+) {
   const queryClient = useQueryClient();
-  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
-  const uploadOnce = useUploadOnce(uploadReceipt, requestId);
+  const uploadOnce = useUploadOnce(uploadReceipt);
 
   async function attachmentPaths(sub: SubscriptionView, input: SaveInput): Promise<string[]> {
     if (input.form.method !== 'bank') return [];
     const paths: string[] = [];
-    for (const file of input.attachments ?? []) paths.push(await uploadOnce(sub.id, file));
+    for (const file of input.attachments ?? [])
+      paths.push(await uploadOnce(sub.id, file, input.clientRequestId));
     return paths;
   }
 
   return useMutation({
+    // Offline it fails at once and says so; paused, it would hold the dialog without a word.
+    networkMode: 'always',
     mutationFn: async (input: SaveInput) => {
-      const { sub, form, file, currency, kind, invoiceId } = input;
+      const { sub, form, file, currency, kind, invoiceId, clientRequestId } = input;
       const amount = parseAmount(form.amount);
       if (amount === null) throw new Error('amount');
-      const receiptPath = file ? await uploadOnce(sub.id, file) : null;
+      const receiptPath = file ? await uploadOnce(sub.id, file, clientRequestId) : null;
       const attachments = await attachmentPaths(sub, input);
       const booked = await recordPayment({
         subscriptionId: sub.id,
@@ -63,14 +69,16 @@ export function useRecordPayment(onSaved: () => void) {
         receiptPath,
         ...(attachments.length > 0 ? { attachments } : {}),
         note: form.note.trim() || null,
-        clientRequestId: requestId,
+        clientRequestId,
       });
       return bookedBefore({ amount, currency }, booked);
     },
-    onSuccess: async (earlier) => {
-      setRequestId(crypto.randomUUID());
-      await refreshMoneyWrite(queryClient);
-      if (!earlier) onSaved();
+    // Not awaited: the answer frees the dialog, however long the money is read again.
+    onSuccess: (earlier, { sub, clientRequestId }) => {
+      forgetRequestId(sub.id, clientRequestId);
+      void refreshMoneyWrite(queryClient);
+      if (earlier) onEarlier(sub, earlier);
+      else onSaved();
     },
     onError: () => void queryClient.invalidateQueries({ queryKey: MONEY_KEY }),
   });

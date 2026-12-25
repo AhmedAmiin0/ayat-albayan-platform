@@ -34,14 +34,16 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
   const view = balance.data;
   const current = view?.current ?? null;
   const owed = current && owesMore(current) ? current : null;
+  const isOld = balance.isError || balance.isPaused;
+  const whyOld = balance.isPaused ? t.mobileFinance.offline : t.common.error;
 
   return (
     <>
-      {balance.isError && <FormAlert className="mb-6">{t.common.error}</FormAlert>}
+      {isOld && <FormAlert className="mb-6">{whyOld}</FormAlert>}
       {/* Hidden, not taken away: no button may act on an old balance, but a dialog opened from one
           of them (drawn on the body) keeps its entry. */}
       <section
-        hidden={balance.isError}
+        hidden={isOld}
         aria-labelledby="balance-title"
         className="mb-6 grid gap-2 border-b border-rule pb-5"
       >
@@ -61,7 +63,13 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
           )}
           <div className="ms-auto flex gap-2">
             {owed && (
-              <Button type="button" variant="secondary" size="sm" onClick={() => setPaying(owed)}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={balance.isFetching}
+                onClick={() => setPaying(owed)}
+              >
                 {t.payments.record}
               </Button>
             )}

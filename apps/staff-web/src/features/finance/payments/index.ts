@@ -38,3 +38,4 @@ export { PaymentFields, type PaymentForm } from './record/PaymentFields';
 export { RecordPaymentDialog } from './record/RecordPaymentDialog';
 export { ShortfallNote } from './record/ShortfallNote';
 export { paidAtDay } from './record/pay-day';
+export { forgetRequestId, requestIdOf } from './record/request-ids';

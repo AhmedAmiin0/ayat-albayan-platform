@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { mockCall } from '@ab/testing/mock-call';
+import type { PaymentView } from '@ab/money';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 import { OLD_SUB_ID, payment, STUDENT, SUB_ID } from '@/payments/fixtures';
 import type { PaymentInput } from '@/payments/lib/optimistic';
@@ -82,6 +83,36 @@ test('each package has its own id: a lost answer keeps it while another package 
   const [lost, other, again] = bodies().map((b) => b.clientRequestId);
   expect(other).not.toBe(lost);
   expect(again).toBe(lost);
+});
+
+test('a late second answer for a booked id leaves the next payment its own id', async () => {
+  const wires: PromiseWithResolvers<PaymentView>[] = [];
+  mockApi.onWrite(() => {
+    const wire = Promise.withResolvers<PaymentView>();
+    wires.push(wire);
+    return wire.promise;
+  });
+  const form = await open();
+  const send = () => form.current.mutate({ ...input, amount: 60 });
+  const settle = async (n: number, how: 'reject' | 'resolve', value: unknown) =>
+    act(async () => wires[n]?.[how](value as PaymentView));
+  const earlier = payment({ amount: 40 });
+  await act(async () => {
+    send();
+    send();
+  });
+  await waitFor(() => expect(bodies()).toHaveLength(2));
+  await settle(1, 'resolve', earlier);
+  await act(async () => send());
+  await waitFor(() => expect(bodies()).toHaveLength(3));
+  await settle(2, 'reject', new TypeError('Network request failed'));
+  await settle(0, 'resolve', earlier);
+  await act(async () => send());
+  await waitFor(() => expect(bodies()).toHaveLength(4));
+  const [first, second, next, again] = bodies().map((b) => b.clientRequestId);
+  expect(second).toBe(first);
+  expect(next).not.toBe(first);
+  expect(again).toBe(next);
 });
 
 test('the payment after a booked one uploads its files anew: the first one holds the old paths', async () => {

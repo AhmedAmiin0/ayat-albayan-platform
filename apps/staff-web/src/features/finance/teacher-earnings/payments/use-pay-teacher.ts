@@ -2,6 +2,7 @@ import { uploadOnce } from '@ab/client-core';
 import type { TeacherPaymentCreate } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { forgetRequestId, requestIdOf } from '@/features/finance/payments';
 import {
   earningsKey,
   payTeacher,
@@ -16,11 +17,18 @@ export interface PayInput {
   earningIds: string[] | undefined;
 }
 
-/** One clientRequestId per dialog and one upload per file, so a lost reply never pays twice. */
-export function usePayTeacher(teacherId: string, onSaved: (replayed: boolean) => void) {
+interface PayTarget {
+  teacherId: string;
+  /** All that the teacher was owed when the dialog opened. */
+  outstanding: number;
+}
+
+/** One clientRequestId per balance and one upload per file, so a lost reply never pays twice. */
+export function usePayTeacher(target: PayTarget, onSaved: (replayed: boolean) => void) {
+  const { teacherId, outstanding } = target;
   const queryClient = useQueryClient();
   const scope: Scope = { kind: 'admin', teacherId };
-  const [requestId] = useState(() => crypto.randomUUID());
+  const [requestId] = useState(() => requestIdOf(teacherId, String(outstanding)));
   const [receiptOnce] = useState(() => uploadOnce<File>());
 
   const receiptPath = (file: File | null): Promise<string | null> =>
@@ -29,14 +37,18 @@ export function usePayTeacher(teacherId: string, onSaved: (replayed: boolean) =>
       : Promise.resolve(null);
 
   const save = useMutation({
+    // Offline it fails at once and says so; paused, it would hold the dialog without a word.
+    networkMode: 'always',
     mutationFn: async ({ body, file, earningIds }: PayInput) =>
       payTeacher(teacherId, {
         ...body,
         ...(earningIds ? { earningIds } : {}),
         receiptPath: await receiptPath(file),
       }),
-    onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: earningsKey(scope) });
+    // Not awaited: the answer frees the dialog, however long the money is read again.
+    onSuccess: (result) => {
+      forgetRequestId(teacherId, requestId);
+      void queryClient.invalidateQueries({ queryKey: earningsKey(scope) });
       onSaved(result.replayed);
     },
     onError: () => void queryClient.invalidateQueries({ queryKey: earningsKey(scope) }),
