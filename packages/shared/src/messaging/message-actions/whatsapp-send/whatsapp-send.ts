@@ -77,6 +77,9 @@ export const appSendUnconfirmed = (m: Pick<MessageView, 'status' | 'error_code'>
  */
 export const REOPEN_NOT_NEEDED = 'reopen_not_needed';
 
+/** messages.error_code of a job's row its owner ended before it went; error_text says why. */
+export const JOB_DROPPED = 'dropped';
+
 /** How long one tap keeps the platform from sending the row (app_send_until = now + this). */
 export const APP_SEND_MS = 10 * 60_000;
 /**

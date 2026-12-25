@@ -31,3 +31,9 @@ export function answeredLine(row: LineInbounds, since: number): WaLine | null {
   };
   return heard(fresh) ? lastLine(fresh) : null;
 }
+
+/** The thread_summaries column of each line's newest inbound: a window is per number. */
+export const LINE_INBOUND = {
+  chat: 'last_chat_inbound_at',
+  notifications: 'last_notifications_inbound_at',
+} as const satisfies Record<WaLine, keyof LineInbounds>;

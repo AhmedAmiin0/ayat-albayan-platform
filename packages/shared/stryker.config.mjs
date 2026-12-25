@@ -1,5 +1,5 @@
-// Mutation tests of the CRM decisions and the marketing stop rule (docs/77 §4, §5; rule 14): `pnpm --filter @ab/shared
-// mutation:crm`. Only these files are mutated; their own tests run.
+// Mutation tests of the CRM decisions and the marketing stop rule (docs/77 §4, §5; rule 14):
+// `pnpm --filter @ab/shared mutation:crm`. Only these files are mutated; their own tests run.
 const UNIT = 'src/messaging/chat/crm';
 
 export default {

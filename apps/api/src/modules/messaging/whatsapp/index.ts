@@ -91,7 +91,7 @@ export type { ApprovalRow, ApprovalWrite, NumberRef } from './templates/catalog/
 export { WhatsappModule } from './whatsapp.module';
 export { ReopenRequest } from './sender/window/reopen-request';
 export { holdable } from './sender/window/window-rules';
-export { onLastLine, type LineInbounds } from './sender/window/reopen-line';
+export { LINE_INBOUND, onLastLine, type LineInbounds } from './sender/window/reopen-line';
 export { capsOf, onGraph, windowless } from './drivers/driver-caps';
 export { stampDelivered } from './messages/delivered';
 export { ReopenCancel, ReopenPick, type ReopenStamp } from './sender/window/manual-send';

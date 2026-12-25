@@ -11,12 +11,24 @@ import type { SenderRepo } from '@/modules/messaging/whatsapp/sender/sender.repo
 export const NOW = new Date('2026-12-25T08:00:00Z');
 export const LATER = new Date('2026-12-25T09:00:00Z');
 
-export function world(opts: { allowed?: boolean } = {}) {
+interface WorldOpts {
+  allowed?: boolean;
+  /** false: the stop list is not wired. */
+  stops?: boolean;
+  /** When the person last wrote to the row's line; null = never. */
+  lastInbound?: Date | null;
+}
+
+export function world(opts: WorldOpts = {}) {
   const queries = {
     staffAtSend: vi.fn(async () => undefined),
     expire: vi.fn(async () => undefined),
   };
-  const repo = { reschedule: vi.fn(async () => undefined) };
+  const inbound = opts.lastInbound === undefined ? NOW : opts.lastInbound;
+  const repo = {
+    reschedule: vi.fn(async () => undefined),
+    lastInboundAt: vi.fn(async () => inbound?.toISOString() ?? null),
+  };
   const open =
     (opts.allowed ?? true)
       ? []
@@ -27,7 +39,7 @@ export function world(opts: { allowed?: boolean } = {}) {
     queries as unknown as SenderRepo,
     owners,
     repo as unknown as AtSendRepo,
-    marketing as unknown as MarketingStops,
+    opts.stops === false ? undefined : (marketing as unknown as MarketingStops),
   );
   return { atSend, queries, repo, marketing, owners };
 }

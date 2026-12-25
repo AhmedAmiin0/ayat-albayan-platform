@@ -124,6 +124,8 @@ describe('token / permission errors and the admin retry button', () => {
     ['131047', false],
     ['expired', false],
     ['stale', false],
+    // Dropped by the job that wrote it (a stop, a closed window): a retry would go round it.
+    ['dropped', false],
     ['handed_off', false],
     // The account is blocked until an admin fixes billing in Meta: a retry only fails again.
     ['131042', false],
