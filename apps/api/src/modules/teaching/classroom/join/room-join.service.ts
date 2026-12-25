@@ -5,6 +5,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { TestFlagReader } from '@/common/auth/test-flag';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import type { AuthUser } from '@/common/auth/verify-token';
+import type { EngineAware } from '@/modules/teaching/classroom/engines/client-engines.types';
 import type { JoinLesson } from '@/modules/teaching/classroom/classroom.repo';
 import { assertNotEnded, assertTeacherWindow, rejoinLife, windowCheckFor } from './join-gate';
 import { LessonRoleService } from './lesson-role.service';
@@ -23,7 +24,7 @@ import { RoomAdmission } from './room-admission';
  * was inside may join again while a student still is (assertTeacherWindow), with a token that
  * connects only until the classroom window closes (rejoinLife).
  */
-interface JoinInput {
+interface JoinInput extends EngineAware {
   user: AuthUser;
   lessonId: string;
 }
@@ -58,7 +59,8 @@ export class RoomJoinService {
     this.admission.livekit();
     const name = await this.roles.nameOf(input.user, { role, lesson });
     const principal = { userId: input.user.id };
-    const admit = { lessonId: lesson.id, role, name, principal, ...life };
+    const { engines } = input;
+    const admit = { lessonId: lesson.id, role, name, principal, engines, ...life };
     const admitted = await this.admission.admit(admit, now);
     return { ...admitted, ...(await this.endClock(ctx, now)) };
   }

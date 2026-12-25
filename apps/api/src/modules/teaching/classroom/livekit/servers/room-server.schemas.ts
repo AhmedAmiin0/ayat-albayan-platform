@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-export const roomServerSchema = z.enum(['cloud', 'local']);
+export const roomServerSchema = z.enum(['cloud', 'local', 'agora']);
+
+/** The two LiveKit servers: a room that left Agora is on one of them. */
+export const livekitServerSchema = roomServerSchema.exclude(['agora']);
 
 /** The one row of room_server_state (migration 20261229000700). */
 export const roomServerStateSchema = z.object({

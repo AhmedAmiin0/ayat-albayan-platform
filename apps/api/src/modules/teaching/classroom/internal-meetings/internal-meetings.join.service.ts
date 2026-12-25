@@ -4,7 +4,6 @@ import {
   meetingState,
   meetingWindow,
   publicMeetingViewSchema,
-  type JoinRole,
   type PublicMeetingView,
   type RoomJoinResult,
 } from '@ab/schedule';
@@ -14,18 +13,13 @@ import { notFound } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
 import { parseOrThrow } from '@/common/http/http';
 import { assertWindowOpen } from '@/modules/teaching/classroom/join/join-gate';
+import type { Entering, InviteeJoin, LinkJoin, StaffJoin } from './internal-meetings.join.types';
 import { InternalMeetingsRepo, type MeetingRow } from './internal-meetings.repo';
 import { hashMeetingToken, looksLikeMeetingToken, meetingRoleOf } from './internal-meetings.token';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
-import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
+import { newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { meetingTarget } from '@/modules/teaching/classroom/recordings/recording-target';
 import { RoomAdmission, ttlOf } from '@/modules/teaching/classroom/join/room-admission';
-
-interface InviteeJoin {
-  meetingId: string;
-  name: string;
-  key: string;
-}
 
 /** 410 meeting_ended: the meeting was ended or the row was revoked. */
 export const meetingEnded = (): HttpException =>
@@ -41,7 +35,7 @@ export class InternalMeetingJoinService {
   ) {}
 
   /** 503 classroom_not_configured, 404 meeting_not_found, 410 meeting_ended, 403 no staff role. */
-  async staff(input: { user: AuthUser; id: string }, now = new Date()): Promise<RoomJoinResult> {
+  async staff(input: StaffJoin, now = new Date()): Promise<RoomJoinResult> {
     this.admission.livekit();
     const meeting = await this.queries.byId(input.id);
     if (!meeting) throw notFound('meeting_not_found');
@@ -49,7 +43,7 @@ export class InternalMeetingJoinService {
     if (!role) throw new ForbiddenException();
     await this.assertOpen(meeting, now);
     const name = ((await this.queries.profileName(input.user.id)) ?? role).slice(0, 30);
-    return this.mint({ meeting, role, name }, now);
+    return this.mint({ meeting, role, name, engines: input.engines }, now);
   }
 
   /**
@@ -75,16 +69,13 @@ export class InternalMeetingJoinService {
   }
 
   /** 429, 503 classroom_not_configured, 400 name, 404 link_invalid, 410 meeting_ended. */
-  async guest(
-    input: { token: string; ip: string; body: unknown },
-    now = new Date(),
-  ): Promise<RoomJoinResult> {
+  async guest(input: LinkJoin, now = new Date()): Promise<RoomJoinResult> {
     this.limit.assert({ ip: input.ip, token: input.token }, now.getTime());
     this.admission.livekit();
     const { name } = parseOrThrow(guestJoinSchema, input.body);
     const meeting = await this.byToken(input.token);
     await this.assertOpen(meeting, now);
-    return this.mint({ meeting, role: 'guest', name }, now);
+    return this.mint({ meeting, role: 'guest', name, engines: input.engines }, now);
   }
 
   /**
@@ -99,7 +90,8 @@ export class InternalMeetingJoinService {
     const meeting = await this.queries.byId(input.meetingId);
     if (!meeting) throw notFound('meeting_not_found');
     await this.assertOpen(meeting, now);
-    return this.mint({ meeting, role: 'guest', name: input.name.slice(0, 30) }, now);
+    const name = input.name.slice(0, 30);
+    return this.mint({ meeting, role: 'guest', name, engines: input.engines }, now);
   }
 
   /**
@@ -124,18 +116,12 @@ export class InternalMeetingJoinService {
     return meeting;
   }
 
-  private async mint(
-    input: { meeting: MeetingRow; role: JoinRole; name: string },
-    now: Date,
-  ): Promise<RoomJoinResult> {
-    const room = meetingRoomName(input.meeting.id);
-    const config = await this.admission.serverFor(room, now);
-    const identity = newIdentity(input.role);
-    const { role, name } = input;
-    const ttlSeconds = ttlOf({ role });
-    const token = mintToken(config, { room, role, name, identity, ttlSeconds }, now);
-    this.admission.record(meetingTarget(input.meeting.id), now);
-    const recording = this.admission.recordingState;
-    return { url: config.url, token, room, role: input.role, recording };
+  private async mint(input: Entering, now: Date): Promise<RoomJoinResult> {
+    const { meeting, role, name, engines = [] } = input;
+    const room = meetingRoomName(meeting.id);
+    const person = { room, role, name, identity: newIdentity(role), ttlSeconds: ttlOf({ role }) };
+    const seat = await this.admission.seat({ ...person, engines }, now);
+    const recording = this.admission.recordingOf(seat, meetingTarget(meeting.id), now);
+    return { ...seat, room, role, recording };
   }
 }

@@ -1,14 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { egressOutcome } from './livekit-webhook';
 import { participantEventOf, type ParticipantEvent } from './livekit-webhook.room';
-import { WebhookIntake, type RoomServer, type WebhookPost } from './servers';
+import { type LivekitServer, WebhookIntake, type WebhookPost } from './servers';
 import { RoomPresenceService } from '@/modules/teaching/classroom/live/room-presence.service';
 import { RecordingLifecycle } from '@/modules/teaching/classroom/recordings/recording.lifecycle';
 import { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
 
 interface Moved {
   moved: ParticipantEvent;
-  server: RoomServer;
+  server: LivekitServer;
 }
 
 /** 401 unless one of our servers signed it; other events are acknowledged: LiveKit won't retry. */

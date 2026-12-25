@@ -10,7 +10,7 @@ import { verifyWebhook } from '@/modules/teaching/classroom/livekit/livekit-webh
 import type { ParticipantEvent } from '@/modules/teaching/classroom/livekit/livekit-webhook.room';
 import { CloudMeter } from './cloud-meter';
 import { RoomServerPins } from './room-server-pins';
-import type { RoomServer, WebhookPost } from './room-servers.types';
+import type { LivekitServer, WebhookPost } from './room-servers.types';
 import { ServerPeople } from './server-people';
 
 /** Which server posted a webhook: each signs with its own secret; anyone else gets a 401. */
@@ -25,7 +25,7 @@ export class WebhookIntake {
     @Inject(ServerPeople) private readonly people: Pick<ServerPeople, 'dropRoom'>,
   ) {}
 
-  signedBy(post: WebhookPost, now: Date): RoomServer {
+  signedBy(post: WebhookPost, now: Date): LivekitServer {
     const signs = (config: ClassroomConfig): boolean =>
       config !== null && verifyWebhook({ ...post, config, now });
     if (signs(this.pins.cloud)) return 'cloud';
@@ -39,16 +39,15 @@ export class WebhookIntake {
    * there came with a token minted before the room moved: that room is closed, and its people
    * rejoin the others. Joins and leaves still pass: identities are new at each join.
    */
-  async accept(moved: ParticipantEvent, server: RoomServer, now: Date): Promise<boolean> {
+  async accept(moved: ParticipantEvent, server: LivekitServer, now: Date): Promise<boolean> {
     if (server === 'cloud') await this.meter.record(moved, now);
     const current = await this.isCurrent(moved.room, server);
     if (!current && moved.kind === 'joined') this.close(moved.room, server);
     return current || moved.kind !== 'finished';
   }
 
-  /** Without Cloud keys every room is ours; a failed read never fails the webhook. */
-  private async isCurrent(room: string, server: RoomServer): Promise<boolean> {
-    if (!this.pins.cloud) return true;
+  /** A failed read never fails the webhook. */
+  private isCurrent(room: string, server: LivekitServer): Promise<boolean> {
     return this.pins.currentOf(room).then(
       (current) => current === server,
       (e: unknown) => {
@@ -58,7 +57,7 @@ export class WebhookIntake {
     );
   }
 
-  private close(room: string, server: RoomServer): void {
+  private close(room: string, server: LivekitServer): void {
     const configs = { cloud: this.pins.cloud, local: classroomConfigOf(this.local) };
     const config = configs[server];
     if (config) this.people.dropRoom(config, room);

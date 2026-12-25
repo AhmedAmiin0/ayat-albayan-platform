@@ -1,6 +1,12 @@
 import { z } from 'zod';
-import { probeSchema, roomServerSchema } from './room-server.schemas';
-import type { RoomServer, RoomServerState, ServerChoice } from './room-servers.types';
+import type { AgoraMonth } from '@/modules/teaching/classroom/agora';
+import { livekitServerSchema, probeSchema } from './room-server.schemas';
+import type {
+  AgoraChoice,
+  LivekitServer,
+  RoomServerState,
+  ServerChoice,
+} from './room-servers.types';
 
 const HOUR_MIN = 60;
 /** Long enough for someone who just got a token to connect. */
@@ -13,21 +19,21 @@ const SETTLE_MS = 2 * 60_000;
 const withinLimit = ({ limitHours, state }: ServerChoice): boolean =>
   !state.unheard && state.used_minutes < limitHours * HOUR_MIN;
 
-const byHours = (choice: ServerChoice): RoomServer => (withinLimit(choice) ? 'cloud' : 'local');
+const byHours = (choice: ServerChoice): LivekitServer => (withinLimit(choice) ? 'cloud' : 'local');
 
 /** agora: a room Agora may not take goes where auto would put it (docs/81 §1). */
-const BY_MODE: Record<ServerChoice['mode'], (choice: ServerChoice) => RoomServer> = {
+const BY_MODE: Record<ServerChoice['mode'], (choice: ServerChoice) => LivekitServer> = {
   auto: byHours,
   agora: byHours,
   cloud: () => 'cloud',
   local: () => 'local',
 };
 
-/** The server a room opened now goes to (docs/80 §2). */
-export const wantedServer = (choice: ServerChoice): RoomServer => BY_MODE[choice.mode](choice);
+/** The LiveKit server a room opened now goes to (docs/80 §2). */
+export const wantedServer = (choice: ServerChoice): LivekitServer => BY_MODE[choice.mode](choice);
 
 /** A room on LiveKit Cloud that should now be local, and whose first joiner had time to connect. */
-export const mayLeaveCloud = (state: RoomServerState, want: RoomServer, now: Date): boolean =>
+export const mayLeaveCloud = (state: RoomServerState, want: LivekitServer, now: Date): boolean =>
   want === 'local' &&
   state.pinned_at !== null &&
   now.getTime() - Date.parse(state.pinned_at) > SETTLE_MS;
@@ -40,7 +46,7 @@ export const unheardSendsLocal = (choice: ServerChoice): boolean =>
  * A new room's server from LiveKit Cloud's answer: an answer to a call signed with its key means
  * it takes the key; a refusal or no answer means a token for it might not connect.
  */
-export const CLOUD_OPENS = z.record(probeSchema, roomServerSchema).readonly().decode({
+export const CLOUD_OPENS = z.record(probeSchema, livekitServerSchema).readonly().decode({
   someone: 'cloud',
   nobody: 'cloud',
   absent: 'cloud',
@@ -49,10 +55,47 @@ export const CLOUD_OPENS = z.record(probeSchema, roomServerSchema).readonly().de
 });
 
 /** A Cloud room after the limit: only someone inside keeps it there; unknown moves it too. */
-export const CLOUD_KEEPS = z.record(probeSchema, roomServerSchema).readonly().decode({
+export const CLOUD_KEEPS = z.record(probeSchema, livekitServerSchema).readonly().decode({
   someone: 'cloud',
   nobody: 'local',
   absent: 'local',
   refused: 'local',
   unknown: 'local',
+});
+
+type Rule<T> = (from: T) => boolean;
+type AgoraClient = Pick<AgoraChoice, 'configured' | 'engines'>;
+
+const canRunAgora: Rule<AgoraClient> = ({ engines }) => engines.includes('agora');
+const hasAgoraKeys: Rule<AgoraClient> = ({ configured }) => configured;
+const agoraChosen: Rule<AgoraChoice> = ({ mode }) => mode === 'agora';
+
+/** Whether a new room is a question for Agora at all: nothing is asked or read before it is. */
+export const asksForAgora: Rule<AgoraChoice> = (choice) =>
+  [agoraChosen, hasAgoraKeys, canRunAgora].every((holds) => holds(choice));
+
+/** Hours nobody counts must not go there: past its free plan Agora suspends the service. */
+export const agoraHasHours = (month: AgoraMonth, limitHours: number): boolean =>
+  !month.unheard && month.used_minutes < limitHours * HOUR_MIN;
+
+/** A room already on Agora stays whatever the setting and the hours say: people are in it. */
+export const mayStayOnAgora: Rule<AgoraClient> = (client) =>
+  [hasAgoraKeys, canRunAgora].every((holds) => holds(client));
+
+/** As CLOUD_OPENS: a token is minted offline, so Agora must first take our key. */
+export const AGORA_OPENS = z.record(probeSchema, z.boolean()).readonly().decode({
+  someone: true,
+  nobody: true,
+  absent: true,
+  refused: false,
+  unknown: false,
+});
+
+/** A refusal is the plan or the keys: nobody can join there. No answer proves nothing. */
+export const AGORA_KEEPS = z.record(probeSchema, z.boolean()).readonly().decode({
+  someone: true,
+  nobody: true,
+  absent: true,
+  refused: false,
+  unknown: true,
 });

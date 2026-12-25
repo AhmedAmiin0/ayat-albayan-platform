@@ -19,6 +19,8 @@ import { meetingQueries } from './internal-meetings/internal-meetings.fakes';
 import { meetingInviteMocks, overrideMeetingInvites, resetMeetingInvites } from './meetings/invites/meeting-invites.fakes';
 import { InternalMeetingsRepo } from './internal-meetings/internal-meetings.repo';
 import { LIVEKIT_HTTP } from './livekit/livekit-api';
+import { RoomServerRepo } from './livekit/servers';
+import { repoFake } from './livekit/servers/tests/room-servers.fakes';
 import { registerLivekitWebhookParser } from './livekit/livekit-webhook.controller';
 import { http, moderation, recordingQueries, roomPersons, S3 } from './moderation/moderation.fakes';
 import { ModerationRepo } from './moderation/moderation.repo';
@@ -62,6 +64,7 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     moderation: moderation(),
     persons: roomPersons(),
     recordings: recordingQueries(),
+    roomServers: repoFake(),
     http: http(),
     storage: {
       signedDownloads: vi.fn(),
@@ -88,6 +91,7 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     .overrideProvider(ModerationRepo).useValue(m.moderation)
     .overrideProvider(RoomPersonRepo).useValue(m.persons)
     .overrideProvider(RecordingRepo).useValue(m.recordings)
+    .overrideProvider(RoomServerRepo).useValue(m.roomServers)
     .overrideProvider(LIVEKIT_HTTP).useValue((...a: Parameters<typeof m.http>) => m.http(...a))
     .overrideProvider(RECORDING_CONFIG).useValue(S3)
     .overrideProvider(StorageService).useValue(m.storage)
@@ -114,6 +118,7 @@ export async function classroomApp(config: typeof CONFIG | null = CONFIG) {
     Object.assign(m.moderation, moderation());
     Object.assign(m.persons, roomPersons());
     Object.assign(m.recordings, recordingQueries());
+    Object.assign(m.roomServers, repoFake());
     Object.assign(m.studentLinks, studentLinkQueries());
     Object.assign(m.meetings, meetingQueries());
     resetMeetingInvites(m.invites);

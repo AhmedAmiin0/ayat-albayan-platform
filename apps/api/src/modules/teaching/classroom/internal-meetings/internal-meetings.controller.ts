@@ -1,9 +1,11 @@
-import { meetingRoomRoutes as routes, type RoomJoinResult } from '@ab/schedule';
+import { type ClientEngine, meetingRoomRoutes as routes, type RoomJoinResult } from '@ab/schedule';
 import { Body, Controller, HttpCode, Injectable, Ip, Param } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { ClientEngines, PublicCaller } from '@/modules/teaching/classroom/engines/client-engines';
+import type { JoinCaller } from '@/modules/teaching/classroom/engines/client-engines.types';
 import { mintedIdentity } from '@/modules/teaching/classroom/moderation/participant-param';
 import { InternalMeetingJoinService } from './internal-meetings.join.service';
 import { InternalMeetingKickService } from './internal-meetings.kick.service';
@@ -69,8 +71,12 @@ export class InternalMeetingsController {
   /** 503 classroom_not_configured, 404 meeting_not_found, 410 meeting_ended | join_closed, 403. */
   @Route(routes.join)
   @HttpCode(200)
-  join(@RouteInput() { params }: In<'join'>, @CurrentUser() user: AuthUser) {
-    return this.joins.staff({ user, id: params.id });
+  join(
+    @RouteInput() { params }: In<'join'>,
+    @CurrentUser() user: AuthUser,
+    @ClientEngines() engines: ClientEngine[],
+  ) {
+    return this.joins.staff({ user, id: params.id, engines });
   }
 
   /** 204; 400 bad id, then 404 participant_not_found, 403 cannot_remove, 503, 502. */
@@ -103,8 +109,8 @@ export class InternalMeetingsPublicController {
   join(
     @Param('token') token: string,
     @Body() body: unknown,
-    @Ip() ip: string,
+    @PublicCaller() caller: JoinCaller,
   ): Promise<RoomJoinResult> {
-    return this.joins.guest({ token, ip, body });
+    return this.joins.guest({ token, body, ...caller });
   }
 }

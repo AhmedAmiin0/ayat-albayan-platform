@@ -1,6 +1,8 @@
+import { ROOM_ENGINES_HEADER } from '@ab/schedule';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { decode } from '@/modules/teaching/classroom/classroom.fakes';
 import { meetingRow } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
+import { InternalMeetingJoinService } from '@/modules/teaching/classroom';
 import { MEETING_ID, portalMeetingsApp, S1 } from './portal-meetings.fakes';
 
 type App = Awaited<ReturnType<typeof portalMeetingsApp>>;
@@ -25,6 +27,15 @@ describe('POST /portal/students/:id/meetings/:meetingId/join', () => {
     expect(decode(res.json().token).name).toBe('سلمى');
     expect(res.body).not.toMatch(PHONE);
     expect(t.invites.invited).toHaveBeenCalledWith({ studentId: S1, meetingId: MEETING_ID });
+  });
+
+  it('passes what the family’s page can run (docs/81 §2)', async () => {
+    const invitee = vi.spyOn(t.app.get(InternalMeetingJoinService), 'invitee');
+    const authorization = 'Bearer guardianA';
+    const headers = { authorization, [ROOM_ENGINES_HEADER]: 'agora' };
+    await t.app.inject({ method: 'POST', url: JOIN, headers });
+    await t.call(JOIN, 'guardianA');
+    expect(invitee.mock.calls.map(([call]) => call.engines)).toEqual([['agora'], []]);
   });
 
   it('the student’s own login joins the same way', async () => {

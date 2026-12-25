@@ -1,8 +1,9 @@
 import type { TestFlags } from '@ab/shared';
+import type { EngineAware } from '@/modules/teaching/classroom/engines/client-engines.types';
 import type { FamilyJoinRole } from './student-link.types';
 
 /** One lesson of the login's own student, as the family portal asks for it (docs/31). */
-export interface PortalLessonInput {
+export interface PortalLessonInput extends EngineAware {
   lessonId: string;
   studentId: string;
   profileId: string;

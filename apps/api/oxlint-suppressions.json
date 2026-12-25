@@ -7125,7 +7125,7 @@
   },
   "src/modules/teaching/classroom/join/guest-join.service.ts": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/modules/teaching/classroom/join/join-limit.ts": {

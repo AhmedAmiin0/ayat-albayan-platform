@@ -9,7 +9,11 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
-import { StudentLinkService, type FamilyJoinRole } from '@/modules/teaching/classroom';
+import {
+  type EngineAware,
+  type FamilyJoinRole,
+  StudentLinkService,
+} from '@/modules/teaching/classroom';
 import { withRoom } from '@/modules/teaching/lessons';
 import { PortalScopes } from '@/modules/people/portal/scope/portal-scope';
 import { PortalLessonExtras } from './portal-lesson-extras';
@@ -30,6 +34,8 @@ interface LessonCall {
 interface RoomCall extends LessonCall {
   lessonId: string;
 }
+
+type JoinCall = RoomCall & EngineAware;
 
 /** What StudentLinkService takes for one lesson of the login's own student. */
 interface PortalRoomInput {
@@ -80,8 +86,8 @@ export class PortalLessonsService {
     return asResponse(portalLessonsSchema, { lessons: rows.map(lesson), ...extras });
   }
 
-  async join(call: RoomCall, now = new Date()): Promise<RoomJoinResult> {
-    return this.rooms.portalJoin(await this.classroomLesson(call), now);
+  async join({ engines, ...call }: JoinCall, now = new Date()): Promise<RoomJoinResult> {
+    return this.rooms.portalJoin({ ...(await this.classroomLesson(call)), engines }, now);
   }
 
   /** docs/50 §2, §7: a signed link with no second sign-in until the room closes. */

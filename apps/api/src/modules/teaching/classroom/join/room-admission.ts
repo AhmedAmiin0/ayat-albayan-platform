@@ -2,14 +2,15 @@ import { heldOnMeet, isFamilySide, lessonRoomName, type JoinRole, type RoomJoinR
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
-import { JoinServer } from '@/modules/teaching/classroom/livekit/servers';
-import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
+import type { EngineAware } from '@/modules/teaching/classroom/engines/client-engines.types';
+import { JoinServer, type RoomSeat, type SeatAsk } from '@/modules/teaching/classroom/livekit/servers';
+import { newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { ModerationRepo, principalColumns, type Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
 import { lessonTarget } from '@/modules/teaching/classroom/recordings/recording-target';
 import type { RoomLesson } from '@/modules/teaching/classroom/live/max-duration/kept-rooms.types';
 
-interface Admission {
+interface Admission extends EngineAware {
   lessonId: string;
   role: JoinRole;
   name: string;
@@ -55,9 +56,9 @@ export class RoomAdmission {
     return this.server.local();
   }
 
-  /** The server this room is on, picked at its first join (docs/80). */
-  serverFor(room: string, now: Date): Promise<LivekitEnv> {
-    return this.server.of(room, now);
+  /** On the server this room is on, picked at its first join (docs/80, docs/81). */
+  seat(ask: SeatAsk, now: Date): Promise<RoomSeat> {
+    return this.server.seat(ask, now);
   }
 
   async admit(input: Admission, now: Date): Promise<RoomJoinResult> {
@@ -69,23 +70,22 @@ export class RoomAdmission {
     ]);
     if (blocked) throw removedFromRoom();
     const room = lessonRoomName(input.lessonId);
-    const config = await this.serverFor(room, now);
-    const identity = newIdentity(input.role);
-    const token = mintToken(config, { room, role: input.role, name: input.name, identity, ttlSeconds: ttlOf(input) }, now);
+    const { role, name, engines = [] } = input;
+    const identity = newIdentity(role);
+    const seat = await this.seat({ room, role, name, identity, ttlSeconds: ttlOf(input), engines }, now);
     await this.moderation.addParticipant({
       lesson_id: input.lessonId,
       identity,
-      role: input.role,
-      name: input.name,
+      role,
+      name,
       joined_at: now.toISOString(),
       ...principalColumns(input.principal),
     });
-    this.record(lessonTarget(input.lessonId), now);
     // chat: false in a trial lesson; the clients hide and drop the text chat (tools/livekit/README.md).
     // meet ignores a student's own link override: a staff join belongs to no single student.
     const meet = heldOnMeet(flags.mode, flags.link, settings.meeting_link_auto);
-    const recording = this.recordingState;
-    return { url: config.url, token, room, role: input.role, recording, chat: !flags.trial, meet };
+    const recording = this.recordingOf(seat, lessonTarget(input.lessonId), now);
+    return { ...seat, room, role, recording, chat: !flags.trial, meet };
   }
 
   /** The lesson with who is inside its room now: a join after the end may come back (join-gate). */
@@ -93,16 +93,15 @@ export class RoomAdmission {
     return this.moderation.roomLessons(ids);
   }
 
-  /** 'off' when RECORDING_S3_* or LiveKit are missing: the room warns the admin. */
-  get recordingState(): 'on' | 'off' {
-    return this.recorder.configured ? 'on' : 'off';
-  }
-
   /**
    * Any join (staff or guest, lesson or meeting) makes sure the room is being recorded; idempotent
-   * (one running row per room). Fire and forget: the join never waits for (or fails on) it.
+   * (one running row per room). Fire and forget: the join never waits for (or fails on) it. 'off'
+   * when RECORDING_S3_* or LiveKit are missing (the room warns the admin), and always on Agora,
+   * where nothing is recorded (docs/81 §1).
    */
-  record(target: RoomTarget, now: Date): void {
+  recordingOf(seat: RoomSeat, target: RoomTarget, now: Date): 'on' | 'off' {
+    if (seat.agora) return 'off';
     this.recorder.startFor(target, now).catch((e: unknown) => this.log.warn(`recording: ${String(e)}`));
+    return this.recorder.configured ? 'on' : 'off';
   }
 }

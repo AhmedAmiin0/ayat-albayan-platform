@@ -28,6 +28,21 @@ describe('RoomServerRepo', () => {
     expect(calls.find((c) => c.method === 'eq')?.args).toEqual(['room', ROOM]);
   });
 
+  it('leaveAgora moves a room only off Agora, and answers what is stored', async () => {
+    const { db, calls } = fakeDb({ room_servers: [{}, { data: { server: 'cloud' } }] });
+    expect(await new RoomServerRepo(db).leaveAgora(ROOM, 'cloud')).toBe('cloud');
+    expect(calls.slice(0, 3).map((c) => [c.method, ...c.args])).toEqual([
+      ['update', { server: 'cloud' }],
+      ['eq', 'room', ROOM],
+      ['eq', 'server', 'agora'],
+    ]);
+  });
+
+  it('leaveAgora answers the server of the join that moved it first', async () => {
+    const { db } = fakeDb({ room_servers: [{}, { data: { server: 'local' } }] });
+    expect(await new RoomServerRepo(db).leaveAgora(ROOM, 'cloud')).toBe('local');
+  });
+
   it('opened writes a stay once: LiveKit may send the same join again', async () => {
     const { db, argsOf } = fakeDb({ [SESSIONS]: [{}] });
     await new RoomServerRepo(db).opened({ sid: 'PA_1', room: ROOM, joinedAt: AT });

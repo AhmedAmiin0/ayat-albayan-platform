@@ -48,12 +48,25 @@ describe('WebhookIntake.accept: events from the server a room is not on', () => 
     expect(t.people.dropRoom).not.toHaveBeenCalled();
   });
 
-  it('without Cloud keys nothing is read or closed', async () => {
-    const t = intakeOf({ cloud: null });
-    expect(await t.intake.accept(eventOf('joined'), 'local', NOW)).toBe(true);
-    expect(t.repo.serverOf).not.toHaveBeenCalled();
-    expect(t.people.dropRoom).not.toHaveBeenCalled();
-  });
+  it.each([null, 'local', 'cloud'] as const)(
+    'without Cloud keys nothing is closed: a room stored on %s is ours',
+    async (current) => {
+      const t = intakeOf({ cloud: null, current });
+      expect(await t.intake.accept(eventOf('joined'), 'local', NOW)).toBe(true);
+      expect(await t.intake.accept(eventOf('finished'), 'local', NOW)).toBe(true);
+      expect(t.people.dropRoom).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([CLOUD, null])(
+    'a join on LiveKit for a room on Agora closes the LiveKit room',
+    async (cloud) => {
+      const t = intakeOf({ cloud, current: 'agora' });
+      expect(await t.intake.accept(eventOf('joined'), 'local', NOW)).toBe(true);
+      expect(t.people.dropRoom).toHaveBeenCalledWith(CONFIG, ROOM);
+      expect(await t.intake.accept(eventOf('finished'), 'local', NOW)).toBe(false);
+    },
+  );
 
   it('a failed read passes the event on and never throws', async () => {
     const t = intakeOf({ current: 'local' });

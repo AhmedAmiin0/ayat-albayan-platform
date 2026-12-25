@@ -4,6 +4,8 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { PublicCaller } from '@/modules/teaching/classroom/engines/client-engines';
+import type { JoinCaller } from '@/modules/teaching/classroom/engines/client-engines.types';
 import { StudentLinkAdminService } from './student-link.admin.service';
 import { StudentLinkService } from './student-link.service';
 
@@ -26,9 +28,9 @@ export class StudentLinkPublicController {
   join(
     @Param('token') token: string,
     @Body() body: unknown,
-    @Ip() ip: string,
+    @PublicCaller() caller: JoinCaller,
   ): Promise<RoomJoinResult> {
-    return this.links.join({ token, ip, body });
+    return this.links.join({ token, body, ...caller });
   }
 }
 

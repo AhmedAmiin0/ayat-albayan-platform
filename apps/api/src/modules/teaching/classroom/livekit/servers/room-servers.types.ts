@@ -1,10 +1,20 @@
 import type { z } from 'zod';
+import type { ClientEngine, RoomJoinResult } from '@ab/schedule';
 import type { AcademySettings } from '@ab/settings';
+import type { LivekitEnv } from '@/config/env/env';
+import type { SeatRequest } from '@/modules/teaching/classroom/agora';
 import type { ServerGrant } from '@/modules/teaching/classroom/livekit/livekit-token';
-import type { probeSchema, roomServerSchema, roomServerStateSchema } from './room-server.schemas';
+import type {
+  livekitServerSchema,
+  probeSchema,
+  roomServerSchema,
+  roomServerStateSchema,
+} from './room-server.schemas';
 
-/** cloud: the LiveKit Cloud project; local: the academy's own server. */
+/** cloud: the LiveKit Cloud project; local: the academy's own LiveKit server; agora: docs/81. */
 export type RoomServer = z.infer<typeof roomServerSchema>;
+
+export type LivekitServer = z.infer<typeof livekitServerSchema>;
 
 export type RoomServerState = z.infer<typeof roomServerStateSchema>;
 
@@ -16,6 +26,31 @@ export interface ServerChoice {
   limitHours: AcademySettings['classroom_cloud_hours'];
   state: Pick<RoomServerState, 'used_minutes' | 'unheard'>;
 }
+
+/** What decides whether a new room is a question for Agora (docs/81 §1). */
+export interface AgoraChoice {
+  mode: AcademySettings['classroom_server'];
+  /** The AGORA_* keys are saved. */
+  configured: boolean;
+  /** What the joining client can run (x-ab-engines). */
+  engines: readonly ClientEngine[];
+}
+
+/** One join, as the server picker needs it; `local` is the academy's own LiveKit server. */
+export interface RoomAsk {
+  room: string;
+  local: LivekitEnv;
+  engines: readonly ClientEngine[];
+}
+
+/** Where a join lands: the LiveKit server to mint its token for, or Agora. */
+export type RoomPlace = { on: 'livekit'; livekit: LivekitEnv } | { on: 'agora' };
+
+/** One person let into a room; `engines` is what their client can run besides LiveKit. */
+export interface SeatAsk extends SeatRequest, Pick<RoomAsk, 'engines'> {}
+
+/** The part of a join's answer that says where the room is; `agora` only when it is there. */
+export type RoomSeat = Pick<RoomJoinResult, 'url' | 'token' | 'agora'>;
 
 export interface TwirpCall {
   /** e.g. livekit.RoomService/RemoveParticipant */

@@ -28,8 +28,12 @@ export class RoomServerPins {
     return pinned === 'cloud' ? cloud : null;
   }
 
-  /** The server a room is on now; one never opened is on our own server. */
+  /**
+   * The server a room is on now: our own for one never opened, and for one on LiveKit Cloud once
+   * its keys are gone (its joins go there then).
+   */
   async currentOf(room: string): Promise<RoomServer> {
-    return (await this.repo.serverOf(room)) ?? 'local';
+    const stored = (await this.repo.serverOf(room)) ?? 'local';
+    return stored === 'cloud' && !this.cloud ? 'local' : stored;
   }
 }

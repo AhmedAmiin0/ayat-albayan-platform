@@ -4,6 +4,7 @@ import type { JoinWindowConfig, RoomJoinResult, StudentLinkView } from '@ab/sche
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
+import type { EngineAware } from '@/modules/teaching/classroom/engines/client-engines.types';
 import { FamilyJoinLinks } from '@/modules/teaching/classroom/join/family-link/family-join.links';
 import {
   assertNotEnded,
@@ -27,6 +28,7 @@ import type { AdmitExtra, FamilySeat, Seated } from './student-link.types';
 const MS = 1000;
 const ONE_DAY_S = 86_400;
 type PublicCall = { token: string; ip: string };
+type JoinCall = PublicCall & EngineAware & { body: unknown };
 type PortalLesson = Omit<Resolved, 'lesson'> & { lesson: StudentLesson };
 type Resolved = { student: LinkStudent; lesson: StudentLesson | null; win: JoinWindowConfig };
 type Admit = Omit<Resolved, 'lesson'> & AdmitExtra;
@@ -48,7 +50,7 @@ export class StudentLinkService {
   }
 
   /** POST /public/student/:token/join. 404 link_invalid / no_lesson, 403 outside_lesson_window (opens_at) / removed_from_room, 410, 429, 503. */
-  async join(call: PublicCall & { body: unknown }, now = new Date()): Promise<RoomJoinResult> {
+  async join(call: JoinCall, now = new Date()): Promise<RoomJoinResult> {
     this.limit.assert({ ip: call.ip, token: call.token }, now.getTime());
     this.admission.livekit();
     const { name } = parseOrThrow(studentJoinSchema, call.body ?? {});
@@ -58,7 +60,7 @@ export class StudentLinkService {
     const who = { student_id: student.id };
     await assertStudentWindow({ lesson, now, win, rooms: this.admission, who });
     assertWindowOpen(lesson, now, win);
-    return this.admitTo({ lesson, student, win, now, ...(name && { name }) });
+    return this.admitTo({ lesson, student, win, now, engines: call.engines, ...(name && { name }) });
   }
 
   /** Family portal join (docs/31): ownership checked by caller; test logins skip the windows. */
@@ -69,7 +71,8 @@ export class StudentLinkService {
     const gate = { lesson, now, win, flags: flagsOf(input, student), who: familyWho(input) };
     await assertStudentWindow({ ...gate, rooms: this.admission });
     windowCheckFor(gate.flags)(lesson, now, win);
-    return this.admitTo({ lesson, student, win, now, seat: seatOf(input) });
+    const { engines } = input;
+    return this.admitTo({ lesson, student, win, now, engines, seat: seatOf(input) });
   }
 
   /**
@@ -113,13 +116,12 @@ export class StudentLinkService {
   }
 
   private async admitTo(input: Admit): Promise<RoomJoinResult> {
-    const { lesson, win, now, seat = { role: 'guest' } } = input;
+    const { lesson, win, now, engines, seat = { role: 'guest' } } = input;
     const { principal, shown } = await this.seated(input, seat);
     const closesS = Math.floor(Date.parse(joinWindow(lesson, now, win).closes_at) / MS) - Math.floor(now.getTime() / MS);
-    return this.admission.admit(
-      { lessonId: lesson.id, role: seat.role, name: shown, principal, ttlSeconds: Math.min(closesS, ONE_DAY_S) },
-      now,
-    );
+    const ttlSeconds = Math.min(closesS, ONE_DAY_S);
+    const who = { role: seat.role, name: shown, principal, engines };
+    return this.admission.admit({ lessonId: lesson.id, ...who, ttlSeconds }, now);
   }
 
   /** The student enters by the (lesson, student) link; a guardian by their own login. */

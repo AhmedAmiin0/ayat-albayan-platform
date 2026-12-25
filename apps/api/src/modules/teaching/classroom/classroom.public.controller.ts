@@ -1,6 +1,8 @@
 import { lessonJoinRoutes as routes, type RoomJoinResult } from '@ab/schedule';
-import { Body, Controller, HttpCode, Ip, Param } from '@nestjs/common';
+import { Body, Controller, HttpCode, Param } from '@nestjs/common';
 import { Route } from '@/common/http/route';
+import { PublicCaller } from './engines/client-engines';
+import type { JoinCaller } from './engines/client-engines.types';
 import { GuestJoinService } from './join/guest-join.service';
 
 /** The family's door (no login): the link token in the path is the whole credential. */
@@ -14,8 +16,8 @@ export class ClassroomPublicController {
   join(
     @Param('linkToken') linkToken: string,
     @Body() body: unknown,
-    @Ip() ip: string,
+    @PublicCaller() caller: JoinCaller,
   ): Promise<RoomJoinResult> {
-    return this.guests.join({ linkToken, ip, body });
+    return this.guests.join({ linkToken, body, ...caller });
   }
 }

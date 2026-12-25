@@ -1,8 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one } from '@/common/db/errors';
-import { roomServerSchema, roomServerStateSchema } from './room-server.schemas';
-import type { CloudSession, RoomServer, RoomServerState } from './room-servers.types';
+import {
+  livekitServerSchema,
+  roomServerSchema,
+  roomServerStateSchema,
+} from './room-server.schemas';
+import type {
+  CloudSession,
+  LivekitServer,
+  RoomServer,
+  RoomServerState,
+} from './room-servers.types';
 
 /** Which server each room is on, and the stays on LiveKit Cloud (migration 20261229000700). */
 @Injectable()
@@ -34,6 +43,13 @@ export class RoomServerRepo {
 
   async moveToLocal(room: string): Promise<void> {
     done(await this.db.from('room_servers').update({ server: 'local' }).eq('room', room));
+  }
+
+  /** Only a room still on Agora changes: of two moves at once both get the one stored first. */
+  async leaveAgora(room: string, to: LivekitServer): Promise<LivekitServer> {
+    const moved = this.db.from('room_servers').update({ server: to }).eq('room', room);
+    done(await moved.eq('server', 'agora'));
+    return livekitServerSchema.nullable().parse(await this.serverOf(room)) ?? to;
   }
 
   /** Written once per stay: LiveKit may send an event again, or a leave before its join. */

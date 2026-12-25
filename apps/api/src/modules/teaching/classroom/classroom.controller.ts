@@ -1,9 +1,10 @@
-import { lessonJoinRoutes as routes } from '@ab/schedule';
+import { type ClientEngine, lessonJoinRoutes as routes } from '@ab/schedule';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { ClientEngines } from './engines/client-engines';
 import { JoinLinkCopyService } from './join/join-link.copy.service';
 import { JoinLinkService } from './join/join-link.service';
 import { JoinLinkStaffService } from './join/join-link.staff.service';
@@ -22,8 +23,12 @@ export class ClassroomController {
   /** 403 not yours / join_not_open_yet, 410 join_closed, 503 classroom_not_configured. */
   @Route(routes.join)
   @HttpCode(200)
-  join(@RouteInput() { params }: RouteInputOf<typeof routes.join>, @CurrentUser() user: AuthUser) {
-    return this.rooms.join({ user, lessonId: params.id });
+  join(
+    @RouteInput() { params }: RouteInputOf<typeof routes.join>,
+    @CurrentUser() user: AuthUser,
+    @ClientEngines() engines: ClientEngine[],
+  ) {
+    return this.rooms.join({ user, lessonId: params.id, engines });
   }
 
   /** 409 template_not_approved, 404 student_not_in_lesson. */

@@ -10,6 +10,8 @@ export {
   type RecordingConfig,
 } from './classroom.config';
 export { ClassroomModule } from './classroom.module';
+export { ClientEngines } from './engines/client-engines';
+export type { EngineAware } from './engines/client-engines.types';
 export { ClassroomSettings, type ClassroomSettingsValues } from './classroom.settings';
 export { StudentLinkService } from './student-link/student-link.service';
 export { familyWho } from './student-link/student-link.seat';

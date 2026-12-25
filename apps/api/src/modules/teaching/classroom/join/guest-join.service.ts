@@ -8,6 +8,7 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
 import { parseOrThrow } from '@/common/http/http';
 import { ClassroomRepo, type JoinLinkRow } from '@/modules/teaching/classroom/classroom.repo';
+import type { EngineAware } from '@/modules/teaching/classroom/engines/client-engines.types';
 import {
   assertLessonHeld,
   assertNotEnded,
@@ -37,6 +38,12 @@ const personOf = (link: JoinLinkRow): RoomPerson => ({
   student_id: linkStudentOf(link),
 });
 
+interface LinkJoin extends EngineAware {
+  linkToken: string;
+  ip: string;
+  body: unknown;
+}
+
 const MS = 1000;
 const ONE_DAY_S = 86_400;
 
@@ -60,7 +67,7 @@ export class GuestJoinService {
   ) {}
 
   /** 404 link_invalid, 410 link_expired / join_closed / lesson_ended, 403 outside_lesson_window / join_not_open_yet / removed_from_room, 429, 400, 503. */
-  async join(input: { linkToken: string; ip: string; body: unknown }, now = new Date()): Promise<RoomJoinResult> {
+  async join(input: LinkJoin, now = new Date()): Promise<RoomJoinResult> {
     this.limit.assert({ ip: input.ip, token: input.linkToken }, now.getTime());
     this.admission.livekit();
     const typed = parseOrThrow(BODY[tokenKind(input.linkToken)], input.body).name;
@@ -78,7 +85,9 @@ export class GuestJoinService {
     const closesS = Math.floor(Date.parse(joinWindow(lesson, now, win).closes_at) / MS) - Math.floor(now.getTime() / MS);
     const ttlSeconds = Math.min(closesS, ONE_DAY_S);
     const name = typed ?? (await this.studentName(link, input.body));
-    return this.admission.admit({ lessonId: lesson.id, role: 'guest', name, principal: { joinLinkId: link.id }, ttlSeconds }, now);
+    const principal = { joinLinkId: link.id };
+    const { engines } = input;
+    return this.admission.admit({ lessonId: lesson.id, role: 'guest', name, principal, ttlSeconds, engines }, now);
   }
 
   /** A family link without a typed name: its student's; none known → the usual 400. */

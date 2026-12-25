@@ -10,10 +10,10 @@ const FULL = 82 * 60;
 const EARLIER = '2026-12-20T15:30:00.000Z';
 
 describe('RoomServers.admit: a new room', () => {
-  it('without LiveKit Cloud: our server, and nothing is read', async () => {
+  it('without LiveKit Cloud and Agora: our server, nobody is asked, nothing remembered', async () => {
     const t = serversOf({ cloud: null });
     expect(await t.admit()).toBe(CONFIG);
-    expect(t.repo.state).not.toHaveBeenCalled();
+    expect(t.repo.pin).not.toHaveBeenCalled();
     expect(t.http).not.toHaveBeenCalled();
   });
 

@@ -107,6 +107,8 @@ interface JoinDeps {
   settings?: Partial<AcademySettings>;
   /** The server picker (default: every room on the academy's own server). */
   servers?: Pick<RoomServers, 'admit'>;
+  /** Agora's seats, for a picker that answers with it. */
+  seats?: ConstructorParameters<typeof JoinServer>[2];
 }
 
 /** Real LessonRoleService over the mocked queries. */
@@ -114,12 +116,18 @@ export const rolesOf = (d: JoinDeps): LessonRoleService =>
   new LessonRoleService(d.q as unknown as ClassroomRepo, (d.teachers ?? teachersFake()) as unknown as TeachersRepo);
 
 /** Every room on the academy's own server, as when LiveKit Cloud is not set up. */
-const ownServer: Pick<RoomServers, 'admit'> = { admit: async (_room, local) => local };
+const ownServer: Pick<RoomServers, 'admit'> = {
+  admit: async ({ local }) => ({ on: 'livekit', livekit: local }),
+};
+const noSeats = { take: () => Promise.reject(new Error('no room is on Agora')) };
+
+const joinServerOf = ({ config = CONFIG, servers = ownServer, seats = noSeats }: JoinDeps) =>
+  new JoinServer(config, servers, seats);
 
 /** Real RoomAdmission over the mocked moderation queries and recorder. */
 export const admissionOf = (d: JoinDeps): RoomAdmission =>
   new RoomAdmission(
-    new JoinServer(d.config === undefined ? CONFIG : d.config, d.servers ?? ownServer),
+    joinServerOf(d),
     (d.mod ?? moderation()) as unknown as ModerationRepo,
     (d.rec ?? recorder()) as unknown as RecordingStarter,
     readerOf(ClassroomSettings, d.settings),

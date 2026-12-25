@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { livekitCloudEnv, livekitEnv, loadEnv } from '@/config/env/env';
 import { recordingEnv } from '@/config/env/env.recording';
 import { TeachersModule } from '@/modules/people/teachers';
+import { AGORA_PROVIDERS } from './agora';
 import {
   CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
@@ -22,8 +23,10 @@ import { LessonRoleService } from './join/lesson-role.service';
 import { RoomAdmission } from './join/room-admission';
 import { LIVEKIT_HTTP, LivekitApi } from './livekit/livekit-api';
 import {
+  AgoraRooms,
   CloudMeter,
   JoinServer,
+  LivekitRooms,
   RoomServerPins,
   RoomServerRepo,
   RoomServers,
@@ -61,12 +64,15 @@ import { RecordingStarter } from './recordings/recording.starter';
     { provide: LIVEKIT_HTTP, useValue: null },
     { provide: PublicJoinLimit, useFactory: () => new PublicJoinLimit() },
     ...[ClassroomSettings, ClassroomRepo, LivekitApi, LessonRoleService, RoomAdmission],
-    ...[RoomServerRepo, RoomServerPins, ServerPeople, RoomServers, JoinServer, CloudMeter],
+    ...AGORA_PROVIDERS,
+    ...[RoomServerRepo, RoomServerPins, ServerPeople, LivekitRooms, AgoraRooms, RoomServers],
+    ...[JoinServer, CloudMeter],
     ...[WebhookIntake, ModerationRepo, RecordingRepo, RecordingStarter, InternalMeetingsRepo],
     ...[InternalMeetingsService, FamilyJoinLinks],
   ],
   exports: [
-    ...[CLASSROOM_CLOUD_CONFIG, WebhookIntake],
+    ...AGORA_PROVIDERS,
+    ...[CLASSROOM_CLOUD_CONFIG, WebhookIntake, RoomServerPins],
     ...[CLASSROOM_CONFIG, CLASSROOM_WEB_ORIGIN, PublicJoinLimit, ClassroomSettings, ClassroomRepo],
     ...[LivekitApi, LessonRoleService, RoomAdmission, ModerationRepo, RecordingRepo],
     ...[RecordingStarter, InternalMeetingsRepo, InternalMeetingsService, FamilyJoinLinks],

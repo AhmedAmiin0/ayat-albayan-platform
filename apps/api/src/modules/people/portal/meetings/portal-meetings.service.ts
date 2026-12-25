@@ -25,6 +25,7 @@ export class PortalMeetingsService {
     if (!(await this.repo.invited(ids))) throw notFound('meeting_not_found');
     const name = roomNameOfStudent(student.name);
     const key = `portal:${call.user.id}`;
-    return this.joins.invitee({ meetingId: call.meetingId, name, key }, now);
+    const { meetingId, engines } = call;
+    return this.joins.invitee({ meetingId, name, key, engines }, now);
   }
 }

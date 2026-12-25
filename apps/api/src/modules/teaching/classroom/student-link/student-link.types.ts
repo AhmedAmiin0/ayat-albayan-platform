@@ -1,4 +1,5 @@
 import type { JoinRole } from '@ab/schedule';
+import type { EngineAware } from '@/modules/teaching/classroom/engines/client-engines.types';
 import type { Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import type { StudentLesson } from './student-link.repo';
 
@@ -15,7 +16,7 @@ export interface GuardianSeat {
 export type FamilySeat = { role: 'guest' } | GuardianSeat;
 
 /** What admitting someone adds to a resolved link: the lesson, the time and who takes the seat. */
-export interface AdmitExtra {
+export interface AdmitExtra extends EngineAware {
   lesson: StudentLesson;
   now: Date;
   name?: string;
