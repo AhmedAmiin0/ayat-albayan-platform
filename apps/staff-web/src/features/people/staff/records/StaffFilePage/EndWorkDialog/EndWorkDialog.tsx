@@ -7,7 +7,7 @@ import { useEndWorkDialog } from './use-end-work-dialog';
 
 /** The last day and the reason; what is still open is a list to walk through, never a lock. */
 export function EndWorkDialog(props: EndWorkDialogProps) {
-  const { form, title, kindName } = useEndWorkDialog(props);
+  const { form, title, kindName, theirEnd } = useEndWorkDialog(props);
   return (
     <StaffFormDialog
       form={form}
@@ -38,6 +38,9 @@ export function EndWorkDialog(props: EndWorkDialogProps) {
         )}
       </form.AppField>
       <OpenItems person={props.person} onLeave={props.onClose} />
+      <p role="status" className="text-sm font-semibold text-act empty:hidden">
+        {theirEnd}
+      </p>
     </StaffFormDialog>
   );
 }

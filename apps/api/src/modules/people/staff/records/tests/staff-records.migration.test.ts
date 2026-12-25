@@ -68,9 +68,11 @@ describe('the functions of the staff records', () => {
     );
   });
 
-  it('ends the work only over the version that was read, and never by itself', () => {
+  it('ends the work and takes it back only over the version that was read, never by itself', () => {
     const { flat } = staffMigration('staff_end');
-    expect(flat).toContain('where m.id = p_member and m.version = p_version;');
+    expect(flat.match(/m\.id = p_member and m\.version = p_version/g)).toHaveLength(2);
+    expect(flat).toContain('function public.staff_undo_end(p_member uuid, p_version integer)');
+    expect(flat).not.toContain('staff_undo_end(uuid)');
     expect(flat).not.toMatch(/create trigger|cron/);
   });
 

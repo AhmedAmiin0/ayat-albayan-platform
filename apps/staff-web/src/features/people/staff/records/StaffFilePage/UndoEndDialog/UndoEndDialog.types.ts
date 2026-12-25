@@ -1,4 +1,6 @@
+import type { StaffFile } from '@ab/shared';
+
 export interface UndoEndDialogProps {
-  personId: string;
+  person: StaffFile;
   onClose: () => void;
 }

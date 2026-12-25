@@ -5,7 +5,7 @@ import type { ConfirmDialogProps } from './ConfirmDialog.types';
 /** A change that asks first: cancel has the focus, and it stays until the answer is there. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const { title, text, yes, onYes, onClose, write } = props;
-  const problem = hrErrorText(write.error);
+  const problem = hrErrorText(write.error, props.messages);
   const leave = () => (write.isPending ? undefined : onClose());
   return (
     <Dialog
@@ -29,6 +29,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     >
       <div className="grid gap-3">
         <p className="text-sm">{text}</p>
+        {props.detail !== undefined && (
+          <p role="status" className="text-sm font-semibold text-act empty:hidden">
+            {props.detail}
+          </p>
+        )}
         {problem !== null && <FormAlert>{problem}</FormAlert>}
       </div>
     </Dialog>

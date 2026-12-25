@@ -3,6 +3,7 @@ import { staffEndingRoutes } from '@ab/shared';
 import { useId } from 'react';
 import { t, useAppForm } from '@ab/web-kit';
 import { staffWrites, useHrWrite } from '@/features/people/staff/api';
+import { endedText } from '@/features/people/staff/records/StaffFilePage/EndedNote';
 import { bodyOf, EMPTY, endIssues } from './end-work.helpers';
 import type { EndValues, EndWorkDialogProps } from './EndWorkDialog.types';
 
@@ -25,5 +26,7 @@ export function useEndWorkDialog({ person, onClose }: EndWorkDialogProps) {
     form,
     kindName: useId(),
     title: t.hr.file.ending.title.replace('{name}', person.name),
+    /** What somebody else wrote while the form was open; the own end is not theirs. */
+    theirEnd: end.isPending ? null : endedText(person),
   };
 }

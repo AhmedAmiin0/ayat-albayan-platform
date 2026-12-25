@@ -32,7 +32,7 @@ describe('the end of somebody’s work', () => {
   const open = (token: 'admin' | 'person' = 'admin') =>
     t.call({ method: 'GET', url: `${FILE}/ending`, token });
   const end = (body: object = END) => t.call({ method: 'POST', url: `${FILE}/end`, body });
-  const undo = () => t.call({ method: 'DELETE', url: `${FILE}/end` });
+  const undo = (version = 2) => t.call({ method: 'DELETE', url: `${FILE}/end?version=${version}` });
   const line = { actorId: USERS.admin.id, entity: 'staff_members', entityId: ID.member };
 
   it('lists what is still open and where to find it', async () => {
@@ -88,12 +88,30 @@ describe('the end of somebody’s work', () => {
     expect(t.members.end).not.toHaveBeenCalled();
   });
 
-  it('takes the end back once; a second time changes and logs nothing', async () => {
-    t.members.undoEnd.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+  it('takes back the end that was read; once it is gone, asking again is harmless', async () => {
+    t.people.person.mockResolvedValueOnce(ENDED);
     expect(await undo()).toMatchObject({ status: 200, body: { ended_on: null } });
+    expect(t.members.undoEnd).toHaveBeenCalledWith({ id: ID.member, version: 2 });
+    t.members.undoEnd.mockResolvedValue(false);
     expect(await undo()).toMatchObject({ status: 200, body: { ended_on: null } });
     expect(t.audit.record.mock.calls).toEqual([[{ ...line, action: 'staff.end_undo' }]]);
   });
+
+  it('is 409 changed when somebody set another end since, which stays', async () => {
+    t.people.person.mockResolvedValue({ ...ENDED, ended_on: '2027-02-28', version: 4 });
+    t.members.undoEnd.mockResolvedValue(false);
+    expect(await undo()).toMatchObject({ status: 409, body: { code: 'changed' } });
+    expect(t.audit.record).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '?version=two'])(
+    'does not take an end back without its version: «%s»',
+    async (q) => {
+      const asked = await t.call({ method: 'DELETE', url: `${FILE}/end${q}` });
+      expect(asked.status).toBe(400);
+      expect(t.members.undoEnd).not.toHaveBeenCalled();
+    },
+  );
 
   it('is 404 for somebody who is not there', async () => {
     t.people.person.mockResolvedValue(null);

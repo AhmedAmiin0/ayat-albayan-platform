@@ -967,6 +967,20 @@
     "id"
    ]
   },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   "required": [
+    "version"
+   ]
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",

@@ -8,6 +8,7 @@ import type {
   StaffLink,
   StaffMemberChange,
   StaffMemberInsert,
+  StaffVersion,
 } from './store.types';
 
 const linkProblem = staffImportSkipSchema.nullable();
@@ -53,8 +54,8 @@ export class StaffMembersRepo {
     return maybe(await this.db.rpc('staff_end_work', args), MEMBER_ERRORS);
   }
 
-  /** Gives that contract its own last day back; false when no end was written. */
-  async undoEnd(id: string): Promise<boolean> {
-    return maybe(await this.db.rpc('staff_undo_end', { p_member: id }));
+  /** Gives that contract its own last day back; false when no such end is written any more. */
+  async undoEnd({ id, version }: StaffVersion): Promise<boolean> {
+    return maybe(await this.db.rpc('staff_undo_end', { p_member: id, p_version: version }));
   }
 }

@@ -36,7 +36,8 @@ export interface StaffRecordMutations {
     Contracts['patch']
   >;
   end: Write<StaffBodyAsk<Ending['end']>, Ending['end']>;
-  undoEnd: Write<string, Ending['undo']>;
+  /** `version` is the one whose end was read. */
+  undoEnd: Write<{ id: string; version: number }, Ending['undo']>;
   addDepartment: Write<RouteBody<Departments['create']>, Departments['create']>;
   editDepartment: Write<StaffPatchAsk<Departments['patch']>, Departments['patch']>;
 }

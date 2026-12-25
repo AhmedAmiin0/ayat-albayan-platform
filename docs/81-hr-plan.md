@@ -108,7 +108,7 @@ outcome job and the decisions, `lesson_at_same_hour` for a link or a «yes» sen
 | `GET /hr/staff/candidates`, `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
 | `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same; another login for the row: `staff.papers` too |
 | `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |
-| `GET /hr/staff/:id/ending`, `POST /hr/staff/:id/end`, `DELETE /hr/staff/:id/end` | `staff_file` · `staff.write` |
+| `GET /hr/staff/:id/ending`, `POST /hr/staff/:id/end`, `DELETE /hr/staff/:id/end?version` (`version` sent back with both; 409 `changed`) | `staff_file` · `staff.write` |
 | `POST /hr/staff/:id/papers/upload-url` → signed slot, `GET, POST /hr/staff/:id/papers`, `POST …/:paperId/accept` `{ valid_until?, replaces? }`, `DELETE /hr/staff/:id/papers/:paperId`, `POST …/:paperId/open` → `{ url }` | `staff_file` · `staff.papers` |
 | `GET /hr/me`, `POST /hr/me/papers/upload-url`, `GET, POST /hr/me/papers` → `{ papers, kinds }`, `POST /hr/me/papers/:paperId/open` | `staff_file` · signed-in staff with an own row (else 404) |
 | `GET /teachers/:id/time-off/touched?from&to` → `{ lessons, later, stand_ins }` | `leave_lessons` · as today's time-off list (`OwnTeacherGuard`) |

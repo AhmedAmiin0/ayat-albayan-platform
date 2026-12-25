@@ -1,4 +1,4 @@
-import { apiErrorCode } from '@ab/client-core';
+import { apiErrorCode, type FormMessages } from '@ab/client-core';
 import {
   HR_PART_NEEDS_ERROR,
   HR_PART_NOT_BUILT,
@@ -22,9 +22,9 @@ export const HR_ERROR_TEXT: Readonly<Record<z.infer<typeof knownCode>, string>> 
   [HR_PART_OFF]: W.partOff,
 };
 
-/** A refused or failed write in words; null while there is no error. */
-export function hrErrorText(error: unknown): string | null {
+/** A refused or failed write in words, `own` ones first; null while there is no error. */
+export function hrErrorText(error: unknown, own: FormMessages = {}): string | null {
   if (error === null) return null;
   const code = knownCode.safeParse(apiErrorCode(error));
-  return code.success ? HR_ERROR_TEXT[code.data] : W.saveError;
+  return code.success ? (own[code.data] ?? HR_ERROR_TEXT[code.data]) : W.saveError;
 }

@@ -6,9 +6,12 @@ import { asApi, contract } from '../../support/people/hr-records';
 // The end of somebody's work and taking it back (staff_end_work, staff_undo_end, docs/81-hr.md §6).
 // Rolled back.
 
-interface End {
+interface Read {
   member: string;
+  /** The version that was read. */
   version: number;
+}
+interface End extends Read {
   day: string;
 }
 
@@ -19,9 +22,10 @@ const endWork = (tx: Tx, { member, version, day }: End): Promise<boolean | undef
     return row?.done;
   });
 
-const undo = (tx: Tx, member: string): Promise<boolean | undefined> =>
+const undo = (tx: Tx, { member, version }: Read): Promise<boolean | undefined> =>
   asApi(tx, async () => {
-    const [row] = await tx<{ done: boolean }[]>`select public.staff_undo_end(${member}) as done`;
+    const [row] = await tx<{ done: boolean }[]>`select
+      public.staff_undo_end(${member}, ${version}) as done`;
     return row?.done;
   });
 
@@ -67,10 +71,10 @@ test.describe('the end of work', () => {
         '2025-12-31',
         '2026-06-30',
       ]);
-      expect(await undo(tx, member)).toBe(true);
+      expect(await undo(tx, { member, version: 2 })).toBe(true);
       expect(await personOf(tx, member)).toEqual({ day: null, kind: null, version: 3 });
       expect(await lastDay(tx, running)).toBe('2026-12-31');
-      expect(await undo(tx, member)).toBe(false);
+      expect(await undo(tx, { member, version: 3 })).toBe(false);
     });
   });
 
@@ -87,14 +91,16 @@ test.describe('the end of work', () => {
     });
   });
 
-  test('another last day starts from the contract as it was', async () => {
+  test('another last day starts from the contract as it was, and only who read it undoes it', async () => {
     await rolledBack(async (tx) => {
       const member = await ownStaff(tx, 'يوم آخر');
       const open = await contract(tx, { member, from: '2026-01-01' });
       await endWork(tx, { member, version: 1, day: '2026-06-30' });
       expect(await endWork(tx, { member, version: 2, day: '2026-07-31' })).toBe(true);
+      expect(await undo(tx, { member, version: 2 })).toBe(false);
       expect(await lastDay(tx, open)).toBe('2026-07-31');
-      await undo(tx, member);
+      expect(await personOf(tx, member)).toMatchObject({ day: '2026-07-31', version: 3 });
+      await undo(tx, { member, version: 3 });
       expect(await lastDay(tx, open)).toBeNull();
     });
   });
@@ -105,14 +111,14 @@ test.describe('the end of work', () => {
       const first = await contract(tx, { member, from: '2026-01-01' });
       await endWork(tx, { member, version: 1, day: '2026-06-30' });
       await contract(tx, { member, from: '2026-09-01' });
-      await undo(tx, member);
+      await undo(tx, { member, version: 2 });
       expect(await lastDay(tx, first)).toBe('2026-06-30');
 
       const edited = await ownStaff(tx, 'عقد مصحح');
       const fixed = await contract(tx, { member: edited, from: '2026-01-01' });
       await endWork(tx, { member: edited, version: 1, day: '2026-06-30' });
       await tx`update public.staff_contracts set until_day = '2026-05-31' where id = ${fixed}`;
-      await undo(tx, edited);
+      await undo(tx, { member: edited, version: 2 });
       expect(await lastDay(tx, fixed)).toBe('2026-05-31');
     });
   });
@@ -120,7 +126,7 @@ test.describe('the end of work', () => {
   test('an open contract made fixed since keeps the day it needs when the end is undone', async () => {
     await rolledBack(async (tx) => {
       const { member, id } = await madeFixed(tx, 'صار لمدة محددة');
-      expect(await undo(tx, member)).toBe(true);
+      expect(await undo(tx, { member, version: 2 })).toBe(true);
       expect(await personOf(tx, member)).toEqual({ day: null, kind: null, version: 3 });
       expect(await lastDay(tx, id)).toBe('2026-06-30');
     });
@@ -133,7 +139,7 @@ test.describe('the end of work', () => {
       expect(await lastDay(tx, id)).toBe('2026-06-30');
       expect(await endWork(tx, { member, version: 3, day: '2026-05-31' })).toBe(true);
       expect(await lastDay(tx, id)).toBe('2026-05-31');
-      await undo(tx, member);
+      await undo(tx, { member, version: 4 });
       expect(await lastDay(tx, id)).toBe('2026-06-30');
     });
   });

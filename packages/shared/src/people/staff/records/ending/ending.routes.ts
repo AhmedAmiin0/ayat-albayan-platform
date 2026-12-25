@@ -1,7 +1,7 @@
 import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
 import { staffFileSchema } from '../file';
-import { staffEndingSchema, staffEndSchema } from './ending.schemas';
+import { staffEndingSchema, staffEndSchema, staffEndUndoQuerySchema } from './ending.schemas';
 
 const params = z.object({ id: id() });
 const access = { permissions: ['staff.write'], tags: ['staff'] } as const;
@@ -28,6 +28,7 @@ export const staffEndingRoutes = {
     method: 'DELETE',
     path: '/hr/staff/:id/end',
     params,
+    query: staffEndUndoQuerySchema,
     response: staffFileSchema,
     ...access,
   }),

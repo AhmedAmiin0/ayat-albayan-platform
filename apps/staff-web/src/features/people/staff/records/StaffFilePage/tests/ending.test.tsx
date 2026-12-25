@@ -134,7 +134,7 @@ describe('ending somebody’s work', () => {
     day('2026-12-31');
     fireEvent.click(screen.getByRole('radio', { name: S.endKinds.other }));
     submit();
-    expect(await dialog.findByText(t.hr.file.changed.plain)).toBeTruthy();
+    expect(await dialog.findByText(/اضغط «أنهِ العمل» مرة أخرى/)).toBeTruthy();
     expect(dialog.getByDisplayValue('2026-12-31')).toBeTruthy();
     submit();
     await waitFor(() => expect(sentOf(mockApi)).toHaveLength(2));

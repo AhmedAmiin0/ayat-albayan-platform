@@ -8387,7 +8387,7 @@ export type Database = {
         Returns: Json;
       };
       staff_papers_ending: { Args: { p_from: string; p_until: string }; Returns: Json };
-      staff_undo_end: { Args: { p_member: string }; Returns: boolean };
+      staff_undo_end: { Args: { p_member: string; p_version: number }; Returns: boolean };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };

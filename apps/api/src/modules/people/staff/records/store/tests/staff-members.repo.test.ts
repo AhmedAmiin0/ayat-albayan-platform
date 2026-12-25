@@ -60,6 +60,12 @@ describe('StaffMembersRepo', () => {
     expect(await answerOf(new StaffMembersRepo(db).remove(M1))).toEqual([409, 'not_empty']);
   });
 
+  it('takes an end back only over the version that was read', async () => {
+    const { db, argsOf } = fakeDb({ 'rpc:staff_undo_end': [{ data: true }] });
+    expect(await new StaffMembersRepo(db).undoEnd({ id: M1, version: 4 })).toBe(true);
+    expect(argsOf('rpc:staff_undo_end', 'rpc')).toEqual([{ p_member: M1, p_version: 4 }]);
+  });
+
   it('asks the database whether a teacher and a login are one person', async () => {
     const { db, argsOf } = fakeDb({ 'rpc:staff_link_problem': [{ data: 'login_mismatch' }] });
     const link = { teacher_id: 't', profile_id: 'p' };

@@ -9,11 +9,12 @@
 --    and has been made fixed since: a fixed contract needs the day it has now.
 -- 3. staff_end_work: false when p_version is not the last one (409 changed). Another day over an
 --    earlier end starts from the contract as it was before that end.
--- 4. staff_undo_end: false when no end is written.
+-- 4. staff_undo_end: false when no end is written, or p_version is not the last one: an end that
+--    somebody else set since is not taken back unseen.
 -- A contract that would start after the last day is left as it is: a list, not a lock.
 -- Expand only, idempotent.
 --
--- MANUAL ROLLBACK (after the code rollback): drop the functions staff_undo_end(uuid),
+-- MANUAL ROLLBACK (after the code rollback): drop the functions staff_undo_end(uuid, integer),
 --   staff_end_work(uuid, integer, date, text) and staff_contracts_reopen(uuid), then the columns
 --   closed_on and until_day_was of staff_contracts.
 
@@ -56,11 +57,11 @@ begin
   return true;
 end $$;
 
-create or replace function public.staff_undo_end(p_member uuid) returns boolean
+create or replace function public.staff_undo_end(p_member uuid, p_version integer) returns boolean
   language plpgsql volatile security definer set search_path = '' as $$
 begin
   update public.staff_members m set ended_on = null, end_kind = null, version = m.version + 1
-  where m.id = p_member and m.ended_on is not null;
+  where m.id = p_member and m.version = p_version and m.ended_on is not null;
   if not found then
     return false;
   end if;
@@ -69,7 +70,7 @@ begin
 end $$;
 
 revoke execute on function public.staff_contracts_reopen(uuid),
-  public.staff_end_work(uuid, integer, date, text), public.staff_undo_end(uuid)
+  public.staff_end_work(uuid, integer, date, text), public.staff_undo_end(uuid, integer)
   from public, anon, authenticated;
 grant execute on function public.staff_end_work(uuid, integer, date, text),
-  public.staff_undo_end(uuid) to service_role;
+  public.staff_undo_end(uuid, integer) to service_role;

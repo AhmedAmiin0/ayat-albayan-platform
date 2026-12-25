@@ -97,7 +97,7 @@ describe('taking the end back', () => {
     fireEvent.click(dialog.getByRole('button', { name: G.undo }));
     await waitFor(() => expect(screen.queryByText(ENDED)).toBeNull());
     expect(sentOf(mockApi)).toEqual([
-      { method: 'DELETE', path: `/hr/staff/${LEFT.id}/end`, body: undefined },
+      { method: 'DELETE', path: `/hr/staff/${LEFT.id}/end?version=2`, body: undefined },
     ]);
     expect(button(G.open)).toBeTruthy();
     await waitFor(() => expect(document.activeElement).not.toBe(document.body));
@@ -110,6 +110,6 @@ describe('taking the end back', () => {
     const dialog = dialogOf(G.undoTitle);
     fireEvent.click(dialog.getByRole('button', { name: G.undo }));
     expect(await dialog.findByRole('alert')).toBeTruthy();
-    expect(screen.getByText(ENDED)).toBeTruthy();
+    expect(screen.getAllByText(ENDED)).toHaveLength(2);
   });
 });
