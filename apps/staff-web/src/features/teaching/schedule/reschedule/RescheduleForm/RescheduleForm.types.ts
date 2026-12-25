@@ -6,6 +6,13 @@ export interface RescheduleFormProps {
   onDone: (message: string) => void;
   /** The week the grid opens on (a family's asked time); default the lesson's own. */
   near?: string;
+  /** Opened from the page of a leave: it is moved in that leave's name, which reads a refusal. */
+  fromLeave?: FromLeave | undefined;
+}
+
+interface FromLeave {
+  timeOffId: string;
+  onRefused: (error: unknown) => void;
 }
 
 /** The move as picked; '' is no slot yet, a null byday is the old rule's days (seriesDays). */

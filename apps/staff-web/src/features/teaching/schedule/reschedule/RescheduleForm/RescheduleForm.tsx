@@ -18,13 +18,13 @@ export function RescheduleForm(props: RescheduleFormProps) {
             {(f) => (
               <ScopeRadios
                 value={f.state.value}
-                onChange={f.handleChange}
+                onChange={move.onScope}
                 ruleAllowed={move.ruleAllowed}
                 label={t.lessons.scopeLabelMove}
               />
             )}
           </form.Field>
-          <NewTime {...move.time} />
+          <NewTime {...move.time} teacherId={move.teacher.id} />
           {draft.scope === 'one' && (
             <form.Field name="reason">
               {(f) => (
@@ -39,7 +39,7 @@ export function RescheduleForm(props: RescheduleFormProps) {
         </form.FormFrame>
         <MoveActions
           conflicts={move.conflicts}
-          teacherTz={props.lesson.teacher.tz}
+          teacherTz={move.teacher.tz}
           busy={move.busy}
           onChangeSlot={move.changeSlot}
           onOverride={move.override}

@@ -4,7 +4,10 @@ import { lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixt
 import { familyTz, rescheduleBody, seriesDays } from './reschedule';
 
 const TEACHER_ID = '6f1c2a3e-1b2c-4d5e-8f90-123456789abc';
-const L = lesson({ teacher: { id: TEACHER_ID, display_name_ar: 'أبرار', tz: 'Africa/Cairo' }, students: [{ ...SUHAILA, tz: 'Asia/Riyadh' }] });
+const L = lesson({
+  teacher: { id: TEACHER_ID, display_name_ar: 'أبرار', tz: 'Africa/Cairo' },
+  students: [{ ...SUHAILA, tz: 'Asia/Riyadh' }],
+});
 const AT = '2026-10-05T15:00:00.000Z'; // Monday 18:00 Riyadh
 
 describe('rescheduleBody (R-SCH-07)', () => {
@@ -15,7 +18,9 @@ describe('rescheduleBody (R-SCH-07)', () => {
   });
 
   it('carries the override reason', () => {
-    expect(rescheduleBody({ lesson: L, scope: 'one', startsAt: AT, byday: [], override: 'ظرف' })).toEqual({
+    expect(
+      rescheduleBody({ lesson: L, scope: 'one', startsAt: AT, byday: [], override: 'ظرف' }),
+    ).toEqual({
       scope: 'one',
       startsAt: AT,
       override: { reason: 'ظرف' },
@@ -38,8 +43,35 @@ describe('rescheduleBody (R-SCH-07)', () => {
     expect(rescheduleRequestSchema.safeParse(body).success).toBe(true);
   });
 
+  it('from the page of a leave it names the leave and the hour that was seen', () => {
+    const timeOffId = 'f8000000-0000-4000-8000-000000000001';
+    const move = { lesson: L, startsAt: AT, byday: [], timeOffId, reason: 'trip' };
+    const body = rescheduleBody({ ...move, scope: 'one' });
+    expect(body).toEqual({
+      scope: 'one',
+      startsAt: AT,
+      expectedStartsAt: L.starts_at,
+      timeOffId,
+      reason: 'trip',
+    });
+    expect(rescheduleRequestSchema.safeParse(body).success).toBe(true);
+    expect(JSON.stringify(rescheduleBody({ ...move, scope: 'rule' }))).not.toContain(timeOffId);
+  });
+
+  it('«this and later» from a stand-in’s lesson keeps the regular teacher (docs/81 §5.4)', () => {
+    const regular = { ...L.teacher, id: '7f1c2a3e-1b2c-4d5e-8f90-123456789abc' };
+    const lesson = { ...L, regular_teacher: regular };
+    expect(rescheduleBody({ lesson, scope: 'rule', startsAt: AT, byday: [] })).toMatchObject({
+      newRule: { teacherId: regular.id },
+    });
+    const one = rescheduleBody({ lesson, scope: 'one', startsAt: AT, byday: [] });
+    expect(one).toEqual({ scope: 'one', startsAt: AT });
+  });
+
   it('a lesson of an odd length cannot become a rule', () => {
-    expect(rescheduleBody({ lesson: lesson({ minutes: 50 }), scope: 'rule', startsAt: AT, byday: [] })).toBeNull();
+    expect(
+      rescheduleBody({ lesson: lesson({ minutes: 50 }), scope: 'rule', startsAt: AT, byday: [] }),
+    ).toBeNull();
   });
 
   it('familyTz is the first student zone, Riyadh without students', () => {

@@ -1,4 +1,5 @@
 import { DURATIONS } from '@ab/catalog';
+import { otherTimeBody } from '@ab/client-core';
 import {
   shiftByday,
   type LessonView,
@@ -20,7 +21,18 @@ export interface RescheduleInput {
   override?: string | undefined;
   /** Reason for scope `one` (docs/47); the teacher reads it in the student file. */
   reason?: string | undefined;
+  /** The leave whose page moves the lesson (docs/81 §5.3); scope `one` only. */
+  timeOffId?: string | undefined;
 }
+
+/**
+ * Whose free hours and whose rule: «this and later» from a stand-in's lesson keeps its regular
+ * teacher (docs/81 §5.4), one lesson stays with who holds it.
+ */
+export const moveTeacher = (
+  { teacher, regular_teacher }: Pick<LessonView, 'teacher' | 'regular_teacher'>,
+  scope: Scope,
+): LessonView['teacher'] => (scope === 'rule' ? (regular_teacher ?? teacher) : teacher);
 
 /** A move's optional `reason` (docs/47): trimmed, and absent when empty. */
 export function reasonPart(reason: string | undefined): { reason?: string } {
@@ -39,7 +51,10 @@ export function familyTz(lesson: Pick<LessonView, 'students'>): string {
  * this lesson moves (Sun+Wed, Wed → Thu = Mon+Thu), so a twice-a-week series stays twice a week.
  * Just the new slot's day when the lesson's rule days are unknown.
  */
-export function seriesDays(lesson: Pick<LessonView, 'starts_at' | 'rule_byday' | 'students'>, startsAt: string): number[] {
+export function seriesDays(
+  lesson: Pick<LessonView, 'starts_at' | 'rule_byday' | 'students'>,
+  startsAt: string,
+): number[] {
   const tz = familyTz(lesson);
   const to = ruleFromSlot(startsAt, tz).weekday;
   const from = ruleFromSlot(lesson.starts_at, tz).weekday;
@@ -47,6 +62,11 @@ export function seriesDays(lesson: Pick<LessonView, 'starts_at' | 'rule_byday' |
     (a, b) => a - b,
   );
 }
+
+const oneMove = ({ lesson, startsAt, timeOffId }: RescheduleInput) =>
+  timeOffId === undefined
+    ? { scope: 'one' as const, startsAt }
+    : otherTimeBody({ lesson, startsAt, timeOffId });
 
 /**
  * POST /lessons/:id/reschedule body (R-SCH-07): `one` moves this occurrence; `rule` ends the rule
@@ -56,7 +76,7 @@ export function seriesDays(lesson: Pick<LessonView, 'starts_at' | 'rule_byday' |
 export function rescheduleBody(i: RescheduleInput): RescheduleRequest | null {
   const override = i.override ? { override: { reason: i.override } } : {};
   if (i.scope === 'one') {
-    return { scope: 'one', startsAt: i.startsAt, ...override, ...reasonPart(i.reason) };
+    return { ...oneMove(i), ...override, ...reasonPart(i.reason) };
   }
   const length = DURATIONS.find((d) => d === durationMin(i.lesson));
   if (!length) return null;
@@ -65,7 +85,7 @@ export function rescheduleBody(i: RescheduleInput): RescheduleRequest | null {
   return {
     scope: 'rule',
     newRule: {
-      teacherId: i.lesson.teacher.id,
+      teacherId: moveTeacher(i.lesson, 'rule').id,
       byday: [...new Set([rule.weekday, ...i.byday])].sort((a, b) => a - b),
       startTimeLocal: rule.startTimeLocal,
       tz,
