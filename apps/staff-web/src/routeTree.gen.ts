@@ -111,6 +111,7 @@ import { Route as TeacherStudentsIndexRouteImport } from './routes/teacher/stude
 import { Route as TeacherStudentsStudentIdRouteImport } from './routes/teacher/students.$studentId'
 import { Route as AdminpeopleStaffIndexRouteImport } from './routes/admin/(people)/staff.index'
 import { Route as AdminpeopleStaffStaffIdRouteImport } from './routes/admin/(people)/staff.$staffId'
+import { Route as AdminpeopleStaffDepartmentsRouteImport } from './routes/admin/(people)/staff.departments'
 import { Route as AdminStudentsStudentIdReportsRouteImport } from './routes/admin/students/$studentId_.reports'
 import { Route as AdminTeachersTeacherIdEarningsRouteImport } from './routes/admin/teachers/$teacherId_.earnings'
 import { Route as AdminStudentsStudentIdReportsLessonIdRouteImport } from './routes/admin/students/$studentId_.reports.$lessonId'
@@ -635,6 +636,12 @@ const AdminpeopleStaffStaffIdRoute = AdminpeopleStaffStaffIdRouteImport.update({
   path: '/staff/$staffId',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminpeopleStaffDepartmentsRoute =
+  AdminpeopleStaffDepartmentsRouteImport.update({
+    id: '/(people)/staff/departments',
+    path: '/staff/departments',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminStudentsStudentIdReportsRoute =
   AdminStudentsStudentIdReportsRouteImport.update({
     id: '/$studentId_/reports',
@@ -756,6 +763,7 @@ export interface FileRoutesByFullPath {
   '/teacher/reports/': typeof TeacherReportsIndexRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
   '/admin/staff/$staffId': typeof AdminpeopleStaffStaffIdRoute
+  '/admin/staff/departments': typeof AdminpeopleStaffDepartmentsRoute
   '/admin/students/$studentId/reports': typeof AdminStudentsStudentIdReportsRouteWithChildren
   '/admin/teachers/$teacherId/earnings': typeof AdminTeachersTeacherIdEarningsRoute
   '/admin/staff/': typeof AdminpeopleStaffIndexRoute
@@ -857,6 +865,7 @@ export interface FileRoutesByTo {
   '/teacher/reports': typeof TeacherReportsIndexRoute
   '/teacher/students': typeof TeacherStudentsIndexRoute
   '/admin/staff/$staffId': typeof AdminpeopleStaffStaffIdRoute
+  '/admin/staff/departments': typeof AdminpeopleStaffDepartmentsRoute
   '/admin/students/$studentId/reports': typeof AdminStudentsStudentIdReportsRouteWithChildren
   '/admin/teachers/$teacherId/earnings': typeof AdminTeachersTeacherIdEarningsRoute
   '/admin/staff': typeof AdminpeopleStaffIndexRoute
@@ -965,6 +974,7 @@ export interface FileRoutesById {
   '/teacher/reports/': typeof TeacherReportsIndexRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
   '/admin/(people)/staff/$staffId': typeof AdminpeopleStaffStaffIdRoute
+  '/admin/(people)/staff/departments': typeof AdminpeopleStaffDepartmentsRoute
   '/admin/students/$studentId_/reports': typeof AdminStudentsStudentIdReportsRouteWithChildren
   '/admin/teachers/$teacherId_/earnings': typeof AdminTeachersTeacherIdEarningsRoute
   '/admin/(people)/staff/': typeof AdminpeopleStaffIndexRoute
@@ -1074,6 +1084,7 @@ export interface FileRouteTypes {
     | '/teacher/reports/'
     | '/teacher/students/'
     | '/admin/staff/$staffId'
+    | '/admin/staff/departments'
     | '/admin/students/$studentId/reports'
     | '/admin/teachers/$teacherId/earnings'
     | '/admin/staff/'
@@ -1175,6 +1186,7 @@ export interface FileRouteTypes {
     | '/teacher/reports'
     | '/teacher/students'
     | '/admin/staff/$staffId'
+    | '/admin/staff/departments'
     | '/admin/students/$studentId/reports'
     | '/admin/teachers/$teacherId/earnings'
     | '/admin/staff'
@@ -1282,6 +1294,7 @@ export interface FileRouteTypes {
     | '/teacher/reports/'
     | '/teacher/students/'
     | '/admin/(people)/staff/$staffId'
+    | '/admin/(people)/staff/departments'
     | '/admin/students/$studentId_/reports'
     | '/admin/teachers/$teacherId_/earnings'
     | '/admin/(people)/staff/'
@@ -2027,6 +2040,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminpeopleStaffStaffIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/(people)/staff/departments': {
+      id: '/admin/(people)/staff/departments'
+      path: '/staff/departments'
+      fullPath: '/admin/staff/departments'
+      preLoaderRoute: typeof AdminpeopleStaffDepartmentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/students/$studentId_/reports': {
       id: '/admin/students/$studentId_/reports'
       path: '/$studentId/reports'
@@ -2177,6 +2197,7 @@ interface AdminRouteChildren {
   AdminLeaveLessonsIndexRoute: typeof AdminLeaveLessonsIndexRoute
   AdminShortLinksIndexRoute: typeof AdminShortLinksIndexRoute
   AdminpeopleStaffStaffIdRoute: typeof AdminpeopleStaffStaffIdRoute
+  AdminpeopleStaffDepartmentsRoute: typeof AdminpeopleStaffDepartmentsRoute
   AdminpeopleStaffIndexRoute: typeof AdminpeopleStaffIndexRoute
 }
 
@@ -2218,6 +2239,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminLeaveLessonsIndexRoute: AdminLeaveLessonsIndexRoute,
   AdminShortLinksIndexRoute: AdminShortLinksIndexRoute,
   AdminpeopleStaffStaffIdRoute: AdminpeopleStaffStaffIdRoute,
+  AdminpeopleStaffDepartmentsRoute: AdminpeopleStaffDepartmentsRoute,
   AdminpeopleStaffIndexRoute: AdminpeopleStaffIndexRoute,
 }
 

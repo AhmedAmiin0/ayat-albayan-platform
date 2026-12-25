@@ -1,9 +1,12 @@
 import type { HrSettingsView } from '@ab/shared';
 
 /** What each tab's own page is given. */
-export interface TabPageProps {
+export interface TabPageProps extends AddingProps {
   settings: HrSettingsView;
-  /** The «new» button beside the tabs was pressed: the page opens its empty form. */
+}
+
+export interface AddingProps {
+  /** The «new» button over the table was pressed: its empty form opens. */
   adding: boolean;
   onAdded: () => void;
 }

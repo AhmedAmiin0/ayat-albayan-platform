@@ -61,6 +61,13 @@ describe('pagePermission', () => {
     expect(pagePermission('/admin/settings/hr')).toBe('settings.read');
   });
 
+  it('the departments open with staff.read and staff.write alone, never with the papers', () => {
+    const path = '/admin/staff/departments';
+    expect(adminRedirect(me('staff.read', 'staff.write'), path)).toBeNull();
+    expect(adminRedirect(me('staff.papers'), path)).toBe('/admin/staff');
+    expect(firstAllowedPage(me('staff.read', 'staff.write'))).toBe('/admin/staff');
+  });
+
   it('the lessons in a leave need lessons.write, and are never where somebody lands', () => {
     expect(pagePermission('/admin/leave-lessons')).toBe('lessons.write');
     expect(pagePermission('/admin/leave-lessons/o1')).toBe('lessons.write');
