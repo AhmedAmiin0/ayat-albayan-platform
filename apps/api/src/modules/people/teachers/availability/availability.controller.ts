@@ -7,13 +7,17 @@ import { orNotFound } from '@/common/http/http';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { OwnTeacherGuard } from '@/modules/people/teachers/own-teacher.guard';
 import { AvailabilityRepo } from './availability.repo';
+import { TimeOffReasons } from './reasons';
 
 /** Weekly grid + time-off (R-TCH-02). Admin for anyone; a teacher only for their own row. */
 @ApiBearerAuth()
 @UseGuards(OwnTeacherGuard)
 @Controller()
 export class AvailabilityController {
-  constructor(private readonly availability: AvailabilityRepo) {}
+  constructor(
+    private readonly availability: AvailabilityRepo,
+    private readonly reasons: TimeOffReasons,
+  ) {}
 
   @Route(routes.grid)
   grid(@RouteInput() { params }: RouteInputOf<typeof routes.grid>): Promise<AvailabilityRow[]> {
@@ -31,8 +35,11 @@ export class AvailabilityController {
   }
 
   @Route(routes.timeOff)
-  timeOff(@RouteInput() { params }: RouteInputOf<typeof routes.timeOff>): Promise<TimeOff[]> {
-    return this.availability.listTimeOff(params.id);
+  async timeOff(
+    @RouteInput() { params }: RouteInputOf<typeof routes.timeOff>,
+    @CurrentUser() user: AuthUser,
+  ): Promise<TimeOff[]> {
+    return this.reasons.readBy(user, await this.availability.listTimeOff(params.id));
   }
 
   @Route(routes.addTimeOff)
