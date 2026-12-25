@@ -9775,7 +9775,8 @@
     },
     "model": {
      "type": "string",
-     "maxLength": 100
+     "maxLength": 100,
+     "pattern": "^(?:claude-[a-z0-9-]+)?$"
     },
     "key": {
      "type": "string",
@@ -125858,7 +125859,8 @@
     },
     "model": {
      "type": "string",
-     "maxLength": 100
+     "maxLength": 100,
+     "pattern": "^(?:claude-[a-z0-9-]+)?$"
     }
    },
    "required": [
@@ -125910,7 +125912,8 @@
     },
     "model": {
      "type": "string",
-     "maxLength": 100
+     "maxLength": 100,
+     "pattern": "^(?:claude-[a-z0-9-]+)?$"
     },
     "key": {
      "type": "string",

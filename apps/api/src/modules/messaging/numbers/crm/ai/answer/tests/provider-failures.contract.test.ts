@@ -39,6 +39,19 @@ describe('the provider adapter: failures map to kinds by the SDK error classes',
     });
   });
 
+  it.each([
+    [400, 'invalid_request_error'],
+    [404, 'not_found_error'],
+  ])('%i (a request or model the provider does not take): bad_answer', async (status, type) => {
+    const { adapter } = adapterWith(async () => failure(status, type));
+    expect(await adapter.ask(ask())).toEqual({ kind: 'failed', failure: 'bad_answer' });
+  });
+
+  it('the model setting failing to load is a failure, not a throw', async () => {
+    const { adapter } = adapterWith(async () => failure(500, 'api_error'), { model: 'boom' });
+    expect(await adapter.ask(ask())).toMatchObject({ kind: 'failed' });
+  });
+
   it('a network error: unreachable', async () => {
     const { adapter } = adapterWith(async () => {
       throw new TypeError('fetch failed');

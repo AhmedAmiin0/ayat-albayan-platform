@@ -3,7 +3,7 @@ import type { ChatTextRow } from '@/modules/messaging/numbers/crm/ai/store';
 import { maskForProvider } from './mask';
 
 /** docs/77 §8: the provider sees at most this many of the chat's latest text messages. */
-export const TURNS_MAX = 10;
+const TURNS_MAX = 10;
 
 /** Rows that only change another message; a button reply is the client's own text. */
 const MARKERS: ReadonlySet<string> = new Set(['reaction', 'edit', 'revoke']);

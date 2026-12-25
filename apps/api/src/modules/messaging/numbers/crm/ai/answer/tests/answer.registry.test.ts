@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SettingsService } from '@/common/settings/settings.service';
 import { FakeAnswerAdapter } from '@/modules/messaging/numbers/crm/ai/answer/answer.fake.adapter';
 import { AnswerRegistry } from '@/modules/messaging/numbers/crm/ai/answer/answer.registry';
-import { AnswersSettings } from '@/modules/messaging/numbers/crm/ai/settings/answers.settings';
+import { AnswersSettings } from '@/modules/messaging/numbers/crm/ai/settings';
 
 const store = { all: async () => SETTING_DEFAULTS } as unknown as SettingsService;
 const settings = new AnswersSettings(store);

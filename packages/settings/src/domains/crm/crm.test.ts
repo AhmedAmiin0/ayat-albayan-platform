@@ -21,22 +21,19 @@ describe('the crm section switches (docs/77 §5)', () => {
     ]);
   });
 
-  it.each(CRM_SETTING_KEYS)(
-    '%s is a bool, off by default, owned by the crm sections route',
-    (key) => {
-      expect(SETTINGS_REGISTRY[key]).toMatchObject({
-        type: 'bool',
-        default: false,
-        module: 'crm',
-        ownedBy: 'crm_sections',
-        form: false,
-        patch: false,
-        public: true,
-      });
-      expect(SETTING_DEFAULTS[key]).toBe(false);
-      expect(OWNED_SETTING_KEYS[key]).toBe('crm_sections');
-    },
-  );
+  it.each(CRM_SETTING_KEYS)('%s is a bool, off by default, owned by the crm sections route', (key) => {
+    expect(SETTINGS_REGISTRY[key]).toMatchObject({
+      type: 'bool',
+      default: false,
+      module: 'crm',
+      ownedBy: 'crm_sections',
+      form: false,
+      patch: false,
+      public: true,
+    });
+    expect(SETTING_DEFAULTS[key]).toBe(false);
+    expect(OWNED_SETTING_KEYS[key]).toBe('crm_sections');
+  });
 
   it('maps each section to its own key', () => {
     expect(CRM_SECTIONS.map((s) => CRM_SECTION_KEY[s])).toEqual(CRM_SETTING_KEYS);

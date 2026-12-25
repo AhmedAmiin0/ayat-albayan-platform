@@ -7,7 +7,7 @@ import { AnswersKey } from './answers-key';
 import { AnswersSettings } from './answers.settings';
 import { settingsView, settingsWrite } from './answers-settings.mapper';
 
-/** GET / PUT /crm/answers/settings; the provider key is changed in «التكاملات» only. */
+/** GET / PUT /crm/answers/settings; the provider key is changed in the integrations page only. */
 @Injectable()
 export class AnswersSettingsService {
   constructor(

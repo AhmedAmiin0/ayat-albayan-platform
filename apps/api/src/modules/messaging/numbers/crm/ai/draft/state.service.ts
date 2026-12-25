@@ -16,7 +16,9 @@ export class AnswerStateService {
 
   async set(user: AuthUser, id: string, body: CrmAnswerStateBody): Promise<void> {
     const row = await this.answers.byId(id);
-    if (!row || row.state === 'handed_over') throw notFound('answer_not_found');
+    if (!row || row.mode !== 'draft' || row.state === 'handed_over') {
+      throw notFound('answer_not_found');
+    }
     if (row.asked_by !== user.id) throw refuse('answers_not_yours', 403);
     await this.answers.setState(id, body.state);
     await this.audit.record({

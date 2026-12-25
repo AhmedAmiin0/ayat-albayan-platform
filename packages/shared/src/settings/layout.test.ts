@@ -134,7 +134,6 @@ describe('settings page layout', () => {
   it('appearance holds no setting (the theme is per browser)', () => {
     expect(SETTINGS_LAYOUT.appearance).toEqual([]);
   });
-
   it('settingSection names the section that lists the key', () => {
     for (const id of SETTINGS_SECTIONS)
       for (const key of SETTINGS_LAYOUT[id]) expect(settingSection(key)).toBe(id);
@@ -142,7 +141,6 @@ describe('settings page layout', () => {
     expect(settingSection('feedback_rate_window_min')).toBe('academy');
     expect(settingSection('recording_retention_days')).toBe('academy');
   });
-
   it('every section has a title in ar.json and en.json', () => {
     const missing = SETTINGS_SECTIONS.map((id) => `settings.sections.${id}`).filter(
       (p) => typeof at(ar, p) !== 'string' || typeof at(en, p) !== 'string',

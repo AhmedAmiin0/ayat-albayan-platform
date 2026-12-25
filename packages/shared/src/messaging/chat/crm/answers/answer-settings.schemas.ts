@@ -15,11 +15,16 @@ export const crmAnswerSettingsSaveSchema = z.object({
   families: z.boolean(),
   provider: crmAnswerProviderSchema,
   tone: z.string().trim().max(CRM_ANSWER_TONE_MAX),
-  model: z.string().trim().max(CRM_ANSWER_MODEL_MAX),
+  /** Empty: the adapter's own constant; else a model id as the provider names it. */
+  model: z
+    .string()
+    .trim()
+    .max(CRM_ANSWER_MODEL_MAX)
+    .regex(/^(?:claude-[a-z0-9-]+)?$/),
 });
 export type CrmAnswerSettingsSave = z.infer<typeof crmAnswerSettingsSaveSchema>;
 
-/** Whether the provider key is in «التكاملات»; the key itself is never returned. */
+/** Whether the provider key is in the integrations page; the key itself is never returned. */
 export const CRM_ANSWER_KEY_STATES = ['saved', 'missing'] as const;
 
 export const crmAnswerSettingsSchema = crmAnswerSettingsSaveSchema.extend({

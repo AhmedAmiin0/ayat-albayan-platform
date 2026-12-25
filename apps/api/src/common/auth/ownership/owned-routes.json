@@ -119,6 +119,7 @@
   "GET /threads/:phone/messages/:messageId/pdf/:page": "apps/api/src/modules/messaging/inbox/files/tests/thread-file.foreign-id.http.test.ts",
   "GET /threads/:phone/search": "apps/api/src/modules/messaging/inbox/reads/search/tests/chat-search.http.test.ts",
   "PATCH /chat-lists/:id": "apps/api/src/modules/messaging/chat-lists/chat-lists.foreign-id.http.test.ts",
+  "PATCH /crm/answers/:id": "apps/api/src/modules/messaging/numbers/crm/ai/tests/crm-answers.foreign-id.http.test.ts",
   "PATCH /crm/contact-views/:id": "apps/api/src/modules/messaging/numbers/crm/contacts/tests/crm-contacts.foreign-id.http.test.ts",
   "PATCH /crm/contacts/:id": "apps/api/src/modules/messaging/numbers/crm/contacts/tests/crm-contacts.foreign-id.http.test.ts",
   "PATCH /lesson-files/:id/visibility": "apps/api/src/modules/teaching/student-recordings/lesson-files/lesson-files.foreign-id.test.ts",

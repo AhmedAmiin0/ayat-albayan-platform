@@ -30,6 +30,11 @@ describe('handOverReason: when a person replies instead of a draft (docs/77 §8)
     expect(handOverReason([client('متى؟'), client('وكيف أدفع؟')])).toBe('payment');
   });
 
+  it("a child's health anywhere in what would be sent hands over, even before the last reply", () => {
+    const turns = [client('ابني مريض في المستشفى'), academy('شفاه الله'), client('كم الرسوم؟')];
+    expect(handOverReason(turns)).toBe('child_welfare');
+  });
+
   it('the academy writing last leaves nothing to hand over', () => {
     expect(handOverReason([client('إلغاء'), academy('مرحبا')])).toBeNull();
     expect(handOverReason([])).toBeNull();

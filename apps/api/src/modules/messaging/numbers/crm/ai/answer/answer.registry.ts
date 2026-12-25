@@ -1,9 +1,8 @@
-import type { CrmAnswerProvider } from '@ab/settings';
 import { Inject, Injectable } from '@nestjs/common';
-import { AnswersSettings } from '@/modules/messaging/numbers/crm/ai/settings/answers.settings';
+import { AnswersSettings } from '@/modules/messaging/numbers/crm/ai/settings';
 import type { AnswerPort } from './answer.port';
+import type { AnswerAdapters } from './answer.types';
 
-export type AnswerAdapters = Readonly<Record<CrmAnswerProvider, AnswerPort>>;
 export const ANSWER_ADAPTERS = Symbol('ANSWER_ADAPTERS');
 
 /** The adapter of the provider setting; a second provider is one more entry here. */

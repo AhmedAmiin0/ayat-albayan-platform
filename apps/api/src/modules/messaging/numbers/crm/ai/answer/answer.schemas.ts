@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ANSWER_FAILURES = [
+const ANSWER_FAILURES = [
   'missing_key',
   'bad_key',
   'busy',

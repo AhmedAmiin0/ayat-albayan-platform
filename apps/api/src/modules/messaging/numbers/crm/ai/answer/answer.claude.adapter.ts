@@ -7,14 +7,14 @@ import { wireReply } from './wire/wire-reply';
 import { wireRequest } from './wire/wire-request';
 
 /** The model drafts are written with unless the model setting names another. */
-export const ANSWER_MODEL = 'claude-opus-5-6';
+const ANSWER_MODEL = 'claude-opus-5-6';
 
 /** Per attempt; one retry, so a call ends within 45 s with the backoff (the draft's deadline). */
 const TIMEOUT_MS = 20_000;
 
 type Fetch = (url: string | URL | Request, init?: RequestInit) => Promise<Response>;
 type Client = Pick<Anthropic, 'beta'>;
-export type ClaudeFactory = (key: string) => Client;
+type ClaudeFactory = (key: string) => Client;
 export const CLAUDE_FACTORY = Symbol('CLAUDE_FACTORY');
 
 /** One client per key; `fetch` and `timeoutMs` are for the contract tests only. */
@@ -35,6 +35,8 @@ const FAILURES: readonly (readonly [ErrorClass, AnswerFailure])[] = [
   [Anthropic.APIConnectionError, 'unreachable'],
   [Anthropic.AuthenticationError, 'bad_key'],
   [Anthropic.PermissionDeniedError, 'bad_key'],
+  [Anthropic.BadRequestError, 'bad_answer'],
+  [Anthropic.NotFoundError, 'bad_answer'],
   [Anthropic.RateLimitError, 'busy'],
   [Anthropic.InternalServerError, 'busy'],
 ];
@@ -65,8 +67,8 @@ export class ClaudeAnswerAdapter implements AnswerPort {
   async ask(input: AnswerAsk): Promise<AnswerResult> {
     const key = this.key.read();
     if (!key) return { kind: 'failed', failure: 'missing_key' };
-    const model = (await this.models.model()) || ANSWER_MODEL;
     try {
+      const model = (await this.models.model()) || ANSWER_MODEL;
       const message = await this.client(key).beta.messages.create(wireRequest(input, model), {
         signal: input.signal,
       });

@@ -15,7 +15,7 @@ import { SettingsService } from '@/common/settings/settings.service';
 import { CrmAnswersModule } from '@/modules/messaging/numbers/crm/ai';
 import { ANSWER_ADAPTERS } from '@/modules/messaging/numbers/crm/ai/answer';
 import { FakeAnswerAdapter } from '@/modules/messaging/numbers/crm/ai/answer/answer.fake.adapter';
-import { AnswersKey } from '@/modules/messaging/numbers/crm/ai/settings/answers-key';
+import { AnswersKey } from '@/modules/messaging/numbers/crm/ai/settings';
 import {
   AnswersChatRepo,
   AnswersRepo,

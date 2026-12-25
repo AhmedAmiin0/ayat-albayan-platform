@@ -64,14 +64,19 @@ export const ask = (over: Partial<AnswerAsk> = {}): AnswerAsk => ({
 
 type Answer = (url: unknown, init?: RequestInit) => Promise<Response>;
 
-/** The adapter with a fake fetch; `key: null` = no key saved in «التكاملات». */
+/** The adapter with a fake fetch; `key: null` = no key saved in the integrations page. */
 export function adapterWith(answer: Answer, opts: { key?: string | null; model?: string } = {}) {
   const fetch = vi.fn(answer);
   const key = opts.key === undefined ? 'invented-test-key' : opts.key;
   const adapter = new ClaudeAnswerAdapter(
     (k) => claudeClient({ key: k, fetch, timeoutMs: 50 }),
     { read: () => key ?? undefined },
-    { model: async () => opts.model ?? '' },
+    {
+      model: async () => {
+        if (opts.model === 'boom') throw new Error('settings down');
+        return opts.model ?? '';
+      },
+    },
   );
   return { adapter, fetch };
 }

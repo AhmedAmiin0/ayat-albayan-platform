@@ -71,6 +71,10 @@ describe('answers contracts (docs/77 §8)', () => {
       false,
     );
     expect(crmAnswerSettingsSaveSchema.safeParse({ ...ok, mode: 'always' }).success).toBe(false);
+    expect(crmAnswerSettingsSaveSchema.safeParse({ ...ok, model: 'gpt 4' }).success).toBe(false);
+    expect(crmAnswerSettingsSaveSchema.parse({ ...ok, model: 'claude-opus-5-5' }).model).toBe(
+      'claude-opus-5-5',
+    );
   });
 
   it('the use page asks for a month or none', () => {

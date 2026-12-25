@@ -40,6 +40,7 @@ describe('migration 20261231000500: the answers tables', () => {
     expect(code).toMatch(/generated always as \([\s\S]*?public\.search_fold\(/);
     expect(code).not.toMatch(/create (or replace )?function public\.search_fold/);
     expect(code).toMatch(/using gin \(search\)/);
+    expect(code.indexOf("then 'teacher'")).toBeLessThan(code.indexOf("then 'family'"));
   });
 
   it('records each answer once per request id with its mode and state checks', () => {

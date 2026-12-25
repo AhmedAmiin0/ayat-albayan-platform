@@ -58,7 +58,8 @@ export class DraftService {
       buckets: [{ key: `crm-answers:${user.id}`, max: PER_MINUTE }],
       windowMs: 60_000,
     });
-    return this.once(`${user.id}:${body.conversation_id}`, () => this.write(user, body));
+    const keys = [`chat:${user.id}:${body.conversation_id}`, `request:${body.request_id}`];
+    return this.once(keys, () => this.write(user, body));
   }
 
   private async again(user: AuthUser, body: CrmAnswerDraftBody, before: AnswerRow) {
@@ -88,13 +89,14 @@ export class DraftService {
     });
   }
 
-  private async once<T>(key: string, work: () => Promise<T>): Promise<T> {
-    if (this.running.has(key)) throw refuse('answers_draft_running');
-    this.running.add(key);
+  /** One running draft per person and chat, and per request id (this API instance). */
+  private async once<T>(keys: readonly string[], work: () => Promise<T>): Promise<T> {
+    if (keys.some((k) => this.running.has(k))) throw refuse('answers_draft_running');
+    keys.forEach((k) => this.running.add(k));
     try {
       return await work();
     } finally {
-      this.running.delete(key);
+      keys.forEach((k) => this.running.delete(k));
     }
   }
 }

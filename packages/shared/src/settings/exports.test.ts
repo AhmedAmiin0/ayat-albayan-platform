@@ -115,7 +115,6 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     >();
     expectTypeOf<JoinWindowConfig>().toEqualTypeOf<{ opensBeforeMin: number; closesAfterMin: number }>();
   });
-
   it('the public and custom-config types keep their shape', () => {
     expectTypeOf<PublicSettingKey>().toEqualTypeOf<
       | 'academy_contact' | 'academy_whatsapp_e164' | 'join_closes_after_min' | 'join_opens_before_min'
@@ -134,7 +133,6 @@ describe('@ab/shared export surface (settings, custom config, integrations, goog
     expectTypeOf<keyof CustomConfigView>().toEqualTypeOf<'key' | 'value' | 'description' | 'isPublic' | 'updatedAt' | 'updatedBy'>();
     expectTypeOf<CustomConfigUpsert['isPublic']>().toEqualTypeOf<boolean>();
   });
-
   it.each(NEW_NAMES)('%s is added', (name) => {
     expect(surface[name]).toBeDefined();
   });

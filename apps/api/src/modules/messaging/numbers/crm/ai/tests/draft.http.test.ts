@@ -100,6 +100,26 @@ describe('POST /crm/answers/draft', () => {
     expect((await first).statusCode).toBe(200);
   });
 
+  it('the same request id on two chats at once calls the provider once', async () => {
+    let release = (): void => {};
+    const slow = new Promise<void>((done) => {
+      release = done;
+    });
+    const ask = t.provider.ask.bind(t.provider);
+    vi.spyOn(t.provider, 'ask').mockImplementationOnce(async (input) => {
+      await slow;
+      return ask(input);
+    });
+    const first = t.call(draft());
+    await vi.waitFor(() => expect(t.provider.ask).toHaveBeenCalled());
+    const other = { conversation_id: 'c0000000-0000-4000-8000-0000000000c2', request_id: REQ };
+    const second = await t.call({ ...draft(), body: other });
+    expect([second.statusCode, second.json().code]).toEqual([409, 'answers_draft_running']);
+    release();
+    await first;
+    expect(t.provider.calls).toHaveLength(1);
+  });
+
   it('the per-minute limit answers 429 before anything is read', async () => {
     t.limit.takeOrThrow.mockRejectedValueOnce(
       new HttpException({ code: 'too_many_requests', message: 'too_many_requests' }, 429),

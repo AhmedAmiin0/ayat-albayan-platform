@@ -47,7 +47,7 @@ export class KnowledgeRepo {
     active: boolean;
     by: string;
   }): Promise<KnowledgeRow> {
-    const position = (await this.list()).length;
+    const position = (await this.lastPosition()) + 1;
     const { title, body, active } = w;
     const row = { title, body, active, position, created_by: w.by, updated_by: w.by };
     return one(await this.db.from('crm_ai_knowledge').insert(row).select(ITEM).single());
@@ -77,6 +77,19 @@ export class KnowledgeRepo {
         .select('id'),
     );
     return gone.length > 0;
+  }
+
+  /** -1 when there is no text yet; a new text goes after the last one. */
+  private async lastPosition(): Promise<number> {
+    const last = maybe(
+      await this.db
+        .from('crm_ai_knowledge')
+        .select('position')
+        .order('position', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    );
+    return last?.position ?? -1;
   }
 
   async exists(id: string): Promise<boolean> {

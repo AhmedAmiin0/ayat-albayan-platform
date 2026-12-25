@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AnswersKey } from '@/modules/messaging/numbers/crm/ai/settings/answers-key';
-import { AnswersSettings } from '@/modules/messaging/numbers/crm/ai/settings/answers.settings';
+import { AnswersKey, AnswersSettings } from '@/modules/messaging/numbers/crm/ai/settings';
 import {
   ANSWER_KEY,
   ANSWER_MODEL_SOURCE,
@@ -8,7 +7,8 @@ import {
   ClaudeAnswerAdapter,
   claudeClient,
 } from './answer.claude.adapter';
-import { ANSWER_ADAPTERS, type AnswerAdapters, AnswerRegistry } from './answer.registry';
+import { ANSWER_ADAPTERS, AnswerRegistry } from './answer.registry';
+import type { AnswerAdapters } from './answer.types';
 
 /** The provider behind its port; tests override ANSWER_ADAPTERS with the fake adapter. */
 @Module({

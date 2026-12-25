@@ -1,3 +1,5 @@
+import type { CrmAnswerProvider } from '@ab/settings';
+import type { AnswerPort } from './answer.port';
 import type { AnswerFailure } from './answer.schemas';
 
 /** One of the academy's texts as offered to the provider. */
@@ -33,3 +35,6 @@ export type AnswerResult =
   | ({ kind: 'no_answer' } & AnswerTokens)
   | ({ kind: 'refused' } & AnswerTokens)
   | { kind: 'failed'; failure: AnswerFailure };
+
+/** One adapter per provider the setting may name. */
+export type AnswerAdapters = Readonly<Record<CrmAnswerProvider, AnswerPort>>;

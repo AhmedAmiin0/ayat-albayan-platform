@@ -8,7 +8,7 @@
 --     same row). `text` is emptied after 90 days by crm_ai_answers_purge (a nightly API job);
 --     the counts and token numbers stay for the use page. No client text is stored here.
 --   * crm_ai_knowledge_find: the best few active texts for a question, at most 5.
---   * crm_answers_chat_kind: who the chat is with (new_client, family, student, teacher,
+--   * crm_answers_chat_kind: who the chat is with (new_client, student, teacher, family,
 --     applicant, unknown); the API asks before anything leaves the server.
 --   * crm_ai_answers_use: one month's counts, no names.
 --   * integration_secret_key_ok: the list of 20261106001500 plus ANSWERS_API_KEY (Vault name
@@ -108,15 +108,16 @@ create or replace function public.crm_ai_knowledge_find(p_question text, p_limit
   limit least(greatest(coalesce(p_limit, 3), 1), 5)
 $$;
 
--- Student before family (a student's own number is a guardian_phones row), then teacher,
--- applicant, and a lead that is not converted; everything else is unknown and gets no draft.
+-- Student first (a student's own number is a guardian_phones row), then teacher (a teacher who is
+-- also a parent stays a teacher, never drafted), family, applicant, and a lead that is not
+-- converted; everything else is unknown and gets no draft.
 create or replace function public.crm_answers_chat_kind(p_conversation uuid) returns text
   language sql stable security definer set search_path = '' as $$
   select case
     when c.id is null then 'unknown'
     when gp.student_id is not null then 'student'
-    when ct.guardian_id is not null or gp.phone_e164 is not null then 'family'
     when ct.teacher_id is not null or t.id is not null then 'teacher'
+    when ct.guardian_id is not null or gp.phone_e164 is not null then 'family'
     when ja.id is not null then 'applicant'
     when l.id is not null and l.status <> 'converted' then 'new_client'
     else 'unknown'

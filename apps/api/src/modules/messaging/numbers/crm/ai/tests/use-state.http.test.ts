@@ -86,6 +86,14 @@ describe('use, trial and state of the answers', () => {
       body: { state: 'sent' },
     });
     expect(over.statusCode).toBe(404);
+    t.answers.byId.mockResolvedValue(stored({ mode: 'try' }));
+    const trial = await t.call({
+      method: 'PATCH',
+      url: `/crm/answers/${ANSWER}`,
+      token: 'sales',
+      body: { state: 'sent' },
+    });
+    expect(trial.statusCode).toBe(404);
     expect(t.answers.setState).not.toHaveBeenCalled();
   });
 });
