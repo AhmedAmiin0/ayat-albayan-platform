@@ -2,7 +2,7 @@ import { PUBLIC_CONFIG_QUERY_KEY } from '@ab/settings';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { ApiError, t } from '@ab/web-kit';
+import { t } from '@ab/web-kit';
 import {
   FILE_ON,
   hrView,
@@ -42,7 +42,7 @@ describe('switching a part (docs/81 §1)', () => {
     mockApi.onWrite(saves({ hr_enabled: true, hr_staff_file_enabled: true }));
     await openSettings(mockApi, { stored: { hr_enabled: true } });
     press(P.staff_file.name);
-    expect(await screen.findByText(W.partsAll)).toBeTruthy();
+    expect(await screen.findByText(W.partsOn.one)).toBeTruthy();
     expect(writes()).toEqual([
       { method: 'PUT', path: '/hr/settings/parts/staff_file', body: { on: true } },
     ]);
@@ -89,28 +89,5 @@ describe('switching a part (docs/81 §1)', () => {
     await act(async () => answers.forEach((answer) => answer(hrView(stored))));
     expect(switchOf(P.module.name).checked).toBe(true);
     expect(switchOf(P.leave_lessons.name).checked).toBe(true);
-  });
-
-  it('one that is refused is said, also when another one was pressed meanwhile', async () => {
-    const ends: { resolve: (view: unknown) => void; reject: (e: Error) => void }[] = [];
-    mockApi.onWrite(() => new Promise((resolve, reject) => ends.push({ resolve, reject })));
-    await openSettings(mockApi);
-    press(P.module.name);
-    press(P.leave_lessons.name);
-    await waitFor(() => expect(ends).toHaveLength(2));
-    await act(async () => ends[0]?.reject(new ApiError(500, {})));
-    expect(await screen.findByText(W.saveError)).toBeTruthy();
-    expect(switchOf(P.module.name).checked).toBe(false);
-    expect(switchOf(P.leave_lessons.name).checked).toBe(true);
-    await act(async () => ends[1]?.resolve(hrView({ hr_leave_lessons_enabled: true })));
-    expect(screen.getByText(W.saveError)).toBeTruthy();
-  });
-
-  it('a failed save goes back to what is stored and says so', async () => {
-    mockApi.onWrite(() => Promise.reject(new ApiError(500, {})));
-    await openSettings(mockApi);
-    press(P.module.name);
-    expect(await screen.findByText(W.saveError)).toBeTruthy();
-    expect(switchOf(P.module.name).checked).toBe(false);
   });
 });

@@ -53,6 +53,12 @@ describe('a part that is built on another one (docs/81 §1)', () => {
     expect(screen.getByText(W.partsOn.two)).toBeTruthy();
   });
 
+  it('all three work: «all» is said', async () => {
+    const stored = { ...FILE_ON, hr_leave_requests_enabled: true, hr_pay_run_enabled: true };
+    await openSettings(mockApi, { stored });
+    expect(screen.getByText(W.partsAll)).toBeTruthy();
+  });
+
   it('two at once: somebody switched off the part it needs, so it is said and shown again', async () => {
     mockApi.onWrite(() => {
       mockApi.answer('GET', '/hr/settings', hrView({ hr_enabled: true }));

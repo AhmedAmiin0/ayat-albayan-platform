@@ -1,12 +1,13 @@
 import { View } from 'react-native';
-import { t, Button, Field, FilterPills, Section, ErrorLine } from '@ab/mobile-kit';
+import { t, Button, Field, FilterPills, Section, ErrorLine, usePublicConfig } from '@ab/mobile-kit';
+import { hrPartOn } from '@ab/settings';
 import {
   ALL,
-  ENTITIES,
   isFiltered,
   NO_FILTERS,
   ROLES,
   dateError,
+  entitiesOf,
   type ActivityFilters,
 } from './activity-filters';
 import { entityLabel, roleLabel } from './activity-format';
@@ -24,6 +25,7 @@ const pills = (values: readonly string[], label: (v: string) => string) => [
 /** Who (role), what (item) and when (from / to day): the filters the API takes, applied as typed. */
 export function ActivityFilterBar({ value, onChange }: ActivityFilterBarProps) {
   const a = t.mobileAdmin.activity;
+  const entities = entitiesOf(hrPartOn(usePublicConfig(), 'staff_file'));
   const err = dateError(value);
   const set = (patch: Partial<ActivityFilters>) => onChange({ ...value, ...patch });
   return (
@@ -38,7 +40,7 @@ export function ActivityFilterBar({ value, onChange }: ActivityFilterBarProps) {
       </Section>
       <Section title={a.entity}>
         <FilterPills
-          items={pills(ENTITIES, entityLabel)}
+          items={pills(entities, entityLabel)}
           value={value.entity}
           onChange={(entity) => set({ entity })}
           accessibilityLabel={a.entity}

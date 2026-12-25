@@ -3,6 +3,7 @@ import {
   permissionGroups,
   userRoleSchema,
   type Permission,
+  type PermissionGroup,
   type RoleView,
 } from '@ab/catalog';
 import { z } from 'zod';
@@ -67,8 +68,9 @@ export function grantsChanged(draft: readonly Permission[], saved: readonly Perm
   return draft.length !== saved.length || draft.some((key) => !held.has(key));
 }
 
-export const grantRows = (): GrantItem[] =>
-  permissionGroups().flatMap((group): GrantItem[] => [
+/** Each area with its grants under it, in the order given. */
+export const grantRows = (groups: readonly PermissionGroup[]): GrantItem[] =>
+  groups.flatMap((group): GrantItem[] => [
     { kind: 'area', id: `area:${group.area}`, area: group.area, keys: group.keys },
     ...group.keys.map((key): GrantItem => ({ kind: 'grant', id: `grant:${key}`, key })),
   ]);

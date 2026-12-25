@@ -96,12 +96,14 @@ describe('the kinds of papers (docs/81 §2, board SetPapers)', () => {
     ]);
   });
 
-  it('a refused «required» goes back and says so', async () => {
+  it('a refused «required» goes back, and its own row says why', async () => {
     mockApi.onWrite(() => Promise.reject(new ApiError(500, {})));
-    await open([contract]);
-    fireEvent.click(switchOf(requiredOf('عقد العمل')));
-    expect(await screen.findByText(t.hr.settingsPage.saveError)).toBeTruthy();
-    expect(switchOf(requiredOf('عقد العمل')).checked).toBe(true);
+    await open([contract, identity]);
+    fireEvent.click(switchOf(requiredOf('الهوية')));
+    await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(1));
+    const reason = rowOf('الهوية').getByRole('alert');
+    expect(reason.textContent).toBe(t.hr.settingsPage.saveError);
+    expect(switchOf(requiredOf('الهوية')).checked).toBe(true);
   });
 
   it('settings.read alone reads the table and changes nothing', async () => {

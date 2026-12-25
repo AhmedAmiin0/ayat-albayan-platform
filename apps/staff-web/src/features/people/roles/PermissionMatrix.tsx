@@ -1,4 +1,4 @@
-import { permissionGroups, type Permission } from '@ab/catalog';
+import type { Permission, PermissionGroup } from '@ab/catalog';
 import { t } from '@ab/web-kit';
 import { groupState, type GroupState } from './role-form';
 
@@ -32,6 +32,8 @@ function GroupBox({
 }
 
 export interface PermissionMatrixProps {
+  /** The sections to offer; `value` may hold rights of others, which stay as they are. */
+  groups: readonly PermissionGroup[];
   value: readonly Permission[];
   onToggle: (permission: Permission) => void;
   onToggleGroup: (keys: readonly Permission[]) => void;
@@ -40,6 +42,7 @@ export interface PermissionMatrixProps {
 }
 
 export function PermissionMatrix({
+  groups,
   value,
   onToggle,
   onToggleGroup,
@@ -47,7 +50,7 @@ export function PermissionMatrix({
 }: PermissionMatrixProps) {
   return (
     <div className="grid gap-4">
-      {permissionGroups().map((group) => {
+      {groups.map((group) => {
         const title = areas[group.area] ?? group.area;
         return (
           <fieldset key={group.area} className="grid gap-2 rounded-md border border-rule p-3">

@@ -33,6 +33,10 @@ export const roleLabel = (role: string): string => lookup(t.activity.roles, role
 export const entityLabel = (entity: string): string =>
   lookup(t.activity.entities, entity) ?? entity;
 
+/** The first half of an action key, as the filter names it: «papers», not one line's words. */
+export const actionGroupLabel = (group: string): string =>
+  lookup(t.activity.groups, group) ?? entityLabel(group);
+
 const failed = (status: number): boolean => status >= 400;
 
 export const resultStyle = (status: number): StatusStyle =>

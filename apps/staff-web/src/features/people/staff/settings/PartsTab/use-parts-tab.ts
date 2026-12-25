@@ -8,18 +8,18 @@ import type { PartsTabProps, PartSwitches } from './PartsTab.types';
 export function usePartsTab({ settings }: PartsTabProps) {
   const client = useQueryClient();
   const { can } = usePermissions();
-  const { shown, press, error } = useSwitchSaves(hrWrites.setPart, (view) =>
+  const { shown, press, errorOf } = useSwitchSaves(hrWrites.setPart, (view) =>
     client.setQueryData(hrSettings.queryKey, view),
   );
   const switches: PartSwitches = {
     canWrite: can('settings.write'),
     shown,
+    errorOf,
     toggle: (part, on) => press({ id: part, on, input: { part, on } }),
   };
   return {
     words: t.hr.settingsPage.alone,
     switches,
-    error,
     mastered: settings.parts.filter((part) => part.mastered),
     alone: settings.parts.filter((part) => !part.mastered),
   };

@@ -13,3 +13,4 @@ export {
   type HrValuesPatch,
 } from './hr-config.schemas';
 export { hrSettingsView, hrValueRows } from './hr-config';
+export { shownPermissionGroups } from './hr-rights';

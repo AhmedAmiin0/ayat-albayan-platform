@@ -1,3 +1,4 @@
+import { offeredNames } from '@ab/client-core';
 import { ACTIVITY_ROLES } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import type { ListParams } from '@ab/mobile-kit';
@@ -15,7 +16,7 @@ export const ALL = 'all';
 export const NO_FILTERS: ActivityFilters = { role: ALL, entity: ALL, from: '', to: '' };
 
 export const ROLES = ACTIVITY_ROLES;
-export const ENTITIES = Object.keys(t.activity.entities);
+export const entitiesOf = (staffFile: boolean) => offeredNames(t.activity.entities, staffFile);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -10,22 +10,25 @@ interface SwitchPress<I> {
 
 /**
  * The switches of one list, each saved at once: it shows the state being saved and takes no
- * second press meanwhile, while the others stay free. A refusal goes back to what is stored.
+ * second press meanwhile, while the others stay free. A refusal goes back to what is stored, and
+ * its reason belongs beside that switch: the top of a long list may be out of sight.
  */
 export function useSwitchSaves<I, O>(write: StaleWrite<I, O>, onAnswer?: (out: O) => void) {
   const { mutateAsync } = useHrWrite(write, onAnswer);
   const [saving, setSaving] = useState<ReadonlyMap<string, boolean>>(new Map());
-  const [error, setError] = useState<unknown>(null);
+  const [errors, setErrors] = useState<ReadonlyMap<string, unknown>>(new Map());
   const save = async ({ id, on, input }: SwitchPress<I>) => {
     if (saving.has(id)) return;
-    setError(null);
+    setErrors(new Map());
     setSaving((others) => new Map(others).set(id, on));
-    await mutateAsync(input).catch(setError);
+    await mutateAsync(input).catch((error: unknown) =>
+      setErrors((others) => new Map(others).set(id, error)),
+    );
     setSaving((others) => new Map([...others].filter(([other]) => other !== id)));
   };
   return {
     shown: (id: string, stored: boolean) => saving.get(id) ?? stored,
     press: (press: SwitchPress<I>) => void save(press),
-    error: hrErrorText(error),
+    errorOf: (id: string) => hrErrorText(errors.get(id) ?? null),
   };
 }

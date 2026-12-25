@@ -6846,7 +6846,15 @@
       "translations": "Translations",
       "staff": "Staff member",
       "departments": "Department",
-      "hr": "Staff files"
+      "hr": "Staff files",
+      "papers": "Staff paper",
+      "paper-kinds": "Kind of paper"
+    },
+    "groups": {
+      "authSession": "Sign-in session",
+      "staffPapers": "Staff paper",
+      "myPapers": "Own paper",
+      "paperKinds": "Kind of paper"
     },
     "verbs": {
       "create": "Create",
@@ -6862,7 +6870,10 @@
       "editContract": "Edit a contract:",
       "endWork": "End work:",
       "undoEnd": "Take back the end of work:",
-      "importPeople": "Add current people:"
+      "importPeople": "Add current people:",
+      "setPart": "Switch a part on or off:",
+      "saveValues": "Edit the settings:",
+      "keep": "Keep"
     },
     "actions": {
       "authSession": {

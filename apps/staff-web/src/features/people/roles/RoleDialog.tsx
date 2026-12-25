@@ -1,7 +1,8 @@
 import { STAFF_ROLES } from '@ab/catalog';
+import { shownPermissionGroups } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
-import { Button, Dialog, Field, FormAlert, Input, Select, t } from '@ab/web-kit';
+import { Button, Dialog, Field, FormAlert, Input, Select, t, usePublicConfig } from '@ab/web-kit';
 import { apiErrorText } from '@/features/finance/subscriptions';
 import { baseRoleLabel, deleteRole, ROLES_KEY, saveRole, type RoleView } from './api';
 import { PermissionMatrix } from './PermissionMatrix';
@@ -15,6 +16,7 @@ const P = t.permissions.page;
 export function RoleDialog({ role, onClose }: Props) {
   const queryClient = useQueryClient();
   const formId = useId();
+  const groups = shownPermissionGroups(usePublicConfig());
   const [form, setForm] = useState<RoleForm>(() => roleForm(role));
   const [nameError, setNameError] = useState<string | undefined>();
   const [confirming, setConfirming] = useState(false);
@@ -93,6 +95,7 @@ export function RoleDialog({ role, onClose }: Props) {
         </Field>
         <h3 className="text-sm font-bold text-ink">{P.permissions}</h3>
         <PermissionMatrix
+          groups={groups}
           value={form.permissions}
           disabled={fixedGrants}
           onToggle={(p) => setForm((f) => togglePermission(f, p))}

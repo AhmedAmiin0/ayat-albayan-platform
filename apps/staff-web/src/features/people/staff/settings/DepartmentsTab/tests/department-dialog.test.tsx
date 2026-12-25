@@ -23,6 +23,7 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 
 const G = t.hr.departments;
 const editName = G.edit.replace('{name}', TEACHING.name);
+const pickName = G.pickLeaderOf.replace('{name}', COORDINATION.name);
 const openDialog = async (button: string, title: string) => {
   fireEvent.click(await screen.findByRole('button', { name: button }));
   return within(screen.getByRole('dialog', { name: title }));
@@ -57,7 +58,7 @@ describe('a department', () => {
   it('«choose a leader» opens its form, and only the leader is sent', async () => {
     mockApi.onWrite(() => ({ ...COORDINATION, leader: TEACHING.leader }));
     const title = G.edit.replace('{name}', COORDINATION.name);
-    const dialog = await openDialog(G.pickLeaderOf.replace('{name}', COORDINATION.name), title);
+    const dialog = await openDialog(pickName, title);
     fireEvent.click(await dialog.findByRole('radio', { name: /هدى سمير/ }));
     save();
     await waitFor(() => expect(sent()).toHaveLength(1));
@@ -66,6 +67,22 @@ describe('a department', () => {
       path: `/hr/departments/${COORDINATION.id}`,
       body: { leader_id: HUDA.id },
     });
+  });
+
+  it('the button leaves with the choice, and the focus goes to the departments', async () => {
+    const led = { ...COORDINATION, leader: TEACHING.leader };
+    mockApi.onWrite(() => {
+      mockApi.answer('GET', '/hr/departments', { items: [TEACHING, led], without: 0 });
+      return led;
+    });
+    const opener = await screen.findByRole('button', { name: pickName });
+    opener.focus();
+    const dialog = await openDialog(pickName, G.edit.replace('{name}', COORDINATION.name));
+    fireEvent.click(await dialog.findByRole('radio', { name: /هدى سمير/ }));
+    save();
+    await waitFor(() => expect(opener.isConnected).toBe(false));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: G.caption }));
   });
 
   it('the leader is taken away and the department switched off, in one save', async () => {

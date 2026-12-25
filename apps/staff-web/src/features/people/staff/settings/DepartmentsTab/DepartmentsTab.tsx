@@ -3,20 +3,20 @@ import { STAFF_TABLE_BOX, StaffTable } from '@/features/people/staff/StaffTable'
 import type { AddingProps } from '@/features/people/staff/settings/tab-page.types';
 import { DepartmentDialog } from './DepartmentDialog';
 import { DepartmentRow } from './DepartmentRow';
-import { DEPARTMENT_HEADS, hasNobody } from './departments-tab.helpers';
+import { DEPARTMENT_HEADS, hasNoDepartment } from './departments-tab.helpers';
 import { useDepartmentsTab } from './use-departments-tab';
 import { WithoutLine } from './WithoutLine';
 
 /** Board SetDepartments: who leads each department and who is in it. */
 export function DepartmentsTab(props: AddingProps) {
-  const { words, groups, dialog, onEdit } = useDepartmentsTab(props);
+  const { section, words, groups, dialog, onEdit } = useDepartmentsTab(props);
   return (
-    <div className="grid gap-4">
+    <section ref={section} tabIndex={-1} aria-label={words.caption} className="grid gap-4">
       <QueryState
         query={groups}
         rows={4}
         errorText={words.loadError}
-        isEmpty={hasNobody}
+        isEmpty={hasNoDepartment}
         empty={<EmptyState title={words.empty}>{words.emptyHint}</EmptyState>}
       >
         {({ items, without }) => (
@@ -33,6 +33,6 @@ export function DepartmentsTab(props: AddingProps) {
         )}
       </QueryState>
       {dialog && <DepartmentDialog {...dialog} />}
-    </div>
+    </section>
   );
 }

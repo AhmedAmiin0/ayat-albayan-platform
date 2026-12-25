@@ -10,7 +10,7 @@ import { useSwitchSaves } from '@/features/people/staff/settings/use-switch-save
 export function usePaperKindsTab({ adding, onAdded }: TabPageProps) {
   const [editing, setEditing] = useState<StaffPaperKind | null>(null);
   const { can } = usePermissions();
-  const { shown, press, error } = useSwitchSaves(kindWrites.edit);
+  const { shown, press, errorOf } = useSwitchSaves(kindWrites.edit);
   const close = () => {
     setEditing(null);
     onAdded();
@@ -18,7 +18,7 @@ export function usePaperKindsTab({ adding, onAdded }: TabPageProps) {
   return {
     words: t.hr.paperKinds,
     kinds: useQuery(paperKinds),
-    error,
+    errorOf,
     dialog: adding || editing !== null ? { kind: editing, onClose: close } : null,
     row: {
       canWrite: can('settings.write'),
