@@ -12,6 +12,7 @@ import { reportPaper } from './report-paper.work';
 type Job = WorkJob<typeof reportPaperPayload>;
 
 const DONE: WorkEnd = { state: 'done' };
+const GIVEN_UP: WorkEnd = { state: 'failed', code: 'given_up_before' };
 
 /**
  * Prints one report, stores it, queues the family's message and marks it ready, in that order: a
@@ -32,7 +33,8 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
 
   async take({ payload, signal }: Job): Promise<WorkEnd> {
     const paper = await this.repo.wanted(payload);
-    if (!paper) return this.over(payload);
+    // A round given up before, whose end was lost, ends as given up: its bell hangs on that.
+    if (!paper) return (await this.repo.givenUp(payload)) ? GIVEN_UP : DONE;
     const now = new Date();
     // Looked at again within a minute, so a window made shorter counts for this report too.
     if (paper.from > now) {
@@ -56,12 +58,6 @@ export class ReportPaperTaker implements WorkTaker<typeof reportPaperPayload> {
 
   askMissing(): Promise<number> {
     return this.repo.askMissing();
-  }
-
-  /** A round given up before, whose end was lost, ends as given up: its bell hangs on that. */
-  private async over(turn: PaperTurn): Promise<WorkEnd> {
-    const code = await this.repo.givenUp(turn);
-    return code === null ? DONE : { state: 'failed', code };
   }
 
   /** null: the notification rules could not be read. */

@@ -45,11 +45,10 @@ function fakeRepo(w: World) {
       if (waits(t)) Object.assign(w.row, { status: 'ready', path });
     }),
     failed: vi.fn((t: PaperTurn, error: string) => {
-      const mine = waits(t) || isIn(t, 'failed');
-      if (mine) Object.assign(w.row, { status: 'failed', error });
-      return Promise.resolve(mine);
+      if (waits(t)) Object.assign(w.row, { status: 'failed', error });
+      return Promise.resolve(isIn(t, 'failed'));
     }),
-    givenUp: vi.fn((t: PaperTurn) => Promise.resolve(isIn(t, 'failed') ? w.row.error : null)),
+    givenUp: vi.fn((t: PaperTurn) => Promise.resolve(isIn(t, 'failed'))),
     askMissing: vi.fn(() => Promise.resolve(0)),
   };
 }

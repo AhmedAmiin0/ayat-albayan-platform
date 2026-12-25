@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CLOCK_SLACK_MS, lookAgain, renderCutoff, renderFrom, SEND_GRACE_MS } from './render-cutoff';
+import {
+  CLOCK_SLACK_MS,
+  lookAgain,
+  renderCutoff,
+  renderFrom,
+  SEND_GRACE_MS,
+} from './render-cutoff';
 
 const NOW = new Date('2026-11-11T10:00:00Z');
 const at = (iso: string) => new Date(iso).getTime();
@@ -26,13 +32,16 @@ describe('renderCutoff (docs/46 D5, B3)', () => {
 });
 
 describe('renderFrom: the same rule for one report', () => {
-  it.each([0, 1, 30, 1440])('%i minutes: due exactly when renderCutoff lets it through', (minutes) => {
-    const submitted = new Date('2026-11-11T09:00:00Z');
-    const from = renderFrom(submitted, minutes);
-    expect(renderCutoff(from, minutes)).toEqual(submitted);
-    const before = new Date(from.getTime() - 1);
-    expect(renderCutoff(before, minutes).getTime()).toBeLessThan(submitted.getTime());
-  });
+  it.each([0, 1, 30, 1440])(
+    '%i minutes: due exactly when renderCutoff lets it through',
+    (minutes) => {
+      const submitted = new Date('2026-11-11T09:00:00Z');
+      const from = renderFrom(submitted, minutes);
+      expect(renderCutoff(from, minutes)).toEqual(submitted);
+      const before = new Date(from.getTime() - 1);
+      expect(renderCutoff(before, minutes).getTime()).toBeLessThan(submitted.getTime());
+    },
+  );
 });
 
 describe('lookAgain: when a waiting report is looked at next', () => {

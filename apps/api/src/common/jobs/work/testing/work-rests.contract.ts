@@ -7,8 +7,7 @@ const SECOND = 1_000;
 const BUSY: WorkEnd = { state: 'later', code: 'busy' };
 
 /** Answers in this order, and stays busy after the last. */
-const answering = (...ends: WorkEnd[]) =>
-  probeTaker(() => Promise.resolve(ends.shift() ?? BUSY));
+const answering = (...ends: WorkEnd[]) => probeTaker(() => Promise.resolve(ends.shift() ?? BUSY));
 
 /** What every WorkDelivery adapter must do between its items: rest, let go, give back. */
 export function workRestsContract(name: string, make: WorkHarnessFactory): void {

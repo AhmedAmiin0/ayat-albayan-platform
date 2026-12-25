@@ -118,7 +118,8 @@ describe('report.paper: the process is killed at any point', () => {
     expect([w.row.status, store.rows[0]?.state]).toEqual(['failed', 'open']);
     pass();
     await another();
-    expect(store.rows[0]).toMatchObject({ state: 'failed', code: 'rules_unread' });
+    expect(store.rows[0]).toMatchObject({ state: 'failed', code: 'given_up_before' });
+    expect(w.row.error).toBe('rules_unread');
   });
 
   it('killed in the third try when the report was ready: done, and nothing is given up', async () => {

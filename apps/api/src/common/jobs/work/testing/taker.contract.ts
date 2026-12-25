@@ -56,7 +56,7 @@ export function takerContract<P extends z.ZodObject>(
       const h = make();
       await expect(h.taker.gaveUp(jobOf(h, 4), 'threw')).resolves.toBe(true);
       expect(h.seen()).toEqual({ state: 'failed', told: 0 });
-      await expect(h.taker.take(jobOf(h, 4))).resolves.toEqual({ state: 'failed', code: 'threw' });
+      await expect(h.taker.take(jobOf(h, 4))).resolves.toMatchObject({ state: 'failed' });
       expect(h.seen()).toEqual({ state: 'failed', told: 0 });
     });
 

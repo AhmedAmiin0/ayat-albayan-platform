@@ -92,7 +92,14 @@ update public.lesson_reports set pdf_status = 'pending', pdf_error = null
  where status = 'submitted' and pdf_status = 'failed' and updated_at >= '2026-12-25 00:00+03';
 ```
 
-Look again after some minutes: `select count(*) from public.lesson_reports where status = 'submitted' and pdf_status = 'failed';` counts what is still without its PDF.
+Look again until nothing is left (one report at a time, some seconds each; one inside its teacher's edit window waits for that first):
+
+```sql
+select pdf_status, count(*) from public.lesson_reports
+ where status = 'submitted' and pdf_status in ('pending', 'rendering', 'failed') group by 1;
+```
+
+`failed` that comes back means that the repair did not hold.
 
 **A restored copy:** the reports without a PDF in it get `lesson_reports.paper_quiet` (docs/backups.md, step 8): nobody is told, whoever prints it and however often. The ones that waited get their PDF by themselves; one that had failed, or never had one asked for, gets it only when a person asks («Regenerate PDF»), and quietly too.
 

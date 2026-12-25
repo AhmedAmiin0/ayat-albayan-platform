@@ -8377,7 +8377,7 @@
       },
       "google_sync_alert": {
         "name": "System alerts for the admins",
-        "trigger": "When the system needs an admin: the Google account link expired, a teacher has no mapped calendar, a background job stopped or did not finish, or a report's PDF could not be made"
+        "trigger": "When the system needs an admin: the Google account link expired, a Facebook token expires soon, a teacher has no mapped calendar, a background job stopped or did not finish, or a report's PDF could not be made"
       },
       "channel_message": {
         "name": "Message in the student chat",
@@ -11089,7 +11089,7 @@
     "paperTitle": "No PDF: {student}'s report",
     "paperReason": "Prepare it again on the web: open «Report history» in the student's file and press «Regenerate PDF». The PDF for the lesson on {date} failed after several tries, and the family may still be without it.",
     "papersTitle": "Many reports have no PDF",
-    "papersReason": "Tell your technical contact: the PDFs of many reports failed within one day, so the cause is probably a general one. Once it is repaired, they can prepare them all again in one go."
+    "papersReason": "Tell your technical contact: the PDFs of many reports failed within one day, so the cause is probably a general one. Once it is repaired, they can prepare them all again in one go. This alert opens the reports of one of the students as an example."
   },
   "maintenance": {
     "planned": {

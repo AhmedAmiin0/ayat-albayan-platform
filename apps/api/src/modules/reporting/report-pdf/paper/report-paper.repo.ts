@@ -8,8 +8,6 @@ import type { FailedPaper, PaperTurn, WantedPaper } from './report-paper.types';
 
 /** `rendering` too: a process that died while printing leaves it, and the next try goes on. */
 const WAITS = ['pending', 'rendering'] as const;
-/** Given up again in the same round when the end of the first time was lost: still given up. */
-const MAY_FAIL = [...WAITS, 'failed'] as const;
 
 /**
  * lesson_reports.pdf_status as one round sees it. Every write asks for the round again, so an edit
@@ -47,8 +45,10 @@ export class ReportPaperRepo {
     return this.change(turn, { pdf_status: 'ready', pdf_path: path, pdf_error: null });
   }
 
-  failed(turn: PaperTurn, code: string): Promise<boolean> {
-    return this.change(turn, { pdf_status: 'failed', pdf_error: code }, MAY_FAIL);
+  /** true as well for a round that failed before (its item's end was lost): that reason stays. */
+  async failed(turn: PaperTurn, code: string): Promise<boolean> {
+    const marked = await this.change(turn, { pdf_status: 'failed', pdf_error: code });
+    return marked || this.givenUp(turn);
   }
 
   /** Whose report it is, when its PDF failed; null: it has one, waits for one, or is gone. */
@@ -65,18 +65,18 @@ export class ReportPaperRepo {
     return { student, startsAt: new Date(lesson.starts_at) };
   }
 
-  /** Why this very round was given up; null: it was not. */
-  async givenUp({ report_id: id, round }: PaperTurn): Promise<string | null> {
+  /** This very round failed before, here or under the timer of WORK_OFF. */
+  async givenUp({ report_id: id, round }: PaperTurn): Promise<boolean> {
     const { data, error } = await this.db
       .from('lesson_reports')
-      .select('pdf_error')
+      .select('id')
       .eq('id', id)
       .eq('paper_round', round)
       .eq('status', 'submitted')
       .eq('pdf_status', 'failed')
       .maybeSingle();
     if (error) throw pgError(error);
-    return data?.pdf_error ?? null;
+    return data !== null;
   }
 
   /** An item for each report that waits without one; says how many. */
@@ -86,18 +86,14 @@ export class ReportPaperRepo {
     return data;
   }
 
-  private async change(
-    turn: PaperTurn,
-    values: TablesUpdate<'lesson_reports'>,
-    from: typeof WAITS | typeof MAY_FAIL = WAITS,
-  ): Promise<boolean> {
+  private async change(turn: PaperTurn, values: TablesUpdate<'lesson_reports'>): Promise<boolean> {
     const { data, error } = await this.db
       .from('lesson_reports')
       .update(values)
       .eq('id', turn.report_id)
       .eq('paper_round', turn.round)
       .eq('status', 'submitted')
-      .in('pdf_status', from)
+      .in('pdf_status', WAITS)
       .select('id');
     if (error) throw pgError(error);
     return data.length > 0;

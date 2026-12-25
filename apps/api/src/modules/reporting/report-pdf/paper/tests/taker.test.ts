@@ -40,7 +40,6 @@ describe('ReportPaperTaker: when it prints', () => {
     expect(t.w.row).toMatchObject({ status: 'ready', path: 's1/l1.pdf' });
     expect(t.w.sent.size).toBe(0);
   });
-
 });
 
 describe('ReportPaperTaker: edited while it prints', () => {

@@ -37,9 +37,7 @@ test.describe('work items: upkeep and rights (SQL)', () => {
         where key = 'c:1'`;
       const oldest_due_at = (await itemOf(tx, 'c:1')).first_due_at;
       const rows = await tx`select * from public.work_health() where kind = ${PROBE}`;
-      expect(rows).toEqual([
-        { kind: PROBE, waiting: 1, held: 1, failed: 1, oldest_due_at },
-      ]);
+      expect(rows).toEqual([{ kind: PROBE, waiting: 1, held: 1, failed: 1, oldest_due_at }]);
     });
   });
 

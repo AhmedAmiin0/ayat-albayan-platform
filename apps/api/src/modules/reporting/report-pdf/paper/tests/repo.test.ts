@@ -55,16 +55,17 @@ describe('ReportPaperRepo: the report row of one round', () => {
     ]);
     expect(ready.eqs()).toEqual(MINE);
     expect(ready.argsOf(T, 'in')).toEqual(['pdf_status', ['pending', 'rendering']]);
-    const failed = setup({ [T]: [{ data: [] }] });
+    const failed = setup({ [T]: [{ data: [{ id: 'r1' }] }] });
     await failed.repo.failed(TURN, 'too_long');
     expect(failed.argsOf(T, 'update')).toEqual([{ pdf_status: 'failed', pdf_error: 'too_long' }]);
     expect(failed.eqs()).toEqual(MINE);
   });
 
-  it('failed: true again for a round that was given up before, so its end is not lost', async () => {
-    const t = setup({ [T]: [{ data: [{ id: 'r1' }] }] });
+  it('failed: true for a round that was given up before, and the reason of then stays', async () => {
+    const t = setup({ [T]: [{ data: [] }, { data: { id: 'r1' } }, { data: [] }, {}] });
     await expect(t.repo.failed(TURN, 'threw')).resolves.toBe(true);
-    expect(t.argsOf(T, 'in')).toEqual(['pdf_status', ['pending', 'rendering', 'failed']]);
+    expect(t.argsOf(T, 'in')).toEqual(['pdf_status', ['pending', 'rendering']]);
+    await expect(t.repo.failed(TURN, 'threw')).resolves.toBe(false);
   });
 
   it('whose: the student and the lesson of a report whose PDF failed, else null', async () => {
@@ -82,11 +83,11 @@ describe('ReportPaperRepo: the report row of one round', () => {
     await expect(t.repo.whose('r1')).resolves.toBeNull();
   });
 
-  it('givenUp: why this very round was given up, else null', async () => {
-    const t = setup({ [T]: [{ data: { pdf_error: 'threw' } }, { data: null }] });
-    await expect(t.repo.givenUp(TURN)).resolves.toBe('threw');
+  it('givenUp: whether this very round was given up', async () => {
+    const t = setup({ [T]: [{ data: { id: 'r1' } }, { data: null }] });
+    await expect(t.repo.givenUp(TURN)).resolves.toBe(true);
     expect(t.eqs()).toEqual([...MINE, ['pdf_status', 'failed']]);
-    await expect(t.repo.givenUp(TURN)).resolves.toBeNull();
+    await expect(t.repo.givenUp(TURN)).resolves.toBe(false);
   });
 
   it('askMissing: the SQL function, and how many it wrote', async () => {

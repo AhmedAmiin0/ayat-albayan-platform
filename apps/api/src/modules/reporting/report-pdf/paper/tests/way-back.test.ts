@@ -51,6 +51,16 @@ describe('report.paper: WORK_OFF there and back, with a report that waits', () =
     expect([w.printed, w.sent.size]).toEqual([[], 0]);
   });
 
+  it('switched on after the timer failed it: it ends as failed at once, and the cause stays', async () => {
+    const { w, store, worker } = await setup();
+    await worker('report.paper');
+    const error = "browserType.launch: Executable doesn't exist at /chromium";
+    Object.assign(w.row, { status: 'failed', error });
+    await worker('');
+    expect(store.rows[0]).toMatchObject({ state: 'failed', code: 'given_up_before', tries: 1 });
+    expect([w.row.error, w.printed]).toEqual([error, []]);
+  });
+
   it('switched on while the timer had it in hand: printed and told once', async () => {
     const { w, store, worker } = await setup();
     await worker('report.paper');
