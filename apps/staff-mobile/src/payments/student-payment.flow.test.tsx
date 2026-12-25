@@ -29,7 +29,7 @@ async function toPaymentForm(backend: ReturnType<typeof paymentBackend>['backend
   await fireEvent.changeText(await screen.findByLabelText(t.payments.amount), String(price));
   await fireEvent.press(screen.getByRole('radio', { name: t.enums.paymentMethod.bank }));
   await fireEvent.press(screen.getByRole('button', { name: m.takePhoto }));
-  expect(await screen.findByLabelText(FIRST)).toBeTruthy();
+  expect(await screen.findByText(FIRST)).toBeTruthy();
   return app;
 }
 
@@ -73,7 +73,7 @@ test('offline: the error line shows, the form keeps its values; retry re-sends t
   expect(app.pathname()).toBe('/students/payment/s1');
   expect(screen.getByLabelText(t.payments.amount).props.value).toBe(String(price));
   expect(screen.getByRole('radio', { name: t.enums.paymentMethod.bank, checked: true })).toBeTruthy();
-  expect(screen.getByLabelText(FIRST)).toBeTruthy();
+  expect(screen.getByText(FIRST)).toBeTruthy();
 
   await fireEvent.press(screen.getByRole('button', { name: m.record }));
   await waitFor(() => expect(app.pathname()).toBe('/students/s1'));

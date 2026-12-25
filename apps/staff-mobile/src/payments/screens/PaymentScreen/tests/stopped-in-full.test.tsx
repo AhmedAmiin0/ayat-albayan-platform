@@ -63,7 +63,7 @@ async function payTheRest() {
   await fireEvent.changeText(await screen.findByLabelText(p.amount), '50');
   await fireEvent.press(screen.getByRole('radio', { name: t.enums.paymentMethod.bank }));
   await press(p.mobile.pickPhoto);
-  await screen.findByLabelText(FIRST);
+  await screen.findByText(FIRST);
   await press(p.mobile.record);
   await waitFor(() => expect(posts()).toHaveLength(1));
 }
@@ -74,7 +74,7 @@ function expectFormKept() {
   expect(screen.getByDisplayValue('50')).toBeTruthy();
   const bank = { name: t.enums.paymentMethod.bank, checked: true };
   expect(screen.getByRole('radio', bank)).toBeTruthy();
-  expect(screen.getByLabelText(FIRST)).toBeTruthy();
+  expect(screen.getByText(FIRST)).toBeTruthy();
 }
 
 test('saved: the form stands until the answer, then back once and nothing more is sent; the empty text never shows', async () => {

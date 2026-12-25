@@ -91,7 +91,7 @@ test('bank: a photo in «المرفقات» → signed upload → POST /payments
   await renderWithQuery(<PaymentScreen />, client);
   await fill('١٤٥');
   await fireEvent.press(screen.getByRole('button', { name: m.takePhoto }));
-  expect(await screen.findByLabelText(t.payments.attachmentN.replace('{n}', '1'))).toBeTruthy();
+  expect(await screen.findByText(t.payments.attachmentN.replace('{n}', '1'))).toBeTruthy();
   expect(screen.queryByText(t.payments.receipt)).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: m.record }));
