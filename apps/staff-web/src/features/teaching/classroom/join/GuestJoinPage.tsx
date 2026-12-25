@@ -17,6 +17,7 @@ import {
   opensAtOf,
   opensAtText,
 } from '@ab/web-kit';
+import { MovingRoom } from '@ab/web-kit/room';
 import { LinkRoom } from '@/features/teaching/classroom/video-switch';
 import type { RoomClient } from '@ab/web-kit';
 
@@ -43,6 +44,11 @@ interface Props {
 /** A join with the name typed on the page (the lesson link's, a meeting's). */
 type NamedJoin = (input: { linkToken: string; name: string }) => Promise<RoomJoinResult>;
 type Send = () => Promise<RoomJoinResult>;
+interface Ask {
+  send: Send;
+  /** Follows a room that moved to another call engine: the page never went back to its form. */
+  moved: boolean;
+}
 
 interface SendInput {
   known: boolean;
@@ -67,18 +73,19 @@ export function GuestJoinPage(props: Props) {
   const problemOf = problem ?? ((e: unknown) => problemText(e, cycle));
   const [name, setName] = useState('');
   const [missing, setMissing] = useState(false);
-  const join = useMutation({ mutationFn: (send: Send) => send() });
+  const join = useMutation({ mutationFn: ({ send }: Ask) => send() });
 
   if (join.data) {
     const { data, variables } = join;
-    const again = () => join.mutate(variables);
+    const again = () => join.mutate({ ...variables, moved: true });
     return <LinkRoom join={data} make={make} onRejoin={() => join.reset()} onMoved={again} />;
   }
+  if (join.isPending && join.variables.moved) return <MovingRoom />;
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
     const send = sendFor({ known, linkToken, name, joinWith });
     setMissing(send === null);
-    if (send) join.mutate(send);
+    if (send) join.mutate({ send, moved: false });
   };
   return (
     <main className="min-h-dvh bg-page px-4 py-6 sm:py-10">

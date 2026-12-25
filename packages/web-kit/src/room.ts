@@ -2,6 +2,7 @@
 // room opens (classroom/room/engine).
 export * from './classroom/room/components/ClassroomRoom';
 export { useWarmRoomEngine } from './classroom/room/engine';
+export { MovingRoom } from './classroom/closing/MovingRoom';
 export { RoomClosing } from './classroom/closing/RoomClosing';
 export { staffEndedRoom } from './classroom/closing/closing-kinds';
 export * from './portal/ChildPanel/ChildPanel';

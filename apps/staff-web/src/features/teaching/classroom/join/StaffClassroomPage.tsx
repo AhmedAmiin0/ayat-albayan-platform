@@ -13,7 +13,13 @@ import {
   opensAtOf,
   opensAtText,
 } from '@ab/web-kit';
-import { ClassroomRoom, RoomClosing, staffEndedRoom, useWarmRoomEngine } from '@ab/web-kit/room';
+import {
+  ClassroomRoom,
+  MovingRoom,
+  RoomClosing,
+  staffEndedRoom,
+  useWarmRoomEngine,
+} from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
@@ -59,6 +65,18 @@ function Notice({ children, onRetry, onBack }: {
   );
 }
 
+/** Until the join is answered: a room that moved to another call engine says so. */
+function Joining({ moved }: { moved: boolean }) {
+  if (moved) return <MovingRoom />;
+  return (
+    <main className="grid min-h-dvh place-items-center bg-page">
+      <p role="status" className="text-sm text-ink-2">
+        {t.classroom.joining}
+      </p>
+    </main>
+  );
+}
+
 interface Props {
   lessonId: string;
   make?: () => RoomClient;
@@ -81,38 +99,33 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   useWarmRoomEngine();
   const { cycle } = useClock();
   const problemOf = problem ?? ((e: unknown) => lessonProblem(e, cycle));
-  const [attempt, setAttempt] = useState(0);
+  const [attempt, setAttempt] = useState({ n: 0, moved: false });
   // Here, not in the room: a rejoin remounts the room and must not bring a closed notice back.
   const [noticeClosed, setNoticeClosed] = useState(false);
   const queryClient = useQueryClient();
-  const join = useJoin(lessonId, attempt, joiner);
+  const join = useJoin(lessonId, attempt.n, joiner);
   const shared = { lessonId, role: join.data?.role, lesson: joiner === joinRoom };
   const mushaf = useClassroomMushaf(shared);
   const books = useClassroomBooks(shared);
   const video = useVideoSwitch();
   const onBack = useRoomBack();
-  const retry = () => {
+  const again = (moved: boolean) => () => {
     queryClient.removeQueries({ queryKey: classroomKeys.joins(lessonId) });
-    setAttempt((n) => n + 1);
+    setAttempt(({ n }) => ({ n: n + 1, moved }));
   };
+  const retry = again(false);
 
-  if (join.isPending) {
-    return (
-      <main className="grid min-h-dvh place-items-center bg-page">
-        <p role="status" className="text-sm text-ink-2">
-          {t.classroom.joining}
-        </p>
-      </main>
-    );
-  }
+  if (join.isPending) return <Joining moved={attempt.moved} />;
   const ended = staffEndedRoom(join.error, lessonId);
   if (ended) return <RoomClosing {...FINAL} onRejoin={retry} onBack={onBack} ended={ended} />;
   if (join.error) return <Notice onRetry={retry} onBack={onBack}>{problemOf(join.error)}</Notice>;
   return (
     <ClassroomRoom
+      key={join.data.token}
       join={join.data}
       {...(make && { make })}
       onRejoin={retry}
+      onMoved={again(true)}
       onBack={onBack}
       mushaf={mushaf}
       books={books}

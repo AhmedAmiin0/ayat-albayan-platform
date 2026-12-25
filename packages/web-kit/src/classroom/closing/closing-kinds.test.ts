@@ -16,6 +16,7 @@ describe('closingOf', () => {
     expect(closingOf({ ...base, status: 'closed' })).toBe('closed');
     expect(closingOf({ ...base, status: 'removed' })).toBe('removed');
     expect(closingOf({ ...base, status: 'duplicate' })).toBe('duplicate');
+    expect(closingOf({ ...base, status: 'moved' })).toBe('moved');
   });
 
   it('shows a failed connect, and lets the page’s 410 lesson_ended win over everything', () => {
@@ -29,6 +30,12 @@ describe('closingOf', () => {
     expect(closingSpec('closed', 'family').title).toBe(t.classroom.closedHint);
     expect(closingSpec('left', 'family').body).toBe(t.mobileRoom.left.body);
     expect(closingSpec('removed', 'staff')).toBe(CLOSINGS.removed);
+  });
+
+  it('tells staff and family alike that the lesson goes on elsewhere, and lets them join it', () => {
+    const { title, body } = t.roomFlow.moved;
+    expect(closingSpec('moved', 'staff')).toMatchObject({ title, body, rejoin: true });
+    expect(closingSpec('moved', 'family')).toBe(CLOSINGS.moved);
   });
 
   it('offers a rejoin only where one can work', () => {

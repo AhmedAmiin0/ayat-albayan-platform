@@ -11128,6 +11128,14 @@
     "ended": {
       "body": "It can't be joined again.",
       "card": "The lesson ended at {time} and can't be joined again."
+    },
+    "moving": {
+      "title": "The lesson is moving to another server",
+      "body": "You will be back in it in a moment. Keep this page open."
+    },
+    "moved": {
+      "title": "The lesson moved to another server",
+      "body": "Join again to be with the others."
     }
   },
   "backgroundJobs": {

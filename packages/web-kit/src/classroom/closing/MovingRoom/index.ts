@@ -1,0 +1,1 @@
+export { MovingRoom } from './MovingRoom';

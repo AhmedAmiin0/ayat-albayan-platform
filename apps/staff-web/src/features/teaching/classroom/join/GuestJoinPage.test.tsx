@@ -55,7 +55,8 @@ describe('GuestJoinPage', () => {
     await waitFor(() => expect(client.connect).toHaveBeenCalledOnce());
     reply(200, { url: 'wss://lk', token: 'g2', room: 'lesson-1', role: 'guest' });
     act(() => client.push({ status: 'moved' }));
-    await waitFor(() => expect(client.connect).toHaveBeenLastCalledWith('wss://lk', 'g2'));
+    const off = expect.objectContaining({ mic: false, cam: false });
+    await waitFor(() => expect(client.connect).toHaveBeenLastCalledWith('wss://lk', 'g2', off));
     const joins = (fetchMock.mock.calls as [string, RequestInit][])
       .filter(([url]) => url.endsWith('/public/join/tok-1'))
       .map(([, init]) => init.body);

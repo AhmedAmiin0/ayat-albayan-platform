@@ -2,6 +2,7 @@ import type { RoomJoinResult } from '@ab/schedule';
 import { closingOf, endedRoomOf } from '@ab/web-kit/classroom/closing/closing-kinds';
 import { MovedRoom } from '@ab/web-kit/classroom/closing/MovedRoom';
 import { RoomClosing, type RejoinState } from '@ab/web-kit/classroom/closing/RoomClosing';
+import { useCarryMedia } from '@ab/web-kit/classroom/entry/carried-media';
 import { DeviceCheck } from '@ab/web-kit/classroom/entry/DeviceCheck';
 import { useRoomEntry } from '@ab/web-kit/classroom/entry/use-room-entry';
 import {
@@ -50,7 +51,7 @@ export interface ClassroomRoomProps {
 
 interface CallProps extends ClassroomRoomProps {
   kit: RoomKit;
-  /** The device check's choice; none (staff): the client starts both. */
+  /** The device check's choice, or what a room that moved had on; none: the client starts both. */
   media: MediaChoice | undefined;
 }
 
@@ -68,6 +69,7 @@ function Call({ join, make = openRoomEngine, kit, media, ...page }: CallProps) {
   const { onRejoin, onMoved, onBack, rejoin = NOT_ASKED } = page;
   const room = useRoom(join, make, media);
   const { status } = room.snap;
+  useCarryMedia({ room: join.room, snap: room.snap, media });
   useForgetEndedMushaf({ status, room: join.room, options: kit.mushaf, books: kit.books });
   const { endedForAll, reopenUntil } = rejoin;
   const kind = closingOf({ status, failure: room.failure, endedForAll });
@@ -95,11 +97,10 @@ function Call({ join, make = openRoomEngine, kit, media, ...page }: CallProps) {
 /** A removed person gets no rejoin since the API refuses it anyway. */
 export function ClassroomRoom(props: ClassroomRoomProps) {
   const kit = roomKit(props);
-  const entry = useRoomEntry(kit.features.deviceCheck);
+  const entry = useRoomEntry(props.join.room, kit.features.deviceCheck);
   if (entry.media === null) {
     const { join, onBack } = props;
     return <DeviceCheck join={join} context={kit.context} onJoin={entry.choose} onBack={onBack} />;
   }
-  const media = kit.features.deviceCheck ? entry.media : undefined;
-  return <Call {...props} kit={kit} media={media} />;
+  return <Call {...props} kit={kit} media={entry.media} />;
 }

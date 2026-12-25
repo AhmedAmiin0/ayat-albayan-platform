@@ -12,7 +12,7 @@ const room = (follow: (() => void) | undefined, refused = false) => (
     </MovedRoom>
   </StrictMode>
 );
-const joins = () => screen.queryByText(t.classroom.joining) !== null;
+const joins = () => screen.queryByText(t.roomFlow.moving.title) !== null;
 const closes = () => screen.queryByText('closing') !== null;
 
 vi.useFakeTimers();

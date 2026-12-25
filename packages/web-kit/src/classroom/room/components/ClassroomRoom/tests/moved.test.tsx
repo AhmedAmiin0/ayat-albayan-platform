@@ -17,13 +17,15 @@ describe('a room that moved to another engine', () => {
   });
   afterEach(() => void vi.useRealTimers());
 
-  it('joins again by itself, showing the joining page and no closing screen', () => {
+  it('joins again by itself, saying that the lesson moves and that the page must stay open', () => {
     const c = fakeClient();
     const onRejoin = vi.fn();
     render(<ClassroomRoom join={JOIN} make={() => c} onRejoin={onRejoin} />);
     act(() => c.push({ status: 'moved' }));
     expect(onRejoin).toHaveBeenCalledOnce();
-    expect(screen.getByRole('status').textContent).toBe(t.classroom.joining);
+    const { title, body } = t.roomFlow.moving;
+    expect(screen.getByRole('status').textContent).toBe(`${title}${body}`);
+    expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByText(t.classroom.ended)).toBeNull();
   });
 
@@ -47,7 +49,7 @@ describe('a room that moved to another engine', () => {
     render(<ClassroomRoom join={JOIN} make={() => second} onRejoin={onRejoin} />);
     act(() => second.push({ status: 'moved' }));
     expect(onRejoin).toHaveBeenCalledOnce();
-    expect(screen.getByText(t.classroom.ended)).toBeTruthy();
+    expect(screen.getByText(t.roomFlow.moved.title)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.classroom.rejoin }));
     expect(onRejoin).toHaveBeenCalledTimes(2);
   });

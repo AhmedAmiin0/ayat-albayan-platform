@@ -6,8 +6,18 @@ import { endedInfoOf, stillReopenable } from '@ab/client-core';
 import { lessonIdOfRoom, reopenLesson } from '@ab/web-kit/classroom/api/moderation-api';
 import type { EndedRoom } from '@ab/web-kit/classroom/closing/RoomClosing/RoomClosing.types';
 
-/** left may rejoin; closed checks on rejoin; final is 410 lesson_ended; failed never connected. */
-export type ClosingKind = 'left' | 'closed' | 'final' | 'removed' | 'duplicate' | 'failed';
+/**
+ * left and moved may rejoin; closed checks on rejoin; final is 410 lesson_ended; failed never
+ * connected.
+ */
+export type ClosingKind =
+  | 'left'
+  | 'moved'
+  | 'closed'
+  | 'final'
+  | 'removed'
+  | 'duplicate'
+  | 'failed';
 
 export interface ClosingSpec {
   icon: IconName;
@@ -21,6 +31,8 @@ export interface ClosingSpec {
 
 export const CLOSINGS: Readonly<Record<ClosingKind, ClosingSpec>> = {
   left: { icon: 'logout', title: t.classroom.ended, body: t.mobileRoom.left.body, rejoin: true, presence: true },
+  // Only when the page could not follow it by itself (MovedRoom).
+  moved: { icon: 'arrows-up-down', ...t.roomFlow.moved, rejoin: true, presence: false },
   closed: { icon: 'check', title: t.classroom.closedHint, body: null, rejoin: true, presence: false },
   final: { icon: 'check', title: t.classroom.closedHint, body: t.roomFlow.ended.body, rejoin: false, presence: false },
   removed: { icon: 'x', title: t.classroom.error.removed_from_room, body: null, rejoin: false, presence: false },
@@ -41,8 +53,7 @@ export const closingSpec = (kind: ClosingKind, variant: RoomVariant): ClosingSpe
 
 const BY_STATUS: Readonly<Partial<Record<RoomStatus, ClosingKind>>> = {
   ended: 'left',
-  // Only when the page could not follow it by itself (MovedRoom).
-  moved: 'left',
+  moved: 'moved',
   closed: 'closed',
   duplicate: 'duplicate',
   removed: 'removed',

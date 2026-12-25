@@ -10,11 +10,19 @@ import {
 } from '@ab/web-kit';
 import { LinkRoom } from '@/features/teaching/classroom/video-switch';
 import { joinByStudentLink, studentLinkView } from '@/features/teaching/classroom/api/meetings-api';
+import type { StudentLinkJoin } from '@ab/client-core';
 import type { RoomClient } from '@ab/web-kit';
+import { MovingRoom } from '@ab/web-kit/room';
 import { StudentLessonPanel } from './StudentLessonPanel';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 
 const REFRESH_MS = 30_000;
+
+interface Ask {
+  input: StudentLinkJoin;
+  /** Follows a room that moved to another call engine. */
+  moved: boolean;
+}
 
 /** No login or shell; join enables only while the room is open, re-read every 30 seconds. */
 export function StudentLinkPage({ token, make }: { token: string; make?: () => RoomClient }) {
@@ -25,13 +33,14 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
     refetchInterval: REFRESH_MS,
     retry: false,
   });
-  const join = useMutation({ mutationFn: joinByStudentLink });
+  const join = useMutation({ mutationFn: ({ input }: Ask) => joinByStudentLink(input) });
 
   if (join.data) {
     const { data: room, variables } = join;
-    const again = () => join.mutate(variables);
+    const again = () => join.mutate({ ...variables, moved: true });
     return <LinkRoom join={room} make={make} onRejoin={() => join.reset()} onMoved={again} />;
   }
+  if (join.isPending && join.variables.moved) return <MovingRoom />;
   const data = view.data;
   return (
     <main className="min-h-dvh bg-page px-4 py-6 sm:py-10">
@@ -53,7 +62,9 @@ export function StudentLinkPage({ token, make }: { token: string; make?: () => R
             now={now}
             pending={join.isPending}
             error={join.error}
-            onJoin={(name) => join.mutate({ token, ...(name && { name }) })}
+            onJoin={(name) =>
+              join.mutate({ input: { token, ...(name && { name }) }, moved: false })
+            }
           />
         )}
       </div>
