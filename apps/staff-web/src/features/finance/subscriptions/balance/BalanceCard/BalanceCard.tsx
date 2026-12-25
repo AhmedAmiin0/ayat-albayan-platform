@@ -3,7 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, FormAlert, StatusChip, Toast, t } from '@ab/web-kit';
 import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPaymentDialog';
-import { cancelSubscription, studentBalanceQuery } from '@/features/finance/subscriptions/api';
+import {
+  cancelSubscription,
+  studentBalanceQuery,
+  type SubscriptionView,
+} from '@/features/finance/subscriptions/api';
 import { CancelPackageDialog } from '@/features/finance/subscriptions/cancel/CancelPackageDialog';
 import { BalanceDetails } from '@/features/finance/subscriptions/balance/BalanceDetails';
 import { EditUsedBeforeAction } from '@/features/finance/subscriptions/used-before/EditUsedBeforeAction';
@@ -15,16 +19,22 @@ import type { StudentLabel as PickedStudent } from '@ab/shared';
 /** Packages on the profile (R-SUB-01/02/03); cancel only when made by mistake with nothing paid. */
 export function BalanceCard({ student }: { student: PickedStudent }) {
   const balance = useQuery(studentBalanceQuery(student.id));
-  const [dialog, setDialog] = useState<'pay' | 'new' | 'cancel' | null>(null);
+  const [creating, setCreating] = useState(false);
+  // The package itself, not «the current one»: the balance is read again under an open dialog, and
+  // the second press after a lost answer must not pay or cancel the one that is current by then.
+  const [paying, setPaying] = useState<SubscriptionView | null>(null);
+  const [cancelling, setCancelling] = useState<SubscriptionView | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const saved = (message: string) => () => {
-    setDialog(null);
+    setCreating(false);
+    setPaying(null);
+    setCancelling(null);
     setToast(message);
   };
-  if (balance.isError) return <FormAlert className="mb-6">{t.common.error}</FormAlert>;
+  if (balance.isLoadingError) return <FormAlert className="mb-6">{t.common.error}</FormAlert>;
   const view = balance.data;
   const current = view?.current ?? null;
-  const owes = current !== null && owesMore(current);
+  const owed = current && owesMore(current) ? current : null;
 
   return (
     <section aria-labelledby="balance-title" className="mb-6 grid gap-2 border-b border-rule pb-5">
@@ -43,45 +53,45 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
           <StatusChip size="sm" tone="act" glyph="struck" label={t.subscriptions.unpaidFlag} />
         )}
         <div className="ms-auto flex gap-2">
-          {owes && (
-            <Button type="button" variant="secondary" size="sm" onClick={() => setDialog('pay')}>
+          {owed && (
+            <Button type="button" variant="secondary" size="sm" onClick={() => setPaying(owed)}>
               {t.payments.record}
             </Button>
           )}
           {current && <EditUsedBeforeAction pkg={current} />}
           {current && <EditStartDateAction pkg={current} />}
           {current && cancelOffered(current) && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setDialog('cancel')}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setCancelling(current)}>
               {t.subscriptions.cancel.action}
             </Button>
           )}
-          <Button type="button" variant="secondary" size="sm" onClick={() => setDialog('new')}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setCreating(true)}>
             {t.subscriptions.new}
           </Button>
         </div>
       </div>
       {view && !current && <p className="text-sm text-ink-3">{t.subscriptions.empty}</p>}
       {view && current && <BalanceDetails view={view} current={current} />}
-      {dialog === 'pay' && current && (
+      {paying && (
         <RecordPaymentDialog
-          subscription={current}
-          onClose={() => setDialog(null)}
+          subscription={paying}
+          onClose={() => setPaying(null)}
           onSaved={saved(t.payments.saved)}
         />
       )}
-      {dialog === 'cancel' && current && (
+      {cancelling && (
         <CancelPackageDialog
-          subscriptionId={current.id}
-          label={`${packageName(current)} · ${student.name}`}
-          cancel={(body) => cancelSubscription(current.id, body)}
-          onClose={() => setDialog(null)}
+          subscriptionId={cancelling.id}
+          label={`${packageName(cancelling)} · ${student.name}`}
+          cancel={(body) => cancelSubscription(cancelling.id, body)}
+          onClose={() => setCancelling(null)}
           onDone={(message) => saved(message)()}
         />
       )}
-      {dialog === 'new' && (
+      {creating && (
         <CreateSubscriptionDialog
           student={student}
-          onClose={() => setDialog(null)}
+          onClose={() => setCreating(false)}
           onSaved={saved(t.subscriptions.saved)}
         />
       )}
