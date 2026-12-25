@@ -56,11 +56,13 @@ describe('«الترجمات» vs «القيم» (docs/26 §3)', () => {
   });
 
   it('the catalog marks those rows with valuesKey (other rows unchanged)', () => {
-    const page = listKeys({ page: 1, pageSize: 100, section: 'settings' }, { ar: {}, en: {} });
-    const hint = page.items.find((r) => r.key === HINT);
-    expect(hint?.valuesKey).toBe('upload_max_mb');
-    const plain = page.items.find((r) => !VALUES_HINT_KEYS.has(r.key));
-    expect(plain).toBeDefined();
-    expect(plain).not.toHaveProperty('valuesKey');
+    const rowOf = (key: string) =>
+      listKeys({ page: 1, pageSize: 100, search: key }, { ar: {}, en: {} }).items.find(
+        (r) => r.key === key,
+      );
+    expect(rowOf(HINT)?.valuesKey).toBe('upload_max_mb');
+    const label = rowOf('settings.uploadMaxMb');
+    expect(label).toBeDefined();
+    expect(label).not.toHaveProperty('valuesKey');
   });
 });
