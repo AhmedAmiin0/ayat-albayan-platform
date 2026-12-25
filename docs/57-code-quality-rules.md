@@ -57,7 +57,7 @@ packages/mobile-kit, «cc» = packages/client-core.
   but nothing measures it in CI; the holes are api repositories (59.9 % lines / 42.5 % branches, 86 of
   209 under 50 %), web branches (sw 79 %, wk 73 %, fw 68 %) and the family apps (80–88 % lines). 46–82 % of the
   apps' logic files have no test beside them. No `.only`; 127 conditional `test.skip` in e2e, all with
-  a reason string. Nothing enforces red-first; no coverage gate, no mutation testing.
+  a reason string. Nothing enforces red-first; both checks of §7.4 came later.
 - **Performance (R10):** the worst paths are N+1 reads on hot lists (sales renewals: one balance query
   per student; payout list: one ledger query per payout; inbox delta: per-message view rendering), 80
   `select('*')`, 59 `count: 'exact'`, unvirtualised web chat log and thread list re-rendered by a
@@ -641,8 +641,8 @@ package is at 90.8 % branches, api `modules/finance` at 87.4 / 72.9.
   inspected (run 44482650589, «test others») failed on a runner shutdown (exit 143), not a test. No
   test-level flake is visible in that window; the coverage job (§7.4) should also upload the JUnit
   report so flakes become countable.
-- **Nothing enforces red-first.** Rule 4 asks for tests next to code; no check looks at changed files,
-  coverage, or whether a test failed before the fix.
+- **Nothing enforces red-first.** Rule 4 asks for tests next to code; no check looks at whether a test
+  failed before the fix (changed files and coverage: §7.4).
 
 ### 7.3 What TDD changes in practice
 
@@ -654,25 +654,34 @@ changed and who decided it.
 
 ### 7.4 How CI enforces TDD outcomes
 
-1. **Changed-files coverage gate** (new `coverage` job, matrix like `verify`): runs the affected
-   packages with coverage (`--coverage.reporter=json`), maps the PR's changed lines
-   (`git diff -U0 origin/develop...HEAD`) onto the report, and fails when a changed **logic** file is
-   below **90 % lines / 80 % branches** or a changed line is uncovered without a `// coverage: <reason>`
-   (e.g. a native-only branch). Week 1: report-only (comment in the job summary, never a PR comment);
-   then a gate. No stored baseline needed: it judges only changed files. The package totals of §7.1 are
-   recorded per develop push and may not drop by more than 0.2 pt (shrinking-baseline file
-   `refactor/guards/coverage.json`, written by the ci `baselines` job like the other lists).
+1. **Changed-files coverage** (built: `.github/workflows/test-strength.yml`, job «changed
+   files»; code in `tools/scripts/ci-checks/lint/testing/strength/`): runs the tests near the
+   logic a pull request changes (their folder and the two above it, rule 4) and writes each file's
+   share into the run's summary. Two things fail it, besides a red test: a **new** logic file below
+   **90 % lines / 80 % branches**, and an old one of whose **changed lines** less than **90 %** are
+   tested. The rest of an old file is only named: many are still below (§7.1), and a small fix must
+   not be held up by old debt. A file that only moved, or whose import paths or comments alone
+   changed, does not count. The workspace totals have no floor yet.
 2. **No focused or silent skips:** `vitest/no-focused-tests`, `jest/no-focused-tests`, and a rule that
    allows `skip` only as `test.skip(condition, 'reason')`/`it.skipIf(cond)` (error, no baseline needed:
    0 today).
 3. **Test beside new logic:** `guard:test-beside` fails when the PR adds a logic file (`.ts`, or a
    `.tsx` component in a kit) without `x.test.ts(x)` or `x.<scenario>.test.ts(x)`; today's ~1,790
    untested files sit in `refactor/guards/untested.json` and may only shrink.
-4. **Mutation testing:** Stryker (`@stryker-mutator/core` + vitest runner) on `packages/money`,
-   `packages/schedule`, `packages/core/src/{phone,text}`, `packages/time`, cc reminder/status logic and
-   the api state machines (`*-transitions.ts`). First a weekly scheduled workflow uploading the HTML
-   report (no secrets, `contents: read`); after two reports, a gate on PRs touching those folders
-   (`--incremental`, mutation score ≥ 80 % on changed files, the package score may not drop).
+4. **Mutation testing** (built, the same workflow): Stryker puts small mistakes into the logic, one at
+   a time, and counts how many the tests notice; below **80 %** fails. Every night it runs over
+   everything listed here (job «all logic») and names every file below the limit in the run's
+   summary. On a pull request (the same job «changed files») it runs over the changed files among
+   them: a new file whole, of an old one the changed lines; when a test is deleted or loses lines,
+   the file it is about whole. Above 500 lines in all the largest are left to the night, and the
+   summary says so. Each workspace has a `stryker.config.mjs` on the shared
+   `mutationConfig` (`@ab/testing/stryker`) and one script, `mutation`. In `packages/core`, `money`,
+   `schedule` and `time` it covers every logic file, a new one included (and the schemas with rules
+   of their own that their configs name); in `apps/api` every
+   `*.plan.ts`, `*.rules.ts` and `*.policy.ts`, `common/rules` and the few files its config names; in
+   `catalog`, `client-core` and `shared` the files their config names. A test that needs a process of
+   its own (another host zone, the main thread's stack) is left out in `vitest.mutation.config.mts`:
+   Stryker's tests run in worker threads.
 5. **Repo tests:** the repo gap (§7.1) closes with a counting fake `Db` that records the PostgREST
    chain (`from/select/eq/in/range/order`) so each repo method gets a shape test (columns, filters,
    bounds), and the important ones also run against the CI Supabase in the e2e job. The counting
@@ -801,8 +810,8 @@ lane works through, never a baseline committed to the repo.
 | R11 | event catalogue test: every `emit(name)` name is in the catalogue, every catalogue name has an emitter and a client handler (`Record` exhaustiveness via TypeScript) | test (shared, api, cc) | — | — | — |
 | R12 | existing no-memo + effects-in-hooks rules; add `react-hooks` v7 compiler rules; `guard:compiler`: the compiler report lists 0 `CompileError` in files outside a shrinking list | lint + guards | suppressions + `refactor/guards/compiler.json` | `react-hooks` rules exist in oxlint (check per rule, docs/31b) | files that must opt out (`"use no memo"`) listed with a reason |
 | R13 | `ab/no-hand-store`: ban `useSyncExternalStore` outside cc's store helpers and the kits' platform adapters; ban `localStorage`/`AsyncStorage` access outside `persist.*.adapter.ts` | lint | suppressions (≈ 50 files) | `no-restricted-syntax` / imports native | `matchMedia` hooks (allow-list) |
-| R14 | **changed-lines coverage gate** (§7.4), `vitest/no-focused-tests` + `jest/no-focused-tests` (error), `no-disabled-tests` with a required reason (`test.skip(cond, 'reason')` allowed, bare `.skip`/`xit` banned), `guard:test-beside`: a new logic file without `x.test.ts(x)` fails | lint + new `coverage` job + guards | changed files only (no baseline needed); `refactor/guards/untested.json` for today's untested logic files | `vitest/*` and `jest/*` rules exist in oxlint | declarative files (`*.types.ts`, `index.ts`, `*.schemas.ts` tested through their package test) |
-| R14 | mutation testing (Stryker) on `packages/money`, `packages/schedule`, `packages/core/{phone,text}`, `packages/time`, cc reminders/status machines | weekly scheduled workflow first (report artifact), then a gate on changed files of those packages (mutation score ≥ 80 %) | score per package, may not drop | n/a | equivalent mutants (Stryker `// Stryker disable` with reason) |
+| R14 | **changed-files coverage** (built, §7.4), `vitest/no-focused-tests` + `jest/no-focused-tests` (error), `no-disabled-tests` with a required reason (`test.skip(cond, 'reason')` allowed, bare `.skip`/`xit` banned), `guard:test-beside`: a new logic file without `x.test.ts(x)` fails | lint + `test-strength.yml` + guards | changed files only (no baseline needed); `refactor/guards/untested.json` for today's untested logic files | `vitest/*` and `jest/*` rules exist in oxlint | declarative files (`*.types.ts`, `index.ts`, `*.schemas.ts` tested through their package test) |
+| R14 | **mutation testing** (Stryker, built, §7.4) on the logic of `packages/core`, `money`, `schedule`, `time`, the api's plans, rules and policies, and named files elsewhere | `test-strength.yml`: every night all of it, on a pull request the changed files (score ≥ 80 %) | none | n/a | none: a weak test is fixed, never switched off |
 | R15 | §8.4 lint rules; `tokens.gen.css` freshness test; showcase-sibling guard; design-review output in the PR | lint, test, guards, review | suppressions + `refactor/guards/showcase.json` | `no-restricted-syntax` native for JSX elements; colour/arbitrary regex as plugin | QR colours, third-party widgets (LiveKit, Stripe Elements), the PDF report page |
 | R16 | `ab/no-client-now`: `Date.now()`/`new Date()` with no argument banned in app and kit code except in `*.timer.ts`/animation hooks; endpoints deciding by time return `server_now` (contract test) | lint + api tests | eslint-suppressions | `no-restricted-syntax` | countdown/animation timers, telemetry timestamps |
 
@@ -833,7 +842,7 @@ loosens a lint config («lint rules loosened»); such a PR merges only with the 
 
 | # | Lane / row | What | Size | Depends on |
 |---|---|---|---|---|
-| 1 | **G1** guards foundation | coverage job (changed-lines gate, report only for 1 week, then gate), focused/disabled-test lint, `guard:test-beside`, compiler report script | 1 PR, ~15 files | — |
+| 1 | **G1** guards foundation | coverage job (built, §7.4), focused/disabled-test lint, `guard:test-beside`, compiler report script | 1 PR, ~15 files | — |
 | 2 | **DS1** tokens generator | full token set in catalog theme, generator, `tokens.gen.css`, freshness + parity tests; resolve the type-scale drift (Q4) | 1 PR | Q4 |
 | 3 | **DS2** showcases | `/_design` route (sw), «Design» screen (sm), showcase sibling guard + baseline, showcases for today's kit components (batches of ~15 components) | 3–4 PRs | DS1 |
 | 4 | **DS3** missing kit components | §8.3 item 4, each test-first with showcase; web then phone, ~3 components per PR | ~8 PRs | DS2 |
@@ -849,11 +858,11 @@ loosens a lint config («lint rules loosened»); such a PR merges only with the 
 | 14 | **A** adapters | Stripe and S3 ports in api; `RoomClient` port into cc | 3 PRs | — |
 | 15 | **T1** types (docs/52 §4, 231 declarations) + R (v2 lane R, 37 `*queries.ts`) + M/K/S rows | as docs/32 and docs/52 | per those docs | G2 |
 | 16 | ~~**L** `max-len` sweep (12,987 of the 20,189 suppressions)~~ | replaced by the oxfmt format sweep (`pnpm format:check`, docs/31b §9) | — | — |
-| 17 | **MT** mutation testing | weekly workflow, then gate | 2 PRs | G1 |
+| 17 | **MT** mutation testing | built, §7.4 | 1 PR | — |
 
 ### 10.3 Lane rows, smallest first in each lane
 
-- **G1-a** coverage job (report-only), **G1-b** focused/disabled-test rules, **G1-c** test-beside guard,
+- **G1-a** coverage job (built), **G1-b** focused/disabled-test rules, **G1-c** test-beside guard,
   **G1-d** compiler report.
 - **DS1-a** token objects + generator + freshness test; **DS1-b** switch wk to the generated CSS (no
   visual change: snapshot of computed colours on the showcase).
@@ -893,8 +902,8 @@ default test, a render-count test for #5).
    each platform's (phones read bigger) as two named scales from one source, or one scale?
 5. **Showcase access:** `/_design` and the phone «Design» screen visible to admins in production, or
    only in preview/staging builds?
-6. **Coverage gate number:** ≥ 90 % lines and ≥ 80 % branches on changed logic files (proposed), report-only
-   for the first week?
+6. **Coverage gate number:** built, §7.4: 90 % lines and 80 % branches of a new logic file, 90 % of the
+   changed lines of an old one.
 7. **Events transport:** decided: the outbox table + Supabase Realtime broadcast; heavy work goes to
    `work_items`, never into a listener.
 8. **Zustand persistence on the web:** drafts in `sessionStorage` (today: tab life) or `localStorage`

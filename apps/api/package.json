@@ -8,10 +8,7 @@
     "dev": "node --env-file-if-exists=.env --watch -r @swc-node/register src/main.ts",
     "typecheck": "tsgo --noEmit",
     "test": "vitest run",
-    "mutation:word-marks": "stryker run",
-    "mutation:lesson-attend": "stryker run stryker.lesson-attend.config.mjs",
-    "mutation:lesson-call": "stryker run stryker.lesson-call.config.mjs",
-    "mutation:work": "stryker run stryker.work.config.mjs",
+    "mutation": "stryker run",
     "config:import-env": "node --env-file-if-exists=.env dist/scripts/config-import-env.js"
   },
   "dependencies": {
