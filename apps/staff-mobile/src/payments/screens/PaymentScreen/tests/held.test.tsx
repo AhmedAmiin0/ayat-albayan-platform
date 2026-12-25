@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { deviceNowMs } from '@ab/client-core';
 import type { StudentBalanceView } from '@ab/money';
 import { ApiError, t } from '@ab/mobile-kit';
@@ -79,7 +79,7 @@ test('the saved balance owed nothing, the fresh one does: the form opens and out
   await pay('50');
   await waitFor(() => expect(sentTo()).toEqual([OLD_SUB_ID]));
   expect(screen.getByDisplayValue('50')).toBeTruthy();
-  await wire.answer(payment());
+  await wire.answer(payment({ amount: 50 }));
   await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
 });
 
@@ -97,6 +97,19 @@ test('refused, and someone else paid it meanwhile: still that package, with what
   expect(screen.getByText(paidOf(older(100)))).toBeTruthy();
   await record();
   await waitFor(() => expect(sentTo()).toEqual([OLD_SUB_ID, OLD_SUB_ID]));
+});
+
+test('only the method chosen: that is an entry too, the package stays when it is paid meanwhile', async () => {
+  const client = await openStale(alone(50), alone(50));
+  const wallet = { name: t.enums.paymentMethod.wallet };
+  await fireEvent.press(await screen.findByRole('radio', wallet));
+  mockApi.onRead(() => alone(100));
+  await act(async () => {
+    await client.refetchQueries({ queryKey: balanceKey('s1') });
+    await new Promise((drawn) => setTimeout(drawn, 0));
+  });
+  expect(await screen.findByText(paidOf(older(100)))).toBeTruthy();
+  expect(screen.getByRole('radio', { ...wallet, checked: true })).toBeTruthy();
 });
 
 test('another student in the same screen starts afresh', async () => {

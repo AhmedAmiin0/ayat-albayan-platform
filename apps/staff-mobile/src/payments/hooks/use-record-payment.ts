@@ -13,6 +13,7 @@ import {
   type PaymentInput,
 } from '@/payments/lib/optimistic';
 import { balanceKey } from './queries';
+import type { Receipt } from '@/core/lib/receipts/receipt';
 import { uploadReceipt } from '@/core/lib/receipts/upload-receipt';
 import { paymentKeys, studentKeys } from '@/core/lib/keys';
 
@@ -31,17 +32,17 @@ function studentLists(studentId: string) {
   };
 }
 
+type SentPayment = PaymentInput & { clientRequestId: string };
+
 interface SentFiles {
-  clientRequestId: string;
   path: string | undefined;
   attachments: string[];
 }
 
 /** POST /payments: a receipt path and attachments only when there are some. */
-function paymentBody(input: PaymentInput, sent: SentFiles) {
-  const { path, attachments } = sent;
+function paymentBody(input: SentPayment, { path, attachments }: SentFiles) {
   return {
-    clientRequestId: sent.clientRequestId,
+    clientRequestId: input.clientRequestId,
     subscriptionId: input.subscriptionId,
     amount: input.amount,
     currency: input.currency,
@@ -52,29 +53,34 @@ function paymentBody(input: PaymentInput, sent: SentFiles) {
   };
 }
 
-/** R-MOB-03 optimistic; one upload and one clientRequestId per payment so retries never double. */
-export function useRecordPayment(studentId: string) {
-  const client = useQueryClient();
+/** A payment's files go up once: its retry sends the same paths, the next payment has its own. */
+function useSentFiles() {
   const [receiptOnce] = useState(() => uploadOnce<string>());
-  const [request] = useState(() => pendingRequestId(requestId));
   const attachmentPaths = useAttachmentPaths(uploadReceipt);
 
-  async function receiptPath(input: PaymentInput): Promise<string | undefined> {
-    if (!input.receipt) return undefined;
-    const { receipt } = input;
-    return receiptOnce(`${input.subscriptionId} ${receipt.uri}`, () =>
-      uploadReceipt(input.subscriptionId, receipt),
-    );
-  }
+  return async (input: SentPayment): Promise<SentFiles> => {
+    const { subscriptionId, clientRequestId, receipt, attachments = [] } = input;
+    const upload = async (file: Receipt) =>
+      receiptOnce(`${clientRequestId} ${file.uri}`, () => uploadReceipt(subscriptionId, file));
+    return {
+      path: receipt ? await upload(receipt) : undefined,
+      attachments: await attachmentPaths(subscriptionId, attachments, clientRequestId),
+    };
+  };
+}
 
-  return useMutation({
+type Booked = (payment: PaymentView, input: PaymentInput) => void;
+
+/** R-MOB-03 optimistic; one upload and one clientRequestId per payment so retries never double. */
+export function useRecordPayment(studentId: string, onBooked?: Booked) {
+  const client = useQueryClient();
+  const [request] = useState(() => pendingRequestId(requestId));
+  const sentFiles = useSentFiles();
+
+  const record = useMutation({
     mutationKey: ['payments', 'record', studentId],
-    mutationFn: async (input: PaymentInput) => {
-      const path = await receiptPath(input);
-      const attachments = await attachmentPaths(input.subscriptionId, input.attachments ?? []);
-      const body = paymentBody(input, { clientRequestId: request.current(), path, attachments });
-      return payments.create(body);
-    },
+    mutationFn: async (input: SentPayment) =>
+      payments.create(paymentBody(input, await sentFiles(input))),
     onMutate: async (input) => {
       const lists = studentLists(studentId);
       const balance = { queryKey: balanceKey(studentId) };
@@ -85,8 +91,9 @@ export function useRecordPayment(studentId: string) {
       client.setQueryData<StudentBalanceView>(balance.queryKey, (b) => withPaid(b, input));
       return { snapshot };
     },
-    onSuccess: () => {
-      request.settle();
+    onSuccess: (payment, input) => {
+      request.settle(input.subscriptionId);
+      onBooked?.(payment, input);
     },
     onError: (_error, _input, context) => {
       context?.snapshot.forEach(([key, data]) => client.setQueryData(key, data));
@@ -100,4 +107,10 @@ export function useRecordPayment(studentId: string) {
         void client.invalidateQueries({ queryKey });
     },
   });
+  return {
+    ...record,
+    /** The id is taken at the press: a second one before the redraw is the same payment. */
+    mutate: (input: PaymentInput) =>
+      record.mutate({ ...input, clientRequestId: request.current(input.subscriptionId) }),
+  };
 }

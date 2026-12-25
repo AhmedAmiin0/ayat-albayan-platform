@@ -77,7 +77,7 @@ function expectFormKept() {
   expect(screen.getByLabelText(FIRST)).toBeTruthy();
 }
 
-test('saved: the form stands until the answer, then back once; the empty text never shows', async () => {
+test('saved: the form stands until the answer, then back once and nothing more is sent; the empty text never shows', async () => {
   let paid = 50;
   mockApi.onRead(() => stopped(paid));
   const wire = onTheWay(mockApi);
@@ -86,11 +86,13 @@ test('saved: the form stands until the answer, then back once; the empty text ne
   expect(client.getQueryData(balanceKey('s1'))).toMatchObject({ packages: [{ paid: 100 }] });
   expectFormKept();
   paid = 100;
-  await wire.answer(payment({ id: 'p2' }));
+  await wire.answer(payment({ id: 'p2', amount: 50 }));
   await waitFor(() => expect(mockBack).toHaveBeenCalled());
   await waitFor(() => expect(client.isFetching()).toBe(0));
   expectFormKept();
   expect(mockBack).toHaveBeenCalledTimes(1);
+  await fireEvent.press(screen.getByRole('button', { name: p.mobile.record, disabled: true }));
+  expect(posts()).toHaveLength(1);
 });
 
 test('refused: it says why and keeps amount, method and slip; the second press sends the same id', async () => {

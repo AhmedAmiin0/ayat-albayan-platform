@@ -119,7 +119,7 @@ test('bank: a photo in «المرفقات» → signed upload → POST /payments
 });
 
 test('no photo (cash): straight to POST /payments, no upload', async () => {
-  mockApiSend.mockResolvedValue(payment({ id: 'p2', method: 'cash' }));
+  mockApiSend.mockResolvedValue(payment({ id: 'p2', amount: 50, method: 'cash' }));
   await renderWithQuery(<PaymentScreen />);
   await fireEvent.changeText(await screen.findByLabelText(t.payments.amount), '50');
   await fireEvent.press(screen.getByRole('radio', { name: t.enums.paymentMethod.cash }));

@@ -42,12 +42,12 @@ const owed = (p: SubscriptionView) => countsForMoney(p) && owesMore(p);
 
 /**
  * Packages a payment can go to: the current one, any older one still owed money and the one the
- * form holds, oldest first. The held one stays when nothing is owed on it any more: the optimistic
- * balance says so while its full rest is still on its way.
+ * form holds, oldest first. The held one stays whatever becomes of it: what was entered is about
+ * it, and the optimistic balance says «nothing owed» while its full rest is still on its way.
  */
 export function payablePackages(balance: StudentBalanceView, heldId?: string): SubscriptionView[] {
-  const held = (p: SubscriptionView) => p.id === heldId && countsForMoney(p);
-  return balance.packages.filter((p) => p.id === balance.current?.id || owed(p) || held(p));
+  const named = [balance.current?.id, heldId];
+  return balance.packages.filter((p) => named.includes(p.id) || owed(p));
 }
 
 /** The oldest package still owed money (packages are used FIFO too), else the current one. */
