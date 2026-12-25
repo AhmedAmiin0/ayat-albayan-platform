@@ -50,7 +50,7 @@ export const staffRoutes = {
     response: staffFileSchema,
     ...write,
   }),
-  /** Only a row with no contract, paper or opening, entered by mistake: else 409 not_empty. */
+  /** Only a row with no contract, paper or opening, that leads nobody: else 409 not_empty. */
   remove: defineRoute({
     method: 'DELETE',
     path: '/hr/staff/:id',

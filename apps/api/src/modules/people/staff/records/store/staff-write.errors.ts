@@ -24,7 +24,7 @@ export const MEMBER_ERRORS: PgErrorMap = {
   raised: raisedAs(['login_mismatch', 'manager_circle'], conflict),
 };
 
-/** Somebody's contract, paper or opening, or a person they lead, still names the row. */
+/** A contract, paper or opening, or a person or department they lead, still names the row. */
 export const MEMBER_DELETE_ERRORS: PgErrorMap = { codes: { '23503': refuses('not_empty') } };
 
 /** What the database refuses when a contract is written. */
