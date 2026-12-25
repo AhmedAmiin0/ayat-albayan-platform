@@ -71,10 +71,10 @@ export class ScheduleNotices implements OnModuleInit {
       const lessons = await this.repo.lessons(change.lessonIds);
       return pausedNotice(change, { student, lessons, now });
     }
-    // The first lesson back of the course this pause held (its rules), not any course.
+    // The lessons back of the course this pause held (its rules), not of any course.
     const ruleIds = await this.repo.pauseRules(change.pauseId);
-    const next = await this.repo.nextLesson({ studentId: change.studentId, ruleIds, after: now });
-    return resumedNotice(change, { student, next });
+    const back = { studentId: change.studentId, ruleIds, after: now };
+    return resumedNotice(change, { student, lessons: await this.repo.lessonsBack(back) });
   }
 
   private async send(notice: Notice, now: Date): Promise<void> {

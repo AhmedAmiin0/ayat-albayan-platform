@@ -93,7 +93,7 @@ export function harness(o: { rows?: Partial<NotificationRuleRow>[]; approved?: b
     student: vi.fn(async () => student()),
     lessons: vi.fn(async (): Promise<TakenLessonRow[]> => []),
     pauseRules: vi.fn(async () => ['R1']),
-    nextLesson: vi.fn(async (): Promise<TakenLessonRow | null> => null),
+    lessonsBack: vi.fn(async (): Promise<TakenLessonRow[]> => []),
     approved: vi.fn(async () => o.approved ?? true),
     // insert … on conflict (dedup_key) do nothing.
     queue: vi.fn(async (rows: readonly { dedup_key: string }[]) => {

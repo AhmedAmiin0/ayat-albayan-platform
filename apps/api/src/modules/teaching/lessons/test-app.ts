@@ -68,7 +68,7 @@ function mocks() {
     autoHeld: { openEnded: vi.fn(), packages: vi.fn(), correctable: vi.fn() },
     // ScheduleNotices' reads and queue (no DB here); a lesson read as null notifies nobody.
     notices: {
-      lesson: vi.fn(), student: vi.fn(), lessons: vi.fn(), nextLesson: vi.fn(),
+      lesson: vi.fn(), student: vi.fn(), lessons: vi.fn(), lessonsBack: vi.fn(),
       approved: vi.fn(), queue: vi.fn(),
     },
   };

@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError } from '@/common/db/errors';
+import { readAll } from '@/common/db/read-all';
 import {
   approvedTemplates,
   queueMessages,
@@ -14,13 +15,13 @@ const LESSON_SELECT =
   'id, starts_at, stand_in_for, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students(student:students(id, name, tz, profile_id, guardian:guardians(id, name, phone_e164, tz, profile_id)))' as const;
 const TAKEN_SELECT =
   'id, starts_at, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at))' as const;
-const NEXT_SELECT =
+const BACK_SELECT =
   'id, starts_at, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students!inner(student_id)' as const;
 const STUDENT_SELECT =
   'id, name, tz, profile_id, guardian:guardians(id, name, phone_e164, tz, profile_id)' as const;
 
-/** A resume's first lesson back: the student's, on the rules its pause held. */
-interface NextLessonQuery {
+/** The lessons a resume brings back: the student's, on the rules its pause held. */
+interface LessonsBackQuery {
   studentId: string;
   ruleIds: readonly string[];
   after: Date;
@@ -73,21 +74,22 @@ export class ScheduleNoticesRepo {
     return data ? [...data.rule_ids, ...data.shared_rule_ids] : [];
   }
 
-  /** The student's first open lesson of `ruleIds` after `after`: the first lesson back. */
-  async nextLesson(q: NextLessonQuery): Promise<TakenLessonRow | null> {
-    if (q.ruleIds.length === 0) return null;
-    const { data, error } = await this.db
-      .from('lessons')
-      .select(NEXT_SELECT)
-      .eq('lesson_students.student_id', q.studentId)
-      .in('rule_id', [...q.ruleIds])
-      .in('status', ['scheduled', 'confirmed'])
-      .gt('starts_at', q.after.toISOString())
-      .order('starts_at')
-      .limit(1);
-    if (error) throw pgError(error);
-    const [next] = data;
-    return next ? { id: next.id, starts_at: next.starts_at, teacher: next.teacher } : null;
+  /** The student's open lessons of `ruleIds` after `after`, the first one back first. */
+  async lessonsBack(q: LessonsBackQuery): Promise<TakenLessonRow[]> {
+    if (q.ruleIds.length === 0) return [];
+    const found = await readAll((from, to) =>
+      this.db
+        .from('lessons')
+        .select(BACK_SELECT)
+        .eq('lesson_students.student_id', q.studentId)
+        .in('rule_id', [...q.ruleIds])
+        .in('status', ['scheduled', 'confirmed'])
+        .gt('starts_at', q.after.toISOString())
+        .order('starts_at')
+        .order('id')
+        .range(from, to),
+    );
+    return found.map(({ id, starts_at, teacher }) => ({ id, starts_at, teacher }));
   }
 
   /** The template gate: queued only once the CRM / Meta approved it (as every producer). */

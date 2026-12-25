@@ -71,10 +71,10 @@ describe('ScheduleNotices: idempotent, one notice per pause', () => {
 
   it('a resume names the first lesson back, read after the lessons are booked again', async () => {
     const h = harness();
-    h.repo.nextLesson.mockResolvedValue({ id: 'n1', starts_at: '2026-11-03T08:00:00Z', teacher: teacher() });
+    h.repo.lessonsBack.mockResolvedValue([{ id: 'n1', starts_at: '2026-11-03T08:00:00Z', teacher: teacher() }]);
     await h.notices.handle({ kind: 'course_resumed', pauseId: 'P1', studentId: 'S1', actorId: null }, NOW);
     expect(h.repo.pauseRules).toHaveBeenCalledWith('P1');
-    expect(h.repo.nextLesson).toHaveBeenCalledWith({ studentId: 'S1', ruleIds: ['R1'], after: NOW });
+    expect(h.repo.lessonsBack).toHaveBeenCalledWith({ studentId: 'S1', ruleIds: ['R1'], after: NOW });
     expect(h.queued()).toEqual(['course_resumed:P1:t:T1', 'course_resumed:P1:g:G1']);
   });
 
