@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { usePermissions } from '@ab/web-kit';
 import { staffPage, useStaffLive, useStaffReadable } from '@/features/people/staff/api';
 import type { FilterPatch, StaffPageProps } from './StaffPage.types';
@@ -10,12 +11,14 @@ export function useStaffPage({ search: raw, onSearch }: StaffPageProps) {
   useStaffLive();
   const { can } = usePermissions();
   const search = usableSearch(raw, can);
+  const title = useRef<HTMLDivElement>(null);
   const page = useQuery({
     ...staffPage(queryOf(search)),
     enabled: readable,
     placeholderData: keepPreviousData,
   });
   return {
+    title,
     readable,
     search,
     page,

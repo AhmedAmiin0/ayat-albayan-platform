@@ -12,13 +12,17 @@ const E = t.hr.file.edit;
 const N = t.hr.newPerson;
 
 export function useEditStaffDialog(props: EditStaffDialogProps) {
-  const { theirs, ...edit } = useEditForm(props);
+  const { theirs, linked, accounts, ...edit } = useEditForm(props);
   const groups = useQuery(departments);
   const { person } = props;
   const departmentId = useSelector(edit.form.store, (s) => s.values.department_id);
+  const chosen = useSelector(edit.form.store, (s) => accounts.chosen(s.values.who));
   const department = groups.data?.items.find(({ id }) => id === departmentId);
   return {
     ...edit,
+    /** The account the file has, or the one just chosen, brings the name and the number. */
+    isNamed: linked || chosen !== undefined,
+    who: { accounts, nobody: E.noAccount },
     title: E.title.replace('{name}', person.name),
     messages: { changed: changedText(theirs) },
     name: { label: N.name, maxLength: 120, messages: HR_ERROR_TEXT, required: true },

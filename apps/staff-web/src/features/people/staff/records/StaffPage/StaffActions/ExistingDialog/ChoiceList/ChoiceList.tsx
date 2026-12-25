@@ -1,9 +1,7 @@
 import { STAFF_IMPORT_MAX } from '@ab/shared';
 import { Checkbox, t } from '@ab/web-kit';
-import {
-  candidateKey,
-  roleText,
-} from '@/features/people/staff/records/StaffPage/StaffActions/candidates';
+import { candidateKey, roleText } from '@/features/people/staff/records/candidates';
+import { SameNameFile } from '@/features/people/staff/records/SameNameFile';
 import type { ChoiceListProps } from './ChoiceList.types';
 
 export function ChoiceList(props: ChoiceListProps) {
@@ -31,6 +29,9 @@ export function ChoiceList(props: ChoiceListProps) {
               checked={props.isChosen(one)}
               onCheckedChange={() => props.onToggle(candidateKey(one))}
             />
+            <div className="ps-7.5 empty:hidden">
+              <SameNameFile person={one} />
+            </div>
           </li>
         ))}
       </ul>

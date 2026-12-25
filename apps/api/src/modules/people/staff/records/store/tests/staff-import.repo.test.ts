@@ -1,9 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import { MAX_ROWS } from '@/common/db/read-all';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { StaffImportRepo } from '@/modules/people/staff/records/store/staff-import.repo';
 import { ID } from '@/modules/people/staff/records/tests/staff-records.rows';
 
 describe('StaffImportRepo', () => {
+  it('reads the files without an account in one bounded read', async () => {
+    const file = { id: ID.member, name: 'سمر طارق' };
+    const { db, calls, trips } = fakeDb({ staff_members: [{ data: [file] }] });
+    expect(await new StaffImportRepo(db).withoutAccount()).toEqual([file]);
+    expect(trips).toEqual(['staff_members']);
+    expect(calls.map(({ method, args }) => [method, ...args])).toEqual([
+      ['select', 'id, name:own_name'],
+      ['is', 'teacher_id', null],
+      ['is', 'profile_id', null],
+      ['order', 'id'],
+      ['limit', MAX_ROWS],
+    ]);
+  });
+
   it('sends everybody in one call and reads who was added and who was not', async () => {
     const skipped = [{ teacher_id: null, profile_id: ID.login, reason: 'already_there' }];
     const result = { added: [ID.member], skipped };

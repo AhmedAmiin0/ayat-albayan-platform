@@ -11,7 +11,14 @@ import { z } from 'zod';
 
 const W = t.hr.settingsPage;
 const partErrorSchema = z.enum([HR_PART_NEEDS_ERROR, HR_PART_NOT_BUILT, HR_PART_OFF]);
-const knownCode = z.union([staffErrorSchema, staffPaperErrorSchema, partErrorSchema]);
+/** Every write here that asks for one more right asks for staff.papers. */
+const RIGHT_NOT_HELD = 'permission_not_held';
+const knownCode = z.union([
+  staffErrorSchema,
+  staffPaperErrorSchema,
+  partErrorSchema,
+  z.literal(RIGHT_NOT_HELD),
+]);
 
 /** What the server refuses by name, in words; the forms read the same texts. */
 export const HR_ERROR_TEXT: Readonly<Record<z.infer<typeof knownCode>, string>> = {
@@ -20,6 +27,7 @@ export const HR_ERROR_TEXT: Readonly<Record<z.infer<typeof knownCode>, string>> 
   [HR_PART_NEEDS_ERROR]: W.needsFirst,
   [HR_PART_NOT_BUILT]: W.notBuilt,
   [HR_PART_OFF]: W.partOff,
+  [RIGHT_NOT_HELD]: t.users.needsRight['staff.papers'],
 };
 
 /** A refused or failed write in words, `own` ones first; null while there is no error. */

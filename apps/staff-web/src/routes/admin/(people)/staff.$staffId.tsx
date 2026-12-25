@@ -17,6 +17,7 @@ function StaffFileRoute() {
       id={staffId}
       tab={tab}
       onTab={(next) => void navigate({ search: staffFileSearchOf(next), replace: true })}
+      onRemoved={() => navigate({ to: '/admin/staff', replace: true })}
     />
   );
 }

@@ -79,7 +79,7 @@ describe('the replaced papers whose keep time is over', () => {
     fireEvent.click(button(P.deleteOf.replace('{name}', 'هوية 2020')));
     expect(sentOf(mockApi)).toEqual([]);
     fireEvent.click(
-      dialogOf(P.delete.title.replace('{name}', 'هوية 2020')).getByRole('button', {
+      dialogOf(P.delete.title.replace('{name}', '\u2068هوية 2020\u2069')).getByRole('button', {
         name: P.delete.yes,
       }),
     );

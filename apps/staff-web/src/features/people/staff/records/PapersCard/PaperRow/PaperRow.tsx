@@ -17,7 +17,9 @@ export function PaperRow({ personId, paper, isReplaced = false, onTask }: PaperR
       <div className="flex min-w-0 grow basis-full items-center gap-3 sm:basis-36">
         <IconTile name={kindIcon(paper.kind)} tone={isReplaced ? 'quiet' : 'soft'} />
         <div className="min-w-0">
-          <p className="font-semibold wrap-anywhere">{name}</p>
+          <p className="font-semibold wrap-anywhere">
+            <bdi>{name}</bdi>
+          </p>
           <p className="text-sm text-ink-2 wrap-anywhere">{detailText(paper)}</p>
         </div>
       </div>

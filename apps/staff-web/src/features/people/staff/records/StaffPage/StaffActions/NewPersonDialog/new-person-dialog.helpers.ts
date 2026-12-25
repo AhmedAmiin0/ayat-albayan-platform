@@ -2,10 +2,6 @@ import { workKindSchema, type StaffCandidate, type StaffCreate } from '@ab/share
 import { t } from '@ab/web-kit';
 import { HR_ERROR_TEXT } from '@/features/people/staff/api';
 import { textOf, WORK_OPTIONS } from '@/features/people/staff/records/person-fields';
-import {
-  candidateKey,
-  roleText,
-} from '@/features/people/staff/records/StaffPage/StaffActions/candidates';
 import type { NewPersonValues } from './NewPersonDialog.types';
 
 const N = t.hr.newPerson;
@@ -20,14 +16,6 @@ export const START: NewPersonValues = {
 };
 
 export const OWN_NAME = { label: N.name, maxLength: 120, messages: HR_ERROR_TEXT, required: true };
-
-export const whoOptions = (candidates: readonly StaffCandidate[]) => [
-  { value: '', label: N.whoOwn },
-  ...candidates.map((one) => ({
-    value: candidateKey(one),
-    label: `${one.name} (${roleText(one)})`,
-  })),
-];
 
 export const WORK = { label: N.workKind, options: WORK_OPTIONS };
 

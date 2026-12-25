@@ -1,6 +1,8 @@
 import { PhoneNumberField } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
+import { SameNameFile } from '@/features/people/staff/records/SameNameFile';
+import { WhoField } from '@/features/people/staff/records/WhoField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import { OWN_NAME, WORK } from './new-person-dialog.helpers';
 import type { NewPersonDialogProps } from './NewPersonDialog.types';
@@ -8,7 +10,7 @@ import { useNewPersonDialog } from './use-new-person-dialog';
 
 /** The least a file needs; the rest is written in the file itself, which opens next. */
 export function NewPersonDialog(props: NewPersonDialogProps) {
-  const { words, form, entry, who, keyOf } = useNewPersonDialog(props);
+  const { words, form, entry, accounts, who } = useNewPersonDialog(props);
   return (
     <StaffFormDialog
       form={form}
@@ -16,14 +18,18 @@ export function NewPersonDialog(props: NewPersonDialogProps) {
       submitLabel={words.submit}
       onClose={props.onClose}
     >
-      {props.candidates.length > 0 && (
+      {!accounts.isEmpty && (
         <form.AppField name="who">
-          {(f) => <SelectField {...who} value={keyOf(f.state.value)} onChange={f.handleChange} />}
+          {(f) => <WhoField {...who} value={f.state.value} onChange={f.handleChange} />}
         </form.AppField>
       )}
-      <form.Subscribe selector={(state) => keyOf(state.values.who)}>
-        {(key) =>
-          key === '' && (
+      <form.Subscribe selector={(state) => accounts.chosen(state.values.who)}>
+        {(chosen) =>
+          chosen ? (
+            <div role="status" className="empty:hidden">
+              <SameNameFile person={chosen} />
+            </div>
+          ) : (
             <>
               <form.AppField name="own_name">{(f) => <f.TextField {...OWN_NAME} />}</form.AppField>
               <PhoneNumberField entry={entry} label={words.phone} hint={words.phoneHint} />

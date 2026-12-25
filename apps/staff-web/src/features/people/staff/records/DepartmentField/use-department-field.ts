@@ -11,6 +11,7 @@ export function useDepartmentField({ value, onChange, kept }: DepartmentFieldPro
     select: { label: t.hr.newPerson.department, options, value, onChange },
     waiting: groups.isPending,
     failed: groups.isLoadingError,
-    retry: () => void groups.refetch(),
+    failure: t.hr.departments.loadError,
+    onRetry: () => void groups.refetch(),
   };
 }

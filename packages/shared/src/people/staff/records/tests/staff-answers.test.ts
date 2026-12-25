@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aContract, aStaffMember } from '../../../../testing';
 import {
+  staffCandidateSchema,
   staffFileSchema,
   staffImportSchema,
   staffListQuerySchema,
@@ -101,5 +102,20 @@ describe('POST /hr/staff/import', () => {
     const many = (n: number) => Array.from({ length: n }, () => ({ teacher_id: ID }));
     expect(people(many(200))).toBe(true);
     expect(people(many(201))).toBe(false);
+  });
+});
+
+describe('somebody who has no file yet', () => {
+  const person = {
+    ...{ teacher_id: ID, profile_id: null, name: 'هدى سمير', avatar_url: null },
+    ...{ role: 'teacher', active: true },
+  };
+
+  it('may come with the file without an account that has the same name', () => {
+    const named = { ...person, same_name_file: { id: ID, name: 'هدى سمير' } };
+    expect(staffCandidateSchema.parse(named)).toEqual(named);
+    expect(staffCandidateSchema.parse(person)).toEqual(person);
+    const nameless = { ...person, same_name_file: { id: ID } };
+    expect(staffCandidateSchema.safeParse(nameless).success).toBe(false);
   });
 });

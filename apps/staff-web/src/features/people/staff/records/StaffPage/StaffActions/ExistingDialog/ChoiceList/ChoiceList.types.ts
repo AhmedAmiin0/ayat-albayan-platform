@@ -4,7 +4,7 @@ export interface ChoiceListProps {
   people: readonly StaffCandidate[];
   /** There are more than one request holds. */
   hasMore: boolean;
-  /** The box over the list; null when nobody on it works here now. */
+  /** The box over the list; null when it would take nobody. */
   all: AllChoice | null;
   isChosen: (one: StaffCandidate) => boolean;
   onToggle: (key: string) => void;

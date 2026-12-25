@@ -12,7 +12,7 @@ export function FactList({ facts }: FactListProps) {
         >
           <dt className="text-ink-2">{label}</dt>
           <dd className="col-span-2 min-w-0 font-medium wrap-anywhere tabular-nums">
-            {ltr === true ? <Ltr>{value}</Ltr> : value}
+            {ltr === true ? <Ltr className="whitespace-normal">{value}</Ltr> : value}
           </dd>
         </div>
       ))}

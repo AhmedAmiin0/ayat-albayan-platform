@@ -4,6 +4,10 @@ import { z } from 'zod';
 
 const linkShape = { teacher_id: id().nullable(), profile_id: id().nullable() };
 
+/** A file that is tied to no account. */
+export const staffFileNameSchema = z.object({ id: id(), name: z.string() });
+export type StaffFileName = z.infer<typeof staffFileNameSchema>;
+
 /** A teacher or staff login without a staff row; a teacher with a login is one person. */
 export const staffCandidateSchema = z.object({
   ...linkShape,
@@ -12,6 +16,8 @@ export const staffCandidateSchema = z.object({
   role: userRoleSchema,
   /** False: a teacher who left or a login that is switched off; never picked beforehand. */
   active: z.boolean(),
+  /** A file without an account under the same name: perhaps this person's own. */
+  same_name_file: staffFileNameSchema.nullable().optional(),
 });
 export type StaffCandidate = z.infer<typeof staffCandidateSchema>;
 

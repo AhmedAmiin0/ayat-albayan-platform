@@ -33,11 +33,28 @@ describe('adding the people who are there already', () => {
       status: 200,
       body: {
         items: [
-          { ...teacher, avatar_url: null, active: true },
-          { ...login, avatar_url: PHOTO, active: true },
+          { ...teacher, avatar_url: null, active: true, same_name_file: null },
+          { ...login, avatar_url: PHOTO, active: true, same_name_file: null },
         ],
       },
     });
+  });
+
+  it('names the file without an account that has the same name, however it is written', async () => {
+    const file = { id: ID.member, name: 'هُدي  سمير' };
+    t.imports.candidates.mockResolvedValue([
+      { ...teacher, role: 'teacher', active: true },
+      { ...login, role: 'sales', active: true },
+    ]);
+    t.imports.withoutAccount.mockResolvedValue([file, { id: ID.leader, name: 'نورة سالم علي' }]);
+    const { body } = await candidates();
+    expect(body).toMatchObject({
+      items: [
+        { name: 'هدى سمير', same_name_file: file },
+        { name: 'نورة سالم', same_name_file: null },
+      ],
+    });
+    expect(t.imports.withoutAccount).toHaveBeenCalledTimes(1);
   });
 
   it('adds the chosen in one call and says why somebody was left out', async () => {

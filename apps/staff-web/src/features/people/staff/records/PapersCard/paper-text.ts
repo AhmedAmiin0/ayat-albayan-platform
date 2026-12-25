@@ -9,6 +9,10 @@ const S = t.hr.papers.states;
 export const kindName = (kind: StaffPaper['kind']): string => paperKindName(kind, locale);
 export const paperName = ({ title, kind }: StaffPaper): string => title ?? kindName(kind);
 
+/** Inside a sentence: a title of its own is isolated, or a number with letters would turn round. */
+export const paperInText = ({ title, kind }: StaffPaper): string =>
+  title === null ? kindName(kind) : `\u2068${title}\u2069`;
+
 const endingText = (days: number): string => (days === 0 ? P.endsToday : counted(P.daysLeft, days));
 
 const STATE_TEXT: Readonly<Record<StaffPaperState, (daysLeft: number) => string>> = {

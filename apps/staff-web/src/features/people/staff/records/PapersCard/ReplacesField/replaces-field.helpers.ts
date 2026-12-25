@@ -1,6 +1,6 @@
 import type { StaffPaper, StaffPapers } from '@ab/shared';
 import { t } from '@ab/web-kit';
-import { dayLine, paperName } from '@/features/people/staff/records/PapersCard/paper-text';
+import { dayLine, paperInText } from '@/features/people/staff/records/PapersCard/paper-text';
 
 /** The accepted papers of one kind: only one of these can be replaced. */
 export const olderPapers = ({ papers }: StaffPapers, kindId: string): StaffPaper[] =>
@@ -16,5 +16,5 @@ export function suggestedOlder(older: readonly StaffPaper[]): string {
 
 export const optionsOf = (older: readonly StaffPaper[]) => [
   { value: '', label: t.hr.file.papers.form.replacesNone },
-  ...older.map((paper) => ({ value: paper.id, label: paperName(paper), detail: dayLine(paper) })),
+  ...older.map((paper) => ({ value: paper.id, label: paperInText(paper), detail: dayLine(paper) })),
 ];

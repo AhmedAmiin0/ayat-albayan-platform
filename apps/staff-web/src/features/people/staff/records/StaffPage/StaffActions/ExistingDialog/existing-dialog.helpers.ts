@@ -1,7 +1,7 @@
 import type { StaleWrite } from '@ab/client-core';
 import type { StaffCandidate, StaffImport, StaffImportResult } from '@ab/shared';
 import { staffWrites } from '@/features/people/staff/api';
-import { candidateKey } from '@/features/people/staff/records/StaffPage/StaffActions/candidates';
+import { candidateKey } from '@/features/people/staff/records/candidates';
 import type { ImportOutcome } from './ExistingDialog.types';
 
 const bodyOf = (people: readonly StaffCandidate[]): StaffImport => ({
@@ -17,22 +17,27 @@ export const importPeople: StaleWrite<readonly StaffCandidate[], StaffImportResu
   mutationFn: (people) => staffWrites.importPeople.mutationFn(bodyOf(people)),
 };
 
+/** Not those who left, whose login is off, or who may have a file under their name already. */
+const startsChosen = ({ active, same_name_file }: StaffCandidate): boolean =>
+  active && !same_name_file;
+
 /**
- * Who is chosen, from the boxes that stand the other way than they started: those who work here
- * start chosen; those who left, or whose login is off, are filed only when chosen by name.
+ * Who is chosen, from the boxes that stand the other way than they started: whoever does not start
+ * chosen is filed only when chosen by name.
  */
 export function choiceOf(people: readonly StaffCandidate[], pressed: readonly string[]) {
-  const isChosen = (one: StaffCandidate) => one.active !== pressed.includes(candidateKey(one));
-  const active = people.filter((one) => one.active);
-  const others = pressed.filter((key) => !active.some((one) => candidateKey(one) === key));
-  const isAll = active.every(isChosen);
+  const isChosen = (one: StaffCandidate) =>
+    startsChosen(one) !== pressed.includes(candidateKey(one));
+  const first = people.filter(startsChosen);
+  const others = pressed.filter((key) => !first.some((one) => candidateKey(one) === key));
+  const isAll = first.every(isChosen);
   return {
     chosen: people.filter(isChosen),
     isAll,
-    /** What «all» presses: the active ones only, whatever was chosen among the others. */
-    pressedByAll: isAll ? [...others, ...active.map(candidateKey)] : others,
-    hasActive: active.length > 0,
-    hasOthers: active.length < people.length,
+    /** What «all» presses: those alone who start chosen, whatever was chosen among the others. */
+    pressedByAll: isAll ? [...others, ...first.map(candidateKey)] : others,
+    hasFirst: first.length > 0,
+    hasOthers: first.length < people.length,
   };
 }
 

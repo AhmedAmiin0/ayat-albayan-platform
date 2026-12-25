@@ -3,7 +3,7 @@ import { staffPaperRoutes } from '@ab/shared';
 import { t, useAppForm } from '@ab/web-kit';
 import { paperWritesOf, useHrWrite } from '@/features/people/staff/api';
 import { textOf } from '@/features/people/staff/records/person-fields';
-import { paperName } from '@/features/people/staff/records/PapersCard/paper-text';
+import { paperInText } from '@/features/people/staff/records/PapersCard/paper-text';
 import {
   olderPapers,
   suggestedOlder,
@@ -28,6 +28,6 @@ export function useAcceptDialog({ personId, list, paper, onClose }: AcceptDialog
   return {
     form,
     older,
-    title: t.hr.file.papers.accept.title.replace('{name}', paperName(paper)),
+    title: t.hr.file.papers.accept.title.replace('{name}', paperInText(paper)),
   };
 }

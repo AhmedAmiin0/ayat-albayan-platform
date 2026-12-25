@@ -22,8 +22,10 @@ export const stateText = ({ state, days_left }: StaffContract): string =>
 function line<V>(label: string, value: V | null, say: (value: V) => string): Fact[] {
   return value === null ? [] : [{ label, value: say(value) }];
 }
+/** A number of an authority, which may hold letters. */
+const numberLine = (label: string, value: string | null): Fact[] =>
+  value === null ? [] : [{ label, value, ltr: true }];
 const noticeText = (days: number): string => counted(t.hr.paperKinds.days, days);
-const asWritten = (text: string): string => text;
 
 /**
  * A contract in lines. How it is paid is not among them: the amount is for the pay part, and the
@@ -38,6 +40,6 @@ export const contractFacts = (contract: StaffContract): Fact[] => [
   },
   ...line(C.trialUntil, contract.trial_until, dayText),
   ...line(C.notice, contract.notice_days, noticeText),
-  ...line(C.registeredNo, contract.registered_no, asWritten),
+  ...numberLine(C.registeredNo, contract.registered_no),
   ...line(C.registeredOn, contract.registered_on, dayText),
 ];

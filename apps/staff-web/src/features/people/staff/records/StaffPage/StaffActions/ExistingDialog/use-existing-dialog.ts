@@ -1,26 +1,29 @@
 import { STAFF_IMPORT_MAX, type StaffCandidate } from '@ab/shared';
-import { useState } from 'react';
-import { t } from '@ab/web-kit';
+import { useRef, useState } from 'react';
+import { t, useFocusOnChange } from '@ab/web-kit';
 import { hrErrorText, useHrWrite } from '@/features/people/staff/api';
 import type { ExistingDialogProps, ImportOutcome } from './ExistingDialog.types';
 import { choiceOf, importPeople, outcomeOf } from './existing-dialog.helpers';
 
-/** Everybody who works here is chosen at first, so what is kept is whose box was pressed. */
+/** Most are chosen at first, so what is kept is whose box was pressed. */
 export function useExistingDialog({ candidates, onClose }: ExistingDialogProps) {
   const [pressed, setPressed] = useState<readonly string[]>([]);
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
   const save = useHrWrite(importPeople, (result, people) => setOutcome(outcomeOf(result, people)));
+  const said = useRef<HTMLParagraphElement>(null);
+  useFocusOnChange(said, outcome);
   const shown = candidates.slice(0, STAFF_IMPORT_MAX);
-  const { chosen, isAll, pressedByAll, hasActive, hasOthers } = choiceOf(shown, pressed);
+  const { chosen, isAll, pressedByAll, hasFirst, hasOthers } = choiceOf(shown, pressed);
   const toggle = (key: string) =>
     setPressed(pressed.includes(key) ? pressed.filter((one) => one !== key) : [...pressed, key]);
   return {
     words: t.hr.existing,
     outcome,
+    said,
     list: {
       people: shown,
       hasMore: candidates.length > shown.length,
-      all: hasActive ? { isAll, hasOthers, onToggle: () => setPressed(pressedByAll) } : null,
+      all: hasFirst ? { isAll, hasOthers, onToggle: () => setPressed(pressedByAll) } : null,
       isChosen: (one: StaffCandidate) => chosen.includes(one),
       onToggle: toggle,
     },

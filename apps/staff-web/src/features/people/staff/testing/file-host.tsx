@@ -1,8 +1,9 @@
-import type { StaffEnding, StaffFile, StaffPapers } from '@ab/shared';
+import type { StaffCandidate, StaffEnding, StaffFile, StaffPapers } from '@ab/shared';
 import { aContract, aPaper, aPaperKind, aStaffMember } from '@ab/shared/testing';
 import type { MockCall, SeenCall } from '@ab/testing/mock-call';
 import { screen, within } from '@testing-library/react';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { StaffFilePage } from '@/features/people/staff/records';
 import type { StaffFileTab } from '@/features/people/staff/records/StaffFilePage';
 import { hrRequests, renderHr, type HrRender } from './hr-harness';
@@ -16,6 +17,10 @@ export interface FileScene extends HrRender {
   file?: StaffFile;
   papers?: StaffPapers;
   ending?: StaffEnding;
+  /** Who has an account and no file; nobody unless given. */
+  candidates?: StaffCandidate[];
+  /** Told once the page has left a file that was deleted. */
+  onRemoved?: () => void;
 }
 export type FileStore = Required<Pick<FileScene, 'file' | 'papers' | 'ending'>>;
 
@@ -51,19 +56,34 @@ const answerOf = (store: FileStore) => (request: SeenCall) => {
   return match ? READS[match[1] ?? '']?.(store) : undefined;
 };
 
-function FileHost({ id, initial }: { id: string; initial: StaffFileTab }) {
-  const [tab, setTab] = useState(initial);
-  return <StaffFilePage id={id} tab={tab} onTab={setTab} />;
+interface HostProps {
+  id: string;
+  initial: StaffFileTab;
+  onRemoved: () => void;
 }
+function FileHost({ id, initial, onRemoved }: HostProps) {
+  const [tab, setTab] = useState<StaffFileTab | null>(initial);
+  if (tab === null) return null;
+  /** The router keeps its promise once the next page is there and this one has left. */
+  const leave = (): Promise<void> => {
+    flushSync(() => setTab(null));
+    onRemoved();
+    return Promise.resolve();
+  };
+  return <StaffFilePage id={id} tab={tab} onTab={setTab} onRemoved={leave} />;
+}
+const stay = (): void => undefined;
 
 /** The file over this store, which every read answers from as it stands then. */
 export function openFile(api: MockCall, scene: FileScene = {}): FileStore {
   const { tab = 'data', file = PERSON, papers = PAPERS, ending = NOTHING_OPEN, ...rest } = scene;
+  const { candidates = [], onRemoved = stay, ...render } = rest;
   const store: FileStore = { file, papers, ending };
   api.answer('GET', '/hr/departments', { items: [TEACHING, COORDINATION], without: 0 });
   api.answer('GET', '/hr/staff', pageOf([HUDA, NOURA]));
+  api.answer('GET', '/hr/staff/candidates', { items: candidates });
   api.onRead(answerOf(store));
-  renderHr(<FileHost id={file.id} initial={tab} />, rest);
+  renderHr(<FileHost id={file.id} initial={tab} onRemoved={onRemoved} />, render);
   return store;
 }
 

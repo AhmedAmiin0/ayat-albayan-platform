@@ -21,7 +21,8 @@ export interface ListScene extends HrRender {
   search?: StaffSearch;
   /** One page, or what each asked page answers. */
   pages?: StaffRow[] | ((asked: URLSearchParams) => Page);
-  candidates?: StaffCandidate[];
+  /** Who is not on file yet, or a promise that fails. */
+  candidates?: StaffCandidate[] | Promise<never>;
   /** What the departments answer, or a promise that fails. */
   departments?: unknown;
 }
@@ -34,7 +35,11 @@ export function openList(api: MockCall, scene: ListScene = {}) {
   const { search = {}, pages = [], candidates = [], departments = DEPARTMENTS, ...rest } = scene;
   const opened: string[] = [];
   api.answer('GET', '/hr/departments', departments);
-  api.answer('GET', '/hr/staff/candidates', { items: candidates });
+  api.answer(
+    'GET',
+    '/hr/staff/candidates',
+    Array.isArray(candidates) ? { items: candidates } : candidates,
+  );
   api.onRead(({ path }) => {
     if (!/^\/hr\/staff(\?|$)/.test(path)) return undefined;
     return typeof pages === 'function' ? pages(askedOf(path)) : pageOf(pages);

@@ -14,8 +14,14 @@ export function StaffPage(props: StaffPageProps) {
   return (
     <>
       <PageHead>
-        <Cartouche>{t.hr.parts.module.name}</Cartouche>
-        <StaffActions onOpen={props.onOpen} />
+        <div
+          ref={v.title}
+          tabIndex={-1}
+          className="-mx-1 min-w-0 max-w-full shrink-0 px-1 -outline-offset-2"
+        >
+          <Cartouche>{t.hr.parts.module.name}</Cartouche>
+        </div>
+        <StaffActions titleRef={v.title} onOpen={props.onOpen} />
       </PageHead>
       <StaffFilters search={v.search} counts={v.counts} onFilter={v.filter} />
       <QueryState query={v.page} rows={8} errorText={t.hr.list.loadError}>

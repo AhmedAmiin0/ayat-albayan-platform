@@ -1,3 +1,4 @@
+import { normalizeArabic } from '@ab/core';
 import type { StaffCandidates, StaffImport, StaffImportResult } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { StaffFaces } from '@/modules/people/staff/records/shown';
@@ -12,14 +13,22 @@ export class StaffImportService {
   ) {}
 
   async candidates(): Promise<StaffCandidates> {
-    const found = (await this.imports.candidates()).map((person) => ({
+    const [people, files] = await Promise.all([
+      this.imports.candidates(),
+      this.imports.withoutAccount(),
+    ]);
+    const found = people.map((person) => ({
       person,
       id: person.teacher_id ?? person.profile_id ?? '',
     }));
     const photos = await this.faces.photos(found.map(({ person, id }) => ({ ...person, id })));
-    return {
-      items: found.map(({ person, id }) => ({ ...person, avatar_url: photos.get(id) ?? null })),
-    };
+    const fileOf = new Map(files.map((file) => [normalizeArabic(file.name), file]));
+    const items = found.map(({ person, id }) => ({
+      ...person,
+      avatar_url: photos.get(id) ?? null,
+      same_name_file: fileOf.get(normalizeArabic(person.name)) ?? null,
+    }));
+    return { items };
   }
 
   add({ people }: StaffImport, actorId: string): Promise<StaffImportResult> {

@@ -55,6 +55,7 @@ const writeRepos = () => ({
   },
   imports: {
     candidates: vi.fn<StaffImportRepo['candidates']>(none),
+    withoutAccount: vi.fn<StaffImportRepo['withoutAccount']>(none),
     add: vi.fn<StaffImportRepo['add']>(answer({ added: [], skipped: [] })),
   },
 });

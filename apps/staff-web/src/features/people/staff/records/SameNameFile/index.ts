@@ -1,0 +1,1 @@
+export { SameNameFile } from './SameNameFile';

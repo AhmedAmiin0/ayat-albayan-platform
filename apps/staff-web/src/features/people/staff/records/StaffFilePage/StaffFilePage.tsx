@@ -10,7 +10,14 @@ export function StaffFilePage(props: StaffFilePageProps) {
   if (!found) return <HrOff />;
   return (
     <QueryState query={file} rows={6} errorText={t.hr.file.loadError}>
-      {(person) => <StaffFileView person={person} tab={props.tab} onTab={props.onTab} />}
+      {(person) => (
+        <StaffFileView
+          person={person}
+          tab={props.tab}
+          onTab={props.onTab}
+          onRemoved={props.onRemoved}
+        />
+      )}
     </QueryState>
   );
 }

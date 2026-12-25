@@ -8,6 +8,7 @@ import type { Edited, EditValues } from './EditStaffDialog.types';
 const N = t.hr.newPerson;
 
 export const EDIT_FIELDS = [
+  'who',
   'own_name',
   'job_title',
   'department_id',
@@ -32,6 +33,7 @@ const ownManager = ({ manager_id, manager }: StaffFile) => (manager_id === null 
 export const startOf = (file: StaffFile): Edited => ({
   phone: file.phone_e164,
   values: {
+    who: '',
     own_name: file.name,
     job_title: file.job_title ?? '',
     department_id: file.department?.id ?? '',
@@ -65,14 +67,15 @@ const jobOf = (v: EditValues) => ({
   started_on: textOf(v.started_on),
 });
 
-const ownOf = ({ values, phone }: Edited) => ({
-  own_name: values.own_name.trim(),
-  own_phone_e164: phone,
-});
+/** An account brings its own name and number, so none is sent beside it. */
+const whoOf = ({ values, phone, account }: Edited) =>
+  account === undefined
+    ? { own_name: values.own_name.trim(), own_phone_e164: phone }
+    : { teacher_id: account.teacher_id, profile_id: account.profile_id };
 
-/** The form as the stored row; name and number only of somebody without an account. */
+/** The form as the stored row; who it is only of somebody whose file has no account yet. */
 export const rowOf = (edited: Edited, linked: boolean) => ({
-  ...(linked ? {} : ownOf(edited)),
+  ...(linked ? {} : whoOf(edited)),
   ...jobOf(edited.values),
 });
 
@@ -102,6 +105,7 @@ export function keepTyped(mine: Edited, before: StaffFile, now: StaffFile): Edit
   return {
     phone: from('own_phone_e164').phone,
     values: {
+      who: mine.values.who,
       own_name: from('own_name').values.own_name,
       job_title: from('job_title').values.job_title,
       department_id: from('department_id').values.department_id,

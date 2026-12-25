@@ -9,4 +9,6 @@ export interface StaffFileHeadProps {
   onEdit: (() => void) | null;
   /** null also once the work has ended. */
   onEnd: (() => void) | null;
+  /** null also while the file holds anything. */
+  onRemove: (() => void) | null;
 }

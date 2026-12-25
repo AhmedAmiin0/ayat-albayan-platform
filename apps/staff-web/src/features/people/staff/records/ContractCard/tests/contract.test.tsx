@@ -66,6 +66,11 @@ describe('the contract of a file', () => {
     expect(screen.getByText(counted(C.endsIn, 12))).toBeTruthy();
   });
 
+  it('a registration number with letters reads as it was written', async () => {
+    await openContract({ file: of({ ...CONTRACT, registered_no: '2026/QW-114' }) });
+    expect(screen.getByText('2026/QW-114').closest('bdi')?.dir).toBe('ltr');
+  });
+
   it('says nothing about pay, not even how it is counted', async () => {
     await openContract({ file: of({ ...CONTRACT, paid_by: 'month' }) });
     expect(screen.queryByText(C.form.paidBy)).toBeNull();
