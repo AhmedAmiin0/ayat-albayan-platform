@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
 import { conflict } from '@/common/http/errors';
+import { PERSON_TAKEN_ERRORS } from '@/modules/people/staff';
 import type {
   FamilyLogin,
   GuardianRec,
@@ -101,13 +102,13 @@ export class SubjectsRepo implements SubjectStore {
   }
 
   async link(input: { kind: LinkKind; recordId: string; profileId: string }): Promise<boolean> {
-    const data = rows(await this.db
+    const res = await this.db
       .from(LINK_TABLE[input.kind])
       .update({ profile_id: input.profileId })
       .eq('id', input.recordId)
       .is('profile_id', null)
-      .select('id'));
-    return data.length === 1;
+      .select('id');
+    return rows(res, PERSON_TAKEN_ERRORS).length === 1;
   }
 
   async isLinked(profileId: string): Promise<boolean> {

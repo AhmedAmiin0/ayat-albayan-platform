@@ -53,6 +53,14 @@ describe('link queries', () => {
     expect(await link(lost.db, { kind: 'guardian', id: 'g1', profileId: 'p1' })).toBe(false);
   });
 
+  it('answers 409 person_taken when the login is on the staff file of somebody else', async () => {
+    const message = 'violates unique constraint "staff_members_profile_id_key"';
+    const { db } = fakeDb({ teachers: [{ error: { code: '23505', message } }] });
+    await expect(link(db, { kind: 'teacher', id: 't1', profileId: 'p1' })).rejects.toMatchObject({
+      ...{ status: 409, response: { code: 'person_taken' } },
+    });
+  });
+
   it('finds the record a profile is linked to', async () => {
     const { db } = fakeDb({
       teachers: [{ data: null }],

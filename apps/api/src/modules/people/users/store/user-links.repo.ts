@@ -1,7 +1,7 @@
 import type { LinkKind } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { phoneAware } from '@/modules/people/users/users.errors';
+import { teacherError } from '@/modules/people/users/users.errors';
 import { adoptTeacherPhone, teacherHoldsPhone } from './teacher-phone.repo';
 import * as links from './users.links.repo';
 import type { NewTeacher } from './users.store';
@@ -53,7 +53,7 @@ export class UserLinksRepo {
       .insert({ ...row, status: 'active' })
       .select('id')
       .single();
-    if (error) throw phoneAware(error);
+    if (error) throw teacherError(error);
     return data.id;
   }
 }

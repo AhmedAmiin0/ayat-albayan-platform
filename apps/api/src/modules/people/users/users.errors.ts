@@ -1,6 +1,7 @@
 import { conflict } from '@/common/http/errors';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { pgError, type PgErrorMap, UNIQUE_VIOLATION } from '@/common/db/errors';
+import { PERSON_TAKEN_ERRORS } from '@/modules/people/staff';
 
 /** A unique violation on a phone is the admin's mistake (409 phone_taken), not a server error. */
 const PHONE_ERRORS: PgErrorMap = { codes: { [UNIQUE_VIOLATION]: () => conflict('phone_taken') } };
@@ -14,6 +15,11 @@ const GUARDED_ERRORS: PgErrorMap = {
   raised: { last_admin: () => conflict('last_admin') },
 };
 
+/** A new teacher record carries its phone and its login: either can be somebody else's. */
+const TEACHER_ERRORS: PgErrorMap = { ...PHONE_ERRORS, ...PERSON_TAKEN_ERRORS };
+
 export const phoneAware = (error: PostgrestError): Error => pgError(error, PHONE_ERRORS);
+
+export const teacherError = (error: PostgrestError): Error => pgError(error, TEACHER_ERRORS);
 
 export const guardedError = (error: PostgrestError): Error => pgError(error, GUARDED_ERRORS);

@@ -97,6 +97,15 @@ describe('SubjectsQueries', () => {
     expect(trips).toEqual(['teachers']);
   });
 
+  it("a teacher's first login that is on the staff file of somebody else is 409", async () => {
+    const message = 'violates unique constraint "staff_members_profile_id_key"';
+    const { db } = fakeDb({ teachers: [{ error: { code: '23505', message } }] });
+    const linking = new SubjectsRepo(db).link({ kind: 'teacher', recordId: 't1', profileId: 'u1' });
+    await expect(linking).rejects.toMatchObject({
+      ...{ status: 409, response: { code: 'person_taken' } },
+    });
+  });
+
   it('familyByPhone reads guardian_phones (any family number, owner 2026-11-17)', async () => {
     const { db, trips, argsOf } = fakeDb({ guardian_phones: [{ data: null }] });
     await expect(new SubjectsRepo(db).familyByPhone('+966500000006')).resolves.toBeNull();
