@@ -89,7 +89,8 @@ describe('TeacherEarningsPage: the line drops', () => {
       await client.refetchQueries();
       await new Promise((drawn) => setTimeout(drawn, 0));
     });
-    mockApi.onWrite(() => ({ payment: PAYMENT, replayed: true }));
+    const booked = { ...PAYMENT, amount: BALANCE.outstanding };
+    mockApi.onWrite(() => ({ payment: booked, replayed: true }));
     confirm();
     expect(await screen.findByText(t.earnings.replayed)).toBeTruthy();
     const [first] = posts().map((w) => sentId.parse(w.body));

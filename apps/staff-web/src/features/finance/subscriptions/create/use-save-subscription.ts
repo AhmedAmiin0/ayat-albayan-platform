@@ -1,23 +1,52 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { moneyKeys } from '@/features/finance/keys';
-import { createSubscription, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
+import { useMoneySave } from '@ab/client-core';
+import type { SubscriptionPricing, SubscriptionView } from '@ab/money';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  createSubscription,
+  type CreateSubscriptionBody,
+  MONEY_KEY,
+  refreshMoneyWrite,
+} from '@/features/finance/subscriptions/api';
 import { priceChangedQuote } from './price-changed';
 
+interface PackageToSave {
+  studentId: string;
+  pricing: SubscriptionPricing | null;
+  onSaved: () => void;
+}
+
+type PackageInput = Omit<CreateSubscriptionBody, 'clientRequestId'>;
+
 /**
- * POST /subscriptions. A `price_changed` refusal also refreshes the package quotes, so the form's
- * preview shows the newest price while the admin confirms it (docs/71 Part 4).
+ * POST /subscriptions, one package for one open form whatever is changed in it (rule 8). A failed
+ * save reads the money again, the quotes with it, so that after a `price_changed` the preview
+ * shows the newest price while the admin confirms it (docs/71 Part 4).
  */
-export function useSaveSubscription(onSaved: () => void) {
+export function useSaveSubscription({ studentId, pricing, onSaved }: PackageToSave) {
   const queryClient = useQueryClient();
-  const save = useMutation({
-    mutationFn: createSubscription,
-    onSuccess: async () => {
-      await refreshMoneyWrite(queryClient);
-      onSaved();
+  const standing = JSON.stringify(pricing);
+  const { send, saving, last, error, clear } = useMoneySave<PackageInput, SubscriptionView>({
+    target: `package ${studentId}`,
+    standing,
+    makeId: () => crypto.randomUUID(),
+    save: (body, clientRequestId) => createSubscription({ ...body, clientRequestId }),
+    effects: {
+      onSuccess: () => void refreshMoneyWrite(queryClient),
+      onError: () => void queryClient.invalidateQueries({ queryKey: MONEY_KEY }),
     },
-    onError: (error) =>
-      priceChangedQuote(error) && queryClient.invalidateQueries({ queryKey: moneyKeys.quotes() }),
+    onAnswer: () => onSaved(),
   });
-  const changed = priceChangedQuote(save.error);
-  return { save, changed, failure: save.isError && changed === null };
+  // A save found on its way may be of another package: its new price is not this one's.
+  const changed = last?.mark.standing === standing ? priceChangedQuote(error) : null;
+  return {
+    send,
+    saving,
+    error,
+    changed,
+    failure: error !== null && changed === null,
+    /** Takes a refusal off the form; a save on its way keeps its answer. */
+    forgive: () => {
+      if (error) clear();
+    },
+  };
 }

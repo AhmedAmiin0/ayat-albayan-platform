@@ -7,7 +7,6 @@ import {
   pricingLessons,
   type PricingForm,
 } from '@/features/finance/subscriptions/create/pricing-form';
-import { useFormRequestId } from '@/features/finance/subscriptions/create/use-form-request-id';
 import { useSaveSubscription } from '@/features/finance/subscriptions/create/use-save-subscription';
 import { useStartDay } from '@/features/finance/subscriptions/create/use-start-day';
 import {
@@ -17,9 +16,11 @@ import {
 import { cancelControls, dialogView } from './create-subscription-dialog.helpers';
 import type { CreateSubscriptionDialogProps } from './CreateSubscriptionDialog.types';
 
+const noop = () => undefined;
+
 /**
- * One request id per open form; the price sent is the one shown (expectedPrice). A refused price
- * belongs to the package it quoted, so a pricing change drops it before it can be confirmed.
+ * The price sent is the one shown (expectedPrice). A refused price belongs to the package it
+ * quoted, so a pricing change drops it before it can be confirmed.
  */
 export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
   const [student, setStudent] = useState<StudentLabel | null>(() => props.student ?? null);
@@ -27,42 +28,31 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
   const [notes, setNotes] = useState('');
   const [cancelId, setCancelId] = useState<string | null>(null);
   const pricing = usePricingBody(form);
-  const { save, changed, failure } = useSaveSubscription(props.onSaved);
-  const view = dialogView({ student, saving: save.isPending, open: pricing === null });
-  const quote = useSubscriptionQuote(view.studentId, pricing);
+  const studentId = student?.id ?? '';
+  const save = useSaveSubscription({ studentId, pricing, onSaved: props.onSaved });
+  const { saving, changed, failure, error } = save;
+  const quote = useSubscriptionQuote(studentId, pricing);
   const price = useCustomPrice({ quote: quote.data, active: student !== null });
   const day = useStartDay(pricingLessons(form));
-  const clientRequestId = useFormRequestId();
   const send = (shown: number | undefined) => {
     const custom = price.check();
     if (!student || !pricing || !day.startsOn || !custom) return;
-    const body = { studentId: student.id, pricing, startsOn: day.startsOn, ...day.extra };
-    const extra = { ...custom, ...expectedPricePart(custom, shown), clientRequestId };
-    save.mutate({ ...body, notes: notes.trim() || null, ...extra });
+    const body = { studentId, pricing, startsOn: day.startsOn, ...day.extra };
+    const extra = { ...custom, ...expectedPricePart(custom, shown) };
+    save.send({ ...body, notes: notes.trim() || null, ...extra });
   };
   return {
-    ...view,
-    formId: useId(),
-    student,
-    setStudent,
-    fixedStudent: props.student !== undefined,
-    saving: save.isPending,
-    pricing,
+    ...dialogView({ student, saving, open: pricing === null }),
+    ...{ formId: useId(), student, setStudent, saving, pricing, form, notes, setNotes },
+    ...{ price, day, changed, failure, error, cancelId, setCancelId },
+    // Left under way, it could not say what the answer was, nor for which student.
+    close: saving ? noop : props.onClose,
+    fixedStudent: props.student !== undefined || saving,
     setPricing: (patch: Partial<PricingForm>) => {
-      save.reset();
+      save.forgive();
       setForm((f) => ({ ...f, ...patch }));
     },
-    form,
-    notes,
-    setNotes,
-    price,
-    day,
-    save,
-    changed,
-    failure,
-    cancelId,
-    setCancelId,
-    ...cancelControls(setCancelId, save.reset),
+    ...cancelControls(setCancelId, save.forgive),
     submit: (e: SubmitEvent) => {
       e.preventDefault();
       send(quote.data?.afterDiscount);

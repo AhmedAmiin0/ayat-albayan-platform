@@ -15,7 +15,7 @@ export function PayDialog(props: PayDialogProps) {
           <CancelActions onClose={pay.close} busy={pay.busy}>
             <pay.form.FormSubmit
               form={pay.formId}
-              label={t.earnings.confirm}
+              label={pay.busy ? t.earnings.saving : t.earnings.confirm}
               busyLabel={t.earnings.saving}
               blocked={pay.blocked}
             />
@@ -30,6 +30,7 @@ export function PayDialog(props: PayDialogProps) {
             today={pay.today}
             dayHint={pay.dayHint}
           />
+          {pay.earlier && <FormAlert>{pay.earlier}</FormAlert>}
           {pay.refusal && <FormAlert>{pay.refusal}</FormAlert>}
         </pay.form.FormFrame>
       </Dialog>

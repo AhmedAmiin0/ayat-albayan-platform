@@ -1,57 +1,72 @@
-import { uploadOnce } from '@ab/client-core';
-import type { TeacherPaymentCreate } from '@ab/money';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { uploadOnce, useMoneySave } from '@ab/client-core';
+import type { TeacherPaymentCreate, TeacherPaymentResult } from '@ab/money';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { forgetRequestId, requestIdOf } from '@/features/finance/payments';
 import {
   earningsKey,
   payTeacher,
   uploadTeacherReceipt,
-  type Scope,
 } from '@/features/finance/teacher-earnings/api';
 
 /** The ticked session ids go unparsed, as the API checks them against the teacher's sessions. */
 export interface PayInput {
-  body: TeacherPaymentCreate;
+  body: Omit<TeacherPaymentCreate, 'clientRequestId'>;
   file: File | null;
   earningIds: string[] | undefined;
 }
 
 interface PayTarget {
   teacherId: string;
-  /** All that the teacher was owed when the dialog opened. */
-  outstanding: number;
+  /** All that the teacher was ever paid, as the page read it. */
+  paid: number;
 }
 
-/** One clientRequestId per balance and one upload per file, so a lost reply never pays twice. */
-export function usePayTeacher(target: PayTarget, onSaved: (replayed: boolean) => void) {
-  const { teacherId, outstanding } = target;
+const targetOf = (teacherId: string) => `teacher-pay ${teacherId}`;
+
+/** One stored receipt per file and payment: a stored file belongs to one payment. */
+function useReceiptOnce(teacherId: string) {
+  const [stored] = useState(() => new Map<string, ReturnType<typeof uploadOnce<File>>>());
+  return async (file: File | null, requestId: string): Promise<string | null> => {
+    if (!file) return null;
+    const once = stored.get(requestId) ?? uploadOnce<File>();
+    stored.set(requestId, once);
+    return once(file, () => uploadTeacherReceipt({ teacherId, file }));
+  };
+}
+
+/** Records what the teacher is paid, once per filled form (rule 8). */
+export function usePayTeacher(
+  { teacherId, paid }: PayTarget,
+  onAnswer: (result: TeacherPaymentResult, sent: PayInput) => void,
+) {
   const queryClient = useQueryClient();
-  const scope: Scope = { kind: 'admin', teacherId };
-  const [requestId] = useState(() => requestIdOf(teacherId, String(outstanding)));
-  const [receiptOnce] = useState(() => uploadOnce<File>());
-
-  const receiptPath = (file: File | null): Promise<string | null> =>
-    file
-      ? receiptOnce(file, () => uploadTeacherReceipt({ teacherId, file }))
-      : Promise.resolve(null);
-
-  const save = useMutation({
-    // Offline it fails at once and says so; paused, it would hold the dialog without a word.
-    networkMode: 'always',
-    mutationFn: async ({ body, file, earningIds }: PayInput) =>
+  const receiptPath = useReceiptOnce(teacherId);
+  const readAgain = () => {
+    const queryKey = earningsKey({ kind: 'admin', teacherId });
+    void queryClient.invalidateQueries({ queryKey });
+  };
+  return useMoneySave<PayInput, TeacherPaymentResult>({
+    target: targetOf(teacherId),
+    standing: paid,
+    makeId: () => crypto.randomUUID(),
+    save: async ({ body, file, earningIds }, clientRequestId) =>
       payTeacher(teacherId, {
         ...body,
+        clientRequestId,
         ...(earningIds ? { earningIds } : {}),
-        receiptPath: await receiptPath(file),
+        receiptPath: await receiptPath(file, clientRequestId),
       }),
-    // Not awaited: the answer frees the dialog, however long the money is read again.
-    onSuccess: (result) => {
-      forgetRequestId(teacherId, requestId);
-      void queryClient.invalidateQueries({ queryKey: earningsKey(scope) });
-      onSaved(result.replayed);
-    },
-    onError: () => void queryClient.invalidateQueries({ queryKey: earningsKey(scope) }),
+    effects: { onSuccess: readAgain, onError: readAgain },
+    onAnswer,
   });
-  return { save, requestId };
+}
+
+/** A voided payment must not answer the next one, so the app forgets the saves of its teacher. */
+export function forgetTeacherPay(client: QueryClient, teacherId: string): void {
+  const cache = client.getMutationCache();
+  const answered = cache.findAll({
+    predicate: ({ options, state }) =>
+      options.mutationKey?.at(-1) === targetOf(teacherId) && state.status !== 'pending',
+  });
+  for (const save of answered) cache.remove(save);
 }

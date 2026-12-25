@@ -505,22 +505,10 @@
     }
   },
   "src/features/finance/payments/record/RecordPaymentDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     },
     "complexity": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 7
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -532,27 +520,7 @@
       "count": 1
     }
   },
-  "src/features/finance/payments/record/SubscriptionPicker.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    },
-    "typescript/no-confusing-void-expression": {
-      "count": 1
-    }
-  },
   "src/features/finance/payments/record/use-record-payment.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -745,9 +713,6 @@
     }
   },
   "src/features/finance/subscriptions/subscription-columns.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
@@ -2665,11 +2630,8 @@
     }
   },
   "src/features/people/students/profile/StudentProfilePage/StudentProfilePage.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/people/students/profile/profile-form.ts": {

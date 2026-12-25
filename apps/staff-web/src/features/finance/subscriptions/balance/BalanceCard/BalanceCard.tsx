@@ -14,6 +14,7 @@ import { EditUsedBeforeAction } from '@/features/finance/subscriptions/used-befo
 import { EditStartDateAction } from '@/features/finance/subscriptions/start-date/EditStartDateAction';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog';
 import { packageName, unpaidFlagged } from '@/features/finance/subscriptions/format';
+import { isCurrent, whyOld } from '@/features/finance/subscriptions/old-read';
 import type { StudentLabel as PickedStudent } from '@ab/shared';
 
 /** Packages on the profile (R-SUB-01/02/03); cancel only when made by mistake with nothing paid. */
@@ -34,16 +35,15 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
   const view = balance.data;
   const current = view?.current ?? null;
   const owed = current && owesMore(current) ? current : null;
-  const isOld = balance.isError || balance.isPaused;
-  const whyOld = balance.isPaused ? t.mobileFinance.offline : t.common.error;
+  const problem = whyOld(balance);
 
   return (
     <>
-      {isOld && <FormAlert className="mb-6">{whyOld}</FormAlert>}
+      {problem && <FormAlert className="mb-6">{problem}</FormAlert>}
       {/* Hidden, not taken away: no button may act on an old balance, but a dialog opened from one
           of them (drawn on the body) keeps its entry. */}
       <section
-        hidden={isOld}
+        hidden={problem !== null}
         aria-labelledby="balance-title"
         className="mb-6 grid gap-2 border-b border-rule pb-5"
       >
@@ -67,7 +67,7 @@ export function BalanceCard({ student }: { student: PickedStudent }) {
                 type="button"
                 variant="secondary"
                 size="sm"
-                disabled={balance.isFetching}
+                disabled={!isCurrent(balance)}
                 onClick={() => setPaying(owed)}
               >
                 {t.payments.record}

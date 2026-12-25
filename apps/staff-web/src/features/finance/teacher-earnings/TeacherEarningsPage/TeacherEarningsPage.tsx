@@ -58,6 +58,7 @@ export function TeacherEarningsPage({ teacherId }: { teacherId: string }) {
           teacher={{ id: teacherId, name: teacherLabel(data.teacher) }}
           selected={page.selection.selected}
           outstanding={data.outstanding}
+          paid={data.paid}
           onClose={() => page.setPaying(false)}
           onSaved={page.onPaid}
         />

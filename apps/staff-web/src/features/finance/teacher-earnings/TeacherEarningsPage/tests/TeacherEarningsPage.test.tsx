@@ -98,7 +98,7 @@ describe('TeacherEarningsPage «مستحقات المعلم»', () => {
     const dialog = await openDialog();
     expect((amountBox(dialog) as HTMLInputElement).value).toBe('60');
     fireEvent.change(amountBox(dialog), { target: { value: '25.5' } });
-    apiSend.mockResolvedValue({ payment: PAYMENT, replayed: false });
+    apiSend.mockResolvedValue({ payment: { ...PAYMENT, amount: 25.5 }, replayed: false });
     confirm(dialog);
     await waitFor(() => expect(apiSend).toHaveBeenCalled());
     expect(apiSend).toHaveBeenCalledWith(
@@ -135,7 +135,7 @@ describe('TeacherEarningsPage «مستحقات المعلم»', () => {
     expect((amountBox(dialog) as HTMLInputElement).value).toBe('110');
     apiSend
       .mockRejectedValueOnce(new TypeError('network'))
-      .mockResolvedValue({ payment: PAYMENT, replayed: true });
+      .mockResolvedValue({ payment: { ...PAYMENT, amount: 110 }, replayed: true });
     confirm(dialog);
     expect(await within(dialog).findByText(t.payments.mobile.offline)).toBeTruthy();
     confirm(dialog);

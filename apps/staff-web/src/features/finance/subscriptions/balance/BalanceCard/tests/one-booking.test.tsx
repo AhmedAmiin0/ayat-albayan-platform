@@ -94,30 +94,47 @@ describe('BalanceCard: one payment is booked once', () => {
     expect(server.booked()).toEqual(['sub-1: 145']);
   });
 
-  it.each(['before', 'after'])(
-    'she leaves during the save, comes back and pays %s its answer: the same payment',
-    async (press) => {
-      const answers: (() => void)[] = [];
-      mockApi.onWrite(({ body }) => {
-        const booked = server.book(body);
-        return new Promise((resolve) => answers.push(() => resolve(booked)));
-      });
-      const { client, unmount } = openCard();
-      await pressPay();
-      await vi.waitFor(() => expect(answers).toHaveLength(1));
-      unmount();
-      openCard(client);
-      const { pay } = await openDialog();
-      if (press === 'before') pay();
-      answers[0]?.();
+  /** She leaves while the first press is on its way; `answer` lets its answer through. */
+  const leaveDuringSave = async () => {
+    const answers: (() => void)[] = [];
+    mockApi.onWrite(({ body }) => {
+      const booked = server.book(body);
+      return new Promise((resolve) => answers.push(() => resolve(booked)));
+    });
+    const { client, unmount } = openCard();
+    await pressPay();
+    await vi.waitFor(() => expect(answers).toHaveLength(1));
+    unmount();
+    const answer = async () => {
+      answers.forEach((give) => give());
       await settled();
-      if (press === 'after') pay();
-      await vi.waitFor(() => expect(answers).toHaveLength(2));
-      answers[1]?.();
-      expect(await screen.findByText(t.payments.saved)).toBeTruthy();
-      expect(server.booked()).toEqual(['sub-1: 145']);
-    },
-  );
+    };
+    return { answer, comeBack: () => openCard(client), pressed: () => answers.length };
+  };
+
+  it('she leaves during the save and comes back before its answer: the form waits for it', async () => {
+    const { answer, comeBack, pressed } = await leaveDuringSave();
+    comeBack();
+    await vi.waitFor(() => expect(opener()?.disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: t.payments.record }));
+    const dialog = within(await screen.findByRole('dialog'));
+    const send = dialog.getByRole<HTMLButtonElement>('button', { name: t.payments.uploading });
+    expect(send.disabled).toBe(true);
+    await answer();
+    expect(await screen.findByText(t.payments.saved)).toBeTruthy();
+    expect(pressed()).toBe(1);
+    expect(server.booked()).toEqual(['sub-1: 145']);
+  });
+
+  it('she comes back after its answer: the balance counts it and offers no payment', async () => {
+    const { answer, comeBack } = await leaveDuringSave();
+    const paidUp = { ...WEEKLY, paid: 145, status: 'active' as const };
+    mockApi.onRead(() => balanceOf([paidUp]));
+    await answer();
+    comeBack();
+    await vi.waitFor(() => expect(opener()).toBeNull());
+    expect(server.booked()).toEqual(['sub-1: 145']);
+  });
 
   it('the answer closes the dialog though the balance hangs; the old rest is not offered', async () => {
     openCard();

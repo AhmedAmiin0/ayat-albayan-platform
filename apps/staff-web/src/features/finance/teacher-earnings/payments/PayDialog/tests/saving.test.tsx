@@ -23,6 +23,7 @@ function openDialog() {
         teacher={{ id: 't1', name: 'معلم' }}
         selected={new Map()}
         outstanding={outstanding}
+        paid={100}
         onClose={onClose}
         onSaved={vi.fn()}
       />

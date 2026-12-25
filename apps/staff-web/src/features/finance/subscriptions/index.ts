@@ -55,6 +55,7 @@ export {
   taskText,
   unpaidFlagged,
 } from './format';
+export { isCurrent, whyOld } from './old-read';
 export { partPaidText } from './payment-lines';
 export {
   type MonthUrlSearch,

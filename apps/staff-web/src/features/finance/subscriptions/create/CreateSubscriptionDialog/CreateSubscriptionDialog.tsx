@@ -1,4 +1,5 @@
 import { Button, Dialog, t } from '@ab/web-kit';
+import { CancelActions } from '@/features/finance/payments';
 import { CustomAmountToggle } from '@/features/finance/subscriptions/custom-price/CustomAmountToggle';
 import { CustomPriceField } from '@/features/finance/subscriptions/custom-price/CustomPriceField';
 import { PricingFields } from '@/features/finance/subscriptions/create/PricingFields';
@@ -18,16 +19,13 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
     <>
       <Dialog
         title={t.subscriptions.new}
-        onClose={props.onClose}
+        onClose={v.close}
         actions={
-          <>
-            <Button type="button" variant="ghost" onClick={props.onClose}>
-              {t.common.cancel}
-            </Button>
+          <CancelActions onClose={v.close} busy={v.saving}>
             <Button type="submit" form={v.formId} disabled={v.saveBlocked}>
               {v.saveLabel}
             </Button>
-          </>
+          </CancelActions>
         }
       >
         <form id={v.formId} className="grid gap-5" onSubmit={v.submit} noValidate>
@@ -39,7 +37,7 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
           <StartFields day={v.day} notes={v.notes} onNotes={v.setNotes} />
           {v.failure && (
             <SaveFailure
-              error={v.save.error}
+              error={v.error}
               studentName={v.studentName}
               onStartFrom={v.day.pickDay}
               onCancelUnpaid={v.setCancelId}

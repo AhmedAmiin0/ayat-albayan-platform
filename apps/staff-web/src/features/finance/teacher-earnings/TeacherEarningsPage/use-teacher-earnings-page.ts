@@ -2,6 +2,7 @@ import type { TeacherEarningView } from '@ab/money';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
+import { isCurrent, whyOld } from '@/features/finance/subscriptions';
 import { currentMonth } from '@/features/finance/payouts';
 import { balanceQuery, type Scope } from '@/features/finance/teacher-earnings/api';
 import { usePermissions } from '@/features/people/auth';
@@ -10,7 +11,8 @@ import { downloadCsv } from '@/features/reporting/exports';
 export function useTeacherEarningsPage(teacherId: string) {
   const scope: Scope = { kind: 'admin', teacherId };
   const canWrite = usePermissions().can('earnings.write');
-  const { data, isError, isPaused, isFetching } = useQuery(balanceQuery(scope));
+  const balance = useQuery(balanceQuery(scope));
+  const { data } = balance;
   const [selected, setSelected] = useState<Map<string, TeacherEarningView>>(new Map());
   const [paying, setPaying] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -18,7 +20,6 @@ export function useTeacherEarningsPage(teacherId: string) {
     mutationFn: () =>
       downloadCsv({ kind: 'teacher-ledger', params: { month: currentMonth(), teacherId } }),
   });
-  const why = isPaused ? t.mobileFinance.offline : t.common.notFound;
   const onPaid = (replayed: boolean) => {
     setPaying(false);
     setSelected(new Map());
@@ -30,9 +31,9 @@ export function useTeacherEarningsPage(teacherId: string) {
     data,
     ledger,
     // Not while the balance is read again: what is left may be less than the page still shows.
-    canPay: !isFetching && data !== undefined && data.outstanding > 0,
+    canPay: isCurrent(balance) && data !== undefined && data.outstanding > 0,
     /** Set when the balance could not be read again: what the page shows is old. */
-    problem: isError || isPaused ? why : null,
+    problem: whyOld(balance, t.common.notFound),
     selection: { selected, onSelected: setSelected },
     paying,
     setPaying,

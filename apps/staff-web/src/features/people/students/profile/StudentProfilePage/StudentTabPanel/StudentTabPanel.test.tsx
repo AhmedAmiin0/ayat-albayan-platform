@@ -51,7 +51,7 @@ it("back to a sister's file: the open package dialog stays behind", async () => 
   expect(screen.getByRole('button', { name: t.subscriptions.cancel.action })).toBeTruthy();
 });
 
-it("to a sister's file and back during a payment: paid again, it is the same payment", async () => {
+it("to a sister's file and back during a payment: the form waits and is told its answer", async () => {
   const server = paymentsServer();
   const answers: (() => void)[] = [];
   mockApi.onWrite(({ body }) => {
@@ -59,17 +59,24 @@ it("to a sister's file and back during a payment: paid again, it is the same pay
     return new Promise((resolve) => answers.push(() => resolve(booked)));
   });
   const { goTo } = openFile();
-  const pay = async (sent: number) => {
+  const openPayment = async () => {
+    await vi.waitFor(() => {
+      const opener = screen.getByRole<HTMLButtonElement>('button', { name: t.payments.record });
+      expect(opener.disabled).toBe(false);
+    });
     fireEvent.click(screen.getByRole('button', { name: t.payments.record }));
-    const dialog = within(await screen.findByRole('dialog'));
-    fireEvent.click(dialog.getByRole('button', { name: t.payments.record }));
-    await vi.waitFor(() => expect(answers).toHaveLength(sent));
+    return within(await screen.findByRole('dialog'));
   };
-  await pay(1);
+  const dialog = await openPayment();
+  fireEvent.click(dialog.getByRole('button', { name: t.payments.record }));
+  await vi.waitFor(() => expect(answers).toHaveLength(1));
   goTo(SISTER);
   goTo(FIRST);
-  await pay(2);
+  const again = await openPayment();
+  const waiting = again.getByRole<HTMLButtonElement>('button', { name: t.payments.uploading });
+  expect(waiting.disabled).toBe(true);
   answers.forEach((give) => give());
   expect(await screen.findByText(t.payments.saved)).toBeTruthy();
+  expect(answers).toHaveLength(1);
   expect(server.booked()).toEqual(['sub-1: 145']);
 });
