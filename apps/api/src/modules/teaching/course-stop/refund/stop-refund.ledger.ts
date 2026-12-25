@@ -1,6 +1,7 @@
 import type { CourseStopRefunded } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
+import { errorCode } from '@/common/http/errors';
 import { ar } from '@/common/infra/i18n/server-text';
 import { PushService } from '@/common/push/push.service';
 import { PaymentsService } from '@/modules/finance/payments';
@@ -62,12 +63,17 @@ export class StopRefundLedger {
     });
   }
 
-  /** The stop committed but its refund did not finish, so admins are told to see and retry it. */
-  async failed(plan: RefundPlan): Promise<void> {
+  /**
+   * The stop committed but its refund did not finish, so admins are told to see and retry it. When
+   * another refund took the money first, a transfer by hand would pay the family twice.
+   */
+  async failed(plan: RefundPlan, error: unknown): Promise<void> {
+    const words = ar.courseActions.stop;
+    const refunded = errorCode(error) === 'refund_exceeds_paid';
     const left = `${plan.amount} ${plan.sub.currency}`;
     await this.push.notifyAdmins('payment_due', {
       subject: `course_stop_refund_failed:${plan.requestId}`,
-      title: ar.courseActions.stop.refundFailedBell.replace('{amount}', left),
+      title: refunded ? words.refundChangedBell : words.refundFailedBell.replace('{amount}', left),
       vars: { student: plan.pkg.studentName, left },
       data: { studentId: plan.sub.studentId },
       bellOnly: true,

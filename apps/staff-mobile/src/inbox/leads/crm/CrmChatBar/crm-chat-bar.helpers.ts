@@ -1,5 +1,5 @@
 import type { ConversationStatus } from '@ab/catalog';
-import type { CrmInboxPerson, CrmInboxState } from '@ab/shared';
+import { nextStatus, type CrmInboxPerson, type CrmInboxState } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import { z } from 'zod';
 import type { CrmChat, CrmViewer } from '@/inbox/leads/crm/crm.types';
@@ -56,7 +56,7 @@ function actionsOf({ state, viewer, preview }: ActionsInput): CrmMay {
   return {
     claim: may('inbox.claim') && state.assignee === null,
     assign: may('inbox.assign'),
-    close: may('inbox.close') && active,
+    close: may('inbox.close') && nextStatus(state.status, { kind: 'close' }).ok,
     snooze: may('inbox.close') && active,
     reopen: may('inbox.close') && !active,
   };

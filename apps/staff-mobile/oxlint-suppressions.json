@@ -3640,7 +3640,7 @@
   },
   "src/sales-subscribe/payment-link/link-api.ts": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/sales-subscribe/payment-link/link-text.ts": {
@@ -3798,14 +3798,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/components/SalesLessonRow.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/sales/sales/components/SalesLessonSheet.tsx": {
     "complexity": {
       "count": 1
@@ -3866,11 +3858,6 @@
       "count": 1
     }
   },
-  "src/sales/sales/lib/sales-api.ts": {
-    "stylistic/max-len": {
-      "count": 3
-    }
-  },
   "src/sales/sales/lib/sales-href.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -3925,23 +3912,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/sales/sales/screens/SalesScheduleScreen/SalesScheduleScreen.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/sales/sales/screens/SalesSubscriptionsScreen/SalesSubscriptionsScreen.tsx": {

@@ -18,7 +18,7 @@ export function FamilyShell({ children }: FamilyShellProps) {
         <Brand className="hidden items-center gap-2.5 px-3 shell:flex" />
         <TabBar />
       </aside>
-      <div className="grid min-w-0 content-start pb-24 shell:pb-0">
+      <div className="ab-under-family-head grid min-w-0 content-start pb-24 shell:pb-0">
         <header
           className="sticky top-0 z-20 flex min-h-14 items-center justify-between gap-3
           border-b border-rule bg-margin/95 px-4 backdrop-blur shell:border-b-0 shell:px-8"

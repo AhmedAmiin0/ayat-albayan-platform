@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';
+import { conflict } from '@/common/http/errors';
+import { ar } from '@/common/infra/i18n/server-text';
 import type { PushService } from '@/common/push/push.service';
 import type { PaymentsService } from '@/modules/finance/payments';
 import { cardRow, REQ, row, SUB } from './stop-refund.fakes';
@@ -96,7 +98,7 @@ describe('StopRefundLedger', () => {
 describe('StopRefundLedger.failed', () => {
   it('the admins’ bell names the refund that did not finish, keyed per stop', async () => {
     const { l, push } = ledger();
-    await l.failed(plan());
+    await l.failed(plan(), new Error('stripe down'));
     expect(push.notifyAdmins).toHaveBeenCalledWith(
       'payment_due',
       expect.objectContaining({
@@ -105,5 +107,13 @@ describe('StopRefundLedger.failed', () => {
         bellOnly: true,
       }),
     );
+  });
+
+  it('another refund took the money first: the bell never asks for a transfer by hand', async () => {
+    const { l, push } = ledger();
+    await l.failed(plan(), conflict('refund_exceeds_paid'));
+    const title = ar.courseActions.stop.refundChangedBell;
+    expect(title).not.toContain('{amount}');
+    expect(push.notifyAdmins).toHaveBeenCalledWith('payment_due', expect.objectContaining({ title }));
   });
 });

@@ -14,8 +14,10 @@ import {
 } from '@/lessons';
 import type { ScheduleRowProps } from './ScheduleRow.types';
 
-export function ScheduleRow({ entry, clock, now }: ScheduleRowProps) {
+/** The whole row on the student's clock, like Home and the slot picker: never two zones in one. */
+export function ScheduleRow({ entry, clock: viewer, now }: ScheduleRowProps) {
   const { student, lesson } = entry;
+  const clock = { ...viewer, tz: student.tz };
   const { color } = useTheme();
   const length = t.portal.app.lesson.minutes.replace('{n}', String(lessonMinutes(lesson)));
   const live = liveRoom(lesson, now);
@@ -29,7 +31,7 @@ export function ScheduleRow({ entry, clock, now }: ScheduleRowProps) {
         {live ? <LiveLine live={live} /> : null}
         <RequestLine
           lesson={lesson}
-          clock={{ ...clock, tz: student.tz }}
+          clock={clock}
           ink={color.ink2}
           now={now}
           student={firstName(student.name)}

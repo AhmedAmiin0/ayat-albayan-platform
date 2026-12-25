@@ -49,6 +49,7 @@ export {
   childTabs,
   familyChatOn,
   familyMeetingsOn,
+  answersLessons,
   portalViewer,
   readsOwn,
   seesMoney,

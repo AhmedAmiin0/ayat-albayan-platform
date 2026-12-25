@@ -58,7 +58,11 @@ describe('SubscriptionCreator prices from the student’s version (docs/71 Part 
   });
 
   it('a replayed request does not price again', async () => {
-    d.subs.byRequest.mockResolvedValueOnce({ id: 'sub-1', price_list_id: null } as never);
+    d.subs.byRequest.mockResolvedValueOnce({
+      id: 'sub-1',
+      student_id: S,
+      price_list_id: null,
+    } as never);
     d.service.get.mockResolvedValueOnce(VIEW);
     await creator.create(create, 'a1');
     expect(d.service.add).not.toHaveBeenCalled();
@@ -66,7 +70,11 @@ describe('SubscriptionCreator prices from the student’s version (docs/71 Part 
   });
 
   it('a replay after a pin that never landed pins the student to the package version', async () => {
-    d.subs.byRequest.mockResolvedValueOnce({ id: 'sub-1', price_list_id: V1.id } as never);
+    d.subs.byRequest.mockResolvedValueOnce({
+      id: 'sub-1',
+      student_id: S,
+      price_list_id: V1.id,
+    } as never);
     d.service.get.mockResolvedValueOnce(VIEW);
     await creator.create(create, 'a1');
     expect(d.tables.pinIdIfUnset).toHaveBeenCalledWith(S, V1.id);

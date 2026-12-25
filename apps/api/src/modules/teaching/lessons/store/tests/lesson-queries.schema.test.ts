@@ -26,9 +26,9 @@ describe('parseWindow — time-window lists (docs/10 §3 Lists, R-NFR-08)', () =
     expect(w.teacherId).toBe('00000000-0000-4000-8000-0000000000b1');
   });
 
-  it('31 days is fine, more is 400 range_too_large', () => {
+  it('31 days (and a clock change) is fine, more is 400 range_too_large', () => {
     expect(() => parseWindow({ from: '2026-10-01T00:00:00Z', to: '2026-11-01T00:00:00Z' })).not.toThrow();
-    expect(caught(() => parseWindow({ from: '2026-10-01T00:00:00Z', to: '2026-11-01T00:00:01Z' }))).toEqual({
+    expect(caught(() => parseWindow({ from: '2026-10-01T00:00:00Z', to: '2026-11-01T01:00:01Z' }))).toEqual({
       code: 'range_too_large',
       message: 'range_too_large',
     });
@@ -37,7 +37,7 @@ describe('parseWindow — time-window lists (docs/10 §3 Lists, R-NFR-08)', () =
   it('a wider cap lets a longer window through and still stops past it', () => {
     const q = { from: new Date('2026-11-22T00:00:00Z'), to: new Date('2027-01-23T00:00:00Z') };
     expect(toWindow({ from: q.from.toISOString(), to: q.to.toISOString() }, 62)).toMatchObject(q);
-    const past = { from: q.from.toISOString(), to: '2027-01-23T00:00:01Z' };
+    const past = { from: q.from.toISOString(), to: '2027-01-23T01:00:01Z' };
     expect(caught(() => toWindow(past, 62))).toMatchObject({ code: 'range_too_large' });
   });
 

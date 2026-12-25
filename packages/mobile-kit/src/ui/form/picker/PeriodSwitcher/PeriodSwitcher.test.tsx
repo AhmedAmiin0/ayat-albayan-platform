@@ -35,3 +35,11 @@ test('canPrev false disables the earlier arrow', async () => {
   await fireEvent.press(prev);
   expect(on.onPrev).not.toHaveBeenCalled();
 });
+
+test('a long label or large text shrinks the label on its one line, never wraps the row', async () => {
+  await render(<PeriodSwitcher {...labels} {...handlers()} current />);
+  const label = screen.getByRole('header');
+  expect(label.props.numberOfLines).toBe(1);
+  expect(label.props.adjustsFontSizeToFit).toBe(true);
+  expect(label).toHaveStyle({ flex: 1, minWidth: 0 });
+});

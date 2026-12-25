@@ -33,13 +33,15 @@ test.each([
   '/students/channel/s1',
   '/sales/students/channel/s1',
   '/teacher/messages/s1',
-])('%s is a chat', (href) => {
+  '/sales/inbox/sales-course?studentId=s1',
+])('%s opens in a chat group', (href) => {
   expect(isThreadHref(href)).toBe(true);
 });
 
 test.each([
   '/inbox',
   '/inbox/a1',
+  '/sales/inbox',
   '/teacher/chats',
   '/students/s9',
   '/sales/students',
@@ -47,7 +49,7 @@ test.each([
   '/sales/more/earnings?view=payments',
   '/',
 ])(
-  '%s is not a chat',
+  '%s opens in the tabs',
   (href) => {
     expect(isThreadHref(href)).toBe(false);
   },

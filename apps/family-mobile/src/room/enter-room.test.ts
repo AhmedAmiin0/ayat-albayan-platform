@@ -6,6 +6,11 @@ const mockJoin = jest.fn();
 jest.mock('@/portal', () => ({ portalSend: { join: (b: unknown) => mockJoin(b) } }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (h: unknown) => mockPush(h) } }));
+let mockRunning = false;
+jest.mock('@ab/mobile-kit/room', () => ({
+  ...jest.requireActual('@ab/mobile-kit/room'),
+  backToRunningRoom: () => mockRunning,
+}));
 
 const S = '11111111-1111-4111-8111-111111111111';
 const L = '22222222-2222-4222-8222-222222222222';
@@ -35,5 +40,13 @@ test('ended for everyone while it may still reopen: the room opens, its ended sc
 test('ended after the lesson time: the refusal shows under the button, as before', async () => {
   mockJoin.mockRejectedValue(ended(null));
   await expect(enterRoom(link)).rejects.toBeInstanceOf(ApiError);
+  expect(mockPush).not.toHaveBeenCalled();
+});
+
+test('in the lesson already: back to its room, with no second join or room', async () => {
+  mockRunning = true;
+  await enterRoom(link);
+  mockRunning = false;
+  expect(mockJoin).not.toHaveBeenCalled();
   expect(mockPush).not.toHaveBeenCalled();
 });

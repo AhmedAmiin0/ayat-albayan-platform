@@ -3,7 +3,7 @@ import { t } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { weeklyAsked } from '@/booking/testing/course-days';
-import { isDisabled, press } from '@/sales-course/testing/course-test-utils';
+import { isDisabled, press, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView, SUB_ID } from '@/sales-course/testing/fixtures';
 import { changeApi, NOW } from './change-test-setup';
@@ -42,7 +42,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test('mid-course the weekly read spans the lessons left, not the full count', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await waitFor(() => expect(isDisabled(t.booking.next)).toBe(false));
   expect(weeksAsked()).toBe('5');

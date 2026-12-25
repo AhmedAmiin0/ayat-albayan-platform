@@ -6,6 +6,7 @@ import { CoursePauseAction, CoursePausePanel } from '@/features/teaching/course-
 import { queryStateOf, t } from '@ab/web-kit';
 import { CourseActions } from '@/features/teaching/course-actions/CourseActions';
 import { courseCardQuery } from './api';
+import { BookCourseButton } from './BookCourseButton';
 import { CardBody } from './CardBody';
 import { CardLoadState } from './CardLoadState';
 
@@ -29,7 +30,8 @@ export function CourseCardPanel({ studentId, tree = 'admin', chatPhone }: Course
   const shared = { studentId, mode: 'admin', onDone: setNotice, chatPhone } as const;
   return (
     <section aria-labelledby="course-card" className="mb-6 grid gap-3 rounded-lg border border-rule p-4">
-      <CardBody card={card} onDone={setNotice} />
+      <CardBody studentId={studentId} card={card} onDone={setNotice} />
+      <BookCourseButton studentId={studentId} card={card} tree={tree} />
       <CardLoadState state={queryStateOf(read)} onRetry={() => void read.refetch()} />
       {notice && (
         <p role="status" className="rounded-md bg-sunk px-3.5 py-2.5 text-sm">

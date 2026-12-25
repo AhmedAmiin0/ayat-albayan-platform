@@ -35,6 +35,12 @@ it('refreshes the course after a booking, and leaves the checks to their own bod
   expect(await staleAfter(keys, ['sales', 'booking', 'course'])).toEqual([keys[0]]);
 });
 
+it('keys the admin course apart, refreshed by its own path and not its checks', async () => {
+  const keys = [salesCourseKeys.adminCourse('s1'), salesCourseKeys.adminCheck('{}')];
+  expect(keys[0]).toEqual(['booking', 'course', { studentId: 's1' }]);
+  expect(await staleAfter(keys, ['booking', 'course'])).toEqual([keys[0]]);
+});
+
 it('refreshes every sales booking read after a sales write', async () => {
   const keys = [
     salesCourseKeys.course('s1'),

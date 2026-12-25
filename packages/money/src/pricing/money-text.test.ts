@@ -29,4 +29,14 @@ describe('formatAmount', () => {
   it('Western digits with a comma per thousand', () => {
     expect([5, 999, 1061, 1234567].map(formatAmount)).toEqual(['5', '999', '1,061', '1,234,567']);
   });
+
+  it('rounds to 2 decimals and groups only the whole part', () => {
+    expect(formatAmount(1200.1 + 850.2 + 640.3)).toBe('2,690.6');
+    expect(formatAmount(1234.5678)).toBe('1,234.57');
+    expect(formatAmount(0.1 + 0.2)).toBe('0.3');
+  });
+
+  it('keeps the minus sign of a refund in front', () => {
+    expect(formatAmount(-1234.5)).toBe('-1,234.5');
+  });
 });

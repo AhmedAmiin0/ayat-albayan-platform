@@ -217,6 +217,7 @@
         "teaching/schedule-overview.spec.ts",
         "teaching/schedule-series.spec.ts",
         "teaching/schedule-stale.spec.ts",
+        "teaching/schedule-views.spec.ts",
         "platform/shell-menu.spec.ts",
         "people/student-statuses.spec.ts",
         "finance/subscriptions.spec.ts",
@@ -280,7 +281,8 @@
         "teaching/mushaf-perf-load.spec.ts",
         "teaching/mushaf-perf-sync.spec.ts",
         "teaching/mushaf-perf.spec.ts",
-        "teaching/mushaf-permissions-guardian.spec.ts", "teaching/mushaf-late-guardian.spec.ts",
+        "teaching/mushaf-permissions-guardian.spec.ts",
+        "teaching/mushaf-late-guardian.spec.ts",
         "teaching/mushaf-permissions.spec.ts",
         "teaching/mushaf-report.spec.ts",
         "teaching/mushaf-share.spec.ts",
@@ -306,7 +308,8 @@
         "apps/staff-web/src/routes/teacher/students.$studentId.tsx",
         "apps/staff-web/src/routes/admin/students/$studentId_.reports.tsx",
         "apps/staff-web/src/routes/admin/students/$studentId_.reports.$lessonId.tsx",
-        "apps/api/src/modules/reporting/reports/", "apps/api/src/modules/reporting/word-marks/",
+        "apps/api/src/modules/reporting/reports/",
+        "apps/api/src/modules/reporting/word-marks/",
         "apps/api/src/modules/reporting/page-marks/",
         "apps/api/src/modules/reporting/report-pdf/",
         "apps/api/src/modules/teaching/lesson-rating/",
@@ -326,7 +329,8 @@
         "reporting/teacher-report-edit-window.spec.ts",
         "reporting/teacher-report-form-fields.spec.ts",
         "reporting/teacher-week-history.spec.ts",
-        "reporting/teacher-student-file.spec.ts", "teaching/word-marks-rls.sql.spec.ts",
+        "reporting/teacher-student-file.spec.ts",
+        "teaching/word-marks-rls.sql.spec.ts",
         "teaching/page-marks-highlight.sql.spec.ts",
         "teaching/page-marks-rls.sql.spec.ts",
         "teaching/books-journey-report.spec.ts",
@@ -595,13 +599,14 @@
         "apps/staff-web/src/routes/(public)/l.$code.tsx",
         "apps/api/src/modules/platform/short-links-admin/gate/"
       ],
-      "specs": [
-        "platform/short-link-gate.spec.ts",
-        "platform/short-link-gate-code.spec.ts"
-      ]
+      "specs": ["platform/short-link-gate.spec.ts", "platform/short-link-gate-code.spec.ts"]
     }
   },
   "developOnly": [
+    "messaging/thread-summary-ticks.sql.spec.ts",
+    "finance/balance-by-student.sql.spec.ts",
+    "messaging/app-send-expiry.explain.sql.spec.ts",
+    "messaging/number-secrets-many.sql.spec.ts",
     "platform/api-statement-timeout.sql.spec.ts",
     "platform/app-min-build-push.sql.spec.ts",
     "teaching/apply-lesson-changes-v3.sql.spec.ts",
@@ -684,6 +689,7 @@
     "messaging/push-device-unregistered.sql.spec.ts",
     "messaging/push-notifications-rls.sql.spec.ts",
     "people/rate-limit-take.sql.spec.ts",
+    "finance/refund-cap.sql.spec.ts",
     "messaging/reply-forward.sql.spec.ts",
     "messaging/reply-late-link.sql.spec.ts",
     "reporting/report-outcome.sql.spec.ts",
@@ -711,6 +717,15 @@
     "messaging/wa-line-health.sql.spec.ts",
     "messaging/whatsapp-lines.sql.spec.ts",
     "messaging/whatsapp-lines.windows.sql.spec.ts",
-    "platform/worker-lease.sql.spec.ts"
+    "platform/worker-lease.sql.spec.ts",
+    "teaching/lesson-answers/lesson-sequence.sql.spec.ts",
+    "teaching/lesson-answers/not-chargeable.sql.spec.ts",
+    "teaching/lesson-answers/package-balance.sql.spec.ts",
+    "teaching/lesson-answers/package-lessons.sql.spec.ts",
+    "teaching/lesson-answers/pause-window.sql.spec.ts",
+    "teaching/lesson-answers/shared-lesson.sql.spec.ts",
+    "teaching/lesson-answers/teacher-clash.sql.spec.ts",
+    "teaching/lesson-answers/teacher-pay.sql.spec.ts",
+    "teaching/lesson-answers/teacher-scope.sql.spec.ts"
   ]
 }

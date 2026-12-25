@@ -24,7 +24,7 @@ export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, ac
         </Link>
         <span
           aria-hidden="true"
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-lapis-wash font-display text-base font-bold text-lapis"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-lapis-wash font-display text-base font-bold text-lapis max-sm:hidden"
         >
           {title.trim().charAt(0)}
         </span>
@@ -37,7 +37,7 @@ export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, ac
           )}
         </div>
         <ChatSearchToggle />
-        {showsPhone(mode) && <CopyPhoneButton phone={th.phone_e164} />}
+        {showsPhone(mode) && <CopyPhoneButton phone={th.phone_e164} className="max-sm:hidden" />}
         <CallButton phone={th.phone_e164} name={title} canSend={callable} />
         {action}
       </div>

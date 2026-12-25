@@ -8,6 +8,7 @@ export type { BackSource, BeforeRemove } from './screen/use-leave-guard';
 export { nativeRoomQuery, useNativeRoom } from './native/native-room-query';
 export { liveKitNative } from './native/livekit-native';
 export { credentialsOf, handOff, takeHandoff } from './model/join-handoff';
+export { backToRunningRoom } from './model/running-room';
 export type { MediaAnswer, MediaWish, RoomCredentials, RoomPlatform } from './model/room-types';
 export type { RoomHost } from './host/host-types';
 export type { MushafRoomOptions } from './mushaf';

@@ -1,3 +1,4 @@
+import { useCallsSubscribed } from '@ab/client-core';
 import type { CallView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -14,6 +15,7 @@ export function WithThreadCalls({
   phone: string;
   children: (calls: readonly CallView[] | undefined) => ReactNode;
 }) {
-  const calls = useQuery(callListQuery({ enabled: true, phone }));
+  const subscribed = useCallsSubscribed();
+  const calls = useQuery(callListQuery({ enabled: true, phone, subscribed }));
   return children(calls.data);
 }

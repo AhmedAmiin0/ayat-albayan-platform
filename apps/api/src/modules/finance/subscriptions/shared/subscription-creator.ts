@@ -27,9 +27,9 @@ const agreedPrice = (price: number | undefined): { price?: number } =>
 
 /** A custom price is the admin's own number, so only a catalog price can have moved. */
 const priceMoved = (input: SubscriptionCreate, quote: QuoteResponse): boolean =>
-  input.customPrice === undefined
-  && input.expectedPrice !== undefined
-  && input.expectedPrice !== quote.afterDiscount;
+  input.customPrice === undefined &&
+  input.expectedPrice !== undefined &&
+  input.expectedPrice !== quote.afterDiscount;
 
 /**
  * S2: priced with the same quote as /pricing from the student's price version (docs/71 Part 4:
@@ -96,11 +96,13 @@ export class SubscriptionCreator {
 
   /**
    * A replay also pins the student to its package's version: the first try may have stored the
-   * package and failed before its pin, and a retry is the only request that comes back.
+   * package and failed before its pin, and a retry is the only request that comes back. A key a
+   * save for another student made (a sibling picked after a lost answer) is 409, never its package.
    */
   private async replayPinned(input: SubscriptionCreate): Promise<SubscriptionView | null> {
     const row = input.clientRequestId ? await this.subs.byRequest(input.clientRequestId) : null;
     if (!row) return null;
+    if (row.student_id !== input.studentId) throw conflict('client_request_reused');
     if (row.price_list_id) await this.deps.tables.pinIdIfUnset(input.studentId, row.price_list_id);
     return this.service.get(row.id);
   }

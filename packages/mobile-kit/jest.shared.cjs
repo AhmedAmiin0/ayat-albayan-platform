@@ -136,3 +136,7 @@ jest.mock('react-native-keyboard-controller', () => ({
   ...require('react-native-keyboard-controller/jest'),
   KeyboardAvoidingView: require('./src/testing/keyboard-fake').FakeKeyboardAvoidingView,
 }));
+
+// The library's own 1 s for findBy and waitFor runs out on a busy CI machine: the 4 s of the web
+// tests. From `pure`: the main entry needs jest's own globals, which are not there yet.
+require('@testing-library/react-native/pure').configure({ asyncUtilTimeout: 4000 });

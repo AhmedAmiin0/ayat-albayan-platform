@@ -1,11 +1,17 @@
 import { freshQueryClient } from '@ab/mobile-kit/testing';
 import { Linking } from 'react-native';
-import { openResource } from '@/chat/FamilyChatScreen/family-chat-screen.helpers';
+import { router } from 'expo-router';
+import { openMeeting, openResource } from '@/chat/FamilyChatScreen/family-chat-screen.helpers';
 import { mockCall } from '@ab/testing/mock-call';
 import { LESSON, STUDENT } from './family-chat.fixtures';
 
 const mockApi = mockCall();
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+let mockRunning = false;
+jest.mock('@ab/mobile-kit/room', () => ({
+  ...jest.requireActual('@ab/mobile-kit/room'),
+  backToRunningRoom: () => mockRunning,
+}));
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
@@ -44,4 +50,11 @@ test('a picture card opens in the app’s viewer, never in another app', async (
   await openResource(freshQueryClient(), ref, show);
   expect(show).toHaveBeenCalledWith({ uri: 'https://files.example.org/p', label: 'ورد' });
   expect(openURL).not.toHaveBeenCalled();
+});
+
+test('an invite card pressed over the running lesson returns to that room, never a second', () => {
+  mockRunning = true;
+  openMeeting({ studentId: STUDENT, meetingId: RESOURCE, inApp: true });
+  mockRunning = false;
+  expect(router.push).not.toHaveBeenCalled();
 });

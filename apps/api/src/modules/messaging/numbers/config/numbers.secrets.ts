@@ -7,6 +7,7 @@ interface SecretTarget {
   name: NumberSecretName;
 }
 export type SecretStatus = ReadonlyMap<string, Partial<Record<NumberSecretName, string>>>;
+type NumberSecrets = Partial<Record<NumberSecretName, string>>;
 
 const isName = (n: string): n is NumberSecretName => NUMBER_SECRET_NAMES.some((k) => k === n);
 
@@ -19,19 +20,31 @@ export class NumbersSecrets {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async set(target: SecretTarget, value: string): Promise<void> {
-    const { error } = await this.db.rpc('wa_number_secret_set', { p_id: target.id, p_name: target.name, p_value: value });
+    const { error } = await this.db.rpc('wa_number_secret_set', {
+      p_id: target.id,
+      p_name: target.name,
+      p_value: value,
+    });
     if (error) throw new Error(`number secret ${target.name} not saved: ${error.code ?? 'error'}`);
   }
 
   async clear(target: SecretTarget): Promise<boolean> {
-    const { data, error } = await this.db.rpc('wa_number_secret_clear', { p_id: target.id, p_name: target.name });
-    if (error) throw new Error(`number secret ${target.name} not cleared: ${error.code ?? 'error'}`);
+    const { data, error } = await this.db.rpc('wa_number_secret_clear', {
+      p_id: target.id,
+      p_name: target.name,
+    });
+    if (error)
+      throw new Error(`number secret ${target.name} not cleared: ${error.code ?? 'error'}`);
     return data === true;
   }
 
   /** The import: legacy Vault secret `key` → this number, inside the database. false = no legacy secret. */
   async copy(target: SecretTarget, key: string): Promise<boolean> {
-    const { data, error } = await this.db.rpc('wa_number_secret_copy', { p_id: target.id, p_name: target.name, p_key: key });
+    const { data, error } = await this.db.rpc('wa_number_secret_copy', {
+      p_id: target.id,
+      p_name: target.name,
+      p_key: key,
+    });
     if (error) throw new Error(`number secret ${target.name} not copied: ${error.code ?? 'error'}`);
     return data === true;
   }
@@ -52,5 +65,16 @@ export class NumbersSecrets {
     const { data, error } = await this.db.rpc('wa_number_secret_read', { p_id: id });
     if (error) throw new Error(`number secrets read failed: ${error.code ?? 'error'}`);
     return Object.fromEntries(data.filter((r) => isName(r.name)).map((r) => [r.name, r.value]));
+  }
+
+  /** number id → its decrypted values, every number in one call (service role). Never log it. */
+  async readMany(ids: readonly string[]): Promise<Map<string, NumberSecrets>> {
+    const out = new Map<string, NumberSecrets>();
+    if (ids.length === 0) return out;
+    const { data, error } = await this.db.rpc('wa_number_secret_read_many', { p_ids: [...ids] });
+    if (error) throw new Error(`number secrets read failed: ${error.code}`);
+    for (const r of data.filter((row) => isName(row.name)))
+      out.set(r.number_id, { ...out.get(r.number_id), [r.name]: r.value });
+    return out;
   }
 }

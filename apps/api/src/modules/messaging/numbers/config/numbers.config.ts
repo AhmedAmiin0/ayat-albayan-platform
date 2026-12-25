@@ -7,11 +7,12 @@ import {
   setCallsNumber,
   type CallsNumber,
 } from '@/common/configuration/integrations/calls-number';
-import { setNumbersOverlay, type NumbersOverlay, type OverlayNumber } from '@/common/configuration/integrations/numbers-overlay';
+import { setNumbersOverlay, type NumbersOverlay } from '@/common/configuration/integrations/numbers-overlay';
 import { loadEnv } from '@/config/env/env';
 import { callsNumberOf, overlayNumber } from './numbers.env';
 import { moduleOverlay, type DefaultNumber } from '@/modules/messaging/numbers/lines/numbers.lines';
 import { NumbersRepo } from '@/modules/messaging/numbers/numbers.repo';
+import type { NumberSecretName } from '@ab/shared';
 import { NumbersSecrets } from './numbers.secrets';
 import { NumbersSettings } from '@/modules/messaging/numbers/numbers.settings';
 import { MetaAppsLinks, withMetaApp } from '@/modules/messaging/numbers/meta-apps/store';
@@ -110,39 +111,38 @@ export class NumbersConfig implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /** The module side as it would be now (parity reads it in legacy mode too). */
+  /** The module side now (parity reads it too); each number's own secrets (docs/23c), one read. */
   async build(): Promise<NumbersOverlay> {
     const apps = await this.links.load();
-    const [defaults, numbers] = await Promise.all([this.defaults(apps), this.numbers(apps)]);
-    return { ...this.overlayOf(defaults), numbers };
-  }
-
-  /** Every wa_numbers row, with ITS own Vault secrets (docs/23c) over its app's (docs/71). */
-  async numbers(apps: LinkedApps): Promise<OverlayNumber[]> {
-    const env = loadEnv();
     const rows = await this.queries.all();
-    return Promise.all(
-      rows.map(async (row) => {
-        const own = { row, secrets: await this.secrets.read(row.id) };
-        return overlayNumber(withMetaApp(own, apps), env);
-      }),
+    const secrets = await this.secrets.readMany(rows.map((r) => r.id));
+    const env = loadEnv();
+    const numbers = rows.map((row) =>
+      overlayNumber(withMetaApp({ row, secrets: secrets.get(row.id) ?? {} }, apps), env),
     );
+    return { ...this.overlayOf(await this.defaults(apps, secrets)), numbers };
   }
 
   overlayOf(defaults: readonly DefaultNumber[]): NumbersOverlay {
     return moduleOverlay(defaults, (key) => this.log.warn(`number value for ${key} is invalid and ignored`));
   }
 
-  /** Each messaging role's default with its app (a `calls` number supplies no WA_* key). */
-  async defaults(apps?: LinkedApps): Promise<(DefaultNumber & { label: string })[]> {
+  /**
+   * Each messaging role's default with its app (a `calls` number supplies no WA_* key). `read`:
+   * secrets already read for these numbers; a default missing from it is read now.
+   */
+  async defaults(
+    apps?: LinkedApps,
+    read: ReadonlyMap<string, Partial<Record<NumberSecretName, string>>> = new Map(),
+  ): Promise<(DefaultNumber & { label: string })[]> {
     const linked = apps ?? (await this.links.load());
     const rows = (await this.queries.defaults()).flatMap((r) => (isWaLine(r.purpose) ? [{ ...r, purpose: r.purpose }] : []));
-    return Promise.all(
-      rows.map(async (r) => {
-        const own = withMetaApp({ row: r, secrets: await this.secrets.read(r.id) }, linked);
-        const version = own.version ? { version: own.version } : {};
-        return { ...r, app_id: own.row.app_id, secrets: own.secrets, ...version };
-      }),
-    );
+    const missing = rows.filter((r) => !read.has(r.id)).map((r) => r.id);
+    const secrets = new Map([...read, ...(await this.secrets.readMany(missing))]);
+    return rows.map((r) => {
+      const own = withMetaApp({ row: r, secrets: secrets.get(r.id) ?? {} }, linked);
+      const version = own.version ? { version: own.version } : {};
+      return { ...r, app_id: own.row.app_id, secrets: own.secrets, ...version };
+    });
   }
 }

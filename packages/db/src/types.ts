@@ -1843,6 +1843,7 @@ export type Database = {
       };
       expenses: {
         Row: {
+          client_request_id: string | null;
           is_draft: boolean;
           method: Database['public']['Enums']['payment_method'] | null;
           paid_on: string | null;
@@ -1861,6 +1862,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          client_request_id?: string | null;
           is_draft?: boolean;
           method?: Database['public']['Enums']['payment_method'] | null;
           paid_on?: string | null;
@@ -1879,6 +1881,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          client_request_id?: string | null;
           is_draft?: boolean;
           method?: Database['public']['Enums']['payment_method'] | null;
           paid_on?: string | null;
@@ -7644,6 +7647,10 @@ export type Database = {
       };
       wa_number_secret_name_ok: { Args: { p_name: string }; Returns: boolean };
       wa_number_secret_read: { Args: { p_id: string }; Returns: { name: string; value: string }[] };
+      wa_number_secret_read_many: {
+        Args: { p_ids: string[] };
+        Returns: { number_id: string; name: string; value: string }[];
+      };
       wa_number_secret_set: {
         Args: { p_id: string; p_name: string; p_value: string };
         Returns: undefined;

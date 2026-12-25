@@ -9,4 +9,5 @@ export interface LessonListCalls {
   list: (window: RouteQuery<Routes['list']>) => Answer<'list'>;
   day: (day: RouteQuery<Routes['day']>) => Answer<'day'>;
   overview: (window: RouteQuery<Routes['overview']>) => Answer<'overview'>;
+  month: (window: RouteQuery<Routes['month']>) => Answer<'month'>;
 }

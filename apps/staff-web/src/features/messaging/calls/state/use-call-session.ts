@@ -4,6 +4,7 @@ import {
   deriveCall,
   type CallDerived,
   type CallSession,
+  useCallsSubscribed,
 } from '@ab/client-core';
 import type { ActiveCallView, CallConfigView } from '@ab/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +34,9 @@ export function useCallSession(input: {
   );
   const state = useSyncExternalStore(store.subscribe, store.get);
   const enabled = input.config?.enabled === true && input.config.canCall;
-  const active = useQuery(activeCallsQuery({ enabled, live: state.session !== null }));
+  const subscribed = useCallsSubscribed();
+  const live = state.session !== null;
+  const active = useQuery(activeCallsQuery({ enabled, live, subscribed }));
   const rows: readonly ActiveCallView[] = active.data?.rows ?? [];
   const d = deriveCall(state, { rows, startedAt: active.data?.startedAt ?? 0, enabled });
 

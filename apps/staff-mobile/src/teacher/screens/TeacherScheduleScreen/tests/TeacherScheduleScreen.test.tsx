@@ -4,6 +4,7 @@ import { renderWithQuery } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { answered } from '@/today/testing/answered';
 import { TeacherScheduleScreen } from '@/teacher/screens/TeacherScheduleScreen/TeacherScheduleScreen';
+import { teacherScheduleView } from '@/calendar';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -31,6 +32,7 @@ const me = {
 const mine = answered(lesson({ id: 'l1', allowed_events: ['confirm'] }));
 
 beforeEach(() => {
+  teacherScheduleView.setState({ period: 'day' });
   mockApi.reset('read');
   mockApi.onRead(async ({ path: p }) => {
     if (p === '/teachers/me') return me;
@@ -39,9 +41,20 @@ beforeEach(() => {
   });
 });
 
-test('my Riyadh week from /teachers/me/lessons, my availability, and no «غيّر الموعد»', async () => {
+// The block is named with the students, the teacher, the day, the time and the status.
+const block = new RegExp(
+  `^${t.scheduleViews.blockLabel
+    .replace('{students}', 'يوسف أحمد')
+    .replace('{teacher}', 'أبرار')
+    .replace('{day}', 'الخميس 1 أكتوبر')
+    .replace('{time}', '16:00')
+    .replace('{status}', '')}`,
+);
+
+test('my day opens first; my week from /teachers/me/lessons, my availability, no «غيّر الموعد»', async () => {
   await renderWithQuery(<TeacherScheduleScreen />);
   expect(await screen.findByText('يوسف أحمد')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: t.schedule.viewWeek }));
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
     path: '/teachers/me/lessons?from=2026-09-25T21%3A00%3A00.000Z&to=2026-10-02T21%3A00%3A00.000Z',
@@ -57,17 +70,30 @@ test('my Riyadh week from /teachers/me/lessons, my availability, and no «غيّ
       .some(([p]) => p.startsWith('/lessons')),
   ).toBe(false);
   expect(screen.getByRole('header', { name: t.teacherNav.calendar })).toBeTruthy();
-  await fireEvent.press(screen.getByText('يوسف أحمد'));
+  await fireEvent.press(await screen.findByRole('button', { name: block }));
+  expect(screen.getByRole('header', { name: 'يوسف أحمد' })).toBeTruthy();
   expect(screen.queryByText(t.lessons.rescheduleSubmit)).toBeNull();
 });
 
 test('‹ › moves a week: the next week is asked for, and an empty week says so', async () => {
   await renderWithQuery(<TeacherScheduleScreen />);
   await screen.findByText('يوسف أحمد');
+  await fireEvent.press(screen.getByRole('radio', { name: t.schedule.viewWeek }));
   await fireEvent.press(screen.getByRole('button', { name: t.schedule.nextWeek }));
   expect(await screen.findByText(t.teacherDash.noLessonsWeek)).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
     path: '/teachers/me/lessons?from=2026-10-02T21%3A00%3A00.000Z&to=2026-10-09T21%3A00%3A00.000Z',
   });
+});
+
+test('an empty day still shows her availability, beside «no lessons»', async () => {
+  mockApi.onRead(async ({ path: p }) => {
+    if (p === '/teachers/me') return me;
+    if (p.startsWith('/teachers/me/lessons')) return [];
+    return [{ id: 'a1', weekday: 4, start_time: '16:00', end_time: '20:00', tz: 'Africa/Cairo' }];
+  });
+  await renderWithQuery(<TeacherScheduleScreen />);
+  const line = await screen.findByText(/16:00/);
+  expect(line).toHaveTextContent(new RegExp(t.teacherSchedule.noLessonsDay));
 });

@@ -1,6 +1,7 @@
 import type { BookingRequest } from '@ab/shared';
 import { bookingKindOf } from '@ab/schedule';
 import { HttpException } from '@nestjs/common';
+import { z } from 'zod';
 import { forbidden } from '@/common/http/errors';
 import type { SalesOwnership } from '@/modules/sales/sales/sales-ownership';
 
@@ -19,6 +20,15 @@ export type BookingOwnership = SalesOwnership | null;
  */
 export type CourseGrant = boolean | 'any';
 
+/** The package a course is booked for is chosen here (SalesCourse), never named by her client. */
+const namesPackage = z.object({ subscriptionId: z.uuid() });
+
+/** Fields only the admin's POST /booking takes, each refused with its 403 code, in this order. */
+const ADMIN_ONLY: readonly { code: string; sent: (req: BookingRequest) => boolean }[] = [
+  { code: 'override_not_allowed', sent: (req) => Boolean(req.override) },
+  { code: 'subscription_not_allowed', sent: (req) => namesPackage.safeParse(req).success },
+];
+
 /**
  * What an assistant (base role sales) may book (R-ASST-01): a free TRIAL, and with self.sales_money
  * (`canCourse`) the weekly course of a subscription she sold (kind 'package', no invoice: the money
@@ -27,13 +37,14 @@ export type CourseGrant = boolean | 'any';
  * student, of HERS while ownership is checked (own not null). A trial too, only while it is: her
  * own leads' families and her own students, and a new guardian must be the family
  * of one of her leads (its phone is one of hers): otherwise any phone could be typed in to attach
- * an existing family. 403 with the code: override_not_allowed, kind_not_allowed,
- * meeting_link_not_allowed, invoice_not_allowed, then course_one_student / not_your_student (a
- * course), or (ON only) not_your_lead, not_your_student, not_your_family. canCourse 'any'
- * (sales.renew_any, docs/16 row 38): a course of ANY one student.
+ * an existing family. 403 with the code: override_not_allowed, subscription_not_allowed,
+ * kind_not_allowed, meeting_link_not_allowed, invoice_not_allowed, then course_one_student /
+ * not_your_student (a course), or (ON only) not_your_lead, not_your_student, not_your_family.
+ * canCourse 'any' (sales.renew_any, docs/16 row 38): a course of ANY one student.
  */
 export function assertBookingScope(req: BookingRequest, own: BookingOwnership, canCourse: CourseGrant = false): void {
-  if (req.override) throw forbidden('override_not_allowed');
+  const refused = ADMIN_ONLY.find((field) => field.sent(req));
+  if (refused) throw forbidden(refused.code);
   const kind = bookingKindOf(req);
   if (kind === 'makeup' || (kind === 'package' && !canCourse)) throw forbidden('kind_not_allowed');
   if (req.meetingLink) throw forbidden('meeting_link_not_allowed');
