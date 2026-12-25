@@ -1,14 +1,15 @@
 import { Image, View } from 'react-native';
 import { AppText, PdfBadge, shape, type, useTheme } from '@ab/mobile-kit';
-import { BOX, pdfLabel } from './receipt-thumb.helpers';
+import { BOX, pdfLabel, TILE } from './receipt-thumb.helpers';
 import type { ReceiptThumbProps } from './ReceiptThumb.types';
 
 /** What was picked, before it goes up: the photo itself, or a tile with the PDF's name. */
 export function ReceiptThumb({ receipt, label, small = false }: ReceiptThumbProps) {
   const { color } = useTheme();
   const name = receipt.name ?? label;
-  const box = {
-    ...BOX[small ? 'small' : 'large'],
+  const size = small ? 'small' : 'large';
+  const tile = TILE[size];
+  const frame = {
     borderRadius: shape.radius.md,
     borderWidth: 1,
     borderColor: color.rule,
@@ -22,7 +23,7 @@ export function ReceiptThumb({ receipt, label, small = false }: ReceiptThumbProp
         accessibilityLabel={label}
         accessibilityIgnoresInvertColors
         resizeMode="cover"
-        style={box}
+        style={{ ...BOX[size], ...frame }}
       />
     );
   }
@@ -31,9 +32,9 @@ export function ReceiptThumb({ receipt, label, small = false }: ReceiptThumbProp
       accessible
       accessibilityRole="image"
       accessibilityLabel={pdfLabel(name)}
-      style={{ ...box, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 4 }}
+      style={{ ...tile.box, ...frame }}
     >
-      <PdfBadge large={!small} />
+      <PdfBadge large={!small} maxFontSizeMultiplier={tile.signGrowth} />
       {small ? null : (
         <AppText
           numberOfLines={3}

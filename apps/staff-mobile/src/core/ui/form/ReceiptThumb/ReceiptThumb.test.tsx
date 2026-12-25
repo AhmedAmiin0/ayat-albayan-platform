@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { t } from '@ab/mobile-kit';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 import { ReceiptThumb } from './ReceiptThumb';
@@ -39,4 +40,17 @@ test('small, in a row that already says a name: the tile only, its name for a sc
 test('a PDF without a name takes the label', async () => {
   await render(<ReceiptThumb receipt={{ ...pdf, name: undefined }} label="مرفق 1" small />);
   expect(screen.getByLabelText(named('مرفق 1'))).toBeTruthy();
+});
+
+test('small: «PDF» stops growing with the phone’s text while it still fits on one line', async () => {
+  await render(<ReceiptThumb receipt={pdf} label="مرفق 1" small />);
+  expect(screen.getByText(t.inbox.pdf.type).props.maxFontSizeMultiplier).toBe(1.3);
+});
+
+test('large: the tile grows with the phone’s text, so the name never runs over it', async () => {
+  await render(<ReceiptThumb receipt={pdf} label="الإيصال" />);
+  const tile = StyleSheet.flatten(screen.getByLabelText(named('تحويل البنك.pdf')).props.style);
+  expect(tile).toMatchObject({ minHeight: 160 });
+  expect(tile).not.toHaveProperty('height');
+  expect(screen.getByText(t.inbox.pdf.type).props.maxFontSizeMultiplier).toBeUndefined();
 });
