@@ -12902,6 +12902,8 @@
         "review": "Check and accept",
         "reviewOf": "Check and accept {name}",
         "deleteOf": "Delete {name}",
+        "pastKeep": "Keep time is over",
+        "replacedPast": "Papers that newer ones replaced, and whose keep time is over",
         "logged": "Every opening of a paper is recorded with the name of who opened it.",
         "form": {
           "kind": "Kind of paper",
