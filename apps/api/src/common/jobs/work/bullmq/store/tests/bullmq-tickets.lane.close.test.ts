@@ -40,6 +40,19 @@ describe('BullmqTicketLane: closing', () => {
     expect(queue.close).toHaveBeenCalledBefore(links.offers.disconnect);
   });
 
+  it('lets go of the store only once it has heard', async () => {
+    const heard = gate();
+    const lane = opened();
+    worker.close.mockImplementation(() => heard.opened);
+    const closing = lane.close();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(worker.close).toHaveBeenCalled();
+    expect(links.takes.disconnect).not.toHaveBeenCalled();
+    heard.open();
+    await closing;
+    expect(links.takes.disconnect).toHaveBeenCalledTimes(1);
+  });
+
   it('a ticket that comes while it closes is not begun, and nothing takes its hold back', async () => {
     const onTicket = vi.fn(() => Promise.resolve());
     const lane = opened(onTicket);
@@ -62,7 +75,8 @@ describe('BullmqTicketLane: closing', () => {
     const lane = opened();
     links.takes.status = 'reconnecting';
     worker.close.mockImplementation(never);
-    await lane.close();
+    const late = new Promise((resolve) => setTimeout(resolve, 10, 'late'));
+    await expect(Promise.race([lane.close(), late])).resolves.toBeUndefined();
     expect(worker.close).toHaveBeenCalledWith(true);
     expect(links.takes.disconnect).toHaveBeenCalledTimes(1);
   });

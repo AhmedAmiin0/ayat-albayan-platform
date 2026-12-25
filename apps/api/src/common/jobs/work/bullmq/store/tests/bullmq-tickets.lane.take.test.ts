@@ -6,6 +6,7 @@ import {
   freshLibrary,
   links,
   made,
+  queue,
   worker,
 } from '@/common/jobs/work/bullmq/store/testing/library.fake';
 
@@ -68,6 +69,15 @@ describe('BullmqTicketLane: taking', () => {
     events.emit('completed');
     refuse();
     expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('a store that refuses the hold itself, or drops a connection, ends no process', () => {
+    const refusal = Promise.reject(new Error('READONLY'));
+    const heard = vi.spyOn(refusal, 'catch');
+    worker.pause.mockReturnValue(refusal);
+    opened().hold(true);
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(queue.on).toHaveBeenCalledWith('error', expect.any(Function));
   });
 
   it('a store that is away is told where it connects, and the worker keeps waiting for it', () => {
