@@ -8,6 +8,16 @@ with wanted (kind, name, since) as (values
   ('policy', 'presence_watch', '20261030000985'),
   ('policy', 'presence_track', '20261030000985'),
   ('policy', 'hr_staff_read', '20261231000115'),
+  ('file_rule', 'storage_phase3_admin', '20261001000122'),
+  ('file_rule', 'storage_reports_teacher_read', '20261001000122'),
+  ('file_rule', 'storage_attachments_teacher_read', '20261001000122'),
+  ('file_rule', 'storage_invoices_admin', '20261001000170'),
+  ('file_rule', 'storage_recordings_admin_read', '20261001000189'),
+  ('file_rule', 'storage_avatars_own_read', '20261012000370'),
+  ('file_rule', 'storage_avatars_own_insert', '20261012000370'),
+  ('file_rule', 'storage_avatars_own_update', '20261012000370'),
+  ('file_rule', 'storage_avatars_own_delete', '20261012000370'),
+  ('file_rule', 'storage_reports_portal_read', '20261027000790'),
   ('extension', 'supabase_vault', '20261012000310'),
   ('extension', 'pg_trgm', '20261106000400'),
   ('extension', 'btree_gist', '20261231000100'),
@@ -28,6 +38,9 @@ with wanted (kind, name, since) as (values
   union all
   select 'policy', policyname::text
   from pg_catalog.pg_policies where schemaname = 'realtime' and tablename = 'messages'
+  union all
+  select 'file_rule', policyname::text
+  from pg_catalog.pg_policies where schemaname = 'storage' and tablename = 'objects'
   union all
   select 'extension', extname::text from pg_catalog.pg_extension
   union all

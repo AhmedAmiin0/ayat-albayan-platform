@@ -133,6 +133,14 @@ const inTheRules: readonly Damage[] = [
     undo: 'alter publication supabase_realtime add table public.channel_messages;',
     report: { outside: 1 },
   },
+  {
+    name: 'families can no longer open the file of a report',
+    program: 'compare',
+    damage: 'drop policy storage_reports_portal_read on storage.objects;',
+    undo: `create policy storage_reports_portal_read on storage.objects for select to authenticated
+      using (bucket_id = 'reports' and public.is_portal_report_pdf(name));`,
+    report: { outside: 1 },
+  },
 ];
 
 /** What a restore can lose, each alone: exactly this program must see it, and see only this. */

@@ -55,7 +55,7 @@ test('no damage needs a superuser, and none leaves its own setting behind', () =
 });
 
 test('what is dropped comes back in the very words of the migration that made it', () => {
-  for (const part of ['policy', 'trigger', 'index', 'row security'])
+  for (const part of ['policy', 'trigger', 'index', 'row security', 'file of a report'])
     assert.ok(migrations.includes(spaced(named(part).undo)), part);
 });
 
@@ -71,7 +71,7 @@ test('the moment that load.sh brings from the copy is damaged, and only the data
 
 test('the undo names the same object as the damage', () => {
   for (const { name, damage, undo } of inDatabase) {
-    const object = /(?:public|auth|wa_import)\.(\w+)/.exec(damage)?.[1];
+    const object = /(?:public|auth|wa_import|storage)\.(\w+)/.exec(damage)?.[1];
     assert.ok(object && undo.includes(object), name);
   }
 });
