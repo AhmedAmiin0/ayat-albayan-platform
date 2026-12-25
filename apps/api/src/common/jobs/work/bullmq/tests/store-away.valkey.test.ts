@@ -96,6 +96,6 @@ describe('BullmqDelivery and a store that fails', () => {
     await Promise.all(processes.map((p) => p.stop(1_000)));
     expect(taker.take).toHaveBeenCalledTimes(6);
     expect(hand.most).toBe(1);
-    expect(h.store.rows.every((r) => Object.is(r.state, 'done'))).toBe(true);
+    expect(new Set(h.store.rows.map((r) => r.state))).toEqual(new Set(['done']));
   });
 });

@@ -124,7 +124,7 @@ describe('what it says once the store has handed tickets on', () => {
   });
 
   it('one refusal costs one round while another process works what is due', async () => {
-    const claims = { 'rpc:claim_work': [AWAY, NONE] };
+    const claims = { 'rpc:claim_work': [AWAY, NONE, NONE] };
     const said = await afterTickets({ ...claims, due: [DUE, DUE, DUE, DUE, DUE] });
     expect(said).toEqual({ error: TIMEOUT, goodRounds: 4 });
   });

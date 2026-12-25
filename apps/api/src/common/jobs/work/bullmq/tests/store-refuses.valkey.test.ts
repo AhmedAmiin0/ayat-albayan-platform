@@ -46,7 +46,7 @@ describe('BullmqDelivery and a store that answers with an error', () => {
       await h.ask({ payload: { n } });
       await process.look('paper');
     }
-    expect(h.store.rows.every((r) => Object.is(r.state, 'done'))).toBe(true);
+    expect(new Set(h.store.rows.map((r) => r.state))).toEqual(new Set(['done']));
     expect(h.store.named).toEqual([]);
     const lines = warn.mock.calls.map(([line]) => String(line));
     expect(lines.filter((line) => line.includes('goes on from the table'))).toHaveLength(1);

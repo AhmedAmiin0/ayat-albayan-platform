@@ -125,7 +125,7 @@ The rows stay the truth: claims, limits, tries and pauses are the ones above. Bu
 - **A process rests** (its service refuses the work): it takes no further ticket until its rest is over; the tickets stay for the other processes.
 - **The worker is away:** a taker ends the tickets that are there; new ones come when a worker is back.
 - **At once:** the `paper` lane stays at 1 over all processes, so today a taker is a spare and not a second printer.
-- **Heartbeat:** a ticket that breaks off (the database refuses the claim or the end) fails the lane's next round, so the bell of a stopped job rings as it does without tickets. `/admin/jobs` and that bell speak for the worker alone, and so do the `jobs` of a taker's `/ready`, which itself tells only whether the taker reaches the database and Redis. How its lane is doing stands in the log of `ayat-taker`.
+- **Heartbeat:** a ticket that breaks off (the database refuses the claim or the end) fails the lane's next round, so the bell of a stopped job rings as it does without tickets. When the taker gets every ticket the worker still notices: an offer that stands for 8 s is asked for in the table by the worker itself, and a refusal fails that round. `/admin/jobs` and that bell speak for the worker alone, and so do the `jobs` of a taker's `/ready`, which itself tells only whether the taker reaches the database and Redis. How its lane is doing stands in the log of `ayat-taker`.
 - **A new main version of BullMQ** gets a new key prefix (`ab:work:6` in the code), so two versions never read each other's tickets during a roll.
 
 **Switch it on** (only at the owner's word), in the server's `.env`, then the deploy workflow with `env_only`:

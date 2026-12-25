@@ -70,12 +70,15 @@ export type WorkHealth = z.infer<typeof workHealth>;
 
 const kindList = z.string().transform((s) => s.split(/[\s,]+/).filter(Boolean));
 
-/** user:password@host:port/number, the first and the last part optional. */
-const QUEUE_STORE = /^rediss?:\/\/([a-z0-9]*:[a-z0-9]*@)?[a-z0-9.-]+(:\d+)?(\/\d+)?$/i;
+/**
+ * user:password@host:port/number, the first and the last part optional. Small letters for the
+ * scheme: the client reads REDISS:// as an address without encryption.
+ */
+const QUEUE_STORE = /^rediss?:\/\/([A-Za-z\d]*:[A-Za-z\d]*@)?[A-Za-z\d.-]+(:\d+)?(\/\d+)?$/;
 
 /**
- * The store of the `bullmq` delivery. Its password is letters and digits: some other signs end the
- * address too early, one stops the client as its lane starts, and the store itself refuses the rest.
+ * The store of the `bullmq` delivery. Its password is letters and digits: some other signs end
+ * the address too early, one stops the client as its lane starts, the store refuses the rest.
  */
 export const queueStoreUrl = z.url().regex(QUEUE_STORE);
 

@@ -7,6 +7,16 @@ import type { OwnLane, RunningLane } from './lane-set.types';
 /** The part of a stop in which items in hand may still end; the rest is for giving them back. */
 const GRACE = 0.8;
 
+/** The takers of each lane, in the order they came: the most important first. */
+function byLane(takers: readonly WorkTaker[]): ReadonlyMap<WorkLane, readonly WorkTaker[]> {
+  const lanes = new Map<WorkLane, WorkTaker[]>();
+  for (const taker of takers) {
+    const { lane } = taker.spec;
+    lanes.set(lane, [...(lanes.get(lane) ?? []), taker]);
+  }
+  return lanes;
+}
+
 /** A delivery: the lanes of one process, one for each that has a taker. The adapters say which. */
 export class LaneSet implements WorkDelivery {
   private lanes: ReadonlyMap<WorkLane, RunningLane> = new Map();
@@ -14,11 +24,8 @@ export class LaneSet implements WorkDelivery {
   constructor(private readonly laneOf: (own: OwnLane) => RunningLane) {}
 
   start(takers: readonly WorkTaker[]): void {
-    const names = new Set(takers.map((t) => t.spec.lane));
-    const own = (lane: WorkLane) => takers.filter((t) => Object.is(t.spec.lane, lane));
-    this.lanes = new Map(
-      [...names].map((lane) => [lane, this.laneOf({ lane, takers: own(lane) })]),
-    );
+    const lanes = [...byLane(takers)];
+    this.lanes = new Map(lanes.map(([lane, own]) => [lane, this.laneOf({ lane, takers: own })]));
     for (const lane of this.lanes.values()) lane.start();
   }
 

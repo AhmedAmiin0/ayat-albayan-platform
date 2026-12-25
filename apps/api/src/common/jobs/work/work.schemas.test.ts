@@ -38,6 +38,7 @@ describe('deliveryFor', () => {
     'redis://:sec%zzret@ayat-queue:6379',
     'redis://:sec-ret@ayat-queue:6379',
     'redis://ayat-queue:6379?password=secret',
+    'REDISS://:secret@ayat-queue:6379',
   ])('bullmq stops the start at %s, says what it needs and never shows a password', (queueUrl) => {
     const start = () => deliveryFor('bullmq', { ...deps, queueUrl });
     expect(start).toThrow(/^WORK_DELIVERY=bullmq needs WORK_QUEUE_URL.*letters and digits/);
