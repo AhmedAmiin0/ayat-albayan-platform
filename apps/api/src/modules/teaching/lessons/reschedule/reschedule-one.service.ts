@@ -11,6 +11,7 @@ import { invalidTransition } from '@/modules/teaching/lessons/status/transition'
 import {
   assertSeenTime,
   isSameStart,
+  linkWith,
   movedNotice,
   movedTo,
   namedIn,
@@ -116,11 +117,11 @@ export class RescheduleOneService {
     return next.id;
   }
 
-  /** Same link as before; a substitute teacher brings their own fixed link (R-LES-01, issue B8). */
+  /** Same link as before unless the lesson changes hands (linkWith); 404 for an unknown teacher. */
   private async holderOf(old: LessonRow, teacherId: string): Promise<Holder> {
     if (teacherId === old.teacher_id) return { meeting_link: old.meeting_link };
-    const substitute = await this.teachers.get(teacherId);
-    if (!substitute) throw new NotFoundException();
-    return substitute;
+    const teacher = await this.teachers.get(teacherId);
+    if (!teacher) throw new NotFoundException();
+    return { display_name_ar: teacher.display_name_ar, meeting_link: linkWith(teacher, old) };
   }
 }

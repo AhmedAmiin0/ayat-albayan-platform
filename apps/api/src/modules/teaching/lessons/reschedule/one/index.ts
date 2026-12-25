@@ -1,6 +1,7 @@
 export {
   assertSeenTime,
   isSameStart,
+  linkWith,
   movedNotice,
   movedTo,
   namedIn,
