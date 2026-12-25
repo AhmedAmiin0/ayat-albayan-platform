@@ -1,14 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { SETTING_KEYS } from '../../registry';
-import { EDITABLE_VALUE_KEYS, isEditableValueKey, OWNED_VALUE_GROUPS, VALUE_CONFIRM, VALUE_GROUPS } from '../value-groups';
+import {
+  EDITABLE_VALUE_KEYS,
+  isEditableValueKey,
+  OWN_EDITOR_KEYS,
+  OWNED_VALUE_GROUPS,
+  VALUE_CONFIRM,
+  VALUE_GROUP_IDS,
+  VALUE_GROUPS,
+  valueGroupKeys,
+} from '../value-groups';
 
 describe('«القيم» groups', () => {
   const owned: readonly string[] = Object.values(OWNED_VALUE_GROUPS).flat();
 
-  it('place every settings key exactly once, editable or owned (74 + 27 = 101)', () => {
+  it('place every settings key exactly once: 74 editable, 1 with its own editor, 26 owned', () => {
     expect(EDITABLE_VALUE_KEYS).toHaveLength(74);
-    expect(owned).toHaveLength(27);
-    expect([...EDITABLE_VALUE_KEYS, ...owned].sort()).toEqual([...SETTING_KEYS].sort());
+    expect(OWN_EDITOR_KEYS).toEqual(['gender_rule']);
+    expect(owned).toHaveLength(26);
+    const shown = VALUE_GROUP_IDS.flatMap(valueGroupKeys);
+    expect([...shown, ...owned].sort()).toEqual([...SETTING_KEYS].sort());
+  });
+
+  it('open «الجدول والحلقات» with who teaches the girls, which the common save never writes', () => {
+    expect(valueGroupKeys('schedule')).toEqual(['gender_rule', ...VALUE_GROUPS.schedule]);
+    expect(valueGroupKeys('payouts')).toEqual(VALUE_GROUPS.payouts);
+    expect(isEditableValueKey('gender_rule')).toBe(false);
   });
 
   it('never let «القيم» edit a module-owned key', () => {
@@ -18,7 +35,8 @@ describe('«القيم» groups', () => {
   });
 
   it('keep no group longer than 8 rows (one screen per view)', () => {
-    for (const keys of [...Object.values(VALUE_GROUPS), ...Object.values(OWNED_VALUE_GROUPS)]) {
+    const shown = VALUE_GROUP_IDS.map(valueGroupKeys);
+    for (const keys of [...shown, ...Object.values(OWNED_VALUE_GROUPS)]) {
       expect(keys.length).toBeLessThanOrEqual(8);
     }
   });

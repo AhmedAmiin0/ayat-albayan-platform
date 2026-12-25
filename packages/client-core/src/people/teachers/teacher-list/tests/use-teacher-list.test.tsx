@@ -63,6 +63,19 @@ describe('useTeacherList: what stands above the teachers of one student (R-OPEN)
     expect(result.current).toMatchObject({ showsGender: true, note: undefined });
   });
 
+  it('an empty list of a girl offers no choice of gender: no wish would fill it', () => {
+    expect(show(of([])).result.current).toEqual({
+      showsGender: false,
+      note: undefined,
+      nobody: 'no woman free',
+    });
+  });
+
+  it('a wish that emptied the list of a girl stays in sight to be taken back', () => {
+    const { result } = show(of([], { asked: 'female' }));
+    expect(result.current).toMatchObject({ showsGender: true, nobody: 'no woman free' });
+  });
+
   it('an empty list of men points to the choice, an empty list for a boy to nothing', () => {
     expect(show(of([], { asked: 'male' })).result.current).toMatchObject({
       showsGender: true,

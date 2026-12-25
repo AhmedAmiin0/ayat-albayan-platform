@@ -1,10 +1,10 @@
-import { defineRoute, id, pageOf } from '@ab/core';
+import { defineRoute, id } from '@ab/core';
 import { teachersForSchema } from '@ab/schedule';
 import { z } from 'zod';
 import { studentListFiltersSchema } from '../../schemas';
 import {
   mergeAnswerSchema,
-  studentListItemSchema,
+  studentListPageSchema,
   studentProfileSchema,
   studentRowSchema,
   studentStatusCountsSchema,
@@ -25,15 +25,15 @@ export const studentRoutes = {
     method: 'GET',
     path: '/students',
     query: studentListQuerySchema,
-    response: pageOf(studentListItemSchema),
+    response: studentListPageSchema,
     permissions: ['students.read'],
     tags: ['students'],
   }),
-  /** Students per status under the same filters, the status filter itself ignored. */
+  /** Students per status under the same filters, but for the status and the one without kinds. */
   statusCounts: defineRoute({
     method: 'GET',
     path: '/students/status-counts',
-    query: studentListFiltersSchema,
+    query: studentListFiltersSchema.omit({ woman: true }),
     response: studentStatusCountsSchema,
     permissions: ['students.read'],
     tags: ['students'],

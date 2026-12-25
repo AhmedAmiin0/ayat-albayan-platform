@@ -33,3 +33,13 @@ export type GenderRuleError = z.infer<typeof genderRuleErrorSchema>;
 
 /** 409 of every save that would make a new pair of a male teacher and a female student. */
 export const GENDER_RULE_REFUSED = 'gender_rule';
+
+/** Where the man stands: named in the student's file, or in rules and lessons still to come. */
+export const manInSchema = z.enum(['file', 'lessons']);
+export type ManIn = z.infer<typeof manInSchema>;
+
+/** The body of that 409; only a change of a student's file says where the man stands. */
+export const genderRefusalSchema = z.object({
+  code: z.literal(GENDER_RULE_REFUSED),
+  man_in: manInSchema.optional(),
+});

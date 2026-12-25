@@ -1,4 +1,5 @@
 import { GENDERS, PROGRAMS, STUDENT_STATUSES } from '@ab/catalog';
+import { pageOf } from '@ab/core';
 import { teacherCardSchema } from '@ab/schedule';
 import { z } from 'zod';
 import { familyPhoneSchema } from '../../guardians';
@@ -24,8 +25,16 @@ export const studentListItemSchema = studentRefSchema.extend({
   guardian_phone: z.string(),
   teacher_name: z.string().nullable(),
   is_test: z.boolean(),
+  /** The man who teaches this girl today, only while the rule is on (R-OPEN-02). */
+  man_name: z.string().nullable().optional(),
 });
 export type StudentListItemView = z.infer<typeof studentListItemSchema>;
+
+/** GET /students. `girls_with_man`: null while men may teach girls, absent from an older API. */
+export const studentListPageSchema = pageOf(studentListItemSchema).extend({
+  girls_with_man: z.int().min(0).nullable().optional(),
+});
+export type StudentListPageView = z.infer<typeof studentListPageSchema>;
 
 /** Every column of `students`: what POST and PATCH /students answer. */
 export const studentRowSchema = studentRefSchema.extend({

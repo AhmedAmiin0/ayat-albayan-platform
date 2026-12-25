@@ -6,7 +6,6 @@ import { settingDef } from '../../../registry';
 import { readSettings } from '../../../validation/validate';
 import { splitSettingsPatch } from '../../../validation/patch';
 import { seedEntry } from '../../../seed/seed-entries';
-import { OWNED_VALUE_GROUPS } from '../../../value-groups/value-groups';
 
 const ruleOf = (value: unknown) => readSettings([{ key: 'gender_rule', value }]).gender_rule;
 
@@ -28,7 +27,6 @@ describe('gender_rule', () => {
       saved: [],
       moved: ['gender_rule'],
     });
-    expect(OWNED_VALUE_GROUPS.gender_rule).toEqual(['gender_rule']);
   });
 
   it('stands in the schedule section and is a row of its own module page', () => {

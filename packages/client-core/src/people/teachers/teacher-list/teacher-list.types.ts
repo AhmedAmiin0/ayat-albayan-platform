@@ -1,11 +1,8 @@
 import type { Gender } from '@ab/catalog';
 import type { GirlList, TeacherCard } from '@ab/schedule';
-
-/** The line above a list of teachers; `nobody`: asked for a girl, and no woman is there. */
-export type TeacherListKind = GirlList | 'nobody' | 'ordinary';
-
-/** The word on a card: a key of the texts `genderRule`. */
-export type TeacherCardTag = 'hers' | 'woman' | 'man';
+import type { studentRoutes } from '@ab/shared';
+import type { RouteQueryOptions } from '../../../core/query';
+import type { TeacherCardTag } from './teacher-list.schemas';
 
 /** The texts `genderRule` of the signed-in person's language. */
 export type TeacherListWords = Readonly<
@@ -24,11 +21,21 @@ export interface EmptyChoice {
   none: string;
 }
 
+export interface OthersNote extends EmptyChoice {
+  /** The server's word on how her teachers are listed, said also with nobody in the list. */
+  made?: GirlList | null | undefined;
+}
+
 /** Who will be taught: `id` of a child on file; '' or null = the gender is not known yet. */
 export interface TaughtChild {
   id?: string | undefined;
   gender?: Gender | '' | null | undefined;
 }
+
+/** `staleTime` only for the plain list: a child's own goes by the page's default. */
+export type TeachersForQuery = RouteQueryOptions<(typeof studentRoutes)['teacherOptions']> & {
+  staleTime?: number;
+};
 
 /** What a page of teacher cards shows above them. */
 export interface TeacherListHead {

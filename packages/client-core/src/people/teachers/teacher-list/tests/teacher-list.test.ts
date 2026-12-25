@@ -1,6 +1,6 @@
 import type { TeacherCard } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
-import { cardTag, mayPreselect, teacherListKind } from '../teacher-list';
+import { cardTag, mayPreselect, stillListed, teacherListKind } from '../teacher-list';
 
 const woman = (over: TeacherCard = {}): TeacherCard => ({ gender: 'female', ...over });
 const man = (over: TeacherCard = {}): TeacherCard => ({ gender: 'male', ...over });
@@ -52,5 +52,25 @@ describe('mayPreselect: a man is never chosen beforehand for a girl', () => {
 
   it.each([woman(ONLY), woman(FIRST), man(), {}])('but %o', (card) => {
     expect(mayPreselect(card)).toBe(true);
+  });
+});
+
+describe('stillListed: a teacher picked before the list changed', () => {
+  const MAN = { id: 'man' };
+  const WOMAN = { id: 'woman' };
+
+  it('is nobody once the list no longer holds the teacher', () => {
+    expect([stillListed('man', [WOMAN]), stillListed('man', [])]).toEqual(['', '']);
+  });
+
+  it('stands while the list holds the teacher, or was not read', () => {
+    expect([stillListed('man', [WOMAN, MAN]), stillListed('man', undefined)]).toEqual([
+      'man',
+      'man',
+    ]);
+  });
+
+  it('nobody picked stays nobody', () => {
+    expect([stillListed('', [WOMAN]), stillListed('', undefined)]).toEqual(['', '']);
   });
 });

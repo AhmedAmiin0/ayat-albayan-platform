@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { genderRuleRoutes, genderRuleSaveSchema, genderRuleViewSchema } from '.';
+import {
+  GENDER_RULE_REFUSED,
+  genderRefusalSchema,
+  genderRuleRoutes,
+  genderRuleSaveSchema,
+  genderRuleViewSchema,
+} from '.';
 
 describe('the contract of the rule for girls', () => {
   it('is read and saved at one address by whoever may read the settings', () => {
@@ -32,6 +38,17 @@ describe('the contract of the rule for girls', () => {
     const wrong = [{ value: 9 }, { value: -1, seen: 0 }, { value: 9.5, seen: 0 }];
     const answers = wrong.map((s) => genderRuleSaveSchema.safeParse({ ...save, second: s }));
     expect(answers.map((a) => a.success)).toEqual([false, false, false]);
+  });
+
+  it('a refusal says where the man stands; one from an older API does not', () => {
+    const refusal = { code: GENDER_RULE_REFUSED, man_in: 'lessons' };
+    expect(genderRefusalSchema.parse(refusal)).toEqual(refusal);
+    expect(genderRefusalSchema.parse({ code: 'gender_rule' })).toEqual({ code: 'gender_rule' });
+    const wrong = [{ code: 'conflict' }, { ...refusal, man_in: 'class' }];
+    expect(wrong.map((body) => genderRefusalSchema.safeParse(body).success)).toEqual([
+      false,
+      false,
+    ]);
   });
 
   it('answers without a change by a person as null', () => {

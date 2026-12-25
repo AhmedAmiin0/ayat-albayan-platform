@@ -1,19 +1,14 @@
 import type { Gender } from '@ab/catalog';
 import type { TeacherCard } from '@ab/schedule';
+import { z } from 'zod';
 import { cardTag, teacherListKind } from './teacher-list';
-import type {
-  EmptyChoice,
-  TaggedName,
-  TeacherListKind,
-  TeacherListWords,
-} from './teacher-list.types';
+import { type TeacherListKind, teacherListKindSchema } from './teacher-list.schemas';
+import type { EmptyChoice, OthersNote, TaggedName, TeacherListWords } from './teacher-list.types';
 
-const NOTE_OF = {
-  women_only: 'listNote',
-  nobody: 'nobody',
-  women_first: null,
-  ordinary: null,
-} as const satisfies Record<TeacherListKind, keyof TeacherListWords | null>;
+const NOTE_OF = z
+  .record(teacherListKindSchema, z.enum(['listNote', 'nobody']).nullable())
+  .readonly()
+  .decode({ women_only: 'listNote', nobody: 'nobody', women_first: null, ordinary: null });
 
 /** The line above the cards; absent where there is nothing to explain. */
 export function teacherListNote(
@@ -22,6 +17,15 @@ export function teacherListNote(
 ): string | undefined {
   const key = NOTE_OF[kind];
   return key === null ? undefined : words[key];
+}
+
+/** Over the teachers a course can move to; an empty list cannot say itself how it was made. */
+export function otherTeachersNote(
+  others: readonly TeacherCard[],
+  { made, words, none }: OthersNote,
+): string | undefined {
+  if (others.length > 0) return teacherListNote(teacherListKind(others), words);
+  return made === 'women_only' ? words.nobody : none;
 }
 
 /** A plain select has no cards: the tag stands behind the name. */

@@ -2,6 +2,7 @@ import type { TeacherCard } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import {
   nobodyPicked,
+  otherTeachersNote,
   teacherFieldHint,
   teacherListNote,
   teacherWithTag,
@@ -71,5 +72,25 @@ describe('nobodyPicked: the first line of a select where leaving it changes noth
   it('is the page’s own word for everybody else and before the list is there', () => {
     expect(nobodyPicked([woman], { words, none: 'NONE' })).toBe('NONE');
     expect(nobodyPicked(undefined, { words, none: 'NONE' })).toBe('NONE');
+  });
+});
+
+describe('otherTeachersNote: over the teachers a course can move to', () => {
+  const said = (others: TeacherCard[], made?: 'women_only' | 'women_first' | null) =>
+    otherTeachersNote(others, { made, words, none: 'NO OTHER' });
+
+  it('says why only women stand there', () => {
+    expect(said([woman], 'women_only')).toBe('NOTE');
+    expect(said([free], 'women_first')).toBeUndefined();
+    expect(said([{}])).toBeUndefined();
+  });
+
+  it('with nobody left it says that no woman is free, but only while the rule is on', () => {
+    expect(said([], 'women_only')).toBe('NOBODY');
+    expect([said([], 'women_first'), said([], null), said([])]).toEqual([
+      'NO OTHER',
+      'NO OTHER',
+      'NO OTHER',
+    ]);
   });
 });

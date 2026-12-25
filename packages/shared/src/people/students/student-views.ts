@@ -33,6 +33,8 @@ export interface StudentListItem extends StudentRef {
   has_weekly?: boolean;
   /** A test student (docs/56); absent from an older API = real. */
   is_test?: boolean;
+  /** The man who teaches this girl today, only while the rule is on (R-OPEN-02). */
+  man_name?: string | null;
 }
 
 /** GET /students/teacher-options: the active teachers, or those who may teach one student. */

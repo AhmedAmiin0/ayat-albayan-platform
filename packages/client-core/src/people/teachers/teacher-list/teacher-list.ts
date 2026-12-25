@@ -1,6 +1,11 @@
-import type { Gender } from '@ab/catalog';
+import { type Gender, genderSchema } from '@ab/catalog';
 import type { TeacherCard } from '@ab/schedule';
-import type { TeacherCardTag, TeacherListKind } from './teacher-list.types';
+import { z } from 'zod';
+import {
+  type TeacherCardTag,
+  teacherCardTagSchema,
+  type TeacherListKind,
+} from './teacher-list.schemas';
 
 // What a list of teachers for one student says (R-OPEN). The server decides who stands in it.
 
@@ -13,10 +18,10 @@ export function teacherListKind(cards: Cards, studentGender?: Gender | null): Te
   return isEmptyForGirl ? 'nobody' : madeAs(cards);
 }
 
-const GENDER_TAG = { female: 'woman', male: 'man' } as const satisfies Record<
-  Gender,
-  TeacherCardTag
->;
+const GENDER_TAG = z
+  .record(genderSchema, teacherCardTagSchema)
+  .readonly()
+  .decode({ female: 'woman', male: 'man' });
 
 export function cardTag({ gender, girl_list, current_man }: TeacherCard): TeacherCardTag | null {
   if (current_man) return 'hers';
@@ -26,3 +31,7 @@ export function cardTag({ gender, girl_list, current_man }: TeacherCard): Teache
 /** For a girl a person chooses the man, never the app beforehand. */
 export const mayPreselect = ({ gender, girl_list }: TeacherCard): boolean =>
   !(girl_list && gender === 'male');
+
+/** The picked teacher, or nobody once another child's list has left them out. */
+export const stillListed = (id: string, options: readonly { id: string }[] | undefined): string =>
+  options?.every((option) => option.id !== id) ? '' : id;
