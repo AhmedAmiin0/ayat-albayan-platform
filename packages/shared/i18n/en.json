@@ -11651,6 +11651,7 @@
         "resume": "Resume",
         "cancel": "Cancel campaign",
         "cancelConfirm": "Cancel the campaign for good? Nothing more will be sent from it.",
+        "unschedule": "Unschedule",
         "openChat": "Open chat",
         "csv": "Download CSV",
         "tag": "Tag recipients",

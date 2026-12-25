@@ -15,23 +15,26 @@ import type { CampaignRowProps } from './CampaignRow.types';
 const FIELDS = { day: 'numeric', month: 'short' } as const;
 const A = t.crm.campaigns.actions;
 
-/** The person's moves from each state; held and done are the job's own. */
+/**
+ * The person's moves from each state in a row menu; held and done are the job's own. A cancel is
+ * final, so it is only offered on the campaign's page, behind a confirm.
+ */
 const MOVES = z
   .record(broadcastStateSchema, z.array(broadcastStateSchema).readonly())
   .readonly()
   .decode({
-    draft: ['cancelled'],
-    scheduled: ['draft', 'cancelled'],
-    running: ['paused', 'cancelled'],
-    paused: ['running', 'cancelled'],
-    held: ['running', 'cancelled'],
+    draft: [],
+    scheduled: ['draft'],
+    running: ['paused'],
+    paused: ['running'],
+    held: ['running'],
     done: [],
     cancelled: [],
   });
 
 /** Each move by the word of its button. */
 const MOVE_WORD = z.record(broadcastStateSchema, z.string()).readonly().decode({
-  draft: A.schedule,
+  draft: A.unschedule,
   scheduled: A.schedule,
   running: A.resume,
   paused: A.pause,
@@ -49,7 +52,6 @@ export function useCampaignRow({ row, onOpen }: CampaignRowProps) {
   const moveTo = (r: BroadcastRow, to: BroadcastMove['to']): RowMenuItem => ({
     id: to,
     label: MOVE_WORD[to],
-    danger: to === 'cancelled',
     onSelect: () => move.mutate({ id: r.id, body: { from: r.state, to, version: r.version } }),
   });
   const items: RowMenuItem[] = [

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { ApiError } from '@ab/client-core';
@@ -78,5 +78,15 @@ describe('the campaigns list', () => {
         params: { id: aRow(3).id },
       }),
     );
+  });
+  it('a row menu never cancels in one click and calls unscheduling by its name', async () => {
+    mockApi.answer('GET', '/crm/broadcasts', aList([aRow(1, { state: 'scheduled' })]));
+    renderCampaigns(<CampaignsPage />);
+    const name = t.common.rowActions.replace('{name}', 'حملة 1');
+    fireEvent.click(await screen.findByRole('button', { name }));
+    const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent);
+    expect(items).toContain(C.actions.unschedule);
+    expect(items).not.toContain(C.actions.cancel);
+    expect(items).not.toContain(C.actions.schedule);
   });
 });

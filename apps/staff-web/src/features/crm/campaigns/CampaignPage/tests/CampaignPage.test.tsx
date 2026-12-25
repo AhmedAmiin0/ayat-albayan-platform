@@ -1,5 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { ApiError } from '@ab/client-core';
 import { aBroadcast } from '@ab/shared/testing';
 import { mockCall } from '@ab/testing/mock-call';
@@ -34,7 +35,7 @@ async function toReview() {
   mockApi.answer('GET', '/crm/broadcasts/templates', { items: [] });
   mockApi.answer('GET', '/crm/tags', { items: [] });
   mockApi.answer('GET', '/crm/contact-views', { items: [] });
-  mockApi.answer('PATCH', ONE, draft);
+  mockApi.answer('PATCH', ONE, { ...draft, version: 2 });
   mockApi.answer('GET', `${ONE}/preview`, preview);
   renderCampaigns(<CampaignPage id={draft.id} />);
   fireEvent.click(await screen.findByRole('button', { name: C.actions.next }));
@@ -53,6 +54,12 @@ describe('a campaign draft: the three steps', () => {
       'checked',
       false,
     );
+  });
+
+  it('the next save carries the version the last save answered, not the stale one', async () => {
+    await toReview();
+    const saves = mockApi.writes().filter((w) => w.method === 'PATCH');
+    expect(saves.map((w) => z.object({ version: z.int() }).parse(w.body).version)).toEqual([1, 2]);
   });
 
   it('the review says who it reaches and why some are left out, and the message as sent', async () => {
@@ -118,6 +125,16 @@ describe('a started campaign: its report', () => {
     renderCampaigns(<CampaignPage id={draft.id} />, { keys: ['broadcast.send'] });
     expect(await screen.findByText(C.review.countsOnly)).toBeTruthy();
     expect(mockApi.reads().some((r) => r.path.includes('/people'))).toBe(false);
+  });
+
+  it('cancel asks first; nothing moves until the person confirms', async () => {
+    mockApi.answer('GET', ONE, aBroadcast().running().build());
+    renderCampaigns(<CampaignPage id={draft.id} />, { keys: ['broadcast.send'] });
+    fireEvent.click(await screen.findByRole('button', { name: C.actions.cancel }));
+    const ask = screen.getByRole('group', { name: C.actions.cancelConfirm });
+    expect(mockApi.writes()).toEqual([]);
+    fireEvent.click(within(ask).getByRole('button', { name: C.actions.cancel }));
+    await vi.waitFor(() => expect(mockApi.writes()[0]?.body).toMatchObject({ to: 'cancelled' }));
   });
 
   it('with the switch off: not found, nothing asked', () => {

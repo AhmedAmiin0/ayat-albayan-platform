@@ -2,18 +2,25 @@ import { broadcastErrorText, crmBroadcastQuery, invalidateKeys } from '@ab/clien
 import type { BroadcastState } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
+import { z } from 'zod';
 import { t } from '@ab/mobile-kit';
 import { backWithin } from '@/core/nav/back-within';
 import { campaignCalls, campaignWrites } from '@/inbox/leads/campaigns/campaigns-api';
 import { useCampaignsAccess } from '@/inbox/leads/campaigns/use-campaigns-access';
 import { reportView } from './campaign-report';
 
+/** A route id that is not a uuid reads nothing. */
+const idSchema = z.uuid().catch('');
+
 /** A campaign's report and the person's moves (pause, resume, cancel); offline writes fail. */
 export function useCampaignScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const id = idSchema.parse(useLocalSearchParams().id);
   const access = useCampaignsAccess();
   const client = useQueryClient();
-  const detail = useQuery({ ...crmBroadcastQuery(campaignCalls, id), enabled: access.read });
+  const detail = useQuery({
+    ...crmBroadcastQuery(campaignCalls, id),
+    enabled: access.read && id !== '',
+  });
   const move = useMutation({
     mutationFn: campaignWrites.move.mutationFn,
     onSettled: (_o, _e, ask) => invalidateKeys(client, campaignWrites.move.staleKeys(ask)),

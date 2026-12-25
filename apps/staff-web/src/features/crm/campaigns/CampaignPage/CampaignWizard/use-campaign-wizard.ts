@@ -19,12 +19,20 @@ const draftOf = ({ campaign: c }: CampaignWizardProps): CampaignDraft => ({
 export function useCampaignWizard(props: CampaignWizardProps) {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(() => draftOf(props));
+  const [saved, setSaved] = useState(0);
   const save = useCampaignWrite(campaignWrites.patch);
   const { campaign } = props;
+  // The refetch after a save can come later than the next press; the save's answer is newer.
+  const version = Math.max(saved, campaign.version);
   const next = () =>
     save.mutate(
-      { id: campaign.id, body: { version: campaign.version, ...draft } },
-      { onSuccess: () => setStep((s) => Math.min(s + 1, STEPS.length - 1)) },
+      { id: campaign.id, body: { version, ...draft } },
+      {
+        onSuccess: (answer) => {
+          setSaved(answer.version);
+          setStep((s) => Math.min(s + 1, STEPS.length - 1));
+        },
+      },
     );
   return {
     step: STEPS[step] ?? 'audience',
