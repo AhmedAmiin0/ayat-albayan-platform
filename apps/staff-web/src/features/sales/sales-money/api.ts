@@ -2,6 +2,7 @@ import { salesPaymentRoutes } from '@ab/shared';
 import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
+import { staleAfterWrite } from '@/lib/query';
 import { signedUpload } from '@/lib/storage/upload-slot';
 import {
   pathKey,
@@ -117,7 +118,7 @@ export async function uploadSalesReceipt(input: {
 export async function refreshAfterSalesWrite(queryClient: QueryClient): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: pathKey('/threads') }),
-    queryClient.invalidateQueries({ queryKey: SALES_MONEY_KEY }),
+    staleAfterWrite(queryClient, SALES_MONEY_KEY),
     queryClient.invalidateQueries({ queryKey: myMoneyKeys.all }),
     queryClient.invalidateQueries({ queryKey: salesSubscriptionKeys.all }),
   ]);

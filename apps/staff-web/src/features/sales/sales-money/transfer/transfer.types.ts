@@ -1,4 +1,4 @@
-import type { SentSave } from '@ab/client-core';
+import type { FollowedSave } from '@ab/client-core';
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import type { ReceiptChoice } from './receipt';
 
@@ -18,4 +18,4 @@ export interface TransferInput {
   attachments: ReceiptChoice[];
 }
 
-export type SentTransfer = SentSave<TransferInput, SalesPaymentView>;
+export type SentTransfer = FollowedSave<TransferInput, SalesPaymentView>;

@@ -24,12 +24,14 @@ export function PayDialog(props: PayDialogProps) {
       >
         <pay.form.FormFrame id={pay.formId} messages={pay.messages}>
           <p className="text-sm text-ink-2">{pay.summary}</p>
-          <PayFields
-            form={pay.form}
-            messages={pay.messages}
-            today={pay.today}
-            dayHint={pay.dayHint}
-          />
+          <fieldset className="min-w-0" disabled={pay.busy}>
+            <PayFields
+              form={pay.form}
+              messages={pay.messages}
+              today={pay.today}
+              dayHint={pay.dayHint}
+            />
+          </fieldset>
           {pay.earlier && <FormAlert>{pay.earlier}</FormAlert>}
           {pay.refusal && <FormAlert>{pay.refusal}</FormAlert>}
         </pay.form.FormFrame>

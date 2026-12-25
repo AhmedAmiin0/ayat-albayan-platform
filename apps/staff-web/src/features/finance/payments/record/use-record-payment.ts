@@ -1,10 +1,11 @@
 import type { PaymentKind } from '@ab/catalog';
-import { forgetMoneySaves, useMoneySave } from '@ab/client-core';
+import { forgetMoneySaves, type MoneySaveOptions, useMoneySave } from '@ab/client-core';
 import { paymentCreateSchema, type PaymentView } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { paidAtFor, recordPayment, uploadReceipt } from '@/features/finance/payments/api';
 import { useUploadOnce } from '@/features/finance/payments/attachments/attachments';
+import { staleAfterWrite } from '@/lib/query';
 import type { PaymentInput, PaymentTarget } from './RecordPaymentDialog.types';
 
 type Upload = (file: File) => Promise<string>;
@@ -27,7 +28,7 @@ async function storedFiles({ form, file, attachments }: PaymentInput, upload: Up
  */
 export function useRecordPayment(
   { sub, kind }: PaymentTarget,
-  onAnswer: (booked: PaymentView, sent: PaymentInput) => void,
+  onAnswer: MoneySaveOptions<PaymentInput, PaymentView>['onAnswer'],
 ) {
   const queryClient = useQueryClient();
   const uploadOnce = useUploadOnce(uploadReceipt);
@@ -54,7 +55,7 @@ export function useRecordPayment(
         forgetMoneySaves(queryClient, targetOf(TAKES_BACK[kind], input.sub));
         void refreshMoneyWrite(queryClient);
       },
-      onError: () => void queryClient.invalidateQueries({ queryKey: MONEY_KEY }),
+      onError: () => void staleAfterWrite(queryClient, MONEY_KEY),
     },
     onAnswer,
   });

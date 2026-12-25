@@ -1,4 +1,4 @@
-import { bookedOtherwise, type SentSave } from '@ab/client-core';
+import { bookedOtherwise, type FollowedSave } from '@ab/client-core';
 import { netPaid, parseAmount, type PaymentView } from '@ab/money';
 import type { StudentLabel } from '@ab/shared';
 import { useId, useState, type SubmitEvent } from 'react';
@@ -27,9 +27,14 @@ const withPayment = (sub: SubscriptionView, booked: PaymentView): SubscriptionVi
   paid: netPaid([{ kind: 'payment', amount: sub.paid }, booked]),
 });
 
-/** What an earlier try booked, when the save asked for another amount. */
-const earlierOf = (last: SentSave<PaymentInput, PaymentView> | undefined): PaymentView | null =>
-  last?.answer && bookedOtherwise(last.input, last.answer) ? last.answer : null;
+type Sent = Pick<FollowedSave<PaymentInput, PaymentView>, 'asked' | 'input'>;
+
+const isEarlier = ({ asked, input }: Sent, booked: PaymentView): boolean =>
+  !asked || bookedOtherwise(input, booked);
+
+/** What an earlier try booked, when that is not what the form asks. */
+const earlierOf = (last: FollowedSave<PaymentInput, PaymentView> | undefined) =>
+  last?.answer && isEarlier(last, last.answer) ? last.answer : null;
 
 export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
   const { subscription, invoiceId, kind = 'payment', onClose, onSaved } = props;
@@ -38,8 +43,8 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
   const [picked, setPicked] = useState<SubscriptionView | null>(subscription ?? null);
   const [problems, setProblems] = useState(NO_PROBLEMS);
   const { values, ...entry } = usePaymentEntry(subscription, kind);
-  const save = useRecordPayment({ sub: picked, kind }, (booked, sent) => {
-    if (bookedOtherwise(sent, booked)) setPicked(withPayment(sent.sub, booked));
+  const save = useRecordPayment({ sub: picked, kind }, (booked, input, sent) => {
+    if (isEarlier(sent, booked)) setPicked(withPayment(input.sub, booked));
     else onSaved();
   });
   return {

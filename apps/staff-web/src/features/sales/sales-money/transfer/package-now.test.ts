@@ -9,6 +9,7 @@ const OTHER = { ...OPEN_SUB, id: 'other' };
 /** A transfer of `amount` that went out while nothing was paid, answered with `booked`. */
 const sent = (amount: number, booked?: number): SentTransfer => ({
   id: 1,
+  asked: true,
   status: booked === undefined ? 'error' : 'success',
   error: null,
   answer: booked === undefined ? undefined : { ...paymentView(), amount: booked },

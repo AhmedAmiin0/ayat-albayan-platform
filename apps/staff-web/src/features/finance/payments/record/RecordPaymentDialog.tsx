@@ -31,67 +31,71 @@ export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
       }
     >
       <form id={pay.formId} className="grid gap-5" onSubmit={pay.submit} noValidate>
-        {!props.subscription && (
-          <SubscriptionPicker
-            student={pay.student}
-            onStudent={pay.setStudent}
-            picked={picked}
-            onPick={pay.pick}
-            locked={pay.saving}
+        <fieldset className="grid min-w-0 gap-5" disabled={pay.saving}>
+          {!props.subscription && (
+            <SubscriptionPicker
+              student={pay.student}
+              onStudent={pay.setStudent}
+              picked={picked}
+              onPick={pay.pick}
+              locked={pay.saving}
+            />
+          )}
+          {picked && (
+            <p className="text-sm text-ink-2">
+              {packageName(picked)} · {paidOfText(picked)}
+            </p>
+          )}
+          <PaymentFields
+            form={pay.form}
+            set={pay.setFields}
+            currency={currency}
+            today={paidAtDay()}
+            amountError={pay.problems.amount}
           />
-        )}
-        {picked && (
-          <p className="text-sm text-ink-2">
-            {packageName(picked)} · {paidOfText(picked)}
-          </p>
-        )}
-        <PaymentFields
-          form={pay.form}
-          set={pay.setFields}
-          currency={currency}
-          today={paidAtDay()}
-          amountError={pay.problems.amount}
-        />
-        <ShortfallNote
-          amount={pay.form.amount}
-          due={pay.due}
-          currencyLabel={currencySymbol(currency)}
-        />
-        {picked && (
-          <Field
-            label={t.payments.currency}
-            hint={
-              converted ? t.finance.convertedHint.replace('{currency}', picked.currency) : undefined
-            }
-          >
-            {(p) => (
-              <Select
-                {...p}
-                className="max-w-[180px]"
-                value={currency}
-                onChange={(e) => pay.setCurrency(e.target.value)}
-              >
-                {[...new Set([picked.currency, ...CURRENCY_ISOS])].map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        )}
-        {props.invoiceId ? (
-          <p className="text-sm text-ink-2">{t.finance.invoiceAsReceipt}</p>
-        ) : (
-          <ReceiptField file={pay.file} onChange={pay.setFile} error={pay.problems.receipt} />
-        )}
-        {pay.form.method === 'bank' && (
-          <AttachmentsField
-            files={pay.attachments}
-            onChange={pay.setAttachments}
-            maxBytes={pay.maxBytes}
+          <ShortfallNote
+            amount={pay.form.amount}
+            due={pay.due}
+            currencyLabel={currencySymbol(currency)}
           />
-        )}
+          {picked && (
+            <Field
+              label={t.payments.currency}
+              hint={
+                converted
+                  ? t.finance.convertedHint.replace('{currency}', picked.currency)
+                  : undefined
+              }
+            >
+              {(p) => (
+                <Select
+                  {...p}
+                  className="max-w-[180px]"
+                  value={currency}
+                  onChange={(e) => pay.setCurrency(e.target.value)}
+                >
+                  {[...new Set([picked.currency, ...CURRENCY_ISOS])].map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          )}
+          {props.invoiceId ? (
+            <p className="text-sm text-ink-2">{t.finance.invoiceAsReceipt}</p>
+          ) : (
+            <ReceiptField file={pay.file} onChange={pay.setFile} error={pay.problems.receipt} />
+          )}
+          {pay.form.method === 'bank' && (
+            <AttachmentsField
+              files={pay.attachments}
+              onChange={pay.setAttachments}
+              maxBytes={pay.maxBytes}
+            />
+          )}
+        </fieldset>
         {pay.earlier && <FormAlert>{earlierText(pay.earlier)}</FormAlert>}
         {pay.error && <FormAlert>{saveErrorText(pay.error)}</FormAlert>}
       </form>

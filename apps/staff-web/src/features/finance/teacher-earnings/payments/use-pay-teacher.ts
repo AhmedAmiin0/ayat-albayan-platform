@@ -1,4 +1,4 @@
-import { uploadOnce, useMoneySave } from '@ab/client-core';
+import { type MoneySaveOptions, uploadOnce, useMoneySave } from '@ab/client-core';
 import type { TeacherPaymentCreate, TeacherPaymentResult } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -7,6 +7,7 @@ import {
   payTeacher,
   uploadTeacherReceipt,
 } from '@/features/finance/teacher-earnings/api';
+import { staleAfterWrite } from '@/lib/query';
 
 /** The ticked session ids go unparsed, as the API checks them against the teacher's sessions. */
 export interface PayInput {
@@ -37,14 +38,12 @@ function useReceiptOnce(teacherId: string) {
 /** Records what the teacher is paid, once per filled form (rule 8). */
 export function usePayTeacher(
   { teacherId, paid }: PayTarget,
-  onAnswer: (result: TeacherPaymentResult, sent: PayInput) => void,
+  told: Pick<MoneySaveOptions<PayInput, TeacherPaymentResult>, 'fits' | 'onAnswer'>,
 ) {
   const queryClient = useQueryClient();
   const receiptPath = useReceiptOnce(teacherId);
-  const readAgain = () => {
-    const queryKey = earningsKey({ kind: 'admin', teacherId });
-    void queryClient.invalidateQueries({ queryKey });
-  };
+  const readAgain = () =>
+    void staleAfterWrite(queryClient, earningsKey({ kind: 'admin', teacherId }));
   return useMoneySave<PayInput, TeacherPaymentResult>({
     target: payTarget(teacherId),
     standing: paid,
@@ -57,6 +56,6 @@ export function usePayTeacher(
         receiptPath: await receiptPath(file, clientRequestId),
       }),
     effects: { onSuccess: readAgain, onError: readAgain },
-    onAnswer,
+    ...told,
   });
 }

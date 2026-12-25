@@ -35,12 +35,11 @@ export function offeredWith(packages: readonly Package[], sub: Package | undefin
   return all.map((pkg) => (pkg.id === sub.id ? sub : pkg));
 }
 
-/** The server booked another amount than this one: an earlier try's, under the same id. */
-export const isOtherAmount = (
-  { amount, sub }: Pick<TransferInput, 'amount' | 'sub'>,
-  booked: SalesPaymentView,
-): boolean => bookedOtherwise({ amount, currency: sub.currency }, booked);
+const isOtherAmount = ({ amount, sub }: TransferInput, booked: SalesPaymentView): boolean =>
+  bookedOtherwise({ amount, currency: sub.currency }, booked);
 
-/** What the earlier try booked, once the form's last transfer was answered with it. */
-export const bookedEarlier = (last: SentTransfer | undefined): SalesPaymentView | null =>
-  last?.answer && isOtherAmount(last.input, last.answer) ? last.answer : null;
+/** What an earlier try booked, once the form's last transfer was answered with that. */
+export function bookedEarlier(last: SentTransfer | undefined): SalesPaymentView | null {
+  if (!last?.answer) return null;
+  return !last.asked || isOtherAmount(last.input, last.answer) ? last.answer : null;
+}
