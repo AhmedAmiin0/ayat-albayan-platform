@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { type, useTheme, AppText } from '@ab/mobile-kit';
+import { space, type, useTheme, AppText } from '@ab/mobile-kit';
 import type { PaymentItemProps } from './PaymentItem.types';
 import { usePaymentItem } from './use-payment-item';
 
@@ -8,7 +8,7 @@ export function PaymentItem(props: PaymentItemProps) {
   const { color } = useTheme();
   const { amount, heard, voided, detail } = usePaymentItem(props);
   return (
-    <View style={{ gap: 2, paddingHorizontal: 16, paddingVertical: 12 }}>
+    <View style={{ gap: 2, paddingHorizontal: space[4], paddingVertical: space[3] }}>
       <AppText
         accessibilityLabel={heard}
         style={{

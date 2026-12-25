@@ -27,7 +27,7 @@ test('docs/07 «الأزرار»: the receipt picker is one ButtonRow: camera, p
 });
 
 test('a PDF among the bank attachments is a named tile, never a picture', async () => {
-  const text = { attachmentN: 'مرفق {n}', attachmentRemove: 'x' };
+  const text = { attachmentN: 'مرفق {n}' };
   const item: Attachment = { kind: 'file', receipt: slip };
   await render(<AttachmentRow item={item} n={1} text={text} onRemove={jest.fn()} />);
   const tile = m.pdfPicked.replace('{name}', 'slip.pdf');
@@ -35,12 +35,9 @@ test('a PDF among the bank attachments is a named tile, never a picture', async 
   expect(screen.queryByTestId('receipt-picture')).toBeNull();
 });
 
-test('«احذف المرفق» is a danger button in its own cell (never a shrink-wrapped ghost)', async () => {
+test('«حذف» is a danger button in its own cell (never a shrink-wrapped ghost)', async () => {
   const item: Attachment = { kind: 'chat', messageId: 'w1', path: 'a/b.jpg' };
-  const text = {
-    attachmentN: t.payments.attachmentN,
-    attachmentRemove: t.payments.attachmentRemove,
-  };
+  const text = { attachmentN: t.payments.attachmentN };
   await render(<AttachmentRow item={item} n={1} text={text} onRemove={jest.fn()} />);
   const cell = screen.getByTestId('attachment-remove');
   expect(StyleSheet.flatten(cell.props.style)).toMatchObject({ flex: 1 });

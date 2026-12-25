@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { type, useTheme, AppText, Button, ContentText, NuqtaGlyph } from '@ab/mobile-kit';
+import { type, useTheme, AppText, Button, ContentText, NuqtaGlyph, space, t } from '@ab/mobile-kit';
 import type { Receipt } from '@/core/lib/receipts/receipt';
 import { ReceiptThumb } from '@/core/ui/form/ReceiptThumb';
 import type { Attachment } from './attachments';
@@ -8,7 +8,7 @@ interface AttachmentRowProps {
   item: Attachment;
   /** 1-based. */
   n: number;
-  text: { attachmentN: string; attachmentRemove: string };
+  text: { attachmentN: string };
   onRemove: () => void;
 }
 
@@ -21,7 +21,7 @@ export function AttachmentRow({ item, n, text, onRemove }: AttachmentRowProps) {
   // The lines beside the tile already say what it is, except a PDF that came without a name.
   const silent = item.kind === 'file' && !isNamelessPdf(item.receipt);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
       {item.kind === 'file' ? (
         <View
           accessibilityElementsHidden={silent}
@@ -32,7 +32,7 @@ export function AttachmentRow({ item, n, text, onRemove }: AttachmentRowProps) {
       ) : (
         <NuqtaGlyph shape="fill" color={color.ok} size={12} />
       )}
-      <View style={{ flex: 1 }}>
+      <View testID="attachment-name" style={{ flex: 1.5 }}>
         <AppText style={{ fontFamily: type.ui[600], fontSize: type.size.sm, color: color.ink }}>
           {name}
         </AppText>
@@ -48,7 +48,12 @@ export function AttachmentRow({ item, n, text, onRemove }: AttachmentRowProps) {
         ) : null}
       </View>
       <View testID="attachment-remove" style={{ flex: 1 }}>
-        <Button variant="danger" label={text.attachmentRemove} accessibilityLabel={`${text.attachmentRemove} · ${name}`} onPress={onRemove} />
+        <Button
+          variant="danger"
+          label={t.common.delete}
+          accessibilityLabel={`${t.common.delete} · ${name}`}
+          onPress={onRemove}
+        />
       </View>
     </View>
   );
