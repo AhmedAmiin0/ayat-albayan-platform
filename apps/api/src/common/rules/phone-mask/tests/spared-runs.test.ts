@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { maskPhones } from '@/common/rules/phone-mask';
 
 const stays = (texts: readonly string[]): void => {
-  for (const text of texts) expect(maskPhones(`قبل ${text} بعد`)).toBe(`قبل ${text} بعد`);
+  const inWords = texts.map((text) => `قبل ${text} بعد`);
+  expect(inWords.map((text) => maskPhones(text))).toEqual(inWords);
 };
-const hidden = (texts: readonly string[]): void => {
-  for (const text of texts) expect(maskPhones(text)).toBe('•••');
-};
+const hidden = (texts: readonly string[]): void =>
+  expect(texts.map((text) => maskPhones(text))).toEqual(texts.map(() => '•••'));
 
 describe('what a teacher still reads: days, times, prices and verses', () => {
   it('spares a day followed by a time, before or after it', () => {
@@ -31,13 +31,27 @@ describe('what a teacher still reads: days, times, prices and verses', () => {
     stays(['2026-12-16 - 2026-12-20', '16/12/2026-20/12/2026', '2026-12-16-2026-12-20']);
     stays(['2026-12-16 – 2026-12-20', '1/6/1448 - 15/6/1448']);
     hidden(['2026-12-16 2026-12-20', '2026-12-16 - 2026-13-40', '2026-13-40 - 2026-12-16']);
-    hidden(['2026-12-16 - 2026-12-20 - 2026-12-24', '+2026-12-16 - 2026-12-20']);
+    hidden(['+2026-12-16 - 2026-12-20']);
   });
 
   it('spares price lists, verse ranges, two decimals', () => {
     stays(['100 200 300', '250/300/350', '1000-1500', '1200 - 1500 - 1800', '1000–1500']);
     stays(['255-286', '2:255-286', '2:255-2:257', '3:190 - 3:200']);
     stays(['12500.00', '123456.50', '٩٩٩٩٩.٩٩']);
+  });
+
+  it('spares lists of marks, verses and numbers counted one by one', () => {
+    stays(['الدرجات 95/100 - 90/100', '20/20 19/20 18/20', '100/100 95/100', '(2/255) (3/18)']);
+    stays(['الجزء 1 2 3 4 5 6 7', 'صفحة 1-2-3-4-5-6-7', '12 13 14 15', 'صفحات 101 102 103']);
+    hidden(['010/123 - 456/789', '955/1000 - 95/100', '1 2 3 4 5 6 8', '7 6 5 4 3 2 1']);
+    hidden(['01 02 03 04', '1234567', '1234 1235']);
+  });
+
+  it('ends a run at the next line of a list and at a count in brackets', () => {
+    stays(['الصفحات 582-604\n2- المراجعة', '582-604\n2ـ المراجعة', '582-604\n2. المراجعة']);
+    stays(['سورة 78 - 114\n5 م', 'صفحة 102-120 (30 دقيقة)', '582-604\n10 آيات']);
+    expect(maskPhones('0100\n123\n4567')).toBe('•••');
+    expect(maskPhones('0100 123\n4567')).toBe('•••');
   });
 
   it('hides a list that is not all round prices, and an amount past six digits', () => {
@@ -56,11 +70,24 @@ describe('known gaps of the rule', () => {
     stays(['050,123,4567', '050*123*4567', '050:123:4567', '050·123·4567']);
   });
 
+  it('the commas of Arabic are not caught either: they cut sums and lists', () => {
+    stays([
+      '0100\u066C123\u066C4567',
+      '0100، 123، 4567',
+      '1\u066C500 2\u066C000',
+      '1\u066C500\u066C000',
+    ]);
+  });
+
   it('a text cut inside a number keeps up to six digits of it', () => {
     stays(['050123', '+20 100 1']);
   });
 
-  it('page lists, two years and a verse range after a slash are hidden though harmless', () => {
-    hidden(['12 13 14 15', '2025-2026', '2/255-286']);
+  it('some harmless lists are hidden: pages, two years, a verse range after a slash', () => {
+    hidden(['12 15 18 21', '2025-2026', '2/255-286', '582-604 610']);
+  });
+
+  it('prices that are not all round and sums of a million are hidden though harmless', () => {
+    hidden(['200 175 150', '1500000', '1.500.000']);
   });
 });

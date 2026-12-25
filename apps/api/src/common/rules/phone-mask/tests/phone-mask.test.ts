@@ -62,6 +62,22 @@ describe('a teacher never reads a phone number (docs/72 Part 7 item 6)', () => {
     expect(maskPhones('\u202A+20 100 123 4567\u202C')).toBe('\u202A•••\u202C');
   });
 
+  it.each([
+    ...['0100|123|4567', '0100~123~4567', "0100'123'4567", '0100’123’4567', '0100=123=4567'],
+    ...['0100\uFF0D123\uFF0D4567', '0100\uFE63123\uFE634567', '0100\u2043123\u20434567'],
+    ...['0100\u0640123\u06404567', '0100\uFE0F123\uFE0F4567', '0100\u2800123\u28004567'],
+    ...['0100•123•4567', '0100\\123\\4567', '0100  -  123  -  4567', '0100   -   123 4567'],
+    ...['0100\u180E123\u034F4567', '0️⃣1️⃣0️⃣0️⃣1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣'],
+  ])('masks %j, however it is cut', (number) => {
+    expect(maskPhones(`رقمي ${number} الآن`)).toBe('رقمي ••• الآن');
+  });
+
+  it('a mask joins no numbers: masking twice changes nothing', () => {
+    for (const text of ['1234•01001234567•5678 ', '12345(•••)67890', '1234 ••• 5678', '123•••4567'])
+      expect(maskPhones(maskPhones(text))).toBe(maskPhones(text));
+    expect(maskPhones('12345(•••)67890')).toBe('12345(•••)67890');
+  });
+
   it('a run ends after more than three separators in a row', () => {
     expect(maskPhones('123   4567')).toBe('•••');
     expect(maskPhones('123    4567')).toBe('123    4567');
@@ -69,12 +85,21 @@ describe('a teacher never reads a phone number (docs/72 Part 7 item 6)', () => {
 
   it('a number beside a spared day or time is masked', () => {
     expect(maskPhones('10:30 0100 123 4567')).toBe('10:30 •••');
+    expect(maskPhones('01001234567 10:30')).toBe('••• 10:30');
     expect(maskPhones('2026-12-16 10:30 0100 123 4567')).toBe('2026-12-16 10:30 •••');
     expect(maskPhones('2026-12-16، 0100 123 4567')).toBe('2026-12-16، •••');
     expect(maskPhones('2026-12-16 0100 123 4567')).toBe('•••');
     expect(maskPhones('0100 123 4567 2026-12-16')).toBe('•••');
     expect(maskPhones('12:34567890')).toBe('12:•••');
     expect(maskPhones('91-23-4567 10:30')).toBe('••• 10:30');
+  });
+
+  it('takes the closing bracket of a hidden one with it, and leaves any other', () => {
+    expect(maskPhones('رقمي (0100 123 4567) الآن')).toBe('رقمي ••• الآن');
+    expect(maskPhones('الجزء 30 (78-114)')).toBe('الجزء •••');
+    expect(maskPhones('(رقمي 0100 123 4567)')).toBe('(رقمي •••)');
+    expect(maskPhones('(رقمي (010) 1234567)')).toBe('(رقمي •••)');
+    expect(maskPhones('0100 123 4567 (10 دقائق)')).toBe('••• (10 دقائق)');
   });
 
   it('tells whether a text holds a phone-like run', () => {

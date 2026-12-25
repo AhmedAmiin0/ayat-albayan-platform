@@ -27,18 +27,24 @@ const inScript = (text: string, zero: number): string =>
 const SEPARATORS = [
   ...[' ', '\u00A0', '\t', '\n', '.', '_', '-', '/', '(', ')', '+'],
   ...['\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015', '\u2212'],
+  ...['|', '~', '=', "'", '\u2019', '\\', '\u2043', '\uFE63', '\uFF0D', '\u0640', '\u2800'],
 ];
 const INVISIBLE = [
   ...['', '', '\u00AD', '\u061C', '\u200B', '\u200E', '\u200F', '\u202A', '\u202C', '\u202E'],
   ...['\u2060', '\u2066', '\u2069', '\uFEFF', '\u200F\u200F\u200F\u200F'],
+  ...['\u034F', '\u180E', '\uFE0F'],
 ];
 
 const mark = (rand: Rand): string => pick(rand, INVISIBLE);
-/** What stands between two digits: often nothing, else up to three separators among marks. */
+const separators = (rand: Rand): string =>
+  many(between(rand, 0, 3), () => pick(rand, SEPARATORS) + mark(rand));
+const spacedSign = (rand: Rand): string =>
+  [' ', pick(rand, ['-', '.', '\u2013', '|']), ' ']
+    .map((sign) => many(sign === ' ' ? between(rand, 1, 3) : 1, () => sign + mark(rand)))
+    .join('');
+/** Between two digits: often nothing, else up to three separators, or a sign among blanks. */
 const gap = (rand: Rand): string =>
-  rand() < 0.6
-    ? ''
-    : mark(rand) + many(between(rand, 0, 3), () => pick(rand, SEPARATORS) + mark(rand));
+  rand() < 0.6 ? '' : mark(rand) + (rand() < 0.1 ? spacedSign : separators)(rand);
 
 const PREFIXES = ['', '+', '00', '0', '(0', '(+', '20', '+20', '966', '+966', '1'];
 const WORDS = ['', 'رقمي', 'رقمي: ', 'call', 'اتصل على ', 'phone=', '\u200F', '• ', '*', 'ـ'];
@@ -74,8 +80,16 @@ const time = (rand: Rand): string =>
 const price = (rand: Rand): string => String(between(rand, 1, 999) * 10);
 const verse = (rand: Rand): number => between(rand, 1, 286);
 
+const outOf100 = (rand: Rand): string => `${between(rand, 1, 100)}/100`;
+const lined = (rand: Rand, count: number): string =>
+  Array.from({ length: count }, (_, i) => `${i + 1}- ${day(rand)}`).join('\n');
+
 const HARMLESS: readonly ((rand: Rand) => string)[] = [
   day,
+  (rand) => `${day(rand)}${pick(rand, [' ', '\n', ' (', ' - '])}${between(rand, 1, 12)} م`,
+  (rand) => `${day(rand)}\n${between(rand, 1, 114)}- سورة`,
+  (rand) => lined(rand, between(rand, 1, 4)),
+  (rand) => `${outOf100(rand)} - ${outOf100(rand)}`,
   (rand) => `${day(rand)} ${time(rand)}`,
   (rand) => `${time(rand)} ${day(rand)}`,
   (rand) => `${day(rand)}${pick(rand, ['-', ' - ', ' – '])}${day(rand)}`,
