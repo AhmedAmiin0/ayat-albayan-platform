@@ -22,13 +22,13 @@ export class LinkExpiryJob implements OnApplicationBootstrap, BeforeApplicationS
   private readonly log = new Logger(LinkExpiryJob.name);
   private readonly tickers = [
     new Ticker({
-      name: 'ShortLinkExpire',
+      name: `${LinkExpiryJob.name}:expire`,
       firstMs: 9 * MINUTE,
       everyMs: 15 * MINUTE,
       run: () => this.expireOnce(),
     }),
     new Ticker({
-      name: 'ShortLinkPurge',
+      name: `${LinkExpiryJob.name}:purge`,
       firstMs: 21 * MINUTE,
       everyMs: 1_440 * MINUTE,
       run: () => this.purgeOnce(),
