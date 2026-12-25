@@ -33,6 +33,11 @@ describe('value words', () => {
     expect(valueText('follow_up_hours', [24, 72])).toBe(`24${t.common.listSeparator}72 ${v.units.hours.unit}`);
   });
 
+  it('names Agora among the classroom servers, and counts its limit in hours', () => {
+    expect(valueText('classroom_server', 'agora')).toBe(t.settings.classroomServerAgora);
+    expect(unitWord('classroom_agora_hours')).toBe(v.units.hours.unit);
+  });
+
   it('gives the bounds and the default notes', () => {
     expect(boundsText('booking_horizon_weeks')).toBe(v.bounds.replace('{min}', '1').replace('{max}', '12'));
     expect(boundsText('default_meeting_title')).toBe(v.lengthBounds.replace('{min}', '1').replace('{max}', '60'));

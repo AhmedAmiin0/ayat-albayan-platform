@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   mayLeaveCloud,
+  unheardSendsLocal,
   wantedServer,
 } from '@/modules/teaching/classroom/livekit/servers/room-server.rule';
 
@@ -28,11 +29,29 @@ describe('wantedServer', () => {
     expect(auto(0, { unheard: true })).toBe('local');
   });
 
+  it('agora: a room it may not open goes where auto would put it (docs/81 §1)', () => {
+    const agora = (used: number, unheard = false) =>
+      wantedServer({ mode: 'agora', limitHours: 82, state: state(used, unheard) });
+    expect(agora(0)).toBe('cloud');
+    expect(agora(82 * 60)).toBe('local');
+    expect(agora(0, true)).toBe('local');
+  });
+
   it('a picked server wins over the hours', () => {
     const limitHours = 82;
     const over = state(90 * 60, true);
     expect(wantedServer({ mode: 'cloud', limitHours, state: over })).toBe('cloud');
     expect(wantedServer({ mode: 'local', limitHours, state: state(0) })).toBe('local');
+  });
+});
+
+describe('unheardSendsLocal', () => {
+  it('is true only where the hours choose the server', () => {
+    const modes = ['auto', 'agora', 'cloud', 'local'] as const;
+    const at = (unheard: boolean) =>
+      modes.map((mode) => unheardSendsLocal({ mode, limitHours: 82, state: state(0, unheard) }));
+    expect(at(true)).toEqual([true, true, false, false]);
+    expect(at(false)).toEqual([false, false, false, false]);
   });
 });
 

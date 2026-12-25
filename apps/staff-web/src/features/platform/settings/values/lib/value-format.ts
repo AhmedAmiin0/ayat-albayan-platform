@@ -12,6 +12,7 @@ const ENUM_WORDS: Record<string, string> = {
   auto: t.settings.classroomServerAuto,
   cloud: t.settings.classroomServerCloud,
   local: t.settings.classroomServerLocal,
+  agora: t.settings.classroomServerAgora,
 };
 
 export const onOff = (on: boolean): string => (on ? v.on : v.off);

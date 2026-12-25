@@ -13,8 +13,12 @@ const SETTLE_MS = 2 * 60_000;
 const withinLimit = ({ limitHours, state }: ServerChoice): boolean =>
   !state.unheard && state.used_minutes < limitHours * HOUR_MIN;
 
+const byHours = (choice: ServerChoice): RoomServer => (withinLimit(choice) ? 'cloud' : 'local');
+
+/** agora: a room Agora may not take goes where auto would put it (docs/81 §1). */
 const BY_MODE: Record<ServerChoice['mode'], (choice: ServerChoice) => RoomServer> = {
-  auto: (choice) => (withinLimit(choice) ? 'cloud' : 'local'),
+  auto: byHours,
+  agora: byHours,
   cloud: () => 'cloud',
   local: () => 'local',
 };
@@ -28,9 +32,9 @@ export const mayLeaveCloud = (state: RoomServerState, want: RoomServer, now: Dat
   state.pinned_at !== null &&
   now.getTime() - Date.parse(state.pinned_at) > SETTLE_MS;
 
-/** auto sends this room to our server only because no webhook came (docs/80 §3). */
+/** The hours alone send this room to our server because no webhook came (docs/80 §3). */
 export const unheardSendsLocal = (choice: ServerChoice): boolean =>
-  choice.mode === 'auto' && choice.state.unheard;
+  BY_MODE[choice.mode] === byHours && choice.state.unheard;
 
 /**
  * A new room's server from LiveKit Cloud's answer: an answer to a call signed with its key means
