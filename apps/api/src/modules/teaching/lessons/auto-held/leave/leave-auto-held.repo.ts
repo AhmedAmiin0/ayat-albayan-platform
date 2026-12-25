@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readChunked } from '@/common/db/read-all';
-import { HrPartGate } from '@/modules/people/staff';
+import { HrPartGate } from '@/modules/platform/hr-gate';
 import type { OpenEndedLesson } from '@/modules/teaching/lessons/auto-held/auto-held.plan';
 import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 

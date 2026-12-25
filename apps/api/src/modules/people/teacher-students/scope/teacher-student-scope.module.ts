@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { HrGateModule } from '@/modules/people/staff';
+import { HrGateModule } from '@/modules/platform/hr-gate';
 import { TeacherStudentScope } from './teacher-student-scope';
 import { TeacherStudentScopeRepo } from './teacher-student-scope.repo';
 

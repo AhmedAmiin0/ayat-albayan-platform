@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { HrGateModule } from '@/modules/people/staff/gate';
+import { HrGateModule } from '@/modules/platform/hr-gate';
 import {
   StaffContractsRepo,
   StaffDepartmentsRepo,

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { HrGateModule } from '@/modules/people/staff';
+import { HrGateModule } from '@/modules/platform/hr-gate';
 import { AvailabilityController } from './availability/availability.controller';
 import { AvailabilityRepo } from './availability/availability.repo';
 import { AvailabilityQuery } from './availability/availability.query';

@@ -1,7 +1,7 @@
 import { isOpenLesson, standInRefusal, type StandInPick } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
-import { HrPartGate } from '@/modules/people/staff';
+import { HrPartGate } from '@/modules/platform/hr-gate';
 import { type Teacher, TeachersRepo } from '@/modules/people/teachers';
 import {
   type AskedLesson,

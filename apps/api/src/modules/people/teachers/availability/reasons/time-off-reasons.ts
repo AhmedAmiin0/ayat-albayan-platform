@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { can } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { HrPartGate } from '@/modules/people/staff';
+import { HrPartGate } from '@/modules/platform/hr-gate';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 
 interface DaysOff {

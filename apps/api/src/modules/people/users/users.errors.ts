@@ -1,7 +1,11 @@
 import { conflict } from '@/common/http/errors';
 import type { PostgrestError } from '@supabase/supabase-js';
-import { pgError, type PgErrorMap, UNIQUE_VIOLATION } from '@/common/db/errors';
-import { PERSON_TAKEN_ERRORS } from '@/modules/people/staff';
+import {
+  PERSON_TAKEN_ERRORS,
+  pgError,
+  type PgErrorMap,
+  UNIQUE_VIOLATION,
+} from '@/common/db/errors';
 
 /** A unique violation on a phone is the admin's mistake (409 phone_taken), not a server error. */
 const PHONE_ERRORS: PgErrorMap = { codes: { [UNIQUE_VIOLATION]: () => conflict('phone_taken') } };

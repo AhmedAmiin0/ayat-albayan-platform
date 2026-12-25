@@ -1,8 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
+import { PERSON_TAKEN_ERRORS, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
 import { conflict } from '@/common/http/errors';
-import { PERSON_TAKEN_ERRORS } from '@/modules/people/staff';
 import type {
   FamilyLogin,
   GuardianRec,
@@ -38,7 +37,12 @@ interface ProfileRow {
  * teacher row's: anyone with teachers.write could point that one at their own WhatsApp (review, docs/30 §3).
  */
 
-const toProfile = (r: ProfileRow): ProfileRec => ({ id: r.id, role: r.role, disabled: r.disabled_at !== null, phone: r.phone_e164 });
+const toProfile = (r: ProfileRow): ProfileRec => ({
+  id: r.id,
+  role: r.role,
+  disabled: r.disabled_at !== null,
+  phone: r.phone_e164,
+});
 
 /** SubjectStore on the service-role client: who a phone, a student code or a username names. */
 @Injectable()
@@ -46,18 +50,40 @@ export class SubjectsRepo implements SubjectStore {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async guardianByPhone(phone: string): Promise<GuardianRec | null> {
-    const data = maybe(await this.db.from('guardians').select('id, name, phone_e164, tz, profile_id').eq('phone_e164', phone).maybeSingle());
-    return data ? { id: data.id, name: data.name, phone: data.phone_e164, tz: data.tz, profileId: data.profile_id } : null;
+    const data = maybe(
+      await this.db
+        .from('guardians')
+        .select('id, name, phone_e164, tz, profile_id')
+        .eq('phone_e164', phone)
+        .maybeSingle(),
+    );
+    return data
+      ? {
+          id: data.id,
+          name: data.name,
+          phone: data.phone_e164,
+          tz: data.tz,
+          profileId: data.profile_id,
+        }
+      : null;
   }
 
   async studentByCode(code: string): Promise<StudentRec | null> {
-    const data = maybe(await this.db
-      .from('students')
-      .select('id, name, tz, profile_id, guardian:guardians!inner(phone_e164)')
-      .eq('code', code)
-      .maybeSingle());
+    const data = maybe(
+      await this.db
+        .from('students')
+        .select('id, name, tz, profile_id, guardian:guardians!inner(phone_e164)')
+        .eq('code', code)
+        .maybeSingle(),
+    );
     if (!data) return null;
-    return { id: data.id, name: data.name, tz: data.tz, profileId: data.profile_id, guardianPhone: data.guardian.phone_e164 };
+    return {
+      id: data.id,
+      name: data.name,
+      tz: data.tz,
+      profileId: data.profile_id,
+      guardianPhone: data.guardian.phone_e164,
+    };
   }
 
   profileById(id: string): Promise<ProfileRec | null> {
@@ -75,7 +101,14 @@ export class SubjectsRepo implements SubjectStore {
   async staffByPhone(phone: string): Promise<ProfileRec | null> {
     const own = await this.profileByPhone(phone);
     if (own) return isStaff(own.role) ? own : null;
-    const data = maybe(await this.db.from('teachers').select('profile_id').eq('phone_e164', phone).not('profile_id', 'is', null).maybeSingle());
+    const data = maybe(
+      await this.db
+        .from('teachers')
+        .select('profile_id')
+        .eq('phone_e164', phone)
+        .not('profile_id', 'is', null)
+        .maybeSingle(),
+    );
     return data?.profile_id ? this.profileById(data.profile_id) : null;
   }
 
@@ -88,7 +121,12 @@ export class SubjectsRepo implements SubjectStore {
   }
 
   async insertProfile(row: NewProfile): Promise<void> {
-    const { data: role } = await this.db.from('roles').select('id').eq('is_system', true).eq('key', row.role).maybeSingle();
+    const { data: role } = await this.db
+      .from('roles')
+      .select('id')
+      .eq('is_system', true)
+      .eq('key', row.role)
+      .maybeSingle();
     const { error } = await this.db.from('profiles').insert({
       id: row.id,
       role: row.role,
@@ -125,8 +163,13 @@ export class SubjectsRepo implements SubjectStore {
     return counts.some((n) => n > 0);
   }
 
-  private async oneProfile(column: 'id' | 'username' | 'phone_e164', value: string): Promise<ProfileRec | null> {
-    const data = maybe(await this.db.from('profiles').select(PROFILE).eq(column, value).maybeSingle());
+  private async oneProfile(
+    column: 'id' | 'username' | 'phone_e164',
+    value: string,
+  ): Promise<ProfileRec | null> {
+    const data = maybe(
+      await this.db.from('profiles').select(PROFILE).eq(column, value).maybeSingle(),
+    );
     return data ? toProfile(data) : null;
   }
 }

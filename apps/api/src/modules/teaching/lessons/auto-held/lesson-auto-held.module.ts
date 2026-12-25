@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { HrGateModule } from '@/modules/people/staff';
+import { HrGateModule } from '@/modules/platform/hr-gate';
 import { LessonStoreModule } from '@/modules/teaching/lessons/store';
 import { AutoHeldCorrection } from './auto-held-correction';
 import { AutoHeldJob } from './auto-held.job';

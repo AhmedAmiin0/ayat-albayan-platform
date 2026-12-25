@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Ticker, TickerJob } from '@/common/jobs';
 import { BackgroundJob } from '@/config/role/background-job';
-import { HrPartGate } from '@/modules/people/staff/gate';
+import { HrPartGate } from '@/modules/platform/hr-gate';
 import { StaffPaperReminders } from './staff-paper-reminders';
 
 /** Every hour, so a restart or a failed run costs the day's reminders an hour at most. */

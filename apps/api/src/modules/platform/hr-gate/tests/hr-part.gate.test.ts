@@ -2,8 +2,8 @@ import { HR_PARTS } from '@ab/settings';
 import { HR_PART_OFF } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { HrPartGate } from '@/modules/people/staff/gate';
-import { HrSettings } from '@/modules/people/staff/gate/hr.settings';
+import { HrPartGate } from '@/modules/platform/hr-gate';
+import { HrSettings } from '@/modules/platform/hr-gate/hr.settings';
 
 const gate = (over: object = {}) => new HrPartGate(readerOf(HrSettings, over));
 

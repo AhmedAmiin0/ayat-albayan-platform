@@ -1,5 +1,5 @@
 import { conflict } from '@/common/http/errors';
-import type { PgErrorMap } from '@/common/db/errors';
+import type { PgErrorMap } from './errors.types';
 
 const taken = () => conflict('person_taken');
 

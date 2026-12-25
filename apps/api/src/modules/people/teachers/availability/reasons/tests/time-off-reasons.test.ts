@@ -2,8 +2,8 @@ import type { Permission } from '@ab/catalog';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { HrPartGate } from '@/modules/people/staff';
-import { HrSettings } from '@/modules/people/staff/gate/hr.settings';
+import { HrPartGate } from '@/modules/platform/hr-gate';
+import { HrSettings } from '@/modules/platform/hr-gate/hr.settings';
 import type { TeachersRepo } from '@/modules/people/teachers';
 import { TimeOffReasons } from '@/modules/people/teachers/availability/reasons';
 

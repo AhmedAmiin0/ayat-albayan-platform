@@ -5,7 +5,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { HrPart } from '@/modules/people/staff';
+import { HrPart } from '@/modules/platform/hr-gate';
 import { CoverLists, KeepInLeave, StandInLeaves } from './leaves';
 import { StandInOptions } from './teachers';
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { HrPartGate } from '@/modules/people/staff';
-import { HrSettings } from '@/modules/people/staff/gate/hr.settings';
+import { HrPartGate } from '@/modules/platform/hr-gate';
+import { HrSettings } from '@/modules/platform/hr-gate/hr.settings';
 import {
   TeacherStudentScope,
   TeacherStudentScopeRepo,

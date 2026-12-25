@@ -2,7 +2,7 @@ import { type TouchedLessons as Touched, touchedLessonsRoute as route } from '@a
 import { Controller, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { HrPart } from '@/modules/people/staff';
+import { HrPart } from '@/modules/platform/hr-gate';
 import { OwnTeacherGuard } from '@/modules/people/teachers';
 import { TouchedLessons } from './touched';
 

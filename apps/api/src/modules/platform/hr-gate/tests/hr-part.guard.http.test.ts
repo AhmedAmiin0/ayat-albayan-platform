@@ -5,8 +5,8 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeSettings } from '@/common/settings/settings.fakes';
 import { SettingsService } from '@/common/settings/settings.service';
-import { HrGateModule, HrPart } from '@/modules/people/staff/gate';
-import { HrPartGuard } from '@/modules/people/staff/gate/hr-part.guard';
+import { HrGateModule, HrPart } from '@/modules/platform/hr-gate';
+import { HrPartGuard } from '@/modules/platform/hr-gate/hr-part.guard';
 
 const UNKNOWN = 'payroll' as Part;
 

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { HrGateModule } from '@/modules/people/staff';
+import { HrGateModule } from '@/modules/platform/hr-gate';
 import { TeachersModule } from '@/modules/people/teachers';
 import { LessonStoreModule } from '@/modules/teaching/lessons/store';
 import { SchedulingModule } from '@/modules/teaching/scheduling';

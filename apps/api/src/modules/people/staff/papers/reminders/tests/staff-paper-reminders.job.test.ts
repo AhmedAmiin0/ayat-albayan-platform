@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { HrPartGate } from '@/modules/people/staff/gate';
+import type { HrPartGate } from '@/modules/platform/hr-gate';
 import type { StaffPaperReminders } from '@/modules/people/staff/papers/reminders/staff-paper-reminders';
 import { StaffPaperRemindersJob } from '@/modules/people/staff/papers/reminders/staff-paper-reminders.job';
 

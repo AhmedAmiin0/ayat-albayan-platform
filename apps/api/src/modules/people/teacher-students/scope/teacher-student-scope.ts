@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { HrPartGate } from '@/modules/people/staff';
+import { HrPartGate } from '@/modules/platform/hr-gate';
 import { TeacherStudentScopeRepo } from './teacher-student-scope.repo';
 
 /**

@@ -1,6 +1,6 @@
 import type { LessonStatus } from '@ab/catalog';
 import { Injectable } from '@nestjs/common';
-import { HrPartGate } from '@/modules/people/staff';
+import { HrPartGate } from '@/modules/platform/hr-gate';
 import { SameHourRepo } from './same-hour.repo';
 
 interface LinkedLesson {
