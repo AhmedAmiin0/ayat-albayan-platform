@@ -113,6 +113,60 @@ export type Database = {
         };
         Relationships: [];
       };
+      agora_seats: {
+        Row: {
+          admitted_at: string;
+          identity: string;
+          joined_at: string | null;
+          name: string;
+          removed_at: string | null;
+          role: string;
+          room: string;
+          screen_kind: string | null;
+          screen_uid: number;
+          share_allowed: boolean;
+          uid: number;
+        };
+        Insert: {
+          admitted_at?: string;
+          identity: string;
+          joined_at?: string | null;
+          name: string;
+          removed_at?: string | null;
+          role: string;
+          room: string;
+          screen_kind?: string | null;
+          screen_uid: number;
+          share_allowed?: boolean;
+          uid: number;
+        };
+        Update: {
+          admitted_at?: string;
+          identity?: string;
+          joined_at?: string | null;
+          name?: string;
+          removed_at?: string | null;
+          role?: string;
+          room?: string;
+          screen_kind?: string | null;
+          screen_uid?: number;
+          share_allowed?: boolean;
+          uid?: number;
+        };
+        Relationships: [];
+      };
+      agora_stays: {
+        Row: { left_at: string; notice_id: string; room: string; seconds: number; uid: number };
+        Insert: { left_at: string; notice_id: string; room: string; seconds: number; uid: number };
+        Update: {
+          left_at?: string;
+          notice_id?: string;
+          room?: string;
+          seconds?: number;
+          uid?: number;
+        };
+        Relationships: [];
+      };
       assistant_adjustments: {
         Row: {
           amount: number;
@@ -7231,6 +7285,10 @@ export type Database = {
           total: number;
           username: string | null;
         }[];
+      };
+      agora_usage: {
+        Args: Record<PropertyKey, never>;
+        Returns: { unheard: boolean; used_minutes: number }[];
       };
       auth_user_id_by_email: { Args: { p_email: string }; Returns: string };
       app_send_adopt: { Args: { p_held: string; p_external: string }; Returns: boolean };
