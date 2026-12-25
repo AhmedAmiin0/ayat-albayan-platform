@@ -55,6 +55,10 @@ test.describe('a rule counted on a seat', () => {
 
   test('a rule takes the marks the code knows and no other word', async () => {
     await rolledBack(async (tx) => {
+      const taken = await tx<{ word: string }[]>`select t.word[1] as word from pg_constraint c,
+          regexp_matches(pg_get_constraintdef(c.oid), '''([a-z_]+)''', 'g') t(word)
+        where c.conname = 'schedule_rules_counted_on_check'`;
+      expect(taken.map((t) => t.word).sort()).toEqual([...countedOnSchema.options].sort());
       const { id } = await seatRule(tx, { teacher: await teacherRow(tx) });
       const born = (mark: string) =>
         outcome(
