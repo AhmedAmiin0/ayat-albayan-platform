@@ -20,7 +20,7 @@ describe('remindersDue: the contract that runs', () => {
         id: 'c2',
         last_day: '2027-01-03',
         days: 30,
-        key: 'staff_contract_ends:c2:2026-12-04',
+        key: 'staff_contract_ends:c2:2027-01-03:30',
       },
     ]);
   });
@@ -29,7 +29,7 @@ describe('remindersDue: the contract that runs', () => {
     const input = inputOf({ kinds: [contractKind], contracts: [NEXT] });
     expect([keysOn(input, '2027-01-03'), keysOn(input, '2027-01-04')]).toEqual([
       [],
-      ['staff_contract_ends:c3:2026-12-21'],
+      ['staff_contract_ends:c3:2027-01-20:30'],
     ]);
   });
 
@@ -37,7 +37,7 @@ describe('remindersDue: the contract that runs', () => {
     const own = { kind_id: ID.contract, contract_id: 'c2', valid_until: '2027-01-03' };
     const papers = [paper('p1', own)];
     const input = inputOf({ kinds: [contractKind], contracts: [RUNNING], papers });
-    expect(keysOn(input)).toEqual(['staff_contract_ends:c2:2026-12-04']);
+    expect(keysOn(input)).toEqual(['staff_contract_ends:c2:2027-01-03:30']);
   });
 
   it("follows its own kind's reminder days, whatever kinds stand before it", () => {

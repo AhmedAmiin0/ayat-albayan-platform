@@ -29,10 +29,10 @@ describe('remindersDue: a paper that ends on 20 February', () => {
       (today) => remindersDue(input, on(today))[0]?.key,
     );
     expect(keys).toEqual([
-      'staff_paper_ends:p1:2026-12-22',
-      'staff_paper_ends:p1:2026-12-22',
-      'staff_paper_ends:p1:2026-12-22',
-      'staff_paper_ends:p1:2027-01-21',
+      'staff_paper_ends:p1:2027-02-20:60',
+      'staff_paper_ends:p1:2027-02-20:60',
+      'staff_paper_ends:p1:2027-02-20:60',
+      'staff_paper_ends:p1:2027-02-20:30',
     ]);
   });
 
@@ -40,12 +40,21 @@ describe('remindersDue: a paper that ends on 20 February', () => {
     const keys = ['2027-02-20', '2027-02-21', '2027-02-27'].map(
       (today) => remindersDue(input, on(today))[0]?.key,
     );
-    expect(new Set(keys)).toEqual(new Set(['staff_paper_ends:p1:2027-02-20']));
+    expect(new Set(keys)).toEqual(new Set(['staff_paper_ends:p1:2027-02-20:0']));
   });
 
   it('starts again when the last day moves', () => {
     const later = inputOf({ papers: [paper('p1', { valid_until: '2027-02-21' })] });
-    expect(remindersDue(later, on('2026-12-23'))[0]?.key).toBe('staff_paper_ends:p1:2026-12-23');
+    expect(remindersDue(later, on('2026-12-23'))[0]?.key).toBe('staff_paper_ends:p1:2027-02-21:60');
+  });
+
+  it('reminds of the new last day on the day the old one would have been told', () => {
+    const until = (valid_until: string) => inputOf({ papers: [paper('p1', { valid_until })] });
+    const [last, early] = ['2027-03-31', '2027-04-30'].map(
+      (day) => remindersDue(until(day), on('2027-03-31'))[0],
+    );
+    expect([last?.days, early?.days]).toEqual([0, 30]);
+    expect(early?.key).not.toBe(last?.key);
   });
 
   it("counts the academy's day, not UTC's", () => {
@@ -56,7 +65,7 @@ describe('remindersDue: a paper that ends on 20 February', () => {
         id: 'p1',
         last_day: '2027-02-20',
         days: 0,
-        key: 'staff_paper_ends:p1:2027-02-20',
+        key: 'staff_paper_ends:p1:2027-02-20:0',
       },
     ]);
   });
