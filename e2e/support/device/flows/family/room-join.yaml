@@ -1,0 +1,15 @@
+# Into the running lesson from the home card: the preview, then the room.
+appId: com.ayatalbayan.family
+---
+- tapOn: 'الرئيسية'
+- tapOn: 'ادخل الحلقة'
+- extendedWaitUntil:
+    visible: 'انضم الآن'
+    timeout: 30000
+- takeScreenshot: family-50-room-preview
+- tapOn: 'انضم الآن'
+- extendedWaitUntil:
+    visible: 'غادر'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: family-51-room

@@ -1,0 +1,22 @@
+# The teacher's own schedule and the move / cancel sheet of tomorrow's lesson (SECOND, a name).
+appId: com.ayatalbayan.admin
+---
+- tapOn: 'جدولي'
+- waitForAnimationToEnd
+- takeScreenshot: teacher-30-my-schedule
+- scrollUntilVisible:
+    element: '.*${SECOND}.*'
+- tapOn: '.*${SECOND}.*'
+- waitForAnimationToEnd
+- takeScreenshot: teacher-31-lesson-sheet
+- tapOn: 'تغيير الموعد'
+- waitForAnimationToEnd
+- takeScreenshot: teacher-32-move
+- back
+- scrollUntilVisible:
+    element: '.*${SECOND}.*'
+- tapOn: '.*${SECOND}.*'
+- tapOn: 'إلغاء الحلقة'
+- waitForAnimationToEnd
+- takeScreenshot: teacher-33-cancel
+- back

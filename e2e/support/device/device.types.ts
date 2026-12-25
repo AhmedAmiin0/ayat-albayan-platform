@@ -1,0 +1,38 @@
+/** Lit pixels of a frame: the whole frame and the app area without the system bars. */
+export interface LitShare {
+  whole: number;
+  app: number;
+}
+
+/** One window of a package in `dumpsys window windows`. */
+export interface WindowFlag {
+  window: string;
+  secure: boolean;
+}
+
+/** The two phone apps under test. */
+export type DeviceApp = 'staff' | 'family';
+
+/** A lead's chat seeded for the inbox screens. */
+export interface SeededChat {
+  phone: string;
+  name: string;
+}
+
+/** A family of the device run: the child signs in with its AB- code and password. */
+export interface DeviceFamily {
+  phone: string;
+  first: { id: string; code: string; name: string };
+  second: { id: string; name: string };
+  lessonId: string;
+  password: string;
+}
+
+/** One capture check: what screencap saw and the app's windows. */
+export interface CaptureResult {
+  lit: LitShare;
+  windows: WindowFlag[];
+}
+
+/** One step of a phone run: a Maestro flow with its values, or an adb action in between. */
+export type Step = readonly [string, Record<string, string>] | (() => void);

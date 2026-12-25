@@ -1,0 +1,220 @@
+name: android-device
+# Both phone apps on a real Android emulator (API 34, google_apis x86_64, 1080 x 2400, Arabic), as
+# RELEASE APKs built from the checkout, against the local stack of classroom-live.yml (local Supabase
+# with the e2e seed, the API, wa-stub, livekit-server --dev). Never production, no secrets: the
+# build-time differences from the store build live in tools/scripts/ci-checks/builds/android-device/build-apk.sh.
+on:
+  push:
+    branches: [ci/android-device]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # livekit-server --dev: fixed development key and secret, local only (tools/livekit/README.md).
+  LIVEKIT_URL: ws://localhost:7880
+  LIVEKIT_API_KEY: devkey
+  LIVEKIT_API_SECRET: secret
+
+concurrency:
+  group: android-device-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  device:
+    name: device ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [staff, family]
+    env:
+      SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
+      SHOTS: ${{ github.workspace }}/device-out
+      APK_DIR: ${{ github.workspace }}/apk
+    steps:
+      - run: sudo sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
+      - uses: actions/checkout@v4
+      - name: Free disk space for the Android build
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost && df -h /
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile
+      - name: Start local Supabase (background)
+        run: |
+          nohup bash -c 'up() { pnpm supabase start -x "$SUPABASE_EXCLUDE"; }
+            up || { pnpm supabase stop --no-backup; up; }
+            echo $? > "$RUNNER_TEMP/supabase.rc"' > "$RUNNER_TEMP/supabase.log" 2>&1 &
+      - name: Start LiveKit (dev mode)
+        run: >-
+          docker run -d --name livekit --network host livekit/livekit-server:v1.13.11
+          --dev --bind 0.0.0.0
+      - name: Turbo cache (GitHub Actions cache, shared with ci)
+        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+      - name: Build what the e2e servers run
+        run: pnpm turbo build --filter=e2e^... --cache-dir=.turbo/cache
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # mobile.yml «Gradle memory for the runner build»: the template's 512 MB metaspace hangs the release lint.
+      - name: Gradle memory
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8'
+            echo 'kotlin.daemon.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g'
+          } >> ~/.gradle/gradle.properties
+      # Downloads only (one entry for both apps, the cache budget is shared with ci): restored here,
+      # saved right after the build, so a failed phone step does not lose it.
+      - name: Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-device-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: gradle-device-
+      - name: KVM for the emulator
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Wait for local Supabase
+        run: |
+          for _ in $(seq 1 300); do [ -f "$RUNNER_TEMP/supabase.rc" ] && break; sleep 1; done
+          tail -30 "$RUNNER_TEMP/supabase.log"
+          test "$(cat "$RUNNER_TEMP/supabase.rc" 2>/dev/null)" = 0
+      - run: pnpm env:local
+      # The bundle points at the runner through adb reverse (localhost on the phone = the runner).
+      - name: Public env of the test build
+        run: |
+          key=$(pnpm --silent --filter @ab/db exec supabase status -o json | sed -n '/{/,$p' | jq -r .ANON_KEY)
+          {
+            echo "EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321"
+            echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$key"
+            echo "EXPO_PUBLIC_API_URL=http://localhost:3100"
+            echo "EXPO_PUBLIC_FAMILY_WEB_URL=http://localhost:5181"
+            echo "EXPO_PUBLIC_WEB_ORIGIN=http://localhost:5180"
+          } >> "$GITHUB_ENV"
+      # The APK of the same sources and build script is reused: a change to the flows alone
+      # does not rebuild it.
+      - name: APK of these sources
+        id: apk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.APK_DIR }}
+          key: >-
+            apk-device-${{ matrix.app }}-${{ hashFiles(format('apps/{0}-mobile/app/**', matrix.app),
+            format('apps/{0}-mobile/src/**', matrix.app), format('apps/{0}-mobile/*.json', matrix.app),
+            format('apps/{0}-mobile/*.ts', matrix.app), format('apps/{0}-mobile/plugins/**', matrix.app),
+            'packages/*/src/**', 'packages/*/package.json', 'packages/mobile-kit/modules/**',
+            'pnpm-lock.yaml', 'tools/scripts/ci-checks/builds/android-device/build-apk.sh') }}
+      - name: Build the release APK (x86_64)
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        run: bash tools/scripts/ci-checks/builds/android-device/build-apk.sh "${{ matrix.app }}" "$APK_DIR"
+      - name: Keep the APK
+        if: steps.apk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.APK_DIR }}
+          key: ${{ steps.apk-cache.outputs.cache-primary-key }}
+      - name: Save the Gradle cache
+        if: steps.gradle-cache.outputs.cache-hit != 'true' && steps.apk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-device-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Boot the emulator
+        run: bash tools/scripts/ci-checks/builds/android-device/emulator.sh
+      - name: Install and open the app
+        env:
+          APP: ${{ matrix.app }}
+        run: bash tools/scripts/ci-checks/builds/android-device/first-screen.sh
+      - name: Playwright version
+        id: pw
+        # Only the «Version x.y.z» line: pnpm may print a lockfile note before it.
+        run: |
+          v=$(pnpm --filter e2e exec playwright --version 2>/dev/null | awk '/^Version /{print $2}' | tail -1)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install the browser and its system libraries
+        run: pnpm --filter e2e exec playwright install --with-deps chromium
+      - name: Install Maestro (and ffmpeg for the recordings)
+        run: |
+          command -v ffmpeg || sudo apt-get install -y -q ffmpeg
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Wait for LiveKit
+        run: |
+          for _ in $(seq 1 60); do curl -sf http://localhost:7880 >/dev/null && exit 0; sleep 1; done
+          docker logs livekit; exit 1
+      # The e2e seed (global setup) and the servers of playwright.config.ts, then the phone flows.
+      - name: Phone flows (tests/device)
+        working-directory: e2e
+        env:
+          CI: 'true'
+          DEVICE_APP: ${{ matrix.app }}
+        run: pnpm exec playwright test --project=desktop --retries=0 tests/device/
+      - name: Logcat
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$SHOTS"
+          adb logcat -d > "$SHOTS/logcat.txt" 2>/dev/null || true
+          adb logcat -d -b crash > "$SHOTS/crash.txt" 2>/dev/null || true
+          cp "$RUNNER_TEMP/emulator.log" "$SHOTS/" 2>/dev/null || true
+      - name: Length and size of the store film
+        if: ${{ !cancelled() }}
+        run: |
+          f="$SHOTS/play-video-${{ matrix.app }}.mp4"
+          [ -f "$f" ] || { echo "no film"; exit 0; }
+          ffprobe -v error -show_entries format=duration,size:stream=width,height -of compact "$f"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: play-video-${{ matrix.app }}
+          path: ${{ env.SHOTS }}/play-video-${{ matrix.app }}.mp4
+          if-no-files-found: ignore
+          retention-days: 30
+          compression-level: 0
+      - name: Screenshots and screen texts into the log
+        if: ${{ !cancelled() }}
+        run: bash tools/scripts/ci-checks/builds/android-device/to-log.sh "$SHOTS"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: device-${{ matrix.app }}
+          path: ${{ env.SHOTS }}
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-device-${{ matrix.app }}
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: apk-${{ matrix.app }}
+          path: ${{ env.APK_DIR }}
+          if-no-files-found: ignore
+          retention-days: 7

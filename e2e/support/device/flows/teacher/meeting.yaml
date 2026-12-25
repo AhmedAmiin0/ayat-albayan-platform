@@ -1,0 +1,14 @@
+# An internal meeting (MEETING): the preview, then the room and its controls.
+appId: com.ayatalbayan.admin
+---
+- openLink: ayatalbayan://room/meeting/${MEETING}
+- extendedWaitUntil:
+    visible: 'انضم الآن'
+    timeout: 30000
+- takeScreenshot: teacher-50-meeting-preview
+- tapOn: 'انضم الآن'
+- extendedWaitUntil:
+    visible: 'غادر'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: teacher-51-meeting-room

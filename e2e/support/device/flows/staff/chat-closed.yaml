@@ -1,0 +1,9 @@
+# A chat past 24 h (NAME): the reopen bar instead of the free text box.
+appId: com.ayatalbayan.admin
+---
+- tapOn: 'المحادثات'
+- tapOn: ${NAME}
+- waitForAnimationToEnd
+- takeScreenshot: admin-29-chat-closed
+- assertVisible: 'إعادة فتح المحادثة'
+- back
