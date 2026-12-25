@@ -9,8 +9,8 @@ import {
   slotBooking,
 } from '../../../support/teaching/teacher-clash';
 
-// Migration 20261229000830: the days around the slot, in the zone of the rule. Riyadh is three
-// hours ahead of UTC, New York four or five behind.
+// R-GRP-06, migration 20261229000830: the days around the slot, in the zone of the rule. Riyadh is
+// three hours ahead of UTC, New York four or five behind.
 
 const MIN = 60_000;
 const DAY = 86_400_000;

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { outcomeOf, runningGroup, sendReport } from '../../../support/teaching/seat-lessons';
 
-// The reports of a group's children, one by one, against the real api and database: a child who
-// was away says nothing about the lesson of the others, whichever report comes first.
+// R-GRP-04. The reports of a group's children, one by one, against the real api and database: a
+// child who was away says nothing about the lesson of the others, whichever report comes first.
 
 const TAG = String(Date.now()).slice(-6);
 const AWAY = { attendance: 'absent', chargeable: false };

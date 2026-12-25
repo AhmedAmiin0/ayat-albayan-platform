@@ -3,8 +3,9 @@ import { withSql } from '../../../support/core/schedule';
 import { apiAs, type FlowTeacher } from '../../../support/teaching/lesson-flow';
 import { groupWorld, standIn, type GroupWorld } from '../../../support/teaching/seat-lessons';
 
-// A group lesson against the real api and database: its teacher has the child in the group only,
-// and the private teacher's papers do not take the group's lessons for their own.
+// R-GRP-08 and R-GRP-03. A group lesson against the real api and database: its teacher has the
+// child in the group only, and the private teacher's papers do not take the group's lessons for
+// their own.
 
 const TAG = String(Date.now()).slice(-6);
 

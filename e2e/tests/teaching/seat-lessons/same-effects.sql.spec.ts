@@ -3,9 +3,9 @@ import { rolledBack, type Tx } from '../../../support/core/rls';
 import { pauseRow } from '../../../support/teaching/lesson-rows';
 import { IN_A_GROUP, keepOld, plainWorld, withBoth } from '../../../support/teaching/seat-lessons';
 
-// While no rule is counted on a seat, the changed functions that write or refuse do to a world of
-// plain lessons what the text they replaced does. Those that read: same-rows.sql.spec.ts. The
-// reports of a lesson: same-outcomes.sql.spec.ts.
+// R-GRP-05. While no rule is counted on a seat, the changed functions that write or refuse do to a
+// world of plain lessons what the text they replaced does. Those that read: same-rows.sql.spec.ts.
+// The reports of a lesson: same-outcomes.sql.spec.ts.
 
 /** Marks written through this trigger function: each private lesson, asked for and not. */
 async function marksBy(tx: Tx, fn: string) {

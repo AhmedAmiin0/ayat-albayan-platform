@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { rolledBack } from '../../../support/core/rls';
-import { lessonRow } from '../../../support/teaching/lesson-rows';
-import { seatRule } from '../../../support/teaching/seat-lessons';
+import { rolledBack, type Tx } from '../../../support/core/rls';
+import { lessonRow, teacherRow } from '../../../support/teaching/lesson-rows';
+import { seatRule, undone } from '../../../support/teaching/seat-lessons';
 import {
   addLesson,
   bookSlot,
@@ -11,8 +11,8 @@ import {
   slotBooking,
 } from '../../../support/teaching/teacher-clash';
 
-// Migration 20261229000830: a group that collects seats holds its hours before its lessons are
-// written. FAR is 03:07Z, 06:07 in Riyadh.
+// R-GRP-06, migration 20261229000830: a group that collects seats holds its hours before its
+// lessons are written. FAR is 03:07Z, 06:07 in Riyadh.
 
 const MIN = 60_000;
 const DAY = 86_400_000;
@@ -32,9 +32,21 @@ test.describe('the hours of a group without lessons yet', () => {
         outcome(tx, (sp) => bookSlot(sp, t, slotBooking(t, at, reason)));
       expect(await book(FAR + 30 * MIN)).toBe(TAKEN);
       expect(await book(FAR - 44 * MIN)).toBe(TAKEN);
+      expect(await book(FAR, '')).toBe(TAKEN);
       expect(await book(FAR + 45 * MIN)).toBe('ok');
       expect(await book(FAR - 45 * MIN)).toBe('ok');
       expect(await book(FAR, 'حلقة مزدوجة بموافقة الإدارة')).toBe('ok');
+    });
+  });
+
+  test('another teacher is free at the hour of the group', async () => {
+    await rolledBack(async (tx) => {
+      const t = await e2eTeacher(tx);
+      const { id } = await seatRule(tx, { teacher: await teacherRow(tx), time: '06:07' });
+      const book = (db: Tx) => outcome(db, (sp) => bookSlot(sp, t, slotBooking(t, FAR)));
+      expect(await undone(tx, book)).toBe('ok');
+      await tx`update public.schedule_rules set teacher_id = ${t.id} where id = ${id}`;
+      expect(await book(tx)).toBe(TAKEN);
     });
   });
 
@@ -80,6 +92,20 @@ test.describe('the hours of a group without lessons yet', () => {
       await lessonRow(tx, { rule, teacher: t.id, at: new Date(FAR).toISOString() });
       expect(await outcome(tx, (sp) => addLesson(sp, t, { at: FAR + 10 * MIN }))).toBe(TAKEN);
       expect(await outcome(tx, (sp) => addLesson(sp, t, { at: FAR + DAY }))).toBe('ok');
+    });
+  });
+
+  test('a lesson moved in from another group is not one of its own', async () => {
+    await rolledBack(async (tx) => {
+      const t = await e2eTeacher(tx);
+      const { id: rule } = await seatRule(tx, { teacher: t.id, time: '06:07' });
+      const at = (ms: number) => new Date(ms).toISOString();
+      const from = await lessonRow(tx, { teacher: t.id, at: at(FAR), status: 'rescheduled' });
+      const moved = await lessonRow(tx, { rule, teacher: t.id, at: at(FAR + DAY) });
+      const next = (db: Tx) => outcome(db, (sp) => addLesson(sp, t, { at: FAR + 3 * DAY }));
+      expect(await undone(tx, next)).toBe('ok');
+      await tx`update public.lessons set rescheduled_from_id = ${from} where id = ${moved}`;
+      expect(await next(tx)).toBe(TAKEN);
     });
   });
 

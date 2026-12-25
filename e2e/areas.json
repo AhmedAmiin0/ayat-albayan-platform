@@ -748,6 +748,7 @@
     "teaching/seat-lessons/seat-rule-clash.days.sql.spec.ts",
     "teaching/seat-lessons/seat-rule-clash.sql.spec.ts",
     "teaching/seat-lessons/seat-teacher-pay.sql.spec.ts",
-    "teaching/seat-lessons/seat-teacher-scope.sql.spec.ts"
+    "teaching/seat-lessons/seat-teacher-scope.sql.spec.ts",
+    "teaching/seat-lessons/series-numbers.sql.spec.ts"
   ]
 }

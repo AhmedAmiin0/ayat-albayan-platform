@@ -7,8 +7,8 @@ import {
   plainWorld,
 } from '../../../support/teaching/seat-lessons';
 
-// Of a child who is in no group, what is read answers as the text it replaced, over every teacher,
-// child and lesson of the database. The functions that write: same-effects.sql.spec.ts.
+// R-GRP-05. Of a child who is in no group, what is read answers as the text it replaced, over every
+// teacher, child and lesson of the database. The functions that write: same-effects.sql.spec.ts.
 
 const lessonsOf = (from: string) =>
   `select lesson_id, student_id as child, starts_at, seq from ${from}`;

@@ -5,7 +5,20 @@ import { childRow, packageRow, ruleRow, teacherRow } from '../../../support/teac
 import { seatRule } from '../../../support/teaching/seat-lessons';
 import { outcome } from '../../../support/teaching/teacher-clash';
 
-// Migration 20261229000800: what the database itself keeps apart, whoever writes.
+// R-GRP-01 and R-GRP-08, migrations 20261229000800 to 870: what the database itself keeps apart,
+// whoever writes.
+
+/** The functions these migrations write that the api asks, by itself or through another one. */
+const CALLED = [
+  'course_pause_window(uuid)',
+  'teacher_student_ids(uuid)',
+  'channel_teacher_ids(uuid)',
+  'teacher_channel_student_ids(uuid)',
+  'unwritten_rule_clash(jsonb)',
+  'raise_teacher_clash(jsonb)',
+  'rule_pay_for(uuid, uuid)',
+  'submit_report(jsonb)',
+];
 
 test.describe('a package rule and a seat rule', () => {
   test.beforeEach(() =>
@@ -87,22 +100,32 @@ test.describe('a package rule and a seat rule', () => {
     });
   });
 
-  test('nobody signed in reads the series or asks the two new functions', async () => {
+  test('nobody signed in reads the series', async () => {
     await rolledBack(async (tx) => {
       const rows = await tx`select r.name,
-          has_table_privilege(r.name, 'public.v_series_lessons', 'select') as series,
-          has_function_privilege(r.name, 'public.unwritten_rule_clash(jsonb)', 'execute') as clash,
-          has_function_privilege(r.name, 'public.rule_pay_for(uuid, uuid)', 'execute') as pay
+          has_table_privilege(r.name, 'public.v_series_lessons', 'select') as reads
         from (values ('anon'), ('authenticated'), ('service_role')) r(name) order by r.name`;
-      const [shut, open] = [
-        { series: false, clash: false, pay: false },
-        { series: true, clash: true, pay: true },
-      ];
       expect([...rows]).toEqual([
-        { name: 'anon', ...shut },
-        { name: 'authenticated', ...shut },
-        { name: 'service_role', ...open },
+        { name: 'anon', reads: false },
+        { name: 'authenticated', reads: false },
+        { name: 'service_role', reads: true },
       ]);
+    });
+  });
+
+  test('nobody signed in calls a function a group changed', async () => {
+    await rolledBack(async (tx) => {
+      const mayCall = async (role: string, names: string[]) => {
+        const rows = await tx<
+          { name: string }[]
+        >`select f.name from unnest(${names}::text[]) f(name)
+          where has_function_privilege(${role}, 'public.' || f.name, 'execute')`;
+        return rows.map((r) => r.name).sort();
+      };
+      const written = [...CALLED, 'sync_teacher_earning(uuid)'];
+      expect(await mayCall('anon', written)).toEqual([]);
+      expect(await mayCall('authenticated', written)).toEqual([]);
+      expect(await mayCall('service_role', CALLED)).toEqual([...CALLED].sort());
     });
   });
 });

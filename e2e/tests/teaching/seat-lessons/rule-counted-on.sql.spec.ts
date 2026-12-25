@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { countedOnSchema } from '@ab/schedule';
 import { rolledBack } from '../../../support/core/rls';
-import { childRow, lessonRow, moment, teacherRow } from '../../../support/teaching/lesson-rows';
+import { teacherRow } from '../../../support/teaching/lesson-rows';
 import { seatRule } from '../../../support/teaching/seat-lessons';
 import { outcome } from '../../../support/teaching/teacher-clash';
 
-// Migration 20261229000800: what a rule's lessons are counted on, and the number of a lesson in
-// its series.
+// R-GRP-01, migration 20261229000800: what a rule's lessons are counted on. The number of a lesson
+// in its series: series-numbers.sql.spec.ts.
 
 test.describe('a rule counted on a seat', () => {
   test.beforeEach(() =>
@@ -45,9 +46,27 @@ test.describe('a rule counted on a seat', () => {
       expect(
         await outcome(tx, (sp) => seatRule(sp, { teacher, payFixed: 5000, payHead: 900 })),
       ).toContain('23514');
-      expect(await set('pay_fixed_minor', -1)).toContain('23514');
+      expect(await set('pay_fixed_minor', -1)).toContain('schedule_rules_pay_fixed_check');
+      expect(await set('pay_head_minor', -1)).toContain('schedule_rules_pay_head_check');
       expect(await set('series_title', 'م'.repeat(81))).toContain('23514');
       expect(await set('series_title', 'م'.repeat(80))).toBe('ok');
+    });
+  });
+
+  test('a rule takes the marks the code knows and no other word', async () => {
+    await rolledBack(async (tx) => {
+      const { id } = await seatRule(tx, { teacher: await teacherRow(tx) });
+      const born = (mark: string) =>
+        outcome(
+          tx,
+          (sp) => sp`insert into public.schedule_rules
+            (teacher_id, duration_min, start_time_local, tz, byday, starts_on, counted_on, series_id)
+            select teacher_id, duration_min, start_time_local, tz, byday, starts_on, ${mark}::text,
+                   case when ${mark}::text <> 'package' then series_id end
+            from public.schedule_rules where id = ${id}`,
+        );
+      for (const mark of countedOnSchema.options) expect(await born(mark), mark).toBe('ok');
+      expect(await born('gift')).toContain('schedule_rules_counted_on_check');
     });
   });
 
@@ -77,30 +96,6 @@ test.describe('a rule counted on a seat', () => {
         counted_on = 'seat', series_id = ${seat.series} where id = ${seat.id}`,
         ),
       ).toBe('ok');
-    });
-  });
-
-  test('a lesson has its number in the series; a cancelled or moved one has none', async () => {
-    await rolledBack(async (tx) => {
-      const teacher = await teacherRow(tx);
-      const child = await childRow(tx);
-      const { id: rule, series } = await seatRule(tx, { teacher });
-      const on = async (offset: string, status: string) =>
-        lessonRow(tx, { rule, teacher, at: await moment(tx, offset), children: [child], status });
-      const third = await on('3 days', 'scheduled');
-      const first = await on('-6 days', 'completed');
-      await on('-5 days', 'cancelled_by_teacher');
-      await on('-4 days', 'rescheduled');
-      const second = await on('-3 days', 'no_show');
-      const excused = await on('-2 days', 'excused');
-      const rows = await tx<{ lesson_id: string; n: number }[]>`select lesson_id, n
-        from public.v_series_lessons where series_id = ${series} order by n`;
-      expect(rows.map((r) => [r.lesson_id, r.n])).toEqual([
-        [first, 1],
-        [second, 2],
-        [excused, 3],
-        [third, 4],
-      ]);
     });
   });
 });

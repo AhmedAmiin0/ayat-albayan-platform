@@ -1,21 +1,29 @@
 import { expect, test } from '@playwright/test';
 import type { Attendance } from '@ab/catalog';
 import { rolledBack, type Tx } from '../../../support/core/rls';
-import { childRow, ruleRow, teacherRow } from '../../../support/teaching/lesson-rows';
+import {
+  childRow,
+  lessonRow,
+  moment,
+  ruleRow,
+  teacherRow,
+} from '../../../support/teaching/lesson-rows';
 import {
   keepOld,
   type ReportedLesson,
   reportedLesson,
+  seatRule,
   submitReport,
   undone,
   withBoth,
 } from '../../../support/teaching/seat-lessons';
 
-// While no rule is counted on a seat, the reports of two siblings leave their lesson as the text of
-// before did: with a rule or without one, still open or closed already as the job for ended lessons
-// leaves them («completed» or «no_show», no child marked). On a «confirmed» one only the row of the
-// child is sent, so that both texts are asked about an open lesson. What else a submit writes and
-// refuses: lesson-answers/submit-report. The other functions that write: same-effects.sql.spec.ts.
+// R-GRP-05. The reports of two siblings leave their private lesson as the text of before did, while
+// a group of the same teacher has a lesson of its own: with a rule or without one, still open or
+// closed already as the job for ended lessons leaves them («completed» or «no_show», no child
+// marked). On a «confirmed» one only the row of the child is sent, so that both texts are asked
+// about an open lesson. What else a submit writes and refuses: lesson-answers/submit-report. The
+// other functions that write: same-effects.sql.spec.ts.
 
 const ALL: Attendance[] = ['on_time', 'late', 'absent', 'excused'];
 /** What the two reports say; null = the second one is not sent. */
@@ -25,6 +33,13 @@ interface Case {
   lesson: ReportedLesson;
   status: string;
   says: (typeof PAIRS)[number];
+}
+
+/** An open lesson of a group, with a child nobody has reported yet. */
+async function groupBeside(tx: Tx, teacher: string) {
+  const { id: rule } = await seatRule(tx, { teacher });
+  const at = await moment(tx, '-1 hour');
+  return lessonRow(tx, { teacher, rule, at, children: [await childRow(tx)] });
 }
 
 async function leaves(tx: Tx, fn: string, { lesson, status, says }: Case) {
@@ -41,7 +56,7 @@ async function leaves(tx: Tx, fn: string, { lesson, status, says }: Case) {
   return row;
 }
 
-test.describe('without a group the reports settle a lesson as before', () => {
+test.describe('the reports settle a private lesson as before', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
@@ -53,6 +68,7 @@ test.describe('without a group the reports settle a lesson as before', () => {
         const rule = kind === 'of a rule' ? await ruleRow(tx, { teacher, package: '8' }) : null;
         const children = [await childRow(tx), await childRow(tx)];
         const lesson = await reportedLesson(tx, { teacher, rule, children });
+        await groupBeside(tx, teacher);
         await keepOld(tx, 'submit_report');
         const cases = ['scheduled', 'confirmed', 'completed', 'no_show'].flatMap((status) =>
           PAIRS.map((says) => ({ lesson, status, says })),
