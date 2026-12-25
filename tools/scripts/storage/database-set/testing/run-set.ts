@@ -38,8 +38,13 @@ export const goodDocker = (answers: Partial<typeof ANSWERS> = {}): string =>
   ].join('\n');
 export const GOOD = goodDocker();
 
+const ADDRESS = {
+  api: 'http://127.0.0.1:54321',
+  database: 54322,
+  inside: 'http://10.254.54.10:8000',
+};
 const keysText = (): string =>
-  Object.entries(makeKeys({ api: 'http://127.0.0.1:54321', database: 54322 }).env)
+  Object.entries(makeKeys(ADDRESS).env)
     .map(([name, value]) => `${name}=${value}\n`)
     .join('');
 

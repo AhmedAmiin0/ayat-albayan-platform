@@ -59,25 +59,50 @@ for (const missing of Object.keys(STATUS))
       );
   });
 
-test('pnpm env:local writes the same four files from both, the public key not to e2e', () => {
-  const written = [true, false].map((byFile) => {
-    const { folder, file, env } = trial(STATUS);
-    for (const path of ENV_FILES) mkdirSync(join(folder, path, '..'), { recursive: true });
-    const from = byFile ? { SUPABASE_STATUS_FILE: file } : {};
-    const run = spawnSync(process.execPath, [SCRIPT], {
-      cwd: folder,
-      env: { ...env, ...from },
-      encoding: 'utf8',
-    });
-    assert.equal(run.status, 0, run.stderr);
-    return ENV_FILES.map((path) => readFileSync(join(folder, path), 'utf8'));
+/** The four files of `pnpm env:local`, from the file SUPABASE_STATUS_FILE names or from the CLI. */
+function written(status: object, byFile: boolean): string[] {
+  const { folder, file, env } = trial(status);
+  for (const path of ENV_FILES) mkdirSync(join(folder, path, '..'), { recursive: true });
+  const from = byFile ? { SUPABASE_STATUS_FILE: file } : {};
+  const run = spawnSync(process.execPath, [SCRIPT], {
+    cwd: folder,
+    env: { ...env, ...from },
+    encoding: 'utf8',
   });
-  assert.deepEqual(written[0], written[1]);
-  const [api = '', staff = '', , e2e] = written[0] ?? [];
+  assert.equal(run.status, 0, run.stderr);
+  return ENV_FILES.map((path) => readFileSync(join(folder, path), 'utf8'));
+}
+
+test('pnpm env:local writes the same four files from both, the public key not to e2e', () => {
+  const byCli = written(STATUS, false);
+  assert.deepEqual(written(STATUS, true), byCli);
+  const [api = '', staff = '', , e2e] = byCli;
   assert.match(api, /^SUPABASE_JWT_SECRET=shared-word$/m);
   assert.match(staff, /^VITE_SUPABASE_ANON_KEY=public-key$/m);
   assert.equal(
     e2e,
     `SUPABASE_URL=${STATUS.API_URL}\nSUPABASE_SERVICE_ROLE_KEY=service-key\nDATABASE_URL=${STATUS.DB_URL}\n`,
   );
+});
+
+test('the new key and the address inside go to the api alone', () => {
+  const inside = {
+    SUPABASE_SECRET_KEY: 'new-key',
+    SUPABASE_ROWS_URL: 'http://10.254.54.10:8000',
+  };
+  const [api = '', ...others] = written({ ...STATUS, ...inside }, true);
+  const [before = '', ...othersBefore] = written(STATUS, true);
+  assert.equal(
+    api,
+    before.replace(
+      /^(SUPABASE_SERVICE_ROLE_KEY=.*\n)/m,
+      '$1SUPABASE_SECRET_KEY=new-key\nSUPABASE_ROWS_URL=http://10.254.54.10:8000\n',
+    ),
+  );
+  assert.deepEqual(others, othersBefore);
+});
+
+test('the new keys that the CLI tells under its own names change no file', () => {
+  const told = { ...STATUS, PUBLISHABLE_KEY: 'sb_publishable_x', SECRET_KEY: 'sb_secret_x' };
+  assert.deepEqual(written(told, false), written(STATUS, false));
 });
