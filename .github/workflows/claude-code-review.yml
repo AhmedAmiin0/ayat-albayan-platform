@@ -39,12 +39,53 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Note when the review starts
+        id: start
+        run: echo "at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
       # v1.0.275 (the v1 tag on 2026-11-13)
       - name: Run Claude Code Review
+        id: review
         uses: anthropics/claude-code-action@4d75e5f390ee76b2e09c1980ecc99ff3a2e088c8
+        env:
+          # The action stops at the run's first result. Reviewers work in the background by default, so
+          # that result came before any of them reported, and the job ended green with nothing reviewed.
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
           plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
+          # The command's own step 1 stops at a PR it calls trivial or has commented on before.
+          prompt: |
+            /code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
+
+            Step 1 is already done: this pull request is open, is not a draft and needs a review of its
+            current head commit. Do not stop for a small or trivial change, or for an earlier comment.
+            Always run the review agents of step 4, whatever the size of the change, and wait for all of
+            them. Read the changes with `gh pr diff`.
+            End with at least one new comment on the pull request: an inline comment for each new issue,
+            or, when there is none, one `gh pr comment` that starts with "## Code review". Do not post
+            again an issue that an earlier inline comment already reports.
           claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile --filter @ab/scripts
+      - name: Fail a run that reviewed nothing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
+          STARTED: ${{ steps.start.outputs.at }}
+          REVIEWER: claude[bot]
+        run: |
+          d="$RUNNER_TEMP/review-gate" && mkdir -p "$d"
+          for kind in issues pulls; do
+            gh api "repos/$REPO/$kind/$PR/comments?since=$STARTED&per_page=100" \
+              --jq '[.[] | {login: .user.login, created_at, body}]' > "$d/$kind.json"
+          done
+          node tools/scripts/automerge/review-gate/cli.ts "$d"

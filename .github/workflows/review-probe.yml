@@ -1,5 +1,6 @@
 name: review probe
-# Temporary: runs only the tests of the review gate, for a quick answer. Removed before this PR is ready.
+# Temporary: the tests of the review gate, and the review itself with the built-in token. It prints
+# tool names, statuses and counts, never text. Removed before this PR is ready.
 on:
   pull_request:
 
@@ -31,3 +32,160 @@ jobs:
         working-directory: tools/scripts
       - run: pnpm --filter @ab/scripts typecheck
         if: always()
+  own-pr:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Note when the review starts
+        id: start
+        run: echo "at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
+      # v1.0.275 (the v1 tag on 2026-11-13)
+      - name: Run Claude Code Review
+        id: review
+        uses: anthropics/claude-code-action@4d75e5f390ee76b2e09c1980ecc99ff3a2e088c8
+        env:
+          # The action stops at the run's first result. Reviewers work in the background by default, so
+          # that result came before any of them reported, and the job ended green with nothing reviewed.
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
+        with:
+          github_token: ${{ github.token }}
+          display_report: false
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
+          plugins: 'code-review@claude-code-plugins'
+          # The command's own step 1 stops at a PR it calls trivial or has commented on before.
+          prompt: |
+            /code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
+
+            Step 1 is already done: this pull request is open, is not a draft and needs a review of its
+            current head commit. Do not stop for a small or trivial change, or for an earlier comment.
+            Always run the review agents of step 4, whatever the size of the change, and wait for all of
+            them. Read the changes with `gh pr diff`.
+            End with at least one new comment on the pull request: an inline comment for each new issue,
+            or, when there is none, one `gh pr comment` that starts with "## Code review". Do not post
+            again an issue that an earlier inline comment already reports.
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
+
+      - name: Shape of the run
+        if: always()
+        run: |
+          node - "$RUNNER_TEMP/claude-execution-output.json" <<'JS'
+          const list = (v) => (Array.isArray(v) ? v : []);
+          const size = (v) => String(v ?? '').length;
+          const block = (b) => b.type === 'tool_use'
+            ? { tool: b.name, background: b.input?.run_in_background, model: b.input?.model, agent: b.input?.subagent_type,
+                command: b.input?.command?.split(/\s+/).slice(0, 3).join(' ') }
+            : { [b.type]: size(b.text ?? b.thinking) };
+          const shape = {
+            assistant: (m) => ({ content: list(m.message?.content).map(block) }),
+            user: (m) => ({ agent_status: m.tool_use_result?.status,
+              results: list(m.message?.content).map((b) => (b.is_error ? 'error' : b.type)) }),
+            system: (m) => ({ subtype: m.subtype, status: m.status, task_type: m.task_type,
+              live: list(m.tasks ?? m.background_tasks).length }),
+            result: (m) => ({ subtype: m.subtype, turns: m.num_turns, reason: m.terminal_reason, origin: m.origin?.kind,
+              live: list(m.background_tasks).length, ms: m.duration_ms, usd: m.total_cost_usd, chars: size(m.result),
+              denied: list(m.permission_denials).map((d) => d.tool_name) }),
+          };
+          for (const m of JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8')))
+            console.log(JSON.stringify({ t: m.type, sub: m.parent_tool_use_id ? true : undefined, ...shape[m.type]?.(m) }));
+          JS
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/pnpm-store
+      - run: pnpm i --frozen-lockfile --filter @ab/scripts
+      - name: Fail a run that reviewed nothing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
+          STARTED: ${{ steps.start.outputs.at }}
+          REVIEWER: github-actions[bot]
+        run: |
+          d="$RUNNER_TEMP/review-gate" && mkdir -p "$d"
+          for kind in issues pulls; do
+            gh api "repos/$REPO/$kind/$PR/comments?since=$STARTED&per_page=100" \
+              --jq '[.[] | {login: .user.login, created_at, body}]' > "$d/$kind.json"
+          done
+          node tools/scripts/automerge/review-gate/cli.ts "$d"
+  read-only:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        pr: [1671, 1669, 1680]
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Note when the review starts
+        id: start
+        run: echo "at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
+      # v1.0.275 (the v1 tag on 2026-11-13)
+      - name: Run Claude Code Review
+        id: review
+        uses: anthropics/claude-code-action@4d75e5f390ee76b2e09c1980ecc99ff3a2e088c8
+        env:
+          # The action stops at the run's first result. Reviewers work in the background by default, so
+          # that result came before any of them reported, and the job ended green with nothing reviewed.
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
+        with:
+          github_token: ${{ github.token }}
+          display_report: false
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
+          plugins: 'code-review@claude-code-plugins'
+          # The command's own step 1 stops at a PR it calls trivial or has commented on before.
+          prompt: |
+            /code-review:code-review --comment ${{ github.repository }}/pull/${{ matrix.pr }}
+
+            Step 1 is already done: this pull request is open, is not a draft and needs a review of its
+            current head commit. Do not stop for a small or trivial change, or for an earlier comment.
+            Always run the review agents of step 4, whatever the size of the change, and wait for all of
+            them. Read the changes with `gh pr diff`.
+            End with at least one new comment on the pull request: an inline comment for each new issue,
+            or, when there is none, one `gh pr comment` that starts with "## Code review". Do not post
+            again an issue that an earlier inline comment already reports.
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
+
+      - name: Shape of the run
+        if: always()
+        run: |
+          node - "$RUNNER_TEMP/claude-execution-output.json" <<'JS'
+          const list = (v) => (Array.isArray(v) ? v : []);
+          const size = (v) => String(v ?? '').length;
+          const block = (b) => b.type === 'tool_use'
+            ? { tool: b.name, background: b.input?.run_in_background, model: b.input?.model, agent: b.input?.subagent_type,
+                command: b.input?.command?.split(/\s+/).slice(0, 3).join(' ') }
+            : { [b.type]: size(b.text ?? b.thinking) };
+          const shape = {
+            assistant: (m) => ({ content: list(m.message?.content).map(block) }),
+            user: (m) => ({ agent_status: m.tool_use_result?.status,
+              results: list(m.message?.content).map((b) => (b.is_error ? 'error' : b.type)) }),
+            system: (m) => ({ subtype: m.subtype, status: m.status, task_type: m.task_type,
+              live: list(m.tasks ?? m.background_tasks).length }),
+            result: (m) => ({ subtype: m.subtype, turns: m.num_turns, reason: m.terminal_reason, origin: m.origin?.kind,
+              live: list(m.background_tasks).length, ms: m.duration_ms, usd: m.total_cost_usd, chars: size(m.result),
+              denied: list(m.permission_denials).map((d) => d.tool_name) }),
+          };
+          for (const m of JSON.parse(require('node:fs').readFileSync(process.argv[2], 'utf8')))
+            console.log(JSON.stringify({ t: m.type, sub: m.parent_tool_use_id ? true : undefined, ...shape[m.type]?.(m) }));
+          JS
