@@ -71,11 +71,12 @@ export function genderRule({ rows = [aRow()], second, girls = [] }: World = {}) 
     [...systemRoles(), officeRole],
     [profile(BOSS), profile(OFFICE, { role_id: officeRole.id })],
   );
+  const girlsWithMan = vi.fn(() => Promise.resolve(girls));
   const service = new GenderRuleService(
     new GenderRuleSettings(store as never, second),
     new GenderRuleEditor(roles),
-    { girlsWithMan: () => Promise.resolve(girls) } as never,
+    { girlsWithMan } as never,
     new GenderRuleLog(audit as never, events as never),
   );
-  return { service, store, audit, events, logged, announced, rows };
+  return { service, store, audit, events, logged, announced, rows, girlsWithMan };
 }

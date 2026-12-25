@@ -4,37 +4,17 @@ import {
   teacherChoices,
   teacherFits,
   type ListedTeacher,
-  type TeacherMatch,
   type TeachersFor,
 } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
 import { TeachersSettings } from '@/modules/people/teachers/teachers.settings';
+import { after, filePairs, mergePairs, teaches } from './teacher-fit.pairs';
 import { TeacherFitRepo } from './teacher-fit.repo';
-import type {
-  FileChange,
-  MenByStudent,
-  NewPair,
-  StudentFile,
-  TeacherChoice,
-} from './teacher-fit.types';
-
-type Pair = Pick<TeacherMatch, 'teacher' | 'student' | 'isHers'>;
+import type { FileChange, NewPair, Pair, TeacherChoice } from './teacher-fit.types';
 
 const fits = (pair: Pair, ruleOn: boolean): boolean =>
   teacherFits({ ...pair, ruleOn, chosenBy: 'person' });
-
-const menOf = (planned: MenByStudent, studentId: string): readonly string[] =>
-  planned.get(studentId) ?? [];
-
-const teaches = (teacherId: string, { id, teacher_id }: StudentFile, planned: MenByStudent) =>
-  teacher_id === teacherId || menOf(planned, id).includes(teacherId);
-
-/** The file as it stands after the change; a field left out stays. */
-const after = ({ before, change }: FileChange) => ({
-  gender: change.gender === undefined ? before.gender : change.gender,
-  teacher_id: change.teacher_id === undefined ? before.teacher_id : change.teacher_id,
-});
 
 /**
  * Refuses a new pair of a male teacher and a girl with 409 gender_rule, before the save writes
@@ -97,19 +77,11 @@ export class TeacherFit {
     const { before } = edit;
     const next = after(edit);
     if (next.gender === before.gender && next.teacher_id === before.teacher_id) return;
-    const planned = await this.repo.plannedMen([before.id]);
-    const wasGirl = before.gender === 'female';
-    const teacher = next.teacher_id ? await this.repo.teacherGender(next.teacher_id) : null;
-    const isHers = wasGirl && teaches(next.teacher_id ?? '', before, planned);
-    const student = next.gender;
-    await this.assertFits([
-      { teacher, student, isHers },
-      ...menOf(planned, before.id).map(() => ({
-        teacher: 'male' as const,
-        student,
-        isHers: wasGirl,
-      })),
+    const [planned, teacher] = await Promise.all([
+      this.repo.plannedMen([before.id]),
+      this.genderOf(next.teacher_id),
     ]);
+    await this.assertFits(filePairs({ edit, planned, teacher }));
   }
 
   async assertTeacherGender(teacherId: string, gender: Gender | undefined): Promise<void> {
@@ -125,21 +97,19 @@ export class TeacherFit {
       this.repo.students(ids),
       this.repo.plannedMen(ids),
     ]);
-    const kept = files.find((f) => f.id === keptId);
-    const wasGirl = files.some((f) => f.id === mergedId && f.gender === 'female');
+    const [kept, merged] = ids.map((id) => files.find((file) => file.id === id));
     if (!kept) return;
-    await this.assertFits(
-      menOf(planned, mergedId).map((teacherId) => ({
-        teacher: 'male' as const,
-        student: kept.gender,
-        isHers: wasGirl || teaches(teacherId, kept, planned),
-      })),
-    );
+    const teacher = await this.genderOf(kept.teacher_id);
+    await this.assertFits(mergePairs({ kept, merged, planned, teacher }));
   }
 
   /** The girls who still have a man: they go on until the office has found a woman for them. */
   girlsWithMan(): Promise<string[]> {
     return this.repo.girlsTaughtByMen();
+  }
+
+  private genderOf(teacherId: string | null): Promise<Gender | null> {
+    return teacherId ? this.repo.teacherGender(teacherId) : Promise.resolve(null);
   }
 
   /** The setting is read only when the answer depends on it. */

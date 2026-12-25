@@ -60,6 +60,13 @@ describe('TeacherFit.assertFile: a change in the student file', () => {
     await fit.assertFile({ before, change: { gender: 'male', teacher_id: MAN } });
   });
 
+  it('refuses a new man in the save that also clears what the file says of her', async () => {
+    const before = aStudentFile({ teacher_id: WOMAN });
+    const fit = fitOver(fitRepo({ students: [before] }).repo);
+    const change = { gender: null, teacher_id: MAN };
+    await expect(fit.assertFile({ before, change })).rejects.toMatchObject(REFUSED);
+  });
+
   it('refuses nothing while the rule is off', async () => {
     const before = aStudentFile({ gender: null, teacher_id: MAN });
     const fit = fitOver(fitRepo({ ruleOn: false, students: [before], planned }).repo);
@@ -113,12 +120,23 @@ describe('TeacherFit.assertMerge: the lessons of the second file move to the fir
     await expect(merge({}, { students })).resolves.toBeUndefined();
   });
 
-  it('looks at nothing when the kept file is not a girl', async () => {
-    const students = [
-      aStudentFile({ gender: null }),
-      aStudentFile({ id: 'second', gender: 'female' }),
+  it('a kept file without a gender becomes hers: her own man stays, a new one is refused', async () => {
+    const second = aStudentFile({ id: 'second' });
+    const kept = aStudentFile({ gender: null });
+    await expect(merge({}, { students: [kept, second] })).resolves.toBeUndefined();
+    const inFile = { students: [{ ...kept, teacher_id: MAN }, second], planned: {} };
+    await expect(merge({}, inFile)).rejects.toMatchObject(REFUSED);
+    const booked = { students: [kept, second], planned: { girl: [MAN] } };
+    await expect(merge({}, booked)).rejects.toMatchObject(REFUSED);
+  });
+
+  it('lets a man in when the kept file is a boy, or when neither file names a gender', async () => {
+    const files = (gender: 'male' | null) => [
+      aStudentFile({ gender, teacher_id: MAN }),
+      aStudentFile({ id: 'second', gender: null }),
     ];
-    await expect(merge({}, { students })).resolves.toBeUndefined();
+    await expect(merge({}, { students: files('male') })).resolves.toBeUndefined();
+    await expect(merge({}, { students: files(null) })).resolves.toBeUndefined();
   });
 
   it('does not count the teacher in the second file, who does not move', async () => {

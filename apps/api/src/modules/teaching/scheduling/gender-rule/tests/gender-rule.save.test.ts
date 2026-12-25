@@ -44,6 +44,13 @@ describe('PUT /settings/gender-rule: what is refused writes nothing', () => {
     expect(logged).toEqual([]);
   });
 
+  it('a count that fails is told before the write, never after a saved change', async () => {
+    const { service, store, girlsWithMan } = genderRule();
+    girlsWithMan.mockRejectedValueOnce(new Error('no line'));
+    await expect(service.save(looser, BOSS)).rejects.toThrow('no line');
+    expect(store.set).not.toHaveBeenCalled();
+  });
+
   it('a write that fails for another reason is no conflict', async () => {
     const { service, store } = genderRule();
     store.set.mockRejectedValueOnce(new Error('no line'));

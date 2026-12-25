@@ -6,10 +6,16 @@ import { PackageEvents } from '@/common/infra/events/lesson-events';
 import { CourseDraftEnv } from './course-draft.env';
 import { CourseDraftRepo } from './course-draft.repo';
 import { confirmRequest, type CourseDraft } from './course-draft.rules';
-import { httpError } from '@/common/http/errors';
+import { errorCode, httpError } from '@/common/http/errors';
 
-/** A confirm: nothing to book, still unpaid, booked (now or before), or a clash kept the draft. */
-type ConfirmOutcome = 'none' | 'held' | 'booked' | 'clash' | 'failed';
+/** Nothing to book, still unpaid, booked (now or before), or why the draft was kept. */
+type ConfirmOutcome = 'none' | 'held' | 'booked' | 'clash' | 'teacher' | 'failed';
+
+/** What the staff are told: a man for a girl, a time that was taken, or a failure. */
+function missReason(e: unknown): 'clash' | 'teacher' | 'failed' {
+  if (errorCode(e) === 'gender_rule') return 'teacher';
+  return e instanceof HttpException && e.getStatus() < 500 ? 'clash' : 'failed';
+}
 
 /** Unpaid with an open link: picks are a draft, booked on payment with a shared idempotency key. */
 @Injectable()
@@ -41,6 +47,7 @@ export class CourseDrafts implements OnModuleInit {
     const subscriptionId = opts?.course?.subscriptionId;
     if (!subscriptionId) throw httpError(HttpStatus.BAD_REQUEST, 'course_required');
     if (!(await this.repo.held(subscriptionId))) return this.bookNow(req, user);
+    await this.env.course.assertTeacher(req);
     const mine = { subscriptionId, request: req, savedBy: user.id };
     const savedAt = await this.repo.save(mine);
     if (await this.repo.held(subscriptionId)) return { state: 'draft', saved_at: savedAt };
@@ -98,7 +105,7 @@ export class CourseDrafts implements OnModuleInit {
   private async missed(draft: CourseDraft, e: unknown): Promise<ConfirmOutcome> {
     const id = draft.subscriptionId;
     if (await this.env.course.isBooked(id)) return this.done(draft);
-    const reason = e instanceof HttpException && e.getStatus() < 500 ? 'clash' : 'failed';
+    const reason = missReason(e);
     this.log.warn(`course draft ${id} ${reason}: ${String(e)}`);
     await this.env.due.clash(id, { savedBy: draft.savedBy, savedAt: draft.savedAt, reason });
     return reason;

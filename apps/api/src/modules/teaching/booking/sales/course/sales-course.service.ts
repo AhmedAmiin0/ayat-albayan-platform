@@ -5,6 +5,7 @@ import {
 } from '@ab/shared';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { StartBack } from '@/modules/finance/subscriptions';
+import { TeacherFit } from '@/modules/people/teachers';
 import {
   plannedCourseEnd,
   plannedCourseFirstDay,
@@ -31,6 +32,7 @@ export class SalesCourse {
     private readonly queries: SalesCourseRepo,
     private readonly drafts: CourseDraftRepo,
     private readonly start: StartBack,
+    private readonly fit: TeacherFit,
   ) {}
 
   /**
@@ -68,6 +70,13 @@ export class SalesCourse {
    */
   async isReplay(req: BookingRequest): Promise<boolean> {
     return req.clientRequestId ? this.queries.requested(req.clientRequestId) : false;
+  }
+
+  /**
+   * 409 gender_rule before a draft is saved (R-OPEN-01): after the payment it could only be missed.
+   */
+  assertTeacher({ teacherId, ...req }: BookingRequest): Promise<void> {
+    return this.fit.assertPair({ teacherId, studentIds: 'studentIds' in req ? req.studentIds : [] });
   }
 
   /** Is the package held (unpaid with an open link): booked only after its payment? */

@@ -2,6 +2,7 @@ import type { Gender } from '@ab/catalog';
 import { OCCUPYING_LESSON_STATUSES } from '@ab/schedule';
 import { readSettings } from '@ab/settings';
 import { Inject, Injectable } from '@nestjs/common';
+import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows } from '@/common/db/errors';
 import type { MenByStudent, StudentFile } from './teacher-fit.types';
@@ -14,14 +15,15 @@ const stillRuns = (now: Date) => `ends_on.is.null,ends_on.gte.${now.toISOString(
 /** What the rule for girls' teachers asks: who teaches whom today. */
 @Injectable()
 export class TeacherFitRepo {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly store: ConfigStore,
+  ) {}
 
   /** Never from the cache: an old copy could let a pair through that was just forbidden. */
   async ruleOn(): Promise<boolean> {
-    const stored = rows(
-      await this.db.from('settings').select('key, value').eq('key', 'gender_rule'),
-    );
-    return readSettings(stored).gender_rule;
+    const stored = await this.store.fresh();
+    return readSettings(stored.rows).gender_rule;
   }
 
   async teacherGender(id: string): Promise<Gender | null> {

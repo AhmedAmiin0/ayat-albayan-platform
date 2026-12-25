@@ -55,9 +55,9 @@ export class CourseExtendReader {
     return { id, plan };
   }
 
-  /** The new lessons are the first rule's: 409 gender_rule when its man would be new to a girl. */
+  /** 409 gender_rule when a day that goes on has a man who would be new to a girl. */
   private async assertTeacher({ plan, rules, studentId }: NextLessons): Promise<void> {
-    const next = rules.find((r) => r.id === plan.ruleIds[0]);
-    if (next) await this.course.assertTeacher(next.teacher_id, studentId);
+    const next = rules.filter((r) => plan.ruleIds.includes(r.id)).map((r) => r.teacher_id);
+    await Promise.all([...new Set(next)].map((id) => this.course.assertTeacher(id, studentId)));
   }
 }

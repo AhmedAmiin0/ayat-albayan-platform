@@ -6,6 +6,7 @@ import type { CourseRule } from '@/modules/teaching/booking/sales/course/sales-c
 import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import { SalesCourse } from '@/modules/teaching/booking/sales/course/sales-course.service';
 import { CourseViews } from '@/modules/teaching/booking/sales/course/sales-course.view';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { StartBack } from '@/modules/finance/subscriptions';
 
 /** No payment link held and no draft. */
@@ -36,7 +37,7 @@ function setup(booked = false, drafts: object = noDrafts) {
   };
   const start = { back: vi.fn().mockResolvedValue({}) } as unknown as StartBack;
   const repo = queries as unknown as SalesCourseRepo;
-  const course = new SalesCourse(repo, drafts as CourseDraftRepo, start);
+  const course = new SalesCourse(repo, drafts as CourseDraftRepo, start, aFit());
   const views = new CourseViews(repo, drafts as CourseDraftRepo);
   return { options: course.options.bind(course), view: views.view.bind(views) };
 }

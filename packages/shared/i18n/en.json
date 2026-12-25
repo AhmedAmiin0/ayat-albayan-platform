@@ -10791,6 +10791,7 @@
     "save": "Save the days",
     "clashTitle": "The lesson days could not be booked after the payment",
     "clashText": "one of the picked times is now taken, so pick the lesson days again",
+    "teacherText": "girls are taught by women only, so pick a woman teacher and book the lesson days",
     "failText": "the picked lesson days could not be booked after the payment, so open the lesson days and book them"
   },
   "reportPage": {
@@ -12442,11 +12443,13 @@
     "nobody": "No woman teacher is available for this program right now.",
     "hers": "Her teacher today",
     "hersNote": "He may go on with her until you choose a woman teacher for her.",
+    "hersStays": "Her teacher today stays",
     "woman": "Woman teacher",
     "man": "Man teacher",
     "refused": "Not saved: only women teach girls. Choose a woman teacher.",
     "genderRefused": "Choose a woman teacher for her first, then change the gender.",
     "audit": "Change of the rule for girls' teachers",
+    "mergeRefused": "Not merged: lessons with a man teacher would move to this girl. Move them to a woman teacher first, then merge.",
     "teacherRefused": "Not saved: girls study with this teacher now, and only women teach girls."
   }
 }

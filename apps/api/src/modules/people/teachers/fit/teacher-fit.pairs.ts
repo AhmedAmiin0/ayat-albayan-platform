@@ -1,0 +1,51 @@
+import type { Gender } from '@ab/catalog';
+import type { FileChange, MenByStudent, MergedFiles, Pair, StudentFile } from './teacher-fit.types';
+
+export const menOf = (planned: MenByStudent, studentId: string): readonly string[] =>
+  planned.get(studentId) ?? [];
+
+export const teaches = (
+  teacherId: string,
+  { id, teacher_id }: StudentFile,
+  planned: MenByStudent,
+): boolean => teacher_id === teacherId || menOf(planned, id).includes(teacherId);
+
+/** The file as it stands after the change; a field left out stays. */
+export const after = ({ before, change }: FileChange) => ({
+  gender: change.gender === undefined ? before.gender : change.gender,
+  teacher_id: change.teacher_id === undefined ? before.teacher_id : change.teacher_id,
+});
+
+interface ChangedFile {
+  edit: FileChange;
+  planned: MenByStudent;
+  /** The gender of the teacher the file names after the change. */
+  teacher: Gender | null;
+}
+
+/** Clearing the gender does not make her a stranger: she is judged as the file knew her. */
+export function filePairs({ edit, planned, teacher }: ChangedFile): Pair[] {
+  const { before } = edit;
+  const next = after(edit);
+  const student = next.gender ?? before.gender;
+  const wasGirl = before.gender === 'female';
+  const isHers = wasGirl && teaches(next.teacher_id ?? '', before, planned);
+  const men = menOf(planned, before.id);
+  return [
+    { teacher, student, isHers },
+    ...men.map(() => ({ teacher: 'male' as const, student, isHers: wasGirl })),
+  ];
+}
+
+/** Whoever taught a girl in either file goes on; the merged file names the gender the kept lacks. */
+export function mergePairs({ kept, merged, planned, teacher }: MergedFiles): Pair[] {
+  const student = kept.gender ?? merged?.gender ?? null;
+  const files = [kept, ...(merged ? [merged] : [])];
+  const girls = files.filter((file) => file.gender === 'female');
+  const isHers = (id: string) => girls.some((girl) => teaches(id, girl, planned));
+  const men = files.flatMap((file) => menOf(planned, file.id));
+  return [
+    { teacher, student, isHers: isHers(kept.teacher_id ?? '') },
+    ...men.map((id) => ({ teacher: 'male' as const, student, isHers: isHers(id) })),
+  ];
+}
