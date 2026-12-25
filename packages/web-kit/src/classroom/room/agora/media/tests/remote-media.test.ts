@@ -48,14 +48,34 @@ describe('the others’ sound and picture on Agora', () => {
     );
   });
 
-  it('says so when a picture gets another track or stops', async () => {
+  it('says so when a picture gets another track, with the new one in place, or stops', async () => {
     const { client, changed } = open();
     const user = client.comes(11);
     client.shows(user, 'video');
     await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce());
+    const shown: (string | undefined)[] = [];
+    changed.mockImplementation(() => shown.push(user.videoTrack?.media.id));
     user.videoTrack?.replaces();
+    await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(2));
+    expect(shown).toEqual([user.videoTrack?.media.id]);
     client.hides(user, 'video');
     expect(changed).toHaveBeenCalledTimes(3);
+  });
+
+  it('says so once, however often the camera went off and on', async () => {
+    const { client, changed } = open();
+    const user = client.comes(11);
+    const goesOn = async () => {
+      changed.mockClear();
+      client.shows(user, 'video');
+      await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce());
+    };
+    await goesOn();
+    client.hides(user, 'video');
+    await goesOn();
+    user.videoTrack?.replaces();
+    await Promise.resolve();
+    expect(changed).toHaveBeenCalledTimes(2);
   });
 
   it('takes in nothing of this page’s own screen', () => {

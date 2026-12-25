@@ -28,8 +28,13 @@ export class FakeRtc extends FakeEmitter {
   renewToken = vi.fn((_token: string) => Promise.resolve());
   sendStreamMessage = vi.fn((_packet: Uint8Array, _retry: boolean) => Promise.resolve());
 
+  /** The SDK gives a person's track back when their sound or picture returns. */
+  private readonly given = new Map<string, FakeTrack>();
+
   subscribe = vi.fn((user: FakeUser, kind: Kind) => {
-    const track = new FakeTrack(`remote-${kind}`);
+    const key = `${kind}-${user.uid}`;
+    const track = this.given.get(key) ?? new FakeTrack(`remote-${kind}`);
+    this.given.set(key, track);
     user[TRACKS[kind]] = track;
     return Promise.resolve(track);
   });

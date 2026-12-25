@@ -25,10 +25,11 @@ export class FakeTrack extends FakeEmitter {
 
   getMediaStreamTrack = () => this.media;
 
-  /** The browser gave it another track underneath: its picture must be attached again. */
+  /** Another track of the browser underneath: like the SDK, it says so and only then stores it. */
   replaces(): void {
-    this.media = this.newMedia();
-    this.emit('track-updated');
+    const next = this.newMedia();
+    this.emit('track-updated', next);
+    this.media = next;
   }
 
   private newMedia() {

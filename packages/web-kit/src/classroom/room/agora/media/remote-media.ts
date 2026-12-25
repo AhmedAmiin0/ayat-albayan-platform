@@ -1,6 +1,7 @@
 import { RemoteStreamFallbackType, type IAgoraRTCRemoteUser } from 'agora-rtc-sdk-ng/esm';
 import { reportWebError } from '@ab/web-kit/boot/web-errors';
 import type { RemoteKind, RemoteOptions } from './media.types';
+import { onceStored } from './once-stored';
 
 /** On a weak network, the small picture instead of none. */
 const { LOW_STREAM } = RemoteStreamFallbackType;
@@ -19,12 +20,13 @@ const MISSING: Readonly<Record<RemoteKind, (user: IAgoraRTCRemoteUser) => boolea
 export function watchRemote({ client, isMine, showed, changed }: RemoteOptions): {
   stop: () => void;
 } {
+  const replaced = onceStored(changed);
   const TAKE: Readonly<Record<RemoteKind, (user: IAgoraRTCRemoteUser) => Promise<void>>> = {
     audio: async (user) => (await client.subscribe(user, 'audio')).play(),
     video: async (user) => {
       showed(Number(user.uid));
       const track = await client.subscribe(user, 'video');
-      track.on('track-updated', changed);
+      track.on('track-updated', replaced);
       await client.setStreamFallbackOption(user.uid, LOW_STREAM);
     },
   };
@@ -59,9 +61,8 @@ export function watchRemote({ client, isMine, showed, changed }: RemoteOptions):
   });
   client.on('user-unpublished', changed);
   client.on('connection-state-change', (state) => {
-    if (state !== 'CONNECTED') return;
     const others = client.remoteUsers.filter(({ uid }) => !isMine(Number(uid)));
-    others.forEach((user) => KINDS.forEach((kind) => again(user, kind)));
+    if (state === 'CONNECTED') others.forEach((user) => KINDS.forEach((kind) => again(user, kind)));
   });
   return {
     stop: () => {

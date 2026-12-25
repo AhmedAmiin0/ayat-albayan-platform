@@ -71,6 +71,17 @@ describe('my microphone and camera on Agora', () => {
     expect([media.mic.isOn(), media.camera.isOn()]).toEqual([false, false]);
   });
 
+  it('shows my camera’s new picture when the browser gives it another track', async () => {
+    const { media, changed } = open();
+    await media.camera.set(true);
+    const mine = sdk.main().publish.mock.calls[0]?.[0];
+    const shown: (string | undefined)[] = [];
+    changed.mockImplementation(() => shown.push(mine?.media.id));
+    mine?.replaces();
+    await Promise.resolve();
+    expect(shown).toEqual([mine?.media.id]);
+  });
+
   it('mutes the microphone but closes the camera, whose light must go out', async () => {
     const { media } = open();
     await media.start({ mic: true, cam: true });

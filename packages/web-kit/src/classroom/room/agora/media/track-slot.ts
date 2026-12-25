@@ -2,6 +2,7 @@ import type { ILocalTrack } from 'agora-rtc-sdk-ng/esm';
 import { isDeviceGone, namedDeviceError } from '@ab/web-kit/classroom/room/agora/sdk';
 import { refused } from '@ab/web-kit/classroom/room/engine';
 import type { DeviceKit, DevicePorts, TrackSlot } from './media.types';
+import { onceStored } from './once-stored';
 
 /** The chosen device, or the default one when it is not plugged in any more. */
 async function openDevice<T extends ILocalTrack>(kit: DeviceKit<T>, id?: string): Promise<T> {
@@ -69,7 +70,7 @@ export function trackSlot<T extends ILocalTrack>(
   const open = async (deviceId?: string): Promise<void> => {
     track = await publishDevice(() => openDevice(kit, deviceId), client, stayOpen);
     track.on('track-ended', lost);
-    track.on('track-updated', changed);
+    track.on('track-updated', onceStored(changed));
   };
   const drop = async (): Promise<void> => {
     const gone = track;
