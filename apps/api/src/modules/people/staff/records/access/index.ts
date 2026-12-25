@@ -1,4 +1,4 @@
-export type { StaffReader, StaffReading, StaffSees } from './access.types';
+export type { StaffReader, StaffSees } from './access.types';
 export { StaffAccess } from './staff-access';
 export { StaffAccessModule } from './staff-access.module';
 export { StaffClock } from './staff-clock.settings';

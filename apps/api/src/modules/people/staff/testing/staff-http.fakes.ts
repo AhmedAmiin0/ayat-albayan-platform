@@ -18,7 +18,7 @@ export const USERS = {
   person: user('a0000000-0000-4000-8000-000000000003', 'teacher'),
 } as const;
 
-export interface CallInput {
+interface CallInput {
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   url: string;
   token?: keyof typeof USERS;

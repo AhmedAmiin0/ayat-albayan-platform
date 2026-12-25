@@ -86,7 +86,7 @@ export async function acceptPaper(tx: Tx, input: AcceptedPaper): Promise<boolean
   return row?.ok ?? false;
 }
 
-export interface StoredPaper {
+interface StoredPaper {
   accepted: boolean;
   until: string | null;
   replaced_by: string | null;

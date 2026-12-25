@@ -36,7 +36,7 @@ deductions. 3 = pay run and statements. One pull request per wave.
 | Rights | `packages/catalog/src/permissions/catalog.staff.ts`, new area `hr` |
 | Contracts | `packages/shared/src/people/staff/{config,records,papers}`, `packages/shared/src/schedule/stand-in` |
 | Pure rules | `packages/schedule/src/engine/stand-in/` |
-| API | `apps/api/src/modules/people/staff/{gate,config,records,papers}`, `apps/api/src/modules/teaching/lessons/reschedule/stand-in` (`lessons` is at 12 folders) |
+| API | `apps/api/src/modules/people/staff/{config,records,papers}`, `apps/api/src/modules/platform/hr-gate` (the part switch alone, so that other modules load nothing else), `apps/api/src/modules/teaching/lessons/reschedule/stand-in` (`lessons` is at 12 folders) |
 | Client logic | `packages/client-core/src/people/staff/{records,papers}`, `…/teaching/lessons/stand-in` |
 | Web | `apps/staff-web/src/features/people/staff/{settings,records}`, `…/teaching/schedule/stand-in`; routes `/admin/settings/hr`, `/admin/staff`, `/admin/staff/$id`, `/admin/leave-lessons`, `/admin/leave-lessons/$id` |
 | Phone | `apps/staff-mobile/src/account/staff` (route `more/account/papers`), `apps/staff-mobile/src/teaching/stand-in` (routes `more/leave-lessons`, `more/leave-lessons/[id]`; it imports neither `@/today` nor `@/calendar`) |
@@ -121,7 +121,7 @@ are public settings (`form: false`, `patch: false`), the values of §2 are not.
 
 1. **Foundation** (first, alone): tables, bucket, keys, types, settings, contracts, builders,
    events (`staff_member.changed`, `staff_paper.changed`, `lesson.stand_in_set`, ids only), the
-   pure rules (`hrPartOn`, paper state, stand-in fit and order), the api's `gate` and `config`, client-core calls, keys and query options for every route above.
+   pure rules (`hrPartOn`, paper state, stand-in fit and order), the api's `hr-gate` and `config`, client-core calls, keys and query options for every route above.
 2. **API staff and papers:** `staff`, `papers`, the reminder job, me routes.
 3. **API stand-in:** `stand-in`, the notice, the confirmation that stays, the narrowed scope.
 4. **Web settings and staff:** boards Main, SetPapers, SetDepartments, Staff, StaffFile, with nav,

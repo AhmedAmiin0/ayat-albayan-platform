@@ -13,7 +13,7 @@ export async function asApi<T>(tx: Tx, query: () => Promise<T>): Promise<T> {
   return result;
 }
 
-export interface StaffPageAsk {
+interface StaffPageAsk {
   /** The database holds other specs' people too: only these are listed. */
   ids: readonly string[];
   now: string;
@@ -27,7 +27,7 @@ export interface StaffPageAsk {
   limit?: number;
 }
 
-export interface StaffPageRow {
+interface StaffPageRow {
   id: string;
   name: string;
   name_key: string;
@@ -57,7 +57,7 @@ export function staffPage(tx: Tx, ask: StaffPageAsk): Promise<StaffPageRow[]> {
 export const namesOf = async (tx: Tx, ask: StaffPageAsk): Promise<string[]> =>
   (await staffPage(tx, ask)).map((row) => row.name);
 
-export interface NewContract {
+interface NewContract {
   member: string;
   from: string;
   until?: string;

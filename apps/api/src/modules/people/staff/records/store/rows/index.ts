@@ -1,6 +1,5 @@
 export { staffContractRowSchema, type StaffContractRow } from './staff-contract-row.schemas';
 export {
-  staffDepartmentRowSchema,
   staffDepartmentRowsSchema,
   type StaffDepartmentRow,
   type StaffDepartmentRows,
