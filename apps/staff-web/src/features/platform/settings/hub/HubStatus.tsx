@@ -8,6 +8,7 @@ import { sendGateQuery } from '@/features/messaging/messaging/api';
 import { sendingChip } from '@/features/messaging/messaging/sending-chip';
 import { settingsQuery } from '@/lib/settings/settings-api';
 import { CrmHubState } from './CrmHubState';
+import { HrHubState } from './HrHubState';
 import { googleChips, integrationChips, valuesSummary, type HubChip } from './hub-status';
 import type { HubDestination } from './hub-paths';
 
@@ -74,6 +75,7 @@ const STATE = {
   values: ValuesState,
   communications: CommsState,
   crm: CrmHubState,
+  hr: HrHubState,
   integrations: IntegrationsState,
   google: GoogleState,
   appearance: AppearanceState,

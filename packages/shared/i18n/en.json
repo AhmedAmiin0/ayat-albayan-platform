@@ -12573,6 +12573,224 @@
         "body": "Someone on the staff sent a paper. Open it to accept it."
       }
     },
+    "settingsPage": {
+      "hubDesc": "Staff files, papers and leave, with a switch for each part",
+      "loadError": "The staff settings could not be loaded.",
+      "saveError": "The change could not be saved. Try again.",
+      "needsFirst": "Turn on the part it needs first",
+      "tabsLabel": "Staff settings",
+      "tabs": {
+        "parts": "Parts",
+        "papers": "Papers",
+        "departments": "Departments"
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "waiting": "Waiting"
+      },
+      "partsOn": {
+        "one": "One part on",
+        "two": "Two parts on",
+        "few": "{n} parts on",
+        "other": "{n} parts on"
+      },
+      "partsNone": "No parts on",
+      "partsAll": "All parts on",
+      "needs": "Needs “{part}”",
+      "waits": "Works once “{part}” is on",
+      "usedBy": "Used by: {who}",
+      "users": {
+        "leave_lessons": "the lesson coordinator",
+        "staff_file": "the office",
+        "leave_requests": "everyone on the staff",
+        "adjustments": "accounts",
+        "pay_run": "accounts and the office"
+      },
+      "partSettings": "Settings",
+      "partSettingsOf": "Settings of {part}",
+      "alone": {
+        "title": "Separate parts",
+        "desc": "They work on their own, even while “Staff” is off."
+      }
+    },
+    "paperKinds": {
+      "add": "Kind of paper",
+      "caption": "Kinds of papers",
+      "loadError": "The kinds of papers could not be loaded.",
+      "empty": "No kinds of papers yet",
+      "emptyHint": "Add the papers the academy asks its staff for.",
+      "columns": {
+        "name": "Paper",
+        "audience": "For",
+        "required": "Required",
+        "reminders": "Reminder before it ends",
+        "keep": "Kept for",
+        "edit": "Edit"
+      },
+      "requiredOf": "{name} is required",
+      "requiredWords": {
+        "on": "Required",
+        "off": "Optional"
+      },
+      "edit": "Edit {name}",
+      "off": "Off",
+      "days": {
+        "one": "One day",
+        "two": "Two days",
+        "few": "{n} days",
+        "other": "{n} days"
+      },
+      "lastDay": "Last day",
+      "noReminder": "No reminder",
+      "keepYears": {
+        "one": "One year after the work ends",
+        "two": "Two years after the work ends",
+        "few": "{n} years after the work ends",
+        "other": "{n} years after the work ends"
+      },
+      "keepMonths": {
+        "one": "One month after the work ends",
+        "two": "Two months after the work ends",
+        "few": "{n} months after the work ends",
+        "other": "{n} months after the work ends"
+      },
+      "keepNone": "Never deleted",
+      "keepZero": "Until the work ends",
+      "keepNote": "Without a time to keep it, the paper is never deleted.",
+      "dialog": {
+        "create": "New kind of paper",
+        "nameAr": "Name in Arabic",
+        "nameEn": "Name in English",
+        "nameEnHint": "Optional. The Arabic name shows when it is empty.",
+        "audience": "Who is this paper for?",
+        "required": "Required",
+        "requiredHint": "It counts as missing for anyone who has not given it.",
+        "remind": "How many days before it ends to remind?",
+        "remindHint": "Up to 5 numbers with commas between them, such as 60, 30. Leave it empty for no reminder.",
+        "remindError": "Enter up to 5 numbers from 0 to 365, with commas between them",
+        "keep": "Kept after the work ends (in months)",
+        "keepError": "Enter a number from 0 to 240, or leave it empty",
+        "active": "In use",
+        "activeHint": "When it is off nobody is asked for it, and the saved papers stay."
+      }
+    },
+    "departments": {
+      "add": "New department",
+      "caption": "Departments",
+      "loadError": "The departments could not be loaded.",
+      "empty": "No departments yet",
+      "emptyHint": "Add the academy’s departments, then set each person’s department in their file.",
+      "columns": {
+        "name": "Department",
+        "leader": "Direct leader",
+        "people": "Staff",
+        "edit": "Edit"
+      },
+      "edit": "Edit {name}",
+      "off": "Off",
+      "noLeader": "No leader",
+      "pickLeader": "Choose a leader",
+      "pickLeaderOf": "Choose a leader for {name}",
+      "people": {
+        "one": "One person",
+        "two": "Two people",
+        "few": "{n} people",
+        "other": "{n} people"
+      },
+      "nobody": "Nobody yet",
+      "without": "No department: {n}",
+      "assign": "Set the department",
+      "dialog": {
+        "name": "Department name",
+        "leader": "Direct leader",
+        "active": "In use",
+        "activeHint": "When it is off it cannot be chosen, and it stays in the files of the people in it."
+      }
+    },
+    "picker": {
+      "search": "Search by name",
+      "none": "No leader",
+      "loadError": "The names could not be loaded.",
+      "empty": "Nobody on the staff list yet",
+      "nobody": "No name matches your search",
+      "more": "Type part of the name to see others."
+    },
+    "list": {
+      "search": "Search by name",
+      "add": "New person",
+      "addExisting": "Add existing people: {n}",
+      "loadError": "The staff list could not be loaded.",
+      "columns": {
+        "person": "Person",
+        "department": "Department",
+        "manager": "Direct leader",
+        "work": "Paid",
+        "papers": "Papers",
+        "state": "State"
+      },
+      "noDepartment": "No department",
+      "noManager": "No leader",
+      "noContract": "No contract",
+      "quick": {
+        "papers": "Papers ending",
+        "away": "On leave today"
+      },
+      "filters": {
+        "state": "State",
+        "department": "Department",
+        "papers": "Papers",
+        "all": "All"
+      },
+      "paperStates": {
+        "missing": "Missing",
+        "ended": "Ended",
+        "ending": "Ending soon",
+        "complete": "Complete"
+      },
+      "empty": "Nobody on the staff list yet",
+      "emptyHint": "Add the people who work at the academy, so each has a file.",
+      "noMatch": "Nobody matches your search",
+      "working": {
+        "one": "One person working now",
+        "two": "Two people working now",
+        "few": "{n} people working now",
+        "other": "{n} people working now"
+      },
+      "pager": "Pages of the staff list",
+      "left": "Last day: {day}"
+    },
+    "newPerson": {
+      "title": "New person",
+      "who": "Who is it?",
+      "whoOwn": "Somebody without an account",
+      "whoHint": "Teachers and people with an account who are not added yet.",
+      "name": "Name",
+      "phone": "WhatsApp number",
+      "phoneHint": "Optional. Choose the country, then enter the number.",
+      "jobTitle": "Job title",
+      "department": "Department",
+      "workKind": "Kind of work",
+      "startedOn": "First day of work",
+      "submit": "Add and open the file"
+    },
+    "existing": {
+      "title": "Add existing people",
+      "intro": "Teachers and people with an account who have no file yet. A file is made for each person you choose, and nobody gets a message.",
+      "all": "Choose all",
+      "submit": "Add {n}",
+      "atOnce": "{n} can be added at a time. The rest show after that.",
+      "none": "Everybody has been added already",
+      "loadError": "The names could not be loaded.",
+      "added": {
+        "one": "One person added",
+        "two": "Two people added",
+        "few": "{n} people added",
+        "other": "{n} people added"
+      },
+      "nobodyAdded": "Nobody was added",
+      "skipped": "Not added"
+    },
     "standIn": {
       "choices": {
         "stand_in": "Stand-in",
@@ -12718,7 +12936,7 @@
     "parts": {
       "module": {
         "name": "Staff",
-        "desc": "Turning the whole section off hides it from the menu and keeps its data."
+        "desc": "Runs the three parts under it. Turning it off hides them from the menu and keeps their data."
       },
       "leave_lessons": {
         "name": "Leave and its lessons",

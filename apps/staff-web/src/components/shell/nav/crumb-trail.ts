@@ -1,7 +1,7 @@
 import { t } from '@ab/web-kit';
 import { ADMIN_NAV_ITEMS } from './admin-nav-items';
 
-type CrumbTarget = '/admin' | '/admin/students' | '/admin/teachers';
+type CrumbTarget = '/admin' | ProfileSection['to'];
 export interface Crumb {
   label: string;
   /** Linked crumbs; the last one (current page) has none. */
@@ -10,7 +10,12 @@ export interface Crumb {
 
 interface Section {
   label: string;
-  profile?: string;
+}
+
+/** A section whose rows open a page of their own. */
+interface ProfileSection extends Section {
+  to: '/admin/students' | '/admin/teachers' | '/admin/staff';
+  profile: string;
 }
 
 /** Each nav page under its nav name, so the trail, the nav and the heading agree (docs/65 UX-9). */
@@ -20,9 +25,17 @@ const NAV_SECTIONS: Record<string, Section> = Object.fromEntries(
 
 const SECTIONS: Record<string, Section> = {
   ...NAV_SECTIONS,
-  students: { label: t.nav.students, profile: t.students.profile },
-  teachers: { label: t.nav.teachers, profile: t.teachers.profile },
   book: { label: t.booking.title },
+};
+
+const PROFILES: Record<string, ProfileSection> = {
+  students: { label: t.nav.students, to: '/admin/students', profile: t.students.profile },
+  teachers: { label: t.nav.teachers, to: '/admin/teachers', profile: t.teachers.profile },
+  staff: {
+    label: t.hr.parts.module.name,
+    to: '/admin/staff',
+    profile: t.hr.parts.staff_file.name,
+  },
 };
 
 /** /admin/students/$id/reports[/$lessonId]: the report history, or one report. */
@@ -38,8 +51,7 @@ export function crumbsFor(pathname: string): Crumb[] {
   const s = SECTIONS[section];
   if (!s) return [];
   if (section === 'students' && sub === 'reports') return reportCrumbs(lessonId);
-  if (id && s.profile && (section === 'students' || section === 'teachers')) {
-    return [{ label: s.label, to: `/admin/${section}` }, { label: s.profile }];
-  }
+  const page = PROFILES[section];
+  if (id && page) return [{ label: page.label, to: page.to }, { label: page.profile }];
   return [{ label: t.nav.dashboard, to: '/admin' }, { label: s.label }];
 }

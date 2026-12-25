@@ -1,0 +1,1 @@
+export { ModuleBanner } from './ModuleBanner';

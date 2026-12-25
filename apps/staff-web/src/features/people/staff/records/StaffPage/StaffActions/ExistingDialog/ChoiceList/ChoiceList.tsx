@@ -1,0 +1,32 @@
+import { STAFF_IMPORT_MAX } from '@ab/shared';
+import { Checkbox, t } from '@ab/web-kit';
+import {
+  candidateKey,
+  roleText,
+} from '@/features/people/staff/records/StaffPage/StaffActions/candidates';
+import type { ChoiceListProps } from './ChoiceList.types';
+
+export function ChoiceList(props: ChoiceListProps) {
+  const E = t.hr.existing;
+  if (props.people.length === 0) return <p className="text-ink-2">{E.none}</p>;
+  return (
+    <div className="grid gap-2">
+      {props.hasMore && (
+        <p className="text-sm text-ink-2">{E.atOnce.replace('{n}', String(STAFF_IMPORT_MAX))}</p>
+      )}
+      <Checkbox label={E.all} checked={props.isAll} onCheckedChange={props.onToggleAll} />
+      <ul className="grid gap-1 border-t border-rule pt-2">
+        {props.people.map((one) => (
+          <li key={candidateKey(one)}>
+            <Checkbox
+              label={one.name}
+              hint={roleText(one)}
+              checked={props.isChosen(candidateKey(one))}
+              onCheckedChange={() => props.onToggle(candidateKey(one))}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -1,0 +1,1 @@
+export { KindRow } from './KindRow';

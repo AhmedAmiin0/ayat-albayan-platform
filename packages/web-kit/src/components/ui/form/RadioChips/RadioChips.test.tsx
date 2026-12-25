@@ -93,4 +93,19 @@ describe('RadioChips', () => {
     const names = screen.getAllByRole('radio').map((r) => r.getAttribute('name'));
     expect(new Set(names)).toEqual(new Set(['t']));
   });
+
+  it('a legend that is said elsewhere on the screen is read and not drawn again', () => {
+    render(
+      <RadioChips
+        name="g"
+        legend="الجنس"
+        legendHidden
+        options={OPTIONS}
+        value={null}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'الجنس' })).toBeTruthy();
+    expect(screen.getByText('الجنس').className).toContain('sr-only');
+  });
 });

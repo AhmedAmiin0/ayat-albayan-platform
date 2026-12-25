@@ -1,0 +1,46 @@
+import { PhoneNumberField } from '@ab/web-kit';
+import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
+import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
+import { isOwnPerson, OWN_NAME } from './new-person-dialog.helpers';
+import type { NewPersonDialogProps } from './NewPersonDialog.types';
+import { useNewPersonDialog } from './use-new-person-dialog';
+
+/** The least a file needs; the rest is written in the file itself, which opens next. */
+export function NewPersonDialog(props: NewPersonDialogProps) {
+  const { words, form, entry, choices, who } = useNewPersonDialog(props);
+  return (
+    <StaffFormDialog
+      form={form}
+      title={words.title}
+      submitLabel={words.submit}
+      onClose={props.onClose}
+    >
+      {props.candidates.length > 0 && (
+        <form.AppField name="who">
+          {(f) => <SelectField {...who} value={f.state.value} onChange={f.handleChange} />}
+        </form.AppField>
+      )}
+      <form.Subscribe selector={isOwnPerson}>
+        {(isOwn) =>
+          isOwn && (
+            <>
+              <form.AppField name="own_name">{(f) => <f.TextField {...OWN_NAME} />}</form.AppField>
+              <PhoneNumberField entry={entry} label={words.phone} hint={words.phoneHint} />
+            </>
+          )
+        }
+      </form.Subscribe>
+      <form.AppField name="job_title">
+        {(f) => <f.TextField label={words.jobTitle} maxLength={80} />}
+      </form.AppField>
+      {choices.map(({ name, ...choice }) => (
+        <form.AppField key={name} name={name}>
+          {(f) => <SelectField {...choice} value={f.state.value} onChange={f.handleChange} />}
+        </form.AppField>
+      ))}
+      <form.AppField name="started_on">
+        {(f) => <f.TextField label={words.startedOn} type="date" dir="ltr" />}
+      </form.AppField>
+    </StaffFormDialog>
+  );
+}

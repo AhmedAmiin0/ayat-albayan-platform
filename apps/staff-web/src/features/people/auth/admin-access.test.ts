@@ -51,6 +51,16 @@ describe('pagePermission', () => {
     expect(adminRedirect(me('contacts.read'), '/admin/contacts/import')).toBe('/admin/contacts');
   });
 
+  it('the staff list and a file open with either right; the page of the parts is a settings page', () => {
+    for (const path of ['/admin/staff', '/admin/staff/s1']) {
+      expect(pagePermission(path)).toEqual(['staff.read', 'staff.papers']);
+      expect(adminRedirect(me('staff.read'), path)).toBeNull();
+      expect(adminRedirect(me('staff.papers'), path)).toBeNull();
+      expect(adminRedirect(me('users.read'), path)).toBe('/admin/users');
+    }
+    expect(pagePermission('/admin/settings/hr')).toBe('settings.read');
+  });
+
   it('does not confuse prefixes and leaves unknown paths open', () => {
     expect(pagePermission('/admin/paymentsx')).toBeNull();
     expect(pagePermission('/teacher')).toBeNull();
@@ -71,6 +81,11 @@ describe('adminRedirect', () => {
     expect(firstAllowedPage(me('contacts.read', 'payments.read'))).toBe('/admin/payments');
     expect(firstAllowedPage(me('tags.manage', 'users.read'))).toBe('/admin/users');
     expect(firstAllowedPage(me('contacts.read'))).toBe('/admin/contacts');
+  });
+
+  it('lands on the staff list last too, and still finds it for somebody with nothing else', () => {
+    expect(firstAllowedPage(me('staff.read', 'users.read'))).toBe('/admin/users');
+    expect(firstAllowedPage(me('staff.papers'))).toBe('/admin/staff');
   });
 
   it('sends a user with no admin page to /login', () => {

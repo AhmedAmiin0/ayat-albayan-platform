@@ -72,6 +72,11 @@ const savedRepliesMatch = (query: string): boolean => matchesText(`${t.savedRepl
 
 const googleMatch = (query: string): boolean => matchesText(`${H.googleName} ${t.googleSync.title} ${t.googleSync.intro}`, query);
 
+const HR = t.hr;
+const HR_WORDS = [...Object.values(HR.parts), ...Object.values(HR.settings)]
+  .map(({ name, desc }) => `${name} ${desc}`)
+  .join(' ');
+
 /** The module pages the search reaches, in hub order. */
 const MODULES: readonly ModuleEntry[] = [
   { id: 'lines', label: t.templates.settings.lines.title, where: COMMS, href: `${HUB_PATHS.communications}?tab=numbers`, matches: linesOrLegacyMatch },
@@ -80,6 +85,7 @@ const MODULES: readonly ModuleEntry[] = [
   { id: 'templates', label: t.templates.title, where: COMMS, href: `${HUB_PATHS.communications}?tab=templates`, matches: templatesMatch },
   { id: 'savedReplies', label: t.savedReplies.title, where: COMMS, href: `${HUB_PATHS.communications}?tab=savedReplies`, matches: savedRepliesMatch },
   { id: 'safety', label: t.settingsPages.communicationsTabs.safety, where: COMMS, href: `${HUB_PATHS.communications}?tab=safety`, matches: groupsMatch(SAFETY_GROUPS) },
+  { id: 'hr', label: HR.parts.module.name, where: HR.parts.module.name, href: HUB_PATHS.hr, matches: (query) => matchesText(HR_WORDS, query) },
   { id: 'integrations', label: t.integrations.title, where: t.integrations.title, href: HUB_PATHS.integrations, matches: groupsMatch(INTEGRATIONS_PAGE_GROUPS) },
   { id: 'google', label: t.googleSync.title, where: H.googleName, href: HUB_PATHS.google, matches: googleMatch },
   { id: 'appearance', label: t.settings.theme, where: t.settings.sections.appearance, href: HUB_PATHS.appearance, matches: appearanceMatch },
