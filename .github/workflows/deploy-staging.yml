@@ -410,7 +410,7 @@ jobs:
               new = pathlib.Path(".env.new")
               new.write_text(updated)
               new.replace(path)
-          print("changed=" + str(previous != updated).lower())
+          print("changed=true" if previous != updated else "changed=false")
           PY
           )
           set -o pipefail
