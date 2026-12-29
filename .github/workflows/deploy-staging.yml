@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       migrate:
-        description: Push database migrations to the staging Supabase first
+        description: Push database migrations to the Hostinger academy database first
         type: boolean
         default: true
       env_only:
@@ -89,7 +89,7 @@ jobs:
         run: |
           if [ -n "$SSH_PRIVATE_KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "ready=false" >> "$GITHUB_OUTPUT"
-          msg="staging deploy skipped: add the secret VPS_SSH_PRIVATE_KEY (or SSH_PRIVATE_KEY) and the STAGING_* secrets, see docs/09-deployment.md «GitHub Actions»"
+          msg="staging deploy skipped: add the secret VPS_SSH_PRIVATE_KEY (or SSH_PRIVATE_KEY) and SSH_KNOWN_HOSTS, see docs/09-deployment.md «GitHub Actions»"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "::error::$msg"; exit 1; fi
           echo "::warning::$msg"
 
@@ -157,7 +157,7 @@ jobs:
           NATIVE_BASE: ${{ vars.OTA_BASELINE_SHA || 'c140b4cc' }}
         run: |
           ota=false
-          js() { git diff --name-only "$BASE" HEAD -- apps/staff-mobile packages ':(exclude)packages/db/supabase' ':(exclude)packages/config' \
+          js() { git diff --name-only "$BASE" HEAD -- apps/staff-mobile packages ':(exclude)packages/db/supabase' ':(exclude)packages/config' ':(exclude)packages/web-kit' \
             ':(glob,exclude)**/oxlint-suppressions.json' \
             ':(glob,exclude)**/lint.blocks.mjs' ':(glob,exclude)**/*.test.ts' ':(glob,exclude)**/*.test.tsx' ':(glob,exclude)**/*.md'; }
           if [ -z "$BASE" ]; then echo "::notice::no earlier OTA or deploy known: no automatic OTA (run mobile by hand)"
@@ -176,7 +176,7 @@ jobs:
           APP_DIR: apps/family-mobile
         run: |
           ota=false
-          js() { git diff --name-only "$BASE" HEAD -- apps/family-mobile packages ':(exclude)packages/db/supabase' ':(exclude)packages/config' \
+          js() { git diff --name-only "$BASE" HEAD -- apps/family-mobile packages ':(exclude)packages/db/supabase' ':(exclude)packages/config' ':(exclude)packages/web-kit' \
             ':(glob,exclude)**/oxlint-suppressions.json' \
             ':(glob,exclude)**/lint.blocks.mjs' ':(glob,exclude)**/*.test.ts' ':(glob,exclude)**/*.test.tsx' ':(glob,exclude)**/*.md'; }
           if [ -z "$NATIVE_BASE" ]; then echo "::notice::no green family preview build known: no automatic family OTA (mobile → app family)"
@@ -243,9 +243,9 @@ jobs:
       - name: Build the web app
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api.ayatalbayan.com' }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.STAGING_SUPABASE_URL || 'https://knxfwiimjcifwckhwbim.supabase.co' }}
-          # Public by design; accepted as a variable or a secret.
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY || secrets.STAGING_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: https://api.ayatalbayan.com
+          # Public anonymous access only. Never reuse the old hosted project keys.
+          VITE_SUPABASE_ANON_KEY: ${{ vars.HOSTINGER_ANON_KEY }}
           # Stripe go live (docs/30): the pay-link buttons show only when GET /stripe/feature says so
           # (online payment on and both keys saved); without the API's FEATURE_STRIPE that route is 404.
           VITE_FEATURE_STRIPE: "1"
@@ -255,7 +255,7 @@ jobs:
           # Optional error tracker (docs/09 «Error tracker»): unset = nothing is reported.
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
         run: |
-          test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::add STAGING_SUPABASE_ANON_KEY (secret) or VITE_SUPABASE_ANON_KEY (variable)"; exit 1; }
+          test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::set the repository variable HOSTINGER_ANON_KEY"; exit 1; }
           pnpm i --frozen-lockfile
           # The X-AB-Client build (web/<sha>, family-web/<sha>), so ClientUsage tells web releases apart.
           export VITE_BUILD_ID="$(git rev-parse --short HEAD)"
@@ -338,12 +338,8 @@ jobs:
           echo "::add-mask::$SSH_HOST"
           install -d -m 700 ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
-          if [ -n "$SSH_KNOWN_HOSTS" ]; then
-            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          else
-            echo "::warning::SSH_KNOWN_HOSTS is not set: the host key is fetched with ssh-keyscan on every run, so a man-in-the-middle on the runner network would go unnoticed. Pin it: ssh-keyscan -t ed25519 <host> and save the line as the secret SSH_KNOWN_HOSTS."
-            ssh-keyscan -H "$SSH_HOST" > ~/.ssh/known_hosts
-          fi
+          test -n "$SSH_KNOWN_HOSTS" || { echo "::error::missing pinned SSH_KNOWN_HOSTS"; exit 1; }
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           printf 'Host target\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n  ServerAliveCountMax 6\n' \
             "$SSH_HOST" "$SSH_USER" > ~/.ssh/config
           ssh target "test -d $DEST" || { echo "::error::$DEST missing on the server"; exit 1; }
@@ -353,8 +349,6 @@ jobs:
         # API .env keys (apps/api/src/config/env/env.ts), scoped to this step only. The WhatsApp phone number id and
         # the messaging switch are deliberately NOT here: they stay whatever the server has.
         env:
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          SUPABASE_JWT_SECRET: ${{ secrets.SUPABASE_JWT_SECRET }}
           WA_ACCESS_TOKEN: ${{ secrets.WA_ACCESS_TOKEN }}
           WA_APP_SECRET: ${{ secrets.WA_APP_SECRET }}
           WA_VERIFY_TOKEN: ${{ secrets.WA_VERIFY_TOKEN }}
@@ -368,7 +362,6 @@ jobs:
           MINIO_EGRESS_SECRET_KEY: ${{ secrets.MINIO_EGRESS_SECRET_KEY }}
           EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
           # … and variables:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.STAGING_SUPABASE_URL }}
           WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
           WA_API_BASE: ${{ vars.WA_API_BASE }}
           WA_API_VERSION: ${{ vars.WA_API_VERSION }}
@@ -382,18 +375,47 @@ jobs:
           FX_API_URL: ${{ vars.FX_API_URL }}
         run: |
           umask 077
-          # Missing file = start empty; present but unreadable = stop (never write a partial .env).
-          ssh target "if [ -e $DEST/.env ]; then cat $DEST/.env; fi" > current.env
-          keys="SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_JWT_SECRET WEB_ORIGIN WA_API_BASE WA_API_VERSION
+          # Send overrides only. Database credentials and all existing secrets stay on Hostinger.
+          keys="WEB_ORIGIN WA_API_BASE WA_API_VERSION
             WA_WABA_ID WA_ACCESS_TOKEN WA_APP_ID WA_APP_SECRET WA_VERIFY_TOKEN
             FEEDBACK_TOKEN_SECRET LOGIN_CODE_PEPPER LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET RECORDING_S3_ENDPOINT RECORDING_S3_REGION
             RECORDING_S3_BUCKET RECORDING_S3_ACCESS_KEY RECORDING_S3_SECRET EXPO_ACCESS_TOKEN EXPO_API_BASE FX_API_URL
             MINIO_EGRESS_ACCESS_KEY MINIO_EGRESS_SECRET_KEY"
-          node tools/scripts/env/env-merge.mjs current.env $keys > new.env
-          if cmp -s current.env new.env; then echo "server .env unchanged"; echo "changed=false" >> "$GITHUB_OUTPUT"; else
-            ssh target "cp $DEST/.env $DEST/.env.bak-\$(date +%F-%H%M%S) 2>/dev/null || true; umask 077; cat > $DEST/.env.new && mv $DEST/.env.new $DEST/.env" < new.env
-            echo "server .env updated (backup kept next to it)"; echo "changed=true" >> "$GITHUB_OUTPUT"; fi
-          rm -f current.env new.env
+          merge=$(cat <<'PY'
+          import datetime, os, pathlib, shutil, sys
+          os.umask(0o077)
+          path = pathlib.Path(".env")
+          previous = path.read_text()
+          overrides = dict(line.split("=", 1) for line in sys.stdin.read().splitlines() if line)
+          local = pathlib.Path("/opt/hosted-databases/config/academy-client.env")
+          config = dict(line.split("=", 1) for line in local.read_text().splitlines() if line.startswith("SUPABASE_"))
+          if config.get("SUPABASE_URL") != "https://api.ayatalbayan.com" or not all(
+              config.get(name) for name in ["SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_JWT_SECRET", "SUPABASE_ANON_KEY"]
+          ):
+              sys.exit("Invalid Hostinger academy configuration")
+          overrides.update(config)
+          lines, seen = [], set()
+          for line in previous.splitlines():
+              key = line.partition("=")[0].strip()
+              if key not in overrides:
+                  lines.append(line)
+              elif key not in seen:
+                  lines.append(key + "=" + overrides[key])
+                  seen.add(key)
+          lines.extend(k + "=" + v for k, v in overrides.items() if k not in seen)
+          updated = "\n".join(lines) + "\n"
+          if previous != updated:
+              backup = ".env.bak-" + datetime.datetime.now().strftime("%F-%H%M%S-%f")
+              shutil.copyfile(path, backup)
+              new = pathlib.Path(".env.new")
+              new.write_text(updated)
+              new.replace(path)
+          print("changed=" + str(previous != updated).lower())
+          PY
+          )
+          set -o pipefail
+          node tools/scripts/env/env-merge.mjs /dev/null $keys |
+            ssh target "cd $DEST && python3 -c $(printf %q "$merge")" >> "$GITHUB_OUTPUT"
 
       # docs/09 «Two API copies + one worker»: the code, the compose file, roll.sh, rollback.sh and the load balancer
       # config go up as *.new. The next step swaps them in with ONE command (the server never pairs a new layout with

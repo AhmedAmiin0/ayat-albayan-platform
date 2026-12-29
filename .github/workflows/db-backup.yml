@@ -1,4 +1,4 @@
-# The copy of the production database OUTSIDE Supabase (docs/backups.md): one dump a day, locked
+# The copy of the production database outside Hostinger (docs/backups.md): one dump a day, locked
 # with the owner's age PUBLIC key before it touches the disk, kept at three places. The repository
 # and this log are public: only locked files are kept, and no secret key, no row and no address of
 # the database or of the second company is ever printed.
@@ -106,7 +106,7 @@ jobs:
       - name: Check the switch
         id: switch
         env:
-          HAS_DB_URL: ${{ (secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL) != '' }}
+          HAS_DB_URL: ${{ (secrets.SSH_PRIVATE_KEY || secrets.VPS_SSH_PRIVATE_KEY) != '' && secrets.SSH_KNOWN_HOSTS != '' && secrets.VPS_HOST != '' }}
           HAS_MINIO: ${{ vars.BACKUP_MINIO_URL != '' }}
           HAS_SECOND: ${{ secrets.BACKUP_SECOND_URL != '' }}
           HAS_WATCH: ${{ secrets.BACKUP_WATCH_URL != '' }}
@@ -123,6 +123,16 @@ jobs:
           PG_MAJOR: ${{ vars.BACKUP_PG_MAJOR || '17' }}
         run: bash tools/scripts/storage/database/tools.sh
 
+      - name: Connect to the Hostinger database
+        if: ${{ steps.switch.outputs.on == 'true' }}
+        timeout-minutes: 1
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY || secrets.VPS_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER || 'root' }}
+        run: bash tools/scripts/storage/database/hostinger.sh postgres
+
       - name: Log the database size
         id: measure
         if: ${{ steps.switch.outputs.on == 'true' && needs.plan.outputs.action == 'dump' }}
@@ -130,7 +140,7 @@ jobs:
         # A size that cannot be read must never cost the night its copy.
         continue-on-error: true
         env:
-          DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
+          DB_URL: ${{ env.HOSTINGER_DB_URL }}
         run: bash tools/scripts/storage/database/backup/measure.sh
 
       # The job «restore» makes a key for this run alone; its public half locks the dump as well.
@@ -151,7 +161,7 @@ jobs:
         if: ${{ steps.switch.outputs.on == 'true' && needs.plan.outputs.action == 'dump' }}
         timeout-minutes: 20
         env:
-          DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
+          DB_URL: ${{ env.HOSTINGER_DB_URL }}
           TEST_RECIPIENT: ${{ steps.lock.outputs.recipient }}
         run: bash tools/scripts/storage/database/backup/dump.sh
 
@@ -202,7 +212,7 @@ jobs:
           && contains(needs.plan.outputs.stores, 'second')))))
         timeout-minutes: 5
         env:
-          DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
+          DB_URL: ${{ env.HOSTINGER_DB_URL }}
           NAME: ${{ steps.make.outputs.name || steps.fetched.outputs.name }}
         run: bash tools/scripts/storage/database/backup/vault.sh
 
@@ -260,7 +270,7 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
         env:
-          DB_URL: ${{ secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL }}
+          DB_URL: ${{ env.HOSTINGER_DB_URL }}
           TEST_RECIPIENT: ${{ steps.lock.outputs.recipient }}
           NAME: ${{ steps.make.outputs.name }}
         run: bash tools/scripts/storage/database/backup/vault-names.sh

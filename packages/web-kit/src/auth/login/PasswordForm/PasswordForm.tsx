@@ -44,7 +44,7 @@ export function PasswordForm({ id, label, hint, children }: Props) {
       </form.Field>
       {error && <FormAlert>{error}</FormAlert>}
       <form.Subscribe selector={(s) => s.isSubmitting}>
-        {(submitting) => (
+        {(submitting: boolean) => (
           <Button type="submit" disabled={submitting} className="min-h-11 w-full">
             {submitting ? t.auth.submitting : t.auth.submit}
           </Button>

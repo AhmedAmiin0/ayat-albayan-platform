@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   counts:
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: prod-readonly
@@ -47,7 +48,12 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm i --frozen-lockfile --filter . > /dev/null
-      - name: Count
+      - name: Connect to the Hostinger database
         env:
-          PROD_READONLY_DATABASE_URL: ${{ secrets.PROD_READONLY_DATABASE_URL }}
-        run: node tools/scripts/data-counts/run.mjs "$RUNNER_TEMP/counts.sql"
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY || secrets.VPS_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER || 'root' }}
+        run: bash tools/scripts/storage/database/hostinger.sh counts_reader
+      - name: Count
+        run: PROD_READONLY_DATABASE_URL="$HOSTINGER_DB_URL" node tools/scripts/data-counts/run.mjs "$RUNNER_TEMP/counts.sql"

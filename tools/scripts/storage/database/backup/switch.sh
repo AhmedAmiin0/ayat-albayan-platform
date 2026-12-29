@@ -16,7 +16,7 @@ suggest_unless() { is_set "$1" || echo "::notice::$2 $where"; }
 
 where="to the db-backup environment (docs/backups.md)"
 file=tools/scripts/storage/database/owner-keys.txt
-needed="add the SUPABASE_DB_URL secret to the db-backup environment and the owner's public key to \
+needed="add the SSH private key, VPS_HOST and SSH_KNOWN_HOSTS to the db-backup environment and the owner's public key to \
 $file (docs/backups.md)"
 
 kind_of() {
