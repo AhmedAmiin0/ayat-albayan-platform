@@ -34,11 +34,16 @@ test('workflow: the domain and the sha are checked before either is used', () =>
   assert.deepEqual([domain.endsWith('exit 1; }'), sha.endsWith('exit 1; }')], [true, true]);
 });
 
-test('workflow: the secret reaches only the step that runs the runner', () => {
-  const holders = stepsUsing('secrets.');
-  assert.equal(holders.length, 1);
-  assert.deepEqual(Object.keys(holders[0].env), ['PROD_READONLY_DATABASE_URL']);
-  assert.match(holders[0].run, /^node tools\/scripts\/data-counts\/run\.mjs /);
+test('workflow: only the Hostinger connection uses secrets and the read-only count runs last', () => {
+  const [connect, count] = job.steps.slice(-2);
+  assert.deepEqual(stepsUsing('secrets.'), [connect]);
+  assert.deepEqual(Object.keys(connect.env).sort(), ['SSH_HOST', 'SSH_KNOWN_HOSTS', 'SSH_PRIVATE_KEY', 'SSH_USER']);
+  assert.equal(connect.run, 'bash tools/scripts/storage/database/hostinger.sh counts_reader');
+  assert.deepEqual(stepsUsing('HOSTINGER_DB_URL'), [count]);
+  assert.equal(
+    count.run,
+    'PROD_READONLY_DATABASE_URL="$HOSTINGER_DB_URL" node tools/scripts/data-counts/run.mjs "$RUNNER_TEMP/counts.sql"',
+  );
 });
 
 test('workflow: inputs reach the shell through env, never inline', () => {
