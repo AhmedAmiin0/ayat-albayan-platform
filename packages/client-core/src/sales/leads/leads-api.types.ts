@@ -41,3 +41,12 @@ export interface SaveNumberCalls {
   /** `phone`: the chat's E.164 number, as staff name every chat. */
   save: (phone: string) => Promise<RouteResult<typeof saveNumberRoutes.save>>;
 }
+
+/** The button that saves a chat's number, as the web and the phone draw it. */
+export interface SaveNumberView {
+  shown: boolean;
+  /** Until the API answered; reading the chat again may take far longer on a bad net. */
+  saving: boolean;
+  label: string;
+  save: () => void;
+}

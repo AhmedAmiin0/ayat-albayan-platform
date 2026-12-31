@@ -79,12 +79,16 @@ describe('POST /threads/:phone/lead', () => {
     expect(await answerOf(threadUrl(PHONE), 'admin')).toEqual([409, 'family_number']);
   });
 
-  it('sales and the admin save it: 200, and nothing is sent or queued', async () => {
+  it('sales and the admin save the number they named: 200, and nothing is sent or queued', async () => {
     for (const token of ['sales', 'admin']) {
       const res = await save(threadUrl(PHONE), token);
       expect([res.statusCode, res.json()]).toEqual([200, { lead_id: LEAD_ID, created: true }]);
     }
-    expect(saveOnce.mock.calls.map(([row]) => row.assigned_to)).toEqual([SALES.id, null]);
+    expect(t.queries.thread.mock.calls.map(([phone]) => phone)).toEqual([PHONE, PHONE]);
+    expect(saveOnce.mock.calls.map(([row]) => [row.phone_e164, row.assigned_to])).toEqual([
+      [PHONE, SALES.id],
+      [PHONE, null],
+    ]);
     expect(t.queries.enqueue).not.toHaveBeenCalled();
     expect(t.sender.kick).not.toHaveBeenCalled();
   });

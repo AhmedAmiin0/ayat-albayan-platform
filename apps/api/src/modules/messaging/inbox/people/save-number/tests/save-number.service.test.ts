@@ -120,14 +120,14 @@ describe('SaveNumberService: what is written', () => {
     const at = '2026-10-02T08:00:00Z';
     threads.thread.mockResolvedValue(stranger({ last_inbound_at: at }));
     await service.save(PHONE, ADMIN);
-    expect(leads.saveOnce).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        created_by: ADMIN.id,
-        assigned_to: null,
-        last_inbound_at: at,
-        follow_up_paused: true,
-      }),
-    );
+    expect(leads.saveOnce).toHaveBeenCalledExactlyOnceWith({
+      phone_e164: PHONE,
+      created_by: ADMIN.id,
+      assigned_to: null,
+      last_inbound_at: at,
+      follow_up_paused: true,
+      follow_up_paused_by: 'admin',
+    });
   });
 
   it('audits the new lead once, with the owner it ended with', async () => {

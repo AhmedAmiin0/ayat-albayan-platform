@@ -9,4 +9,5 @@ export type {
   LeadStatusMove,
   LeadWriteCalls,
   SaveNumberCalls,
+  SaveNumberView,
 } from './leads-api.types';

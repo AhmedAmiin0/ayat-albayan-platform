@@ -7,6 +7,7 @@ export interface LeadView {
   id: string;
   name: string | null;
   status: string;
+  source: string;
   assigned_to: string | null;
   follow_up_paused: boolean;
   follow_up_paused_by: string | null;
@@ -14,7 +15,7 @@ export interface LeadView {
 
 export async function leadsByPhone(phone: string): Promise<LeadView[]> {
   return withSql((sql) => sql<LeadView[]>`
-    select id, name, status, assigned_to, follow_up_paused, follow_up_paused_by
+    select id, name, status, source, assigned_to, follow_up_paused, follow_up_paused_by
     from public.leads where phone_e164 = ${phone}`);
 }
 
