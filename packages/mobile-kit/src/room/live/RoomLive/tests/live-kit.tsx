@@ -23,7 +23,7 @@ import { RoomLive } from '../RoomLive';
 const { Video } = fakePlatform();
 const noop = jest.fn();
 
-const controls = ({ mutedByStaff = false, micOff = null, camOff = null }: Drawn) => ({
+const controls = ({ mutedByStaff = false, micOff, camOff }: Drawn) => ({
   toggleMic: noop,
   toggleCam: noop,
   nextOutput: noop,
@@ -33,11 +33,11 @@ const controls = ({ mutedByStaff = false, micOff = null, camOff = null }: Drawn)
   front: true,
   switchCamera: noop,
   mutedByStaff,
-  micOff,
+  micOff: micOff ?? null,
   turnMicOn: noop,
   openMicSettings: noop,
   closeMicNotice: noop,
-  camOff,
+  camOff: camOff ?? null,
   turnCamOn: noop,
   openCamSettings: noop,
   closeCamNotice: noop,
