@@ -5780,11 +5780,8 @@
     }
   },
   "src/modules/sales/leads/leads.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 2

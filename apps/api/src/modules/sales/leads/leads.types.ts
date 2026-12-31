@@ -1,4 +1,5 @@
 import type { LeadSource } from '@ab/catalog';
+import type { TablesInsert } from '@ab/db';
 import type { LeadRow } from './leads.repo';
 
 export interface InboundContact {
@@ -20,4 +21,12 @@ export interface LeadAction {
 /** A GET /leads row before its answer schema reads it: the stored lead and its follower's name. */
 export interface LeadListRow extends LeadRow {
   assigned_to_name: string | null;
+}
+
+export type NewLead = TablesInsert<'leads'>;
+
+export interface SavedLead {
+  lead: LeadRow;
+  /** false: the phone already had a lead, answered as it is. */
+  created: boolean;
 }

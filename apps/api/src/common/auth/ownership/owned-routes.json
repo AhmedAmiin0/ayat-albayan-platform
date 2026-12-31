@@ -248,6 +248,7 @@
   "POST /threads/:phone/file": "apps/api/src/modules/messaging/inbox/files/tests/thread-file-send.foreign-id.http.test.ts",
   "POST /threads/:phone/file-upload-url": "apps/api/src/modules/messaging/inbox/files/tests/thread-file-send.foreign-id.http.test.ts",
   "POST /threads/:phone/gif": "apps/api/src/modules/messaging/inbox/stickers/tests/stickers.foreign-id.http.test.ts",
+  "POST /threads/:phone/lead": "apps/api/src/modules/messaging/inbox/people/save-number/tests/save-number.foreign-id.http.test.ts",
   "POST /threads/:phone/messages/:messageId/hide": "apps/api/src/modules/messaging/inbox/hide/tests/message-hide.foreign-id.http.test.ts",
   "POST /threads/:phone/reopen": "apps/api/src/modules/messaging/inbox/reopen/tests/thread-reopen.foreign-id.http.test.ts",
   "POST /threads/:phone/sticker": "apps/api/src/modules/messaging/inbox/stickers/tests/stickers.foreign-id.http.test.ts",

@@ -7,13 +7,14 @@ export interface LeadView {
   id: string;
   name: string | null;
   status: string;
+  assigned_to: string | null;
   follow_up_paused: boolean;
   follow_up_paused_by: string | null;
 }
 
 export async function leadsByPhone(phone: string): Promise<LeadView[]> {
   return withSql((sql) => sql<LeadView[]>`
-    select id, name, status, follow_up_paused, follow_up_paused_by
+    select id, name, status, assigned_to, follow_up_paused, follow_up_paused_by
     from public.leads where phone_e164 = ${phone}`);
 }
 
@@ -82,6 +83,14 @@ export async function seedSentConfirmation(input: OutboundSeed): Promise<void> {
       template_params, wa_message_id, status, sent_at)
     values ('outbound', ${input.phone}, ${input.guardianId}, ${input.lessonId}, 'booking_confirmation',
       ${sql.json({ '1': 'سارة', '2': 'الأحد 17:00' })}, ${input.waId}, 'sent', now())`);
+}
+
+/** A text the academy sent from the WhatsApp Business app: that alone makes no lead. */
+export async function seedSentText(input: { phone: string; body: string }): Promise<void> {
+  const waId = `wamid.app.${input.phone.slice(1)}`;
+  await withSql((sql) => sql`
+    insert into public.messages (direction, phone_e164, body, wa_message_id, status, sent_at)
+    values ('outbound', ${input.phone}, ${input.body}, ${waId}, 'sent', now())`);
 }
 
 export async function auditActions(entityId: string): Promise<string[]> {

@@ -6,6 +6,7 @@ import type {
   leadReadRoutes,
   LeadStatusBody,
   leadWriteRoutes,
+  saveNumberRoutes,
 } from '@ab/shared';
 
 type Answer<K extends keyof typeof leadWriteRoutes> = Promise<
@@ -34,4 +35,9 @@ export interface LeadWriteCalls {
 
 export interface LeadReadCalls {
   list: (query: LeadListQueryInput) => Promise<RouteResult<typeof leadReadRoutes.list>>;
+}
+
+export interface SaveNumberCalls {
+  /** `phone`: the chat's E.164 number, as staff name every chat. */
+  save: (phone: string) => Promise<RouteResult<typeof saveNumberRoutes.save>>;
 }

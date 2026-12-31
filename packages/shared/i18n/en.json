@@ -4005,6 +4005,18 @@
         "location": "Location"
       }
     },
+    "saveNumber": {
+      "action": "Save as a new lead",
+      "done": "Number saved as a new lead",
+      "already": "This number is already saved",
+      "errors": {
+        "thread_not_found": "There is no chat with this number",
+        "own_number": "This is one of the academy's own numbers, so it is not saved as a lead",
+        "family_number": "This number belongs to a registered family, so it is not saved as a new lead",
+        "teacher_number": "This is a teacher's number, so it is not saved as a lead",
+        "not_a_customer": "The administration marked this number as not a customer, so it is not saved"
+      }
+    },
     "linkFamily": {
       "action": "Link to an existing student",
       "title": "Link this number to a student's family",
