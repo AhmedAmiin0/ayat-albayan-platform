@@ -58,6 +58,13 @@ describe('the last book: where a hidden book comes back (docs/82 §4)', () => {
     });
   });
 
+  it('a sync that says the open book is a typed one opens it as typed', () => {
+    const open = aBookState().opened(3).build();
+    const next = reduceBook(open, { msg: { ...sync(BOOK_ID), k: 'text' }, from: TEACHER });
+    expect(next.book).toEqual({ ...book, typed: true });
+    expect(reduceBook(open, { msg: sync(BOOK_ID), from: TEACHER })).toBe(open);
+  });
+
   it('a typed book is remembered as typed', () => {
     const typed = aBookState().typedOpened(2).build();
     const closed = reduceBook(typed, { msg: { t: 'close' }, from: TEACHER });

@@ -1,5 +1,6 @@
 import { BOOK_SYNC_MAX_BYTES } from '@ab/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { OpenBook } from '../../model';
 import type { BookStore } from '../../store';
 import { aBookClassroom } from '../../testing/book-classroom';
 import { ADMIN, BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-state.builder';
@@ -97,5 +98,41 @@ describe('a leader who joined while the book was hidden (docs/82 §4)', () => {
     const before = room.memory.sent().length;
     showAgain(teacher);
     expect(room.memory.sent().slice(before).map((s) => s.msg?.t)).toEqual(['open']);
+  });
+
+  /** The teacher opens a book, marks it and hides it; the admin joins, then it is shown again. */
+  function shownToLate(opened: OpenBook, marks: (teacher: BookStore) => void) {
+    const { join } = aBookClassroom();
+    const teacher = join(TEACHER);
+    teacher.open(opened, 2);
+    marks(teacher);
+    teacher.close();
+    const admin = join(ADMIN);
+    vi.runAllTimers();
+    showAgain(teacher);
+    return admin.state.getState();
+  }
+
+  it('gets a PDF page’s one ring and one highlight', () => {
+    const { marks, bands } = shownToLate(book, (teacher) => {
+      teacher.mark({ p: 2, x: 0.5, y: 0.5, k: 'mistake' });
+      teacher.highlight({ p: 2, x: 0.1, y: 0.1, w: 0.4, h: 0.05, c: 'yellow' });
+    });
+    expect([marks, bands].map((held) => Object.keys(held).length)).toEqual([1, 1]);
+  });
+
+  it('gets the marked words of a typed book', () => {
+    const { words } = shownToLate({ ...book, typed: true }, (teacher) => {
+      teacher.markWord({ n: 1, h: 0, w: 1, k: 'mistake' });
+    });
+    expect(Object.values(words)).toMatchObject([{ n: 1, w: 1, k: 'mistake' }]);
+  });
+
+  it('picking the book that is open already sends nothing', () => {
+    const { room, teacher } = joinedWhileHidden(1);
+    showAgain(teacher);
+    const before = room.memory.sent().length;
+    teacher.open(book, 14);
+    expect(room.memory.sent()).toHaveLength(before);
   });
 });

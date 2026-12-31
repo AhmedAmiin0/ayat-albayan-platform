@@ -53,6 +53,14 @@ describe('GET /meetings/:id/books', () => {
     expect(t.books.roomBooks).toHaveBeenCalledWith(OWNER_TEACHER, ['pdf']);
   });
 
+  it('the newest comes first, whether it is their own or the academy’s', async () => {
+    createdBy('up-1');
+    const newest = aLibraryRow(9, 'all_teachers');
+    t.books.library.mockResolvedValue([ALL, newest]);
+    t.books.roomBooks.mockResolvedValue({ books: [newest, OWN, aRow(1)] });
+    expect(ids(await read('uploader'))).toEqual([newest.id, OWN.id, ALL.id]);
+  });
+
   it('a teacher in a meeting somebody else created: not their own, and no upload', async () => {
     createdBy('ad-1');
     const answer = await read('teacher');
