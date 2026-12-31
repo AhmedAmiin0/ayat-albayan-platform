@@ -12,13 +12,17 @@ export const initialBookState = (): BookState => ({
   notes: {},
 });
 
-/** What to remember when the stage's book gives way to none: the open one, else as before. */
-export const lastAfterClose = ({
-  book,
-  page,
-  last,
-}: Pick<BookState, 'book' | 'page' | 'last'>): LastBook | null =>
-  book === null ? last : { book, page };
+const bookKey = (b: OpenBook | null): string =>
+  b === null ? '' : `${b.id}:${b.version}:${String(b.typed === true)}`;
+
+export const sameBook = (a: OpenBook | null, b: OpenBook | null): boolean =>
+  bookKey(a) === bookKey(b);
+
+/** What to remember when `next` takes the stage: the book that leaves it, else as before. */
+export const lastAfter = (
+  { book, page, last }: Pick<BookState, 'book' | 'page' | 'last'>,
+  next: OpenBook | null,
+): LastBook | null => (book === null || sameBook(book, next) ? last : { book, page });
 
 /** The book open now is the one `mark` was put on. */
 export const onOpenBook = (

@@ -42,9 +42,20 @@ describe('the last book: where a hidden book comes back (docs/82 §4)', () => {
     expect(reduceBook(closed, { msg: sync(null), from: TEACHER }).last).toEqual(LAST);
   });
 
-  it('a sync of another book is no close', () => {
-    const next = reduceBook(on14(), { msg: sync(OTHER_BOOK_ID), from: TEACHER });
-    expect([next.book?.id, next.last]).toEqual([OTHER_BOOK_ID, null]);
+  it('another book on the stage, by an open or a sync, remembers the one that left it', () => {
+    const open = { t: 'open', b: OTHER_BOOK_ID, v: VERSION, p: 1 } as const;
+    [open, sync(OTHER_BOOK_ID)].forEach((msg) => {
+      const next = reduceBook(on14(), { msg, from: TEACHER });
+      expect([next.book?.id, next.last]).toEqual([OTHER_BOOK_ID, LAST]);
+    });
+  });
+
+  it('a sync or an open of the same book is no close', () => {
+    const open = { t: 'open', b: BOOK_ID, v: VERSION, p: 3 } as const;
+    [open, sync(BOOK_ID)].forEach((msg) => {
+      const next = reduceBook(on14(), { msg, from: TEACHER });
+      expect([next.page, next.last]).toEqual([3, null]);
+    });
   });
 
   it('a typed book is remembered as typed', () => {

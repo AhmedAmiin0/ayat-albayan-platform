@@ -73,8 +73,8 @@ says it.
   mushaf. With the mushaf switched off as well there is no button.
 - «الكتب» always opens the sheet.
 
-**Memory.** One local value, `last: { book, page } | null`, set when a book closes, whichever way it
-closes, a sync that says «no book» included. Choosing the Quran clears it. It is saved with the marks
+**Memory.** One local value, `last: { book, page } | null`, set when a book leaves the stage,
+whichever way: a close, another book opened in its place, or a sync that says another book or «no book». Choosing the Quran clears it. It is saved with the marks
 the leader's store already saves, defaults to null for older saved values, and is never sent. Picking
 the remembered book in the sheet opens it on its page; the kind (typed or PDF) comes from the picked
 row, never from memory. A book that is refused when shown again is forgotten.
@@ -111,8 +111,8 @@ on). On the phone it must fit at 360 wide beside the microphone card and «ال�
 - The browser sends a finger's first moves before it takes them for scrolling. So a finger marks nothing
   until it is about 10 px from where it went down, and mostly sideways: then the words on the way there
   are set too, the first one included, and the slide may go on in any direction. A finger that first goes
-  mostly up or down marks nothing until it is lifted. A second finger ends the press, wherever it lands, so a pinch
-  never marks. A mouse and a pen do not wait.
+  mostly up or down marks nothing until it is lifted. A second finger ends the press, wherever it lands,
+  so a pinch never marks. A mouse and a pen do not wait.
 - Words stay buttons, so keyboard and screen reader use does not change.
 
 ## 6. Two small repairs in the phone's room
