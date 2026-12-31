@@ -1,14 +1,11 @@
-/** The student invited to a meeting, as the family app opens it. */
-interface MeetingRef {
-  meetingId: string;
-  studentId: string;
-}
+import type { PortalMeetingRef } from '../../people/students/family';
 
-export interface MeetingInviteLink extends MeetingRef {
+export interface MeetingInviteLink extends PortalMeetingRef {
   token: string;
 }
 
 export interface MeetingLink {
   token: string;
-  ref: MeetingRef | null;
+  /** The invited student's meeting, as the family app opens it. */
+  ref: PortalMeetingRef | null;
 }

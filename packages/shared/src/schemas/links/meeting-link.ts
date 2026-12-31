@@ -1,10 +1,10 @@
 import { z } from 'zod';
+import { portalMeetingRefSchema } from '../../people/students/family';
 import type { MeetingLink, MeetingInviteLink } from './meeting-link.types';
 
 /** A meeting invitation's personal token: 32 random bytes as base64url. */
 export const meetingLinkToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
-const refSchema = z.object({ meetingId: z.uuid(), studentId: z.uuid() });
 const SHAPE = /^(?:https:\/\/[^/?#]+)?\/join\/([^/?#]+)\/?(?:\?([^#]*))?(?:#.*)?$/;
 
 /** The link a family's student invitee gets, under the family host. */
@@ -27,5 +27,5 @@ export function meetingLinkOf(url: string): MeetingLink | null {
   const token = meetingLinkToken.safeParse(segment);
   if (!token.success) return null;
   const ids = { meetingId: valueOf(query, 'm'), studentId: valueOf(query, 's') };
-  return { token: token.data, ref: refSchema.safeParse(ids).data ?? null };
+  return { token: token.data, ref: portalMeetingRefSchema.safeParse(ids).data ?? null };
 }
