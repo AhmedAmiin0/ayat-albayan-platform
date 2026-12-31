@@ -22,9 +22,9 @@ const NO_VIDEO = {
 };
 
 /**
- * With a page or the board on the stage, or a device’s card up, the secondary share rows fold behind
- * «more», closed at each new cause; they stay mounted, so a sheet one of them opened survives
- * the fold.
+ * With a page or the board on the stage, or a device’s card up, the secondary share rows fold
+ * behind «more», closed at each new cause; they stay mounted, so a sheet one of them opened
+ * survives the fold.
  */
 export function useShareRows(props: ShareRowsProps) {
   const [open, setOpen] = useState(false);
