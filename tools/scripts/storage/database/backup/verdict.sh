@@ -8,7 +8,7 @@
 #     number means that nobody knows it.
 set -euo pipefail
 
-readonly LIMIT_MB=300 FREE_PLAN_MB=500 GROWTH_MB_A_DAY=3 LATE_HOURS=30
+readonly LIMIT_MB=300 GROWTH_MB_A_DAY=3 LATE_HOURS=30
 red=0
 
 red_line() { echo "::error::$1 (docs/backups.md)"; }
@@ -37,8 +37,7 @@ check_account() {
   local all=$((MB + 10#$other))
   echo "size: $MB MB, with the other databases of the account $all MB; limit $LIMIT_MB MB"
   [ "$all" -le "$LIMIT_MB" ] || needs_a_person "the databases of the account hold $all MB, above \
-$LIMIT_MB MB: the Free plan turns them read-only past $FREE_PLAN_MB MB; clean up old data or move \
-to a paid plan"
+$LIMIT_MB MB: review database growth and the free space on the Hostinger VPS"
 }
 
 check_growth() {
@@ -59,7 +58,7 @@ check_copy
 OTHER_MB="${OTHER_MB:-}"
 OTHER_MB="${OTHER_MB//[[:space:]]/}"
 is_typed "$OTHER_MB" || red_line "the size of the account's other databases is not known: type \
-it in MB (Supabase, page Usage) into the variable DB_OTHER_PROJECTS_MB, 0 when the live database \
+it in MB (Hostinger disk Usage) into the variable DB_OTHER_PROJECTS_MB, 0 when the live database \
 is alone in its account"
 if is_size "${MB:-}"; then
   check_account

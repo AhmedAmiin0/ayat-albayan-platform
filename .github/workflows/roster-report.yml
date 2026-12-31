@@ -15,23 +15,22 @@ permissions:
 
 jobs:
   report:
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: develop
     steps:
       - uses: actions/checkout@v5
-      - name: Query the staging database (read-only)
+      - name: Connect to the Hostinger database
         env:
-          PGHOST: ${{ vars.DB_POOLER_HOST || 'aws-1-eu-central-1.pooler.supabase.com' }}
-          PGPORT: '5432'
-          PGUSER: postgres.${{ vars.SUPABASE_PROJECT_REF || 'knxfwiimjcifwckhwbim' }}
-          PGDATABASE: postgres
-          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD || secrets.STAGING_DB_PASSWORD }}
-          PGSSLMODE: require
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY || secrets.VPS_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER || 'root' }}
+        run: bash tools/scripts/storage/database/hostinger.sh postgres
+      - name: Query the academy database
         run: |
-          test -n "$PGPASSWORD" || { echo "::error::add the secret SUPABASE_DB_PASSWORD to the develop environment"; exit 1; }
-          sudo apt-get -qq install -y postgresql-client >/dev/null 2>&1 || true
-          psql -v ON_ERROR_STOP=1 -q -f tools/reports/roster-report.sql
+          psql -X -v ON_ERROR_STOP=1 -q "$HOSTINGER_DB_URL" -f tools/reports/roster-report.sql
           echo "rows: $(($(wc -l < roster.csv) - 1))"
       - name: Print the CSV (only when asked)
         if: ${{ inputs.print }}

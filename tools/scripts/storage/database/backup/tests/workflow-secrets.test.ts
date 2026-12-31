@@ -15,7 +15,7 @@ const holders = (part: (step: Step) => string[]): Record<string, string[]> => {
   return Object.fromEntries(all.filter(([, names]) => names.length > 0));
 };
 
-const DB = ['STAGING_DATABASE_URL', 'SUPABASE_DB_URL'];
+const DB = ['SSH_KNOWN_HOSTS', 'SSH_PRIVATE_KEY', 'VPS_HOST', 'VPS_SSH_PRIVATE_KEY'];
 const MINIO = ['BACKUP_MINIO_ACCESS_KEY', 'BACKUP_MINIO_SECRET_KEY'];
 const SECOND = ['ACCESS_KEY', 'BUCKET', 'SECRET_KEY', 'URL'].map((name) => `BACKUP_SECOND_${name}`);
 
@@ -24,13 +24,10 @@ test('each secret goes to the steps that need it and to no other', () => {
     holders((step) => namesIn(step, 'secrets')),
     {
       'Check the switch': [...DB, 'BACKUP_SECOND_URL', 'BACKUP_WATCH_URL'].sort(),
-      'Log the database size': DB,
-      'Dump and encrypt': DB,
-      "Lock the vault's entries": DB,
+      'Connect to the Hostinger database': [...DB, 'VPS_USER'],
       'Copy to MinIO': MINIO,
       'Copy to the second company': SECOND,
       'Tell the watcher': ['BACKUP_WATCH_URL'],
-      'List the names of the saved keys': DB,
     },
   );
 });
@@ -53,17 +50,18 @@ test('the switch learns whether a secret is set, never the secret', () => {
   const minio = { 'vars.BACKUP_MINIO_URL': 'https://files.example.com' };
   assert.deepEqual(seen({ ...set, ...minio }), ['true', 'true', 'true', 'true']);
   assert.deepEqual(seen({}), ['false', 'false', 'false', 'false']);
-  assert.deepEqual(seen({ 'secrets.STAGING_DATABASE_URL': 'x' })[0], 'true');
+  const pinned = { 'secrets.VPS_HOST': 'host', 'secrets.SSH_KNOWN_HOSTS': 'pin' };
+  assert.equal(seen({ ...pinned, 'secrets.VPS_SSH_PRIVATE_KEY': 'fallback' })[0], 'true');
+  assert.equal(seen({ 'secrets.SSH_PRIVATE_KEY': 'only-key' })[0], 'false');
   assert.ok(!Object.values(env).some((text) => /^\$\{\{ secrets\.\w+ \}\}$/.test(text)));
 });
 
-test('the address of the database: the environment’s own, else that of the migrations', () => {
+test('only the academy socket supplies the database URL', () => {
+  const step = stepOf('dump', 'Connect to the Hostinger database');
+  assert.equal(step.run, 'bash tools/scripts/storage/database/hostinger.sh postgres');
   const { env } = stepOf('dump', 'Dump and encrypt');
-  const address = (paths: Record<string, string>): string =>
-    render(env.DB_URL ?? '', { paths, failed: false, cancelled: false });
-  const both = { 'secrets.SUPABASE_DB_URL': 'own', 'secrets.STAGING_DATABASE_URL': 'migrations' };
-  assert.equal(address(both), 'own');
-  assert.equal(address({ 'secrets.STAGING_DATABASE_URL': 'migrations' }), 'migrations');
+  assert.equal(env.DB_URL, '${{ env.HOSTINGER_DB_URL }}');
+  assert.doesNotMatch(JSON.stringify(workflow), /STAGING_DATABASE_URL|SUPABASE_DB_URL/);
 });
 
 test('the token of the run goes to what reads runs and their files, nowhere else', () => {
@@ -102,5 +100,5 @@ test('the lock is the reviewed file of the repository, and no setting at GitHub 
   assert.doesNotMatch(JSON.stringify(workflow), /OWNER_KEYS|AGE_RECIPIENT/);
   const [checkout] = jobOf('dump').steps;
   const fetched = checkout?.with['sparse-checkout'] ?? 'nothing';
-  assert.ok(OWNER_KEYS.endsWith(`/${fetched}/owner-keys.txt`), fetched);
+  assert.ok(OWNER_KEYS.replaceAll('\\', '/').endsWith(`/${fetched}/owner-keys.txt`), fetched);
 });
