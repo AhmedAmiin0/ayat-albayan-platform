@@ -67,6 +67,18 @@ describe('meeting_live through the real push service', () => {
     await flushPushes();
     expect([writes, devices()]).toEqual([[], []]);
   });
+
+  it('rules unreadable: no row, so the next staff arrival tells both logins', async () => {
+    const rules = { fail: true };
+    const { push, writes, devices } = real(rules);
+    await push.staffEntered(MEETING, NOW);
+    await flushPushes();
+    expect([writes, devices()]).toEqual([[], []]);
+    rules.fail = false;
+    await push.staffEntered(MEETING, NOW);
+    await flushPushes();
+    expect(devices()).toEqual([T.guardian, T.child]);
+  });
 });
 
 describe('migration 20261229000630: the meeting_live push kind', () => {

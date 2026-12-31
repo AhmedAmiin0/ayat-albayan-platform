@@ -1,6 +1,10 @@
-import { PUSH_KINDS } from '@ab/catalog';
+import { ALL_PUSH_KINDS, PUSH_KINDS, unlistedPushKindSchema } from '@ab/catalog';
 import { describe, expect, it, vi } from 'vitest';
-import { fakePolicy, fakeRulesReader, type FakePolicyInput } from '@/modules/messaging/notification-rules/policy/policy.fakes';
+import {
+  fakePolicy,
+  fakeRulesReader,
+  type FakePolicyInput,
+} from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import { fakePushDb, fakeWeb, flushPushes, okTickets, pushService } from '@/common/push/push.fakes';
 import { pushRoute } from './push.rules';
 import type { PushTransport } from '@/common/push/push.service';
@@ -31,7 +35,13 @@ describe('pushRoute', () => {
   });
 
   it('a row off: nothing; push left out of its channels: the bell only', async () => {
-    const s = await snap({ mode: 'module', rows: [{ key: 'new_lead', enabled: false }, { key: 'new_message', channels: ['bell'] }] });
+    const s = await snap({
+      mode: 'module',
+      rows: [
+        { key: 'new_lead', enabled: false },
+        { key: 'new_message', channels: ['bell'] },
+      ],
+    });
     expect(pushRoute(s, 'new_lead')).toEqual({ bell: false, push: false });
     expect(pushRoute(s, 'new_message')).toEqual({ bell: true, push: false });
   });
@@ -45,6 +55,18 @@ describe('pushRoute', () => {
     expect(pushRoute(null, 'new_lead')).toEqual({ bell: true, push: false });
     expect(pushRoute(null, 'reminder_failed')).toEqual({ bell: true, push: true });
   });
+
+  it('a kind no bell lists has a row only with its push; every listed one keeps the fallback', async () => {
+    const unlisted: ReadonlySet<string> = new Set(unlistedPushKindSchema.options);
+    for (const kind of ALL_PUSH_KINDS)
+      expect(pushRoute(null, kind).bell, kind).toBe(!unlisted.has(kind));
+    const s = await snap({
+      mode: 'module',
+      rows: [{ key: 'family_app_update', channels: ['bell'] }],
+    });
+    expect(pushRoute(s, 'family_app_update')).toEqual({ bell: false, push: false });
+    expect(pushRoute(s, 'meeting_live')).toEqual({ bell: true, push: true });
+  });
 });
 
 describe('PushService and the rules', () => {
@@ -55,7 +77,10 @@ describe('PushService and the rules', () => {
     const { db, writes } = fakePushDb(admin);
     const transport = vi.fn<PushTransport>(async (m) => okTickets(m.length));
     const { web, send } = fakeWeb();
-    await pushService(db, { transport, web, policy: fakePolicy(policyInput) }).notifyAdmins('new_lead', event);
+    await pushService(db, { transport, web, policy: fakePolicy(policyInput) }).notifyAdmins(
+      'new_lead',
+      event,
+    );
     await flushPushes();
     return { rows: writes.filter((w) => w.op === 'upsert'), transport, send };
   }
@@ -68,14 +93,20 @@ describe('PushService and the rules', () => {
   });
 
   it('the row off: no bell row, no push', async () => {
-    const { rows, transport, send } = await run({ mode: 'module', rows: [{ key: 'new_lead', enabled: false }] });
+    const { rows, transport, send } = await run({
+      mode: 'module',
+      rows: [{ key: 'new_lead', enabled: false }],
+    });
     expect(rows).toEqual([]);
     expect(transport).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });
 
   it('push channel off: the bell row only', async () => {
-    const { rows, transport, send } = await run({ mode: 'module', rows: [{ key: 'new_lead', channels: ['bell'] }] });
+    const { rows, transport, send } = await run({
+      mode: 'module',
+      rows: [{ key: 'new_lead', channels: ['bell'] }],
+    });
     expect(rows).toHaveLength(1);
     expect(transport).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
