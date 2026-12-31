@@ -1,7 +1,7 @@
 import { portalMeetingRoutes, type PortalRunningMeeting } from '@ab/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Call } from '../../../core/http';
-import { meetingBar, runningMeetingQueryOptions } from './index';
+import { meetingBar, runningMeetingQueryOptions, runningMeetingSamples } from './index';
 
 const STUDENT = '11111111-1111-4111-8111-111111111111';
 const MEETING = '33333333-3333-4333-8333-333333333333';
@@ -127,4 +127,14 @@ describe('runningMeetingQueryOptions', () => {
       expect.objectContaining({ path: `/portal/students/${STUDENT}/meetings/running` }),
     );
   });
+});
+
+it('runningMeetingSamples: one meeting is open, the other says when it starts', () => {
+  const client = runningMeetingSamples(asCall(null));
+  const titleOf = (id: string) => {
+    const { queryKey } = runningMeetingQueryOptions(asCall(null), id);
+    const read = client.getQueryData<PortalRunningMeeting>(queryKey);
+    return meetingBar({ read, elapsedMs: 0, words, timeText: (iso) => iso.slice(11, 16) })?.title;
+  };
+  expect([titleOf('open'), titleOf('early')]).toEqual(['مفتوح', 'يبدأ 14:00']);
 });
