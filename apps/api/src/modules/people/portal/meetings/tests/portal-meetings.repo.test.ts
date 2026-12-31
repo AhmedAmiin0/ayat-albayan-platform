@@ -32,3 +32,41 @@ describe('PortalMeetingsRepo.invited: the student on the meeting’s list, one r
     expect((await answerOfRejection(new PortalMeetingsRepo(f.db).invited(IDS))).status).toBe(500);
   });
 });
+
+describe('PortalMeetingsRepo.open: the student’s meetings that may be joined, one bounded read', () => {
+  const input = {
+    ...{ studentId: 's1', instantSince: '2026-10-05T10:00:00.000Z' },
+    ...{ endsAfter: '2026-10-05T10:30:00.000Z', startsBefore: '2026-10-07T00:00:00.000Z' },
+  };
+
+  it('live student invitations with the meeting’s own columns, bounded in time and number', async () => {
+    const row = { id: 'm1', title: 'اجتماع' };
+    const f = fakeDb({ meeting_invitees: [{ data: [{ meeting: row }] }] });
+    expect(await new PortalMeetingsRepo(f.db).open(input)).toEqual([row]);
+    expect(f.argsOf('meeting_invitees', 'select')).toEqual([
+      'meeting:meetings!inner(id, title, created_at, starts_at, planned_end_at, ends_at, cancelled_at, revoked)',
+    ]);
+    expect(filters(f)).toEqual([
+      ['eq', 'kind', 'student'],
+      ['eq', 'student_id', 's1'],
+      ['neq', 'status', 'cancelled'],
+      ['eq', 'meeting.revoked', false],
+    ]);
+    const isNull = f.calls.filter((c) => c.method === 'is').map((c) => c.args);
+    expect(isNull).toEqual([
+      ['meeting.ends_at', null],
+      ['meeting.cancelled_at', null],
+    ]);
+    expect(f.argsOf('meeting_invitees', 'or')).toEqual([
+      'and(starts_at.is.null,created_at.gte.2026-10-05T10:00:00.000Z),and(planned_end_at.gte.2026-10-05T10:30:00.000Z,starts_at.lt.2026-10-07T00:00:00.000Z)',
+      { referencedTable: 'meeting' },
+    ]);
+    expect(f.argsOf('meeting_invitees', 'limit')).toEqual([50]);
+    expect(f.trips).toEqual(['meeting_invitees']);
+  });
+
+  it('a failed read is a 500', async () => {
+    const f = fakeDb({ meeting_invitees: [{ error: PG_ERRORS.other }] });
+    expect((await answerOfRejection(new PortalMeetingsRepo(f.db).open(input))).status).toBe(500);
+  });
+});

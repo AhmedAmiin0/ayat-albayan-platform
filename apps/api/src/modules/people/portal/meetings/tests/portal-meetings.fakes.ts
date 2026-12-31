@@ -16,6 +16,7 @@ import { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meet
 import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
 import { admissionOf } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { PortalMeetingsRepo } from '@/modules/people/portal/meetings/portal-meetings.repo';
+import type { OpenMeetingRow } from '@/modules/people/portal/meetings/portal-meetings.types';
 
 export const S1 = '51000000-0000-4000-8000-000000000001';
 /** Another family's child. */
@@ -47,7 +48,10 @@ export async function portalMeetingsApp() {
     studentsOf: vi.fn(async (id: string) => FAMILIES[id] ?? []),
     testIdsOf: vi.fn(async () => new Set<string>()),
   };
-  const invites = { invited: vi.fn(async () => true) };
+  const invites = {
+    invited: vi.fn(async () => true),
+    open: vi.fn(async (): Promise<OpenMeetingRow[]> => []),
+  };
   const meetings = meetingQueries();
   const builder = Test.createTestingModule({ imports: [messagingRoot(PortalModule)] })
     .overrideProvider(PortalScopeRepo)
@@ -63,11 +67,11 @@ export async function portalMeetingsApp() {
     .overrideProvider(SettingsService)
     .useValue(fakeSettings({}));
   const app = await bootWith(builder, USERS);
-  const call = (url: string, who?: Who) =>
+  const ask = (method: 'GET' | 'POST') => (url: string, who?: Who) =>
     app.inject({
-      method: 'POST',
+      method,
       url,
       headers: who ? { authorization: `Bearer ${who}` } : {},
     });
-  return { app, call, scope, invites, meetings };
+  return { app, call: ask('POST'), read: ask('GET'), scope, invites, meetings };
 }
