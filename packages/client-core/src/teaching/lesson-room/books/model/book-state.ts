@@ -1,7 +1,8 @@
-import type { BookState, OpenBook } from './book.types';
+import type { BookState, LastBook, OpenBook } from './book.types';
 
 export const initialBookState = (): BookState => ({
   book: null,
+  last: null,
   page: 1,
   studentPerm: false,
   marks: {},
@@ -10,6 +11,14 @@ export const initialBookState = (): BookState => ({
   pointers: {},
   notes: {},
 });
+
+/** What to remember when the stage's book gives way to none: the open one, else as before. */
+export const lastAfterClose = ({
+  book,
+  page,
+  last,
+}: Pick<BookState, 'book' | 'page' | 'last'>): LastBook | null =>
+  book === null ? last : { book, page };
 
 /** The book open now is the one `mark` was put on. */
 export const onOpenBook = (

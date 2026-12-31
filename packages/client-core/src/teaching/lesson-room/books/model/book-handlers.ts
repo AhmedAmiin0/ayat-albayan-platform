@@ -1,6 +1,6 @@
 import type { BookMessageOf } from '@ab/shared';
 import { isLeader, without } from '../../mushaf';
-import { isImageBook, onOpenBook } from './book-state';
+import { isImageBook, lastAfterClose, onOpenBook } from './book-state';
 import type { BookPointer, BookSender, BookState, OpenBook } from './book.types';
 
 /** The book an open or sync names; `k: 'text'` marks a typed one (docs/74 Phase 2). */
@@ -16,7 +16,8 @@ export function open(state: BookState, msg: BookMessageOf<'open'>): BookState {
 }
 
 export function close(state: BookState): BookState {
-  return state.book === null ? state : { ...state, book: null, pointers: {} };
+  if (state.book === null) return state;
+  return { ...state, book: null, pointers: {}, last: lastAfterClose(state) };
 }
 
 export function goto(state: BookState, msg: BookMessageOf<'goto'>): BookState {

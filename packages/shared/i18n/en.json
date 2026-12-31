@@ -7084,8 +7084,15 @@
       "label": "Choose what the lesson shows: {title}"
     },
     "button": {
-      "start": "Books",
-      "on": "Book shown"
+      "start": "Books"
+    },
+    "toggle": {
+      "hide": "Hide",
+      "show": "Show",
+      "hideBook": "Hide the book for everyone",
+      "showBook": "Show the book to everyone",
+      "hideQuran": "Hide the mushaf for everyone",
+      "showQuran": "Show the mushaf to everyone"
     },
     "sheet": {
       "title": "Books",

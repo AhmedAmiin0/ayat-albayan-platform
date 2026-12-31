@@ -1,6 +1,7 @@
 import { BOOK_SYNC_MAX_BYTES, type BookMessageOf, type BookMessageType } from '@ab/shared';
 import { isLeader } from '../../mushaf';
 import { openedBook, studentPointersOff } from './book-handlers';
+import { lastAfterClose } from './book-state';
 import type { BookInput, BookState, OpenBook } from './book.types';
 import { mergedBands, mergedMarks, mergedWords, syncChunks } from './sync';
 
@@ -14,7 +15,10 @@ const bookKey = (b: OpenBook | null): string =>
 
 const sameBook = (a: OpenBook | null, b: OpenBook | null): boolean => bookKey(a) === bookKey(b);
 
-type Synced = Pick<BookState, 'book' | 'page' | 'studentPerm' | 'marks' | 'bands' | 'words'>;
+type Synced = Pick<
+  BookState,
+  'book' | 'last' | 'page' | 'studentPerm' | 'marks' | 'bands' | 'words'
+>;
 
 const unchanged = (state: BookState, next: Synced): boolean =>
   sameBook(state.book, next.book) &&
@@ -29,6 +33,7 @@ export function mergeBookSync(state: BookState, msg: Sync): BookState {
   const book = bookOf(msg);
   const synced: Synced = {
     book,
+    last: book === null ? lastAfterClose(state) : state.last,
     page: msg.p,
     studentPerm: msg.st,
     marks: mergedMarks(state, msg, book),

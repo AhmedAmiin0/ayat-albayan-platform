@@ -1,0 +1,64 @@
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useStore } from 'zustand';
+import { apiErrorCode } from '../../../../core/http';
+import { isLeader } from '../../mushaf';
+import type { LastBook } from '../model';
+import { bookPageQuery, typedTextQuery } from '../pages';
+import { sheetActions } from './sheet-actions';
+import { stageOffer } from './stage-offer';
+import type { StageToggle, StageToggleInput } from './stage-toggle.types';
+import { useStageShown } from './use-stage-shown';
+
+type Room = Pick<StageToggleInput, 'books' | 'access'>;
+
+/** Asks the server again, not the cache: a book switched off since is refused here. */
+const readAgain = (client: QueryClient, { access }: Room, { book, page }: LastBook) => {
+  const { call, ...room } = access;
+  const at = { ...room, bookId: book.id, version: book.version };
+  const now = { staleTime: 0 };
+  return book.typed === true
+    ? client.query({ ...typedTextQuery(call, at), ...now })
+    : client.query({ ...bookPageQuery(call, { ...at, page }), ...now });
+};
+
+/** A refused book leaves the stage for everyone and is not offered again. */
+function dropRefused({ books }: Room, refused: LastBook): void {
+  if (books.state.getState().book?.id === refused.book.id) books.close();
+  if (books.state.getState().last?.book.id === refused.book.id) books.forgetLast();
+}
+
+function showLast(client: QueryClient, room: Room): void {
+  const { last } = room.books.state.getState();
+  if (last === null) return;
+  room.books.open(last.book, last.page);
+  readAgain(client, room, last).catch((error: unknown) => {
+    if (apiErrorCode(error) === 'book_pages_refused') dropRefused(room, last);
+  });
+}
+
+/** In a lesson only its teacher opens books; an admin visiting it has the mushaf (docs/82 §4). */
+const opensBooks = ({ books, access }: Room): boolean =>
+  access.target.kind === 'meeting' || books.me.role === 'teacher';
+
+/**
+ * The leader's one button: hides what is on the stage for everybody and shows it again on the
+ * same page; before anything was shown, the mushaf. Null: nothing to do, so no button.
+ */
+export function useHideOrShow(input: StageToggleInput): StageToggle | null {
+  const client = useQueryClient();
+  const { books, mushaf, quranOn } = input;
+  const { book, quran } = useStageShown(books, mushaf);
+  const last = useStore(books.state, (s) => s.last);
+  const offer = stageOffer({ book, quran, last, opensBooks: opensBooks(input), quranOn });
+  const sheet = sheetActions({ books, mushaf, hide: () => undefined });
+  const hideQuran = () => {
+    sheet.stop();
+    books.forgetLast();
+  };
+  const PRESS = {
+    hide: { book: sheet.stop, quran: hideQuran },
+    show: { book: () => showLast(client, input), quran: () => mushaf.open() },
+  };
+  if (offer === null || !isLeader(books.me.role)) return null;
+  return { ...offer, press: PRESS[offer.does][offer.what] };
+}

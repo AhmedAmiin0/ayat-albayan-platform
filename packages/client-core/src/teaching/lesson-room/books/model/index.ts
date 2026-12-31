@@ -14,6 +14,7 @@ export type {
   BookState,
   BookWord,
   EraseTarget,
+  LastBook,
   OpenBook,
   PageBand,
   PageBox,

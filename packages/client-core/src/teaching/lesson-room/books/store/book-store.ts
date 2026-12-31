@@ -108,6 +108,7 @@ export function createBookStore(
       const id = newId();
       return core.act({ t: 'hl', id, ...at }) ? id : null;
     },
+    forgetLast: () => state.setState({ last: null }),
     setNote: (id, text) => state.setState((s) => withNote(s, { id, text })),
     receive: (msg, from) => state.setState((s) => reduceBook(s, { msg, from })),
     forget: (identity) => state.setState((s) => dropPointer(s, identity)),
