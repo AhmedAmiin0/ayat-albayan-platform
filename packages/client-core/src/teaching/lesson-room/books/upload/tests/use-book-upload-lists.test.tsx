@@ -2,11 +2,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parsedCall } from '../../../../../core/http/testing/answering-call';
 import { bookKeys } from '../../pages';
+import { BOOK_ID } from '../../testing/book-state.builder';
 import { aLessonBook, aPdf, LESSON_ID, MEETING_ID } from '../../testing/lesson-book.builder';
 import { useBookUpload } from '..';
+import { withSentBook } from '../sent-book';
 
 it('an upload makes both lists read again, a lesson’s and a meeting’s', async () => {
   const client = new QueryClient();
@@ -29,4 +31,33 @@ it('an upload makes both lists read again, a lesson’s and a meeting’s', asyn
   act(() => result.current.pick(aPdf()));
   await waitFor(() => expect(result.current.state).toBe('processing'));
   expect(keys.map((key) => client.getQueryState(key)?.isInvalidated)).toEqual([true, true]);
+});
+
+const PENDING = { id: BOOK_ID, title: 'نور البيان', status: 'processing', failure: null };
+const libraryFile = { audience: 'chosen', owner_teacher_id: null } as const;
+
+describe('a sent file has its row before the list is read again (docs/82 §3)', () => {
+  const own = { books: [], own_pending: [] };
+  const library = { ...own, can_upload: true, uploads_to_library: true };
+  const mine = { ...library, uploads_to_library: false };
+  const visiting = { ...mine, can_upload: false };
+
+  it.each([
+    ['an own book in a lesson', {}, own, true],
+    ['an own book in a meeting they created', {}, mine, true],
+    ['an own book in a meeting of somebody else', {}, visiting, false],
+    ['a library file in a meeting', libraryFile, library, true],
+    ['a library file in a lesson, which never names it', libraryFile, own, false],
+    ['a list that names no uploads', {}, { books: [] }, false],
+    ['a file that is ready already', { status: 'ready' as const }, own, false],
+  ])('%s', (_, book, list, named) => {
+    const rows = withSentBook(aLessonBook(book), list)?.own_pending;
+    expect(rows ?? []).toEqual(named ? [PENDING] : []);
+  });
+
+  it('a list not read yet stays so, and a row already there is not doubled', () => {
+    expect(withSentBook(aLessonBook(), undefined)).toBeUndefined();
+    const once = withSentBook(aLessonBook(), own);
+    expect(withSentBook(aLessonBook(), once)?.own_pending).toEqual([PENDING]);
+  });
 });

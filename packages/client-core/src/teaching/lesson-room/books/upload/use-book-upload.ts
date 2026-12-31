@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { bookKeys } from '../pages';
+import { bookKeys, type RoomBookList } from '../pages';
 import { failureOf, refusalOf, uploadOwnBook } from './book-upload';
+import { withSentBook } from './sent-book';
 import type {
   BookSendStage,
   BookUpload,
@@ -23,12 +24,12 @@ export function useBookUpload(input: BookUploadInput): BookUpload {
   const send = useMutation({
     mutationFn: (file: PickedFile) =>
       uploadOwnBook(input, file, { onStage: setStage, onProgress: setProgress }),
-    onSuccess: () =>
-      Promise.all(
-        [bookKeys.lesson.all, bookKeys.meeting.all].map((queryKey) =>
-          client.invalidateQueries({ queryKey }),
-        ),
-      ),
+    onSuccess: (book) => {
+      for (const queryKey of [bookKeys.lesson.all, bookKeys.meeting.all]) {
+        client.setQueriesData<RoomBookList>({ queryKey }, (list) => withSentBook(book, list));
+        void client.invalidateQueries({ queryKey });
+      }
+    },
   });
   const STATES: Readonly<Record<typeof send.status, BookUploadState>> = {
     idle: 'idle',

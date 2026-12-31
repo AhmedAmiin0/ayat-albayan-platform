@@ -29,7 +29,12 @@ const listOf = (over: Partial<MeetingRoomBookList> = {}): MeetingRoomBookList =>
   uploads_to_library: true,
   ...over,
 });
-const libraryBook = aLessonBook({ id: FILE_ID, audience: 'chosen', owner_teacher_id: null });
+const libraryBook = aLessonBook({
+  id: FILE_ID,
+  title: TITLE,
+  audience: 'chosen',
+  owner_teacher_id: null,
+});
 const signed = { bucket: 'b', path: 'p', token: 't', signed_url: 'https://x.test/p' };
 
 const WRITES: Readonly<Record<string, unknown>> = {
@@ -97,5 +102,19 @@ describe('an admin adds a PDF to the library from a meeting (docs/82 §3)', () =
     const why = U.bookFailed.replace('{reason}', t.bookApi.failure.locked);
     expect((await screen.findByTestId('books-own')).textContent).toContain(why);
     expect(lines()).toEqual([U.toLibrary]);
+  });
+
+  it('a list that cannot be read after the upload: the row still shows, and it is read again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { api } = await adminSheet([listOf()]);
+    api.reset('read');
+    api.onRead(() => Promise.reject(new Error('down')));
+    pick();
+    expect((await screen.findByTestId('books-own')).textContent).toContain(U.preparing);
+    expect(lines()).toEqual([U.preparing]);
+    api.reset('read');
+    api.onRead(() => listOf({ books: [aRoomBook({ id: FILE_ID, title: TITLE })] }));
+    await act(() => vi.advanceTimersByTimeAsync(BOOK_PREPARING_EVERY_MS));
+    expect(await screen.findByRole('button', { name: new RegExp(TITLE) })).toBeTruthy();
   });
 });

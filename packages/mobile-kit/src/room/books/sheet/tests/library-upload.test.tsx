@@ -72,4 +72,14 @@ describe('an admin adds a PDF to the library from a meeting on the phone (docs/8
     expect(await within(sheet).findByText(why)).toBeTruthy();
     expect(linesOf(sheet)).toEqual([U.toLibrary]);
   });
+
+  it('a list that cannot be read after the upload: the row still says it is being prepared', async () => {
+    const { api, sheet } = await adminSheet([listOf()]);
+    const button = await within(sheet).findByRole('button', { name: U.pick });
+    api.reset('read');
+    api.onRead(() => Promise.reject(new Error('down')));
+    await fireEvent.press(button);
+    expect(await within(sheet).findByText(U.preparing)).toBeTruthy();
+    expect(linesOf(sheet)).toEqual([U.preparing]);
+  });
 });

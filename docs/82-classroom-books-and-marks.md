@@ -67,7 +67,7 @@ list does not name a library file, so there the line after the upload stays. The
 
 **A lesson of another teacher.** Its list is refused to an admin (`not_lesson_teacher`). The sheet then says
 in one plain line that the teacher of the lesson opens its books, with no retry, and the refusal is not
-asked for again. The Quran and the stop button stay. Any other failure keeps its line and its retry.
+asked for again in that room. The Quran and the stop button stay. Any other failure keeps its line and its retry.
 
 ## 4. One button to show and hide
 
