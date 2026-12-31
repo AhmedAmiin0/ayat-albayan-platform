@@ -1,31 +1,25 @@
 import { cardOpener, type ResourceRef } from '@ab/client-core';
-import type { RoomJoinResult } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { portalApi, useClock } from '@ab/web-kit';
-import { warmRoomEngine } from '@ab/web-kit/room';
-import { chatError, inNewTab, lessonUrl, resourceUrl } from './family-chat.helpers';
+import { useClock } from '@ab/web-kit';
+import { chatError, inNewTab, lessonUrl, meetingError, resourceUrl } from './family-chat.helpers';
+import { useMeetingJoin } from './use-meeting-join';
 import type { Props } from './FamilyChat.types';
 
 /**
  * The family's chat (docs/72 Part 7 items 3, 4, 6, 8): the lesson bar opens the lesson's join
- * target in a tab, an invite card opens its meeting over the page, a resource card its link. The
+ * target in a tab, an invite card or the meeting bar its meeting over the page, a resource card its
+ * link. The
  * tab opens inside the tap and the link is read into it after.
  */
 export function useFamilyChat({ student }: Props) {
   const client = useQueryClient();
   const clock = useClock();
-  const [room, setRoom] = useState<RoomJoinResult | null>(null);
   const lesson = useMutation({ mutationFn: (lessonId: string) => lessonUrl(client, lessonId) });
-  const meeting = useMutation({
-    mutationFn: (meetingId: string) => portalApi.meetingJoin({ studentId: student.id, meetingId }),
-    onMutate: () => warmRoomEngine(),
-    onSuccess: (joined) => setRoom(joined),
-  });
+  const { meeting, room, leave } = useMeetingJoin(student.id);
   const resource = useMutation({
     mutationFn: (ref: ResourceRef) => resourceUrl(client, { ...ref, studentId: student.id }),
   });
-  const failed = { lesson: lesson.error, meeting: meeting.error, resource: resource.error };
+  const failed = { lesson: lesson.error, resource: resource.error };
   const open = cardOpener({
     meeting: (meetingId) => meeting.mutate(meetingId),
     resource: (ref) => inNewTab(() => resource.mutateAsync(ref)),
@@ -33,7 +27,9 @@ export function useFamilyChat({ student }: Props) {
   return {
     refs: { audience: 'portal', studentId: student.id } as const,
     room,
-    leave: () => setRoom(null),
+    leave,
+    joinMeeting: (meetingId: string) => meeting.mutate(meetingId),
+    meetingError: meetingError(meeting.error),
     join: (lessonId: string) => inNewTab(() => lesson.mutateAsync(lessonId)),
     busy: lesson.isPending || meeting.isPending,
     error: chatError(failed, clock),

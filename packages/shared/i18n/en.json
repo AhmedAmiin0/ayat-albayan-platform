@@ -11378,6 +11378,12 @@
       "hint": "Calls are open from 15 minutes before the lesson until it ends."
     }
   },
+  "meetingLive": {
+    "open": "The meeting is open now",
+    "startsAt": "The meeting starts at {time}",
+    "join": "Join",
+    "joinLabel": "Join the meeting"
+  },
   "teacherLessonPanel": {
     "title": "Next lesson",
     "noLesson": "No lesson ahead with this student.",

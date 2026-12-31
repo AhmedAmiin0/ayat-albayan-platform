@@ -50,10 +50,13 @@ type Clock = Omit<ClockOptions, 'tz'>;
 const lessonText = (error: Error, clock: Clock): string =>
   error instanceof NoWayIn ? joinLine(error.target, clock) : classroomErrorText(error);
 
+/** The words under the meeting bar for a refused join. */
+export const meetingError = (error: Error | null): string | null =>
+  error && classroomErrorText(error);
+
 /** The words under the lesson bar for the open that failed; null when none did. */
 export function chatError(failed: ChatFailures, clock: Clock): string | null {
   const texts: [Error | null, (error: Error) => string][] = [
-    [failed.meeting, classroomErrorText],
     [failed.resource, () => t.portal.fileFailed],
     [failed.lesson, (error) => lessonText(error, clock)],
   ];

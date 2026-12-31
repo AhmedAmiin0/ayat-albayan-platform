@@ -48,9 +48,7 @@ describe('lessonUrl: the lesson’s way in from its join target', () => {
       (e: unknown) => (e instanceof NoWayIn ? e : null),
     );
     expect(failed?.target.state).toBe('ended');
-    expect(chatError({ lesson: failed, meeting: null, resource: null }, CLOCK)).toBe(
-      t.portal.closed,
-    );
+    expect(chatError({ lesson: failed, resource: null }, CLOCK)).toBe(t.portal.closed);
   });
 });
 
@@ -68,11 +66,11 @@ describe('resourceUrl: a resource card’s signed link (docs/72 Part 7 item 6)',
 
 describe('chatError: the words for the open that failed', () => {
   it('none failed: nothing to say', () => {
-    expect(chatError({ lesson: null, meeting: null, resource: null }, CLOCK)).toBeNull();
+    expect(chatError({ lesson: null, resource: null }, CLOCK)).toBeNull();
   });
 
   it('a file that could not be opened says so', () => {
-    const failed = { lesson: null, meeting: null, resource: new Error('resource_gone') };
+    const failed = { lesson: null, resource: new Error('resource_gone') };
     expect(chatError(failed, CLOCK)).toBe(t.portal.fileFailed);
   });
 });

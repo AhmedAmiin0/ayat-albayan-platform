@@ -24,4 +24,6 @@ export const LIVE_BAR = {
   },
   words: { flex: 1, minWidth: 0, gap: space[1] },
   action: { flexShrink: 0 },
+  /** A bar with the refusal under it, clear of the bar below. */
+  stack: { gap: space[2], paddingBottom: space[2] },
 } as const;

@@ -35,12 +35,21 @@ jest.mock('@/room', () => ({
 
 const MEETING = '33333333-3333-4333-8333-333333333333';
 const invite = { type: 'meeting_invite', meeting_id: MEETING, starts_at: null };
-const show = async () => {
+const MEETING_PATH = `/portal/students/${STUDENT}/meetings/running`;
+const open = (meeting: object | null = null) => {
+  const now = idle().server_now;
+  return {
+    running: meeting && { ...meeting, opens_at: now, closes_at: '2999-01-01T00:00:00.000Z' },
+    server_now: now,
+  };
+};
+const show = async (meeting: object | null = null) => {
   const answers: Record<string, unknown> = {
     [MESSAGES_PATH]: pageOf([cardRow(invite)]),
     [RUNNING_PATH]: idle(),
     [WINDOW_PATH]: { next: null, server_now: idle().server_now },
     '/portal/me': ME,
+    [MEETING_PATH]: open(meeting),
   };
   mockApi.onRead(async ({ path }) => answers[path] ?? { enabled: false, peers: [] });
   await renderWithQuery(<FamilyChatScreen />, freshQueryClient());
@@ -65,4 +74,25 @@ test('no in-app room: the invite opens the child’s chat on the family web', as
     `https://family.ayatalbayan.com/children/${STUDENT}?tab=chat`,
   );
   expect(router.push).not.toHaveBeenCalled();
+});
+
+const running = { id: MEETING, title: 'متابعة', starts_at: null, planned_end_at: null };
+const joinMeeting = async () => {
+  await show(running);
+  await fireEvent.press(await screen.findByRole('button', { name: t.meetingLive.joinLabel }));
+};
+
+test('the running meeting’s bar joins the way its card does: the room, or the family web', async () => {
+  jest.mocked(useRoomsInApp).mockReturnValue(true);
+  await joinMeeting();
+  expect(router.push).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`);
+});
+
+test('the bar with no in-app room opens the child’s chat on the family web', async () => {
+  jest.mocked(useRoomsInApp).mockReturnValue(false);
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  await joinMeeting();
+  expect(openURL).toHaveBeenCalledWith(
+    `https://family.ayatalbayan.com/children/${STUDENT}?tab=chat`,
+  );
 });

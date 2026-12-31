@@ -13,6 +13,7 @@ export function ChannelLessonBar(p: ChannelLessonBarProps) {
   const { running, call } = useChannelLessonBar(p);
   return (
     <div aria-live="polite" className="sticky top-(--sticky-top) z-10 grid gap-2 bg-raised">
+      {p.children}
       {running ? (
         <RunningLessonBanner {...running} tz={p.tz} onJoin={p.onJoin} busy={p.busy} />
       ) : (
