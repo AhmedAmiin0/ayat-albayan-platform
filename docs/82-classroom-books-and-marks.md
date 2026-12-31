@@ -90,9 +90,11 @@ close the book before they open the mushaf, so they never answer each other.
 
 **Marks after an open.** Opening a book sends the marks this leader holds on it right after the `open`, as
 the existing sync message with `first: false` in every chunk: receivers only add those, and an app that is
-not updated already merges them. So a leader who joined while the book was hidden has the whole set, and
-its own answer to a reconnecting leader no longer takes marks away. A book without marks sends nothing
-more. **Do not** send a sync with `first: true` there: it replaces what other leaders marked, and those
+not updated already merges them. So a leader who joined while the book was hidden gets the marks of the
+one who shows it, and its own answer to a reconnecting leader no longer takes them away. A book without
+marks sends nothing more. Two limits stay. Only the leader who opens sends: when the one who joined late
+opens the book itself, it still lacks the others' marks. And adding cannot erase: a mark that was erased
+while a leader was away, before the book was hidden, comes back when that leader shows the book. **Do not** send a sync with `first: true` there: it replaces what other leaders marked, and those
 marks go to the lesson report.
 
 **Look.** On the web the words are hidden below `sm`, so its icon differs from the book's (`stop` while
@@ -122,7 +124,7 @@ name what comes back, «إظهار المصحف» or «إظهار الكتاب»
   until it is about 10 px from where it went down, and mostly sideways: then the words on the way there
   are set too, the first one included, and the slide may go on in any direction. A finger that first goes
   mostly up or down marks nothing until it is lifted. A second finger ends the press, wherever it lands,
-  so a pinch never marks. A mouse and a pen do not wait.
+  so a pinch marks nothing more. A mouse and a pen do not wait.
 - Words stay buttons, so keyboard and screen reader use does not change.
 
 ## 6. Two small repairs in the phone's room
