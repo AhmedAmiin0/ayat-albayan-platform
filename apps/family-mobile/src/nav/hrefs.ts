@@ -41,15 +41,24 @@ export function openReport(link: ReportLink): void {
 
 type Of<K extends AlertTarget['screen']> = Extract<AlertTarget, { screen: K }>;
 
+/** A lesson's way in is being read for a tap: one at a time, or each would push a screen. */
+let opening = false;
+
 /**
  * A lesson-started push or bell row goes where the lesson is held (liveHref). In a lesson already,
  * or entered while that was read, it returns to that room: never a second one.
  */
 function openLive(t: Of<'live'>): void {
-  if (backToRunningRoom()) return;
-  void liveHref(t).then((href) => {
-    if (!backToRunningRoom()) router.push(href);
-  });
+  if (opening || backToRunningRoom()) return;
+  opening = true;
+  void liveHref(t)
+    .then((href) => {
+      if (!backToRunningRoom()) router.push(href);
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      opening = false;
+    });
 }
 
 const openMeetingAlert = ({ studentId, meetingId }: Of<'meeting'>): void =>
