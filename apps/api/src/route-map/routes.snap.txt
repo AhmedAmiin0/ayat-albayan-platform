@@ -638,6 +638,7 @@ POST /teachers/me/requests/:id/decline access=self.teacher guards=- code=200 Tea
 POST /threads/:phone/file access=inbox.send guards=- code=201 ThreadFileSendController.send
 POST /threads/:phone/file-upload-url access=inbox.send guards=- code=201 ThreadFileSendController.uploadUrl
 POST /threads/:phone/gif access=inbox.send guards=- code=201 StickersController.gif
+POST /threads/:phone/lead access=inbox.read guards=- code=200 SaveNumberController.save
 POST /threads/:phone/messages/:messageId/hide access=inbox.send guards=- code=204 MessageHideController.hide
 POST /threads/:phone/rating access=feedback.write guards=- code=201 RatingController.send
 POST /threads/:phone/reopen access=inbox.send guards=- code=200 ThreadReopenController.reopen
