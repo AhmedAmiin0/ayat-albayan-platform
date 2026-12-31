@@ -66,6 +66,7 @@ export * from './messaging/ticks';
 export * from './messaging/templates';
 export * from './teaching/teacher-home';
 export * from './teaching/room-host';
+export * from './teaching/meeting-refusal';
 export * from './people/portal';
 export * from './people/roster';
 export * from './people/presence';

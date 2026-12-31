@@ -34,10 +34,10 @@ type JoinedAs = Pick<RoomCredentials, 'role' | 'chat' | 'meet' | 'token' | 'endO
 const endedForAll = (e: unknown): boolean => apiErrorCode(e) === 'lesson_ended';
 
 /** The ended screen learns from the refusal until when, and whether this joiner, may reopen. */
-const refusalEvent = (e: unknown): PhaseEvent =>
+const refusalEvent = (e: unknown, kind: RoomTarget['kind']): PhaseEvent =>
   endedForAll(e)
     ? { type: 'ended', ...endedInfoOf(e) }
-    : { type: 'failed', message: roomFailure(e) };
+    : { type: 'failed', message: roomFailure(e, kind) };
 
 /**
  * Joining and leaving: the handed-over token (else the join endpoint), the audio session, the
@@ -80,7 +80,7 @@ export function useRoomJoin(input: JoinInput) {
     } catch (e) {
       client.disconnect();
       void platform.audio.stop();
-      dispatch(refusalEvent(e));
+      dispatch(refusalEvent(e, target.kind));
     }
   };
   const leave = () => {
