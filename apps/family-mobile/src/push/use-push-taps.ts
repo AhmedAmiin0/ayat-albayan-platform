@@ -1,7 +1,8 @@
-import { pushTarget } from '@ab/client-core';
+import { pushTarget, roomHeld } from '@ab/client-core';
 import {
   isAttendPush,
   isCallPush,
+  isMeetingPush,
   isSilentCall,
   QUIET_PUSH,
   refreshOnUpdatePush,
@@ -38,11 +39,17 @@ function openTap(response: Notifications.NotificationResponse | null, client: Qu
   if (target) openAlert(target);
 }
 
-/** The ask, the rings (docs/76 §5) and the fallback lesson call (docs/79 §5) show in the app. */
-const showsOpen = (n: Notifications.Notification): boolean => {
-  const { data } = n.request.content;
-  return !isSilentCall(n.request.content) && (isAttendPush(data) || isCallPush(data));
-};
+/** A started meeting: the bell never lists it, so its notice shows, but not over a room. */
+const isMeetingNews = (data: unknown): boolean => isMeetingPush(data) && !roomHeld.getState().held;
+
+const SHOWN_OPEN = [isAttendPush, isCallPush, isMeetingNews];
+
+/**
+ * The ask, the rings (docs/76 §5), the fallback lesson call (docs/79 §5) and a started meeting
+ * (docs/81 §4) show in the app.
+ */
+const showsOpen = ({ request: { content } }: Notifications.Notification): boolean =>
+  !isSilentCall(content) && SHOWN_OPEN.some((shows) => shows(content.data));
 
 /** With the app open only those show; other kinds stay quiet as before. */
 const inForeground = (n: Notifications.Notification) =>
