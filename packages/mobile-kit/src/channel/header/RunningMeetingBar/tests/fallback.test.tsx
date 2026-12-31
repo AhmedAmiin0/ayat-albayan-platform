@@ -73,9 +73,23 @@ test('with no socket (a closed chat) the meeting is read each minute', async () 
 test('while the socket is joined there is no polling; it comes back when the socket drops', async () => {
   const { close } = await draw();
   await says('SUBSCRIBED');
+  await minutes(0);
   expect(await readsAfter(5)).toBe(0);
   await says('CHANNEL_ERROR');
   expect(await readsAfter(2)).toBe(2);
+  await close();
+});
+
+test('each join reads once: an event may have been missed while the socket was down', async () => {
+  const { close } = await draw();
+  await says('SUBSCRIBED');
+  await minutes(0);
+  await says('CHANNEL_ERROR');
+  const before = mockApi.reads().length;
+  await says('SUBSCRIBED');
+  await says('SUBSCRIBED');
+  await minutes(0);
+  expect(mockApi.reads().length - before).toBe(1);
   await close();
 });
 
@@ -92,6 +106,7 @@ test('a second thread of the child that leaves does not count the first one out'
   await says('SUBSCRIBED');
   const chat = await draw('c1');
   await says('SUBSCRIBED');
+  await minutes(0);
   await sheet.close();
   expect(await readsAfter(3)).toBe(0);
   await chat.close();

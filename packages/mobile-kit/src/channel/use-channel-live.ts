@@ -40,8 +40,11 @@ export function useChannelLive(ref: ChannelRef, { channelId, onLive }: Live): vo
       for (const queryKey of stale) void client.invalidateQueries({ queryKey });
     };
     const track = joinTracker({ audience, studentId });
+    const missed = DEFAULT_CARD_KEYS.meetings();
     const told = (live: boolean) => {
-      track(live);
+      // A meeting may have ended while nothing was heard, and from here on its read is not polled.
+      if (track(live) && live)
+        for (const queryKey of missed) void client.invalidateQueries({ queryKey });
       onLive(live);
     };
     return subscribeChannelMessages(supabase, { channelId, onMessage, onLive: told });

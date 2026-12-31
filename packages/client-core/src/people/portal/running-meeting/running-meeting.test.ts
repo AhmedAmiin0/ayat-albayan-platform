@@ -1,5 +1,5 @@
-import { portalMeetingRoutes } from '@ab/shared';
-import { describe, expect, it, vi } from 'vitest';
+import { portalMeetingRoutes, type PortalRunningMeeting } from '@ab/shared';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Call } from '../../../core/http';
 import { meetingBar, runningMeetingQueryOptions } from './index';
 
@@ -17,6 +17,7 @@ const scheduled = {
   ...{ id: MEETING, title: 'متابعة', starts_at: at('14:00'), planned_end_at: at('15:00') },
   ...{ opens_at: at('13:45'), closes_at: at('17:00') },
 };
+const NOW_MS = Date.parse('2026-12-18T14:00:00.000Z');
 const asCall = (fn: unknown) => fn as Call;
 type Meeting = Omit<typeof scheduled, 'starts_at' | 'planned_end_at'> & {
   starts_at: string | null;
@@ -68,30 +69,47 @@ describe('meetingBar: what a child’s chat says about its meeting', () => {
   });
 });
 
+/** A query's state, its answer `ageMs` old. */
+const stateOf = (data: PortalRunningMeeting | undefined, ageMs = 0) => ({
+  state: { data, dataUpdatedAt: NOW_MS - ageMs },
+});
+
 describe('runningMeetingQueryOptions', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: NOW_MS }));
+  afterEach(() => vi.useRealTimers());
+
+  it('counts from the answer’s own age, and slowly again once a due read has failed', () => {
+    const { refetchInterval } = runningMeetingQueryOptions(asCall(null), STUDENT);
+    const data = { running: scheduled, next_opens_at: null, server_now: at('16:59') };
+    expect(refetchInterval(stateOf(data, 40_000))).toBe(21_000);
+    expect(refetchInterval(stateOf(data, 60_500))).toBe(500);
+    expect(refetchInterval(stateOf(data, 61_000))).toBe(60_000);
+    expect(refetchInterval(stateOf(data, 3_600_000))).toBe(60_000);
+  });
+
   it('reads once more just after the meeting shown closes or the next one opens; else never', () => {
     const { refetchInterval } = runningMeetingQueryOptions(asCall(null), STUDENT);
     const next = (running: Meeting | null, next_opens_at: string | null = null) =>
-      refetchInterval({ state: { data: { running, next_opens_at, server_now: at('16:59') } } });
+      refetchInterval(stateOf({ running, next_opens_at, server_now: at('16:59') }));
     expect(next(scheduled)).toBe(61_000);
     expect(next(null)).toBe(false);
     const later = { ...scheduled, closes_at: at('18:00') };
     expect(next(later, at('17:29'))).toBe(30 * 60_000 + 1_000);
     expect(next(scheduled, at('17:29'))).toBe(61_000);
     expect(next(null, at('17:29'))).toBe(30 * 60_000 + 1_000);
-    expect(refetchInterval({ state: { data: undefined } })).toBe(false);
+    expect(refetchInterval(stateOf(undefined))).toBe(false);
   });
 
   it('without live events it reads each minute too, or sooner when something changes', () => {
     const { refetchInterval } = runningMeetingQueryOptions(asCall(null), STUDENT, { live: false });
     const next = (running: Meeting | null, now: string) => {
       const data = { running, next_opens_at: null, server_now: now };
-      return refetchInterval({ state: { data } });
+      return refetchInterval(stateOf(data));
     };
     expect(next(scheduled, at('14:00'))).toBe(60_000);
     expect(next(null, at('14:00'))).toBe(60_000);
     expect(next(scheduled, '2026-12-18T16:59:30.000Z')).toBe(31_000);
-    expect(refetchInterval({ state: { data: undefined } })).toBe(60_000);
+    expect(refetchInterval(stateOf(undefined))).toBe(60_000);
   });
 
   it('reads the route under its own key, and again each time the chat is back on screen', async () => {

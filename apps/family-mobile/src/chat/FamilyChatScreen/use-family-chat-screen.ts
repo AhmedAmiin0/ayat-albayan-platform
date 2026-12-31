@@ -11,7 +11,7 @@ import { useChatJoin } from './use-chat-join';
 
 /**
  * The child's chat (docs/72 Part 7 items 3, 4, 6, 8): the kit's lesson bar on the student's clock,
- * an invite card's meeting and a resource card's file; the last of them that failed says so. The
+ * an invite card's meeting and a resource card's file; the last action's failure is said. The
  * meeting bar's start is on the thread's clock (phoneTz), as the invite card's below it.
  */
 export function useFamilyChatScreen() {

@@ -1,6 +1,13 @@
 import { portalMeetingRoutes, type PortalRunningMeeting } from '@ab/shared';
+import { deviceNowMs } from '../../../core/clock';
 import type { Call } from '../../../core/http';
 import { routeQuery, type RouteQueryContext } from '../../../core/query';
+
+interface RunningMeetingState {
+  data: PortalRunningMeeting | undefined;
+  /** When the answer arrived, on the device's clock. */
+  dataUpdatedAt: number;
+}
 
 interface RunningMeetingQuery {
   queryKey: unknown[];
@@ -8,32 +15,36 @@ interface RunningMeetingQuery {
   staleTime: number;
   refetchOnMount: boolean;
   refetchOnWindowFocus: boolean;
-  refetchInterval: (query: { state: { data: PortalRunningMeeting | undefined } }) => number | false;
+  refetchInterval: (query: { state: RunningMeetingState }) => number | false;
 }
 
 const SECOND_MS = 1_000;
-/** While no live event can tell of a meeting that ended, was cancelled or moved. */
-const NO_EVENTS_MS = 60_000;
+/** While no live event can tell of a meeting that ended or moved, and after a due read failed. */
+const SLOWLY_MS = 60_000;
 
 interface RunningMeetingOptions {
   /** The chat's socket is joined, so its invite cards refresh the read. */
   live: boolean;
 }
 
+/** The server instants at which the answer becomes another one. */
+const changesOf = (read: PortalRunningMeeting): number[] =>
+  [read.running?.closes_at, read.next_opens_at].flatMap((at) => (at ? [Date.parse(at)] : []));
+
 /**
- * Once, just after the meeting shown closes or another one opens, whichever comes first: the
- * answer is another one then.
+ * Once, just after the meeting shown closes or another one opens, whichever comes first. Counted
+ * from the answer's arrival, since the timer starts over with each update of the query.
  */
-function untilNextChange(read: PortalRunningMeeting | undefined): number | false {
-  const changes = [read?.running?.closes_at, read?.next_opens_at].flatMap((at) =>
-    at ? [Date.parse(at)] : [],
-  );
-  if (!read || changes.length === 0) return false;
-  return Math.max(0, Math.min(...changes) - Date.parse(read.server_now)) + SECOND_MS;
+function untilNextChange({ data, dataUpdatedAt }: RunningMeetingState): number | false {
+  const changes = data ? changesOf(data) : [];
+  if (!data || changes.length === 0) return false;
+  const wait = Math.min(...changes) - Date.parse(data.server_now) + SECOND_MS;
+  const left = wait - (deviceNowMs() - dataUpdatedAt);
+  return left > 0 ? left : SLOWLY_MS;
 }
 
 const sooner = (next: number | false): number =>
-  next === false ? NO_EVENTS_MS : Math.min(next, NO_EVENTS_MS);
+  next === false ? SLOWLY_MS : Math.min(next, SLOWLY_MS);
 
 /**
  * The meeting a child's chat offers. A saved invite card refreshes it over Realtime
@@ -52,7 +63,7 @@ export const runningMeetingQueryOptions = (
   // poll: a window opens and closes by the clock alone, so no event tells it; and a closed chat or
   // one whose socket is down hears no event at all.
   refetchInterval: ({ state }) => {
-    const next = untilNextChange(state.data);
+    const next = untilNextChange(state);
     return live ? next : sooner(next);
   },
 });
