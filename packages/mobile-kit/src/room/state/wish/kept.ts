@@ -37,7 +37,7 @@ export const choiceAt = (at: AtJoin): DeviceChoice => ({
 
 /** Nothing left to ask in the preview; a camera never chosen counts once the phone allows it. */
 export const complete = (kept: Kept, camAllowed: boolean): boolean =>
-  kept ? kept.cam !== undefined || !camAllowed : false;
+  kept?.mic !== undefined && (kept.cam !== undefined || !camAllowed);
 
 /** An «allow» chooses the camera on, unless a choice was kept already. */
 export const cameraChosen = (kept: Kept): Kept =>

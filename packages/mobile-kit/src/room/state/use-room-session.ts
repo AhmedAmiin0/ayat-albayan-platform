@@ -100,6 +100,7 @@ export function useRoomSession(input: RoomSessionInput) {
     phase,
     snap,
     preview,
+    remembers: wish.remembers,
     controls,
     joined: room.joined,
     /** When this join went live (epoch ms): the recording pill's timer. */

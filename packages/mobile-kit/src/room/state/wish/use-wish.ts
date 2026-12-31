@@ -56,6 +56,7 @@ export function useWish({ devices, keeps, camAllowed, ...entry }: WishInput): Wi
     wanted,
     known: knownWish(wanted, pressed, kept),
     ready: kept !== undefined,
+    remembers: keeps && entry.remember && !entry.direct,
     straight: entry.direct || (entry.remember && (entered || complete(kept, camAllowed))),
     choose: (part) => {
       press(part);

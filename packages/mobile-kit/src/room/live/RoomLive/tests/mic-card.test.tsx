@@ -48,6 +48,21 @@ test('a long line takes 30 % of the room at most', async () => {
   expect({ maxHeight, flexShrink }).toEqual({ maxHeight: '30%', flexShrink: 1 });
 });
 
+test.each([1, 2, 2.76])(
+  'text at %s: a line of one row stands over its least height, so rounding never stops the rows',
+  async (scale) => {
+    mockFontScale.mockReturnValue(scale);
+    await fullRoom(BLOCKED);
+    const { minHeight, paddingTop, paddingBottom } = styleOf(
+      screen.getByTestId('room-mic-blocked'),
+    );
+    const row = Math.max(shape.control.touch, type.lineHeight(type.size.sm) * scale);
+    expect(Number(paddingTop) + row + Number(paddingBottom)).toBeGreaterThanOrEqual(
+      Number(minHeight) + 1,
+    );
+  },
+);
+
 test('only the line scrolls; its button and the cross stand outside, in parts that never shrink', async () => {
   await fullRoom(BLOCKED);
   const line = within(screen.getByTestId('mic-notice-scroll'));
@@ -96,7 +111,7 @@ test('«more» open under a page: a card that comes then folds the rows too', as
   expect(screen.queryByRole('button', { name: P.share })).toBeNull();
 });
 
-test('a pupil has one share row, as high as «more»: it stays in sight', async () => {
+test('a pupil’s share row is as high as «more»: it stays in sight', async () => {
   const own = { ...QUIET.own, family: true, offer: 'pending' as const };
   await drawRoom({}, { micOff: BLOCKED, share: { ...QUIET, own } });
   expect(screen.getByText(P.waiting)).toBeTruthy();

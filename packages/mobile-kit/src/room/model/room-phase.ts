@@ -39,8 +39,8 @@ export type PhaseEvent =
 const bothGranted = (a: CamMicAnswer) => a.mic === 'granted' && a.cam === 'granted';
 
 /**
- * A device allowed since the permission step opened. «Continue without them» then opens nothing by
- * itself.
+ * A device allowed since the permission step opened. «Continue without them» then waits in the
+ * preview for the join.
  */
 export const allowedSince = (phase: RoomPhase, now: CamMicAnswer): boolean =>
   phase.step === 'permission' &&
