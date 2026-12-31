@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { mediaRefusal } from '../model/mic';
-import type { CamMic, CamOff, MediaAnswer, MediaRefusal } from '../model/mic';
-import type { RoomClient } from '../model/room-types';
-import type { Wish } from './wish';
+import { mediaRefusal } from '../../model/mic';
+import type { CamMic, CamOff, MediaAnswer, MediaRefusal } from '../../model/mic';
+import type { RoomClient } from '../../model/room-types';
+import type { Wish } from '../wish';
 
 interface RoomCamInput {
   client: RoomClient;

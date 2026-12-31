@@ -2,8 +2,7 @@ import { useState } from 'react';
 import type { AudioOutput } from '../model/audio-output';
 import type { CamMic, MediaAnswer, MicProblem } from '../model/mic';
 import type { CamMicAnswer, RoomClient, RoomPlatform, RoomSnapshot } from '../model/room-types';
-import { useRoomCam } from './use-room-cam';
-import { useRoomMic } from './use-room-mic';
+import { useRoomCam, useRoomMic } from './devices';
 import type { Wish } from './wish';
 
 interface ControlsInput {

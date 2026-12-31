@@ -1,10 +1,6 @@
 import type { BookPagesRequest, BookTextRequest, LessonRoomBook } from '@ab/shared';
 import type { AuthUser } from '@/common/auth/verify-token';
-import type { MeetingRow } from '@/modules/teaching/classroom';
-import type {
-  LibraryBook,
-  RoomKinds,
-} from '@/modules/teaching/student-recordings/lesson-books/store';
+import type { LibraryBook } from '@/modules/teaching/student-recordings/lesson-books/store';
 
 export interface MeetingListCall {
   user: AuthUser;
@@ -37,10 +33,4 @@ export interface MeetingShelf {
   library: readonly LibraryBook[];
   /** What the leader's teacher record may open, their own books included. */
   open: readonly LessonRoomBook[];
-}
-
-export interface ShelfRead {
-  meeting: Pick<MeetingRow, 'created_by'>;
-  user: AuthUser;
-  kinds: RoomKinds;
 }

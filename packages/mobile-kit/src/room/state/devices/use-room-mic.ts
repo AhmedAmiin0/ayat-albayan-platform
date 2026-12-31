@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { t } from '../../lib/i18n/i18n';
-import { mediaRefusal, problemAfter, problemOf } from '../model/mic';
-import type { CamMic, MediaAnswer, MicOff, MicOffWhy, MicProblem } from '../model/mic';
-import { closedBy } from '../model/room-phase';
-import type { RoomClient, RoomPlatform } from '../model/room-types';
+import { t } from '../../../lib/i18n/i18n';
+import { mediaRefusal, problemAfter, problemOf } from '../../model/mic';
+import type { CamMic, MediaAnswer, MicOff, MicOffWhy, MicProblem } from '../../model/mic';
+import { closedBy } from '../../model/room-phase';
+import type { RoomClient, RoomPlatform } from '../../model/room-types';
 
 interface RoomMicInput {
   client: RoomClient;
