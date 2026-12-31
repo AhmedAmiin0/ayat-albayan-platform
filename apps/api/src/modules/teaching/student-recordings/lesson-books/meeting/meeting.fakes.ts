@@ -79,6 +79,7 @@ function fakes() {
     library: vi.fn(async (): Promise<LibraryBook[]> => []),
     roomBooks: vi.fn(async (): Promise<LessonRoomBookList> => ({ books: [] })),
     ownPending: vi.fn(async (): Promise<OwnPendingRow[]> => []),
+    libraryPending: vi.fn(async (_by: string, _since: Date): Promise<OwnPendingRow[]> => []),
     byId: vi.fn(async (): Promise<BookRow | null> => aBook().ready(4).build()),
   };
   const texts = { text: vi.fn(async (): Promise<TypedBook | null> => aTypedBook()) };

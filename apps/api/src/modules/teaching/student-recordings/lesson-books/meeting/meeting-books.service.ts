@@ -13,9 +13,10 @@ import {
 import {
   BooksRepo,
   toOwnPending,
+  type OwnPendingRow,
   type RoomKinds,
 } from '@/modules/teaching/student-recordings/lesson-books/store';
-import { shelfOf, uploadsShow } from './meeting-books.rules';
+import { addsToLibrary, shelfOf, uploadsShow } from './meeting-books.rules';
 import type { MeetingLeader, MeetingListCall } from './meeting-books.types';
 
 const LEADS: ReadonlySet<ReturnType<typeof meetingRoleOf>> = new Set(['admin', 'teacher'] as const);
@@ -39,13 +40,15 @@ export class MeetingBooksService {
       this.pending(leader, now),
     ]);
     const canUpload = can(call.user, 'books.upload_own') && uploadsShow(leader);
-    return { books, ...pending, can_upload: canUpload };
+    const toLibrary = canUpload && addsToLibrary(leader);
+    return { books, ...pending, can_upload: canUpload, uploads_to_library: toLibrary };
   }
 
   private async leaderOf(user: MeetingListCall['user'], meeting: MeetingRow) {
     if (!LEADS.has(meetingRoleOf(user, meeting))) throw forbidden('not_meeting_leader');
     const teacherId = await this.teachers.idByProfile(user.id);
-    return { admin: isAdmin(user), teacherId, created: meeting.created_by === user.id };
+    const created = meeting.created_by === user.id;
+    return { userId: user.id, admin: isAdmin(user), teacherId, created };
   }
 
   private async shelf(leader: MeetingLeader, kinds: RoomKinds): Promise<LessonRoomBook[]> {
@@ -57,14 +60,19 @@ export class MeetingBooksService {
     return shelfOf({ leader, library, open: open.books });
   }
 
-  /** Left out for a login without a teacher record: it has no uploads of its own to wait for. */
+  /** Left out for a login that uploads nothing: neither a teacher record nor the library. */
   private async pending(
-    { teacherId, created }: MeetingLeader,
+    leader: MeetingLeader,
     now: Date,
   ): Promise<{ own_pending?: OwnPendingBook[] }> {
-    if (teacherId === null) return {};
-    const since = new Date(now.getTime() - FAILED_SHOWN_MS);
-    const rows = created ? await this.books.ownPending(teacherId, since) : [];
+    if (leader.teacherId === null && !addsToLibrary(leader)) return {};
+    const rows = await this.uploadsOf(leader, new Date(now.getTime() - FAILED_SHOWN_MS));
     return { own_pending: toOwnPending(rows, ar.bookApi.failure) };
+  }
+
+  private async uploadsOf(leader: MeetingLeader, since: Date): Promise<OwnPendingRow[]> {
+    const { userId, teacherId, created } = leader;
+    if (teacherId === null) return this.books.libraryPending(userId, since);
+    return created ? this.books.ownPending(teacherId, since) : [];
   }
 }

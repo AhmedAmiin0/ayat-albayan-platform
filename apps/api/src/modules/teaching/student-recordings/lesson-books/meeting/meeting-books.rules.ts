@@ -40,6 +40,10 @@ export const shelfOf = (shelf: MeetingShelf): LessonRoomBook[] =>
 export const uploadsShow = ({ admin, teacherId, created }: MeetingLeader): boolean =>
   teacherId === null ? admin : created;
 
+/** An admin without a teacher record adds to the academy's library (docs/81 §7). */
+export const addsToLibrary = ({ admin, teacherId }: MeetingLeader): boolean =>
+  admin && teacherId === null;
+
 /** A library book in any meeting; a teacher's own only in one that teacher created. */
 export const servedIn = (
   book: Pick<BookRow, 'audience' | 'owner_teacher_id'>,

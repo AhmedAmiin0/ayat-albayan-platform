@@ -10,8 +10,12 @@ const COLUMNS =
   'id, title, kind, status, failure_reason, page_count, version, audience, owner_teacher_id, enabled, created_at, updated_at, source_path, files_path, lesson_book_teachers(teacher_id)';
 /** The library stays far below this (a few dozen books). */
 const LIST_MAX = 500;
-/** The sheet names at most this many of a teacher's own uploads still on their way. */
+/** The sheet names at most this many of a person's own uploads still on their way. */
 const OWN_PENDING_MAX = 5;
+
+const pendingColumns = (db: Db) =>
+  db.from('lesson_books').select('id, title, status, failure_reason');
+type PendingUploads = ReturnType<typeof pendingColumns>;
 
 const ASSIGN_ERRORS: PgErrorMap = {
   raised: {
@@ -107,10 +111,21 @@ export class BooksRepo {
    * failed since `since`. A refused or abandoned upload was never queued (lesson_books_owner_idx).
    */
   async ownPending(teacherId: string, since: Date): Promise<OwnPendingRow[]> {
-    const q = this.db.from('lesson_books').select('id, title, status, failure_reason');
-    const own = q.eq('owner_teacher_id', teacherId).eq('audience', 'owner');
+    const q = pendingColumns(this.db);
+    return this.pending(q.eq('owner_teacher_id', teacherId).eq('audience', 'owner'), since);
+  }
+
+  /** The same of the library books this login added itself (lesson_books_created_by_idx). */
+  async libraryPending(createdBy: string, since: Date): Promise<OwnPendingRow[]> {
+    const q = pendingColumns(this.db);
+    return this.pending(q.eq('created_by', createdBy).neq('audience', 'owner'), since);
+  }
+
+  private async pending(uploads: PendingUploads, since: Date): Promise<OwnPendingRow[]> {
     const failedSince = `and(status.eq.failed,updated_at.gte.${since.toISOString()})`;
-    const open = own.not('render_queued_at', 'is', null).or(`status.eq.processing,${failedSince}`);
+    const open = uploads
+      .not('render_queued_at', 'is', null)
+      .or(`status.eq.processing,${failedSince}`);
     const newest = open.order('updated_at', { ascending: false });
     return rows(await newest.range(0, OWN_PENDING_MAX - 1));
   }

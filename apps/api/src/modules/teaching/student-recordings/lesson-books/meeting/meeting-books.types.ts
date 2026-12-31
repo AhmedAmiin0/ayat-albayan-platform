@@ -21,6 +21,7 @@ export interface MeetingPagesCall extends MeetingTextCall {
 
 /** Whoever leads the meeting, as their list depends on it (the table of docs/82 §3). */
 export interface MeetingLeader {
+  userId: string;
   admin: boolean;
   /** Their teachers row; null for a login without one. */
   teacherId: string | null;
