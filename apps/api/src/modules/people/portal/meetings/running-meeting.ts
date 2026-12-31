@@ -41,6 +41,21 @@ const toRunning = (row: OpenMeetingRow, r: RunningRules): RunningMeeting => {
 const byOpening = (a: RunningMeeting, b: RunningMeeting): number =>
   Date.parse(a.opens_at) - Date.parse(b.opens_at);
 
+/** The windows not over yet, the earliest to open first. */
+const offersOf = (rows: readonly OpenMeetingRow[], rules: RunningRules) =>
+  rows
+    .filter((row) => meetingState(row, rules.now, rules.win) === 'open')
+    .map((row) => ({
+      ...toRunning(row, rules),
+      joinable: canJoinMeeting(row, rules.now, rules.win),
+    }))
+    .filter((m) => rules.now.getTime() <= Date.parse(m.closes_at))
+    .toSorted(byOpening);
+
+/** When the next of the student's meetings opens, whichever is open now; null for none ahead. */
+export const nextOpening = (rows: readonly OpenMeetingRow[], rules: RunningRules): string | null =>
+  offersOf(rows, rules).find((m) => Date.parse(m.opens_at) > rules.now.getTime())?.opens_at ?? null;
+
 /**
  * The meeting a child's chat offers (docs/81 §3): the joinable one that opened last, else the next
  * to open today, else none. Joinable is the join's own rule (canJoinMeeting), so the two agree;
@@ -50,13 +65,9 @@ export function runningMeeting(
   rows: readonly OpenMeetingRow[],
   rules: RunningRules,
 ): RunningMeeting | null {
-  const { now, tz, win } = rules;
+  const { now, tz } = rules;
   const today = localDateIn(now, tz);
-  const live = rows.filter((row) => meetingState(row, now, win) === 'open');
-  const offers = live
-    .map((row) => ({ ...toRunning(row, rules), joinable: canJoinMeeting(row, now, win) }))
-    .filter((m) => now.getTime() <= Date.parse(m.closes_at))
-    .toSorted(byOpening);
+  const offers = offersOf(rows, rules);
   const pick =
     offers.findLast((m) => m.joinable) ??
     offers.find((m) => localDateIn(new Date(m.opens_at), tz) === today);

@@ -4,7 +4,11 @@ import {
   meetingRow,
   scheduledRow,
 } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.fakes';
-import { maxMinutesOf, runningMeeting } from '@/modules/people/portal/meetings/running-meeting';
+import {
+  maxMinutesOf,
+  nextOpening,
+  runningMeeting,
+} from '@/modules/people/portal/meetings/running-meeting';
 
 const id = (n: number) => `90000000-0000-4000-8000-00000000000${n}`;
 const at = (time: string) => new Date(`2026-10-05T${time}:00.000Z`);
@@ -75,5 +79,31 @@ describe('runningMeeting: which meeting a child’s chat offers', () => {
     });
     expect(pick([later, scheduledRow({ id: id(2) })], at('08:00'))?.id).toBe(id(2));
     expect(pick([], at('08:00'))).toBeNull();
+  });
+});
+
+describe('nextOpening: when another meeting joins the ones that can be joined', () => {
+  const next = (rows: Parameters<typeof runningMeeting>[0], now: Date) =>
+    nextOpening(rows, { now, tz: TZ, win: DEFAULT_JOIN_WINDOW, maxMinutes: 120 });
+  const second = scheduledRow({
+    ...{ id: id(3), starts_at: '2026-10-05T14:00:00.000Z' },
+    planned_end_at: '2026-10-05T15:00:00.000Z',
+  });
+  const third = scheduledRow({
+    ...{ id: id(4), starts_at: '2026-10-06T14:00:00.000Z' },
+    planned_end_at: '2026-10-06T15:00:00.000Z',
+  });
+
+  it('the earliest window still ahead, while one is open and before any', () => {
+    expect(next([third, second, scheduledRow()], at('12:30'))).toBe('2026-10-05T13:45:00.000Z');
+    expect(next([third, second, scheduledRow()], at('08:00'))).toBe('2026-10-05T11:45:00.000Z');
+    expect(next([third], at('12:30'))).toBe('2026-10-06T13:45:00.000Z');
+  });
+
+  it('a window that opened, a meeting that was cancelled or none at all: null', () => {
+    expect(next([second], at('13:45'))).toBeNull();
+    expect(next([{ ...second, cancelled_at: '2026-10-05T12:00:00.000Z' }], at('12:30'))).toBeNull();
+    expect(next([meetingRow()], at('09:30'))).toBeNull();
+    expect(next([], at('12:30'))).toBeNull();
   });
 });

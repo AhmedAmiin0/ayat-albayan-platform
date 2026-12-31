@@ -22,6 +22,8 @@ export type RunningMeeting = z.infer<typeof runningMeetingSchema>;
 /** Not strict: an installed app must accept a field that is added later. */
 export const portalRunningMeetingSchema = z.object({
   running: runningMeetingSchema.nullable(),
+  /** The next window to open among the student's meetings, so a second one is not missed. */
+  next_opens_at: instant.nullable(),
   server_now: instant,
 });
 export type PortalRunningMeeting = z.infer<typeof portalRunningMeetingSchema>;

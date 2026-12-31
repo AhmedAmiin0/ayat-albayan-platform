@@ -8,7 +8,7 @@ import { PortalScopes } from '@/modules/people/portal/scope/portal-scope';
 import { InternalMeetingJoinService } from '@/modules/teaching/classroom';
 import { PortalMeetingsRepo } from './portal-meetings.repo';
 import type { PortalMeetingCall, PortalRunningCall } from './portal-meetings.types';
-import { maxMinutesOf, openMeetingsOf, runningMeeting } from './running-meeting';
+import { maxMinutesOf, nextOpening, openMeetingsOf, runningMeeting } from './running-meeting';
 
 /**
  * A meeting invite card's way in (docs/72 Part 7 item 8): another family's student is 404
@@ -40,7 +40,10 @@ export class PortalMeetingsService {
     const maxMinutes = maxMinutesOf(values.meeting_max_minutes);
     const rules = { now, tz: student.tz, win: joinWindowConfig(values), maxMinutes };
     const rows = await this.repo.open(openMeetingsOf(student.id, rules));
-    const running = runningMeeting(rows, rules);
-    return asResponse(portalRunningMeetingSchema, { running, server_now: now.toISOString() });
+    return asResponse(portalRunningMeetingSchema, {
+      running: runningMeeting(rows, rules),
+      next_opens_at: nextOpening(rows, rules),
+      server_now: now.toISOString(),
+    });
   }
 }

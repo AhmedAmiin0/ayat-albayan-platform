@@ -13,11 +13,17 @@ interface RunningMeetingQuery {
 
 const SECOND_MS = 1_000;
 
-/** Once, just after the meeting shown closes: another one may be next today. */
-const untilClosed = (read: PortalRunningMeeting | undefined): number | false =>
-  read?.running
-    ? Math.max(0, Date.parse(read.running.closes_at) - Date.parse(read.server_now)) + SECOND_MS
-    : false;
+/**
+ * Once, just after the meeting shown closes or another one opens, whichever comes first: the
+ * answer is another one then.
+ */
+function untilNextChange(read: PortalRunningMeeting | undefined): number | false {
+  const changes = [read?.running?.closes_at, read?.next_opens_at].flatMap((at) =>
+    at ? [Date.parse(at)] : [],
+  );
+  if (!read || changes.length === 0) return false;
+  return Math.max(0, Math.min(...changes) - Date.parse(read.server_now)) + SECOND_MS;
+}
 
 /**
  * The meeting a child's chat offers. A saved invite card refreshes it over Realtime
@@ -29,6 +35,6 @@ export const runningMeetingQueryOptions = (call: Call, studentId: string): Runni
   staleTime: 0,
   refetchOnMount: true,
   refetchOnWindowFocus: true,
-  // poll: a window closes by the clock alone, so no event tells it.
-  refetchInterval: ({ state }) => untilClosed(state.data),
+  // poll: a window opens and closes by the clock alone, so no event tells it.
+  refetchInterval: ({ state }) => untilNextChange(state.data),
 });

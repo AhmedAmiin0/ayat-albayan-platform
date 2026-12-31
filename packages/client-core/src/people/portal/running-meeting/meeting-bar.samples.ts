@@ -12,6 +12,7 @@ const SAMPLE: PortalRunningMeeting = {
     opens_at: '2026-12-18T13:45:00.000Z',
     closes_at: '2026-12-18T17:00:00.000Z',
   },
+  next_opens_at: null,
   server_now: '2026-12-18T14:05:00.000Z',
 };
 

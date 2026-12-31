@@ -28,9 +28,11 @@ Nothing changes for staff meetings, link guests, lesson rooms or who may join.
 ## 3. The running meeting
 
 **Route.** `GET /portal/students/:id/meetings/running`, permission `self.portal`, answers
-`{ running: { id, title, starts_at, planned_end_at, opens_at, closes_at } | null, server_now }`.
+`{ running: { id, title, starts_at, planned_end_at, opens_at, closes_at } | null, next_opens_at, server_now }`.
 
 - The server picks one: the joinable meeting that opened last, else the next one to open today, else null.
+- `next_opens_at` is the next window to open among the student's meetings, or null. The client reads
+  again at the earlier of it and `closes_at`, so a second meeting that opens meanwhile is not missed.
 - Joinable is `canJoinMeeting` with the academy's join window (`packages/schedule/src/classroom/internal-meetings.ts`).
   The list and the join must agree at the same instant.
 - Only meetings where the student is an invitee that is not cancelled, and the meeting is not ended,

@@ -13,6 +13,8 @@ describe('portalMeetingRoutes.running', () => {
     ...{ opens_at: now, closes_at: now },
   };
 
+  const none = { running: null, next_opens_at: null };
+
   it('GET under the login’s own student, family scope key, portal tag', () => {
     expect(`${running.method} ${running.path}`).toBe('GET /portal/students/:id/meetings/running');
     expect([running.permissions, running.tags]).toEqual([['self.portal'], ['portal']]);
@@ -21,12 +23,12 @@ describe('portalMeetingRoutes.running', () => {
 
   it('answers a meeting or null, and an installed app accepts a field it does not know', () => {
     const { response } = running;
-    expect(response.parse({ running: null, server_now: now }).running).toBeNull();
-    const grown = { running: { ...meeting, room: 'new' }, server_now: now, later: 1 };
-    expect(response.parse(grown)).toEqual({ running: meeting, server_now: now });
-    expect(response.safeParse({ running: { ...meeting, id: 'x' }, server_now: now }).success).toBe(
-      false,
-    );
+    expect(response.parse({ ...none, server_now: now }).running).toBeNull();
+    const answer = { running: meeting, next_opens_at: now, server_now: now };
+    const grown = { ...answer, running: { ...meeting, room: 'new' }, later: 1 };
+    expect(response.parse(grown)).toEqual(answer);
+    const wrong = { ...answer, running: { ...meeting, id: 'x' } };
+    expect(response.safeParse(wrong).success).toBe(false);
   });
 });
 

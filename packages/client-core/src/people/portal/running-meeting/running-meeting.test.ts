@@ -24,7 +24,7 @@ type Meeting = Omit<typeof scheduled, 'starts_at' | 'planned_end_at'> & {
 };
 const bar = (now: string, running: Meeting | null = scheduled, elapsedMs = 0) =>
   meetingBar({
-    read: { running, server_now: at(now) },
+    read: { running, next_opens_at: null, server_now: at(now) },
     elapsedMs,
     words,
     timeText: (iso) => iso.slice(11, 16),
@@ -57,7 +57,7 @@ describe('meetingBar: what a child’s chat says about its meeting', () => {
   });
 
   it('a join on its way: the button says so', () => {
-    const read = { running: scheduled, server_now: at('14:00') };
+    const read = { running: scheduled, next_opens_at: null, server_now: at('14:00') };
     const busy = meetingBar({ read, elapsedMs: 0, words, timeText: String, busy: true });
     expect([busy?.action, busy?.actionLabel]).toEqual(['جارٍ', 'جارٍ']);
   });
@@ -69,17 +69,21 @@ describe('meetingBar: what a child’s chat says about its meeting', () => {
 });
 
 describe('runningMeetingQueryOptions', () => {
-  it('reads once more just after the meeting shown closes; never while there is none', () => {
+  it('reads once more just after the meeting shown closes or the next one opens; else never', () => {
     const { refetchInterval } = runningMeetingQueryOptions(asCall(null), STUDENT);
-    const next = (running: Meeting | null) =>
-      refetchInterval({ state: { data: { running, server_now: at('16:59') } } });
+    const next = (running: Meeting | null, next_opens_at: string | null = null) =>
+      refetchInterval({ state: { data: { running, next_opens_at, server_now: at('16:59') } } });
     expect(next(scheduled)).toBe(61_000);
     expect(next(null)).toBe(false);
+    const later = { ...scheduled, closes_at: at('18:00') };
+    expect(next(later, at('17:29'))).toBe(30 * 60_000 + 1_000);
+    expect(next(scheduled, at('17:29'))).toBe(61_000);
+    expect(next(null, at('17:29'))).toBe(30 * 60_000 + 1_000);
     expect(refetchInterval({ state: { data: undefined } })).toBe(false);
   });
 
   it('reads the route under its own key, and again each time the chat is back on screen', async () => {
-    const answer = { running: null, server_now: at('14:00') };
+    const answer = { running: null, next_opens_at: null, server_now: at('14:00') };
     const call = vi.fn(async () => answer);
     const options = runningMeetingQueryOptions(asCall(call), STUDENT);
     expect(options.queryKey).toEqual(portalMeetingRoutes.running.key.of({ id: STUDENT }));

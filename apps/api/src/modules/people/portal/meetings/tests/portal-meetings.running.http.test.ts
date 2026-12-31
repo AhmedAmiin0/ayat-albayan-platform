@@ -39,15 +39,26 @@ describe('GET /portal/students/:id/meetings/running', () => {
           ...{ starts_at: at('12:00'), planned_end_at: at('13:00') },
           ...{ opens_at: at('11:45'), closes_at: at('15:00') },
         },
+        next_opens_at: null,
         server_now: at('12:30'),
       },
     ]);
     expect((await running('student1')).json().running.id).toBe(MEETING_ID);
   });
 
+  it('one open and another opening inside its window: the second’s opening is told', async () => {
+    const second = scheduledRow({ starts_at: at('14:00'), planned_end_at: at('15:00') });
+    t.invites.open.mockResolvedValue([second, scheduledRow()]);
+    const { running: found, next_opens_at } = (await running('guardianA')).json();
+    expect([found.closes_at, next_opens_at]).toEqual([at('15:00'), at('13:45')]);
+  });
+
   it('nothing to join: running is null', async () => {
     t.invites.open.mockResolvedValue([]);
-    expect((await running('guardianA')).json()).toEqual({ running: null, server_now: at('12:30') });
+    expect((await running('guardianA')).json()).toEqual({
+      ...{ running: null, next_opens_at: null },
+      server_now: at('12:30'),
+    });
   });
 
   it('reads back only as far as a meeting can still be open', async () => {
