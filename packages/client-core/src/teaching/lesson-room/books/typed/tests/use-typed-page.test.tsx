@@ -9,7 +9,7 @@ import { BOOK_ID, MARK_ID, TEACHER, VERSION } from '../../testing/book-state.bui
 import { aTypedText, LESSON_ROOM, MEETING_ROOM } from '../../testing/lesson-book.builder';
 import { useTypedPage, useWordMarks } from '..';
 
-const book = { id: BOOK_ID, version: VERSION, typed: true };
+const book = { id: BOOK_ID, version: VERSION, typed: true } as const;
 const WORD = { n: 1, h: 0, w: 1 } as const;
 
 function readsPage(target: typeof LESSON_ROOM | typeof MEETING_ROOM, answer: () => unknown) {

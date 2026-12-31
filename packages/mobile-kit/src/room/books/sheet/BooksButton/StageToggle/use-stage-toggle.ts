@@ -1,4 +1,4 @@
-import { useHideOrShow } from '@ab/client-core/books';
+import { toggleInputOf, useHideOrShow } from '@ab/client-core/books';
 import { t } from '../../../../../lib/i18n/i18n';
 import { EyeIcon, StopIcon } from '../../../../live/room-icons';
 import type { StageToggleProps } from './StageToggle.types';
@@ -20,15 +20,8 @@ const wordsNow = () => {
   };
 };
 
-export function useStageToggle({ books, access, mushaf }: StageToggleProps) {
-  const quranOn = mushaf.canShare;
-  const toggle = useHideOrShow({
-    books: books.store,
-    mushaf: mushaf.mushaf,
-    access,
-    quranOn,
-    onRefused: books.refused.show,
-  });
+export function useStageToggle(room: StageToggleProps) {
+  const toggle = useHideOrShow(toggleInputOf(room));
   return (
     toggle && {
       ...wordsNow()[toggle.does][toggle.what],

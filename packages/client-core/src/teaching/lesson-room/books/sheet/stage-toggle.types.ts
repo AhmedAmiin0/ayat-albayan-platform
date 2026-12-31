@@ -14,6 +14,13 @@ export interface StageToggleInput {
   onRefused: () => void;
 }
 
+/** The same as each kit's room holds it. */
+export interface StageToggleRoom {
+  books: { store: BookStore; refused: { show: () => void } };
+  mushaf: { mushaf: MushafStore; canShare: boolean };
+  access: StageToggleInput['access'];
+}
+
 /** What one press does to the stage now. */
 export interface StageOffer {
   does: 'hide' | 'show';

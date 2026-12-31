@@ -1,4 +1,9 @@
-import type { StageNow, StageOffer } from './stage-toggle.types';
+import type {
+  StageNow,
+  StageOffer,
+  StageToggleInput,
+  StageToggleRoom,
+} from './stage-toggle.types';
 
 interface Case {
   when: (now: StageNow) => boolean;
@@ -23,3 +28,12 @@ const CASES: readonly Case[] = [
 /** What the one button does now; null: nothing to hide or show, so no button. */
 export const stageOffer = (now: StageNow): StageOffer | null =>
   CASES.find((c) => c.when(now))?.offer ?? null;
+
+/** What the button needs of a kit's room. */
+export const toggleInputOf = ({ books, mushaf, access }: StageToggleRoom): StageToggleInput => ({
+  books: books.store,
+  mushaf: mushaf.mushaf,
+  access,
+  quranOn: mushaf.canShare,
+  onRefused: books.refused.show,
+});
