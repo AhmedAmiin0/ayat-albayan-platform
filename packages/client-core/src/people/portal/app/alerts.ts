@@ -1,4 +1,4 @@
-import { notificationKind, type NotificationItem } from '@ab/shared';
+import { notificationKind, portalMeetingRefSchema, type NotificationItem } from '@ab/shared';
 import type { AnyPushKind } from '@ab/catalog';
 import { calendarDaysBetween, localDateIn } from '@ab/time';
 import { z } from 'zod';
@@ -11,6 +11,7 @@ export type AlertTarget =
   | { screen: 'package'; studentId: string }
   | { screen: 'chat'; studentId: string }
   | { screen: 'live'; studentId: string; lessonId: string }
+  | { screen: 'meeting'; studentId: string; meetingId: string }
   | { screen: 'schedule' };
 
 type Data = NotificationItem['data'];
@@ -39,12 +40,20 @@ const toLive: Reader = (data) => {
   return parsed.success ? { screen: 'live', ...parsed.data } : toStudent('child')(data);
 };
 
+/** Without a meeting id the alert opens the child's page. */
+const toMeeting: Reader = (data) => {
+  const parsed = portalMeetingRefSchema.safeParse(data);
+  return parsed.success ? { screen: 'meeting', ...parsed.data } : toStudent('child')(data);
+};
+
 /** The kinds a family's bell receives (family pushes, schedule notices, the chat); others: none. */
 const TARGETS: Partial<Record<AnyPushKind, Reader>> = {
   report_sent: toReport,
   lesson_starting: toStudent('child'),
   // The teacher is in; the tap goes straight to the lesson.
   lesson_live: toLive,
+  // Staff are in the meeting; the tap goes straight to it.
+  meeting_live: toMeeting,
   lesson_request_declined: toStudent('child'),
   lesson_rescheduled: toStudent('child'),
   lesson_cancelled: toStudent('child'),

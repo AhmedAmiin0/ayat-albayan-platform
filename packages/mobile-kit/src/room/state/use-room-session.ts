@@ -16,6 +16,8 @@ export interface RoomSessionInput {
   target: RoomTarget;
   /** The join endpoint (a retry, or no token handed over by the press). */
   fetchJoin: (target: RoomTarget) => Promise<RoomCredentials>;
+  /** The zone a refused meeting's opening is told in; the viewer's own by default. */
+  tz?: string | undefined;
   /** Opened from the lesson-started push: no preview, microphone on. */
   direct?: boolean;
   /** Keep the device choice and skip the preview next time (the family's room only). */
@@ -86,6 +88,7 @@ export function useRoomSession(input: RoomSessionInput) {
     target,
     dispatch,
     fetchJoin,
+    tz: input.tz,
     allowed: access.now,
     onJoinedAs: input.onJoinedAs,
     onJoining: controls.reset,

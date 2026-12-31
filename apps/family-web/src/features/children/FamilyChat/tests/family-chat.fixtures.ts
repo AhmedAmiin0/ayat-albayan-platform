@@ -27,6 +27,15 @@ export const running = (over: object = {}) => ({
 });
 
 export const IDLE = { running: null, server_now: SERVER_NOW };
+/** An instant on the scheduled meeting's day. */
+export const meetingDay = (time: string) => `2026-12-18T${time}:00.000Z`;
+/** A meeting from 14:00Z to 15:00Z, open from 13:45Z. */
+export const scheduledMeeting = (over: object = {}) => ({
+  ...{ id: MEETING, title: 'متابعة', starts_at: meetingDay('14:00') },
+  ...{ planned_end_at: meetingDay('15:00'), opens_at: meetingDay('13:45') },
+  ...{ closes_at: meetingDay('17:00'), ...over },
+});
+
 export const NO_WINDOW = { next: null, server_now: SERVER_NOW };
 
 /** The next lesson at 18:00Z, its window opening at 17:45Z. */

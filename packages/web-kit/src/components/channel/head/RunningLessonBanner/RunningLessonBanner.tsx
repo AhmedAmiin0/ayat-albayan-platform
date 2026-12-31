@@ -1,5 +1,4 @@
-import { ChatGlyph } from '@ab/web-kit/components/channel/bubble/ChatGlyph';
-import { Button } from '@ab/web-kit/components/ui/form/Button';
+import { LiveBar } from '@ab/web-kit/components/channel/head/LiveBar';
 import type { RunningLessonBannerProps } from './RunningLessonBanner.types';
 import { useRunningLessonBanner } from './use-running-lesson-banner';
 
@@ -10,22 +9,6 @@ import { useRunningLessonBanner } from './use-running-lesson-banner';
 export function RunningLessonBanner(p: RunningLessonBannerProps) {
   const { title, meta, action, join } = useRunningLessonBanner(p);
   return (
-    <section
-      aria-label={title}
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-rule bg-lapis-wash px-3 py-2.5"
-    >
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-lapis">
-        <ChatGlyph name="video" />
-      </span>
-      <div className="grid min-w-0 flex-1 gap-0.5">
-        <p className="font-bold text-ink">{title}</p>
-        <p aria-live="off" className="text-xs text-ink-2 tabular-nums">
-          {meta}
-        </p>
-      </div>
-      <Button size="sm" disabled={p.busy} onClick={join}>
-        {action}
-      </Button>
-    </section>
+    <LiveBar title={title} meta={meta} ticking action={action} onAction={join} busy={p.busy} />
   );
 }

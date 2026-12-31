@@ -4952,6 +4952,10 @@
     "family_app_update": {
       "title": "Update the app",
       "body": "If you have not updated the app yet, open it to update it from Google Play."
+    },
+    "meeting_live": {
+      "title": "The meeting has started",
+      "body": "Tap to join the meeting."
     }
   },
   "bell": {
@@ -5213,7 +5217,8 @@
       "lesson_call": "Lesson call",
       "lesson_call_missed": "Missed lesson call",
       "app_update_required": "Team app update required",
-      "family_app_update": "Family app update required"
+      "family_app_update": "Family app update required",
+      "meeting_live": "Meeting started"
     },
     "paymentKind": {
       "payment": "Payment",
@@ -7112,6 +7117,8 @@
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
       "not_pdf": "This file is not a PDF.",
+      "not_teacher": "Your account is not linked to a teacher profile, so you cannot upload a book from the room. Contact the administration.",
+      "library": "The book was added to the library. Once it is ready, assign it to a teacher on the website, on the Lesson library page; it then appears in that teacher's list in the room.",
       "failed": "Could not upload the file. Try again.",
       "hashing": "Preparing the file… {pct}%",
       "preparing": "Being prepared; it appears in the list when ready.",
@@ -8476,6 +8483,10 @@
       "family_app_update": {
         "name": "Family app update required",
         "trigger": "When «Lowest Android build of the family app» is raised in settings, to the guardian and the student in the family app"
+      },
+      "meeting_live": {
+        "name": "Meeting started",
+        "trigger": "When the first staff member enters the meeting room, or on an invitation to a meeting that has started, to the guardian and the invited student in the family app"
       }
     }
   },
@@ -9813,6 +9824,8 @@
       "chatHint": "When on, guardians and adult students message the teacher from the app and the family pages. When off, the chat is hidden and no message is accepted. Turn it on together with the teachers' «Student messages» page; with only one of the two on, teachers cannot open family messages.",
       "meetings": "Lessons inside the family app",
       "meetingsHint": "When on, lessons held in the academy's room open inside the family app with audio and video. When off, they open in the browser as before. Needs family app version 0.3.0 or later; older versions always open the browser. Nothing changes on the website.",
+      "meetingLinks": "Meeting links open the family app",
+      "meetingLinksHint": "When on, the WhatsApp link inviting a student to a meeting opens the family app on Android phones. Without the app, signed out, or on an iPhone it opens the meeting's web page as before. Turn it on after phones have the update: older versions of the app show this link as invalid. It also needs «Lessons inside the family app» on, or the meeting opens in the browser. Links already sent do not change.",
       "paymentInstructions": "Payment instructions for families",
       "paymentInstructionsHint": "Shown under the amount due on the package page (e.g. bank transfer details). Leave empty to hide."
     },
@@ -11395,6 +11408,16 @@
       "hint": "Calls are open from 15 minutes before the lesson until it ends."
     }
   },
+  "meetingLive": {
+    "open": "The meeting is open now",
+    "startsAt": "The meeting starts at {time}",
+    "join": "Join",
+    "joinLabel": "Join the meeting",
+    "joining": "Joining…",
+    "openFailed": "Could not open the meeting. Try again.",
+    "refusedAt": "The meeting at {when}: {reason}",
+    "refusedOther": "The other meeting: {reason}"
+  },
   "teacherLessonPanel": {
     "title": "Next lesson",
     "noLesson": "No lesson ahead with this student.",
@@ -11471,6 +11494,9 @@
     "invalidTitle": "This link cannot open in the app",
     "invalidBody": "The link may be old or expired. You can try it in the browser or go back to home.",
     "wrongAccountBody": "This link belongs to another account. Sign in with the right account or open it in the browser.",
+    "notOpenedBody": "Could not open the meeting's page. Try again.",
+    "browserFailed": "Could not open the browser on this phone.",
+    "openingMeeting": "Opening the meeting…",
     "openInBrowser": "Open in browser",
     "home": "Back to home",
     "signOut": "Sign out"
