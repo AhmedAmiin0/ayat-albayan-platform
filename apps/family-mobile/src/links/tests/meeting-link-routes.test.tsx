@@ -2,7 +2,7 @@ import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testi
 import { QueryClientProvider } from '@tanstack/react-query';
 import { router as appRouter, Stack, useLocalSearchParams } from 'expo-router';
 import { Linking } from 'react-native';
-import { AppText, queryClient, t } from '@ab/mobile-kit';
+import { AppText, palette, queryClient, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { student } from '@/portal/portal.fixtures';
 import JoinLink from '../../../app/link/join/[id]';
@@ -47,6 +47,7 @@ const Layout = () => (
 const routes = {
   _layout: Layout,
   index: () => <AppText>home</AppText>,
+  login: () => <AppText>sign-in</AppText>,
   'meeting/[id]': MeetingStub,
   'link/join/[id]': JoinLink,
 };
@@ -59,9 +60,9 @@ const open = (home: Home = homeOf(S), s = S) => {
   mockApi.onRead(async ({ path }) => (path === '/portal/me' ? home() : {}));
   return renderRouter(routes, { initialUrl: `/link/join/${TOKEN}?m=${M}&s=${s}` });
 };
-const inBrowser = async () => {
+const inBrowser = async (behind = 'home') => {
   await waitFor(() => expect(openURL.mock.calls).toEqual([[PAGE]]));
-  expect(await screen.findByText('home')).toBeTruthy();
+  expect(await screen.findByText(behind)).toBeTruthy();
 };
 
 beforeEach(() => {
@@ -98,7 +99,7 @@ test('signed out: the browser at once, with no sign-in and nothing read', async 
   mockGate = 'out';
   const home = jest.fn(homeOf(S));
   await open(home);
-  await inBrowser();
+  await inBrowser('sign-in');
   expect(home).not.toHaveBeenCalled();
   expect(screen.queryByText(t.familyApp.signIn.withPassword)).toBeNull();
 });
@@ -115,7 +116,8 @@ test('a room is running: back to it, nothing else opens', async () => {
 test('while it is not known who is signed in, nothing opens: it says so, with a way home', async () => {
   mockGate = 'booting';
   await open();
-  expect(screen.getByText(t.appLinks.openingMeeting)).toBeTruthy();
+  const opening = screen.getByText(t.appLinks.openingMeeting);
+  expect(opening).toHaveStyle({ color: palette.light.ink2 });
   expect(screen.getByRole('button', { name: t.appLinks.home })).toBeTruthy();
   expect(openURL).not.toHaveBeenCalled();
 });

@@ -42,5 +42,5 @@ export async function followMeetingLink(link: MeetingLink, known: Known): Promis
     return;
   }
   await Linking.openURL(meetingPageUrl(link.token));
-  leaveLink();
+  leaveLink(known.signedIn);
 }
