@@ -2,6 +2,7 @@ import { counted } from '@ab/core';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { t } from '../../../../../lib/i18n/i18n';
 import { CalendarWeek } from '../CalendarWeek';
+import { aCalendarItem } from '../../testing/calendar-item.builder';
 import { DATES, handlers, LESSONS, weekOf, words } from './week.fixtures';
 
 // jest-expo's window reports fontScale 2: start every test at the default 1.
@@ -92,4 +93,14 @@ test('each lesson block carries its status glyph; a group of lessons has none', 
   expect(within(lone).getByTestId('nuqta-fill', hidden)).toBeOnTheScreen();
   const group = screen.getByRole('button', { name: '2 together' });
   expect(within(group).queryByTestId(/^nuqta-/, hidden)).toBeNull();
+});
+
+test('late lessons: the block stays on the axis, a group is named by their real time', async () => {
+  const late = (id: string, at: string) => aCalendarItem(id).at(at, 10);
+  const group = jest.fn(() => 'late group');
+  const lessons = [late('e', '23:50').build(), late('f', '23:50').build()];
+  await render(<CalendarWeek view={weekOf(lessons)} {...words} group={group} {...handlers()} />);
+  expect(group).toHaveBeenCalledWith(expect.objectContaining({ start: 1430, end: 1440 }));
+  // Four hours of 56 points, and the last half hour of them.
+  expect(screen.getByRole('button', { name: 'late group' })).toHaveStyle({ top: 196 });
 });

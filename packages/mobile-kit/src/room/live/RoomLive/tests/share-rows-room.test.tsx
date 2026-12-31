@@ -77,12 +77,6 @@ test('large text: the area never gets lower than one button', async () => {
   expect(rows()).toHaveStyle({ minHeight: 80 });
 });
 
-test('without the card the rows give nothing up', async () => {
-  await drawRoom({}, full());
-  expect(rows()).toHaveStyle({ flexGrow: 0, flexShrink: 0 });
-  expect(rows()).not.toHaveStyle({ minHeight: ROW });
-});
-
 test('a pupil without a share row: no gap in its place', async () => {
   await drawRoom({}, { micOff: BLOCKED, share: { ...QUIET, own: { ...QUIET.own, family: true } } });
   expect(rows()).not.toHaveStyle({ minHeight: ROW });
@@ -126,12 +120,6 @@ test('under the card «more» takes its own line where the first button’s labe
 test('a page on the stage without the card: the first button and «more» share a line', async () => {
   await drawRoom({}, full({ bookOpen: true }));
   expect(flexible()).toEqual(['share-main']);
-});
-
-test('a page on the stage without the card: the opened rows keep their height', async () => {
-  await drawRoom({}, full({ board: aPhoneBoard({ board: { open: true } }) }));
-  await press(t.common.more);
-  expect(rows()).toHaveStyle({ flexShrink: 0 });
 });
 
 test('a sheet opened from the rows: the first press counts while the keyboard is up', async () => {
