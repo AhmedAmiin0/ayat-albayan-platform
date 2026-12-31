@@ -82,6 +82,7 @@ export function aLine(first: Partial<Pick<LineProps, 'on' | 'page'>> = {}) {
     capture,
     line,
     crossed: () => spies.slide.mock.calls.map(([key]: string[]) => key),
+    leave: () => view.unmount(),
     turnTo: (page: number) => view.rerender(<Line {...props} page={page} />),
     down: (key: string, over: object = {}) =>
       fireEvent.pointerDown(button(key), {

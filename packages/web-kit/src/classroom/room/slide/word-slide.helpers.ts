@@ -40,10 +40,14 @@ export const isTouch = (e: PointerEvent): boolean => e.pointerType === 'touch';
 
 /**
  * Runs once at the next press anywhere on the screen: a pinch's second finger may land beside the
- * page. The press being handled now has already passed the document, so it is not the next one.
+ * page. The press being handled now has already passed the document, so it is not the next one. A
+ * page that has left the screen by then has nothing to end.
  */
-export const onNextPress = (run: () => void): void =>
-  document.addEventListener('pointerdown', run, { capture: true, once: true });
+export const onNextPress = (page: HTMLElement, run: () => void): void =>
+  document.addEventListener('pointerdown', () => page.isConnected && run(), {
+    capture: true,
+    once: true,
+  });
 
 export const isPrimaryPress = (e: PointerEvent): boolean => e.isPrimary && e.button === 0;
 

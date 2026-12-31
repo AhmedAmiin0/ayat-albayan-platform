@@ -41,7 +41,7 @@ describe('a finger that may still scroll the page (docs/82 §5)', () => {
     expect(l.crossed()).toEqual(['a', 'b', 'f']);
   });
 
-  it.each(['mouse', 'pen'])('a %s cannot scroll by moving, so it marks in any direction', (by) => {
+  it.each(['mouse', 'pen'])('a %s does not wait: it marks in any direction at once', (by) => {
     const l = aLine();
     const pointer = { pointerType: by };
     l.down('a', pointer);
@@ -66,6 +66,15 @@ describe('two fingers are a pinch, never a slide (docs/82 §5)', () => {
     fireEvent.pointerDown(document.body, { ...SECOND, pointerType: 'touch' });
     l.moveTo(middleOf('c'));
     expect(l.crossed()).toEqual([]);
+  });
+
+  it('a page that left the screen in the middle of a slide is not ended by a later press', () => {
+    const l = aLine();
+    l.down('a');
+    l.moveTo(middleOf('b'));
+    l.leave();
+    fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+    expect(l.end).not.toHaveBeenCalled();
   });
 
   it('ends a slide under way once; the next single finger slides again', () => {

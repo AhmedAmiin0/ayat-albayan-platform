@@ -77,10 +77,7 @@ export function useWordSlide(input: WordSlideInput): WordSlideProps {
     const now = pressOf(e, input);
     quietUntil.current = 0;
     press.current = now;
-    if (!isTouch(e)) return;
-    onNextPress(() => {
-      if (press.current === now) finish();
-    });
+    if (isTouch(e)) onNextPress(e.currentTarget, () => press.current === now && finish());
   };
   const move = (e: PointerEvent<HTMLElement>) => {
     const now = press.current;
