@@ -45,6 +45,16 @@ const STILL = { flexGrow: 0, flexShrink: 0 };
  */
 const BEFORE_THE_LINE = 1000;
 
+interface GivesWay {
+  card: boolean;
+  more: boolean;
+  /** The books row, which can take two lines: its hide button on the second. */
+  books: boolean;
+}
+
+/** Under a card the staff's rows give way; a pupil's keep their height unless «more» folds them. */
+export const rowsGiveWay = ({ card, more, books }: GivesWay): boolean => card && (more || books);
+
 /** A row with one button. */
 const rowHeight = (fontScale: number) =>
   space[2] + Math.max(shape.control.comfort, type.lineHeight(type.size.body) * fontScale);

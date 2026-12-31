@@ -118,6 +118,7 @@ test('under the card «more» takes its own line where the first button’s labe
     alignItems: 'flex-start',
   });
   expect(flexible()).toEqual(['share-main', 'share-toggle']);
+  expect(screen.getByTestId('share-main')).toHaveStyle({ flexGrow: 1, flexBasis: 'auto' });
   // As wide as its own label: growing, it would take half of the first button's line.
   expect(styleOf('share-toggle')).toEqual({ flexShrink: 1, paddingEnd: 12, paddingTop: 8 });
 });
