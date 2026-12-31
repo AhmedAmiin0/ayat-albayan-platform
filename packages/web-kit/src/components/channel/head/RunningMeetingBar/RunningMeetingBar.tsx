@@ -8,7 +8,7 @@ import { useRunningMeetingBar } from './use-running-meeting-bar';
  * sits in ChannelLessonBar's pinned region, under the lesson's bar, and that region announces it.
  */
 export function RunningMeetingBar(p: RunningMeetingBarProps) {
-  const { bar } = useRunningMeetingBar(p);
+  const { bar, busy, error } = useRunningMeetingBar(p);
   return (
     <>
       {bar && (
@@ -19,10 +19,10 @@ export function RunningMeetingBar(p: RunningMeetingBarProps) {
           action={bar.action}
           actionLabel={bar.actionLabel}
           onAction={() => p.onJoin(bar.meetingId)}
-          busy={p.busy}
+          busy={busy}
         />
       )}
-      {p.error && <FormAlert>{p.error}</FormAlert>}
+      {error && <FormAlert>{error}</FormAlert>}
     </>
   );
 }

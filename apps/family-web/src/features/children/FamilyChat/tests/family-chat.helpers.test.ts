@@ -26,6 +26,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 }));
 
 const CLOCK = { cycle: '12', locale: 'ar' } as const;
+const ZONED = { ...CLOCK, tz: 'Asia/Riyadh' } as const;
 const item = (url: string | null) => ({
   ...{ id: RESOURCE, lesson_id: LESSON, kind: 'file', title: 'ورد', url, mime: null },
   ...{ size_bytes: null, duration_ms: null, created_at: '2026-12-17T16:00:00.000Z' },
@@ -73,11 +74,17 @@ describe('meetingError: a refused meeting in a meeting’s words, never the less
     ['forbidden', R.forbidden],
     ['meeting_ended', t.classroom.error.meeting_ended],
   ])('%s', (code, words) => {
-    expect(meetingError(new ApiError(410, { code }))).toBe(words);
+    expect(meetingError(new ApiError(410, { code }), ZONED)).toBe(words);
+  });
+
+  it('not open yet names when it opens, on the chat’s clock', () => {
+    const body = { code: 'join_not_open_yet', opens_at: '2026-12-18T11:30:00.000Z' };
+    const line = meetingError(new ApiError(403, body), ZONED);
+    expect(line).toBe(R.notOpenAt.replace('{when}', 'الجمعة 18 ديسمبر 2:30 م'));
   });
 
   it('none failed: nothing to say', () => {
-    expect(meetingError(null)).toBeNull();
+    expect(meetingError(null, ZONED)).toBeNull();
   });
 });
 

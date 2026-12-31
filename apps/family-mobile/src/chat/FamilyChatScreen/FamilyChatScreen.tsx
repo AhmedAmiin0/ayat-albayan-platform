@@ -8,25 +8,26 @@ import { useFamilyChatScreen } from './use-family-chat-screen';
  * picture in the app's viewer).
  */
 export function FamilyChatScreen() {
-  const { refs, media, tz, cards, join, busy, error, picture, close, joinMeeting, meetingError } =
-    useFamilyChatScreen();
+  const v = useFamilyChatScreen();
   return (
     <ChannelScreen
-      refs={refs}
+      refs={v.refs}
       title={t.studentChannel.portalTab}
-      media={media}
-      cards={cards}
+      media={v.media}
+      cards={v.cards}
       banner={
         <>
-          <ChannelLessonBar refs={refs} tz={tz} onJoin={join} busy={busy} error={error} />
+          <ChannelLessonBar refs={v.refs} tz={v.tz} onJoin={v.join} busy={v.busy} error={v.error} />
           <RunningMeetingBar
-            studentId={refs.studentId}
-            tz={tz}
-            onJoin={joinMeeting}
-            error={meetingError}
+            studentId={v.refs.studentId}
+            tz={v.tz}
+            onJoin={v.joinMeeting}
+            error={v.meetingError}
           />
-          <ChatRing studentId={refs.studentId} />
-          {picture ? <PhotoViewer uri={picture.uri} label={picture.label} onClose={close} /> : null}
+          <ChatRing studentId={v.refs.studentId} />
+          {v.picture ? (
+            <PhotoViewer uri={v.picture.uri} label={v.picture.label} onClose={v.close} />
+          ) : null}
         </>
       }
     />

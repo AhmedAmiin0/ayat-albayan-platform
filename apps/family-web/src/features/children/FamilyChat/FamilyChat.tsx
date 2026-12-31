@@ -27,6 +27,7 @@ export function FamilyChat({ student }: Props) {
                 onJoin={v.joinMeeting}
                 busy={v.joiningMeeting}
                 error={v.meetingError}
+                attempt={v.attempt}
               />
             )}
           </ChannelLessonBar>

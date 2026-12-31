@@ -11414,7 +11414,9 @@
     "join": "Join",
     "joinLabel": "Join the meeting",
     "joining": "Joining…",
-    "openFailed": "Could not open the meeting. Try again."
+    "openFailed": "Could not open the meeting. Try again.",
+    "refusedAt": "The meeting at {when}: {reason}",
+    "refusedOther": "The other meeting: {reason}"
   },
   "teacherLessonPanel": {
     "title": "Next lesson",

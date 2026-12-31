@@ -14,6 +14,8 @@ export function useChatJoin(studentId: string) {
   return {
     join: (lessonId: string) => join.mutate(lessonId),
     busy: join.isPending,
+    isError: join.isError,
+    reset: join.reset,
     error: join.error ? t.portal.app.lesson.joinFailed : null,
   };
 }

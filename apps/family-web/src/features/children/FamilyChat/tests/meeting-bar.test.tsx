@@ -92,6 +92,13 @@ describe('the running meeting in the family chat (docs/81 §3)', () => {
     expect(screen.getByText(t.classroom.error.meeting_ended)).toBeTruthy();
   });
 
+  it('while its join is on its way the bar says so', async () => {
+    mockApi.onWrite(() => new Promise(() => undefined));
+    show(OPEN);
+    await join();
+    expect(await screen.findByRole('button', { name: t.meetingLive.joining })).toBeTruthy();
+  });
+
   it('leaving the room reads the meeting again', async () => {
     mockApi.onWrite(async () => joined);
     show(OPEN, NONE);

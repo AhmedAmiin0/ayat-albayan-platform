@@ -11420,7 +11420,9 @@
     "join": "انضم",
     "joinLabel": "انضم إلى الاجتماع",
     "joining": "جارٍ الدخول…",
-    "openFailed": "تعذّر فتح الاجتماع. حاول مرة أخرى."
+    "openFailed": "تعذّر فتح الاجتماع. حاول مرة أخرى.",
+    "refusedAt": "الاجتماع الذي موعده {when}: {reason}",
+    "refusedOther": "الاجتماع الآخر: {reason}"
   },
   "teacherLessonPanel": {
     "title": "الحلقة القادمة",
