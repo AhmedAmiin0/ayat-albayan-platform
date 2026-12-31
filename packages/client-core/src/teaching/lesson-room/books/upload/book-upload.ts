@@ -41,6 +41,7 @@ export function refusalOf(
 const FAILURES: Readonly<Record<string, BookUploadState>> = {
   book_not_pdf: 'not_pdf',
   book_too_large: 'too_large',
+  not_a_teacher: 'not_teacher',
 };
 
 /** Why an upload failed, as the sheet says it. */

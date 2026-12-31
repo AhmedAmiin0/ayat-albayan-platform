@@ -5,6 +5,14 @@ import { USERS } from '../../support/core/users';
 import { seedPortalFamily } from '../../support/people/family-portal';
 import { joined, listening, SET, signedIn } from '../../support/platform/database-set';
 import type { SetClient } from '../../support/platform/database-set.types';
+import {
+  guardianLogin,
+  invitedChannel,
+  openChannel,
+  saveCardsAgain,
+  withFamilyChat,
+  writeRow,
+} from '../../support/platform/live-rows';
 
 // The three ways of live messages against our own database set, each alone: a changed row, a signal
 // sent by the database, presence. For each one a person the rules let in and one they refuse.
@@ -21,30 +29,27 @@ const newStranger = () =>
     fullName: 'معلمة أخرى',
   }) as const;
 
-/** The student's channel, open to this teacher. */
-const openChannel = async (studentId: string, teacherId: string): Promise<string> =>
-  withSql(async (sql) => {
-    await sql`update public.students set teacher_id = ${teacherId}, status = 'active'
-      where id = ${studentId}`;
-    const [row] = await sql<{ id: string }[]>`
-      select id from public.student_channels where student_id = ${studentId}`;
-    if (!row) throw new Error('channel not opened by the trigger');
-    return row.id;
-  });
-
-const writeRow = async (channelId: string, body: string): Promise<void> =>
-  withSql(async (sql) => {
-    await sql`insert into public.channel_messages (channel_id, sender_role, body)
-      values (${channelId}, 'guardian', ${body})`;
-  });
+const ROWS = { schema: 'public', table: 'channel_messages' } as const;
+interface Row {
+  body: string;
+}
 
 /** Every body that this person is told of, whatever the channel. */
 async function hears(client: SetClient): Promise<string[]> {
   const bodies: string[] = [];
-  const table = { event: 'INSERT', schema: 'public', table: 'channel_messages' } as const;
   const channel = client
     .channel('rows')
-    .on<{ body: string }>('postgres_changes', table, ({ new: row }) => bodies.push(row.body));
+    .on<Row>('postgres_changes', { ...ROWS, event: 'INSERT' }, (e) => bodies.push(e.new.body));
+  expect(await listening(channel)).toBe('ok');
+  return bodies;
+}
+
+/** The same for rows saved again. */
+async function hearsSaves(client: SetClient): Promise<string[]> {
+  const bodies: string[] = [];
+  const channel = client
+    .channel('saves')
+    .on<Row>('postgres_changes', { ...ROWS, event: 'UPDATE' }, (e) => bodies.push(e.new.body));
   expect(await listening(channel)).toBe('ok');
   return bodies;
 }
@@ -77,6 +82,23 @@ test.describe('our own database set: live messages', () => {
     await expect.poll(() => strangerHeard, WITHIN).toEqual(['for the stranger']);
     expect(heard).toEqual(['for the teacher']);
     await closed(teacher, stranger);
+  });
+
+  test('row saved again unchanged: a guardian hears it for her own child only', async () => {
+    const teacherId = await resetAbrar();
+    const n = String(Date.now()).slice(-8);
+    const [hers, strangers] = [`+9665${n}`, `+9715${n}`];
+    const own = await invitedChannel({ phone: hers, teacherId, body: 'own child' });
+    const other = await invitedChannel({ phone: strangers, teacherId, body: 'another child' });
+    const login = await guardianLogin(hers);
+    await withFamilyChat(async () => {
+      const guardian = await signedIn(login);
+      const heard = await hearsSaves(guardian);
+      await saveCardsAgain(other);
+      await saveCardsAgain(own);
+      await expect.poll(() => heard, WITHIN).toEqual(['own child']);
+      await closed(guardian);
+    });
   });
 
   test('sent signal: the staff hear which chat moved, a teacher cannot join', async () => {

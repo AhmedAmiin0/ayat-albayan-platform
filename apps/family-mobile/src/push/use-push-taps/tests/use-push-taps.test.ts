@@ -1,8 +1,8 @@
 import { PUBLIC_CONFIG_QUERY_KEY } from '@ab/settings';
 import { renderHook } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
-import { familyCallLink } from './call-link';
-import { usePushTaps } from './use-push-taps';
+import { familyCallLink } from '@/push/call-link';
+import { usePushTaps } from '@/push/use-push-taps/use-push-taps';
 
 const mockOpen = jest.fn();
 const mockAnswer = jest.fn();
@@ -13,7 +13,7 @@ jest.mock('@tanstack/react-query', () => ({
   ...jest.requireActual('@tanstack/react-query'),
   useQueryClient: () => mockClient,
 }));
-jest.mock('./attend-answer', () => ({
+jest.mock('@/push/attend-answer', () => ({
   answerAttend: (...args: unknown[]) => mockAnswer(...args),
 }));
 jest.mock('@ab/mobile-kit', () => ({
@@ -42,6 +42,16 @@ test('the «بدأت الحلقة» tap that started the app opens that lesson, 
   await renderHook(() => usePushTaps());
   expect(mockOpen).toHaveBeenCalledWith({ screen: 'live', studentId: S, lessonId: L });
   expect(mocked.clearLastNotificationResponse).toHaveBeenCalled();
+});
+
+test('a started meeting’s tap that started the app opens it once; warm, each tap once', async () => {
+  const meeting = { kind: 'meeting_live', studentId: S, meetingId: L };
+  const target = { screen: 'meeting', studentId: S, meetingId: L };
+  mocked.getLastNotificationResponse.mockReturnValueOnce(tap(meeting) as never);
+  await renderHook(() => usePushTaps());
+  expect(mockOpen.mock.calls).toEqual([[target]]);
+  mocked.addNotificationResponseReceivedListener.mock.calls[0]?.[0](tap(meeting) as never);
+  expect(mockOpen.mock.calls).toEqual([[target], [target]]);
 });
 
 test('a tap while running opens its target; an unknown push opens nothing', async () => {

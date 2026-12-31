@@ -47,6 +47,12 @@ describe('useBookUpload', () => {
     await waitFor(() => expect(hook.result.current.state).toBe('processing'));
   });
 
+  it('a library book, which no teacher holds yet, says where it went', async () => {
+    const { hook } = setup(() => ({ ...aLessonBook(), audience: 'chosen' }));
+    act(() => hook.result.current.pick(aPdf()));
+    await waitFor(() => expect(hook.result.current.state).toBe('library'));
+  });
+
   it('says when the stored file is not a PDF', async () => {
     const { hook } = setup(() => {
       throw new ApiError(400, { code: 'book_not_pdf' });

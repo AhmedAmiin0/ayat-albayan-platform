@@ -404,7 +404,7 @@
   },
   "src/common/push/dispatch/push.rules.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 1
@@ -7448,7 +7448,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/modules/teaching/classroom/meetings/schedule/meeting-list.repo.ts": {
