@@ -4,7 +4,15 @@ import { useWindowDimensions } from 'react-native';
 import { stageFlags } from '../RoomStage/room-stage.helpers';
 import { shareButtons } from '../RoomStage';
 import type { ShareRowsProps } from './ShareRows.types';
-import { foldCause, foldRows, moreBox, rowsBox, screenPinned } from './share-rows.helpers';
+import {
+  foldCause,
+  foldRows,
+  hasCard,
+  moreBox,
+  rowsBox,
+  rowsGiveWay,
+  screenPinned,
+} from './share-rows.helpers';
 import { useRowsScroll } from './use-rows-scroll';
 
 /** A room with no link video: its switch is off, so it offers nothing. */
@@ -14,7 +22,7 @@ const NO_VIDEO = {
 };
 
 /**
- * With a page or the board on the stage, or the microphone card up, the secondary share rows fold
+ * With a page or the board on the stage, or a device’s card up, the secondary share rows fold
  * behind «more», closed at each new cause; they stay mounted, so a sheet one of them opened
  * survives the fold.
  */
@@ -22,7 +30,7 @@ export function useShareRows(props: ShareRowsProps) {
   const [open, setOpen] = useState(false);
   const { board, books, screen } = props;
   const { fontScale } = useWindowDimensions();
-  const card = props.controls.micOff !== null;
+  const card = hasCard(props.controls);
   const cause = foldCause({ grid: stageFlags(props).grid, card, family: screen.own.family });
   const [was, setWas] = useState(cause);
   if (was !== cause) {
@@ -37,12 +45,13 @@ export function useShareRows(props: ShareRowsProps) {
     screen: screen.own.offer !== null && !pinned,
   };
   const rows = foldRows({ folded: cause !== null, open, pinned, hidden });
+  const share = shareButtons({ board, canShareBooks: books.canShare });
   return {
     ...rows,
     ...scroll,
-    box: rowsBox(card && rows.more, fontScale),
+    box: rowsBox(rowsGiveWay({ card, more: rows.more, books: share.books }), fontScale),
     moreBox: moreBox(card),
-    share: shareButtons({ board, canShareBooks: books.canShare }),
+    share,
     open,
     toggle: () => {
       turned(!open);

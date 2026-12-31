@@ -1,5 +1,5 @@
 import { useReducer, useRef, useState, useSyncExternalStore, type ActionDispatch } from 'react';
-import type { MediaAnswer, CamMic } from '../model/mic';
+import type { CamMic } from '../model/mic';
 import { allowedSince, nextPhase, type PhaseEvent, type RoomPhase } from '../model/room-phase';
 import type { CamMicAnswer, RoomCredentials, RoomPlatform } from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
@@ -55,11 +55,11 @@ function useAnswers({ phase, access, wish, dispatch }: AnswerPorts) {
   };
 }
 
-/** Each permission check, on opening and back in the app, also reaches the room's microphone. */
+/** Each permission check, on opening and back in the app, also reaches the room's devices. */
 const checkedWith =
-  (access: CamMic, recheckMic: (mic: MediaAnswer) => void) => (now: CamMicAnswer) => {
+  (access: CamMic, recheck: (answer: CamMicAnswer) => void) => (now: CamMicAnswer) => {
     const answer = access.seen(now);
-    recheckMic(answer.mic);
+    recheck(answer);
     return answer;
   };
 
@@ -87,7 +87,7 @@ export function useRoomSession(input: RoomSessionInput) {
   const answers = useAnswers({ phase, access, wish, dispatch });
   const preview = useRoomPreview({ platform, showing: phase.step === 'preview', access, wish });
   const controls = useRoomControls({ client, platform, snap, access, wish });
-  const onChecked = checkedWith(access, controls.recheckMic);
+  const onChecked = checkedWith(access, controls.recheck);
   useRoomLifecycle({ client, platform, dispatch, onChecked });
   const room = useRoomJoin({
     client,

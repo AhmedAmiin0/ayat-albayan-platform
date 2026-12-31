@@ -19,6 +19,9 @@ export const BOOK_USERS = {
 } satisfies Readonly<Record<string, AuthUser>>;
 export type BookWho = keyof typeof BOOK_USERS;
 
+/** A salesperson leads a meeting they created (docs/82); the library's matrix has none. */
+export const SALES_USER: AuthUser = { id: 'sa-1', email: null, role: 'sales' };
+
 /** The teachers row of each login; the admin and the guardian have none. */
 export const TEACHER_OF: Readonly<Record<string, string>> = {
   'li-1': '7e000000-0000-4000-8000-0000000000cc',

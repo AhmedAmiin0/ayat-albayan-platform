@@ -155,6 +155,7 @@ GET /me/profile access=signed-in guards=- code=- AccountController.profile
 GET /me/web-push/key access=notifications.push guards=- code=- WebPushController.key
 GET /meet/:token access=public guards=- code=- TeacherMeetController.go
 GET /meetings access=meetings.read guards=- code=- InternalMeetingsController.list
+GET /meetings/:id/books access=meetings.write guards=- code=- MeetingBooksController.list
 GET /meetings/:id/invitees access=meetings.write guards=- code=- MeetingInvitesController.invitees
 GET /meetings/:id/recordings access=meetings.read guards=- code=- MeetingRecordingsController.list
 GET /meetings/by-link/:token access=meetings.read guards=- code=- InternalMeetingsController.byLink
@@ -500,6 +501,8 @@ POST /livekit/webhook access=public guards=- code=200 LivekitWebhookController.r
 POST /me/avatar/upload-url access=signed-in guards=- code=- AccountController.avatarUploadUrl
 POST /me/notifications/read access=notifications.push guards=- code=204 NotificationsController.read
 POST /meetings access=meetings.write|meetings.instant guards=- code=- InternalMeetingsController.create
+POST /meetings/:id/books/:bookId/pages access=public guards=- code=200 MeetingBooksController.pages
+POST /meetings/:id/books/:bookId/text access=public guards=- code=200 MeetingBooksController.text
 POST /meetings/:id/cancel access=meetings.write guards=- code=204 MeetingInvitesController.cancel
 POST /meetings/:id/end access=meetings.write guards=- code=204 InternalMeetingsController.end
 POST /meetings/:id/invitees access=meetings.write guards=- code=200 MeetingInvitesController.add

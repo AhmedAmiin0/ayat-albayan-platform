@@ -3,10 +3,10 @@ import {
   CHAT_TOPIC,
   chatOpen,
   dropsChat,
-  lessonOfRoom,
   lessonRoomName,
   looksLikeFamilyToken,
   meetingRoomName,
+  targetOfRoom,
 } from './room';
 
 describe('looksLikeFamilyToken', () => {
@@ -32,16 +32,17 @@ describe('lessonRoomName', () => {
   });
 });
 
-describe('lessonOfRoom: the lesson a LiveKit room belongs to', () => {
-  const lesson = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+describe('targetOfRoom: the lesson or meeting a LiveKit room belongs to', () => {
+  const id = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 
-  it('reads the lesson back from its own room name', () => {
-    expect(lessonOfRoom(lessonRoomName(lesson))).toBe(lesson);
+  it('reads each kind back from its own room name', () => {
+    expect(targetOfRoom(lessonRoomName(id))).toEqual({ kind: 'lesson', id });
+    expect(targetOfRoom(meetingRoomName(id))).toEqual({ kind: 'meeting', id });
   });
 
-  it('is null for a meeting room, a bare prefix or anything that is not a lesson id', () => {
-    for (const room of [meetingRoomName(lesson), 'lesson-', 'lesson-42', lesson, '']) {
-      expect(lessonOfRoom(room)).toBeNull();
+  it('is null for a bare prefix, another kind or anything without an id', () => {
+    for (const room of [`call-${id}`, 'lesson-', 'lesson-42', 'meeting-42', id, '']) {
+      expect(targetOfRoom(room)).toBeNull();
     }
   });
 });

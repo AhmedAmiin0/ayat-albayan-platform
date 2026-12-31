@@ -30,6 +30,7 @@
   "GET /lessons/:id/report-form": "apps/api/src/modules/reporting/reports/submit/tests/form.http.test.ts",
   "GET /lessons/:id/ring": "apps/api/src/modules/teaching/classroom/live/lesson-call/tests/lesson-call.http.test.ts",
   "GET /lessons/:id/word-marks": "apps/api/src/modules/reporting/word-marks/tests/word-marks.list.http.test.ts",
+  "GET /meetings/:id/books": "apps/api/src/modules/teaching/student-recordings/lesson-books/meeting/tests/meeting-books.foreign-id.http.test.ts",
   "GET /meetings/:id/invitees": "apps/api/src/modules/teaching/classroom/meetings/invites/tests/meeting-invites.http.test.ts",
   "GET /meetings/:id/recordings": "apps/api/src/modules/teaching/classroom/recordings/tests/recordings.foreign-id.http.test.ts",
   "GET /meetings/by-link/:token": "apps/api/src/modules/teaching/classroom/internal-meetings/tests/internal-meetings.foreign-id.http.test.ts",

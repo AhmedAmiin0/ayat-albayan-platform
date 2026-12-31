@@ -27,7 +27,7 @@ export function PageWord(props: PageWordProps) {
         {w.tag && (
           <span
             aria-hidden="true"
-            className="absolute -top-3 start-1/2 rounded-full bg-lapis-fill px-2 font-sans text-2xs leading-normal whitespace-nowrap text-primary-foreground rtl:translate-x-1/2 ltr:-translate-x-1/2"
+            className="pointer-events-none absolute -top-3 start-1/2 rounded-full bg-lapis-fill px-2 font-sans text-2xs leading-normal whitespace-nowrap text-primary-foreground rtl:translate-x-1/2 ltr:-translate-x-1/2"
           >
             {w.tag}
           </span>

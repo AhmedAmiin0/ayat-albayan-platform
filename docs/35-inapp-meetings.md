@@ -102,7 +102,11 @@ names no package, so it serves the fork as well.
     with large text the one button in sight can be «المزيد» alone, the first button scrolled out below it.
     A press on it then scrolls to a new row, as far as that row needs and never past the one after «المزيد»;
     folded, the button that stops a running share is the one in sight (`ShareRows/use-rows-scroll.ts`).
-    iOS tells only when the microphone is turned on, so there only this card shows.
+    iOS tells only when the microphone is turned on, so there only this card says that it is off.
+  - a camera the phone refuses, once its button was pressed, gets the same kind of card in the same place,
+    with the same limits; it stands before the microphone's until it is closed or the microphone is pressed.
+    Under either card the staff's rows give way also where nothing is left behind «المزيد», since the books
+    and their hide button can take two lines (docs/82 §4).
   - the round buttons stay within the window's height for as long as the least heights of all parts fit in
     it. On a phone of 360 by 640 with a button bar (592 left) they do not fit, with the card up:
     - for a teacher with a screen request and the ring button from text at 1.3 (English 1.15), and after an

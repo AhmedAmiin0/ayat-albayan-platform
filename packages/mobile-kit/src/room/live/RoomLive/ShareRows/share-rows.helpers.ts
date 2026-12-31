@@ -1,12 +1,13 @@
 import { shape, space, type } from '../../../../theme';
 import type { RoomScreenShare } from '../../../screen-share';
+import type { LiveControls } from '../RoomLive.types';
 
 /** A running share keeps its stop, and a line or failure keeps the button it speaks about. */
 export const screenPinned = (own: Pick<RoomScreenShare['own'], 'offer' | 'notice' | 'failed'>) =>
   own.offer === 'stop' || own.notice !== null || own.failed;
 
 interface Fold {
-  /** A page or the board holds the stage, or the microphone card is up. */
+  /** A page or the board holds the stage, or a device’s card is up. */
   folded: boolean;
   open: boolean;
   pinned: boolean;
@@ -31,6 +32,10 @@ export function foldCause({
   return card && !family ? underCard : alone;
 }
 
+/** A notice about one's own microphone or camera is up. */
+export const hasCard = ({ micOff, camOff }: Pick<LiveControls, 'micOff' | 'camOff'>): boolean =>
+  micOff !== null || camOff !== null;
+
 const STILL = { flexGrow: 0, flexShrink: 0 };
 
 /**
@@ -39,6 +44,16 @@ const STILL = { flexGrow: 0, flexShrink: 0 };
  * push the round buttons off the screen.
  */
 const BEFORE_THE_LINE = 1000;
+
+interface GivesWay {
+  card: boolean;
+  more: boolean;
+  /** The books row, which can take two lines: its hide button on the second. */
+  books: boolean;
+}
+
+/** Under a card the staff's rows give way; a pupil's keep their height unless «more» folds them. */
+export const rowsGiveWay = ({ card, more, books }: GivesWay): boolean => card && (more || books);
 
 /** A row with one button. */
 const rowHeight = (fontScale: number) =>

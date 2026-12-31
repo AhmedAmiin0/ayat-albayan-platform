@@ -1773,6 +1773,8 @@
       "skip": "Continue without them",
       "camDenied": "Your camera is off, so no one can see you. Allow the app to use it.",
       "camBlocked": "Your camera is off, so no one can see you. Allow it in the settings, under “Permissions”.",
+      "camBlockedIos": "Your camera is off, so no one can see you. Allow it in the device settings, then press the camera button.",
+      "camBlockedRoom": "Your camera is off, so no one can see you. Allow it in the settings, under “Permissions”, then press the camera button.",
       "bothDenied": "Your microphone and camera are off, so no one can hear or see you. Allow the app to use them.",
       "bothBlocked": "Your microphone and camera are off, so no one can hear or see you. Allow both in the settings, under “Permissions”.",
       "allowCam": "Allow",
@@ -5307,7 +5309,7 @@
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
       "classroomMushafEnabled": "When on, the teacher can share a Quran page in the platform lesson room and mark the words the student got wrong, which then reach the lesson report. When off, the «Share the Quran page» button is hidden in every app. Google Meet lessons never show it.",
-      "classroomBooksEnabled": "When on, the teacher opens lesson books (such as Nour Al-Bayan) in the platform lesson room and marks the page; the marks reach the lesson report. When off, books are hidden in every app.",
+      "classroomBooksEnabled": "When on, the teacher opens lesson books (such as Nour Al-Bayan) in the platform lesson room and marks the page; the marks reach the lesson report. Books also show in internal meetings, whose marks are not saved to a report. When off, books are hidden in every app.",
       "booksMaxMb": "The largest PDF uploaded to the lesson library, in megabytes (15 at most).",
       "booksMaxPages": "The most pages a lesson library book may have; a longer file is refused.",
       "classroomVideoEnabled": "When on, the teacher can play a video by link (YouTube or a direct video link) that everyone in the lesson watches at the same second, and stop it at any time. A student plays one only with the teacher's permission. When off, «Video by link» is hidden in every app.",
@@ -7098,11 +7100,20 @@
   "bookRoom": {
     "chip": {
       "none": "Books",
-      "label": "Choose what the lesson shows: {title}"
+      "label": "Choose what is shown: {title}"
     },
     "button": {
-      "start": "Books",
-      "on": "Book shown"
+      "start": "Books"
+    },
+    "toggle": {
+      "hide": "Hide",
+      "showBookShort": "Show book",
+      "showQuranShort": "Show mushaf",
+      "hideBook": "Hide the book for everyone",
+      "showBook": "Show book to everyone",
+      "hideQuran": "Hide the mushaf for everyone",
+      "showQuran": "Show mushaf to everyone",
+      "refused": "This book is no longer available. Choose another."
     },
     "sheet": {
       "title": "Books",
@@ -7113,6 +7124,7 @@
       "loading": "Loading books…",
       "failed": "Could not load the books. Check the connection and try again.",
       "retry": "Try again",
+      "teacherOnly": "The teacher of this lesson opens its books.",
       "empty": "No books are available to you yet.",
       "noMatch": "No book by that name.",
       "pages": {
@@ -7125,6 +7137,7 @@
     },
     "upload": {
       "pick": "Upload a PDF",
+      "toLibrary": "Your file is added to the lesson library. Teachers see it after you give them access there.",
       "busy": "Uploading the file…",
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
@@ -7148,17 +7161,20 @@
     "page": "Book page {page}",
     "canvas": "Book page: tap a spot to mark it, or move the cursor with the arrow keys and press Enter",
     "follow": "Following the teacher's page",
+    "followMeeting": "Following the shown page",
     "hint": "Pick a tool, then press on the page; to highlight, drag along the line. The eraser removes the highlight or the nearest mark where you press.",
-    "studentHint": "Your teacher lets you highlight, point and mark on the page.",
+    "studentHint": "You can highlight, point and mark on the page.",
     "perm": "Highlighting on the page",
+    "slideHint": "To mark several words, slide across them. Sliding the eraser clears every mark on the words it crosses.",
     "watch": "You see the page and its marks as they are made; they reach the lesson report after it ends.",
+    "watchMeeting": "You see the page and its marks as they are made.",
     "note": {
       "label": "Note on the mark",
       "save": "Save the note",
       "hint": "One line, 80 characters at most."
     },
     "marks": {
-      "title": "Book marks in this lesson ({count})",
+      "title": "Book marks ({count})",
       "row": "Page {page}: {kind}"
     },
     "tools": {
@@ -7190,7 +7206,7 @@
       "letter": "Letter {n}: {letter}",
       "cancel": "Cancel",
       "hint": "Pick a mark kind, then tap a word. The eraser removes the newest mark on a word.",
-      "studentHint": "Your teacher allowed you to mark words.",
+      "studentHint": "You can mark words.",
       "markRow": "Verse {verse}, {half}, word {word}: {kind}",
       "loading": "Loading the book's text…",
       "failed": "Could not load the book's text. Check the connection and try again.",
@@ -11301,7 +11317,7 @@
   "mushaf": {
     "share": {
       "start": "Share the mushaf",
-      "on": "Mushaf shared",
+      "on": "Stop sharing the mushaf",
       "note": "Students now see this page in place of the video, and it turns with you when you turn the page."
     },
     "stage": "Shared mushaf page",

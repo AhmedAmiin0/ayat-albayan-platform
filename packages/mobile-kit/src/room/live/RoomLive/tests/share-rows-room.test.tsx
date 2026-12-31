@@ -96,6 +96,17 @@ test('the card up and «more» open: a board that takes the stage folds the rows
   expect(screen.queryByRole('button', { name: P.share })).toBeNull();
 });
 
+test('a book open under the card: the books, its hide and «more» are all there, and wrap', async () => {
+  await drawRoom({}, full({ micOff: BLOCKED, bookOpen: true }));
+  const { button, toggle } = t.bookRoom;
+  const row = within(screen.getByTestId('books-row'));
+  for (const name of [button.start, toggle.hideBook])
+    expect(row.getByRole('button', { name })).toBeTruthy();
+  expect(within(rows()).getByRole('button', { name: t.common.more })).toBeTruthy();
+  expect(screen.getByTestId('books-row')).toHaveStyle({ flexWrap: 'wrap' });
+  expect(screen.getByTestId('share-top')).toHaveStyle({ flexWrap: 'wrap-reverse' });
+});
+
 /** Yoga starts a row's only flexible child at no width, so a row with one never wraps. */
 const flexible = () => ['share-main', 'share-toggle'].filter((id) => styleOf(id).flexShrink);
 
@@ -107,6 +118,7 @@ test('under the card «more» takes its own line where the first button’s labe
     alignItems: 'flex-start',
   });
   expect(flexible()).toEqual(['share-main', 'share-toggle']);
+  expect(screen.getByTestId('share-main')).toHaveStyle({ flexGrow: 1, flexBasis: 'auto' });
   // As wide as its own label: growing, it would take half of the first button's line.
   expect(styleOf('share-toggle')).toEqual({ flexShrink: 1, paddingEnd: 12, paddingTop: 8 });
 });
