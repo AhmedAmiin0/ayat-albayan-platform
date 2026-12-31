@@ -82,6 +82,11 @@ row, never from memory. A book that is refused when shown again is forgotten.
 **Leaders.** Several people may lead one meeting; each has their own memory. An assistant who created the
 meeting leads it and gets the button. An admin visiting a lesson gets it only for the mushaf, as today.
 
+**The last thing shared wins.** A leader's phone that is not updated shares the mushaf and leaves an open
+book as it is. When an updated leader with a book on the stage hears another leader's live mushaf `open`,
+it closes the book for everyone with the existing `close`. A sync is not such a message. Updated leaders
+close the book before they open the mushaf, so they never answer each other.
+
 **Marks after an open.** Opening a book sends the marks this leader holds on it right after the `open`, as
 the existing sync message with `first: false` in every chunk: receivers only add those, and an app that is
 not updated already merges them. So a leader who joined while the book was hidden has the whole set, and

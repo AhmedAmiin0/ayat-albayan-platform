@@ -1,3 +1,4 @@
+import { useLastSharedWins } from '@ab/client-core/books';
 import { useState } from 'react';
 import { usePhoneBoard, type BoardRoomOptions, type PhoneBoardInput } from '../board';
 import { useBookPerm, useRoomBooks, type BookRoomOptions, type RoomBooksInput } from '../books';
@@ -100,6 +101,7 @@ export function useRoomFlow(props: RoomScreenInput) {
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
   const shelf = useRoomBooks(booksInput(session, books));
+  useLastSharedWins(shelf.store, page.mushaf);
   const bookPerm = useBookPerm(shelf, session.snap.tiles);
   const shared = usePhoneRoomVideo(videoInput(session, video));
   const phoneBoard = usePhoneBoard(boardInput(session, board));
