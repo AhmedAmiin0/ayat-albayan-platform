@@ -77,7 +77,9 @@ test.describe('the running meeting in the family chat', () => {
     }
 
     expect((await meeting.end()).status()).toBe(204);
+    const read = page.waitForResponse((r) => r.url().endsWith('/meetings/running'));
     await page.reload();
+    expect(await (await read).json()).toMatchObject({ running: null });
     await expect(page.getByRole('button', { name: ar.lessonLive.call.call })).toBeVisible();
     await expect(bar).toHaveCount(0);
     await page.context().close();

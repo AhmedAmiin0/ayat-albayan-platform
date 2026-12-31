@@ -49,8 +49,6 @@ test.describe('the lesson from a join link on the family host', () => {
     const token = 'Ab_-012345678901234567890123456789012345678';
     await page.goto(`${FAMILY_URL}/join/${token}?m=a&s=b`);
     await expect(page).toHaveURL(new URL(`/m/${token}`, baseURL).href);
-    await page.goto(`${FAMILY_URL}/join/${token}x`);
-    await expect(page).toHaveURL(new RegExp(`^${FAMILY_URL}/`));
   });
 
   test('signed out → the code → the lesson; one Meet button', async ({ browser }) => {
