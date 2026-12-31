@@ -18,6 +18,12 @@ function reach(now: Press, word: string | null, slide: WordSlideInput['slide']):
   now.word = word;
 }
 
+function pressOf(e: PointerEvent<HTMLElement>, { page, attribute }: WordSlideInput): Press {
+  const at = pointOf(e);
+  const word = wordUnder(e.currentTarget, at, attribute);
+  return { pointer: e.pointerId, page, at, word, sliding: false, kept: false };
+}
+
 /** What lies under the pointer's way since the last event; null is no word. */
 const wordsTo = (
   now: Press,
@@ -60,17 +66,8 @@ export function useWordSlide(input: WordSlideInput): WordSlideProps {
     className: LOOK,
     onPointerDown: (e) => {
       if (!isPrimaryPress(e)) return;
-      const at = pointOf(e);
-      const word = wordUnder(e.currentTarget, at, input.attribute);
       quietUntil.current = 0;
-      press.current = {
-        pointer: e.pointerId,
-        page: input.page,
-        at,
-        word,
-        sliding: false,
-        kept: false,
-      };
+      press.current = pressOf(e, input);
     },
     onPointerMove: move,
     onPointerUp: (e) => {
