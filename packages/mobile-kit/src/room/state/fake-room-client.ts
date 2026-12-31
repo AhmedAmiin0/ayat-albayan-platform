@@ -46,7 +46,7 @@ export function fakeClient(): FakeClient {
       snap = { ...snap, ...next };
       listeners.forEach((l) => l());
     },
-    connect: jest.fn(() => Promise.resolve()),
+    connect: jest.fn(() => Promise.resolve('done')),
     disconnect: jest.fn(),
     close: jest.fn(),
     snapshot: () => snap,
@@ -54,7 +54,7 @@ export function fakeClient(): FakeClient {
       listeners.add(l);
       return () => void listeners.delete(l);
     },
-    setMic: jest.fn(() => Promise.resolve()),
+    setMic: jest.fn(() => Promise.resolve('done')),
     setCamera: jest.fn(() => Promise.resolve()),
     switchCamera: jest.fn(() => Promise.resolve(false)),
     setScreenShare: jest.fn(() => Promise.resolve(true)),

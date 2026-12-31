@@ -2,6 +2,7 @@ import {
   cardQueryKeys,
   channelKey,
   DEFAULT_CARD_KEYS,
+  joinTracker,
   subscribeChannelMessages,
   type ChannelRef,
 } from '@ab/client-core';
@@ -38,6 +39,14 @@ export function useChannelLive(ref: ChannelRef, { channelId, onLive }: Live): vo
       const stale = [channelKey(audience, studentId), ...cardQueryKeys(card, DEFAULT_CARD_KEYS)];
       for (const queryKey of stale) void client.invalidateQueries({ queryKey });
     };
-    return subscribeChannelMessages(supabase, { channelId, onMessage, onLive });
+    const track = joinTracker({ audience, studentId });
+    const missed = DEFAULT_CARD_KEYS.meetings();
+    const told = (live: boolean) => {
+      // A meeting may have ended while nothing was heard, and from here on its read is not polled.
+      if (track(live) && live)
+        for (const queryKey of missed) void client.invalidateQueries({ queryKey });
+      onLive(live);
+    };
+    return subscribeChannelMessages(supabase, { channelId, onMessage, onLive: told });
   }, [on, channelId, audience, studentId, client, onLive]);
 }

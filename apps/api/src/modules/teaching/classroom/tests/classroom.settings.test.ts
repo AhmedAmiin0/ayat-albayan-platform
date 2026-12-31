@@ -12,6 +12,7 @@ const BEFORE = [
   'meeting_link_auto',
   'trial_lessons_platform',
   'end_for_all_before_min',
+  'family_meeting_links_in_app',
 ] as const;
 
 describe('ClassroomSettings', () => {

@@ -51,10 +51,10 @@ describe('NotificationsQueries (R-NOT-01)', () => {
     expect(queries[1]).toContainEqual(['is', 'read_at', null]);
   });
 
-  it('never lists or counts an update notice: the row only dedups its push', async () => {
+  it('never lists or counts an update or started-meeting notice: the row only dedups its push', async () => {
     const { db, queries } = recordingDb(() => ({ data: [], count: 0, error: null }));
     await new NotificationsRepo(db).list('p1', { page: 1, pageSize: 5 }, 'sales');
-    const hidden = ['not', 'kind', 'in', '(app_update_required,family_app_update)'];
+    const hidden = ['not', 'kind', 'in', '(app_update_required,family_app_update,meeting_live)'];
     expect(queries).toHaveLength(2);
     for (const calls of queries) expect(calls).toContainEqual(hidden);
   });
@@ -62,7 +62,7 @@ describe('NotificationsQueries (R-NOT-01)', () => {
   it('a teacher: the kinds that name a family’s money are neither listed nor counted', async () => {
     const { db, queries } = recordingDb(() => ({ data: [], count: 0, error: null }));
     await new NotificationsRepo(db).list('p1', { page: 1, pageSize: 5 }, 'teacher');
-    const notices = 'app_update_required,family_app_update';
+    const notices = 'app_update_required,family_app_update,meeting_live';
     const hidden = `(${notices},payment_due,commission_earned,payment_received)`;
     expect(queries).toHaveLength(2);
     for (const calls of queries) expect(calls).toContainEqual(['not', 'kind', 'in', hidden]);

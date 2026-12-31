@@ -14,6 +14,12 @@ const plan = deploy.jobs.plan;
 const family = plan.steps.find((s) => s.id === 'family_ota');
 const staff = plan.steps.find((s) => s.id === 'ota');
 
+test('web-only changes never trigger mobile updates', () => {
+  for (const step of [staff, family]) {
+    assert.ok(step.run.includes("':(exclude)packages/web-kit'"));
+  }
+});
+
 test('plan outputs family_ota from its own step', () => {
   assert.equal(plan.outputs.family_ota, '${{ steps.family_ota.outputs.family_ota }}');
   assert.ok(family);

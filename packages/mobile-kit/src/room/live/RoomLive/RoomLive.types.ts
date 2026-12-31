@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AudioOutput } from '../../model/audio-output';
+import type { MicOff } from '../../model/mic';
 import type { RoomPlatform, RoomSnapshot } from '../../model/room-types';
 import type { RoomBooks } from '../../books';
 import type { PhoneBoard } from '../../board';
@@ -14,6 +15,11 @@ export interface LiveControls extends RoomControlsActions {
   switchCamera: () => void;
   /** The microphone was turned off by the teacher. */
   mutedByStaff: boolean;
+  /** Why one's own microphone is off though it was asked for; null when all is well. */
+  micOff: MicOff | null;
+  turnMicOn: () => void;
+  openMicSettings: () => void;
+  closeMicNotice: () => void;
 }
 
 export interface RoomLiveProps {

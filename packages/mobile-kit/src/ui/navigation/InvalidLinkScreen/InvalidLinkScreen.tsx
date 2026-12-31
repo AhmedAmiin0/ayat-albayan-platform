@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { t } from '../../../lib/i18n/i18n';
 import { space } from '../../../theme';
 import { EmptyMark } from '../../feedback/EmptyState';
+import { ErrorLine } from '../../feedback/ErrorLine';
 import { Button } from '../../primitives/Button';
 import { InvalidLinkCopy } from './InvalidLinkCopy';
 import type { InvalidLinkScreenProps } from './InvalidLinkScreen.types';
@@ -14,7 +15,7 @@ import { useInvalidLinkScreen } from './use-invalid-link-screen';
  * keeps the buttons reachable at a large font scale.
  */
 export function InvalidLinkScreen(props: InvalidLinkScreenProps) {
-  const { color, body, openInBrowser, signOut } = useInvalidLinkScreen(props);
+  const { color, body, openInBrowser, problem, signOut } = useInvalidLinkScreen(props);
   return (
     <SafeAreaView
       testID="invalid-link-screen"
@@ -35,6 +36,7 @@ export function InvalidLinkScreen(props: InvalidLinkScreenProps) {
         <InvalidLinkCopy body={body} />
         <View style={{ alignSelf: 'stretch', gap: space[2] }}>
           <Button variant="primary" label={t.appLinks.openInBrowser} onPress={openInBrowser} />
+          {problem ? <ErrorLine message={problem} /> : null}
           {signOut ? (
             <Button variant="secondary" label={t.appLinks.signOut} onPress={signOut} />
           ) : null}

@@ -3,7 +3,7 @@ import type { ParticipantEvent } from '@/modules/teaching/classroom/livekit/live
 import type { LessonLivePush } from '@/modules/teaching/classroom/live/lesson-live.push';
 import { RoomHooks } from '@/modules/teaching/classroom/live/room-hooks';
 import type { RoomPresenceRepo } from '@/modules/teaching/classroom/live/room-presence.repo';
-import type { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
+import type { MeetingArrivals } from '@/modules/teaching/classroom/live/meeting-live';
 import { RoomPresenceService } from '@/modules/teaching/classroom/live/room-presence.service';
 
 // Another module reacts to who comes in and goes out of a lesson room (the lesson call ends a
@@ -34,7 +34,7 @@ function setup(entered: { role: string } | null = { role: 'guardian' }) {
     repo as unknown as RoomPresenceRepo,
     live as unknown as LessonLivePush,
     hooks,
-    { closeIfEnded: vi.fn() } as unknown as InternalMeetingsService,
+    { joined: vi.fn() } as unknown as MeetingArrivals,
   );
   return { service, hook, hooks };
 }

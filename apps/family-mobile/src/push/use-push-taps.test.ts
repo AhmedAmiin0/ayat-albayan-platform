@@ -44,6 +44,16 @@ test('the «بدأت الحلقة» tap that started the app opens that lesson, 
   expect(mocked.clearLastNotificationResponse).toHaveBeenCalled();
 });
 
+test('a started meeting’s tap that started the app opens it once; warm, each tap once', async () => {
+  const meeting = { kind: 'meeting_live', studentId: S, meetingId: L };
+  const target = { screen: 'meeting', studentId: S, meetingId: L };
+  mocked.getLastNotificationResponse.mockReturnValueOnce(tap(meeting) as never);
+  await renderHook(() => usePushTaps());
+  expect(mockOpen.mock.calls).toEqual([[target]]);
+  mocked.addNotificationResponseReceivedListener.mock.calls[0]?.[0](tap(meeting) as never);
+  expect(mockOpen.mock.calls).toEqual([[target], [target]]);
+});
+
 test('a tap while running opens its target; an unknown push opens nothing', async () => {
   await renderHook(() => usePushTaps());
   const listener = mocked.addNotificationResponseReceivedListener.mock.calls[0]?.[0];

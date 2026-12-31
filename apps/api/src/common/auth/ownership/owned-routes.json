@@ -48,6 +48,7 @@
   "GET /portal/students/:id/lessons/:lessonId/resources": "apps/api/src/modules/teaching/student-recordings/lesson-resources/tests/lesson-resources.http.test.ts",
   "GET /portal/students/:id/lessons/:lessonId/ring": "apps/api/src/modules/teaching/classroom/live/lesson-call/tests/lesson-call.http.test.ts",
   "GET /portal/students/:id/lessons/:lessonId/slots": "apps/api/src/modules/people/portal/portal.foreign-id.http.test.ts",
+  "GET /portal/students/:id/meetings/running": "apps/api/src/modules/people/portal/meetings/tests/portal-meetings.foreign-id.http.test.ts",
   "GET /portal/students/:id/package": "apps/api/src/modules/people/portal/portal.package.http.test.ts",
   "GET /portal/students/:id/recordings": "apps/api/src/modules/people/portal/portal.foreign-id.http.test.ts",
   "GET /portal/students/:id/reports": "apps/api/src/modules/people/portal/portal.scope.http.test.ts",

@@ -63,7 +63,7 @@ test('the size of the whole account: 300 MB is still green, 301 is red', () => {
     ['173', ' 130 \t'],
     ['173', '0128'],
   ] as const)
-    assertRed(verdict({ MB, OTHER_MB, ...week }), /30[13] MB.*300 MB.*read-only.*500 MB/);
+    assertRed(verdict({ MB, OTHER_MB, ...week }), /30[13] MB.*300 MB.*free space.*Hostinger VPS/);
 });
 
 test('growth: exactly 3 MB a day is green, more is red, whatever the hours', () => {

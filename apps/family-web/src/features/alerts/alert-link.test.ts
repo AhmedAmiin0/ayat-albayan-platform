@@ -50,6 +50,16 @@ describe('alertLink: where a bell row opens on the family pages', () => {
     });
   });
 
+  it('a started meeting opens the child’s chat, where its bar is, while the chat is on', () => {
+    const meeting = { screen: 'meeting', studentId: 's1', meetingId: 'm1' } as const;
+    expect(alertLink(meeting, { ...GUARDIAN, chatOn: true })).toEqual({
+      to: '/children/$studentId',
+      params: { studentId: 's1' },
+      search: { tab: 'chat' },
+    });
+    expect(alertLink(meeting, STUDENT)).toEqual({ to: '/portal', search: { tab: undefined } });
+  });
+
   it('no child named: the week', () => {
     expect(alertLink({ screen: 'schedule' }, STUDENT)).toEqual({ to: '/schedule' });
   });

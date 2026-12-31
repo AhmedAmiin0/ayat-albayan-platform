@@ -32,6 +32,7 @@ LessonCallModule LessonCallMissedJob
 LessonCallModule LessonRingListener
 LessonRatingModule RatingJob
 LessonResourcesModule LessonResourceListener
+LiveRoomModule MeetingLiveListener
 MaxDurationModule MeetingMaxDurationJob
 MetaAppsModule TokenExpiryJob
 NotificationRulesModule SettingsRulesPort = RulesSettingsBridge

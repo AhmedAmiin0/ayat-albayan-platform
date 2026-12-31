@@ -12,6 +12,7 @@ const EXPECTED = [
   'family_payment_instructions',
   'late_cancel_hours',
   'family_meetings_in_app',
+  'meeting_max_minutes',
 ] as const;
 
 describe('PortalSettings', () => {
