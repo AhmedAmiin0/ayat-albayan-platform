@@ -1,4 +1,6 @@
 // Test harness for the family's meeting join (test-only, excluded from the build by *.fakes.ts).
+import { joinWindowConfig } from '@ab/schedule';
+import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
 import type { PortalStudent } from '@ab/shared';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -43,7 +45,8 @@ const USERS: Record<string, AuthUser> = {
 };
 type Who = keyof typeof USERS;
 
-export async function portalMeetingsApp() {
+/** `over`: the academy's settings, which the read and the join both take. */
+export async function portalMeetingsApp(over: Partial<AcademySettings> = {}) {
   const scope = {
     studentsOf: vi.fn(async (id: string) => FAMILIES[id] ?? []),
     testIdsOf: vi.fn(async () => new Set<string>()),
@@ -53,6 +56,7 @@ export async function portalMeetingsApp() {
     open: vi.fn(async (): Promise<OpenMeetingRow[]> => []),
   };
   const meetings = meetingQueries();
+  meetings.joinWindow.mockResolvedValue(joinWindowConfig({ ...SETTING_DEFAULTS, ...over }));
   const builder = Test.createTestingModule({ imports: [messagingRoot(PortalModule)] })
     .overrideProvider(PortalScopeRepo)
     .useValue(scope)
@@ -65,7 +69,7 @@ export async function portalMeetingsApp() {
     .overrideProvider(MeZoneRepo)
     .useValue({ zoneOf: async () => null, localeOf: async () => 'ar' })
     .overrideProvider(SettingsService)
-    .useValue(fakeSettings({}));
+    .useValue(fakeSettings(over));
   const app = await bootWith(builder, USERS);
   const ask = (method: 'GET' | 'POST') => (url: string, who?: Who) =>
     app.inject({
