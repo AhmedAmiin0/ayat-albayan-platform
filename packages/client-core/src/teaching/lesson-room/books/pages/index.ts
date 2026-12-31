@@ -3,6 +3,7 @@ export {
   BOOK_PAGE_STALE_MS,
   BOOK_PREPARING_EVERY_MS,
   bookPageQuery,
+  isOtherVersion,
   preparingEvery,
   roomBooksQuery,
   typedTextQuery,

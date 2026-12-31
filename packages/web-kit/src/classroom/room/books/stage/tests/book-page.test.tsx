@@ -71,9 +71,12 @@ describe('the shared book page', () => {
 
   it('in a meeting nobody is called the teacher: a guest follows the shown page', async () => {
     const { client } = openBookRoom({ role: 'guest', target: MEETING_ROOM });
-    act(() => bookFrom(client, { identity: 'admin-1', role: 'admin' })(open));
+    const fromAdmin = bookFrom(client, { identity: 'admin-1', role: 'admin' });
+    act(() => fromAdmin(open));
     expect(await screen.findByText(t.bookRoom.followMeeting)).toBeTruthy();
-    expect(screen.queryByText(t.bookRoom.follow)).toBeNull();
+    act(() => fromAdmin({ t: 'perm', student: true }));
+    expect(screen.getByTestId('book-tool-point')).toBeTruthy();
+    expect(screen.getByTestId('book-stage').textContent).not.toContain('المعلم');
   });
 
   it("a student follows the teacher's book and page and sees the teacher's rings", async () => {

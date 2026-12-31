@@ -3,7 +3,13 @@ import { useStore } from 'zustand';
 import { apiErrorCode } from '../../../../core/http';
 import { isLeader } from '../../mushaf';
 import type { LastBook } from '../model';
-import { askedWhile, bookPageQuery, roomBooksQuery, typedTextQuery } from '../pages';
+import {
+  askedWhile,
+  bookPageQuery,
+  isOtherVersion,
+  roomBooksQuery,
+  typedTextQuery,
+} from '../pages';
 import { sheetActions } from './sheet-actions';
 import { stageOffer } from './stage-offer';
 import type { StageToggle, StageToggleInput } from './stage-toggle.types';
@@ -34,12 +40,16 @@ function dropRefused({ books, onRefused }: Shower, refused: LastBook): void {
   if (book === null) onRefused();
 }
 
+/** Refused, or its text changed since: this version can never be shown again. */
+const isGone = (error: unknown): boolean =>
+  apiErrorCode(error) === 'book_pages_refused' || isOtherVersion(error);
+
 function showLast(client: QueryClient, room: Shower): void {
   const { last } = room.books.state.getState();
   if (last === null) return;
   room.books.open(last.book, last.page);
   readAgain(client, room, last).catch((error: unknown) => {
-    if (apiErrorCode(error) === 'book_pages_refused') dropRefused(room, last);
+    if (isGone(error)) dropRefused(room, last);
   });
 }
 

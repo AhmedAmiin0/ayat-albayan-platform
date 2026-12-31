@@ -9,7 +9,7 @@ import { createMushafStore } from '../../../mushaf';
 import type { BookSender, OpenBook } from '../../model';
 import { createBookStore } from '../../store';
 import { BOOK_ID, OTHER_BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-state.builder';
-import { aBookPagesAnswer, MEETING_ROOM } from '../../testing/lesson-book.builder';
+import { aBookPagesAnswer, aTypedText, MEETING_ROOM } from '../../testing/lesson-book.builder';
 import { useHideOrShow } from '..';
 
 const book = { id: BOOK_ID, version: VERSION };
@@ -71,7 +71,6 @@ describe('one button hides what is on the stage and shows it again (docs/82 §4)
     expect(setup({ quranOn: false }).offers()).toBeNull();
   });
 
-
   it('a press sends only the close or the open, never a sync that would replace marks', () => {
     const s = setup();
     act(() => s.books.open(book, 14));
@@ -105,6 +104,14 @@ describe('a book refused when it is shown again (docs/82 §4)', () => {
 
   it.each([book, { ...book, typed: true as const }])('is forgotten, and said so: %o', async (shown) => {
     const s = shownAgain(refusing(403, 'book_pages_refused'), shown);
+    await waitFor(() => expect(s.offers()).toBe('show quran'));
+    expect(s.books.state.getState()).toMatchObject({ book: null, last: null });
+    expect(s.onRefused).toHaveBeenCalledTimes(1);
+  });
+
+  it('a typed book whose text has a newer version is forgotten too', async () => {
+    const api = answeringCall({ ...aTypedText(), version: 'b'.repeat(64) });
+    const s = shownAgain(api, { ...book, typed: true });
     await waitFor(() => expect(s.offers()).toBe('show quran'));
     expect(s.books.state.getState()).toMatchObject({ book: null, last: null });
     expect(s.onRefused).toHaveBeenCalledTimes(1);

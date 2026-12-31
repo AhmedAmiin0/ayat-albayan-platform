@@ -58,8 +58,14 @@ export function bookPageQuery(call: Call, at: BookPageAt): BookPageQuery {
   };
 }
 
+const OTHER_VERSION = 'book_text_version';
+
+/** The book is still there, but its text has a newer version than the one asked for. */
+export const isOtherVersion = (error: unknown): boolean =>
+  error instanceof Error && error.message === OTHER_VERSION;
+
 function sameVersion(answer: TypedBookText, version: string): TypedBookText {
-  if (answer.version !== version) throw new Error('book_text_version');
+  if (answer.version !== version) throw new Error(OTHER_VERSION);
   return answer;
 }
 

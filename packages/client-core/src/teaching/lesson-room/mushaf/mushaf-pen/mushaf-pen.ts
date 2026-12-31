@@ -42,6 +42,7 @@ const TAPS: Readonly<Record<MushafTool, Tap>> = {
   point: pointAt,
 };
 
+/** Not `erase`: that would send a shade message for every crossed word, shaded or not. */
 const clearWord: Tap = (mushaf, word) => {
   const ayah = ayahOfWord(word);
   mushaf.unmark(word);

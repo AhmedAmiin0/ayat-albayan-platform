@@ -39,7 +39,9 @@ describe('books in a meeting on the phone (docs/82 §3)', () => {
     const { p } = await meetingRoom('guest');
     await bookFromTeacher(p, { t: 'open', b: BOOK_ID, v: VERSION, p: 1 });
     expect(await screen.findByText(R.followMeeting)).toBeTruthy();
-    expect(screen.queryByText(R.follow)).toBeNull();
+    await bookFromTeacher(p, { t: 'perm', student: true });
+    expect(await screen.findByText(R.studentHint)).toBeTruthy();
+    expect(screen.queryByText(/المعلم/)).toBeNull();
   });
 
   it('whoever leads picks a book from the meeting’s list; its pages come from the meeting', async () => {
