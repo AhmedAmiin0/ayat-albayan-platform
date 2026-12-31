@@ -9,8 +9,10 @@ import type { BookPenState } from './book-pen.types';
 /** A typed page has words, not an image: no highlighter band, no pointer spot. */
 const OFF_TYPED = new Set<BookTool>(['highlight', 'point']);
 
+export const isOffTyped = (tool: BookTool): boolean => OFF_TYPED.has(tool);
+
 export const typedTools = (tools: readonly BookTool[]): BookTool[] =>
-  tools.filter((tool) => !OFF_TYPED.has(tool));
+  tools.filter((tool) => !isOffTyped(tool));
 
 interface WordTap {
   store: BookStore;
@@ -45,7 +47,7 @@ const MARKS = new Set<BookTool>(['mistake', 'tajweed', 'note']);
 const openLetters: Tap = ({ pen, at }) => pen.setState({ letterFor: at });
 
 /** A tool a typed book does not offer (left from a PDF page) marks a mistake instead. */
-export const typedToolOf = (tool: BookTool): BookTool => (OFF_TYPED.has(tool) ? 'mistake' : tool);
+export const typedToolOf = (tool: BookTool): BookTool => (isOffTyped(tool) ? 'mistake' : tool);
 
 export function tapWord(store: BookStore, pen: StoreApi<BookPenState>, at: WordLocator): void {
   const { letters } = pen.getState();

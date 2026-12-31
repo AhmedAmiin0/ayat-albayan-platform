@@ -23,9 +23,7 @@ type Tap = (mushaf: MushafStore, word: WordKey) => void;
 const markWith =
   (kind: MarkKind): Tap =>
   (mushaf, word) =>
-    markOf(mushaf.state.getState(), word) === kind
-      ? mushaf.unmark(word)
-      : mushaf.mark(word, kind);
+    markOf(mushaf.state.getState(), word) === kind ? mushaf.unmark(word) : mushaf.mark(word, kind);
 
 const shadeAyah = (mushaf: MushafStore, ayah: AyahKey): void =>
   mushaf.shade(ayah, mushaf.state.getState().shades[ayah] !== true);
@@ -44,6 +42,22 @@ const TAPS: Readonly<Record<MushafTool, Tap>> = {
   point: pointAt,
 };
 
+const clearWord: Tap = (mushaf, word) => {
+  const ayah = ayahOfWord(word);
+  mushaf.unmark(word);
+  if (mushaf.state.getState().shades[ayah] === true) mushaf.shade(ayah, false);
+};
+
+/** A slide sets what a tap would switch: a word it crosses again stays as it is. */
+const SLIDES: Readonly<Record<MushafTool, Tap>> = {
+  mistake: (mushaf, word) => mushaf.mark(word, 'mistake'),
+  tajweed: (mushaf, word) => mushaf.mark(word, 'tajweed'),
+  note: (mushaf, word) => mushaf.mark(word, 'note'),
+  shade: (mushaf, word) => mushaf.shade(ayahOfWord(word), true),
+  erase: clearWord,
+  point: (mushaf, word) => mushaf.point(word),
+};
+
 /**
  * One viewer's pen over the page store. The store still checks every action against the
  * viewer's role, so a tool a viewer may not use changes nothing.
@@ -55,6 +69,7 @@ export function createMushafPen(mushaf: MushafStore): MushafPen {
     state,
     pick: (next) => state.setState({ tool: next }),
     tapWord: (word) => TAPS[state.getState().tool](mushaf, word),
+    slideWord: (word) => SLIDES[state.getState().tool](mushaf, word),
     tapAyah: (ayah) => shadeAyah(mushaf, ayah),
   };
 }
