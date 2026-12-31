@@ -1,0 +1,35 @@
+import type { PointerEvent } from 'react';
+import type { SlidePoint, WordSlideInput } from './word-slide.types';
+
+/** Narrower than the shortest word, so a fast move skips none between two events. */
+const STEP_PX = 6;
+/** A jump across the whole screen is still a bounded number of hit tests. */
+const STEPS_MAX = 60;
+
+export const pointOf = (e: PointerEvent): SlidePoint => ({ x: e.clientX, y: e.clientY });
+
+/** The points from `from` (left out) to `to` (included). */
+export function pathTo(from: SlidePoint, to: SlidePoint): SlidePoint[] {
+  const far = Math.hypot(to.x - from.x, to.y - from.y);
+  const steps = Math.min(STEPS_MAX, Math.max(1, Math.ceil(far / STEP_PX)));
+  return Array.from({ length: steps }, (_, i) => {
+    const part = (i + 1) / steps;
+    return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
+  });
+}
+
+/** The word under a point of this page; a gap, a margin or something over the page is none. */
+export function wordUnder(
+  page: HTMLElement,
+  at: SlidePoint,
+  attribute: WordSlideInput['attribute'],
+): string | null {
+  const word = document.elementFromPoint(at.x, at.y)?.closest(`[${attribute}]`);
+  return word && page.contains(word) ? word.getAttribute(attribute) : null;
+}
+
+export const isPrimaryPress = (e: PointerEvent): boolean => e.isPrimary && e.button === 0;
+
+const PRIMARY_BUTTON = 1;
+/** The mouse let go outside the page: its up never came here. */
+export const isReleased = (e: PointerEvent): boolean => e.buttons % 2 !== PRIMARY_BUTTON;

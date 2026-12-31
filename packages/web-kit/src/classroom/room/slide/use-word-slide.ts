@@ -1,0 +1,72 @@
+import { useRef, type PointerEvent } from 'react';
+import type { Press, WordSlideInput, WordSlideProps } from './word-slide.types';
+import { isPrimaryPress, isReleased, pathTo, pointOf, wordUnder } from './word-slide.helpers';
+
+/** The page still scrolls up and down and pinches; a sideways finger is the slide's. */
+const LOOK = 'touch-pan-y touch-pinch-zoom select-none';
+/** The browser's own click follows the up at once; a later click is a new press. */
+const CLICK_AFTER_MS = 400;
+
+/** The press reaches a word: the second one starts the slide, and then the first is set too. */
+function reach(now: Press, word: string | null, slide: WordSlideInput['slide']): void {
+  if (word === null || word === now.word) return;
+  if (now.word !== null) {
+    if (!now.sliding) slide(now.word);
+    now.sliding = true;
+    slide(word);
+  }
+  now.word = word;
+}
+
+/**
+ * Marking by sliding, on a page's wrapper (docs/82 §5): the primary pointer names each word it
+ * crosses. It starts at the second word, so a press that stays on one word is still that word's
+ * own tap; the words stay buttons, so keyboard and screen reader use does not change.
+ */
+export function useWordSlide(input: WordSlideInput): WordSlideProps {
+  const press = useRef<Press | null>(null);
+  const quietUntil = useRef(0);
+  const finish = () => {
+    if (press.current?.sliding) input.end?.();
+    press.current = null;
+  };
+  const move = (e: PointerEvent<HTMLElement>) => {
+    const now = press.current;
+    if (now?.pointer !== e.pointerId) return;
+    if (isReleased(e) || now.page !== input.page) {
+      finish();
+      return;
+    }
+    const to = pointOf(e);
+    pathTo(now.at, to).forEach((at) =>
+      reach(now, wordUnder(e.currentTarget, at, input.attribute), input.slide),
+    );
+    now.at = to;
+  };
+  if (!input.on) return {};
+  return {
+    className: LOOK,
+    onPointerDown: (e) => {
+      if (!isPrimaryPress(e)) return;
+      const at = pointOf(e);
+      const word = wordUnder(e.currentTarget, at, input.attribute);
+      quietUntil.current = 0;
+      press.current = { pointer: e.pointerId, page: input.page, at, word, sliding: false };
+    },
+    onPointerMove: move,
+    onPointerUp: (e) => {
+      if (press.current?.pointer !== e.pointerId) return;
+      if (press.current.sliding) quietUntil.current = e.timeStamp + CLICK_AFTER_MS;
+      finish();
+    },
+    onPointerCancel: (e) => {
+      if (press.current?.pointer === e.pointerId) finish();
+    },
+    onClickCapture: (e) => {
+      if (e.timeStamp > quietUntil.current) return;
+      quietUntil.current = 0;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+  };
+}
