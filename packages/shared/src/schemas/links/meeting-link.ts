@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { portalMeetingRefSchema } from '../../people/students/family';
+import { portalMeetingRefSchema } from '../../people/students';
 import type { MeetingLink, MeetingInviteLink } from './meeting-link.types';
 
 /** A meeting invitation's personal token: 32 random bytes as base64url. */
