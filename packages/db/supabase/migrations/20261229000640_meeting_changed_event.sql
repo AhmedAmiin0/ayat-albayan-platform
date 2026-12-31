@@ -9,7 +9,8 @@
 -- A trigger and one index; RLS and grants unchanged (the function is security definer, callable by
 -- no client). Idempotent, expand-only.
 --
--- MANUAL ROLLBACK (after the code rollback):
+-- MANUAL ROLLBACK (the trigger first: before the code goes back, or together with it. The old code
+-- does not know meeting.changed, sets such an event aside for good and alarms the admins):
 --   drop trigger if exists meetings_changed on public.meetings;
 --   drop function if exists public.enqueue_meeting_changed();
 --   drop index if exists public.meeting_invitees_by_student_idx;
