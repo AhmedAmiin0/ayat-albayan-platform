@@ -36,7 +36,8 @@ export type PhaseEvent =
   | { type: 'leave' }
   | { type: 'retry' };
 
-const bothGranted = (a: CamMicAnswer) => a.mic === 'granted' && a.cam === 'granted';
+/** Then nothing is asked: a lesson opens on the preview, or straight in. */
+export const bothGranted = (a: CamMicAnswer) => a.mic === 'granted' && a.cam === 'granted';
 
 /**
  * A device allowed since the permission step opened. «Continue without them» then waits in the

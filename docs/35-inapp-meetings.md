@@ -76,7 +76,8 @@ names no package, so it serves the fork as well.
     pressed in the room, so a mute there never makes a later lesson start silent. A meeting takes nothing
     from it into the lessons. So the line «نحفظ اختيارك هذا» shows only before a family's lesson, not before
     a meeting and not to the staff, whose preview shows every time. It does not show from the push either:
-    the microphone is on there whatever is kept, and «انضم» leaves a microphone kept off as it was. Turned
+    the microphone is on there whatever is kept, and «انضم» leaves a microphone kept off as it was.
+    Nor while the phone refuses a device: the next lesson then asks again before it goes in. Turned
     off by hand, the camera stays off for the family, and from the push. Joined before the kept choice is
     read, only what was pressed changes it.
   - an older app version kept the choice of a meeting too, so a microphone it kept off counts as «not chosen»:

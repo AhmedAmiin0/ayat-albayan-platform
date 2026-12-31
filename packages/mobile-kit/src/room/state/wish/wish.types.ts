@@ -27,10 +27,7 @@ export interface Wish {
   known: MediaWish;
   /** The kept choice is read. */
   ready: boolean;
-  /**
-   * Joining here keeps what the preview shows, and the next time uses it: a lesson in the family's
-   * room. Not from the push, which shows the microphone on whatever was kept.
-   */
+  /** Joining here keeps what the preview shows, and the next lesson goes straight in with it. */
   remembers: boolean;
   /** This entry goes in without the preview. */
   straight: boolean;
