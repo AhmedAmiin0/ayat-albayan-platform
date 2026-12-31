@@ -19,11 +19,21 @@ const NO_ACCESS = {
   target: { kind: 'lesson', id: '' },
 } as const;
 
-const emptyWord = (list: { search: boolean }): string =>
-  list.search ? t.bookRoom.sheet.noMatch : t.bookRoom.sheet.empty;
+const emptyWord = (list: ReturnType<typeof sheetBooks>, own: readonly unknown[]): string | null => {
+  if (list.books.length + own.length > 0) return null;
+  return list.search ? t.bookRoom.sheet.noMatch : t.bookRoom.sheet.empty;
+};
 
-const errorWord = (refused: boolean): string =>
-  refused ? t.bookRoom.sheet.teacherOnly : t.bookRoom.sheet.failed;
+const errorWord = (error: unknown): string =>
+  listRefused(error) ? t.bookRoom.sheet.teacherOnly : t.bookRoom.sheet.failed;
+
+/** The one line about the list itself: loading, why it is not here, or that it is empty. */
+const noteOf = (read: ReturnType<typeof useRoomBookList>, empty: string | null) =>
+  ({
+    pending: t.bookRoom.sheet.loading,
+    error: errorWord(read.error),
+    success: empty,
+  })[read.status];
 
 /** The upload's ports where this room would show the file (a meeting says so in its list). */
 const uploadsOf = ({ access, uploads }: BooksSheetProps['books'], list: RoomBookList | undefined) =>
@@ -36,22 +46,14 @@ function useSheetList({ books }: BooksSheetProps, query: string) {
   const read = useRoomBookList({ call: access.call, target: access.target, on });
   const list = sheetBooks(read.data?.books ?? [], query);
   const own = ownPendingOf(read.data);
-  const nothing = list.books.length + own.length === 0;
-  const refused = listRefused(read.error);
-  const notes = {
-    pending: t.bookRoom.sheet.loading,
-    error: errorWord(refused),
-    success: nothing ? emptyWord(list) : null,
-  };
   return {
     read,
     list,
     own,
     uploads: uploadsOf(books, read.data),
     toLibrary: saysToLibrary(read.data),
-    /** The one line about the list itself: loading, why it is not here, or that it is empty. */
-    note: notes[read.status],
-    mayRetry: read.isError && !refused,
+    note: noteOf(read, emptyWord(list, own)),
+    mayRetry: read.isError && !listRefused(read.error),
   };
 }
 

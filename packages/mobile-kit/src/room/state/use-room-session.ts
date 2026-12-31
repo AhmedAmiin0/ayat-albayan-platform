@@ -63,6 +63,13 @@ const checkedWith =
     return answer;
   };
 
+const phaseActions = (dispatch: ActionDispatch<[PhaseEvent]>) => ({
+  /** One's own end for everyone (only a reopener may end): final unless reopened in time. */
+  endedForAll: (reopenUntil: string | null) =>
+    dispatch({ type: 'ended', reopenUntil, mayReopen: true }),
+  retry: () => dispatch({ type: 'retry' }),
+});
+
 /** The room screen's whole state: its phase, LiveKit's snapshot, the preview and the controls. */
 export function useRoomSession(input: RoomSessionInput) {
   const { platform, target, fetchJoin, direct = false, rememberChoice = false } = input;
@@ -112,9 +119,6 @@ export function useRoomSession(input: RoomSessionInput) {
     ...answers,
     join,
     leave: room.leave,
-    /** One's own end for everyone (only a reopener may end): final unless reopened in time. */
-    endedForAll: (reopenUntil: string | null) =>
-      dispatch({ type: 'ended', reopenUntil, mayReopen: true }),
-    retry: () => dispatch({ type: 'retry' }),
+    ...phaseActions(dispatch),
   };
 }
