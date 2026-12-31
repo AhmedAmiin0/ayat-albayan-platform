@@ -3,8 +3,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one, rows, type PgErrorMap } from '@/common/db/errors';
 import { conflict, notFound } from '@/common/http/errors';
-import { toRoomBooks } from './books.mapper';
-import type { BookRow, NewBook, OwnPendingRow, RoomKinds } from './books.types';
+import { toLibraryBooks, toRoomBooks } from './books.mapper';
+import type { BookRow, LibraryBook, NewBook, OwnPendingRow, RoomKinds } from './books.types';
 
 const COLUMNS =
   'id, title, kind, status, failure_reason, page_count, version, audience, owner_teacher_id, enabled, created_at, updated_at, source_path, files_path, lesson_book_teachers(teacher_id)';
@@ -28,6 +28,18 @@ export class BooksRepo {
   async list(): Promise<BookRow[]> {
     const q = this.db.from('lesson_books').select(COLUMNS);
     return rows(await q.order('created_at', { ascending: false }).range(0, LIST_MAX - 1));
+  }
+
+  /** The academy's ready, switched-on books of these kinds, newest first; no teacher's own one. */
+  async library(kinds: RoomKinds): Promise<LibraryBook[]> {
+    const columns = 'id, title, kind, version, page_count, created_at, audience';
+    const q = this.db.from('lesson_books').select(columns).eq('status', 'ready');
+    const shared = q
+      .eq('enabled', true)
+      .neq('audience', 'owner')
+      .in('kind', [...kinds]);
+    const newest = shared.order('created_at', { ascending: false });
+    return toLibraryBooks(rows(await newest.range(0, LIST_MAX - 1)));
   }
 
   async byId(id: string): Promise<BookRow | null> {

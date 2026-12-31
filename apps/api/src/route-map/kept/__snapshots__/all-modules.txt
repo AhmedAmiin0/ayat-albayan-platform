@@ -107,6 +107,7 @@ LivekitWebhookModule
 ManualEchoModule
 MaxDurationModule
 MeModule
+MeetingBooksModule
 MeetingsModule
 MessageHideModule
 MessagingJobsModule
