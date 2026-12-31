@@ -1,4 +1,4 @@
-import type { PortalRunningMeeting, RunningMeeting } from '@ab/shared';
+import type { RunningMeeting } from '@ab/shared';
 import type { MeetingBarInput, MeetingBarLines } from './meeting-bar.types';
 
 const inWindow = (m: RunningMeeting, now: number): boolean =>
@@ -26,21 +26,3 @@ export function meetingBar(p: MeetingBarInput): MeetingBarLines | null {
       : { action: p.words.join, actionLabel: p.words.joinLabel }),
   };
 }
-
-const SAMPLE: PortalRunningMeeting = {
-  running: {
-    id: 'c1111111-1111-4111-8111-111111111111',
-    title: 'اجتماع متابعة',
-    starts_at: '2026-12-18T14:00:00.000Z',
-    planned_end_at: '2026-12-18T15:00:00.000Z',
-    opens_at: '2026-12-18T13:45:00.000Z',
-    closes_at: '2026-12-18T17:00:00.000Z',
-  },
-  server_now: '2026-12-18T14:05:00.000Z',
-};
-
-/** The bar's two readings, for the showcases. */
-export const RUNNING_MEETING_SAMPLES: Readonly<Record<'open' | 'early', PortalRunningMeeting>> = {
-  open: SAMPLE,
-  early: { ...SAMPLE, server_now: '2026-12-18T13:50:00.000Z' },
-};
