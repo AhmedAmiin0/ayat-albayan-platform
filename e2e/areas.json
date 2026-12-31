@@ -273,6 +273,8 @@
         "teaching/books-journey.spec.ts",
         "teaching/books-journey-report.spec.ts",
         "teaching/classroom-live.books.spec.ts",
+        "teaching/classroom-live.meeting-book.spec.ts",
+        "teaching/classroom-live.slide.spec.ts",
         "teaching/classroom-live.typed-books.spec.ts",
         "teaching/books-typed-library.spec.ts",
         "teaching/books-typed-rls.sql.spec.ts",
