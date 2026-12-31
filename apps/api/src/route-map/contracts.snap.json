@@ -38208,6 +38208,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -38356,6 +38359,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
@@ -63329,6 +63333,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -63480,6 +63487,7 @@
        "login_code_max_attempts",
        "family_chat_enabled",
        "family_meetings_in_app",
+       "family_meeting_links_in_app",
        "family_payment_instructions",
        "presence_enabled",
        "teacher_chats_enabled",
@@ -63594,6 +63602,7 @@
        "login_code_max_attempts",
        "family_chat_enabled",
        "family_meetings_in_app",
+       "family_meeting_links_in_app",
        "family_payment_instructions",
        "presence_enabled",
        "teacher_chats_enabled",
@@ -63699,6 +63708,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
@@ -126495,6 +126505,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -126643,6 +126656,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
@@ -127075,6 +127089,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -127223,6 +127240,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
@@ -127656,6 +127674,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -127804,6 +127825,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",

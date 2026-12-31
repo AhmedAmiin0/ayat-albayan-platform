@@ -9805,6 +9805,8 @@
       "chatHint": "When on, guardians and adult students message the teacher from the app and the family pages. When off, the chat is hidden and no message is accepted. Turn it on together with the teachers' «Student messages» page; with only one of the two on, teachers cannot open family messages.",
       "meetings": "Lessons inside the family app",
       "meetingsHint": "When on, lessons held in the academy's room open inside the family app with audio and video. When off, they open in the browser as before. Needs family app version 0.3.0 or later; older versions always open the browser. Nothing changes on the website.",
+      "meetingLinks": "Meeting links open the family app",
+      "meetingLinksHint": "When on, the WhatsApp link inviting a student to a meeting opens the family app on Android phones. Without the app, signed out, or on an iPhone it opens the meeting's web page as before. Turn it on after phones have the update: older versions of the app show this link as invalid. Links already sent do not change.",
       "paymentInstructions": "Payment instructions for families",
       "paymentInstructionsHint": "Shown under the amount due on the package page (e.g. bank transfer details). Leave empty to hide."
     },
