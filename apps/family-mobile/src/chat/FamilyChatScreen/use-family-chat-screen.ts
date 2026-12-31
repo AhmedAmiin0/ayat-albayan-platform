@@ -6,7 +6,8 @@ import { useDeviceChannelMedia } from '@ab/mobile-kit/channel/media';
 import { studentOf, useFamilyClock, usePortalMe } from '@/portal';
 import { useRoomsInApp } from '@/room';
 import { usePicture } from '@/ui';
-import { enterLesson, openMeeting, openResource } from './family-chat-screen.helpers';
+import { openMeeting, openResource } from './family-chat-screen.helpers';
+import { useChatJoin } from './use-chat-join';
 
 /**
  * The child's chat (docs/72 Part 7 items 3, 4, 6, 8): the kit's lesson bar on the student's clock,
@@ -20,6 +21,7 @@ export function useFamilyChatScreen() {
   const inApp = useRoomsInApp();
   const client = useQueryClient();
   const { picture, show, close } = usePicture();
+  const lesson = useChatJoin(id);
   const resource = useMutation({
     mutationFn: (ref: ResourceRef) => openResource(client, { ...ref, studentId: id }, show),
   });
@@ -32,8 +34,9 @@ export function useFamilyChatScreen() {
     media: { ...media, photosInApp: true },
     tz,
     cards: { onOpen, onOpenResource: onOpen },
-    join: (lessonId: string) => enterLesson(id, lessonId),
-    error: resource.error ? t.portal.fileFailed : null,
+    join: lesson.join,
+    busy: lesson.busy,
+    error: resource.error ? t.portal.fileFailed : lesson.error,
     picture,
     close,
   };

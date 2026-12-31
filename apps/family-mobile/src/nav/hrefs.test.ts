@@ -6,9 +6,10 @@ const mockMark = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
 let mockInApp = false;
 jest.mock('@/portal', () => ({ markReportSeen: (id: string) => mockMark(id) }));
-jest.mock('@/room', () => ({
-  roomHref: jest.requireActual('@/room/room-way').roomHref,
-  roomsInAppNow: async () => mockInApp,
+jest.mock('@/room', () => ({}));
+jest.mock('./live-href', () => ({
+  liveHref: async (t: { studentId: string; lessonId: string }) =>
+    mockInApp ? `/room/${t.lessonId}` : `/child/${t.studentId}`,
 }));
 let mockRunning = false;
 jest.mock('@ab/mobile-kit/room', () => ({ backToRunningRoom: () => mockRunning }));
@@ -42,10 +43,10 @@ test('a bell row opens its report (marked seen), child, package, chat, live less
   expect(router.navigate).toHaveBeenCalledWith('/schedule');
 });
 
-test('«بدأت الحلقة» goes straight into the room (direct) while lessons open in the app', async () => {
+test('«بدأت الحلقة» goes where the lesson is held', async () => {
   mockInApp = true;
   openAlert({ screen: 'live', studentId: 's1', lessonId: 'l1' });
-  await waitFor(() => expect(router.push).toHaveBeenLastCalledWith('/room/l1?student=s1&direct=1'));
+  await waitFor(() => expect(router.push).toHaveBeenLastCalledWith('/room/l1'));
   mockInApp = false;
   openAlert({ screen: 'live', studentId: 's1', lessonId: 'l1' });
   await waitFor(() => expect(router.push).toHaveBeenLastCalledWith('/child/s1'));
@@ -59,4 +60,12 @@ test('in a lesson already, «بدأت الحلقة» or the chat banner returns 
   expect(router.push).not.toHaveBeenCalled();
   mockRunning = false;
   mockInApp = false;
+});
+
+test('a room that opened while the way in was read wins over the late answer', async () => {
+  openAlert({ screen: 'live', studentId: 's1', lessonId: 'l1' });
+  mockRunning = true;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(router.push).not.toHaveBeenCalled();
+  mockRunning = false;
 });

@@ -4,7 +4,6 @@ import type { QueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
 import { backToRunningRoom } from '@ab/mobile-kit/room';
-import { openAlert } from '@/nav';
 import { portalResources } from '@/portal';
 import { meetingHref } from '@/room';
 import { openFile } from '@/ui';
@@ -35,10 +34,6 @@ const MEETING_WAY: Readonly<Record<Way, (open: MeetingOpen) => void>> = {
  */
 export const openMeeting = (open: MeetingOpen): void =>
   MEETING_WAY[open.inApp ? 'room' : 'browser'](open);
-
-/** Into the lesson the way a lesson-started push goes (the in-app room, else the child's page). */
-export const enterLesson = (studentId: string, lessonId: string): void =>
-  openAlert({ screen: 'live', studentId, lessonId });
 
 /**
  * A resource card's signed link, read from its lesson's list: a picture opens in the app's viewer,

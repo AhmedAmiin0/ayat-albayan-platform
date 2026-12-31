@@ -2,13 +2,13 @@ import type { AlertTarget } from '@ab/client-core';
 import { router } from 'expo-router';
 import { backToRunningRoom } from '@ab/mobile-kit/room';
 import { markReportSeen } from '@/portal';
-import { roomHref, roomsInAppNow } from '@/room';
+import { childHref } from './child-href';
+import { liveHref } from './live-href';
 
 // The family app's pushed screens (outside the tabs group: no tab bar under them, rn-screens#4132).
 
 const enc = encodeURIComponent;
 
-export const childHref = (id: string) => `/child/${enc(id)}` as const;
 const packageHref = (studentId: string) => `/package/${enc(studentId)}` as const;
 /** A child's chat with the teacher (family_chat_enabled, docs/50 §6). */
 export const chatHref = (studentId: string) => `/chat/${enc(studentId)}` as const;
@@ -39,14 +39,14 @@ export function openReport(link: ReportLink): void {
 }
 
 /**
- * A lesson-started push or the chat banner goes straight into the room while lessons open in-app,
- * else the child page. In a lesson already, it returns to that room: never a second one.
+ * A lesson-started push or bell row goes where the lesson is held (liveHref). In a lesson already,
+ * or entered while that was read, it returns to that room: never a second one.
  */
 function openLive(t: Extract<AlertTarget, { screen: 'live' }>): void {
   if (backToRunningRoom()) return;
-  void roomsInAppNow().then((inApp) =>
-    router.push(inApp ? roomHref({ ...t, direct: true }) : childHref(t.studentId)),
-  );
+  void liveHref(t).then((href) => {
+    if (!backToRunningRoom()) router.push(href);
+  });
 }
 
 type Openers = { [K in AlertTarget['screen']]: (t: Extract<AlertTarget, { screen: K }>) => void };

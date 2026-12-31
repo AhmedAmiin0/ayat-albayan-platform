@@ -8,7 +8,7 @@ import { useFamilyChatScreen } from './use-family-chat-screen';
  * app's viewer).
  */
 export function FamilyChatScreen() {
-  const { refs, media, tz, cards, join, error, picture, close } = useFamilyChatScreen();
+  const { refs, media, tz, cards, join, busy, error, picture, close } = useFamilyChatScreen();
   return (
     <ChannelScreen
       refs={refs}
@@ -17,7 +17,7 @@ export function FamilyChatScreen() {
       cards={cards}
       banner={
         <>
-          <ChannelLessonBar refs={refs} tz={tz} onJoin={join} error={error} />
+          <ChannelLessonBar refs={refs} tz={tz} onJoin={join} busy={busy} error={error} />
           <ChatRing studentId={refs.studentId} />
           {picture ? <PhotoViewer uri={picture.uri} label={picture.label} onClose={close} /> : null}
         </>
