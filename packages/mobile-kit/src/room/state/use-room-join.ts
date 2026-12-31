@@ -8,6 +8,7 @@ import { closedBy, type PhaseEvent } from '../model/room-phase';
 import type { MediaWish, RoomClient, RoomCredentials, RoomPlatform } from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { roomFailure } from './room-failure';
+import type { RefusedRoom } from './room-failure.types';
 
 interface JoinInput {
   client: RoomClient;
@@ -17,6 +18,7 @@ interface JoinInput {
   /** The phone's newest answer, read before and after connecting. */
   allowed: CamMic['now'];
   fetchJoin: (target: RoomTarget) => Promise<RoomCredentials>;
+  tz?: string | undefined;
   onJoinedAs?: ((role: JoinRole | null) => void) | undefined;
   /** Before connecting: the controls start over (the front camera). */
   onJoining: () => void;
@@ -34,10 +36,10 @@ type JoinedAs = Pick<RoomCredentials, 'role' | 'chat' | 'meet' | 'token' | 'endO
 const endedForAll = (e: unknown): boolean => apiErrorCode(e) === 'lesson_ended';
 
 /** The ended screen learns from the refusal until when, and whether this joiner, may reopen. */
-const refusalEvent = (e: unknown, kind: RoomTarget['kind']): PhaseEvent =>
+const refusalEvent = (e: unknown, room: RefusedRoom): PhaseEvent =>
   endedForAll(e)
     ? { type: 'ended', ...endedInfoOf(e) }
-    : { type: 'failed', message: roomFailure(e, kind) };
+    : { type: 'failed', message: roomFailure(e, room) };
 
 /**
  * Joining and leaving: the handed-over token (else the join endpoint), the audio session, the
@@ -80,7 +82,7 @@ export function useRoomJoin(input: JoinInput) {
     } catch (e) {
       client.disconnect();
       void platform.audio.stop();
-      dispatch(refusalEvent(e, target.kind));
+      dispatch(refusalEvent(e, { kind: target.kind, tz: input.tz }));
     }
   };
   const leave = () => {

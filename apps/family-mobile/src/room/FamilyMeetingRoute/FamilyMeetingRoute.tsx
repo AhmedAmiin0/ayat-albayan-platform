@@ -15,6 +15,7 @@ export function FamilyMeetingRoute() {
       platform={room.platform}
       target={room.target}
       fetchJoin={room.fetchJoin}
+      tz={room.tz}
       onExit={back}
       backSource={backSource}
     />

@@ -8,15 +8,17 @@ import { RoomScreen } from '../RoomScreen';
 const MEETING = { kind: 'meeting', id: '0a5c2b1e-6c3e-4d61-9a43-1b2f9b8e7d11' } as const;
 const R = t.meetings.internal.refusal;
 const E = t.classroom.error;
+type Target = (typeof MEETING | typeof LESSON) & { tz?: string };
 const EARLY = { code: 'join_not_open_yet', opens_at: '2026-10-05T11:30:00.000Z' };
 
-const refuse = async (target: typeof MEETING | typeof LESSON, status: number, body: object) => {
+const refuse = async (target: Target, status: number, body: object) => {
   const fetchJoin = jest.fn(async () => CREDS).mockRejectedValueOnce(new ApiError(status, body));
   await render(
     withInsets(
       <RoomScreen
         platform={fakePlatform()}
-        target={target}
+        target={{ kind: target.kind, id: target.id }}
+        tz={target.tz}
         onExit={jest.fn()}
         fetchJoin={fetchJoin}
       />,
@@ -49,4 +51,10 @@ test.each([
 test('a lesson keeps its own words', async () => {
   await refuse(LESSON, 403, EARLY);
   expect(await screen.findByText(E.join_not_open_yet)).toBeTruthy();
+});
+
+test('an app whose chat is on another clock names the same hour as its card', async () => {
+  setViewerPersonTz('Asia/Riyadh');
+  await refuse({ ...MEETING, tz: 'Asia/Tokyo' }, 403, EARLY);
+  expect(await screen.findByText(/20:30/)).toBeTruthy();
 });
