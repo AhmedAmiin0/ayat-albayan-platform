@@ -38,6 +38,13 @@ export function wayOf(from: SlidePoint, to: SlidePoint): FingerWay {
 
 export const isTouch = (e: PointerEvent): boolean => e.pointerType === 'touch';
 
+/**
+ * Runs once at the next press anywhere on the screen: a pinch's second finger may land beside the
+ * page. The press being handled now has already passed the document, so it is not the next one.
+ */
+export const onNextPress = (run: () => void): void =>
+  document.addEventListener('pointerdown', run, { capture: true, once: true });
+
 export const isPrimaryPress = (e: PointerEvent): boolean => e.isPrimary && e.button === 0;
 
 const PRIMARY_BUTTON = 1;

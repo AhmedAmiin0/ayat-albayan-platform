@@ -4,6 +4,7 @@ import {
   isPrimaryPress,
   isReleased,
   isTouch,
+  onNextPress,
   pathTo,
   pointOf,
   wayOf,
@@ -63,7 +64,7 @@ function keepPointer(now: Press, e: PointerEvent<HTMLElement>): void {
  * Marking by sliding, on a page's wrapper (docs/82 §5): the primary pointer names each word it
  * crosses. It starts at the second word, so a press that stays on one word is still that word's
  * own tap; the words stay buttons, so keyboard and screen reader use does not change. A finger must
- * first go sideways: scrolling marks nothing.
+ * first go sideways, and a second one ends the press: scrolling and pinching mark nothing.
  */
 export function useWordSlide(input: WordSlideInput): WordSlideProps {
   const press = useRef<Press | null>(null);
@@ -73,8 +74,13 @@ export function useWordSlide(input: WordSlideInput): WordSlideProps {
     press.current = null;
   };
   const start = (e: PointerEvent<HTMLElement>) => {
+    const now = pressOf(e, input);
     quietUntil.current = 0;
-    press.current = pressOf(e, input);
+    press.current = now;
+    if (!isTouch(e)) return;
+    onNextPress(() => {
+      if (press.current === now) finish();
+    });
   };
   const move = (e: PointerEvent<HTMLElement>) => {
     const now = press.current;

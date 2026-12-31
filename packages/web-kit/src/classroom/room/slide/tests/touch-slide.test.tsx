@@ -1,7 +1,9 @@
+import { fireEvent } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { aLine, heightOf, middleOf } from './slide-line.fixture';
 
 const at = (key: string) => ({ clientY: heightOf(key) });
+const SECOND = { pointerId: 2, isPrimary: false };
 
 describe('a finger that may still scroll the page (docs/82 §5)', () => {
   it('moving down the page marks nothing, on whichever words it passes', () => {
@@ -45,5 +47,38 @@ describe('a finger that may still scroll the page (docs/82 §5)', () => {
     l.down('a', pointer);
     l.moveTo(middleOf('a'), { ...pointer, ...at('e') });
     expect(l.crossed()).toEqual(['a', 'e']);
+  });
+});
+
+describe('two fingers are a pinch, never a slide (docs/82 §5)', () => {
+  it('the second finger ends the press of the first one', () => {
+    const l = aLine();
+    l.down('a');
+    l.down('d', SECOND);
+    l.moveTo(middleOf('c'));
+    l.moveTo(middleOf('b'), SECOND);
+    expect(l.crossed()).toEqual([]);
+  });
+
+  it('also when the second finger lands beside the page', () => {
+    const l = aLine();
+    l.down('a');
+    fireEvent.pointerDown(document.body, { ...SECOND, pointerType: 'touch' });
+    l.moveTo(middleOf('c'));
+    expect(l.crossed()).toEqual([]);
+  });
+
+  it('ends a slide under way once; the next single finger slides again', () => {
+    const l = aLine();
+    l.down('a');
+    l.moveTo(middleOf('b'));
+    l.down('d', SECOND);
+    l.moveTo(middleOf('c'));
+    expect(l.crossed()).toEqual(['a', 'b']);
+    expect(l.end).toHaveBeenCalledTimes(1);
+    l.up();
+    l.down('c');
+    l.moveTo(middleOf('d'));
+    expect(l.crossed()).toEqual(['a', 'b', 'c', 'd']);
   });
 });

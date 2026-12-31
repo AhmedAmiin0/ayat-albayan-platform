@@ -33,11 +33,11 @@ and no existing answer gains a field. New data comes from new routes, whose answ
 `lesson-books`: the list `GET /meetings/:id/books`, and a book's pages and text by the room token in the
 body, as for a lesson.
 
-| Who leads                                            | The list                                                                                               |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| A teacher                                            | the books open to all teachers and those given to them; their own PDFs too if they created the meeting |
-| An admin                                             | ready and switched-on library books, never another teacher's own; their own PDFs as a teacher has      |
-| An assistant or sales login that created the meeting | the books open to all teachers                                                                         |
+| Who leads | The list |
+|---|---|
+| A teacher | the books open to all teachers and those given to them; their own PDFs too if they created the meeting |
+| An admin | ready and switched-on library books, never another teacher's own; their own PDFs as a teacher has |
+| An assistant or sales login that created the meeting | the books open to all teachers |
 
 - The list asks for the permission and the role check of the meeting's join: whoever can lead can read it,
   nobody else. Its answer carries `can_upload`.
@@ -111,7 +111,8 @@ on). On the phone it must fit at 360 wide beside the microphone card and «ال�
 - The browser sends a finger's first moves before it takes them for scrolling. So a finger marks nothing
   until it is about 10 px from where it went down, and mostly sideways: then the words on the way there
   are set too, the first one included, and the slide may go on in any direction. A finger that first goes
-  mostly up or down marks nothing until it is lifted. A mouse and a pen do not wait.
+  mostly up or down marks nothing until it is lifted. A second finger ends the press, wherever it lands, so a pinch
+  never marks. A mouse and a pen do not wait.
 - Words stay buttons, so keyboard and screen reader use does not change.
 
 ## 6. Two small repairs in the phone's room
