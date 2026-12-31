@@ -21,20 +21,28 @@ const URL_OF: Record<PortalWayIn, UrlOf> = {
   none: async () => Promise.reject(new NoWayIn()),
 };
 
-type Enter = (lesson: PortalLesson, studentId: string) => Promise<void>;
+interface JoinFrom {
+  studentId: string;
+  /** Is the screen that joins still in front? None: the join opens wherever the person is. */
+  here?: (() => boolean) | undefined;
+}
+
+type Enter = (lesson: PortalLesson, from: JoinFrom) => Promise<void>;
 
 const ENTER: Record<JoinWay, Enter> = {
-  room: (lesson, studentId) => enterRoom({ studentId, lessonId: lesson.id }),
-  link: async (lesson, studentId) => {
-    await Linking.openURL(await URL_OF[lesson.way_in](lesson, studentId));
+  room: (lesson, { studentId, here }) => enterRoom({ studentId, lessonId: lesson.id }, here),
+  link: async (lesson, { studentId, here = () => true }) => {
+    const url = await URL_OF[lesson.way_in](lesson, studentId);
+    if (here()) await Linking.openURL(url);
   },
 };
 
 /** Opens the lesson: the in-app room, or the browser (or the Meet app); `error` when it failed. */
-export function useJoin(studentId: string) {
+export function useJoin(studentId: string, here?: () => boolean) {
   const inApp = useRoomsInApp();
   return useMutation({
     onMutate: () => Vibration.vibrate(HAPTIC_MS),
-    mutationFn: (lesson: PortalLesson) => ENTER[joinWay(lesson.way_in, inApp)](lesson, studentId),
+    mutationFn: (lesson: PortalLesson) =>
+      ENTER[joinWay(lesson.way_in, inApp)](lesson, { studentId, here }),
   });
 }

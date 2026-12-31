@@ -1,8 +1,8 @@
 import { PUBLIC_CONFIG_QUERY_KEY } from '@ab/settings';
 import { renderHook } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
-import { familyCallLink } from './call-link';
-import { usePushTaps } from './use-push-taps';
+import { familyCallLink } from '@/push/call-link';
+import { usePushTaps } from '@/push/use-push-taps/use-push-taps';
 
 const mockOpen = jest.fn();
 const mockAnswer = jest.fn();
@@ -13,7 +13,7 @@ jest.mock('@tanstack/react-query', () => ({
   ...jest.requireActual('@tanstack/react-query'),
   useQueryClient: () => mockClient,
 }));
-jest.mock('./attend-answer', () => ({
+jest.mock('@/push/attend-answer', () => ({
   answerAttend: (...args: unknown[]) => mockAnswer(...args),
 }));
 jest.mock('@ab/mobile-kit', () => ({
