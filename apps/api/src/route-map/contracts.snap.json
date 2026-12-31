@@ -4789,6 +4789,7 @@
          "lesson_live",
          "lesson_request_declined",
          "family_app_update",
+         "meeting_live",
          "lesson_attend_ask",
          "lesson_attend_ring",
          "lesson_call",
@@ -5011,6 +5012,7 @@
            "lesson_live",
            "lesson_request_declined",
            "family_app_update",
+           "meeting_live",
            "lesson_attend_ask",
            "lesson_attend_ring",
            "lesson_call",
@@ -19211,7 +19213,8 @@
          "report_sent",
          "lesson_live",
          "lesson_request_declined",
-         "family_app_update"
+         "family_app_update",
+         "meeting_live"
         ]
        },
        "title": {
@@ -53822,6 +53825,7 @@
       "lesson_live",
       "lesson_request_declined",
       "family_app_update",
+      "meeting_live",
       "lesson_attend_ask",
       "lesson_attend_ring",
       "lesson_call",
@@ -54044,6 +54048,7 @@
         "lesson_live",
         "lesson_request_declined",
         "family_app_update",
+        "meeting_live",
         "lesson_attend_ask",
         "lesson_attend_ring",
         "lesson_call",
@@ -54453,6 +54458,7 @@
       "lesson_live",
       "lesson_request_declined",
       "family_app_update",
+      "meeting_live",
       "lesson_attend_ask",
       "lesson_attend_ring",
       "lesson_call",
@@ -54675,6 +54681,7 @@
         "lesson_live",
         "lesson_request_declined",
         "family_app_update",
+        "meeting_live",
         "lesson_attend_ask",
         "lesson_attend_ring",
         "lesson_call",

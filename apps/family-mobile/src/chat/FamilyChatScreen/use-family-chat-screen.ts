@@ -4,9 +4,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { t } from '@ab/mobile-kit';
 import { useDeviceChannelMedia } from '@ab/mobile-kit/channel/media';
 import { studentOf, useFamilyClock, usePortalMe } from '@/portal';
-import { useRoomsInApp } from '@/room';
+import { openMeeting, useRoomsInApp } from '@/room';
 import { usePicture } from '@/ui';
-import { openMeeting, openResource } from './family-chat-screen.helpers';
+import { openResource } from './family-chat-screen.helpers';
 import { useChatJoin } from './use-chat-join';
 
 /**

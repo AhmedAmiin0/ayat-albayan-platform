@@ -2,6 +2,7 @@ import type { AlertTarget } from '@ab/client-core';
 import { router } from 'expo-router';
 import { backToRunningRoom } from '@ab/mobile-kit/room';
 import { markReportSeen } from '@/portal';
+import { openMeeting, roomsInAppNow } from '@/room';
 import { childHref } from './child-href';
 import { liveHref } from './live-href';
 
@@ -38,18 +39,23 @@ export function openReport(link: ReportLink): void {
   router.push(reportHref(link));
 }
 
+type Of<K extends AlertTarget['screen']> = Extract<AlertTarget, { screen: K }>;
+
 /**
  * A lesson-started push or bell row goes where the lesson is held (liveHref). In a lesson already,
  * or entered while that was read, it returns to that room: never a second one.
  */
-function openLive(t: Extract<AlertTarget, { screen: 'live' }>): void {
+function openLive(t: Of<'live'>): void {
   if (backToRunningRoom()) return;
   void liveHref(t).then((href) => {
     if (!backToRunningRoom()) router.push(href);
   });
 }
 
-type Openers = { [K in AlertTarget['screen']]: (t: Extract<AlertTarget, { screen: K }>) => void };
+const openMeetingAlert = ({ studentId, meetingId }: Of<'meeting'>): void =>
+  void roomsInAppNow().then((inApp) => openMeeting({ studentId, meetingId, inApp }));
+
+type Openers = { [K in AlertTarget['screen']]: (t: Of<K>) => void };
 
 const OPEN: Openers = {
   report: (t) => openReport(t),
@@ -57,6 +63,7 @@ const OPEN: Openers = {
   package: (t) => router.push(packageHref(t.studentId)),
   chat: (t) => router.push(chatHref(t.studentId)),
   live: (t) => openLive(t),
+  meeting: (t) => openMeetingAlert(t),
   schedule: () => router.navigate('/schedule'),
 };
 

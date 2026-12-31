@@ -6,7 +6,11 @@ const mockMark = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }));
 let mockInApp = false;
 jest.mock('@/portal', () => ({ markReportSeen: (id: string) => mockMark(id) }));
-jest.mock('@/room', () => ({}));
+const mockMeeting = jest.fn();
+jest.mock('@/room', () => ({
+  openMeeting: (open: unknown) => mockMeeting(open),
+  roomsInAppNow: async () => mockInApp,
+}));
 jest.mock('./live-href', () => ({
   liveHref: async (t: { studentId: string; lessonId: string }) =>
     mockInApp ? `/room/${t.lessonId}` : `/child/${t.studentId}`,
@@ -68,4 +72,14 @@ test('a room that opened while the way in was read wins over the late answer', a
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(router.push).not.toHaveBeenCalled();
   mockRunning = false;
+});
+
+test('a started meeting opens the way its card does, in the app or on the web', async () => {
+  const meeting = { studentId: 's1', meetingId: 'm1' };
+  openAlert({ screen: 'meeting', ...meeting });
+  await waitFor(() => expect(mockMeeting).toHaveBeenLastCalledWith({ ...meeting, inApp: false }));
+  mockInApp = true;
+  openAlert({ screen: 'meeting', ...meeting });
+  await waitFor(() => expect(mockMeeting).toHaveBeenLastCalledWith({ ...meeting, inApp: true }));
+  mockInApp = false;
 });

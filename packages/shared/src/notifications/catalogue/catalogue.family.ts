@@ -26,4 +26,6 @@ export const FAMILY_ENTRIES = [
   { ...FAMILY, key: 'lesson_request_declined', pushKind: 'lesson_request_declined' },
   // app_min_build_family raised: every family phone, so it updates before the app is opened.
   { ...FAMILY, key: 'family_app_update', pushKind: 'family_app_update' },
+  // A meeting the student is invited to started: staff entered its room.
+  { ...FAMILY, key: 'meeting_live', pushKind: 'meeting_live' },
 ] as const satisfies readonly NotificationEntry[];

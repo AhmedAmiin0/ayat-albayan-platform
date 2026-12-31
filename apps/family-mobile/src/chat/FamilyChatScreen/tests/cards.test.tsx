@@ -19,7 +19,7 @@ import {
 
 const mockApi = mockCall();
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), push: jest.fn() },
+  router: { back: jest.fn(), navigate: jest.fn() },
   useLocalSearchParams: () => ({ id: '11111111-1111-4111-8111-111111111111' }),
 }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
@@ -63,7 +63,7 @@ beforeEach(() => {
 
 test('lessons open in the app: an invite card opens the meeting’s room screen', async () => {
   await fireEvent.press(await show());
-  expect(router.push).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`);
+  expect(router.navigate).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`);
 });
 
 test('no in-app room: the invite opens the child’s chat on the family web', async () => {
@@ -73,7 +73,7 @@ test('no in-app room: the invite opens the child’s chat on the family web', as
   expect(openURL).toHaveBeenCalledWith(
     `https://family.ayatalbayan.com/children/${STUDENT}?tab=chat`,
   );
-  expect(router.push).not.toHaveBeenCalled();
+  expect(router.navigate).not.toHaveBeenCalled();
 });
 
 const running = { id: MEETING, title: 'متابعة', starts_at: null, planned_end_at: null };
@@ -85,7 +85,7 @@ const joinMeeting = async () => {
 test('the running meeting’s bar joins the way its card does: the room, or the family web', async () => {
   jest.mocked(useRoomsInApp).mockReturnValue(true);
   await joinMeeting();
-  expect(router.push).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`);
+  expect(router.navigate).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`);
 });
 
 test('the bar with no in-app room opens the child’s chat on the family web', async () => {

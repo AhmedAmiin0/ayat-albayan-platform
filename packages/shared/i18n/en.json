@@ -4935,6 +4935,10 @@
     "family_app_update": {
       "title": "Update the app",
       "body": "If you have not updated the app yet, open it to update it from Google Play."
+    },
+    "meeting_live": {
+      "title": "The meeting has started",
+      "body": "Tap to join the meeting."
     }
   },
   "bell": {
@@ -5196,7 +5200,8 @@
       "lesson_call": "Lesson call",
       "lesson_call_missed": "Missed lesson call",
       "app_update_required": "Team app update required",
-      "family_app_update": "Family app update required"
+      "family_app_update": "Family app update required",
+      "meeting_live": "Meeting started"
     },
     "paymentKind": {
       "payment": "Payment",
@@ -8459,6 +8464,10 @@
       "family_app_update": {
         "name": "Family app update required",
         "trigger": "When «Lowest Android build of the family app» is raised in settings, to the guardian and the student in the family app"
+      },
+      "meeting_live": {
+        "name": "Meeting started",
+        "trigger": "When the first staff member enters the meeting room, or on an invitation to a meeting that has started, to the guardian and the invited student in the family app"
       }
     }
   },
