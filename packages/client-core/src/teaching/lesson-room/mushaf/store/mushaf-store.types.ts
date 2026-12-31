@@ -61,7 +61,7 @@ export interface MushafStore {
   forgetSaved(): void;
   /** A message another participant sent (the sync engine calls it). */
   receive(msg: MushafMessage, from: MushafSender): void;
-  /** Tells when another leader shares the page live (a sync is not one); returns the unsubscribe. */
+  /** When another leader shares the page live (a sync does not count); returns the unsubscribe. */
   onShared(listener: () => void): () => void;
   /** What this viewer sends; returns the unsubscribe. */
   onSend(listener: MushafSink): () => void;

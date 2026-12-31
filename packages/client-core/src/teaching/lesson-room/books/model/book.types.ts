@@ -74,7 +74,7 @@ export interface LastBook {
 
 export interface BookState {
   book: OpenBook | null;
-  /** The book closed last, to show it again where it was: local, never sent (docs/82 §4). */
+  /** The book that left the stage last, to show it again: local, never sent (docs/82 §4). */
   last: LastBook | null;
   /** The leader's page; everyone follows it. */
   page: number;

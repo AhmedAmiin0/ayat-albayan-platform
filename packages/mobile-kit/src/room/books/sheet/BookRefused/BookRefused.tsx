@@ -4,7 +4,7 @@ import { Notice } from '../../../../ui';
 import type { BookRefusedProps } from './BookRefused.types';
 import { useBookRefused } from './use-book-refused';
 
-/** The leader showed the last book again and it was refused: why it left the stage, for a moment. */
+/** The leader showed the last book again and it was refused: why it left, for a moment. */
 export function BookRefused(props: BookRefusedProps) {
   const { message } = useBookRefused(props);
   return (

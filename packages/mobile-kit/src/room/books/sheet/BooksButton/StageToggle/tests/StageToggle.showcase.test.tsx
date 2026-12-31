@@ -11,19 +11,24 @@ jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
 const scheme = jest.mocked(useColorScheme);
 const T = t.bookRoom.toggle;
 
-test.each(['light', 'dark'] as const)(
-  '%s: four states, both directions, two widths',
-  async (is) => {
-    scheme.mockReturnValue(is);
-    await render(<StageToggleShowcase />);
-    for (const direction of ['rtl', 'ltr'])
-      for (const width of [360, 390]) {
-        const frame = screen.getByTestId(`showcase-${direction}-${width}`);
-        expect(StyleSheet.flatten(frame.props.style)).toMatchObject({ direction, width });
-        for (const name of [T.hideBook, T.showBook, T.hideQuran, T.showQuran])
-          expect(within(frame).getByRole('button', { name })).toBeTruthy();
-        const words = within(frame).getByText(T.showBookShort);
-        expect(palette[is]).toMatchObject({ ink: StyleSheet.flatten(words.props.style).color });
-      }
-  },
-);
+const FRAMES = [
+  ['rtl', 360],
+  ['rtl', 390],
+  ['ltr', 360],
+  ['ltr', 390],
+] as const;
+
+test.each(['light', 'dark'] as const)('%s: four states, both directions, two widths', async (is) => {
+  scheme.mockReturnValue(is);
+  await render(<StageToggleShowcase />);
+  FRAMES.forEach(([direction, width]) => {
+    const frame = screen.getByTestId(`showcase-${direction}-${width}`);
+    expect(StyleSheet.flatten(frame.props.style)).toMatchObject({ direction, width });
+    const names = within(frame)
+      .getAllByRole('button')
+      .map((b) => b.props.accessibilityLabel);
+    expect(names).toEqual([T.hideBook, T.showBook, T.hideQuran, T.showQuran]);
+    const words = within(frame).getByText(T.showBookShort);
+    expect(palette[is]).toMatchObject({ ink: StyleSheet.flatten(words.props.style).color });
+  });
+});

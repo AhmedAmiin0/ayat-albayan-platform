@@ -6,7 +6,8 @@ import { ADMIN, BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-st
 
 const book = { id: BOOK_ID, version: VERSION };
 
-const marksOf = (store: BookStore): string[] => Object.keys(store.state.getState().marks).toSorted();
+const marksOf = (store: BookStore): string[] =>
+  Object.keys(store.state.getState().marks).toSorted();
 
 /** What the button's «show» does to the store: the remembered book on its page. */
 function showAgain(store: BookStore): void {

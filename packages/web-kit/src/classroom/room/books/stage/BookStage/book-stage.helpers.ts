@@ -7,6 +7,6 @@ const inMeeting = (access: BookAccess | null): boolean => access?.target.kind ==
 export const watchLineOf = (access: BookAccess | null): string =>
   inMeeting(access) ? t.bookRoom.watchMeeting : t.bookRoom.watch;
 
-/** Whoever leads a meeting may be an admin or an assistant, so nobody there is called the teacher. */
+/** A meeting may be led by an admin or an assistant, so nobody there is called the teacher. */
 export const followLineOf = (access: BookAccess | null): string =>
   inMeeting(access) ? t.bookRoom.followMeeting : t.bookRoom.follow;
