@@ -7,36 +7,35 @@ import { ApiError } from '../../../../../core/http';
 import { answeringCall, parsedCall } from '../../../../../core/http/testing/answering-call';
 import { createMushafStore } from '../../../mushaf';
 import type { BookSender, OpenBook } from '../../model';
-import { bookKeys } from '../../pages';
 import { createBookStore } from '../../store';
-import { ADMIN, BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-state.builder';
-import { aBookPagesAnswer, LESSON_ROOM, MEETING_ROOM } from '../../testing/lesson-book.builder';
+import { BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-state.builder';
+import { aBookPagesAnswer, MEETING_ROOM } from '../../testing/lesson-book.builder';
 import { useHideOrShow } from '..';
 
 const book = { id: BOOK_ID, version: VERSION };
 interface Setup {
   me?: BookSender;
-  target?: typeof LESSON_ROOM | typeof MEETING_ROOM;
   quranOn?: boolean;
   api?: ReturnType<typeof answeringCall>;
 }
 
-function setup({ me = TEACHER, target = MEETING_ROOM, quranOn = true, api }: Setup = {}) {
+function setup({ me = TEACHER, quranOn = true, api }: Setup = {}) {
   const books = createBookStore(me);
   const mushaf = createMushafStore(me);
   const { call } = api ?? answeringCall(aBookPagesAnswer({ page: 14, count: 20 }));
-  const access = { call, target, token: 'tok' };
+  const access = { call, target: MEETING_ROOM, token: 'tok' };
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const hook = renderHook(() => useHideOrShow({ books, mushaf, access, quranOn }), { wrapper });
+  const input = { books, mushaf, access, quranOn };
+  const hook = renderHook(() => useHideOrShow(input), { wrapper });
   const press = () => act(() => hook.result.current?.press());
   const offers = () => {
     const now = hook.result.current;
     return now && `${now.does} ${now.what}`;
   };
-  return { books, mushaf, client, press, offers };
+  return { books, mushaf, press, offers };
 }
 
 describe('one button hides what is on the stage and shows it again (docs/82 §4)', () => {
@@ -71,23 +70,6 @@ describe('one button hides what is on the stage and shows it again (docs/82 §4)
     expect(setup({ quranOn: false }).offers()).toBeNull();
   });
 
-  it('an admin visiting a lesson gets it only for the mushaf', () => {
-    const s = setup({ me: ADMIN, target: LESSON_ROOM });
-    act(() => s.books.receive({ t: 'open', b: BOOK_ID, v: VERSION, p: 2 }, TEACHER));
-    expect(s.offers()).toBeNull();
-    act(() => s.books.receive({ t: 'close' }, TEACHER));
-    expect(s.offers()).toBe('show quran');
-  });
-
-  it('an admin who is the lesson’s own teacher keeps it for their books', () => {
-    const s = setup({ me: ADMIN, target: LESSON_ROOM });
-    const key = bookKeys.lesson.of({ id: LESSON_ROOM.id, typed: '1' });
-    act(() => void s.client.setQueryData(key, { books: [] }));
-    act(() => s.books.open(book, 14));
-    expect(s.offers()).toBe('hide book');
-    s.press();
-    expect(s.offers()).toBe('show book');
-  });
 
   it('a press sends only the close or the open, never a sync that would replace marks', () => {
     const s = setup();

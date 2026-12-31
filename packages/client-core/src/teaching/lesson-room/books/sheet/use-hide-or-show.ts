@@ -1,9 +1,9 @@
-import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useStore } from 'zustand';
 import { apiErrorCode } from '../../../../core/http';
 import { isLeader } from '../../mushaf';
 import type { LastBook } from '../model';
-import { bookPageQuery, typedTextQuery, useRoomBookList } from '../pages';
+import { bookPageQuery, roomBooksQuery, typedTextQuery } from '../pages';
 import { sheetActions } from './sheet-actions';
 import { stageOffer } from './stage-offer';
 import type { StageToggle, StageToggleInput } from './stage-toggle.types';
@@ -38,11 +38,15 @@ function showLast(client: QueryClient, room: Room): void {
 
 /**
  * In a lesson only its teacher opens books; an admin visiting it has the mushaf (docs/82 §4). An
- * admin joins as admin in their own lesson too: there the sheet's list was answered, not refused.
+ * admin joins as admin in their own lesson too: there the lesson's list is answered, not refused,
+ * so it is read once there is a book to show again.
  */
-function useOpensBooks({ books, access }: Room): boolean {
-  const list = useRoomBookList({ call: access.call, target: access.target, on: false });
-  const leadsHere = access.target.kind === 'meeting' || books.me.role === 'teacher';
+function useOpensBooks({ books, access }: Room, last: LastBook | null): boolean {
+  const { call, target } = access;
+  const mayTeach = target.kind === 'lesson' && books.me.role === 'admin';
+  const enabled = mayTeach && last !== null;
+  const list = useQuery({ ...roomBooksQuery(call, target), enabled, refetchInterval: false });
+  const leadsHere = target.kind === 'meeting' || books.me.role === 'teacher';
   return leadsHere || list.data !== undefined;
 }
 
@@ -55,7 +59,7 @@ export function useHideOrShow(input: StageToggleInput): StageToggle | null {
   const { books, mushaf, quranOn } = input;
   const { book, quran } = useStageShown(books, mushaf);
   const last = useStore(books.state, (s) => s.last);
-  const opensBooks = useOpensBooks(input);
+  const opensBooks = useOpensBooks(input, last);
   const offer = stageOffer({ book, quran, last, opensBooks, quranOn });
   const sheet = sheetActions({ books, mushaf, hide: () => undefined });
   const hideQuran = () => {
