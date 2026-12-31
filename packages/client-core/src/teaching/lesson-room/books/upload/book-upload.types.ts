@@ -34,6 +34,7 @@ export type BookUploadState =
   | 'processing'
   | 'too_large'
   | 'not_pdf'
+  | 'not_teacher'
   | 'failed';
 
 export interface BookUploadSteps {

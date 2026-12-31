@@ -6,6 +6,7 @@ export interface UploadWords {
   processing: string;
   too_large: string;
   not_pdf: string;
+  not_teacher: string;
   failed: string;
   hashing: string;
   preparing: string;

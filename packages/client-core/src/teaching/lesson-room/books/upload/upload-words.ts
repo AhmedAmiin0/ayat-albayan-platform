@@ -14,6 +14,7 @@ export const uploadLineText = (
     processing: words.processing,
     too_large: words.too_large.replace('{mb}', String(maxMb)),
     not_pdf: words.not_pdf,
+    not_teacher: words.not_teacher,
     failed: words.failed,
   })[state];
 
