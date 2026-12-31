@@ -51,4 +51,3 @@ export {
   type RingStatus,
   type StaffRingInput,
 } from './lesson-call';
-export { roomHeld, useRoomHeld } from './room-held';

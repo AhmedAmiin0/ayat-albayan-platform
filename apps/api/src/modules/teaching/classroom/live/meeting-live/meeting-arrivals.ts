@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { InternalMeetingsService } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.service';
 import { roleOfIdentity } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.token';
 import { MeetingLivePush } from './meeting-live.push';
-import type { MeetingEntry } from './meeting-live.types';
 
 /** Whose arrival starts the meeting for its families. */
 const STARTS = z.record(joinRoleSchema, z.boolean()).readonly().decode({
@@ -30,7 +29,7 @@ export class MeetingArrivals {
   ) {}
 
   /** Neither step throws; the pushes are not waited for, so the webhook answers LiveKit. */
-  async joined({ meetingId, identity }: MeetingEntry, now: Date): Promise<void> {
+  async joined(meetingId: string, identity: string, now: Date): Promise<void> {
     await this.meetings.closeIfEnded(meetingId, now);
     if (isStaff(identity)) void this.push.staffEntered(meetingId, now);
   }

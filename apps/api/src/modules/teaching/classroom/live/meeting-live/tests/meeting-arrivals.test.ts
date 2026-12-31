@@ -22,14 +22,14 @@ function arrivals() {
   );
   return { service, meetings, push, order };
 }
-const entry = (role: string) => ({ meetingId: MEETING, identity: `${role}-0123456789ab` });
+const identityOf = (role: string) => `${role}-0123456789ab`;
 
 describe('MeetingArrivals: someone entered a meeting’s room', () => {
   it.each(['admin', 'teacher', 'assistant', 'sales'])(
     'a %s: an ended room is closed first, then the families are told',
     async (role) => {
       const { service, meetings, push, order } = arrivals();
-      await service.joined(entry(role), NOW);
+      await service.joined(MEETING, identityOf(role), NOW);
       expect(meetings.closeIfEnded).toHaveBeenCalledWith(MEETING, NOW);
       expect(push.staffEntered).toHaveBeenCalledWith(MEETING, NOW);
       expect(order).toEqual(['close', 'tell']);
@@ -40,7 +40,7 @@ describe('MeetingArrivals: someone entered a meeting’s room', () => {
     'a %s tells nobody; an ended room is still closed',
     async (role) => {
       const { service, meetings, push } = arrivals();
-      await service.joined(entry(role), NOW);
+      await service.joined(MEETING, identityOf(role), NOW);
       expect(meetings.closeIfEnded).toHaveBeenCalledTimes(1);
       expect(push.staffEntered).not.toHaveBeenCalled();
     },
@@ -49,14 +49,14 @@ describe('MeetingArrivals: someone entered a meeting’s room', () => {
   it('never waits for the pushes: LiveKit is answered while they hang', async () => {
     const { service, push } = arrivals();
     push.staffEntered.mockReturnValue(new Promise(() => undefined));
-    await expect(service.joined(entry('teacher'), NOW)).resolves.toBeUndefined();
+    await expect(service.joined(MEETING, identityOf('teacher'), NOW)).resolves.toBeUndefined();
     expect(push.staffEntered).toHaveBeenCalledOnce();
   });
 
   it('an identity that is none of ours tells nobody', async () => {
     const { service, push } = arrivals();
     for (const identity of ['', 'teacher', 'teacher-xyz', 'EG_0123456789ab'])
-      await service.joined({ meetingId: MEETING, identity }, NOW);
+      await service.joined(MEETING, identity, NOW);
     expect(push.staffEntered).not.toHaveBeenCalled();
   });
 });

@@ -57,7 +57,7 @@ export class RoomPresenceService {
 
   async record(event: ParticipantEvent, now: Date): Promise<void> {
     const meetingId = meetingJoined(event);
-    if (meetingId) return this.meetings.joined({ meetingId, identity: event.identity }, now);
+    if (meetingId) return this.meetings.joined(meetingId, event.identity, now);
     const e = presenceOf(event, now);
     if (!e) return;
     await this.apply[event.kind](e).catch((err: unknown) => {

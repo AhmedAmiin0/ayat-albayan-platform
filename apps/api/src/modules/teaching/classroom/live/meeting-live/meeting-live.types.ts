@@ -13,9 +13,3 @@ export interface InvitationRef {
   meetingId: string;
   inviteeId: string;
 }
-
-/** Someone who entered a meeting's room, by LiveKit's identity for them. */
-export interface MeetingEntry {
-  meetingId: string;
-  identity: string;
-}

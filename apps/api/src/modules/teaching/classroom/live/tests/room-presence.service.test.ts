@@ -38,7 +38,7 @@ describe('RoomPresenceService', () => {
     const { repo, service, meetings } = setup();
     await service.record(event({ room: `meeting-${MEETING}` }), NOW);
     const entry = { meetingId: MEETING, identity: 'teacher-0123456789ab' };
-    expect(meetings.joined).toHaveBeenCalledWith(entry, NOW);
+    expect(meetings.joined).toHaveBeenCalledWith(entry.meetingId, entry.identity, NOW);
     expect(repo.entered).not.toHaveBeenCalled();
     await service.record(event(), NOW);
     await service.record(event({ kind: 'left', room: `meeting-${MEETING}` }), NOW);

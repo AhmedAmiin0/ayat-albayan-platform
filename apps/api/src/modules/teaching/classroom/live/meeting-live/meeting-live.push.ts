@@ -6,7 +6,7 @@ import { MeetingLiveRepo } from './meeting-live.repo';
 import type { InvitationRef, LiveMeeting } from './meeting-live.types';
 
 /** One per family login and start: a second arrival is told to nobody, a moved meeting again. */
-export function meetingLivePushes(meeting: LiveMeeting): PushTarget[] {
+function meetingLivePushes(meeting: LiveMeeting): PushTarget[] {
   const start = meeting.starts_at ? new Date(meeting.starts_at).toISOString() : 'instant';
   const event = {
     kind: 'meeting_live' as const,
