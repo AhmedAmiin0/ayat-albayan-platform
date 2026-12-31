@@ -41,12 +41,41 @@ describe('a finger that may still scroll the page (docs/82 §5)', () => {
     expect(l.crossed()).toEqual(['a', 'b', 'f']);
   });
 
-  it.each(['mouse', 'pen'])('a %s does not wait: it marks in any direction at once', (by) => {
+  it('a mouse does not wait: it marks in any direction at once', () => {
     const l = aLine();
-    const pointer = { pointerType: by };
+    const pointer = { pointerType: 'mouse' };
     l.down('a', pointer);
     l.moveTo(middleOf('a'), { ...pointer, ...at('e') });
     expect(l.crossed()).toEqual(['a', 'e']);
+  });
+});
+
+describe('a stylus scrolls the page as a finger does (docs/82 §5)', () => {
+  const PEN = { pointerType: 'pen' };
+
+  it('moving down the page marks nothing, on whichever words it passes', () => {
+    const l = aLine();
+    l.down('a', PEN);
+    l.moveTo(middleOf('a'), { ...PEN, ...at('e') });
+    l.moveTo(middleOf('d'), { ...PEN, ...at('e') });
+    expect([l.crossed(), l.end.mock.calls]).toEqual([[], []]);
+  });
+
+  it('it waits for the threshold sideways, then the words on the way there are set too', () => {
+    const l = aLine();
+    l.down('a', { ...PEN, clientX: 39 });
+    l.moveTo(49, PEN);
+    expect(l.crossed()).toEqual([]);
+    l.moveTo(51, PEN);
+    expect(l.crossed()).toEqual(['a', 'b']);
+  });
+
+  it('a slide that has started may go on to another line', () => {
+    const l = aLine();
+    l.down('a', PEN);
+    l.moveTo(middleOf('b'), PEN);
+    l.moveTo(middleOf('b'), { ...PEN, ...at('f') });
+    expect(l.crossed()).toEqual(['a', 'b', 'f']);
   });
 });
 

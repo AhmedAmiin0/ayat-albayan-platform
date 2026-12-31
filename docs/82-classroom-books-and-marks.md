@@ -134,7 +134,10 @@ name what comes back, «إظهار المصحف» or «إظهار الكتاب»
   until it is about 10 px from where it went down, and mostly sideways: then the words on the way there
   are set too, the first one included, and the slide may go on in any direction. A finger that first goes
   mostly up or down marks nothing until it is lifted. A second finger ends the press, wherever it lands,
-  so a pinch marks nothing more. A mouse and a pen do not wait.
+  so a pinch marks nothing more. A stylus scrolls the page as a finger does, so it waits in the same
+  way. Only a mouse does not wait.
+- While the page is zoomed in by a pinch, a finger or a stylus moves the page and marks nothing by moving,
+  and taps and a mouse's slide still mark. A slide under way when the zoom changes ends.
 - Words stay buttons, so keyboard and screen reader use does not change.
 
 ## 6. Two small repairs in the phone's room
@@ -149,6 +152,8 @@ name what comes back, «إظهار المصحف» or «إظهار الكتاب»
 - Sliding on the phone. React Native gives no position for a word inside a paragraph, and on justified
   lines today's tap can already pick a neighbour. The word positions have to be proven on a real Android
   phone first; typed books come before the mushaf.
+- Safari on an iPhone may take a slide that has begun for scrolling once the finger drifts up or down.
+  It needs a real iPhone to decide.
 - A teacher's phone that rejoins forgets its open book. That is its own fix.
 - A teacher's own PDF in a meeting somebody else created.
 

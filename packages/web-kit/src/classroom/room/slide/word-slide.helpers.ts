@@ -36,7 +36,8 @@ export function wayOf(from: SlidePoint, to: SlidePoint): FingerWay {
   return dx > dy ? 'sideways' : 'scroll';
 }
 
-export const isTouch = (e: PointerEvent): boolean => e.pointerType === 'touch';
+/** Only a mouse never scrolls or pinches the page by moving on it: a stylus does, as a finger. */
+export const isMouse = (e: PointerEvent): boolean => e.pointerType === 'mouse';
 
 /**
  * Runs once at the next press anywhere on the screen: a pinch's second finger may land beside the

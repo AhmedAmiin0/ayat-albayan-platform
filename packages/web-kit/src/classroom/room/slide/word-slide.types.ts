@@ -12,6 +12,12 @@ export interface WordSlideInput {
   end?: () => void;
 }
 
+/** The input with what the screen says now. */
+export interface SlideHere extends WordSlideInput {
+  /** The page is pinched larger: a finger moves it, and only a mouse slides. */
+  zoomed: boolean;
+}
+
 /** What the page wrapper spreads. */
 export interface WordSlideProps {
   className?: string;
@@ -27,19 +33,21 @@ export interface SlidePoint {
   y: number;
 }
 
-/** Where a finger has gone from its press: not far yet, sideways, or up or down. */
+/** Where a finger or stylus has gone from its press: not far yet, sideways, or up or down. */
 export type FingerWay = 'still' | 'sideways' | 'scroll';
 
 /** One press of the primary pointer, from its down to its up. */
 export interface Press {
   pointer: number;
   page: number;
+  /** As it was at the down: a zoom that changes meanwhile ends the press. */
+  zoomed: boolean;
   at: SlidePoint;
   /** The last word reached. */
   word: string | null;
   sliding: boolean;
   /** The pointer is captured by the page. */
   kept: boolean;
-  /** A finger that may still be scrolling: nothing is marked before it goes sideways. */
+  /** A finger or stylus that may still be scrolling: nothing is marked before it goes sideways. */
   waits: boolean;
 }
