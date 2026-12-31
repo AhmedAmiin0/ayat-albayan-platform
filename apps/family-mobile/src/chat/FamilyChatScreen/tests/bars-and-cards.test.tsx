@@ -1,9 +1,10 @@
-import { ApiError } from '@ab/client-core';
+import { ApiError, currentServerNow } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
 import { FamilyChatScreen } from '@/chat';
+import { student } from '@/portal/portal.fixtures';
 import {
   LESSON,
   ME,
@@ -28,7 +29,9 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
+jest.mock('@ab/mobile-kit/lib/clock/phone-tz', () => ({ phoneTz: () => 'Asia/Tokyo' }));
 
+const MEETING = '33333333-3333-4333-8333-333333333333';
 const FILE = {
   ...{ type: 'lesson_resource', lesson_id: LESSON, kind: 'file' },
   resource_id: '44444444-4444-4444-8444-444444444444',
@@ -61,4 +64,23 @@ test('a file that did not open, then a join that failed: the join’s words, and
   await press(t.studentChannel.cards.open);
   expect(await screen.findByText(t.portal.fileFailed)).toBeTruthy();
   expect(screen.queryByText(FAILED)).toBeNull();
+});
+
+test('the meeting’s start reads the same on its bar and its card, in the viewer’s zone', async () => {
+  const now = currentServerNow().getTime();
+  // 09:30 of the day after next: 18:30 in the viewer's zone, 12:30 in the student's.
+  const starts_at = `${new Date(now + 48 * 3_600_000).toISOString().slice(0, 10)}T09:30:00.000Z`;
+  const server_now = new Date(Date.parse(starts_at) - 600_000).toISOString();
+  const meeting = {
+    ...{ id: MEETING, title: 'متابعة', starts_at, planned_end_at: null },
+    ...{ opens_at: server_now, closes_at: '2999-01-01T00:00:00.000Z' },
+  };
+  const invite = { type: 'meeting_invite', meeting_id: MEETING, starts_at };
+  await show({
+    [MESSAGES_PATH]: pageOf([cardRow(invite)]),
+    [`/portal/students/${STUDENT}/meetings/running`]: { running: meeting, server_now },
+    '/portal/me': { ...ME, students: [student({ id: STUDENT, tz: 'Asia/Riyadh' })] },
+  });
+  expect(await screen.findAllByText(/18:30/)).toHaveLength(2);
+  expect(screen.queryByText(/12:30/)).toBeNull();
 });

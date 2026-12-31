@@ -1,7 +1,7 @@
 import { cardOpener, forgetFailures, type ResourceRef } from '@ab/client-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
-import { t } from '@ab/mobile-kit';
+import { phoneTz, t } from '@ab/mobile-kit';
 import { useDeviceChannelMedia } from '@ab/mobile-kit/channel/media';
 import { studentOf, useFamilyClock, usePortalMe } from '@/portal';
 import { openMeeting, useRoomsInApp } from '@/room';
@@ -11,7 +11,8 @@ import { useChatJoin } from './use-chat-join';
 
 /**
  * The child's chat (docs/72 Part 7 items 3, 4, 6, 8): the kit's lesson bar on the student's clock,
- * an invite card's meeting and a resource card's file; the last of them that failed says so.
+ * an invite card's meeting and a resource card's file; the last of them that failed says so. The
+ * meeting bar's start is on the thread's clock (phoneTz), as the invite card's below it.
  */
 export function useFamilyChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,6 +44,7 @@ export function useFamilyChatScreen() {
     refs: { audience: 'portal', studentId: id } as const,
     media: { ...media, photosInApp: true },
     tz,
+    meetingTz: phoneTz(),
     cards: { onOpen, onOpenResource: onOpen },
     joinMeeting,
     meetingError: meeting.error ? t.meetingLive.openFailed : null,

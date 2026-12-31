@@ -20,7 +20,7 @@ export function FamilyChatScreen() {
           <ChannelLessonBar refs={v.refs} tz={v.tz} onJoin={v.join} busy={v.busy} error={v.error} />
           <RunningMeetingBar
             studentId={v.refs.studentId}
-            tz={v.tz}
+            tz={v.meetingTz}
             onJoin={v.joinMeeting}
             error={v.meetingError}
           />
