@@ -35,7 +35,10 @@ export interface PointAt extends PagePoint {
 export interface BookStore extends ChannelStore<BookMessage> {
   readonly me: BookSender;
   readonly state: StoreApi<BookState>;
-  /** Leader: shares `book` on `page` (the first by default); a typed book says so. */
+  /**
+   * Leader: shares `book` on `page` (the first by default), then the marks this leader holds on
+   * it; a typed book says so.
+   */
   open(book: OpenBook, page?: number): void;
   close(): void;
   /** Local only: the last book is not shown again (the Quran was chosen, or it was refused). */

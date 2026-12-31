@@ -82,9 +82,12 @@ row, never from memory. A book that is refused when shown again is forgotten.
 **Leaders.** Several people may lead one meeting; each has their own memory. An assistant who created the
 meeting leads it and gets the button. An admin visiting a lesson gets it only for the mushaf, as today.
 
-**Do not** send a full sync after opening. A sync that starts with `first: true` replaces what other
-leaders marked, and those marks go to the lesson report. Whoever joins while a book is hidden sees older
-marks after the next sync, as today.
+**Marks after an open.** Opening a book sends the marks this leader holds on it right after the `open`, as
+the existing sync message with `first: false` in every chunk: receivers only add those, and an app that is
+not updated already merges them. So a leader who joined while the book was hidden has the whole set, and
+its own answer to a reconnecting leader no longer takes marks away. A book without marks sends nothing
+more. **Do not** send a sync with `first: true` there: it replaces what other leaders marked, and those
+marks go to the lesson report.
 
 **Look.** On the web the words are hidden below `sm`, so its icon differs from the book's (`stop` while
 on). On the phone it must fit at 360 wide beside the microphone card and «المزيد».

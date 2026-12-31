@@ -83,3 +83,14 @@ export function bookSyncMessages(state: BookState, maxBytes = BOOK_SYNC_MAX_BYTE
     ...(chunk.wm.length > 0 && { wm: chunk.wm }),
   }));
 }
+
+const hasMarks = ({ m, hb, wm }: Sync): boolean => m.length + hb.length + (wm?.length ?? 0) > 0;
+
+/**
+ * What this viewer holds on the open book, for whoever lacks some of it: receivers only add these
+ * chunks, since one that is `first` would replace what they marked themselves (docs/82 §4).
+ */
+export const bookMarkMessages = (state: BookState): Sync[] =>
+  bookSyncMessages(state)
+    .filter(hasMarks)
+    .map((msg) => ({ ...msg, first: false }));
