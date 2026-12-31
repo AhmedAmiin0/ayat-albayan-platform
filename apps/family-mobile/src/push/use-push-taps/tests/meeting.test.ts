@@ -1,7 +1,7 @@
 import { roomHeld } from '@ab/client-core';
 import { renderHook } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
-import { usePushTaps } from './use-push-taps';
+import { usePushTaps } from '@/push/use-push-taps/use-push-taps';
 
 const mockOpen = jest.fn();
 jest.mock('@/nav', () => ({ openAlert: (target: unknown) => mockOpen(target) }));
@@ -9,7 +9,7 @@ jest.mock('@tanstack/react-query', () => ({
   ...jest.requireActual('@tanstack/react-query'),
   useQueryClient: () => ({}),
 }));
-jest.mock('./attend-answer', () => ({ answerAttend: jest.fn() }));
+jest.mock('@/push/attend-answer', () => ({ answerAttend: jest.fn() }));
 jest.mock('@ab/mobile-kit', () => ({
   ...jest.requireActual('@ab/mobile-kit'),
   useLessonCallForeground: jest.fn(),

@@ -52,7 +52,8 @@ interface Reads {
   messages?: ReturnType<typeof card>[];
   lesson?: object;
 }
-function show(reads: Reads) {
+function show(reads: Reads, shownMs = Date.now()) {
+  const serverNow = () => new Date(Date.parse(at(reads.now ?? '14:10')) + Date.now() - shownMs);
   mockApi.onRead(async ({ path }) => {
     const answers: Record<string, unknown> = {
       [MESSAGES_PATH]: channelPage({ messages: reads.messages ?? [INVITE] }),
@@ -60,7 +61,7 @@ function show(reads: Reads) {
       ...{ [WINDOW_PATH]: NO_WINDOW, [RESOURCES_PATH]: { items: [] } },
       [TARGET_PATH]: target({ url: null }),
       [`/portal/students/${STUDENT}/meetings/running`]: {
-        ...{ running: reads.meeting ?? null, server_now: at(reads.now ?? '14:10') },
+        ...{ running: reads.meeting ?? null, server_now: serverNow().toISOString() },
       },
     };
     return answers[path] ?? { enabled: false, peers: [] };

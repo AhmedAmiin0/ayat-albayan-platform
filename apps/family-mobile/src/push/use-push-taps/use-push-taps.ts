@@ -13,8 +13,8 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { openAlert } from '@/nav';
-import { answerAttend } from './attend-answer';
-import { familyCallLink } from './call-link';
+import { answerAttend } from '@/push/attend-answer';
+import { familyCallLink } from '@/push/call-link';
 
 /**
  * The tapped push that started the app, forgotten as it is read so a later mount never replays
