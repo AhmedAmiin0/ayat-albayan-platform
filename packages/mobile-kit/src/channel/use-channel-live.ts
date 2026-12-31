@@ -2,6 +2,7 @@ import {
   cardQueryKeys,
   channelKey,
   DEFAULT_CARD_KEYS,
+  joinTracker,
   subscribeChannelMessages,
   type ChannelRef,
 } from '@ab/client-core';
@@ -38,6 +39,11 @@ export function useChannelLive(ref: ChannelRef, { channelId, onLive }: Live): vo
       const stale = [channelKey(audience, studentId), ...cardQueryKeys(card, DEFAULT_CARD_KEYS)];
       for (const queryKey of stale) void client.invalidateQueries({ queryKey });
     };
-    return subscribeChannelMessages(supabase, { channelId, onMessage, onLive });
+    const track = joinTracker({ audience, studentId });
+    const told = (live: boolean) => {
+      track(live);
+      onLive(live);
+    };
+    return subscribeChannelMessages(supabase, { channelId, onMessage, onLive: told });
   }, [on, channelId, audience, studentId, client, onLive]);
 }

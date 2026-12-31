@@ -1,4 +1,9 @@
-import { meetingBar, runningMeetingQueryOptions, useRoomHeld } from '@ab/client-core';
+import {
+  meetingBar,
+  runningMeetingQueryOptions,
+  useRoomHeld,
+  useThreadLive,
+} from '@ab/client-core';
 import { clockOf } from '@ab/time';
 import { useQuery } from '@tanstack/react-query';
 import { useClockCycle } from '../../../lib/clock/clock-store/clock-store';
@@ -11,13 +16,15 @@ import type { RunningMeetingBarProps, RunningMeetingBarView } from './RunningMee
 
 /**
  * Read again each time the chat is back on screen, so a meeting that ended while its room was open
- * is gone when the room closes. Over a room open on this phone the bar offers no second one.
+ * is gone when the room closes, and on a slow poll while the chat's socket is not joined. Over a
+ * room open on this phone the bar offers no second one.
  */
 export function useRunningMeetingBar(p: RunningMeetingBarProps): RunningMeetingBarView {
   const cycle = useClockCycle();
   const held = useRoomHeld();
+  const live = useThreadLive({ audience: 'portal', studentId: p.studentId });
   const read = useQuery({
-    ...runningMeetingQueryOptions(call, p.studentId),
+    ...runningMeetingQueryOptions(call, p.studentId, { live }),
     subscribed: useScreenFocused(),
   });
   const elapsedMs = useElapsedSince(read.dataUpdatedAt);

@@ -63,6 +63,8 @@ a value differs) enqueues one new domain event, `meeting.changed { meeting_id }`
 existing invite listener re-saves the invited students' cards with the meeting's current start. The chat
 already listens to its messages, so that write refreshes the read, and a moved meeting's card shows its
 new time. Extend `realtimeCardOf` to accept an UPDATE for `meeting_invite` only.
+On the phone the bar also shows over a closed chat, which hears no event: while the thread's socket is not
+joined and the screen is shown, the read is repeated each minute.
 
 **Known limits, to say in the pull request.** Two siblings under one guardian are one invitation, stored
 on the first child. A family invited by a typed phone number has no student, so no card, bar or push. A

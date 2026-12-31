@@ -1,4 +1,4 @@
-import { roomHeld } from '@ab/client-core';
+import { joinTracker, roomHeld } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -66,6 +66,9 @@ test('before the start it says when, in the viewer’s zone', async () => {
 
 test('it appears at opens_at and leaves at closes_at by itself', async () => {
   jest.useFakeTimers();
+  // The chat's socket is joined, so nothing is read meanwhile: the bar moves by the clock alone.
+  const socket = joinTracker({ audience: 'portal', studentId: STUDENT });
+  socket(true);
   answer('13:44', { closes_at: at('13:46') });
   await draw();
   await act(async () => jest.advanceTimersByTimeAsync(1_000));
@@ -74,6 +77,7 @@ test('it appears at opens_at and leaves at closes_at by itself', async () => {
   expect(screen.getByTestId('running-meeting-bar')).toBeOnTheScreen();
   await act(async () => jest.advanceTimersByTimeAsync(75_000));
   expect(screen.queryByTestId('running-meeting-bar')).toBeNull();
+  socket(false);
 });
 
 test('over a room open on this phone there is no bar; it returns when the room closes', async () => {

@@ -1,5 +1,5 @@
 import { ApiError, currentServerNow } from '@ab/client-core';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
@@ -36,6 +36,8 @@ const FILE = {
   ...{ type: 'lesson_resource', lesson_id: LESSON, kind: 'file' },
   resource_id: '44444444-4444-4444-8444-444444444444',
 };
+const NOTHING = { running: null, next_opens_at: null, server_now: '2026-12-18T14:00:00.000Z' };
+let cancelled = false;
 const show = async (reads: Record<string, unknown>) => {
   mockApi.onRead(async ({ path }) => {
     const base: Record<string, unknown> = {
@@ -45,13 +47,18 @@ const show = async (reads: Record<string, unknown>) => {
       ...reads,
     };
     if (path === `/portal/students/${STUDENT}/lessons`) throw new ApiError(500, null);
+    if (cancelled && path.endsWith('/meetings/running')) return NOTHING;
     return base[path] ?? { enabled: false, peers: [] };
   });
   await renderWithQuery(<FamilyChatScreen />, freshQueryClient());
 };
 const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
 
-beforeEach(() => mockApi.reset());
+beforeEach(() => {
+  mockApi.reset();
+  cancelled = false;
+});
+afterEach(() => jest.useRealTimers());
 
 test('a file that did not open, then a join that failed: the join’s words, and back', async () => {
   const FAILED = t.portal.app.lesson.joinFailed;
@@ -83,4 +90,24 @@ test('the meeting’s start reads the same on its bar and its card, in the viewe
   });
   expect(await screen.findAllByText(/18:30/)).toHaveLength(2);
   expect(screen.queryByText(/12:30/)).toBeNull();
+});
+
+test('a closed chat hears no event: a cancelled meeting’s bar leaves without a tap', async () => {
+  jest.useFakeTimers();
+  const now = currentServerNow().getTime();
+  const [server_now, closes_at] = [0, 3_600_000].map((ms) => new Date(now + ms).toISOString());
+  const instant = { starts_at: null, planned_end_at: null, opens_at: server_now };
+  const answer = {
+    running: { id: MEETING, title: 'متابعة', ...instant, closes_at },
+    ...{ next_opens_at: null, server_now },
+  };
+  const reads: Record<string, unknown> = {
+    [MESSAGES_PATH]: { ...pageOf(), open: false, closed_reason: 'no_teacher' },
+    [`/portal/students/${STUDENT}/meetings/running`]: answer,
+  };
+  await show(reads);
+  expect(await screen.findByText(t.meetingLive.open)).toBeTruthy();
+  cancelled = true;
+  await act(async () => jest.advanceTimersByTimeAsync(61_000));
+  expect(screen.queryByText(t.meetingLive.open)).toBeNull();
 });

@@ -82,6 +82,18 @@ describe('runningMeetingQueryOptions', () => {
     expect(refetchInterval({ state: { data: undefined } })).toBe(false);
   });
 
+  it('without live events it reads each minute too, or sooner when something changes', () => {
+    const { refetchInterval } = runningMeetingQueryOptions(asCall(null), STUDENT, { live: false });
+    const next = (running: Meeting | null, now: string) => {
+      const data = { running, next_opens_at: null, server_now: now };
+      return refetchInterval({ state: { data } });
+    };
+    expect(next(scheduled, at('14:00'))).toBe(60_000);
+    expect(next(null, at('14:00'))).toBe(60_000);
+    expect(next(scheduled, '2026-12-18T16:59:30.000Z')).toBe(31_000);
+    expect(refetchInterval({ state: { data: undefined } })).toBe(60_000);
+  });
+
   it('reads the route under its own key, and again each time the chat is back on screen', async () => {
     const answer = { running: null, next_opens_at: null, server_now: at('14:00') };
     const call = vi.fn(async () => answer);
