@@ -404,7 +404,7 @@
   },
   "src/common/push/dispatch/push.rules.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 1
