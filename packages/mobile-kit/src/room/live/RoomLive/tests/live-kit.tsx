@@ -5,7 +5,7 @@ import { createVideoStore } from '@ab/client-core/video';
 import { screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { AppText } from '../../../../ui';
-import type { MicOff } from '../../../model/mic';
+import type { CamOff, MicOff } from '../../../model/mic';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../../model/room-types';
 import { fakeFiles, fakeFont } from '../../../mushaf/testing/mushaf-pages.fixture';
 import { LEAD } from '../../../mushaf/testing/mushaf-stage.fixture';
@@ -23,7 +23,7 @@ import { RoomLive } from '../RoomLive';
 const { Video } = fakePlatform();
 const noop = jest.fn();
 
-const controls = (mutedByStaff: boolean, micOff: MicOff | null) => ({
+const controls = ({ mutedByStaff = false, micOff = null, camOff = null }: Drawn) => ({
   toggleMic: noop,
   toggleCam: noop,
   nextOutput: noop,
@@ -37,7 +37,7 @@ const controls = (mutedByStaff: boolean, micOff: MicOff | null) => ({
   turnMicOn: noop,
   openMicSettings: noop,
   closeMicNotice: noop,
-  camOff: null,
+  camOff,
   turnCamOn: noop,
   openCamSettings: noop,
   closeCamNotice: noop,
@@ -69,6 +69,7 @@ export const aVideo = (): RoomVideo => ({
 interface Drawn {
   mutedByStaff?: boolean;
   micOff?: MicOff;
+  camOff?: CamOff;
   board?: PhoneBoard;
   share?: RoomScreenShare;
   video?: RoomVideo;
@@ -100,13 +101,13 @@ const booksOf = (drawn: Drawn): RoomBooks => ({
 });
 
 function roomOf(snap: Partial<RoomSnapshot>, drawn: Drawn) {
-  const { mutedByStaff = false, board = aPhoneBoard(), share = QUIET } = drawn;
+  const { board = aPhoneBoard(), share = QUIET } = drawn;
   const shown: RoomSnapshot = { ...EMPTY_SNAPSHOT, status: 'connected', tiles: [tile()], ...snap };
   return (
     <RoomLive
       snap={shown}
       Video={Video}
-      controls={controls(mutedByStaff, drawn.micOff ?? null)}
+      controls={controls(drawn)}
       chatUnread={null}
       mushaf={{
         mushaf: createMushafStore(LEAD),

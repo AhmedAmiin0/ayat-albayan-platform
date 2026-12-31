@@ -20,7 +20,7 @@ function usePermissionCheck({ platform, dispatch, onChecked }: Omit<LifecycleInp
       if (!live) return;
       dispatch({ type: 'checked', answer: checked(answer) });
     });
-    // Back from the settings: the preview's notice and the room's microphone card follow.
+    // Back from the settings: the preview's notice and the room's device card follow.
     const back = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       void platform.media.check().then((answer) => {

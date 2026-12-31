@@ -112,8 +112,10 @@ send a sync with `first: true` there: it replaces what other leaders marked, and
 lesson report.
 
 **Look.** On the web the words are hidden below `sm`, so its icon differs from the book's (`stop` while
-on). On the phone it must fit at 360 wide beside the microphone card and «المزيد»; there the short words
-name what comes back, «إظهار المصحف» or «إظهار الكتاب», and hiding is just «إخفاء».
+on). On the phone it must fit at 360 wide under the microphone's or the camera's card and beside «المزيد»;
+there the short words name what comes back, «إظهار المصحف» or «إظهار الكتاب», and hiding is just «إخفاء».
+Where both do not fit in one line the button takes a second one. Under a card the rows then scroll, so the
+round buttons stay (docs/35 §3).
 
 ## 5. Marking by sliding, on the web
 
@@ -147,9 +149,9 @@ name what comes back, «إظهار المصحف» or «إظهار الكتاب»
 ## 6. Two small repairs in the phone's room
 
 - The camera button does nothing and says nothing when the phone blocks the camera. It gets what the
-  microphone has: the reason, and the way to the phone's settings.
+  microphone has: the reason, and the way to the phone's settings, on a card with the same limits.
 - The preview's `remember` line («We keep this choice, so next time you join straight away») is not true for
-  a meeting, which keeps no choice. It shows only where the choice is kept.
+  a meeting, which keeps no choice. It shows only where it is true; docs/35 §3 says where that is.
 
 ## 7. Left for later, on purpose
 
@@ -187,6 +189,6 @@ Every line starts as a failing test.
   marked, then a tap still works. Add both to `e2e/areas.json`, and the books and mushaf paths that can
   break them to the workflow's triggers.
 - Camera blocked for good: the reason and the settings button show; allowed later: the camera opens only after
-  the person asks. The preview line in a lesson that keeps the choice, and none in a meeting.
+  the person asks. The preview line only where docs/35 §3 lets it show.
 - Screens in Arabic and English, light and dark, 360 and 390 wide.
 - Correct docs/74 where it says who may upload and where books appear.

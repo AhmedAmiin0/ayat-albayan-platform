@@ -4,14 +4,7 @@ import { useWindowDimensions } from 'react-native';
 import { stageFlags } from '../RoomStage/room-stage.helpers';
 import { shareButtons } from '../RoomStage';
 import type { ShareRowsProps } from './ShareRows.types';
-import {
-  foldCause,
-  foldRows,
-  hasCard,
-  moreBox,
-  rowsBox,
-  screenPinned,
-} from './share-rows.helpers';
+import { foldCause, foldRows, hasCard, moreBox, rowsBox, screenPinned } from './share-rows.helpers';
 import { useRowsScroll } from './use-rows-scroll';
 
 /** A room with no link video: its switch is off, so it offers nothing. */
@@ -44,12 +37,14 @@ export function useShareRows(props: ShareRowsProps) {
     screen: screen.own.offer !== null && !pinned,
   };
   const rows = foldRows({ folded: cause !== null, open, pinned, hidden });
+  const share = shareButtons({ board, canShareBooks: books.canShare });
   return {
     ...rows,
     ...scroll,
-    box: rowsBox(card && rows.more, fontScale),
+    // Without «more» the books row can still take two lines, with its hide button on the second.
+    box: rowsBox(card && (rows.more || share.books), fontScale),
     moreBox: moreBox(card),
-    share: shareButtons({ board, canShareBooks: books.canShare }),
+    share,
     open,
     toggle: () => {
       turned(!open);
