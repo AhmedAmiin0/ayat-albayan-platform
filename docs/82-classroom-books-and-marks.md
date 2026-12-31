@@ -114,8 +114,8 @@ on). On the phone it must fit at 360 wide beside the microphone card and «ال�
 
 - The camera button does nothing and says nothing when the phone blocks the camera. It gets what the
   microphone has: the reason, and the way to the phone's settings.
-- «نحتفظ بهذا الاختيار» under the preview's buttons is not true for a meeting, which keeps no choice. The
-  line shows only where the choice is kept.
+- The preview's `remember` line («We keep this choice, so next time you join straight away») is not true for
+  a meeting, which keeps no choice. It shows only where the choice is kept.
 
 ## 7. Left for later, on purpose
 
