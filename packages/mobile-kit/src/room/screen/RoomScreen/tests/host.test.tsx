@@ -12,6 +12,11 @@ import { ApiError } from '../../../../lib/http/api';
 import { t } from '../../../../lib/i18n/i18n';
 import { RoomScreen } from '../RoomScreen';
 
+jest.mock('../../../../lib/http/supabase', () => {
+  const ch = { on: () => ch, subscribe: () => ch };
+  return { supabase: { channel: () => ch, removeChannel: async () => 'ok' } };
+});
+
 const C = t.classroom;
 const H = t.mobileRoom.host;
 let p: FakePlatform;
@@ -87,6 +92,18 @@ test('«إنهاء الحلقة للجميع» is confirmed inline, then ends it
   await act(async () => p.client.push({ status: 'ended' }));
   expect(screen.getByTestId('room-closed-endedAll')).toBeTruthy();
   expect(screen.queryByRole('button', { name: C.rejoin })).toBeNull();
+});
+
+test('ended while the lesson time still runs: the teacher may reopen it from there', async () => {
+  const reopen = jest.fn(async () => undefined);
+  const reopen_until = '2999-01-01T00:00:00.000Z';
+  const end = async () => ({ endedAt: '2026-11-16T16:00:00Z', reopen_until });
+  await live('teacher', { ...host, end, reopen });
+  await press(H.endAll);
+  await press(H.endAction);
+  await press(t.roomReopen.reopen);
+  expect(reopen).toHaveBeenCalledTimes(1);
+  expect(await screen.findByTestId('room-preview')).toBeTruthy();
 });
 
 test('without host powers (a guest, or the family’s room): the list only', async () => {
