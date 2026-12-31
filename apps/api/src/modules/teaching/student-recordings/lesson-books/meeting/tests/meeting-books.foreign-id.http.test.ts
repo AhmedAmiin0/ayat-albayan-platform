@@ -33,7 +33,7 @@ describe('GET /meetings/:id/books: who leads, and who does not', () => {
       const res = await t.call({ method: 'GET', url, who });
       expect(res.statusCode).toBe(200);
       const { audience: _audience, ...row } = ALL;
-      expect(res.json()).toEqual({ books: [row], can_upload: false });
+      expect(res.json()).toEqual({ books: [row], can_upload: false, uploads_to_library: false });
     },
   );
 
