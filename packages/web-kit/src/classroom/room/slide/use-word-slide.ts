@@ -44,7 +44,7 @@ const wordsTo = (
   attribute: WordSlideInput['attribute'],
 ) => pathTo(now.at, pointOf(e)).map((at) => wordUnder(e.currentTarget, at, attribute));
 
-/** A finger or stylus that has not moved far enough to tell a slide from a scroll; then it waits no more. */
+/** Not moved far enough yet to tell a slide from a scroll; then it waits no more. */
 function stillWaits(now: Press, e: PointerEvent<HTMLElement>): boolean {
   now.waits = now.waits && wayOf(now.at, pointOf(e)) === 'still';
   return now.waits;
