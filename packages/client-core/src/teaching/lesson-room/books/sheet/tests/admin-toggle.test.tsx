@@ -69,6 +69,20 @@ describe('the button of an admin in a lesson (docs/82 §4)', () => {
     expect(a.offers()).toBe('show quran');
   });
 
+  it('one who only visits is not refused twice, whatever comes on the stage', async () => {
+    const a = anAdmin(() => {
+      throw new ApiError(403, { code: 'not_lesson_teacher' });
+    });
+    act(() => a.books.receive({ t: 'open', b: BOOK_ID, v: VERSION, p: 2 }, TEACHER));
+    await waitFor(() => expect(a.api.reads()).toHaveLength(1));
+    await act(async () => undefined);
+    act(() => a.books.receive({ t: 'close' }, TEACHER));
+    act(() => a.books.state.setState({ last: null }));
+    act(() => a.books.receive({ t: 'open', b: BOOK_ID, v: VERSION, p: 2 }, TEACHER));
+    await act(async () => undefined);
+    expect([a.offers(), a.api.reads().length]).toEqual([null, 1]);
+  });
+
   it('with no book to remember nothing is asked', async () => {
     const a = anAdmin(() => ({ books: [aRoomBook()] }));
     await act(async () => undefined);

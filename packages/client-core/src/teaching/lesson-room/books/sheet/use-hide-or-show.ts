@@ -3,7 +3,7 @@ import { useStore } from 'zustand';
 import { apiErrorCode } from '../../../../core/http';
 import { isLeader } from '../../mushaf';
 import type { LastBook } from '../model';
-import { bookPageQuery, roomBooksQuery, typedTextQuery } from '../pages';
+import { askedWhile, bookPageQuery, roomBooksQuery, typedTextQuery } from '../pages';
 import { sheetActions } from './sheet-actions';
 import { stageOffer } from './stage-offer';
 import type { StageToggle, StageToggleInput } from './stage-toggle.types';
@@ -51,7 +51,7 @@ function showLast(client: QueryClient, room: Shower): void {
 function useOpensBooks({ books, access }: Room, hasBook: boolean): boolean {
   const { call, target } = access;
   const mayTeach = target.kind === 'lesson' && books.me.role === 'admin';
-  const enabled = mayTeach && hasBook;
+  const enabled = askedWhile(mayTeach && hasBook);
   const list = useQuery({ ...roomBooksQuery(call, target), enabled, refetchInterval: false });
   const leadsHere = target.kind === 'meeting' || books.me.role === 'teacher';
   return leadsHere || list.data !== undefined;

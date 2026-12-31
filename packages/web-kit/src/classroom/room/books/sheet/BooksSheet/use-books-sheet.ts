@@ -1,10 +1,11 @@
 import {
+  listRefused,
   ownPendingOf,
+  saysToLibrary,
   sheetActions,
   sheetBooks,
   useRoomBookList,
   uploadsHere,
-  uploadsToLibrary,
   useStageShown,
 } from '@ab/client-core/books';
 import type { LessonRoomBookList } from '@ab/shared';
@@ -22,12 +23,13 @@ export function useBooksSheet({ books, access, mushaf }: BooksSheetProps) {
   const hide = books.sheet.hide;
   return {
     read,
+    refused: listRefused(read.error),
     retry: () => void read.refetch(),
     isEmpty: (data: LessonRoomBookList) => data.books.length === 0,
     list: sheetBooks(read.data?.books ?? [], query),
     own: ownPendingOf(read.data),
     uploads: uploadsHere({ target: access.target, canUpload: books.canUpload, list: read.data }),
-    toLibrary: uploadsToLibrary(books.store.me.role, read.data),
+    toLibrary: saysToLibrary(read.data),
     query,
     setQuery,
     quran: mushaf.canShare,

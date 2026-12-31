@@ -20,6 +20,13 @@ describe("the upload line beside the sheet's own-upload rows", () => {
     expect(uploadLineState('processing', undefined)).toBe('processing');
   });
 
+  it('a library file: its row speaks in a meeting, and the line stays where no list names it', () => {
+    const meeting = { books: [], own_pending: [], uploads_to_library: true };
+    expect(uploadLineState('library', meeting)).toBe('idle');
+    expect(uploadLineState('library', { books: [], own_pending: [] })).toBe('library');
+    expect(uploadLineState('library', undefined)).toBe('library');
+  });
+
   it('every other state is its own', () => {
     for (const state of ['idle', 'hashing', 'busy', 'not_pdf', 'too_large', 'failed'] as const) {
       expect(uploadLineState(state, { books: [], own_pending: [] })).toBe(state);

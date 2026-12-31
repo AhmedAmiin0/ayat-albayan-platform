@@ -13,8 +13,9 @@ import type {
 } from '@ab/shared';
 import type { RouteQueryContext } from '../../../../core/query';
 
-/** A room's books; only a meeting's list says whether an upload would show there. */
-export type RoomBookList = LessonRoomBookList & Partial<Pick<MeetingRoomBookList, 'can_upload'>>;
+/** A room's books; only a meeting's list says whether an upload shows there, and where it goes. */
+export type RoomBookList = LessonRoomBookList &
+  Partial<Pick<MeetingRoomBookList, 'can_upload' | 'uploads_to_library'>>;
 
 interface BookRead<B> {
   params: { id: string; bookId: string };
@@ -48,7 +49,7 @@ export interface BookKeys {
   text: (bookId: string, version: string) => BookTextKey;
 }
 
-/** The list read again while the teacher's own upload is processing (preparingEvery). */
+/** The list read again while an own upload is processing (preparingEvery). */
 export type RoomBooksQuery = ReturnType<BookReads['list']> & {
   refetchInterval: (query: { state: { data: RoomBookList | undefined } }) => number | false;
 };

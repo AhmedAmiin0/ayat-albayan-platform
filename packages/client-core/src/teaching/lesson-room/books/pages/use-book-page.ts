@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import type { Call } from '../../../../core/http';
 import type { OpenBook } from '../model';
 import { bookPageQuery, roomBooksQuery } from './books.query-options';
+import { askedWhile } from './list-refusal';
 import { prefetchBeside } from './prefetch-beside';
 import type { BookPageView, BookRoomAccess, RoomBookList } from './books-pages.types';
 
@@ -30,11 +31,14 @@ export function useBookPage(
   return read;
 }
 
-/** The leader's books for the books sheet, read only while `on` (the sheet is open). */
+/**
+ * The leader's books for the books sheet, read only while `on` (the sheet is open) and never
+ * again once refused (listRefused).
+ */
 export function useRoomBookList(input: {
   call: Call;
   target: RoomTarget;
   on: boolean;
 }): UseQueryResult<RoomBookList> {
-  return useQuery({ ...roomBooksQuery(input.call, input.target), enabled: input.on });
+  return useQuery({ ...roomBooksQuery(input.call, input.target), enabled: askedWhile(input.on) });
 }

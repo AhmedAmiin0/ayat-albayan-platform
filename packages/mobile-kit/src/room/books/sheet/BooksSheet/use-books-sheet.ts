@@ -1,10 +1,11 @@
 import {
+  listRefused,
   ownPendingOf,
+  saysToLibrary,
   sheetActions,
   sheetBooks,
   useRoomBookList,
   uploadsHere,
-  uploadsToLibrary,
   useStageShown,
   type RoomBookList,
 } from '@ab/client-core/books';
@@ -18,8 +19,11 @@ const NO_ACCESS = {
   target: { kind: 'lesson', id: '' },
 } as const;
 
-const wordOf = (list: { search: boolean }): string =>
+const emptyWord = (list: { search: boolean }): string =>
   list.search ? t.bookRoom.sheet.noMatch : t.bookRoom.sheet.empty;
+
+const errorWord = (refused: boolean): string =>
+  refused ? t.bookRoom.sheet.teacherOnly : t.bookRoom.sheet.failed;
 
 /** The upload's ports where this room would show the file (a meeting says so in its list). */
 const uploadsOf = ({ access, uploads }: BooksSheetProps['books'], list: RoomBookList | undefined) =>
@@ -33,14 +37,21 @@ function useSheetList({ books }: BooksSheetProps, query: string) {
   const list = sheetBooks(read.data?.books ?? [], query);
   const own = ownPendingOf(read.data);
   const nothing = list.books.length + own.length === 0;
+  const refused = listRefused(read.error);
+  const notes = {
+    pending: t.bookRoom.sheet.loading,
+    error: errorWord(refused),
+    success: nothing ? emptyWord(list) : null,
+  };
   return {
     read,
     list,
     own,
     uploads: uploadsOf(books, read.data),
-    toLibrary: uploadsToLibrary(books.store.me.role, read.data),
-    empty: read.isSuccess && nothing,
-    emptyWord: wordOf(list),
+    toLibrary: saysToLibrary(read.data),
+    /** The one line about the list itself: loading, why it is not here, or that it is empty. */
+    note: notes[read.status],
+    mayRetry: read.isError && !refused,
   };
 }
 

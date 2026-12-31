@@ -7112,6 +7112,7 @@
       "loading": "Loading books…",
       "failed": "Could not load the books. Check the connection and try again.",
       "retry": "Try again",
+      "teacherOnly": "The teacher of this lesson opens its books.",
       "empty": "No books are available to you yet.",
       "noMatch": "No book by that name.",
       "pages": {

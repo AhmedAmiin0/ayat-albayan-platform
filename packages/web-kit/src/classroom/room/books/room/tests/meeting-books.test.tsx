@@ -50,11 +50,12 @@ describe('books in an internal meeting (docs/82 §3)', () => {
   });
 
   it('an admin’s file joins the library, and the sheet says when teachers see it', async () => {
-    const { view } = openMeeting({ role: 'admin', books: { canUpload: true } });
+    const library = { can_upload: true, own_pending: [], uploads_to_library: true };
+    const { view } = openMeeting({ role: 'admin', books: { canUpload: true }, says: library });
     await openSheet();
     expect(screen.getByText(t.bookRoom.upload.toLibrary)).toBeTruthy();
     view.unmount();
-    const says = { can_upload: true, own_pending: [] };
+    const says = { ...library, uploads_to_library: false };
     openMeeting({ role: 'teacher', books: { canUpload: true }, says });
     await openSheet();
     expect(screen.getByTestId('books-upload')).toBeTruthy();

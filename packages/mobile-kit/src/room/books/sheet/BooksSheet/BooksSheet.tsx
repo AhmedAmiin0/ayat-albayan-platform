@@ -24,12 +24,8 @@ export function BooksSheet(props: BooksSheetProps) {
         {s.list.search ? (
           <Field label={s.words.search} value={s.query} onChangeText={s.setQuery} />
         ) : null}
-        {s.read.isPending ? <AppText style={s.hint}>{s.words.loading}</AppText> : null}
-        {s.read.isError ? <AppText style={s.hint}>{s.words.failed}</AppText> : null}
-        {s.read.isError ? (
-          <Button variant="secondary" label={s.words.retry} onPress={s.retry} />
-        ) : null}
-        {s.empty ? <AppText style={s.hint}>{s.emptyWord}</AppText> : null}
+        {s.note ? <AppText style={s.hint}>{s.note}</AppText> : null}
+        {s.mayRetry ? <Button variant="secondary" label={s.words.retry} onPress={s.retry} /> : null}
         {s.list.books.map((b) => (
           <Button
             key={b.id}

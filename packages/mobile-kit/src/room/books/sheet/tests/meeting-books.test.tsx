@@ -66,7 +66,7 @@ describe('books in a meeting on the phone (docs/82 §3)', () => {
   });
 
   it('an admin’s file joins the library, and the sheet says when teachers see it', async () => {
-    await meetingRoom('admin');
+    await meetingRoom('admin', { own_pending: [], uploads_to_library: true });
     const sheet = await openSheet();
     expect(within(sheet).getByRole('button', { name: R.upload.pick })).toBeTruthy();
     expect(within(sheet).getByText(R.upload.toLibrary)).toBeTruthy();

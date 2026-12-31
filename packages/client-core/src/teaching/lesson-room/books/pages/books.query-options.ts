@@ -11,6 +11,7 @@ import type {
   TypedTextAt,
   TypedTextQuery,
 } from './books-pages.types';
+import { preparing } from './uploads-here';
 
 /**
  * A page's URL is signed for 10 minutes (docs/74), so its read stays fresh a little less; the
@@ -21,10 +22,7 @@ const BOOK_PAGE_GC_MS = 10 * 60_000;
 
 export const BOOK_PREPARING_EVERY_MS = 4000;
 
-const preparing = (list: LessonRoomBookList | undefined): boolean =>
-  (list?.own_pending ?? []).some((book) => book.status === 'processing');
-
-/** How soon the sheet reads its list again: only while the teacher's own book is processing. */
+/** How soon the sheet reads its list again: only while an own upload is processing. */
 export const preparingEvery = (list: LessonRoomBookList | undefined): number | false =>
   preparing(list) ? BOOK_PREPARING_EVERY_MS : false;
 
@@ -32,7 +30,7 @@ export const preparingEvery = (list: LessonRoomBookList | undefined): number | f
 export const roomBooksQuery = (call: Call, room: RoomTarget): RoomBooksQuery => ({
   ...bookReads(call, room.kind).list(room.id),
   // poll: no Realtime channel carries lesson_book.updated to staff clients yet; read again only
-  // while the sheet is open (its query is enabled) and the teacher's own upload is processing.
+  // while the sheet is open (its query is enabled) and an own upload is processing.
   refetchInterval: (query) => preparingEvery(query.state.data),
 });
 

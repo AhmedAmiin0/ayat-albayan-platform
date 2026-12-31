@@ -3,6 +3,7 @@ export { BOOK_ID, VERSION } from './book-state.builder';
 export {
   aBookPagesAnswer,
   aLessonBook,
+  aPdf,
   aRoomBook,
   aTypedText,
   LESSON_ID,

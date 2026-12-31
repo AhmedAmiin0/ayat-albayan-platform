@@ -13,6 +13,7 @@ import {
   bookKeys,
   bookPageQuery,
   roomBooksQuery,
+  saysToLibrary,
   typedTextQuery,
   uploadsHere,
   uploadsToLibrary,
@@ -23,7 +24,8 @@ const base = `/meetings/${MEETING_ID}/books`;
 
 describe('a meeting reads its books on its own routes (docs/82 §3)', () => {
   it('the list, typed books included, keeps what the meeting says about uploads', async () => {
-    const api = answeringCall({ books: [aRoomBook()], can_upload: false });
+    const answer = { books: [aRoomBook()], can_upload: false, uploads_to_library: false };
+    const api = answeringCall(answer);
     const query = roomBooksQuery(api.call, MEETING_ROOM);
     expect(bookKeys.meeting).toBe(meetingBookRoutes.list.key);
     expect(query.queryKey).toEqual(bookKeys.meeting.of({ id: MEETING_ID, typed: '1' }));
@@ -61,10 +63,19 @@ describe('a meeting reads its books on its own routes (docs/82 §3)', () => {
     expect(uploadsHere({ ...lesson, canUpload: false })).toBe(false);
   });
 
-  it('an admin without uploads of their own adds to the library; a teacher never does', () => {
-    expect(uploadsToLibrary('admin', { books: [], can_upload: true })).toBe(true);
-    expect(uploadsToLibrary('admin', { books: [], own_pending: [] })).toBe(false);
-    expect(uploadsToLibrary('admin', undefined)).toBe(false);
-    expect(uploadsToLibrary('teacher', { books: [], can_upload: true })).toBe(false);
+  it('only the meeting’s own answer says that a file joins the library', () => {
+    expect(uploadsToLibrary({ books: [], uploads_to_library: true })).toBe(true);
+    expect(uploadsToLibrary({ books: [], uploads_to_library: false })).toBe(false);
+    expect(uploadsToLibrary({ books: [], can_upload: true })).toBe(false);
+    expect(uploadsToLibrary(undefined)).toBe(false);
+  });
+
+  it('the hint about the library gives way to the row of a file being prepared', () => {
+    const list = { books: [], uploads_to_library: true };
+    const row = { id: BOOK_ID, title: 'ملفي', failure: null };
+    const processing = { ...list, own_pending: [{ ...row, status: 'processing' as const }] };
+    const failed = { ...list, own_pending: [{ ...row, status: 'failed' as const }] };
+    expect([list, processing, failed].map(saysToLibrary)).toEqual([true, false, true]);
+    expect(saysToLibrary({ ...list, uploads_to_library: false })).toBe(false);
   });
 });
