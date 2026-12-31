@@ -63,6 +63,13 @@ const checkedWith =
     return answer;
   };
 
+const phaseActions = (dispatch: ActionDispatch<[PhaseEvent]>) => ({
+  /** One's own end for everyone (only a reopener may end): final unless reopened in time. */
+  endedForAll: (reopenUntil: string | null) =>
+    dispatch({ type: 'ended', reopenUntil, mayReopen: true }),
+  retry: () => dispatch({ type: 'retry' }),
+});
+
 /** The room screen's whole state: its phase, LiveKit's snapshot, the preview and the controls. */
 export function useRoomSession(input: RoomSessionInput) {
   const { platform, target, fetchJoin, direct = false, rememberChoice = false } = input;
@@ -73,7 +80,7 @@ export function useRoomSession(input: RoomSessionInput) {
   const wish = useWish({
     devices: platform.devices,
     keeps: target.kind === 'lesson',
-    camAllowed: access.answer.cam === 'granted',
+    allowed: access.answer,
     direct,
     remember: rememberChoice,
   });
@@ -103,6 +110,7 @@ export function useRoomSession(input: RoomSessionInput) {
     phase,
     snap,
     preview,
+    remembers: wish.remembers,
     controls,
     joined: room.joined,
     /** When this join went live (epoch ms): the recording pill's timer. */
@@ -110,9 +118,6 @@ export function useRoomSession(input: RoomSessionInput) {
     ...answers,
     join,
     leave: room.leave,
-    /** One's own end for everyone (only a reopener may end): final unless reopened in time. */
-    endedForAll: (reopenUntil: string | null) =>
-      dispatch({ type: 'ended', reopenUntil, mayReopen: true }),
-    retry: () => dispatch({ type: 'retry' }),
+    ...phaseActions(dispatch),
   };
 }

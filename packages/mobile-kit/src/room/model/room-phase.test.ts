@@ -28,6 +28,8 @@ test('allowed since the permission step opened: a device that was not, and now i
   const ask: RoomPhase = { step: 'permission', answer };
   expect(allowedSince(ask, answer)).toBe(false);
   expect(allowedSince(ask, G)).toBe(true);
+  const both: RoomPhase = { step: 'permission', answer: { mic: 'denied', cam: 'denied' } };
+  expect(allowedSince(both, { mic: 'granted', cam: 'denied' })).toBe(true);
   expect(allowedSince(live, G)).toBe(false);
 });
 

@@ -2,6 +2,7 @@ import { act, screen } from '@testing-library/react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { MediaAnswer } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
+import { MIC_ONLY, NO_CAM } from './lessons-kit';
 import { ALL, backInApp, connected, mount, NO, outOfApp, press, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
@@ -123,16 +124,22 @@ test.each([
   expect(p.devices.save).not.toHaveBeenCalled();
 });
 
-test('allowed in the settings, then «continue without»: nothing opens until the join', async () => {
-  p = fakePlatform({ ...ALL, cam: 'denied' });
-  p.devices.load.mockResolvedValue(ALL_ON);
-  await mount(p, { rememberChoice: true });
-  p.media.check.mockResolvedValue(ALL);
-  await settle(outOfApp);
-  await settle(backInApp);
-  await press(R.permission.skip);
-  expect(screen.getByTestId('room-preview')).toBeTruthy();
-  expect(p.client.connect).not.toHaveBeenCalled();
-  await press(R.preview.join);
-  expect(p.client.connect.mock.calls[0]?.[1]).toEqual(ALL_ON);
-});
+test.each([
+  { allows: 'the camera', before: { ...ALL, cam: 'denied' }, after: ALL, kept: ALL_ON },
+  { allows: 'the microphone', before: NO, after: NO_CAM, kept: MIC_ONLY },
+] as const)(
+  '$allows allowed in the settings, then «continue without»: the join waits',
+  async (at) => {
+    p = fakePlatform(at.before);
+    p.devices.load.mockResolvedValue(at.kept);
+    await mount(p, { rememberChoice: true });
+    p.media.check.mockResolvedValue(at.after);
+    await settle(outOfApp);
+    await settle(backInApp);
+    await press(R.permission.skip);
+    expect(screen.getByTestId('room-preview')).toBeTruthy();
+    expect(p.client.connect).not.toHaveBeenCalled();
+    await press(R.preview.join);
+    expect(p.client.connect.mock.calls[0]?.[1]).toEqual(at.kept);
+  },
+);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { DeviceChoice, DeviceMemory } from '../../model/device-memory.types';
-import type { MediaWish } from '../../model/room-types';
-import { cameraChosen, choiceAt, complete, knownWish, startWish } from './kept';
+import type { CamMicAnswer, MediaWish } from '../../model/room-types';
+import { cameraChosen, choiceAt, complete, keptForNext, knownWish, startWish } from './kept';
 import type { Entry, Kept, Wish } from './wish.types';
 
 interface KeptInput {
@@ -11,8 +11,8 @@ interface KeptInput {
 }
 
 interface WishInput extends Entry, KeptInput {
-  /** The phone allows the camera now. */
-  camAllowed: boolean;
+  /** What the phone allows now. */
+  allowed: CamMicAnswer;
 }
 
 /** The kept choice as it is read, and what is written into it. */
@@ -43,7 +43,7 @@ function useKept({ devices, keeps }: KeptInput) {
   return { kept, allowCamera, read, save };
 }
 
-export function useWish({ devices, keeps, camAllowed, ...entry }: WishInput): Wish {
+export function useWish({ devices, keeps, allowed, ...entry }: WishInput): Wish {
   const { kept, allowCamera, read, save } = useKept({ devices, keeps });
   const [pressed, setPressed] = useState<Partial<MediaWish>>({});
   const [chosen, setChosen] = useState<Partial<MediaWish>>({});
@@ -56,7 +56,9 @@ export function useWish({ devices, keeps, camAllowed, ...entry }: WishInput): Wi
     wanted,
     known: knownWish(wanted, pressed, kept),
     ready: kept !== undefined,
-    straight: entry.direct || (entry.remember && (entered || complete(kept, camAllowed))),
+    remembers: keeps && keptForNext(entry, allowed),
+    straight:
+      entry.direct || (entry.remember && (entered || complete(kept, allowed.cam === 'granted'))),
     choose: (part) => {
       press(part);
       setChosen((was) => ({ ...was, ...part }));
