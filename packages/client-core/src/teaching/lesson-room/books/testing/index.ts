@@ -6,4 +6,7 @@ export {
   aRoomBook,
   aTypedText,
   LESSON_ID,
+  LESSON_ROOM,
+  MEETING_ID,
+  MEETING_ROOM,
 } from './lesson-book.builder';

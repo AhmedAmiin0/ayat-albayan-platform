@@ -2,7 +2,9 @@ import {
   ownPendingOf,
   sheetActions,
   sheetBooks,
-  useLessonBooks,
+  useRoomBookList,
+  uploadsHere,
+  uploadsToLibrary,
   useStageShown,
 } from '@ab/client-core/books';
 import type { LessonRoomBookList } from '@ab/shared';
@@ -15,7 +17,7 @@ import type { BooksSheetProps } from './BooksSheet.types';
  */
 export function useBooksSheet({ books, access, mushaf }: BooksSheetProps) {
   const [query, setQuery] = useState('');
-  const read = useLessonBooks({ call: access.call, lessonId: access.lessonId, on: true });
+  const read = useRoomBookList({ call: access.call, target: access.target, on: true });
   const shown = useStageShown(books.store, mushaf.mushaf);
   const hide = books.sheet.hide;
   return {
@@ -24,6 +26,8 @@ export function useBooksSheet({ books, access, mushaf }: BooksSheetProps) {
     isEmpty: (data: LessonRoomBookList) => data.books.length === 0,
     list: sheetBooks(read.data?.books ?? [], query),
     own: ownPendingOf(read.data),
+    uploads: uploadsHere({ target: access.target, canUpload: books.canUpload, list: read.data }),
+    toLibrary: uploadsToLibrary(books.store.me.role, read.data),
     query,
     setQuery,
     quran: mushaf.canShare,

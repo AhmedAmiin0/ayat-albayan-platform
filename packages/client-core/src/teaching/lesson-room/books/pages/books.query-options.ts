@@ -1,17 +1,13 @@
-import {
-  lessonBookRoutes,
-  type BookPages,
-  type LessonRoomBookList,
-  type TypedBookText,
-} from '@ab/shared';
+import type { RoomTarget } from '@ab/schedule';
+import type { BookPages, LessonRoomBookList, TypedBookText } from '@ab/shared';
 import type { Call } from '../../../../core/http';
-import { routeQuery } from '../../../../core/query';
+import { bookReads } from './book-reads';
 import { bookKeys } from './books.keys';
 import type {
   BookPageAt,
   BookPageQuery,
   BookPageView,
-  LessonBooksQuery,
+  RoomBooksQuery,
   TypedTextAt,
   TypedTextQuery,
 } from './books-pages.types';
@@ -32,9 +28,9 @@ const preparing = (list: LessonRoomBookList | undefined): boolean =>
 export const preparingEvery = (list: LessonRoomBookList | undefined): number | false =>
   preparing(list) ? BOOK_PREPARING_EVERY_MS : false;
 
-/** GET /lessons/:id/books?typed=1: what the lesson's teacher may open now, typed books too. */
-export const lessonBooksQuery = (call: Call, lessonId: string): LessonBooksQuery => ({
-  ...routeQuery(call, lessonBookRoutes.list, { id: lessonId, typed: '1' }),
+/** GET …/:id/books?typed=1: what whoever leads this room may open now, typed books too. */
+export const roomBooksQuery = (call: Call, room: RoomTarget): RoomBooksQuery => ({
+  ...bookReads(call, room.kind).list(room.id),
   // poll: no Realtime channel carries lesson_book.updated to staff clients yet; read again only
   // while the sheet is open (its query is enabled) and the teacher's own upload is processing.
   refetchInterval: (query) => preparingEvery(query.state.data),
@@ -48,13 +44,13 @@ function pageOf(answer: BookPages, page: number): BookPageView {
 
 /** One page's signed image; the room token goes in the body, never in a URL or the key. */
 export function bookPageQuery(call: Call, at: BookPageAt): BookPageQuery {
-  const params = { id: at.lessonId, bookId: at.bookId };
+  const params = { id: at.target.id, bookId: at.bookId };
   const body = { room_token: at.token, from: at.page, to: at.page };
   return {
     queryKey: bookKeys.page(at.bookId, at.version, at.page),
     queryFn: async (context) =>
       pageOf(
-        await call({ route: lessonBookRoutes.pages, params, body, signal: context?.signal }),
+        await bookReads(call, at.target.kind).pages({ params, body, signal: context?.signal }),
         at.page,
       ),
     staleTime: BOOK_PAGE_STALE_MS,
@@ -74,13 +70,13 @@ function sameVersion(answer: TypedBookText, version: string): TypedBookText {
  * version's text never changes, so it is read once per room and kept.
  */
 export function typedTextQuery(call: Call, at: TypedTextAt): TypedTextQuery {
-  const params = { id: at.lessonId, bookId: at.bookId };
+  const params = { id: at.target.id, bookId: at.bookId };
   const body = { room_token: at.token };
   return {
     queryKey: bookKeys.text(at.bookId, at.version),
     queryFn: async (context) =>
       sameVersion(
-        await call({ route: lessonBookRoutes.text, params, body, signal: context?.signal }),
+        await bookReads(call, at.target.kind).text({ params, body, signal: context?.signal }),
         at.version,
       ),
     staleTime: Number.POSITIVE_INFINITY,

@@ -52,7 +52,7 @@ export const QUIET: RoomScreenShare = {
   grants: { asks: [], sharers: [], error: null, allow: noop, notNow: noop, revoke: noop },
 };
 
-const ACCESS = { call: noop, lessonId: 'l-1', token: 'tok' };
+const ACCESS = { call: noop, target: { kind: 'lesson', id: 'l-1' } as const, token: 'tok' };
 
 /** A teacher's link video, switch on. */
 export const aVideo = (): RoomVideo => ({

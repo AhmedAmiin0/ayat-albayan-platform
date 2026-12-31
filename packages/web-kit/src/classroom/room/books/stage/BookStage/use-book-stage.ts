@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BookPageArea } from '@ab/web-kit/classroom/room/books/stage/BookPageArea';
 import { TypedPageArea } from '@ab/web-kit/classroom/room/books/stage/TypedPageArea';
 import type { BookStageProps } from './BookStage.types';
+import { watchLineOf } from './book-stage.helpers';
 
 /** The shared book's frame: whose column shows, and the page to read once a book is open. */
 export function useBookStage({ room }: BookStageProps) {
@@ -20,5 +21,6 @@ export function useBookStage({ room }: BookStageProps) {
     Area: book?.typed === true ? TypedPageArea : BookPageArea,
     student,
     watches: !status.leads && !student,
+    watchLine: watchLineOf(access),
   };
 }

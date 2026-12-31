@@ -47,7 +47,7 @@ const boardInput = (
   options: options ?? { enabled: false },
 });
 
-/** The shared book rides on the same room; its pages are read with the lesson and room token. */
+/** The shared book rides on the same room; its pages are read by its target and token. */
 const booksInput = (
   session: ReturnType<typeof useRoomSession>,
   options: BookRoomOptions | undefined,
@@ -57,7 +57,7 @@ const booksInput = (
   join: {
     role: roleOf(session.joined),
     meet: isMeet(session.joined),
-    lessonId: session.target.kind === 'lesson' ? session.target.id : null,
+    target: session.target,
     token: session.joined?.token ?? null,
   },
   options: options ?? { enabled: false },

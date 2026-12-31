@@ -38,7 +38,7 @@ export function BookStage(props: BookStageProps) {
       <aside className="flex shrink-0 flex-col gap-3 empty:hidden lg:w-72">
         <BookTools room={props.room} pen={s.pen} />
         <BookMarksPanel room={props.room} />
-        {s.watches && <p className="text-xs text-ink-2">{t.bookRoom.watch}</p>}
+        {s.watches && <p className="text-xs text-ink-2">{s.watchLine}</p>}
       </aside>
     </section>
   );

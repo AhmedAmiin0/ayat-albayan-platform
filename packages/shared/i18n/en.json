@@ -7108,6 +7108,7 @@
     },
     "upload": {
       "pick": "Upload a PDF",
+      "toLibrary": "Your file joins the lesson library; teachers see it once it is given to them there.",
       "busy": "Uploading the file…",
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
@@ -7133,6 +7134,7 @@
     "studentHint": "Your teacher lets you highlight, point and mark on the page.",
     "perm": "Highlighting on the page",
     "watch": "You see the page and its marks as they are made; they reach the lesson report after it ends.",
+    "watchMeeting": "You see the page and its marks as they are made.",
     "note": {
       "label": "Note on the mark",
       "save": "Save the note",

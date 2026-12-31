@@ -23,7 +23,12 @@ export function useBookUpload(input: BookUploadInput): BookUpload {
   const send = useMutation({
     mutationFn: (file: PickedFile) =>
       uploadOwnBook(input, file, { onStage: setStage, onProgress: setProgress }),
-    onSuccess: () => client.invalidateQueries({ queryKey: bookKeys.lesson.all }),
+    onSuccess: () =>
+      Promise.all(
+        [bookKeys.lesson.all, bookKeys.meeting.all].map((queryKey) =>
+          client.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
   const STATES: Readonly<Record<typeof send.status, BookUploadState>> = {
     idle: 'idle',

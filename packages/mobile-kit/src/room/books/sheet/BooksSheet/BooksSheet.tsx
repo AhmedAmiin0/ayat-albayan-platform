@@ -40,7 +40,7 @@ export function BooksSheet(props: BooksSheetProps) {
           />
         ))}
         {s.anyShown ? <Button variant="danger" label={s.words.stop} onPress={s.stop} /> : null}
-        <BookUploads uploads={s.uploads} own={s.own} list={s.read.data} />
+        <BookUploads uploads={s.uploads} own={s.own} list={s.read.data} toLibrary={s.toLibrary} />
       </View>
     </Sheet>
   );

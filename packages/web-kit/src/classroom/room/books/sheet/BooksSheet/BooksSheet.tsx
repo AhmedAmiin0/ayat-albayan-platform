@@ -39,8 +39,13 @@ export function BooksSheet(props: BooksSheetProps) {
         </Button>
       )}
       <OwnUploads books={s.own} />
-      {props.books.canUpload && (
-        <BookUploadLine books={props.books} access={props.access} list={s.read.data} />
+      {s.uploads && (
+        <BookUploadLine
+          books={props.books}
+          access={props.access}
+          list={s.read.data}
+          toLibrary={s.toLibrary}
+        />
       )}
     </Drawer>
   );
