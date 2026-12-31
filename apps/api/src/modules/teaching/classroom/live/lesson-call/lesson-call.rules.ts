@@ -1,6 +1,7 @@
 import {
   heldOnMeet,
   isClosedLesson,
+  lessonAcademyDefault,
   lessonCallGate,
   meetingModeOf,
   type LessonCallRefusal,
@@ -23,7 +24,7 @@ export function callRefusal(lesson: CallLesson, facts: GateFacts): LessonCallRef
   const onMeet = heldOnMeet(
     meetingModeOf(lesson.meeting_mode),
     lesson.meeting_link,
-    facts.academyAuto,
+    lessonAcademyDefault(lesson.package, facts.academy),
   );
   return lessonCallGate({ ...facts, enabled: facts.enabled && !onMeet, lesson: ended });
 }

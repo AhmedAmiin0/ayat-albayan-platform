@@ -1,4 +1,4 @@
-import { familyLessonLink, type LessonCallDirection } from '@ab/schedule';
+import { familyLessonLink, isTrialPackage, type LessonCallDirection } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
@@ -39,7 +39,8 @@ export class LessonCallRepo {
     const overrides = lesson_students.map((s) => s.student.meeting_link_override);
     return {
       ...lesson,
-      trial: rule?.package === 'trial',
+      trial: isTrialPackage(rule?.package),
+      package: rule?.package ?? null,
       meeting_mode: row.teacher.meeting_mode,
       meeting_link: familyLessonLink(row.meeting_link, overrides),
     };
