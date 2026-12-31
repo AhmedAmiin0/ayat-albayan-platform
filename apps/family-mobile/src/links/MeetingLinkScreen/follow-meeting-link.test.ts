@@ -62,3 +62,14 @@ test('a room that opened while it was decided wins', async () => {
   expect(router.navigate).not.toHaveBeenCalled();
   expect(openURL).not.toHaveBeenCalled();
 });
+
+test('a reader who left while the browser opened is not taken back twice', async () => {
+  let here = true;
+  openURL.mockImplementation(async () => {
+    here = false;
+    return true;
+  });
+  await followMeetingLink(link, { signedIn: false, here: () => here });
+  expect(openURL).toHaveBeenCalledTimes(1);
+  expect(router.back).not.toHaveBeenCalled();
+});

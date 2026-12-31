@@ -28,6 +28,12 @@ async function ownMeeting(ref: PortalMeetingRef | null): Promise<PortalMeetingRe
   return mine ? ref : null;
 }
 
+/** The web page, then off the link, unless the reader left it while the browser opened. */
+async function openPage(link: MeetingLink, known: Known): Promise<void> {
+  await Linking.openURL(meetingPageUrl(link.token));
+  if (known.here()) leaveLink(known.signedIn);
+}
+
 /**
  * The meeting's room for this login's own student while rooms are in the app; a running room wins,
  * also one that opened meanwhile. Everyone else, signed out included, gets the meeting's web page
@@ -41,6 +47,5 @@ export async function followMeetingLink(link: MeetingLink, known: Known): Promis
     openLinkedOnce(meetingHref(ref));
     return;
   }
-  await Linking.openURL(meetingPageUrl(link.token));
-  leaveLink(known.signedIn);
+  await openPage(link, known);
 }
