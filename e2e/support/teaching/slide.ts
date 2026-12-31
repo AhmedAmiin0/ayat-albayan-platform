@@ -26,9 +26,8 @@ export async function mouseSlide(page: Page, words: { from: Locator; to: Locator
   await page.mouse.up();
 }
 
-/** The same with a finger (CDP touch events, so the browser's own scrolling rules apply). */
-export async function touchSlide(page: Page, words: { from: Locator; to: Locator }): Promise<void> {
-  const [from, to] = [await middleOf(words.from), await middleOf(words.to)];
+/** One finger from a spot to another (CDP touch events, so the browser's own scrolling applies). */
+async function fingerAcross(page: Page, { from, to }: { from: Spot; to: Spot }): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: Spot[]) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
@@ -39,6 +38,19 @@ export async function touchSlide(page: Page, words: { from: Locator; to: Locator
     await touch('touchMove', [at]);
   }
   await touch('touchEnd', []);
+}
+
+/** The slide with a finger. */
+export async function touchSlide(page: Page, words: { from: Locator; to: Locator }): Promise<void> {
+  await fingerAcross(page, { from: await middleOf(words.from), to: await middleOf(words.to) });
+}
+
+const SCROLL_PX = 160;
+
+/** A finger on a word that scrolls the page, a little askew as a thumb goes. */
+export async function touchScroll(page: Page, word: Locator): Promise<void> {
+  const from = await middleOf(word);
+  await fingerAcross(page, { from, to: { x: from.x - SCROLL_PX / 4, y: from.y - SCROLL_PX } });
 }
 
 /** The keys of the words on each printed line, top to bottom, in reading order. */

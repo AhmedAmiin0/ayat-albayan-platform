@@ -10,10 +10,11 @@ import {
   seedLiveLesson,
   shareMushaf,
 } from '../../support/teaching/mushaf-room';
-import { mouseSlide, touchSlide, wordLines } from '../../support/teaching/slide';
+import { mouseSlide, touchScroll, touchSlide, wordLines } from '../../support/teaching/slide';
 
 // docs/82 §5: a slide over a line of the shared page marks each word it crosses, seen live on the
-// other side; a second slide switches nothing off, and a tap still toggles.
+// other side; a second slide switches nothing off, and a tap still toggles; a finger that
+// scrolls marks nothing.
 
 test.use({ launchOptions: { args: MEDIA_FLAGS } });
 
@@ -36,8 +37,11 @@ test.describe('marking by sliding in the live room', () => {
     await expectConnected(student, 2);
     await shareMushaf(teacher, [student]);
     const both = [teacher, student];
-    const [line = [], next = []] = (await wordLines(teacher)).filter((keys) => keys.length > 2);
+    const [line = [], next = [], ...rest] = (await wordLines(teacher)).filter(
+      (keys) => keys.length > 2,
+    );
     const [, tapped = ''] = line;
+    const last = rest.at(-1) ?? [];
     const ends = (keys: string[]) => ({
       from: mushaf(teacher).word(keys[0] ?? ''),
       to: mushaf(teacher).word(keys.at(-1) ?? ''),
@@ -59,6 +63,11 @@ test.describe('marking by sliding in the live room', () => {
     await mushaf(teacher).tool('tajweed').click();
     await touchSlide(teacher, ends(next));
     await expectMarks(both, next, 'tajweed');
+
+    const marks = teacher.locator('[data-mark]');
+    const before = await marks.count();
+    await touchScroll(teacher, mushaf(teacher).word(last[0] ?? ''));
+    await expect(marks).toHaveCount(before);
     await closeAll(both);
   });
 });
