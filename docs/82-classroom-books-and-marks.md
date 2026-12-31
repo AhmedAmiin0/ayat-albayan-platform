@@ -33,14 +33,14 @@ and no existing answer gains a field. New data comes from new routes, whose answ
 `lesson-books`: the list `GET /meetings/:id/books`, and a book's pages and text by the room token in the
 body, as for a lesson.
 
-| Who leads | The list |
-|---|---|
-| A teacher | the books open to all teachers and those given to them; their own PDFs too if they created the meeting |
-| An admin | ready and switched-on library books, never another teacher's own; their own PDFs as a teacher has |
-| An assistant or sales login that created the meeting | the books open to all teachers |
+| Who leads                                            | The list                                                                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| A teacher                                            | the books open to all teachers and those given to them; their own PDFs too if they created the meeting |
+| An admin                                             | ready and switched-on library books, never another teacher's own; their own PDFs as a teacher has      |
+| An assistant or sales login that created the meeting | the books open to all teachers                                                                         |
 
 - The list asks for the permission and the role check of the meeting's join: whoever can lead can read it,
-  nobody else. Its answer carries `can_upload`.
+  nobody else. Its answer carries `can_upload` and `uploads_to_library`.
 - Pages and text need a room token signed for this very meeting, the meeting joinable now
   (`canJoinMeeting`), and the book ready and switched on. A teacher's own book is served only in a meeting
   that teacher created. In a meeting somebody else created `can_upload` is false for a teacher.
@@ -57,8 +57,17 @@ kits, and the route set comes from a table by kind. Query keys hold no token. An
 lists. A guest, a guardian and an invited family see no books button.
 
 **Uploads in the sheet.** An admin's PDF without a teacher record becomes a library book (docs/81 §7). The
-sheet says that teachers see it after it is given to them in the library. The button is hidden when
+meeting's list says so (`uploads_to_library`), and the sheet says that teachers see it after it is given
+to them in the library. In `own_pending` the list then names the library uploads this admin added that are
+being prepared or failed lately, within the limits of a teacher's own; never another person's, and never a
+teacher's own book. An assistant or a sales login gets none. While a file is being prepared its row stands
+alone: the list is read again until the book appears by itself, or the row says why it failed. A lesson's
+list does not name a library file, so there the line after the upload stays. The button is hidden when
 `can_upload` is false.
+
+**A lesson of another teacher.** Its list is refused to an admin (`not_lesson_teacher`). The sheet then says
+in one plain line that the teacher of the lesson opens its books, with no retry, and the refusal is not
+asked for again. The Quran and the stop button stay. Any other failure keeps its line and its retry.
 
 ## 4. One button to show and hide
 
@@ -94,8 +103,9 @@ not updated already merges them. So a leader who joined while the book was hidde
 one who shows it, and its own answer to a reconnecting leader no longer takes them away. A book without
 marks sends nothing more. Two limits stay. Only the leader who opens sends: when the one who joined late
 opens the book itself, it still lacks the others' marks. And adding cannot erase: a mark that was erased
-while a leader was away, before the book was hidden, comes back when that leader shows the book. **Do not** send a sync with `first: true` there: it replaces what other leaders marked, and those
-marks go to the lesson report.
+while a leader was away, before the book was hidden, comes back when that leader shows the book. **Do not**
+send a sync with `first: true` there: it replaces what other leaders marked, and those marks go to the
+lesson report.
 
 **Look.** On the web the words are hidden below `sm`, so its icon differs from the book's (`stop` while
 on). On the phone it must fit at 360 wide beside the microphone card and «المزيد»; there the short words
