@@ -14,7 +14,6 @@ import { useBooksSheet } from './use-books-sheet';
 /** Each row names what goes on the stage; the one shown now is pressed and says so. */
 export function BooksSheet(props: BooksSheetProps) {
   const s = useBooksSheet(props);
-  const teacherOnly = <p className="text-sm text-ink-3">{t.bookRoom.sheet.teacherOnly}</p>;
   return (
     <Drawer title={t.bookRoom.sheet.title} onClose={props.books.sheet.hide}>
       {s.quran && <QuranRow on={s.quranOn} onPick={s.showQuran} />}
@@ -28,7 +27,13 @@ export function BooksSheet(props: BooksSheetProps) {
       )}
       <QueryState
         query={s.read}
-        error={s.refused ? teacherOnly : <SheetRetry onRetry={s.retry} />}
+        error={
+          s.refused ? (
+            <p className="text-sm text-ink-3">{t.bookRoom.sheet.teacherOnly}</p>
+          ) : (
+            <SheetRetry onRetry={s.retry} />
+          )
+        }
         isEmpty={s.isEmpty}
         empty={<p className="text-sm text-ink-3">{t.bookRoom.sheet.empty}</p>}
       >
