@@ -46,12 +46,12 @@ function showLast(client: QueryClient, room: Shower): void {
 /**
  * In a lesson only its teacher opens books; an admin visiting it has the mushaf (docs/82 §4). An
  * admin joins as admin in their own lesson too: there the lesson's list is answered, not refused,
- * so it is read once there is a book to show again.
+ * so it is read once there is a book to hide or to show again.
  */
-function useOpensBooks({ books, access }: Room, last: LastBook | null): boolean {
+function useOpensBooks({ books, access }: Room, hasBook: boolean): boolean {
   const { call, target } = access;
   const mayTeach = target.kind === 'lesson' && books.me.role === 'admin';
-  const enabled = mayTeach && last !== null;
+  const enabled = mayTeach && hasBook;
   const list = useQuery({ ...roomBooksQuery(call, target), enabled, refetchInterval: false });
   const leadsHere = target.kind === 'meeting' || books.me.role === 'teacher';
   return leadsHere || list.data !== undefined;
@@ -66,7 +66,7 @@ export function useHideOrShow(input: StageToggleInput): StageToggle | null {
   const { books, mushaf, quranOn } = input;
   const { book, quran } = useStageShown(books, mushaf);
   const last = useStore(books.state, (s) => s.last);
-  const opensBooks = useOpensBooks(input, last);
+  const opensBooks = useOpensBooks(input, book !== null || last !== null);
   const offer = stageOffer({ book, quran, last, opensBooks, quranOn });
   const sheet = sheetActions({ books, mushaf, hide: () => undefined });
   const hideQuran = () => {

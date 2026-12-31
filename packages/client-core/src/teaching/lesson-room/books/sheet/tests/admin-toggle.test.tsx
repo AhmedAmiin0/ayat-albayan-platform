@@ -53,6 +53,12 @@ describe('the button of an admin in a lesson (docs/82 §4)', () => {
     },
   );
 
+  it('the lesson’s own teacher can hide a book that a reload brought back on the stage', async () => {
+    const a = anAdmin(() => ({ books: [aRoomBook()] }));
+    act(() => a.books.state.setState({ book, page: 3 }));
+    await waitFor(() => expect(a.offers()).toBe('hide book'));
+  });
+
   it('one who only visits is refused the list: only the mushaf, before and after a book', async () => {
     const a = anAdmin(refused);
     act(() => a.books.receive({ t: 'open', b: BOOK_ID, v: VERSION, p: 2 }, TEACHER));
