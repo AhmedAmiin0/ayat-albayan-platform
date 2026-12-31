@@ -1,4 +1,4 @@
-import { useEffect, type ActionDispatch } from 'react';
+import { useEffect, useEffectEvent, type ActionDispatch } from 'react';
 import { AppState } from 'react-native';
 import { closedBy, type PhaseEvent } from '../model/room-phase';
 import type { CamMicAnswer, RoomClient, RoomPlatform } from '../model/room-types';
@@ -7,33 +7,33 @@ interface LifecycleInput {
   client: RoomClient;
   platform: RoomPlatform;
   dispatch: ActionDispatch<[PhaseEvent]>;
-  /** The permissions read (on open, and again back from the settings): the preview's camera. */
-  onChecked: (answer: CamMicAnswer) => void;
+  /** The permissions read, on open and again back in the app; returns what now holds. */
+  onChecked: (answer: CamMicAnswer) => CamMicAnswer;
 }
 
 /** The permission check on open, and again when the app comes back (from the device settings). */
 function usePermissionCheck({ platform, dispatch, onChecked }: Omit<LifecycleInput, 'client'>) {
+  const checked = useEffectEvent(onChecked);
   useEffect(() => {
     let live = true;
     void platform.media.check().then((answer) => {
       if (!live) return;
-      onChecked(answer);
-      dispatch({ type: 'checked', answer });
+      dispatch({ type: 'checked', answer: checked(answer) });
     });
-    // Returning from settings with permission granted clears the blocked notice (preview only).
+    // Back from the settings: the preview's notice and the room's microphone card follow.
     const back = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       void platform.media.check().then((answer) => {
         if (!live) return;
-        onChecked(answer);
-        dispatch({ type: 'rechecked', answer });
+        checked(answer);
+        dispatch({ type: 'rechecked' });
       });
     });
     return () => {
       live = false;
       back.remove();
     };
-  }, [platform, dispatch, onChecked]);
+  }, [platform, dispatch]);
 }
 
 /**

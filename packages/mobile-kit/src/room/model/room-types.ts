@@ -1,6 +1,8 @@
 import type { JoinRole } from '@ab/schedule';
 import type { ComponentType } from 'react';
 import type { AudioOutput } from './audio-output';
+import type { DeviceMemory } from './device-memory.types';
+import type { MediaAnswer, MicProblem, MicTurn } from './mic';
 import type { RoomData } from './room-data.types';
 
 /**
@@ -77,24 +79,21 @@ export interface MediaWish {
 export interface RoomClient extends RoomData {
   /**
    * Connects, then turns on what `media` asks for; a refused device stays off (never a failed
-   * join).
+   * join). Resolves to how the microphone went.
    */
-  connect: (join: RoomCredentials, media: MediaWish) => Promise<void>;
+  connect: (join: RoomCredentials, media: MediaWish) => Promise<MicTurn>;
   disconnect: () => void;
   /** The screen is gone: disconnects, and a pending or later connect rejects (no room left). */
   close: () => void;
   snapshot: () => RoomSnapshot;
   subscribe: (listener: () => void) => () => void;
-  setMic: (on: boolean) => Promise<void>;
+  setMic: (on: boolean) => Promise<MicTurn>;
   setCamera: (on: boolean) => Promise<void>;
   /** One's screen on or off; resolves false when the phone refused (the system dialog). */
   setScreenShare: (on: boolean) => Promise<boolean>;
   /** Front ↔ back; resolves to true when the front camera is in use afterwards. */
   switchCamera: () => Promise<boolean>;
 }
-
-/** A permission answer: `blocked` = «don't ask again», only the device settings can lift it. */
-export type MediaAnswer = 'granted' | 'denied' | 'blocked';
 
 export interface CamMicAnswer {
   mic: MediaAnswer;
@@ -116,12 +115,6 @@ export interface RoomAudio {
   next: (current: AudioOutput | null) => Promise<AudioOutput | null>;
 }
 
-/** The last device choice, kept on the phone: later joins skip the preview with it. */
-export interface DeviceMemory {
-  load: () => Promise<MediaWish | null>;
-  save: (wish: MediaWish) => Promise<void>;
-}
-
 /** Keeps the phone's screen on during a live lesson; a build without it does nothing. */
 export interface ScreenAwake {
   keepOn: () => void;
@@ -135,7 +128,16 @@ export interface RoomPlatform {
   Video: ComponentType<{ video: unknown; mirror: boolean; fit: 'cover' | 'contain' }>;
   PreviewVideo: ComponentType<{ streamUrl: string }>;
   openPreview: () => Promise<PreviewCamera | null>;
-  media: { check: () => Promise<CamMicAnswer>; ask: () => Promise<CamMicAnswer> };
+  media: {
+    /** Whether a check can say no: iOS answers granted to each one. */
+    tellsRefusal: boolean;
+    check: () => Promise<CamMicAnswer>;
+    ask: () => Promise<CamMicAnswer>;
+    askMic: () => Promise<MediaAnswer>;
+    askCam: () => Promise<MediaAnswer>;
+  };
+  /** Tells the app's error report why a microphone stayed off: the reason alone, no person. */
+  reportMicOff: (problem: MicProblem) => void;
   audio: RoomAudio;
   devices: DeviceMemory;
   screen: ScreenAwake;
