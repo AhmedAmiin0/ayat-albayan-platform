@@ -1,4 +1,4 @@
-import type { LessonCallDirection } from '@ab/schedule';
+import { familyLessonLink, type LessonCallDirection } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
@@ -35,8 +35,14 @@ export class LessonCallRepo {
       await this.db.from('lessons').select(LESSON_SELECT).eq('id', id).maybeSingle(),
     );
     if (!row) return null;
-    const { rule, ...lesson } = row;
-    return { ...lesson, trial: rule?.package === 'trial' };
+    const { rule, lesson_students, ...lesson } = row;
+    const overrides = lesson_students.map((s) => s.student.meeting_link_override);
+    return {
+      ...lesson,
+      trial: rule?.package === 'trial',
+      meeting_mode: row.teacher.meeting_mode,
+      meeting_link: familyLessonLink(row.meeting_link, overrides),
+    };
   }
 
   /** The student when they are on the lesson, with their family logins; null otherwise. */
