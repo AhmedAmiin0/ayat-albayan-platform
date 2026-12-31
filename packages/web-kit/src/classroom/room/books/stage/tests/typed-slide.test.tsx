@@ -6,6 +6,7 @@ import {
   bookSent,
   openBookRoom,
 } from '@ab/web-kit/classroom/room/books/testing/book-room.fixture';
+import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { slideOver } from '@ab/web-kit/classroom/room/slide/testing/slide-over';
 
 const TEACHER = { identity: 'teacher-1', role: 'teacher' } as const;
@@ -26,6 +27,7 @@ describe('sliding over a typed book (docs/82 §5)', () => {
     fireEvent.click(screen.getByTestId('books-button'));
     fireEvent.click(await screen.findByRole('button', { name: /تحفة الأطفال/ }));
     await screen.findByTestId('typed-page');
+    expect(screen.getByText(t.bookRoom.slideHint)).toBeTruthy();
     slide();
     slide();
     expect(marked()).toEqual(['mistake', 'mistake', 'mistake']);

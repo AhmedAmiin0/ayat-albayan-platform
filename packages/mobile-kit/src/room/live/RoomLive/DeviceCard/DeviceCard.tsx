@@ -2,7 +2,7 @@ import { CamNotice } from '../CamNotice';
 import { MicNotice } from '../MicNotice';
 import type { RoomLiveProps } from '../RoomLive.types';
 
-/** One notice at a time: the camera's answers a press just now, so it stands before the other. */
+/** One notice at a time: the camera's stands first, as pressing the microphone clears it. */
 export function DeviceCard({ controls }: Pick<RoomLiveProps, 'controls'>) {
   if (controls.camOff) {
     return (

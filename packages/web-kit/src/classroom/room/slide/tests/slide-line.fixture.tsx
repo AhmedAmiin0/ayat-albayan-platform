@@ -48,6 +48,8 @@ const PRIMARY = { pointerId: 1, isPrimary: true, button: 0, buttons: 1, pointerT
 
 export function aLine(first: Partial<Pick<LineProps, 'on' | 'page'>> = {}) {
   layOut();
+  const capture = vi.fn();
+  Element.prototype.setPointerCapture = capture;
   const spies = { slide: vi.fn(), end: vi.fn(), tap: vi.fn() };
   const props = { on: true, page: 1, ...spies, ...first };
   const view = render(<Line {...props} />);
@@ -55,6 +57,7 @@ export function aLine(first: Partial<Pick<LineProps, 'on' | 'page'>> = {}) {
   const button = (key: string) => screen.getByRole('button', { name: key });
   return {
     ...spies,
+    capture,
     line,
     crossed: () => spies.slide.mock.calls.map(([key]: string[]) => key),
     turnTo: (page: number) => view.rerender(<Line {...props} page={page} />),

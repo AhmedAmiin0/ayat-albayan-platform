@@ -3,7 +3,7 @@ import { useStore } from 'zustand';
 import { apiErrorCode } from '../../../../core/http';
 import { isLeader } from '../../mushaf';
 import type { LastBook } from '../model';
-import { bookPageQuery, typedTextQuery } from '../pages';
+import { bookPageQuery, typedTextQuery, useRoomBookList } from '../pages';
 import { sheetActions } from './sheet-actions';
 import { stageOffer } from './stage-offer';
 import type { StageToggle, StageToggleInput } from './stage-toggle.types';
@@ -36,9 +36,15 @@ function showLast(client: QueryClient, room: Room): void {
   });
 }
 
-/** In a lesson only its teacher opens books; an admin visiting it has the mushaf (docs/82 §4). */
-const opensBooks = ({ books, access }: Room): boolean =>
-  access.target.kind === 'meeting' || books.me.role === 'teacher';
+/**
+ * In a lesson only its teacher opens books; an admin visiting it has the mushaf (docs/82 §4). An
+ * admin joins as admin in their own lesson too: there the sheet's list was answered, not refused.
+ */
+function useOpensBooks({ books, access }: Room): boolean {
+  const list = useRoomBookList({ call: access.call, target: access.target, on: false });
+  const leadsHere = access.target.kind === 'meeting' || books.me.role === 'teacher';
+  return leadsHere || list.data !== undefined;
+}
 
 /**
  * The leader's one button: hides what is on the stage for everybody and shows it again on the
@@ -49,7 +55,8 @@ export function useHideOrShow(input: StageToggleInput): StageToggle | null {
   const { books, mushaf, quranOn } = input;
   const { book, quran } = useStageShown(books, mushaf);
   const last = useStore(books.state, (s) => s.last);
-  const offer = stageOffer({ book, quran, last, opensBooks: opensBooks(input), quranOn });
+  const opensBooks = useOpensBooks(input);
+  const offer = stageOffer({ book, quran, last, opensBooks, quranOn });
   const sheet = sheetActions({ books, mushaf, hide: () => undefined });
   const hideQuran = () => {
     sheet.stop();

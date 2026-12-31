@@ -34,7 +34,7 @@ async function inRoom(ask: typeof CAM_NO | typeof CAM_BLOCKED) {
 test('blocked for good: the reason, and the way to the phone’s settings', async () => {
   await inRoom(CAM_BLOCKED);
   expect(screen.getByTestId('room-cam-blocked')).toBeTruthy();
-  expect(screen.getByText(P.camBlocked)).toBeTruthy();
+  expect(screen.getByText(P.camBlockedRoom)).toBeTruthy();
   await press(P.openSettings);
   expect(Linking.openSettings).toHaveBeenCalledTimes(1);
   expect(p.client.setCamera).not.toHaveBeenCalled();
@@ -86,6 +86,17 @@ test('it answers the newest press, so it stands in the microphone’s place unti
   expect(screen.queryByTestId('room-mic-denied')).toBeNull();
   await press(t.common.close);
   expect(screen.getByTestId('room-mic-denied')).toBeTruthy();
+});
+
+test('the microphone pressed after it and refused: its own notice takes the place', async () => {
+  p = fakePlatform(NO, { mic: 'blocked', cam: 'blocked' });
+  await mount(p);
+  await press(P.skip);
+  await join(p, false);
+  await press(R.controls.camera);
+  await press(R.controls.mute);
+  expect(screen.getByTestId('room-mic-blocked')).toBeTruthy();
+  expect(screen.queryByTestId('room-cam-blocked')).toBeNull();
 });
 
 test('an iPhone refuses only as the camera starts: the same notice, in its own words', async () => {

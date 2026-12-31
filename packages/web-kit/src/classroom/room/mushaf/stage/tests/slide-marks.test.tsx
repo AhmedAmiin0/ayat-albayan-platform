@@ -8,6 +8,7 @@ import {
   PUPIL,
   word,
 } from '@ab/web-kit/classroom/room/mushaf/testing/mushaf-stage.fixture';
+import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { slideOver } from '@ab/web-kit/classroom/room/slide/testing/slide-over';
 
 const LINE = ['1:1:1', '1:1:2', '1:1:3'];
@@ -18,6 +19,7 @@ describe('sliding over the shared mushaf page (docs/82 §5)', () => {
   it('a leader marks each crossed word; a second slide keeps them; a tap still toggles', async () => {
     openStage({ me: LEAD });
     await drawn();
+    expect(screen.getByText(t.bookRoom.slideHint)).toBeTruthy();
     slide();
     slide();
     expect(marked()).toEqual(['mistake', 'mistake', 'mistake']);

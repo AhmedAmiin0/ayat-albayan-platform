@@ -35,4 +35,6 @@ export interface Press {
   /** The last word reached. */
   word: string | null;
   sliding: boolean;
+  /** The pointer is captured by the page. */
+  kept: boolean;
 }

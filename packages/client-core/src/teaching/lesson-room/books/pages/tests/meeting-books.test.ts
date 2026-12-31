@@ -64,6 +64,7 @@ describe('a meeting reads its books on its own routes (docs/82 §3)', () => {
   it('an admin without uploads of their own adds to the library; a teacher never does', () => {
     expect(uploadsToLibrary('admin', { books: [], can_upload: true })).toBe(true);
     expect(uploadsToLibrary('admin', { books: [], own_pending: [] })).toBe(false);
+    expect(uploadsToLibrary('admin', undefined)).toBe(false);
     expect(uploadsToLibrary('teacher', { books: [], can_upload: true })).toBe(false);
   });
 });

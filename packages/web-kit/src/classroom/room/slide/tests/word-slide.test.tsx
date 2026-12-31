@@ -81,6 +81,15 @@ describe('what is not a slide', () => {
     expect(l.crossed()).toEqual([]);
   });
 
+  it('a slide keeps the pointer, so a release outside the page ends it there; a tap does not', () => {
+    const l = aLine();
+    l.down('a');
+    l.moveTo(middleOf('a') + 5);
+    expect(l.capture).not.toHaveBeenCalled();
+    l.moveTo(middleOf('c'));
+    expect(l.capture).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
   it('a mouse released outside the page ends it: moving back marks nothing', () => {
     const l = aLine();
     l.down('a');

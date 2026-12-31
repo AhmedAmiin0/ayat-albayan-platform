@@ -62,6 +62,7 @@ export function useRoomControls({ client, platform, snap, access, wish }: Contro
   const turnMicOn = () => {
     wish.press({ mic: true });
     muted.clear();
+    cam.controls.closeCamNotice();
     void mic.turnOn();
   };
   const turnMicOff = () => {

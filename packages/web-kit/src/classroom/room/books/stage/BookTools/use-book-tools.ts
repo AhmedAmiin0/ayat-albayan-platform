@@ -26,6 +26,8 @@ export function useBookTools({ room, pen }: BookToolsProps) {
     // A tool left from a PDF page shows, and taps, as a mistake on a typed book.
     picked: (typed ? typedToolOf : keepTool)(useBookTool(pen)),
     noteFor: useBookNoteFor(pen),
+    // A student's eraser does not slide, so the line about it is the leader's.
+    slides: typed && status.leads,
     hint: status.leads ? hints.hint : hints.studentHint,
   };
 }

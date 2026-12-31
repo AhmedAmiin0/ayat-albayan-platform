@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../../../core/http';
 import { answeringCall, parsedCall } from '../../../../../core/http/testing/answering-call';
 import { createMushafStore } from '../../../mushaf';
-import type { BookSender } from '../../model';
+import type { BookSender, OpenBook } from '../../model';
+import { bookKeys } from '../../pages';
 import { createBookStore } from '../../store';
 import { ADMIN, BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-state.builder';
 import { aBookPagesAnswer, LESSON_ROOM, MEETING_ROOM } from '../../testing/lesson-book.builder';
@@ -35,7 +36,7 @@ function setup({ me = TEACHER, target = MEETING_ROOM, quranOn = true, api }: Set
     const now = hook.result.current;
     return now && `${now.does} ${now.what}`;
   };
-  return { books, mushaf, press, offers };
+  return { books, mushaf, client, press, offers };
 }
 
 describe('one button hides what is on the stage and shows it again (docs/82 §4)', () => {
@@ -78,6 +79,26 @@ describe('one button hides what is on the stage and shows it again (docs/82 §4)
     expect(s.offers()).toBe('show quran');
   });
 
+  it('an admin who is the lesson’s own teacher keeps it for their books', () => {
+    const s = setup({ me: ADMIN, target: LESSON_ROOM });
+    const key = bookKeys.lesson.of({ id: LESSON_ROOM.id, typed: '1' });
+    act(() => void s.client.setQueryData(key, { books: [] }));
+    act(() => s.books.open(book, 14));
+    expect(s.offers()).toBe('hide book');
+    s.press();
+    expect(s.offers()).toBe('show book');
+  });
+
+  it('a press sends only the close or the open, never a sync that would replace marks', () => {
+    const s = setup();
+    act(() => s.books.open(book, 14));
+    const sent: unknown[] = [];
+    s.books.onSend((msg) => sent.push(msg));
+    s.press();
+    s.press();
+    expect(sent).toEqual([{ t: 'close' }, { t: 'open', b: BOOK_ID, v: VERSION, p: 14 }]);
+  });
+
   it('nobody but a leader gets it', () => {
     expect(setup({ me: STUDENT }).offers()).toBeNull();
   });
@@ -91,16 +112,16 @@ describe('a book refused when it is shown again (docs/82 §4)', () => {
     });
     return api;
   };
-  const shownAgain = (api: ReturnType<typeof refusing>) => {
+  const shownAgain = (api: ReturnType<typeof refusing>, shown: OpenBook = book) => {
     const s = setup({ api });
-    act(() => s.books.open(book, 14));
+    act(() => s.books.open(shown, 14));
     s.press();
     s.press();
     return s;
   };
 
-  it('is forgotten and taken off the stage: the next show gives the mushaf', async () => {
-    const s = shownAgain(refusing(403, 'book_pages_refused'));
+  it.each([book, { ...book, typed: true as const }])('is forgotten: %o', async (shown) => {
+    const s = shownAgain(refusing(403, 'book_pages_refused'), shown);
     await waitFor(() => expect(s.offers()).toBe('show quran'));
     expect(s.books.state.getState()).toMatchObject({ book: null, last: null });
   });

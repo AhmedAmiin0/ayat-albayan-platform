@@ -6,7 +6,7 @@ import type { CamNoticeProps } from './CamNotice.types';
 export function camNoticeView({ off, onFix, onSettings }: Omit<CamNoticeProps, 'onClose'>) {
   const P = t.mobileRoom.permission;
   // Android opens the app's page, where the camera is one step further; iOS shows it there.
-  const blocked = Platform.OS === 'android' ? P.camBlocked : P.camBlockedIos;
+  const blocked = Platform.OS === 'android' ? P.camBlockedRoom : P.camBlockedIos;
   const views = {
     denied: { message: P.camDenied, label: P.allowCam, onFix },
     blocked: { message: blocked, label: P.openSettings, onFix: onSettings },

@@ -18,6 +18,13 @@ function reach(now: Press, word: string | null, slide: WordSlideInput['slide']):
   now.word = word;
 }
 
+/** Kept from the slide's start, so a release beside the page still ends it here. */
+function keepPointer(now: Press, e: PointerEvent<HTMLElement>): void {
+  if (!now.sliding || now.kept) return;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  now.kept = true;
+}
+
 /**
  * Marking by sliding, on a page's wrapper (docs/82 §5): the primary pointer names each word it
  * crosses. It starts at the second word, so a press that stays on one word is still that word's
@@ -42,6 +49,7 @@ export function useWordSlide(input: WordSlideInput): WordSlideProps {
       reach(now, wordUnder(e.currentTarget, at, input.attribute), input.slide),
     );
     now.at = to;
+    keepPointer(now, e);
   };
   if (!input.on) return {};
   return {
@@ -51,7 +59,14 @@ export function useWordSlide(input: WordSlideInput): WordSlideProps {
       const at = pointOf(e);
       const word = wordUnder(e.currentTarget, at, input.attribute);
       quietUntil.current = 0;
-      press.current = { pointer: e.pointerId, page: input.page, at, word, sliding: false };
+      press.current = {
+        pointer: e.pointerId,
+        page: input.page,
+        at,
+        word,
+        sliding: false,
+        kept: false,
+      };
     },
     onPointerMove: move,
     onPointerUp: (e) => {

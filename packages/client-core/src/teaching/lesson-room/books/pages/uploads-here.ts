@@ -14,7 +14,7 @@ interface UploadCheck {
  * names no uploads of their own.
  */
 export const uploadsToLibrary = (role: JoinRole | null, list: RoomBookList | undefined): boolean =>
-  role === 'admin' && list?.own_pending === undefined;
+  role === 'admin' && list !== undefined && list.own_pending === undefined;
 
 /** A meeting decides in its list whether an upload would show there; a lesson always shows it. */
 export const uploadsHere = ({ target, canUpload, list }: UploadCheck): boolean =>
