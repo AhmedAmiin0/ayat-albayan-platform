@@ -677,6 +677,7 @@
     "messaging/inbox-realtime.sql.spec.ts",
     "platform/integration-config.sql.spec.ts",
     "platform/login.spec.ts",
+    "teaching/meeting-changed.sql.spec.ts",
     "teaching/meeting-recordings-rls.sql.spec.ts",
     "messaging/message-reactions.sql.spec.ts",
     "messaging/message-search.sql.spec.ts",
