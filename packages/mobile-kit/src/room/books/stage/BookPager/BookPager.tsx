@@ -25,9 +25,7 @@ export function BookPager(props: BookPagerProps) {
           {p.where}
         </AppText>
         {p.leads ? null : (
-          <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>
-            {t.bookRoom.follow}
-          </AppText>
+          <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>{p.follow}</AppText>
         )}
       </View>
       <View style={{ display: p.turn }}>

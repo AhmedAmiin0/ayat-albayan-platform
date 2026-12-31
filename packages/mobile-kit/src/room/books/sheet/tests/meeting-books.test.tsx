@@ -3,12 +3,15 @@ import type { MeetingRoomBookList } from '@ab/shared';
 import {
   aBookPagesAnswer,
   aRoomBook,
+  BOOK_ID,
   MEETING_ID,
   MEETING_ROOM,
+  VERSION,
 } from '@ab/client-core/books/testing';
 import { mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { t } from '../../../../lib/i18n/i18n';
+import { bookFromTeacher } from '../../testing/book-room.fixture';
 import { liveRoom } from '../../../mushaf/testing/share-room.fixture';
 
 const R = t.bookRoom;
@@ -20,8 +23,8 @@ async function meetingRoom(role: JoinRole, says: Partial<MeetingRoomBookList> = 
   api.onRead(() => ({ books: [aRoomBook()], can_upload: true, ...says }));
   api.onWrite(() => aBookPagesAnswer({ page: 1, count: 3 }));
   const books = { enabled: true, call: api.call, canUpload: true };
-  await liveRoom({ role, enabled: false, books, target: MEETING_ROOM });
-  return api;
+  const p = await liveRoom({ role, enabled: false, books, target: MEETING_ROOM });
+  return Object.assign(api, { p });
 }
 
 async function openSheet() {
@@ -32,6 +35,13 @@ async function openSheet() {
 }
 
 describe('books in a meeting on the phone (docs/82 §3)', () => {
+  it('a guest follows the shown page: nobody in a meeting is called the teacher', async () => {
+    const { p } = await meetingRoom('guest');
+    await bookFromTeacher(p, { t: 'open', b: BOOK_ID, v: VERSION, p: 1 });
+    expect(await screen.findByText(R.followMeeting)).toBeTruthy();
+    expect(screen.queryByText(R.follow)).toBeNull();
+  });
+
   it('whoever leads picks a book from the meeting’s list; its pages come from the meeting', async () => {
     const api = await meetingRoom('teacher');
     const sheet = await openSheet();

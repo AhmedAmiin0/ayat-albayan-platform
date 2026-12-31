@@ -24,7 +24,7 @@ export function BookStage(props: BookStageProps) {
         <BookChip room={props.room} />
         {s.student && (
           <p role="status" className="text-xs text-ink-2">
-            {t.bookRoom.follow}
+            {s.followLine}
           </p>
         )}
         <div className="flex flex-1 flex-col gap-3 rounded-lg border border-gold-soft bg-page p-3 shadow-page">
