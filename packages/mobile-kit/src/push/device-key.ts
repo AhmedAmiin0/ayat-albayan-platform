@@ -1,17 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { pushTokenCalls } from '@ab/client-core';
+import { academyKey, deviceKey } from '@ab/core';
 import { ApiError, call } from '../lib/http/api';
 import type { CallFacts } from './lesson-call/lesson-call.types';
 import { silencePush } from './silence-push';
 
 /** The token this device put on the profile, so sign-out removes exactly it (survives restarts). */
-export const TOKEN_KEY = 'push.token';
+export const TOKEN_KEY = academyKey('pushToken');
 /**
  * The key the API handed this device with its last registration (migration 720). It proves to the
  * API that a PUT comes from this very phone, so a token bound to someone else's live session moves
  * only for it (a handed-over phone); sign-out keeps it. Never the token alone.
  */
-export const DEVICE_KEY = 'push.deviceKey';
+export const DEVICE_KEY = academyKey('pushDeviceKey');
 
 /** PUT and DELETE /me/push-tokens on the app's api client. */
 export const pushTokens = pushTokenCalls(call);
@@ -26,9 +27,9 @@ interface DeviceFacts {
 }
 
 /** The PUT body: the key, the FCM / APNs token, the ring channel and the call screen if known. */
-const bodyOf = (token: string, deviceKey: string | null, facts: DeviceFacts) => ({
+const bodyOf = (token: string, heldKey: string | null, facts: DeviceFacts) => ({
   token,
-  ...(deviceKey ? { deviceKey } : {}),
+  ...(heldKey ? { deviceKey: heldKey } : {}),
   ...(facts.devicePushToken ? { devicePushToken: facts.devicePushToken } : {}),
   ...(facts.ringChannel ? { ringChannel: true } : {}),
   ...facts.call,
@@ -42,10 +43,10 @@ const bodyOf = (token: string, deviceKey: string | null, facts: DeviceFacts) => 
  * start asks again. Other failures throw (registerPush says why).
  */
 export async function putPushToken(token: string, facts: DeviceFacts = {}): Promise<void> {
-  const deviceKey = await AsyncStorage.getItem(DEVICE_KEY);
+  const heldKey = await AsyncStorage.getItem(DEVICE_KEY);
   let res: { deviceKey: string };
   try {
-    res = await pushTokens.add(bodyOf(token, deviceKey, facts));
+    res = await pushTokens.add(bodyOf(token, heldKey, facts));
   } catch (error) {
     if (!(error instanceof ApiError && error.status === 409)) throw error;
     await silencePush();
@@ -57,7 +58,7 @@ export async function putPushToken(token: string, facts: DeviceFacts = {}): Prom
 
 // docs/50 §6: off keeps this device out of pushes across restarts; the staff app never sets it.
 
-export const PUSH_OPT_OUT_KEY = 'push.optOut';
+export const PUSH_OPT_OUT_KEY = deviceKey('pushOptOut');
 
 /** Has the person switched pushes off on this device? Unreadable storage counts as «on». */
 export async function pushOptedOut(): Promise<boolean> {

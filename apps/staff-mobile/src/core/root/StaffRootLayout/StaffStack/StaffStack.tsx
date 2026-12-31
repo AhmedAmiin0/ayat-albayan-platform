@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { ObserveInteractiveMarker } from 'expo-observe';
 import { BiometricGate, RootFrame, UpdateBar, useTheme } from '@ab/mobile-kit';
-import { ROOM_SCREEN, ROOM_CHAT_SCREEN } from '@ab/mobile-kit/room';
+import { ROOM_SCREEN, ROOM_CHAT_SCREEN, UPRIGHT } from '@ab/mobile-kit/room';
 import { StaffCalls } from '@/inbox';
 import type { StaffStackProps } from './StaffStack.types';
 import { useStaffStack } from './use-staff-stack';
@@ -22,7 +22,11 @@ export function StaffStack({ gate, settled, fontsLoaded }: StaffStackProps) {
       <BiometricGate signedIn={signedIn}>
         <StaffCalls gate={gate}>
           <Stack
-            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.margin } }}
+            screenOptions={{
+              ...UPRIGHT,
+              headerShown: false,
+              contentStyle: { backgroundColor: color.margin },
+            }}
           >
             <Stack.Protected guard={gate === 'admin'}>
               <Stack.Screen name="(tabs)" />

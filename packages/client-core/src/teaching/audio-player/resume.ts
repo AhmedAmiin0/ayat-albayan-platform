@@ -1,10 +1,11 @@
+import { academyKey } from '@ab/core';
 import { z } from 'zod';
 import { clampPosition } from './player-math';
 
 // Positions are kept on the device; one near the end counts as heard in full.
 
 /** The device key of the positions map. */
-export const RESUME_KEY = 'ab.player.resume';
+export const RESUME_KEY = academyKey('playerResume');
 
 /** Closer than this to either end: start from the beginning / heard in full. */
 const EDGE_SECONDS = 5;

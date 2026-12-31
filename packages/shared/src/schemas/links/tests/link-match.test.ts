@@ -36,6 +36,11 @@ describe('linkRowOf', () => {
     }
   });
 
+  it.each(['app', 'family'])('keeps /a/ on %s free for choosing an academy', (host) => {
+    const row = linkRowOf(`https://${host}.ayatalbayan.com/a/noor`);
+    expect(row).toMatchObject({ audience: 'shared', app: null, claimed: false, prefix: '/a/' });
+  });
+
   it('needs the full prefix, not the bare segment', () => {
     expect(linkRowOf('https://app.ayatalbayan.com/report')).toBeNull();
     expect(linkRowOf('https://app.ayatalbayan.com/reports/x')).toBeNull();

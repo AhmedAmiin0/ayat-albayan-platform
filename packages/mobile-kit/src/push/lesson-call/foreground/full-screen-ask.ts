@@ -1,10 +1,11 @@
+import { deviceKey } from '@ab/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import type { LessonCallPort } from '../lesson-call.port';
 
 /** Asked once per install: after that the person finds the switch in the phone's settings. */
-export const FULL_SCREEN_ASKED_KEY = 'lessonCall.fullScreenAsked';
+export const FULL_SCREEN_ASKED_KEY = deviceKey('callFullScreenAsked');
 
 /** Unreadable storage counts as asked: better no ask than one on every start. */
 const askedBefore = async (): Promise<boolean> =>

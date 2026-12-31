@@ -1,3 +1,4 @@
+import { academyKey } from '@ab/core';
 import type { PersistOptions } from 'zustand/middleware';
 import { initialMushafState, isLeader, type MushafSender, type MushafState } from '../model';
 import { withLeader } from '../model/mushaf-state';
@@ -23,7 +24,8 @@ function merge(persisted: unknown, current: MushafState): MushafState {
     : current;
 }
 
-const nameOf = (saved: Pick<MushafSaved, 'key'>): string => `mushaf:${saved.key}`;
+const nameOf = (saved: Pick<MushafSaved, 'key'>): string =>
+  academyKey('mushaf', { part: saved.key });
 
 /** Drops a room's saved page without its store (the room ended and its page is gone). */
 export const forgetSavedMushaf = (saved: MushafSaved): void =>

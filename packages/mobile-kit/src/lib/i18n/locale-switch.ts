@@ -1,4 +1,4 @@
-import { LOCALE_STORAGE_KEY, parseLocale, type Locale } from '@ab/core';
+import { deviceKey, LOCALE_STORAGE_KEY, parseLocale, type Locale } from '@ab/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { reloadAppAsync } from 'expo';
 import { getLocales } from 'expo-localization';
@@ -10,7 +10,7 @@ import { locale } from './locale';
 // The language a reload was last asked for. While starts still disagree with it (the native flag
 // did not stick), the app opens as it is and keeps the marker: no reload loop, and no flip between
 // the two languages on every other cold start. Cleared once a start shows the saved language.
-export const RELOAD_KEY = 'ab.locale.reload';
+export const RELOAD_KEY = deviceKey('localeReload');
 
 /** Restarting now, saved but needing a manual restart, or nothing changed. */
 type SwitchResult = 'reloading' | 'restart' | 'error';

@@ -1,10 +1,11 @@
+import { deviceKey } from '@ab/core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { z } from 'zod';
 import type { DeviceMemory, MediaWish } from '../model/room-types';
 
 // Unreadable storage means no choice yet; a failed save only shows the preview again.
 
-const KEY = 'ab.room.devices';
+const KEY = deviceKey('roomDevices');
 const wishSchema = z.object({ mic: z.boolean(), cam: z.boolean() });
 
 const decodeJson: (text: string) => unknown = JSON.parse;

@@ -2,6 +2,8 @@
 // Same model as the language: the device decides by default; one override per device.
 // Display only: the DB, API payloads and stored «HH:MM» values stay 24 h (rule 6).
 
+import { deviceKey } from '@ab/core';
+
 export const CLOCK_PREFS = ['auto', '12', '24'] as const;
 /** The saved choice: follow the device, or force 12 h / 24 h. */
 export type ClockPref = (typeof CLOCK_PREFS)[number];
@@ -9,7 +11,7 @@ export type ClockPref = (typeof CLOCK_PREFS)[number];
 export type ClockCycle = '12' | '24';
 export const DEFAULT_CLOCK_PREF: ClockPref = 'auto';
 /** localStorage (web) / AsyncStorage (mobile) key of the saved choice. */
-export const CLOCK_STORAGE_KEY = 'ab.clock';
+export const CLOCK_STORAGE_KEY = deviceKey('clock');
 
 /** A saved value back to a ClockPref; anything unknown, or nothing saved, is «auto». */
 export function parseClockPref(value: unknown): ClockPref {

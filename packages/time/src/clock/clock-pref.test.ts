@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { CLOCK_PREFS, parseClockPref, resolveHourCycle, uses24FromHourCycle } from './clock-pref';
+import {
+  CLOCK_PREFS,
+  CLOCK_STORAGE_KEY,
+  parseClockPref,
+  resolveHourCycle,
+  uses24FromHourCycle,
+} from './clock-pref';
+
+it('keeps the saved choice under the name installed apps already use', () => {
+  expect(CLOCK_STORAGE_KEY).toBe('ab.clock');
+});
 
 describe('resolveHourCycle', () => {
   it.each([

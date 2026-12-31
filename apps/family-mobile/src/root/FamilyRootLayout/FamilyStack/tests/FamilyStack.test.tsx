@@ -1,8 +1,8 @@
 import type * as React from 'react';
 import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { type GateStatus, queryClient, t } from '@ab/mobile-kit';
-import Layout from '../../../../app/_layout';
-import Login from '../../../../app/login';
+import Layout from '../../../../../app/_layout';
+import Login from '../../../../../app/login';
 import { mockCall } from '@ab/testing/mock-call';
 import { realtime } from '@ab/testing/presence-realtime';
 

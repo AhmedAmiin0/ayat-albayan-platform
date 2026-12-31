@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { BiometricGate, RootFrame, UpdateBar, useTheme } from '@ab/mobile-kit';
 import { ObserveInteractiveMarker } from 'expo-observe';
-import { ROOM_SCREEN, ROOM_CHAT_SCREEN } from '@ab/mobile-kit/room';
+import { ROOM_SCREEN, ROOM_CHAT_SCREEN, UPRIGHT } from '@ab/mobile-kit/room';
 import { screenAnimation } from '@/root/screen-animation';
 import type { FamilyStackProps } from './FamilyStack.types';
 import { useFamilyStack } from './use-family-stack';
@@ -16,6 +16,7 @@ export function FamilyStack({ gate, boot }: FamilyStackProps) {
       <BiometricGate signedIn={signedIn}>
         <Stack
           screenOptions={{
+            ...UPRIGHT,
             headerShown: false,
             animation: screenAnimation(),
             contentStyle: { backgroundColor: color.margin },
