@@ -45,7 +45,7 @@ export class PushAudience {
   /** The kind's rule: off → no row; push not among its channels → the bell row only (pushRoute). */
   async route(kind: AnyPushKind): Promise<PushRoute> {
     const snap = await this.policy.snapshot();
-    if (!snap) this.log.warn(`notification rules unread: ${kind} goes to the bell only`);
+    if (!snap) this.log.warn(`notification rules unread: no device push of ${kind}`);
     return pushRoute(snap, kind);
   }
 

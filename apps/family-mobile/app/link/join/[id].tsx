@@ -1,10 +1,2 @@
-import { LessonLinkScreen, LinkGate } from '@/links';
-
-/** family.ayatalbayan.com/join/<lessonId>: the lesson screen offers the way in. */
-export default function JoinLink() {
-  return (
-    <LinkGate>
-      <LessonLinkScreen />
-    </LinkGate>
-  );
-}
+// family.ayatalbayan.com/join/<id>: a lesson's id, or a meeting invitation's token.
+export { JoinLinkScreen as default } from '@/links';

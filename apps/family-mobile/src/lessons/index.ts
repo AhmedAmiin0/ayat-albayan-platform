@@ -1,3 +1,4 @@
+export { useJoin } from './use-join';
 export { NextLessonCard } from './NextLessonCard';
 export { PrepareCard } from './PrepareCard';
 export { UpcomingList } from './UpcomingList';

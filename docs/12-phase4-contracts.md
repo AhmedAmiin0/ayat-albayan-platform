@@ -165,6 +165,7 @@ Control (no auth): `GET /__stub/health`, `GET|DELETE /__stub/messages`, `GET /__
 | payment_due | a `renewal_due` / `subscription_unpaid` task is newly raised | task dedup key | student, left | B3 |
 | new_student | a booking (admin or sales wizard) gives a teacher a new lesson (R-NOT-03) | first lesson id | student, when | `PushService.notifyProfiles` (teacher's profile) |
 | meeting_invite | reserved for internal-meeting invitations (bell + mapping only, no producer yet) | meeting id | title, when | — |
+| meeting_live | the first staff member enters a meeting's room, or a family is invited once it runs (docs/81 §4); devices only, never in the bell list | `{meeting}:{starts_at or instant}` | student, when (unused by the text) | `PushService.notifyProfiles` (the invited students' guardian and own logins) |
 
 ### 6.1 The bell, browser push and the teacher alert (owner 2026-10-12, migrations 20261012000380–382)
 - **Bell (R-NOT-01).** `PushService.notifyProfiles({ kind, subject, vars, data, profileIds })` is the generic writer; `notifyAdmins` calls it with every base-role admin. A row is written even without a device; only a NEW row is pushed (Expo + browsers). `GET /me/notifications?page&pageSize` (≤ 50) → `{ items, total, page, pageSize, unread }`, `POST /me/notifications/read { ids?: uuid[1..100] }` → 204 (no ids = all unread), caller's own rows only, rows whose dedup key carries `:old:` (a retimed lesson) hidden. Permission `notifications.push` (admin, teacher, assistant, sales).

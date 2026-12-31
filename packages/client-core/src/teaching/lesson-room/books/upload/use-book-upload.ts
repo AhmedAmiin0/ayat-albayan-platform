@@ -33,7 +33,7 @@ export function useBookUpload(input: BookUploadInput): BookUpload {
   const STATES: Readonly<Record<typeof send.status, BookUploadState>> = {
     idle: 'idle',
     pending: stage,
-    success: 'processing',
+    success: send.data?.audience === 'chosen' ? 'library' : 'processing',
     error: failureOf(send.error),
   };
   const start = (file: PickedFile) => {

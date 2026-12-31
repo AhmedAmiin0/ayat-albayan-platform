@@ -388,6 +388,7 @@
   "PortalController.roomLink": ["guardian","student"],
   "PortalJoinController.target": ["guardian","student"],
   "PortalMeetingsController.join": ["guardian","student"],
+  "PortalMeetingsController.running": ["guardian","student"],
   "PortalController.upcoming": ["guardian","student"],
   "PortalRecordsController.currentPackage": ["guardian","student"],
   "PortalRecordsController.recordingUrl": ["guardian","student"],

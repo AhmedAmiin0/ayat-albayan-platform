@@ -4789,6 +4789,7 @@
          "lesson_live",
          "lesson_request_declined",
          "family_app_update",
+         "meeting_live",
          "lesson_attend_ask",
          "lesson_attend_ring",
          "lesson_call",
@@ -5011,6 +5012,7 @@
            "lesson_live",
            "lesson_request_declined",
            "family_app_update",
+           "meeting_live",
            "lesson_attend_ask",
            "lesson_attend_ring",
            "lesson_call",
@@ -19211,7 +19213,8 @@
          "report_sent",
          "lesson_live",
          "lesson_request_declined",
-         "family_app_update"
+         "family_app_update",
+         "meeting_live"
         ]
        },
        "title": {
@@ -24240,6 +24243,112 @@
     "tz",
     "step_min",
     "slots"
+   ]
+  }
+ },
+ "GET /portal/students/:id/meetings/running": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "running": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        "title": {
+         "type": "string"
+        },
+        "starts_at": {
+         "anyOf": [
+          {
+           "type": "string",
+           "format": "date-time",
+           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "planned_end_at": {
+         "anyOf": [
+          {
+           "type": "string",
+           "format": "date-time",
+           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "opens_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "closes_at": {
+         "type": "string",
+         "format": "date-time",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        }
+       },
+       "required": [
+        "id",
+        "title",
+        "starts_at",
+        "planned_end_at",
+        "opens_at",
+        "closes_at"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "next_opens_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "server_now": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "running",
+    "next_opens_at",
+    "server_now"
    ]
   }
  },
@@ -38245,6 +38354,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -38393,6 +38505,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
@@ -53862,6 +53975,7 @@
       "lesson_live",
       "lesson_request_declined",
       "family_app_update",
+      "meeting_live",
       "lesson_attend_ask",
       "lesson_attend_ring",
       "lesson_call",
@@ -54084,6 +54198,7 @@
         "lesson_live",
         "lesson_request_declined",
         "family_app_update",
+        "meeting_live",
         "lesson_attend_ask",
         "lesson_attend_ring",
         "lesson_call",
@@ -54493,6 +54608,7 @@
       "lesson_live",
       "lesson_request_declined",
       "family_app_update",
+      "meeting_live",
       "lesson_attend_ask",
       "lesson_attend_ring",
       "lesson_call",
@@ -54715,6 +54831,7 @@
         "lesson_live",
         "lesson_request_declined",
         "family_app_update",
+        "meeting_live",
         "lesson_attend_ask",
         "lesson_attend_ring",
         "lesson_call",
@@ -63362,6 +63479,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -63513,6 +63633,7 @@
        "login_code_max_attempts",
        "family_chat_enabled",
        "family_meetings_in_app",
+       "family_meeting_links_in_app",
        "family_payment_instructions",
        "presence_enabled",
        "teacher_chats_enabled",
@@ -63627,6 +63748,7 @@
        "login_code_max_attempts",
        "family_chat_enabled",
        "family_meetings_in_app",
+       "family_meeting_links_in_app",
        "family_payment_instructions",
        "presence_enabled",
        "teacher_chats_enabled",
@@ -63732,6 +63854,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
@@ -126788,6 +126911,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -126936,6 +127062,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
@@ -127368,6 +127495,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -127516,6 +127646,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
@@ -127949,6 +128080,9 @@
     "family_meetings_in_app": {
      "type": "boolean"
     },
+    "family_meeting_links_in_app": {
+     "type": "boolean"
+    },
     "family_payment_instructions": {
      "type": "string",
      "minLength": 0,
@@ -128097,6 +128231,7 @@
     "login_code_max_attempts",
     "family_chat_enabled",
     "family_meetings_in_app",
+    "family_meeting_links_in_app",
     "family_payment_instructions",
     "presence_enabled",
     "teacher_chats_enabled",
