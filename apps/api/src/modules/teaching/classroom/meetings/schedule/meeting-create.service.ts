@@ -7,17 +7,19 @@ import { chatCount, MeetingInviteFlow } from '@/modules/teaching/classroom/meeti
 import { visibleView } from '@/modules/teaching/classroom/meetings/invites/meeting-invite.policy';
 import { MeetingInviteeResolver } from '@/modules/teaching/classroom/meetings/invites/meeting-invitee.resolver';
 import { MeetingInviteesRepo } from '@/modules/teaching/classroom/meetings/invites/meeting-invitees.repo';
+import { MeetingLinks } from '@/modules/teaching/classroom/meetings/invites/meeting-links';
 import { toInviteeView } from '@/modules/teaching/classroom/meetings/invites/meeting-invites.mapper';
 import { assertMayCreateMeeting } from './meeting-grants';
 import { scheduleTimes } from './meeting-schedule.rules';
 
-/** The services MeetingCreateService talks to (one injectable, so constructors stay at ≤ 3 params). */
+/** The services MeetingCreateService talks to (one injectable, so constructors stay small). */
 @Injectable()
 export class MeetingCreateDeps {
   constructor(
     readonly resolver: MeetingInviteeResolver,
     readonly flow: MeetingInviteFlow,
     readonly invitees: MeetingInviteesRepo,
+    readonly links: MeetingLinks,
   ) {}
 }
 
@@ -51,7 +53,7 @@ export class MeetingCreateService {
     if (!row) return this.replay(await this.byRequestOrFail(user.id, requestId), user);
     const win = await this.queries.joinWindow();
     const results = await this.deps.flow.invite({ meeting: row, actorId: user.id, invitees, win, now, policy });
-    return { id: row.id, url: this.deps.flow.linkOf(token), invitees: results, replayed: false };
+    return { id: row.id, url: this.deps.links.shared(token), invitees: results, replayed: false };
   }
 
   private async replay(meeting: MeetingRow, user: AuthUser): Promise<MeetingCreateResult> {
@@ -60,7 +62,7 @@ export class MeetingCreateService {
     const rows = await this.deps.invitees.forMeeting(meeting.id);
     const seesAll = mayInvitePhones(user.role);
     const invitees = rows.map((r) => ({ ...visibleView(toInviteeView(r), seesAll), link: null, invitation_text: null }));
-    return { id: meeting.id, url: this.deps.flow.linkOf(token), invitees, replayed: true };
+    return { id: meeting.id, url: this.deps.links.shared(token), invitees, replayed: true };
   }
 
   private async byRequestOrFail(userId: string, requestId: string | null): Promise<MeetingRow> {

@@ -1,10 +1,17 @@
-import { lessonResourcesApi, resourceUrlOf, type ResourceRef } from '@ab/client-core';
-import type { PortalJoinTarget } from '@ab/shared';
+import {
+  lessonResourcesApi,
+  meetingRefusal,
+  refusedByTheClock,
+  resourceUrlOf,
+  type ResourceRef,
+} from '@ab/client-core';
+import { lessonWhenAt, type PortalJoinTarget } from '@ab/shared';
 import type { ClockOptions } from '@ab/time';
 import type { QueryClient } from '@tanstack/react-query';
 import { call, classroomErrorText, openAfter, portalJoinTargetQuery, t } from '@ab/web-kit';
+import type { MeetingAttempt } from '@ab/web-kit';
 import { joinLine } from '@/features/join';
-import type { ChatFailures } from './FamilyChat.types';
+import type { ChatFailures, MeetingAttemptState } from './FamilyChat.types';
 
 const resources = lessonResourcesApi(call);
 
@@ -50,10 +57,33 @@ type Clock = Omit<ClockOptions, 'tz'>;
 const lessonText = (error: Error, clock: Clock): string =>
   error instanceof NoWayIn ? joinLine(error.target, clock) : classroomErrorText(error);
 
+const whenOn = (clock: ClockOptions) => (iso: string) => lessonWhenAt(new Date(iso), clock);
+
+/** A refused meeting join in a meeting's words: the lesson's bar beside it may be running. */
+export function meetingError(error: Error | null, clock: ClockOptions): string | null {
+  const text = { words: t.meetings.internal.refusal, whenText: whenOn(clock) };
+  return error && (meetingRefusal(error, text) ?? classroomErrorText(error));
+}
+
+const named = (startsAt: string | null, reason: string, clock: ClockOptions): string =>
+  startsAt
+    ? t.meetingLive.refusedAt.replace('{when}', whenOn(clock)(startsAt)).replace('{reason}', reason)
+    : t.meetingLive.refusedOther.replace('{reason}', reason);
+
+/** The last meeting pressed, for a bar that may show another one; null before the first press. */
+export function meetingAttempt(p: MeetingAttemptState, clock: ClockOptions): MeetingAttempt | null {
+  if (!p.join) return null;
+  const reason = meetingError(p.error, clock);
+  return {
+    meetingId: p.join.meetingId,
+    namedError: reason && named(p.join.startsAt, reason, clock),
+    outdatedFromMs: refusedByTheClock(p.error) ? p.refusedAtMs : null,
+  };
+}
+
 /** The words under the lesson bar for the open that failed; null when none did. */
 export function chatError(failed: ChatFailures, clock: Clock): string | null {
   const texts: [Error | null, (error: Error) => string][] = [
-    [failed.meeting, classroomErrorText],
     [failed.resource, () => t.portal.fileFailed],
     [failed.lesson, (error) => lessonText(error, clock)],
   ];

@@ -5,8 +5,7 @@ import {
   type JoinWindowConfig,
   type MeetingInviteResult,
 } from '@ab/schedule';
-import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
-import { CLASSROOM_WEB_ORIGIN } from '@/modules/teaching/classroom/classroom.config';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import type { MeetingRow } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { hashMeetingToken, newMeetingToken } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.token';
 import { CHAT_NOT_ALLOWED, visibleCode, type InvitePolicy } from './meeting-invite.policy';
@@ -15,6 +14,7 @@ import { inviteDedupKey, invitationText, inviteeWhen, inviteSubject } from './me
 import type { ResolvedInvitee } from './meeting-invitee.resolver';
 import { MeetingInviteesRepo, type StoredInvitee } from './meeting-invitees.repo';
 import { toInviteeView } from './meeting-invites.mapper';
+import { MeetingLinks } from './meeting-links';
 
 const DAY_MS = 86_400_000;
 
@@ -45,7 +45,7 @@ interface PersonalSend {
  * Invites people to a meeting (R-MEET-02): drops the ones already invited, enforces 30 invitees per
  * meeting (400 too_many_invitees) and 100 WhatsApp invitations per login per day (409 invite_limit
  * from the fast check; migration 414's trigger fails only that recipient: failed / invite_limit + link),
- * stores one row each (non-staff: only the sha256 of a personal /m/<token>), delivers, and answers one
+ * stores one row each (non-staff: only the sha256 of a personal link's token), delivers, and answers one
  * result per recipient; a non-staff result carries its link and invitation text, once.
  */
 @Injectable()
@@ -53,7 +53,7 @@ export class MeetingInviteFlow {
   constructor(
     private readonly invitees: MeetingInviteesRepo,
     private readonly sender: MeetingInviteSender,
-    @Inject(CLASSROOM_WEB_ORIGIN) private readonly origin: string,
+    private readonly links: MeetingLinks,
   ) {}
 
   async invite(run: InviteRun): Promise<MeetingInviteResult[]> {
@@ -79,11 +79,6 @@ export class MeetingInviteFlow {
     if (results.some((r) => r.channel === 'whatsapp' && r.status === 'sent')) this.sender.kick();
   }
 
-  /** The /m/<token> URL of a meeting or personal token. */
-  linkOf(token: string): string {
-    return `${this.origin}/m/${token}`;
-  }
-
   /**
    * A fresh personal link (the old one stops working) and its chat text when the caller may chat and a
    * window is open; the link and the text to copy come back either way (chat_not_allowed, invite_limit).
@@ -92,8 +87,8 @@ export class MeetingInviteFlow {
     const { meeting, now } = p.run;
     const phone = p.invitee.phone_e164 ?? '';
     const token = newMeetingToken();
+    const link = await this.links.personal(p.invitee, token);
     await this.invitees.update(p.invitee.id, { token_hash: hashMeetingToken(token) });
-    const link = this.linkOf(token);
     const body = invitationText({ title: meeting.title, when: inviteeWhen(meeting.starts_at, p.invitee), link });
     const dedupKey = p.dedupKey ?? inviteDedupKey({ meetingId: meeting.id, phone, startsAt: meeting.starts_at });
     const { actorId, policy } = p.run;

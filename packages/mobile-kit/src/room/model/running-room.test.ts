@@ -1,3 +1,4 @@
+import { roomHeld } from '@ab/client-core';
 import { backToRunningRoom, holdRoom, screensAbove } from './running-room';
 
 test('with no room open the caller opens one', () => {
@@ -34,4 +35,15 @@ test('counts the screens stacked above the room', () => {
   expect(screensAbove(stack, 'room')).toBe(1);
   expect(screensAbove(stack, 'chat')).toBe(0);
   expect(screensAbove(stack, 'gone')).toBeNull();
+});
+
+test('the chat knows while a room is open, until the last one closes', () => {
+  const held = () => roomHeld.getState().held;
+  expect(held()).toBe(false);
+  const first = holdRoom(() => true);
+  const second = holdRoom(() => true);
+  first();
+  expect(held()).toBe(true);
+  second();
+  expect(held()).toBe(false);
 });

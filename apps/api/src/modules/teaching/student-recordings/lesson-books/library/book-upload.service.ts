@@ -41,9 +41,9 @@ export class BookUploadService {
     private readonly job: BookRenderJob,
   ) {}
 
-  /** `own`: a teacher's book only it sees (books.upload_own); else the library's, unassigned. */
+  /** `own`: from the room (ownerOf); else a library book, unassigned. */
   async start(call: UploadCall & { own: boolean }): Promise<BookUploadTicket> {
-    const ownerTeacherId = call.own ? await this.ownTeacher(call.user) : null;
+    const ownerTeacherId = call.own ? await this.ownerOf(call.user) : null;
     const id = randomUUID();
     const { title, version, size } = call.body;
     const upload = await this.files.sign({ key: sourceKey(id, version), size });
@@ -82,14 +82,17 @@ export class BookUploadService {
     throw httpError(REFUSED[refusal].status, REFUSED[refusal].code);
   }
 
-  private async ownTeacher(user: AuthUser): Promise<string> {
-    return (await this.teachers.idByProfile(user.id)) ?? fail403NoTeacher();
+  /**
+   * Whose book a room upload is: the teacher's, which only they see; for who runs the library
+   * (books.manage) without a teacher record nobody's, a library book. 403 not_a_teacher for others.
+   */
+  private async ownerOf(user: AuthUser): Promise<string | null> {
+    const teacherId = await this.teachers.idByProfile(user.id);
+    if (teacherId === null && !can(user, 'books.manage')) throw forbidden('not_a_teacher');
+    return teacherId;
   }
 }
 
 const fail404 = (): never => {
   throw notFound('book_not_found');
-};
-const fail403NoTeacher = (): never => {
-  throw forbidden('not_a_teacher');
 };

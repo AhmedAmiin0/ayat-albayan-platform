@@ -7,7 +7,7 @@ import { FamilyRootLayout } from './FamilyRootLayout';
 
 const configure = jest.mocked(Observe.configure);
 const wrap = jest.mocked(ObserveRoot.wrap);
-const ROUTE_PARAMS = ['id', 'student', 'rec', 'direct'];
+const ROUTE_PARAMS = ['id', 'student', 'rec', 'direct', 'm', 's'];
 
 test('observe is configured once: nothing dispatched, every route param filtered', () => {
   expect(configure).toHaveBeenCalledTimes(1);
