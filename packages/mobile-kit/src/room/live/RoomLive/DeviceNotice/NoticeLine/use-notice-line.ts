@@ -1,5 +1,5 @@
 import { useScrollHint } from '../../use-scroll-hint';
 
-export function useMicLine() {
+export function useNoticeLine() {
   return useScrollHint();
 }

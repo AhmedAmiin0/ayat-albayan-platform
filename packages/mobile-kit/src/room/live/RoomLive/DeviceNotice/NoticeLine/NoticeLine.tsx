@@ -1,16 +1,16 @@
 import { ScrollView } from 'react-native';
 import { AppText } from '../../../../../ui';
 import { type, useTheme } from '../../../../../theme';
-import type { MicLineProps } from './MicLine.types';
-import { useMicLine } from './use-mic-line';
+import type { NoticeLineProps } from './NoticeLine.types';
+import { useNoticeLine } from './use-notice-line';
 
 /** The one part of the card that gives way with large text: it scrolls. */
-export function MicLine({ message, said }: MicLineProps) {
+export function NoticeLine({ testID, message, said }: NoticeLineProps) {
   const { color } = useTheme();
-  const { scroll, hint } = useMicLine();
+  const { scroll, hint } = useNoticeLine();
   return (
     <ScrollView
-      testID="mic-notice-scroll"
+      testID={testID}
       ref={scroll}
       persistentScrollbar
       onLayout={hint}

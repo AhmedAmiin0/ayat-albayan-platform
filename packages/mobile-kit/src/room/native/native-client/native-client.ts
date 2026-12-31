@@ -51,7 +51,7 @@ export function createNativeClient({ lk }: LiveKitNative): RoomClient {
     snapshot: store.snapshot,
     subscribe: store.subscribe,
     setMic: async (on) => (over() ? 'failed' : local.setMic(on)),
-    setCamera: async (on) => (over() ? undefined : local.setCamera(on)),
+    setCamera: async (on) => (over() ? 'failed' : local.setCamera(on)),
     setScreenShare: local.setScreenShare,
     switchCamera: local.switchCamera,
     ...nativeData({ lk }, room),

@@ -7,8 +7,8 @@ import { PreviewNotice } from '../PreviewNotice';
 import type { RoomPreviewProps } from './RoomPreview.types';
 import { cameraMin, R } from './room-preview.helpers';
 
-/** The first time only: the choice is kept. Joining stays in reach while the rest scrolls. */
-export function RoomPreview({ PreviewVideo, preview, onJoin }: RoomPreviewProps) {
+/** Shown each time unless the choice is kept. Joining stays in reach while the rest scrolls. */
+export function RoomPreview({ PreviewVideo, preview, remembers, onJoin }: RoomPreviewProps) {
   const { color } = useTheme();
   const { on, refusal, allow, openSettings } = preview;
   return (
@@ -47,9 +47,11 @@ export function RoomPreview({ PreviewVideo, preview, onJoin }: RoomPreviewProps)
           <MicButton on={on.mic} onPress={preview.toggleMic} />
           <CameraButton on={on.cam} onPress={preview.toggleCam} />
         </View>
-        <AppText style={{ fontSize: type.size.xs, color: color.coverInk, textAlign: 'center' }}>
-          {R.remember}
-        </AppText>
+        {remembers ? (
+          <AppText style={{ fontSize: type.size.xs, color: color.coverInk, textAlign: 'center' }}>
+            {R.remember}
+          </AppText>
+        ) : null}
       </ScrollView>
       <Button label={R.preview.join} onPress={onJoin} />
     </View>

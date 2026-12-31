@@ -10,6 +10,13 @@ export interface MicOff {
   said: number;
 }
 
+/** One's own camera refused by the phone in the room, as its notice shows it. */
+export interface CamOff {
+  problem: MediaRefusal;
+  /** Grows each time it is to be read out, also with the same words. */
+  said: number;
+}
+
 /** What the phone refuses of what is wanted before joining; both devices make one refusal. */
 export interface Refusal {
   devices: RefusedDevices;

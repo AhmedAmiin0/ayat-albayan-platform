@@ -1,5 +1,6 @@
 import { shape, space, type } from '../../../../theme';
 import type { RoomScreenShare } from '../../../screen-share';
+import type { LiveControls } from '../RoomLive.types';
 
 /** A running share keeps its stop, and a line or failure keeps the button it speaks about. */
 export const screenPinned = (own: Pick<RoomScreenShare['own'], 'offer' | 'notice' | 'failed'>) =>
@@ -30,6 +31,10 @@ export function foldCause({
   const [alone, underCard] = grid ? [null, 'card'] : ['page', 'card and page'];
   return card && !family ? underCard : alone;
 }
+
+/** A notice about one's own microphone or camera is up. */
+export const hasCard = ({ micOff, camOff }: Pick<LiveControls, 'micOff' | 'camOff'>): boolean =>
+  micOff !== null || camOff !== null;
 
 const STILL = { flexGrow: 0, flexShrink: 0 };
 

@@ -36,6 +36,10 @@ const controls = (mutedByStaff: boolean, micOff: MicOff | null) => ({
   turnMicOn: noop,
   openMicSettings: noop,
   closeMicNotice: noop,
+  camOff: null,
+  turnCamOn: noop,
+  openCamSettings: noop,
+  closeCamNotice: noop,
 });
 
 export const QUIET: RoomScreenShare = {

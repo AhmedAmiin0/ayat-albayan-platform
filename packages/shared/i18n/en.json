@@ -1773,6 +1773,7 @@
       "skip": "Continue without them",
       "camDenied": "Your camera is off, so no one can see you. Allow the app to use it.",
       "camBlocked": "Your camera is off, so no one can see you. In the settings choose “Permissions”, then “Camera”, and allow it, then come back.",
+      "camBlockedIos": "Your camera is off, so no one can see you. Allow it in the device settings, then come back.",
       "bothDenied": "Your microphone and camera are off, so no one can hear or see you. Allow the app to use them.",
       "bothBlocked": "Your microphone and camera are off, so no one can hear or see you. In the settings choose “Permissions” and allow both, then come back.",
       "allowCam": "Allow",

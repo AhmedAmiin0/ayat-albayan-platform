@@ -5,7 +5,7 @@ import { stageFlags } from '../RoomStage/room-stage.helpers';
 import { shareButtons } from '../RoomStage';
 import { useScrollHint } from '../use-scroll-hint';
 import type { ShareRowsProps } from './ShareRows.types';
-import { foldCause, foldRows, rowsBox, screenPinned } from './share-rows.helpers';
+import { foldCause, foldRows, hasCard, rowsBox, screenPinned } from './share-rows.helpers';
 
 /** A room with no link video: its switch is off, so it offers nothing. */
 const NO_VIDEO = {
@@ -23,7 +23,7 @@ export function useShareRows(props: ShareRowsProps) {
   const { board, books, screen } = props;
   const { fontScale } = useWindowDimensions();
   const scroll = useScrollHint();
-  const card = props.controls.micOff !== null;
+  const card = hasCard(props.controls);
   const cause = foldCause({ grid: stageFlags(props).grid, card, family: screen.own.family });
   const [was, setWas] = useState(cause);
   if (was !== cause) {

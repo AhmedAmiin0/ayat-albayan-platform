@@ -5,7 +5,7 @@ import { type, useTheme } from '../../../theme';
 import { ShareAskBanner } from '../../screen-share';
 import { VideoStage } from '../../video';
 import { RoomControls } from '../RoomControls';
-import { MicCard } from './MicCard';
+import { DeviceCard } from './DeviceCard';
 import { RingDock } from './RingDock';
 import type { RoomLiveProps } from './RoomLive.types';
 import { RoomStage } from './RoomStage';
@@ -36,7 +36,7 @@ export function RoomLive(props: RoomLiveProps) {
           <Notice message={`${t.classroom.mute.byStaff}\n${t.mobileRoom.mutedHint}`} />
         </View>
       ) : null}
-      <MicCard controls={controls} />
+      <DeviceCard controls={controls} />
       <ShareAskBanner grants={screen.grants} />
       {video?.open ? <VideoStage room={video} /> : null}
       <RoomStage {...props} />
