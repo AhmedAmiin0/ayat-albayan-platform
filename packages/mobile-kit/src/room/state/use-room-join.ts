@@ -7,8 +7,7 @@ import type { CamMic, MicProblem, MicTurn } from '../model/mic';
 import { closedBy, type PhaseEvent } from '../model/room-phase';
 import type { MediaWish, RoomClient, RoomCredentials, RoomPlatform } from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
-import { roomFailure } from './room-failure';
-import type { RefusedRoom } from './room-failure.types';
+import { roomFailure, type RefusedRoom } from './room-failure';
 
 interface JoinInput {
   client: RoomClient;

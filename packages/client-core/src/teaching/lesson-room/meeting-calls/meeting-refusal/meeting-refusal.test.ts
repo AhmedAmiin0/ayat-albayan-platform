@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../../core/http';
+import { ApiError } from '../../../../core/http';
 import { meetingRefusal, refusedByTheClock } from './index';
 
 const words = {

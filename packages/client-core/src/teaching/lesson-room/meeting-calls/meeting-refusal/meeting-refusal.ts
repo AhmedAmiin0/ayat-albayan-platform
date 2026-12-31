@@ -1,6 +1,6 @@
 import { instant } from '@ab/core';
 import { z } from 'zod';
-import { ApiError, apiErrorCode } from '../../core/http';
+import { ApiError, apiErrorCode } from '../../../../core/http';
 import type { MeetingRefusalText } from './meeting-refusal.types';
 
 const early = z.object({ opens_at: instant });

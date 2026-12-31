@@ -1,9 +1,9 @@
 import { apiErrorCode, ApiError, meetingRefusal, viewerTz } from '@ab/client-core';
 import type { RoomKind } from '@ab/schedule';
 import { lessonWhenAt } from '@ab/shared';
-import { clockCycle } from '../../lib/clock/clock-store/clock-store';
-import { t } from '../../lib/i18n/i18n';
-import { locale } from '../../lib/i18n/locale';
+import { clockCycle } from '../../../lib/clock/clock-store/clock-store';
+import { t } from '../../../lib/i18n/i18n';
+import { locale } from '../../../lib/i18n/locale';
 import type { RefusedRoom } from './room-failure.types';
 
 const errors: Record<string, string | undefined> = t.classroom.error;
