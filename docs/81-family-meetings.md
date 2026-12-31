@@ -20,9 +20,9 @@ Nothing changes for staff meetings, link guests, lesson rooms or who may join.
 
 - Installed apps refuse fields and values they do not know in several answers. New data comes from a new
   route. No existing answer gains a field.
-- The bell's `kind` is a closed list. One unknown kind breaks the whole bell of a phone that is not
-  updated, so **no new push kind is added**: the family hears about a meeting with `meeting_invite`,
-  which installed apps already accept.
+- An installed app parses the bell's `kind` strictly and loses the whole page on one it does not know.
+  So the new push kind (section 4) is never served in the bell list, as `NotificationsRepo` already does
+  for the app update kinds.
 - The new answer is a plain `z.object`, not a strict one, so it may grow later.
 
 ## 3. The running meeting
@@ -68,24 +68,35 @@ closed chat shows no bar on the web.
 
 ## 4. The notification
 
-- **When.** The first staff member who enters a meeting's room tells its invited families, through the
-  same webhook path as `lesson_live` (`classroom/live/room-presence.service.ts`). A family added while the
-  meeting can already be joined and has started is told when it is invited (`meeting_invite.created`).
-  An instant meeting has started when it is created.
-- **Whose arrival counts.** A teacher, admin, assistant or sales login of that meeting. Never a guest or
-  an invited family.
-- **To whom.** `familyTargets`: the guardian's login and the student's own, each in their own time zone.
-- **Once.** The subject is `live:<meeting>:<starts_at or instant>`, so a second arrival, a rejoin or a
-  repeated webhook sends nothing, and a moved meeting tells them again.
-- **Never** for a meeting that ended, was cancelled or was revoked, or a cancelled invitee.
-- **Kind** `meeting_invite` with `{ meetingId, studentId }` and its own title and body in Arabic and
-  English: the meeting has started, tap to join. The staff text and the staff path stay as they are.
-- `push-readers.ts` lets `family` and `child` hear `meeting_invite`.
-- **Tap.** The bell row and the push open the meeting (phone) or the child's chat (web). An app that is
-  not updated opens and marks the row read, no more.
-- **Switch.** One setting in the family app's settings, on by default, off = no family hears it. It is
-  read when the push is sent. The existing staff rule for `meeting_invite` does not turn it on or off.
-- The webhook must still answer when the push fails.
+A new push kind of the family, `meeting_live`, built as `lesson_live` and `family_app_update` were:
+
+- **Kind.** Its own enum migration; a family kind in the catalogue enums; permissions `FAMILY`; in
+  `LESSON_PUSH_KINDS`, so a child login hears it too; `HOME_ROUTES` for the web path; its text in both
+  languages: the meeting has started, tap to join, with the meeting's title in the bell text only if the
+  lock screen rules allow it.
+- **Switch.** One entry in `FAMILY_ENTRIES`, on by default. That entry is the academy's own switch for it,
+  on today's notification rules screen, separate from the staff's `meeting_invite`. No new setting.
+- **Bell.** Its row is only the duplicate check. Add the kind to the ones `NotificationsRepo` never serves,
+  list and unread count alike. The phone and browser notices go out as usual.
+- **When.** The first staff member who enters a meeting's room, from the LiveKit webhook. The role is
+  `roleOfIdentity` of the event's identity: `admin`, `teacher`, `assistant` or `sales` count, `guest`,
+  a family role and an unknown identity do not. `RoomPresenceService` has its four parameters already
+  and hands a meeting's arrival to `InternalMeetingsService.closeIfEnded`; put the two steps, close if
+  ended and else tell the family, behind one collaborator so the constructor does not grow.
+- **Late invitation.** A family invited to an instant meeting, or to a scheduled one that can be joined and
+  whose start has passed, is told from `meeting_invite.created`. The next staff arrival also tells
+  whoever was not told yet, since each login has its own duplicate check.
+- **To whom.** The guardian's login and the student's own, through `familyTargets`, from invitees of kind
+  `student` that are not cancelled.
+- **Once.** The subject is `<meeting>:<starts_at or instant>`, so a second arrival, a rejoin or a repeated
+  webhook sends nothing, and a moved meeting tells them again.
+- **Never** for a meeting that ended, was cancelled or was revoked.
+- **Tap.** `{ meetingId, studentId }`: a new `meeting` target in `client-core` `alerts.ts` opens the meeting
+  on the phone; the web opens the portal. An app that is not updated just opens.
+- The webhook still answers when anything here fails.
+
+If a part of this section cannot be done as written, stop that part, leave it out and say why in the
+report. Do not replace it with another design.
 
 ## 5. The lesson's real way in
 
@@ -135,9 +146,9 @@ admin. A teacher's upload stays theirs alone, and a caller with neither is still
 
 ## 8. Migrations
 
-Expand only, numbered just above develop's newest at the last merge of develop: the partial index on
-`meeting_invitees (student_id, meeting_id)` and the `meeting.changed` trigger, whose function no client
-may execute. Settings follow the way the last settings were added. Load
+Expand only, numbered just above develop's newest at the last merge of develop: the new push kind alone in
+its own file, then the partial index on `meeting_invitees (student_id, meeting_id)` and the
+`meeting.changed` trigger, whose function no client may execute. Settings follow the way the last settings were added. Load
 `supabase-postgres-best-practices` before writing them.
 
 ## 9. Behaviour and its test
@@ -156,10 +167,12 @@ Every line starts as a failing test.
 - An UPDATE of an invite card refreshes the read on both kits; an UPDATE of a lesson card still does not.
 - `database-set-live.api.spec.ts`: a guardian login hears an UPDATE with equal values in its own child's
   chat, and nothing of another child's. Ordinary CI has no Realtime, so no other spec may claim this.
-- Push: first staff arrival tells each login once; a guest's or family's arrival none; second arrival
-  none; switch off none; ended, cancelled, revoked none; moved again tells again; late invitee told; a
-  failed push still acknowledges the webhook.
-- A bell page with the new rows still parses with the bell schema of the installed apps.
+- Push: first staff arrival tells each login once; a guest's, a family's and an unknown identity's arrival
+  none; second arrival none; rule off none, with the staff rule on; ended, cancelled, revoked none; moved
+  again tells again; late invitee told; a failed push still acknowledges the webhook.
+- Permission and reader tests use a guardian and a child login as they really are, not a fake that may
+  receive everything.
+- The bell list and its unread count leave the new kind out, so a page parses in installed apps.
 - Tap: started the app, warm, twice; opens the meeting once.
 - Chat join and `openLive`: classroom lesson, Meet lesson, unknown lesson, failed read, slow read, no
   link yet, already in a room.
