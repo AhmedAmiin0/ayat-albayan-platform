@@ -1,3 +1,4 @@
+import { joinTracker } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RunningMeetingBar } from '@ab/web-kit/components/channel/head/RunningMeetingBar';
@@ -57,6 +58,9 @@ describe('the running meeting bar on the web', () => {
 
   it('it appears at opens_at and leaves at closes_at by itself', async () => {
     vi.useFakeTimers();
+    // The chat's socket is joined, so between the two instants nothing is polled.
+    const socket = joinTracker({ audience: 'portal', studentId: STUDENT });
+    socket(true);
     answer('13:44', { closes_at: at('13:46') });
     draw();
     await act(async () => vi.advanceTimersByTimeAsync(1_000));
@@ -65,6 +69,7 @@ describe('the running meeting bar on the web', () => {
     expect(screen.getByRole('region')).toBeTruthy();
     await act(async () => vi.advanceTimersByTimeAsync(75_000));
     expect(screen.queryByRole('region')).toBeNull();
+    socket(false);
   });
 
   it('a join on its way waits and says so; a refusal stays in words with no bar', async () => {

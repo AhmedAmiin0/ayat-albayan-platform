@@ -63,8 +63,8 @@ a value differs) enqueues one new domain event, `meeting.changed { meeting_id }`
 existing invite listener re-saves the invited students' cards with the meeting's current start. The chat
 already listens to its messages, so that write refreshes the read, and a moved meeting's card shows its
 new time. Extend `realtimeCardOf` to accept an UPDATE for `meeting_invite` only.
-On the phone the bar also shows over a closed chat, which hears no event: while the thread's socket is not
-joined and the screen is shown, the read is repeated each minute.
+On the phone the bar also shows over a closed chat, which hears no event. On both kits, while the thread's
+socket is not joined and the screen is shown, the read is repeated each minute, and each join reads once more.
 
 **Known limits, to say in the pull request.** Two siblings under one guardian are one invitation, stored
 on the first child. A family invited by a typed phone number has no student, so no card, bar or push. A
@@ -96,7 +96,8 @@ A new push kind of the family, `meeting_live`, built as `lesson_live` and `famil
   webhook sends nothing, and a moved meeting tells them again.
 - **Never** for a meeting that ended, was cancelled or was revoked.
 - **Tap.** `{ meetingId, studentId }`: a new `meeting` target in `client-core` `alerts.ts` opens the meeting
-  on the phone; the web opens the portal. An app that is not updated just opens.
+  on the phone; the web opens the portal. An app that is not updated just opens. With the app open the notice
+  shows too, since the bell never lists it, but not while a room is running.
 - The webhook still answers when anything here fails.
 
 If a part of this section cannot be done as written, stop that part, leave it out and say why in the
@@ -106,7 +107,7 @@ report. Do not replace it with another design.
 
 - The chat's join goes back to a running room first, before any read. Then it reads the lesson fresh and
   uses `useJoin`, as the lesson card does, with busy and error text under the bar. A lesson that is not in
-  the list, or has no link yet, opens the child's page.
+  the list, or has no link yet, opens the child's page. Nothing opens once the chat was left on the way.
 - `openLive` (a bell row, a push tap) opens our room only when rooms are in the app and the lesson's way
   in is `classroom`. The read gets a few seconds and no retry; after that it opens the child's page.
   A cached lessons answer decides at once.
