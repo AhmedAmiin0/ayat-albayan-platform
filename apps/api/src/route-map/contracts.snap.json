@@ -118211,6 +118211,47 @@
    ]
   }
  },
+ "POST /threads/:phone/lead": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "phone": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "required": [
+    "phone"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "lead_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "created": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "lead_id",
+    "created"
+   ],
+   "additionalProperties": false
+  }
+ },
  "POST /threads/:phone/messages/:messageId/hide": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",

@@ -164,6 +164,7 @@ SalesStudentsModule
 SalesStudentsSharedModule
 SalesTeacherAssignModule
 SalesTeacherOverviewModule
+SaveNumberModule
 SavedRepliesModule
 ScheduleNoticesModule
 SchedulingModule

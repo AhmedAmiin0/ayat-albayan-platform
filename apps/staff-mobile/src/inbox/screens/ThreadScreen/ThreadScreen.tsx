@@ -18,6 +18,7 @@ import { SubscriptionPanel } from '@/inbox/subscription/SubscriptionPanel';
 import { ThreadHeaderActions } from '@/inbox/thread/components/ThreadHeaderActions';
 import { ChatSearchButton } from '@/inbox/thread/search';
 import { CrmChatBar, CrmWrite } from '@/inbox/leads/crm';
+import { SaveNumber } from './SaveNumber';
 import { callable, contactAvatar } from './thread-screen.helpers';
 import { useHeaderStudents } from '@/inbox/thread/components/HeaderStudents';
 import {
@@ -99,6 +100,7 @@ export function ThreadScreen() {
         />
         {students.sheet}
         <CrmChatBar thread={phone} lessons={query.data?.pages[0]?.lessons} />
+        <SaveNumber phone={phone} data={query.httpData} />
         {mode.kind !== 'admin' ? null : sales ? (
           <SalesChatActions thread={thread} />
         ) : (
