@@ -4,6 +4,7 @@ import { ownUploadText, uploadLineText, type BookUploadState } from '..';
 const upload = {
   busy: 'sending',
   processing: 'processing',
+  library: 'in the library',
   too_large: 'over {mb}',
   not_pdf: 'not a pdf',
   not_teacher: 'no teacher profile',

@@ -8,5 +8,7 @@ import { useRunningLessonBanner } from './use-running-lesson-banner';
  */
 export function RunningLessonBanner(p: RunningLessonBannerProps) {
   const { title, meta, action, join } = useRunningLessonBanner(p);
-  return <LiveBar title={title} meta={meta} action={action} onAction={join} busy={p.busy} />;
+  return (
+    <LiveBar title={title} meta={meta} ticking action={action} onAction={join} busy={p.busy} />
+  );
 }

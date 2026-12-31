@@ -67,10 +67,11 @@ describe('the running meeting bar on the web', () => {
     expect(screen.queryByRole('region')).toBeNull();
   });
 
-  it('a join on its way waits; a refusal stays in words with no bar', async () => {
+  it('a join on its way waits and says so; a refusal stays in words with no bar', async () => {
     answer('14:10');
     draw({ busy: true });
-    const join = await screen.findByRole('button', { name: w.joinLabel });
+    const join = await screen.findByRole('button', { name: w.joining });
+    expect(join.getAttribute('aria-busy')).toBe('true');
     expect(join.hasAttribute('disabled')).toBe(true);
     answer('14:10', null);
     draw({ error: t.classroom.error.meeting_ended });
@@ -81,7 +82,8 @@ describe('the running meeting bar on the web', () => {
     render(<RunningMeetingBarShowcase />);
     for (const key of ['rtl-light', 'rtl-dark', 'ltr-light', 'ltr-dark']) {
       const frame = screen.getByRole('region', { name: key });
-      expect(within(frame).getAllByRole('button', { name: w.joinLabel })).toHaveLength(4);
+      expect(within(frame).getAllByRole('button', { name: w.joinLabel })).toHaveLength(3);
+      expect(within(frame).getAllByRole('button', { name: w.joining })).toHaveLength(1);
       expect(frame.getAttribute('dir')).toBe(key.slice(0, 3));
     }
   });

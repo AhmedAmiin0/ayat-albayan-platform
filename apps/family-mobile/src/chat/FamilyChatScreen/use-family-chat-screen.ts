@@ -25,7 +25,10 @@ export function useFamilyChatScreen() {
   const resource = useMutation({
     mutationFn: (ref: ResourceRef) => openResource(client, { ...ref, studentId: id }, show),
   });
-  const joinMeeting = (meetingId: string) => openMeeting({ studentId: id, meetingId, inApp });
+  const meeting = useMutation({
+    mutationFn: (meetingId: string) => openMeeting({ studentId: id, meetingId, inApp }),
+  });
+  const joinMeeting = (meetingId: string) => meeting.mutate(meetingId);
   const onOpen = cardOpener({
     meeting: joinMeeting,
     resource: (ref) => resource.mutate(ref),
@@ -36,6 +39,7 @@ export function useFamilyChatScreen() {
     tz,
     cards: { onOpen, onOpenResource: onOpen },
     joinMeeting,
+    meetingError: meeting.error ? t.meetingLive.openFailed : null,
     join: lesson.join,
     busy: lesson.busy,
     error: resource.error ? t.portal.fileFailed : lesson.error,

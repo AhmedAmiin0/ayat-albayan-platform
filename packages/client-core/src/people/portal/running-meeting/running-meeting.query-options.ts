@@ -8,7 +8,16 @@ interface RunningMeetingQuery {
   staleTime: number;
   refetchOnMount: boolean;
   refetchOnWindowFocus: boolean;
+  refetchInterval: (query: { state: { data: PortalRunningMeeting | undefined } }) => number | false;
 }
+
+const SECOND_MS = 1_000;
+
+/** Once, just after the meeting shown closes: another one may be next today. */
+const untilClosed = (read: PortalRunningMeeting | undefined): number | false =>
+  read?.running
+    ? Math.max(0, Date.parse(read.running.closes_at) - Date.parse(read.server_now)) + SECOND_MS
+    : false;
 
 /**
  * The meeting a child's chat offers. A saved invite card refreshes it over Realtime
@@ -20,4 +29,6 @@ export const runningMeetingQueryOptions = (call: Call, studentId: string): Runni
   staleTime: 0,
   refetchOnMount: true,
   refetchOnWindowFocus: true,
+  // poll: a window closes by the clock alone, so no event tells it.
+  refetchInterval: ({ state }) => untilClosed(state.data),
 });

@@ -102,7 +102,7 @@ test('back on screen it reads again: a meeting that ended meanwhile is gone', as
 test('a join on its way is busy; a refusal stays in words after the bar went', async () => {
   answer('14:10');
   await draw({ busy: true });
-  expect(await screen.findByRole('button', { name: w.joinLabel })).toBeBusy();
+  expect(await screen.findByRole('button', { name: w.joining })).toBeBusy();
   answer('14:10', null);
   await draw({ error: t.classroom.error.meeting_ended });
   expect(screen.getByText(t.classroom.error.meeting_ended)).toBeOnTheScreen();
@@ -110,6 +110,6 @@ test('a join on its way is busy; a refusal stays in words after the bar went', a
 
 test('the showcase: open, early, busy, refused and an LTR row', async () => {
   await render(<RunningMeetingBarShowcase />);
-  expect(screen.getAllByRole('button', { name: w.joinLabel })).toHaveLength(5);
+  expect(screen.getAllByRole('button', { name: w.joinLabel })).toHaveLength(4);
   expect(screen.getAllByText(w.open)).toHaveLength(4);
 });

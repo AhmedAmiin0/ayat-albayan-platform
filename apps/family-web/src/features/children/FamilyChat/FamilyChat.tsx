@@ -25,7 +25,7 @@ export function FamilyChat({ student }: Props) {
                 studentId={student.id}
                 tz={student.tz}
                 onJoin={v.joinMeeting}
-                busy={v.busy}
+                busy={v.joiningMeeting}
                 error={v.meetingError}
               />
             )}

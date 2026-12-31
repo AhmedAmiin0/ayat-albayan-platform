@@ -1,4 +1,4 @@
-import { lessonResourcesApi, resourceUrlOf, type ResourceRef } from '@ab/client-core';
+import { apiErrorCode, lessonResourcesApi, resourceUrlOf, type ResourceRef } from '@ab/client-core';
 import type { PortalJoinTarget } from '@ab/shared';
 import type { ClockOptions } from '@ab/time';
 import type { QueryClient } from '@tanstack/react-query';
@@ -50,9 +50,16 @@ type Clock = Omit<ClockOptions, 'tz'>;
 const lessonText = (error: Error, clock: Clock): string =>
   error instanceof NoWayIn ? joinLine(error.target, clock) : classroomErrorText(error);
 
-/** The words under the meeting bar for a refused join. */
+const REFUSED = t.meetings.internal.refusal;
+const REFUSALS: Readonly<Record<string, string>> = {
+  join_not_open_yet: REFUSED.notOpen,
+  join_closed: REFUSED.closed,
+  forbidden: REFUSED.forbidden,
+};
+
+/** A refused meeting join in a meeting's words: the lesson's bar beside it may be running. */
 export const meetingError = (error: Error | null): string | null =>
-  error && classroomErrorText(error);
+  error && (REFUSALS[apiErrorCode(error) ?? ''] ?? classroomErrorText(error));
 
 /** The words under the lesson bar for the open that failed; null when none did. */
 export function chatError(failed: ChatFailures, clock: Clock): string | null {

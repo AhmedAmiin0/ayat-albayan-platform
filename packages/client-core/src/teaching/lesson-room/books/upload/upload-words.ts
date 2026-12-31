@@ -12,6 +12,7 @@ export const uploadLineText = (
     hashing: words.hashing.replace('{pct}', String(Math.round(progress * 100))),
     busy: words.busy,
     processing: words.processing,
+    library: words.library,
     too_large: words.too_large.replace('{mb}', String(maxMb)),
     not_pdf: words.not_pdf,
     not_teacher: words.not_teacher,

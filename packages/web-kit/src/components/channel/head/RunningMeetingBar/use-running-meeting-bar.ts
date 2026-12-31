@@ -13,5 +13,6 @@ export function useRunningMeetingBar(p: RunningMeetingBarProps): RunningMeetingB
   const read = useQuery(runningMeetingQueryOptions(call, p.studentId));
   const elapsedMs = useElapsedSince(read.dataUpdatedAt);
   const timeText = (iso: string) => clockOf(new Date(iso), { tz: p.tz, ...clock });
-  return { bar: meetingBar({ read: read.data, elapsedMs, words: t.meetingLive, timeText }) };
+  const { busy } = p;
+  return { bar: meetingBar({ read: read.data, elapsedMs, words: t.meetingLive, timeText, busy }) };
 }

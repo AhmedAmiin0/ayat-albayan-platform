@@ -30,8 +30,12 @@ export function useFamilyChat({ student }: Props) {
     leave,
     joinMeeting: (meetingId: string) => meeting.mutate(meetingId),
     meetingError: meetingError(meeting.error),
-    join: (lessonId: string) => inNewTab(() => lesson.mutateAsync(lessonId)),
-    busy: lesson.isPending || meeting.isPending,
+    join: (lessonId: string) => {
+      meeting.reset();
+      inNewTab(() => lesson.mutateAsync(lessonId));
+    },
+    busy: lesson.isPending,
+    joiningMeeting: meeting.isPending,
     error: chatError(failed, clock),
     cards: { onOpen: open, onOpenResource: open },
   };

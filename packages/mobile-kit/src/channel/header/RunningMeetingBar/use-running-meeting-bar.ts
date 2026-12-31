@@ -22,6 +22,7 @@ export function useRunningMeetingBar(p: RunningMeetingBarProps): RunningMeetingB
   });
   const elapsedMs = useElapsedSince(read.dataUpdatedAt);
   const timeText = (iso: string) => clockOf(new Date(iso), { tz: p.tz, locale, cycle });
-  const bar = meetingBar({ read: read.data, elapsedMs, words: t.meetingLive, timeText });
+  const { busy } = p;
+  const bar = meetingBar({ read: read.data, elapsedMs, words: t.meetingLive, timeText, busy });
   return { bar: held ? null : bar };
 }

@@ -20,3 +20,12 @@ export function leaveLink(): void {
   const leave = router.canGoBack() ? () => router.back() : () => router.replace('/');
   leave();
 }
+
+/**
+ * A screen the reader may already have open, as a meeting's link tapped twice: the link leaves
+ * first, so that one screen is returned to instead of a copy of it above.
+ */
+export function openLinkedOnce(href: string): void {
+  leaveLink();
+  router.navigate(href);
+}

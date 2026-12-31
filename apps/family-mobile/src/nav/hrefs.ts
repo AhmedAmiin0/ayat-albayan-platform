@@ -53,7 +53,9 @@ function openLive(t: Of<'live'>): void {
 }
 
 const openMeetingAlert = ({ studentId, meetingId }: Of<'meeting'>): void =>
-  void roomsInAppNow().then((inApp) => openMeeting({ studentId, meetingId, inApp }));
+  void roomsInAppNow()
+    .then((inApp) => openMeeting({ studentId, meetingId, inApp }))
+    .catch(() => undefined);
 
 type Openers = { [K in AlertTarget['screen']]: (t: Of<K>) => void };
 

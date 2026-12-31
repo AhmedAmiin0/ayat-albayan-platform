@@ -12,13 +12,23 @@ export function LiveBar(p: LiveBarProps) {
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-lapis">
         <ChatGlyph name="video" />
       </span>
-      <div className="grid min-w-0 flex-1 gap-0.5">
+      <div className="grid min-w-0 basis-40 grow gap-0.5">
         <p className="font-bold text-ink">{p.title}</p>
-        <p aria-live="off" className="text-xs wrap-anywhere text-ink-2 tabular-nums">
+        <p
+          aria-live={p.ticking ? 'off' : undefined}
+          className="line-clamp-2 text-xs wrap-anywhere text-ink-2 tabular-nums"
+        >
           {p.meta}
         </p>
       </div>
-      <Button size="sm" disabled={p.busy} aria-label={p.actionLabel} onClick={p.onAction}>
+      <Button
+        size="sm"
+        variant={p.quiet ? 'secondary' : 'primary'}
+        disabled={p.busy}
+        aria-busy={p.busy}
+        aria-label={p.actionLabel}
+        onClick={p.onAction}
+      >
         {p.action}
       </Button>
     </section>

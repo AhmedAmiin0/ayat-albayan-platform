@@ -29,9 +29,9 @@ export class MeetingArrivals {
     @Inject(MeetingLivePush) private readonly push: MeetingLivePush,
   ) {}
 
-  /** Neither step throws: the webhook acknowledges. */
+  /** Neither step throws; the pushes are not waited for, so the webhook answers LiveKit. */
   async joined({ meetingId, identity }: MeetingEntry, now: Date): Promise<void> {
     await this.meetings.closeIfEnded(meetingId, now);
-    if (isStaff(identity)) await this.push.staffEntered(meetingId, now);
+    if (isStaff(identity)) void this.push.staffEntered(meetingId, now);
   }
 }

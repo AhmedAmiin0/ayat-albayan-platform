@@ -46,6 +46,13 @@ describe('MeetingArrivals: someone entered a meeting’s room', () => {
     },
   );
 
+  it('never waits for the pushes: LiveKit is answered while they hang', async () => {
+    const { service, push } = arrivals();
+    push.staffEntered.mockReturnValue(new Promise(() => undefined));
+    await expect(service.joined(entry('teacher'), NOW)).resolves.toBeUndefined();
+    expect(push.staffEntered).toHaveBeenCalledOnce();
+  });
+
   it('an identity that is none of ours tells nobody', async () => {
     const { service, push } = arrivals();
     for (const identity of ['', 'teacher', 'teacher-xyz', 'EG_0123456789ab'])

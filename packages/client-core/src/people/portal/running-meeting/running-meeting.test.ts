@@ -10,6 +10,7 @@ const words = {
   startsAt: 'يبدأ {time}',
   join: 'انضم',
   joinLabel: 'انضم إلى الاجتماع',
+  joining: 'جارٍ',
 };
 const at = (time: string) => `2026-12-18T${time}:00.000Z`;
 const scheduled = {
@@ -55,6 +56,12 @@ describe('meetingBar: what a child’s chat says about its meeting', () => {
     expect(bar('13:50', instant)?.title).toBe('مفتوح');
   });
 
+  it('a join on its way: the button says so', () => {
+    const read = { running: scheduled, server_now: at('14:00') };
+    const busy = meetingBar({ read, elapsedMs: 0, words, timeText: String, busy: true });
+    expect([busy?.action, busy?.actionLabel]).toEqual(['جارٍ', 'جارٍ']);
+  });
+
   it('nothing read, or no meeting: no bar', () => {
     expect(bar('14:00', null)).toBeNull();
     expect(meetingBar({ read: undefined, elapsedMs: 0, words, timeText: String })).toBeNull();
@@ -62,6 +69,15 @@ describe('meetingBar: what a child’s chat says about its meeting', () => {
 });
 
 describe('runningMeetingQueryOptions', () => {
+  it('reads once more just after the meeting shown closes; never while there is none', () => {
+    const { refetchInterval } = runningMeetingQueryOptions(asCall(null), STUDENT);
+    const next = (running: Meeting | null) =>
+      refetchInterval({ state: { data: { running, server_now: at('16:59') } } });
+    expect(next(scheduled)).toBe(61_000);
+    expect(next(null)).toBe(false);
+    expect(refetchInterval({ state: { data: undefined } })).toBe(false);
+  });
+
   it('reads the route under its own key, and again each time the chat is back on screen', async () => {
     const answer = { running: null, server_now: at('14:00') };
     const call = vi.fn(async () => answer);

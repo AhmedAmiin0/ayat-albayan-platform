@@ -9,10 +9,14 @@ interface MeetingBarWords {
   join: string;
   /** The button's spoken name: a lesson bar beside it says «join» too. */
   joinLabel: string;
+  /** The button while a join is on its way. */
+  joining: string;
 }
 
 export interface MeetingBarInput {
   read: PortalRunningMeeting | undefined;
+  /** A join on its way. */
+  busy?: boolean | undefined;
   /** UI time on screen since the read arrived, added to its server_now. */
   elapsedMs: number;
   words: MeetingBarWords;

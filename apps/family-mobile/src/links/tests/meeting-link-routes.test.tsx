@@ -1,4 +1,4 @@
-import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { router as appRouter, Stack, useLocalSearchParams } from 'expo-router';
 import { Linking } from 'react-native';
@@ -84,8 +84,13 @@ test('several children: the one the link names', async () => {
   expect(await screen.findByText(`meeting ${M} of ${S}`)).toBeTruthy();
 });
 
-test('another family’s student: the browser, no room', async () => {
-  await open(homeOf(OTHER));
+test.each<[string, Home, boolean]>([
+  ['another family’s student', homeOf(OTHER), true],
+  ['rooms not in the app', homeOf(S), false],
+  ['a read that failed', async () => Promise.reject(new TypeError('Network failed')), true],
+])('%s: the browser, no room', async (_case, home, inApp) => {
+  mockInApp = inApp;
+  await open(home);
   await inBrowser();
 });
 
@@ -98,17 +103,6 @@ test('signed out: the browser at once, with no sign-in and nothing read', async 
   expect(screen.queryByText(t.familyApp.signIn.withPassword)).toBeNull();
 });
 
-test('rooms not in the app: the browser', async () => {
-  mockInApp = false;
-  await open();
-  await inBrowser();
-});
-
-test('a read that failed: the browser', async () => {
-  await open(async () => Promise.reject(new TypeError('Network request failed')));
-  await inBrowser();
-});
-
 test('a room is running: back to it, nothing else opens', async () => {
   mockRunning = true;
   const home = jest.fn(homeOf(S));
@@ -118,15 +112,37 @@ test('a room is running: back to it, nothing else opens', async () => {
   expect(screen.queryByText(`meeting ${M} of ${S}`)).toBeNull();
 });
 
-test('while it is not known who is signed in, nothing opens', async () => {
+test('while it is not known who is signed in, nothing opens: it says so, with a way home', async () => {
   mockGate = 'booting';
   await open();
+  expect(screen.getByText(t.appLinks.openingMeeting)).toBeTruthy();
+  expect(screen.getByRole('button', { name: t.appLinks.home })).toBeTruthy();
   expect(openURL).not.toHaveBeenCalled();
+});
+
+test('left for home while it was decided: nothing opens later', async () => {
+  let answer: (home: unknown) => void = () => undefined;
+  await open(async () => new Promise((resolve) => (answer = resolve)));
+  await fireEvent.press(await screen.findByRole('button', { name: t.appLinks.home }));
+  await act(async () => answer(await homeOf(S)()));
+  expect(await screen.findByText('home')).toBeTruthy();
+  expect(screen.queryByText(`meeting ${M} of ${S}`)).toBeNull();
+  expect(openURL).not.toHaveBeenCalled();
+});
+
+test('followed twice: one meeting screen, home under it', async () => {
+  await open();
+  await screen.findByText(`meeting ${M} of ${S}`);
+  await act(async () => appRouter.push(`/link/join/${TOKEN}?m=${M}&s=${S}`));
+  await act(async () => jest.advanceTimersByTimeAsync(100));
+  expect(await screen.findByText(`meeting ${M} of ${S}`)).toBeTruthy();
+  await act(async () => appRouter.back());
+  expect(await screen.findByText('home')).toBeTruthy();
 });
 
 test('no browser either: the invalid-link screen, with its ways on', async () => {
   mockInApp = false;
   openURL.mockRejectedValue(new Error('no browser'));
   await open();
-  expect(await screen.findByRole('header', { name: t.appLinks.invalidTitle })).toBeTruthy();
+  expect(await screen.findByText(t.appLinks.notOpenedBody)).toBeTruthy();
 });

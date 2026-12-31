@@ -1,10 +1,11 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { t } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import {
   chatError,
   lessonUrl,
+  meetingError,
   NoWayIn,
   resourceUrl,
 } from '@/features/children/FamilyChat/family-chat.helpers';
@@ -61,6 +62,22 @@ describe('resourceUrl: a resource card’s signed link (docs/72 Part 7 item 6)',
   it('a resource taken down: refused', async () => {
     answer({ [RESOURCES_PATH]: { items: [] } });
     await expect(resourceUrl(new QueryClient(), ref)).rejects.toThrow('resource_gone');
+  });
+});
+
+describe('meetingError: a refused meeting in a meeting’s words, never the lesson’s', () => {
+  const R = t.meetings.internal.refusal;
+  it.each([
+    ['join_not_open_yet', R.notOpen],
+    ['join_closed', R.closed],
+    ['forbidden', R.forbidden],
+    ['meeting_ended', t.classroom.error.meeting_ended],
+  ])('%s', (code, words) => {
+    expect(meetingError(new ApiError(410, { code }))).toBe(words);
+  });
+
+  it('none failed: nothing to say', () => {
+    expect(meetingError(null)).toBeNull();
   });
 });
 

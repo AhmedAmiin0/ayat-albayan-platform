@@ -14,17 +14,21 @@ interface MeetingOpen extends PortalMeetingRef {
 const familyChatUrl = (studentId: string): string =>
   `${FAMILY_WEB_ORIGIN}/children/${encodeURIComponent(studentId)}?tab=chat`;
 
-const MEETING_WAY: Readonly<Record<WayIn, (open: MeetingOpen) => void>> = {
+const MEETING_WAY: Readonly<Record<WayIn, (open: MeetingOpen) => Promise<void>>> = {
   // navigate, not push: a second tap while its room opens stays on that one screen.
   room: (open) => {
     if (!backToRunningRoom()) router.navigate(meetingHref(open));
+    return Promise.resolve();
   },
-  link: (open) => void Linking.openURL(familyChatUrl(open.studentId)).catch(() => undefined),
+  link: async (open) => {
+    await Linking.openURL(familyChatUrl(open.studentId));
+  },
 };
 
 /**
  * A meeting from its card, its bar or its notice: the in-app room while lessons open in the app,
  * else the web page. Over a running room it returns to that room.
+ * Rejects when no browser opened.
  */
-export const openMeeting = (open: MeetingOpen): void =>
+export const openMeeting = (open: MeetingOpen): Promise<void> =>
   MEETING_WAY[open.inApp ? 'room' : 'link'](open);

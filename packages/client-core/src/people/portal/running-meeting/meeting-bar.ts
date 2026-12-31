@@ -21,7 +21,9 @@ export function meetingBar(p: MeetingBarInput): MeetingBarLines | null {
   const title = titleOf(meeting, now, p);
   return {
     ...{ meetingId: meeting.id, title, meta: meeting.title, label: `${title}، ${meeting.title}` },
-    ...{ action: p.words.join, actionLabel: p.words.joinLabel },
+    ...(p.busy
+      ? { action: p.words.joining, actionLabel: p.words.joining }
+      : { action: p.words.join, actionLabel: p.words.joinLabel }),
   };
 }
 

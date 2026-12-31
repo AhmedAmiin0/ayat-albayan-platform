@@ -22,12 +22,15 @@ export function LiveBar(p: LiveBarProps) {
         <AppText style={{ color: color.ink, fontFamily: type.ui[700], fontSize: type.size.sm }}>
           {p.title}
         </AppText>
-        <AppText style={{ color: color.ink2, fontSize: type.size.xs }}>{p.meta}</AppText>
+        <AppText numberOfLines={2} style={{ color: color.ink2, fontSize: type.size.xs }}>
+          {p.meta}
+        </AppText>
       </View>
       <View style={S.action}>
         <Button
           label={p.action}
           accessibilityLabel={p.actionLabel ?? p.action}
+          variant={p.quiet ? 'secondary' : 'primary'}
           onPress={p.onAction}
           busy={p.busy}
         />

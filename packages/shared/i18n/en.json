@@ -7117,7 +7117,8 @@
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
       "not_pdf": "This file is not a PDF.",
-      "not_teacher": "This account is not a teacher's, so it cannot upload a book from the room.",
+      "not_teacher": "Your account is not linked to a teacher profile, so you cannot upload a book from the room. Contact the administration.",
+      "library": "The book was added to the lesson library. Once it is ready, assign it to a teacher there so it appears in the room.",
       "failed": "Could not upload the file. Try again.",
       "hashing": "Preparing the file… {pct}%",
       "preparing": "Being prepared; it appears in the list when ready.",
@@ -9824,7 +9825,7 @@
       "meetings": "Lessons inside the family app",
       "meetingsHint": "When on, lessons held in the academy's room open inside the family app with audio and video. When off, they open in the browser as before. Needs family app version 0.3.0 or later; older versions always open the browser. Nothing changes on the website.",
       "meetingLinks": "Meeting links open the family app",
-      "meetingLinksHint": "When on, the WhatsApp link inviting a student to a meeting opens the family app on Android phones. Without the app, signed out, or on an iPhone it opens the meeting's web page as before. Turn it on after phones have the update: older versions of the app show this link as invalid. Links already sent do not change.",
+      "meetingLinksHint": "When on, the WhatsApp link inviting a student to a meeting opens the family app on Android phones. Without the app, signed out, or on an iPhone it opens the meeting's web page as before. Turn it on after phones have the update: older versions of the app show this link as invalid. It also needs «Lessons inside the family app» on, or the meeting opens in the browser. Links already sent do not change.",
       "paymentInstructions": "Payment instructions for families",
       "paymentInstructionsHint": "Shown under the amount due on the package page (e.g. bank transfer details). Leave empty to hide."
     },
@@ -11411,7 +11412,9 @@
     "open": "The meeting is open now",
     "startsAt": "The meeting starts at {time}",
     "join": "Join",
-    "joinLabel": "Join the meeting"
+    "joinLabel": "Join the meeting",
+    "joining": "Joining…",
+    "openFailed": "Could not open the meeting. Try again."
   },
   "teacherLessonPanel": {
     "title": "Next lesson",
@@ -11489,6 +11492,9 @@
     "invalidTitle": "This link cannot open in the app",
     "invalidBody": "The link may be old or expired. You can try it in the browser or go back to home.",
     "wrongAccountBody": "This link belongs to another account. Sign in with the right account or open it in the browser.",
+    "notOpenedBody": "Could not open the meeting's page. Try again.",
+    "browserFailed": "Could not open the browser on this phone.",
+    "openingMeeting": "Opening the meeting…",
     "openInBrowser": "Open in browser",
     "home": "Back to home",
     "signOut": "Sign out"

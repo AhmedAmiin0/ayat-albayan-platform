@@ -32,6 +32,8 @@ export type BookUploadState =
   | 'idle'
   | BookSendStage
   | 'processing'
+  /** Sent as a library book: in the room only once it is assigned to a teacher. */
+  | 'library'
   | 'too_large'
   | 'not_pdf'
   | 'not_teacher'

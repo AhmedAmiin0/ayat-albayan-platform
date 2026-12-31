@@ -6,7 +6,10 @@
 -- Its own migration: a new enum value cannot be used in the transaction that adds it.
 -- Idempotent (add value if not exists); expand-only: the previous API never writes it.
 -- RLS / grants: unchanged (push_notifications keeps its policies; only the service role writes).
--- MANUAL ROLLBACK: none needed (Postgres cannot drop an enum value; unused, it is harmless).
+-- MANUAL ROLLBACK (with the code rollback: the previous API lists these rows in the bell, and an
+-- installed family app loses the whole page on a kind it does not know):
+--   delete from public.push_notifications where kind = 'meeting_live';
+-- The enum value stays (Postgres cannot drop one); unused, it is harmless.
 
 set local lock_timeout = '5s';
 

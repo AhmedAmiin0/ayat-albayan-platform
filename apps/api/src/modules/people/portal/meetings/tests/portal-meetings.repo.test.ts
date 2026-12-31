@@ -61,6 +61,7 @@ describe('PortalMeetingsRepo.open: the student’s meetings that may be joined, 
       'and(starts_at.is.null,created_at.gte.2026-10-05T10:00:00.000Z),and(planned_end_at.gte.2026-10-05T10:30:00.000Z,starts_at.lt.2026-10-07T00:00:00.000Z)',
       { referencedTable: 'meeting' },
     ]);
+    expect(f.argsOf('meeting_invitees', 'order')).toEqual(['created_at', { ascending: false }]);
     expect(f.argsOf('meeting_invitees', 'limit')).toEqual([50]);
     expect(f.trips).toEqual(['meeting_invitees']);
   });

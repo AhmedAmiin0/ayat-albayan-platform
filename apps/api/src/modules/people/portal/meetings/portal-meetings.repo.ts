@@ -43,6 +43,7 @@ export class PortalMeetingsRepo {
         .is('meeting.ends_at', null)
         .is('meeting.cancelled_at', null)
         .or(`${instant},${ahead}`, { referencedTable: 'meeting' })
+        .order('created_at', { ascending: false })
         .limit(LIMIT),
     );
     return found.map((row) => row.meeting);

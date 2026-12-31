@@ -22,7 +22,13 @@ const PROFILES = [
   { id: GUARDIAN_LOGIN, role: 'guardian', push_tokens: [T.guardian] },
   { id: CHILD_LOGIN, role: 'student', push_tokens: [T.child] },
 ];
-const RULE_OFF = { mode: 'module' as const, rows: [{ key: 'meeting_live', enabled: false }] };
+const RULE_OFF = {
+  mode: 'module' as const,
+  rows: [
+    { key: 'meeting_live', enabled: false },
+    { key: 'meeting_invite', enabled: true },
+  ],
+};
 
 /** The real PushService over the logins as they are: roles, permissions and readers decide. */
 function real(rules: Parameters<typeof fakePolicy>[0] = {}) {

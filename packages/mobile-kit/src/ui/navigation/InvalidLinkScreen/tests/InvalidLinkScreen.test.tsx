@@ -46,12 +46,13 @@ test('the second button goes back to the app home without opening a tab', async 
   expect(opened).not.toHaveBeenCalled();
 });
 
-test('a tab that fails to open is logged and the screen stays', async () => {
+test('a tab that fails to open is said under the button and logged; the screen stays', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   opened.mockRejectedValue(new Error('no browser'));
   await show();
   await fireEvent.press(screen.getByRole('button', { name: L.openInBrowser }));
-  await waitFor(() => expect(warn).toHaveBeenCalled());
+  expect(await screen.findByText(L.browserFailed)).toBeOnTheScreen();
+  expect(warn).toHaveBeenCalled();
   expect(screen.getByRole('header', { name: L.invalidTitle })).toBeOnTheScreen();
   warn.mockRestore();
 });

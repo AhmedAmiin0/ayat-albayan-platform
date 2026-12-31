@@ -20,21 +20,21 @@ beforeEach(() => {
   mockRunning = false;
 });
 
-test('rooms in the app: the meeting’s own screen, by navigate so a second tap adds none', () => {
-  openMeeting({ ...open, inApp: true });
+test('rooms in the app: the meeting’s own screen, by navigate so a second tap adds none', async () => {
+  await openMeeting({ ...open, inApp: true });
   expect(router.navigate).toHaveBeenCalledWith(`/meeting/${M}?student=${S}`);
   expect(openURL).not.toHaveBeenCalled();
 });
 
-test('over a running room it returns to that room, never a second', () => {
+test('over a running room it returns to that room, never a second', async () => {
   mockRunning = true;
-  openMeeting({ ...open, inApp: true });
+  await openMeeting({ ...open, inApp: true });
   expect(router.navigate).not.toHaveBeenCalled();
 });
 
-test('no room in the app: the child’s chat on the family web; a failed open is quiet', () => {
+test('no room in the app: the child’s chat on the family web; a failed open is told', async () => {
   openURL.mockRejectedValue(new Error('no browser'));
-  openMeeting({ ...open, inApp: false });
+  await expect(openMeeting({ ...open, inApp: false })).rejects.toThrow('no browser');
   expect(openURL).toHaveBeenCalledWith(`https://family.ayatalbayan.com/children/${S}?tab=chat`);
   expect(router.navigate).not.toHaveBeenCalled();
 });

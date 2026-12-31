@@ -9,4 +9,6 @@ export interface LiveBarProps {
   actionLabel?: string | undefined;
   onAction: () => void;
   busy?: boolean | undefined;
+  /** Beside a bar that matters more: the outlined button. */
+  quiet?: boolean | undefined;
 }

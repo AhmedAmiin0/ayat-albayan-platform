@@ -9,7 +9,7 @@ import type {
  * and `onJoin` opens the lesson's room in the app.
  */
 export interface ChannelLessonBarProps extends SharedBarProps {
-  /** Another bar of the chat, pinned with this one and above it. */
+  /** Another bar of the chat, pinned with this one and under it. */
   children?: ReactNode;
 }
 

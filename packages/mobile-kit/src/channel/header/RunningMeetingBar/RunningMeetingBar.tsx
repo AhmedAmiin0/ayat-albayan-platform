@@ -10,7 +10,7 @@ export function RunningMeetingBar(p: RunningMeetingBarProps) {
   const { bar } = useRunningMeetingBar(p);
   if (!bar && !p.error) return null;
   return (
-    <View style={S.stack}>
+    <View accessibilityLiveRegion="polite" style={S.stack}>
       {bar ? (
         <LiveBar
           testID="running-meeting-bar"
@@ -21,6 +21,7 @@ export function RunningMeetingBar(p: RunningMeetingBarProps) {
           actionLabel={bar.actionLabel}
           onAction={() => p.onJoin(bar.meetingId)}
           busy={p.busy}
+          quiet
         />
       ) : null}
       {p.error ? <ErrorLine message={p.error} /> : null}

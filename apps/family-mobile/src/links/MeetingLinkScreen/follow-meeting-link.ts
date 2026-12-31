@@ -5,7 +5,8 @@ import type { MeetingLink, PortalMeetingRef } from '@ab/shared';
 import { Linking } from 'react-native';
 import { portal } from '@/links/api';
 import { meetingPageUrl } from '@/links/link-path';
-import { leaveLink, openLinked } from '@/links/open-linked';
+import { leaveLink, openLinkedOnce } from '@/links/open-linked';
+import type { Known } from '@/links/use-once-known.types';
 import { meetingHref, roomsInAppNow } from '@/room';
 
 /** How long the link may wait to learn whose child it names. */
@@ -21,17 +22,23 @@ async function isOwnStudent(studentId: string): Promise<boolean> {
   return home?.students.some((student) => student.id === studentId) ?? false;
 }
 
-const opensHere = async (ref: PortalMeetingRef): Promise<boolean> =>
-  (await roomsInAppNow()) && (await isOwnStudent(ref.studentId));
+/** The meeting, when this phone may open its room; null when it may not. */
+async function ownMeeting(ref: PortalMeetingRef | null): Promise<PortalMeetingRef | null> {
+  const mine = ref !== null && (await roomsInAppNow()) && (await isOwnStudent(ref.studentId));
+  return mine ? ref : null;
+}
 
 /**
- * The meeting's room for this login's own student while rooms are in the app; a running room wins.
- * Everyone else, signed out included, gets the meeting's web page at once.
+ * The meeting's room for this login's own student while rooms are in the app; a running room wins,
+ * also one that opened meanwhile. Everyone else, signed out included, gets the meeting's web page
+ * at once. Nothing opens for a reader who left while it was decided.
  */
-export async function followMeetingLink(link: MeetingLink, signedIn: boolean): Promise<void> {
+export async function followMeetingLink(link: MeetingLink, known: Known): Promise<void> {
   if (backToRunningRoom()) return;
-  if (signedIn && link.ref && (await opensHere(link.ref))) {
-    openLinked(meetingHref(link.ref));
+  const ref = known.signedIn ? await ownMeeting(link.ref) : null;
+  if (!known.here() || backToRunningRoom()) return;
+  if (ref) {
+    openLinkedOnce(meetingHref(ref));
     return;
   }
   await Linking.openURL(meetingPageUrl(link.token));
