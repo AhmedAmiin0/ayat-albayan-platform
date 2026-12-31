@@ -5,7 +5,7 @@ import type { TeacherEarningView, TeacherPaymentResult } from '@ab/money';
 import { expect, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { moneyText } from '@/features/finance/subscriptions';
-import { PAYMENT, SESSIONS } from '@/features/finance/teacher-earnings/fixtures';
+import { PAYMENT, SESSIONS, TEACHER } from '@/features/finance/teacher-earnings/fixtures';
 import { PayDialog } from '@/features/finance/teacher-earnings/payments/PayDialog';
 import { wire } from '@/test/wire';
 
@@ -36,7 +36,7 @@ export function openDialog(client: QueryClient, at: At = {}) {
   const over = ({ paid = 0, selected = ticked() }: At) => (
     <QueryClientProvider client={client}>
       <PayDialog
-        teacher={{ id: 't1', name: 'معلم' }}
+        teacher={TEACHER}
         selected={selected}
         outstanding={110 - paid}
         paid={paid}
