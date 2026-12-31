@@ -2,7 +2,7 @@ import type { BookAccess, RoomBooks } from '@ab/web-kit/classroom/room/books/roo
 import type { RoomMushaf } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 
 export interface StageToggleProps {
-  books: RoomBooks;
+  books: Pick<RoomBooks, 'store' | 'refused'>;
   access: BookAccess;
-  mushaf: RoomMushaf;
+  mushaf: Pick<RoomMushaf, 'mushaf' | 'canShare'>;
 }

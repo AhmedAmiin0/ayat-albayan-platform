@@ -64,6 +64,17 @@ test('the card up and «more» open: a board that takes the stage folds the rows
   expect(screen.queryByRole('button', { name: P.share })).toBeNull();
 });
 
+test('a book open under the card: the books, its hide and «more» are all there, and wrap', async () => {
+  await drawRoom({}, full({ micOff: BLOCKED, bookOpen: true }));
+  const { button, toggle } = t.bookRoom;
+  const row = within(screen.getByTestId('books-row'));
+  for (const name of [button.start, toggle.hideBook])
+    expect(row.getByRole('button', { name })).toBeTruthy();
+  expect(within(rows()).getByRole('button', { name: t.common.more })).toBeTruthy();
+  expect(screen.getByTestId('books-row')).toHaveStyle({ flexWrap: 'wrap' });
+  expect(screen.getByTestId('share-top')).toHaveStyle({ flexWrap: 'wrap-reverse' });
+});
+
 test('«more» takes its own line where its label and the one beside it do not fit', async () => {
   await drawRoom({}, full({ micOff: BLOCKED }));
   expect(screen.getByTestId('share-top')).toHaveStyle({ flexWrap: 'wrap-reverse' });

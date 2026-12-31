@@ -2,7 +2,7 @@ import type { RoomMushaf } from '../../../../mushaf';
 import type { BookAccess, RoomBooks } from '../../../room';
 
 export interface StageToggleProps {
-  books: RoomBooks;
+  books: Pick<RoomBooks, 'store' | 'refused'>;
   access: BookAccess;
-  mushaf: RoomMushaf;
+  mushaf: Pick<RoomMushaf, 'mushaf' | 'canShare'>;
 }

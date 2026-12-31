@@ -10,3 +10,4 @@ export {
   MEETING_ID,
   MEETING_ROOM,
 } from './lesson-book.builder';
+export { stageToggleSamples } from './stage-toggle.samples';

@@ -47,6 +47,15 @@ describe('sliding over the shared mushaf page (docs/82 §5)', () => {
     openStage({ me: GUARDIAN });
     await drawn();
     slide();
-    expect(marked()).toEqual([undefined, undefined, undefined]);
+    const shown = LINE.map(word).map(({ dataset }) => [
+      dataset.mark,
+      dataset.pointed,
+      dataset.shaded,
+    ]);
+    expect(shown).toEqual(LINE.map(() => [undefined, undefined, undefined]));
+    // The page keeps its own touch behaviour: nothing to slide for.
+    const page = word('1:1:1').closest('[lang="ar"]');
+    expect(page?.className).toContain('max-w-3xl');
+    expect(page?.className).not.toMatch(/touch-|select-none/);
   });
 });

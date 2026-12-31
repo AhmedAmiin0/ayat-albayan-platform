@@ -1,4 +1,5 @@
 import { createBookStore } from '@ab/client-core/books';
+import { BOOK_ID, VERSION } from '@ab/client-core/books/testing';
 import { createMushafStore } from '@ab/client-core/mushaf';
 import { createVideoStore } from '@ab/client-core/video';
 import { screen } from '@testing-library/react-native';
@@ -79,8 +80,15 @@ interface Drawn {
   booksLeader?: boolean;
 }
 
+/** The leader's book as `bookOpen` says: on the stage, or none yet. */
+function shelfOf(open: boolean) {
+  const store = createBookStore(LEAD);
+  if (open) store.open({ id: BOOK_ID, version: VERSION });
+  return store;
+}
+
 const booksOf = (drawn: Drawn): RoomBooks => ({
-  store: createBookStore(LEAD),
+  store: shelfOf(drawn.bookOpen ?? false),
   open: drawn.bookOpen ?? false,
   canShare: drawn.booksLeader ?? false,
   access: drawn.bookOpen || drawn.booksLeader ? ACCESS : null,
