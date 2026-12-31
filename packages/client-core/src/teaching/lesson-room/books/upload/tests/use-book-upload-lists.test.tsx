@@ -43,14 +43,24 @@ describe('a sent file has its row before the list is read again (docs/82 §3)', 
   const visiting = { ...mine, can_upload: false };
 
   it.each([
-    ['an own book in a lesson', {}, own, true],
-    ['an own book in a meeting they created', {}, mine, true],
-    ['an own book in a meeting of somebody else', {}, visiting, false],
-    ['a library file in a meeting', libraryFile, library, true],
-    ['a library file in a lesson, which never names it', libraryFile, own, false],
-    ['a list that names no uploads', {}, { books: [] }, false],
-    ['a file that is ready already', { status: 'ready' as const }, own, false],
-  ])('%s', (_, book, list, named) => {
+    { name: 'an own book in a lesson', book: {}, list: own, named: true },
+    { name: 'an own book in a meeting they created', book: {}, list: mine, named: true },
+    { name: 'an own book in a meeting of somebody else', book: {}, list: visiting, named: false },
+    { name: 'a library file in a meeting', book: libraryFile, list: library, named: true },
+    {
+      name: 'a library file in a lesson, which never names it',
+      book: libraryFile,
+      list: own,
+      named: false,
+    },
+    { name: 'a list that names no uploads', book: {}, list: { books: [] }, named: false },
+    {
+      name: 'a file that is ready already',
+      book: { status: 'ready' as const },
+      list: own,
+      named: false,
+    },
+  ])('$name', ({ book, list, named }) => {
     const rows = withSentBook(aLessonBook(book), list)?.own_pending;
     expect(rows ?? []).toEqual(named ? [PENDING] : []);
   });
