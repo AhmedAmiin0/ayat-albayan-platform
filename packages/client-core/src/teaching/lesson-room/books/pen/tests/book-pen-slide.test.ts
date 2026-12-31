@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { BookSender } from '../../model';
 import { createBookStore } from '../../store';
 import { BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-state.builder';
-import { createBookPen } from '..';
+import { createBookPen, slidesOnWords, typedToolShown } from '..';
 
 const open = { t: 'open', b: BOOK_ID, v: VERSION, p: 2, k: 'text' } as const;
 const word = (w: number) => ({ n: 12, h: 1 as const, w });
@@ -107,5 +107,20 @@ describe('an allowed student sliding on a typed book (docs/82 §5)', () => {
     const v = viewer(STUDENT);
     v.pen.tapWord(word(1));
     expect(v.kinds()).toEqual(['1:mistake']);
+  });
+});
+
+describe('what the tools panel of a typed book says (docs/82 §5)', () => {
+  it('a leftover tool is a leader’s mistake; a student has none until they pick one', () => {
+    expect([typedToolShown('point', true), typedToolShown('highlight', false)]).toEqual([
+      'mistake',
+      null,
+    ]);
+    expect(typedToolShown('erase', false)).toBe('erase');
+  });
+
+  it('a slide works with letters off, or with the eraser', () => {
+    expect([slidesOnWords('note', false), slidesOnWords('note', true)]).toEqual([true, false]);
+    expect(slidesOnWords('erase', true)).toBe(true);
   });
 });

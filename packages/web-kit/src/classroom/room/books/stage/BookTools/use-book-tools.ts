@@ -1,7 +1,9 @@
 import {
   toolsForBook,
-  typedToolOf,
+  slidesOnWords,
+  typedToolShown,
   typedToolsForBook,
+  useBookLetters,
   useBookNoteFor,
   useBookStatus,
   useBookTool,
@@ -11,22 +13,23 @@ import { useId } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { BookToolsProps } from './BookTools.types';
 
-const keepTool = (tool: BookTool): BookTool => tool;
+const keepTool = (tool: BookTool): BookTool | null => tool;
 
 /** The kind picker for whoever may mark, the teacher's permission switch and the note field. */
 export function useBookTools({ room, pen }: BookToolsProps) {
   const status = useBookStatus(room.store);
   const typed = status.book?.typed === true;
+  const tool = useBookTool(pen);
+  const slides = slidesOnWords(tool, useBookLetters(pen));
   const hints = typed ? t.bookRoom.typed : t.bookRoom;
   return {
     titleId: useId(),
     // A typed book's marks are words: no highlighter, no pointer (docs/74 Phase 2).
     tools: typed ? typedToolsForBook(status) : toolsForBook(status),
     typed,
-    // A tool left from a PDF page shows, and taps, as a mistake on a typed book.
-    picked: (typed ? typedToolOf : keepTool)(useBookTool(pen)),
+    picked: (typed ? typedToolShown : keepTool)(tool, status.leads),
     noteFor: useBookNoteFor(pen),
-    leads: status.leads,
+    slides: typed && status.leads && slides,
     hint: status.leads ? hints.hint : hints.studentHint,
   };
 }
