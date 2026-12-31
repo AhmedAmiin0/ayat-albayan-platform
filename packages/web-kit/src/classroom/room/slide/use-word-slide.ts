@@ -18,6 +18,13 @@ function reach(now: Press, word: string | null, slide: WordSlideInput['slide']):
   now.word = word;
 }
 
+/** What lies under the pointer's way since the last event; null is no word. */
+const wordsTo = (
+  now: Press,
+  e: PointerEvent<HTMLElement>,
+  attribute: WordSlideInput['attribute'],
+) => pathTo(now.at, pointOf(e)).map((at) => wordUnder(e.currentTarget, at, attribute));
+
 /** Kept from the slide's start, so a release beside the page still ends it here. */
 function keepPointer(now: Press, e: PointerEvent<HTMLElement>): void {
   if (!now.sliding || now.kept) return;
@@ -44,11 +51,8 @@ export function useWordSlide(input: WordSlideInput): WordSlideProps {
       finish();
       return;
     }
-    const to = pointOf(e);
-    pathTo(now.at, to).forEach((at) =>
-      reach(now, wordUnder(e.currentTarget, at, input.attribute), input.slide),
-    );
-    now.at = to;
+    wordsTo(now, e, input.attribute).forEach((word) => reach(now, word, input.slide));
+    now.at = pointOf(e);
     keepPointer(now, e);
   };
   if (!input.on) return {};
