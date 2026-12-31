@@ -50,3 +50,43 @@ test('in the lesson already: back to its room, with no second join or room', asy
   expect(mockJoin).not.toHaveBeenCalled();
   expect(mockPush).not.toHaveBeenCalled();
 });
+
+describe('what happened while the join was on its way', () => {
+  const answered = { url: 'wss://lk', token: 'tok', room: `lesson-${L}`, role: 'guest' };
+  const joinDuring = (happens: () => void) =>
+    mockJoin.mockImplementation(async () => {
+      happens();
+      return answered;
+    });
+  const expectDropped = () => {
+    expect(mockJoin).toHaveBeenCalledTimes(1);
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(takeHandoff({ kind: 'lesson', id: L })).toBeNull();
+  };
+  afterEach(() => {
+    mockRunning = false;
+  });
+
+  test('its screen was left: no room over the next one, and no token handed over', async () => {
+    let front = true;
+    joinDuring(() => {
+      front = false;
+    });
+    await enterRoom(link, () => front);
+    expectDropped();
+  });
+
+  test('its screen is still in front: the room opens', async () => {
+    joinDuring(() => undefined);
+    await enterRoom(link, () => true);
+    expect(mockPush).toHaveBeenCalledWith(`/room/${L}?student=${S}`);
+  });
+
+  test('another room opened: back to it, and no token handed over', async () => {
+    joinDuring(() => {
+      mockRunning = true;
+    });
+    await enterRoom(link);
+    expectDropped();
+  });
+});
