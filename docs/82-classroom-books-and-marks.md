@@ -77,7 +77,7 @@ says it.
 whichever way: a close, another book opened in its place, or a sync that says another book or «no book». Choosing the Quran clears it. It is saved with the marks
 the leader's store already saves, defaults to null for older saved values, and is never sent. Picking
 the remembered book in the sheet opens it on its page; the kind (typed or PDF) comes from the picked
-row, never from memory. A book that is refused when shown again is forgotten.
+row, never from memory. A book that is refused when shown again is forgotten, and one short line tells its leader.
 
 **Leaders.** Several people may lead one meeting; each has their own memory. An assistant who created the
 meeting leads it and gets the button. An admin visiting a lesson gets it only for the mushaf, as today.

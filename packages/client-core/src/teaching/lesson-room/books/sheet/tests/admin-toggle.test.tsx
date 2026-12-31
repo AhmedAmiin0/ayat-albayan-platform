@@ -27,7 +27,7 @@ function anAdmin(list: () => unknown, quranOn = true) {
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
   const access = { call: api.call, target: LESSON_ROOM, token: 'tok' };
-  const input = { books, mushaf, access, quranOn };
+  const input = { books, mushaf, access, quranOn, onRefused: () => undefined };
   const hook = renderHook(() => useHideOrShow(input), { wrapper });
   const offers = () => {
     const now = hook.result.current;

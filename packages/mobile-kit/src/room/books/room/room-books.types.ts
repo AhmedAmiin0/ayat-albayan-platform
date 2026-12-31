@@ -62,6 +62,8 @@ export interface RoomBooks {
   onSaveMarks: SaveBookMarks | null;
   students: readonly MarksStudent[];
   sheet: BooksSheetState;
+  /** The line that a book shown again was refused. */
+  refused: BooksSheetState;
   /** A leader who may share books and holds books.upload_own; else null. */
   uploads: BookUploadPorts | null;
 }

@@ -13,7 +13,13 @@ const ICONS: Readonly<Record<StageOffer['does'], RoomIconName>> = { hide: 'stop'
 
 export function useStageToggle({ books, access, mushaf }: StageToggleProps) {
   const quranOn = mushaf.canShare;
-  const toggle = useHideOrShow({ books: books.store, mushaf: mushaf.mushaf, access, quranOn });
+  const toggle = useHideOrShow({
+    books: books.store,
+    mushaf: mushaf.mushaf,
+    access,
+    quranOn,
+    onRefused: books.refused.show,
+  });
   return (
     toggle && {
       label: LABELS[toggle.does][toggle.what],

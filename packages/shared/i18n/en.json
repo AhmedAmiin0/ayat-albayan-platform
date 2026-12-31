@@ -7092,9 +7092,10 @@
       "hide": "Hide",
       "show": "Show",
       "hideBook": "Hide the book for everyone",
-      "showBook": "Show the book to everyone",
+      "showBook": "Show book to everyone",
       "hideQuran": "Hide the mushaf for everyone",
-      "showQuran": "Show the mushaf to everyone"
+      "showQuran": "Show mushaf to everyone",
+      "refused": "This book is no longer available. Choose another."
     },
     "sheet": {
       "title": "Books",

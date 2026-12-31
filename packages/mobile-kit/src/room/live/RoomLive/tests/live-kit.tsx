@@ -87,6 +87,7 @@ const booksOf = (drawn: Drawn): RoomBooks => ({
   onSaveMarks: null,
   students: [],
   sheet: { shown: false, show: noop, hide: noop },
+  refused: { shown: false, show: noop, hide: noop },
   uploads: null,
 });
 

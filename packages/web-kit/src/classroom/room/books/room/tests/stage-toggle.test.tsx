@@ -1,4 +1,5 @@
 import { BOOK_ID, MEETING_ROOM, VERSION } from '@ab/client-core/books/testing';
+import { ApiError } from '@ab/client-core';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
@@ -7,6 +8,7 @@ import {
   bookSent,
   openBookRoom,
 } from '@ab/web-kit/classroom/room/books/testing/book-room.fixture';
+import { mushafFrom } from '@ab/web-kit/classroom/room/mushaf/testing/mushaf-room.fixture';
 
 const T = t.bookRoom.toggle;
 const toggle = () => screen.queryByTestId('stage-toggle');
@@ -36,6 +38,34 @@ describe('the button beside «الكتب» (docs/82 §4)', () => {
     expect(await screen.findByTestId('mushaf-stage')).toBeTruthy();
     press(T.hideQuran);
     expect(screen.queryByTestId('mushaf-stage')).toBeNull();
+  });
+
+  it('another leader’s older phone shares the mushaf over the book: the book closes', async () => {
+    const { client } = openBookRoom({ role: 'teacher', target: MEETING_ROOM });
+    fireEvent.click(screen.getByTestId('books-button'));
+    fireEvent.click(await screen.findByRole('button', { name: /نور البيان/ }));
+    await screen.findByTestId('book-stage');
+    const phone = { identity: 'admin-2', role: 'admin' } as const;
+    act(() => mushafFrom(client, phone)({ t: 'open', on: true, p: 3 }));
+    expect(bookSent(client).at(-1)).toEqual({ t: 'close' });
+    expect(screen.queryByTestId('book-stage')).toBeNull();
+    expect(await screen.findByTestId('mushaf-stage')).toBeTruthy();
+  });
+
+  it('a refused book leaves with a line that says so, until it is dismissed', async () => {
+    const { api } = openBookRoom({ role: 'teacher', target: MEETING_ROOM });
+    fireEvent.click(screen.getByTestId('books-button'));
+    fireEvent.click(await screen.findByRole('button', { name: /نور البيان/ }));
+    await screen.findByTestId('book-page-image');
+    press(T.hideBook);
+    api.onWrite(() => {
+      throw new ApiError(403, { code: 'book_pages_refused' });
+    });
+    press(T.showBook);
+    expect(await screen.findByText(T.refused)).toBeTruthy();
+    expect(screen.getByText(T.refused).closest('[role="status"]')).toBeTruthy();
+    expect(screen.queryByTestId('book-stage')).toBeNull();
+    expect(screen.getByRole('button', { name: T.showQuran })).toBeTruthy();
   });
 
   it('«الكتب» always opens the sheet, also while a book is on the stage', async () => {

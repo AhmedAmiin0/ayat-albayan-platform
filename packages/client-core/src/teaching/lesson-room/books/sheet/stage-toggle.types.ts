@@ -10,6 +10,8 @@ export interface StageToggleInput {
   access: BookRoomAccess & { call: Call };
   /** The mushaf's own switch is on for this leader. */
   quranOn: boolean;
+  /** The book shown again was refused and is off the stage: the leader is told. */
+  onRefused: () => void;
 }
 
 /** What one press does to the stage now. */

@@ -10,6 +10,7 @@ import type { StageToggle, StageToggleInput } from './stage-toggle.types';
 import { useStageShown } from './use-stage-shown';
 
 type Room = Pick<StageToggleInput, 'books' | 'access'>;
+type Shower = Pick<StageToggleInput, 'books' | 'access' | 'onRefused'>;
 
 /** Asks the server again, not the cache: a book switched off since is refused here. */
 const readAgain = (client: QueryClient, { access }: Room, { book, page }: LastBook) => {
@@ -21,13 +22,19 @@ const readAgain = (client: QueryClient, { access }: Room, { book, page }: LastBo
     : client.query({ ...bookPageQuery(call, { ...at, page }), ...now });
 };
 
-/** A refused book leaves the stage for everyone and is not offered again. */
-function dropRefused({ books }: Room, refused: LastBook): void {
+/**
+ * A refused book leaves the stage for everyone and is not offered again; its leader is told,
+ * unless they have put another book there since.
+ */
+function dropRefused({ books, onRefused }: Shower, refused: LastBook): void {
   if (books.state.getState().book?.id === refused.book.id) books.close();
-  if (books.state.getState().last?.book.id === refused.book.id) books.forgetLast();
+  const { book, last } = books.state.getState();
+  if (last?.book.id !== refused.book.id) return;
+  books.forgetLast();
+  if (book === null) onRefused();
 }
 
-function showLast(client: QueryClient, room: Room): void {
+function showLast(client: QueryClient, room: Shower): void {
   const { last } = room.books.state.getState();
   if (last === null) return;
   room.books.open(last.book, last.page);

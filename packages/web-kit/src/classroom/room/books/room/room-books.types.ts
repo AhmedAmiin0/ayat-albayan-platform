@@ -57,6 +57,8 @@ export interface RoomBooks {
   onSaveMarks: SaveBookMarks | null;
   students: readonly MarksStudent[];
   sheet: BooksSheetState;
+  /** The line that a book shown again was refused. */
+  refused: BooksSheetState;
 }
 
 export interface RoomBooksInput {

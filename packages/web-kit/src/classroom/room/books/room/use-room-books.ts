@@ -59,5 +59,6 @@ export function useRoomBooks(input: RoomBooksInput): RoomBooks {
     access: accessOf(input),
     ...portsOf(input.options),
     sheet: core.sheet,
+    refused: core.refused,
   };
 }

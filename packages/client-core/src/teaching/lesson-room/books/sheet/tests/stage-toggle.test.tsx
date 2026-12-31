@@ -2,13 +2,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../../../core/http';
 import { answeringCall, parsedCall } from '../../../../../core/http/testing/answering-call';
 import { createMushafStore } from '../../../mushaf';
 import type { BookSender, OpenBook } from '../../model';
 import { createBookStore } from '../../store';
-import { BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-state.builder';
+import { BOOK_ID, OTHER_BOOK_ID, STUDENT, TEACHER, VERSION } from '../../testing/book-state.builder';
 import { aBookPagesAnswer, MEETING_ROOM } from '../../testing/lesson-book.builder';
 import { useHideOrShow } from '..';
 
@@ -28,14 +28,15 @@ function setup({ me = TEACHER, quranOn = true, api }: Setup = {}) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const input = { books, mushaf, access, quranOn };
+  const onRefused = vi.fn();
+  const input = { books, mushaf, access, quranOn, onRefused };
   const hook = renderHook(() => useHideOrShow(input), { wrapper });
   const press = () => act(() => hook.result.current?.press());
   const offers = () => {
     const now = hook.result.current;
     return now && `${now.does} ${now.what}`;
   };
-  return { books, mushaf, press, offers };
+  return { books, mushaf, onRefused, press, offers };
 }
 
 describe('one button hides what is on the stage and shows it again (docs/82 §4)', () => {
@@ -102,10 +103,20 @@ describe('a book refused when it is shown again (docs/82 §4)', () => {
     return s;
   };
 
-  it.each([book, { ...book, typed: true as const }])('is forgotten: %o', async (shown) => {
+  it.each([book, { ...book, typed: true as const }])('is forgotten, and said so: %o', async (shown) => {
     const s = shownAgain(refusing(403, 'book_pages_refused'), shown);
     await waitFor(() => expect(s.offers()).toBe('show quran'));
     expect(s.books.state.getState()).toMatchObject({ book: null, last: null });
+    expect(s.onRefused).toHaveBeenCalledTimes(1);
+  });
+
+  it('is forgotten without a word once another book is on the stage', async () => {
+    const s = shownAgain(refusing(403, 'book_pages_refused'));
+    const other = { ...book, id: OTHER_BOOK_ID };
+    act(() => s.books.open(other));
+    await waitFor(() => expect(s.books.state.getState().last).toBeNull());
+    expect(s.books.state.getState().book).toEqual(other);
+    expect(s.onRefused).not.toHaveBeenCalled();
   });
 
   it('a read that fails for another reason keeps the book on the stage', async () => {
@@ -114,5 +125,6 @@ describe('a book refused when it is shown again (docs/82 §4)', () => {
     await waitFor(() => expect(api.writes()).toHaveLength(1));
     await act(async () => undefined);
     expect(s.offers()).toBe('hide book');
+    expect(s.onRefused).not.toHaveBeenCalled();
   });
 });
