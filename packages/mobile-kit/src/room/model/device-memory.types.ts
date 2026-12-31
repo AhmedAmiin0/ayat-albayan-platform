@@ -1,6 +1,9 @@
-/** The kept device choice; no `cam`: the phone refused the camera, so it was never chosen. */
+/**
+ * The kept device choice. No `cam`: the phone refused the camera, so it was never chosen. No `mic`:
+ * an older version kept it off, maybe for one meeting only, so it is not chosen yet.
+ */
 export interface DeviceChoice {
-  mic: boolean;
+  mic?: boolean | undefined;
   cam?: boolean | undefined;
 }
 

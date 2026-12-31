@@ -4,7 +4,7 @@ import type { useRoomPreview } from '../../state/use-room-preview';
 export interface RoomPreviewProps {
   PreviewVideo: RoomPlatform['PreviewVideo'];
   preview: ReturnType<typeof useRoomPreview>;
-  /** The choice is kept and the next lesson opens straight away. */
+  /** Joining keeps the choice shown here and the next lesson skips the preview with it. */
   remembers: boolean;
   onJoin: () => void;
 }

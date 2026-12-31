@@ -7,7 +7,7 @@ import { PreviewNotice } from '../PreviewNotice';
 import type { RoomPreviewProps } from './RoomPreview.types';
 import { cameraMin, R } from './room-preview.helpers';
 
-/** Shown each time unless the choice is kept. Joining stays in reach while the rest scrolls. */
+/** Joining stays in reach while the rest scrolls. */
 export function RoomPreview({ PreviewVideo, preview, remembers, onJoin }: RoomPreviewProps) {
   const { color } = useTheme();
   const { on, refusal, allow, openSettings } = preview;

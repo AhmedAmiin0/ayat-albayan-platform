@@ -1,5 +1,6 @@
 import type { DeviceChoice } from '../../model/device-memory.types';
-import type { MediaWish } from '../../model/room-types';
+import { bothGranted } from '../../model/room-phase';
+import type { CamMicAnswer, MediaWish } from '../../model/room-types';
 import type { AtJoin, Entry, Kept } from './wish.types';
 
 const BOTH: MediaWish = { mic: true, cam: true };
@@ -37,7 +38,14 @@ export const choiceAt = (at: AtJoin): DeviceChoice => ({
 
 /** Nothing left to ask in the preview; a camera never chosen counts once the phone allows it. */
 export const complete = (kept: Kept, camAllowed: boolean): boolean =>
-  kept ? kept.cam !== undefined || !camAllowed : false;
+  kept?.mic !== undefined && (kept.cam !== undefined || !camAllowed);
+
+/**
+ * The next lesson goes straight in with what the preview shows. Not from the push, which shows the
+ * microphone on whatever is kept, nor while the phone refuses a device: it is asked again first.
+ */
+export const keptForNext = ({ remember, direct }: Entry, allowed: CamMicAnswer): boolean =>
+  remember && !direct && bothGranted(allowed);
 
 /** An «allow» chooses the camera on, unless a choice was kept already. */
 export const cameraChosen = (kept: Kept): Kept =>

@@ -27,6 +27,8 @@ export interface Wish {
   known: MediaWish;
   /** The kept choice is read. */
   ready: boolean;
+  /** Joining here keeps what the preview shows, and the next lesson goes straight in with it. */
+  remembers: boolean;
   /** This entry goes in without the preview. */
   straight: boolean;
   /** One of the preview's buttons: wanted now, and in later lessons once joined. */

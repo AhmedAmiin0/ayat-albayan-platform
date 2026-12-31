@@ -80,7 +80,7 @@ export function useRoomSession(input: RoomSessionInput) {
   const wish = useWish({
     devices: platform.devices,
     keeps: target.kind === 'lesson',
-    camAllowed: access.answer.cam === 'granted',
+    allowed: access.answer,
     direct,
     remember: rememberChoice,
   });
@@ -110,8 +110,7 @@ export function useRoomSession(input: RoomSessionInput) {
     phase,
     snap,
     preview,
-    /** The choice is kept and skips the next preview: a lesson's, in the family's room. */
-    remembers: rememberChoice && target.kind === 'lesson',
+    remembers: wish.remembers,
     controls,
     joined: room.joined,
     /** When this join went live (epoch ms): the recording pill's timer. */

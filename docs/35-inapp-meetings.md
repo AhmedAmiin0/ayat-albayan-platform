@@ -68,18 +68,26 @@ names no package, so it serves the fork as well.
     button shows on while its device is refused. The line stands over the camera, which gives way to it,
     so its button stays in view at twice the text size too. «انضم» stays under the part that scrolls.
   - one place (`state/wish`) holds what the person last wanted, in the preview or the room, whichever came
-    later. Before any press it is the kept choice in the family's room; the staff preview starts with both on
-    every time. From the push, in both apps, it is the microphone on and the camera as kept. A join and a
-    rejoin turn on just that. Going in keeps the camera as it was shown for this visit, so one refused then
-    and allowed later stays off until pressed; a refused microphone stays wanted.
+    later. Before any press it is the kept choice before a family's lesson; the staff's preview and a
+    meeting's start with both on every time. From the push, in both apps, it is the microphone on and the
+    camera as kept. A join and a rejoin turn on just that. Going in keeps the camera as it was shown for this
+    visit, so one refused then and allowed later stays off until pressed; a refused microphone stays wanted.
   - «انضم» of a lesson keeps the choice for later lessons: what was pressed in the preview, never what was
     pressed in the room, so a mute there never makes a later lesson start silent. A meeting takes nothing
-    from it into the lessons. Turned off by hand, the camera stays off for the family, and from the push.
-    Joined before the kept choice is read, only what was pressed changes it.
+    from it into the lessons. So the line «نحفظ اختيارك هذا» shows only before a family's lesson, not before
+    a meeting and not to the staff, whose preview shows every time. It does not show from the push either:
+    the microphone is on there whatever is kept, and «انضم» leaves a microphone kept off as it was.
+    Nor while the phone refuses a device: the next lesson then asks again before it goes in. Turned
+    off by hand, the camera stays off for the family, and from the push. Joined before the kept choice is
+    read, only what was pressed changes it.
+  - an older app version kept the choice of a meeting too, so a microphone it kept off counts as «not chosen»:
+    the preview shows once more, with the microphone on and the camera as it was kept, and «انضم» keeps what
+    is chosen there. What this version keeps carries a mark (`v` in `native/device-memory.ts`).
   - a camera the phone refused is no choice: it is kept as «not chosen», unless the person pressed its button
     or it was kept before. «Allow» to the phone's question then chooses it on, also when its button in the
     room asked; so does «اسمح وتابع», which asks for both by its words. Allowed in the settings, the preview shows once more, also after a press in the room.
-  - «تابع دونهما» opens nothing the phone came to allow while that step was up: the preview waits for «انضم».
+  - «تابع دونهما» takes nothing into the room that the phone came to allow while that step was up: the preview
+    shows it and waits for «انضم».
   - the phone gets one question at a time (`state/use-one-question.ts`). In the room the camera button asks
     for the camera alone. When Android rebuilds the app's window under its box, the answer is lost: one
     second after the return to the app the wait ends, and what the check says by then counts.
@@ -87,10 +95,25 @@ names no package, so it serves the fork as well.
     «افتح الإعدادات», «إعادة المحاولة» or «شغّل الميكروفون») and a cross. A new try keeps the card, its button
     busy. Only the card's line gives way: it scrolls in at most 30 % of the room, and never gets lower than
     one line; the button and the cross always show. While the card is up the staff's share rows fold
-    behind «المزيد», again when a page or the board takes the stage, and scroll in what the room has left,
-    so the round buttons stay on the screen; a pupil's rows (the video and the screen share, each once the teacher allows it) stay. «المزيد» takes a line
-    of its own where it does not fit beside the first button.
+    behind «المزيد», again when a page or the board takes the stage, and scroll in what the room has left.
+    They give way before the card's line, down to one button; a pupil's rows (the video and the screen
+    share, each once the teacher allows it) stay, unless a page is on the stage. «المزيد» takes a line of
+    its own, only while the card is up, where the first button's label would be cut. So on a small phone
+    with large text the one button in sight can be «المزيد» alone, the first button scrolled out below it.
+    A press on it then scrolls to a new row, as far as that row needs and never past the one after «المزيد»;
+    folded, the button that stops a running share is the one in sight (`ShareRows/use-rows-scroll.ts`).
     iOS tells only when the microphone is turned on, so there only this card shows.
+  - the round buttons stay within the window's height for as long as the least heights of all parts fit in
+    it. On a phone of 360 by 640 with a button bar (592 left) they do not fit, with the card up:
+    - for a teacher with a screen request and the ring button from text at 1.3 (English 1.15), and after an
+      unanswered ring, whose line stays under that button, at every text size;
+    - for a teacher with the request alone at 2;
+    - for a teacher with the ring button alone at 2 in English; after an unanswered ring from 1.8 in English
+      and at 2 in Arabic;
+    - for a pupil with both rows from 1.8.
+
+    This is about heights only. On a phone 360 wide the row of round buttons is also wider than the screen,
+    from text at 1.3 in Arabic and 1.8 in English, card or no card, so «غادر» runs past the side.
   - a microphone opens only by a press, or on the way back from the card's own «افتح الإعدادات» on Android
     (on iOS changing that switch closes the app). On that way back the phone is asked, since its check cannot
     tell «ask every time» from blocked; before joining, the line then offers «allow» again. Allowed any other way, such as for a voice note in the
