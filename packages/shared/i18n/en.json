@@ -7090,7 +7090,8 @@
     },
     "toggle": {
       "hide": "Hide",
-      "show": "Show",
+      "showBookShort": "Show book",
+      "showQuranShort": "Show mushaf",
       "hideBook": "Hide the book for everyone",
       "showBook": "Show book to everyone",
       "hideQuran": "Hide the mushaf for everyone",
@@ -7140,6 +7141,7 @@
     "page": "Book page {page}",
     "canvas": "Book page: tap a spot to mark it, or move the cursor with the arrow keys and press Enter",
     "follow": "Following the teacher's page",
+    "followMeeting": "Following the shown page",
     "hint": "Pick a tool, then press on the page; to highlight, drag along the line. The eraser removes the highlight or the nearest mark where you press.",
     "studentHint": "Your teacher lets you highlight, point and mark on the page.",
     "perm": "Highlighting on the page",

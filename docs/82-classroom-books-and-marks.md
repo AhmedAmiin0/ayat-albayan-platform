@@ -74,10 +74,11 @@ says it.
 - «الكتب» always opens the sheet.
 
 **Memory.** One local value, `last: { book, page } | null`, set when a book leaves the stage,
-whichever way: a close, another book opened in its place, or a sync that says another book or «no book». Choosing the Quran clears it. It is saved with the marks
-the leader's store already saves, defaults to null for older saved values, and is never sent. Picking
-the remembered book in the sheet opens it on its page; the kind (typed or PDF) comes from the picked
-row, never from memory. A book that is refused when shown again is forgotten, and one short line tells its leader.
+whichever way: a close, another book opened in its place, or a sync that says another book or «no book».
+Choosing the Quran clears it. It is saved with the marks the leader's store already saves, defaults to
+null for older saved values, and is never sent. Picking the remembered book in the sheet opens it on its
+page; the kind (typed or PDF) comes from the picked row, never from memory. A book that is refused when
+shown again is forgotten, and one short line tells its leader.
 
 **Leaders.** Several people may lead one meeting; each has their own memory. An assistant who created the
 meeting leads it and gets the button. An admin visiting a lesson gets it only for the mushaf, as today.
@@ -95,7 +96,8 @@ more. **Do not** send a sync with `first: true` there: it replaces what other le
 marks go to the lesson report.
 
 **Look.** On the web the words are hidden below `sm`, so its icon differs from the book's (`stop` while
-on). On the phone it must fit at 360 wide beside the microphone card and «المزيد».
+on). On the phone it must fit at 360 wide beside the microphone card and «المزيد»; there the short words
+name what comes back, «إظهار المصحف» or «إظهار الكتاب», and hiding is just «إخفاء».
 
 ## 5. Marking by sliding, on the web
 

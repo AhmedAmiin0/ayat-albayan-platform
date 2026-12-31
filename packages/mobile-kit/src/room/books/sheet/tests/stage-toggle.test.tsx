@@ -1,10 +1,17 @@
 import { BOOK_ID, VERSION } from '@ab/client-core/books/testing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, screen, waitForElementToBeRemoved, within } from '@testing-library/react-native';
+import {
+  fireEvent,
+  screen,
+  waitForElementToBeRemoved,
+  within,
+} from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { ApiError } from '@ab/client-core';
+import ar from '@ab/shared/i18n/ar.json';
+import en from '@ab/shared/i18n/en.json';
 import { t } from '../../../../lib/i18n/i18n';
-import { fromTeacher } from '../../../mushaf/testing/share-room.fixture';
+import { fromTeacher, liveRoom } from '../../../mushaf/testing/share-room.fixture';
 import { bookRoom, bookSent, booksApi } from '../../testing/book-room.fixture';
 
 const T = t.bookRoom.toggle;
@@ -30,12 +37,27 @@ describe('the button beside «الكتب» on the phone (docs/82 §4)', () => {
     expect(bookSent(p).at(-1)).toEqual({ t: 'open', b: BOOK_ID, v: VERSION, p: 1 });
   });
 
-  it('its short words are part of its spoken name, so the row fits a 360 pt phone', async () => {
+  it('hiding is one short word; showing names what comes back', async () => {
     await bookRoom('teacher');
     await pickBook();
     expect(within(button(T.hideBook)).getByText(T.hide)).toBeTruthy();
-    const spoken = [T.hideBook, T.hideQuran].every((name) => name.startsWith(T.hide));
-    expect(spoken && [T.showBook, T.showQuran].every((n) => n.startsWith(T.show))).toBe(true);
+    await fireEvent.press(button(T.hideBook));
+    expect(within(button(T.showBook)).getByText(T.showBookShort)).toBeTruthy();
+  });
+
+  it('before a book was shown it names the mushaf', async () => {
+    await liveRoom({ role: 'teacher', books: { enabled: true, call: booksApi().call } });
+    expect(within(button(T.showQuran)).getByText(T.showQuranShort)).toBeTruthy();
+  });
+
+  it.each([ar, en])('the words on it start its spoken name', ({ bookRoom: { toggle: w } }) => {
+    const pairs = [
+      [w.hideBook, w.hide],
+      [w.hideQuran, w.hide],
+      [w.showBook, w.showBookShort],
+      [w.showQuran, w.showQuranShort],
+    ] as const;
+    for (const [spoken, short] of pairs) expect(spoken.startsWith(short)).toBe(true);
   });
 
   it('another leader’s older phone shares the mushaf over the book: the book closes', async () => {
