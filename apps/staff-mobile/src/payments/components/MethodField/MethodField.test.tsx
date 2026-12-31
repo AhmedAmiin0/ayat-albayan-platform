@@ -1,5 +1,6 @@
 import { t } from '@ab/mobile-kit';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { pickedMethod } from './method-field.helpers';
 import { MethodField } from './MethodField';
 
 const names = t.enums.paymentMethod;
@@ -16,4 +17,10 @@ test('none is picked for her; a pick is told; the reason stands under the method
 test('the picked one is checked', async () => {
   await render(<MethodField value="wallet" onChange={jest.fn()} />);
   expect(screen.getByRole('radio', { name: names.wallet, checked: true })).toBeTruthy();
+});
+
+test('no method is never told as one', () => {
+  const onChange = jest.fn();
+  pickedMethod(onChange)('');
+  expect(onChange).not.toHaveBeenCalled();
 });
