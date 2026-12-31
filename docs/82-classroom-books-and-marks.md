@@ -3,8 +3,8 @@
 In our own room a teacher found only the mushaf: no other book, no way to add a PDF, no obvious way to
 hide what is shown, and every word marked by its own tap. This page is the plan for one pull request.
 The mushaf is docs/73, books are docs/74.
-It lands after the pull request of docs/81, which makes the upload fix of its §7: do not make that fix
-again here. Two open drafts touch the same files, #1692 (`book-saved.ts`) and #1685 (book and mushaf
+The upload fix it needs is docs/81 §7, already in place: do not make that fix again here.
+Two open drafts touch the same files, #1692 (`book-saved.ts`) and #1685 (book and mushaf
 schemas, i18n): keep the edits there small.
 
 ## 1. What changes for people
@@ -26,6 +26,10 @@ Sliding on the **phone** is not in this pull request (section 7).
 Installed apps keep working beside the new ones in the same room. No room message is added or changed,
 and no existing answer gains a field. New data comes from new routes, whose answers are plain
 `z.object`.
+
+One case is not covered: a book opened in a **meeting**. A web page loaded before this release cannot read
+it and shows «could not be loaded» in place of the videos until the page is reloaded or the book is
+hidden. A phone app that is not updated keeps the videos. So release while no meeting is running.
 
 ## 3. Books in a meeting
 
