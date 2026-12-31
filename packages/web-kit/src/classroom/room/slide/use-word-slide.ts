@@ -1,6 +1,14 @@
 import { useRef, type PointerEvent } from 'react';
 import type { Press, WordSlideInput, WordSlideProps } from './word-slide.types';
-import { isPrimaryPress, isReleased, pathTo, pointOf, wordUnder } from './word-slide.helpers';
+import {
+  isPrimaryPress,
+  isReleased,
+  isTouch,
+  pathTo,
+  pointOf,
+  wayOf,
+  wordUnder,
+} from './word-slide.helpers';
 
 /** The page still scrolls up and down and pinches; a sideways finger is the slide's. */
 const LOOK = 'touch-pan-y touch-pinch-zoom select-none';
@@ -21,7 +29,7 @@ function reach(now: Press, word: string | null, slide: WordSlideInput['slide']):
 function pressOf(e: PointerEvent<HTMLElement>, { page, attribute }: WordSlideInput): Press {
   const at = pointOf(e);
   const word = wordUnder(e.currentTarget, at, attribute);
-  return { pointer: e.pointerId, page, at, word, sliding: false, kept: false };
+  return { pointer: e.pointerId, page, at, word, sliding: false, kept: false, waits: isTouch(e) };
 }
 
 /** What lies under the pointer's way since the last event; null is no word. */
@@ -30,6 +38,19 @@ const wordsTo = (
   e: PointerEvent<HTMLElement>,
   attribute: WordSlideInput['attribute'],
 ) => pathTo(now.at, pointOf(e)).map((at) => wordUnder(e.currentTarget, at, attribute));
+
+/** A finger that has not moved far enough to tell a slide from a scroll; then it waits no more. */
+function stillWaits(now: Press, e: PointerEvent<HTMLElement>): boolean {
+  now.waits = now.waits && wayOf(now.at, pointOf(e)) === 'still';
+  return now.waits;
+}
+
+/** The browser takes a finger that moves up or down for scrolling, but only after some moves. */
+const scrolls = (now: Press, e: PointerEvent<HTMLElement>): boolean =>
+  now.waits && wayOf(now.at, pointOf(e)) === 'scroll';
+
+const isOver = (now: Press, e: PointerEvent<HTMLElement>, page: number): boolean =>
+  isReleased(e) || now.page !== page || scrolls(now, e);
 
 /** Kept from the slide's start, so a release beside the page still ends it here. */
 function keepPointer(now: Press, e: PointerEvent<HTMLElement>): void {
@@ -41,7 +62,8 @@ function keepPointer(now: Press, e: PointerEvent<HTMLElement>): void {
 /**
  * Marking by sliding, on a page's wrapper (docs/82 §5): the primary pointer names each word it
  * crosses. It starts at the second word, so a press that stays on one word is still that word's
- * own tap; the words stay buttons, so keyboard and screen reader use does not change.
+ * own tap; the words stay buttons, so keyboard and screen reader use does not change. A finger must
+ * first go sideways: scrolling marks nothing.
  */
 export function useWordSlide(input: WordSlideInput): WordSlideProps {
   const press = useRef<Press | null>(null);
@@ -50,13 +72,18 @@ export function useWordSlide(input: WordSlideInput): WordSlideProps {
     if (press.current?.sliding) input.end?.();
     press.current = null;
   };
+  const start = (e: PointerEvent<HTMLElement>) => {
+    quietUntil.current = 0;
+    press.current = pressOf(e, input);
+  };
   const move = (e: PointerEvent<HTMLElement>) => {
     const now = press.current;
     if (now?.pointer !== e.pointerId) return;
-    if (isReleased(e) || now.page !== input.page) {
+    if (isOver(now, e, input.page)) {
       finish();
       return;
     }
+    if (stillWaits(now, e)) return;
     wordsTo(now, e, input.attribute).forEach((word) => reach(now, word, input.slide));
     now.at = pointOf(e);
     keepPointer(now, e);
@@ -65,9 +92,7 @@ export function useWordSlide(input: WordSlideInput): WordSlideProps {
   return {
     className: LOOK,
     onPointerDown: (e) => {
-      if (!isPrimaryPress(e)) return;
-      quietUntil.current = 0;
-      press.current = pressOf(e, input);
+      if (isPrimaryPress(e)) start(e);
     },
     onPointerMove: move,
     onPointerUp: (e) => {

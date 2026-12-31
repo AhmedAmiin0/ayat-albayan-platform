@@ -1,10 +1,12 @@
 import type { PointerEvent } from 'react';
-import type { SlidePoint, WordSlideInput } from './word-slide.types';
+import type { FingerWay, SlidePoint, WordSlideInput } from './word-slide.types';
 
 /** Narrower than the shortest word, so a fast move skips none between two events. */
 const STEP_PX = 6;
 /** A jump across the whole screen is still a bounded number of hit tests. */
 const STEPS_MAX = 60;
+/** Below a browser's own scroll slop, so a slide is known before the browser takes the finger. */
+const FINGER_PX = 10;
 
 export const pointOf = (e: PointerEvent): SlidePoint => ({ x: e.clientX, y: e.clientY });
 
@@ -27,6 +29,14 @@ export function wordUnder(
   const word = document.elementFromPoint(at.x, at.y)?.closest(`[${attribute}]`);
   return word && page.contains(word) ? word.getAttribute(attribute) : null;
 }
+
+export function wayOf(from: SlidePoint, to: SlidePoint): FingerWay {
+  const [dx, dy] = [Math.abs(to.x - from.x), Math.abs(to.y - from.y)];
+  if (Math.hypot(dx, dy) <= FINGER_PX) return 'still';
+  return dx > dy ? 'sideways' : 'scroll';
+}
+
+export const isTouch = (e: PointerEvent): boolean => e.pointerType === 'touch';
 
 export const isPrimaryPress = (e: PointerEvent): boolean => e.isPrimary && e.button === 0;
 

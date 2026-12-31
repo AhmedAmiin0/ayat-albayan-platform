@@ -27,6 +27,9 @@ export interface SlidePoint {
   y: number;
 }
 
+/** Where a finger has gone from its press: not far yet, sideways, or up or down. */
+export type FingerWay = 'still' | 'sideways' | 'scroll';
+
 /** One press of the primary pointer, from its down to its up. */
 export interface Press {
   pointer: number;
@@ -37,4 +40,6 @@ export interface Press {
   sliding: boolean;
   /** The pointer is captured by the page. */
   kept: boolean;
+  /** A finger that may still be scrolling: nothing is marked before it goes sideways. */
+  waits: boolean;
 }
