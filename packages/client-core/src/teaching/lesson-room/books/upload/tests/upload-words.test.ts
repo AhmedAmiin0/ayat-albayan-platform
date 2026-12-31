@@ -1,3 +1,5 @@
+import ar from '@ab/shared/i18n/ar.json';
+import en from '@ab/shared/i18n/en.json';
 import { describe, expect, it } from 'vitest';
 import { ownUploadText, uploadLineText, type BookUploadState } from '..';
 
@@ -57,5 +59,16 @@ describe('the upload words both kits show', () => {
     expect(ownUploadText({ ...failed, failure: null }, words)).toBe(
       'not prepared: could not be prepared',
     );
+  });
+});
+
+describe('an admin’s added book: the next step, in words a phone user can follow', () => {
+  it.each([
+    ['ar', ar, /من الموقع/, /قائمة كتبه في الغرفة/],
+    ['en', en, /on the website/, /that teacher's list in the room/],
+  ] as const)('%s: names the website’s page and whose list it reaches', (...[, words, ...says]) => {
+    const line = words.bookRoom.upload.library;
+    expect(line).toContain(words.bookLibrary.nav);
+    says.forEach((part) => expect(line).toMatch(part));
   });
 });

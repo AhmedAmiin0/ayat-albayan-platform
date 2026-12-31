@@ -7118,7 +7118,7 @@
       "too_large": "The file is over the limit ({mb} MB).",
       "not_pdf": "This file is not a PDF.",
       "not_teacher": "Your account is not linked to a teacher profile, so you cannot upload a book from the room. Contact the administration.",
-      "library": "The book was added to the lesson library. Once it is ready, assign it to a teacher there so it appears in the room.",
+      "library": "The book was added to the library. Once it is ready, assign it to a teacher on the website, on the Lesson library page; it then appears in that teacher's list in the room.",
       "failed": "Could not upload the file. Try again.",
       "hashing": "Preparing the file… {pct}%",
       "preparing": "Being prepared; it appears in the list when ready.",
