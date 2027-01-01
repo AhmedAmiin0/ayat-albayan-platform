@@ -27,6 +27,7 @@ describe('portal queries (service role, whitelisted selects)', () => {
     expect(f.argsOf('lesson_students', 'neq')).toEqual(['lesson.status', 'rescheduled']);
     const select = String(f.argsOf('lesson_students', 'select')?.[0]);
     expect(select).toContain('teachers(display_name_ar, display_name_en, meeting_mode)');
+    expect(select).toContain('rule:schedule_rules!lessons_rule_id_fkey(counted_on)');
     expect(select).not.toMatch(SECRET);
   });
 

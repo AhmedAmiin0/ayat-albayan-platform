@@ -1,5 +1,5 @@
 import type { LessonStatus } from '@ab/catalog';
-import { isClosedLesson } from '@ab/schedule';
+import { countsOnPackage, isClosedLesson } from '@ab/schedule';
 import { ar } from '@/common/infra/i18n/server-text';
 import type { GoogleEventBody } from '@/modules/platform/google-sync/google-client.port';
 import { EVENT, isJitsi, PLATFORM_SOURCE, POPUP_MINUTES, TZ } from '@/modules/platform/google-sync/google-format';
@@ -23,6 +23,25 @@ export interface EventLesson {
   byday: readonly number[] | null;
 }
 
+interface KindSource {
+  rule: { package: string | null; counted_on: string } | null;
+  makeup_of_id: string | null;
+}
+
+const IS_KIND: readonly (readonly [LessonKind, (l: KindSource) => boolean])[] = [
+  ['group', (l) => !countsOnPackage(l.rule)],
+  ['trial', (l) => l.rule?.package === 'trial'],
+  ['makeup', (l) => l.makeup_of_id !== null],
+];
+
+/** What the event calls the lesson; the first that fits. */
+export const kindOf = (lesson: KindSource): LessonKind =>
+  IS_KIND.find(([, is]) => is(lesson))?.[0] ?? 'package';
+
+/** Nobody is asked to confirm a lesson of a group course: it stands as planned. */
+const shownStatus = (l: EventLesson): LessonStatus =>
+  l.kind === 'group' && l.status === 'scheduled' ? 'confirmed' : l.status;
+
 /** Cancelled or moved lessons have no event (the script deletes both copies for any other status). */
 export const eventWanted = (status: LessonStatus): boolean => !isClosedLesson(status);
 
@@ -30,7 +49,7 @@ const names = (l: EventLesson): string => l.students.map((s) => s.name.trim()).f
 
 /** Marked as needing confirmation while nobody confirmed it. */
 export function eventTitle(l: EventLesson): string {
-  const confirm = l.status === 'scheduled' ? EVENT.needsConfirmation : '';
+  const confirm = shownStatus(l) === 'scheduled' ? EVENT.needsConfirmation : '';
   return `${EVENT.titlePrefix}${names(l)}${EVENT.platformMarker}${confirm}`;
 }
 
@@ -51,7 +70,7 @@ export function eventDescription(l: EventLesson, copy: EventCopy): string {
     `${EVENT.teacher}${l.teacherName}`,
     ...(l.byday?.length && l.kind !== 'trial' ? [`${EVENT.repeat}${repeatOf(l.byday)}`] : []),
     `${EVENT.kind}${EVENT.kinds[l.kind]}`,
-    `${EVENT.status}${ar.enums.lessonStatus[l.status]}`,
+    `${EVENT.status}${ar.enums.lessonStatus[shownStatus(l)]}`,
     '',
     EVENT.footer,
   ];

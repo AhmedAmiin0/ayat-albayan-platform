@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { AppText, raisedCard } from '../../../../ui';
 import { shape, space, type, useTheme } from '../../../../theme';
+import { roomWords } from '../../look';
 import { ToolPicker } from '../ToolPicker';
 import type { TeacherPenProps } from './TeacherPen.types';
 import { useTeacherPen } from './use-teacher-pen';
@@ -13,7 +14,7 @@ export function TeacherPen(props: TeacherPenProps) {
   if (!pen.leads) return null;
   return (
     <View
-      accessibilityLabel={t.mushaf.tools.title}
+      accessibilityLabel={roomWords(props.room).tools.title}
       style={{ gap: space[1], padding: space[2], ...raisedCard(color, shape.radius.lg) }}
     >
       <ToolPicker room={props.room} pen={props.pen} />

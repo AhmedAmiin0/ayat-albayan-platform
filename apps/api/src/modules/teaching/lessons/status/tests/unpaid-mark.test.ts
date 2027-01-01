@@ -2,7 +2,11 @@ import type { LessonView } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import { LESSON_ID, lessonRow, STUDENT_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { toLessonView } from '@/modules/teaching/lessons/lessons.mapper';
-import { markUnpaid, upcomingStudentIds } from '@/modules/teaching/lessons/status/unpaid-mark';
+import {
+  flaggedOn,
+  markUnpaid,
+  upcomingStudentIds,
+} from '@/modules/teaching/lessons/status/unpaid-mark';
 
 const NOW = Date.parse('2026-10-02T09:00:00Z');
 const SIBLING = '00000000-0000-4000-8000-0000000000c9';
@@ -52,5 +56,17 @@ describe('markUnpaid (R-SUB-02)', () => {
     const v = view();
     expect(markUnpaid(v, new Set(), NOW)).toBe(v);
     expect(markUnpaid(v, new Set(['someone-else']), NOW)).toBe(v);
+  });
+});
+
+describe('a lesson of a group course is paid by its seat (never by the package)', () => {
+  const rule = { byday: [1], counted_on: 'seat' };
+
+  it('its children are not looked up and carry no mark', () => {
+    const row = lessonRow({ rule });
+    const flagged = new Set([STUDENT_ID]);
+    expect(upcomingStudentIds([row], NOW)).toEqual([]);
+    expect(flaggedOn(row, flagged).size).toBe(0);
+    expect(flaggedOn(lessonRow(), flagged)).toBe(flagged);
   });
 });

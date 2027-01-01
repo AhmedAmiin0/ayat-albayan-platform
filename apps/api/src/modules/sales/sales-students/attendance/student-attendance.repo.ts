@@ -2,6 +2,7 @@ import type { LessonStatus } from '@ab/catalog';
 import { COUNTS_FOR_MONEY } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 import { readChunked } from '@/common/db/read-all';
 import { maybe, pgError, rows } from '@/common/db/errors';
 import type {
@@ -28,7 +29,7 @@ const LESSON_EMBEDS =
   'moved_to:lessons!rescheduled_from_id(starts_at), ' +
   'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz), ' +
   'teacher:teachers(display_name_ar), own:lesson_students!inner(student_id, attendance, chargeable)';
-const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}`;
+const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}, ${PACKAGE_RULE}`;
 /** Lessons she gave or will give: never moved away or cancelled (docs/47 gap 15). */
 const TAUGHT = [
   'scheduled', 'confirmed', 'completed', 'late', 'no_show',
@@ -40,7 +41,7 @@ const PACKAGE_SELECT =
 const MONTH_LIMIT = 500;
 const HISTORY_LIMIT = 5000;
 
-/** Service role; whitelisted columns; any student. */
+/** Service role; whitelisted columns; any student; the private lessons only (onPackage). */
 @Injectable()
 export class StudentAttendanceRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
@@ -52,7 +53,7 @@ export class StudentAttendanceRepo {
 
   /** The student's lessons that started inside [from, to), newest first; `teacherId`: hers only. */
   async lessons(studentId: string, w: AttendanceWindow): Promise<AttendanceLessonRow[]> {
-    const base = this.db.from('lessons').select(LESSON_SELECT).eq('own.student_id', studentId);
+    const base = onPackage(this.db.from('lessons').select(LESSON_SELECT).eq('own.student_id', studentId));
     const { data, error } = await (w.teacherId ? base.eq('teacher_id', w.teacherId) : base)
       .gte('starts_at', w.from.toISOString())
       .lt('starts_at', w.to.toISOString())
@@ -65,10 +66,8 @@ export class StudentAttendanceRepo {
 
   /** When each of the student's lessons before `now` started (the month switcher), newest first. */
   async starts(studentId: string, now: Date, teacherId?: string): Promise<string[]> {
-    const base = this.db
-      .from('lessons')
-      .select('starts_at, own:lesson_students!inner(student_id)')
-      .eq('own.student_id', studentId);
+    const select = `starts_at, own:lesson_students!inner(student_id), ${PACKAGE_RULE}` as const;
+    const base = onPackage(this.db.from('lessons').select(select).eq('own.student_id', studentId));
     const { data, error } = await (teacherId ? base.eq('teacher_id', teacherId) : base)
       .lt('starts_at', now.toISOString())
       .order('starts_at', { ascending: false })
@@ -100,11 +99,11 @@ export class StudentAttendanceRepo {
 
   /** Whether she has a lesson with the student (TAUGHT) that starts at `since` or later. */
   async taughtBy(q: TaughtQuery): Promise<boolean> {
-    const data = rows(await this.db
-      .from('lessons')
-      .select('id, own:lesson_students!inner(student_id)')
+    const select = `id, own:lesson_students!inner(student_id), ${PACKAGE_RULE}` as const;
+    const hers = this.db.from('lessons').select(select)
       .eq('own.student_id', q.studentId)
-      .eq('teacher_id', q.teacherId)
+      .eq('teacher_id', q.teacherId);
+    const data = rows(await onPackage(hers)
       .in('status', [...TAUGHT])
       .gte('starts_at', q.since.toISOString())
       .limit(1));

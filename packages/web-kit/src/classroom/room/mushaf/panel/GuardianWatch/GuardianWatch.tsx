@@ -1,8 +1,7 @@
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { GuardianWatchProps } from './GuardianWatch.types';
 import { useGuardianWatch } from './use-guardian-watch';
 
-/** Watch only: the latest mark the teacher set, said politely, and where the marks go next. */
+/** Watch only: a leader's latest mark, said politely; in a lesson also where the marks go next. */
 export function GuardianWatch(props: GuardianWatchProps) {
   const watch = useGuardianWatch(props);
   if (!watch.shown) return null;
@@ -15,7 +14,7 @@ export function GuardianWatch(props: GuardianWatchProps) {
       >
         {watch.line}
       </p>
-      <p className="text-xs text-ink-2">{t.mushaf.watch.note}</p>
+      <p className="text-xs text-ink-2">{watch.note}</p>
     </section>
   );
 }

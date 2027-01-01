@@ -1,6 +1,6 @@
 import { LEAD_SOURCES, type LeadSource, type LeadStatus, type LessonStatus } from '@ab/catalog';
 import { CENTS, footLine, type DashboardSummary, type SourceRow } from '@ab/money';
-import { OCCUPYING_LESSON_STATUSES } from '@ab/schedule';
+import { countsOnPackage, OCCUPYING_LESSON_STATUSES } from '@ab/schedule';
 import type { SourceKey } from './dashboard.types';
 import type { SourceMoney } from './finance/finance';
 
@@ -15,6 +15,18 @@ export function countBy<K extends string>(
   for (const v of values) if (v in out) out[v] += 1;
   return out;
 }
+
+interface CountedLesson {
+  status: LessonStatus;
+  rule?: { counted_on: string } | null;
+}
+
+/**
+ * The lessons that need a confirmation: the window's `scheduled` ones, the set the linked schedule
+ * week shows (docs/65 DATA-4); never a lesson of a group course, which nobody confirms.
+ */
+export const awaitingConfirmation = (lessons: readonly CountedLesson[]): number =>
+  lessons.filter((l) => l.status === 'scheduled' && countsOnPackage(l.rule)).length;
 
 interface LoadInput {
   teachers: readonly { id: string; display_name_ar: string; max_students: number | null }[];

@@ -49,3 +49,9 @@ test('a group lesson says «لكل الطلاب»; one student needs no hint', a
   await row(tile(), permOf());
   expect(screen.queryByText(B.permAll)).toBeNull();
 });
+
+test('a meeting has guests, not students: «لكل الضيوف»', async () => {
+  await row(tile(), permOf({ group: true, meeting: true }));
+  expect(screen.getByText(B.permAllMeeting)).toBeTruthy();
+  expect(screen.queryByText(B.permAll)).toBeNull();
+});

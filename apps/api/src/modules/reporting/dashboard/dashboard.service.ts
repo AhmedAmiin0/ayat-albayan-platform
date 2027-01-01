@@ -8,7 +8,7 @@ import {
 } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { asResponse } from '@/common/http/returns';
-import { countBy, teacherLoad } from './dashboard.mapper';
+import { awaitingConfirmation, countBy, teacherLoad } from './dashboard.mapper';
 import { DashboardRepo } from './dashboard.repo';
 import { DashboardSettings } from './dashboard.settings';
 import { FinanceService } from './finance/finance.service';
@@ -26,13 +26,10 @@ export class DashboardService {
     private readonly settings: DashboardSettings,
   ) {}
 
-  /**
-   * The window's `scheduled` lessons, so the count is the set the linked schedule week shows
-   * (docs/65 DATA-4); zero unless confirmation is required.
-   */
-  private async needsConfirmation(scheduled: number): Promise<number> {
+  /** Zero unless confirmation is required. */
+  private async needsConfirmation(waiting: number): Promise<number> {
     const { lesson_confirmation_required: required } = await this.settings.read();
-    return required ? scheduled : 0;
+    return required ? waiting : 0;
   }
 
   async summary(range: DateRangeQuery, now = new Date()): Promise<DashboardResponse> {
@@ -60,7 +57,7 @@ export class DashboardService {
       ),
       active_students: active,
       lessons_by_status: byStatus,
-      needs_confirmation: await this.needsConfirmation(byStatus.scheduled),
+      needs_confirmation: await this.needsConfirmation(awaitingConfirmation(lessons)),
       pending_reports: pendingList(pending).total,
       unpaid_subscriptions: unpaid,
       open_tasks: tasks,
