@@ -1,11 +1,6 @@
 import { REMEMBERED_MS, salesPaymentCalls } from '@ab/client-core';
 import type { SalesMoneySubscriptionView } from '@ab/shared';
-import {
-  type MutationState,
-  useMutation,
-  useMutationState,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { useAttachmentPaths } from '@/payments/receipts/attachments';
@@ -17,18 +12,13 @@ import {
   type SentTransfer,
 } from '@/sales-subscribe/lib/transfer-entries';
 import { uploadSalesReceipt } from './upload-sales-receipt';
+import { TRANSFER_SAVES, type TransferState, useTransferSaves } from './use-transfer-saves';
 
 const payments = salesPaymentCalls(call);
-const SAVES = ['sales', 'payments', 'create'];
-
-type Save = MutationState<BookedAnswer, Error, SentTransfer>;
-
-/** Every save the app still knows, the latest last, whichever screen and chat sent it. */
-export const useTransferSaves = () => useMutationState<Save>({ filters: { mutationKey: SAVES } });
 
 const onTheWay =
   (subscriptionId: string) =>
-  ({ status, variables }: Pick<Save, 'status' | 'variables'>): boolean =>
+  ({ status, variables }: Pick<TransferState, 'status' | 'variables'>): boolean =>
     status === 'pending' && variables?.subscriptionId === subscriptionId;
 
 interface SalesPaymentOptions {
@@ -49,7 +39,7 @@ export function useSalesPayment(options: SalesPaymentOptions) {
     uploadSalesReceipt(id, receipt, bind),
   );
   // By the package alone: a family with two numbers has two chats, and both list it.
-  const mutationKey = [...SAVES, sub.id];
+  const mutationKey = [...TRANSFER_SAVES, sub.id];
   const { mutate } = useMutation({
     mutationKey,
     gcTime: REMEMBERED_MS,

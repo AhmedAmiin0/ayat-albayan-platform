@@ -24,9 +24,11 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966501112223' }),
 }));
 
+beforeEach(() => mockApi.reset());
 afterEach(() => jest.useRealTimers());
 
-test('a transfer without an answer is known for almost an hour after its screen closed', async () => {
+/** 100 is sent without an answer and its screen is closed. */
+async function lostAndClosed() {
   mockApi.onRead(() => familyOf(kid({ open: [openSub()] })));
   mockApi.onWrite(() => {
     throw new TypeError('Network request failed');
@@ -40,6 +42,11 @@ test('a transfer without an answer is known for almost an hour after its screen 
   await save();
   await act(() => jest.advanceTimersByTimeAsync(1));
   await cleanup();
+  return client;
+}
+
+test('a transfer without an answer is known for almost an hour after its screen closed', async () => {
+  const client = await lostAndClosed();
   await jest.advanceTimersByTimeAsync(REMEMBERED_MS - 60_000);
   jest.useRealTimers();
 
@@ -49,5 +56,20 @@ test('a transfer without an answer is known for almost an hour after its screen 
   await save();
   await drawn();
   await waitFor(() => expect(requestIdsOf(mockApi)).toHaveLength(2));
+  expect(new Set(requestIdsOf(mockApi)).size).toBe(1);
+});
+
+test('a screen that stays open over the hour still asks for the transfer it found', async () => {
+  const client = await lostAndClosed();
+  await renderWithQuery(<SalesTransferScreen />, client);
+  await act(() => jest.advanceTimersByTimeAsync(10));
+  expect(screen.getByText(t.payments.mobile.offline)).toBeTruthy();
+  await act(() => jest.advanceTimersByTimeAsync(REMEMBERED_MS + 60_000));
+  expect(client.getMutationCache().getAll()).toHaveLength(0);
+  expect(screen.getByText(t.payments.mobile.offline)).toBeTruthy();
+  expect(amountField()).toHaveProp('value', '100');
+  await save();
+  await act(() => jest.advanceTimersByTimeAsync(10));
+  expect(requestIdsOf(mockApi)).toHaveLength(2);
   expect(new Set(requestIdsOf(mockApi)).size).toBe(1);
 });

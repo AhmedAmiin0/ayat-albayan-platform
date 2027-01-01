@@ -9,9 +9,10 @@ import { publicConfigQuery } from '../lib/query/public-config';
 // is collected mid-test and no 5-minute gc timer keeps the jest worker alive after a mutation.
 
 // No test waits for the end of the hour a save of money is remembered, but its timer would keep the
-// jest worker alive just as long.
+// jest worker alive just as long. Under fake timers that hour passes as in the app.
+const isFaked = () => 'clock' in setTimeout;
 timeoutManager.setTimeoutProvider({
-  setTimeout: (run, delay) => (delay < REMEMBERED_MS ? setTimeout(run, delay) : 0),
+  setTimeout: (run, delay) => (isFaked() || delay < REMEMBERED_MS ? setTimeout(run, delay) : 0),
   clearTimeout: (id) => clearTimeout(Number(id)),
   setInterval: (run, delay) => setInterval(run, delay),
   clearInterval: (id) => clearInterval(Number(id)),

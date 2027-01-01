@@ -20,7 +20,7 @@ import type {
   TransferEntries,
   TransferEntry,
 } from '@/sales-subscribe/lib/transfer-entries';
-import { useTransferSaves } from './use-sales-payment';
+import { useTransferSaves } from './use-transfer-saves';
 
 type NextEntry = (at: TransferEntry | undefined) => TransferEntry | undefined;
 
