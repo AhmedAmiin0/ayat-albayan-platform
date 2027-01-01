@@ -20,8 +20,8 @@ not charge.
 
 The default of 82 leaves about 80 participant minutes: less than one 45-minute lesson for two. After
 the free plan ends nobody can enter a lesson on Cloud, so someone who drops cannot come back until
-everyone has left it (the empty room then moves, §2). Take about 1.5 hours off the limit for each
-lesson that usually runs at the same time.
+everyone has left it (the empty room then moves, §2). Set the limit to **82 minus about 1.5 hours
+for each lesson that usually runs at the same time**: with six at once, about 73.
 
 `cloud` ignores the limit: once the free plan is spent, joins fail until the setting changes.
 
@@ -38,6 +38,10 @@ lesson that usually runs at the same time.
 - An empty Cloud room moves to our server at its next join, two minutes after it was first opened.
   Empty means a definite answer: a 2xx with nobody, or a refusal below 500. A 5xx, a timeout or no
   connection is asked once more (5 s each); still unknown, the room moves and the log warns.
+- A spent plan can split a running lesson. Cloud may then refuse the question «who is inside», and a
+  refusal counts as empty: a person who drops and comes back may land on our server alone while the
+  others stay on Cloud, until the close below reaches them or they rejoin. The lower limit of §1
+  keeps running lessons away from this.
 - A moved room is also closed on Cloud (`DeleteRoom`, best effort, never delaying the join):
   anyone still there is put out, offered a rejoin, and lands with the others.
 - A token minted before a move may still open the old server (a guest's lives 15 minutes, a staff
@@ -88,5 +92,8 @@ To change or clear the Cloud keys, first choose «خادم الأكاديمية�
 on Cloud have ended. Once the keys change, a lesson still on Cloud is split: whoever joins it next
 lands on our server while the others stay on Cloud, its people can no longer be managed there
 (kick, mute, close), and its webhooks are refused.
+
+Before recording is ever switched on again, decide whether rooms on Cloud are recorded: a recording
+runs on the room's server, and the free plan has 60 recording minutes a month.
 
 The API log says where each room opened: `lesson-<id> on cloud, cloud minutes this month: 312`.
