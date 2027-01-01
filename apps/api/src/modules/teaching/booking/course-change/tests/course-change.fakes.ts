@@ -5,11 +5,21 @@ import { vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { StartBack } from '@/modules/finance/subscriptions';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
-import type { CourseLessonRepo } from './course-change.lessons';
-import { CourseChangePlanner } from './course-change.planner';
-import type { ChangeRule, CourseChangeRepo, CourseSub } from './course-change.repo';
-import { CourseChange, type ChangeActor } from './course-change.service';
-import type { CourseChangeDeps, CourseChangeWriter } from './course-change.writer';
+import type { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
+import { CourseChangePlanner } from '@/modules/teaching/booking/course-change/course-change.planner';
+import type {
+  ChangeRule,
+  CourseChangeRepo,
+  CourseSub,
+} from '@/modules/teaching/booking/course-change/course-change.repo';
+import {
+  CourseChange,
+  type ChangeActor,
+} from '@/modules/teaching/booking/course-change/course-change.service';
+import type {
+  CourseChangeDeps,
+  CourseChangeWriter,
+} from '@/modules/teaching/booking/course-change/course-change.writer';
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 
 export const S1 = 'c0000000-0000-4000-8000-000000000001';

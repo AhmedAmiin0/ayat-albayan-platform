@@ -12,7 +12,7 @@ import {
   RULE_A,
   S1,
   setup,
-} from '@/modules/teaching/booking/course-change/course-change.fakes';
+} from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 
 /** His rule was ended by a change of teacher, and the nightly job has not closed it yet. */
 const HIS = { ...RULE_A, id: 'his', teacher_id: 'man', ends_on: '2026-10-17' };

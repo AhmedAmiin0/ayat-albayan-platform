@@ -62,6 +62,8 @@ export class LessonPlaces {
     const input = { lessonId, actorId: user.id, body };
     const place = { action: 'remove' as const, counted: null, messages: [] as [] };
     const done = await this.repo.change(placeWrite(input, place));
+    const [firstLessonId] = done.lessons;
+    await this.deps.events.studentLeft({ firstLessonId, studentId: body.studentId });
     await this.changed(done, body, 'remove');
     return { lessons: done.lessons.length, family_told: false };
   }

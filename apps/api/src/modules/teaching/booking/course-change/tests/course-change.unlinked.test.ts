@@ -7,7 +7,7 @@ import {
   RULE_A,
   SALES,
   setup,
-} from '@/modules/teaching/booking/course-change/course-change.fakes';
+} from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import type {
   ChangeRule,
   CourseRuleRef,

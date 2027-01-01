@@ -2,7 +2,7 @@ import type { CourseStopPreview, CourseStopRequest, CourseStopResult } from '@ab
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
-import { conflict } from '@/common/http/errors';
+import { conflict, errorCode } from '@/common/http/errors';
 import { throwShared } from '@/common/rules/course-tie';
 import { MoneyWrites } from '@/modules/finance/subscriptions';
 import { CourseStopRepo } from './course-stop.repo';
@@ -71,6 +71,13 @@ export class CourseStop {
     if (plan.unattributed) throw conflict('course_unattributed');
   }
 
+  /** Shared since the sheet opened: the refusal names the student as the sheet would. */
+  private async refused(error: unknown, subscriptionId: string): Promise<never> {
+    if (errorCode(error) === 'course_unattributed')
+      await this.assertOwn(await this.repo.plan(subscriptionId, new Date()));
+    throw error;
+  }
+
   async stop({ studentId, body, actor }: StopInput): Promise<CourseStopResult> {
     const sub = await this.repo.subscription(body.subscriptionId, studentId);
     const ref = { id: sub.id, studentId, currency: sub.currency };
@@ -78,14 +85,10 @@ export class CourseStop {
     const plan = body.refund ? await this.refundPlan({ ref, body, actor, stored }) : null;
     const owe = { sub: ref, ask: body.owe, stored };
     const owed = plan?.owed ?? (await this.refunds.decide(actor, owe));
-    const row = await this.repo.stop({
-      subscriptionId: body.subscriptionId,
-      studentId,
-      requestId: body.clientRequestId,
-      actorId: actor.id,
-      reason: body.reason,
-      owed,
-    });
+    const call = { subscriptionId: body.subscriptionId, studentId, actorId: actor.id, owed };
+    const row = await this.repo
+      .stop({ ...call, requestId: body.clientRequestId, reason: body.reason })
+      .catch((error: unknown) => this.refused(error, sub.id));
     // Again on a replay (all idempotent): a crash after the commit never loses the follow-ups.
     await this.events.changed(row.cancelled_lessons);
     const entry = { actorId: actor.id, entity: 'subscriptions', entityId: body.subscriptionId };

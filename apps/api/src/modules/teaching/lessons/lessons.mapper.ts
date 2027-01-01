@@ -49,6 +49,10 @@ function eventsFor(row: Pick<LessonRow, 'status'>, role: Role | null): LessonEve
 
 const OFFICE: readonly (Role | null)[] = ['admin', 'sales'];
 
+/** What a teacher reads of a free place is what they read of any other. */
+const usesPackage = (place: { chargeable: boolean; counted?: boolean }, role: Role | null) =>
+  place.chargeable || (role === 'teacher' && place.counted === false);
+
 /** The office alone sees that a place is free: it is money, and another family's. */
 const freePlace = (place: { counted?: boolean }, role: Role | null): { free?: true } =>
   OFFICE.includes(role) && place.counted === false ? { free: true } : {};
@@ -63,7 +67,7 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
       name: s.student?.name ?? '',
       tz: s.student?.tz ?? '',
       attendance: s.attendance,
-      chargeable: s.chargeable,
+      chargeable: usesPackage(s, ctx.role),
       ...freePlace(s, ctx.role),
       seq: ctx.seq.get(`${row.id}:${s.student_id}`) ?? null,
       makeup: activeMakeup(row, s.student_id),

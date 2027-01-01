@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { LESSON, NEXT } from '@/modules/teaching/booking/core/lesson-places/lesson-places.fakes';
+import {
+  LESSON,
+  NEXT,
+} from '@/modules/teaching/booking/core/lesson-places/tests/lesson-places.fakes';
 import { LessonPlacesRepo } from '@/modules/teaching/booking/core/lesson-places/lesson-places.repo';
 import type { PlaceWrite } from '@/modules/teaching/booking/core/lesson-places/lesson-places.types';
 

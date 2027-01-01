@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import { SALES, stamped, STUDENT, stopApp, SUB } from './course-stop.fakes';
 
 type App = Awaited<ReturnType<typeof stopApp>>;
@@ -53,6 +54,21 @@ describe('GET /students/:id/course-stop', () => {
       url: `${URL}?subscriptionId=${SUB}`,
       token: 'admin',
     });
+    expect([res.statusCode, res.json()]).toMatchObject([
+      409,
+      { code: 'course_unattributed', ...tie },
+    ]);
+  });
+
+  it('shared while the sheet was open: the refused stop names them too', async () => {
+    const tie = { student: 'ليان', startsAt: null };
+    t.m.repo.tie.mockResolvedValue(tie);
+    t.m.repo.stop.mockRejectedValue(conflict('course_unattributed'));
+    const body = {
+      ...{ subscriptionId: SUB, reason: 'سفر' },
+      clientRequestId: '00000000-0000-4000-8000-0000000000e1',
+    };
+    const res = await t.call({ method: 'POST', url: URL, token: 'admin', body });
     expect([res.statusCode, res.json()]).toMatchObject([
       409,
       { code: 'course_unattributed', ...tie },

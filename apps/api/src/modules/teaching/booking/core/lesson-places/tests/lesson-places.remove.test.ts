@@ -8,7 +8,7 @@ import {
   NEXT,
   placesHarness,
   SALES,
-} from '@/modules/teaching/booking/core/lesson-places/lesson-places.fakes';
+} from '@/modules/teaching/booking/core/lesson-places/tests/lesson-places.fakes';
 
 const ASK = { lessonId: LESSON, body: BODY, user: ADMIN };
 
@@ -34,6 +34,15 @@ describe('taking a student off (R-SCH-13)', () => {
     m.repo.change.mockResolvedValue({ lessons: [LESSON], replayed: true });
     await places.remove(ASK);
     expect(m.alert.toTeachers).toHaveBeenCalledOnce();
+  });
+
+  it('the room hears who left; an add says nothing of it', async () => {
+    const { m, places } = placesHarness();
+    await places.add(ASK);
+    expect(m.events.studentLeft).not.toHaveBeenCalled();
+    await places.remove(ASK);
+    const left = { firstLessonId: LESSON, studentId: ADDED };
+    expect(m.events.studentLeft).toHaveBeenCalledWith(left);
   });
 
   it('an assistant never takes a student off a lesson none of their own is on', async () => {

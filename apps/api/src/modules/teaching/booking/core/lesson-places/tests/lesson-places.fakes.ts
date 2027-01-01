@@ -10,11 +10,17 @@ import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import type { ConflictChecker } from '@/modules/teaching/scheduling';
 import type { TeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.service';
-import type { PlaceFactsRepo } from './lesson-places.facts.repo';
-import { LessonPlaceGuard, LessonPlaceReads } from './lesson-places.guard';
-import { LessonPlacePreviews } from './lesson-places.preview';
-import type { LessonPlacesRepo } from './lesson-places.repo';
-import { LessonPlaceDeps, LessonPlaces } from './lesson-places.service';
+import type { PlaceFactsRepo } from '@/modules/teaching/booking/core/lesson-places/lesson-places.facts.repo';
+import {
+  LessonPlaceGuard,
+  LessonPlaceReads,
+} from '@/modules/teaching/booking/core/lesson-places/lesson-places.guard';
+import { LessonPlacePreviews } from '@/modules/teaching/booking/core/lesson-places/lesson-places.preview';
+import type { LessonPlacesRepo } from '@/modules/teaching/booking/core/lesson-places/lesson-places.repo';
+import {
+  LessonPlaceDeps,
+  LessonPlaces,
+} from '@/modules/teaching/booking/core/lesson-places/lesson-places.service';
 
 export const LESSON = '00000000-0000-4000-8000-0000000000a1';
 export const NEXT = '00000000-0000-4000-8000-0000000000a2';
@@ -82,7 +88,10 @@ export function placesHarness() {
     settings: { read: vi.fn(async () => ({ meeting_link_auto: false })) },
     policy: { isOn: vi.fn(async () => true) },
     alert: { toTeachers: vi.fn(async () => undefined) },
-    events: { changed: vi.fn(async () => undefined) },
+    events: {
+      changed: vi.fn(async () => undefined),
+      studentLeft: vi.fn(async () => undefined),
+    },
   };
   const repo = m.repo as unknown as LessonPlacesRepo;
   const booking = m.booking as unknown as BookingRepo;

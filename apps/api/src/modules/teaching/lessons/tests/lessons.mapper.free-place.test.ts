@@ -21,4 +21,11 @@ describe('toLessonView: a place that is not on the package (R-SCH-13)', () => {
   it('a teacher and a family never read it: it is money', () => {
     expect([free('teacher'), free('guardian')]).toEqual([undefined, undefined]);
   });
+
+  it('nor can a teacher tell it from what the lesson would use', () => {
+    const uses = (role: 'admin' | 'teacher', counted: boolean) =>
+      toLessonView(row(counted), { role, seq: new Map() }).students[0]?.chargeable;
+    expect([uses('teacher', false), uses('teacher', true)]).toEqual([true, true]);
+    expect([uses('admin', false), uses('admin', true)]).toEqual([false, true]);
+  });
 });

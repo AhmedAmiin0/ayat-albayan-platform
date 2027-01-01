@@ -18,7 +18,7 @@ import {
   SUB,
   SUB_ID,
   VIEW,
-} from '@/modules/teaching/booking/course-change/course-change.fakes';
+} from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
 import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
 import { CourseChangeViews } from '@/modules/teaching/booking/course-change/course-change.view';

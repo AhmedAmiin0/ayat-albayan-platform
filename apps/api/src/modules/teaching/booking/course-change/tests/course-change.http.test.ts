@@ -11,7 +11,7 @@ import { TeacherFit } from '@/modules/people/teachers';
 import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { SalesRepo } from '@/modules/sales/sales/shared';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
-import { BODY, CLASH, RULE_A, RULE_B, S1, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { BODY, CLASH, RULE_A, RULE_B, S1, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
 import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
 import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change.writer';

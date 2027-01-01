@@ -9,7 +9,7 @@ import {
   NEXT,
   placesHarness,
   SALES,
-} from '@/modules/teaching/booking/core/lesson-places/lesson-places.fakes';
+} from '@/modules/teaching/booking/core/lesson-places/tests/lesson-places.fakes';
 
 const ADD = { studentId: ADDED, action: 'add' } as const;
 const LEAVE = { studentId: ADDED, action: 'remove' } as const;

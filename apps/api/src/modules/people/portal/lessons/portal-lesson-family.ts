@@ -42,6 +42,10 @@ export function latestRequest(
 export const isGroupLesson = (row: PortalLessonRow): boolean =>
   row.lesson_students.length > 1 || !countsOnPackage(row.rule);
 
+/** Neither a seat of a group course nor a place given free ever uses the package. */
+const mayCount = (row: PortalLessonRow, own: { counted?: boolean } | undefined): boolean =>
+  countsOnPackage(row.rule) && own?.counted !== false;
+
 /** `counts`: the cancel's own rule under late_cancel_hours; a seat never uses the package. */
 export function familyOf(row: PortalLessonRow, ctx: FamilyContext): PortalLessonFamily {
   const excused = row.status === 'excused';
@@ -53,7 +57,7 @@ export function familyOf(row: PortalLessonRow, ctx: FamilyContext): PortalLesson
     lateCancelHours: ctx.lateCancelHours,
   });
   return {
-    counts: countsOnPackage(row.rule) && (excused ? (own?.chargeable ?? true) : preview),
+    counts: mayCount(row, own) && (excused ? (own?.chargeable ?? true) : preview),
     group: isGroupLesson(row),
     request: latestRequest(ctx.requests, row.id),
   };
