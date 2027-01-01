@@ -29,7 +29,7 @@ export { amountEditable, type AmountTarget, salesAmountEditable } from './amount
 export { EditAmountDialog } from './amount/EditAmountDialog';
 export { CancelActions } from './record/CancelActions';
 export { ConfirmDialog } from './record/ConfirmDialog';
-export { DayField } from './record/DayField';
+export { DayAndNote } from './record/DayAndNote';
 export { MethodSelect, type PayMethod } from './record/MethodSelect';
 export { PaymentFields, type PaymentForm } from './record/PaymentFields';
 export { RecordPaymentDialog } from './record/RecordPaymentDialog';

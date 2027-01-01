@@ -1,5 +1,5 @@
 import { Field, Input, t } from '@ab/web-kit';
-import { DayField } from '@/features/finance/payments';
+import { DayAndNote } from '@/features/finance/payments';
 import type { TransferForm } from './transfer.types';
 
 type Props = {
@@ -36,16 +36,13 @@ export function TransferFields(props: Props) {
       <Field label={t.salesMoney.currency}>
         {(p) => <Input {...p} dir="ltr" value={packageCurrency} readOnly />}
       </Field>
-      <DayField
-        label={t.salesMoney.paidOn}
-        day={form.day}
+      <DayAndNote
+        labels={{ day: t.salesMoney.paidOn, note: t.salesMoney.note }}
+        form={form}
+        set={set}
         today={today}
-        error={dayError}
-        onChange={(day) => set({ day })}
+        dayError={dayError}
       />
-      <Field label={t.salesMoney.note}>
-        {(p) => <Input {...p} value={form.note} onChange={(e) => set({ note: e.target.value })} />}
-      </Field>
     </div>
   );
 }

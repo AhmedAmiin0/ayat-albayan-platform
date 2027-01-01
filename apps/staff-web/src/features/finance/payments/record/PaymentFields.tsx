@@ -1,7 +1,7 @@
 import { PAYMENT_METHODS, type PaymentMethod } from '@ab/catalog';
 import { Field, Input, Select, t } from '@ab/web-kit';
 import { currencySymbol } from '@/features/finance/subscriptions';
-import { DayField } from './DayField';
+import { DayAndNote } from './DayAndNote';
 
 export interface PaymentForm {
   /** Text while typing (Arabic digits too); parseAmount reads it on submit. */
@@ -62,16 +62,13 @@ export function PaymentFields(props: Props) {
           </Select>
         )}
       </Field>
-      <DayField
-        label={t.payments.paidAt}
-        day={form.day}
+      <DayAndNote
+        labels={{ day: t.payments.paidAt, note: t.payments.note }}
+        form={form}
+        set={set}
         today={today}
-        error={dayError}
-        onChange={(day) => set({ day })}
+        dayError={dayError}
       />
-      <Field label={t.payments.note}>
-        {(p) => <Input {...p} value={form.note} onChange={(e) => set({ note: e.target.value })} />}
-      </Field>
     </div>
   );
 }
