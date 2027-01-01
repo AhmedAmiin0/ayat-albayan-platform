@@ -28,7 +28,7 @@ describe('StaffPapersBell: a paper the person sent (docs/83 §6)', () => {
     const { bell, push } = bellOf();
     await bell.sent(sent);
     expect(push.notifyProfiles).toHaveBeenCalledExactlyOnceWith({
-      ...{ kind: 'meeting_invite', vars: {}, data: { open: 'staff_papers' } },
+      ...{ kind: 'meeting_invite', vars: {}, data: { open: 'staff_papers', list: 'waiting' } },
       ...{ subject: `staff_paper_sent:${ID.member}:2026-12-23`, wording: ar.hr.papers.sent },
       profileIds: [ID.admin],
     });

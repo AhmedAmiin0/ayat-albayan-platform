@@ -1,6 +1,6 @@
 import { staffRowSchema, type PapersChip, type StaffPage, type StaffRow } from '@ab/shared';
 import { asResponse } from '@/common/http/returns';
-import { departmentRef } from '@/modules/people/staff/records/shown';
+import { departmentRef, type PapersStand } from '@/modules/people/staff/records/shown';
 import type { StaffPageRow } from '@/modules/people/staff/records/store';
 import type { StaffChips, StaffListExtras, StaffTally } from './list.types';
 
@@ -13,7 +13,7 @@ const contractOf = (row: StaffPageRow): StaffRow['contract'] =>
 /** The fields the caller holds a key for, and no key at all for the others. */
 const seenOf = (row: StaffPageRow, { sees, chips }: StaffListExtras) => ({
   ...(sees.contracts ? { contract: contractOf(row) } : {}),
-  ...(sees.papers ? { papers: chips.get(row.member_id) ?? NOTHING_ASKED } : {}),
+  ...(sees.papers ? { papers: chips.get(row.member_id)?.chip ?? NOTHING_ASKED } : {}),
   ...(sees.away ? { away_today: row.away_today } : {}),
 });
 
@@ -31,14 +31,19 @@ export const toStaffRow = (row: StaffPageRow, extras: StaffListExtras): StaffRow
     ...seenOf(row, extras),
   });
 
-const endingOf = (chips: StaffChips): number =>
-  [...chips.values()].filter((chip) => chip.state === 'ending').length;
+const countOf = (chips: StaffChips, is: (stand: PapersStand) => boolean): number =>
+  [...chips.values()].filter(is).length;
+
+const paperCounts = (chips: StaffChips) => ({
+  papers_ending: countOf(chips, ({ chip }) => chip.state === 'ending'),
+  papers_waiting: countOf(chips, ({ waits }) => waits),
+});
 
 export const toCounts = (
   tally: StaffTally,
   { sees, chips }: Pick<StaffListExtras, 'sees' | 'chips'>,
 ): StaffPage['counts'] => ({
   working: tally.working,
-  ...(sees.papers ? { papers_ending: endingOf(chips) } : {}),
+  ...(sees.papers ? paperCounts(chips) : {}),
   ...(sees.away ? { away_today: tally.away_today } : {}),
 });

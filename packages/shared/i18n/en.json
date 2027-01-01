@@ -12768,7 +12768,16 @@
       },
       "reminder": {
         "title": "Papers ending",
-        "body": "The last day of a paper is near or has passed. Open the papers to see the details."
+        "body": "The last day of one of your papers is near or has passed. Open “My papers” in the phone app to see the details."
+      },
+      "officeReminder": {
+        "title": "Papers and contracts ending",
+        "body": {
+          "one": "One paper or contract has its last day on {day}. Open the staff list to see the details.",
+          "two": "Two papers or contracts have their last day on {day}. Open the staff list to see the details.",
+          "few": "{n} papers or contracts have their last day on {day}. Open the staff list to see the details.",
+          "other": "{n} papers or contracts have their last day on {day}. Open the staff list to see the details."
+        }
       },
       "sent": {
         "title": "A paper is waiting",
@@ -12938,6 +12947,7 @@
       "noContract": "No contract",
       "quick": {
         "papers": "Papers ending",
+        "waiting": "Papers to accept",
         "away": "On leave today"
       },
       "filters": {
@@ -12952,7 +12962,8 @@
         "ended": "Ended",
         "ending": "Ending soon",
         "past_keep": "Past keep time",
-        "complete": "Complete"
+        "complete": "Complete",
+        "waiting": "Waiting for acceptance"
       },
       "empty": "Nobody on the staff list yet",
       "emptyHint": "Add the people who work at the academy, so each has a file.",

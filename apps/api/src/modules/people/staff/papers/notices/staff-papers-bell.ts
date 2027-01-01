@@ -1,3 +1,4 @@
+import { waitingPaperNoticeData } from '@ab/shared';
 import { localDateIn } from '@ab/time';
 import { Injectable } from '@nestjs/common';
 import { orFallback } from '@/common/infra/errors';
@@ -32,6 +33,7 @@ export class StaffPapersBell {
     const subject = `staff_paper_sent:${memberId}:${localDateIn(now, tz)}`;
     const profileIds = holders.filter((id) => id !== actorId);
     const wording = ar.hr.papers.sent;
-    await this.push.notifyProfiles(paperNotice({ subject, wording, profileIds }));
+    const data = waitingPaperNoticeData();
+    await this.push.notifyProfiles(paperNotice({ subject, wording, profileIds, data }));
   }
 }

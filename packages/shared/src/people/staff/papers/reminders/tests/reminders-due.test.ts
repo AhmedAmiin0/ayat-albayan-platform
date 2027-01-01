@@ -78,6 +78,33 @@ describe('remindersDue: a paper that ends on 20 February', () => {
   });
 });
 
+describe('remindersDue: what is renewed already', () => {
+  const ending = paper('p1', { valid_until: '2027-01-11' });
+  const TODAY = '2026-12-22';
+  const contracts = [
+    { id: 'c1', from_day: '2026-01-04', until_day: '2027-01-11' },
+    { id: 'c2', from_day: '2027-01-12', until_day: null },
+  ];
+  const due = (given: Parameters<typeof inputOf>[0]) =>
+    remindersDue(inputOf(given), on(TODAY)).map(({ id }) => id);
+
+  it.each([
+    ['one of its kind that ends later', { valid_until: '2028-01-11' }, []],
+    ['one of its kind without a last day', { valid_until: null }, []],
+    ['one that still waits for the office', { valid_until: null, accepted_at: null }, ['p1']],
+    ['one of another kind', { kind_id: 'residence', valid_until: null }, ['p1']],
+    ['one that ends sooner', { valid_until: '2026-12-01' }, ['p1']],
+  ])('a paper beside %s', (_label, other, ids) => {
+    expect(due({ papers: [ending, paper('p2', other)] })).toEqual(ids);
+  });
+
+  it('a contract that another follows, also one without a last day', () => {
+    const kinds = [kind(ID.contract, { key: 'contract' })];
+    expect(due({ kinds, contracts })).toEqual([]);
+    expect(due({ kinds, contracts: contracts.slice(0, 1) })).toEqual(['c1']);
+  });
+});
+
 describe('remindersDue: who and what stays silent', () => {
   const ending = paper('p1', { valid_until: '2027-01-11' });
   const TODAY = '2026-12-22';

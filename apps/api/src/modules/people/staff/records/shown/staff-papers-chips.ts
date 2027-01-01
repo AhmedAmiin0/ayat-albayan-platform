@@ -1,12 +1,20 @@
-import { ownPapersChip, papersChip, type AcademyClock, type PapersChip } from '@ab/shared';
+import {
+  isAccepted,
+  ownPapersChip,
+  papersChip,
+  type AcademyClock,
+  type PapersChip,
+} from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import {
   StaffKindsRepo,
   StaffPeopleRepo,
   type StaffFactsAsk,
 } from '@/modules/people/staff/records/store';
+import type { PapersStand } from './papers-stand.types';
 
 type Chips = ReadonlyMap<string, PapersChip>;
+type Stands = ReadonlyMap<string, PapersStand>;
 
 /**
  * The one line for all papers of a person, for many people at once: the list, its filter and its
@@ -24,13 +32,13 @@ export class StaffPapersChips {
   }
 
   /** Everybody still working, or only one leader's people. */
-  ofWorking(leader: string | null, clock: AcademyClock): Promise<Chips> {
-    return this.chips({ leader, ids: null }, clock);
+  ofWorking(leader: string | null, clock: AcademyClock): Promise<Stands> {
+    return this.stands({ leader, ids: null }, clock);
   }
 
   /** Everybody who has left, or only one leader's people. */
-  ofLeft(leader: string | null, clock: AcademyClock): Promise<Chips> {
-    return this.chips({ leader, ids: null, left: true }, clock);
+  ofLeft(leader: string | null, clock: AcademyClock): Promise<Stands> {
+    return this.stands({ leader, ids: null, left: true }, clock);
   }
 
   /** What one person reads of the own papers. */
@@ -40,8 +48,21 @@ export class StaffPapersChips {
   }
 
   private async chips(ask: StaffFactsAsk, clock: AcademyClock): Promise<Chips> {
+    const stands = await this.stands(ask, clock);
+    return new Map([...stands].map(([id, { chip }]) => [id, chip]));
+  }
+
+  private async stands(ask: StaffFactsAsk, clock: AcademyClock): Promise<Stands> {
     const people = await this.inputs(ask, clock);
-    return new Map(people.map(({ id, input }) => [id, papersChip(input, clock)]));
+    return new Map(
+      people.map(({ id, input }) => [
+        id,
+        {
+          chip: papersChip(input, clock),
+          waits: input.papers.some((paper) => !isAccepted(paper)),
+        },
+      ]),
+    );
   }
 
   private async inputs(ask: StaffFactsAsk, clock: AcademyClock) {

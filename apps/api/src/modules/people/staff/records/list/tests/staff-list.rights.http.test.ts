@@ -33,7 +33,10 @@ describe('GET /hr/staff by right', () => {
 
   it('staff.papers alone shows the papers and no contract', async () => {
     t.holds('staff.papers');
-    expect(cut(await list())).toEqual({ row: ['papers'], counts: ['working', 'papers_ending'] });
+    expect(cut(await list())).toEqual({
+      row: ['papers'],
+      counts: ['working', 'papers_ending', 'papers_waiting'],
+    });
   });
 
   it('staff.leave adds the day off', async () => {

@@ -1,6 +1,6 @@
 import { id, instant, localDate } from '@ab/core';
 import { z } from 'zod';
-import { papersChipSchema, papersChipStateSchema } from '../../papers';
+import { PAPERS_CHIP_STATES, papersChipSchema } from '../../papers';
 import { staffContractSchema } from '../contracts/contracts.schemas';
 import { workKindSchema } from '../file/staff-file.schemas';
 import { staffJobSchema, staffPersonSchema } from '../staff-person.schemas';
@@ -25,6 +25,11 @@ export const staffRowSchema = staffJobSchema.extend({
 });
 export type StaffRow = z.infer<typeof staffRowSchema>;
 
+/** `waiting`: somebody sent a paper the office has not accepted, whatever the others say. */
+export const STAFF_PAPERS_FILTERS = [...PAPERS_CHIP_STATES, 'waiting'] as const;
+export const staffPapersFilterSchema = z.enum(STAFF_PAPERS_FILTERS);
+export type StaffPapersFilter = z.infer<typeof staffPapersFilterSchema>;
+
 /**
  * GET /hr/staff, by name: `cursor` is the last page's next_cursor. `papers` needs staff.papers and
  * `state=away` staff.leave (403 without), so a filter never tells what a row leaves out.
@@ -33,7 +38,7 @@ export const staffListQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   department: z.union([id(), z.literal('none')]).optional(),
   state: staffListStateSchema.default('working'),
-  papers: papersChipStateSchema.optional(),
+  papers: staffPapersFilterSchema.optional(),
   cursor: z.string().min(1).max(512).optional(),
 });
 export type StaffListQuery = z.input<typeof staffListQuerySchema>;
@@ -45,6 +50,8 @@ export const staffPageSchema = z.object({
   counts: z.object({
     working: z.int().min(0),
     papers_ending: z.int().min(0).optional(),
+    /** How many of them have sent a paper that waits. */
+    papers_waiting: z.int().min(0).optional(),
     away_today: z.int().min(0).optional(),
   }),
   server_now: instant,

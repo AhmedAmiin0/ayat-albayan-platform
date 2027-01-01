@@ -1,5 +1,5 @@
 import type { Permission } from '@ab/catalog';
-import { PAPERS_CHIP_STATES, type PapersChipState, type StaffDepartment } from '@ab/shared';
+import { STAFF_PAPERS_FILTERS, type StaffDepartment, type StaffPapersFilter } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import type { StaffSearch } from '@/features/people/staff/records/StaffPage/staff-search.schemas';
 
@@ -55,13 +55,19 @@ function departmentField({ search, groups }: FilterInput): FilterField[] {
 }
 
 /** Nothing is asked of who has left, and only their papers can be past their keep time. */
-const OF_LEFT: readonly PapersChipState[] = ['past_keep', 'complete'];
-const OF_WORKING: readonly PapersChipState[] = ['missing', 'ended', 'ending', 'complete'];
+const OF_LEFT: readonly StaffPapersFilter[] = ['past_keep', 'complete'];
+const OF_WORKING: readonly StaffPapersFilter[] = [
+  'missing',
+  'ended',
+  'ending',
+  'complete',
+  'waiting',
+];
 
 /** What can match somebody of this list, and the one that is chosen already. */
-function papersStates({ state, papers }: StaffSearch): PapersChipState[] {
+function papersStates({ state, papers }: StaffSearch): StaffPapersFilter[] {
   const possible = state === 'left' ? OF_LEFT : OF_WORKING;
-  return PAPERS_CHIP_STATES.filter((value) => possible.includes(value) || value === papers);
+  return STAFF_PAPERS_FILTERS.filter((value) => possible.includes(value) || value === papers);
 }
 
 const papersField = ({ search, can }: FilterInput): FilterField[] =>

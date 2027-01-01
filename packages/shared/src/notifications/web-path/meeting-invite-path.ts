@@ -15,7 +15,7 @@ const MEETINGS: Readonly<Record<StaffRole, string>> = {
 
 /** The meeting, else the reader's meetings. Notices about staff papers travel as this kind too. */
 export function meetingInvitePath(area: StaffRole, data: Data): string {
-  if (opensStaffPapers(data)) return staffPapersWebPath(area);
+  if (opensStaffPapers(data)) return staffPapersWebPath(area, data);
   const { meetingId } = meetingData.safeParse(data).data ?? {};
   return meetingId ? `/meeting/${meetingId}` : MEETINGS[area];
 }

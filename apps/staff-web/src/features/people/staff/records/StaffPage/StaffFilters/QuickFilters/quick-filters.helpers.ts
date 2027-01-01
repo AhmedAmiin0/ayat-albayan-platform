@@ -13,11 +13,12 @@ interface QuickFilter {
 }
 
 /**
- * The two questions asked every day; one whose count the server left out is not there. The counts
+ * The questions asked every day; one whose count the server left out is not there. The counts
  * are of those who work now, so the papers go back to them.
  */
 export function quickFilters({ search, counts }: Omit<QuickFiltersProps, 'onFilter'>) {
   const papers = search.papers === 'ending';
+  const waiting = search.papers === 'waiting';
   const away = search.state === 'away';
   const all: (Omit<QuickFilter, 'count'> & { count: number | undefined })[] = [
     {
@@ -25,6 +26,12 @@ export function quickFilters({ search, counts }: Omit<QuickFiltersProps, 'onFilt
       count: counts.papers_ending,
       on: papers,
       patch: { papers: papers ? undefined : 'ending', state: undefined },
+    },
+    {
+      label: Q.waiting,
+      count: counts.papers_waiting,
+      on: waiting,
+      patch: { papers: waiting ? undefined : 'waiting', state: undefined },
     },
     {
       label: Q.away,

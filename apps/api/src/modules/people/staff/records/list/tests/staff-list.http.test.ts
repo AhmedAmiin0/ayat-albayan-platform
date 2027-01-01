@@ -47,7 +47,7 @@ describe('GET /hr/staff', () => {
         },
       ],
       next_cursor: null,
-      counts: { working: 2, papers_ending: 0, away_today: 1 },
+      counts: { working: 2, papers_ending: 0, papers_waiting: 0, away_today: 1 },
       server_now: expect.any(String),
     });
   });
@@ -104,6 +104,16 @@ describe('GET /hr/staff', () => {
     expect(asked()).toMatchObject({ ids: [ID.member] });
     expect(body.counts.papers_ending).toBe(1);
     expect(body.items[0].papers.state).toBe('ending');
+  });
+
+  it('counts and finds those who sent a paper that waits, whatever their others say', async () => {
+    const sent = { kind_id: IDENTITY.id, contract_id: null, valid_until: null, accepted_at: null };
+    t.people.facts.mockResolvedValue([facts(ID.member, { papers: [sent] }), facts(ID.other)]);
+    t.people.page.mockResolvedValue([pageRow()]);
+    const { body } = await list('?papers=waiting');
+    expect(asked()).toMatchObject({ ids: [ID.member] });
+    expect(body.counts.papers_waiting).toBe(1);
+    expect(body.items[0].papers).toEqual({ state: 'missing', count: 1 });
   });
 
   it('asks nothing of who has left, and says whose papers are past their time', async () => {

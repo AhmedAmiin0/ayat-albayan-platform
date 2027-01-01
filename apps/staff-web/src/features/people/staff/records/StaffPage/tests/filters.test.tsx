@@ -21,7 +21,7 @@ afterEach(() => mockApi.reset());
 const L = t.hr.list;
 const counted = () => ({
   ...pageOf([HUDA, NOURA]),
-  counts: { working: 11, papers_ending: 2, away_today: 1 },
+  counts: { working: 11, papers_ending: 2, papers_waiting: 3, away_today: 1 },
 });
 const last = () => askedPages(mockApi).at(-1);
 const quick = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
@@ -51,6 +51,17 @@ describe('finding people in the staff list', () => {
     await waitFor(() => expect(quick(L.quick.papers).getAttribute('aria-pressed')).toBe('false'));
     fireEvent.click(quick(L.quick.away));
     await waitFor(() => expect(last()).toEqual({ state: 'away' }));
+  });
+
+  it('whose paper waits is one press away, with how many they are', async () => {
+    openList(mockApi, { pages: counted });
+    await screen.findByRole('link', { name: HUDA.name });
+    expect(quick(L.quick.waiting).textContent).toContain('3');
+    fireEvent.click(quick(L.quick.waiting));
+    await waitFor(() => expect(last()).toEqual({ papers: 'waiting' }));
+    expect(quick(L.quick.waiting).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(quick(L.quick.waiting));
+    await waitFor(() => expect(quick(L.quick.waiting).getAttribute('aria-pressed')).toBe('false'));
   });
 
   it('the panel filters by state, department and papers, each with its own chip', async () => {

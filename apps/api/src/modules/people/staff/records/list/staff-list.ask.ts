@@ -1,7 +1,9 @@
 import type { Permission } from '@ab/catalog';
 import { searchDigits } from '@ab/core';
+import type { StaffPapersFilter } from '@ab/shared';
 import { forbidden } from '@/common/http/errors';
 import type { StaffReader } from '@/modules/people/staff/records/access';
+import type { PapersStand } from '@/modules/people/staff/records/shown';
 import type { StaffPageAsk } from '@/modules/people/staff/records/store';
 import type { StaffChips, StaffListAsk } from './list.types';
 import { parseCursor } from './staff-cursor';
@@ -29,11 +31,16 @@ export function assertMayFilter(q: StaffListAsk, reader: StaffReader): void {
   if (refused) throw forbidden('permission_not_held', { permission: refused.key });
 }
 
+const standsAs =
+  (asked: StaffPapersFilter) =>
+  ({ chip, waits }: PapersStand): boolean =>
+    asked === 'waiting' ? waits : chip.state === asked;
+
 /** Whose papers stand as asked; null: the papers cut nobody. */
 const idsOf = ({ papers }: StaffListAsk, chips: StaffChips): string[] | null =>
   papers === undefined
     ? null
-    : [...chips].filter(([, chip]) => chip.state === papers).map(([id]) => id);
+    : [...chips].filter(([, stand]) => standsAs(papers)(stand)).map(([id]) => id);
 
 /** What the page function is asked. `chips`: of everybody the reader sees who may be listed. */
 export const pageAsk = (q: StaffListAsk, reader: StaffReader, chips: StaffChips): StaffPageAsk => ({

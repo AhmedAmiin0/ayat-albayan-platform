@@ -10,20 +10,28 @@ type Ending = Pick<DueReminder, 'about' | 'id'> & {
   kind: PaperKindRule | undefined;
 };
 
+const outlasts = (other: string | null, day: string | null): boolean =>
+  day !== null && (other === null || other > day);
+
 /** A contract reminds for itself, so its paper does not do so a second time. */
-const papersOf = ({ papers, kinds }: RemindInput): Ending[] =>
-  papers
-    .filter((paper) => isAccepted(paper) && paper.contract_id === null)
+const papersOf = ({ papers, kinds }: RemindInput): Ending[] => {
+  const own = papers.filter((paper) => isAccepted(paper) && paper.contract_id === null);
+  const isRenewed = ({ kind_id, valid_until }: (typeof own)[number]): boolean =>
+    own.some((other) => other.kind_id === kind_id && outlasts(other.valid_until, valid_until));
+  return own
+    .filter((paper) => !isRenewed(paper))
     .map(({ id, kind_id, valid_until }) => ({
       about: 'paper',
       id,
       last_day: valid_until,
       kind: kinds.find((kind) => kind.id === kind_id),
     }));
+};
 
 const contractsOf = ({ contracts, kinds }: RemindInput, today: string): Ending[] =>
   contracts
     .filter((contract) => contract.from_day <= today)
+    .filter(({ from_day }) => !contracts.some((later) => later.from_day > from_day))
     .map(({ id, until_day }) => ({
       about: 'contract',
       id,
@@ -54,6 +62,8 @@ function dueOf({ about, id, last_day, kind }: Ending, today: string): DueReminde
 
 /**
  * The reminders of one person that are due today, at most one a paper or contract (docs/83 §6).
+ * Nothing is due for one that is renewed: a paper of its kind that lasts longer, or a contract
+ * that follows, is there.
  * A run missed on a reminder day is caught up by the next one: the key stays the same until the
  * next reminder day, and that of the last day for the week after it. The last day stands in it
  * too: a contract that ends on another day than before is told again, on whatever day that is.

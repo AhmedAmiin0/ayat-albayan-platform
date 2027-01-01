@@ -48,8 +48,22 @@ describe('the notices about papers', () => {
 
   it('stay true for a reminder that goes out after the last day', () => {
     expect([ar.hr.papers.reminder.body, en.hr.papers.reminder.body]).toEqual([
-      'اقترب آخر يوم في إحدى الأوراق أو مرّ. افتح الأوراق لمعرفة التفاصيل.',
-      'The last day of a paper is near or has passed. Open the papers to see the details.',
+      'اقترب آخر يوم في إحدى أوراقك أو مرّ. افتح صفحة «أوراقي» في تطبيق الجوال لمعرفة التفاصيل.',
+      'The last day of one of your papers is near or has passed. Open “My papers” in the phone app to see the details.',
+    ]);
+  });
+
+  it('send the person to the page by the name it has in the phone app', () => {
+    expect(ar.hr.papers.reminder.body).toContain(`«${ar.hr.phone.papers.title}»`);
+    expect(en.hr.papers.reminder.body).toContain(`“${en.hr.phone.papers.title}”`);
+  });
+
+  it.each(LANGUAGES)('tell the office how many, and only the day (%s)', (_language, { papers }) => {
+    const { title, body } = papers.officeReminder;
+    expect([title, body.one, body.two].map(slotsOf)).toEqual([[], ['day'], ['day']]);
+    expect([body.few, body.other].map(slotsOf)).toEqual([
+      ['day', 'n'],
+      ['day', 'n'],
     ]);
   });
 });

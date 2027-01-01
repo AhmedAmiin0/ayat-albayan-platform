@@ -12,8 +12,8 @@ const keysOn = (input: Parameters<typeof remindersDue>[0], today = '2026-12-22')
   remindersDue(input, on(today)).map((due) => due.key);
 
 describe('remindersDue: the contract that runs', () => {
-  it('tells of it on the days of the contract kind, not of a past, next or open one', () => {
-    const input = inputOf({ kinds: [contractKind], contracts: [PAST, RUNNING, NEXT, OPEN] });
+  it('tells of it on the days of the contract kind, not of a past or open one', () => {
+    const input = inputOf({ kinds: [contractKind], contracts: [PAST, RUNNING, OPEN] });
     expect(remindersDue(input, on('2026-12-22'))).toEqual([
       {
         about: 'contract',
@@ -23,6 +23,11 @@ describe('remindersDue: the contract that runs', () => {
         key: 'staff_contract_ends:c2:2027-01-03:30',
       },
     ]);
+  });
+
+  it('is silent about one that the next one follows', () => {
+    const input = inputOf({ kinds: [contractKind], contracts: [RUNNING, NEXT] });
+    expect(keysOn(input)).toEqual([]);
   });
 
   it('tells of a short one from its first day on', () => {

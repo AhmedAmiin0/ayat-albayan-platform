@@ -1,4 +1,4 @@
-import type { PapersChipState } from '@ab/shared';
+import type { StaffPapersFilter } from '@ab/shared';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
@@ -29,7 +29,7 @@ async function openPapersField(search: ListScene['search'] = {}) {
   const offered = () => [...papers.options].map(({ value }) => value).filter(Boolean);
   return { panel, papers, offered };
 }
-const WORKS: PapersChipState[] = ['missing', 'ended', 'ending', 'complete'];
+const WORKS: StaffPapersFilter[] = ['missing', 'ended', 'ending', 'complete', 'waiting'];
 
 describe('the papers a list can be filtered by', () => {
   it('nobody who works has papers past their keep time, so that is not offered', async () => {
@@ -53,7 +53,7 @@ describe('the papers a list can be filtered by', () => {
 
   it('one that is chosen already stays shown, and can be taken off', async () => {
     const { papers, offered } = await openPapersField({ papers: 'past_keep' });
-    expect(offered()).toEqual(['missing', 'ended', 'ending', 'past_keep', 'complete']);
+    expect(offered()).toEqual(['missing', 'ended', 'ending', 'past_keep', 'complete', 'waiting']);
     expect(papers.value).toBe('past_keep');
     closeFilters();
     const chip = `${L.filters.papers}: ${L.paperStates.past_keep}`;

@@ -58,8 +58,9 @@ test.describe('what the reminders are worked out from', () => {
       const kind = await kindOf(tx, 'identity');
       const ends = await paper(tx, { member, kind, until: SOON });
       const held = await contract(tx, { member, from: '2026-01-01', until: SOON });
-      const old = await paper(tx, { member, kind, until: SOON });
-      await replaces(tx, { old, by: await paper(tx, { member, kind, until: LATER }) });
+      const other = await kindOf(tx, 'residence');
+      const old = await paper(tx, { member, kind: other, until: SOON });
+      await replaces(tx, { old, by: await paper(tx, { member, kind: other, until: LATER }) });
       await paper(tx, { member, kind, until: SOON, waiting: true });
       const gone = await paper(tx, { member, kind, until: SOON });
       await tx`update public.staff_papers set deleted_at = now() where id = ${gone}`;
@@ -72,6 +73,24 @@ test.describe('what the reminders are worked out from', () => {
       await endedOn(tx, { member, day: '2027-02-01' });
       const left = (await ending(tx)).find((row) => row.profile_id === login);
       expect(left?.owner).toEqual({ ended_on: '2027-02-01' });
+    });
+  });
+
+  test('what is renewed already is left out, also by one without a last day', async () => {
+    await rolledBack(async (tx) => {
+      const login = await staffUser(tx, { tag: 'hr-renewed', role: 'teacher' });
+      const member = await staff(tx, { login });
+      const mine = async () => (await ending(tx)).find((row) => row.profile_id === login);
+      const kind = await kindOf(tx, 'identity');
+      const first = await contract(tx, { member, from: '2026-01-01', until: SOON });
+      const old = await paper(tx, { member, kind, until: SOON });
+      const waits = await paper(tx, { member, kind, until: LATER, waiting: true });
+      expect((await mine())?.papers.map(({ id }) => id)).toEqual([old]);
+      expect((await mine())?.contracts.map(({ id }) => id)).toEqual([first]);
+      await tx`update public.staff_papers set accepted_at = now() where id = ${waits}`;
+      expect((await mine())?.papers).toEqual([]);
+      await contract(tx, { member, from: '2027-03-11' });
+      expect(await mine()).toBeUndefined();
     });
   });
 

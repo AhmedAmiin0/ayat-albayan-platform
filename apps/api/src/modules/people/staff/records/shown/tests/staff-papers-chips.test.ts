@@ -48,6 +48,16 @@ describe('the state of papers of several people', () => {
     expect(people.facts).toHaveBeenCalledWith({ leader: ID.leader, ids: null }, CLOCK);
   });
 
+  it('says of each in the list whether a paper waits for the office, beside the rest', async () => {
+    const sent = { ...paper(null), accepted_at: null };
+    const people = [facts(ID.member, { papers: [paper(null), sent] }), facts(ID.other)];
+    const stands = await chipsWith(people).chips.ofWorking(null, CLOCK);
+    expect([...stands.values()]).toEqual([
+      { chip: { state: 'complete' }, waits: true },
+      { chip: { state: 'missing', count: 1 }, waits: false },
+    ]);
+  });
+
   it('is told for everybody who has left too: how many papers are past their time', async () => {
     const owner = { is_teacher: false, lives_abroad: null, ended_on: '2025-12-21' };
     const { chips, people } = chipsWith([
@@ -55,7 +65,10 @@ describe('the state of papers of several people', () => {
       facts(ID.other, { owner }),
     ]);
     const states = await chips.ofLeft(ID.leader, CLOCK);
-    expect([...states.values()]).toEqual([{ state: 'past_keep', count: 2 }, { state: 'complete' }]);
+    expect([...states.values()].map(({ chip }) => chip)).toEqual([
+      { state: 'past_keep', count: 2 },
+      { state: 'complete' },
+    ]);
     expect(people.facts).toHaveBeenCalledWith({ leader: ID.leader, ids: null, left: true }, CLOCK);
     expect(await chips.own(ID.member, CLOCK)).toEqual({ state: 'complete' });
   });
