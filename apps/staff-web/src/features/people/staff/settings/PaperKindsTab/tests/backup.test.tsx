@@ -43,6 +43,15 @@ describe('the copy of the papers on Google Drive (hr_papers_backup)', () => {
     ]);
   });
 
+  it('shows the choice while it is being saved, and a second press sends nothing', async () => {
+    mockApi.onWrite(() => new Promise(() => undefined));
+    await openSettings(mockApi, { stored: FILE_ON, tab: 'papers' });
+    fireEvent.click(await screen.findByRole('switch', { name: BACKUP.name }));
+    await waitFor(() => expect(switchOf(BACKUP.name).checked).toBe(true));
+    fireEvent.click(switchOf(BACKUP.name));
+    expect(mockApi.writes()).toHaveLength(1);
+  });
+
   it('a refused save goes back and says so', async () => {
     mockApi.onWrite(() => Promise.reject(new ApiError(500, {})));
     await openSettings(mockApi, { stored: FILE_ON, tab: 'papers' });

@@ -13,7 +13,7 @@ export function useWeekAgenda({ days, today, rows }: WeekAgendaProps) {
     /** One teacher's week needs no name on each day. */
     named: rows.length > 1,
     days: days.map((day) => {
-      const label = `${weekday[String(weekdayOf(day))] ?? ''} ${dayMonthLabel(day)}`;
+      const label = [weekday[String(weekdayOf(day))], dayMonthLabel(day)].join(' ');
       const isToday = day === today;
       return {
         day,

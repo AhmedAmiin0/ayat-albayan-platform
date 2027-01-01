@@ -4,7 +4,10 @@ import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { LESSON_ID, STUDENT_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { RuleProjectionRepo } from '@/modules/teaching/scheduling';
-import { TouchedLessons, TouchedLessonsRepo } from '.';
+import {
+  TouchedLessons,
+  TouchedLessonsRepo,
+} from '@/modules/teaching/lessons/reschedule/stand-in/touched';
 
 const NOW = new Date('2026-10-02T10:00:00Z');
 /** Sunday 4 October 2026, the whole day in Riyadh. */

@@ -88,6 +88,8 @@ describe('another time (docs/83 §5.3)', () => {
     });
     fireEvent.click(other);
     expect(within(sheet()).getByText(new RegExp(ASKED_TIME))).toBeTruthy();
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'back' }));
+    expect(screen.getByRole('button', { name: t.lessons.proposal.pickOther })).toBeTruthy();
   });
 });
 

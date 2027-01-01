@@ -39,6 +39,14 @@ describe('stand-ins while only women teach girls (gender_rule, docs/03 R-OPEN)',
     expect(await offered(wishing('male', 'male'), true)).toEqual([['عمر'], 'عمر']);
   });
 
+  it('a boy’s wish counts in the same leave as a girl whose wish does not', async () => {
+    const girl = { ...wishing('female', 'male'), id: 'of-a-girl' };
+    const boy = { ...wishing('male', 'male'), id: 'of-a-boy' };
+    const world = standInWorld({ teachers: [WOMAN, MAN], onlyWomen: true });
+    const proposed = await world.candidates.propose([girl, boy]);
+    expect([girl, boy].map(({ id }) => proposed.get(id)?.name)).toEqual(['هدى', 'عمر']);
+  });
+
   it('the rule off: the lists are as they were', async () => {
     expect(await offered(wishing('female', null), false)).toEqual([['هدى'], 'هدى']);
     expect(await offered(wishing('female', 'male'), false)).toEqual([[], null]);

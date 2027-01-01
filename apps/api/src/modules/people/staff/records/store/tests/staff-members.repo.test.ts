@@ -63,6 +63,15 @@ describe('StaffMembersRepo', () => {
     expect(await answerOf(new StaffMembersRepo(db).remove(M1))).toEqual([409, 'not_empty']);
   });
 
+  it.each([true, false])('ends the work only over the version that was read: %s', async (data) => {
+    const { db, argsOf } = fakeDb({ 'rpc:staff_end_work': [{ data }] });
+    const end = { id: M1, version: 4, day: '2026-12-31', kind: 'resigned' as const };
+    expect(await new StaffMembersRepo(db).end(end)).toBe(data);
+    expect(argsOf('rpc:staff_end_work', 'rpc')).toEqual([
+      { p_member: M1, p_version: 4, p_day: '2026-12-31', p_kind: 'resigned' },
+    ]);
+  });
+
   it('takes an end back only over the version that was read', async () => {
     const { db, argsOf } = fakeDb({ 'rpc:staff_undo_end': [{ data: true }] });
     expect(await new StaffMembersRepo(db).undoEnd({ id: M1, version: 4 })).toBe(true);

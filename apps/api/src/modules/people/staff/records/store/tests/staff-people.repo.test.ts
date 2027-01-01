@@ -37,6 +37,14 @@ describe('StaffPeopleRepo', () => {
     ]);
   });
 
+  it('starts at the first name when no page came before', async () => {
+    const { db, argsOf } = fakeDb({ 'rpc:staff_page': [{ data: [] }] });
+    await new StaffPeopleRepo(db).page({ ...ASK, after: null }, CLOCK);
+    expect(argsOf('rpc:staff_page', 'rpc')).toMatchObject([
+      { p_after_name: null, p_after_id: null },
+    ]);
+  });
+
   it('reads one person, and nobody as null', async () => {
     const { db, calls } = fakeDb({ staff_people: [{ data: PERSON }, { data: null }] });
     const repo = new StaffPeopleRepo(db);

@@ -22,6 +22,12 @@ describe('PaperKindsRepo', () => {
     ]);
   });
 
+  it('gives the first kind of all the first place', async () => {
+    const { db, argsOf } = fakeDb({ staff_paper_kinds: [{ data: null }, { data: identity }] });
+    await new PaperKindsRepo(db).insert(KIND, ID.admin);
+    expect(argsOf('staff_paper_kinds', 'insert')).toMatchObject([{ position: 1 }]);
+  });
+
   it('answers null for a kind that is not there', async () => {
     const { db } = fakeDb({ staff_paper_kinds: [{ data: null }] });
     expect(await new PaperKindsRepo(db).update(ID.nobody, { active: false })).toBeNull();

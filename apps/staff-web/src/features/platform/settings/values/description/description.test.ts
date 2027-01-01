@@ -81,4 +81,10 @@ describe('canEditDescription', () => {
     expect(canEditDescription(mode, rights(['settings.read']))).toBe(false);
     expect(canEditDescription(mode, rights(['settings.write']))).toBe(true);
   });
+
+  it('the staff rows need settings.write too', () => {
+    const staff = { ...entryOf('teacher_student_chat_mode'), ownedBy: 'hr_settings' as const };
+    expect(canEditDescription(staff, rights(['settings.read']))).toBe(false);
+    expect(canEditDescription(staff, rights(['settings.write']))).toBe(true);
+  });
 });

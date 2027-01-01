@@ -37,6 +37,11 @@ describe('config ownership (decided in code)', () => {
     expect([mayDescribe(editor, 'follow_up_hours'), mayDescribe(rules, 'follow_up_hours')]).toEqual([false, true]);
   });
 
+  it('the staff rows ask for settings.write, as their save does', () => {
+    expect(OWNER_MAY_DESCRIBE.hr_settings(user('sales', ['settings.write']))).toBe(true);
+    expect(OWNER_MAY_DESCRIBE.hr_settings(user('sales', ['settings.read']))).toBe(false);
+  });
+
   it('nobody describes the rule for girls: its row says who changed the rule', () => {
     expect(mayDescribe(user('admin', ['settings.write']), 'gender_rule')).toBe(false);
   });
