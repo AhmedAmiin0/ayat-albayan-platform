@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EventListeners } from '@/common/infra/domain-events';
 import { ar } from '@/common/infra/i18n/server-text';
 import type { WorkQueue } from '@/common/jobs/work';
-import { aGivenUpItem } from '@/common/jobs/work/testing/work-item.builder';
+import { aGivenUpItem } from '@/common/jobs/work/testing/item';
 import type { PushService } from '@/common/push/push.service';
 import { PaperBellListener } from '@/modules/reporting/report-pdf/paper/paper-bell.listener';
 import type { ReportPaperRepo } from '@/modules/reporting/report-pdf/paper/report-paper.repo';

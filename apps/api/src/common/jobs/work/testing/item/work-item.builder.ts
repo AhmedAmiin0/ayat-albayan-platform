@@ -1,6 +1,6 @@
 import type { EventOf } from '@ab/shared';
 import type { WorkItem } from '@/common/jobs/work/work.schemas';
-import { PROBE_KIND } from './probe.work';
+import { PROBE_KIND } from '@/common/jobs/work/testing/probe.work';
 import type { ClaimedBuilder, GivenUpBuilder } from './work-item.builder.types';
 
 const CLAIMED: WorkItem = {

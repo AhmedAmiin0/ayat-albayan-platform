@@ -56,7 +56,9 @@ create index if not exists work_items_ended_idx on public.work_items (ended_at)
   where state <> 'open';
 
 alter table public.work_items enable row level security;
-revoke all on public.work_items from anon, authenticated;
+revoke all on public.work_items from anon, authenticated, service_role;
+-- The API only counts rows itself (WorkRepo.failedSince); every write goes through a function.
+grant select on public.work_items to service_role;
 
 -- Called inside the function that makes the change. A known key adds nothing (null). A new item
 -- closes older ones of its subject that nobody holds, failed ones too. p_options: {due_at}.
@@ -312,6 +314,8 @@ end $$;
 
 -- The reports that wait today.
 select public.ask_missing_report_papers();
+
+notify pgrst, 'reload schema';
 
 -- MANUAL ROLLBACK (only after the code rollback):
 --   drop trigger lesson_reports_ask_paper on public.lesson_reports;

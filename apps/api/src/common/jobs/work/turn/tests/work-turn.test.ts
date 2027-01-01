@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DONE, PROBE_KIND, probeTaker } from '@/common/jobs/work/testing/probe.work';
 import type { ProbeTaker } from '@/common/jobs/work/testing/probe.work.types';
-import { aClaimedItem } from '@/common/jobs/work/testing/work-item.builder';
+import { aClaimedItem } from '@/common/jobs/work/testing/item';
 import { WorkStopped } from '@/common/jobs/work/turn/work-stopped';
 import { runTurn } from '@/common/jobs/work/turn/work-turn';
 
