@@ -1,7 +1,11 @@
 import { createMushafStore, type MushafFilesPort, type MushafSender } from '@ab/client-core/mushaf';
 import { act, screen, waitFor } from '@testing-library/react';
 import { expect } from 'vitest';
-import type { MarksStudent, RoomMushaf, SaveMarks } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
+import type {
+  MarksStudent,
+  RoomMushaf,
+  SaveMarks,
+} from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 import { MushafStage } from '@ab/web-kit/classroom/room/mushaf/stage/MushafStage';
 import { renderWithClient } from '@ab/web-kit/testing/query-render';
 import { fakeFiles, fakeFont } from './mushaf-pages.fixture';
@@ -29,6 +33,7 @@ export function openStage({ me, files = fakeFiles(), onSaveMarks, students = ONE
     mushaf,
     open: true,
     canShare: true,
+    meeting: false,
     onSaveMarks: onSaveMarks ?? null,
     students,
     files,

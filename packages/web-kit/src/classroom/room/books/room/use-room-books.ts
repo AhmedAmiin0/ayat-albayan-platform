@@ -1,4 +1,4 @@
-import { useRoomBook } from '@ab/client-core/books';
+import { useCloseBookWhenOff, useRoomBook } from '@ab/client-core/books';
 import { isLeader } from '@ab/client-core/mushaf';
 import { targetOfRoom } from '@ab/schedule';
 import { BOOK_MAX_MB_CEILING } from '@ab/shared';
@@ -10,7 +10,6 @@ import { webBookUpload } from '@ab/web-kit/classroom/room/books/web-book-upload.
 import { webMushafStorage } from '@ab/web-kit/classroom/room/mushaf/mushaf-storage.web.adapter';
 import { call as apiCall } from '@ab/web-kit/lib/http/api/api';
 import type { BookAccess, BookRoomOptions, RoomBooks, RoomBooksInput } from './room-books.types';
-import { useCloseBookWhenOff } from './use-close-book-when-off';
 
 const isMe = (tile: TileView): boolean => tile.isLocal;
 
@@ -50,8 +49,7 @@ export function useRoomBooks(input: RoomBooksInput): RoomBooks {
   // A leader's book is kept per room in this browser, so a reload keeps its page and rings.
   const saved = { key: input.join.room, storage: input.options.storage ?? webMushafStorage };
   const core = useRoomBook({ identity, role: input.join.role, port, connected, saved });
-  const { enabled, known } = input.options;
-  useCloseBookWhenOff({ store: core.store, showing: core.open, enabled, known });
+  useCloseBookWhenOff(core, input.options);
   return {
     store: core.store,
     open: core.open,

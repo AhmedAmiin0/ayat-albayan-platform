@@ -33,6 +33,7 @@ const mushafInput = (
   join: {
     role: roleOf(session.joined),
     meet: isMeet(session.joined),
+    meeting: session.target.kind === 'meeting',
     key: `${session.target.kind}-${session.target.id}`,
   },
   options: options ?? NO_SHARE,
