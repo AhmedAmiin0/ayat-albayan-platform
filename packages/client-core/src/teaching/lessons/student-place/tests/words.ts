@@ -2,7 +2,7 @@ import type { PlaceWords } from '..';
 
 export const WORDS: PlaceWords = {
   total: { one: '1', two: '2', few: '{n} few', other: '{n} many' },
-  later: 'later',
+  later: ', later',
   packageLeft: 'left {left} of {total}',
   packageShort: 'short {left} of {total}',
   packageNone: 'none',

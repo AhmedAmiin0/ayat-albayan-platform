@@ -1381,7 +1381,7 @@
         "few": "This covers {n} lessons",
         "other": "This covers {n} lessons"
       },
-      "later": "And every lesson the weekly schedule adds later.",
+      "later": ", and every lesson the weekly schedule adds later.",
       "oneOnly": "This lesson has no running weekly schedule, so the choice is for it alone.",
       "money": "How the lessons count",
       "counted": "On the student's own package",

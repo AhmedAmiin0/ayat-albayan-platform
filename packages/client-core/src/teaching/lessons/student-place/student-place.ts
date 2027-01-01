@@ -36,7 +36,7 @@ export function placeLines(words: PlaceWords, choice: PlaceChoice): PlaceLines {
   const { action, place, preview } = choice;
   const isAdding = action === 'add';
   const told = preview.family_told ? words.told : words.notTold;
-  const cover = `${counted(words.total, place.lessons)}. ${words.later}`;
+  const cover = `${counted(words.total, place.lessons)}${words.later}`;
   return {
     cover: place.scope === 'remaining' ? cover : null,
     money: isAdding && place.counted ? moneyLine(words, choice) : null,

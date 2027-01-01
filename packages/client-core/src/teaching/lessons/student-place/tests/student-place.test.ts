@@ -18,7 +18,7 @@ describe('placeLines: what the form says under its choices', () => {
     placeLines(WORDS, { action: 'add', place, preview: seen });
 
   it('names how many lessons the second choice covers, and those to come', () => {
-    expect(add(all).cover).toBe('5 few. later');
+    expect(add(all).cover).toBe('5 few, later');
     expect(add(one).cover).toBeNull();
   });
 
@@ -44,7 +44,7 @@ describe('placeLines: what the form says under its choices', () => {
     expect(add(one).told).toBe('told');
     expect(add(one, preview({ family_told: false })).told).toBe('not told');
     const leave = placeLines(WORDS, { action: 'remove', place: all, preview: preview() });
-    expect(leave).toMatchObject({ money: null, told: 'tell them', cover: '5 few. later' });
+    expect(leave).toMatchObject({ money: null, told: 'tell them', cover: '5 few, later' });
   });
 });
 
