@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { requestOf } from '@/common/jobs/work';
 import { WorkJob } from '@/common/jobs/work/jobs';
-import { TableDelivery } from '@/common/jobs/work/table';
 import { WorkTakers } from '@/common/jobs/work/takers';
+import { type Way, WAYS } from '@/common/jobs/work/testing/ways';
 import { FakeWorkStore } from '@/common/jobs/work/testing/work-store.fake';
 import { WORK_DELIVERY, WORK_KINDS } from '@/common/jobs/work/work.tokens';
 import { reportPaper } from '@/modules/reporting/report-pdf/paper/report-paper.work';
@@ -36,7 +36,7 @@ function slowBrowser() {
   return { newContext: () => Promise.resolve(context), on: vi.fn(), close };
 }
 
-async function app(store: FakeWorkStore) {
+async function app(store: FakeWorkStore, way: Way) {
   const w = newWorld();
   const { taker, publisher } = paperProcess(w);
   const module = await Test.createTestingModule({
@@ -45,7 +45,7 @@ async function app(store: FakeWorkStore) {
       WorkJob,
       { provide: WORK_KINDS, useValue: [reportPaper.kind] },
       WorkTakers,
-      { provide: WORK_DELIVERY, useValue: new TableDelivery({ store }) },
+      { provide: WORK_DELIVERY, useValue: way.make({ store }) },
     ],
   }).compile();
   const nest = module.createNestApplication(new FastifyAdapter(), { logger: false });
@@ -58,21 +58,25 @@ async function app(store: FakeWorkStore) {
   return { w, nest };
 }
 
-beforeEach(() => vi.stubEnv('APP_ROLE', 'all'));
 afterEach(() => vi.unstubAllEnvs());
 
-describe('report.paper: the process is told to stop in the middle of a print', () => {
-  it('the paper in hand is finished, no try is used, and only then the browser goes', async () => {
-    const browser = slowBrowser();
-    launch.mockResolvedValue(browser);
-    const store = new FakeWorkStore(() => Date.now());
-    await store.add([requestOf(reportPaper, PAYLOAD)]);
-    const { w, nest } = await app(store);
-    void nest.get(WorkJob).kick();
-    await vi.waitFor(() => expect(launch).toHaveBeenCalled());
-    await nest.close();
-    expect(store.rows[0]).toMatchObject({ state: 'done', tries: 1, code: null });
-    expect(w.row.status).toBe('ready');
-    expect(browser.close).toHaveBeenCalledTimes(1);
-  });
-});
+describe.each(WAYS)(
+  'report.paper, $name: the process is told to stop in the middle of a print',
+  (way) => {
+    beforeEach(() => vi.stubEnv('APP_ROLE', way.role));
+
+    it('the paper in hand is finished, no try is used, and only then the browser goes', async () => {
+      const browser = slowBrowser();
+      launch.mockResolvedValue(browser);
+      const store = new FakeWorkStore(() => Date.now());
+      await store.add([requestOf(reportPaper, PAYLOAD)]);
+      const { w, nest } = await app(store, way);
+      void nest.get(WorkJob).kick();
+      await vi.waitFor(() => expect(launch).toHaveBeenCalled());
+      await nest.close();
+      expect(store.rows[0]).toMatchObject({ state: 'done', tries: 1, code: null });
+      expect(w.row.status).toBe('ready');
+      expect(browser.close).toHaveBeenCalledTimes(1);
+    });
+  },
+);

@@ -31,6 +31,12 @@ export class FakeTicketStore implements TicketStore {
     };
   }
 
+  /** Adds those that are not there yet, whoever offers them. */
+  put(tickets: readonly Ticket[]): void {
+    const known = new Set(this.tickets.map((t) => t.id));
+    this.tickets.push(...tickets.filter((t) => !known.has(t.id)));
+  }
+
   /** Hands the tickets on, one after the other; those that no lane takes stay. */
   async handOn(): Promise<void> {
     let lane = this.taking();
@@ -49,8 +55,7 @@ export class FakeTicketStore implements TicketStore {
   private offer(tickets: readonly Ticket[], atOnce: number): Promise<void> {
     if (this.silent) return Promise.reject(new Error('store is silent'));
     this.limits.push(atOnce);
-    const known = new Set(this.tickets.map((t) => t.id));
-    this.tickets.push(...tickets.filter((t) => !known.has(t.id)));
+    this.put(tickets);
     return Promise.resolve();
   }
 }
