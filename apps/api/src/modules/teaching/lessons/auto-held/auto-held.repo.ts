@@ -5,6 +5,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { RULE_MARK } from '@/common/db/on-package';
 import { readAll, readChunked, readChunkedAll } from '@/common/db/read-all';
 import { pgError } from '@/common/db/errors';
+import { FAMILY_LESSON_KEYS, FAMILY_LINK_KEY } from '@/common/rules/family-lesson-keys';
 import type { OpenEndedLesson, PackageRow } from './auto-held.plan';
 import type { VisitRow } from './seat';
 
@@ -47,7 +48,7 @@ export class AutoHeldRepo {
     );
   }
 
-  /** Everybody who came into the rooms of these group lessons (heldSeats). */
+  /** Everybody who came into the rooms of these lessons. */
   seatVisits(lessonIds: readonly string[]): Promise<VisitRow[]> {
     return readChunkedAll(lessonIds, (chunk, from, to) =>
       this.db
@@ -68,22 +69,28 @@ export class AutoHeldRepo {
     return new Date(sinceSchema.parse(data));
   }
 
-  /** Lesson id → when its latest family reminder (lesson_reminder*) the platform sent was made. */
-  async reminded(lessonIds: readonly string[]): Promise<Map<string, number>> {
+  /**
+   * Lesson id → when the latest message that told its family about it (FAMILY_LESSON_KEYS) and that
+   * the platform sent was made. A lesson someone came to (`visited`) is never absent by a link.
+   */
+  async reminded(
+    lessonIds: readonly string[],
+    visited: ReadonlySet<string>,
+  ): Promise<Map<string, number>> {
     const rows = await readChunked(lessonIds, (chunk) =>
       this.db
         .from('messages')
-        .select('lesson_id, created_at')
+        .select('lesson_id, created_at, template_key')
         .in('lesson_id', chunk)
         .eq('direction', 'outbound')
         .not('guardian_id', 'is', null)
-        .like('template_key', 'lesson_reminder%')
+        .in('template_key', [...FAMILY_LESSON_KEYS])
         .in('status', [...REMINDER_OUT]),
     );
     const latest = new Map<string, number>();
-    for (const r of rows.filter((x) => x.lesson_id !== null)) {
-      const at = Math.max(latest.get(r.lesson_id ?? '') ?? 0, Date.parse(r.created_at));
-      latest.set(r.lesson_id ?? '', at);
+    for (const { lesson_id: id, created_at, template_key } of rows) {
+      if (id === null || (template_key === FAMILY_LINK_KEY && visited.has(id))) continue;
+      latest.set(id, Math.max(latest.get(id) ?? 0, Date.parse(created_at)));
     }
     return latest;
   }

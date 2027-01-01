@@ -24,3 +24,14 @@ export function heldSeats(
     visits.filter((v) => v.lesson_id === l.id && isOfThisTime(v, l)).flatMap(visitorOf);
   return new Set(seatIdsOf(lessons.filter((l) => tookPlace(cameTo(l)))));
 }
+
+/** The lessons, of any kind, whose room somebody came into. */
+export const visitedLessons = (
+  lessons: readonly RuledLesson[],
+  visits: readonly VisitRow[],
+): ReadonlySet<string> =>
+  new Set(
+    lessons
+      .filter((l) => visits.some((v) => v.lesson_id === l.id && isOfThisTime(v, l)))
+      .map((l) => l.id),
+  );
