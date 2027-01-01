@@ -61,6 +61,15 @@ describe('StorageService routes by the stored path’s marker (docs/45)', () => 
     expect(t.supabase.objects.size).toBe(0);
   });
 
+  it('an upload that may be cut off hands its signal to the store', async () => {
+    const t = setup({ driver: 'minio', minio: MINIO, recordings: false, driveBackup: false });
+    const put = vi.spyOn(t.minio.store, 'put');
+    const { signal } = new AbortController();
+    const file = { bucket: 'reports', path: 's/l.pdf', body: PDF } as const;
+    await t.storage.upload({ ...file, contentType: 'application/pdf', signal });
+    expect(put).toHaveBeenCalledWith(expect.objectContaining({ key: 's/l.pdf', signal }));
+  });
+
   it('an old Supabase file stays readable after the switch; a new one is read from MinIO', async () => {
     const t = setup({ driver: 'supabase', minio: MINIO, recordings: false, driveBackup: false });
     const old = await t.storage.upload({

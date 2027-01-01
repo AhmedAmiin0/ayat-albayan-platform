@@ -26,6 +26,30 @@ export async function mouseSlide(page: Page, words: { from: Locator; to: Locator
   await page.mouse.up();
 }
 
+/** A word clicked, pressed again at once and left with the button held, as many touchpads do. */
+export async function tapThenDrag(
+  page: Page,
+  words: { from: Locator; to: Locator },
+): Promise<void> {
+  const [from, to] = [await middleOf(words.from), await middleOf(words.to)];
+  await page.mouse.move(from.x, from.y);
+  // Sent together: a wait for the click's own work could outlast the time a touchpad takes.
+  await Promise.all([page.mouse.down(), page.mouse.up(), page.mouse.down()]);
+  await page.mouse.move(to.x, to.y, { steps: STEPS });
+  await page.mouse.up();
+}
+
+const PULL_PX = 140;
+
+/** A word pressed by mistake, and the mouse pulled straight down off it. */
+export async function pullDown(page: Page, word: Locator): Promise<void> {
+  const from = await middleOf(word);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x, from.y + PULL_PX, { steps: STEPS });
+  await page.mouse.up();
+}
+
 /** One finger from a spot to another (CDP touch events, so the browser's own scrolling applies). */
 async function fingerAcross(page: Page, { from, to }: { from: Spot; to: Spot }): Promise<void> {
   const cdp = await page.context().newCDPSession(page);

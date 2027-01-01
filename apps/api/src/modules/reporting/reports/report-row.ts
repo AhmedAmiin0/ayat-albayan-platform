@@ -56,7 +56,7 @@ export type ReportRow = {
 
 /** The lesson a report belongs to: identity for the form (R-REP-01) and the outcome for a submit. */
 export const REPORT_LESSON_SELECT =
-  'id, teacher_id, starts_at, ends_at, status, meeting_link, teacher:teachers(id, display_name_ar, display_name_en, tz), lesson_students(student_id, attendance, chargeable, student:students(id, code, name, tz, program))' as const;
+  'id, teacher_id, starts_at, ends_at, status, meeting_link, rule:schedule_rules!lessons_rule_id_fkey(counted_on, series_id), teacher:teachers(id, display_name_ar, display_name_en, tz), lesson_students(student_id, attendance, chargeable, student:students(id, code, name, tz, program))' as const;
 
 export type ReportLessonStudent = {
   student_id: string;
@@ -73,6 +73,8 @@ export type ReportLessonRow = {
   ends_at: string;
   status: LessonStatus;
   meeting_link: string | null;
+  /** What the lesson counts on (countsOnPackage), and its group course; optional in test fakes. */
+  rule?: { counted_on: string; series_id: string | null } | null;
   teacher: {
     id: string;
     display_name_ar: string;

@@ -5,7 +5,7 @@ import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teachin
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (74 keys). */
+/** The editable values-page groups, in list order (76 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   attend: ATTEND_KEYS,
@@ -14,6 +14,7 @@ export const VALUE_GROUPS = {
   // The room's sharing switches: a view of their own keeps each group to eight rows.
   room_tools: ['classroom_mushaf_enabled', 'classroom_books_enabled', 'classroom_video_enabled',
     'classroom_phone_board_enabled'],
+  classroom_server: ['classroom_server', 'classroom_cloud_hours'],
   reports: ['report_teacher_edit_minutes', 'report_teacher_edit_hours', 'report_form_v2', 'short_link_base',
     'short_link_default_days', 'short_link_purge_days', 'short_link_extra_hosts'],
   accounts: [
@@ -84,6 +85,7 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   lesson_attend_ring_enabled: 'plain',
   lesson_call_enabled: 'plain',
   meeting_link_auto: 'plain',
+  classroom_server: 'plain',
   classroom_mushaf_enabled: 'plain',
   classroom_books_enabled: 'plain',
   classroom_video_enabled: 'plain',

@@ -47,6 +47,8 @@ export interface RoomMushaf {
   open: boolean;
   /** A leader, the switch on, our own classroom (not a Meet lesson). */
   canShare: boolean;
+  /** An internal meeting: its texts name no lesson, teacher, student or report (docs/82). */
+  meeting: boolean;
   onSaveMarks: SaveMarks | null;
   students: readonly MarksStudent[];
   files: MushafFilesPort;

@@ -46,6 +46,13 @@ describe('portal lessons mapper', () => {
     expect(externalLink(lessonRow({ meeting_link: null }), null)).toBeNull();
   });
 
+  it('a child alone in a group course goes to the room of the group, never to its own link', () => {
+    const alone = lessonRow({ rule: { counted_on: 'seat' } });
+    expect(externalLink(alone, 'https://own.example.org')).toBe('https://meet.example.org/abc');
+    const own = lessonRow({ rule: { counted_on: 'package' } });
+    expect(externalLink(own, 'https://own.example.org')).toBe('https://own.example.org');
+  });
+
   it('whitelists the row: the URL only inside the window, a cancelled lesson has no way in', () => {
     const open = toPortalLesson(lessonRow(), ctx('2026-10-27T16:05:00.000Z'));
     expect(Object.keys(open).sort()).toEqual(['ends_at', 'id', 'meeting_url', 'starts_at', 'status', 'teacher', 'way_in', 'window']);

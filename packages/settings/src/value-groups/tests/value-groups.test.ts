@@ -5,8 +5,8 @@ import { EDITABLE_VALUE_KEYS, isEditableValueKey, OWNED_VALUE_GROUPS, VALUE_CONF
 describe('«القيم» groups', () => {
   const owned: readonly string[] = Object.values(OWNED_VALUE_GROUPS).flat();
 
-  it('place every settings key exactly once, editable or owned (75 + 27 = 102)', () => {
-    expect(EDITABLE_VALUE_KEYS).toHaveLength(75);
+  it('place every settings key exactly once, editable or owned (77 + 27 = 104)', () => {
+    expect(EDITABLE_VALUE_KEYS).toHaveLength(77);
     expect(owned).toHaveLength(27);
     expect([...EDITABLE_VALUE_KEYS, ...owned].sort()).toEqual([...SETTING_KEYS].sort());
   });

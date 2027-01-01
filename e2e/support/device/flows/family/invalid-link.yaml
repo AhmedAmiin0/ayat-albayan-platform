@@ -1,0 +1,11 @@
+# A link whose token is wrong: the invalid link screen, and its way home.
+appId: com.ayatalbayan.family
+---
+- extendedWaitUntil:
+    visible: 'تعذّر فتح هذا الرابط في التطبيق'
+    timeout: 60000
+- takeScreenshot: link-wrong-token
+- tapOn: 'العودة إلى الرئيسية'
+- extendedWaitUntil:
+    visible: 'الرئيسية'
+    timeout: 30000

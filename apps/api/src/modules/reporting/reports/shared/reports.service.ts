@@ -6,6 +6,7 @@ import {
   type ReportFormResponse,
   type ReportView,
 } from '@ab/shared';
+import { countsOnPackage } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { conflict, notFound } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
@@ -49,12 +50,14 @@ export class ReportsService {
     await this.queries.ensureDrafts(lesson, { actorId: callerActor(user), formVersion });
     await this.queries.alignUntouched(lesson.id, formVersion);
     const ids = lesson.lesson_students.map((s) => s.student_id);
+    // The teacher of a group course sees nothing of a child's private package or recitation.
+    const own = countsOnPackage(lesson.rule) ? ids : [];
     const [reports, numbers, packages] = await Promise.all([
       this.queries.byLesson(lesson.id),
       this.lessons.lessonNumbers(lesson, ids),
-      this.lessons.packages(ids),
+      this.lessons.packages(own),
     ]);
-    const v2 = reports.filter((r) => r.form_version === 2);
+    const v2 = reports.filter((r) => r.form_version === 2 && own.includes(r.student_id));
     const memory =
       v2.length === 0
         ? new Map()

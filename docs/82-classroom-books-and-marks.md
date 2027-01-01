@@ -13,6 +13,7 @@ schemas, i18n): keep the edits there small.
    library's books that are switched on, and their own PDFs. Everybody in the meeting follows the page.
 2. One button beside «الكتب» hides what is on the stage for everybody, and shows it again on the same page.
 3. On the web a finger or mouse slid across the words marks each word it crosses. A tap works as today.
+   Only words somebody meant are marked: a press marks nothing by moving until it goes sideways.
 
 Unchanged: Google Meet lessons have no books. A guardian's login in a lesson only watches. Students on
 the mushaf point and shade, when the teacher allows it, and never place a mistake. Nothing marked in a
@@ -60,7 +61,9 @@ body, as for a lesson.
 kits, and the route set comes from a table by kind. Query keys hold no token. An upload refreshes both
 lists. A guest, a guardian and an invited family see no books button.
 
-**Uploads in the sheet.** An admin's PDF without a teacher record becomes a library book (docs/81 §7). The
+**Uploads in the sheet.** An admin's PDF without a teacher record becomes a library book (docs/81 §7). That
+asks for `books.manage`, which a custom admin role may leave out: then `can_upload` is false from the start
+and there is no `own_pending`. The
 meeting's list says so (`uploads_to_library`), and the sheet says that teachers see it after it is given
 to them in the library. In `own_pending` the list then names the library uploads this admin added that are
 being prepared or failed lately, within the limits of a teacher's own; never another person's, and never a
@@ -72,6 +75,15 @@ list does not name a library file, so there the line after the upload stays. The
 **A lesson of another teacher.** Its list is refused to an admin (`not_lesson_teacher`). The sheet then says
 in one plain line that the teacher of the lesson opens its books, with no retry, and the refusal is not
 asked for again in that room. The Quran and the stop button stay. Any other failure keeps its line and its retry.
+
+**Words in a meeting.** Nothing there is a lesson and no mark reaches a report, so the shared mushaf and a
+shared book name no lesson, teacher, student or report in a meeting: «الحاضرون», «الضيوف», «المضيف/ة» and «علامات
+هذا الاجتماع» (`mushaf.meeting`, `bookRoom.*Meeting`). Lessons keep their words.
+
+**The switch turned off.** When `classroom_books_enabled` goes off while a book is on the stage, each leader's
+client, web and phone, closes it for everyone once it has read the new value and is connected. The rule is
+one hook in `client-core` (`useCloseBookWhenOff`). A phone keeps its settings for a day, so there only an
+answer of the last five minutes counts.
 
 ## 4. One button to show and hide
 
@@ -127,9 +139,10 @@ round buttons stay (docs/35 §3).
 - Typed books: skip a word that already carries that whole-word kind, because marking again adds a second
   one. Letter marking ignores a slide. A slide with the note tool opens the note for the last word only.
 - PDF pages have no words. The highlighter already slides there; nothing changes.
-- **An allowed student.** Mushaf: point and shade only. Typed book: a slide marks nothing until the student
-  has picked a tool, and the eraser does not slide for a student, so one gesture cannot clear the
-  teacher's marks.
+- **An allowed student.** Mushaf: point and shade only. Typed book: a tap and a slide mark nothing until the
+  student has picked a tool, on the web and the phone; the panel then shows none as chosen and its hint
+  says to pick one. The eraser does not slide for a student, so one gesture cannot clear the teacher's
+  marks. A leader's tool left from a PDF page shows, and works, as the mistake.
 - One shared pointer hook on the page wrapper finds the word under the pointer
   (`elementFromPoint(…).closest(…)`). Primary pointer and primary button only. A slide starts when a
   second word is reached: then the first word is set too, and the click that follows is swallowed. A touch
@@ -140,8 +153,15 @@ round buttons stay (docs/35 §3).
   until it is about 10 px from where it went down, and mostly sideways: then the words on the way there
   are set too, the first one included, and the slide may go on in any direction. A finger that first goes
   mostly up or down marks nothing until it is lifted. A second finger ends the press, wherever it lands,
-  so a pinch marks nothing more. A stylus scrolls the page as a finger does, so it waits in the same
-  way. Only a mouse does not wait.
+  so a pinch marks nothing more. A stylus and a mouse wait in the same way: a mouse pulled up or down
+  off a wrong word marks nothing.
+- A press that leaves the page before it slides is over, also when it comes back with the button still
+  held, and the next press anywhere ends the one before it.
+- A mouse press within 500 ms after a tap (any press that did not slide) was let go, at most about 10 px
+  from there, starts no slide. Many
+  touchpads hold the mouse button by themselves for a finger put down right after a tap. A press after a
+  real slide may go on from its last word, and a press at another place slides at once. The browser's own
+  click stays, so a double tap on one word does what two taps do.
 - While the page is zoomed in by a pinch, a finger or a stylus moves the page and marks nothing by moving,
   and taps and a mouse's slide still mark. A slide under way when the zoom changes ends.
 - Words stay buttons, so keyboard and screen reader use does not change.
@@ -162,6 +182,14 @@ round buttons stay (docs/35 §3).
   It needs a real iPhone to decide.
 - A teacher's phone that rejoins forgets its open book. That is its own fix.
 - A teacher's own PDF in a meeting somebody else created.
+- Two leaders who reconnect at the same moment: each may take the other's page as it was, so a mark made
+  meanwhile can be lost, and one that was erased can come back.
+- The books switch turned off while the only leader left is on a phone app that is not updated: nobody closes
+  the book, and it stays on the stage until an updated leader joins or that leader rejoins alone.
+- A leader's client reads the settings again when its room or app is opened, comes back to the front or gets
+  its connection back, not by itself in between. Until then a switch turned off closes nothing, and one turned
+  on again still counts as off there, so that client closes a book which another leader opens (on a phone for
+  five minutes at most).
 
 ## 8. Behaviour and its test
 
@@ -180,14 +208,22 @@ Every line starts as a failing test.
   sync that says «no book» keeps it; two leaders do not disturb each other's marks.
 - Nothing sent contains `last`; a saved value from before it still parses with marks and notes kept.
 - Pens: each tool on a slide, a word crossed twice, a word already marked, a typed word already marked, the
-  student's limits, tap unchanged.
+  student's limits, a student's tap with no tool, a leader's tap unchanged.
 - Pointer hook: slide, tap, one-word slide, second finger, right button, cancelled slide, page turned in
   the middle, a viewer who may not mark.
+- Only meant words, on the hook and through both pages, with a marking tool and the eraser: a mouse press
+  up to 500 ms after a tap at the same place marks nothing, later or at another place it slides, after a
+  slide it goes on; a mouse pulled straight down marks nothing; a press let go beside the page is forgotten.
 - Live rooms (`classroom-live.yml`): `classroom-live.meeting-book.spec.ts`, where a leader opens a book in a
   meeting, a guest sees page 1 then page 2, the button hides it and shows page 2 again; and
   `classroom-live.slide.spec.ts`, where a teacher slides over a line and the other side sees each word
-  marked, then a tap still works. Add both to `e2e/areas.json`, and the books and mushaf paths that can
+  marked, then a tap still works; and a real mouse pulled down, or pressed again right after a tap, marks
+  nothing more. Add both to `e2e/areas.json`, and the books and mushaf paths that can
   break them to the workflow's triggers.
+- The switch turned off: a teacher and an admin close the book on both kits, once; nobody else, and not while
+  the switch is unread, old or the room is reconnecting.
+- A meeting's mushaf, for each role on both kits: no lesson, teacher, student or report; a lesson keeps its words.
+- An admin whose role leaves out `books.manage`: no upload offered and no library row.
 - Camera blocked for good: the reason and the settings button show; allowed later: the camera opens only after
   the person asks. The preview line only where docs/35 §3 lets it show.
 - Screens in Arabic and English, light and dark, 360 and 390 wide.

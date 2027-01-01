@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError, raisedAs, rows, type PgErrorMap } from '@/common/db/errors';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { rpcOutSchema, type PauseRow, type RpcOut } from './course-pause.mapper';
 
@@ -75,11 +76,10 @@ export class CoursePauseRepo {
     return data.map((r) => r.id);
   }
 
-  /** The student's open lessons in the window (course_pause_window takes them), earliest first. */
+  /** The student's open private lessons that course_pause_window takes, earliest first. */
   async previewStarts(w: PreviewWindow): Promise<string[]> {
-    let q = this.db
-      .from('lesson_students')
-      .select('lesson:lessons!inner(starts_at)')
+    const select = `lesson:lessons!inner(starts_at, ${PACKAGE_RULE})` as const;
+    let q = onPackage(this.db.from('lesson_students').select(select), 'lesson')
       .eq('student_id', w.studentId)
       .in('lesson.status', ['scheduled', 'confirmed'])
       .gt('lesson.starts_at', w.start.toISOString());

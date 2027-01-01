@@ -1,4 +1,5 @@
 export {
+  CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   CLASSROOM_WEB_ORIGIN,
   type ClassroomConfig,

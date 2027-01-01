@@ -69,6 +69,46 @@ One worker at a time runs the background jobs, held by a **worker lease** in the
 - **Rollback:** to code with the label, its `roll.sh` hands over the same way; to code from before the lease, `rollback.sh` builds it, stops every worker, then runs its `roll.sh`, so a worker without the lease never runs beside one that holds it.
 - **Left open:** a run in flight when the lease is lost (a stalled database) can finish beside the next holder's first pass; the row claims and dedup keys stay the wall there. During the overlap the name `ayat-worker` answers from both containers, so a kick may land on the waiting one and wait for the holder's poll.
 
+### Heavy work (`work_items`)
+
+Work that is slow, or comes in masses, is a row in `work_items` first (migration `20261229000900_work_items.sql`; RLS on, no policy, functions for the service role only), written in the same commit as the change that needs it. So a stopped or killed process loses nothing. Code: `apps/api/src/common/jobs/work/`. Today one kind uses it: `report.paper`, the PDF of a lesson report.
+
+- **A turn:** `claim_work` hands an item to one process and counts the try; the hold lasts the kind's limit (`report.paper`: 2 minutes, plus 10 s). `finish_work` ends the turn and counts only with the token of that hold, so a process that comes back late changes nothing. A hold that ended (a killed process) is free again and the next one starts over.
+- **Tries:** `report.paper` gets three tries, 5 to 15 s and 30 to 90 s apart; then the item is `failed`, the report shows that it failed, and the admins get a bell that names the student and the lesson's day and opens their report history, where the PDF is asked for again; a retry that fails rings again (`paper-bell.listener.ts`). From the sixth report failed within a day on, a shared bell, once an hour at most, says that the cause is a general one («Many failed at once» below); a retry that fails then rings no bell of its own. Any other kind rings one bell a day. Tries count only in a row: an item that waits for its own time (a report still inside the teacher's edit window) starts the count again.
+- **Refused** (the notification rules cannot be read, so it is unknown whether the family is told): no try is used and the lane rests, 30 s at first, then longer, up to 5 min. After 50 refusals (about four hours with one report waiting), or after a day with at least ten of them, the item ends as `failed` like above. The day starts at the first refusal, so a day without a worker ends nothing by itself.
+- **Stop for a deploy:** the paper in hand gets 16 s to end; what does not end goes back without a try used, and the next worker prints it.
+- **At once:** a lane (`paper`: 1) keeps its limit over all processes, for the count is taken in the database.
+- **Upkeep** (`work-upkeep`, every 10 min): removes items a week after they ended (failed ones after 90 days), ends those nobody could take within 14 days, asks again for reports that wait without an item, and lets its own heartbeat go stale (the bell of a stopped job) when an item is still open half an hour after it could first run: nobody takes it, or it is refused each time. The bell comes about an hour after the item could first run, once a day (UTC) at most; a restart of the worker starts the last half hour again. Rows of a kind that no longer exists ring too, and naming it in `WORK_OFF` ends that. One bell speaks for all: while one kind is stuck, a second one rings none of its own, but the worker's log names every one of them at each pass.
+- **In a restored copy** only a kind that reaches nobody by itself goes on (`reaches: 'inside'` in its `x.work.ts`, and named in `sending-off.sql` and `sending-check.sql`). Open items of every other kind end as `stopped` with the code `restored`.
+
+| Variable | Unset | Meaning |
+|---|---|---|
+| `WORK_DELIVERY` | `table` | what hands the rows to their takers; `table` = the worker reads the table every 5 s and at once after a «run now» |
+| `WORK_OFF` | nothing is off | kinds nobody takes, comma-separated. `report.paper` = the **way back**: the timer from before prints the reports: it reads `lesson_reports.pdf_status`, as it always did. A name that is no kind of this release is logged as a warning |
+
+**Way back without a release:** put `WORK_OFF=report.paper` into the server's `.env`, then run the deploy workflow with `env_only`. Reports that wait are printed by the old timer; one that it fails rings no bell while the line is there, as in the time before `work_items`. Their items stay and end as `too_late` after 14 days without a bell. Taking the line out again (and another `env_only`) hands the work back; a report that was printed meanwhile is not printed again, and one that failed meanwhile rings its bell then, without a new try.
+
+**Many failed at once** (no browser in the image, file storage away): repair the cause first, then ask for all of them again in one go. Each gets a new item by itself, and a family that already had the message gets no second one. Name the time with its zone; an earlier one does no harm:
+
+```sql
+update public.lesson_reports set pdf_status = 'pending', pdf_error = null
+ where status = 'submitted' and pdf_status = 'failed' and updated_at >= '2026-12-25 00:00+03';
+```
+
+Look again, with the same time, until nothing is left (one report at a time, some seconds each; one inside its teacher's edit window waits for that first):
+
+```sql
+select pdf_status, count(*) from public.lesson_reports
+ where status = 'submitted' and pdf_status in ('pending', 'rendering', 'failed')
+   and updated_at >= '2026-12-25 00:00+03' group by 1;
+```
+
+`failed` that comes back means that the repair did not hold.
+
+**A restored copy:** the reports without a PDF in it get `lesson_reports.paper_quiet` (docs/backups.md, step 8): nobody is told, whoever prints it and however often. The ones that waited get their PDF by themselves; one that had failed, or never had one asked for, gets it only when a person asks («Regenerate PDF»), and quietly too.
+
+**Look** (SQL editor, reads only): `select * from work_health();` gives per kind what waits, what is in hand, what failed, and since when the oldest one waits.
+
 ### Shared cache (Redis, inert until `REDIS_URL`)
 
 Owner 2026-10-27: «Add redis for server caching». Code in `apps/api/src/common/cache/` (`SharedCache`, a `CacheStore` with a Redis and an in-memory implementation). **`REDIS_URL` unset = the in-memory store: every cache stays per process, exactly as before.** Set (`redis://ayat-redis:6379` on the compose network, bootstrap env only, never in the database), every API copy and the worker share:
@@ -208,11 +248,11 @@ Teachers 24/7 (owner 2026-10-12): migration 320 seeds `settings.teachers_always_
 
 ## Report PDFs (Chromium in the API image)
 
-Lesson report PDFs (R-REP-03) are rendered by the job runner (`ayat-worker` on staging, never an API copy) by `playwright-core` (pinned to `1.63.0`, browser build chromium-1243, the same one the e2e suite installs). `chromium.launch()` takes no executable path: playwright-core finds the browser through `PLAYWRIGHT_BROWSERS_PATH`.
+Lesson report PDFs (R-REP-03) are work items of the kind `report.paper` («Heavy work» above), rendered by the job runner (`ayat-worker` on staging, never an API copy) by `playwright-core` (pinned to `1.63.0`, browser build chromium-1243, the same one the e2e suite installs). `chromium.launch()` takes no executable path: playwright-core finds the browser through `PLAYWRIGHT_BROWSERS_PATH`.
 
 - **API image** (`apps/api/Dockerfile`): the runtime stage sets `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright` and runs `playwright-core/cli.js install --with-deps --only-shell chromium` (headless shell + system libraries), plus `fonts-hosny-amiri` as a fallback font and `fonts-noto-color-emoji` for the country flag on the price list PDF. The PDF embeds its own Amiri and IBM Plex Sans Arabic, so the container needs no other text fonts.
 - **e2e (CI runner)**: leave `PLAYWRIGHT_BROWSERS_PATH` unset; playwright-core uses the default cache (`~/.cache/ms-playwright` on the Linux runner), filled by ci.yml's «Install the browser (only on a cache miss)» step (`pnpm --filter e2e exec playwright install chromium`). Never on the owner's PC.
-- **Bumping playwright-core**: bump `apps/api` and `e2e` together, rebuild the image. A browser mismatch shows as `pdf_status = 'failed'` with "Executable doesn't exist" in `lesson_reports.pdf_error`; the admin retry (R12) re-queues it once fixed.
+- **Bumping playwright-core**: bump `apps/api` and `e2e` together, rebuild the image. A browser mismatch shows as `pdf_status = 'failed'` with only the code `threw` in `lesson_reports.pdf_error`; the reason ("Executable doesn't exist") stands in the log of `ayat-worker`, on the line `report.paper item … try …`. The admin retry (R12) re-queues it once fixed.
 - The logo is read at runtime from `packages/catalog/brand/mark.png`, so the image keeps the whole repo (`COPY . .`); don't move that file without updating `report-pdf/pdf-assets.ts`.
 
 ## Stripe payment links — with FEATURE_STRIPE test or live (docs/30)
@@ -424,8 +464,8 @@ Owner request 2026-10-12: «try not to use .env and make most of the config in t
 
 | Kind | Keys | Stored in |
 |---|---|---|
-| Plain | `WA_PROVIDER`, `WA_API_BASE`, `WA_API_VERSION`, `WA_PHONE_NUMBER_ID`, `WA_WABA_ID`, `WA_APP_ID`, `WA_CHAT_PHONE_NUMBER_ID`, `WA_CHAT_WABA_ID`, `WA_CHAT_APP_ID`, `WA_CHAT_PROVIDER`, `KAPSO_API_BASE`, `KAPSO_API_VERSION`, `WA_ALLOWED_RECIPIENTS`, `WA_TEMPLATE_SYNC`, `LIVEKIT_URL`, `EXPO_API_BASE`, `WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_SUBJECT`, `FX_API_URL`, `GOOGLE_CLIENT_ID`, `STRIPE_ENABLED`, `STRIPE_MAX_DISCOUNT_PCT` (the last two listed only with `FEATURE_STRIPE` test or live) | `public.integration_config` (admins read through RLS, only the API writes) |
-| Secret | `WA_ACCESS_TOKEN`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `WA_CHAT_ACCESS_TOKEN`, `WA_CHAT_APP_SECRET`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `EXPO_ACCESS_TOKEN`, `WEB_PUSH_VAPID_PRIVATE_KEY`, `KAPSO_API_KEY`, `KAPSO_WEBHOOK_SECRET`, `GOOGLE_CLIENT_SECRET`, `WACRM_API_KEY`, `WACRM_WEBHOOK_SECRET`, `CALLS_TURN_SECRET`, `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET` (a key of the server's `FEATURE_STRIPE` mode only) | Supabase **Vault**, name `integration:<KEY>`, through service-role-only functions (`integration_secret_set` / `_clear` / `integration_secrets_read` / `integration_secrets_status`). Write-only in the app: never returned, logged or audited (audit rows hold key names only). The allow-list is `integration_secret_key_ok`, last re-created by migration `20261101000997`; a new secret key needs a new migration (docs/25 §5) |
+| Plain | `WA_PROVIDER`, `WA_API_BASE`, `WA_API_VERSION`, `WA_PHONE_NUMBER_ID`, `WA_WABA_ID`, `WA_APP_ID`, `WA_CHAT_PHONE_NUMBER_ID`, `WA_CHAT_WABA_ID`, `WA_CHAT_APP_ID`, `WA_CHAT_PROVIDER`, `KAPSO_API_BASE`, `KAPSO_API_VERSION`, `WA_ALLOWED_RECIPIENTS`, `WA_TEMPLATE_SYNC`, `LIVEKIT_URL`, `LIVEKIT_CLOUD_URL`, `EXPO_API_BASE`, `WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_SUBJECT`, `FX_API_URL`, `GOOGLE_CLIENT_ID`, `STRIPE_ENABLED`, `STRIPE_MAX_DISCOUNT_PCT` (the last two listed only with `FEATURE_STRIPE` test or live) | `public.integration_config` (admins read through RLS, only the API writes) |
+| Secret | `WA_ACCESS_TOKEN`, `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `WA_CHAT_ACCESS_TOKEN`, `WA_CHAT_APP_SECRET`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_CLOUD_API_KEY`, `LIVEKIT_CLOUD_API_SECRET`, `EXPO_ACCESS_TOKEN`, `WEB_PUSH_VAPID_PRIVATE_KEY`, `KAPSO_API_KEY`, `KAPSO_WEBHOOK_SECRET`, `GOOGLE_CLIENT_SECRET`, `WACRM_API_KEY`, `WACRM_WEBHOOK_SECRET`, `CALLS_TURN_SECRET`, `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET` (a key of the server's `FEATURE_STRIPE` mode only) | Supabase **Vault**, name `integration:<KEY>`, through service-role-only functions (`integration_secret_set` / `_clear` / `integration_secrets_read` / `integration_secrets_status`). Write-only in the app: never returned, logged or audited (audit rows hold key names only). The allow-list is `integration_secret_key_ok`, last re-created by migration `20261229000700`; a new secret key needs a new migration (docs/25 §5) |
 | Stays in env | `PORT`, `WEB_ORIGIN`, `SUPABASE_URL`, `SUPABASE_JWT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_ROWS_URL`, `AUTH_ISSUERS`, `WORKER_KICK_SECRET`, `GOOGLE_STATE_SECRET`, `SETTINGS_CACHE_MS`, `INTEGRATION_REFRESH_MS`, `REDIS_URL`, `MESSAGE_SENDER_POLL_MS`, `AUTH_PASSWORD_MIN_LENGTH`, `FEEDBACK_TOKEN_SECRET`, `LOGIN_CODE_PEPPER`, `RECORDING_S3_*`, `GOOGLE_API_BASE`, `GOOGLE_REDIRECT_URI`, `GOOGLE_SYNC_POLL_MS`, `INTEGRATION_CONFIG_FROM_DB` (sending itself is only `settings.messaging_enabled`; `MESSAGING_ENABLED` was removed, 2026-10-22) | `.env` |
 
 **How the API applies it.** At boot (before any job or the template boot sync, never blocking: a failed read logs a warning and keeps env only), every refresh period (minimum 1 s: `INTEGRATION_REFRESH_MS` when set, otherwise `SETTINGS_CACHE_MS` but at least 60 s (2026-10-27: fewer round trips; 0 stays 0 for e2e); `apps/api/src/common/configuration/integrations/integration-refresh.ts`) and right after an admin save, the API reads the database values, checks each one against the env schema (a bad one is dropped with one warning naming the key, never the value) and lays them over `process.env`. Every reader takes the config per call, so a change applies without a restart. `INTEGRATION_CONFIG_FROM_DB=false` makes the API ignore the database (env only; the unit tests use it).
@@ -442,6 +482,20 @@ docker compose exec ayat-worker node dist/scripts/config-import-env.js --overwri
 It copies the **current non-empty** env values of the keys above into the table / Vault with the service role and prints only `KEY: imported` or `KEY: skipped (…)`, never a value. A value the env schema would refuse is skipped. After the import, check «التكاملات» (each field says «من الإعدادات» / «من الخادم»), then the moved keys may be removed from `.env` at your pace.
 
 **The GitHub env merge is now a fallback only.** `deploy-staging` still merges the WhatsApp / LiveKit / Expo / FX values from the GitHub environment `develop` into the server `.env`, but a value saved in «التكاملات» wins over it, so a deploy can no longer silently restore a token over the admin's choice (the risk in «Meta test credentials on staging» (a) is gone for any key kept in the database). To switch staging to Meta test credentials, save them in «التكاملات» (with `WA_TEMPLATE_SYNC=false` and `WA_ALLOWED_RECIPIENTS` saved first, same order as (b)). No workflow can switch sending on: it is a database setting only.
+
+## Before and after a fill
+
+A step that fills or moves settings on the live server must change nothing a family or a teacher reads. `keep` shows whether it did: it records a check sum of every setting, message template (with its approval, also per number), notification rule, translation, saved reply, price list, role, WhatsApp number and Meta app setting, of the day each saved secret was last written, and of what `GET /settings/public` answers, and later names what differs. It prints names only (`changed settings/academy_timezone/value`), never a value, and it only reads.
+
+```bash
+# On the VPS, in /opt/ayat-albayan-staging, before the step and again after it:
+(umask 077; docker compose exec -T ayat-api-a node dist/scripts/keep.js record > keep-before.json)
+docker compose exec -T ayat-api-a node dist/scripts/keep.js compare < keep-before.json
+```
+
+`compare` ends with 0 and `same: <n> checked` when nothing differs, with 1 and one line for each `changed`, `gone` or `new` name, and with 2 when it could not tell. Rows the step adds on purpose show as `new`. The API keeps settings for a short while, so wait a minute after the step. The record stands on the server's disk, not in the container, so it lives through a deploy; a version of `keep` that watches something else refuses it («record again»), so record and compare on the same image where you can. Delete it afterwards, and never send it anywhere: a check sum of a short value can be guessed. Rows of people, lessons and money are not in it: they change by themselves all day.
+
+Some lines may not be the step's doing: a template's or its number's `status` can be Meta's decision, a `saved_replies` line can be a member of staff who edited a reply, and `…secret…/updated_at` also changes when the same secret is saved again. Not watched at all: the server's `.env`.
 
 ## GitHub Actions
 

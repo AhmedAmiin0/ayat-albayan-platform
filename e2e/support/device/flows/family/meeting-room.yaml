@@ -1,0 +1,17 @@
+# A tapped meeting invitation: its preview or its room, never the invalid link screen, then inside.
+appId: com.ayatalbayan.family
+---
+- extendedWaitUntil:
+    visible: 'انضم الآن|غادر|تعذّر فتح هذا الرابط في التطبيق'
+    timeout: 60000
+- takeScreenshot: ${SHOT}-opened
+- assertNotVisible: 'تعذّر فتح هذا الرابط في التطبيق'
+- assertVisible: 'اجتماع داخلي'
+- tapOn:
+    text: 'انضم الآن'
+    optional: true
+- extendedWaitUntil:
+    visible: 'غادر'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${SHOT}-room

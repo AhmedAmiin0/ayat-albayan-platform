@@ -9,6 +9,7 @@ import {
   GivenUpAlerts,
   GivenUpJob,
   GivenUpRepo,
+  GivenUpWorkListener,
   JobsStatusController,
   JobWatchJob,
   StaleAlerts,
@@ -22,8 +23,8 @@ import { ReadyController } from './ready.controller';
 /**
  * /health (liveness, the load balancer's), /ready (readiness: deploy gate, uptime monitor) and the
  * background jobs' heartbeats: GET /admin/jobs and the bell alerts for a stale job and for given-up
- * events. AppLinksModule rides along: app.module is at its line cap and both are public probes read
- * by outside services.
+ * events and work. AppLinksModule rides along: app.module is at its line cap and both are public
+ * probes read by outside services.
  */
 @Module({
   imports: [StorageOpsModule, BeatsModule, AppLinksModule],
@@ -43,6 +44,7 @@ import { ReadyController } from './ready.controller';
     GivenUpRepo,
     GivenUpAlerts,
     GivenUpJob,
+    GivenUpWorkListener,
   ],
 })
 export class HealthModule {}

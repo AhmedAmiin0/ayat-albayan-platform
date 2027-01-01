@@ -28,6 +28,8 @@ const event = (over: Partial<ParticipantEvent> = {}): ParticipantEvent => ({
   kind: 'joined',
   room: `lesson-${LESSON}`,
   identity: 'teacher-0123456789ab',
+  sid: 'PA_1',
+  joinedAt: SENT,
   at: SENT,
   ...over,
 });

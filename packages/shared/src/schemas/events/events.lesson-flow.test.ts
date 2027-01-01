@@ -61,6 +61,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'contact.merged',
       'contact.import_finished',
       'app.min_build_raised',
+      'work_item.failed',
       'lead.status_changed',
       'deal.stage_changed',
     ]);

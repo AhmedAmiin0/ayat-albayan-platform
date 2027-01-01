@@ -1,0 +1,14 @@
+# The teacher's book opens on the student's phone at the teacher's page, with its picture.
+appId: com.ayatalbayan.family
+---
+- extendedWaitUntil:
+    visible:
+      id: 'book-where'
+      text: 'صفحة ٢ من ٣'
+    timeout: 60000
+- extendedWaitUntil:
+    visible:
+      id: 'book-page'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: family-54-book

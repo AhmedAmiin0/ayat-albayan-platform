@@ -14,6 +14,11 @@ test.each([
   [{ kind: 'new_student', lessonId: 'l1', studentId: '5a000000-0000-4000-8000-000000000001' }, '/students/5a000000-0000-4000-8000-000000000001'],
   [{ kind: 'meeting_invite', meetingId: 'm1' }, '/more/live/meetings'],
   [{ kind: 'google_sync_alert' }, '/more/ops/settings'],
+  [{ kind: 'google_sync_alert', studentId: '../more' }, '/more/ops/settings'],
+  [
+    { kind: 'google_sync_alert', studentId: '5a000000-0000-4000-8000-000000000001' },
+    '/students/5a000000-0000-4000-8000-000000000001',
+  ],
   [{ kind: 'commission_earned' }, '/'],
   [{ kind: 'app_update_required' }, '/'],
 ])('%j opens %s', (data, href) => {

@@ -1,6 +1,5 @@
 import { useMarksSave } from '@ab/client-core/mushaf';
-import { t } from '../../../../lib/i18n/i18n';
-import { mushafNumber } from '../../look';
+import { mushafNumber, roomWords } from '../../look';
 import { rowOf, saveView } from './marks-list.helpers';
 import type { MarksListProps } from './MarksList.types';
 
@@ -8,7 +7,7 @@ import type { MarksListProps } from './MarksList.types';
 export function useMarksList({ room, page }: MarksListProps) {
   const save = useMarksSave(room);
   return {
-    title: t.mushaf.marks.title.replace('{count}', mushafNumber(save.marks.length)),
+    title: roomWords(room).marks.title.replace('{count}', mushafNumber(save.marks.length)),
     rows: save.marks.map((m) => rowOf(m, page)),
     ...saveView(save),
   };

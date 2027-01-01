@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/common/db/db.module';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { TrialDateRepo } from '@/modules/teaching/booking';
 import { SalesStudentRepo } from './sales-student.repo';
 
@@ -33,6 +34,14 @@ describe('SalesStudentQueries «الجدول» (whitelisted selects)', () => {
     expect(select).toContain('teachers(display_name_ar, display_name_en)');
     expect(select).not.toContain('*');
     expect(select).not.toMatch(SECRET);
+  });
+
+  it('pastLessons: before now, newest first; lessons of a group course are left out', async () => {
+    const f = fakeDb({ lessons: [{ data: [] }] });
+    await queriesOf(f.db).pastLessons('s1', FROM);
+    expect(f.argsOf('lessons', 'lt')).toEqual(['starts_at', FROM.toISOString()]);
+    expect(f.argsOf('lessons', 'order')).toEqual(['starts_at', { ascending: false }]);
+    expect(seatsLeftOut(f, 'lessons')).toBe(true);
   });
 
   it('student: its zone for «عند الطالب»', async () => {

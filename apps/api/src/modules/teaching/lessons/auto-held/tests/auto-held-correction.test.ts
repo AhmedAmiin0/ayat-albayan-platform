@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { ruleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
+import { ruleRow, seatRuleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
 import type { ScheduleRepo } from '@/modules/teaching/scheduling/schedule.repo';
 import {
   ADMIN,
@@ -9,14 +9,21 @@ import {
   LESSON_ID,
   lessonRow,
 } from '@/modules/teaching/lessons/lessons.fakes';
+import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { LessonCancelService } from '@/modules/teaching/lessons/status/lesson-cancel.service';
 import { fakeCorrection } from '@/modules/teaching/lessons/auto-held/auto-held.fakes';
 
 const AFTER = new Date('2026-10-04T16:00:00Z'); // the fixture lesson ended at 14:45Z
 
-function setup(o: { correctable?: string[]; lateCancelHours?: number | null } = {}) {
-  const deps = fakeStore(lessonRow({ status: 'completed' }));
+interface Setup {
+  correctable?: string[];
+  lateCancelHours?: number | null;
+  rule?: LessonRow['rule'];
+}
+
+function setup(o: Setup = {}) {
+  const deps = fakeStore(lessonRow({ status: 'completed', rule: o.rule ?? null }));
   const settings = readerOf(LessonsSettings, { late_cancel_hours: o.lateCancelHours ?? null });
   const { correction, repo } = fakeCorrection(deps.store, settings, o.correctable ?? [LESSON_ID]);
   const rules = { rule: vi.fn(async () => ruleRow()) } as unknown as ScheduleRepo;
@@ -79,6 +86,14 @@ describe('correcting an auto-held lesson (owner 2026-11-02)', () => {
       to_status: 'excused',
       chargeable: true,
     });
+  });
+
+  it('«اعتذر الطالب» on a lesson of a group: nothing on its children, no package charged', async () => {
+    const { service, writer } = setup({ lateCancelHours: 24, rule: seatRuleRow() });
+    await service.cancel({ lessonId: LESSON_ID, body: body('student'), actor: ADMIN });
+    const [change] = appliedChange(writer)?.changes ?? [];
+    expect(change).toMatchObject({ to_status: 'excused', chargeable: false });
+    expect(change).not.toHaveProperty('attendance');
   });
 
   it('a completed lesson the job did not close (a report, a staff «تم»): 409 not_auto_held, nothing written', async () => {
