@@ -1,6 +1,7 @@
 import { isCorrectable, mayCorrect, type ThreadText, WA_TEXT_MAX } from '@ab/shared';
 import { HttpStatus } from '@nestjs/common';
 import { ar } from '@/common/infra/i18n/server-text';
+import { losesPhone } from '@/common/rules/phone-mask';
 import { ownText } from './correction-checks';
 import type { CorrectionRepo, CorrectionTarget } from './correction.repo';
 import type { SendFrom } from '@/modules/messaging/inbox/threads/thread-quotes';
@@ -64,6 +65,10 @@ const refusalOf = (body: string, prefix: string): string | undefined =>
     { code: 'too_long', breaks: body.length > WA_TEXT_MAX },
   ].find((r) => r.breaks)?.code;
 
+/** A teacher reads a number as «•••», and the family would get those three dots. */
+const hidesNumber = (row: CorrectionTarget, s: CorrectionSend): boolean =>
+  s.role === 'teacher' && losesPhone(row.body ?? '', s.input.text);
+
 /** A correction is a new text replying to the original, linked by corrects_id. */
 export async function correctionOf<S extends CorrectionSend>(
   repo: CorrectionRepo | undefined,
@@ -73,6 +78,7 @@ export async function correctionOf<S extends CorrectionSend>(
   if (!id) return { send: s, row: {} };
   if (!repo) throw new Error('CorrectionRepo is not provided');
   const row = checkTarget(await repo.target(id), s);
+  if (hidesNumber(row, s)) throw httpError(HttpStatus.BAD_REQUEST, 'number_hidden');
   const own = ownText(s.input.text);
   const input = { ...s.input, text: bodyOf(own), replyToMessageId: row.id };
   const about = { line: row.line, number_id: row.number_id };

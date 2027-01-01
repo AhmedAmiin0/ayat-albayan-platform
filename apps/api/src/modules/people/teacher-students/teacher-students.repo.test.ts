@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { TeacherStudentsRepo } from './teacher-students.repo';
 
 describe('TeacherStudentsQueries: statuses of one kind', () => {
@@ -29,6 +30,16 @@ describe('TeacherStudentsQueries: statuses of one kind', () => {
       method: 'in',
       args: ['status', ['trial']],
     });
+  });
+});
+
+describe('TeacherStudentsRepo.lessons', () => {
+  it('my lessons since a day; those of a group course make nobody my student', async () => {
+    const f = fakeDb({ lessons: [{ data: [] }] });
+    await new TeacherStudentsRepo(f.db).lessons({ teacherId: 't1', since: '2026-09-01' });
+    expect(f.argsOf('lessons', 'gte')).toEqual(['starts_at', '2026-09-01']);
+    expect(f.calls).toContainEqual({ table: 'lessons', method: 'eq', args: ['teacher_id', 't1'] });
+    expect(seatsLeftOut(f, 'lessons')).toBe(true);
   });
 });
 

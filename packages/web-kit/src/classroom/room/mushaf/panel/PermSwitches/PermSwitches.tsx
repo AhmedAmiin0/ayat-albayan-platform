@@ -12,12 +12,12 @@ export function PermSwitches(props: PermSwitchesProps) {
       className="flex flex-col gap-1 rounded-lg border border-rule bg-page p-4"
     >
       <h2 id={p.titleId} className="text-sm font-bold text-ink">
-        {t.mushaf.perms.title}
+        {p.names.title}
       </h2>
       <div className="flex min-h-11 items-center justify-between gap-3 text-sm text-ink">
-        <span aria-hidden="true">{t.mushaf.perms.student}</span>
+        <span aria-hidden="true">{p.names.student}</span>
         <Switch
-          label={t.mushaf.perms.student}
+          label={p.names.student}
           testId="mushaf-perm-student"
           words={p.words}
           checked={p.studentPerm}

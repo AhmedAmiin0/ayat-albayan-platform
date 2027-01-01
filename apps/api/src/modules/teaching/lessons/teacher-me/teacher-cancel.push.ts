@@ -23,8 +23,9 @@ export function teacherCancelEvent(lesson: LessonRow, reason: string): PushEvent
 
 /**
  * docs/46 D3: after a teacher cancels, the admins and the students' own assistant(s) get a push
- * with the reason (kind lesson_cancelled, its notification rule applies). The owners only, never
- * notifySales: its fallback would reach every assistant when no owner can receive it (review #1).
+ * with the reason (kind lesson_cancelled, its notification rule applies). Only the owners who are
+ * sales or admin today, never notifySales: its fallback would reach every assistant when no owner
+ * can receive it (review #1).
  * Never throws: the cancel is already saved.
  */
 @Injectable()
@@ -42,7 +43,8 @@ export class TeacherCancelPush {
     try {
       const owners = await this.repo.ownerIds(studentIdsOf(lesson));
       if (owners.length === 0) return;
-      await this.push.notifyProfiles({ ...event, kind: 'lesson_cancelled', profileIds: owners });
+      const kind = 'lesson_cancelled' as const;
+      await this.push.notifyProfiles({ ...event, kind, officeOnly: true, profileIds: owners });
     } catch (e) {
       this.log.warn(`teacher cancel ${lesson.id}: ${e instanceof Error ? e.message : String(e)}`);
     }

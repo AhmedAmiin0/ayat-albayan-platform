@@ -1,3 +1,4 @@
+import { useLastSharedWins } from '@ab/client-core/books';
 import { useState } from 'react';
 import { usePhoneBoard, type BoardRoomOptions, type PhoneBoardInput } from '../board';
 import { useBookPerm, useRoomBooks, type BookRoomOptions, type RoomBooksInput } from '../books';
@@ -32,6 +33,7 @@ const mushafInput = (
   join: {
     role: roleOf(session.joined),
     meet: isMeet(session.joined),
+    meeting: session.target.kind === 'meeting',
     key: `${session.target.kind}-${session.target.id}`,
   },
   options: options ?? NO_SHARE,
@@ -47,7 +49,7 @@ const boardInput = (
   options: options ?? { enabled: false },
 });
 
-/** The shared book rides on the same room; its pages are read with the lesson and room token. */
+/** The shared book rides on the same room; its pages are read by its target and token. */
 const booksInput = (
   session: ReturnType<typeof useRoomSession>,
   options: BookRoomOptions | undefined,
@@ -57,7 +59,7 @@ const booksInput = (
   join: {
     role: roleOf(session.joined),
     meet: isMeet(session.joined),
-    lessonId: session.target.kind === 'lesson' ? session.target.id : null,
+    target: session.target,
     token: session.joined?.token ?? null,
   },
   options: options ?? { enabled: false },
@@ -100,6 +102,7 @@ export function useRoomFlow(props: RoomScreenInput) {
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
   const shelf = useRoomBooks(booksInput(session, books));
+  useLastSharedWins(shelf.store, page.mushaf);
   const bookPerm = useBookPerm(shelf, session.snap.tiles);
   const shared = usePhoneRoomVideo(videoInput(session, video));
   const phoneBoard = usePhoneBoard(boardInput(session, board));

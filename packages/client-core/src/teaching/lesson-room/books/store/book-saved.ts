@@ -15,6 +15,7 @@ const VERSION = 1;
 
 const partialize = (s: BookState): SavedBook => ({
   book: s.book,
+  last: s.last,
   page: s.page,
   studentPerm: s.studentPerm,
   marks: s.marks,

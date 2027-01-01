@@ -24,6 +24,8 @@ export interface RoomClosingProps {
   /** A failed connect's own words. */
   failure: string | null;
   context: RoomContext | null;
+  /** Joining again takes a page reload (a call SDK that did not load): the button says so. */
+  reload?: boolean;
   onRejoin?: (() => void) | undefined;
   /** Back to the page that opened the room, never a dead end. */
   onBack?: (() => void) | undefined;

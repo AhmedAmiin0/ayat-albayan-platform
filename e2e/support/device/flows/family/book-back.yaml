@@ -1,0 +1,26 @@
+# After a change of screen or font: back in the lesson, following the teacher's book, whether the
+# app kept the room or started again.
+appId: com.ayatalbayan.family
+---
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: 'book-where'
+    commands:
+      - tapOn: 'الرئيسية'
+      - tapOn: 'ادخل الحلقة'
+      # The app may still be in the lesson: then the room opens without the join screen.
+      - extendedWaitUntil:
+          visible: 'انضم الآن|غادر'
+          timeout: 30000
+      - tapOn:
+          text: 'انضم الآن'
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'book-page'
+    timeout: 60000
+- waitForAnimationToEnd

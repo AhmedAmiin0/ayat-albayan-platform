@@ -4,6 +4,7 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { MARK_LOOK } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-look';
 import { mushafNumber } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-numbers';
+import { wordKeyOf } from '@ab/web-kit/classroom/room/books/typed/word-key';
 import { LETTER_LOOK } from '@ab/web-kit/classroom/room/books/typed/typed-look';
 
 const BASE =
@@ -36,7 +37,7 @@ export function verseWordView({ at, text, marks }: WordInput) {
   const names = kindNames(marks);
   const kind = marks.kinds.at(-1);
   return {
-    key: `${at.n}:${at.h}:${at.w}`,
+    key: wordKeyOf(at),
     kind,
     letters: marks.letters.map((m) => `${m.l}:${m.k}`).join(',') || undefined,
     label: names.length === 0 ? label : markedLabel(label, names),

@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { migrationPath } from '@/common/db/repo-paths.test-util';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { aClaimedItem } from '@/common/jobs/work/testing/work-item.builder';
+import { aClaimedItem } from '@/common/jobs/work/testing/item';
 import { WorkRepo } from './work.repo';
 
-// The RPCs of migration 20261231000100; e2e/tests/platform/work-items*.sql.spec.ts proves the SQL.
+// The RPCs of migration 20261229000900; e2e/tests/platform/work-items*.sql.spec.ts proves the SQL.
 
 const ROW = aClaimedItem().of('report.paper', { report_id: 'r1' }).build();
 const CLAIM = {
@@ -108,4 +110,23 @@ describe('WorkRepo', () => {
       await expect(calls[fn as keyof typeof calls]()).rejects.toThrow('timeout');
     },
   );
+});
+
+describe('migration 20261229000900, read as text', () => {
+  const sql = readFileSync(migrationPath('20261229000900_work_items.sql'), 'utf8')
+    .split('\n')
+    .filter((line) => !line.startsWith('--'))
+    .join('\n')
+    .trim();
+
+  it('the service role may read the rows and nothing else', () => {
+    expect(sql).toContain(
+      'revoke all on public.work_items from anon, authenticated, service_role;\n' +
+        'grant select on public.work_items to service_role;',
+    );
+  });
+
+  it('ends by telling the REST service about the new functions', () => {
+    expect(sql.endsWith("notify pgrst, 'reload schema';")).toBe(true);
+  });
 });

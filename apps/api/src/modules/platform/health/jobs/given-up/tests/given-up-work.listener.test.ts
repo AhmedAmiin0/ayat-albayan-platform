@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EventListeners } from '@/common/infra/domain-events';
 import { ar } from '@/common/infra/i18n/server-text';
-import { aGivenUpItem } from '@/common/jobs/work/testing/work-item.builder';
+import { aGivenUpItem } from '@/common/jobs/work/testing/item';
 import type { PushService } from '@/common/push/push.service';
 import { GivenUpWorkListener } from '@/modules/platform/health/jobs/given-up/given-up-work.listener';
 

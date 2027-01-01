@@ -9,7 +9,7 @@ const PAYLOAD = { item_id: 42, kind: 'report.paper', subject: ID };
 const event = (payload: unknown) =>
   parseDomainEvent({ id: ID, kind: KIND, payload, occurred_at: AT });
 
-describe('work_item.failed (finish_work, migration 20261231000100)', () => {
+describe('work_item.failed (finish_work, migration 20261229000900)', () => {
   it('is catalogued and names the item, its kind of work and what it was about', () => {
     expect(EVENT_KINDS).toContain(KIND);
     const parsed = event(PAYLOAD);

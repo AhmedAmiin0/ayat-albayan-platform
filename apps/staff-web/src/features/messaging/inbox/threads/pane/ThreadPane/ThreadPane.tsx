@@ -28,6 +28,7 @@ import { useThreadLog } from '@/features/messaging/inbox/threads/pane/anchor';
 import { useReadRefresh } from '@/features/messaging/inbox/threads/pane/use-read-refresh';
 import { CrmChatBar, CrmContactPanel, CrmReply } from '@/features/messaging/inbox/threads/crm';
 import { useCrmPane } from '@/features/messaging/inbox/threads/crm';
+import { SaveNumber } from './SaveNumber';
 
 export interface ThreadPaneProps {
   phone: string;
@@ -97,7 +98,7 @@ export function ThreadPane({ phone, listSearch }: ThreadPaneProps) {
   const ownThread = teacherMode && !!th.teacher_id && (!me.data || me.data.id === th.teacher_id);
   const line = mode === 'sales' && people && <SalesFamilyLine phone={phone} people={people} lessons={first?.lessons ?? []} />;
   const readOnly = ownThread ? t.inbox.ownThreadReadOnly : access.send ? null : t.inbox.sendNotAllowed;
-  const headerProps = { thread: th, listSearch, headingId, badge: admin && people ? threadBadge(people) : null, line, lists: first?.lists, callable: !readOnly };
+  const headerProps = { thread: th, listSearch, headingId, badge: admin && people ? threadBadge(people) : null, save: <SaveNumber thread={th} onNotice={setNotice} />, line, lists: first?.lists, callable: !readOnly };
   const log = (fill: 'shell' | 'phone') => (
     <>
       {(detail.isError || chat.problem) && (

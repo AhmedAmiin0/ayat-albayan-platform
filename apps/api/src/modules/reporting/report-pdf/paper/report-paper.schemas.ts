@@ -1,7 +1,7 @@
 import { id } from '@ab/core';
 import { z } from 'zod';
 
-/** What public.ask_report_paper writes (migration 20261231000100). */
+/** What public.ask_report_paper writes (migration 20261229000900). */
 export const reportPaperPayload = z.strictObject({
   report_id: id(),
   /** lesson_reports.paper_round: raised each time the report asks for its PDF. */

@@ -1,0 +1,18 @@
+# In the room: the chat opens over the running lesson, and the banner's button brings the same
+# room back, with no preview and no second join.
+appId: com.ayatalbayan.family
+---
+- scrollUntilVisible:
+    element: 'المحادثة'
+- tapOn: 'المحادثة'
+- extendedWaitUntil:
+    visible: 'عودة إلى الحلقة'
+    timeout: 45000
+- waitForAnimationToEnd
+- takeScreenshot: family-90-chat-over-room
+- tapOn: 'عودة إلى الحلقة'
+- extendedWaitUntil:
+    visible: 'غادر'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: family-91-back-in-room

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CONFIG, LESSON_ID } from '@/modules/teaching/classroom/classroom.fakes';
+import { CONFIG, decode, LESSON_ID } from '@/modules/teaching/classroom/classroom.fakes';
 import type { FetchLike } from '@/common/infra/http/failure';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { sentBody, twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.fakes';
@@ -8,6 +8,11 @@ import { recordingQueries } from '@/modules/teaching/classroom/moderation/modera
 import { RecordingLifecycle } from '@/modules/teaching/classroom/recordings/recording.lifecycle';
 import type { RecordingRepo } from '@/modules/teaching/classroom/recordings/recording.repo';
 import type { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
+import {
+  CLOUD,
+  repoFake,
+  serversOf,
+} from '@/modules/teaching/classroom/livekit/servers/tests/room-servers.fakes';
 
 const ROOM = `lesson-${LESSON_ID}`;
 const EGRESS = { identity: 'EG_x', kind: 'EGRESS' };
@@ -70,11 +75,25 @@ describe('RecordingLifecycle', () => {
 
 describe('webhook room helpers', () => {
   it('participant_left with a room; people without recorders', () => {
-    expect(participantEventOf({ event: 'participant_left', room: { name: 'r' }, participant: { identity: 'g' } })).toEqual({ kind: 'left', room: 'r', identity: 'g', at: null });
-    expect(participantEventOf({ event: 'participant_joined', room: { name: 'r' } })).toEqual({ kind: 'joined', room: 'r', identity: '', at: null });
+    expect(participantEventOf({ event: 'participant_left', room: { name: 'r' }, participant: { identity: 'g' } })).toEqual({ kind: 'left', room: 'r', identity: 'g', sid: '', joinedAt: null, at: null });
+    expect(participantEventOf({ event: 'participant_joined', room: { name: 'r' } })).toEqual({ kind: 'joined', room: 'r', identity: '', sid: '', joinedAt: null, at: null });
     expect(participantEventOf({ event: 'participant_left', room: {} })).toBeNull();
     expect(participantEventOf({ event: 'room_started', room: { name: 'r' } })).toBeNull();
     expect(peopleIn({ participants: [EGRESS, { identity: 'a', kind: 2 }, { identity: 'b' }, { identity: 'c' }, 'junk'] }, 'c')).toEqual(['b']);
     expect(peopleIn({})).toEqual([]);
+  });
+
+  it('StopEgress follows its room to LiveKit Cloud, signed with the Cloud key', async () => {
+    people = [EGRESS];
+    const { pins } = serversOf({ repo: repoFake({ server: 'cloud' }) });
+    const api = new LivekitApi(CONFIG, http, pins);
+    const repo = rq as unknown as RecordingRepo;
+    const lifecycle = new RecordingLifecycle(api, repo, starter as unknown as RecordingStarter);
+    expect(await lifecycle.afterLeft({ room: ROOM, identity: 'guest-1' })).toBe('stopped');
+    const stop = http.mock.calls.find(([url]) => url.endsWith('/StopEgress'));
+    expect(new URL(stop?.[0] ?? 'x:').host).toBe('academy.livekit.cloud');
+    const auth = new Headers(stop?.[1]?.headers).get('authorization') ?? '';
+    const claims = decode(auth.replace('Bearer ', ''), CLOUD.apiSecret);
+    expect(claims).toMatchObject({ iss: CLOUD.apiKey, validSignature: true });
   });
 });

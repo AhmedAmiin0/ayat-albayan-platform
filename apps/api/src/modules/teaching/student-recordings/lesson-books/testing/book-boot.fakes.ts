@@ -4,12 +4,13 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import type { TestingModuleBuilder } from '@nestjs/testing';
 import { PERMISSION_RESOLVER, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { BOOK_USERS, bookResolver, type BookWho } from './book-users';
+import { BOOK_USERS, bookResolver, LIMITED_ADMIN, SALES_USER, type BookWho } from './book-users';
 
 export type BookMethod = 'GET' | 'POST' | 'PUT' | 'PATCH';
 
 export async function bootBooks(builder: TestingModuleBuilder) {
-  const users = new Map<string, AuthUser>(Object.entries(BOOK_USERS));
+  const extra = { sales: SALES_USER, limitedAdmin: LIMITED_ADMIN };
+  const users = new Map<string, AuthUser>(Object.entries({ ...BOOK_USERS, ...extra }));
   const verify = async (token: string) => users.get(token) ?? Promise.reject(new Error('token'));
   const mod = await builder
     .overrideProvider(PERMISSION_RESOLVER)
@@ -20,7 +21,12 @@ export async function bootBooks(builder: TestingModuleBuilder) {
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
-  const call = (input: { method: BookMethod; url: string; who?: BookWho; body?: object }) =>
+  const call = (input: {
+    method: BookMethod;
+    url: string;
+    who?: BookWho | 'sales' | 'limitedAdmin';
+    body?: object;
+  }) =>
     app.inject({
       method: input.method,
       url: input.url,

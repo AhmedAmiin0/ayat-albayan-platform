@@ -1,3 +1,4 @@
+import { countsOnPackage } from '@ab/schedule';
 import type { FamilyStudent } from '@/common/push/family-readers';
 import type { AttendLesson, AttendRow, AttendStudent, ParticipantRow } from './lesson-attend.types';
 
@@ -36,6 +37,10 @@ function isStudentIn(s: FamilyStudent, p: ParticipantRow): boolean {
 const present = (link: { student: FamilyStudent | null }): FamilyStudent[] =>
   link.student ? [link.student] : [];
 
+/** A group course's lesson stays one while a single student sits in it. */
+const isGroup = (row: AttendRow): boolean =>
+  row.lesson_students.length > 1 || !countsOnPackage(row.rule);
+
 export function attendLessonOf(row: AttendRow): AttendLesson {
   const since = row.time_edited_at === null ? NEVER_MOVED : Date.parse(row.time_edited_at);
   const inside = row.participants.filter((p) => answers(p, since));
@@ -47,7 +52,7 @@ export function attendLessonOf(row: AttendRow): AttendLesson {
     id: row.id,
     starts_at: row.starts_at,
     status: row.status,
-    group: row.lesson_students.length > 1,
+    group: isGroup(row),
     teacher: row.teacher,
     teacher_confirmed_at: row.teacher_confirmed_at,
     teacher_entered: inside.some(isTeacher),

@@ -72,6 +72,7 @@ describe("a teacher's own PDF upload (docs/74)", () => {
     const coded = (code: string) => new ApiError(400, { code });
     expect(failureOf(coded('book_not_pdf'))).toBe('not_pdf');
     expect(failureOf(coded('book_too_large'))).toBe('too_large');
+    expect(failureOf(coded('not_a_teacher'))).toBe('not_teacher');
     expect(failureOf(new Error('network'))).toBe('failed');
   });
 });

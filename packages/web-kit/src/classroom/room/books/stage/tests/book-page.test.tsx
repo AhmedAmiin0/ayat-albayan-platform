@@ -1,4 +1,4 @@
-import { aBookPagesAnswer, BOOK_ID, VERSION } from '@ab/client-core/books/testing';
+import { aBookPagesAnswer, BOOK_ID, MEETING_ROOM, VERSION } from '@ab/client-core/books/testing';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
@@ -67,6 +67,16 @@ describe('the shared book page', () => {
     fireEvent.click(screen.getByTestId('book-next'));
     await waitFor(() => expect(screen.getByTestId('book-stage').dataset.page).toBe('2'));
     expect(bookSent(client)).toContainEqual({ t: 'goto', p: 2 });
+  });
+
+  it('in a meeting nobody is called the teacher: a guest follows the shown page', async () => {
+    const { client } = openBookRoom({ role: 'guest', target: MEETING_ROOM });
+    const fromAdmin = bookFrom(client, { identity: 'admin-1', role: 'admin' });
+    act(() => fromAdmin(open));
+    expect(await screen.findByText(t.bookRoom.followMeeting)).toBeTruthy();
+    act(() => fromAdmin({ t: 'perm', student: true }));
+    expect(screen.getByTestId('book-tool-point')).toBeTruthy();
+    expect(screen.getByTestId('book-stage').textContent).not.toContain('المعلم');
   });
 
   it("a student follows the teacher's book and page and sees the teacher's rings", async () => {

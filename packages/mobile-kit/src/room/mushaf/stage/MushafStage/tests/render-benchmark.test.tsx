@@ -22,6 +22,7 @@ test('the longest page text renders within 30 ms (fastest warm render)', async (
     mushaf,
     open: true,
     canShare: true,
+    meeting: false,
     onSaveMarks: null,
     students: [],
     files: fakeFiles(),

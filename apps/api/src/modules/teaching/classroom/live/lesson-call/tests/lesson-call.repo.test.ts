@@ -14,15 +14,38 @@ const NEW = {
   decline_token_hash: 'a'.repeat(64),
   ends_at: '2026-10-05T16:10:30.000Z',
 };
+const ROW = {
+  ...{ id: LESSON_ID, teacher: { meeting_mode: null }, rule: null },
+  ...{ meeting_link: null, lesson_students: [] },
+};
 const DAY_KEY = 'duplicate key value violates unique constraint "lesson_rings_day_seq_key"';
 
 describe('LessonCallRepo', () => {
   it('lesson: a trial rule marks the chip; the rule never leaks out', async () => {
-    const row = { id: LESSON_ID, rule: { package: 'trial' }, teacher: null };
+    const row = { ...ROW, rule: { package: 'trial' } };
     const { db } = fakeDb({ lessons: [{ data: row }, { data: { ...row, rule: null } }] });
     const repo = new LessonCallRepo(db);
-    expect(await repo.lesson(LESSON_ID)).toEqual({ id: LESSON_ID, teacher: null, trial: true });
+    expect(await repo.lesson(LESSON_ID)).toEqual({
+      ...{ id: LESSON_ID, teacher: { meeting_mode: null }, trial: true },
+      ...{ meeting_mode: null, meeting_link: null },
+    });
     expect(await repo.lesson(LESSON_ID)).toMatchObject({ trial: false });
+  });
+
+  it('lesson: its way in is the teacher’s mode and the link this lesson’s family gets', async () => {
+    const teacher = { profile_id: null, display_name_ar: 'أبرار', meeting_mode: 'static' };
+    const own = { student: { meeting_link_override: 'https://own.example' } };
+    const row = { ...ROW, teacher, meeting_link: 'https://lesson.example' };
+    const { db } = fakeDb({
+      lessons: [
+        { data: { ...row, lesson_students: [own] } },
+        { data: { ...row, lesson_students: [own, own] } },
+      ],
+    });
+    const repo = new LessonCallRepo(db);
+    const alone = await repo.lesson(LESSON_ID);
+    expect(alone).toMatchObject({ meeting_mode: 'static', meeting_link: 'https://own.example' });
+    expect(await repo.lesson(LESSON_ID)).toMatchObject({ meeting_link: 'https://lesson.example' });
   });
 
   it('student: only a student on the lesson', async () => {

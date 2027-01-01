@@ -7,9 +7,9 @@ import { usePermSwitches } from './use-perm-switches';
 export function PermSwitches(props: PermSwitchesProps) {
   const p = usePermSwitches(props);
   return (
-    <Section title={t.mushaf.perms.title}>
+    <Section title={p.names.title}>
       <SwitchRow
-        label={t.mushaf.perms.student}
+        label={p.names.student}
         testID="mushaf-perm-student"
         value={p.studentPerm}
         onChange={p.allow}

@@ -1,0 +1,14 @@
+# Cut off from the lesson: back in from the closing screen, as a person would do it.
+appId: com.ayatalbayan.family
+---
+- takeScreenshot: family-80-cut-off
+- tapOn: 'ادخل مرة أخرى'
+- extendedWaitUntil:
+    visible: 'انضم الآن|غادر'
+    timeout: 30000
+- tapOn:
+    text: 'انضم الآن'
+    optional: true
+- extendedWaitUntil:
+    visible: 'غادر'
+    timeout: 60000
