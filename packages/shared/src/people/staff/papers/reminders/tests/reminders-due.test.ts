@@ -90,7 +90,9 @@ describe('remindersDue: what is renewed already', () => {
 
   it.each([
     ['one of its kind that ends later', { valid_until: '2028-01-11' }, []],
-    ['one of its kind without a last day', { valid_until: null }, []],
+    // A national id for life says nothing of a passport that expires.
+    ['one of its kind without a last day', { valid_until: null }, ['p1']],
+    ['one of its kind that ends on the same day', { valid_until: '2027-01-11' }, ['p1', 'p2']],
     ['one that still waits for the office', { valid_until: null, accepted_at: null }, ['p1']],
     ['one of another kind', { kind_id: 'residence', valid_until: null }, ['p1']],
     ['one that ends sooner', { valid_until: '2026-12-01' }, ['p1']],

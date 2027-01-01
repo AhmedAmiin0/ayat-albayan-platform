@@ -30,6 +30,14 @@ describe('remindersDue: the contract that runs', () => {
     expect(keysOn(input)).toEqual([]);
   });
 
+  it.each([
+    ['the day after it ends', '2027-01-04', []],
+    ['a day later: a gap', '2027-01-05', ['staff_contract_ends:c2:2027-01-03:30']],
+  ])('with a next one that begins %s', (_label, from_day, keys) => {
+    const contracts = [RUNNING, { ...NEXT, from_day, until_day: null }];
+    expect(keysOn(inputOf({ kinds: [contractKind], contracts }))).toEqual(keys);
+  });
+
   it('tells of a short one from its first day on', () => {
     const input = inputOf({ kinds: [contractKind], contracts: [NEXT] });
     expect([keysOn(input, '2027-01-03'), keysOn(input, '2027-01-04')]).toEqual([

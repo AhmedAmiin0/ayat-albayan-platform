@@ -1,4 +1,4 @@
-import { calendarDaysBetween, localDateIn } from '@ab/time';
+import { addDays, calendarDaysBetween, localDateIn } from '@ab/time';
 import { hasLeft, type AcademyClock } from '../last-day';
 import { isAccepted } from '../paper-state';
 import type { PaperKindRule } from '../papers-chip';
@@ -10,8 +10,16 @@ type Ending = Pick<DueReminder, 'about' | 'id'> & {
   kind: PaperKindRule | undefined;
 };
 
+/** One without a last day may be another thing of its kind: an id for life renews no passport. */
 const outlasts = (other: string | null, day: string | null): boolean =>
-  day !== null && (other === null || other > day);
+  day !== null && other !== null && other > day;
+
+type Contract = RemindInput['contracts'][number];
+
+/** The next one begins no later than the day after; with a gap between them it still tells. */
+const isFollowed = ({ from_day, until_day }: Contract, contracts: readonly Contract[]): boolean =>
+  until_day !== null &&
+  contracts.some((next) => next.from_day > from_day && next.from_day <= addDays(until_day, 1));
 
 /** A contract reminds for itself, so its paper does not do so a second time. */
 const papersOf = ({ papers, kinds }: RemindInput): Ending[] => {
@@ -31,7 +39,7 @@ const papersOf = ({ papers, kinds }: RemindInput): Ending[] => {
 const contractsOf = ({ contracts, kinds }: RemindInput, today: string): Ending[] =>
   contracts
     .filter((contract) => contract.from_day <= today)
-    .filter(({ from_day }) => !contracts.some((later) => later.from_day > from_day))
+    .filter((contract) => !isFollowed(contract, contracts))
     .map(({ id, until_day }) => ({
       about: 'contract',
       id,
@@ -62,8 +70,8 @@ function dueOf({ about, id, last_day, kind }: Ending, today: string): DueReminde
 
 /**
  * The reminders of one person that are due today, at most one a paper or contract (docs/83 §6).
- * Nothing is due for one that is renewed: a paper of its kind that lasts longer, or a contract
- * that follows, is there.
+ * Nothing is due for one that is renewed: a paper of its kind with a later last day, or a contract
+ * that follows without a gap, is there.
  * A run missed on a reminder day is caught up by the next one: the key stays the same until the
  * next reminder day, and that of the last day for the week after it. The last day stands in it
  * too: a contract that ends on another day than before is told again, on whatever day that is.

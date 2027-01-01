@@ -3,8 +3,9 @@
 -- in these days, a person each, with who they are to be told by (docs/83-hr.md §6). Which of them
 -- is due today, and for whom nothing is due, is decided by remindersDue in @ab/shared.
 -- A paper of a contract has no day of its own, so it is never listed beside its contract. One that
--- is renewed is left out, whatever day the newer one ends: a contract that another follows, and a
--- paper beside an accepted one of its kind that lasts longer or has no last day.
+-- is renewed is left out, whatever day the newer one ends: a contract that another follows from the
+-- day after it at the latest, and a paper beside an accepted one of its kind with a later last day.
+-- A paper without a last day renews nothing: an id for life may stand beside a passport.
 -- One JSON value, so the row limit of the REST layer never cuts it. Both days are read from the
 -- partial indexes staff_papers_valid_idx and staff_contracts_until_idx.
 -- Expand only, idempotent.
@@ -26,7 +27,7 @@ create or replace function public.staff_papers_ending(p_from date, p_until date)
         select 1 from public.staff_papers n
         where n.member_id = a.member_id and n.kind_id = a.kind_id and n.contract_id is null
           and n.deleted_at is null and n.replaced_by is null and n.accepted_at is not null
-          and coalesce(n.valid_until, 'infinity') > a.valid_until)
+          and n.valid_until > a.valid_until)
     group by a.member_id
   ),
   contracts as (
@@ -36,7 +37,8 @@ create or replace function public.staff_papers_ending(p_from date, p_until date)
     where c.until_day between p_from and p_until
       and not exists (
         select 1 from public.staff_contracts n
-        where n.member_id = c.member_id and n.from_day > c.from_day)
+        where n.member_id = c.member_id and n.from_day > c.from_day
+          and n.from_day <= c.until_day + 1)
     group by c.member_id
   )
   select coalesce(jsonb_agg(jsonb_build_object(

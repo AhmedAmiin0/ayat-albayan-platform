@@ -76,7 +76,7 @@ test.describe('what the reminders are worked out from', () => {
     });
   });
 
-  test('what is renewed already is left out, also by one without a last day', async () => {
+  test('what is renewed already is left out', async () => {
     await rolledBack(async (tx) => {
       const login = await staffUser(tx, { tag: 'hr-renewed', role: 'teacher' });
       const member = await staff(tx, { login });
@@ -91,6 +91,21 @@ test.describe('what the reminders are worked out from', () => {
       expect((await mine())?.papers).toEqual([]);
       await contract(tx, { member, from: '2027-03-11' });
       expect(await mine()).toBeUndefined();
+    });
+  });
+
+  test('a paper without a last day renews none, and a contract after a gap follows none', async () => {
+    await rolledBack(async (tx) => {
+      const login = await staffUser(tx, { tag: 'hr-not-renewed', role: 'teacher' });
+      const member = await staff(tx, { login });
+      const mine = async () => (await ending(tx)).find((row) => row.profile_id === login);
+      const kind = await kindOf(tx, 'identity');
+      const passport = await paper(tx, { member, kind, until: SOON });
+      await paper(tx, { member, kind });
+      expect((await mine())?.papers.map(({ id }) => id)).toEqual([passport]);
+      const first = await contract(tx, { member, from: '2026-01-01', until: SOON });
+      await contract(tx, { member, from: '2027-03-12' });
+      expect((await mine())?.contracts.map(({ id }) => id)).toEqual([first]);
     });
   });
 
