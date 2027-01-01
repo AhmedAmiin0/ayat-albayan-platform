@@ -15,9 +15,9 @@ export const mayAddStudent = (lesson: PlacedLesson, now: Date): boolean =>
   !isSpecial(lesson) &&
   !isReported(lesson);
 
-/** The last student leaves by a cancellation. */
-export const mayRemoveStudent = (lesson: PlacedLesson, now: Date): boolean =>
-  lesson.students.length > 1 && mayAddStudent(lesson, now);
+/** The last student leaves by a cancellation. `onRuleOnly`: those on its weekly rule alone. */
+export const mayRemoveStudent = (lesson: PlacedLesson, now: Date, onRuleOnly = 0): boolean =>
+  lesson.students.length + onRuleOnly > 1 && mayAddStudent(lesson, now);
 
 export const placeSeen = (lesson: PlacedLesson, lessons: number): PlaceSeen => ({
   startsAt: lesson.starts_at,

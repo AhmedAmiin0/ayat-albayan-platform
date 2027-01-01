@@ -24,6 +24,7 @@ const lesson = (over: Partial<Placed> = {}): Placed => ({
 
 describe('lessonPlaceRoutes (R-SCH-13)', () => {
   it.each([
+    ['students', 'GET /lessons/:id/students'],
     ['preview', 'GET /lessons/:id/student-places'],
     ['add', 'POST /lessons/:id/students'],
     ['remove', 'POST /lessons/:id/students/remove'],
@@ -44,7 +45,12 @@ describe('lessonPlaceRoutes (R-SCH-13)', () => {
     expect(body.parse(ASK)).toEqual(ASK);
     expect(body.safeParse({ ...ASK, seen: undefined }).success).toBe(false);
     expect(body.safeParse({ ...ASK, clientRequestId: undefined }).success).toBe(false);
-    expect(body.safeParse({ ...ASK, seen: { ...SEEN, lessons: 0 } }).success).toBe(false);
+    expect(body.safeParse({ ...ASK, seen: { ...SEEN, lessons: -1 } }).success).toBe(false);
+  });
+
+  it('a student on the weekly rule alone may leave it from a lesson that does not hold them', () => {
+    const rest = { ...ASK, scope: 'remaining', seen: { ...SEEN, lessons: 0 } };
+    expect(routes.remove.body.safeParse(rest).success).toBe(true);
   });
 });
 
@@ -77,5 +83,10 @@ describe('mayAddStudent and mayRemoveStudent', () => {
   it('the last student is a cancellation, not a place to take off', () => {
     expect(mayRemoveStudent(lesson(), NOW)).toBe(false);
     expect(mayRemoveStudent(lesson({ students: [student(ID), student(OTHER)] }), NOW)).toBe(true);
+  });
+
+  it('one student on the lesson and another on its weekly rule alone: that one may leave', () => {
+    expect(mayRemoveStudent(lesson(), NOW, 1)).toBe(true);
+    expect(mayRemoveStudent(lesson({ status: 'completed' }), NOW, 1)).toBe(false);
   });
 });

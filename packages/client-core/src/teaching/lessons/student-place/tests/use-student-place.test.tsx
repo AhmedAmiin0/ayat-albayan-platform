@@ -1,48 +1,8 @@
 // @vitest-environment jsdom
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { ApiError, callWith } from '../../../../core/http';
-import { useStudentPlace } from '..';
-import { WORDS } from './words';
-
-const LESSON = '00000000-0000-4000-8000-0000000000a1';
-const FIRST = '00000000-0000-4000-8000-0000000000d1';
-const ADDED = { id: '00000000-0000-4000-8000-0000000000d2', name: 'ليان', code: null };
-const AT = '2027-02-01T14:00:00.000Z';
-const lesson = {
-  ...{ id: LESSON, starts_at: AT, ends_at: AT, status: 'scheduled' as const },
-  ...{ rule_id: FIRST, teacher: { id: FIRST } },
-  students: [{ id: FIRST, attendance: null, report: null }],
-};
-const PREVIEW = {
-  remaining: 4,
-  package: { lessons_left: 2, lessons_total: 8 },
-  family_told: true,
-};
-
-function setup(answers: { preview?: object; write?: () => Promise<object> } = {}) {
-  const { preview = PREVIEW, write = async () => ({ lessons: 4, family_told: true }) } = answers;
-  const request = vi.fn(async (ask: { method?: string; path: string; body?: unknown }) =>
-    ask.method === 'POST' ? write() : preview,
-  );
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const invalidate = vi.spyOn(client, 'invalidateQueries');
-  const onDone = vi.fn();
-  let id = 0;
-  const newId = () => `00000000-0000-4000-8000-${String((id += 1)).padStart(12, '0')}`;
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  );
-  const input = {
-    ...{ call: callWith({ request }), words: WORDS, lessonsKey: ['lessons'] },
-    ...{ newId, lesson, onDone },
-  };
-  const { result } = renderHook(() => useStudentPlace({ ...input, action: 'add' }), { wrapper });
-  const posted = () => request.mock.calls.map(([ask]) => ask).filter((a) => a.method === 'POST');
-  return { result, posted, invalidate, onDone };
-}
+import { act, waitFor } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { ApiError } from '../../../../core/http';
+import { ADDED, FIRST, LESSON, PREVIEW, setup } from './place-harness';
 
 describe('useStudentPlace', () => {
   it('asks nothing and saves nothing before a student is picked', () => {
@@ -59,7 +19,11 @@ describe('useStudentPlace', () => {
     act(() => result.current.setScope('remaining'));
     act(() => result.current.setCounted(false));
     expect(result.current.lessons).toBe(4);
-    expect(result.current.lines).toEqual({ cover: '4 few, later', money: null, told: 'told' });
+    expect(result.current.lines).toMatchObject({
+      cover: '4 few, later',
+      money: null,
+      told: 'told',
+    });
     act(() => result.current.save());
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
     expect(posted()).toHaveLength(1);
@@ -98,5 +62,52 @@ describe('useStudentPlace', () => {
     const ids = posted().map((ask) => (ask.body as { clientRequestId: string }).clientRequestId);
     expect(ids[1]).toBe(ids[0]);
     expect(ids[2]).not.toBe(ids[0]);
+  });
+
+  it('holds still while it saves: a second press never reports another choice as done', async () => {
+    let answer = (_: object): void => undefined;
+    const write = () => new Promise<object>((resolve) => (answer = resolve));
+    const { result, posted, onDone } = setup({ write });
+    act(() => result.current.pick(ADDED));
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.isSaving).toBe(true));
+    act(() => result.current.setScope('remaining'));
+    act(() => result.current.pick(null));
+    act(() => result.current.save());
+    expect(result.current).toMatchObject({ scope: 'one', student: ADDED });
+    answer({ lessons: 1, family_told: true });
+    await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
+    expect(posted()).toHaveLength(1);
+  });
+
+  it('a failed preview keeps its refusal; a failed refresh keeps the choices', async () => {
+    const refused = new ApiError(404, { code: 'lesson_not_found' });
+    const { result, answer } = setup({ preview: refused });
+    act(() => result.current.pick(ADDED));
+    await waitFor(() => expect(result.current.previewError).toBe(refused));
+    expect(result.current.isReady).toBe(false);
+    answer.preview = PREVIEW;
+    act(() => result.current.retryPreview());
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+    answer.preview = refused;
+    act(() => result.current.retryPreview());
+    await act(async () => Promise.resolve());
+    expect(result.current).toMatchObject({ isReady: true, previewError: null });
+    expect(result.current.lines).not.toBeNull();
+  });
+
+  it('who may leave: also a student on the weekly rule alone, from all the remaining ones', async () => {
+    const onRule = { ...ADDED, counted: true, on_lesson: false };
+    const { result, posted } = setup({
+      ...{ action: 'remove', students: [onRule], preview: { ...PREVIEW, remaining: 0 } },
+    });
+    expect(result.current.leaving.map((s) => s.id)).toEqual([FIRST]);
+    await waitFor(() => expect(result.current.leaving).toEqual([onRule]));
+    act(() => result.current.pick(onRule));
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+    act(() => result.current.save());
+    await waitFor(() => expect(posted()).toHaveLength(1));
+    expect(posted()[0]?.body).toMatchObject({ scope: 'remaining', seen: { lessons: 0 } });
   });
 });

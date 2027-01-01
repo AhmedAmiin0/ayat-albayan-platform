@@ -7,6 +7,7 @@ type Lesson = RouteParams<Routes['add']>;
 
 /** The students of one booked lesson; the app keeps its own query keys. */
 export interface LessonPlaceCalls {
+  students: (lesson: Lesson, signal?: AbortSignal) => Answer<'students'>;
   preview: (
     lesson: Lesson,
     query: RouteQuery<Routes['preview']>,

@@ -1249,7 +1249,7 @@
       "trial_date_subscribed": "This student is subscribed and needs no trial lesson. Change their lesson days instead.",
       "trial_date_invalid": "A new trial date is booked for one registered student only.",
       "trial_changed": "The upcoming trial date just changed; go back and pick the date once more.",
-      "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this package. If they are shared, open one of them from the schedule and take one of the students off first.",
+      "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this package. If they are shared, open the nearest lesson from the schedule and take the added student off it with “This lesson and all after it”.",
       "meeting_link_invalid": "The lesson link is not valid; it must start with https://",
       "course_held": "The subscription awaits payment: update the app or reload the page so the lesson days are saved; they are booked only after the payment",
       "invoice_family": "This invoice is not for a family in this lesson",
@@ -1387,8 +1387,8 @@
       "money": "How the lessons count",
       "counted": "On the student's own package",
       "free": "Not on their package",
-      "packageLeft": "{left} of {total} left on their package.",
-      "packageShort": "{left} of {total} left on their package, fewer than the lessons picked.",
+      "packageLeft": "{left} left on the package, {booked} of them booked.",
+      "packageShort": "{left} left on the package, {booked} of them booked: not enough for the lessons picked.",
       "packageNone": "This student has no running package.",
       "firstKept": "The time, the first student's package and the teacher's pay stay as they are.",
       "told": "Only this student's family gets the booking confirmation on WhatsApp.",
@@ -1399,7 +1399,25 @@
       "removeSubmit": "Take the student off",
       "added": "Student added to the lesson",
       "removed": "Student taken off the lesson",
-      "clashAt": "The student has another lesson on {when}. Pick this lesson only, or move their other lesson.",
+      "clashAt": "The student has another lesson on {when}. Move that other lesson first.",
+      "packageEarly": "The student's package starts on {date}, so lessons before that day will not count on it. Move the package's start day back first.",
+      "ownerStays": "The weekly schedule is on {name}'s package, so this student cannot leave the remaining lessons. Take the other student off first, or take {name} off this lesson only, and then change or stop the course as usual.",
+      "sharedLimits": "On a shared lesson neither family can confirm, move or cancel it in the app, and its recording is not shown to them.",
+      "filesSeen": "The lessons picked have files or voice notes, and the added student's family will see them.",
+      "freeMark": "Not on the package",
+      "onRuleOnly": "On the weekly schedule only",
+      "clashRest": "The student has another lesson on {when}. Pick this lesson only, or move that other lesson.",
+      "aloneAt": "The student is the only one on the lesson of {when}. Cancel that lesson alone first, then try again.",
+      "teacher": {
+        "one": {
+          "title": "A student left the lesson",
+          "body": "{student} was taken off the lesson of {when}. It goes on for the other students."
+        },
+        "remaining": {
+          "title": "A student left the lessons",
+          "body": "{student} was taken off the lesson of {when} and those after it. They go on for the other students."
+        }
+      },
       "error": {
         "lesson_changed": "The lesson changed since you opened it. Close it, open it again and choose again.",
         "lesson_not_found": "We couldn't find this lesson. Open the schedule again.",
@@ -1411,19 +1429,25 @@
         "series_rule": "This lesson belongs to a group course; its students are on the group's page.",
         "no_rule": "This lesson has no weekly schedule. Pick this lesson only.",
         "rule_not_active": "The weekly schedule of this lesson stopped or ended. Pick this lesson only.",
-        "course_paused": "One of the two students' lessons are paused. Resume them first.",
+        "course_paused": "The lessons of one of the two students are paused. Resume them from the student's file first.",
         "lesson_has_report": "One of these lessons has a report, so its students don't change.",
         "lesson_has_outcome": "Attendance was recorded on one of these lessons, so its students don't change.",
         "already_on_lesson": "This student is already on the lesson.",
-        "lesson_full": "The lesson has the most students it can hold, which is 10.",
-        "student_clash": "The student has another lesson at one of these times. Pick this lesson only, or move their other lesson.",
+        "lesson_full": "One of these lessons already has the most students allowed, 10.",
+        "student_clash": "The student has another lesson at one of these times. Move that other lesson first.",
         "not_on_lesson": "This student is not on this lesson.",
-        "last_student": "This is the last student on one of these lessons. Cancel the lesson instead.",
+        "last_student": "This is the last student on one of these lessons. Cancel that lesson alone first, then try again.",
         "request_reused": "An earlier choice was already saved. Close the lesson and open it again.",
         "gender_rule": "Not saved: girls are taught by women only.",
         "not_your_student": "This student isn't one of yours.",
-        "student_not_found": "This student doesn't exist."
+        "student_not_found": "This student doesn't exist.",
+        "last_of_rule": "This is the last student of the weekly schedule. Take off whoever was added to its lessons first, then cancel “This lesson and all after it”.",
+        "course_owner": "The weekly schedule is on this student's package. Take the other student off first, or take this student off this lesson only, and then change or stop the course as usual."
       }
+    },
+    "shared": {
+      "named": "{student} has a place on lessons shared with another student. Open the lesson of {when} from the schedule, take {student} off it with “This lesson and all after it”, then try again.",
+      "paused": "{student} has a place on a weekly schedule that is paused. Resume the paused course first, take {student} off its lessons, then try again."
     },
     "title": "Lessons",
     "actions": "Lesson actions",
@@ -1448,6 +1472,7 @@
       "rule_not_active": "This schedule is paused or has ended, so it can't be edited",
       "series_rule": "This lesson belongs to a group course. Change or cancel this lesson only, or edit the times on the group's page.",
       "group_lesson": "This lesson belongs to a group course, so one family's yes doesn't confirm it.",
+      "course_unattributed": "A student of another family is on these lessons. Open the nearest lesson from the schedule, take the added student off it with “This lesson and all after it”, then try again.",
       "no_rule": "This lesson isn't part of a weekly schedule. Change or cancel this lesson only.",
       "no_occurrences": "No lessons in this period. Pick an earlier start date.",
       "range_too_large": "The period is too long. Pick a month or less.",
@@ -2869,6 +2894,7 @@
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
         "has_lessons": "A package with held or counted lessons cannot be cancelled.",
         "has_commission": "This package cannot be cancelled: a later package of the same student already earned a commission.",
+        "course_unattributed": "A student of another family is on these lessons. Open the nearest lesson from the schedule, take the added student off it with “This lesson and all after it”, then try again.",
         "already_cancelled": "This package is already cancelled.",
         "subscription_not_found": "This package no longer exists.",
         "not_your_student": "This student is not one of yours."
@@ -10471,7 +10497,7 @@
       "start_date_changed": "The subscription start date just changed; reopen the window",
       "teacher_inactive": "This teacher is inactive",
       "teacher_not_found": "Teacher not found",
-      "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this subscription. If they are shared, open one of them from the schedule and take one of the students off first.",
+      "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this subscription. If they are shared, open the nearest lesson from the schedule and take the added student off it with “This lesson and all after it”.",
       "refund_exceeds_allowed": "The amount is above the refund due",
       "refund_not_allowed": "You are not allowed to refund",
       "stripe_not_configured": "Online payment is not set up, so the card cannot be refunded",
@@ -10588,6 +10614,7 @@
       "invalid_range": "Pick a last day on or after the start day",
       "already_paused": "The course is already paused",
       "pause_not_open": "This pause has already ended",
+      "course_unattributed": "A student of another family is on these lessons. Open the nearest lesson from the schedule, take the added student off it with “This lesson and all after it”, then try again.",
       "student_not_found": "Student not found",
       "generic": "Could not save the pause. Try again."
     },

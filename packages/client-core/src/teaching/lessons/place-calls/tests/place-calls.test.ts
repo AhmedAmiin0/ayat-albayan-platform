@@ -17,12 +17,23 @@ const clientAnswering = (answer: unknown) => {
 
 describe('lessonPlaceCalls (R-SCH-13)', () => {
   it('asks what each choice touches for that student', async () => {
-    const answer = { remaining: 4, package: null, family_told: true };
+    const answer = {
+      ...{ remaining: 4, owner: false, package: null, family_told: true },
+      has_files: { one: false, remaining: false },
+    };
     const { calls, request } = clientAnswering(answer);
     await expect(calls.preview({ id: ID }, { studentId: ID, action: 'add' })).resolves.toEqual(
       answer,
     );
     const path = `/lessons/${ID}/student-places?studentId=${ID}&action=add`;
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ method: 'GET', path }));
+  });
+
+  it('reads who is on the lesson or on its weekly rule alone', async () => {
+    const student = { id: ID, name: 'ليان', code: null, counted: false, on_lesson: false };
+    const { calls, request } = clientAnswering({ students: [student] });
+    await expect(calls.students({ id: ID })).resolves.toEqual({ students: [student] });
+    const path = `/lessons/${ID}/students`;
     expect(request).toHaveBeenCalledWith(expect.objectContaining({ method: 'GET', path }));
   });
 
