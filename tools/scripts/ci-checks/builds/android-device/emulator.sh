@@ -51,6 +51,9 @@ done
 for key in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global "$key" 0 || true
 done
+# A busy runner makes the phone's own launcher «not responding», and that dialog covers every app.
+# Without dialogs Android closes what hangs, so a hang of our app still fails its flow.
+adb shell settings put global hide_error_dialogs 1
 adb shell settings put system screen_off_timeout 1800000 || true
 adb shell svc power stayon true || true
 # The academy's clock: Riyadh, as most of its families and staff.
