@@ -36,3 +36,19 @@ test('without follow the pills are not wrapped (the family app is unchanged)', a
   expect(screen.queryByTestId('pill-slot-s3')).toBeNull();
   expect(screen.getByRole('tab', { name: 'د' })).toBeTruthy();
 });
+
+test('follow with nothing picked wraps no pill and scrolls nowhere', async () => {
+  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => undefined);
+  await render(
+    <FilterPills
+      follow
+      accessibilityLabel="المراحل"
+      items={items}
+      value={null}
+      onChange={jest.fn()}
+    />,
+  );
+  expect(screen.queryByTestId('pill-slot-s3')).toBeNull();
+  expect(scrollTo).not.toHaveBeenCalled();
+  scrollTo.mockRestore();
+});
