@@ -7,6 +7,7 @@ import { balanceOf, OLD_SUB_ID, payment, subscription } from '@/payments/fixture
 import { bookingServer } from '@/payments/testing/booking-server';
 import { button, openAndEnter, paid, paymentServer, record } from '@/payments/testing/payment-form';
 import { createTestQueryClient } from '@/test/query';
+import { earlierLine } from '@/test/earlier-line';
 
 // The form is opened again and an earlier payment turns up: it never passes for the new entry.
 const mockApi = mockCall();
@@ -42,9 +43,9 @@ test('another amount is entered while the form waits: it says what was booked an
   await openAndEnter(client);
   await typed('60');
   await server.answers();
-  expect(await screen.findByText(said(p.bookedEarlier, 40))).toBeTruthy();
+  expect(await screen.findByText(earlierLine(money(40, 'SAR')))).toBeTruthy();
   expect(mockBack).not.toHaveBeenCalled();
-  expect(screen.getByLabelText(p.amount)).toHaveProp('value', '60');
+  expect(screen.getByLabelText(p.amount)).toHaveProp('value', '');
   await quiet();
   await typed('40');
   expect(mockBack).not.toHaveBeenCalled();
@@ -70,7 +71,7 @@ test('the read that counts the lost payment lands under the open form: it is not
   await record();
   await sent(2);
   await server.answers();
-  expect(await screen.findByText(said(p.bookedEarlier, 40))).toBeTruthy();
+  expect(await screen.findByText(earlierLine(money(40, 'SAR')))).toBeTruthy();
   expect(mockBack).not.toHaveBeenCalled();
   expect(server.bookings()).toEqual([40]);
 });

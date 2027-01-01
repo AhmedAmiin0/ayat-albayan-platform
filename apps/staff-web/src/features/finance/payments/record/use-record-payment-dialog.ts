@@ -5,7 +5,8 @@ import { useId, useState, type SubmitEvent } from 'react';
 import { t, useUploadMaxBytes } from '@ab/web-kit';
 import { receiptProblem } from '@/features/finance/payments/attachments/ReceiptField';
 import type { SubscriptionView } from '@/features/finance/subscriptions';
-import { dueIn } from './payment-texts';
+import { dueIn, earlierText } from './payment-texts';
+import { usePickedPackage } from './picked-package';
 import type {
   EntryProblems,
   PaymentInput,
@@ -34,12 +35,17 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
   const { subscription, invoiceId, kind = 'payment', onClose, onSaved } = props;
   const maxBytes = useUploadMaxBytes();
   const [student, setStudent] = useState<StudentLabel | null>(props.student ?? null);
-  const [picked, setPicked] = useState<SubscriptionView | null>(subscription ?? null);
+  const { sub, now, pick, paidEarlier } = usePickedPackage(subscription);
   const [problems, setProblems] = useState(NO_PROBLEMS);
   const { values, ...entry } = usePaymentEntry(subscription, kind);
-  const save = useRecordPayment({ sub: picked, kind }, (booked, _input, sent) => {
+  const tell = (left: SubscriptionView) => {
+    paidEarlier(left);
+    // The next payment is typed on purpose: a second press of the same amount would book too much.
+    entry.setFields({ amount: '' });
+  };
+  const save = useRecordPayment({ sub, kind }, (booked, _input, sent) => {
     if (sent.asked) onSaved();
-    else setPicked(withPayment(sent, booked));
+    else tell(withPayment(sent, booked));
   });
   return {
     ...entry,
@@ -49,18 +55,18 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
     maxBytes,
     student,
     setStudent,
-    picked,
+    picked: sub,
     problems,
     saving: save.saving,
     blocked: save.blocked,
-    earlier: save.earlier,
+    earlier: save.earlier && earlierText(save.earlier, now),
     error: save.error,
-    due: dueIn(picked, { kind, currency: values.currency }),
+    due: dueIn(sub, { kind, currency: values.currency }),
     // Left under way, it could not say what the answer was: a refusal, or another amount booked.
     close: save.saving ? noop : onClose,
-    pick: (sub: SubscriptionView | null) => {
-      setPicked(sub);
-      if (sub) entry.startWith(sub);
+    pick: (chosen: SubscriptionView | null) => {
+      pick(chosen);
+      if (chosen) entry.startWith(chosen);
     },
     submit: (e: SubmitEvent) => {
       e.preventDefault();
@@ -68,8 +74,8 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
       const amount = parseAmount(values.form.amount);
       const receipt = bad && t.payments.error[bad];
       setProblems({ amount: amountProblem(values.form.amount), receipt });
-      if (bad || amount === null || !picked) return;
-      save.send({ sub: picked, ...values, amount, invoiceId });
+      if (bad || amount === null || !sub) return;
+      save.send({ sub, ...values, amount, invoiceId });
     },
   };
 }

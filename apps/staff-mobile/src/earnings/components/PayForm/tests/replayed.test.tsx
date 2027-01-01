@@ -11,8 +11,9 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
+import { touched } from '@/test/touch-again';
+import { earlierLine } from '@/test/earlier-line';
 
-// The first try never arrived and its form was closed; a colleague has paid by the next one.
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -23,7 +24,9 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 't1' }),
 }));
 
-test('this press is recorded: it is not called an earlier one', async () => {
+beforeEach(() => mockApi.reset());
+
+test('the first try never arrived, and a colleague has paid since: this press is recorded', async () => {
   const server = earningsServer(mockApi);
   const client = createTestQueryClient();
   await openAndEnter(client, 40);
@@ -38,6 +41,16 @@ test('this press is recorded: it is not called an earlier one', async () => {
   await waitFor(() => expect(server.ids()).toHaveLength(2));
   await server.answers();
   expect(await screen.findByText(t.earnings.saved)).toBeTruthy();
-  expect(screen.queryByText(t.payments.bookedEarlier.replace('{amount}', egp(40)))).toBeNull();
+  expect(screen.queryByText(earlierLine(egp(40)))).toBeNull();
   expect(server.bookings()).toEqual([40]);
+});
+
+test('touched again just after the answer: one payment', async () => {
+  const server = earningsServer(mockApi);
+  await openAndEnter(createTestQueryClient(), 40);
+  const button = await touched(t.earnings.confirm);
+  await server.answers();
+  await button.again();
+  expect(await screen.findByText(t.earnings.saved)).toBeTruthy();
+  expect(server.ids()).toHaveLength(1);
 });

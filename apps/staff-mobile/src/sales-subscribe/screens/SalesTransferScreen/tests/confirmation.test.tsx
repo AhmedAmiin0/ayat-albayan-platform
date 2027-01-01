@@ -19,6 +19,7 @@ import {
   saveThenLookAway,
   transfersOf,
 } from '@/sales-subscribe/testing/transfer-screen';
+import { earlierLine } from '@/test/earlier-line';
 
 // A booking belongs to its package. Until the family is read again its old rest is still listed,
 // and a form for it would book the same transfer twice.
@@ -115,7 +116,7 @@ test('the answer is lost and the amount is changed: the earlier amount is what i
   mockApi.onWrite(() => hundred);
   await save();
   await confirmed();
-  const earlier = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));
+  const earlier = earlierLine(money(100, 'SAR'));
   expect(screen.getByText(earlier)).toBeTruthy();
 });
 

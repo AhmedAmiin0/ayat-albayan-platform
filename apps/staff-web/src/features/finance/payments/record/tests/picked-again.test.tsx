@@ -1,3 +1,4 @@
+import { earlierWords } from '@ab/client-core';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,7 +25,10 @@ const paidOf = (paid: number) =>
 /** The line of the picked package; the list to pick from says the same. */
 const LINE = { selector: 'p' };
 const said = (amount: number) =>
-  t.payments.bookedEarlier.replace('{amount}', moneyText(amount, WEEKLY.currency));
+  earlierWords(t.payments, {
+    amount: moneyText(amount, WEEKLY.currency),
+    rest: moneyText(WEEKLY.price - amount, WEEKLY.currency),
+  });
 
 let server = paymentsServer();
 /** Its lists count what it has booked. */
@@ -72,6 +76,7 @@ describe('a lost payment, and its package picked again on a sum that counts it',
     press();
     expect(await dialog.findByText(said(72.5))).toBeTruthy();
     expect(onSaved).not.toHaveBeenCalled();
+    fireEvent.change(amount(), { target: { value: '72.5' } });
     press();
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
     expect(server.booked()).toEqual(['sub-1: 72.5', 'sub-1: 72.5']);

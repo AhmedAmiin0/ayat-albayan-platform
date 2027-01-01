@@ -1,3 +1,4 @@
+import { earlierWords } from '@ab/client-core';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,8 +28,11 @@ const posts = () =>
     .filter((w) => w.path === '/payments')
     .map((w) => sentBody.parse(w.body));
 const balanceReads = () => mockApi.reads().filter((r) => r.path.endsWith('/balance')).length;
-const said = (amount: number, currency: string) =>
-  t.payments.bookedEarlier.replace('{amount}', moneyText(amount, currency));
+const said = (amount: number, currency: string, rest?: number) =>
+  earlierWords(t.payments, {
+    amount: moneyText(amount, currency),
+    rest: rest === undefined ? undefined : moneyText(rest, 'SAR'),
+  });
 
 /** Uploads are answered with one new path each; a payment with `answer`. */
 const answerPayments = (answer: () => PaymentView) => {
@@ -44,6 +48,10 @@ const answerPayments = (answer: () => PaymentView) => {
   );
 };
 
+type Dialog = ReturnType<typeof within>;
+const amount = (dialog: Dialog) =>
+  dialog.getByRole('textbox', { name: new RegExp(t.payments.amount) });
+
 async function openDialog() {
   render(
     <QueryClientProvider client={signedIn()}>
@@ -52,8 +60,7 @@ async function openDialog() {
   );
   fireEvent.click(await screen.findByRole('button', { name: t.payments.record }));
   const dialog = within(await screen.findByRole('dialog'));
-  const type = (value: string) =>
-    fireEvent.change(dialog.getByLabelText(new RegExp(t.payments.amount)), { target: { value } });
+  const type = (value: string) => fireEvent.change(amount(dialog), { target: { value } });
   const save = () => fireEvent.click(dialog.getByRole('button', { name: t.payments.record }));
   /** The first press: the server books it, its answer never comes. */
   const lose = async (value: string) => {
@@ -70,7 +77,9 @@ async function openDialog() {
 describe('RecordPaymentDialog: the amount was changed after a lost answer', () => {
   beforeEach(() => {
     mockApi.reset();
-    mockApi.onRead(() => balanceOf([WEEKLY]));
+    mockApi.onRead(({ path }) =>
+      path.startsWith('/subscriptions') ? { items: [] } : balanceOf([WEEKLY]),
+    );
     uploadToSignedUrl.mockResolvedValue({ data: {}, error: null });
   });
 
@@ -83,7 +92,7 @@ describe('RecordPaymentDialog: the amount was changed after a lost answer', () =
     save();
     expect(await dialog.findByText(said(80, 'SAR'))).toBeTruthy();
     expect(screen.queryByText(t.payments.saved)).toBeNull();
-    expect(dialog.getByDisplayValue('65')).toBeTruthy();
+    expect(amount(dialog)).toHaveProperty('value', '');
     expect(balanceReads()).toBeGreaterThan(readsBefore);
     const left = t.payments.paidOf
       .replace('{paid}', moneyText(80, 'SAR'))
@@ -91,6 +100,10 @@ describe('RecordPaymentDialog: the amount was changed after a lost answer', () =
     expect(dialog.getByText(new RegExp(left))).toBeTruthy();
     expect(dialog.queryByRole('status')).toBeNull();
     answerPayments(() => ({ ...PAYMENT, amount: 65 }));
+    save();
+    expect(await dialog.findByText(t.common.required)).toBeTruthy();
+    expect(posts()).toHaveLength(2);
+    type('65');
     save();
     expect(await screen.findByText(t.payments.saved)).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -123,6 +136,7 @@ describe('RecordPaymentDialog: the amount was changed after a lost answer', () =
     answerPayments(() => ({ ...PAYMENT, amount: 80 }));
     save();
     expect(await dialog.findByText(said(80, 'SAR'))).toBeTruthy();
+    type('65');
     save();
     await waitFor(() => expect(posts()).toHaveLength(3));
     const [first, second, third] = posts().map((body) => body.attachments);

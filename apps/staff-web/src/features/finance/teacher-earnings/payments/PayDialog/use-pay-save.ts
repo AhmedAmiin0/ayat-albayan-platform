@@ -43,8 +43,8 @@ function useSentEntry({ teacher, selected }: PayDialogProps) {
   return sent?.values;
 }
 
-/** The pay's save, with what may still be paid from here. */
-export function usePaySave(props: PayDialogProps) {
+/** The pay's save, with what may still be paid from here; `onEarlier`: another one was booked. */
+export function usePaySave(props: PayDialogProps, onEarlier: () => void) {
   const { teacher, selected, outstanding, paid, onSaved } = props;
   const owed = payCeiling(selected, outstanding);
   // As it was when the dialog opened, less what it finds booked: after a lost answer the balance
@@ -52,6 +52,7 @@ export function usePaySave(props: PayDialogProps) {
   // still go out. The server refuses an overpayment.
   const [ceiling, setCeiling] = useState(owed);
   const [paidAtFirst] = useState(paid);
+  const [counted, setCounted] = useState(false);
   const sent = useSentEntry(props);
   const ids = earningIdsOf(selected);
   const save = usePayTeacher(
@@ -63,17 +64,25 @@ export function usePaySave(props: PayDialogProps) {
         isSent(result, sent) && (sent.own || sameEarnings(sent.input.earningIds, ids)),
       onAnswer: ({ payment, replayed }, _input, { asked, mark, bookedBy }) => {
         if (asked) onSaved(replayed);
-        // A payment first sent on a lower sum is counted in what the dialog opened with.
-        if (asked || Number(mark.standing) < paidAtFirst) return;
+        else onEarlier();
+        // First sent on a lower sum, it may be counted in what the dialog opened with.
+        const mayBeCounted = Number(mark.standing) < paidAtFirst;
+        setCounted(mayBeCounted);
+        if (asked || mayBeCounted) return;
         const taken = paidTowards({ payment, sends: sendsOf(bookedBy), earningIds: ids });
         setCeiling((held) => Math.max(0, held - taken));
       },
     },
   );
+  const left = Math.min(owed, ceiling);
+  // The ticked sessions stay as they were when they were ticked.
+  const unsure = counted && ids !== undefined;
   return {
     ...save,
     ceiling,
-    owed: Math.min(owed, ceiling),
+    owed: left,
+    /** What the sessions still owe, when that is known. */
+    rest: unsure ? undefined : left,
     earlier: save.earlier?.payment,
     sent,
   };

@@ -15,6 +15,7 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
+import { earlierLine } from '@/test/earlier-line';
 
 // The form is opened again and an earlier payment turns up: it never passes for the new entry.
 const mockApi = mockCall();
@@ -28,7 +29,7 @@ jest.mock('expo-router', () => ({
 }));
 
 const e = t.earnings;
-const booked = (amount: number) => t.payments.bookedEarlier.replace('{amount}', egp(amount));
+const booked = (amount: number) => earlierLine(egp(amount));
 const payTicked = e.payChosen.replace('{count}', '1');
 const tick = (name: RegExp) => fireEvent.press(screen.getByRole('checkbox', { name }));
 
@@ -70,7 +71,7 @@ test('another amount was entered while it waited: it stays and says what was boo
   await enter(20);
   await server.answers();
   expect(await screen.findByText(booked(30))).toBeTruthy();
-  expect(screen.getByLabelText(t.payments.amount)).toHaveProp('value', '20');
+  expect(screen.getByLabelText(t.payments.amount)).toHaveProp('value', '');
 });
 
 test('nothing was entered meanwhile: the form closes with the answer', async () => {

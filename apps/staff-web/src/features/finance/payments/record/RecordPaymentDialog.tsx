@@ -5,7 +5,7 @@ import { AttachmentsField } from '@/features/finance/payments/attachments/Attach
 import { ReceiptField } from '@/features/finance/payments/attachments/ReceiptField';
 import { CancelActions } from './CancelActions';
 import { paidAtDay } from './pay-day';
-import { dialogTitle, earlierText, paidOfText, saveErrorText, submitLabel } from './payment-texts';
+import { dialogTitle, paidOfText, saveErrorText, submitLabel } from './payment-texts';
 import { PaymentFields } from './PaymentFields';
 import type { RecordPaymentDialogProps } from './RecordPaymentDialog.types';
 import { ShortfallNote } from './ShortfallNote';
@@ -96,7 +96,7 @@ export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
             />
           )}
         </fieldset>
-        {pay.earlier && <FormAlert>{earlierText(pay.earlier)}</FormAlert>}
+        {pay.earlier && <FormAlert>{pay.earlier}</FormAlert>}
         {pay.error && <FormAlert>{saveErrorText(pay.error)}</FormAlert>}
       </form>
     </Dialog>

@@ -14,6 +14,8 @@ export function useFamilyRead(chat: SalesTransferStepProps['chat'], known: boole
   const list = useQuery({ ...salesFamilyQuery(phone), enabled: phone !== '' });
   const waits = phone !== '' && !known && !isCurrent(list);
   return {
+    /** The sums are those of now. */
+    current: isCurrent(list),
     waits,
     problem: waits ? whyOld(list, t.common.loadFailed) : null,
     readAgain: () => void list.refetch(),

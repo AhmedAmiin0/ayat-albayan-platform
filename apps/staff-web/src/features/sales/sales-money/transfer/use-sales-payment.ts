@@ -22,6 +22,8 @@ interface SalesPaymentOptions {
   listed: SalesMoneySubscriptionView | undefined;
   bind: Bind;
   onSaved: (payment: SalesPaymentView) => void;
+  /** An earlier transfer was booked in place of this one. */
+  onEarlier: () => void;
 }
 
 /** What a transfer is recorded on: a package. */
@@ -29,7 +31,8 @@ export const transferTarget = (subscriptionId: string): string =>
   `sales-payment ${subscriptionId}`;
 
 /** R-ASST-04: one payment of the package, in its own currency; told once it is booked as sent. */
-export function useSalesPayment({ subscriptionId, listed, bind, onSaved }: SalesPaymentOptions) {
+export function useSalesPayment(options: SalesPaymentOptions) {
+  const { subscriptionId, listed, bind, onSaved, onEarlier } = options;
   const client = useQueryClient();
   const receiptPaths = useReceiptPaths(bind);
   const save = useMoneySave<TransferInput, SalesPaymentRecorded>({
@@ -52,6 +55,7 @@ export function useSalesPayment({ subscriptionId, listed, bind, onSaved }: Sales
     fits: (payment, { input }) => isBookedAsSent(payment, input),
     onAnswer: (payment, _input, sent) => {
       if (sent.asked) onSaved(payment);
+      else onEarlier();
     },
   });
   return { ...save, sub: packageNow(listed, save.last) };

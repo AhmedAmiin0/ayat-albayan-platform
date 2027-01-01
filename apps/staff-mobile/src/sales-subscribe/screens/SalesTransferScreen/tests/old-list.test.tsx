@@ -11,6 +11,7 @@ import {
   openTransfer,
   save,
 } from '@/sales-subscribe/testing/transfer-screen';
+import { earlierLine } from '@/test/earlier-line';
 
 // The mother's chat keeps the list that it read before the father's chat sent a transfer.
 const mockApi = mockCall();
@@ -66,6 +67,6 @@ test('lost before that, and counted by the new list: the press is answered as an
   mockApi.onWrite(() => ({ ...hundred, replayed: true }));
   await enterAmount('100');
   await save();
-  const earlier = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));
+  const earlier = earlierLine(money(100, 'SAR'));
   expect(await screen.findByText(earlier)).toBeTruthy();
 });

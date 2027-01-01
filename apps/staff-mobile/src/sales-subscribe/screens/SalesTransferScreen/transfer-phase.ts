@@ -1,6 +1,6 @@
 import type { SalesFamilyView, SalesMoneySubscriptionView } from '@ab/shared';
 import { cancelOffered } from '@ab/money';
-import type { Booking } from '@/sales-subscribe/lib/transfer-entries';
+import { type Booking, inList } from '@/sales-subscribe/lib/transfer-entries';
 import type { TransferPhase } from './SalesTransferScreen.types';
 
 type Package = SalesMoneySubscriptionView;
@@ -27,6 +27,15 @@ export const transferPhase = (read: FamilyRead): TransferPhase =>
 
 const listed = (packages: readonly Package[], id: string | undefined): boolean =>
   packages.some((p) => p.id === id);
+
+/** What the package of a booking owes by a list read after it: nothing once it is not on it. */
+export const restAfter = (
+  open: readonly Package[],
+  { booking, readAt }: { booking: Booking | undefined; readAt: number },
+): number | undefined =>
+  booking && inList(booking, readAt)
+    ? (open.find(({ id }) => id === booking.payment.subscription_id)?.due ?? 0)
+    : undefined;
 
 /** What the family's list says of the package on the screen. */
 export function standing(

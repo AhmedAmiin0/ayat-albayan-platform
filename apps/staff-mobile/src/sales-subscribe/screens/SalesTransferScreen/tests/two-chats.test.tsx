@@ -13,6 +13,7 @@ import {
   requestIdsOf,
   save,
 } from '@/sales-subscribe/testing/transfer-screen';
+import { earlierLine } from '@/test/earlier-line';
 
 // A family has two numbers, each with its own chat, and both chats list the same package.
 const mockApi = mockCall();
@@ -112,6 +113,6 @@ test('without an answer, and counted before this chat was opened: it asks for th
   await save();
   await waitFor(() => expect(requestIdsOf(mockApi)).toHaveLength(2));
   expect(new Set(requestIdsOf(mockApi)).size).toBe(1);
-  const earlier = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));
+  const earlier = earlierLine(money(100, 'SAR'));
   expect(await screen.findByText(earlier)).toBeTruthy();
 });

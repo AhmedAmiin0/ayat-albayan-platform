@@ -11,6 +11,7 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
+import { earlierLine } from '@/test/earlier-line';
 
 // An earlier payment for one lesson turns up in the form of another one: it owes as much as before.
 const mockApi = mockCall();
@@ -24,7 +25,7 @@ jest.mock('expo-router', () => ({
 }));
 
 const e = t.earnings;
-const booked = (amount: number) => t.payments.bookedEarlier.replace('{amount}', egp(amount));
+const booked = (amount: number) => earlierLine(egp(amount));
 const payTicked = e.payChosen.replace('{count}', '1');
 const tick = (name: RegExp) => fireEvent.press(screen.getByRole('checkbox', { name }));
 

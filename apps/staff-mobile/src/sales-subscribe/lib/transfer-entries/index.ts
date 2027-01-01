@@ -6,7 +6,14 @@ export {
   offeredAnew,
   withSent,
 } from './sent-entries';
-export { besides, bookedEntry, changedEntry, heldSubs, leftEntry } from './transfer-entries';
+export {
+  besides,
+  bookedEntry,
+  changedEntry,
+  heldSubs,
+  inList,
+  leftEntry,
+} from './transfer-entries';
 export {
   type BookedAnswer,
   type Booking,

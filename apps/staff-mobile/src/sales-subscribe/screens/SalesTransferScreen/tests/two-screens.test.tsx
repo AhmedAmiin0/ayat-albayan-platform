@@ -10,6 +10,7 @@ import { familyOf, kid, openSub, salesPayment } from '@/sales-subscribe/testing/
 import { drawn } from '@/sales-subscribe/testing/transfer-screen';
 import { bookingServer } from '@/test/one-booking';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
+import { earlierLine } from '@/test/earlier-line';
 
 // One transfer screen is opened over another that stays below it, both for the same package.
 const mockApi = mockCall();
@@ -111,7 +112,7 @@ test('entered on both, lost above and counted: pressed below, that is an earlier
   await press('above');
   await press('below');
   expect(server.bookings()).toBe(1);
-  expect(on('below').getByText(named(t.payments.bookedEarlier, 90))).toBeTruthy();
+  expect(on('below').getByText(earlierLine(money(90, 'SAR')))).toBeTruthy();
 });
 
 test.each([

@@ -1,8 +1,10 @@
+import { earlierWords } from '@ab/client-core';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { money, t } from '@ab/mobile-kit';
 import { TreeBaseProvider } from '@/core/nav/tree-base';
 import { KID, salesPayment } from '@/sales-subscribe/testing/fixtures';
 import { TransferDone } from '@/sales-subscribe/components/TransferDone/TransferDone';
+import { earlierLine } from '@/test/earlier-line';
 
 const mockPush = jest.fn();
 const mockDismissTo = jest.fn();
@@ -36,10 +38,13 @@ test('the admin tree (double role) links without a prefix', async () => {
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/inbox/sales-course', params: { studentId: KID } });
 });
 
-test('the payment of an earlier press: her last amount is not called saved', async () => {
-  const earlier = t.payments.bookedEarlier.replace('{amount}', money(180, 'SAR'));
-  await render(<TransferDone payment={salesPayment()} onDone={jest.fn()} />);
-  expect(screen.queryByText(earlier)).toBeNull();
-  await screen.rerender(<TransferDone payment={salesPayment()} earlier onDone={jest.fn()} />);
-  expect(screen.getByText(earlier)).toBeTruthy();
+test('the payment of an earlier press: her last amount is not called saved, the rest is named', async () => {
+  const said = (rest?: string) => earlierWords(t.payments, { amount: money(180, 'SAR'), rest });
+  const done = { payment: salesPayment(), onDone: jest.fn() };
+  await render(<TransferDone {...done} rest={20} />);
+  expect(screen.queryByText(earlierLine(money(180, 'SAR')))).toBeNull();
+  await screen.rerender(<TransferDone {...done} earlier />);
+  expect(screen.getByText(said())).toBeTruthy();
+  await screen.rerender(<TransferDone {...done} earlier rest={20} />);
+  expect(screen.getByText(said(money(20, 'SAR')))).toBeTruthy();
 });

@@ -1,3 +1,4 @@
+import { earlierWords } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -7,6 +8,7 @@ import { PaymentScreen } from '@/payments/screens/PaymentScreen/PaymentScreen';
 import { losingFirstAnswer } from '@/payments/testing/losing-first-answer';
 import { onTheWay } from '@/payments/testing/on-the-way';
 import { renderWithQuery } from '@/test/query';
+import { earlierLine } from '@/test/earlier-line';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -25,7 +27,7 @@ interface Body {
   amount: number;
 }
 const sent = () => mockApi.writes().map((w) => w.body as Body);
-const earlier = p.bookedEarlier.replace('{amount}', money(40, 'SAR'));
+const earlier = earlierLine(money(40, 'SAR'));
 const amount = () => screen.findByLabelText(p.amount);
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 const record = () => press(p.mobile.record);
@@ -57,10 +59,17 @@ test('the amount is corrected after a lost answer: it says what was recorded, th
   expect(await screen.findByText(earlier)).toBeTruthy();
   expect(mockBack).not.toHaveBeenCalled();
   expect(screen.queryByText(p.mobile.offline)).toBeNull();
-  expect(await amount()).toHaveProp('value', '60');
   await screen.findByRole('button', { name: p.mobile.record });
   expect(screen.getByText(paidOf(older(40)))).toBeTruthy();
+  const rest = money(older(40).price - 40, 'SAR');
+  const named = earlierWords(p, { amount: money(40, 'SAR'), rest });
+  expect(screen.getByText(named)).toBeTruthy();
+  expect(await amount()).toHaveProp('value', '');
+  await record();
+  expect(screen.getByText(t.common.required)).toBeTruthy();
+  expect(sent()).toHaveLength(2);
 
+  await fireEvent.changeText(await amount(), '60');
   await record();
   await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
   expect(screen.queryByText(earlier)).toBeNull();
@@ -107,5 +116,5 @@ test('another package is picked only once the answer is there: it is about the o
   await fireEvent.press(pill(subscription()));
   expect(pill(subscription())).toBeChecked();
   expect(screen.queryByText(earlier)).toBeNull();
-  expect(await amount()).toHaveProp('value', '60');
+  expect(await amount()).toHaveProp('value', '');
 });

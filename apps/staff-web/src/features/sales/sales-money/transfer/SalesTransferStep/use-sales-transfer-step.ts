@@ -1,4 +1,4 @@
-import { useServerNow } from '@ab/client-core';
+import { earlierWords, useServerNow } from '@ab/client-core';
 import { parseAmount } from '@ab/money';
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { t, useUploadMaxBytes } from '@ab/web-kit';
@@ -25,20 +25,35 @@ const listedNow = (
   picked: Package | undefined,
 ): Package | undefined => packages.find(({ id }) => id === picked?.id) ?? fixed ?? undefined;
 
+/** What the family's list of now says is owed: it lists only packages that owe. */
+const leftOf = (packages: readonly Package[], sub: Package | undefined): number =>
+  packages.find(({ id }) => id === sub?.id)?.due ?? 0;
+
 const bindFor = ({ bindOf }: SalesTransferStepProps, picked: Package | undefined): Bind =>
   picked && bindOf ? bindOf(picked.student.id) : {};
 
-const bookedText = ({ amount, currency }: SalesPaymentView): string =>
-  t.payments.bookedEarlier.replace('{amount}', moneyText(amount, currency));
+/** `left`: what the package owes, once its list was read after the payment. */
+const bookedText = ({ amount, currency }: SalesPaymentView, left: number | undefined): string =>
+  earlierWords(t.payments, {
+    amount: moneyText(amount, currency),
+    rest: left === undefined ? undefined : moneyText(left, currency),
+  });
 
 interface Outcome {
   earlier: SalesPaymentView | undefined;
   error: Error | null;
 }
 
-/** What the last transfer came to, when it is not the one entered. */
-const problemOf = ({ earlier, error }: Outcome): string | null =>
-  earlier ? bookedText(earlier) : error && transferErrorText(error);
+/** What the last transfer came to when it is not the one entered, and why the list is old. */
+function problemsOf(
+  { earlier, error }: Outcome,
+  family: Pick<ReturnType<typeof useFamilyRead>, 'current' | 'problem'>,
+  left: number,
+): string[] {
+  const booked = earlier && bookedText(earlier, family.current ? left : undefined);
+  const lines = [booked ?? (error && transferErrorText(error)), family.problem];
+  return lines.filter((text) => typeof text === 'string');
+}
 
 /** A smaller amount leaves the package unpaid but still saves (R-ASST-04). */
 export function useSalesTransferStep(props: SalesTransferStepProps) {
@@ -53,7 +68,9 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
   const [amountError, setAmountError] = useState<string | null>(null);
   const bind = bindFor(props, picked);
   const listed = listedNow(props, picked);
-  const save = useSalesPayment({ subscriptionId: picked?.id ?? '', listed, bind, onSaved });
+  const onEarlier = () => entry.setForm({ amount: '' });
+  const pays = { subscriptionId: picked?.id ?? '', listed, bind };
+  const save = useSalesPayment({ ...pays, onSaved, onEarlier });
   const { sub, saving, blocked } = save;
   const family = useFamilyRead(chat, save.known);
   const form = entry.formOf(sub);
@@ -79,7 +96,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
     close: heldClose(saving, onClose),
     pick,
     submit,
-    problems: [problemOf(save), family.problem].filter((text) => text !== null),
+    problems: problemsOf(save, family, leftOf(packages, sub)),
     entry: {
       form,
       setForm: entry.setForm,

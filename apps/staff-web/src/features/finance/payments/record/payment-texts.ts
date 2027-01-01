@@ -1,4 +1,5 @@
 import type { PaymentKind } from '@ab/catalog';
+import { earlierWords } from '@ab/client-core';
 import { dueOf, owedFor, type PaymentView } from '@ab/money';
 import { t } from '@ab/web-kit';
 import {
@@ -35,10 +36,11 @@ export const paidOfText = (sub: SubscriptionView): string =>
     .replace('{paid}', moneyText(sub.paid, sub.currency))
     .replace('{price}', moneyText(owedFor(sub), sub.currency));
 
-/** The booked amount as the family sent it, not the converted one. */
-export function earlierText(booked: PaymentView): string {
+/** The booked amount as the family sent it, not the converted one; `now`: read after it. */
+export function earlierText(booked: PaymentView, now: SubscriptionView | undefined): string {
   const { amount, currency } = booked.original ?? booked;
-  return t.payments.bookedEarlier.replace('{amount}', moneyText(amount, currency));
+  const rest = now && moneyText(dueOf(now, now.paid), now.currency);
+  return earlierWords(t.payments, { amount: moneyText(amount, currency), rest });
 }
 
 /**

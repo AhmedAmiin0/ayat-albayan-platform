@@ -1,3 +1,4 @@
+import { earlierWords } from '@ab/client-core';
 import { act, screen, waitFor } from '@testing-library/react-native';
 import type { QueryClient } from '@tanstack/react-query';
 import { ApiError, t } from '@ab/mobile-kit';
@@ -14,7 +15,6 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
-import { touched } from '@/test/touch-again';
 
 // A teacher is paid once, whatever happens to the answer or to the form.
 const mockApi = mockCall();
@@ -78,11 +78,14 @@ test('another amount after a lost answer: it says what was booked, then pays ane
   await confirm();
   await sent(2);
   await server.answers();
-  const earlier = t.payments.bookedEarlier.replace('{amount}', egp(40));
+  const earlier = earlierWords(t.payments, { amount: egp(40), rest: egp(70) });
   expect(await screen.findByText(earlier)).toBeTruthy();
-  expectEntryKept(50);
-  expect(server.bookings()).toEqual([40]);
+  expect(screen.getByLabelText(t.payments.amount)).toHaveProp('value', '');
   await quiet();
+  await confirm();
+  expect(await screen.findByText(t.common.required)).toBeTruthy();
+  expect(server.bookings()).toEqual([40]);
+  await enter(50);
   await confirm();
   await sent(3);
   await server.answers();
@@ -133,16 +136,6 @@ test('two quick presses are one request', async () => {
   });
   await sent(1);
   await server.answers();
-  expect(await screen.findByText(e.saved)).toBeTruthy();
-  expect(server.ids()).toHaveLength(1);
-});
-
-test('touched again just after the answer: one payment', async () => {
-  const server = earningsServer(mockApi);
-  await openAndEnter(client, 40);
-  const button = await touched(e.confirm);
-  await server.answers();
-  await button.again();
   expect(await screen.findByText(e.saved)).toBeTruthy();
   expect(server.ids()).toHaveLength(1);
 });

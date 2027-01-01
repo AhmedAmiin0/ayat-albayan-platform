@@ -2,7 +2,7 @@ import { mappedRouteForm } from '@ab/client-core';
 import { earningIdsOf, parseAmount, teacherPaymentCreateSchema } from '@ab/money';
 import { teacherEarningRoutes } from '@ab/shared';
 import { useSelector } from '@tanstack/react-form';
-import { useId } from 'react';
+import { useId, useImperativeHandle, useRef } from 'react';
 import { useAppForm, useUploadMaxBytes } from '@ab/web-kit';
 import { paidAtDay, paidAtFor } from '@/features/finance/payments';
 import { dateLabel } from '@/features/teaching/schedule';
@@ -41,7 +41,8 @@ function bodyOf(values: PayValues) {
  */
 export function usePayDialog(props: PayDialogProps) {
   const { selected, onClose } = props;
-  const save = usePaySave(props);
+  const amount = useRef<{ clear: () => void }>(null);
+  const save = usePaySave(props, () => amount.current?.clear());
   const { ceiling, saving } = save;
   const maxBytes = useUploadMaxBytes();
   const form = useAppForm(
@@ -56,6 +57,8 @@ export function usePayDialog(props: PayDialogProps) {
       toBody: bodyOf,
     }),
   );
+  // The next payment is typed on purpose: a second press of this amount would pay too much.
+  useImperativeHandle(amount, () => ({ clear: () => form.setFieldValue('amount', '') }), [form]);
   const day = useSelector(form.store, (s) => s.values.day);
   return {
     form,
@@ -68,7 +71,7 @@ export function usePayDialog(props: PayDialogProps) {
     busy: saving,
     // Left under way, it could not say what the answer was.
     close: saving ? noop : onClose,
-    earlier: save.earlier && earlierText(save.earlier),
+    earlier: save.earlier && earlierText(save.earlier, save.rest),
     refusal: save.error && payErrorText(save.error),
   };
 }

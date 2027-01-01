@@ -141,10 +141,10 @@ describe('a transfer is booked once, and for its own package', () => {
     first.leave();
     server.answers.next('answered');
     const { type, pay } = await openTransfer();
-    type('80');
-    await pay();
-    expect(server.booked()).toEqual([`${OPEN_SUB.id}: 80`]);
-    await pay();
-    expect(server.booked()).toEqual([`${OPEN_SUB.id}: 80`, `${OPEN_SUB.id}: 80`]);
+    for (const once of [[], [`${OPEN_SUB.id}: 80`]]) {
+      type('80');
+      await pay();
+      expect(server.booked()).toEqual([`${OPEN_SUB.id}: 80`, ...once]);
+    }
   });
 });

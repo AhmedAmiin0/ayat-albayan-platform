@@ -11,6 +11,7 @@ import {
   leftToPay,
   offeredDraft,
   problemsOf,
+  restOf,
   submitLabelOf,
   summaryOf,
 } from './pay-form.helpers';
@@ -35,13 +36,16 @@ export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProp
     fits: (other, own) =>
       isSamePay({ typed, earningIds: own ? other.earningIds : earningIds }, other),
     onPaid: onDone,
+    // The next payment is typed on purpose: a second press of this amount would pay too much.
+    onEarlier: () => setDraft((d) => changedDraft(d, { amountText: '' })),
   });
   const owed = leftToPay({ selected, outstanding: balance.outstanding, paid: pay.paidEarlier });
   const [tried, setTried] = useState(false);
   // The balance may count a payment whose answer was lost: it must still go out again.
   const ceiling = Math.max(owed, pay.unanswered ?? 0);
   const check = checkPayDraft(draft, { ceiling, now, earningIds });
-  const { unread, reading } = waitsFor(readStateOf(read), pay.known);
+  const state = readStateOf(read);
+  const { unread, reading } = waitsFor(state, pay.known);
   return {
     now,
     summary: summaryOf(selected, owed),
@@ -58,6 +62,11 @@ export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProp
     sending: pay.sending,
     unread,
     readAgain: () => void read.refetch(),
-    problems: problemsOf({ earlier: pay.earlier, error: pay.error, unread }),
+    problems: problemsOf({
+      earlier: pay.earlier,
+      rest: restOf({ owed, counted: pay.counted, ticked: selected.size > 0, read: state }),
+      error: pay.error,
+      unread,
+    }),
   };
 }

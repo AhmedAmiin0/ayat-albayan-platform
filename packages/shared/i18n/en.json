@@ -2856,6 +2856,7 @@
     "paidOf": "{paid} of {price} paid",
     "saved": "Payment recorded",
     "bookedEarlier": "Your earlier try was recorded with {amount}; the amount you entered now was not. Check what is left, then record a new payment if needed.",
+    "bookedEarlierRest": "Your earlier try was recorded with {amount}; the amount you entered now was not. {rest} is left now. Record a new payment if needed.",
     "bookedBefore": "Your earlier try was recorded with {amount}. Check what is left before you record a new payment.",
     "empty": "No payments yet",
     "error": {

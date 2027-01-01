@@ -96,6 +96,7 @@ describe('opened again while a transfer is on its way', () => {
     server.answers.answer();
     await settled();
     server.answers.next('answered');
+    again.type('65');
     await again.pay();
     expect([again.booked(), server.booked()]).toEqual([
       true,

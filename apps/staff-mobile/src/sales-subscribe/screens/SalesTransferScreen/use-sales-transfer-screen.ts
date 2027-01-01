@@ -5,7 +5,7 @@ import { backWithin } from '@/core/nav/back-within';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { readStateOf } from '@/payments';
 import { useSalesFamily } from '@/sales-subscribe/lib/family';
-import { standing, transferPhase } from './transfer-phase';
+import { restAfter, standing, transferPhase } from './transfer-phase';
 import { useOwedPackage } from './use-owed-package';
 
 /** A child not hers (sales.renew_any, docs/16 row 38) gets the transfer only, never cancel. */
@@ -37,6 +37,7 @@ export function useSalesTransferScreen() {
     phone,
     bind,
     phase: transferPhase({ data, isError, entered, packages, done }),
+    rest: restAfter(open, { booking: done, readAt: dataUpdatedAt }),
     read: readStateOf(family),
     nothing: nothingText(data),
     retry: () => void refetch(),

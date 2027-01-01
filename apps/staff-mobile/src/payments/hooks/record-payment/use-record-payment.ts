@@ -25,7 +25,8 @@ function paymentBody(input: PaymentInput, clientRequestId: string, files: SentFi
 }
 
 /** R-MOB-03 optimistic; one upload and one clientRequestId per payment so retries never double. */
-export function useRecordPayment({ studentId, sub, typed }: RecordPaymentOptions) {
+export function useRecordPayment(options: RecordPaymentOptions) {
+  const { studentId, sub, typed, onEarlier } = options;
   const sentFiles = useSentFiles();
   const { send, saving, sending, finished, earlier, error } = useMoneySave({
     target: paymentTarget(sub.id),
@@ -35,6 +36,9 @@ export function useRecordPayment({ studentId, sub, typed }: RecordPaymentOptions
       payments.create(paymentBody(input, clientRequestId, await sentFiles(input, clientRequestId))),
     effects: usePaidAtOnce(studentId),
     replayed: ({ replayed }) => replayed,
+    onAnswer: (_booked, _input, { asked }) => {
+      if (!asked) onEarlier?.();
+    },
     fits: (booked, { input }) =>
       !bookedOtherwise(input, booked) &&
       (typed === null || !bookedOtherwise({ amount: typed, currency: sub.currency }, booked)),

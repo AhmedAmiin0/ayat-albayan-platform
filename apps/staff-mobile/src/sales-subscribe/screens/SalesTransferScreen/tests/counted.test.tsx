@@ -18,6 +18,7 @@ import {
   save,
   transfersOf,
 } from '@/sales-subscribe/testing/transfer-screen';
+import { earlierLine } from '@/test/earlier-line';
 
 // A transfer whose answer was lost may be booked. The family's paid sum tells, once it is read
 // after the save: a sum that moved before that says nothing of it.
@@ -76,7 +77,7 @@ test('counted when the screen is opened again: the rest is offered, and its pres
   expect(amountField()).toHaveProp('value', '80');
   expect(screen.queryByText(t.payments.mobile.offline)).toBeNull();
   expect(await savedAgain()).toBe(1);
-  const earlier = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));
+  const earlier = earlierLine(money(100, 'SAR'));
   expect(await screen.findByText(earlier)).toBeTruthy();
 });
 

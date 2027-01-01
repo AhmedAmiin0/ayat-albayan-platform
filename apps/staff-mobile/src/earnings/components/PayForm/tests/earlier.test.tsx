@@ -11,6 +11,7 @@ import {
   openForLesson,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
+import { earlierLine } from '@/test/earlier-line';
 
 // What the form offers once an earlier try turns out to have booked something else.
 const mockApi = mockCall();
@@ -27,7 +28,7 @@ const e = t.earnings;
 const sent = (times: number) => waitFor(() => expect(mockApi.writes()).toHaveLength(times));
 const owes = (amount: number) =>
   e.chosenSummary.replace('{count}', '1').replace('{amount}', egp(amount));
-const booked = (amount: number) => t.payments.bookedEarlier.replace('{amount}', egp(amount));
+const booked = (amount: number) => earlierLine(egp(amount));
 
 let client: QueryClient;
 beforeEach(() => {
@@ -50,6 +51,7 @@ test('a ticked lesson owes what the earlier payment left of it, also after a sec
   expect(await screen.findByText(booked(20))).toBeTruthy();
   expect(screen.getByText(owes(40))).toBeTruthy();
   await quiet();
+  await enter(60);
   await confirm();
   expect(await screen.findByText(e.overpayment.replace('{amount}', egp(40)))).toBeTruthy();
   await enter(10);

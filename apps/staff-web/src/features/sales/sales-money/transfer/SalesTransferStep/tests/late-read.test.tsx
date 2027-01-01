@@ -13,6 +13,7 @@ import {
 } from '@/features/sales/sales-money/testing/sales-chat.render';
 import { salesMoneyServer } from '@/features/sales/sales-money/testing/sales-money-server';
 import { wire as onTheWay } from '@/test/wire';
+import { earlierLine } from '@/test/earlier-line';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -50,7 +51,7 @@ it('the list that counts a lost transfer comes under the open form: it is not bo
   gate.resolve(undefined);
   await settled();
   await pay();
-  const said = t.payments.bookedEarlier.replace('{amount}', moneyText(80, OPEN_SUB.currency));
+  const said = earlierLine(moneyText(80, OPEN_SUB.currency));
   expect(dialog.getByText(said)).toBeTruthy();
   expect([booked(), server.booked()]).toEqual([false, [`${OPEN_SUB.id}: 80`]]);
 });

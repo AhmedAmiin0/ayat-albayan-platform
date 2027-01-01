@@ -12,6 +12,7 @@ import {
   settled,
 } from '@/features/sales/sales-money/testing/sales-chat.render';
 import { salesMoneyServer } from '@/features/sales/sales-money/testing/sales-money-server';
+import { earlierLine } from '@/test/earlier-line';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -31,8 +32,7 @@ beforeEach(() => {
   mockApi.onWrite(server.write);
 });
 
-const said = (amount: number) =>
-  t.payments.bookedEarlier.replace('{amount}', moneyText(amount, OPEN_SUB.currency));
+const said = (amount: number) => earlierLine(moneyText(amount, OPEN_SUB.currency));
 
 async function openFor(id: string) {
   await openChat(appClient());
@@ -62,6 +62,7 @@ describe('another package and back, after a transfer without an answer', () => {
     await pay();
     expect(dialog.getByText(said(145))).toBeTruthy();
     expect(booked()).toBe(false);
+    type('145');
     await pay();
     const half = `${OPEN_SUB.id}: 145`;
     expect([booked(), server.booked()]).toEqual([true, [half, half]]);

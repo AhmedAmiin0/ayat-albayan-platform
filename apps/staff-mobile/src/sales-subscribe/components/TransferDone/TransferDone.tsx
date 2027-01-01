@@ -1,3 +1,4 @@
+import { earlierWords } from '@ab/client-core';
 import type { SalesPaymentView } from '@ab/shared';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -9,11 +10,13 @@ interface TransferDoneProps {
   payment: SalesPaymentView;
   /** The payment is of an earlier press: the amount entered last is not booked. */
   earlier?: boolean;
+  /** What the package still owes, as it was read after the payment. */
+  rest?: number | undefined;
   onDone: () => void;
 }
 
 /** dismissTo pops the chat group back to the tabs; a push would stack a second tab host. */
-export function TransferDone({ payment, earlier = false, onDone }: TransferDoneProps) {
+export function TransferDone({ payment, earlier = false, rest, onDone }: TransferDoneProps) {
   const { color } = useTheme();
   const m = t.salesMoney;
   const amount = money(payment.amount, payment.currency);
@@ -37,7 +40,12 @@ export function TransferDone({ payment, earlier = false, onDone }: TransferDoneP
         </AppText>
       </View>
       {earlier ? (
-        <WarnLine message={t.payments.bookedEarlier.replace('{amount}', amount)} />
+        <WarnLine
+          message={earlierWords(t.payments, {
+            amount,
+            rest: rest === undefined ? undefined : money(rest, payment.currency),
+          })}
+        />
       ) : null}
       <AppText style={{ fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 }}>
         {`${payment.student.name} · ${amount}`}

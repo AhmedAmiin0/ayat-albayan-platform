@@ -1,3 +1,4 @@
+import { earlierWords } from '@ab/client-core';
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -29,7 +30,10 @@ vi.mock('@tanstack/react-router', async () => ({
 }));
 
 const sentBody = z.looseObject({ clientRequestId: z.uuid(), attachments: z.array(z.string()) });
-const said = t.payments.bookedEarlier.replace('{amount}', moneyText(80, 'SAR'));
+const said = earlierWords(t.payments, {
+  amount: moneyText(80, 'SAR'),
+  rest: moneyText(210, 'SAR'),
+});
 const rest = new RegExp(dueLine({ ...OPEN_SUB, paid: 80, due: 210 }));
 
 describe('the amount was changed after a lost answer', () => {
@@ -70,16 +74,20 @@ describe('the amount was changed after a lost answer', () => {
     await pay();
     server.answers.next('answered');
     type('65');
-    return entry;
+    return { ...entry, type };
   }
 
-  it('says what is booked and stays open with the entry and the true rest', async () => {
+  it('says what is booked and left, and stays open for an amount typed on purpose', async () => {
     const { dialog, pay, stands } = await loseAndChange();
     await pay();
+    await settled();
     expect(dialog.getByRole('alert').textContent).toBe(said);
     expect(stands()).toBe(true);
-    expect(dialog.getByDisplayValue('65')).toBeTruthy();
     expect(dialog.getAllByText(rest)).toHaveLength(2);
+    const amount = dialog.getByRole('textbox', { name: t.salesMoney.amount });
+    expect(amount).toHaveProperty('value', '');
+    await pay();
+    expect(dialog.getByText(t.salesMoney.error.amount)).toBeTruthy();
     expect(server.booked()).toEqual([`${OPEN_SUB.id}: 80`]);
   });
 
@@ -93,8 +101,9 @@ describe('the amount was changed after a lost answer', () => {
   });
 
   it('the next press is a payment of its own with files of its own', async () => {
-    const { pay, booked } = await loseAndChange();
+    const { pay, booked, type } = await loseAndChange();
     await pay();
+    type('65');
     await pay();
     expect(booked()).toBe(true);
     expect(screen.queryByText(said)).toBeNull();

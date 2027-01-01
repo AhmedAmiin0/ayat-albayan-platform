@@ -9,6 +9,7 @@ import {
   requestIdsOf,
   save,
 } from '@/sales-subscribe/testing/transfer-screen';
+import { earlierLine } from '@/test/earlier-line';
 
 // The first try got no answer and its screen was closed; the paid sum has moved by the next one.
 const mockApi = mockCall();
@@ -22,7 +23,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966501112223' }),
 }));
 
-const said = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));
+const said = earlierLine(money(100, 'SAR'));
 
 async function pressedAgain(answer: { replayed?: boolean }) {
   mockApi.reset();

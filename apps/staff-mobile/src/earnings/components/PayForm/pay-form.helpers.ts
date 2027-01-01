@@ -1,3 +1,4 @@
+import { earlierWords } from '@ab/client-core';
 import { round2 } from '@ab/core';
 import {
   payCeiling,
@@ -8,6 +9,7 @@ import {
 import { t } from '@ab/mobile-kit';
 import { egp } from '@/earnings/lib/format';
 import { earningsErrorText } from '@/earnings/lib/earnings-errors';
+import type { ReadState } from '@/payments';
 import type { PayDraft, PayInput } from '@/earnings/lib/pay-draft';
 
 export const offeredDraft = (amount: number): PayDraft => ({
@@ -62,13 +64,34 @@ export function summaryOf(
 
 interface Problems {
   earlier: Pick<TeacherPaymentView, 'amount'> | undefined;
+  /** What is still owed; undefined until that is known. */
+  rest: number | undefined;
   error: Error | null;
   unread: boolean;
 }
 
-export function problemsOf({ earlier, error, unread }: Problems): string[] {
+interface Left {
+  owed: number;
+  /** An earlier payment may be counted already in the sums of the ticked sessions. */
+  counted: boolean;
+  ticked: boolean;
+  read: ReadState;
+}
+
+/** What is still owed, when the sums are those of now; ticked ones stay as they were ticked. */
+export const restOf = ({ owed, counted, ticked, read }: Left): number | undefined =>
+  read === 'current' && !(counted && ticked) ? owed : undefined;
+
+const earlierLine = ({ earlier, rest }: Pick<Problems, 'earlier' | 'rest'>) =>
+  earlier &&
+  earlierWords(t.payments, {
+    amount: egp(earlier.amount),
+    rest: rest === undefined ? undefined : egp(rest),
+  });
+
+export function problemsOf({ error, unread, ...booked }: Problems): string[] {
   const lines = [
-    earlier && t.payments.bookedEarlier.replace('{amount}', egp(earlier.amount)),
+    earlierLine(booked),
     error && earningsErrorText(error),
     unread && t.earnings.mobile.loadFailed,
   ];

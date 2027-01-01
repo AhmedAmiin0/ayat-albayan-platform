@@ -35,9 +35,13 @@ const input: PayInput = {
 
 const onPaid = jest.fn();
 const open = (client = createTestQueryClient()) =>
-  renderHook(() => usePayTeacher({ teacherId: 't1', paid: 100, fits: () => true, onPaid }), {
-    wrapper: queryWrapper(client),
-  });
+  renderHook(
+    () =>
+      usePayTeacher({ teacherId: 't1', paid: 100, fits: () => true, onPaid, onEarlier: jest.fn() }),
+    {
+      wrapper: queryWrapper(client),
+    },
+  );
 
 beforeEach(() => {
   mockApiSend.mockReset();

@@ -1,4 +1,11 @@
-import { countsForMoney, parseAmount, type PaymentView, type SubscriptionView } from '@ab/money';
+import { earlierWords } from '@ab/client-core';
+import {
+  countsForMoney,
+  dueOf,
+  parseAmount,
+  type PaymentView,
+  type SubscriptionView,
+} from '@ab/money';
 import { money, t, useNow } from '@ab/mobile-kit';
 import { useState } from 'react';
 import { paymentErrorText } from '@/core/lib/money/payment-errors';
@@ -35,13 +42,19 @@ function problemOf(state: FormState): string | undefined {
   return unread ? t.common.loadFailed : undefined;
 }
 
-const bookedText = (text: string, { amount, currency }: Booked): string =>
-  text.replace('{amount}', money(amount, currency));
+interface Found {
+  earlier?: Booked;
+  before: Booked | undefined;
+  /** The package as it was read after that; undefined until then. */
+  now: SubscriptionView | undefined;
+}
 
 /** What an earlier try booked, found by this form or before it was opened. */
-function earlierText({ earlier, before }: { earlier?: Booked; before: Booked | undefined }) {
-  if (earlier) return bookedText(t.payments.bookedEarlier, earlier);
-  return before && bookedText(t.payments.bookedBefore, before);
+function earlierText({ earlier, before, now }: Found): string | undefined {
+  const rest = now && money(dueOf(now, now.paid), now.currency);
+  const amountOf = ({ amount, currency }: Booked) => money(amount, currency);
+  if (earlier) return earlierWords(t.payments, { amount: amountOf(earlier), rest });
+  return before && t.payments.bookedBefore.replace('{amount}', amountOf(before));
 }
 
 export function usePaymentForm(options: PaymentFormOptions) {
@@ -50,7 +63,9 @@ export function usePaymentForm(options: PaymentFormOptions) {
   const [draft, setDraft] = useState<PaymentDraft>(emptyDraft);
   const [tried, setTried] = useState(false);
   const typed = parseAmount(draft.amountText);
-  const pay = useRecordPayment({ studentId, sub, typed });
+  // The next payment is typed on purpose: a second press of the same amount would book too much.
+  const onEarlier = () => setDraft((d) => ({ ...d, amountText: '' }));
+  const pay = useRecordPayment({ studentId, sub, typed, onEarlier });
   const { saving, known, error, earlier, finished } = pay;
   useCloseFinished(finished, onDone);
   const { unread, reading } = waitsFor(read, known);
@@ -75,7 +90,11 @@ export function usePaymentForm(options: PaymentFormOptions) {
     closed: finished || cancelled,
     reading,
     unread,
-    earlier: earlierText({ earlier, before: known ? undefined : before }),
+    earlier: earlierText({
+      earlier,
+      before: known ? undefined : before,
+      now: read === 'current' ? sub : undefined,
+    }),
     problem: problemOf({
       offline: read === 'offline' && unread,
       unread,

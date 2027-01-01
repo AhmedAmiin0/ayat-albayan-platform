@@ -33,9 +33,7 @@ export function SalesTransferScreen() {
         {v.others.booked.map((payment) => (
           <Notice key={payment.id} message={bookedText(payment)} />
         ))}
-        {v.done ? (
-          <TransferDone payment={v.done.payment} earlier={v.done.earlier} onDone={v.back} />
-        ) : null}
+        {v.done ? <TransferDone {...v.done} rest={v.rest} onDone={v.back} /> : null}
         {v.done && v.others.entered ? (
           <OpenPackagePicker packages={v.packages} value={v.sub} onChange={v.pick} hideDue />
         ) : null}

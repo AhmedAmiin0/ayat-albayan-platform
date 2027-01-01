@@ -7,6 +7,8 @@ export interface RecordPaymentOptions {
   sub: SubscriptionView;
   /** The amount in the open form; null while there is none. */
   typed: number | null;
+  /** An earlier payment was booked in place of this one. */
+  onEarlier?: () => void;
 }
 
 /** What the app remembers of a payment it sent, whether or not its form is still open. */

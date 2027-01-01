@@ -32,6 +32,8 @@ interface PayTeacherOptions {
   fits: (sent: PayInput, own: boolean) => boolean;
   /** This payment is recorded, now or by an earlier try; not an earlier try's other amount. */
   onPaid: (replayed: boolean) => void;
+  /** An earlier try's payment was booked in place of this one. */
+  onEarlier: () => void;
 }
 
 /**
@@ -75,11 +77,12 @@ function useReceiptPath(teacherId: string) {
  * answers: a retry after a lost reply returns the payment already recorded (rule 8).
  */
 export function usePayTeacher(options: PayTeacherOptions) {
-  const { teacherId, paid, earningIds, fits, onPaid } = options;
+  const { teacherId, paid, earningIds, fits, onPaid, onEarlier } = options;
   const client = useQueryClient();
   const receiptPath = useReceiptPath(teacherId);
   const [paidAtFirst] = useState(paid);
   const [paidEarlier, setPaidEarlier] = useState(0);
+  const [counted, setCounted] = useState(false);
 
   const money = useMoneySave<PayInput, Answer>({
     target: payTarget(teacherId),
@@ -108,18 +111,22 @@ export function usePayTeacher(options: PayTeacherOptions) {
     fits: (answer, sent) => fits(sent.input, sent.own) && !isOther(answer, sent),
     onAnswer: ({ payment, replayed }, _input, { asked, mark, bookedBy }) => {
       if (asked) onPaid(replayed);
-      // A payment first sent on a lower sum is counted in what the form opened with.
-      if (asked || Number(mark.standing) < paidAtFirst) return;
+      else onEarlier();
+      // First sent on a lower sum, it may be counted in what the form opened with.
+      const mayBeCounted = Number(mark.standing) < paidAtFirst;
+      setCounted(mayBeCounted);
+      if (asked || mayBeCounted) return;
       const taken = paidTowards({ payment, sends: bookedBy, earningIds });
       setPaidEarlier((sum) => sum + taken);
     },
   });
-  const { send, saving, sending, blocked, last, error } = money;
-  const earlier = money.earlier?.payment;
+  const { send, saving, sending, blocked, last, error, earlier } = money;
   return {
-    ...{ send, saving, sending, blocked, error, earlier },
+    ...{ send, saving, sending, blocked, error, earlier: earlier?.payment },
     /** The sum of all that earlier tries turned out to have paid from this form. */
     paidEarlier,
+    /** An earlier payment may be counted already in what the form opened with. */
+    counted,
     /** The amount of a save without an answer: it goes out again whatever is owed by now. */
     unanswered: error ? last?.input.amount : undefined,
     /** Sent before and not booked otherwise: its id goes out again, so no figures are needed. */
