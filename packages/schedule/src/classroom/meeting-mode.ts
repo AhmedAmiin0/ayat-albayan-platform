@@ -22,3 +22,15 @@ export const heldOnMeet = (
   link: string | null,
   academyAuto: boolean,
 ): boolean => !usesPlatform(mode, academyAuto) && Boolean(link?.trim());
+
+/**
+ * The link a family gets for a lesson held elsewhere: a lone student's own (students
+ * .meeting_link_override), else the lesson's. Trimmed; blank = none.
+ */
+export const familyLessonLink = (
+  link: string | null,
+  overrides: readonly (string | null | undefined)[],
+): string | null => {
+  const own = overrides.length === 1 ? overrides[0]?.trim() : '';
+  return own || link?.trim() || null;
+};

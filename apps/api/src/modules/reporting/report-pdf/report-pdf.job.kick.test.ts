@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy.fakes';
 import { ReportPdfJob } from './report-pdf.job';
 import type { ReportPdfPublisher } from './report-pdf.publisher';
@@ -17,6 +17,9 @@ function job() {
   );
   return { j, queries };
 }
+
+beforeEach(() => vi.stubEnv('WORK_OFF', 'report.paper'));
+afterEach(() => vi.unstubAllEnvs());
 
 describe('ReportPdfJob — scheduling and single flight', () => {
   afterEach(() => vi.useRealTimers());

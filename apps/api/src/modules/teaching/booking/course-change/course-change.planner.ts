@@ -4,7 +4,13 @@ import { localDateOf, wallParts, type CourseChangeRequest, startOfLocalDay } fro
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import { CourseLessonRepo, type MovedLesson } from './course-change.lessons';
-import { assertChange, assertStart, planChange, type ChangePlan } from './course-change.plan';
+import {
+  assertChange,
+  assertStart,
+  isNewFrom,
+  planChange,
+  type ChangePlan,
+} from './course-change.plan';
 import { unmaterialised } from './course-change.projection';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
 import { courseOverlaps } from '@/modules/teaching/booking/sales/course/sales-course.rules';
@@ -87,7 +93,7 @@ export class CourseChangePlanner {
     if (durationMin === undefined) throw new Error(`subscription ${sub.id} has duration ${sub.duration}`);
     const facts = { role, perWeek: courseDaysPerWeek(sub), lessonsTotal: courseLessonCount(sub), durationMin, tz };
     assertChange(req, { ...facts, before: [] }, now);
-    const teacherChanged = req.teacherId !== undefined && req.teacherId !== active[0]?.teacher_id;
+    const teacherChanged = isNewFrom(req.teacherId, { active, day: req.startsOn });
     const teacherId = bookedTeacher(req, active);
     assertStart(req, { rules: all, teacherChanged, teacherId });
     const cutoff = new Date(Math.max(startOfLocalDay(req.startsOn, tz).getTime(), now.getTime()));

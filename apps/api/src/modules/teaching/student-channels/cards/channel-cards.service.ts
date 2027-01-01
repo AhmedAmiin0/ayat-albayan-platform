@@ -5,6 +5,7 @@ import type {
   CardMatch,
   CardPost,
   InviteCardPost,
+  InviteCardSave,
   NewChannelCard,
   StudentsCardPost,
 } from './channel-cards.types';
@@ -94,5 +95,12 @@ export class ChannelCards {
     const fresh = channels.filter((c) => !carded.has(c));
     await this.repo.insert(rowsOf(fresh, { card: parsed, body }));
     return fresh.length;
+  }
+
+  /** The meeting's invite cards saved again with its values now; posts none that is missing. */
+  async resaveInvite({ studentIds, card }: InviteCardSave): Promise<void> {
+    if (studentIds.length === 0) return;
+    const channels = await this.repo.studentChannelIds(studentIds);
+    if (channels.length > 0) await this.repo.saveInvite(channels, card);
   }
 }

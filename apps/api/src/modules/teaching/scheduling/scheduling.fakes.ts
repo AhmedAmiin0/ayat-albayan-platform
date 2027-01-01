@@ -7,6 +7,18 @@ import type { RuleWithLinks } from './schedule.repo';
 export const RULE_ID = '00000000-0000-4000-8000-0000000000a1';
 export const TEACHER_ID = '00000000-0000-4000-8000-0000000000b1';
 export const STUDENT_ID = '00000000-0000-4000-8000-0000000000c1';
+export const SERIES_ID = '00000000-0000-4000-8000-0000000000e1';
+
+/** The rule of a group course: it holds nobody, its children stand on the lessons. */
+export const seatRuleRow = (over: Partial<RuleWithLinks> = {}): RuleWithLinks =>
+  ruleRow({
+    package: null,
+    counted_on: 'seat',
+    series_id: SERIES_ID,
+    series_title: 'دورة التجويد',
+    schedule_rule_students: [],
+    ...over,
+  });
 
 /** Sun + Tue 17:00 Riyadh (14:00Z), 45 min, from Sun 2026-10-04, one student, teacher link. */
 export function ruleRow(over: Partial<RuleWithLinks> = {}): RuleWithLinks {
@@ -29,6 +41,11 @@ export function ruleRow(over: Partial<RuleWithLinks> = {}): RuleWithLinks {
     client_request_id: null,
     first_rule_id: null,
     subscription_id: null,
+    counted_on: 'package',
+    series_id: null,
+    series_title: null,
+    pay_fixed_minor: null,
+    pay_head_minor: null,
     teacher: { id: TEACHER_ID, meeting_link: 'https://meet.jit.si/abrar', tz: 'Africa/Cairo' },
     schedule_rule_students: [{ student_id: STUDENT_ID, student: { meeting_link_override: null } }],
     ...over,

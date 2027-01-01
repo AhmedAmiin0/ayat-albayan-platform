@@ -1,6 +1,7 @@
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { peopleErrors } from '@/modules/people/guardians/http';
+import { TeacherFit } from '@/modules/people/teachers';
 import { pgError } from '@/common/db/errors';
 
 type MergeOptions = { keptId: string; mergedId: string; actorId: string };
@@ -12,9 +13,13 @@ type MergeOptions = { keptId: string; mergedId: string; actorId: string };
  */
 @Injectable()
 export class MergeService {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly fit: TeacherFit,
+  ) {}
 
   async merge(opts: MergeOptions): Promise<{ merge_id: string }> {
+    await this.fit.assertMerge(opts);
     const { data, error } = await this.db.rpc('merge_students', {
       p_kept: opts.keptId,
       p_merged: opts.mergedId,

@@ -1,11 +1,13 @@
 import type { PortalLesson, PortalWayIn } from '@ab/shared';
 import {
+  familyLessonLink,
   isOpenLesson,
   joinWindow,
   meetingModeOf,
   usesPlatform,
   type JoinWindowConfig,
 } from '@ab/schedule';
+import { isGroupLesson } from './portal-lesson-family';
 import type { PortalLessonRow } from './portal-lessons.repo';
 
 interface WayContext {
@@ -20,12 +22,14 @@ interface WayContext {
 }
 
 /**
- * The external link of a lesson: the student's own override on a one-student lesson (the link the
+ * The external link of a lesson: the student's own override on a private lesson (the link the
  * booking copies first for that student), else the lesson's own link. Trimmed; blank = none.
  */
 export function externalLink(row: PortalLessonRow, override: string | null): string | null {
-  const own = row.lesson_students.length === 1 ? override?.trim() : '';
-  return own || row.meeting_link?.trim() || null;
+  return familyLessonLink(
+    row.meeting_link,
+    isGroupLesson(row) ? [] : row.lesson_students.map(() => override),
+  );
 }
 
 /**

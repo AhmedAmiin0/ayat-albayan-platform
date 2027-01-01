@@ -55,7 +55,7 @@ check_live() {
   local ran
   # Only looked at: the install functions of the migrations would put back what is missing.
   holds "$(ask "select policyname from pg_policies where schemaname = 'realtime'")" \
-    inbox_staff_read presence_watch presence_track
+    inbox_staff_read presence_watch presence_track hr_staff_read
   holds "$(ask "select tablename from pg_publication_tables where pubname = 'supabase_realtime'")" \
     channel_messages wa_calls
   ran="$(ask 'select version from supabase_migrations.schema_migrations' | sort)"

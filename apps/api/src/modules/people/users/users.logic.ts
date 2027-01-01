@@ -1,11 +1,10 @@
 import { isLinkedRole } from '@ab/shared';
 import { USER_ROLES, type Permission, type UserRole } from '@ab/catalog';
 import { z } from 'zod';
-import { grantsOf, heldRole, isSystemAdmin, permissionsOf, roleView, type RoleState } from '@/modules/people/roles/roles.logic';
+import { grantsOf, isSystemAdminProfile, permissionsOf, roleView, type RoleState } from '@/modules/people/roles/roles.logic';
 import type { RoleRecord } from '@/modules/people/roles/roles.store';
 import { forbidden } from '@/common/http/errors';
 import type { ProfilePatch, StaffProfile } from './store/users.store';
-import { isAdmin } from '@/common/auth/roles';
 
 // Pure rules: who may touch whom, and the academy always keeps an active admin.
 
@@ -34,12 +33,6 @@ export const isAssignable = (actor: readonly Permission[], state: UserState, rol
   missingFor(actor, roleView(state, role).permissions) === null;
 
 const active = (p: StaffProfile): boolean => p.disabled_at === null;
-
-/** The system admin: base role admin holding the system admin role (role_id null). */
-export const isSystemAdminProfile = (state: UserState, p: StaffProfile): boolean => {
-  const role = heldRole(state, p);
-  return isAdmin(p) && role !== null && isSystemAdmin(role);
-};
 
 type AdminProblem = 'last_admin' | 'self_lockout';
 

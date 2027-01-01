@@ -31,6 +31,8 @@ export interface GroupBlock<L> {
   kind: 'group';
   key: string;
   items: L[];
+  /** The real minutes, to name the group by; a grid may draw `start` and `end` elsewhere. */
+  span: Pick<DaySpan<L>, 'start' | 'end'>;
   start: number;
   end: number;
   column: number;

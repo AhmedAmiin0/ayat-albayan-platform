@@ -3,15 +3,19 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { done, maybe, one, rows, type PgErrorMap } from '@/common/db/errors';
 import { conflict, notFound } from '@/common/http/errors';
-import { toRoomBooks } from './books.mapper';
-import type { BookRow, NewBook, OwnPendingRow, RoomKinds } from './books.types';
+import { toLibraryBooks, toRoomBooks } from './books.mapper';
+import type { BookRow, LibraryBook, NewBook, OwnPendingRow, RoomKinds } from './books.types';
 
 const COLUMNS =
   'id, title, kind, status, failure_reason, page_count, version, audience, owner_teacher_id, enabled, created_at, updated_at, source_path, files_path, lesson_book_teachers(teacher_id)';
 /** The library stays far below this (a few dozen books). */
 const LIST_MAX = 500;
-/** The sheet names at most this many of a teacher's own uploads still on their way. */
+/** The sheet names at most this many of a person's own uploads still on their way. */
 const OWN_PENDING_MAX = 5;
+
+const pendingColumns = (db: Db) =>
+  db.from('lesson_books').select('id, title, status, failure_reason');
+type PendingUploads = ReturnType<typeof pendingColumns>;
 
 const ASSIGN_ERRORS: PgErrorMap = {
   raised: {
@@ -28,6 +32,18 @@ export class BooksRepo {
   async list(): Promise<BookRow[]> {
     const q = this.db.from('lesson_books').select(COLUMNS);
     return rows(await q.order('created_at', { ascending: false }).range(0, LIST_MAX - 1));
+  }
+
+  /** The academy's ready, switched-on books of these kinds, newest first; no teacher's own one. */
+  async library(kinds: RoomKinds): Promise<LibraryBook[]> {
+    const columns = 'id, title, kind, version, page_count, created_at, audience';
+    const q = this.db.from('lesson_books').select(columns).eq('status', 'ready');
+    const shared = q
+      .eq('enabled', true)
+      .neq('audience', 'owner')
+      .in('kind', [...kinds]);
+    const newest = shared.order('created_at', { ascending: false });
+    return toLibraryBooks(rows(await newest.range(0, LIST_MAX - 1)));
   }
 
   async byId(id: string): Promise<BookRow | null> {
@@ -95,10 +111,21 @@ export class BooksRepo {
    * failed since `since`. A refused or abandoned upload was never queued (lesson_books_owner_idx).
    */
   async ownPending(teacherId: string, since: Date): Promise<OwnPendingRow[]> {
-    const q = this.db.from('lesson_books').select('id, title, status, failure_reason');
-    const own = q.eq('owner_teacher_id', teacherId).eq('audience', 'owner');
+    const q = pendingColumns(this.db);
+    return this.pending(q.eq('owner_teacher_id', teacherId).eq('audience', 'owner'), since);
+  }
+
+  /** The same of the library books this login added itself (lesson_books_created_by_idx). */
+  async libraryPending(createdBy: string, since: Date): Promise<OwnPendingRow[]> {
+    const q = pendingColumns(this.db);
+    return this.pending(q.eq('created_by', createdBy).neq('audience', 'owner'), since);
+  }
+
+  private async pending(uploads: PendingUploads, since: Date): Promise<OwnPendingRow[]> {
     const failedSince = `and(status.eq.failed,updated_at.gte.${since.toISOString()})`;
-    const open = own.not('render_queued_at', 'is', null).or(`status.eq.processing,${failedSince}`);
+    const open = uploads
+      .not('render_queued_at', 'is', null)
+      .or(`status.eq.processing,${failedSince}`);
     const newest = open.order('updated_at', { ascending: false });
     return rows(await newest.range(0, OWN_PENDING_MAX - 1));
   }

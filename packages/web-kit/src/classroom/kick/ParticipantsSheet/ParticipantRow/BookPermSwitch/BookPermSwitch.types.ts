@@ -5,6 +5,8 @@ export interface BookPermRow {
   store: BookStore;
   /** More than one family seat: the hint says the switch is for every student. */
   group: boolean;
+  /** A meeting: the hint says «guests». */
+  meeting: boolean;
 }
 
 export interface BookPermSwitchProps {

@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError } from '@/common/db/errors';
 import type { SortSpec } from '@/common/db/list-sort';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 import { readPage } from '@/common/db/page';
 import { dayBounds, type RecordingJoinRow } from './student-recordings.mapper';
 
@@ -44,11 +45,10 @@ export class StudentRecordingRepo {
     return data;
   }
 
-  /** Has this teacher taught a lesson this student attended? */
+  /** Has this teacher taught this student a private lesson? */
   async taughtBy(input: { teacherId: string; studentId: string }): Promise<boolean> {
-    const { data, error } = await this.db
-      .from('lesson_students')
-      .select('lesson_id, lessons!inner(teacher_id)')
+    const select = `lesson_id, lessons!inner(teacher_id, ${PACKAGE_RULE})` as const;
+    const { data, error } = await onPackage(this.db.from('lesson_students').select(select), 'lessons')
       .eq('student_id', input.studentId)
       .eq('lessons.teacher_id', input.teacherId)
       .limit(1);

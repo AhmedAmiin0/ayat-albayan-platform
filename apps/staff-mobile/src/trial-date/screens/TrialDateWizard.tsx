@@ -67,6 +67,7 @@ export function TrialDateWizard({ history, title, program, fallback }: TrialDate
           <View style={{ gap: 16 }}>
             <TrialHistoryList history={history} />
             <TrialTeacherPick
+              studentId={history.student_id}
               current={draft.teacher}
               program={history.program ?? program}
               gender={history.teacher_gender_pref}

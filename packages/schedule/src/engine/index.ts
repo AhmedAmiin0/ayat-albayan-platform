@@ -7,3 +7,4 @@ export * from './horizon';
 export * from './intervals';
 export * from './occurrences/occurrences';
 export * from './stand-in';
+export * from './teacher-fits';

@@ -1,17 +1,13 @@
 import { lessonRoomName } from '@ab/schedule';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { forbidden } from '@/common/http/errors';
 import {
-  CLASSROOM_CONFIG,
   ClassroomRepo,
-  classroomConfigOf,
   ModerationRepo,
-  notConfigured,
   principalOf,
-  type ClassroomConfigSource,
   type JoinLesson,
 } from '@/modules/teaching/classroom';
-import { joinOfToken } from './room-token';
+import { RoomTokens } from './room-tokens';
 import { roomOpen } from './room.rules';
 
 interface PagesCaller {
@@ -34,7 +30,7 @@ const deny = (): never => {
 @Injectable()
 export class RoomGate {
   constructor(
-    @Inject(CLASSROOM_CONFIG) private readonly config: ClassroomConfigSource,
+    private readonly tokens: RoomTokens,
     private readonly classroom: ClassroomRepo,
     private readonly moderation: ModerationRepo,
   ) {}
@@ -50,11 +46,9 @@ export class RoomGate {
     return open ? lesson : deny();
   }
 
-  /** The token's room and identity when it was minted for this lesson's room. */
+  /** The token's room and identity; only for this lesson's room. */
   private joinOf(input: PagesCaller): { room: string; identity: string } {
-    const cfg = classroomConfigOf(this.config);
-    if (!cfg) throw notConfigured();
-    const join = joinOfToken(cfg, input.token, input.now);
+    const join = this.tokens.joinOf(input.token, input.now);
     return join?.room === lessonRoomName(input.lessonId) ? join : deny();
   }
 

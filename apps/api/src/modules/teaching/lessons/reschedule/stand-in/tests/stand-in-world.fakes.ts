@@ -4,8 +4,9 @@ import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { fakePhotos } from '@/common/storage/avatars/avatars.fakes';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { TeachersRepo } from '@/modules/people/teachers';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
-import { StandInCandidates } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
+import { StandInCandidates, StandInLoads } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
 import { StandInTeachersRepo } from '@/modules/teaching/lessons/reschedule/stand-in/teachers/stand-in-teachers.repo';
 import { RuleProjectionRepo } from '@/modules/teaching/scheduling';
 
@@ -45,6 +46,8 @@ interface Tables {
 export interface World extends Partial<Tables> {
   settings?: Partial<AcademySettings>;
   photos?: Record<string, string>;
+  /** «Only women teach girls», the academy's setting gender_rule. */
+  onlyWomen?: boolean;
   /** Tables of the caller's own reads, in place of the shared ones. */
   more?: Record<string, FakeResult[]>;
 }
@@ -54,7 +57,8 @@ const EMPTY: Tables = {
   ...{ lessons: [], rules: [], held: [], taught: [] },
 };
 
-export function standInWorld({ settings, photos: urls, more, ...tables }: World) {
+export function standInWorld(world: World) {
+  const { settings, photos: urls, more, onlyWomen: ruleOn = false, ...tables } = world;
   const data = { ...EMPTY, ...tables };
   const fake = fakeDb({
     teachers: [{ data: data.teachers }],
@@ -67,11 +71,11 @@ export function standInWorld({ settings, photos: urls, more, ...tables }: World)
     ...more,
   });
   const { photos, calls } = fakePhotos(urls);
-  const candidates = new StandInCandidates(
+  const loads = new StandInLoads(
     new StandInTeachersRepo(fake.db, new TeachersRepo(fake.db, photos)),
     new RuleProjectionRepo(fake.db),
     readerOf(LessonsSettings, { teachers_always_available: true, ...settings }),
-    photos,
+    aFit({ ruleOn }),
   );
-  return { ...fake, candidates, photoCalls: calls };
+  return { ...fake, candidates: new StandInCandidates(loads, photos), photoCalls: calls };
 }

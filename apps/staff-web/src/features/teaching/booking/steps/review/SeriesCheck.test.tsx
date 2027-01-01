@@ -55,4 +55,10 @@ describe('SeriesCheck — the whole series before «احجز» (R-SCH-04, issue 
     await vi.waitFor(() => expect(container.textContent).toBe(''));
     expect(renderCheck({ ...DRAFT, startsAt: null }).container.textContent).toBe('');
   });
+
+  it('says at once that a girl needs a woman teacher, before the last step (R-OPEN)', async () => {
+    mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'gender_rule' })));
+    renderCheck();
+    expect(await screen.findByText(t.genderRule.refused)).toBeTruthy();
+  });
 });

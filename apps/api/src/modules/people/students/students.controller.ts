@@ -1,50 +1,41 @@
 import { studentRoutes as routes } from '@ab/shared';
-import { Controller, HttpCode, Inject } from '@nestjs/common';
+import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
-import { DB, type Db } from '@/common/db/db.module';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { MergeService } from './merge.service';
-import {
-  countStudentsByStatus,
-  getStudentProfile,
-  listStudents,
-  listTeacherOptions,
-} from './students.repo';
+import { StudentReads } from './reads';
 import { StudentsService } from './students.service';
-import { StudentsSettings } from './students.settings';
 
 /** Admin-only students CRUD + merge (R-STU-01..05). */
 @ApiBearerAuth()
 @Controller()
 export class StudentsController {
   constructor(
-    @Inject(DB) private readonly db: Db,
+    private readonly reads: StudentReads,
     private readonly students: StudentsService,
     private readonly merges: MergeService,
-    private readonly settings: StudentsSettings,
   ) {}
 
   @Route(routes.list)
   list(@RouteInput() { query }: RouteInputOf<typeof routes.list>) {
-    return listStudents(this.db, query);
+    return this.reads.page(query);
   }
 
   @Route(routes.statusCounts)
   statusCounts(@RouteInput() { query }: RouteInputOf<typeof routes.statusCounts>) {
-    return countStudentsByStatus(this.db, query);
+    return this.reads.statusCounts(query);
   }
 
   @Route(routes.teacherOptions)
-  teacherOptions() {
-    return listTeacherOptions(this.db);
+  teacherOptions(@RouteInput() { query }: RouteInputOf<typeof routes.teacherOptions>) {
+    return this.students.teachersFor(query);
   }
 
   @Route(routes.get)
-  async get(@RouteInput() { params }: RouteInputOf<typeof routes.get>) {
-    const { meeting_link_auto: auto } = await this.settings.read();
-    return getStudentProfile(this.db, params.id, auto);
+  get(@RouteInput() { params }: RouteInputOf<typeof routes.get>) {
+    return this.reads.profile(params.id);
   }
 
   @Route(routes.create)

@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
@@ -18,8 +19,7 @@ function setup() {
   const service = new RescheduleOneService(
     deps.store,
     teachers as unknown as TeachersRepo,
-    checker as unknown as ConflictChecker,
-  );
+    checker as unknown as ConflictChecker, aFit());
   return { ...deps, service };
 }
 

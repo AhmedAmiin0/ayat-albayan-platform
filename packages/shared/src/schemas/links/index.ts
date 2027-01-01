@@ -5,3 +5,5 @@ export { claimedRows, doubleClaims, linkRowOf } from './link-match';
 export { assetLinksJson, assetStatementsOf, intentFiltersOf } from './asset-links';
 export * from './teacher-join.schemas';
 export { teacherJoinRoutes } from './teacher-join.routes';
+export { meetingLinkOf, meetingLinkPath, meetingLinkToken } from './meeting-link';
+export type { MeetingLink, MeetingInviteLink } from './meeting-link.types';

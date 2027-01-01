@@ -68,6 +68,7 @@ describe('the profile move targets', () => {
     const { errorText } = timesMoveTarget(STUDENT);
     const refusal = (code: string) => new ApiError(400, { code });
     expect(errorText?.(refusal('same_teacher'))).toBe(t.courseActions.errors.same_teacher);
+    expect(errorText?.(refusal('gender_rule'))).toBe(t.genderRule.refused);
     expect(errorText?.(refusal('conflict'))).toBeNull();
   });
 });

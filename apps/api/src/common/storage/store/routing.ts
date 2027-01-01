@@ -25,6 +25,7 @@ export interface S3Target {
 export interface Upload extends ObjectRef {
   body: Uint8Array;
   contentType: string;
+  signal?: AbortSignal | undefined;
 }
 export interface Download extends ObjectRef {
   seconds?: number;

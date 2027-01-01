@@ -22,7 +22,8 @@ import { SalesCancelUnpaid } from './SalesCancelUnpaid';
 import { SalesQuotePreview } from './SalesQuotePreview';
 import { SalesSaveAlert } from './SalesSaveAlert';
 import { SalesStartField } from './SalesStartField';
-import { SalesTeacherField, useTeacherPick } from './SalesTeacherField';
+import { SalesTeacherField } from './SalesTeacherField';
+import { useTeacherPick } from './use-teacher-pick';
 import { startBody } from './lib/start-body';
 import { useSalesCustomPrice } from './use-sales-quote';
 import type { SalesSubscribeStepProps } from './SalesSubscribeStep.types';
@@ -124,9 +125,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
               <SalesQuotePreview studentId={studentId} pricing={pricing} bind={bind} />
             ))}
           <CustomPriceField price={price} />
-          {studentId && (
-            <SalesTeacherField value={teacher.teacherId} onChange={teacher.setTeacher} />
-          )}
+          {studentId && <SalesTeacherField pick={teacher} />}
           <SalesStartField
             canSet={canSet}
             today={today}

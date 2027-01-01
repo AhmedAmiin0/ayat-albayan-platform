@@ -4,8 +4,9 @@ import { listenData, sendData } from '@ab/web-kit/classroom/room/livekit/livekit
 import { watchModeration } from '@ab/web-kit/classroom/room/livekit/livekit-moderated';
 import { listenPresence, presentIn } from '@ab/web-kit/classroom/room/livekit/livekit-presence';
 import { attachTrack } from '@ab/web-kit/classroom/room/livekit/media-attach';
-import { BOTH_ON, EMPTY_SNAPSHOT, type MediaFailure, type RoomClient, type RoomSnapshot, type RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
+import { BOTH_ON, EMPTY_SNAPSHOT, type RoomClient, type RoomSnapshot, type RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 import { stopRevokedShare } from '@ab/web-kit/classroom/share/stop-revoked';
+import { ownDevices } from '@ab/web-kit/classroom/room/livekit/livekit-room/own-devices';
 import { snapshotOf } from '@ab/web-kit/classroom/room/livekit/snapshot';
 
 const REFRESH: readonly RoomEvent[] = [
@@ -39,7 +40,7 @@ const CLOSING: Partial<Record<DisconnectReason, RoomStatus>> = {
 const closingStatus = (reason: DisconnectReason | undefined): RoomStatus =>
   (reason === undefined ? undefined : CLOSING[reason]) ?? 'ended';
 
-/** The real client: one livekit-client Room behind the RoomClient interface (ported from tools/livekit/join.html). */
+/** The real client: one livekit-client Room behind the RoomClient interface. */
 export function createLivekitRoom(): RoomClient {
   const room = new Room({ adaptiveStream: true, dynacast: true });
   const listeners = new Set<(s: RoomSnapshot) => void>();
@@ -83,15 +84,7 @@ export function createLivekitRoom(): RoomClient {
     .on(RoomEvent.Disconnected, (reason) => setStatus(closingStatus(reason)));
   const setBoard = boardSharer(room);
   const moderation = watchModeration(room);
-
-  const attempt = async (device: MediaFailure['device'], on: () => Promise<unknown>): Promise<MediaFailure[]> => {
-    try {
-      await on();
-      return [];
-    } catch (error) {
-      return [{ device, error }];
-    }
-  };
+  const devices = ownDevices(room);
 
   return {
     async connect(url, token, media = BOTH_ON) {
@@ -100,14 +93,7 @@ export function createLivekitRoom(): RoomClient {
       // channel, or a page a leader pushes on our arrival would find no listener.
       setStatus('connected');
       room.startAudio().catch(() => undefined);
-      const me = room.localParticipant;
-      // Only what the device check left on starts (staff: both); a chosen device is asked for by id.
-      const mic = { deviceId: media.micId };
-      const cam = { deviceId: media.camId };
-      const failures = [
-        ...(media.mic ? await attempt('mic', () => me.setMicrophoneEnabled(true, mic)) : []),
-        ...(media.cam ? await attempt('cam', () => me.setCameraEnabled(true, cam)) : []),
-      ];
+      const failures = await devices.start(media);
       emit();
       return failures;
     },
@@ -117,12 +103,8 @@ export function createLivekitRoom(): RoomClient {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    setMic: (on) => moderation.self(async () => {
-      await room.localParticipant.setMicrophoneEnabled(on);
-    }),
-    setCamera: (on) => moderation.self(async () => {
-      await room.localParticipant.setCameraEnabled(on);
-    }),
+    setMic: (on) => moderation.self(() => devices.setMic(on)),
+    setCamera: (on) => moderation.self(() => devices.setCamera(on)),
     onModerated: (listener) => moderation.on(listener),
     setShare: async (on) => {
       if (on && last.boardShareOn) await setBoard(null);

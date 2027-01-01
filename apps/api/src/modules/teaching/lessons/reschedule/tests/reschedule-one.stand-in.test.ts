@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import { conflict } from '@/common/http/errors';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import {
   ADMIN,
@@ -38,6 +39,7 @@ function setup(row: LessonRow) {
     s.store,
     teachers,
     checker as unknown as ConflictChecker,
+    aFit(),
   );
   const move = (startsAt: string, standIn?: boolean) =>
     service.reschedule({

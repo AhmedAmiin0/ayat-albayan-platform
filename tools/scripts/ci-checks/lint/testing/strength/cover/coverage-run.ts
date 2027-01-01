@@ -6,9 +6,10 @@ export function runnerOf(names: readonly string[]): Runner | null {
   return names.some((name) => /^vite(?:st)?\.config\./.test(name)) ? 'vitest' : null;
 }
 
+/** `--mode coverage` leaves the React Compiler out of the web builds (packages/config/vite.js). */
 const ARGS: Readonly<Record<Runner, (run: CoverageRun) => string[]>> = {
   vitest: ({ files, tests, out }) => [
-    ...['vitest', 'run', '--coverage.enabled', '--coverage.provider=v8'],
+    ...['vitest', 'run', '--mode', 'coverage', '--coverage.enabled', '--coverage.provider=v8'],
     ...[
       '--coverage.reporter=json-summary',
       '--coverage.reporter=json',

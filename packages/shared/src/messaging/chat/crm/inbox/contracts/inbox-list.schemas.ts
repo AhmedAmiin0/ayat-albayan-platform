@@ -36,6 +36,8 @@ export const crmInboxRowSchema = z.object({
   channel: conversationChannelSchema,
   status: conversationStatusSchema,
   assignee: crmInboxPersonSchema.nullable(),
+  /** Teachers only, as in the chat's state: a colleague holds it, whom she may not know. */
+  held: z.boolean().optional(),
   snoozed_until: instant.nullable(),
   last_message_at: instant,
   my_unread: z.number().int().nonnegative(),

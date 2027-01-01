@@ -17,6 +17,8 @@ const rule = (id: string, teacher_id: string, byday: number[]) => ({
   starts_on: '2026-09-01',
   ends_on: null,
   schedule_rule_students: [{ student_id: 's1' }],
+  counted_on: 'package',
+  written: [] as { id: string }[],
 });
 const RULES = [rule('sundays', 't1', [0]), rule('mondays', 't1', [1]), rule('other', 't2', [0])];
 const HELD = { id: 'l1', rule_id: 'sundays', local_date: '2026-10-04' };
@@ -46,6 +48,19 @@ describe('RuleProjectionRepo.everyTeacher: the hours of each teacher no lesson h
     expect(argsOf('schedule_rules', 'eq')).toEqual(['status', 'active']);
     expect(argsOf('lessons', 'gte')).toEqual(['local_date', '2026-09-30']);
     expect(argsOf('lessons', 'lte')).toEqual(['local_date', '2026-10-11']);
+  });
+
+  it('a group whose lessons are written takes no other hour, a private rule goes on', async () => {
+    const written = [{ id: 'l9' }];
+    const group = { ...rule('group', 't1', [0]), counted_on: 'seat', written };
+    const { times } = await starts([{ data: [group, { ...rule('own', 't2', [0]), written }] }]);
+    expect(times).toEqual({ t2: [['own', '2026-10-04T14:00:00.000Z']] });
+  });
+
+  it('asks each rule for one lesson of its own making, never for all of them', async () => {
+    const { argsOf } = await starts([{ data: RULES }]);
+    expect(argsOf('schedule_rules', 'is')).toEqual(['written.rescheduled_from_id', null]);
+    expect(argsOf('schedule_rules', 'limit')).toEqual([1, { referencedTable: 'written' }]);
   });
 
   it('no rule at all: nobody has a pending hour', async () => {

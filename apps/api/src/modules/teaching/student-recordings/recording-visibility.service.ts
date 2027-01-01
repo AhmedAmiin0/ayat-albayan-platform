@@ -1,3 +1,4 @@
+import { countsOnPackage } from '@ab/schedule';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -24,7 +25,7 @@ export class RecordingVisibilityService {
     await this.assertMay(input.user, row);
     if (row.status === 'deleted') throw conflict('recording_deleted');
     if (row.visible_to_student !== input.visible) {
-      if (input.visible && row.lesson_id && (await this.queries.attendeeCount(row.lesson_id)) > 1) throw conflict('recording_group_lesson');
+      if (input.visible && (await this.isGroupFile(row))) throw conflict('recording_group_lesson');
       await this.queries.setVisible(row.id, input.visible);
       await this.audit.record({
         actorId: input.user.id,
@@ -36,6 +37,12 @@ export class RecordingVisibilityService {
       });
     }
     return { id: row.id, visible_to_student: input.visible };
+  }
+
+  /** A group course is a group with one child on the lesson too: the others join later. */
+  private async isGroupFile(row: RecordingWithTeacher): Promise<boolean> {
+    if (!countsOnPackage(row.lessons?.rule)) return true;
+    return row.lesson_id !== null && (await this.queries.attendeeCount(row.lesson_id)) > 1;
   }
 
   private async assertMay(user: AuthUser, row: RecordingWithTeacher): Promise<void> {

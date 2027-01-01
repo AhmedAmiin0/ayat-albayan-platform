@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { teacherLabel } from '@ab/web-kit';
-import { teacherOptionsQuery } from '@/features/people/students';
+import { useTeachersFor } from '@/features/people/students';
 import { serverListProps, serverListState } from '@/lib/list/server-list-search';
 import { feedbackListQuery, feedbackSummaryQuery } from '@/features/teaching/feedback/api';
 import { FEEDBACK_LIST_KEYS } from '@/features/teaching/feedback/search';
@@ -9,7 +9,7 @@ import { averageRows, feedbackTabs } from './feedback-tabs';
 
 export function useFeedbackPage({ search, onSearch }: FeedbackPageProps) {
   const state = serverListState(search, FEEDBACK_LIST_KEYS);
-  const teachers = useQuery(teacherOptionsQuery);
+  const teachers = useTeachersFor();
   const summary = useQuery(feedbackSummaryQuery);
   const list = useQuery(feedbackListQuery(state));
   return {

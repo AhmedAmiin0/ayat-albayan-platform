@@ -10,6 +10,6 @@ export const RING_SELECT =
 export const PERSON_SELECT =
   'role, user_id, link:lesson_join_links(student_id, sent_for_student_id)';
 
-/** The lesson with its teacher, and its rule's package (a trial has its own chip). */
+/** The lesson with its teacher, way in and rule: its mark, and its package (a trial's own chip). */
 export const LESSON_SELECT =
-  'id, starts_at, ends_at, status, room_opened_at, room_ended_at, teacher:teachers(profile_id, display_name_ar), rule:schedule_rules!lessons_rule_id_fkey(package)';
+  'id, starts_at, ends_at, status, room_opened_at, room_ended_at, meeting_link, teacher:teachers(profile_id, display_name_ar, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(package, counted_on), lesson_students(student:students(meeting_link_override))';

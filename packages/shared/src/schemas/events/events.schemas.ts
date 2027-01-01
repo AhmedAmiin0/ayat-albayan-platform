@@ -19,6 +19,8 @@ const pageMarks = wordMarks;
 const book = z.strictObject({ book_id: z.uuid() });
 /** A student invited to a teacher's meeting (docs/72 Part 7 item 8): the chat card follows. */
 const invited = z.strictObject({ invitee_id: z.uuid(), meeting_id: z.uuid() });
+/** A meeting ended, was cancelled or revoked, or moved: a listener reads what it is now. */
+const meetingChanged = z.strictObject({ meeting_id: z.uuid() });
 /** A ring to join started, was answered, declined, missed or cancelled (docs/79 §5). */
 const lessonRing = z.strictObject({ ring_id: z.uuid(), lesson_id: z.uuid() });
 const priceListPublished = z.strictObject({ price_list_id: z.uuid() });
@@ -36,6 +38,14 @@ const merged = z.strictObject({ ...contact, merged_id: z.uuid(), by_id: z.uuid()
 const importFinished = z.strictObject({ import_id: z.uuid() });
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
+/** Heavy work without tries left (finish_work); `subject` is the id of what it was about. */
+const workFailed = z.strictObject({
+  item_id: z.int().positive(),
+  kind: z.string().min(1),
+  subject: z.string().min(1),
+});
+/** Who teaches the girls was changed (R-OPEN): a listener reads the present value itself. */
+const genderRuleChanged = z.strictObject({ by_id: z.uuid() });
 /** The staff file and the lessons of a day off (docs/83-hr-plan). */
 const staffMember = z.strictObject({ member_id: z.uuid() });
 const staffPaper = staffMember.extend({ paper_id: z.uuid() });
@@ -59,6 +69,7 @@ const CATALOGUE = [
   eventOf('lesson.page_marks.saved', pageMarks),
   eventOf('lesson_book.updated', book),
   eventOf('meeting_invite.created', invited),
+  eventOf('meeting.changed', meetingChanged),
   eventOf('lesson_ring.updated', lessonRing),
   eventOf('pricing.price_list_published', priceListPublished),
   eventOf('conversation.assigned', assigned),
@@ -70,6 +81,8 @@ const CATALOGUE = [
   eventOf('contact.merged', merged),
   eventOf('contact.import_finished', importFinished),
   eventOf('app.min_build_raised', minBuildRaised),
+  eventOf('work_item.failed', workFailed),
+  eventOf('gender_rule.changed', genderRuleChanged),
   eventOf('staff_member.changed', staffMember),
   eventOf('staff_paper.changed', staffPaper),
   eventOf('lesson.stand_in_set', standIn),

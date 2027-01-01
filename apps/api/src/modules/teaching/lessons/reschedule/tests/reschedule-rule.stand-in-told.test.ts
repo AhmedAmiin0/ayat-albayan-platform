@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import { readerOf } from '@/common/settings/settings.fakes';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import {
   ADMIN,
@@ -43,6 +44,7 @@ function setup(moved: ReturnType<typeof row>[], teacherId = TEACHER_ID) {
     { rule: async () => ruleRow() } as unknown as ScheduleRepo,
     { get: async () => ({ id: teacherId, meeting_link: null }) } as unknown as TeachersRepo,
     readerOf(LessonsSettings, { booking_horizon_weeks: 2 }),
+    aFit(),
   );
   const checker = { check: async () => [] } as unknown as ConflictChecker;
   const service = new RescheduleRuleService(deps.store, planner, checker);

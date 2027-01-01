@@ -18,11 +18,30 @@ export interface RoomBookInput {
   saved?: MushafSaved | undefined;
 }
 
+/** settings.classroom_books_enabled as the room knows it. */
+export interface BooksSwitch {
+  enabled: boolean;
+  /**
+   * `enabled` is the server's value, not the default while the settings load (or an old saved
+   * one), so a restored book is never closed on it. Absent: known.
+   */
+  known?: boolean | undefined;
+}
+
+/** Something the leader sees until it is hidden. */
+export interface Shown {
+  shown: boolean;
+  show: () => void;
+  hide: () => void;
+}
+
 export interface RoomBook {
   store: BookStore;
   /** Known in the room under an identity and connected. */
   live: boolean;
   /** Live with a book on the stage. */
   open: boolean;
-  sheet: { shown: boolean; show: () => void; hide: () => void };
+  sheet: Shown;
+  /** The line that a book shown again was refused. */
+  refused: Shown;
 }

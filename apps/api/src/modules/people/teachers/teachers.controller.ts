@@ -5,13 +5,11 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { orNotFound } from '@/common/http/http';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { StaffLoginRule } from '@/modules/people/staff';
+import { TeacherEditRules } from './teacher-edit-rules';
 import { withMeeting } from './meeting-view';
 import { TeachersRepo, withoutPath, type Teacher } from './teachers.repo';
 import { TeachersSettings } from './teachers.settings';
 import { TeacherUsernames } from './teacher-username';
-
-type Phone = Teacher['phone_e164'] | undefined;
 
 /** Admin-only teacher CRUD (R-TCH-01); meeting_mode is written only here (teachers.write: admin). */
 @ApiBearerAuth()
@@ -21,7 +19,7 @@ export class TeachersController {
     private readonly teachers: TeachersRepo,
     private readonly settings: TeachersSettings,
     private readonly usernames: TeacherUsernames,
-    private readonly staffFiles: StaffLoginRule,
+    private readonly rules: TeacherEditRules,
   ) {}
 
   @Route(routes.list)
@@ -51,7 +49,7 @@ export class TeachersController {
   ): Promise<TeacherView> {
     const { id } = params;
     const { username, ...patch } = body;
-    await this.assertMayRenumber(id, patch.phone_e164, user);
+    await this.rules.assertMayEdit(id, patch, user);
     if (username !== undefined)
       await this.usernames.set(
         orNotFound(await this.teachers.get(id)).profile_id,
@@ -67,18 +65,6 @@ export class TeachersController {
   @HttpCode(204)
   async remove(@RouteInput() { params }: RouteInputOf<typeof routes.remove>): Promise<void> {
     if (!(await this.teachers.remove(params.id))) throw new NotFoundException();
-  }
-
-  /**
-   * A sign-in code goes to this number and its login reads the staff file, so another number asks
-   * the rule of that file, also for a teacher whose login may be deleted later (docs/83-hr.md §4).
-   */
-  private async assertMayRenumber(id: string, phone: Phone, user: AuthUser): Promise<void> {
-    if (phone === undefined) return;
-    const stored = orNotFound(await this.teachers.get(id));
-    const isAnother = phone !== stored.phone_e164;
-    if (isAnother && stored.profile_id !== user.id)
-      await this.staffFiles.assertMayLink(user.permissions ?? [], id);
   }
 
   /** settings.meeting_link_auto: the default of a teacher whose meeting_mode is null. */

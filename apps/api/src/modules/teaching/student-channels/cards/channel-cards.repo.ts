@@ -1,7 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { maybe, pgError, uniqueViolationOn } from '@/common/db/errors';
-import type { CardMatch, NewChannelCard, StudentInvitee } from './channel-cards.types';
+import { done, maybe, pgError, uniqueViolationOn } from '@/common/db/errors';
+import type {
+  CardMatch,
+  InviteCardPost,
+  InvitedStudents,
+  NewChannelCard,
+  StudentInvitee,
+} from './channel-cards.types';
 
 /**
  * One card per chat and subject: migration 20261228000910's index replaces 20261218000360's,
@@ -64,6 +70,32 @@ export class ChannelCardsRepo {
     if (!data || studentId === null) return null;
     const { id: meeting_id, starts_at } = data.meeting;
     return { student_id: studentId, meeting_id, starts_at };
+  }
+
+  /** Whatever the invitation's status: cancelling a meeting cancels them, and the card stays. */
+  async invitedStudents(meetingId: string): Promise<InvitedStudents | null> {
+    const data = maybe(
+      await this.db
+        .from('meetings')
+        .select('starts_at, invitees:meeting_invitees(student_id)')
+        .eq('id', meetingId)
+        .maybeSingle(),
+    );
+    if (!data) return null;
+    const studentIds = data.invitees.flatMap((i) => i.student_id ?? []);
+    return { starts_at: data.starts_at, studentIds };
+  }
+
+  /** Writes even equal values: the write itself is what tells the open chats. */
+  async saveInvite(channelIds: readonly string[], card: InviteCardPost['card']): Promise<void> {
+    done(
+      await this.db
+        .from('channel_messages')
+        .update({ card })
+        .in('channel_id', [...channelIds])
+        .eq('kind', 'card')
+        .contains('card', { type: card.type, meeting_id: card.meeting_id }),
+    );
   }
 
   /**

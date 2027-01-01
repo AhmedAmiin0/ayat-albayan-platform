@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
+import type { Planned } from '@/modules/teaching/booking/course-change/course-change.planner';
 import {
   hasStandIn,
   lostLessonNotices,
@@ -39,6 +40,30 @@ const ADDED = z.object({
 export function addedLessons(payload: unknown): Timed[] {
   const parsed = ADDED.safeParse(payload);
   return parsed.success ? parsed.data.new_rules.flatMap((r) => r.lessons) : [];
+}
+
+interface ToldInput {
+  planned: Planned;
+  payload: Record<string, unknown>;
+  actorId: string;
+  teacherId: string | undefined;
+}
+
+/** The change overtakes a planned hand-over: another teacher loses lessons, named or not. */
+function takesLessons({ all, moved }: Planned, teacherId: string | undefined): boolean {
+  const others = new Set(all.filter((r) => r.teacher_id !== teacherId).map((r) => r.id));
+  return moved.some(({ rule_id }) => rule_id !== null && others.has(rule_id));
+}
+
+/** Who hears the change (CourseChangeNotices): the moved and new lessons, a new teacher. */
+export function toldOf({ planned, payload, actorId, teacherId }: ToldInput): CourseTold {
+  const current = planned.active[0]?.teacher_id;
+  const booked = teacherId ?? current;
+  const teacherChanged = booked !== current || takesLessons(planned, booked);
+  const added = addedLessons(payload);
+  const studentIds = [planned.sub.student_id];
+  const who = { actorId, studentIds, teacherId: booked ?? '', teacherChanged };
+  return { moved: planned.moved, added, ...who };
 }
 
 const at = (l: Timed): number => Date.parse(l.starts_at);

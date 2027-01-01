@@ -5,7 +5,7 @@ import type { SalesSubscribeCalls } from './subscribe-api.types';
 /** Her package writes from a sales chat, on one api client. */
 export function salesSubscribeCalls(call: Call): SalesSubscribeCalls {
   return {
-    teachers: () => call({ route: salesSubscribeRoutes.teachers }),
+    teachers: (query = {}) => call({ route: salesSubscribeRoutes.teachers, query }),
     quote: (body) => call({ route: salesSubscribeRoutes.quote, body }),
     create: (body) => call({ route: salesSubscribeRoutes.create, body }),
     cancel: ({ subscriptionId, body }) =>

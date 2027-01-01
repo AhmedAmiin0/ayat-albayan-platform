@@ -77,6 +77,7 @@ export function useRoomMushaf(input: RoomMushafInput): RoomMushaf {
     mushaf: held.mushaf,
     open: held.identity !== null && inRoom(input.snap.status) && shared,
     canShare: live !== null && mayShare(input),
+    meeting: input.join.meeting,
     ...portsOf(input.options),
   };
 }

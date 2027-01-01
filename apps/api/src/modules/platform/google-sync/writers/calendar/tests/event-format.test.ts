@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventBody, eventDescription, eventTitle, eventWanted, isOurEvent, type EventLesson } from '@/modules/platform/google-sync/writers/calendar/event-format';
+import { eventBody, eventDescription, eventTitle, eventWanted, isOurEvent, kindOf, type EventLesson } from '@/modules/platform/google-sync/writers/calendar/event-format';
 
 // docs/24 §1 + §2.3: the script's title/description/location, the platform marker and footer.
 
@@ -14,6 +14,21 @@ const LESSON: EventLesson = {
   kind: 'package',
   byday: [6, 2, 4],
 };
+
+describe('kindOf: what the event calls the lesson', () => {
+  const rule = (packageName: string | null, counted_on = 'package') => ({ package: packageName, counted_on });
+
+  it.each([
+    ['trial', { rule: rule('trial'), makeup_of_id: null }],
+    ['trial', { rule: rule('trial'), makeup_of_id: 'l0' }],
+    ['makeup', { rule: rule('monthly'), makeup_of_id: 'l0' }],
+    ['package', { rule: rule('monthly'), makeup_of_id: null }],
+    ['package', { rule: null, makeup_of_id: null }],
+    ['group', { rule: rule(null, 'seat'), makeup_of_id: null }],
+  ] as const)('%s', (kind, lesson) => {
+    expect(kindOf(lesson)).toBe(kind);
+  });
+});
 
 describe('event title', () => {
   it('names the student and carries the platform marker', () => {
@@ -51,6 +66,16 @@ describe('event description', () => {
     expect(lines[0]).toBe('حلقة تجريبية — مرة واحدة بس');
     expect(lines.some((l) => l.startsWith('التكرار'))).toBe(false);
     expect(lines).toContain('نوع الحلقة: حلقة تجريبية');
+  });
+
+  it('a lesson of a group course says so and waits for no answer', () => {
+    const group = { ...LESSON, kind: 'group', status: 'scheduled' } as const;
+    expect(eventTitle(group)).toBe('حلقة — طالب تجربة · المنصة');
+    const lines = eventDescription(group, 'teacher').split('\n');
+    expect(lines).toContain('نوع الحلقة: دورة جماعية');
+    expect(lines).toContain('الحالة: مؤكدة');
+    const held = eventDescription({ ...group, status: 'completed' }, 'teacher').split('\n');
+    expect(held).toContain('الحالة: تمت');
   });
 
   it('never writes a meet.jit.si link (purgeJitsi never rewrites a platform event)', () => {

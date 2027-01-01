@@ -11,7 +11,7 @@ const bodyOf = (sql: string, fn: string): string => {
   return sql.slice(start, sql.indexOf('$$;', start));
 };
 const before = {
-  teacher_student_ids: staffMigration('teacher_student_scope').flat,
+  teacher_student_ids: staffMigration('seat_teacher_scope').flat,
   teacher_thread_phones: staffMigration('student_statuses_defaults').flat,
 };
 const CLOSED = CLOSED_LESSON_STATUSES.map((status) => `'${status}'`).join(', ');
@@ -23,7 +23,8 @@ describe('who a teacher’s students are while the leave lessons part is on (doc
   it('is marked, waits at most five seconds and names the two bodies to go back to', () => {
     expect(raw.startsWith('-- module: hr\n')).toBe(true);
     expect(raw).toContain('MANUAL ROLLBACK');
-    expect(raw).toContain('20261001000165');
+    expect(raw).toMatch(/teacher_student_ids of\n--\s+20261229000820 /);
+    expect(raw).not.toContain('20261001000165');
     expect(raw).toContain('20261015000441');
     expect(flat).toContain("set local lock_timeout = '5s';");
   });
@@ -53,6 +54,14 @@ describe('who a teacher’s students are while the leave lessons part is on (doc
     expect(bodyOf(flat, 'teacher_student_ids')).toContain(
       `(l.stand_in_for is null or (l.status <> '${family}' and l.ends_at >= now() - interval '3 days'))`,
     );
+  });
+
+  it('a lesson of a group counts neither for the students nor for the phones', () => {
+    for (const fn of ['teacher_student_ids', 'teacher_thread_phones']) {
+      const body = bodyOf(flat, fn);
+      expect(body).toContain('left join public.schedule_rules r on r.id = l.rule_id');
+      expect(body).toContain("and coalesce(r.counted_on, 'package') = 'package'");
+    }
   });
 
   it('a stand-in lesson never counts for the phones', () => {

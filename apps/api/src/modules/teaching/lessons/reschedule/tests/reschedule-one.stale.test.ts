@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import {
   ADMIN,
@@ -28,6 +29,7 @@ function setup(row = lessonRow()) {
     store,
     teachers as unknown as TeachersRepo,
     { check } as unknown as ConflictChecker,
+    aFit(),
   );
   const move = (body: { startsAt: string; expectedStartsAt?: string; teacherId?: string }) =>
     service.reschedule({ lessonId: LESSON_ID, body: { scope: 'one', ...body }, actor: ADMIN });

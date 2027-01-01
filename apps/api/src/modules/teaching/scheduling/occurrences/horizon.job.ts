@@ -20,9 +20,8 @@ export interface RunSummary {
 /**
  * Daily horizon refresh (R-SCH-02): ends the rules whose end date has passed (R-SCH-07), then
  * tops every active rule up to booking_horizon_weeks ahead; the generator flags clashes (R-SCH-04).
- * ponytail: in-process timer on the single API instance, no advisory lock. A second instance
- * only repeats work: inserts are `on conflict do nothing` and each rule is row-locked while it
- * is generated, so nothing duplicates. Move to pg_cron / pg-boss when the API scales out.
+ * An in-process timer without an advisory lock: a second process only repeats work, for inserts
+ * are `on conflict do nothing` and each rule is row-locked while it is generated.
  */
 @BackgroundJob({ name: 'horizon' })
 @Injectable()

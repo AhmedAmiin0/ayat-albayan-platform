@@ -17,10 +17,25 @@ describe('studentListState (UX-R2-21)', () => {
     });
   });
 
+  it('says loading over the empty answer of the list before', () => {
+    const list = { data: { items: [] }, isError: false, isPlaceholderData: true };
+    expect(studentListState(list).emptyText).toBe(t.common.loading);
+  });
+
   it('keeps the rows and says not found when a refetch fails after data', () => {
     expect(studentListState({ data: { items: [] }, isError: true })).toEqual({
       failed: false,
       emptyText: t.common.notFound,
     });
+  });
+
+  it('an empty answer can have its own words; a failure and a first read keep theirs', () => {
+    const nobody = t.genderRule.noneWaiting;
+    const words = [
+      { data: { items: [] }, isError: false },
+      { data: undefined, isError: true },
+      { data: undefined, isError: false },
+    ].map((list) => studentListState(list, nobody).emptyText);
+    expect(words).toEqual([nobody, '', t.common.loading]);
   });
 });

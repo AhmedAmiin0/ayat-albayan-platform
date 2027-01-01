@@ -2474,6 +2474,12 @@ export type Database = {
           },
         ];
       };
+      livekit_cloud_sessions: {
+        Row: { joined_at: string; left_at: string | null; room: string; sid: string };
+        Insert: { joined_at: string; left_at?: string | null; room: string; sid: string };
+        Update: { joined_at?: string; left_at?: string | null; room?: string; sid?: string };
+        Relationships: [];
+      };
       login_codes: {
         Row: {
           attempts: number;
@@ -3222,9 +3228,12 @@ export type Database = {
           new_memorization: string | null;
           next_plan: string | null;
           notes: string | null;
+          paper_quiet: boolean;
+          paper_round: number;
           pdf_error: string | null;
           pdf_path: string | null;
           pdf_status: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by: string | null;
           program: Database['public']['Enums']['program'] | null;
           public_id: string;
           recited: string | null;
@@ -3258,9 +3267,12 @@ export type Database = {
           new_memorization?: string | null;
           next_plan?: string | null;
           notes?: string | null;
+          paper_quiet?: boolean;
+          paper_round?: number;
           pdf_error?: string | null;
           pdf_path?: string | null;
           pdf_status?: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by?: string | null;
           program?: Database['public']['Enums']['program'] | null;
           public_id?: string;
           recited?: string | null;
@@ -3294,9 +3306,12 @@ export type Database = {
           new_memorization?: string | null;
           next_plan?: string | null;
           notes?: string | null;
+          paper_quiet?: boolean;
+          paper_round?: number;
           pdf_error?: string | null;
           pdf_path?: string | null;
           pdf_status?: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by?: string | null;
           program?: Database['public']['Enums']['program'] | null;
           public_id?: string;
           recited?: string | null;
@@ -3331,6 +3346,13 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: 'v_package_lessons';
             referencedColumns: ['lesson_id', 'student_id'];
+          },
+          {
+            foreignKeyName: 'lesson_reports_prepared_by_fkey';
+            columns: ['prepared_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
           {
             foreignKeyName: 'lesson_reports_teacher_id_fkey';
@@ -4903,6 +4925,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      room_servers: {
+        Row: { opened_on: string; pinned_at: string; room: string; server: string };
+        Insert: { opened_on: string; pinned_at?: string; room: string; server: string };
+        Update: { opened_on?: string; pinned_at?: string; room?: string; server?: string };
+        Relationships: [];
+      };
       saved_replies: {
         Row: {
           attachment_mime: string | null;
@@ -5010,6 +5038,7 @@ export type Database = {
         Row: {
           byday: number[];
           client_request_id: string | null;
+          counted_on: string;
           created_at: string;
           created_by: string | null;
           created_from_lead_id: string | null;
@@ -5019,6 +5048,10 @@ export type Database = {
           id: string;
           meeting_link: string | null;
           package: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor: number | null;
+          pay_head_minor: number | null;
+          series_id: string | null;
+          series_title: string | null;
           start_time_local: string;
           starts_on: string;
           status: Database['public']['Enums']['schedule_rule_status'];
@@ -5030,6 +5063,7 @@ export type Database = {
         Insert: {
           byday: number[];
           client_request_id?: string | null;
+          counted_on?: string;
           created_at?: string;
           created_by?: string | null;
           created_from_lead_id?: string | null;
@@ -5039,6 +5073,10 @@ export type Database = {
           id?: string;
           meeting_link?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor?: number | null;
+          pay_head_minor?: number | null;
+          series_id?: string | null;
+          series_title?: string | null;
           start_time_local: string;
           starts_on: string;
           status?: Database['public']['Enums']['schedule_rule_status'];
@@ -5050,6 +5088,7 @@ export type Database = {
         Update: {
           byday?: number[];
           client_request_id?: string | null;
+          counted_on?: string;
           created_at?: string;
           created_by?: string | null;
           created_from_lead_id?: string | null;
@@ -5059,6 +5098,10 @@ export type Database = {
           id?: string;
           meeting_link?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor?: number | null;
+          pay_head_minor?: number | null;
+          series_id?: string | null;
+          series_title?: string | null;
           start_time_local?: string;
           starts_on?: string;
           status?: Database['public']['Enums']['schedule_rule_status'];
@@ -7248,6 +7291,60 @@ export type Database = {
           },
         ];
       };
+      work_items: {
+        Row: {
+          code: string | null;
+          created_at: string;
+          due_at: string;
+          ended_at: string | null;
+          first_due_at: string;
+          id: number;
+          key: string;
+          kind: string;
+          payload: Json;
+          state: string;
+          subject: string;
+          token: string | null;
+          tries: number;
+          useful_until: string;
+          waits: number;
+        };
+        Insert: {
+          code?: string | null;
+          created_at?: string;
+          due_at?: string;
+          ended_at?: string | null;
+          first_due_at?: string;
+          id?: never;
+          key: string;
+          kind: string;
+          payload?: Json;
+          state?: string;
+          subject: string;
+          token?: string | null;
+          tries?: number;
+          useful_until?: string;
+          waits?: number;
+        };
+        Update: {
+          code?: string | null;
+          created_at?: string;
+          due_at?: string;
+          ended_at?: string | null;
+          first_due_at?: string;
+          id?: never;
+          key?: string;
+          kind?: string;
+          payload?: Json;
+          state?: string;
+          subject?: string;
+          token?: string | null;
+          tries?: number;
+          useful_until?: string;
+          waits?: number;
+        };
+        Relationships: [];
+      };
       worker_lease: {
         Row: {
           expires_at: string;
@@ -7369,6 +7466,10 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      v_series_lessons: {
+        Row: { lesson_id: string | null; n: number | null; series_id: string | null };
+        Relationships: [];
       };
       v_package_lessons: {
         Row: {
@@ -7688,6 +7789,7 @@ export type Database = {
       build_assistant_statement: { Args: { p_statement: string }; Returns: Json };
       cancel_unused_package: { Args: { p: Json }; Returns: Json };
       change_course: { Args: { p: Json }; Returns: Json };
+      ask_missing_report_papers: { Args: Record<PropertyKey, never>; Returns: number };
       claim_domain_events: {
         Args: { p_limit: number; p_stale_before: string; p_token: string };
         Returns: Database['public']['Tables']['domain_events']['Row'][];
@@ -7714,6 +7816,11 @@ export type Database = {
             };
             Returns: string;
           };
+      claim_work: {
+        Args: { p: Json };
+        Returns: Database['public']['Tables']['work_items']['Row'][];
+      };
+      clean_work_items: { Args: Record<PropertyKey, never>; Returns: Json };
       config_describe: {
         Args: { actor: string; p_hint_key: string | null; p_key: string; p_text: string | null };
         Returns: Json;
@@ -7981,10 +8088,25 @@ export type Database = {
         Returns: Database['public']['Enums']['teacher_earning_status'];
       };
       edit_lesson_time: { Args: { p: Json }; Returns: undefined };
+      due_work: {
+        Args: { p_kinds: string[]; p_limit: number };
+        Returns: { id: number; kind: string; tries: number }[];
+      };
       enqueue_domain_event: {
         Args: { p_id?: string; p_kind: string; p_payload: Json };
         Returns: string;
       };
+      enqueue_work: {
+        Args: {
+          p_key: string;
+          p_kind: string;
+          p_options?: Json;
+          p_payload: Json;
+          p_subject: string;
+        };
+        Returns: number | null;
+      };
+      enqueue_work_items: { Args: { p_items: Json }; Returns: number };
       evaluate_assistant_commission: { Args: { p_subscription: string }; Returns: string };
       finance_card_totals: {
         Args: { p_first: string; p_from: string; p_last: string; p_to: string };
@@ -7998,6 +8120,10 @@ export type Database = {
         }[];
       };
       finish_domain_events: { Args: { p_results: Json; p_token: string }; Returns: number };
+      finish_work: {
+        Args: { p_id: number; p_result: Json; p_token: string };
+        Returns: boolean;
+      };
       generate_assistant_statement: {
         Args: { p_actor: string; p_assistant: string; p_month: string };
         Returns: Json;
@@ -8282,6 +8408,15 @@ export type Database = {
         Args: { p: Json; p_actor: string; p_assistant: string };
         Returns: undefined;
       };
+      room_server_state: {
+        Args: { p_room: string };
+        Returns: {
+          pinned_at: string | null;
+          server: string | null;
+          unheard: boolean;
+          used_minutes: number;
+        }[];
+      };
       revoke_other_user_sessions: {
         Args: { p_keep: string | null; p_user: string };
         Returns: number;
@@ -8412,6 +8547,8 @@ export type Database = {
       staff_papers_ending: { Args: { p_from: string; p_until: string }; Returns: Json };
       staff_undo_end: { Args: { p_member: string; p_version: number }; Returns: boolean };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
+      rule_pay_for: { Args: { p_lesson: string; p_rule: string }; Returns: number };
+      unwritten_rule_clash: { Args: { p_slots: Json }; Returns: boolean };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };
         Returns: number;
@@ -8419,6 +8556,16 @@ export type Database = {
       user_references: {
         Args: { user_id: string };
         Returns: { kind: string; n: number; ref_column: string; ref_table: string }[];
+      };
+      work_health: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          failed: number;
+          held: number;
+          kind: string;
+          oldest_due_at: string | null;
+          waiting: number;
+        }[];
       };
       void_teacher_payment: {
         Args: { p_actor: string; p_payment: string; p_reason: string };
@@ -8659,7 +8806,8 @@ export type Database = {
         | 'lesson_call_missed'
         | 'inbox_mention'
         | 'app_update_required'
-        | 'family_app_update';
+        | 'family_app_update'
+        | 'meeting_live';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
       student_status:
@@ -8886,6 +9034,7 @@ export const Constants = {
         'inbox_mention',
         'app_update_required',
         'family_app_update',
+        'meeting_live',
       ],
       report_status: ['draft', 'submitted'],
       schedule_rule_status: ['active', 'paused', 'ended'],

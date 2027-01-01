@@ -3,7 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { conflict } from '@/common/http/errors';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { TeacherFit, TeachersRepo } from '@/modules/people/teachers';
 import { confirmationMessages, forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
@@ -69,6 +69,7 @@ export class RescheduleOneService {
     private readonly store: LessonStore,
     private readonly teachers: TeachersRepo,
     private readonly checker: ConflictChecker,
+    private readonly fit: TeacherFit,
   ) {}
 
   async reschedule(input: RescheduleOneInput): Promise<string> {
@@ -117,11 +118,17 @@ export class RescheduleOneService {
     return next.id;
   }
 
-  /** Same link as before unless the lesson changes hands (linkWith); 404 for an unknown teacher. */
+  /**
+   * Same link as before unless the lesson changes hands (linkWith); 404 for an unknown teacher. The
+   * rule for girls is asked only then (409 gender_rule, R-OPEN-01), and not when the lesson goes
+   * back to the teacher it is kept for: that pair is as old as the lesson.
+   */
   private async holderOf(old: LessonRow, teacherId: string): Promise<Holder> {
     if (teacherId === old.teacher_id) return { meeting_link: old.meeting_link };
     const teacher = await this.teachers.get(teacherId);
     if (!teacher) throw new NotFoundException();
+    if (teacher.id !== old.stand_in_for)
+      await this.fit.assertPair({ teacherId, studentIds: studentIdsOf(old) });
     return { display_name_ar: teacher.display_name_ar, meeting_link: linkWith(teacher, old) };
   }
 }

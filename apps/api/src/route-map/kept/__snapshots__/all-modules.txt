@@ -68,6 +68,7 @@ FeedbackLinksModule
 FeedbackModule
 FollowUpsModule
 FxModule
+GenderRuleModule
 GoogleAdminModule
 GoogleMapModule
 GoogleOAuthModule
@@ -110,6 +111,7 @@ LivekitWebhookModule
 ManualEchoModule
 MaxDurationModule
 MeModule
+MeetingBooksModule
 MeetingsModule
 MessageHideModule
 MessagingJobsModule
@@ -171,6 +173,7 @@ SalesStudentsSharedModule
 SalesTeacherAssignModule
 SalesTeacherOverviewModule
 SameHourModule
+SaveNumberModule
 SavedRepliesModule
 ScheduleNoticesModule
 SchedulingModule
@@ -241,4 +244,5 @@ WhatsappModule
 WhatsappSharedModule
 WhatsappTemplatesModule
 WordMarksModule
+WorkModule
 WorkerLeaseModule

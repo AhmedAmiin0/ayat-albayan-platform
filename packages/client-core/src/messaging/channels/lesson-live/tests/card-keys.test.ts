@@ -55,6 +55,26 @@ describe('cardQueryKeys: one map from card type to the reads it refreshes', () =
     expect(keys).toContain('teachers/me/channels/:id/running-lesson');
     expect(keys).toContain('portal/students/:id/channel/lesson-window');
   });
+
+  it('an invite reaches the family’s running meeting', () => {
+    const keys = cardQueryKeys(CARDS.meeting_invite, DEFAULT_CARD_KEYS).map((k) => k.join('/'));
+    expect(keys).toEqual(['meetings', 'portal/students/:id/meetings/running']);
+  });
+});
+
+describe('realtimeCardOf: a saved card', () => {
+  const saved = (card: unknown) => realtimeCardOf({ eventType: 'UPDATE', new: { kind: 'card', card } });
+
+  it('a meeting’s invite saved again is read: the meeting changed', () => {
+    expect(saved(CARDS.meeting_invite)).toEqual(CARDS.meeting_invite);
+  });
+
+  it('every other card saved again stays unread', () => {
+    for (const type of CHANNEL_CARD_TYPES.filter((t) => t !== 'meeting_invite'))
+      expect(saved(CARDS[type])).toBeNull();
+    expect(saved({ type: 'meeting_invite' })).toBeNull();
+    expect(realtimeCardOf({ eventType: 'DELETE', new: {} })).toBeNull();
+  });
 });
 
 describe('realtimeCardOf', () => {
@@ -65,7 +85,6 @@ describe('realtimeCardOf', () => {
 
   it('null for a plain message, an edit, a bad card or no payload at all', () => {
     expect(realtimeCardOf({ eventType: 'INSERT', new: { kind: 'text', card: null } })).toBeNull();
-    expect(realtimeCardOf({ eventType: 'UPDATE', new: { kind: 'card', card: CARDS.lesson_ended } })).toBeNull();
     expect(realtimeCardOf({ eventType: 'INSERT', new: { kind: 'card', card: { type: 'x' } } })).toBeNull();
     expect(realtimeCardOf(undefined)).toBeNull();
   });

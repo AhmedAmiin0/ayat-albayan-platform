@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import {
   ADMIN,
@@ -29,7 +30,7 @@ async function move(startsAt: string, { standIn, moved }: { standIn?: boolean; m
   s.family.open = moved;
   const heard = vi.fn(async (_change: ScheduleChange) => undefined);
   s.events.onScheduleChange(heard);
-  await new RescheduleOneService(s.store, teachers, checker).reschedule({
+  await new RescheduleOneService(s.store, teachers, checker, aFit()).reschedule({
     lessonId: LESSON_ID,
     body: { scope: 'one', startsAt, teacherId: OTHER_TEACHER_ID },
     actor: ADMIN,

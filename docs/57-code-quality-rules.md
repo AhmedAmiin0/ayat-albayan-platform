@@ -127,8 +127,8 @@ Notes per rule (what is already there and what is missing):
   for Google (`google-client.port.ts`), WhatsApp (`WhatsappClient` in `whatsapp.types.ts`), LiveKit
   (`RoomClient` ×2), sign-in codes (2 `*.adapter.ts`), settings rules (`settings-rules.port.ts`); Stripe
   (7 files import `stripe` directly) and S3/MinIO (5 files import `@aws-sdk` directly) are not wrapped.
-- **R9.** The `Ticker` comment says it: «one API instance … Move to pg_cron / pg-boss when the API
-  scales out». Module-level stores and in-memory caches (`memory-cache.store.ts`) assume one process;
+- **R9.** The clocks run in one worker (`Ticker`, the worker lease); heavy work is a row in
+  `work_items` that several processes can share (docs/09 «Heavy work»). Module-level stores and in-memory caches (`memory-cache.store.ts`) assume one process;
   a Redis cache exists (`common/infra/cache/redis-*.ts`). §4 and §10 make events the scale path.
 
 ## 2. Conventions
@@ -286,7 +286,7 @@ packages/shared/src/events/
 packages/shared/src/teaching/lesson.events.ts
 apps/api/src/common/events/
   event-bus.port.ts     // publish(event), on(name, listener)
-  event-bus.in-process.adapter.ts   // today (one instance); outbox + pg-boss adapter when scaled out
+  event-bus.in-process.adapter.ts   // today (one instance); the outbox adapter delivers across processes
   events.outbox.repo.ts // insert in the same transaction; dedup key = event id (rule 8)
 apps/api/src/modules/finance/subscriptions/alerts/alerts.listener.ts // on('lesson.held')
 packages/db migration: realtime.send(topic 'events:staff', event name, ids) from the outbox
@@ -437,6 +437,7 @@ hot request paths kept), the `readAll` callers (22 files that page through a who
 | Supabase Realtime **postgres_changes** | `cc/messaging/channels/channel-live.ts` (`channel_messages`), `cc/messaging/calls/calls-realtime.ts` | student channel, calls |
 | Realtime presence | `cc/messaging/channels/presence-live.ts`, `presence-watch.ts` | who is online in a channel |
 | Webhooks in | `messaging/webhook/*` (Meta, Evolution, Kapso), Stripe, LiveKit | outside events into the API |
+| Work queue: rows in `work_items` behind `work-queue.port.ts` | `apps/api/src/common/jobs/work` | heavy, slow or mass work (docs/09 «Heavy work») |
 | No pg-boss / pg_cron jobs from the API, no socket gateway, no `EventEmitter` | — | — |
 
 ### 4.2 Polling sites (clients)
@@ -655,8 +656,9 @@ changed and who decided it.
 
 1. **Changed-files coverage** (built: `.github/workflows/test-strength.yml`, job «changed
    files»; code in `tools/scripts/ci-checks/lint/testing/strength/`): runs the tests near the
-   logic a pull request changes (their folder and the two above it, rule 4) and writes each file's
-   share into the run's summary. Two things fail it, besides a red test: a **new** logic file below
+   logic a pull request changes (their folder and the two above it, rule 4) and the tests it writes
+   itself, wherever they lie, and writes each file's share into the run's summary. Web files are
+   measured without the React Compiler, whose own branches nobody wrote. Two things fail it, besides a red test: a **new** logic file below
    **90 % lines / 80 % branches**, and an old one of whose **changed lines** less than **90 %** are
    tested. The rest of an old file is only named: many are still below (§7.1), and a small fix must
    not be held up by old debt. A file that only moved, or whose import paths or comments alone
@@ -673,14 +675,20 @@ changed and who decided it.
    summary. On a pull request (the same job «changed files») it runs over the changed files among
    them: a new file whole, of an old one the changed lines; when a test is deleted or loses lines,
    the file it is about whole. Above 500 lines in all the largest are left to the night, and the
-   summary says so. Each workspace has a `stryker.config.mjs` on the shared
-   `mutationConfig` (`@ab/testing/stryker`) and one script, `mutation`. In `packages/core`, `money`,
-   `schedule` and `time` it covers every logic file, a new one included (and the schemas with rules
-   of their own that their configs name); in `apps/api` every
-   `*.plan.ts`, `*.rules.ts` and `*.policy.ts`, `common/rules` and the few files its config names; in
-   `catalog`, `client-core` and `shared` the files their config names. A test that needs a process of
-   its own (another host zone, the main thread's stack) is left out in `vitest.mutation.config.mts`:
-   Stryker's tests run in worker threads.
+   summary says so. Each workspace has a `stryker.config.mjs` on the shared `mutationConfig`
+   (`@ab/testing/stryker`) and one script, `mutation`. In `packages/core`, `money`, `schedule` and
+   `time` it covers every logic file, a new one included (and the schemas with rules of their own
+   that their configs name); in `apps/api` every `*.plan.ts`, `*.rules.ts` and `*.policy.ts`,
+   `common/rules` and the few files its config names; in `catalog`, `client-core` and `shared` the
+   files their config names. A test that needs a process of its own (another host zone, the main
+   thread's stack) is left out in `vitest.mutation.config.mts`: Stryker's tests run in worker
+   threads. In `apps/api` and `shared` a pull request's run takes only the tests in the folders of
+   its changed files (`testsOfRun`): a mistake in a line that runs as its file loads, such as a
+   pattern, is tried on every test of the run, and with those of the whole workspace one that no
+   test notices took two minutes and ended as a timeout, which counts as noticed. There a mistake
+   also meets the quickest test files of `apps/api` first (`QuickFirst`), as its slowest take ten
+   seconds. A test that measures time is named `x.timing.test.ts`; in `apps/api` and `shared` it
+   takes no part in this run, where a busy machine makes it red, not the mistake.
 5. **Repo tests:** the repo gap (§7.1) closes with a counting fake `Db` that records the PostgREST
    chain (`from/select/eq/in/range/order`) so each repo method gets a shape test (columns, filters,
    bounds), and the important ones also run against the CI Supabase in the e2e job. The counting
@@ -903,7 +911,7 @@ default test, a render-count test for #5).
    only in preview/staging builds?
 6. **Coverage gate number:** built, §7.4: 90 % lines and 80 % branches of a new logic file, 90 % of the
    changed lines of an old one.
-7. **Events transport:** outbox table + Supabase Realtime broadcast (proposed, uses what exists), or add
-   pg-boss now for the API-side listeners as well?
+7. **Events transport:** decided: the outbox table + Supabase Realtime broadcast; heavy work goes to
+   `work_items`, never into a listener.
 8. **Zustand persistence on the web:** drafts in `sessionStorage` (today: tab life) or `localStorage`
    (survive a closed tab)?

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import {
   ADMIN,
@@ -36,7 +37,7 @@ async function linkAfter(over: Partial<LessonRow>, to = TEACHER_ID, startsAt = S
   const held = { teacher_id: OTHER_TEACHER_ID, stand_in_for: TEACHER_ID, meeting_link: STAND_IN };
   const { store, writer } = fakeStore(lessonRow({ ...held, ...over }));
   const body = { scope: 'one' as const, startsAt, teacherId: to };
-  await new RescheduleOneService(store, teachers, checker).reschedule({
+  await new RescheduleOneService(store, teachers, checker, aFit()).reschedule({
     ...{ lessonId: LESSON_ID, actor: ADMIN, standIn: true },
     body,
   });

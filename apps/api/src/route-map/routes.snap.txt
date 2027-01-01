@@ -171,6 +171,7 @@ GET /me/profile access=signed-in guards=- code=- AccountController.profile
 GET /me/web-push/key access=notifications.push guards=- code=- WebPushController.key
 GET /meet/:token access=public guards=- code=- TeacherMeetController.go
 GET /meetings access=meetings.read guards=- code=- InternalMeetingsController.list
+GET /meetings/:id/books access=meetings.write guards=- code=- MeetingBooksController.list
 GET /meetings/:id/invitees access=meetings.write guards=- code=- MeetingInvitesController.invitees
 GET /meetings/:id/recordings access=meetings.read guards=- code=- MeetingRecordingsController.list
 GET /meetings/by-link/:token access=meetings.read guards=- code=- InternalMeetingsController.byLink
@@ -203,6 +204,7 @@ GET /portal/students/:id/lessons/:lessonId/files access=self.portal guards=- cod
 GET /portal/students/:id/lessons/:lessonId/resources access=self.portal guards=- code=- LessonResourcesController.portalList
 GET /portal/students/:id/lessons/:lessonId/ring access=self.portal guards=- code=- LessonCallController.familyState
 GET /portal/students/:id/lessons/:lessonId/slots access=self.portal guards=- code=- PortalLessonActionsController.free
+GET /portal/students/:id/meetings/running access=self.portal guards=- code=- PortalMeetingsController.running
 GET /portal/students/:id/package access=self.portal guards=- code=- PortalRecordsController.currentPackage
 GET /portal/students/:id/recordings access=self.portal guards=- code=- PortalAssetsController.recordings
 GET /portal/students/:id/reports access=self.portal guards=- code=- PortalRecordsController.reportList
@@ -272,6 +274,7 @@ GET /sales/teachers/:id/overview access=self.sales_academy guards=- code=- Sales
 GET /saved-replies access=inbox.read guards=RepliesUserGuard code=- SavedRepliesController.all
 GET /script-relay/api/v1/me access=public guards=RelayLimit code=- RelayController.me
 GET /settings access=settings.read guards=- code=- SettingsController.get
+GET /settings/gender-rule access=settings.read guards=- code=- GenderRuleController.view
 GET /settings/integrations access=settings.read guards=- code=- IntegrationConfigController.list
 GET /settings/integrations/storage-backup access=settings.write guards=- code=- BackupStatusController.view
 GET /settings/public access=public guards=- code=- PublicConfigController.get
@@ -535,6 +538,8 @@ POST /livekit/webhook access=public guards=- code=200 LivekitWebhookController.r
 POST /me/avatar/upload-url access=signed-in guards=- code=- AccountController.avatarUploadUrl
 POST /me/notifications/read access=notifications.push guards=- code=204 NotificationsController.read
 POST /meetings access=meetings.write|meetings.instant guards=- code=- InternalMeetingsController.create
+POST /meetings/:id/books/:bookId/pages access=public guards=- code=200 MeetingBooksController.pages
+POST /meetings/:id/books/:bookId/text access=public guards=- code=200 MeetingBooksController.text
 POST /meetings/:id/cancel access=meetings.write guards=- code=204 MeetingInvitesController.cancel
 POST /meetings/:id/end access=meetings.write guards=- code=204 InternalMeetingsController.end
 POST /meetings/:id/invitees access=meetings.write guards=- code=200 MeetingInvitesController.add
@@ -670,6 +675,7 @@ POST /teachers/me/requests/:id/decline access=self.teacher guards=- code=200 Tea
 POST /threads/:phone/file access=inbox.send guards=- code=201 ThreadFileSendController.send
 POST /threads/:phone/file-upload-url access=inbox.send guards=- code=201 ThreadFileSendController.uploadUrl
 POST /threads/:phone/gif access=inbox.send guards=- code=201 StickersController.gif
+POST /threads/:phone/lead access=inbox.read guards=- code=200 SaveNumberController.save
 POST /threads/:phone/messages/:messageId/hide access=inbox.send guards=- code=204 MessageHideController.hide
 POST /threads/:phone/rating access=feedback.write guards=- code=201 RatingController.send
 POST /threads/:phone/reopen access=inbox.send guards=- code=200 ThreadReopenController.reopen
@@ -725,6 +731,7 @@ PUT /reports/:id/draft access=reports.write guards=- code=- ReportsController.dr
 PUT /reports/:id/v2/draft access=reports.write guards=- code=- ReportV2Controller.draft
 PUT /sales/booking/course/draft access=self.sales_money guards=- code=- SalesCourseController.draft
 PUT /sales/students/:id/channel/seat access=self.sales guards=- code=- SalesChannelController.takeSeat
+PUT /settings/gender-rule access=settings.read guards=- code=- GenderRuleController.save
 PUT /settings/integrations access=settings.write guards=- code=- IntegrationConfigController.put
 PUT /settings/integrations/secrets/:key access=settings.write guards=- code=- IntegrationConfigController.putSecret
 PUT /students/:studentId/price-plan access=pricing.manage guards=- code=- PriceListsController.changePlan

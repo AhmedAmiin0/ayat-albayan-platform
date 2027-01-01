@@ -8,7 +8,6 @@ export interface StudentKeys {
   list: One<unknown>;
   statusCounts: One<unknown>;
   detail: One<string>;
-  teacherOptions: None;
 }
 
 export interface RecordingPageKey {

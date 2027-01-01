@@ -6,7 +6,7 @@ import { TEACHER_CHAT_SWITCH_KEYS, TEACHER_VALUE_KEYS } from '../domains/teachin
 
 // Values page (docs/26b §2): small groups, one per view; kept apart from layout.ts.
 
-/** The editable values-page groups, in list order (74 keys). */
+/** The editable values-page groups, in list order (76 keys). */
 export const VALUE_GROUPS = {
   schedule: SCHEDULE_KEYS,
   attend: ATTEND_KEYS,
@@ -15,6 +15,7 @@ export const VALUE_GROUPS = {
   // The room's sharing switches: a view of their own keeps each group to eight rows.
   room_tools: ['classroom_mushaf_enabled', 'classroom_books_enabled', 'classroom_video_enabled',
     'classroom_phone_board_enabled'],
+  classroom_server: ['classroom_server', 'classroom_cloud_hours'],
   reports: ['report_teacher_edit_minutes', 'report_teacher_edit_hours', 'report_form_v2', 'short_link_base',
     'short_link_default_days', 'short_link_purge_days', 'short_link_extra_hosts'],
   accounts: [
@@ -41,11 +42,23 @@ export const VALUE_GROUPS = {
   sales: ['sales_auto_assign', 'sales_require_assignee', 'renewal_commission_enabled', 'renewal_commission_percent'],
   retention: ['recording_retention_days', 'activity_retention_days'],
   teachers: TEACHER_VALUE_KEYS,
-  family: ['family_chat_enabled', 'family_meetings_in_app', 'family_payment_instructions'],
+  family: ['family_chat_enabled', 'family_meetings_in_app', 'family_meeting_links_in_app', 'family_payment_instructions'],
   system: ['maintenance_mode', 'app_min_build_staff', 'app_min_build_family', 'classroom_phone_share_enabled'],
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type ValueGroupId = keyof typeof VALUE_GROUPS;
 export const VALUE_GROUP_IDS = Object.keys(VALUE_GROUPS) as ValueGroupId[];
+
+/** First rows of a group with an editor and a route of their own; the common save refuses them. */
+const OWN_EDITOR_ROWS: Partial<Record<ValueGroupId, readonly SettingKey[]>> = {
+  schedule: ['gender_rule'],
+};
+export const OWN_EDITOR_KEYS: readonly SettingKey[] = Object.values(OWN_EDITOR_ROWS).flat();
+
+/** The rows of a group as the values page lists them. */
+export const valueGroupKeys = (id: ValueGroupId): readonly SettingKey[] => [
+  ...(OWN_EDITOR_ROWS[id] ?? []),
+  ...VALUE_GROUPS[id],
+];
 
 /** Module-owned keys, read-only in the values page; the Google values live in google_settings. */
 export const OWNED_VALUE_GROUPS = {
@@ -92,6 +105,7 @@ export const VALUE_CONFIRM: Partial<Record<SettingKey, 'typed' | 'plain'>> = {
   lesson_attend_ring_enabled: 'plain',
   lesson_call_enabled: 'plain',
   meeting_link_auto: 'plain',
+  classroom_server: 'plain',
   classroom_mushaf_enabled: 'plain',
   classroom_books_enabled: 'plain',
   classroom_video_enabled: 'plain',

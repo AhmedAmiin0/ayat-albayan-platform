@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians/guardians.service';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { StudentsService } from './students.service';
 
 const S = { id: 's1', name: 'سهيلة', status: 'trial' };
@@ -14,7 +15,7 @@ function setup(results: Record<string, FakeResult[]>) {
   return {
     ...fake,
     record,
-    svc: new StudentsService(fake.db, new GuardiansService(fake.db), audit),
+    svc: new StudentsService(fake.db, new GuardiansService(fake.db), audit, aFit()),
   };
 }
 

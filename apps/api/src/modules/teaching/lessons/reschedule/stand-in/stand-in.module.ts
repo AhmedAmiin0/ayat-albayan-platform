@@ -7,7 +7,7 @@ import { AskedLessonsRepo } from './asked';
 import { CoverLists, KeepAndTell, KeepInLeave, LeavesRepo, StandInLeaves } from './leaves';
 import { StandInRule } from './rule';
 import { StandInController } from './stand-in.controller';
-import { StandInCandidates, StandInOptions, StandInTeachersRepo } from './teachers';
+import { StandInCandidates, StandInLoads, StandInOptions, StandInTeachersRepo } from './teachers';
 import { TouchedLessons, TouchedLessonsRepo } from './touched';
 import { TouchedLessonsController } from './touched-lessons.controller';
 
@@ -17,7 +17,7 @@ import { TouchedLessonsController } from './touched-lessons.controller';
   controllers: [StandInController, TouchedLessonsController],
   providers: [
     ...[AskedLessonsRepo, StandInRule],
-    ...[StandInTeachersRepo, StandInCandidates, StandInOptions],
+    ...[StandInTeachersRepo, StandInLoads, StandInCandidates, StandInOptions],
     ...[LeavesRepo, StandInLeaves, CoverLists],
     { provide: KeepInLeave, useClass: KeepAndTell },
     ...[TouchedLessonsRepo, TouchedLessons],

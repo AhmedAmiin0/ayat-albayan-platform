@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import {
   ADMIN,
@@ -40,6 +41,7 @@ async function moveSeries(teacherId: string, row = HELD) {
     rules as unknown as ScheduleRepo,
     teachers as unknown as TeachersRepo,
     readerOf(LessonsSettings, { booking_horizon_weeks: 2 }),
+    aFit(),
   );
   const service = new RescheduleRuleService(store, planner, checker as unknown as ConflictChecker);
   const body = { scope: 'rule' as const, newRule: { ...NEW_RULE, teacherId } };

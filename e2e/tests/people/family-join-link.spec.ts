@@ -42,6 +42,15 @@ test.describe('the lesson from a join link on the family host', () => {
   });
   test.afterEach(closeCodes);
 
+  test('a meeting invitation goes on to its page on the staff host, with no sign-in', async ({
+    page,
+    baseURL,
+  }) => {
+    const token = 'Ab_-012345678901234567890123456789012345678';
+    await page.goto(`${FAMILY_URL}/join/${token}?m=a&s=b`);
+    await expect(page).toHaveURL(new URL(`/m/${token}`, baseURL).href);
+  });
+
   test('signed out → the code → the lesson; one Meet button', async ({ browser }) => {
     test.setTimeout(120_000);
     const teacherId = await resetAbrar();

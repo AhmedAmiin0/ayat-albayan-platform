@@ -1,6 +1,7 @@
 import { isCrmSettingKey, OWN_PAGE_KEYS, SETTING_KEYS } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { settingText } from '@/components/settings/search/setting-text';
+import { groupKeys } from '@/features/platform/settings/values/lib/value-groups-view';
 import { t } from '@ab/web-kit';
 import { searchHub } from './hub-search';
 
@@ -13,9 +14,9 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(searchHub('   ')).toEqual([]);
   });
 
-  it('every one of the 100 settings in a group is found by its key: under «القيم», or the crm sections page', () => {
+  it('every one of the 104 settings in a group is found by its key: under «القيم», or the crm sections page', () => {
     const grouped = SETTING_KEYS.filter((key) => !OWN_PAGE_KEYS.includes(key));
-    expect(grouped).toHaveLength(100);
+    expect(grouped).toHaveLength(104);
     for (const key of grouped) {
       const hit = byId(key, `setting:${key}`);
       const page = isCrmSettingKey(key) ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;
@@ -48,6 +49,18 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
   it('an owned key opens its read-only group without the search', () => {
     expect(byId('messaging_enabled', 'setting:messaging_enabled')?.href).toBe('/admin/settings/values?group=sending');
     expect(byId('follow_up_hours', 'setting:follow_up_hours')?.href).toBe('/admin/settings/values?group=notifications');
+  });
+
+  it('the rule of who teaches girls opens the schedule group, where its row stands', () => {
+    const hit = byId(t.genderRule.name, 'setting:gender_rule');
+    expect(hit?.href).toBe('/admin/settings/values?group=schedule');
+    expect(hit?.where).toBe(`${t.settingsValues.title} › ${H.groups.schedule}`);
+    expect(groupKeys('schedule')).toContain('gender_rule');
+  });
+
+  it('every setting that is found says the name of its group', () => {
+    const named = SETTING_KEYS.map((key) => byId(key, `setting:${key}`)?.where ?? '');
+    expect(named.filter((where) => !where || where.includes('undefined'))).toEqual([]);
   });
 
   it('finds a setting by its description (hint)', () => {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import type { AvailabilityRepo } from '@/modules/people/teachers/availability/availability.repo';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import {
   ADMIN,
@@ -65,7 +66,7 @@ function setup({ lessons, generated }: World) {
   const teachers = { get: async () => ({ id: OTHER_TEACHER_ID, meeting_link: null }) };
   const deps = fakeStore(lessonRow({ starts_at: START, ends_at: END }));
   const people = teachers as unknown as TeachersRepo;
-  const service = new RescheduleOneService(deps.store, people, checker);
+  const service = new RescheduleOneService(deps.store, people, checker, aFit());
   const move = () =>
     service.reschedule({
       lessonId: LESSON_ID,

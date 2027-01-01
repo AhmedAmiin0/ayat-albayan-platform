@@ -6,8 +6,8 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { parsedCall } from '../../../../../core/http/testing/answering-call';
 import { BOOK_ID, VERSION } from '../../testing/book-state.builder';
-import { aBookPagesAnswer, aRoomBook, LESSON_ID } from '../../testing/lesson-book.builder';
-import { bookKeys, pagesBeside, useBookPage, useLessonBooks } from '..';
+import { aBookPagesAnswer, aRoomBook, LESSON_ROOM } from '../../testing/lesson-book.builder';
+import { bookKeys, pagesBeside, useBookPage, useRoomBookList } from '..';
 
 const book = { id: BOOK_ID, version: VERSION };
 
@@ -36,7 +36,7 @@ describe('book page hooks', () => {
 
   it('reads the page on screen and fetches the ones beside it ahead', async () => {
     const { client, api, asked, wrapper } = setup();
-    const access = { call: api.call, lessonId: LESSON_ID, token: 'tok' };
+    const access = { call: api.call, target: LESSON_ROOM, token: 'tok' };
     const { result } = renderHook(() => useBookPage(access, { book, page: 2 }), { wrapper });
     await waitFor(() => expect(result.current.data?.count).toBe(3));
     await waitFor(() => expect(asked.toSorted()).toEqual([1, 2, 3]));
@@ -46,15 +46,18 @@ describe('book page hooks', () => {
   it("reads the lesson's books only when asked to", async () => {
     const { api, wrapper } = setup();
     const off = renderHook(
-      () => useLessonBooks({ call: api.call, lessonId: LESSON_ID, on: false }),
+      () => useRoomBookList({ call: api.call, target: LESSON_ROOM, on: false }),
       {
         wrapper,
       },
     );
     expect(off.result.current.fetchStatus).toBe('idle');
-    const on = renderHook(() => useLessonBooks({ call: api.call, lessonId: LESSON_ID, on: true }), {
-      wrapper,
-    });
+    const on = renderHook(
+      () => useRoomBookList({ call: api.call, target: LESSON_ROOM, on: true }),
+      {
+        wrapper,
+      },
+    );
     await waitFor(() => expect(on.result.current.data?.books).toHaveLength(1));
   });
 });

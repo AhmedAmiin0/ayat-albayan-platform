@@ -18,7 +18,7 @@ export function BookPermSwitch({ perm, role }: BookPermSwitchProps) {
     >
       {shown.group ? (
         <AppText style={{ fontSize: type.size.xs, color: color.ink3 }}>
-          {t.bookRoom.permAll}
+          {shown.meeting ? t.bookRoom.permAllMeeting : t.bookRoom.permAll}
         </AppText>
       ) : null}
     </SwitchRow>

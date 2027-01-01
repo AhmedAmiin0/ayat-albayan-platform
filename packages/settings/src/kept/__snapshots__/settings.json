@@ -47,6 +47,7 @@
    "crm_api_enabled"
   ],
   "schedule": [
+   "gender_rule",
    "booking_horizon_weeks",
    "late_cancel_hours",
    "makeup_window_days",
@@ -72,7 +73,9 @@
    "classroom_books_enabled",
    "classroom_video_enabled",
    "classroom_phone_share_enabled",
-   "classroom_phone_board_enabled"
+   "classroom_phone_board_enabled",
+   "classroom_server",
+   "classroom_cloud_hours"
   ],
   "reports": [
    "report_teacher_edit_minutes",
@@ -106,6 +109,7 @@
    "login_code_max_attempts",
    "family_chat_enabled",
    "family_meetings_in_app",
+   "family_meeting_links_in_app",
    "family_payment_instructions",
    "presence_enabled",
    "recording_retention_days",
@@ -565,6 +569,20 @@
    }
   },
   {
+   "key": "gender_rule",
+   "def": {
+    "module": "scheduling",
+    "group": "schedule",
+    "ownedBy": "gender_rule",
+    "form": false,
+    "patch": false,
+    "type": "bool",
+    "default": false,
+    "labelKey": "genderRule.name",
+    "hintKey": "genderRule.hint"
+   }
+  },
+  {
    "key": "lesson_attend_ring_enabled",
    "def": {
     "module": "scheduling",
@@ -714,6 +732,36 @@
     "max": 1440,
     "labelKey": "settings.meetingMaxMinutes",
     "hintKey": "settings.hints.meetingMaxMinutes"
+   }
+  },
+  {
+   "key": "classroom_server",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "confirm": "simple",
+    "type": "enum",
+    "default": "auto",
+    "options": [
+     "auto",
+     "cloud",
+     "local"
+    ],
+    "labelKey": "settings.classroomServer",
+    "hintKey": "settings.hints.classroomServer"
+   }
+  },
+  {
+   "key": "classroom_cloud_hours",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "type": "int",
+    "default": 82,
+    "min": 0,
+    "max": 10000,
+    "labelKey": "settings.classroomCloudHours",
+    "hintKey": "settings.hints.classroomCloudHours"
    }
   },
   {
@@ -1269,6 +1317,18 @@
     "default": false,
     "labelKey": "familyAuth.settings.meetings",
     "hintKey": "familyAuth.settings.meetingsHint"
+   }
+  },
+  {
+   "key": "family_meeting_links_in_app",
+   "def": {
+    "module": "family_app",
+    "group": "family",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "familyAuth.settings.meetingLinks",
+    "hintKey": "familyAuth.settings.meetingLinksHint"
    }
   },
   {

@@ -2617,9 +2617,6 @@
     "complexity": {
       "count": 1
     },
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/no-restricted-syntax": {
       "count": 2
     },
@@ -4168,14 +4165,6 @@
       "count": 1
     }
   },
-  "src/features/sales/sales-money/subscribe/SalesTeacherField.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/features/sales/sales-money/subscribe/lib/start-body.ts": {
     "typescript/consistent-type-definitions": {
       "count": 2
@@ -4452,23 +4441,6 @@
       "count": 2
     }
   },
-  "src/features/teaching/booking/BookingWizard/BookingWizard.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/features/teaching/booking/WizardBody.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -4684,14 +4656,6 @@
   },
   "src/features/teaching/booking/steps/slots/SlotStep/SlotStep.tsx": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/features/teaching/booking/steps/slots/TeacherStep.tsx": {
-    "stylistic/max-len": {
-      "count": 3
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     }
   },
@@ -4916,9 +4880,6 @@
     }
   },
   "src/features/teaching/feedback/public/FeedbackForm.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 1
     },
@@ -4931,9 +4892,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -4979,17 +4937,6 @@
   "src/features/teaching/meetings/NewMeetingMenu.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/features/teaching/meetings/instant/InstantLessonDialog.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 3
     }
   },
   "src/features/teaching/meetings/instant/instant-form.ts": {

@@ -8,6 +8,8 @@ import { openNav } from '../../support/core/nav';
 // docs/71 Part 2: the chat mode decides the teacher's tab; a teacher never sees a family number.
 
 const MODE = 'teacher_student_chat_mode';
+/** Someone else's number, as a family types it into a message. */
+const TYPED = '055 999 9999';
 const openThread = (name: string) => ar.inbox.openThread.replace('{name}', name);
 
 /** My active student's family; returns the guardian's E.164 phone. */
@@ -36,8 +38,9 @@ test.describe('teacher chat modes (docs/71 Part 2)', () => {
     const tag = String(Date.now()).slice(-4);
     const phone = await myFamily(tag, await resetAbrar());
     const name = `أم لينة ${tag}`;
+    const greeting = `السلام عليكم، رقم خالتها ${TYPED} مساءً`;
     expect(
-      (await stubInboundAnswerable({ from: phone.slice(1), name, text: 'السلام عليكم' })).status,
+      (await stubInboundAnswerable({ from: phone.slice(1), name, text: greeting })).status,
     ).toBe(200);
 
     const teacher = await asRole('teacher');
@@ -45,11 +48,12 @@ test.describe('teacher chat modes (docs/71 Part 2)', () => {
     await teacher.getByRole('link', { name: openThread(name) }).click({ timeout: 30_000 });
     await expect(teacher).toHaveURL(/\/teacher\/chats\/t_[A-Za-z0-9_-]{43}/);
     const log = teacher.getByRole('log', { name: ar.messages.log });
-    await expect(log).toContainText('السلام عليكم');
+    await expect(log).toContainText('السلام عليكم، رقم خالتها ••• مساءً');
 
     const page = await teacher.content();
     expect(page).not.toContain(phone);
     expect(page).not.toContain(phone.slice(1));
+    expect(page).not.toContain(TYPED);
     expect(teacher.url()).not.toContain(phone.slice(1));
 
     const reply = `أهلًا وسهلًا ${tag}`;

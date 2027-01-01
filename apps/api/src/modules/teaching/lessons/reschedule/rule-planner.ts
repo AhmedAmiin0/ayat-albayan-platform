@@ -2,8 +2,8 @@ import type { WeeklyRule } from '@ab/schedule';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { badRequest, conflict } from '@/common/http/errors';
 import { localDateOf } from '@ab/schedule';
-import { ScheduleRepo, type RuleWithLinks } from '@/modules/teaching/scheduling/schedule.repo';
-import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
+import { refuseSeriesRule, type RuleWithLinks, ScheduleRepo } from '@/modules/teaching/scheduling';
+import { TeacherFit, TeachersRepo } from '@/modules/people/teachers';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { planNewRule, type RulePlan } from './rule-plan';
@@ -25,17 +25,19 @@ export class RulePlanner {
     private readonly rules: ScheduleRepo,
     private readonly teachers: TeachersRepo,
     private readonly settings: LessonsSettings,
+    private readonly fit: TeacherFit,
   ) {}
 
   /**
-   * 400 no_rule, 409 rule_not_active, 404 unknown teacher, 400 no_occurrences, 400 date_in_past
-   * for a start before today (it would close lessons nobody marked, issue B2), and 400
-   * starts_before_lesson for a start before the tapped lesson's day: the old lessons in between
+   * 400 no_rule, 409 series_rule, 409 rule_not_active, 404 unknown teacher, 400 no_occurrences,
+   * 400 date_in_past for a start before today (it would close lessons nobody marked, issue B2), and
+   * 400 starts_before_lesson for a start before the tapped lesson's day: the old lessons in between
    * would stay beside the new ones (the old rule is excluded from the clash check).
    */
   async plan(lesson: LessonRow, asked: WeeklyRule): Promise<PlannedMove> {
     const old = lesson.rule_id ? await this.rules.rule(lesson.rule_id) : null;
     if (!old) throw badRequest('no_rule');
+    refuseSeriesRule(old);
     if (old.status !== 'active') throw conflict('rule_not_active');
     const next = seriesRule(lesson, old, asked);
     if (next.startsOn < localDateOf(new Date(), next.tz)) throw badRequest('date_in_past');
@@ -48,11 +50,13 @@ export class RulePlanner {
     return { old, plan, teacherLink };
   }
 
-  /** Link of the new rule's teacher: the same teacher's, or a substitute's (404 if unknown). */
+  /** The same teacher's link, or a substitute's: 404 if unknown, 409 gender_rule for a man. */
   private async teacherLink(old: RuleWithLinks, teacherId: string): Promise<string | null> {
     if (teacherId === old.teacher_id) return old.teacher?.meeting_link ?? null;
     const teacher = await this.teachers.get(teacherId);
     if (!teacher) throw new NotFoundException();
+    const studentIds = old.schedule_rule_students.map((s) => s.student_id);
+    await this.fit.assertPair({ teacherId, studentIds });
     return teacher.meeting_link;
   }
 }

@@ -1,0 +1,14 @@
+# Admin chats: the three team tabs and the filters sheet.
+appId: com.ayatalbayan.admin
+---
+- tapOn: 'المحادثات'
+- waitForAnimationToEnd
+- takeScreenshot: admin-20-chats
+- tapOn: 'غير مسندة.*'
+- waitForAnimationToEnd
+- takeScreenshot: admin-21-chats-unassigned
+- tapOn: 'محادثاتي.*'
+- waitForAnimationToEnd
+- takeScreenshot: admin-22-chats-mine
+- tapOn: 'الكل'
+- waitForAnimationToEnd

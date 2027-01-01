@@ -6,8 +6,14 @@ import {
   LESSON_ID,
   lessonRow,
   OTHER_TEACHER_ID,
+  STUDENT_ID,
   TEACHER_ID,
 } from '@/modules/teaching/lessons/lessons.fakes';
+import { TeacherFit } from '@/modules/people/teachers';
+import {
+  aFitNobodyChose,
+  aManForAGirl,
+} from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { AskedLessonsRepo } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 import { askedLesson } from '@/modules/teaching/lessons/reschedule/stand-in/asked/asked-lesson.mapper';
 import { StandInTeachersRepo } from '@/modules/teaching/lessons/reschedule/stand-in/teachers';
@@ -31,6 +37,7 @@ describe('POST /lessons/:id/reschedule to another teacher, the leave lessons par
   afterAll(() => h.app.close());
   beforeEach(() => {
     h.reset();
+    onlyWomen(false);
     vi.useFakeTimers({ now: new Date('2026-10-02T10:00:00Z'), toFake: ['Date'] });
   });
   afterEach(() => {
@@ -38,6 +45,12 @@ describe('POST /lessons/:id/reschedule to another teacher, the leave lessons par
     vi.restoreAllMocks();
   });
 
+  /** The academy's rule for girls; the teacher of the request is a man as far as it knows. */
+  const onlyWomen = (on: boolean) => {
+    const rule = aManForAGirl(OTHER_TEACHER_ID, [STUDENT_ID], on ? undefined : aFitNobodyChose);
+    const fit = h.app.get(TeacherFit, { strict: false });
+    vi.spyOn(fit, 'assertPair').mockImplementation((pair) => rule.assertPair(pair));
+  };
   const give = (gender: Gender, over: object = {}, is_test = false) => {
     h.teachers.get.mockResolvedValue({ id: OTHER_TEACHER_ID, meeting_link: null });
     const picked = { id: OTHER_TEACHER_ID, gender, status: 'active' as const, is_test };
@@ -100,6 +113,13 @@ describe('POST /lessons/:id/reschedule to another teacher, the leave lessons par
     expect((await give('male')).statusCode).toBe(200);
     expect(asked).not.toHaveBeenCalled();
     expect(h.writer.apply.mock.calls[0]?.[0].lessons[0]).not.toHaveProperty('stand_in_for');
+  });
+
+  it('the part off and only women teach girls: a man is still refused', async () => {
+    onlyWomen(true);
+    const res = await give('male');
+    expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
+    expect(h.writer.apply).not.toHaveBeenCalled();
   });
 
   it('/lessons/in-leave is its own route beside /lessons/:id, not a lesson called «in-leave»', async () => {

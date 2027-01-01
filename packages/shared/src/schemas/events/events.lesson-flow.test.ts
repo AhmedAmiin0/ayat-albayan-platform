@@ -17,6 +17,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
     ['lesson_room.reopened', { lesson_id: ID }],
     ['lesson_resource.added', { resource_id: ID, lesson_id: OTHER }],
     ['meeting_invite.created', { invitee_id: ID, meeting_id: OTHER }],
+    ['meeting.changed', { meeting_id: ID }],
   ])('reads %s with ids only', (kind, payload) => {
     expect(event(kind, payload).ok).toBe(true);
   });
@@ -28,6 +29,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
     ['a reopen without its lesson', 'lesson_room.reopened', {}],
     ['a resource with its file name', 'lesson_resource.added', {
       resource_id: ID, lesson_id: OTHER, file_name: 'a.pdf' }],
+    ['a changed meeting with its title', 'meeting.changed', { meeting_id: ID, title: 'x' }],
     ['an invite with the phone', 'meeting_invite.created', {
       invitee_id: ID, meeting_id: OTHER, phone: '+966500000000' }],
   ])('refuses %s', (_label, kind, payload) => {
@@ -47,6 +49,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'lesson.page_marks.saved',
       'lesson_book.updated',
       'meeting_invite.created',
+      'meeting.changed',
       'lesson_ring.updated',
       'pricing.price_list_published',
       'conversation.assigned',
@@ -58,6 +61,8 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'contact.merged',
       'contact.import_finished',
       'app.min_build_raised',
+      'work_item.failed',
+      'gender_rule.changed',
       'staff_member.changed',
       'staff_paper.changed',
       'lesson.stand_in_set',

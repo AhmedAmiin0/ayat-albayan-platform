@@ -5,6 +5,8 @@ import { AvailabilityController } from './availability/availability.controller';
 import { AvailabilityRepo } from './availability/availability.repo';
 import { AvailabilityQuery } from './availability/availability.query';
 import { TimeOffReasons } from './availability/reasons';
+import { GirlsWithManRepo, TeacherFit, TeacherFitRepo, TeacherFitSettings } from './fit';
+import { TeacherEditRules } from './teacher-edit-rules';
 import { TeachersController } from './teachers.controller';
 import { TeacherUsernames } from './teacher-username';
 import { TeachersRepo } from './teachers.repo';
@@ -18,10 +20,15 @@ import { TeachersSettings } from './teachers.settings';
     TeachersSettings,
     TeachersRepo,
     TeacherUsernames,
+    TeacherEditRules,
     AvailabilityRepo,
     AvailabilityQuery,
     TimeOffReasons,
+    GirlsWithManRepo,
+    TeacherFit,
+    TeacherFitRepo,
+    TeacherFitSettings,
   ],
-  exports: [AvailabilityRepo, AvailabilityQuery, TeachersRepo, TimeOffReasons],
+  exports: [AvailabilityRepo, AvailabilityQuery, TeacherFit, TeachersRepo, TimeOffReasons],
 })
 export class TeachersModule {}

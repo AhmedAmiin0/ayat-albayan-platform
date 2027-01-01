@@ -21,6 +21,7 @@ ExpensesModule ExpensesJob
 FamilyPushModule FamilyPushJob
 FollowUpsModule FollowUpsJob
 HealthModule GivenUpJob
+HealthModule GivenUpWorkListener
 HealthModule JobWatchJob
 HrGateModule HrPartGuard
 InboundCatchUpModule InboundCatchUpJob
@@ -33,6 +34,7 @@ LessonCallModule LessonCallMissedJob
 LessonCallModule LessonRingListener
 LessonRatingModule RatingJob
 LessonResourcesModule LessonResourceListener
+LiveRoomModule MeetingLiveListener
 MaxDurationModule MeetingMaxDurationJob
 MetaAppsModule TokenExpiryJob
 NotificationRulesModule SettingsRulesPort = RulesSettingsBridge
@@ -42,6 +44,7 @@ ProcessRoleModule ConfigReloadJob
 PushReceiptsModule PushReceiptsJob
 RemindersModule RemindersJob
 ReportPageModule ReportPublicLimit
+ReportPdfModule PaperBellListener
 ScheduleNoticesModule ScheduleNotices
 ScheduleNoticesModule StandInNotices
 ScriptRelayModule RelayLimit
@@ -75,4 +78,5 @@ WhatsappSharedModule SenderWake
 WhatsappSharedModule Symbol(WHATSAPP_CLIENT) = LiveWhatsappClient
 WhatsappSharedModule TemplateMissing
 WhatsappSharedModule WindowHold
+WorkModule WorkUpkeepJob
 WorkerLeaseModule WorkerLease

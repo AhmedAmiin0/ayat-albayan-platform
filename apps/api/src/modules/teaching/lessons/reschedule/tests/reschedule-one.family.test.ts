@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
@@ -17,7 +18,7 @@ function setup(usable: boolean) {
   const heard = vi.fn(async (_c: ScheduleChange) => undefined);
   s.events.onScheduleChange(heard);
   const checker = { check: vi.fn().mockResolvedValue([]) } as unknown as ConflictChecker;
-  const service = new RescheduleOneService(s.store, {} as TeachersRepo, checker);
+  const service = new RescheduleOneService(s.store, {} as TeachersRepo, checker, aFit());
   const run = () => service.reschedule({ lessonId: LESSON_ID, body: { scope: 'one', startsAt: NEW_START }, actor: ADMIN });
   return { ...s, heard, run };
 }

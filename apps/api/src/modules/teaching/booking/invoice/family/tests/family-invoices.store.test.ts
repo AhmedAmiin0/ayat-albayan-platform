@@ -25,6 +25,7 @@ const LATE: BookingStudent = {
   id: S4,
   name: 'سارة',
   program: 'quran',
+  gender: null,
   teacher_gender_pref: 'female',
   meeting_link_override: null,
   guardian: JEDDAH,

@@ -4,6 +4,7 @@ import {
   studentListFiltersSchema,
   type StudentPackageFilter,
   type StudentWeeklyFilter,
+  type StudentWomanFilter,
 } from '@ab/shared';
 import type { Program, StudentStatus } from '@ab/catalog';
 
@@ -18,6 +19,8 @@ export type StudentsFilters = {
   package?: StudentPackageFilter;
   weekly?: StudentWeeklyFilter;
   tz?: string;
+  /** Girls a man teaches now (R-OPEN-02). */
+  woman?: StudentWomanFilter | undefined;
 };
 type FilterKey = keyof StudentsFilters;
 const SHAPE = studentListFiltersSchema.shape;
