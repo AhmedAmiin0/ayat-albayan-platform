@@ -66,6 +66,16 @@ export function courseStopErrorCode(error: unknown): CourseStopErrorCode {
   return STOP_CODES.find((c) => c === code) ?? 'generic';
 }
 
+const NO_COURSE: readonly CourseMoveErrorCode[] = [
+  'course_finished',
+  'course_not_found',
+  'subscription_not_found',
+];
+
+/** Nothing is left to move: the teacher is chosen in the student's file instead. */
+export const hasNoCourse = (error: unknown): boolean =>
+  NO_COURSE.includes(courseMoveErrorCode(error));
+
 /** The `t.courseActions.errors` key of a failed teacher / time change. */
 export function courseMoveErrorCode(error: unknown): CourseMoveErrorCode {
   const code = apiErrorCode(error);

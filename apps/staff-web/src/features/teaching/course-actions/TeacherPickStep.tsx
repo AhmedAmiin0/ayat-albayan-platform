@@ -1,4 +1,4 @@
-import { otherTeachersNote } from '@ab/client-core';
+import { otherTeachersNote, stillListed } from '@ab/client-core';
 import type { ProfileCourseView } from '@ab/shared';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { Button, Field, Input, SegmentedControl, t } from '@ab/web-kit';
@@ -45,7 +45,9 @@ export function TeacherPickStep(props: TeacherPickStepProps) {
   const current = teachers.find((x) => x.id === view.course.teacherId)?.display_name_ar ?? '—';
   const others = teachers.filter((x) => x.id !== view.course.teacherId);
   const note = noteOver(others, view.girl_list);
-  const ready = draft.teacherId !== '' && draft.from !== '' && draft.from >= today;
+  // A list read again may leave the picked teacher out: then nobody is picked.
+  const teacherId = stillListed(draft.teacherId, others);
+  const ready = teacherId !== '' && draft.from !== '' && draft.from >= today;
   return (
     <div className="grid gap-4">
       <p className="text-sm">
@@ -57,8 +59,8 @@ export function TeacherPickStep(props: TeacherPickStepProps) {
         label={words.teacher.pick}
         teachers={others.map(asCard)}
         none="—"
-        value={draft.teacherId}
-        onChange={(teacherId) => onDraft({ teacherId })}
+        value={teacherId}
+        onChange={(id) => onDraft({ teacherId: id })}
       />
       <SegmentedControl
         label={words.teacher.title}

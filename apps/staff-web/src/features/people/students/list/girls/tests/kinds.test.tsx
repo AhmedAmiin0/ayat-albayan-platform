@@ -5,9 +5,9 @@ import { t } from '@ab/web-kit';
 import {
   answerList,
   asked,
-  GIRL,
   renderGirlsPage,
 } from '@/features/people/students/list/girls/testing/girls-page';
+import { GIRL } from '@/features/people/students/list/girls/testing/girls.data';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({

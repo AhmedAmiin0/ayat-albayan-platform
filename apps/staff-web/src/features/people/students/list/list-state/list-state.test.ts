@@ -17,6 +17,11 @@ describe('studentListState (UX-R2-21)', () => {
     });
   });
 
+  it('says loading over the empty answer of the list before', () => {
+    const list = { data: { items: [] }, isError: false, isPlaceholderData: true };
+    expect(studentListState(list).emptyText).toBe(t.common.loading);
+  });
+
   it('keeps the rows and says not found when a refetch fails after data', () => {
     expect(studentListState({ data: { items: [] }, isError: true })).toEqual({
       failed: false,

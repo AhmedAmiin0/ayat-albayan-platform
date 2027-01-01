@@ -4,9 +4,9 @@ import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   answerList,
-  GIRL,
   renderGirlsPage,
 } from '@/features/people/students/list/girls/testing/girls-page';
+import { GIRL } from '@/features/people/students/list/girls/testing/girls.data';
 import { openFilters } from '@/test/open-filters';
 
 vi.mock('@ab/web-kit/lib/i18n/i18n', async (orig) => ({ ...(await orig<object>()), t: en }));

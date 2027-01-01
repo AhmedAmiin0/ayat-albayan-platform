@@ -8,12 +8,12 @@ import { useGenderRuleSheet } from './use-gender-rule-sheet';
 
 /** The rule's own editor: beside the values, and the bottom sheet of the other rows on a phone. */
 export function GenderRuleSheet(props: GenderRuleSheetProps) {
-  const { layout, lastChange, editor, lines, asked, refused } = useGenderRuleSheet(props);
+  const { layout, close, lastChange, editor, lines, asked, refused } = useGenderRuleSheet(props);
   return (
     <Dialog
       layout={layout}
       title={t.genderRule.name}
-      onClose={props.onClose}
+      onClose={close}
       hint={lastChange}
       actions={props.view.may_change && <RuleActions editor={editor} />}
     >

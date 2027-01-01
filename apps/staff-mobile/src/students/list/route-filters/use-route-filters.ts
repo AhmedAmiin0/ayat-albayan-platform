@@ -9,8 +9,11 @@ import { routeFiltersSchema } from './route-filters.schemas';
  */
 export function useRouteFilters(): RouteFilters {
   const navigation = useNavigation<{ setParams: (next: StudentFilters) => void }>();
+  const address = useLocalSearchParams();
   return {
-    filters: routeFiltersSchema.parse(useLocalSearchParams()),
+    filters: routeFiltersSchema.parse(address),
     setFilters: (next) => navigation.setParams(next),
+    // The page itself always writes every filter.
+    isLinked: address.woman !== undefined && address.status === undefined,
   };
 }

@@ -86,7 +86,7 @@ export function StudentsPage({
         </div>
       </PageHead>
       {state.failed && <ListFailed onRetry={list.retry} />}
-      <GirlsNotice view={view} answer={data} onChange={onChange} />
+      <GirlsNotice view={view} answer={data} onChange={onChange} place={girls.place} />
       {none ? (
         // One primary action per screen, and the head already holds it.
         <TableBox center>

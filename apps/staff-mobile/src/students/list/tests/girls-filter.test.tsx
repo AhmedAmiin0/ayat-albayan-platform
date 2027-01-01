@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { listReads, serveGirls } from '@/students/list/testing/girls-server';
@@ -37,6 +37,16 @@ test('the filter stands in the panel; on, it is counted and a chip takes it away
   await fireEvent.press(screen.getByRole('button', { name: chipName }));
   await waitFor(() => expect(chip()).toBeNull());
   expect(screen.getByText(L.filtersShow)).toBeTruthy();
+});
+
+test('the chip has a line of its own: beside the two buttons a narrow phone cuts it off', async () => {
+  serveGirls(mockApi, { girls: 1 });
+  await openStudents(ON);
+  await screen.findByText('مريم');
+  const buttons = within(screen.getByTestId('student-filter-buttons'));
+  expect(buttons.getByRole('button', { name: L.clear })).toBeTruthy();
+  expect(buttons.queryByRole('button', { name: chipName })).toBeNull();
+  expect(chip()).toBeTruthy();
 });
 
 test('«الكل» of its own group takes it away too', async () => {

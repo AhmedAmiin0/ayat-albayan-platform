@@ -5,9 +5,9 @@ import { t } from '@ab/web-kit';
 import {
   answerList,
   asked,
-  GIRL,
   renderGirlsPage,
 } from '@/features/people/students/list/girls/testing/girls-page';
+import { GIRL } from '@/features/people/students/list/girls/testing/girls.data';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
@@ -42,6 +42,7 @@ describe('the line over the students’ list (R-OPEN-02)', () => {
     expect(asked(mockApi, '/students?').at(-1)).toBe('/students?page=1&pageSize=20&woman=needed');
     expect(screen.queryByText(line(3))).toBeNull();
     expect(showThem()).toBeNull();
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: t.common.search }).value).toBe('');
     const all = screen.getByRole('button', { name: t.studentLists.all });
     expect(all.getAttribute('aria-pressed')).toBe('true');
   });

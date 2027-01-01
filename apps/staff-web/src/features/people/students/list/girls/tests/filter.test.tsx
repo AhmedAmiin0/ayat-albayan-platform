@@ -5,9 +5,9 @@ import { t } from '@ab/web-kit';
 import {
   answerList,
   asked,
-  GIRL,
   renderGirlsPage,
 } from '@/features/people/students/list/girls/testing/girls-page';
+import { GIRL } from '@/features/people/students/list/girls/testing/girls.data';
 import { closeFilters, openFilters } from '@/test/open-filters';
 
 const mockApi = mockCall();

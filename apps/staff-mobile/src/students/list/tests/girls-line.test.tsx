@@ -48,3 +48,18 @@ test('«اعرضهن» lists them on this page with every kind, and the line goe
   const all = screen.getByRole('tab', { name: t.mobileStudentFile.list.statusAll });
   expect(all.props.accessibilityState).toMatchObject({ selected: true });
 });
+
+test('«اعرضهن» takes away the search and every other filter, which would hide some of them', async () => {
+  serveGirls(mockApi, { girls: 3 });
+  await openStudents('/students?program=quran&sort=name');
+  const field = () => screen.getByLabelText(t.students.searchPlaceholder);
+  await screen.findByText(line(3));
+  await fireEvent.changeText(field(), 'هدى');
+  await fireEvent(field(), 'submitEditing');
+  await waitFor(() => expect(listReads(mockApi).at(-1)).toContain('search='));
+  await fireEvent.press(await screen.findByRole('button', { name: W.showThem }));
+  await waitFor(() => expect(listReads(mockApi).at(-1)).toContain('woman=needed'));
+  expect(listReads(mockApi).at(-1)).not.toMatch(/search|program/);
+  expect(listReads(mockApi).at(-1)).toContain('sort=name');
+  expect(field().props.value).toBe('');
+});

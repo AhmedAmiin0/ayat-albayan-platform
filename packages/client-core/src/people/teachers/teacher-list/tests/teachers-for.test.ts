@@ -6,6 +6,11 @@ describe('teachersFor: whose list is asked (R-OPEN)', () => {
     expect(teachersFor({ id: 's1', gender: 'female' })).toEqual({ studentId: 's1' });
   });
 
+  it('a file without a gender is asked with the one a form is giving it', () => {
+    const child = { id: 's1', named: 'female' } as const;
+    expect(teachersFor(child)).toEqual({ studentId: 's1', studentGender: 'female' });
+  });
+
   it('a new child is asked by what the form says', () => {
     expect(teachersFor({ gender: 'female' })).toEqual({ studentGender: 'female' });
   });

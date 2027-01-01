@@ -119,6 +119,22 @@ describe('the drawer of «من يدرّس الطالبات؟» (R-OPEN-03)', () 
     expect(picked(box)).toEqual([G.onlyWomen]);
   });
 
+  it('while it is being saved it stays open, so a refusal is read', async () => {
+    let refuse: (why: Error) => void = () => undefined;
+    apiSend.mockReturnValue(new Promise((_, reject) => (refuse = reject)));
+    renderValues(apiFetch, { rule: { on: false } });
+    const box = await openRule(G.menToo);
+    fireEvent.click(control(box, G.onlyWomen));
+    fireEvent.click(control(box, t.common.save));
+    await waitFor(() => expect(control(box, v.saving).disabled).toBe(true));
+    fireEvent.click(control(box, t.common.close));
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    refuse(new Error('offline'));
+    expect((await within(box).findByRole('alert')).textContent).toBe(v.saveError);
+    fireEvent.click(control(box, t.common.close));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('Escape closes it, an answer that was only picked is gone, and «غيّر» has the focus', async () => {
     renderValues(apiFetch);
     const box = await openRule();

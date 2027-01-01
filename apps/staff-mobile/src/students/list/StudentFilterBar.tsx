@@ -35,7 +35,7 @@ function statusPills(counts: unknown) {
   ];
 }
 
-/** The girls' filter stands as a chip of its own beside «clear»: it changes what the rows say. */
+/** The girls' filter stands as a chip on its own line: it changes what the rows say. */
 const womanChips = ({ value, onChange }: StudentFilterBarProps) => [
   {
     key: 'woman',
@@ -63,17 +63,18 @@ export function StudentFilterBar(props: StudentFilterBarProps) {
   );
   return (
     <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+      <View
+        testID="student-filter-buttons"
+        style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
+      >
         <PillButton
           label={open ? L.filtersHide : n > 0 ? L.active.replace('{n}', String(n)) : L.filtersShow}
           onPress={() => setOpen((v) => !v)}
         />
         {n > 0 || value.sort !== 'newest' ? <PillButton label={L.clear} onPress={() => onChange(NO_FILTERS)} /> : null}
-        <View style={{ flex: 1 }}>
-          {isWomanOn ? <FilterChips chips={womanChips(props)} /> : kinds}
-        </View>
+        <View style={{ flex: 1 }}>{kinds}</View>
       </View>
-      {isWomanOn ? kinds : null}
+      {isWomanOn ? <FilterChips chips={womanChips(props)} /> : null}
       {open ? (
         <ScrollView style={{ maxHeight: 280, flexGrow: 0 }} accessibilityLabel={L.filtersPanel}>
           <StudentFilterGroups

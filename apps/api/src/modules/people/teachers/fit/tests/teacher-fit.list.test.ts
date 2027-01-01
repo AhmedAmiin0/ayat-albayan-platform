@@ -71,6 +71,12 @@ describe('a list of teachers for one student (R-OPEN)', () => {
     expect((await listFor(who)).ids).toEqual([WOMAN]);
   });
 
+  it('a file that says nothing takes the gender a form is giving it, with her man of today', async () => {
+    const students = [aStudentFile({ gender: null, teacher_id: MAN })];
+    const who = { studentId: 'girl', studentGender: 'female' } as const;
+    expect((await listFor(who, { students })).ids).toEqual([MAN, WOMAN]);
+  });
+
   it('reads the setting through the cache, and only for a girl', async () => {
     const girl = await listFor({ studentId: 'girl' });
     expect([girl.forSave.mock.calls.length, girl.forList.mock.calls.length]).toEqual([0, 1]);

@@ -9,12 +9,12 @@ import {
   WarnLine,
 } from '@ab/mobile-kit';
 import { SearchField } from '@/core/ui/form/SearchField';
-import { CourseMoveSheet } from '@/students/course-actions/CourseMoveSheet';
 import { GirlsLine } from '@/students/list/GirlsLine';
 import { StudentFilterBar } from '@/students/list/StudentFilterBar';
 import { StudentRow } from '@/students/list/StudentRow';
 import { useStudentsPage } from '@/students/list/students-page';
 import { WomanNeededRow } from '@/students/list/WomanNeededRow';
+import { WomanSheet } from '@/students/list/WomanSheet';
 
 interface RowInfo {
   item: StudentListItemView;
@@ -37,7 +37,12 @@ export function StudentsScreen() {
         connecting
         count={list.data ? list.total : undefined}
       />
-      <SearchField compact onSearch={s.setSearch} label={t.students.searchPlaceholder} />
+      <SearchField
+        key={s.fieldKey}
+        compact
+        onSearch={s.setSearch}
+        label={t.students.searchPlaceholder}
+      />
       <StudentFilterBar
         value={s.filters}
         onChange={s.setFilters}
@@ -58,14 +63,7 @@ export function StudentsScreen() {
           ) : null
         }
       />
-      {choice.girlId ? (
-        <CourseMoveSheet
-          sub={{ studentId: choice.girlId }}
-          kind="teacher"
-          onClose={choice.close}
-          onDone={choice.close}
-        />
-      ) : null}
+      <WomanSheet choice={choice} />
     </Screen>
   );
 }

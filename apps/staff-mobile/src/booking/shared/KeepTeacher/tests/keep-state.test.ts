@@ -44,7 +44,13 @@ describe('whether the teacher of last time is suggested', () => {
 
   it('waits for the lists of anybody before it says he left', () => {
     expect(state([answered(women)], [waiting])).toBe('loading');
-    expect(state([answered(women)], [answered([maryam])])).toBe('offered');
+    expect(state([answered([maryam])], [answered([maryam])])).toBe('offered');
+  });
+
+  it('one who left is not suggested for a girl while only women teach girls', () => {
+    expect(state([answered(women)], [answered([maryam])])).toBe('none');
+    expect(state([answered([])], [answered([maryam])])).toBe('none');
+    expect(state([answered([])], [answered([])])).toBe('offered');
   });
 
   it('a failed list leaves the question open: it says so', () => {

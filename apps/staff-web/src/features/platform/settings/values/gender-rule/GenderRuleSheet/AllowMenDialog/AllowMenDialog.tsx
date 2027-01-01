@@ -13,7 +13,12 @@ export function AllowMenDialog({ editor, lines }: AllowMenDialogProps) {
       onClose={editor.stopAsking}
       actions={
         <>
-          <Button variant="secondary" data-autofocus onClick={editor.stopAsking}>
+          <Button
+            variant="secondary"
+            data-autofocus
+            disabled={editor.isSaving}
+            onClick={editor.stopAsking}
+          >
             {t.common.cancel}
           </Button>
           <Button disabled={editor.isSaving} onClick={editor.confirm}>

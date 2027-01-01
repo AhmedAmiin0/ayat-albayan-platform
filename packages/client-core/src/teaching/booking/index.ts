@@ -17,6 +17,7 @@ export {
   type CourseStopErrorCode,
   courseStopErrorCode,
   courseStopLessonsText,
+  hasNoCourse,
   type StopWords,
 } from './course-actions';
 export {

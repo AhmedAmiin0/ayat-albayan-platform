@@ -94,4 +94,15 @@ describe('the second question before men may teach girls (R-OPEN-03)', () => {
     await waitFor(() => expect(control(question, G.askYes).disabled).toBe(true));
     expect(apiSend).toHaveBeenCalledTimes(1);
   });
+
+  it('nor taken back: the no rests, and Escape leaves the question until it is answered', async () => {
+    apiSend.mockImplementation(() => new Promise(() => undefined));
+    renderValues(apiFetch);
+    const { question } = await askMen();
+    fireEvent.click(control(question, G.askYes));
+    await waitFor(() => expect(control(question, t.common.cancel).disabled).toBe(true));
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.getByRole('dialog', { name: G.askTitle })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: G.name })).toBeTruthy();
+  });
 });

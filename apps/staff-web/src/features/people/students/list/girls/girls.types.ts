@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import type { StudentListItem, StudentListPageView } from '@ab/shared';
 
 /** What a page of GET /students says about the girls and how many it found. */
@@ -13,8 +14,12 @@ export interface GirlsOnPage {
   column: GirlsColumn | undefined;
   dialog: {
     /** The girl whose change of teacher is open. */
-    studentId: string | null;
+    girl: StudentListItem | null;
     close: () => void;
     done: (message: string) => void;
+    /** No course of hers is left to move: her teacher is chosen in her file. */
+    openFile: () => void;
   };
+  /** Takes the focus when what had it leaves the page. */
+  place: RefObject<HTMLDivElement | null>;
 }

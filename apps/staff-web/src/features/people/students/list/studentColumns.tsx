@@ -32,7 +32,6 @@ export function studentColumns(
   girls?: GirlsColumn,
 ) {
   const place = girls ? stackedGirls : stacked;
-  const onChoose = girls?.onChoose;
   return col.columns([
     ...(pick ? [pickColumn(pick)] : []),
     col.accessor('code', {
@@ -90,9 +89,10 @@ export function studentColumns(
     }),
     col.accessor('teacher_name', {
       header: () => t.students.teacher,
+      // The rows of the list before stand in until the girls are read: only hers get the act.
       cell: (c) =>
-        onChoose ? (
-          <ChooseWoman girl={c.row.original} onChoose={onChoose} />
+        girls?.onChoose && c.row.original.man_name ? (
+          <ChooseWoman girl={c.row.original} onChoose={girls.onChoose} />
         ) : (
           <TeacherCell row={c.row.original} onOpen={onOpen} />
         ),

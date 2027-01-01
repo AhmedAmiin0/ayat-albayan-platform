@@ -17,13 +17,25 @@ import type {
   FileChange,
   FilePairs,
   GirlWithMan,
+  MenByStudent,
   NewPair,
   NewPairs,
   Pair,
+  StudentFile,
   TeacherChoice,
 } from './teacher-fit.types';
 
 const fits = (pair: Pair): boolean => teacherFits({ ...pair, ruleOn: true });
+
+const herMen = (planned: MenByStudent, file: StudentFile | undefined): string[] =>
+  [...planned.values()].flat().concat(file?.teacher_id ?? []);
+
+/** In her list a man stands only because he teaches her today. */
+const asGirlsCard = <T extends ListedTeacher>(teacher: T): TeacherChoice<T> => ({
+  ...teacher,
+  girl_list: 'women_only',
+  ...(teacher.gender === 'male' ? { current_man: true } : {}),
+});
 
 /**
  * Refuses a new pair of a male teacher and a girl with 409 gender_rule, before the save writes
@@ -39,7 +51,8 @@ export class TeacherFit {
 
   /**
    * The teachers a person may choose for one student, in the order to show them. While the rule is
-   * off, and for everybody but a girl, the list stays as it came.
+   * off, and for everybody but a girl, the list stays as it came. The file's gender goes before the
+   * one a form gives.
    */
   async choices<T extends ListedTeacher>(
     teachers: readonly T[],
@@ -47,15 +60,10 @@ export class TeacherFit {
   ): Promise<TeacherChoice<T>[]> {
     const ids = studentId ? [studentId] : [];
     const [file] = await this.repo.students(ids);
-    const { gender, teacher_id } = file ?? { gender: studentGender, teacher_id: null };
-    if (!(await this.onlyWomen(gender))) return [...teachers];
+    if (!(await this.onlyWomen(file?.gender ?? studentGender))) return [...teachers];
     const planned = await this.repo.plannedMen(ids);
-    const hers = [...planned.values()].flat().concat(teacher_id ?? []);
-    return teacherChoices({ teachers, student: 'female', hers }).map((t) => ({
-      ...t,
-      girl_list: 'women_only' as const,
-      ...(t.gender === 'male' && hers.includes(t.id) ? { current_man: true } : {}),
-    }));
+    const hers = herMen(planned, file);
+    return teacherChoices({ teachers, student: 'female', hers }).map(asGirlsCard);
   }
 
   /** That the teachers of this girl are only women, told beside an empty list too; else null. */

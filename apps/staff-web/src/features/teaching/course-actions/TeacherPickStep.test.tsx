@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import type { ProfileCourseView } from '@ab/shared';
 import { TeacherPickStep } from './TeacherPickStep';
-import { TEACHERS, VIEW } from './course-actions-fixture';
+import { NEW_T, TEACHERS, VIEW } from './course-actions-fixture';
 
 const [HERS] = TEACHERS;
 const MAN = { gender: 'male', girl_list: 'women_only', current_man: true } as const;
@@ -29,6 +29,22 @@ describe('TeacherPickStep: nobody else to move to (R-OPEN-01, R-OPEN-02)', () =>
     expect(screen.getAllByText(t.genderRule.nobody)).toHaveLength(1);
     expect(screen.queryByText(new RegExp(t.courseActions.teacher.noTeachers))).toBeNull();
     expect(screen.queryByText(new RegExp(t.genderRule.listNote))).toBeNull();
+  });
+
+  it('a picked teacher whom the list has left out since is picked no more: «التالي» rests', () => {
+    const draft = { teacherId: NEW_T, keep: true, from: '2026-10-04' };
+    const step = (teachers: typeof TEACHERS) => (
+      <TeacherPickStep
+        {...{ view: VIEW, teachers, draft, today: '2026-10-03' }}
+        onDraft={vi.fn()}
+        onNext={vi.fn()}
+      />
+    );
+    const next = () => screen.getByRole<HTMLButtonElement>('button', { name: t.booking.next });
+    const { rerender } = render(step(TEACHERS));
+    expect(next().disabled).toBe(false);
+    rerender(step(TEACHERS.slice(0, 1)));
+    expect(next().disabled).toBe(true);
   });
 
   it('a girl with nobody in the list at all reads the same words', () => {

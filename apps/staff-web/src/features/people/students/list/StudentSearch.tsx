@@ -11,6 +11,12 @@ type StudentSearchProps = {
 /** Name / phone / code search; the search icon is the submit button (R-STU-01). */
 export function StudentSearch({ initial, onSearch, live = false }: StudentSearchProps) {
   const [term, setTerm] = useState(initial);
+  const [searched, setSearched] = useState(initial);
+  // «اعرضهن» and the browser's back change the search too. A live box is ahead of its own search.
+  if (searched !== initial) {
+    setSearched(initial);
+    if (!live) setTerm(initial);
+  }
   useEffect(() => {
     if (!live || term.trim() === initial.trim()) return;
     const timer = setTimeout(() => onSearch(term.trim()), 300);

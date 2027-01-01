@@ -37,7 +37,8 @@ export function useGenderRuleEditor({ call, view, onSaved }: GenderRuleEdit): Ge
     error: save.error,
     submit: () => (canSave ? send() : undefined),
     confirm: () => save.mutate(true),
-    stopAsking: () => setIsAsking(false),
+    // A save on its way cannot be taken back, so the question stays until it is answered.
+    stopAsking: () => (save.isPending ? undefined : setIsAsking(false)),
     reset: () => pick(null),
   };
 }

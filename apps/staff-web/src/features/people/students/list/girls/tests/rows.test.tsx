@@ -6,12 +6,14 @@ import { t } from '@ab/web-kit';
 import {
   answerList,
   asked,
+  renderGirlsPage,
+} from '@/features/people/students/list/girls/testing/girls-page';
+import {
   GIRL,
   JOUD,
   LONG,
   LONG_MAN,
-  renderGirlsPage,
-} from '@/features/people/students/list/girls/testing/girls-page';
+} from '@/features/people/students/list/girls/testing/girls.data';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
@@ -99,6 +101,14 @@ describe('a girl’s row while the filter is on (R-OPEN-02)', () => {
     expect(row.getByText(now('عمر'))).toBeTruthy();
     expect(row.getByText('أ. عمر')).toBeTruthy();
     expect(row.queryByRole('button', act('سهيلة'))).toBeNull();
+  });
+
+  it('a girl whose file names nobody is taught all the same: no «needs a teacher» beside him', async () => {
+    show([{ ...GIRL, teacher_name: null, status: 'active' }]);
+    renderGirlsPage(ON);
+    const row = await rowOf('سهيلة');
+    expect(row.getByText(now('عمر'))).toBeTruthy();
+    expect(row.queryByText(t.alerts.needsTeacher)).toBeNull();
   });
 
   it('without the filter the same girl has her usual row', async () => {

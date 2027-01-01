@@ -28,13 +28,22 @@ const isLeftOut: Check = ({ teacherId, hers, anybody }) =>
     return everybodys !== undefined && misses(list, teacherId) && holds(everybodys, teacherId);
   });
 
+const saysWomenOnly = ({ data }: ListAnswer): boolean =>
+  data?.some((card) => card.girl_list !== undefined) === true;
+
+/** A girl's lists while the rule is on: women alone, or nobody although teachers are there. */
+const isForGirl: Check = ({ hers, anybody }) =>
+  hers.some(saysWomenOnly) ||
+  hers.some(({ data }, i) => data?.length === 0 && (anybody[i]?.data ?? []).length > 0);
+
 const isOpen: Check = ({ hers, anybody }) =>
   [...hers, ...anybody].some(({ data }) => data === undefined);
 
 const hasFailed: Check = ({ hers, anybody }) =>
   [...hers, ...anybody].some(({ isError }) => isError);
 
-// The first that holds decides; one who stands in no list at all has left and may be kept.
+// The first that holds decides; one who stands in no list at all has left. He may be
+// kept, but not for a girl: nobody can tell here whether her teacher of last time was a man.
 const RULES: readonly (readonly [KeepState, Check])[] = [
   ['none', isHerMan],
   ['offered', isListed],
@@ -42,6 +51,7 @@ const RULES: readonly (readonly [KeepState, Check])[] = [
   ['loading', ({ hers, anybody }) => !isAnswered([...hers, ...anybody])],
   ['failed', hasFailed],
   ['loading', isOpen],
+  ['none', isForGirl],
 ];
 
 export const keepState = (answers: KeepAnswers): KeepState =>

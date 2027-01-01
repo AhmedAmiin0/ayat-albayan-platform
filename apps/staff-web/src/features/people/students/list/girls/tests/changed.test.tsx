@@ -2,12 +2,8 @@ import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import {
-  asked,
-  GIRL,
-  JOUD,
-  renderGirlsPage,
-} from '@/features/people/students/list/girls/testing/girls-page';
+import { asked, renderGirlsPage } from '@/features/people/students/list/girls/testing/girls-page';
+import { GIRL, JOUD } from '@/features/people/students/list/girls/testing/girls.data';
 import {
   NEW_T,
   NOW,
@@ -70,5 +66,6 @@ describe('a woman is chosen from the list (R-OPEN-02)', () => {
     expect(screen.queryByText('سهيلة')).toBeNull();
     expect(screen.getByText('جود')).toBeTruthy();
     expect(screen.getByText(t.students.count.replace('{n}', '1'))).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('group', { name: W.filter }));
   });
 });

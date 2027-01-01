@@ -2,8 +2,8 @@ import type { TeacherCard, TeachersFor } from '@ab/schedule';
 import type { TaughtChild, TeacherListAnswer } from './teacher-list.types';
 
 /** A child on file is asked by its id; one who is only typed in, by the form's gender. */
-export function teachersFor({ id, gender }: TaughtChild): TeachersFor {
-  if (id) return { studentId: id };
+export function teachersFor({ id, gender, named }: TaughtChild): TeachersFor {
+  if (id) return { studentId: id, ...(named ? { studentGender: named } : {}) };
   return gender ? { studentGender: gender } : {};
 }
 

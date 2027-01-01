@@ -3,20 +3,8 @@ import { mockCall } from '@ab/testing/mock-call';
 import { ApiError, t } from '@ab/web-kit';
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  choose,
-  field,
-  forGirl,
-  LIST,
-  MAN,
-  offered,
-  onFile,
-  save,
-  showForm,
-  teacher,
-  teacherLists,
-  WOMAN,
-} from './gender-switch.fixture';
+import { forGirl, LIST, MAN, onFile, teacherLists, WOMAN } from './gender-switch.data';
+import { choose, field, offered, save, showForm, teacher } from './gender-switch.fixture';
 
 const updateStudent = vi.hoisted(() => vi.fn());
 vi.mock('@/features/people/students/api', async (importOriginal) => ({
@@ -96,6 +84,18 @@ describe('StudentProfileForm: the teachers follow the gender just chosen (R-OPEN
       await waitFor(() => expect(teacher().value).toBe(MAN.id));
       expect(offered()).toEqual(['', MAN.id, WOMAN.id]);
     });
+  });
+
+  it('a file without a gender set to girl: the man who teaches her today stays, and is named', async () => {
+    const hers = { ...forGirl(MAN), current_man: true };
+    open(onFile({ gender: null, teacher_id: MAN.id }), [hers, forGirl(WOMAN)]);
+    choose(field(t.students.gender), 'female');
+    await waitFor(() => expect(offered()).toEqual(['', MAN.id, WOMAN.id]));
+    expect(teacher().value).toBe(MAN.id);
+    expect(screen.getByText(`${G.listNote} ${G.hersNote}`)).toBeTruthy();
+    expect(asked().at(-1)).toBe(`${LIST}?studentId=s1&studentGender=female`);
+    save();
+    await waitFor(() => expect(updateStudent).toHaveBeenCalledWith('s1', { gender: 'female' }));
   });
 
   it('a girl on file set to boy: every teacher is offered and hers stays picked', async () => {

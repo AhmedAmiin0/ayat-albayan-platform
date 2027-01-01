@@ -4,11 +4,11 @@ import { useGirlsNotice } from './use-girls-notice';
 
 /** One quiet line over the students' list (R-OPEN-02). */
 export function GirlsNotice(props: GirlsNoticeProps) {
-  const { box, waiting, isGone, isHidden, showThem } = useGirlsNotice(props);
+  const { waiting, isGone, isHidden, showThem } = useGirlsNotice(props);
   if (isHidden) return null;
   return (
     <div
-      ref={box}
+      ref={props.place}
       tabIndex={-1}
       role="group"
       aria-label={t.genderRule.filter}

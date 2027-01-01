@@ -29,6 +29,8 @@ export interface OthersNote extends EmptyChoice {
 export interface TaughtChild {
   id?: string | undefined;
   gender?: Gender | '' | null | undefined;
+  /** The gender a form is giving a file that names none. */
+  named?: Gender | undefined;
 }
 
 /** `staleTime` only for the plain list: a child's own goes by the page's default. */
