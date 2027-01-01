@@ -18,6 +18,7 @@ export class FakeTicketStore implements TicketStore {
 
   open(options: TicketLaneOptions): TicketLane {
     this.lanes.push(options);
+    this.held.add(options);
     return {
       offer: (tickets, atOnce) =>
         this.lanes.includes(options)

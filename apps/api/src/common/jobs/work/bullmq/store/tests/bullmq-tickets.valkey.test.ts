@@ -10,7 +10,7 @@ const url = storeUrl();
 const ticket = (item: number) => ({ id: `w-${String(item)}-0`, data: { item }, rank: 1 });
 
 /** One process on a queue of its own, and a second pair of eyes on it. */
-async function world(onTicket: () => Promise<void>, atOnce = 1) {
+async function world(onTicket: () => Promise<void>, { atOnce = 1, begun = true } = {}) {
   const prefix = `test:${randomUUID()}`;
   const connection = new Redis(url, { maxRetriesPerRequest: null });
   const queue = new Queue('paper', { connection, prefix });
@@ -23,11 +23,39 @@ async function world(onTicket: () => Promise<void>, atOnce = 1) {
     connection.disconnect();
   });
   await vi.waitFor(async () => expect(await queue.getWorkersCount()).toBe(1));
+  // Its other connection, which offers, may still be opening.
+  await vi.waitFor(() => lane.offer([], atOnce));
+  if (begun) lane.hold(false);
   const waiting = () => queue.getJobCountByTypes('wait', 'prioritized');
   return { lane, waiting, inHand: () => queue.getActiveCount() };
 }
 
 describe('BullmqTicketLane on a real store', () => {
+  it('just made it leaves a ticket that waits already, until its first round lets it go', async () => {
+    const onTicket = vi.fn(() => Promise.resolve());
+    const { lane, waiting } = await world(onTicket, { begun: false });
+    await lane.offer([ticket(1)], 1);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect([onTicket.mock.calls.length, await waiting()]).toEqual([0, 1]);
+    lane.hold(false);
+    await vi.waitFor(() => expect(onTicket).toHaveBeenCalledTimes(1));
+  });
+
+  it.each([true, false])(
+    'closed before its first round it takes nothing, on hold: %s',
+    async (held) => {
+      const onTicket = vi.fn(() => Promise.resolve());
+      const { lane, waiting } = await world(onTicket, { begun: false });
+      await lane.offer([ticket(1)], 1);
+      if (held) lane.hold(true);
+      const since = Date.now();
+      await lane.close();
+      lane.hold(false);
+      expect(Date.now() - since).toBeLessThan(1_000);
+      expect([onTicket.mock.calls.length, await waiting()]).toEqual([0, 1]);
+    },
+  );
+
   it.each([false, true])(
     'closing waits for the ticket in hand and tells the store it is over, on hold: %s',
     async (held) => {
@@ -48,7 +76,7 @@ describe('BullmqTicketLane on a real store', () => {
   it('while it closes, one of two in hand ends: the next ticket stays for others', async () => {
     const [first, second] = [gate(), gate()];
     const onTicket = vi.fn(() => second.opened).mockImplementationOnce(() => first.opened);
-    const { lane, waiting, inHand } = await world(onTicket, 2);
+    const { lane, waiting, inHand } = await world(onTicket, { atOnce: 2 });
     await lane.offer([ticket(1), ticket(2)], 2);
     await vi.waitFor(() => expect(onTicket).toHaveBeenCalledTimes(2));
     await lane.offer([ticket(3), ticket(4)], 2);

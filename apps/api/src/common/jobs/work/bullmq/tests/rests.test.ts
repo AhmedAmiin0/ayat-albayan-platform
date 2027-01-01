@@ -41,6 +41,7 @@ describe('BullmqDelivery: a process that was refused', () => {
   it('still offers what is due, so a process that is well works it', async () => {
     const w = await world(1);
     w.helper.start([w.well]);
+    await w.helper.look('paper');
     const id = await w.ask({ payload: { n: 2 } });
     await w.worker.look('paper');
     await w.tickets.handOn();

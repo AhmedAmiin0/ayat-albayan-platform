@@ -27,6 +27,7 @@ async function twoProcesses(items: number) {
   const second = new BullmqDelivery({ ...deps, store: table.store, fills: false });
   worker.start([own]);
   second.start([other]);
+  await second.look('paper');
   for (let n = 1; n <= items; n += 1) await table.ask({ payload: { n } });
   const good = vi.spyOn(jobBeats, 'ok');
   /** Whether the worker's round was a good one. */

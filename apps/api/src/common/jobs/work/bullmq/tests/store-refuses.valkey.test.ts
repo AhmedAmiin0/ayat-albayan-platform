@@ -84,6 +84,7 @@ describe('BullmqDelivery between two processes on a real store', () => {
     await resting.look('paper');
     expect(refused.take).toHaveBeenCalledTimes(1);
     healthy.start([well]);
+    await healthy.look('paper');
     await h.connected(2);
     for (const n of [2, 3, 4]) await h.ask({ payload: { n } });
     await resting.look('paper');

@@ -17,7 +17,7 @@ export const queue = {
   close: vi.fn(),
   on: vi.fn(),
 };
-export const worker = { pause: vi.fn(), resume: vi.fn(), close: vi.fn() };
+export const worker = { run: vi.fn(), pause: vi.fn(), resume: vi.fn(), close: vi.fn() };
 /** What the lane made them with. */
 export const made = {
   queue: vi.fn(),

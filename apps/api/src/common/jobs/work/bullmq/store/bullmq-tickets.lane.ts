@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { errorMessage } from '@ab/core';
 import { Logger } from '@nestjs/common';
 import type { Queue, Worker } from 'bullmq';
 import type {
@@ -40,6 +41,7 @@ export class BullmqTicketLane implements TicketLane {
   private readonly worker: Worker;
   private readonly inHand = new Set<Promise<void>>();
   private readonly connections: ReturnType<typeof connectQueueStore>;
+  private begun = false;
   private closing = false;
 
   constructor(
@@ -60,11 +62,12 @@ export class BullmqTicketLane implements TicketLane {
       prefix,
       concurrency: lane.atOnce,
       maxStalledCount: 0,
+      autorun: false,
     });
     this.queue.on('error', noop);
     this.worker.on('completed', () => this.takes.over());
-    this.worker.on('error', (error) => this.troubled(error));
-    this.worker.on('failed', (_job, error) => this.troubled(error));
+    this.worker.on('error', (error) => this.troubled(error.message));
+    this.worker.on('failed', (_job, error) => this.troubled(error.message));
   }
 
   async offer(tickets: readonly Ticket[], atOnce: number): Promise<void> {
@@ -80,7 +83,7 @@ export class BullmqTicketLane implements TicketLane {
 
   hold(is: boolean): void {
     if (this.closing) return;
-    const told = is ? this.worker.pause(true) : this.worker.resume();
+    const told = this.begun ? this.toldTo(is) : this.begin(is);
     told.catch(noop);
   }
 
@@ -96,6 +99,17 @@ export class BullmqTicketLane implements TicketLane {
     await this.queue.close().catch(noop);
     this.connections.offers.disconnect();
     this.connections.takes.disconnect();
+  }
+
+  private toldTo(hold: boolean): Promise<void> {
+    return hold ? this.worker.pause(true) : this.worker.resume();
+  }
+
+  /** `run` and not `resume`, which would start it as well but let its error go unheard. */
+  private async begin(hold: boolean): Promise<void> {
+    if (hold) return;
+    this.begun = true;
+    await this.worker.run().catch((error: unknown) => this.troubled(errorMessage(error)));
   }
 
   private async write(tickets: readonly Ticket[], atOnce: number): Promise<void> {
@@ -128,9 +142,9 @@ export class BullmqTicketLane implements TicketLane {
    * BullMQ asks a store that refuses again without a break, so this process takes nothing until the
    * next round lets it go on. While the store is away that is told once, where it connects.
    */
-  private troubled(error: Error): void {
+  private troubled(why: string): void {
     if (!this.reached) return;
-    this.takes.warn(error.message);
+    this.takes.warn(why);
     this.hold(true);
   }
 }
