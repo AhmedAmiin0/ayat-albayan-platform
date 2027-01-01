@@ -9,9 +9,13 @@ const IDLE: PresenceWatch = { live: false, online: new Set<string>() };
 /**
  * Who of `profileIds` is online now (docs/33 §1.1): subscribes, never tracks, to their topics while
  * this screen is focused and the app is in the foreground. Not joined (yet) = `live` false, and the
- * caller falls back to last seen (isOnline).
+ * caller falls back to last seen (isOnline). `selfId`: the viewer, when the list may hold them.
  */
-export function usePresenceWatch(profileIds: readonly string[], enabled: boolean): PresenceWatch {
+export function usePresenceWatch(
+  profileIds: readonly string[],
+  enabled: boolean,
+  selfId = '',
+): PresenceWatch {
   const focused = useScreenFocused();
   const active = useAppActive();
   const [watch, setWatch] = useState<PresenceWatch>(IDLE);
@@ -20,11 +24,12 @@ export function usePresenceWatch(profileIds: readonly string[], enabled: boolean
   const on = enabled && focused && active && key !== '';
   useEffect(() => {
     if (!on) return undefined;
-    const stop = watchPresence(supabase, { profileIds: key.split(','), onChange: setWatch });
+    const input = { profileIds: key.split(','), selfId, onChange: setWatch };
+    const stop = watchPresence(supabase, input);
     return () => {
       stop();
       setWatch(IDLE);
     };
-  }, [on, key]);
+  }, [on, key, selfId]);
   return on ? watch : IDLE;
 }

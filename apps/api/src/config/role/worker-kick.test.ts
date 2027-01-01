@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kickWorker } from './worker-kick';
+import { internalToken, kickWorker, validInternalToken } from './worker-kick';
 
 // h1 (docs/36): the kick goes through the core and still never throws.
 vi.mock('./app-role', () => ({
@@ -8,10 +8,13 @@ vi.mock('./app-role', () => ({
   peerUrls: () => [],
   workerUrl: () => 'http://worker.invalid:3001',
 }));
-vi.mock('@/config/env/env', () => ({ loadEnv: () => ({ SUPABASE_SERVICE_ROLE_KEY: 'k' }) }));
+const TODAY = { SUPABASE_SERVICE_ROLE_KEY: 'k' };
+const settings = vi.hoisted(() => ({ env: {} as Record<string, string> }));
+vi.mock('@/config/env/env', () => ({ loadEnv: () => settings.env }));
 
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
+  settings.env = TODAY;
   warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 });
 afterEach(() => {
@@ -52,4 +55,39 @@ describe('kickWorker options (docs/42 42-7, 42-8)', () => {
     const [url] = fetch.mock.calls[0] as [string];
     expect(url).toBe('http://worker.invalid:3001/internal/jobs/sender/kick?lane=chat&wait=1');
   });
+});
+
+describe('the internal token', () => {
+  const OLD = '0rTr4yqPwZObB-D81DVInrasPjk95-EogK3L5VtURwo';
+  const tokenWith = (env: Record<string, string>): string => {
+    settings.env = env;
+    return internalToken();
+  };
+
+  it("nothing set: the token is today's", () => {
+    expect(internalToken()).toBe(OLD);
+    expect(validInternalToken(OLD)).toBe(true);
+  });
+
+  it('a new database key alone does not change it', () => {
+    expect(tokenWith({ ...TODAY, SUPABASE_SECRET_KEY: 'sb_secret_test' })).toBe(OLD);
+  });
+
+  it('an own secret signs, and the old token is still accepted', () => {
+    const own = tokenWith({ ...TODAY, WORKER_KICK_SECRET: 'own' });
+    expect(own).toBe(tokenWith({ SUPABASE_SERVICE_ROLE_KEY: 'own' }));
+    settings.env = { ...TODAY, WORKER_KICK_SECRET: 'own' };
+    expect(validInternalToken(own)).toBe(true);
+    expect(validInternalToken(OLD)).toBe(true);
+  });
+
+  it.each([TODAY, { ...TODAY, WORKER_KICK_SECRET: 'own' }])(
+    'a token of another secret, none, or an empty one is refused',
+    (env) => {
+      const foreign = tokenWith({ SUPABASE_SERVICE_ROLE_KEY: 'foreign' });
+      settings.env = env;
+      const answers = [foreign, undefined, '', 'own'].map(validInternalToken);
+      expect(answers).toEqual([false, false, false, false]);
+    },
+  );
 });

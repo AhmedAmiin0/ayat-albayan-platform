@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { REPORT_CODES } from '@/common/http/report-codes';
 import { SHORT_LINK_CODES } from '@/common/http/short-link-codes';
 import { loadEnv } from '@/config/env/env';
+import { signInEnv } from '@/config/env/env.supabase';
 import { SupabaseAuthGate } from './accounts/auth-gate.supabase';
 import { Provisioner } from './accounts/provision';
 import { StudentLogins } from './accounts/student-login';
@@ -64,8 +65,7 @@ import { SignInSettings } from './sign-in.settings';
         return {
           pepper: env.LOGIN_CODE_PEPPER ?? null,
           passwordMinLength: env.AUTH_PASSWORD_MIN_LENGTH,
-          supabaseUrl: env.SUPABASE_URL,
-          signInKey: env.SUPABASE_ANON_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY,
+          ...signInEnv(env),
         };
       },
     },

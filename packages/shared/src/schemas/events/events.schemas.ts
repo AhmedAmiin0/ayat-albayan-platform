@@ -2,7 +2,8 @@ import { appSideSchema, conversationStatusSchema, leadStatusSchema } from '@ab/c
 import { instant } from '@ab/core';
 import { z } from 'zod';
 
-const envelope = z.object({ id: z.uuid(), occurred_at: instant });
+// guid, not uuid: a repeatable event takes its id from `md5(…)::uuid`, which sets no uuid version.
+const envelope = z.object({ id: z.guid(), occurred_at: instant });
 
 const eventOf = <K extends string, P extends z.ZodObject>(kind: K, payload: P) =>
   envelope.extend({ kind: z.literal(kind), payload });
@@ -18,6 +19,8 @@ const pageMarks = wordMarks;
 const book = z.strictObject({ book_id: z.uuid() });
 /** A student invited to a teacher's meeting (docs/72 Part 7 item 8): the chat card follows. */
 const invited = z.strictObject({ invitee_id: z.uuid(), meeting_id: z.uuid() });
+/** A meeting ended, was cancelled or revoked, or moved: a listener reads what it is now. */
+const meetingChanged = z.strictObject({ meeting_id: z.uuid() });
 /** A ring to join started, was answered, declined, missed or cancelled (docs/79 §5). */
 const lessonRing = z.strictObject({ ring_id: z.uuid(), lesson_id: z.uuid() });
 const priceListPublished = z.strictObject({ price_list_id: z.uuid() });
@@ -61,6 +64,7 @@ const CATALOGUE = [
   eventOf('lesson.page_marks.saved', pageMarks),
   eventOf('lesson_book.updated', book),
   eventOf('meeting_invite.created', invited),
+  eventOf('meeting.changed', meetingChanged),
   eventOf('lesson_ring.updated', lessonRing),
   eventOf('pricing.price_list_published', priceListPublished),
   eventOf('conversation.assigned', assigned),

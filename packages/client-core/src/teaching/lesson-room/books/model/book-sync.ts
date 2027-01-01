@@ -1,6 +1,7 @@
 import { BOOK_SYNC_MAX_BYTES, type BookMessageOf, type BookMessageType } from '@ab/shared';
 import { isLeader } from '../../mushaf';
 import { openedBook, studentPointersOff } from './book-handlers';
+import { lastAfter, sameBook } from './book-state';
 import type { BookInput, BookState, OpenBook } from './book.types';
 import { mergedBands, mergedMarks, mergedWords, syncChunks } from './sync';
 
@@ -9,12 +10,10 @@ type Sync = BookMessageOf<'sync'>;
 const bookOf = (msg: Sync): OpenBook | null =>
   msg.b !== null && msg.v !== null ? openedBook({ b: msg.b, v: msg.v, k: msg.k }) : null;
 
-const bookKey = (b: OpenBook | null): string =>
-  b === null ? '' : `${b.id}:${b.version}:${String(b.typed === true)}`;
-
-const sameBook = (a: OpenBook | null, b: OpenBook | null): boolean => bookKey(a) === bookKey(b);
-
-type Synced = Pick<BookState, 'book' | 'page' | 'studentPerm' | 'marks' | 'bands' | 'words'>;
+type Synced = Pick<
+  BookState,
+  'book' | 'last' | 'page' | 'studentPerm' | 'marks' | 'bands' | 'words'
+>;
 
 const unchanged = (state: BookState, next: Synced): boolean =>
   sameBook(state.book, next.book) &&
@@ -29,6 +28,7 @@ export function mergeBookSync(state: BookState, msg: Sync): BookState {
   const book = bookOf(msg);
   const synced: Synced = {
     book,
+    last: lastAfter(state, book),
     page: msg.p,
     studentPerm: msg.st,
     marks: mergedMarks(state, msg, book),
@@ -83,3 +83,14 @@ export function bookSyncMessages(state: BookState, maxBytes = BOOK_SYNC_MAX_BYTE
     ...(chunk.wm.length > 0 && { wm: chunk.wm }),
   }));
 }
+
+const hasMarks = ({ m, hb, wm }: Sync): boolean => m.length + hb.length + (wm?.length ?? 0) > 0;
+
+/**
+ * What this viewer holds on the open book, for whoever lacks some of it: receivers only add these
+ * chunks, since one that is `first` would replace what they marked themselves (docs/82 §4).
+ */
+export const bookMarkMessages = (state: BookState): Sync[] =>
+  bookSyncMessages(state)
+    .filter(hasMarks)
+    .map((msg) => ({ ...msg, first: false }));

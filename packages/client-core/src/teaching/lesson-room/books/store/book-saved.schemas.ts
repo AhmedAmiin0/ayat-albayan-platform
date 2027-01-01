@@ -35,11 +35,17 @@ const word = z.object({
 
 const band = ring.omit({ k: true }).extend({ w: bandWidth, h: bandHeight, c: bandColor });
 
+const openBook = z.object({
+  id: z.uuid(),
+  version: bookVersionSchema,
+  typed: z.literal(true).optional(),
+});
+
 /** What a leader keeps of the room's book across a reload (docs/74): no pointers. */
 export const savedBook = z.object({
-  book: z
-    .object({ id: z.uuid(), version: bookVersionSchema, typed: z.literal(true).optional() })
-    .nullable(),
+  book: openBook.nullable(),
+  // Saved before a hidden book could be shown again: nothing to show.
+  last: z.object({ book: openBook, page: bookPageSchema }).nullable().default(null),
   page: bookPageSchema,
   studentPerm: z.boolean(),
   marks: z.record(z.uuid(), ring),

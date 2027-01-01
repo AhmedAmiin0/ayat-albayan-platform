@@ -461,8 +461,8 @@ in English `Move leads and deals between stages`.
 from `@/modules/messaging/follow-ups`: a provider and export of `FollowUpsModule`, moved out of
 `follow-ups.job.ts`, returning the whole timing or null, which replaces the job's
 `FollowUpsSettings` and `NotificationPolicy` parameters. `board-move.ts` and `trial-state.ts` are
-pure, with Stryker through `apps/api/stryker.pipeline.config.mjs`,
-`apps/api/vitest.pipeline.config.mts` and the script `mutation:pipeline`. The inbox's cursor
+pure, with Stryker through the API's shared `apps/api/stryker.config.mjs` (its `DECISIONS`) and
+the script `mutation`. The inbox's cursor
 `numbers/crm/inbox/list/crm-inbox-cursor.ts` moves to `apps/api/src/common/db/page/`, used by the
 inbox and the pipeline; the contacts cursor stays.
 

@@ -4927,9 +4927,6 @@
     }
   },
   "src/features/teaching/feedback/public/FeedbackForm.test.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 1
     },
@@ -4942,9 +4939,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },

@@ -33,7 +33,7 @@ test('no address or no public key: off, green, and the notice says what to add',
     assert.equal(run.outputs.on, 'false');
     assert.match(
       run.log,
-      /^::notice::.*SUPABASE_DB_URL.*database\/owner-keys\.txt \(docs\/backups\.md\)\n$/,
+      /^::notice::.*VPS_HOST.*SSH_KNOWN_HOSTS.*database\/owner-keys\.txt \(docs\/backups\.md\)\n$/,
     );
   }
 });

@@ -114,7 +114,7 @@ describe('GET /threads/sync — the phone store delta', () => {
     );
     expect(ids(body.messages)).toEqual([id(1)]);
     expect(t.teacher.unread).toHaveBeenCalledWith('tch-1', [PHONE]);
-    expect(body.scope).toMatch(/^teacher:r1:/);
+    expect(body.scope).toMatch(/^teacher:r2:/);
   });
 
   it('teacher with no families: no read at all, an empty page', async () => {

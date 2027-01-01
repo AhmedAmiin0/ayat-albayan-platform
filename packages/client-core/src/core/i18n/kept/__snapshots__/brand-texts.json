@@ -1,0 +1,41 @@
+{
+ "ar": {
+  "app.name": "أكاديمية آيات البيان",
+  "app.brand": "آيات البيان",
+  "pricing.pdf.kicker": "أكاديمية آيات البيان · الأسعار والباقات",
+  "inbox.resend.text": "مرحبًا بك في أكاديمية آيات البيان، لم تصلنا رسالتك الأولى بسبب خلل في واتساب. نرجو إعادة إرسالها، وشكرًا لك.",
+  "templates.reviewSamples.report_link": "https://app.ayatalbayan.com/report/0123456789abcdef0123456789abcdef",
+  "mobileRoles.wrongApp": "هذا التطبيق لفريق الأكاديمية: الإدارة والمعلمون والمبيعات ومساعدو الحلقات. يدخل أولياء الأمور والطلاب من تطبيق الأسر «آيات البيان».",
+  "familyApp.signIn.wordmark": "Ayat Al-Bayan",
+  "familyApp.signIn.wordmarkArabic": "آيات البيان",
+  "meetingInvites.message.invite": "السلام عليكم ورحمة الله،\nندعوكم إلى «{title}» في أكاديمية آيات البيان.\nالموعد: {when}\nرابط الدخول: {link}",
+  "integrations.keys.MINIO_PUBLIC_URL.hint": "تُبنى عليه روابط التنزيل والرفع الموقّعة التي يفتحها المتصفح والجوال وواتساب، مثل https://files.ayatalbayan.com. يجب أن يبدأ بـ https.",
+  "googleSync.drive.rootFolder": "مجلد «تقارير آيات البيان»",
+  "calls.permission.requestBody": "تودّ أكاديمية آيات البيان الاتصال بكم عبر واتساب. هل تسمحون لنا بالاتصال؟",
+  "paymentLinks.pay.title": "الدفع لأكاديمية آيات البيان",
+  "shortLinks.gate.fromAcademy": "رابط من أكاديمية آيات البيان",
+  "legal.privacy.intro": "توضّح هذه السياسة البيانات التي يستخدمها تطبيق «آيات البيان» للأسر والطلاب وبوابة الأسرة على الويب، ولماذا نستخدمها، وكيف نحميها، وكيف تطلب حذفها.",
+  "legal.privacy.sections.who.body": "يدير التطبيقَ وبوابةَ الأسرة أكاديميةُ آيات البيان لتعليم القرآن الكريم عن بُعد. الأكاديمية هي المسؤولة عن بياناتك، ويمكنك التواصل معها عبر العنوان المذكور في آخر هذه الصفحة.",
+  "legal.deletion.intro": "يمكنك في أي وقت أن تطلب حذف حساب الأسرة أو حساب أحد الطلاب في تطبيق «آيات البيان» وبوابة الأسرة، مع البيانات المرتبطة به. لا تحتاج إلى تسجيل الدخول لتقديم الطلب.",
+  "lessonCall.academy": "آيات البيان · مكالمة الحلقة"
+ },
+ "en": {
+  "app.name": "Ayat Al-Bayan Academy",
+  "app.brand": "Ayat Al-Bayan",
+  "pricing.pdf.kicker": "Ayat Al-Bayan Academy · Prices and packages",
+  "inbox.resend.text": "Welcome to Ayat Al-Bayan Academy. Your first message did not reach us because of a WhatsApp fault. Please send it again, thank you.",
+  "templates.reviewSamples.report_link": "https://app.ayatalbayan.com/report/0123456789abcdef0123456789abcdef",
+  "mobileRoles.wrongApp": "This app is for the academy team: admins, teachers, sales and classroom assistants. Guardians and students sign in to the family app «Ayat Al-Bayan».",
+  "familyApp.signIn.wordmark": "Ayat Al-Bayan",
+  "familyApp.signIn.wordmarkArabic": "آيات البيان",
+  "meetingInvites.message.invite": "Peace be upon you,\nYou are invited to “{title}” at Ayat Al-Bayan Academy.\nWhen: {when}\nJoin link: {link}",
+  "integrations.keys.MINIO_PUBLIC_URL.hint": "Signed download and upload links (browser, phone, WhatsApp) use it, e.g. https://files.ayatalbayan.com. Must start with https.",
+  "calls.permission.requestBody": "Ayat Al-Bayan Academy would like to call you on WhatsApp. Do you allow us to call you?",
+  "paymentLinks.pay.title": "Pay Ayat Al-Bayan Academy",
+  "shortLinks.gate.fromAcademy": "A link from Ayat Al-Bayan Academy",
+  "legal.privacy.intro": "This policy explains what data the Ayat Al-Bayan app for families and students and the family web portal use, why, how we protect it, and how to ask for it to be deleted.",
+  "legal.privacy.sections.who.body": "The app and the family portal are run by Ayat Al-Bayan, an academy that teaches the Quran online. The academy is responsible for your data; you can reach it at the address at the end of this page.",
+  "legal.deletion.intro": "At any time you can ask us to delete a family account or a student's account in the Ayat Al-Bayan app and family portal, with the data linked to it. You do not need to sign in to ask.",
+  "lessonCall.academy": "Ayat Al-Bayan · Lesson call"
+ }
+}

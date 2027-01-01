@@ -1,6 +1,7 @@
 import { GOOGLE_SCOPES } from '@ab/shared';
 import { ConflictException, Inject, Injectable, Logger } from '@nestjs/common';
 import { loadEnv } from '@/config/env/env';
+import { googleStateSecrets } from '@/config/env/env.supabase';
 import { kickConfigReload } from '@/config/role/worker-kick';
 import type { GoogleAccountRepo } from './google-account.repo';
 import { GOOGLE_CLIENT_FACTORY, type GoogleClientFactory } from '@/modules/platform/google-sync/google-client.port';
@@ -35,14 +36,18 @@ export class GoogleOAuthService {
     return this.data.account;
   }
 
-  private key(): Buffer {
-    return stateKey(loadEnv().SUPABASE_SERVICE_ROLE_KEY);
+  /** Read with each secret in turn: a link begun before an own secret was set still ends well. */
+  private payloadOf(state = '') {
+    const now = Date.now();
+    const read = (secret: string) => readState({ state, key: stateKey(secret), now });
+    return googleStateSecrets(loadEnv()).map(read).find(Boolean);
   }
 
   async connectUrl(userId: string, now = Date.now()): Promise<string> {
     const oauth = this.factory.oauth();
     if (!oauth) throw new ConflictException({ message: 'not_configured' });
-    const s = newState({ userId, key: this.key(), now });
+    const key = stateKey(googleStateSecrets(loadEnv())[0]);
+    const s = newState({ userId, key, now });
     await this.account.setNonce({ hash: nonceHash(s.nonce), expiresAt: s.expiresAt });
     return oauth.authUrl({ state: s.state, scopes: GOOGLE_SCOPES });
   }
@@ -53,9 +58,7 @@ export class GoogleOAuthService {
     error?: string;
   }): Promise<CallbackOutcome> {
     if (input.error || !input.code) return 'denied';
-    const payload = input.state
-      ? readState({ state: input.state, key: this.key(), now: Date.now() })
-      : null;
+    const payload = this.payloadOf(input.state);
     if (!payload || !(await this.account.consumeNonce(nonceHash(payload.n)))) return 'state';
     const oauth = this.factory.oauth();
     if (!oauth) return 'not_configured';

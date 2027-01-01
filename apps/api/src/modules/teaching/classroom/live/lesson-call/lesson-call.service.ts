@@ -100,6 +100,7 @@ export class LessonCallService {
       calleeInRoom: calleeInRoom(calleeOfSide(side), inside),
       used: today.length,
       max: settings.lesson_call_daily_max,
+      academyAuto: settings.meeting_link_auto,
     };
     return { facts, refusal: callRefusal(side.lesson, facts), today, settings, day };
   }

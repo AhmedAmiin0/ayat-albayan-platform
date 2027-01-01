@@ -2,7 +2,8 @@ import { expect, test } from '../../support/core/fixtures';
 import { setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
 import { withSql } from '../../support/core/schedule';
-import { inEnglish, expectOneScroller, SIZES } from '../../support/platform/scroll-areas';
+import { expectOneScroller, SIZES } from '../../support/platform/one-scroller';
+import { inEnglish } from '../../support/platform/scroll-areas';
 import { makeAssistant } from '../../support/sales/assistant-api';
 import { signInSales } from '../../support/sales/sales-portal';
 

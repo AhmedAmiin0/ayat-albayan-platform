@@ -33,6 +33,16 @@ describe('GET /crm/inbox/conversations/:id and claim', () => {
     );
   });
 
+  const heldBy = (assignee_id: string) =>
+    t.state.conversation.mockResolvedValue({
+      id: ID,
+      channel: 'whatsapp',
+      external_id: PHONE,
+      status: 'open',
+      assignee_id,
+      snoozed_until: null,
+    });
+
   it('answers the status, the owner, the fresh viewers but the caller, and the lead owner apart', async () => {
     const res = await t.call({ method: 'GET', url: ONE, token: 'sales' });
     expect(res.json()).toEqual({
@@ -53,6 +63,34 @@ describe('GET /crm/inbox/conversations/:id and claim', () => {
     const res = await t.call({ method: 'GET', url: ONE, token: 'teacher' });
     expect(res.json().lead_owner).toBeNull();
     expect(t.state.leadOwner).not.toHaveBeenCalled();
+  });
+
+  it.each([ONE, `${ONE}?as=teacher`])(
+    'a teacher learns that a colleague holds the chat, never the name: %s',
+    async (url) => {
+      heldBy(OWNER);
+      const token = url === ONE ? 'teacher' : 'admin';
+      const res = await t.call({ method: 'GET', url, token });
+      expect(res.json()).toMatchObject({ assignee: null, held: true, viewers: [] });
+      expect(res.body).not.toContain('منى');
+      expect(res.body).not.toContain('هدى');
+      expect(t.state.viewers).not.toHaveBeenCalled();
+    },
+  );
+
+  it('a teacher who holds the chat herself reads her own name', async () => {
+    heldBy(USERS.teacher.id);
+    t.inbox.names.mockResolvedValue(new Map([[USERS.teacher.id, 'أبرار']]));
+    const res = await t.call({ method: 'GET', url: ONE, token: 'teacher' });
+    const assignee = { id: USERS.teacher.id, name: 'أبرار' };
+    expect(res.json()).toMatchObject({ assignee, held: false });
+  });
+
+  it.each(['admin', 'sales'] as const)('%s reads who holds it, and no `held`', async (token) => {
+    heldBy(OWNER);
+    const res = await t.call({ method: 'GET', url: ONE, token });
+    expect(res.json().assignee).toEqual({ id: OWNER, name: 'منى' });
+    expect(res.json()).not.toHaveProperty('held');
   });
 
   it('a chat the caller cannot see is 404 conversation_not_found, nothing read', async () => {

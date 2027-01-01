@@ -11,9 +11,11 @@ export function FamilyMeetingRoute() {
   if (!room) return <RoomNotice {...notice} />;
   return (
     <RoomScreen
+      key={room.target.id}
       platform={room.platform}
       target={room.target}
       fetchJoin={room.fetchJoin}
+      tz={room.tz}
       onExit={back}
       backSource={backSource}
     />

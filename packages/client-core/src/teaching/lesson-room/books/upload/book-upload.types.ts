@@ -32,8 +32,11 @@ export type BookUploadState =
   | 'idle'
   | BookSendStage
   | 'processing'
+  /** Sent as a library book: a lesson has it only once it is given to a teacher. */
+  | 'library'
   | 'too_large'
   | 'not_pdf'
+  | 'not_teacher'
   | 'failed';
 
 export interface BookUploadSteps {
@@ -51,4 +54,6 @@ export interface BookUpload {
   /** The share of the file hashed, 0 to 1, while hashing. */
   progress: number;
   pick: (file: PickedFile) => void;
+  /** Drops what the last file left on the line (a refusal, a failure). */
+  reset: () => void;
 }

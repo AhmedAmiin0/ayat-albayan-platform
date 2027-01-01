@@ -20,6 +20,11 @@ when it is installed, a staff link opens the staff app, a shared link always ope
 
 - The `/report/`, `/feedback/` and teacher links are inside Meta-approved template buttons, so the
   hosts stay; the apps claim those exact prefixes instead of a template change.
+- `family.ayatalbayan.com/join/<43 characters>?m=<meeting>&s=<student>` is a student's meeting
+  invitation (docs/81 §6): the family app opens the meeting's room, and everyone else goes on to
+  `app.ayatalbayan.com/m/<token>`. Sent only while `settings.family_meeting_links_in_app` is on
+  (off by default) and `WEB_ORIGIN` holds an https origin on a `family.` host; otherwise, and for
+  every other invitee, the link stays `/m/<token>`.
 - `app.ayatalbayan.com/join/<token>` stays shared: the family app opens that page in a browser
   itself, so claiming it would loop. The customer lesson link is docs/71 Part 3's
   `family.ayatalbayan.com/join/<lessonId>`.

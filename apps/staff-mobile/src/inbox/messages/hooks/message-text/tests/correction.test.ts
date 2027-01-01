@@ -8,6 +8,7 @@ test.each([
   ['not_your_message', t.inbox.correction.errors.not_your_message],
   ['correction_other_number', t.inbox.correction.errors.correction_other_number],
   ['too_long', t.inbox.correction.errors.too_long],
+  ['number_hidden', t.inbox.correction.errors.number_hidden],
 ])('%s', (code, text) => {
   expect(sendError(new ApiError(code === 'not_your_message' ? 403 : 400, { code }))).toBe(text);
 });

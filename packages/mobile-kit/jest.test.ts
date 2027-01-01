@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { waitFor } from '@testing-library/react-native';
 import { moduleNameMapper, setupFiles } from './jest.cjs';
 
 const KIT = __dirname;
@@ -23,5 +24,23 @@ describe('the kit’s jest wiring for the apps', () => {
     expect(mapped('@ab/mobile-kit')).toBeNull();
     expect(mapped('@ab/mobile-kit-x/a')).toBeNull();
     expect(mapped('@ab/web-kit/a')).toBeNull();
+  });
+});
+
+describe('waiting in a phone test', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('finds what comes within 4 s, the budget of the web tests', async () => {
+    jest.useFakeTimers();
+    let there = false;
+    setTimeout(() => {
+      there = true;
+    }, 3900);
+    await waitFor(() => expect(there).toBe(true));
+  });
+
+  it('still fails on what never comes', async () => {
+    jest.useFakeTimers();
+    await expect(waitFor(() => expect('late').toBe('there'))).rejects.toThrow('there');
   });
 });

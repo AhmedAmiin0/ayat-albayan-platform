@@ -64,6 +64,16 @@ test('a file that cannot be read says so; picking again clears it', async () => 
   );
 });
 
+test('a picked copy that is gone says so: the phone’s 404 text is never sent as the CSV', async () => {
+  const gone = new Response('File not found', { status: 404 });
+  jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(gone);
+  picked('leads.csv', CSV.length);
+  await renderWithQuery(<ImportScreen />, contactsClient());
+  await pickOnce();
+  expect(await screen.findByText(C.unreadable)).toBeTruthy();
+  expect(mockApi.writes()).toEqual([]);
+});
+
 test('a size the picker does not know is the bytes’ own, and the file goes', async () => {
   mockApi.answer('POST', '/crm/contact-imports', { code: 'x' });
   picked('leads.csv', undefined);

@@ -66,6 +66,17 @@ describe('LessonCallService.state: the button, decided on the server clock', () 
   });
 });
 
+describe('a teacher with no meeting mode follows the academy’s own (meeting_link_auto)', () => {
+  const lesson = aLesson().onMeet().with({ meeting_mode: null }).build();
+  const state = (meeting_link_auto: boolean) =>
+    fakeCall({ settings: { meeting_link_auto } }).service.state(toStudent({ lesson }), NOW);
+
+  it('off: the lesson is on Meet, so there is no call; on: it is in our room', async () => {
+    expect(await state(false)).toMatchObject({ can_ring: false, refusal: 'call_disabled' });
+    expect(await state(true)).toMatchObject({ can_ring: true, refusal: null });
+  });
+});
+
 describe('LessonCallService.ring', () => {
   it('each refusal answers its own code: 403, or 409 for the day', async () => {
     const off = fakeCall({ settings: { lesson_call_enabled: false } }).service;

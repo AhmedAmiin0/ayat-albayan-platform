@@ -7,6 +7,7 @@ const NAMES = [
   'scripts/storage-copy',
   'scripts/storage-move',
   'scripts/minio-drive-restore',
+  'scripts/row-check',
 ];
 
 export const ENTRIES = Object.fromEntries(NAMES.map((name) => [name, `src/${name}.ts`]));

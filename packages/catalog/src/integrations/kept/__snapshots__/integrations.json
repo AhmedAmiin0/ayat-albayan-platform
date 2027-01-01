@@ -1,0 +1,383 @@
+{
+ "groups": [
+  "wa_notifications",
+  "wa_chat",
+  "kapso",
+  "wacrm",
+  "evolution",
+  "wa_safety",
+  "calls",
+  "livekit",
+  "expo",
+  "web_push",
+  "fx",
+  "google",
+  "giphy",
+  "storage",
+  "stripe"
+ ],
+ "keys": [
+  {
+   "key": "WA_PROVIDER",
+   "group": "wa_notifications",
+   "secret": false,
+   "i18n": "integrations.keys.WA_PROVIDER"
+  },
+  {
+   "key": "WA_API_BASE",
+   "group": "wa_notifications",
+   "secret": false,
+   "i18n": "integrations.keys.WA_API_BASE"
+  },
+  {
+   "key": "WA_API_VERSION",
+   "group": "wa_notifications",
+   "secret": false,
+   "i18n": "integrations.keys.WA_API_VERSION"
+  },
+  {
+   "key": "WA_PHONE_NUMBER_ID",
+   "group": "wa_notifications",
+   "secret": false,
+   "i18n": "integrations.keys.WA_PHONE_NUMBER_ID"
+  },
+  {
+   "key": "WA_WABA_ID",
+   "group": "wa_notifications",
+   "secret": false,
+   "i18n": "integrations.keys.WA_WABA_ID"
+  },
+  {
+   "key": "WA_APP_ID",
+   "group": "wa_notifications",
+   "secret": false,
+   "i18n": "integrations.keys.WA_APP_ID"
+  },
+  {
+   "key": "WA_ACCESS_TOKEN",
+   "group": "wa_notifications",
+   "secret": true,
+   "i18n": "integrations.keys.WA_ACCESS_TOKEN"
+  },
+  {
+   "key": "WA_APP_SECRET",
+   "group": "wa_notifications",
+   "secret": true,
+   "i18n": "integrations.keys.WA_APP_SECRET"
+  },
+  {
+   "key": "WA_VERIFY_TOKEN",
+   "group": "wa_notifications",
+   "secret": true,
+   "i18n": "integrations.keys.WA_VERIFY_TOKEN"
+  },
+  {
+   "key": "WA_CHAT_PROVIDER",
+   "group": "wa_chat",
+   "secret": false,
+   "i18n": "integrations.keys.WA_CHAT_PROVIDER"
+  },
+  {
+   "key": "WA_CHAT_PHONE_NUMBER_ID",
+   "group": "wa_chat",
+   "secret": false,
+   "i18n": "integrations.keys.WA_CHAT_PHONE_NUMBER_ID"
+  },
+  {
+   "key": "WA_CHAT_WABA_ID",
+   "group": "wa_chat",
+   "secret": false,
+   "i18n": "integrations.keys.WA_CHAT_WABA_ID"
+  },
+  {
+   "key": "WA_CHAT_APP_ID",
+   "group": "wa_chat",
+   "secret": false,
+   "i18n": "integrations.keys.WA_CHAT_APP_ID"
+  },
+  {
+   "key": "WA_CHAT_ACCESS_TOKEN",
+   "group": "wa_chat",
+   "secret": true,
+   "i18n": "integrations.keys.WA_CHAT_ACCESS_TOKEN"
+  },
+  {
+   "key": "WA_CHAT_APP_SECRET",
+   "group": "wa_chat",
+   "secret": true,
+   "i18n": "integrations.keys.WA_CHAT_APP_SECRET"
+  },
+  {
+   "key": "KAPSO_API_BASE",
+   "group": "kapso",
+   "secret": false,
+   "i18n": "integrations.keys.KAPSO_API_BASE"
+  },
+  {
+   "key": "KAPSO_API_VERSION",
+   "group": "kapso",
+   "secret": false,
+   "i18n": "integrations.keys.KAPSO_API_VERSION"
+  },
+  {
+   "key": "KAPSO_API_KEY",
+   "group": "kapso",
+   "secret": true,
+   "i18n": "integrations.keys.KAPSO_API_KEY"
+  },
+  {
+   "key": "KAPSO_WEBHOOK_SECRET",
+   "group": "kapso",
+   "secret": true,
+   "i18n": "integrations.keys.KAPSO_WEBHOOK_SECRET"
+  },
+  {
+   "key": "WACRM_API_BASE",
+   "group": "wacrm",
+   "secret": false,
+   "i18n": "integrations.keys.WACRM_API_BASE"
+  },
+  {
+   "key": "WACRM_API_KEY",
+   "group": "wacrm",
+   "secret": true,
+   "i18n": "integrations.keys.WACRM_API_KEY"
+  },
+  {
+   "key": "WACRM_WEBHOOK_SECRET",
+   "group": "wacrm",
+   "secret": true,
+   "i18n": "integrations.keys.WACRM_WEBHOOK_SECRET"
+  },
+  {
+   "key": "EVOLUTION_API_BASE",
+   "group": "evolution",
+   "secret": false,
+   "i18n": "integrations.keys.EVOLUTION_API_BASE"
+  },
+  {
+   "key": "EVOLUTION_API_KEY",
+   "group": "evolution",
+   "secret": true,
+   "i18n": "integrations.keys.EVOLUTION_API_KEY"
+  },
+  {
+   "key": "EVOLUTION_INTERNAL_HOSTS",
+   "group": "evolution",
+   "secret": false,
+   "i18n": "integrations.keys.EVOLUTION_INTERNAL_HOSTS"
+  },
+  {
+   "key": "WA_ALLOWED_RECIPIENTS",
+   "group": "wa_safety",
+   "secret": false,
+   "i18n": "integrations.keys.WA_ALLOWED_RECIPIENTS"
+  },
+  {
+   "key": "WA_TEMPLATE_SYNC",
+   "group": "wa_safety",
+   "secret": false,
+   "i18n": "integrations.keys.WA_TEMPLATE_SYNC"
+  },
+  {
+   "key": "CALLS_STUN_URLS",
+   "group": "calls",
+   "secret": false,
+   "i18n": "integrations.keys.CALLS_STUN_URLS"
+  },
+  {
+   "key": "CALLS_TURN_URLS",
+   "group": "calls",
+   "secret": false,
+   "i18n": "integrations.keys.CALLS_TURN_URLS"
+  },
+  {
+   "key": "CALLS_TURN_SECRET",
+   "group": "calls",
+   "secret": true,
+   "i18n": "integrations.keys.CALLS_TURN_SECRET"
+  },
+  {
+   "key": "LIVEKIT_URL",
+   "group": "livekit",
+   "secret": false,
+   "i18n": "integrations.keys.LIVEKIT_URL"
+  },
+  {
+   "key": "LIVEKIT_API_KEY",
+   "group": "livekit",
+   "secret": true,
+   "i18n": "integrations.keys.LIVEKIT_API_KEY"
+  },
+  {
+   "key": "LIVEKIT_API_SECRET",
+   "group": "livekit",
+   "secret": true,
+   "i18n": "integrations.keys.LIVEKIT_API_SECRET"
+  },
+  {
+   "key": "EXPO_API_BASE",
+   "group": "expo",
+   "secret": false,
+   "i18n": "integrations.keys.EXPO_API_BASE"
+  },
+  {
+   "key": "EXPO_ACCESS_TOKEN",
+   "group": "expo",
+   "secret": true,
+   "i18n": "integrations.keys.EXPO_ACCESS_TOKEN"
+  },
+  {
+   "key": "WEB_PUSH_VAPID_PUBLIC_KEY",
+   "group": "web_push",
+   "secret": false,
+   "i18n": "integrations.keys.WEB_PUSH_VAPID_PUBLIC_KEY"
+  },
+  {
+   "key": "WEB_PUSH_VAPID_PRIVATE_KEY",
+   "group": "web_push",
+   "secret": true,
+   "i18n": "integrations.keys.WEB_PUSH_VAPID_PRIVATE_KEY"
+  },
+  {
+   "key": "WEB_PUSH_SUBJECT",
+   "group": "web_push",
+   "secret": false,
+   "i18n": "integrations.keys.WEB_PUSH_SUBJECT"
+  },
+  {
+   "key": "FX_API_URL",
+   "group": "fx",
+   "secret": false,
+   "i18n": "integrations.keys.FX_API_URL"
+  },
+  {
+   "key": "GOOGLE_CLIENT_ID",
+   "group": "google",
+   "secret": false,
+   "i18n": "integrations.keys.GOOGLE_CLIENT_ID"
+  },
+  {
+   "key": "GOOGLE_CLIENT_SECRET",
+   "group": "google",
+   "secret": true,
+   "i18n": "integrations.keys.GOOGLE_CLIENT_SECRET"
+  },
+  {
+   "key": "GIPHY_API_KEY",
+   "group": "giphy",
+   "secret": true,
+   "i18n": "integrations.keys.GIPHY_API_KEY"
+  },
+  {
+   "key": "STORAGE_DRIVER",
+   "group": "storage",
+   "secret": false,
+   "i18n": "integrations.keys.STORAGE_DRIVER"
+  },
+  {
+   "key": "MINIO_ENDPOINT",
+   "group": "storage",
+   "secret": false,
+   "i18n": "integrations.keys.MINIO_ENDPOINT"
+  },
+  {
+   "key": "MINIO_PUBLIC_URL",
+   "group": "storage",
+   "secret": false,
+   "i18n": "integrations.keys.MINIO_PUBLIC_URL"
+  },
+  {
+   "key": "MINIO_REGION",
+   "group": "storage",
+   "secret": false,
+   "i18n": "integrations.keys.MINIO_REGION"
+  },
+  {
+   "key": "MINIO_BUCKET_PREFIX",
+   "group": "storage",
+   "secret": false,
+   "i18n": "integrations.keys.MINIO_BUCKET_PREFIX"
+  },
+  {
+   "key": "MINIO_ACCESS_KEY",
+   "group": "storage",
+   "secret": false,
+   "i18n": "integrations.keys.MINIO_ACCESS_KEY"
+  },
+  {
+   "key": "MINIO_RECORDINGS",
+   "group": "storage",
+   "secret": false,
+   "i18n": "integrations.keys.MINIO_RECORDINGS"
+  },
+  {
+   "key": "MINIO_DRIVE_BACKUP",
+   "group": "storage",
+   "secret": false,
+   "i18n": "integrations.keys.MINIO_DRIVE_BACKUP"
+  },
+  {
+   "key": "MINIO_SECRET_KEY",
+   "group": "storage",
+   "secret": true,
+   "i18n": "integrations.keys.MINIO_SECRET_KEY"
+  },
+  {
+   "key": "STRIPE_ENABLED",
+   "group": "stripe",
+   "secret": false,
+   "i18n": "integrations.keys.STRIPE_ENABLED"
+  },
+  {
+   "key": "STRIPE_API_KEY",
+   "group": "stripe",
+   "secret": true,
+   "i18n": "integrations.keys.STRIPE_API_KEY"
+  },
+  {
+   "key": "STRIPE_WEBHOOK_SECRET",
+   "group": "stripe",
+   "secret": true,
+   "i18n": "integrations.keys.STRIPE_WEBHOOK_SECRET"
+  },
+  {
+   "key": "STRIPE_MAX_DISCOUNT_PCT",
+   "group": "stripe",
+   "secret": false,
+   "i18n": "integrations.keys.STRIPE_MAX_DISCOUNT_PCT"
+  }
+ ],
+ "enums": {
+  "WA_PROVIDER": [
+   "meta",
+   "kapso",
+   "crm"
+  ],
+  "WA_CHAT_PROVIDER": [
+   "meta",
+   "kapso",
+   "crm"
+  ],
+  "WA_TEMPLATE_SYNC": [
+   "true",
+   "false"
+  ],
+  "STRIPE_ENABLED": [
+   "false",
+   "true"
+  ],
+  "STORAGE_DRIVER": [
+   "supabase",
+   "minio"
+  ],
+  "MINIO_RECORDINGS": [
+   "false",
+   "true"
+  ],
+  "MINIO_DRIVE_BACKUP": [
+   "false",
+   "true"
+  ]
+ }
+}

@@ -4,5 +4,6 @@ export * from './booking';
 export * from './calendar';
 export * from './classroom';
 export * from './engine';
+export * from './groups';
 export * from './lessons';
 export * from './schemas';

@@ -19,6 +19,21 @@ describe('BooksRepo', () => {
     expect(argsOf('lesson_books', 'range')).toBeDefined();
   });
 
+  it('the library: ready, switched-on books of the kinds asked, never a teacher’s own', async () => {
+    const row = aBook().ready(3).forAll().build();
+    const { db, calls, argsOf } = fakeDb({ lesson_books: [{ data: [row] }] });
+    const [book] = await new BooksRepo(db).library(['pdf', 'text']);
+    expect(book).toMatchObject({ id: BOOK_ID, audience: 'all_teachers', page_count: 3 });
+    const filters = calls.filter((c) => ['eq', 'neq', 'in'].includes(c.method));
+    expect(filters.map((c) => [c.method, ...c.args])).toEqual([
+      ['eq', 'status', 'ready'],
+      ['eq', 'enabled', true],
+      ['neq', 'audience', 'owner'],
+      ['in', 'kind', ['pdf', 'text']],
+    ]);
+    expect(argsOf('lesson_books', 'range')).toBeDefined();
+  });
+
   it('creates a processing book with its source path and creator', async () => {
     const { db, argsOf } = fakeDb({ lesson_books: [{ data: aBook().build() }] });
     const input = { id: BOOK_ID, title: 'نور', version: VERSION, sourcePath: 'p', createdBy: 'u' };
