@@ -22,8 +22,8 @@ export class RoomCloser {
   async list(): Promise<LiveRoom[]> {
     const method = 'livekit.RoomService/ListRooms';
     const grant = { roomList: true };
-    const answer = await this.livekit.call({ method, body: {}, grant }, roomsAnswer);
-    return liveRooms(answer);
+    const answers = await this.livekit.callEach({ method, body: {}, grant }, roomsAnswer);
+    return answers.flatMap(liveRooms);
   }
 
   /** true: the room was closed; false: it was already gone. */
@@ -38,7 +38,9 @@ export class RoomCloser {
     try {
       const method = 'livekit.Egress/StopEgress';
       const body = { egress_id: egressId };
-      await this.livekit.call({ method, body, grant: { roomRecord: true } }, ignoredAnswer);
+      const grant = { roomRecord: true };
+      const room = roomNameOf(target);
+      await this.livekit.call({ method, body, grant, room }, ignoredAnswer);
     } catch (e) {
       if (e instanceof LivekitError && e.code === 'not_found') return;
       throw e;

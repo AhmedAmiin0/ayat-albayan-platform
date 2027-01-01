@@ -7,6 +7,7 @@ import { featureRoot } from '@/common/infra/test-root';
 import { StorageService } from '@/common/storage/storage.service';
 import { TeachersRepo } from '@/modules/people/teachers';
 import {
+  CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   InternalMeetingsRepo,
   type MeetingRow,
@@ -32,7 +33,12 @@ import { MeetingBooksModule } from './meeting-books.module';
 
 export const MEETING_ID = 'c1000000-0000-4000-8000-000000000001';
 export const OTHER_MEETING = 'c1000000-0000-4000-8000-000000000002';
-const CFG = { url: 'wss://lk.test', apiKey: 'APIkey', apiSecret: 'a-long-livekit-secret' };
+export const CFG = { url: 'wss://lk.test', apiKey: 'APIkey', apiSecret: 'a-long-livekit-secret' };
+export const CLOUD_CFG = {
+  url: 'wss://academy.livekit.cloud',
+  apiKey: 'APIcloud',
+  apiSecret: 'the-livekit-cloud-secret',
+};
 
 /** An open instant meeting created by the login `createdBy` (a plain teacher by default). */
 export const aMeeting = (over: Partial<MeetingRow> = {}): MeetingRow => ({
@@ -93,7 +99,7 @@ function fakes() {
   return { books, texts, meetings, teachers, storage: bookStorageFake(manifest) };
 }
 
-export async function meetingApp(config: typeof CFG | null = CFG) {
+export async function meetingApp(config: typeof CFG | null = CFG, cloud: typeof CFG | null = null) {
   const f = fakes();
   const builder = Test.createTestingModule({ imports: [featureRoot(MeetingBooksModule)] })
     .overrideProvider(BooksRepo)
@@ -107,6 +113,8 @@ export async function meetingApp(config: typeof CFG | null = CFG) {
     .overrideProvider(TeachersRepo)
     .useValue(f.teachers)
     .overrideProvider(CLASSROOM_CONFIG)
-    .useValue(config);
+    .useValue(config)
+    .overrideProvider(CLASSROOM_CLOUD_CONFIG)
+    .useValue(cloud);
   return { ...(await bootBooks(builder)), ...f };
 }

@@ -16,7 +16,7 @@ export const TAB_GROUPS = z
   .record(integrationsTabSchema, groupsSchema)
   .readonly()
   .decode({
-    live: ['calls', 'livekit'],
+    live: ['calls', 'livekit', 'livekit_cloud'],
     notifications: ['expo', 'web_push'],
     fx: ['fx'],
     google: ['google'],

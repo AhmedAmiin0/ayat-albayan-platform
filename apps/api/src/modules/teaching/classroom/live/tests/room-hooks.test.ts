@@ -17,6 +17,8 @@ const event = (kind: ParticipantEvent['kind']): ParticipantEvent => ({
   kind,
   room: `lesson-${LESSON}`,
   identity: who.identity,
+  sid: 'PA_1',
+  joinedAt: SENT,
   at: SENT,
 });
 

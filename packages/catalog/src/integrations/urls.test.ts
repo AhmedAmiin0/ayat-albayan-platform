@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { integrationValueValid } from './checks';
-import { httpsUrl, livekitUrl } from './urls';
+import { httpsUrl, livekitCloudUrl, livekitUrl } from './urls';
 
 const ok = (schema: typeof httpsUrl, raw: string) => schema.safeParse(raw).success;
 
@@ -17,6 +17,20 @@ describe('livekitUrl', () => {
     'ws://localhost@evil.example',
     'not a url',
   ])('refuses %s', (raw) => expect(ok(livekitUrl, raw)).toBe(false));
+});
+
+describe('livekitCloudUrl', () => {
+  it.each(['wss://academy-1a2b.livekit.cloud', 'wss://a.eu.livekit.cloud/'])('accepts %s', (raw) =>
+    expect(ok(livekitCloudUrl, raw)).toBe(true),
+  );
+  it.each([
+    'ws://academy.livekit.cloud',
+    'https://academy.livekit.cloud',
+    'wss://livekit.example.org',
+    'wss://academy.livekit.cloud.evil.example',
+    'wss://evil.example/x.livekit.cloud',
+    'wss://x@academy.livekit.cloud',
+  ])('refuses %s', (raw) => expect(ok(livekitCloudUrl, raw)).toBe(false));
 });
 
 describe('httpsUrl', () => {
