@@ -16,6 +16,9 @@ const user = (id: string, role: AuthUser['role']): AuthUser => ({ id, email: nul
 export const USERS = {
   admin: user('a0000000-0000-4000-8000-000000000001', 'admin'),
   person: user('a0000000-0000-4000-8000-000000000003', 'teacher'),
+  /** The login of `person` once it holds a family's role. */
+  guardian: user('a0000000-0000-4000-8000-000000000003', 'guardian'),
+  student: user('a0000000-0000-4000-8000-000000000003', 'student'),
 } as const;
 
 interface CallInput {

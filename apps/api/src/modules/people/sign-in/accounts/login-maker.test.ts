@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeAudit } from '@/modules/people/sign-in/sign-in.fakes';
+import { FakeAudit, fakeStaffFiles } from '@/modules/people/sign-in/sign-in.fakes';
 import { FakeAuth, FakeSubjects } from '@/modules/people/sign-in/sign-in.fakes.accounts';
 import { familyEmail, Provisioner } from './provision';
 
@@ -8,7 +8,9 @@ const ADDRESS = familyEmail('t', 't-new');
 const setup = () => {
   const subjects = new FakeSubjects();
   const auth = new FakeAuth();
-  return { subjects, auth, provision: new Provisioner(subjects, auth, new FakeAudit().asPort()) };
+  const audit = new FakeAudit().asPort();
+  const provision = new Provisioner(subjects, auth, audit, fakeStaffFiles());
+  return { subjects, auth, provision };
 };
 
 const newTeacher = (s: FakeSubjects) => {

@@ -1,4 +1,4 @@
-import type { Permission } from '@ab/catalog';
+import { APP_SIDE_ROLES, type Permission, type UserRole } from '@ab/catalog';
 import { Injectable } from '@nestjs/common';
 import { forbidden } from '@/common/http/errors';
 import { StaffPeopleRepo } from '@/modules/people/staff/records/store';
@@ -30,6 +30,15 @@ export class StaffLoginRule {
   /** A login that gets another number, email or password. */
   assertMayChangeSignIn(held: readonly Permission[], loginId: string): Promise<void> {
     return this.ask(held, async () => (await this.people.ofLogin(loginId)) !== null);
+  }
+
+  /**
+   * A staff login that hangs on the record of a family: the office may change that record's number,
+   * so a code sent there must not sign in as somebody on file. A family's own login opens.
+   */
+  async keepsFromFamily(login: { id: string; role: UserRole }): Promise<boolean> {
+    if (!APP_SIDE_ROLES.staff.includes(login.role)) return false;
+    return (await this.gate.on('staff_file')) && (await this.people.ofLogin(login.id)) !== null;
   }
 
   private async ask(held: readonly Permission[], isOnFile: () => Promise<boolean>): Promise<void> {

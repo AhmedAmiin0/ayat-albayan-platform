@@ -1,4 +1,4 @@
-import type { Permission } from '@ab/catalog';
+import { STAFF_ROLES, type Permission, type UserRole } from '@ab/catalog';
 import { describe, expect, it, vi } from 'vitest';
 import { errorCode } from '@/common/http/errors';
 import { readerOf } from '@/common/settings/settings.fakes';
@@ -25,7 +25,8 @@ function ruleOver({ on = true, onFile = true }: Scene = {}) {
     rule.assertMayLink(held, ID.teacher).then(() => 'ok', errorCode);
   const change = (...held: Permission[]) =>
     rule.assertMayChangeSignIn(held, ID.login).then(() => 'ok', errorCode);
-  return { link, change, hasTeacher, ofLogin };
+  const keeps = (role: UserRole) => rule.keepsFromFamily({ id: ID.login, role });
+  return { link, change, keeps, hasTeacher, ofLogin };
 }
 
 describe('linking a login to a teacher who has a staff file', () => {
@@ -60,6 +61,25 @@ describe('another way to sign in with a login that has a staff file', () => {
     expect(await ruleOver({ onFile: false }).change('users.write')).toBe('ok');
     const { change, ofLogin } = ruleOver({ on: false });
     expect(await change('users.write')).toBe('ok');
+    expect(ofLogin).not.toHaveBeenCalled();
+  });
+});
+
+describe('a staff login that hangs on the record of a family', () => {
+  it.each(STAFF_ROLES)('%s: a family code does not open it while it is on file', async (role) => {
+    expect(await ruleOver().keeps(role)).toBe(true);
+    expect(await ruleOver({ onFile: false }).keeps(role)).toBe(false);
+  });
+
+  it.each(['guardian', 'student'] as const)('the login of a %s opens as before', async (role) => {
+    const { keeps, ofLogin } = ruleOver();
+    expect(await keeps(role)).toBe(false);
+    expect(ofLogin).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing while the part is off, and reads nothing', async () => {
+    const { keeps, ofLogin } = ruleOver({ on: false });
+    expect(await keeps('teacher')).toBe(false);
     expect(ofLogin).not.toHaveBeenCalled();
   });
 });

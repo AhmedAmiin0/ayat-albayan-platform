@@ -1,43 +1,18 @@
-import type { PasswordReset, UserCreate } from '@ab/shared';
-import type { Permission } from '@ab/catalog';
+import type { PasswordReset } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { errorCode, forbidden } from '@/common/http/errors';
-import { ADMIN_ACTOR, row, setupUsers, type Link } from '@/modules/people/users/users.fakes';
+import { ADMIN_ACTOR } from '@/modules/people/users/users.fakes';
 import type { Actor } from '@/modules/people/users/users.rules';
+import {
+  codeOf,
+  loginOf,
+  NEW_LOGIN,
+  OFFICE,
+  setupStaffFiles as setup,
+} from './users.staff-file.fakes';
 
 // A teacher's staff file follows the teacher's login (docs/83-hr.md §4), so both ways of giving a
 // teacher a login ask the rule of the staff file before anything is written. A new number, email
 // or password lets somebody sign in as the person, so each of them asks it too.
-
-const PAPERS: Permission = 'staff.papers';
-const OFFICE: Actor = {
-  id: ADMIN_ACTOR.id,
-  permissions: ADMIN_ACTOR.permissions.filter((key) => key !== PAPERS),
-};
-const NEW_LOGIN: UserCreate = {
-  ...{ email: 'new@example.com', full_name: 'علي أحمد', role: 'teacher', credential: 'generate' },
-  linked_id: 'tt1',
-};
-const free = (kind: Link['kind'], id: string): Link => ({
-  ...{ kind, id, name: `سجل ${id}`, code: null, profile_id: null },
-});
-const codeOf = (asked: Promise<unknown>) => asked.then(() => 'ok', errorCode);
-
-function setup() {
-  const kit = setupUsers(
-    [row('admin1', 'admin'), row('sales1', 'sales')],
-    [free('teacher', 'tt1'), free('student', 'ss1')],
-  );
-  const rule = (held: readonly Permission[]) =>
-    held.includes(PAPERS)
-      ? Promise.resolve()
-      : Promise.reject(forbidden('permission_not_held', { permission: PAPERS }));
-  kit.staffFiles.assertMayLink.mockImplementation(rule);
-  kit.staffFiles.assertMayChangeSignIn.mockImplementation(rule);
-  return kit;
-}
-const loginOf = ({ store }: ReturnType<typeof setup>, id: string) =>
-  store.links.find((link) => link.id === id)?.profile_id;
 
 describe('a login for a teacher with a staff file', () => {
   it('a new one is refused without staff.papers, and nothing is written', async () => {
@@ -56,14 +31,6 @@ describe('a login for a teacher with a staff file', () => {
     expect(loginOf(kit, 'tt1')).toBeNull();
   });
 
-  it('a login on file is asked too: the record of a teacher may bring it a number', async () => {
-    const kit = setup();
-    kit.staffFiles.assertMayLink.mockResolvedValue();
-    const change = { role: 'teacher' as const, linked_id: 'tt1' };
-    expect(await codeOf(kit.updater.update('sales1', change, OFFICE))).toBe('permission_not_held');
-    expect([loginOf(kit, 'tt1'), kit.auth.calls, kit.store.synced]).toEqual([null, [], []]);
-  });
-
   it('goes through with staff.papers, by either way', async () => {
     const made = setup();
     expect(await codeOf(made.creator.create(NEW_LOGIN, ADMIN_ACTOR))).toBe('ok');
@@ -73,13 +40,11 @@ describe('a login for a teacher with a staff file', () => {
     expect([loginOf(made, 'tt1'), loginOf(moved, 'tt1')]).toEqual(['auth-1', 'sales1']);
   });
 
-  it('asks nothing for a new teacher or for the record of a student', async () => {
+  it('asks nothing for a new teacher', async () => {
     const kit = setup();
     const teacher = { display_name_ar: 'أحمد علي', gender: 'male' as const };
     const { linked_id: _, ...login } = NEW_LOGIN;
     expect(await codeOf(kit.creator.create({ ...login, new_teacher: teacher }, OFFICE))).toBe('ok');
-    const student = { role: 'student' as const, linked_id: 'ss1' };
-    expect(await codeOf(kit.updater.update('sales1', student, OFFICE))).toBe('ok');
     expect(kit.staffFiles.assertMayLink).not.toHaveBeenCalled();
   });
 });

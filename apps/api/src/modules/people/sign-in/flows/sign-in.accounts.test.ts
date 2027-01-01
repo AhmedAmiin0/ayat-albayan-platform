@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { errorCode } from '@/common/http/errors';
 import { Provisioner } from '@/modules/people/sign-in/accounts/provision';
 import { StudentLogins } from '@/modules/people/sign-in/accounts/student-login';
-import { FakeAudit } from '@/modules/people/sign-in/sign-in.fakes';
+import { FakeAudit, fakeStaffFiles } from '@/modules/people/sign-in/sign-in.fakes';
 import { FakeAuth, FakeSubjects, PHONES } from '@/modules/people/sign-in/sign-in.fakes.accounts';
 import { SignInAccounts } from './sign-in.accounts';
 import type { PasswordTarget } from './targets';
@@ -11,7 +11,7 @@ const setup = () => {
   const subjects = new FakeSubjects();
   const auth = new FakeAuth();
   const audit = new FakeAudit().asPort();
-  const provision = new Provisioner(subjects, auth, audit);
+  const provision = new Provisioner(subjects, auth, audit, fakeStaffFiles());
   const students = new StudentLogins(subjects, auth, audit);
   return { subjects, auth, accounts: new SignInAccounts(subjects, auth, provision, students) };
 };

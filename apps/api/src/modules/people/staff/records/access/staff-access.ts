@@ -1,4 +1,4 @@
-import type { Permission } from '@ab/catalog';
+import { APP_SIDE_ROLES, type Permission } from '@ab/catalog';
 import { hasLeft } from '@ab/shared';
 import { Injectable } from '@nestjs/common';
 import { can } from '@/common/auth/permissions';
@@ -10,6 +10,9 @@ import { StaffClock } from './staff-clock.settings';
 
 const READS_EVERYBODY: readonly Permission[] = ['staff.read', 'staff.papers'];
 const readsEverybody = (user: AuthUser): boolean => READS_EVERYBODY.some((key) => can(user, key));
+
+const isStaffLogin = ({ role }: AuthUser): boolean =>
+  role !== null && APP_SIDE_ROLES.staff.includes(role);
 
 function there(person: StaffPersonRow | null): StaffPersonRow {
   if (person === null) throw notFound('staff_not_found');
@@ -58,8 +61,12 @@ export class StaffAccess {
     return there(await this.people.person(id));
   }
 
-  /** The caller's own row, also after their last day. */
+  /**
+   * The caller's own row, also after their last day. A family's login opens by a code to a number
+   * the office may change, so it has no file, whoever it is (docs/83-hr.md §4).
+   */
   async own(user: AuthUser): Promise<StaffPersonRow> {
+    if (!isStaffLogin(user)) throw notFound('staff_not_found');
     return there(await this.people.ofLogin(user.id));
   }
 

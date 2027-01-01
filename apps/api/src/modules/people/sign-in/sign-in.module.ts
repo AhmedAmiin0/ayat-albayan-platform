@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { REPORT_CODES } from '@/common/http/report-codes';
 import { SHORT_LINK_CODES } from '@/common/http/short-link-codes';
+import { StaffAccessModule } from '@/modules/people/staff';
 import { loadEnv } from '@/config/env/env';
 import { signInEnv } from '@/config/env/env.supabase';
 import { SupabaseAuthGate } from './accounts/auth-gate.supabase';
@@ -37,6 +38,7 @@ import { SignInSettings } from './sign-in.settings';
  */
 @Global()
 @Module({
+  imports: [StaffAccessModule],
   controllers: [SignInController],
   providers: [
     FamilyCodeService,
