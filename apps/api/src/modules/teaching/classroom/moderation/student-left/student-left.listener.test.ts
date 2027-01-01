@@ -3,7 +3,7 @@ import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import type { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { RoomPersonRepo } from '@/modules/teaching/classroom/moderation/room-person.repo';
-import { StudentLeftListener } from '@/modules/teaching/classroom/moderation/student-left.listener';
+import { StudentLeftListener } from '@/modules/teaching/classroom/moderation/student-left';
 
 const LEFT = { firstLessonId: 'l1', studentId: 's2' };
 const links = [

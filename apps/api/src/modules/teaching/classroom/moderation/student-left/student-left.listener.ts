@@ -2,7 +2,7 @@ import { lessonRoomName } from '@ab/schedule';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { LessonEvents, type StudentLeft } from '@/common/infra/events/lesson-events';
 import { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
-import { RoomPersonRepo } from './room-person.repo';
+import { RoomPersonRepo } from '@/modules/teaching/classroom/moderation/room-person.repo';
 
 /**
  * A student taken off a lesson whose room is open already leaves it: the lesson is another
