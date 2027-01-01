@@ -9,7 +9,7 @@ import { familiesReadAt, refreshFamily } from '@/sales-subscribe/lib/family';
 import {
   type BookedAnswer,
   isEarlierTry,
-  movedBefore,
+  mayBeSecond,
   type SentTransfer,
 } from '@/sales-subscribe/lib/transfer-entries';
 import { uploadSalesReceipt } from './upload-sales-receipt';
@@ -75,9 +75,9 @@ export function useSalesPayment(options: SalesPaymentOptions) {
   const tries = saves.filter((save) => save.variables?.entry.clientRequestId === clientRequestId);
   const send = (input: SentTransfer) => {
     const sent = tries.flatMap(({ variables }) => variables ?? []);
-    const moved = movedBefore(sent, input);
+    const inDoubt = mayBeSecond(sent, input);
     // Asked at the press itself: a second press before the redraw finds the first one.
-    if (client.isMutating({ mutationKey }) === 0) mutate({ ...input, moved });
+    if (client.isMutating({ mutationKey }) === 0) mutate({ ...input, inDoubt });
   };
   return {
     send,

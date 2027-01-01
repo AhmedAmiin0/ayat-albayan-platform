@@ -85,12 +85,13 @@ describe('BalanceCard: one payment is booked once', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('the balance read again is older than the booking: paid again, it is the same payment', async () => {
+  it('the balance read again is older than the booking: paid again, it names the same payment', async () => {
     openCard();
     await loseAndCancel();
     mockApi.onWrite(({ body }) => server.book(body));
-    await pressPay();
-    expect(await screen.findByText(t.payments.saved)).toBeTruthy();
+    const dialog = await pressPay();
+    expect((await dialog.findByRole('alert')).textContent).toContain('145');
+    expect(screen.queryByText(t.payments.saved)).toBeNull();
     expect(server.booked()).toEqual(['sub-1: 145']);
   });
 

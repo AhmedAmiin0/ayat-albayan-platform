@@ -87,12 +87,13 @@ describe('TeacherEarningsPage: one payment is booked once', () => {
     expect(opener()).toBeNull();
   });
 
-  it('the balance read again is older than the booking: paid again, it is the same payment', async () => {
+  it('the balance read again is older than the booking: paid again, it names the same payment', async () => {
     await openPage();
     await loseAndCancel();
     mockApi.onWrite(({ body }) => answer(body));
-    await pressPay();
-    expect(await screen.findByText(t.earnings.replayed)).toBeTruthy();
+    const dialog = await pressPay();
+    expect((await dialog.findByRole('alert')).textContent).toContain('50');
+    expect(screen.queryByText(t.earnings.replayed)).toBeNull();
     expect([...booked.values()]).toEqual([50]);
   });
 

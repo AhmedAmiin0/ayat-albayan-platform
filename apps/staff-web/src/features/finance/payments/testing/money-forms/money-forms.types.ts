@@ -25,6 +25,8 @@ export interface MoneyForm {
   press: string;
   saving: string;
   saved: RegExp;
+  /** What a form opened again says of the lost save that its press repeats. */
+  found: RegExp;
 }
 
 /**

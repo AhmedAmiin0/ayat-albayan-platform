@@ -34,23 +34,27 @@ export function repeatedMark(
   return own.at(-1) ?? last ?? null;
 }
 
-interface Stay extends Press {
+interface Stay extends Pick<Press, 'form' | 'standing'> {
+  /** The marks of the form's stays, this one included. */
+  forms: readonly symbol[];
   /** The ids that the form saw on their way: their booking moves the sum. */
   waited: readonly string[];
 }
 
-/** The form sent the mark's id, saw it on its way, or came on the sum that it was first sent on. */
-export const isKnownTo = (
-  { form, standing, waited }: Stay,
-  mark: MoneySaveMark | null,
-): mark is MoneySaveMark =>
-  mark !== null &&
-  (mark.form === form || mark.standing === standing || waited.includes(mark.clientRequestId));
+/** The form saw the mark's id on its way, or sent it: during an earlier stay on the same sum. */
+const isKnownTo = ({ form, forms, standing, waited }: Stay, mark: MoneySaveMark): boolean =>
+  mark.form === form ||
+  waited.includes(mark.clientRequestId) ||
+  (mark.standing === standing && forms.includes(mark.form));
+
+/** The press repeats a try that the form knows, or one made on the sum that it shows. */
+export const needsNoSums = (stay: Stay, mark: MoneySaveMark | null): boolean =>
+  mark !== null && (isKnownTo(stay, mark) || mark.standing === stay.standing);
 
 /**
- * Whether the sum had moved by the first press of a form with an id that it did not know: the
- * press may then mean a second payment. The doubt goes on with the id: a form opened later knows
- * no more of that press.
+ * Whether the press may mean a second payment: its form did not know of the id. An equal paid sum
+ * is no proof that it did, as a refund made elsewhere sets the sum back. The doubt goes on with
+ * the id: a form opened later knows no more of that press.
  */
-export const movedBy = (mark: MoneySaveMark, stay: Stay): boolean =>
-  mark.moved === true || !isKnownTo(stay, mark);
+export const isInDoubt = (mark: MoneySaveMark, stay: Stay): boolean =>
+  mark.inDoubt === true || !isKnownTo(stay, mark);

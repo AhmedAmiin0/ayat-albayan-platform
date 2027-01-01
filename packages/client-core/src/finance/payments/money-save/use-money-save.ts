@@ -9,7 +9,7 @@ import type {
   MoneySend,
   SentSave,
 } from './money-save.types';
-import { isKnownTo, movedBy } from './repeated-mark';
+import { isInDoubt, needsNoSums } from './repeated-mark';
 import { savesKey } from './saves-key';
 import { useSaves } from './use-saves';
 
@@ -68,9 +68,10 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     followed: followed ? [followed.mark] : [],
   });
 
+  const stay = { form, forms, standing, waited };
   const post = (input: TInput) => {
-    const mark = repeated ?? { target, clientRequestId: makeId(), standing, form, moved: false };
-    mutate({ input, mark: { ...mark, form, moved: movedBy(mark, { form, standing, waited }) } });
+    const mark = repeated ?? { target, clientRequestId: makeId(), standing, form, inDoubt: false };
+    mutate({ input, mark: { ...mark, form, inDoubt: isInDoubt(mark, stay) } });
   };
   const untold = useAnswerTold(last, (answer, input, sent) =>
     sent.asked && takenBack?.(answer) ? post(input) : onAnswer?.(answer, input, sent),
@@ -83,7 +84,7 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     send: (input) => {
       if (!blocked && !isOutOfDate(client, { target, drawn: saves })) post(input);
     },
-    known: isKnownTo({ form, standing, waited }, repeated),
+    known: needsNoSums(stay, repeated),
     saving,
     finished,
     blocked,

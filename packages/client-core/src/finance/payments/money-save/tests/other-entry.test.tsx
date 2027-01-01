@@ -37,7 +37,7 @@ describe('useMoneySave: whether a booking is what the open form asked for', () =
     expect(second.form.current.last?.asked).toBe(false);
   });
 
-  it('is not in doubt while the sum stands, nor in the form that was told of the loss', async () => {
+  it('is in doubt also while the sum stands: a refund made elsewhere may have set it back', async () => {
     const app = await lostAndClosed();
     const second = app.open();
     await second.press(40);
@@ -46,7 +46,19 @@ describe('useMoneySave: whether a booking is what the open form asked for', () =
     await second.press(40);
     await app.asked[2]?.answer({ amount: 40, replayed: true });
     expect(app.ids()).toEqual(['r1', 'r1', 'r1']);
-    expect(second.form.current.last?.asked).toBe(true);
+    expect(second.form.current.last?.asked).toBe(false);
+  });
+
+  it('is not in doubt in the form that was told of the loss', async () => {
+    const app = moneyApp();
+    const form = app.open();
+    await form.press(40);
+    await app.asked[0]?.lose();
+    form.show({ standing: 40 });
+    await form.press(40);
+    await app.asked[1]?.answer({ amount: 40, replayed: true });
+    expect(app.ids()).toEqual(['r1', 'r1']);
+    expect(form.form.current.last?.asked).toBe(true);
   });
 
   it('asks the form about a save found on its way, once: a later entry changes nothing', async () => {

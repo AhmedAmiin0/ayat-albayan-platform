@@ -52,6 +52,7 @@ async function openAndPickStudent() {
   fireEvent.click(await dialog.findByRole('button', { name: new RegExp(student.name) }));
 }
 
+const named = (text: string) => new RegExp(text.split('{amount}')[0] ?? text);
 const PAYS = {
   permissions: ['payments.read', 'payments.write'],
   post: '/payments',
@@ -60,6 +61,7 @@ const PAYS = {
   press: t.payments.record,
   saving: t.common.saving,
   saved: new RegExp(t.payments.saved),
+  found: named(t.payments.bookedEarlier),
 } as const satisfies Partial<MoneyForm>;
 const PACKAGE = {
   permissions: [],
@@ -69,6 +71,7 @@ const PACKAGE = {
   press: t.common.save,
   saving: t.common.saving,
   saved: new RegExp(t.subscriptions.saved),
+  found: new RegExp(t.subscriptions.saved),
 } as const satisfies Partial<MoneyForm>;
 const PICKER: [string, unknown][] = [
   ['/subscriptions', earnings.page([WEEKLY])],
@@ -105,6 +108,7 @@ export const MONEY_FORMS: MoneyForm[] = [
     open: () => openWith(t.finance.refund),
     press: t.finance.refund,
     saved: new RegExp(t.finance.refundSaved),
+    found: named(t.finance.refundedEarlier),
   },
   {
     ...PAYS,

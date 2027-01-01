@@ -44,8 +44,8 @@ export interface SentTransfer extends TransferInput {
   phone: string;
   /** The open screen that sent it. */
   screen?: symbol;
-  /** The paid sum had moved by the first press of a screen that knew of no try with this id. */
-  moved?: boolean;
+  /** It may have been meant as a second transfer: its screen knew of no try with this id. */
+  inDoubt?: boolean;
 }
 
 /** A save, on its way or answered. */

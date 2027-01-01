@@ -87,7 +87,7 @@ test('closed during the save and opened again: it waits, then closes with the an
   await expectOneBooking(server, 1);
 });
 
-test('closed after a lost answer, opened again on the old sum: the id is repeated', async () => {
+test('closed after a lost answer, opened again on the old sum: the booking is named', async () => {
   const server = paymentServer(mockApi);
   const first = await openAndEnter(client);
   await record();
@@ -98,7 +98,13 @@ test('closed after a lost answer, opened again on the old sum: the id is repeate
   await openAndEnter(client);
   expect(screen.getByText(paidOf(paid(0)))).toBeTruthy();
   await record();
-  await expectOneBooking(server, 2);
+  await sent(2);
+  await server.answers();
+  const [named = 'none'] = t.payments.bookedEarlier.split('{amount}');
+  expect(await screen.findByText(new RegExp(named))).toBeTruthy();
+  expect(mockBack).not.toHaveBeenCalled();
+  expect(new Set(server.ids()).size).toBe(1);
+  expect(server.bookings()).toEqual([40]);
 });
 
 test('two quick presses are one request', async () => {

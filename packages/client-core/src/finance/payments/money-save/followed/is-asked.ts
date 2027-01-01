@@ -20,10 +20,10 @@ export function bookedBy<TInput, TAnswer>(
 
 /**
  * The server answered with an earlier payment beside which the entry may be a second one: another
- * send booked it, and the sum had moved by the first press of a form that knew of no try.
+ * send booked it, and a form that knew of no try has pressed.
  */
-const isSecondOne = (replayed: boolean | undefined, moved: boolean | undefined): boolean =>
-  replayed === true && moved === true;
+const isSecondOne = (replayed: boolean | undefined, inDoubt: boolean): boolean =>
+  replayed === true && inDoubt;
 
 /**
  * Whether what a save booked is what the form asks for. A form that sent it and hears that this
@@ -31,11 +31,11 @@ const isSecondOne = (replayed: boolean | undefined, moved: boolean | undefined):
  * what is filled in is left: a sum that moved says nothing by itself.
  */
 export function isAsked<TInput, TAnswer>(
-  { answer, moved }: { answer: TAnswer; moved: boolean | undefined },
+  { answer, inDoubt }: { answer: TAnswer; inDoubt: boolean },
   sent: AnsweredSend<TInput>,
   { fits = () => true, replayed }: Judge<TInput, TAnswer>,
 ): boolean {
   const before = replayed?.(answer);
   if (sent.own && before === false) return true;
-  return !isSecondOne(before, moved) && fits(answer, sent);
+  return !isSecondOne(before, inDoubt) && fits(answer, sent);
 }

@@ -10,8 +10,8 @@ export interface MoneySaveMark {
   form: symbol;
   /** What the server said of the target before the first try with this id: its paid sum. */
   standing: string | number;
-  /** That sum had moved by the first press of a form that knew of no try: maybe a second one. */
-  moved?: boolean | undefined;
+  /** A form that knew of no try with this id has pressed: it may have meant a second one. */
+  inDoubt?: boolean | undefined;
 }
 
 /** A press: what was filled in, with its mark. */
@@ -88,8 +88,9 @@ export interface MoneySave<TInput, TAnswer> {
   /** What an earlier try booked in place of what the form asked for. */
   earlier: TAnswer | undefined;
   /**
-   * The next press repeats a save that the form knows of: it needs no sums of now. Another lost
-   * one is repeated too, but what is entered may be a payment after it.
+   * The next press repeats a save that the form knows of, or one made on the sum that it shows:
+   * it needs no sums of now. Another lost one is repeated too, but what is entered may be a
+   * payment after it.
    */
   known: boolean;
   /** The save this form follows: its last own one, or the one it found on its way. */

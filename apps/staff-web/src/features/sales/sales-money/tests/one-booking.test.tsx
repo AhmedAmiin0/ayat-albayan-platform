@@ -25,8 +25,11 @@ vi.mock('@tanstack/react-router', async () => ({
 
 const sent = z.looseObject({ clientRequestId: z.uuid() });
 
+const [NAMED_START = ''] = t.payments.bookedEarlier.split('{amount}');
+const NAMED = new RegExp(NAMED_START);
+
 describe.each(Object.values(MONEY_FORMS))('$what is booked once', (form) => {
-  const { family, path, once, title } = form;
+  const { family, path, once, title, again } = form;
   let server = salesMoneyServer(family);
   let client: QueryClient = appClient();
   const ids = () =>
@@ -109,7 +112,8 @@ describe.each(Object.values(MONEY_FORMS))('$what is booked once', (form) => {
     await openChat(client);
     const entry = openForm(form);
     await entry.pay();
-    expect([ids().length, entry.booked(), server.booked()]).toEqual([2, true, once]);
+    expect([ids().length, entry.booked(), server.booked()]).toEqual([2, again, once]);
+    expect(entry.dialog.queryAllByText(NAMED)).toHaveLength(again ? 0 : 1);
   });
 
   it('two quick presses are one request', async () => {

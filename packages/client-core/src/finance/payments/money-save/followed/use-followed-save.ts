@@ -8,7 +8,7 @@ interface OpenForm<TInput, TAnswer> extends Pick<
   MoneySaveOptions<TInput, TAnswer>,
   'fits' | 'replayed'
 > {
-  /** The form's marks, and the saves it found on their way. */
+  /** The form's marks, that of this stay last, and the saves it found on their way. */
   forms: readonly symbol[];
   found: readonly number[];
 }
@@ -21,6 +21,17 @@ function followedBy<TInput, TAnswer>(
   const own = saves.filter(({ id, mark }) => forms.includes(mark.form) || found.includes(id));
   const id = own.at(-1)?.mark.clientRequestId;
   return saves.filter(({ mark }) => mark.clientRequestId === id).at(-1);
+}
+
+/** Another form's press leaves no doubt in the one that sent the id itself during this stay. */
+function isInDoubt(
+  { mark }: SentSave<unknown, unknown>,
+  saves: Saves<unknown, unknown>,
+  forms: readonly symbol[],
+): boolean {
+  const isOwnSend = ({ mark: sent }: SentSave<unknown, unknown>) =>
+    sent.form === forms.at(-1) && sent.clientRequestId === mark.clientRequestId && !sent.inDoubt;
+  return mark.inDoubt === true && !saves.some(isOwnSend);
 }
 
 /** Settled when the answer comes: what is entered after it does not change what it answered. */
@@ -47,7 +58,7 @@ export function useFollowedSave<TInput, TAnswer>(
   const asked = useAsked(followed, (save, answer) => {
     const { input, mark } = save;
     const sent = { input, own: at.forms.includes(mark.form), bookedBy: by(save) };
-    return isAsked({ answer, moved: mark.moved }, sent, at);
+    return isAsked({ answer, inDoubt: isInDoubt(save, saves, at.forms) }, sent, at);
   });
   return followed && { ...followed, asked, bookedBy: by(followed) };
 }

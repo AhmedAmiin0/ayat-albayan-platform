@@ -13,7 +13,7 @@ import {
 import { onTheWay } from '@/payments/testing/on-the-way';
 import { earlierLine } from '@/test/money/earlier-line';
 
-// The first try got no answer and its screen was closed; the paid sum has moved by the next one.
+// The first try got no answer and its screen was closed; the next one is made on another screen.
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -27,14 +27,14 @@ jest.mock('expo-router', () => ({
 
 const said = earlierLine(money(100, 'SAR'));
 
-async function pressedAgain(answer: { replayed?: boolean }) {
+async function pressedAgain(answer: { replayed?: boolean }, paid = 100) {
   mockApi.reset();
   const family = await openTransfer(mockApi, familyOf(kid({ open: [openSub()] })));
   mockApi.onWrite(() => Promise.reject(new TypeError('Network request failed')));
   await enterAmount('100');
   await save();
   expect(await screen.findByText(t.payments.mobile.offline)).toBeTruthy();
-  family.now(familyOf(kid({ open: [openSub({ paid: 100, due: 80 })] })));
+  family.now(familyOf(kid({ open: [openSub({ paid, due: 180 - paid })] })));
   await family.again();
   await family.reopen();
   mockApi.onWrite(() => ({ ...hundred, ...answer }));
@@ -52,6 +52,11 @@ test('this press booked it, though a colleague had paid: nothing is called an ea
 
 test('the first try had booked it: it is an earlier one', async () => {
   await pressedAgain({ replayed: true });
+  expect(screen.getByText(said)).toBeTruthy();
+});
+
+test('the first try had booked it, and it was refunded elsewhere: the sum is no proof', async () => {
+  await pressedAgain({ replayed: true }, 0);
   expect(screen.getByText(said)).toBeTruthy();
 });
 

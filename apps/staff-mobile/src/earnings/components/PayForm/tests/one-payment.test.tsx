@@ -108,7 +108,7 @@ test('closed during the save and opened again: it waits, then closes with the an
   expect(server.bookings()).toEqual([40]);
 });
 
-test('closed after a lost answer, opened again on the old sum: the id is repeated', async () => {
+test('closed after a lost answer, opened again on the old sum: the booking is named', async () => {
   const server = earningsServer(mockApi);
   await openAndEnter(client, 40);
   await confirm();
@@ -121,8 +121,12 @@ test('closed after a lost answer, opened again on the old sum: the id is repeate
   await confirm();
   await sent(2);
   expect(server.bookings()).toEqual([40]);
+  server.readsAgain();
   await server.answers();
-  expect(await screen.findByText(e.replayed)).toBeTruthy();
+  const earlier = earlierWords(t.payments, { amount: egp(40), rest: egp(70) });
+  expect(await screen.findByText(earlier)).toBeTruthy();
+  expect(screen.queryByText(e.replayed)).toBeNull();
+  expect(new Set(server.ids()).size).toBe(1);
 });
 
 test('two quick presses are one request', async () => {

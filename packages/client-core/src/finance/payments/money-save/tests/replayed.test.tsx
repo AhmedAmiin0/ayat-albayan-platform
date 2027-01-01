@@ -33,10 +33,34 @@ describe('useMoneySave: the server says whether an earlier send booked the payme
     expect(ids()).toEqual(['r1', 'r1', 'r2']);
   });
 
-  it('an earlier send booked it on the sum that is still shown: it is this payment', async () => {
-    const { press, asked, form } = await openedAfterALoss(0);
+  it('an earlier send booked it on the sum that is still shown: that may be refunded since', async () => {
+    const { press, asked, form, onAnswer, ids } = await openedAfterALoss(0);
     await press(40);
     await asked[1]?.answer({ amount: 40, replayed: true });
+    expect(form.current).toMatchObject({ finished: false, earlier: { amount: 40 } });
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    await press(40);
+    await asked[2]?.answer({ amount: 40, replayed: false });
+    expect(ids()).toEqual(['r1', 'r1', 'r2']);
+    expect(form.current).toMatchObject({ finished: true, earlier: undefined });
+  });
+
+  it('this press booked it on the sum that is still shown: it is recorded', async () => {
+    const { press, asked, form } = await openedAfterALoss(0);
+    await press(40);
+    await asked[1]?.answer({ amount: 40, replayed: false });
+    expect(form.current).toMatchObject({ finished: true, earlier: undefined });
+  });
+
+  it('a form that waited for the send hears of its booking as its own', async () => {
+    const app = moneyApp();
+    const first = app.open({ fits });
+    await first.press(40);
+    first.close();
+    const { press, form } = app.open({ fits });
+    await app.asked[0]?.lose();
+    await press(40);
+    await app.asked[1]?.answer({ amount: 40, replayed: true });
     expect(form.current).toMatchObject({ finished: true, earlier: undefined });
   });
 

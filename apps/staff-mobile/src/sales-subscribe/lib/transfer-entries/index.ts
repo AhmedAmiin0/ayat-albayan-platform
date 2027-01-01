@@ -1,4 +1,4 @@
-export { isEarlierTry, movedBefore } from './earlier-try';
+export { isEarlierTry, mayBeSecond } from './earlier-try';
 export {
   answeredElsewhere,
   bookedMeanwhile,

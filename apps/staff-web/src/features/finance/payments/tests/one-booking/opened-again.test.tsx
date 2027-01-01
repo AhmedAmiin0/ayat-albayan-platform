@@ -55,7 +55,7 @@ describe.each(MONEY_FORMS)('$name', (form) => {
     expect(server.booked()).toHaveLength(1);
   });
 
-  it('closed after a lost answer and opened again on the old sum: one booking', async () => {
+  it('closed after a lost answer and opened again on the old sum: one booking, which it names', async () => {
     const app = moneyApp(form);
     server.next('lost');
     const first = await app.open();
@@ -67,7 +67,7 @@ describe.each(MONEY_FORMS)('$name', (form) => {
     await app.open();
     server.next('answered');
     await app.press();
-    expect(await app.saved()).toBeTruthy();
+    expect(await app.found()).toBeTruthy();
     expect(server.sent()).toHaveLength(2);
     expect(server.booked()).toHaveLength(1);
   });

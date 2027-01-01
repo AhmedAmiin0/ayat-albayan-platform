@@ -33,7 +33,7 @@ export async function openChat(client: QueryClient, chat = FAMILY) {
 }
 
 /** Opens a form from the chat's actions, for its only child or package. */
-export function openForm({ open, title, save, next }: Omit<MoneyForm, 'what' | 'family'>) {
+export function openForm({ open, title, save, next }: Omit<MoneyForm, 'what' | 'family' | 'again'>) {
   open();
   const dialog = within(screen.getByRole('dialog', { name: title }));
   return {

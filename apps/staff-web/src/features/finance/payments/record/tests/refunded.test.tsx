@@ -7,6 +7,7 @@ import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPaymentDialog';
 import { PAYMENT, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
+import { appClient, paymentsServer } from '@/features/finance/subscriptions/payments-fixture';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
@@ -59,5 +60,39 @@ describe.each<[PaymentKind, PaymentKind]>([
     expect(await record(client, back, answer)).toBe(saved);
     expect(await record(client, kind, book)).toBe(true);
     expect(new Set(sent().map(({ clientRequestId }) => clientRequestId)).size).toBe(3);
+  });
+});
+
+/** The sum is then what it was before the lost one, so it is no proof of anything. */
+describe.each<PaymentKind>(['payment', 'refund'])('a lost %s taken back elsewhere', (kind) => {
+  it('the next equal one is not called recorded; it is named, and then booked', async () => {
+    const [client, server] = [appClient(), paymentsServer()];
+    await record(client, kind, ({ body }) => {
+      server.book(body);
+      throw new TypeError('no answer');
+    });
+    mockApi.onWrite(({ body }) => server.book(body));
+    const onSaved = vi.fn();
+    render(
+      <QueryClientProvider client={client}>
+        <RecordPaymentDialog
+          subscription={PARTLY}
+          kind={kind}
+          onClose={vi.fn()}
+          onSaved={onSaved}
+        />
+      </QueryClientProvider>,
+    );
+    const dialog = within(screen.getByRole('dialog'));
+    const press = () => fireEvent.click(dialog.getByRole('button', { name: PRESS[kind] }));
+    const amount = dialog.getByLabelText<HTMLInputElement>(new RegExp(t.payments.amount));
+    const { value } = amount;
+    press();
+    expect((await dialog.findByRole('alert')).textContent).toContain(value);
+    expect([onSaved.mock.calls.length, amount.value]).toEqual([0, '']);
+    fireEvent.change(amount, { target: { value } });
+    press();
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    expect(server.booked()).toEqual([`sub-1: ${value}`, `sub-1: ${value}`]);
   });
 });

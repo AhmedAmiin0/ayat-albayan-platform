@@ -108,6 +108,7 @@ describe('useMoneySave: a payment is booked once', () => {
     await second.press(60);
     await app.asked[1]?.answer({ amount: 40, replayed: true });
     expect(first.form.current.finished).toBe(true);
+    expect(second.form.current.finished).toBe(false);
     await second.press(60);
     expect(app.ids()).toEqual(['r1', 'r1', 'r2']);
   });

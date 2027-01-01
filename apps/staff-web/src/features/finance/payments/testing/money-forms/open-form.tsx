@@ -51,6 +51,7 @@ export function moneyApp(form: MoneyForm) {
     /** Nothing can be sent or left while a save is on its way. */
     waits: () => button(form.saving).disabled && button(t.common.cancel).disabled,
     saved: () => screen.findByText(form.saved),
+    found: () => screen.findByText(form.found),
     /** The browser's tab is hidden and shown again. */
     comeBack: async () => {
       window.dispatchEvent(new Event('visibilitychange'));
