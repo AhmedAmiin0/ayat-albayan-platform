@@ -1,4 +1,3 @@
-import type { Duration } from '@ab/catalog';
 import type { BalanceView, StudentBalanceView, SubscriptionView } from '@ab/money';
 import { countsForMoney, livePackages, studentRemaining } from '@ab/money';
 import { emptyBalance, type BalanceRow } from './money/balance.repo';
@@ -37,7 +36,7 @@ export function toSubscriptionView(sub: SubRow, ctx: SubContext): SubscriptionVi
     id: sub.id,
     student: studentRef(sub.student, sub.student_id),
     package: sub.package === 'trial' ? null : sub.package,
-    duration: sub.duration as Duration,
+    duration: sub.duration,
     lessons_total: sub.lessons_total,
     lessons_used_before: sub.lessons_used_before,
     price: Number(sub.price),

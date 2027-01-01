@@ -1,6 +1,6 @@
 import type { TablesUpdate } from '@ab/db';
 import type { PaymentWrite } from '@ab/shared';
-import type { PaymentAttachmentView, PaymentsPage, PaymentUpdate, PaymentView } from '@ab/money';
+import type { PaymentAttachmentView, PaymentRecorded, PaymentsPage, PaymentUpdate, PaymentView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { notFound } from '@/common/http/errors';
 import { MoneyWrites } from '@/modules/finance/subscriptions/money/money-writes';
@@ -10,6 +10,8 @@ import { PaymentInputs } from './payment-inputs';
 import { notCancelled, precheckPayment, type Prechecked } from './payment-precheck';
 import { amountChange, writePayment } from './payment-amount-edit';
 import { PaymentReceived, receivedOf } from './received/payment-received';
+
+type Recorded = Required<PaymentRecorded>;
 
 /**
  * Manual transfers and refunds recorded by an admin (R-PAY-01, R-MOB-02). Every write is audited, then the
@@ -37,7 +39,7 @@ export class PaymentsService {
   }
 
   /** A retry with the same clientRequestId returns that payment and re-runs follow-ups. */
-  async create(input: PaymentWrite, actorId: string): Promise<PaymentView> {
+  async create(input: PaymentWrite, actorId: string): Promise<Recorded> {
     const replay = await this.replayOf(input.clientRequestId);
     if (replay) return this.replayed(replay, input, actorId);
     const sub = await this.receipts.subscription(input.subscriptionId);
@@ -64,7 +66,7 @@ export class PaymentsService {
     await this.files.saveBooked(row.id, files, actorId); // never throws: before the follow-ups, so none can drop them
     await this.writes.done({ actorId, entity: 'payments', entityId: row.id, action: 'create', after: row }, sub.student_id);
     this.received.fire({ payment: receivedOf(row), recorderId: actorId }); // off the request path
-    return this.get(row.id);
+    return { ...(await this.get(row.id)), replayed: false };
   }
 
   async update(id: string, sent: Partial<PaymentUpdate>, actorId: string): Promise<PaymentView> {
@@ -99,16 +101,17 @@ export class PaymentsService {
   }
 
   /** A replay re-runs the follow-ups first, then saves (best effort) the form's files a failure lost. */
-  private async replayed(view: PaymentView, input: PaymentWrite, actorId: string): Promise<PaymentView> {
+  private async replayed(view: PaymentView, input: PaymentWrite, actorId: string): Promise<Recorded> {
     const row = await this.row(view.id);
     this.received.fire({ payment: receivedOf(row), recorderId: actorId }); // lost before? once
     await this.writes.replayed({ actorId, entity: 'payments', entityId: row.id, action: 'create', after: row }, studentOf(row));
     await this.files.saveLate(row, input, actorId);
-    return view;
+    await this.files.saveLateReceipt(row, input);
+    return { ...view, replayed: true };
   }
 
   /** Another send of the form booked it (lost the insert race, or a pre-insert check refused it just after): replay. */
-  private async raced(input: PaymentWrite, actorId: string, failure?: unknown): Promise<PaymentView> {
+  private async raced(input: PaymentWrite, actorId: string, failure?: unknown): Promise<Recorded> {
     const raced = await this.replayOf(input.clientRequestId);
     if (raced) return this.replayed(raced, input, actorId);
     throw failure ?? notFound('payment_not_found');

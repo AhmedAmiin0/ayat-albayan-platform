@@ -1,3 +1,4 @@
+import { DEFAULT_RENEWAL_PRICING } from '@ab/money';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t, ltr } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -19,9 +20,10 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockBack = jest.fn();
+const mockParams: { current: Record<string, string> } = { current: {} };
 jest.mock('expo-router', () => ({
   router: { back: () => mockBack(), canDismiss: () => true, replace: jest.fn(), push: jest.fn() },
-  useLocalSearchParams: () => ({ phone: '+966501112223' }),
+  useLocalSearchParams: () => mockParams.current,
 }));
 const mockWindow = { open: true };
 const mockSetText = jest.fn();
@@ -49,6 +51,7 @@ const serve = (child = kid({ teacher_id: TEACHER })) =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockWindow.open = true;
+  mockParams.current = { phone: PHONE };
   serve();
   mockApiSend.mockImplementation(async (_m: string, path: string) =>
     path === '/sales/payment-links/quote'
@@ -101,6 +104,18 @@ test('a child due for a renewal: no kind is sent, the API derives it from her pr
   expect(created()).not.toHaveProperty('kind');
 });
 
+test('a renewal without a chosen length: no link is priced or made until one is', async () => {
+  const renewal = { ...DEFAULT_RENEWAL_PRICING, duration: null };
+  serve(kid({ status: 'expired', renew_due: true, renewal }));
+  mockParams.current = { phone: PHONE, studentId: KID, renew: '1' };
+  await renderWithQuery(<SalesSubscribeScreen />);
+  await fireEvent.press(await screen.findByRole('radio', { name: t.salesMoney.payOnline }));
+  expect(screen.getByRole('button', { name: pl.create, disabled: true })).toBeTruthy();
+  expect(mockApiSend).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('radio', { name: t.pricing.durations['60'] }));
+  expect(await screen.findByRole('button', { name: pl.create, disabled: false })).toBeTruthy();
+});
+
 test('below the admin minimum: refused before posting', async () => {
   await createLink('100');
   expect(await screen.findByText(pl.error.discount_too_large)).toBeTruthy();
@@ -112,7 +127,7 @@ test('the link made: the family refetches (its unpaid package); «إرسال ف�
   const refetch = jest.spyOn(client, 'invalidateQueries');
   await createLink(undefined, client);
   await fireEvent.press(await screen.findByRole('button', { name: pl.sendInChat }));
-  expect(refetch).toHaveBeenCalledWith({ queryKey: salesKeys.family(PHONE) });
+  expect(refetch).toHaveBeenCalledWith({ queryKey: salesKeys.families });
   expect(mockSetText).toHaveBeenCalledWith(PHONE, linkMessage(paymentLink()));
   expect(mockBack).toHaveBeenCalled();
   expect(mockApiSend.mock.calls.some((c: unknown[]) => String(c[1]).startsWith('/threads'))).toBe(

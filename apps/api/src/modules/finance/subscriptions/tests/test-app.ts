@@ -56,7 +56,7 @@ const verify: TokenVerifier = async (token) => {
 };
 
 export type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
-export type InjectArgs = { method: Method; url: string; token?: 'admin' | 'teacher' | 'salesA' | 'salesB'; body?: object };
+export type InjectArgs = { method: Method; url: string; token?: 'admin' | 'teacher' | 'salesA' | 'salesB'; body?: object; headers?: Record<string, string> };
 
 type More = (b: TestingModuleBuilder) => TestingModuleBuilder;
 const same: More = (b) => b;
@@ -116,7 +116,7 @@ export async function moneyAppOf(
   app.useGlobalInterceptors(ResponseCheckInterceptor.fromEnv());
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
-  const call = ({ method, url, token = 'admin', body }: InjectArgs) =>
-    app.inject({ method, url, headers: { authorization: `Bearer ${token}` }, payload: body });
+  const call = ({ method, url, token = 'admin', body, headers = {} }: InjectArgs) =>
+    app.inject({ method, url, headers: { ...headers, authorization: `Bearer ${token}` }, payload: body });
   return { app, m, call };
 }

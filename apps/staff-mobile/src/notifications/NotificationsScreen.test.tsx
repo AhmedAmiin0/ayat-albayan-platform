@@ -75,6 +75,18 @@ test('tapping an unread row marks it read and opens its screen', async () => {
   await waitFor(() => expect(screen.queryByText(B.unread)).toBeNull());
 });
 
+test('a row of a kind this build does not know: a tap only marks it read', async () => {
+  const later = { ...lead, kind: null, title: 'اختبار جديد', body: 'سورة الملك' };
+  serve(page([later, student], 1));
+  const client = createTestQueryClient({ meFromApi: true });
+  await renderWithQuery(<NotificationsScreen tree="admin" />, client);
+  expect(await screen.findByText('سورة الملك')).toBeTruthy();
+  await fireEvent.press(screen.getByText('اختبار جديد'));
+  const read = ['POST', '/me/notifications/read', { ids: ['n1'] }];
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith(...read));
+  expect(router.push).not.toHaveBeenCalled();
+});
+
 test('a read row opens without asking the API again; the teacher tree routes to her calendar', async () => {
   serve(page([student], 0));
   await renderWithQuery(<NotificationsScreen tree="teacher" />, createTestQueryClient({ meFromApi: true }));

@@ -7,10 +7,12 @@ interface PackagePickerProps {
   /** payablePackages: more than one only when an older package is still owed money. */
   packages: SubscriptionView[];
   value: SubscriptionView;
+  /** While a save is on its way: its answer is about the package it was sent for. */
+  disabled: boolean;
   onChange: (subscriptionId: string) => void;
 }
 
-export function PackagePicker({ packages, value, onChange }: PackagePickerProps) {
+export function PackagePicker({ packages, value, disabled, onChange }: PackagePickerProps) {
   const { color } = useTheme();
   const line = (weight: 500 | 600, ink: string) => ({
     fontFamily: type.ui[weight],
@@ -26,7 +28,7 @@ export function PackagePicker({ packages, value, onChange }: PackagePickerProps)
         <FilterPills
           role="radiogroup"
           accessibilityLabel={t.payments.mobile.chooseSubscription}
-          items={packages.map((p) => ({ value: p.id, label: packageFrom(p) }))}
+          items={packages.map((p) => ({ value: p.id, label: packageFrom(p), disabled }))}
           value={value.id}
           onChange={onChange}
         />

@@ -35,6 +35,11 @@ describe('lessonViewSchema', () => {
     expect(lessonViewSchema.parse(view)).toEqual(view);
   });
 
+  it('a student mark this build does not know reads as none', () => {
+    const later = { ...view, students: [{ ...student, attendance: 'left_early' }] };
+    expect(lessonViewSchema.parse(later)).toEqual(view);
+  });
+
   it('keeps every optional part the api adds', () => {
     const full = {
       ...view,

@@ -62,7 +62,9 @@ describe('salesSubscribeRoutes', () => {
       false,
     );
     expect(routes.create.response.parse(SUBSCRIPTION)).toEqual(SUBSCRIPTION);
-    expect(routes.create.response.safeParse({ ...SUBSCRIPTION, duration: 50 }).success).toBe(false);
+    const later = { ...SUBSCRIPTION, duration: 40 };
+    expect(routes.create.response.parse(later)).toEqual(later);
+    expect(routes.create.response.safeParse({ ...SUBSCRIPTION, duration: 0 }).success).toBe(false);
     expect(routes.create.response.safeParse({ ...SUBSCRIPTION, status: 'x' }).success).toBe(false);
   });
 

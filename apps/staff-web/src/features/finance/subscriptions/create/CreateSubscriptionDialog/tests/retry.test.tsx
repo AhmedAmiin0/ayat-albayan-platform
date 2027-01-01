@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { soldPackage } from '@ab/money/testing';
 import { t } from '@ab/web-kit';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog';
 import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
@@ -22,10 +23,10 @@ const posts = () =>
 describe('CreateSubscriptionDialog retries (rule 8: never two packages for one open form)', () => {
   it('a retry after a failed reply re-sends the same key, and so does a changed day (one key per open form)', async () => {
     let fail = true;
-    mockApi.onWrite(async ({ method: _m, path }) => {
+    mockApi.onWrite(async ({ path, body }) => {
       if (path === '/subscriptions/quote') return WEEKLY.price_source;
       if (fail) throw new Error('502 from the proxy, the row may exist');
-      return WEEKLY;
+      return { ...WEEKLY, ...soldPackage(body, WEEKLY) };
     });
     render(
       <QueryClientProvider client={new QueryClient()}>

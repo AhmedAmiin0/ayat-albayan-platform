@@ -1,19 +1,15 @@
 import type { ShortLinkRow } from '@ab/shared';
 import { counted, type PluralForm } from '@ab/core';
-import { SETTING_DEFAULTS } from '@ab/settings';
 import { addDaysIn, calendarDaysBetween, localDateIn } from '@ab/time';
 import { fillSlots } from '../../teaching/reports';
 
 // An ended link is deleted with its visits short_link_purge_days after expiry (docs/19 Cron).
 
-/** Mirrors the seeded short_link_purge_days setting (30). */
-export const SHORT_LINK_PURGE_DAYS = SETTING_DEFAULTS.short_link_purge_days;
-
 export interface ExpiryClock {
   now: Date;
   /** The viewer's zone (calendar days and dates). */
   tz: string;
-  /** short_link_purge_days; SHORT_LINK_PURGE_DAYS unless the app read the setting. */
+  /** short_link_purge_days (linkRulesOf). */
   purgeDays: number;
 }
 

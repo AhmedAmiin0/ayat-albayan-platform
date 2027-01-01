@@ -52,6 +52,10 @@ describe('meeting_live: a tapped push opens the meeting (docs/81 §4)', () => {
 });
 
 describe('alertTarget', () => {
+  it('a kind this build does not know: its tap opens nothing', () => {
+    expect(alertTarget(item({ kind: null, data: { studentId: S, reportId: R } }))).toBeNull();
+  });
+
   it('a sent report opens the report; a bad id opens nothing', () => {
     expect(alertTarget(item({ data: { studentId: S, reportId: R } }))).toEqual({
       screen: 'report',

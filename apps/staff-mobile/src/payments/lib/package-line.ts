@@ -1,6 +1,8 @@
 import { alertFor, packageProgress, type StudentBalanceView } from '@ab/money';
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { t } from '@ab/mobile-kit';
+import { packageFrom } from '@/core/lib/money/format';
+import { payablePackages } from './payment-form';
 
 /** settings.renewal_alert_remaining's default (docs/11 §2: 2), used until GET /settings answers. */
 export const RENEWAL_DEFAULT = SETTING_DEFAULTS.renewal_alert_remaining;
@@ -29,4 +31,11 @@ export function packageLine(
   });
   const alert = alertFor({ remaining, threshold, status: current.status }) !== null;
   return { label: progress.remainingLabel, alert };
+}
+
+/** Without a current package: names the older one that still owes, never how much. */
+export function noPackageLine(balance: StudentBalanceView): string {
+  const [older] = payablePackages(balance);
+  if (!older) return t.subscriptions.empty;
+  return t.subscriptions.olderOwes.replace('{package}', packageFrom(older));
 }

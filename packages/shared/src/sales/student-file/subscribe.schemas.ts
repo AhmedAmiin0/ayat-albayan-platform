@@ -1,6 +1,5 @@
 import {
   ALL_PAYMENT_METHODS,
-  DURATIONS,
   PACKAGE_SIZES,
   PAYMENT_KINDS,
   STUDENT_STATUSES,
@@ -48,7 +47,7 @@ export const salesMoneySubscriptionViewSchema = z.object({
   student: salesStudentRefSchema,
   /** null = a custom lesson count. */
   package: z.enum(PACKAGE_SIZES).nullable(),
-  duration: z.literal(DURATIONS),
+  duration: z.int().positive(),
   lessons_total: z.number(),
   /** Taken before the platform; absent from older APIs. */
   lessons_used_before: z.number().optional(),
@@ -83,6 +82,12 @@ export const salesPaymentViewSchema = z.object({
   created_at: z.string(),
 });
 export type SalesPaymentView = z.infer<typeof salesPaymentViewSchema>;
+
+/** The answer of POST /sales/payments; `replayed` as in `paymentRecordedSchema`. */
+export const salesPaymentRecordedSchema = salesPaymentViewSchema.extend({
+  replayed: z.boolean().optional(),
+});
+export type SalesPaymentRecorded = z.infer<typeof salesPaymentRecordedSchema>;
 
 /** The receipt path to send with POST /sales/payments. */
 export const salesReceiptCopiedSchema = z.object({ receipt_path: z.string() });

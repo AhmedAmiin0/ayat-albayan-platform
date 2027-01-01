@@ -52,7 +52,15 @@ test('a build that cannot be read (development, iOS) is never blocked', async ()
   expect(await outdated({ app_min_build_staff: 13 })).toBe(false);
 });
 
-test.each(['/room/lesson/1', '/room-chat/s1'])('a lesson room (%s) is never covered', async (path) => {
-  phone.path = path;
-  expect(await outdated({ app_min_build_staff: 13 })).toBe(false);
+test.each(['/room/lesson/1', '/room-chat/s1', '/meeting/m1'])(
+  'a running room (%s) is never covered',
+  async (path) => {
+    phone.path = path;
+    expect(await outdated({ app_min_build_staff: 13 })).toBe(false);
+  },
+);
+
+test('a staff page about a meeting is still covered', async () => {
+  phone.path = '/teacher/more/meetings/1';
+  expect(await outdated({ app_min_build_staff: 13 })).toBe(true);
 });

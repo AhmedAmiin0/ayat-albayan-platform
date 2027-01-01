@@ -15,7 +15,7 @@ import { DB } from '@/common/db/db.module';
 import { RateLimitRepo } from '@/common/http/rate-limit.repo';
 import { ResponseCheckInterceptor } from '@/common/http/returns';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { ShortLinks } from '@/modules/platform/short-links';
+import { ShortLinks, ShortLinksSettings } from '@/modules/platform/short-links';
 import { LinkTargets } from './managed/link-targets';
 import { LinkUsersRepo } from './managed/link-users.repo';
 import { LinkUsersSync } from './managed/link-users-sync';
@@ -40,6 +40,13 @@ const verify: TokenVerifier = async (token) => {
   return { id: IDS[role], email: null, role };
 };
 
+export const LINK_SETTINGS = {
+  short_link_base: '',
+  short_link_default_days: 7,
+  short_link_purge_days: 30,
+  short_link_extra_hosts: '',
+};
+
 const fakes = () => ({
   links: { byCode: vi.fn(), update: vi.fn(), insert: vi.fn(), page: vi.fn() },
   users: {
@@ -52,12 +59,14 @@ const fakes = () => ({
     byIds: vi.fn(async () => []),
     phonesOf: vi.fn(async () => new Map<string, string>()),
     familyNames: vi.fn(async () => new Map<string, string>()),
+    owners: vi.fn(async (): Promise<object[]> => []),
   },
   targets: { base: vi.fn(async () => 'https://l.example/'), expiry: vi.fn() },
   sender: { sendAll: vi.fn(async () => ({ queued: 0, failed: 0 })) },
   sync: { replace: vi.fn() },
   audit: { record: vi.fn() },
   system: { row: vi.fn() },
+  settings: { read: vi.fn(async () => LINK_SETTINGS) },
 });
 
 /** The short-links test root with every repo, the send, the audit and the rate limit as vi.fn. */
@@ -76,6 +85,7 @@ export async function linksApp() {
     [LinkUsersSync, f.sync],
     [AuditService, f.audit],
     [ShortLinks, f.system],
+    [ShortLinksSettings, f.settings],
   ];
   const mod = await overrides
     .reduce(

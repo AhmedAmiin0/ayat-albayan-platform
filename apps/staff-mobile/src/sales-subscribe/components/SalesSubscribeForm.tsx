@@ -1,28 +1,32 @@
 import { useServerNow } from '@ab/client-core';
 import { chatBinding, type SalesFamilyStudent, type SalesPayMethod as PayMethod } from '@ab/shared';
 import { RIYADH_TZ } from '@ab/time';
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { useHolds, t, Button } from '@ab/mobile-kit';
-import { inTree, useTreeBase } from '@/core/nav/tree-base';
+import { useHolds, Button } from '@ab/mobile-kit';
+import { useTreeBase } from '@/core/nav/tree-base';
 import { CustomAmountPill } from '@/payments';
-import { CustomPriceField, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
+import { EarlierPackage, expectedPriceOf, OpenPackageError, quoteLessons, renewalForm, useCustomPrice } from '@/subscribe';
 import { PricingInputs } from '@/subscribe/PricingInputs';
 import { INITIAL_FORM, pricingOf, startDays } from '@/subscribe/subscribe-form';
 import { localDate } from '@/today';
 import { ChildPills } from './ChildPills';
 import { PayMethodPills } from './PayMethodPills';
-import { SalesPriceSection } from './SalesPriceSection';
-import { openTransferOf, salesCancelUnpaid, startFrom } from '@/sales-subscribe/lib/open-package-actions';
-import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
+import {
+  openCourseOf,
+  openTransferOf,
+  salesCancelUnpaid,
+  startFrom,
+} from '@/sales-subscribe/lib/open-package-actions';
+import { packageErrorText, salesErrorText } from '@/sales-subscribe/lib/sales-errors';
 import { checkStart, type StartDraft } from '@/sales-subscribe/lib/start-date';
+import { subscribeWords } from '@/sales-subscribe/lib/subscribe-words';
 import { StartDateField } from './StartDateField';
 import { useTeacherPick } from '@/sales-subscribe/hooks/use-teacher-pick';
+import { SubscribePrice } from './SubscribePrice';
 import { SalesTeacherPills } from './SalesTeacherPills';
 import { useSalesCreateSubscription, useSalesQuote } from '@/sales-subscribe/hooks/use-sales-subscribe';
 import { LinkCreated } from '@/sales-subscribe/payment-link/LinkCreated';
 import { linkErrorText } from '@/sales-subscribe/payment-link/link-text';
-import { OnlinePrice } from '@/sales-subscribe/payment-link/OnlinePrice';
 import { useLinkPay } from '@/sales-subscribe/payment-link/use-link-pay';
 import { useStripeOn } from '@/sales-subscribe/payment-link/use-stripe';
 
@@ -38,8 +42,6 @@ interface SalesSubscribeFormProps {
   /** Back to the chat once a payment link's text is in its box. */
   onDone: () => void;
 }
-
-const pl = t.paymentLinks;
 
 /** The start date needs subscriptions.set_start_date; online payment is a Stripe build only. */
 export function SalesSubscribeForm({ phone, students, studentId, onPick, renew = false, onDone }: SalesSubscribeFormProps) {
@@ -69,7 +71,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
   const quote = useSalesQuote(studentId, pricing, bind);
   const lessonsTotal = quoteLessons(quote.data);
   const starts = checkStart(start, { canSet, today: academyToday, lessonsTotal });
-  const save = useSalesCreateSubscription(phone);
+  const onSaved = openCourseOf(base, phone);
   const priced = studentId !== '' && quote.isSuccess && !quote.isPlaceholderData;
   const stripe = useStripeOn();
   const canOnline = stripe && child !== undefined && child.mine !== false;
@@ -78,31 +80,28 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
   const pay = useLinkPay({ studentId: online ? studentId : '', pricing, phone });
   // The custom amount sets the bank-transfer package price; the link has its own.
   const custom = useCustomPrice(quote.data);
+  const price = { ...custom.body, ...expectedPriceOf(quote.data) };
+  const entered = pricing && { pricing, ...(starts.ok && starts.body), ...price };
+  const save = useSalesCreateSubscription({ phone, studentId, child, entered, onSaved });
   const pill = online
     ? { on: pay.custom, onChange: pay.setCustom }
     : { on: custom.on, onChange: custom.setOn };
   if (pay.link) return <LinkCreated link={pay.link} phone={phone} onSent={onDone} />;
   const submit = () => {
     setTried(true);
-    if (!starts.ok) return;
+    if (!starts.ok || !pricing) return;
+    const extra = { ...starts.body, ...teacher.body };
     // The link never carries the chat's phone: online is for her own children only.
-    if (online) pay.submit({ ...starts.body, ...teacher.body });
-    else save.mutate(
-      { studentId, pricing, ...starts.body, ...teacher.body, ...bind, ...custom.body },
-      {
-        // Its weekly days next, then the transfer; a child not hers too.
-        onSuccess: (sub) =>
-          router.replace(inTree(base, { pathname: '/inbox/sales-course', params: { studentId, phone, subscriptionId: sub.id } })),
-      },
-    );
+    if (online) pay.submit(extra);
+    else save.send({ studentId, pricing, ...extra, ...bind, ...price });
   };
   const openTransfer = openTransferOf(base, phone);
-  const busy = online ? pay.create.isPending : save.isPending;
+  const onTheWay = { saving: save.saving, creating: pay.create.isPending };
   const failed = online ? pay.error : save.error;
 
   return (
     <>
-      <ChildPills students={students} value={studentId} onChange={pick} />
+      <ChildPills students={students} value={studentId} onChange={pick} disabled={save.saving} />
       <PricingInputs
         form={form}
         freeDiscount={false}
@@ -110,14 +109,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         discountExtra={<CustomAmountPill {...pill} />}
       />
       {canOnline ? <PayMethodPills value={method} onChange={setMethod} /> : null}
-      {online ? (
-        <OnlinePrice pay={pay} />
-      ) : (
-        <>
-          <SalesPriceSection quote={quote} />
-          <CustomPriceField price={custom} />
-        </>
-      )}
+      <SubscribePrice pricing={pricing} online={online} pay={pay} quote={quote} custom={custom} />
       <SalesTeacherPills hidden={studentId === ''} pick={teacher} />
       <StartDateField
         canSet={canSet}
@@ -128,18 +120,19 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
         error={tried && !starts.ok ? starts.error : undefined}
         lessonsTotal={lessonsTotal}
       />
+      <EarlierPackage made={online ? undefined : save.earlier} />
       {failed ? (
         <OpenPackageError
           error={failed}
-          text={online ? linkErrorText(failed, salesErrorText(failed)) : salesErrorText(failed)}
+          text={online ? linkErrorText(failed, salesErrorText(failed)) : packageErrorText(failed)}
           onOpen={openTransfer}
           {...(canSet ? { onStartFrom: startFrom(setStart) } : {})}
-          cancelUnpaid={salesCancelUnpaid(phone, online ? pay.reset : save.reset)}
+          cancelUnpaid={salesCancelUnpaid(phone, online ? pay.reset : save.clear)}
         />
       ) : null}
       <Button
-        label={online ? (busy ? pl.creating : pl.create) : busy ? t.salesMoney.saving : t.salesMoney.saveSubscription}
-        busy={busy || (!online && save.isSuccess)}
+        label={subscribeWords({ online, ...onTheWay })}
+        busy={onTheWay.saving || onTheWay.creating || (!online && save.saved !== undefined)}
         disabled={online ? !pay.priced : !priced || !custom.ok}
         onPress={submit}
       />

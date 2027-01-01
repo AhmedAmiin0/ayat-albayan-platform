@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyContent, MAX_SEGMENTS, MAX_SEGMENTS_READ, reportContentSchema } from './content';
+import { REPORT_PAGE_LINES_MAX } from './page-lines.schemas';
 import { reportV2DraftSchema, reportV2SubmitSchema } from './schema';
 
 const seg = (
@@ -128,5 +129,19 @@ describe('the send cap', () => {
     expect(problem({ ...base, content: parts(MAX_SEGMENTS + 1) })).toBe('too_many_segments');
     expect(problem({ ...base, content: parts(MAX_SEGMENTS) })).toBeNull();
     expect(reportV2DraftSchema.safeParse({ content: parts(MAX_SEGMENTS + 1) }).success).toBe(false);
+  });
+
+  const book = { book_id: 'b0000000-0000-4000-8000-000000000001', book: 'نور البيان' };
+  const mark = { verse: 12, half: 1, word: 'مَدّ', letter: null, kind: 'note', note: null };
+  it.each([
+    ['pageLines', { ...book, page: 3, mistake: 1, tajweed: 0, notes: [] }],
+    ['verseMarks', { ...book, ...mark }],
+  ])('a send or an autosave holds at most REPORT_PAGE_LINES_MAX %s', (list, line) => {
+    const marks = (n: number) => ({ ...base, content: { [list]: Array(n).fill(line) } });
+    for (const schema of [reportV2DraftSchema, reportV2SubmitSchema]) {
+      expect(schema.safeParse(marks(REPORT_PAGE_LINES_MAX)).success).toBe(true);
+      const { error } = schema.safeParse(marks(REPORT_PAGE_LINES_MAX + 1));
+      expect(error?.issues).toMatchObject([{ code: 'too_big', path: ['content', list] }]);
+    }
   });
 });

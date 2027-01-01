@@ -31,9 +31,8 @@ describe('saveNumberRoutes: the number of a chat becomes a lead (R-LEAD-01)', ()
     const answer = { lead_id: ID, created: true };
     expect(routes.save.response.parse(answer)).toEqual(answer);
     expect(saveNumberAnswerSchema.safeParse({ lead_id: ID }).success).toBe(false);
-    expect(
-      saveNumberAnswerSchema.safeParse({ ...answer, phone_e164: '+966501234567' }).success,
-    ).toBe(false);
+    const named = { ...answer, phone_e164: '+966501234567' };
+    expect(saveNumberAnswerSchema.parse(named)).toEqual(answer);
   });
 
   it('has a text for the button, its two outcomes and every refusal, in both languages', () => {

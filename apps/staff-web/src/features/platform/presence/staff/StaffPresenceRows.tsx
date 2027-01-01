@@ -15,7 +15,9 @@ export function StaffPresenceRows({ rows, clock }: Props) {
       {rows.map((row) => (
         <li key={row.profile_id} className="flex min-w-0 items-center gap-2 py-1 text-sm">
           <span className="min-w-0 truncate font-semibold">{row.name}</span>
-          <span className="shrink-0 text-2xs text-ink-3">{t.activity.roles[row.role]}</span>
+          {row.role && (
+            <span className="shrink-0 text-2xs text-ink-3">{t.activity.roles[row.role]}</span>
+          )}
           <PresenceStatus
             className="ms-auto shrink-0"
             online={row.online}

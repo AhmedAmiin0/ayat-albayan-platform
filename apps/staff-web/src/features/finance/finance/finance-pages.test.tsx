@@ -1,11 +1,12 @@
 import { counted } from '@ab/core';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SUMMARY } from '@/features/reporting/dashboard/dashboard-fixture';
 import { t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import { yearRange } from './api';
 import { FinanceSummaryPage } from './FinanceSummaryPage';
 
@@ -70,14 +71,8 @@ const INVOICES = {
   pageSize: 25,
 };
 
-function show(node: ReactNode) {
-  render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      {node}
-    </QueryClientProvider>,
-  );
+function show(node: ReactNode, client = signedIn('exports.read')) {
+  render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
 }
 
 describe('finance pages', () => {
@@ -100,6 +95,15 @@ describe('finance pages', () => {
     expect(await screen.findByRole('link', { name: 'سهيلة' })).toBeTruthy();
     expect(screen.getByText(new RegExp(counted(t.finance.daysLate, 96)))).toBeTruthy();
     expect(screen.getAllByText(new RegExp(t.finance.aging['90_plus'])).length).toBeGreaterThan(0);
+  });
+
+  it('receivables: the CSV button is there with exports.read, and not without it', async () => {
+    show(<ReceivablesPage />);
+    expect(await screen.findByRole('button', { name: t.payouts.exportCsv })).toBeTruthy();
+    cleanup();
+    show(<ReceivablesPage />, signedIn());
+    expect(await screen.findByRole('link', { name: 'سهيلة' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.payouts.exportCsv })).toBeNull();
   });
 
   it('invoices: «سجّل كدفعة» only for an invoice without a payment; it opens the payment dialog for that student', async () => {

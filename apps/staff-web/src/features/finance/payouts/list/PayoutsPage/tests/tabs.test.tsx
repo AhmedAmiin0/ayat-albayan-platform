@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAYOUT } from '@/features/finance/subscriptions/money-fixture';
 import { t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import { payoutsTabSearch, payoutsTabSearchOf } from '@/features/finance/payouts/list/PayoutsPage';
 import { mockApi, renderPage } from './payouts-page.fixtures';
 
@@ -35,6 +36,14 @@ describe('PayoutsPage tabs: the month statements and the dues to date (docs/66 U
     expect(
       screen.getByRole('tab', { name: t.payouts.tabs.month }).getAttribute('aria-selected'),
     ).toBe('true');
+  });
+
+  it('without exports.read neither CSV is offered; the picker and generate stay', async () => {
+    renderPage([PAYOUT], 'month', signedIn('payouts.write'));
+    expect(await screen.findByRole('button', { name: t.payouts.regenerate })).toBeTruthy();
+    expect(screen.getByLabelText(t.payouts.month)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.payouts.exportCsv })).toBeNull();
+    expect(screen.queryByRole('button', { name: t.finance.ledgerCsv })).toBeNull();
   });
 
   it('the dues tab shows only the dues, with no month controls', async () => {

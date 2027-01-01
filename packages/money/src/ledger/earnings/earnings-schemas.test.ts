@@ -24,6 +24,12 @@ describe('teacherPaymentCreateSchema', () => {
     );
   });
 
+  it('takes the word of a form that is in doubt; an app that does not say it stays as it was', () => {
+    expect(teacherPaymentCreateSchema.parse({ ...base, inDoubt: true }).inDoubt).toBe(true);
+    expect(teacherPaymentCreateSchema.parse(base)).not.toHaveProperty('inDoubt');
+    expect(teacherPaymentCreateSchema.safeParse({ ...base, inDoubt: 'yes' }).success).toBe(false);
+  });
+
   it('refuses zero, negative, three decimals, a future date, an empty selection, a bad method', () => {
     for (const bad of [{ amount: 0 }, { amount: -1 }, { amount: 1.005 }, { paidAt: '2999-01-01T00:00:00Z' }, { earningIds: [] }, { method: 'barter' }, { earningIds: ['x'] }]) {
       expect(teacherPaymentCreateSchema.safeParse({ ...base, ...bad }).success).toBe(false);

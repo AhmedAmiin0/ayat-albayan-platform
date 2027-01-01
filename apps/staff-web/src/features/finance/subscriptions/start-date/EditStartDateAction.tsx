@@ -14,19 +14,24 @@ export interface EditStartDateActionProps {
 /** Only with subscriptions.edit_terms (not set_start_date alone), never on a cancelled package. */
 export function EditStartDateAction({ pkg }: EditStartDateActionProps) {
   const allowed = usePermissions().can('subscriptions.edit_terms');
-  const [open, setOpen] = useState(false);
+  // The package the dialog was opened for: `pkg` may be another one after a new balance read.
+  const [editing, setEditing] = useState<StartDatePackage | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const saved = () => {
-    setOpen(false);
+    setEditing(null);
     setToast(t.salesMoney.startDateEdit.saved);
   };
-  if (!allowed || pkg.status === 'cancelled') return null;
+  const offered = allowed && pkg.status !== 'cancelled';
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
-        {t.salesMoney.startDateEdit.action}
-      </Button>
-      {open && <EditStartDateDialog pkg={pkg} onClose={() => setOpen(false)} onSaved={saved} />}
+      {offered && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(pkg)}>
+          {t.salesMoney.startDateEdit.action}
+        </Button>
+      )}
+      {editing && (
+        <EditStartDateDialog pkg={editing} onClose={() => setEditing(null)} onSaved={saved} />
+      )}
       {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
     </>
   );

@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { currentMonth } from '@/features/finance/payouts/api';
+import { lastMonth } from '@/features/finance/payouts/api';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { STATEMENT } from '@/features/people/assistants/fixtures';
@@ -85,7 +85,7 @@ describe('StatementsPanel actions (R-ASST-03)', () => {
       expect(mockApi.writes()).toContainEqual({
         method: 'POST',
         path: '/assistant-pay/statements',
-        body: { assistantId: 'a2', month: currentMonth() },
+        body: { assistantId: 'a2', month: lastMonth() },
       }),
     );
     expect(mockApi.writes()).not.toContainEqual({

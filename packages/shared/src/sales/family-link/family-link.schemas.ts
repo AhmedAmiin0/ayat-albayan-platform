@@ -11,7 +11,7 @@ export const leadFamilyLinkSchema = z.strictObject({
 export type LeadFamilyLink = z.output<typeof leadFamilyLinkSchema>;
 
 /** true: the number was added now; false: it already was one of that family's numbers. */
-export const leadFamilyLinkedSchema = z.strictObject({ linked: z.boolean() });
+export const leadFamilyLinkedSchema = z.object({ linked: z.boolean() });
 export type LeadFamilyLinked = z.infer<typeof leadFamilyLinkedSchema>;
 
 /**

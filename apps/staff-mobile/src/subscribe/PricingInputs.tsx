@@ -7,7 +7,7 @@ import {
 import type { ReactNode } from 'react';
 import { t, FilterPills, type FilterPill, Section } from '@ab/mobile-kit';
 import { DiscountField } from '@/finance/pricing/DiscountField';
-import { DurationPills, planPatch } from '@/finance';
+import { DurationPills, openPlanPatch } from '@/finance';
 import type { PlanChoice } from '@/finance/pricing/selection';
 import { Stepper } from '@/finance/pricing/Stepper';
 import type { SubscribeForm } from './subscribe-form';
@@ -55,7 +55,7 @@ export function PricingInputs(props: PricingInputsProps) {
         <FilterPills
           items={PLANS}
           value={form.plan}
-          onChange={(plan) => onChange(planPatch(plan, form.duration))}
+          onChange={(plan) => onChange(openPlanPatch(plan, form.duration))}
           accessibilityLabel={s.package}
           role="radiogroup"
         />

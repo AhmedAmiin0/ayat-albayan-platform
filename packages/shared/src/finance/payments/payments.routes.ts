@@ -4,6 +4,7 @@ import {
   PAYMENT_SORT_KEYS,
   paymentAttachmentListSchema,
   paymentCreateSchema,
+  paymentRecordedSchema,
   paymentsPageSchema,
   paymentUpdateSchema,
   paymentViewSchema,
@@ -43,7 +44,7 @@ export const paymentRoutes = {
     method: 'POST',
     path: '/payments',
     body: paymentCreateSchema,
-    response: paymentViewSchema,
+    response: paymentRecordedSchema,
     ...write,
   }),
   receiptUploadUrl: defineRoute({
