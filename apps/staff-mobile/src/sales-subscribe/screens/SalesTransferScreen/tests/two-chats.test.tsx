@@ -13,7 +13,7 @@ import {
   requestIdsOf,
   save,
 } from '@/sales-subscribe/testing/transfer-screen';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // A family has two numbers, each with its own chat, and both chats list the same package.
 const mockApi = mockCall();

@@ -15,7 +15,7 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // The form is opened again and an earlier payment turns up: it never passes for the new entry.
 const mockApi = mockCall();

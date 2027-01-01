@@ -11,7 +11,7 @@ import {
   save,
 } from '@/sales-subscribe/testing/transfer-screen';
 import { onTheWay } from '@/payments/testing/on-the-way';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // The first try got no answer and its screen was closed; the paid sum has moved by the next one.
 const mockApi = mockCall();

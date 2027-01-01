@@ -1,7 +1,6 @@
 import { formInHand } from './form-in-hand';
 import type { FormDriver, FormLine, Step } from './money-runs.types';
-import { moneyServer } from './money-server';
-import type { MoneyServer } from './money-server.types';
+import { type MoneyServer, moneyServer } from './server';
 
 /** More answers than a run can ask for: a form that never stops sending is broken. */
 const LAST_ANSWERS = 30;

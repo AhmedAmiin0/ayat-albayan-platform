@@ -3,7 +3,7 @@ import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { openAndEnter, paymentServer, press, record } from '@/payments/testing/payment-form';
 import { createTestQueryClient } from '@/test/query';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // The first try got no answer and its form was closed; by the next one the paid sum has moved.
 const mockApi = mockCall();

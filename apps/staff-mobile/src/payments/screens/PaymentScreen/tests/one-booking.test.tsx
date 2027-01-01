@@ -14,7 +14,7 @@ import {
   record,
 } from '@/payments/testing/payment-form';
 import { createTestQueryClient } from '@/test/query';
-import { touched } from '@/test/touch-again';
+import { touched } from '@/test/money/touch-again';
 
 // A payment is booked once, whatever happens to its answer or to its screen.
 const mockApi = mockCall();

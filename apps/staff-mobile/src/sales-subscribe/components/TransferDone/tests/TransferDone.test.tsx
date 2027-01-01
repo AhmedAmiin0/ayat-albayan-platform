@@ -4,7 +4,7 @@ import { money, t } from '@ab/mobile-kit';
 import { TreeBaseProvider } from '@/core/nav/tree-base';
 import { KID, salesPayment } from '@/sales-subscribe/testing/fixtures';
 import { TransferDone } from '@/sales-subscribe/components/TransferDone/TransferDone';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 const mockPush = jest.fn();
 const mockDismissTo = jest.fn();

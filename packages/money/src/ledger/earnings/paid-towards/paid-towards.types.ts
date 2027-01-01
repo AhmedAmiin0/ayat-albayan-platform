@@ -1,4 +1,4 @@
-import type { TeacherPaymentView } from './earnings-view-schemas';
+import type { TeacherPaymentView } from '../earnings-view-schemas';
 
 export interface PaidTowards {
   payment: Pick<TeacherPaymentView, 'amount' | 'voided_at'>;

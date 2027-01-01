@@ -8,7 +8,7 @@ import { PaymentScreen } from '@/payments/screens/PaymentScreen/PaymentScreen';
 import { losingFirstAnswer } from '@/payments/testing/losing-first-answer';
 import { onTheWay } from '@/payments/testing/on-the-way';
 import { renderWithQuery } from '@/test/query';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

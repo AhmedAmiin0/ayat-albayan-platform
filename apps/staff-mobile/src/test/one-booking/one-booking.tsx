@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { touched } from '@/test/touch-again';
+import { touched } from '@/test/money/touch-again';
 import { bookedOnce } from './booked-once';
 import { openFilled } from './open-form';
 import type { MoneyForm } from './one-booking.types';

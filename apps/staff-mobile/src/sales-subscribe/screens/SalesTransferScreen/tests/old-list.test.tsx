@@ -11,7 +11,7 @@ import {
   openTransfer,
   save,
 } from '@/sales-subscribe/testing/transfer-screen';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // The mother's chat keeps the list that it read before the father's chat sent a transfer.
 const mockApi = mockCall();

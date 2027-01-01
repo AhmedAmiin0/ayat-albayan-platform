@@ -11,7 +11,7 @@ import {
   openForLesson,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // What the form offers once an earlier try turns out to have booked something else.
 const mockApi = mockCall();

@@ -1,6 +1,6 @@
 import { type Aim, aimedAt } from './aim';
 import type { FormDriver, FormLine } from './money-runs.types';
-import type { MoneyServer } from './money-server.types';
+import type { MoneyServer } from './server';
 import { type Rules, rulesOf } from './rules';
 
 interface FormInHand {

@@ -1,4 +1,4 @@
-import type { Answer, Sent } from './money-runs.types';
+import type { Answer, Sent } from '../money-runs.types';
 import type { MoneyServer } from './money-server.types';
 import { paidSums } from './sums';
 import { requestWires } from './wires';

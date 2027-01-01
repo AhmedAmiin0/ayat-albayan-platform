@@ -18,7 +18,7 @@ import {
   save,
   transfersOf,
 } from '@/sales-subscribe/testing/transfer-screen';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // A transfer whose answer was lost may be booked. The family's paid sum tells, once it is read
 // after the save: a sum that moved before that says nothing of it.

@@ -11,8 +11,8 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
-import { touched } from '@/test/touch-again';
-import { earlierLine } from '@/test/earlier-line';
+import { touched } from '@/test/money/touch-again';
+import { earlierLine } from '@/test/money/earlier-line';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

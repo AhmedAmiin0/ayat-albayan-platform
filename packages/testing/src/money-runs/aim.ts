@@ -1,4 +1,4 @@
-import type { MoneyServer } from './money-server.types';
+import type { MoneyServer } from './server';
 
 const FIRST_AMOUNT = 40;
 

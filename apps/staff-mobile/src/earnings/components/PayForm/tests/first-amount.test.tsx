@@ -12,7 +12,7 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // The teacher is owed 110, and the form offers that. 40 is sent, and another amount is typed before
 // the answer comes: the form names the 40, also when the new amount is the one it began with.

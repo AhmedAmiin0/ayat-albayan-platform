@@ -19,7 +19,7 @@ import {
   saveThenLookAway,
   transfersOf,
 } from '@/sales-subscribe/testing/transfer-screen';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // A booking belongs to its package. Until the family is read again its old rest is still listed,
 // and a form for it would book the same transfer twice.

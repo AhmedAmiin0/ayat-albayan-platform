@@ -1,12 +1,8 @@
-import type { PropsWithChildren } from 'react';
 import { View } from 'react-native';
-
-interface LockedFieldsProps {
-  locked: boolean;
-}
+import type { LockedFieldsProps } from './LockedFields.types';
 
 /** The fields of a form: what is touched while they are saved would be lost with the form. */
-export function LockedFields({ locked, children }: PropsWithChildren<LockedFieldsProps>) {
+export function LockedFields({ locked, children }: LockedFieldsProps) {
   return (
     <View
       pointerEvents={locked ? 'none' : 'auto'}

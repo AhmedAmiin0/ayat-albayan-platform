@@ -1,4 +1,4 @@
-import type { Answer, FormLine, Sent } from './money-runs.types';
+import type { Answer, FormLine, Sent } from '../money-runs.types';
 
 /** Who presses now: what they want, and the open form. */
 export type Presser = Pick<Sent, 'wish' | 'form'>;

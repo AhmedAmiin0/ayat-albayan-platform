@@ -11,7 +11,7 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine } from '@/test/money/earlier-line';
 
 // An earlier payment for one lesson turns up in the form of another one: it owes as much as before.
 const mockApi = mockCall();

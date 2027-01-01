@@ -1,5 +1,5 @@
 import type { Told } from './money-runs.types';
-import type { MoneyServer } from './money-server.types';
+import type { MoneyServer } from './server';
 
 const broken = (rule: string): never => {
   throw new Error(rule);
