@@ -45,6 +45,7 @@ export function PaymentForm(props: PaymentFormProps) {
   const { sub, packages, onHold, onRetry } = props;
   const v = usePaymentForm(props);
   const { draft, errors, set } = v;
+  const setDay = (daysAgo: number) => set({ daysAgo });
 
   return (
     <View style={{ gap: 20 }}>
@@ -67,11 +68,7 @@ export function PaymentForm(props: PaymentFormProps) {
           onChange={(method) => v.edit((d) => withMethod(d, method))}
           error={errors.method}
         />
-        <PaidDayPicker
-          daysAgo={draft.daysAgo}
-          onChange={(daysAgo) => set({ daysAgo })}
-          now={v.now}
-        />
+        <PaidDayPicker daysAgo={draft.daysAgo} onChange={setDay} now={v.now} />
         {draft.method === 'bank' ? (
           <AttachmentsField
             value={draft.attachments}
