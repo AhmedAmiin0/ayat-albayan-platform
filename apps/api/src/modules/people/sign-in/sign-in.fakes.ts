@@ -2,7 +2,6 @@ import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
 import type { AuditEntry, AuditService } from '@/common/audit/audit.service';
 import type { SettingsService } from '@/common/settings/settings.service';
 import type { CodeSend } from '@/modules/messaging/whatsapp';
-import type { StaffLoginRule } from '@/modules/people/staff';
 import type { CodePurpose, CodeStore, LiveCode, NewCode, PhoneStats, Subject } from './sign-in.ports';
 import { SignInSettings } from './sign-in.settings';
 
@@ -127,12 +126,6 @@ export class FakeAudit {
     return this as unknown as AuditService;
   }
 }
-
-/** The staff file's rule over the logins that are on file (none unless a test names them). */
-export const fakeStaffFiles = (onFile: readonly string[] = []): StaffLoginRule =>
-  ({
-    keepsFromFamily: async ({ id }: { id: string }) => onFile.includes(id),
-  }) as unknown as StaffLoginRule;
 
 export const PEPPER = 'test-pepper-0123456789-0123456789-abcdef';
 

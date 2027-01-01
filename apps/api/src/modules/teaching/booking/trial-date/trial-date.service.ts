@@ -9,7 +9,7 @@ import type { BookingResult, Conflict } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { asResponse } from '@/common/http/returns';
-import { LessonEvents, type ScheduleChange } from '@/common/infra/events/lesson-events';
+import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { gateConfirmations } from '@/common/rules/confirmations';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
 import { BookingFollowUps } from '@/modules/teaching/booking/core/booking.follow-ups';
@@ -17,6 +17,9 @@ import { BookingPlanner } from '@/modules/teaching/booking/plan/booking.planner'
 import type { BookingPayload } from '@/modules/teaching/booking/core/booking.mapper';
 import type { MessageDraft } from '@/modules/teaching/booking/core/booking.messages';
 import { FamilyMoveNotice, familyMove, type FamilyMove } from '@/modules/teaching/schedule-notices';
+import { SameHourLesson } from '@/modules/teaching/lesson-links';
+import { movedTrial } from './trial-date.follow-up';
+import type { FollowUp } from './trial-date.follow-up.types';
 import { trialHistory, trialLessonsOf } from './trial-date.history';
 import { bookPick, movePick, type MovedTrial } from './trial-date.plan';
 import { TrialDateRepo } from './trial-date.repo';
@@ -41,6 +44,7 @@ export class TrialDates {
     private readonly queries: TrialDateRepo,
     private readonly planner: BookingPlanner,
     private readonly deps: TrialDateDeps,
+    private readonly sameHour: SameHourLesson,
   ) {}
 
   async history(studentId: string): Promise<TrialHistory> {
@@ -88,7 +92,8 @@ export class TrialDates {
     const family = await this.family(gated, old);
     const payload = { ...gated, messages: family.messages };
     const lessonId = req.clientRequestId;
-    const pick = old ? movePick({ payload, actorId, old, lessonId }) : bookPick({ payload, actorId });
+    const keepsYes = await this.sameHour.follows();
+    const pick = old ? movePick({ payload, actorId, old, lessonId, keepsYes }) : bookPick({ payload, actorId });
     if (!pick) throw new Error('trial date planned no lesson');
     let result: TrialDateResult;
     try {
@@ -121,24 +126,6 @@ export class TrialDates {
     // time.
     await this.deps.after.afterBooking({ req, result: asBooking(result, { req, alerted: [result] }), actorId });
   }
-}
-
-interface Moved {
-  old: MovedTrial;
-  result: TrialDateResult;
-  actorId: string;
-  /** FamilyMoveNotice's choice: the family hears the move by lesson_rescheduled. */
-  familyNotice: boolean;
-}
-interface FollowUp extends Omit<Moved, 'old'> {
-  req: BookingRequest;
-  old: MovedTrial | null;
-}
-
-/** A trial moved to its new date: lesson_rescheduled from the old trial's start. */
-function movedTrial({ old, result, actorId, familyNotice }: Moved): ScheduleChange {
-  const fromStartsAt = old.starts_at;
-  return { kind: 'lesson_rescheduled', lessonId: result.lesson_id, fromStartsAt, actorId, familyNotice };
 }
 
 /** The picked lesson as the BookingResult the booking follow-ups read (lessons: who is alerted). */

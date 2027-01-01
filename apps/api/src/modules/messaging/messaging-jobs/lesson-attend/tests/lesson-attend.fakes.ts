@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import type { PushService, PushTarget } from '@/common/push/push.service';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { NotificationPolicy, RulesSnapshot } from '@/modules/messaging/notification-rules';
-import type { SameHourLesson } from '@/modules/teaching/lesson-links';
+import { fakePushedBefore } from '@/modules/messaging/messaging-jobs/pushed-before/tests/pushed-before.fakes';
 import { LessonAttendDue } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.due';
 import { LessonAttendSettings } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.settings';
 import { LessonAttendService } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.service';
@@ -42,11 +42,9 @@ export function fakeAttend(o: FakeOptions = {}) {
   });
   const snapshot = vi.fn(async () => (o.snapshot === undefined ? snapshotOf() : o.snapshot));
   const notifyProfiles = vi.fn(async (_target: PushTarget) => undefined);
-  const told = vi.fn(async (_keys: readonly string[]) => new Set(o.told ?? []));
-  const repo = { upcoming, told };
-  const sameHour = { before: vi.fn(async (_ids: readonly string[]) => new Map(o.before ?? [])) };
+  const { pushed, told, sameHour } = fakePushedBefore(o);
   const service = new LessonAttendService(
-    new LessonAttendDue(repo as unknown as LessonAttendRepo, sameHour as unknown as SameHourLesson),
+    new LessonAttendDue({ upcoming } as unknown as LessonAttendRepo, pushed),
     readerOf(LessonAttendSettings, { lesson_attend_ring_enabled: true, ...o.settings }),
     { snapshot } as unknown as NotificationPolicy,
     { notifyProfiles } as unknown as PushService,

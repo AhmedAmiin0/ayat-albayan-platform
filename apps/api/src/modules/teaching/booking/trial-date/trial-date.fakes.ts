@@ -11,6 +11,7 @@ import type { TrialLessonRead } from './trial-date.history';
 import type { TrialPick } from './trial-date.plan';
 import type { TrialDateRepo } from './trial-date.repo';
 import { TrialDateDeps, TrialDates } from './trial-date.service';
+import type { SameHourLesson } from '@/modules/teaching/lesson-links';
 import { fakeFamilyMove } from '@/modules/teaching/schedule-notices/schedule-notices.fakes';
 
 export const ACTOR = 'a0000000-0000-4000-8000-000000000001';
@@ -55,6 +56,8 @@ type TrialSetup = {
   rows?: TrialLessonRead[];
   lessonStudents?: string[];
   fit?: TeacherFit;
+  /** The leave lessons part is on. */
+  leaveLessons?: boolean;
 };
 
 export function fakeTrialDates(o: TrialSetup = {}) {
@@ -81,6 +84,7 @@ export function fakeTrialDates(o: TrialSetup = {}) {
     queries as unknown as TrialDateRepo,
     deps.planner,
     new TrialDateDeps(policy, alert.after, events as unknown as LessonEvents, family.move),
+    { follows: async () => o.leaveLessons ?? false } as unknown as SameHourLesson,
   );
   return { ...deps, trialQueries: queries, alert, events, service, family: family.gate };
 }

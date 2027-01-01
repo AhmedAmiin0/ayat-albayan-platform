@@ -4,6 +4,7 @@ import { AuditService } from '@/common/audit/audit.service';
 import { SameHourLesson } from '@/modules/teaching/lesson-links';
 import { LessonStatusService } from '@/modules/teaching/lessons/status/lesson-status.service';
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
+import { typedYesLesson } from './typed-yes';
 import { payloadLesson } from './webhook.inbound';
 import { WebhookRepo, type Contact } from '@/modules/messaging/webhook/shared/webhook.repo';
 import type { GuardianAsk } from '@/modules/messaging/webhook/shared/guardian-lesson.types';
@@ -24,17 +25,17 @@ export class QuickReplies {
   private readonly log = new Logger(QuickReplies.name);
 
   constructor(
-    private readonly queries: WebhookRepo,
+    readonly queries: WebhookRepo,
     private readonly lessons: LessonStatusService,
     private readonly audit: AuditService,
-    private readonly sameHour: SameHourLesson,
+    readonly sameHour: SameHourLesson,
   ) {}
 
   /**
    * The lesson a guardian's reply is about (docs/12 §3.5): our button payload (only if that lesson
    * is theirs), else the lesson of the outbound message it answers (Meta's context.id, same phone),
    * else the latest lesson-linked message we sent them within settings.quick_reply_window_hours whose lesson is still open.
-   * The first two follow a lesson that a stand-in took at the same hour (docs/83 §5.7).
+   * All three follow a lesson that a stand-in took at the same hour (docs/83 §5.7).
    * Anyone else, or nothing found → null: the message is only stored and the admin reads it.
    * A rating tap (lesson_rating, migration 195) takes only the first two: its payload, or the
    * lesson_rating message it answers.
@@ -57,7 +58,7 @@ export class QuickReplies {
     const windowMs = await this.queries.replyWindowMs();
     const since = new Date(m.at.getTime() - windowMs);
     const until = new Date(Math.floor(m.at.getTime() / 1000) * 1000 + 999);
-    return this.queries.recentLessonOutbound({ phone, since, until });
+    return typedYesLesson(this, { phone, since, until, guardianId });
   }
 
   /** The guardian's own lesson, or the one that took its place at the same hour if also theirs. */

@@ -60,6 +60,11 @@ describe('SameHourLesson: the lesson a link sent before a stand-in opens (docs/8
     expect(f.calls[0]?.args).toEqual([{ p_lessons: ['l3', 'l4'] }]);
   });
 
+  it('says whether an answer follows a lesson at all', async () => {
+    await expect(rig(true).sameHour.follows()).resolves.toBe(true);
+    await expect(rig(false).sameHour.follows()).resolves.toBe(false);
+  });
+
   it('a failed read is an error', async () => {
     const { sameHour } = rig(true, { error: { message: 'down' } });
     await expect(sameHour.after(MOVED)).rejects.toThrow();

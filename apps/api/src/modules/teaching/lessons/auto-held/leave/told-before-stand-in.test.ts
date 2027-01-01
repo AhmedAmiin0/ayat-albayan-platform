@@ -15,8 +15,20 @@ const message = (lesson_id: string, template_key = 'lesson_reminder') => ({
   ...{ lesson_id, template_key, created_at: AT, sent_at: AT, delivered_at: AT, lessons },
 });
 
-function reminded(input: { own?: object[]; earlier: object[]; came?: string[]; took?: string[] }) {
-  const f = fakeDb({ messages: [{ data: input.own ?? [] }, { data: input.earlier }] });
+interface Told {
+  own?: object[];
+  earlier: object[];
+  came?: string[];
+  took?: string[];
+  /** The earlier lessons whose hour was edited, and when. */
+  edited?: { id: string; time_edited_at: string }[];
+}
+
+function reminded(input: Told) {
+  const f = fakeDb({
+    messages: [{ data: input.own ?? [] }, { data: input.earlier }],
+    lessons: [{ data: input.edited ?? [] }],
+  });
   const gate = new HrPartGate(readerOf(HrSettings, { hr_leave_lessons_enabled: true }));
   const before = vi.fn(async () => new Map([['new', input.took ?? ['first', 'second']]]));
   const repo = new LeaveAutoHeldRepo(f.db, gate, { before } as unknown as SameHourLesson);
@@ -43,4 +55,15 @@ it('an earlier link proves nothing once somebody came into the new room', async 
 it('it took the place of none, or nobody was told: not reminded', async () => {
   expect(await reminded({ earlier: [], took: [] })).toEqual(new Map());
   expect(await reminded({ earlier: [] })).toEqual(new Map());
+});
+
+it('a reminder made before the earlier lesson got another hour named the old one', async () => {
+  const edited = [{ id: 'first', time_edited_at: '2026-11-04T09:30:00Z' }];
+  expect((await reminded({ earlier: [message('first')], edited })).has('new')).toBe(false);
+  const again = { ...message('first'), created_at: '2026-11-04T10:00:00Z' };
+  expect((await reminded({ earlier: [again], edited })).get('new')).toBe(
+    Date.parse(again.created_at),
+  );
+  const both = [message('first'), message('second')];
+  expect((await reminded({ earlier: both, edited })).get('new')).toBe(Date.parse(AT));
 });

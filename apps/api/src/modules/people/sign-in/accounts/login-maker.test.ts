@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FakeAudit, fakeStaffFiles } from '@/modules/people/sign-in/sign-in.fakes';
+import { fakeStaffFiles } from '@/modules/people/sign-in/accounts/staff-files.fakes';
+import { FakeAudit } from '@/modules/people/sign-in/sign-in.fakes';
 import { FakeAuth, FakeSubjects } from '@/modules/people/sign-in/sign-in.fakes.accounts';
 import { familyEmail, Provisioner } from './provision';
 

@@ -45,6 +45,12 @@ export function reportSentPushes(report: SentReport): PushTarget[] {
   return familyTargets(event, { at: report.starts_at, students: [report.student] });
 }
 
+/** The target with only these logins; none left: nothing to say. */
+export function keepLogins(t: PushTarget, isKept: (id: string) => boolean): PushTarget[] {
+  const profileIds = t.profileIds.filter(isKept);
+  return profileIds.length === 0 ? [] : [{ ...t, profileIds }];
+}
+
 /**
  * The targets with only the logins that have no row yet: the sweep re-reads the last
  * REPORT_LOOKBACK_MIN each minute, and a login already told needs none of PushService's reads.
@@ -54,8 +60,5 @@ export function unnotified(
   targets: readonly PushTarget[],
   told: ReadonlySet<string>,
 ): PushTarget[] {
-  return targets.flatMap((t) => {
-    const profileIds = t.profileIds.filter((id) => !told.has(pushDedupKey(t, id)));
-    return profileIds.length === 0 ? [] : [{ ...t, profileIds }];
-  });
+  return targets.flatMap((t) => keepLogins(t, (id) => !told.has(pushDedupKey(t, id))));
 }

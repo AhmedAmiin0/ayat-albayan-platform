@@ -37,10 +37,14 @@ export class PasswordTargets {
     if (!student) return null;
     if (student.profileId) {
       const login = await this.subjects.profileById(student.profileId);
-      if (!login || login.disabled || (await this.staffFiles.keepsFromFamily(login))) return null;
+      if (!login || (await this.isShut(login))) return null;
     }
     const purpose = student.profileId ? 'reset_password' : 'set_password';
     return { kind: 'student', student, code: { purpose, subject: { kind: 'student', id: student.id }, phone: student.guardianPhone } };
+  }
+
+  private async isShut(login: ProfileRec): Promise<boolean> {
+    return login.disabled || this.staffFiles.keepsFromFamily(login);
   }
 
   private async staff(id: { kind: 'email' | 'phone' | 'username'; value: string }): Promise<ProfileRec | null> {

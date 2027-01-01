@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { SameHourModule } from '@/modules/teaching/lesson-links';
+import { PushedBeforeModule } from '@/modules/messaging/messaging-jobs/pushed-before';
 import { LessonAttendDue } from './lesson-attend.due';
 import { LessonAttendJob } from './lesson-attend.job';
 import { LessonAttendRepo } from './lesson-attend.repo';
@@ -11,7 +11,7 @@ import { LessonAttendSettings } from './lesson-attend.settings';
  * NotificationPolicy and SettingsService come from global modules.
  */
 @Module({
-  imports: [SameHourModule],
+  imports: [PushedBeforeModule],
   providers: [
     LessonAttendSettings,
     LessonAttendRepo,

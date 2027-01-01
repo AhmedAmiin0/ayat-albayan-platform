@@ -48,15 +48,32 @@ export class LeaveAutoHeldRepo extends AutoHeldRepo {
     );
     if (pairs.length === 0) return own;
     const cameLater = pairs.filter(({ id }) => visited.has(id)).map(({ before }) => before);
-    const earlier = await super.reminded(
-      pairs.map(({ before }) => before),
-      new Set(cameLater),
-    );
+    const earlierIds = [...new Set(pairs.map(({ before }) => before))];
+    const [earlier, edited] = await Promise.all([
+      super.reminded(earlierIds, new Set(cameLater)),
+      this.editedAt(earlierIds),
+    ]);
+    const toldOf = (id: string): number => {
+      const at = earlier.get(id) ?? 0;
+      return at > (edited.get(id) ?? 0) ? at : 0;
+    };
     for (const { id, before } of pairs) {
-      const at = Math.max(own.get(id) ?? 0, earlier.get(before) ?? 0);
+      const at = Math.max(own.get(id) ?? 0, toldOf(before));
       if (at > 0) own.set(id, at);
     }
     return own;
+  }
+
+  /** When the hour of each was last edited: a message made before that named another hour. */
+  private async editedAt(lessonIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    const edited = await readChunked(lessonIds, (chunk) =>
+      this.leaves
+        .from('lessons')
+        .select('id, time_edited_at')
+        .in('id', chunk)
+        .not('time_edited_at', 'is', null),
+    );
+    return new Map(edited.map((row) => [row.id, Date.parse(row.time_edited_at ?? '')]));
   }
 
   /** Never one that ended before the job's own start (outcomesSince), as in its usual window. */

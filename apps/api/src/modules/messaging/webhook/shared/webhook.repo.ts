@@ -5,9 +5,9 @@ import { DB, type Db } from '@/common/db/db.module';
 import { familyOfPhone } from '@/common/db/family-of-phone';
 import { guardianOwnerIds } from '@/modules/sales/sales/sales-ownership';
 import { refillUnsupported } from '@/modules/messaging/webhook/inbound/inbound-refill';
-import { recentAskedLesson } from './recent-asked-lesson.repo';
+import { recentAskedLesson, recentLessons, tookAPlace } from './recent-asked-lesson.repo';
 import { WebhookSettings } from './webhook.settings';
-import type { GuardianAsk, GuardianLesson } from './guardian-lesson.types';
+import type { AskedLesson, FamilySince, GuardianAsk, GuardianLesson } from './guardian-lesson.types';
 import type { Contact, OutboundRow, ReplyWindow, StatusMove } from './webhook.types';
 import { pgError } from '@/common/db/errors';
 
@@ -124,6 +124,14 @@ export class WebhookRepo {
   /** The lesson of the latest message that still asks them to confirm one; else null. */
   recentLessonOutbound(input: ReplyWindow): Promise<string | null> {
     return recentAskedLesson(this.db, input);
+  }
+
+  recentLessons(input: ReplyWindow): Promise<AskedLesson[]> {
+    return recentLessons(this.db, input);
+  }
+
+  tookAPlace(input: FamilySince): Promise<string[]> {
+    return tookAPlace(this.db, input);
   }
 
   async updateLead(id: string, patch: TablesUpdate<'leads'>): Promise<void> {

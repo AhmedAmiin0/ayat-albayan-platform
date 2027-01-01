@@ -1,8 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PushService, type PushTarget } from '@/common/push/push.service';
+import { PushedBefore, type DuePush } from '@/modules/messaging/messaging-jobs/pushed-before';
 import { REPORT_LOOKBACK_MIN, FamilyPushRepo } from './family-push.repo';
 import {
+  keepLogins,
   lessonStartingPushes,
+  type FamilyLesson,
   reportSentPushes,
   unnotified,
   windowJustOpened,
@@ -31,6 +34,7 @@ export class FamilyPushService {
   constructor(
     @Inject(FamilyPushRepo) private readonly repo: FamilyPushRepo,
     @Inject(PushService) private readonly push: PushService,
+    @Inject(PushedBefore) private readonly before: PushedBefore,
   ) {}
 
   async runOnce(now: Date): Promise<FamilyPushSummary> {
@@ -40,12 +44,21 @@ export class FamilyPushService {
     const since = new Date(now.getTime() - REPORT_LOOKBACK_MIN * MIN_MS);
     const reports = await this.repo.reportsSentSince(since);
     const planned: PushTarget[] = [
-      ...opened.flatMap(lessonStartingPushes),
+      ...(await this.starting(opened)),
       ...reports.flatMap(reportSentPushes),
     ];
     const targets = unnotified(planned, await this.told(planned, since));
     for (const target of targets) await this.push.notifyProfiles(target);
     return { lessons: opened.length, reports: reports.length, targets: targets.length };
+  }
+
+  /** Without who heard it for the lesson a stand-in's took the place of (docs/83-hr.md §5.7). */
+  private async starting(opened: readonly FamilyLesson[]): Promise<PushTarget[]> {
+    const due: DuePush[] = opened.flatMap((lesson) =>
+      lessonStartingPushes(lesson).map((target) => ({ lessonId: lesson.id, target })),
+    );
+    const heard = await this.before.heard(due).catch(() => () => false);
+    return due.flatMap((one) => keepLogins(one.target, (id) => !heard(one, id)));
   }
 
   /** A failed read skips nothing: PushService's dedup key still stops a second push. */

@@ -10,7 +10,8 @@ import { SignInAccounts } from './flows/sign-in.accounts';
 import { SignInKit } from './flows/sign-in.kit';
 import { PasswordTargets } from './flows/targets';
 import { TeacherCodeService } from './flows/teacher-code.service';
-import { FakeAudit, FakeCodes, FakeCodeSend, fakeSettings, fakeStaffFiles } from './sign-in.fakes';
+import { fakeStaffFiles } from './accounts/staff-files.fakes';
+import { FakeAudit, FakeCodes, FakeCodeSend, fakeSettings } from './sign-in.fakes';
 import { FakeAuth, FakeSubjects } from './sign-in.fakes.accounts';
 
 /** The sign-in services wired on the in-memory fakes, as SignInModule wires them on Supabase. */

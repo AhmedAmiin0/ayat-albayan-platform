@@ -26,6 +26,11 @@ export class SameHourLesson {
     return this.lessons.next(lesson.id);
   }
 
+  /** Whether an answer follows a lesson that moved; no while the part is off. */
+  follows(): Promise<boolean> {
+    return this.gate.on('leave_lessons');
+  }
+
   /** The other way round: what each of these lessons took the place of; empty while it is off. */
   async before(lessonIds: readonly string[]): Promise<ReadonlyMap<string, readonly string[]>> {
     if (lessonIds.length === 0 || !(await this.gate.on('leave_lessons'))) return new Map();
