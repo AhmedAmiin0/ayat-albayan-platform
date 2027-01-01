@@ -14,10 +14,13 @@ describe('ConflictContext: the rule projection only past the generation horizon'
   beforeEach(() => vi.useFakeTimers({ now: NOW, toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 
-  it('a window inside the horizon (less two days of job slack) reads no projection', async () => {
+  it('inside the horizon (less two days of job slack) only a group course may still be unwritten', async () => {
     const inside = load(new Date(NOW.getTime() + 33 * DAY).toISOString());
-    expect((await inside.run()).teacherLessons).toEqual([]);
-    expect(inside.deps.projection.busy).not.toHaveBeenCalled();
+    const hour = { id: 'g1', starts_at: new Date('2026-10-20T14:00:00Z'), ends_at: NOW };
+    inside.deps.projection.busy.mockResolvedValue({ teacher: [hour], students: [] });
+    expect((await inside.run()).teacherLessons).toEqual([hour]);
+    const asked = inside.deps.projection.busy.mock.calls.map(([q]) => q);
+    expect(asked).toEqual([expect.objectContaining({ seatsOnly: true, teacherId: IDS.teacher })]);
   });
 
   it('a window ending past it reads the occurrences its rules will still generate', async () => {
@@ -25,6 +28,7 @@ describe('ConflictContext: the rule projection only past the generation horizon'
     const lesson = { id: 'p1', starts_at: new Date('2026-11-20T14:00:00Z'), ends_at: NOW };
     later.deps.projection.busy.mockResolvedValue({ teacher: [lesson], students: [] });
     expect((await later.run()).teacherLessons).toEqual([lesson]);
-    expect(later.deps.projection.busy).toHaveBeenCalledTimes(1);
+    const asked = later.deps.projection.busy.mock.calls.map(([q]) => q);
+    expect(asked).toEqual([expect.objectContaining({ seatsOnly: false })]);
   });
 });

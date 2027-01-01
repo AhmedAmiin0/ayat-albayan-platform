@@ -1,6 +1,6 @@
 import {
   toolsForBook,
-  typedToolOf,
+  typedToolShown,
   typedToolsForBook,
   type BookStatus,
   type BookTool,
@@ -17,8 +17,7 @@ const KIND = {
   },
   typed: {
     tools: typedToolsForBook,
-    // A tool left from a PDF page shows, and taps, as a mistake (typedToolOf).
-    shown: typedToolOf,
+    shown: typedToolShown,
     hint: t.bookRoom.typed.hint,
     studentHint: t.bookRoom.typed.studentHint,
   },
@@ -30,5 +29,6 @@ export function toolKindOf(status: BookStatus) {
   const kind = KIND[typed ? 'typed' : 'pdf'];
   const tools = kind.tools(status);
   const hint = status.leads ? kind.hint : kind.studentHint;
-  return { tools, hint, shown: kind.shown, letters: typed && tools.length > 0 };
+  const shown = (tool: BookTool) => kind.shown(tool, status.leads);
+  return { tools, hint, shown, letters: typed && tools.length > 0 };
 }

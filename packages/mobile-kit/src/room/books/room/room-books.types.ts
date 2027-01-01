@@ -7,8 +7,10 @@ import type { RoomSnapshot } from '../../model/room-types';
 
 /** What the app that opened the room says about the lesson's books (docs/74 PR B). */
 export interface BookRoomOptions {
-  /** settings.classroom_books_enabled: off hides the books button. */
+  /** settings.classroom_books_enabled: off hides the books button and closes a shared book. */
   enabled: boolean;
+  /** `enabled` is the server's recent answer, not a default or an old saved one. Absent: known. */
+  known?: boolean | undefined;
   /** The save to the report; absent: no save button (the family app, an admin's visit). */
   onSaveMarks?: SaveBookMarks | undefined;
   /** The lesson's students: a group lesson asks which one's report gets the marks. */

@@ -29,6 +29,24 @@ describe('GET /lessons: «الباقة غير مدفوعة» on upcoming lessons
     ]);
   });
 
+  it('marks a flagged child on the private lesson, not on the one of a group (R-GRP-03)', async () => {
+    const starts_at = '2099-01-02T14:00:00Z';
+    const of = (id: string, counted_on: string) =>
+      lessonRow({ id, starts_at, rule: { byday: [5], counted_on } });
+    const [own, group] = [
+      '00000000-0000-4000-8000-000000000e11',
+      '00000000-0000-4000-8000-000000000e13',
+    ];
+    h.lessons.window.mockResolvedValue([of(own, 'package'), of(group, 'seat')]);
+    h.unpaid.studentIds.mockResolvedValue(new Set([STUDENT_ID]));
+    const res = await h.call({ method: 'GET', url: `/lessons?${WEEK}` });
+    const body: Body = res.json();
+    expect(body.map((l) => [l.id, l.students[0]?.unpaid])).toEqual([
+      [own, true],
+      [group, undefined],
+    ]);
+  });
+
   it('a failed flag lookup still returns the lessons, unflagged', async () => {
     h.lessons.window.mockResolvedValue([lessonRow({ id: '00000000-0000-4000-8000-000000000e11', starts_at: '2099-01-02T14:00:00Z' })]);
     h.unpaid.studentIds.mockRejectedValue(new Error('db down'));

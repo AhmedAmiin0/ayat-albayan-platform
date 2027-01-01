@@ -124,7 +124,7 @@ describe('DashboardService.queue', () => {
     expect(q.unpaid).toEqual({ total: 0, items: [] });
   });
 
-  it("«يحتاج تأكيد» counts the window's scheduled lessons, the set the schedule link opens", async () => {
+  it("«يحتاج تأكيد» counts the window's scheduled lessons, never a group's", async () => {
     const { svc, counts } = service();
     const of = (id: string, status: string) => ({ id, status, teacher_id: 't1' });
     counts.lessons.mockResolvedValue([
@@ -132,9 +132,10 @@ describe('DashboardService.queue', () => {
       of('b', 'scheduled'),
       of('c', 'confirmed'),
       of('d', 'rescheduled'),
+      { ...of('group', 'scheduled'), rule: { counted_on: 'seat' } },
     ]);
     const s = await svc.summary({ from: '2026-10-03', to: '2026-10-09' }, NOW);
-    expect([s.needs_confirmation, s.lessons_by_status.scheduled]).toEqual([2, 2]);
+    expect([s.needs_confirmation, s.lessons_by_status.scheduled]).toEqual([2, 3]);
   });
 
   it('«يحتاج تأكيد» is 0 while no confirmation is required', async () => {

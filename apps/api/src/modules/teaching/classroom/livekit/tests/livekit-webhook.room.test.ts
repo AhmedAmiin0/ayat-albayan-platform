@@ -6,13 +6,15 @@ describe("participantEventOf: presence in LiveKit's order", () => {
     const joined = {
       event: 'participant_joined',
       room: { name: 'r' },
-      participant: { identity: 'g' },
+      participant: { identity: 'g', sid: 'PA_1', joinedAt: '1795341540' },
       createdAt: '1795341600',
     };
     expect(participantEventOf(joined)).toEqual({
       kind: 'joined',
       room: 'r',
       identity: 'g',
+      sid: 'PA_1',
+      joinedAt: '2026-11-22T09:59:00.000Z',
       at: '2026-11-22T10:00:00.000Z',
     });
     expect(participantEventOf({ ...joined, createdAt: 1795341600 })?.at).toBe(
@@ -25,6 +27,8 @@ describe("participantEventOf: presence in LiveKit's order", () => {
       kind: 'finished',
       room: 'r',
       identity: '',
+      sid: '',
+      joinedAt: null,
       at: null,
     });
   });
@@ -33,6 +37,13 @@ describe("participantEventOf: presence in LiveKit's order", () => {
     expect(
       participantEventOf({ event: 'participant_left', room: { name: 'r' }, createdAt: 'soon' }),
     ).toBeNull();
+  });
+
+  it('a malformed connection id or start is left out: who came in is still told', () => {
+    const joined = { event: 'participant_joined', room: { name: 'r' } };
+    const participant = { identity: 'g', sid: 7, joinedAt: -1 };
+    const told = { kind: 'joined', identity: 'g', sid: '', joinedAt: null };
+    expect(participantEventOf({ ...joined, participant })).toMatchObject(told);
   });
 });
 

@@ -2093,6 +2093,8 @@
       "WA_CHAT_APP_SECRET",
       "LIVEKIT_API_KEY",
       "LIVEKIT_API_SECRET",
+      "LIVEKIT_CLOUD_API_KEY",
+      "LIVEKIT_CLOUD_API_SECRET",
       "EXPO_ACCESS_TOKEN",
       "WEB_PUSH_VAPID_PRIVATE_KEY",
       "KAPSO_API_KEY",
@@ -2142,6 +2144,7 @@
        "CALLS_STUN_URLS",
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
+       "LIVEKIT_CLOUD_URL",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -2164,6 +2167,8 @@
        "WA_CHAT_APP_SECRET",
        "LIVEKIT_API_KEY",
        "LIVEKIT_API_SECRET",
+       "LIVEKIT_CLOUD_API_KEY",
+       "LIVEKIT_CLOUD_API_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -2190,6 +2195,7 @@
        "wa_safety",
        "calls",
        "livekit",
+       "livekit_cloud",
        "expo",
        "web_push",
        "fx",
@@ -39055,6 +39061,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -39362,6 +39381,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -39455,6 +39476,7 @@
        "CALLS_STUN_URLS",
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
+       "LIVEKIT_CLOUD_URL",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -39477,6 +39499,8 @@
        "WA_CHAT_APP_SECRET",
        "LIVEKIT_API_KEY",
        "LIVEKIT_API_SECRET",
+       "LIVEKIT_CLOUD_API_KEY",
+       "LIVEKIT_CLOUD_API_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -39503,6 +39527,7 @@
        "wa_safety",
        "calls",
        "livekit",
+       "livekit_cloud",
        "expo",
        "web_push",
        "fx",
@@ -64180,6 +64205,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -64490,6 +64528,8 @@
        "end_for_all_before_min",
        "default_meeting_title",
        "meeting_max_minutes",
+       "classroom_server",
+       "classroom_cloud_hours",
        "meeting_link_auto",
        "meetings_in_app",
        "classroom_mushaf_enabled",
@@ -64605,6 +64645,8 @@
        "end_for_all_before_min",
        "default_meeting_title",
        "meeting_max_minutes",
+       "classroom_server",
+       "classroom_cloud_hours",
        "meeting_link_auto",
        "meetings_in_app",
        "classroom_mushaf_enabled",
@@ -64711,6 +64753,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -127737,6 +127781,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -128044,6 +128101,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -128321,6 +128380,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -128628,6 +128700,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -128906,6 +128980,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -129213,6 +129300,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "meetings_in_app",
     "classroom_mushaf_enabled",
@@ -136788,6 +136877,7 @@
        "CALLS_STUN_URLS",
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
+       "LIVEKIT_CLOUD_URL",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -136810,6 +136900,8 @@
        "WA_CHAT_APP_SECRET",
        "LIVEKIT_API_KEY",
        "LIVEKIT_API_SECRET",
+       "LIVEKIT_CLOUD_API_KEY",
+       "LIVEKIT_CLOUD_API_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -136836,6 +136928,7 @@
        "wa_safety",
        "calls",
        "livekit",
+       "livekit_cloud",
        "expo",
        "web_push",
        "fx",
@@ -136905,6 +136998,8 @@
       "WA_CHAT_APP_SECRET",
       "LIVEKIT_API_KEY",
       "LIVEKIT_API_SECRET",
+      "LIVEKIT_CLOUD_API_KEY",
+      "LIVEKIT_CLOUD_API_SECRET",
       "EXPO_ACCESS_TOKEN",
       "WEB_PUSH_VAPID_PRIVATE_KEY",
       "KAPSO_API_KEY",
@@ -136968,6 +137063,7 @@
        "CALLS_STUN_URLS",
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
+       "LIVEKIT_CLOUD_URL",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -136990,6 +137086,8 @@
        "WA_CHAT_APP_SECRET",
        "LIVEKIT_API_KEY",
        "LIVEKIT_API_SECRET",
+       "LIVEKIT_CLOUD_API_KEY",
+       "LIVEKIT_CLOUD_API_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -137016,6 +137114,7 @@
        "wa_safety",
        "calls",
        "livekit",
+       "livekit_cloud",
        "expo",
        "web_push",
        "fx",

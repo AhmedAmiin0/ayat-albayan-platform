@@ -7,7 +7,7 @@ import { timed } from './http-timing';
 import { initOf, urlOf, whereOf } from './request';
 
 // The one outbound client of the api (docs/36 H-1): a profile per integration, no retries (a send
-// path must never resend an `uncertain` request; retries stay with send-plan, backoff, pg-boss).
+// path must never resend an `uncertain` request; retries stay with send-plan, backoff, work_items).
 
 const TEXT_CAP = 300;
 

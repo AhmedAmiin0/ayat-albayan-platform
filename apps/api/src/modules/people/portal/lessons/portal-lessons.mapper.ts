@@ -7,6 +7,7 @@ import {
   usesPlatform,
   type JoinWindowConfig,
 } from '@ab/schedule';
+import { isGroupLesson } from './portal-lesson-family';
 import type { PortalLessonRow } from './portal-lessons.repo';
 
 interface WayContext {
@@ -21,13 +22,13 @@ interface WayContext {
 }
 
 /**
- * The external link of a lesson: the student's own override on a one-student lesson (the link the
+ * The external link of a lesson: the student's own override on a private lesson (the link the
  * booking copies first for that student), else the lesson's own link. Trimmed; blank = none.
  */
 export function externalLink(row: PortalLessonRow, override: string | null): string | null {
   return familyLessonLink(
     row.meeting_link,
-    row.lesson_students.map(() => override),
+    isGroupLesson(row) ? [] : row.lesson_students.map(() => override),
   );
 }
 

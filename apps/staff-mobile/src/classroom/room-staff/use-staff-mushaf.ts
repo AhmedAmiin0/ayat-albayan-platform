@@ -1,7 +1,7 @@
 import { newClientId } from '@ab/client-core';
 import { useRoomBookMarksSave } from '@ab/client-core/books';
 import { studentsOf, useRoomMarksSave } from '@ab/client-core/mushaf';
-import { call, usePermissions, usePublicConfig } from '@ab/mobile-kit';
+import { call, publicConfigQuery, usePermissions, usePublicConfig } from '@ab/mobile-kit';
 import type { BookRoomOptions, MushafRoomOptions } from '@ab/mobile-kit/room';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
@@ -17,6 +17,12 @@ interface SaveGate {
 /** Only the lesson's teacher, by the join answer, saves to its report (a meeting has none). */
 const savesToReport = ({ target, role, enabled }: SaveGate): boolean =>
   enabled && target?.kind === 'lesson' && role === 'teacher';
+
+/** The phone keeps the settings for a day: a saved «off» may be old, only a fresh answer counts. */
+function useSettingsKnown(): boolean {
+  const { isSuccess, isStale } = useQuery(publicConfigQuery);
+  return isSuccess && !isStale;
+}
 
 /**
  * The shared mushaf page and the lesson's books in a staff room: each admin switch and, once the
@@ -37,10 +43,15 @@ export function useStaffMushaf(target: RoomTarget | null) {
   const onSaveBookMarks = useRoomBookMarksSave({ call, lessonId, make });
   const students = studentsOf(form.data);
   const options: MushafRoomOptions = saves ? { enabled, onSaveMarks, students } : { enabled };
-  const uploads = { canUpload: usePermissions()('books.upload_own'), maxMb: config.books_max_mb };
+  const shelf = {
+    enabled: booksOn,
+    known: useSettingsKnown(),
+    canUpload: usePermissions()('books.upload_own'),
+    maxMb: config.books_max_mb,
+  };
   const books: BookRoomOptions = saves
-    ? { enabled: booksOn, ...uploads, onSaveMarks: onSaveBookMarks, students }
-    : { enabled: booksOn, ...uploads };
+    ? { ...shelf, onSaveMarks: onSaveBookMarks, students }
+    : shelf;
   const video = { enabled: config.classroom_video_enabled };
   const share = { enabled: config.classroom_phone_share_enabled };
   return { options, books, video, share, onJoinedAs: setRole };

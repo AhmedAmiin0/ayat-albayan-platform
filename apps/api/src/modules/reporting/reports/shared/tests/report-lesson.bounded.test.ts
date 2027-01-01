@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import type { Db } from '@/common/db/db.module';
 import { ReportLessonRepo } from '@/modules/reporting/reports/shared/report-lesson.repo';
 import { ReportNumberRepo } from '@/modules/reporting/reports/shared/report-number';
@@ -39,5 +40,11 @@ describe('ReportLessonRepo.memory reads a bounded history per student', () => {
     expect(out.get('s1')?.last.new).toEqual({ surah: 67, from: 1, to: 20 });
     expect(out.get('s2')?.last.new).toEqual({ surah: 67, from: 1, to: 9 });
     expect(out.get('s3')?.last.new).toBeNull();
+  });
+
+  it('leaves out the reports of a group course: they are not the private track', async () => {
+    const f = fakeDb({ lesson_reports: [{ data: [] }] });
+    await lessonQueries(f.db).memory(['s1'], []);
+    expect(seatsLeftOut(f, 'lesson_reports', 'lesson_students.lessons.')).toBe(true);
   });
 });

@@ -4,7 +4,7 @@ import { isLeader } from '../../../mushaf';
 import { marksOnWord, type BookStore } from '../../store';
 import type { BookTool } from './book-pen.schemas';
 import type { BookPen, BookPenState } from './book-pen.types';
-import { isOffTyped, typedToolOf } from './word-pen';
+import { typedToolShown } from './word-pen';
 
 /** The word's whole-word mark of this kind, put now unless it carries one. */
 function setOnce(store: BookStore, at: WordLocator, k: MarkKind): string | null {
@@ -47,11 +47,14 @@ const SLIDES: Readonly<Record<BookTool, Slider>> = {
 };
 
 /**
- * A student's slide needs a tool they picked, and their eraser only taps, so one gesture cannot
- * clear the teacher's marks (docs/82 §5).
+ * The tool a slide works with: a student's eraser only taps, so one gesture cannot clear the
+ * teacher's marks (docs/82 §5).
  */
-const mayNotSlide = (store: BookStore, tool: BookTool): boolean =>
-  !isLeader(store.me.role) && (isOffTyped(tool) || tool === 'erase');
+function slidingTool(store: BookStore, picked: BookTool): BookTool | null {
+  const leads = isLeader(store.me.role);
+  const tool = typedToolShown(picked, leads);
+  return tool === 'erase' && !leads ? null : tool;
+}
 
 /** The pen's slide over a typed page's words: each is set as it is crossed. */
 export function wordSlide(
@@ -61,9 +64,10 @@ export function wordSlide(
   let noteFor: string | null = null;
   return {
     slideWord: (at) => {
-      const { tool, letters } = pen.getState();
-      if (mayNotSlide(store, tool)) return;
-      noteFor = SLIDES[typedToolOf(tool)]({ store, at, letters });
+      const { tool: picked, letters } = pen.getState();
+      const tool = slidingTool(store, picked);
+      if (tool === null) return;
+      noteFor = SLIDES[tool]({ store, at, letters });
     },
     slideEnd: () => {
       if (noteFor !== null) pen.setState({ noteFor });

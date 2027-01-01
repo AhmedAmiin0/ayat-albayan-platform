@@ -23,6 +23,8 @@ export interface MeetingPagesCall extends MeetingTextCall {
 export interface MeetingLeader {
   userId: string;
   admin: boolean;
+  /** Holds books.manage, as the library upload asks; a custom admin role may leave it out. */
+  managesLibrary: boolean;
   /** Their teachers row; null for a login without one. */
   teacherId: string | null;
   created: boolean;

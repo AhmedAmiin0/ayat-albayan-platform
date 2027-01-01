@@ -4,6 +4,7 @@ import type { BalanceView } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 import { type NumberedLesson, ReportNumberRepo } from './report-number';
 import { storedContent } from '@/modules/reporting/reports/v2/report-v2.mapper';
 
@@ -22,6 +23,9 @@ function balanceEntry(r: BalanceRow): [string, BalanceView][] {
   const dates = { ended_at: r.ended_at, projected_end_at: r.projected_end_at };
   return [[r.student_id, { subscription_id: r.subscription_id, ...counts, ...dates }]];
 }
+
+const HISTORY_COLUMNS =
+  `id, student_id, form_version, content, lesson_students!lesson_reports_lesson_id_student_id_fkey!inner(lessons!inner(${PACKAGE_RULE}))` as const;
 
 /** Enough submitted v2 reports per student to find each track's last range. */
 const MEMORY_DEPTH = 30;
@@ -78,11 +82,10 @@ export class ReportLessonRepo {
     return new Map(views);
   }
 
-  /** One student's newest submitted v2 reports, at most `depth`. */
+  /** One student's newest submitted v2 reports of private lessons, at most `depth`. */
   private async history(studentId: string, depth: number) {
-    const { data, error } = await this.db
-      .from('lesson_reports')
-      .select('id, student_id, form_version, content')
+    const read = this.db.from('lesson_reports').select(HISTORY_COLUMNS);
+    const { data, error } = await onPackage(read, 'lesson_students.lessons')
       .eq('student_id', studentId)
       .eq('form_version', 2)
       .eq('status', 'submitted')

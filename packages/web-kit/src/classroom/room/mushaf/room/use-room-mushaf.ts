@@ -6,6 +6,7 @@ import {
   type MushafRoomPort,
   type MushafStore,
 } from '@ab/client-core/mushaf';
+import { targetOfRoom } from '@ab/schedule';
 import { useState } from 'react';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
@@ -66,6 +67,7 @@ export function useRoomMushaf(input: RoomMushafInput): RoomMushaf {
     mushaf: held.mushaf,
     open: live !== null && shared,
     canShare: live !== null && mayShare(input),
+    meeting: targetOfRoom(input.join.room)?.kind === 'meeting',
     ...portsOf(input.options),
   };
 }

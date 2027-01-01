@@ -1,5 +1,6 @@
-import type { PublicSettings } from '@ab/settings';
+import { PUBLIC_SETTING_DEFAULTS, type PublicSettings } from '@ab/settings';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { publicConfigQuery } from '@ab/mobile-kit';
 import { freshQueryClient, queryWrapper, seedPublicConfig } from '@ab/mobile-kit/testing';
 import { mockCall } from '@ab/testing/mock-call';
 import { useStaffMushaf } from './use-staff-mushaf';
@@ -108,4 +109,19 @@ test('a teacher holding books.upload_own may upload a PDF in the lesson, within 
     wrapper: queryWrapper(seeded({ classroom_books_enabled: true, books_max_mb: 12 })),
   });
   await waitFor(() => expect(granted.result.current.books.canUpload).toBe(true));
+});
+
+test('the books switch counts as known only from a recent answer, not from a saved one', async () => {
+  mockApi.reset();
+  const saved = { ...PUBLIC_SETTING_DEFAULTS, custom: {}, classroom_books_enabled: false };
+  const client = freshQueryClient();
+  client.setQueryData(publicConfigQuery.queryKey, saved, { updatedAt: 1 });
+  const answer = Promise.withResolvers<unknown>();
+  mockApi.answer('GET', '/settings/public', answer.promise);
+  const { result } = await renderHook(() => useStaffMushaf(LESSON), {
+    wrapper: queryWrapper(client),
+  });
+  expect(result.current.books).toMatchObject({ enabled: false, known: false });
+  await act(async () => answer.resolve({ ...saved, classroom_books_enabled: true }));
+  await waitFor(() => expect(result.current.books).toMatchObject({ enabled: true, known: true }));
 });

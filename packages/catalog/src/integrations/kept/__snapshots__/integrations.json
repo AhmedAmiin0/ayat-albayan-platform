@@ -8,6 +8,7 @@
   "wa_safety",
   "calls",
   "livekit",
+  "livekit_cloud",
   "expo",
   "web_push",
   "fx",
@@ -214,6 +215,24 @@
    "group": "livekit",
    "secret": true,
    "i18n": "integrations.keys.LIVEKIT_API_SECRET"
+  },
+  {
+   "key": "LIVEKIT_CLOUD_URL",
+   "group": "livekit_cloud",
+   "secret": false,
+   "i18n": "integrations.keys.LIVEKIT_CLOUD_URL"
+  },
+  {
+   "key": "LIVEKIT_CLOUD_API_KEY",
+   "group": "livekit_cloud",
+   "secret": true,
+   "i18n": "integrations.keys.LIVEKIT_CLOUD_API_KEY"
+  },
+  {
+   "key": "LIVEKIT_CLOUD_API_SECRET",
+   "group": "livekit_cloud",
+   "secret": true,
+   "i18n": "integrations.keys.LIVEKIT_CLOUD_API_SECRET"
   },
   {
    "key": "EXPO_API_BASE",

@@ -10,6 +10,20 @@ export async function packageNOf(db: Db, pair: LessonStudent): Promise<number | 
   return row?.n ?? null;
 }
 
+interface SeriesLesson {
+  id: string;
+  /** schedule_rules.series_id: the group course; null when the lesson is in none. */
+  series_id: string | null;
+}
+
+/** v_series_lessons.n: the place in the group course; a cancelled or moved lesson has none. */
+export async function seriesNumberOf(db: Db, lesson: SeriesLesson): Promise<number | null> {
+  const { id: lesson_id, series_id } = lesson;
+  if (series_id === null) return null;
+  const read = db.from('v_series_lessons').select('n').match({ lesson_id, series_id });
+  return maybe(await read.maybeSingle())?.n ?? null;
+}
+
 /** An unused cancel holds no slot; a stopped one holds what it used (v_package_lessons, 991). */
 export async function slotPackagesOf(db: Db, studentId: string): Promise<SlotPackage[]> {
   const res = await db

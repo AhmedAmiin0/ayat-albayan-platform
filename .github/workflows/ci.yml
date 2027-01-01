@@ -652,7 +652,8 @@ jobs:
           test "$SECRET_SCAN" = success
           # The API image job runs only when its inputs changed (changes said image=true): skipped = ok.
           test "$IMAGE" = success || test "$IMAGE" = skipped
-          test "$REFACTOR" = success || { [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$REFACTOR" = skipped ]; }
+          # `|| exit 1`: bash -e does not stop on a failure inside the group.
+          test "$REFACTOR" = success || { [ "$GITHUB_EVENT_NAME" != pull_request ] && [ "$REFACTOR" = skipped ]; } || exit 1
           if [ "$VERIFIED" = true ] && [ "$GITHUB_EVENT_NAME" = push ] && [ "$VERIFY" = skipped ] && [ "$GUARDS" = skipped ]; then
             echo "same tree passed verify and guards on a PR: skipped"; exit 0
           fi

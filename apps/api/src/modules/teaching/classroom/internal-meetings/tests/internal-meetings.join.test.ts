@@ -9,6 +9,10 @@ import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
 import { GUEST_TOKEN_TTL_S } from '@/modules/teaching/classroom/join/room-admission';
 import { TOKEN_TTL_S } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { admissionOf } from '@/modules/teaching/classroom/moderation/moderation.fakes';
+import {
+  CLOUD,
+  serversOf,
+} from '@/modules/teaching/classroom/livekit/servers/tests/room-servers.fakes';
 
 let mq: ReturnType<typeof meetingQueries>;
 let cq: ReturnType<typeof queries>;
@@ -31,6 +35,16 @@ describe('internal meeting: staff join', () => {
     expect(c.name).toBe('نور');
     expect(c.sub.startsWith('teacher-')).toBe(true);
     expect(JSON.parse(c.metadata ?? '')).toEqual({ role: 'teacher' });
+  });
+
+  it('a meeting on LiveKit Cloud is answered with its URL and a token of its key', async () => {
+    const admission = admissionOf({ q: cq, servers: serversOf().servers });
+    const repo = mq as unknown as InternalMeetingsRepo;
+    const svc = new InternalMeetingJoinService(repo, new PublicJoinLimit(), admission);
+    const r = await svc.staff({ user: TEACHER, id: MEETING_ID }, NOW);
+    expect(r.url).toBe(CLOUD.url);
+    const claims = decode(r.token, CLOUD.apiSecret);
+    expect(claims).toMatchObject({ iss: CLOUD.apiKey, validSignature: true });
   });
 
   it('admin joins as admin, another staff login with its own role', async () => {
