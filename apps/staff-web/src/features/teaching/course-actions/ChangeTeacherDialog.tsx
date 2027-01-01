@@ -1,4 +1,4 @@
-import { useServerNow } from '@ab/client-core';
+import { type ListedStudent, useServerNow } from '@ab/client-core';
 import type { ProfileCourseView } from '@ab/shared';
 import { wallParts, type BookingTeacherOption } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Dialog, Ltr, t } from '@ab/web-kit';
 import { courseTeachersQuery, profileCourseQuery, useInvalidateCourseActions } from './api';
 import type { MoveDialogProps } from './ChangeTimesDialog';
-import { type Listed, MoveFailed } from './MoveFailed';
+import { MoveFailed } from './MoveFailed';
 import { MoveFrame } from './MoveFrame';
 import { teacherMoveTarget } from './move-target';
 import { TeacherMove } from './TeacherMove';
@@ -61,10 +61,10 @@ function TeacherSteps({ studentId, mode, view, teachers, onDone }: StepsProps) {
 export type ChangeTeacherDialogProps = Omit<MoveDialogProps, 'subscriptionId'> & {
   subscriptionId?: string | undefined;
   /** Opened from a list: whose teacher it is, and the way to the file. */
-  listed?: Listed | undefined;
+  listed?: ListedStudent | undefined;
 };
 
-const nameLine = (listed: Listed | undefined) =>
+const nameLine = (listed: ListedStudent | undefined) =>
   listed && (
     <>
       {listed.name} · <Ltr>{listed.code ?? '—'}</Ltr>

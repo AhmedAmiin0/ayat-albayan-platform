@@ -6,6 +6,13 @@ import { apiErrorCode } from '../../core/http';
 
 export type CourseMoveKind = 'teacher' | 'times';
 
+/** A student whose change of teacher was opened from a list, not from the file. */
+export interface ListedStudent {
+  name: string;
+  code: string | null;
+  openFile: () => void;
+}
+
 /** The query key of a student's course actions (invalidate it after a write). */
 export const courseActionsKey = (studentId: string): readonly ['course-actions', string] => [
   'course-actions',

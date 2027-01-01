@@ -3,12 +3,7 @@ import { t } from '@ab/web-kit';
 import { onlyGirls } from '@/features/people/students/list/girls/girls';
 import type { GirlsNoticeProps, GirlsNoticeState } from './GirlsNotice.types';
 
-export function useGirlsNotice({
-  view,
-  answer,
-  onChange,
-  place,
-}: GirlsNoticeProps): GirlsNoticeState {
+export function noticeOf({ view, answer, onChange, place }: GirlsNoticeProps): GirlsNoticeState {
   const isFilterOn = view.filters?.woman !== undefined;
   const waiting = girlsLine(answer, { isFilterOn, words: t.genderRule });
   return {

@@ -1,10 +1,10 @@
 import { Button, t, WarnLine } from '@ab/web-kit';
 import type { GirlsNoticeProps } from './GirlsNotice.types';
-import { useGirlsNotice } from './use-girls-notice';
+import { noticeOf } from './girls-notice.helpers';
 
 /** One quiet line over the students' list (R-OPEN-02). */
 export function GirlsNotice(props: GirlsNoticeProps) {
-  const { waiting, isGone, isHidden, showThem } = useGirlsNotice(props);
+  const { waiting, isGone, isHidden, showThem } = noticeOf(props);
   if (isHidden) return null;
   return (
     <div

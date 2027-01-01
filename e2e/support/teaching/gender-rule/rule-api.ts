@@ -4,7 +4,7 @@ import type { StudentListPageView } from '@ab/shared';
 import type { APIRequestContext } from '@playwright/test';
 import { call, type Reply } from '../../sales/assistant-api';
 
-export type Answer<T> = Reply<T & { code?: string }>;
+type Answer<T> = Reply<T & { code?: string }>;
 export const coded = ({ status, body }: Answer<object>) => [status, body.code];
 
 /** What the spec asks the API as the admin. */

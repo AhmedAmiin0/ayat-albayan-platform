@@ -1,4 +1,4 @@
-import type { CourseMoveKind, CourseMoveRef } from '@ab/client-core';
+import type { CourseMoveKind, CourseMoveRef, ListedStudent } from '@ab/client-core';
 import { useState, type ReactNode } from 'react';
 import { Modal, ScrollView } from 'react-native';
 import { useIsAdmin, t, Screen, ScreenHeader, Button } from '@ab/mobile-kit';
@@ -6,9 +6,9 @@ import { BookingModeProvider } from '@/booking';
 import { CourseChangeFlow } from '@/sales-course';
 import { useMoveView } from './course-actions-api';
 import { teacherChangeCalls, timesChangeCalls } from './move-calls';
-import { ListedStudent, type Listed } from './ListedStudent';
 import { MoveFailed } from './MoveFailed';
 import { SheetLines } from './SheetLines';
+import { StudentLine } from './StudentLine';
 import { TeacherStep, type TeacherPick } from './TeacherStep';
 
 interface CourseMoveSheetProps {
@@ -16,7 +16,7 @@ interface CourseMoveSheetProps {
   sub: CourseMoveRef;
   kind: CourseMoveKind;
   /** Opened from a list: whose teacher it is, and the way to the file. */
-  listed?: Listed | undefined;
+  listed?: ListedStudent | undefined;
   onClose: () => void;
   /** Saved: the sheet closes and the file says so. */
   onDone: () => void;
@@ -62,7 +62,7 @@ export function CourseMoveSheet({ sub, kind, listed, onClose, onDone }: CourseMo
                 style={{ flex: 1 }}
                 contentContainerStyle={{ gap: 16, paddingBottom: 32 }}
               >
-                <ListedStudent listed={listed} />
+                <StudentLine listed={listed} />
                 {step()}
               </ScrollView>
             </>

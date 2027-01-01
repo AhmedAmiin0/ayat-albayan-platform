@@ -18,6 +18,7 @@ export {
   courseStopErrorCode,
   courseStopLessonsText,
   hasNoCourse,
+  type ListedStudent,
   type StopWords,
 } from './course-actions';
 export {

@@ -4,12 +4,11 @@ import type { WomanSheetProps } from './WomanSheet.types';
 /** Beside the list, not in her row: the row leaves the list once a woman is chosen. */
 export function WomanSheet({ choice: { girl, close, openFile } }: WomanSheetProps) {
   if (girl === null) return null;
-  const { id, name, code } = girl;
   return (
     <CourseMoveSheet
-      sub={{ studentId: id }}
+      sub={{ studentId: girl.id }}
       kind="teacher"
-      listed={{ name, code, openFile }}
+      listed={{ name: girl.name, code: girl.code, openFile }}
       onClose={close}
       onDone={close}
     />
