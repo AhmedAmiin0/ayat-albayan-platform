@@ -36,19 +36,30 @@ export const paidOfText = (sub: SubscriptionView): string =>
     .replace('{paid}', moneyText(sub.paid, sub.currency))
     .replace('{price}', moneyText(owedFor(sub), sub.currency));
 
-/** The booked amount as the family sent it, not the converted one; `now`: read after it. */
-export function earlierText(booked: PaymentView, now: SubscriptionView | undefined): string {
-  const { amount, currency } = booked.original ?? booked;
-  const rest = now && moneyText(dueOf(now, now.paid), now.currency);
-  return earlierWords(t.payments, { amount: moneyText(amount, currency), rest });
+interface Earlier {
+  kind: PaymentKind;
+  /** The package as it was read after the earlier payment; undefined until then. */
+  now: SubscriptionView | undefined;
 }
+
+/** The booked amount as the family sent it, not the converted one. */
+export function earlierText(booked: PaymentView, { kind, now }: Earlier): string {
+  const sent = booked.original ?? booked;
+  const amount = moneyText(sent.amount, sent.currency);
+  if (kind === 'refund') return t.finance.refundedEarlier.replace('{amount}', amount);
+  const rest = now && moneyText(dueOf(now, now.paid), now.currency);
+  return earlierWords(t.payments, { amount, rest });
+}
+
+const offlineText = (kind: PaymentKind): string =>
+  kind === 'refund' ? t.finance.refundOffline : t.payments.mobile.offline;
 
 /**
  * A storage failure (not an ApiError) is the upload; no answer at all (fetch's TypeError) may still
  * have been recorded, so it says so (a retry is safe); anything else maps through payments.error.
  */
-export function saveErrorText(e: unknown): string {
-  if (e instanceof TypeError) return t.payments.mobile.offline;
+export function saveErrorText(e: unknown, kind: PaymentKind): string {
+  if (e instanceof TypeError) return offlineText(kind);
   const text = apiErrorText(e, { ...t.payments.error, ...t.finance.error });
   const upload = text === t.common.error && e instanceof Error && e.name === 'StorageError';
   return upload ? t.payments.mobile.uploadFailed : text;

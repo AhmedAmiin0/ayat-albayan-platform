@@ -97,7 +97,7 @@ export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
           )}
         </fieldset>
         {pay.earlier && <FormAlert>{pay.earlier}</FormAlert>}
-        {pay.error && <FormAlert>{saveErrorText(pay.error)}</FormAlert>}
+        {pay.error && <FormAlert>{saveErrorText(pay.error, pay.kind)}</FormAlert>}
       </form>
     </Dialog>
   );

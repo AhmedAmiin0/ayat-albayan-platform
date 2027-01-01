@@ -59,7 +59,7 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
     problems,
     saving: save.saving,
     blocked: save.blocked,
-    earlier: save.earlier && earlierText(save.earlier, now),
+    earlier: save.earlier && earlierText(save.earlier, { kind, now }),
     error: save.error,
     due: dueIn(sub, { kind, currency: values.currency }),
     // Left under way, it could not say what the answer was: a refusal, or another amount booked.
