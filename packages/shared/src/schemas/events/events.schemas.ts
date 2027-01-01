@@ -56,6 +56,8 @@ const workFailed = z.strictObject({
   kind: z.string().min(1),
   subject: z.string().min(1),
 });
+/** Who teaches the girls was changed (R-OPEN): a listener reads the present value itself. */
+const genderRuleChanged = z.strictObject({ by_id: z.uuid() });
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
 const CATALOGUE = [
@@ -83,6 +85,7 @@ const CATALOGUE = [
   eventOf('contact.import_finished', importFinished),
   eventOf('app.min_build_raised', minBuildRaised),
   eventOf('work_item.failed', workFailed),
+  eventOf('gender_rule.changed', genderRuleChanged),
   eventOf('lead.status_changed', leadStatusChanged),
   eventOf('deal.stage_changed', dealStageChanged),
 ] as const;

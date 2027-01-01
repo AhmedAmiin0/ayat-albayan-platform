@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t, listKey, ltr } from '@ab/mobile-kit';
-import { createTestQueryClient, renderWithQuery } from '@/test/query';
-import { StudentsScreen } from './StudentsScreen';
+import { openStudents } from '@/students/list/testing/open-students';
+import { createTestQueryClient } from '@/test/query';
 import { listItem, page } from '@/students/shared/test-data';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -10,8 +10,6 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (mockHref: string) => mockPush(mockHref) } }));
 
 const rows = [
   listItem(),
@@ -19,14 +17,11 @@ const rows = [
   listItem({ id: 's3', code: null, name: 'مريم', status: 'trial', teacher_name: 'أ. منى' }),
 ];
 
-beforeEach(() => {
-  mockApi.reset('read');
-  mockPush.mockReset();
-});
+beforeEach(() => mockApi.reset('read'));
 
 test('rows: name, LTR code, guardian, status word; «يحتاج معلم/ة» only on a live student without one', async () => {
   mockApi.onRead(() => page(rows));
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   expect(await screen.findByText('هدى')).toBeTruthy();
   expect(mockApi.reads()).toContainEqual(
     expect.objectContaining({ method: 'GET', path: '/students?page=1&pageSize=25' }),
@@ -43,7 +38,7 @@ test('rows: name, LTR code, guardian, status word; «يحتاج معلم/ة» on
 
 test('search goes to the server as ?search=', async () => {
   mockApi.onRead(() => page(rows));
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   await screen.findByText('هدى');
   mockApi.onRead(() => page([rows[1] ?? listItem()]));
   const field = screen.getByLabelText(t.students.searchPlaceholder);
@@ -63,20 +58,20 @@ test('search goes to the server as ?search=', async () => {
 
 test('a row opens the quick view', async () => {
   mockApi.onRead(() => page(rows));
-  await renderWithQuery(<StudentsScreen />);
+  const path = await openStudents();
   await fireEvent.press(await screen.findByText('يوسف'));
-  expect(mockPush).toHaveBeenCalledWith('/students/s2');
+  expect(path()).toBe('/students/s2');
 });
 
 test('nothing yet: the students empty state', async () => {
   mockApi.onRead(() => page([]));
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   expect(await screen.findByRole('header', { name: t.students.empty })).toBeTruthy();
 });
 
 test('failed with nothing cached: error + retry', async () => {
   mockApi.onRead(() => Promise.reject(new Error('offline')));
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   expect(await screen.findByText(t.common.error)).toBeTruthy();
   mockApi.onRead(() => page(rows));
   await fireEvent.press(screen.getByRole('button', { name: t.mobile.retry }));
@@ -88,7 +83,7 @@ test('offline with a cached list: rows stay, no error (R-MOB-03)', async () => {
   const client = createTestQueryClient();
   const key = listKey('/students', { search: '' });
   client.setQueryData(key, { pages: [page(rows)], pageParams: [1] });
-  await renderWithQuery(<StudentsScreen />, client);
+  await openStudents('/students', client);
   await waitFor(() => expect(client.getQueryState(key)?.status).toBe('error'));
   expect(screen.getByText('هدى')).toBeTruthy();
   expect(screen.queryByText(t.common.error)).toBeNull();
@@ -96,7 +91,7 @@ test('offline with a cached list: rows stay, no error (R-MOB-03)', async () => {
 
 test('an answer that is not a page of student rows shows the error, not a broken row', async () => {
   mockApi.onRead(() => ({ items: [{ id: 's1', name: 'هدى' }], total: 1, page: 1, pageSize: 25 }));
-  await renderWithQuery(<StudentsScreen />);
+  await openStudents();
   expect(await screen.findByRole('alert')).toBeTruthy();
   expect(screen.queryByText('هدى')).toBeNull();
 });

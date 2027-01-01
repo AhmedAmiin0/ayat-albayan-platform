@@ -35,6 +35,8 @@
   "AssistantsController.mine": ["assistant"],
   "AssistantsController.remove": ["admin"],
   "AuthController.me": "signed-in",
+  "GenderRuleController.save": ["admin"],
+  "GenderRuleController.view": ["admin"],
   "McpController.issue": ["admin"],
   "McpController.revoke": ["admin"],
   "McpController.status": ["admin"],

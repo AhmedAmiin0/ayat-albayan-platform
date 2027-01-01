@@ -5,6 +5,7 @@ import {
 } from '@ab/shared';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { StartBack } from '@/modules/finance/subscriptions';
+import { TeacherFit } from '@/modules/people/teachers';
 import {
   plannedCourseEnd,
   plannedCourseFirstDay,
@@ -12,9 +13,13 @@ import {
 import { courseFacts } from '@/modules/teaching/booking/core/course-read';
 import type { PrepareOptions } from '@/modules/teaching/booking/plan/booking.planner';
 import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
+import { settledTeacher } from '@/modules/teaching/booking/sales/course-draft/course-draft.rules';
 import { SalesCourseRepo } from './sales-course.repo';
 import { courseProblem } from './sales-course.rules';
 import { httpError } from '@/common/http/errors';
+
+const studentIdsOf = (req: BookingRequest): string[] =>
+  'studentIds' in req ? req.studentIds : [];
 
 /**
  * The assistant books the weekly course of the subscription she sold (R-ASST-01,
@@ -31,6 +36,7 @@ export class SalesCourse {
     private readonly queries: SalesCourseRepo,
     private readonly drafts: CourseDraftRepo,
     private readonly start: StartBack,
+    private readonly fit: TeacherFit,
   ) {}
 
   /**
@@ -42,7 +48,7 @@ export class SalesCourse {
    * instead of the one the wizard would pick.
    */
   async options(req: BookingRequest, only?: string): Promise<PrepareOptions> {
-    const studentId = 'studentIds' in req ? (req.studentIds[0] ?? '') : '';
+    const [studentId = ''] = studentIdsOf(req);
     const now = new Date();
     if (req.startsAt && Date.parse(req.startsAt) < now.getTime()) throw httpError(HttpStatus.BAD_REQUEST, 'date_in_past');
     const [sub, rules, rows] = await Promise.all([
@@ -60,7 +66,8 @@ export class SalesCourse {
     const course = { package: sub.package, subscriptionId: sub.id, follows: previous?.subscriptionId ?? null };
     const firstDay = plannedCourseFirstDay({ rule: { ...req, single: false }, now });
     const back = await this.start.back(sub, firstDay ?? req.startsOn);
-    return { invoiceWaived: true, endsOn, course, ...back };
+    const settled = await this.settled(sub.id, req);
+    return { invoiceWaived: true, endsOn, course, ...settled, ...back };
   }
 
   /**
@@ -68,6 +75,13 @@ export class SalesCourse {
    */
   async isReplay(req: BookingRequest): Promise<boolean> {
     return req.clientRequestId ? this.queries.requested(req.clientRequestId) : false;
+  }
+
+  /**
+   * 409 gender_rule before a draft is saved (R-OPEN-01): after the payment it could only be missed.
+   */
+  assertTeacher(req: BookingRequest): Promise<void> {
+    return this.fit.assertPair({ teacherId: req.teacherId, studentIds: studentIdsOf(req) });
   }
 
   /** Is the package held (unpaid with an open link): booked only after its payment? */
@@ -78,6 +92,18 @@ export class SalesCourse {
   /** Has the package its course already (any rule with its subscription_id)? */
   isBooked(subscriptionId: string): Promise<boolean> {
     return this.queries.subscriptionBooked(subscriptionId);
+  }
+
+  /** Only a paid plan: one whose link expired unpaid was never anybody's course. */
+  private async settled(
+    subscriptionId: string,
+    req: BookingRequest,
+  ): Promise<Pick<PrepareOptions, 'isTeacherSettled'>> {
+    const [draft, status] = await Promise.all([
+      this.drafts.get(subscriptionId),
+      this.drafts.status(subscriptionId),
+    ]);
+    return status === 'active' ? settledTeacher(draft, req) : {};
   }
 
   private booked(sub: CourseSubscription | null): Promise<boolean> {

@@ -2,7 +2,7 @@ import { daysBefore } from '@ab/shared';
 import { riyadhToday } from '@ab/time';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { badRequest } from '@/common/http/errors';
+import { badRequest, conflict } from '@/common/http/errors';
 import { STUDENT_ID, subRow, WEEKLY_SA } from '@/modules/finance/subscriptions/money/tests/money.fakes';
 import { resetMocks, SALES_A, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
 import { stripeApp } from '@/modules/finance/stripe/testing/stripe-app.fakes';
@@ -40,24 +40,49 @@ describe('POST /sales/payment-links with the subscribe step’s «المعلم/�
   it('a teacher: checked active before the package, assigned once the link exists, she is the actor', async () => {
     const res = await create({ teacherId: TEACHER });
     expect(res.statusCode).toBe(201);
-    expect(s.teachers.ensureActive).toHaveBeenCalledWith(TEACHER);
+    expect(s.teachers.ensure).toHaveBeenCalledWith({ studentId: STUDENT_ID, teacherId: TEACHER });
     expect(s.teachers.assign).toHaveBeenCalledWith({
       studentId: STUDENT_ID,
       teacherId: TEACHER,
       actorId: SALES_A.id,
     });
-    const [checked] = s.teachers.ensureActive.mock.invocationCallOrder;
+    const [checked] = s.teachers.ensure.mock.invocationCallOrder;
     const [inserted] = m.subs.insert.mock.invocationCallOrder;
     expect(checked).toBeLessThan(inserted ?? 0);
   });
 
   it('a teacher gone inactive: 400 teacher_not_found, no package, no link, nothing assigned', async () => {
-    s.teachers.ensureActive.mockRejectedValueOnce(badRequest('teacher_not_found'));
+    s.teachers.ensure.mockRejectedValueOnce(badRequest('teacher_not_found'));
     const res = await create({ teacherId: TEACHER });
     expect([res.statusCode, res.json().code]).toEqual([400, 'teacher_not_found']);
     expect(m.subs.insert).not.toHaveBeenCalled();
     expect(s.links.insert).not.toHaveBeenCalled();
     expect(s.teachers.assign).not.toHaveBeenCalled();
+  });
+
+  it('a man for a girl: 409 gender_rule, nothing made, nor on the retry of the form (R-OPEN)', async () => {
+    s.teachers.ensure.mockRejectedValue(conflict('gender_rule'));
+    s.teachers.assertFits.mockRejectedValue(conflict('gender_rule'));
+    const first = await create({ teacherId: TEACHER });
+    s.links.byRequest.mockResolvedValueOnce(linkRow());
+    const retry = await create({ teacherId: TEACHER });
+    for (const res of [first, retry]) {
+      expect([res.statusCode, res.json().code]).toEqual([409, 'gender_rule']);
+    }
+    expect(m.subs.insert).not.toHaveBeenCalled();
+    expect(s.links.insert).not.toHaveBeenCalled();
+    expect(s.teachers.assign).not.toHaveBeenCalled();
+  });
+
+  it('a retry of the form gets its link although the teacher has gone inactive since', async () => {
+    s.teachers.ensure.mockRejectedValue(badRequest('teacher_not_found'));
+    s.links.byRequest.mockResolvedValueOnce(linkRow());
+    const res = await create({ teacherId: TEACHER });
+    expect(res.statusCode).toBe(201);
+    expect(s.teachers.assertFits).toHaveBeenCalledWith({
+      studentId: STUDENT_ID,
+      teacherId: TEACHER,
+    });
   });
 
   it('a teacher for a student not hers: 403 not_your_student, no package, no link, nothing assigned', async () => {
@@ -99,7 +124,7 @@ describe('POST /sales/payment-links with the subscribe step’s «المعلم/�
 
   it('no teacher sent: nothing checked or assigned', async () => {
     expect((await create({})).statusCode).toBe(201);
-    expect(s.teachers.ensureActive).not.toHaveBeenCalled();
+    expect(s.teachers.ensure).not.toHaveBeenCalled();
     expect(s.teachers.assign).not.toHaveBeenCalled();
   });
 

@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { fakeQueries, IDS, NOW } from '@/modules/teaching/booking/booking.fakes';
@@ -13,7 +14,7 @@ function parties(windowDays?: number) {
   const queries = fakeQueries();
   queries.makeupOriginal.mockResolvedValue(OLD);
   const settings = readerOf(BookingSettings, windowDays === undefined ? {} : { makeup_window_days: windowDays });
-  return new BookingParties(queries as unknown as BookingRepo, settings);
+  return new BookingParties(queries as unknown as BookingRepo, settings, aFit());
 }
 
 describe('BookingParties.missed follows settings.makeup_window_days (R-SCH-10)', () => {

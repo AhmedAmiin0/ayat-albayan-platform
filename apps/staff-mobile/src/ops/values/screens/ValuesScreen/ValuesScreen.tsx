@@ -16,10 +16,12 @@ import { SubScreenHeader } from '@/ops/shared/SubScreenHeader';
 import { useSettings } from '@/ops/settings/use-settings';
 import { GOOGLE_GROUP } from '@/ops/values/lib/google-values';
 import { GoogleValuesTable } from '@/ops/values/table/GoogleValuesTable';
+import { GenderRuleSheet } from '@/ops/values/gender-rule';
 import { useConfigMeta } from '@/ops/values/hooks/use-save-value';
 import { GROUP_IDS, groupKeys, groupLabel, type GroupId } from '@/ops/values/lib/value-groups';
 import { ValueSheet } from '@/ops/values/sheet/ValueSheet';
 import { ValuesTable } from '@/ops/values/table/ValuesTable';
+import { plainNotice, ruleNotice, SavedNote, type SavedNotice } from './SavedNote';
 
 type Chip = GroupId | typeof GOOGLE_GROUP;
 
@@ -61,7 +63,7 @@ export function ValuesScreen() {
   const chips = useChips();
   const [group, setGroup] = useState<Chip>('schedule');
   const [open, setOpen] = useState<SettingKey | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<SavedNotice | null>(null);
   const settings = query.data;
   return (
     <Screen>
@@ -77,11 +79,7 @@ export function ValuesScreen() {
         }}
       />
       {canWrite ? null : <Note>{t.mobileValues.readOnly}</Note>}
-      {notice ? (
-        <View accessibilityLiveRegion="polite">
-          <Note>{notice}</Note>
-        </View>
-      ) : null}
+      <SavedNote notice={notice} />
       {group === GOOGLE_GROUP ? (
         <GoogleValuesTable />
       ) : settings ? (
@@ -98,15 +96,23 @@ export function ValuesScreen() {
       ) : (
         <Loading />
       )}
-      {settings && open ? (
+      <GenderRuleSheet
+        open={open === 'gender_rule'}
+        onClose={() => setOpen(null)}
+        onSaved={(now) => {
+          setNotice(ruleNotice(now));
+          setOpen((key) => (key === 'gender_rule' ? null : key));
+        }}
+      />
+      {settings && open && open !== 'gender_rule' ? (
         <ValueSheet
           valueKey={open}
           saved={settings[open]}
           canWrite={canWrite}
           meta={meta?.[open]}
-          onSaved={() => setNotice(t.config.custom.saved)}
+          onSaved={() => setNotice(plainNotice(t.config.custom.saved))}
           onClose={() => setOpen(null)}
-          onDescribed={setNotice}
+          onDescribed={(said) => setNotice(plainNotice(said))}
         />
       ) : null}
     </Screen>

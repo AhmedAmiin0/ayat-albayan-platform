@@ -6,3 +6,4 @@ export * from './free-slots/free-slots';
 export * from './horizon';
 export * from './intervals';
 export * from './occurrences/occurrences';
+export * from './teacher-fits';

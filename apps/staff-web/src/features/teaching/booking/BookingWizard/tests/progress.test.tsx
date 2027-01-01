@@ -3,10 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { draftFromLead } from '@/features/teaching/booking/booking-entries';
-import {
-  BookingWizard,
-  type BookingWizardProps,
-} from '@/features/teaching/booking/BookingWizard/BookingWizard';
+import { BookingWizard, type BookingWizardProps } from '@/features/teaching/booking/BookingWizard';
 import { ABRAR, respond } from '@/features/teaching/booking/wizard-fixture';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 

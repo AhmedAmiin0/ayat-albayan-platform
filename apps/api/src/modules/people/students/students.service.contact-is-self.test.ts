@@ -3,6 +3,7 @@ import type { AuditService } from '@/common/audit/audit.service';
 import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { GuardiansService } from '@/modules/people/guardians/guardians.service';
 import { studentCreateRequestSchema, studentPatchSchema } from '@ab/shared';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { StudentsService } from './students.service';
 
 // POST and PATCH /students save contact_is_self (docs/30 §1).
@@ -12,7 +13,8 @@ const S = { id: 's1', name: 'سهيلة', status: 'trial' };
 function setup(results: Record<string, FakeResult[]>) {
   const fake = fakeDb(results);
   const audit = { record: vi.fn() } as unknown as AuditService;
-  return { ...fake, svc: new StudentsService(fake.db, new GuardiansService(fake.db), audit) };
+  const guardians = new GuardiansService(fake.db);
+  return { ...fake, svc: new StudentsService(fake.db, guardians, audit, aFit()) };
 }
 
 describe('StudentsService: contact_is_self', () => {

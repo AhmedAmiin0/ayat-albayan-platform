@@ -1,5 +1,5 @@
-import { studentCalls, type ListParams } from '@ab/client-core';
-import type { StudentListItem } from '@ab/shared';
+import { studentCalls, teachersForQuery, type ListParams } from '@ab/client-core';
+import type { StudentListItemView, StudentListPageView } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 import { studentKeys } from '@/core/lib/keys';
@@ -8,25 +8,24 @@ import { countParams, type StudentFilters } from './student-filters';
 
 const students = studentCalls(call);
 
-/** GET /students/status-counts: students per status under the other filters, for the pill counts. */
+/**
+ * GET /students/status-counts: students per status under the other filters, for the pill counts.
+ * It cannot count within the girls' filter, so nobody asks while that one is on.
+ */
 export const useStatusCounts = (filters: StudentFilters) =>
   useQuery({
     queryKey: studentKeys.statusCounts(countParams(filters)),
     queryFn: () => students.statusCounts(countParams(filters)),
+    enabled: filters.woman === '',
   });
 
-/** GET /students/teacher-options: the active teachers to filter by (loaded when the panel opens). */
+/** GET /students/teacher-options: every active teacher, loaded when the panel opens. */
 export const useTeacherOptions = (enabled: boolean) =>
-  useQuery({
-    queryKey: studentKeys.teacherOptions(),
-    queryFn: () => students.teacherOptions(),
-    enabled,
-    staleTime: 10 * 60_000,
-  });
+  useQuery({ ...teachersForQuery(call), enabled });
 
 /** GET /students page by page through its route, so each answer is parsed (R-STU-01, R-MOB-02). */
 export const useStudentList = (params: ListParams, pageSize = 25) =>
-  usePagedList<StudentListItem>({
+  usePagedList<StudentListItemView, StudentListPageView>({
     path: '/students',
     params,
     pageSize,

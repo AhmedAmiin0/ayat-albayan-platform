@@ -6,6 +6,13 @@ import { apiErrorCode } from '../../core/http';
 
 export type CourseMoveKind = 'teacher' | 'times';
 
+/** A student whose change of teacher was opened from a list, not from the file. */
+export interface ListedStudent {
+  name: string;
+  code: string | null;
+  openFile: () => void;
+}
+
 /** The query key of a student's course actions (invalidate it after a write). */
 export const courseActionsKey = (studentId: string): readonly ['course-actions', string] => [
   'course-actions',
@@ -47,6 +54,7 @@ const MOVE_CODES = [
   'custom_count_admin',
   'date_in_past',
   'days_count_mismatch',
+  'gender_rule',
   'no_change',
   'no_occurrences',
   'override_not_allowed',
@@ -64,6 +72,16 @@ export function courseStopErrorCode(error: unknown): CourseStopErrorCode {
   const code = apiErrorCode(error);
   return STOP_CODES.find((c) => c === code) ?? 'generic';
 }
+
+const NO_COURSE: readonly CourseMoveErrorCode[] = [
+  'course_finished',
+  'course_not_found',
+  'subscription_not_found',
+];
+
+/** Nothing is left to move: the teacher is chosen in the student's file instead. */
+export const hasNoCourse = (error: unknown): boolean =>
+  NO_COURSE.includes(courseMoveErrorCode(error));
 
 /** The `t.courseActions.errors` key of a failed teacher / time change. */
 export function courseMoveErrorCode(error: unknown): CourseMoveErrorCode {

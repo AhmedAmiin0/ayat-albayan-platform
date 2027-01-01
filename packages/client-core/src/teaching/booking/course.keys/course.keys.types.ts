@@ -8,6 +8,12 @@ export interface CourseRef {
   subscriptionId: string;
 }
 
+/** Without `subscriptionId`: the student's current package. */
+export interface CourseMoveRef {
+  studentId: string;
+  subscriptionId?: string | undefined;
+}
+
 export interface PauseWindow {
   studentId: string;
   from: string;
@@ -16,7 +22,7 @@ export interface PauseWindow {
 
 export interface CourseKeys {
   stopPreview: (ref: CourseRef) => CourseKey;
-  move: (ref: CourseRef, kind: CourseMoveKind) => CourseKey;
+  move: (ref: CourseMoveRef, kind: CourseMoveKind) => CourseKey;
   current: (studentId: string, source: string | null) => CourseKey;
   teachers: (studentId: string) => CourseKey;
   card: (studentId: string, tree: CardTree) => CourseKey;
