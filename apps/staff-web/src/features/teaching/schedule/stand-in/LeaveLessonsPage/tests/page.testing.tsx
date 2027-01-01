@@ -46,7 +46,7 @@ export const pressedIn = (row: HTMLElement) =>
     .getAllByRole('button', { pressed: true })
     .map((b) => b.textContent);
 
-/** «بديل» pressed on each: the proposals of these rows are accepted by hand. */
+/** Presses the stand-in choice on each: the proposals of these rows are accepted by hand. */
 export const accept = async (...rows: CoverRow[]) => {
   for (const row of rows) await choose(row, 'stand_in');
 };
