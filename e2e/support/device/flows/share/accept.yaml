@@ -1,0 +1,9 @@
+# Android's box accepted after a long read: the share starts.
+appId: ${APP}
+---
+- tapOn:
+    id: 'android:id/button1'
+- extendedWaitUntil:
+    visible: 'تشارك شاشتك الآن'
+    timeout: 20000
+- takeScreenshot: ${WHO}-71-sharing-after-the-wait

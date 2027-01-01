@@ -1,0 +1,12 @@
+# The teacher's Quran page opens on the student's phone by itself, with its text.
+appId: com.ayatalbayan.family
+---
+- extendedWaitUntil:
+    visible:
+      id: 'mushaf-where'
+    timeout: 60000
+- extendedWaitUntil:
+    notVisible: 'جارٍ تحميل الصفحة.*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: family-53-quran-page

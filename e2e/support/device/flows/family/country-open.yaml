@@ -1,0 +1,11 @@
+# The country picker (a React Native Modal, its own window) opened on the screen as it is now.
+appId: com.ayatalbayan.family
+---
+- extendedWaitUntil:
+    visible: 'الدولة: .*'
+    timeout: 60000
+- tapOn: 'الدولة: .*'
+- extendedWaitUntil:
+    visible: 'اختر الدولة'
+    timeout: 10000
+- takeScreenshot: secure-modal-after-rebuild
