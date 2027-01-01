@@ -94,20 +94,20 @@ test.each([
   },
 );
 
-test('the choice of a gender does not flash up while the second question is on its way', async () => {
+test('the choice of a gender stays while the second question is on its way, as without the rule', async () => {
   mockApi.onRead(async ({ path }) =>
     path.includes('studentId=') ? [] : new Promise(() => undefined),
   );
   await show({ students: [{ id: 's-1' }] });
   await waitFor(() => expect(mockApi.reads()).toHaveLength(2));
   expect(screen.getByText(t.common.loading)).toBeTruthy();
-  expect(genderPills()).toBeNull();
+  expect(genderPills()).toBeTruthy();
 });
 
-test('no woman is free where a woman was wished for, whoever the student is', async () => {
+test('a wish for a woman that nobody meets reads as before the rule', async () => {
   serve([]);
   await show({ students: [{ id: 's-1' }], gender: 'female' });
-  expect(await screen.findByText(words.nobody)).toBeTruthy();
+  expect(await screen.findByText(t.booking.noTeachers)).toBeTruthy();
 });
 
 test('a second question that failed is no answer: one tap asks again', async () => {

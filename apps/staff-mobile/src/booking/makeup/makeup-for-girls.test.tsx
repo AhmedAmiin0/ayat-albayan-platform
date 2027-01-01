@@ -108,10 +108,11 @@ test('while her lists are on the way the man of the missed lesson is not suggest
   expect(keep(omar.display_name_ar)).toBeNull();
 });
 
-test('a teacher no list holds, such as one who left, may still be kept', async () => {
+test('a teacher who left is not offered for a girl: nobody knows whether he was a man', async () => {
   const away = { id: '12121212-1212-4212-8212-121212121212', display_name_ar: 'هدى' };
   await renderWithQuery(<MakeupWizard source={missedWith(away)} />);
   expect(await screen.findByText(t.genderRule.listNote)).toBeTruthy();
   await waitFor(() => expect(mockApi.reads()).toHaveLength(2 * PROGRAMS.length));
-  expect(keep(away.display_name_ar)).toBeTruthy();
+  await waitFor(() => expect(screen.queryByText(t.common.loading)).toBeNull());
+  expect(keep(away.display_name_ar)).toBeNull();
 });

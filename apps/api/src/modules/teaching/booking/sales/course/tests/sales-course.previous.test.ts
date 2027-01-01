@@ -89,6 +89,19 @@ describe('SalesCourse — the renewal of a running course', () => {
     expect(opts.endsOn).toBe('2026-12-01');
   });
 
+  it('days picked again after a clash at the payment: the teacher of the saved plan is settled', async () => {
+    const plan = {
+      ...{ teacherId: T1, byday: [1, 3], startTimeLocal: '18:00', tz: 'Asia/Riyadh' },
+      ...{ durationMin: 45, startsOn: '2026-11-08', package: '8', studentIds: [S1] },
+    };
+    const request = bookingRequestSchema.parse(plan);
+    const draft = { subscriptionId: SUB2, request, savedBy: 'a1', savedAt: '2026-10-18T07:00:00Z' };
+    const { options } = setup(false, { ...noDrafts, get: async () => draft });
+    const again = { ...request, byday: [0, 4] };
+    expect((await options(again)).isTeacherSettled).toBe(true);
+    expect(await options({ ...again, teacherId: S1 })).not.toHaveProperty('isTeacherSettled');
+  });
+
   it('days that overlap the running course are still refused (course_exists)', async () => {
     const body = { teacherId: 'a0000000-0000-4000-8000-000000000001', byday: [0, 2], startTimeLocal: '17:00', tz: 'Asia/Riyadh', durationMin: 45, startsOn: '2026-10-25', package: '8', studentIds: [S1] };
     const e: unknown = await setup().options(bookingRequestSchema.parse(body)).catch((x: unknown) => x);

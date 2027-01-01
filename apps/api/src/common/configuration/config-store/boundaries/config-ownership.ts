@@ -39,5 +39,14 @@ export function mayDescribe(user: AuthUser, key: string): boolean {
   return owner === null || OWNER_MAY_DESCRIBE[owner](user);
 }
 
-/** Google rows are listed to base admins only (docs/26 §2f). */
-export const mayView = (user: AuthUser, key: string): boolean => ownerOf(key) !== 'google_sync' || isAdmin(user);
+/** Owners whose rows not every reader of the entries gets (docs/26 §2f). */
+const OWNER_MAY_VIEW: Partial<Record<SettingOwner, (user: AuthUser) => boolean>> = {
+  google_sync: isAdmin,
+  // Read on its own route only: an app from before this owner refuses the whole answer over it.
+  gender_rule: () => false,
+};
+
+export function mayView(user: AuthUser, key: string): boolean {
+  const owner = ownerOf(key);
+  return owner === null || (OWNER_MAY_VIEW[owner]?.(user) ?? true);
+}

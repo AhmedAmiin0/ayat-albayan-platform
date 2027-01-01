@@ -62,6 +62,7 @@ describe('POST /sales/payment-links with the subscribe step’s «المعلم/�
 
   it('a man for a girl: 409 gender_rule, nothing made, nor on the retry of the form (R-OPEN)', async () => {
     s.teachers.ensure.mockRejectedValue(conflict('gender_rule'));
+    s.teachers.assertFits.mockRejectedValue(conflict('gender_rule'));
     const first = await create({ teacherId: TEACHER });
     s.links.byRequest.mockResolvedValueOnce(linkRow());
     const retry = await create({ teacherId: TEACHER });
@@ -71,6 +72,17 @@ describe('POST /sales/payment-links with the subscribe step’s «المعلم/�
     expect(m.subs.insert).not.toHaveBeenCalled();
     expect(s.links.insert).not.toHaveBeenCalled();
     expect(s.teachers.assign).not.toHaveBeenCalled();
+  });
+
+  it('a retry of the form gets its link although the teacher has gone inactive since', async () => {
+    s.teachers.ensure.mockRejectedValue(badRequest('teacher_not_found'));
+    s.links.byRequest.mockResolvedValueOnce(linkRow());
+    const res = await create({ teacherId: TEACHER });
+    expect(res.statusCode).toBe(201);
+    expect(s.teachers.assertFits).toHaveBeenCalledWith({
+      studentId: STUDENT_ID,
+      teacherId: TEACHER,
+    });
   });
 
   it('a teacher for a student not hers: 403 not_your_student, no package, no link, nothing assigned', async () => {

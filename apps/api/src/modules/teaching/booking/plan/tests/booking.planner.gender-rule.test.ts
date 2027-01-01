@@ -44,6 +44,12 @@ describe('a booking never brings a man and a girl together (R-OPEN)', () => {
     await expect(onFile.prepare(newChild('female'))).resolves.toBeDefined();
   });
 
+  it('asks nothing about the teacher of a plan that was asked before its payment', async () => {
+    const man = planner(aManForAGirl(IDS.teacher, [IDS.s2]));
+    await expect(man.prepare(booking(), { isTeacherSettled: true })).resolves.toBeDefined();
+    await expect(man.conflicts(booking(), { isTeacherSettled: true })).resolves.toEqual([]);
+  });
+
   it('lets the man who teaches her already go on', async () => {
     const students = [IDS.s1, IDS.s2].map((id) => aStudentFile({ id, teacher_id: IDS.teacher }));
     const his = aFit({ teachers: { [IDS.teacher]: 'male' }, students });

@@ -13,6 +13,7 @@ import {
 import { courseFacts } from '@/modules/teaching/booking/core/course-read';
 import type { PrepareOptions } from '@/modules/teaching/booking/plan/booking.planner';
 import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
+import { settledTeacher } from '@/modules/teaching/booking/sales/course-draft/course-draft.rules';
 import { SalesCourseRepo } from './sales-course.repo';
 import { courseProblem } from './sales-course.rules';
 import { httpError } from '@/common/http/errors';
@@ -65,7 +66,8 @@ export class SalesCourse {
     const course = { package: sub.package, subscriptionId: sub.id, follows: previous?.subscriptionId ?? null };
     const firstDay = plannedCourseFirstDay({ rule: { ...req, single: false }, now });
     const back = await this.start.back(sub, firstDay ?? req.startsOn);
-    return { invoiceWaived: true, endsOn, course, ...back };
+    const settled = settledTeacher(await this.drafts.get(sub.id), req);
+    return { invoiceWaived: true, endsOn, course, ...settled, ...back };
   }
 
   /**

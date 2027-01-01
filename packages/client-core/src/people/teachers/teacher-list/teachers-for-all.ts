@@ -10,13 +10,9 @@ export function teachersFor({ id, gender, named }: TaughtChild): TeachersFor {
 /**
  * Whose list to ask for beside an empty one: it does not say whether the girls' rule is on, and
  * only that rule leaves teachers out, so teachers for anybody but none for this child say so.
- * Where a woman was wished for, an empty list needs no second question: no woman is there.
  */
-export const askedOnceMore = ({
-  data,
-  asked,
-}: Pick<TeacherListAnswer, 'data' | 'asked'>): readonly TaughtChild[] =>
-  data?.length === 0 && asked !== 'female' ? [{}] : [];
+export const askedOnceMore = ({ data }: Pick<TeacherListAnswer, 'data'>): readonly TaughtChild[] =>
+  data?.length === 0 ? [{}] : [];
 
 /** Nobody can be chosen, told only once `askedOnceMore` is answered: the reason hangs on it. */
 export const isListEmpty = (

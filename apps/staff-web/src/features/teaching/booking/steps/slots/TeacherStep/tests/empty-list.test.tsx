@@ -53,16 +53,16 @@ describe('the teacher step when nobody may teach her (R-OPEN)', () => {
     mockApi.onRead(byPath((path: string) => (path.includes(ALI.id) ? [] : forAnybody)));
     showStep({ draft: { students: [ALI] } });
     await vi.waitFor(() => expect(mockApi.reads()).toHaveLength(2));
-    expect(genderChips()).toBeNull();
+    expect(genderChips()).toBeTruthy();
     answerForAnybody([MAN]);
     expect(await screen.findByText(G.nobody)).toBeTruthy();
     expect(genderChips()).toBeNull();
   });
 
-  it('says so when a woman was wished for, though the page does not know her gender', async () => {
+  it('a wish for a woman that nobody meets reads as before the rule', async () => {
     answers({ [ALI.id]: [], 'program=quran': [] });
     showStep({ draft: { students: [ALI], genderPref: 'female' } });
-    expect(await screen.findByText(G.nobody)).toBeTruthy();
+    expect(await screen.findByText(t.booking.noTeachers)).toBeTruthy();
   });
 
   it('shows the alert, not a guess, when the second question fails', async () => {

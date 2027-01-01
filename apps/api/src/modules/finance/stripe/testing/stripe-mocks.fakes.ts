@@ -35,7 +35,7 @@ export function stripeMocks() {
     events: { begin: vi.fn(), done: vi.fn() },
     limit: { check: vi.fn() },
     push: { notifyProfiles: vi.fn(), notifyAdmins: vi.fn(), notifySales: vi.fn() },
-    teachers: { ensure: vi.fn(), assign: vi.fn(), options: vi.fn() },
+    teachers: { ensure: vi.fn(), assertFits: vi.fn(), assign: vi.fn(), options: vi.fn() },
     stripe: {
       accounts: { retrieveCurrent: vi.fn() },
       countrySpecs: { retrieve: vi.fn() },

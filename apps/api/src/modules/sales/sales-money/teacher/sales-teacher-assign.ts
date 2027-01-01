@@ -32,10 +32,16 @@ export class SalesTeacherAssign {
    * the cached list would else leave a saved package and a retry with another pick (a new
    * clientRequestId) a second one.
    */
-  async ensure({ studentId, teacherId }: TeacherPick): Promise<void> {
+  async ensure(pick: TeacherPick): Promise<void> {
+    const { teacherId } = pick;
     const data = maybe(await this.db.from('teachers').select('id').eq('id', teacherId).eq('status', 'active').maybeSingle());
     if (!data) throw badRequest('teacher_not_found');
-    await this.fit.assertPair({ teacherId, studentIds: [studentId] });
+    await this.assertFits(pick);
+  }
+
+  /** 409 gender_rule alone: a link that is made already does not ask whether he is still active. */
+  assertFits({ studentId, teacherId }: TeacherPick): Promise<void> {
+    return this.fit.assertPair({ teacherId, studentIds: [studentId] });
   }
 
   /** 400 teacher_not_found for an unknown or inactive teacher; true when the teacher changed. */

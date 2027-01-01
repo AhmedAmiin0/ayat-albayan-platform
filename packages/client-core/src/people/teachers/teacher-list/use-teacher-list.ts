@@ -4,32 +4,28 @@ import type { TeacherListKind } from './teacher-list.schemas';
 import type { TeacherListAnswer, TeacherListHead } from './teacher-list.types';
 
 /**
- * How the list was made, null before the first answer. The last answer stays while the next one
- * loads and over an empty list, which doesn't say how it was made.
+ * How the list was made; ordinary until an answer says otherwise. The last answer stays while the
+ * next one loads and over an empty list, which doesn't say how it was made.
  */
-function useListKind({ data, isPending }: TeacherListAnswer): TeacherListKind | null {
-  const [last, setLast] = useState<TeacherListKind | null>(null);
-  const settled = last ?? (isPending ? null : 'ordinary');
-  const kind = data?.length ? teacherListKind(data) : settled;
+function useListKind({ data }: TeacherListAnswer): TeacherListKind {
+  const [last, setLast] = useState<TeacherListKind>('ordinary');
+  const kind = data?.length ? teacherListKind(data) : last;
   if (kind !== last) setLast(kind);
   return kind;
 }
 
 const isEmpty = ({ data }: TeacherListAnswer): boolean => data?.length === 0;
 
-/** A girl's list holds women alone, whatever was wished for; a wish for a man says so itself. */
-const wantsWoman = ({ isLeftOut, asked }: TeacherListAnswer): boolean =>
-  asked === 'female' || (isLeftOut && asked !== 'male');
-
-const missesWoman = (answer: TeacherListAnswer): boolean => isEmpty(answer) && wantsWoman(answer);
+/** The rule left every teacher out; a wish for a man is what emptied his list. */
+const missesWoman = (answer: TeacherListAnswer): boolean =>
+  isEmpty(answer) && answer.isLeftOut && answer.asked !== 'male';
 
 /** Nobody at all for a girl: a wish for the teacher's gender would not help. */
-const isPastWishing = (answer: TeacherListAnswer): boolean =>
-  answer.isLeftOut && !answer.asked && isEmpty(answer);
+const isPastWishing = (answer: TeacherListAnswer): boolean => missesWoman(answer) && !answer.asked;
 
 // A wish for a man made before the girl was added has to stay in sight to be taken back.
-const isWishable = (kind: TeacherListKind | null, { asked }: TeacherListAnswer): boolean =>
-  kind !== null && (kind !== 'women_only' || asked === 'male');
+const isWishable = (kind: TeacherListKind, { asked }: TeacherListAnswer): boolean =>
+  kind !== 'women_only' || asked === 'male';
 
 export function useTeacherList(answer: TeacherListAnswer): TeacherListHead {
   const kind = useListKind(answer);

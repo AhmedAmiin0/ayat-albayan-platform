@@ -61,7 +61,6 @@ export interface TeacherLists<T extends ListedCard> {
 export interface TeacherListAnswer {
   /** The API's answer; absent while it loads and after a failure. */
   data: readonly TeacherCard[] | undefined;
-  isPending: boolean;
   /** The list is empty because only women teach girls. */
   isLeftOut: boolean;
   /** The gender wished for a teacher. */

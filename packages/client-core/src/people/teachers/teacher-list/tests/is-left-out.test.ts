@@ -6,13 +6,11 @@ const ANYBODY = [{}];
 describe('an empty list does not say whether the rule is on (R-OPEN)', () => {
   it('it is compared with the list for anybody', () => {
     expect(askedOnceMore({ data: [] })).toEqual(ANYBODY);
-    expect(askedOnceMore({ data: [], asked: 'male' })).toEqual(ANYBODY);
   });
 
-  it('asks nothing more over teachers, before the answer, or where a woman was wished for', () => {
+  it('asks nothing more over teachers or before the answer', () => {
     expect(askedOnceMore({ data: [{ gender: 'male' }] })).toEqual([]);
     expect(askedOnceMore({ data: undefined })).toEqual([]);
-    expect(askedOnceMore({ data: [], asked: 'female' })).toEqual([]);
   });
 
   it('says that nobody is there only once the second answer tells why', () => {

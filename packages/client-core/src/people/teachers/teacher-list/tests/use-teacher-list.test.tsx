@@ -16,14 +16,12 @@ const only: TeacherCard = { gender: 'female', girl_list: 'women_only' };
 const plain: TeacherCard = { gender: 'female' };
 const loading: TeacherListAnswer = {
   data: undefined,
-  isPending: true,
   isLeftOut: false,
   words: WORDS,
 };
 const of = (data: TeacherCard[], over: Partial<TeacherListAnswer> = {}): TeacherListAnswer => ({
   ...loading,
   data,
-  isPending: false,
   ...over,
 });
 const LEFT_OUT = { isLeftOut: true };
@@ -45,8 +43,8 @@ describe('useTeacherList: what stands above the teachers of one student (R-OPEN)
     expect(show(of([{}])).result.current).toEqual(choice);
   });
 
-  it('says neither before the first answer', () => {
-    expect(show(loading).result.current).toMatchObject({ showsGender: false, note: undefined });
+  it('the choice of gender stands from the start, no note before the first answer', () => {
+    expect(show(loading).result.current).toMatchObject({ showsGender: true, note: undefined });
   });
 
   it('keeps the last answer while another program loads and over its empty list', () => {
@@ -89,9 +87,9 @@ describe('useTeacherList: what stands above the teachers of one student (R-OPEN)
     expect(show(of([])).result.current).toEqual(choice);
   });
 
-  it('an empty list of women says that no woman is there, for whomever it was asked', () => {
+  it('an empty list the rule did not empty says nothing of women, whatever was wished for', () => {
     const women = show(of([], { asked: 'female' }));
-    expect(women.result.current).toMatchObject({ showsGender: true, nobody: 'no woman free' });
+    expect(women.result.current).toMatchObject({ showsGender: true, nobody: undefined });
     expect(show(of([{}], { asked: 'female' })).result.current.nobody).toBe(undefined);
   });
 
@@ -104,6 +102,6 @@ describe('useTeacherList: what stands above the teachers of one student (R-OPEN)
   });
 
   it('a failed list still lets the person choose', () => {
-    expect(show({ ...loading, isPending: false }).result.current.showsGender).toBe(true);
+    expect(show(loading).result.current.showsGender).toBe(true);
   });
 });

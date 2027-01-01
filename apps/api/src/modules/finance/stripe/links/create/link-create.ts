@@ -102,7 +102,8 @@ export class LinkCreate {
     if (!mine) throw conflict('client_request_reused');
     const row = await this.deps.links.get(replay.id);
     if (!row) throw notFound('link_not_found');
-    await this.ensureTeacher(input);
+    const { studentId, teacherId } = input;
+    if (teacherId) await this.extra.sales.teachers.assertFits({ studentId, teacherId });
     await this.assign(input, user);
     return this.deps.views.one(row);
   }

@@ -85,7 +85,7 @@ export class BookingPlanner {
 
   /** POST /booking/check: the series' clashes, nothing written, never a 409 conflict. */
   async conflicts(req: BookingRequest, opts: PrepareOptions = {}): Promise<Conflict[]> {
-    const { teacher, who } = await this.parties.pairing(req);
+    const { teacher, who } = await this.parties.pairing(req, opts.isTeacherSettled);
     return (await this.series(req, { teacher, who, endsOn: opts.endsOn, exclude: opts.excludeLessonIds })).conflicts;
   }
 
