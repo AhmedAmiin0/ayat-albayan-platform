@@ -4,7 +4,7 @@ import { lessonActionRoutes, type CancelRequest } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { t, useAppForm } from '@ab/web-kit';
 import { cancelLesson, LESSON_ERROR_TEXT, LESSONS_KEY } from '@/features/teaching/schedule/api';
-import { useSharedCourse } from '@/features/teaching/course-shared';
+import { useSharedCourse } from '@/lib/course-shared';
 import { CORRECT_BY } from '@/features/teaching/schedule/correct/correct-by';
 import type { CancelFormProps } from './CancelForm.types';
 

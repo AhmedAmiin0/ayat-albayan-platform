@@ -26,6 +26,14 @@ interface CourseStopFormProps {
   chatPhone?: string | undefined;
 }
 
+/** Why the sheet stays shut: nothing was read, or the course is shared since it was. */
+function useStopErrors({ data, error }: Pick<ReturnType<typeof useStopPreview>, 'data' | 'error'>) {
+  const { textOf } = useSharedCourse();
+  const errorText = (failed: unknown) => textOf(failed) ?? stopErrorText(failed);
+  const unread = error && !data ? stopErrorText(error) : null;
+  return { refusal: textOf(error) ?? unread, errorText };
+}
+
 /** Required reason and one clientRequestId per sheet (rule 8); the money is the user's choice. */
 export function CourseStopForm({ sub, onDone, onClose, chatPhone }: CourseStopFormProps) {
   const [reason, setReason] = useState('');
@@ -36,17 +44,14 @@ export function CourseStopForm({ sub, onDone, onClose, chatPhone }: CourseStopFo
   const stop = useStopCourse(sub.studentId);
   const view = useStopMoney(preview.data);
   const [finished, setFinished] = useState<StopDone | null>(null);
-  const shared = useSharedCourse();
-  const errorText = (error: unknown) => shared.textOf(error) ?? stopErrorText(error);
+  const { refusal, errorText } = useStopErrors(preview);
   const s = t.courseActions.stop;
   if (finished) {
     const close = () => onDone(finished.head);
     return <StopDoneView done={finished} chatPhone={chatPhone} onClose={close} />;
   }
-  if (!preview.data) {
-    if (preview.isError) return <ErrorLine message={errorText(preview.error)} />;
-    return <SheetLines lines={[t.common.loading]} />;
-  }
+  if (refusal) return <ErrorLine message={refusal} />;
+  if (!preview.data) return <SheetLines lines={[t.common.loading]} />;
   const { stopped, currency } = preview.data;
   if (stopped) return <SheetLines lines={stoppedLines(stopped)} />;
   const check = stopFormCheck({ money: view.result, text: view.state.text, reason, tried });

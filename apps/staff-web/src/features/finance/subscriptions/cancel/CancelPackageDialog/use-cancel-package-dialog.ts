@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { usePackageCancelCheck } from '@/features/finance/subscriptions/cancel/package-cancel-check';
 import { moneyFormText } from '@/features/finance/subscriptions/format';
-import { useSharedCourse } from '@/features/teaching/course-shared';
+import { useSharedCourse } from '@/lib/course-shared';
 import type { CancelPackageDialogProps } from './CancelPackageDialog.types';
 
 const doneText = (lessons: number): string =>

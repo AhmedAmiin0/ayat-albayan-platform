@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { guidOf, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixture';
-import { held, openForm, pickLayan, PREVIEW, radio } from './place-form-harness';
+import { held, PREVIEW } from './place-form-fixture';
+import { openForm, pickLayan, radio } from './place-form-harness';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({

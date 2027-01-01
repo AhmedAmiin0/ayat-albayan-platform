@@ -14,7 +14,7 @@ import { t, useAppForm } from '@ab/web-kit';
 import { usePermissions } from '@/features/people/auth';
 import { courseStopPreviewQuery, useStopCourse } from '@/features/teaching/course-actions/api';
 import { stopMoneyView } from '@/features/teaching/course-actions/refund/stop-money-view';
-import { useSharedCourse } from '@/features/teaching/course-shared';
+import { useSharedCourse } from '@/lib/course-shared';
 import type { StopCourseDialogProps } from './StopCourseDialog.types';
 import { stopIssues } from './stop-issues';
 
@@ -88,7 +88,7 @@ export function useStopCourseDialog(props: StopCourseDialogProps) {
     done: doneView(finished, props),
     money: { ...live.view, set },
     liveMoney: onLine ? null : live.check.money,
-    open: preview.data?.stopped === null,
+    open: !preview.error && preview.data?.stopped === null,
     sending: stop.isPending,
   };
 }

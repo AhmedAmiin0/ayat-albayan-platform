@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { t, useAppForm, useClock, useViewerTz } from '@ab/web-kit';
 import { isMakeup } from '@/features/teaching/booking';
-import { useSharedCourse } from '@/features/teaching/course-shared';
+import { useSharedCourse } from '@/lib/course-shared';
 import {
   conflictsOf,
   LESSON_FORM_TEXT,

@@ -3,7 +3,7 @@ import type { CoursePausePreview } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { t, useViewerTz } from '@ab/web-kit';
 import { coursePausePreviewQuery } from '@/features/teaching/course-pause/api';
-import { useSharedCourse } from '@/features/teaching/course-shared';
+import { useSharedCourse } from '@/lib/course-shared';
 import { pauseLines } from '@/features/teaching/course-pause/pause-form';
 import type { PausePreviewLineProps } from './PausePreviewLine.types';
 

@@ -2,7 +2,7 @@ import type { BookedCourse, CourseChangeCheck } from '@ab/shared';
 import { counted } from '@ab/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, FormAlert, t, useClock, useViewerTz } from '@ab/web-kit';
-import { useSharedCourse } from '@/features/teaching/course-shared';
+import { useSharedCourse } from '@/lib/course-shared';
 import { conflictsOf, lessonErrorText } from '@/features/teaching/schedule';
 import { ConflictNotice } from '@/features/teaching/schedule/reschedule/ConflictNotice';
 import { dateLabel } from '@/features/teaching/schedule';

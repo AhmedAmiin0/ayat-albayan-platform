@@ -1,4 +1,4 @@
-import { placeErrorText, useStudentPlace } from '@ab/client-core';
+import { placeRefusals, useStudentPlace } from '@ab/client-core';
 import type { PlaceAction } from '@ab/schedule';
 import { call, pathKey, t, whenText } from '@ab/mobile-kit';
 import { useViewerClock } from '@/core/lib/clock';
@@ -21,9 +21,8 @@ export function useStudentPlaceForm({ lesson, action, onDone }: StudentPlaceForm
     ...{ lesson, action, onDone: () => onDone(text.done) },
   });
   const when = (at: string) => whenText(at, viewer.tz, viewer);
-  const said = { words, when, lessonAt: lesson.starts_at, scope: place.scope };
-  const textOf = (error: unknown, fallback: string) =>
-    error ? placeErrorText(error, { ...said, fallback }) : null;
+  const texts = { words, when, lessonAt: lesson.starts_at };
+  const fallbacks = { fallback: t.common.error, previewFallback: words.previewFailed };
   return {
     text,
     place,
@@ -33,7 +32,6 @@ export function useStudentPlaceForm({ lesson, action, onDone }: StudentPlaceForm
       disabled: place.isSaving,
     })),
     pickLeaving: (id: string) => place.pick(place.leaving.find((s) => s.id === id) ?? null),
-    error: textOf(place.error, t.common.error),
-    previewError: textOf(place.previewError, words.previewFailed),
+    ...placeRefusals(place, { ...texts, ...fallbacks }),
   };
 }
