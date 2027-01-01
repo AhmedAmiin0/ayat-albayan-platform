@@ -19,6 +19,8 @@
         "$TURBO_ROOT$/apps/api/src/modules/messaging/**",
         "$TURBO_ROOT$/apps/api/src/modules/messaging/inbox/files/pdf/pdf-sandbox.ts",
         "$TURBO_ROOT$/apps/api/src/config/role/drain/lb-check.ts",
+        "$TURBO_ROOT$/apps/api/src/modules/reporting/report-pdf/report-pdf.publisher.ts",
+        "$TURBO_ROOT$/apps/api/src/**/*.work.ts",
         "$TURBO_ROOT$/e2e/areas.json",
         "$TURBO_ROOT$/e2e/shard-durations.json",
         "$TURBO_ROOT$/e2e/tests/**",
