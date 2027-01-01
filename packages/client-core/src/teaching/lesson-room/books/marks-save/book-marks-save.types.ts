@@ -1,7 +1,7 @@
 import type { PageMarkInput, SavePageMarks } from '@ab/shared';
 import type { Call } from '../../../../core/http';
 import type { MarksStudent, SaveStatus } from '../../mushaf';
-import type { LessonBand, LessonRing } from '../store';
+import type { LessonBand, LessonRing, LessonWord } from '../store';
 
 export interface SaveBookMarksInput {
   lessonId: string;
@@ -15,10 +15,12 @@ export interface BookBatchKeyInput {
   make: () => string;
 }
 
-/** What the room saves: the lesson's rings and bands to one student's report. */
+/** What the room saves: the lesson's rings, bands and typed words to one student's report. */
 export interface BookMarksInput {
   rings: LessonRing[];
   bands: LessonBand[];
+  /** Typed book word marks (docs/74 Phase 2); none from a room that has no typed book. */
+  words?: LessonWord[];
   studentId: string;
 }
 
@@ -34,6 +36,7 @@ export interface RoomBookMarksSaveInput {
 export interface BookSaveRoom {
   rings: LessonRing[];
   bands: LessonBand[];
+  words?: LessonWord[];
   onSaveMarks: SaveBookMarks | null;
   students: readonly MarksStudent[];
 }

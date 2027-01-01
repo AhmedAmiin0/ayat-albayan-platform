@@ -30,6 +30,7 @@ describe('uploadSigned', () => {
       method: 'PUT',
       headers: { 'Content-Type': 'image/jpeg', 'If-None-Match': '*' },
       body: FILE.body,
+      signal: expect.any(AbortSignal),
     });
     expect(from).not.toHaveBeenCalled();
   });

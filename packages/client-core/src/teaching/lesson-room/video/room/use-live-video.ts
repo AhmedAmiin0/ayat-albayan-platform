@@ -16,6 +16,11 @@ interface LiveVideoInput {
   role: JoinRole | null;
   /** In our classroom, connected and known in the room: the store rides the port. */
   live: boolean;
+  /**
+   * Still in the room, maybe reconnecting for a moment: the stage stays (the player keeps its
+   * place) while the sync waits for `live`. Absent: the same as `live`.
+   */
+  present?: boolean;
   port: VideoRoomPort;
 }
 
@@ -29,10 +34,10 @@ const hold = (identity: string | null, role: JoinRole | null): Held => ({
  * while live. `open`: a video is on and this viewer is in the room.
  */
 export function useLiveVideo(input: LiveVideoInput): { video: VideoStore; open: boolean } {
-  const { identity, role, live, port } = input;
+  const { identity, role, live, port, present = live } = input;
   const [held, setHeld] = useState<Held>(() => hold(identity, role));
   if (held.identity !== identity) setHeld(hold(identity, role));
   useVideoSync(held.video, live ? port : null);
   const shown = useVideoOpen(held.video);
-  return { video: held.video, open: live && shown };
+  return { video: held.video, open: present && shown };
 }

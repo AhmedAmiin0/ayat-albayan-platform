@@ -24,8 +24,9 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 - The Quran stays built in (docs/73), not a row: the sheet lists it first when its switch is on.
 - Permission keys, area `classroom` in `packages/catalog/src/permissions/catalog.data.ts`:
   `books.manage` (upload for others, assign teachers, rename, disable; seeded to admin) and
-  `books.upload_own` (a teacher uploads books only they see; granted by the admin, seeded to no
-  one). The roles screens (web and the admin phone app) list both.
+  `books.upload_own` (a teacher uploads books only they see; every teacher holds it since docs/78).
+  An admin without a teacher record who uploads from a room adds to the library, unassigned
+  (docs/81 §7). The roles screens (web and the admin phone app) list both.
 - Staff web «مكتبة الحلقات» under admin: list, upload, assign (all teachers or chosen ones),
   enable switch, retry a failed book. The admin phone app lists books and toggles them.
 - Disabling hides a book from every picker; nothing is deleted, and old reports keep its title.
@@ -33,8 +34,11 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
 ## PDF to pages (server only)
 - Upload: a new private bucket `lesson-books` (docs/45; its cap and type list in
   `store/bucket-rules.ts`, `application/pdf` only); the API signs a PUT to
-  `<id>/<version>/source.pdf`. `books_max_mb` (default and ceiling 15: what the PDF sandbox
-  holds, docs/09) and `books_max_pages` (default 400) are settings. On «uploaded» the API reads the first bytes
+  `<id>/<version>/source.pdf`. `books_max_mb` (default and ceiling 50) and `books_max_pages`
+  (default 400) are settings. ayat-pdf takes a book once (`/book-open?v=<version>`: written to its
+  /tmp as it arrives and checked against the version), then renders each page from that file
+  (`/book-at?page=n&v=<version>`); its limits (256 MB, /tmp 96 MB) come from
+  book-render-bench.yml. A phone sends at most 15 MB (no file-system module in its builds). On «uploaded» the API reads the first bytes
   (`%PDF-`), never trusting the name or the client's type, then queues the job.
 - Job `books.render` (pg-boss, singleton key `book:<id>:<version>`, so a repeat does nothing new):
   `pdfinfo` for the page count, then `pdftoppm -jpeg -jpegopt quality=80 -scale-to-x 1280
@@ -43,11 +47,16 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
   `failed` with «الملف محمي أو تالف»; retry re-queues the same key.
 - Pages are private. `GET /lessons/:id/books/:bookId/pages?from&to` (at most 5 pages) returns URLs
   signed for 10 minutes to the lesson's teacher and the lesson's student and guardian, and only for
-  a book that teacher may open. A page key holds the version, so a page never changes: the files
+  a book that teacher may open. An internal meeting has the same calls under `/meetings/:id/books`
+  (docs/82 §3). A page key holds the version, so a page never changes: the files
   host sends `Cache-Control: private, max-age=31536000, immutable` for the `lesson-books` bucket
   (deploy/staging/lb/Caddyfile), and clients cache pages by `bookId:version:page`.
 
 ## In the room (extends docs/73)
+- Books show in lessons held in our classroom and in internal meetings, for whoever leads the room;
+  never in a Google Meet lesson. Who sees which book in a meeting is the table of docs/82 §3.
+- One button beside «الكتب» hides the shared page for everyone and shows it again (docs/82 §4); on the
+  web a slide marks each word it crosses (docs/82 §5).
 - A title chip «نور البيان ▾» above the shared page opens the teacher's «الكتب» sheet: the Quran,
   then every ready, enabled book open to that teacher, most recent first, with a search field past
   8 books. With `books.upload_own`, «رفع ملف PDF» at the end (web file input; staff phone through
@@ -142,5 +151,5 @@ admin library and room on web), then PR B (both phone apps, OTA only). Phase 2 a
    teacher proofreads it.
 
 ## Defaults the owner can change
-- Teachers cannot upload until the admin grants `books.upload_own`.
-- 15 MB and 400 pages per PDF; pages as 1280 px JPEG.
+- Every teacher may upload their own PDFs; the admin can take `books.upload_own` away from the role.
+- 50 MB (15 MB from a phone) and 400 pages per PDF; pages as 1280 px JPEG.

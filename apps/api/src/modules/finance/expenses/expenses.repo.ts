@@ -3,9 +3,20 @@ import type { ExpenseCategoryView, ExpenseView } from '@ab/money';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { MAX_ROWS } from '@/common/db/read-all';
-import { done, isUniqueViolation, maybe, one, pgError, rows } from '@/common/db/errors';
+import {
+  done,
+  isUniqueViolation,
+  maybe,
+  one,
+  pgError,
+  rows,
+  uniqueViolationMentions,
+} from '@/common/db/errors';
 
 export type ExpenseRow = Tables<'expenses'>;
+
+const EXPENSE_COLUMNS =
+  'id, month, category, amount, currency, note, created_at, updated_at, created_by, paid_on, vendor, method, receipt_path, recurring, is_draft, template_id, client_request_id';
 
 export function toExpenseView(row: ExpenseRow): ExpenseView {
   return {
@@ -49,9 +60,21 @@ export class ExpensesRepo {
     return data;
   }
 
-  async insert(row: TablesInsert<'expenses'>): Promise<ExpenseRow> {
-    const data = one(await this.db.from('expenses').insert(row).select('*').single());
+  /** Null when the row's client_request_id is already stored: a retry raced the first save. */
+  async insert(row: TablesInsert<'expenses'>): Promise<ExpenseRow | null> {
+    const { data, error } = await this.db.from('expenses').insert(row).select('*').single();
+    if (uniqueViolationMentions(error, 'client_request_id')) return null;
+    if (error) throw pgError(error);
     return data;
+  }
+
+  /** The expense a form already recorded (its client_request_id), or null. */
+  async byRequest(clientRequestId: string): Promise<ExpenseRow | null> {
+    const query = this.db
+      .from('expenses')
+      .select(EXPENSE_COLUMNS)
+      .eq('client_request_id', clientRequestId);
+    return maybe(await query.maybeSingle());
   }
 
   async update(id: string, patch: TablesUpdate<'expenses'>): Promise<ExpenseRow> {

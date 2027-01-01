@@ -6,7 +6,7 @@ import type { BookPageImages, BookSandboxOpts } from './book.types';
 // pages come back; this process never runs poppler. Its errors are pdf-client's: 'unavailable'
 // and 'busy' are worth a retry, 'failed' is the file.
 
-/** Up to 15 MiB in, two renders, and a chat preview's run that may be ahead in the queue. */
+/** A whole book in (the ceiling), two renders, and a chat preview's run that may be ahead. */
 const BOOK_TIMEOUT_MS = 120_000;
 
 const infoAnswer = z.object({ pages: z.int().min(0) });
@@ -41,6 +41,30 @@ export async function askBookPage(
     bytes,
     opts: sandboxOf(opts),
   });
+  const p = parse(pageAnswer, answer);
+  return { jpg: decode(p.jpg), thumb: decode(p.thumb), w: p.w, h: p.h };
+}
+
+/**
+ * Sends the book once: ayat-pdf keeps it on disk (checked against `version`) and answers its page
+ * count; 0 = locked or broken.
+ */
+export async function askBookOpen(
+  bytes: Uint8Array,
+  input: { version: string } & BookSandboxOpts,
+): Promise<number> {
+  const { version, ...opts } = input;
+  const path = `/book-open?v=${version}`;
+  return parse(infoAnswer, await askSandbox({ path, bytes, opts: sandboxOf(opts) })).pages;
+}
+
+/** Page `page` of the book ayat-pdf keeps; PdfToolError('unavailable') once it no longer does. */
+export async function askBookAt(
+  input: { version: string; page: number } & BookSandboxOpts,
+): Promise<BookPageImages> {
+  const { version, page, ...opts } = input;
+  const path = `/book-at?page=${page}&v=${version}`;
+  const answer = await askSandbox({ path, bytes: new Uint8Array(0), opts: sandboxOf(opts) });
   const p = parse(pageAnswer, answer);
   return { jpg: decode(p.jpg), thumb: decode(p.thumb), w: p.w, h: p.h };
 }

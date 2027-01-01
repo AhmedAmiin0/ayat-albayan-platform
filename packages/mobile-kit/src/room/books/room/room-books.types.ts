@@ -1,7 +1,7 @@
-import type { Call } from '@ab/client-core';
-import type { BookStore, SaveBookMarks } from '@ab/client-core/books';
+import type { Call, Sha256 } from '@ab/client-core';
+import type { BookSlotUpload, BookStore, PickedFile, SaveBookMarks } from '@ab/client-core/books';
 import type { MarksStudent } from '@ab/client-core/mushaf';
-import type { JoinRole } from '@ab/schedule';
+import type { JoinRole, RoomTarget } from '@ab/schedule';
 import type { RoomData } from '../../model/room-data.types';
 import type { RoomSnapshot } from '../../model/room-types';
 
@@ -15,12 +15,32 @@ export interface BookRoomOptions {
   students?: readonly MarksStudent[] | undefined;
   /** Test seam: the API (the app's own by default). */
   call?: Call | undefined;
+  /** books.upload_own: the PDF upload at the end of the sheet. */
+  canUpload?: boolean | undefined;
+  /** settings.books_max_mb. */
+  maxMb?: number | undefined;
+  /** Test seams: the picker, the storage upload and the digest (the phone's own by default). */
+  pick?: BookPicker | undefined;
+  upload?: BookSlotUpload | undefined;
+  sha256?: Sha256 | undefined;
 }
 
-/** How the room reads a book's pages: the lesson and this viewer's room token. */
+/** The system file picker: a PDF, or null when the teacher backs out. */
+export type BookPicker = () => Promise<PickedFile | null>;
+
+/** What the sheet's upload row needs. */
+export interface BookUploadPorts {
+  call: Call;
+  maxMb: number;
+  pick: BookPicker;
+  upload: BookSlotUpload;
+  sha256: Sha256;
+}
+
+/** How the room reads a book's pages: its lesson or meeting and this viewer's token. */
 export interface BookAccess {
   call: Call;
-  lessonId: string;
+  target: RoomTarget;
   token: string;
 }
 
@@ -35,20 +55,23 @@ export interface RoomBooks {
   store: BookStore;
   /** A book is shared and this viewer is known in the room: its page takes the videos' place. */
   open: boolean;
-  /** A leader, the switch on, a lesson in our own classroom (not a Meet lesson). */
+  /** A leader, the switch on, a room of our own classroom (not a Meet lesson). */
   canShare: boolean;
-  /** Null when the room cannot read pages (a meeting, not joined yet). */
+  /** Null when the room cannot read pages (not joined yet). */
   access: BookAccess | null;
   onSaveMarks: SaveBookMarks | null;
   students: readonly MarksStudent[];
   sheet: BooksSheetState;
+  /** The line that a book shown again was refused. */
+  refused: BooksSheetState;
+  /** A leader who may share books and holds books.upload_own; else null. */
+  uploads: BookUploadPorts | null;
 }
 
 export interface BookJoin {
   role: JoinRole | null;
   meet: boolean;
-  /** The lesson of this room; null in a meeting. */
-  lessonId: string | null;
+  target: RoomTarget;
   /** The LiveKit room token: the credential of a page read. */
   token: string | null;
 }

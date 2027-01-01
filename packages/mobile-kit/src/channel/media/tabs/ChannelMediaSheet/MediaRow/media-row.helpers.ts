@@ -49,6 +49,7 @@ export const ROW_STYLE = {
 /** The row's parts, and its press: only an item with a link opens. */
 export function mediaRowView({ row, onOpen }: MediaRowProps) {
   const parts = rowParts(row);
-  const url = parts.item?.url;
-  return { ...parts, open: url ? () => onOpen(url) : undefined };
+  const { item } = parts;
+  const url = item?.url;
+  return { ...parts, open: item && url ? () => onOpen({ ...item, url }) : undefined };
 }

@@ -2,7 +2,7 @@ import { crmInboxErrorSchema, type CrmInboxError, type CrmInboxPerson } from '@a
 import { z } from 'zod';
 import { apiErrorCode } from '../../../../../core/http';
 import { crmListTabSchema, type CrmListTab } from '../crm-inbox-view';
-import type { CrmInboxWords } from './crm-inbox-words.types';
+import type { CrmHolder, CrmInboxWords } from './crm-inbox-words.types';
 
 type Words = CrmInboxWords;
 
@@ -26,6 +26,16 @@ export function crmAssignedText(
   const { assignedTo, assignedToMe } = words.actions;
   return assignee.id === me ? assignedToMe : assignedTo.replace('{name}', assignee.name);
 }
+
+/** Who has the open chat; a colleague the api does not name is said to have it. */
+export const crmHolderText = (words: Words, chat: CrmHolder, me: string | null): string =>
+  chat.held === true
+    ? words.actions.assignedToColleague
+    : crmAssignedText(words, chat.assignee, me);
+
+/** Nobody has the chat, so it may be claimed. */
+export const isCrmChatFree = ({ assignee, held }: CrmHolder): boolean =>
+  assignee === null && held !== true;
 
 type Refusal = (words: Words, winner: CrmInboxPerson | null) => string;
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { markKind } from '../quran/quran-keys.schemas';
 
 const TITLE_MAX = 120;
 const NOTE_MAX = 200;
@@ -23,3 +24,22 @@ export const reportPageLine = z.strictObject({
   notes: z.array(z.string().trim().min(1).max(NOTE_MAX)).max(NOTES_PER_LINE),
 });
 export type ReportPageLine = z.infer<typeof reportPageLine>;
+
+const WORD_MAX = 60;
+
+/**
+ * One marked word of a typed book the teacher kept (docs/74 Phase 2), with the book's title, the
+ * word and its letter as they were in the mark's own version. The PDF prints it as the book, the
+ * verse, the half and the word, then the kind (bookReport.verse in ar.json).
+ */
+export const reportVerseMark = z.strictObject({
+  book_id: z.uuid(),
+  book: z.string().trim().min(1).max(TITLE_MAX),
+  verse: z.int().min(1).max(999),
+  half: z.union([z.literal(0), z.literal(1)]),
+  word: z.string().trim().min(1).max(WORD_MAX),
+  letter: z.string().trim().min(1).max(WORD_MAX).nullable(),
+  kind: markKind,
+  note: z.string().trim().min(1).max(NOTE_MAX).nullable(),
+});
+export type ReportVerseMark = z.infer<typeof reportVerseMark>;

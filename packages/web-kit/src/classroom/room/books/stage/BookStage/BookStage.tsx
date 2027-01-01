@@ -1,6 +1,5 @@
 import { BookChip } from '@ab/web-kit/classroom/room/books/stage/BookChip';
 import { BookMarksPanel } from '@ab/web-kit/classroom/room/books/stage/BookMarksPanel';
-import { BookPageArea } from '@ab/web-kit/classroom/room/books/stage/BookPageArea';
 import { BookPageStatus } from '@ab/web-kit/classroom/room/books/stage/BookPageStatus';
 import { BookTools } from '@ab/web-kit/classroom/room/books/stage/BookTools';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
@@ -25,12 +24,12 @@ export function BookStage(props: BookStageProps) {
         <BookChip room={props.room} />
         {s.student && (
           <p role="status" className="text-xs text-ink-2">
-            {t.bookRoom.follow}
+            {s.followLine}
           </p>
         )}
         <div className="flex flex-1 flex-col gap-3 rounded-lg border border-gold-soft bg-page p-3 shadow-page">
           {s.at ? (
-            <BookPageArea room={props.room} at={s.at} pen={s.pen} />
+            <s.Area room={props.room} at={s.at} pen={s.pen} />
           ) : (
             <BookPageStatus failed onRetry={null} />
           )}
@@ -39,7 +38,7 @@ export function BookStage(props: BookStageProps) {
       <aside className="flex shrink-0 flex-col gap-3 empty:hidden lg:w-72">
         <BookTools room={props.room} pen={s.pen} />
         <BookMarksPanel room={props.room} />
-        {s.watches && <p className="text-xs text-ink-2">{t.bookRoom.watch}</p>}
+        {s.watches && <p className="text-xs text-ink-2">{s.watchLine}</p>}
       </aside>
     </section>
   );

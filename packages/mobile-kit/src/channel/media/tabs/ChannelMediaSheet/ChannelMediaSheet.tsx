@@ -1,4 +1,5 @@
 import { Modal, View } from 'react-native';
+import { PhotoViewer } from '../../../../chat-ui/photo/PhotoViewer';
 import { t } from '../../../../lib/i18n/i18n';
 import { space } from '../../../../theme';
 import { EmptyState } from '../../../../ui/feedback/EmptyState';
@@ -56,6 +57,9 @@ export function ChannelMediaSheet(p: ChannelMediaSheetProps) {
           ListEmptyComponent={<EmptyState title={v.words.empty[v.tab]} />}
         />
       </Screen>
+      {v.photo ? (
+        <PhotoViewer uri={v.photo.uri} label={v.photo.label} onClose={v.closePhoto} />
+      ) : null}
     </Modal>
   );
 }

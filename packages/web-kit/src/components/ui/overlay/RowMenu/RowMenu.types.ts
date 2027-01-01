@@ -15,3 +15,11 @@ export interface RowMenuProps {
   label: string;
   items: readonly RowMenuItem[];
 }
+
+export interface MenuPlaceInput {
+  /** The trigger's box in the viewport. */
+  rect: Pick<DOMRect, 'top' | 'bottom' | 'left' | 'right'>;
+  viewport: { width: number; height: number };
+  rtl: boolean;
+  items: number;
+}

@@ -15,7 +15,9 @@ export function useCrmRow({ row, search, serverNow }: CrmRowProps) {
   const scope = useCrmScope();
   const clock = useClock();
   const now = useNow();
-  const title = rowName(row, mode);
+  // A preview reads the row as its role does: a teacher's carries a ref, never a number.
+  const reader = scope.preview ?? mode;
+  const title = rowName(row, reader);
   const opened = { thread: row.thread, id: row.conversation_id, serverNow: serverNow ?? '' };
   return {
     link: chatLink(mode, openChat(search, row.thread)),
@@ -32,7 +34,7 @@ export function useCrmRow({ row, search, serverNow }: CrmRowProps) {
       lastLine: previewText(crmLastLine(row)),
       channel: W.channel[row.channel],
       status: W.status[row.status],
-      owner: rowOwner(row, mode),
+      owner: rowOwner(row, reader),
     },
     open: () => scope.open(opened),
   };

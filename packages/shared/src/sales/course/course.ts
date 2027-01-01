@@ -59,11 +59,12 @@ export function courseOpensOn(
 export const courseDaysFit = (perWeek: number | null, days: number): boolean =>
   days >= 1 && days <= (perWeek ?? Number.POSITIVE_INFINITY);
 
-/** Continue on the same days only when the previous course's days fit the new plan. */
+/**
+ * Continue on the same days only when the previous course's days fit the new plan; the admin's
+ * custom count (perWeek null) takes any number.
+ */
 export const continueFits = (view: Pick<SalesCourseView, 'previous' | 'perWeek'>): boolean =>
-  !!view.previous &&
-  view.perWeek !== null &&
-  courseDaysFit(view.perWeek, view.previous.days.length);
+  !!view.previous && courseDaysFit(view.perWeek, view.previous.days.length);
 
 /**
  * A weekly course rule (a schedule_rules row): not a trial and more than one day (a makeup or an

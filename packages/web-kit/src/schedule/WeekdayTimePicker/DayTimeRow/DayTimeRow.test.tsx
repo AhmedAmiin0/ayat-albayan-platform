@@ -7,7 +7,7 @@ import type { DayTimeRowProps } from './DayTimeRow.types';
 const row = (over: Partial<DayTimeRowProps> = {}): DayTimeRowProps => ({
   label: 'موعد يوم الأحد',
   title: 'الأحد',
-  status: { text: t.lessonTimes.pickTime, tone: 'act' },
+  status: { text: t.courseDays.status.none, tone: 'act' },
   open: true,
   onOpen: vi.fn(),
   part: 'afternoon',
@@ -33,7 +33,7 @@ describe('DayTimeRow: one day and its time', () => {
     const onOpen = vi.fn();
     render(<DayTimeRow {...row({ open: false, onOpen })} />);
     const region = screen.getByRole('region', { name: 'موعد يوم الأحد' });
-    expect(within(region).getByText(t.lessonTimes.pickTime)).toBeTruthy();
+    expect(within(region).getByText(t.courseDays.status.none)).toBeTruthy();
     expect(within(region).queryAllByRole('radio')).toHaveLength(0);
     const edit = within(region).getByRole('button', { name: t.common.edit });
     expect(edit.getAttribute('aria-expanded')).toBe('false');

@@ -7,13 +7,16 @@ import type { BookRowProps } from './BookRow.types';
 const w = t.bookLibrary;
 
 /** The row's switch and retry; assign and rename open the page's dialogs. */
-export function useBookRow({ book, onAssign, onRename }: BookRowProps) {
+export function useBookRow({ book, onAssign, onRename, onRead }: BookRowProps) {
   const writes = bookWrites(useQueryClient());
   const patch = useMutation(writes.patch);
   const retry = useMutation(writes.retry);
   return {
-    style: STATUS_STYLE[book.status],
-    statusText: w.status[book.status],
+    title: {
+      statusText: w.status[book.status],
+      style: STATUS_STYLE[book.status],
+      typed: book.kind === 'text',
+    },
     audienceText: w.audience[book.audience],
     pagesText: pagesText(book),
     switchLabel: w.switch.label.replace('{title}', book.title),
@@ -28,5 +31,8 @@ export function useBookRow({ book, onAssign, onRename }: BookRowProps) {
     retry: () => retry.mutate(book.id),
     assign: () => onAssign(book),
     rename: () => onRename(book),
+    typed: book.kind === 'text',
+    readLabel: w.typed.read.replace('{title}', book.title),
+    read: () => onRead(book),
   };
 }

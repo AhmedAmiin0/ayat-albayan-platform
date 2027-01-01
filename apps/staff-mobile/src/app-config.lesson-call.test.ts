@@ -16,3 +16,7 @@ test('links the lesson call module and applies its manifest plugin', () => {
   expect(pkg.expo.autolinking.nativeModulesDir).toBe('../../packages/mobile-kit/modules');
   expect(app.expo.plugins).toContain(PLUGIN);
 });
+
+test('staff windows stay recordable: the plugin runs without the secure-windows switch', () => {
+  expect(JSON.stringify(app.expo.plugins)).not.toContain('secureWindows');
+});

@@ -7,7 +7,7 @@ import {
   type LiveKey,
 } from '../inbox-live';
 import { createLiveRegistry } from '../live-registry';
-import { liveEvent, type LiveRow } from '../live-rows';
+import { liveEvent, quietTicks, type LiveEvent, type LiveRow } from '../live-rows';
 import { createThrottle, type Throttle } from '../throttle';
 
 /** What a refresh does in an app: re-read through the API (the same queries its polls run). */
@@ -21,6 +21,8 @@ export interface LiveTargets {
    * re-reads all the same; a failed patch is ignored (the read brings the truth).
    */
   rows?(phone: string, rows: readonly LiveRow[]): unknown;
+  /** Every cached chats list showing `phone` has these rows as its last message. */
+  holds?(phone: string, rows: readonly LiveRow[]): boolean;
   /** A crm inbox change (CRM_INBOX_LIVE_EVENT) on this channel: the app invalidates its keys. */
   crm?(payload: unknown): void;
 }
@@ -29,6 +31,10 @@ export interface LiveTargets {
 async function patch(targets: LiveTargets | null, phone: string, rows: readonly LiveRow[]) {
   await targets?.rows?.(phone, rows);
 }
+
+/** A quiet tick (quietTicks) that every cached chats list already shows (LiveTargets.holds). */
+const listHolds = (targets: LiveTargets | null, { phone, rows }: LiveEvent): boolean =>
+  rows !== undefined && quietTicks(rows) && targets?.holds?.(phone, rows) === true;
 
 /** One per app: whether realtime is up (intervals read it), what is on screen, and the throttled refreshes. */
 export interface InboxLive {
@@ -99,7 +105,8 @@ export function createInboxLive({ chatOwnsBadge = false }: InboxLiveOptions = {}
       // The patch first (the tick moves at once), then the same throttled re-read as ever.
       if (rows) void patch(targets, phone, rows).catch(() => undefined);
       const owned = chatOwnsBadge && registry.isWatched(chatLiveKey(phone));
-      for (const key of refreshPlan(phone, owned)) if (registry.route(key)) fire(key);
+      const plan = refreshPlan(phone, owned, listHolds(targets, event));
+      for (const key of plan) if (registry.route(key)) fire(key);
     },
     resync() {
       fire('badge');

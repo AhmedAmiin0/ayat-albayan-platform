@@ -1,4 +1,4 @@
-// The apps' kit (docs/64 PR 5): LiveKit and test data stay behind ./room and ./testing.
+// The apps' kit (docs/64 PR 5): the live room and test data stay behind ./room and ./testing.
 export * from './auth/MeTestChip/MeTestChip';
 export * from './auth/PasswordInput/PasswordInput';
 export * from './auth/TestChip/TestChip';
@@ -20,7 +20,6 @@ export * from './auth/reset/ResetFlow/ResetFlow';
 export * from './auth/reset/reset-checks';
 export * from './auth/return-to';
 export * from './auth/session-activity';
-export * from './auth/sign-in';
 export * from './auth/sign-in/sign-in';
 export * from './auth/use-permissions';
 export * from './auth/use-return-to';
@@ -41,6 +40,7 @@ export * from './components/channel/api';
 export * from './components/lesson-call';
 export * from './components/channel/presence/PresenceStatus/PresenceStatus';
 export * from './components/channel/presence/presence-pick';
+export * from './components/channel/presence/use-presence-self';
 export * from './components/channel/presence/use-presence-watch';
 export * from './components/legal';
 export * from './components/shell/BrandLockup';
@@ -141,10 +141,7 @@ export * from './portal/use-family-chat';
 export * from './portal/use-seen-reports';
 export * from './push';
 export * from './report';
-export { MoveReason } from './schedule/MoveReason';
-export { WeekSlotsFrame } from './schedule/WeekSlotsFrame';
-export * from './schedule/WeekdayTimePicker';
-export * from './schedule/slots';
-export * from './schedule/tz';
+export * from './schedule';
 export * from './testing/query-render';
 export * from './components/ui/toggle/Switch';
+export * from './classroom/room/books/typed/TypedText';

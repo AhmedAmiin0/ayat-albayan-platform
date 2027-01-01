@@ -88,3 +88,10 @@ test('a rejoin after an ended room starts afresh; the recording follows LiveKit'
   emit('RecordingStatusChanged');
   expect(client.snapshot().recording).toBe(true);
 });
+
+test("after the join, LiveKit's own leave (a reconnect) no longer closes the room", async () => {
+  const { client, room } = setup();
+  await client.connect(JOIN, { mic: false, cam: false });
+  await room.engine.client.sendLeave();
+  expect(room.engine.client.onLeave).toBeUndefined();
+});

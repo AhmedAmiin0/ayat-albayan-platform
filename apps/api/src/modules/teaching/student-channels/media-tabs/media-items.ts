@@ -1,6 +1,5 @@
 import { channelLinksOf, type ChannelMediaItem } from '@ab/shared';
-import { linkHoldsPhone } from '@/modules/teaching/student-channels/views/phone-link';
-import { maskPhones } from '@/modules/teaching/student-channels/views/phone-mask';
+import { linkHoldsPhone, maskPhones } from '@/common/rules/phone-mask';
 import type {
   ItemContext,
   MediaEntry,

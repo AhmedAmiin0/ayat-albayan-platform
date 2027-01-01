@@ -2,7 +2,11 @@ import type { PaymentKind } from '@ab/catalog';
 import { parseAmount, paymentCreateSchema } from '@ab/money';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MONEY_KEY, type SubscriptionView } from '@/features/finance/subscriptions/api';
+import {
+  MONEY_KEY,
+  refreshMoneyWrite,
+  type SubscriptionView,
+} from '@/features/finance/subscriptions/api';
 import { paidAtFor, recordPayment, uploadReceipt } from '@/features/finance/payments/api';
 import { useUploadOnce } from '@/features/finance/payments/attachments/attachments';
 import type { PaymentForm } from './PaymentFields';
@@ -55,7 +59,7 @@ export function useRecordPayment(onSaved: () => void) {
       });
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: MONEY_KEY });
+      await refreshMoneyWrite(queryClient);
       onSaved();
     },
     onError: () => void queryClient.invalidateQueries({ queryKey: MONEY_KEY }),

@@ -1,0 +1,14 @@
+# The local Supabase's host ports (54321 API, 54322 db, … 54329) sit inside Linux's ephemeral range, so
+# an outgoing connection can hold one and the start fails with «address already in use». The reservation
+# keeps new connections off them, but one opened earlier keeps its port (the runner opens its own before
+# a job's first step). Those are closed next, and their owners reconnect on another port. In this order,
+# so none can take a port in between. Servers are left alone; TIME-WAIT is included, it blocks a port too.
+name: supabase ports
+description: Free the local Supabase's host ports before `supabase start`
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo sysctl -qw net.ipv4.ip_local_reserved_ports=54320-54329
+        sudo ss -HtanpK exclude listening 'sport >= :54320 and sport <= :54329' | sed 's/^/closed: /'

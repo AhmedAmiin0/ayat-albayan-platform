@@ -12,6 +12,7 @@ export const lessonKeys = {
   trialDates,
   myLists: mine,
   overview: (query: string): QueryKey => [...all, 'overview', query],
+  month: (query: string): QueryKey => [...all, 'month', query],
   slots: (mode: BookingMode, query: string): QueryKey => [...all, 'slots', mode, query],
   outsideSlots: (mode: BookingMode, query: string): QueryKey => [
     ...all,

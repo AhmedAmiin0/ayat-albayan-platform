@@ -22,11 +22,23 @@ export const crmInboxStateSchema = z.object({
   conversation_id: id(),
   status: conversationStatusSchema,
   assignee: crmInboxPersonSchema.nullable(),
+  /** Teachers only: a colleague holds the chat, so `assignee` null does not mean «nobody». */
+  held: z.boolean().optional(),
   snoozed_until: instant.nullable(),
   viewers: z.array(crmInboxPersonSchema),
   lead_owner: crmInboxPersonSchema.nullable(),
 });
 export type CrmInboxState = z.infer<typeof crmInboxStateSchema>;
+
+/**
+ * GET /threads/:phone/conversation: null when the chat has no conversation yet, and the same null
+ * when the viewer may not see it, so the answer reveals nothing.
+ */
+export const crmInboxConversationSchema = z.object({
+  conversation_id: id().nullable(),
+  server_now: instant,
+});
+export type CrmInboxConversation = z.infer<typeof crmInboxConversationSchema>;
 
 /** POST …/:id/assign: null hands the chat back to the unassigned. */
 export const crmInboxAssignSchema = z.object({ profile_id: id().nullable() });

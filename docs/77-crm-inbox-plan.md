@@ -127,6 +127,7 @@ builders `aConversation()`, `aNote()` in `testing/`; i18n `crm.inbox.*` in ar.js
 presence,jobs}/*`.
 
 **Produces:** `GET /crm/inbox/conversations`, `GET /crm/inbox/team` (`inbox.assign`),
+`GET /threads/:phone/conversation` (`inbox.read`; a chat known by its thread key only),
 `POST …/:id/claim` (`inbox.claim`), `POST …/:id/assign` (`inbox.assign`), `POST …/:id/status`
 (`inbox.close`), `GET|POST …/:id/notes` (`inbox.notes`), `POST …/:id/read`, `POST …/:id/viewing`,
 `PUT /crm/inbox/availability`; `?as=sales|teacher` on the reads (`inbox.preview_as`, GET only);

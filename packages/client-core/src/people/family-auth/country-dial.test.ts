@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { defaultCountry } from './countries';
-import { mainCountryOf, splitInternational } from './country-dial';
+import { isInternational, mainCountryOf, splitInternational } from './country-dial';
 
 const saudi = defaultCountry('SA');
 const split = (typed: string, current = saudi) => {
@@ -33,4 +33,9 @@ test('a national number, or a code not yet whole, is left alone', () => {
   expect(split('0500000005')).toBeNull();
   expect(split('+42')).toBeNull();
   expect(split('00')).toBeNull();
+});
+
+test('a number pasted from iOS Contacts, wrapped in invisible direction marks, still splits', () => {
+  expect(split('\u202D+44 7700 900123\u202C')).toEqual({ code: 'GB', national: '7700900123' });
+  expect(isInternational('\u2066+971 50 000 0005\u2069')).toBe(true);
 });

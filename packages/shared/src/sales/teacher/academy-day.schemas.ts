@@ -54,3 +54,11 @@ export const salesScheduleDaySchema = z.object({
   lessons: z.array(salesScheduleLessonSchema),
 });
 export type SalesScheduleDay = z.infer<typeof salesScheduleDaySchema>;
+
+/** The week or month grid: every lesson overlapping `[from, to)`, by start, same fields. */
+export const salesScheduleRangeSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  lessons: z.array(salesScheduleLessonSchema),
+});
+export type SalesScheduleRange = z.infer<typeof salesScheduleRangeSchema>;

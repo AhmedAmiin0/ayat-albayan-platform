@@ -78,6 +78,14 @@ describe('POST /teachers/me/lessons/:id/reschedule (docs/72 Part 7 item 1)', () 
     ]);
   });
 
+  it('the time it already has → 200, nothing written and nobody told', async () => {
+    const res = await move({ startsAt: '2026-10-04T17:00:00+03:00', reason: 'سفر' });
+    expect(res.statusCode).toBe(200);
+    expect(h.writer.apply).not.toHaveBeenCalled();
+    expect(h.checker.check).not.toHaveBeenCalled();
+    expect(queued()).toEqual([]);
+  });
+
   it("another teacher's lesson → 403, nothing written", async () => {
     h.lessons.get.mockResolvedValue(lessonRow({ teacher_id: OTHER_TEACHER_ID }));
     expect((await move({ startsAt: NEW_START })).statusCode).toBe(403);

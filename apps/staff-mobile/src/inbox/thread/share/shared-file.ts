@@ -1,4 +1,5 @@
 import { CHAT_FILE_MIMES, chatFileProblem } from '@ab/shared';
+import { localFileSize, readLocalFile } from '@ab/mobile-kit';
 import { ChatFileError, type ChatFilePick, pdfName } from '@/inbox/composer/send-file';
 import { loadManipulator } from './load-manipulator';
 import type { SharedFile } from './read-share';
@@ -18,19 +19,12 @@ const fail = (code: ChatFileError['code']) => (): never => {
 
 /** The cached copy's bytes; a missing or empty copy (the native copy failed) is file_upload. */
 async function readBytes(uri: string): Promise<ArrayBuffer> {
-  const bytes = await fetch(uri)
-    .then((res) => res.arrayBuffer())
-    .catch(fail('file_upload'));
+  const bytes = await readLocalFile(uri).catch(fail('file_upload'));
   return bytes.byteLength > 0 ? bytes : fail('file_upload')();
 }
 
-/** The copy's size from a Blob (native memory), before a PDF of unknown size is read into JS. */
-async function readSize(uri: string): Promise<number> {
-  return fetch(uri)
-    .then((res) => res.blob())
-    .then((blob) => blob.size)
-    .catch(fail('file_upload'));
-}
+/** The copy's size where the phone gave none; a copy that is gone is file_upload. */
+const readSize = (uri: string): Promise<number> => localFileSize(uri).catch(fail('file_upload'));
 
 /** Rendered, scaled down when over 1600 px, saved as JPEG (loaded lazily: loadManipulator). */
 async function reencode(uri: string): Promise<string> {

@@ -37,7 +37,7 @@ describe('book marks save hooks', () => {
     });
     act(() => result.current.save());
     await waitFor(() => expect(result.current.status).toBe('success'));
-    expect(onSaveMarks).toHaveBeenCalledWith({ studentId: STUDENT_ID, rings, bands });
+    expect(onSaveMarks).toHaveBeenCalledWith({ studentId: STUDENT_ID, rings, bands, words: [] });
   });
 
   it('a group lesson waits for the teacher to pick whose report', () => {

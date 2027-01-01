@@ -4,7 +4,7 @@ import { useReportPageBody } from './use-report-page-body';
 
 /** The saved report, read-only: who and when, its lines, the teacher's files and the PDF. */
 export function ReportPageBody({ view, head = true, file }: ReportPageBodyProps) {
-  const { s, when, lines } = useReportPageBody({ view });
+  const { s, when, by, lines } = useReportPageBody({ view });
   return (
     <article className="grid gap-4" aria-label={s.title}>
       {head && (
@@ -12,7 +12,7 @@ export function ReportPageBody({ view, head = true, file }: ReportPageBodyProps)
           <p className="text-body font-semibold text-ink">
             {s.lesson.replace('{student}', view.student.name).replace('{date}', when)}
           </p>
-          <p className="text-sm text-ink-2">{s.teacher.replace('{name}', view.teacher.name)}</p>
+          <p className="text-sm text-ink-2">{by}</p>
         </header>
       )}
       <dl className="grid gap-3">

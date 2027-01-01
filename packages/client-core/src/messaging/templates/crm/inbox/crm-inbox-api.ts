@@ -13,6 +13,7 @@ export function crmInboxCalls(call: Call): CrmInboxCalls {
   return {
     list: (query) => call({ route: reads.list, query }),
     team: () => call({ route: reads.team }),
+    conversation: (thread) => call({ route: reads.conversation, params: { phone: thread } }),
     state: ({ id, as }) => call({ route: reads.state, params: { id }, query: asQuery(as) }),
     notes: ({ id, as }) => call({ route: reads.notes, params: { id }, query: asQuery(as) }),
     claim: (id) => call({ route: writes.claim, params: { id } }),

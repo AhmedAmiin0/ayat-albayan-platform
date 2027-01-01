@@ -13,7 +13,11 @@ const turbo = JSON.parse(read('turbo.json'));
 
 test('ci verify bundles the mobile app with Metro for android', () => {
   const row = ci.jobs.verify.strategy.matrix.include.find((r) => r.name === 'typecheck + bundles');
-  assert.deepEqual(row, { name: 'typecheck + bundles', task: 'typecheck bundle' });
+  assert.deepEqual(row, {
+    name: 'typecheck + bundles',
+    task: 'typecheck bundle',
+    opts: '--concurrency=4',
+  });
   assert.match(mobile.scripts.bundle, /^expo export --platform android /);
 });
 

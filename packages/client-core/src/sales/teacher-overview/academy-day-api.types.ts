@@ -8,5 +8,6 @@ export type SalesAcademyDayQuery = RouteQuery<Routes['day']>;
 
 export interface SalesAcademyDayCalls {
   day: (query: SalesAcademyDayQuery) => Answer<'day'>;
+  range: (query: RouteQuery<Routes['range']>) => Answer<'range'>;
   live: () => Answer<'live'>;
 }

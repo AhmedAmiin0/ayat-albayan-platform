@@ -9,6 +9,13 @@ export interface ScheduleDayKey {
   teacherId?: string | undefined;
 }
 
+/** The week or month grid: its window (instants) and one teacher or all. */
+export interface ScheduleRangeKey {
+  from: string;
+  to: string;
+  teacherId?: string | undefined;
+}
+
 /** One page of my commissions; `month` is `YYYY-MM`, or `''` for every month. */
 export interface MyCommissionsKey {
   page: number;
@@ -22,6 +29,7 @@ export interface SalesKeys {
   allStudents: One<{ page: number; search: string }>;
   live: None;
   scheduleDay: One<ScheduleDayKey>;
+  scheduleRange: One<ScheduleRangeKey>;
   people: None;
   registrationCheck: One<unknown>;
 }

@@ -29,5 +29,7 @@ class LessonCallModule : Module() {
     Function("answer") { LessonCallActivity.shown()?.let { it.runOnUiThread { it.answer() } } }
 
     Function("decline") { LessonCallActivity.shown()?.let { it.runOnUiThread { it.decline() } } }
+
+    Function("setCaptureBlocked") { blocked: Boolean -> SecureWindows.setBlocked(blocked) }
   }
 }

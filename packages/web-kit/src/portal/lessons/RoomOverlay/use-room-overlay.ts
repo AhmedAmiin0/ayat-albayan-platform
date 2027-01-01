@@ -10,8 +10,7 @@ export function useRoomOverlay({ join, about }: Pick<Props, 'join' | 'about'>) {
   const entry = useRoomRejoin({ first: join, ids });
   const context = useRoomContext(lesson);
   const chat = useRoomChat(lesson?.student ?? null, entry.join);
-  // The family only follows a shared book: the switch rides along, the pages need the lesson.
-  const books = { enabled: usePublicConfig().classroom_books_enabled, lessonId: ids?.lessonId };
+  const books = { enabled: usePublicConfig().classroom_books_enabled };
   const video = { enabled: usePublicConfig().classroom_video_enabled };
   return { entry, context, chat, books, video };
 }

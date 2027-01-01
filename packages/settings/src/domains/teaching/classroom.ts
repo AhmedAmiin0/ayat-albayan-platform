@@ -77,7 +77,7 @@ export const CLASSROOM_SETTINGS = {
   /** The largest book PDF; the ceiling is what the PDF sandbox holds (BOOK_MAX_MB_CEILING). */
   books_max_mb: {
     module: 'classroom', group: 'uploads',
-    type: 'int', default: 15, min: 1, max: 15, public: true,
+    type: 'int', default: 50, min: 1, max: 50, public: true,
     labelKey: 'settings.booksMaxMb', hintKey: 'settings.hints.booksMaxMb',
   },
   books_max_pages: {

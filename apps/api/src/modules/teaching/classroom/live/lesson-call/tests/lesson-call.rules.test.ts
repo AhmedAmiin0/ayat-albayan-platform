@@ -47,6 +47,18 @@ describe('callRefusal: the four gates on the server clock (docs/79 §2)', () => 
     expect(callRefusal(aLesson().build(), facts({ used: 1 }))).toBeNull();
   });
 
+  it('a lesson whose way in is not our room is never rung, whatever else holds', () => {
+    expect(callRefusal(aLesson().onMeet().build(), facts())).toBe('call_disabled');
+    const academy = aLesson().onMeet().with({ meeting_mode: null }).build();
+    expect(callRefusal(academy, facts({ academyAuto: false }))).toBe('call_disabled');
+    expect(callRefusal(academy, facts({ academyAuto: true }))).toBeNull();
+  });
+
+  it('a fixed-link teacher without a link meets in our room, so the call stays', () => {
+    const linkless = aLesson().with({ meeting_mode: 'static', meeting_link: ' ' }).build();
+    expect(callRefusal(linkless, facts())).toBeNull();
+  });
+
   it('the join window setting closes the call too (Answer never lands on join_not_open_yet)', () => {
     const tight = facts({ joinWindow: { opensBeforeMin: 0, closesAfterMin: 0 } });
     const before = { ...tight, now: new Date('2026-10-05T15:55:00Z') };

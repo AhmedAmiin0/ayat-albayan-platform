@@ -37,4 +37,13 @@ describe('lessonListCalls (R-SCH-01, R-SCH-09)', () => {
     const bad = answeringCall({ from: FROM, to: TO, lessons: [] });
     await expect(lessonListCalls(bad.call).overview({ from: FROM, to: TO })).rejects.toThrow();
   });
+
+  it('reads the month grid and refuses one without its teachers', async () => {
+    const month = { from: FROM, to: TO, teachers: [], lessons: [] };
+    const api = answeringCall(month);
+    await expect(lessonListCalls(api.call).month({ from: FROM, to: TO })).resolves.toEqual(month);
+    expect(api.reads()[0]?.path.startsWith('/lessons/month?')).toBe(true);
+    const bad = answeringCall({ from: FROM, to: TO, lessons: [] });
+    await expect(lessonListCalls(bad.call).month({ from: FROM, to: TO })).rejects.toThrow();
+  });
 });

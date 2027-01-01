@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { GRANTABLE_PERMISSIONS, selfPermissionsOf } from '@ab/catalog';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t, pathKey } from '@ab/mobile-kit';
@@ -67,9 +68,9 @@ test('booked lessons: the confirmation counts them and the done note says they w
   serve(null, () => ({ ...CANCELLED, cancelledLessons: 8 }), 8);
   await renderWithQuery(<SalesStudentScreen />, asSales(SALES));
   await fireEvent.press(await screen.findByRole('button', { name: c.action }));
-  expect(await screen.findByText(c.lessons.replace('{n}', '8'))).toBeTruthy();
+  expect(await screen.findByText(counted(c.lessons, 8))).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
-  expect(await screen.findByText(c.doneLessons.replace('{n}', '8'))).toBeTruthy();
+  expect(await screen.findByText(counted(c.doneLessons, 8))).toBeTruthy();
 });
 
 test.each(['has_lessons', 'has_payments', 'already_cancelled', 'has_commission'])(

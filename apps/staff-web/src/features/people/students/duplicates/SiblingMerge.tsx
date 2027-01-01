@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Button, Ltr, StatusChip, t } from '@ab/web-kit';
-import { mergeStudents, STUDENTS_KEY } from '@/features/people/students/api';
+import { mergeStudents } from '@/features/people/students/api';
 import { MergeDialog } from './MergeDialog';
 import { SavedNote } from '@/features/people/students/profile/SavedNote';
 import type { StudentRef } from '@ab/shared';
@@ -24,7 +24,9 @@ export function SiblingMerge({ student, siblings }: SiblingMergeProps) {
     await mergeStudents({ keptId: student.id, mergedId: sibling.id });
     setMerging(null);
     setDone(true);
-    await queryClient.invalidateQueries({ queryKey: STUDENTS_KEY });
+    // The merged student's lessons, packages, payments and reports move to this one: every open
+    // read of the file (course card, money, lessons, reports), not only the student's, is stale.
+    await queryClient.invalidateQueries();
   };
 
   return (

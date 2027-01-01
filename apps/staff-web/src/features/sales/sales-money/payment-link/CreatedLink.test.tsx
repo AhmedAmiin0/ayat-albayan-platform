@@ -21,7 +21,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 const P = t.paymentLinks;
 const MESSAGE = P.message
   .replace('{student}', 'سهيلة')
-  .replace('{lessons}', '8')
+  .replace('{lessons}', '8 حلقات')
   .replace('{amount}', '270')
   .replace('{currency}', 'ر.س')
   .replace('{url}', 'https://app.example.com/pay/tok_1');

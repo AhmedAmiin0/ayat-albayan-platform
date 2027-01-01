@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 import { t } from '../../../../../lib/i18n/i18n';
 import { freshQueryClient, renderWithQuery } from '../../../../../testing/query';
+import { ChannelMediaContext } from '../../../../media-port';
 import { ChannelMediaSheet } from '../ChannelMediaSheet';
 import { mediaRows } from '../channel-media-sheet.helpers';
 import { mockCall } from '@ab/testing/mock-call';
@@ -24,7 +26,37 @@ const sheet = (audience: 'teacher' | 'portal') =>
     freshQueryClient(),
   );
 
-beforeEach(() => mockApi.reset('read'));
+const openURL = jest.spyOn(Linking, 'openURL');
+const inApp = (photosInApp: boolean) =>
+  renderWithQuery(
+    <ChannelMediaContext value={{ photosInApp }}>
+      <ChannelMediaSheet open refs={{ audience: 'portal', studentId: 's1' }} onClose={jest.fn()} />
+    </ChannelMediaContext>,
+    freshQueryClient(),
+  );
+
+beforeEach(() => {
+  mockApi.reset('read');
+  openURL.mockReset().mockResolvedValue(true);
+});
+
+test('an app that shows photos itself opens a photo in the viewer, not in another app', async () => {
+  mockApi.onRead(() => page([{ key: 'l:none', day: null, lesson: null, items: [photo] }]));
+  await inApp(true);
+  await fireEvent.press(await screen.findByRole('link', { name: 'صفحة.jpg' }));
+  expect(screen.getByTestId('photo-viewer')).toBeOnTheScreen();
+  expect(openURL).not.toHaveBeenCalled();
+  await fireEvent(screen.getByTestId('photo-viewer'), 'requestClose');
+  expect(screen.queryByTestId('photo-viewer')).toBeNull();
+});
+
+test('any other app still opens a photo in the phone’s own app', async () => {
+  mockApi.onRead(() => page([{ key: 'l:none', day: null, lesson: null, items: [photo] }]));
+  await inApp(false);
+  await fireEvent.press(await screen.findByRole('link', { name: 'صفحة.jpg' }));
+  expect(openURL).toHaveBeenCalledWith('https://s/p1');
+  expect(screen.queryByTestId('photo-viewer')).toBeNull();
+});
 
 test('the teacher reads photos by lesson: the group heading, then the photo', async () => {
   mockApi.onRead(() => page([{ key: 'l:none', day: null, lesson: null, items: [photo] }]));

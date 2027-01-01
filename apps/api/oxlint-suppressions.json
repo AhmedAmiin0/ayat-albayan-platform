@@ -67,7 +67,7 @@
   },
   "src/common/auth/permission.cache/permission.cache.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/common/auth/permission.cache/tests/revoke.test.ts": {
@@ -81,14 +81,6 @@
     },
     "typescript/require-await": {
       "count": 1
-    }
-  },
-  "src/common/auth/verify-token.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "typescript/dot-notation": {
-      "count": 5
     }
   },
   "src/common/configuration/config-store/boundaries/config-seeder.test.ts": {
@@ -265,11 +257,6 @@
       "count": 1
     }
   },
-  "src/common/db/db.module.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/common/db/family-of-phone.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -417,7 +404,7 @@
   },
   "src/common/push/dispatch/push.rules.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 1
@@ -477,14 +464,8 @@
     }
   },
   "src/common/push/push.service/push.service.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/forbidden-imports": {
       "count": 2
@@ -840,7 +821,7 @@
   },
   "src/config/env/env.ts": {
     "stylistic/max-len": {
-      "count": 10
+      "count": 9
     }
   },
   "src/config/env/whatsapp/env.crm.test.ts": {
@@ -904,7 +885,7 @@
   },
   "src/config/role/worker-kick.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/main.ts": {
@@ -2291,7 +2272,7 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 7
+      "count": 5
     },
     "typescript/no-confusing-void-expression": {
       "count": 3
@@ -3328,7 +3309,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/messaging/webhook/external/external-message.ts": {
@@ -5552,15 +5533,6 @@
     }
   },
   "src/modules/reporting/report-pdf/report-pdf.job.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    },
     "ab/module-boundaries": {
       "count": 1
     }
@@ -5808,11 +5780,8 @@
     }
   },
   "src/modules/sales/leads/leads.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 2
@@ -6216,11 +6185,6 @@
     },
     "stylistic/max-len": {
       "count": 8
-    }
-  },
-  "src/modules/sales/sales/schedule/sales-schedule.repo.ts": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/modules/sales/sales/schedule/sales-schedule.service.ts": {
@@ -6787,7 +6751,7 @@
   },
   "src/modules/teaching/booking/sales/course/sales-course.repo.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/booking/sales/course/sales-course.rules.ts": {
@@ -6795,15 +6759,15 @@
       "count": 4
     },
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/modules/teaching/booking/sales/course/sales-course.service.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/no-shape-checks": {
       "count": 1
@@ -6816,12 +6780,12 @@
   },
   "src/modules/teaching/booking/sales/course/tests/sales-course.previous.test.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/teaching/booking/sales/course/tests/sales-course.service.test.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 3
     }
   },
   "src/modules/teaching/booking/teacher/teacher-alert.fakes.ts": {
@@ -7484,7 +7448,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/modules/teaching/classroom/meetings/schedule/meeting-list.repo.ts": {
@@ -8305,7 +8269,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/modules/teaching/lessons/tests/lessons.controller.test.ts": {
@@ -8455,7 +8419,7 @@
   },
   "src/modules/teaching/scheduling/occurrences/lesson-writer.ts": {
     "typescript/consistent-type-definitions": {
-      "count": 3
+      "count": 2
     },
     "stylistic/max-len": {
       "count": 3

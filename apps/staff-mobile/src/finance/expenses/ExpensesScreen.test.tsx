@@ -86,3 +86,9 @@ test('a failed save keeps the form and its photo; the retry does not upload twic
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(2));
   expect(mockUpload).toHaveBeenCalledTimes(1);
 });
+
+test('the add form scrolls its note and save above the keyboard', async () => {
+  await renderWithQuery(<ExpensesScreen />);
+  await fireEvent.press(await screen.findByRole('button', { name: t.expenses.add }));
+  expect(screen.getByTestId('expense-form-scroll').props.bottomOffset).toBeGreaterThan(0);
+});

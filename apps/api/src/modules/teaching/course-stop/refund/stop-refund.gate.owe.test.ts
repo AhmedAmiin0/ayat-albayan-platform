@@ -45,11 +45,12 @@ describe('StopRefundGate.decide: owe choices below the default', () => {
 describe('StopRefundGate.execute after the stop committed', () => {
   it('a refund that throws (Stripe error) rings the admins’ bell, then fails as before', async () => {
     const { g, refunds, ledger } = gateKit(false);
-    refunds.execute.mockRejectedValue(new Error('stripe_down'));
+    const error = new Error('stripe_down');
+    refunds.execute.mockRejectedValue(error);
     const plan = { sub: SUB } as unknown as RefundPlan;
     const input = { plan, actor: { id: 'a1', reason: 'سفر' } };
     await expect(g.execute(input)).rejects.toThrow('stripe_down');
-    expect(ledger.failed).toHaveBeenCalledWith(plan);
+    expect(ledger.failed).toHaveBeenCalledWith(plan, error);
   });
 
   it('a refund that finishes rings nothing extra', async () => {

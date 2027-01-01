@@ -3,6 +3,7 @@ import { Screen } from '../../ui/layout/Screen';
 import { ChannelThread } from '../ChannelThread';
 import { ChannelHeader } from '../header/ChannelHeader';
 import { ChannelMediaButton } from '../header/ChannelMediaButton';
+import { ChannelMediaContext, NO_MEDIA } from '../media-port';
 import type { ChannelScreenProps } from './ChannelScreen.types';
 import { titleOf } from './channel-screen.helpers';
 import { useChannelScreen } from './use-channel-screen';
@@ -15,18 +16,20 @@ export function ChannelScreen({ refs, title, media, banner, trailing, cards }: C
   const { student, line, avatar } = useChannelScreen({ refs });
   return (
     <Screen chat>
-      <ChannelHeader
-        refs={refs}
-        title={titleOf(title, student)}
-        avatarName={avatar}
-        names={line.join(t.studentChannel.namesJoin)}
-        trailing={
-          <>
-            {trailing}
-            <ChannelMediaButton refs={refs} />
-          </>
-        }
-      />
+      <ChannelMediaContext value={media ?? NO_MEDIA}>
+        <ChannelHeader
+          refs={refs}
+          title={titleOf(title, student)}
+          avatarName={avatar}
+          names={line.join(t.studentChannel.namesJoin)}
+          trailing={
+            <>
+              {trailing}
+              <ChannelMediaButton refs={refs} />
+            </>
+          }
+        />
+      </ChannelMediaContext>
       {banner}
       <ChannelThread refs={refs} media={media} cards={cards} />
     </Screen>

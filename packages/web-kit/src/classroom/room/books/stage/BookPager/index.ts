@@ -1,0 +1,1 @@
+export { BookPager } from './BookPager';

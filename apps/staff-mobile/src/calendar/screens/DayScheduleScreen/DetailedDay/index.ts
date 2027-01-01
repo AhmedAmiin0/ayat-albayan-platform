@@ -1,0 +1,1 @@
+export { DetailedDay } from './DetailedDay';

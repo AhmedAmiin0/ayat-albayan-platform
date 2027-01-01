@@ -108,14 +108,12 @@ test('a draft autosaves to /v2/draft after the pause; «احفظ مسودة» sa
     ),
   );
   await fireEvent.press(screen.getByRole('radio', { name: v2.attendance.on_time }));
-  await waitFor(
-    () =>
-      expect(mockApiSend).toHaveBeenLastCalledWith(
-        'PUT',
-        '/reports/r-1/v2/draft',
-        expect.objectContaining({ attendance: 'on_time' }),
-      ),
-    { timeout: 3000 },
+  await waitFor(() =>
+    expect(mockApiSend).toHaveBeenLastCalledWith(
+      'PUT',
+      '/reports/r-1/v2/draft',
+      expect.objectContaining({ attendance: 'on_time' }),
+    ),
   );
   expect(
     await screen.findByText(new RegExp(t.reports.draftSaved.replace('{time}', ''))),

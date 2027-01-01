@@ -39,7 +39,7 @@ const OMR_QUOTE: QuoteResponse = {
   price: 10,
   students: 1,
   total: 10,
-  discount: 2,
+  discount: 20,
   afterDiscount: 8,
   perLesson: 1,
   insteadOf: 12,
@@ -59,6 +59,11 @@ describe('chargeQuote (the quote in the currency the card is charged in)', () =>
       usd_per_unit: 2.6008,
       sar_per_usd: 3.75,
     });
+  });
+
+  it('the discount is a percent, so it keeps its number while the amounts become riyals', () => {
+    const off = { ...OMR_QUOTE, price: 11, total: 11, discount: 10, afterDiscount: 10 };
+    expect(chargeQuote(off)).toMatchObject({ total: 107, discount: 10, afterDiscount: 98 });
   });
 
   it('a currency with no peg cannot be converted', () => {

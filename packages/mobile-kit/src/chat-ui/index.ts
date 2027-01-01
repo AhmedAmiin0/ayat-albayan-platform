@@ -43,7 +43,7 @@ export {
   GalleryIcon,
 } from './icons/composer-icons';
 export { type ChatIconProps, hiddenIcon, IconLine } from './icons/IconLine';
-export { PhotoViewer } from './photo/PhotoViewer';
+export { PhotoViewer, type ZoomPhotoProps } from './photo/PhotoViewer';
 export { ViewerClose } from './photo/ViewerClose';
 export { QuoteBar, type QuoteBarProps } from './quote/QuoteBar';
 export { QuoteCard, type QuoteCardProps } from './quote/QuoteCard';

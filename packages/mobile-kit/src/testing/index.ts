@@ -7,3 +7,5 @@ export type * as ReadWithin from '../lib/http/read-within';
 export { keyboardAt, laidOut } from './keyboard-fake';
 export { aBookPage, bookPagesOf, MARKED_LINE } from '../room/books/later/testing';
 export { aRingState } from './ring-state.builder';
+export { aCalendarItem } from '../ui/lists/calendar/testing/calendar-item.builder';
+export type { CalendarItemFixture } from '../ui/lists/calendar/testing/calendar-item.types';

@@ -50,6 +50,19 @@ describe("the composer's «ملاحظة داخلية» tab", () => {
     expect(screen.getByText(REPLY)).toBeTruthy();
   });
 
+  it('a chat opened from a link gets the tab; its reply box stays the same element', async () => {
+    mockApi.answer('GET', `/threads/${encodeURIComponent(PHONE)}/conversation`, {
+      conversation_id: ID,
+      server_now: '2026-12-18T08:00:00.000Z',
+    });
+    const reply = <p>{REPLY}</p>;
+    renderCrm(<CrmReply phone={PHONE} reply={reply} />, { role: 'admin', keys: ADMIN_KEYS });
+    const box = screen.getByText(REPLY);
+    expect(screen.queryByRole('tab', { name: N.label })).toBeNull();
+    expect(await screen.findByRole('tab', { name: N.label })).toBeTruthy();
+    expect(screen.getByText(REPLY)).toBe(box);
+  });
+
   it('a note is written, saved with «حفظ الملاحظة» and never sent', async () => {
     mockApi.onWrite(() => aNote().saying('موعد المغرب').build());
     show({ keys: ADMIN_KEYS });

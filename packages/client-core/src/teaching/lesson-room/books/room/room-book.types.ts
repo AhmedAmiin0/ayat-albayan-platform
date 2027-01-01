@@ -9,8 +9,20 @@ export interface RoomBookInput {
   role: JoinRole | null;
   port: ChannelPort<BookMessage>;
   connected: boolean;
+  /**
+   * Still in the room, maybe reconnecting for a moment: the book stays on its stage while the
+   * sync waits for `connected`. Absent: the same as `connected`.
+   */
+  present?: boolean;
   /** Where a leader's book is kept across a reload (one key per room); absent: not kept. */
   saved?: MushafSaved | undefined;
+}
+
+/** Something the leader sees until it is hidden. */
+export interface Shown {
+  shown: boolean;
+  show: () => void;
+  hide: () => void;
 }
 
 export interface RoomBook {
@@ -19,5 +31,7 @@ export interface RoomBook {
   live: boolean;
   /** Live with a book on the stage. */
   open: boolean;
-  sheet: { shown: boolean; show: () => void; hide: () => void };
+  sheet: Shown;
+  /** The line that a book shown again was refused. */
+  refused: Shown;
 }

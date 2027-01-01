@@ -38,6 +38,7 @@ const STEP: Readonly<Record<AskInput['kind'], (s: AskState, i: AskInput) => AskS
   granted: (s) => withMine(s, 'idle'),
   dismissed: (s) => (s.mine === 'denied' ? withMine(s, 'idle') : s),
   settled: (s, i) => (i.kind === 'settled' ? without(s, i.identity) : s),
+  reset: () => EMPTY_ASKS,
 };
 
 /** Per session, nothing stored: the screen requests of the room's `share-request` topic. */

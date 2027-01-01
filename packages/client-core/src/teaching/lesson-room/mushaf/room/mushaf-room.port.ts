@@ -57,6 +57,8 @@ export interface ChannelLink<M extends { t: string }> {
   snapshot: () => M[];
   /** The topic's `sync-request`. */
   request: M;
+  /** A leader's live message for a page this viewer does not have open: it asks for the page. */
+  lacks: (msg: M, from: MushafSender) => boolean;
 }
 
 /** One raw packet as a room transport delivers it (LiveKit's DataPacketIn has this shape). */
@@ -73,9 +75,17 @@ export interface MushafTransport {
   presence(listener: PresenceListener): () => void;
 }
 
+/** How a member joins the memory room. */
+export interface MemoryJoin<M> {
+  /** What this member sends is lost without an error for this long after joining. */
+  lostForMs?: number;
+  /** The port over the member's bytes (a platform adapter); the codec's own port by default. */
+  over?: (transport: MushafTransport) => ChannelPort<M>;
+}
+
 /** A simulated room for tests: every member gets a port; packets pass through the codec. */
 export interface MemoryRoom<M> {
-  join(who: MushafSender): ChannelPort<M>;
+  join(who: MushafSender, options?: MemoryJoin<M>): ChannelPort<M>;
   /** A raw packet as if `from` had sent it (forged or broken bytes). */
   inject(packet: MushafPacket): void;
   /** The participant disconnects: nothing reaches them any more and the others hear `left`. */

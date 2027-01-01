@@ -7,6 +7,7 @@ import {
   type MushafStore,
 } from '@ab/client-core/mushaf';
 import { useEffect, useState } from 'react';
+import { inRoom } from '../../model/room-presence';
 import type { RoomTile } from '../../model/room-types';
 import {
   nativeMushafFiles,
@@ -74,7 +75,7 @@ export function useRoomMushaf(input: RoomMushafInput): RoomMushaf {
   const shared = useMushafOpen(held.mushaf);
   return {
     mushaf: held.mushaf,
-    open: live !== null && shared,
+    open: held.identity !== null && inRoom(input.snap.status) && shared,
     canShare: live !== null && mayShare(input),
     ...portsOf(input.options),
   };

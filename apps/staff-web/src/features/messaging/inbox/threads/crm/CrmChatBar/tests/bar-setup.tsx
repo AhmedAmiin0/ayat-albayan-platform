@@ -1,7 +1,8 @@
 import type { Permission } from '@ab/catalog';
-import type { StaffTree } from '@ab/client-core';
+import { crmInboxKeys, type StaffTree } from '@ab/client-core';
 import type { CrmInboxPreviewRole, CrmInboxState, CrmInboxTeamPerson } from '@ab/shared';
 import type { MockCall } from '@ab/testing/mock-call';
+import type { QueryClient } from '@tanstack/react-query';
 import { CrmChatBar } from '@/features/messaging/inbox/threads/crm/CrmChatBar';
 import { ME, renderCrm } from '@/features/messaging/inbox/threads/crm/testing/crm-harness';
 
@@ -28,15 +29,19 @@ interface Show {
   role?: StaffTree;
   keys: Permission[];
   preview?: CrmInboxPreviewRole;
-  /** False: the chat was opened outside the gated list. */
+  /** False: the chat was opened outside the gated list, and looked up as `linked`. */
   opened?: boolean;
+  linked?: string;
   people?: CrmInboxTeamPerson[];
 }
+
+const LOOKUP = `/threads/${encodeURIComponent(PHONE)}/conversation`;
 
 /** The bar of a chat opened from the gated list, as the given person. */
 export function showBar(show: Show) {
   const { api, state, role = 'admin', keys, preview, opened = true, people = [] } = show;
   api.answer('GET', STATE_PATH, state);
+  api.answer('GET', LOOKUP, { conversation_id: show.linked ?? null, server_now: NOW });
   api.answer('GET', '/crm/inbox/team', {
     people,
     unassigned: 0,
@@ -47,6 +52,10 @@ export function showBar(show: Show) {
   const scope = { preview, opened: opened ? chat : null };
   return renderCrm(<CrmChatBar phone={PHONE} />, { role, keys, scope });
 }
+
+/** What the lookup answered; undefined until it has. */
+export const lookedUp = (client: QueryClient) =>
+  client.getQueryData(crmInboxKeys.conversation(PHONE));
 
 export const writesTo = (api: MockCall, tail: string) =>
   api.writes().filter((w) => w.path === `${STATE_PATH}/${tail}`);

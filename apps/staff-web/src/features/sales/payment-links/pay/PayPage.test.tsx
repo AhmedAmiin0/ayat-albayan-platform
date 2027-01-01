@@ -38,7 +38,7 @@ describe('/pay/:token «الدفع» (public, no login)', () => {
     expect(
       screen.getByText(P.amount.replace('{amount}', '261').replace('{currency}', 'ر.س')),
     ).toBeTruthy();
-    expect(screen.getByText(t.paymentLinks.lessons.replace('{count}', '8'))).toBeTruthy();
+    expect(screen.getByText('8 حلقات')).toBeTruthy();
     expect(screen.getByText(P.testNotice)).toBeTruthy();
     expect(screen.getByRole('link', { name: P.button }).getAttribute('href')).toBe(
       'http://api.test/pay/tok_1/checkout',

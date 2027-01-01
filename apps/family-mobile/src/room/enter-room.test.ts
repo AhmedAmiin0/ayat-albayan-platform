@@ -6,6 +6,11 @@ const mockJoin = jest.fn();
 jest.mock('@/portal', () => ({ portalSend: { join: (b: unknown) => mockJoin(b) } }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (h: unknown) => mockPush(h) } }));
+let mockRunning = false;
+jest.mock('@ab/mobile-kit/room', () => ({
+  ...jest.requireActual('@ab/mobile-kit/room'),
+  backToRunningRoom: () => mockRunning,
+}));
 
 const S = '11111111-1111-4111-8111-111111111111';
 const L = '22222222-2222-4222-8222-222222222222';
@@ -36,4 +41,52 @@ test('ended after the lesson time: the refusal shows under the button, as before
   mockJoin.mockRejectedValue(ended(null));
   await expect(enterRoom(link)).rejects.toBeInstanceOf(ApiError);
   expect(mockPush).not.toHaveBeenCalled();
+});
+
+test('in the lesson already: back to its room, with no second join or room', async () => {
+  mockRunning = true;
+  await enterRoom(link);
+  mockRunning = false;
+  expect(mockJoin).not.toHaveBeenCalled();
+  expect(mockPush).not.toHaveBeenCalled();
+});
+
+describe('what happened while the join was on its way', () => {
+  const answered = { url: 'wss://lk', token: 'tok', room: `lesson-${L}`, role: 'guest' };
+  const joinDuring = (happens: () => void) =>
+    mockJoin.mockImplementation(async () => {
+      happens();
+      return answered;
+    });
+  const expectDropped = () => {
+    expect(mockJoin).toHaveBeenCalledTimes(1);
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(takeHandoff({ kind: 'lesson', id: L })).toBeNull();
+  };
+  afterEach(() => {
+    mockRunning = false;
+  });
+
+  test('its screen was left: no room over the next one, and no token handed over', async () => {
+    let front = true;
+    joinDuring(() => {
+      front = false;
+    });
+    await enterRoom(link, () => front);
+    expectDropped();
+  });
+
+  test('its screen is still in front: the room opens', async () => {
+    joinDuring(() => undefined);
+    await enterRoom(link, () => true);
+    expect(mockPush).toHaveBeenCalledWith(`/room/${L}?student=${S}`);
+  });
+
+  test('another room opened: back to it, and no token handed over', async () => {
+    joinDuring(() => {
+      mockRunning = true;
+    });
+    await enterRoom(link);
+    expectDropped();
+  });
 });

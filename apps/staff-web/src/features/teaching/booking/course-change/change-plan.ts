@@ -1,3 +1,4 @@
+import { changeLessonsLeft } from '@ab/client-core';
 import type { BookedCourse, CourseChangeView, PrefilledPick } from '@ab/shared';
 import type {
   CourseDaysFrame,
@@ -7,12 +8,21 @@ import type {
 
 // Change days on the course days picker (docs/75): its own lessons never clash with the new days.
 
-type FrameCourse = Pick<BookedCourse, 'tz' | 'lessonsTotal' | 'perWeek' | 'days'>;
+type FrameCourse = Pick<
+  BookedCourse,
+  'tz' | 'lessonsTotal' | 'perWeek' | 'days' | 'startsOn' | 'endsOn' | 'opensOn'
+>;
 
-/** Its lesson count and days a week; the course's first day's time opens its part of the day. */
-export const changeFrame = (course: FrameCourse): CourseDaysFrame => ({
+/**
+ * The lessons left from the picks (changeLessonsLeft) and its days a week; the course's first
+ * day's time opens its part of the day.
+ */
+export const changeFrame = (
+  course: FrameCourse,
+  at: { picks: readonly string[]; now: string },
+): CourseDaysFrame => ({
   tz: course.tz,
-  lessonsTotal: course.lessonsTotal,
+  lessonsTotal: changeLessonsLeft(course, at),
   perWeek: course.perWeek,
   usual: course.days[0]?.startTimeLocal ?? null,
 });

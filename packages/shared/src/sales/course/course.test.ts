@@ -77,7 +77,7 @@ describe('continueFits', () => {
     expect(continueFits({ previous, perWeek: 2 })).toBe(true);
     expect(continueFits({ previous, perWeek: 3 })).toBe(true);
     expect(continueFits({ previous, perWeek: 1 })).toBe(false);
-    expect(continueFits({ previous, perWeek: null })).toBe(false);
+    expect(continueFits({ previous, perWeek: null })).toBe(true);
     expect(continueFits({ previous: null, perWeek: 2 })).toBe(false);
   });
 });

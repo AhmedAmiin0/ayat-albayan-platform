@@ -1,6 +1,12 @@
 import { onOpenBook } from '../model/book-state';
 import type { BookState, PageBand, PageRing } from '../model';
-import type { LessonBand, LessonRing, PagePointer } from './book-status.types';
+import type {
+  LessonBand,
+  LessonRing,
+  LessonWord,
+  PagePointer,
+  PageWord,
+} from './book-status.types';
 
 /** The rings of the page on screen. */
 export const pageRings = (state: Pick<BookState, 'book' | 'page' | 'marks'>): PageRing[] =>
@@ -37,3 +43,13 @@ export const pageBands = (state: Pick<BookState, 'book' | 'page' | 'bands'>): Pa
 /** Every band of the lesson (the save). */
 export const lessonBands = (state: Pick<BookState, 'bands'>): LessonBand[] =>
   Object.entries(state.bands).map(([id, b]) => ({ id, ...b }));
+
+/** The word marks of the typed page on screen, oldest first (docs/74 Phase 2). */
+export const pageWords = (state: Pick<BookState, 'book' | 'page' | 'words'>): PageWord[] =>
+  Object.entries(state.words)
+    .filter(([, m]) => m.p === state.page && onOpenBook(state, m))
+    .map(([id, m]) => ({ id, n: m.n, h: m.h, w: m.w, l: m.l, k: m.k }));
+
+/** Every word mark of the lesson with its note (the save). */
+export const lessonWords = (state: Pick<BookState, 'words' | 'notes'>): LessonWord[] =>
+  Object.entries(state.words).map(([id, m]) => ({ id, ...m, note: state.notes[id] ?? null }));

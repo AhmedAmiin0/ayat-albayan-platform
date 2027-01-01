@@ -13,6 +13,8 @@ export interface BookInput {
 export interface OpenBook {
   id: string;
   version: string;
+  /** A typed book (docs/74 Phase 2): its pages are verses, not images. */
+  typed?: true;
 }
 
 /** A ring on a page, 0–1 from the image's left and top edges; `b`/`v` the book it was put on. */
@@ -41,6 +43,21 @@ export interface BookBand extends BandBox {
   c: BandColor;
 }
 
+/**
+ * A word of a typed book marked on page `p`: verse `n`, half `h`, word `w` and letter `l` (null:
+ * the whole word); `b`/`v` the book and version it was put on (docs/74 Phase 2).
+ */
+export interface BookWord {
+  b: string;
+  v: string;
+  p: number;
+  n: number;
+  h: 0 | 1;
+  w: number;
+  l: number | null;
+  k: MarkKind;
+}
+
 /** Where one participant points; `lead` is set when a leader sent it. */
 export interface BookPointer {
   p: number;
@@ -49,8 +66,16 @@ export interface BookPointer {
   lead: boolean;
 }
 
+/** A book taken off the stage and the page it was on. */
+export interface LastBook {
+  book: OpenBook;
+  page: number;
+}
+
 export interface BookState {
   book: OpenBook | null;
+  /** The book that left the stage last, to show it again: local, never sent (docs/82 §4). */
+  last: LastBook | null;
   /** The leader's page; everyone follows it. */
   page: number;
   /** The leader lets students point and mark. */
@@ -59,6 +84,8 @@ export interface BookState {
   marks: Readonly<Record<string, BookMark>>;
   /** Every highlighter band of the lesson, by band id. */
   bands: Readonly<Record<string, BookBand>>;
+  /** Every typed book word mark of the lesson, by mark id. */
+  words: Readonly<Record<string, BookWord>>;
   pointers: Readonly<Record<string, BookPointer>>;
   /** The teacher's own one-line notes by mark id: never sent, saved with the marks. */
   notes: Readonly<Record<string, string>>;

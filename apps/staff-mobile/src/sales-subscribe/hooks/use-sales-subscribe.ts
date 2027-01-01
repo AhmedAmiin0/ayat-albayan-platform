@@ -1,4 +1,4 @@
-import { salesSubscribeCalls } from '@ab/client-core';
+import { packageKey, requestIdFor, salesSubscribeCalls } from '@ab/client-core';
 import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -40,13 +40,17 @@ interface SalesSubscribeInput {
   customPrice?: number;
 }
 
-/** Rule 8: one clientRequestId per screen, so a retry replays the package already made. */
+/**
+ * Rule 8: one clientRequestId per student and pricing on this screen, so a retry replays the
+ * package already made and a sibling's save after a lost answer is never the first child's.
+ */
 export function useSalesCreateSubscription(phone: string) {
   const client = useQueryClient();
-  const [clientRequestId] = useState(requestId);
+  const [idFor] = useState(() => requestIdFor(requestId));
   return useMutation({
     mutationKey: ['sales', 'subscriptions', 'create'],
-    mutationFn: (input: SalesSubscribeInput) => subscribe.create({ ...input, clientRequestId }),
+    mutationFn: (input: SalesSubscribeInput) =>
+      subscribe.create({ ...input, clientRequestId: idFor(packageKey(input)) }),
     onSuccess: (sub) => {
       client.setQueryData(salesKeys.family(phone), (f: Parameters<typeof withOpenPackage>[0]) =>
         withOpenPackage(f, sub),

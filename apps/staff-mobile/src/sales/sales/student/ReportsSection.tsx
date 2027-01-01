@@ -1,5 +1,6 @@
 import type { SalesStudentDetails } from '@ab/shared';
 import { useViewerTz } from '@/core/lib/clock';
+import { useStudentHref } from '@/core/nav/tree-base';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -17,6 +18,7 @@ const pdfError = (e: unknown): string =>
 /** Opens the report read-only; the API shows it only to the owning assistant. */
 export function ReportsSection({ studentId, reports }: { studentId: string; reports: SalesStudentDetails['reports'] }) {
   const tz = useViewerTz();
+  const to = useStudentHref();
   const [error, setError] = useState<string | null>(null);
   const s = t.sales.student;
   return (
@@ -36,7 +38,7 @@ export function ReportsSection({ studentId, reports }: { studentId: string; repo
                 setError(pdfError(e)),
               )
             }
-            onPress={() => router.push(`/sales/students/report/${row.id}`)}
+            onPress={() => router.push(to(`/sales/students/report/${row.id}`))}
           />
         ))}
       </InsetGroup>

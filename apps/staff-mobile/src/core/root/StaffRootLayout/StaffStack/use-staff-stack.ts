@@ -1,5 +1,10 @@
-import { useBootMark, useMeId, useMeReady, useProfileLocaleSync } from '@ab/mobile-kit';
-import { usePresenceSelf } from '@/core/lib/presence';
+import {
+  useBootMark,
+  useMeId,
+  useMeReady,
+  usePresenceSelf,
+  useProfileLocaleSync,
+} from '@ab/mobile-kit';
 import type { StaffStackProps } from './StaffStack.types';
 
 /** Signed-in trees mount only once /auth/me is loaded so the tab bar renders complete (docs/27). */

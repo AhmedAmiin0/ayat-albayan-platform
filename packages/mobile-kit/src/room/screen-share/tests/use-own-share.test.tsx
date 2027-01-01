@@ -63,3 +63,19 @@ test('a revoked share is stopped by the phone itself', async () => {
   await renderHook(() => usePhoneScreenShare({ ...input, snap }));
   expect(client.setScreenShare).toHaveBeenCalledWith(false);
 });
+
+test('the grant line goes away by itself once the share starts', async () => {
+  const { input } = shareInput(asGuest);
+  const snap = { ...input.snap, tiles: ME_GUEST, shareAllowed: false };
+  const view = await renderHook(
+    (s: ScreenShareInput['snap']) => usePhoneScreenShare({ ...input, snap: s }),
+    { initialProps: snap },
+  );
+  await act(() => view.result.current.own.request());
+  await view.rerender({ ...snap, shareAllowed: true });
+  expect(view.result.current.own.notice).toBe(P.allowed);
+  await view.rerender({ ...snap, shareAllowed: true, shareOn: true });
+  expect(view.result.current.own.notice).toBeNull();
+  await view.rerender({ ...snap, shareAllowed: true, shareOn: false });
+  expect(view.result.current.own.notice).toBeNull();
+});

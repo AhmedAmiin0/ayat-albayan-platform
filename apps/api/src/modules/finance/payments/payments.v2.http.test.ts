@@ -1,5 +1,6 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import { PAYMENT_ID, paymentRow, REQUEST_ID, STUDENT_ID, SUB_ID } from '@/modules/finance/subscriptions/money/tests/money.fakes';
 import { moneyApp, resetMocks, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
 
@@ -46,6 +47,13 @@ describe('payments v2 routes', () => {
     expect(m.payments.insert).toHaveBeenCalledWith(expect.objectContaining({ kind: 'refund', amount: 45 }));
     const over = await call({ method: 'POST', url: '/payments', body: { ...body, amount: 146, kind: 'refund' } });
     expect(over.json().code).toBe('refund_exceeds_paid');
+  });
+
+  it('a refund another one overtook is refused by the insert: 409, and nothing is audited', async () => {
+    m.payments.insert.mockRejectedValue(conflict('refund_exceeds_paid'));
+    const res = await call({ method: 'POST', url: '/payments', body: { ...body, kind: 'refund' } });
+    expect([res.statusCode, res.json().code]).toEqual([409, 'refund_exceeds_paid']);
+    expect(m.audit.record).not.toHaveBeenCalled();
   });
 
   it('a payment from the booking invoice links it once; another student’s invoice is 400', async () => {

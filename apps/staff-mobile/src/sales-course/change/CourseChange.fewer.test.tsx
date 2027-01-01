@@ -4,7 +4,7 @@ import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { counted } from '@ab/core';
 import { dropDay, pickDay } from '@/booking/testing/course-days';
-import { isDisabled, press, pressEnabled } from '@/sales-course/testing/course-test-utils';
+import { isDisabled, press, pressEnabled, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView, SUB_ID } from '@/sales-course/testing/fixtures';
 import { changeApi, NOW, THU_1 } from './change-test-setup';
@@ -49,7 +49,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test('one day of the two: the review notes the fewer days, and «احفظ» saves the one day', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await screen.findByRole('checkbox', sunday);
   await dropDay(0);
@@ -68,7 +68,7 @@ test('one day of the two: the review notes the fewer days, and «احفظ» save
 });
 
 test('a third day is refused aloud; a day swapped keeps two and next opens on them', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await fireEvent.press(await screen.findByRole('checkbox', saturday));
   expect(screen.getByText(counted(t.courseDays.mostReached, 2))).toBeTruthy();
@@ -84,7 +84,7 @@ test('a custom count keeps its own two days as the most: one day is noted on the
   mockApi.onRead(
     byPath(changeApi(courseView({ blocked: 'course_exists', current: custom })).fetch),
   );
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await fireEvent.press(await screen.findByRole('checkbox', saturday));
   expect(screen.getByText(counted(t.courseDays.mostReached, 2))).toBeTruthy();

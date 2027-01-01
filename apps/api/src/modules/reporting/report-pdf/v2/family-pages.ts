@@ -1,4 +1,4 @@
-import type { ReportPageLine } from '@ab/shared';
+import { verseMarkText, type ReportPageLine, type ReportVerseMark } from '@ab/shared';
 import { AR, esc, fill } from '@/modules/reporting/report-pdf/render/pdf-text';
 import type { FamilyModel } from './family-model';
 
@@ -29,5 +29,16 @@ export function pagesHtml(m: FamilyModel): string {
   const lines = m.content.pageLines ?? [];
   return lines.length > 0
     ? `<section><h2>${esc(b.title)}</h2>${lines.map(pageLine).join('')}</section>`
+    : '';
+}
+
+const verseLine = (m: ReportVerseMark): string =>
+  `<p class="muted">${esc(verseMarkText(m, b, (n) => DIGITS.format(n)))}</p>`;
+
+/** docs/74 Phase 2: the typed book words the teacher kept, one line each, in her order. */
+export function versesHtml(m: FamilyModel): string {
+  const marks = m.content.verseMarks ?? [];
+  return marks.length > 0
+    ? `<section><h2>${esc(b.versesTitle)}</h2>${marks.map(verseLine).join('')}</section>`
     : '';
 }

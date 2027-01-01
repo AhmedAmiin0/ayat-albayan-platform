@@ -46,6 +46,11 @@ const OTHER: Record<string, unknown> = {
   '/portal/me': { kind: 'guardian', students: [], renew_url: null },
 };
 
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.onRead(async ({ path }) => OTHER[path] ?? page);
@@ -91,6 +96,8 @@ test("the phone's media: attach and the microphone, a picked PDF goes up on the 
     signed_url: 'https://x/u',
   };
   mockApi.onWrite(async ({ method: _m, path }) => (path.endsWith('/upload-url') ? slot : {}));
+  const copy = { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(3) };
+  globalThis.fetch = jest.fn(async () => copy) as unknown as typeof fetch;
   jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
     canceled: false,
     assets: [
@@ -99,7 +106,6 @@ test("the phone's media: attach and the microphone, a picked PDF goes up on the 
         uri: 'file:///a.pdf',
         mimeType: 'application/pdf',
         lastModified: 0,
-        base64: 'AAEC',
       },
     ],
   });
@@ -113,4 +119,22 @@ test("the phone's media: attach and the microphone, a picked PDF goes up on the 
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual({ method: 'POST', path: upload, body: fields }),
   );
+});
+
+test('a saved photo in the chat’s media opens in the app’s viewer', async () => {
+  const photo = {
+    ...{ id: 'p1', source: 'message', tab: 'photos', title: 'صفحة.jpg', url: 'https://s/p1' },
+    ...{ mime: 'image/jpeg', size_bytes: 9, duration_ms: null, lesson_id: null },
+    created_at: SERVER_NOW,
+  };
+  const media = { groups: [{ key: 'l:none', day: null, lesson: null, items: [photo] }] };
+  mockApi.onRead(async ({ path }) =>
+    path.includes('/channel/media')
+      ? { ...media, next_before: null, server_now: SERVER_NOW }
+      : (OTHER[path] ?? page),
+  );
+  await renderWithQuery(<FamilyChatScreen />, freshQueryClient());
+  await fireEvent.press(await screen.findByTestId('channel-media'));
+  await fireEvent.press(await screen.findByRole('link', { name: 'صفحة.jpg' }));
+  expect(screen.getByTestId('photo-viewer')).toBeTruthy();
 });

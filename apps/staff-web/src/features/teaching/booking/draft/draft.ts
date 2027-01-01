@@ -1,5 +1,4 @@
 import type { BookingRequest, StudentLabel as PickedStudent } from '@ab/shared';
-import { courseBodyPackage } from '@ab/shared';
 import type { Duration, Gender, PackageSize, Program } from '@ab/catalog';
 import type { BookingTeacherOption } from '@ab/schedule';
 import { ACADEMY_TZ } from '@ab/time';
@@ -8,6 +7,7 @@ import type { InvoiceDraft, MissedPick } from './draft.invoice';
 import { invoiceParts } from './draft.families';
 import type { GuestPick } from './family.types';
 import { pickedRule } from './draft.days';
+import { courseParts } from './draft.course';
 import type { CourseDraft, TrialDateDraft } from './draft.flows';
 import { leadParts, type NewStudentDraft } from '@/features/teaching/booking/steps/who/new-student';
 
@@ -54,7 +54,7 @@ export interface BookingDraft {
   extra: string[];
   /** The one lesson lies outside the teacher hours (sent as outsideHours). */
   outsideHours?: boolean;
-  /** The assistant books a subscription's course: its fixed day count and lesson count; else null. */
+  /** A subscription's course: its day count and lesson count, fixed; else null. */
   course: CourseDraft | null;
   /** A new trial date for an existing student; absent means any other booking. */
   trialDate?: TrialDateDraft | null;
@@ -100,13 +100,9 @@ export function emptyDraft(
 export const isOutside = (d: Pick<BookingDraft, 'outsideHours' | 'kind'>): boolean =>
   d.outsideHours === true && d.kind !== 'package';
 
-/**
- * The request's package. A course sends courseBodyPackage (the schema needs a paid size; the API
- * ignores it and labels the rule with the subscription's own package): never shown in the UI.
- */
-const packageField = (d: Pick<BookingDraft, 'pkg' | 'course'>): { package: PackageSize } => ({
-  package: d.course ? courseBodyPackage(d.course) : d.pkg,
-});
+/** The request's package; a course's own fields (courseParts) are never shown in the UI. */
+const packageField = (d: Pick<BookingDraft, 'pkg' | 'course'>) =>
+  d.course ? courseParts(d.course) : { package: d.pkg };
 
 /** POST /booking body; `override` = the reason to book over conflicts (R-SCH-04). */
 export function toBookingRequest(d: BookingDraft, override?: string): BookingRequest | null {

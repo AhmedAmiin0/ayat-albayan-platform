@@ -19,7 +19,7 @@ import { hashMeetingToken, looksLikeMeetingToken, meetingRoleOf } from './intern
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
 import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { meetingTarget } from '@/modules/teaching/classroom/recordings/recording-target';
-import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
+import { RoomAdmission, ttlOf } from '@/modules/teaching/classroom/join/room-admission';
 
 interface InviteeJoin {
   meetingId: string;
@@ -131,7 +131,9 @@ export class InternalMeetingJoinService {
     const config = this.admission.livekit();
     const room = meetingRoomName(input.meeting.id);
     const identity = newIdentity(input.role);
-    const token = mintToken(config, { room, role: input.role, name: input.name, identity }, now);
+    const { role, name } = input;
+    const ttlSeconds = ttlOf({ role });
+    const token = mintToken(config, { room, role, name, identity, ttlSeconds }, now);
     this.admission.record(meetingTarget(input.meeting.id), now);
     const recording = this.admission.recordingState;
     return { url: config.url, token, room, role: input.role, recording };

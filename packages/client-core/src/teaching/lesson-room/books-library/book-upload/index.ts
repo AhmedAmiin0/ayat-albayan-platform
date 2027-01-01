@@ -9,4 +9,6 @@ export {
 export { BookUploadError, bookFileProblem, bookUploadProblem, uploadBook } from './book-upload';
 export type { BookUploadDeps, BookUploadInput, PickedBook } from './book-upload.types';
 export type { Sha256 } from './sha256.port';
+export { chunkedSha256, SHA256_CHUNK_BYTES } from './sha256.chunked.adapter';
 export { subtleSha256 } from './sha256.subtle.adapter';
+export type { ChunkedHashOptions } from './sha256.types';

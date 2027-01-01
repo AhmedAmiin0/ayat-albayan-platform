@@ -79,7 +79,7 @@ export class MessageSender implements OnApplicationBootstrap, BeforeApplicationS
       if (!gate.open) return summary;
       // Automatic messages OFF: hold every job-made row first, read by due() or not (unapproved template).
       if (!gate.automaticOn) summary.held += await this.queries.holdAutomatic();
-      await this.worker.release(); // held texts the family answered (window/): due again
+      await this.tickers.release(options.lane, this.worker.release); // held texts answered: due
       if (!(await this.anyWork(options, now))) return this.report(summary);
       const run: SenderRun = { summary, paused: new Set<string>(), lane: options.lane };
       await this.pass(run, now);

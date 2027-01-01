@@ -1,3 +1,4 @@
+import type { Permission } from '@ab/catalog';
 import type { CrmInboxPreviewRole } from '@ab/shared';
 import type { StoreApi } from 'zustand/vanilla';
 
@@ -5,6 +6,20 @@ import type { StoreApi } from 'zustand/vanilla';
 export interface CrmOpenedChat {
   id: string;
   serverNow: string;
+}
+
+/** The gated side of the chat on screen; a null id: no conversation the viewer may see. */
+export interface CrmGatedChat {
+  id: string | null;
+  serverNow: string | null;
+}
+
+/** What decides whether the chat on screen is looked up by its thread key. */
+export interface CrmChatLookup {
+  on: boolean;
+  opened: CrmOpenedChat | null;
+  preview: CrmInboxPreviewRole | undefined;
+  can: (key: Permission) => boolean;
 }
 
 export interface CrmInboxScope {

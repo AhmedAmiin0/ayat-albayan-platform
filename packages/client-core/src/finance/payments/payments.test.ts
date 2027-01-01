@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { pendingRequestId, uploadOnce } from '../..';
+import { pendingRequestId, requestIdFor, uploadOnce } from '../..';
 
 describe('uploadOnce', () => {
   it('uploads a file once: the retry re-sends its path', async () => {
@@ -22,7 +22,9 @@ describe('uploadOnce', () => {
   it('a failed upload keeps nothing: the next try uploads again', async () => {
     const once = uploadOnce<object>();
     const file = {};
-    await expect(once(file, async () => Promise.reject(new Error('storage')))).rejects.toThrow('storage');
+    await expect(once(file, async () => Promise.reject(new Error('storage')))).rejects.toThrow(
+      'storage',
+    );
     expect(await once(file, async () => 'p')).toBe('p');
   });
 
@@ -50,5 +52,16 @@ describe('pendingRequestId', () => {
     const make = vi.fn(() => 'r');
     pendingRequestId(make);
     expect(make).not.toHaveBeenCalled();
+  });
+});
+
+describe('requestIdFor', () => {
+  it('one id per key: a retry of the same save replays, another key is a new request', () => {
+    const make = vi.fn().mockReturnValueOnce('r1').mockReturnValueOnce('r2');
+    const idFor = requestIdFor(make);
+    expect(idFor('child-a weekly')).toBe('r1');
+    expect(idFor('child-b weekly')).toBe('r2');
+    expect(idFor('child-a weekly')).toBe('r1');
+    expect(make).toHaveBeenCalledTimes(2);
   });
 });

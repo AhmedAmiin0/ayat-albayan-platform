@@ -11,7 +11,7 @@ import {
 import { wallParts } from '@ab/schedule';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { bookFailure, CourseDaysStep } from '@/booking';
+import { bookFailure, CourseDaysStep, useBookingMode } from '@/booking';
 import { t, BackButton, ScreenHeader } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
@@ -48,13 +48,17 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
   const [picks, setPicks] = useState<string[]>([]);
   const [prefilled, setPrefilled] = useState<PrefilledPick[]>([]);
   const [requestId] = useState(newRequestId);
-  const book = useBookCourse(view.hold === true);
+  const [outside, setOutside] = useState(false);
+  const staff = useBookingMode() === 'admin';
+  const book = useBookCourse(view.student.id, view.hold === true);
   const known = useKnownTeacher(view.student.program, previous?.teacherId);
-  const body = courseRequest({ view, teacherId: teacher.id, picks, requestId, prefilled });
+  const draft = { view, teacherId: teacher.id, picks, requestId, prefilled };
+  const body = courseRequest({ ...draft, linked: staff, outside });
   const sub = view.subscription;
   const opensOn = courseOpensOn(view, now);
   const go = (next: CourseStep) => {
     book.reset();
+    setOutside(false);
     setStep(next);
   };
   const back = () => {
@@ -122,6 +126,7 @@ export function CourseWizard({ view, onLeave, transfer, change }: CourseWizardPr
         }}
         onChangeSlot={() => go('slot')}
         prefilled={prefilled.map((p) => p.at)}
+        outside={staff ? { on: outside, allow: () => setOutside(true) } : undefined}
       />
     );
   };

@@ -3,6 +3,7 @@ import {
   CRM_INBOX_ERRORS,
   crmInboxAssignSchema,
   crmInboxAvailabilitySchema,
+  crmInboxConversationSchema,
   crmInboxStateSchema,
   crmInboxStatusChangeSchema,
 } from '../inbox-state.schemas';
@@ -24,6 +25,14 @@ describe('the conversation state', () => {
     };
     expect(crmInboxStateSchema.parse(state)).toEqual(state);
     expect(crmInboxStateSchema.safeParse({ ...state, status: 'archived' }).success).toBe(false);
+  });
+
+  it('a chat looked up by its thread key names its conversation, or none', () => {
+    for (const conversation_id of [ID, null]) {
+      const found = { conversation_id, server_now: AT };
+      expect(crmInboxConversationSchema.parse(found)).toEqual(found);
+    }
+    expect(crmInboxConversationSchema.safeParse({ server_now: AT }).success).toBe(false);
   });
 
   it('lists the refusals the screens put in words', () => {

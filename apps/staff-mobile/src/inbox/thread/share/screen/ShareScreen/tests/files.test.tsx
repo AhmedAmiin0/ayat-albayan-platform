@@ -47,6 +47,7 @@ const mockFetch = (impl: () => Promise<unknown>) =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockFetch(async () => ({
+    ...{ ok: true, status: 200 },
     arrayBuffer: async () => new ArrayBuffer(2048),
     blob: async () => ({ size: 2048 }),
   }));
@@ -92,6 +93,16 @@ test('a partial failure stays: each failed file with its reason; retry sends onl
   expect(send).toHaveBeenCalledTimes(3);
   expect(send.mock.calls[2]?.[0].id).toBe(failedId);
   expect(mockReplace).toHaveBeenCalledWith('/inbox/thread/%2B201000000001');
+});
+
+test('a shared file that is gone from the phone is named with its reason, never sent', async () => {
+  share('a.pdf');
+  mockFetch(async () => new Response('File not found', { status: 404 }));
+  await renderShare();
+  await sendToFamily();
+  expect(screen.getByText(`a.pdf: ${t.inbox.error.file_upload}`)).toBeTruthy();
+  expect(send).not.toHaveBeenCalled();
+  expect(mockReplace).not.toHaveBeenCalled();
 });
 
 test('«فتح المحادثة» after a failure opens the chat it went to', async () => {

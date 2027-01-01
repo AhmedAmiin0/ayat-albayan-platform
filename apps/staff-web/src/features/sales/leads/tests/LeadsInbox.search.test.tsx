@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { leadListItem } from '@ab/shared/testing';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -99,7 +100,7 @@ describe('LeadsInbox (R-LEAD-01, R-LEAD-02)', () => {
 
   it('the count names what it counts: «N محادثة», or «N جديد» under a status filter', async () => {
     renderInbox({ page: 1 }, { total: 10 });
-    expect(await screen.findByText(t.leads.count.replace('{n}', '10'))).toBeTruthy();
+    expect(await screen.findByText(counted(t.leads.count, 10))).toBeTruthy();
     cleanup();
     renderInbox({ status: 'new', page: 1 }, { total: 3 });
     const filtered = t.leads.countStatus

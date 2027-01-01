@@ -66,4 +66,24 @@ describe('MessageSender lanes (docs/42 42-7)', () => {
     expect(firstGate).toBeLessThan(queries.due.mock.invocationCallOrder[0] ?? 0);
     expect(gate.open).toHaveBeenCalledTimes(2);
   });
+
+  it('the held-text release runs on the chat lane only (it reads no lane), and on a lane-less pass', async () => {
+    const s = sender();
+    await s.runOnce(NOW, { lane: 'main' });
+    expect(worker.release).not.toHaveBeenCalled();
+    await s.runOnce(NOW, { lane: 'chat' });
+    await s.runOnce(NOW);
+    expect(worker.release).toHaveBeenCalledTimes(2);
+  });
+
+  it('a chat pass that released held texts wakes the main lane for them at once', async () => {
+    const s = sender();
+    const lanes = () => queries.due.mock.calls.map(([input]) => (input as { lane: string }).lane);
+    await s.runOnce(NOW, { lane: 'chat' });
+    expect(lanes()).toEqual(['chat']);
+    worker.release.mockResolvedValue(2);
+    await s.runOnce(NOW, { lane: 'chat' });
+    await vi.waitFor(() => expect(lanes()).toEqual(['chat', 'chat', 'main']));
+    await s.beforeApplicationShutdown();
+  });
 });

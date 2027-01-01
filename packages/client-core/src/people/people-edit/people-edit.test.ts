@@ -23,6 +23,7 @@ describe('people-edit forms', () => {
       level: '',
     });
     expect(result).toEqual({ patch: { name: 'سهيلة أحمد', age: 13, notes: 'جديدة' }, invalid: [] });
+    expect(studentPatchOf(initial, { ...initial, age: '١٣' }).patch).toEqual({ age: 13 });
     expect(studentPatchOf(initial, { ...initial, age: '' })).toEqual({
       patch: { age: null },
       invalid: [],

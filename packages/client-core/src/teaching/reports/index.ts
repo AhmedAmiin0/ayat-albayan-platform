@@ -2,7 +2,7 @@ export { reportEntryValues } from './entry-values';
 export { reportErrorCode, reportErrorWords, type ReportErrorText } from './errors';
 export { fillSlots, rangeLabel, rangeMeta, rangePages, rangeSummary, type RangeWords } from './v2-text';
 export { reportV2Lines, type ReportLine, type ReportV2Text, type ReportV2Words } from './v2-lines';
-export { pageLines, type V1Words } from './page-lines';
+export { pageByline, pageLines, type V1Words } from './page-lines';
 export {
   isReadOnlyMode,
   reportFormMode,

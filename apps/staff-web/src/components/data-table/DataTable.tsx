@@ -1,4 +1,5 @@
 import { useTable, type RowData } from '@tanstack/react-table';
+import type { ReactNode } from 'react';
 import { t, cn } from '@ab/web-kit';
 import {
   collatorSortFn,
@@ -15,6 +16,7 @@ import { filterControls } from './filter-controls';
 import { DataTableToolbar } from '@/components/table-toolbar/DataTableToolbar';
 import type { TableToolbarOptions } from '@/components/table-toolbar/types';
 import { tableBoxClass } from './TableBox';
+import { stackedClass } from './stacked-class';
 
 export * from './data-table-features';
 
@@ -27,19 +29,6 @@ export const hamishMeta: DataTableColumnMeta = {
   headClassName: hamishHeadClass,
 };
 
-/**
- * Under 640px rows stack (docs/07 §6 Data table): CSS only, td's become flex items; order them with
- * per-column `max-sm:order-n` meta classes. The head stays sr-only, so column names reach screen
- * readers (journey 6 counts its row on Pixel 7).
- */
-const stackedClass = [
-  'max-sm:[&_table]:block max-sm:[&_tbody]:block max-sm:[&_thead]:sr-only',
-  'max-sm:[&_tbody_tr]:flex max-sm:[&_tbody_tr]:flex-wrap max-sm:[&_tbody_tr]:items-center',
-  'max-sm:[&_tbody_tr]:gap-x-2.5 max-sm:[&_tbody_tr]:gap-y-0.5 max-sm:[&_tbody_tr]:border-b max-sm:[&_tbody_tr]:border-rule max-sm:[&_tbody_tr]:px-1 max-sm:[&_tbody_tr]:py-3',
-  // Cells may wrap here, so Arabic gets its 1.5 line-height back (docs/07 §14.7); column widths
-  // (w-px, w-[1%]) are for the table layout and would crush a flex item.
-  'max-sm:[&_td]:w-auto max-sm:[&_td]:border-0 max-sm:[&_td]:p-0 max-sm:[&_td]:whitespace-normal max-sm:[&_td]:leading-normal',
-].join(' ');
 
 export interface DataTableProps<T extends RowData> {
   /** Build with `col.columns([col.accessor(...), ...])` so mixed value types type-check. */
@@ -65,6 +54,8 @@ export interface DataTableProps<T extends RowData> {
   label?: string;
   /** The page's own search box / filters / action in the toolbar above the table. */
   toolbar?: TableToolbarOptions;
+  /** Under the table, from the rows it shows (after a client filter): a total, a count. */
+  summary?: (rows: readonly T[]) => ReactNode;
 }
 
 /**
@@ -86,6 +77,7 @@ export function DataTable<T extends RowData>({
   clientFilter,
   label,
   toolbar,
+  summary,
 }: DataTableProps<T>) {
   const table = useTable({
     features: dataTableFeatures,
@@ -145,6 +137,7 @@ export function DataTable<T extends RowData>({
           </tbody>
         </table>
       </div>
+      {summary?.(rows.map((row) => row.original))}
     </>
   );
 }

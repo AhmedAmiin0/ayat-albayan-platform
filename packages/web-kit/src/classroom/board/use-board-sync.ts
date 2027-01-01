@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import type { DataPacketIn, RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import {
+  boardGreeter,
   decodeBoard,
   encodeBoard,
   shouldAnswerSync,
@@ -13,7 +14,7 @@ import {
 import { BOARD_TOPIC, type BoardMessage } from '@ab/shared/board';
 
 export interface BoardSyncOptions {
-  room: Pick<RoomController, 'sendData' | 'onData'>;
+  room: Pick<RoomController, 'sendData' | 'onData' | 'participants' | 'onPresence'>;
   status: RoomStatus;
   me: { identity: string; role: JoinRole };
   state: RefObject<BoardState>;
@@ -21,6 +22,23 @@ export interface BoardSyncOptions {
 }
 
 export type BoardSend = (msg: BoardMessage, to?: string[]) => void;
+
+type GreetOptions = Omit<BoardSyncOptions, 'dispatch'> & { send: BoardSend };
+
+/** A guardian's token cannot ask for the board: the holder sends it to each newcomer unasked. */
+function useBoardGreet({ room, status, me, state, send }: GreetOptions): void {
+  const { participants, onPresence } = room;
+  useEffect(() => {
+    if (status !== 'connected' || me.identity === '') return undefined;
+    const greet = boardGreeter({ me, board: () => state.current, send });
+    participants().forEach((who) => greet.hear({ t: 'here', who }));
+    const off = onPresence((event) => greet.hear(event));
+    return () => {
+      off();
+      greet.stop();
+    };
+  }, [participants, onPresence, status, me, state, send]);
+}
 
 /**
  * The board on the data channel (topic `board`, reliable): incoming messages go to the reducer,
@@ -47,6 +65,8 @@ export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOpt
     };
     return onData(handle);
   }, [onData, send, dispatch, state, role]);
+
+  useBoardGreet({ room, status, me, state, send });
 
   const asked = useRef(false);
   useEffect(() => {

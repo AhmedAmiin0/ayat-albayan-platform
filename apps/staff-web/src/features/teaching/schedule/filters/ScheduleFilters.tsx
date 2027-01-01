@@ -1,16 +1,15 @@
 import { GENDERS, LESSON_STATUSES, PROGRAMS } from '@ab/catalog';
-import type { OverviewTeacher } from '@ab/schedule';
 import { CheckboxFilterField, SelectFilterField } from '@/components/table-toolbar/fields';
 import { TableToolbar } from '@/components/table-toolbar/TableToolbar';
 import { t, useLessonStatusText } from '@ab/web-kit';
 import { CLEAR_SCHEDULE_FILTERS, scheduleChips } from './schedule-filters';
 import type { ScheduleSearch } from './search';
-import { TeacherPicker } from './TeacherPicker';
+import { TeacherPicker, type TeacherPickerProps } from './TeacherPicker';
 
 export interface ScheduleFiltersProps {
   search: ScheduleSearch;
   /** Every teacher of the overview, for the picker (the filters run on the client). */
-  teachers: readonly OverviewTeacher[];
+  teachers: TeacherPickerProps['teachers'];
   onSearch: (patch: Partial<ScheduleSearch>) => void;
   /** Unknown while the week loads. */
   resultCount?: number | undefined;

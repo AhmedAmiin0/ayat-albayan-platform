@@ -4,7 +4,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
 import { Amount } from '@/features/finance/subscriptions/balance/Amount';
 import { t } from '@ab/web-kit';
-import { readableName } from '@ab/core';
+import { counted, readableName } from '@ab/core';
 
 const col = createColumnHelper<DataTableFeatures, ReceivableRow>();
 
@@ -54,7 +54,7 @@ export const receivableColumns = col.columns([
     header: () => t.finance.daysOverdue,
     cell: (c) => (
       <span className={c.getValue() > 60 ? 'font-semibold text-act' : 'text-ink-2'}>
-        {t.finance.daysLate.replace('{count}', String(c.getValue()))}
+        {counted(t.finance.daysLate, c.getValue())}
       </span>
     ),
     meta: { className: 'max-sm:order-5 max-sm:text-xs' },

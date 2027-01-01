@@ -23,7 +23,11 @@ export interface LessonFilter {
   teacherIds?: ReadonlySet<string> | undefined;
 }
 
-export function filterLessons(lessons: readonly LessonView[], f: LessonFilter): LessonView[] {
+/** Works on full lessons and on the month's narrower ones. */
+export function filterLessons<L extends Pick<LessonView, 'status'> & { teacher: { id: string } }>(
+  lessons: readonly L[],
+  f: LessonFilter,
+): L[] {
   return lessons.filter((l) => {
     if (f.teacherIds && !f.teacherIds.has(l.teacher.id)) return false;
     if (f.status) return l.status === f.status;

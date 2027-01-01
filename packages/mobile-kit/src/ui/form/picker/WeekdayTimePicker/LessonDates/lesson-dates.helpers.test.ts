@@ -20,24 +20,25 @@ const dates = courseDates({
   tz: 'Asia/Riyadh',
 });
 
-test('no dates, no list', () => {
-  expect(lessonDatesView({ dates: [], days, busy: new Map(), cycle: '24' })).toBeNull();
+test('no dates yet: the empty title and no list', () => {
+  const view = lessonDatesView({ dates: [], days, busy: new Map(), cycle: '24' });
+  expect(view).toEqual({ title: t.courseDays.preview.empty, lines: [] });
 });
 
 test('the count with the first and last dates, then each weekday with ▲ on a clash', () => {
   const busy = new Map([[0, ['2026-10-11']]]);
   const view = lessonDatesView({ dates, days, busy, cycle: '24' });
-  expect(view?.title).toBe(
+  expect(view.title).toBe(
     counted(t.courseDays.preview.count, 3)
       .replace('{first}', dayText('2026-10-04'))
       .replace('{last}', dayText('2026-10-11')),
   );
   const sep = t.common.listSeparator;
-  expect(view?.lines[0]).toEqual({
+  expect(view.lines[0]).toEqual({
     weekday: 0,
     heading: t.booking.dayAt.replace('{day}', t.enums.weekday['0']).replace('{time}', '17:00'),
     dates: [dayText('2026-10-04'), `▲ ${dayText('2026-10-11')}`].join(sep),
     clash: t.courseDays.preview.clash.replace('{date}', dayText('2026-10-11')),
   });
-  expect(view?.lines[1]).toMatchObject({ heading: t.enums.weekday['4'], clash: null });
+  expect(view.lines[1]).toMatchObject({ heading: t.enums.weekday['4'], clash: null });
 });

@@ -1,4 +1,6 @@
 import { storageProviderOf, type SignedUpload, type StorageProvider } from '@ab/shared';
+import { withDeadline } from './deadline';
+import { uploadTimeoutFor } from './timeouts';
 
 // One upload path for web and mobile (docs/45): the API signs a slot in the storage that keeps
 // new files. A «minio:» path is a plain PUT to its signed URL (files.ayatalbayan.com); any other
@@ -13,11 +15,12 @@ export interface UploadFile {
 /** The app's Supabase upload (storage.from(bucket).uploadToSignedUrl); resolves or throws. */
 export type SupabaseSlotUpload = (signed: SignedUpload, file: UploadFile) => Promise<void>;
 
-type Uploader = (
-  signed: SignedUpload,
-  file: UploadFile,
-  supabase: SupabaseSlotUpload,
-) => Promise<void>;
+interface UploadPorts {
+  supabase: SupabaseSlotUpload;
+  signal: AbortSignal;
+}
+
+type Uploader = (signed: SignedUpload, file: UploadFile, ports: UploadPorts) => Promise<void>;
 
 /** Thrown when the storage refused the PUT (the caller shows its own «upload failed»). */
 export class SignedUploadError extends Error {
@@ -34,27 +37,43 @@ export class SignedUploadError extends Error {
  * Content-Type (the same mime, sent here), its Content-Length (fetch sets it from these bytes, the
  * size declared) and If-None-Match: * (one upload per key). MinIO refuses a PUT that differs.
  */
-async function putToSignedUrl(signed: SignedUpload, file: UploadFile): Promise<void> {
+async function putToSignedUrl(
+  signed: SignedUpload,
+  file: UploadFile,
+  signal: AbortSignal,
+): Promise<void> {
   const res = await fetch(signed.signed_url, {
     method: 'PUT',
     headers: { 'Content-Type': file.contentType, 'If-None-Match': '*' },
     body: file.body,
+    signal,
   });
   if (!res.ok) throw new SignedUploadError(res.status);
 }
 
 const UPLOADERS: Record<StorageProvider, Uploader> = {
-  supabase: (signed, file, supabase) => supabase(signed, file),
-  minio: (signed, file) => putToSignedUrl(signed, file),
+  supabase: (signed, file, { supabase }) => supabase(signed, file),
+  minio: (signed, file, { signal }) => putToSignedUrl(signed, file, signal),
 };
 
-/** Uploads to the slot the API signed, wherever it lives; resolves once the file is stored. */
+const sizeOf = (body: UploadFile['body']): number =>
+  body instanceof Blob ? body.size : body.byteLength;
+
+/**
+ * Uploads to the slot the API signed, wherever it lives; resolves once the file is stored. A
+ * stalled upload ends as no answer by a deadline that grows with the file (uploadTimeoutFor), so
+ * the send shows its error and retry instead of spinning forever.
+ */
 export function uploadToSlot(
   signed: SignedUpload,
   file: UploadFile,
   supabase: SupabaseSlotUpload,
 ): Promise<void> {
-  return UPLOADERS[storageProviderOf(signed.path)](signed, file, supabase);
+  const upload = UPLOADERS[storageProviderOf(signed.path)];
+  return withDeadline((signal) => upload(signed, file, { supabase, signal }), {
+    timeoutMs: uploadTimeoutFor(sizeOf(file.body)),
+    onTimeout: () => undefined,
+  });
 }
 
 /** Same shape as supabase-js: `error` is set when the storage refused the file. */

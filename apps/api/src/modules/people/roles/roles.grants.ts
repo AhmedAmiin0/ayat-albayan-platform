@@ -25,6 +25,15 @@ export function assertHolds(
   if (missing) throw forbidden('permission_not_held', { permission: missing });
 }
 
+/**
+ * 403 admin_role_only, as on the users page: an admin-base role reaches past its own grants (the
+ * api and RLS read the base role), so only an admin gives one.
+ */
+export function assertMayGiveBase(state: RoleState, actorId: string, role: RoleRecord): void {
+  const actor = state.profiles.find((p) => p.id === actorId);
+  if (role.base_role === 'admin' && actor?.role !== 'admin') throw forbidden('admin_role_only');
+}
+
 /** 409 last_admin / self_lockout on the state the change would leave behind. */
 export function assertManagers(next: RoleState, actorId: string): void {
   const problem = managerProblem(next, actorId);

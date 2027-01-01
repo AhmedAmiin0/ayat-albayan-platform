@@ -1,8 +1,23 @@
 import { useStore } from 'zustand';
 import { isLeader, publishesData } from '../../mushaf';
 import { mayApplyBook, type PageBand, type PageRing } from '../model';
-import { lessonBands, lessonRings, pageBands, pagePointers, pageRings } from './book-selectors';
-import type { BookStatus, LessonBand, LessonRing, PagePointer } from './book-status.types';
+import {
+  lessonBands,
+  lessonRings,
+  lessonWords,
+  pageBands,
+  pagePointers,
+  pageRings,
+  pageWords,
+} from './book-selectors';
+import type {
+  BookStatus,
+  LessonBand,
+  LessonRing,
+  LessonWord,
+  PagePointer,
+  PageWord,
+} from './book-status.types';
 import type { BookStore } from './book-store.types';
 
 export function useBookStatus(store: BookStore): BookStatus {
@@ -50,4 +65,19 @@ export function usePageBands(store: BookStore): PageBand[] {
 /** Every band of the lesson (the save). */
 export function useBookBands(store: BookStore): LessonBand[] {
   return lessonBands({ bands: useStore(store.state, (s) => s.bands) });
+}
+
+/** The word marks of the typed page on screen (docs/74 Phase 2). */
+export function usePageWords(store: BookStore): PageWord[] {
+  const book = useStore(store.state, (s) => s.book);
+  const page = useStore(store.state, (s) => s.page);
+  const words = useStore(store.state, (s) => s.words);
+  return pageWords({ book, page, words });
+}
+
+/** Every word mark of the lesson with its note (the save). */
+export function useBookWords(store: BookStore): LessonWord[] {
+  const words = useStore(store.state, (s) => s.words);
+  const notes = useStore(store.state, (s) => s.notes);
+  return lessonWords({ words, notes });
 }

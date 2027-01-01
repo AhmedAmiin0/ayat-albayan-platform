@@ -20,7 +20,7 @@ const show = () =>
 beforeEach(() => {
   mockApi.reset('write');
   mockApi.onWrite(() => ({ url: 'https://files.example/x', expires_at: 'x' }));
-  jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  jest.spyOn(Linking, 'openURL').mockClear().mockResolvedValue(true);
 });
 
 test('the header counts the report PDF with the files; the PDF opens from a fresh link', async () => {
@@ -42,6 +42,16 @@ test('a picture opens from its own link', async () => {
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual({ method: 'POST', path: link, body: undefined }),
   );
+});
+
+test('a picture opens inside the app from its fresh link, not in another app', async () => {
+  await show();
+  await fireEvent.press(screen.getByText('صفحة الواجب'));
+  expect(await screen.findByTestId('photo-viewer')).toBeTruthy();
+  expect(screen.getByRole('image', { name: 'صفحة الواجب' }).props.source).toEqual({
+    uri: 'https://files.example/x',
+  });
+  expect(Linking.openURL).not.toHaveBeenCalled();
 });
 
 test('a file that fails to open: the error line', async () => {

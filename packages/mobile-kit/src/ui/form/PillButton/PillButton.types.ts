@@ -12,6 +12,8 @@ export interface FilterPill<V extends string> {
   count?: number;
   /** The count is also in the pill's spoken name; none while 0. */
   badge?: { count: number; label: string };
+  /** The spoken name when the shown word is short (a weekday's abbreviation). */
+  spoken?: string;
   /** Shown but not choosable; a hint beside it says where it lives. */
   disabled?: boolean;
 }

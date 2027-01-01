@@ -1,11 +1,19 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { crmInboxApp, ID, inboxOn, seesEverything, type CrmInboxApp } from './crm-inbox.fakes';
+import {
+  crmInboxApp,
+  ID,
+  inboxOn,
+  PHONE,
+  seesEverything,
+  type CrmInboxApp,
+} from './crm-inbox.fakes';
 
 const ONE = `/crm/inbox/conversations/${ID}`;
 const ROUTES = [
   { method: 'GET', url: '/crm/inbox/conversations?tab=all' },
   { method: 'GET', url: '/crm/inbox/team' },
   { method: 'GET', url: ONE },
+  { method: 'GET', url: `/threads/${encodeURIComponent(PHONE)}/conversation` },
   { method: 'GET', url: `${ONE}/notes` },
   { method: 'POST', url: `${ONE}/claim` },
   { method: 'POST', url: `${ONE}/assign`, body: { profile_id: null } },

@@ -21,6 +21,7 @@ describe('booking keys', () => {
       '{}',
     ]);
     expect(bookingKeys.makeupCandidates('s1')).toEqual(['booking', 'makeup-candidates', 's1']);
+    expect(bookingKeys.course('s1')).toEqual(['booking', 'admin', 'course', 's1']);
   });
 
   it('drops every read of one booking mode once its dialog closes', async () => {

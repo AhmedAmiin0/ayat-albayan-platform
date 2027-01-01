@@ -1,4 +1,6 @@
 import { defineRoute } from '@ab/core';
+import { z } from 'zod';
+import { threadKeySchema } from '../../../thread-ref';
 import { crmInboxListQuerySchema, crmInboxPageSchema } from './inbox-list.schemas';
 import {
   crmInboxNoteAddSchema,
@@ -9,6 +11,7 @@ import {
   crmInboxAssignSchema,
   crmInboxAvailabilitySchema,
   crmInboxConversationParamsSchema as params,
+  crmInboxConversationSchema,
   crmInboxPreviewQuerySchema as preview,
   crmInboxStateSchema as state,
   crmInboxStatusChangeSchema,
@@ -38,6 +41,14 @@ export const crmInboxReadRoutes = {
     response: crmInboxTeamSchema,
     permissions: ['inbox.assign'],
     tags,
+  }),
+  /** 200; the conversation of a chat known by its thread key only (a search, a push, a link). */
+  conversation: defineRoute({
+    method: 'GET',
+    path: '/threads/:phone/conversation',
+    params: z.object({ phone: threadKeySchema }),
+    response: crmInboxConversationSchema,
+    ...reader,
   }),
   /** 200; who has the chat, its status and who else has it open. */
   state: defineRoute({

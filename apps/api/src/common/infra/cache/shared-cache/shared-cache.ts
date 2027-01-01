@@ -59,9 +59,9 @@ export class SharedCache implements OnModuleInit, OnModuleDestroy {
     @Optional() private readonly guard: CacheGuard = new CacheGuard(),
   ) {}
 
-  get shared(): boolean {
-    return this.store.mode === 'redis';
-  }
+  get shared(): boolean { return this.store.mode === 'redis'; }
+  /** Redis is up now: an announcement reaches the other processes. */
+  get connected(): boolean { return this.shared && this.store.ready(); }
 
   /**
    * The shared copy when there is a good one, else load() (stored for ttlMs). ttlMs 0 = never

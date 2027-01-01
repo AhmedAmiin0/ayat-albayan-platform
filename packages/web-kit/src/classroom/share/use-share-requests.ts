@@ -74,7 +74,12 @@ export function useShareRequests({ room, role, grant, board }: ShareRequestOptio
     [onData, me],
   );
   useGrantNotices({
-    flags: { screen: snap.shareAllowed, draw: board.canDraw, open: board.state.open },
+    // Staff always may share: their permission arriving on connect answers no request.
+    flags: {
+      screen: role === 'guest' && snap.shareAllowed,
+      draw: board.canDraw,
+      open: board.state.open,
+    },
     mine: state.mine,
     dispatch,
     setNotice,

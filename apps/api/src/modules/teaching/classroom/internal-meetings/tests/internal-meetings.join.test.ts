@@ -6,6 +6,8 @@ import { InternalMeetingJoinService } from '@/modules/teaching/classroom/interna
 import type { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.repo';
 import { hashMeetingToken } from '@/modules/teaching/classroom/internal-meetings/internal-meetings.token';
 import { PublicJoinLimit } from '@/modules/teaching/classroom/join/join-limit';
+import { GUEST_TOKEN_TTL_S } from '@/modules/teaching/classroom/join/room-admission';
+import { TOKEN_TTL_S } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { admissionOf } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 
 let mq: ReturnType<typeof meetingQueries>;
@@ -75,6 +77,13 @@ describe('internal meeting: the public link', () => {
     expect((await fail(guest())).getResponse()).toMatchObject({ code: 'meeting_ended' });
     mq.byHash.mockResolvedValueOnce(meetingRow({ revoked: true }));
     expect((await fail(guest())).getStatus()).toBe(410);
+  });
+
+  it('guest join: the short guest lifetime (LiveKit renews it while connected); staff keep theirs', async () => {
+    const nowS = NOW.getTime() / 1000;
+    expect(decode((await guest()).token).exp).toBe(nowS + GUEST_TOKEN_TTL_S);
+    const staff = await service().staff({ user: TEACHER, id: MEETING_ID }, NOW);
+    expect(decode(staff.token).exp).toBe(nowS + TOKEN_TTL_S);
   });
 
   it('guest join: 400 without a name, 503 without LiveKit, 429 past the limit', async () => {

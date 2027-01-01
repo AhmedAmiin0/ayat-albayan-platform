@@ -27,4 +27,9 @@ test('mapSchema: «unchecked» or a non-test path is refused', () => {
   assert.throws(() => mapSchema.parse({ 'GET /a/:id': 'unchecked' }));
   assert.throws(() => mapSchema.parse({ 'GET /a/:id': 'apps/api/src/a.ts' }));
   assert.throws(() => mapSchema.parse({ 'GET /a': A }));
+  assert.throws(() => mapSchema.parse({ 'GET /a?': A }));
+});
+
+test('mapSchema: an id sent in a query or a body is keyed by its field', () => {
+  assert.deepEqual(mapSchema.parse({ 'POST /a?subscriptionId': A }), { 'POST /a?subscriptionId': A });
 });

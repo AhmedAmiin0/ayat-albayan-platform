@@ -48,10 +48,10 @@ describe('paymentLinkRoutes', () => {
     ]);
   });
 
-  it('lets in whoever handles their own sales money, under the sales tag', () => {
+  it('lets in who records payments or their own sales money, under the sales tag', () => {
     for (const route of Object.values(paymentLinkRoutes)) {
       expect({ permissions: route.permissions, tags: route.tags }).toEqual({
-        permissions: ['self.sales_money'],
+        permissions: ['payments.write', 'self.sales_money'],
         tags: ['sales'],
       });
     }

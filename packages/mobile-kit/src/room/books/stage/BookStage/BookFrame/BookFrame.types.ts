@@ -1,8 +1,12 @@
-import type { BookPen, OpenBook } from '@ab/client-core/books';
-import type { BookAccess, RoomBooks } from '../../../room';
+import type { BookPen } from '@ab/client-core/books';
+import type { ReactNode } from 'react';
+import type { RoomBooks } from '../../../room';
 
 export interface BookFrameProps {
   room: RoomBooks;
   pen: BookPen;
-  at: { access: BookAccess; book: OpenBook; page: number };
+  /** The open book's page count, once read. */
+  count: number | null;
+  /** The page on screen: the PDF page image or the typed verses. */
+  children: ReactNode;
 }

@@ -30,4 +30,5 @@ export type AskInput =
   | { kind: 'asked' }
   | { kind: 'granted' }
   | { kind: 'dismissed' }
-  | { kind: 'settled'; identity: string };
+  | { kind: 'settled'; identity: string }
+  | { kind: 'reset' };

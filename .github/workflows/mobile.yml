@@ -75,6 +75,8 @@ concurrency:
 
 env:
   EAS_CLI: eas-cli@24.10.0
+  EXPO_PUBLIC_SUPABASE_URL: https://api.ayatalbayan.com
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.HOSTINGER_ANON_KEY }}
   # The Expo project every step works in, and its native-change guard's app (native-changes.mjs).
   APP_DIR: ${{ inputs.app == 'family' && 'apps/family-mobile' || 'apps/staff-mobile' }}
 
@@ -126,6 +128,12 @@ jobs:
           hash=$(npx expo-updates fingerprint:generate --platform android | jq -r .hash)
           echo "Family runtime (fingerprint): \`$hash\`" >> "$GITHUB_STEP_SUMMARY"
       # The family app: preview (APK) unless profile production (eas.json production: AAB, environment production).
+      - name: Check the Expo environment against Hostinger
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MOBILE_ENV: ${{ inputs.app == 'family' && inputs.profile == 'production' && 'production' || 'preview' }}
+        run: bash ../../tools/scripts/ci-checks/eas-hostinger.sh
       - name: EAS build (Android APK or the family AAB of the chosen profile, built on Expo's servers)
         id: eas
         if: ${{ inputs.builder != 'github' }}
@@ -259,14 +267,6 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: bash ../../tools/scripts/ci-checks/eas-init-family.sh
-      # The family runtime (app.json runtimeVersion policy fingerprint, lane L06): an OTA reaches only a build of
-      # the same value, so it must equal the runtime version on the EAS build page (fingerprint.config.cjs).
-      - name: Family runtime (fingerprint)
-        if: ${{ inputs.app == 'family' }}
-        working-directory: apps/family-mobile
-        run: |
-          hash=$(npx expo-updates fingerprint:generate --platform android | jq -r .hash)
-          echo "Family runtime (fingerprint): \`$hash\`" >> "$GITHUB_STEP_SUMMARY"
       # APP_DIR (workflow env) tells native-changes.mjs which app to compare; the last build is that app's own,
       # from EAS or from the runner (builder github), whichever is newer. fetch-depth 0 brings the tags.
       - name: Native-change guard (OTA = JavaScript only)
@@ -285,6 +285,7 @@ jobs:
           cd ../..
           # The newest of the last EAS cloud build and the last runner build (its release tag).
           last=$(node tools/scripts/ci-checks/native/last-build.mjs "$eas" "$JUST_BUILT")
+          echo "LAST_BUILD=$last" >> "$GITHUB_ENV"
           if [ -z "$last" ]; then
             echo "::warning::no finished $PROFILE build found, so a native change cannot be ruled out"
             rc=1
@@ -296,6 +297,24 @@ jobs:
             exit 1
           fi
           if [ "$rc" != 0 ]; then echo "::warning::force_ota ticked: shipping the OTA despite the native change"; fi
+      # The fingerprint hashes ar.json and en.json too (the share-voice config plugin imports them), so new text
+      # alone would give the OTA a runtime no build has: fingerprint.config.cjs hashes the last build's copies.
+      - name: Translations of the last family build
+        if: ${{ inputs.app == 'family' && env.LAST_BUILD != '' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/build-i18n"
+          for f in ar.json en.json; do
+            git show "$LAST_BUILD:packages/shared/i18n/$f" > "$RUNNER_TEMP/build-i18n/$f"
+          done
+          echo "BUILD_I18N_DIR=$RUNNER_TEMP/build-i18n" >> "$GITHUB_ENV"
+      # The family runtime (app.json runtimeVersion policy fingerprint, lane L06): an OTA reaches only a build of
+      # the same value, so it must equal the runtime version on the EAS build page (fingerprint.config.cjs).
+      - name: Family runtime (fingerprint)
+        if: ${{ inputs.app == 'family' }}
+        working-directory: apps/family-mobile
+        run: |
+          hash=$(npx expo-updates fingerprint:generate --platform android | jq -r .hash)
+          echo "Family runtime (fingerprint): \`$hash\`" >> "$GITHUB_STEP_SUMMARY"
       # The stripe-test app has no FCM (app.config.ts drops googleServicesFile), so it never needs the file. The
       # family app's file is its own EAS project's GOOGLE_SERVICES_JSON file variable (docs/50 §8), not this secret.
       - name: Write the Firebase file (only if the secret exists)
@@ -307,6 +326,12 @@ jobs:
             printf '%s' "$GOOGLE_SERVICES_JSON_SECRET" > "$RUNNER_TEMP/google-services.json"
             echo "GOOGLE_SERVICES_JSON=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
           fi
+      - name: Check the Expo environment against Hostinger
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MOBILE_ENV: ${{ inputs.app == 'family' && (inputs.profile == 'production' && 'production' || 'preview') || inputs.profile == 'stripe-test' && 'preview' || inputs.branch }}
+        run: bash ../../tools/scripts/ci-checks/eas-hostinger.sh
       - name: EAS update
         working-directory: ${{ env.APP_DIR }}
         env:

@@ -1,6 +1,7 @@
 import type {
   CrmInboxAssign,
   CrmInboxAvailability,
+  CrmInboxConversation,
   CrmInboxListQuery,
   CrmInboxNote,
   CrmInboxNoteAdd,
@@ -30,6 +31,8 @@ export interface CrmInboxChatAsk {
 export interface CrmInboxCalls {
   list: (q: CrmInboxListFilter & { cursor?: string | undefined }) => Promise<CrmInboxPage>;
   team: () => Promise<CrmInboxTeam>;
+  /** By the thread key a chat opens with (a phone, or a teacher's ref). */
+  conversation: (thread: string) => Promise<CrmInboxConversation>;
   state: (ask: CrmInboxChatAsk) => Promise<CrmInboxState>;
   notes: (ask: CrmInboxChatAsk) => Promise<CrmInboxNotes>;
   claim: (id: string) => Promise<CrmInboxState>;
@@ -55,6 +58,13 @@ export interface CrmInboxQueryOptions<T> {
   queryKey: readonly unknown[];
   queryFn: () => Promise<T>;
   staleTime: number;
+}
+
+/** useQuery's options of the lookup: how long it stays fresh depends on its answer. */
+export interface CrmInboxConversationOptions {
+  queryKey: readonly unknown[];
+  queryFn: () => Promise<CrmInboxConversation>;
+  staleTime: (query: { state: { data: CrmInboxConversation | undefined } }) => number;
 }
 
 /** useMutation's options, with the keys to invalidate once it settles. */

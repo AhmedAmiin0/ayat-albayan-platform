@@ -7,7 +7,7 @@ import { localDay } from '@/core/lib/money/format';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { daysText, weekdayName } from '@/sales-course/lib/course-days';
-import { fakeCourseApi, isDisabled, press, pressEnabled } from '@/sales-course/testing/course-test-utils';
+import { fakeCourseApi, isDisabled, press, pressEnabled, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView, PREV_SUB_ID, STUDENT_ID } from '@/sales-course/testing/fixtures';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
@@ -48,7 +48,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test('a renewal offers the previous days from the day after its last lesson', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   const hint = t.booking.courseChange.continueHint
     .replace('{days}', daysText(previous.days, TZ, R24))
     .replace('{date}', localDay('2026-10-11'));
@@ -58,7 +58,7 @@ test('a renewal offers the previous days from the day after its last lesson', as
 });
 
 test('«تابِع بنفس الأيام»: the same teacher and days, prefilled, checked and booked on the new subscription', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await pressEnabled(t.booking.courseChange.continueSameDays);
   expect(await screen.findByText(dayLine(SUN_11, TZ, R24))).toBeTruthy();
   expect(screen.getByText(dayLine(THU_15, TZ, R24))).toBeTruthy();
@@ -90,7 +90,7 @@ test('a prefilled day taken since: its day is named, «اختر موعدًا آ�
   mockApiSend.mockImplementation(async () => ({
     conflicts: [{ kind: 'teacher_busy', startsAt: THU_15, endsAt: '2026-10-15T15:45:00.000Z' }],
   }));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await pressEnabled(t.booking.courseChange.continueSameDays);
   const taken = t.booking.courseChange.continueTaken.replace('{day}', weekdayName(4));
   expect(await screen.findByText(taken)).toBeTruthy();
@@ -107,7 +107,7 @@ test('a prefilled day taken since: its day is named, «اختر موعدًا آ�
 });
 
 test('«اختر أيامًا أخرى»: the teacher step, then the days from the day after the previous course', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.pickOtherDays);
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
   await screen.findByText(t.courseDays.title);

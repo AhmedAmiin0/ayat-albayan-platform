@@ -1,7 +1,7 @@
 import { newClientId } from '@ab/client-core';
 import { useRoomBookMarksSave } from '@ab/client-core/books';
 import { studentsOf, useRoomMarksSave } from '@ab/client-core/mushaf';
-import { call, usePublicConfig } from '@ab/mobile-kit';
+import { call, usePermissions, usePublicConfig } from '@ab/mobile-kit';
 import type { BookRoomOptions, MushafRoomOptions } from '@ab/mobile-kit/room';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +22,7 @@ const savesToReport = ({ target, role, enabled }: SaveGate): boolean =>
  * The shared mushaf page and the lesson's books in a staff room: each admin switch and, once the
  * join says this user is the lesson's teacher, the lesson's students and each save to one
  * student's report (docs/73, docs/74); and the watch-together video's and the phone screen share's
- * switches (docs/78).
+ * switches (docs/78). A teacher with books.upload_own uploads a PDF from the books sheet.
  */
 export function useStaffMushaf(target: RoomTarget | null) {
   const config = usePublicConfig();
@@ -37,9 +37,10 @@ export function useStaffMushaf(target: RoomTarget | null) {
   const onSaveBookMarks = useRoomBookMarksSave({ call, lessonId, make });
   const students = studentsOf(form.data);
   const options: MushafRoomOptions = saves ? { enabled, onSaveMarks, students } : { enabled };
+  const uploads = { canUpload: usePermissions()('books.upload_own'), maxMb: config.books_max_mb };
   const books: BookRoomOptions = saves
-    ? { enabled: booksOn, onSaveMarks: onSaveBookMarks, students }
-    : { enabled: booksOn };
+    ? { enabled: booksOn, ...uploads, onSaveMarks: onSaveBookMarks, students }
+    : { enabled: booksOn, ...uploads };
   const video = { enabled: config.classroom_video_enabled };
   const share = { enabled: config.classroom_phone_share_enabled };
   return { options, books, video, share, onJoinedAs: setRole };

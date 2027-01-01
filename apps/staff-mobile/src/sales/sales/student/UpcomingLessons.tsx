@@ -3,10 +3,9 @@ import { wallParts } from '@ab/schedule';
 import { useViewerTz } from '@/core/lib/clock';
 import { Fragment, useState } from 'react';
 import { View } from 'react-native';
-import { dayLabel, useLessonDetails } from '@/calendar';
+import { CompactLessonRow, dayLabel, useLessonDetails } from '@/calendar';
 import { t, Button } from '@ab/mobile-kit';
 import { Note } from '@/more';
-import { SalesLessonRow } from '@/sales/sales/components/SalesLessonRow';
 import { SalesLessonSheet } from '@/sales/sales/components/SalesLessonSheet';
 import { SmallHeading } from '@/sales/sales/components/SmallHeading';
 import { fill } from '@/sales/sales/lib/sales-text';
@@ -38,12 +37,16 @@ export function UpcomingLessons({
         return (
           <Fragment key={lesson.id}>
             {!prev || dayOf(prev) !== day ? <Note>{dayLabel(day)}</Note> : null}
-            <SalesLessonRow lesson={lesson} onOpen={details.open} dated />
+            <CompactLessonRow lesson={lesson} onOpen={details.open} dated />
           </Fragment>
         );
       })}
       {lessons.length > UPCOMING_SHOWN ? (
-        <Button variant="secondary" label={all ? s.showLess : fill(s.showAll, { n: String(lessons.length) })} onPress={() => setAll(!all)} />
+        <Button
+          variant="secondary"
+          label={all ? s.showLess : fill(s.showAll, { n: String(lessons.length) })}
+          onPress={() => setAll(!all)}
+        />
       ) : null}
       <SalesLessonSheet lesson={details.lesson} onClose={details.close} studentId={studentId} />
     </View>

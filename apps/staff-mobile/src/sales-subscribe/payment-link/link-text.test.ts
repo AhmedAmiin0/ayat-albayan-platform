@@ -94,3 +94,8 @@ test('priceNotes: a converted quote with its original shows both amounts', () =>
   expect(priceNotes(quote, true)[1]).toContain(both);
   expect(priceNotes(quote, true)[1]).not.toMatch(/\{\w+\}/);
 });
+
+test('the lesson count follows the Arabic plural forms', () => {
+  expect(linkMessage(paymentLink({ lessons: 8 }))).toContain('(8 حلقات)');
+  expect(linkMessage(paymentLink({ lessons: 2 }))).toContain('(حلقتان)');
+});

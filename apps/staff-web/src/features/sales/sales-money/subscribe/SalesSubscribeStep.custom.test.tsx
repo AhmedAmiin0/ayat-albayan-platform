@@ -28,7 +28,7 @@ const P = t.paymentLinks;
 const PRICE = SALES_QUOTE.afterDiscount;
 const ref = P.referencePrice.replace('{amount}', String(PRICE)).replace('{currency}', 'ر.س');
 const boxName = P.agreedAmount.replace('{currency}', 'ر.س');
-const amountBox = () => screen.getByRole<HTMLInputElement>('spinbutton', { name: boxName });
+const amountBox = () => screen.getByRole<HTMLInputElement>('textbox', { name: boxName });
 const toggle = () => fireEvent.click(screen.getByRole('button', { name: P.customAmount }));
 const posted = () =>
   apiSend.mock.calls
@@ -74,7 +74,7 @@ describe('«مبلغ مخصص» beside the discount pills (owner 2026-11-01)', (
   it('off (the default): no amount box, and the link carries the calculator price after the pill', async () => {
     await online();
     expect(screen.getByRole('button', { name: P.customAmount, pressed: false })).toBeTruthy();
-    expect(screen.queryByRole('spinbutton', { name: boxName })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: boxName })).toBeNull();
     await create();
     await vi.waitFor(() => expect(posted()).toHaveLength(1));
     expect(posted()[0]).toMatchObject({ amount: PRICE, currency: SALES_QUOTE.currency });
@@ -95,7 +95,7 @@ describe('«مبلغ مخصص» beside the discount pills (owner 2026-11-01)', (
     toggle();
     fireEvent.change(amountBox(), { target: { value: '275' } });
     toggle();
-    expect(screen.queryByRole('spinbutton', { name: boxName })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: boxName })).toBeNull();
     toggle();
     expect(amountBox().value).toBe(String(PRICE));
     toggle();

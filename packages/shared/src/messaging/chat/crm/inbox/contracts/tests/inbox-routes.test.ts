@@ -9,6 +9,7 @@ describe('the crm inbox routes', () => {
     expect(Object.values(routes).map((r) => `${r.method} ${r.path}`)).toEqual([
       'GET /crm/inbox/conversations',
       'GET /crm/inbox/team',
+      'GET /threads/:phone/conversation',
       'GET /crm/inbox/conversations/:id',
       'GET /crm/inbox/conversations/:id/notes',
       'POST /crm/inbox/conversations/:id/claim',

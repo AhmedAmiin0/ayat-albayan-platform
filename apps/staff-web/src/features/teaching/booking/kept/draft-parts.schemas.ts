@@ -66,7 +66,8 @@ export const teacherOptionSchema = z.object({
 });
 
 export const courseDraftSchema = z.object({
-  perWeek: z.number(),
+  perWeek: z.number().nullable(),
+  subscriptionId: z.uuid().optional(),
   hold: z.boolean().optional(),
   lessonsTotal: z.number(),
   package: z.enum(PACKAGE_SIZES).nullable(),

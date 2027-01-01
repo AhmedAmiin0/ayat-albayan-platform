@@ -4,10 +4,12 @@ import type { PackageSize } from '@ab/catalog';
 // The reduced flows of the booking wizard (teacher → slot → review): the assistant's course of a
 // subscription, and a new trial date for an existing student. Types only.
 
-/** The assistant's course of a subscription she sold (R-ASST-01). */
+/** The course of a subscription: the assistant's she sold, or the admin's (R-ASST-01). */
 export interface CourseDraft {
-  /** The most days a week to pick, one at least (courseDaysPerWeek, courseDaysFit). */
-  perWeek: number;
+  /** The most days a week to pick, one at least (courseDaysFit); null = a custom count, any. */
+  perWeek: number | null;
+  /** The admin books this package's course: sent as subscriptionId; never on the assistant's. */
+  subscriptionId?: string;
   /** Hold mode: unpaid with an open link, booking saves a draft; absent means false. */
   hold?: boolean;
   /** The lessons to book (courseLessonCount: lessons_total − lessons_used_before): the course stops after it. */

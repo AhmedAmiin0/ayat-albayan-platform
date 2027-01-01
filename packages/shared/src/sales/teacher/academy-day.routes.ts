@@ -1,7 +1,11 @@
 import { defineRoute } from '@ab/core';
-import { assistantLessonViewSchema } from '@ab/schedule';
+import { assistantLessonViewSchema, lessonWindowQuerySchema } from '@ab/schedule';
 import { z } from 'zod';
-import { salesScheduleDaySchema, salesScheduleQuerySchema } from './academy-day.schemas';
+import {
+  salesScheduleDaySchema,
+  salesScheduleQuerySchema,
+  salesScheduleRangeSchema,
+} from './academy-day.schemas';
 
 const ACCESS = { permissions: ['self.sales_academy'], tags: ['sales'] } as const;
 
@@ -14,6 +18,17 @@ export const salesAcademyDayRoutes = {
     path: '/sales/schedule',
     query: salesScheduleQuerySchema,
     response: salesScheduleDaySchema,
+  }),
+  /**
+   * The week or month grid: `?from&to` instants of the viewer's days, at most 42 days (400
+   * range_too_large past), `&teacherId`; the day's fields and `mine`, nothing more.
+   */
+  range: defineRoute({
+    ...ACCESS,
+    method: 'GET',
+    path: '/sales/schedule/range',
+    query: lessonWindowQuerySchema,
+    response: salesScheduleRangeSchema,
   }),
   /** The lessons running now across the academy, without their link. */
   live: defineRoute({

@@ -30,7 +30,7 @@ const F = t.lessonFiles;
 beforeEach(() => {
   mockApi.reset('write');
   mockApi.onWrite(() => ({ url: 'https://files.example/x', expires_at: 'x' }));
-  jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  jest.spyOn(Linking, 'openURL').mockClear().mockResolvedValue(true);
 });
 
 test('the recording plays in the app; the report PDF and the files are listed', async () => {
@@ -57,12 +57,13 @@ test('a signed link never reaches the disk cache (noPersist)', async () => {
   expect(link?.meta).toEqual({ noPersist: true });
 });
 
-test('a picture opens in the phone’s viewer from a fresh link', async () => {
+test('a picture opens in the app’s viewer from a fresh link, not in another app', async () => {
   await renderWithQuery(<LessonScreen />, freshQueryClient());
   await fireEvent.press(await screen.findByText('صفحة الواجب'));
   const link = '/portal/students/s1/lesson-files/f1/url';
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual({ method: 'POST', path: link, body: undefined }),
   );
-  expect(Linking.openURL).toHaveBeenCalledWith('https://files.example/x');
+  expect(await screen.findByTestId('photo-viewer')).toBeTruthy();
+  expect(Linking.openURL).not.toHaveBeenCalled();
 });

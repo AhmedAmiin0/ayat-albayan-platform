@@ -1,85 +1,69 @@
+import { useScheduleView } from '@ab/client-core';
 import type { LessonView, ScheduleOverview } from '@ab/schedule';
 import { useState } from 'react';
 import { useNow, useTabBarInset } from '@ab/mobile-kit';
-import { useFollowingDay } from '@/core/lib/time/use-following-day';
 import { useLessonAction } from '@/today';
 import { headerLine } from '@/calendar/agenda/agenda';
 import { useLessonDetails } from '@/calendar/details/use-lesson-details';
-import {
-  dayCounts,
-  teacherAgendas,
-  type ScheduleView,
-  type TeacherFilter,
-} from '@/calendar/overview/overview';
-import { ALL_TEACHERS, filterChips, filterCount } from '@/calendar/overview/schedule-filter';
-import { useOverview } from '@/calendar/overview/use-overview';
-import { viewerToday, weekStart, weekWindow } from '@/calendar/lib/week';
+import { dayCounts, teacherAgendas, type TeacherFilter } from '@/calendar/overview/overview';
+import { viewerToday, weekStart } from '@/calendar/lib/week';
+import { adminScheduleView } from '@/calendar/views/view-stores';
+import { useSchedulePeriod } from '@/calendar/views/use-schedule-period';
 import { useClockCycle, useViewerTz, zoneNote } from '@/core/lib/clock';
 import { emptyOf, pickedDate } from './day-schedule.helpers';
+import { paneOf } from './admin-period.helpers';
+import { useAdminReads } from './use-admin-reads';
+import { useScheduleFilter } from './use-schedule-filter';
 
 interface ListScope {
   date: string;
   tz: string;
-  view: ScheduleView;
   filter: TeacherFilter;
   now: Date;
 }
 
-/** The teachers' agendas and, in the day view, the week's day counts; none before the read. */
-function listOf(data: ScheduleOverview | undefined, { date, ...scope }: ListScope) {
+/** The teachers' day agendas and the week's day counts; none before the read. */
+function dayOf(data: ScheduleOverview | undefined, { date, ...scope }: ListScope) {
   if (!data) return { agendas: [], days: null };
-  const start = weekStart(date);
-  const day = scope.view === 'day';
-  return {
-    agendas: teacherAgendas(data, { ...scope, start: day ? date : start }),
-    days: day ? dayCounts(data, { start, tz: scope.tz }, scope.filter) : null,
-  };
+  const days = dayCounts(data, { start: weekStart(date), tz: scope.tz }, scope.filter);
+  return { agendas: teacherAgendas(data, { ...scope, view: 'day', start: date }), days };
 }
 
-function useScheduleFilter() {
-  const [filter, setFilter] = useState<TeacherFilter>(ALL_TEACHERS);
-  const [open, setOpen] = useState(false);
-  return {
-    filter,
-    setFilter,
-    open,
-    show: () => setOpen(true),
-    hide: () => setOpen(false),
-    count: filterCount(filter),
-    chips: filterChips(filter, setFilter),
-  };
-}
-
-/** The week is fetched once; the day, view, filter and open sheets are this screen's state. */
+/** The remembered period and day style; the day, filters and open sheets are this screen's. */
 export function useDayScheduleScreen(initialDate: string | undefined) {
   const cycle = useClockCycle();
   const now = useNow();
   const tz = useViewerTz();
-  // The viewer's days (docs/34): the overview window, day buckets and clock are one zone.
-  const today = viewerToday(now, tz);
-  const [date, setDate] = useFollowingDay(today, pickedDate(initialDate));
-  const [view, setView] = useState<ScheduleView>('day');
+  // The viewer's days (docs/34): the windows, day buckets and clock are one zone.
+  const p = useSchedulePeriod(adminScheduleView, {
+    today: viewerToday(now, tz),
+    initial: pickedDate(initialDate),
+  });
+  const dayStyle = useScheduleView(adminScheduleView, 'dayStyle');
   const [moving, setMoving] = useState<LessonView | null>(null);
   const [editing, setEditing] = useState<LessonView | null>(null);
-  const filters = useScheduleFilter();
-  const overview = useOverview(weekWindow(weekStart(date), tz));
+  const reads = useAdminReads({ period: p.period, date: p.date, tz });
+  const filters = useScheduleFilter(reads.teachers);
+  const { overview } = reads;
   return {
-    ...listOf(overview.data, { date, tz, view, filter: filters.filter, now }),
-    today,
-    date,
-    setDate,
-    view,
-    setView,
+    ...p,
+    ...dayOf(overview.data, { date: p.date, tz, filter: filters.filter, now }),
+    ...reads,
+    tz,
+    pane: paneOf(p.period, dayStyle),
+    openDay: (date: string) => {
+      p.setDate(date);
+      p.setPeriod('day');
+    },
     filters,
     moving,
     setMoving,
     editing,
     setEditing,
-    overview,
     action: useLessonAction(),
     inset: useTabBarInset(),
     details: useLessonDetails(overview.data?.lessons),
     empty: emptyOf(overview),
-    subtitle: headerLine([zoneNote(tz)], overview, { cycle, tz }),
+    subtitle: headerLine([zoneNote(tz)], reads.read, { cycle, tz }),
   };
 }

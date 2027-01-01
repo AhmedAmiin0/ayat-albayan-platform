@@ -1,3 +1,4 @@
+import { setViewerPersonTz } from '@ab/client-core';
 import { act, screen } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { t } from '@ab/mobile-kit';
@@ -16,7 +17,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
-// 23:58 on the device; both chats' last message is from 23:00 that day.
+// 23:58 on the device, whose zone is the viewer's here; both chats' last message is from 23:00.
 const AT = new Date(2026, 9, 26, 23, 0).toISOString();
 const chat = (n: number) => ({
   ...thread,
@@ -28,6 +29,7 @@ const chat = (n: number) => ({
 // Every AppState listener (the list's clock among them), called on «back to the foreground».
 const listeners: ((s: AppStateStatus) => void)[] = [];
 beforeEach(() => {
+  setViewerPersonTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
   listeners.length = 0;
   fakeNow(new Date(2026, 9, 26, 23, 58));
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, handler) => {
@@ -36,6 +38,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  setViewerPersonTz(null);
   jest.useRealTimers();
   jest.restoreAllMocks();
 });

@@ -7,7 +7,14 @@ import {
   type PartOfDay,
   type WeekTime,
 } from '@ab/schedule';
-import { calendarDayText, clockOfHhmm, minutesOfHhmm } from '@ab/time';
+import {
+  addCalendarDays,
+  calendarDayText,
+  calendarDaysBetween,
+  clockOfHhmm,
+  minutesOfHhmm,
+  weekdayOfDate,
+} from '@ab/time';
 import { t } from '../../../../../../lib/i18n/i18n';
 import { locale } from '../../../../../../lib/i18n/locale';
 import type { FilterPill } from '../../../../PillButton';
@@ -48,24 +55,44 @@ export const partTimes = (times: readonly WeekTime[], part: PartOfDay): WeekTime
     .filter((one) => one.part === part)
     .sort((a, b) => dayOrder(a.time) - dayOrder(b.time));
 
-function said(time: WeekTime): { mark: string; word: string } | null {
+const WEEK = 7;
+
+/** How many weeks of the course a weekday has lessons in: its dates inside the span. */
+function courseWeeks(date: string, span: RowContext['span']): number {
+  const ahead = (weekdayOfDate(date) - weekdayOfDate(span.from) + WEEK) % WEEK;
+  const first = addCalendarDays(span.from, ahead);
+  return Math.floor(calendarDaysBetween(first, span.to) / WEEK) + 1;
+}
+
+function busyWord(busyOn: readonly string[], span: RowContext['span']): string {
+  const [one] = busyOn;
+  const every = one !== undefined && busyOn.length >= courseWeeks(one, span);
+  return every ? t.courseDays.status.busyAll : counted(t.courseDays.status.busyOn, busyOn.length);
+}
+
+function said(time: WeekTime, span: RowContext['span']): { mark: string; word: string } | null {
   if (time.status === 'picked') return { mark: PICKED, word: t.courseDays.status.picked };
-  const weeks = time.busyOn.length;
-  return weeks === 0 ? null : { mark: BUSY, word: counted(t.courseDays.status.busyOn, weeks) };
+  return time.busyOn.length === 0 ? null : { mark: BUSY, word: busyWord(time.busyOn, span) };
+}
+
+/** Why a busy chip is off for sales, and what the admin who takes one will be asked. */
+function hintOf(busy: boolean, ctx: RowContext): string | undefined {
+  if (!busy) return undefined;
+  return ctx.blockBusy ? t.courseDays.status.blocked : t.courseDays.status.overrideLater;
 }
 
 export function chipOf(time: WeekTime, ctx: RowContext): ChipView {
   const label = clockOfHhmm(time.time, ctx.viewer.cycle, locale);
-  const line = said(time);
-  const busy = time.busyOn.length > 0;
+  const line = said(time, ctx.span);
   const checked = time.status === 'picked';
+  const busy = time.busyOn.length > 0;
   const disabled = ctx.blockBusy && busy && !checked;
   return {
     time: time.time,
     label,
     sub: line && `${line.mark}${line.word}`,
     name: line ? `${label}${sep}${line.word}` : label,
-    hint: disabled ? t.courseDays.status.blocked : undefined,
+    hint: hintOf(busy && !checked, ctx),
     checked,
     busy,
     disabled,
@@ -83,7 +110,8 @@ export function busyNotes(times: readonly WeekTime[], ctx: RowContext): string[]
       const dates = t.courseDays.preview.clash.replace('{date}', one.busyOn.map(dayText).join(sep));
       return `${BUSY}${clockOfHhmm(one.time, ctx.viewer.cycle, locale)}: ${dates}`;
     });
-  return ctx.blockBusy && lines.length > 0 ? [...lines, t.courseDays.status.blocked] : lines;
+  const why = ctx.blockBusy ? t.courseDays.status.blocked : t.courseDays.status.overrideLater;
+  return lines.length > 0 ? [...lines, why] : lines;
 }
 
 /** Said only when the day has no chip: still loading, or the teacher has no time that day. */

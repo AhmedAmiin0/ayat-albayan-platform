@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { loadEnv } from '@/config/env/env';
+import { signInEnv } from '@/config/env/env.supabase';
 import { SupabaseAccountAuth } from './account/account.auth';
 import { AccountAvatarService } from './account/account.avatar.service';
 import { AccountController } from './account/account.controller';
@@ -31,8 +32,7 @@ import { MeService } from './me.service';
         const env = loadEnv();
         return {
           passwordMinLength: env.AUTH_PASSWORD_MIN_LENGTH,
-          supabaseUrl: env.SUPABASE_URL,
-          signInKey: env.SUPABASE_ANON_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY,
+          ...signInEnv(env),
         };
       },
     },

@@ -16,6 +16,19 @@ export class CrmInboxStateRepo {
     );
   }
 
+  /** The phone's one WhatsApp conversation (unique channel, external_id), as the tabs join it. */
+  async idOf(phone: string): Promise<string | null> {
+    const row = maybe(
+      await this.db
+        .from('conversations')
+        .select('id')
+        .eq('channel', 'whatsapp')
+        .eq('external_id', phone)
+        .maybeSingle(),
+    );
+    return row?.id ?? null;
+  }
+
   /** Who else has the chat open: viewing it, seen since `since` (profile_presence_viewing_idx). */
   async viewers(input: { id: string; since: string; except: string }): Promise<string[]> {
     const found = rows(

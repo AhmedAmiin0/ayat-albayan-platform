@@ -72,18 +72,19 @@ test('memory limits fit the 16 GB VPS beside the CRM', () => {
     'ayat-api-b': 512,
     'ayat-api-c': 512,
     'ayat-api-d': 512,
-    'ayat-pdf': 128,
+    'ayat-pdf': 256,
     'ayat-lb': 64,
     'ayat-redis': 96,
     'ayat-minio': 512,
     'ayat-minio-init': 192,
   });
-  // ≈ 3.3 GB of the 16 GB beside the CRM (the worker's 1 GB: Node heap + Chromium; the PDF sandbox's own 128 MB on
-  // top: the copies keep 512 MB, they hold each preview's PDF and JPEGs, docs/09).
+  // ≈ 3.3 GB of the 16 GB beside the CRM (the worker's 1 GB: Node heap + Chromium; the PDF sandbox's own 256 MB on
+  // top, a 50 MB lesson book kept in its /tmp, book-render-bench.yml: the copies keep
+  // 512 MB, they hold each preview's PDF and JPEGs, docs/09).
   // + MinIO and its one-shot init (docs/45; the init needs 192 MB:
   // Chainguard's mc is OOM-killed at 64 MB):
-  // ≈ 4.0 GB, a quarter of the VPS.
-  assert.ok(Object.values(limits).reduce((a, b) => a + b, 0) <= 4064);
+  // ≈ 4.1 GB, about a quarter of the VPS.
+  assert.ok(Object.values(limits).reduce((a, b) => a + b, 0) <= 4192);
 });
 
 test('every other container log rotates (json-file, size-capped): never the disk the CRM shares', () => {

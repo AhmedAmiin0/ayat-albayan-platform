@@ -12,7 +12,7 @@ test('keeps blocking the overlay and asks for no phone-call foreground service',
   expect(JSON.stringify(app)).not.toContain(CALL_SERVICE);
 });
 
-test('links the lesson call module and applies its manifest plugin', () => {
+test('links the lesson call module; its plugin makes every window secure', () => {
   expect(pkg.expo.autolinking.nativeModulesDir).toBe('../../packages/mobile-kit/modules');
-  expect(app.expo.plugins).toContain(PLUGIN);
+  expect(app.expo.plugins).toContainEqual([PLUGIN, { secureWindows: true }]);
 });

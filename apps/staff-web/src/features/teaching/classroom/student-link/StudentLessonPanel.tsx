@@ -10,7 +10,6 @@ import {
   t,
   classroomErrorText,
   opensAtOf,
-  RecordedNotice,
   opensAtText,
   useClock,
   useViewerTz,
@@ -23,6 +22,8 @@ interface Props {
   now: Date;
   pending: boolean;
   error: unknown;
+  /** What the field starts with: the name typed before a page reload. */
+  keptName: string;
   onJoin: (name: string) => void;
 }
 
@@ -31,10 +32,11 @@ const problemText = (error: unknown, cycle: ClockCycle): string => {
   return opens ? opensAtText(opens, cycle) : classroomErrorText(error);
 };
 
-export function StudentLessonPanel({ lesson, firstName, now, pending, error, onJoin }: Props) {
+export function StudentLessonPanel(props: Props) {
+  const { lesson, firstName, now, pending, error, keptName, onJoin } = props;
   const clock = useClock();
   const tz = useViewerTz();
-  const [name, setName] = useState('');
+  const [name, setName] = useState(keptName);
   const state = windowStateAt(lesson.window, now);
   const title = isLessonNow(lesson, now) ? t.studentLink.page.now : t.studentLink.page.next;
   const waiting = state === 'early' ? opensAtText(lesson.window.opens_at, clock.cycle) : t.classroom.closedHint;
@@ -49,7 +51,6 @@ export function StudentLessonPanel({ lesson, firstName, now, pending, error, onJ
         {(p) => <Input {...p} value={name} maxLength={30} autoComplete="off" placeholder={firstName} onChange={(e) => setName(e.target.value)} />}
       </Field>
       {error !== null && <FormAlert>{problemText(error, clock.cycle)}</FormAlert>}
-      <RecordedNotice />
       <Button type="button" size="lg" disabled={state !== 'open' || pending} onClick={() => onJoin(name.trim())}>
         {pending ? t.classroom.joining : t.studentLink.page.enter}
       </Button>

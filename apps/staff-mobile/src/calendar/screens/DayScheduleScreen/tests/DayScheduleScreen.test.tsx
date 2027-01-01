@@ -11,6 +11,7 @@ import {
   overviewPath,
   THIS_WEEK,
 } from '@/calendar/overview/overview-fixtures';
+import { adminScheduleView } from '@/calendar/views/view-stores';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -31,6 +32,7 @@ const serve = () =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  adminScheduleView.setState({ period: 'day', dayStyle: 'detailed' });
   serve();
   // Thursday 1 Oct 2026, 16:20 in Riyadh.
   jest.useFakeTimers({ now: new Date('2026-10-01T13:20:00Z'), advanceTimers: true });
@@ -57,7 +59,9 @@ test('«الجدول» today: every teacher, the free one too, with load, window
   const [meta] = screen.getAllByTestId('teacher-meta');
   expect(meta?.props.numberOfLines).toBe(1);
   expect(meta).toHaveTextContent(
-    new RegExp(`${t.booking.teacherLoad.replace('{n}', '3').replace('{max}', '10')}.* · متاح ${ltr('10:00 – 18:00')} بتوقيت الرياض$`),
+    new RegExp(
+      `${t.booking.teacherLoad.replace('{n}', '3').replace('{max}', '10')}.* · متاح ${ltr('10:00 – 18:00')} بتوقيت الرياض$`,
+    ),
   );
   expect(screen.getByText(/^إجازة · .* · سفر$/)).toBeTruthy();
   expect(screen.getAllByText(t.schedule.noLessons)).toHaveLength(2);
@@ -72,44 +76,47 @@ test('«الجدول» today: every teacher, the free one too, with load, window
   expect(list?.props.stickyHeaderIndices).toHaveLength(3);
 });
 
-test('«يوم / أسبوع» sits on the ‹ date › row', async () => {
+test('«يوم / أسبوع / شهر» sits on the ‹ date › row', async () => {
   await renderWithQuery(<DayScheduleScreen />);
   await screen.findByRole('header', { name: 'أبرار' });
   const row = within(screen.getByTestId('schedule-period'));
   expect(row.getByRole('radio', { name: t.schedule.viewDay, checked: true })).toBeTruthy();
+  expect(row.getByRole('radio', { name: t.schedule.viewMonth })).toBeTruthy();
   expect(row.getByRole('button', { name: t.calendar.prevDay })).toBeTruthy();
 });
 
-test('the day / week pills take their own width, so the date beside them keeps the rest', async () => {
+test('the period pills take their own width, so the date beside them keeps the rest', async () => {
   await renderWithQuery(<DayScheduleScreen />);
   await screen.findByRole('header', { name: 'أبرار' });
-  const pills = within(screen.getByTestId('schedule-period')).getByLabelText(t.schedule.viewLabel);
+  const row = within(screen.getByTestId('schedule-period'));
+  const pills = row.getByLabelText(t.schedule.periodLabel);
   // A growing strip in an unsized row child takes the whole row on Android (the date gets 0 dp).
   expect(StyleSheet.flatten(pills.props.contentContainerStyle).flexGrow).toBeUndefined();
+  expect(row.getByRole('header')).toHaveStyle({ flex: 1, minWidth: 0 });
 });
 
-test('the week: lessons under their day with the trial tag; ‹ › moves a week, «اليوم» comes back', async () => {
+test('the week calendar; ‹ › moves a week, «اليوم» comes back, a day head opens the day', async () => {
   await renderWithQuery(<DayScheduleScreen />);
   await screen.findByRole('header', { name: 'أبرار' });
   await fireEvent.press(screen.getByRole('radio', { name: t.schedule.viewWeek }));
-  expect(screen.getByRole('header', { name: '26 سبتمبر – 2 أكتوبر' })).toBeTruthy();
-  expect(screen.getByText('السبت 26 سبتمبر')).toBeTruthy();
-  expect(screen.getByText(t.schedule.trialTag)).toBeTruthy();
-  expect(screen.queryByText(/^فاضي/)).toBeNull();
+  expect(screen.getByRole('header', { name: '26\u200f/9 – 2\u200f/10' })).toBeTruthy();
+  expect(screen.getByTestId('week-calendar')).toBeTruthy();
   expect(screen.queryByRole('tab', { name: /الخميس 1 أكتوبر/ })).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: t.schedule.nextWeek }));
   await waitFor(() => expect(mockApi.reads()).toContainEqual({ method: 'GET', path: NEXT_WEEK }));
-  expect(await screen.findByRole('header', { name: '3 أكتوبر – 9 أكتوبر' })).toBeTruthy();
+  expect(await screen.findByRole('header', { name: '3\u200f/10 – 9\u200f/10' })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.schedule.today }));
-  expect(await screen.findByText(t.schedule.trialTag)).toBeTruthy();
+  await fireEvent.press(await screen.findByTestId('calendar-head-2026-09-26'));
+  expect(screen.getByRole('radio', { name: t.schedule.viewDay, checked: true })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'السبت 26\u200f/9' })).toBeTruthy();
 });
 
 test('‹ › moves a day; pushed from «المزيد» it has «رجوع»', async () => {
   await renderWithQuery(<DayScheduleScreen back />);
   await screen.findByRole('header', { name: 'أبرار' });
   await fireEvent.press(screen.getByRole('button', { name: t.calendar.prevDay }));
-  expect(screen.getByRole('header', { name: 'الأربعاء 30 سبتمبر' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'الأربعاء 30\u200f/9' })).toBeTruthy();
   expect(screen.getAllByText(t.schedule.noLessons)).toHaveLength(3);
   await fireEvent.press(screen.getByRole('button', { name: t.common.back }));
   expect(router.back).toHaveBeenCalled();

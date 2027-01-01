@@ -1,9 +1,10 @@
 import type { PluralForm } from '@ab/core';
+import type { CrmInboxState } from '@ab/shared';
 
 /** The words the crm inbox helpers need, from the app's i18n bundle (crm.inbox). */
 export interface CrmInboxWords {
   tabs: { all: string; unassigned: string; mine: string; students: string };
-  actions: { assignedTo: string; assignedToMe: string };
+  actions: { assignedTo: string; assignedToMe: string; assignedToColleague: string };
   screen: {
     claimTaken: string;
     claimTakenSomeone: string;
@@ -11,6 +12,9 @@ export interface CrmInboxWords {
     writeFailed: string;
   };
 }
+
+/** Who has a chat; `held`: a colleague, whom the api does not name to a teacher. */
+export type CrmHolder = Pick<CrmInboxState, 'assignee' | 'held'>;
 
 type CountForms = Readonly<Record<PluralForm, string>>;
 

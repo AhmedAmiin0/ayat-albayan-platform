@@ -2,14 +2,15 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { Icon } from '@ab/web-kit/components/ui/display/icon';
-import { pageCount, pageList } from '@ab/web-kit/components/ui/layout/page-list';
+import { pageList } from '@ab/web-kit/components/ui/layout/page-list';
 import { Rosette } from '@ab/web-kit/components/ui/display/Rosette';
 import type { PagerProps } from './Pager.types';
+import { usePager } from './use-pager';
 
 /** R-NFR-08, docs/07 §6; nothing for an empty list, steps only with more than one page. */
 export function Pager({ page, total, pageSize, onPage }: PagerProps) {
+  const { pages } = usePager({ page, total, pageSize, onPage });
   if (total === 0) return null;
-  const pages = pageCount(total, pageSize);
   const shown = Math.max(0, Math.min(pageSize, total - (page - 1) * pageSize));
   const count = t.common.showing
     .replace('{shown}', String(shown))

@@ -37,11 +37,12 @@ function titleOf(first: CourseDate, last: CourseDate, count: number): string {
     .replace('{last}', dayText(last.date));
 }
 
-/** The course's N dates by weekday, each clash marked ▲ and said in words; none without days. */
-export function lessonDatesView(input: DatesInput): LessonDatesView | null {
+/** The course's N dates by weekday, each clash marked ▲ and said in words; a title alone before. */
+export function lessonDatesView(input: DatesInput): LessonDatesView {
   const [first] = input.dates;
   const last = input.dates.at(-1);
-  if (first === undefined || last === undefined) return null;
+  const none = first === undefined || last === undefined;
+  if (none) return { title: t.courseDays.preview.empty, lines: [] };
   return {
     title: titleOf(first, last, input.dates.length),
     lines: input.days.map((day) => lineOf(day, input)),

@@ -8,6 +8,8 @@ import type { BookPagerProps } from './BookPager.types';
 export function useBookPager({ room, count }: BookPagerProps) {
   const { page, leads } = useBookStatus(room.store);
   const last = count ?? page;
+  // Whoever leads a meeting may be an admin or an assistant.
+  const meeting = room.access?.target.kind === 'meeting';
   return {
     row: {
       flexDirection: 'row' as const,
@@ -16,6 +18,8 @@ export function useBookPager({ room, count }: BookPagerProps) {
       paddingHorizontal: space[3],
     },
     leads,
+    turn: leads ? ('flex' as const) : ('none' as const),
+    follow: meeting ? t.bookRoom.followMeeting : t.bookRoom.follow,
     where: t.bookRoom.where
       .replace('{page}', mushafNumber(page))
       .replace('{count}', mushafNumber(last)),

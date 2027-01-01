@@ -1,7 +1,7 @@
 import type { ReportFormEntry, ReportFormResponse } from '@ab/shared';
 import { ATTENDANCES, PROGRAMS } from '@ab/catalog';
 import { useRef } from 'react';
-import { RadioChips, t } from '@ab/web-kit';
+import { RadioChips, RouteLeaveGuard, t } from '@ab/web-kit';
 import { useFocusInvalid } from '@/features/reporting/reports/entry/use-focus-invalid';
 import { AbsentCard } from '@/features/reporting/reports/entry-v2/AbsentCard';
 import { AfterLesson } from '@/features/reporting/reports/entry-v2/after/AfterLesson';
@@ -32,7 +32,6 @@ export function ReportEntryV2({ form, entry, titled, tz, opened }: ReportEntryV2
   const article = useRef<HTMLElement>(null);
   useFocusInvalid(article, s.problem);
   const title = t.reports.entryFor.replace('{name}', entry.student.name);
-  const away = values.attendance === 'absent' || values.attendance === 'excused' ? values.attendance : null;
   const attendance = ATTENDANCES.map((a) => ({ value: a, label: v2.attendance[a] }));
   const programs = PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] }));
   return (
@@ -44,8 +43,8 @@ export function ReportEntryV2({ form, entry, titled, tz, opened }: ReportEntryV2
           onChange={(a) => s.set('attendance', a)} invalid={s.problem === 'missing_attendance'} required />
         <RadioChips name={`${report.id}-program`} legend={v2.programTitle} options={programs} value={values.program}
           onChange={(p) => s.set('program', p)} required />
-        {away ? (
-          <AbsentCard attendance={away} notes={values.notes} onNotes={(n) => s.set('notes', n)} />
+        {s.away ? (
+          <AbsentCard attendance={s.away} notes={values.notes} onNotes={(n) => s.set('notes', n)} />
         ) : (
           <>
             {values.program === 'quran' && <QuranSection s={s} memory={entry.memory} />}
@@ -57,6 +56,7 @@ export function ReportEntryV2({ form, entry, titled, tz, opened }: ReportEntryV2
         )}
       </fieldset>
       <V2Footer s={s} block={form.submit_block} tz={tz} />
+      {s.unsaved && <RouteLeaveGuard when words={v2.leave} />}
     </article>
   );
 }

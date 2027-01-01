@@ -8,6 +8,7 @@ import { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/resc
 
 const teachers = { get: vi.fn() };
 const checker = { check: vi.fn() };
+const LINK = 'https://meet.google.com/sub-code-xyz';
 const NEW_START = '2026-10-05T17:00:00+03:00'; // Monday 17:00 Riyadh = 14:00Z
 const CLASH = { kind: 'teacher_busy', startsAt: '2026-10-05T14:00:00.000Z', endsAt: '2026-10-05T14:45:00.000Z', lessonId: 'x' };
 
@@ -94,6 +95,22 @@ describe('RescheduleOneService — move one occurrence (R-SCH-07, docs/10 route 
     expect(appliedChange(writer)?.messages[0]?.template_key).toBe('booking_confirmation_meet');
     teachers.get.mockResolvedValueOnce(null);
     await expect(service.reschedule({ lessonId: LESSON_ID, body: one({ teacherId: OTHER_TEACHER_ID }), actor: ADMIN })).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('the time it already has: the same lesson, nothing written, nobody told', async () => {
+    const { service, writer, record } = setup();
+    const body = one({ startsAt: '2026-10-04T17:00:00+03:00' });
+    expect(await service.reschedule({ lessonId: LESSON_ID, body, actor: ADMIN })).toBe(LESSON_ID);
+    expect(writer.apply).not.toHaveBeenCalled();
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it('the same time with another teacher is a move', async () => {
+    teachers.get.mockResolvedValueOnce({ id: OTHER_TEACHER_ID, meeting_link: LINK });
+    const { service, writer } = setup();
+    const body = one({ startsAt: '2026-10-04T17:00:00+03:00', teacherId: OTHER_TEACHER_ID });
+    await service.reschedule({ lessonId: LESSON_ID, body, actor: ADMIN });
+    expect(appliedChange(writer)?.lessons[0]).toMatchObject({ teacher_id: OTHER_TEACHER_ID });
   });
 
   it('a closed lesson → 409 invalid_transition; a taken slot → 409 slot_taken', async () => {

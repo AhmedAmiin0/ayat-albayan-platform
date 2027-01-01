@@ -4,7 +4,7 @@ import { weeklyAsked } from '@/booking/testing/course-days';
 import { ApiError, t } from '@ab/mobile-kit';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
-import { isDisabled, press, pressEnabled } from '@/sales-course/testing/course-test-utils';
+import { isDisabled, press, pressEnabled, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView } from '@/sales-course/testing/fixtures';
 import { changeApi, changeSundayToMonday, dayRow, NOW, runningCourse } from './change-test-setup';
@@ -34,7 +34,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 async function toReview() {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await changeSundayToMonday();
 }
@@ -73,7 +73,7 @@ test('a course booked ahead (a renewal) is prefilled from its own first week and
   const ahead = { ...runningCourse, startsOn: '2026-10-11', opensOn: '2026-10-11', endsOn: '2026-11-05', running: false };
   mockApiFetch.mockImplementation(changeApi(courseView({ blocked: 'course_exists', current: ahead })).fetch);
   mockApiSend.mockResolvedValue({ conflicts: [], remaining: 8, endsOn: '2026-11-05' });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(t.booking.courseChange.upcoming)).toBeTruthy();
   await press('button', t.booking.courseChange.changeDays);
   expect(await shown(0, '17:00')).not.toHaveLength(0); // Sunday 11 Oct 17:00
@@ -87,7 +87,7 @@ test('a course booked ahead (a renewal) is prefilled from its own first week and
 test('a course booked ahead may start today: the first day from today, with no last day', async () => {
   const ahead = { ...runningCourse, startsOn: '2026-10-11', opensOn: '2026-10-11', running: false };
   mockApiFetch.mockImplementation(changeApi(courseView({ blocked: 'course_exists', current: ahead })).fetch);
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await fireEvent.press(await screen.findByTestId('course-start-date'));
   const picker = screen.getByTestId('native-date-time-picker');
@@ -102,7 +102,7 @@ test('booked ahead with a pending change: picks from the new set\'s start, check
   const ahead = { ...runningCourse, days, startsOn: '2026-10-12', opensOn: '2026-10-11', endsOn: '2026-11-05', running: false };
   mockApiFetch.mockImplementation(changeApi(courseView({ blocked: 'course_exists', current: ahead })).fetch);
   mockApiSend.mockRejectedValue(new ApiError(400, { code: 'no_change', message: 'x' }));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   expect(await shown(1, '19:00')).not.toHaveLength(0); // Monday 12 Oct
   expect(await shown(4, '18:00')).not.toHaveLength(0); // Thursday 15 Oct; the old Sunday 11 Oct: web only
@@ -117,7 +117,7 @@ test('a pending change (its new days start later, the old ones still run): runni
   const pending = { ...runningCourse, startsOn: '2026-10-11', running: true };
   mockApiFetch.mockImplementation(changeApi(courseView({ blocked: 'course_exists', current: pending })).fetch);
   mockApiSend.mockRejectedValue(new ApiError(400, { code: 'no_change', message: 'x' }));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(t.booking.courseChange.running)).toBeTruthy();
   await press('button', t.booking.courseChange.changeDays);
   expect(await shown(0, '17:00')).not.toHaveLength(0); // Sunday 11 Oct

@@ -74,7 +74,7 @@ describe('TextComposer: a long text (docs/77 Task 9)', () => {
 describe('TextComposer: the new box', () => {
   it('the text on its own row, the tools under it: emoji first, send last', () => {
     renderWithClient(<TextComposer phone={PHONE} leading={<span data-testid="chat-tools" />} />);
-    const tools = box().nextElementSibling;
+    const tools = box().parentElement?.nextElementSibling;
     expect(tools?.querySelector('[data-testid="chat-tools"]')).toBeTruthy();
     expect(tools?.firstElementChild?.getAttribute('aria-label')).toBe(t.crm.inbox.composer.emoji);
     expect(tools?.lastElementChild?.getAttribute('aria-label')).toBe(t.crm.inbox.composer.send);

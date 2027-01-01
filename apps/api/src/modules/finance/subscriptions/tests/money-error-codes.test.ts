@@ -24,6 +24,7 @@ const CODES: Record<string, { table: Record<string, string>; codes: string[] }> 
       'refund_exceeds_paid',
       'refund_not_allowed',
       'payment_amount_changed',
+      'payment_covers_refund',
     ],
   },
   payouts: {

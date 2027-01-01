@@ -5,7 +5,6 @@ import { currentServerNow } from '../../core/clock';
 // people it shows. RLS (migration 985) refuses a track elsewhere and a watch the API would not
 // allow.
 
-export const presenceSelfKey = ['presence', 'me'] as const;
 export const staffPresenceKey = ['presence', 'staff'] as const;
 export const channelPresenceKey = (audience: string, studentId: string) =>
   ['presence', 'channel', audience, studentId] as const;
@@ -22,7 +21,7 @@ export interface PresenceChannelLike {
 export interface PresenceRealtimeLike {
   channel(
     topic: string,
-    options: { config: { private: boolean; presence?: { key: string } } },
+    options: { config: { private: boolean; presence?: { key: string; enabled: boolean } } },
   ): PresenceChannelLike;
   removeChannel(channel: PresenceChannelLike): Promise<unknown>;
   realtime?: { setAuth(token?: string | null): Promise<void> };
@@ -49,14 +48,18 @@ function leave(client: PresenceRealtimeLike, channel: PresenceChannelLike | null
   if (channel) void client.removeChannel(channel).catch(() => undefined);
 }
 
-/** Tracks the signed-in user on their own topic; returns the leave. Never throws. */
+/**
+ * Tracks the signed-in user on their own topic; returns the leave. Never throws. `enabled` makes
+ * Realtime ask the presence policy at the join: a channel without a presence listener is otherwise
+ * refused on a private topic.
+ */
 export function trackSelf(client: PresenceRealtimeLike, profileId: string): () => void {
   let stopped = false;
   let channel: PresenceChannelLike | null = null;
   afterAuth(client, () => {
     if (stopped || !profileId) return;
     try {
-      const config = { private: true, presence: { key: profileId } };
+      const config = { private: true, presence: { key: profileId, enabled: true } };
       const joined = client.channel(presenceTopic(profileId), { config });
       channel = joined.subscribe((status) => {
         if (status === 'SUBSCRIBED')

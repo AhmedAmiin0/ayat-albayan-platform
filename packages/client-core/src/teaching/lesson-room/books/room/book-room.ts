@@ -7,7 +7,7 @@ import {
   type MemoryRoom,
   type MushafTransport,
 } from '../../mushaf';
-import { bookSyncMessages } from '../model';
+import { bookSyncMessages, lacksBook } from '../model';
 import type { BookStore } from '../store';
 import { BOOK_CODEC } from './book-codec';
 
@@ -29,4 +29,5 @@ export const connectBook = (store: BookStore, port: ChannelPort<BookMessage>): (
     port,
     snapshot: () => bookSyncMessages(store.state.getState()),
     request: { t: 'sync-request' },
+    lacks: (msg, from) => lacksBook(store.state.getState(), { msg, from }),
   });

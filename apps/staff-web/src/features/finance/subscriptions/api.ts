@@ -10,9 +10,10 @@ import type {
   SubscriptionView,
 } from '@ab/money';
 import { adminTaskCalls, startDateEditCall, usedBeforeCalls } from '@ab/client-core';
-import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
 import { moneyKeys } from '@/features/finance/keys';
+import { studentKeys } from '@/features/people/keys';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
 
 // apps/api/src/modules/subscriptions (docs/11 §6). The client never prices: the price shown and
@@ -21,6 +22,16 @@ export type { AdminTaskView, QuoteResponse, StudentBalanceView, SubscriptionView
 
 /** Every money write invalidates this (subscriptions, balances, payments, tasks). */
 export const MONEY_KEY = moneyKeys.all;
+
+/** The server's renewal follow-up moves students.status on a money write: refresh both. */
+export async function refreshMoneyWrite(
+  client: QueryClient,
+  moneyKey: QueryKey = MONEY_KEY,
+): Promise<void> {
+  const keys = [moneyKey, studentKeys.all];
+  await Promise.all(keys.map((queryKey) => client.invalidateQueries({ queryKey })));
+}
+
 export const PAGE_SIZE = 20;
 
 interface SubscriptionsListQuery {

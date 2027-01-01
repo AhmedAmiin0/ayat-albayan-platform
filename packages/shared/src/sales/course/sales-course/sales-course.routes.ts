@@ -43,3 +43,16 @@ export const salesCourseRoutes = {
     ...access,
   }),
 };
+
+/** The same wizard view for staff who book (booking.write), any student. */
+export const adminCourseRoutes = {
+  /** 404 student_not_found. */
+  view: defineRoute({
+    method: 'GET',
+    path: '/booking/course',
+    query: salesCourseQuerySchema,
+    response: salesCourseViewSchema,
+    permissions: ['booking.write'],
+    tags: ['booking'],
+  }),
+};

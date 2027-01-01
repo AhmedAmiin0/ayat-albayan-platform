@@ -2,19 +2,24 @@ import { lessonBookRoutes } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
 import { answeringCall } from '../../../../../core/http/testing/answering-call';
 import { BOOK_ID, VERSION } from '../../testing/book-state.builder';
-import { aBookPagesAnswer, aRoomBook, LESSON_ID } from '../../testing/lesson-book.builder';
-import { BOOK_PAGE_STALE_MS, bookKeys, bookPageQuery, lessonBooksQuery } from '..';
+import {
+  aBookPagesAnswer,
+  aRoomBook,
+  LESSON_ID,
+  LESSON_ROOM,
+} from '../../testing/lesson-book.builder';
+import { BOOK_PAGE_STALE_MS, bookKeys, bookPageQuery, roomBooksQuery } from '..';
 
-const at = { lessonId: LESSON_ID, token: 'room-token', bookId: BOOK_ID, version: VERSION };
+const at = { target: LESSON_ROOM, token: 'room-token', bookId: BOOK_ID, version: VERSION };
 
 describe('book queries (docs/74)', () => {
-  it("reads the lesson's books under the list route key", async () => {
+  it("reads the lesson's books, typed ones included, under the list route key", async () => {
     const books = { books: [aRoomBook()] };
     const api = answeringCall(books);
-    const query = lessonBooksQuery(api.call, LESSON_ID);
+    const query = roomBooksQuery(api.call, LESSON_ROOM);
     expect(bookKeys.lesson).toBe(lessonBookRoutes.list.key);
-    expect(query.queryKey).toEqual(bookKeys.lesson.of({ id: LESSON_ID }));
-    expect(await query.queryFn()).toEqual(books);
+    expect(query.queryKey).toEqual(bookKeys.lesson.of({ id: LESSON_ID, typed: '1' }));
+    expect(await query.queryFn()).toEqual({ books: [{ ...aRoomBook(), kind: 'pdf' }] });
   });
 
   it('keys a page by book, version and page, never by the room token', () => {

@@ -7,6 +7,6 @@ export type MediaRowData =
 
 export interface MediaRowProps {
   row: MediaRowData;
-  /** Opens a file or link outside the app (the system viewer, the browser). */
-  onOpen: (url: string) => void;
+  /** Opens an item that has a link: in the app's photo viewer, or outside the app. */
+  onOpen: (item: ChannelMediaItem & { url: string }) => void;
 }

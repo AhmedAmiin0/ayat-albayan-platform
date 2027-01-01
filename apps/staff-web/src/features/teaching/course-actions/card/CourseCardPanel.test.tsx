@@ -117,6 +117,22 @@ describe('CourseCardPanel', () => {
     expect(screen.queryByRole('button', { name: t.courseActions.teacher.action })).toBeNull();
   });
 
+  it('no course booked yet, with booking.write: one «احجز أيام الحلقات الآن» under the card', async () => {
+    perms.list = [...perms.list, 'booking.write'];
+    serve(null);
+    renderWithClient(<CourseCardPanel studentId="s1" />);
+    expect(await screen.findByText(c.noCourse)).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: t.booking.bookCourseDays })).toHaveLength(1);
+  });
+
+  it('a booked course offers no booking of its days', async () => {
+    perms.list = [...perms.list, 'booking.write'];
+    serve({});
+    renderWithClient(<CourseCardPanel studentId="s1" />);
+    expect(await screen.findByText(c.unbooked.two)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.booking.bookCourseDays })).toBeNull();
+  });
+
   it('a failed card read offers a retry, not an empty card (UX-R2-30)', async () => {
     apiFetch.mockImplementation(async (at: unknown) =>
       String(at).endsWith('/course-card') ? Promise.reject(new Error('offline')) : [],

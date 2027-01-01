@@ -19,6 +19,21 @@ describe('BooksRepo', () => {
     expect(argsOf('lesson_books', 'range')).toBeDefined();
   });
 
+  it('the library: ready, switched-on books of the kinds asked, never a teacher’s own', async () => {
+    const row = aBook().ready(3).forAll().build();
+    const { db, calls, argsOf } = fakeDb({ lesson_books: [{ data: [row] }] });
+    const [book] = await new BooksRepo(db).library(['pdf', 'text']);
+    expect(book).toMatchObject({ id: BOOK_ID, audience: 'all_teachers', page_count: 3 });
+    const filters = calls.filter((c) => ['eq', 'neq', 'in'].includes(c.method));
+    expect(filters.map((c) => [c.method, ...c.args])).toEqual([
+      ['eq', 'status', 'ready'],
+      ['eq', 'enabled', true],
+      ['neq', 'audience', 'owner'],
+      ['in', 'kind', ['pdf', 'text']],
+    ]);
+    expect(argsOf('lesson_books', 'range')).toBeDefined();
+  });
+
   it('creates a processing book with its source path and creator', async () => {
     const { db, argsOf } = fakeDb({ lesson_books: [{ data: aBook().build() }] });
     const input = { id: BOOK_ID, title: 'نور', version: VERSION, sourcePath: 'p', createdBy: 'u' };
@@ -107,11 +122,14 @@ describe('BooksRepo', () => {
 
   it("reads the room's books and the open check through the shared rule", async () => {
     const { db, argsOf } = fakeDb({
-      'rpc:lesson_room_books': [{ data: [] }],
+      'rpc:lesson_room_books_of': [{ data: [] }],
       'rpc:may_open_book': [{ data: true }],
     });
     const repo = new BooksRepo(db);
-    expect(await repo.roomBooks(TEACHER)).toEqual({ books: [] });
+    expect(await repo.roomBooks(TEACHER, ['pdf', 'text'])).toEqual({ books: [] });
+    expect(argsOf('rpc:lesson_room_books_of', 'rpc')).toEqual([
+      { p_teacher: TEACHER, p_kinds: ['pdf', 'text'] },
+    ]);
     expect(await repo.mayOpen(BOOK_ID, TEACHER)).toBe(true);
     expect(argsOf('rpc:may_open_book', 'rpc')).toEqual([{ p_book: BOOK_ID, p_teacher: TEACHER }]);
   });

@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,7 +19,7 @@ const FRESH = {
   balance: { ...WEEKLY.balance, lessons_used: 0, remaining: WEEKLY.lessons_total },
 };
 const words = t.subscriptions.cancel;
-const eight = words.lessons.replace('{n}', '8');
+const eight = counted(words.lessons, 8);
 const cancelSent = (body: object) =>
   expect(mockApi.writes()).toContainEqual({
     method: 'POST',
@@ -71,7 +72,7 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
         path: `/sales/packages/${WEEKLY.id}/cancel`,
       }),
     );
-    expect(dialog.textContent).not.toContain(words.lessons.replace('{n}', '0'));
+    expect(dialog.textContent).not.toContain(counted(words.lessons, 0));
     expect(within(dialog).queryByText(eight)).toBeNull();
   });
 
@@ -80,7 +81,7 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
     const dialog = await openDialog();
     mockApi.onWrite(() => ({ ...WEEKLY, status: 'cancelled', cancelled_lessons: 8 }));
     await clickConfirm(within(dialog).getByRole('button', { name: words.confirm }));
-    expect(await screen.findByText(words.doneLessons.replace('{n}', '8'))).toBeTruthy();
+    expect(await screen.findByText(counted(words.doneLessons, 8))).toBeTruthy();
   });
 
   it('a cancel with no booked lessons keeps the plain done message', async () => {
@@ -142,7 +143,7 @@ describe('CancelPackageDialog: booked lessons that go with the package', () => {
     );
     mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'has_lessons' })));
     await clickConfirm(within(dialog).getByRole('button', { name: words.confirm }));
-    expect(await within(dialog).findByText(words.lessons.replace('{n}', '9'))).toBeTruthy();
+    expect(await within(dialog).findByText(counted(words.lessons, 9))).toBeTruthy();
     expect(within(dialog).getByText(words.lessonsChanged)).toBeTruthy();
     expect(within(dialog).queryByText(words.errors.has_lessons)).toBeNull();
   });

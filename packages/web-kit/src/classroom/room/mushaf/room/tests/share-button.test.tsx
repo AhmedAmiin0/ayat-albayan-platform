@@ -1,5 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import ar from '@ab/shared/i18n/ar.json';
+import en from '@ab/shared/i18n/en.json';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import {
   mushafFrom,
@@ -26,6 +28,11 @@ describe('the share button of the shared mushaf page', () => {
       { t: 'open', on: true, p: 1 },
       { t: 'open', on: false, p: 1 },
     ]);
+  });
+
+  it('while shared its words say that a tap stops it', () => {
+    expect(ar.mushaf.share.on).toBe('إيقاف مشاركة المصحف');
+    expect(en.mushaf.share.on).toBe('Stop sharing the mushaf');
   });
 
   it('an admin may share too', () => {

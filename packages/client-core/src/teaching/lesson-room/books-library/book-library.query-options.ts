@@ -1,7 +1,7 @@
 import { bookLibraryRoutes, type LessonBookList } from '@ab/shared';
 import type { Call } from '../../../core/http';
 import { routeQuery } from '../../../core/query';
-import type { BookLibraryQuery } from './book-library.types';
+import type { BookLibraryQuery, BookTextQuery } from './book-library.types';
 
 /** Rows change only by the admin's own writes, which invalidate, or by the render job. */
 const FRESH_MS = 60_000;
@@ -21,3 +21,12 @@ export function bookLibraryQueryOptions(call: Call): BookLibraryQuery {
     refetchInterval: (query) => (anyProcessing(query.state.data) ? PROCESSING_EVERY_MS : false),
   };
 }
+
+/** A typed book's text changes only with a new version, which a new seed brings. */
+const TEXT_FRESH_MS = 10 * 60_000;
+
+/** GET /books/:id/text: the admin reads a typed book, switched on or not (docs/74 Phase 2). */
+export const bookTextQueryOptions = (call: Call, bookId: string): BookTextQuery => ({
+  ...routeQuery(call, bookLibraryRoutes.text, { id: bookId }),
+  staleTime: TEXT_FRESH_MS,
+});

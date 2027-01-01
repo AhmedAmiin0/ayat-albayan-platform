@@ -41,14 +41,14 @@ describe('«جدولي» poll', () => {
       Promise.resolve(path.startsWith('/teachers/me/lessons') ? [SUNDAY] : []),
     );
     renderWithClient(<MyWeek />);
-    await screen.findByRole('table', { name: t.schedule.grid });
+    await screen.findByTestId('calendar-week');
     expect(lessonCalls()).toBe(1);
     mockApi.onRead(byPath(failLessons));
     await act(async () => {
       vi.advanceTimersByTime(30_000);
     });
     await waitFor(() => expect(lessonCalls()).toBe(2));
-    expect(screen.getByRole('table', { name: t.schedule.grid })).toBeTruthy();
+    expect(screen.getByTestId('calendar-week')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

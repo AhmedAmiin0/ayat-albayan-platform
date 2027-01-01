@@ -1,37 +1,8 @@
-import { BOARD_TOPIC, type BoardMessage } from '@ab/shared/board';
+import { BOARD_TOPIC } from '@ab/shared/board';
 import { describe, expect, it } from 'vitest';
-import { connectBoard, decodeBoard, encodeBoard, type BoardPacket, type BoardTransport } from '..';
-import type { Drawer } from '../../model';
+import { connectBoard, encodeBoard, type BoardPacket } from '..';
 import { createBoardStore } from '../../store';
-
-interface Member {
-  who: Drawer;
-  listeners: Set<(packet: BoardPacket) => void>;
-}
-
-/** Everyone in one room: a packet reaches the others (or only `to`), never the sender. */
-function memoryRoom() {
-  const members: Member[] = [];
-  const sent: { from: string; to?: string[]; msg: BoardMessage | null }[] = [];
-  const join = (who: Drawer): BoardTransport => {
-    const me: Member = { who, listeners: new Set() };
-    members.push(me);
-    return {
-      send: (bytes, to) => {
-        sent.push({ from: who.identity, msg: decodeBoard(bytes), ...(to && { to }) });
-        const reaches = (m: Member) => m !== me && (!to || to.includes(m.who.identity));
-        members
-          .filter(reaches)
-          .forEach((m) => m.listeners.forEach((l) => l({ bytes, topic: BOARD_TOPIC, from: who })));
-      },
-      listen: (listener) => {
-        me.listeners.add(listener);
-        return () => void me.listeners.delete(listener);
-      },
-    };
-  };
-  return { join, sent };
-}
+import { memoryRoom } from './board-memory-room';
 
 describe('the board on the room', () => {
   it('a phone stroke reaches the web at the same 0–1 points', () => {
@@ -51,10 +22,10 @@ describe('the board on the room', () => {
     const teacher = createBoardStore({ identity: 't', role: 'teacher' });
     connectBoard(teacher, room.join(teacher.me));
     teacher.setOpen(true);
-    const late = createBoardStore({ identity: 'g', role: 'guardian' });
+    const late = createBoardStore({ identity: 's', role: 'guest' });
     connectBoard(late, room.join(late.me));
     expect(late.view.getState().board.open).toBe(true);
-    expect(room.sent.at(-1)).toMatchObject({ from: 't', to: ['g'], msg: { t: 'sync' } });
+    expect(room.sent.at(-1)).toMatchObject({ from: 't', to: ['s'], msg: { t: 'sync' } });
   });
 
   it('ignores other topics and broken bytes; the disconnect stops both ways', () => {
@@ -63,7 +34,7 @@ describe('the board on the room', () => {
     let hear: (packet: BoardPacket) => void = () => undefined;
     const transport = room.join(phone.me);
     const off = connectBoard(phone, {
-      send: transport.send,
+      ...transport,
       listen: (l) => ((hear = l), () => undefined),
     });
     const from = { identity: 'x', role: 'teacher' as const };

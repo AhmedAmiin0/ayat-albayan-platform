@@ -28,7 +28,11 @@ export interface TeacherFilter {
   ids?: readonly string[] | undefined;
 }
 
-export function filterTeachers(teachers: readonly OverviewTeacher[], f: TeacherFilter): OverviewTeacher[] {
+/** Works on the overview's teachers and on the month's narrower ones. */
+export function filterTeachers<T extends Pick<OverviewTeacher, 'id' | 'gender' | 'programs'>>(
+  teachers: readonly T[],
+  f: TeacherFilter,
+): T[] {
   return teachers.filter(
     (x) =>
       (!f.program || x.programs.includes(f.program)) &&

@@ -1,4 +1,5 @@
-import { Button, FormAlert, StatusChip, Switch, t } from '@ab/web-kit';
+import { Button, FormAlert, Switch, t } from '@ab/web-kit';
+import { BookTitle } from './BookTitle';
 import type { BookRowProps } from './BookRow.types';
 import { useBookRow } from './use-book-row';
 
@@ -8,10 +9,7 @@ export function BookRow(props: BookRowProps) {
   return (
     <li className="flex flex-col gap-3 rounded-md border border-rule bg-raised p-4 sm:flex-row sm:justify-between">
       <div className="grid min-w-0 gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-body font-semibold text-pretty text-ink">{props.book.title}</h2>
-          <StatusChip size="sm" label={v.statusText} {...v.style} />
-        </div>
+        <BookTitle title={props.book.title} {...v.title} />
         {v.failed && v.reason && <p className="text-sm text-ink-2">{v.reason}</p>}
         <p className="text-sm text-ink-3">
           <span>{v.pagesText}</span>
@@ -35,6 +33,11 @@ export function BookRow(props: BookRowProps) {
         {v.shareable && (
           <Button type="button" variant="secondary" onClick={v.assign}>
             {t.bookLibrary.actions.assign}
+          </Button>
+        )}
+        {v.typed && (
+          <Button type="button" variant="secondary" aria-label={v.readLabel} onClick={v.read}>
+            {t.bookLibrary.typed.readShort}
           </Button>
         )}
         <Button type="button" variant="ghost" onClick={v.rename}>

@@ -59,7 +59,7 @@ describe('RecordingsPanel', () => {
     reads([]);
     renderPortal(<RecordingsPanel student={kid()} onOpenReport={vi.fn()} />);
     expect(await screen.findByText(F.empty)).toBeTruthy();
-    expect(screen.getByText(new RegExp(F.emptyRoom))).toBeTruthy();
+    expect(screen.getByText(new RegExp(F.emptyNote))).toBeTruthy();
     expect(screen.queryByText(F.recordingsHint)).toBeNull();
   });
 

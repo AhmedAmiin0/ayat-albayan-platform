@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -98,7 +99,7 @@ describe('CancelPackageDialog from the BalanceCard', () => {
         : balanceOf([FRESH]),
     );
     const dialog = await openDialog();
-    await within(dialog).findByText(t.subscriptions.cancel.lessons.replace('{n}', '8'));
+    await within(dialog).findByText(counted(t.subscriptions.cancel.lessons, 8));
     mockApi.onRead(async ({ path }) => {
       if (path.startsWith('/sales/packages/')) throw new ApiError(500, {});
       return balanceOf([FRESH]);

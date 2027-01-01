@@ -11,7 +11,7 @@ interface Permission {
 
 export function fakeParticipant(identity: string, metadata?: string) {
   const pubs = new Map<string, unknown>();
-  return {
+  const me = {
     identity,
     metadata,
     permissions: undefined as Permission | undefined,
@@ -21,17 +21,26 @@ export function fakeParticipant(identity: string, metadata?: string) {
     isCameraEnabled: false,
     pubs,
     getTrackPublication: (source: string) => pubs.get(source),
-    setMicrophoneEnabled: jest.fn((_on: boolean) => Promise.resolve()),
+    setMicrophoneEnabled: jest.fn((on: boolean) => {
+      me.isMicrophoneEnabled = on;
+      return Promise.resolve();
+    }),
     setCameraEnabled: jest.fn(() => Promise.resolve()),
     setScreenShareEnabled: jest.fn((_on: boolean) => Promise.resolve()),
     publishData: jest.fn((_bytes: Uint8Array, _options: unknown) => Promise.resolve()),
   };
+  return me;
 }
 
 export function fakeLivekit() {
   const handlers = new Map<string, Handler[]>();
   const local = fakeParticipant('me');
+  const engine = {
+    negotiate: jest.fn(() => Promise.resolve()),
+    client: { onLeave: jest.fn(), sendLeave: jest.fn(() => Promise.resolve()) },
+  };
   const room = {
+    engine,
     localParticipant: local,
     remoteParticipants: new Map<string, ReturnType<typeof fakeParticipant>>(),
     isRecording: false,

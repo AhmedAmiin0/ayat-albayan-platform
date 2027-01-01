@@ -36,6 +36,17 @@ describe('the inbox writes', () => {
     expect(f.argsOf('profile_presence', 'neq')).toEqual(['profile_id', ME]);
   });
 
+  it("a phone's chat is its one WhatsApp conversation, or none yet", async () => {
+    const f = fakeDb({ conversations: [{ data: { id: ID } }, { data: null }] });
+    const repo = new CrmInboxStateRepo(f.db);
+    expect(await repo.idOf('+966500000001')).toBe(ID);
+    expect(f.calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([
+      ['channel', 'whatsapp'],
+      ['external_id', '+966500000001'],
+    ]);
+    expect(await repo.idOf('+966500000002')).toBeNull();
+  });
+
   it('the lead owner is only read', async () => {
     const f = fakeDb({ leads: [{ data: { assigned_to: 'p3' } }] });
     expect(await new CrmInboxStateRepo(f.db).leadOwner('+966500000001')).toBe('p3');

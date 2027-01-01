@@ -146,6 +146,9 @@ money, whatever the keys say.
 - On the phone every tab has the search box under the header, over every chat the viewer may read
   (names, numbers and message text; a teacher never by number), and admin and sales have the «محادثة
   جديدة» button. A role preview has neither.
+- A chat has its status bar, internal notes and presence however it is opened: from a tab, a search,
+  a notification, a link or another screen's chat button. A chat with no message yet has none, and a
+  role preview shows them only for the chats opened from its own list.
 - Status: open, waiting, snoozed, closed. Assign and reassign. Auto-assign by turns, using the sales
   auto-assign setting; «متاحة لاستلام محادثات جديدة» per person.
 - Internal notes in the chat, in their own colour, with @ mentions. A note is never sent and never

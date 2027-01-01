@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { mappedRouteForm } from '@ab/client-core';
 import type { SubscriptionCancel } from '@ab/money';
 import { subscriptionRoutes } from '@ab/shared';
@@ -5,14 +6,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { ApiError, t, useAppForm } from '@ab/web-kit';
 import { z } from 'zod';
-import { MONEY_KEY } from '@/features/finance/subscriptions/api';
+import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { usePackageCancelCheck } from '@/features/finance/subscriptions/cancel/package-cancel-check';
 import { moneyFormText } from '@/features/finance/subscriptions/format';
 import type { CancelPackageDialogProps } from './CancelPackageDialog.types';
 
 const doneText = (lessons: number): string =>
   lessons > 0
-    ? t.subscriptions.cancel.doneLessons.replace('{n}', String(lessons))
+    ? counted(t.subscriptions.cancel.doneLessons, lessons)
     : t.subscriptions.cancel.done;
 
 const hasLessonsBody = z.object({ code: z.literal('has_lessons') });
@@ -43,7 +44,7 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
   const run = useMutation({
     mutationFn: cancel,
     onSuccess: async (lessons) => {
-      await queryClient.invalidateQueries({ queryKey: staleKey });
+      await refreshMoneyWrite(queryClient, staleKey);
       onDone(doneText(lessons));
     },
     onError: async (error) => {
@@ -65,6 +66,6 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
     formId: useId(),
     checking: check.loading,
     messages: cancelMessages(check.allowed),
-    lessonsText: booked > 0 ? c.lessons.replace('{n}', String(booked)) : null,
+    lessonsText: booked > 0 ? counted(c.lessons, booked) : null,
   };
 }

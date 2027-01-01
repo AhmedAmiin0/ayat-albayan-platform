@@ -71,7 +71,14 @@ export function courseProblem({ req, sub, rules, endsOn, booked }: CourseFacts):
   return null;
 }
 
-type BlockFacts = { sub: CourseSubscription | null; rules: readonly CourseRule[]; today: string; booked: boolean };
+type BlockFacts = {
+  sub: CourseSubscription | null;
+  rules: readonly CourseRule[];
+  today: string;
+  booked: boolean;
+  /** The admin books a custom count too (BookingCourse). */
+  anyCount?: boolean;
+};
 
 /**
  * The course wizard's gate before anything is picked (GET /sales/booking/course): no subscription,
@@ -80,7 +87,7 @@ type BlockFacts = { sub: CourseSubscription | null; rules: readonly CourseRule[]
  */
 export function courseBlock(facts: BlockFacts): CourseBlock | null {
   if (!facts.sub) return 'subscription_required';
-  if (courseDaysPerWeek(facts.sub) === null) return 'custom_count_admin';
+  if (!facts.anyCount && courseDaysPerWeek(facts.sub) === null) return 'custom_count_admin';
   if (facts.booked) return 'course_exists';
   return courseOverlaps(facts.rules, { from: facts.today, to: null }) ? 'course_exists' : null;
 }

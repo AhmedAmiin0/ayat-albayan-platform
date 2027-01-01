@@ -5,6 +5,7 @@ import { badRequest, errorCode } from '@/common/http/errors';
 import type { BalanceRepo, StartBack } from '@/modules/finance/subscriptions';
 import { bookingRequest, IDS, leadRequest, NOW } from '@/modules/teaching/booking/booking.fakes';
 import { BookingCourse } from '@/modules/teaching/booking/plan/booking-course';
+import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import type { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 
 // docs/75 call 2: only the admin's package tied to the student's subscription ends on lesson N.
@@ -30,6 +31,7 @@ function setup(sub: CourseSubscription | null = SUB, remaining = 8) {
     courses as unknown as SalesCourseRepo,
     balance as unknown as BalanceRepo,
     start as unknown as StartBack,
+    {} as CourseDraftRepo,
   );
   return { course, courses, balance, start };
 }

@@ -37,9 +37,16 @@ test('removing the label stops the merge', () => {
 });
 
 test('the flag never merges what the owner merges', () => {
-  const gated = { ...aPriorityFacts(), files: [{ filename: 'tools/scripts/automerge/x.ts' }] };
-  assert.equal(notPriority(gated), 'changes a file the owner merges');
-  assert.match(notEligible(gated) ?? '', /priority, but changes a file the owner merges/);
+  const database = 'tools/scripts/storage/database';
+  for (const filename of [
+    'tools/scripts/automerge/x.ts',
+    `${database}/owner-keys.txt`,
+    `${database}/keys.sh`,
+  ]) {
+    const gated = { ...aPriorityFacts(), files: [{ filename }] };
+    assert.equal(notPriority(gated), 'changes a file the owner merges', filename);
+    assert.match(notEligible(gated) ?? '', /priority, but changes a file the owner merges/);
+  }
   const owner = flagged({ headRefName: 'ci/lane-automerge' });
   assert.match(notEligible(owner) ?? '', /priority, but the owner merges it/);
 });

@@ -11,7 +11,11 @@ import {
   uploadExpenseReceipt,
   type ExpenseBody,
 } from '@/features/finance/expenses/api';
-import { expenseBody, expenseForm } from '@/features/finance/expenses/expense-form';
+import {
+  expenseBody,
+  expenseForm,
+  newExpenseDay,
+} from '@/features/finance/expenses/expense-form';
 import { expenseIssues } from './expense-issues';
 import type { ExpenseDialogProps, ExpenseValues } from './ExpenseDialog.types';
 
@@ -21,8 +25,8 @@ const messages = () => ({
   ...moneyFormText({ ...t.expenses.error, ...t.finance.error, ...t.payments.error }),
 });
 
-const startValues = ({ expense }: ExpenseDialogProps): ExpenseValues => ({
-  ...expenseForm(expense, expense ? '' : paidAtDay()),
+const startValues = ({ expense, month }: ExpenseDialogProps): ExpenseValues => ({
+  ...expenseForm(expense, expense ? '' : newExpenseDay({ month, today: paidAtDay() })),
   file: null,
 });
 

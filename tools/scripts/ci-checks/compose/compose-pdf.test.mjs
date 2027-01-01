@@ -41,7 +41,7 @@ test('locked down: read-only root, no capability, no setuid, non-root, tmpfs /tm
   assert.deepEqual(pdf.security_opt, ['no-new-privileges:true']);
   assert.equal(pdf.user, 'node');
   assert.equal(pdf.privileged, undefined);
-  assert.deepEqual(pdf.tmpfs, ['/tmp:size=64m']);
+  assert.deepEqual(pdf.tmpfs, ['/tmp:size=96m']);
   const { cpus, pids } = pdf.deploy.resources.limits;
   assert.ok(cpus && pids > 0 && pids <= 64);
   assert.equal(pdf.restart, 'unless-stopped');

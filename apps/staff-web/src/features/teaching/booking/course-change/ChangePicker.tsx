@@ -1,3 +1,4 @@
+import { useServerNow } from '@ab/client-core';
 import type { CourseChangeView } from '@ab/shared';
 import { Button, t, useClock, useViewerTz } from '@ab/web-kit';
 import {
@@ -21,6 +22,7 @@ export interface ChangePickerProps {
 export function ChangePicker({ view, plan, onPlan, onNext, onBack }: ChangePickerProps) {
   const clock = { ...useClock(), tz: useViewerTz() };
   const { course } = view;
+  const now = useServerNow().toISOString();
   return (
     <div className="grid gap-4">
       <p className="rounded-md bg-sunk px-3.5 py-2.5 text-sm tabular-nums">
@@ -32,7 +34,7 @@ export function ChangePicker({ view, plan, onPlan, onNext, onBack }: ChangePicke
         <CourseDaysPicker
           plan={plan}
           onPlan={onPlan}
-          frame={changeFrame(course)}
+          frame={changeFrame(course, { picks: plan.picks, now })}
           ask={changeAsk(view)}
         />
       </section>

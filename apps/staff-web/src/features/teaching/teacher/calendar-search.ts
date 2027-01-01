@@ -1,12 +1,12 @@
+import { SCHEDULE_PERIODS, schedulePeriodSchema } from '@ab/schedule';
 import { z } from 'zod';
 
-// Her week (the grid) or her month; a plain link opens the week.
+// Her day, week or month; a plain link opens the period this browser last showed.
 
-export const CALENDAR_PERIODS = ['week', 'month'] as const;
-export type CalendarPeriod = (typeof CALENDAR_PERIODS)[number];
+export const CALENDAR_PERIODS = SCHEDULE_PERIODS;
 
 /** Optional; junk reads as none, not an error. */
-const calendarSearch = z.object({ period: z.enum(CALENDAR_PERIODS).optional().catch(undefined) });
+const calendarSearch = z.object({ period: schedulePeriodSchema.optional().catch(undefined) });
 export type TeacherCalendarSearch = z.infer<typeof calendarSearch>;
 
 export const parseTeacherCalendarSearch = (

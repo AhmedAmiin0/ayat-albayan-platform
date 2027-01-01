@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { renderApp, resetApp } from '@/test/app-router'; // first: its jest.mock calls must precede the app
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
@@ -70,7 +71,7 @@ test('an unpaid package in the way: its words, «start from» fills the day, no 
 test('«cancel the unpaid package»: the count, the cancel of that id, the error is cleared', async () => {
   const { backend } = await open(overlap({ id: SUB, status: 'unpaid', until: TODAY }));
   await fireEvent.press(await screen.findByRole('button', { name: o.cancelUnpaid }));
-  expect(await screen.findByText(t.subscriptions.cancel.lessons.replace('{n}', '8'))).toBeTruthy();
+  expect(await screen.findByText(counted(t.subscriptions.cancel.lessons, 8))).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.subscriptions.cancel.confirm }));
   await waitFor(() => expect(screen.queryByText(t.subscriptions.cancel.body)).toBeNull());
   expect(backend.sent(CANCEL)).toHaveLength(1);

@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
@@ -12,7 +13,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 
 const c = t.subscriptions.cancel;
 const ID = 'sub1';
-const lessonsLine = (n: number) => c.lessons.replace('{n}', String(n));
+const lessonsLine = (n: number) => counted(c.lessons, n);
 const serve = (lessons: number) =>
   mockApi.onRead(async () => ({ subscriptionId: ID, block: null, lessons }));
 const open = async (cancel = jest.fn().mockResolvedValue({}), onDone = jest.fn()) => {

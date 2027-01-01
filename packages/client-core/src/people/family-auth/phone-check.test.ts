@@ -33,3 +33,10 @@ test('a whole number with + or 00 is judged as typed', () => {
   expect(checkPhone(in_('SA'), '00971 50 000 0005').e164).toBe('+971500000005');
   expect(checkPhone(in_('SA'), '+42').state).toBe('typing');
 });
+
+test('a whole number pasted with invisible format marks is judged as typed, not prefixed again', () => {
+  expect(checkPhone(in_('SA'), '\u202D+44 7700 900123\u202C')).toEqual({
+    state: 'ok',
+    e164: '+447700900123',
+  });
+});

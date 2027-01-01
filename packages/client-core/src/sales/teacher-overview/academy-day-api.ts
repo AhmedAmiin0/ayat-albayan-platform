@@ -6,6 +6,7 @@ import type { SalesAcademyDayCalls } from './academy-day-api.types';
 export function salesAcademyDayCalls(call: Call): SalesAcademyDayCalls {
   return {
     day: (query) => call({ route: salesAcademyDayRoutes.day, query }),
+    range: (query) => call({ route: salesAcademyDayRoutes.range, query }),
     live: () => call({ route: salesAcademyDayRoutes.live }),
   };
 }

@@ -81,3 +81,22 @@ test('a failed read offers the retry', async () => {
   );
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
 });
+
+test('a picture opens inside the app, never in another app', async () => {
+  await show([item({ title: 'لوح الحلقة', mime: 'image/jpeg' })]);
+  await fireEvent.press(await screen.findByText('لوح الحلقة'));
+  expect(screen.getByTestId('photo-viewer')).toBeTruthy();
+  expect(screen.getByRole('image', { name: 'لوح الحلقة' }).props.source).toEqual({
+    uri: 'https://files.example.com/signed/1',
+  });
+  expect(openURL).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: t.common.close }));
+  expect(screen.queryByTestId('photo-viewer')).toBeNull();
+});
+
+test('a PDF still opens in the phone’s own app', async () => {
+  await show([item({})]);
+  await fireEvent.press(await screen.findByText('سورة الملك.pdf'));
+  expect(openURL).toHaveBeenCalledWith('https://files.example.com/signed/1');
+  expect(screen.queryByTestId('photo-viewer')).toBeNull();
+});

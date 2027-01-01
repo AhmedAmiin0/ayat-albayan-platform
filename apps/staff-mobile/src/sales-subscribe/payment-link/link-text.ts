@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import {
   linkAmountProblem,
   type PaymentLinkQuoteView,
@@ -82,7 +83,7 @@ export function linkMessage(link: PaymentLinkView): string {
   const equivalent = equivalentSlots(link, format);
   return fill(template, {
     student: link.student.name,
-    lessons: String(link.lessons),
+    lessons: counted(t.schedule.lessonCount, link.lessons),
     amount: formatAmount(link.amount),
     currency: currencyName(link.currency),
     ...equivalent,

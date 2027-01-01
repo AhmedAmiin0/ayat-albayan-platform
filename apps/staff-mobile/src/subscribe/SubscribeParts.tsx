@@ -76,7 +76,13 @@ export function StartDayField(p: StartDayFieldProps) {
 }
 
 /** The package is saved: said like the booking's success (a fill nuqta, an Amiri title), then back to the chat. */
-export function SavedPanel({ onBack }: { onBack: () => void }) {
+interface SavedPanelProps {
+  onBack: () => void;
+  /** Staff who book go on to the package's lesson days (R-SCH-06). */
+  onCourse?: (() => void) | undefined;
+}
+
+export function SavedPanel({ onBack, onCourse }: SavedPanelProps) {
   const { color } = useTheme();
   return (
     <View style={{ gap: 12 }}>
@@ -89,7 +95,12 @@ export function SavedPanel({ onBack }: { onBack: () => void }) {
           {t.subscriptions.saved}
         </AppText>
       </View>
-      <Button label={t.inbox.subscription.backToChat} onPress={onBack} />
+      {onCourse ? <Button label={t.booking.bookCourseDays} onPress={onCourse} /> : null}
+      <Button
+        variant={onCourse ? 'secondary' : 'primary'}
+        label={t.inbox.subscription.backToChat}
+        onPress={onBack}
+      />
     </View>
   );
 }

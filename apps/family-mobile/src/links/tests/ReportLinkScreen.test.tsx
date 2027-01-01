@@ -61,6 +61,14 @@ test('a malformed id is invalid at once, with no read; home leaves for the tabs'
   expect(router.replace).toHaveBeenCalledWith('/');
 });
 
+test('a link with no id at all is invalid too, never a crash', async () => {
+  jest.mocked(useLocalSearchParams).mockReturnValue({});
+  jest.mocked(usePathname).mockReturnValue('/link/report');
+  await renderWithQuery(<ReportLinkScreen />, freshQueryClient());
+  expect(screen.getByRole('header', { name: L.invalidTitle })).toBeTruthy();
+  expect(mockApi.reads()).toEqual([]);
+});
+
 test('a server failure is not called invalid: the read offers a retry', async () => {
   mockApi.onRead(() => {
     throw new ApiError(500, null);

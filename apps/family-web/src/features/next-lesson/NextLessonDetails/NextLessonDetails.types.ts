@@ -6,6 +6,8 @@ export interface NextLessonDetailsProps {
   now: Date;
   open: boolean;
   full?: boolean;
+  /** The guardian's answer buttons under the lesson (LessonOptionsBar). */
+  answers?: boolean | undefined;
 }
 
 export type Shown = Pick<NextLessonDetailsProps, 'lesson' | 'now' | 'open'> & { full: boolean };

@@ -61,3 +61,15 @@ const READS = new Set(['GET', 'HEAD']);
 /** GET or HEAD (fetch's default): the only requests that get a read deadline. */
 export const isRead = (init: RequestInit = {}): boolean =>
   READS.has((init.method ?? 'GET').toUpperCase());
+
+const MIB = 1024 * 1024;
+const UPLOAD_BASE_MS = 120_000;
+const UPLOAD_PER_MIB_MS = 60_000;
+
+/**
+ * The deadline for a storage upload of `bytes`: Android's fetch has no read or write timeout, so a
+ * PUT stalled on a network handover never settled. It grows with the file (a minute per MiB,
+ * about 17 KB/s) so a slow line still finishes a voice note or a PDF.
+ */
+export const uploadTimeoutFor = (bytes: number): number =>
+  UPLOAD_BASE_MS + Math.ceil(bytes / MIB) * UPLOAD_PER_MIB_MS;

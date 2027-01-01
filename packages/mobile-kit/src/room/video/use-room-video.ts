@@ -1,5 +1,6 @@
 import { useLiveVideo } from '@ab/client-core/video';
 import { useState } from 'react';
+import { inRoom } from '../model/room-presence';
 import { nativeVideoPort } from './native-video.adapter';
 import type { RoomVideo, RoomVideoInput } from './video.types';
 
@@ -18,6 +19,7 @@ export function usePhoneRoomVideo(input: RoomVideoInput): RoomVideo {
   const identity = identityIn(input);
   const [port] = useState(() => nativeVideoPort(input.room));
   const live = isLive(input, identity);
-  const held = useLiveVideo({ identity, role: input.join.role, live, port });
+  const present = !input.join.meet && identity !== null && inRoom(input.snap.status);
+  const held = useLiveVideo({ identity, role: input.join.role, live, present, port });
   return { ...held, enabled: live && input.options.enabled };
 }

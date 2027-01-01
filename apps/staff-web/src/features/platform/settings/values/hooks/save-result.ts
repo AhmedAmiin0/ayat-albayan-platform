@@ -1,5 +1,6 @@
 import { SETTING_FIELD_OF, type SettingKey } from '@ab/settings';
-import { ApiError } from '@ab/web-kit';
+import { knownApiCode } from '@ab/client-core';
+import { t } from '@ab/web-kit';
 
 // PATCH /settings answers today with the whole AcademySettings; from docs/26 26-P0 it answers
 // `{saved, moved}` (per key; a key a module owns is `moved`, never written). Both are read here.
@@ -35,11 +36,9 @@ export function wasInvalid(res: unknown, key: SettingKey): boolean {
   return strings(invalid) && (invalid.includes(key) || invalid.includes(SETTING_FIELD_OF[key]));
 }
 
-/** The server's own words for a refused save, when it sent any (`{message}` from Nest). */
-export function serverMessage(error: unknown): string | undefined {
-  if (!(error instanceof ApiError) || error.body === null || typeof error.body !== 'object') return undefined;
-  const message = (error.body as Record<string, unknown>).message;
-  if (typeof message === 'string' && message.trim() !== '') return message;
-  if (strings(message) && message.length > 0) return message.join('، ');
-  return undefined;
+/** A refused save in the screen's words, by its code; never the server's English message. */
+export function saveErrorText(error: unknown): string | undefined {
+  const words: Readonly<Record<string, string>> = t.settingsValues.saveErrors;
+  const code = knownApiCode(error, words);
+  return code === null ? undefined : words[code];
 }

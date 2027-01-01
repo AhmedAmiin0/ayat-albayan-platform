@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -56,14 +57,14 @@ describe('InboxPage layout (sales)', () => {
 
   it('exactly one cartouche, a real heading inside the list column, with the count and the `head` node', async () => {
     renderInbox();
-    await screen.findByText(t.leads.count.replace('{n}', '1'));
+    await screen.findByText(counted(t.leads.count, 1));
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]?.textContent).toBe(t.nav.conversations);
     expect(headings[0]?.className).not.toContain('sr-only');
     const column = within(listColumn());
     expect(column.getByRole('heading', { level: 1 })).toBe(headings[0]);
-    expect(column.getByText(t.leads.count.replace('{n}', '1'))).toBeTruthy();
+    expect(column.getByText(counted(t.leads.count, 1))).toBeTruthy();
     expect(column.getByRole('link', { name: 'live-chip' })).toBeTruthy();
   });
 

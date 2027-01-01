@@ -1,5 +1,5 @@
 import type { Permission, UserRole } from '@ab/catalog';
-import type { CrmInboxScope } from '@ab/client-core';
+import type { CrmGatedChat, CrmInboxScope } from '@ab/client-core';
 import type { CrmInboxPreviewRole } from '@ab/shared';
 
 /** The signed-in person as the gated inbox needs them. */
@@ -18,10 +18,8 @@ export interface CrmScope extends Pick<
   on: boolean;
 }
 
-/** The open chat's gated side: null id = not opened from the gated list. */
-export interface CrmChat {
+/** The open chat's gated side; null id: no conversation the viewer may see. */
+export interface CrmChat extends CrmGatedChat {
   on: boolean;
-  id: string | null;
   as: CrmInboxPreviewRole | undefined;
-  serverNow: string | null;
 }

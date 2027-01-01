@@ -45,6 +45,15 @@ const SEES_MONEY: Readonly<Record<PortalViewer, boolean>> = {
 
 export const seesMoney = (viewer: PortalViewer): boolean => SEES_MONEY[viewer];
 
+/** Only a guardian answers for a lesson (attend, another time, excuse); the others read it. */
+const ANSWERS_LESSONS: Readonly<Record<PortalViewer, boolean>> = {
+  guardian: true,
+  adult: false,
+  child: false,
+};
+
+export const answersLessons = (viewer: PortalViewer): boolean => ANSWERS_LESSONS[viewer];
+
 /** A public bool from GET /settings/public: on only when it is exactly true (unknown = off). */
 const publicFlag = (key: PublicSettingKey): ((publicConfig: unknown) => boolean) => {
   const on = z.object({ [key]: z.literal(true) });

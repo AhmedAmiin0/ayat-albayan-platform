@@ -1,4 +1,4 @@
-import type { Permission } from '@ab/catalog';
+import type { UserAccess } from '@/common/auth/access.types';
 import { PERMISSION_PREFIX, permissionKey } from '@/common/infra/cache/cache-keys';
 import type { SharedCache } from '@/common/infra/cache/shared-cache';
 
@@ -10,23 +10,22 @@ export const PERMISSION_TTL_MS = 30_000;
  */
 const SHARED_TTL_MS = PERMISSION_TTL_MS / 2;
 
-type Perms = readonly Permission[];
-
-interface Entry {
-  value: Promise<Perms>;
+interface Entry<T> {
+  value: Promise<T>;
   expires: number;
 }
 
 /**
- * Per-user cache of resolved permission sets: a short TTL bounds staleness, and clear() (called by
- * every role / assignment change) makes changes immediate here and, with Redis, in every other API
- * copy and the worker (the `permissions` topic). On a miss the shared copy (permission names only,
- * 15 s) is asked before the DB, except just after a change (SharedCache reads the DB then).
- * Provided as a plain value by AuthModule (the clock is injectable for tests). Concurrent requests of
- * one user share a single load; a failed load (a disabled account included) is never cached.
+ * Per-user cache of resolved access (base role and permission set): a short TTL bounds staleness,
+ * and clear() (called by every role / assignment change) makes changes immediate here and, with
+ * Redis, in every other API copy and the worker (the `permissions` topic). On a miss the shared
+ * copy (the role and permission names only, 15 s) is asked before the DB, except just after a
+ * change (SharedCache reads the DB then). Provided as a plain value by AuthModule (the clock is
+ * injectable for tests). Concurrent requests of one user share a single load; a failed load (a
+ * disabled account included) is never cached.
  */
-export class PermissionCache {
-  private readonly entries = new Map<string, Entry>();
+export class PermissionCache<T = UserAccess> {
+  private readonly entries = new Map<string, Entry<T>>();
   private generation = 0;
 
   constructor(
@@ -36,13 +35,13 @@ export class PermissionCache {
     shared?.on('permissions', () => this.dropLocal());
   }
 
-  get(key: string, load: () => Promise<Perms>): Promise<Perms> {
+  get(key: string, load: () => Promise<T>): Promise<T> {
     const now = this.now();
     const hit = this.entries.get(key);
     if (hit && hit.expires > now) return hit.value;
     const generation = this.generation;
     const shared = this.shared?.readEntry({ key: permissionKey(key), ttlMs: SHARED_TTL_MS, load });
-    const entry: Entry = {
+    const entry: Entry<T> = {
       value: shared ? shared.then((r) => r.value) : load(),
       expires: now + PERMISSION_TTL_MS,
     };

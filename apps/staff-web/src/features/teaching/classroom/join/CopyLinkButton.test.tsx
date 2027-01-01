@@ -48,12 +48,15 @@ describe('CopyLinkButton («انسخ رابط الطالب»)', () => {
     );
   });
 
-  it('still shows the URL when the clipboard is blocked', async () => {
+  it('a blocked clipboard never says copied: it asks to copy the shown link, focused', async () => {
     writeText.mockRejectedValue(new Error('denied'));
     mockApi.onWrite(() => ({ url: 'https://app.example.test/join/xyz', expires_at: 'x' }));
     show();
     fireEvent.click(screen.getByRole('button', { name: t.classroom.copyLink }));
-    expect(await screen.findByDisplayValue('https://app.example.test/join/xyz')).toBeTruthy();
+    const field = await screen.findByDisplayValue('https://app.example.test/join/xyz');
+    expect(screen.getByText(t.classroom.copyByHand)).toBeTruthy();
+    expect(screen.queryByText(t.classroom.copied)).toBeNull();
+    expect(document.activeElement).toBe(field);
   });
 
   it('shows the error when the API refuses', async () => {

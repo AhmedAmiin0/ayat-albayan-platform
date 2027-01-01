@@ -51,6 +51,14 @@ describe('«اطلب مشاركة الشاشة»', () => {
     expect(screen.getByRole('button', { name: t.classroom.shareOn })).toBeTruthy();
   });
 
+  it('the teacher’s own permission arriving on connect is no «سُمح لك» notice', () => {
+    const tiles = [tile({ key: 'me', isLocal: true, role: 'teacher' })];
+    const c = openRoom('teacher', fakeClient({ shareAllowed: false, tiles }));
+    act(() => c.push({ shareAllowed: true }));
+    expect(screen.getByRole('button', { name: t.classroom.shareOn })).toBeTruthy();
+    expect(screen.queryByText(S.allowed)).toBeNull();
+  });
+
   it('a staff «رفض» tells the guest; a forged one from another guest does not', async () => {
     const c = openRoom('guest', guestRoom());
     fireEvent.click(screen.getByRole('button', { name: S.request }));

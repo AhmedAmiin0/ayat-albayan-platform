@@ -1,4 +1,4 @@
-import type { BookBand, BookMark, OpenBook } from '../model';
+import type { BookBand, BookMark, BookWord, OpenBook } from '../model';
 
 /** Everything around the page except its rings: toolbar, chip, tools. */
 export interface BookStatus {
@@ -28,4 +28,20 @@ export interface PagePointer {
   y: number;
   lead: boolean;
   mine: boolean;
+}
+
+/** A word mark of the typed page on screen. */
+export interface PageWord {
+  id: string;
+  n: number;
+  h: 0 | 1;
+  w: number;
+  l: number | null;
+  k: BookWord['k'];
+}
+
+/** One word mark of the lesson as the save reads it. */
+export interface LessonWord extends BookWord {
+  id: string;
+  note: string | null;
 }

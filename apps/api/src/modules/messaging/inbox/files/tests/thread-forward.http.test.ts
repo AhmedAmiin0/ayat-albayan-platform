@@ -109,6 +109,13 @@ describe('POST /threads/forward «إعادة توجيه» (owner 2026-10-25)', (
     expect(t.queries.enqueue).not.toHaveBeenCalled();
   });
 
+  it('404 for a message a salesperson cannot read (a classroom link), nothing queued', async () => {
+    src = source({ template_key: 'lesson_join_link', body: null });
+    const hidden = await t.call(forward({ token: 'sales', targets: [OPEN] }));
+    expect([hidden.statusCode, hidden.json().code]).toEqual([404, 'message_not_found']);
+    expect(t.queries.enqueue).not.toHaveBeenCalled();
+  });
+
   it('400 on six targets or a duplicate; 404 for an unknown message', async () => {
     const six = ['+966500000011', '+966500000012', '+966500000013', '+966500000014', '+966500000015', '+966500000016'];
     expect((await t.call(forward({ targets: six }))).statusCode).toBe(400);

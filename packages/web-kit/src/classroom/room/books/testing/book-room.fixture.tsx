@@ -1,11 +1,17 @@
 import { decodeBook, encodeBook } from '@ab/client-core/books';
-import { aBookPagesAnswer, aRoomBook, LESSON_ID } from '@ab/client-core/books/testing';
-import { lessonRoomName, type JoinRole } from '@ab/schedule';
+import {
+  aBookPagesAnswer,
+  aRoomBook,
+  aTypedText,
+  LESSON_ROOM,
+} from '@ab/client-core/books/testing';
+import type { JoinRole, RoomTarget } from '@ab/schedule';
 import {
   BOOK_TOPIC,
   bookPagesRequestSchema,
   type BookMessage,
   type LessonRoomBook,
+  type MeetingRoomBookList,
 } from '@ab/shared';
 import { mockCall } from '@ab/testing/mock-call';
 import { vi } from 'vitest';
@@ -28,31 +34,43 @@ export interface BookRoomInput {
   books?: Partial<BookRoomOptions>;
   mushaf?: Partial<MushafRoomOptions>;
   meet?: boolean;
+  /** The room it is in: a lesson by default. */
+  target?: RoomTarget;
+  /** What a meeting's list says besides its books. */
+  says?: Partial<MeetingRoomBookList>;
   /** The teacher's books (one by default) and each book's page count. */
   list?: LessonRoomBook[];
   count?: number;
 }
 
-/** The API of the room's books: the teacher's list and one signed page per read. */
-export function booksApi(list: LessonRoomBook[] = [aRoomBook()], count = 12) {
+/** The API of the room's books: the teacher's list, one signed page per read, a typed text. */
+export function booksApi(input: Pick<BookRoomInput, 'list' | 'count' | 'target' | 'says'> = {}) {
+  const { list = [aRoomBook()], count = 12, target = LESSON_ROOM, says } = input;
   const api = mockCall();
-  api.answer('GET', `/lessons/${LESSON_ID}/books`, { books: list });
+  api.answer('GET', `/${target.kind}s/${target.id}/books?typed=1`, { books: list, ...says });
   api.onWrite((req) => {
-    const { from } = bookPagesRequestSchema.parse(req.body);
-    return aBookPagesAnswer({ page: from, count });
+    const pages = bookPagesRequestSchema.safeParse(req.body);
+    return pages.success ? aBookPagesAnswer({ page: pages.data.from, count }) : aTypedText();
   });
   return api;
 }
 
 /** The viewer in a connected room, its LiveKit identity `me-1`. */
-export function openBookRoom({ role, books, mushaf, meet, list, count }: BookRoomInput) {
+export function openBookRoom({ role, books, mushaf, meet, ...shelf }: BookRoomInput) {
+  const { target = LESSON_ROOM } = shelf;
   const client = fakeClient({ tiles: [tile({ key: 'me-1', isLocal: true, role })] });
-  const api = booksApi(list, count);
+  const api = booksApi(shelf);
   const upload = vi.fn(async () => ({ error: null }));
   const storage = memoryStorage();
-  const options = { enabled: true, lessonId: LESSON_ID, call: api.call, upload, storage, ...books };
+  const options = { enabled: true, call: api.call, upload, storage, ...books };
   const words = { enabled: true, files: fakeFiles(), font: fakeFont(), storage: memoryStorage() };
-  const join = { url: 'wss://lk.test', token: 'tok', room: lessonRoomName(LESSON_ID), role, meet };
+  const join = {
+    url: 'wss://lk.test',
+    token: 'tok',
+    room: `${target.kind}-${target.id}`,
+    role,
+    meet,
+  };
   const view = renderWithClient(
     <ClassroomRoom
       join={join}

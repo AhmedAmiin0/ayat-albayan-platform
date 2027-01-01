@@ -33,6 +33,11 @@ export function expenseForm(e: ExpenseView | null, today: string): ExpenseForm {
   };
 }
 
+/** A new expense opens on today, or on the 1st of another month in view (the paid day sets it). */
+export function newExpenseDay({ month, today }: { month: string; today: string }): string {
+  return today.startsWith(month) ? today : `${month}-01`;
+}
+
 const isPositive = (amount: number | null): amount is number => amount !== null && amount > 0;
 
 const problemOf = (text: string) => (text.trim() ? 'invalid' : 'required');

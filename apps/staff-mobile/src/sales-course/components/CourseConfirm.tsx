@@ -17,6 +17,7 @@ import { takenTexts, type TakenInput } from '@/sales-course/lib/course-days';
 import { courseRows } from '@/sales-course/lib/course-summary';
 import { useCourseCheck } from '@/sales-course/hooks/course-queries';
 import { CourseCheckNotice } from './CourseCheckNotice';
+import { CourseOutsideHours, type OutsideChoice } from './CourseOutsideHours';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 
 interface CourseConfirmProps {
@@ -29,6 +30,8 @@ interface CourseConfirmProps {
   onChangeSlot: () => void;
   /** A clash on a prefilled day still kept names that day. */
   prefilled?: readonly string[];
+  /** Staff only: confirm a series outside the teacher's hours instead of picking again. */
+  outside?: OutsideChoice | undefined;
 }
 
 /** Booking waits for one up to the plan's weekly days (courseDaysFit) and a clean series check. */
@@ -53,6 +56,7 @@ export function CourseConfirm(props: CourseConfirmProps) {
       {daysLine ? <Note>{daysLine}</Note> : null}
       <TakenLines taken={{ picks, prefilled: prefilled ?? [], tz: view.student.tz }} data={check.data} />
       <CourseCheckNotice check={check} onChangeSlot={onChangeSlot} />
+      <CourseOutsideHours conflicts={check.data?.conflicts ?? []} outside={props.outside} />
       <AppText style={note}>{t.booking.confirmationNote}</AppText>
       <BookError failure={booking.failure} onChangeSlot={onChangeSlot} />
       <Button

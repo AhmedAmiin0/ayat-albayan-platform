@@ -32,8 +32,12 @@ export function moveStartsAt(value: MoveValue, tz: string): string | null {
 export const moveFloorDate = (serverNow: Date, tz: string): string =>
   zonedPartsIn(serverNow, tz).date;
 
-/** The move to send: the picked time as UTC and the reason trimmed; null until both are picked. */
+/**
+ * The move to send: the picked time as UTC and the reason trimmed; null until both parts are
+ * picked, and while they are the time the lesson has (the family would be told of no change).
+ */
 export function moveInput(form: MoveForm): TeacherMoveInput | null {
   const startsAt = moveStartsAt(form.value, form.tz);
-  return startsAt === null ? null : { id: form.lessonId, startsAt, reason: form.reason.trim() };
+  const moved = startsAt !== null && Date.parse(startsAt) !== Date.parse(form.from);
+  return moved ? { id: form.lessonId, startsAt, reason: form.reason.trim() } : null;
 }

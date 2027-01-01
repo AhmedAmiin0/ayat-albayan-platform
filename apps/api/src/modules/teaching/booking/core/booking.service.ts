@@ -39,8 +39,7 @@ export class BookingService {
     if (first) return this.writer.replayed({ req, result: first, actorId });
     const options = await this.course.options(req, opts);
     const prepared = this.course.moving(await this.planner.prepare(req, options), options);
-    const result = await this.writer.write({ req, prepared, actorId });
-    await this.course.moved(prepared, actorId);
-    return result;
+    const committed = () => this.course.moved(prepared, actorId);
+    return this.writer.write({ req, prepared, actorId, committed });
   }
 }

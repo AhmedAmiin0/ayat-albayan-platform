@@ -34,7 +34,7 @@ export function WeekdayTimePicker(props: WeekdayTimePickerProps) {
           <DayTimeRow key={row.pick.weekday} row={row} ctx={v.plan.ctx} onPick={v.pick} />
         ))}
       </View>
-      {v.plan.dates === null ? null : <LessonDates view={v.plan.dates} />}
+      <LessonDates view={v.plan.dates} />
       <View style={stack}>
         {v.warn === null ? null : <WarnLine message={v.warn} />}
         {v.error === null ? null : <ErrorLine message={v.error} />}

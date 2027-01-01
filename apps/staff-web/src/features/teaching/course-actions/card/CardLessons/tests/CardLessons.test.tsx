@@ -24,7 +24,7 @@ const rowsIn = (root: HTMLElement) => within(root).getAllByRole('listitem');
 
 describe('CardLessons (UX-R2-30)', () => {
   it('shows the next three lessons and opens all of them in a drawer', () => {
-    renderWithClient(<CardLessons lessons={LESSONS} onDone={vi.fn()} />);
+    renderWithClient(<CardLessons studentId="s1" lessons={LESSONS} onDone={vi.fn()} />);
     const card = screen.getByRole('region', { name: c.upcoming });
     expect(rowsIn(card)).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: allLabel(5) }));
@@ -32,7 +32,7 @@ describe('CardLessons (UX-R2-30)', () => {
   });
 
   it('a row in the drawer swaps it for that lesson’s drawer', () => {
-    renderWithClient(<CardLessons lessons={LESSONS} onDone={vi.fn()} />);
+    renderWithClient(<CardLessons studentId="s1" lessons={LESSONS} onDone={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: allLabel(5) }));
     const all = screen.getByRole('dialog', { name: c.upcoming });
     const fourth = rowsIn(all)[3] ?? all;
@@ -42,12 +42,12 @@ describe('CardLessons (UX-R2-30)', () => {
   });
 
   it('three or fewer lessons need no «all» button', () => {
-    renderWithClient(<CardLessons lessons={LESSONS.slice(0, 3)} onDone={vi.fn()} />);
+    renderWithClient(<CardLessons studentId="s1" lessons={LESSONS.slice(0, 3)} onDone={vi.fn()} />);
     expect(screen.queryByRole('button', { name: allLabel(3) })).toBeNull();
   });
 
   it('no lessons says so', () => {
-    renderWithClient(<CardLessons lessons={[]} onDone={vi.fn()} />);
+    renderWithClient(<CardLessons studentId="s1" lessons={[]} onDone={vi.fn()} />);
     expect(screen.getByText(c.noUpcoming)).toBeTruthy();
     expect(screen.queryByRole('list')).toBeNull();
   });

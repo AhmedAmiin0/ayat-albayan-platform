@@ -190,9 +190,6 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "stylistic/max-len": {
-      "count": 2
-    },
     "typescript/no-unsafe-enum-comparison": {
       "count": 1
     }

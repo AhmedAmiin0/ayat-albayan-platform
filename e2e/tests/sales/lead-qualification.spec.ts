@@ -36,7 +36,7 @@ test.describe('lead qualification and status (R-LEAD-03, R-LEAD-01)', () => {
     await stubReset();
   });
 
-  test('the whole form is saved by label, then the status moves; an invalid move is refused', async ({ asRole }) => {
+  test('the whole form is saved by label, then the status moves; an invalid move is not offered', async ({ asRole }) => {
     test.setTimeout(90_000);
     const digits = freshDigits();
     const phone = `+${digits}`;
@@ -82,12 +82,12 @@ test.describe('lead qualification and status (R-LEAD-03, R-LEAD-01)', () => {
     await admin.keyboard.press('Escape');
     await expect(form).toBeHidden();
 
-    // new → interested_no_slot is a funnel move; trial_done from there is not.
+    // new → interested_no_slot is a funnel move; trial_done from there is not, so it is not listed.
     await moveTo(admin, 'interested_no_slot');
     await expect(admin.getByRole('status')).toHaveText(ar.inbox.statusSaved);
     expect((await leadOf(phone))?.status).toBe('interested_no_slot');
-    await moveTo(admin, 'trial_done');
-    await expect(admin.getByRole('status')).toHaveText(L.invalidTransition);
-    expect((await leadOf(phone))?.status).toBe('interested_no_slot');
+    const select = (await sidePanel(admin, 'lead')).getByLabel(L.changeStatus, exact);
+    await expect(select.getByRole('option', { name: ar.enums.leadStatus.trial_booked })).toHaveCount(1);
+    await expect(select.getByRole('option', { name: ar.enums.leadStatus.trial_done })).toHaveCount(0);
   });
 });

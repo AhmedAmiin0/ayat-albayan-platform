@@ -71,4 +71,17 @@ describe('Pager', () => {
     render(<Pager page={9} total={45} pageSize={20} onPage={() => undefined} />);
     expect(screen.getByText('عرض 0 من 45')).toBeTruthy();
   });
+
+  it('a page past the last (its last row was moved away) goes to the last page', () => {
+    const onPage = vi.fn();
+    render(<Pager page={3} total={40} pageSize={20} onPage={onPage} />);
+    expect(onPage).toHaveBeenCalledWith(2);
+  });
+
+  it('an empty list or a page in range stays where it is', () => {
+    const onPage = vi.fn();
+    render(<Pager page={2} total={40} pageSize={20} onPage={onPage} />);
+    render(<Pager page={3} total={0} pageSize={20} onPage={onPage} />);
+    expect(onPage).not.toHaveBeenCalled();
+  });
 });

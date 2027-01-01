@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { moneyKeys } from '@/features/finance/keys';
-import { createSubscription, MONEY_KEY } from '@/features/finance/subscriptions/api';
+import { createSubscription, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { priceChangedQuote } from './price-changed';
 
 /**
@@ -12,7 +12,7 @@ export function useSaveSubscription(onSaved: () => void) {
   const save = useMutation({
     mutationFn: createSubscription,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: MONEY_KEY });
+      await refreshMoneyWrite(queryClient);
       onSaved();
     },
     onError: (error) =>

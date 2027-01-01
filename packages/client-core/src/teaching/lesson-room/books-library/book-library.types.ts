@@ -1,7 +1,7 @@
 import type { RouteBody, RouteResult, RouteSpec } from '@ab/core';
 import type { bookLibraryRoutes, LessonBook, LessonBookList } from '@ab/shared';
 import type { Call } from '../../../core/http';
-import type { RouteQueryContext } from '../../../core/query';
+import type { RouteQueryContext, RouteQueryOptions } from '../../../core/query';
 import type { BookUploadDeps, BookUploadInput } from './book-upload/book-upload.types';
 
 type Routes = typeof bookLibraryRoutes;
@@ -57,3 +57,6 @@ export interface BookLibraryWrites {
   patch: Write<BookPatchInput>;
   retry: Write<string>;
 }
+
+/** GET /books/:id/text: a typed book's text for the admin's reader (docs/74 Phase 2). */
+export type BookTextQuery = RouteQueryOptions<Routes['text']> & { staleTime: number };

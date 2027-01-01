@@ -38,6 +38,10 @@ export async function readLessonAt<L extends { id: string }>(
 export const extendOffered = (card: CourseCardView | undefined): boolean =>
   (card?.course?.unbooked ?? 0) > 0;
 
+/** An active package with lessons left and no course: its days can be booked now (docs/75). */
+export const courseAwaited = (card: CourseCardView | undefined): boolean =>
+  card?.course === null && card.package?.status === 'active' && card.package.left > 0;
+
 /** Paused opens the pause sheet, stopped opens cancellation; other statuses are set at once. */
 export type StatusRoute = 'pause' | 'stop' | 'set';
 const STATUS_ROUTES: Partial<Record<StudentStatus, StatusRoute>> = {

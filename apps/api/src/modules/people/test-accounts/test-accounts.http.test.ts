@@ -1,14 +1,23 @@
 import { Test } from '@nestjs/testing';
-import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { featureRoot } from '@/common/infra/test-root';
 import { TestAccountsModule } from './test-accounts.module';
-import { bootWith, ROLE_ADMIN, ROLE_USERS } from '@/common/auth/auth.fakes';
+import { ROLE_ADMIN, ROLE_USERS } from '@/common/auth/auth.fakes';
+import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
+import type { AuthUser } from '@/common/auth/verify-token';
 import { TestAccountsRepo } from './test-accounts.repo';
 
 const ID = '0b6a0b8e-6d1a-4c3e-9a51-6f1c7f0a2b11';
 const LOGIN = '1c6a0b8e-6d1a-4c3e-9a51-6f1c7f0a2b22';
 const repo = { set: vi.fn() };
+/** A custom role of base sales granted users.write and students.write. */
+const GRANTED = {
+  id: '2c6a0b8e-6d1a-4c3e-9a51-6f1c7f0a2b33',
+  email: null,
+  role: 'sales' as const,
+  permissions: ['users.write' as const, 'students.write' as const],
+};
 
 describe('PATCH /admin/users/:id/test and /students/:id/test (docs/56)', () => {
   let app: NestFastifyApplication;
@@ -19,7 +28,16 @@ describe('PATCH /admin/users/:id/test and /students/:id/test (docs/56)', () => {
     const builder = Test.createTestingModule({ imports: [featureRoot(TestAccountsModule)] })
       .overrideProvider(TestAccountsRepo)
       .useValue(repo);
-    app = await bootWith(builder, ROLE_USERS);
+    const users = { ...ROLE_USERS, granted: GRANTED };
+    const resolver = async (u: AuthUser) => u.permissions ?? systemResolver(u);
+    const mod = await builder
+      .overrideProvider(PERMISSION_RESOLVER).useValue(resolver)
+      .overrideProvider(TOKEN_VERIFIER)
+      .useValue(async (t: string) => users[t as keyof typeof users])
+      .compile();
+    app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+    await app.init();
+    await app.getHttpAdapter().getInstance().ready();
   });
   afterAll(() => app.close());
   beforeEach(() => {
@@ -41,6 +59,14 @@ describe('PATCH /admin/users/:id/test and /students/:id/test (docs/56)', () => {
   it.each(['sales', 'teacher', 'guardian', 'assistant'])('%s is 403 on both; nothing runs', async (who) => {
     expect((await patch(`/admin/users/${ID}/test`, who, { is_test: true })).statusCode).toBe(403);
     expect((await patch(`/students/${ID}/test`, who, { is_test: true })).statusCode).toBe(403);
+    expect(repo.set).not.toHaveBeenCalled();
+  });
+
+  it('both permissions without the admin base role: 403, nothing runs', async () => {
+    for (const url of [`/admin/users/${ID}/test`, `/students/${ID}/test`]) {
+      const res = await patch(url, 'granted', { is_test: true });
+      expect([res.statusCode, res.json().code]).toEqual([403, 'test_flag_admin_only']);
+    }
     expect(repo.set).not.toHaveBeenCalled();
   });
 

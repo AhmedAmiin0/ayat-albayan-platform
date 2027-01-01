@@ -33,6 +33,15 @@ describe('crm inbox calls: each route with its body', () => {
     expect(asked(request)[0]?.path).toContain('cursor=abc');
   });
 
+  it('a chat is looked up by its thread key under /threads', async () => {
+    const { calls, request } = answering({ conversation_id: ID, server_now: AT });
+    const found = await calls.conversation('+966500000001');
+    expect(found.conversation_id).toBe(ID);
+    expect(asked(request)).toEqual([
+      expect.objectContaining({ method: 'GET', path: '/threads/%2B966500000001/conversation' }),
+    ]);
+  });
+
   it('a preview read carries ?as=, a plain read none', async () => {
     const { calls, request } = answering(STATE);
     await calls.state({ id: ID, as: 'sales' });

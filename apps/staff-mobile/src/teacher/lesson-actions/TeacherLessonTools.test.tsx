@@ -1,6 +1,7 @@
 import type { LessonView } from '@ab/schedule';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
+import { dialogProps } from '@/test/pickers/native-picker';
 import { renderWithQuery } from '@/test/query';
 import { lesson } from '@/today/testing/fixtures';
 import { TeacherLessonTools } from './TeacherLessonTools';
@@ -76,7 +77,13 @@ test('a landed move posts her new time, closes the form and calls onDone', async
   mockApi.onWrite(() => answered(lesson({ id: 'l1' })));
   await renderWithQuery(<Tools l={lesson({ id: 'l1' })} />);
   await fireEvent.press(screen.getByRole('button', { name: t.teacherLessonPanel.reschedule }));
-  await fireEvent.press(screen.getByRole('button', { name: t.teacherLessonPanel.submit }));
+  const submit = () => screen.getByRole('button', { name: t.teacherLessonPanel.submit });
+  // The time the lesson has: nothing to save, so the family never hears of a move that is none.
+  expect(submit()).toBeDisabled();
+  await fireEvent.press(screen.getByTestId('time-picker-open'));
+  const { onValueChange } = await dialogProps();
+  await act(() => onValueChange({}, new Date(2000, 0, 1, 23, 30)));
+  await fireEvent.press(submit());
   await waitFor(() => expect(onDone).toHaveBeenCalledWith(t.teacherLessonPanel.moved));
   expect(mockApi.writes()).toContainEqual(
     expect.objectContaining({ method: 'POST', path: '/teachers/me/lessons/l1/reschedule' }),

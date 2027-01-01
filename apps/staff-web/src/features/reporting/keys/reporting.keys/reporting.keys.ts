@@ -12,8 +12,8 @@ export const dashboardKeys: DashboardKeys = {
   work: () => [...dashboard, 'work'],
 };
 
-// A report submit invalidates `all`, so the form, the histories and the pending list refresh
-// together; a PDF retry only touches the histories under `students`.
+// A report submit or a PDF retry invalidates `all`, so the form, the histories and the pending
+// list refresh together.
 export const reportKeys: ReportKeys = {
   all: reports,
   students,

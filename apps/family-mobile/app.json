@@ -73,7 +73,12 @@
       ]
     },
     "plugins": [
-      "../../packages/mobile-kit/modules/lesson-call/plugin/app.plugin.ts",
+      [
+        "../../packages/mobile-kit/modules/lesson-call/plugin/app.plugin.ts",
+        {
+          "secureWindows": true
+        }
+      ],
       "./plugins/no-audio-capture/app.plugin.ts",
       "./plugins/portrait-optional/app.plugin.ts",
       "expo-router",
@@ -123,6 +128,7 @@
           "cameraPermission": "نحتاج إلى الكاميرا لتصوير الصور وإرسالها إلى الأكاديمية، وللظهور بالفيديو في الحلقات من داخل التطبيق."
         }
       ],
+      "../../packages/mobile-kit/plugins/share-voice/app.plugin.ts",
       [
         "@livekit/react-native-expo-plugin",
         {

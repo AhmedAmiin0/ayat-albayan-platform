@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayInZone, dayWallToUtc, minutesOfHhmm, offsetMs, weekdayOfDay } from '.';
+import { DAY_MS, dayInZone, dayWallToUtc, minutesOfHhmm, offsetMs, weekdayOfDay } from '.';
 
 const H = 3_600_000;
 const at = (iso: string) => Date.parse(iso);
@@ -7,6 +7,8 @@ const day = (ymd: string) => Date.parse(`${ymd}T00:00:00Z`);
 const iso = (ms: number) => new Date(ms).toISOString();
 
 describe('day-epoch (R-SCH-01, R-TCH-02)', () => {
+  it('a calendar day is 24 hours', () => expect(DAY_MS).toBe(24 * H));
+
   it('Asia/Riyadh is UTC+3 all year (no DST)', () => {
     expect(offsetMs(at('2026-01-14T12:00:00Z'), 'Asia/Riyadh')).toBe(3 * H);
     expect(offsetMs(at('2026-07-15T12:00:00Z'), 'Asia/Riyadh')).toBe(3 * H);
@@ -18,9 +20,15 @@ describe('day-epoch (R-SCH-01, R-TCH-02)', () => {
   });
 
   it('converts wall-clock to UTC in each zone', () => {
-    expect(iso(dayWallToUtc(day('2026-07-15'), 16 * 60, 'Asia/Riyadh'))).toBe('2026-07-15T13:00:00.000Z');
-    expect(iso(dayWallToUtc(day('2026-07-15'), 16 * 60, 'Africa/Cairo'))).toBe('2026-07-15T13:00:00.000Z');
-    expect(iso(dayWallToUtc(day('2026-01-14'), 16 * 60, 'Africa/Cairo'))).toBe('2026-01-14T14:00:00.000Z');
+    expect(iso(dayWallToUtc(day('2026-07-15'), 16 * 60, 'Asia/Riyadh'))).toBe(
+      '2026-07-15T13:00:00.000Z',
+    );
+    expect(iso(dayWallToUtc(day('2026-07-15'), 16 * 60, 'Africa/Cairo'))).toBe(
+      '2026-07-15T13:00:00.000Z',
+    );
+    expect(iso(dayWallToUtc(day('2026-01-14'), 16 * 60, 'Africa/Cairo'))).toBe(
+      '2026-01-14T14:00:00.000Z',
+    );
   });
 
   it('local midnight in Riyadh is the previous UTC day', () => {
@@ -35,7 +43,9 @@ describe('day-epoch (R-SCH-01, R-TCH-02)', () => {
 
   it('a non-existent Cairo wall time (spring-forward gap) shifts forward', () => {
     // 2026-04-24 00:00 → 01:00 local; 00:30 does not exist and lands on 01:30 (+3).
-    expect(iso(dayWallToUtc(day('2026-04-24'), 30, 'Africa/Cairo'))).toBe('2026-04-23T22:30:00.000Z');
+    expect(iso(dayWallToUtc(day('2026-04-24'), 30, 'Africa/Cairo'))).toBe(
+      '2026-04-23T22:30:00.000Z',
+    );
   });
 
   it('a repeated Cairo wall time (fall-back) resolves to the later instant', () => {
@@ -46,7 +56,9 @@ describe('day-epoch (R-SCH-01, R-TCH-02)', () => {
   });
 
   it('dayInZone uses the zone calendar, not UTC', () => {
-    expect(iso(dayInZone(at('2026-07-14T22:30:00Z'), 'Asia/Riyadh'))).toBe('2026-07-15T00:00:00.000Z');
+    expect(iso(dayInZone(at('2026-07-14T22:30:00Z'), 'Asia/Riyadh'))).toBe(
+      '2026-07-15T00:00:00.000Z',
+    );
     expect(iso(dayInZone(at('2026-07-14T22:30:00Z'), 'UTC'))).toBe('2026-07-14T00:00:00.000Z');
   });
 

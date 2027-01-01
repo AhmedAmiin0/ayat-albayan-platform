@@ -49,3 +49,10 @@ test('a guard that throws at once is caught too', async () => {
   await renderHook(() => usePreventCapture(false));
   await waitFor(() => expect(logWarning).toHaveBeenCalledTimes(1));
 });
+
+test('a new mount (the root after Android rebuilt its activity) calls native again', async () => {
+  const first = await renderHook(() => usePreventCapture(false));
+  await first.unmount();
+  await renderHook(() => usePreventCapture(false));
+  await waitFor(() => expect(mockGuard.allow).toHaveBeenCalledTimes(2));
+});

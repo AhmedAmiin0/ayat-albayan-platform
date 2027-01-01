@@ -1,0 +1,1 @@
+export { TypedPageArea } from './TypedPageArea';

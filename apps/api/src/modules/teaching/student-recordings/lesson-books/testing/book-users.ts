@@ -5,7 +5,7 @@ import { OWNER_TEACHER } from './book.builder';
 
 // The logins of the library's permission matrix (docs/74): an admin, a teacher the admin gave
 // books.manage, a teacher granted books.upload_own (every teacher holds it since docs/78), a
-// plain teacher and a guardian.
+// plain teacher, a guardian and an assistant.
 
 export const LESSON_TEACHER = '7e000000-0000-4000-8000-000000000001';
 
@@ -15,8 +15,12 @@ export const BOOK_USERS = {
   uploader: { id: 'up-1', email: null, role: 'teacher' },
   teacher: { id: 'te-1', email: null, role: 'teacher' },
   guardian: { id: 'gu-1', email: null, role: 'guardian' },
+  assistant: { id: 'as-1', email: null, role: 'assistant' },
 } satisfies Readonly<Record<string, AuthUser>>;
 export type BookWho = keyof typeof BOOK_USERS;
+
+/** A salesperson leads a meeting they created (docs/82); the library's matrix has none. */
+export const SALES_USER: AuthUser = { id: 'sa-1', email: null, role: 'sales' };
 
 /** The teachers row of each login; the admin and the guardian have none. */
 export const TEACHER_OF: Readonly<Record<string, string>> = {

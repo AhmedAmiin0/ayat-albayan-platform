@@ -59,4 +59,21 @@ describe('InternalMeetingsService', () => {
     mq.byId.mockResolvedValueOnce(meetingRow({ cancelled_at: '2026-10-05T09:30:00Z' }));
     expect((await fail(service().newLink({ user: ADMIN, id: MEETING_ID }, NOW))).getStatus()).toBe(410);
   });
+
+  it.each([
+    ['ended', { ends_at: '2026-10-05T09:30:00Z' }],
+    ['cancelled', { cancelled_at: '2026-10-05T09:30:00Z' }],
+    ['revoked', { revoked: true }],
+  ])('closeIfEnded: a room joined after its meeting was %s is closed again', async (_, over) => {
+    mq.byId.mockResolvedValueOnce(meetingRow(over));
+    await service().closeIfEnded(MEETING_ID, NOW);
+    expect(sentBody(post.mock.calls[0]?.[1])).toEqual({ room: `meeting-${MEETING_ID}` });
+  });
+
+  it('closeIfEnded: a running meeting keeps its room, a failed read is only logged', async () => {
+    await service().closeIfEnded(MEETING_ID, NOW);
+    mq.byId.mockRejectedValueOnce(new Error('db down'));
+    await expect(service().closeIfEnded(MEETING_ID, NOW)).resolves.toBeUndefined();
+    expect(post).not.toHaveBeenCalled();
+  });
 });

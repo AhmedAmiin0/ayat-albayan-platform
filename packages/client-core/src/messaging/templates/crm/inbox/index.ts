@@ -4,6 +4,7 @@ export { crmInboxKeys } from './crm-inbox.keys';
 export { crmInboxMutations } from './crm-inbox.mutations';
 export {
   CRM_INBOX_STALE_MS,
+  crmInboxConversationQuery,
   crmInboxListQuery,
   crmInboxNotesQuery,
   crmInboxStateQuery,
@@ -12,6 +13,7 @@ export {
 export type {
   CrmInboxCalls,
   CrmInboxChatAsk,
+  CrmInboxConversationOptions,
   CrmInboxListFilter,
   CrmInboxListOptions,
   CrmInboxMutation,

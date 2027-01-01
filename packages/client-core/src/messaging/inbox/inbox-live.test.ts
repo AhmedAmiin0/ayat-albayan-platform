@@ -15,7 +15,15 @@ import {
 describe('the thread_changed event → what refreshes', () => {
   it('reads only an E.164 phone from the payload', () => {
     expect(changedPhone({ phone: '+966500000001' })).toBe('+966500000001');
-    for (const bad of [null, 'x', 1, {}, { phone: 5 }, { phone: '0500000001' }, { phone: '+0123' }]) {
+    for (const bad of [
+      null,
+      'x',
+      1,
+      {},
+      { phone: 5 },
+      { phone: '0500000001' },
+      { phone: '+0123' },
+    ]) {
       expect(changedPhone(bad)).toBeNull();
     }
   });

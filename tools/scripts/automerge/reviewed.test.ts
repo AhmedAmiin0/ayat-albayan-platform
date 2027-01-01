@@ -6,6 +6,7 @@ import { aReviewedFacts, HEAD_AT, labelled } from './testing/facts.builder.ts';
 
 const AFTER = '2026-11-23T01:00:00Z';
 const BEFORE = '2026-11-22T23:00:00Z';
+const LOCK = 'tools/scripts/storage/database';
 
 test('a reviewed PR whose label is newer than its head and owns no gated file passes', () => {
   assert.equal(notReviewed(aReviewedFacts()), null);
@@ -36,6 +37,9 @@ const CASES: readonly [string, Partial<Facts>, RegExp][] = [
   ['the auto-merge workflow', files('.github/workflows/lane-automerge.yml'), /owner merges/],
   ['the merge rules', files('tools/scripts/automerge/decide.ts'), /owner merges/],
   ['the workflow test', files('tools/scripts/ci-checks/lane-automerge.test.mjs'), /owner merges/],
+  ['the keys that lock the copy', files(`${LOCK}/owner-keys.txt`), /owner merges/],
+  ['what a key of the copy is', files(`${LOCK}/keys.sh`), /owner merges/],
+  ['the keys renamed away', files('x.txt', `${LOCK}/owner-keys.txt`), /owner merges/],
   ['a gated file renamed away', files('x.yml', '.github/workflows/db-migrate.yml'), /owner merges/],
   ['a commit after the review', { suites: [{ created_at: AFTER }] }, /newer than the review/],
   ['label in the head second', { events: labelled(HEAD_AT) }, /newer than the review/],

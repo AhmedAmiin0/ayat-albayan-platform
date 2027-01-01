@@ -19,6 +19,11 @@ interface CourseWrite {
   payload: Record<string, unknown>;
   subscriptionId: string;
   told: CourseTold;
+  /**
+   * Runs once change_course committed, before anything that may still fail: the package statuses
+   * follow the write even when a notice throws (the alerts sweep stays the backstop for a crash).
+   */
+  committed?: () => Promise<void>;
 }
 
 /** change_course (migration 480) and its replay by clientRequestId (rule 8). Service role. */
@@ -51,6 +56,7 @@ export class CourseChangeWriter {
     const kept = await this.notices.prepare(told, await gateConfirmations(this.policy, listed));
     const p = Array.isArray(payload.messages) ? { ...payload, messages: kept.messages } : payload;
     const result = this.result(await callRpc(this.db, 'change_course', { p }), change.subscriptionId);
+    await change.committed?.();
     await this.events.changed(told.moved.map((m) => m.id));
     await this.notices.announce(told, kept.changes);
     return result;

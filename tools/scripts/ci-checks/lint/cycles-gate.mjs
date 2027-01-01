@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { loopsIn } from './structure/rings/loops.ts';
 
 /** The roots whose top folders must stay acyclic (production code only). */
 export const ROOTS = [
@@ -46,31 +47,9 @@ export function folderGraph(files) {
   return graph;
 }
 
-/** The strongly connected components with more than one folder (Tarjan), each sorted. */
-export function cycles(graph) {
-  const index = new Map();
-  const low = new Map();
-  const stack = [];
-  const out = [];
-  const visit = (v) => {
-    index.set(v, index.size);
-    low.set(v, index.get(v));
-    stack.push(v);
-    for (const w of graph.get(v) ?? []) {
-      if (!index.has(w)) visit(w);
-      if (stack.includes(w)) low.set(v, Math.min(low.get(v), low.get(w)));
-    }
-    if (low.get(v) !== index.get(v)) return;
-    const scc = stack.splice(stack.lastIndexOf(v));
-    if (scc.length > 1) out.push(scc.sort());
-  };
-  for (const v of [...graph.keys()].sort()) if (!index.has(v)) visit(v);
-  return out.sort((a, b) => a[0].localeCompare(b[0]));
-}
-
 /** The edges `a → b` whose two ends sit in the same cycle, sorted. */
 export function cycleEdges(graph) {
-  const sccOf = new Map(cycles(graph).flatMap((scc, i) => scc.map((f) => [f, i])));
+  const sccOf = new Map(loopsIn(graph).flatMap((scc, i) => scc.map((f) => [f, i])));
   const edges = [...graph].flatMap(([a, tos]) => [...tos].map((b) => [a, b]));
   return edges
     .filter(([a, b]) => sccOf.has(a) && sccOf.get(a) === sccOf.get(b))
@@ -110,7 +89,7 @@ function main() {
   const dir = process.env.GUARD_BASE;
   const base = dir ? counts(dir) : now;
   console.log(`cycles: ${JSON.stringify(now)} (base branch ${dir ? JSON.stringify(base) : 'not given'})`);
-  for (const r of ROOTS) for (const scc of cycles(graphs[r])) console.log(`  ${r}: ${scc.join(' ↔ ')}`);
+  for (const r of ROOTS) for (const scc of loopsIn(graphs[r])) console.log(`  ${r}: ${scc.join(' ↔ ')}`);
   const problems = check(now, base);
   for (const p of problems) console.log(`  ${p}`);
   if (problems.length > 0) process.exit(1);

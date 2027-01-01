@@ -16,7 +16,7 @@ function writeTabs(mode: CrmWriteMode, setMode: (next: CrmWriteMode) => void): C
   return [tab('reply', t.inbox.reply.action), tab('note', t.crm.inbox.notes.label)];
 }
 
-/** Only a chat opened from the gated list: a preview is read only; notes need inbox.notes. */
+/** Only a chat with a conversation: a preview is read only; notes need inbox.notes. */
 function writeRights(chat: CrmChat) {
   const gated = chat.id !== null;
   const readOnly = gated && chat.as !== undefined;
@@ -24,8 +24,8 @@ function writeRights(chat: CrmChat) {
 }
 
 /**
- * A chat opened from the gated list: an internal-note tab beside the reply for who holds
- * inbox.notes; a preview writes nothing at all. Any other chat keeps today's composer untouched.
+ * A chat with a conversation: an internal-note tab beside the reply for who holds inbox.notes; a
+ * preview writes nothing at all. A chat not started yet keeps today's composer untouched.
  */
 export function useCrmWrite({ thread }: Pick<CrmWriteProps, 'thread'>) {
   const chat = useCrmChat(thread);

@@ -36,6 +36,7 @@ export async function precheckPayment(
   if (input.invoiceId) await deps.inputs.checkInvoice(input.invoiceId, sub.student_id);
   if (input.invoiceId && (await deps.payments.byInvoice(input.invoiceId))) throw conflict('invoice_used');
   const converted = await deps.inputs.convert(input, sub);
+  // The trigger payments_refund_cap holds this under a lock; here the refusal comes before a write.
   if (input.kind === 'refund' && converted.amount > (await deps.payments.netPaid(sub.id))) throw conflict('refund_exceeds_paid');
   return { files, converted };
 }

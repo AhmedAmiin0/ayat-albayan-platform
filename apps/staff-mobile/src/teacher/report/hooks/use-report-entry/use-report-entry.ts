@@ -21,6 +21,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import {
   dropStoredDraft,
   useDraftPorts,
+  useKeptEdit,
   useStoredDraft,
   viewWithDraft,
 } from '@/teacher/report/drafts';
@@ -34,18 +35,25 @@ interface Restore {
   report: ReportView;
   studentProgram: Program;
   values: FormValues;
+  /** Edit is open on a sent report. */
+  editing: boolean;
 }
 
-/** The draft this phone kept for a draft report goes back into the form on open. */
+/**
+ * The body this phone kept goes back into the form: a draft's on open, a sent report's
+ * corrections when edit is opened again (kept meanwhile, as they are saved only when sent).
+ */
 function useRestoredDraft(input: Restore, setValues: Dispatch<SetStateAction<FormValues>>): void {
-  const { report, studentProgram } = input;
+  const { report, studentProgram, editing } = input;
+  const body = JSON.stringify(draftBody(input.values));
   useStoredDraft({
     id: report.id,
-    enabled: report.status === 'draft',
+    enabled: report.status === 'draft' || editing,
     schema: reportDraftSchema,
-    body: JSON.stringify(draftBody(input.values)),
+    body,
     restore: (draft) => setValues(entryValuesOf(viewWithDraft(report, draft), studentProgram)),
   });
+  useKeptEdit({ id: report.id, enabled: editing, body });
 }
 
 /** Debounced draft save of the whole v1 form while it is a draft (R-REP-02). */
@@ -79,7 +87,8 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
       await refreshAfterSubmit(client);
     },
   });
-  useRestoredDraft({ report, studentProgram, values }, setValues);
+  const editing = mode.mode === 'editing';
+  useRestoredDraft({ report, studentProgram, values, editing }, setValues);
   const saveState = useEntryDraft(report, values, submit.isPending);
 
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {

@@ -5,11 +5,14 @@ import {
   ALL_TEACHERS,
   genderPills,
   programPills,
+  teacherPills,
+  withTeacher,
 } from '@/calendar/overview/schedule-filter';
 import type { ScheduleFilterSheetProps } from './ScheduleFilterSheet.types';
 
 /** The teacher filters, out of the list header so the day's lessons start near the top. */
-export function ScheduleFilterSheet({ open, filter, onFilter, onClose }: ScheduleFilterSheetProps) {
+export function ScheduleFilterSheet(props: ScheduleFilterSheetProps) {
+  const { open, filter, onFilter, onClose } = props;
   return (
     <Sheet
       open={open}
@@ -36,6 +39,15 @@ export function ScheduleFilterSheet({ open, filter, onFilter, onClose }: Schedul
           items={genderPills()}
           value={filter.gender}
           onChange={(gender) => onFilter({ ...filter, gender })}
+        />
+        <SectionLabel>{t.schedule.teacherFilter}</SectionLabel>
+        <FilterPills
+          role="radiogroup"
+          wrap
+          accessibilityLabel={t.schedule.teacherFilter}
+          items={teacherPills(props.teachers)}
+          value={filter.teacher ?? ''}
+          onChange={(id) => onFilter(withTeacher(filter, id))}
         />
         <Button
           variant="ghost"

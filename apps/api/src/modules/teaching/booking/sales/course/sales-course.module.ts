@@ -4,12 +4,13 @@ import { BookingSharedModule } from '@/modules/teaching/booking/booking-shared.m
 import { CourseChangeModule } from '@/modules/teaching/booking/course-change.module';
 import { CourseDraftEnv } from '@/modules/teaching/booking/sales/course-draft/course-draft.env';
 import { CourseDrafts } from '@/modules/teaching/booking/sales/course-draft/course-draft.service';
-import { SalesCourseController } from './sales-course.controller';
+import { AdminCourseController, SalesCourseController } from './sales-course.controller';
+import { CourseViews } from './sales-course.view';
 
-/** Course drafts have no routes of their own: only this controller saves them. */
+/** Course drafts have no routes of their own: only the sales controller saves them. */
 @Module({
   imports: [BookingSharedModule, CourseChangeModule, SubscriptionsModule],
-  controllers: [SalesCourseController],
-  providers: [CourseDraftEnv, CourseDrafts],
+  controllers: [SalesCourseController, AdminCourseController],
+  providers: [CourseDraftEnv, CourseDrafts, CourseViews],
 })
 export class SalesCourseModule {}

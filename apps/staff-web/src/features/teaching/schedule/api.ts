@@ -36,6 +36,14 @@ export const overviewQuery = (w: Window) => {
   });
 };
 
+/** GET /lessons/month?from&to (≤ 42 days), under LESSONS_KEY so lesson writes refresh it. */
+export const monthQuery = (window: { from: string; to: string }) =>
+  queryOptions({
+    queryKey: lessonKeys.month(new URLSearchParams(window).toString()),
+    queryFn: () => lists.month(window),
+    placeholderData: keepPreviousData,
+  });
+
 export interface SlotsParams extends Window {
   teacherId: string;
   durationMin: number;

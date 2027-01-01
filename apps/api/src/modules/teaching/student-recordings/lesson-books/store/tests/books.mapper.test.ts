@@ -60,7 +60,7 @@ describe('toRoomBooks', () => {
     const row = { id: BOOK_ID, title: 'ن', version: VERSION, page_count: 3, created_at: 'x' };
     expect(() => toRoomBooks([row])).toThrow();
     const ok = { ...row, created_at: '2026-12-20T08:00:00+00:00' };
-    expect(toRoomBooks([ok])).toEqual({ books: [ok] });
+    expect(toRoomBooks([ok])).toEqual({ books: [{ ...ok, kind: 'pdf' }] });
     expect(() => toRoomBooks([{ ...ok, version: null }])).toThrow();
   });
 });

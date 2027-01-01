@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { huda } from '@/inbox/shared/fixtures';
-import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
+import { viewerZone } from '@/inbox/messages/hooks/message-text';
 import { answer, hudaProfile, hudaRow } from '@/inbox/qualification/lib/fixtures';
 import { LeadProfileSection } from '@/inbox/qualification/components/LeadProfileSection/LeadProfileSection';
 import type { LeadListItem } from '@ab/shared';
@@ -29,7 +29,7 @@ beforeEach(() => {
 
 test('when the next follow-up is due, in the device zone, and how many of the settings’ went out', async () => {
   await serve(hudaProfile);
-  const when = lessonWhenText(new Date('2026-10-04T14:00:00Z'), deviceTimeZone());
+  const when = lessonWhenText(new Date('2026-10-04T14:00:00Z'), viewerZone());
   expect(await screen.findByText(f.next.replace('{time}', when))).toBeTruthy();
   expect(await screen.findByText(f.stage.replace('{n}', '1').replace('{total}', '3'))).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/settings' });

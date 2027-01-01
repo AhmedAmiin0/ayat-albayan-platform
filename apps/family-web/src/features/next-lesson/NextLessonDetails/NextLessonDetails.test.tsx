@@ -47,3 +47,30 @@ describe('the ring on the family lesson card (docs/79 §3)', () => {
     expect(ringReads()).toEqual([]);
   });
 });
+
+describe('the answers on the home lesson card', () => {
+  afterEach(() => mockApi.reset());
+
+  const show = (answers: boolean) =>
+    renderAt(
+      <NextLessonDetails
+        lesson={lesson({ family: OWN, status: 'scheduled' })}
+        student={kid()}
+        now={NOW}
+        open={false}
+        answers={answers}
+      />,
+    );
+
+  it('a guardian answers the very next lesson right here: «سأحضر» and «أعتذر»', async () => {
+    show(true);
+    expect(await screen.findByRole('button', { name: t.portal.actions.confirm })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.portal.actions.decline })).toBeTruthy();
+  });
+
+  it('a viewer who only reads the lesson gets no answer buttons', async () => {
+    show(false);
+    await screen.findByText(/أبرار/);
+    expect(screen.queryByRole('button', { name: t.portal.actions.confirm })).toBeNull();
+  });
+});

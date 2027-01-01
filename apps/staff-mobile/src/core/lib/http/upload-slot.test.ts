@@ -32,6 +32,7 @@ test('a «minio:» path is a PUT to its signed URL; Supabase is not called', asy
     method: 'PUT',
     headers: { 'Content-Type': 'image/jpeg', 'If-None-Match': '*' },
     body: FILE.body,
+    signal: expect.any(AbortSignal),
   });
   expect(mockFrom).not.toHaveBeenCalled();
 });

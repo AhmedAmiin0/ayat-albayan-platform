@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
@@ -87,7 +88,7 @@ describe('step 2: cancel a package made by mistake', () => {
     const confirm = within(
       await screen.findByRole('dialog', { name: t.subscriptions.cancel.title }),
     );
-    const line = t.subscriptions.cancel.lessons.replace('{n}', '8');
+    const line = counted(t.subscriptions.cancel.lessons, 8);
     expect(await confirm.findByText(line)).toBeTruthy();
   });
 

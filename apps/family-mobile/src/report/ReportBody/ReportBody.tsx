@@ -1,4 +1,4 @@
-import { pageLines } from '@ab/client-core';
+import { pageByline, pageLines } from '@ab/client-core';
 import { View } from 'react-native';
 import { AppText, InsetGroup, locale, raisedCard, t, type, useTheme } from '@ab/mobile-kit';
 import type { ReportBodyProps } from './ReportBody.types';
@@ -22,7 +22,7 @@ export function ReportBody({ view }: ReportBodyProps) {
           </AppText>
         ) : null}
         <AppText style={{ fontSize: type.size.sm, color: color.ink2 }}>
-          {t.reportPage.teacher.replace('{name}', view.teacher.name)}
+          {pageByline(view, { lessonOf: t.reports.v2.lessonOf, teacher: t.reportPage.teacher })}
         </AppText>
       </View>
       <InsetGroup>

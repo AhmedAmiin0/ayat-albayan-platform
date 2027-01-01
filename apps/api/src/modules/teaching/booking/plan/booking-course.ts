@@ -13,12 +13,25 @@ import {
   plannedCourseEnd,
   plannedCourseFirstDay,
 } from '@/modules/teaching/booking/core/booking.course-end';
+import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 import { courseOverlaps } from '@/modules/teaching/booking/sales/course/sales-course.rules';
+import { assertBookable, assertNamedPackage } from './booking-course.named';
 import type { PrepareOptions, Prepared } from './booking.planner';
 
 /** One existing student: the only booking a subscription is read for. */
 const oneStudent = z.object({ studentIds: z.tuple([z.uuid()]) });
+
+/** A course of one existing student, the only booking a package is named for; else 400. */
+function courseStudent(req: BookingRequest): string {
+  const one = oneStudent.safeParse(req);
+  const course = bookingKindOf(req) === 'package';
+  if (!one.success || !course) throw httpError(HttpStatus.BAD_REQUEST, 'course_mismatch');
+  return one.data.studentIds[0];
+}
+
+/** The package the admin books the course of (BookingRequest.subscriptionId). */
+const named = z.object({ subscriptionId: z.uuid() });
 
 /** The admin books that subscription's package: the same length and size. */
 const fitsPackage = (sub: CourseSubscription, req: BookingRequest): boolean =>
@@ -32,7 +45,8 @@ interface Tie { sub: CourseSubscription; studentId: string; remaining: number }
  * its own yet (course_rules_of, so a student's untied imported rules count too) and lessons left
  * (v_subscription_balance.remaining = N): it ends on its N-th lesson like the assistant's, and
  * moves the package's start back to an earlier first lesson (call 1). Any other package booking
- * stays open-ended, as before.
+ * stays open-ended, as before. A package the admin names (subscriptionId) is that course or a
+ * refusal, and its invoice is waived like the assistant's: the money is the package's.
  */
 @Injectable()
 export class BookingCourse {
@@ -40,11 +54,18 @@ export class BookingCourse {
     private readonly courses: SalesCourseRepo,
     private readonly balance: BalanceRepo,
     private readonly start: StartBack,
+    private readonly packages: CourseDraftRepo,
   ) {}
 
-  /** `given` (the assistant's course) wins; the admin's tied package gets its course; else none. */
+  /**
+   * `given` (the assistant's course) wins; then the package the admin names; the admin's tied
+   * package gets its course; else none.
+   */
   async options(req: BookingRequest, given?: PrepareOptions): Promise<PrepareOptions | undefined> {
-    if (given !== undefined || bookingKindOf(req) !== 'package') return given;
+    if (given !== undefined) return given;
+    const id = named.safeParse(req);
+    if (id.success) return this.ofPackage(req, id.data.subscriptionId);
+    if (bookingKindOf(req) !== 'package') return undefined;
     const tie = await this.tieOf(req);
     return tie ? this.tied(req, tie) : undefined;
   }
@@ -64,6 +85,23 @@ export class BookingCourse {
     if (moved === undefined) return;
     const studentId = prepared.payload.student_ids[0] ?? null;
     await this.start.recorded({ subscriptionId: moved.subscription_id, studentId, actorId });
+  }
+
+  /** 409 subscription_required / course_exists / course_finished, 400 course_mismatch. */
+  private async ofPackage(req: BookingRequest, subscriptionId: string): Promise<PrepareOptions> {
+    const studentId = courseStudent(req);
+    const [found, status] = await Promise.all([
+      this.courses.subscription(studentId, subscriptionId),
+      this.packages.status(subscriptionId),
+    ]);
+    const sub = assertNamedPackage({ sub: found, status, durationMin: req.durationMin });
+    const [booked, balances] = await Promise.all([
+      this.courses.hasCourse(sub.id),
+      this.balance.forSubscriptions([sub.id]),
+    ]);
+    const { remaining } = balances.get(sub.id) ?? emptyBalance(sub);
+    assertBookable({ booked, remaining });
+    return { invoiceWaived: true, ...(await this.tied(req, { sub, studentId, remaining })) };
   }
 
   private async tieOf(req: BookingRequest): Promise<Tie | null> {

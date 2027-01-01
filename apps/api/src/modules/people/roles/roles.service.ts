@@ -84,6 +84,7 @@ export class RolesService {
     const state = await this.state();
     const role = grants.findRole(state, input.roleId);
     const profile = grants.staffTarget(state, { userId: input.userId, role });
+    grants.assertMayGiveBase(state, input.actorId, role);
     // The actor must outrank the target: it holds the new role's grants AND the target's current
     // ones, so a limited manager cannot demote the system admin or anyone above it.
     const wanted = [...roleView(state, role).permissions, ...grantsOf(state, profile)];

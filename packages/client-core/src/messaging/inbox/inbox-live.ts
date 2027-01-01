@@ -32,7 +32,8 @@ export type LiveKey = 'list' | 'badge' | `chat:${string}`;
 export const chatLiveKey = (phone: string): LiveKey => `chat:${phone}`;
 
 /** The phone of a chat key; null for the list and the badge. */
-export const phoneOfKey = (key: LiveKey): string | null => (key.startsWith('chat:') ? key.slice(5) : null);
+export const phoneOfKey = (key: LiveKey): string | null =>
+  key.startsWith('chat:') ? key.slice(5) : null;
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 
@@ -47,10 +48,12 @@ export function changedPhone(payload: unknown): string | null {
  * The event → refresh decision: the chats list always; the chat of that phone (it refreshes
  * only if it is open, see createLiveRegistry), another phone's chat never; the unread badge
  * unless `chatOwnsBadge` (docs/43 AU6: the open chat's own re-read stamps a new message read
- * and refreshes the badge itself, so its outgoing ticks never re-read the badge).
+ * and refreshes the badge itself, so its outgoing ticks never re-read the badge). `listHolds`: a
+ * quiet tick (quietTicks) of rows the cached lists already show and just patched: the chat only.
  */
-export function refreshPlan(phone: string, chatOwnsBadge = false): LiveKey[] {
+export function refreshPlan(phone: string, chatOwnsBadge = false, listHolds = false): LiveKey[] {
   const chat = chatLiveKey(phone);
+  if (listHolds) return [chat];
   return chatOwnsBadge ? ['list', chat] : ['badge', 'list', chat];
 }
 

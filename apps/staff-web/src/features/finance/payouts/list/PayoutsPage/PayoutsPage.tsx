@@ -22,7 +22,8 @@ export function PayoutsPage({ month, onMonth, tab, onTab }: PayoutsPageProps) {
         idPrefix={PAYOUTS_TABS_ID}
       />
       <TabPanel idPrefix={PAYOUTS_TABS_ID} value={tab}>
-        {tab === 'month' && <PayoutsMonth month={month} onMonth={onMonth} />}
+        {/* Keyed by month: a generate's alert and error belong to the month they came from. */}
+        {tab === 'month' && <PayoutsMonth key={month} month={month} onMonth={onMonth} />}
         {tab === 'dues' && <TeacherDuesSummary />}
       </TabPanel>
     </>

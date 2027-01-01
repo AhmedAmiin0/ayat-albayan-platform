@@ -26,13 +26,12 @@ export function OnlinePayFields({ pay }: { pay: LinkPay }) {
           {...(pay.amountError ? { error: pay.amountError } : {})}
         >
           {(p) => (
+            // Text, not type=number: Arabic-Indic digits typed on an Arabic keyboard still parse.
             <Input
               {...p}
-              type="number"
+              type="text"
               inputMode="decimal"
               dir="ltr"
-              min={0}
-              step="0.01"
               className="max-w-[220px] tabular-nums"
               value={pay.amount}
               onChange={(e) => pay.setAmount(e.target.value)}

@@ -120,3 +120,14 @@ test('one’s own camera is mirrored again after a rejoin with the back camera (
   await act(async () => p.client.push({ status: 'connected' }));
   expect(await screen.findByTestId('video-mirrored')).toBeTruthy();
 });
+
+test('a drop with the mic on, then a rejoin with it off: no false «كتمك المعلم»', async () => {
+  await live();
+  const line = `${t.classroom.mute.byStaff}\n${R.mutedHint}`;
+  await act(async () => p.client.push({ status: 'dropped', micOn: false }));
+  await press(t.classroom.rejoin);
+  await press(R.preview.join);
+  await act(async () => p.client.push({ status: 'connected', micOn: false }));
+  expect(await screen.findByTestId('room-grid')).toBeTruthy();
+  expect(screen.queryByText(line)).toBeNull();
+});

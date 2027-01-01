@@ -6,6 +6,7 @@ import type {
   ChannelCodec,
   MemoryMushafRoom,
   MemoryRoom,
+  MemoryJoin,
   MemoryRoomStats,
   MemorySent,
   MushafPacket,
@@ -19,6 +20,8 @@ interface Member {
   who: MushafSender;
   listeners: Set<Listener>;
   watchers: Set<PresenceListener>;
+  /** Everything this member sends is dropped without an error (a channel still reconnecting). */
+  lost: boolean;
 }
 
 const SYNC_PREFIX = '{"t":"sync"';
@@ -70,21 +73,25 @@ export function createMemoryRoom<M>(codec: ChannelCodec<M>): MemoryRoom<M> {
       .filter((m) => reaches(m, { from: packet.from, to }))
       .forEach((m) => m.listeners.forEach((listener) => listener(packet)));
 
-  const send = (who: MushafSender) => (bytes: Uint8Array, to?: string[]) => {
+  const send = (member: Member) => (bytes: Uint8Array, to?: string[]) => {
+    const { who } = member;
     if (!mayPublish(who)) return;
     record.count(bytes, { from: who.identity, to });
-    route({ bytes, topic: codec.topic, from: who }, to);
+    if (!member.lost) route({ bytes, topic: codec.topic, from: who }, to);
   };
 
-  const join = (who: MushafSender) => {
-    const member: Member = { who, listeners: new Set(), watchers: new Set() };
+  const join = (who: MushafSender, options: MemoryJoin<M> = {}) => {
+    const lostForMs = options.lostForMs ?? 0;
+    const member: Member = { who, listeners: new Set(), watchers: new Set(), lost: lostForMs > 0 };
     members.push(member);
+    setTimeout(() => void (member.lost = false), lostForMs);
     const listen = (listener: Listener) => {
       member.listeners.add(listener);
       return () => void member.listeners.delete(listener);
     };
     const watch = (listener: PresenceListener) => presence.watch(member, listener);
-    const port = channelOver({ send: send(who), listen, presence: watch }, codec);
+    const transport = { send: send(member), listen, presence: watch };
+    const port = options.over?.(transport) ?? channelOver(transport, codec);
     // The others hear of the join once the newcomer is connected and listening, as on LiveKit.
     presence.tell({ t: 'joined', who }, who.identity);
     return port;

@@ -1,17 +1,17 @@
 import { randomBytes } from 'node:crypto';
 import { JOIN_ROLES, type JoinRole } from '@ab/schedule';
+import { meetingLinkToken } from '@ab/shared';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { hashLinkToken } from '@/modules/teaching/classroom/join/join-link.token';
 import { isAdmin } from '@/common/auth/roles';
 
 // 32 random bytes (43 base64url chars); only the sha256 is stored, so the URL is shown once.
 
-const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
-
 export const newMeetingToken = (bytes: (n: number) => Buffer = randomBytes): string => bytes(32).toString('base64url');
 
 /** False for anything that cannot be one of ours: no database call is made for it. */
-export const looksLikeMeetingToken = (token: string): boolean => TOKEN_RE.test(token);
+export const looksLikeMeetingToken = (token: string): boolean =>
+  meetingLinkToken.safeParse(token).success;
 
 export const hashMeetingToken = hashLinkToken;
 

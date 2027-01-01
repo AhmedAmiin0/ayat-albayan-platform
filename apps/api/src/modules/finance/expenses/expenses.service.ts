@@ -2,7 +2,7 @@ import { sameStoredObject } from '@ab/shared';
 import type { ExpenseCreate, ExpenseUpdate, ExpenseView } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
-import { notFound } from '@/common/http/errors';
+import { conflict, notFound } from '@/common/http/errors';
 import { expenseInsert, expensePatch } from './expense.write';
 import { ExpenseReceipts } from './expense-receipts';
 import { ExpensesRepo, toExpenseView, type ExpenseRow } from './expenses.repo';
@@ -16,11 +16,29 @@ export class ExpensesService {
     readonly receipts: ExpenseReceipts,
   ) {}
 
+  /** A retry of the same form (clientRequestId) returns the expense it already recorded. */
   async create(input: ExpenseCreate, actorId: string): Promise<ExpenseView> {
+    const replay = await this.replay(input.clientRequestId, actorId);
+    if (replay) return toExpenseView(replay);
     if (input.receiptPath) await this.receipts.check(input.receiptPath);
     const row = await this.expenses.insert(expenseInsert(input, actorId));
+    // Lost the race to a retry of the same form: that one recorded it.
+    if (!row) return toExpenseView(await this.replayOrFail(input.clientRequestId, actorId));
     await this.audit.record({ actorId, entity: 'expenses', entityId: row.id, action: 'create', after: row });
     return toExpenseView(row);
+  }
+
+  /** Someone else's form id is never replayed to this admin (409 client_request_reused). */
+  private async replay(requestId: string | undefined, actorId: string): Promise<ExpenseRow | null> {
+    const row = requestId ? await this.expenses.byRequest(requestId) : null;
+    if (row && row.created_by !== actorId) throw conflict('client_request_reused');
+    return row;
+  }
+
+  private async replayOrFail(requestId: string | undefined, actorId: string): Promise<ExpenseRow> {
+    const row = await this.replay(requestId, actorId);
+    if (!row) throw notFound('expense_not_found');
+    return row;
   }
 
   async update(id: string, sent: Partial<ExpenseUpdate>, actorId: string): Promise<ExpenseView> {

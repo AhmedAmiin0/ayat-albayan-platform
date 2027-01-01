@@ -18,9 +18,11 @@ jest.mock('expo-router', () => ({
   },
 }));
 let mockNative: unknown = {};
+let mockRunning = false;
 jest.mock('@ab/mobile-kit/room', () => ({
   ...jest.requireActual('@ab/mobile-kit/room'),
   liveKitNative: async () => mockNative,
+  backToRunningRoom: () => mockRunning,
 }));
 
 const ID = '0a5c2b1e-6c3e-4d61-9a43-1b2f9b8e7d10';
@@ -115,4 +117,13 @@ describe('a lesson ended for everyone', () => {
     await expect(openRoom(lesson, true)).rejects.toBeInstanceOf(ApiError);
     expect(mockPush).not.toHaveBeenCalled();
   });
+});
+
+test('in a lesson already (the chat banner over the room): back to it, no second join or room', async () => {
+  const before = mockApi.writes().length;
+  mockRunning = true;
+  await openRoom({ kind: 'lesson', id: ID }, true);
+  mockRunning = false;
+  expect(mockApi.writes()).toHaveLength(before);
+  expect(mockPush).not.toHaveBeenCalled();
 });

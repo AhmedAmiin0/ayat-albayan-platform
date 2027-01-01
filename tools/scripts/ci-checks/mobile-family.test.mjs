@@ -86,7 +86,11 @@ test('ci: the family app and @ab/mobile-kit get tests and a Metro bundle', () =>
     '--filter=!staff-web --filter=!api --filter=!staff-mobile --filter=!family-web --filter=!@ab/web-kit',
   );
   assert.equal(row('test family web').filter, '--filter=family-web --filter=@ab/web-kit');
-  assert.deepEqual(row('typecheck + bundles'), { name: 'typecheck + bundles', task: 'typecheck bundle' });
+  assert.deepEqual(row('typecheck + bundles'), {
+    name: 'typecheck + bundles',
+    task: 'typecheck bundle',
+    opts: '--concurrency=4',
+  });
   const family = JSON.parse(read('apps/family-mobile/package.json'));
   assert.match(family.scripts.bundle, /^expo export --platform android /);
 });

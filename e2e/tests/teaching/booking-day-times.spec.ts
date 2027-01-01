@@ -3,6 +3,8 @@ import { webClock } from '../../support/core/locale';
 import { uploadInvoice } from '../../support/finance/invoice';
 import { lessonsOf, resetAbrar, seedFamily, setAvailability, withSql } from '../../support/core/schedule';
 import { lessonDayRow, pickLessonDay } from '../../support/teaching/lesson-days';
+import { courseOf } from '../../support/sales/assistant-course';
+import { riyadhToday } from '../../support/finance/money-extra';
 
 // A time per weekday (R-SCH-06): one schedule_rules row per distinct time, via first_rule_id.
 
@@ -59,5 +61,44 @@ test.describe('a package with a different time on each day (R-SCH-06)', () => {
     expect(lessons.length).toBeGreaterThanOrEqual(4);
     const times = new Set(lessons.map((l) => `${l.starts_at.getUTCDay()}@${l.starts_at.getUTCHours()}`));
     expect(times).toEqual(new Set(['0@13', '3@15']));
+  });
+
+  test('a paid package with no course: the admin books its days from the student’s card', async ({ asRole, isMobile }) => {
+    test.skip(isMobile, 'one teacher week per run: the desktop run covers it');
+    const teacherId = await resetAbrar();
+    await setAvailability(teacherId, [[0, '16:00', '18:00']]);
+    const name = `نهى${String(Date.now()).slice(-4)}`;
+    const [studentId = ''] = (await seedFamily(`أم ${name}`, [name])).studentIds;
+    await withSql(async (sql) => {
+      const [sub] = await sql<{ id: string }[]>`insert into public.subscriptions
+        (student_id, package, duration, lessons_total, price, currency, price_source, starts_on, status)
+        values (${studentId}, '8', 45, 8, 240, 'SAR', '{}'::jsonb, ${riyadhToday()}, 'active') returning id`;
+      await sql`insert into public.payments (subscription_id, amount, currency, method, paid_at, note)
+        values (${sub?.id ?? ''}, 240, 'SAR', 'bank', now(), 'e2e seed')`;
+    });
+
+    const admin = await asRole('admin');
+    await admin.goto(`/admin/students/${studentId}?tab=course`);
+    const card = admin.getByRole('region', { name: ar.courseCard.title });
+    await expect(card.getByText(ar.courseCard.noCourse)).toBeVisible();
+    await card.getByRole('button', { name: ar.booking.bookCourseDays }).click();
+    const dialog = admin.getByRole('dialog', { name: new RegExp(ar.booking.courseDays) });
+    const next = () => dialog.getByRole('button', { name: ar.booking.next }).click();
+    await dialog.getByRole('radio', { name: /أبرار/ }).check();
+    await next();
+    const step = dialog.getByRole('region', { name: ar.booking.steps.slot });
+    await pickLessonDay(step, { weekday: 0, time: '16:00' });
+    await expect(step.getByText(ar.booking.seriesFree)).toBeVisible();
+    await next();
+    await expect(dialog.getByText(ar.booking.invoice.label)).toHaveCount(0); // the package paid it
+    await dialog.getByRole('button', { name: ar.booking.submit }).click();
+    await expect(dialog.getByRole('heading', { name: ar.booking.booked })).toBeVisible();
+    await admin.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+
+    await expect(card.getByText(dayAt('0', '16:00'), { exact: false })).toBeVisible();
+    await expect(card.getByText(ar.courseCard.noCourse)).toHaveCount(0);
+    await expect(card.getByRole('button', { name: ar.booking.bookCourseDays })).toHaveCount(0);
+    expect(await courseOf(studentId)).toEqual([expect.objectContaining({ lessons: 8 })]);
   });
 });

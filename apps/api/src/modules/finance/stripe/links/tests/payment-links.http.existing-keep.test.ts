@@ -6,7 +6,7 @@ import {
   subRow,
   WEEKLY_SA,
 } from '@/modules/finance/subscriptions/money/tests/money.fakes';
-import { resetMocks, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
+import { ADMIN, resetMocks, type Mocks } from '@/modules/finance/subscriptions/tests/test-app';
 import { stripeApp } from '@/modules/finance/stripe/testing/stripe-app.fakes';
 import {
   linkRow,
@@ -67,6 +67,20 @@ describe('a link on an existing package: listed by the quote, and its package ou
 
   it('quote: none when the student has no unpaid package', async () => {
     expect((await post('/sales/payment-links/quote', QUOTE)).json().open_packages).toEqual([]);
+  });
+
+  it('an admin quotes and links any student’s package; a teacher may not', async () => {
+    const none = { leadIds: [], guardianIds: [], studentIds: [], phones: [] };
+    m.sales.ownership.mockResolvedValue(none);
+    const send = (token: 'admin' | 'teacher', url: string, body: object) =>
+      call({ method: 'POST', url: `/sales/payment-links${url}`, token, body });
+    const paysExisting = { ...BODY, subscriptionId: SUB_ID, amount: 200 };
+    expect((await send('admin', '/quote', QUOTE)).statusCode).toBe(200);
+    expect((await send('admin', '', paysExisting)).statusCode).toBe(201);
+    expect(s.links.insert).toHaveBeenCalledWith(expect.objectContaining({ created_by: ADMIN.id }));
+    s.links.insert.mockClear();
+    expect((await send('teacher', '', paysExisting)).statusCode).toBe(403);
+    expect(s.links.insert).not.toHaveBeenCalled();
   });
 
   it('cancelling a link that pays an earlier package keeps that package', async () => {

@@ -1,4 +1,4 @@
-import { useServerNow } from '@ab/client-core';
+import { changeLessonsLeft, useServerNow } from '@ab/client-core';
 import { wallParts } from '@ab/schedule';
 import { changePicks, type BookedCourse, type SalesCourseView } from '@ab/shared';
 import { useState } from 'react';
@@ -81,7 +81,7 @@ export function CourseChangeFlow({
             durationMin={course.durationMin}
             exclude={{ course: course.subscriptionId, studentIds: [student.id] }}
             most={changeDaysMost(course)}
-            lessonsTotal={course.lessonsTotal}
+            lessonsTotal={changeLessonsLeft(course, { picks, now: now.toISOString() })}
             {...changeDaysAsk(course, target)}
             picks={picks}
             onChange={setPicks}

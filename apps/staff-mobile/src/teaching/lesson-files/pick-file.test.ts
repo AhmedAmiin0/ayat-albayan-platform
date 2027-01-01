@@ -16,7 +16,8 @@ const photo = { uri: 'file:///cache/p.jpg', width: 9, height: 9, mimeType: 'imag
 const pdf = { uri: 'file:///cache/w.pdf', name: 'ورقة الواجب.pdf', mimeType: 'application/pdf', lastModified: 0 };
 
 const realFetch = globalThis.fetch;
-const fetchMock = jest.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(7) }));
+const copy = { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(7) };
+const fetchMock = jest.fn(async () => copy);
 beforeEach(() => {
   jest.clearAllMocks();
   globalThis.fetch = fetchMock as unknown as typeof fetch;
@@ -64,4 +65,10 @@ test('backing out of a picker is null, nothing read', async () => {
   await expect(pickFile('gallery')).resolves.toBeNull();
   await expect(pickFile('document')).resolves.toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('a picked file that is gone rejects: the phone’s 404 text is not the file', async () => {
+  documents.mockResolvedValue({ canceled: false, assets: [pdf] });
+  fetchMock.mockResolvedValueOnce({ ...copy, ok: false, status: 404 });
+  await expect(pickFile('document')).rejects.toThrow('404');
 });

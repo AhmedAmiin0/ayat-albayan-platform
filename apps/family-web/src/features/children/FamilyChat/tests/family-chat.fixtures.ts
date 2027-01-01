@@ -1,4 +1,5 @@
 // Test fixtures (test-only): a family chat's reads, the lesson's way in and a fake browser tab.
+import { currentServerNow } from '@ab/client-core';
 import { vi } from 'vitest';
 
 export const STUDENT = '11111111-1111-4111-8111-111111111111';
@@ -27,6 +28,15 @@ export const running = (over: object = {}) => ({
 });
 
 export const IDLE = { running: null, server_now: SERVER_NOW };
+/** An instant on the scheduled meeting's day. */
+export const meetingDay = (time: string) => `2026-12-18T${time}:00.000Z`;
+/** A meeting from 14:00Z to 15:00Z, open from 13:45Z. */
+export const scheduledMeeting = (over: object = {}) => ({
+  ...{ id: MEETING, title: 'متابعة', starts_at: meetingDay('14:00') },
+  ...{ planned_end_at: meetingDay('15:00'), opens_at: meetingDay('13:45') },
+  ...{ closes_at: meetingDay('17:00'), ...over },
+});
+
 export const NO_WINDOW = { next: null, server_now: SERVER_NOW };
 
 /** The next lesson at 18:00Z, its window opening at 17:45Z. */
@@ -62,3 +72,9 @@ export function fakeTab() {
   const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
   return { tab, open };
 }
+
+/** The server's clock, started at this time of the meeting's day and moving on with the test's. */
+export const clockFrom = (time: string): (() => string) => {
+  const aheadMs = Date.parse(meetingDay(time)) - currentServerNow().getTime();
+  return () => new Date(currentServerNow().getTime() + aheadMs).toISOString();
+};

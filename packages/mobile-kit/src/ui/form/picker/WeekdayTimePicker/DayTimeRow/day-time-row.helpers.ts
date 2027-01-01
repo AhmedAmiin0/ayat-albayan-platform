@@ -17,6 +17,9 @@ export function rowTitle(row: DayRow, ctx: RowContext): string {
 export const sheetTitle = (row: DayRow): string =>
   t.courseDays.timeFor.replace('{day}', weekdayName(row.pick.weekday));
 
+export const rowHint = (row: DayRow): string =>
+  t.courseDays.pickFor.replace('{day}', weekdayName(row.pick.weekday));
+
 /** Sales cannot keep a time busy in some week; the admin can, the clash checked at review. */
 const busyLook = (blockBusy: boolean, label: string): StatusChipProps =>
   blockBusy ? { tone: 'bad', glyph: 'struck', label } : { tone: 'act', glyph: 'half', label };
@@ -29,7 +32,7 @@ const onGrid = (row: DayRow, time: string): boolean => row.times.some((one) => o
  */
 export function rowStatus(row: DayRow, ctx: RowContext): StatusChipProps {
   const { time } = row.pick;
-  if (time === null) return { tone: 'act', glyph: 'hollow', label: t.lessonTimes.pickTime };
+  if (time === null) return { tone: 'act', glyph: 'hollow', label: t.courseDays.status.none };
   if (ctx.loading) return { tone: 'neutral', glyph: 'hollow', label: t.common.loading };
   if (!onGrid(row, time)) return { tone: 'act', glyph: 'half', label: t.lessonTimes.unchecked };
   const busy = pickedBusy(row, ctx.span).length;

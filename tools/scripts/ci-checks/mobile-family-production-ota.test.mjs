@@ -69,3 +69,15 @@ test('every family build and OTA prints its runtime (fingerprint) to the run sum
     assert.ok(install < steps.indexOf(fp) && steps.indexOf(fp) < eas, job);
   }
 });
+
+test("a family OTA is hashed with the last build's translations, so new text keeps the runtime", () => {
+  const { steps } = mobile.jobs.ota;
+  const built = step('Translations of the last family build');
+  assert.match(step('Native-change guard').run, /echo "LAST_BUILD=\$last" >> "\$GITHUB_ENV"/);
+  assert.equal(built.if, "${{ inputs.app == 'family' && env.LAST_BUILD != '' }}");
+  assert.match(built.run, /git show "\$LAST_BUILD:packages\/shared\/i18n\/\$f"/);
+  assert.match(built.run, /"BUILD_I18N_DIR=\$RUNNER_TEMP\/build-i18n" >> "\$GITHUB_ENV"/);
+  const order = ['Native-change guard', 'Translations of the last', 'Family runtime', 'EAS update'];
+  const at = order.map((name) => steps.indexOf(step(name)));
+  assert.deepEqual(at, at.toSorted((a, b) => a - b), 'the printed runtime is the one the OTA gets');
+});

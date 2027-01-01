@@ -10,7 +10,7 @@ describe('trackSelf', () => {
     trackSelf(rt, ME);
     const [ch] = rt.joined;
     expect(ch?.topic).toBe(presenceTopic(ME));
-    expect(ch?.config).toEqual({ private: true, presence: { key: ME } });
+    expect(ch?.config).toEqual({ private: true, presence: { key: ME, enabled: true } });
     expect(ch?.tracked).toEqual([]);
     ch?.status('SUBSCRIBED');
     await Promise.resolve();

@@ -5,6 +5,7 @@ import {
   type SalesCourseView,
 } from '@ab/shared';
 import { counted } from '@ab/core';
+import type { RouteOwner as BookingMode } from '@ab/catalog';
 import { emptyDraft, type BookingDraft } from '@/features/teaching/booking/draft/draft';
 import type { BookHint } from '@/features/teaching/booking/hint';
 import { dateLabel } from '@/features/teaching/schedule';
@@ -14,8 +15,9 @@ import { t } from '@ab/web-kit';
 // Course booking draft (R-ASST-01): fixed facts come from GET /sales/booking/course; pure.
 
 /**
- * The wizard's starting draft; null while she can't book it herself (blocked, or no day count). The
- * day count is the view's perWeek only. A custom count keeps no package of its own: the request
+ * The wizard's starting draft; null while blocked or without a subscription. The day count is the
+ * view's perWeek only: null (the admin's custom count) takes any number of days; the assistant's
+ * view blocks it (custom_count_admin). A custom count keeps no package of its own: the request
  * carries courseBodyPackage (ignored by the API) and the wizard names the lesson count (courseFixedText).
  * The slot grid opens on courseOpensOn: the subscription's start, or after a renewal's previous course;
  * with `now` (ISO), never before today in the family's zone. It books the lessons not taken before the
@@ -23,7 +25,7 @@ import { t } from '@ab/web-kit';
  */
 export function courseDraft(view: SalesCourseView, now?: string): BookingDraft | null {
   const { student, subscription: sub, perWeek } = view;
-  if (view.blocked || !sub || perWeek === null) return null;
+  if (view.blocked || !sub) return null;
   return {
     ...emptyDraft({ kind: 'package' }),
     students: [{ id: student.id, name: student.name, code: student.code }],
@@ -51,6 +53,20 @@ const renewalOf = (view: SalesCourseView): { earliest?: string } => {
 
 /** Hold mode: the course's picks are saved as a draft until the payment. */
 const holdOf = (view: SalesCourseView): { hold?: true } => (view.hold ? { hold: true } : {});
+
+const withSubscription = (draft: BookingDraft, view: SalesCourseView): BookingDraft =>
+  draft.course && view.subscription
+    ? { ...draft, course: { ...draft.course, subscriptionId: view.subscription.id } }
+    : draft;
+
+const DRAFT_FOR: Record<BookingMode, typeof withSubscription> = {
+  admin: withSubscription,
+  sales: (draft) => draft,
+};
+
+/** The admin books the package's own course (subscriptionId); the assistant's routes refuse it. */
+export const courseDraftFor = (mode: BookingMode, draft: BookingDraft, view: SalesCourseView) =>
+  DRAFT_FOR[mode](draft, view);
 
 /** The student's own teacher, preselected on the teacher step when available. */
 export const courseHint = (view: SalesCourseView): BookHint | null =>

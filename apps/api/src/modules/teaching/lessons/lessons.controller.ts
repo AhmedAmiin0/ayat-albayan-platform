@@ -2,9 +2,11 @@ import { lessonListRoutes as routes } from '@ab/schedule';
 import { Controller } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { MONTH_MAX_RANGE_DAYS } from '@/common/http/window-range';
 import { toDay, toWindow } from './store/lesson-queries.schema';
 import { LessonViews } from './store/lesson-views';
 import { LessonsSettings } from './lessons.settings';
+import { MonthService } from './month/month.service';
 import { OverviewService } from './overview/overview.service';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
@@ -17,6 +19,7 @@ export class LessonsController {
     private readonly views: LessonViews,
     private readonly overviews: OverviewService,
     private readonly settings: LessonsSettings,
+    private readonly months: MonthService,
   ) {}
 
   /** Week view: starts_at ∈ [from, to), optional teacherId, at most 31 days. */
@@ -39,5 +42,11 @@ export class LessonsController {
   @Route(routes.overview)
   overview(@RouteInput() { query }: In<'overview'>) {
     return this.overviews.overview(toWindow(query));
+  }
+
+  /** The month grid: lessons only, at most 42 days (whole weeks); the lists above keep 31. */
+  @Route(routes.month)
+  month(@RouteInput() { query }: In<'month'>) {
+    return this.months.month(toWindow(query, MONTH_MAX_RANGE_DAYS));
   }
 }

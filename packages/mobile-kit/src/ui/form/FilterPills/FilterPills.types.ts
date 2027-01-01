@@ -21,6 +21,11 @@ export interface FilterPillsProps<V extends string> {
    * strip takes the whole row on Android, and the siblings get none.
    */
   fit?: boolean;
+  /**
+   * A few tight pills beside other controls on one row (the schedule's day / week / month next to
+   * its date): a 4pt gap, never growing; with large text the strip shrinks and scrolls sideways.
+   */
+  dense?: boolean;
 }
 
 /** The frame the pills sit in: a wrapping row or one sideways-scrolling row. */
@@ -28,5 +33,6 @@ export interface PillsRowProps {
   role: 'tablist' | 'radiogroup';
   accessibilityLabel: string;
   fit: boolean;
+  dense: boolean;
   children: ReactNode;
 }

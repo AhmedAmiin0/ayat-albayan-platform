@@ -4,6 +4,8 @@ import { fakeRedis, settle } from '@/common/infra/cache/cache.fakes';
 import { FRESH_AFTER_CHANGE_MS } from '@/common/infra/cache/shared-cache';
 import { PermissionCache } from '@/common/auth/permission.cache/permission.cache';
 
+type Perms = readonly Permission[];
+
 const OLD: readonly Permission[] = ['payments.read'];
 
 /** Three API copies (A revokes, B was loading, C reads next) with their own PermissionCache on one Redis. */
@@ -11,7 +13,7 @@ function copies() {
   const redis = fakeRedis();
   const clock = () => redis.server.now;
   const [a, b, c] = [redis.copy(), redis.copy(), redis.copy()].map(
-    (x) => new PermissionCache(clock, x.cache),
+    (x) => new PermissionCache<Perms>(clock, x.cache),
   );
   if (!a || !b || !c) throw new Error('three copies');
   return { redis, a, b, c };

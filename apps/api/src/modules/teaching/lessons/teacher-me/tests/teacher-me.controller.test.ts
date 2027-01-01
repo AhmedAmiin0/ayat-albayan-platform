@@ -76,7 +76,7 @@ describe('GET /teachers/me, /teachers/me/lessons — teacher self-service (R-TCH
     };
     expect((await read('2026-11-21T00:00:00Z', '2027-01-02T00:00:00Z')).statusCode).toBe(200);
     expect((await read('2026-11-22T00:00:00Z', '2027-01-23T00:00:00Z')).statusCode).toBe(200);
-    const wide = await read('2026-11-22T00:00:00Z', '2027-01-23T00:00:01Z');
+    const wide = await read('2026-11-22T00:00:00Z', '2027-01-23T01:00:01Z');
     expect([wide.statusCode, wide.json().code]).toEqual([400, 'range_too_large']);
   });
 

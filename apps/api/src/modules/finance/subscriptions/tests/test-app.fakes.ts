@@ -46,7 +46,7 @@ export function mocks() {
     corrections: { voidPayment: vi.fn(), payPayout: vi.fn(), unpayPayout: vi.fn(), reopenPayout: vi.fn(), summary: vi.fn() },
     expenses: {
       between: vi.fn(), get: vi.fn(), insert: vi.fn(), update: vi.fn(), remove: vi.fn(), categories: vi.fn(),
-      addCategory: vi.fn(), createRecurringDrafts: vi.fn(),
+      addCategory: vi.fn(), createRecurringDrafts: vi.fn(), byRequest: vi.fn(),
     },
     fx: { rateSarAt: vi.fn(), rateSarTo: vi.fn() },
     invoices: { get: vi.fn(), byRules: vi.fn(), ruleIdsOf: vi.fn() },

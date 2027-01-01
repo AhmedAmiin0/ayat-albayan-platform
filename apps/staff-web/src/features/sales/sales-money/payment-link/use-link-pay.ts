@@ -1,4 +1,5 @@
 import { linkPrice, useLinkTarget } from '@ab/client-core';
+import { parseAmount } from '@ab/money';
 import { minLinkAmount } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -51,9 +52,10 @@ export function useLinkPay({ studentId, pricing, onCreated }: LinkPayOpts) {
     toggle: amount.toggle,
     submit: (extra: LinkExtra) => {
       amount.tried();
-      if (!price || !ready || amount.problem) return;
+      const agreed = parseAmount(amount.text);
+      if (!price || !ready || amount.problem || agreed === null) return;
       const pays = target.pkg ? { subscriptionId: target.pkg.id } : {};
-      const body = { studentId, pricing: settled, amount: Number(amount.text), ...pays };
+      const body = { studentId, pricing: settled, amount: agreed, ...pays };
       create.mutate({ ...body, currency: price.currency, clientRequestId: requestId, ...extra });
     },
   };

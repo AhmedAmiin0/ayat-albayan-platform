@@ -1,5 +1,6 @@
 import type { BookingRequest } from '@ab/shared';
 import {
+  adminCourseCalls,
   guardianCalls,
   salesCourseCalls,
   salesWeeklySlotsQueryOptions,
@@ -46,6 +47,15 @@ const guardians = guardianCalls(call);
 /** GET /guardians/:id: the stored country picks the price currency (docs/08 §1). */
 export const guardianQuery = (id: string) =>
   queryOptions({ queryKey: guardianKeys.detail(id), queryFn: () => guardians.get(id) });
+
+const adminCourse = adminCourseCalls(call);
+
+/** GET /booking/course?studentId= (booking.write): a package's course the admin books at once. */
+export const adminCourseQuery = (studentId: string) =>
+  queryOptions({
+    queryKey: bookingKeys.course(studentId),
+    queryFn: () => adminCourse.view(studentId),
+  });
 
 const salesCourse = salesCourseCalls(call);
 

@@ -1,6 +1,7 @@
 import {
   nextStatus,
   type ConversationStatusEvent,
+  type CrmInboxConversation,
   type CrmInboxPreviewRole,
   type CrmInboxState,
   type CrmInboxStatusChange,
@@ -37,6 +38,17 @@ export class CrmInboxStateService {
     const viewer = this.access.viewer(input.user, input.as);
     await this.access.assertSees(viewer, input.id);
     return this.reader.read(viewer, input.id);
+  }
+
+  /** A chat known by its phone only; one the caller may not see looks like one not started. */
+  async conversation(
+    { phone, user }: { phone: string; user: AuthUser },
+    now = new Date(),
+  ): Promise<CrmInboxConversation> {
+    const viewer = this.access.viewer(user);
+    const id = await this.repo.idOf(phone);
+    const seen = id !== null && (await this.access.sees(viewer, id));
+    return { conversation_id: seen ? id : null, server_now: now.toISOString() };
   }
 
   /** 409 conversation_already_assigned when someone else took it first. */

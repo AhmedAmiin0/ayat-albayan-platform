@@ -1,3 +1,4 @@
+import { useLastSharedWins } from '@ab/client-core/books';
 import { useState } from 'react';
 import { usePhoneBoard, type BoardRoomOptions, type PhoneBoardInput } from '../board';
 import { useBookPerm, useRoomBooks, type BookRoomOptions, type RoomBooksInput } from '../books';
@@ -47,7 +48,7 @@ const boardInput = (
   options: options ?? { enabled: false },
 });
 
-/** The shared book rides on the same room; its pages are read with the lesson and room token. */
+/** The shared book rides on the same room; its pages are read by its target and token. */
 const booksInput = (
   session: ReturnType<typeof useRoomSession>,
   options: BookRoomOptions | undefined,
@@ -57,7 +58,7 @@ const booksInput = (
   join: {
     role: roleOf(session.joined),
     meet: isMeet(session.joined),
-    lessonId: session.target.kind === 'lesson' ? session.target.id : null,
+    target: session.target,
     token: session.joined?.token ?? null,
   },
   options: options ?? { enabled: false },
@@ -75,6 +76,24 @@ function chatControl(chat: RoomChat | null, locked: boolean, explain: () => void
   return { unread: locked ? 0 : chat.unread, open: locked ? explain : chat.open };
 }
 
+interface BrowserExit {
+  exit: () => void;
+  leave: () => void;
+  onExit: () => void;
+  onBrowser: (() => void) | undefined;
+}
+
+/** Open in the browser: the guard lets this back pass, the room is left, then the web opens. */
+function browserOf({ exit, leave, onExit, onBrowser }: BrowserExit): (() => void) | null {
+  if (!onBrowser) return null;
+  return () => {
+    exit();
+    leave();
+    onExit();
+    onBrowser();
+  };
+}
+
 /** Leaving stays on the screen; only back exits. */
 export function useRoomFlow(props: RoomScreenInput) {
   const { onExit, host, chat, presence, backSource, onBrowser, ...rest } = props;
@@ -82,6 +101,7 @@ export function useRoomFlow(props: RoomScreenInput) {
   const session = useRoomSession(input);
   const page = useRoomMushaf(mushafInput(session, mushaf));
   const shelf = useRoomBooks(booksInput(session, books));
+  useLastSharedWins(shelf.store, page.mushaf);
   const bookPerm = useBookPerm(shelf, session.snap.tiles);
   const shared = usePhoneRoomVideo(videoInput(session, video));
   const phoneBoard = usePhoneBoard(boardInput(session, board));
@@ -95,7 +115,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     onEnded: session.endedForAll,
     endOpensAt: endOpensOf(session.joined),
   });
-  useLeaveGuard(backSource, live, () => setSheet('leave'));
+  const exit = useLeaveGuard(backSource, live, () => setSheet('leave'));
   const leave = () => {
     setSheet(null);
     session.leave();
@@ -116,13 +136,7 @@ export function useRoomFlow(props: RoomScreenInput) {
     closeSheet: () => setSheet(null),
     leave,
     back: onExit,
-    browser: onBrowser
-      ? () => {
-          leave();
-          onExit();
-          onBrowser();
-        }
-      : null,
+    browser: browserOf({ exit, leave, onExit, onBrowser }),
     chat: chatControl(chat ?? null, lockedChat(session.joined), () => setSheet('chatLocked')),
   };
 }

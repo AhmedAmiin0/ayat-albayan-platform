@@ -23,6 +23,8 @@ export interface ThreadHeaderProps {
   badge: SubscriptionBadge | null;
   /** At the end of the first row: the sales actions (SalesChatActions) or, on phones, the side sheet's opener. */
   action?: ReactNode;
+  /** In the second row, after who the chat is with: saves the number as a lead (SaveNumber). */
+  save?: ReactNode;
   /** Sales: which children the chat is about (SalesFamilyLine), in the second row. */
   line?: ReactNode;
   lists?: readonly ChatListRef[] | undefined;
@@ -31,7 +33,7 @@ export interface ThreadHeaderProps {
 }
 
 /** Two rows that never wrap (W3); the chips row scrolls sideways. */
-export function ThreadHeader({ thread: th, listSearch, headingId, badge, action, line, lists, callable = false }: ThreadHeaderProps) {
+export function ThreadHeader({ thread: th, listSearch, headingId, badge, action, save, line, lists, callable = false }: ThreadHeaderProps) {
   const kind = threadKind(th);
   const mode = useInboxMode();
   return (
@@ -63,6 +65,7 @@ export function ThreadHeader({ thread: th, listSearch, headingId, badge, action,
         ) : (
           <span className="font-semibold text-ink-2">{kind ? t.inbox.kind[kind] : t.inbox.unknownNumber}</span>
         )}
+        {save}
         <LastMessageLine lastInboundAt={th.last_inbound_at} />
         <WindowBanner thread={th} compact />
         {badge && <SubscriptionChip size="sm" badge={badge} />}

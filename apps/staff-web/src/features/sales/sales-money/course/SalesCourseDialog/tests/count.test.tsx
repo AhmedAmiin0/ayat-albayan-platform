@@ -99,6 +99,7 @@ describe('the assistant’s course: one up to the plan’s days, each with its t
     });
     expect(body).not.toHaveProperty('invoice');
     expect(body).not.toHaveProperty('override');
+    expect(body).not.toHaveProperty('subscriptionId');
     // No invoice to show and no second subscription to offer.
     expect(apiFetch.mock.calls.some(([path]) => String(path).includes('invoice'))).toBe(false);
     expect(screen.queryByRole('button', { name: t.inbox.subscription.make })).toBeNull();

@@ -1,3 +1,4 @@
+import { sumByCurrency } from '@ab/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { t, teacherLabel } from '@ab/web-kit';
@@ -67,7 +68,8 @@ export function usePayoutsMonth({ month }: { month: string }) {
     approve,
     generate,
     isEmpty: (data: readonly PayoutView[]) => data.length === 0,
-    total: rows.reduce((n, p) => n + p.amount, 0),
+    /** The rows the table shows (its filters), summed in cents. */
+    totalOf: (shown: readonly PayoutView[]) => sumByCurrency(shown).EGP ?? 0,
     error: generate.error ?? approve.move.error ?? receipt.error,
   };
 }

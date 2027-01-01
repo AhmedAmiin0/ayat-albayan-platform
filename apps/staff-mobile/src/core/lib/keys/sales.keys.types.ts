@@ -7,6 +7,8 @@ export interface SalesKeys {
   teachers: () => StaffKey;
   subscriptions: (kind: string) => StaffKey;
   schedule: (date: string, teacherId: string) => StaffKey;
+  /** The week or month grid, under the day's key so a lesson change refreshes both. */
+  scheduleRange: (window: { from: string; to: string }, teacherId: string) => StaffKey;
   family: (phone: string) => StaffKey;
   chatReceipts: (studentId: string) => StaffKey;
   chatReceipt: (studentId: string, messageId: string) => StaffKey;

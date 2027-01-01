@@ -1,6 +1,5 @@
 // HTTP test harness for the lessons + scheduling controllers (test-only, excluded from the build).
 // Real controllers, guards, services and LessonAccess; every DB-facing class is a mock.
-import type { AuthUser } from '@/common/auth/verify-token';
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
@@ -8,7 +7,7 @@ import { vi } from 'vitest';
 import { messagingRoot } from '@/common/infra/test-root';
 import { LessonsModule } from './lessons.module';
 import { AuditService } from '@/common/audit/audit.service';
-import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER, type TokenVerifier } from '@/common/auth/auth.guard';
+import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/auth/auth.guard';
 import { SettingsService } from '@/common/settings/settings.service';
 import { fakePhotos } from '@/common/storage/avatars/avatars.fakes';
 import { StaffPhotos } from '@/common/storage/avatars/staff-photos';
@@ -26,27 +25,17 @@ import { RoomInsideRepo } from './live-room/room-inside.repo';
 import { AutoHeldRepo } from './auto-held/auto-held.repo';
 import { LessonProposalRepo } from './proposals/lesson-proposals.repo';
 import { LessonsRepo } from './lessons.repo';
+import { MonthRepo } from './month/month.repo';
 import { OverviewRepo } from './overview/overview.repo';
-import { ADMIN, CONTACT, lessonRow, TEACHER, TEACHER_ID } from './lessons.fakes';
+import type { LESSON_USERS } from './lessons.fakes';
+import { CONTACT, lessonRow, TEACHER, TEACHER_ID, verifyLessonUser } from './lessons.fakes';
 import { TeacherMeRepo } from './teacher-me/teacher-me.repo';
 import { TeacherCancelPush } from './teacher-me/teacher-cancel.push';
 import { TeacherConfirmRepo } from './teacher-me/teacher-confirm.repo';
 import { TimeEditRepo } from './time-edit/time-edit.repo';
 import { ScheduleNoticesRepo } from '@/modules/teaching/schedule-notices';
 
-const USERS: Record<string, AuthUser> = {
-  admin: ADMIN,
-  teacher: TEACHER,
-  unlinked: { id: 'p0000000-0000-4000-8000-000000000009', email: null, role: 'teacher' },
-  guardian: { id: 'g0000000-0000-4000-8000-000000000003', email: null, role: 'guardian' },
-};
-const verify: TokenVerifier = async (token) => {
-  const user = USERS[token];
-  if (!user) throw new Error('bad token');
-  return user;
-};
-
-type Token = keyof typeof USERS;
+type Token = keyof typeof LESSON_USERS;
 export type InjectArgs = { method: 'GET' | 'POST' | 'PATCH'; url: string; token?: Token; body?: object };
 
 function mocks() {
@@ -59,6 +48,7 @@ function mocks() {
     writer: { apply: vi.fn(), generate: vi.fn(), retime: vi.fn() },
     teachers: { idByProfile: vi.fn(), get: vi.fn(), loads: vi.fn() },
     overview: { teachers: vi.fn(), slots: vi.fn(), timeOff: vi.fn(), carryOver: vi.fn() },
+    month: { teachers: vi.fn(), lessons: vi.fn() },
     audit: { record: vi.fn() },
     settings: { all: vi.fn() },
     time: { payoutStatus: vi.fn() },
@@ -88,7 +78,8 @@ function mocks() {
 export async function lessonsApp() {
   const m = mocks();
   const mod = await Test.createTestingModule({ imports: [messagingRoot(LessonsModule)] })
-    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver).overrideProvider(TOKEN_VERIFIER).useValue(verify)
+    .overrideProvider(PERMISSION_RESOLVER).useValue(systemResolver)
+    .overrideProvider(TOKEN_VERIFIER).useValue(verifyLessonUser)
     .overrideProvider(LessonsRepo).useValue(m.lessons)
     .overrideProvider(LessonWriter).useValue(m.writer)
     .overrideProvider(TeachersRepo).useValue(m.teachers)
@@ -100,6 +91,7 @@ export async function lessonsApp() {
     .overrideProvider(TeacherConfirmRepo).useValue(m.confirms)
     .overrideProvider(TeacherCancelPush).useValue(m.cancelPush)
     .overrideProvider(OverviewRepo).useValue(m.overview)
+    .overrideProvider(MonthRepo).useValue(m.month)
     .overrideProvider(TimeEditRepo).useValue(m.time)
     .overrideProvider(LessonProposalRepo).useValue(m.proposals)
     .overrideProvider(AutoHeldRepo).useValue(m.autoHeld)

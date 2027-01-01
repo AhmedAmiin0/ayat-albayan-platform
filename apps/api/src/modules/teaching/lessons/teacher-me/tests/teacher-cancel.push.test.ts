@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { fakePushDb, pushService } from '@/common/push/push.fakes';
 import type { PushService } from '@/common/push/push.service';
 import { lessonRow } from '@/modules/teaching/lessons/lessons.fakes';
 import type { TeacherCancelRepo } from '@/modules/teaching/lessons/teacher-me/teacher-cancel.repo';
@@ -54,6 +55,20 @@ describe('TeacherCancelPush', () => {
     expect(repo.ownerIds).toHaveBeenCalledWith(lesson.lesson_students.map((s) => s.student_id));
     const owned = { kind: 'lesson_cancelled', profileIds: ['s-1'] };
     expect(push.notifyProfiles).toHaveBeenCalledWith(expect.objectContaining(owned));
+  });
+
+  it('an owner who teaches today is not told, and no other assistant instead', async () => {
+    const roles = { adm: 'admin', sells: 'sales', other: 'sales', teaches: 'teacher' };
+    const { db, writes } = fakePushDb(
+      Object.entries(roles).map(([id, role]) => ({ id, role, push_tokens: [] })),
+    );
+    const told = async (owners: string[]) => {
+      const repo = { ownerIds: async () => owners } as unknown as TeacherCancelRepo;
+      await new TeacherCancelPush(pushService(db), repo).notify(lesson, 'سفر');
+      return writes.splice(0).map((w) => Reflect.get(Object(w.value), 'profile_id'));
+    };
+    expect(await told(['teaches', 'sells'])).toEqual(['adm', 'sells']);
+    expect(await told(['teaches'])).toEqual(['adm']);
   });
 
   it('no owner: never every assistant', async () => {

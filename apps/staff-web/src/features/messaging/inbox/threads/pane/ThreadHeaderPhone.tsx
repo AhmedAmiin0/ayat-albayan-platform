@@ -12,7 +12,7 @@ import { WindowBanner } from './WindowBanner';
 import { CallButton } from '@/features/messaging/calls';
 import { ChatSearchBar, ChatSearchToggle } from '@/features/messaging/inbox/search';
 
-export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, action, line, lists, callable = false }: ThreadHeaderProps) {
+export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, action, save, line, lists, callable = false }: ThreadHeaderProps) {
   const kind = threadKind(th);
   const mode = useInboxMode();
   const title = threadTitle(th, mode);
@@ -24,7 +24,7 @@ export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, ac
         </Link>
         <span
           aria-hidden="true"
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-lapis-wash font-display text-base font-bold text-lapis"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-lapis-wash font-display text-base font-bold text-lapis max-sm:hidden"
         >
           {title.trim().charAt(0)}
         </span>
@@ -37,7 +37,7 @@ export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, ac
           )}
         </div>
         <ChatSearchToggle />
-        {showsPhone(mode) && <CopyPhoneButton phone={th.phone_e164} />}
+        {showsPhone(mode) && <CopyPhoneButton phone={th.phone_e164} className="max-sm:hidden" />}
         <CallButton phone={th.phone_e164} name={title} canSend={callable} />
         {action}
       </div>
@@ -48,6 +48,7 @@ export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, ac
         ) : (
           <span className="font-semibold text-ink-2">{kind ? t.inbox.kind[kind] : t.inbox.unknownNumber}</span>
         )}
+        {save}
         <WindowBanner thread={th} compact />
         {badge && <SubscriptionChip size="sm" badge={badge} />}
         {mode === 'admin' && th.lead_source && <span>{t.enums.leadSource[th.lead_source]}</span>}

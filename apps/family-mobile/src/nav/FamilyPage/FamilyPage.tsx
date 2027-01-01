@@ -9,14 +9,15 @@ import { useFamilyPage } from './use-family-page';
  * note after a child switch floating at the bottom while it shows (no shift of the page).
  */
 export function FamilyPage({ header, onRefresh, children }: FamilyPageProps) {
-  const { pull } = useFamilyPage(onRefresh);
+  const { pull, endPad } = useFamilyPage(onRefresh);
   return (
     <View style={{ flex: 1 }}>
       <Screen>
         {header}
         <ScrollView
+          testID="family-page-scroll"
           style={{ flex: 1 }}
-          contentContainerStyle={{ gap: 12, paddingBottom: 24 }}
+          contentContainerStyle={{ gap: 12, paddingBottom: endPad }}
           refreshControl={<RefreshControl {...pull} />}
         >
           {children}

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { LIST, outsideApp, S1, S2, TEACHER } from '@/modules/teaching/booking/plan/tests/outside-hours.http.fakes';
+import { L1, LIST, outsideApp, S1, S2, TEACHER } from '@/modules/teaching/booking/plan/tests/outside-hours.http.fakes';
 
 const grid = `outside-slots?teacherId=${TEACHER}&durationMin=45`;
 
@@ -39,5 +39,15 @@ describe('GET outside-slots («وقت آخر»): who may read the grid', () => {
       }
     }
     expect(rig.outside.outside).not.toHaveBeenCalled();
+  });
+
+  it("sales: another family's lesson is never excluded from her grid, nor opens it", async () => {
+    rig.lessons.lessonStudents.mockResolvedValue([S1, S2]);
+    const url = `/sales/booking/${grid}&studentIds=${S1}`;
+    expect((await rig.call({ url: `${url}&excludeLessonId=${L1}`, token: 'sales' })).statusCode).toBe(200);
+    expect(rig.outside.outside.mock.calls.at(-1)?.[0].excludeLessonId).toBeUndefined();
+    const foreign = `/sales/booking/${grid}&studentIds=${S2}&lessonId=${L1}`;
+    const moved = await rig.call({ url: foreign, token: 'sales' });
+    expect([moved.statusCode, moved.json().code]).toEqual([403, 'not_your_student']);
   });
 });

@@ -1,8 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
-import type { CourseBlock } from '@ab/shared';
+import { routeOwnerSchema, type RouteOwner } from '@ab/catalog';
+import { courseBlockSchema, type CourseBlock } from '@ab/shared';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
+import { z } from 'zod';
 import { bookFailure, isCodedRefusal } from '@/booking';
 import { BookingModeProvider } from '@/booking/shared/booking-mode';
 import {
@@ -20,17 +22,31 @@ import { inTree, useTreeBase } from '@/core/nav/tree-base';
 import { CourseChangeFlow } from '@/sales-course/change/CourseChangeFlow';
 import { CurrentCourse } from '@/sales-course/change/CurrentCourse';
 import { CourseWizard } from '@/sales-course/components/CourseWizard';
+import { useCourseMode } from '@/sales-course/hooks/use-course-mode';
 import { useCourseView, type CourseViewState } from '@/sales-course/hooks/use-course-view';
 
 type Params = { studentId?: string; phone?: string; subscriptionId?: string };
 
+/** Staff who book are told where to act instead of being sent to the admin. */
+const BLOCK_TEXTS = z
+  .record(routeOwnerSchema, z.record(courseBlockSchema, z.string()))
+  .readonly()
+  .decode({
+    sales: t.booking.courseBlocked,
+    admin: { ...t.booking.courseBlocked, ...t.booking.courseBlockedAdmin },
+  });
+
+/** The change flow runs on the assistant's routes; staff change a course from the course card. */
+const changesHere = (mode: RouteOwner): boolean => mode === 'sales';
+
 /** R-ASST-01: a blocked student shows why; an existing course offers the change flow instead. */
 export function CourseScreen() {
   const params = useLocalSearchParams<Params>();
-  const { course, view, block } = useCourseView(params.studentId ?? '');
+  const mode = useCourseMode();
+  const { course, view, block } = useCourseView(params.studentId ?? '', mode);
   const base = useTreeBase();
   const [changing, setChanging] = useState(false);
-  const current = view?.current ?? null;
+  const current = changesHere(mode) ? (view?.current ?? null) : null;
   const leave = () => backWithin(inTree(base, '/inbox'));
   const { phone, subscriptionId } = params;
   const transfer =
@@ -60,7 +76,7 @@ export function CourseScreen() {
           {...(view ? { subtitle: `${view.student.name} · ${view.student.code}` } : {})}
           leading={<BackButton onPress={leave} />}
         />
-        <CourseStatus course={course} block={refusal} missing={!params.studentId} />
+        <CourseStatus course={course} block={refusal} missing={!params.studentId} mode={mode} />
         {change ? (
           <CurrentCourse course={change.course} onChange={change.open} secondary={!!transfer} />
         ) : null}
@@ -70,7 +86,7 @@ export function CourseScreen() {
   };
   return (
     <Screen>
-      <BookingModeProvider value="sales">{content()}</BookingModeProvider>
+      <BookingModeProvider value={mode}>{content()}</BookingModeProvider>
     </Screen>
   );
 }
@@ -80,13 +96,14 @@ interface CourseStatusProps {
   block: CourseBlock | null;
   /** A link without a student. */
   missing: boolean;
+  mode: RouteOwner;
 }
 
 /**
  * Why there is no wizard: no student, loading, the course she cannot book, or a failed read: a refusal
  * (403 not_your_student, 404 student_not_found) shows its line with no retry, anything else retries.
  */
-function CourseStatus({ course, block, missing }: CourseStatusProps) {
+function CourseStatus({ course, block, missing, mode }: CourseStatusProps) {
   const cycle = useClockCycle();
   const tz = useViewerTz();
   if (missing) return <EmptyState title={t.common.notFound} />;
@@ -96,6 +113,6 @@ function CourseStatus({ course, block, missing }: CourseStatusProps) {
     const message = failure.kind === 'error' || failure.kind === 'invoice' ? failure.text : t.common.error;
     return <ErrorState message={message} onRetry={() => void course.refetch()} />;
   }
-  if (block) return <EmptyState title={t.booking.courseBlocked[block]} />;
+  if (block) return <EmptyState title={BLOCK_TEXTS[mode][block]} />;
   return course.isPending ? <AppText>{t.common.loading}</AppText> : null;
 }

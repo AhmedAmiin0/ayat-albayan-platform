@@ -1,8 +1,16 @@
 import { router } from 'expo-router';
 import type { ExpenseView } from '@ab/money';
 import { useCallback, useState } from 'react';
-import { ScrollView } from 'react-native';
-import { BackButton, Button, LazyList, Screen, ScreenHeader, t } from '@ab/mobile-kit';
+import {
+  BackButton,
+  Button,
+  KeyboardScroll,
+  LazyList,
+  Screen,
+  ScreenHeader,
+  space,
+  t,
+} from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { ExpenseForm } from './ExpenseForm';
 import { ExpenseRow } from './ExpenseRow';
@@ -29,7 +37,11 @@ export function ExpensesScreen() {
     return (
       <Screen>
         <ScreenHeader title={t.mobileFinance.expenses.addTitle} leading={back} />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+        <KeyboardScroll
+          testID="expense-form-scroll"
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingBottom: space[6] }}
+        >
           <ExpenseForm
             categories={categories.data}
             onDone={() => {
@@ -37,7 +49,7 @@ export function ExpensesScreen() {
               setSaved(true);
             }}
           />
-        </ScrollView>
+        </KeyboardScroll>
       </Screen>
     );
   }

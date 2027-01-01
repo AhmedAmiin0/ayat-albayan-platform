@@ -109,6 +109,7 @@
         }
       ],
       "./plugins/okhttp-timeouts/app.plugin.ts",
+      "../../packages/mobile-kit/plugins/share-voice/app.plugin.ts",
       [
         "@livekit/react-native-expo-plugin",
         {

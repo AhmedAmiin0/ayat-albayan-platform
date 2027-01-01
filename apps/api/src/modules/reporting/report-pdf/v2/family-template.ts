@@ -14,7 +14,7 @@ import { FAMILY_CSS } from './family-css';
 import { filesHtml } from './family-files';
 import { marksHtml } from './family-marks';
 import type { FamilyModel } from './family-model';
-import { pagesHtml } from './family-pages';
+import { pagesHtml, versesHtml } from './family-pages';
 import { doneHtml, homeworkHtml, noteHtml, progressHtml } from './family-sections';
 
 const v = AR.reports.v2;
@@ -79,7 +79,7 @@ export function familyHtml(m: FamilyModel, assets: PdfAssets): string {
   const attended = m.attendance === 'on_time' || m.attendance === 'late';
   const absent = esc(fill(f.absentLine, { attendance: v.attendance[m.attendance] }));
   const lesson = attended
-    ? [doneHtml(m), marksHtml(m), pagesHtml(m), progressHtml(m), homeworkHtml(m)]
+    ? [doneHtml(m), marksHtml(m), pagesHtml(m), versesHtml(m), progressHtml(m), homeworkHtml(m)]
     : [`<p class="text">${absent}</p>`];
   const sections = [...lesson, noteHtml(m), filesHtml(m), nextHtml(m)];
   return [

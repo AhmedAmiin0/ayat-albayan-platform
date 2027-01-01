@@ -39,7 +39,7 @@ test('pushInTab anchors the tab list beneath the pushed screen', () => {
   expect(mockRouter.push).toHaveBeenCalledWith('/students/s1', { withAnchor: true });
 });
 
-test('openPushed: a chat is pushed as is (no anchor in its group), a tab screen anchored', () => {
+test('openPushed: a chat group screen is pushed as is (no anchor), a tab screen anchored', () => {
   openPushed('/inbox/thread/x');
   openPushed('/teacher/chats/x');
   expect(mockRouter.push).toHaveBeenNthCalledWith(1, '/inbox/thread/x');

@@ -20,10 +20,13 @@ function cached(lastInbound: string | null, tries = false) {
   return client;
 }
 
-test('within 24 h of the family’s last message: sent; an unknown chat: not', () => {
+test('within 24 h of the family’s last message: sent; a chat they never wrote in: not', () => {
   expect(chatMaySend(cached('2026-10-28T09:00:00Z'), PHONE, NOW)).toBe(true);
   expect(chatMaySend(cached(null), PHONE, NOW)).toBe(false);
-  expect(chatMaySend(newClient(), PHONE, NOW)).toBe(false);
+});
+
+test('a chat not opened yet is not called closed: its own box decides once it loads', () => {
+  expect(chatMaySend(newClient(), PHONE, NOW)).toBe(true);
 });
 
 test('older than 24 h (owner 2026-11-01): tried on a Kapso chat line as a text, else not', () => {

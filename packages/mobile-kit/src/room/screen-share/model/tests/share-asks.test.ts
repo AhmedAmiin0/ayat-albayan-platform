@@ -55,3 +55,8 @@ test('an answered ask is settled on this phone only', () => {
   const state = { ...EMPTY_ASKS, pending: ['guest-1', 'guest-2'] };
   expect(run([{ kind: 'settled', identity: 'guest-1' }], state).pending).toEqual(['guest-2']);
 });
+
+test('a new identity (a rejoin) starts over: no own ask, no one waiting', () => {
+  const state = { pending: ['guest-1'], mine: 'pending' } as const;
+  expect(run([{ kind: 'reset' }], state)).toEqual(EMPTY_ASKS);
+});

@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { t } from '@ab/mobile-kit';
 
 /** The reason (when typed) and the booked count the person saw; no count when the check failed. */
@@ -11,4 +12,4 @@ export function cancelBody(input: { reason: string; booked: number | undefined }
 
 /** The warning line of the confirmation; none when no lesson is booked. */
 export const lessonsLine = (booked: number | undefined): string | null =>
-  booked ? t.subscriptions.cancel.lessons.replace('{n}', String(booked)) : null;
+  booked ? counted(t.subscriptions.cancel.lessons, booked) : null;

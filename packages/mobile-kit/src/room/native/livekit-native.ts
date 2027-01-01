@@ -2,6 +2,7 @@ import type * as SdkModule from '@livekit/react-native';
 import type * as RtcModule from '@livekit/react-native-webrtc';
 import type * as ClientModule from 'livekit-client';
 import { NativeModules } from 'react-native';
+import { awakeDeadlines } from './awake-deadlines';
 
 type Sdk = typeof SdkModule;
 type Client = typeof ClientModule;
@@ -35,6 +36,7 @@ async function load(): Promise<LiveKitNative | null> {
       import('livekit-client'),
       import('@livekit/react-native-webrtc'),
     ]);
+    Object.assign(lk.CriticalTimers, awakeDeadlines(lk.CriticalTimers));
     return { sdk, lk, rtc };
   } catch {
     return null;

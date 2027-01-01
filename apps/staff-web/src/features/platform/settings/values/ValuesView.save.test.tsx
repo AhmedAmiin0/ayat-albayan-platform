@@ -101,16 +101,17 @@ describe('«القيم» — each row saves on its own', () => {
     expect(apiSend).not.toHaveBeenCalled();
   });
 
-  it('a refused save shows «تعذّر حفظ القيمة», the server message and «أعد المحاولة»', async () => {
+  it('a refused save shows «تعذّر حفظ القيمة», why in Arabic and «أعد المحاولة», never the code', async () => {
     apiSend
-      .mockRejectedValueOnce(new ApiError(400, { message: 'out of range' }))
+      .mockRejectedValueOnce(new ApiError(422, { code: 'invalid', message: 'invalid' }))
       .mockImplementation(answerPatch);
     renderValues(apiFetch);
     const row = await findRow(HORIZON);
     fireEvent.change(within(row).getByLabelText(HORIZON), { target: { value: '8' } });
     fireEvent.click(saveOf(row));
     expect(await within(row).findByText(v.saveError)).toBeTruthy();
-    expect(within(row).getByText('out of range')).toBeTruthy();
+    expect(within(row).getByText(v.saveErrors.invalid)).toBeTruthy();
+    expect(within(row).queryByText('invalid')).toBeNull();
     fireEvent.click(within(row).getByRole('button', { name: v.retry }));
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(2));
   });

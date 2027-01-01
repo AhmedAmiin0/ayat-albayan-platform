@@ -32,6 +32,7 @@ describe('StudentLinkPage /s/:token', () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
   afterEach(() => {
     cleanup();
+    sessionStorage.clear();
     fetchMock.mockReset();
     vi.useRealTimers();
   });
@@ -44,7 +45,7 @@ describe('StudentLinkPage /s/:token', () => {
     expect(screen.getByRole('heading', { name: t.studentLink.page.next })).toBeTruthy();
     expect(screen.getByText(t.studentLink.page.with.replace('{teacher}', 'أبرار'))).toBeTruthy();
     expect(screen.getByRole('button', { name: t.studentLink.page.enter })).toHaveProperty('disabled', true);
-    expect(screen.getByText(t.classroom.recordedNotice)).toBeTruthy();
+    expect(screen.queryByText(t.classroom.recordedNotice)).toBeNull();
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/public/student/tok-1');
   });
 
@@ -59,6 +60,19 @@ describe('StudentLinkPage /s/:token', () => {
     const [url, init] = fetchMock.mock.calls[1] ?? [];
     expect(String(url)).toContain('/public/student/tok-1/join');
     expect(JSON.parse(String((init as RequestInit).body))).toEqual({});
+  });
+
+  it('finds the typed name again after a reload of the page', async () => {
+    vi.setSystemTime(new Date('2026-10-05T16:05:00Z'));
+    const open = page({ ...LESSON, window: { ...LESSON.window, state: 'open' } });
+    fetchMock.mockImplementation(() => Promise.resolve(open.clone()));
+    show();
+    const field = () => screen.findByLabelText<HTMLInputElement>(t.studentLink.page.name);
+    fireEvent.change(await field(), { target: { value: 'أم سهيلة' } });
+    fireEvent.click(screen.getByRole('button', { name: t.studentLink.page.enter }));
+    cleanup();
+    show();
+    expect((await field()).value).toBe('أم سهيلة');
   });
 
   it('nothing booked: says so, with no button', async () => {

@@ -3,7 +3,7 @@ import { useStaffChannelMedia } from '@/student-file';
 import type { VoiceNoteProps, VoiceNoteView } from './VoiceNote.types';
 
 /** The chat's microphone for a lesson note: start (permission asked), stop hands it over. */
-export function useVoiceNote({ onNote }: VoiceNoteProps): VoiceNoteView {
+export function useVoiceNote({ onStop }: VoiceNoteProps): VoiceNoteView {
   const recorder = useStaffChannelMedia().recorder;
   const [recording, setRecording] = useState(false);
   const [denied, setDenied] = useState(false);
@@ -12,16 +12,15 @@ export function useVoiceNote({ onNote }: VoiceNoteProps): VoiceNoteView {
     setRecording(ok);
     setDenied(!ok);
   };
-  const stop = async () => {
+  const stop = () => {
     setRecording(false);
-    const note = await recorder?.stop();
-    if (note) onNote(note);
+    if (recorder) onStop(recorder.stop);
   };
   return {
     supported: recorder !== undefined,
     recording,
     denied,
-    toggle: () => void (recording ? stop() : start()),
+    toggle: recording ? stop : () => void start(),
     cancel: () => {
       recorder?.cancel();
       setRecording(false);

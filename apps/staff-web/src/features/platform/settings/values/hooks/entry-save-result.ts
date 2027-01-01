@@ -2,7 +2,7 @@ import type { ConfigEntryConflict } from '@ab/settings';
 import { apiErrorCode } from '@ab/client-core';
 import { ApiError } from '@ab/web-kit';
 import { z } from 'zod';
-import { serverMessage } from './save-result';
+import { saveErrorText } from './save-result';
 
 // How a refused PATCH reads (docs/26 §2f): 409 conflict or owned_by_module, 428, else failed save.
 
@@ -39,7 +39,7 @@ export function saveFailure(
   input: FailureInput,
 ): { status: RowStatus; end: SaveEnd } {
   const failed = {
-    status: { state: 'failed', message: serverMessage(error) } as RowStatus,
+    status: { state: 'failed', message: saveErrorText(error) } as RowStatus,
     end: 'failed' as const,
   };
   if (!(error instanceof ApiError)) return failed;

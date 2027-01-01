@@ -11,6 +11,7 @@ export function DayToggles(props: DayTogglesProps) {
   const v = useDayToggles(props);
   return (
     <View style={stack}>
+      {v.count === null ? null : <Note>{v.count}</Note>}
       <View accessibilityLabel={props.label} style={dayRow}>
         {v.days.map((day) => (
           <PillButton

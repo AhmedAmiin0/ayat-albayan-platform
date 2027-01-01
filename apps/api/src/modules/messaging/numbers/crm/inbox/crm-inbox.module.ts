@@ -7,8 +7,8 @@ import { CrmInboxStateModule } from './state';
 
 /**
  * The gated CRM inbox (docs/77-crm-inbox-plan Task 4): every route behind @CrmSection('inbox')
- * (404 while crm_inbox_enabled is off) and the shared route's permission. Today's /threads
- * routes never reach this module.
+ * (404 while crm_inbox_enabled is off) and the shared route's permission. Of the /threads routes
+ * only GET /threads/:phone/conversation is here.
  */
 @Module({
   imports: [

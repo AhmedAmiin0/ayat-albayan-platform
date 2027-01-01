@@ -13,8 +13,11 @@ export function sendState(thread: SendThread | null | undefined, now: Date): Cha
   };
 }
 
-/** Applies the text rule from the cached thread as the Composer does; an unknown chat reads no. */
+/**
+ * Applies the text rule from the cached thread as the Composer does. A chat not opened yet reads
+ * yes: nothing is known against it, and its own box applies the rule once it loads.
+ */
 export function chatMaySend(client: QueryClient, phone: string, now: Date): boolean {
   const data = client.getQueryData<ThreadCache>(threadKey(phone));
-  return staffMaySend(sendState(data?.pages[0]?.thread, now), true);
+  return !data || staffMaySend(sendState(data.pages[0]?.thread, now), true);
 }

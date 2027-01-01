@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { isConflict, saveFailure } from './entry-save-result';
 
 const CONFLICT = { code: 'conflict', key: 'fx_fresh_hours', current: 12, version: 5, updatedAt: null, updatedByName: null };
@@ -17,12 +17,13 @@ describe('saveFailure (PATCH /config/entries/:key refused)', () => {
   it('428: ask for the typed text, unless it was sent (then it did not match: failed)', () => {
     const err = new ApiError(428, { code: 'confirmation_required', message: 'type 30' });
     expect(saveFailure(err, plain)).toEqual({ status: { state: 'idle' }, end: 'confirm' });
-    expect(saveFailure(err, { mine: 30, typed: true })).toEqual({ status: { state: 'failed', message: 'type 30' }, end: 'failed' });
+    const words = t.settingsValues.saveErrors;
+    expect(saveFailure(err, { mine: 30, typed: true })).toEqual({ status: { state: 'failed', message: words.confirmation_required }, end: 'failed' });
   });
 
-  it('422, 404, a 409 without the facts and network errors are failed saves with the server words', () => {
+  it('422, 404, a 409 without the facts and network errors are failed saves in Arabic words', () => {
     expect(saveFailure(new ApiError(422, { code: 'invalid', message: 'too big' }), plain)).toEqual({
-      status: { state: 'failed', message: 'too big' },
+      status: { state: 'failed', message: t.settingsValues.saveErrors.invalid },
       end: 'failed',
     });
     expect(saveFailure(new ApiError(404, { code: 'unknown_key' }), plain).end).toBe('failed');

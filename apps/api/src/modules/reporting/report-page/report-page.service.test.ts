@@ -88,6 +88,30 @@ describe('ReportPageService.signedIn — the live page for a reader', () => {
   });
 });
 
+describe('ReportPageService: the lesson number', () => {
+  const slotOf = async (facts: ReturnType<typeof pageFacts>) => {
+    const view = await setup(pageRow(), facts).service.signedIn(
+      { by: 'public', value: PUBLIC_ID },
+      user('admin'),
+    );
+    return view.lesson.slot;
+  };
+
+  it("the lesson's place in its package, as the PDF prints it", async () => {
+    expect(await slotOf(pageFacts())).toEqual({ position: 2, total: 8 });
+  });
+
+  it('counts on into the next package', async () => {
+    const start = { startsOn: '2026-11-01', createdAt: '2026-11-01T08:00:00Z' };
+    const packages = [...pageFacts().packages, { id: 'p2', lessonsTotal: 12, ...start }];
+    expect(await slotOf(pageFacts({ packageN: 10, packages }))).toEqual({ position: 2, total: 12 });
+  });
+
+  it('a lesson outside a package has none', async () => {
+    expect(await slotOf(pageFacts({ packageN: null }))).toBeNull();
+  });
+});
+
 describe('ReportPageService answers', () => {
   it('a page whose signed file link is not a url is 500 response_invalid', async () => {
     const { service, storage } = setup();

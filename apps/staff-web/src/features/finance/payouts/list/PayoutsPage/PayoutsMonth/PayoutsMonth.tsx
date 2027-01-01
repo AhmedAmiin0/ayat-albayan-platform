@@ -35,21 +35,21 @@ export function PayoutsMonth({ month, onMonth }: PayoutsMonthProps) {
         }
       >
         {(data) => (
-          <>
-            <DataTable
-              fill
-              stacked
-              clientSort
-              clientFilter
-              columns={v.columns}
-              data={data}
-              getRowId={(r) => r.id}
-            />
-            <p className="mt-3 flex justify-end gap-2 text-sm">
-              <span className="text-ink-3">{t.expenses.total}</span>
-              <Amount amount={v.total} currency="EGP" className="font-semibold" />
-            </p>
-          </>
+          <DataTable
+            fill
+            stacked
+            clientSort
+            clientFilter
+            columns={v.columns}
+            data={data}
+            getRowId={(r) => r.id}
+            summary={(shown) => (
+              <p className="mt-3 flex justify-end gap-2 text-sm">
+                <span className="text-ink-3">{t.expenses.total}</span>
+                <Amount amount={v.totalOf(shown)} currency="EGP" className="font-semibold" />
+              </p>
+            )}
+          />
         )}
       </QueryState>
       {v.approve.notice && <Toast message={v.approve.notice} onDismiss={v.approve.closeNotice} />}

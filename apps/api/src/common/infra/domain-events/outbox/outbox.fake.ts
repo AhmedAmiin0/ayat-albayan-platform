@@ -66,7 +66,8 @@ export class FakeOutboxStore implements OutboxStore {
       .sort(byDue)
       .slice(0, req.limit);
     due.forEach((r) => Object.assign(r, { claimed_by: req.token, claimed_at: now }));
-    return Promise.resolve(due.map((r) => ({ ...r })));
+    // `update ... returning` promises no order: newest first is the worst a caller must survive.
+    return Promise.resolve(due.map((r) => ({ ...r })).toReversed());
   }
 
   finish(token: string, results: readonly Settled[]): Promise<void> {

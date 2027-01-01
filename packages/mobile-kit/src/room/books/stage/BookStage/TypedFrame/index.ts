@@ -1,0 +1,1 @@
+export { TypedFrame } from './TypedFrame';

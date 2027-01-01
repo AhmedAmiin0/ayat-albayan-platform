@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { check, cycleEdges, cycles, folderGraph, specsOf } from './cycles-gate.mjs';
+import { check, cycleEdges, folderGraph, specsOf } from './cycles-gate.mjs';
+import { loopsIn } from './structure/rings/loops.ts';
 
 const file = (path, ...specs) => ({ path, text: specs.map((s) => `import { x } from '${s}';\n`).join('') });
 
@@ -30,7 +31,7 @@ test('cycles and their edges: a 3-folder loop counts its 3 edges, a tail into it
     file('c/x.ts', '../a/index.js'),
     file('d/x.ts', '../a/index.js'),
   ]);
-  assert.deepEqual(cycles(graph), [['a', 'b', 'c']]);
+  assert.deepEqual(loopsIn(graph), [['a', 'b', 'c']]);
   assert.deepEqual(cycleEdges(graph), ['a → b', 'b → c', 'c → a']);
 });
 

@@ -27,14 +27,24 @@ function useGrantNotice(allowed: boolean, mine: MineAsk, granted: () => void) {
   return { notice, clear: () => setNotice(null) };
 }
 
+/** The grant line has done its job once the share runs; it never comes back on a stop. */
+function useClearOnStart(on: boolean, clear: () => void) {
+  const [was, setWas] = useState(on);
+  if (was !== on) {
+    setWas(on);
+    if (on) clear();
+  }
+}
+
 /** One's own phone screen: share, stop, or ask the teacher first (docs/78 Part 3). */
 export function useOwnShare({ input, asks, enabled }: OwnInput): OwnShare {
   const { client, snap, join } = input;
   const [failed, setFailed] = useState(false);
   const mine = asks.state.mine;
   const grant = useGrantNotice(snap.shareAllowed, mine, () => asks.dispatch({ kind: 'granted' }));
-  const here = sharesScreenHere();
   const on = snap.shareOn;
+  useClearOnStart(on, grant.clear);
+  const here = sharesScreenHere();
   const allowed = snap.shareAllowed;
   const offer = shareOffer({ enabled, here, role: join.role, on, allowed, mine });
   return {

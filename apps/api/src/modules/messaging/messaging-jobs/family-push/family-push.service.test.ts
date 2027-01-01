@@ -31,11 +31,12 @@ const PROFILES = [
   { id: 'kid', role: 'student', push_tokens: [] },
 ];
 
-function repo(lessons: FamilyLesson[], reports: SentReport[]) {
+function repo(lessons: FamilyLesson[], reports: SentReport[], told: string[] = []) {
   return {
     window: async () => WIN,
     lessonsNearStart: async () => lessons,
     reportsSentSince: async () => reports,
+    notified: async () => new Set(told),
   } as unknown as FamilyPushRepo;
 }
 
@@ -73,6 +74,29 @@ describe('FamilyPushService.runOnce', () => {
     await svc.runOnce(new Date(NOW.getTime() + 60_000));
     await flushPushes();
     expect(h.devices()).toEqual([TOKEN]);
+  });
+
+  it('a report every login already has a row for is not handed to PushService again', async () => {
+    const h = harness();
+    const told = ['report_sent:report:r1:g1', 'report_sent:report:r1:kid'];
+    const svc = new FamilyPushService(repo([], [REPORT], told), h.push);
+    expect(await svc.runOnce(NOW)).toEqual({ lessons: 0, reports: 1, targets: 0 });
+    expect(h.keys()).toEqual([]);
+  });
+
+  it('a login whose row is missing (a failed pass) is told on the next pass', async () => {
+    const h = harness();
+    const svc = new FamilyPushService(repo([], [REPORT], ['report_sent:report:r1:g1']), h.push);
+    expect(await svc.runOnce(NOW)).toEqual({ lessons: 0, reports: 1, targets: 1 });
+    expect(h.keys()).toEqual(['report_sent:report:r1:kid']);
+  });
+
+  it('a failed read of the push rows skips nobody (PushService still dedups)', async () => {
+    const h = harness();
+    const failing = repo([], [REPORT]);
+    failing.notified = async () => Promise.reject(new Error('414'));
+    const svc = new FamilyPushService(failing, h.push);
+    expect(await svc.runOnce(NOW)).toEqual({ lessons: 0, reports: 1, targets: 2 });
   });
 
   it('a kind the admin turned off writes nothing', async () => {

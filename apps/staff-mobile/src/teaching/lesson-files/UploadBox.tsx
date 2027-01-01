@@ -3,7 +3,7 @@ import { LESSON_FILE_KINDS, type LessonFileKind } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import {
-  AppText, Button, ButtonRow, ErrorLine, FilterPills, SwitchRow, t, type, useTheme,
+  AppText, Button, ButtonRow, ErrorLine, FilterPills, SwitchRow, t, type, useOnePick, useTheme,
 } from '@ab/mobile-kit';
 import { useUploadFile } from './api';
 import { PICK_SOURCES, pickFile, type PickSource } from './pick-file';
@@ -20,6 +20,7 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
   const { color } = useTheme();
   const small = { fontSize: type.size.xs };
   const upload = useUploadFile();
+  const onePick = useOnePick();
   const [kind, setKind] = useState<LessonFileKind>('homework');
   const [visible, setVisible] = useState(true);
   const [problem, setProblem] = useState<UploadProblem | null>(null);
@@ -29,9 +30,13 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
     const failed = { onError: () => setProblem('failed') };
     if (!refused) upload.mutate({ lessonId, kind, visible, file }, failed);
   };
-  const pick = async (source: PickSource): Promise<void> => {
-    const file = await pickFile(source);
-    if (file) send(file);
+  const pick = (source: PickSource): Promise<void> => {
+    setProblem(null);
+    upload.reset();
+    const picked = (file: PickedFile | null) => {
+      if (file) send(file);
+    };
+    return pickFile(source).then(picked, () => setProblem('failed'));
   };
   return (
     <View style={{ gap: 10 }}>
@@ -46,7 +51,7 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
             variant="secondary"
             label={F.sources[s]}
             busy={upload.isPending}
-            onPress={() => void pick(s)}
+            onPress={() => onePick(() => pick(s))}
           />
         ))}
       </ButtonRow>

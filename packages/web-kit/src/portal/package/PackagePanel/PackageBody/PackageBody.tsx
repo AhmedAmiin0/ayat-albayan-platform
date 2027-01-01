@@ -5,7 +5,7 @@ import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { PaymentsList } from '@ab/web-kit/portal/package/PaymentsList';
 import { PackageCard } from '@ab/web-kit/portal/package/PackagePanel/PackageCard';
 
-export function PackageBody({ view }: { view: PortalPackageView }) {
+export function PackageBody({ view, tz }: { view: PortalPackageView; tz: string }) {
   const instructions = paymentInstructions(view);
   return (
     <div className="grid gap-4">
@@ -14,7 +14,7 @@ export function PackageBody({ view }: { view: PortalPackageView }) {
       ) : (
         <EmptyState title={t.portal.packageEmpty}>{t.portal.packageEmptyHint}</EmptyState>
       )}
-      <PaymentsList payments={view.payments} />
+      <PaymentsList payments={view.payments} tz={tz} />
       {instructions && (
         <section aria-label={t.portal.paymentInstructions} className="grid gap-1">
           <h3 className="text-sm font-semibold text-ink-2">{t.portal.paymentInstructions}</h3>

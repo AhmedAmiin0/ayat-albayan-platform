@@ -22,6 +22,7 @@ Every staff view shows one primary list and has one vertical scroll area: the pa
 - Modal overlays: Dialog (dialog-classes.ts body :34/:51/:75; the overlay never overflows because the card's max-h equals the overlay padding) and Drawer (Drawer.tsx:40) are exactly one scroller each, with nothing inside them scrolling on its own. ForwardDialog's chat list and the CreateSubscription and CreateLink pickers flow in the body. Reason: transient and modal, and they cover the page.
 - Transient popovers: the desktop bell NotificationPanel (max-h popover), ReplyOptions saved replies above the composer, and the more-menu or TeacherPicker dropdown outside dialogs. Reason: they close on outside press and never stay on screen beside a list.
 - Phone composer (below shell): ComposerPhone's max-h-[70dvh] scroll keeps the send button above the keyboard while a long draft or template form is open. Reason: the viewport is shorter than the form.
+- Reply text row (every width): ComposerBox's text row scrolls past max-h-64, so a long reply never squeezes the message log away; the tools row and its popovers stay outside it. Reason: the log is what the reply answers.
 - Horizontal only: ScrollX regions and a table's own x-scroll for wide tables, Tabs strips (tabs.tsx:101), SegmentedControl and RadioChips rows. Reason: sideways scrolling of one strip never creates a nested vertical scroll and keeps the frame from widening (the existing responsive-dashboard probe).
 
 ### The guard

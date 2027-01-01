@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
+import { rangeText } from '@/lessons';
 import { lesson, student } from '@/portal/portal.fixtures';
 import { ScheduleRow } from './ScheduleRow';
 
@@ -28,4 +29,12 @@ test('only the student inside: «جارية الآن»; nobody: no live line', a
   expect(screen.getByText(t.portal.app.live.row)).toBeTruthy();
   await show({ room: null });
   expect(screen.queryByText(t.portal.app.live.row)).toBeNull();
+});
+
+test('a guardian on another zone: the row reads the student’s time, like Home and the request', async () => {
+  const cairo = { ...clock, tz: 'Africa/Cairo' };
+  const entry = { student: student({ tz: 'Asia/Riyadh' }), lesson: lesson(now, 60, {}) };
+  await renderWithQuery(<ScheduleRow entry={entry} clock={cairo} now={now} />, freshQueryClient());
+  expect(screen.getByText(rangeText(entry.lesson, clock))).toBeTruthy();
+  expect(screen.queryByText(rangeText(entry.lesson, cairo))).toBeNull();
 });

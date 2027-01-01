@@ -9,6 +9,8 @@ import { LessonStoreModule } from '@/modules/teaching/lessons/store';
 import { TeacherMeModule } from '@/modules/teaching/lessons/teacher-me';
 import { LessonTimeModule } from '@/modules/teaching/lessons/time-edit';
 import { LessonsController } from './lessons.controller';
+import { MonthRepo } from './month/month.repo';
+import { MonthService } from './month/month.service';
 import { OverviewRepo } from './overview/overview.repo';
 import { OverviewService } from './overview/overview.service';
 import { StudentLessonsController } from './student-lessons.controller';
@@ -21,7 +23,7 @@ import { StudentLessonsController } from './student-lessons.controller';
     ...[TeacherMeModule, LessonTimeModule],
   ],
   controllers: [LessonsController, StudentLessonsController],
-  providers: [OverviewRepo, OverviewService],
+  providers: [OverviewRepo, OverviewService, MonthRepo, MonthService],
   exports: [
     ...[LessonStoreModule, LessonAutoHeldModule, LessonStatusModule],
     ...[LessonRescheduleModule, FamilyRequestsModule, TeacherMeModule],

@@ -41,7 +41,12 @@ const THREAD = /^\/(sales\/)?inbox\/thread\/|^\/teacher\/chats\/[^/?]+/;
 /** A student's teacher–family chat (admin, owning assistant, teacher): in a chat group too. */
 const STUDENT_CHAT = /^\/(sales\/)?students\/channel\/[^/?]+|^\/teacher\/messages\/[^/?]+/;
 
-/** A link to a chat itself (a WhatsApp thread or a student chat): it opens in its chat group. */
+/** The course wizard a paid package's push opens. */
+const COURSE = /^\/(sales\/)?inbox\/sales-course(\?|$)/;
+
+const IN_CHAT_GROUP: readonly RegExp[] = [THREAD, STUDENT_CHAT, COURSE];
+
+/** A pushed link that opens in a chat group: a chat itself, or the course wizard beside it. */
 export function isThreadHref(href: string): boolean {
-  return THREAD.test(href) || STUDENT_CHAT.test(href);
+  return IN_CHAT_GROUP.some((route) => route.test(href));
 }

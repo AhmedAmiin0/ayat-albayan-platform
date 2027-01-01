@@ -20,7 +20,7 @@ test('seven checkboxes from Saturday in the named group, the picked ones checked
   await show();
   const boxes = within(screen.getByLabelText(t.booking.courseDays)).getAllByRole('checkbox');
   expect(boxes).toHaveLength(7);
-  const saturday = boxes.map((box) => within(box).queryByText(t.enums.weekday['6']));
+  const saturday = boxes.map((box) => within(box).queryByText(t.enums.weekdayShort['6']));
   expect(saturday.findIndex((text) => text !== null)).toBe(0);
   expect(day('0')).toBeChecked();
   expect(day('1')).not.toBeChecked();
@@ -60,4 +60,16 @@ test('the locked day stays picked and cannot be tapped, with its line', async ()
   await fireEvent.press(day('3'));
   expect(onChange).not.toHaveBeenCalled();
   expect(screen.getByText(t.booking.dayLocked)).toBeTruthy();
+});
+
+test('the pills show short names, said in full, and count the picks against the plan', async () => {
+  await show({ value: [0, 4], most: 3 });
+  expect(within(day('0')).getByText(t.enums.weekdayShort['0'])).toBeTruthy();
+  const count = t.courseDays.dayCount.replace('{n}', '2').replace('{m}', '3');
+  expect(screen.getByText(count)).toBeTruthy();
+});
+
+test('no plan, no count', async () => {
+  await show({ value: [0] });
+  expect(screen.queryByText(t.courseDays.dayCount.replace('{n}', '1').replace('{m}', '7'))).toBeNull();
 });

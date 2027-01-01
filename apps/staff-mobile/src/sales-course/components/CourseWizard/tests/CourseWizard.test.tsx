@@ -11,6 +11,7 @@ import {
   fakeCourseApi,
   press,
   walkToReview,
+  salesClient,
 } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView, STUDENT_ID } from '@/sales-course/testing/fixtures';
@@ -51,7 +52,7 @@ afterEach(() => jest.useRealTimers());
 
 test('a course she cannot book says why, and offers no wizard', async () => {
   mockApi.onRead(byPath(fakeCourseApi(courseView({ blocked: 'course_exists' })).fetch));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   expect(await screen.findByText(t.booking.courseBlocked.course_exists)).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
@@ -61,7 +62,7 @@ test('a course she cannot book says why, and offers no wizard', async () => {
 });
 
 test('teacher → up to the plan’s days, each with its time → review → «احجز» posts the course', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await fireEvent.press(await screen.findByText(maryam.display_name_ar));
   expect(await screen.findByText(t.booking.noDays)).toBeTruthy();
   const asked = () => weeklyAsked(mockApi.reads().map((read) => read.path));
@@ -114,7 +115,7 @@ test('a clash in any week keeps «احجز» disabled (no override for the assis
       },
     ],
   }));
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await walkToReview();
   expect(await screen.findByRole('button', { name: t.booking.changeSlot })).toBeTruthy();
   expect(isDisabled(t.booking.submit)).toBe(true);
@@ -124,7 +125,7 @@ test('a clash in any week keeps «احجز» disabled (no override for the assis
 test('opened after «احفظ الاشتراك»: the transfer can come first, and follows the booking', async () => {
   mockParams.current = { studentId: STUDENT_ID, phone: '+966501112223', subscriptionId: 'sub-1' };
   const { router } = jest.requireMock<{ router: { replace: jest.Mock } }>('expo-router');
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   // The wizard first: the loading screen's own transfer button unmounts once the course is read.
   await screen.findByText(maryam.display_name_ar);
   await press('button', t.salesMoney.stepTransfer);

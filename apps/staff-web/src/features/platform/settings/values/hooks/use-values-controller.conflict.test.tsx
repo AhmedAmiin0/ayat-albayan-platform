@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '@ab/web-kit';
+import { ApiError, t } from '@ab/web-kit';
 import { answerPatch, seedEntries } from '@/test/entries-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
 import { useValuesController } from './use-values-controller';
@@ -124,7 +124,7 @@ describe('useValuesController — 409 conflict and 428', () => {
     await waitFor(() =>
       expect(result.current.api.status('activity_retention_days')).toEqual({
         state: 'failed',
-        message: 'mismatch',
+        message: t.settingsValues.saveErrors.confirmation_required,
       }),
     );
     expect(result.current.pending).toBeNull();

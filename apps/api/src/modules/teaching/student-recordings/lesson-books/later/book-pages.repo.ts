@@ -14,9 +14,13 @@ const COLUMNS =
 export class BookPagesRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** The lesson's marks, of these students only when given; oldest first. */
+  /**
+   * The lesson's spot marks on page images, of these students only when given; oldest first.
+   * A typed book's word marks (x null) reach the report lines instead (docs/74 Phase 2).
+   */
   async marked(lessonId: string, studentIds: readonly string[] | null): Promise<MarkedPageRow[]> {
-    const base = this.db.from('lesson_page_marks').select(COLUMNS).eq('lesson_id', lessonId);
+    const q = this.db.from('lesson_page_marks').select(COLUMNS).eq('lesson_id', lessonId);
+    const base = q.not('x', 'is', null);
     const scoped = studentIds === null ? base : base.in('student_id', [...studentIds]);
     const res = await scoped.order('marked_at').range(0, MARKS_MAX - 1);
     return markedPageRows.parse(rows(res));

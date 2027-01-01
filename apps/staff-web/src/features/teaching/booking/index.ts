@@ -1,5 +1,6 @@
 export { BookingWizard, type BookingWizardProps } from './BookingWizard';
 export {
+  adminCourseQuery,
   bookingCheckQuery,
   bookingTeachersQuery,
   type BookSearch,

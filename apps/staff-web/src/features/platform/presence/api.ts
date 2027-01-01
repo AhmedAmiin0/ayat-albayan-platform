@@ -1,26 +1,12 @@
-import {
-  presenceSelfCall,
-  presenceSelfKey,
-  staffPresenceCall,
-  staffPresenceKey,
-} from '@ab/client-core';
+import { staffPresenceCall, staffPresenceKey } from '@ab/client-core';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
 
-// docs/33.
 const MINUTE_MS = 60_000;
-const client = call;
 
-/** May this login track itself (presence_enabled)? Rarely changes: read once per ten minutes. */
-export const presenceSelfQuery = queryOptions({
-  queryKey: presenceSelfKey,
-  queryFn: presenceSelfCall(client),
-  staleTime: 10 * MINUTE_MS,
-});
-
-/** Admin only. */
+/** Admin only (docs/33). */
 export const staffPresenceQuery = queryOptions({
   queryKey: staffPresenceKey,
-  queryFn: staffPresenceCall(client),
+  queryFn: staffPresenceCall(call),
   refetchInterval: MINUTE_MS,
 });

@@ -58,6 +58,10 @@ export function useLessonResources(studentId: string, lessonId: string) {
   });
 }
 
+/** A read that failed with nothing cached; a failed refetch keeps showing what was read. */
+const failedEmpty = (read: { isError: boolean; data: unknown }): boolean =>
+  read.isError && read.data === undefined;
+
 /** Every child's lessons at once (the week across children); empty lists while they load. */
 export function useChildrenLessons(students: readonly PortalStudent[]) {
   const subscribed = useScreenFocused();
@@ -67,7 +71,7 @@ export function useChildrenLessons(students: readonly PortalStudent[]) {
   return {
     children: students.map((student, i) => ({ student, lessons: reads[i]?.data?.lessons ?? [] })),
     loading: reads.some((r) => r.isPending),
-    failed: reads.length > 0 && reads.every((r) => r.isError),
+    failed: reads.length > 0 && reads.every(failedEmpty),
     retry: () => reads.forEach((r) => void r.refetch()),
   };
 }

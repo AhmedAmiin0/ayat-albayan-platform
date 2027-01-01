@@ -1,19 +1,19 @@
 import { currentServerNow } from '@ab/client-core';
 import { chatDayKey, type ClockCycle } from '@ab/time';
 import { chatDayLabel, chatRowTime } from '@ab/mobile-kit';
-import { deviceTimeZone } from '@/inbox/messages/hooks/message-text';
+import { viewerZone } from '@/inbox/messages/hooks/message-text';
 
-// Day labels use the device zone like every time in the thread; logic is the shared chatDay.
+// Day labels use the viewer's zone like every time in the thread; logic is the shared chatDay.
 
 interface DayOptions {
   now?: Date;
   tz?: string;
 }
 
-/** The separator's words for the day of `iso` (the kit's chatDayLabel, in the device's zone). */
+/** The separator's words for the day of `iso` (the kit's chatDayLabel, in the viewer's zone). */
 export function dayLabel(
   iso: string,
-  { now = currentServerNow(), tz = deviceTimeZone() }: DayOptions = {},
+  { now = currentServerNow(), tz = viewerZone() }: DayOptions = {},
 ): string {
   return chatDayLabel(iso, { now, tz });
 }
@@ -26,7 +26,7 @@ export function dayLabel(
 export function rowTime(
   iso: string | null | undefined,
   cycle: ClockCycle,
-  { now, tz = deviceTimeZone() }: DayOptions & { now: Date },
+  { now, tz = viewerZone() }: DayOptions & { now: Date },
 ): string {
   return chatRowTime(iso, { now, tz, cycle });
 }
@@ -38,7 +38,7 @@ export function rowTime(
 export function opensDay(
   rows: readonly { created_at: string }[],
   index: number,
-  tz = deviceTimeZone(),
+  tz = viewerZone(),
 ): boolean {
   const row = rows[index];
   if (!row) return false;

@@ -50,3 +50,15 @@ test('not this login’s lesson (404): the page shows as before, with no way in'
   expect(screen.queryByRole('button', { name: t.portal.join })).toBeNull();
   expect(screen.queryByText(t.portal.noWayIn)).toBeNull();
 });
+
+test('no report sent yet (404 lesson_not_found): the way in, with no error or dead retry', async () => {
+  const notYet = () => Promise.reject(new ApiError(404, { code: 'lesson_not_found' }));
+  const answers: Record<string, () => unknown> = {
+    [TARGET]: () => open,
+    '/portal/students/s1/lessons/L1/files': notYet,
+  };
+  mockApi.onRead(async ({ path }) => (answers[path] ?? (() => reads[path]))());
+  await renderWithQuery(<LessonScreen />, freshQueryClient());
+  expect(await screen.findByRole('button', { name: t.portal.join })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: t.mobile.retry })).toBeNull();
+});

@@ -15,7 +15,7 @@ export function PillButton<V extends string>(props: PillButtonProps<V>) {
   return (
     <Pressable
       accessibilityRole={role}
-      accessibilityLabel={badge?.label}
+      accessibilityLabel={badge?.label ?? item.spoken}
       accessibilityState={a11yState(role, selected, item.disabled)}
       disabled={item.disabled}
       onPress={() => onPress(item.value)}

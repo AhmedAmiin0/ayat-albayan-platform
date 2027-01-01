@@ -1,4 +1,5 @@
 import {
+  type TypedBookText,
   bookLibraryRoutes as routes,
   ownBookRoutes,
   type BookUploadTicket,
@@ -65,6 +66,11 @@ export class LibraryController {
   @Route(routes.patch)
   patch(@RouteInput() { params, body }: Input<'patch'>): Promise<LessonBook> {
     return this.library.patch(params.id, body);
+  }
+
+  @Route(routes.text)
+  text(@RouteInput() { params }: Input<'text'>): Promise<TypedBookText> {
+    return this.library.text(params.id);
   }
 
   @Route(routes.retry)

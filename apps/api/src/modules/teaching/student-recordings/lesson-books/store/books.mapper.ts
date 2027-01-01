@@ -1,10 +1,15 @@
 import {
+  assignedAudienceSchema,
   lessonBookSchema,
   lessonRoomBookListSchema,
+  lessonRoomBookSchema,
   type LessonBook,
   type LessonRoomBookList,
 } from '@ab/shared';
-import type { BookRow, ReadyBook } from './books.types';
+import { z } from 'zod';
+import type { BookRow, LibraryBook, ReadyBook, TypedBookRef } from './books.types';
+
+const libraryRows = z.array(lessonRoomBookSchema.extend({ audience: assignedAudienceSchema }));
 
 /** A stored row → the library's view; storage paths and queue stamps stay on the server. */
 export const toLessonBook = (row: BookRow): LessonBook =>
@@ -17,6 +22,9 @@ export const toLessonBook = (row: BookRow): LessonBook =>
 export const toRoomBooks = (rows: unknown): LessonRoomBookList =>
   lessonRoomBookListSchema.parse({ books: rows });
 
+/** Library rows as a meeting's sheet reads them; a row the contract does not take throws. */
+export const toLibraryBooks = (rows: unknown): LibraryBook[] => libraryRows.parse(rows);
+
 const isOpenable = (row: BookRow): boolean => row.status === 'ready' && row.enabled;
 
 /** A ready, enabled book with its rendered files; null for anything else. */
@@ -25,6 +33,16 @@ export function readyBook(row: BookRow): ReadyBook | null {
   const files = version !== null && pageCount !== null && filesPath !== null;
   return isOpenable(row) && files ? { id: row.id, version, pageCount, filesPath } : null;
 }
+
+/** A typed book with its version, ready or not (the library reads it before it is on). */
+export function typedBookOf(row: BookRow): TypedBookRef | null {
+  const { version } = row;
+  return row.kind === 'text' && version !== null ? { id: row.id, version } : null;
+}
+
+/** A typed book the room may read: ready and enabled; null for anything else. */
+export const openTypedBook = (row: BookRow): TypedBookRef | null =>
+  isOpenable(row) ? typedBookOf(row) : null;
 
 /**
  * The files of one book version under `root` (<id>/<version>, with the store's marker): written

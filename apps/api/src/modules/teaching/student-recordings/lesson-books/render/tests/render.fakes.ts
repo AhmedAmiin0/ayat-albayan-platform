@@ -36,8 +36,8 @@ export function fakeSandbox(pages = 3): BookSandbox & { calls: number[] } {
   return {
     calls,
     ready: vi.fn(async () => true),
-    info: vi.fn(async () => pages),
-    page: vi.fn(async (_bytes: Uint8Array, page: number) => {
+    open: vi.fn(async (_pdf: Uint8Array, _version: string) => pages),
+    page: vi.fn(async (_version: string, page: number) => {
       calls.push(page);
       return image(page);
     }),

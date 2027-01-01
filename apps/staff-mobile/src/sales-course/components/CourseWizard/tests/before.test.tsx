@@ -9,6 +9,7 @@ import {
   fakeCourseApi,
   press,
   walkToReview,
+  salesClient,
 } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { courseView, SUB_ID } from '@/sales-course/testing/fixtures';
@@ -48,7 +49,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test('the review and the done screen end the course on its 7th lesson (total − before)', async () => {
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await walkToReview();
   const ends = counted(t.booking.courseEnds, 7).replace('{date}', localDay('2026-10-25'));
   expect(await screen.findByText(ends)).toBeTruthy();

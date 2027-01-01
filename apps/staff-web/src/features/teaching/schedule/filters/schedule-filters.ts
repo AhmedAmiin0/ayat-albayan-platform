@@ -1,15 +1,14 @@
 import type { LessonStatus } from '@ab/catalog';
-import type { OverviewTeacher } from '@ab/schedule';
 import { chipIfSet } from '@/components/table-toolbar/fields';
 import type { FilterChip } from '@/components/table-toolbar/types';
 import { t } from '@ab/web-kit';
 import type { ScheduleSearch } from './search';
-import { pickedLabel } from './TeacherPicker';
+import { pickedLabel, type TeacherPickerProps } from './TeacherPicker';
 
 export interface ScheduleChipsOptions {
   search: ScheduleSearch;
   /** Every teacher of the overview, for the picked teachers' chip. */
-  teachers: readonly OverviewTeacher[];
+  teachers: TeacherPickerProps['teachers'];
   onSearch: (patch: Partial<ScheduleSearch>) => void;
   /** Scheduled wording when no confirmation is required. */
   statusLabel?: (status: LessonStatus) => string;

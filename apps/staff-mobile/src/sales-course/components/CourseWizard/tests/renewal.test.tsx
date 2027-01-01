@@ -9,7 +9,7 @@ import { localDay } from '@/core/lib/money/format';
 import { fakeNow } from '@/test/fake-now';
 import { renderWithQuery } from '@/test/query';
 import { daysText } from '@/sales-course/lib/course-days';
-import { fakeCourseApi, isDisabled, pressEnabled } from '@/sales-course/testing/course-test-utils';
+import { fakeCourseApi, isDisabled, pressEnabled, salesClient } from '@/sales-course/testing/course-test-utils';
 import { CourseScreen } from '@/sales-course/screens/CourseScreen';
 import { bookedCourse, courseView, SUB_ID } from '@/sales-course/testing/fixtures';
 import { byPath, mockCall } from '@ab/testing/mock-call';
@@ -52,7 +52,7 @@ test('a previous course and a start weeks in the past: the days land in the comi
     starts_on: '2026-09-01',
   };
   serve({ subscription: sub, previous: bookedCourse({ endsOn: '2026-08-20' }) });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   const hint = t.booking.courseChange.continueHint
     .replace('{days}', daysText(bookedCourse().days, TZ, R24))
     .replace('{date}', localDay('2026-10-01'));
@@ -69,7 +69,7 @@ test('a previous course and a start weeks in the past: the days land in the comi
 
 test('a plan of more days a week: «تابِع» books the previous fewer days, with the fewer-days note', async () => {
   serve({ perWeek: 3, previous: bookedCourse() });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await pressEnabled(t.booking.courseChange.continueSameDays);
   expect(await screen.findByText(t.booking.fewerDaysNote)).toBeTruthy();
   await waitFor(() => expect(isDisabled(t.booking.submit)).toBe(false));
@@ -77,7 +77,7 @@ test('a plan of more days a week: «تابِع» books the previous fewer days, 
 
 test('a plan of fewer days a week: said so, no «تابِع»; «عدّل الأيام السابقة» opens the days, prefilled, to remove one', async () => {
   serve({ perWeek: 1, previous: bookedCourse() });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   const adjust = counted(t.booking.courseChange.continueAdjust, 1).replace(
     '{days}',
     daysText(bookedCourse().days, TZ, R24),
@@ -104,7 +104,7 @@ test.each([
   'the previous teacher %s: said so, «تابِع» disabled, «اختر أيامًا أخرى» still there',
   async (_why, teacherId) => {
     serve({ previous: bookedCourse({ teacherId }) });
-    await renderWithQuery(<CourseScreen />);
+    await renderWithQuery(<CourseScreen />, salesClient());
     expect(await screen.findByText(t.booking.courseChange.teacherUnavailable)).toBeTruthy();
     expect(isDisabled(t.booking.courseChange.continueSameDays)).toBe(true);
     expect(isDisabled(t.booking.courseChange.pickOtherDays)).toBe(false);
@@ -113,7 +113,7 @@ test.each([
 
 test('a bookable previous teacher: no unavailable line', async () => {
   serve({ previous: bookedCourse() });
-  await renderWithQuery(<CourseScreen />);
+  await renderWithQuery(<CourseScreen />, salesClient());
   await screen.findByRole('button', { name: t.booking.courseChange.continueSameDays });
   await waitFor(() =>
     expect(

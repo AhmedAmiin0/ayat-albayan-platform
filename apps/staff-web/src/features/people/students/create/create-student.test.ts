@@ -40,6 +40,8 @@ describe('create student helpers (R-STU-02, R-STU-03)', () => {
     expect(ageError('')).toBeUndefined();
     expect(ageError('12')).toBeUndefined();
     expect(parseAge('12')).toBe(12);
+    expect(parseAge('١٢')).toBe(12);
+    expect(parseAge('۹')).toBe(9);
     for (const bad of ['2', '100', '7.5', 'سبعة']) expect(ageError(bad)).toBe(t.students.ageInvalid);
     expect(t.students.ageInvalid).toBe('اكتب العمر بالأرقام (من 3 إلى 99)');
   });

@@ -17,7 +17,7 @@ test('Next names what is missing: a day, then its time', async () => {
   await press('button', t.lessonTimes.ok);
   expect(next()).toBeDisabled();
   expect(screen.getByText(t.booking.pickDayTimes)).toBeTruthy();
-  expect(screen.getByText(t.lessonTimes.pickTime)).toBeTruthy();
+  expect(screen.getByText(t.courseDays.status.none)).toBeTruthy();
 });
 
 test('a renewal carrying more days than its plan keeps Next shut until one goes', async () => {

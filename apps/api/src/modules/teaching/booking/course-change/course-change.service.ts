@@ -70,9 +70,8 @@ export class CourseChange {
     });
     const payload = { ...change, ...this.deps.planner.moving(planned) };
     const told = toldOf({ planned, payload, actorId: actor.user.id, teacherId: req.teacherId });
-    const result = await this.deps.writer.apply({ payload, subscriptionId: sub.id, told });
-    await this.deps.planner.moved(planned, actor.user.id);
-    return result;
+    const committed = () => this.deps.planner.moved(planned, actor.user.id);
+    return this.deps.writer.apply({ payload, subscriptionId: sub.id, told, committed });
   }
 
   /** 404 subscription_not_found, then ownsStudent. Public: the profile's GET reads through it. */

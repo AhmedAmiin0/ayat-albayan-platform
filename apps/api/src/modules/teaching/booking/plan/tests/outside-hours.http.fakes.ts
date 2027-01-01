@@ -16,10 +16,12 @@ import { SalesRepo } from '@/modules/sales/sales/shared';
 import { BookingService } from '@/modules/teaching/booking/core/booking.service';
 import { SlotsService } from '@/modules/teaching/booking/plan/slots.service';
 import { WeeklySlotsService } from '@/modules/teaching/booking/plan/weekly';
+import { TrialDateRepo } from '@/modules/teaching/booking/trial-date/trial-date.repo';
 
 export const TEACHER = 'a0000000-0000-4000-8000-000000000001';
 export const S1 = 'c0000000-0000-4000-8000-000000000001';
 export const S2 = 'c0000000-0000-4000-8000-000000000002';
+export const L1 = 'e0000000-0000-4000-8000-000000000001';
 const user = (role: AuthUser['role'], id: string): AuthUser => ({ id, email: null, role });
 const USERS = new Map<string, AuthUser>([
   ['sales', user('sales', 'a1000000-0000-4000-8000-00000000000a')],
@@ -72,6 +74,7 @@ export async function outsideApp() {
   const weekly = { weekly: vi.fn() };
   const booking = { book: vi.fn(), check: vi.fn() };
   const sales = { ownership: vi.fn() };
+  const lessons = { lessonStudents: vi.fn() };
   const mod = await Test.createTestingModule({ imports: [bookingRoot()] })
     .overrideProvider(PERMISSION_RESOLVER)
     .useValue(systemResolver)
@@ -87,6 +90,8 @@ export async function outsideApp() {
     .useValue(outside)
     .overrideProvider(WeeklySlotsService)
     .useValue(weekly)
+    .overrideProvider(TrialDateRepo)
+    .useValue(lessons)
     .compile();
   const app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   await app.init();
@@ -109,5 +114,5 @@ export async function outsideApp() {
     outside.outside.mockResolvedValue(LIST);
     booking.book.mockResolvedValue(BOOKED);
   };
-  return { app, call, reset, outside, booking, weekly };
+  return { app, call, reset, outside, booking, weekly, lessons };
 }

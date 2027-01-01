@@ -1,7 +1,10 @@
+import { THREAD_FULL_LIVE_MS } from '@ab/client-core';
 import { QueryClient } from '@tanstack/react-query';
 import { aThreadDetail } from '@ab/shared/testing';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { env } from '@ab/web-kit';
 import { threadsQuery } from './api';
+import { inboxLive } from './live';
 import { threadQuery } from './thread-query';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -34,4 +37,18 @@ it("the chats list's read gets the query's signal", async () => {
   const [read] = mockApi.reads();
   expect(read?.path).toContain('/threads?');
   expect(read?.signal).toBeInstanceOf(AbortSignal);
+});
+
+it('re-reads the whole chat every 5 min while realtime is live, else at the offline pace', () => {
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+  const every = () => {
+    const interval = threadQuery('+966501234567').refetchInterval;
+    return typeof interval === 'function' ? interval(undefined as never) : interval;
+  };
+  expect(every()).toBe(env.threadFullRefreshMs);
+  inboxLive.setLive(true);
+  expect(every()).toBe(THREAD_FULL_LIVE_MS);
+  inboxLive.setLive(false);
+  vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+  expect(every()).toBe(false);
 });

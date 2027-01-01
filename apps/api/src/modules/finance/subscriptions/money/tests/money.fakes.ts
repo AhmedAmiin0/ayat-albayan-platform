@@ -65,7 +65,13 @@ export function paymentRow(patch: Partial<PaymentRow> = {}): PaymentRow {
   return {
     id: PAYMENT_ID,
     subscription_id: SUB_ID,
-    subscription: { student_id: STUDENT_ID, currency: 'SAR', status: 'unpaid', cancel_kind: null, student: { id: STUDENT_ID, code: 'AB-0183', name: 'سهيلة' } },
+    subscription: {
+      student_id: STUDENT_ID,
+      currency: 'SAR',
+      status: 'unpaid',
+      cancel_kind: null,
+      student: { id: STUDENT_ID, code: 'AB-0183', name: 'سهيلة' },
+    },
     amount: 145,
     currency: 'SAR',
     method: 'bank',
@@ -99,7 +105,11 @@ export function payoutRow(patch: Partial<PayoutRow> = {}): PayoutRow {
     approved_by: null,
     paid_at: null,
     paid_by: null,
-    breakdown: { lines: [{ duration: 45, lessons: 2, rate: 70, amount: 140 }], lesson_ids: ['l1', 'l2'], statuses: ['completed'] },
+    breakdown: {
+      lines: [{ duration: 45, lessons: 2, rate: 70, amount: 140 }],
+      lesson_ids: ['l1', 'l2'],
+      statuses: ['completed'],
+    },
     created_at: '2026-10-01T09:00:00Z',
     updated_at: '2026-10-01T09:00:00Z',
     created_by: null,
@@ -128,6 +138,7 @@ export function expenseRow(patch: Partial<ExpenseRow> = {}): ExpenseRow {
     recurring: false,
     is_draft: false,
     template_id: null,
+    client_request_id: null,
     ...patch,
   };
 }

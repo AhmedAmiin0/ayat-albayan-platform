@@ -12,9 +12,9 @@ vi.mock('@/features/people/students/api', async (importOriginal) => ({ ...(await
 const ME = { id: 's1', code: 'AB-0183', name: 'سهيلة', status: 'active' as const };
 const SIB = { id: 's2', code: 'AB-0190', name: 'سهيله', status: 'trial' as const };
 
-const renderMerge = (siblings = [SIB]) =>
+const renderMerge = (siblings = [SIB], client = new QueryClient()) =>
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <SiblingMerge student={ME} siblings={siblings} />
     </QueryClientProvider>,
   );
@@ -36,6 +36,17 @@ describe('SiblingMerge (R-STU-03)', () => {
     fireEvent.click(screen.getByRole('button', { name: t.common.confirm }));
     expect(await screen.findByText(t.students.mergeDone)).toBeTruthy();
     expect(api.mergeStudents).toHaveBeenCalledWith({ keptId: 's1', mergedId: 's2' });
+  });
+
+  it('a merge moves lessons, packages, payments and reports: every open read refreshes', async () => {
+    api.mergeStudents.mockResolvedValue({ merge_id: 'm1' });
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    renderMerge([SIB], client);
+    fireEvent.click(screen.getByRole('button', { name: t.students.mergeIntoThis }));
+    fireEvent.click(screen.getByRole('button', { name: t.common.confirm }));
+    await screen.findByText(t.students.mergeDone);
+    expect(invalidate).toHaveBeenCalledWith();
   });
 
   it('renders nothing without siblings', () => {

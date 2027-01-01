@@ -61,3 +61,43 @@ describe('diffSegments', () => {
     expect(diffSegments('', 'سهيلة')).toEqual([]);
   });
 });
+
+/** The longest common subsequence by its definition, too slow for a name but plainly right. */
+function common(a: string, b: string): number {
+  if (a === '' || b === '') return 0;
+  const [x, y] = [a.slice(1), b.slice(1)];
+  const same = a.codePointAt(0) === b.codePointAt(0);
+  return same ? 1 + common(x, y) : Math.max(common(x, b), common(a, y));
+}
+
+const LETTERS = ['ب', 'س', 'م'];
+const words = (length: number): string[] =>
+  length === 0 ? [''] : words(length - 1).flatMap((w) => LETTERS.map((l) => w + l));
+
+describe('the letters two names share', () => {
+  it('marks as few letters as possible, for every pair of short names', () => {
+    const names = [...words(2), ...words(3), 'بسمبس', 'مسبمس', 'سسبمبس'];
+    const marked = (a: string, b: string): number =>
+      diffRanges(a, b).reduce((sum, r) => sum + r.end - r.start, 0);
+    const wrong = names.flatMap((a) =>
+      names.filter((b) => marked(a, b) !== a.length - common(a, b)).map((b) => `${a} / ${b}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it('keeps every letter in place, and no empty piece', () => {
+    expect(diffSegments('بسم', 'سم')).toEqual([
+      { text: 'ب', diff: true },
+      { text: 'سم', diff: false },
+    ]);
+    expect(diffSegments('بمسم', 'سم')).toEqual([
+      { text: 'بم', diff: true },
+      { text: 'سم', diff: false },
+    ]);
+  });
+
+  it('a space lines up with a space and never counts as a difference', () => {
+    expect(diffRanges('ب س', 'م س')).toEqual([{ start: 0, end: 1 }]);
+    expect(diffRanges('ب س', 'بس')).toEqual([]);
+  });
+});

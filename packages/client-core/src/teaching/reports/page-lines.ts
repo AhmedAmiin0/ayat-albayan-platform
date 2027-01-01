@@ -1,5 +1,6 @@
-import type { ReportPageReport } from '@ab/shared';
+import type { ReportPageReport, ReportPageView } from '@ab/shared';
 import { reportV2Lines, type ReportLine, type ReportV2Text } from './v2-lines';
+import { fillSlots } from './v2-text';
 
 /** The original form's text answers, in its words. */
 export interface V1Words {
@@ -7,6 +8,15 @@ export interface V1Words {
   newMemorization: string;
   revision: string;
   theory: string;
+}
+
+/** «Lesson 10 of 12 · Teacher: …», as the PDF's header; no number outside a package. */
+export function pageByline(
+  { lesson: { slot }, teacher }: Pick<ReportPageView, 'lesson' | 'teacher'>,
+  words: { lessonOf: string; teacher: string },
+): string {
+  const lesson = slot && fillSlots(words.lessonOf, { n: slot.position, total: slot.total });
+  return [lesson, fillSlots(words.teacher, { name: teacher.name })].filter(Boolean).join(' · ');
 }
 
 /**

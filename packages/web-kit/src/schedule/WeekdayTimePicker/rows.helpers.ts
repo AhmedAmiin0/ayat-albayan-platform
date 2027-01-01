@@ -41,7 +41,7 @@ export function rowStatus(
   day: DayPick,
   blockBusy: boolean,
 ): RowStatus {
-  if (day.time === null) return { text: t.lessonTimes.pickTime, tone: 'act' };
+  if (day.time === null) return { text: t.courseDays.status.none, tone: 'act' };
   if (picked === undefined) return { text: t.lessonTimes.unchecked, tone: 'act' };
   if (!isBusy(picked)) return { text: t.courseDays.status.free, tone: 'ok' };
   return { text: busyText(picked.busyOn), tone: blockBusy ? 'bad' : 'act' };
