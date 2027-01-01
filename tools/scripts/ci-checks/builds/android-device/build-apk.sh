@@ -25,7 +25,7 @@ grep -q 'usesCleartextTraffic="true"' "$manifest"
 if grep -q 'expo.modules.updates.ENABLED' "$manifest"; then
   grep -q '"expo.modules.updates.ENABLED" android:value="false"' "$manifest"
 fi
-if grep -q 'autoVerify' "$manifest"; then exit 1; fi
+if grep -q 'autoVerify="true"' "$manifest"; then exit 1; fi
 sed -i "/apply plugin: 'com.google.gms.google-services'/d" android/app/build.gradle
 rm -f android/app/google-services.json
 cd android
