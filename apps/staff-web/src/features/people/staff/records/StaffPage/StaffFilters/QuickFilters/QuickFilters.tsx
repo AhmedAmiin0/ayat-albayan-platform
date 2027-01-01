@@ -4,7 +4,7 @@ import type { QuickFiltersProps } from './QuickFilters.types';
 
 export function QuickFilters({ onFilter, ...props }: QuickFiltersProps) {
   return (
-    <>
+    <div className="flex min-w-0 flex-wrap gap-2.5">
       {quickFilters(props).map(({ label, count, on, patch }) => (
         <Button
           key={label}
@@ -17,6 +17,6 @@ export function QuickFilters({ onFilter, ...props }: QuickFiltersProps) {
           <span className="font-semibold text-lapis tabular-nums">{count}</span>
         </Button>
       ))}
-    </>
+    </div>
   );
 }
