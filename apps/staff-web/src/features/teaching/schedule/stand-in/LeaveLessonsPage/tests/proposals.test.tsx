@@ -52,6 +52,15 @@ describe('a proposal is never applied by itself (docs/83 §5.3)', () => {
     ]);
   });
 
+  it('a phone leaves its room to the lessons until a decision is ready', async () => {
+    openLeave(mockApi, [YUSUF]);
+    await rowOf(YUSUF);
+    const example = () => screen.getByText(new RegExp(W.familyReads.split('{text}')[0] ?? ''));
+    expect(example().className).toContain('max-sm:hidden');
+    await accept(YUSUF);
+    expect(example().className).not.toContain('max-sm:hidden');
+  });
+
   it('nothing is proposed, or all is decided: no such button', async () => {
     openLeave(mockApi, [YUSUF, HALA]);
     await rowOf(YUSUF);

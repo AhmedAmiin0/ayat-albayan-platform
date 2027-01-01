@@ -15,6 +15,10 @@ export const COVERS_THE_END = 'max-sm:-bottom-16 max-sm:-mb-16 max-sm:pb-16';
 export const familyExample = (ready: readonly RowState[]): string | null =>
   ready.map(familyReadsText).find((text) => text !== null) ?? null;
 
+/** A phone's room belongs to the lessons until something is ready to be sent. */
+export const exampleRoom = (ready: readonly RowState[]): string | false =>
+  ready.length === 0 && 'max-sm:hidden';
+
 /** How many families a press on «accept all» tells: brothers and sisters are one. */
 export function acceptAllText(proposals: readonly RowState[]): string {
   const students = proposals.flatMap(({ row }) => row.students);
@@ -22,7 +26,11 @@ export function acceptAllText(proposals: readonly RowState[]): string {
 }
 
 /** What a press would save, and of how many. */
-export function readyText({ ready, total, busy }: Pick<SaveBarProps, 'ready' | 'total' | 'busy'>): string {
+export function readyText({
+  ready,
+  total,
+  busy,
+}: Pick<SaveBarProps, 'ready' | 'total' | 'busy'>): string {
   if (busy) return W.rowSaving;
   if (ready.length === 0) return W.noneReady;
   const forms = ready.length === total ? W.ready : W.readyOf;

@@ -1,6 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import { Button, cn, StickyBar, t } from '@ab/web-kit';
-import { acceptAllText, COVERS_THE_END, familyExample, problemLines, readyText } from './save-bar.helpers';
+import {
+  acceptAllText,
+  COVERS_THE_END,
+  exampleRoom,
+  familyExample,
+  problemLines,
+  readyText,
+} from './save-bar.helpers';
 import type { SaveBarProps } from './SaveBar.types';
 
 export function SaveBar(props: SaveBarProps) {
@@ -15,7 +22,7 @@ export function SaveBar(props: SaveBarProps) {
           </p>
         ))}
         <p className="font-semibold">{readyText(props)}</p>
-        {example && <p className="text-ink-2">{example}</p>}
+        {example && <p className={cn('text-ink-2', exampleRoom(props.ready))}>{example}</p>}
       </div>
       <div className="flex flex-wrap gap-2.5 max-sm:w-full [&>*]:max-sm:flex-1">
         <Button asChild variant="ghost">
