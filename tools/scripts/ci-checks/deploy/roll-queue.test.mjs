@@ -36,6 +36,17 @@ test('--env-only recreates the taker, so it reads the new .env; the store keeps 
   assert.ok(at(r.log, START_QUEUE) >= 0);
 });
 
+test('--env-only: the old taker stops before the new worker reads WORK_OFF, or both would print', () => {
+  const r = run('roll.sh', { args: ['--env-only'], up: [...UP, ...BOTH], optional: BOTH });
+  const stop = at(r.log, 'docker stop -t 30 id-ayat-taker');
+  assert.ok(stop >= 0 && stop < at(r.log, NEW_WORKER), r.log.join('\n'));
+});
+
+test('a deploy of new code leaves the taker at work until its own turn', () => {
+  const r = run('roll.sh', { up: [...UP, ...BOTH], optional: BOTH });
+  assert.ok(at(r.log, 'docker stop -t 30 id-ayat-taker') < 0, r.log.join('\n'));
+});
+
 test('a store or a taker that does not come up only warns: the release is live and noted', () => {
   const up = [...UP, 'ayat-taker'];
   const files = { 'src/.release-sha': 'abc' };
@@ -45,6 +56,13 @@ test('a store or a taker that does not come up only warns: the release is live a
   assert.match(r.out, /::warning::ayat-taker not healthy/);
   assert.doesNotMatch(r.out, /ayat-taker healthy/, 'the old one that still runs is not the new one');
   assert.equal(r.text('.api.sha'), 'abc');
+});
+
+test('a PDF sandbox that could not be created is not called healthy for the old one that runs', () => {
+  const r = run('roll.sh', { up: UP, fail: ['up -d --no-deps ayat-pdf'] });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /::warning::ayat-pdf not healthy/);
+  assert.doesNotMatch(r.out, /ayat-pdf healthy/);
 });
 
 test('the last call brings up all that must run, by name, and leaves the two optional ones out', () => {
