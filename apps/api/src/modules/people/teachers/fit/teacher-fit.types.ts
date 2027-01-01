@@ -1,5 +1,5 @@
 import type { Gender } from '@ab/catalog';
-import type { ListedTeacher, TeacherCard, TeacherMatch } from '@ab/schedule';
+import type { ListedTeacher, TeacherCard, TeacherMatch, TeachersFor } from '@ab/schedule';
 
 /** What a student's file says about the pair. */
 export interface StudentFile {
@@ -40,6 +40,12 @@ export interface FileChange {
   before: StudentFile;
   change: { gender?: Gender | null | undefined; teacher_id?: string | null | undefined };
 }
+
+/**
+ * Whose list, and for what: after a clash at the payment other days are booked with the teacher of
+ * the paid plan, so a list to book from holds him too.
+ */
+export type ListFor = TeachersFor & { isToBook?: boolean };
 
 /** A teacher of a list, with what the card says when the list is for a girl. */
 export type TeacherChoice<T extends ListedTeacher> = T &

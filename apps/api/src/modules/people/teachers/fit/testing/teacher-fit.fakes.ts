@@ -15,6 +15,8 @@ export interface FitWorld {
   students?: readonly StudentFile[];
   /** Student id → the men of a running rule or a lesson ahead. */
   planned?: Readonly<Record<string, readonly string[]>>;
+  /** Student id → the teachers of paid plans without a course yet. */
+  paidPlans?: Readonly<Record<string, readonly string[]>>;
 }
 
 export const MAN = 'teacher-man';
@@ -34,10 +36,11 @@ const filled = (world: FitWorld): Required<FitWorld> => ({
   teachers: { [MAN]: 'male', [WOMAN]: 'female' },
   students: [aStudentFile()],
   planned: {},
+  paidPlans: {},
   ...world,
 });
 
-function fitRepo({ teachers, students, planned }: Required<FitWorld>): TeacherFitRepo {
+function fitRepo({ teachers, students, planned, paidPlans }: Required<FitWorld>): TeacherFitRepo {
   const menOf = (id: string, among?: readonly string[]) =>
     (planned[id] ?? []).filter((man) => among?.includes(man) ?? true);
   const hasTeacher = (id: string, file: StudentFile) =>
@@ -46,6 +49,8 @@ function fitRepo({ teachers, students, planned }: Required<FitWorld>): TeacherFi
     genders: (ids) => of(new Map(Object.entries(teachers).filter(([id]) => ids.includes(id)))),
     students: (ids) => of(students.filter((s) => ids.includes(s.id))),
     plannedMen: (ids, among) => of(new Map(ids.map((id) => [id, menOf(id, among)]))),
+    paidPlanTeachers: ({ studentId = '', isToBook }) =>
+      of(isToBook ? [...(paidPlans[studentId] ?? [])] : []),
     teachesGirl: (id) => of(students.some((s) => s.gender === 'female' && hasTeacher(id, s))),
   };
   return repo as TeacherFitRepo;

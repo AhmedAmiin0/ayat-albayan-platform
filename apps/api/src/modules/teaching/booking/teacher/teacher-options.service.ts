@@ -17,7 +17,7 @@ import { asResponse } from '@/common/http/returns';
  * GET /booking/teachers (R-SCH-06): active teachers of the program, filtered by gender — the
  * query's, else the student's teacher_gender_pref, else any — with their current load and whether
  * their lessons go out with our classroom (platform_classroom, migration 490). A girl sees only
- * women and her man of today while the academy's rule is on (R-OPEN).
+ * women, her man of today and the one of her paid plan while the academy's rule is on (R-OPEN).
  */
 @Injectable()
 export class TeacherOptionsService {
@@ -30,7 +30,7 @@ export class TeacherOptionsService {
 
   async list(q: TeacherOptionsQuery): Promise<BookingTeacherOption[]> {
     const active = await this.options.active(await this.filter(q));
-    const teachers = await this.fit.choices(active, q);
+    const teachers = await this.fit.choices(active, { ...q, isToBook: true });
     if (teachers.length === 0) return [];
     const ids = teachers.map((t) => t.id);
     const [loads, available, auto] = await Promise.all([

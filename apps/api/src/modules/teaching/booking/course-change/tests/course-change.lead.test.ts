@@ -26,10 +26,10 @@ describe('which rule of a course leads a change of its days', () => {
     expect(ids(leadFirst([HIS, HERS_TOO, HERS]))).toEqual(['hers', 'his', 'hers-2']);
   });
 
-  it('a rule without a last day leads only when there is no other', () => {
+  it('a rule without a last day runs longest and leads, as on the page', () => {
     const open = { ...HIS, ends_on: null };
     expect(ids(leadFirst([open]))).toEqual(['his']);
-    expect(ids(leadFirst([open, HERS]))).toEqual(['hers', 'his']);
+    expect(ids(leadFirst([HERS, open]))).toEqual(['his', 'hers']);
   });
 
   it('a rule that ended before its first day never leads the days that are held', () => {

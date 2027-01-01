@@ -6401,7 +6401,7 @@
   },
   "src/modules/teaching/booking/course-change/course-change.planner.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "stylistic/max-len": {
       "count": 5

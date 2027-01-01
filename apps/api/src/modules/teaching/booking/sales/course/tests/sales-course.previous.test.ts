@@ -10,7 +10,7 @@ import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { StartBack } from '@/modules/finance/subscriptions';
 
 /** No payment link held and no draft. */
-const noDrafts = { held: async () => false, get: async () => null };
+const noDrafts = { held: async () => false, get: async () => null, status: async () => 'active' };
 
 // A renewal continues the course on the same days.
 const S1 = 'c0000000-0000-4000-8000-000000000001';
@@ -100,6 +100,8 @@ describe('SalesCourse — the renewal of a running course', () => {
     const again = { ...request, byday: [0, 4] };
     expect((await options(again)).isTeacherSettled).toBe(true);
     expect(await options({ ...again, teacherId: S1 })).not.toHaveProperty('isTeacherSettled');
+    const unpaid = { ...noDrafts, get: async () => draft, status: async () => 'unpaid' };
+    expect(await setup(false, unpaid).options(again)).not.toHaveProperty('isTeacherSettled');
   });
 
   it('days that overlap the running course are still refused (course_exists)', async () => {

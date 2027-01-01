@@ -1,11 +1,5 @@
 import type { Gender } from '@ab/catalog';
-import {
-  teacherChoices,
-  teacherFits,
-  type GirlList,
-  type ListedTeacher,
-  type TeachersFor,
-} from '@ab/schedule';
+import { teacherChoices, teacherFits, type GirlList, type ListedTeacher } from '@ab/schedule';
 import { GENDER_RULE_REFUSED, type ManIn } from '@ab/settings';
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
@@ -17,6 +11,7 @@ import type {
   FileChange,
   FilePairs,
   GirlWithMan,
+  ListFor,
   NewPair,
   NewPairs,
   Pair,
@@ -45,19 +40,21 @@ export class TeacherFit {
   ) {}
 
   /**
-   * The teachers a person may choose for one student, in the order to show them. While the rule is
-   * off, and for everybody but a girl, the list stays as it came. The file's gender goes before the
-   * one a form gives.
+   * The teachers to choose from for one student, in order. While the rule is off, and for all but a
+   * girl, the list stays as it came. The file's gender goes before the one a form gives.
    */
   async choices<T extends ListedTeacher>(
     teachers: readonly T[],
-    { studentId, studentGender }: TeachersFor,
+    who: ListFor,
   ): Promise<TeacherChoice<T>[]> {
-    const ids = studentId ? [studentId] : [];
+    const ids = who.studentId ? [who.studentId] : [];
     const [file] = await this.repo.students(ids);
-    if (!(await this.onlyWomen(file?.gender ?? studentGender))) return [...teachers];
-    const planned = await this.repo.plannedMen(ids);
-    const hers = herMen(planned, file);
+    if (!(await this.onlyWomen(file?.gender ?? who.studentGender))) return [...teachers];
+    const [planned, paid] = await Promise.all([
+      this.repo.plannedMen(ids),
+      this.repo.paidPlanTeachers(who),
+    ]);
+    const hers = [...herMen(planned, file), ...paid];
     return teacherChoices({ teachers, student: 'female', hers }).map(asGirlsCard);
   }
 

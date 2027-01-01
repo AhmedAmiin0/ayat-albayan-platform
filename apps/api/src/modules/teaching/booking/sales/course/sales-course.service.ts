@@ -66,7 +66,7 @@ export class SalesCourse {
     const course = { package: sub.package, subscriptionId: sub.id, follows: previous?.subscriptionId ?? null };
     const firstDay = plannedCourseFirstDay({ rule: { ...req, single: false }, now });
     const back = await this.start.back(sub, firstDay ?? req.startsOn);
-    const settled = settledTeacher(await this.drafts.get(sub.id), req);
+    const settled = await this.settled(sub.id, req);
     return { invoiceWaived: true, endsOn, course, ...settled, ...back };
   }
 
@@ -92,6 +92,18 @@ export class SalesCourse {
   /** Has the package its course already (any rule with its subscription_id)? */
   isBooked(subscriptionId: string): Promise<boolean> {
     return this.queries.subscriptionBooked(subscriptionId);
+  }
+
+  /** Only a paid plan: one whose link expired unpaid was never anybody's course. */
+  private async settled(
+    subscriptionId: string,
+    req: BookingRequest,
+  ): Promise<Pick<PrepareOptions, 'isTeacherSettled'>> {
+    const [draft, status] = await Promise.all([
+      this.drafts.get(subscriptionId),
+      this.drafts.status(subscriptionId),
+    ]);
+    return status === 'active' ? settledTeacher(draft, req) : {};
   }
 
   private booked(sub: CourseSubscription | null): Promise<boolean> {

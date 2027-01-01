@@ -42,9 +42,17 @@ interface ToldInput {
   teacherId: string | undefined;
 }
 
+/** The change overtakes a planned hand-over: another teacher loses lessons, named or not. */
+function takesLessons({ all, moved }: Planned, teacherId: string | undefined): boolean {
+  const others = new Set(all.filter((r) => r.teacher_id !== teacherId).map((r) => r.id));
+  return moved.some(({ rule_id }) => rule_id !== null && others.has(rule_id));
+}
+
 /** Who hears the change (CourseChangeNotices): the moved and new lessons, a new teacher. */
 export function toldOf({ planned, payload, actorId, teacherId }: ToldInput): CourseTold {
-  const teacherChanged = teacherId !== undefined && teacherId !== planned.active[0]?.teacher_id;
+  const current = planned.active[0]?.teacher_id;
+  const booked = teacherId ?? current;
+  const teacherChanged = booked !== current || takesLessons(planned, booked);
   const added = addedLessons(payload);
   const studentIds = [planned.sub.student_id];
   return { moved: planned.moved, added, actorId, studentIds, teacherChanged };

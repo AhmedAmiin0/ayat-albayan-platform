@@ -10,7 +10,7 @@ import type { StartBack } from '@/modules/finance/subscriptions';
 import { aManForAGirl, REFUSED } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 
 /** No payment link held and no draft. */
-const noDrafts = { held: async () => false, get: async () => null };
+const noDrafts = { held: async () => false, get: async () => null, status: async () => 'active' };
 
 const S1 = 'c0000000-0000-4000-8000-000000000001';
 const SUB1 = 'e1000000-0000-4000-8000-000000000001';

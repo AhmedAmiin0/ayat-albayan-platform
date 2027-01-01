@@ -1,10 +1,11 @@
 import type { Gender } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
+import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
 import { readChunked, readChunkedAll } from '@/common/db/read-all';
 import { AHEAD, stillRuns } from './still-ahead';
-import type { MenByStudent, StudentFile } from './teacher-fit.types';
+import type { ListFor, MenByStudent, StudentFile } from './teacher-fit.types';
 
 interface Asked {
   studentIds: readonly string[];
@@ -12,6 +13,9 @@ interface Asked {
   men: readonly string[] | undefined;
   now: Date;
 }
+
+/** A plan names its teacher in the saved booking request. */
+const planSchema = z.object({ request: z.object({ teacherId: z.uuid() }) });
 
 /** What the rule for girls' teachers asks: who teaches whom today. */
 @Injectable()
@@ -38,6 +42,21 @@ export class TeacherFitRepo {
     const menOf = (id: string) =>
       links.filter((l) => l.student_id === id).map((l) => l.by.teacher_id);
     return new Map(studentIds.map((id) => [id, [...new Set(menOf(id))]]));
+  }
+
+  /** The teachers of the plans this student paid for that have no course yet, for a booking. */
+  async paidPlanTeachers({ studentId, isToBook }: ListFor): Promise<string[]> {
+    if (!studentId || !isToBook) return [];
+    const paid = rows(
+      await this.db
+        .from('subscriptions')
+        .select('draft:subscription_course_drafts!inner(request), rules:schedule_rules(id)')
+        .eq('student_id', studentId)
+        .eq('status', 'active')
+        .is('rules', null),
+    );
+    const plans = paid.map(({ draft }) => planSchema.safeParse(draft).data);
+    return plans.flatMap((plan) => plan?.request.teacherId ?? []);
   }
 
   /** A girl who left keeps her teacher in the file, and he teaches her no more. */
