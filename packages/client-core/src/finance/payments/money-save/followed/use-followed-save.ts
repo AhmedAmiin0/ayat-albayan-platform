@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import type { FollowedSave, MoneySaveMark, MoneySaveOptions, SentSave } from '../money-save.types';
-import { repeatedMark } from '../repeated-mark';
+import type { FollowedSave, MoneySaveOptions, SentSave } from '../money-save.types';
 import { bookedBy, isAsked } from './is-asked';
 
 type Saves<TInput, TAnswer> = readonly SentSave<TInput, TAnswer>[];
@@ -51,24 +50,4 @@ export function useFollowedSave<TInput, TAnswer>(
     return isAsked({ answer, moved: mark.moved }, sent, at);
   });
   return followed && { ...followed, asked, bookedBy: by(followed) };
-}
-
-/**
- * The lost ids that were the form's to repeat when it came to their target. The sum may move under
- * the open form, by that very payment: what was filled in before is still a repeat of it.
- */
-export function useLostBefore(
-  saves: Saves<unknown, unknown>,
-  {
-    target,
-    ...press
-  }: Omit<MoneySaveMark, 'clientRequestId'> & Pick<Parameters<typeof repeatedMark>[1], 'noTwins'>,
-): readonly string[] {
-  const lost = () => {
-    const mark = repeatedMark(saves, press);
-    return mark ? [mark.clientRequestId] : [];
-  };
-  const [held, setHeld] = useState(() => ({ target, ids: lost() }));
-  if (held.target !== target) setHeld({ target, ids: [...held.ids, ...lost()] });
-  return held.ids;
 }

@@ -49,4 +49,24 @@ describe('useMoneySave: how long a save is known', () => {
     await app.asked[0]?.lose();
     expect(form.current).toMatchObject({ saving: false, error: new TypeError('no answer') });
   });
+
+  it.each([
+    ['lost before the form opened', true],
+    ['found on its way, and lost then', false],
+  ])('repeats the id of a save %s, however long the form stays open', async (_when, before) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const app = moneyApp();
+    const first = app.open();
+    await first.press(40);
+    first.close();
+    if (before) await app.asked[0]?.lose();
+    const second = app.open();
+    if (!before) await app.asked[0]?.lose();
+    await pass(REMEMBERED_MS + 60_000);
+    second.show({ standing: 70 });
+    await second.press(40);
+    expect(app.ids()).toEqual(['r1', 'r1']);
+    await app.asked[1]?.answer({ amount: 40, replayed: true });
+    expect(second.form.current.known).toBe(false);
+  });
 });

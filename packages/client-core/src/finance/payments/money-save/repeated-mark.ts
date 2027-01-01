@@ -2,7 +2,7 @@ import type { MoneySaveMark, MoneySaveOptions, SentSave } from './money-save.typ
 
 type Remembered = Pick<SentSave<unknown, unknown>, 'status' | 'mark'>;
 
-interface Press extends Pick<MoneySaveMark, 'form' | 'standing'> {
+export interface Press extends Pick<MoneySaveMark, 'form' | 'standing'> {
   /** The ids that are the form's to repeat: followed ones, and one still open when it came. */
   follows?: readonly string[];
   noTwins?: MoneySaveOptions<unknown, unknown>['noTwins'];

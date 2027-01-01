@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { isFinished, useAnswerTold, useFollowedSave, useLostBefore, useVisit } from './followed';
+import { isFinished, useAnswerTold, useFollowedSave, useRepeatedMark, useVisit } from './followed';
 import { isOutOfDate } from './is-out-of-date';
 import type {
   FollowedSave,
@@ -9,7 +9,7 @@ import type {
   MoneySend,
   SentSave,
 } from './money-save.types';
-import { isKnownTo, movedBy, repeatedMark } from './repeated-mark';
+import { isKnownTo, movedBy } from './repeated-mark';
 import { savesKey } from './saves-key';
 import { useSaves } from './use-saves';
 
@@ -63,9 +63,10 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   const followed = useFollowedSave(saves, { forms, found, fits, replayed });
   const last = followed?.id === cleared ? undefined : followed;
   const standing = standingAt(options, last);
-  const lostBefore = useLostBefore(saves, { target, form, standing, noTwins });
-  const follows = [...lostBefore, followed?.mark.clientRequestId ?? ''];
-  const repeated = repeatedMark(saves, { form, follows, standing, noTwins });
+  const repeated = useRepeatedMark(saves, {
+    ...{ target, form, standing, noTwins },
+    followed: followed ? [followed.mark] : [],
+  });
 
   const post = (input: TInput) => {
     const mark = repeated ?? { target, clientRequestId: makeId(), standing, form, moved: false };
