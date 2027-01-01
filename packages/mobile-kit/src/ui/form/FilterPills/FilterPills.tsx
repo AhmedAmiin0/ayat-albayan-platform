@@ -1,4 +1,5 @@
 import { PillButton } from '../PillButton';
+import { followedValue } from './filter-pills.helpers';
 import type { FilterPillsProps } from './FilterPills.types';
 import { ScrollRow } from './ScrollRow';
 import { WrapRow } from './WrapRow';
