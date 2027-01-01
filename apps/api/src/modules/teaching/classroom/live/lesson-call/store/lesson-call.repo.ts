@@ -1,4 +1,9 @@
-import { familyLessonLink, isTrialPackage, type LessonCallDirection } from '@ab/schedule';
+import {
+  countsOnPackage,
+  familyLessonLink,
+  isTrialPackage,
+  type LessonCallDirection,
+} from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { DB, type Db } from '@/common/db/db.module';
@@ -36,7 +41,8 @@ export class LessonCallRepo {
     );
     if (!row) return null;
     const { rule, lesson_students, ...lesson } = row;
-    const overrides = lesson_students.map((s) => s.student.meeting_link_override);
+    const alone = countsOnPackage(rule) ? lesson_students : [];
+    const overrides = alone.map((s) => s.student.meeting_link_override);
     return {
       ...lesson,
       trial: isTrialPackage(rule?.package),

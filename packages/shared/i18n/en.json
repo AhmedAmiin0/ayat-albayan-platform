@@ -1386,6 +1386,8 @@
       "slot_taken": "This schedule already has a lesson at the same time. Pick another time.",
       "teacher_clash": "The teacher now has another lesson at this time. Pick another time or write an override reason.",
       "rule_not_active": "This schedule is paused or has ended, so it can't be edited",
+      "series_rule": "This lesson belongs to a group course. Change or cancel this lesson only, or edit the times on the group's page.",
+      "group_lesson": "This lesson belongs to a group course, so one family's yes doesn't confirm it.",
       "no_rule": "This lesson isn't part of a weekly schedule. Change or cancel this lesson only.",
       "no_occurrences": "No lessons in this period. Pick an earlier start date.",
       "range_too_large": "The period is too long. Pick a month or less.",

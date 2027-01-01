@@ -1,14 +1,11 @@
 import {
-  joinNames,
   lessonReminder24hMessage,
   lessonReminderMessage,
-  lessonWhenText,
   localDayStart,
   reminderDue,
 } from '@ab/shared';
 import type { LessonStatus } from '@ab/catalog';
-import { RIYADH_TZ } from '@ab/time';
-import type { PushEvent } from '@/common/push/push.service';
+import { countsOnPackage } from '@ab/schedule';
 import { queuedRow, type QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import type { StaffOnRecord } from './staff-reachable';
 import { teacherReminderDue } from './teacher-due';
@@ -36,7 +33,9 @@ export interface ReminderLesson {
     | ({ id: string; display_name_ar: string; phone_e164: string | null; tz: string; meeting_mode?: string | null } & StaffOnRecord)
     | null;
   students: { id: string; name: string; code?: string | null; guardian: ReminderGuardian | null }[];
-  rule?: { package: string | null } | null;
+  /** Its package (a trial follows trial_lessons_platform) and what it counts on (no rule = the
+   * package); each optional in fakes. */
+  rule?: { package?: string | null; counted_on?: string } | null;
 }
 
 export interface ReminderPlanInput {
@@ -79,8 +78,13 @@ function byGuardian(lesson: ReminderLesson): { guardian: ReminderGuardian; names
   return [...groups.values()];
 }
 
+/** That text has a confirm and a reschedule button: one family never answers for a group. */
+const asksDayBefore = (lesson: ReminderLesson, { dayBefore }: ReminderPlanInput): boolean =>
+  dayBefore && countsOnPackage(lesson.rule);
+
 function guardianRows(lesson: ReminderLesson, input: ReminderPlanInput): QueuedMessage[] {
   const startsAt = new Date(lesson.starts_at);
+  const dayBefore = asksDayBefore(lesson, input);
   const { minutesBefore, now } = input;
   const rows: QueuedMessage[] = [];
   for (const { guardian, names } of byGuardian(lesson)) {
@@ -90,7 +94,7 @@ function guardianRows(lesson: ReminderLesson, input: ReminderPlanInput): QueuedM
       const template = lessonReminderMessage(message);
       rows.push(queuedRow({ ...to, template, dedupKey: `lesson_reminder:${lesson.id}:${guardian.id}` }));
     }
-    if (input.dayBefore && reminderDue({ kind: 'day_before', startsAt, tz: guardian.tz, minutesBefore, sendAtLocal: input.dayBeforeAt, now })) {
+    if (dayBefore && reminderDue({ kind: 'day_before', startsAt, tz: guardian.tz, minutesBefore, sendAtLocal: input.dayBeforeAt, now })) {
       const template = lessonReminder24hMessage({ ...message, lessonId: lesson.id });
       const dedupKey = `lesson_reminder_24h:${lesson.id}:${guardian.id}`;
       // "Tomorrow" is only true until the lesson's day starts for the guardian; never sent later.
@@ -122,29 +126,4 @@ export function planReminders(input: ReminderPlanInput): QueuedMessage[] {
   return input.lessons
     .filter((l) => isOpen(l.status) && Date.parse(l.starts_at) > input.now.getTime())
     .flatMap((l) => [...guardianRows(l, input), ...(input.teacherReminders === false ? [] : teacherRow(l, input))]);
-}
-
-/**
- * R-MOB-01 lesson_needs_confirmation (docs/12 §6): at the same-day reminder time
- * (lesson_reminder minutes_before) the lesson is still `scheduled` — nobody confirmed it.
- * PushService's dedup key (lesson id) makes it once per lesson.
- */
-export function needsConfirmation(lessons: readonly ReminderLesson[], at: { now: Date; minutesBefore: number }): ReminderLesson[] {
-  const t = at.now.getTime();
-  return lessons.filter((l) => {
-    const start = Date.parse(l.starts_at);
-    return l.status === 'scheduled' && start > t && start - at.minutesBefore * 60_000 <= t;
-  });
-}
-
-/** The push for one such lesson. One text for every admin, so the time is the academy's (Riyadh). */
-export function confirmationPush(lesson: ReminderLesson): PushEvent {
-  return {
-    subject: lesson.id,
-    vars: {
-      names: joinNames(lesson.students.map((s) => s.name)),
-      when: lessonWhenText(new Date(lesson.starts_at), RIYADH_TZ),
-    },
-    data: { lessonId: lesson.id },
-  };
 }
