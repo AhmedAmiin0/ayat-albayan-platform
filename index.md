@@ -17,6 +17,13 @@ The built staff app in a browser, at 1280 and 390 wide, light and dark.
 - [settings-parts-390-dark.png](web/settings-parts-390-dark.png): 390 wide, dark
 - [settings-parts-390-light.png](web/settings-parts-390-light.png): 390 wide, light
 
+### Settings: turning a part on asks first, and names what older apps miss.
+
+- [settings-turn-on-1280-dark.png](web/settings-turn-on-1280-dark.png): 1280 wide, dark
+- [settings-turn-on-1280-light.png](web/settings-turn-on-1280-light.png): 1280 wide, light
+- [settings-turn-on-390-dark.png](web/settings-turn-on-390-dark.png): 390 wide, dark
+- [settings-turn-on-390-light.png](web/settings-turn-on-390-light.png): 390 wide, light
+
 ### Settings: the kinds of papers, and the switch of the weekly copy (off).
 
 - [settings-papers-1280-dark.png](web/settings-papers-1280-dark.png): 1280 wide, dark
@@ -121,6 +128,20 @@ The built staff app in a browser, at 1280 and 390 wide, light and dark.
 - [leave-picker-1280-light.png](web/leave-picker-1280-light.png): 1280 wide, light
 - [leave-picker-390-dark.png](web/leave-picker-390-dark.png): 390 wide, dark
 - [leave-picker-390-light.png](web/leave-picker-390-light.png): 390 wide, light
+
+### Schedule: a lesson somebody stands in for, with the way to change that.
+
+- [lesson-stand-in-1280-dark.png](web/lesson-stand-in-1280-dark.png): 1280 wide, dark
+- [lesson-stand-in-1280-light.png](web/lesson-stand-in-1280-light.png): 1280 wide, light
+- [lesson-stand-in-390-dark.png](web/lesson-stand-in-390-dark.png): 390 wide, dark
+- [lesson-stand-in-390-light.png](web/lesson-stand-in-390-light.png): 390 wide, light
+
+### Schedule: another stand-in, or back to the regular teacher.
+
+- [lesson-stand-in-change-1280-dark.png](web/lesson-stand-in-change-1280-dark.png): 1280 wide, dark
+- [lesson-stand-in-change-1280-light.png](web/lesson-stand-in-change-1280-light.png): 1280 wide, light
+- [lesson-stand-in-change-390-dark.png](web/lesson-stand-in-change-390-dark.png): 390 wide, dark
+- [lesson-stand-in-change-390-light.png](web/lesson-stand-in-change-390-light.png): 390 wide, light
 
 ## Phone
 
