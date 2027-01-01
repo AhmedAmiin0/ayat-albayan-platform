@@ -1,0 +1,174 @@
+-- A place on a lesson that does not count on the student's package (R-SCH-13). `chargeable` alone
+-- cannot say so: a submitted report, an outcome, a move or the horizon job writes it again.
+--   schedule_rule_students.counted, lesson_students.counted: false = this place was given free.
+--   lesson_students_counted_inherit: a new lesson takes it from its rule's student, a moved lesson
+--     from the one it replaces.
+--   lesson_students_instant_not_chargeable (20261229000810): a place that does not count is never
+--     chargeable, whichever writer sets it; the other two conditions are the older text.
+--   apply_lesson_changes (20261219000300): a rule that replaces another keeps it per student;
+--     every other line is the same function, search_path and grants.
+-- Every row there is gets true, so every answer stays the one of before.
+-- RLS: both tables keep their policies; only the service role writes them.
+-- SQL test: e2e/tests/teaching/lesson-students/counted.sql.spec.ts
+-- MANUAL ROLLBACK, after the code's and 20261230000110's: re-run the two functions from the files
+--   named above; drop trigger lesson_students_counted_inherit on public.lesson_students; drop
+--   function public.lesson_students_counted_inherit(); then drop both columns. Free places become
+--   counted ones at the next report: end them first.
+
+set local lock_timeout = '5s';
+
+alter table public.schedule_rule_students add column if not exists counted boolean not null default true;
+alter table public.lesson_students add column if not exists counted boolean not null default true;
+
+comment on column public.lesson_students.counted is
+  'false: this place never uses the student''s package, whatever the outcome (R-SCH-13).';
+comment on column public.schedule_rule_students.counted is
+  'false: the lessons this rule makes never use the student''s package (R-SCH-13).';
+
+create or replace function public.lesson_students_counted_inherit() returns trigger
+  language plpgsql set search_path = '' as $$
+begin
+  if new.counted and exists (
+    select 1 from public.lessons l
+      left join public.schedule_rule_students rs on rs.rule_id = l.rule_id and rs.student_id = new.student_id
+      left join public.lesson_students was
+        on was.lesson_id = l.rescheduled_from_id and was.student_id = new.student_id
+     where l.id = new.lesson_id and not coalesce(was.counted, rs.counted, true)
+  ) then
+    new.counted := false;
+  end if;
+  return new;
+end $$;
+-- Before lesson_students_instant_not_chargeable: triggers of one event fire in the order of names.
+drop trigger if exists lesson_students_counted_inherit on public.lesson_students;
+create trigger lesson_students_counted_inherit before insert on public.lesson_students
+  for each row execute function public.lesson_students_counted_inherit();
+
+create or replace function public.lesson_students_instant_not_chargeable()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.chargeable and (not new.counted or exists (
+    select 1 from public.lessons l
+      left join public.schedule_rules r on r.id = l.rule_id
+     where l.id = new.lesson_id
+       and (l.instant or coalesce(r.counted_on, 'package') <> 'package')
+  )) then
+    new.chargeable := false;
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function public.apply_lesson_changes(p jsonb) returns void
+  language plpgsql set search_path = '' as $$
+declare
+  v_actor uuid := (p ->> 'actor')::uuid;
+  c record;
+begin
+  -- The teachers of the lessons it changes too, before any row lock: change_course moves lessons
+  -- in one call and inserts in a later one, and edit_lesson_time takes the teacher, then the row.
+  perform public.lock_teachers(array(
+    select (x ->> 'teacher_id')::uuid from jsonb_array_elements(coalesce(p -> 'lessons', '[]'::jsonb)) x
+    union
+    select l.teacher_id from public.lessons l
+     where l.id in (select (ch ->> 'id')::uuid
+                      from jsonb_array_elements(coalesce(p -> 'changes', '[]'::jsonb)) ch)));
+
+  if p ? 'end_rule' then
+    -- Ended now when nothing is left: the last day is before today or before the rule starts.
+    update public.schedule_rules s
+       set ends_on = greatest(s.starts_on - 1, e.ends_on),
+           status = case
+             when e.ends_on < greatest(s.starts_on, (now() at time zone s.tz)::date) then 'ended'
+             else 'active' end::public.schedule_rule_status
+      from (select (p -> 'end_rule' ->> 'ends_on')::date as ends_on) e
+     where s.id = (p -> 'end_rule' ->> 'id')::uuid and s.status = 'active';
+    if not found then
+      raise exception 'rule_not_active' using errcode = 'P0001';
+    end if;
+  end if;
+
+  for c in
+    select * from jsonb_to_recordset(coalesce(p -> 'changes', '[]'::jsonb)) as x(
+      id uuid, from_status public.lesson_status, to_status public.lesson_status,
+      cancel_reason text, confirmed_at timestamptz, confirmed_by uuid,
+      attendance public.attendance, chargeable boolean, students jsonb)
+  loop
+    update public.lessons l
+       set status = c.to_status,
+           cancel_reason = coalesce(c.cancel_reason, l.cancel_reason),
+           confirmed_at = coalesce(c.confirmed_at, l.confirmed_at),
+           confirmed_by = coalesce(c.confirmed_by, l.confirmed_by)
+     where l.id = c.id and l.status = c.from_status;
+    if not found then
+      raise exception 'invalid_transition' using errcode = 'P0001', detail = c.id::text;
+    end if;
+    update public.lesson_students ls
+       set attendance = coalesce(c.attendance, ls.attendance),
+           chargeable = coalesce(c.chargeable, ls.chargeable)
+     where ls.lesson_id = c.id;
+    update public.lesson_students ls
+       set attendance = coalesce(s.attendance, ls.attendance),
+           chargeable = coalesce(s.chargeable, ls.chargeable)
+      from jsonb_to_recordset(coalesce(c.students, '[]'::jsonb))
+        as s(student_id uuid, attendance public.attendance, chargeable boolean)
+     where ls.lesson_id = c.id and ls.student_id = s.student_id;
+  end loop;
+
+  if p ? 'new_rule' then
+    insert into public.schedule_rules (id, teacher_id, duration_min, start_time_local, tz, byday,
+                                       starts_on, ends_on, meeting_link, package,
+                                       created_from_lead_id, subscription_id, first_rule_id,
+                                       created_by)
+    select r.id, r.teacher_id, r.duration_min, r.start_time_local, r.tz, r.byday, r.starts_on,
+           r.ends_on, r.meeting_link, r.package, r.created_from_lead_id, r.subscription_id,
+           r.first_rule_id, v_actor
+    from jsonb_to_record(p -> 'new_rule') as r(
+      id uuid, teacher_id uuid, duration_min smallint, start_time_local time, tz text,
+      byday smallint[], starts_on date, ends_on date, meeting_link text,
+      package public.package_size, created_from_lead_id uuid, subscription_id uuid,
+      first_rule_id uuid);
+    -- A place that does not count on the package stays so on the rule that replaces this one.
+    insert into public.schedule_rule_students (rule_id, student_id, counted)
+    select (p -> 'new_rule' ->> 'id')::uuid, s::uuid, coalesce(was.counted, true)
+    from jsonb_array_elements_text(p -> 'new_rule' -> 'student_ids') as s
+    left join public.schedule_rule_students was
+      on was.rule_id = (p -> 'end_rule' ->> 'id')::uuid and was.student_id = s::uuid;
+  end if;
+
+  perform public.raise_teacher_clash(coalesce(p -> 'lessons', '[]'::jsonb));
+
+  insert into public.lessons (id, rule_id, teacher_id, starts_at, ends_at, meeting_link,
+                              override_reason, rescheduled_from_id, created_by)
+  select x.id, x.rule_id, x.teacher_id, x.starts_at, x.ends_at, x.meeting_link,
+         x.override_reason, x.rescheduled_from_id, v_actor
+  from jsonb_to_recordset(coalesce(p -> 'lessons', '[]'::jsonb)) as x(
+    id uuid, rule_id uuid, teacher_id uuid, starts_at timestamptz, ends_at timestamptz,
+    meeting_link text, override_reason text, rescheduled_from_id uuid);
+  insert into public.lesson_students (lesson_id, student_id)
+  select x.id, s::uuid
+  from jsonb_to_recordset(coalesce(p -> 'lessons', '[]'::jsonb)) as x(id uuid, student_ids jsonb)
+  cross join lateral jsonb_array_elements_text(x.student_ids) as s;
+
+  insert into public.messages (direction, phone_e164, guardian_id, lesson_id, template_key,
+                               template_params, status, dedup_key, scheduled_for, created_by)
+  select 'outbound', m.phone_e164, m.guardian_id, m.lesson_id, m.template_key,
+         m.template_params, 'queued', m.dedup_key, now(), v_actor
+  from jsonb_to_recordset(coalesce(p -> 'messages', '[]'::jsonb)) as m(
+    phone_e164 text, guardian_id uuid, lesson_id uuid, template_key text,
+    template_params jsonb, dedup_key text)
+  on conflict (dedup_key) do nothing;
+
+  if p ? 'audit' then
+    insert into public.audit_log (actor_id, entity, entity_id, action, before, after)
+    select v_actor, a.entity, a.entity_id, a.action, a.before, a.after
+    from jsonb_to_record(p -> 'audit') as a(entity text, entity_id uuid, action text,
+                                            before jsonb, after jsonb);
+  end if;
+end $$;
+
+revoke execute on function public.apply_lesson_changes(jsonb) from public, anon, authenticated;
+grant execute on function public.apply_lesson_changes(jsonb) to service_role;
