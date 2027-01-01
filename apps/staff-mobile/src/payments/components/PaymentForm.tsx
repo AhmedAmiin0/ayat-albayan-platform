@@ -45,6 +45,7 @@ export function PaymentForm(props: PaymentFormProps) {
   const { sub, packages, onHold, onRetry } = props;
   const v = usePaymentForm(props);
   const { draft, errors, set } = v;
+  const due = dueOf(sub, sub.paid);
   const setDay = (daysAgo: number) => set({ daysAgo });
 
   return (
@@ -58,11 +59,7 @@ export function PaymentForm(props: PaymentFormProps) {
           error={errors.amount}
           locked={v.sending}
         />
-        <ShortfallNote
-          amountText={draft.amountText}
-          due={dueOf(sub, sub.paid)}
-          currency={sub.currency}
-        />
+        <ShortfallNote amountText={draft.amountText} due={due} currency={sub.currency} />
         <MethodField
           value={draft.method}
           onChange={(method) => v.edit((d) => withMethod(d, method))}
