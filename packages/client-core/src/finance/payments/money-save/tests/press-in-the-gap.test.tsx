@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useMoneySave } from '../use-money-save';
@@ -22,8 +23,9 @@ afterEach(() => {
 /** The real button, pressed again the moment that it is on again. */
 async function pressedAsSoonAsOn(fits: boolean) {
   const ids: string[] = [];
-  const told: number[] = [];
+  const amounts: string[] = [];
   const Form = () => {
+    const [amount, setAmount] = useState('40');
     const form = useMoneySave<typeof BOOKED, typeof BOOKED>({
       target: 'payment p1',
       standing: 0,
@@ -34,9 +36,13 @@ async function pressedAsSoonAsOn(fits: boolean) {
         return BOOKED;
       },
       fits: () => fits,
-      onAnswer: () => told.push(ids.length),
+      onAnswer: () => setAmount('none'),
     });
-    return <button disabled={form.saving || form.finished} onClick={() => form.send(BOOKED)} />;
+    const press = () => {
+      amounts.push(amount);
+      form.send(BOOKED);
+    };
+    return <button disabled={form.blocked} onClick={press} />;
   };
   root.render(
     <QueryClientProvider client={new QueryClient()}>
@@ -45,10 +51,8 @@ async function pressedAsSoonAsOn(fits: boolean) {
   );
   await drawn();
   const button = document.querySelector('button') ?? expect.fail('no button');
-  const toldBefore: number[] = [];
   const press = () => {
     if (button.disabled || ids.length >= PRESSES) return;
-    toldBefore.push(told.length);
     button.click();
   };
   const watcher = new MutationObserver(press);
@@ -56,15 +60,15 @@ async function pressedAsSoonAsOn(fits: boolean) {
   press();
   for (let i = 0; i < 10 * PRESSES; i += 1) await drawn();
   watcher.disconnect();
-  return { ids, toldBefore };
+  return { ids, amounts };
 }
 
 it('a press as soon as the button is on sends nothing once the save was answered as asked', async () => {
   expect((await pressedAsSoonAsOn(true)).ids).toEqual(['r1']);
 });
 
-it('after another booking was answered the button is on only once the form was told of it', async () => {
-  const { ids, toldBefore } = await pressedAsSoonAsOn(false);
+it('after another booking was answered the button is on only with what the form made of it', async () => {
+  const { ids, amounts } = await pressedAsSoonAsOn(false);
   expect(ids).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
-  expect(toldBefore).toEqual([0, 1, 2, 3, 4]);
+  expect(amounts).toEqual(['40', 'none', 'none', 'none', 'none']);
 });
