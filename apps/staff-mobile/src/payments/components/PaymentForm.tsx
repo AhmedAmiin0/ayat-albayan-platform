@@ -20,7 +20,9 @@ interface Busy {
 
 function submitLabel({ saving, reading }: Busy, draft: PaymentDraft): string {
   if (!saving) return reading ? t.common.loading : t.payments.mobile.record;
-  return draft.receipt || draft.attachments.some((a) => a.kind === 'file') ? t.payments.uploading : t.common.saving;
+  return draft.receipt || draft.attachments.some((a) => a.kind === 'file')
+    ? t.payments.uploading
+    : t.common.saving;
 }
 
 interface PaymentFormProps {
@@ -67,12 +69,9 @@ export function PaymentForm(props: PaymentFormProps) {
         />
         <PaidDayPicker daysAgo={draft.daysAgo} onChange={setDay} now={v.now} />
         {draft.method === 'bank' ? (
-          <AttachmentsField
-            value={draft.attachments}
-            onChange={(attachments) => set({ attachments })}
-          />
+          <AttachmentsField value={draft.attachments} onAdd={v.addFile} onRemove={v.removeFile} />
         ) : (
-          <ReceiptPicker receipt={draft.receipt} onChange={(receipt) => set({ receipt })} />
+          <ReceiptPicker receipt={draft.receipt} onChange={v.addFile} />
         )}
       </LockedFields>
       {v.earlier ? <ErrorLine message={v.earlier} /> : null}

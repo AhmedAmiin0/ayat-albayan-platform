@@ -13,6 +13,7 @@ import { checkDraft, emptyDraft, type PaymentDraft } from '@/payments/lib/paymen
 import { type ReadState, waitsFor } from '@/payments/lib/read-state';
 import { useRecordPayment } from './record-payment';
 import { useCloseFinished } from './use-close-finished';
+import { usePaymentFiles } from './use-payment-files';
 
 type Booked = Pick<PaymentView, 'amount' | 'currency'>;
 
@@ -75,11 +76,14 @@ export function usePaymentForm(options: PaymentFormOptions) {
     onHold(sub.id);
     setDraft(next);
   };
+  const locked = [saving, finished].includes(true);
+  const files = usePaymentFiles({ subscriptionId: sub.id, locked, edit });
   return {
     now,
     draft,
     errors: tried ? check.errors : {},
     edit,
+    ...files,
     set: (patch: Partial<PaymentDraft>) => edit((d) => ({ ...d, ...patch })),
     submit: () => {
       setTried(true);

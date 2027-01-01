@@ -24,7 +24,12 @@ export interface PaymentDraft {
   attachments: Attachment[];
 }
 
-export const emptyDraft: PaymentDraft = { amountText: '', daysAgo: 0, receipt: null, attachments: [] };
+export const emptyDraft: PaymentDraft = {
+  amountText: '',
+  daysAgo: 0,
+  receipt: null,
+  attachments: [],
+};
 
 /**
  * The method picked. Onto a bank transfer the slip already picked becomes its first attachment;
@@ -32,8 +37,16 @@ export const emptyDraft: PaymentDraft = { amountText: '', daysAgo: 0, receipt: n
  */
 export function withMethod(draft: PaymentDraft, method: PaymentMethod): PaymentDraft {
   if (method !== 'bank') return { ...draft, method, attachments: [] };
-  const attachments = draft.receipt ? withAttachment(draft.attachments, { kind: 'file', receipt: draft.receipt }) : draft.attachments;
+  const attachments = draft.receipt
+    ? withAttachment(draft.attachments, { kind: 'file', receipt: draft.receipt })
+    : draft.attachments;
   return { ...draft, method, receipt: null, attachments };
+}
+
+/** A picked file, which may be read only after another method was chosen. */
+export function withFile(draft: PaymentDraft, receipt: Receipt): PaymentDraft {
+  if (draft.method !== 'bank') return { ...draft, receipt };
+  return { ...draft, attachments: withAttachment(draft.attachments, { kind: 'file', receipt }) };
 }
 
 // An unused cancel is never owed; a stopped package (991) owes its stored
