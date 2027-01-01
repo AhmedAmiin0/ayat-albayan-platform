@@ -7,7 +7,7 @@ const live = (over: Partial<typeof SETTING_DEFAULTS>) =>
     .parts.filter((p) => p.live)
     .map((p) => p.part);
 
-describe('hrSettingsView (docs/81-hr.md §1, §2)', () => {
+describe('hrSettingsView (docs/83-hr.md §1, §2)', () => {
   it('starts with every switch off and the defaults of the table', () => {
     const view = hrSettingsView(SETTING_DEFAULTS);
     expect(hrSettingsViewSchema.parse(view)).toEqual(view);

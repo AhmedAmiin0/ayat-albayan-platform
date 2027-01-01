@@ -1,5 +1,5 @@
 -- module: hr
--- The end of somebody's work (docs/81-hr.md §6): the last day and how it ended on the person, and
+-- The end of somebody's work (docs/83-hr.md §6): the last day and how it ended on the person, and
 -- the contract that runs over that day closed on it, in one transaction.
 --
 -- 1. staff_contracts.closed_on, until_day_was: the day such a closing wrote and the last day it

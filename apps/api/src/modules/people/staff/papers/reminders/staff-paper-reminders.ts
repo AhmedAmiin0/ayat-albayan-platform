@@ -14,7 +14,7 @@ const LOOK_AHEAD_DAYS = 366;
 
 const isMorning = ({ now, tz }: AcademyClock): boolean => hhmmIn(now, tz) >= MORNING;
 
-/** Reminds of the papers and contracts that end (docs/81-hr.md §6), each once a reminder day. */
+/** Reminds of the papers and contracts that end (docs/83-hr.md §6), each once a reminder day. */
 @Injectable()
 export class StaffPaperReminders {
   constructor(

@@ -46,7 +46,7 @@ test("the chip: the student's day as «الحضور» says it; a cancelled or mo
   expect(rowChip(logRow({ kind: null, status: 'rescheduled' }), on).label).toBe(t.enums.lessonStatus.rescheduled);
 });
 
-test('a lesson somebody else holds this time never reads as moved (docs/81 §5.7)', () => {
+test('a lesson somebody else holds this time never reads as moved (docs/83 §5.7)', () => {
   const given = logRow({ kind: null, status: 'rescheduled', given_to_stand_in: true });
   expect(rowChip(given, on)).toEqual({
     ...lessonStatusStyle.rescheduled,

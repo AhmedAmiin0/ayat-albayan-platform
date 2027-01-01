@@ -64,7 +64,7 @@ async function savedRights(dialog: Dialog) {
   return mockApi.writes()[0]?.body;
 }
 
-describe('the staff rights in the matrix of a role (docs/81 §4)', () => {
+describe('the staff rights in the matrix of a role (docs/83 §4)', () => {
   it('every part off: the sections of today', async () => {
     const dialog = await openRole([]);
     const today = permissionGroups().filter(({ area }) => area !== 'hr');

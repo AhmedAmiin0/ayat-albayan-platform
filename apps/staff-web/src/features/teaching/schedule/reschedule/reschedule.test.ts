@@ -58,7 +58,7 @@ describe('rescheduleBody (R-SCH-07)', () => {
     expect(JSON.stringify(rescheduleBody({ ...move, scope: 'rule' }))).not.toContain(timeOffId);
   });
 
-  it('«this and later» from a stand-in’s lesson keeps the regular teacher (docs/81 §5.4)', () => {
+  it('«this and later» from a stand-in’s lesson keeps the regular teacher (docs/83 §5.4)', () => {
     const regular = { ...L.teacher, id: '7f1c2a3e-1b2c-4d5e-8f90-123456789abc' };
     const lesson = { ...L, regular_teacher: regular };
     expect(rescheduleBody({ lesson, scope: 'rule', startsAt: AT, byday: [] })).toMatchObject({

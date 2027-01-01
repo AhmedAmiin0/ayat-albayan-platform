@@ -15,7 +15,7 @@ const OFF = timeOffFixture({
   reason: 'سفر',
 });
 
-describe('days off in the zone of the teacher (docs/81 §5)', () => {
+describe('days off in the zone of the teacher (docs/83 §5)', () => {
   it('whole days there read as days, wherever the reader sits', () => {
     const text = formatTimeOff(OFF.starts_at, OFF.ends_at, { cycle: '12', locale, tz: CAIRO });
     expect(text).toContain('17');

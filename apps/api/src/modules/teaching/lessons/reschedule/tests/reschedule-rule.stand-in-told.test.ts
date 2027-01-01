@@ -57,7 +57,7 @@ function setup(moved: ReturnType<typeof row>[], teacherId = TEACHER_ID) {
   return { ...deps, heard, move, off };
 }
 
-describe('a series move that takes a stand-in’s lesson (docs/81 §5.7)', () => {
+describe('a series move that takes a stand-in’s lesson (docs/83 §5.7)', () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date('2026-10-02T10:00:00Z'), toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 

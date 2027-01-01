@@ -5,7 +5,7 @@ import { teacher } from '../../support/people/hr';
 import { undecidedOf } from '../../support/teaching/leave-answers';
 import { keepInLeave, leave, lessonAt, openLeaves } from '../../support/teaching/stand-in';
 
-// «As usual» counts for the hour and the days it was given for (docs/81-hr.md §5.2), by the same
+// «As usual» counts for the hour and the days it was given for (docs/83-hr.md §5.2), by the same
 // words in keep_lesson_in_leave, leaves_with_open_lessons and lessons_undecided_in_leave. Rolled
 // back; database only.
 

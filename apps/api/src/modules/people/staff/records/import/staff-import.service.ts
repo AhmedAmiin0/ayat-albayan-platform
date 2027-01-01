@@ -7,7 +7,7 @@ import { StaffImportRepo } from '@/modules/people/staff/records/store';
 /** Many names are written in one word or in two. It is only a hint: an extra match does no harm. */
 const nameKey = (name: string): string => normalizeArabic(name).replaceAll(' ', '');
 
-/** Teachers and staff logins that have no file yet, never a test account (docs/81-hr.md §6). */
+/** Teachers and staff logins that have no file yet, never a test account (docs/83-hr.md §6). */
 @Injectable()
 export class StaffImportService {
   constructor(

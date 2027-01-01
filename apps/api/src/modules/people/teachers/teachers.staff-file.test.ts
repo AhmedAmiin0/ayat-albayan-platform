@@ -13,7 +13,7 @@ import { TeachersModule } from './teachers.module';
 import { TeachersRepo } from './teachers.repo';
 
 // A sign-in code goes to the number of the teacher's record, and whoever signs in reads that
-// person's papers, so another number asks the rule of the staff file (docs/81-hr.md §4).
+// person's papers, so another number asks the rule of the staff file (docs/83-hr.md §4).
 
 const OFFICE = { id: 'a0000000-0000-4000-8000-000000000001', email: null, role: 'sales' } as const;
 const ID = '6f1c2b8e-0d0a-4c8e-9a51-2a6b0f6d9e11';

@@ -7,7 +7,7 @@ import type { StaffCreateBody, StaffPatchBody } from './file.types';
 import { givesAnotherLogin } from './person-change';
 import { StaffMemberWriter } from './staff-member.writer';
 
-/** One person's file (docs/81-hr.md §6). */
+/** One person's file (docs/83-hr.md §6). */
 @Injectable()
 export class StaffFileService {
   constructor(

@@ -14,7 +14,7 @@ const STAFF_ACTIONS = ['staff', 'departments', 'staffPapers', 'myPapers', 'paper
 const leftOut = (names: object, values: typeof OFF) =>
   Object.keys(names).filter((name) => !offeredNames(names, values).includes(name));
 
-describe('the names a filter of the activity log offers (docs/81 §1)', () => {
+describe('the names a filter of the activity log offers (docs/83 §1)', () => {
   it('while every part is off, none that only the staff module writes', () => {
     for (const off of [OFF, { ...OFF, hr_enabled: true }]) {
       expect(leftOut(entities, off)).toEqual(STAFF_ITEMS);

@@ -4,7 +4,7 @@ import { TeacherStudentScope } from '@/modules/people/teacher-students/scope';
 import { studentIdsOf } from './teacher-students.mapper';
 import { type TeacherLessonRow, TeacherStudentsRepo } from './teacher-students.repo';
 
-/** The teacher's lessons, naming only the students who are the teacher's now (docs/81 §5.10). */
+/** The teacher's lessons, naming only the students who are the teacher's now (docs/83 §5.10). */
 @Injectable()
 export class ScopedTeacherStudentsRepo extends TeacherStudentsRepo {
   constructor(

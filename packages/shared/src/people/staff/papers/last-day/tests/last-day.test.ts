@@ -4,7 +4,7 @@ import { lastDayState } from '../last-day';
 const RIYADH = 'Asia/Riyadh';
 const at = (now: string, tz = RIYADH) => ({ now: new Date(now), tz });
 
-describe('lastDayState: how long a paper or contract still runs (docs/81 §6)', () => {
+describe('lastDayState: how long a paper or contract still runs (docs/83 §6)', () => {
   const noon = at('2026-12-22T09:00:00Z');
 
   it.each([

@@ -23,7 +23,7 @@ async function counted(query: Counted): Promise<number> {
 const of = (id: string | null, query: (id: string) => Counted): Promise<number> =>
   id === null ? Promise.resolve(0) : counted(query(id));
 
-/** What is still open of somebody who leaves, one number an item (docs/81-hr.md §6). */
+/** What is still open of somebody who leaves, one number an item (docs/83-hr.md §6). */
 @Injectable()
 export class StaffOpenWorkRepo {
   constructor(@Inject(DB) private readonly db: Db) {}

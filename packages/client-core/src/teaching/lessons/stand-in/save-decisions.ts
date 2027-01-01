@@ -20,7 +20,7 @@ async function saveOne<C extends LeaveChoice>(
 }
 
 /**
- * Saves one decision after the other (docs/81 §5.3): each row answers for itself as soon as it is
+ * Saves one decision after the other (docs/83 §5.3): each row answers for itself as soon as it is
  * known, a refused one stays open and the rest go on, so a stop in the middle loses nothing.
  */
 export const saveDecisions = ({

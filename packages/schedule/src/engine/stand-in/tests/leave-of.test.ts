@@ -5,7 +5,7 @@ import { span } from './teacher.builder';
 const lesson = span('2027-01-18T14:00:00Z', '2027-01-18T15:00:00Z');
 const leave = (id: string, start: string, end: string) => ({ id, ...span(start, end) });
 
-describe('leaveOf: a lesson is in a leave when the two overlap at all (docs/81 §5)', () => {
+describe('leaveOf: a lesson is in a leave when the two overlap at all (docs/83 §5)', () => {
   it.each([
     ['around it', '2027-01-17T21:00:00Z', '2027-01-20T21:00:00Z', 'a'],
     ['ending inside it', '2027-01-17T21:00:00Z', '2027-01-18T14:01:00Z', 'a'],

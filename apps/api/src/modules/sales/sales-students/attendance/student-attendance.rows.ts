@@ -3,7 +3,7 @@ import type { Attendance, LessonStatus, PackageSize } from '@ab/catalog';
 
 // The rows StudentAttendanceRepo reads (whitelisted columns; docs/46 C5, docs/47).
 
-/** Who holds a lesson, and for whom while standing in (docs/81-hr.md §5.4). */
+/** Who holds a lesson, and for whom while standing in (docs/83-hr.md §5.4). */
 type LessonHolder = Pick<Tables<'lessons'>, 'starts_at' | 'teacher_id' | 'stand_in_for'>;
 
 /**

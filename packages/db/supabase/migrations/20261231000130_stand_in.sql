@@ -1,5 +1,5 @@
 -- module: hr
--- A stand-in for one lesson (docs/81-hr.md §5.4).
+-- A stand-in for one lesson (docs/83-hr.md §5.4).
 --
 -- 1. lessons.stand_in_for: the regular teacher of a lesson that another teacher holds this once;
 --    null = the present teacher is the regular one. Only the API marks a new stand-in, while the

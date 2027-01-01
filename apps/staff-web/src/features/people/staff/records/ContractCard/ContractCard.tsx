@@ -5,7 +5,7 @@ import { ContractDialog } from './ContractDialog';
 import { PastContracts } from './PastContracts';
 import { useContractCard } from './use-contract-card';
 
-/** The contract that runs, the one after it, and the way to the ones before (docs/81 §6). */
+/** The contract that runs, the one after it, and the way to the ones before (docs/83 §6). */
 export function ContractCard(props: ContractCardProps) {
   const { form, card, ...v } = useContractCard(props);
   return (

@@ -1,5 +1,5 @@
 -- module: hr
--- A changed paper told to the server and to the open pages (docs/81-hr-plan.md):
+-- A changed paper told to the server and to the open pages (docs/83-hr-plan.md):
 -- staff_paper.changed after every write of staff_papers, through staff_tell (staff_live). Ids only,
 -- never a title, a kind or a day. A paper that replaces another tells both, with one nudge.
 -- Expand only, idempotent.

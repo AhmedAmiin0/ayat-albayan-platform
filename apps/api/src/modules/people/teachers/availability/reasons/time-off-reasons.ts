@@ -13,7 +13,7 @@ const isOffice = (viewer: AuthUser): boolean =>
   viewer.role !== 'teacher' && can(viewer, 'availability.write');
 
 /**
- * Who reads the reason typed for days off, while the leave lessons part is on (docs/81 §5.11):
+ * Who reads the reason typed for days off, while the leave lessons part is on (docs/83 §5.11):
  * that teacher and the office. Everybody else reads the days alone.
  */
 @Injectable()

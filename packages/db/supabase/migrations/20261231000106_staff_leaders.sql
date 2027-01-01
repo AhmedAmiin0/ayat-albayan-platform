@@ -1,5 +1,5 @@
 -- module: hr
--- Who leads whom (docs/81-hr.md §4).
+-- Who leads whom (docs/83-hr.md §4).
 --
 -- 1. staff_leader_of(member): manager_id, else the leader of the department, else nobody; never the
 --    person. Every list and decision of a leader asks this one function. A leader who has ended is

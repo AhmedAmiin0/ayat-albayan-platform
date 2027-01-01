@@ -9,7 +9,7 @@ interface LinkedLesson {
 }
 
 /**
- * Where a link sent for a lesson leads after the lesson moved (docs/81 §5.7): to the one that took
+ * Where a link sent for a lesson leads after the lesson moved (docs/83 §5.7): to the one that took
  * its place at the same hour, while the leave lessons part is on. Whoever opens the link is
  * checked against that lesson, so the first teacher's link does not enter the stand-in's room.
  */

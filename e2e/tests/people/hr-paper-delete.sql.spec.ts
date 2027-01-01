@@ -13,7 +13,7 @@ import {
 } from '../../support/people/hr-papers';
 import { asApi } from '../../support/people/hr-records';
 
-// staff_paper_claim and staff_paper_hide (docs/81-hr.md §6): deleting a paper as the API does it,
+// staff_paper_claim and staff_paper_hide (docs/83-hr.md §6): deleting a paper as the API does it,
 // around the removal of its file. Rolled back.
 
 const SOON = '2027-03-10';

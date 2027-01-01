@@ -6,7 +6,7 @@ import { staffEndingSchema, staffEndSchema, staffEndUndoQuerySchema } from './en
 const params = z.object({ id: id() });
 const access = { permissions: ['staff.write'], tags: ['staff'] } as const;
 
-/** The end of somebody's work (docs/81 §6). */
+/** The end of somebody's work (docs/83 §6). */
 export const staffEndingRoutes = {
   open: defineRoute({
     method: 'GET',

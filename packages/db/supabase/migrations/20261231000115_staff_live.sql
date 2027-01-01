@@ -1,5 +1,5 @@
 -- module: hr
--- A change of the staff file told to the server and to the open pages (docs/81-hr-plan.md).
+-- A change of the staff file told to the server and to the open pages (docs/83-hr-plan.md).
 --
 -- 1. staff_tell(kind, payload): the outbox row (enqueue_domain_event), one for the same payload in
 --    one transaction, and one broadcast a kind and transaction: a page re-reads by the kind alone,

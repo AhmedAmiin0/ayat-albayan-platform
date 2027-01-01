@@ -25,7 +25,7 @@ beforeEach(() => {
   mockApi.reset();
 });
 
-describe('the leaves whose lessons need a stand-in (docs/81 §5.2)', () => {
+describe('the leaves whose lessons need a stand-in (docs/83 §5.2)', () => {
   it('one row a leave: the teacher, the days, how many lessons, and the way in', async () => {
     mockApi.answer('GET', '/lessons/in-leave', leaveList(4));
     renderLeave(<LeaveListPage />);

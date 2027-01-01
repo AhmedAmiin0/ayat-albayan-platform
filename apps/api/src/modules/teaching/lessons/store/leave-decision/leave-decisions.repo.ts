@@ -14,7 +14,7 @@ interface Span {
 
 const SPAN = 'teacher_id, starts_at, ends_at' as const;
 
-/** As the leaves list has it (docs/81 §5.2): the two overlap at all; touching ends do not. */
+/** As the leaves list has it (docs/83 §5.2): the two overlap at all; touching ends do not. */
 const touches = (lesson: Span, leave: Span): boolean =>
   lesson.teacher_id === leave.teacher_id &&
   Date.parse(lesson.starts_at) < Date.parse(leave.ends_at) &&

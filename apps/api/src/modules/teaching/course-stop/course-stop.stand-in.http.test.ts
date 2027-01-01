@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ADMIN, REQ, STOPPED, STUDENT, stopApp, SUB } from './course-stop.fakes';
 
-// Whoever was called in by name for a lesson of a stopped course hears it (docs/81-hr.md §5.7).
+// Whoever was called in by name for a lesson of a stopped course hears it (docs/83-hr.md §5.7).
 type App = Awaited<ReturnType<typeof stopApp>>;
 const URL = `/students/${STUDENT}/course-stop`;
 const BODY = { subscriptionId: SUB, reason: 'سفر الأسرة', clientRequestId: REQ };

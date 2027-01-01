@@ -22,7 +22,7 @@ function setup(answer: string) {
   return { keep, heard };
 }
 
-describe('KeepAndTell: the teacher hears that the lesson stays (docs/81 §5.7)', () => {
+describe('KeepAndTell: the teacher hears that the lesson stays (docs/83 §5.7)', () => {
   it('the answer is announced once, with who gave it and when', async () => {
     const { keep, heard } = setup('kept');
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-02T10:00:00Z') });

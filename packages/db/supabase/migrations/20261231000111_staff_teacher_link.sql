@@ -1,5 +1,5 @@
 -- module: hr
--- A login on file that is a teacher's, or becomes one (docs/81-hr.md §6): one person stays one row.
+-- A login on file that is a teacher's, or becomes one (docs/83-hr.md §6): one person stays one row.
 --
 -- 1. staff_teacher_fill: a row that is given a login also names that login's teacher, as
 --    staff_login_fill (staff_person_rules) does the other way round. So a second row for the same

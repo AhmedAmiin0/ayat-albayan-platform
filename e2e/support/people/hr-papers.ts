@@ -1,7 +1,7 @@
 import type { Tx } from '../core/rls';
 import { asApi } from './hr-records';
 
-// Papers and contracts for the hr-paper*.sql.spec.ts specs (docs/81-hr.md §6), written as the owner
+// Papers and contracts for the hr-paper*.sql.spec.ts specs (docs/83-hr.md §6), written as the owner
 // role, and the API's own writes of a paper.
 
 const DAY = '2027-01-01';

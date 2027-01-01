@@ -1,5 +1,5 @@
 -- module: hr
--- The office's cover list: its two reads and the answer «as usual» (docs/81-hr.md §5).
+-- The office's cover list: its two reads and the answer «as usual» (docs/83-hr.md §5).
 --
 -- 1. leaves_with_open_lessons(time_off): one row per leave that still has open lessons, computed
 --    and never stored. A lesson is in a leave when the two overlap at all; both are instants, so

@@ -1,5 +1,5 @@
 -- module: hr
--- The people of the academy and their contracts (docs/81-hr.md §6).
+-- The people of the academy and their contracts (docs/83-hr.md §6).
 --
 -- 1. staff_departments: a department and who leads it. A leader who has ended stays on the row
 --    until the office names another: the API shows it, the database does not refuse it. The row of

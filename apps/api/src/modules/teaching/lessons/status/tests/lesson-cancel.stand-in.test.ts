@@ -64,7 +64,7 @@ const WAYS: [string, (service: Service) => Promise<string[]>][] = [
   ],
 ];
 
-describe.each(WAYS)('ending a series, %s: who hears it (docs/81 §5.7)', (_name, end) => {
+describe.each(WAYS)('ending a series, %s: who hears it (docs/83 §5.7)', (_name, end) => {
   beforeEach(() => vi.useFakeTimers({ now: NOW }));
   afterEach(() => vi.useRealTimers());
 

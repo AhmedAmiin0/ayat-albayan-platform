@@ -6,7 +6,7 @@ import type {
   PaperStandingInput,
 } from './paper-state.types';
 
-/** Only an accepted paper completes a kind, ends or is reminded of (docs/81 §6). */
+/** Only an accepted paper completes a kind, ends or is reminded of (docs/83 §6). */
 export const isAccepted = (paper: Pick<HeldPaper, 'accepted_at'>): boolean =>
   paper.accepted_at !== null;
 

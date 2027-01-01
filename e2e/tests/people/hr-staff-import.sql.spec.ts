@@ -4,7 +4,7 @@ import { staffUser } from '../../support/messaging/crm';
 import { onFile, teacher } from '../../support/people/hr';
 import { asApi, testLogin } from '../../support/people/hr-records';
 
-// Adding the people who are not on file yet (staff_import, docs/81-hr.md §6). Rolled back.
+// Adding the people who are not on file yet (staff_import, docs/83-hr.md §6). Rolled back.
 
 interface Asked {
   teacher_id?: string;

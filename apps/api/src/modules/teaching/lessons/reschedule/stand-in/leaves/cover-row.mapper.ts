@@ -8,7 +8,7 @@ interface Shown {
   now: Date;
 }
 
-/** From its very start a lesson can only be cancelled or stay as usual (docs/81 §5.8). */
+/** From its very start a lesson can only be cancelled or stay as usual (docs/83 §5.8). */
 export const hasStarted = ({ starts_at }: AskedLesson, now: Date): boolean => starts_at <= now;
 
 export const coverRow = (lesson: AskedLesson, { view, proposed, now }: Shown): CoverRow => ({

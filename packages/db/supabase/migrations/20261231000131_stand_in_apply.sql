@@ -1,5 +1,5 @@
 -- module: hr
--- A stand-in for one lesson keeps the family's confirmation (docs/81-hr.md §5.4).
+-- A stand-in for one lesson keeps the family's confirmation (docs/83-hr.md §5.4).
 --
 -- apply_lesson_changes (latest: 20261219000300) reads two more optional keys of a new lesson:
 --   stand_in_for: the teacher it was taken from; lessons_stand_in_inherit (20261231000130) settles

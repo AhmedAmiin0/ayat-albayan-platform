@@ -15,7 +15,7 @@ import { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/resc
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 
-// What a stand-in adds to today's one-lesson move (docs/81 §5.4): whose lesson it was, and the
+// What a stand-in adds to today's one-lesson move (docs/83 §5.4): whose lesson it was, and the
 // confirmation of the same hour. Without the mark the move writes what it always wrote.
 
 const SAME = '2026-10-04T17:00:00+03:00';

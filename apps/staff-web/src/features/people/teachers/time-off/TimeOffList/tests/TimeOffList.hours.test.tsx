@@ -43,7 +43,7 @@ beforeEach(() => {
   mockApi.answer('PUT', `${ROWS}/${OFF_ID}`, OFF);
 });
 
-describe('an entry that is not whole days for the teacher (docs/81 §5)', () => {
+describe('an entry that is not whole days for the teacher (docs/83 §5)', () => {
   it('hours read in the zone of the reader, and the list says whose they are', async () => {
     const row = await show(HOURS);
     expect(row.textContent).toMatch(/24 يناير.*10:00 ص – .*2:00 م/);

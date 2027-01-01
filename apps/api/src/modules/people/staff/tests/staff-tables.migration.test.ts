@@ -21,7 +21,7 @@ const TABLES = {
   staff_papers: ['staff_paper_kinds', 'staff_papers', 'staff_opens'],
 } as const;
 
-describe('the staff migrations (docs/81-hr.md §6)', () => {
+describe('the staff migrations (docs/83-hr.md §6)', () => {
   it.each(FILES)('%s names its module, gives up a lock early and says how to undo it', (file) => {
     const { raw, flat } = staffMigration(file);
     expect(raw.split('\n')[0]).toBe('-- module: hr');

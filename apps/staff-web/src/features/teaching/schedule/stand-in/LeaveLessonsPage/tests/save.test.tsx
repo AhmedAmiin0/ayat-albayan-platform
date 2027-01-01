@@ -50,7 +50,7 @@ beforeEach(() => {
   mockApi.answer('POST', pathOf(HALA, 'keep-in-leave'), undefined);
 });
 
-describe('saving the decisions, one after the other (docs/81 §5.3)', () => {
+describe('saving the decisions, one after the other (docs/83 §5.3)', () => {
   it('sends each row as it was chosen, then reads the list again', async () => {
     openLeave(mockApi, [YUSUF, MARYAM, HALA]);
     await choose(HALA, 'keep');

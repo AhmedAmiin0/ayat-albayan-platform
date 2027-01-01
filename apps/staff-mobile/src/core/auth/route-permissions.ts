@@ -38,7 +38,7 @@ export const ROUTE_PERMISSION = {
   templates: 'templates.author',
   // docs/19: sales and the admin; short_links.all shows everyone's.
   shortLinks: 'short_links.manage',
-  // Lessons inside a teacher's leave (docs/81 §5).
+  // Lessons inside a teacher's leave (docs/83 §5).
   leaveLessons: 'lessons.write',
 } as const satisfies Record<string, Permission>;
 

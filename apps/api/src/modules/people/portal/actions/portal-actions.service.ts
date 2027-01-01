@@ -62,7 +62,7 @@ export class PortalLessonActions {
 
   /**
    * `expectedStartsAt`: the time the push asked about (docs/76 §5). A push sent before a stand-in
-   * was set names the lesson from before: the yes is for the one at the same hour (docs/81 §5.7).
+   * was set names the lesson from before: the yes is for the one at the same hour (docs/83 §5.7).
    */
   async confirm(
     call: ActionCall,

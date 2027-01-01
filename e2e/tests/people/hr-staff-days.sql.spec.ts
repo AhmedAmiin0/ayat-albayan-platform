@@ -4,7 +4,7 @@ import { ownStaff, staff, teacher } from '../../support/people/hr';
 import { kindOf, openContract, paper } from '../../support/people/hr-papers';
 import { asApi, endedOn, namesOf, timeOff } from '../../support/people/hr-records';
 
-// Which day it is for the staff list (docs/81-hr.md §5, §6): the academy's zone for the last day of
+// Which day it is for the staff list (docs/83-hr.md §5, §6): the academy's zone for the last day of
 // work, the teacher's own for a day off. Rolled back.
 
 const DAY = '2026-12-22';

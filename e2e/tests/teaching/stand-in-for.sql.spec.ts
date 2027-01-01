@@ -4,7 +4,7 @@ import { BASE, HOUR } from '../../support/edit-time';
 import { teacher } from '../../support/people/hr';
 import { leave, lessonAt, moveLesson, stateOf } from '../../support/teaching/stand-in';
 
-// lessons.stand_in_for and the event of a new stand-in (migration stand_in, docs/81-hr.md §5.4):
+// lessons.stand_in_for and the event of a new stand-in (migration stand_in, docs/83-hr.md §5.4):
 // carried from row to row, cleared when the lesson is given back. Rolled back; database only.
 
 async function seed(tx: Tx) {

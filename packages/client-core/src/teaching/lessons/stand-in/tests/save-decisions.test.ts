@@ -29,7 +29,7 @@ function aServer(refuses: (path: string) => boolean) {
   return { log, writes: leaveLessonMutations(callWith({ request })) };
 }
 
-describe('saveDecisions: one request after the other (docs/81 §5.3)', () => {
+describe('saveDecisions: one request after the other (docs/83 §5.3)', () => {
   it('sends them in order, never two at once', async () => {
     const { log, writes } = aServer(() => false);
     await saveDecisions({ writes, decisions: DECISIONS });

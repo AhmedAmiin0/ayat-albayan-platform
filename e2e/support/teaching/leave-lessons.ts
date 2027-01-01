@@ -12,7 +12,7 @@ import {
 import { dropTeacher, insertTeacher } from '../people/admin-extra';
 
 // One teacher away next Sunday with a lesson of two girls, and a teacher who is free then
-// (docs/81-hr.md §5). Every person here is invented.
+// (docs/83-hr.md §5). Every person here is invented.
 
 const SUNDAY = 0;
 const HOURS: [number, string, string][] = [[SUNDAY, '14:00', '20:00']];

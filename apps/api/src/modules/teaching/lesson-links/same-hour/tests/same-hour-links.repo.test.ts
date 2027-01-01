@@ -17,7 +17,7 @@ function rig(rows: (object | null)[], next: string | null) {
   return { repo, after, trips: f.trips };
 }
 
-describe('the teacher’s join link after the lesson moved (docs/81 §5.7)', () => {
+describe('the teacher’s join link after the lesson moved (docs/83 §5.7)', () => {
   it('reads the lesson that took its place at the same hour', async () => {
     const { repo, after } = rig(
       [row('l1', 't1', 'rescheduled'), row('l3', 't1', 'scheduled')],

@@ -11,7 +11,7 @@ const triggersOf = (name: string): string[] =>
     ([, trigger = '', when = '', table = '']) => `${trigger} ${table}: ${when}`,
   );
 
-describe('the rules between staff rows (docs/81-hr.md §4, §6)', () => {
+describe('the rules between staff rows (docs/83-hr.md §4, §6)', () => {
   it('take the one lock on every write that can break them', () => {
     const locks = ['staff_person_rules', 'staff_leaders']
       .flatMap(triggersOf)

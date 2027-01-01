@@ -44,7 +44,7 @@ beforeEach(() => {
   mockApi.reset();
 });
 
-describe('the lessons of one leave (docs/81 §5.3)', () => {
+describe('the lessons of one leave (docs/83 §5.3)', () => {
   it('heads the page with the teacher, the days of the teacher and how many are left', async () => {
     openLeave(mockApi, [YUSUF, MARYAM]);
     const name = W.leaveOf.replace('{name}', 'محمود علي');

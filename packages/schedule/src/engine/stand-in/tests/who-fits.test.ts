@@ -18,7 +18,7 @@ const fits = (teacher: StandInTeacher, row: StandInRow): boolean =>
   rankStandIns(row, [teacher], TZ).length === 1;
 const monday = { weekday: 1, tz: TZ };
 
-describe('who fits a lesson or a course (docs/81 §5)', () => {
+describe('who fits a lesson or a course (docs/83 §5)', () => {
   it('never a man for a girl, also when she is one of a group', () => {
     expect(fits(aWoman('t').build(), aRow().of(girl()).build())).toBe(true);
     expect(fits(aMan('t').build(), aRow().of(girl()).build())).toBe(false);

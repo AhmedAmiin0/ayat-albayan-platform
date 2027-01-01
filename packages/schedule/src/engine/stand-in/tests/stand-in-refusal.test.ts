@@ -25,7 +25,7 @@ const teacher = (patch: Partial<StandInPick['teacher']>, from = PICK): StandInPi
 });
 const man = teacher({ gender: 'male' });
 
-describe('standInRefusal: what the office may not pick by hand (docs/81 §5.6)', () => {
+describe('standInRefusal: what the office may not pick by hand (docs/83 §5.6)', () => {
   it('lets a woman teach anybody and a man a boy', () => {
     expect(standInRefusal(PICK, NOW)).toBeNull();
     expect(standInRefusal(lesson({ students: [unknownStudent()] }), NOW)).toBeNull();

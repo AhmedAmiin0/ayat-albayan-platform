@@ -10,7 +10,7 @@ import { checkedFile } from './checked-file';
 import type { RecordPaper, SentFile } from './files.types';
 import { isOwnPath } from './own-path';
 
-/** docs/81-hr.md §6: long enough to open the paper once, too short to pass the address on. */
+/** docs/83-hr.md §6: long enough to open the paper once, too short to pass the address on. */
 const ADDRESS_SECONDS = 60;
 const NOT_UPLOADED: StaffPaperError = 'paper_not_uploaded';
 

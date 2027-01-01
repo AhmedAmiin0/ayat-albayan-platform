@@ -45,7 +45,7 @@ async function setup(on: boolean, theirs: string[]) {
   return { app, read: read.map((call) => call.args[1]), asked: fake.trips.includes(RPC) };
 }
 
-describe('GET /teachers/me/students asks teacher_student_ids (docs/81 §5.10)', () => {
+describe('GET /teachers/me/students asks teacher_student_ids (docs/83 §5.10)', () => {
   let app: NestFastifyApplication | undefined;
   afterEach(() => app?.close());
 

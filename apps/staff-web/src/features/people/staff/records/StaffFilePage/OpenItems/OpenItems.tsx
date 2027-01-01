@@ -4,7 +4,7 @@ import { leaving } from './open-items.helpers';
 import type { OpenItemsProps } from './OpenItems.types';
 import { useOpenItems } from './use-open-items';
 
-/** What somebody who leaves still has open, each settled in its own place (docs/81 §6). */
+/** What somebody who leaves still has open, each settled in its own place (docs/83 §6). */
 export function OpenItems(props: OpenItemsProps) {
   const { ending, linesOf } = useOpenItems(props);
   return (

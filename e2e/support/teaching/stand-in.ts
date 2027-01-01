@@ -3,7 +3,7 @@ import { iso, MIN } from '../edit-time';
 import type { Tx } from '../core/rls';
 
 // Rows and calls for the stand-in*.sql.spec.ts and leaves-with-open-lessons.sql.spec.ts specs
-// (docs/81-hr.md §5), written as the owner role inside a rolled-back transaction. The teachers are
+// (docs/83-hr.md §5), written as the owner role inside a rolled-back transaction. The teachers are
 // new ones of e2e/support/people/hr.ts, so no other spec's lesson can clash with theirs.
 
 type Status = 'scheduled' | 'confirmed' | 'completed' | 'late' | 'cancelled_by_admin';

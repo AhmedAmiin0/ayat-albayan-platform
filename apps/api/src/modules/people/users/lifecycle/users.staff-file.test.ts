@@ -5,7 +5,7 @@ import { errorCode, forbidden } from '@/common/http/errors';
 import { ADMIN_ACTOR, row, setupUsers, type Link } from '@/modules/people/users/users.fakes';
 import type { Actor } from '@/modules/people/users/users.rules';
 
-// A teacher's staff file follows the teacher's login (docs/81-hr.md §4), so both ways of giving a
+// A teacher's staff file follows the teacher's login (docs/83-hr.md §4), so both ways of giving a
 // teacher a login ask the rule of the staff file before anything is written. A new number, email
 // or password lets somebody sign in as the person, so each of them asks it too.
 

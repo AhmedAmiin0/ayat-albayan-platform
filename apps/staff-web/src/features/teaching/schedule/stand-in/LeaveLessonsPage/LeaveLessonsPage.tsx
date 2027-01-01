@@ -3,7 +3,7 @@ import { LeaveGate } from '@/features/teaching/schedule/stand-in/LeaveGate';
 import { LeaveLessons } from './LeaveLessons';
 import type { LeaveLessonsPageProps } from './LeaveLessonsPage.types';
 
-/** One leave: a decision for each of its lessons (docs/81 §5, the LeaveLessons board). */
+/** One leave: a decision for each of its lessons (docs/83 §5, the LeaveLessons board). */
 export function LeaveLessonsPage({ timeOffId }: LeaveLessonsPageProps) {
   return (
     <>

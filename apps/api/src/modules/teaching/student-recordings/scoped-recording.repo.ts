@@ -3,7 +3,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { TeacherStudentScope } from '@/modules/people/teacher-students';
 import { StudentRecordingRepo } from './student-recordings.repo';
 
-/** The same reads; a lesson opens recordings only while the student is theirs (docs/81 §5.10). */
+/** The same reads; a lesson opens recordings only while the student is theirs (docs/83 §5.10). */
 @Injectable()
 export class ScopedRecordingRepo extends StudentRecordingRepo {
   constructor(

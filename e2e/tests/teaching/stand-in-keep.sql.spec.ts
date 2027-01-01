@@ -11,7 +11,7 @@ import {
   openLeaves,
 } from '../../support/teaching/stand-in';
 
-// keep_lesson_in_leave (migration leaves_with_open_lessons, docs/81-hr.md §5.2): the answer
+// keep_lesson_in_leave (migration leaves_with_open_lessons, docs/83-hr.md §5.2): the answer
 // «as usual» for one lesson of a leave. Rolled back; database only.
 
 const DAY = 24 * HOUR;

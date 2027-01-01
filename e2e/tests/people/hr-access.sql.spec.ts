@@ -5,7 +5,7 @@ import { staffUser } from '../../support/messaging/crm';
 import { ownStaff, refusal, staff, STAFF_TABLES } from '../../support/people/hr';
 import { code } from '../../support/people/test-accounts';
 
-// Who reaches the staff tables (docs/81-hr.md §4): the API's service role and nobody else, and
+// Who reaches the staff tables (docs/83-hr.md §4): the API's service role and nobody else, and
 // an opening, once written, stays. Rolled back.
 
 const DENIED = '42501';

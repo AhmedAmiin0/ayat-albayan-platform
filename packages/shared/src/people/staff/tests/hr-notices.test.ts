@@ -9,7 +9,7 @@ const LANGUAGES = [
   ['en', en.hr],
 ] as const;
 
-describe('what a stand-in notice says (docs/81 §5.7)', () => {
+describe('what a stand-in notice says (docs/83 §5.7)', () => {
   it('tells the family who teaches, in the words of the board', () => {
     expect(ar.hr.standIn.notice.family.body).toBe(
       'ستكون حلقة {student} يوم {day} في موعدها نفسه مع {teacher} هذه المرة فقط.',

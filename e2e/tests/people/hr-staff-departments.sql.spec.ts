@@ -3,7 +3,7 @@ import { rolledBack, type Tx } from '../../support/core/rls';
 import { department, joins, ownStaff, refusal } from '../../support/people/hr';
 import { asApi, endedOn } from '../../support/people/hr-records';
 
-// The departments of the settings page (staff_departments_read, docs/81-hr.md §6). Rolled back.
+// The departments of the settings page (staff_departments_read, docs/83-hr.md §6). Rolled back.
 
 const NOON = '2026-12-22T09:00:00Z';
 

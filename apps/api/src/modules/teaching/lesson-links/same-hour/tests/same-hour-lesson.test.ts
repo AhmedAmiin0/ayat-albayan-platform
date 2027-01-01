@@ -15,7 +15,7 @@ function rig(on: boolean, answer: FakeResult = { data: 'l2' }) {
   return { calls: f.calls, sameHour: new SameHourLesson(gate, new SameHourRepo(f.db)) };
 }
 
-describe('SameHourLesson: the lesson a link sent before a stand-in opens (docs/81 §5.7)', () => {
+describe('SameHourLesson: the lesson a link sent before a stand-in opens (docs/83 §5.7)', () => {
   it('the part on: a lesson that moved answers the one at the same hour', async () => {
     const { sameHour, calls } = rig(true);
     await expect(sameHour.after(MOVED)).resolves.toBe('l2');

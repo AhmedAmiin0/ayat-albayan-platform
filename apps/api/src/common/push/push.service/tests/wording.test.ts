@@ -11,7 +11,7 @@ const event = {
   profileIds: ['t2'],
 };
 
-/** One kind, words of its own: a stand-in is a changed lesson, but not a moved one (docs/81 §5). */
+/** One kind, words of its own: a stand-in is a changed lesson, but not a moved one (docs/83 §5). */
 describe('a push with words of its own', () => {
   it('fills the slots of the given words in the bell row, and keeps the kind', async () => {
     const { db, writes } = fakePushDb([{ id: 't2', role: 'teacher', push_tokens: [] }]);

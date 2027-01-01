@@ -1,5 +1,5 @@
 -- module: hr
--- One staff row per person, kept true from both sides of a login (docs/81-hr.md §6).
+-- One staff row per person, kept true from both sides of a login (docs/83-hr.md §6).
 --
 -- 1. A row that names a teacher holds that teacher's login too: filled when the teacher is named,
 --    changed or cleared when the teacher's login is. Another login there is refused
@@ -10,7 +10,7 @@
 --    they touch a row: two at the same moment run one after the other, and the second sees the
 --    first. The checks run after the statement, on its final rows.
 -- 4. The login and the number of somebody on file change through the API only, which asks for the
---    right to their papers first (docs/81-hr.md §4). The policies teachers_admin and
+--    right to their papers first (docs/83-hr.md §4). The policies teachers_admin and
 --    profiles_admin_update go by the base role alone, so a client session is refused here (42501).
 -- Expand only, idempotent.
 --

@@ -26,7 +26,7 @@ afterEach(() => {
   hangUp();
 });
 
-describe('what somebody else changes shows on the open page (docs/81-hr-plan.md)', () => {
+describe('what somebody else changes shows on the open page (docs/83-hr-plan.md)', () => {
   it('the list asks again, and shows who was added', async () => {
     let people = [HUDA];
     openList(mockApi, { pages: () => pageOf(people) });

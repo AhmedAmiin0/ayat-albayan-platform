@@ -31,7 +31,7 @@ const value = (name: string) =>
 const fromMonth = { type: 'string', default: '', minLength: 0, maxLength: 7 } as const;
 
 /**
- * docs/81-hr.md §1, §2. The switches are written only by PUT /hr/settings/parts/:part and the
+ * docs/83-hr.md §1, §2. The switches are written only by PUT /hr/settings/parts/:part and the
  * values only by PATCH /hr/settings; PATCH /settings writes neither. Off hides a part and never
  * deletes its data.
  */

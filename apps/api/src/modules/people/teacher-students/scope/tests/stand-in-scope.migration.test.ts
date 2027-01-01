@@ -19,7 +19,7 @@ const FUNCTIONS = ['hr_leave_lessons_on', 'teacher_student_ids', 'teacher_thread
 /** Everything the part adds, so what is left is the body before it. */
 const ADDED = / and \( ?not \(select public\.hr_leave_lessons_on\(\)\).+?(?= union| $)/;
 
-describe('who a teacher’s students are while the leave lessons part is on (docs/81-hr.md §5.10)', () => {
+describe('who a teacher’s students are while the leave lessons part is on (docs/83-hr.md §5.10)', () => {
   it('is marked, waits at most five seconds and names the two bodies to go back to', () => {
     expect(raw.startsWith('-- module: hr\n')).toBe(true);
     expect(raw).toContain('MANUAL ROLLBACK');

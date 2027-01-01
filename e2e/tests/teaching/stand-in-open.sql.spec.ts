@@ -5,7 +5,7 @@ import { teacher } from '../../support/people/hr';
 import { keptAsUsual, undecidedOf } from '../../support/teaching/leave-answers';
 import { leave, lessonAt, moveLesson, openLeaves } from '../../support/teaching/stand-in';
 
-// lessons_undecided_in_leave and lesson_at_same_hour (migration stand_in_open, docs/81-hr.md §5.7
+// lessons_undecided_in_leave and lesson_at_same_hour (migration stand_in_open, docs/83-hr.md §5.7
 // and §5.8). Rolled back; database only.
 
 const DAY = 24 * HOUR;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { routeLines } from '../../../../testing';
 import { staffContractRoutes, staffDepartmentRoutes, staffEndingRoutes, staffRoutes } from '..';
 
-describe('the staff file routes (docs/81-hr-plan, wave 1 routes)', () => {
+describe('the staff file routes (docs/83-hr-plan, wave 1 routes)', () => {
   it('is read signed in, since a leader holds no key, and written with staff.write', () => {
     expect(routeLines(staffRoutes)).toEqual([
       'GET /hr/staff -',

@@ -3,7 +3,7 @@ import { PaperRow } from '@/features/people/staff/records/PapersCard/PaperRow';
 import type { ReplacedPapersProps } from './ReplacedPapers.types';
 import { useReplacedPapers } from './use-replaced-papers';
 
-/** What a newer paper replaced and nobody needs to keep: a person may delete it (docs/81 §6). */
+/** What a newer paper replaced and nobody needs to keep: a person may delete it (docs/83 §6). */
 export function ReplacedPapers({ personId, papers, onTask }: ReplacedPapersProps) {
   const { headingId } = useReplacedPapers();
   if (papers.length === 0) return null;

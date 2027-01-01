@@ -16,7 +16,7 @@ const applyOf = (name: string): string => {
 
 const LESSONS_INSERT = /insert into public\.lessons \(.+?rescheduled_from_id uuid[^;]*;/;
 
-describe('the stand-in migrations (docs/81-hr.md §5)', () => {
+describe('the stand-in migrations (docs/83-hr.md §5)', () => {
   it.each(FILES)('%s is marked, waits at most five seconds and can be undone', (name) => {
     const { raw, flat } = staffMigration(name);
     expect(raw.startsWith('-- module: hr\n')).toBe(true);

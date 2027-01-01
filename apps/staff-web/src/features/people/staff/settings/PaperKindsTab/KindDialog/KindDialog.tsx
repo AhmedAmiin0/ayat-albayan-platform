@@ -10,7 +10,7 @@ import {
 import type { KindDialogProps } from './KindDialog.types';
 import { useKindDialog } from './use-kind-dialog';
 
-/** One kind of paper. In use it is switched off, never deleted (docs/81 §2). */
+/** One kind of paper. In use it is switched off, never deleted (docs/83 §2). */
 export function KindDialog(props: KindDialogProps) {
   const { form, title, audienceName } = useKindDialog(props);
   return (

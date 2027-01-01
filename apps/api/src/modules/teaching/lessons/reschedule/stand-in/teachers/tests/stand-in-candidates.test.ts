@@ -23,7 +23,7 @@ const ranked = async (world: Partial<World>, row = ROW) =>
 const names = async (world: Partial<World>, row = ROW) =>
   (await ranked(world, row)).map((t) => t.name);
 
-describe('StandInCandidates.rank: who may take one lesson, best first (docs/81 §5.5)', () => {
+describe('StandInCandidates.rank: who may take one lesson, best first (docs/83 §5.5)', () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date('2026-10-02T10:00:00Z'), toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 

@@ -17,7 +17,7 @@ function setup(saved: Partial<AcademySettings>) {
   return { svc, settings, audit };
 }
 
-describe('a part that is built on another one (docs/81-hr.md §1)', () => {
+describe('a part that is built on another one (docs/83-hr.md §1)', () => {
   it.each(['leave_requests', 'pay_run'] as const)(
     'refuses %s before the staff file: 409, nothing written or audited',
     async (part) => {

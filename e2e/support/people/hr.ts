@@ -1,7 +1,7 @@
 import postgres, { type Sql } from 'postgres';
 import type { Tx } from '../core/rls';
 
-// Rows for the hr-*.sql.spec.ts specs (docs/81-hr.md §4, §6), written as the owner role inside a
+// Rows for the hr-*.sql.spec.ts specs (docs/83-hr.md §4, §6), written as the owner role inside a
 // rolled-back transaction. Every person here is invented.
 
 export const STAFF_TABLES = [

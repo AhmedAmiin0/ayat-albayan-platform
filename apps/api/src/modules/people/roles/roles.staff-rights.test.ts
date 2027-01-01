@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { profile, rolesHarness, staffRights } from './roles.fakes';
 
 // An app from before the staff module reads roles and rights by a closed list of keys, so none of
-// the module's is answered until one of its parts is on (docs/81-hr.md §1).
+// the module's is answered until one of its parts is on (docs/83-hr.md §1).
 
 const ID = 'custom-1';
 const PART_ON = { hr_leave_lessons_enabled: true };

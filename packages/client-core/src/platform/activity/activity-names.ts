@@ -21,7 +21,7 @@ const STAFF_NAMES: ReadonlyMap<string, Asked> = new Map([
 
 /**
  * The names a filter of the activity log offers, in the order of the texts. While every part is
- * off the log is offered as it was before there was one (docs/81-hr.md §1); a line already
+ * off the log is offered as it was before there was one (docs/83-hr.md §1); a line already
  * written still reads in words.
  */
 export const offeredNames = (names: object, values: HrSwitches): string[] =>

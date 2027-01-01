@@ -27,7 +27,7 @@ function beside(off: typeof EARLY, lessons: LessonView[], withLeave = true) {
   return entry ? entry.away.map(({ daysOf }) => daysOf?.tz) : null;
 }
 
-describe('a leave outside the hours of the wide week (docs/81 §5.11)', () => {
+describe('a leave outside the hours of the wide week (docs/83 §5.11)', () => {
   it('stands beside an open lesson early in the morning, with its hours', () => {
     expect(beside(EARLY, [EVENING, AT_SIX])).toEqual([CAIRO]);
   });

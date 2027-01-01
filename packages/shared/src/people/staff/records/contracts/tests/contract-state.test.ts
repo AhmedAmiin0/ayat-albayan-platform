@@ -4,7 +4,7 @@ import { contractState, currentContract } from '../contract-state';
 const clock = { now: new Date('2026-12-22T09:00:00Z'), tz: 'Asia/Riyadh' };
 const contract = (from_day: string, until_day: string | null = null) => ({ from_day, until_day });
 
-describe('contractState (docs/81 §6)', () => {
+describe('contractState (docs/83 §6)', () => {
   it.each([
     ['an open one', contract('2026-01-04'), { state: 'valid', days_left: null }],
     ['one that starts today', contract('2026-12-22'), { state: 'valid', days_left: null }],

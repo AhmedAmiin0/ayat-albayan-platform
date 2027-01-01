@@ -8,7 +8,7 @@ const TEACHER = 'id, display_name_ar, display_name_en, tz' as const;
 
 /**
  * The teachers whose lessons somebody stands in for. `lessons.stand_in_for` has no foreign key
- * (docs/81 §5.4), so LESSON_SELECT cannot embed them. Service role: callers guard.
+ * (docs/83 §5.4), so LESSON_SELECT cannot embed them. Service role: callers guard.
  */
 @Injectable()
 export class RegularTeachersRepo {

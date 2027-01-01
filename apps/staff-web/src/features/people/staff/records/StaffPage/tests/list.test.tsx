@@ -33,7 +33,7 @@ const rowOf = async (name: string) => {
 };
 const heads = () => screen.getAllByRole('columnheader').map((head) => head.textContent);
 
-describe('the staff list (docs/81 §3, board Staff)', () => {
+describe('the staff list (docs/83 §3, board Staff)', () => {
   it('a row says who it is, where, under whom, how they are paid and the state of the papers', async () => {
     const opened = openList(mockApi, { pages: [whole.papers({ state: 'complete' }).row()] });
     const row = await rowOf(HUDA.name);

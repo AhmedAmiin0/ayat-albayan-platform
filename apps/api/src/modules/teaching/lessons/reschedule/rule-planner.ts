@@ -14,7 +14,7 @@ type PlannedMove = { old: RuleWithLinks; plan: RulePlan; teacherLink: string | n
 const namesStandIn = ({ stand_in_for, teacher_id }: LessonRow, teacherId: string): boolean =>
   Boolean(stand_in_for) && teacherId.toLowerCase() === teacher_id;
 
-/** Who stands in holds that one lesson: the series stays with its own teacher (docs/81 §5.4). */
+/** Who stands in holds that one lesson: the series stays with its own teacher (docs/83 §5.4). */
 const seriesRule = (lesson: LessonRow, old: RuleWithLinks, asked: WeeklyRule): WeeklyRule =>
   namesStandIn(lesson, asked.teacherId) ? { ...asked, teacherId: old.teacher_id } : asked;
 

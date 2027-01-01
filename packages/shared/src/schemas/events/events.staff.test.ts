@@ -12,7 +12,7 @@ const PAYLOADS = [
   ['lesson.stand_in_set', { lesson_id: ID, from_lesson_id: ID, time_off_id: ID }],
 ] as const;
 
-describe('the staff and stand-in events (docs/81-hr-plan)', () => {
+describe('the staff and stand-in events (docs/83-hr-plan)', () => {
   it.each(PAYLOADS)('%s carries ids only', (kind, payload) => {
     expect(EVENT_KINDS).toContain(kind);
     expect(event(kind, payload)).toMatchObject({ ok: true, event: { kind, payload } });

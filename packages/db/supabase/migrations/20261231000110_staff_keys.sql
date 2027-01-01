@@ -1,5 +1,5 @@
 -- module: hr
--- The staff permissions (docs/81-hr.md §4) for the admin system role. No other role gets one: the
+-- The staff permissions (docs/83-hr.md §4) for the admin system role. No other role gets one: the
 -- office grants them, and a department's leader needs none (the API reads the department).
 -- Idempotent and expand-only: rows only.
 --

@@ -4,7 +4,7 @@ import { staffMigration } from './staff-migrations.test-util';
 
 const { raw, flat: code } = staffMigration('staff_keys');
 
-describe('migration staff_keys: the staff keys (docs/81-hr.md §4)', () => {
+describe('migration staff_keys: the staff keys (docs/83-hr.md §4)', () => {
   it('seeds each key of the catalog once, for the admin system role alone', () => {
     const rows = code.matchAll(
       /select r\.id, '([a-z.]+)' from public\.roles r where ([^;]+?) on conflict do nothing;/g,

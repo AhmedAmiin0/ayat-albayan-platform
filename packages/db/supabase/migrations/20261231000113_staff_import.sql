@@ -1,5 +1,5 @@
 -- module: hr
--- «Add the people who are here already» (docs/81-hr.md §6): teachers and logins with no staff row.
+-- «Add the people who are here already» (docs/83-hr.md §6): teachers and logins with no staff row.
 --
 -- 1. staff_link_problem: why a teacher and a login cannot be named on a staff row, or null. Unknown,
 --    a family's login and a test account all answer not_found; a login that is not that teacher's

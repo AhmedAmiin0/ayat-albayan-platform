@@ -7,7 +7,7 @@ const row = aRow().build();
 const ids = (...teachers: StandInTeacher[]) =>
   rankStandIns(row, teachers, TZ).map((t) => t.teacher_id);
 
-describe('the order of the teachers who fit (docs/81 §5.5)', () => {
+describe('the order of the teachers who fit (docs/83 §5.5)', () => {
   it('who taught the student before comes first, whatever their load', () => {
     const knows = aWoman('knows')
       .taught('student-1')

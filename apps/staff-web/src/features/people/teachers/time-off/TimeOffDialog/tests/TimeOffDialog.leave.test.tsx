@@ -48,7 +48,7 @@ beforeEach(() => {
   mockApi.answer('PUT', `/teachers/${TEACHER}/time-off/${OFF_ID}`, OFF);
 });
 
-describe('adding days off with the part on (docs/81 §5.1)', () => {
+describe('adding days off with the part on (docs/83 §5.1)', () => {
   it('counts nothing until both days are there, then asks for the very days it will save', async () => {
     open();
     type(A.startsAt, '2027-01-17');

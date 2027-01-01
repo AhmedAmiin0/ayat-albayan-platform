@@ -4,7 +4,7 @@ import { teacher } from '../people/hr';
 import { lessonAt } from './stand-in';
 
 // A regular teacher, a stand-in and one subscribed student for stand-in-scope*.sql.spec.ts
-// (docs/81-hr.md §5.10). Rolled back by the caller; every person here is invented.
+// (docs/83-hr.md §5.10). Rolled back by the caller; every person here is invented.
 
 const FAMILY = '+966500000985';
 

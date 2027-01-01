@@ -3,7 +3,7 @@ import { hasLeft, type AcademyClock } from '../last-day';
 import type { StaffPaperKind } from '../paper-kinds';
 
 /**
- * Whether deleting a paper of this kind is proposed (docs/81-hr.md §6): from the day after its
+ * Whether deleting a paper of this kind is proposed (docs/83-hr.md §6): from the day after its
  * months since the last day of work. Without months it is kept for good, and nobody who still
  * works has such a paper.
  */

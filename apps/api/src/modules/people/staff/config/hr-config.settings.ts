@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { readSlice } from '@/common/settings/settings-slice';
 import { SettingsService } from '@/common/settings/settings.service';
 
-/** The one writer of the hr_* settings; PATCH /settings never writes them (docs/81-hr.md §2). */
+/** The one writer of the hr_* settings; PATCH /settings never writes them (docs/83-hr.md §2). */
 @Injectable()
 export class HrConfigSettings {
   constructor(private readonly store: SettingsService) {}

@@ -8,7 +8,7 @@ import { LessonChip } from './LessonChip';
 // A week cell is narrow: the student's name and the status read in full (docs/65 UX-6).
 const LONG = 'Abdulrahman Abdulaziz Al-Example';
 
-it('a lesson given to somebody else at its hour reads as that (docs/81 §5.7)', () => {
+it('a lesson given to somebody else at its hour reads as that (docs/83 §5.7)', () => {
   const given = { ...lesson({ status: 'rescheduled' }), given_to_stand_in: true };
   render(<LessonChip lesson={given} onOpen={vi.fn()} />, { wrapper: configWrapper() });
   expect(screen.getByText(t.lessons.givenAway.full)).toBeTruthy();

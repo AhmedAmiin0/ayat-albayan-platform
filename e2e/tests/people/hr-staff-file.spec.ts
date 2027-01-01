@@ -5,7 +5,7 @@ import { gotoLoaded } from '../../support/core/page-loaded';
 import { withSql } from '../../support/core/schedule';
 import { ownStaff } from '../../support/people/hr';
 
-// One person's file on the web (docs/81-hr.md §6): the facts, the papers and the end of work.
+// One person's file on the web (docs/83-hr.md §6): the facts, the papers and the end of work.
 // Everybody here is invented.
 
 const F = ar.hr.file;

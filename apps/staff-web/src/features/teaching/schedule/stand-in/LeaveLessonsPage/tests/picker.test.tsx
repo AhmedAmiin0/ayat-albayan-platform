@@ -39,7 +39,7 @@ beforeEach(() => {
   mockApi.answer('GET', '/students/teacher-options', NAMES);
 });
 
-describe('choosing a stand-in (docs/81 §5.5)', () => {
+describe('choosing a stand-in (docs/83 §5.5)', () => {
   it('lists who fits, best first, each with a reason and the lessons of that day', async () => {
     const dialog = await openPicker();
     const [sara, huda] = await within(dialog).findAllByRole('listitem');

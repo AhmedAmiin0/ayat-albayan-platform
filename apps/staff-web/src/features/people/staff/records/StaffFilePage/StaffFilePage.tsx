@@ -4,7 +4,7 @@ import type { StaffFilePageProps } from './StaffFilePage.types';
 import { StaffFileView } from './StaffFileView';
 import { useStaffFilePage } from './use-staff-file-page';
 
-/** /admin/staff/:staffId: one person's file (board StaffFile, docs/81 §6). */
+/** /admin/staff/:staffId: one person's file (board StaffFile, docs/83 §6). */
 export function StaffFilePage(props: StaffFilePageProps) {
   const { found, file } = useStaffFilePage(props);
   if (!found) return <HrOff />;

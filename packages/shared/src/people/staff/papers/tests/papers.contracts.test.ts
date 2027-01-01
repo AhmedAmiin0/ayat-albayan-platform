@@ -18,7 +18,7 @@ import {
 
 const ID = 'e1111111-1111-4111-8111-111111111111';
 
-describe('the paper routes (docs/81-hr-plan, wave 1 routes)', () => {
+describe('the paper routes (docs/83-hr-plan, wave 1 routes)', () => {
   it("opens somebody's papers only with staff.papers", () => {
     expect(routeLines(staffPaperRoutes)).toEqual([
       'GET /hr/staff/:id/papers staff.papers',

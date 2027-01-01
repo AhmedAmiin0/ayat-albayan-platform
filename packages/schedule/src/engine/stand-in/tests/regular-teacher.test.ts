@@ -10,7 +10,7 @@ const regular = aMan('regular').teaching('2027-01-18T08:00:00Z', '2027-01-18T09:
 const ids = (...args: Parameters<typeof rankStandIns>) =>
   rankStandIns(...args).map((t) => [t.teacher_id, t.is_regular]);
 
-describe('the regular teacher of a lesson a stand-in holds (docs/81 §5.5)', () => {
+describe('the regular teacher of a lesson a stand-in holds (docs/83 §5.5)', () => {
   it('comes first whatever the gender, the wish, the programme and the load', () => {
     expect(ids(row, [taught, regular.build()], TZ)).toEqual([
       ['regular', true],

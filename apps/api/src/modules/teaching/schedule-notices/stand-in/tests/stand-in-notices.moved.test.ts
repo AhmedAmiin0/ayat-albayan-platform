@@ -10,7 +10,7 @@ import {
 const MOVED = { ...STAND_IN, fromStartsAt: '2026-11-02T07:00:00.000Z' };
 const SAME_INSTANT = { ...STAND_IN, fromStartsAt: '2026-11-02T11:00:00+03:00' };
 
-describe('StandInNotices: a stand-in at another hour (docs/81 §5.7)', () => {
+describe('StandInNotices: a stand-in at another hour (docs/83 §5.7)', () => {
   it('tells all three who teaches and the new hour', async () => {
     const { words, queued } = await told(MOVED);
     expect(words).toEqual({

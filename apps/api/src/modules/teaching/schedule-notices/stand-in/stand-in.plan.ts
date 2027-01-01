@@ -7,7 +7,7 @@ import type { DecidedLesson, FirstTeacher, Hearer, Reader } from './stand-in.typ
 import { wordsOf } from './stand-in.words';
 
 // Who hears what became of a lesson of a leave, by today's two kinds with words of their own
-// (docs/81 §5.7). No WhatsApp here: the family's booking confirmation went with the change.
+// (docs/83 §5.7). No WhatsApp here: the family's booking confirmation went with the change.
 
 const KINDS = {
   family: 'lesson_rescheduled',

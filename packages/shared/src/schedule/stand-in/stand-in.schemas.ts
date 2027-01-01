@@ -49,7 +49,7 @@ export const coverRowSchema = z
     lesson: lessonViewSchema,
     /** The time the family asked for, without an answer yet: 409 proposal_pending until then. */
     asked_time: instant.nullable(),
-    /** Its hour has come: only cancel and as usual are left (docs/81 §5.8). */
+    /** Its hour has come: only cancel and as usual are left (docs/83 §5.8). */
     started: z.boolean(),
     /** null for a single lesson. */
     days: z.array(courseHourSchema).nullable(),
@@ -70,7 +70,7 @@ export const coverListSchema = z.object({
 });
 export type CoverList = z.infer<typeof coverListSchema>;
 
-/** Everybody the rule allows for one lesson, best first (docs/81 §5.5). */
+/** Everybody the rule allows for one lesson, best first (docs/83 §5.5). */
 export const standInTeacherSchema = coverTeacherSchema.extend({
   lessons_that_day: z.int().min(0),
   /** Of the academy's week, Saturday to Friday. */

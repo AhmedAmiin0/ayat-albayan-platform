@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { staffApp, type StaffApp } from '@/modules/people/staff/records/tests/staff-records.fakes';
 import { ID, person } from '@/modules/people/staff/records/tests/staff-records.rows';
 
-// Whose row it is decides who reads its papers as their own (docs/81-hr.md §4).
+// Whose row it is decides who reads its papers as their own (docs/83-hr.md §4).
 
 const NEXT_LOGIN = 'a0000000-0000-4000-8000-000000000007';
 const NEXT_TEACHER = 'f5000000-0000-4000-8000-000000000002';

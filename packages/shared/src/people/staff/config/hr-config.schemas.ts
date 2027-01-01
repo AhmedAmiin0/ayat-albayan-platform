@@ -15,7 +15,7 @@ const hrPartStateSchema = z.object({
 });
 export type HrPartState = z.infer<typeof hrPartStateSchema>;
 
-/** The single values of docs/81-hr.md §2. A null month leaves the summary's sums as they are. */
+/** The single values of docs/83-hr.md §2. A null month leaves the summary's sums as they are. */
 export const hrValuesSchema = z.object({
   leave_approval: hrLeaveApprovalSchema,
   pay_two_people: z.boolean(),
@@ -54,5 +54,5 @@ export const HR_PART_NEEDS_ERROR = 'hr_part_needs';
 /** 409: this version of the platform does not have the part yet. */
 export const HR_PART_NOT_BUILT = 'hr_part_not_built';
 
-/** 404: a route of a part that is not live (docs/81-hr.md §1). */
+/** 404: a route of a part that is not live (docs/83-hr.md §1). */
 export const HR_PART_OFF = 'hr_part_off';

@@ -9,7 +9,7 @@ const course = { teacher_id: 'another' };
 const closed = (status: LessonStatus, moved_to?: (typeof own | typeof stoodIn)[]) =>
   givenToStandIn({ ...own, status, ...(moved_to ? { moved_to } : {}) });
 
-describe('a lesson that somebody else holds (docs/81 §5.7)', () => {
+describe('a lesson that somebody else holds (docs/83 §5.7)', () => {
   it('goes to a stand-in, back to the regular teacher, or on to another stand-in', () => {
     expect(isHandOver(own, stoodIn)).toBe(true);
     expect(isHandOver(stoodIn, own)).toBe(true);

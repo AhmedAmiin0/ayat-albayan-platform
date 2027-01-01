@@ -22,7 +22,7 @@ export type SettingOwner = z.infer<typeof settingOwnerSchema>;
  * the teacher chat mode, number and the two chat switches → PUT /admin/teacher-chat
  * (docs/71 Part 2); the ten CRM section switches → PUT /admin/crm/sections/:section
  * (docs/77 §5); the HR switches and values → PUT /hr/settings/parts/:part and PATCH /hr/settings
- * (docs/81-hr.md §1, §2).
+ * (docs/83-hr.md §1, §2).
  */
 export const OWNED_SETTING_KEYS = {
   messaging_enabled: 'messages_gate',

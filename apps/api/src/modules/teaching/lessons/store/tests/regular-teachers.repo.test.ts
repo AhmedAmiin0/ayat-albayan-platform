@@ -16,7 +16,7 @@ const ABRAR = {
   tz: 'Africa/Cairo',
 };
 
-describe('RegularTeachersRepo: whose lessons the stand-ins hold (docs/81 §5.4)', () => {
+describe('RegularTeachersRepo: whose lessons the stand-ins hold (docs/83 §5.4)', () => {
   it('reads each teacher once for the whole page', async () => {
     const { db, trips, argsOf } = fakeDb({ teachers: [{ data: [ABRAR] }] });
     const rows = [lessonRow(HELD), lessonRow({ ...HELD, id: 'next' }), lessonRow()];

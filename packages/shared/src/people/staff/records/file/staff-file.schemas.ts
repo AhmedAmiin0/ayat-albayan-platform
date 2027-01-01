@@ -12,7 +12,7 @@ export type WorkKind = z.infer<typeof workKindSchema>;
 /**
  * GET /hr/staff/:id (docs/design/hr/StaffFile.dc.html). Name, phone and photo are the teacher's or
  * the login's when the row is linked. A key the caller has no right to is absent, never null
- * (docs/81 §4); pay is never here.
+ * (docs/83 §4); pay is never here.
  */
 export const staffFileSchema = staffJobSchema.extend({
   /** Sent back with a change: 409 changed when somebody else saved first. */

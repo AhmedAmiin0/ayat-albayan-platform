@@ -18,7 +18,7 @@ import {
 import { StaffClock, StaffKindsRepo, type StaffPersonRow } from '@/modules/people/staff/records';
 import { askedKinds, officePaper, shownPaper } from './staff-paper.mapper';
 
-/** A person's papers as the office reads them and as they read their own (docs/81-hr.md §6). */
+/** A person's papers as the office reads them and as they read their own (docs/83-hr.md §6). */
 @Injectable()
 export class StaffPapersView {
   constructor(

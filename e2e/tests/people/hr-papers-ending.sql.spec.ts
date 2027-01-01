@@ -6,7 +6,7 @@ import { ownStaff, staff } from '../../support/people/hr';
 import { kindOf, paper, replaces } from '../../support/people/hr-papers';
 import { asApi, contract, endedOn } from '../../support/people/hr-records';
 
-// What the reminder job reads: staff_papers_ending and profiles_holding (docs/81-hr.md §6). The
+// What the reminder job reads: staff_papers_ending and profiles_holding (docs/83-hr.md §6). The
 // database holds other specs' rows too, so only the people written here are looked at. Rolled back.
 
 const SOON = '2027-03-10';

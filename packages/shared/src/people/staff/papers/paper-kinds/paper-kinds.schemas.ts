@@ -49,7 +49,7 @@ export const paperKindRefSchema = paperKindNamesSchema.extend({
 });
 export type PaperKindRef = z.infer<typeof paperKindRefSchema>;
 
-/** A kind in use is switched off (`active`), never deleted (docs/81 §2). */
+/** A kind in use is switched off (`active`), never deleted (docs/83 §2). */
 export const staffPaperKindSchema = z.object({
   id: id(),
   key: paperKindKeySchema.nullable(),

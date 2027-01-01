@@ -22,7 +22,7 @@ const one = (n: number, drafts: RowDrafts = {}) => {
   return state;
 };
 
-describe('what each lesson in a leave starts with (docs/81 §5.3)', () => {
+describe('what each lesson in a leave starts with (docs/83 §5.3)', () => {
   it('a proposal is chosen but not sent: the row says who', () => {
     expect(one(0)).toMatchObject({
       choice: 'stand_in',
@@ -82,7 +82,7 @@ describe('what the office chose by hand', () => {
   });
 });
 
-describe('a lesson whose hour has come (docs/81 §5.8)', () => {
+describe('a lesson whose hour has come (docs/83 §5.8)', () => {
   const started = { ...YUSUF, started: true, proposed: null };
   const state = (drafts: RowDrafts = {}) => rowStates([started], { drafts, timeOffId: LEAVE })[0];
 

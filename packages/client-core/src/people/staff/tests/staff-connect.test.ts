@@ -34,7 +34,7 @@ beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
-describe('connectStaffLive: the staff file as others change it (docs/81-hr-plan.md)', () => {
+describe('connectStaffLive: the staff file as others change it (docs/83-hr-plan.md)', () => {
   it('joins the private topic with the token of the user, and an event reads again', async () => {
     const { live, channel, log, tell } = fakeLive();
     const { client, asked } = reads();

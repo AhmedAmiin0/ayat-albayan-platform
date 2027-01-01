@@ -1,5 +1,5 @@
 -- module: hr
--- The papers of the staff file (docs/81-hr.md §6).
+-- The papers of the staff file (docs/83-hr.md §6).
 --
 -- 1. staff_paper_kinds: which papers the academy asks for. The five seeded kinds have a key; one
 --    the academy adds has none. key is for rules alone; people read name_ar, or name_en where it is

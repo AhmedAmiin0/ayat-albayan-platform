@@ -27,7 +27,7 @@ function moved(next: string | null, theirs: readonly string[] = [LESSON_ID, NEW_
   return s;
 }
 
-describe('a yes to a message sent before a stand-in was set (docs/81 §5.7)', () => {
+describe('a yes to a message sent before a stand-in was set (docs/83 §5.7)', () => {
   it.each([
     ['our button', BUTTON],
     ['an answer to our message', ANSWER],

@@ -38,7 +38,7 @@ const WHOLE = [
   ['that ends with its midnight', TO_MIDNIGHT, { ...days('2027-04-30'), text: /30 أبريل$/ }],
 ] as const;
 
-describe('a leave beside a day that has no midnight (docs/81 §5)', () => {
+describe('a leave beside a day that has no midnight (docs/83 §5)', () => {
   it('is written from 01:00, and one of that day alone ends at 01:00 too', () => {
     expect(BEFORE).toEqual(span('2027-04-24T22:00:00.000Z', '2027-04-29T22:00:00.000Z'));
     expect(FRIDAY).toEqual(span('2027-04-29T22:00:00.000Z', '2027-04-30T22:00:00.000Z'));

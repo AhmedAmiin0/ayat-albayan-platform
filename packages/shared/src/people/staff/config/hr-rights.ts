@@ -24,7 +24,7 @@ const staffAreaShown = (values: HrSwitches): boolean =>
 
 /**
  * The sections a role is given its rights from: the staff rights only while a part of HR is on
- * (docs/81-hr.md §4). A role may hold one that is not shown; saving must keep it.
+ * (docs/83-hr.md §4). A role may hold one that is not shown; saving must keep it.
  */
 export const shownPermissionGroups = (values: HrSwitches): PermissionGroup[] =>
   permissionGroups()

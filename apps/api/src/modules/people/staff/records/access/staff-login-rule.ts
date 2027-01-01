@@ -13,7 +13,7 @@ export function assertMayGiveLogin(held: readonly Permission[]): void {
 
 /**
  * The same where another page gives the login: to a teacher, whose row takes it over, or by a new
- * number, email or password, which lets somebody sign in as the person (docs/81-hr.md §4).
+ * number, email or password, which lets somebody sign in as the person (docs/83-hr.md §4).
  */
 @Injectable()
 export class StaffLoginRule {

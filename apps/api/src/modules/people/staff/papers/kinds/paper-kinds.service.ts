@@ -11,7 +11,7 @@ import { StaffJournal } from '@/modules/people/staff/records';
 const ENTITY = 'staff_paper_kinds';
 const NOT_FOUND: StaffPaperError = 'paper_kind_not_found';
 
-/** The kinds the academy asks for (docs/81-hr.md §2); one in use is switched off, never deleted. */
+/** The kinds the academy asks for (docs/83-hr.md §2); one in use is switched off, never deleted. */
 @Injectable()
 export class PaperKindsService {
   constructor(

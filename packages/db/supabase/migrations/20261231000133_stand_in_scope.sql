@@ -1,5 +1,5 @@
 -- module: hr
--- Who a teacher's students are while the leave lessons part is on (docs/81-hr.md §5.10).
+-- Who a teacher's students are while the leave lessons part is on (docs/83-hr.md §5.10).
 --
 -- 1. hr_leave_lessons_on(): the part's own switch in settings; no row = off.
 -- 2. teacher_student_ids(teacher): the students assigned to the teacher, and those in a lesson of

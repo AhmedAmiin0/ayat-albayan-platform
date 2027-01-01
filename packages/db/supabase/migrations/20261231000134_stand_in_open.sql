@@ -1,5 +1,5 @@
 -- module: hr
--- Two questions about one lesson of a leave (docs/81-hr.md §5.7, §5.8), asked by the API only while
+-- Two questions about one lesson of a leave (docs/83-hr.md §5.7, §5.8), asked by the API only while
 -- the leave lessons part is on.
 --
 -- 1. lessons_undecided_in_leave(lessons): of these, the ones still open inside a leave of their

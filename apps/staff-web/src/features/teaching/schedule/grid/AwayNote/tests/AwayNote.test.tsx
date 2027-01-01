@@ -36,7 +36,7 @@ const noteOf = (span: typeof HOURS, on: boolean) => {
   return screen.getByText(new RegExp(`^${word} · `)).textContent;
 };
 
-describe('a teacher on leave in the schedule (docs/81 §5.11)', () => {
+describe('a teacher on leave in the schedule (docs/83 §5.11)', () => {
   it('says «on leave» and the days as they are for the teacher', () => {
     show(null);
     const note = screen.getByText(new RegExp(`^${t.hr.standIn.web.inLeave} · `));

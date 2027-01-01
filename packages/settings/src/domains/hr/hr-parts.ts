@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { HrPart, HrSwitches } from './hr.types';
 
-/** The five HR parts (docs/81-hr.md §1), in the order of the settings page. */
+/** The five HR parts (docs/83-hr.md §1), in the order of the settings page. */
 export const HR_PARTS = [
   'leave_lessons',
   'staff_file',

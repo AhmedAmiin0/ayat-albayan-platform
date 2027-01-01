@@ -3,7 +3,7 @@ import { useLeaveLessonsOn } from './leave-lessons';
 
 /**
  * Whose days a leave is entered and shown in: the teacher's own while the leave part is on
- * (docs/81 §5), else this browser's. `readerTz` is the zone of the other hours on these pages;
+ * (docs/83 §5), else this browser's. `readerTz` is the zone of the other hours on these pages;
  * an undefined one is the browser's.
  */
 export function useDayZone(teacherTz: string | undefined) {

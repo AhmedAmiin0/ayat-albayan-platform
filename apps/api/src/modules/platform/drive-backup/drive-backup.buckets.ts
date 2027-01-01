@@ -5,7 +5,7 @@ import { DriveBackupSettings } from './drive-backup.settings';
 /**
  * The buckets a night copies (docs/45 §5). Recordings never (REC-4): one deleted by an admin or by
  * retention must not live on in a Drive archive. Staff papers only while the academy asks for it
- * (docs/81 §2): a paper deleted later stays in the archives, so without a clear yes they stay out.
+ * (docs/83 §2): a paper deleted later stays in the archives, so without a clear yes they stay out.
  */
 @Injectable()
 export class DriveBackupBuckets {

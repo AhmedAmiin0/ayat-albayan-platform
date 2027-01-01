@@ -34,7 +34,7 @@ function rig(next: string | null, over: Parameters<typeof linkRow>[0] = {}) {
   return { resolve: () => resolver.resolve(LINK_TOKEN, OPEN), after, students };
 }
 
-describe('a classroom link after its lesson moved (docs/81 §5.7)', () => {
+describe('a classroom link after its lesson moved (docs/83 §5.7)', () => {
   it('a link staff sent opens the lesson that took the place, as the same person', async () => {
     const { resolve, after, students } = rig(NEXT);
     await expect(resolve()).resolves.toEqual({ ...linkRow(), lesson_id: NEXT });

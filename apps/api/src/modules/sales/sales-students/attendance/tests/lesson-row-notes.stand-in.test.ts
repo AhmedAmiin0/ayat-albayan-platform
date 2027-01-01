@@ -34,7 +34,7 @@ const held = (at = AT): AttendanceLessonRow =>
 const table = (lessons: AttendanceLessonRow[]) =>
   toAttendanceTable({ month: '2026-10', lessons, reports: [], starts: [], mine: true }, NOW);
 
-describe('a lesson a stand-in holds did not move (docs/81 §5.7)', () => {
+describe('a lesson a stand-in holds did not move (docs/83 §5.7)', () => {
   it('the first teacher’s row says who has it, no move and never why', () => {
     expect(moveOf(given())).toEqual({ ...NEITHER, given_to_stand_in: true });
   });

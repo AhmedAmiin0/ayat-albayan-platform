@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 afterEach(() => mockApi.reset());
 
-describe('a part that is built on another one (docs/81 §1)', () => {
+describe('a part that is built on another one (docs/83 §1)', () => {
   it('a part whose needed part is off cannot be switched on, and says which it needs', async () => {
     await openSettings(mockApi, { stored: { hr_enabled: true, hr_pay_run_enabled: true } });
     const needs = W.needs.replace('{part}', P.staff_file.name);

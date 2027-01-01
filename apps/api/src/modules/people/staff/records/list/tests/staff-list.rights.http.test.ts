@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { staffApp, type StaffApp } from '@/modules/people/staff/records/tests/staff-records.fakes';
 import { ID, pageRow, person } from '@/modules/people/staff/records/tests/staff-records.rows';
 
-// What each right shows of the list (docs/81-hr.md §4): a field without its key is absent.
+// What each right shows of the list (docs/83-hr.md §4): a field without its key is absent.
 
 const LEADER = person({ id: ID.leader, profile_id: ID.login });
 

@@ -3,7 +3,7 @@ import type { HrSwitches } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { profile, rolesHarness } from './roles.fakes';
 
-// Whether the answers name the staff rights follows the switches (docs/81-hr.md §1), and a switch
+// Whether the answers name the staff rights follows the switches (docs/83-hr.md §1), and a switch
 // may be pressed while a role is open: a save takes away only what its screen had shown.
 
 const ID = 'custom-1';

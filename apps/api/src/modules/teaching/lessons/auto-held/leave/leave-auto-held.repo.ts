@@ -7,7 +7,7 @@ import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.rep
 
 /**
  * The outcome job's reads, without the lessons of a leave that nobody decided: while the leave
- * lessons part is on, those stay open until somebody answers or a report comes (docs/81 §5.8).
+ * lessons part is on, those stay open until somebody answers or a report comes (docs/83 §5.8).
  */
 @Injectable()
 export class LeaveAutoHeldRepo extends AutoHeldRepo {

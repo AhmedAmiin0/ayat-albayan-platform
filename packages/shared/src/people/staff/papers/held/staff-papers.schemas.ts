@@ -90,6 +90,6 @@ export type StaffPaperAccept = z.infer<typeof staffPaperAcceptSchema>;
 export const paperSeenSchema = z.enum(['waiting', 'accepted']);
 export type PaperSeen = z.infer<typeof paperSeenSchema>;
 
-/** The address lives 60 seconds (docs/81 §6). */
+/** The address lives 60 seconds (docs/83 §6). */
 export const staffPaperOpenSchema = z.object({ url: z.url() });
 export type StaffPaperOpen = z.infer<typeof staffPaperOpenSchema>;

@@ -13,7 +13,7 @@ function show(data: Touched | undefined, act: 'saving' | 'deleting' = 'saving', 
   render(<TouchedLessons read={read} act={act} tz={tz} />);
 }
 
-describe('TouchedLessons: what the days touch (docs/81 §5.1)', () => {
+describe('TouchedLessons: what the days touch (docs/83 §5.1)', () => {
   it('says how many are booked, how many are still to come and how many have a stand-in', () => {
     show(touched(2, { later: 4, stand_ins: 1 }));
     expect(screen.getByText(counted(W.booked, 2))).toBeTruthy();

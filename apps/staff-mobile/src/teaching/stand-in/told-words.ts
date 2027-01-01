@@ -6,7 +6,7 @@ import type { ToldAsk, ToldWords } from './told-words.types';
 const S = t.hr.standIn;
 const M = t.hr.phone.lessons;
 
-/** Nobody hears of a lesson whose hour has come (docs/81 §5.8). */
+/** Nobody hears of a lesson whose hour has come (docs/83 §5.8). */
 const STARTED: Readonly<Record<LeaveChoice, string>> = {
   ...S.told,
   cancel: M.startedCancel,

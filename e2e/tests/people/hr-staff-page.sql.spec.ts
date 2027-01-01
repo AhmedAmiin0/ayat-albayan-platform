@@ -4,7 +4,7 @@ import { staffUser } from '../../support/messaging/crm';
 import { department, joins, leads, ownStaff, staff, teacher } from '../../support/people/hr';
 import { contract, namesOf, staffPage } from '../../support/people/hr-records';
 
-// The page of the staff list (staff_page, docs/81-hr.md §4, §6): order, keyset, search and cuts.
+// The page of the staff list (staff_page, docs/83-hr.md §4, §6): order, keyset, search and cuts.
 // Which day it is: hr-staff-days.sql.spec.ts. Rolled back.
 
 const NOW = '2026-12-22T09:00:00Z';

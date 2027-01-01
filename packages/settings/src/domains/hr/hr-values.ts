@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const HR_LEAVE_APPROVALS = ['direct', 'leader', 'leader_office'] as const;
 export const hrLeaveApprovalSchema = z.enum(HR_LEAVE_APPROVALS);
 
-/** The single values of docs/81-hr.md §2, written only by PATCH /hr/settings. */
+/** The single values of docs/83-hr.md §2, written only by PATCH /hr/settings. */
 export const HR_VALUE_KEYS = [
   'hr_leave_approval',
   'hr_pay_two_people',

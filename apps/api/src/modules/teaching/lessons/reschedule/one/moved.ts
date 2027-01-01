@@ -26,7 +26,7 @@ export function movedTo(old: LessonRow, startsAt: string): Occurrence {
 
 /**
  * The link of a lesson that changes hands: a substitute brings their own fixed one (R-LES-01, issue
- * B8); given back, it is the link that the course's other lessons have (docs/81 §5.4).
+ * B8); given back, it is the link that the course's other lessons have (docs/83 §5.4).
  */
 export function linkWith(teacher: Pick<Teacher, 'id' | 'meeting_link'>, old: LessonRow) {
   if (teacher.id !== old.stand_in_for) return teacher.meeting_link;

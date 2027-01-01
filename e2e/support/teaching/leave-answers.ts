@@ -1,7 +1,7 @@
 import type { Tx } from '../core/rls';
 
 // Answers «as usual» and what they leave to the outcome job, for the specs of a leave's lessons
-// (docs/81-hr.md §5.2, §5.8), inside a rolled-back transaction.
+// (docs/83-hr.md §5.2, §5.8), inside a rolled-back transaction.
 
 /** The answer «as usual» for a lesson and the days of this leave, `hoursAgo` hours before now. */
 export const keptAsUsual = (tx: Tx, input: { lesson: string; leave: string; hoursAgo: number }) =>

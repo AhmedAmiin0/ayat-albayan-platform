@@ -27,7 +27,7 @@ function onProblem(view: HrSettingsView, name: HrSwitch): string | null {
 }
 
 /**
- * GET and writes of /hr/settings (docs/81-hr.md §1, §2), each write audited. Turning a part off
+ * GET and writes of /hr/settings (docs/83-hr.md §1, §2), each write audited. Turning a part off
  * leaves the switch of a part built on it as it is: that part is not live until this one is back.
  */
 @Injectable()

@@ -18,7 +18,7 @@ const contracts = [
 const standing = (patch: Partial<HeldPaper>) =>
   paperStanding({ paper: paper(patch), contracts, remindDays: [60, 30] }, clock);
 
-describe('paperStanding: how one paper stands (docs/81 §6)', () => {
+describe('paperStanding: how one paper stands (docs/83 §6)', () => {
   it('runs, ends and ended by its own last day', () => {
     expect(standing({})).toEqual({ valid_until: null, state: 'valid', days_left: null });
     expect(standing({ valid_until: '2027-01-11' })).toEqual({

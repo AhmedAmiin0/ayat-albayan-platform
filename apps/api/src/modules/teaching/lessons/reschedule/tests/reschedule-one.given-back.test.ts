@@ -14,7 +14,7 @@ import { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/resc
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 
-// OTHER_TEACHER_ID holds a lesson of TEACHER_ID; the office changes its mind (docs/81 §5.4).
+// OTHER_TEACHER_ID holds a lesson of TEACHER_ID; the office changes its mind (docs/83 §5.4).
 const SAME = '2026-10-04T17:00:00+03:00';
 const LATER = '2026-10-04T18:00:00+03:00';
 const COURSE = 'https://meet.jit.si/course';

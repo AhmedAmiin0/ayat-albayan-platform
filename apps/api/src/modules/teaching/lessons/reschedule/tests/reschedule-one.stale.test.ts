@@ -11,7 +11,7 @@ import {
 import { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/reschedule-one.service';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 
-// The lesson was at 17:00 in Riyadh when the sender opened it (docs/81 §5.4).
+// The lesson was at 17:00 in Riyadh when the sender opened it (docs/83 §5.4).
 const SEEN = '2026-10-04T17:00:00+03:00';
 const LATER = '2026-10-04T18:00:00+03:00';
 const NOW_AT_FOUR = lessonRow({

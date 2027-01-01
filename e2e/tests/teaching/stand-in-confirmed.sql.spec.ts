@@ -5,7 +5,7 @@ import { BASE, HOUR } from '../../support/edit-time';
 import { refusal, teacher } from '../../support/people/hr';
 import { lessonAt, moveLesson, stateOf } from '../../support/teaching/stand-in';
 
-// keep_confirmed of apply_lesson_changes (migration stand_in_apply, docs/81-hr.md §5.4): a
+// keep_confirmed of apply_lesson_changes (migration stand_in_apply, docs/83-hr.md §5.4): a
 // confirmed lesson stays confirmed with its stand-in, only at the same start and only when the
 // same call closes it from «confirmed». Rolled back; database only.
 

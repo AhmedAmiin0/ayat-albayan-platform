@@ -6,7 +6,7 @@ import { AttendanceStatus } from './AttendanceStatus';
 
 const CLOSED = { kind: null, status: 'rescheduled' } as const;
 
-it('a lesson somebody else held at its hour says so (docs/81 §5.7)', () => {
+it('a lesson somebody else held at its hour says so (docs/83 §5.7)', () => {
   const row = { ...CLOSED, given_to_stand_in: true };
   render(<AttendanceStatus row={row} />, { wrapper: configWrapper() });
   expect(screen.getByText(t.lessons.givenAway.full)).toBeTruthy();

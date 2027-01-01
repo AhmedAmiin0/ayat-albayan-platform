@@ -3,7 +3,7 @@ import { as, rolledBack, userId } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
 import { code } from '../../support/people/test-accounts';
 
-// Days off are read and written through the API (migration days_off_through_api, docs/81-hr.md
+// Days off are read and written through the API (migration days_off_through_api, docs/83-hr.md
 // §3): its role keeps the table, a client's role has no grant on it. Rolled back; database only.
 
 const DENIED = '42501';

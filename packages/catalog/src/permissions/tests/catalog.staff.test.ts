@@ -6,7 +6,7 @@ import { USER_ROLES } from '../roles';
 const staffKeysOf = (role: (typeof USER_ROLES)[number]) =>
   defaultGrantsOf(role).filter((key) => STAFF_PERMISSION_KEYS.some((k) => k === key));
 
-describe('the staff permission keys (docs/81-hr.md §4)', () => {
+describe('the staff permission keys (docs/83-hr.md §4)', () => {
   it('are the eight keys of the hr area, in the order of the matrix', () => {
     expect(permissionGroups().find((g) => g.area === 'hr')?.keys).toEqual([
       'staff.read',

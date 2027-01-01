@@ -9,7 +9,7 @@ const gate = (over: object = {}) => new HrPartGate(readerOf(HrSettings, over));
 
 const OFF = { status: 404, response: { code: HR_PART_OFF } };
 
-describe('HrPartGate (docs/81-hr.md §1): off = the routes do not exist', () => {
+describe('HrPartGate (docs/83-hr.md §1): off = the routes do not exist', () => {
   it.each(HR_PARTS)('%s is off by default', async (part) => {
     expect(await gate().on(part)).toBe(false);
     await expect(gate().assertOn(part)).rejects.toMatchObject(OFF);

@@ -32,7 +32,7 @@ const off = (input: CourseTold) =>
     change.kind === 'lesson_cancelled' ? [[change.lessonId, change.audience, change.actorId]] : [],
   );
 
-describe('a course change that takes a stand-in’s lesson (docs/81 §5.7)', () => {
+describe('a course change that takes a stand-in’s lesson (docs/83 §5.7)', () => {
   it('a new teacher: the regular teacher and the stand-in, each once and for their own first', () => {
     expect(off(told({ teacherChanged: true, teacherId: 'C' }))).toEqual([
       ['sun', 'teacher', 'pADMIN'],

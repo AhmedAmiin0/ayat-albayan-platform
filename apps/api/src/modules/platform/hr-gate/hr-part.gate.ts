@@ -5,7 +5,7 @@ import { notFound } from '@/common/http/errors';
 import { HrSettings } from './hr.settings';
 
 /**
- * The one place that asks whether an HR part is live (docs/81-hr.md §1): its switch, the module
+ * The one place that asks whether an HR part is live (docs/83-hr.md §1): its switch, the module
  * where it governs, and the part it needs. Off: its routes answer 404 and its jobs do nothing;
  * its data stays.
  */

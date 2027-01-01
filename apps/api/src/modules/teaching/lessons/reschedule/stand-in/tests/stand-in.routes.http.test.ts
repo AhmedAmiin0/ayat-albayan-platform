@@ -30,7 +30,7 @@ const EMPTY = {
   touched: { server_now: NOW, lessons: [], later: 0, stand_ins: 0 },
 };
 
-describe('the stand-in routes (docs/81 §5)', () => {
+describe('the stand-in routes (docs/83 §5)', () => {
   let h: Awaited<ReturnType<typeof standInApp>>;
   beforeAll(async () => {
     h = await standInApp();

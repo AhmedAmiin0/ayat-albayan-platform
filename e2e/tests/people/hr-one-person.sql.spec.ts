@@ -4,7 +4,7 @@ import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
 import { giveLogin, onFile, refusal, staff, teacher } from '../../support/people/hr';
 
-// One staff row per person (staff_members_one_person, docs/81-hr.md §6), whichever side is
+// One staff row per person (staff_members_one_person, docs/83-hr.md §6), whichever side is
 // written: the staff row, or the teacher who gets a login later. Rolled back.
 
 test.describe('one staff row per person', () => {

@@ -14,12 +14,12 @@ const params = z.object({ id: id() });
 const tags = ['staff'] as const;
 const write = { permissions: ['staff.write'], tags } as const;
 
-/** The staff file (docs/81 §6): 404 hr_part_off while the part is off, 404 for a foreign id. */
+/** The staff file (docs/83 §6): 404 hr_part_off while the part is off, 404 for a foreign id. */
 export const staffRoutes = {
   /**
    * The list and a file name no right, because a leader reads the own people without one: the api
    * answers staff.read, staff.papers or that leader, each with the fields they may see, and 404 to
-   * anyone else (docs/81 §4).
+   * anyone else (docs/83 §4).
    */
   list: defineRoute({
     method: 'GET',

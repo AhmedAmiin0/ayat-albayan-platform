@@ -14,7 +14,7 @@ interface Followed extends Held {
 const standsIn = (lesson: Held): boolean => (lesson.stand_in_for ?? null) !== null;
 
 /**
- * Another teacher, one of the two a stand-in: nothing moved, whoever reads it (docs/81-hr.md §5.7).
+ * Another teacher, one of the two a stand-in: nothing moved, whoever reads it (docs/83-hr.md §5.7).
  * The hour does not count, because a stand-in's lesson may be corrected in place afterwards.
  * Between two teachers without a stand-in it stays a move, as before.
  */

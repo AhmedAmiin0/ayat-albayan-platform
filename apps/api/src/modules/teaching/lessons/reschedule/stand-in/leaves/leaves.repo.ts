@@ -6,7 +6,7 @@ import { callRpc } from '@/modules/teaching/scheduling';
 import { type KeepAnswer, keepAnswerSchema } from './keep-answer.schemas';
 import type { AwayTeacher, KeepInput } from './leaves.types';
 
-/** The leaves that still have open lessons, computed by the database (docs/81 §5.2). */
+/** The leaves that still have open lessons, computed by the database (docs/83 §5.2). */
 @Injectable()
 export class LeavesRepo {
   constructor(@Inject(DB) private readonly db: Db) {}

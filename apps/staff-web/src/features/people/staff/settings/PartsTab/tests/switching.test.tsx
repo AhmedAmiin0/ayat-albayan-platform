@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 afterEach(() => mockApi.reset());
 
-describe('switching a part (docs/81 §1)', () => {
+describe('switching a part (docs/83 §1)', () => {
   it('sends only that switch, and the page follows the answer', async () => {
     mockApi.onWrite(saves({ hr_enabled: true, hr_staff_file_enabled: true }));
     await openSettings(mockApi, { stored: { hr_enabled: true } });

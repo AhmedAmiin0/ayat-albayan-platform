@@ -16,7 +16,7 @@ function rig(rows: object[][], next: string | null) {
   return { repo, after, lessonsRead };
 }
 
-describe('the family’s way in after the lesson moved (docs/81 §5.7)', () => {
+describe('the family’s way in after the lesson moved (docs/83 §5.7)', () => {
   it('finds the lesson that took its place, still among the login’s students', async () => {
     const { repo, lessonsRead } = rig(
       [[found('l1', 'rescheduled')], [found('l2', 'scheduled')]],

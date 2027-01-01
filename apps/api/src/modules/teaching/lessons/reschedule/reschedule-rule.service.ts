@@ -93,7 +93,7 @@ export class RescheduleRuleService {
       },
       transition: { from: lesson.status, event: 'reschedule' },
       // One notice for the series: the tapped lesson's time → the first new lesson's; `lost` only
-      // while somebody stands in (docs/81-hr.md §5.7).
+      // while somebody stands in (docs/83-hr.md §5.7).
       notice: {
         kind: 'lesson_rescheduled',
         lessonId: first.id,

@@ -99,7 +99,7 @@ describe('a saved row is not saved again when the list could not be read after i
   });
 });
 
-describe('the bar counts what is left (docs/81 §5.3)', () => {
+describe('the bar counts what is left (docs/83 §5.3)', () => {
   it('says how many of the lessons will be saved', async () => {
     openLeave(mockApi, [YUSUF, MARYAM, HALA, LAYAN]);
     await choose(HALA, 'stand_in');

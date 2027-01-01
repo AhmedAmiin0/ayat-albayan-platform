@@ -52,7 +52,7 @@ export const rescheduleScopeSchema = z.enum(['one', 'rule']);
 
 /**
  * Sent from the page of a leave: 409 `leave_decided` when the lesson no longer waits for an answer
- * in it, because somebody else answered or the days changed (docs/81 §5.3).
+ * in it, because somebody else answered or the days changed (docs/83 §5.3).
  */
 const fromLeave = { timeOffId: z.uuid().optional() };
 /** The start the sender saw: 409 `stale_time` when the lesson has another one by now. */

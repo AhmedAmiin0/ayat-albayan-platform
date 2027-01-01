@@ -31,7 +31,7 @@ const picked = (gender: Gender) =>
 const waits = (answer: boolean) =>
   vi.spyOn(h.app.get(LeaveDecisionsRepo, { strict: false }), 'waits').mockResolvedValue(answer);
 
-describe('a decision sent from the page of a leave (docs/81 §5.3)', () => {
+describe('a decision sent from the page of a leave (docs/83 §5.3)', () => {
   beforeAll(async () => {
     h = await lessonsApp();
   });

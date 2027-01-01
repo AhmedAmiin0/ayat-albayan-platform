@@ -32,7 +32,7 @@ beforeEach(() => {
   mockApi.answer('GET', '/lessons/in-leave', leaves(4));
 });
 
-describe('the teachers page leads to the lessons that need a stand-in (docs/81 §5.2)', () => {
+describe('the teachers page leads to the lessons that need a stand-in (docs/83 §5.2)', () => {
   it('one line with the number, and the way to the list', async () => {
     await show();
     expect(await screen.findByText(counted(W.needCount, 4))).toBeTruthy();

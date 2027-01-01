@@ -19,7 +19,7 @@ const url = '/lessons?from=2026-10-04T00:00:00Z&to=2026-10-05T00:00:00Z';
 
 let h: Awaited<ReturnType<typeof lessonsApp>>;
 
-describe('GET /lessons: whose lesson a stand-in holds (docs/81 §5.4)', () => {
+describe('GET /lessons: whose lesson a stand-in holds (docs/83 §5.4)', () => {
   beforeAll(async () => {
     h = await lessonsApp();
   });

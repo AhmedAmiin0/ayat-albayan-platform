@@ -7,7 +7,7 @@ import { HR_PARTS, HR_SETTINGS, HR_SWITCH_KEY, HR_SWITCH_KEYS, HR_VALUE_KEYS } f
 
 const published: readonly string[] = PUBLIC_SETTING_KEYS;
 
-describe('the hr settings (docs/81-hr.md §1, §2)', () => {
+describe('the hr settings (docs/83-hr.md §1, §2)', () => {
   it('are the six switches and the eight single values', () => {
     expect(Object.keys(HR_SETTINGS)).toEqual([...HR_SWITCH_KEYS, ...HR_VALUE_KEYS]);
     expect([HR_SWITCH_KEYS.length, HR_VALUE_KEYS.length]).toEqual([6, 8]);

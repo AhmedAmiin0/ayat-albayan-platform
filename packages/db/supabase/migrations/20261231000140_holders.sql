@@ -1,6 +1,6 @@
 -- module: hr
 -- profiles_holding(p_key): the ids of every login that holds one key, in one read, for a notice
--- that goes to whoever may act on it (docs/81-hr.md §6). A login has the role it was given, or the
+-- that goes to whoever may act on it (docs/83-hr.md §6). A login has the role it was given, or the
 -- system role of its base role. The system admin holds every key, whatever its rows list, as in
 -- the API. A disabled login holds nothing.
 -- One array, so the row limit of the REST layer never cuts it. Expand only, idempotent.

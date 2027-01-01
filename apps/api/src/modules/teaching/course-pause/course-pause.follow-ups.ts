@@ -48,7 +48,7 @@ export class CoursePauseFollowUps {
 
   /**
    * The last day of an open pause moved. The teacher and the family know of the pause; whoever
-   * stands in for a lesson it now takes or gives back does not (docs/81 §5.7).
+   * stands in for a lesson it now takes or gives back does not (docs/83 §5.7).
    */
   async endMoved(out: RpcOut, actorId: string | null): Promise<void> {
     const endMovedAt = new Date().toISOString();

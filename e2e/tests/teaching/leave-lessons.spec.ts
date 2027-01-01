@@ -11,7 +11,7 @@ import {
   setLeavePart,
 } from '../../support/teaching/leave-lessons';
 
-// Days off with booked lessons in them, and a decision for each one (R-HR-02, docs/81-hr.md §5).
+// Days off with booked lessons in them, and a decision for each one (R-HR-02, docs/83-hr.md §5).
 
 const S = ar.hr.standIn;
 const W = S.web;

@@ -28,7 +28,7 @@ function useOutcomes() {
   };
 }
 
-/** Sends the ready rows one by one, each with its own answer (docs/81 §5.3). */
+/** Sends the ready rows one by one, each with its own answer (docs/83 §5.3). */
 export function useSaveDecisions(onSaved: (lessonIds: string[]) => void) {
   const queryClient = useQueryClient();
   const { outcomes, put, answer, clear } = useOutcomes();

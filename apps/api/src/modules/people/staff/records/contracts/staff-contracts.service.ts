@@ -11,7 +11,7 @@ import { StaffJournal } from '@/modules/people/staff/records/access';
 import { StaffContractsView } from '@/modules/people/staff/records/shown';
 import { StaffContractsRepo, type StaffContractRef } from '@/modules/people/staff/records/store';
 
-/** The contracts of one person (docs/81-hr.md §6): one a day, and never an amount. */
+/** The contracts of one person (docs/83-hr.md §6): one a day, and never an amount. */
 @Injectable()
 export class StaffContractsService {
   constructor(

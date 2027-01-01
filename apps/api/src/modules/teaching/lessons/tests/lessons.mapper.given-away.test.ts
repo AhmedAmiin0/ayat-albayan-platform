@@ -14,7 +14,7 @@ const closed = (over: Partial<LessonRow> = {}) =>
 const seen = (row: LessonRow, role: Role = 'teacher'): LessonView =>
   toLessonView(row, { role, seq: new Map() });
 
-describe('toLessonView: a lesson a stand-in holds (docs/81 §5.7)', () => {
+describe('toLessonView: a lesson a stand-in holds (docs/83 §5.7)', () => {
   it('is marked, and the teacher never reads why', () => {
     const row = closed({ moved_to: [HELD_FOR_HER] });
     expect(seen(row)).toMatchObject({ given_to_stand_in: true, cancel_reason: null });

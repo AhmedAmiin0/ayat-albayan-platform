@@ -17,7 +17,7 @@ import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/co
 import type { ScheduleRepo } from '@/modules/teaching/scheduling/schedule.repo';
 import { ruleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
 
-// The rule is TEACHER_ID's; one of its lessons is held by OTHER_TEACHER_ID (docs/81 §5.4).
+// The rule is TEACHER_ID's; one of its lessons is held by OTHER_TEACHER_ID (docs/83 §5.4).
 const THIRD_TEACHER = '00000000-0000-4000-8000-0000000000bc';
 const OWN_LINK = 'https://meet.jit.si/abrar';
 const NAMED_LINK = 'https://meet.jit.si/named';
@@ -56,7 +56,7 @@ const seriesOf = (teacher_id: string, meeting_link: string) => {
   });
 };
 
-describe('the series, moved from a lesson that a stand-in holds (docs/81 §5.4)', () => {
+describe('the series, moved from a lesson that a stand-in holds (docs/83 §5.4)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.useFakeTimers({ now: new Date('2026-10-02T10:00:00Z') });

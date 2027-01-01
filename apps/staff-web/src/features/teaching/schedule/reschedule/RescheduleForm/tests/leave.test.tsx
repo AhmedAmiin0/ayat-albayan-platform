@@ -56,7 +56,7 @@ const sent = async () => {
 const teachersAsked = () =>
   mockApi.reads().map(({ path }) => new URL(path, 'http://x').searchParams.get('teacherId'));
 
-describe('a move from the page of a leave (docs/81 §5.3)', () => {
+describe('a move from the page of a leave (docs/83 §5.3)', () => {
   it('names the leave and the hour the sender saw', async () => {
     renderForm(L, { fromLeave: { timeOffId: LEAVE, onRefused: vi.fn() } });
     await pickFree();
@@ -93,7 +93,7 @@ describe('a move from the page of a leave (docs/81 §5.3)', () => {
   });
 });
 
-describe('«this and later» from a stand-in’s lesson (docs/81 §5.4)', () => {
+describe('«this and later» from a stand-in’s lesson (docs/83 §5.4)', () => {
   const held = { ...L, regular_teacher: REGULAR };
   const later = () => screen.getByRole('radio', { name: t.lessons.scope.rule });
 

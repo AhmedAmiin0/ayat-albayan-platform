@@ -1,4 +1,4 @@
-// The staff keys (docs/81-hr.md §4): files, papers, leave and pay of the academy's own people.
+// The staff keys (docs/83-hr.md §4): files, papers, leave and pay of the academy's own people.
 // No role gets one by default but the system admin; a leader needs none (staff_leader_of).
 export const STAFF_ROWS = [
   { key: 'staff.read', area: 'hr', grants: [] },

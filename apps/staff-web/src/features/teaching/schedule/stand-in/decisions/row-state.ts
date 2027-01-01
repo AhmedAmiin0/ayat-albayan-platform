@@ -11,7 +11,7 @@ interface DecisionContext {
 const DECISIONS: Readonly<
   Record<LeaveChoice, (row: CoverRow, ctx: DecisionContext) => LeaveDecision | null>
 > = {
-  // The server refuses a stand-in while the family waits for an answer (docs/81 §5.6).
+  // The server refuses a stand-in while the family waits for an answer (docs/83 §5.6).
   stand_in: ({ lesson, asked_time }, { person, timeOffId }) =>
     person !== null && asked_time === null
       ? { choice: 'stand_in', input: { lesson, teacherId: person.id, timeOffId } }
@@ -27,7 +27,7 @@ const DECISIONS: Readonly<
 
 const AFTER_START: ReadonlySet<LeaveChoice> = new Set(['cancel', 'keep']);
 
-/** Once its hour has come only a cancel and «as usual» are left (docs/81 §5.8). */
+/** Once its hour has come only a cancel and «as usual» are left (docs/83 §5.8). */
 export const choicesOf = ({ started }: CoverRow): readonly LeaveChoice[] =>
   started ? LEAVE_CHOICES.filter((choice) => AFTER_START.has(choice)) : LEAVE_CHOICES;
 
@@ -36,7 +36,7 @@ const firstChoice = ({ started, proposed, asked_time }: CoverRow): LeaveChoice |
   return proposed !== null && asked_time === null ? 'stand_in' : 'move';
 };
 
-/** Each lesson with its choice, a proposal chosen but never sent by itself (docs/81 §5.3). */
+/** Each lesson with its choice, a proposal chosen but never sent by itself (docs/83 §5.3). */
 export const rowStates = (
   rows: readonly CoverRow[],
   { drafts, timeOffId }: RowsContext,

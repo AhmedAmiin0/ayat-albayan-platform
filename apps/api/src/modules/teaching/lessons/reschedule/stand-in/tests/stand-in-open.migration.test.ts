@@ -16,7 +16,7 @@ const list = bodyOf(cover, 'leaves_with_open_lessons');
 const keep = bodyOf(cover, 'keep_lesson_in_leave');
 const undecided = bodyOf(flat, 'lessons_undecided_in_leave');
 
-describe('what a leave leaves open, and where an old link leads (docs/81-hr.md §5.7, §5.8)', () => {
+describe('what a leave leaves open, and where an old link leads (docs/83-hr.md §5.7, §5.8)', () => {
   it('is marked, waits at most five seconds and can be undone', () => {
     expect(raw.startsWith('-- module: hr\n')).toBe(true);
     expect(raw).toContain('MANUAL ROLLBACK');

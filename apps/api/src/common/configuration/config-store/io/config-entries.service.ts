@@ -50,7 +50,7 @@ export class ConfigEntriesService {
 
   /**
    * Every SEED_ENTRIES key merged with its row; the Google rows only for base admins, the staff
-   * module's only while one of its parts is on (docs/81-hr.md §1).
+   * module's only while one of its parts is on (docs/83-hr.md §1).
    */
   async list(user: AuthUser): Promise<ConfigEntry[]> {
     const snap = await this.store.snapshot();

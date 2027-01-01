@@ -35,7 +35,7 @@ beforeEach(() => {
   mockApi.reset();
 });
 
-describe('a lesson whose hour has come (docs/81 §5.8)', () => {
+describe('a lesson whose hour has come (docs/83 §5.8)', () => {
   it('says so, offers only a cancel and «as usual», and nothing is chosen', async () => {
     openLeave(mockApi, [ADAM]);
     const row = await rowOf(ADAM);
@@ -58,7 +58,7 @@ describe('a lesson whose hour has come (docs/81 §5.8)', () => {
   });
 });
 
-describe('who is told, and what the family reads (docs/81 §5.7)', () => {
+describe('who is told, and what the family reads (docs/83 §5.7)', () => {
   it('a lesson given back is not «this time only» and tells the one who had it', async () => {
     openLeave(mockApi, [{ ...YUSUF, proposed: REGULAR }]);
     const row = await rowOf(YUSUF);

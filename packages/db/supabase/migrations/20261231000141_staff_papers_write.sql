@@ -1,6 +1,6 @@
 -- module: hr
 -- The writes of a staff paper that touch two rows or must not cross another one, each in one
--- transaction (docs/81-hr.md §6).
+-- transaction (docs/83-hr.md §6).
 --
 -- 1. staff_paper_add: a paper the office adds, accepted at once; with p_replaces it takes the place
 --    of an older one. The new paper's id.

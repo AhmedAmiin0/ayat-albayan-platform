@@ -35,7 +35,7 @@ const byOrder = (a: Ranked, b: Ranked): number =>
   a.row.teacher_id.localeCompare(b.row.teacher_id);
 
 /**
- * Everyone who fits the row, best first (docs/81 §5.5): the regular teacher, then who taught one
+ * Everyone who fits the row, best first (docs/83 §5.5): the regular teacher, then who taught one
  * of its students before, then fewer lessons on the days it asks for, then the name. `tz` is the
  * academy's zone: it decides which day and week a lesson falls on.
  */

@@ -3,7 +3,7 @@ import type { HrSettingsPageProps } from './HrSettingsPage.types';
 import { SettingsTabs } from './SettingsTabs';
 import { useHrSettingsPage } from './use-hr-settings-page';
 
-/** /admin/settings/hr (docs/81 §1, §2): it opens while every part is off. */
+/** /admin/settings/hr (docs/83 §1, §2): it opens while every part is off. */
 export function HrSettingsPage({ head, tab, onTab }: HrSettingsPageProps) {
   const { view } = useHrSettingsPage();
   return (

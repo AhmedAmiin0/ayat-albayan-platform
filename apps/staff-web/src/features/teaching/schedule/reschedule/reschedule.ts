@@ -21,13 +21,13 @@ export interface RescheduleInput {
   override?: string | undefined;
   /** Reason for scope `one` (docs/47); the teacher reads it in the student file. */
   reason?: string | undefined;
-  /** The leave whose page moves the lesson (docs/81 §5.3); scope `one` only. */
+  /** The leave whose page moves the lesson (docs/83 §5.3); scope `one` only. */
   timeOffId?: string | undefined;
 }
 
 /**
  * Whose free hours and whose rule: «this and later» from a stand-in's lesson keeps its regular
- * teacher (docs/81 §5.4), one lesson stays with who holds it.
+ * teacher (docs/83 §5.4), one lesson stays with who holds it.
  */
 export const moveTeacher = (
   { teacher, regular_teacher }: Pick<LessonView, 'teacher' | 'regular_teacher'>,

@@ -5,7 +5,7 @@ import { staffUser } from '../../support/messaging/crm';
 import { giveLogin, ownStaff, staff, teacher } from '../../support/people/hr';
 import { contract } from '../../support/people/hr-records';
 
-// staff_member.changed (docs/81-hr-plan.md): the outbox and the one nudge a transaction. The stack
+// staff_member.changed (docs/83-hr-plan.md): the outbox and the one nudge a transaction. The stack
 // runs without the Realtime service, so staff_live_send is replaced inside the rolled-back
 // transaction by one that records what it is handed. Rolled back.
 

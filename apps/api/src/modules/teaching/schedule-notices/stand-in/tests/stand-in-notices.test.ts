@@ -14,7 +14,7 @@ import {
   told,
 } from '@/modules/teaching/schedule-notices/stand-in/stand-in.fakes';
 
-describe('StandInNotices: a stand-in at the same hour (docs/81 §5.7)', () => {
+describe('StandInNotices: a stand-in at the same hour (docs/83 §5.7)', () => {
   it('tells the family, the new teacher and the first one, each in their own zone', async () => {
     const { words } = await told(STAND_IN);
     expect(words).toEqual({

@@ -6,7 +6,7 @@ import {
   hrValuesPatchSchema,
 } from './hr-config.schemas';
 
-/** docs/81-hr.md §1, §2: open while the module is off, so an admin can turn it on. */
+/** docs/83-hr.md §1, §2: open while the module is off, so an admin can turn it on. */
 export const hrConfigRoutes = {
   view: defineRoute({
     method: 'GET',

@@ -1,5 +1,5 @@
 -- module: hr
--- What the papers of the staff file must agree on (docs/81-hr.md §6).
+-- What the papers of the staff file must agree on (docs/83-hr.md §6).
 --
 -- 1. A paper of the kind `contract` names a contract of the same person and has no last day of its
 --    own: staff_contracts.until_day is the one truth. No other kind names a contract.

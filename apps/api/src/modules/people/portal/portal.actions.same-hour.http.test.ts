@@ -11,7 +11,7 @@ const L2 = 'e1000000-0000-4000-8000-000000000002';
 const ASKED_FOR = { expectedStartsAt: '2026-10-27T16:00:00Z' };
 const MOVED = lessonRow({ status: 'rescheduled' });
 
-describe('«سأحضر» to a push sent before a stand-in was set (docs/81 §5.7)', () => {
+describe('«سأحضر» to a push sent before a stand-in was set (docs/83 §5.7)', () => {
   let t: App;
   const spies = { confirm: vi.fn(), after: vi.fn() };
   const confirm = (body: object = ASKED_FOR, student = S1) =>

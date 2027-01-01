@@ -12,6 +12,6 @@ const PARTS = [
   ...[StaffContractsModule, StaffEndingModule, StaffMeModule, StaffDepartmentsModule],
 ];
 
-/** The staff file (docs/81-hr.md §6): the list, a file, contracts, the end of work, the own row. */
+/** The staff file (docs/83-hr.md §6): the list, a file, contracts, the end of work, the own row. */
 @Module({ imports: PARTS })
 export class StaffRecordsModule {}

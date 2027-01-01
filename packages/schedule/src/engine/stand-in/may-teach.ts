@@ -1,7 +1,7 @@
 import type { StandInStudent, StandInTeacher } from './stand-in.types';
 
 /**
- * Never a man for a girl (docs/81 §2: fixed, no setting changes it). A student whose gender nobody
+ * Never a man for a girl (docs/83 §2: fixed, no setting changes it). A student whose gender nobody
  * entered may be a girl, so a man is refused there too.
  */
 export const mayTeach = (

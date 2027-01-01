@@ -31,7 +31,7 @@ const REFUSALS: readonly (readonly [StandInError, Refusal])[] = [
 ];
 
 /**
- * The first reason to refuse a stand-in picked by hand, or null (docs/81 §5.6). Clashes, days off
+ * The first reason to refuse a stand-in picked by hand, or null (docs/83 §5.6). Clashes, days off
  * and working hours are the reschedule route's own checks.
  */
 export const standInRefusal = (pick: StandInPick, now: Date): StandInError | null =>

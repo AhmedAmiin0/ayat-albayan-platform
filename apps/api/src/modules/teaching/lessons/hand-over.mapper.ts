@@ -4,7 +4,7 @@ import type { LessonRow } from './store/lesson-row';
 
 type Closed = Pick<LessonView, 'cancel_reason' | 'given_to_stand_in'>;
 
-/** A teacher reads that somebody else holds the lesson, never why (docs/81-hr.md §5.7). */
+/** A teacher reads that somebody else holds the lesson, never why (docs/83-hr.md §5.7). */
 export function closedAs(row: LessonRow, role: Role | null): Closed {
   if (!givenToStandIn(row)) return { cancel_reason: row.cancel_reason };
   return {
@@ -13,7 +13,7 @@ export function closedAs(row: LessonRow, role: Role | null): Closed {
   };
 }
 
-/** Whose lesson a stand-in holds (docs/81-hr.md §5.4), null for a lesson with its own teacher. */
+/** Whose lesson a stand-in holds (docs/83-hr.md §5.4), null for a lesson with its own teacher. */
 export const regularOf = (
   row: LessonRow,
   teachers: ReadonlyMap<string, LessonView['teacher']> | undefined,

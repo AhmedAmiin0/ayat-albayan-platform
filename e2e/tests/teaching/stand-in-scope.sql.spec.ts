@@ -5,7 +5,7 @@ import { moveLesson } from '../../support/teaching/stand-in';
 import { partOn, scopeWorld } from '../../support/teaching/stand-in-scope';
 
 // teacher_student_ids and teacher_thread_phones while the leave lessons part is on and off
-// (migration stand_in_scope, docs/81-hr.md §5.10). Rolled back; database only.
+// (migration stand_in_scope, docs/83-hr.md §5.10). Rolled back; database only.
 
 const DAY = 24 * HOUR;
 

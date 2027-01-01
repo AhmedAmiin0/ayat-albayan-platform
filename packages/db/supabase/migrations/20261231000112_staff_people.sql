@@ -1,5 +1,5 @@
 -- module: hr
--- Reading the staff list (docs/81-hr.md §4, §6). The API passes the clock, so a page and the state
+-- Reading the staff list (docs/83-hr.md §4, §6). The API passes the clock, so a page and the state
 -- of its papers are told by one moment.
 --
 -- 1. staff_people: who a staff row is, with the name and phone of the teacher, the login or the row

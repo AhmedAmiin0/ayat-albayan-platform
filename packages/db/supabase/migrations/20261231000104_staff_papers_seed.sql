@@ -1,5 +1,5 @@
 -- module: hr
--- The five papers the academy starts with (docs/81-hr.md §6) and the bucket of the files:
+-- The five papers the academy starts with (docs/83-hr.md §6) and the bucket of the files:
 -- private, 10 MiB, photo or PDF, with no storage.objects policy, since the API checks staff.papers,
 -- writes the opening and signs the link with the service role. A kind the office renamed or changed
 -- is left as it is. Expand only, idempotent.

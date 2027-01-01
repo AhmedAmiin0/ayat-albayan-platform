@@ -34,6 +34,6 @@ const RULES: readonly Rule[] = [
   isFree,
 ];
 
-/** Every rule of docs/81 §5.5, cheapest first; all of them hold for each student and hour. */
+/** Every rule of docs/83 §5.5, cheapest first; all of them hold for each student and hour. */
 export const whoFits = (row: StandInRow, teachers: readonly StandInTeacher[]): StandInTeacher[] =>
   teachers.filter((teacher) => RULES.every((rule) => rule(teacher, row)));

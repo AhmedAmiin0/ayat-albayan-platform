@@ -10,7 +10,7 @@ export const UPCOMING_LESSON_STYLE: StatusStyle = { tone: 'neutral', glyph: 'hol
 /** What a status word reads: a lesson somebody else holds is closed, never moved. */
 export type ShownStatus = LessonStatus | 'given_to_stand_in';
 
-/** The one place that asks for the server's mark (docs/81-hr.md §5.7). */
+/** The one place that asks for the server's mark (docs/83-hr.md §5.7). */
 export const shownStatus = (
   lesson: Pick<LessonView, 'status' | 'given_to_stand_in'>,
 ): ShownStatus => (lesson.given_to_stand_in ? 'given_to_stand_in' : lesson.status);

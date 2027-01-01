@@ -17,7 +17,7 @@ const withoutStaffRights = (role: RoleView): RoleView => ({
 });
 
 /**
- * The staff module's rights in the answers about roles (docs/81-hr.md §1): named only while one of
+ * The staff module's rights in the answers about roles (docs/83-hr.md §1): named only while one of
  * its parts is on. Only the answers leave them out; what a role holds and every check on it stay.
  */
 @Injectable()

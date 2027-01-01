@@ -4,7 +4,7 @@ import { USERS } from '../../support/core/users';
 import { ownStaff, refusal } from '../../support/people/hr';
 import { acceptPaper, addPaper, kindOf, paper, stored } from '../../support/people/hr-papers';
 
-// staff_paper_add and staff_paper_accept (docs/81-hr.md §6), as the API calls them. Rolled back.
+// staff_paper_add and staff_paper_accept (docs/83-hr.md §6), as the API calls them. Rolled back.
 
 const REPLACES = 'paper_replaces';
 const DAY = '2027-06-30';

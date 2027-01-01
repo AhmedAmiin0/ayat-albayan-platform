@@ -10,7 +10,7 @@ import {
 const tags = ['staff'] as const;
 const admin = { permissions: ['settings.write'], tags } as const;
 
-/** The kinds of paper the academy asks for (docs/81 §2); 404 while the staff file is off. */
+/** The kinds of paper the academy asks for (docs/83 §2); 404 while the staff file is off. */
 export const staffPaperKindRoutes = {
   /** Every kind by position, the switched-off ones with their flag. */
   list: defineRoute({

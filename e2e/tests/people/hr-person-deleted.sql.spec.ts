@@ -3,7 +3,7 @@ import { rolledBack, type Tx } from '../../support/core/rls';
 import { staffUser } from '../../support/messaging/crm';
 import { onFile, staff, teacher } from '../../support/people/hr';
 
-// A deleted teacher or login leaves the person on file (docs/81-hr.md §6): the last link gone, the
+// A deleted teacher or login leaves the person on file (docs/83-hr.md §6): the last link gone, the
 // row carries the name and phone itself. Every phone here is invented. Rolled back.
 
 const PHONE = '+966500000871';

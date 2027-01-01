@@ -26,7 +26,7 @@ const pickOf = (lesson: AskedLesson, teacher: Picked): StandInPick => ({
 });
 
 /**
- * The one place that says whether the office may give one lesson to another teacher (docs/81
+ * The one place that says whether the office may give one lesson to another teacher (docs/83
  * §5.6), whatever screen or request asks. True: a stand-in, let the move mark it. False: none, the
  * move goes its usual way, which also answers for a lesson or teacher that does not exist and
  * for a lesson somebody decided meanwhile. A refusal is a 409 with its reason.

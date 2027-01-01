@@ -20,7 +20,7 @@ const isWithin = (reader: StaffReader, person: StaffPersonRow): boolean =>
   reader.leader === null || person.leader_id === reader.leader;
 
 /**
- * The one answer to «may this caller read or write this member's file» (docs/81-hr.md §4). A key
+ * The one answer to «may this caller read or write this member's file» (docs/83-hr.md §4). A key
  * opens everybody; without one a person still working opens those they lead (staff_leader_of).
  * Whoever may not see a file gets the 404 of one that is not there, never a 403.
  */

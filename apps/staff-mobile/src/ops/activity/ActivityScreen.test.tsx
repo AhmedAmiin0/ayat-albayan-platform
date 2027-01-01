@@ -116,7 +116,7 @@ const staffItems = () =>
     (name) => screen.queryByRole('tab', { name }) !== null,
   );
 
-test('the items of the staff file are offered only while it is on (docs/81 §1)', async () => {
+test('the items of the staff file are offered only while it is on (docs/83 §1)', async () => {
   const client = createTestQueryClient();
   await renderWithQuery(<ActivityScreen />, client);
   await screen.findByText(t.activity.actions.expenses.create);

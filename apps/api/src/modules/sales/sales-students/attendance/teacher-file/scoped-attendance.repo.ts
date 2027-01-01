@@ -4,7 +4,7 @@ import { TeacherStudentScope } from '@/modules/people/teacher-students';
 import { StudentAttendanceRepo } from '@/modules/sales/sales-students/attendance/student-attendance.repo';
 import type { TaughtQuery } from '@/modules/sales/sales-students/attendance/student-attendance.rows';
 
-/** The same reads; a student she taught opens only while the student is hers (docs/81 §5.10). */
+/** The same reads; a student she taught opens only while the student is hers (docs/83 §5.10). */
 @Injectable()
 export class ScopedAttendanceRepo extends StudentAttendanceRepo {
   constructor(

@@ -9,7 +9,7 @@ const stateOf = (daysLeft: number, warnFrom: number): LastDayState => {
 
 /**
  * Ending from the longest reminder on (the last day itself always is), ended from the day after
- * the last one, counted in the academy's days (docs/81 §6).
+ * the last one, counted in the academy's days (docs/83 §6).
  */
 export function lastDayState(
   lastDay: string | null,

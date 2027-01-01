@@ -24,7 +24,7 @@ type Reason = (l: ChangeLesson) => string | null;
 const own: Reason = (l) => l.cancel_reason;
 const pauseOnly: Reason = (l) => (l.cancel_reason === COURSE_PAUSE_REASON ? l.cancel_reason : null);
 
-/** A lesson given to a stand-in is not here: the bell has told the teacher (docs/81-hr.md §5.7). */
+/** A lesson given to a stand-in is not here: the bell has told the teacher (docs/83-hr.md §5.7). */
 const CANCELLED: Partial<Record<ShownStatus, { who: ChangeWho; reason: Reason }>> = {
   cancelled_by_teacher: { who: 'teacher', reason: own },
   cancelled_by_admin: { who: 'admin', reason: pauseOnly },

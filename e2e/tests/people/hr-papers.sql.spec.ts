@@ -4,7 +4,7 @@ import { staffUser } from '../../support/messaging/crm';
 import { ownStaff, refusal } from '../../support/people/hr';
 import { kindOf, openContract, paper, replaces } from '../../support/people/hr-papers';
 
-// What the papers of the staff file must agree on (docs/81-hr.md §6). Rolled back.
+// What the papers of the staff file must agree on (docs/83-hr.md §6). Rolled back.
 
 const CONTRACT = 'paper_contract';
 const REPLACES = 'paper_replaces';

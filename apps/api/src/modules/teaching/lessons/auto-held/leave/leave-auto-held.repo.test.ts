@@ -20,7 +20,7 @@ function rig(on: boolean, results: { lessons: object[]; undecided?: FakeResult[]
   return { read, asked };
 }
 
-describe('the outcome job and the lessons of a leave (docs/81 §5.8)', () => {
+describe('the outcome job and the lessons of a leave (docs/83 §5.8)', () => {
   it('the part on: a lesson of a leave nobody decided is left alone', async () => {
     const { read, asked } = rig(true, { lessons: ended(3), undecided: [{ data: ['l1'] }] });
     await expect(read()).resolves.toEqual(['l0', 'l2']);

@@ -1,7 +1,7 @@
 import type { FamilyNoticeAsk } from './stand-in.types';
 
 /**
- * What the family of the lesson's first student will read (docs/81 §5.7). A lesson of several
+ * What the family of the lesson's first student will read (docs/83 §5.7). A lesson of several
  * families sends each only the names of its own children, so one child stands for them here.
  */
 export function familyNotice({ row, teacher, words, day, viewerTz }: FamilyNoticeAsk): string {

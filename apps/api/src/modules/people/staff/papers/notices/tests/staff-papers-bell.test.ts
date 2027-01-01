@@ -21,7 +21,7 @@ function bellOf(holders: string[] = [ID.admin, ID.login]) {
   return { bell, push, notices };
 }
 
-describe('StaffPapersBell: a paper the person sent (docs/81 §6)', () => {
+describe('StaffPapersBell: a paper the person sent (docs/83 §6)', () => {
   const sent = { memberId: ID.member, actorId: ID.login };
 
   it('rings the holders of staff.papers and never whoever sent it', async () => {

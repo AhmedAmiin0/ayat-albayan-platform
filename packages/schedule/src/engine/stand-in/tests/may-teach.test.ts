@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mayTeach } from '../may-teach';
 import { boy, girl, unknownStudent } from './teacher.builder';
 
-describe('mayTeach: never a man for a girl (docs/81 §5.5)', () => {
+describe('mayTeach: never a man for a girl (docs/83 §5.5)', () => {
   it.each([
     { who: 'a man, a girl', gender: 'male', student: girl(), allowed: false },
     {

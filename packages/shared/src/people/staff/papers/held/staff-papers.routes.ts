@@ -15,7 +15,7 @@ const byMember = z.object({ id: id() });
 const byPaper = z.object({ id: id(), paperId: id() });
 const access = { permissions: ['staff.papers'], tags: ['staff'] } as const;
 
-/** Somebody's papers (docs/81 §6); a foreign id is 404. */
+/** Somebody's papers (docs/83 §6); a foreign id is 404. */
 export const staffPaperRoutes = {
   list: defineRoute({
     method: 'GET',

@@ -76,7 +76,7 @@ function setup({ lessons, generated }: World) {
 }
 
 /** The real clash check, weekly rule included: only the rows of the database are made up. */
-describe('one lesson, the same hour, another teacher (docs/81 §5.4)', () => {
+describe('one lesson, the same hour, another teacher (docs/83 §5.4)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-02T10:00:00Z') });
   });

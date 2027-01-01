@@ -4,7 +4,7 @@ import { staffUser } from '../../support/messaging/crm';
 import { staff, teacher } from '../../support/people/hr';
 import { asApi, testLogin } from '../../support/people/hr-records';
 
-// Who is not on file yet (staff_candidates, docs/81-hr.md §6). Rolled back.
+// Who is not on file yet (staff_candidates, docs/83-hr.md §6). Rolled back.
 
 interface Candidate {
   teacher: string | null;

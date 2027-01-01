@@ -1,5 +1,5 @@
 -- module: hr
--- The papers list says which papers have a copy on Google Drive, or may have one (docs/81-hr.md §6).
+-- The papers list says which papers have a copy on Google Drive, or may have one (docs/83-hr.md §6).
 --   * The recorded copies are asked for by bucket and key, in any folder. The primary key of
 --     drive_backup_objects begins with the folder, so that question needs its own index.
 --   * An archive that was started and never confirmed has no rows there, and may be on Drive all the

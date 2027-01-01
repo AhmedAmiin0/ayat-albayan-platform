@@ -9,7 +9,7 @@ import type { PaperDialogProps } from './PaperDialog.types';
 import { PaperFileField } from './PaperFileField';
 import { usePaperDialog } from './use-paper-dialog';
 
-/** A paper the office adds: it is accepted at once (docs/81 §6). */
+/** A paper the office adds: it is accepted at once (docs/83 §6). */
 export function PaperDialog(props: PaperDialogProps) {
   const { form, values, ...v } = usePaperDialog(props);
   return (

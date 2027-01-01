@@ -20,7 +20,7 @@ const DAYS = {
 };
 const SALES: AuthUser = { id: 's1', email: null, role: 'sales', permissions: ['lessons.read'] };
 
-describe('GET /lessons/overview: the days off on the schedule (docs/81 §5.11)', () => {
+describe('GET /lessons/overview: the days off on the schedule (docs/83 §5.11)', () => {
   let h: Awaited<ReturnType<typeof lessonsApp>>;
   const part = (on: boolean) =>
     h.settings.all.mockResolvedValue({ ...SETTING_DEFAULTS, hr_leave_lessons_enabled: on });

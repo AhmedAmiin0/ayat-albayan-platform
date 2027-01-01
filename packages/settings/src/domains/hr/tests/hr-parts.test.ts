@@ -22,7 +22,7 @@ const allOn: HrSwitches = {
 const live = (over: Partial<HrSwitches>): HrPart[] =>
   HR_PARTS.filter((part) => hrPartOn({ ...allOn, ...over }, part));
 
-describe('hrPartOn (docs/81-hr.md §1)', () => {
+describe('hrPartOn (docs/83-hr.md §1)', () => {
   it('is off for every part by default', () => {
     expect(HR_PARTS.filter((part) => hrPartOn(SETTING_DEFAULTS, part))).toEqual([]);
   });

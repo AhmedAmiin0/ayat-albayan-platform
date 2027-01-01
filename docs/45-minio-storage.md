@@ -233,7 +233,7 @@ so an accidental delete can be restored. Retention: nothing is pruned automatica
 write-once and small. When the folder grows, delete old per-bucket files by hand or empty the folder and let the
 next run copy everything again. The backup sits on the same disk; the off-host copy is the Google Drive backup below (§5.1). Restore: the same container with the root keys,
 `mc mirror /backup/<bucket> ayat/<bucket>`.
-The papers of the staff file (`staff-papers`, docs/81 §6) are never in this copy: it is on the same disk, so it would only
+The papers of the staff file (`staff-papers`, docs/83 §6) are never in this copy: it is on the same disk, so it would only
 be a second place to read them. The Drive backup takes them while the academy has `hr_papers_backup` on (off by default).
 
 Alternative, sparingly (a raw copy of MinIO's own format, only consistent with `ayat-minio` stopped):

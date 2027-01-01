@@ -4,7 +4,7 @@ import { RescheduleForm } from '@/features/teaching/schedule/reschedule/Reschedu
 import type { MoveDrawerProps } from './MoveDrawer.types';
 import { useMoveDrawer } from './use-move-drawer';
 
-/** The schedule's own move sheet, which books at once (docs/81 §5.3). */
+/** The schedule's own move sheet, which books at once (docs/83 §5.3). */
 export function MoveDrawer(props: MoveDrawerProps) {
   const v = useMoveDrawer(props);
   return (

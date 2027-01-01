@@ -52,7 +52,7 @@ const MAN = { gender: 'male' } as const;
 const LEFT = { status: 'inactive' } as const;
 const TEST_ACCOUNT = { profile: { is_test: true } };
 
-describe('StandInRule (docs/81 §5.6): who may be given one lesson by hand', () => {
+describe('StandInRule (docs/83 §5.6): who may be given one lesson by hand', () => {
   it('says yes to another woman, active, before the hour', async () => {
     await expect(setup().check()).resolves.toBe(true);
   });

@@ -1,6 +1,6 @@
-# 81 · HR: build plan
+# 83 · HR: build plan
 
-> Build task by task, test first (rule 14). Read `docs/81-hr.md`, CLAUDE.md and the boards in
+> Build task by task, test first (rule 14). Read `docs/83-hr.md`, CLAUDE.md and the boards in
 > `docs/design/hr` first. The CRM contacts part (`docs/77-crm-contacts-plan.md`,
 > `apps/api/src/modules/messaging/numbers/crm`) is the pattern to copy for the gate, contracts,
 > repos, clients and tests.
@@ -60,11 +60,11 @@ null, and that login is on no other row; checked from both sides. A teacher who 
 has it copied to the staff row; a login already on another row raises `unique_violation` (409).
 Before a teacher or a login is deleted a trigger clears the link and, with the last one gone, writes
 the name and phone into the row; `user_references` counts `staff_members` as a link, not history.
-Function `staff_leader_of(member)` (docs/81 §4) and the trigger that keeps the chain open, on every
+Function `staff_leader_of(member)` (docs/83 §4) and the trigger that keeps the chain open, on every
 write of `manager_id`, `department_id` and `leader_id`, behind one lock.
 Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf. It is in
 the MinIO `init.sh`; one API test keeps `init.sh` equal to `BUCKETS`. `backup.sh` leaves it out
-always, the Drive runner unless `hr_papers_backup` is on (docs/81 §6).
+always, the Drive runner unless `hr_papers_backup` is on (docs/83 §6).
 
 `…111` to `…116` (part «staff records»): a login on file that becomes a teacher keeps its one row
 (`staff_teacher_link`); the view `staff_people` with `staff_page`, `staff_counts` and
@@ -106,7 +106,7 @@ grant on `teacher_time_off`, because the API reads and writes it (`days_off_thro
 | `PATCH /hr/settings` (single values of §2) | none · `settings.write` |
 | `GET, POST /hr/departments`, `PATCH /hr/departments/:id` | `staff_file` · read: `staff.read` or `settings.read`; write: `staff.write` |
 | `GET, POST /hr/paper-kinds`, `PATCH /hr/paper-kinds/:id` | `staff_file` · read: `staff.read`, `staff.papers` or `settings.read`; write: `settings.write` |
-| `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read`, `staff.papers` or the person's leader, fields cut (docs/81 §4); write: `staff.write` |
+| `GET /hr/staff?q&department&state&papers&cursor` with the counts of the quick chips, `POST /hr/staff` | `staff_file` · read: `staff.read`, `staff.papers` or the person's leader, fields cut (docs/83 §4); write: `staff.write` |
 | `GET /hr/staff/candidates` (`phone_tail?`: the last four digits of the account's number, null when it has none; `same_name_file?` `{ id, name }`: a file without an account under the same name), `POST /hr/staff/import` `{ people: [{ teacher_id?, profile_id? }] }` | `staff_file` · `staff.write` |
 | `GET, PATCH, DELETE /hr/staff/:id` (`version` sent back; 409 `changed`; delete only an empty row, else 409 `not_empty`) | the same; another login for the row: `staff.papers` too |
 | `POST /hr/staff/:id/contracts`, `PATCH /hr/staff/:id/contracts/:contractId`; 409 `contract_overlap` | `staff_file` · `staff.write` |
@@ -118,7 +118,7 @@ grant on `teacher_time_off`, because the API reads and writes it (`days_off_thro
 | `GET /lessons/in-leave/:timeOffId` → `coverListSchema`: rows of the whole lesson view today's move sheet needs, students, asked time, proposed teacher, who is told | the same |
 | `GET /lessons/:id/stand-ins` → everyone who may teach it, the regular teacher first; lessons that day and that week | the same |
 | `POST /lessons/:id/keep-in-leave` `{ time_off_id, expected_starts_at? }` («كالمعتاد») | the same |
-| `POST /lessons/:id/reschedule` [today], `scope: 'one'`, same `startsAt`, another `teacherId`; the refusals of docs/81 §5.6 while the part is on | as today |
+| `POST /lessons/:id/reschedule` [today], `scope: 'one'`, same `startsAt`, another `teacherId`; the refusals of docs/83 §5.6 while the part is on | as today |
 | `POST /lessons/:id/cancel` [today] | as today |
 
 Uploads: signed slot, then the record with its path (the lesson-resources flow); the kind of file is

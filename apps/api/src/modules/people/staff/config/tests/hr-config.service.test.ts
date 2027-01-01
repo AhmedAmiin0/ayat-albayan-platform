@@ -24,7 +24,7 @@ const logged = (action: string, before: object, after: object) => ({
   after,
 });
 
-describe('HrConfigService.setPart (docs/81-hr.md §1)', () => {
+describe('HrConfigService.setPart (docs/83-hr.md §1)', () => {
   it('writes only the switch of the part, audited', async () => {
     const { svc, settings, audit } = setup();
     await svc.setPart({ part: 'staff_file', on: true }, ACTOR);
@@ -76,7 +76,7 @@ describe('HrConfigService.setPart (docs/81-hr.md §1)', () => {
   });
 });
 
-describe('HrConfigService.saveValues (docs/81-hr.md §2)', () => {
+describe('HrConfigService.saveValues (docs/83-hr.md §2)', () => {
   it('audits only the values that were sent, with what they were', async () => {
     const { svc, settings, audit } = setup({ hr_sales_pay_from: '2027-02' });
     await svc.saveValues({ pay_run_day: 25, sales_pay_from: null }, ACTOR);

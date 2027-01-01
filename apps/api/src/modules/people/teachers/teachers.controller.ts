@@ -71,7 +71,7 @@ export class TeachersController {
 
   /**
    * A sign-in code goes to this number and its login reads the staff file, so another number asks
-   * the rule of that file, also for a teacher whose login may be deleted later (docs/81-hr.md §4).
+   * the rule of that file, also for a teacher whose login may be deleted later (docs/83-hr.md §4).
    */
   private async assertMayRenumber(id: string, phone: Phone, user: AuthUser): Promise<void> {
     if (phone === undefined) return;

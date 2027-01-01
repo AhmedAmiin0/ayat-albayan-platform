@@ -4,7 +4,7 @@ import { badRequest, conflict } from '@/common/http/errors';
 
 const wrong = (code: StaffPaperError) => () => badRequest(code);
 
-/** What staff_papers refuses whoever writes it (docs/81-hr.md §6). */
+/** What staff_papers refuses whoever writes it (docs/83-hr.md §6). */
 const SHARED = { paper_replaces: wrong('paper_replaces_other') };
 
 export const ADD_ERRORS: PgErrorMap = {

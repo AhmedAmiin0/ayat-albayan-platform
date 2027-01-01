@@ -5,7 +5,7 @@ import { harness, NOW, RESUMED, teacher } from './schedule-notices.fakes';
 import { ScheduleNoticesRepo } from './schedule-notices.repo';
 
 // The teacher the next lesson belongs to hears the resume. Where somebody stands in for a lesson
-// the pause had taken, both of that lesson hear it too, each with their own first hour (docs/81
+// the pause had taken, both of that lesson hear it too, each with their own first hour (docs/83
 // §5.7).
 const back = (id: string, starts_at: string, t = teacher()): TakenLessonRow => ({
   id,

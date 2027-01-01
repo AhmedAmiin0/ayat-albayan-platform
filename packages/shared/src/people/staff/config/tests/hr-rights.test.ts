@@ -20,7 +20,7 @@ const staffRights = (on: Partial<HrSwitches>) =>
   shownPermissionGroups(switches(on)).find(({ area }) => area === 'hr')?.keys;
 const FILES_AND_LEAVE = STAFF_PERMISSION_KEYS.filter((key) => key.startsWith('staff.'));
 
-describe('the rights the matrix of roles shows (docs/81 §4)', () => {
+describe('the rights the matrix of roles shows (docs/83 §4)', () => {
   it('every part off: the sections without the staff rights, each as it stands', () => {
     const others = permissionGroups().filter(({ area }) => area !== 'hr');
     expect(shownPermissionGroups(switches())).toEqual(others);

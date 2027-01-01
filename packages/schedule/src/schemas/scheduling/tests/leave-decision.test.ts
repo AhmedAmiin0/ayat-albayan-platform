@@ -4,7 +4,7 @@ import { cancelRequestSchema, rescheduleRequestSchema } from '../scheduling';
 const LEAVE = 'a1000000-0000-4000-8000-000000000001';
 const AT = '2027-01-18T14:00:00.000Z';
 
-describe('a decision sent from the page of a leave (docs/81 §5.3)', () => {
+describe('a decision sent from the page of a leave (docs/83 §5.3)', () => {
   it('names the leave and the start it was read with', () => {
     const body = { scope: 'one', startsAt: AT, expectedStartsAt: AT, timeOffId: LEAVE };
     expect(rescheduleRequestSchema.parse(body)).toMatchObject(body);

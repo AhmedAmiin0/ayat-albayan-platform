@@ -6,7 +6,7 @@ import { StaffAccess, StaffJournal } from '@/modules/people/staff/records/access
 import { StaffFileView } from '@/modules/people/staff/records/shown';
 import { StaffMembersRepo, type StaffVersion } from '@/modules/people/staff/records/store';
 
-/** The last day of somebody's work (docs/81-hr.md §6). It closes nothing but the contract. */
+/** The last day of somebody's work (docs/83-hr.md §6). It closes nothing but the contract. */
 @Injectable()
 export class StaffEndingService {
   constructor(

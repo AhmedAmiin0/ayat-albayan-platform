@@ -1,6 +1,6 @@
 -- module: hr
 -- staff_departments_read: every department by position, how many still work in it and the first
--- p_faces of them by name, and how many people have none (docs/81-hr.md §6). One JSON value read at
+-- p_faces of them by name, and how many people have none (docs/83-hr.md §6). One JSON value read at
 -- one moment, so the numbers add up. A department in use is switched off, never deleted, and is
 -- listed all the same. Somebody works until the end of ended_on in the academy's zone (p_tz).
 -- Expand only, idempotent.

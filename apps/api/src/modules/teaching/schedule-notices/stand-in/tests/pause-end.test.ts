@@ -8,7 +8,7 @@ import {
 } from '@/modules/teaching/schedule-notices/schedule-notices.fakes';
 
 // The last day of a pause moved: the teacher of the course and the family know of the pause.
-// Whoever stands in for one of the lessons it now takes or gives back does not (docs/81 §5.7).
+// Whoever stands in for one of the lessons it now takes or gives back does not (docs/83 §5.7).
 const MOVED = { lessonIds: ['l1', 'l2'], endMovedAt: '2026-11-01T06:00:00.000Z' };
 const SHORTER = { ...RESUMED, ...MOVED };
 const LONGER = { ...SHORTER, kind: 'course_paused' } as const;

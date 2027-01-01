@@ -3,7 +3,7 @@ import { rolledBack, type Tx } from '../../support/core/rls';
 import { staffUser } from '../../support/messaging/crm';
 import { ownStaff, refusal, staff, teacher } from '../../support/people/hr';
 
-// The staff tables' own checks (docs/81-hr.md §6). Rolled back.
+// The staff tables' own checks (docs/83-hr.md §6). Rolled back.
 
 const contract = (tx: Tx, input: { member: string; from: string; until: string | null }) =>
   tx`insert into public.staff_contracts (member_id, kind, from_day, until_day)

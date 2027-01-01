@@ -3,7 +3,7 @@ import type { StaffPaperState } from './paper-state.schemas';
 /** A paper that is neither deleted nor replaced. */
 export interface HeldPaper {
   kind_id: string;
-  /** Only on a paper of the kind `contract`: it ends when its contract ends (docs/81 §3). */
+  /** Only on a paper of the kind `contract`: it ends when its contract ends (docs/83 §3). */
   contract_id: string | null;
   valid_until: string | null;
   /** null while it waits for the office. */

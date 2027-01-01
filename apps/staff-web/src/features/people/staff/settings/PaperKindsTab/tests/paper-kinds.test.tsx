@@ -36,7 +36,7 @@ const rowOf = (name: string) => {
 };
 const requiredOf = (name: string) => K.requiredOf.replace('{name}', name);
 
-describe('the kinds of papers (docs/81 §2, board SetPapers)', () => {
+describe('the kinds of papers (docs/83 §2, board SetPapers)', () => {
   it('a row says for whom, when it reminds and how long the paper is kept', async () => {
     await open([contract, identity, ijazah]);
     const first = rowOf('عقد العمل');

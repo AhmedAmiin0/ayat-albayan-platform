@@ -3,7 +3,7 @@ import { LEAVE_CHOICES, type CoverRow, type LeaveChoice } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 import type { DecisionAsk, DecisionDraft } from './decision.types';
 
-/** What the server would refuse for this lesson as it stands (docs/81 §5.6, §5.8). */
+/** What the server would refuse for this lesson as it stands (docs/83 §5.6, §5.8). */
 const CLOSED: Readonly<Record<LeaveChoice, (row: CoverRow) => boolean>> = {
   stand_in: ({ started, proposed, asked_time }) =>
     started || proposed === null || asked_time !== null,

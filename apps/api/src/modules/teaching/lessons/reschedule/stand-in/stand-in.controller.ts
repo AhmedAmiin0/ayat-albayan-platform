@@ -10,7 +10,7 @@ import { CoverLists, KeepInLeave, StandInLeaves } from './leaves';
 import { StandInOptions } from './teachers';
 
 /**
- * The office's list of lessons inside days off (docs/81 §5). Giving one to a stand-in, moving and
+ * The office's list of lessons inside days off (docs/83 §5). Giving one to a stand-in, moving and
  * cancelling it are today's routes of a lesson; only «as usual» is a route of its own.
  */
 @ApiBearerAuth()

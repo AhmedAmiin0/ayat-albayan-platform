@@ -49,7 +49,7 @@ export type ScheduleChange =
   /** The lessons the student is back on; those booked anew are not named. */
   | (Actor & Pause & { kind: 'course_resumed'; lessonIds: readonly string[] });
 
-/** What a leave made of a lesson (docs/81 §5.7): nobody may read «moved» in it. */
+/** What a leave made of a lesson (docs/83 §5.7): nobody may read «moved» in it. */
 export type LeaveLessonChange = (Actor & Moved & { standInFrom: string }) | (Actor & Kept);
 
 export type ScheduleChangeListener = (change: ScheduleChange) => Promise<void>;

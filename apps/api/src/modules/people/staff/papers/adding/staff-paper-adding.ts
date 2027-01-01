@@ -14,7 +14,7 @@ import { StaffKindsRepo } from '@/modules/people/staff/records';
 const refused = (code: StaffPaperError): Error => badRequest(code);
 
 /**
- * The two ways a paper comes in (docs/81-hr.md §6): the office's is accepted at once, the person's
+ * The two ways a paper comes in (docs/83-hr.md §6): the office's is accepted at once, the person's
  * own waits. Both answer the new paper's id; a refused paper takes its file with it.
  */
 @Injectable()

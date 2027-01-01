@@ -17,7 +17,7 @@ function rig(on: boolean, answer: FakeResult = { data: ['s1', 's2'] }) {
   return { calls: f.calls, scope };
 }
 
-describe('TeacherStudentScope: one function says whose students they are (docs/81 §5.10)', () => {
+describe('TeacherStudentScope: one function says whose students they are (docs/83 §5.10)', () => {
   it('the part on: keeps only the students the function names, in the order given', async () => {
     const { scope, calls } = rig(true);
     await expect(scope.among('t1', ['s9', 's2', 's1'])).resolves.toEqual(['s2', 's1']);

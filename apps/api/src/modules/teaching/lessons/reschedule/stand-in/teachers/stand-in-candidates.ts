@@ -15,7 +15,7 @@ interface Candidates {
 }
 
 /**
- * Who may take a lesson (docs/81 §5.5): the rules are @ab/schedule's, this loads what they ask,
+ * Who may take a lesson (docs/83 §5.5): the rules are @ab/schedule's, this loads what they ask,
  * the same few reads for one lesson or a whole leave.
  */
 @Injectable()

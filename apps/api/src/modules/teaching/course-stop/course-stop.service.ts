@@ -24,7 +24,7 @@ interface StopInput {
 
 /**
  * Stops the course but keeps the money, in one transaction (migration 991); silent on purpose, but
- * for whoever stands in for one of its lessons (docs/81-hr.md §5.7).
+ * for whoever stands in for one of its lessons (docs/83-hr.md §5.7).
  */
 @Injectable()
 export class CourseStop {

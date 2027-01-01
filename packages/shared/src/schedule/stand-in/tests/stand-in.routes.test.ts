@@ -8,7 +8,7 @@ const ID = 'e1111111-1111-4111-8111-111111111111';
 const NOW = '2027-01-10T08:00:00.000Z';
 const teacher = { id: ID, name: 'محمود علي' };
 
-describe('standInRoutes (docs/81 §5)', () => {
+describe('standInRoutes (docs/83 §5)', () => {
   it('hangs on the lessons and needs the right to change them', () => {
     expect(routeLines(routes)).toEqual([
       'GET /lessons/in-leave lessons.write',

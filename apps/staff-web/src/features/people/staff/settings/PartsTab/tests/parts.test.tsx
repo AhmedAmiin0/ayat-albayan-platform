@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 afterEach(() => mockApi.reset());
 
-describe('the parts of «الموظفون» (docs/81 §1, board Main)', () => {
+describe('the parts of «الموظفون» (docs/83 §1, board Main)', () => {
   it('three parts under the module, two that stand alone, all off as they start', async () => {
     await openSettings(mockApi);
     expect(listOf(P.module.name)).toEqual([

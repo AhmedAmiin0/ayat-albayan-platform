@@ -64,7 +64,7 @@ const onDays = (span: Span, tz: string): boolean => wholeDays(span, tz) !== null
 
 /**
  * The zone in which an entry is whole days, the teacher's before the reader's; null when it has
- * hours, which read in the reader's zone and are not counted in days (docs/81 §5). Without a zone
+ * hours, which read in the reader's zone and are not counted in days (docs/83 §5). Without a zone
  * the leave part is off, and only midnights are the edge of a day, as before the part.
  */
 export function wholeDaysZone(span: Span, { tz, readerTz }: DayZones): string | null {

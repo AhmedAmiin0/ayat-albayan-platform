@@ -6,7 +6,7 @@ const refuses = (code: StaffError) => () => conflict(code);
 const misses = (code: StaffError) => () => notFound(code);
 const wrong = (code: StaffError) => () => badRequest(code);
 
-/** What the database refuses when a person is written (docs/81-hr.md §4, §6). */
+/** What the database refuses when a person is written (docs/83-hr.md §4, §6). */
 export const MEMBER_ERRORS: PgErrorMap = {
   constraints: {
     staff_members_teacher_id_key: refuses('person_taken'),

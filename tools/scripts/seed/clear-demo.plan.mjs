@@ -53,7 +53,7 @@ export const SET_NULL_DEPENDENTS = [
   { table: 'contacts', column: 'teacher_id', parent: 'teachers' },
   // A reply quoting a demo message (migration 20261117090300); the demo replies go with it.
   { table: 'channel_messages', column: 'reply_to_id', parent: 'channel_messages' },
-  // The staff file of a demo teacher or applicant (docs/81-hr.md §6).
+  // The staff file of a demo teacher or applicant (docs/83-hr.md §6).
   { table: 'staff_members', column: 'teacher_id', parent: 'teachers' },
   { table: 'staff_members', column: 'applicant_id', parent: 'job_applicants' },
 ];

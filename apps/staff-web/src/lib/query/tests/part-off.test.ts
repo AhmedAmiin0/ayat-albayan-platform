@@ -14,7 +14,7 @@ function clientWithSwitches() {
   return { client, areStale };
 }
 
-describe('an answer that a staff part is off (docs/81 §1)', () => {
+describe('an answer that a staff part is off (docs/83 §1)', () => {
   it('to a read: the switches are asked again, so the page and its menu row go', async () => {
     const { client, areStale } = clientWithSwitches();
     const read = client.query({ queryKey: pathKey('/hr/staff'), queryFn: off, retry: false });

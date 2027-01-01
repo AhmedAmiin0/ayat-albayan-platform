@@ -4,7 +4,7 @@ import { staffUser } from '../../support/messaging/crm';
 import { giveLogin, onFile, refusal, staff, teacher } from '../../support/people/hr';
 
 // A login on file that is a teacher's or becomes one (staff_teacher_fill, staff_teacher_attach,
-// docs/81-hr.md §6): the row names both and stays the only one. Rolled back.
+// docs/83-hr.md §6): the row names both and stays the only one. Rolled back.
 
 test.describe('a login on file and its teacher', () => {
   test.beforeEach(() =>

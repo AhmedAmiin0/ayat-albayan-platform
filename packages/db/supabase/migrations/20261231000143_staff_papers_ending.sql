@@ -1,6 +1,6 @@
 -- module: hr
 -- staff_papers_ending(p_from, p_until): the accepted papers and the contracts whose last day lies
--- in these days, a person each, with who they are to be told by (docs/81-hr.md §6). Which of them
+-- in these days, a person each, with who they are to be told by (docs/83-hr.md §6). Which of them
 -- is due today, and for whom nothing is due, is decided by remindersDue in @ab/shared.
 -- A paper of a contract has no day of its own, so it is never listed beside its contract.
 -- One JSON value, so the row limit of the REST layer never cuts it. Both days are read from the

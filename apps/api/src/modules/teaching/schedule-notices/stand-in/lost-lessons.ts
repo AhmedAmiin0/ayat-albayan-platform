@@ -29,7 +29,7 @@ function firstOfEach(lessons: readonly LostLesson[], actorId: string): ScheduleC
 
 /**
  * While somebody stands in, the lessons of one course have more than one teacher: each one who
- * loses lessons hears it once, for their own first (docs/81-hr.md §5.7). Without a stand-in: none,
+ * loses lessons hears it once, for their own first (docs/83-hr.md §5.7). Without a stand-in: none,
  * and the change tells what it always did.
  */
 export function lostLessonNotices({ lost, teacherId, actorId }: Loss): ScheduleChange[] {
@@ -42,7 +42,7 @@ export function lostLessonNotices({ lost, teacherId, actorId }: Loss): ScheduleC
 
 /**
  * A course or series that ends is told to nobody but whoever was called in by name for one of its
- * lessons (docs/81-hr.md §5.7).
+ * lessons (docs/83-hr.md §5.7).
  */
 export const endedStandInNotices = ({ lost, actorId }: Taken): ScheduleChange[] =>
   firstOfEach(lost.filter(isStandIns), actorId);

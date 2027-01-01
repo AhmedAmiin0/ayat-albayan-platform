@@ -14,7 +14,7 @@ function rig(taught: boolean, theirs: readonly string[]) {
   return { repo, among };
 }
 
-describe('the teacher’s student file: taught, and still hers (docs/81 §5.10)', () => {
+describe('the teacher’s student file: taught, and still hers (docs/83 §5.10)', () => {
   it('taught, and the scope names the student: yes', async () => {
     const { repo, among } = rig(true, ['s1']);
     await expect(repo.taughtBy(QUERY)).resolves.toBe(true);

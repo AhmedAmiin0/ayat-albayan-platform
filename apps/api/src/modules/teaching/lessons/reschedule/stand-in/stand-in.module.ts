@@ -11,7 +11,7 @@ import { StandInCandidates, StandInOptions, StandInTeachersRepo } from './teache
 import { TouchedLessons, TouchedLessonsRepo } from './touched';
 import { TouchedLessonsController } from './touched-lessons.controller';
 
-/** Another teacher for one lesson while its own is away (docs/81 §5). */
+/** Another teacher for one lesson while its own is away (docs/83 §5). */
 @Module({
   imports: [HrGateModule, LessonStoreModule, SchedulingModule, TeachersModule],
   controllers: [StandInController, TouchedLessonsController],

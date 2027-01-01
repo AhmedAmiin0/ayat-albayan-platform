@@ -3,7 +3,7 @@ import { rolledBack, type Tx } from '../../support/core/rls';
 import { ownStaff, refusal } from '../../support/people/hr';
 import { asApi, contract } from '../../support/people/hr-records';
 
-// The end of somebody's work and taking it back (staff_end_work, staff_undo_end, docs/81-hr.md §6).
+// The end of somebody's work and taking it back (staff_end_work, staff_undo_end, docs/83-hr.md §6).
 // Rolled back.
 
 interface Read {

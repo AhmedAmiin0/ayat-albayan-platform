@@ -49,7 +49,7 @@ beforeEach(() => {
   mockApi.reset();
 });
 
-describe('another time (docs/81 §5.3)', () => {
+describe('another time (docs/83 §5.3)', () => {
   it('opens the move sheet on this lesson; once booked, says so and closes', async () => {
     openLeave(mockApi, [HALA]);
     fireEvent.click(buttonIn(await rowOf(HALA), W.pickTime));
@@ -91,7 +91,7 @@ describe('another time (docs/81 §5.3)', () => {
   });
 });
 
-describe('the sheet moves in the name of this leave (docs/81 §5.3)', () => {
+describe('the sheet moves in the name of this leave (docs/83 §5.3)', () => {
   const refuse = async (error: Error, rows = [HALA]) => {
     refused.with = error;
     openLeave(mockApi, [HALA]);

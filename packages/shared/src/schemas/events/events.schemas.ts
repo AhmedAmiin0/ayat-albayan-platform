@@ -36,7 +36,7 @@ const merged = z.strictObject({ ...contact, merged_id: z.uuid(), by_id: z.uuid()
 const importFinished = z.strictObject({ import_id: z.uuid() });
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
-/** The staff file and the lessons of a day off (docs/81-hr-plan). */
+/** The staff file and the lessons of a day off (docs/83-hr-plan). */
 const staffMember = z.strictObject({ member_id: z.uuid() });
 const staffPaper = staffMember.extend({ paper_id: z.uuid() });
 /** `lesson_id` = the lesson the stand-in holds; `time_off_id` null = chosen outside a leave. */

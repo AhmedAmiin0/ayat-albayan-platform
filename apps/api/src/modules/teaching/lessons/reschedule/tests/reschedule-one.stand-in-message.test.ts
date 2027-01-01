@@ -12,7 +12,7 @@ import {
 import { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/reschedule-one.service';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 
-// What a family without the app reads of a stand-in (docs/81 §5.7): today's booking confirmation
+// What a family without the app reads of a stand-in (docs/83 §5.7): today's booking confirmation
 // with the teacher in it, never the template of a moved lesson.
 
 const SAME = '2026-10-04T17:00:00+03:00';

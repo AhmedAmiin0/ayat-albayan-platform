@@ -29,7 +29,7 @@ function rig(on = true) {
   return { read, asked, idByProfile };
 }
 
-describe('TimeOffReasons: who reads the reason typed for days off (docs/81 §5.11)', () => {
+describe('TimeOffReasons: who reads the reason typed for days off (docs/83 §5.11)', () => {
   it.each([
     ['the office', viewer('admin', 'availability.read', 'availability.write'), [OWN, OTHER]],
     ['an admin who may only look', viewer('admin', 'lessons.read'), [null, null]],

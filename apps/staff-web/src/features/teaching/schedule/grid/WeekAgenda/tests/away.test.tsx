@@ -47,7 +47,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('a teacher on leave in the week of a phone (docs/81 §5.11)', () => {
+describe('a teacher on leave in the week of a phone (docs/83 §5.11)', () => {
   it('is on every day of the leave, and on no other day', () => {
     show();
     for (const day of [/17 يناير/, /18 يناير/, /19 يناير/]) {

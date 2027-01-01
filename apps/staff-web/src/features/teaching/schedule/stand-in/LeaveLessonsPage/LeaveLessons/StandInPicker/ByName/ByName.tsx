@@ -2,7 +2,7 @@ import { Button, Label, QueryState, Select, t } from '@ab/web-kit';
 import type { ByNameProps } from './ByName.types';
 import { useByName } from './use-by-name';
 
-/** The office may choose any free teacher; the server still says no when it must (docs/81 §5.6). */
+/** The office may choose any free teacher; the server still says no when it must (docs/83 §5.6). */
 export function ByName(props: ByNameProps) {
   const v = useByName(props);
   return (

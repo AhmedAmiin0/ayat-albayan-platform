@@ -15,7 +15,7 @@ import {
 const RIYADH = 'Asia/Riyadh';
 const OFFICE = { tz: CAIRO, readerTz: RIYADH };
 
-describe('the zone whose whole days an entry is (docs/81 §5)', () => {
+describe('the zone whose whole days an entry is (docs/83 §5)', () => {
   it.each([
     ['the teacher’s when it is whole days there', OFF, CAIRO],
     ['the reader’s when it is whole days only there', RIYADH_DAYS, RIYADH],

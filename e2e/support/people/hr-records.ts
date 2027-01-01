@@ -1,7 +1,7 @@
 import type { Tx } from '../core/rls';
 import { staffUser } from '../messaging/crm';
 
-// The functions of the staff records as the API calls them (docs/81-hr-plan.md), for the
+// The functions of the staff records as the API calls them (docs/83-hr-plan.md), for the
 // hr-staff-*.sql.spec.ts specs. Every person is invented.
 
 const RIYADH = 'Asia/Riyadh';

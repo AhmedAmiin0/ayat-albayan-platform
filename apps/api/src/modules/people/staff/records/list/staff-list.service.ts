@@ -16,7 +16,7 @@ const nextCursor = (found: readonly StaffPageRow[]): string | null => {
 };
 
 /**
- * GET /hr/staff (docs/81-hr.md §4, §6): one page by name of the people the caller may see, with the
+ * GET /hr/staff (docs/83-hr.md §4, §6): one page by name of the people the caller may see, with the
  * counts of the quick chips. The papers of everybody who may be listed are worked out once and
  * serve the rows, the filter and the count.
  */

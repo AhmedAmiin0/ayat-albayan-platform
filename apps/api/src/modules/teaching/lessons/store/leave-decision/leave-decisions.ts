@@ -3,7 +3,7 @@ import { conflict } from '@/common/http/errors';
 import { HrPartGate } from '@/modules/platform/hr-gate';
 import { LeaveDecisionsRepo } from './leave-decisions.repo';
 
-/** Of two people who decide a lesson of a leave, the second reads why (docs/81 §5.3). */
+/** Of two people who decide a lesson of a leave, the second reads why (docs/83 §5.3). */
 @Injectable()
 export class LeaveDecisions {
   constructor(

@@ -5,7 +5,7 @@ import { teacher } from '../../support/people/hr';
 import { keptAsUsual } from '../../support/teaching/leave-answers';
 import { leave, lessonAt, openLeaves } from '../../support/teaching/stand-in';
 
-// leaves_with_open_lessons (migration leaves_with_open_lessons, docs/81-hr.md §5.2): one row per
+// leaves_with_open_lessons (migration leaves_with_open_lessons, docs/83-hr.md §5.2): one row per
 // leave with lessons that still need an answer. Rolled back; database only.
 
 const DAY = 24 * HOUR;

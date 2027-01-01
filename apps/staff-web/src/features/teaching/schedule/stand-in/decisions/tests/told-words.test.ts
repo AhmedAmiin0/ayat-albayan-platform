@@ -34,7 +34,7 @@ const held: CoverRow = {
   lesson: { ...YUSUF.lesson, regular_teacher: { ...YUSUF.lesson.teacher, ...HUDA } },
 };
 
-describe('who is told, under the choice (docs/81 §5.7)', () => {
+describe('who is told, under the choice (docs/83 §5.7)', () => {
   it.each(['stand_in', 'move', 'cancel', 'keep'] as const)('%s says who', (choice) => {
     expect(toldOf(YUSUF, { choice })).toBe(S.told[choice]);
   });

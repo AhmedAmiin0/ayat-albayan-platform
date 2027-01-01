@@ -4,7 +4,7 @@ import { BASE, HOUR } from '../../support/edit-time';
 import { teacher } from '../../support/people/hr';
 import { lessonAt } from '../../support/teaching/stand-in';
 
-// taught_teachers and who may call the functions of the cover list (docs/81-hr.md §5.5). Rolled
+// taught_teachers and who may call the functions of the cover list (docs/83-hr.md §5.5). Rolled
 // back; database only.
 
 const FUNCTIONS = [
