@@ -1,3 +1,5 @@
+# Throwaway: never merged. report.paper on a real database with WORK_OFF there and not, over the
+# table and over bullmq, with and without a taker process.
 name: work-off-proof
 on:
   push:
@@ -8,17 +10,24 @@ concurrency:
   group: work-off-proof
   cancel-in-progress: true
 jobs:
-  breaks:
-    name: breaks ${{ matrix.part }}
+  proof:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        part: ['1/4', '2/4', '3/4', '4/4']
+        include:
+          - { name: 'off, table', off: report.paper, delivery: '' }
+          - { name: 'off, bullmq', off: report.paper, delivery: bullmq }
+          - { name: 'off, bullmq, taker', off: report.paper, delivery: bullmq, taker: '1' }
+          - { name: 'on, bullmq', off: '', delivery: bullmq }
+          - { name: 'on, bullmq, taker', off: '', delivery: bullmq, taker: '1' }
     env:
       SUPABASE_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,realtime,postgres-meta,supavisor
       SUPABASE_INTERNAL_IMAGE_REGISTRY: docker.io
+      DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      CI: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/supabase-ports
@@ -28,9 +37,128 @@ jobs:
           node-version-file: .nvmrc
       - uses: ./.github/actions/pnpm-store
       - run: pnpm i --frozen-lockfile
-      - run: pnpm supabase start -x "$SUPABASE_EXCLUDE" || { pnpm supabase stop --no-backup; pnpm supabase start -x "$SUPABASE_EXCLUDE"; }
+      # In the background: the browser and the build below get ready at the same time (was ~80 s in a row).
+      # Measured 2026-10-23: caching the images (docker save/load, 0.9 GB) was SLOWER than pulling them
+      # (load 70 s + start 30 s against ~80 s for pull + start), so the images are pulled.
+      # One retry if the start fails; the log first lists the sockets on 54320-54329 (who held the port).
+      - name: Start local Supabase (background)
+        run: |
+          nohup bash -c 'up() { pnpm supabase start -x "$SUPABASE_EXCLUDE"; }
+            time up || { sudo ss -tanp | grep -E ":5432[0-9] " || true; pnpm supabase stop --no-backup; up; }
+            echo $? > "$RUNNER_TEMP/supabase.rc"' > "$RUNNER_TEMP/supabase.log" 2>&1 &
+      # apt's man-db trigger rebuilds the manual index after every install (skipped with this file gone).
+      - run: sudo rm -f /var/lib/man-db/auto-update
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(pnpm --filter e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache the Playwright browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install the browser (only on a cache miss)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter e2e exec playwright install chromium
+      # The browser's system libraries: only fonts are missing on the hosted image, but apt fetched them from
+      # the Azure mirror at times at 34 kB/s (12 min for 25 MB). The .deb files are cached per runner image
+      # and Playwright version and installed with dpkg, offline; apt only runs when they do not cover it.
+      - name: Runner image
+        id: img
+        run: |
+          echo "os=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+      - name: Restore the browser's system packages
+        id: deb-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/pw-debs
+          key: pw-debs-${{ steps.img.outputs.id }}-${{ steps.pw.outputs.version }}
+          # A new image version of the same Ubuntu release reuses the last packages (dpkg checks them).
+          restore-keys: pw-debs-${{ steps.img.outputs.os }}-
+      - name: Install the browser's system libraries (only if missing)
+        id: deps
+        run: |
+          pw() { pnpm --filter e2e exec playwright "$@"; }
+          debs="$RUNNER_TEMP/pw-debs"
+          if pw install-deps --dry-run chromium; then exit 0; fi
+          if ls "$debs"/*.deb >/dev/null 2>&1; then
+            if sudo dpkg -i "$debs"/*.deb >/dev/null && pw install-deps --dry-run chromium; then exit 0; fi
+            echo "::warning::the cached packages did not cover everything: installing from apt"
+          fi
+          # apt over the network. 11-11: the runners could not resolve any *.ubuntu.com host for hours
+          # («Temporary failure resolving archive.ubuntu.com») and every e2e shard failed. After a failed
+          # try, apt also uses a mirror outside ubuntu.com (packages are still checked against Ubuntu's
+          # signing keys, whatever the mirror), then retries.
+          other_mirror() {
+            m=https://mirrors.edge.kernel.org/ubuntu/
+            list=/etc/apt/apt-mirrors.txt
+            [ -f "$list" ] && echo "$m" | sudo tee "$list" >/dev/null # the image's mirror list (26.04)
+            sudo sed -i -E "s#https?://(azure\.)?(archive|security)\.ubuntu\.com/ubuntu/?#$m#g" \
+              /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null || true
+          }
+          for wait in 0 20 60; do
+            sleep "$wait"
+            if pw install-deps chromium; then ok=1; break; fi
+            echo "::warning::installing the browser's system libraries failed: other mirror, retrying"
+            other_mirror
+          done
+          [ "${ok:-}" = 1 ] || { echo "::error::apt failed 3 times"; exit 1; }
+          mkdir -p "$debs" && cp /var/cache/apt/archives/*.deb "$debs"/ 2>/dev/null \
+            && echo "save=true" >> "$GITHUB_OUTPUT" || true
+      - if: steps.deps.outputs.save == 'true' && steps.deb-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/pw-debs
+          key: ${{ steps.deb-cache.outputs.cache-primary-key }}
+      - name: Turbo cache (GitHub Actions cache, shared with verify)
+        uses: rharkor/caching-for-turbo@760158c05c47e7a764f78e9a22ca3b5a6ed8c52e # v2.5.2
+      - name: Build what the e2e servers run
+        run: pnpm turbo build --filter=e2e^... --cache-dir=.turbo/cache
+      - name: Wait for local Supabase
+        run: |
+          for _ in $(seq 1 300); do [ -f "$RUNNER_TEMP/supabase.rc" ] && break; sleep 1; done
+          cat "$RUNNER_TEMP/supabase.log"
+          test "$(cat "$RUNNER_TEMP/supabase.rc" 2>/dev/null)" = 0
       - run: pnpm env:local
-      - run: node breaks/run.mjs
+      - name: The store of the compose file
+        if: matrix.delivery == 'bullmq'
+        env:
+          COMPOSE_FILE: deploy/staging/docker-compose.yml
+          COMPOSE_PROFILES: queue
+          WORK_QUEUE_PASSWORD: madeUpForThisRun${{ github.run_id }}
+        run: |
+          touch deploy/staging/.env
+          docker compose up -d --no-deps --wait ayat-queue
+          id=$(docker compose ps -q ayat-queue)
+          ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$id")
+          echo "WORK_QUEUE_URL=redis://:$WORK_QUEUE_PASSWORD@$ip:6379" >> "$GITHUB_ENV"
+      - name: The report specs
         working-directory: e2e
         env:
-          PART: ${{ matrix.part }}
+          WORK_OFF: ${{ matrix.off }}
+          WORK_DELIVERY: ${{ matrix.delivery }}
+          PROOF_TAKER: ${{ matrix.taker }}
+        run: |
+          pnpm exec playwright test --project=desktop tests/reporting/ tests/teaching/mushaf-report.spec.ts \
+            tests/teaching/books-journey-report.spec.ts tests/platform/settings-switches.spec.ts tests/platform/work-items
+      - name: Who printed?
+        if: always()
+        env:
+          OFF: ${{ matrix.off }}
+        run: |
+          psql "$DB" -c "select state, code, count(*), max(tries) as most_tries from public.work_items where kind = 'report.paper' group by 1, 2 order by 1, 2"
+          psql "$DB" -c "select pdf_status, count(*) from public.lesson_reports group by 1 order by 1"
+          taken=$(psql "$DB" -Atc "select count(*) from public.work_items where kind = 'report.paper' and tries > 0")
+          ready=$(psql "$DB" -Atc "select count(*) from public.lesson_reports where pdf_status = 'ready'")
+          echo "taken=$taken ready=$ready"
+          [ "$ready" -gt 0 ]
+          if [ -n "$OFF" ]; then [ "$taken" = 0 ]; else [ "$taken" -gt 0 ]; fi
+      - name: Did bullmq carry tickets?
+        if: always() && matrix.delivery == 'bullmq'
+        env:
+          OFF: ${{ matrix.off }}
+        run: |
+          id=$(docker ps -q --filter label=com.docker.compose.service=ayat-queue)
+          docker exec "$id" sh -c 'REDISCLI_AUTH="$WORK_QUEUE_PASSWORD" valkey-cli --raw keys "ab:work:6:*"' | tee keys.txt
+          if [ -n "$OFF" ]; then [ ! -s keys.txt ] || ! grep -q . keys.txt; else grep -q 'paper' keys.txt; fi

@@ -134,6 +134,46 @@ export default defineConfig({
       // The API's own log (sender passes, job errors) in the CI output, next to the failing spec.
       stdout: process.env.CI ? 'pipe' : 'ignore',
     },
+    ...(process.env.PROOF_TAKER ? [
+    {
+      command: 'node --env-file-if-exists=.env dist/main.js',
+      cwd: '../apps/api',
+      url: `http://localhost:3199/health`,
+      // Unroutable: an e2e USD quote must use the seeded fx_rates row, never the live currency API.
+      // Sending is the DB switch only (docs/23): settings.messaging_enabled stays false (seeded
+      // default) until a journey turns it on (support/wa-stub.ts), so queued rows stay queued.
+      env: {
+        PORT: '3199',
+        APP_ROLE: 'taker',
+        WORKER_URL: `http://localhost:${API_PORT}`,
+        WEB_ORIGIN: `${WEB_URL},${FAMILY_URL}`, // staff app first (its links), docs/51 §4
+        FX_API_URL: 'http://127.0.0.1:9/',
+        // A declared answer that does not match its schema is a 500 (docs/62 part 1 §1).
+        API_CHECK_RESPONSES: '1',
+        ...E2E_WA,
+        ...E2E_WA_CHAT,
+        ...E2E_KAPSO,
+        ...E2E_GOOGLE,
+        // Set explicitly so a developer shell or .env cannot restrict recipients or stop the sync.
+        WA_ALLOWED_RECIPIENTS: '',
+        // Both lines start on meta and no Kapso base: only kapso-driver.spec.ts switches (in the DB).
+        WA_PROVIDER: '',
+        WA_CHAT_PROVIDER: '',
+        KAPSO_API_BASE: '',
+        WA_TEMPLATE_SYNC: 'true',
+        // One-second sender tick: specs that wait for a send wait ~1 s, not up to 30 s.
+        MESSAGE_SENDER_POLL_MS: '1000',
+        // Specs write settings rows with SQL (support/messages.ts setSetting): read them fresh every time.
+        SETTINGS_CACHE_MS: '0',
+        // Blank = unset: the integration config refresh follows SETTINGS_CACHE_MS, whatever the shell says.
+        INTEGRATION_REFRESH_MS: '',
+        TEACHER_THREAD_REF_SECRET: 'e2e-thread-ref-secret-0123456789abcdef', // docs/71 Part 2
+      },
+      reuseExistingServer: !process.env.CI,
+      // The API's own log (sender passes, job errors) in the CI output, next to the failing spec.
+      stdout: process.env.CI ? 'pipe' : 'ignore',
+    },
+    ] : []),
     {
       // Built: on a busy runner the dev server's unbundled modules can abort and stall boot.
       command: `pnpm exec vite build --mode e2e && pnpm exec vite preview --mode e2e --port ${WEB_PORT} --strictPort`,
