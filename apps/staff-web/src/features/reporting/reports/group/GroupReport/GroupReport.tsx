@@ -9,13 +9,13 @@ import { useGroupReport } from './use-group-report';
  * still unsaved, a save on its way and an open edit all outlive a change of student.
  */
 export function GroupReport(props: GroupReportProps) {
-  const { steps, top, heading, line, leave } = useGroupReport(props);
+  const { steps, lines, top, heading, leave } = useGroupReport(props);
   return (
     <ReportSentContext value={steps.sent}>
       <div ref={top} className="grid scroll-mt-20 gap-5">
-        <StudentRow steps={steps} />
+        <StudentRow steps={steps} count={lines.count} />
         <p role="status" className="rounded-md bg-ok-soft px-3 py-2.5 text-sm text-ink empty:hidden">
-          {line}
+          {lines.notice}
         </p>
         {props.entries.map((entry) => {
           const shown = entry.student.id === steps.current;

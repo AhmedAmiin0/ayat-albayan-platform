@@ -71,3 +71,15 @@ export interface MissingReportWords {
   left: (lesson: SeatedLesson<NamedSeat>) => string | null;
   write: (lesson: SeatedLesson<NamedSeat>) => string | null;
 }
+
+/** `t.reports.group` and the list separator. */
+export interface StepText {
+  words: { count: string; sentLeft: string; allSent: string; leave: { body: string } };
+  separator: string;
+}
+
+export interface StepLines {
+  count: string;
+  notice: string;
+  leaving: string;
+}
