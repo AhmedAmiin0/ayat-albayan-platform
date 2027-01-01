@@ -18,8 +18,8 @@ const OPEN_SELECT =
 const VISIT_SELECT =
   'lesson_id, role, entered_at, left_at, link:lesson_join_links(student_id, sent_for_student_id)';
 
-const sentInTime = (sentAt: string | null, lesson: { starts_at: string } | null): boolean =>
-  sentAt !== null && lesson !== null && Date.parse(sentAt) < Date.parse(lesson.starts_at);
+const beforeStart = (at: string | null, lesson: { starts_at: string } | null): boolean =>
+  at !== null && lesson !== null && Date.parse(at) < Date.parse(lesson.starts_at);
 
 /** Reads of the auto-held job and of its correction (service role; the routes guard). */
 @Injectable()
@@ -72,9 +72,8 @@ export class AutoHeldRepo {
   }
 
   /**
-   * Lesson id → when the latest message that told its family about it (FAMILY_LESSON_KEYS) and that
-   * the platform sent was made. A link counts only when nobody came (`visited`) and it was sent
-   * before the start: WhatsApp may hold it longer.
+   * Lesson id → when the latest of its FAMILY_LESSON_KEYS messages that went out was made. A link
+   * counts only when nobody came (`visited`) and it reached the phone before the start.
    */
   async reminded(
     lessonIds: readonly string[],
@@ -83,7 +82,7 @@ export class AutoHeldRepo {
     const rows = await readChunked(lessonIds, (chunk) =>
       this.db
         .from('messages')
-        .select('lesson_id, created_at, template_key, sent_at, lesson:lessons(starts_at)')
+        .select('lesson_id, created_at, template_key, sent_at, delivered_at, lessons(starts_at)')
         .in('lesson_id', chunk)
         .eq('direction', 'outbound')
         .not('guardian_id', 'is', null)
@@ -91,7 +90,8 @@ export class AutoHeldRepo {
         .in('status', [...REMINDER_OUT]),
     );
     const counts = (id: string, m: (typeof rows)[number]): boolean =>
-      m.template_key !== FAMILY_LINK_KEY || (!visited.has(id) && sentInTime(m.sent_at, m.lesson));
+      m.template_key !== FAMILY_LINK_KEY ||
+      (!visited.has(id) && beforeStart(m.delivered_at ?? m.sent_at, m.lessons));
     const latest = new Map<string, number>();
     for (const row of rows) {
       const { lesson_id: id, created_at } = row;

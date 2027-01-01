@@ -50,7 +50,7 @@ const ended = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson
 const told = (lesson_id: string, over: Row = {}): Row => ({
   ...{ lesson_id, guardian_id: 'g1', direction: 'outbound', created_at: SENT_AT },
   ...{ template_key: 'lesson_join_link', status: 'delivered', sent_at: SENT_AT },
-  lesson: { starts_at: STARTS_AT },
+  lessons: { starts_at: STARTS_AT },
   ...over,
 });
 
@@ -90,6 +90,7 @@ describe('OutcomeSettleService: a lesson of our own classroom', () => {
     ['still queued', { status: 'queued' }],
     ['not to a guardian', { guardian_id: null }],
     ['sent only once the lesson had started', { sent_at: STARTS_AT }],
+    ['on the phone only once the lesson had started', { delivered_at: STARTS_AT }],
     ['another template', { template_key: 'booking_confirmation' }],
     ['the teacher’s own reminder', { template_key: 'teacher_lesson_reminder' }],
   ])('%s: nobody told the family, left open', async (_name, over) => {
