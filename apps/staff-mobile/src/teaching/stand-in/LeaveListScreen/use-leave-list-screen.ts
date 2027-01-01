@@ -25,7 +25,7 @@ export function useLeaveListScreen(): LeaveListView {
   const viewer = useViewerClock();
   const query = useQuery({ ...leavesWithLessonsQuery(call), enabled: on });
   const state = readStateOf(on, query);
-  const leaves = state === null ? (query.data?.leaves ?? []) : [];
+  const leaves = state === null && query.data ? query.data.leaves : [];
   return {
     state,
     rows: leaves.map((leave) => rowOf(leave, viewer)),
