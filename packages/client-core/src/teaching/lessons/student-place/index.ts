@@ -1,6 +1,7 @@
-export { placeErrorText, placeMoney, placeTold } from './student-place';
+export { placeErrorText, placeLines } from './student-place';
 export type {
   PlaceLine,
+  PlaceLines,
   PlaceStudent,
   PlaceWords,
   StudentPlaceInput,

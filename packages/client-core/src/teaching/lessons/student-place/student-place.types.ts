@@ -1,9 +1,12 @@
+import type { PluralForm } from '@ab/core';
 import type { PlaceAction, PlacedLesson, PlacePreview, PlaceScope } from '@ab/schedule';
 import type { QueryKey } from '@tanstack/react-query';
 import type { Call } from '../../../core/http';
 
 /** The texts of ar.json `lessons.place` the two apps share. */
 export interface PlaceWords {
+  total: Readonly<Record<PluralForm, string>>;
+  later: string;
   packageLeft: string;
   packageShort: string;
   packageNone: string;
@@ -19,9 +22,19 @@ export interface PlaceLine {
   warns: boolean;
 }
 
-export interface PlaceTold {
+/** What the form says under its choices. */
+export interface PlaceLines {
+  /** What «all the remaining ones» covers; null for this lesson alone. */
+  cover: string | null;
+  /** The added student's package; null when the place does not count or a student leaves. */
+  money: PlaceLine | null;
+  told: string;
+}
+
+export interface PlaceChoice {
   action: PlaceAction;
-  isTold: boolean;
+  place: Pick<StudentPlaceView, 'scope' | 'lessons' | 'counted'>;
+  preview: PlacePreview;
 }
 
 export interface PlaceErrorTexts {

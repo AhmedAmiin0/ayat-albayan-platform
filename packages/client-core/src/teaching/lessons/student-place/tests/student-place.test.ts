@@ -1,32 +1,50 @@
+import type { PlacePreview } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../../core/http';
-import { placeErrorText, placeMoney, placeTold } from '..';
+import { placeErrorText, placeLines } from '..';
 import { WORDS } from './words';
 
-const left = (lessons_left: number) => ({ lessons_left, lessons_total: 8 });
 const AT = '2027-02-01T14:00:00.000Z';
+const left = (lessons_left: number) => ({ lessons_left, lessons_total: 8 });
+const preview = (over: Partial<PlacePreview> = {}): PlacePreview => ({
+  ...{ remaining: 5, package: left(5), family_told: true },
+  ...over,
+});
+const all = { scope: 'remaining' as const, lessons: 5, counted: true };
+const one = { ...all, scope: 'one' as const, lessons: 1 };
 
-describe('placeMoney: what the package of the added student says', () => {
+describe('placeLines: what the form says under its choices', () => {
+  const add = (place: typeof all | typeof one, seen = preview()) =>
+    placeLines(WORDS, { action: 'add', place, preview: seen });
+
+  it('names how many lessons the second choice covers, and those to come', () => {
+    expect(add(all).cover).toBe('5 few. later');
+    expect(add(one).cover).toBeNull();
+  });
+
   it('enough lessons left is a plain line', () => {
-    expect(placeMoney(WORDS, left(5), 5)).toEqual({ text: 'left 5 of 8', warns: false });
+    expect(add(all).money).toEqual({ text: 'left 5 of 8', warns: false });
   });
 
   it('fewer than the lessons picked, or none, warns', () => {
-    expect(placeMoney(WORDS, left(4), 5)).toEqual({ text: 'short 4 of 8', warns: true });
-    expect(placeMoney(WORDS, left(0), 1)).toEqual({ text: 'short 0 of 8', warns: true });
-    expect(placeMoney(WORDS, left(-2), 1)).toEqual({ text: 'short 0 of 8', warns: true });
+    const money = (n: number, place: typeof all | typeof one) =>
+      add(place, preview({ package: left(n) })).money;
+    expect(money(4, all)).toEqual({ text: 'short 4 of 8', warns: true });
+    expect(money(0, one)).toEqual({ text: 'short 0 of 8', warns: true });
+    expect(money(-2, one)).toEqual({ text: 'short 0 of 8', warns: true });
   });
 
-  it('no running package warns', () => {
-    expect(placeMoney(WORDS, null, 1)).toEqual({ text: 'none', warns: true });
+  it('no running package warns; a place that does not count says nothing of it', () => {
+    const none = preview({ package: null });
+    expect(add(one, none).money).toEqual({ text: 'none', warns: true });
+    expect(add({ ...all, counted: false }, none).money).toBeNull();
   });
-});
 
-describe('placeTold: whether the family hears of it', () => {
-  it('an added family is told while the confirmation is on; nobody when one leaves', () => {
-    expect(placeTold(WORDS, { action: 'add', isTold: true })).toBe('told');
-    expect(placeTold(WORDS, { action: 'add', isTold: false })).toBe('not told');
-    expect(placeTold(WORDS, { action: 'remove', isTold: false })).toBe('tell them');
+  it('the added family is told while the confirmation is on; nobody when one leaves', () => {
+    expect(add(one).told).toBe('told');
+    expect(add(one, preview({ family_told: false })).told).toBe('not told');
+    const leave = placeLines(WORDS, { action: 'remove', place: all, preview: preview() });
+    expect(leave).toMatchObject({ money: null, told: 'tell them', cover: '5 few. later' });
   });
 });
 

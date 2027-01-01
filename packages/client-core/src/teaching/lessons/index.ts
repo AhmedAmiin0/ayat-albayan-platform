@@ -37,10 +37,10 @@ export { lessonMoveCalls, type LessonMoveCalls } from './move-calls';
 export { lessonPlaceCalls, type LessonPlaceCalls } from './place-calls';
 export {
   placeErrorText,
-  placeMoney,
-  placeTold,
+  placeLines,
   useStudentPlace,
   type PlaceLine,
+  type PlaceLines,
   type PlaceStudent,
   type PlaceWords,
   type StudentPlaceInput,

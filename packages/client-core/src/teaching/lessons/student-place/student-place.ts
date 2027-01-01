@@ -1,7 +1,14 @@
+import { counted } from '@ab/core';
 import { conflictSchema, type PlacePreview, type PlaceScope } from '@ab/schedule';
 import { z } from 'zod';
 import { ApiError, apiErrorCode } from '../../../core/http';
-import type { PlaceErrorTexts, PlaceLine, PlaceTold, PlaceWords } from './student-place.types';
+import type {
+  PlaceChoice,
+  PlaceErrorTexts,
+  PlaceLine,
+  PlaceLines,
+  PlaceWords,
+} from './student-place.types';
 
 /** The lessons a choice covers; without a running weekly rule there is only this one. */
 export function coveredBy(
@@ -14,23 +21,27 @@ export function coveredBy(
 }
 
 /** The package of the added student against the lessons picked. */
-export function placeMoney(
-  words: PlaceWords,
-  held: PlacePreview['package'],
-  lessons: number,
-): PlaceLine {
+function moneyLine(words: PlaceWords, { place, preview }: PlaceChoice): PlaceLine {
+  const held = preview.package;
   if (!held) return { text: words.packageNone, warns: true };
   const left = Math.max(0, held.lessons_left);
-  const warns = left < lessons;
+  const warns = left < place.lessons;
   const text = (warns ? words.packageShort : words.packageLeft)
     .replace('{left}', String(left))
     .replace('{total}', String(held.lessons_total));
   return { text, warns };
 }
 
-export function placeTold(words: PlaceWords, { action, isTold }: PlaceTold): string {
-  if (action === 'remove') return words.removeNotTold;
-  return isTold ? words.told : words.notTold;
+export function placeLines(words: PlaceWords, choice: PlaceChoice): PlaceLines {
+  const { action, place, preview } = choice;
+  const isAdding = action === 'add';
+  const told = preview.family_told ? words.told : words.notTold;
+  const cover = `${counted(words.total, place.lessons)}. ${words.later}`;
+  return {
+    cover: place.scope === 'remaining' ? cover : null,
+    money: isAdding && place.counted ? moneyLine(words, choice) : null,
+    told: isAdding ? told : words.removeNotTold,
+  };
 }
 
 const clashBody = z.object({
