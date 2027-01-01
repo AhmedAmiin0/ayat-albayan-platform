@@ -18,7 +18,7 @@ const student = (id: string, report: LessonView['students'][number]['report'] = 
   ({ id, attendance: null, report }) as LessonView['students'][number];
 const lesson = (over: Partial<Placed> = {}): Placed => ({
   ...{ starts_at: AT, ends_at: END, status: 'scheduled', rule_id: ID },
-  ...{ teacher: { id: ID, display_name_ar: 'معلمة', tz: 'Asia/Riyadh' } },
+  ...{ teacher: { id: ID } },
   ...{ students: [student(ID)], ...over },
 });
 

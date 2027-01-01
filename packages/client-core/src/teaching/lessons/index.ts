@@ -36,6 +36,17 @@ export { lessonActionCalls, type LessonActionCalls } from './action-calls';
 export { lessonMoveCalls, type LessonMoveCalls } from './move-calls';
 export { lessonPlaceCalls, type LessonPlaceCalls } from './place-calls';
 export {
+  placeErrorText,
+  placeMoney,
+  placeTold,
+  useStudentPlace,
+  type PlaceLine,
+  type PlaceStudent,
+  type PlaceWords,
+  type StudentPlaceInput,
+  type StudentPlaceView,
+} from './student-place';
+export {
   TEACHER_LESSON_WRITE_KEYS,
   teacherLessonCalls,
   teacherLessonKeys,
