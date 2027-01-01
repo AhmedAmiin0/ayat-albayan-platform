@@ -25,6 +25,7 @@ export const WORK_OPTIONS = [
 ];
 
 export const JOB_TITLE = { label: t.hr.newPerson.jobTitle, maxLength: 80 };
+export const FIRST_DAY = { label: t.hr.newPerson.startedOn, type: 'date', dir: 'ltr' } as const;
 
 /** What was typed, or null for nothing. */
 export const textOf = (typed: string): string | null => typed.trim() || null;

@@ -1,7 +1,7 @@
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
 import { OwnPhoneField } from '@/features/people/staff/records/OwnPhoneField';
-import { JOB_TITLE } from '@/features/people/staff/records/person-fields';
+import { FIRST_DAY, JOB_TITLE } from '@/features/people/staff/records/person-fields';
 import { SameNameFile } from '@/features/people/staff/records/SameNameFile';
 import { AccountNote, WHO_ASKED, WhoField } from '@/features/people/staff/records/WhoField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
@@ -32,21 +32,19 @@ export function NewPersonDialog(props: NewPersonDialogProps) {
       ) : (
         <>
           <form.AppField name="own_name">{(f) => <f.TextField {...OWN_NAME} />}</form.AppField>
-          <form.AppField name="own_phone">{(f) => <OwnPhoneField {...phone} field={f} />}</form.AppField>
+          <form.AppField name="own_phone">
+            {(f) => <OwnPhoneField {...phone} field={f} />}
+          </form.AppField>
         </>
       )}
-      <form.AppField name="job_title">
-        {(f) => <f.TextField {...JOB_TITLE} />}
-      </form.AppField>
+      <form.AppField name="job_title">{(f) => <f.TextField {...JOB_TITLE} />}</form.AppField>
       <form.AppField name="department_id">
         {(f) => <DepartmentField value={f.state.value} onChange={f.handleChange} />}
       </form.AppField>
       <form.AppField name="work_kind">
         {(f) => <SelectField {...WORK} value={f.state.value} onChange={f.handleChange} />}
       </form.AppField>
-      <form.AppField name="started_on">
-        {(f) => <f.TextField label={words.startedOn} type="date" dir="ltr" />}
-      </form.AppField>
+      <form.AppField name="started_on">{(f) => <f.TextField {...FIRST_DAY} />}</form.AppField>
     </StaffFormDialog>
   );
 }
