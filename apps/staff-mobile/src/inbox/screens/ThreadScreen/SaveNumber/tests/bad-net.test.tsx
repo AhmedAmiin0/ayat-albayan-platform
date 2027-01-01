@@ -1,5 +1,5 @@
 import { ApiError } from '@ab/client-core';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { PHONE, uid } from '@/inbox/shared/thread-fixtures';
@@ -41,10 +41,9 @@ test.each([
   const client = await show(cacheOf());
   readChat.mockImplementation(reread);
   await fireEvent.press(button());
-  await waitFor(() => expect(readChat).toHaveBeenCalledTimes(1));
-  await act(async () => undefined);
+  await waitFor(() => expect(offers()).toBe(0));
+  expect(readChat).toHaveBeenCalledTimes(1);
   expect(say).toHaveBeenLastCalledWith({ text: t.inbox.saveNumber.done });
-  expect(offers()).toBe(0);
   await screen.unmount();
   await show(cacheOf(), { client });
   expect(offers()).toBe(0);
