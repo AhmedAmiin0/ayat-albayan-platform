@@ -58,6 +58,7 @@ export function useTransferForm(props: TransferFormProps) {
     earlier: earlierText(meanwhile, pay.known),
     problem: problemOf(pay, props, unread),
     label: labelOf({ saving: pay.saving, reading }),
+    saving: pay.saving,
     busy: pay.saving || reading,
     unread,
     submit,

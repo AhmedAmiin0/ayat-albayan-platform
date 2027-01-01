@@ -36,5 +36,6 @@ export { ConfirmDialog } from './record/ConfirmDialog';
 export { MethodSelect, type PayMethod } from './record/MethodSelect';
 export { PaymentFields, type PaymentForm } from './record/PaymentFields';
 export { RecordPaymentDialog } from './record/RecordPaymentDialog';
+export { recordedText } from './record/payment-texts';
 export { ShortfallNote } from './record/ShortfallNote';
 export { paidAtDay } from './record/pay-day';

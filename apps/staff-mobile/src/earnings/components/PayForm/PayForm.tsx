@@ -1,6 +1,7 @@
 import { Button, ErrorLine, t } from '@ab/mobile-kit';
 import { View } from 'react-native';
 import { Note } from '@/core/ui/feedback/Note';
+import { LockedFields } from '@/core/ui/form/LockedFields';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ReceiptPicker } from '@/core/ui/form/ReceiptPicker';
 import { AmountField, MethodField } from '@/payments';
@@ -17,20 +18,26 @@ export function PayForm(props: PayFormProps) {
   return (
     <View style={{ gap: 20 }}>
       <Note>{v.summary}</Note>
-      <AmountField
-        value={draft.amountText}
-        onChange={(amountText) => set({ amountText })}
-        currency="EGP"
-        error={errors.amount}
-        locked={v.sending}
-      />
-      <MethodField
-        value={draft.method}
-        onChange={(method) => set({ method })}
-        error={errors.method}
-      />
-      <PaidDayPicker daysAgo={draft.daysAgo} onChange={(daysAgo) => set({ daysAgo })} now={v.now} />
-      <ReceiptPicker receipt={draft.receipt} onChange={(receipt) => set({ receipt })} />
+      <LockedFields locked={v.sending}>
+        <AmountField
+          value={draft.amountText}
+          onChange={(amountText) => set({ amountText })}
+          currency="EGP"
+          error={errors.amount}
+          locked={v.sending}
+        />
+        <MethodField
+          value={draft.method}
+          onChange={(method) => set({ method })}
+          error={errors.method}
+        />
+        <PaidDayPicker
+          daysAgo={draft.daysAgo}
+          onChange={(daysAgo) => set({ daysAgo })}
+          now={v.now}
+        />
+        <ReceiptPicker receipt={draft.receipt} onChange={(receipt) => set({ receipt })} />
+      </LockedFields>
       <Note>{t.earnings.allocation}</Note>
       {v.problems.map((line) => (
         <ErrorLine key={line} message={line} />

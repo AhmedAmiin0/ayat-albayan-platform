@@ -15,7 +15,7 @@ import {
   ListSkeleton,
   t,
 } from '@ab/web-kit';
-import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPaymentDialog';
+import { RecordPaymentDialog, recordedText } from '@/features/finance/payments';
 import { usePermissions } from '@/features/people/auth';
 import { CoursePauseDialogs, type CoursePauseTarget } from '@/features/teaching/course-pause';
 import { toFilterSearch, toSortSearch } from '@/lib/list/list-search';
@@ -127,7 +127,7 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
           subscription={paying.sub}
           kind={paying.kind}
           onClose={() => setPaying(null)}
-          onSaved={saved(t.payments.saved)}
+          onSaved={saved(recordedText(paying.kind))}
         />
       )}
       {cancelling && (

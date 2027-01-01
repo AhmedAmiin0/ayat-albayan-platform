@@ -6767,6 +6767,7 @@
     "noOpenPackages": "This student has no running packages",
     "refund": "Refund",
     "refundTitle": "Record a refund",
+    "refundSaved": "Refund recorded",
     "refundedEarlier": "Your earlier refund was recorded with {amount}; the amount you entered now was not. Check what can be refunded, then record a new refund if needed.",
     "refundOffline": "The connection dropped before we got a response, so we're not sure the refund was recorded. Try again when you're back online. It won't be recorded twice",
     "convertedHint": "The amount is converted to {currency} at the paid date's rate; the original amount is kept",

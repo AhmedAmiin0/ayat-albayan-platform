@@ -625,9 +625,6 @@
     "ab/no-restricted-syntax": {
       "count": 1
     },
-    "ab/module-boundaries": {
-      "count": 1
-    },
     "typescript/no-unnecessary-condition": {
       "count": 1
     }

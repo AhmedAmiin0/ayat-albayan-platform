@@ -104,6 +104,7 @@ export const MONEY_FORMS: MoneyForm[] = [
     read: reads([['/subscriptions', earnings.page([PART_PAID])]]),
     open: () => openWith(t.finance.refund),
     press: t.finance.refund,
+    saved: new RegExp(t.finance.refundSaved),
   },
   {
     ...PAYS,

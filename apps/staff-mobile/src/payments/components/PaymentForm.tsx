@@ -5,6 +5,7 @@ import { AmountField } from './AmountField';
 import { MethodField } from './MethodField';
 import { AttachmentsField } from '@/payments/receipts/AttachmentsField';
 import { PackagePicker } from './PackagePicker';
+import { LockedFields } from '@/core/ui/form/LockedFields';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { ShortfallNote } from './ShortfallNote';
 import { type PaymentDraft, withMethod } from '@/payments/lib/payment-form';
@@ -48,32 +49,38 @@ export function PaymentForm(props: PaymentFormProps) {
   return (
     <View style={{ gap: 20 }}>
       <PackagePicker packages={packages} value={sub} disabled={v.saving} onChange={onHold} />
-      <AmountField
-        value={draft.amountText}
-        onChange={(amountText) => set({ amountText })}
-        currency={sub.currency}
-        error={errors.amount}
-        locked={v.sending}
-      />
-      <ShortfallNote
-        amountText={draft.amountText}
-        due={dueOf(sub, sub.paid)}
-        currency={sub.currency}
-      />
-      <MethodField
-        value={draft.method}
-        onChange={(method) => v.edit((d) => withMethod(d, method))}
-        error={errors.method}
-      />
-      <PaidDayPicker daysAgo={draft.daysAgo} onChange={(daysAgo) => set({ daysAgo })} now={v.now} />
-      {draft.method === 'bank' ? (
-        <AttachmentsField
-          value={draft.attachments}
-          onChange={(attachments) => set({ attachments })}
+      <LockedFields locked={v.sending}>
+        <AmountField
+          value={draft.amountText}
+          onChange={(amountText) => set({ amountText })}
+          currency={sub.currency}
+          error={errors.amount}
+          locked={v.sending}
         />
-      ) : (
-        <ReceiptPicker receipt={draft.receipt} onChange={(receipt) => set({ receipt })} />
-      )}
+        <ShortfallNote
+          amountText={draft.amountText}
+          due={dueOf(sub, sub.paid)}
+          currency={sub.currency}
+        />
+        <MethodField
+          value={draft.method}
+          onChange={(method) => v.edit((d) => withMethod(d, method))}
+          error={errors.method}
+        />
+        <PaidDayPicker
+          daysAgo={draft.daysAgo}
+          onChange={(daysAgo) => set({ daysAgo })}
+          now={v.now}
+        />
+        {draft.method === 'bank' ? (
+          <AttachmentsField
+            value={draft.attachments}
+            onChange={(attachments) => set({ attachments })}
+          />
+        ) : (
+          <ReceiptPicker receipt={draft.receipt} onChange={(receipt) => set({ receipt })} />
+        )}
+      </LockedFields>
       {v.earlier ? <ErrorLine message={v.earlier} /> : null}
       {v.problem ? <ErrorLine message={v.problem} /> : null}
       {v.unread ? (

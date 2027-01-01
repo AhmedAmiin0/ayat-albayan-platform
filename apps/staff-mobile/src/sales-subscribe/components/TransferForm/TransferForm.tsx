@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { t, Button, Field, ErrorLine } from '@ab/mobile-kit';
+import { LockedFields } from '@/core/ui/form/LockedFields';
 import { PaidDayPicker } from '@/core/ui/form/PaidDayPicker';
 import { AmountField, ShortfallNote } from '@/payments';
 import { SalesReceiptField } from '@/sales-subscribe/components/SalesReceiptField';
@@ -11,30 +12,32 @@ export function TransferForm(props: TransferFormProps) {
   const v = useTransferForm(props);
   return (
     <View style={{ gap: 20 }}>
-      <SalesReceiptField
-        target={v.receiptFor}
-        value={v.draft.attachments}
-        onChange={v.setAttachments}
-      />
-      <AmountField
-        value={v.draft.amountText}
-        onChange={(amountText) => v.set({ amountText })}
-        currency={v.sub.currency}
-        error={v.errors.amount}
-      />
-      <ShortfallNote amountText={v.draft.amountText} due={v.sub.due} currency={v.sub.currency} />
-      <PaidDayPicker
-        daysAgo={v.draft.daysAgo}
-        onChange={(daysAgo) => v.set({ daysAgo })}
-        now={v.now}
-      />
-      <Field
-        label={t.salesMoney.note}
-        value={v.draft.note}
-        onChangeText={(note) => v.set({ note })}
-        maxLength={500}
-        multiline
-      />
+      <LockedFields locked={v.saving}>
+        <SalesReceiptField
+          target={v.receiptFor}
+          value={v.draft.attachments}
+          onChange={v.setAttachments}
+        />
+        <AmountField
+          value={v.draft.amountText}
+          onChange={(amountText) => v.set({ amountText })}
+          currency={v.sub.currency}
+          error={v.errors.amount}
+        />
+        <ShortfallNote amountText={v.draft.amountText} due={v.sub.due} currency={v.sub.currency} />
+        <PaidDayPicker
+          daysAgo={v.draft.daysAgo}
+          onChange={(daysAgo) => v.set({ daysAgo })}
+          now={v.now}
+        />
+        <Field
+          label={t.salesMoney.note}
+          value={v.draft.note}
+          onChangeText={(note) => v.set({ note })}
+          maxLength={500}
+          multiline
+        />
+      </LockedFields>
       {v.earlier ? <ErrorLine message={v.earlier} /> : null}
       {v.problem ? <ErrorLine message={v.problem} /> : null}
       {v.unread ? (

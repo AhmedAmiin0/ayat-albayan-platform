@@ -35,6 +35,10 @@ export function submitLabel({ kind, saving, file, attachments }: Sending): strin
   return kind === 'refund' ? t.finance.refund : t.payments.record;
 }
 
+/** What the page says once it is done. */
+export const recordedText = (kind: PaymentKind): string =>
+  kind === 'refund' ? t.finance.refundSaved : t.payments.saved;
+
 export const paidOfText = (sub: SubscriptionView): string =>
   t.payments.paidOf
     .replace('{paid}', moneyText(sub.paid, sub.currency))
