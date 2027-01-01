@@ -30,7 +30,7 @@ const READS: Readonly<Record<string, unknown>> = {
 const server = bookingServer<SalesMoneySubscriptionView>(mockApi, {
   path: '/sales/subscriptions',
   book: ({ body }) => soldSub(body, 'sub-1'),
-  read: ({ path }) => READS[path] ?? familyOf(kid()),
+  read: ({ path }) => READS[path.split('?')[0] ?? ''] ?? familyOf(kid()),
   others: ({ path, body }) =>
     path === '/sales/payment-links/quote' ? linkQuote() : quotedFor(body, salesQuote),
 });

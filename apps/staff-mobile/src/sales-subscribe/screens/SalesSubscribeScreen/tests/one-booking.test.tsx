@@ -49,7 +49,7 @@ const newPackage = (...siblings: SalesFamilyStudent[]): PackageForm => {
         return sub;
       },
       read: ({ path }, booked) =>
-        path === '/sales/subscriptions/teachers'
+        path.startsWith('/sales/subscriptions/teachers')
           ? []
           : familyOf(kid({ open: [...booked] }), ...siblings),
       others: ({ body }) => quotedFor(body, salesQuote),
