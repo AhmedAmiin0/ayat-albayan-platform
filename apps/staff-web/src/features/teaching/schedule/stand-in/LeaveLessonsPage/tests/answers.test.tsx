@@ -10,7 +10,7 @@ import {
   YUSUF,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { noAnswer, refusal } from '@/test/leave-harness';
-import { LIST, openLeave, rowOf, saveButton } from './page.testing';
+import { accept, LIST, openLeave, rowOf, saveButton } from './page.testing';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -28,6 +28,7 @@ const pathOf = (row: typeof YUSUF) => `/lessons/${row.lesson.id}/reschedule`;
 const scrolled = vi.fn<(this: Element) => void>();
 const saveAll = async () => {
   await rowOf(YUSUF);
+  for (const row of [YUSUF, MARYAM]) if (screen.queryByText(row.students[0]?.name ?? '')) await accept(row);
   fireEvent.click(saveButton());
 };
 const reread = async (client: ReturnType<typeof openLeave>) =>

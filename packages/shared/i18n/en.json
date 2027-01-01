@@ -13328,6 +13328,13 @@
           "use": "Choose"
         },
         "save": "Save the decisions",
+        "acceptAll": {
+          "one": "Accept all proposals and tell 1 family",
+          "two": "Accept all proposals and tell 2 families",
+          "few": "Accept all proposals and tell {n} families",
+          "other": "Accept all proposals and tell {n} families"
+        },
+        "proposalOnly": "This is only a proposal. Press “Stand-in” to accept it.",
         "later": "Later",
         "ready": {
           "one": "1 decision ready to save",

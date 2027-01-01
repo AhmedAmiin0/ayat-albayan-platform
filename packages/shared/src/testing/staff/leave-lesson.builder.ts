@@ -10,10 +10,14 @@ const HUDA: CoverTeacher = {
   taught_before: false,
   has_login: true,
 };
+type NewStudent = Omit<CoverStudent, 'guardian_id'> & Partial<CoverStudent>;
+
+const ofFamily = (student: NewStudent): CoverStudent => ({ guardian_id: student.id, ...student });
 const student = (n: number): CoverStudent => ({
   id: `f6000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
   name: `طالبة ${n}`,
   gender: 'female',
+  guardian_id: `f6000000-0000-4000-8001-${String(n).padStart(12, '0')}`,
 });
 const COURSE: readonly CourseHour[] = [
   { weekday: 1, start_time: '17:00', tz: 'Asia/Riyadh' },
@@ -67,7 +71,8 @@ const LESSON: CoverRow = {
 
 interface LeaveLessonBuilder {
   lesson: (id: string, startsAt: string, endsAt: string) => LeaveLessonBuilder;
-  of: (...students: CoverStudent[]) => LeaveLessonBuilder;
+  /** Each a child of a family of their own unless `guardian_id` says otherwise. */
+  of: (...students: NewStudent[]) => LeaveLessonBuilder;
   group: (size: number) => LeaveLessonBuilder;
   course: (...days: CourseHour[]) => LeaveLessonBuilder;
   /** The family asked for this start and has no answer yet. */
@@ -86,7 +91,7 @@ export function aLeaveLesson(row: CoverRow = LESSON): LeaveLessonBuilder {
   const step = (patch: Partial<CoverRow>) => aLeaveLesson({ ...row, ...patch });
   return {
     lesson: (id, starts_at, ends_at) => step({ lesson: { ...row.lesson, id, starts_at, ends_at } }),
-    of: (...students) => step({ students }),
+    of: (...students) => step({ students: students.map(ofFamily) }),
     group: (size) => step({ students: Array.from({ length: size }, (_, i) => student(i + 1)) }),
     course: (...days) => step({ way: 'course', days: days.length > 0 ? days : [...COURSE] }),
     asked: (asked_time) => step({ asked_time }),

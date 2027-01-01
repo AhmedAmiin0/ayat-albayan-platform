@@ -11,7 +11,7 @@ import {
   OMAR,
   YUSUF,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
-import { buttonIn, choose, openLeave, rowOf, saveButton } from './page.testing';
+import { accept, buttonIn, choose, openLeave, rowOf, saveButton } from './page.testing';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -51,7 +51,7 @@ describe('choosing for each lesson', () => {
 
   it('another time is asked for in its own sheet and is not part of the save', async () => {
     openLeave(mockApi, [YUSUF, MARYAM]);
-    await rowOf(YUSUF);
+    await accept(YUSUF, MARYAM);
     expect(screen.getByText(counted(W.ready, 2))).toBeTruthy();
     const row = await choose(YUSUF, 'move');
     expect(within(row).getByText(S.told.move)).toBeTruthy();

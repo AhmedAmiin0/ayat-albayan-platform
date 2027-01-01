@@ -46,4 +46,12 @@ export const pressedIn = (row: HTMLElement) =>
     .getAllByRole('button', { pressed: true })
     .map((b) => b.textContent);
 
+/** «بديل» pressed on each: the proposals of these rows are accepted by hand. */
+export const accept = async (...rows: CoverRow[]) => {
+  for (const row of rows) await choose(row, 'stand_in');
+};
+
+export const acceptAllButton = () =>
+  screen.queryByRole('button', { name: new RegExp(t.hr.standIn.web.acceptAll.one.slice(0, 16)) });
+
 export const saveButton = () => screen.getByRole('button', { name: t.hr.standIn.web.save });

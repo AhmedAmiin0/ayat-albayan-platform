@@ -36,7 +36,11 @@ const firstChoice = ({ started, proposed, asked_time }: CoverRow): LeaveChoice |
   return proposed !== null && asked_time === null ? 'stand_in' : 'move';
 };
 
-/** Each lesson with its choice, a proposal chosen but never sent by itself (docs/83 §5.3). */
+/** A proposal nobody looked at: it is sent only with «accept all» (docs/83 §5.3). */
+export const isProposal = ({ touched, decision }: RowState): boolean =>
+  !touched && decision !== null;
+
+/** Each lesson with its choice; one that only comes from a proposal is not touched. */
 export const rowStates = (
   rows: readonly CoverRow[],
   { drafts, timeOffId }: RowsContext,

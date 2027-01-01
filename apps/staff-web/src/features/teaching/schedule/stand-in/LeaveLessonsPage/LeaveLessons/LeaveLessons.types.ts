@@ -5,8 +5,14 @@ export interface LeaveLessonsProps {
   timeOffId: string;
 }
 
+/** Saved over the list as it was read at `listAt`; in a later one the lesson is open again. */
+export interface SavedRow {
+  state: 'saved';
+  listAt: number;
+}
+
 /** How a sent decision went; a row that was not sent has none. */
-export type RowOutcome = { state: 'saving' } | { state: 'saved' } | RowAnswer;
+export type RowOutcome = { state: 'saving' } | SavedRow | RowAnswer;
 export type RowOutcomes = Readonly<Record<string, RowOutcome>>;
 
 /** What a row asks the page for. */

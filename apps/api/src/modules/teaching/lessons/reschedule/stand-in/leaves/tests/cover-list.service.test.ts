@@ -2,7 +2,7 @@ import { coverListSchema } from '@ab/shared';
 import { aLeaveLesson } from '@ab/shared/testing';
 import { NotFoundException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STUDENT_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
+import { GUARDIAN_ID, STUDENT_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { AskedLessonsRepo } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 import { CoverLists, LeavesRepo } from '@/modules/teaching/lessons/reschedule/stand-in/leaves';
 import { aLessonRow } from '@/modules/teaching/lessons/reschedule/stand-in/tests/asked-lesson.builder';
@@ -68,8 +68,8 @@ describe('CoverLists.of: the lessons of one leave, each with a proposal', () => 
     expect(cover).toMatchObject({ left: 2, next: '2026-10-04T14:00:00.000Z' });
     expect(cover.rows[0]).toEqual({
       students: [
-        { id: STUDENT_ID, name: 'سهيلة', gender: 'female' },
-        { id: SECOND_STUDENT, name: 'مريم', gender: null },
+        { id: STUDENT_ID, name: 'سهيلة', gender: 'female', guardian_id: GUARDIAN_ID },
+        { id: SECOND_STUDENT, name: 'مريم', gender: null, guardian_id: GUARDIAN_ID },
       ],
       group: null,
       programs: ['quran', 'arabic'],

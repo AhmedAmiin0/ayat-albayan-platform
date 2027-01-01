@@ -4,7 +4,7 @@ import { readChunked } from '@/common/db/read-all';
 import { askedLesson } from './asked-lesson.mapper';
 import type { AskedLesson } from './asked-lesson.types';
 
-const STUDENT = 'id, name, gender, program, teacher_gender_pref, is_test' as const;
+const STUDENT = 'id, name, guardian_id, gender, program, teacher_gender_pref, is_test' as const;
 const PROPOSALS =
   'proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(proposed_starts_at, status, requested_by)' as const;
 const TEACHER =

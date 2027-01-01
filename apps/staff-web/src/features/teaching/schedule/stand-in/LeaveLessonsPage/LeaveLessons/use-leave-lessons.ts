@@ -3,10 +3,10 @@ import type { CoverList, CoverRow } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { ApiError, call, useLostFocus } from '@ab/web-kit';
-import { rowStates } from '@/features/teaching/schedule/stand-in/decisions';
+import { isProposal, rowStates } from '@/features/teaching/schedule/stand-in/decisions';
 import { usePartOff } from '@/features/teaching/schedule/stand-in/use-part-off';
 import type { LeaveLessonsProps, RowActions } from './LeaveLessons.types';
-import { isSent } from './row-outcome';
+import { isSent, outcomesIn } from './row-outcome';
 import { saveSummary } from './save-summary';
 import { useReaderClock } from './use-reader-clock';
 import { useRowDrafts } from './use-row-drafts';
@@ -24,15 +24,17 @@ export function useLeaveLessons({ timeOffId }: LeaveLessonsProps) {
   const missing = isMissing(list.error);
   const clock = useReaderClock();
   const { drafts, choose, pick, forget } = useRowDrafts();
-  const save = useSaveDecisions(forget);
-  const { sheet, ...sheets } = useRowSheets({ pick, save });
+  const save = useSaveDecisions({ timeOffId, onSaved: forget });
+  const outcomes = outcomesIn(save.outcomes, list.dataUpdatedAt);
+  const { sheet, ...sheets } = useRowSheets({ pick, save: { ...save, outcomes } });
   const report = useRef<HTMLElement>(null);
   useLostFocus(report, save.busy);
   // A booked move is told by its toast, and whoever goes down the list keeps the place in it.
   useLostFocus(report, sheet !== null, { preventScroll: sheets.moved !== null });
   const states = rowStates(missing ? [] : rowsOf(list.data), { drafts, timeOffId });
-  const open = states.filter(({ row }) => !isSent(save.outcomes[row.lesson.id]));
-  const ready = open.filter((s) => s.decision !== null);
+  const open = states.filter(({ row }) => !isSent(outcomes[row.lesson.id]));
+  const ready = open.filter((s) => s.touched && s.decision !== null);
+  const proposals = open.filter(isProposal);
   const shown = new Set(states.map((s) => s.row.lesson.id));
   const summary = saveSummary({ sent: save.sent, outcomes: save.outcomes, shown, clock });
   const actions: RowActions = {
@@ -47,9 +49,13 @@ export function useLeaveLessons({ timeOffId }: LeaveLessonsProps) {
     list,
     missing,
     isEmpty: ({ rows }: CoverList) => rows.length === 0,
-    table: { states, clock, outcomes: save.outcomes, actions, round: save.round },
+    table: { states, clock, outcomes, actions, round: save.round },
     report: { summary, ref: report },
-    bar: { ready, total: open.length, summary, busy: save.busy, onSave: () => save.send(ready) },
+    bar: {
+      ...{ ready, proposals, total: open.length, summary, busy: save.busy },
+      onSave: () => save.send(ready),
+      onAcceptAll: () => save.send(proposals),
+    },
     leaving: save.busy || states.some((s) => s.touched),
     sheet: missing ? null : sheet,
     sheets,

@@ -72,7 +72,8 @@ describe('the lessons of one leave (docs/83 §5.3)', () => {
     expect(first.textContent).toContain('6:00 م');
     expect(within(first).getByText(OMAR.name)).toBeTruthy();
     expect(within(first).getByText(W.reasons.free.male)).toBeTruthy();
-    expect(pressedIn(first)).toEqual([S.choices.stand_in]);
+    expect(within(first).getByText(W.proposalOnly)).toBeTruthy();
+    expect(within(first).queryAllByRole('button', { pressed: true })).toEqual([]);
     expect(within(first).getByText(S.told.stand_in)).toBeTruthy();
     const second = await rowOf(MARYAM);
     expect(within(second).getByText(HUDA.name)).toBeTruthy();

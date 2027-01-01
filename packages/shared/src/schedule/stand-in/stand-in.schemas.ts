@@ -20,7 +20,11 @@ export const courseHourSchema = z.object({
 export type CourseHour = z.infer<typeof courseHourSchema>;
 
 /** `gender` null: nobody entered it, and only women are proposed. Never a phone. */
-export const coverStudentSchema = namedRef.extend({ gender: gender.nullable() });
+export const coverStudentSchema = namedRef.extend({
+  gender: gender.nullable(),
+  /** Whose child: how many families a decision is told to. */
+  guardian_id: id().nullable(),
+});
 export type CoverStudent = z.infer<typeof coverStudentSchema>;
 
 /** The teacher proposed for a row, with the reason the row gives for the choice. */

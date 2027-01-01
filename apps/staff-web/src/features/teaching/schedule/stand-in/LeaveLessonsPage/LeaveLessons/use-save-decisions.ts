@@ -1,4 +1,9 @@
-import { leaveLessonMutations, saveDecisions, type DecisionResult } from '@ab/client-core';
+import {
+  coverListQuery,
+  leaveLessonMutations,
+  saveDecisions,
+  type DecisionResult,
+} from '@ab/client-core';
 import type { CoverRow } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -13,12 +18,12 @@ const savingAll = (rows: readonly RowState[]): RowOutcomes =>
   Object.fromEntries(rows.map((s) => [s.row.lesson.id, { state: 'saving' }]));
 
 /** How each sent row went. A saved one stays saved also when the list could not be read again. */
-function useOutcomes() {
+function useOutcomes(listAt: () => number) {
   const clock = useReaderClock();
   const [outcomes, setOutcomes] = useState<RowOutcomes>({});
   const put = (more: RowOutcomes) => setOutcomes((all) => ({ ...all, ...more }));
   const outcomeOf = (result: DecisionResult): RowOutcome =>
-    result.saved ? { state: 'saved' } : answerOf(result.error, clock);
+    result.saved ? { state: 'saved', listAt: listAt() } : answerOf(result.error, clock);
   return {
     outcomes,
     put,
@@ -28,10 +33,17 @@ function useOutcomes() {
   };
 }
 
+interface SaveInput {
+  timeOffId: string;
+  onSaved: (lessonIds: string[]) => void;
+}
+
 /** Sends the ready rows one by one, each with its own answer (docs/83 §5.3). */
-export function useSaveDecisions(onSaved: (lessonIds: string[]) => void) {
+export function useSaveDecisions({ timeOffId, onSaved }: SaveInput) {
   const queryClient = useQueryClient();
-  const { outcomes, put, answer, clear } = useOutcomes();
+  const { queryKey: list } = coverListQuery(call, { kind: 'leave', timeOffId });
+  const listAt = () => queryClient.getQueryState(list)?.dataUpdatedAt ?? 0;
+  const { outcomes, put, answer, clear } = useOutcomes(listAt);
   const [sent, setSent] = useState<readonly CoverRow[]>([]);
   const readAgain = () =>
     Promise.all(

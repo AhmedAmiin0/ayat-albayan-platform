@@ -5,6 +5,7 @@ import type { StandInRow, StandInStudent } from '@ab/schedule';
 export interface AskedStudent extends StandInStudent {
   name: string;
   program: Program;
+  guardian_id: string | null;
 }
 
 /** One lesson as the stand-in rules read it: who holds it, whose it is and who is in it. */
@@ -33,6 +34,7 @@ export interface AskedLessonRow {
     student: {
       id: string;
       name: string;
+      guardian_id: string | null;
       gender: Gender | null;
       program: Program;
       teacher_gender_pref: Gender | null;

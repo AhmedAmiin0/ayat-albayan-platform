@@ -12,7 +12,9 @@ interface Shown {
 export const hasStarted = ({ starts_at }: AskedLesson, now: Date): boolean => starts_at <= now;
 
 export const coverRow = (lesson: AskedLesson, { view, proposed, now }: Shown): CoverRow => ({
-  students: lesson.students.map(({ id, name, gender }) => ({ id, name, gender })),
+  students: lesson.students.map(({ id, name, gender, guardian_id }) => ({
+    ...{ id, name, gender, guardian_id },
+  })),
   group: null,
   programs: programsOf(lesson),
   lesson: view,

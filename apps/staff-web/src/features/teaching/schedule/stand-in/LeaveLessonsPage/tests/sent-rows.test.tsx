@@ -1,9 +1,10 @@
 import { counted } from '@ab/core';
 import { mockCall } from '@ab/testing/mock-call';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import {
+  cover,
   HALA,
   LAYAN,
   MARYAM,
@@ -12,7 +13,7 @@ import {
   YUSUF,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { refusal } from '@/test/leave-harness';
-import { buttonIn, choose, LIST, openLeave, rowOf, saveButton } from './page.testing';
+import { accept, buttonIn, choose, LIST, openLeave, rowOf, saveButton } from './page.testing';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -41,6 +42,7 @@ describe('a row that is on its way cannot change', () => {
   it('its teacher button waits with it', async () => {
     openLeave(mockApi, [YUSUF]);
     mockApi.answer('POST', pathOf(YUSUF, 'reschedule'), never);
+    await accept(YUSUF);
     const row = await rowOf(YUSUF);
     fireEvent.click(saveButton());
     await within(row).findByText(W.rowSaving);
@@ -52,6 +54,7 @@ describe('a row that is on its way cannot change', () => {
   it('a list of teachers that was open already changes nothing in it', async () => {
     openLeave(mockApi, [YUSUF]);
     mockApi.answer('POST', pathOf(YUSUF, 'reschedule'), never);
+    await accept(YUSUF);
     const row = await rowOf(YUSUF);
     const save = saveButton();
     fireEvent.click(buttonIn(row, W.changeTeacher));
@@ -70,6 +73,7 @@ describe('a row that is on its way cannot change', () => {
   it('the bar says that it saves, not that nothing is ready', async () => {
     openLeave(mockApi, [YUSUF]);
     mockApi.answer('POST', pathOf(YUSUF, 'reschedule'), never);
+    await accept(YUSUF);
     const row = await rowOf(YUSUF);
     fireEvent.click(saveButton());
     await within(row).findByText(W.rowSaving);
@@ -99,9 +103,27 @@ describe('a saved row is not saved again when the list could not be read after i
   });
 });
 
+describe('a saved lesson that is in the list again', () => {
+  it('waits for an answer like any other, and can be sent', async () => {
+    const client = openLeave(mockApi, [YUSUF]);
+    mockApi.answer('POST', pathOf(YUSUF, 'keep-in-leave'), undefined);
+    await choose(YUSUF, 'keep');
+    mockApi.answer('GET', LIST, cover());
+    fireEvent.click(saveButton());
+    await screen.findByText(W.allDecided);
+    mockApi.answer('GET', LIST, cover(YUSUF));
+    await act(async () => client.invalidateQueries({ queryKey: ['lessons'] }));
+    const row = await rowOf(YUSUF);
+    expect(within(row).queryByText(W.rowSaved)).toBeNull();
+    await choose(YUSUF, 'keep');
+    expect(saveButton()).toHaveProperty('disabled', false);
+  });
+});
+
 describe('the bar counts what is left (docs/83 §5.3)', () => {
   it('says how many of the lessons will be saved', async () => {
     openLeave(mockApi, [YUSUF, MARYAM, HALA, LAYAN]);
+    await accept(YUSUF, MARYAM);
     await choose(HALA, 'stand_in');
     await choose(LAYAN, 'stand_in');
     expect(screen.getByText(counted(W.readyOf, 2).replace('{of}', '4'))).toBeTruthy();

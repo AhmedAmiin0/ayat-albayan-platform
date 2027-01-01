@@ -13,7 +13,7 @@ import {
   YUSUF,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { refusal } from '@/test/leave-harness';
-import { choose, LIST, openLeave, pressedIn, rowOf, saveButton } from './page.testing';
+import { accept, acceptAllButton, choose, LIST, openLeave, pressedIn, rowOf, saveButton } from './page.testing';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -53,6 +53,7 @@ beforeEach(() => {
 describe('saving the decisions, one after the other (docs/83 §5.3)', () => {
   it('sends each row as it was chosen, then reads the list again', async () => {
     openLeave(mockApi, [YUSUF, MARYAM, HALA]);
+    await accept(YUSUF, MARYAM);
     await choose(HALA, 'keep');
     mockApi.answer('GET', LIST, cover());
     await save();
@@ -77,7 +78,7 @@ describe('saving the decisions, one after the other (docs/83 §5.3)', () => {
   it('a refused row stays with its reason; the others are saved', async () => {
     openLeave(mockApi, [YUSUF, MARYAM]);
     mockApi.answer('POST', pathOf(YUSUF, 'reschedule'), refuse('gender_missing'));
-    await rowOf(YUSUF);
+    await accept(YUSUF, MARYAM);
     mockApi.answer('GET', LIST, cover(YUSUF));
     await save();
     expect(await screen.findByText(counted(W.savedCount, 1))).toBeTruthy();
@@ -103,6 +104,7 @@ describe('saving the decisions, one after the other (docs/83 §5.3)', () => {
     openLeave(mockApi, [YUSUF]);
     const conflicts = [{ kind: 'teacher_busy', startsAt: YUSUF.lesson.starts_at }];
     mockApi.answer('POST', pathOf(YUSUF, 'reschedule'), refuse('conflict', { conflicts }));
+    await accept(YUSUF);
     await save();
     const alert = await within(await rowOf(YUSUF)).findByRole('alert');
     expect(alert.textContent).toContain('الأحد 17 يناير 6:00 م');
@@ -111,7 +113,7 @@ describe('saving the decisions, one after the other (docs/83 §5.3)', () => {
   it('somebody else decided meanwhile: the row is gone and its answer is still read', async () => {
     openLeave(mockApi, [YUSUF, MARYAM]);
     mockApi.answer('POST', pathOf(YUSUF, 'reschedule'), refuse('invalid_transition'));
-    await rowOf(YUSUF);
+    await accept(YUSUF, MARYAM);
     mockApi.answer('GET', LIST, cover());
     await save();
     const said = await screen.findByText(/لم يُحفظ قرار حلقة يوسف أحمد/);
@@ -121,7 +123,7 @@ describe('saving the decisions, one after the other (docs/83 §5.3)', () => {
   it('a stop in the middle loses nothing: what is left can be saved again', async () => {
     openLeave(mockApi, [YUSUF, MARYAM]);
     mockApi.answer('POST', pathOf(MARYAM, 'reschedule'), refusal(503));
-    await rowOf(YUSUF);
+    await accept(YUSUF, MARYAM);
     mockApi.answer('GET', LIST, cover(MARYAM));
     await save();
     const row = await rowOf(MARYAM);
@@ -131,5 +133,37 @@ describe('saving the decisions, one after the other (docs/83 §5.3)', () => {
     await waitFor(() => expect(saveButton()).toHaveProperty('disabled', false));
     fireEvent.click(saveButton());
     expect(await screen.findByText(W.allDecided)).toBeTruthy();
+  });
+});
+
+describe('a proposal is never applied by itself (docs/83 §5.3)', () => {
+  it('the save sends only what was decided by hand', async () => {
+    openLeave(mockApi, [YUSUF, MARYAM]);
+    await accept(MARYAM);
+    await save();
+    await screen.findByText(counted(W.savedCount, 1));
+    expect(mockApi.writes().map(({ path }) => path)).toEqual([pathOf(MARYAM, 'reschedule')]);
+  });
+
+  it('«accept all» says how many families are told, and sends the proposals alone', async () => {
+    const brother = { ...YUSUF, students: MARYAM.students };
+    openLeave(mockApi, [brother, MARYAM, HALA]);
+    await rowOf(HALA);
+    expect(acceptAllButton()?.textContent).toBe(counted(W.acceptAll, 1));
+    await choose(HALA, 'cancel');
+    fireEvent.click(acceptAllButton() ?? document.body);
+    await screen.findByText(counted(W.savedCount, 2));
+    expect(mockApi.writes().map(({ path }) => path)).toEqual([
+      pathOf(YUSUF, 'reschedule'),
+      pathOf(MARYAM, 'reschedule'),
+    ]);
+  });
+
+  it('nothing is proposed, or all is decided: no such button', async () => {
+    openLeave(mockApi, [YUSUF, HALA]);
+    await rowOf(YUSUF);
+    expect(acceptAllButton()).toBeTruthy();
+    await choose(YUSUF, 'cancel');
+    expect(acceptAllButton()).toBeNull();
   });
 });

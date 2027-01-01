@@ -1,5 +1,5 @@
 import type { Gender, LessonStatus } from '@ab/catalog';
-import { LESSON_ID, STUDENT_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
+import { GUARDIAN_ID, LESSON_ID, STUDENT_ID, TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import type { AskedLessonRow } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 
 type Student = AskedLessonRow['lesson_students'][number]['student'];
@@ -7,6 +7,7 @@ type Student = AskedLessonRow['lesson_students'][number]['student'];
 const GIRL: Student = {
   id: STUDENT_ID,
   name: 'سهيلة',
+  guardian_id: GUARDIAN_ID,
   gender: 'female',
   program: 'quran',
   teacher_gender_pref: null,

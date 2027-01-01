@@ -59,13 +59,15 @@ test('days off are saved, then each of their lessons gets its answer', async ({ 
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   const choices = choicesOf(page, covered.student);
   const proposal = choices.getByRole('button', { name: S.choices.stand_in });
-  await expect(proposal).toHaveAttribute('aria-pressed', 'true');
+  // Only proposed: no choice is pressed until somebody presses it.
+  await expect(proposal).toHaveAttribute('aria-pressed', 'false');
   const change = new RegExp(`^${W.changeTeacher}.*${covered.student}`);
   await page.getByRole('button', { name: change }).click();
   const picker = page.getByRole('dialog', {
     name: W.picker.title.replace('{student}', covered.student),
   });
   await picker.getByRole('button', { name: `${W.picker.use} ${standIn.name}` }).click();
+  await expect(proposal).toHaveAttribute('aria-pressed', 'true');
   await choicesOf(page, kept.student).getByRole('button', { name: S.choices.keep }).click();
   await expect(page.getByText(S.told.keep)).toBeVisible();
   expect(await openLessonOf(covered)).toMatchObject([{ teacher_id: scene.teacherId }]);

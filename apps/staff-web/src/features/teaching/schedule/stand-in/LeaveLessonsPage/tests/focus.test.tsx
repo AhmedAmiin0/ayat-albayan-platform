@@ -10,7 +10,7 @@ import {
   YUSUF,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { refusal } from '@/test/leave-harness';
-import { buttonIn, LIST, openLeave, rowOf, saveButton } from './page.testing';
+import { accept, buttonIn, LIST, openLeave, rowOf, saveButton } from './page.testing';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -45,6 +45,7 @@ describe('where the keyboard goes on after a save', () => {
     refuse(YUSUF, 'gender_missing');
     refuse(MARYAM, 'gender_missing');
     const row = await rowOf(YUSUF);
+    await accept(YUSUF, MARYAM);
     save();
     const reason = await within(row).findByRole('alert');
     await waitFor(() => expect(document.activeElement).toBe(reason));
@@ -55,7 +56,7 @@ describe('where the keyboard goes on after a save', () => {
     ['the others still wait for a decision', [HALA]],
   ])('at the report when %s', async (_, left) => {
     openLeave(mockApi, [YUSUF, HALA]);
-    await rowOf(YUSUF);
+    await accept(YUSUF);
     mockApi.answer('GET', LIST, cover(...left));
     save();
     await waitFor(() => expect(document.activeElement).toBe(report()));
@@ -65,7 +66,7 @@ describe('where the keyboard goes on after a save', () => {
   it('at the report when somebody else decided meanwhile: it says so', async () => {
     openLeave(mockApi, [YUSUF]);
     refuse(YUSUF, 'invalid_transition');
-    await rowOf(YUSUF);
+    await accept(YUSUF);
     mockApi.answer('GET', LIST, cover());
     save();
     await waitFor(() => expect(document.activeElement).toBe(report()));
@@ -76,6 +77,7 @@ describe('where the keyboard goes on after a save', () => {
     openLeave(mockApi, [YUSUF, HALA]);
     refuse(YUSUF, 'gender_missing');
     const row = await rowOf(YUSUF);
+    await accept(YUSUF);
     const next = buttonIn(await rowOf(HALA), W.pickTime);
     save();
     next.focus();
