@@ -1,13 +1,13 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Logger } from '@nestjs/common';
-import { Queue, Worker } from 'bullmq';
+import type { Queue, Worker } from 'bullmq';
 import type {
   Ticket,
   TicketLane,
   TicketLaneOptions,
 } from '@/common/jobs/work/bullmq/ticket-store.port';
 import { connectQueueStore, STORE_LIMIT_MS } from './queue-store.connect';
-import type { QueueStoreAddress } from './queue-store.types';
+import type { QueueLibrary, QueueStoreAddress } from './queue-store.types';
 import { ToldOnce } from './told-once';
 
 /** A new main version of the library gets a new prefix and an empty store: nothing is converted. */
@@ -45,12 +45,17 @@ export class BullmqTicketLane implements TicketLane {
   constructor(
     private readonly lane: TicketLaneOptions,
     { url, prefix = PREFIX }: QueueStoreAddress,
+    library: QueueLibrary,
   ) {
     this.connections = connectQueueStore(url, new Logger('WorkTickets'));
     const { offers, takes } = this.connections;
     // Its check of the store's version is made once: one late answer would end every later offer.
-    this.queue = new Queue(lane.lane, { connection: offers, prefix, skipVersionCheck: true });
-    this.worker = new Worker(lane.lane, (job) => this.work(job.data), {
+    this.queue = new library.Queue(lane.lane, {
+      connection: offers,
+      prefix,
+      skipVersionCheck: true,
+    });
+    this.worker = new library.Worker(lane.lane, (job) => this.work(job.data), {
       connection: takes,
       prefix,
       concurrency: lane.atOnce,

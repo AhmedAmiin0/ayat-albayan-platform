@@ -122,7 +122,7 @@ The rows stay the truth: claims, limits, tries and pauses are the ones above. Bu
 
 - **The store is away, empty or full:** a round it does not answer within 2 s takes straight from the table, and so does a round it refuses; the log says so once, not every time. A store that never starts does not stop a process either. When it is back the due rows become tickets again. No item is lost and none runs twice at a time, for the claim is taken in the database.
 - **A process dies with an item in hand:** as above, the hold ends and the next one starts over. Its ticket keeps BullMQ's place in the lane until the store notices (about a minute).
-- **A process rests** (its service refuses the work): it takes no further ticket until its rest is over; the tickets stay for the other processes.
+- **A process rests** (its service refuses the work): it takes no item until its rest is over; the tickets stay for the other processes. One ticket that it was waiting for already may be spent on it: that item is offered again in the next round, some 5 s later.
 - **The worker is away:** a taker ends the tickets that are there; new ones come when a worker is back.
 - **At once:** the `paper` lane stays at 1 over all processes, so today a taker is a spare and not a second printer.
 - **A new `.env` (`env_only`):** `roll.sh` stops the taker before the new worker starts and starts it again at the end. So `WORK_OFF=report.paper` holds for both at once: a taker that had not read it would print beside the old timer.

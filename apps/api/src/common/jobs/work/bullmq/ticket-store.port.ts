@@ -23,7 +23,10 @@ export interface TicketLane {
    * Rejects within seconds when the store does not answer.
    */
   offer(tickets: readonly Ticket[], atOnce: number): Promise<void>;
-  /** true: this process takes no further ticket until it hears false; what is in hand goes on. */
+  /**
+   * true: this process takes no further ticket until it hears false; what is in hand goes on. One
+   * that was waited for already may still come: it is spent, and the next round offers it again.
+   */
   hold(is: boolean): void;
   /** Takes no further ticket; resolves when what is in hand is over and the store is let go of. */
   close(): Promise<void>;

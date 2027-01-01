@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BullmqTicketStore } from '@/common/jobs/work/bullmq/store';
+import { ticketStoreAt } from '@/common/jobs/work/bullmq/store';
 
 /** Nothing listens on port 1. */
 const NOWHERE = 'redis://127.0.0.1:1';
 
 describe('BullmqTicketStore without its store', () => {
   it('refuses an offer at once, takes nothing and closes in time', async () => {
-    const store = new BullmqTicketStore({ url: NOWHERE });
+    const store = await ticketStoreAt({ url: NOWHERE });
     const onTicket = vi.fn(() => Promise.resolve());
     const lane = store.open({ lane: 'paper', atOnce: 1, onTicket });
     const since = Date.now();

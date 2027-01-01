@@ -1,3 +1,4 @@
+import * as library from 'bullmq';
 import { Logger } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BullmqTicketLane } from '@/common/jobs/work/bullmq/store/bullmq-tickets.lane';
@@ -23,6 +24,7 @@ const opened = () =>
   new BullmqTicketLane(
     { lane: 'paper', atOnce: 3, onTicket: () => Promise.resolve() },
     { url: 'redis://x' },
+    library,
   );
 
 beforeEach(() => {
