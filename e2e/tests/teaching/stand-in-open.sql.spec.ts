@@ -27,6 +27,15 @@ const sameHour = async (tx: Tx, lesson: string) => {
   return row?.id ?? null;
 };
 
+/** What each of these took the place of at the same hour, by its place in the list. */
+const before = async (tx: Tx, lessons: string[]) => {
+  const rows = await tx<{ lesson_id: string; earlier_id: string }[]>`select lesson_id, earlier_id
+    from public.lessons_before_at_same_hour(${lessons}::uuid[])`;
+  return lessons.map((id) =>
+    rows.flatMap((row) => (row.lesson_id === id ? [lessons.indexOf(row.earlier_id)] : [])).sort(),
+  );
+};
+
 const onlyServer = async (tx: Tx, fn: string) => {
   const [may] = await tx<{ clients: boolean; server: boolean }[]>`select
     has_function_privilege('anon', ${fn}::text, 'execute')
@@ -88,6 +97,7 @@ test.describe('the lesson an old link opens', () => {
       expect(await sameHour(tx, lesson)).toBe(first);
       const back = await moveLesson(tx, { ...same, lesson: first, teacher: regular });
       expect([await sameHour(tx, lesson), await sameHour(tx, first)]).toEqual([back, back]);
+      expect(await before(tx, [lesson, first, back])).toEqual([[], [0], [0, 1]]);
       await tx`update public.lessons set status = 'cancelled_by_admin' where id = ${back}`;
       expect([await sameHour(tx, lesson), await sameHour(tx, back)]).toEqual([back, null]);
     });
@@ -100,7 +110,10 @@ test.describe('the lesson an old link opens', () => {
       const lesson = await lessonAt(tx, { teacher: regular, at: BASE });
       const same = { fromStatus: 'scheduled', at: BASE } as const;
       const first = await moveLesson(tx, { ...same, lesson, teacher: other, standInFor: regular });
-      await moveLesson(tx, { ...same, lesson: first, teacher: other, at: BASE + HOUR });
+      const moved = await moveLesson(tx, {
+        ...{ ...same, lesson: first, teacher: other, at: BASE + HOUR },
+      });
+      expect(await before(tx, [lesson, first, moved])).toEqual([[], [0], []]);
       expect([await sameHour(tx, lesson), await sameHour(tx, first)]).toEqual([null, null]);
     });
   });
@@ -110,6 +123,8 @@ test.describe('the lesson an old link opens', () => {
       const allowed = { clients: false, server: true };
       expect(await onlyServer(tx, 'public.lessons_undecided_in_leave(uuid[])')).toEqual(allowed);
       expect(await onlyServer(tx, 'public.lesson_at_same_hour(uuid)')).toEqual(allowed);
+      const earlier = 'public.lessons_before_at_same_hour(uuid[])';
+      expect(await onlyServer(tx, earlier)).toEqual(allowed);
       expect(await onlyServer(tx, 'public.hr_leave_lessons_on()')).toEqual(allowed);
     });
   });

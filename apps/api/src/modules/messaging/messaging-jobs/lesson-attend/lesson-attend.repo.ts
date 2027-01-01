@@ -2,6 +2,7 @@ import { OPEN_LESSON_STATUSES } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
+import { readChunked } from '@/common/db/read-all';
 import { RULE_MARK } from '@/common/db/on-package';
 import { FAMILY_STUDENT_SELECT } from '@/common/push/family-readers';
 import { attendLessonOf } from './lesson-attend.mapper';
@@ -18,6 +19,8 @@ const LESSON =
 const SELECT = `${LESSON}, ${PEOPLE}, ${ANSWERS}` as const;
 /** A minute's sweep: far more than the lessons starting within the lead time. */
 const LIMIT = 1000;
+/** A key holds two uuids, and the list travels in the address. */
+const KEYS_CHUNK = 40;
 
 /** Reads of the attendance sweep (service role; PushService writes the rows). */
 @Injectable()
@@ -35,5 +38,15 @@ export class LessonAttendRepo {
       .order('starts_at')
       .limit(LIMIT));
     return data.map(attendLessonOf);
+  }
+
+  /** Those of these dedup keys that already have a bell row. */
+  async told(keys: readonly string[]): Promise<ReadonlySet<string>> {
+    const given = await readChunked(
+      keys,
+      (chunk) => this.db.from('push_notifications').select('dedup_key').in('dedup_key', chunk),
+      KEYS_CHUNK,
+    );
+    return new Set(given.map((row) => row.dedup_key));
   }
 }

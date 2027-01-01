@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queuedRow } from './queued-row';
+import type { Planned } from './told/told-before.types';
 import { at, fakeJob, sampleLesson } from './reminders.fakes';
 
 // settings.meeting_link_auto in the reminders job: the link is picked when the
@@ -38,6 +39,16 @@ describe('RemindersJob — meeting link mode', () => {
     expect(queued.some((r) => JSON.stringify(r.template_params).includes('meet.jit.si'))).toBe(false);
     expect(queries.roomLinks).toHaveBeenCalledWith(expect.any(Array), NOW);
     expect(queries.roomLinks.mock.calls[0]?.[0].map((c) => c.studentId)).toEqual(['s-1', 's-2', 's-3']);
+  });
+
+  it('what the family was told of the lesson before is taken out before a link is minted', async () => {
+    livekit();
+    const { job, queries, queued, told } = fakeJob({ settings: { meeting_link_auto: true }, approved: ['lesson_join_link'] });
+    const teachers = ({ rows }: Planned) => rows.filter((r) => r.guardian_id === null);
+    told.left.mockImplementation(async (all) => ({ rows: teachers(all), candidates: [] }));
+    await job.runOnce(NOW);
+    expect(queries.roomLinks).toHaveBeenCalledWith([], NOW);
+    expect(queued.map((r) => r.template_key)).toEqual(['teacher_lesson_reminder']);
   });
 
   it('auto, template not approved: the teacher still gets the classroom page, no family link', async () => {

@@ -2,8 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PushService } from '@/common/push/push.service';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { reminderRules } from '@/modules/messaging/reminders';
-import { attendTargets } from './lesson-attend.plan';
-import { LessonAttendRepo } from './lesson-attend.repo';
+import { LessonAttendDue } from './lesson-attend.due';
 import { LessonAttendSettings } from './lesson-attend.settings';
 
 export interface LessonAttendSummary {
@@ -24,7 +23,7 @@ const NONE: LessonAttendSummary = { lessons: 0, targets: 0 };
 @Injectable()
 export class LessonAttendService {
   constructor(
-    @Inject(LessonAttendRepo) private readonly repo: LessonAttendRepo,
+    @Inject(LessonAttendDue) private readonly due: LessonAttendDue,
     @Inject(LessonAttendSettings) private readonly settings: LessonAttendSettings,
     @Inject(NotificationPolicy) private readonly policy: NotificationPolicy,
     @Inject(PushService) private readonly push: PushService,
@@ -41,8 +40,8 @@ export class LessonAttendService {
       secondMin: s.lesson_ring_second_min,
     };
     const reach = Math.max(timing.askLeadMin, timing.firstMin) * MIN_MS;
-    const lessons = await this.repo.upcoming({ now, until: new Date(now.getTime() + reach) });
-    const targets = lessons.flatMap((l) => attendTargets(l, timing));
+    const lessons = await this.due.upcoming({ now, until: new Date(now.getTime() + reach) });
+    const targets = await this.due.targets(lessons, timing);
     for (const target of targets) await this.push.notifyProfiles(target);
     return { lessons: lessons.length, targets: targets.length };
   }

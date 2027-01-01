@@ -8335,6 +8335,10 @@ export type Database = {
         Args: never;
         Returns: string;
       };
+      lessons_before_at_same_hour: {
+        Args: { p_lessons: string[] };
+        Returns: { earlier_id: string; lesson_id: string }[];
+      };
       lessons_undecided_in_leave: { Args: { p_lessons: string[] }; Returns: string[] };
       merge_students: {
         Args: { p_actor: string; p_kept: string; p_merged: string };

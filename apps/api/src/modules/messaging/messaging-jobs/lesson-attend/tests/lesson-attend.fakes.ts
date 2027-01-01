@@ -4,6 +4,8 @@ import { vi } from 'vitest';
 import type { PushService, PushTarget } from '@/common/push/push.service';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { NotificationPolicy, RulesSnapshot } from '@/modules/messaging/notification-rules';
+import type { SameHourLesson } from '@/modules/teaching/lesson-links';
+import { LessonAttendDue } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.due';
 import { LessonAttendSettings } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.settings';
 import { LessonAttendService } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.service';
 import type { LessonAttendRepo } from '@/modules/messaging/messaging-jobs/lesson-attend/lesson-attend.repo';
@@ -26,6 +28,10 @@ interface FakeOptions {
   settings?: Partial<AcademySettings>;
   snapshot?: RulesSnapshot | null;
   lessons?: AttendLesson[] | Error;
+  /** Lesson to those it took the place of at the same hour. */
+  before?: [string, string[]][];
+  /** The keys that already have a bell row. */
+  told?: string[];
 }
 
 export function fakeAttend(o: FakeOptions = {}) {
@@ -36,11 +42,14 @@ export function fakeAttend(o: FakeOptions = {}) {
   });
   const snapshot = vi.fn(async () => (o.snapshot === undefined ? snapshotOf() : o.snapshot));
   const notifyProfiles = vi.fn(async (_target: PushTarget) => undefined);
+  const told = vi.fn(async (_keys: readonly string[]) => new Set(o.told ?? []));
+  const repo = { upcoming, told };
+  const sameHour = { before: vi.fn(async (_ids: readonly string[]) => new Map(o.before ?? [])) };
   const service = new LessonAttendService(
-    { upcoming } as unknown as LessonAttendRepo,
+    new LessonAttendDue(repo as unknown as LessonAttendRepo, sameHour as unknown as SameHourLesson),
     readerOf(LessonAttendSettings, { lesson_attend_ring_enabled: true, ...o.settings }),
     { snapshot } as unknown as NotificationPolicy,
     { notifyProfiles } as unknown as PushService,
   );
-  return { service, upcoming, snapshot, notifyProfiles };
+  return { service, upcoming, snapshot, notifyProfiles, sameHour, told };
 }

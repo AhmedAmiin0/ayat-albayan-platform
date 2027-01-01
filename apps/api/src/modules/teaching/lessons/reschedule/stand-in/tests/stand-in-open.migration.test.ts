@@ -5,7 +5,11 @@ import { staffMigration } from '@/modules/people/staff/tests/staff-migrations.te
 // Read as text; e2e/tests/teaching/stand-in-open.sql.spec.ts runs it.
 
 const { raw, flat } = staffMigration('stand_in_open');
-const FUNCTIONS = ['lessons_undecided_in_leave', 'lesson_at_same_hour'];
+const FUNCTIONS = [
+  'lessons_undecided_in_leave',
+  'lesson_at_same_hour',
+  'lessons_before_at_same_hour',
+];
 const bodyOf = (sql: string, fn: string): string => {
   const start = sql.indexOf(`function public.${fn}(`);
   return sql.slice(start, sql.indexOf('$$;', start));
@@ -71,5 +75,8 @@ describe('what a leave leaves open, and where an old link leads (docs/83-hr.md Â
     expect(next).toContain("c.status = 'rescheduled'");
     expect(next).toContain('l.starts_at = c.starts_at');
     expect(next).toMatch(/c\.step < \d+/);
+    const before = bodyOf(flat, 'lessons_before_at_same_hour');
+    expect(before.match(/e\.starts_at = \w\.starts_at/g)).toHaveLength(2);
+    expect(before).toMatch(/c\.step < \d+/);
   });
 });

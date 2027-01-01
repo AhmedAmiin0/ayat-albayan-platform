@@ -9,6 +9,7 @@ import { RemindersJob } from './reminders.job';
 import type { RoomCandidate } from './plan/reminders.links';
 import type { ReminderLesson } from './plan/reminders.plan';
 import type { TeacherLinks } from './plan/teacher-lesson.crm';
+import type { Planned } from './told/told-before.types';
 import type { RemindersRepo } from './reminders.repo';
 import { RemindersSettings } from './reminders.settings';
 
@@ -87,6 +88,7 @@ export function fakeJob(opts: JobOpts = {}) {
   );
   // The property-injected signed links: none made unless a test gives some (signed-in pages go).
   const teacherLinks = { build: vi.fn(async () => opts.teacherLinks ?? new Map<string, TeacherLinks>()) };
-  Object.assign(job, { teacherLinks });
-  return { job, queries, queued, push, teacherLinks };
+  const told = { left: vi.fn(async (planned: Planned) => planned) };
+  Object.assign(job, { teacherLinks, told });
+  return { job, queries, queued, push, teacherLinks, told };
 }

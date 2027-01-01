@@ -41,6 +41,25 @@ describe('SameHourLesson: the lesson a link sent before a stand-in opens (docs/8
     expect(calls).toEqual([]);
   });
 
+  it('the way back: what each lesson took the place of, and nothing while the part is off', async () => {
+    const data = [
+      { lesson_id: 'l3', earlier_id: 'l2' },
+      { lesson_id: 'l3', earlier_id: 'l1' },
+    ];
+    const f = fakeDb({ 'rpc:lessons_before_at_same_hour': [{ data }] });
+    const sameHourOf = (on: boolean) => {
+      const gate = new HrPartGate(readerOf(HrSettings, { hr_leave_lessons_enabled: on }));
+      return new SameHourLesson(gate, new SameHourRepo(f.db));
+    };
+    await expect(sameHourOf(false).before(['l3'])).resolves.toEqual(new Map());
+    await expect(sameHourOf(true).before([])).resolves.toEqual(new Map());
+    expect(f.calls).toEqual([]);
+    await expect(sameHourOf(true).before(['l3', 'l4'])).resolves.toEqual(
+      new Map([['l3', ['l2', 'l1']]]),
+    );
+    expect(f.calls[0]?.args).toEqual([{ p_lessons: ['l3', 'l4'] }]);
+  });
+
   it('a failed read is an error', async () => {
     const { sameHour } = rig(true, { error: { message: 'down' } });
     await expect(sameHour.after(MOVED)).rejects.toThrow();
