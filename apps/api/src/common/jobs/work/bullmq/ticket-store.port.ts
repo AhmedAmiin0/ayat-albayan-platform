@@ -24,7 +24,8 @@ export interface TicketLane {
    */
   offer(tickets: readonly Ticket[], atOnce: number): Promise<void>;
   /**
-   * true: this process takes no further ticket until it hears false; what is in hand goes on. One
+   * A lane that was just opened takes nothing before its first false: the process may still be
+   * loading what its work needs. true: this process takes no further ticket until it hears false; what is in hand goes on. One
    * that was waited for already may still come: it is spent, and the next round offers it again.
    */
   hold(is: boolean): void;

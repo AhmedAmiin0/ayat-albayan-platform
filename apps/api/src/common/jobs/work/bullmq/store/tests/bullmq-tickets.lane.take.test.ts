@@ -46,11 +46,13 @@ describe('BullmqTicketLane: taking', () => {
       prefix: 'ab:work:6',
       concurrency: 3,
       maxStalledCount: 0,
+      autorun: false,
     });
   });
 
   it('on hold it asks for no ticket, without waiting for the one in hand; then it goes on', () => {
     const lane = opened();
+    lane.hold(false);
     lane.hold(true);
     expect(worker.pause).toHaveBeenCalledWith(true);
     expect(worker.resume).not.toHaveBeenCalled();
@@ -59,11 +61,27 @@ describe('BullmqTicketLane: taking', () => {
     expect(worker.resume).toHaveBeenCalledTimes(1);
   });
 
+  it('just made it takes nothing until it is first let go, and is started once', () => {
+    const lane = opened();
+    lane.hold(true);
+    expect(worker.run).not.toHaveBeenCalled();
+    expect(worker.pause).not.toHaveBeenCalled();
+    lane.hold(false);
+    lane.hold(false);
+    expect(worker.run).toHaveBeenCalledTimes(1);
+  });
+
+  it('a start that the store refuses is told and ends no process', async () => {
+    worker.run.mockRejectedValue(new Error('READONLY'));
+    opened().hold(false);
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledWith('READONLY'));
+  });
+
   it.each([
     ['refuses to say what is next', () => events.emit('error', new Error('READONLY'))],
     ['refuses to end a ticket', () => events.emit('failed', undefined, new Error('READONLY'))],
   ])('a store that %s is told once and rested until the next round', (_, refuse) => {
-    opened();
+    opened().hold(false);
     refuse();
     refuse();
     expect(warn.mock.calls).toEqual([['READONLY']]);
@@ -77,7 +95,9 @@ describe('BullmqTicketLane: taking', () => {
     const refusal = Promise.reject(new Error('READONLY'));
     const heard = vi.spyOn(refusal, 'catch');
     worker.pause.mockReturnValue(refusal);
-    opened().hold(true);
+    const lane = opened();
+    lane.hold(false);
+    lane.hold(true);
     expect(heard).toHaveBeenCalledTimes(1);
     expect(queue.on).toHaveBeenCalledWith('error', expect.any(Function));
   });
