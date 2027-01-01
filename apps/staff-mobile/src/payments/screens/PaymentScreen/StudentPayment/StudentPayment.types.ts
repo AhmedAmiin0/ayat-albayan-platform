@@ -17,7 +17,7 @@ export interface StudentPaymentView {
   sub: SubscriptionView | null;
   packages: SubscriptionView[];
   hold: (subscriptionId: string) => void;
-  /** The payment whose answer was lost, once the balance counts it. */
+  /** A payment without an answer, once its package says that so much more is paid. */
   before: Pick<PaymentView, 'amount' | 'currency'> | undefined;
   read: ReadState;
   /** Why nothing could be read, when the reason is known. */

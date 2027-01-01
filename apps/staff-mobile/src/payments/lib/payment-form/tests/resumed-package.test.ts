@@ -1,5 +1,5 @@
 import { balanceOf, OLD_SUB_ID, SUB_ID, subscription } from '@/payments/fixtures';
-import { bookedMeanwhile, resumedPackage } from '@/payments/lib/payment-form';
+import { paidMoreSince, resumedPackage } from '@/payments/lib/payment-form';
 
 const balance = balanceOf(subscription({ id: OLD_SUB_ID }), subscription({ paid: 40 }));
 const last = { subscriptionId: SUB_ID, amount: 20, standing: 40, status: 'error' } as const;
@@ -20,18 +20,18 @@ describe('a payment without an answer that the balance counts by now', () => {
   const at = (paid: number) => balanceOf(subscription({ paid }));
 
   test('its package has just that much more paid', () => {
-    expect(bookedMeanwhile(at(60), last)).toBe(last);
-    expect(bookedMeanwhile(at(40.3), { ...last, amount: 0.1, standing: 40.2 })).toBeDefined();
+    expect(paidMoreSince(at(60), last)).toBe(last);
+    expect(paidMoreSince(at(40.3), { ...last, amount: 0.1, standing: 40.2 })).toBeDefined();
   });
 
   test('nothing or another sum was paid since, or on another package', () => {
-    expect(bookedMeanwhile(at(40), last)).toBeUndefined();
-    expect(bookedMeanwhile(at(70), last)).toBeUndefined();
-    expect(bookedMeanwhile(at(60), { ...last, subscriptionId: OLD_SUB_ID })).toBeUndefined();
+    expect(paidMoreSince(at(40), last)).toBeUndefined();
+    expect(paidMoreSince(at(70), last)).toBeUndefined();
+    expect(paidMoreSince(at(60), { ...last, subscriptionId: OLD_SUB_ID })).toBeUndefined();
   });
 
   test('none sent, or its answer came', () => {
-    expect(bookedMeanwhile(at(60), undefined)).toBeUndefined();
-    expect(bookedMeanwhile(at(60), { ...last, status: 'success' })).toBeUndefined();
+    expect(paidMoreSince(at(60), undefined)).toBeUndefined();
+    expect(paidMoreSince(at(60), { ...last, status: 'success' })).toBeUndefined();
   });
 });

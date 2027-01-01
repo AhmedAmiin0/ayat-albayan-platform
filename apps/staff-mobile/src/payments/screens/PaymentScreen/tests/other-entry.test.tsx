@@ -76,7 +76,7 @@ test('the read that counts the lost payment lands under the open form: it is not
   expect(server.bookings()).toEqual([40]);
 });
 
-test('the lost payment settled the older package: the form on the next one says so', async () => {
+test('the older package is settled since a lost payment: the form on the next one says what is known', async () => {
   const older = (value: number) =>
     subscription({ id: OLD_SUB_ID, starts_on: '2026-08-27', price: 40, paid: value });
   const server = bookingServer(mockApi, {
@@ -87,12 +87,13 @@ test('the lost payment settled the older package: the form on the next one says 
   await record();
   await server.loses();
   await quiet();
-  expect(screen.queryByText(said(p.bookedBefore, 40))).toBeNull();
+  expect(screen.queryByText(said(p.paidMoreSince, 40))).toBeNull();
   await first.unmount();
   await openAndEnter(client);
   await quiet();
   expect(screen.getByText(paidOf(subscription()))).toBeTruthy();
-  expect(screen.getByText(said(p.bookedBefore, 40))).toBeTruthy();
+  expect(screen.getByText(said(p.paidMoreSince, 40))).toBeTruthy();
+  expect(screen.queryByText(said(p.bookedBefore, 40))).toBeNull();
   expect(button(p.mobile.record)).toBeEnabled();
   expect(server.bookings()).toEqual([40]);
 });

@@ -30,7 +30,7 @@ interface PaymentFormProps {
   packages: SubscriptionView[];
   /** A pick, and any entry: what was entered is about the package on the screen. */
   onHold: (subscriptionId: string) => void;
-  /** An earlier payment without an answer that the balance counts by now. */
+  /** A payment without an answer, once its package says that so much more is paid. */
   before: Pick<PaymentView, 'amount' | 'currency'> | undefined;
   /** The last read of the balance: a new payment is sent only on current figures. */
   read: ReadState;

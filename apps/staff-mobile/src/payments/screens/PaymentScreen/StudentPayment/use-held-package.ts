@@ -2,7 +2,7 @@ import type { StudentBalanceView } from '@ab/money';
 import { useState } from 'react';
 import { useLastPayment } from '@/payments/hooks/record-payment';
 import {
-  bookedMeanwhile,
+  paidMoreSince,
   chosenPackage,
   payablePackages,
   resumedPackage,
@@ -28,6 +28,6 @@ export function useHeldPackage(
     sub: chosenPackage(balance, id),
     packages: payablePackages(balance, id),
     hold,
-    before: bookedMeanwhile(balance, last),
+    before: paidMoreSince(balance, last),
   };
 }

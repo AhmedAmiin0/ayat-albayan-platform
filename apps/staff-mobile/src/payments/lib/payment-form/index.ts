@@ -6,4 +6,4 @@ export {
   type PaymentDraft,
   withMethod,
 } from './payment-form';
-export { bookedMeanwhile, resumedPackage } from './resumed-package';
+export { paidMoreSince, resumedPackage } from './resumed-package';

@@ -24,10 +24,11 @@ export function resumedPackage(
 }
 
 /**
- * The last payment, had it no answer, once its package says that so much more is paid: it was
- * booked. When it settled the package, the form stands on the next one.
+ * The last payment, had it no answer, once its package says that so much more is paid. It may be
+ * that one or a colleague's, which only the student's payments can tell. When it settled the
+ * package, the form stands on the next one.
  */
-export function bookedMeanwhile<TPayment extends LastPayment>(
+export function paidMoreSince<TPayment extends LastPayment>(
   { packages }: StudentBalanceView,
   last: TPayment | undefined,
 ): TPayment | undefined {

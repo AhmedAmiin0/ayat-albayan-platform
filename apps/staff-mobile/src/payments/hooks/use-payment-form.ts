@@ -49,12 +49,12 @@ interface Found {
   now: SubscriptionView | undefined;
 }
 
-/** What an earlier try booked, found by this form or before it was opened. */
+/** What an earlier try booked, or only how much more is paid since one without an answer. */
 function earlierText({ earlier, before, now }: Found): string | undefined {
   const rest = now && money(dueOf(now, now.paid), now.currency);
   const amountOf = ({ amount, currency }: Booked) => money(amount, currency);
   if (earlier) return earlierWords(t.payments, { amount: amountOf(earlier), rest });
-  return before && t.payments.bookedBefore.replace('{amount}', amountOf(before));
+  return before && t.payments.paidMoreSince.replace('{amount}', amountOf(before));
 }
 
 export function usePaymentForm(options: PaymentFormOptions) {
