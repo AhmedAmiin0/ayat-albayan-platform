@@ -131,7 +131,7 @@ describe('saving the number of a chat the academy started, in the whole pane', (
     expect(saving.disabled).toBe(true);
     await act(async () => answer({ lead_id: THREAD_LEAD_ID, created: true }));
     expect((await chat.findByRole('status')).textContent).toBe(W.done);
-    expect(chat.queryByText(t.common.saving)).toBeNull();
+    await waitFor(() => expect(chat.queryByText(t.common.saving)).toBeNull());
   });
 
   it.each([1280, 390])('at %ipx, sales: «register a new student» after it', async (px) => {
