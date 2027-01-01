@@ -39,6 +39,8 @@ const availability = {
   deleteTimeOff: vi.fn(),
 };
 
+const bell = { saved: vi.fn() };
+
 describe('availability routes (R-TCH-02)', () => {
   let app: NestFastifyApplication;
   const call = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) =>
@@ -55,7 +57,7 @@ describe('availability routes (R-TCH-02)', () => {
       .overrideProvider(AvailabilityRepo)
       .useValue(availability)
       .overrideProvider(DaysOffBell)
-      .useValue({ saved: vi.fn() })
+      .useValue(bell)
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     app.useGlobalInterceptors(ResponseCheckInterceptor.fromEnv());
@@ -98,6 +100,11 @@ describe('availability routes (R-TCH-02)', () => {
       id: OFF,
       body,
     });
+    // The office hears of both: the days may hold booked lessons now.
+    expect(bell.saved.mock.calls).toEqual([
+      [timeOff, ADMIN],
+      [timeOff, ADMIN],
+    ]);
   });
 
   it('DELETE answers 204, or 404 when the time-off is not the teacher’s', async () => {

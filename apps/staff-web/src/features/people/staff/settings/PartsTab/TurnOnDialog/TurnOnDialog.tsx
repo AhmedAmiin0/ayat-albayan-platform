@@ -2,7 +2,7 @@ import { ConfirmSwitchDialog, t } from '@ab/web-kit';
 import { OlderClients } from '@/features/people/staff/settings/PartsTab/OlderClients';
 import type { TurnOnDialogProps } from './TurnOnDialog.types';
 
-/** Asked before a part is turned on: what older apps then miss does not all come back with «off». */
+/** Asked before a part is turned on: turning it off again does not bring everything back. */
 export function TurnOnDialog({ part, onYes, onClose }: TurnOnDialogProps) {
   return (
     <ConfirmSwitchDialog

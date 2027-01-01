@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { webNotificationPath } from '../../../notifications';
-import { leaveNoticeData, leaveOfNotice } from '../leave-notice';
+import { webNotificationPath } from '..';
+import { leaveNoticeData, leaveOfNotice } from './leave-notice';
 
 const LEAVE = 'f8000000-0000-4000-8000-000000000001';
 const notice = { kind: 'meeting_invite', ...leaveNoticeData(LEAVE) };

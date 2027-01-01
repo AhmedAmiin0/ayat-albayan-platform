@@ -1,7 +1,7 @@
 import { HOME_BY_ROLE, type StaffRole } from '@ab/catalog';
 import { z } from 'zod';
 import { opensStaffPapers } from '../../people/staff';
-import { leaveOfNotice } from '../../schedule/stand-in';
+import { leaveOfNotice } from '../leave-lessons';
 import { staffPapersWebPath } from '../staff-papers';
 import type { Data } from './web-path.types';
 

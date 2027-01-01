@@ -51,7 +51,7 @@ export class RoomJoinService {
   ) {}
 
   async join(input: JoinInput, now = new Date()): Promise<RoomJoinResult> {
-    const { lesson, role } = await this.roles.resolve(input.user, input.lessonId);
+    const { lesson, role } = await this.roles.resolveToEnter(input.user, input.lessonId);
     assertNotEnded(lesson, now, { may_reopen: canEndLesson(role) });
     const ctx = { user: input.user, lesson, role };
     const life = role === 'admin' ? {} : await this.assertWindow(ctx, now);

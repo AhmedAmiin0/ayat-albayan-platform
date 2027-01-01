@@ -270,6 +270,7 @@
         "teaching/classroom-live.lost-download.spec.ts",
         "teaching/classroom-live.moderation.spec.ts",
         "teaching/classroom-live.spec.ts",
+        "teaching/classroom-live.stand-in.spec.ts",
         "teaching/family-room-live.spec.ts",
         "platform/config-parity.api.spec.ts",
         "platform/google-sync.spec.ts",

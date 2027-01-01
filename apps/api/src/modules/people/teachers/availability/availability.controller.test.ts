@@ -31,7 +31,6 @@ const availability = {
   updateTimeOff: vi.fn(),
   deleteTimeOff: vi.fn(),
 };
-const bell = { saved: vi.fn() };
 const SLOT = { weekday: 6, start_time: '16:00', end_time: '18:30', tz: 'Africa/Cairo' };
 const OFF_BODY = { starts_at: '2026-10-05T10:00:00Z', ends_at: '2026-10-06T10:00:00Z' };
 
@@ -52,10 +51,9 @@ describe('AvailabilityController (R-TCH-02)', () => {
       .overrideProvider(AvailabilityRepo)
       .useValue(availability)
       .overrideProvider(DaysOffBell)
-      .useValue(bell)
+      .useValue({ saved: vi.fn() })
       .compile();
-    app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
-    await app.init();
+    app = await mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter()).init();
     await app.getHttpAdapter().getInstance().ready();
   });
   afterAll(() => app.close());
@@ -110,11 +108,8 @@ describe('AvailabilityController (R-TCH-02)', () => {
       const slots = [{ ...SLOT, end_time: '15:00' }];
       const res = await call('admin', { method: 'PUT', url: `/teachers/${OWN}/availability`, payload: { slots } });
       expect(res.statusCode).toBe(400);
-      expect(res.json().issues[0]).toEqual({
-        path: 'slots.0.end_time',
-        message: 'end_before_start',
-        code: 'custom',
-      });
+      const wrong = { path: 'slots.0.end_time', message: 'end_before_start', code: 'custom' };
+      expect(res.json().issues[0]).toEqual(wrong);
     });
   });
 
@@ -123,14 +118,13 @@ describe('AvailabilityController (R-TCH-02)', () => {
 
     it('POST creates with the actor as created_by', async () => {
       availability.insertTimeOff.mockResolvedValue({ id: OFF });
-      const res = await call('teacher', { method: 'POST', url, payload: OFF_BODY });
-      expect(res.statusCode).toBe(201);
+      const add = { method: 'POST', url, payload: OFF_BODY } as const;
+      expect((await call('teacher', add)).statusCode).toBe(201);
       expect(availability.insertTimeOff).toHaveBeenCalledWith({
         teacherId: OWN,
         actorId: USERS['teacher']?.id,
         body: OFF_BODY,
       });
-      expect(bell.saved).toHaveBeenCalledWith({ id: OFF }, USERS['teacher']?.id);
     });
 
     it('POST rejects a range that ends before it starts', async () => {
@@ -142,12 +136,6 @@ describe('AvailabilityController (R-TCH-02)', () => {
       availability.updateTimeOff.mockResolvedValue(null);
       const res = await call('admin', { method: 'PUT', url: `${url}/${OFF}`, payload: OFF_BODY });
       expect(res.statusCode).toBe(404);
-    });
-
-    it('PUT tells the office too: the days may hold lessons now', async () => {
-      availability.updateTimeOff.mockResolvedValue({ id: OFF });
-      await call('admin', { method: 'PUT', url: `${url}/${OFF}`, payload: OFF_BODY });
-      expect(bell.saved).toHaveBeenCalledWith({ id: OFF }, USERS['admin']?.id);
     });
 
     it('DELETE: 204 when removed, 404 when missing', async () => {
