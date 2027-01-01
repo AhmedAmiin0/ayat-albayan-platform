@@ -77,5 +77,5 @@ test('who teaches the girls has no chip: it is the first row of its own group (R
   expect(groupKeys('schedule')).toEqual(['gender_rule', ...VALUE_GROUPS.schedule]);
   const listed = VALUE_GROUP_IDS.flatMap(groupKeys);
   expect(listed).toEqual([...OWN_EDITOR_KEYS, ...EDITABLE_VALUE_KEYS]);
-  expect(listed).toHaveLength(78);
+  expect(listed).toHaveLength(79);
 });
