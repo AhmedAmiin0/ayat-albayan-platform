@@ -45,23 +45,30 @@ const STILL = { flexGrow: 0, flexShrink: 0 };
  */
 const BEFORE_THE_LINE = 1000;
 
-interface GivesWay {
-  card: boolean;
+interface GivesWay extends Pick<Fold, 'hidden'> {
   more: boolean;
-  /** The books row, which can take two lines: its hide button on the second. */
-  books: boolean;
+  own: Pick<RoomScreenShare['own'], 'family' | 'offer'>;
+  share: { books: boolean; mushaf: boolean };
+  mushaf: { canShare: boolean };
 }
 
-/** Under a card the staff's rows give way; a pupil's keep their height unless «more» folds them. */
-export const rowsGiveWay = ({ card, more, books }: GivesWay): boolean => card && (more || books);
+/**
+ * The staff's rows give way, unless none shows: their least height would leave a gap. A pupil's
+ * keep their height unless «more» folds them.
+ */
+export function rowsGiveWay({ more, own, share, mushaf, hidden }: GivesWay): boolean {
+  const first = share.books || (share.mushaf && mushaf.canShare);
+  const shows = [first, hidden.video, hidden.board, own.offer !== null].some(Boolean);
+  return more || (shows && !own.family);
+}
 
 /** A row with one button. */
 const rowHeight = (fontScale: number) =>
   space[2] + Math.max(shape.control.comfort, type.lineHeight(type.size.body) * fontScale);
 
 /**
- * Under the card a small phone has no room for every row, so the rows scroll in what is left and
- * the round buttons stay on the screen. Never lower than one button, which with large text is
+ * A small phone has no room for every row, so the rows scroll in what is left and the round
+ * buttons stay on the screen. Never lower than one button, which with large text and a card is
  * «more» alone; the least heights of all parts together can still be more than the window has
  * (docs/35 §3).
  */

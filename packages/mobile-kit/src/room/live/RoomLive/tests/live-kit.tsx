@@ -79,6 +79,8 @@ interface Drawn {
   bookOpen?: boolean;
   /** The person leads the books (the books button). */
   booksLeader?: boolean;
+  /** The person may share the mushaf (its own button, while the books are switched off). */
+  mushafLeader?: boolean;
 }
 
 /** The leader's book as `bookOpen` says: on the stage, or none yet. */
@@ -112,7 +114,7 @@ function roomOf(snap: Partial<RoomSnapshot>, drawn: Drawn) {
       mushaf={{
         mushaf: createMushafStore(LEAD),
         open: false,
-        canShare: false,
+        canShare: drawn.mushafLeader ?? false,
         onSaveMarks: null,
         students: [],
         files: fakeFiles(),

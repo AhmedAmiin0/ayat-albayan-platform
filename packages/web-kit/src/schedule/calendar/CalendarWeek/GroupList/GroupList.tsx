@@ -16,7 +16,7 @@ export function GroupList<L extends TimedItem>({
   onPick,
   onClose,
 }: GroupListProps<L>) {
-  const title = joinParts([dayTitle(group.date), groupTitle(group.block)]);
+  const title = joinParts([dayTitle(group.date), groupTitle(group.block.span)]);
   return (
     <Drawer title={title} onClose={onClose}>
       <ul className="grid gap-2 px-5 py-4">

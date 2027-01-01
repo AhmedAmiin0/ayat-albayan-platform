@@ -8,7 +8,7 @@ export function GroupButton({ block, date, style, onPress }: GroupButtonProps) {
   return (
     <button
       type="button"
-      aria-label={groupLabel({ count, date, start: block.start, end: block.end })}
+      aria-label={groupLabel({ count, date, ...block.span })}
       aria-haspopup="dialog"
       style={style}
       onClick={onPress}

@@ -46,10 +46,12 @@ export function useShareRows(props: ShareRowsProps) {
   };
   const rows = foldRows({ folded: cause !== null, open, pinned, hidden });
   const share = shareButtons({ board, canShareBooks: books.canShare });
+  const { mushaf } = props;
+  const givesWay = rowsGiveWay({ more: rows.more, own: screen.own, share, mushaf, hidden });
   return {
     ...rows,
     ...scroll,
-    box: rowsBox(rowsGiveWay({ card, more: rows.more, books: share.books }), fontScale),
+    box: rowsBox(givesWay, fontScale),
     moreBox: moreBox(card),
     share,
     open,

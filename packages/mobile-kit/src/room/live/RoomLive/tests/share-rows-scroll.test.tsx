@@ -94,6 +94,13 @@ test.each([
   expect(to).not.toHaveBeenCalled();
 });
 
+test('no card, the videos on the stage: a teacher who shares has the stop in sight', async () => {
+  await drawRoom({}, { ...teacher(sharing(false)), micOff: undefined, bookOpen: false });
+  await laidOut({ area: 2 * ROW, above: ROW });
+  expect(toEnd).toHaveBeenLastCalledWith({ animated: false });
+  expect(to).not.toHaveBeenCalled();
+});
+
 test('sharing, «more» pressed: the rows it reveals show, not the stop', async () => {
   await drawRoom({}, teacher(sharing(false)));
   await pressMore();

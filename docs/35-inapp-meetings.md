@@ -105,10 +105,13 @@ names no package, so it serves the fork as well.
     iOS tells only when the microphone is turned on, so there only this card says that it is off.
   - a camera the phone refuses, once its button was pressed, gets the same kind of card in the same place,
     with the same limits; it stands before the microphone's until it is closed or the microphone is pressed.
-    Under either card the staff's rows give way also where nothing is left behind «المزيد», since the books
-    and their hide button can take two lines (docs/82 §4).
+  - without a card the staff's rows give way too, over the videos as over a page or the board, «المزيد» open or
+    closed: the books and their hide button can take two lines (docs/82 §4), and a request and the ring button
+    stand in the same column. The rows give up only what is missing, down to one button, after the stage has
+    given all it has.
   - the round buttons stay within the window's height for as long as the least heights of all parts fit in
-    it. On a phone of 360 by 640 with a button bar (592 left) they do not fit, with the card up:
+    it. On a phone of 360 by 640 with a button bar (592 left) they always fit without a card, up to text at 2.
+    With the card up they do not fit:
     - for a teacher with a screen request and the ring button from text at 1.3 (English 1.15), and after an
       unanswered ring, whose line stays under that button, at every text size;
     - for a teacher with the request alone at 2;
