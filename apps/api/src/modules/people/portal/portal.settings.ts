@@ -10,6 +10,7 @@ const KEYS = [
   'family_payment_instructions',
   'late_cancel_hours',
   'family_meetings_in_app',
+  'meeting_max_minutes',
 ] as const satisfies readonly SettingKey[];
 export type PortalSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 

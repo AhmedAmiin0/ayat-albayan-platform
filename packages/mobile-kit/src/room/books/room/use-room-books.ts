@@ -29,14 +29,14 @@ const isMe = (tile: RoomTile): boolean => tile.local;
 const identityIn = ({ snap }: RoomBooksInput): string | null =>
   snap.tiles.find(isMe)?.identity ?? null;
 
-/** A leader with the switch on, in a lesson held in our own classroom. */
+/** A leader with the switch on, in a lesson or a meeting held in our own classroom. */
 const mayShare = ({ join, options }: RoomBooksInput): boolean =>
-  options.enabled && isLeader(join.role) && !join.meet && join.lessonId !== null;
+  options.enabled && isLeader(join.role) && !join.meet;
 
 function accessOf({ join, options }: RoomBooksInput): BookAccess | null {
-  const { lessonId, token } = join;
+  const { target, token } = join;
   const call = options.call ?? apiCall;
-  return lessonId === null || token === null ? null : { call, lessonId, token };
+  return token === null ? null : { call, target, token };
 }
 
 const portsOf = (options: BookRoomOptions) => ({

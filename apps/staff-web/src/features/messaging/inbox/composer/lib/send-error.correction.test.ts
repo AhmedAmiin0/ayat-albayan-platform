@@ -19,6 +19,12 @@ describe('«تعديل»: the API’s refusals in words', () => {
     expect(sendErrorText(new ApiError(400, { code: 'too_long' }))).toBe(e.too_long);
   });
 
+  it('a number hidden from a teacher (400) says what to do with the dots', () => {
+    const text = sendErrorText(new ApiError(400, { code: 'number_hidden' }));
+    expect(text).toContain('•••');
+    expect(text).toBe(e.number_hidden);
+  });
+
   it('a stored code too (a remounted box), the send’s own codes unchanged', () => {
     expect(sendErrorCodeText('not_correctable')).toBe(e.not_correctable);
     expect(sendErrorCodeText('session_closed')).toBe(t.inbox.error.session_closed);

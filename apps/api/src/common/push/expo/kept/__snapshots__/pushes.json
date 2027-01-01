@@ -886,5 +886,38 @@
     "channelId": "default"
    }
   ]
+ },
+ {
+  "kind": "meeting_live",
+  "permissions": [
+   "notifications.push",
+   "self.portal"
+  ],
+  "family": true,
+  "child": true,
+  "message": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "بدأ الاجتماع",
+    "body": "اضغط للانضمام إلى الاجتماع.",
+    "data": {
+     "kind": "meeting_live"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ],
+  "ringPhone": [
+   {
+    "to": "ExponentPushToken[invented]",
+    "title": "بدأ الاجتماع",
+    "body": "اضغط للانضمام إلى الاجتماع.",
+    "data": {
+     "kind": "meeting_live"
+    },
+    "sound": "default",
+    "channelId": "default"
+   }
+  ]
  }
 ]

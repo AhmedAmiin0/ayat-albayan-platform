@@ -16,6 +16,7 @@ const BASE: CrmInboxRow = {
 
 interface ConversationRowBuilder {
   assignedTo: (person: CrmInboxPerson | null) => ConversationRowBuilder;
+  heldByOther: () => ConversationRowBuilder;
   withStatus: (status: ConversationStatus) => ConversationRowBuilder;
   snoozedUntil: (until: string) => ConversationRowBuilder;
   onChannel: (channel: ConversationChannel) => ConversationRowBuilder;
@@ -31,6 +32,7 @@ interface ConversationRowBuilder {
 export function aConversationRow(row: CrmInboxRow = BASE): ConversationRowBuilder {
   return {
     assignedTo: (assignee) => aConversationRow({ ...row, assignee }),
+    heldByOther: () => aConversationRow({ ...row, assignee: null, held: true }),
     withStatus: (status) => aConversationRow({ ...row, status, snoozed_until: null }),
     snoozedUntil: (until) => aConversationRow({ ...row, status: 'snoozed', snoozed_until: until }),
     onChannel: (channel) => aConversationRow({ ...row, channel }),

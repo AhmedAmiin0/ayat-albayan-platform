@@ -47,7 +47,7 @@ Key enums (store in `packages/catalog/src/enums`):
 ## 3. Functional requirements
 
 ### 3.1 Leads & WhatsApp inbox
-- **R-LEAD-01** Inbound WhatsApp messages (Meta webhook) create or update a `Lead` keyed by E.164 phone; store every inbound/outbound message in `messages`.
+- **R-LEAD-01** Inbound WhatsApp messages (Meta webhook) create or update a `Lead` keyed by E.164 phone; store every inbound/outbound message in `messages`. Admin and sales can also save the number of a chat the academy started as a `Lead`; nothing is sent to it and its follow-ups stay paused until the admin resumes them.
 - **R-LEAD-02** Admin inbox view (web + mobile): list leads by status, last message, source, age of lead; open a thread; reply (session message) or send a template.
 - **R-LEAD-03** Lead qualification fields captured in-thread (optional, structured): student name, age, gender, country/time zone, level, memorized, goal, riwaya, available days, preferred time range. Replaces the deleted form questions (issue A9).
 - **R-LEAD-04** Job applicants are a separate entity (`job_applicants`) with their own status; a lead can be re-classified with one click. Never counted in sales funnel (issue C4).

@@ -16,6 +16,18 @@ describe('WaitingStage', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 
+  it('says only that it is joining until the room is connected', () => {
+    const note = <span>in 5 minutes</span>;
+    const { rerender } = render(
+      <WaitingStage joining me={undefined} attach={attach()} note={note} />,
+    );
+    expect(screen.getByRole('status').textContent).toBe(t.classroom.joining);
+    expect(screen.queryByText(W.title)).toBeNull();
+    expect(screen.queryByText(W.body)).toBeNull();
+    rerender(<WaitingStage me={undefined} attach={attach()} note={note} />);
+    expect(screen.getByRole('status').textContent).toBe(W.title);
+  });
+
   it("shows one's own camera tile once it is there", () => {
     const me = tile({ key: 'me', name: 'Yusuf', isLocal: true });
     render(<WaitingStage me={me} attach={attach()} />);

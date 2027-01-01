@@ -67,6 +67,14 @@ function teachingActions({ act }: Core) {
   };
 }
 
+const listenIn = <L>(listeners: Set<L>, listener: L): (() => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
+const sharesPage = (msg: MushafMessage, from: MushafSender): boolean =>
+  msg.t === 'open' && msg.on && isLeader(from.role);
+
 /**
  * One store per room instance and viewer; `page` is where a leader starts, `saved` keeps a
  * leader's page across a reload.
@@ -75,19 +83,21 @@ export function createMushafStore(me: MushafSender, page = 1, saved?: MushafSave
   const kept = pageState(me, page, saved);
   const { state } = kept;
   const sinks = new Set<MushafSink>();
+  const shared = new Set<() => void>();
   const core = wire(me, state, sinks);
   return {
     me,
     state,
     ...pageActions(core),
     ...teachingActions(core),
-    receive: (msg, from) => state.setState((s) => reduce(s, { msg, from })),
+    receive: (msg, from) => {
+      state.setState((s) => reduce(s, { msg, from }));
+      if (sharesPage(msg, from)) shared.forEach((tell) => tell());
+    },
+    onShared: (listener) => listenIn(shared, listener),
     forget: (identity) => state.setState((s) => dropPointer(s, identity)),
     whenReady: (run) => kept.whenReady(run),
     forgetSaved: () => kept.forget(),
-    onSend: (sink) => {
-      sinks.add(sink);
-      return () => void sinks.delete(sink);
-    },
+    onSend: (sink) => listenIn(sinks, sink),
   };
 }

@@ -112,6 +112,21 @@ describe('layoutDay', () => {
     ]);
   });
 
+  it('a start past the latest one drawn moves up, and the columns follow; the real one stays', () => {
+    const items = riyadhItems(DATE, [
+      ['22:45', 45],
+      ['23:30', 25],
+      ['23:55', 5],
+    ]);
+    const day = layoutDay(items, { date: DATE, zone, maxColumns: 2, latest: 1410 });
+    expect(shape(day.blocks)).toEqual([
+      ['l1', 1365, 1410, 0, 1],
+      ['l2', 1410, 1435, 0, 2],
+      ['l3', 1410, 1440, 1, 2],
+    ]);
+    expect(day.blocks.map((b) => b.span.start)).toEqual([1365, 1410, 1435]);
+  });
+
   it('a zero column count still shows every lesson', () => {
     const items = riyadhItems(DATE, [
       ['09:00', 30],

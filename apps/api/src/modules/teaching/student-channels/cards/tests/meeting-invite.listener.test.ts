@@ -15,17 +15,33 @@ const event = {
 };
 type Invitee = Awaited<ReturnType<ChannelCardsRepo['studentInvitee']>>;
 
-function boot(invitee: Invitee) {
+const changed = {
+  ...{ id: event.id, kind: 'meeting.changed' as const, occurred_at: event.occurred_at },
+  payload: { meeting_id: MEETING },
+};
+type Meeting = Awaited<ReturnType<ChannelCardsRepo['invitedStudents']>>;
+
+function boot(invitee: Invitee, meeting: Meeting = null) {
   const listeners = new EventListeners();
-  const cards = { postToStudentsOnce: vi.fn(async () => 1) };
-  const repo = { studentInvitee: vi.fn(async () => invitee) };
+  const cards = {
+    postToStudentsOnce: vi.fn(async () => 1),
+    resaveInvite: vi.fn(async () => undefined),
+  };
+  const repo = {
+    studentInvitee: vi.fn(async () => invitee),
+    invitedStudents: vi.fn(async () => meeting),
+  };
   const listener = new MeetingInviteListener(
     listeners,
     cards as unknown as ChannelCards,
     repo as unknown as ChannelCardsRepo,
   );
   listener.onModuleInit();
-  return { handle: listeners.handlers()['meeting_invite.created'], cards, repo };
+  return {
+    handle: listeners.handlers()['meeting_invite.created'],
+    onChanged: listeners.handlers()['meeting.changed'],
+    ...{ cards, repo },
+  };
 }
 
 describe('MeetingInviteListener (docs/72 Part 7 item 8)', () => {
@@ -51,5 +67,34 @@ describe('MeetingInviteListener (docs/72 Part 7 item 8)', () => {
     const gone = boot(null);
     await gone.handle(event);
     expect(gone.cards.postToStudentsOnce).not.toHaveBeenCalled();
+  });
+});
+
+describe('MeetingInviteListener: a meeting that ended, was cancelled or moved (docs/81 §3)', () => {
+  const moved = { starts_at: '2026-12-21T09:00:00+00:00', studentIds: [S1] };
+
+  it('saves the invited students’ cards again with the current start', async () => {
+    const { onChanged, cards, repo } = boot(null, moved);
+    await onChanged(changed);
+    expect(repo.invitedStudents).toHaveBeenCalledWith(MEETING);
+    expect(cards.resaveInvite).toHaveBeenCalledWith({
+      studentIds: [S1],
+      card: { type: 'meeting_invite', meeting_id: MEETING, starts_at: '2026-12-21T09:00:00.000Z' },
+    });
+    expect(cards.postToStudentsOnce).not.toHaveBeenCalled();
+  });
+
+  it('delivered twice, it saves the same values', async () => {
+    const { onChanged, cards } = boot(null, moved);
+    await onChanged(changed);
+    await onChanged(changed);
+    const [first, second] = cards.resaveInvite.mock.calls;
+    expect(second).toEqual(first);
+  });
+
+  it('nothing for a meeting gone', async () => {
+    const { onChanged, cards } = boot(null);
+    await onChanged(changed);
+    expect(cards.resaveInvite).not.toHaveBeenCalled();
   });
 });

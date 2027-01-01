@@ -12,3 +12,6 @@ export function asciiDigits(text: string): string {
 export function indicDigits(value: number | string): string {
   return String(value).replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)));
 }
+
+/** Whether a text holds a digit of any script. */
+export const hasDigit = (text: string): boolean => /\p{Nd}/u.test(text);

@@ -40,6 +40,22 @@ describe('sameRequest (a row sent before correction_text was kept)', () => {
   });
 });
 
+describe('sameRequest of a plain text: what a masked answer cannot tell the sender', () => {
+  const plain = (text: string) => ({ text, clientRequestId: 'r1' });
+  const first = { body: 'رقمها 0501234567', corrects_id: null, correction_text: null };
+
+  it('the stored text again, however it is spaced around, is this request', () => {
+    expect(sameRequest(first, plain('رقمها 0501234567'))).toBe(true);
+    expect(sameRequest(first, plain(' رقمها 0501234567\n'))).toBe(true);
+  });
+
+  it('another number is another text; a row with no text or no row is never the same', () => {
+    expect(sameRequest(first, plain('رقمها 0507654321'))).toBe(false);
+    expect(sameRequest({ ...first, body: null }, plain('رقمها 0501234567'))).toBe(false);
+    expect(sameRequest(undefined, plain('رقمها 0501234567'))).toBe(false);
+  });
+});
+
 describe('withSameRequest', () => {
   const echo = { body: `${DEFAULT_PREFIX}الخامسة`, corrects_id: O1, correction_text: 'الخامسة' };
   it('only a replay carries the flag; a send without the stored row is never the same', () => {

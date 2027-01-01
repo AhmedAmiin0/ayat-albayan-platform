@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 import { View } from 'react-native';
+import { reportCrashesWith } from '../../root/crash';
 import { nativeRoomPlatform } from './native-platform';
 
 let mockNative: unknown = null;
@@ -36,4 +37,13 @@ test("the video tiles use the SDK's VideoTrack, the preview the fork's RTCView (
   // A shared screen fits whole (#bug: cover cropped its edges).
   expect(screen.getByTestId('track-false-contain')).toBeTruthy();
   expect(screen.getByTestId('rtc-s1')).toBeTruthy();
+});
+
+test("a microphone that stays off reaches the app's error report, with the reason alone", async () => {
+  mockNative = { sdk: { AudioSession: {} }, rtc: {}, lk: {} };
+  const report = jest.fn();
+  reportCrashesWith(report);
+  const p = await nativeRoomPlatform();
+  p?.reportMicOff('blocked');
+  expect(report.mock.calls).toEqual([[new Error('room microphone off: blocked')]]);
 });

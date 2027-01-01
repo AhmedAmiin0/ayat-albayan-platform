@@ -31,6 +31,12 @@ describe('ClassroomRoom', () => {
     expect(screen.getByText(t.classroom.waiting)).toBeTruthy();
   });
 
+  it('says only that it is joining before it is connected', () => {
+    open(fakeClient({ status: 'connecting' }));
+    expect(screen.getByText(t.classroom.joining)).toBeTruthy();
+    expect(screen.queryByText(t.classroom.waiting)).toBeNull();
+  });
+
   it('marks the speaker with the word, and a muted person with the word', () => {
     const c = fakeClient({ tiles: [tile({ key: 'a', name: 'سهيلة', speaking: true, micOn: false })] });
     open(c);

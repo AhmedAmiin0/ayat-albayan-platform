@@ -92,6 +92,20 @@ describe('feedback lists', () => {
       expect(res.json()).toMatchObject({ items: [], total: 0, average: null });
     });
 
+    it('a note search with a digit finds nothing: a hit would tell a hidden number', async () => {
+      const average = { avg_rating: 4.5, n: 2, recommend_yes_pct: 100 };
+      h.reads.averages.mockResolvedValue([{ teacher_id: TEACHER_ID, ...average }]);
+      const ask = async (url: string, token: string, note: string) =>
+        (await h.call({ method: 'GET', url: `${url}?note=${encodeURIComponent(note)}`, token })).json();
+      for (const note of ['0100', 'رقمي 0', '٠١٠٠']) {
+        const hers = await ask('/teachers/me/feedback', 'teacher', note);
+        expect([note, hers]).toMatchObject([note, { items: [], total: 0, average }]);
+      }
+      expect(h.reads.mine).not.toHaveBeenCalled();
+      expect((await ask('/teachers/me/feedback', 'teacher', 'ممتازة')).items).toHaveLength(1);
+      expect((await ask('/feedback', 'admin', '0100')).items).toHaveLength(1);
+    });
+
     it('teacher only: admin and guardian get 403; an unlinked teacher 404', async () => {
       expect((await h.call({ method: 'GET', url: '/teachers/me/feedback', token: 'admin' })).statusCode).toBe(403);
       expect((await h.call({ method: 'GET', url: '/teachers/me/feedback', token: 'guardian' })).statusCode).toBe(403);

@@ -19,6 +19,7 @@ export function ChannelLessonBar(p: ChannelLessonBarProps) {
         <LessonCallButton state={call} tz={p.tz} onCall={p.onJoin} busy={p.busy} />
       )}
       {p.error && <FormAlert>{p.error}</FormAlert>}
+      {p.children}
     </div>
   );
 }

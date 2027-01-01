@@ -53,10 +53,10 @@ function setup(input: Setup) {
 afterEach(() => api.reset());
 
 describe('useClassroomBooks', () => {
-  it('reads the switch and the size setting, and names the lesson', async () => {
+  it('reads the switch and the size setting', async () => {
     const { result } = setup({ role: 'teacher' });
     await waitFor(() => expect(result.current.maxMb).toBe(25));
-    expect(result.current).toMatchObject({ enabled: true, lessonId: LESSON, canUpload: false });
+    expect(result.current).toMatchObject({ enabled: true, canUpload: false });
   });
 
   it('says the switch is only a default until the settings answer', async () => {
@@ -84,13 +84,13 @@ describe('useClassroomBooks', () => {
     expect(save?.body).toMatchObject({ student_id: STUDENT, marks: [{ id: RING.id, page: 2 }] });
   });
 
-  it('an assistant and a meeting get no save, and a meeting no lesson', async () => {
+  it('an assistant and a meeting get no save; the switch holds in a meeting too', async () => {
     const assistant = setup({ role: 'assistant' });
     await waitFor(() => expect(assistant.result.current.maxMb).toBe(25));
     expect(assistant.result.current.onSaveMarks).toBeUndefined();
     const meeting = setup({ role: 'teacher', lesson: false });
     await waitFor(() => expect(meeting.result.current.maxMb).toBe(25));
-    expect(meeting.result.current).toMatchObject({ lessonId: null });
+    expect(meeting.result.current).toMatchObject({ enabled: true });
     expect(meeting.result.current.onSaveMarks).toBeUndefined();
   });
 });

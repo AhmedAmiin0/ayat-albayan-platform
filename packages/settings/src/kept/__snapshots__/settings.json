@@ -107,6 +107,7 @@
    "login_code_max_attempts",
    "family_chat_enabled",
    "family_meetings_in_app",
+   "family_meeting_links_in_app",
    "family_payment_instructions",
    "presence_enabled",
    "recording_retention_days",
@@ -1270,6 +1271,18 @@
     "default": false,
     "labelKey": "familyAuth.settings.meetings",
     "hintKey": "familyAuth.settings.meetingsHint"
+   }
+  },
+  {
+   "key": "family_meeting_links_in_app",
+   "def": {
+    "module": "family_app",
+    "group": "family",
+    "reachesFamilies": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "familyAuth.settings.meetingLinks",
+    "hintKey": "familyAuth.settings.meetingLinksHint"
    }
   },
   {

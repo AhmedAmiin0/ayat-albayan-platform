@@ -221,7 +221,7 @@ Phase 2's conventions (docs/10 §3) still apply unless this file says otherwise.
 - **Flagged lessons:**
   - When `flag_future_lessons_when_unpaid` is on, the lesson views mark a student's future open lessons while that student's newest package is `unpaid` and `remaining ≤ 0`. Nothing is ever cancelled.
   - B3 exports `BalanceQueries.unpaidStudentIds(studentIds)`.
-  - The web schedule, teacher card and mobile Today show `subscriptions.unpaidFlag`. The chip is computed at read time, nothing is stored.
+  - The staff schedule on web and phone shows `subscriptions.unpaidFlag`. The chip is computed at read time, nothing is stored. A teacher's lessons never carry the flag (`lessonForTeacher`): a teacher sees no money mark.
   - TODO(R-SUB-02): the `LessonView` field (`students[].unpaid`) is added by B3 in `LessonViews` (allowed edit, `modules/lessons/lesson-views.ts` only).
 
 ## 7. Payments (B3; R-PAY-01, R-MOB-02)

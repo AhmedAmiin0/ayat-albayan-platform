@@ -11,6 +11,7 @@ import { LINK_TEMPLATES } from '@/modules/messaging/inbox/sales-threads/sales-th
 import { ThreadReads } from '@/modules/messaging/inbox/reads/thread-reads';
 import { MessageSearchRepo } from './message-search.repo';
 import { messageSearchPage } from './message-search';
+import { teacherRow } from './teacher-rows';
 
 /** Which chats and rows a caller's search covers. */
 interface SearchScope {
@@ -39,7 +40,9 @@ export class MessageSearchService {
       before: query.cursor ? splitSearchCursor(query.cursor) : null,
       limit: MESSAGE_SEARCH_PAGE,
     });
-    return messageSearchPage(rows, { q: query.q, limit: MESSAGE_SEARCH_PAGE });
+    // The database matched the raw text: the page's own second match drops what the mask hides.
+    const read = scope.phones ? rows.map(teacherRow) : rows;
+    return messageSearchPage(read, { q: query.q, limit: MESSAGE_SEARCH_PAGE });
   }
 
   private async scopeOf(user: AuthUser): Promise<SearchScope> {

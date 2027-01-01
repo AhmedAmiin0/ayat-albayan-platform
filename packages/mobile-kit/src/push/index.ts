@@ -1,6 +1,6 @@
 export { PUSH_OPT_OUT_KEY, pushOptedOut, setPushOptOut } from './device-key';
 export { DEVICE_KEY, registerPush, TOKEN_KEY, unregisterPush } from './registerPush';
-export { attendYes, isAttendPush } from './attend-tap';
+export { attendYes, isAttendPush, isMeetingPush } from './attend-tap';
 export { dismissAttendTap } from './ring-channel';
 export { refreshOnUpdatePush } from './update-push';
 export {

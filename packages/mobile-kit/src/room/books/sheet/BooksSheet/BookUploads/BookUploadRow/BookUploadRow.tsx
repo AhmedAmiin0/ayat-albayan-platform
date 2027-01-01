@@ -12,6 +12,11 @@ export function BookUploadRow(props: BookUploadRowProps) {
   return (
     <View testID="books-upload" style={{ gap: space[2], paddingTop: space[2] }}>
       <Button variant="secondary" label={t.bookRoom.upload.pick} busy={u.busy} onPress={u.pick} />
+      {props.toLibrary ? (
+        <AppText style={{ fontSize: type.size.sm, color: color.ink2 }}>
+          {t.bookRoom.upload.toLibrary}
+        </AppText>
+      ) : null}
       {u.line ? (
         <AppText
           accessibilityLiveRegion="polite"

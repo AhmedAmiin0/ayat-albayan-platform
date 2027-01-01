@@ -41,6 +41,8 @@ export function aLesson(over: Partial<CallLesson> = {}) {
     room_ended_at: null,
     teacher: { profile_id: TEACHER_PROFILE, display_name_ar: 'أبرار' },
     trial: false,
+    meeting_mode: 'platform',
+    meeting_link: null,
     ...over,
   };
   const set = (patch: Partial<CallLesson>) => {
@@ -49,6 +51,7 @@ export function aLesson(over: Partial<CallLesson> = {}) {
   };
   const builder = {
     trial: () => set({ trial: true }),
+    onMeet: () => set({ meeting_mode: 'static', meeting_link: 'https://meet.example/abc' }),
     ended: () => set({ room_ended_at: '2026-10-05T16:20:00.000Z' }),
     cancelled: () => set({ status: 'cancelled_by_admin' }),
     with: (patch: Partial<CallLesson>) => set(patch),
@@ -75,6 +78,7 @@ export const facts = (over: Partial<GateFacts> = {}): GateFacts => ({
   calleeInRoom: false,
   used: 0,
   max: 2,
+  academyAuto: true,
   ...over,
 });
 

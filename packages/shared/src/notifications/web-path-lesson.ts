@@ -45,5 +45,6 @@ export const HOME_ROUTES: Readonly<
   report_sent: home,
   lesson_request_declined: home,
   family_app_update: home,
+  meeting_live: home,
   app_update_required: home,
 };

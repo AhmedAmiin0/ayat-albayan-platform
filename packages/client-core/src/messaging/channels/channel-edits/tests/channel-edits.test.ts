@@ -97,6 +97,7 @@ describe('channel edit / delete for the clients', () => {
     expect(channelEditError('edit_window_closed')).toBe('edit_window_closed');
     expect(channelEditError('channel_not_open')).toBe('channel_not_open');
     expect(channelEditError('channel_read_only')).toBe('channel_read_only');
+    expect(channelEditError('number_hidden')).toBe('number_hidden');
     expect(channelEditError('boom')).toBeNull();
     expect(channelEditError(undefined)).toBeNull();
   });

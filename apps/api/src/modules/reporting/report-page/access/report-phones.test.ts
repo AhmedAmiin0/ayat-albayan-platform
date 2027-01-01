@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pageFacts } from '@/modules/reporting/report-page/report-page.fakes';
-import { maskPhone, phoneChoices, phoneOf } from './report-phones';
+import { phoneChoices, phoneOf } from './report-phones';
 
 // Invented numbers (+1 555 range): no real phone.
 describe('report code targets', () => {
@@ -8,7 +8,6 @@ describe('report code targets', () => {
     expect(phoneChoices({ facts: pageFacts(), sent: true })).toEqual([
       { to: 'family', masked: '••••01' },
     ]);
-    expect(maskPhone('+15550000099')).toBe('••••99');
   });
 
   it("the teacher's number is never read nor offered", () => {

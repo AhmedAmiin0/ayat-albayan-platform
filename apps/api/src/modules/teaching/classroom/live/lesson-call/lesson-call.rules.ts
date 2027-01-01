@@ -1,4 +1,10 @@
-import { isClosedLesson, lessonCallGate, type LessonCallRefusal } from '@ab/schedule';
+import {
+  heldOnMeet,
+  isClosedLesson,
+  lessonCallGate,
+  meetingModeOf,
+  type LessonCallRefusal,
+} from '@ab/schedule';
 import { familyReaders, type FamilyStudent } from '@/common/push/family-readers';
 import { ar } from '@/common/infra/i18n/server-text';
 import type { RingRow } from '@/modules/teaching/classroom/live/lesson-call/store/ring-row.schemas';
@@ -7,13 +13,19 @@ import type { Callee, CallLesson, CallSide, GateFacts, RoomPerson } from './less
 // The pure rules of ring to join (docs/79 §2): the gate, the two sides, who is rung.
 
 /**
- * A closed lesson (cancelled, moved, ended) reads as ended for everyone: no ring, whatever the
- * window says. Then the shared gate decides, in its own order.
+ * Only a lesson held in our room is rung: Answer opens that room. A closed lesson (cancelled,
+ * moved, ended) reads as ended for everyone: no ring, whatever the window says. Then the shared
+ * gate decides, in its own order.
  */
 export function callRefusal(lesson: CallLesson, facts: GateFacts): LessonCallRefusal | null {
   const closedAt = isClosedLesson(lesson.status) ? facts.now.toISOString() : null;
   const ended = { ...lesson, room_ended_at: lesson.room_ended_at ?? closedAt };
-  return lessonCallGate({ ...facts, lesson: ended });
+  const onMeet = heldOnMeet(
+    meetingModeOf(lesson.meeting_mode),
+    lesson.meeting_link,
+    facts.academyAuto,
+  );
+  return lessonCallGate({ ...facts, enabled: facts.enabled && !onMeet, lesson: ended });
 }
 
 export const calleeOfSide = (side: CallSide): Callee => ({
