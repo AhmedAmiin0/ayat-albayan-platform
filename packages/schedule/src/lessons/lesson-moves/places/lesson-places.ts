@@ -1,4 +1,4 @@
-import { isOpenLesson } from '../state-machine/state-machine';
+import { isOpenLesson } from '../../state-machine/state-machine';
 import type { PlaceSeen } from './lesson-places.schemas';
 import type { PlacedLesson } from './lesson-places.types';
 

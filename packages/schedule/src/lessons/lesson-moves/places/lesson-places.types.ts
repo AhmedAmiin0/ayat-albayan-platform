@@ -1,4 +1,4 @@
-import type { LessonView } from '../lesson-view';
+import type { LessonView } from '../../lesson-view';
 
 /** What the rules of a place read of a lesson. */
 export type PlacedLesson = Pick<

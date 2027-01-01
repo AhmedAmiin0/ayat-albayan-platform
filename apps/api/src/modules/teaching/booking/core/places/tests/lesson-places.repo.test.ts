@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
-import { LESSON, NEXT } from '@/modules/teaching/booking/lesson-places/lesson-places.fakes';
-import { LessonPlacesRepo } from '@/modules/teaching/booking/lesson-places/lesson-places.repo';
-import type { PlaceWrite } from '@/modules/teaching/booking/lesson-places/lesson-places.types';
+import { LESSON, NEXT } from '@/modules/teaching/booking/core/places/lesson-places.fakes';
+import { LessonPlacesRepo } from '@/modules/teaching/booking/core/places/lesson-places.repo';
+import type { PlaceWrite } from '@/modules/teaching/booking/core/places/lesson-places.types';
 
 const RPC = 'rpc:change_lesson_students';
 const WRITE = { action: 'add' } as unknown as PlaceWrite;

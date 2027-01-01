@@ -12,7 +12,7 @@ import {
   RULE,
   SALES,
   TEACHER,
-} from '@/modules/teaching/booking/lesson-places/lesson-places.fakes';
+} from '@/modules/teaching/booking/core/places/lesson-places.fakes';
 
 const ASK = { lessonId: LESSON, body: BODY, user: ADMIN };
 const NOBODY = { leadIds: [], guardianIds: [], studentIds: [], phones: [] };

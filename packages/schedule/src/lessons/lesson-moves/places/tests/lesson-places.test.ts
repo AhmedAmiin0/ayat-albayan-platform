@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LessonView } from '../..';
+import type { LessonView } from '../../..';
 import { lessonPlaceRoutes as routes, mayAddStudent, mayRemoveStudent, placeSeen } from '..';
 
 const ID = '00000000-0000-4000-8000-000000000001';

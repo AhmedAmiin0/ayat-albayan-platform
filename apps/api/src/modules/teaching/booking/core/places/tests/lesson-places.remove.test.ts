@@ -6,7 +6,7 @@ import {
   LESSON,
   LESSON_ROW,
   placesHarness,
-} from '@/modules/teaching/booking/lesson-places/lesson-places.fakes';
+} from '@/modules/teaching/booking/core/places/lesson-places.fakes';
 
 const ASK = { lessonId: LESSON, body: BODY, user: ADMIN };
 const QUERY = { studentId: ADDED, action: 'add' } as const;
