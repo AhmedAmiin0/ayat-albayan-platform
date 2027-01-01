@@ -1,4 +1,5 @@
 import { PillButton } from '../PillButton';
+import { followedValue } from './filter-pills.helpers';
 import type { FilterPillsProps } from './FilterPills.types';
 import { ScrollRow } from './ScrollRow';
 import { WrapRow } from './WrapRow';
@@ -20,7 +21,7 @@ export function FilterPills<V extends string>({
 }: FilterPillsProps<V>) {
   const Row = wrap ? WrapRow : ScrollRow;
   const pill = role === 'radiogroup' ? 'radio' : 'tab';
-  const followed = follow ? value : undefined;
+  const followed = followedValue(follow, value);
   return (
     <Row
       role={role}

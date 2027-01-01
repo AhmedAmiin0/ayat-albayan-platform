@@ -36,3 +36,17 @@ test('without follow the pills are not wrapped (the family app is unchanged)', a
   expect(screen.queryByTestId('pill-slot-s3')).toBeNull();
   expect(screen.getByRole('tab', { name: 'د' })).toBeTruthy();
 });
+
+test('follow while none is chosen: plain pills, nothing to scroll to', async () => {
+  await render(
+    <FilterPills
+      follow
+      accessibilityLabel="المراحل"
+      items={items}
+      value={null}
+      onChange={jest.fn()}
+    />,
+  );
+  expect(screen.queryByTestId('pill-slot-s3')).toBeNull();
+  expect(screen.getByRole('tab', { name: 'د' })).toBeTruthy();
+});
