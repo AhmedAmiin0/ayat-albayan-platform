@@ -1772,17 +1772,19 @@
       "allow": "Allow and continue",
       "skip": "Continue without them",
       "camDenied": "Your camera is off, so no one can see you. Allow the app to use it.",
-      "camBlocked": "Your camera is off, so no one can see you. In the settings choose “Permissions”, then “Camera”, and allow it, then come back.",
+      "camBlocked": "Your camera is off, so no one can see you. Allow it in the settings, under “Permissions”.",
+      "camBlockedIos": "Your camera is off, so no one can see you. Allow it in the device settings, then press the camera button.",
+      "camBlockedRoom": "Your camera is off, so no one can see you. Allow it in the settings, under “Permissions”, then press the camera button.",
       "bothDenied": "Your microphone and camera are off, so no one can hear or see you. Allow the app to use them.",
-      "bothBlocked": "Your microphone and camera are off, so no one can hear or see you. In the settings choose “Permissions” and allow both, then come back.",
+      "bothBlocked": "Your microphone and camera are off, so no one can hear or see you. Allow both in the settings, under “Permissions”.",
       "allowCam": "Allow",
       "allowBoth": "Allow",
       "openSettings": "Open settings"
     },
     "mic": {
       "denied": "Your microphone is off, so no one can hear you. Allow the app to use it.",
-      "blocked": "Your microphone is off, so no one can hear you. Allow it in the device settings, then come back.",
-      "blockedAndroid": "Your microphone is off, so no one can hear you. In the settings choose “Permissions”, then “Microphone”, and allow it, then come back.",
+      "blocked": "Your microphone is off, so no one can hear you. Allow it in the device settings.",
+      "blockedAndroid": "Your microphone is off, so no one can hear you. Allow it in the settings, under “Permissions”.",
       "failed": "The microphone could not start, so no one can hear you. Check the internet connection, then try again.",
       "off": "Your microphone is off, so no one can hear you.",
       "turnOn": "Turn on",
@@ -4005,6 +4007,18 @@
         "location": "Location"
       }
     },
+    "saveNumber": {
+      "action": "Save as a new lead",
+      "done": "Number saved as a new lead",
+      "already": "This number is already saved",
+      "errors": {
+        "thread_not_found": "There is no chat with this number",
+        "own_number": "This is one of the academy's own numbers, so it is not saved as a lead",
+        "family_number": "This number belongs to a registered family, so it is not saved as a new lead",
+        "teacher_number": "This is a teacher's number, so it is not saved as a lead",
+        "not_a_customer": "The administration marked this number as not a customer, so it is not saved"
+      }
+    },
     "linkFamily": {
       "action": "Link to an existing student",
       "title": "Link this number to a student's family",
@@ -5296,7 +5310,7 @@
       "trialLessonsPlatform": "Decides where trial lessons alone are held, apart from the «Default» setting of all other lessons. When on (the default), trial lessons are held in the academy platform's lesson room and their links go to the guardian and the teacher. When off, they are held on Google Meet with the teacher's fixed link. A teacher given their own attendance mode on their page keeps it for every lesson.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
       "classroomMushafEnabled": "When on, the teacher can share a Quran page in the platform lesson room and mark the words the student got wrong, which then reach the lesson report. When off, the «Share the Quran page» button is hidden in every app. Google Meet lessons never show it.",
-      "classroomBooksEnabled": "When on, the teacher opens lesson books (such as Nour Al-Bayan) in the platform lesson room and marks the page; the marks reach the lesson report. When off, books are hidden in every app.",
+      "classroomBooksEnabled": "When on, the teacher opens lesson books (such as Nour Al-Bayan) in the platform lesson room and marks the page; the marks reach the lesson report. Books also show in internal meetings, whose marks are not saved to a report. When off, books are hidden in every app.",
       "booksMaxMb": "The largest PDF uploaded to the lesson library, in megabytes (15 at most).",
       "booksMaxPages": "The most pages a lesson library book may have; a longer file is refused.",
       "classroomVideoEnabled": "When on, the teacher can play a video by link (YouTube or a direct video link) that everyone in the lesson watches at the same second, and stop it at any time. A student plays one only with the teacher's permission. When off, «Video by link» is hidden in every app.",
@@ -5332,7 +5346,9 @@
       "maintenanceMode": "When on, an \"under maintenance\" screen shows to everyone on both websites and both apps except administrators, who can still sign in to check things and turn it off. WhatsApp messages and payment notices keep arriving, reminders and other automatic jobs keep running, and a lesson in progress is not stopped. When turned off, the platform reopens for everyone within about a minute.",
       "teacherStudentChatMode": "«In the app»: teachers message families in «Family messages». «WhatsApp»: teachers message their students' families on WhatsApp from the academy number without seeing their numbers.",
       "teacherChatNumberId": "The number teacher WhatsApp messages leave from. If no number is chosen, messages leave from the usual chat number.",
-      "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved."
+      "classroomPhoneBoardEnabled": "When on, the lesson room on both phone apps shows the whiteboard: the teacher writes on it from the staff app, and a student or guardian writes from the family app when the teacher allows it. When off, phones see the board as a video, as before. The board is not saved.",
+      "classroomServer": "Which server each new lesson or meeting opens on. «Automatic» uses LiveKit Cloud up to the monthly hour limit, then the academy's own server. «Always LiveKit Cloud» ignores the limit: once the free plan is spent, nobody can enter until this setting changes. A lesson with people in it never moves. Until LiveKit Cloud is set up in «Integrations», the academy's server is always used.",
+      "classroomCloudHours": "Hours of all participants added together per month (UTC): a teacher and a student in a 30-minute lesson use one hour. The free plan ends at about 83 hours, so the default of 82 leaves about 80 participant minutes: less than one 45-minute lesson for two. After that nobody can enter a lesson on LiveKit Cloud, so someone who drops cannot come back until everyone has left it. Take about 1.5 hours off the limit for each lesson that usually runs at the same time. Only used with «Automatic»; 0 means never use LiveKit Cloud."
     },
     "theme": "Interface theme",
     "themeHint": "Light, dark or the device setting; saved for this browser.",
@@ -5392,7 +5408,12 @@
     "maintenanceMode": "Maintenance mode",
     "teacherStudentChatMode": "How teachers talk to families",
     "teacherChatNumberId": "WhatsApp number for teacher chats",
-    "classroomPhoneBoardEnabled": "The whiteboard on both phone apps"
+    "classroomPhoneBoardEnabled": "The whiteboard on both phone apps",
+    "classroomServer": "Classroom server",
+    "classroomServerAuto": "Automatic",
+    "classroomServerCloud": "Always LiveKit Cloud",
+    "classroomServerLocal": "Academy server",
+    "classroomCloudHours": "LiveKit Cloud hour limit per month"
   },
   "language": {
     "label": "Language",
@@ -7088,11 +7109,20 @@
   "bookRoom": {
     "chip": {
       "none": "Books",
-      "label": "Choose what the lesson shows: {title}"
+      "label": "Choose what is shown: {title}"
     },
     "button": {
-      "start": "Books",
-      "on": "Book shown"
+      "start": "Books"
+    },
+    "toggle": {
+      "hide": "Hide",
+      "showBookShort": "Show book",
+      "showQuranShort": "Show mushaf",
+      "hideBook": "Hide the book for everyone",
+      "showBook": "Show book to everyone",
+      "hideQuran": "Hide the mushaf for everyone",
+      "showQuran": "Show mushaf to everyone",
+      "refused": "This book is no longer available. Choose another."
     },
     "sheet": {
       "title": "Books",
@@ -7103,6 +7133,7 @@
       "loading": "Loading books…",
       "failed": "Could not load the books. Check the connection and try again.",
       "retry": "Try again",
+      "teacherOnly": "The teacher of this lesson opens its books.",
       "empty": "No books are available to you yet.",
       "noMatch": "No book by that name.",
       "pages": {
@@ -7115,6 +7146,7 @@
     },
     "upload": {
       "pick": "Upload a PDF",
+      "toLibrary": "Your file is added to the lesson library. Teachers see it after you give them access there.",
       "busy": "Uploading the file…",
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
@@ -7138,17 +7170,20 @@
     "page": "Book page {page}",
     "canvas": "Book page: tap a spot to mark it, or move the cursor with the arrow keys and press Enter",
     "follow": "Following the teacher's page",
+    "followMeeting": "Following the shown page",
     "hint": "Pick a tool, then press on the page; to highlight, drag along the line. The eraser removes the highlight or the nearest mark where you press.",
-    "studentHint": "Your teacher lets you highlight, point and mark on the page.",
+    "studentHint": "You can highlight, point and mark on the page.",
     "perm": "Highlighting on the page",
+    "slideHint": "To mark several words, slide across them. Sliding the eraser clears every mark on the words it crosses.",
     "watch": "You see the page and its marks as they are made; they reach the lesson report after it ends.",
+    "watchMeeting": "You see the page and its marks as they are made.",
     "note": {
       "label": "Note on the mark",
       "save": "Save the note",
       "hint": "One line, 80 characters at most."
     },
     "marks": {
-      "title": "Book marks in this lesson ({count})",
+      "title": "Book marks ({count})",
       "row": "Page {page}: {kind}"
     },
     "tools": {
@@ -7180,7 +7215,7 @@
       "letter": "Letter {n}: {letter}",
       "cancel": "Cancel",
       "hint": "Pick a mark kind, then tap a word. The eraser removes the newest mark on a word.",
-      "studentHint": "Your teacher allowed you to mark words.",
+      "studentHint": "You can mark words: pick a mark kind, then tap a word.",
       "markRow": "Verse {verse}, {half}, word {word}: {kind}",
       "loading": "Loading the book's text…",
       "failed": "Could not load the book's text. Check the connection and try again.",
@@ -7538,7 +7573,7 @@
       "wacrm": "CRM (sending provider through the academy's CRM)",
       "wa_safety": "Test environment safety",
       "calls": "Voice calls (WebRTC)",
-      "livekit": "Online classrooms (LiveKit)",
+      "livekit": "Academy classroom server (LiveKit)",
       "expo": "Mobile push (Expo)",
       "web_push": "Browser notifications (Web Push)",
       "fx": "Exchange rates",
@@ -7546,7 +7581,8 @@
       "giphy": "Chat GIFs (GIPHY)",
       "storage": "File storage (MinIO)",
       "stripe": "Online payments (Stripe)",
-      "evolution": "Evolution API (self-hosted WhatsApp server)"
+      "evolution": "Evolution API (self-hosted WhatsApp server)",
+      "livekit_cloud": "Online classrooms on LiveKit Cloud (optional)"
     },
     "tabs": {
       "label": "Integration sections",
@@ -7724,11 +7760,11 @@
       },
       "LIVEKIT_API_KEY": {
         "label": "LiveKit key",
-        "hint": "With the URL and the secret, online classrooms are on."
+        "hint": "With the URL and the secret, online classrooms are on. Still required when LiveKit Cloud is used."
       },
       "LIVEKIT_API_SECRET": {
         "label": "LiveKit secret",
-        "hint": "The server signs classroom join tokens with it."
+        "hint": "The server signs join tokens for the academy server with it."
       },
       "EXPO_API_BASE": {
         "label": "Expo push service URL",
@@ -7841,6 +7877,18 @@
       "MINIO_DRIVE_BACKUP": {
         "label": "Back up MinIO files to Google Drive",
         "hint": "Off by default. When on, the server uploads once a week (Friday before dawn) a compressed archive of the files new or changed in MinIO that are not backed up yet, to a backup folder (named \"platform files backup\" in Arabic) in the Google account linked in the Google section. It runs only while that account is linked and the MinIO settings are complete. The backup never deletes any file from Drive: when space runs low, do not delete single archives (files held only in them drop out of the backup and are not sent again); add Drive storage, or move the whole folder to the trash and empty the trash (no space is freed before that); the next weekly run starts a fresh complete copy, and there is no backup until it finishes. PDFs and images are already compressed, so most of the saving comes from other files."
+      },
+      "LIVEKIT_CLOUD_URL": {
+        "label": "LiveKit Cloud project URL",
+        "hint": "Starts with wss:// and ends with .livekit.cloud"
+      },
+      "LIVEKIT_CLOUD_API_KEY": {
+        "label": "LiveKit Cloud key",
+        "hint": "In the LiveKit Cloud project, add a webhook at <API address>/livekit/webhook signed with this key. Without it no hours are counted, nobody shows as inside a lesson, and families get no «lesson started» notification."
+      },
+      "LIVEKIT_CLOUD_API_SECRET": {
+        "label": "LiveKit Cloud secret",
+        "hint": "The server signs join tokens for LiveKit Cloud with it. Before changing the LiveKit Cloud keys, choose «Academy server» and wait for the lessons running there to end."
       }
     },
     "developer": "For developers",
@@ -9169,7 +9217,8 @@
       "family": "Family app",
       "system": "System",
       "teacherChat": "Teacher chats",
-      "attend": "Attendance before a lesson"
+      "attend": "Attendance before a lesson",
+      "classroomServer": "Classroom server"
     },
     "all": "All",
     "clearSearch": "Clear search",
@@ -9406,7 +9455,8 @@
       "teachers": "Teacher pages",
       "family": "Family app",
       "system": "System",
-      "attend": "Attendance before a lesson"
+      "attend": "Attendance before a lesson",
+      "classroom_server": "Classroom server"
     },
     "name": "Name",
     "value": "Value",
@@ -11295,7 +11345,7 @@
   "mushaf": {
     "share": {
       "start": "Share the mushaf",
-      "on": "Mushaf shared",
+      "on": "Stop sharing the mushaf",
       "note": "Students now see this page in place of the video, and it turns with you when you turn the page."
     },
     "stage": "Shared mushaf page",

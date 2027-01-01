@@ -1,6 +1,6 @@
 import { shareButtons, stageFlags } from './room-stage.helpers';
 
-const access = { call: jest.fn(), lessonId: 'l-1', token: 'tok' };
+const access = { call: jest.fn(), target: { kind: 'lesson', id: 'l-1' } as const, token: 'tok' };
 const books = (open: boolean, withAccess = true) => ({ open, access: withAccess ? access : null });
 const board = (shown: boolean) => ({ shown });
 const only = (kind: 'board' | 'book' | 'mushaf' | 'grid') => ({

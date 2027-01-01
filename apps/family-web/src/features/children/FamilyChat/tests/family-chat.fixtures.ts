@@ -1,4 +1,5 @@
 // Test fixtures (test-only): a family chat's reads, the lesson's way in and a fake browser tab.
+import { currentServerNow } from '@ab/client-core';
 import { vi } from 'vitest';
 
 export const STUDENT = '11111111-1111-4111-8111-111111111111';
@@ -71,3 +72,9 @@ export function fakeTab() {
   const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
   return { tab, open };
 }
+
+/** The server's clock, started at this time of the meeting's day and moving on with the test's. */
+export const clockFrom = (time: string): (() => string) => {
+  const aheadMs = Date.parse(meetingDay(time)) - currentServerNow().getTime();
+  return () => new Date(currentServerNow().getTime() + aheadMs).toISOString();
+};

@@ -55,7 +55,7 @@ export function fakeClient(): FakeClient {
       return () => void listeners.delete(l);
     },
     setMic: jest.fn(() => Promise.resolve('done')),
-    setCamera: jest.fn(() => Promise.resolve()),
+    setCamera: jest.fn(() => Promise.resolve('done')),
     switchCamera: jest.fn(() => Promise.resolve(false)),
     setScreenShare: jest.fn(() => Promise.resolve(true)),
     ...fakeData(),

@@ -28,6 +28,11 @@ const attendPushSchema = z.object({ kind: attendKind });
 /** A push's data names the ask or a ring (the family app shows those in the foreground). */
 export const isAttendPush = (data: unknown): boolean => attendPushSchema.safeParse(data).success;
 
+const meetingPushSchema = z.object({ kind: anyPushKindSchema.extract(['meeting_live']) });
+
+/** A push says that a meeting the family is invited to has started (docs/81 §4). */
+export const isMeetingPush = (data: unknown): boolean => meetingPushSchema.safeParse(data).success;
+
 /** A tap on the attend button of the ask or a ring (docs/76 §5): what it confirms, else null. */
 export function attendYes(response: unknown) {
   const parsed = attendTapSchema.safeParse(response);

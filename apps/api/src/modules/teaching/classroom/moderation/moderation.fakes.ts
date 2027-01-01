@@ -15,6 +15,7 @@ import { twirpAnswer } from '@/modules/teaching/classroom/livekit/tests/livekit.
 import type { ModerationRepo, ParticipantRow, Principal } from './moderation.repo';
 import type { RecordingRow } from '@/modules/teaching/classroom/recordings/recording.repo';
 import type { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
+import { JoinServer, type RoomServers } from '@/modules/teaching/classroom/livekit/servers';
 import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
 
 export const S3: NonNullable<RecordingConfig> = {
@@ -104,16 +105,21 @@ interface JoinDeps {
   teachers?: { idByProfile: ReturnType<typeof vi.fn> };
   config?: ClassroomConfig;
   settings?: Partial<AcademySettings>;
+  /** The server picker (default: every room on the academy's own server). */
+  servers?: Pick<RoomServers, 'admit'>;
 }
 
 /** Real LessonRoleService over the mocked queries. */
 export const rolesOf = (d: JoinDeps): LessonRoleService =>
   new LessonRoleService(d.q as unknown as ClassroomRepo, (d.teachers ?? teachersFake()) as unknown as TeachersRepo);
 
+/** Every room on the academy's own server, as when LiveKit Cloud is not set up. */
+const ownServer: Pick<RoomServers, 'admit'> = { admit: async (_room, local) => local };
+
 /** Real RoomAdmission over the mocked moderation queries and recorder. */
 export const admissionOf = (d: JoinDeps): RoomAdmission =>
   new RoomAdmission(
-    d.config === undefined ? CONFIG : d.config,
+    new JoinServer(d.config === undefined ? CONFIG : d.config, d.servers ?? ownServer),
     (d.mod ?? moderation()) as unknown as ModerationRepo,
     (d.rec ?? recorder()) as unknown as RecordingStarter,
     readerOf(ClassroomSettings, d.settings),

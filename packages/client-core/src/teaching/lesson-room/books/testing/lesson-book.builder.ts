@@ -2,6 +2,9 @@ import type { BookPages, LessonBook, LessonRoomBook, TypedBookText } from '@ab/s
 import { BOOK_ID, VERSION } from './book-state.builder';
 
 export const LESSON_ID = 'e1000000-0000-4000-8000-000000000001';
+export const LESSON_ROOM = { kind: 'lesson', id: LESSON_ID } as const;
+export const MEETING_ID = 'e2000000-0000-4000-8000-000000000001';
+export const MEETING_ROOM = { kind: 'meeting', id: MEETING_ID } as const;
 export const STUDENT_ID = '51000000-0000-4000-8000-000000000001';
 
 /** A book the lesson's teacher may open, as GET /lessons/:id/books lists it. */

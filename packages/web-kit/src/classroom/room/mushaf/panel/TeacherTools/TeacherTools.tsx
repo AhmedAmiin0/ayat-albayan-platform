@@ -26,6 +26,7 @@ export function TeacherTools(props: TeacherToolsProps) {
         </h2>
         <ToolPicker room={props.room} pen={props.pen} />
         <p className="text-2xs text-ink-3">{t.mushaf.hint}</p>
+        <p className="text-2xs text-ink-3">{t.bookRoom.slideHint}</p>
       </section>
       <PermSwitches room={props.room} />
       <MarksList room={props.room} page={props.page} />

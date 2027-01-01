@@ -1,0 +1,16 @@
+// Maven Central answers 429 to busy runner addresses: the same files from Google's mirror of it.
+def swap = { repos ->
+  repos.all { repo ->
+    if (repo instanceof MavenArtifactRepository && repo.url.toString().contains('repo.maven.apache.org')) {
+      repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
+    }
+  }
+}
+gradle.beforeSettings { s ->
+  swap(s.pluginManagement.repositories)
+  swap(s.dependencyResolutionManagement.repositories)
+}
+gradle.beforeProject { p ->
+  swap(p.buildscript.repositories)
+  swap(p.repositories)
+}

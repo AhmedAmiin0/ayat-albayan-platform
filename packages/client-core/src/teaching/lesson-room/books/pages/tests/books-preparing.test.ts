@@ -2,8 +2,8 @@
 import type { LessonRoomBookList, OwnPendingBook } from '@ab/shared';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
-import { aRoomBook, LESSON_ID } from '../../testing/lesson-book.builder';
-import { BOOK_PREPARING_EVERY_MS, lessonBooksQuery, preparingEvery } from '..';
+import { aRoomBook, LESSON_ROOM } from '../../testing/lesson-book.builder';
+import { BOOK_PREPARING_EVERY_MS, preparingEvery, roomBooksQuery } from '..';
 
 const own = (status: OwnPendingBook['status']): OwnPendingBook => ({
   id: 'b0000000-0000-4000-8000-0000000000ff',
@@ -34,7 +34,7 @@ describe("the sheet's list while the teacher's own book is being prepared", () =
     const answers = [list([own('processing')]), list([]), list([])];
     const call = vi.fn(async () => answers.shift() ?? list([]));
     const client = new QueryClient();
-    const observer = new QueryObserver(client, lessonBooksQuery(call, LESSON_ID));
+    const observer = new QueryObserver(client, roomBooksQuery(call, LESSON_ROOM));
     const stop = observer.subscribe(() => undefined);
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(BOOK_PREPARING_EVERY_MS);

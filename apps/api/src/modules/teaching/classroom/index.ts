@@ -1,4 +1,5 @@
 export {
+  CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   CLASSROOM_WEB_ORIGIN,
   type ClassroomConfig,
@@ -14,6 +15,8 @@ export { StudentLinkService } from './student-link/student-link.service';
 export { familyWho } from './student-link/student-link.seat';
 export type { FamilyJoinRole } from './student-link/student-link.types';
 export { InternalMeetingJoinService } from './internal-meetings';
+export { InternalMeetingsRepo, type MeetingRow } from './internal-meetings/internal-meetings.repo';
+export { meetingRoleOf } from './internal-meetings/internal-meetings.token';
 export {
   hashLinkToken,
   linkExpiry,
@@ -30,11 +33,7 @@ export {
   RecordingListService,
   RecordingViews,
 } from './recordings/recording-list.service';
-export {
-  type FinishInput,
-  RecordingRepo,
-  type RecordingRow,
-} from './recordings/recording.repo';
+export { type FinishInput, RecordingRepo, type RecordingRow } from './recordings/recording.repo';
 export { ClassroomSharedModule } from './classroom-shared.module';
 export { ClassroomRepo, type JoinLesson } from './classroom.repo';
 export { ModerationRepo, principalOf } from './moderation/moderation.repo';

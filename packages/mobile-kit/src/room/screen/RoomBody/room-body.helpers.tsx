@@ -44,6 +44,7 @@ const STEPS: StepViews = {
     <RoomPreview
       PreviewVideo={platform.PreviewVideo}
       preview={screen.session.preview}
+      remembers={screen.session.remembers}
       onJoin={() => void screen.session.join()}
     />
   ),

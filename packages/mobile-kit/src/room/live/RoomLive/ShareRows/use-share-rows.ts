@@ -3,9 +3,17 @@ import { useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { stageFlags } from '../RoomStage/room-stage.helpers';
 import { shareButtons } from '../RoomStage';
-import { useScrollHint } from '../use-scroll-hint';
 import type { ShareRowsProps } from './ShareRows.types';
-import { foldCause, foldRows, rowsBox, screenPinned } from './share-rows.helpers';
+import {
+  foldCause,
+  foldRows,
+  hasCard,
+  moreBox,
+  rowsBox,
+  rowsGiveWay,
+  screenPinned,
+} from './share-rows.helpers';
+import { useRowsScroll } from './use-rows-scroll';
 
 /** A room with no link video: its switch is off, so it offers nothing. */
 const NO_VIDEO = {
@@ -14,7 +22,7 @@ const NO_VIDEO = {
 };
 
 /**
- * With a page or the board on the stage, or the microphone card up, the secondary share rows fold
+ * With a page or the board on the stage, or a device’s card up, the secondary share rows fold
  * behind «more», closed at each new cause; they stay mounted, so a sheet one of them opened
  * survives the fold.
  */
@@ -22,8 +30,7 @@ export function useShareRows(props: ShareRowsProps) {
   const [open, setOpen] = useState(false);
   const { board, books, screen } = props;
   const { fontScale } = useWindowDimensions();
-  const scroll = useScrollHint();
-  const card = props.controls.micOff !== null;
+  const card = hasCard(props.controls);
   const cause = foldCause({ grid: stageFlags(props).grid, card, family: screen.own.family });
   const [was, setWas] = useState(cause);
   if (was !== cause) {
@@ -31,18 +38,26 @@ export function useShareRows(props: ShareRowsProps) {
     setOpen(false);
   }
   const pinned = screenPinned(screen.own);
+  const { turned, ...scroll } = useRowsScroll({ open, pinned });
   const hidden = {
     video: useVideoShare(props.video ?? NO_VIDEO).shown,
     board: board.canOpen && !board.shown,
     screen: screen.own.offer !== null && !pinned,
   };
   const rows = foldRows({ folded: cause !== null, open, pinned, hidden });
+  const share = shareButtons({ board, canShareBooks: books.canShare });
+  const { mushaf } = props;
+  const givesWay = rowsGiveWay({ more: rows.more, own: screen.own, share, mushaf, hidden });
   return {
     ...rows,
     ...scroll,
-    box: rowsBox(card && rows.more, fontScale),
-    share: shareButtons({ board, canShareBooks: books.canShare }),
+    box: rowsBox(givesWay, fontScale),
+    moreBox: moreBox(card),
+    share,
     open,
-    toggle: () => setOpen(!open),
+    toggle: () => {
+      turned(!open);
+      setOpen(!open);
+    },
   };
 }

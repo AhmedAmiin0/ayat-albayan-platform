@@ -1,0 +1,13 @@
+# The signed-in app on its home tab, then behind the phone's home screen.
+appId: com.ayatalbayan.family
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'الرئيسية'
+    timeout: 60000
+- waitForAnimationToEnd
+- pressKey: Home
+- extendedWaitUntil:
+    notVisible: 'الرئيسية'
+    timeout: 10000

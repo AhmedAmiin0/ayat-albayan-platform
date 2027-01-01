@@ -1,23 +1,18 @@
 import { LOCALE_STORAGE_KEY } from '@ab/core';
-import type { Page } from '@playwright/test';
+import { periodDays } from '@ab/schedule';
+import { localDateIn, wallToUtc } from '@ab/time';
 import { expect, test } from '../../support/core/fixtures';
 import { setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
-import { withSql } from '../../support/core/schedule';
+import { resetAbrar, seedLesson, withSql } from '../../support/core/schedule';
+import { expectOneScroller, SIZES } from '../../support/platform/one-scroller';
 import { seedResponsiveScene } from '../../support/platform/responsive-scene';
 import type { ResponsiveScene } from '../../support/platform/responsive-scene.types';
-import { probeScroll } from '../../support/platform/scroll-probe';
 
 // One vertical scroll area per staff view (docs/66 §1): on a phone only the page frame scrolls;
 // on a desktop the frame or one fill box scrolls, never one inside another, and at most one
 // table box shows. The two-pane chats may scroll their list pane beside the log, never nested.
 // Runs once (desktop project), sizing its own viewport; guard:scroll is the static half.
-
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 1280, height: 720 },
-  { width: 390, height: 844 },
-] as const;
 
 const ADMIN_PAGES = [
   '/admin',
@@ -64,9 +59,6 @@ const TEACHER_PAGES = [
   '/teacher/inbox',
   '/teacher/messages',
 ] as const;
-/** The two-pane chats (docs/66 §1 exceptions): a list pane and a log may both scroll. */
-const PANES = ['/admin/inbox', '/admin/leads', '/teacher/inbox', '/teacher/messages'];
-
 /** The chat mode opens one teacher chat page (docs/71 Part 2): in-app messages need app mode. */
 const APP_MODE_PAGES: readonly string[] = ['/teacher/messages'];
 const chatModeOf = (path: string) => (APP_MODE_PAGES.includes(path) ? 'app' : 'whatsapp');
@@ -75,25 +67,6 @@ const chatModeOf = (path: string) => (APP_MODE_PAGES.includes(path) ? 'app' : 'w
 const CONTACTS_PAGES: readonly string[] = ['/admin/contacts'];
 
 const pathIn = (path: string, scene: ResponsiveScene) => path.replace(':student', scene.studentId);
-
-/** The scrollers a view may show: none inside the frame on a phone, one at a desktop width. */
-const allowedAt = (path: string, phone: boolean) => {
-  const panes = PANES.includes(path) ? 1 : 0;
-  return { inner: phone ? panes * 2 : 1 + panes };
-};
-
-async function expectOneScroller(page: Page, at: string, path: string) {
-  const p = await probeScroll(page);
-  const phone = page.viewportSize()?.width === 390;
-  const scrollers = p.inner.length + (p.frame && !phone ? 1 : 0);
-  const allowed = allowedAt(path, phone).inner;
-  const frameNote = p.frame ? `; frame +${p.frameOver}px: ${p.below.join(', ')}` : '';
-  expect.soft(scrollers, `${at}: ${p.inner.join(', ')}${frameNote}`).toBeLessThanOrEqual(allowed);
-  expect.soft(p.nested, `${at}: a scroller inside a scroller`).toEqual([]);
-  expect.soft(p.tableBoxes, `${at}: table boxes`).toBeLessThanOrEqual(1);
-  expect.soft(p.sideways.frame, `${at}: the frame scrolls sideways`).toBeLessThanOrEqual(0);
-  expect.soft(p.sideways.document, `${at}: the document scrolls sideways`).toBeLessThanOrEqual(0);
-}
 
 const inEnglish = `localStorage.setItem(${JSON.stringify(LOCALE_STORAGE_KEY)}, 'en')`;
 
@@ -145,6 +118,31 @@ for (const path of ['/admin/contacts', '/admin/contacts/tags']) {
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await expectOneScroller(page, `${path} long tag @${size.width}x${size.height}`, path);
+    }
+  });
+}
+
+/** The e2e teacher reads her week in Cairo; its first day keeps both halves of the lesson in it. */
+async function seedMidnightLesson(): Promise<void> {
+  const tz = 'Africa/Cairo';
+  const first = periodDays('week', localDateIn(new Date(), tz))[0] ?? '';
+  const startsAt = wallToUtc(first, 23 * 60 + 45, tz);
+  // Alone in her week, so its evening is the end of the hours drawn.
+  const teacherId = await resetAbrar();
+  await seedLesson({ teacherId, studentId: scene.studentId, startsAt, minutes: 30 });
+}
+
+// Last: it takes the scene's lesson away.
+for (const lang of ['ar', 'en'] as const) {
+  test(`teacher week with a lesson of 23:45 has one scroll area (${lang})`, async ({ asRole }) => {
+    await seedMidnightLesson();
+    const page = await asRole('teacher');
+    if (lang === 'en') await page.addInitScript(inEnglish);
+    await gotoLoaded(page, '/teacher/calendar?period=week');
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await expect(page.getByRole('button', { name: /سارة/ })).toHaveCount(2);
+      await expectOneScroller(page, `23:45 ${lang} @${size.width}x${size.height}`, '');
     }
   });
 }

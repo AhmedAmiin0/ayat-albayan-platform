@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CFG,
+  CLOUD_CFG,
+  cloudRoomToken,
   LESSON_ID,
   LINK_ID,
   roomApp,
@@ -44,5 +47,21 @@ describe('pages for a family that joined long ago: the room and the participant 
     t.moderation.participant.mockResolvedValueOnce(null);
     expect((await t.call({ method: 'POST', url, body: ask(roomToken()) })).statusCode).toBe(403);
     expect(t.moderation.isBlocked).not.toHaveBeenCalled();
+  });
+});
+
+describe('pages for a lesson on LiveKit Cloud: its token is signed with the Cloud secret', () => {
+  it('opens the page once the Cloud keys are set', async () => {
+    const t = await roomApp(CFG, CLOUD_CFG);
+    const res = await t.call({ method: 'POST', url, body: ask(cloudRoomToken()) });
+    expect(res.statusCode).toBe(200);
+    await t.app.close();
+  });
+
+  it('without the Cloud keys the same token is refused', async () => {
+    const t = await roomApp(CFG, null);
+    const res = await t.call({ method: 'POST', url, body: ask(cloudRoomToken()) });
+    expect([res.statusCode, res.json().code]).toEqual([403, 'book_pages_refused']);
+    await t.app.close();
   });
 });

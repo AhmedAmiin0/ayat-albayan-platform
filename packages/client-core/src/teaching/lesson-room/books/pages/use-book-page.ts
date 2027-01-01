@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { LessonRoomBookList } from '@ab/shared';
+import type { RoomTarget } from '@ab/schedule';
 import { useEffect } from 'react';
 import type { Call } from '../../../../core/http';
 import type { OpenBook } from '../model';
-import { bookPageQuery, lessonBooksQuery } from './books.query-options';
+import { bookPageQuery, roomBooksQuery } from './books.query-options';
+import { askedWhile } from './list-refusal';
 import { prefetchBeside } from './prefetch-beside';
-import type { BookPageView, BookRoomAccess } from './books-pages.types';
+import type { BookPageView, BookRoomAccess, RoomBookList } from './books-pages.types';
 
 interface RoomAccess extends BookRoomAccess {
   call: Call;
@@ -20,20 +21,24 @@ export function useBookPage(
   const page = { ...room, bookId: at.book.id, version: at.book.version, page: at.page };
   const read = useQuery(bookPageQuery(room.call, page));
   const count = read.data?.count ?? 0;
-  const { call, lessonId, token } = room;
+  const { call, token } = room;
+  const { kind, id: roomId } = room.target;
   const { id, version } = at.book;
   useEffect(() => {
-    const ahead = { lessonId, token, bookId: id, version, page: at.page };
+    const ahead = { target: { kind, id: roomId }, token, bookId: id, version, page: at.page };
     prefetchBeside(client, { call, page: ahead, count });
-  }, [client, call, lessonId, token, id, version, at.page, count]);
+  }, [client, call, kind, roomId, token, id, version, at.page, count]);
   return read;
 }
 
-/** The teacher's books for the books sheet, read only while `on` (the sheet is open). */
-export function useLessonBooks(input: {
+/**
+ * The leader's books for the books sheet, read only while `on` (the sheet is open) and never
+ * again once refused (listRefused).
+ */
+export function useRoomBookList(input: {
   call: Call;
-  lessonId: string;
+  target: RoomTarget;
   on: boolean;
-}): UseQueryResult<LessonRoomBookList> {
-  return useQuery({ ...lessonBooksQuery(input.call, input.lessonId), enabled: input.on });
+}): UseQueryResult<RoomBookList> {
+  return useQuery({ ...roomBooksQuery(input.call, input.target), enabled: askedWhile(input.on) });
 }

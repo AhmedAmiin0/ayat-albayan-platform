@@ -40,6 +40,8 @@ export function bookRoom(page: Page) {
   const id = (name: string): Locator => page.getByTestId(name);
   return {
     button: id('books-button'),
+    /** Hides what is on the stage for everyone, or shows it again (docs/82 §4). */
+    toggle: id('stage-toggle'),
     sheet: id('books-sheet-list'),
     pick: (title: string): Locator => id('books-sheet-list').getByRole('button', { name: title }),
     stage: id('book-stage'),
@@ -69,7 +71,7 @@ export function reportPageLines(page: Page) {
   };
 }
 
-const PAGES_CALL = /\/lessons\/[^/]+\/books\/[^/]+\/pages$/;
+const PAGES_CALL = /\/(?:lessons|meetings)\/[^/]+\/books\/[^/]+\/pages$/;
 const pagesLog = new WeakMap<Page, string[]>();
 const isPagesCall = (url: string): boolean => PAGES_CALL.test(new URL(url).pathname);
 const note = (page: Page, line: string): void => {

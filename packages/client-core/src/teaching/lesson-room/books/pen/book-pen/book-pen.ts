@@ -6,6 +6,7 @@ import type { BookStore } from '../../store';
 import { BOOK_TOOLS, type BookTool } from './book-pen.schemas';
 import type { BookPen, BookPenState } from './book-pen.types';
 import { pickLetter, tapWord, typedTools } from './word-pen';
+import { wordSlide } from './word-slide';
 
 /** A note stays in its writer's store and only the leader saves it, so a student gets none. */
 const STUDENT_TOOLS = BOOK_TOOLS.filter((tool) => tool !== 'note');
@@ -76,6 +77,7 @@ export function createBookPen(store: BookStore): BookPen {
     tap: (px, box) => TAPS[pen.getState().tool]({ store, pen, at: toPageUnits(px, box), box }),
     closeNote: () => pen.setState({ noteFor: null }),
     tapWord: (at) => tapWord(store, pen, at),
+    ...wordSlide(store, pen),
     setLetters: (on) => pen.setState({ letters: on, letterFor: null }),
     pickLetter: (l) => pickLetter(store, pen, l),
     closeLetter: () => pen.setState({ letterFor: null }),

@@ -88,7 +88,8 @@ export interface RoomClient extends RoomData {
   snapshot: () => RoomSnapshot;
   subscribe: (listener: () => void) => () => void;
   setMic: (on: boolean) => Promise<MicTurn>;
-  setCamera: (on: boolean) => Promise<void>;
+  /** How it went; `refused` = the phone's permission said no. */
+  setCamera: (on: boolean) => Promise<MicTurn>;
   /** One's screen on or off; resolves false when the phone refused (the system dialog). */
   setScreenShare: (on: boolean) => Promise<boolean>;
   /** Front ↔ back; resolves to true when the front camera is in use afterwards. */

@@ -9,3 +9,4 @@ export * from './word.schemas';
 export * from './typed';
 export { bookLibraryRoutes, lessonBookRoutes, ownBookRoutes } from './books.routes';
 export { pageMarksRoutes } from './page-marks.routes';
+export * from './meetings';

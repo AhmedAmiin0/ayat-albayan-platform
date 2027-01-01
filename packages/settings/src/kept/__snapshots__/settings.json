@@ -73,7 +73,9 @@
    "classroom_books_enabled",
    "classroom_video_enabled",
    "classroom_phone_share_enabled",
-   "classroom_phone_board_enabled"
+   "classroom_phone_board_enabled",
+   "classroom_server",
+   "classroom_cloud_hours"
   ],
   "reports": [
    "report_teacher_edit_minutes",
@@ -702,6 +704,36 @@
     "max": 1440,
     "labelKey": "settings.meetingMaxMinutes",
     "hintKey": "settings.hints.meetingMaxMinutes"
+   }
+  },
+  {
+   "key": "classroom_server",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "confirm": "simple",
+    "type": "enum",
+    "default": "auto",
+    "options": [
+     "auto",
+     "cloud",
+     "local"
+    ],
+    "labelKey": "settings.classroomServer",
+    "hintKey": "settings.hints.classroomServer"
+   }
+  },
+  {
+   "key": "classroom_cloud_hours",
+   "def": {
+    "module": "classroom",
+    "group": "classroom",
+    "type": "int",
+    "default": 82,
+    "min": 0,
+    "max": 10000,
+    "labelKey": "settings.classroomCloudHours",
+    "hintKey": "settings.hints.classroomCloudHours"
    }
   },
   {

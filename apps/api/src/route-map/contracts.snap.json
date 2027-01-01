@@ -2093,6 +2093,8 @@
       "WA_CHAT_APP_SECRET",
       "LIVEKIT_API_KEY",
       "LIVEKIT_API_SECRET",
+      "LIVEKIT_CLOUD_API_KEY",
+      "LIVEKIT_CLOUD_API_SECRET",
       "EXPO_ACCESS_TOKEN",
       "WEB_PUSH_VAPID_PRIVATE_KEY",
       "KAPSO_API_KEY",
@@ -2142,6 +2144,7 @@
        "CALLS_STUN_URLS",
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
+       "LIVEKIT_CLOUD_URL",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -2164,6 +2167,8 @@
        "WA_CHAT_APP_SECRET",
        "LIVEKIT_API_KEY",
        "LIVEKIT_API_SECRET",
+       "LIVEKIT_CLOUD_API_KEY",
+       "LIVEKIT_CLOUD_API_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -2190,6 +2195,7 @@
        "wa_safety",
        "calls",
        "livekit",
+       "livekit_cloud",
        "expo",
        "web_push",
        "fx",
@@ -19568,6 +19574,143 @@
      "can_manage"
     ]
    }
+  }
+ },
+ "GET /meetings/:id/books": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "typed": {
+     "type": "string",
+     "const": "1"
+    }
+   }
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "books": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "title": {
+        "type": "string"
+       },
+       "kind": {
+        "default": "pdf",
+        "type": "string",
+        "enum": [
+         "pdf",
+         "text"
+        ]
+       },
+       "version": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "page_count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       },
+       "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+       }
+      },
+      "required": [
+       "id",
+       "title",
+       "version",
+       "page_count",
+       "created_at"
+      ]
+     }
+    },
+    "own_pending": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "title": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "processing",
+         "failed"
+        ]
+       },
+       "failure": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "locked",
+           "tooManyPages",
+           "mismatch",
+           "missing",
+           "unreadable",
+           "notPdf",
+           "tooLarge",
+           "other"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "title",
+       "status",
+       "failure"
+      ]
+     }
+    },
+    "can_upload": {
+     "type": "boolean"
+    },
+    "uploads_to_library": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "books",
+    "can_upload",
+    "uploads_to_library"
+   ]
   }
  },
  "GET /meetings/:id/invitees": {
@@ -38025,6 +38168,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -38335,6 +38491,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "trial_lessons_platform",
     "meetings_in_app",
@@ -38429,6 +38587,7 @@
        "CALLS_STUN_URLS",
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
+       "LIVEKIT_CLOUD_URL",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -38451,6 +38610,8 @@
        "WA_CHAT_APP_SECRET",
        "LIVEKIT_API_KEY",
        "LIVEKIT_API_SECRET",
+       "LIVEKIT_CLOUD_API_KEY",
+       "LIVEKIT_CLOUD_API_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -38477,6 +38638,7 @@
        "wa_safety",
        "calls",
        "livekit",
+       "livekit_cloud",
        "expo",
        "web_push",
        "fx",
@@ -63154,6 +63316,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -63467,6 +63642,8 @@
        "end_for_all_before_min",
        "default_meeting_title",
        "meeting_max_minutes",
+       "classroom_server",
+       "classroom_cloud_hours",
        "meeting_link_auto",
        "trial_lessons_platform",
        "meetings_in_app",
@@ -63583,6 +63760,8 @@
        "end_for_all_before_min",
        "default_meeting_title",
        "meeting_max_minutes",
+       "classroom_server",
+       "classroom_cloud_hours",
        "meeting_link_auto",
        "trial_lessons_platform",
        "meetings_in_app",
@@ -63690,6 +63869,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "trial_lessons_platform",
     "meetings_in_app",
@@ -85835,6 +86016,266 @@
     "url",
     "invitees",
     "replayed"
+   ]
+  }
+ },
+ "POST /meetings/:id/books/:bookId/pages": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "bookId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id",
+    "bookId"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "room_token": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "from": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    },
+    "to": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2000
+    }
+   },
+   "required": [
+    "room_token",
+    "from",
+    "to"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "book_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "page_count": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    },
+    "pages": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "page": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000
+       },
+       "url": {
+        "type": "string",
+        "format": "uri"
+       },
+       "thumb_url": {
+        "type": "string",
+        "format": "uri"
+       },
+       "w": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       },
+       "h": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "page",
+       "url",
+       "thumb_url",
+       "w",
+       "h"
+      ]
+     }
+    },
+    "expires_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+   },
+   "required": [
+    "book_id",
+    "version",
+    "page_count",
+    "pages",
+    "expires_at"
+   ]
+  }
+ },
+ "POST /meetings/:id/books/:bookId/text": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "bookId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id",
+    "bookId"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "room_token": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    }
+   },
+   "required": [
+    "room_token"
+   ],
+   "additionalProperties": false
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "book_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "book": {
+     "type": "object",
+     "properties": {
+      "title": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "author": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "died_hijri": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1500
+      },
+      "source_urls": {
+       "minItems": 1,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uri"
+       }
+      },
+      "chapters": {
+       "minItems": 1,
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "verses": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "n": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 999
+            },
+            "sadr": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            },
+            "ajuz": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 200
+            }
+           },
+           "required": [
+            "n",
+            "sadr",
+            "ajuz"
+           ],
+           "additionalProperties": false
+          }
+         }
+        },
+        "required": [
+         "title",
+         "verses"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "title",
+      "author",
+      "died_hijri",
+      "source_urls",
+      "chapters"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "book_id",
+    "version",
+    "book"
    ]
   }
  },
@@ -118221,6 +118662,47 @@
    ]
   }
  },
+ "POST /threads/:phone/lead": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "phone": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^t_[A-Za-z0-9_-]{43}$"
+      },
+      {
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "required": [
+    "phone"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "lead_id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "created": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "lead_id",
+    "created"
+   ],
+   "additionalProperties": false
+  }
+ },
  "POST /threads/:phone/messages/:messageId/hide": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -126332,6 +126814,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -126642,6 +127137,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "trial_lessons_platform",
     "meetings_in_app",
@@ -126920,6 +127417,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -127230,6 +127740,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "trial_lessons_platform",
     "meetings_in_app",
@@ -127509,6 +128021,19 @@
      "minimum": 0,
      "maximum": 1440
     },
+    "classroom_server": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "cloud",
+      "local"
+     ]
+    },
+    "classroom_cloud_hours": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 10000
+    },
     "meeting_link_auto": {
      "type": "boolean"
     },
@@ -127819,6 +128344,8 @@
     "end_for_all_before_min",
     "default_meeting_title",
     "meeting_max_minutes",
+    "classroom_server",
+    "classroom_cloud_hours",
     "meeting_link_auto",
     "trial_lessons_platform",
     "meetings_in_app",
@@ -135395,6 +135922,7 @@
        "CALLS_STUN_URLS",
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
+       "LIVEKIT_CLOUD_URL",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -135417,6 +135945,8 @@
        "WA_CHAT_APP_SECRET",
        "LIVEKIT_API_KEY",
        "LIVEKIT_API_SECRET",
+       "LIVEKIT_CLOUD_API_KEY",
+       "LIVEKIT_CLOUD_API_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -135443,6 +135973,7 @@
        "wa_safety",
        "calls",
        "livekit",
+       "livekit_cloud",
        "expo",
        "web_push",
        "fx",
@@ -135512,6 +136043,8 @@
       "WA_CHAT_APP_SECRET",
       "LIVEKIT_API_KEY",
       "LIVEKIT_API_SECRET",
+      "LIVEKIT_CLOUD_API_KEY",
+      "LIVEKIT_CLOUD_API_SECRET",
       "EXPO_ACCESS_TOKEN",
       "WEB_PUSH_VAPID_PRIVATE_KEY",
       "KAPSO_API_KEY",
@@ -135575,6 +136108,7 @@
        "CALLS_STUN_URLS",
        "CALLS_TURN_URLS",
        "LIVEKIT_URL",
+       "LIVEKIT_CLOUD_URL",
        "EXPO_API_BASE",
        "WEB_PUSH_VAPID_PUBLIC_KEY",
        "WEB_PUSH_SUBJECT",
@@ -135597,6 +136131,8 @@
        "WA_CHAT_APP_SECRET",
        "LIVEKIT_API_KEY",
        "LIVEKIT_API_SECRET",
+       "LIVEKIT_CLOUD_API_KEY",
+       "LIVEKIT_CLOUD_API_SECRET",
        "EXPO_ACCESS_TOKEN",
        "WEB_PUSH_VAPID_PRIVATE_KEY",
        "KAPSO_API_KEY",
@@ -135623,6 +136159,7 @@
        "wa_safety",
        "calls",
        "livekit",
+       "livekit_cloud",
        "expo",
        "web_push",
        "fx",

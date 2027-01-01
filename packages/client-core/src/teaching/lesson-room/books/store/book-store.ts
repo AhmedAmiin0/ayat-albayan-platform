@@ -2,6 +2,7 @@ import { BOOK_NOTE_MAX, type BookMessage, type WordLocator } from '@ab/shared';
 import type { StoreApi } from 'zustand/vanilla';
 import { isLeader, publishesData, without, type MushafSaved } from '../../mushaf';
 import {
+  bookMarkMessages,
   dropPointer,
   eraseTarget,
   reduceBook,
@@ -19,6 +20,7 @@ interface Core {
   state: StoreApi<BookState>;
   /** Applies and sends; false when this viewer's role may not. */
   act: (msg: BookMessage) => boolean;
+  send: (msg: BookMessage) => void;
 }
 
 /**
@@ -32,27 +34,34 @@ function wire(me: BookSender, state: StoreApi<BookState>, sinks: Set<BookSink>):
   // Own actions pass the same permission check as a receiver's: what every receiver would drop
   // is neither applied nor sent.
   // A guardian's token sends nothing (docs/73), so its own band would show only on its screen.
+  const send = (msg: BookMessage) => sinks.forEach((sink) => sink(msg));
   const act = (msg: BookMessage) => {
     if (!publishesData(me.role)) return false;
     const before = state.getState();
     const after = reduceBook(before, { msg, from: me });
     if (after === before && !clearsForAll(me, msg)) return false;
     state.setState(after);
-    sinks.forEach((sink) => sink(msg));
+    send(msg);
     return true;
   };
-  return { me, state, act };
+  return { me, state, act, send };
 }
 
-function pageActions({ state, act }: Core) {
+/** A leader who joined while the book was off the stage lacks its marks: they follow the open. */
+function openWithMarks({ state, act, send }: Core, book: OpenBook, page: number): void {
+  const opened = openMessages(state.getState(), book, page).map(act);
+  if (opened.includes(true)) bookMarkMessages(state.getState()).forEach(send);
+}
+
+function pageActions(core: Core) {
+  const { state, act } = core;
   const goto = (page: number) => void act({ t: 'goto', p: Math.max(1, page) });
   const turn = (by: 1 | -1) => goto(state.getState().page + by);
   return {
     goto,
     next: () => turn(1),
     prev: () => turn(-1),
-    open: (book: OpenBook, page = 1) =>
-      openMessages(state.getState(), book, page).forEach((msg) => void act(msg)),
+    open: (book: OpenBook, page = 1) => openWithMarks(core, book, page),
     close: () => void act({ t: 'close' }),
     setStudentPerm: (on: boolean) => void act({ t: 'perm', student: on }),
     point: (at: { p: number; x: number; y: number }) => void act({ t: 'point', ...at }),
@@ -108,6 +117,7 @@ export function createBookStore(
       const id = newId();
       return core.act({ t: 'hl', id, ...at }) ? id : null;
     },
+    forgetLast: () => state.setState({ last: null }),
     setNote: (id, text) => state.setState((s) => withNote(s, { id, text })),
     receive: (msg, from) => state.setState((s) => reduceBook(s, { msg, from })),
     forget: (identity) => state.setState((s) => dropPointer(s, identity)),

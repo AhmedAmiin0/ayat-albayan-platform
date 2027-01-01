@@ -6,8 +6,8 @@ export function useBooksButton({ books, mushaf }: BooksButtonProps) {
   const on = useStageShown(books.store, mushaf.mushaf).any;
   return {
     on,
-    label: on ? t.bookRoom.button.on : t.bookRoom.button.start,
-    /** Null hides the button: not a leader with books on in a lesson. */
+    label: t.bookRoom.button.start,
+    /** Null hides the button: not a leader with books on. */
     access: books.canShare ? books.access : null,
     sheetShown: books.sheet.shown,
   };

@@ -84,6 +84,14 @@ test('the books switch alone lets the lesson teacher save book marks with their 
   expect(result.current.options.enabled).toBe(false);
 });
 
+test('a meeting has the books but never a save, even for a teacher who leads it', async () => {
+  const { result } = await setup({ kind: 'meeting', id: L }, { classroom_books_enabled: true });
+  await act(async () => result.current.onJoinedAs('teacher'));
+  expect(result.current.books).toMatchObject({ enabled: true });
+  expect(result.current.books.onSaveMarks).toBeUndefined();
+  expect(formReads()).toEqual([]);
+});
+
 test('the phone screen share follows its own admin switch (off by default)', async () => {
   const off = await setup(LESSON);
   expect(off.result.current.share).toEqual({ enabled: false });

@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type {
   familyRingSchema,
   subscriptionBadgeSchema,
+  ThreadView,
 } from '../thread-reads/thread-view.schemas';
 import type { ThreadPeople, ThreadSubscriptionView } from './thread-people.schemas';
 
@@ -33,6 +34,11 @@ export function threadBadge(
   if (people.guardian) return subscriptionBadge(people.students);
   return people.lead && people.lead.status !== 'converted' ? 'none' : null;
 }
+
+/** Nobody's number yet (the academy wrote first): staff may save it as a lead. */
+export const canSaveNumber = (
+  thread: Pick<ThreadView, 'lead_id' | 'guardian_id' | 'teacher_id'>,
+): boolean => !thread.lead_id && !thread.guardian_id && !thread.teacher_id;
 
 /** Unpaid when a child's newest package still runs and owes money. */
 export function familyUnpaid(students: readonly BadgeStudent[]): boolean {
