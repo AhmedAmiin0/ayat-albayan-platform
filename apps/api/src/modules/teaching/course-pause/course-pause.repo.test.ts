@@ -1,6 +1,8 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/common/db/db.module';
+import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { CoursePauseRepo, pauseRpcError } from './course-pause.repo';
 
 const pg = (code: string, message: string): PostgrestError => ({ code, message, details: '', hint: '', name: 'PostgrestError' }) as PostgrestError;
@@ -20,6 +22,21 @@ describe('pauseRpcError (migration 956 codes → HTTP)', () => {
 
   it('anything else stays a plain DB error', () => {
     expect(pauseRpcError(pg('42P01', 'missing')).message).toMatch(/db error 42P01/);
+  });
+});
+
+describe('previewStarts (what a pause would take the student out of)', () => {
+  it('open lessons in the window, earliest first; lessons of a group course stay out', async () => {
+    const at = (starts_at: string) => ({ lesson: { starts_at } });
+    const found = [at('2026-10-03T10:00:00Z'), at('2026-10-02T10:00:00Z')];
+    const f = fakeDb({ lesson_students: [{ data: found }] });
+    const w = { studentId: 'st', start: new Date(0), end: new Date(1) };
+    expect(await new CoursePauseRepo(f.db).previewStarts(w)).toEqual([
+      '2026-10-02T10:00:00Z',
+      '2026-10-03T10:00:00Z',
+    ]);
+    expect(f.argsOf('lesson_students', 'lt')).toEqual(['lesson.starts_at', w.end.toISOString()]);
+    expect(seatsLeftOut(f, 'lesson_students', 'lesson.')).toBe(true);
   });
 });
 

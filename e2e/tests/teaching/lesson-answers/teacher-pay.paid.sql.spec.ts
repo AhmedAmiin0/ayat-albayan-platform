@@ -4,8 +4,8 @@ import { earningId, pay } from '../../../support/finance/earnings';
 import { lessonRow, moment, teacherRow } from '../../../support/teaching/lesson-rows';
 
 // sync_teacher_earning(lesson) once the money is out: a fully paid earning is history, whatever
-// becomes of its lesson. One paid in part is followed here only to another teacher; its length and
-// its status are in finance/teacher-earnings.sql.spec.ts.
+// becomes of its lesson. One paid in part is followed here to another teacher and to a shorter
+// lesson; a longer one and one that no longer counts are in finance/teacher-earnings.sql.spec.ts.
 
 /** The whole earning as it stands. */
 async function earningRow(tx: Tx, lesson: string) {
@@ -16,7 +16,7 @@ async function earningRow(tx: Tx, lesson: string) {
 
 /** A held lesson that is worth 70 to its teacher, who was paid all of it or a part. */
 async function paidLesson(tx: Tx, amount = 70) {
-  const teacher = await teacherRow(tx, { rate45: 70 });
+  const teacher = await teacherRow(tx, { rate30: 50, rate45: 70 });
   const at = await moment(tx, '-3 days');
   const lesson = await lessonRow(tx, { teacher, at, status: 'completed' });
   const items = [{ earning_id: await earningId(tx, lesson), amount }];
@@ -51,6 +51,22 @@ test.describe('a lesson its teacher was paid for', () => {
       await tx`update public.lessons set teacher_id = ${next} where id = ${lesson}`;
       const moved = { teacher_id: next, amount: 80, paid_amount: 30, status: 'partially_paid' };
       expect(await earningRow(tx, lesson)).toMatchObject(moved);
+    });
+  });
+
+  test('paid in part, then as short as what was paid, it is paid in full', async () => {
+    await rolledBack(async (tx) => {
+      for (const [amount, status] of [
+        [30, 'partially_paid'],
+        [50, 'paid'],
+      ] as const) {
+        const { lesson } = await paidLesson(tx, amount);
+        expect(await earningRow(tx, lesson)).toMatchObject({ status: 'partially_paid' });
+        await tx`update public.lessons set ends_at = starts_at + interval '30 minutes'
+          where id = ${lesson}`;
+        const short = { minutes: 30, amount: 50, paid_amount: amount, status };
+        expect(await earningRow(tx, lesson)).toMatchObject(short);
+      }
     });
   });
 

@@ -9,7 +9,7 @@ export interface AttendLesson {
   id: string;
   starts_at: string;
   status: LessonStatus;
-  /** More than one student: the family cannot act on it, so only the teacher is asked. */
+  /** Several students, or a group course: no family acts on it, so only the teacher is asked. */
   group: boolean;
   teacher: { profile_id: string | null; tz: string } | null;
   teacher_confirmed_at: string | null;
@@ -53,6 +53,8 @@ export interface AttendRow {
   teacher_confirmed_at: string | null;
   /** Set when staff move the lesson in place (edit_lesson_time). */
   time_edited_at: string | null;
+  /** What the lesson counts on; no rule = the package. */
+  rule?: { counted_on: string } | null;
   teacher: { profile_id: string | null; tz: string } | null;
   lesson_students: { student: FamilyStudent | null }[];
   participants: ParticipantRow[];

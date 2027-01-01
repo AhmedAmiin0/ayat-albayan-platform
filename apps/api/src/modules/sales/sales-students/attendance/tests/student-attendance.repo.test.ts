@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { IN_CHUNK } from '@/common/db/read-all';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { StudentAttendanceRepo } from '@/modules/sales/sales-students/attendance/student-attendance.repo';
 
 const SECRET = /meeting|link|notes|price|amount|subscription|\*/;
@@ -39,6 +40,16 @@ describe('StudentAttendanceQueries (whitelisted selects)', () => {
     const f = fakeDb({ lessons: [{ data: [{ starts_at: '2026-10-01T10:00:00Z' }] }] });
     expect(await new StudentAttendanceRepo(f.db).starts('s1', new Date('2026-10-28T10:00:00Z'))).toEqual(['2026-10-01T10:00:00Z']);
     expect(f.argsOf('lessons', 'lt')).toEqual(['starts_at', '2026-10-28T10:00:00.000Z']);
+  });
+
+  it('a lesson of a group course is neither in the month nor in the months to pick', async () => {
+    const month = fakeDb({ lessons: [{ data: [] }] });
+    const w = { from: new Date(0), to: new Date(1), teacherId: 't1' };
+    await new StudentAttendanceRepo(month.db).lessons('s1', w);
+    expect(seatsLeftOut(month, 'lessons')).toBe(true);
+    const months = fakeDb({ lessons: [{ data: [] }] });
+    await new StudentAttendanceRepo(months.db).starts('s1', new Date(1));
+    expect(seatsLeftOut(months, 'lessons')).toBe(true);
   });
 
   it('reports: submitted reports of these lessons only (ids, nothing of the content); none asked, none read', async () => {

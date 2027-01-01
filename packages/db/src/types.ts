@@ -3228,6 +3228,7 @@ export type Database = {
           pdf_error: string | null;
           pdf_path: string | null;
           pdf_status: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by: string | null;
           program: Database['public']['Enums']['program'] | null;
           public_id: string;
           recited: string | null;
@@ -3264,6 +3265,7 @@ export type Database = {
           pdf_error?: string | null;
           pdf_path?: string | null;
           pdf_status?: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by?: string | null;
           program?: Database['public']['Enums']['program'] | null;
           public_id?: string;
           recited?: string | null;
@@ -3300,6 +3302,7 @@ export type Database = {
           pdf_error?: string | null;
           pdf_path?: string | null;
           pdf_status?: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by?: string | null;
           program?: Database['public']['Enums']['program'] | null;
           public_id?: string;
           recited?: string | null;
@@ -3334,6 +3337,13 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: 'v_package_lessons';
             referencedColumns: ['lesson_id', 'student_id'];
+          },
+          {
+            foreignKeyName: 'lesson_reports_prepared_by_fkey';
+            columns: ['prepared_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
           {
             foreignKeyName: 'lesson_reports_teacher_id_fkey';
@@ -5016,6 +5026,7 @@ export type Database = {
         Row: {
           byday: number[];
           client_request_id: string | null;
+          counted_on: string;
           created_at: string;
           created_by: string | null;
           created_from_lead_id: string | null;
@@ -5025,6 +5036,10 @@ export type Database = {
           id: string;
           meeting_link: string | null;
           package: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor: number | null;
+          pay_head_minor: number | null;
+          series_id: string | null;
+          series_title: string | null;
           start_time_local: string;
           starts_on: string;
           status: Database['public']['Enums']['schedule_rule_status'];
@@ -5036,6 +5051,7 @@ export type Database = {
         Insert: {
           byday: number[];
           client_request_id?: string | null;
+          counted_on?: string;
           created_at?: string;
           created_by?: string | null;
           created_from_lead_id?: string | null;
@@ -5045,6 +5061,10 @@ export type Database = {
           id?: string;
           meeting_link?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor?: number | null;
+          pay_head_minor?: number | null;
+          series_id?: string | null;
+          series_title?: string | null;
           start_time_local: string;
           starts_on: string;
           status?: Database['public']['Enums']['schedule_rule_status'];
@@ -5056,6 +5076,7 @@ export type Database = {
         Update: {
           byday?: number[];
           client_request_id?: string | null;
+          counted_on?: string;
           created_at?: string;
           created_by?: string | null;
           created_from_lead_id?: string | null;
@@ -5065,6 +5086,10 @@ export type Database = {
           id?: string;
           meeting_link?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor?: number | null;
+          pay_head_minor?: number | null;
+          series_id?: string | null;
+          series_title?: string | null;
           start_time_local?: string;
           starts_on?: string;
           status?: Database['public']['Enums']['schedule_rule_status'];
@@ -6930,6 +6955,10 @@ export type Database = {
           },
         ];
       };
+      v_series_lessons: {
+        Row: { lesson_id: string | null; n: number | null; series_id: string | null };
+        Relationships: [];
+      };
       v_package_lessons: {
         Row: {
           lesson_id: string | null;
@@ -7848,6 +7877,8 @@ export type Database = {
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
+      rule_pay_for: { Args: { p_lesson: string; p_rule: string }; Returns: number };
+      unwritten_rule_clash: { Args: { p_slots: Json }; Returns: boolean };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };
         Returns: number;
