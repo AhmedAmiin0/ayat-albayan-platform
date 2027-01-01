@@ -24,6 +24,25 @@ export interface PlaceLesson {
   meeting_link: string | null;
   /** Its weekly rule still makes lessons. */
   running: boolean;
+  /** The rule is paused: nobody joins it, a student may still leave it. */
+  paused: boolean;
+  /** Whose package the weekly rule carries; null without a rule or a package. */
+  owner_id: string | null;
+  student_ids: string[];
+}
+
+/** The package against the lessons ahead: what the preview says of the money. */
+export interface PackageAhead {
+  lessons_left: number;
+  lessons_total: number;
+  /** The first day a package of the student counts from. */
+  starts_on: string;
+}
+
+/** An open lesson that counts on the student's package. */
+export interface BookedLesson {
+  id: string;
+  starts_at: string;
 }
 
 /** lesson_place_targets' arguments: the preview and the write touch the same lessons. */

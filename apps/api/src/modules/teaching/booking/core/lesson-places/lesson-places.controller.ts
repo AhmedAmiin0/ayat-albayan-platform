@@ -4,6 +4,7 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { LessonPlacePreviews } from './lesson-places.preview';
 import { LessonPlaces } from './lesson-places.service';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
@@ -11,11 +12,19 @@ type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
 @ApiBearerAuth()
 @Controller()
 export class LessonPlacesController {
-  constructor(private readonly places: LessonPlaces) {}
+  constructor(
+    private readonly places: LessonPlaces,
+    private readonly previews: LessonPlacePreviews,
+  ) {}
+
+  @Route(routes.students)
+  students(@RouteInput() { params }: In<'students'>, @CurrentUser() user: AuthUser) {
+    return this.previews.students(params.id, user);
+  }
 
   @Route(routes.preview)
   preview(@RouteInput() { params, query }: In<'preview'>, @CurrentUser() user: AuthUser) {
-    return this.places.preview({ lessonId: params.id, query, user });
+    return this.previews.preview({ lessonId: params.id, query, user });
   }
 
   @Route(routes.add)

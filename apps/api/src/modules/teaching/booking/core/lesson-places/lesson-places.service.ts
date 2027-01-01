@@ -1,15 +1,14 @@
 import {
   meetingModeOf,
-  type PlacePreview,
+  type PlaceAction,
   type PlaceResult,
-  type PlaceScope,
+  type StudentRemove,
   usesPlatform,
 } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { gateConfirmations } from '@/common/rules/confirmations';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules';
-import { MessageSender } from '@/modules/messaging/whatsapp';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import {
   confirmationDrafts,
@@ -17,16 +16,18 @@ import {
 } from '@/modules/teaching/booking/core/booking.messages';
 import { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import type { BookingStudent } from '@/modules/teaching/booking/core/types';
+import { TeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.service';
 import { LessonPlaceGuard } from './lesson-places.guard';
 import { placeWrite } from './lesson-places.plan';
 import { LessonPlacesRepo } from './lesson-places.repo';
-import type { AddInput, PlaceLesson, PreviewInput, RemoveInput } from './lesson-places.types';
+import type { PlaceChange } from './lesson-places.schemas';
+import type { AddInput, PlaceLesson, RemoveInput } from './lesson-places.types';
 
 @Injectable()
 export class LessonPlaceDeps {
   constructor(
     readonly policy: NotificationPolicy,
-    readonly sender: MessageSender,
+    readonly alert: TeacherAlert,
     readonly events: LessonEvents,
     readonly settings: BookingSettings,
   ) {}
@@ -42,40 +43,36 @@ export class LessonPlaces {
     private readonly deps: LessonPlaceDeps,
   ) {}
 
-  async preview({ lessonId, query, user }: PreviewInput): Promise<PlacePreview> {
-    await this.guard.student(query.studentId, user);
-    const lesson = await this.repo.lesson(lessonId);
-    const asked = { lessonId, ...query, scope: 'remaining' as PlaceScope };
-    const [targets, balance, told] = await Promise.all([
-      lesson.running ? this.repo.targets(asked) : null,
-      this.repo.packageOf(query.studentId),
-      query.action === 'add' && this.deps.policy.isOn('booking_confirmation'),
-    ]);
-    return { remaining: targets?.length ?? null, package: balance, family_told: told };
-  }
-
   async add({ lessonId, body, user }: AddInput): Promise<PlaceResult> {
     const { studentId, scope, counted } = body;
     const student = await this.guard.student(studentId, user);
-    const lesson = await this.repo.lesson(lessonId);
+    const lesson = await this.guard.lesson(lessonId, user);
     const targets = await this.repo.targets({ lessonId, studentId, scope, action: 'add' });
     await this.guard.assertFree({ lesson, studentId, targets });
     const messages = await this.confirmation(lesson, student);
     const input = { lessonId, actorId: user.id, body };
     const done = await this.repo.change(placeWrite(input, { action: 'add', counted, messages }));
-    await this.deps.events.changed(done.lessons);
-    const told = messages.length > 0;
-    if (told) void this.deps.sender.kick();
-    return { lessons: done.lessons.length, family_told: told };
+    await this.changed(done, body, 'add');
+    return { lessons: done.lessons.length, family_told: messages.length > 0 };
   }
 
   async remove({ lessonId, body, user }: RemoveInput): Promise<PlaceResult> {
     await this.guard.student(body.studentId, user);
+    await this.guard.lesson(lessonId, user);
     const input = { lessonId, actorId: user.id, body };
     const place = { action: 'remove' as const, counted: null, messages: [] as [] };
     const done = await this.repo.change(placeWrite(input, place));
-    await this.deps.events.changed(done.lessons);
+    await this.changed(done, body, 'remove');
     return { lessons: done.lessons.length, family_told: false };
+  }
+
+  /** The balances, and the teacher as after a booking; a replay told them already. */
+  private async changed(done: PlaceChange, body: StudentRemove, action: PlaceAction) {
+    await this.deps.events.changed(done.lessons);
+    if (done.replayed) return;
+    const change = { id: body.clientRequestId, action, scope: body.scope };
+    const about = { lessonIds: done.lessons, studentIds: [body.studentId], change };
+    await this.deps.alert.toTeachers({ ...about, kind: 'package' });
   }
 
   /** As a booking: no fixed link for a teacher in our classroom, nothing while the rule is off. */

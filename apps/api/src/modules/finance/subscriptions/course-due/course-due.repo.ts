@@ -116,13 +116,17 @@ export class CourseDueRepo {
 
   /**
    * The students among `studentIds` with weekly lessons still running (or paused) that no package
-   * of their own holds: an imported course, or another family's they have a place on (R-SCH-13).
+   * of their own holds: an imported course, or another family's where their place uses the package
+   * (R-SCH-13). A free place uses none, so the paid package still waits for its days.
    */
   private async legacy(studentIds: readonly string[], now: Date): Promise<Set<string>> {
     if (studentIds.length === 0) return new Set();
     const { data, error } = await this.db
       .from('schedule_rule_students')
-      .select('student_id, rule:schedule_rules!inner(starts_on, ends_on, package, status, sub:subscriptions(student_id))')
+      .select(
+        'student_id, rule:schedule_rules!inner(starts_on, ends_on, package, status, sub:subscriptions(student_id))',
+      )
+      .eq('counted', true)
       .in('student_id', [...studentIds])
       .in('rule.status', ['active', 'paused']);
     if (error) throw pgError(error);

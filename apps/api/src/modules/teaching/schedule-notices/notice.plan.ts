@@ -22,6 +22,8 @@ interface PushTo {
   profileId: string | null;
   tz: string;
   names: readonly string[];
+  /** The student a tap opens: the recipient's own, never one of another family on the lesson. */
+  studentId: string | undefined;
   at: Date;
 }
 interface MessageTo {
@@ -55,6 +57,8 @@ export function families(students: readonly NoticeStudent[]): Family[] {
   return [...byGuardian.values()];
 }
 
+const namesOf = (students: readonly NoticeStudent[]): string[] => students.map((s) => s.name);
+
 /** One profile's bell / push; none for the person who made the change or a profile-less one. */
 function push(notice: Notice, to: PushTo): PushTarget | null {
   if (!to.profileId || to.profileId === notice.actorId) return null;
@@ -65,8 +69,7 @@ function push(notice: Notice, to: PushTo): PushTarget | null {
   if (notice.from) vars.from = lessonWhenText(notice.from, to.tz);
   const data: Record<string, string> = {};
   if (notice.lessonId) data.lessonId = notice.lessonId;
-  const studentId = notice.students[0]?.id;
-  if (studentId) data.studentId = studentId;
+  if (to.studentId) data.studentId = to.studentId;
   return {
     kind: notice.key,
     subject: notice.subject,
@@ -90,8 +93,6 @@ function message(notice: Notice, to: MessageTo, now: Date): QueuedMessage | null
   });
 }
 
-const namesOf = (students: readonly NoticeStudent[]): string[] => students.map((s) => s.name);
-
 function add(plan: NoticePlan, parts: { row?: QueuedMessage | null; bell?: PushTarget | null }) {
   if (parts.row) plan.messages.push(parts.row);
   if (parts.bell) plan.pushes.push(parts.bell);
@@ -100,13 +101,17 @@ function add(plan: NoticePlan, parts: { row?: QueuedMessage | null; bell?: PushT
 /** Each teacher: WhatsApp while still on staff with a number, and their bell. */
 function teacherParts(notice: Notice, now: Date, plan: NoticePlan): void {
   const names = namesOf(notice.students);
+  const studentId = notice.students[0]?.id;
   for (const { teacher, at } of notice.teachers) {
     const { tz } = teacher;
     const template = noticeTemplate(notice, { name: teacher.display_name_ar, tz, names, at });
     const phone = staffReachable(teacher) ? teacher.phone_e164 : null;
     const to = { to: `t:${teacher.id}`, guardianId: null, template };
     const row = phone ? message(notice, { ...to, phone }, now) : null;
-    add(plan, { row, bell: push(notice, { profileId: teacher.profile_id, tz, names, at }) });
+    add(plan, {
+      row,
+      bell: push(notice, { profileId: teacher.profile_id, tz, names, studentId, at }),
+    });
   }
 }
 
@@ -120,8 +125,9 @@ function familyParts(notice: Notice, now: Date, plan: NoticePlan): void {
     if (notice.familyWhatsApp) add(plan, { row: message(notice, { ...to, template }, now) });
     // An adult student who is their own guardian shares the profile: one bell.
     const own = students.filter((s) => s.profile_id !== guardian.profile_id);
-    for (const p of [guardian, ...own]) {
-      add(plan, { bell: push(notice, { profileId: p.profile_id, tz: p.tz, names, at }) });
+    const first = { ...guardian, id: students[0]?.id };
+    for (const { id: studentId, profile_id: profileId, tz } of [first, ...own]) {
+      add(plan, { bell: push(notice, { profileId, tz, names, studentId, at }) });
     }
   }
 }

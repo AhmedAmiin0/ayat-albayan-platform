@@ -3,9 +3,10 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { conflict } from '@/common/http/errors';
+import { throwShared } from '@/common/rules/course-tie';
 import { MoneyWrites } from '@/modules/finance/subscriptions';
 import { CourseStopRepo } from './course-stop.repo';
-import { storedOwed, toResult, toStopped } from './course-stop.mapper';
+import { storedOwed, toResult, toStopped, type StopPlan } from './course-stop.mapper';
 import { StopRefundGate, type OwedDecision, type RefundSub } from './refund';
 
 interface PreviewInput {
@@ -42,7 +43,7 @@ export class CourseStop {
       this.repo.plan(sub.id, new Date()),
       this.repo.paid(sub),
     ]);
-    if (stopped === null && plan.unattributed) throw conflict('course_unattributed');
+    if (stopped === null) await this.assertOwn(plan);
     const live = stopped === null;
     const subRef = { id: sub.id, studentId, currency: sub.currency };
     const [refund, owe, starts] = await Promise.all([
@@ -62,6 +63,12 @@ export class CourseStop {
       owe,
       stopped,
     };
+  }
+
+  /** 409 course_unattributed, with who shares the course when a student does (R-SCH-14). */
+  private async assertOwn(plan: StopPlan): Promise<void> {
+    throwShared(await this.repo.tie(plan));
+    if (plan.unattributed) throw conflict('course_unattributed');
   }
 
   async stop({ studentId, body, actor }: StopInput): Promise<CourseStopResult> {

@@ -147,6 +147,7 @@ GET /lessons/:id/report-form access=reports.read guards=- code=- ReportEntryCont
 GET /lessons/:id/resources access=lessons.read guards=- code=- LessonResourcesController.staffList
 GET /lessons/:id/ring access=classroom.join guards=- code=- LessonCallController.staffState
 GET /lessons/:id/student-places access=booking.write guards=- code=- LessonPlacesController.preview
+GET /lessons/:id/students access=booking.write guards=- code=- LessonPlacesController.students
 GET /lessons/:id/word-marks access=reports.read guards=- code=- WordMarksController.list
 GET /lessons/day access=lessons.read guards=- code=- LessonsController.day
 GET /lessons/month access=lessons.read guards=- code=- LessonsController.month

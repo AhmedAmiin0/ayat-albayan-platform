@@ -5,6 +5,7 @@ import {
   ADDED,
   ADMIN,
   BODY,
+  FIRST,
   GUARDIAN,
   LESSON,
   NEXT,
@@ -39,7 +40,10 @@ describe('adding a student to a booked lesson (R-SCH-13)', () => {
       }),
     );
     expect(m.events.changed).toHaveBeenCalledWith([LESSON, NEXT]);
-    expect(m.sender.kick).toHaveBeenCalledOnce();
+    expect(m.alert.toTeachers).toHaveBeenCalledWith({
+      ...{ lessonIds: [LESSON, NEXT], studentIds: [ADDED], kind: 'package' },
+      change: { id: BODY.clientRequestId, action: 'add', scope: 'remaining' },
+    });
   });
 
   it('only the added family gets the confirmation, for the first lesson in its own clock', async () => {
@@ -59,7 +63,6 @@ describe('adding a student to a booked lesson (R-SCH-13)', () => {
     m.policy.isOn.mockResolvedValue(false);
     expect(await places.add(ASK)).toEqual({ lessons: 2, family_told: false });
     expect(m.repo.change).toHaveBeenCalledWith(expect.objectContaining({ messages: [] }));
-    expect(m.sender.kick).not.toHaveBeenCalled();
   });
 
   it("a clash in the student's own week is refused; the teacher's is nobody's business here", async () => {
@@ -95,6 +98,13 @@ describe('adding a student to a booked lesson (R-SCH-13)', () => {
       body: { code: 'not_your_student' },
     });
     m.scope.of.mockResolvedValue({ ...NOBODY, studentIds: [ADDED] });
+    // The lesson is another family's alone: it does not exist for this assistant.
+    expect(await answerOfRejection(places.add(hers))).toMatchObject({
+      status: 404,
+      body: { code: 'lesson_not_found' },
+    });
+    expect(m.repo.change).not.toHaveBeenCalled();
+    m.scope.of.mockResolvedValue({ ...NOBODY, studentIds: [ADDED, FIRST] });
     expect(await places.add(hers)).toMatchObject({ lessons: 2 });
     expect(await places.add(ASK)).toMatchObject({ lessons: 2 });
   });

@@ -1,8 +1,17 @@
 import { courseChangeCheckSchema } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { answerOfRejection } from '@/common/db/testing/db-answer';
 import { errorCode } from '@/common/http/errors';
-import { BODY, RULE_A, S1, SALES, setup } from '@/modules/teaching/booking/course-change/course-change.fakes';
-import type { ChangeRule, CourseRuleRef } from '@/modules/teaching/booking/course-change/course-change.repo';
+import {
+  BODY,
+  RULE_A,
+  SALES,
+  setup,
+} from '@/modules/teaching/booking/course-change/course-change.fakes';
+import type {
+  ChangeRule,
+  CourseRuleRef,
+} from '@/modules/teaching/booking/course-change/course-change.repo';
 
 // PR #464 review B2 (migration 991): a course whose rule has no subscription_id (imported, calendar
 // handover, admin booking) is found through course_rules_of. Its lessons count only inside the
@@ -53,11 +62,14 @@ describe('CourseChange — a rule without subscription_id', () => {
     expect((await service.check(check(), SALES)).remaining).toBe(5);
   });
 
-  it("a lesson that holds another family's student is not moved: 409 course_unattributed", async () => {
+  it('a course another student shares is not moved: 409 names who to take off first', async () => {
     const t = setup({ rules: [RULE_A] });
-    const open = { id: 'l9', status: 'scheduled', rule_id: 'ra', student_ids: [S1, 'guest'] };
-    t.lessons.openFrom.mockResolvedValue([open]);
-    expect(await failed(t.service.check(check(), SALES))).toBe('course_unattributed');
+    const tie = { student: 'ليان', startsAt: '2026-10-19T14:00:00.000Z' };
+    t.queries.tie.mockResolvedValue(tie);
+    expect(await answerOfRejection(t.service.check(check(), SALES))).toMatchObject({
+      status: 409,
+      body: { code: 'course_unattributed', ...tie },
+    });
   });
 
   it('a group rule or one running into the next package: 409 course_unattributed', async () => {

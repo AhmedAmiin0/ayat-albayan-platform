@@ -13,11 +13,6 @@ import type { CourseChangeDeps, CourseChangeWriter } from './course-change.write
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 
 export const S1 = 'c0000000-0000-4000-8000-000000000001';
-/** The one lesson a change moves. */
-export const OPEN_LESSON = {
-  ...{ id: 'l9', status: 'scheduled', rule_id: 'ra' },
-  student_ids: [S1],
-};
 export const SUB_ID = '00000000-0000-4000-8000-000000000001';
 export const REQUEST_ID = '00000000-0000-4000-8000-0000000000aa';
 export const SUB: CourseSub = {
@@ -76,6 +71,7 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[]; fit?: Teacher
     subscription: vi.fn().mockResolvedValue(SUB),
     rules: vi.fn().mockResolvedValue(o.rules ?? [RULE_A, RULE_B]),
     others: vi.fn().mockResolvedValue([]),
+    tie: vi.fn().mockResolvedValue(null),
     contacts: vi.fn().mockResolvedValue([
       {
         id: S1,
@@ -89,9 +85,7 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[]; fit?: Teacher
   // Every Mon/Wed lesson up to the change point exists (none to project); the course used none yet.
   const lessons = {
     ofCourse: vi.fn().mockResolvedValue([]),
-    openFrom: vi
-      .fn()
-      .mockResolvedValue([{ id: 'l9', status: 'scheduled', rule_id: 'ra', student_ids: [S1] }]),
+    openFrom: vi.fn().mockResolvedValue([{ id: 'l9', status: 'scheduled', rule_id: 'ra' }]),
     held: vi.fn().mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21'])),
   };
   const scope = {

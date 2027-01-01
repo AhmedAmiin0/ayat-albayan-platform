@@ -46,8 +46,13 @@ describe('POST /sales/booking/course/change[/check] with sales.renew_any', () =>
   const checker = { check: vi.fn() };
   const writer = { replay: vi.fn(), apply: vi.fn() };
   const queries = {
-    subscription: vi.fn(), rules: vi.fn(), others: vi.fn(),
-    contacts: vi.fn(), teacherLink: vi.fn(), teacherMode: vi.fn(),
+    subscription: vi.fn(),
+    rules: vi.fn(),
+    others: vi.fn(),
+    tie: vi.fn(),
+    contacts: vi.fn(),
+    teacherLink: vi.fn(),
+    teacherMode: vi.fn(),
   };
   const lessons = { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn() };
   const post = (token: string, url: string, body: object) =>

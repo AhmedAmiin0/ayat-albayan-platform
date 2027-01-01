@@ -60,6 +60,12 @@ describe('CourseDueRepo (owner 2026-11-06)', () => {
     expect(await new CourseDueRepo(fakeDb(on('st-a')).db).unbooked('a', NOW)).not.toBeNull();
   });
 
+  it('a free place on weekly lessons uses no package: only counted ones are read', async () => {
+    const t = fakeDb({ subscriptions: [{ data: row('a') }], schedule_rule_students: [{ data: [] }] });
+    expect(await new CourseDueRepo(t.db).unbooked('a', NOW)).not.toBeNull();
+    expect(t.argsOf('schedule_rule_students', 'eq')).toEqual(['counted', true]);
+  });
+
   it('overdue: active 2 h+ (latest activation), no course, not on a running imported course', async () => {
     const t = fakeDb({
       audit_log: [{ data: [

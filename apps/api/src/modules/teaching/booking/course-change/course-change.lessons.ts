@@ -6,11 +6,7 @@ import { readAll } from '@/common/db/read-all';
 import { generatedKey } from '@/modules/teaching/scheduling/rules/rule-projection';
 import type { OpenCourseLesson } from './course-change.repo';
 
-export type MovedLesson = OpenCourseLesson & {
-  rule_id: string | null;
-  starts_at: string;
-  student_ids: string[];
-};
+export type MovedLesson = OpenCourseLesson & { rule_id: string | null; starts_at: string };
 /** A lesson of the course, its rule and local day (a rule without subscription_id is bounded). */
 interface CourseLesson extends CourseLessonFact {
   id: string;
@@ -58,10 +54,10 @@ export class CourseLessonRepo {
    * chargeable false); their starts tell who hears it (CourseChangeNotices).
    */
   async openFrom(ruleIds: readonly string[], cutoff: Date): Promise<MovedLesson[]> {
-    const rows = await readAll((from, to) =>
+    return readAll((from, to) =>
       this.db
         .from('lessons')
-        .select('id, status, rule_id, starts_at, lesson_students(student_id)')
+        .select('id, status, rule_id, starts_at')
         .in('rule_id', [...ruleIds])
         .in('status', [...OPEN_LESSON_STATUSES])
         .gte('starts_at', cutoff.toISOString())
@@ -69,10 +65,6 @@ export class CourseLessonRepo {
         .order('id')
         .range(from, to),
     );
-    return rows.map(({ lesson_students: on, ...lesson }) => ({
-      ...lesson,
-      student_ids: on.map((s) => s.student_id),
-    }));
   }
 
   /**

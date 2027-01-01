@@ -5,12 +5,14 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import type { LessonEvents } from '@/common/infra/events/lesson-events';
 import type { TeacherFit } from '@/modules/people/teachers';
 import type { NotificationPolicy } from '@/modules/messaging/notification-rules';
-import type { MessageSender } from '@/modules/messaging/whatsapp';
 import type { BookingSettings } from '@/modules/teaching/booking/booking.settings';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 import type { ConflictChecker } from '@/modules/teaching/scheduling';
-import { LessonPlaceGuard } from './lesson-places.guard';
+import type { TeacherAlert } from '@/modules/teaching/booking/teacher/teacher-alert.service';
+import type { PlaceFactsRepo } from './lesson-places.facts.repo';
+import { LessonPlaceGuard, LessonPlaceReads } from './lesson-places.guard';
+import { LessonPlacePreviews } from './lesson-places.preview';
 import type { LessonPlacesRepo } from './lesson-places.repo';
 import { LessonPlaceDeps, LessonPlaces } from './lesson-places.service';
 
@@ -18,7 +20,7 @@ export const LESSON = '00000000-0000-4000-8000-0000000000a1';
 export const NEXT = '00000000-0000-4000-8000-0000000000a2';
 export const RULE = '00000000-0000-4000-8000-0000000000b1';
 export const TEACHER = '00000000-0000-4000-8000-0000000000c1';
-const FIRST = '00000000-0000-4000-8000-0000000000d1';
+export const FIRST = '00000000-0000-4000-8000-0000000000d1';
 export const ADDED = '00000000-0000-4000-8000-0000000000d2';
 const REQUEST = '00000000-0000-4000-8000-0000000000e1';
 const START = '2027-02-01T14:00:00.000Z';
@@ -42,6 +44,9 @@ export const LESSON_ROW = {
   ...{ id: LESSON, rule_id: RULE, teacher_id: TEACHER, starts_at: START, ends_at: END },
   meeting_link: 'https://meet.example/room',
   running: true,
+  paused: false,
+  owner_id: FIRST as string | null,
+  student_ids: [FIRST],
 };
 const TARGETS = [
   { lesson_id: LESSON, starts_at: START, ends_at: END },
@@ -54,8 +59,16 @@ export function placesHarness() {
     repo: {
       lesson: vi.fn(async () => LESSON_ROW),
       targets: vi.fn(async () => TARGETS),
-      packageOf: vi.fn(async (): Promise<object | null> => ({ lessons_left: 5, lessons_total: 8 })),
+      students: vi.fn(async (): Promise<object[]> => []),
       change: vi.fn(async () => ({ lessons: [LESSON, NEXT], replayed: false })),
+    },
+    facts: {
+      packageOf: vi.fn(async (): Promise<object | null> => ({
+        ...{ lessons_left: 5, lessons_total: 8, starts_on: '2027-01-01' },
+      })),
+      tzOf: vi.fn(async () => 'Asia/Riyadh'),
+      booked: vi.fn(async (): Promise<object[]> => []),
+      withFiles: vi.fn(async (): Promise<string[]> => []),
     },
     booking: {
       students: vi.fn(async (): Promise<object[]> => [
@@ -68,22 +81,28 @@ export function placesHarness() {
     checker: { check: vi.fn(async (): Promise<object[]> => []) },
     settings: { read: vi.fn(async () => ({ meeting_link_auto: false })) },
     policy: { isOn: vi.fn(async () => true) },
-    sender: { kick: vi.fn(async () => undefined) },
+    alert: { toTeachers: vi.fn(async () => undefined) },
     events: { changed: vi.fn(async () => undefined) },
   };
   const repo = m.repo as unknown as LessonPlacesRepo;
   const booking = m.booking as unknown as BookingRepo;
   const guard = new LessonPlaceGuard(
-    booking,
+    new LessonPlaceReads(booking, repo),
     m.scope as unknown as SalesBookingScope,
     m.fit as unknown as TeacherFit,
     m.checker as unknown as ConflictChecker,
   );
+  const policy = m.policy as unknown as NotificationPolicy;
   const deps = new LessonPlaceDeps(
-    m.policy as unknown as NotificationPolicy,
-    m.sender as unknown as MessageSender,
+    policy,
+    m.alert as unknown as TeacherAlert,
     m.events as unknown as LessonEvents,
     m.settings as unknown as BookingSettings,
   );
-  return { m, places: new LessonPlaces(repo, booking, guard, deps) };
+  const facts = m.facts as unknown as PlaceFactsRepo;
+  return {
+    m,
+    places: new LessonPlaces(repo, booking, guard, deps),
+    previews: new LessonPlacePreviews(repo, facts, guard, policy),
+  };
 }

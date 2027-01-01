@@ -45,8 +45,18 @@ export const rpcOut = (over: Partial<RpcOut> = {}): RpcOut => ({
 export function pauseMocks() {
   return {
     queries: {
-      call: vi.fn(), studentExists: vi.fn(), pauses: vi.fn(), pause: vi.fn(), openPause: vi.fn(), due: vi.fn(), dueStarts: vi.fn(), previewStarts: vi.fn(),
-      pausedBack: vi.fn(), lessons: vi.fn(), liftLegacyPause: vi.fn(),
+      call: vi.fn(),
+      studentExists: vi.fn(),
+      pauses: vi.fn(),
+      pause: vi.fn(),
+      openPause: vi.fn(),
+      due: vi.fn(),
+      dueStarts: vi.fn(),
+      previewStarts: vi.fn(),
+      pausedBack: vi.fn(),
+      tie: vi.fn(),
+      lessons: vi.fn(),
+      liftLegacyPause: vi.fn(),
     },
     follow: { after: vi.fn(), liftedLegacy: vi.fn(), paused: vi.fn(), resumed: vi.fn() },
   };

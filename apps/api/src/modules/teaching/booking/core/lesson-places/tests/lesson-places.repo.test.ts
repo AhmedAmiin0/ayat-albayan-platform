@@ -20,7 +20,8 @@ describe('LessonPlacesRepo.change', () => {
   it.each([
     'lesson_changed',
     'student_clash',
-    'last_student',
+    'course_owner',
+    'last_of_rule',
     'course_paused',
     'already_on_lesson',
   ])('%s raised by the database is 409 with its code', async (code) => {
@@ -28,6 +29,17 @@ describe('LessonPlacesRepo.change', () => {
       status: 409,
       body: { code },
     });
+  });
+
+  it('the last student: names the lesson to cancel first, when the database said it', async () => {
+    const details = '|2027-02-01T14:00:00+00:00';
+    const alone = { error: { ...raised('last_student').error, details } };
+    expect(await answerOfRejection(change(alone))).toMatchObject({
+      status: 409,
+      body: { code: 'last_student', startsAt: '2027-02-01T14:00:00.000Z' },
+    });
+    const { body } = await answerOfRejection(change(raised('last_student')));
+    expect(body).toEqual({ code: 'last_student', message: 'last_student' });
   });
 
   it('an unknown lesson is 404, anything else 500', async () => {
@@ -40,20 +52,30 @@ describe('LessonPlacesRepo.change', () => {
   });
 });
 
-describe('LessonPlacesRepo.packageOf', () => {
-  const packageOf = (status: string, remaining = 3) => {
-    const { db } = fakeDb({
-      subscriptions: [{ data: [{ id: 's1', status }] }],
-      v_subscription_balance: [{ data: { remaining, lessons_total: 8 } }],
-    });
-    return new LessonPlacesRepo(db).packageOf('student');
-  };
-
-  it.each(['active', 'unpaid'])('a package that is %s runs: its lessons left', async (status) => {
-    expect(await packageOf(status)).toEqual({ lessons_left: 3, lessons_total: 8 });
+describe('LessonPlacesRepo reads', () => {
+  const place = (id: string, counted = true) => ({
+    ...{ student_id: id, counted },
+    student: { name: `name-${id}`, code: null },
+  });
+  const view = (id: string, counted: boolean, on_lesson: boolean) => ({
+    ...{ id, name: `name-${id}`, code: null, counted, on_lesson },
   });
 
-  it.each(['cancelled', 'expired', 'paused'])('one that is %s does not', async (status) => {
-    expect(await packageOf(status)).toBeNull();
+  it('the lesson: whose package its rule carries, and who is on it', async () => {
+    const rule = { status: 'paused', sub: { student_id: 's1' } };
+    const row = { id: LESSON, rule, lesson_students: [{ student_id: 's2' }] };
+    const repo = new LessonPlacesRepo(fakeDb({ lessons: [{ data: row }] }).db);
+    expect(await repo.lesson(LESSON)).toEqual({
+      ...{ id: LESSON, running: false, paused: true, owner_id: 's1', student_ids: ['s2'] },
+    });
+  });
+
+  it('the students: those on the lesson, then those on its weekly rule alone', async () => {
+    const rule = { schedule_rule_students: [place('s1'), place('s3')] };
+    const row = { lesson_students: [place('s1'), place('s2', false)], rule };
+    const repo = new LessonPlacesRepo(fakeDb({ lessons: [{ data: row }] }).db);
+    expect(await repo.students(LESSON)).toEqual([
+      ...[view('s1', true, true), view('s2', false, true), view('s3', true, false)],
+    ]);
   });
 });

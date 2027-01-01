@@ -12,7 +12,6 @@ import { SalesRepo } from '@/modules/sales/sales/shared';
 import { ConflictChecker, RuleExtendService } from '@/modules/teaching/scheduling';
 import {
   BODY,
-  OPEN_LESSON,
   RULE_A,
   RULE_B,
   S1,
@@ -34,6 +33,7 @@ export const T_OLD = 't1';
 export const T_NEW = '00000000-0000-4000-8000-0000000000e2';
 export const ADMIN = ROLE_ADMIN;
 export const SALES = ROLE_SALES;
+/** An assistant who owns no student (the rule, when enforced, refuses her). */
 const NOT_MINE = { leadIds: [], guardianIds: [], studentIds: [], phones: [] };
 export const RESULT = { subscriptionId: SUB_ID, ruleIds: ['n1', 'n2'], endsOn: '2026-11-17' };
 
@@ -45,7 +45,7 @@ function mocks() {
       subscription: vi.fn(),
       rules: vi.fn(),
       course: vi.fn(),
-      others: vi.fn(),
+      ...{ others: vi.fn(), tie: vi.fn() },
       contacts: vi.fn(),
       teacherLink: vi.fn(),
       teacherMode: vi.fn(),
@@ -86,7 +86,7 @@ function reset(m: ReturnType<typeof mocks>): void {
   m.queries.teacherLink.mockResolvedValue(null);
   m.queries.teacherMode.mockResolvedValue(null);
   m.lessons.ofCourse.mockResolvedValue([]);
-  m.lessons.openFrom.mockResolvedValue([OPEN_LESSON]);
+  m.lessons.openFrom.mockResolvedValue([{ id: 'l9', status: 'scheduled', rule_id: 'ra' }]);
   m.lessons.held.mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21']));
   m.sales.ownership.mockResolvedValue(NOT_MINE);
   const balance = { student_id: S1, remaining: 0, current: null, packages: [] };

@@ -47,6 +47,12 @@ function eventsFor(row: Pick<LessonRow, 'status'>, role: Role | null): LessonEve
   return role === 'admin' ? all : all.filter((e) => TEACHER_EVENTS.has(e));
 }
 
+const OFFICE: readonly (Role | null)[] = ['admin', 'sales'];
+
+/** The office alone sees that a place is free: it is money, and another family's. */
+const freePlace = (place: { counted?: boolean }, role: Role | null): { free?: true } =>
+  OFFICE.includes(role) && place.counted === false ? { free: true } : {};
+
 /** DB row → API view (snake_case, instants ISO UTC). R-LES-01, R-LES-03, R-SCH-03. */
 export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
   const reports = readerWindow(ctx);
@@ -58,6 +64,7 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
       tz: s.student?.tz ?? '',
       attendance: s.attendance,
       chargeable: s.chargeable,
+      ...freePlace(s, ctx.role),
       seq: ctx.seq.get(`${row.id}:${s.student_id}`) ?? null,
       makeup: activeMakeup(row, s.student_id),
       report: lessonReport(s.report, reports),

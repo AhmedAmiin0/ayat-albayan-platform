@@ -45,6 +45,20 @@ describe('GET /students/:id/course-stop', () => {
     expect([res.statusCode, res.json().code]).toEqual([409, 'course_unattributed']);
   });
 
+  it('a course another student shares: 409 names who to take off first', async () => {
+    const tie = { student: 'ليان', startsAt: '2026-11-18T14:00:00.000Z' };
+    t.m.repo.tie.mockResolvedValue(tie);
+    const res = await t.call({
+      method: 'GET',
+      url: `${URL}?subscriptionId=${SUB}`,
+      token: 'admin',
+    });
+    expect([res.statusCode, res.json()]).toMatchObject([
+      409,
+      { code: 'course_unattributed', ...tie },
+    ]);
+  });
+
   it('a stopped package shows who / when / why and nothing left to cancel', async () => {
     t.m.repo.subscription.mockResolvedValue(stamped);
     const res = await t.call({ method: 'GET', url: `${URL}?subscriptionId=${SUB}`, token: 'admin' });

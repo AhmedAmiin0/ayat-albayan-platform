@@ -17,11 +17,7 @@ const RULES = [
   { ...SUN, ...Y, id: 'y-sun' },
   { ...TUE, ...Y, id: 'y-tue', first_rule_id: 'y-sun' },
 ];
-const LESSON = {
-  status: 'scheduled',
-  starts_at: '2026-10-25T14:00:00.000Z',
-  student_ids: [] as string[],
-};
+const LESSON = { status: 'scheduled', starts_at: '2026-10-25T14:00:00.000Z' };
 const HIS = { ...LESSON, id: 'x-lesson', rule_id: 'x-sun' };
 const AFTER = {
   ...LESSON,

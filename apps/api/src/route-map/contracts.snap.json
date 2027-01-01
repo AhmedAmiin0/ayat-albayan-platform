@@ -14699,6 +14699,9 @@
         "unpaid": {
          "type": "boolean"
         },
+        "free": {
+         "type": "boolean"
+        },
         "makeup": {
          "anyOf": [
           {
@@ -15282,6 +15285,9 @@
          ]
         },
         "unpaid": {
+         "type": "boolean"
+        },
+        "free": {
          "type": "boolean"
         },
         "makeup": {
@@ -17658,6 +17664,9 @@
       }
      ]
     },
+    "owner": {
+     "type": "boolean"
+    },
     "package": {
      "anyOf": [
       {
@@ -17672,16 +17681,61 @@
          "type": "integer",
          "minimum": -9007199254740991,
          "maximum": 9007199254740991
+        },
+        "booked": {
+         "type": "object",
+         "properties": {
+          "one": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "remaining": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "one",
+          "remaining"
+         ]
+        },
+        "starts_on": {
+         "type": "string",
+         "format": "date",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "early": {
+         "type": "boolean"
         }
        },
        "required": [
         "lessons_left",
-        "lessons_total"
+        "lessons_total",
+        "booked",
+        "starts_on",
+        "early"
        ]
       },
       {
        "type": "null"
       }
+     ]
+    },
+    "has_files": {
+     "type": "object",
+     "properties": {
+      "one": {
+       "type": "boolean"
+      },
+      "remaining": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "one",
+      "remaining"
      ]
     },
     "family_told": {
@@ -17690,8 +17744,70 @@
    },
    "required": [
     "remaining",
+    "owner",
     "package",
+    "has_files",
     "family_told"
+   ]
+  }
+ },
+ "GET /lessons/:id/students": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "students": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "code": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "counted": {
+        "type": "boolean"
+       },
+       "on_lesson": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "code",
+       "counted",
+       "on_lesson"
+      ]
+     }
+    }
+   },
+   "required": [
+    "students"
    ]
   }
  },
@@ -18119,6 +18235,9 @@
          ]
         },
         "unpaid": {
+         "type": "boolean"
+        },
+        "free": {
          "type": "boolean"
         },
         "makeup": {
@@ -19038,6 +19157,9 @@
            ]
           },
           "unpaid": {
+           "type": "boolean"
+          },
+          "free": {
            "type": "boolean"
           },
           "makeup": {
@@ -34525,7 +34647,8 @@
         "already_cancelled",
         "has_payments",
         "has_lessons",
-        "has_commission"
+        "has_commission",
+        "course_unattributed"
        ]
       },
       {
@@ -34537,6 +34660,31 @@
      "type": "integer",
      "minimum": 0,
      "maximum": 9007199254740991
+    },
+    "shared": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "student": {
+         "type": "string"
+        },
+        "startsAt": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "student",
+        "startsAt"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    },
    "required": [
@@ -43308,6 +43456,9 @@
           "unpaid": {
            "type": "boolean"
           },
+          "free": {
+           "type": "boolean"
+          },
           "makeup": {
            "anyOf": [
             {
@@ -48187,6 +48338,9 @@
          ]
         },
         "unpaid": {
+         "type": "boolean"
+        },
+        "free": {
          "type": "boolean"
         },
         "makeup": {
@@ -59252,6 +59406,9 @@
           ]
          },
          "unpaid": {
+          "type": "boolean"
+         },
+         "free": {
           "type": "boolean"
          },
          "makeup": {
@@ -78424,6 +78581,9 @@
        "unpaid": {
         "type": "boolean"
        },
+       "free": {
+        "type": "boolean"
+       },
        "makeup": {
         "anyOf": [
          {
@@ -79003,6 +79163,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -80314,6 +80477,9 @@
        "unpaid": {
         "type": "boolean"
        },
+       "free": {
+        "type": "boolean"
+       },
        "makeup": {
         "anyOf": [
          {
@@ -80893,6 +81059,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -81755,6 +81924,9 @@
         "unpaid": {
          "type": "boolean"
         },
+        "free": {
+         "type": "boolean"
+        },
         "makeup": {
          "anyOf": [
           {
@@ -82325,6 +82497,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -82915,6 +83090,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -84177,6 +84355,9 @@
        "unpaid": {
         "type": "boolean"
        },
+       "free": {
+        "type": "boolean"
+       },
        "makeup": {
         "anyOf": [
          {
@@ -84864,6 +85045,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -85793,6 +85977,9 @@
        "unpaid": {
         "type": "boolean"
        },
+       "free": {
+        "type": "boolean"
+       },
        "makeup": {
         "anyOf": [
          {
@@ -86070,7 +86257,7 @@
       },
       "lessons": {
        "type": "integer",
-       "minimum": 1,
+       "minimum": 0,
        "maximum": 9007199254740991
       }
      },
@@ -86191,7 +86378,7 @@
       },
       "lessons": {
        "type": "integer",
-       "minimum": 1,
+       "minimum": 0,
        "maximum": 9007199254740991
       }
      },
@@ -109253,6 +109440,9 @@
           "unpaid": {
            "type": "boolean"
           },
+          "free": {
+           "type": "boolean"
+          },
           "makeup": {
            "anyOf": [
             {
@@ -114908,6 +115098,9 @@
        "unpaid": {
         "type": "boolean"
        },
+       "free": {
+        "type": "boolean"
+       },
        "makeup": {
         "anyOf": [
          {
@@ -115488,6 +115681,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -116079,6 +116275,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -116951,6 +117150,9 @@
        "unpaid": {
         "type": "boolean"
        },
+       "free": {
+        "type": "boolean"
+       },
        "makeup": {
         "anyOf": [
          {
@@ -117530,6 +117732,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {

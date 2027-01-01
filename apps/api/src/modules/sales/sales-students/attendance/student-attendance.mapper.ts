@@ -39,6 +39,9 @@ interface RowOptions {
   reader: AttendanceReader;
 }
 
+/** A lesson read without the student's own row is no trial of theirs. */
+const NO_PLACE = { chargeable: true, counted: true };
+
 /** One lesson as a log row (no `report` key: the teacher's table adds it). */
 function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
   const own = l.own[0];
@@ -56,7 +59,7 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
     report_sent: o.reportId !== null,
     report_id: o.reportId,
     cancel_reason: reasonShown[o.reader](l) ? text(l.cancel_reason) : null,
-    is_trial: isTrialLesson(l, own?.chargeable ?? true),
+    is_trial: isTrialLesson(l, own ?? NO_PLACE),
     is_makeup: l.makeup_of_id !== null,
     is_rescheduled: l.rescheduled_from_id !== null,
     ...moved,
