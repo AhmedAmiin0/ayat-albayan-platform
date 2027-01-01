@@ -25,6 +25,7 @@ export interface WordSlideProps {
   onPointerMove?: (e: PointerEvent<HTMLElement>) => void;
   onPointerUp?: (e: PointerEvent<HTMLElement>) => void;
   onPointerCancel?: (e: PointerEvent<HTMLElement>) => void;
+  onPointerLeave?: (e: PointerEvent<HTMLElement>) => void;
   onClickCapture?: (e: MouseEvent<HTMLElement>) => void;
 }
 
@@ -33,8 +34,16 @@ export interface SlidePoint {
   y: number;
 }
 
-/** Where a finger or stylus has gone from its press: not far yet, sideways, or up or down. */
-export type FingerWay = 'still' | 'sideways' | 'scroll';
+/** Where and when the last press was let go; a press that did not slide is a tap. */
+export interface Release {
+  at: SlidePoint;
+  /** The event's own timeStamp. */
+  time: number;
+  slid: boolean;
+}
+
+/** Where a press has gone from its start: not far yet, sideways, or up or down. */
+export type PressWay = 'still' | 'sideways' | 'scroll';
 
 /** One press of the primary pointer, from its down to its up. */
 export interface Press {
@@ -48,6 +57,6 @@ export interface Press {
   sliding: boolean;
   /** The pointer is captured by the page. */
   kept: boolean;
-  /** A finger or stylus that may still be scrolling: nothing is marked before it goes sideways. */
+  /** Not known to be a slide yet: nothing is marked before it goes sideways. */
   waits: boolean;
 }

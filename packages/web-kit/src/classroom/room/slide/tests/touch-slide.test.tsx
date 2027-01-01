@@ -41,12 +41,12 @@ describe('a finger that may still scroll the page (docs/82 §5)', () => {
     expect(l.crossed()).toEqual(['a', 'b', 'f']);
   });
 
-  it('a mouse does not wait: it marks in any direction at once', () => {
+  it('a mouse waits in the same way: straight down it marks nothing', () => {
     const l = aLine();
     const pointer = { pointerType: 'mouse' };
     l.down('a', pointer);
     l.moveTo(middleOf('a'), { ...pointer, ...at('e') });
-    expect(l.crossed()).toEqual(['a', 'e']);
+    expect(l.crossed()).toEqual([]);
   });
 });
 
