@@ -18,7 +18,7 @@ it('keeps the key shapes the sales screens already cache under', () => {
     PRICING,
     {},
   ]);
-  expect(salesKeys.teachers()).toEqual(['sales', 'subscriptions', 'teachers']);
+  expect(salesKeys.teachers('s1')).toEqual(['sales', 'subscriptions', 'teachers', 's1']);
   expect(salesKeys.subscriptions('pending')).toEqual(['sales', 'subscriptions', 'pending']);
   expect(salesKeys.schedule('2026-11-25', 't1')).toEqual(['sales', 'schedule', '2026-11-25', 't1']);
   const week = { from: 'a', to: 'b' };

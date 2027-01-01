@@ -7,7 +7,7 @@ export function studentCalls(call: Call): StudentCalls {
   return {
     list: (query, signal) => call({ route: studentRoutes.list, query, signal }),
     get: (id) => call({ route: studentRoutes.get, params: { id } }),
-    teacherOptions: () => call({ route: studentRoutes.teacherOptions }),
+    teacherOptions: (query = {}) => call({ route: studentRoutes.teacherOptions, query }),
     statusCounts: (query) => call({ route: studentRoutes.statusCounts, query }),
     create: (body) => call({ route: studentRoutes.create, body }),
     update: (id, body) => call({ route: studentRoutes.update, params: { id }, body }),

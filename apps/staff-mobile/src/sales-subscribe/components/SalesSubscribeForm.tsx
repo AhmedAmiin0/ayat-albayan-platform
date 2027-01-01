@@ -21,8 +21,9 @@ import { packageErrorText, salesErrorText } from '@/sales-subscribe/lib/sales-er
 import { checkStart, type StartDraft } from '@/sales-subscribe/lib/start-date';
 import { subscribeWords } from '@/sales-subscribe/lib/subscribe-words';
 import { StartDateField } from './StartDateField';
+import { useTeacherPick } from '@/sales-subscribe/hooks/use-teacher-pick';
 import { SubscribePrice } from './SubscribePrice';
-import { SalesTeacherPills, useTeacherPick } from './SalesTeacherPills';
+import { SalesTeacherPills } from './SalesTeacherPills';
 import { useSalesCreateSubscription, useSalesQuote } from '@/sales-subscribe/hooks/use-sales-subscribe';
 import { LinkCreated } from '@/sales-subscribe/payment-link/LinkCreated';
 import { linkErrorText } from '@/sales-subscribe/payment-link/link-text';
@@ -109,7 +110,7 @@ export function SalesSubscribeForm({ phone, students, studentId, onPick, renew =
       />
       {canOnline ? <PayMethodPills value={method} onChange={setMethod} /> : null}
       <SubscribePrice pricing={pricing} online={online} pay={pay} quote={quote} custom={custom} />
-      <SalesTeacherPills hidden={studentId === ''} value={teacher.teacherId} onChange={teacher.setTeacher} />
+      <SalesTeacherPills hidden={studentId === ''} pick={teacher} />
       <StartDateField
         canSet={canSet}
         days={[...startDays(now, RIYADH_TZ), start.day].sort()}

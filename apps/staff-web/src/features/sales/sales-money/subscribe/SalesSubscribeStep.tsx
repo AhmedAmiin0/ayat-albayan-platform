@@ -21,8 +21,9 @@ import { PAY_METHODS } from './lib/pay-methods';
 import { SalesCancelUnpaid } from './SalesCancelUnpaid';
 import { SalesSaveAlert } from './SalesSaveAlert';
 import { SalesStartField } from './SalesStartField';
-import { SalesTeacherField, useTeacherPick } from './SalesTeacherField';
+import { SalesTeacherField } from './SalesTeacherField';
 import { SubscribePrice } from './SubscribePrice';
+import { useTeacherPick } from './use-teacher-pick';
 import { startBody } from './lib/start-body';
 import { useSalesCustomPrice } from './use-sales-quote';
 import type { SalesSubscribeStepProps } from './SalesSubscribeStep.types';
@@ -119,9 +120,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
             )}
             <SubscribePrice chosen={chosen} online={online} pay={pay} bind={bind} />
             <CustomPriceField price={price} />
-            {studentId && (
-              <SalesTeacherField value={teacher.teacherId} onChange={teacher.setTeacher} />
-            )}
+            {studentId && <SalesTeacherField pick={teacher} />}
             <SalesStartField
               canSet={canSet}
               today={today}

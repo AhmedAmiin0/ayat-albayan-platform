@@ -26,7 +26,7 @@ export function draftFromStudent(
   const owner = guardian ?? s.guardian;
   return {
     ...emptyDraft({ kind }),
-    students: [{ id: s.id, name: s.name, code: s.code }],
+    students: [{ id: s.id, name: s.name, code: s.code, gender: s.gender }],
     tz: s.tz,
     program: s.program,
     genderPref: s.teacher_gender_pref ?? null,

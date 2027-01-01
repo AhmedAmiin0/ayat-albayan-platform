@@ -6,6 +6,10 @@ export const STUDENT_PACKAGE_FILTERS = ['active', 'none', 'low', 'unpaid'] as co
 export type StudentPackageFilter = (typeof STUDENT_PACKAGE_FILTERS)[number];
 export const STUDENT_WEEKLY_FILTERS = ['yes', 'no'] as const;
 export type StudentWeeklyFilter = (typeof STUDENT_WEEKLY_FILTERS)[number];
+/** needed: the girls whose teacher today is a man, while only women teach girls (R-OPEN-02). */
+export const STUDENT_WOMAN_FILTERS = ['needed'] as const;
+export const studentWomanFilterSchema = z.enum(STUDENT_WOMAN_FILTERS);
+export type StudentWomanFilter = z.infer<typeof studentWomanFilterSchema>;
 /** teacher=none selects students without a teacher. */
 export const NO_TEACHER = 'none';
 
@@ -29,6 +33,15 @@ export const studentListFiltersSchema = z.object({
   package: z.preprocess(blank, z.enum(STUDENT_PACKAGE_FILTERS).optional()),
   weekly: z.preprocess(blank, z.enum(STUDENT_WEEKLY_FILTERS).optional()),
   tz: z.preprocess(blank, z.string().trim().min(1).max(64).optional()),
+  woman: z.preprocess(blank, studentWomanFilterSchema.optional()),
 });
 export type StudentListFilters = z.output<typeof studentListFiltersSchema>;
-export const STUDENT_FILTER_KEYS = ['status', 'teacher', 'program', 'package', 'weekly', 'tz'] as const;
+export const STUDENT_FILTER_KEYS = [
+  'status',
+  'teacher',
+  'program',
+  'package',
+  'weekly',
+  'tz',
+  'woman',
+] as const;

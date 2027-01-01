@@ -527,10 +527,5 @@
     "stylistic/max-len": {
       "count": 3
     }
-  },
-  "src/settings/layout.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
   }
 }

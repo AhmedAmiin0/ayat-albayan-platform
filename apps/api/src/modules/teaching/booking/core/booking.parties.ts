@@ -1,6 +1,7 @@
 import type { BookingRequest } from '@ab/shared';
 import { normalizeArabic } from '@ab/core';
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { TeacherFit } from '@/modules/people/teachers';
 import { detectDuplicates } from '@/modules/people/students/duplicate-detector';
 import type { BookingPayload } from './booking.mapper';
 import type { BookedStudent } from './booking.messages';
@@ -35,6 +36,7 @@ export class BookingParties {
   constructor(
     private readonly queries: BookingRepo,
     private readonly settings: BookingSettings,
+    private readonly fit: TeacherFit,
   ) {}
 
   /** 404 teacher_not_found / lead_not_found. */
@@ -44,6 +46,19 @@ export class BookingParties {
     const lead = req.leadId ? await this.queries.lead(req.leadId) : null;
     if (req.leadId && !lead) throw notFound('lead_not_found');
     return { teacher, lead };
+  }
+
+  /**
+   * Teacher and students of a new booking: 409 gender_rule before anything is planned (R-OPEN),
+   * unless the plan's teacher was settled when it was saved (PrepareOptions).
+   */
+  async pairing(req: BookingRequest, isSettled = false) {
+    const { teacher, lead } = await this.lookup(req);
+    const who = await this.resolve(req, lead);
+    const newStudents = who.new_student ? [who.new_student.gender] : [];
+    const pair = { teacherId: teacher.id, studentIds: who.student_ids, newStudents };
+    if (!isSettled) await this.fit.assertPair(pair);
+    return { teacher, lead, who };
   }
 
   /**

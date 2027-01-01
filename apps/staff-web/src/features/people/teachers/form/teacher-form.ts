@@ -1,3 +1,4 @@
+import { isGenderRefusal } from '@ab/client-core';
 import { teacherCreateSchema, type TeacherCreate } from '@ab/shared';
 import type { Gender, Program, TeacherStatus } from '@ab/catalog';
 import type { TeacherMeetingMode } from '@ab/schedule';
@@ -103,10 +104,14 @@ export function issueMessage(issue: Issue): string {
   return t.common.error;
 }
 
-/** API failure → Arabic message (409 = duplicate phone, 400 = first validation issue). */
+/** 409: girls study with a teacher set to man (R-OPEN), else the phone belongs to another one. */
+const conflictMessage = (error: ApiError): string =>
+  isGenderRefusal(error) ? t.genderRule.teacherRefused : t.teachers.phoneTaken;
+
+/** API failure → Arabic message (400 = first validation issue). */
 export function apiErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return t.common.error;
-  if (error.status === 409) return t.teachers.phoneTaken;
+  if (error.status === 409) return conflictMessage(error);
   const body = error.body as { issues?: Issue[] } | null;
   const first = body?.issues?.[0];
   return error.status === 400 && first ? issueMessage(first) : t.common.error;

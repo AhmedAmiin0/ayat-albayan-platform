@@ -7,13 +7,19 @@ import { studentNote } from '@/students/profile/student-note';
 import { StudentNote } from '@/students/profile/StudentNote';
 import type { StudentListItem } from '@ab/shared';
 
-export const StudentRow = memo(function StudentRow({ student }: { student: StudentListItem }) {
+interface StudentRowProps {
+  student: StudentListItem;
+  /** The second line, in place of the guardian's name. */
+  line?: string;
+}
+
+export const StudentRow = memo(function StudentRow({ student, line }: StudentRowProps) {
   const note = studentNote(student);
   return (
     <ListRow
       title={student.name}
       meta={student.code ?? undefined}
-      subtitle={student.guardian_name}
+      subtitle={line ?? student.guardian_name}
       onPress={() => router.push(`/students/${student.id}`)}
       trailing={
         <View style={{ alignItems: 'flex-end', gap: 4 }}>

@@ -60,28 +60,30 @@ type StartFacts = {
 
 type StartRule = StartFacts['rules'][number];
 
-/**
- * Rules starting after the change point leave days before them that the change books, unless
- * they are another teacher's: a pending teacher move the same days must not undo.
- */
-const booksDaysBefore = (later: readonly StartRule[], teacherId: string | undefined): boolean =>
-  later.length > 0 && later.every((r) => r.teacher_id === teacherId);
+const reaches = ({ ends_on }: Pick<StartRule, 'ends_on'>, day: string): boolean =>
+  ends_on === null || ends_on >= day;
+
+/** Somebody else still teaches the course on or after that day: the named one is new there. */
+export const isNewFrom = (
+  teacherId: string | undefined,
+  { active, day }: { active: readonly Pick<StartRule, 'ends_on' | 'teacher_id'>[]; day: string },
+): boolean =>
+  teacherId !== undefined && active.some((r) => reaches(r, day) && r.teacher_id !== teacherId);
 
 /**
  * 400 no_change (the same weekdays and times as the rules running at the change point, for a
  * client that did not stop it; a new teacher is a change on the same days, and so are the same
- * days before the course's own later rules: booksDaysBefore). A course may start on any day from
- * today on, also before its first booked day or its subscription's start (StartBack.back).
+ * days before the course's own later rules, unless a hand-over to or from another teacher is
+ * planned: the same days must not undo it). A course may start on any day from today on, also
+ * before its first booked day or its subscription's start (StartBack.back).
  */
 export function assertStart(req: CourseChangeRequest, facts: StartFacts): void {
-  const reaching = facts.rules.filter(
-    (r) => r.status === 'active' && (r.ends_on === null || r.ends_on >= req.startsOn),
-  );
+  const reaching = facts.rules.filter((r) => r.status === 'active' && reaches(r, req.startsOn));
   const later = reaching.filter((r) => r.starts_on > req.startsOn);
   const days = reaching.flatMap((r) =>
     r.byday.map((weekday) => ({ weekday, startTimeLocal: r.start_time_local.slice(0, 5) })),
   );
-  const ahead = booksDaysBefore(later, facts.teacherId);
+  const ahead = later.length > 0 && reaching.every((r) => r.teacher_id === facts.teacherId);
   const same = days.length > 0 && !ahead && facts.teacherChanged !== true && sameDays(req, days);
   if (same) throw httpError(HttpStatus.BAD_REQUEST, 'no_change');
 }

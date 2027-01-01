@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import { REQUIRE_ON } from '@/modules/sales/sales/rule/sales-ownership-rule.fakes';
 import { BODY, profileApp, RESULT, S1, SALES, SUB_ID, T_NEW } from '@/modules/teaching/booking/profile/profile-course.fakes';
 
@@ -27,9 +28,18 @@ describe('profile course changes while «اشتراط التعيين» is ON', (
     }
     const view = await t.get('sales', `${TIMES}?subscriptionId=${SUB_ID}`);
     expect([view.statusCode, view.json().code]).toEqual([403, 'not_your_student']);
+    expect(t.m.fit.listFor).not.toHaveBeenCalled();
     expect(t.m.writer.apply).not.toHaveBeenCalled();
     expect(t.m.repo.assignTeacher).not.toHaveBeenCalled();
     expect(t.m.sales.ownership).toHaveBeenCalledWith(SALES);
+  });
+
+  it("the rule for girls tells nothing of another assistant's student: still 403", async () => {
+    t.m.fit.assertPair.mockRejectedValue(conflict('gender_rule'));
+    for (const url of [TEACHER, `${TEACHER}/check`]) {
+      const res = await t.post('sales', url, { ...BODY, teacherId: T_NEW });
+      expect([url, res.statusCode, res.json().code]).toEqual([url, 403, 'not_your_student']);
+    }
   });
 
   it('her own student: the times and the teacher change, she is the actor', async () => {

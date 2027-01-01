@@ -115,7 +115,7 @@ describe('sales keys', () => {
       myMoneyKeys.payments(),
     ];
     const money = [salesMoneyKeys.quote('s1', PRICING), salesMoneyKeys.course('s1')];
-    const subs = [salesSubscriptionKeys.teachers(), salesSubscriptionKeys.history('p1')];
+    const subs = [salesSubscriptionKeys.teachers('s1'), salesSubscriptionKeys.history('p1')];
     const all = [...wallet, ...money, ...subs];
     expect(await staleAfter(all, myMoneyKeys.all)).toEqual(wallet);
     expect(await staleAfter(all, salesMoneyKeys.all)).toEqual(money);

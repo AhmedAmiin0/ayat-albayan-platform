@@ -388,7 +388,7 @@
   },
   "src/booking/shared/queries.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/booking/shared/slots/slots.ts": {
@@ -3363,11 +3363,6 @@
       "count": 1
     }
   },
-  "src/sales-course/components/CourseTeacherStep.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-course/components/CourseWizard/CourseWizard.tsx": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -3397,9 +3392,6 @@
   },
   "src/sales-course/hooks/use-known-teacher.ts": {
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -3527,11 +3519,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/sales-subscribe/components/SalesTeacherPills.tsx": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/sales-subscribe/components/StartDateField.tsx": {
@@ -4096,16 +4083,10 @@
     },
     "no-nested-ternary": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/students/list/StudentFilterGroups.tsx": {
     "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -4115,9 +4096,6 @@
     }
   },
   "src/students/list/student-filters.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    },
     "ab/no-shape-checks": {
       "count": 1
     }
@@ -4125,11 +4103,6 @@
   "src/students/list/student-kinds.ts": {
     "complexity": {
       "count": 1
-    }
-  },
-  "src/students/list/use-student-list-data.ts": {
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/students/profile/BalanceCard/BalanceCard.tsx": {
@@ -4653,11 +4626,6 @@
   "src/trial-date/components/TrialHistoryRow.tsx": {
     "stylistic/max-len": {
       "count": 2
-    }
-  },
-  "src/trial-date/components/TrialTeacherPick.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/trial-date/lib/queries.ts": {

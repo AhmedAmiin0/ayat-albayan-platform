@@ -6,6 +6,7 @@ import {
   type RoleView,
   type StaffUserView,
 } from '@ab/catalog';
+import { isAdmin } from '@/common/auth/roles';
 import type { ProfileRecord, RoleRecord } from './roles.store';
 
 // Pure rules, including whether a change leaves nobody able to manage roles.
@@ -22,10 +23,16 @@ export const isSystemAdmin = (role: RoleRecord): boolean => role.is_system && ro
 export const isPortalRole = (role: RoleRecord): boolean => role.is_system && (role.key === 'guardian' || role.key === 'student');
 
 /** profiles.role_id, or the system role of profiles.role when null. */
-export function heldRole(state: RoleState, profile: ProfileRecord): RoleRecord | null {
+function heldRole(state: RoleState, profile: ProfileRecord): RoleRecord | null {
   if (profile.role_id) return state.roles.find((r) => r.id === profile.role_id) ?? null;
   return state.roles.find((r) => r.is_system && r.base_role === profile.role) ?? null;
 }
+
+/** The system admin: base role admin holding the system admin role (role_id null). */
+export const isSystemAdminProfile = (state: RoleState, profile: ProfileRecord): boolean => {
+  const role = heldRole(state, profile);
+  return isAdmin(profile) && role !== null && isSystemAdmin(role);
+};
 
 export function permissionsOf(state: RoleState, profile: ProfileRecord): Permission[] {
   const role = heldRole(state, profile);

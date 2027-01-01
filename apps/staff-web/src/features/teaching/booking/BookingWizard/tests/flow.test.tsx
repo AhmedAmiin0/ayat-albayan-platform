@@ -75,7 +75,9 @@ describe('BookingWizard from a student profile (R-SCH-06)', () => {
     next();
 
     // The student's gender preference preselects the chip; the unavailable teacher says why.
-    expect(apiFetch).toHaveBeenCalledWith('/booking/teachers?program=quran&gender=female');
+    const teachers = '/booking/teachers?program=quran&gender=female&studentId=';
+    expect(apiFetch).toHaveBeenCalledWith(`${teachers}${STUDENT_ID}`);
+    expect(apiFetch).toHaveBeenCalledWith(`${teachers}${SISTER_ID}`);
     const noor = await screen.findByRole('radio', { name: new RegExp(NOOR.display_name_ar) });
     expect(noor.hasAttribute('disabled')).toBe(true);
     expect(

@@ -60,3 +60,19 @@ test('«لا، هذا طالب جديد»: the same new student, forced', async 
   expect(sent(1)).toMatchObject({ force: true, newStudent: { name: 'يوسف' }, leadId: 'a1' });
   expect(sent(0)).not.toHaveProperty('force');
 });
+
+test('the child on file is a girl refused a man: the teachers are asked for by her file', async () => {
+  mockApiSend.mockReset();
+  mockApiSend
+    .mockRejectedValueOnce(duplicate)
+    .mockRejectedValueOnce(new ApiError(409, { code: 'gender_rule', message: 'gender_rule' }));
+  await hitDuplicate();
+  await fireEvent.press(screen.getByRole('button', { name: t.booking.bookExisting }));
+  expect(await screen.findByText(t.genderRule.refused)).toBeTruthy();
+  const back = () => fireEvent.press(screen.getByRole('button', { name: t.common.back }));
+  await back();
+  await back();
+  expect(await screen.findByText(t.booking.pickTeacher)).toBeTruthy();
+  const asked = mockApiFetch.mock.calls.map(([path]) => path);
+  expect(asked).toContain('/booking/teachers?program=quran&studentId=s9');
+});

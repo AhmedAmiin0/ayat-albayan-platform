@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { conflict } from '@/common/http/errors';
@@ -14,7 +15,7 @@ const CLASH = { kind: 'teacher_busy', startsAt: '2026-10-05T14:00:00.000Z', ends
 
 function setup(row: LessonRow = lessonRow()) {
   const deps = fakeStore(row);
-  const service = new RescheduleOneService(deps.store, teachers as unknown as TeachersRepo, checker as unknown as ConflictChecker);
+  const service = new RescheduleOneService(deps.store, teachers as unknown as TeachersRepo, checker as unknown as ConflictChecker, aFit());
   return { ...deps, service };
 }
 const one = (over: object = {}) => ({ scope: 'one' as const, startsAt: NEW_START, ...over });
