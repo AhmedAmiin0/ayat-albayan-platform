@@ -2,7 +2,7 @@
 -- A stand-in for one lesson keeps the family's confirmation (docs/83-hr.md §5.4).
 --
 -- apply_lesson_changes (latest: 20261219000300) reads two more optional keys of a new lesson:
---   stand_in_for: the teacher it was taken from; lessons_stand_in_inherit (20261231000130) settles
+--   stand_in_for: the teacher it was taken from; lessons_stand_in_inherit (20270101000250) settles
 --     whose lesson it is.
 --   keep_confirmed: the new row starts as «confirmed», with the time and person of the former
 --     row's confirmation. Only at the same start, and only when this very call closes the former

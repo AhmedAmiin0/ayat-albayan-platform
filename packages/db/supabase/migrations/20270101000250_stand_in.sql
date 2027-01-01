@@ -13,7 +13,7 @@
 --    warning: it never stops the booking.
 -- Expand only, idempotent.
 --
--- MANUAL ROLLBACK (after the code rollback, and after 20261231000131 is rolled back): drop the
+-- MANUAL ROLLBACK (after the code rollback, and after 20270101000260 is rolled back): drop the
 --   triggers lessons_stand_in_inherit and lessons_stand_in_tell on lessons, then the functions of
 --   the same names, the index lessons_stand_in_for_idx and the column lessons.stand_in_for.
 

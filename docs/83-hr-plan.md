@@ -19,8 +19,8 @@ deductions. 3 = pay run and statements. One pull request per wave.
 ## Global constraints
 
 - CLAUDE.md rules 1 to 25, no exception and no suppression; no baseline entry added.
-- Migrations: provisional numbers `20261231000100` to `…199`, renamed to the next free ones at the
-  merge. First line `-- module: hr`. Expand only, `lock_timeout`, MANUAL ROLLBACK header, safe to run twice, RLS on with **no**
+- Migrations of wave 1: `20270101000100` to `…340`, after the newest one on develop.
+  First line `-- module: hr`. Expand only, `lock_timeout`, MANUAL ROLLBACK header, safe to run twice, RLS on with **no**
   policy for `anon` or `authenticated` on any `staff_*` table (service role only).
 - All off: every existing test passes unchanged and the API route list only grows.
 - Phone: JS only, no native module. The family apps are untouched.
@@ -42,7 +42,7 @@ deductions. 3 = pay run and statements. One pull request per wave.
 | Phone | `apps/staff-mobile/src/account/staff` (route `more/account/papers`), `apps/staff-mobile/src/teaching/stand-in` (routes `more/leave-lessons`, `more/leave-lessons/[id]`; it imports neither `@/today` nor `@/calendar`) |
 | Texts | `hr.*` in `packages/shared/i18n/{ar,en}.json` |
 
-## Wave 1 tables (`20261231000100_staff_tables.sql`)
+## Wave 1 tables (`20270101000100_staff_tables.sql`)
 
 All: `id uuid` key, `created_at`, `updated_at` (existing trigger function), `created_by` profile.
 
@@ -66,7 +66,7 @@ Bucket `staff-papers`: private, no policy, 10 MB, jpeg, png, webp, pdf. It is in
 the MinIO `init.sh`; one API test keeps `init.sh` equal to `BUCKETS`. `backup.sh` leaves it out
 always, the Drive runner unless `hr_papers_backup` is on (docs/83 §6).
 
-`…111` to `…116` (part «staff records»): a login on file that becomes a teacher keeps its one row
+`…190` to `…240` (part «staff records»): a login on file that becomes a teacher keeps its one row
 (`staff_teacher_link`); the view `staff_people` with `staff_page`, `staff_counts` and
 `staff_paper_facts` (`staff_people`); `staff_link_problem`, `staff_candidates` and `staff_import`
 (`staff_import`); `staff_end_work` and `staff_undo_end`, which also close and reopen the running
@@ -76,17 +76,17 @@ contract (`staff_end`); the outbox row and the broadcast on the private topic `h
 they open the page. The list, a person's page, the departments and the settings join it while they
 are open (`connectStaffLive`).
 
-`…140` to `…143` (part «staff papers»): `profiles_holding(key)`, the logins that hold a key, for the
+`…310` to `…340` (part «staff papers»): `profiles_holding(key)`, the logins that hold a key, for the
 notices (`holders`); `staff_paper_add` and `staff_paper_accept`, which write a paper and what it
 replaces in one transaction, `staff_paper_claim` before a file is removed and `staff_paper_hide`
 after it, which gives the replaced paper its place back (`staff_papers_write`); a trigger that tells `staff_paper.changed` with
 ids only (`staff_papers_live`); `staff_papers_ending`, one read for the reminder job
 (`staff_papers_ending`). The job runs every hour and rings from 08:00 of the academy's zone on.
 
-`…110` (`staff_keys`): the keys for the system admin role. The settings rows come from the settings
+`…180` (`staff_keys`): the keys for the system admin role. The settings rows come from the settings
 seeder and need no migration.
 
-`…130` to `…135` (part «leave and its lessons»): `lessons.stand_in_for`, the trigger that carries it
+`…250` to `…300` (part «leave and its lessons»): `lessons.stand_in_for`, the trigger that carries it
 on when a lesson moves again, and the event of a new stand-in (`stand_in`); `apply_lesson_changes`
 with `stand_in_for` and `keep_confirmed` per new lesson, the second only at the same start and when
 this call closes the confirmed row (`stand_in_apply`); `leaves_with_open_lessons`,
