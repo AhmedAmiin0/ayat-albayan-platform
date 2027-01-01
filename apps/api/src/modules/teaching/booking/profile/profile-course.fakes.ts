@@ -65,7 +65,7 @@ function mocks() {
     options: { list: vi.fn() },
     sales: { ownership: vi.fn() },
     packages: { studentBalance: vi.fn() },
-    fit: { assertPair: vi.fn(), assertPairs: vi.fn(), listFor: vi.fn() },
+    fit: { assertPair: vi.fn(), listFor: vi.fn() },
   };
 }
 

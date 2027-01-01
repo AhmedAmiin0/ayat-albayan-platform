@@ -2,6 +2,7 @@ import { bookingRequestSchema, type BookingRequest } from '@ab/shared';
 import { vi } from 'vitest';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { PackageEvents } from '@/common/infra/events/lesson-events';
+import type { PrepareOptions } from '@/modules/teaching/booking/plan/booking.planner';
 import type { CourseDraftEnv } from '@/modules/teaching/booking/sales/course-draft/course-draft.env';
 import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import type { CourseDraft } from '@/modules/teaching/booking/sales/course-draft/course-draft.rules';
@@ -42,9 +43,11 @@ export function setup(state: { held: boolean[]; status?: string; booked?: boolea
       options: vi.fn(async () => opts),
       isBooked: vi.fn(async () => state.booked ?? false),
       isReplay: vi.fn(async () => false),
-      assertTeacher: vi.fn(async () => undefined),
+      assertTeacher: vi.fn(async (): Promise<void> => undefined),
     },
-    booking: { book: vi.fn(async () => BOOKING) },
+    booking: {
+      book: vi.fn(async (_req: BookingRequest, _by: string, _o?: PrepareOptions) => BOOKING),
+    },
     due: { clash: vi.fn(async () => undefined) },
   };
   const events = new PackageEvents();

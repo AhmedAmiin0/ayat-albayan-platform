@@ -21,7 +21,10 @@ export interface ExtendTarget {
   user: AuthUser;
 }
 
-/** 404 for another student's package; 403 when not hers while the rule holds. */
+/**
+ * 404 for another student's package; 403 when not hers while the rule holds. The lessons left are
+ * the package's own with its own teachers, also after its last day: no 409 gender_rule (R-OPEN-01).
+ */
 @Injectable()
 export class CourseExtendReader {
   constructor(
@@ -42,9 +45,6 @@ export class CourseExtendReader {
     const plan = planExtend(facts);
     if (!plan) throw notFound('course_not_found');
     if (plan.paused) throw conflict('course_paused');
-    // Only the days that go on: 409 gender_rule when a man among them would be new to a girl.
-    const next = rules.filter((r) => plan.ruleIds.includes(r.id)).map((r) => r.teacher_id);
-    if (plan.starts.length > 0) await this.course.assertTeachers([...new Set(next)], studentId);
     return { id, plan };
   }
 }

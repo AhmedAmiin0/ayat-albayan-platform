@@ -1,22 +1,19 @@
 import type { BookingRequest, CourseDraftSaved } from '@ab/shared';
 import type { BookingResult } from '@ab/schedule';
-import { GENDER_RULE_REFUSED } from '@ab/settings';
 import { HttpException, HttpStatus, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { PackageEvents } from '@/common/infra/events/lesson-events';
 import { CourseDraftEnv } from './course-draft.env';
 import { CourseDraftRepo } from './course-draft.repo';
 import { confirmRequest, type CourseDraft } from './course-draft.rules';
-import { errorCode, httpError } from '@/common/http/errors';
+import { httpError } from '@/common/http/errors';
 
 /** Nothing to book, still unpaid, booked (now or before), or why the draft was kept. */
-type ConfirmOutcome = 'none' | 'held' | 'booked' | 'clash' | 'teacher' | 'failed';
+type ConfirmOutcome = 'none' | 'held' | 'booked' | 'clash' | 'failed';
 
-/** What the staff are told: a man for a girl, a time that was taken, or a failure. */
-function missReason(e: unknown): 'clash' | 'teacher' | 'failed' {
-  if (errorCode(e) === GENDER_RULE_REFUSED) return 'teacher';
-  return e instanceof HttpException && e.getStatus() < 500 ? 'clash' : 'failed';
-}
+/** What the staff are told: a time that was taken, or a failure. */
+const missReason = (e: unknown): 'clash' | 'failed' =>
+  e instanceof HttpException && e.getStatus() < 500 ? 'clash' : 'failed';
 
 /** Unpaid with an open link: picks are a draft, booked on payment with a shared idempotency key. */
 @Injectable()
@@ -99,7 +96,7 @@ export class CourseDrafts implements OnModuleInit {
     const req = confirmRequest(draft, now);
     if (await this.env.course.isReplay(req)) return this.env.booking.book(req, draft.savedBy);
     const opts = await this.env.course.options(req, draft.subscriptionId);
-    return this.env.booking.book(req, draft.savedBy, opts);
+    return this.env.booking.book(req, draft.savedBy, { ...opts, isTeacherSettled: true });
   }
 
   /** Booked meanwhile is done; a refusable error keeps the draft; others are failures. */

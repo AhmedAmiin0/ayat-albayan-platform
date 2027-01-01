@@ -54,14 +54,14 @@ describe('CourseDue (owner 2026-11-06)', () => {
     expect(push.notifyProfiles).toHaveBeenCalledWith(expect.objectContaining({ subject, profileIds: ['s9'] }));
   });
 
-  it('says why the days were not booked: a taken time, a man for a girl, or a failure', async () => {
+  it('says why the days were not booked: a taken time or a failure', async () => {
     const { due, push } = setup({ package: async () => PKG });
     const miss = { savedBy: 's9', savedAt: '2026-11-06T10:00:00.000Z' };
-    for (const reason of ['clash', 'teacher', 'failed'] as const) {
+    for (const reason of ['clash', 'failed'] as const) {
       await due.clash('sub1', { ...miss, reason });
     }
-    const { clashText, teacherText, failText } = ar.courseDraft;
-    const said = [clashText, teacherText, failText].map((left) => [
+    const { clashText, failText } = ar.courseDraft;
+    const said = [clashText, failText].map((left) => [
       'payment_due',
       expect.objectContaining({ vars: { student: 'سهيلة', left } }),
     ]);

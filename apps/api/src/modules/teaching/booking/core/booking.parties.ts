@@ -48,12 +48,16 @@ export class BookingParties {
     return { teacher, lead };
   }
 
-  /** Teacher and students of a new booking: 409 gender_rule before anything is planned (R-OPEN). */
-  async pairing(req: BookingRequest) {
+  /**
+   * Teacher and students of a new booking: 409 gender_rule before anything is planned (R-OPEN),
+   * unless the plan's teacher was settled when it was saved (PrepareOptions).
+   */
+  async pairing(req: BookingRequest, isSettled = false) {
     const { teacher, lead } = await this.lookup(req);
     const who = await this.resolve(req, lead);
     const newStudents = who.new_student ? [who.new_student.gender] : [];
-    await this.fit.assertPair({ teacherId: teacher.id, studentIds: who.student_ids, newStudents });
+    const pair = { teacherId: teacher.id, studentIds: who.student_ids, newStudents };
+    if (!isSettled) await this.fit.assertPair(pair);
     return { teacher, lead, who };
   }
 
