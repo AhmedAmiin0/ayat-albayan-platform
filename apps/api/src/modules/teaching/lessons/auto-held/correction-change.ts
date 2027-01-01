@@ -1,4 +1,3 @@
-import type { LessonStatus } from '@ab/catalog';
 import {
   correctToSchema,
   lessonEventSchema,
@@ -9,13 +8,9 @@ import { z } from 'zod';
 import type { LessonChange } from '@/modules/teaching/scheduling';
 import type { Commit } from '@/modules/teaching/lessons/store/lesson-store';
 import { cancelChange } from '@/modules/teaching/lessons/status/transition';
-import { outcomeChange } from '@/modules/teaching/lessons/status/outcomes';
+import { outcomeChange, type OutcomeInput } from '@/modules/teaching/lessons/status/outcomes';
 
-interface Lesson {
-  id: string;
-  status: LessonStatus;
-  starts_at: string;
-}
+type Lesson = OutcomeInput['lesson'];
 interface ChangeContext {
   now: Date;
   /** settings.late_cancel_hours: an excuse is counted per isChargeable, like any excuse. */

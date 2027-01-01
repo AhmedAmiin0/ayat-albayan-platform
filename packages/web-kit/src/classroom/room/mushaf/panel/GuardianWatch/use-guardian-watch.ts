@@ -2,6 +2,7 @@ import { lastMarkLine, useMushafWatch, type WatchWords } from '@ab/client-core/m
 import { surahName, type WordKey } from '@ab/shared';
 import { wordParts } from '@ab/shared/mushaf';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { roomWords } from '@ab/web-kit/classroom/room/mushaf/room/room-words';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
 import { mushafNumber } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-numbers';
 import type { GuardianWatchProps } from './GuardianWatch.types';
@@ -12,10 +13,10 @@ function place(word: WordKey): string {
   return `${surahName(surah, locale)} ${mushafNumber(ayah)}`;
 }
 
-const WORDS: WatchWords = { status: t.mushaf.watch.status, kinds: t.mushaf.watch.kinds, place };
-
 /** Whoever neither leads nor learns (the guardian, staff who only attend) watches. */
 export function useGuardianWatch({ room, page }: GuardianWatchProps) {
   const watch = useMushafWatch(room.mushaf);
-  return { shown: watch.shown, line: lastMarkLine(watch.last, { page, words: WORDS }) };
+  const { status, note } = roomWords(room).watch;
+  const words: WatchWords = { status, kinds: t.mushaf.watch.kinds, place };
+  return { shown: watch.shown, note, line: lastMarkLine(watch.last, { page, words }) };
 }

@@ -16,6 +16,7 @@ export {
   packageNOf,
   reportFileName,
   type ReportFileNameInput,
+  seriesNumberOf,
   slotPackagesOf,
 } from './file-name';
 export { packageSlot, type SlotPackage } from './render/pdf-model';

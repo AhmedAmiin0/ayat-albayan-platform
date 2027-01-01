@@ -34,7 +34,12 @@ describe('v2 queries', () => {
     const { db, calls } = fakeDb({ lesson_reports: [{ data: rows }] });
     const queries = new ReportLessonRepo(db, new ReportNumberRepo(db));
     const out = await queries.memory([STUDENT_ID], ['this']);
-    expect(calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([['student_id', STUDENT_ID], ['form_version', 2], ['status', 'submitted']]);
+    expect(calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([
+      ['lesson_students.lessons.package_rule.counted_on', 'package'],
+      ['student_id', STUDENT_ID],
+      ['form_version', 2],
+      ['status', 'submitted'],
+    ]);
     expect(out.get(STUDENT_ID)?.last.new).toEqual({ surah: 67, from: 1, to: 15 });
     const empty = fakeDb({}).db;
     const none = new ReportLessonRepo(empty, new ReportNumberRepo(empty));

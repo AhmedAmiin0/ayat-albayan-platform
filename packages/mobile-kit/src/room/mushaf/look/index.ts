@@ -10,3 +10,4 @@ export {
   wordStyle,
 } from './mushaf-look';
 export { LEGEND, mushafNumber, wordLabel } from './mushaf-words';
+export { roomWords } from './room-words';

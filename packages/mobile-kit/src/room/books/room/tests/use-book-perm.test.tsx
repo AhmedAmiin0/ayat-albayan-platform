@@ -1,5 +1,5 @@
 import { createBookStore } from '@ab/client-core/books';
-import { BOOK_ID, VERSION } from '@ab/client-core/books/testing';
+import { BOOK_ID, LESSON_ROOM, MEETING_ROOM, VERSION } from '@ab/client-core/books/testing';
 import { act, renderHook } from '@testing-library/react-native';
 import type { RoomTile } from '../../../model/room-types';
 import { tile } from '../../../state/room-test-kit';
@@ -33,4 +33,16 @@ test('two family seats make it a group switch; a student or a closed book gets n
     (await renderHook(() => useBookPerm(books('teacher', false), tiles))).result.current,
   ).toBeNull();
   expect((await renderHook(() => useBookPerm(books('guest'), tiles))).result.current).toBeNull();
+});
+
+test('the switch knows a meeting from a lesson, for the words on its rows', async () => {
+  for (const [target, meeting] of [
+    [MEETING_ROOM, true],
+    [LESSON_ROOM, false],
+  ] as const) {
+    const access = { target, token: 'tok', call: jest.fn() };
+    const room = { ...books('teacher'), access };
+    const { result } = await renderHook(() => useBookPerm(room, []));
+    expect(result.current).toMatchObject({ meeting });
+  }
 });

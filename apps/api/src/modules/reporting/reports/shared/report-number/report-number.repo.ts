@@ -1,8 +1,9 @@
 import { COUNTS_FOR_MONEY } from '@ab/money';
+import { countsOnPackage } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
-import type { SlotPackage } from '@/modules/reporting/report-pdf';
+import { seriesNumberOf, type SlotPackage } from '@/modules/reporting/report-pdf';
 import { lessonNumbersOf, SLOT_COLUMNS, slotOf } from './report-number.mapper';
 import type { EarlierQuery, NumberedLesson, NumberRow } from './report-number.types';
 
@@ -20,6 +21,7 @@ export class ReportNumberRepo {
     studentIds: readonly string[],
   ): Promise<Map<string, number>> {
     if (studentIds.length === 0) return new Map();
+    if (!countsOnPackage(lesson.rule)) return this.inSeries(lesson, studentIds);
     const packages = await this.slotPackages(studentIds);
     const held = studentIds.filter((id) => packages.has(id));
     const [sequence, inPackage] = await Promise.all([
@@ -30,6 +32,13 @@ export class ReportNumberRepo {
       this.packageNumbers(lesson, held),
     ]);
     return lessonNumbersOf({ sequence, inPackage, packages });
+  }
+
+  /** A lesson of a group course has one number for all its children. */
+  private async inSeries(lesson: NumberedLesson, ids: readonly string[]) {
+    const series_id = lesson.rule?.series_id ?? null;
+    const n = await seriesNumberOf(this.db, { id: lesson.id, series_id });
+    return new Map(n === null ? [] : ids.map((id) => [id, n] as const));
   }
 
   /** Issue A5: v_lesson_sequence.seq once completed, else completed lessons before plus one. */

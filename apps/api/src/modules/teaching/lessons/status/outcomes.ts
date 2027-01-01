@@ -1,5 +1,6 @@
-import { attendanceSchema, type LessonStatus } from '@ab/catalog';
+import { type Attendance, attendanceSchema, type LessonStatus } from '@ab/catalog';
 import {
+  countsOnPackage,
   isChargeable,
   LESSON_EVENT_TARGET,
   statusRouteEventSchema,
@@ -17,7 +18,13 @@ export const ATTENDANCE = z.record(statusRouteEventSchema, attendanceSchema).rea
 });
 
 export type OutcomeInput = {
-  lesson: { id: string; status: LessonStatus; starts_at: string };
+  lesson: {
+    id: string;
+    status: LessonStatus;
+    starts_at: string;
+    /** What it counts on: a lesson of a group course charges no package. */
+    rule?: { counted_on?: string } | null;
+  };
   /** The lesson's own new status (applyLessonEvent of the lesson-wide event). */
   to: LessonStatus;
   event: StatusRouteEvent;
@@ -29,6 +36,13 @@ export type OutcomeInput = {
 };
 
 /**
+ * What a lesson-wide outcome says of every student on it. In a group course it says nothing: each
+ * child has a report of their own, and an outcome must not write over the one already sent.
+ */
+export const attendanceOfAll = (rule: OutcomeInput['lesson']['rule'], attendance: Attendance) =>
+  countsOnPackage(rule) ? { attendance } : {};
+
+/**
  * The change set entry of an attendance outcome (R-SCH-03, R-SCH-07): the lesson moves to `to`,
  * every student gets the event's attendance and chargeable, and a student with their own event
  * (one sibling absent or excused) gets that one's attendance and chargeable instead.
@@ -36,6 +50,7 @@ export type OutcomeInput = {
 export function outcomeChange(input: OutcomeInput): LessonChange {
   const startsAt = new Date(input.lesson.starts_at);
   const charge = (status: LessonStatus) =>
+    countsOnPackage(input.lesson.rule) &&
     isChargeable({ status, startsAt, at: input.now, lateCancelHours: input.lateCancelHours });
   const students = (input.students ?? []).map((s) => ({
     student_id: s.studentId,
@@ -46,7 +61,7 @@ export function outcomeChange(input: OutcomeInput): LessonChange {
     id: input.lesson.id,
     from_status: input.lesson.status,
     to_status: input.to,
-    attendance: ATTENDANCE[input.event],
+    ...attendanceOfAll(input.lesson.rule, ATTENDANCE[input.event]),
     chargeable: charge(input.to),
     ...(students.length > 0 ? { students } : {}),
   };

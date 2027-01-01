@@ -58,6 +58,11 @@ describe('SlotsService — excludeCourse', () => {
     expect(slots.map((s) => [s.starts_at.slice(11, 16), s.conflicts.map((c) => c.kind)])).toEqual([['15:00', ['teacher_busy']]]);
     const span = { from: new Date('2026-10-04T00:00:00Z'), to: new Date('2026-10-05T00:00:00Z') };
     const who = { teacherId: IDS.teacher, studentIds: [IDS.s1] };
-    expect(deps.projection.busy).toHaveBeenCalledWith({ ...who, span, excludeRuleIds: [] });
+    expect(deps.projection.busy).toHaveBeenCalledWith({
+      ...who,
+      span,
+      excludeRuleIds: [],
+      seatsOnly: false,
+    });
   });
 });

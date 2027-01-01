@@ -1,3 +1,4 @@
+import type { Attendance, LessonStatus } from '@ab/catalog';
 import {
   attendanceKindSchema,
   COURSE_PAUSE_REASON,
@@ -31,6 +32,20 @@ describe('portal history mapper (docs/50 §5)', () => {
       [pastRow('l-11', { status: 'scheduled', own: [] }), null],
     ] as const;
     for (const [row, want] of cases) expect([row.id, outcomeOf(row)]).toEqual([row.id, want]);
+  });
+
+  it('a lesson of a group says nothing of a child without a report, else what the report says', () => {
+    const rule = { package: null, ends_on: null, tz: 'Asia/Riyadh', counted_on: 'seat' };
+    const said = (attendance: Attendance | null, status: LessonStatus = 'completed') =>
+      outcomeOf(pastRow('l-12', { status, attendance, rule }));
+    expect([said('late'), said('absent'), said('excused')]).toEqual([
+      'attended',
+      'absent',
+      'excused',
+    ]);
+    expect([said(null), said(null, 'late'), said(null, 'no_show')]).toEqual([null, null, null]);
+    const own = { ...rule, counted_on: 'package' };
+    expect(outcomeOf(pastRow('l-13', { rule: own }))).toBe('attended');
   });
 
   it('«غاب عنها» holds the absent and excused lessons; «حضرها» the attended ones', () => {

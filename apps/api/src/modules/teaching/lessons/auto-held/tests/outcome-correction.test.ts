@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LessonStatus } from '@ab/catalog';
-import type { CorrectTo } from '@ab/schedule';
+import { CORRECT_TO, type CorrectTo } from '@ab/schedule';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { ADMIN, appliedChange, fakeStore, LESSON_ID, lessonRow } from '@/modules/teaching/lessons/lessons.fakes';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
@@ -15,10 +15,12 @@ interface Setup {
   settled?: boolean;
   paid?: boolean;
   late?: number | null;
+  countedOn?: 'package' | 'seat';
 }
 
 function setup(o: Setup = {}) {
-  const deps = fakeStore(lessonRow({ status: o.status ?? 'scheduled' }));
+  const rule = { byday: [0], counted_on: o.countedOn ?? 'package' };
+  const deps = fakeStore(lessonRow({ status: o.status ?? 'scheduled', rule }));
   const repo = {
     correctable: vi.fn(async (ids: readonly string[]) => new Set(o.settled ? ids : [])),
     paid: vi.fn(async () => o.paid ?? false),
@@ -48,6 +50,17 @@ describe('OutcomeCorrection', () => {
         actorId: ADMIN.id, action: 'status_change',
         after: expect.objectContaining({ status: to, reason: 'outcome_correction' }),
       }));
+    }
+  });
+
+  it('a lesson of a group course → each target, what a report said of one child stays', async () => {
+    for (const to of CORRECT_TO) {
+      const { correct, writer } = setup({ countedOn: 'seat' });
+      await correct(to);
+      const [change] = appliedChange(writer)?.changes ?? [];
+      expect(change).toMatchObject({ to_status: to });
+      expect(change).not.toHaveProperty('attendance');
+      expect(change).not.toHaveProperty('students');
     }
   });
 

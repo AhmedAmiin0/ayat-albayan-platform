@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { SalesRosterRepo } from '@/modules/sales/sales/academy/sales-roster.repo';
 
 const IDS = ['s1', 's2'];
@@ -44,9 +45,10 @@ describe('SalesRosterRepo (whitelisted, one read per kind for the page)', () => 
     const out = await new SalesRosterRepo(f.db).lessons(IDS, W);
     expect(out).toHaveLength(1003);
     expect(f.trips).toEqual(['lesson_students', 'lesson_students']);
-    expect(String(f.argsOf('lesson_students', 'select')?.[0])).toBe(
-      'student_id, attendance, lesson:lessons!inner(starts_at, status)',
-    );
+    const select = String(f.argsOf('lesson_students', 'select')?.[0]);
+    expect(select).toMatch(/^student_id, attendance, lesson:lessons!inner\(starts_at, status, /);
+    expect(select).not.toMatch(/meeting|link|price/);
+    expect(seatsLeftOut(f, 'lesson_students', 'lesson.')).toBe(true);
     expect(f.argsOf('lesson_students', 'gte')).toEqual(['lesson.starts_at', W.from.toISOString()]);
     expect(f.argsOf('lesson_students', 'lt')).toEqual(['lesson.starts_at', W.to.toISOString()]);
     const ranges = f.calls.filter((c) => c.method === 'range').map((c) => c.args);

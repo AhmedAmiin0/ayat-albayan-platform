@@ -59,13 +59,21 @@ const ON_OPEN: Record<OpenStatus, (reminded: boolean) => OutcomeDecision> = {
 const OPEN: readonly LessonStatus[] = OPEN_LESSON_STATUSES;
 const isOpen = (status: LessonStatus): status is OpenStatus => OPEN.includes(status);
 
-/** Pure: which outcome the job writes for one lesson now (see OutcomeDecision). */
-export function decideLessonOutcome(lesson: OutcomeLesson, clock: OutcomeClock): OutcomeDecision {
+/** `decide` only for a lesson still open that ended after the cutoff and is past its grace. */
+export function outcomeWhenDue(
+  lesson: Pick<OutcomeLesson, 'status' | 'ends_at'>,
+  clock: OutcomeClock,
+  decide: (status: OpenStatus) => OutcomeDecision,
+): OutcomeDecision {
   const { status } = lesson;
   const endsAt = Date.parse(lesson.ends_at);
   if (!isOpen(status) || endsAt < clock.since.getTime()) return 'skip';
-  const due = endsAt + clock.graceMs <= clock.now.getTime();
-  return due ? ON_OPEN[status](lesson.reminded) : 'wait';
+  return endsAt + clock.graceMs <= clock.now.getTime() ? decide(status) : 'wait';
+}
+
+/** Pure: which outcome the job writes for one lesson now (see OutcomeDecision). */
+export function decideLessonOutcome(lesson: OutcomeLesson, clock: OutcomeClock): OutcomeDecision {
+  return outcomeWhenDue(lesson, clock, (status) => ON_OPEN[status](lesson.reminded));
 }
 
 /** A lesson staff may correct: still open and ended, or settled by the job (auto). */

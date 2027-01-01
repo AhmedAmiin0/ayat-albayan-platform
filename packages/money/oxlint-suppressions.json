@@ -78,9 +78,6 @@
   "src/ledger/earnings/earning-sync.ts": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 2
     }
   },
   "src/ledger/earnings/earnings-pay.ts": {

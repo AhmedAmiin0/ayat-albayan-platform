@@ -115,6 +115,7 @@ function roomOf(snap: Partial<RoomSnapshot>, drawn: Drawn) {
         mushaf: createMushafStore(LEAD),
         open: false,
         canShare: drawn.mushafLeader ?? false,
+        meeting: false,
         onSaveMarks: null,
         students: [],
         files: fakeFiles(),

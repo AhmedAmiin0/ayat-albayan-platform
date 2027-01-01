@@ -61,7 +61,9 @@ body, as for a lesson.
 kits, and the route set comes from a table by kind. Query keys hold no token. An upload refreshes both
 lists. A guest, a guardian and an invited family see no books button.
 
-**Uploads in the sheet.** An admin's PDF without a teacher record becomes a library book (docs/81 §7). The
+**Uploads in the sheet.** An admin's PDF without a teacher record becomes a library book (docs/81 §7). That
+asks for `books.manage`, which a custom admin role may leave out: then `can_upload` is false from the start
+and there is no `own_pending`. The
 meeting's list says so (`uploads_to_library`), and the sheet says that teachers see it after it is given
 to them in the library. In `own_pending` the list then names the library uploads this admin added that are
 being prepared or failed lately, within the limits of a teacher's own; never another person's, and never a
@@ -73,6 +75,15 @@ list does not name a library file, so there the line after the upload stays. The
 **A lesson of another teacher.** Its list is refused to an admin (`not_lesson_teacher`). The sheet then says
 in one plain line that the teacher of the lesson opens its books, with no retry, and the refusal is not
 asked for again in that room. The Quran and the stop button stay. Any other failure keeps its line and its retry.
+
+**Words in a meeting.** Nothing there is a lesson and no mark reaches a report, so the shared mushaf and a
+shared book name no lesson, teacher, student or report in a meeting: «الحاضرون», «الضيوف», «المضيف/ة» and «علامات
+هذا الاجتماع» (`mushaf.meeting`, `bookRoom.*Meeting`). Lessons keep their words.
+
+**The switch turned off.** When `classroom_books_enabled` goes off while a book is on the stage, each leader's
+client, web and phone, closes it for everyone once it has read the new value and is connected. The rule is
+one hook in `client-core` (`useCloseBookWhenOff`). A phone keeps its settings for a day, so there only an
+answer of the last five minutes counts.
 
 ## 4. One button to show and hide
 
@@ -171,6 +182,14 @@ round buttons stay (docs/35 §3).
   It needs a real iPhone to decide.
 - A teacher's phone that rejoins forgets its open book. That is its own fix.
 - A teacher's own PDF in a meeting somebody else created.
+- Two leaders who reconnect at the same moment: each may take the other's page as it was, so a mark made
+  meanwhile can be lost, and one that was erased can come back.
+- The books switch turned off while the only leader left is on a phone app that is not updated: nobody closes
+  the book, and it stays on the stage until an updated leader joins or that leader rejoins alone.
+- A leader's client reads the settings again when its room or app is opened, comes back to the front or gets
+  its connection back, not by itself in between. Until then a switch turned off closes nothing, and one turned
+  on again still counts as off there, so that client closes a book which another leader opens (on a phone for
+  five minutes at most).
 
 ## 8. Behaviour and its test
 
@@ -201,6 +220,10 @@ Every line starts as a failing test.
   marked, then a tap still works; and a real mouse pulled down, or pressed again right after a tap, marks
   nothing more. Add both to `e2e/areas.json`, and the books and mushaf paths that can
   break them to the workflow's triggers.
+- The switch turned off: a teacher and an admin close the book on both kits, once; nobody else, and not while
+  the switch is unread, old or the room is reconnecting.
+- A meeting's mushaf, for each role on both kits: no lesson, teacher, student or report; a lesson keeps its words.
+- An admin whose role leaves out `books.manage`: no upload offered and no library row.
 - Camera blocked for good: the reason and the settings button show; allowed later: the camera opens only after
   the person asks. The preview line only where docs/35 §3 lets it show.
 - Screens in Arabic and English, light and dark, 360 and 390 wide.

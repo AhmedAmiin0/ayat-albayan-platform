@@ -1,4 +1,4 @@
-import { BOOK_ID, VERSION } from '@ab/client-core/books/testing';
+import { BOOK_ID, MEETING_ROOM, VERSION } from '@ab/client-core/books/testing';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { JoinRole } from '@ab/schedule';
@@ -66,6 +66,17 @@ describe('«المشاركون»: the shared book switch «التظليل على
     expect(within(sheet).queryByText(t.bookRoom.permAll)).toBeNull();
     seat(client, 'teacher', [ALI, SARA]);
     expect(within(sheet).getAllByText(t.bookRoom.permAll)).toHaveLength(2);
+  });
+
+  it('a meeting has guests, not students: «لكل الضيوف», seen and spoken', async () => {
+    const { client } = openBookRoom({ role: 'admin', target: MEETING_ROOM });
+    seat(client, 'admin', [ALI, SARA]);
+    await openBook(client);
+    const sheet = peopleSheet();
+    expect(within(sheet).getAllByText(t.bookRoom.permAllMeeting)).toHaveLength(2);
+    const name = `${t.bookRoom.perm}، ${t.bookRoom.permAllMeeting}، ${ALI.name}`;
+    expect(within(sheet).getByRole('switch', { name })).toBeTruthy();
+    expect(within(sheet).queryByText(t.bookRoom.permAll)).toBeNull();
   });
 
   it('no book on the stage: no switch', () => {

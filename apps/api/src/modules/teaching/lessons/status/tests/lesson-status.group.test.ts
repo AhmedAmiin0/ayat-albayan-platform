@@ -7,14 +7,16 @@ import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 
 const SISTER = '00000000-0000-4000-8000-0000000000c2';
 const STRANGER = '00000000-0000-4000-8000-0000000000c9';
-const siblings = lessonRow({
-  lesson_students: [
-    { student_id: STUDENT_ID, attendance: null, chargeable: true, student: null },
-    { student_id: SISTER, attendance: null, chargeable: true, student: null },
-  ],
-});
-function setup() {
-  const deps = fakeStore(siblings);
+const siblings = (counted_on = 'package') =>
+  lessonRow({
+    rule: { byday: [0], counted_on },
+    lesson_students: [
+      { student_id: STUDENT_ID, attendance: null, chargeable: true, student: null },
+      { student_id: SISTER, attendance: null, chargeable: true, student: null },
+    ],
+  });
+function setup(countedOn?: string) {
+  const deps = fakeStore(siblings(countedOn));
   const access = { assertCanTouch: vi.fn() } as unknown as LessonAccess;
   return { ...deps, service: new LessonStatusService(deps.store, access, readerOf(LessonsSettings, { booking_horizon_weeks: 5, late_cancel_hours: null })) };
 }
@@ -33,6 +35,18 @@ describe('LessonStatusService.changeStatus — one outcome per sibling (R-STU-04
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({ after: expect.objectContaining({ students: change?.students }) }),
     );
+  });
+
+  it('a group course: «held» says nothing of the children nobody named', async () => {
+    const { service, writer } = setup('seat');
+    const students = [{ studentId: SISTER, event: 'mark_no_show' as const }];
+    await service.changeStatus({ lessonId: LESSON_ID, event: 'complete', students, actor: ADMIN });
+    const [change] = appliedChange(writer)?.changes ?? [];
+    expect(change).toMatchObject({ to_status: 'completed', chargeable: false });
+    expect(change).not.toHaveProperty('attendance');
+    expect(change?.students).toEqual([
+      { student_id: SISTER, attendance: 'absent', chargeable: false },
+    ]);
   });
 
   it('a student who is not on the lesson → 400 student_not_in_lesson, nothing written', async () => {
