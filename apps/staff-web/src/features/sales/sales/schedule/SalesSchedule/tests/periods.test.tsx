@@ -33,10 +33,11 @@ function draw(search: SalesScheduleSearch) {
   return onSearch;
 }
 
+// The URL leaves out a date in today's week or month, so the clock stays in December 2026.
 describe('SalesSchedule week and month (R-SCH-01, docs/34)', () => {
   beforeEach(() => {
-    // Stepping onto today's own month names no date.
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-08T09:00:00.000Z') });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-08T09:00:00.000Z'));
     setViewerPersonTz('Africa/Cairo');
     salesScheduleView.setState({ period: 'week' });
   });
