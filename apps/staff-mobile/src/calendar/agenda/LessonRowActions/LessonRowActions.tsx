@@ -30,15 +30,6 @@ function RowCorrection({ lesson, action, busy }: RowCorrectionProps) {
   return <CorrectOutcome targets={targets} onCorrect={onCorrect} busy={busy} />;
 }
 
-/** The changed lesson is another row now, so the sheet of this one closes; the screen says it. */
-function RowStandIn({ lesson, action, onLeave }: RowStandInProps) {
-  const onDone = (message: string) => {
-    action.say(message);
-    onLeave?.();
-  };
-  return <StandInChange lesson={lesson} onDone={onDone} />;
-}
-
 interface LessonRowActionsProps {
   lesson: LessonView;
   /** The screen's one confirm / cancel mutation (Today's, R-MOB-03). */
@@ -49,8 +40,6 @@ interface LessonRowActionsProps {
   /** Inside the details sheet: closes it before an action navigates away. */
   onLeave?: () => void;
 }
-
-type RowStandInProps = Pick<LessonRowActionsProps, 'lesson' | 'action' | 'onLeave'>;
 
 /** docs/07 §6: each action shows only when the API offered it and the state machine allows it. */
 export function LessonRowActions({ lesson, action, onReschedule, onEditTime, onLeave }: LessonRowActionsProps) {
@@ -98,7 +87,7 @@ export function LessonRowActions({ lesson, action, onReschedule, onEditTime, onL
         {can('reschedule') ? act(t.lessons.rescheduleSubmit, 'secondary', () => onReschedule(lesson)) : null}
         {can('cancel_by_admin') ? act(t.today.cancel, 'danger', () => setCancelling(true)) : null}
       </ButtonRow>
-      <RowStandIn lesson={lesson} action={action} onLeave={onLeave} />
+      <StandInChange lesson={lesson} onDone={action.say} onLeave={onLeave} />
       <RowCorrection lesson={lesson} action={action} busy={busy} />
       <MakeupAction lesson={lesson} onLeave={onLeave} />
       <FeedbackRequestButton lesson={lesson} />

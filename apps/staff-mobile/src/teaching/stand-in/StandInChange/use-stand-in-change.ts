@@ -52,7 +52,7 @@ function useChoice(lesson: LessonView) {
 }
 
 /** A stand-in may be changed or taken back as long as the lesson is to come (docs/83 §5.3). */
-export function useStandInChange({ lesson, onDone }: StandInChangeProps) {
+export function useStandInChange({ lesson, onDone, onLeave }: StandInChangeProps) {
   const client = useQueryClient();
   const viewer = useViewerClock();
   const choice = useChoice(lesson);
@@ -64,6 +64,7 @@ export function useStandInChange({ lesson, onDone }: StandInChangeProps) {
     onSuccess: (_moved, chosen) => {
       choice.close();
       onDone(`${S.change.done} ${toldOf(chosen)}`);
+      onLeave?.();
     },
     onSettled: () => invalidateKeys(client, write.staleKeys()),
   });
