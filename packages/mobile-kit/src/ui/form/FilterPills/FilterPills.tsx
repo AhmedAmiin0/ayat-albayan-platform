@@ -4,10 +4,6 @@ import type { FilterPillsProps } from './FilterPills.types';
 import { ScrollRow } from './ScrollRow';
 import { WrapRow } from './WrapRow';
 
-/** The pick the row scrolls to: none without `follow` or with nothing picked. */
-const followedValue = (follow: boolean | undefined, value: string | null): string | undefined =>
-  follow ? (value ?? undefined) : undefined;
-
 /**
  * Single-choice pills (docs/07 §12 Today, §9 fihris under 900px): tabs or radios. Filters scroll
  * sideways in one row; a picker passes `wrap` and shows every option.
