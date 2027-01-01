@@ -5,6 +5,7 @@ export * from './corrections-schemas';
 export * from './earnings/earnings-schemas';
 export * from './expense-schemas';
 export * from './earnings/earnings-pay';
+export { paidTowards } from './earnings/paid-towards';
 export * from './earnings/earnings';
 export * from './list-sorts';
 export * from './usage/package-progress';

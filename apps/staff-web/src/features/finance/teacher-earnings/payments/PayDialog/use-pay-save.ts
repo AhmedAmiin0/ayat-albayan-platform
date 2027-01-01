@@ -1,5 +1,11 @@
 import { type AnsweredSend, bookedOtherwise, type MoneySend, onTheWay } from '@ab/client-core';
-import { earningIdsOf, payCeiling, sameEarnings, type TeacherPaymentResult } from '@ab/money';
+import {
+  earningIdsOf,
+  paidTowards,
+  payCeiling,
+  sameEarnings,
+  type TeacherPaymentResult,
+} from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
@@ -21,8 +27,8 @@ const isSent = (
   !bookedOtherwise({ amount: input.body.amount, currency: 'EGP' }, payment) &&
   bookedBy.every(({ earningIds }) => sameEarnings(earningIds, input.earningIds));
 
-const paidBy = ({ payment }: TeacherPaymentResult): number =>
-  payment.voided_at === null ? payment.amount : 0;
+const sendsOf = (bookedBy: readonly PayInput[]) =>
+  bookedBy.map(({ body, earningIds }) => ({ amount: body.amount, earningIds }));
 
 /** What was entered for the same lessons in a form that was left during its save. */
 function useSentEntry({ teacher, selected }: PayDialogProps) {
@@ -47,19 +53,20 @@ export function usePaySave(props: PayDialogProps) {
   const [ceiling, setCeiling] = useState(owed);
   const [paidAtFirst] = useState(paid);
   const sent = useSentEntry(props);
+  const ids = earningIdsOf(selected);
   const save = usePayTeacher(
     { teacherId: teacher.id, paid },
     {
       // Found on its way when the dialog opened: is it for the sessions that are ticked now?
       // The page may drop a paid lesson's tick before the answer to its payment is here.
       fits: (result, sent) =>
-        isSent(result, sent) &&
-        (sent.own || sameEarnings(sent.input.earningIds, earningIdsOf(selected))),
-      onAnswer: (result, _input, answered) => {
+        isSent(result, sent) && (sent.own || sameEarnings(sent.input.earningIds, ids)),
+      onAnswer: ({ payment, replayed }, _input, { asked, mark, bookedBy }) => {
+        if (asked) onSaved(replayed);
         // A payment first sent on a lower sum is counted in what the dialog opened with.
-        const counted = Number(answered.mark.standing) < paidAtFirst;
-        if (answered.asked) onSaved(result.replayed);
-        else if (!counted) setCeiling((held) => Math.max(0, held - paidBy(result)));
+        if (asked || Number(mark.standing) < paidAtFirst) return;
+        const taken = paidTowards({ payment, sends: sendsOf(bookedBy), earningIds: ids });
+        setCeiling((held) => Math.max(0, held - taken));
       },
     },
   );

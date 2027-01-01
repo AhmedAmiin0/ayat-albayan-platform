@@ -7,7 +7,7 @@ import {
   useMoneySave,
   type MoneySend,
 } from '@ab/client-core';
-import { sameEarnings, teacherPaymentCreateSchema } from '@ab/money';
+import { paidTowards, sameEarnings, teacherPaymentCreateSchema } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call } from '@ab/mobile-kit';
@@ -26,6 +26,8 @@ interface PayTeacherOptions {
   teacherId: string;
   /** What the teacher has been paid so far, as the server says. */
   paid: number;
+  /** The ticked sessions; undefined while none is. */
+  earningIds?: readonly string[] | undefined;
   /** Whether a payment is what stands in the form; `own`: the form sent it. */
   fits: (sent: PayInput, own: boolean) => boolean;
   /** This payment is recorded, now or by an earlier try; not an earlier try's other amount. */
@@ -40,9 +42,6 @@ const isOther = ({ payment }: Answer, { input, bookedBy }: AnsweredSend<PayInput
   payment.voided_at !== null ||
   bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment) ||
   bookedBy.some(({ earningIds }) => !sameEarnings(earningIds, input.earningIds));
-
-const paidBy = ({ voided_at, amount }: Answer['payment']): number =>
-  voided_at === null ? amount : 0;
 
 const payTarget = (teacherId: string): string => `teacher-pay ${teacherId}`;
 
@@ -75,7 +74,8 @@ function useReceiptPath(teacherId: string) {
  * upload it again), then the payment with its clientRequestId, which goes out again until the API
  * answers: a retry after a lost reply returns the payment already recorded (rule 8).
  */
-export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptions) {
+export function usePayTeacher(options: PayTeacherOptions) {
+  const { teacherId, paid, earningIds, fits, onPaid } = options;
   const client = useQueryClient();
   const receiptPath = useReceiptPath(teacherId);
   const [paidAtFirst] = useState(paid);
@@ -106,22 +106,18 @@ export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptio
     },
     replayed: ({ replayed }) => replayed,
     fits: (answer, sent) => fits(sent.input, sent.own) && !isOther(answer, sent),
-    onAnswer: (answer, _input, sent) => {
+    onAnswer: ({ payment, replayed }, _input, { asked, mark, bookedBy }) => {
+      if (asked) onPaid(replayed);
       // A payment first sent on a lower sum is counted in what the form opened with.
-      const counted = Number(sent.mark.standing) < paidAtFirst;
-      if (sent.asked) onPaid(answer.replayed);
-      else if (!counted) setPaidEarlier((sum) => sum + paidBy(answer.payment));
+      if (asked || Number(mark.standing) < paidAtFirst) return;
+      const taken = paidTowards({ payment, sends: bookedBy, earningIds });
+      setPaidEarlier((sum) => sum + taken);
     },
   });
   const { send, saving, sending, blocked, last, error } = money;
   const earlier = money.earlier?.payment;
   return {
-    send,
-    saving,
-    sending,
-    blocked,
-    error,
-    earlier,
+    ...{ send, saving, sending, blocked, error, earlier },
     /** The sum of all that earlier tries turned out to have paid from this form. */
     paidEarlier,
     /** The amount of a save without an answer: it goes out again whatever is owed by now. */

@@ -30,6 +30,7 @@ export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProp
   const pay = usePayTeacher({
     teacherId,
     paid: balance.paid,
+    earningIds,
     // The screen may drop a paid lesson's tick before the answer to its payment is here.
     fits: (other, own) =>
       isSamePay({ typed, earningIds: own ? other.earningIds : earningIds }, other),
