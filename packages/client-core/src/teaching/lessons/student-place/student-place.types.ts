@@ -53,6 +53,7 @@ export interface PlaceStudent {
 
 export interface StudentPlaceInput {
   call: Call;
+  words: PlaceWords;
   /** The app's key of every lesson read: all of them refresh after a write. */
   lessonsKey: QueryKey;
   newId: () => string;
@@ -72,7 +73,8 @@ export interface StudentPlaceView {
   setCounted: (counted: boolean) => void;
   /** How many lessons the choice covers now. */
   lessons: number;
-  preview: PlacePreview | undefined;
+  /** Null until the lessons, the package and the message are read. */
+  lines: PlaceLines | null;
   hasPreviewFailed: boolean;
   retryPreview: () => void;
   isReady: boolean;

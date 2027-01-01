@@ -1,4 +1,3 @@
-import { placeLines } from '@ab/client-core';
 import { Button, FormAlert, RadioChips, t } from '@ab/web-kit';
 import { SCOPE_LEGEND, SCOPES } from './place-choices.helpers';
 import type { PlaceChoicesProps } from './PlaceChoices.types';
@@ -6,7 +5,7 @@ import { PlaceMoney } from './PlaceMoney';
 
 /** Which lessons, how they count, and who hears of it. */
 export function PlaceChoices({ action, place }: PlaceChoicesProps) {
-  const { preview } = place;
+  const { lines } = place;
   if (place.hasPreviewFailed)
     return (
       <div className="grid gap-2">
@@ -16,8 +15,7 @@ export function PlaceChoices({ action, place }: PlaceChoicesProps) {
         </Button>
       </div>
     );
-  if (!preview) return <p className="text-xs text-ink-3">{t.common.loading}</p>;
-  const lines = placeLines(t.lessons.place, { action, place, preview });
+  if (!lines) return <p className="text-xs text-ink-3">{t.common.loading}</p>;
   return (
     <div className="grid gap-5">
       {place.canRepeat ? (

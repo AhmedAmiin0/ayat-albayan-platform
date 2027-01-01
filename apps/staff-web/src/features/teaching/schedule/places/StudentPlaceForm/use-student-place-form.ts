@@ -21,7 +21,7 @@ export function useStudentPlaceForm({ lesson, action, onDone }: StudentPlaceForm
   const tz = useViewerTz();
   const text = TEXT[action];
   const place = useStudentPlace({
-    ...{ call, lessonsKey: LESSONS_KEY, newId: () => crypto.randomUUID() },
+    ...{ call, words, lessonsKey: LESSONS_KEY, newId: () => crypto.randomUUID() },
     ...{ lesson, action, onDone: () => onDone(text.done) },
   });
   const when = (at: string) => lessonWhenAt(new Date(at), { tz, ...clock });
@@ -29,7 +29,8 @@ export function useStudentPlaceForm({ lesson, action, onDone }: StudentPlaceForm
   return {
     text,
     place,
-    onLesson: lesson.students,
+    leaving: lesson.students.map((s) => ({ value: s.id, label: s.name, detail: s.code })),
+    pickLeaving: (id: string) => place.pick(lesson.students.find((s) => s.id === id) ?? null),
     error: place.error ? placeErrorText(place.error, texts) : null,
   };
 }

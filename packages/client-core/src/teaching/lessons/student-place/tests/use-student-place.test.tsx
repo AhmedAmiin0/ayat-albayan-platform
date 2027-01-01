@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, callWith } from '../../../../core/http';
 import { useStudentPlace } from '..';
+import { WORDS } from './words';
 
 const LESSON = '00000000-0000-4000-8000-0000000000a1';
 const FIRST = '00000000-0000-4000-8000-0000000000d1';
@@ -34,7 +35,10 @@ function setup(answers: { preview?: object; write?: () => Promise<object> } = {}
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const input = { call: callWith({ request }), lessonsKey: ['lessons'], newId, lesson, onDone };
+  const input = {
+    ...{ call: callWith({ request }), words: WORDS, lessonsKey: ['lessons'] },
+    ...{ newId, lesson, onDone },
+  };
   const { result } = renderHook(() => useStudentPlace({ ...input, action: 'add' }), { wrapper });
   const posted = () => request.mock.calls.map(([ask]) => ask).filter((a) => a.method === 'POST');
   return { result, posted, invalidate, onDone };
@@ -55,6 +59,7 @@ describe('useStudentPlace', () => {
     act(() => result.current.setScope('remaining'));
     act(() => result.current.setCounted(false));
     expect(result.current.lessons).toBe(4);
+    expect(result.current.lines).toEqual({ cover: '4 few, later', money: null, told: 'told' });
     act(() => result.current.save());
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
     expect(posted()).toHaveLength(1);

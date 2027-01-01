@@ -6,13 +6,16 @@ import { useStudentToAdd } from './use-student-to-add';
 
 export function StudentToAdd(props: StudentToAddProps) {
   const search = useStudentToAdd(props);
-  const { student, onPick } = props;
-  if (student)
+  if (props.student)
     return (
-      <div role="group" aria-label={student.name} className="flex flex-wrap items-center gap-2.5">
-        <span className="font-semibold">{student.name}</span>
-        {student.code && <Ltr className="text-xs text-ink-3">{student.code}</Ltr>}
-        <Button type="button" variant="ghost" size="sm" onClick={() => onPick(null)}>
+      <div
+        role="group"
+        aria-label={props.student.name}
+        className="flex flex-wrap items-center gap-2.5"
+      >
+        <span className="font-semibold">{props.student.name}</span>
+        {props.student.code && <Ltr className="text-xs text-ink-3">{props.student.code}</Ltr>}
+        <Button type="button" variant="ghost" size="sm" onClick={() => props.onPick(null)}>
           {t.lessons.place.pickOther}
         </Button>
       </div>

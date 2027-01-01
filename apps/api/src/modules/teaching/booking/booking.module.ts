@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { CourseCardModule } from '@/modules/teaching/booking/card';
 import { CourseExtendModule } from '@/modules/teaching/booking/extend';
 import { InstantModule } from '@/modules/teaching/booking/instant';
-import { LessonPlacesModule } from '@/modules/teaching/booking/core/places';
+import { LessonPlacesModule } from '@/modules/teaching/booking/core/lesson-places';
 import { SlotsModule } from '@/modules/teaching/booking/plan';
 import { ProfileCourseModule } from '@/modules/teaching/booking/profile';
 import { SalesBookingModule } from '@/modules/teaching/booking/sales/booking';

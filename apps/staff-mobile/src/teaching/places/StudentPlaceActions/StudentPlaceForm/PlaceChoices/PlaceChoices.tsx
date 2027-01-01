@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-import { placeLines } from '@ab/client-core';
 import { ErrorState, FilterPills, Note, space, t } from '@ab/mobile-kit';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import { SCOPE_LABEL, SCOPE_PILLS } from './place-choices.helpers';
@@ -8,10 +7,9 @@ import { PlaceMoney } from './PlaceMoney';
 
 /** Which lessons, how they count, and who hears of it. */
 export function PlaceChoices({ action, place }: PlaceChoicesProps) {
-  const { preview } = place;
+  const { lines } = place;
   if (place.hasPreviewFailed) return <ErrorState onRetry={place.retryPreview} />;
-  if (!preview) return <Note>{t.common.loading}</Note>;
-  const lines = placeLines(t.lessons.place, { action, place, preview });
+  if (!lines) return <Note>{t.common.loading}</Note>;
   return (
     <View style={{ gap: space[4] }}>
       {place.canRepeat ? (

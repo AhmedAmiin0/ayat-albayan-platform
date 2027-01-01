@@ -15,7 +15,7 @@ export function useStudentPlaceForm({ lesson, action, onDone }: StudentPlaceForm
   const viewer = useViewerClock();
   const text = TEXT[action];
   const place = useStudentPlace({
-    ...{ call, lessonsKey: pathKey('/lessons'), newId: requestId },
+    ...{ call, words, lessonsKey: pathKey('/lessons'), newId: requestId },
     ...{ lesson, action, onDone: () => onDone(text.done) },
   });
   const when = (at: string) => whenText(at, viewer.tz, viewer);

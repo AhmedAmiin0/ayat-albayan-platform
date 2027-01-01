@@ -9,17 +9,16 @@ import { useStudentToAdd } from './use-student-to-add';
 /** The booking's own search of its group step. */
 export function StudentToAdd(props: StudentToAddProps) {
   const { search, setSearch, members, family } = useStudentToAdd(props);
-  const { student, onPick } = props;
-  if (student)
+  if (props.student)
     return (
       <ListRow
-        title={student.name}
-        meta={student.code ?? undefined}
+        title={props.student.name}
+        meta={props.student.code ?? undefined}
         trailing={
           <Button
             variant="secondary"
             label={t.lessons.place.pickOther}
-            onPress={() => onPick(null)}
+            onPress={() => props.onPick(null)}
           />
         }
       />
@@ -29,7 +28,7 @@ export function StudentToAdd(props: StudentToAddProps) {
       <SectionLabel>{t.lessons.place.pick}</SectionLabel>
       <SearchField compact label={t.booking.searchStudents} onSearch={setSearch} />
       {search ? (
-        <GroupResults search={search} chatPhone={family} members={members} onAdd={onPick} />
+        <GroupResults search={search} chatPhone={family} members={members} onAdd={props.onPick} />
       ) : null}
     </View>
   );

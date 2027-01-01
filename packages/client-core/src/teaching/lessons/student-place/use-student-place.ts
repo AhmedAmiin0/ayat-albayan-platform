@@ -2,7 +2,7 @@ import { type PlaceResult, type PlaceScope, placeSeen, type StudentRemove } from
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { lessonPlaceCalls } from '../place-calls';
-import { coveredBy } from './student-place';
+import { coveredBy, placeLines } from './student-place';
 import type { PlaceStudent, StudentPlaceInput, StudentPlaceView } from './student-place.types';
 
 interface Choice {
@@ -59,7 +59,13 @@ export function useStudentPlace(input: StudentPlaceInput): StudentPlaceView {
     setChoice((was) => ({ ...was, ...patch, requestId: input.newId() }));
   };
   return {
-    ...{ ...covered, student, counted, preview: read.data },
+    ...{ ...covered, student, counted },
+    lines: read.data
+      ? placeLines(input.words, {
+          ...{ action: input.action, preview: read.data },
+          place: { ...covered, counted },
+        })
+      : null,
     pick: (next) => change({ student: next }),
     setScope: (scope) => change({ scope }),
     setCounted: (next) => change({ counted: next }),

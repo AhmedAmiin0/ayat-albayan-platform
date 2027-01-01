@@ -71,7 +71,7 @@ test.describe('a student joins a lesson that is already booked', () => {
     expect(await queuedFor(one.guardianId)).toHaveLength(1);
 
     await shared.getByRole('button', { name: words.remove }).click();
-    await shared.getByText(added, { exact: true }).last().click();
+    await shared.locator('label').filter({ hasText: added }).click();
     await expect(shared.getByText(words.removeNotTold)).toBeVisible();
     await shared.getByRole('button', { name: words.removeSubmit }).click();
     await expect(page.getByRole('status').filter({ hasText: words.removed })).toBeVisible();
