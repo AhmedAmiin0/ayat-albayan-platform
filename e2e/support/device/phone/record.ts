@@ -37,7 +37,7 @@ export async function finishRecording(recorder: ChildProcess, file: string): Pro
 const PROBE = { width: 108, height: 240 };
 
 /** Lit pixels of two frames a second of a recording (ffmpeg), to prove it came out black. */
-export function videoShares(file: string): LitShare[] {
+function videoShares(file: string): LitShare[] {
   const scale = `fps=2,scale=${PROBE.width}:${PROBE.height}`;
   const args = ['-v', 'error', '-i', file, '-vf', scale, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'];
   return litShares(execFileSync('ffmpeg', args, { maxBuffer: 512 * 1024 * 1024 }), PROBE);

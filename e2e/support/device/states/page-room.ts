@@ -20,14 +20,14 @@ const heightOf = (node: string): number => {
 };
 
 const nodeWith = (xml: string, id: string): string =>
-  xml.match(new RegExp(`<node[^>]*resource-id="${id}"[^>]*>`))?.[0] ?? '';
+  new RegExp(`<node[^>]*resource-id="${id}"[^>]*>`).exec(xml)?.[0] ?? '';
 
 /** The page area's share of the window; the screen and its view tree stay as evidence. */
-export function pageShare(name: string, id = 'book-scroll'): number {
+function pageShare(name: string, id = 'book-scroll'): number {
   dumpUi(name);
   shot(name);
   const xml = readFileSync(join(SHOTS, `${name}.ui.xml`), 'utf8');
-  const window = heightOf(xml.match(/<node[^>]*>/)?.[0] ?? '');
+  const window = heightOf(/<node[^>]*>/.exec(xml)?.[0] ?? '');
   const share = window > 0 ? heightOf(nodeWith(xml, id)) / window : 0;
   console.log(`PAGE ${name} ${id} ${(share * 100).toFixed(1)}%`);
   return share;

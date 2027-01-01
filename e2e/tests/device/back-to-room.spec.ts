@@ -17,7 +17,7 @@ const openChat = (studentId: string, lessonId: string) =>
     where id = ${studentId}`,
   );
 
-/** The stamp of LiveKit's webhook, which does not reach the local API: everyone joined is inside. */
+/** LiveKit's webhook does not reach the local API: this is its stamp, everyone joined is inside. */
 const everyoneInside = (lessonId: string) =>
   withSql(
     (sql) => sql`update public.classroom_participants

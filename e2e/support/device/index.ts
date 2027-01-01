@@ -4,7 +4,6 @@ export {
   finishRecording,
   flows,
   key,
-  launch,
   openLink,
   PACKAGE,
   recordProbe,
