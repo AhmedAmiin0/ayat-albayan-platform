@@ -11,10 +11,13 @@ on:
     paths:
       - 'packages/web-kit/src/classroom/**'
       - 'packages/client-core/src/teaching/lesson-room/mushaf/**'
+      - 'packages/client-core/src/teaching/lesson-room/books/**'
       - 'packages/shared/src/schedule/mushaf/**'
+      - 'packages/shared/src/schedule/books/**'
       - 'tools/mushaf/**'
       - 'apps/*/public/mushaf/**'
       - 'apps/api/src/modules/teaching/classroom/**'
+      - 'apps/api/src/modules/teaching/student-recordings/lesson-books/**'
       - 'apps/api/src/modules/reporting/word-marks/**'
       - 'apps/api/src/modules/people/portal/lessons/**'
       - 'packages/shared/src/reports/quran/**'
@@ -29,6 +32,8 @@ on:
       - 'e2e/tests/teaching/mushaf*'
       - 'e2e/support/teaching/classroom-live.ts'
       - 'e2e/support/teaching/mushaf*'
+      - 'e2e/support/teaching/books*'
+      - 'e2e/support/teaching/slide.ts'
       - 'e2e/scripts/mushaf-bundle.ts'
       - '.github/workflows/classroom-live.yml'
   workflow_dispatch:

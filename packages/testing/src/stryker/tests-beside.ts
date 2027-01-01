@@ -1,13 +1,23 @@
 import { globSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 
-/** Tests carrying its name; else all in the closest folder (or `tests/` there) that has some. */
-function testsOf(file: string, cwd: string, folder = dirname(file)): string[] {
-  const near = globSync(`${folder}/{,tests/}*.test.ts`, { cwd });
-  const own = near.filter((test) => basename(test).startsWith(`${basename(file, '.ts')}.`));
-  if (own.length > 0) return own;
-  return near.length > 0 || folder === '.' ? near : testsOf(file, cwd, dirname(folder));
+/** Measures time: on a machine shared by several runs it is red without a mistake. */
+const isTimed = (test: string): boolean => test.endsWith('.timing.test.ts');
+
+/** All tests in the closest folder (or `tests/` there) that has some. */
+function near(file: string, cwd: string, folder = dirname(file)): string[] {
+  const tests = globSync(`${folder}/{,tests/}*.test.ts`, { cwd }).filter((test) => !isTimed(test));
+  return tests.length > 0 || folder === '.' ? tests : near(file, cwd, dirname(folder));
 }
+
+/** Of those, the ones carrying its name; without any, all. */
+function testsOf(file: string, cwd: string): string[] {
+  const tests = near(file, cwd);
+  const own = tests.filter((test) => basename(test).startsWith(`${basename(file, '.ts')}.`));
+  return own.length > 0 ? own : tests;
+}
+
+const eachOnce = (tests: readonly string[]): string[] => [...new Set(tests)].sort();
 
 /** The files that patterns name, read as Stryker does: `!` leaves out, a later one takes in. */
 function named(patterns: readonly string[], cwd: string): string[] {
@@ -24,5 +34,20 @@ function named(patterns: readonly string[], cwd: string): string[] {
  * `related` is most of the suite, and the first run then takes longer than Stryker waits.
  */
 export function testsBeside(patterns: readonly string[], cwd = process.cwd()): string[] {
-  return [...new Set(named(patterns, cwd).flatMap((file) => testsOf(file, cwd)))].sort();
+  return eachOnce(named(patterns, cwd).flatMap((file) => testsOf(file, cwd)));
+}
+
+/**
+ * The tests of one run: with the files of a pull request (`MUTATED`, set by the changed files'
+ * run), those of their folders alone. A mistake in a line that runs as its file loads, such as a
+ * pattern, is tried on every test of the run: with those of all patterns one that no test notices
+ * takes minutes, and ends as a timeout, which counts as noticed.
+ */
+export function testsOfRun(
+  patterns: readonly string[],
+  files = process.env.MUTATED,
+  cwd = process.cwd(),
+): string[] {
+  if (!files) return testsBeside(patterns, cwd);
+  return eachOnce(files.split(',').flatMap((file) => near(file, cwd)));
 }

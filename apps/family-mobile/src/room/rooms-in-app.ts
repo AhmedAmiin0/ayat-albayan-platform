@@ -1,7 +1,18 @@
-import { familyMeetingsOn } from '@ab/client-core';
-import { PUBLIC_CONFIG_QUERY_KEY } from '@ab/settings';
+import { familyMeetingsOn, withReadDeadline } from '@ab/client-core';
 import { nativeRoomQuery, useNativeRoom } from '@ab/mobile-kit/room';
-import { queryClient, usePublicConfig } from '@ab/mobile-kit';
+import { publicConfigQuery, queryClient, usePublicConfig } from '@ab/mobile-kit';
+
+/** How long a tap may wait for settings this phone has not read yet. */
+const SETTINGS_READ_MS = 4_000;
+
+/** As last read; a phone just updated or long unused has none saved, so it asks once. */
+function settingsNow() {
+  const query = { ...publicConfigQuery, staleTime: 'static', retry: false } as const;
+  const read = withReadDeadline(() => queryClient.query(query), undefined, {
+    timeoutMs: SETTINGS_READ_MS,
+  });
+  return read.catch(() => undefined);
+}
 
 /**
  * settings.family_meetings_in_app and LiveKit in this binary (an older APK opens rooms in the
@@ -13,8 +24,8 @@ export function useRoomsInApp(): boolean {
   return on && native != null;
 }
 
-/** The same, read at a push's tap (outside React): the cached settings; unknown = off. */
+/** The same, read at a tap (outside React); settings that cannot be read = off. */
 export async function roomsInAppNow(): Promise<boolean> {
-  const on = familyMeetingsOn(queryClient.getQueryData(PUBLIC_CONFIG_QUERY_KEY));
+  const on = familyMeetingsOn(await settingsNow());
   return on && (await queryClient.query(nativeRoomQuery)) !== null;
 }

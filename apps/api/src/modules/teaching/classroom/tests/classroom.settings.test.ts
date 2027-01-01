@@ -11,6 +11,7 @@ const BEFORE = [
   'default_meeting_title',
   'meeting_link_auto',
   'end_for_all_before_min',
+  'family_meeting_links_in_app',
 ] as const;
 
 describe('ClassroomSettings', () => {

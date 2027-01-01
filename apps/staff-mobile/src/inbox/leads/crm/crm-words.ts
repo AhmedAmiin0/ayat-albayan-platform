@@ -2,10 +2,12 @@ import { conversationStatusSchema, type ConversationStatus } from '@ab/catalog';
 import {
   channelChoiceSchema,
   crmAssignedText,
+  crmHolderText,
   crmTabWords,
   crmWriteErrorText,
   snoozePresetSchema,
   type ChannelChoice,
+  type CrmHolder,
 } from '@ab/client-core';
 import type { CrmInboxPerson } from '@ab/shared';
 import { t, type FilterPill } from '@ab/mobile-kit';
@@ -54,6 +56,10 @@ export const CHANNEL_PILLS = channelChoiceSchema.options.map(channelPill);
 /** Assigned to me, assigned to someone by name, or unassigned. */
 export const assignedText = (assignee: CrmInboxPerson | null, me: string | null): string =>
   crmAssignedText(t.crm.inbox, assignee, me);
+
+/** The same for an open chat, where a colleague may have it whom a teacher is not told. */
+export const holderText = (chat: CrmHolder, me: string | null): string =>
+  crmHolderText(t.crm.inbox, chat, me);
 
 /** A refused write in words; a lost claim names who won it (read again after the 409). */
 export const writeErrorText = (error: unknown, winner: CrmInboxPerson | null): string =>

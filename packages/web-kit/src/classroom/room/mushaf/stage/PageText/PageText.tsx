@@ -1,13 +1,19 @@
 import { AyahRun } from '@ab/web-kit/classroom/room/mushaf/stage/AyahRun';
 import { SurahTitle } from '@ab/web-kit/classroom/room/mushaf/stage/SurahTitle';
+import { cn } from '@ab/web-kit/lib/utils';
 import type { PageTextProps } from './PageText.types';
 import { usePageText } from './use-page-text';
 
 /** The page as flowing, justified right-to-left text in the mushaf font. */
 export function PageText(props: PageTextProps) {
-  const { sections } = usePageText(props);
+  const { sections, slide } = usePageText(props);
   return (
-    <div lang="ar" dir="rtl" className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+    <div
+      {...slide}
+      lang="ar"
+      dir="rtl"
+      className={cn('mx-auto flex w-full max-w-3xl flex-col gap-4', slide.className)}
+    >
       {sections.map((section) => (
         <section key={section.key} className="flex flex-col gap-3">
           {section.surah !== null && <SurahTitle surah={section.surah} />}

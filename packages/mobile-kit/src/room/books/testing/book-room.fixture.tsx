@@ -17,7 +17,8 @@ export const TYPED_ID = 'b2000000-0000-4000-8000-000000000002';
 export const TYPED_TITLE = 'تحفة الأطفال';
 const typedRow = aRoomBook({ id: TYPED_ID, title: TYPED_TITLE, kind: 'text', page_count: 1 });
 
-function booksApi() {
+/** The lesson's books as the server answers them. */
+export function booksApi() {
   const api = mockCall();
   api.answer('GET', `/lessons/${LESSON.id}/books`, { books: [aRoomBook(), typedRow] });
   api.answer('POST', `/lessons/${LESSON.id}/books/${TYPED_ID}/text`, aTypedText());

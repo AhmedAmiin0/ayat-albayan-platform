@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CalendarWeek } from '@ab/web-kit/schedule/calendar/CalendarWeek';
 import {
@@ -56,5 +56,15 @@ describe('CalendarWeek blocks side by side', () => {
     const block = draw([aLesson({ id: 'A', date: SUNDAY, hour: 17 })])('Student A');
     expect(lines(block)[0]?.textContent).toBe('5:00 مStudent A');
     expect(lines(block)).toHaveLength(3);
+  });
+
+  it('names a group near midnight, and its list, by the real time of its lessons', () => {
+    const lessons = ['A', 'B', 'C'].map((id) =>
+      aLesson({ id, date: SUNDAY, hour: 23.8, minutes: 12 }),
+    );
+    const group = draw(lessons)('^حلقتان');
+    expect(group.getAttribute('aria-label')).toContain('من 11:48 م إلى 12:00 ص');
+    fireEvent.click(group);
+    expect(screen.getByRole('dialog', { name: /11:48 م/ })).toBeTruthy();
   });
 });

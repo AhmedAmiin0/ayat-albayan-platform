@@ -44,6 +44,7 @@ export function BookTools(props: BookToolsProps) {
       {b.picked === 'highlight' && <BandColors pen={props.pen} />}
       {b.typed && <LetterSwitch pen={props.pen} />}
       <p className="text-2xs text-ink-3">{b.hint}</p>
+      {b.slides && <p className="text-2xs text-ink-3">{t.bookRoom.slideHint}</p>}
       {b.noteFor !== null && (
         <BookNoteField key={b.noteFor} room={props.room} pen={props.pen} id={b.noteFor} />
       )}

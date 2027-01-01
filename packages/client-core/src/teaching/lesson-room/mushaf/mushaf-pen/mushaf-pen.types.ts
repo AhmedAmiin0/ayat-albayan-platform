@@ -14,6 +14,8 @@ export interface MushafPen {
   readonly state: StoreApi<MushafPenState>;
   pick(tool: MushafTool): void;
   tapWord(word: WordKey): void;
+  /** A word crossed by a slide: the tool sets it and never switches it off (docs/82 §5). */
+  slideWord(word: WordKey): void;
   /** The ayah end mark: shading on or off whatever the tool. */
   tapAyah(ayah: AyahKey): void;
 }

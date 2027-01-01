@@ -17,6 +17,15 @@ export const FAMILY_APP_SETTINGS = {
     type: 'bool', default: false,
     labelKey: 'familyAuth.settings.meetings', hintKey: 'familyAuth.settings.meetingsHint',
   },
+  /**
+   * A student's meeting invitation opens the family app (/join/<token> on the family host). Off
+   * until phones have the update: an older app shows such a link as invalid.
+   */
+  family_meeting_links_in_app: {
+    module: 'family_app', group: 'family', reachesFamilies: true,
+    type: 'bool', default: false,
+    labelKey: 'familyAuth.settings.meetingLinks', hintKey: 'familyAuth.settings.meetingLinksHint',
+  },
   family_payment_instructions: {
     module: 'family_app', group: 'family', reachesFamilies: true,
     type: 'string', default: '', minLength: 0, maxLength: 1000,

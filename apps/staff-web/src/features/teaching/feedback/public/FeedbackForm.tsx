@@ -13,6 +13,7 @@ import {
   cn,
 } from '@ab/web-kit';
 import { publicProblem, submitFeedback, type PublicProblem } from '@/features/teaching/feedback/api';
+import { keptNumberHint } from '@/features/teaching/feedback/format';
 import { RatingScale } from './RatingScale';
 import { KindLine } from './KindLine';
 import { FEEDBACK_RECOMMEND, type FeedbackFormView, type FeedbackRecommend } from '@/features/teaching/feedback/types';
@@ -42,7 +43,7 @@ export function FeedbackForm({ token, form, onDone }: FeedbackFormProps) {
   const [rating, setRating] = useState<FeedbackRating | null>(null);
   const [recommend, setRecommend] = useState<FeedbackRecommend | null>(null);
   const [note, setNote] = useState('');
-  const [phone, setPhone] = useState(form.contactPhone ?? '');
+  const [phone, setPhone] = useState(form.contactPhone);
   const [tried, setTried] = useState(false);
   const ref = useRef<HTMLFormElement>(null);
   const send = useMutation({
@@ -108,7 +109,11 @@ export function FeedbackForm({ token, form, onDone }: FeedbackFormProps) {
           />
         )}
       </Field>
-      <Field label={t.feedback.contact} error={badPhone ? t.feedback.phoneInvalid : undefined}>
+      <Field
+        label={t.feedback.contact}
+        hint={keptNumberHint(form.contactPhoneMasked)}
+        error={badPhone ? t.feedback.phoneInvalid : undefined}
+      >
         {(p) => <Input {...p} dir="ltr" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />}
       </Field>
       {tried && !rating && <FormAlert>{t.feedback.pickRating}</FormAlert>}

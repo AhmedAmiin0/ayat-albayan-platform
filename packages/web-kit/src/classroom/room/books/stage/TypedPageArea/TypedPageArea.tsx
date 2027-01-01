@@ -19,7 +19,9 @@ export function TypedPageArea(props: TypedPageAreaProps) {
           aria-label={t.bookRoom.typed.stage}
           className="grid gap-4"
         >
-          <TypedItems items={a.view.items} marking={a.marking} />
+          <div {...a.slide}>
+            <TypedItems items={a.view.items} marking={a.marking} />
+          </div>
           {a.view.last && <TypedSource book={a.book} />}
           <LetterDialog pen={props.pen} book={a.book} />
         </section>

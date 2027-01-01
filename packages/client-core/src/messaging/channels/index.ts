@@ -22,6 +22,7 @@ export {
   liveChannelId,
   subscribeChannelMessages,
 } from './channel-live';
+export * from './thread-live';
 export { type TeacherPick, teacherChoice } from './teacher-pick';
 export * from './lesson-live';
 export {

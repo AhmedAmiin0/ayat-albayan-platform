@@ -12,9 +12,9 @@ const savesToReport = (input: ClassroomMushafInput): boolean =>
 const newKey = () => crypto.randomUUID();
 
 /**
- * The lesson's books in a staff room (docs/74): the admin switch, the lesson whose pages it
- * reads, the teacher's own upload with books.upload_own, and for the lesson's teacher the save
- * of the rings to one student's report.
+ * The books in a staff room (docs/74): the admin switch, the upload with
+ * books.upload_own, and for the lesson's teacher the save of the rings to one student's report. A
+ * meeting has the same books and no report (docs/82).
  */
 export function useClassroomBooks(input: ClassroomMushafInput): BookRoomOptions {
   const config = usePublicConfig();
@@ -26,7 +26,6 @@ export function useClassroomBooks(input: ClassroomMushafInput): BookRoomOptions 
   const base = {
     enabled: config.classroom_books_enabled,
     known,
-    lessonId: input.lesson ? input.lessonId : null,
     canUpload,
     maxMb: config.books_max_mb,
   };

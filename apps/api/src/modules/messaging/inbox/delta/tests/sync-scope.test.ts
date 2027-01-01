@@ -38,10 +38,10 @@ describe('sync scope', () => {
     expect(admin.key).not.toContain('966');
   });
 
-  it('a teacher key: r1 format, moves with the ref secret mark (the phone store wipes)', () => {
+  it('a teacher key: r2 format, moves with the ref secret mark (the phone store wipes)', () => {
     const phones = ['+966500000001'];
     const a = syncScope(teacher(phones), new Set(), 'markAAAA');
-    expect(a.key).toMatch(/^teacher:r1:[0-9a-f]{16}$/);
+    expect(a.key).toMatch(/^teacher:r2:[0-9a-f]{16}$/);
     expect(syncScope(teacher(phones), new Set(), 'markBBBB').key).not.toBe(a.key);
     const before = createHash('sha256')
       .update(JSON.stringify({ phones, hide: [] }))

@@ -70,7 +70,7 @@ test('not allowed yet: the MSA explanation, then the system dialog; a refusal jo
   expect(await screen.findByText(R.permission.body)).toBeTruthy();
   await press(R.permission.allow);
   expect(p.media.ask).toHaveBeenCalled();
-  expect(await screen.findByTestId('room-notice-denied')).toBeTruthy();
+  expect(await screen.findByTestId('room-notice-cam-denied')).toBeTruthy();
   expect(p.openPreview).not.toHaveBeenCalled();
   await press(R.preview.join);
   expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: true, cam: false });

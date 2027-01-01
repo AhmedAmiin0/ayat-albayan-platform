@@ -1,6 +1,6 @@
 import { useRoomBook } from '@ab/client-core/books';
 import { isLeader } from '@ab/client-core/mushaf';
-import { lessonOfRoom } from '@ab/schedule';
+import { targetOfRoom } from '@ab/schedule';
 import { BOOK_MAX_MB_CEILING } from '@ab/shared';
 import { useState } from 'react';
 import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
@@ -17,9 +17,9 @@ const isMe = (tile: TileView): boolean => tile.isLocal;
 const identityIn = (room: RoomController): string | null =>
   room.snap.tiles.find(isMe)?.identity ?? null;
 
-/** A leader with the switch on, in a lesson held in our own classroom. */
+/** A leader with the switch on, in a lesson or a meeting held in our own classroom. */
 const mayShare = ({ join, options }: RoomBooksInput): boolean =>
-  options.enabled && isLeader(join.role) && join.meet !== true && Boolean(options.lessonId);
+  options.enabled && isLeader(join.role) && join.meet !== true;
 
 const portsOf = (options: BookRoomOptions) => ({
   canUpload: options.canUpload ?? false,
@@ -29,11 +29,11 @@ const portsOf = (options: BookRoomOptions) => ({
   students: options.students ?? [],
 });
 
-/** The lesson card's id, else the lesson of the room (a student or guardian from a link). */
+/** The room's own name says whose books it reads, for a student from a link too. */
 function accessOf({ join, options }: RoomBooksInput): BookAccess | null {
-  const lessonId = options.lessonId ?? lessonOfRoom(join.room);
+  const target = targetOfRoom(join.room);
   const call = options.call ?? apiCall;
-  return lessonId === null ? null : { call, lessonId, token: join.token };
+  return target === null ? null : { call, target, token: join.token };
 }
 
 /**
@@ -59,5 +59,6 @@ export function useRoomBooks(input: RoomBooksInput): RoomBooks {
     access: accessOf(input),
     ...portsOf(input.options),
     sheet: core.sheet,
+    refused: core.refused,
   };
 }

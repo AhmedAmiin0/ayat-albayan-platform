@@ -107,6 +107,7 @@ LivekitWebhookModule
 ManualEchoModule
 MaxDurationModule
 MeModule
+MeetingBooksModule
 MeetingsModule
 MessageHideModule
 MessagingJobsModule
@@ -165,6 +166,7 @@ SalesStudentsModule
 SalesStudentsSharedModule
 SalesTeacherAssignModule
 SalesTeacherOverviewModule
+SaveNumberModule
 SavedRepliesModule
 ScheduleNoticesModule
 SchedulingModule

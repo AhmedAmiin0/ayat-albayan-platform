@@ -1,10 +1,13 @@
-import { test } from '../../support/core/fixtures';
+import { LOCALE_STORAGE_KEY } from '@ab/core';
+import { periodDays } from '@ab/schedule';
+import { localDateIn, wallToUtc } from '@ab/time';
+import { expect, test } from '../../support/core/fixtures';
 import { setSetting } from '../../support/core/messages';
 import { gotoLoaded } from '../../support/core/page-loaded';
-import { withSql } from '../../support/core/schedule';
+import { resetAbrar, seedLesson, withSql } from '../../support/core/schedule';
+import { expectOneScroller, SIZES } from '../../support/platform/one-scroller';
 import { seedResponsiveScene } from '../../support/platform/responsive-scene';
 import type { ResponsiveScene } from '../../support/platform/responsive-scene.types';
-import { expectOneScroller, inEnglish, SIZES } from '../../support/platform/scroll-areas';
 
 // One vertical scroll area per staff view (docs/66 §1): on a phone only the page frame scrolls;
 // on a desktop the frame or one fill box scrolls, never one inside another, and at most one
@@ -65,6 +68,8 @@ const CONTACTS_PAGES: readonly string[] = ['/admin/contacts'];
 
 const pathIn = (path: string, scene: ResponsiveScene) => path.replace(':student', scene.studentId);
 
+const inEnglish = `localStorage.setItem(${JSON.stringify(LOCALE_STORAGE_KEY)}, 'en')`;
+
 let scene: ResponsiveScene;
 test.beforeAll(async ({ browser }) => {
   test.skip(test.info().project.name !== 'desktop', 'sizes its own viewport; once is enough');
@@ -113,6 +118,31 @@ for (const path of ['/admin/contacts', '/admin/contacts/tags']) {
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await expectOneScroller(page, `${path} long tag @${size.width}x${size.height}`, path);
+    }
+  });
+}
+
+/** The e2e teacher reads her week in Cairo; its first day keeps both halves of the lesson in it. */
+async function seedMidnightLesson(): Promise<void> {
+  const tz = 'Africa/Cairo';
+  const first = periodDays('week', localDateIn(new Date(), tz))[0] ?? '';
+  const startsAt = wallToUtc(first, 23 * 60 + 45, tz);
+  // Alone in her week, so its evening is the end of the hours drawn.
+  const teacherId = await resetAbrar();
+  await seedLesson({ teacherId, studentId: scene.studentId, startsAt, minutes: 30 });
+}
+
+// Last: it takes the scene's lesson away.
+for (const lang of ['ar', 'en'] as const) {
+  test(`teacher week with a lesson of 23:45 has one scroll area (${lang})`, async ({ asRole }) => {
+    await seedMidnightLesson();
+    const page = await asRole('teacher');
+    if (lang === 'en') await page.addInitScript(inEnglish);
+    await gotoLoaded(page, '/teacher/calendar?period=week');
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await expect(page.getByRole('button', { name: /سارة/ })).toHaveCount(2);
+      await expectOneScroller(page, `23:45 ${lang} @${size.width}x${size.height}`, '');
     }
   });
 }

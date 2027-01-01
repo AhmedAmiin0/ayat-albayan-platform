@@ -42,6 +42,8 @@ const LINKS: Linkers = {
   chat: ({ studentId }, { kind, chatOn }) => CHILD_PAGE[kind](studentId, chatTab(chatOn)),
   // Lesson started: the upcoming tab, where the lesson card joins the room.
   live: ({ studentId }, { kind }) => CHILD_PAGE[kind](studentId),
+  // A running meeting's bar is in the child's chat.
+  meeting: ({ studentId }, { kind, chatOn }) => CHILD_PAGE[kind](studentId, chatTab(chatOn)),
   schedule: () => ({ to: '/schedule' }),
 };
 

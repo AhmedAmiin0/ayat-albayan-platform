@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ThreadSyncModule } from '@/modules/messaging/inbox/delta';
 import { MessageHideModule } from '@/modules/messaging/inbox/hide';
+import { SaveNumberModule } from '@/modules/messaging/inbox/people/save-number';
 import { ThreadReactionModule } from '@/modules/messaging/inbox/reactions';
 import { InboxSearchModule } from '@/modules/messaging/inbox/reads/search';
 import { ThreadReopenModule } from '@/modules/messaging/inbox/reopen';
@@ -18,7 +19,7 @@ import { ThreadsModule } from './threads.module';
   imports: [
     ...[InboxSharedModule, ThreadsModule, ThreadFilesModule, ThreadReopenModule],
     ...[ThreadReactionModule, MessageHideModule, StickersModule, InboxSearchModule],
-    ThreadSyncModule,
+    ...[ThreadSyncModule, SaveNumberModule],
   ],
   exports: [InboxSharedModule],
 })

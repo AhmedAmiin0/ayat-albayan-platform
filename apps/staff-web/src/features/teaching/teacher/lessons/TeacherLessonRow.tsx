@@ -1,5 +1,4 @@
 import type { Density } from '@ab/client-core';
-import { subscriptionStatusStyle } from '@ab/money';
 import type { LessonView } from '@ab/schedule';
 import { clockOf } from '@ab/time';
 import { StatusChip, t, useClock, clockDir, useLessonStatusText, cn } from '@ab/web-kit';
@@ -64,9 +63,6 @@ export function TeacherLessonRow(props: TeacherLessonRowProps) {
           <span className="flex flex-wrap items-center gap-1.5">
             <StatusChip {...word} size="sm" />
             <LessonTags lesson={lesson} />
-            {lesson.students.some((s) => s.unpaid) && (
-              <StatusChip {...subscriptionStatusStyle.unpaid} size="sm" label={t.subscriptions.unpaidFlag} />
-            )}
           </span>
         </span>
       </button>

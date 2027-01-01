@@ -11,8 +11,12 @@ import { useOnePick } from '../../../../../../ui';
 import type { BookUploadRowProps } from './BookUploadRow.types';
 
 const sending = (state: BookUploadState): boolean => state === 'hashing' || state === 'busy';
-const refused = (state: BookUploadState): boolean =>
-  state === 'not_pdf' || state === 'too_large' || state === 'failed';
+const REFUSED: ReadonlySet<BookUploadState> = new Set<BookUploadState>([
+  'not_pdf',
+  'too_large',
+  'not_teacher',
+  'failed',
+]);
 
 /**
  * The sheet's PDF upload: the system picker, then the same checks, hash and slot upload as the
@@ -38,7 +42,7 @@ export function useBookUploadRow({ ports, list }: BookUploadRowProps) {
       maxMb: ports.maxMb,
       progress: upload.progress,
     }),
-    refused: refused(state),
+    refused: REFUSED.has(state),
     pick: () => onePick(pick),
   };
 }
