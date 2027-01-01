@@ -28,4 +28,12 @@ describe('a student’s row on a narrow screen (docs/07 §6)', () => {
     expect(stackedGirls.actions).toContain('max-sm:ms-auto');
     expect(new Set(shown(stackedGirls)).size).toBe(CELLS.length);
   });
+
+  it('her name leaves room for the longest status, and the act starts a line of its own', () => {
+    const least = (cell: 'name' | 'teacher') =>
+      Number(/flex-\[1_1_(\d+)%\]/.exec(stackedGirls[cell])?.[1]);
+    expect(least('name')).toBeLessThanOrEqual(30);
+    expect(stackedGirls.status).not.toContain('basis');
+    expect(least('teacher')).toBe(50);
+  });
 });

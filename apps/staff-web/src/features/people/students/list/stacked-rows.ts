@@ -17,10 +17,16 @@ export const stacked = {
   actions: 'max-sm:order-7 max-sm:ms-auto',
 };
 
-/** While the list shows the girls who need a woman teacher: the act and the chat come second. */
+/**
+ * While the list shows the girls who need a woman teacher, each row reads in the same four lines:
+ * her name and status, the act and the chat, code and program, her family. Name and status share
+ * the first line beside the tick box; the act's half keeps it out of that line.
+ */
 export const stackedGirls: typeof stacked = {
   ...stacked,
-  teacher: 'max-sm:order-3 max-sm:flex-1',
+  name: 'max-sm:order-1 max-sm:min-w-0 max-sm:flex-[1_1_30%] max-sm:text-base',
+  status: 'max-sm:order-2 max-sm:text-end',
+  teacher: 'max-sm:order-3 max-sm:flex-[1_1_50%]',
   actions: 'max-sm:order-4 max-sm:ms-auto',
   code: 'max-sm:order-5 max-sm:text-ink-3',
   program: 'max-sm:order-6 max-sm:text-ink-3',
