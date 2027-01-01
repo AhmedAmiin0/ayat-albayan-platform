@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readChunked, readChunkedAll } from '@/common/db/read-all';
 import { HrPartGate } from '@/modules/platform/hr-gate';
+import { SameHourLesson } from '@/modules/teaching/lesson-links';
 import type { OpenEndedLesson } from '@/modules/teaching/lessons/auto-held/auto-held.plan';
 import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 
@@ -23,6 +24,7 @@ export class LeaveAutoHeldRepo extends AutoHeldRepo {
   constructor(
     @Inject(DB) private readonly leaves: Db,
     private readonly gate: HrPartGate,
+    private readonly sameHour: SameHourLesson,
   ) {
     super(leaves);
   }
@@ -33,6 +35,28 @@ export class LeaveAutoHeldRepo extends AutoHeldRepo {
     const ended = [...(await this.answeredLate(w)), ...recent];
     const undecided = await this.undecided(ended.map((lesson) => lesson.id));
     return ended.filter((lesson) => !undecided.has(lesson.id));
+  }
+
+  /** A family told of the same hour before a stand-in took the lesson is not told again. */
+  override async reminded(
+    lessonIds: readonly string[],
+    visited: ReadonlySet<string>,
+  ): Promise<Map<string, number>> {
+    const own = await super.reminded(lessonIds, visited);
+    const pairs = [...(await this.sameHour.before(lessonIds))].flatMap(([id, earlier]) =>
+      earlier.map((before) => ({ id, before })),
+    );
+    if (pairs.length === 0) return own;
+    const cameLater = pairs.filter(({ id }) => visited.has(id)).map(({ before }) => before);
+    const earlier = await super.reminded(
+      pairs.map(({ before }) => before),
+      new Set(cameLater),
+    );
+    for (const { id, before } of pairs) {
+      const at = Math.max(own.get(id) ?? 0, earlier.get(before) ?? 0);
+      if (at > 0) own.set(id, at);
+    }
+    return own;
   }
 
   /** Never one that ended before the job's own start (outcomesSince), as in its usual window. */

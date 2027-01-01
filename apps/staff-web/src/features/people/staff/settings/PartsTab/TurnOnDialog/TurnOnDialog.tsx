@@ -9,7 +9,7 @@ export function TurnOnDialog({ part, onYes, onClose }: TurnOnDialogProps) {
       title={t.hr.settingsPage.older.ask.replace('{part}', t.hr.parts[part].name)}
       description={t.hr.parts[part].desc}
       yes={t.hr.settingsPage.older.yes}
-      onYes={onYes}
+      onYes={() => onYes(part)}
       onClose={onClose}
       pending={false}
       failed={false}

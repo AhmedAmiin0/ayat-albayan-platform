@@ -1,4 +1,9 @@
-export { changedLine, changeStandInMutation, standInRowOf } from './change-stand-in';
+export {
+  changedLine,
+  changeStandInMutation,
+  isStandInChangeable,
+  standInRowOf,
+} from './change-stand-in';
 export { leaveCancelBody, otherTimeBody, standInBody } from './decision-bodies';
 export { familyNotice } from './family-notice';
 export { leaveLessonMutations } from './leave-lesson.mutations';

@@ -25,6 +25,12 @@ export function changeStandInMutation(call: Call): ChangeStandIn {
   };
 }
 
+/** A stand-in may be changed or taken back as long as the lesson is to come (docs/83 §5.3). */
+export const isStandInChangeable = (
+  { allowed_events, starts_at }: Pick<CoverLesson, 'allowed_events' | 'starts_at'>,
+  now: Date,
+): boolean => allowed_events.includes('reschedule') && Date.parse(starts_at) > now.getTime();
+
 /** The lesson as the picker of a stand-in reads it, outside the page of any leave. */
 export const standInRowOf = (
   lesson: CoverLesson,

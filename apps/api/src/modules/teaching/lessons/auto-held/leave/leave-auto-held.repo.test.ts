@@ -3,12 +3,14 @@ import { fakeDb, type FakeResult } from '@/common/db/testing/fake-db';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { HrPartGate } from '@/modules/platform/hr-gate';
 import { HrSettings } from '@/modules/platform/hr-gate/hr.settings';
+import type { SameHourLesson } from '@/modules/teaching/lesson-links';
 import { LessonAutoHeldModule } from '@/modules/teaching/lessons/auto-held';
 import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 import { LeaveAutoHeldRepo } from '@/modules/teaching/lessons/auto-held/leave';
 
 const RPC = 'rpc:lessons_undecided_in_leave';
 const WINDOW = { from: new Date('2026-10-19T12:00:00Z'), until: new Date('2026-11-02T11:30:00Z') };
+const sameHour = { before: async () => new Map() } as unknown as SameHourLesson;
 const ended = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `l${i}` }));
 
 interface Results {
@@ -29,8 +31,8 @@ function rig(on: boolean, results: Results) {
   });
   const gate = new HrPartGate(readerOf(HrSettings, { hr_leave_lessons_enabled: on }));
   const read = async () =>
-    (await new LeaveAutoHeldRepo(f.db, gate).openEnded(WINDOW)).map((lesson) => lesson.id);
-  const lessons = () => new LeaveAutoHeldRepo(f.db, gate).openEnded(WINDOW);
+    (await new LeaveAutoHeldRepo(f.db, gate, sameHour).openEnded(WINDOW)).map((l) => l.id);
+  const lessons = () => new LeaveAutoHeldRepo(f.db, gate, sameHour).openEnded(WINDOW);
   const ends = () => f.calls.filter((c) => c.args[0] === 'ends_at' && c.method !== 'order');
   const asked = () => f.calls.filter((call) => call.table === RPC).map((call) => call.args[0]);
   return { read, lessons, ends, asked };

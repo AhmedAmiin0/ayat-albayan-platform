@@ -15,13 +15,24 @@ interface World {
   on?: boolean;
   lessons?: string[];
   answer?: FakeResult;
+  /** null: the teacher's row is gone. */
+  teacher?: object | null;
 }
-async function saved({ on = true, lessons = ['l1', 'l2', 'l3'], answer }: World = {}) {
+const USUAL = {
+  ...{ on: true, lessons: ['l1', 'l2', 'l3'] },
+  teacher: { display_name_ar: 'محمود علي' },
+};
+
+async function saved(world: World = {}) {
+  const { on, lessons, answer, teacher }: World & Pick<Required<World>, 'on' | 'lessons'> = {
+    ...USUAL,
+    ...world,
+  };
   const open = lessons.length > 0 ? [{ lesson_ids: lessons }] : [];
   const fake = fakeDb({
     [LEAVES]: [answer ?? { data: open }],
     'rpc:profiles_holding': [{ data: ['office', 'teacher'] }],
-    teachers: [{ data: { display_name_ar: 'محمود علي' } }],
+    teachers: [{ data: teacher }],
   });
   const push = { notifyProfiles: vi.fn<PushService['notifyProfiles']>(async () => undefined) };
   const gate = new HrPartGate(readerOf(HrSettings, { hr_leave_lessons_enabled: on }));
@@ -51,6 +62,11 @@ describe('days off that hold booked lessons (docs/83-hr.md §5.1)', () => {
   it('days without a lesson ring for nobody', async () => {
     const { rung, trips } = await saved({ lessons: [] });
     expect([rung, trips]).toEqual([[], [LEAVES]]);
+  });
+
+  it('the teacher was deleted meanwhile: the office still hears of the lessons', async () => {
+    const { rung } = await saved({ teacher: null });
+    expect(rung[0]?.profileIds).toEqual(['office']);
   });
 
   it('the part off: nothing is asked and nobody hears', async () => {

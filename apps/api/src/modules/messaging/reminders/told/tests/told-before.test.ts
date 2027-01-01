@@ -24,11 +24,13 @@ interface World {
   before?: [string, string[]][];
   /** The keys that went out to g1. */
   sent?: string[];
+  /** The rows as they are stored, in place of `sent`. */
+  data?: object[];
 }
-function setup({ before = [['new', ['old']]], sent = [] }: World) {
-  const data = sent.map((dedup_key) => ({
-    ...{ lesson_id: dedup_key.split(':')[1], guardian_id: 'g1', dedup_key },
-  }));
+const sentRow = (dedup_key: string) => ({
+  ...{ lesson_id: dedup_key.split(':')[1], guardian_id: 'g1', dedup_key },
+});
+function setup({ before = [['new', ['old']]], sent = [], data = sent.map(sentRow) }: World) {
   const fake = fakeDb({ messages: [{ data }] });
   const sameHour = { before: vi.fn(async () => new Map(before)) };
   const told = new ToldBefore(new ToldBeforeRepo(fake.db), sameHour as unknown as SameHourLesson);
@@ -86,6 +88,18 @@ describe('a family hears one hour once (docs/83-hr.md §5.7)', () => {
       'delivered',
       'read',
     ]);
+  });
+
+  it('a message of no lesson and a mark of no family change nothing', async () => {
+    const planned = {
+      rows: [{ ...row('lesson_reminder:new:g1'), lesson_id: null }],
+      candidates: [],
+    };
+    expect(await leftOf({ sent: ['lesson_reminder:old:g1'] }, planned)).toHaveLength(1);
+    const nobody = { lesson_id: null, guardian_id: null, dedup_key: null };
+    const unnamed = { ...nobody, lesson_id: 'old', dedup_key: 'lesson_reminder:old:s9:room' };
+    const t = setup({ data: [nobody, unnamed] });
+    expect(await t.told.left(PLANNED)).toEqual(PLANNED);
   });
 
   it('no lesson took the place of another: the messages are not read', async () => {

@@ -2,6 +2,7 @@ import {
   changedLine,
   changeStandInMutation,
   invalidateKeys,
+  isStandInChangeable,
   standInRowOf,
   standInTeachersQuery,
 } from '@ab/client-core';
@@ -17,9 +18,6 @@ import type { StandInChangeProps } from './StandInChange.types';
 
 const S = t.hr.standIn;
 const write = changeStandInMutation(call);
-
-const isChangeable = ({ allowed_events, starts_at }: LessonView, now: Date): boolean =>
-  allowed_events.includes('reschedule') && Date.parse(starts_at) > now.getTime();
 
 const insteadOf = ({ regular_teacher: regular }: LessonView): string | null =>
   regular ? S.insteadOf.replace('{name}', regular.display_name_ar) : null;
@@ -64,7 +62,7 @@ export function useStandInChange({ lesson }: StandInChangeProps) {
   });
   const now = useNow();
   const on = useLeaveLessonsOn();
-  const changeable = on && isChangeable(lesson, now);
+  const changeable = on && isStandInChangeable(lesson, now);
   return {
     ...choice,
     insteadOf: insteadOf(lesson),

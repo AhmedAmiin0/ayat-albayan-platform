@@ -26,8 +26,8 @@ export function usePartsTab({ settings }: PartsTabProps) {
     switches,
     /** The switch that waits for a yes. */
     asked,
-    onYes: () => {
-      if (asked !== null) save(asked, true);
+    onYes: (part: HrSwitch) => {
+      save(part, true);
       setAsked(null);
     },
     onNo: () => setAsked(null),

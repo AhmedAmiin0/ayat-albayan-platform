@@ -1,7 +1,7 @@
 import ar from '@ab/shared/i18n/ar.json';
 import { aLeaveLesson } from '@ab/shared/testing';
 import { expect, it, vi } from 'vitest';
-import { changedLine, changeStandInMutation, standInRowOf } from '..';
+import { changedLine, changeStandInMutation, isStandInChangeable, standInRowOf } from '..';
 
 const S = ar.hr.standIn;
 const { lesson, students } = aLeaveLesson().build();
@@ -39,4 +39,11 @@ it('says who is told, and whom the office phones', () => {
     'يصل الخبر إلى: الأسرة، البديل/ة. بلا حساب على المنصة: محمود علي. يُرجى الاتصال هاتفيًا.',
   );
   expect(line({ teacher: { ...huda, has_login: false } })).toContain(S.noAccount.before);
+});
+
+it('may be changed while the lesson is to come and may still move', () => {
+  const to = { starts_at: '2027-01-18T14:00:00Z', allowed_events: ['reschedule' as const] };
+  expect(isStandInChangeable(to, new Date('2027-01-18T13:59:00Z'))).toBe(true);
+  expect(isStandInChangeable(to, new Date('2027-01-18T14:00:00Z'))).toBe(false);
+  expect(isStandInChangeable({ ...to, allowed_events: [] }, new Date(0))).toBe(false);
 });

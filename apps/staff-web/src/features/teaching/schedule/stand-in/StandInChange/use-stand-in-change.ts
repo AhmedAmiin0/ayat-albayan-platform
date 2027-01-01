@@ -1,6 +1,7 @@
 import {
   changedLine,
   changeStandInMutation,
+  isStandInChangeable,
   standInRowOf,
   standInTeachersQuery,
 } from '@ab/client-core';
@@ -16,9 +17,6 @@ import type { StandInChangeProps } from './StandInChange.types';
 
 const S = t.hr.standIn;
 const write = changeStandInMutation(call);
-
-const isChangeable = ({ allowed_events, starts_at }: LessonView, now: Date): boolean =>
-  allowed_events.includes('reschedule') && Date.parse(starts_at) > now.getTime();
 
 interface Chosen {
   lesson: LessonView;
@@ -52,7 +50,7 @@ export function useStandInChange({ lesson, onDone }: StandInChangeProps) {
     onSettled: () =>
       Promise.all(write.staleKeys().map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
   });
-  const changeable = isChangeable(lesson, useNow()) && mayDecide;
+  const changeable = isStandInChangeable(lesson, useNow()) && mayDecide;
   return {
     insteadOf: regular ? S.insteadOf.replace('{name}', regular.display_name_ar) : null,
     changeable,
