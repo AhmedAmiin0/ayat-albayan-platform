@@ -45,6 +45,10 @@ const changesSignIn = (input: UserUpdate, before: UserRow): boolean =>
     (key) => input[key] !== undefined && input[key] !== before[key],
   );
 
+/** The record of a teacher may bring its own number to the login. */
+const isExistingTeacher = (record: RecordLink | undefined): boolean =>
+  record?.kind === 'teacher' && Boolean(record.request.linked_id);
+
 /** The record a request names, linked with the profile's phone and zone after the patch. */
 function recordLink(before: UserRow, ctx: { input: UserUpdate; to: UserRow['role'] }) {
   const kind = linkKindOf(ctx.to);
@@ -84,7 +88,8 @@ export class UsersUpdateService {
     }
     const record = this.recordOf({ input, before, to: chosen?.choice.role });
     await this.access.assertMayLink(actor, record);
-    if (changesSignIn(input, before)) await this.access.assertMayChangeSignIn(actor, id);
+    if (changesSignIn(input, before) || isExistingTeacher(record))
+      await this.access.assertMayChangeSignIn(actor, id);
     await this.writer.check(id, input, record);
     await this.writer.write(id, { patch, input, record, before });
     if (chosen) this.journal.forget();

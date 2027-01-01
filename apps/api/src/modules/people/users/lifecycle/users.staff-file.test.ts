@@ -56,6 +56,14 @@ describe('a login for a teacher with a staff file', () => {
     expect(loginOf(kit, 'tt1')).toBeNull();
   });
 
+  it('a login on file is asked too: the record of a teacher may bring it a number', async () => {
+    const kit = setup();
+    kit.staffFiles.assertMayLink.mockResolvedValue();
+    const change = { role: 'teacher' as const, linked_id: 'tt1' };
+    expect(await codeOf(kit.updater.update('sales1', change, OFFICE))).toBe('permission_not_held');
+    expect([loginOf(kit, 'tt1'), kit.auth.calls, kit.store.synced]).toEqual([null, [], []]);
+  });
+
   it('goes through with staff.papers, by either way', async () => {
     const made = setup();
     expect(await codeOf(made.creator.create(NEW_LOGIN, ADMIN_ACTOR))).toBe('ok');
