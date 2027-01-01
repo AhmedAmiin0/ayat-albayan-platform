@@ -2,12 +2,7 @@ import type { StaffCandidates, StaffContract, StaffDepartments, StaffEnding } fr
 import type { StaffFile, StaffPage, StaffPaperKinds, StaffPapers } from '@ab/shared';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { USERS } from '../../support/core/users';
-import {
-  dropFiles,
-  papersRung,
-  teacherOfLogin,
-  turnStaffFiles,
-} from '../../support/people/hr-reads';
+import { bellRung, dropFiles, teacherOfLogin, turnStaffFiles } from '../../support/people/hr-reads';
 import { API, call, TAG, tokenOf } from '../../support/sales/assistant-api';
 
 // Every read of the staff files through the real API and database, with the part on
@@ -105,7 +100,7 @@ test.describe.serial('the reads of the staff files (real API + database)', () =>
   test('a paper the person sends waits, and the bell of the office rings', async ({ request }) => {
     const { kinds } = await ask<StaffPapers>(request, { path: '/hr/me/papers', token: teacher });
     const kind_id = kinds.find(({ key }) => key === 'identity')?.id;
-    const rung = await papersRung();
+    const rung = await bellRung('staff_papers');
     const size = { mime: 'application/pdf', size: PDF.length };
     const slot = await ask<{ path: string; signed_url: string }>(request, {
       ...{ method: 'POST', path: '/hr/me/papers/upload-url', body: size, token: teacher },
@@ -118,7 +113,11 @@ test.describe.serial('the reads of the staff files (real API + database)', () =>
       body: { kind_id, path: slot.path },
     });
     expect(sent.state).toBe('waiting');
-    await expect.poll(papersRung).toBeGreaterThan(rung);
+    await expect.poll(() => bellRung('staff_papers')).toBeGreaterThan(rung);
+
+    const page = await ask<StaffPage>(request, { path: '/hr/staff?papers=waiting' });
+    expect(page.items.map(({ role }) => role)).toEqual(['teacher']);
+    expect(page.counts.papers_waiting).toBe(1);
   });
 
   test('with the part off each of them is not there', async ({ request }) => {

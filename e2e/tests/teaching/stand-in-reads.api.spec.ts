@@ -3,6 +3,7 @@ import { setSetting } from '../../support/core/messages';
 import { ar } from '../../support/core/fixtures';
 import { USERS } from '../../support/core/users';
 import { dropTeacher, insertTeacher } from '../../support/people/admin-extra';
+import { bellRung } from '../../support/people/hr-reads';
 import { restoreSettings, snapshotSettings } from '../../support/platform/settings';
 import { TAG, tokenOf } from '../../support/sales/assistant-api';
 import {
@@ -63,12 +64,19 @@ test.describe('the reads of a stand-in (real API + database)', () => {
     expect(leave).toMatchObject({ left: 2, teacher: { id: scene.teacherId } });
     const cover = await api.rows(timeOffId);
     expect(cover.rows.map(({ lesson }) => lesson.id)).toEqual(both);
-    expect(cover.rows[0]?.proposed).not.toBeNull();
+    expect(cover.rows[0]?.proposed).toMatchObject({ has_login: false });
 
     const given = await api.give(scene.covered.id, give(scene.standIn.id, timeOffId));
     expect(given.status, JSON.stringify(given.body)).toBeLessThan(300);
     expect((await api.rows(timeOffId)).left).toBe(1);
     expect((await api.touched(scene)).stand_ins).toBe(1);
+  });
+
+  test('days off a teacher enters ring for the office', async ({ request }) => {
+    const token = await tokenOf(USERS.teacher.email, USERS.teacher.password);
+    const rung = await bellRung('leave_lessons');
+    await standInApi(request, token).away(scene);
+    await expect.poll(() => bellRung('leave_lessons')).toBe(rung + 1);
   });
 
   test('a group holds its hour until its lessons are written', async ({ request }) => {

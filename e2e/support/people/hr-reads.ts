@@ -20,12 +20,12 @@ export const teacherOfLogin = (): Promise<string> =>
     return row.id;
   });
 
-/** How often the bell of the e2e admin told about staff papers. */
-export const papersRung = (): Promise<number> =>
+/** How often the bell of the e2e admin told about staff papers, or about lessons in a leave. */
+export const bellRung = (open: 'staff_papers' | 'leave_lessons'): Promise<number> =>
   withSql(async (sql) => {
     const rows = await sql`select 1 from public.push_notifications n
       join auth.users u on u.id = n.profile_id
-      where u.email = ${USERS.admin.email} and n.data ->> 'open' = 'staff_papers'`;
+      where u.email = ${USERS.admin.email} and n.data ->> 'open' = ${open}`;
     return rows.length;
   });
 

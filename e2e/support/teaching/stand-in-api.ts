@@ -9,12 +9,16 @@ import { seatRule } from './seat-lessons';
 
 // The reads of a stand-in as the office asks them, for stand-in-reads.api.spec.ts.
 
+const awayOn = ({ sunday }: Pick<LeaveScene, 'sunday'>) => ({
+  starts_at: riyadh(sunday, '01:00').toISOString(),
+  ends_at: riyadh(addDays(sunday, 1), '01:00').toISOString(),
+});
+
 /** The days of the scene's leave, as the form of days off sends them. */
-const daysOf = ({ sunday }: Pick<LeaveScene, 'sunday'>) =>
-  new URLSearchParams({
-    from: riyadh(sunday, '01:00').toISOString(),
-    to: riyadh(addDays(sunday, 1), '01:00').toISOString(),
-  }).toString();
+const daysOf = (scene: Pick<LeaveScene, 'sunday'>) => {
+  const { starts_at: from, ends_at: to } = awayOn(scene);
+  return new URLSearchParams({ from, to }).toString();
+};
 
 /** The month in Riyadh of a lesson that letItPass moved. */
 const monthPassed = () => new Date(Date.now() + 3_600_000).toISOString().slice(0, 7);
@@ -46,6 +50,11 @@ export function standInApi(request: APIRequestContext, token: string) {
       });
       expect(res.status()).toBe(200);
       return res.text();
+    },
+    away: async (scene: LeaveScene) => {
+      const path = `/teachers/${scene.teacherId}/time-off`;
+      const saved = await call(request, { token, method: 'POST', path, body: awayOn(scene) });
+      expect(saved.status, JSON.stringify(saved.body)).toBe(201);
     },
     give: (lessonId: string, body: object): Promise<Reply<{ code?: string }>> =>
       call(request, { token, method: 'POST', path: `/lessons/${lessonId}/reschedule`, body }),
