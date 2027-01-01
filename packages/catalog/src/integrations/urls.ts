@@ -29,3 +29,8 @@ export const httpsUrl = z
 export const livekitUrl = z
   .url()
   .refine((raw) => schemeAllowed(raw, { secure: 'wss:', local: 'ws:' }), 'livekit_wss');
+
+/** A LiveKit Cloud project: a join token signed for it never goes to any other host. */
+export const livekitCloudUrl = z
+  .url()
+  .regex(/^wss:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.livekit\.cloud\/?$/i, 'livekit_cloud');

@@ -4,6 +4,9 @@ import type { RecordingEnv } from '@/config/env/env.recording';
 /** Injection token for the LiveKit settings (overridden in tests). */
 export const CLASSROOM_CONFIG = Symbol('CLASSROOM_CONFIG');
 
+/** Injection token for LiveKit Cloud (LIVEKIT_CLOUD_*); null = every room is on LIVEKIT_*. */
+export const CLASSROOM_CLOUD_CONFIG = Symbol('CLASSROOM_CLOUD_CONFIG');
+
 /** null = LIVEKIT_* not set: every join answers 503 classroom_not_configured. */
 export type ClassroomConfig = LivekitEnv | null;
 /**

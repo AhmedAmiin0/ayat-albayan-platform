@@ -1,15 +1,8 @@
 import { canJoinMeeting, meetingRoomName } from '@ab/schedule';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { TeachersRepo } from '@/modules/people/teachers';
-import {
-  CLASSROOM_CONFIG,
-  classroomConfigOf,
-  InternalMeetingsRepo,
-  notConfigured,
-  type ClassroomConfigSource,
-  type MeetingRow,
-} from '@/modules/teaching/classroom';
-import { joinOfToken, refused } from '@/modules/teaching/student-recordings/lesson-books/room';
+import { InternalMeetingsRepo, type MeetingRow } from '@/modules/teaching/classroom';
+import { refused, RoomTokens } from '@/modules/teaching/student-recordings/lesson-books/room';
 import { BooksRepo, type BookRow } from '@/modules/teaching/student-recordings/lesson-books/store';
 import { servedIn } from './meeting-books.rules';
 
@@ -31,7 +24,7 @@ const deny = (): never => {
 @Injectable()
 export class MeetingGate {
   constructor(
-    @Inject(CLASSROOM_CONFIG) private readonly config: ClassroomConfigSource,
+    private readonly tokens: RoomTokens,
     private readonly meetings: InternalMeetingsRepo,
     private readonly teachers: TeachersRepo,
     private readonly books: BooksRepo,
@@ -46,9 +39,7 @@ export class MeetingGate {
   }
 
   private assertToken({ meetingId, token, now }: Reader): void {
-    const cfg = classroomConfigOf(this.config);
-    if (!cfg) throw notConfigured();
-    if (joinOfToken(cfg, token, now)?.room !== meetingRoomName(meetingId)) deny();
+    if (this.tokens.joinOf(token, now)?.room !== meetingRoomName(meetingId)) deny();
   }
 
   private async openMeeting({ meetingId, now }: Reader): Promise<MeetingRow> {
