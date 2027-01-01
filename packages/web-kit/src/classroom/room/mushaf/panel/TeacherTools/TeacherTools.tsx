@@ -15,7 +15,7 @@ export function TeacherTools(props: TeacherToolsProps) {
   return (
     <>
       <p role="status" data-testid="mushaf-share-note" className="text-xs text-ink-2">
-        {t.mushaf.share.note}
+        {tt.note}
       </p>
       <section
         aria-labelledby={tt.titleId}

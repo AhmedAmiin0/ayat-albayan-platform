@@ -43,6 +43,7 @@ export async function openStage(input: StageInput) {
     mushaf,
     open: true,
     canShare: true,
+    meeting: false,
     onSaveMarks: input.onSaveMarks ?? null,
     students: input.students ?? ONE,
     files: input.files ?? fakeFiles(),

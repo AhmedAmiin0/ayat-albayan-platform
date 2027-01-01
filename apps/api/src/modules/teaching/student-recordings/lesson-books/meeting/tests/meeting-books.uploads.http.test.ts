@@ -31,7 +31,10 @@ describe('GET /meetings/:id/books: uploads still on their way', () => {
     t.books.ownPending.mockResolvedValue([]);
     t.books.libraryPending.mockResolvedValue([]);
   });
-  const read = async (who: BookWho, input: { createdBy: string; teacherId?: string }) => {
+  const read = async (
+    who: BookWho | 'limitedAdmin',
+    input: { createdBy: string; teacherId?: string },
+  ) => {
     t.meetings.byId.mockResolvedValue(aMeeting({ created_by: input.createdBy }));
     t.teachers.idByProfile.mockResolvedValue(input.teacherId ?? null);
     const res = await t.call({ method: 'GET', url, who });
@@ -77,6 +80,21 @@ describe('GET /meetings/:id/books: uploads still on their way', () => {
     expect(answer.own_pending).toHaveLength(1);
     expect(answer.uploads_to_library).toBe(false);
     expect(t.books.libraryPending).not.toHaveBeenCalled();
+  });
+
+  it('an admin whose role leaves out books.manage: no upload offered, and no library row', async () => {
+    t.books.libraryPending.mockResolvedValue([processing]);
+    for (const createdBy of ['la-1', 'te-1']) {
+      const answer = await read('limitedAdmin', { createdBy });
+      expect(answer).toEqual({ books: [], can_upload: false, uploads_to_library: false });
+    }
+    expect(t.books.libraryPending).not.toHaveBeenCalled();
+  });
+
+  it('such an admin with a teacher record still adds their own PDF to a meeting they created', async () => {
+    const mine = { createdBy: 'la-1', teacherId: OWNER_TEACHER };
+    const answer = await read('limitedAdmin', mine);
+    expect(answer).toMatchObject({ can_upload: true, uploads_to_library: false, own_pending: [] });
   });
 
   it('an assistant who created the meeting gets none, and no upload', async () => {

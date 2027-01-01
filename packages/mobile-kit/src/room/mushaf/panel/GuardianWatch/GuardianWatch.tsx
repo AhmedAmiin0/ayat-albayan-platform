@@ -1,11 +1,10 @@
 import { View } from 'react-native';
-import { t } from '../../../../lib/i18n/i18n';
 import { AppText, raisedCard } from '../../../../ui';
 import { shape, space, type, useTheme } from '../../../../theme';
 import type { GuardianWatchProps } from './GuardianWatch.types';
 import { useGuardianWatch } from './use-guardian-watch';
 
-/** Watch only: the latest mark the teacher set, said politely, and where the marks go next. */
+/** Watch only: a leader's latest mark, said politely; in a lesson also where the marks go next. */
 export function GuardianWatch(props: GuardianWatchProps) {
   const { color } = useTheme();
   const w = useGuardianWatch(props);
@@ -19,7 +18,7 @@ export function GuardianWatch(props: GuardianWatchProps) {
       >
         {w.line}
       </AppText>
-      <AppText style={{ fontSize: type.size.xs, color: color.ink2 }}>{t.mushaf.watch.note}</AppText>
+      <AppText style={{ fontSize: type.size.xs, color: color.ink2 }}>{w.note}</AppText>
     </View>
   );
 }
