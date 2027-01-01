@@ -1,4 +1,10 @@
-import { type AnsweredSend, bookedOtherwise, type MoneySend, onTheWay } from '@ab/client-core';
+import {
+  type AnsweredSend,
+  bookedOtherwise,
+  type MoneySend,
+  onTheWay,
+  sentOtherwise,
+} from '@ab/client-core';
 import {
   earningIdsOf,
   paidTowards,
@@ -15,6 +21,8 @@ import {
 } from '@/features/finance/teacher-earnings/payments/use-pay-teacher';
 import type { PayDialogProps } from './PayDialog.types';
 
+const entryOf = ({ body }: PayInput) => ({ ...body, currency: 'EGP' });
+
 /**
  * The server answered with the payment that was sent, and it stands. It does not say which lessons
  * it paid, so an earlier try for others leaves that open.
@@ -25,6 +33,7 @@ const isSent = (
 ): boolean =>
   payment.voided_at === null &&
   !bookedOtherwise({ amount: input.body.amount, currency: 'EGP' }, payment) &&
+  !sentOtherwise(input.body, bookedBy.map(entryOf)) &&
   bookedBy.every(({ earningIds }) => sameEarnings(earningIds, input.earningIds));
 
 const sendsOf = (bookedBy: readonly PayInput[]) =>

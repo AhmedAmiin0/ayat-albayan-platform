@@ -30,6 +30,8 @@ describe('a repeated id with a slip that its booked payment does not hold', () =
     m.payments.subscription.mockResolvedValue(sub);
     m.storage.info.mockResolvedValue({ size: 2048, contentType: 'image/jpeg' });
     m.storage.head.mockResolvedValue(JPEG);
+    m.storage.exists.mockResolvedValue(true);
+    m.attachments.owners.mockResolvedValue([]);
   });
 
   /** Whether the slip of a second send lands on the payment that the first one booked. */
@@ -53,6 +55,28 @@ describe('a repeated id with a slip that its booked payment does not hold', () =
 
   it('a converted payment is compared with what the family sent', async () => {
     expect(await lands({ amount: 40, currency: 'USD' }, USD)).toBe(true);
+  });
+
+  /** What of a second send's single receipt is written on the payment booked without one. */
+  async function receiptWritten(body: object, booked: Partial<PaymentRow> = {}) {
+    const row = { receipt_path: null, method: 'wallet' as const, ...booked };
+    const sent = { method: 'wallet', receiptPath: NEW_SLIP, attachments: undefined };
+    await lands({ ...sent, ...body }, row);
+    return m.payments.update.mock.calls.map(([id, patch]: unknown[]) => [id, patch]);
+  }
+
+  it('a receipt added after a lost answer stands on the payment', async () => {
+    expect(await receiptWritten({})).toEqual([[PAYMENT_ID, { receipt_path: NEW_SLIP }]]);
+  });
+
+  it('a receipt of another entry, or beside one that stands, is not written', async () => {
+    expect(await receiptWritten({ amount: 70 })).toEqual([]);
+    expect(await receiptWritten({}, { receipt_path: attachment(1) })).toEqual([]);
+  });
+
+  it('a receipt that is not there never fails the answer', async () => {
+    m.storage.exists.mockResolvedValue(false);
+    expect(await receiptWritten({})).toEqual([]);
   });
 
   it.each([

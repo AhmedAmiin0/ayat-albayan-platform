@@ -106,6 +106,7 @@ export class PaymentsService {
     this.received.fire({ payment: receivedOf(row), recorderId: actorId }); // lost before? once
     await this.writes.replayed({ actorId, entity: 'payments', entityId: row.id, action: 'create', after: row }, studentOf(row));
     await this.files.saveLate(row, input, actorId);
+    await this.files.saveLateReceipt(row, input);
     return { ...view, replayed: true };
   }
 

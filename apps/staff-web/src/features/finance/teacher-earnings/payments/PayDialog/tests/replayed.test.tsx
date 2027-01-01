@@ -1,4 +1,6 @@
+import { fireEvent } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+import { t } from '@ab/web-kit';
 import { mockApi, openDialog, payApp, payment, said } from './pay-dialog.fixture';
 
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
@@ -29,6 +31,21 @@ it('a colleague paid meanwhile, and this press is the one booked: it is saved', 
 
 it('the first press was booked: it is named as an earlier one', async () => {
   const { dialog, onSaved } = await pressedAgain(true);
+  expect(await dialog.findByText(said(20))).toBeTruthy();
+  expect(onSaved).not.toHaveBeenCalled();
+});
+
+it('its day is corrected after a lost answer: what was booked is named, not called saved', async () => {
+  const { client, lose } = payApp();
+  const { dialog, type, pay, onSaved } = openDialog(client);
+  type('20');
+  await pay(1);
+  await lose();
+  fireEvent.change(dialog.getByLabelText(new RegExp(t.payments.paidAt)), {
+    target: { value: '2026-09-20' },
+  });
+  mockApi.onWrite(() => payment(20));
+  await pay(2);
   expect(await dialog.findByText(said(20))).toBeTruthy();
   expect(onSaved).not.toHaveBeenCalled();
 });

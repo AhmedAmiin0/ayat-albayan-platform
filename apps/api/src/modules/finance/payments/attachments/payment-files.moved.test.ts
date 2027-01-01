@@ -42,7 +42,7 @@ describe('PaymentFiles and moved files (docs/45 §6)', () => {
     const entry = { amount: 145, currency: 'SAR', method: 'bank' as const };
     const day = '2026-10-01T09:00:00Z';
     const own = { original_amount: null, original_currency: null, paid_at: day };
-    const row = { id: 'p1', subscription_id: SUB, ...entry, ...own };
+    const row = { id: 'p1', receipt_path: null, subscription_id: SUB, ...entry, ...own };
     const sent = { subscriptionId: SUB, ...entry, paidAt: day };
     await f.saveLate(row, { ...sent, attachments: [`${SUB}/x.jpg`] }, 'actor');
     expect(saved).toEqual([]);

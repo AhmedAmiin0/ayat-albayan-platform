@@ -32,7 +32,7 @@ function pressForty(client: ReturnType<typeof appClient>, kind: PaymentKind, pai
   fireEvent.change(amount, { target: { value: '40' } });
   fireEvent.click(dialog.getByRole('button', { name: PRESS[kind] }));
   const alert = () => dialog.findByRole('alert');
-  return { alert, onSaved, close: unmount };
+  return { alert, onSaved, dialog, close: unmount };
 }
 
 describe.each<PaymentKind>(['payment', 'refund'])('a lost %s, its window opened again', (kind) => {
@@ -60,6 +60,23 @@ describe.each<PaymentKind>(['payment', 'refund'])('a lost %s, its window opened 
     const { onSaved } = await pressedTwice(false);
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
     expect(screen.queryByRole('alert')).toBeNull();
+    expect(server.booked()).toEqual(['sub-1: 40']);
+  });
+
+  it('was booked, then its day is corrected: it is named, as what is entered now is not booked', async () => {
+    mockApi.onWrite(({ body }) => {
+      server.book(body);
+      throw new TypeError('no answer');
+    });
+    const { alert, onSaved, dialog } = pressForty(appClient(), kind, 50);
+    await alert();
+    fireEvent.change(dialog.getByLabelText(new RegExp(t.payments.paidAt)), {
+      target: { value: '2026-09-20' },
+    });
+    mockApi.onWrite(({ body }) => server.book(body));
+    fireEvent.click(dialog.getByRole('button', { name: PRESS[kind] }));
+    await vi.waitFor(async () => expect((await alert()).textContent).toContain('40'));
+    expect(onSaved).not.toHaveBeenCalled();
     expect(server.booked()).toEqual(['sub-1: 40']);
   });
 

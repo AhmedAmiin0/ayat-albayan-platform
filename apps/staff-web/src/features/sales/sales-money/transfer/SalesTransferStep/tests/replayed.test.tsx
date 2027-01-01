@@ -47,3 +47,23 @@ it('a transfer that never arrived, and a colleague paid meanwhile: its next pres
   await pay();
   expect([booked(), now.booked()]).toEqual([true, [`${OPEN_SUB.id}: 80`]]);
 });
+
+it('its day is corrected after a lost answer: what was booked is named, not called saved', async () => {
+  const server = salesMoneyServer([student({ open: [OPEN_SUB] })]);
+  mockApi.onRead(server.read);
+  await openChat(appClient());
+  const { dialog, pay, booked } = openForm(MONEY_FORMS.transfer);
+  const enter = (name: string, value: string) =>
+    fireEvent.change(dialog.getByLabelText(new RegExp(name)), { target: { value } });
+  enter(t.salesMoney.amount, '80');
+  mockApi.onWrite(async (call) => {
+    await server.write(call);
+    throw new TypeError('network');
+  });
+  await pay();
+  enter(t.salesMoney.paidOn, '2026-09-20');
+  mockApi.onWrite(server.write);
+  await pay();
+  expect([booked(), server.booked()]).toEqual([false, [`${OPEN_SUB.id}: 80`]]);
+  expect(dialog.getByRole('alert').textContent).toContain('80');
+});

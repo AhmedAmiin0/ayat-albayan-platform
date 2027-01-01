@@ -1,4 +1,4 @@
-import { bookedOtherwise, paymentCalls, useMoneySave } from '@ab/client-core';
+import { bookedOtherwise, paymentCalls, sentOtherwise, useMoneySave } from '@ab/client-core';
 import { paymentCreateSchema, type PaymentRecorded } from '@ab/money';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
@@ -39,8 +39,9 @@ export function useRecordPayment(options: RecordPaymentOptions) {
     onAnswer: (_booked, _input, { asked }) => {
       if (!asked) onEarlier?.();
     },
-    fits: (booked, { input }) =>
+    fits: (booked, { input, bookedBy }) =>
       !bookedOtherwise(input, booked) &&
+      !sentOtherwise(input, bookedBy) &&
       (typed === null || !bookedOtherwise({ amount: typed, currency: sub.currency }, booked)),
   });
   return {

@@ -2,6 +2,7 @@ import {
   type AnsweredSend,
   bookedOtherwise,
   onTheWay,
+  sentOtherwise,
   teacherEarningCalls,
   uploadOnce,
   useMoneySave,
@@ -36,6 +37,8 @@ interface PayTeacherOptions {
   onEarlier: () => void;
 }
 
+const entryOf = (input: PayInput) => ({ ...input, currency: 'EGP' });
+
 /**
  * An earlier payment that is not the one sent, or voided since. An answer does not say which
  * lessons it paid, so a try for others leaves that open. Teacher money is EGP.
@@ -43,6 +46,7 @@ interface PayTeacherOptions {
 const isOther = ({ payment }: Answer, { input, bookedBy }: AnsweredSend<PayInput>): boolean =>
   payment.voided_at !== null ||
   bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment) ||
+  sentOtherwise(input, bookedBy.map(entryOf)) ||
   bookedBy.some(({ earningIds }) => !sameEarnings(earningIds, input.earningIds));
 
 const payTarget = (teacherId: string): string => `teacher-pay ${teacherId}`;

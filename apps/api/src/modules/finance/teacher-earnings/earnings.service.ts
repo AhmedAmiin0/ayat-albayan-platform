@@ -2,6 +2,7 @@ import type { Json } from '@ab/db';
 import {
   allocatePayment,
   balanceOf,
+  sameEntry,
   type AllocationError,
   type EarningsListQuery,
   type TeacherEarningsBalanceView,
@@ -11,7 +12,7 @@ import {
   type TeacherPaymentResult,
   type TeacherPaymentView,
 } from '@ab/money';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { toEarningView, toPaymentView } from './earnings.mapper';
 import { EarningsRepo, type PaymentRow } from './earnings.repo';
@@ -27,6 +28,8 @@ type Pay = { teacherId: string; actorId: string };
  */
 @Injectable()
 export class EarningsService {
+  private readonly log = new Logger(EarningsService.name);
+
   constructor(
     private readonly queries: EarningsRepo,
     private readonly receipts: EarningsReceipts,
@@ -55,7 +58,7 @@ export class EarningsService {
    */
   async record(ctx: Pay, input: TeacherPaymentCreate): Promise<TeacherPaymentResult> {
     const replay = await this.replayOf(ctx.teacherId, input.clientRequestId);
-    if (replay) return { payment: replay, replayed: true };
+    if (replay) return { payment: await this.withReceipt(replay, input), replayed: true };
     if (!(await this.queries.teacher(ctx.teacherId))) throw notFound('teacher_not_found');
     if (input.receiptPath) await this.receipts.check(ctx.teacherId, input.receiptPath);
     const ids = input.earningIds ? [...new Set(input.earningIds)] : undefined;
@@ -85,6 +88,24 @@ export class EarningsService {
     const row = await this.queries.payment(id);
     if (!row || (teacherId && row.teacher_id !== teacherId)) throw notFound('payment_not_found');
     return this.receipts.download(row.receipt_path);
+  }
+
+  /** A repeated send may bring the receipt that its own payment was booked without. */
+  private async withReceipt(
+    booked: TeacherPaymentView,
+    { receiptPath: path, ...input }: TeacherPaymentCreate,
+  ): Promise<TeacherPaymentView> {
+    const { id, teacher_id, paid_at: paidAt, currency } = booked;
+    const isOwn = sameEntry({ ...booked, paidAt }, { ...input, currency });
+    if (!path || booked.has_receipt || !isOwn) return booked;
+    try {
+      await this.receipts.check(teacher_id, path);
+      await this.queries.addReceipt(id, path);
+      return { ...booked, has_receipt: true };
+    } catch (e) {
+      this.log.error(`teacher payment ${id}: replayed receipt not saved (${String(e)})`);
+      return booked;
+    }
   }
 
   private async replayOf(teacherId: string, requestId: string): Promise<TeacherPaymentView | null> {

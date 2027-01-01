@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react-native';
-import { money } from '@ab/mobile-kit';
+import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { openAndEnter, paymentServer, record } from '@/payments/testing/payment-form';
+import { openAndEnter, paymentServer, press, record } from '@/payments/testing/payment-form';
 import { createTestQueryClient } from '@/test/query';
 import { earlierLine } from '@/test/earlier-line';
 
@@ -51,4 +51,31 @@ test('it was booked: the press is answered with that one, and says so', async ()
   expect(await screen.findByText(said)).toBeTruthy();
   expect(mockBack).not.toHaveBeenCalled();
   expect(server.bookings()).toEqual([40]);
+});
+
+test('its day is corrected after a lost answer: what was booked is named, not called saved', async () => {
+  mockApi.reset();
+  jest.clearAllMocks();
+  const server = paymentServer(mockApi);
+  await openAndEnter(createTestQueryClient());
+  await record();
+  await server.loses();
+  await press(t.payments.mobile.dayBefore);
+  await record();
+  await server.answers();
+  expect(await screen.findByText(said)).toBeTruthy();
+  expect(mockBack).not.toHaveBeenCalled();
+  expect(server.bookings()).toEqual([40]);
+});
+
+test('on its way: nothing of the entry can be changed, as the screen closes with the answer', async () => {
+  mockApi.reset();
+  const server = paymentServer(mockApi);
+  await openAndEnter(createTestQueryClient());
+  await record();
+  await press(t.payments.mobile.dayBefore);
+  expect(screen.queryByRole('button', { name: t.payments.mobile.dayAfter })).toBeNull();
+  await server.loses();
+  await press(t.payments.mobile.dayBefore);
+  expect(screen.getByRole('button', { name: t.payments.mobile.dayAfter })).toBeTruthy();
 });

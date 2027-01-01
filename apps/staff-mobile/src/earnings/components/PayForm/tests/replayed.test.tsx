@@ -54,3 +54,27 @@ test('touched again just after the answer: one payment', async () => {
   expect(await screen.findByText(t.earnings.saved)).toBeTruthy();
   expect(server.ids()).toHaveLength(1);
 });
+
+test('its day is corrected after a lost answer: what was booked is named, not called saved', async () => {
+  const server = earningsServer(mockApi);
+  await openAndEnter(createTestQueryClient(), 40);
+  await confirm();
+  await server.loses();
+  await press(t.payments.mobile.dayBefore);
+  await confirm();
+  await server.answers();
+  expect(await screen.findByText(earlierLine(egp(40)))).toBeTruthy();
+  expect(screen.queryByText(t.earnings.saved)).toBeNull();
+  expect(server.bookings()).toEqual([40]);
+});
+
+test('on its way: nothing of the entry can be changed, as the form closes with the answer', async () => {
+  const server = earningsServer(mockApi);
+  await openAndEnter(createTestQueryClient(), 40);
+  await confirm();
+  await press(t.payments.mobile.dayBefore);
+  expect(screen.queryByRole('button', { name: t.payments.mobile.dayAfter })).toBeNull();
+  await server.loses();
+  await press(t.payments.mobile.dayBefore);
+  expect(screen.getByRole('button', { name: t.payments.mobile.dayAfter })).toBeTruthy();
+});

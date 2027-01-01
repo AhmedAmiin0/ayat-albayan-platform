@@ -4,11 +4,18 @@ import { openSub, PHONE, salesPayment } from '@/sales-subscribe/testing/fixtures
 
 const HERE = Symbol('this screen');
 const THERE = Symbol('another screen');
+const PAID_AT = '2026-10-12T09:00:00Z';
 
 const sent = (screen: symbol, paid: number, moved = false) => {
   const sub = openSub({ paid });
   const entry = { sub, draft: draftFor(sub), clientRequestId: 'r1' };
-  const transfer = { subscriptionId: sub.id, amount: 180, currency: 'SAR', paidAt: '', note: null };
+  const transfer = {
+    subscriptionId: sub.id,
+    amount: 180,
+    currency: 'SAR',
+    paidAt: PAID_AT,
+    note: null,
+  };
   return { ...transfer, attachments: [], phone: PHONE, entry, screen, moved };
 };
 
@@ -25,6 +32,11 @@ test('the screen that sent it knows it, whatever moved since', () => {
 
 test('the doubt goes on with the id to the next screen', () => {
   expect(movedBefore([sent(HERE, 0), sent(THERE, 40, true)], sent(Symbol('third'), 40))).toBe(true);
+});
+
+test('a try for another day leaves it open which of the two is booked', () => {
+  const today = { ...sent(HERE, 0), paidAt: '2026-10-13T09:00:00Z' };
+  expect(movedBefore([sent(HERE, 0)], today)).toBe(true);
 });
 
 const booked = (amount: number, replayed?: boolean) => ({

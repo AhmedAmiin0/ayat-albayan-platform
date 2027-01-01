@@ -3,6 +3,7 @@ import {
   bookedOtherwise,
   forgetMoneySaves,
   type MoneySaveOptions,
+  sentOtherwise,
   useMoneySave,
 } from '@ab/client-core';
 import { paymentCreateSchema, type PaymentRecorded } from '@ab/money';
@@ -22,6 +23,14 @@ const takesBack = z
   .record(kindSchema, kindSchema)
   .readonly()
   .decode({ payment: 'refund', refund: 'payment' });
+
+/** As the payment is sent, without its files. */
+const entryOf = ({ amount, currency, form }: PaymentInput) => ({
+  amount,
+  currency,
+  method: paymentCreateSchema.shape.method.parse(form.method),
+  paidAt: paidAtFor(form.day),
+});
 
 /** The stored paths of the files that go with the payment, uploaded one after another. */
 async function storedFiles({ form, file, attachments }: PaymentInput, upload: Upload) {
@@ -50,15 +59,13 @@ export function useRecordPayment(
     makeId: () => crypto.randomUUID(),
     save: async (input, clientRequestId) => {
       const subscriptionId = input.sub.id;
-      const { form, amount, currency, invoiceId } = input;
+      const { form, invoiceId } = input;
       const files = await storedFiles(input, (file) =>
         uploadOnce(subscriptionId, file, clientRequestId),
       );
       return recordPayment({
-        ...{ subscriptionId, amount, currency, kind, clientRequestId, ...files },
+        ...{ subscriptionId, kind, clientRequestId, ...entryOf(input), ...files },
         ...(invoiceId ? { invoiceId } : {}),
-        method: paymentCreateSchema.shape.method.parse(form.method),
-        paidAt: paidAtFor(form.day),
         note: form.note.trim() || null,
       });
     },
@@ -74,7 +81,8 @@ export function useRecordPayment(
       },
     },
     replayed: ({ replayed }) => replayed,
-    fits: (booked, { input }) => !bookedOtherwise(input, booked),
+    fits: (booked, { input, bookedBy }) =>
+      !bookedOtherwise(input, booked) && !sentOtherwise(entryOf(input), bookedBy.map(entryOf)),
     onAnswer,
   });
 }

@@ -1,4 +1,4 @@
-import { useMoneySave } from '@ab/client-core';
+import { sentOtherwise, useMoneySave } from '@ab/client-core';
 import type {
   SalesMoneySubscriptionView,
   SalesPaymentRecorded,
@@ -30,6 +30,12 @@ interface SalesPaymentOptions {
 export const transferTarget = (subscriptionId: string): string =>
   `sales-payment ${subscriptionId}`;
 
+const entryOf = ({ amount, sub, form }: TransferInput) => ({
+  amount,
+  currency: sub.currency,
+  paidAt: paidAtFor(form.day),
+});
+
 /** R-ASST-04: one payment of the package, in its own currency; told once it is booked as sent. */
 export function useSalesPayment(options: SalesPaymentOptions) {
   const { subscriptionId, listed, bind, onSaved, onEarlier } = options;
@@ -52,7 +58,8 @@ export function useSalesPayment(options: SalesPaymentOptions) {
       }),
     effects: { onSettled: () => void refreshAfterSalesWrite(client) },
     replayed: ({ replayed }) => replayed,
-    fits: (payment, { input }) => isBookedAsSent(payment, input),
+    fits: (payment, { input, bookedBy }) =>
+      isBookedAsSent(payment, input) && !sentOtherwise(entryOf(input), bookedBy.map(entryOf)),
     onAnswer: (payment, _input, sent) => {
       if (sent.asked) onSaved(payment);
       else onEarlier();

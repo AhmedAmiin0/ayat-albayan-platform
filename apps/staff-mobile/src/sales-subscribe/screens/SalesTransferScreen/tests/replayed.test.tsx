@@ -1,14 +1,16 @@
-import { screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { familyOf, kid, openSub } from '@/sales-subscribe/testing/fixtures';
 import {
+  drawn,
   enterAmount,
   hundred,
   openTransfer,
   requestIdsOf,
   save,
 } from '@/sales-subscribe/testing/transfer-screen';
+import { onTheWay } from '@/payments/testing/on-the-way';
 import { earlierLine } from '@/test/earlier-line';
 
 // The first try got no answer and its screen was closed; the paid sum has moved by the next one.
@@ -56,4 +58,33 @@ test('the first try had booked it: it is an earlier one', async () => {
 test('an older server says nothing: a moved sum alone makes no earlier one of it', async () => {
   await pressedAgain({});
   expect(screen.queryByText(said)).toBeNull();
+});
+
+test('its day is corrected after a lost answer: what was booked is named as an earlier one', async () => {
+  mockApi.reset();
+  await openTransfer(mockApi, familyOf(kid({ open: [openSub()] })));
+  mockApi.onWrite(() => Promise.reject(new TypeError('Network request failed')));
+  await enterAmount('100');
+  await save();
+  expect(await screen.findByText(t.payments.mobile.offline)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: t.payments.mobile.dayBefore }));
+  mockApi.onWrite(() => ({ ...hundred, replayed: true }));
+  await save();
+  expect(await screen.findByText(said)).toBeTruthy();
+});
+
+test('on its way: nothing of the entry can be changed, as its answer takes its place', async () => {
+  mockApi.reset();
+  await openTransfer(mockApi, familyOf(kid({ open: [openSub()] })));
+  const wire = onTheWay(mockApi);
+  await enterAmount('100');
+  await save();
+  const back = () => screen.getByRole('button', { name: t.payments.mobile.dayBefore });
+  const forth = () => screen.queryByRole('button', { name: t.payments.mobile.dayAfter });
+  await fireEvent.press(back());
+  expect(forth()).toBeNull();
+  await wire.refuse(new TypeError('Network request failed'));
+  await drawn();
+  await fireEvent.press(back());
+  expect(forth()).toBeTruthy();
 });

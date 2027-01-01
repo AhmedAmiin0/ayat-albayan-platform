@@ -27,6 +27,8 @@ export * from './dashboard';
 export * from './earnings/earnings-view-schemas';
 export * from './subscription-view.schemas';
 export * from './payments/payment-view.schemas';
+export { sameEntry } from './payments/same-entry';
+export type { PaymentEntry } from './payments/same-entry.types';
 export * from './payouts/payout-view.schemas';
 export type * from './family-views';
 export * from './edit/payment-amount';
