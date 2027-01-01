@@ -39,6 +39,7 @@ function tableOf(rows: readonly Row[]): Db {
 
 const PASS = { now: new Date('2026-11-04T12:00:00Z'), graceMs: 30 * 60_000 };
 const SENT_AT = '2026-11-04T08:00:00Z';
+const STARTS_AT = '2026-11-04T09:00:00Z';
 const ended = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson => ({
   id,
   status: 'scheduled',
@@ -48,7 +49,8 @@ const ended = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson
 });
 const told = (lesson_id: string, over: Row = {}): Row => ({
   ...{ lesson_id, guardian_id: 'g1', direction: 'outbound', created_at: SENT_AT },
-  ...{ template_key: 'lesson_join_link', status: 'delivered' },
+  ...{ template_key: 'lesson_join_link', status: 'delivered', sent_at: SENT_AT },
+  lesson: { starts_at: STARTS_AT },
   ...over,
 });
 
@@ -87,6 +89,7 @@ describe('OutcomeSettleService: a lesson of our own classroom', () => {
     ['failed', { status: 'failed' }],
     ['still queued', { status: 'queued' }],
     ['not to a guardian', { guardian_id: null }],
+    ['sent only once the lesson had started', { sent_at: STARTS_AT }],
     ['another template', { template_key: 'booking_confirmation' }],
     ['the teacher’s own reminder', { template_key: 'teacher_lesson_reminder' }],
   ])('%s: nobody told the family, left open', async (_name, over) => {
@@ -102,6 +105,7 @@ describe('OutcomeSettleService: a lesson of our own classroom', () => {
     ['the teacher and the child', bothIn('a')],
     ['the child alone', [aVisit('a')]],
     ['the teacher alone', [aVisit('a', { role: 'teacher', link: null })]],
+    ['somebody whose entry was never stamped', [aVisit('a', { entered_at: null, left_at: null })]],
   ])('%s came into the room: a link never makes it absent', async (_name, visits) => {
     const { summary, writer } = await settle({
       lessons: [ended('a')],

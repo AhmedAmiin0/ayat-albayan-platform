@@ -2,7 +2,7 @@ import { useClock, useNow } from '@ab/web-kit';
 import { doorOf } from './guest-door.helpers';
 import type { Door, GuestDoorProps } from './GuestDoor.types';
 
-/** One second: the button turns on the moment the room opens. */
+/** One second: the page says so the moment the room opens. */
 const TICK_MS = 1000;
 
 export function useGuestDoor({ error, problem }: GuestDoorProps): Door {

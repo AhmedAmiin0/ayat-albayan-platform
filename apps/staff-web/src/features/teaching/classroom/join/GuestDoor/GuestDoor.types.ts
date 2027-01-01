@@ -2,7 +2,7 @@ export interface GuestDoorProps {
   /** The refused join; null before the first press and while one is on its way. */
   error: unknown;
   pending: boolean;
-  /** A meeting's own words for a refusal: its button never waits. */
+  /** A meeting's own words for a refusal. */
   problem?: ((error: unknown) => string) | undefined;
 }
 
@@ -10,5 +10,4 @@ export interface GuestDoorProps {
 export interface Door {
   alert: string | null;
   hint: string | null;
-  waits: boolean;
 }

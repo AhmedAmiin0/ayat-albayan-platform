@@ -15,17 +15,18 @@ const visitorOf = ({ role, link }: VisitRow): RoomVisitor[] => {
 const isOfThisTime = (visit: VisitRow, { time_edited_at: moved }: RuledLesson): boolean =>
   !moved || visit.left_at === null || Date.parse(visit.left_at) >= Date.parse(moved);
 
-/** The group lessons that took place in their rooms. */
+/** The group lessons that took place in their rooms: only a stamped entry proves it. */
 export function heldSeats(
   lessons: readonly RuledLesson[],
   visits: readonly VisitRow[],
 ): HeldSeats {
+  const entered = visits.filter((v) => v.entered_at !== null);
   const cameTo = (l: RuledLesson): RoomVisitor[] =>
-    visits.filter((v) => v.lesson_id === l.id && isOfThisTime(v, l)).flatMap(visitorOf);
+    entered.filter((v) => v.lesson_id === l.id && isOfThisTime(v, l)).flatMap(visitorOf);
   return new Set(seatIdsOf(lessons.filter((l) => tookPlace(cameTo(l)))));
 }
 
-/** The lessons, of any kind, whose room somebody came into. */
+/** The lessons, of any kind, whose room let somebody in, stamped or not: a stamp can be lost. */
 export const visitedLessons = (
   lessons: readonly RuledLesson[],
   visits: readonly VisitRow[],

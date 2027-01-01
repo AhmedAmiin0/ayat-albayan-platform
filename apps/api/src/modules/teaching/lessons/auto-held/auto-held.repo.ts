@@ -16,7 +16,10 @@ const sinceSchema = z.iso.datetime({ offset: true });
 const OPEN_SELECT =
   `id, status, ends_at, time_edited_at, ${RULE_MARK}, lesson_students(student_id, student:students(tz))` as const;
 const VISIT_SELECT =
-  'lesson_id, role, left_at, link:lesson_join_links(student_id, sent_for_student_id)';
+  'lesson_id, role, entered_at, left_at, link:lesson_join_links(student_id, sent_for_student_id)';
+
+const sentInTime = (sentAt: string | null, lesson: { starts_at: string } | null): boolean =>
+  sentAt !== null && lesson !== null && Date.parse(sentAt) < Date.parse(lesson.starts_at);
 
 /** Reads of the auto-held job and of its correction (service role; the routes guard). */
 @Injectable()
@@ -48,14 +51,13 @@ export class AutoHeldRepo {
     );
   }
 
-  /** Everybody who came into the rooms of these lessons. */
+  /** Everybody who was let into the rooms of these lessons. */
   seatVisits(lessonIds: readonly string[]): Promise<VisitRow[]> {
     return readChunkedAll(lessonIds, (chunk, from, to) =>
       this.db
         .from('classroom_participants')
         .select(VISIT_SELECT)
         .in('lesson_id', chunk)
-        .not('entered_at', 'is', null)
         .order('lesson_id')
         .order('id')
         .range(from, to),
@@ -71,7 +73,8 @@ export class AutoHeldRepo {
 
   /**
    * Lesson id → when the latest message that told its family about it (FAMILY_LESSON_KEYS) and that
-   * the platform sent was made. A lesson someone came to (`visited`) is never absent by a link.
+   * the platform sent was made. A link counts only when nobody came (`visited`) and it was sent
+   * before the start: WhatsApp may hold it longer.
    */
   async reminded(
     lessonIds: readonly string[],
@@ -80,16 +83,19 @@ export class AutoHeldRepo {
     const rows = await readChunked(lessonIds, (chunk) =>
       this.db
         .from('messages')
-        .select('lesson_id, created_at, template_key')
+        .select('lesson_id, created_at, template_key, sent_at, lesson:lessons(starts_at)')
         .in('lesson_id', chunk)
         .eq('direction', 'outbound')
         .not('guardian_id', 'is', null)
         .in('template_key', [...FAMILY_LESSON_KEYS])
         .in('status', [...REMINDER_OUT]),
     );
+    const counts = (id: string, m: (typeof rows)[number]): boolean =>
+      m.template_key !== FAMILY_LINK_KEY || (!visited.has(id) && sentInTime(m.sent_at, m.lesson));
     const latest = new Map<string, number>();
-    for (const { lesson_id: id, created_at, template_key } of rows) {
-      if (id === null || (template_key === FAMILY_LINK_KEY && visited.has(id))) continue;
+    for (const row of rows) {
+      const { lesson_id: id, created_at } = row;
+      if (id === null || !counts(id, row)) continue;
       latest.set(id, Math.max(latest.get(id) ?? 0, Date.parse(created_at)));
     }
     return latest;

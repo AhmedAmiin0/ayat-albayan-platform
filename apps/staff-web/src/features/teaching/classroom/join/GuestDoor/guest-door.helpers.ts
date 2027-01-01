@@ -16,14 +16,17 @@ const edgesSchema = z.object({
   }),
 });
 
-/** After the end the button stays on: the server lets a child back while the teacher is inside. */
+/**
+ * The button is never off: staff may open the room before the time of the last refusal, and after
+ * the end the server lets a child back while the teacher is inside.
+ */
 const DOORS: Record<JoinState, (opens: string) => Door> = {
-  early: (opens) => ({ alert: opens, hint: t.studentLink.page.autoHint, waits: true }),
-  open: () => ({ alert: null, hint: G.openNow, waits: false }),
-  closed: () => ({ alert: G.over, hint: null, waits: false }),
+  early: (opens) => ({ alert: opens, hint: null }),
+  open: () => ({ alert: null, hint: G.openNow }),
+  closed: () => ({ alert: G.over, hint: null }),
 };
 
-const said = (alert: string | null): Door => ({ alert, hint: null, waits: false });
+const said = (alert: string | null): Door => ({ alert, hint: null });
 
 /** A lesson's refused join, as the server's clock reads the edges it answered with. */
 function refusedDoor(error: unknown, now: Date, cycle: ClockCycle): Door {

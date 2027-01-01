@@ -54,26 +54,35 @@ describe('GuestJoinPage outside the lesson’s window', () => {
   it.each([
     ['outside_lesson_window', OUTSIDE],
     ['join_not_open_yet', refusal({ code: 'join_not_open_yet', opens_at: OPENS })],
-  ])('early (%s): says when, keeps the name and waits', async (_code, error) => {
+  ])('early (%s): says when, keeps the name and the button', async (_code, error) => {
     at('2026-10-03T14:00:00Z');
     joinWith.mockRejectedValue(error);
     open();
     await press();
     expect(screen.getByRole('alert').textContent).toBe(opensAtText(OPENS, '12'));
-    expect(screen.getByText(AUTO)).toBeTruthy();
-    expect(enter().disabled).toBe(true);
+    expect(screen.queryByText(AUTO)).toBeNull();
+    expect(enter().disabled).toBe(false);
     expect(screen.getByLabelText<HTMLInputElement>(NAME).value).toBe('سلمى');
   });
 
-  it('turns on by itself at the opening second; one press with the same name enters', async () => {
+  it('staff open the room early: a second press before the told time enters', async () => {
+    at('2026-10-03T14:20:00Z');
+    joinWith.mockRejectedValueOnce(OUTSIDE).mockResolvedValueOnce(ROOM);
+    const client = open();
+    await press();
+    await press();
+    await settle();
+    expect(client.connect).toHaveBeenCalledWith('wss://lk', 'g');
+  });
+
+  it('says by itself when the room opens; one press with the same name enters', async () => {
     at('2026-10-03T14:44:30Z');
     joinWith.mockRejectedValueOnce(OUTSIDE).mockResolvedValueOnce(ROOM);
     const client = open();
     await press();
     await settle(29_000);
-    expect(enter().disabled).toBe(true);
+    expect(screen.getByRole('alert').textContent).toBe(opensAtText(OPENS, '12'));
     await settle(1_000);
-    expect(enter().disabled).toBe(false);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('status').textContent).toBe(G.openNow);
     expect(joinWith).toHaveBeenCalledTimes(1);
