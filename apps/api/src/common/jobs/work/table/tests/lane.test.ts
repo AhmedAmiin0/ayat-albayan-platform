@@ -32,7 +32,8 @@ describe('TableDelivery: what the table can do to a lane', () => {
     process.start([quick, { ...slow, spec: { ...slow.spec, limitMs: 120_000 } }]);
     await process.look('paper');
     await process.stop(1_000);
-    expect(claim.mock.calls[0]?.[0].holdMs).toBeGreaterThan(120_000);
+    // Ten seconds more: a turn that was cut at its limit must still write its end.
+    expect(claim.mock.calls[0]?.[0].holdMs).toBe(130_000);
   });
 
   it('a clock set back while the lane rests does not make the rest longer', async () => {
