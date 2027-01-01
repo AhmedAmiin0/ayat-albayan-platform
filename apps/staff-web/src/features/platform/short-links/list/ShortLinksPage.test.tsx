@@ -1,3 +1,4 @@
+import { RULES, withRules } from '@ab/client-core/short-links/testing';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t, renderWithClient } from '@ab/web-kit';
@@ -31,8 +32,13 @@ const ROWS = [
   }),
 ];
 
-function serve(rows = ROWS) {
-  mockApi.onRead(() => ({ rows, total: rows.length }));
+function serve(rows = ROWS, rules: object = RULES) {
+  mockApi.onRead(
+    withRules(
+      () => ({ rows, total: rows.length }),
+      () => rules,
+    ),
+  );
 }
 
 function open(keys: string[], search = {}) {
@@ -71,6 +77,15 @@ describe('ShortLinksPage', () => {
     const owner = screen.getByLabelText(L.owner);
     fireEvent.change(owner, { target: { value: ROWS[0]?.createdBy?.id } });
     expect(onSearch).toHaveBeenCalledWith({ owner: ROWS[0]?.createdBy?.id, page: 1 });
+  });
+
+  it('an owner whose link is not on this page is offered', async () => {
+    const away = { id: '44444444-4444-4444-8444-444444444444', name: 'Away Owner' };
+    serve(ROWS, { ...RULES, owners: [away] });
+    const onSearch = open(['short_links.manage', 'short_links.all']);
+    expect(await screen.findByRole('option', { name: away.name })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(L.owner), { target: { value: away.id } });
+    expect(onSearch).toHaveBeenCalledWith({ owner: away.id, page: 1 });
   });
 
   it('the status chips carry counts and filter from page 1', async () => {

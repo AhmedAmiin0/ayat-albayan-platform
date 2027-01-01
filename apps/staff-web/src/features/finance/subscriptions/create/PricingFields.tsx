@@ -1,14 +1,13 @@
 import {
   CUSTOM_COUNT_MAX,
   CUSTOM_COUNT_MIN,
-  durationFromText,
-  durationsOf,
   PACKAGE_IDS,
   SITE_COUNTRIES,
 } from '@ab/money';
 import type { ReactNode } from 'react';
 import { Field, Input, Select, SegmentedControl, t } from '@ab/web-kit';
-import { durationLabel, packageCopy } from '@/features/finance/pricing/format';
+import { packageCopy } from '@/features/finance/pricing/format';
+import { DurationField } from './DurationField';
 import { packageChange, type PricingForm } from './pricing-form';
 
 type Props = {
@@ -57,21 +56,11 @@ export function PricingFields({ form, set, discounts, discountExtra }: Props) {
           )}
         </Field>
       )}
-      <Field label={t.subscriptions.duration}>
-        {(p) => (
-          <Select
-            {...p}
-            value={form.duration}
-            onChange={(e) => set({ duration: durationFromText(form.pkg, e.target.value) })}
-          >
-            {durationsOf(form.pkg).map((d) => (
-              <option key={d} value={d}>
-                {durationLabel(d)}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      <DurationField
+        pkg={form.pkg}
+        value={form.duration}
+        onChange={(duration) => set({ duration })}
+      />
       {discounts ? (
         <div className="grid gap-1.5">
           <span className="text-sm font-medium text-ink">{t.subscriptions.discount}</span>

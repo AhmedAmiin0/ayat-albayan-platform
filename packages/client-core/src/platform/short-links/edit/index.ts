@@ -4,3 +4,4 @@ export {
   type ExpiryChip, type ExpiryDayRange, type PeopleFilter,
 } from './link-choices';
 export { linkErrorText, splitLinkCheck, type SplitLinkCheck } from './link-check';
+export { useChosenExpiry } from './use-chosen-expiry';

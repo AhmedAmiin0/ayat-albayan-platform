@@ -30,22 +30,23 @@ type UploadReceipt = (subscriptionId: string, receipt: Receipt) => Promise<strin
 /**
  * The storage paths for POST …/payments `attachments`, in order. Each photo goes up once through
  * `upload` (the package's signed URL): a retry after a failed POST reuses the paths it already has.
+ * Another `payment` uploads anew: the API takes a file for one payment only.
  */
 export function useAttachmentPaths(upload: UploadReceipt) {
   const done = useRef(new Map<string, string>());
-  async function pathOf(subscriptionId: string, item: Attachment): Promise<string> {
+  async function pathOf(subscriptionId: string, item: Attachment, payment: string) {
     if (item.kind === 'chat') return item.path;
-    const key = `${subscriptionId} ${item.receipt.uri}`;
+    const key = `${payment} ${subscriptionId} ${item.receipt.uri}`;
     const known = done.current.get(key);
     if (known !== undefined) return known;
     const path = await upload(subscriptionId, item.receipt);
     done.current.set(key, path);
     return path;
   }
-  return async (subscriptionId: string, list: readonly Attachment[]): Promise<string[]> => {
+  return async (subscriptionId: string, list: readonly Attachment[], payment = '') => {
     const paths: string[] = [];
     // One at a time: a failed upload stops before the next, and nothing is posted.
-    for (const item of list) paths.push(await pathOf(subscriptionId, item));
+    for (const item of list) paths.push(await pathOf(subscriptionId, item, payment));
     return paths;
   };
 }

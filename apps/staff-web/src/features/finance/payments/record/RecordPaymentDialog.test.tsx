@@ -85,6 +85,38 @@ describe('RecordPaymentDialog (R-PAY-01)', () => {
     expect(posts()).toHaveLength(0);
   });
 
+  it('an empty date says why and is never sent, so a later lost answer is still found', async () => {
+    const { dialog, save, onSaved } = open(WEEKLY);
+    const day = within(dialog).getByLabelText<HTMLInputElement>(new RegExp(t.payments.paidAt));
+    const { value } = day;
+    fireEvent.change(day, { target: { value: '' } });
+    save();
+    expect(within(dialog).getByText(t.common.required)).toBeTruthy();
+    expect(day.getAttribute('aria-invalid')).toBe('true');
+    fireEvent.change(day, { target: { value } });
+    mockApi.onWrite(() => Promise.reject(new TypeError('network')));
+    save();
+    expect(await within(dialog).findByText(t.payments.mobile.offline)).toBeTruthy();
+    expect(within(dialog).queryByText(t.common.required)).toBeNull();
+    mockApi.onWrite(() => ({ ...PAYMENT, amount: 145, replayed: true }));
+    save();
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    expect(posts()).toHaveLength(2);
+  });
+
+  it.each([
+    ['0026-10-12', t.payments.dayTooEarly],
+    ['2999-01-01', t.payments.dayInFuture],
+  ])('the day %s says why under its field, and nothing is sent', (value, why) => {
+    const { dialog, save } = open(WEEKLY);
+    const day = within(dialog).getByLabelText(new RegExp(t.payments.paidAt));
+    fireEvent.change(day, { target: { value } });
+    save();
+    const line = within(dialog).getByText(why);
+    expect(day.getAttribute('aria-describedby')).toContain(line.id);
+    expect(posts()).toHaveLength(0);
+  });
+
   it('a lost reply: says it may be saved; the retry re-sends the same id and the same receipt', async () => {
     const { dialog, save, onSaved } = open(WEEKLY);
     const receipt = new File([new Uint8Array(16)], 'r.jpg', { type: 'image/jpeg' });

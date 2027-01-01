@@ -60,6 +60,15 @@ describe('step 2: a transfer short of what is due', () => {
     expect(payments()[0]).toMatchObject({ amount: 80 });
   });
 
+  it('while it is being saved: no note about an entry that can not be changed', async () => {
+    const { dialog, amount } = open();
+    amount('80');
+    apiSend.mockReturnValue(new Promise(() => undefined));
+    fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveTransfer }));
+    await vi.waitFor(() => expect(payments()).toHaveLength(1));
+    expect(dialog.queryByText(SHORT)).toBeNull();
+  });
+
   it('an amount covering what is due: no note', () => {
     const { dialog, amount } = open();
     amount('81');

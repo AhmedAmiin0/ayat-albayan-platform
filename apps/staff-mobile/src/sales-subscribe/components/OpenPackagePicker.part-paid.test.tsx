@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 import { partPaidLine } from '@/core/lib/money/format';
-import { dueText } from '@/sales-subscribe/lib/package-text';
+import { dueText, packageLabel } from '@/sales-subscribe/lib/package-text';
 import { openSub } from '@/sales-subscribe/testing/fixtures';
 import { OpenPackagePicker } from './OpenPackagePicker';
 
@@ -16,4 +16,11 @@ test('nothing paid yet: «المتبقي: 180 ر.س»', async () => {
   const sub = openSub();
   await render(<OpenPackagePicker packages={[sub]} value={sub} onChange={jest.fn()} />);
   expect(screen.getByText(dueText(sub))).toBeTruthy();
+});
+
+test('under a confirmation: the package, without the rest from before the booking', async () => {
+  const sub = openSub();
+  await render(<OpenPackagePicker packages={[sub]} value={sub} onChange={jest.fn()} hideDue />);
+  expect(screen.getByText(packageLabel(sub))).toBeTruthy();
+  expect(screen.queryByText(dueText(sub))).toBeNull();
 });

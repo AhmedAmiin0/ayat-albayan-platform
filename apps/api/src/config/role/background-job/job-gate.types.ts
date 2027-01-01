@@ -8,8 +8,8 @@ export interface JobHooks {
 
 /** What a job does in one APP_ROLE (docs/09 «Two API copies + one worker»). */
 export interface RoleJobs {
-  boot: (job: object, hooks: JobHooks) => unknown;
-  shutdown: (job: object, hooks: JobHooks) => unknown;
+  boot: (job: object, hooks: JobHooks, name: string) => unknown;
+  shutdown: (job: object, hooks: JobHooks, name: string) => unknown;
   /** A «run now»: `run` here, `elsewhere` (the worker over the network), or nothing. */
   kick: (run: () => unknown, elsewhere: () => unknown, name: string) => unknown;
 }

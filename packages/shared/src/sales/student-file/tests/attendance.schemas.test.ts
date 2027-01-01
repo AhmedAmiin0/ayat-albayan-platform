@@ -44,10 +44,17 @@ describe('studentAttendanceTableSchema', () => {
     expect(parsed.items[1]).not.toHaveProperty('report');
   });
 
-  it('refuses an unknown kind, a missing total or a key it does not know', () => {
-    expect(table.safeParse({ ...month, items: [{ ...row, kind: 'maybe' }] }).success).toBe(false);
+  it('a mark this build does not know reads as none; the row keeps its lesson status', () => {
+    const later = { ...row, attendance: 'left_early', kind: 'left_early' };
+    const read = table.parse({ ...month, items: [later] }).items[0];
+    expect(read).toEqual({ ...row, attendance: null, kind: null });
+  });
+
+  it('refuses a missing total, and drops a key it does not know', () => {
     expect(table.safeParse({ ...month, items: [], totals: { held: 1 } }).success).toBe(false);
-    expect(table.safeParse({ ...month, items: [{ ...row, price: 100 }] }).success).toBe(false);
+    const priced = table.parse({ ...month, items: [{ ...row, price: 100 }], paid: 100 });
+    expect(priced).not.toHaveProperty('paid');
+    expect(priced.items[0]).toEqual(row);
   });
 
   it('refuses a month that is not YYYY-MM and an instant that is not ISO', () => {

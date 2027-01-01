@@ -14,7 +14,9 @@ export function PackagePicker({ packages, value, onChange }: Props) {
     <Field label={t.subscriptions.package}>
       {(p) => (
         <Select {...p} value={value} onChange={(e) => onChange(e.target.value)}>
-          {packages.length > 1 && <option value="">{t.subscriptions.package}</option>}
+          {(packages.length > 1 || value === '') && (
+            <option value="">{t.subscriptions.package}</option>
+          )}
           {packages.map((s) => (
             <option key={s.id} value={s.id}>
               {studentLabel(s.student)} · {packageName(s)} · {dueLine(s)}

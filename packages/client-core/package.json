@@ -11,7 +11,9 @@
     "./video": "./src/teaching/lesson-room/video/index.ts",
     "./books": "./src/teaching/lesson-room/books/index.ts",
     "./books/testing": "./src/teaching/lesson-room/books/testing/index.ts",
-    "./lesson-call/testing": "./src/teaching/lesson-room/lesson-call/testing/index.ts"
+    "./lesson-call/testing": "./src/teaching/lesson-room/lesson-call/testing/index.ts",
+    "./money-save": "./src/finance/payments/money-save/index.ts",
+    "./short-links/testing": "./src/platform/short-links/testing/index.ts"
   },
   "scripts": {
     "build": "tsgo --noEmit",

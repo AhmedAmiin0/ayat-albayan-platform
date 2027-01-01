@@ -7,7 +7,11 @@ import {
   salesPaymentCreateSchema,
   salesReceiptUploadSchema,
 } from '../money';
-import { salesPaymentViewSchema, salesReceiptCopiedSchema } from './subscribe.schemas';
+import {
+  salesPaymentRecordedSchema,
+  salesPaymentViewSchema,
+  salesReceiptCopiedSchema,
+} from './subscribe.schemas';
 
 const ACCESS = { permissions: ['self.sales_money'], tags: ['sales'] } as const;
 
@@ -23,7 +27,7 @@ export const salesPaymentRoutes = {
     method: 'POST',
     path: '/sales/payments',
     body: salesPaymentCreateSchema,
-    response: salesPaymentViewSchema,
+    response: salesPaymentRecordedSchema,
   }),
   /** A signed PUT for receipts/{subscription_id}/{uuid}.{ext}. */
   receiptUploadUrl: defineRoute({

@@ -12,6 +12,9 @@ export interface WorkDelivery {
   start(takers: readonly WorkTaker[]): void;
   /** Takes nothing new; what cannot end in time is given back without a try used. */
   stop(withinMs: number): Promise<StopOutcome>;
-  /** Take what is due now; resolves when the lane has nothing more to take. Never throws. */
+  /**
+   * Take what is due now. Never throws. Resolves when this process has nothing more to take, or,
+   * where tickets carry the work, once they are offered: the work itself may still go on.
+   */
   look(lane: WorkLane): Promise<void>;
 }

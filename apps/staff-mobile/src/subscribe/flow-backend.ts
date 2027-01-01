@@ -4,7 +4,7 @@ import { child, family, leadOnly, sub, usedUp } from '@/inbox/subscription/peopl
 import { detail, PHONE } from '@/inbox/shared/thread-fixtures';
 import { booked, SUN_17 } from '@/booking/testing/fixtures';
 import { fakeBookingApi } from '@/booking/testing/test-utils';
-import { profile, quote, saved } from './fixtures';
+import { profile, quote, savedFor } from './fixtures';
 
 // The finished package makes a new subscription turn the chat to subscribed on refetch.
 
@@ -38,12 +38,12 @@ export function subscribeBackend({ hold = false } = {}) {
     .on('POST /booking/invoice-upload-url', () => ({ bucket: 'invoices', path: 'req/0b1c.jpg', token: 'tok', signed_url: 'http://x' }))
     .on('POST /booking', () => booked(SUN_17))
     .on('POST /subscriptions/quote', () => quote)
-    .on('POST /subscriptions', () => {
+    .on('POST /subscriptions', ({ body }) => {
       state.child = child({ subscription: sub({ status: 'active', due_amount: 0, paid_amount: 180 }) });
       const now = rows.findIndex((r) => r.phone_e164 === GUARDIAN_PHONE);
       const row = rows[now];
       if (row) rows[now] = { ...row, badge: 'subscribed', ring: 'subscribed' };
-      const row2 = saved('new-sub');
+      const row2 = savedFor(body);
       return hold ? new Promise((resolve) => (state.release = () => resolve(row2))) : row2;
     });
   return { backend, state };

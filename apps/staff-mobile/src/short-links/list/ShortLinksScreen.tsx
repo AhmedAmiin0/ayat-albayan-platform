@@ -1,5 +1,5 @@
 import {
-  isListFiltered, listFilterOf, ownerChoices, ownerIdOf, type LinkListView,
+  isListFiltered, listFilterOf, ownerIdOf, type LinkListView,
 } from '@ab/client-core';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
@@ -7,7 +7,6 @@ import { ActivityIndicator } from 'react-native';
 import {
   t,
   useMeId,
-  useNow,
   useTheme,
   BackButton,
   Button,
@@ -19,11 +18,11 @@ import {
   ScreenHeader,
   type Can,
 } from '@ab/mobile-kit';
-import { useViewerTz } from '@/core/lib/clock';
 import { backWithin } from '@/core/nav/back-within';
 import { SearchField } from '@/core/ui/form/SearchField';
-import { useShortLinks } from '@/short-links/api/link-hooks';
+import { useOtherOwners, useShortLinks } from '@/short-links/api/link-hooks';
 import { linkHref, moreOf } from '@/short-links/ui/routes';
+import { useLinkViewer } from '@/short-links/ui/use-link-viewer';
 import { LinkCard } from './LinkCard';
 import { FIRST_VIEW, ListFilters, type ListView } from './ListFilters';
 
@@ -61,8 +60,9 @@ export function ShortLinksScreen({ can, base }: ShortLinksScreenProps) {
   const me = useMeId(true);
   const owners = can('short_links.all');
   const list = useShortLinks(listFilterOf(viewOf(view, me)));
-  const viewer = { now: useNow(), tz: useViewerTz() };
+  const viewer = useLinkViewer();
   const rows = list.data?.rows ?? [];
+  const others = useOtherOwners(rows, owners ? me : null);
   const open = (code: string) => router.push(linkHref(base, code));
   const empty = isListFiltered(viewOf(view, me)) ? L().emptyFiltered : L().empty;
   const phases: Record<Phase, () => ReactNode> = {
@@ -86,11 +86,7 @@ export function ShortLinksScreen({ can, base }: ShortLinksScreenProps) {
         label={L().searchPlaceholder}
         onSearch={(search) => setView((v) => ({ ...v, search }))}
       />
-      <ListFilters
-        view={view}
-        onChange={setView}
-        owners={owners ? ownerChoices(rows).filter((o) => o.id !== me) : null}
-      />
+      <ListFilters view={view} onChange={setView} owners={others} />
       {phases[phaseOf(list, rows.length)]()}
       <InsetGroup testID="short-links-list">
         {rows.map((row) => (

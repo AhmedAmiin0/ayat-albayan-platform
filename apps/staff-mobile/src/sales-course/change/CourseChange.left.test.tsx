@@ -21,13 +21,13 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ studentId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' }),
 }));
 
-const weeksAsked = () =>
+const asked = (name: string) =>
   weeklyAsked(
     mockApi
       .reads()
       .map((r) => r.path)
       .filter((p) => p.startsWith('/sales/booking/weekly-slots')),
-  ).get('weeks');
+  ).get(name);
 
 const midCourse = bookedCourse({ subscriptionId: SUB_ID, endsOn: '2026-10-15' });
 
@@ -45,5 +45,13 @@ test('mid-course the weekly read spans the lessons left, not the full count', as
   await renderWithQuery(<CourseScreen />, salesClient());
   await press('button', t.booking.courseChange.changeDays);
   await waitFor(() => expect(isDisabled(t.booking.next)).toBe(false));
-  expect(weeksAsked()).toBe('5');
+  expect(asked('weeks')).toBe('5');
+});
+
+test('a course of 40 minutes looks for its days at 40, never at a length it is not', async () => {
+  const current = { ...midCourse, durationMin: 40 };
+  mockApi.onRead(byPath(changeApi(courseView({ blocked: 'course_exists', current })).fetch));
+  await renderWithQuery(<CourseScreen />, salesClient());
+  await press('button', t.booking.courseChange.changeDays);
+  await waitFor(() => expect(asked('durationMin')).toBe('40'));
 });

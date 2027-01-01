@@ -87,7 +87,7 @@ test('one removed before saving: only the other is uploaded and sent', async () 
   await addPhoto();
   await addPhoto();
   await fireEvent.press(
-    await screen.findByRole('button', { name: `${m.attachmentRemove} · ${nth(1)}` }),
+    await screen.findByRole('button', { name: `${t.common.delete} · ${nth(1)}` }),
   );
   await waitFor(() => expect(screen.queryByText(nth(2))).toBeNull());
   await fireEvent.press(screen.getByRole('button', { name: m.saveTransfer }));

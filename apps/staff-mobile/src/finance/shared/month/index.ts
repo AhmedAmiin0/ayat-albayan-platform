@@ -1,1 +1,1 @@
-export { canGoNext, currentMonth, shiftMonth, summaryYears, yearRange } from './month';
+export { canGoNext, currentMonth, lastMonth, shiftMonth, summaryYears, yearRange } from './month';

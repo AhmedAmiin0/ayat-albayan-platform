@@ -112,6 +112,13 @@ export function checkNames(files, baseFiles = []) {
   return errors;
 }
 
+/** A migration the database already ran must keep its file: without it the next deploy stops. */
+export function removedMigrations(files, forkFiles) {
+  const kept = new Set(files);
+  return forkFiles.filter((f) => !kept.has(f))
+    .map((f) => `${f}: deleted or renamed, but it is on the base branch; bring the file back`);
+}
+
 export function checkAll({ files, baseFiles, read }) {
   const errors = checkNames(files, baseFiles);
   const added = files.filter((f) => !baseFiles.includes(f));
@@ -119,14 +126,20 @@ export function checkAll({ files, baseFiles, read }) {
   return errors;
 }
 
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const migrationsAt = (ref) => git('ls-tree', '--name-only', ref, `${DIR}/`)
+  .split('\n').filter(Boolean).map((p) => p.split('/').pop());
+
 function main() {
   const baseRef = process.argv[2];
   const files = readdirSync(DIR).filter((f) => f.endsWith('.sql')).sort();
-  const baseFiles = baseRef
-    ? execFileSync('git', ['ls-tree', '--name-only', baseRef, `${DIR}/`], { encoding: 'utf8' })
-        .split('\n').filter(Boolean).map((p) => p.split('/').pop())
-    : files;
-  const errors = checkAll({ files, baseFiles, read: (f) => readFileSync(`${DIR}/${f}`, 'utf8') });
+  const baseFiles = baseRef ? migrationsAt(baseRef) : files;
+  // The merge base, not the tip: a file merged meanwhile was never on this branch.
+  const forkFiles = baseRef ? migrationsAt(git('merge-base', 'HEAD', baseRef)) : files;
+  const errors = [
+    ...checkAll({ files, baseFiles, read: (f) => readFileSync(`${DIR}/${f}`, 'utf8') }),
+    ...removedMigrations(files, forkFiles),
+  ];
   for (const e of errors) console.error(`::error::${e}`);
   console.log(`${files.length} migrations, ${files.filter((f) => !baseFiles.includes(f)).length} new, ${errors.length} problems`);
   process.exit(errors.length ? 1 : 0);

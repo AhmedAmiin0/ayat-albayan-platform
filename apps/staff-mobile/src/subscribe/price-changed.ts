@@ -8,8 +8,9 @@ export function priceChangedQuote(error: unknown): QuoteResponse | null {
 }
 
 /** The price the user saw, sent so the API refuses a save priced by a newer version. */
-export const expectedPriceOf = (q: QuoteResponse | undefined): { expectedPrice?: number } =>
-  q ? { expectedPrice: q.afterDiscount } : {};
+export const expectedPriceOf = (
+  q: Pick<QuoteResponse, 'afterDiscount'> | undefined,
+): { expectedPrice?: number } => (q ? { expectedPrice: q.afterDiscount } : {});
 
 /** What the save failure says for a moved price: the new one, then tap again; else null. */
 export function priceChangedText(error: unknown): string | null {

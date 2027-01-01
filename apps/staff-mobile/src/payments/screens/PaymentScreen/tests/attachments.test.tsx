@@ -71,7 +71,7 @@ test('«المرفقات» only for a bank transfer; two photos are both sent', 
   expect(screen.getByText(p.attachments)).toBeTruthy();
   for (const n of ['1', '2']) {
     await fireEvent.press(screen.getByRole('button', { name: p.mobile.pickPhoto }));
-    expect(await screen.findByLabelText(p.attachmentN.replace('{n}', n))).toBeTruthy();
+    expect(await screen.findByText(p.attachmentN.replace('{n}', n))).toBeTruthy();
   }
   await fireEvent.press(screen.getByRole('button', { name: p.mobile.record }));
   await waitFor(() => expect(mockBack).toHaveBeenCalled());
@@ -91,11 +91,11 @@ test('moving off the bank clears them: nothing uploaded, no attachments sent', a
   await fireEvent.changeText(await screen.findByLabelText(p.amount), '145');
   await method('bank');
   await fireEvent.press(screen.getByRole('button', { name: p.mobile.pickPhoto }));
-  expect(await screen.findByLabelText(p.attachmentN.replace('{n}', '1'))).toBeTruthy();
+  expect(await screen.findByText(p.attachmentN.replace('{n}', '1'))).toBeTruthy();
   await method('cash');
   expect(screen.queryByText(p.attachments)).toBeNull();
   await method('bank');
-  expect(screen.queryByLabelText(p.attachmentN.replace('{n}', '1'))).toBeNull();
+  expect(screen.queryByText(p.attachmentN.replace('{n}', '1'))).toBeNull();
   await method('cash');
   await fireEvent.press(screen.getByRole('button', { name: p.mobile.record }));
   await waitFor(() => expect(mockBack).toHaveBeenCalled());

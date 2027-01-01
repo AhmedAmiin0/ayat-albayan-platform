@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t, isolate } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { ALL, ASSISTANT, routes, statement } from '@/assistants/api/fixtures';
+import { lastMonth } from '@/finance/shared/month';
 import { StatementsPanel } from './StatementsPanel';
 import { byPath, mockCall } from '@ab/testing/mock-call';
 
@@ -29,6 +30,12 @@ const statementReads = () =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
+});
+
+test('opens on the month that ended', async () => {
+  await show([statement()]);
+  const path = `/assistant-pay/statements?assistantId=a1&month=${lastMonth()}`;
+  await waitFor(() => expect(mockApi.reads()).toContainEqual({ method: 'GET', path }));
 });
 
 test('«اعتماد» asks once, then POSTs approve with no body and re-reads the statements', async () => {

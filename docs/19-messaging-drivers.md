@@ -456,6 +456,8 @@ and changes every link, without it a user sees only the links they made (others'
 **Admin routes** (zod bodies in `@ab/shared`):
 `GET /short-links` (paged; `status`, `owner`, `search` on the title) · `GET /short-links/people?search=` (the
 picker: enabled profiles by name or phone; the existing `/users` search needs `users.read`, which sales lack) ·
+`GET /short-links/rules` (what the forms start from: `defaultDays`, `purgeDays`, the allowed `hosts`, and with
+`short_links.all` the `owners`, everyone who made a link, for the filter) ·
 `POST /short-links` (`title`, `targetUrl`, `expiresAt` default now + `short_link_default_days`, `maxUsers`,
 `audience`, `profileIds[]`, `phones[]` E.164, `sendWhatsapp`) · `GET /short-links/:code` (the link, its users with
 their send state, its visitors: system users by name and role, verified phones with the matched person and family)

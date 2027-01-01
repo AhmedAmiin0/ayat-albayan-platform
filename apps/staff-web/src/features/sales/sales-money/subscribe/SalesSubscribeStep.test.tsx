@@ -3,7 +3,12 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
-import { SALES_QUOTE, OPEN_SUB, student } from '@/features/sales/sales-money/sales-money-fixture';
+import {
+  SALES_QUOTE,
+  OPEN_SUB,
+  soldSub,
+  student,
+} from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -98,10 +103,10 @@ describe('step 1 «اشتراك جديد» from a sales chat (R-ASST-01)', () =>
 
   it('saves with a clientRequestId, re-sent unchanged on the retry, then opens the transfer step', async () => {
     let fail = true;
-    apiSend.mockImplementation(async (_m: string, path: string) => {
+    apiSend.mockImplementation(async (_m: string, path: string, body: unknown) => {
       if (path === '/sales/subscriptions/quote') return SALES_QUOTE;
       if (fail) throw new Error('502, the package may exist');
-      return OPEN_SUB;
+      return soldSub(body);
     });
     const { dialog, save } = open();
     save();

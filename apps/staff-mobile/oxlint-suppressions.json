@@ -927,16 +927,6 @@
       "count": 1
     }
   },
-  "src/earnings/components/PayForm.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/earnings/components/PaymentItem.tsx": {
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/earnings/components/SessionItem.tsx": {
     "ab/no-restricted-syntax": {
       "count": 2
@@ -989,9 +979,6 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
       "count": 1
     },
     "typescript/no-useless-default-assignment": {
@@ -2718,11 +2705,6 @@
       "count": 1
     }
   },
-  "src/money/receivables/ReceivableItem.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/money/receivables/ReceivablesScreen/ReceivablesScreen.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -3197,22 +3179,6 @@
       "count": 1
     }
   },
-  "src/payments/components/PaymentForm.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/payments/hooks/use-record-payment.ts": {
-    "ab/no-shape-checks": {
-      "count": 2
-    }
-  },
   "src/payments/index.ts": {
     "stylistic/max-len": {
       "count": 1
@@ -3221,22 +3187,11 @@
   "src/payments/lib/payment-form/payment-form.ts": {
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/payments/receipts/attachments.ts": {
     "stylistic/max-len": {
       "count": 1
-    }
-  },
-  "src/payments/screens/PaymentScreen/PaymentScreen.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/payments/screens/PaymentScreen/tests/submit.test.tsx": {
@@ -3546,7 +3501,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     },
     "typescript/no-confusing-void-expression": {
       "count": 1
@@ -3559,11 +3514,8 @@
     "complexity": {
       "count": 1
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     },
     "ab/module-boundaries": {
       "count": 2
@@ -3574,18 +3526,8 @@
       "count": 4
     }
   },
-  "src/sales-subscribe/components/TransferForm.tsx": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/sales-subscribe/hooks/use-sales-payment.ts": {
     "ab/module-boundaries": {
-      "count": 1
-    }
-  },
-  "src/sales-subscribe/hooks/use-sales-subscribe.ts": {
-    "stylistic/max-len": {
       "count": 1
     }
   },
@@ -3698,20 +3640,6 @@
   "src/sales-subscribe/screens/SalesSubscribeScreen/tests/riyadh.test.tsx": {
     "typescript/no-floating-promises": {
       "count": 1
-    }
-  },
-  "src/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    },
-    "stylistic/max-len": {
-      "count": 3
     }
   },
   "src/sales/app/screens/SalesMoreScreen/SalesMoreScreen.tsx": {
@@ -4302,9 +4230,6 @@
     }
   },
   "src/subscribe/subscribe-form/subscribe-form.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 2
     }
@@ -4772,11 +4697,6 @@
     }
   },
   "src/users/create/CredentialPicker.tsx": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/users/create/CredentialResult.tsx": {
     "stylistic/max-len": {
       "count": 1
     }

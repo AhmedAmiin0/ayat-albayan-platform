@@ -34,6 +34,11 @@ describe('the quote lists the student’s open unpaid packages', () => {
     expect(answer.parse({ ...QUOTE, open_packages: [] }).open_packages).toEqual([]);
   });
 
+  it('lists a package of 40 minutes too', () => {
+    const body = { ...QUOTE, open_packages: [{ ...OPEN, duration: 40 }] };
+    expect(answer.parse(body)).toEqual(body);
+  });
+
   it('a custom lesson count has no package size', () => {
     const custom = { ...OPEN, package: null, lessons_total: 6 };
     expect(answer.parse({ ...QUOTE, open_packages: [custom] }).open_packages).toEqual([custom]);
@@ -43,8 +48,8 @@ describe('the quote lists the student’s open unpaid packages', () => {
     expect(answer.parse(QUOTE).open_packages).toEqual([]);
   });
 
-  it('refuses a package of an unknown size or duration, or a price that is not a number', () => {
-    const bad = [{ ...OPEN, package: '5' }, { ...OPEN, duration: 50 }, { ...OPEN, price: '200' }];
+  it('refuses a package of an unknown size, of no length, or with a price that is not a number', () => {
+    const bad = [{ ...OPEN, package: '5' }, { ...OPEN, duration: 0 }, { ...OPEN, price: '200' }];
     for (const p of bad) {
       expect(answer.safeParse({ ...QUOTE, open_packages: [p] }).success).toBe(false);
     }

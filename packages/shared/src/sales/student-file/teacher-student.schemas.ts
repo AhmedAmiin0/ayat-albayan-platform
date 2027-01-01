@@ -9,7 +9,7 @@ import { attendanceTableRowSchema } from './attendance.schemas';
 const count = z.number().int().nonnegative();
 
 /** The course she is teaching (the FIFO-running package), as the teacher may see it. */
-export const teacherCourseViewSchema = z.strictObject({
+export const teacherCourseViewSchema = z.object({
   /** Shown with no zone shift. */
   starts_on: localDate,
   stopped_at: instant.nullable(),
@@ -23,7 +23,7 @@ export const teacherCourseViewSchema = z.strictObject({
 });
 export type TeacherCourseView = z.infer<typeof teacherCourseViewSchema>;
 
-export const teacherStudentHeadSchema = z.strictObject({
+export const teacherStudentHeadSchema = z.object({
   id: id(),
   code: z.string(),
   name: z.string(),

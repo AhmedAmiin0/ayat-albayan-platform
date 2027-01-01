@@ -10,12 +10,14 @@ import { Amount } from '@/features/finance/subscriptions/balance/Amount';
 import { durationLabel } from '@/features/finance/pricing/format';
 import { moneyText } from '@/features/finance/subscriptions';
 import type { PayoutView } from '@/features/finance/payouts/api';
+import type { PayoutAction } from './payout-action.schemas';
 
 const col = createColumnHelper<DataTableFeatures, PayoutView>();
 
-export type PayoutAction = 'approve' | 'pay' | 'reopen' | 'unpay' | 'receipt';
 type Handlers = {
   onAction: (p: PayoutView, action: PayoutAction) => void;
+  /** The viewer holds the action's right (use-payout-rights.ts). */
+  may: (action: PayoutAction) => boolean;
   teachers: FilterOption[];
   /** The payout whose approve is in flight: its button waits (docs/66 UX-R2-42). */
   approving?: string;
@@ -39,7 +41,7 @@ export function breakdownLines(p: PayoutView): string[] {
 }
 
 /** Approved and paid payouts are frozen (R-PAY-02); client sort and filter on the whole month. */
-export function payoutColumns({ onAction, teachers, approving }: Handlers) {
+export function payoutColumns({ onAction, may, teachers, approving }: Handlers) {
   return col.columns([
     col.accessor((p) => teacherLabel(p.teacher), {
       id: 'teacher',
@@ -107,6 +109,7 @@ export function payoutColumns({ onAction, teachers, approving }: Handlers) {
           <PayoutActions
             payout={p}
             approving={approving === p.id}
+            may={may}
             onAction={(a) => onAction(p, a)}
           />
         );

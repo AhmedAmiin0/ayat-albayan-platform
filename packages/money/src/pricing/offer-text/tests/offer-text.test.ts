@@ -17,6 +17,7 @@ const labels = {
   },
   customSessions: { one: 'one lesson', two: 'two lessons', few: '{n} few', other: '{n} many' },
   durations: { '45': '45 min', '90': '90 min' },
+  durationOther: '{n} minutes',
   perCircle: 'each',
 };
 const base = { duration: 45, country: 'SA', students: 1, discount: 0 } as const;
@@ -43,9 +44,9 @@ describe('packageWords', () => {
 });
 
 describe('durationWords', () => {
-  it('uses the label, and falls back to the minutes when there is none', () => {
+  it('uses the label, and says the minutes when there is none', () => {
     expect(durationWords(45, labels)).toBe('45 min');
-    expect(durationWords(30, labels)).toBe('30');
+    expect(durationWords(40, labels)).toBe('40 minutes');
   });
 });
 
@@ -68,6 +69,6 @@ describe('packageLine', () => {
   it('a custom count', () => {
     expect(
       packageLine(quote({ table: PRICE_TABLE_V1, ...base, count: 3, duration: 60 }), labels),
-    ).toBe('Custom (3 few - 60 each)');
+    ).toBe('Custom (3 few - 60 minutes each)');
   });
 });

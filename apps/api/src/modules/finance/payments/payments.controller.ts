@@ -1,14 +1,21 @@
 import { paymentRoutes as routes, type SignedDownload, type SignedUpload } from '@ab/shared';
-import type { PaymentAttachmentView, PaymentsPage, PaymentView } from '@ab/money';
+import type {
+  PaymentAttachmentView,
+  PaymentRecorded,
+  PaymentsPage,
+  PaymentView,
+} from '@ab/money';
 import { uploadMaxBytes } from '@ab/settings';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { ZodHeaders } from '@/common/http/zod-inputs';
 import { paymentFilter } from './payments.dto';
 import { PaymentsService } from './payments.service';
 import { PaymentsSettings } from './payments.settings';
+import { type AnswerKeys, answerKeysSchema, forClient } from './replayed';
 import { ReceiptsService } from './attachments/receipts.service';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
@@ -30,8 +37,12 @@ export class PaymentsController {
   }
 
   @Route(routes.create)
-  create(@RouteInput() { body }: In<'create'>, @CurrentUser() user: AuthUser): Promise<PaymentView> {
-    return this.payments.create(body, user.id);
+  async create(
+    @RouteInput() { body }: In<'create'>,
+    @CurrentUser() user: AuthUser,
+    @ZodHeaders(answerKeysSchema) keys: AnswerKeys,
+  ): Promise<PaymentRecorded> {
+    return forClient(await this.payments.create(body, user.id), keys);
   }
 
   /** Static segment, declared before `:id`. */

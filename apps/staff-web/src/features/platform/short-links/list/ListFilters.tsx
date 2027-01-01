@@ -21,7 +21,7 @@ interface ListFiltersProps {
   search: LinkListSearch;
   onSearch: (next: LinkListSearch) => void;
   counts: Partial<Record<LinkStatusTab, number>>;
-  /** The owner filter's people (client-core ownerChoices, short_links.all); null hides it. */
+  /** The owner filter's people (client-core linkOwnersOf, short_links.all); null hides it. */
   owners: LinkOwner[] | null;
 }
 
