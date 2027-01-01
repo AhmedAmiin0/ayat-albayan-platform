@@ -9,7 +9,7 @@ import type { TransferEntryProps } from './TransferEntry.types';
 
 /** The transfer of one package: what is due, what else can be done with it, and the entry. */
 export function TransferEntry(props: TransferEntryProps) {
-  const { sub, form, bind, today, amountError, onClose, onBookCourse } = props;
+  const { sub, form, bind, today, onClose, onBookCourse } = props;
   return (
     <>
       <p className="text-sm text-ink-2">
@@ -45,7 +45,8 @@ export function TransferEntry(props: TransferEntryProps) {
         set={props.setForm}
         packageCurrency={sub.currency}
         today={today}
-        amountError={amountError}
+        amountError={props.amountError}
+        dayError={props.dayError}
       />
       {!props.saving && (
         <ShortfallNote

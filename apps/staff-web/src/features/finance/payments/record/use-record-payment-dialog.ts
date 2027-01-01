@@ -5,6 +5,7 @@ import { useId, useState, type SubmitEvent } from 'react';
 import { t, useUploadMaxBytes } from '@ab/web-kit';
 import { receiptProblem } from '@/features/finance/payments/attachments/ReceiptField';
 import type { SubscriptionView } from '@/features/finance/subscriptions';
+import { dayProblem } from './pay-day';
 import { dueIn, earlierText } from './payment-texts';
 import { usePickedPackage } from './picked-package';
 import type {
@@ -16,7 +17,7 @@ import { usePaymentEntry } from './use-payment-entry';
 import { useRecordPayment } from './use-record-payment';
 
 const noop = () => undefined;
-const NO_PROBLEMS: EntryProblems = { amount: null, receipt: null };
+const NO_PROBLEMS: EntryProblems = { amount: null, day: null, receipt: null };
 
 function amountProblem(text: string): string | null {
   if (parseAmount(text) !== null) return null;
@@ -73,8 +74,9 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
       const bad = receiptProblem(values.file, maxBytes);
       const amount = parseAmount(values.form.amount);
       const receipt = bad && t.payments.error[bad];
-      setProblems({ amount: amountProblem(values.form.amount), receipt });
-      if (bad || amount === null || !sub) return;
+      const day = dayProblem(values.form.day);
+      setProblems({ amount: amountProblem(values.form.amount), day, receipt });
+      if (bad || day || amount === null || !sub) return;
       save.send({ sub, ...values, amount, invoiceId });
     },
   };

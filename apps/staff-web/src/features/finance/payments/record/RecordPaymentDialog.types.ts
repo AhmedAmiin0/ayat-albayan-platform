@@ -37,5 +37,6 @@ export interface PaymentInput {
 
 export interface EntryProblems {
   amount: string | null;
+  day: string | null;
   receipt: string | null;
 }

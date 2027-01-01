@@ -3,6 +3,7 @@ import { parseAmount } from '@ab/money';
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { t, useUploadMaxBytes } from '@ab/web-kit';
 import { type SubmitEvent, useId, useState } from 'react';
+import { dayProblem } from '@/features/finance/payments';
 import { moneyText, todayIn } from '@/features/finance/subscriptions';
 import type { Bind } from '@/features/sales/sales-money/api';
 import { transferErrorText } from '@/features/sales/sales-money/errors';
@@ -11,6 +12,7 @@ import { offeredWith } from '@/features/sales/sales-money/transfer/package-now';
 import { attachmentsFor } from '@/features/sales/sales-money/transfer/receipt';
 import { useSalesPayment } from '@/features/sales/sales-money/transfer/use-sales-payment';
 import type { SalesTransferStepProps } from './SalesTransferStep.types';
+import type { TransferEntryProps } from './TransferEntry';
 import { useFamilyRead } from './use-family-read';
 import { useTransferForm } from './use-transfer-form';
 
@@ -55,17 +57,23 @@ function problemsOf(
   return lines.filter((text) => typeof text === 'string');
 }
 
+type EntryErrors = Pick<TransferEntryProps, 'amountError' | 'dayError'>;
+
+const errorsOf = (amount: number, day: string): EntryErrors => ({
+  amountError: amount > 0 ? null : t.salesMoney.error.amount,
+  dayError: dayProblem(day),
+});
+
 /** A smaller amount leaves the package unpaid but still saves (R-ASST-04). */
 export function useSalesTransferStep(props: SalesTransferStepProps) {
   const { fixed, packages, chat, onClose, onSaved } = props;
-  const formId = useId();
   const maxBytes = useUploadMaxBytes();
   const [picked, setPicked] = useState(() => fixed ?? onlyOne(packages));
   // Riyadh's day when the dialog opened, held (as SalesSubscribeStep): the default day and the
   // date field's max. A dialog left open past midnight keeps it until it is opened again.
   const today = todayIn('Asia/Riyadh', useServerNow());
   const entry = useTransferForm(picked, today);
-  const [amountError, setAmountError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<EntryErrors>({ amountError: null, dayError: null });
   const bind = bindFor(props, picked);
   const listed = listedNow(props, picked);
   const onEarlier = () => entry.setForm({ amount: '' });
@@ -83,14 +91,15 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
     const amount = parseAmount(form.amount) ?? 0;
-    setAmountError(amount > 0 ? null : t.salesMoney.error.amount);
-    if (!sub || amount <= 0 || family.waits) return;
+    const found = errorsOf(amount, form.day);
+    setErrors(found);
+    if (!sub || family.waits || found.amountError || found.dayError) return;
     // Offered or typed, it is what this press sends: a retry sends it again.
     entry.setForm(form);
     save.send({ sub, amount, form, attachments });
   };
   return {
-    ...{ formId, sub, saving, blocked },
+    ...{ formId: useId(), sub, saving, blocked },
     family,
     offered: offeredWith(packages, sub),
     close: heldClose(saving, onClose),
@@ -101,7 +110,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
       form,
       setForm: entry.setForm,
       today,
-      amountError,
+      ...errors,
       saving,
       attachments,
       setAttachments: entry.setAttachments,

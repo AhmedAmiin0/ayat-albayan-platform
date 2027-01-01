@@ -14,6 +14,7 @@ export interface TransferEntryProps extends Pick<
   /** The day the dialog opened on: no transfer is later. */
   today: string;
   amountError: string | null;
+  dayError: string | null;
   saving: boolean;
   attachments: ReceiptChoice[];
   setAttachments: (list: ReceiptChoice[]) => void;

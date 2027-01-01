@@ -53,6 +53,7 @@ export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
             currency={currency}
             today={paidAtDay()}
             amountError={pay.problems.amount}
+            dayError={pay.problems.day}
           />
           <ShortfallNote
             amount={pay.form.amount}
