@@ -127,9 +127,10 @@ round buttons stay (docs/35 §3).
 - Typed books: skip a word that already carries that whole-word kind, because marking again adds a second
   one. Letter marking ignores a slide. A slide with the note tool opens the note for the last word only.
 - PDF pages have no words. The highlighter already slides there; nothing changes.
-- **An allowed student.** Mushaf: point and shade only. Typed book: a slide marks nothing until the student
-  has picked a tool, and the eraser does not slide for a student, so one gesture cannot clear the
-  teacher's marks.
+- **An allowed student.** Mushaf: point and shade only. Typed book: a tap and a slide mark nothing until the
+  student has picked a tool, on the web and the phone; the panel then shows none as chosen and its hint
+  says to pick one. The eraser does not slide for a student, so one gesture cannot clear the teacher's
+  marks. A leader's tool left from a PDF page shows, and works, as the mistake.
 - One shared pointer hook on the page wrapper finds the word under the pointer
   (`elementFromPoint(…).closest(…)`). Primary pointer and primary button only. A slide starts when a
   second word is reached: then the first word is set too, and the click that follows is swallowed. A touch
@@ -180,7 +181,7 @@ Every line starts as a failing test.
   sync that says «no book» keeps it; two leaders do not disturb each other's marks.
 - Nothing sent contains `last`; a saved value from before it still parses with marks and notes kept.
 - Pens: each tool on a slide, a word crossed twice, a word already marked, a typed word already marked, the
-  student's limits, tap unchanged.
+  student's limits, a student's tap with no tool, a leader's tap unchanged.
 - Pointer hook: slide, tap, one-word slide, second finger, right button, cancelled slide, page turned in
   the middle, a viewer who may not mark.
 - Live rooms (`classroom-live.yml`): `classroom-live.meeting-book.spec.ts`, where a leader opens a book in a

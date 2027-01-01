@@ -7206,7 +7206,7 @@
       "letter": "Letter {n}: {letter}",
       "cancel": "Cancel",
       "hint": "Pick a mark kind, then tap a word. The eraser removes the newest mark on a word.",
-      "studentHint": "You can mark words.",
+      "studentHint": "You can mark words: pick a mark kind, then tap a word.",
       "markRow": "Verse {verse}, {half}, word {word}: {kind}",
       "loading": "Loading the book's text…",
       "failed": "Could not load the book's text. Check the connection and try again.",
