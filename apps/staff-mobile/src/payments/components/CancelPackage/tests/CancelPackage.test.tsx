@@ -33,6 +33,17 @@ test('8 booked lessons: the confirmation says they are cancelled with the packag
   expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/sales/packages/sub1/cancel' });
 });
 
+test('a course another student shares: says who to take off first, and nothing is sent', async () => {
+  const shared = { student: 'ليان', startsAt: '2026-11-04T14:00:00.000Z' };
+  const block = 'course_unattributed';
+  mockApi.onRead(async () => ({ subscriptionId: ID, block, lessons: 8, shared }));
+  const { cancel } = await open();
+  expect(await screen.findByText(new RegExp(shared.student))).toBeTruthy();
+  expect(screen.queryByText(lessonsLine(8))).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
+  expect(cancel).not.toHaveBeenCalled();
+});
+
 test('0 booked lessons: no lessons line', async () => {
   serve(0);
   await open();

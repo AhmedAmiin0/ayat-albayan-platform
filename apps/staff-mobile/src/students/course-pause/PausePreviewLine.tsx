@@ -1,6 +1,7 @@
 import { View } from 'react-native';
-import { t, type, useTheme, AppText } from '@ab/mobile-kit';
+import { t, type, useTheme, AppText, ErrorLine } from '@ab/mobile-kit';
 import { useViewerTz } from '@/core/lib/clock';
+import { useSharedCourse } from '@/core/lib/course-shared';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import { pauseLines } from '@/students/course-card/card-text';
 import { usePausePreview } from './course-pause-api';
@@ -20,7 +21,10 @@ function linesOf(preview: Preview, tz: string): string[] {
 export function PausePreviewLine(props: { studentId: string; from: string; until: string | null }) {
   const { color } = useTheme();
   const tz = useViewerTz();
-  const shown = linesOf(usePausePreview(props), tz);
+  const preview = usePausePreview(props);
+  const refusal = useSharedCourse().textOf(preview.error);
+  const shown = linesOf(preview, tz);
+  if (refusal) return <ErrorLine message={refusal} />;
   if (shown.length === 0) return null;
   const size = type.size.sm;
   const style = {

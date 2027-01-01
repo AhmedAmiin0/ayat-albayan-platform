@@ -18,6 +18,7 @@ export function StudentToAdd(props: StudentToAddProps) {
           <Button
             variant="secondary"
             label={t.lessons.place.pickOther}
+            disabled={props.isHeld}
             onPress={() => props.onPick(null)}
           />
         }
@@ -28,7 +29,13 @@ export function StudentToAdd(props: StudentToAddProps) {
       <SectionLabel>{t.lessons.place.pick}</SectionLabel>
       <SearchField compact label={t.booking.searchStudents} onSearch={setSearch} />
       {search ? (
-        <GroupResults search={search} chatPhone={family} members={members} onAdd={props.onPick} />
+        <GroupResults
+          search={search}
+          chatPhone={family}
+          members={members}
+          already={t.lessons.place.already}
+          onAdd={props.onPick}
+        />
       ) : null}
     </View>
   );

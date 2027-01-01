@@ -10,6 +10,7 @@ import { View } from 'react-native';
 import { t, Field, ErrorLine } from '@ab/mobile-kit';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { useViewerTz } from '@/core/lib/clock';
+import { useSharedCourse } from '@/core/lib/course-shared';
 import { Note } from '@/more';
 import { SheetActions } from '@/students/course-pause/SheetActions';
 import { useStopCourse, useStopPreview } from './course-actions-api';
@@ -35,13 +36,15 @@ export function CourseStopForm({ sub, onDone, onClose, chatPhone }: CourseStopFo
   const stop = useStopCourse(sub.studentId);
   const view = useStopMoney(preview.data);
   const [finished, setFinished] = useState<StopDone | null>(null);
+  const shared = useSharedCourse();
+  const errorText = (error: unknown) => shared.textOf(error) ?? stopErrorText(error);
   const s = t.courseActions.stop;
   if (finished) {
     const close = () => onDone(finished.head);
     return <StopDoneView done={finished} chatPhone={chatPhone} onClose={close} />;
   }
   if (!preview.data) {
-    if (preview.isError) return <ErrorLine message={stopErrorText(preview.error)} />;
+    if (preview.isError) return <ErrorLine message={errorText(preview.error)} />;
     return <SheetLines lines={[t.common.loading]} />;
   }
   const { stopped, currency } = preview.data;
@@ -63,7 +66,7 @@ export function CourseStopForm({ sub, onDone, onClose, chatPhone }: CourseStopFo
       {check.reason ? <ErrorLine message={s.reasonRequired} /> : null}
       {check.money ? <ErrorLine message={t.courseActions.errors[check.money]} /> : null}
       <Note>{t.courseCard.notifyNone}</Note>
-      {stop.isError ? <ErrorLine message={stopErrorText(stop.error)} /> : null}
+      {stop.isError ? <ErrorLine message={errorText(stop.error)} /> : null}
       <SheetActions
         label={s.confirm}
         busy={stop.isPending}

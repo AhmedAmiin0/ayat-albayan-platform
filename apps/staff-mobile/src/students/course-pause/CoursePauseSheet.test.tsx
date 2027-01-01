@@ -101,3 +101,16 @@ test('«إلغاء» closes the sheet without a write', async () => {
   expect(screen.queryByRole('header', { name: c.title })).toBeNull();
   expect(mockApi.writes()).toHaveLength(0);
 });
+
+test('a course another student shares: says who to take off first, and blocks the confirm', async () => {
+  const tie = { student: 'ليان', startsAt: '2026-11-04T14:00:00.000Z' };
+  mockApi.onRead(
+    byPath(async (path) => {
+      if (path === '/students/s1/course-pause') return pauseState();
+      throw new ApiError(409, { code: 'course_unattributed', ...tie });
+    }),
+  );
+  await openSheet();
+  expect(await screen.findByText(new RegExp(tie.student))).toBeTruthy();
+  expect(screen.getByRole('button', { name: c.confirm })).toBeDisabled();
+});

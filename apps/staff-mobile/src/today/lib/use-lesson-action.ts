@@ -2,6 +2,7 @@ import type { LessonStatus } from '@ab/catalog';
 import { CANCEL_STATUS, type CancelRequest, type CorrectTo } from '@ab/schedule';
 import { useEffect } from 'react';
 import { ApiError, t } from '@ab/mobile-kit';
+import { useSharedCourse } from '@/core/lib/course-shared';
 import {
   type StatusChange,
   type StatusRequest,
@@ -30,6 +31,7 @@ const ERROR_TEXT: Record<string, string | undefined> = {
   invalid_transition: t.lessons.invalidTransition,
   not_auto_held: t.lessons.error.not_auto_held,
   earning_paid: t.lessons.error.earning_paid,
+  course_unattributed: t.lessons.error.course_unattributed,
 };
 
 /** What a landed change says, by kind (a cancel by its scope). */
@@ -59,6 +61,7 @@ export function useLessonAction() {
     const id = setTimeout(reset, NOTICE_MS);
     return () => clearTimeout(id);
   }, [isSuccess, reset]);
+  const shared = useSharedCourse();
   const last = action.variables;
   return {
     confirm: (id: string) => action.mutate({ id, status: 'confirmed' }),
@@ -67,7 +70,9 @@ export function useLessonAction() {
     correct: (id: string, to: CorrectTo) => action.mutate({ id, status: to, correct: to }),
     busyId: action.isPending ? last?.id : undefined,
     errorFor: (id: string) =>
-      action.isError && last?.id === id ? errorText(action.error) : undefined,
+      action.isError && last?.id === id
+        ? (shared.textOf(action.error) ?? errorText(action.error))
+        : undefined,
     /** Said once a change lands, for the 5s it stays: a cancelled card has left the list. */
     notice: isSuccess ? NOTICE[noticeKind(last)] : undefined,
   };

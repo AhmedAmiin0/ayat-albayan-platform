@@ -41,3 +41,15 @@ test('anything else: the general error', () => {
   });
   expect(rescheduleFailure(new Error('boom'), '24', 'Asia/Riyadh')).toEqual({ kind: 'error', text: t.common.error });
 });
+
+test('a series another student shares: who to take off first, with the time; without a name its line', () => {
+  const tie = { student: 'ليان', startsAt: '2026-11-04T14:00:00.000Z' };
+  const named = new ApiError(409, { code: 'course_unattributed', ...tie });
+  const text = t.lessons.shared.named
+    .replaceAll('{student}', tie.student)
+    .replace('{when}', 'الأربعاء 4 نوفمبر 17:00');
+  expect(rescheduleFailure(named, '24', 'Asia/Riyadh')).toEqual({ kind: 'error', text });
+  const plain = rescheduleFailure(new ApiError(409, { code: 'course_unattributed' }), '24', 'Asia/Riyadh');
+  expect(plain).toMatchObject({ kind: 'error' });
+  expect(plain).not.toEqual({ kind: 'error', text: t.common.error });
+});

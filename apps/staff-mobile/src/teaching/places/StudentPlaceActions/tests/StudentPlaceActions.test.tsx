@@ -18,9 +18,12 @@ jest.mock('@ab/mobile-kit/auth/use-permissions', () => ({
 
 const words = t.lessons.place;
 const PREVIEW: PlacePreview = {
-  remaining: 4,
-  package: { lessons_left: 2, lessons_total: 8 },
-  family_told: true,
+  ...{ remaining: 4, owner: false, family_told: true },
+  package: {
+    ...{ lessons_left: 2, lessons_total: 8, starts_on: '2026-10-10', early: false },
+    booked: { one: 1, remaining: 1 },
+  },
+  has_files: { one: false, remaining: false },
 };
 const LAYAN = {
   ...{ id: 's9', name: 'ليان', code: 'AB-0199', status: 'active', program: 'quran' },
@@ -63,7 +66,7 @@ test('adds a found student to all the remaining lessons and says it was done', a
   expect(radio(words.counted)).toBeChecked();
   await fireEvent.press(radio(t.lessons.scope.rule));
   expect(screen.getByText(/يشمل ذلك 4 حلقات/)).toBeTruthy();
-  const short = words.packageShort.replace('{left}', '2').replace('{total}', '8');
+  const short = words.packageShort.replace('{left}', '2').replace('{booked}', '1');
   expect(screen.getByText(short)).toBeTruthy();
   expect(screen.getByText(words.told)).toBeTruthy();
   mockApi.onWrite(async () => ({ lessons: 4, family_told: true }));
