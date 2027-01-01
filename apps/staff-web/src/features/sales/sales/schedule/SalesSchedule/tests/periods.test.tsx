@@ -35,10 +35,15 @@ function draw(search: SalesScheduleSearch) {
 
 describe('SalesSchedule week and month (R-SCH-01, docs/34)', () => {
   beforeEach(() => {
+    // The weeks and months below are December 2026: «today» is pinned there, or a step into the
+    // viewer's current month leaves the date out of the URL.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T09:00:00Z'));
     setViewerPersonTz('Africa/Cairo');
     salesScheduleView.setState({ period: 'week' });
   });
   afterEach(() => {
+    vi.useRealTimers();
     setViewerPersonTz(null);
     salesScheduleView.setState({ period: 'day' });
     mockApi.reset('read');
