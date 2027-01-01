@@ -1,7 +1,7 @@
 import type { Call, Sha256 } from '@ab/client-core';
 import type { BookSlotUpload, BookStore, PickedFile, SaveBookMarks } from '@ab/client-core/books';
 import type { MarksStudent } from '@ab/client-core/mushaf';
-import type { JoinRole } from '@ab/schedule';
+import type { JoinRole, RoomTarget } from '@ab/schedule';
 import type { RoomData } from '../../model/room-data.types';
 import type { RoomSnapshot } from '../../model/room-types';
 
@@ -37,10 +37,10 @@ export interface BookUploadPorts {
   sha256: Sha256;
 }
 
-/** How the room reads a book's pages: the lesson and this viewer's room token. */
+/** How the room reads a book's pages: its lesson or meeting and this viewer's token. */
 export interface BookAccess {
   call: Call;
-  lessonId: string;
+  target: RoomTarget;
   token: string;
 }
 
@@ -55,13 +55,15 @@ export interface RoomBooks {
   store: BookStore;
   /** A book is shared and this viewer is known in the room: its page takes the videos' place. */
   open: boolean;
-  /** A leader, the switch on, a lesson in our own classroom (not a Meet lesson). */
+  /** A leader, the switch on, a room of our own classroom (not a Meet lesson). */
   canShare: boolean;
-  /** Null when the room cannot read pages (a meeting, not joined yet). */
+  /** Null when the room cannot read pages (not joined yet). */
   access: BookAccess | null;
   onSaveMarks: SaveBookMarks | null;
   students: readonly MarksStudent[];
   sheet: BooksSheetState;
+  /** The line that a book shown again was refused. */
+  refused: BooksSheetState;
   /** A leader who may share books and holds books.upload_own; else null. */
   uploads: BookUploadPorts | null;
 }
@@ -69,8 +71,7 @@ export interface RoomBooks {
 export interface BookJoin {
   role: JoinRole | null;
   meet: boolean;
-  /** The lesson of this room; null in a meeting. */
-  lessonId: string | null;
+  target: RoomTarget;
   /** The LiveKit room token: the credential of a page read. */
   token: string | null;
 }

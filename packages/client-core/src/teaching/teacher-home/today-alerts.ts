@@ -62,6 +62,7 @@ const BELL_SHOWN: Readonly<Record<AnyPushKind, boolean>> = {
   report_sent: false,
   lesson_request_declined: false,
   family_app_update: false,
+  meeting_live: false,
 };
 
 const until = (l: LessonView, now: Date) => Date.parse(l.starts_at) - now.getTime();

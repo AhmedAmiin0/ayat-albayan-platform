@@ -73,3 +73,17 @@ pnpm migrate:dry && pnpm migrate:apply   # tools/migrate: follows tools/migrate/
 
 ## Domain vocabulary
 حلقة = lesson · معلم/ة = teacher · ولي الأمر = guardian · باقة = package/subscription · حلقة تجريبية = trial · تسميع = recitation (recited) · حفظ جديد = new memorization · مراجعة = revision · تجويد = tajweed · تقرير الحلقة = lesson report · يحتاج تأكيد = needs confirmation · مشترك = subscribed/active.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues of this repo; they are public, so no personal data and no open security problem. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles; `ready-for-agent` is called `ready-to-build` here. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` once they exist, until then the vocabulary above and `docs/`. See `docs/agents/domain.md`.

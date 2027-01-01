@@ -26,6 +26,11 @@ vi.mock('@ab/web-kit/room', async (orig) => ({
   ...(await orig<object>()),
   RoomOverlay: ({ join }: { join: { room: string } }) => <div role="dialog">{join.room}</div>,
 }));
+const warm = vi.hoisted(() => vi.fn());
+vi.mock('@ab/web-kit/classroom/room/engine/room-engine', async (orig) => ({
+  ...(await orig<object>()),
+  warmRoomEngine: warm,
+}));
 
 const invite: ChannelCard = { type: 'meeting_invite', meeting_id: MEETING, starts_at: null };
 const card = channelMessage({
@@ -54,6 +59,15 @@ describe('a meeting invite card in the family chat (docs/72 Part 7 item 8)', () 
     expect(mockApi.writes()).toContainEqual(
       expect.objectContaining({ method: 'POST', path: MEETING_JOIN_PATH }),
     );
+  });
+
+  it('fetches the call SDK with the press, while the API admits the student', async () => {
+    mockApi.onWrite(() => new Promise(() => undefined));
+    show();
+    const open = await screen.findByRole('button', { name: t.studentChannel.cards.open });
+    warm.mockClear();
+    fireEvent.click(open);
+    await waitFor(() => expect(warm).toHaveBeenCalledOnce());
   });
 
   it('an ended meeting: no room, the reason under the lesson bar', async () => {

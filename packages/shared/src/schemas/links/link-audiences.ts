@@ -5,9 +5,10 @@ import { linkRowSchema } from './link-audiences.schemas';
  * Every link the platform sends and the app it opens (docs/72 Part 6): the only source of the
  * apps' intent filters, the assetlinks.json files and the link builders' tests. `/feedback/` waits
  * for a family app screen. `app.` /join/<token> stays shared: the family app opens that page in a
- * browser itself, so claiming it would loop. The api's default short link base, payment pages,
- * meeting and student room links, and the teacher's classroom and report pages in plain-text
- * reminders have no app screen yet, so they stay shared.
+ * browser itself, so claiming it would loop. `family.` /join/ carries a lesson's id, or a student's
+ * meeting invitation (meeting-link.ts); any other meeting link is /m/. The api's default short link
+ * base, payment pages, meeting and student room links, and the teacher's classroom and report pages
+ * in plain-text reminders have no app screen yet, so they stay shared.
  */
 export const LINK_AUDIENCES = z
   .array(linkRowSchema)

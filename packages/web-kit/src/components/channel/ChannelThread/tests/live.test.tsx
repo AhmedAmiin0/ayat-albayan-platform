@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { channelPage } from '@ab/web-kit/components/channel/channel.fixtures';
@@ -69,6 +69,18 @@ describe('ChannelThread: closed until the subscription, live over the socket (ow
     await waitFor(() =>
       expect(mockApi.reads().map((r): [string] => [r.path]).length).toBeGreaterThan(before),
     );
+  });
+
+  it('a teacher’s thread that joins, drops and joins again reads nothing more', async () => {
+    mockApi.onRead(() => channelPage({ channel_id: 'c1' }));
+    mockApi.onWrite(() => ({}));
+    show('teacher');
+    await waitFor(() => expect(rt.channel).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByLabelText(c.messageLabel)).toBeTruthy());
+    const before = mockApi.reads().length;
+    for (const status of ['SUBSCRIBED', 'CHANNEL_ERROR', 'SUBSCRIBED'])
+      await act(async () => rt.fired.status?.(status));
+    expect(mockApi.reads()).toHaveLength(before);
   });
 
   it('a monitor of a closed channel still reads, told why the others cannot write', async () => {

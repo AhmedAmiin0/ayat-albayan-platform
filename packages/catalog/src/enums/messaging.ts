@@ -60,6 +60,7 @@ export const FAMILY_PUSH_KINDS = [
   'lesson_live',
   'lesson_request_declined',
   'family_app_update',
+  'meeting_live',
 ] as const;
 /** Every push_kind the API stores or sends: staff kinds, then family kinds. */
 export const ALL_PUSH_KINDS = [
@@ -92,6 +93,11 @@ export const appUpdatePushKindSchema = anyPushKindSchema.extract([
   'app_update_required',
   'family_app_update',
 ]);
+/**
+ * Pushed to the devices only: a bell row of these kinds is the push's dedup record. Installed apps
+ * parse a bell row's kind strictly, so a kind they do not know would lose them the whole page.
+ */
+export const unlistedPushKindSchema = z.enum([...appUpdatePushKindSchema.options, 'meeting_live']);
 /** A messaging line (sends and reply windows); never `calls` (docs/28 §10). */
 export const waLineSchema = z.enum(WA_LINES);
 export type WaLine = z.infer<typeof waLineSchema>;

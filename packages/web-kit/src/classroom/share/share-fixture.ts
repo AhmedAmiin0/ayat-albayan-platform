@@ -33,6 +33,7 @@ export function fakeRoom(snap: Partial<RoomSnapshot> = {}): RoomController {
     snap: { ...EMPTY_SNAPSHOT, ...snap },
     notes: [],
     failure: null,
+    reload: false,
     audioFailed: false,
     toggleMic: vi.fn(),
     toggleCamera: vi.fn(),

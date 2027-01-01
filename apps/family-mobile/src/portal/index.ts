@@ -1,4 +1,5 @@
 export { portalLessonSend, portalResources, portalSend } from './api';
+export { cachedLesson, freshLesson } from './lesson-read';
 export { ownPage, ownStudent, studentOf, usePortalMe } from './use-portal-me';
 export {
   useChildHistory,

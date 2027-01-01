@@ -22,3 +22,12 @@ export function useScreenFocused(): boolean {
   }, [navigation]);
   return focused;
 }
+
+/**
+ * Asks, when it is called, whether this screen is still in front: for an answer that arrives after
+ * the person may have left. A screen that was closed is not.
+ */
+export function useFocusCheck(): () => boolean {
+  const navigation = useContext(NavigationContext);
+  return () => navigation?.isFocused() ?? true;
+}

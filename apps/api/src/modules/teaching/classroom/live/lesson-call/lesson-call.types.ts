@@ -19,6 +19,10 @@ export interface CallLesson {
   teacher: CallTeacher | null;
   /** Booked as a trial package: the call's chip says so. */
   trial: boolean;
+  /** teachers.meeting_mode; null follows the academy's default. */
+  meeting_mode: string | null;
+  /** The link its family gets when it is held elsewhere (familyLessonLink). */
+  meeting_link: string | null;
 }
 
 /** Who rings whom, resolved from the caller's login (LessonCallAccess). */
@@ -51,6 +55,8 @@ export interface GateFacts {
   calleeInRoom: boolean;
   used: number;
   max: number;
+  /** settings.meeting_link_auto: the default of a teacher whose meeting_mode is null. */
+  academyAuto: boolean;
 }
 
 /** The row a press inserts; seq is the day's next number (the unique day key refuses a race). */

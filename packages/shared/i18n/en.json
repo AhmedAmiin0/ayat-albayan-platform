@@ -1773,9 +1773,28 @@
       "body": "The app needs the microphone so others can hear you, and the camera so they can see you. You can turn either off at any time.",
       "allow": "Allow and continue",
       "skip": "Continue without them",
-      "denied": "The camera or microphone was not allowed, so you will join without it.",
-      "blocked": "The camera or microphone is blocked in the device settings. Allow them there, then come back.",
+      "camDenied": "Your camera is off, so no one can see you. Allow the app to use it.",
+      "camBlocked": "Your camera is off, so no one can see you. Allow it in the settings, under “Permissions”.",
+      "camBlockedIos": "Your camera is off, so no one can see you. Allow it in the device settings, then press the camera button.",
+      "camBlockedRoom": "Your camera is off, so no one can see you. Allow it in the settings, under “Permissions”, then press the camera button.",
+      "bothDenied": "Your microphone and camera are off, so no one can hear or see you. Allow the app to use them.",
+      "bothBlocked": "Your microphone and camera are off, so no one can hear or see you. Allow both in the settings, under “Permissions”.",
+      "allowCam": "Allow",
+      "allowBoth": "Allow",
       "openSettings": "Open settings"
+    },
+    "mic": {
+      "denied": "Your microphone is off, so no one can hear you. Allow the app to use it.",
+      "blocked": "Your microphone is off, so no one can hear you. Allow it in the device settings.",
+      "blockedAndroid": "Your microphone is off, so no one can hear you. Allow it in the settings, under “Permissions”.",
+      "failed": "The microphone could not start, so no one can hear you. Check the internet connection, then try again.",
+      "off": "Your microphone is off, so no one can hear you.",
+      "turnOn": "Turn on",
+      "on": "Your microphone is on.",
+      "trying": "Turning on…",
+      "turnOnSpoken": "Turn on the microphone",
+      "tryingSpoken": "Turning on the microphone…",
+      "allow": "Allow"
     },
     "preview": {
       "title": "Before you join",
@@ -3990,6 +4009,18 @@
         "location": "Location"
       }
     },
+    "saveNumber": {
+      "action": "Save as a new lead",
+      "done": "Number saved as a new lead",
+      "already": "This number is already saved",
+      "errors": {
+        "thread_not_found": "There is no chat with this number",
+        "own_number": "This is one of the academy's own numbers, so it is not saved as a lead",
+        "family_number": "This number belongs to a registered family, so it is not saved as a new lead",
+        "teacher_number": "This is a teacher's number, so it is not saved as a lead",
+        "not_a_customer": "The administration marked this number as not a customer, so it is not saved"
+      }
+    },
     "linkFamily": {
       "action": "Link to an existing student",
       "title": "Link this number to a student's family",
@@ -4080,7 +4111,8 @@
         "empty_correction": "Write the corrected text after «Correction:»",
         "not_your_message": "You can only correct your own messages",
         "correction_other_number": "This correction would go from another academy number, so it cannot reply to the original; send it as a new message",
-        "too_long": "The correction with «Correction:» is longer than WhatsApp allows; shorten it"
+        "too_long": "The correction with «Correction:» is longer than WhatsApp allows; shorten it",
+        "number_hidden": "This text holds a hidden number (•••). Type the number in full or remove the dots, then try again."
       }
     },
     "searchPlaceholderTeacher": "Search by name or message text",
@@ -4936,6 +4968,10 @@
     "family_app_update": {
       "title": "Update the app",
       "body": "If you have not updated the app yet, open it to update it from Google Play."
+    },
+    "meeting_live": {
+      "title": "The meeting has started",
+      "body": "Tap to join the meeting."
     }
   },
   "bell": {
@@ -5197,7 +5233,8 @@
       "lesson_call": "Lesson call",
       "lesson_call_missed": "Missed lesson call",
       "app_update_required": "Team app update required",
-      "family_app_update": "Family app update required"
+      "family_app_update": "Family app update required",
+      "meeting_live": "Meeting started"
     },
     "paymentKind": {
       "payment": "Payment",
@@ -5274,7 +5311,7 @@
       "meetingLinkAuto": "This is the default for teachers whose lesson attendance is set to «Follow the academy setting»; it can be changed per teacher from the teacher's page. When on, the platform's online classroom links replace the teacher's fixed link: the guardian gets a personal join link with the reminder before the lesson, not with the booking confirmation, and the teacher gets the lesson's classroom page. Without the classroom server configured no link is sent; until Meta approves the «Online classroom link» template, the guardian's reminder carries no link.",
       "meetingsInApp": "When on, online lessons and internal meetings open inside the mobile app with audio and video. When off, they open in the browser as before. Needs app version 0.4.0 or later; older versions always open the browser. Nothing changes on the website.",
       "classroomMushafEnabled": "When on, the teacher can share a Quran page in the platform lesson room and mark the words the student got wrong, which then reach the lesson report. When off, the «Share the Quran page» button is hidden in every app. Google Meet lessons never show it.",
-      "classroomBooksEnabled": "When on, the teacher opens lesson books (such as Nour Al-Bayan) in the platform lesson room and marks the page; the marks reach the lesson report. When off, books are hidden in every app.",
+      "classroomBooksEnabled": "When on, the teacher opens lesson books (such as Nour Al-Bayan) in the platform lesson room and marks the page; the marks reach the lesson report. Books also show in internal meetings, whose marks are not saved to a report. When off, books are hidden in every app.",
       "booksMaxMb": "The largest PDF uploaded to the lesson library, in megabytes (15 at most).",
       "booksMaxPages": "The most pages a lesson library book may have; a longer file is refused.",
       "classroomVideoEnabled": "When on, the teacher can play a video by link (YouTube or a direct video link) that everyone in the lesson watches at the same second, and stop it at any time. A student plays one only with the teacher's permission. When off, «Video by link» is hidden in every app.",
@@ -5652,6 +5689,7 @@
     "recommend": "Would you recommend the academy to a friend or relative?",
     "note": "Note or suggestion",
     "contact": "WhatsApp number to reach you",
+    "contactKept": "Leave this empty to keep the number ending in {masked}, or write another one.",
     "ratingValue": "{n} of 5",
     "submit": "Send your opinion",
     "sending": "Sending…",
@@ -5670,6 +5708,8 @@
     "answeredAt": "Answered {when}",
     "pending": "Waiting for a reply",
     "empty": "No feedback yet",
+    "noMatch": "No matching results",
+    "noMatchByDigits": "No matching results. Notes cannot be searched by digits.",
     "student": "Student",
     "teacherCol": "Teacher",
     "allTeachers": "All teachers",
@@ -5833,6 +5873,7 @@
     "reconnecting": "Reconnecting…",
     "ended": "You left the lesson",
     "rejoin": "Join again",
+    "reload": "Reload the page",
     "retry": "Try again",
     "muted": "Mic is off",
     "screenOf": "{name}'s screen",
@@ -5900,6 +5941,10 @@
       "meeting_not_found": "Meeting not found",
       "cannot_grant_share": "You cannot allow this participant to share the screen",
       "insecure_url": "The classroom server address starts with ws:// while this page uses https, so the browser blocks it. An administrator must set LIVEKIT_URL to a wss:// address",
+      "engine_load": "The lesson did not finish loading",
+      "engine_load_offline": "The lesson did not finish loading. Check your internet connection, then join again",
+      "engine_load_family": "The lesson did not finish loading. Reload the page, then join from the same card",
+      "engine_load_offline_family": "The lesson did not finish loading. Check your internet connection, then join from the same card",
       "server_unreachable": "The classroom server could not be reached. Check your connection; if it keeps happening, ask the administrators to check the server settings",
       "cannot_mute": "You cannot mute this participant",
       "audio_failed": "Could not play the lesson sound on this device, tap anywhere to try again",
@@ -7057,11 +7102,20 @@
   "bookRoom": {
     "chip": {
       "none": "Books",
-      "label": "Choose what the lesson shows: {title}"
+      "label": "Choose what is shown: {title}"
     },
     "button": {
-      "start": "Books",
-      "on": "Book shown"
+      "start": "Books"
+    },
+    "toggle": {
+      "hide": "Hide",
+      "showBookShort": "Show book",
+      "showQuranShort": "Show mushaf",
+      "hideBook": "Hide the book for everyone",
+      "showBook": "Show book to everyone",
+      "hideQuran": "Hide the mushaf for everyone",
+      "showQuran": "Show mushaf to everyone",
+      "refused": "This book is no longer available. Choose another."
     },
     "sheet": {
       "title": "Books",
@@ -7072,6 +7126,7 @@
       "loading": "Loading books…",
       "failed": "Could not load the books. Check the connection and try again.",
       "retry": "Try again",
+      "teacherOnly": "The teacher of this lesson opens its books.",
       "empty": "No books are available to you yet.",
       "noMatch": "No book by that name.",
       "pages": {
@@ -7084,10 +7139,13 @@
     },
     "upload": {
       "pick": "Upload a PDF",
+      "toLibrary": "Your file is added to the lesson library. Teachers see it after you give them access there.",
       "busy": "Uploading the file…",
       "processing": "The book is being prepared and appears in the list when ready.",
       "too_large": "The file is over the limit ({mb} MB).",
       "not_pdf": "This file is not a PDF.",
+      "not_teacher": "Your account is not linked to a teacher profile, so you cannot upload a book from the room. Contact the administration.",
+      "library": "The book was added to the library. Once it is ready, assign it to a teacher on the website, on the Lesson library page; it then appears in that teacher's list in the room.",
       "failed": "Could not upload the file. Try again.",
       "hashing": "Preparing the file… {pct}%",
       "preparing": "Being prepared; it appears in the list when ready.",
@@ -7105,17 +7163,20 @@
     "page": "Book page {page}",
     "canvas": "Book page: tap a spot to mark it, or move the cursor with the arrow keys and press Enter",
     "follow": "Following the teacher's page",
+    "followMeeting": "Following the shown page",
     "hint": "Pick a tool, then press on the page; to highlight, drag along the line. The eraser removes the highlight or the nearest mark where you press.",
-    "studentHint": "Your teacher lets you highlight, point and mark on the page.",
+    "studentHint": "You can highlight, point and mark on the page.",
     "perm": "Highlighting on the page",
+    "slideHint": "To mark several words, slide across them. Sliding the eraser clears every mark on the words it crosses.",
     "watch": "You see the page and its marks as they are made; they reach the lesson report after it ends.",
+    "watchMeeting": "You see the page and its marks as they are made.",
     "note": {
       "label": "Note on the mark",
       "save": "Save the note",
       "hint": "One line, 80 characters at most."
     },
     "marks": {
-      "title": "Book marks in this lesson ({count})",
+      "title": "Book marks ({count})",
       "row": "Page {page}: {kind}"
     },
     "tools": {
@@ -7147,7 +7208,7 @@
       "letter": "Letter {n}: {letter}",
       "cancel": "Cancel",
       "hint": "Pick a mark kind, then tap a word. The eraser removes the newest mark on a word.",
-      "studentHint": "Your teacher allowed you to mark words.",
+      "studentHint": "You can mark words.",
       "markRow": "Verse {verse}, {half}, word {word}: {kind}",
       "loading": "Loading the book's text…",
       "failed": "Could not load the book's text. Check the connection and try again.",
@@ -8452,6 +8513,10 @@
       "family_app_update": {
         "name": "Family app update required",
         "trigger": "When «Lowest Android build of the family app» is raised in settings, to the guardian and the student in the family app"
+      },
+      "meeting_live": {
+        "name": "Meeting started",
+        "trigger": "When the first staff member enters the meeting room, or on an invitation to a meeting that has started, to the guardian and the invited student in the family app"
       }
     }
   },
@@ -9789,6 +9854,8 @@
       "chatHint": "When on, guardians and adult students message the teacher from the app and the family pages. When off, the chat is hidden and no message is accepted. Turn it on together with the teachers' «Student messages» page; with only one of the two on, teachers cannot open family messages.",
       "meetings": "Lessons inside the family app",
       "meetingsHint": "When on, lessons held in the academy's room open inside the family app with audio and video. When off, they open in the browser as before. Needs family app version 0.3.0 or later; older versions always open the browser. Nothing changes on the website.",
+      "meetingLinks": "Meeting links open the family app",
+      "meetingLinksHint": "When on, the WhatsApp link inviting a student to a meeting opens the family app on Android phones. Without the app, signed out, or on an iPhone it opens the meeting's web page as before. Turn it on after phones have the update: older versions of the app show this link as invalid. It also needs «Lessons inside the family app» on, or the meeting opens in the browser. Links already sent do not change.",
       "paymentInstructions": "Payment instructions for families",
       "paymentInstructionsHint": "Shown under the amount due on the package page (e.g. bank transfer details). Leave empty to hide."
     },
@@ -9947,7 +10014,8 @@
         "family_chat_off": "The chat with the teacher is not available right now.",
         "attachment_path": "Couldn't find the uploaded file. Send it again.",
         "reply_not_found": "Couldn't find the message you are replying to.",
-        "not_a_text_message": "Only a message's text can be edited, not files."
+        "not_a_text_message": "Only a message's text can be edited, not files.",
+        "number_hidden": "This text holds a hidden number (•••). Type the number in full or remove the dots, then try again."
       },
       "menuHint": "Long press for the message options."
     },
@@ -11251,7 +11319,7 @@
   "mushaf": {
     "share": {
       "start": "Share the mushaf",
-      "on": "Mushaf shared",
+      "on": "Stop sharing the mushaf",
       "note": "Students now see this page in place of the video, and it turns with you when you turn the page."
     },
     "stage": "Shared mushaf page",
@@ -11370,6 +11438,16 @@
       "hint": "Calls are open from 15 minutes before the lesson until it ends."
     }
   },
+  "meetingLive": {
+    "open": "The meeting is open now",
+    "startsAt": "The meeting starts at {time}",
+    "join": "Join",
+    "joinLabel": "Join the meeting",
+    "joining": "Joining…",
+    "openFailed": "Could not open the meeting. Try again.",
+    "refusedAt": "The meeting at {when}: {reason}",
+    "refusedOther": "The other meeting: {reason}"
+  },
   "teacherLessonPanel": {
     "title": "Next lesson",
     "noLesson": "No lesson ahead with this student.",
@@ -11446,6 +11524,9 @@
     "invalidTitle": "This link cannot open in the app",
     "invalidBody": "The link may be old or expired. You can try it in the browser or go back to home.",
     "wrongAccountBody": "This link belongs to another account. Sign in with the right account or open it in the browser.",
+    "notOpenedBody": "Could not open the meeting's page. Try again.",
+    "browserFailed": "Could not open the browser on this phone.",
+    "openingMeeting": "Opening the meeting…",
     "openInBrowser": "Open in browser",
     "home": "Back to home",
     "signOut": "Sign out"
@@ -11585,6 +11666,7 @@
         "assignTitle": "Who handles this chat",
         "assignedTo": "Assigned to: {name}",
         "assignedToMe": "Assigned to you",
+        "assignedToColleague": "A colleague has it",
         "claim": "Take this chat",
         "available": "Available for new chats"
       },

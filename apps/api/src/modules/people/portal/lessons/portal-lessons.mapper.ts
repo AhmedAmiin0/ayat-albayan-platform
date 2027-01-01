@@ -1,5 +1,6 @@
 import type { PortalLesson, PortalWayIn } from '@ab/shared';
 import {
+  familyLessonLink,
   isOpenLesson,
   joinWindow,
   meetingModeOf,
@@ -25,8 +26,10 @@ interface WayContext {
  * booking copies first for that student), else the lesson's own link. Trimmed; blank = none.
  */
 export function externalLink(row: PortalLessonRow, override: string | null): string | null {
-  const own = isGroupLesson(row) ? '' : override?.trim();
-  return own || row.meeting_link?.trim() || null;
+  return familyLessonLink(
+    row.meeting_link,
+    isGroupLesson(row) ? [] : row.lesson_students.map(() => override),
+  );
 }
 
 /**
