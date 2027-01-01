@@ -16,6 +16,26 @@ describe('RoomServerRepo', () => {
     expect(trips).toEqual(['room_servers', 'room_servers']);
   });
 
+  it('state asks the database for one room and refuses an answer of another shape', async () => {
+    const row = { server: null, pinned_at: null, used_minutes: 12, unheard: false };
+    const answers = [{ data: row }, { data: { ...row, server: 'mars' } }];
+    const { db, argsOf } = fakeDb({ 'rpc:room_server_state': answers });
+    const repo = new RoomServerRepo(db);
+    expect(await repo.state(ROOM)).toEqual(row);
+    expect(argsOf('rpc:room_server_state', 'rpc')).toEqual([{ p_room: ROOM }]);
+    await expect(repo.state(ROOM)).rejects.toThrow();
+  });
+
+  it('serverOf is null for a room never opened', async () => {
+    const { db } = fakeDb({ room_servers: [{ data: null }] });
+    expect(await new RoomServerRepo(db).serverOf(ROOM)).toBeNull();
+  });
+
+  it('pin keeps the chosen server when the stored row is not read back', async () => {
+    const { db } = fakeDb({ room_servers: [{}, { data: null }] });
+    expect(await new RoomServerRepo(db).pin(ROOM, 'cloud')).toBe('cloud');
+  });
+
   it('pin answers the stored server when another join pinned the room first', async () => {
     const { db } = fakeDb({ room_servers: [{}, { data: { server: 'local' } }] });
     expect(await new RoomServerRepo(db).pin(ROOM, 'cloud')).toBe('local');
