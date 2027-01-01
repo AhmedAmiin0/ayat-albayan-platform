@@ -55,8 +55,13 @@ describe('error helpers (docs/10 §3 errors)', () => {
     expect(lessonErrorText(new ApiError(500, null))).toBe(t.common.error);
   });
 
-  it('every refusal of a stand-in has its words; a request waiting for the office keeps its own', () => {
-    const words = { ...t.hr.standIn.errors, proposal_pending: t.lessons.error.proposal_pending };
+  it('every refusal of a stand-in has its words; those of any move keep their own', () => {
+    const ofAnyMove = {
+      proposal_pending: t.lessons.error.proposal_pending,
+      gender_rule: lessonErrorText(new ApiError(409, { code: 'gender_rule' })),
+    };
+    expect(ofAnyMove.gender_rule).toBe(t.genderRule.refused);
+    const words = { ...t.hr.standIn.errors, ...ofAnyMove };
     for (const code of STAND_IN_ERRORS)
       expect(lessonErrorText(new ApiError(409, { code }))).toBe(words[code]);
   });
