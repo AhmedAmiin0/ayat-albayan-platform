@@ -29,10 +29,11 @@ const S_MS = 1000;
 /** createdAt and joinedAt: Unix seconds (protojson int64: a string, or a number). */
 const secondsSchema = z.union([z.string().regex(/^\d+$/), z.number().int().nonnegative()]);
 
+/** sid and joinedAt only count Cloud's hours: a malformed one never hides who came or left. */
 const participantSchema = z.object({
   identity: z.string().optional(),
-  sid: z.string().optional(),
-  joinedAt: secondsSchema.optional(),
+  sid: z.string().optional().catch(undefined),
+  joinedAt: secondsSchema.optional().catch(undefined),
 });
 
 /** LiveKit's WebhookEvent as far as presence reads it (protojson; other fields pass). */

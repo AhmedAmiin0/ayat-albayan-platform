@@ -38,6 +38,13 @@ describe("participantEventOf: presence in LiveKit's order", () => {
       participantEventOf({ event: 'participant_left', room: { name: 'r' }, createdAt: 'soon' }),
     ).toBeNull();
   });
+
+  it('a malformed connection id or start is left out: who came in is still told', () => {
+    const joined = { event: 'participant_joined', room: { name: 'r' } };
+    const participant = { identity: 'g', sid: 7, joinedAt: -1 };
+    const told = { kind: 'joined', identity: 'g', sid: '', joinedAt: null };
+    expect(participantEventOf({ ...joined, participant })).toMatchObject(told);
+  });
 });
 
 describe('participant kinds', () => {

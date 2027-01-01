@@ -88,6 +88,9 @@ them against the same free plan.
 `LIVEKIT_*` stay required: they are the server Cloud falls back to. Until all three Cloud keys are
 set, every room opens on our own server and nothing else changes.
 
+Save the three keys while no lesson or meeting is running. Each copy of the API reads them a moment
+apart, and until it has them it still opens rooms on our own server.
+
 To change or clear the Cloud keys, first choose «خادم الأكاديمية» and wait until the lessons running
 on Cloud have ended. Once the keys change, a lesson still on Cloud is split: whoever joins it next
 lands on our server while the others stay on Cloud, its people can no longer be managed there
