@@ -92,12 +92,12 @@ export class EarningsService {
 
   /** A repeated send may bring the receipt that its own payment was booked without. */
   private async withReceipt(
-    booked: TeacherPaymentView,
+    row: PaymentRow,
     { receiptPath: path, ...input }: TeacherPaymentCreate,
   ): Promise<TeacherPaymentView> {
-    const { id, teacher_id, paid_at: paidAt, currency } = booked;
-    const isOwn = sameEntry({ ...booked, paidAt }, { ...input, currency });
-    if (!path || booked.has_receipt || !isOwn) return booked;
+    const booked = toPaymentView(row);
+    const { id, teacher_id } = row;
+    if (!path || booked.has_receipt || !isOwn(row, input)) return booked;
     try {
       await this.receipts.check(teacher_id, path);
       await this.queries.addReceipt(id, path);
@@ -108,12 +108,22 @@ export class EarningsService {
     }
   }
 
-  private async replayOf(teacherId: string, requestId: string): Promise<TeacherPaymentView | null> {
-    const row: PaymentRow | null = await this.queries.byRequest(requestId);
-    if (!row) return null;
-    if (row.teacher_id !== teacherId) throw conflict('request_reused');
-    return toPaymentView(row);
+  private async replayOf(teacherId: string, requestId: string): Promise<PaymentRow | null> {
+    const row = await this.queries.byRequest(requestId);
+    if (row && row.teacher_id !== teacherId) throw conflict('request_reused');
+    return row;
   }
+}
+
+/** A part payment reaches only the oldest of the sent lessons, so the sent ones may be more. */
+const coversOnly = (row: PaymentRow, sent: readonly string[] | undefined): boolean =>
+  sent === undefined || row.items.every(({ earning_id }) => sent.includes(earning_id));
+
+/** The id is repeated per teacher: an equal payment of other lessons may bring it as well. */
+function isOwn(row: PaymentRow, input: Omit<TeacherPaymentCreate, 'receiptPath'>): boolean {
+  const { currency, paid_at: paidAt } = row;
+  const isFor = row.voided_at === null && coversOnly(row, input.earningIds);
+  return isFor && sameEntry({ ...row, paidAt }, { ...input, currency });
 }
 
 function allocationError(error: AllocationError): Error {

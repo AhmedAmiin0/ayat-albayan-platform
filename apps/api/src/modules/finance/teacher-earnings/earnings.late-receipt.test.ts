@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ACTOR, PAYMENT, paymentRow, REQUEST, TEACHER } from './earnings.fakes';
+import { ACTOR, eid, PAYMENT, paymentRow, REQUEST, TEACHER } from './earnings.fakes';
 import { EarningsService } from './earnings.service';
 
 const queries = { byRequest: vi.fn(), addReceipt: vi.fn() };
@@ -34,6 +34,29 @@ describe('a repeated payment of a teacher that brings a receipt', () => {
     receipts.check.mockRejectedValue(new Error('receipt_path'));
     const res = await service().record(ctx, { ...base, receiptPath: `${TEACHER}/late.png` });
     expect(res).toMatchObject({ replayed: true, payment: { id: PAYMENT } });
+    expect(queries.addReceipt).not.toHaveBeenCalled();
+  });
+
+  const receiptPath = `${TEACHER}/late.png`;
+  // The booked payment of `paymentRow` covers the lessons 1 and 2.
+  it.each([
+    ['the same lessons', [eid(2), eid(1)], 1],
+    ['its lessons and one that the amount did not reach', [eid(1), eid(2), eid(3)], 1],
+    ['the whole balance', undefined, 1],
+    ['another lesson', [eid(3)], 0],
+    ['only one of its lessons', [eid(1)], 0],
+  ])('sent for %s: the receipt is stored on it or left out', async (_for, earningIds, stored) => {
+    queries.byRequest.mockResolvedValue(paymentRow({ client_request_id: REQUEST }));
+    const res = await service().record(ctx, { ...base, earningIds, receiptPath });
+    expect(res).toMatchObject({ replayed: true, payment: { id: PAYMENT } });
+    expect(res.payment.has_receipt).toBe(stored === 1);
+    expect(queries.addReceipt).toHaveBeenCalledTimes(stored);
+  });
+
+  it.each([[[eid(1), eid(2)]], [undefined]])('a voided payment takes none', async (earningIds) => {
+    queries.byRequest.mockResolvedValue(paymentRow({ voided_at: '2026-10-02T09:00:00Z' }));
+    const res = await service().record(ctx, { ...base, earningIds, receiptPath });
+    expect(res.payment.has_receipt).toBe(false);
     expect(queries.addReceipt).not.toHaveBeenCalled();
   });
 });
