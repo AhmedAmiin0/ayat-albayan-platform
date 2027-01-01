@@ -1,10 +1,4 @@
-import {
-  askedOnceMore,
-  bothAnswers,
-  isLeftOut,
-  isListEmpty,
-  useTeacherList,
-} from '@ab/client-core';
+import { askedOnceMore, useStepTeachers } from '@ab/client-core';
 import { t } from '@ab/web-kit';
 import { childrenOf } from '@/features/teaching/booking/draft/draft.children';
 import { teacherPatch } from '@/features/teaching/booking/hint';
@@ -19,12 +13,9 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
   const teachers = useTeachersForAll({ children, program, gender });
   const anybody = askedOnceMore({ data: teachers.data });
   const forAnybody = useTeachersForAll({ children: anybody, program, gender });
-  const answer = bothAnswers(teachers, forAnybody);
-  const { showsGender, note, nobody } = useTeacherList({
-    ...answer,
-    isLeftOut: isLeftOut(forAnybody.data),
-    asked: gender,
-    words: t.genderRule,
+  const step = useStepTeachers({
+    ...{ teachers, forAnybody, asked: gender },
+    ...{ words: t.genderRule, none: t.booking.noTeachers },
   });
   const patch = (change: Parameters<typeof teacherPatch>[1]) =>
     onChange(teacherPatch(draft, change, asked));
@@ -35,13 +26,8 @@ export function useTeacherStep({ draft, hint: asked, onChange }: TeacherStepProp
     pick: (teacher) => patch({ teacher }),
   });
   return {
-    ...answer,
+    ...step,
     patch,
-    showsGender,
-    note,
-    empty: isListEmpty(teachers.data, forAnybody.data)
-      ? (nobody ?? t.booking.noTeachers)
-      : undefined,
     isLastTrials: isLastTrials(draft, asked),
   };
 }

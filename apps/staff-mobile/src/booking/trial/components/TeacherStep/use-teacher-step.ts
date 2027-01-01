@@ -1,10 +1,4 @@
-import {
-  askedOnceMore,
-  bothAnswers,
-  isLeftOut,
-  isListEmpty,
-  useTeacherList,
-} from '@ab/client-core';
+import { askedOnceMore, useStepTeachers } from '@ab/client-core';
 import { t, type, useTheme } from '@ab/mobile-kit';
 import { useBookingTeachers } from '@/booking/shared/queries';
 import type { TeacherStepProps } from './TeacherStep.types';
@@ -16,21 +10,14 @@ export function useTeacherStep({ students, program, gender }: Asked) {
   const teachers = useBookingTeachers({ students, program, gender });
   const anybody = askedOnceMore({ data: teachers.data });
   const forAnybody = useBookingTeachers({ students: anybody, program, gender });
-  const answer = bothAnswers(teachers, forAnybody);
-  const { showsGender, note, nobody } = useTeacherList({
-    ...answer,
-    isLeftOut: isLeftOut(forAnybody.data),
-    asked: gender,
-    words: t.genderRule,
+  const step = useStepTeachers({
+    ...{ teachers, forAnybody, asked: gender },
+    ...{ words: t.genderRule, none: t.booking.noTeachers },
   });
   const hers = teachers.data?.some((card) => card.current_man);
   return {
-    ...answer,
+    ...step,
     small: { fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 },
-    showsGender,
-    note: [note, hers && t.genderRule.hersNote].filter(Boolean).join(' '),
-    empty: isListEmpty(teachers.data, forAnybody.data)
-      ? (nobody ?? t.booking.noTeachers)
-      : undefined,
+    note: [step.note, hers && t.genderRule.hersNote].filter(Boolean).join(' '),
   };
 }

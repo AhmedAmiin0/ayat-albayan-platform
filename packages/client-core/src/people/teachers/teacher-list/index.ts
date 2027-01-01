@@ -1,5 +1,5 @@
 export { genderRefusalWord, isGenderRefusal, isManInFile } from './gender-refusal';
-export { bothAnswers, joinTeacherLists } from './join-teacher-lists';
+export { joinTeacherLists } from './join-teacher-lists';
 export { mayPreselect, stillListed, teacherListKind } from './teacher-list';
 export type { TeacherListKind } from './teacher-list.schemas';
 export {
@@ -12,20 +12,18 @@ export {
 export {
   askedOnceMore,
   isLeftOut,
-  isListEmpty,
   teachersFor,
   teachersForAll,
 } from './teachers-for-all';
 export { teachersForKeys, teachersForQuery } from './teachers-for.query-options';
-export { useTeacherList } from './use-teacher-list';
+export { useStepTeachers } from './use-step-teachers';
 export type {
   EmptyChoice,
   ListedCard,
   OthersNote,
   TaggedName,
   TaughtChild,
-  TeacherListAnswer,
-  TeacherListHead,
   TeacherListWords,
+  StepTeachers,
   TeacherLists,
 } from './teacher-list.types';

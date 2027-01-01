@@ -67,3 +67,14 @@ export interface TeacherListAnswer {
   asked?: Gender | null | undefined;
   words: TeacherListWords;
 }
+
+export interface StepTeachers<T extends ListedCard> {
+  /** The teachers who may teach all the children of the booking. */
+  teachers: TeacherLists<T>;
+  /** The answer to `askedOnceMore`. */
+  forAnybody: TeacherLists<T>;
+  asked: Gender | null | undefined;
+  words: TeacherListWords;
+  /** The page's own word for an empty list. */
+  none: string;
+}
