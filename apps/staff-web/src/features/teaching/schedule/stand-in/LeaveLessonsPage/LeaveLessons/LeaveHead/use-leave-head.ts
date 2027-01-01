@@ -3,7 +3,7 @@ import type { CoverList, LeaveWithLessons } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { call, t } from '@ab/web-kit';
 import { leaveDaysText } from '@/features/teaching/schedule/stand-in/leave-days';
-import { useReaderClock } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/use-reader-clock';
+import { useReaderClock } from '@/features/teaching/schedule/stand-in/use-reader-clock';
 import type { LeaveHeadProps } from './LeaveHead.types';
 
 const NOBODY: LeaveWithLessons['teacher'] = { id: '', name: '' };

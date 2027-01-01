@@ -3,13 +3,15 @@ import type { FilterPill } from '@ab/mobile-kit';
 import type { RescheduleFailure } from '@/teaching/reschedule/reschedule-errors';
 import type { DecisionDraft } from '@/teaching/stand-in/decision.types';
 import type { ToldWords } from '@/teaching/stand-in/told-words.types';
-import type { Candidates } from './use-candidates.types';
+import type { Candidates } from '@/teaching/stand-in/candidates.types';
 
 export interface LessonDecisionProps {
   timeOffId: string;
   row: CoverRow;
   place: string;
   onSaved: () => void;
+  /** The connection dropped before the answer: it may be saved. */
+  onLost: () => void;
   /** Goes on without deciding; null when there is no other lesson. */
   onSkip: (() => void) | null;
 }

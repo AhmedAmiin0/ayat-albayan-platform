@@ -7,11 +7,13 @@ import { StudentRecordingRepo } from './student-recordings.repo';
 
 const QUERY = { teacherId: 't1', studentId: 's1' };
 
-function rig(taught: boolean, theirs: readonly string[]) {
-  const { db } = fakeDb({ lesson_students: [{ data: taught ? [{ lesson_id: 'l1' }] : [] }] });
+/** `own`: a lesson of theirs as the regular teacher; `taught`: any lesson, a stand-in's too. */
+function rig(taught: boolean, theirs: readonly string[], own = false) {
+  const found = (is: boolean) => ({ data: is ? [{ lesson_id: 'l1' }] : [] });
+  const { db, calls } = fakeDb({ lesson_students: [found(own), found(taught)] });
   const among = vi.fn(async () => theirs);
   const repo = new ScopedRecordingRepo(db, { among } as unknown as TeacherStudentScope);
-  return { repo, among };
+  return { repo, among, calls };
 }
 
 describe('the recordings a teacher opens for a lesson of theirs (docs/83 §5.10)', () => {
@@ -19,6 +21,15 @@ describe('the recordings a teacher opens for a lesson of theirs (docs/83 §5.10)
     const { repo, among } = rig(true, ['s1']);
     await expect(repo.taughtBy(QUERY)).resolves.toBe(true);
     expect(among).toHaveBeenCalledWith('t1', ['s1']);
+  });
+
+  it('a lesson of their own opens them for good: the scope of 90 days is not asked', async () => {
+    const { repo, among, calls } = rig(true, [], true);
+    await expect(repo.taughtBy(QUERY)).resolves.toBe(true);
+    expect(among).not.toHaveBeenCalled();
+    expect(calls).toContainEqual(
+      expect.objectContaining({ method: 'is', args: ['lessons.stand_in_for', null] }),
+    );
   });
 
   it('a stand-in lesson too long ago: no', async () => {

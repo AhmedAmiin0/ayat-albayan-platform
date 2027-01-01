@@ -17,6 +17,8 @@ export interface LeaveDecisionsView {
   /** No open lesson is left in this leave. */
   finished: boolean;
   onSaved: () => void;
+  /** The answer to this lesson's decision never came. */
+  onLost: () => void;
   /** Goes on without deciding; null when there is no other lesson. */
   onSkip: (() => void) | null;
 }

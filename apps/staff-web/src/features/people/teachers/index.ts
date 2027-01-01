@@ -28,6 +28,7 @@ export {
   weeklyHours,
   weeklyHoursLabel,
 } from './availability/track';
+export { LeaveLessonsLine } from './time-off/LeaveLessonsLine';
 export { useLeaveLessonsOn, useMayDecide } from './time-off/leave-lessons';
 export { useDayZone } from './time-off/use-day-zone';
 export { TimeOffList } from './time-off/TimeOffList';

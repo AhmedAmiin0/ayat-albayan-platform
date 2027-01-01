@@ -3,7 +3,13 @@ import { screen } from '@testing-library/react-native';
 import en from '@ab/shared/i18n/en.json';
 import { locale, t } from '@ab/mobile-kit';
 import { LeaveScreen } from '@/teaching/stand-in';
-import { candidate, coverList, firstLesson, HUDA } from '@/teaching/stand-in/testing/leave.fixture';
+import {
+  candidate,
+  coverList,
+  firstLesson,
+  HUDA,
+  standIns,
+} from '@/teaching/stand-in/testing/leave.fixture';
 import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 
 // An English run: the native flag is LTR (jest.setup reports RTL, the Arabic default).
@@ -38,7 +44,7 @@ test('English, left to right: every sentence, and no Arabic but a name', async (
   const items = [candidate({ id: HUDA, name: 'Huda', taught_before: true, over_max: true })];
   mockApi.onRead(({ path }) =>
     path.endsWith('/stand-ins')
-      ? { server_now: row.lesson.starts_at, items }
+      ? standIns(...items)
       : coverList({ ...row, lesson: { ...row.lesson, teacher } }),
   );
   const client = createTestQueryClient();

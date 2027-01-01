@@ -1,8 +1,13 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { ApiError, t } from '@ab/web-kit';
-import { hrView, openSettings, switchOf } from '@/features/people/staff/testing/settings-host';
+import {
+  hrView,
+  openSettings,
+  pressSwitch,
+  switchOf,
+} from '@/features/people/staff/testing/settings-host';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -20,7 +25,6 @@ interface Way {
   resolve: (view: unknown) => void;
   reject: (e: Error) => void;
 }
-const press = (name: string) => fireEvent.click(switchOf(name));
 const switchesIn = (row: Element | null) =>
   [...(row?.querySelectorAll('[role="switch"]') ?? [])].map((s) => s.getAttribute('aria-label'));
 /** Every reason on the page, after the switches that stand in the same row. */
@@ -33,8 +37,8 @@ async function pressTwo(): Promise<Way[]> {
   const ways: Way[] = [];
   mockApi.onWrite(() => new Promise((resolve, reject) => ways.push({ resolve, reject })));
   await openSettings(mockApi);
-  press(P.module.name);
-  press(P.leave_lessons.name);
+  pressSwitch(P.module.name);
+  pressSwitch(P.leave_lessons.name);
   await waitFor(() => expect(ways).toHaveLength(2));
   return ways;
 }
@@ -51,7 +55,7 @@ describe('a switch of a part that could not be saved', () => {
     async (part) => {
       mockApi.onWrite(() => Promise.reject(new ApiError(500, {})));
       await openSettings(mockApi);
-      press(P[part].name);
+      pressSwitch(P[part].name);
       await waitFor(() => expect(reasons()).toEqual([[P[part].name, W.saveError]]));
       expect(switchOf(P[part].name).checked).toBe(false);
     },
@@ -60,12 +64,12 @@ describe('a switch of a part that could not be saved', () => {
   it('pressed again and saved, the reason is gone', async () => {
     mockApi.onWrite(() => Promise.reject(new ApiError(500, {})));
     await openSettings(mockApi);
-    press(P.leave_lessons.name);
+    pressSwitch(P.leave_lessons.name);
     await waitFor(() => expect(reasons()).toHaveLength(1));
     const stored = hrView({ hr_leave_lessons_enabled: true });
     mockApi.answer('GET', '/hr/settings', stored);
     mockApi.onWrite(() => stored);
-    press(P.leave_lessons.name);
+    pressSwitch(P.leave_lessons.name);
     await waitFor(() => expect(switchOf(P.leave_lessons.name).checked).toBe(true));
     expect(reasons()).toEqual([]);
   });

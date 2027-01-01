@@ -1,13 +1,8 @@
 import { joinTeacherLists, teachersForQuery } from '@ab/client-core';
-import type { Teacher } from '@ab/shared';
 import { useQueries } from '@tanstack/react-query';
 import { type ChangeEvent, useId, useState } from 'react';
 import { call } from '@ab/web-kit';
 import type { ByNameProps } from './ByName.types';
-
-const personOf = ({ id, display_name_ar, profile_id }: Teacher) => ({
-  ...{ id, name: display_name_ar, has_login: profile_id !== null },
-});
 
 export function useByName({ row, onPick }: ByNameProps) {
   const all = useQueries({
@@ -24,6 +19,6 @@ export function useByName({ row, onPick }: ByNameProps) {
     names,
     id,
     onChange: (event: ChangeEvent<HTMLSelectElement>) => setId(event.target.value),
-    use: chosen && (() => onPick(personOf(chosen))),
+    use: chosen && (() => onPick({ id: chosen.id, name: chosen.display_name_ar })),
   };
 }

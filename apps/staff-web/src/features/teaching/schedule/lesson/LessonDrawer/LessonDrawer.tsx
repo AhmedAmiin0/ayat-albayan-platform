@@ -15,6 +15,7 @@ import { LessonInvoice } from '@/features/teaching/schedule/lesson/LessonInvoice
 import { studentNames } from '@/features/teaching/schedule/lesson/lessons';
 import { MakeupAction } from '@/features/teaching/schedule/reschedule/MakeupAction';
 import { ProposalBox } from '@/features/teaching/schedule/reschedule/proposals/ProposalBox';
+import { StandInChange } from '@/features/teaching/schedule/stand-in/StandInChange';
 import { RescheduleForm } from '@/features/teaching/schedule/reschedule/RescheduleForm';
 
 export interface LessonDrawerProps {
@@ -64,6 +65,7 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
         {mode === 'view' && (
           <>
             <LessonDetails lesson={lesson} onEditTime={() => setMode('editTime')} />
+            <StandInChange lesson={lesson} onDone={done} />
             <ClassroomActions lesson={lesson} />
             <LessonInvoice lesson={lesson} />
             <ProposalBox lesson={lesson} onDone={done} onPickOther={reschedule} />

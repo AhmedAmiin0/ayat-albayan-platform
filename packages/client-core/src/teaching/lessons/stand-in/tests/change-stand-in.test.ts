@@ -1,0 +1,42 @@
+import ar from '@ab/shared/i18n/ar.json';
+import { aLeaveLesson } from '@ab/shared/testing';
+import { expect, it, vi } from 'vitest';
+import { changedLine, changeStandInMutation, standInRowOf } from '..';
+
+const S = ar.hr.standIn;
+const { lesson, students } = aLeaveLesson().build();
+const huda = { name: 'هدى سمير', is_regular: false, has_login: true };
+const line = (over: Partial<Parameters<typeof changedLine>[0]> = {}) =>
+  changedLine({ row: standInRowOf(lesson), teacher: huda, words: S, separator: '، ', ...over });
+
+it('sends this lesson only, at the hour that was seen, and names no leave', async () => {
+  const call = vi.fn(async () => lesson);
+  await changeStandInMutation(call).mutationFn({ lesson, teacherId: 't2' });
+  const at = lesson.starts_at;
+  expect(call).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      params: { id: lesson.id },
+      body: { scope: 'one', startsAt: at, teacherId: 't2', expectedStartsAt: at },
+    }),
+  );
+});
+
+it('a lesson of the schedule is a row of its own students', () => {
+  const [student] = lesson.students;
+  expect(standInRowOf(lesson).students).toEqual([
+    { id: student?.id, name: student?.name, gender: null, guardian_id: null },
+  ]);
+  expect(standInRowOf(lesson, { students, teacher_has_login: false })).toEqual({
+    ...{ lesson, students, teacher_has_login: false },
+  });
+});
+
+it('says who is told, and whom the office phones', () => {
+  expect(line()).toBe(S.toldChanged);
+  expect(line({ teacher: { ...huda, is_regular: true } })).toBe(S.toldGivenBack);
+  const silent = line({ row: standInRowOf(lesson, { teacher_has_login: false }) });
+  expect(silent).toBe(
+    'يصل الخبر إلى: الأسرة، البديل/ة. بلا حساب على المنصة: محمود علي. يُرجى الاتصال هاتفيًا.',
+  );
+  expect(line({ teacher: { ...huda, has_login: false } })).toContain(S.noAccount.before);
+});

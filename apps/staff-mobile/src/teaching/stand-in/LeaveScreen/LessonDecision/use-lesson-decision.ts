@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { type FilterPill, t } from '@ab/mobile-kit';
 import { useViewerClock } from '@/core/lib/clock';
+import { isOffline } from '@/core/lib/money/payment-errors';
 import { familyTz } from '@/teaching/reschedule/reschedule-body';
 import {
   decisionOf,
@@ -25,8 +26,10 @@ import { useCandidates } from './use-candidates';
 const refusalOf = ({ data, isPending }: ReturnType<typeof useSave>): unknown =>
   data?.saved === false && !isPending ? data.error : null;
 
+type SaveProps = Pick<LessonDecisionProps, 'timeOffId' | 'onSaved' | 'onLost'>;
+
 /** One decision through the same queue as the web's list of them; it answers, never throws. */
-function useSave({ timeOffId, onSaved }: Pick<LessonDecisionProps, 'timeOffId' | 'onSaved'>) {
+function useSave({ timeOffId, onSaved, onLost }: SaveProps) {
   const client = useQueryClient();
   return useMutation({
     mutationKey: decidingKey(timeOffId),
@@ -34,7 +37,10 @@ function useSave({ timeOffId, onSaved }: Pick<LessonDecisionProps, 'timeOffId' |
       const [result] = await saveDecisions({ writes: leaveWrites, decisions: [decision] });
       return result;
     },
-    onSuccess: (result) => (result?.saved === true ? onSaved() : undefined),
+    onSuccess: (result) => {
+      if (result?.saved === true) onSaved();
+      if (result?.saved === false && isOffline(result.error)) onLost();
+    },
     // After a refusal too: somebody else may have decided, and the list tells. Not awaited, or a
     // slow read of it would hold back the refusal, and the page, after the answer came.
     onSettled: (_result, _error, { choice }) =>

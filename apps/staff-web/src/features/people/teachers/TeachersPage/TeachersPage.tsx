@@ -18,7 +18,7 @@ import { teacherColumns } from '@/features/people/teachers/teacher-columns';
 import { TeacherDialog } from '@/features/people/teachers/form/TeacherDialog';
 import type { Teacher, TeacherListRow } from '@ab/shared';
 import type { Page } from '@ab/core';
-import { LeaveLessonsLine } from './LeaveLessonsLine';
+import { LeaveLessonsLine } from '@/features/people/teachers/time-off/LeaveLessonsLine';
 
 type Props = {
   /** Page, column sort and filters, kept in the route search (R-NFR-08). */

@@ -12791,6 +12791,14 @@
       "needsFirst": "Turn on the part it needs first",
       "notBuilt": "Not available yet",
       "partOff": "This part was switched off in the staff settings, so nothing was saved.",
+      "older": {
+        "title": "Before any part is turned on",
+        "condition": "Update the phone app on every device in use, and reload every open page of the website.",
+        "roles": "While any part is on, an older app cannot open “Roles”, and an older page of the website cannot save on “Values”.",
+        "lessons": "After the first lesson with a stand-in, an older app cannot open that student's attendance or file, even once the part is off again.",
+        "ask": "Turn on “{part}”?",
+        "yes": "Every device is updated, turn it on"
+      },
       "tabsLabel": "Staff settings",
       "tabs": {
         "parts": "Parts",
@@ -13192,6 +13200,23 @@
         "keep": "The teacher is told that the lesson stays as it is. The family gets no message."
       },
       "toldGivenBack": "The family, the regular teacher and the teacher who had the lesson are told.",
+      "toldChanged": "The family, the new stand-in and the teacher who had the lesson are told.",
+      "insteadOf": "Instead of {name} this time",
+      "change": {
+        "action": "Change the stand-in",
+        "savesNow": "The choice is saved at once, and the family and those concerned are told.",
+        "done": "This lesson has another teacher now.",
+        "save": "Save the change"
+      },
+      "officeNotice": {
+        "title": "Time off with booked lessons",
+        "body": {
+          "one": "1 lesson in the time off of {teacher} needs a decision. Open it and choose.",
+          "two": "2 lessons in the time off of {teacher} need a decision. Open it and choose for each.",
+          "few": "{n} lessons in the time off of {teacher} need a decision. Open it and choose for each.",
+          "other": "{n} lessons in the time off of {teacher} need a decision. Open it and choose for each."
+        }
+      },
       "toldStartedCancel": "The lesson is cancelled and nobody gets a message. Please phone the family.",
       "noAccount": {
         "heard": "This is told to: {who}.",
@@ -13201,7 +13226,8 @@
         "regular": "the regular teacher",
         "before": "whoever was to teach this lesson",
         "keep": "The lesson stays at its time, and the family gets no message.",
-        "phone": "No account on the platform: {names}. Please phone."
+        "phone": "No account on the platform: {names}. Please phone.",
+        "unknown": "If {name} has no account on the platform, please phone."
       },
       "familyReadsEach": "Each family reads only its own children's names, for example: “{text}”",
       "notice": {
@@ -13414,6 +13440,12 @@
             "few": "{n} lessons have a stand-in and stay with them",
             "other": "{n} lessons have a stand-in and stay with them"
           },
+          "reopened": {
+            "one": "On the days that open again, 1 lesson stays with the stand-in",
+            "two": "On the days that open again, 2 lessons stay with the stand-in",
+            "few": "On the days that open again, {n} lessons stay with the stand-in",
+            "other": "On the days that open again, {n} lessons stay with the stand-in"
+          },
           "more": {
             "one": "and 1 more lesson",
             "two": "and 2 more lessons",
@@ -13536,6 +13568,7 @@
         "place": "Lesson {n} of {of}",
         "savedAnd": "The decision is saved.",
         "staleTime": "The time of this lesson changed after you opened it. Check the current time, then save the decision.",
+        "probablySaved": "The connection dropped before the answer came, and the lesson is no longer in the list, so your decision was probably saved.",
         "offline": "The connection was lost before an answer arrived, so we are not sure the decision was saved. Check the list when you are back online"
       }
     },

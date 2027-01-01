@@ -1,5 +1,6 @@
 import type { Program } from '@ab/catalog';
 import type { StandInRow } from '@ab/schedule';
+import type { CoverStudent } from '@ab/shared';
 import type { AskedLesson, AskedLessonRow } from './asked-lesson.types';
 
 type Proposal = AskedLessonRow['proposals'][number];
@@ -25,6 +26,10 @@ export function askedLesson(row: AskedLessonRow): AskedLesson {
 export const programsOf = ({ students }: AskedLesson): Program[] => [
   ...new Set(students.map(({ program }) => program)),
 ];
+
+/** The students as the screens show them: never a phone. */
+export const coverStudents = ({ students }: AskedLesson): CoverStudent[] =>
+  students.map(({ id, name, gender, guardian_id }) => ({ id, name, gender, guardian_id }));
 
 /** A lesson as the rules of who fits read it. */
 export const standInRow = (lesson: AskedLesson): StandInRow => ({

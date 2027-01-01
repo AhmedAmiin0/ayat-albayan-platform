@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
 import { rowNames } from '@/features/teaching/schedule/stand-in/decisions';
-import { useReaderClock } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/use-reader-clock';
+import { useReaderClock } from '@/features/teaching/schedule/stand-in/use-reader-clock';
 import type { MoveDrawerProps } from './MoveDrawer.types';
 
 /** A request without an answer comes first; «another time» opens the sheet near the asked one. */

@@ -51,19 +51,33 @@ export interface FamilyNoticeAsk {
 /** hr.standIn.noAccount, in the language of the reader. */
 type NoAccountWords = Readonly<
   Record<
-    'heard' | 'family' | 'stand_in' | 'on_leave' | 'regular' | 'before' | 'keep' | 'phone',
+    | ('heard' | 'family' | 'keep' | 'phone' | 'unknown')
+    | ('stand_in' | 'on_leave' | 'regular' | 'before'),
     string
   >
 >;
 
+/** What a picker needs of a lesson, with or without a leave. */
+export type StandInRow = Pick<CoverRow, 'lesson' | 'students' | 'teacher_has_login'>;
+
 export interface UnheardAsk {
-  row: CoverRow;
+  row: StandInRow;
   choice: LeaveChoice | null;
   /** Chosen for the lesson; `has_login` is absent while nobody knows it. */
   teacher: Pick<CoverTeacher, 'name' | 'is_regular'> & Partial<Pick<CoverTeacher, 'has_login'>>;
   words: NoAccountWords;
   separator: string;
 }
+
+export interface ChangedLineAsk extends Omit<UnheardAsk, 'choice' | 'words'> {
+  /** hr.standIn, in the language of the reader. */
+  words: Readonly<{ toldGivenBack: string; toldChanged: string; noAccount: NoAccountWords }>;
+}
+
+export type ChangeStandIn = StaleWrite<
+  { lesson: CoverLesson; teacherId: string },
+  RouteResult<Moves['reschedule']>
+>;
 
 export type DecisionResult =
   | { lessonId: string; saved: true }

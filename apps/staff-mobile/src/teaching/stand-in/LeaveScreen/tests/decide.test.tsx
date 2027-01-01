@@ -13,6 +13,7 @@ import {
   SARA,
   SECOND,
   secondLesson,
+  standIns,
 } from '@/teaching/stand-in/testing/leave.fixture';
 import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 
@@ -54,7 +55,7 @@ beforeEach(() => {
   mockApi.reset();
   const items = [candidate(), candidate({ id: SARA, name: 'سارة حسن', taught_before: true })];
   for (const id of [FIRST, SECOND]) {
-    mockApi.answer('GET', `/lessons/${id}/stand-ins`, { server_now: startsAt, items });
+    mockApi.answer('GET', `/lessons/${id}/stand-ins`, standIns(...items));
     mockApi.answer('POST', `/lessons/${id}/reschedule`, first.lesson);
     mockApi.answer('POST', `/lessons/${id}/cancel`, [first.lesson]);
     mockApi.answer('POST', `/lessons/${id}/keep-in-leave`, undefined);

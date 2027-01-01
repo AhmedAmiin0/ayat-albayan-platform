@@ -8,7 +8,7 @@ import { usePartOff } from '@/features/teaching/schedule/stand-in/use-part-off';
 import type { LeaveLessonsProps, RowActions } from './LeaveLessons.types';
 import { isSent, outcomesIn } from './row-outcome';
 import { saveSummary } from './save-summary';
-import { useReaderClock } from './use-reader-clock';
+import { useReaderClock } from '@/features/teaching/schedule/stand-in/use-reader-clock';
 import { useRowDrafts } from './use-row-drafts';
 import { useRowSheets } from './use-row-sheets';
 import { useSaveDecisions } from './use-save-decisions';

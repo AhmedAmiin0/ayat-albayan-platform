@@ -99,7 +99,11 @@ describe('a row and its teachers', () => {
   it('marks the regular teacher and counts the lessons of the day and the week', () => {
     const { proposed } = aLeaveLesson().propose({ is_regular: true }).build();
     const counts = { lessons_that_day: 1, lessons_that_week: 6, over_max: false };
-    const answer = { server_now: NOW, items: [{ ...proposed, ...counts }] };
+    const { students, teacher_has_login } = aLeaveLesson().build();
+    const answer = {
+      ...{ server_now: NOW, students, teacher_has_login },
+      items: [{ ...proposed, ...counts }],
+    };
     expect(routes.teachers.response.parse(answer)).toEqual(answer);
     const short = { ...answer, items: [{ ...proposed, ...counts, lessons_that_week: undefined }] };
     expect(routes.teachers.response.safeParse(short).success).toBe(false);

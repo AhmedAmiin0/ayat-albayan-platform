@@ -22,6 +22,10 @@ interface Person {
   disabledAt?: string;
 }
 
+/** Without `isTest` there is no login at all. */
+const loginOf = ({ isTest, disabledAt }: Person) =>
+  isTest === undefined ? null : { is_test: isTest, disabled_at: disabledAt ?? null };
+
 export const person = (input: Person) => ({
   id: input.id,
   display_name_ar: input.name ?? input.id,
@@ -29,10 +33,7 @@ export const person = (input: Person) => ({
   status: input.status ?? 'active',
   programs: input.programs ?? ['quran'],
   max_students: null,
-  profile:
-    input.isTest === undefined
-      ? null
-      : { is_test: input.isTest, disabled_at: input.disabledAt ?? null },
+  profile: loginOf(input),
 });
 
 type Row = Record<string, unknown>;

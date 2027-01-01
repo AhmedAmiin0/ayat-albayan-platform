@@ -1,6 +1,10 @@
 import type { LessonView } from '@ab/schedule';
 import type { CoverRow, CoverTeacher } from '@ab/shared';
-import { type AskedLesson, programsOf } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
+import {
+  type AskedLesson,
+  coverStudents,
+  programsOf,
+} from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 
 interface Shown {
   view: LessonView;
@@ -12,9 +16,7 @@ interface Shown {
 export const hasStarted = ({ starts_at }: AskedLesson, now: Date): boolean => starts_at <= now;
 
 export const coverRow = (lesson: AskedLesson, { view, proposed, now }: Shown): CoverRow => ({
-  students: lesson.students.map(({ id, name, gender, guardian_id }) => ({
-    ...{ id, name, gender, guardian_id },
-  })),
+  students: coverStudents(lesson),
   group: null,
   programs: programsOf(lesson),
   lesson: view,

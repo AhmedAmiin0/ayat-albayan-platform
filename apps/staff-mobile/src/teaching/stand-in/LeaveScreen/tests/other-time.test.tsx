@@ -8,6 +8,7 @@ import {
   FIRST,
   firstLesson,
   LEAVE_ID,
+  standIns,
 } from '@/teaching/stand-in/testing/leave.fixture';
 import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 
@@ -44,7 +45,7 @@ beforeEach(() => {
   mockApi.onRead(({ path }) =>
     path.startsWith('/booking/slots')
       ? { slots: [{ starts_at: SLOT, ends_at: '2027-01-22T15:00:00.000Z', conflicts: [] }] }
-      : { server_now: SLOT, items: [candidate()] },
+      : standIns(candidate()),
   );
 });
 

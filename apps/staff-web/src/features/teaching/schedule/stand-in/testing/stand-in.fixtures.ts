@@ -110,6 +110,8 @@ const mayTake = (id: string, name: string, more: More): StandInTeacherRow => ({
 /** Who may take Maryam's lesson, best first. */
 export const STAND_INS: StandInTeachers = {
   server_now: NOW,
+  students: MARYAM.students,
+  teacher_has_login: true,
   items: [
     mayTake(uuid('f5', 3), 'سارة حسن', { is_regular: true }),
     mayTake(HUDA.id, HUDA.name, { taught_before: true, lessons_that_day: 2, over_max: true }),

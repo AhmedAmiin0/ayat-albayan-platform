@@ -3,7 +3,7 @@ import type { CoverRow } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 import type { Candidate } from '@/teaching/stand-in/leave-words.types';
-import type { Candidates } from './use-candidates.types';
+import type { Candidates } from '@/teaching/stand-in/candidates.types';
 
 const proposalOf = ({ proposed }: CoverRow): readonly Candidate[] =>
   proposed === null ? [] : [proposed];

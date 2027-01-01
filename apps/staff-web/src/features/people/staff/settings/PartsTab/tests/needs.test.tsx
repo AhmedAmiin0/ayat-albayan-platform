@@ -1,4 +1,4 @@
-import { screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { ApiError, t } from '@ab/web-kit';
@@ -6,6 +6,7 @@ import {
   FILE_ON,
   hrView,
   openSettings,
+  pressSwitch,
   switchOf,
 } from '@/features/people/staff/testing/settings-host';
 
@@ -65,7 +66,7 @@ describe('a part that is built on another one (docs/83 §1)', () => {
       return Promise.reject(new ApiError(409, { code: 'hr_part_needs' }));
     });
     await openSettings(mockApi, { stored: FILE_ON });
-    fireEvent.click(switchOf(P.pay_run.name));
+    pressSwitch(P.pay_run.name);
     expect(await screen.findByText(W.needsFirst)).toBeTruthy();
     await waitFor(() => expect(switchOf(P.staff_file.name).checked).toBe(false));
     expect(switchOf(P.pay_run.name).checked).toBe(false);

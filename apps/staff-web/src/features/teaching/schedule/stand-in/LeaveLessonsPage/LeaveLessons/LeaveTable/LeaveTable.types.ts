@@ -3,7 +3,7 @@ import type {
   RowActions,
   RowOutcomes,
 } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/LeaveLessons.types';
-import type { useReaderClock } from '@/features/teaching/schedule/stand-in/LeaveLessonsPage/LeaveLessons/use-reader-clock';
+import type { useReaderClock } from '@/features/teaching/schedule/stand-in/use-reader-clock';
 
 export type ReaderClock = ReturnType<typeof useReaderClock>;
 

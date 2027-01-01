@@ -90,6 +90,9 @@ export type StandInTeacherRow = z.infer<typeof standInTeacherSchema>;
 
 export const standInTeachersSchema = z.object({
   server_now: instant,
+  /** Who the answer is for, and whether the teacher who holds the lesson now can be told. */
+  students: z.array(coverStudentSchema),
+  teacher_has_login: z.boolean(),
   items: z.array(standInTeacherSchema),
 });
 export type StandInTeachers = z.infer<typeof standInTeachersSchema>;

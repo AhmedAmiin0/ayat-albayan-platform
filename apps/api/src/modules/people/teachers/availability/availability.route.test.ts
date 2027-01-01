@@ -8,6 +8,7 @@ import { featureRoot } from '@/common/infra/test-root';
 import { TeachersModule } from '@/modules/people/teachers/teachers.module';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { AvailabilityRepo } from './availability.repo';
+import { DaysOffBell } from './days-off-bell';
 
 // The availability routes as declared: the shared id checks and the answers' shape.
 
@@ -53,6 +54,8 @@ describe('availability routes (R-TCH-02)', () => {
       .useValue({ idByProfile: vi.fn() })
       .overrideProvider(AvailabilityRepo)
       .useValue(availability)
+      .overrideProvider(DaysOffBell)
+      .useValue({ saved: vi.fn() })
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     app.useGlobalInterceptors(ResponseCheckInterceptor.fromEnv());

@@ -1,0 +1,96 @@
+import { ApiError } from '@ab/client-core';
+import { mockCall } from '@ab/testing/mock-call';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { pathKey, t } from '@ab/mobile-kit';
+import { StandInChange } from '@/teaching/stand-in';
+import { candidate, FIRST, firstLesson, SARA } from '@/teaching/stand-in/testing/leave.fixture';
+import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
+
+const mockApi = mockCall({ strict: true });
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+
+const S = t.hr.standIn;
+const row = firstLesson().build();
+const regular_teacher = { id: SARA, display_name_ar: 'سارة حسن', tz: 'Asia/Riyadh' };
+const HELD = { ...row.lesson, regular_teacher };
+const MOVE = `/lessons/${FIRST}/reschedule`;
+const LIST = {
+  server_now: '2027-01-10T09:00:00.000Z',
+  students: row.students,
+  teacher_has_login: true,
+  items: [candidate({ id: SARA, name: 'سارة حسن', is_regular: true }), candidate()],
+};
+const change = () => screen.queryByRole('button', { name: S.change.action });
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+
+async function show(lesson: typeof row.lesson = HELD, on = true) {
+  const client = createTestQueryClient();
+  seedPublicConfig(client, { hr_leave_lessons_enabled: on });
+  client.setQueryData(pathKey('/auth/me'), { role: 'admin', permissions: ['lessons.write'] });
+  await renderWithQuery(<StandInChange lesson={lesson} />, client);
+}
+
+beforeEach(() => {
+  mockApi.reset();
+  jest.useFakeTimers({ advanceTimers: true, now: new Date('2027-01-10T09:00:00Z') });
+  mockApi.answer('GET', `/lessons/${FIRST}/stand-ins`, LIST);
+});
+afterEach(() => jest.useRealTimers());
+
+test('a lesson its own teacher holds shows nothing', async () => {
+  await show(row.lesson);
+  expect(screen.queryByText(/بدلًا من/)).toBeNull();
+});
+
+test('whose it is; then another stand-in, at the same hour and for no leave', async () => {
+  mockApi.answer('POST', MOVE, row.lesson);
+  await show();
+  expect(screen.getByText(S.insteadOf.replace('{name}', 'سارة حسن'))).toBeTruthy();
+  expect(mockApi.reads()).toHaveLength(0);
+  await press(S.change.action);
+  await fireEvent.press(await screen.findByRole('radio', { name: /هدى سمير/ }));
+  expect(screen.getByText(S.toldChanged)).toBeTruthy();
+  await press(S.change.save);
+  expect(await screen.findByRole('button', { name: S.change.action })).toBeTruthy();
+  const at = HELD.starts_at;
+  expect(mockApi.writes()).toEqual([
+    {
+      method: 'POST',
+      path: MOVE,
+      body: { scope: 'one', startsAt: at, teacherId: candidate().id, expectedStartsAt: at },
+    },
+  ]);
+});
+
+test('back to its own teacher: who is told then', async () => {
+  await show();
+  await press(S.change.action);
+  await fireEvent.press(await screen.findByRole('radio', { name: /سارة حسن/ }));
+  expect(screen.getByText(S.toldGivenBack)).toBeTruthy();
+  await press(t.common.back);
+  expect(change()).toBeTruthy();
+  expect(mockApi.writes()).toEqual([]);
+});
+
+test('a refusal is said and the list stays', async () => {
+  mockApi.answer('POST', MOVE, Promise.reject(new ApiError(409, { code: 'gender_rule' })));
+  await show();
+  await press(S.change.action);
+  await fireEvent.press(await screen.findByRole('radio', { name: /هدى سمير/ }));
+  await press(S.change.save);
+  expect(await screen.findByText(S.errors.gender_rule)).toBeTruthy();
+  expect(screen.getByRole('button', { name: S.change.save })).toBeTruthy();
+});
+
+test.each([
+  ['its hour has come', { ...HELD, starts_at: '2027-01-10T08:59:00.000Z' }, true],
+  ['it may not be moved any more', { ...HELD, allowed_events: [] }, true],
+  ['the part is off', HELD, false],
+])('only the line stays when %s', async (_why, lesson, on) => {
+  await show(lesson, on);
+  expect(screen.getByText(/بدلًا من/)).toBeTruthy();
+  expect(change()).toBeNull();
+});

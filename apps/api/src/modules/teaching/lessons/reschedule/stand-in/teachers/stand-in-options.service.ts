@@ -4,6 +4,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   type AskedLesson,
   AskedLessonsRepo,
+  coverStudents,
   standInRow,
 } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
@@ -21,6 +22,8 @@ export class StandInOptions {
     const lesson = await this.open(lessonId);
     return {
       server_now: now.toISOString(),
+      students: coverStudents(lesson),
+      teacher_has_login: lesson.teacher_has_login,
       items: await this.candidates.rank(standInRow(lesson)),
     };
   }

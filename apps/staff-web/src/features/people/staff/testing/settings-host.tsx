@@ -1,7 +1,7 @@
 import { hrSettingsView, type HrSettingsView } from '@ab/shared';
 import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
 import type { MockCall } from '@ab/testing/mock-call';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { t } from '@ab/web-kit';
 import { HrSettingsPage } from '@/features/people/staff/settings';
@@ -37,3 +37,10 @@ export async function openSettings(api: MockCall, scene: SettingsScene = {}) {
 }
 
 export const switchOf = (name: string) => screen.getByRole<HTMLInputElement>('switch', { name });
+
+/** Presses a switch and, where turning it on asks first, says yes. */
+export function pressSwitch(name: string): void {
+  fireEvent.click(switchOf(name));
+  const yes = screen.queryByRole('button', { name: t.hr.settingsPage.older.yes });
+  if (yes) fireEvent.click(yes);
+}

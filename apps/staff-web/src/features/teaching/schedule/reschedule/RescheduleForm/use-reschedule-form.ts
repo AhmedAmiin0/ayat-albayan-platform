@@ -98,7 +98,8 @@ export function useRescheduleForm(props: RescheduleFormProps) {
     draft,
     time,
     ...scoped,
-    ruleAllowed: lesson.rule_id !== null && !isMakeup(lesson),
+    // A leave is about single lessons: the course stays as it is (docs/83-hr.md §5.3).
+    ruleAllowed: lesson.rule_id !== null && !isMakeup(lesson) && fromLeave === undefined,
     conflicts: conflictsOf(move.error),
     busy: move.isPending,
     messages: LESSON_FORM_TEXT,

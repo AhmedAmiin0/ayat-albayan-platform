@@ -1,3 +1,4 @@
+export { changedLine, changeStandInMutation, standInRowOf } from './change-stand-in';
 export { leaveCancelBody, otherTimeBody, standInBody } from './decision-bodies';
 export { familyNotice } from './family-notice';
 export { leaveLessonMutations } from './leave-lesson.mutations';
@@ -20,4 +21,5 @@ export type {
   LeaveDecision,
   LeaveLessonMutations,
   SaveDecisionsAsk,
+  StandInRow,
 } from './stand-in.types';

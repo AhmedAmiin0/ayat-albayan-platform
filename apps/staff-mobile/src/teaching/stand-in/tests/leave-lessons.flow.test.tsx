@@ -9,6 +9,7 @@ import {
   LEAVE_ID,
   leavesOf,
   secondLesson,
+  standIns,
 } from '@/teaching/stand-in/testing/leave.fixture';
 import { FakeBackend } from '@/test/backend';
 import { trackBackPress } from '@/test/nav/back-press';
@@ -29,10 +30,7 @@ function leaveBackend() {
   return new FakeBackend()
     .on('GET /lessons/in-leave', () => leavesOf(open.length))
     .on('GET /lessons/in-leave/:id', () => coverList(...open))
-    .on('GET /lessons/:id/stand-ins', () => ({
-      server_now: moved.starts_at,
-      items: [candidate()],
-    }))
+    .on('GET /lessons/:id/stand-ins', () => standIns(candidate()))
     .on('POST /lessons/:id/reschedule', () => {
       open.shift();
       return moved;

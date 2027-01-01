@@ -4,6 +4,7 @@ import { HrGateModule } from '@/modules/platform/hr-gate';
 import { AvailabilityController } from './availability/availability.controller';
 import { AvailabilityRepo } from './availability/availability.repo';
 import { AvailabilityQuery } from './availability/availability.query';
+import { DaysOffBell, DaysOffBellRepo } from './availability/days-off-bell';
 import { TimeOffReasons } from './availability/reasons';
 import { GirlsWithManRepo, TeacherFit, TeacherFitRepo, TeacherFitSettings } from './fit';
 import { TeacherEditRules } from './teacher-edit-rules';
@@ -24,6 +25,8 @@ import { TeachersSettings } from './teachers.settings';
     AvailabilityRepo,
     AvailabilityQuery,
     TimeOffReasons,
+    DaysOffBell,
+    DaysOffBellRepo,
     GirlsWithManRepo,
     TeacherFit,
     TeacherFitRepo,

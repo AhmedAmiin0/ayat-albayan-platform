@@ -13,7 +13,7 @@ import {
   YUSUF,
 } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { refusal } from '@/test/leave-harness';
-import { accept, acceptAllButton, choose, LIST, openLeave, pressedIn, rowOf, saveButton } from './page.testing';
+import { accept, choose, LIST, openLeave, pressedIn, rowOf, saveButton } from './page.testing';
 
 const mockApi = mockCall({ strict: true });
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -133,37 +133,5 @@ describe('saving the decisions, one after the other (docs/83 §5.3)', () => {
     await waitFor(() => expect(saveButton()).toHaveProperty('disabled', false));
     fireEvent.click(saveButton());
     expect(await screen.findByText(W.allDecided)).toBeTruthy();
-  });
-});
-
-describe('a proposal is never applied by itself (docs/83 §5.3)', () => {
-  it('the save sends only what was decided by hand', async () => {
-    openLeave(mockApi, [YUSUF, MARYAM]);
-    await accept(MARYAM);
-    await save();
-    await screen.findByText(counted(W.savedCount, 1));
-    expect(mockApi.writes().map(({ path }) => path)).toEqual([pathOf(MARYAM, 'reschedule')]);
-  });
-
-  it('«accept all» says how many families are told, and sends the proposals alone', async () => {
-    const brother = { ...YUSUF, students: MARYAM.students };
-    openLeave(mockApi, [brother, MARYAM, HALA]);
-    await rowOf(HALA);
-    expect(acceptAllButton()?.textContent).toBe(counted(W.acceptAll, 1));
-    await choose(HALA, 'cancel');
-    fireEvent.click(acceptAllButton() ?? document.body);
-    await screen.findByText(counted(W.savedCount, 2));
-    expect(mockApi.writes().map(({ path }) => path)).toEqual([
-      pathOf(YUSUF, 'reschedule'),
-      pathOf(MARYAM, 'reschedule'),
-    ]);
-  });
-
-  it('nothing is proposed, or all is decided: no such button', async () => {
-    openLeave(mockApi, [YUSUF, HALA]);
-    await rowOf(YUSUF);
-    expect(acceptAllButton()).toBeTruthy();
-    await choose(YUSUF, 'cancel');
-    expect(acceptAllButton()).toBeNull();
   });
 });

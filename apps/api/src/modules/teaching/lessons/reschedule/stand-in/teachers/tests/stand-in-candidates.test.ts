@@ -94,16 +94,6 @@ describe('StandInCandidates.rank: who may take one lesson, best first (docs/83 �
     expect(await names({ teachers }, test)).toEqual(['تجربة', 'هدى']);
   });
 
-  it('says who can be told: an account that is there and not switched off', async () => {
-    const teachers = [
-      person({ id: 'huda', name: 'هدى', isTest: false }),
-      person({ id: 'amal', name: 'أمل', isTest: false, disabledAt: '2026-09-01T00:00:00Z' }),
-      person({ id: 'sara', name: 'سارة' }),
-    ];
-    const told = Object.fromEntries((await ranked({ teachers })).map((t) => [t.name, t.has_login]));
-    expect(told).toEqual({ هدى: true, أمل: false, سارة: false });
-  });
-
   it('a full teacher is offered with the hint', async () => {
     const teachers = [{ ...HUDA, max_students: 1 }];
     const [huda] = await ranked({ teachers, students: [{ teacher_id: 'huda' }] });

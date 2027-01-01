@@ -44,8 +44,12 @@ describe('who is told, under the choice (docs/83 §5.7)', () => {
 
   it('a lesson given back to its own teacher tells the one who had it', () => {
     expect(toldOf(givenBack)).toBe(S.toldGivenBack);
-    expect(toldOf(held, { choice: 'stand_in', person: HUDA })).toBe(S.toldGivenBack);
-    expect(toldOf(held, { choice: 'stand_in', person: OMAR })).toBe(S.told.stand_in);
+    expect(toldOf(held, { choice: 'stand_in', person: { ...HUDA, has_login: true } })).toBe(
+      S.toldGivenBack,
+    );
+    expect(toldOf(held, { choice: 'stand_in', person: { ...OMAR, has_login: true } })).toBe(
+      S.told.stand_in,
+    );
   });
 
   it('a row that will not be saved says what is missing, never that anybody is told', () => {

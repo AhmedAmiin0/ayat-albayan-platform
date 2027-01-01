@@ -8,6 +8,7 @@ import {
   firstLesson,
   LEAVE_ID,
   SARA,
+  standIns,
 } from '@/teaching/stand-in/testing/leave.fixture';
 import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 
@@ -39,7 +40,7 @@ const familyGets = () => within(screen.getByTestId('family-gets'));
 beforeEach(() => {
   mockApi.reset();
   const regular = candidate({ id: SARA, name: REGULAR, gender: 'male', is_regular: true });
-  mockApi.onRead(() => ({ server_now: '2027-01-16T08:00:00.000Z', items: [candidate(), regular] }));
+  mockApi.onRead(() => standIns(candidate(), regular));
 });
 
 test('back to its own teacher: the words the family gets then, and who else is told', async () => {

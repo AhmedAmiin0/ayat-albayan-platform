@@ -10,6 +10,7 @@ import {
   FIRST,
   firstLesson,
   LEAVE_ID,
+  standIns,
 } from '@/teaching/stand-in/testing/leave.fixture';
 import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 
@@ -87,7 +88,7 @@ test('while the names are read the page says so and holds their place, then they
   expect(screen.getAllByTestId('skeleton-card', rows)).toHaveLength(3);
   expect(screen.getByRole('radio', { name: /هدى سمير/ })).toBeChecked();
   expect(screen.getByRole('button', { name: M.save })).toBeEnabled();
-  await act(async () => come({ server_now: first.lesson.starts_at, items: [candidate()] }));
+  await act(async () => come(standIns(candidate())));
   expect(await screen.findByText(M.available.one)).toBeTruthy();
   expect(screen.queryByLabelText(t.common.loading)).toBeNull();
 });
@@ -105,7 +106,7 @@ test('the names cannot be read: the proposal can still be taken, and read again'
 test('the chosen teacher is no longer free: nothing is chosen any more', async () => {
   mockApi.answer('GET', LIST, coverList(first));
   const sara = candidate({ id: 'f5000000-0000-4000-8000-000000000002', name: 'سارة حسن' });
-  const answer = { server_now: first.lesson.starts_at, items: [sara] };
+  const answer = standIns(sara);
   mockApi.answer('GET', `/lessons/${FIRST}/stand-ins`, answer);
   await show();
   expect(await screen.findByRole('radio', { name: /سارة حسن/ })).not.toBeChecked();
@@ -117,7 +118,7 @@ test('many names: the best first, the rest on request', async () => {
     candidate({ id: `f5000000-0000-4000-8000-00000000001${i}`, name: `معلمة ${i}` }),
   );
   mockApi.answer('GET', LIST, coverList(first));
-  const answer = { server_now: first.lesson.starts_at, items };
+  const answer = standIns(...items);
   mockApi.answer('GET', `/lessons/${FIRST}/stand-ins`, answer);
   await show();
   await screen.findByRole('radio', { name: /معلمة 0/ });
@@ -129,7 +130,7 @@ test('many names: the best first, the rest on request', async () => {
 test('dark: the cards take the dark colours', async () => {
   jest.mocked(useColorScheme).mockReturnValue('dark');
   mockApi.answer('GET', LIST, coverList(first));
-  mockApi.onRead(() => ({ server_now: first.lesson.starts_at, items: [candidate()] }));
+  mockApi.onRead(() => standIns(candidate()));
   await show();
   const drawn = JSON.stringify(screen.toJSON(), (key, value) =>
     key === 'refreshControl' ? null : value,

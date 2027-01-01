@@ -14,7 +14,12 @@ describe('a teacher without an account is phoned, never «told» (docs/83-hr.md 
   it('says nothing of its own while everybody can be told', () => {
     expect(line()).toBeNull();
     expect(line({ choice: 'keep' })).toBeNull();
-    expect(line({ teacher: { name: 'من القائمة', is_regular: false } })).toBeNull();
+  });
+
+  it('chosen by name, nobody knows whether there is an account: it says so', () => {
+    expect(line({ teacher: { name: 'أمل فهد', is_regular: false } })).toBe(
+      'يصل الخبر إلى: الأسرة، البديل/ة، المعلم/ة صاحب/ة الإجازة. إن لم يكن لدى أمل فهد حساب على المنصة فيُرجى الاتصال هاتفيًا.',
+    );
   });
 
   it('the stand-in, by name; the others are still told', () => {

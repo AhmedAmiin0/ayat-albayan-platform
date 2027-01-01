@@ -1,4 +1,15 @@
+import type { StandInRow } from '@ab/client-core';
+import type { Candidates } from '@/teaching/stand-in/candidates.types';
 import type { Candidate } from '@/teaching/stand-in/leave-words.types';
+
+export interface StandInChoiceProps {
+  row: Pick<StandInRow, 'students'>;
+  candidates: Candidates;
+  /** Marked as the proposal, where there is one. */
+  suggestedId?: string | undefined;
+  teacherId: string | null;
+  onChoose: (teacherId: string) => void;
+}
 
 export interface TeacherOption {
   teacher: Candidate;

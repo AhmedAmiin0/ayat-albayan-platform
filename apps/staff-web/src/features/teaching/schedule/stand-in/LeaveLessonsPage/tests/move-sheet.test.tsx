@@ -17,6 +17,7 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 }));
 
 const W = t.hr.standIn.web;
+const RULE = 'f7000000-0000-4000-8000-0000000000a1';
 const SLOTS = { teacher_tz: 'Africa/Cairo', step_min: 45, slots: [] };
 
 beforeEach(() => {
@@ -40,6 +41,14 @@ describe('the move sheet of a leave', () => {
     fireEvent.click(sheet.getByRole('button', { name: t.common.back }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(await rowOf(HALA)).toBeTruthy();
+  });
+
+  it('moves this lesson alone: the later ones of its course are not offered', async () => {
+    const weekly = { ...HALA, lesson: { ...HALA.lesson, rule_id: RULE } };
+    openLeave(mockApi, [weekly]);
+    fireEvent.click(buttonIn(await rowOf(weekly), W.pickTime));
+    const later = screen.getByRole('radio', { name: new RegExp(t.lessons.scope.rule) });
+    expect(later).toHaveProperty('disabled', true);
   });
 
   it('a request of the family is answered under the same name and time', async () => {

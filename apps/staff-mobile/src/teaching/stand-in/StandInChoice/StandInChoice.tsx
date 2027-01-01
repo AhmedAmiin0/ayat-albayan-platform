@@ -10,11 +10,11 @@ import {
   space,
   t,
 } from '@ab/mobile-kit';
-import type { ChoicePanelProps } from '@/teaching/stand-in/LeaveScreen/LessonDecision/ChoicePanel/ChoicePanel.types';
+import type { StandInChoiceProps } from './StandInChoice.types';
 import { useStandInChoice } from './use-stand-in-choice';
 
 /** Everybody the rule allows, best first; the proposal is marked, never taken by itself. */
-export function StandInChoice(props: ChoicePanelProps) {
+export function StandInChoice(props: StandInChoiceProps) {
   const s = useStandInChoice(props);
   return (
     <>

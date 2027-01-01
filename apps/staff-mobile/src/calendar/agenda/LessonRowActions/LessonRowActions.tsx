@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { MakeupAction } from '@/booking/makeup/MakeupAction';
 import { useJoinOpen } from '@/classroom';
-import { CorrectOutcome } from '@/teaching';
+import { CorrectOutcome, StandInChange } from '@/teaching';
 import { usePermissions, t, Button, type ButtonVariant, useNow, ErrorLine } from '@ab/mobile-kit';
 import { FeedbackRequestButton } from '@/feedback/FeedbackRequestButton';
 import { CancelLesson } from '@/today/components/CancelLesson';
@@ -87,6 +87,7 @@ export function LessonRowActions({ lesson, action, onReschedule, onEditTime, onL
         {can('reschedule') ? act(t.lessons.rescheduleSubmit, 'secondary', () => onReschedule(lesson)) : null}
         {can('cancel_by_admin') ? act(t.today.cancel, 'danger', () => setCancelling(true)) : null}
       </ButtonRow>
+      <StandInChange lesson={lesson} />
       <RowCorrection lesson={lesson} action={action} busy={busy} />
       <MakeupAction lesson={lesson} onLeave={onLeave} />
       <FeedbackRequestButton lesson={lesson} />

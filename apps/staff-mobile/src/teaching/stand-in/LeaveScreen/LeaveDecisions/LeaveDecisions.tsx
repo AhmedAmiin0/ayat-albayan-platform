@@ -16,6 +16,7 @@ export function LeaveDecisions(props: LeaveDecisionsProps) {
           row={s.row}
           place={s.place}
           onSaved={s.onSaved}
+          onLost={s.onLost}
           onSkip={s.onSkip}
         />
       )}

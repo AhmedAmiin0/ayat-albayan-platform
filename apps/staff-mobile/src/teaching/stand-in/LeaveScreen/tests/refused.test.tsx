@@ -10,6 +10,7 @@ import {
   firstLesson,
   LEAVE_ID,
   secondLesson,
+  standIns,
 } from '@/teaching/stand-in/testing/leave.fixture';
 import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 
@@ -45,11 +46,7 @@ const pull = () =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.reset();
-  mockApi.onRead(({ path }) =>
-    path.endsWith('/stand-ins')
-      ? { server_now: first.lesson.starts_at, items: [candidate()] }
-      : undefined,
-  );
+  mockApi.onRead(({ path }) => (path.endsWith('/stand-ins') ? standIns(candidate()) : undefined));
 });
 
 test('a refused row stays with its reason, and the choice can be changed', async () => {

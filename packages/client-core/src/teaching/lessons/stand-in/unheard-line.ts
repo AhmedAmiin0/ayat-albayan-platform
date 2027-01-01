@@ -1,6 +1,6 @@
 import type { UnheardAsk } from './stand-in.types';
 
-/** A teacher concerned by a stand-in: in which role, by which name, and whether they can be told. */
+/** A teacher concerned by a stand-in, and whether they can be told. */
 interface Hearer {
   role: 'stand_in' | 'on_leave' | 'regular' | 'before';
   name: string;
@@ -13,21 +13,27 @@ function hearersOf({ row, teacher }: UnheardAsk): Hearer[] {
     : (['stand_in', 'on_leave'] as const);
   const { display_name_ar: name } = row.lesson.teacher;
   return [
-    { role: holder, name: teacher.name, isReached: teacher.has_login !== false },
+    { role: holder, name: teacher.name, isReached: teacher.has_login ?? true },
     { role: before, name, isReached: row.teacher_has_login },
   ];
 }
+
+/** Chosen by name from a list that does not say who has an account. */
+const unknownLine = ({ teacher, words }: UnheardAsk): string[] =>
+  teacher.has_login === undefined ? [words.unknown.replace('{name}', teacher.name)] : [];
 
 const standInLine = (ask: UnheardAsk): string | null => {
   const { words, separator } = ask;
   const hearers = hearersOf(ask);
   const unheard = hearers.filter(({ isReached }) => !isReached).map(({ name }) => name);
-  if (unheard.length === 0) return null;
   const heard = hearers.filter(({ isReached }) => isReached).map(({ role }) => words[role]);
-  return [
-    words.heard.replace('{who}', [words.family, ...heard].join(separator)),
-    words.phone.replace('{names}', unheard.join(separator)),
-  ].join(' ');
+  const phone = [
+    ...(unheard.length > 0 ? [words.phone.replace('{names}', unheard.join(separator))] : []),
+    ...unknownLine(ask),
+  ];
+  if (phone.length === 0) return null;
+  const told = words.heard.replace('{who}', [words.family, ...heard].join(separator));
+  return [told, ...phone].join(' ');
 };
 
 const keepLine = ({ row, words }: UnheardAsk): string | null => {

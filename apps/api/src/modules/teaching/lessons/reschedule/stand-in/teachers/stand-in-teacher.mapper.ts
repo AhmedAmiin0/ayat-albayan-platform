@@ -30,7 +30,7 @@ export const isTestAccount = ({ profile }: Pick<TeacherRow, 'profile'>): boolean
   profile?.is_test ?? false;
 
 const hasLogin = ({ profile }: Pick<TeacherRow, 'profile'>): boolean =>
-  profile !== null && profile.disabled_at === null;
+  profile?.disabled_at === null;
 
 const teacherOf =
   (reads: TeacherReads) =>

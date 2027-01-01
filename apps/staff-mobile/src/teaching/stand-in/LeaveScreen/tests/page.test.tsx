@@ -12,6 +12,7 @@ import {
   firstLesson,
   LEAVE_ID,
   secondLesson,
+  standIns,
 } from '@/teaching/stand-in/testing/leave.fixture';
 import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 
@@ -63,7 +64,7 @@ async function save() {
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.reset();
-  mockApi.onRead(() => ({ server_now: first.lesson.starts_at, items: [candidate()] }));
+  mockApi.onRead(() => standIns(candidate()));
 });
 
 test('back does not leave while a decision is saved; once its refusal is said it does', async () => {

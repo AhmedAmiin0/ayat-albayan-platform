@@ -7,6 +7,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { TeachersModule } from '@/modules/people/teachers/teachers.module';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { AvailabilityRepo } from './availability.repo';
+import { DaysOffBell } from './days-off-bell';
 
 const OWN = '6f1c2b8e-0d0a-4c8e-9a51-2a6b0f6d9e11';
 const OTHER = '7a2d3c9f-1e1b-4d9f-8b62-3b7c1a7e0f22';
@@ -30,6 +31,7 @@ const availability = {
   updateTimeOff: vi.fn(),
   deleteTimeOff: vi.fn(),
 };
+const bell = { saved: vi.fn() };
 const SLOT = { weekday: 6, start_time: '16:00', end_time: '18:30', tz: 'Africa/Cairo' };
 const OFF_BODY = { starts_at: '2026-10-05T10:00:00Z', ends_at: '2026-10-06T10:00:00Z' };
 
@@ -49,6 +51,8 @@ describe('AvailabilityController (R-TCH-02)', () => {
       .useValue(teachers)
       .overrideProvider(AvailabilityRepo)
       .useValue(availability)
+      .overrideProvider(DaysOffBell)
+      .useValue(bell)
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     await app.init();
@@ -126,6 +130,7 @@ describe('AvailabilityController (R-TCH-02)', () => {
         actorId: USERS['teacher']?.id,
         body: OFF_BODY,
       });
+      expect(bell.saved).toHaveBeenCalledWith({ id: OFF }, USERS['teacher']?.id);
     });
 
     it('POST rejects a range that ends before it starts', async () => {
@@ -137,6 +142,12 @@ describe('AvailabilityController (R-TCH-02)', () => {
       availability.updateTimeOff.mockResolvedValue(null);
       const res = await call('admin', { method: 'PUT', url: `${url}/${OFF}`, payload: OFF_BODY });
       expect(res.statusCode).toBe(404);
+    });
+
+    it('PUT tells the office too: the days may hold lessons now', async () => {
+      availability.updateTimeOff.mockResolvedValue({ id: OFF });
+      await call('admin', { method: 'PUT', url: `${url}/${OFF}`, payload: OFF_BODY });
+      expect(bell.saved).toHaveBeenCalledWith({ id: OFF }, USERS['admin']?.id);
     });
 
     it('DELETE: 204 when removed, 404 when missing', async () => {

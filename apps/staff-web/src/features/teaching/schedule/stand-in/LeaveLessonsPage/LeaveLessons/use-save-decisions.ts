@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { call } from '@ab/web-kit';
 import { answerOf, type RowState } from '@/features/teaching/schedule/stand-in/decisions';
 import type { RowOutcome, RowOutcomes } from './LeaveLessons.types';
-import { useReaderClock } from './use-reader-clock';
+import { useReaderClock } from '@/features/teaching/schedule/stand-in/use-reader-clock';
 
 const writes = leaveLessonMutations(call);
 const decisionsOf = (rows: readonly RowState[]) => rows.flatMap((s) => s.decision ?? []);

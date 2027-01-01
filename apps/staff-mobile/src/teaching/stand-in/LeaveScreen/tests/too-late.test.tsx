@@ -11,6 +11,7 @@ import {
   LEAVE_ID,
   SECOND,
   secondLesson,
+  standIns,
 } from '@/teaching/stand-in/testing/leave.fixture';
 import { createTestQueryClient, renderWithQuery, seedPublicConfig } from '@/test/query';
 
@@ -45,11 +46,7 @@ async function show(...rows: Parameters<typeof coverList>) {
 
 beforeEach(() => {
   mockApi.reset();
-  mockApi.onRead(({ path }) =>
-    path.endsWith('/stand-ins')
-      ? { server_now: first.lesson.starts_at, items: [candidate()] }
-      : undefined,
-  );
+  mockApi.onRead(({ path }) => (path.endsWith('/stand-ins') ? standIns(candidate()) : undefined));
 });
 
 test('it waits for no answer here any more: the reason stays, and the next one is asked for', async () => {

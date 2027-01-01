@@ -1,4 +1,10 @@
-import type { CoverList, CoverRow, LeavesWithLessons, StandInTeacherRow } from '@ab/shared';
+import type {
+  CoverList,
+  CoverRow,
+  LeavesWithLessons,
+  StandInTeacherRow,
+  StandInTeachers,
+} from '@ab/shared';
 import { aLeaveLesson } from '@ab/shared/testing';
 
 export const LEAVE_ID = 'f8000000-0000-4000-8000-000000000001';
@@ -45,4 +51,12 @@ export const candidate = (patch: Partial<StandInTeacherRow> = {}): StandInTeache
   lessons_that_week: 3,
   over_max: false,
   ...patch,
+});
+
+/** Who may take a lesson, as the server answers. */
+export const standIns = (...items: StandInTeacherRow[]): StandInTeachers => ({
+  server_now: '2027-01-16T08:00:00.000Z',
+  students: firstLesson().build().students,
+  teacher_has_login: true,
+  items,
 });

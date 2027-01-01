@@ -11,12 +11,18 @@ const summary = (outcomes: RowOutcomes, shown: string[] = []) =>
 
 describe('the last save in words', () => {
   it('says how many were saved', () => {
-    const outcomes = { [YUSUF.lesson.id]: { state: 'saved' }, [MARYAM.lesson.id]: failed } as const;
+    const outcomes = {
+      [YUSUF.lesson.id]: { state: 'saved', listAt: 0 },
+      [MARYAM.lesson.id]: failed,
+    } as const;
     expect(summary(outcomes, [MARYAM.lesson.id])).toMatchObject({ saved: 1, gone: [] });
   });
 
   it('a refused lesson that left the list is named with its reason', () => {
-    const outcomes = { [YUSUF.lesson.id]: { state: 'saved' }, [MARYAM.lesson.id]: failed } as const;
+    const outcomes = {
+      [YUSUF.lesson.id]: { state: 'saved', listAt: 0 },
+      [MARYAM.lesson.id]: failed,
+    } as const;
     expect(summary(outcomes).gone).toEqual([
       expect.objectContaining({
         lessonId: MARYAM.lesson.id,

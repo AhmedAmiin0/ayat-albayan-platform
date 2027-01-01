@@ -7,7 +7,7 @@ import { LeaveTable } from './LeaveTable';
 import { MoveDrawer } from './MoveDrawer';
 import { SaveBar } from './SaveBar';
 import { SaveReport } from './SaveReport';
-import { StandInPicker } from './StandInPicker';
+import { StandInPicker } from '@/features/teaching/schedule/stand-in/StandInPicker';
 import { useLeaveLessons } from './use-leave-lessons';
 
 /** The page of one leave; the saved report stays when the list below it is empty. */

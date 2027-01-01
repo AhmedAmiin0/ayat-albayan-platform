@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import { TouchedLessons } from '@/features/people/teachers/time-off/TouchedLessons';
 import { TimeOffFields } from './TimeOffFields';
@@ -30,6 +31,11 @@ export function TimeOffDialog(props: TimeOffDialogProps) {
         {v.touched && (
           <div className="sm:col-span-2">
             <TouchedLessons read={v.touched} act="saving" tz={props.tz} />
+            {v.reopened > 0 && (
+              <p role="status" className="mt-2 text-sm font-semibold">
+                {counted(t.hr.standIn.web.touched.reopened, v.reopened)}
+              </p>
+            )}
           </div>
         )}
         {v.failed && <FormAlert className="sm:col-span-2">{t.common.error}</FormAlert>}
