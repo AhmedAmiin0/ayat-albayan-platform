@@ -1,0 +1,26 @@
+# Staff sign-in with a seed login (EMAIL, PASSWORD), from a cleared app. WHO names the shots.
+appId: com.ayatalbayan.admin
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'دخول'
+    timeout: 60000
+- takeScreenshot: ${WHO}-01-sign-in
+- tapOn:
+    text: 'البريد الإلكتروني أو اسم المستخدم أو رقم الجوال'
+    index: 1
+- inputText: ${EMAIL}
+- tapOn:
+    text: 'كلمة السر'
+    index: 1
+- inputText: ${PASSWORD}
+- takeScreenshot: ${WHO}-02-sign-in-keyboard
+- hideKeyboard
+- tapOn: 'دخول'
+- extendedWaitUntil:
+    notVisible: 'كلمة السر'
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${WHO}-03-home

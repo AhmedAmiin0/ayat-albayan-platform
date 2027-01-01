@@ -103,10 +103,26 @@ describe('an allowed student sliding on a typed book (docs/82 §5)', () => {
     expect([v.kinds(), v.sent]).toEqual([['1:mistake'], []]);
   });
 
-  it('a tap works as before, with no tool picked too', () => {
+  it.each(['point', 'highlight'] as const)('a tap with %s marks nothing either', (left) => {
     const v = viewer(STUDENT);
+    v.pen.pick(left);
     v.pen.tapWord(word(1));
-    expect(v.kinds()).toEqual(['1:mistake']);
+    expect(v.sent).toEqual([]);
+    v.pen.pick('tajweed');
+    v.pen.tapWord(word(1));
+    expect(v.kinds()).toEqual(['1:tajweed']);
+  });
+
+  it('with letters on and no tool, no letter choice opens; an open one marks nothing', () => {
+    const v = viewer(STUDENT);
+    v.pen.setLetters(true);
+    v.pen.tapWord(word(1));
+    expect(v.pen.state.getState().letterFor).toBeNull();
+    v.pen.pick('mistake');
+    v.pen.tapWord(word(1));
+    v.pen.pick('point');
+    v.pen.pickLetter(0);
+    expect(v.sent).toEqual([]);
   });
 });
 

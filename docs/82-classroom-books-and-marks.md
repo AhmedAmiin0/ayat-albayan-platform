@@ -13,6 +13,7 @@ schemas, i18n): keep the edits there small.
    library's books that are switched on, and their own PDFs. Everybody in the meeting follows the page.
 2. One button beside «الكتب» hides what is on the stage for everybody, and shows it again on the same page.
 3. On the web a finger or mouse slid across the words marks each word it crosses. A tap works as today.
+   Only words somebody meant are marked: a press marks nothing by moving until it goes sideways.
 
 Unchanged: Google Meet lessons have no books. A guardian's login in a lesson only watches. Students on
 the mushaf point and shade, when the teacher allows it, and never place a mistake. Nothing marked in a
@@ -127,9 +128,10 @@ round buttons stay (docs/35 §3).
 - Typed books: skip a word that already carries that whole-word kind, because marking again adds a second
   one. Letter marking ignores a slide. A slide with the note tool opens the note for the last word only.
 - PDF pages have no words. The highlighter already slides there; nothing changes.
-- **An allowed student.** Mushaf: point and shade only. Typed book: a slide marks nothing until the student
-  has picked a tool, and the eraser does not slide for a student, so one gesture cannot clear the
-  teacher's marks.
+- **An allowed student.** Mushaf: point and shade only. Typed book: a tap and a slide mark nothing until the
+  student has picked a tool, on the web and the phone; the panel then shows none as chosen and its hint
+  says to pick one. The eraser does not slide for a student, so one gesture cannot clear the teacher's
+  marks. A leader's tool left from a PDF page shows, and works, as the mistake.
 - One shared pointer hook on the page wrapper finds the word under the pointer
   (`elementFromPoint(…).closest(…)`). Primary pointer and primary button only. A slide starts when a
   second word is reached: then the first word is set too, and the click that follows is swallowed. A touch
@@ -140,8 +142,15 @@ round buttons stay (docs/35 §3).
   until it is about 10 px from where it went down, and mostly sideways: then the words on the way there
   are set too, the first one included, and the slide may go on in any direction. A finger that first goes
   mostly up or down marks nothing until it is lifted. A second finger ends the press, wherever it lands,
-  so a pinch marks nothing more. A stylus scrolls the page as a finger does, so it waits in the same
-  way. Only a mouse does not wait.
+  so a pinch marks nothing more. A stylus and a mouse wait in the same way: a mouse pulled up or down
+  off a wrong word marks nothing.
+- A press that leaves the page before it slides is over, also when it comes back with the button still
+  held, and the next press anywhere ends the one before it.
+- A mouse press within 500 ms after a tap (any press that did not slide) was let go, at most about 10 px
+  from there, starts no slide. Many
+  touchpads hold the mouse button by themselves for a finger put down right after a tap. A press after a
+  real slide may go on from its last word, and a press at another place slides at once. The browser's own
+  click stays, so a double tap on one word does what two taps do.
 - While the page is zoomed in by a pinch, a finger or a stylus moves the page and marks nothing by moving,
   and taps and a mouse's slide still mark. A slide under way when the zoom changes ends.
 - Words stay buttons, so keyboard and screen reader use does not change.
@@ -180,13 +189,17 @@ Every line starts as a failing test.
   sync that says «no book» keeps it; two leaders do not disturb each other's marks.
 - Nothing sent contains `last`; a saved value from before it still parses with marks and notes kept.
 - Pens: each tool on a slide, a word crossed twice, a word already marked, a typed word already marked, the
-  student's limits, tap unchanged.
+  student's limits, a student's tap with no tool, a leader's tap unchanged.
 - Pointer hook: slide, tap, one-word slide, second finger, right button, cancelled slide, page turned in
   the middle, a viewer who may not mark.
+- Only meant words, on the hook and through both pages, with a marking tool and the eraser: a mouse press
+  up to 500 ms after a tap at the same place marks nothing, later or at another place it slides, after a
+  slide it goes on; a mouse pulled straight down marks nothing; a press let go beside the page is forgotten.
 - Live rooms (`classroom-live.yml`): `classroom-live.meeting-book.spec.ts`, where a leader opens a book in a
   meeting, a guest sees page 1 then page 2, the button hides it and shows page 2 again; and
   `classroom-live.slide.spec.ts`, where a teacher slides over a line and the other side sees each word
-  marked, then a tap still works. Add both to `e2e/areas.json`, and the books and mushaf paths that can
+  marked, then a tap still works; and a real mouse pulled down, or pressed again right after a tap, marks
+  nothing more. Add both to `e2e/areas.json`, and the books and mushaf paths that can
   break them to the workflow's triggers.
 - Camera blocked for good: the reason and the settings button show; allowed later: the camera opens only after
   the person asks. The preview line only where docs/35 §3 lets it show.
