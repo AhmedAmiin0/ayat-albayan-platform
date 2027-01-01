@@ -61,7 +61,7 @@ const PAYS = {
   press: t.payments.record,
   saving: t.common.saving,
   saved: new RegExp(t.payments.saved),
-  found: named(t.payments.bookedEarlier),
+  found: named(t.payments.bookedSame),
 } as const satisfies Partial<MoneyForm>;
 const PACKAGE = {
   permissions: [],
@@ -108,7 +108,7 @@ export const MONEY_FORMS: MoneyForm[] = [
     open: () => openWith(t.finance.refund),
     press: t.finance.refund,
     saved: new RegExp(t.finance.refundSaved),
-    found: named(t.finance.refundedEarlier),
+    found: named(t.finance.refundedSame),
   },
   {
     ...PAYS,

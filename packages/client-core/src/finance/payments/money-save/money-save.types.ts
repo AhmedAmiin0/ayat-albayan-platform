@@ -42,6 +42,8 @@ export interface FollowedSave<TInput, TAnswer>
   extends SentSave<TInput, TAnswer>, Pick<AnsweredSend<TInput>, 'bookedBy'> {
   /** Its booking is what the form asked for; settled with the answer. */
   asked: boolean;
+  /** It may be the very payment that stood in the form; settled with the answer. */
+  mayBeThis: boolean;
 }
 
 /** Runs for every save, also when its form is closed by then: caches, never the form itself. */
@@ -57,10 +59,16 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
     | MoneySaveMark['standing']
     | ((last: FollowedSave<TInput, TAnswer> | undefined) => MoneySaveMark['standing']);
   makeId: () => string;
-  save: (input: TInput, clientRequestId: string) => Promise<TAnswer>;
+  /** `inDoubt`: the form knew of no try with this id, and may mean a payment of its own. */
+  save: (input: TInput, clientRequestId: string, inDoubt: boolean) => Promise<TAnswer>;
   effects?: MoneySaveEffects<TInput, TAnswer, TShown>;
   /** Whether what a save booked is what stands in the form when its answer comes; left out: yes. */
   fits?: (answer: TAnswer, sent: AnsweredSend<TInput>) => boolean;
+  /**
+   * Whether what an earlier try booked may be the very payment in the form, as far as the app can
+   * tell: an equal amount. It chooses the words and lifts no doubt. Left out: no.
+   */
+  mayBeThis?: (answer: TAnswer, sent: AnsweredSend<TInput>) => boolean;
   /** What was booked is taken back since: an entry that asked for it is sent anew, as its own. */
   takenBack?: (answer: TAnswer) => boolean;
   /** The server's word: an earlier send of the id booked it. Left out by an older server. */
@@ -87,6 +95,8 @@ export interface MoneySave<TInput, TAnswer> {
   blocked: boolean;
   /** What an earlier try booked in place of what the form asked for. */
   earlier: TAnswer | undefined;
+  /** That may be the very payment in the form, which the option of this name tells. */
+  mayBeThis: boolean;
   /**
    * The next press repeats a save that the form knows of, or one made on the sum that it shows:
    * it needs no sums of now. Another lost one is repeated too, but what is entered may be a

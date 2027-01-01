@@ -8,6 +8,7 @@ import {
   payApp,
   payment,
   said,
+  saidSame,
   TWO,
 } from './pay-dialog.fixture';
 
@@ -31,6 +32,19 @@ describe('PayDialog: after a payment without an answer', () => {
     await pay(2);
     expect(await dialog.findByText(said(20))).toBeTruthy();
     expect(onSaved).not.toHaveBeenCalled();
+    const [lost, again] = mockApi.writes().map(({ body }) => body);
+    expect(lost).not.toHaveProperty('inDoubt');
+    expect(again).toHaveProperty('inDoubt', true);
+  });
+
+  it('pressed again in the same form: it is not in doubt, so its late receipt is stored', async () => {
+    const { type, pay } = openDialog(app.client);
+    type('20');
+    await pay(1);
+    await app.lose();
+    mockApi.onWrite(() => payment(20));
+    await pay(2);
+    for (const { body } of mockApi.writes()) expect(body).not.toHaveProperty('inDoubt');
   });
 
   it('the sum that counts a lost payment comes under the open form: it is not booked again', async () => {
@@ -41,7 +55,7 @@ describe('PayDialog: after a payment without an answer', () => {
     reads(20);
     mockApi.onWrite(() => payment(20));
     await pay(2);
-    expect(await dialog.findByText(said(20))).toBeTruthy();
+    expect(await dialog.findByText(saidSame(20))).toBeTruthy();
     expect(onSaved).not.toHaveBeenCalled();
     const [lost, again] = mockApi.writes();
     expect(again?.body).toMatchObject({ clientRequestId: Object(lost?.body).clientRequestId });
@@ -58,7 +72,7 @@ describe('PayDialog: after a payment without an answer', () => {
     await waitFor(() => expect(app.client.isMutating()).toBe(0));
     mockApi.onWrite(() => payment(20));
     await pay(3);
-    expect(await dialog.findByText(said(20))).toBeTruthy();
+    expect(await dialog.findByText(saidSame(20))).toBeTruthy();
     expect(onSaved).not.toHaveBeenCalled();
   });
 });

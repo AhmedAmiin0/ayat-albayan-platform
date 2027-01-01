@@ -15,7 +15,7 @@ const booked = (clientRequestId: string, of = sub, phone = PHONE) => ({
   data: {
     clientRequestId,
     nextId: 'renewed',
-    booking: { payment: salesPayment(), earlier: false, listReadAt: 7, seen: false },
+    booking: { payment: salesPayment(), earlier: false, same: true, listReadAt: 7, seen: false },
   },
   status: 'success' as const,
   variables: {

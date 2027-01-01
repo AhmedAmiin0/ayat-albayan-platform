@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen';
 import { familyOf, kid, openSub, salesPayment } from '@/sales-subscribe/testing/fixtures';
 import { amountField, enterAmount } from '@/sales-subscribe/testing/transfer-screen';
-import { earlierLine } from '@/test/money/earlier-line';
+import { sameLine } from '@/test/money/earlier-line';
 import { bookingServer, ONE_BOOKING, type MoneyForm } from '@/test/one-booking';
 
 const mockApi = mockCall();
@@ -44,7 +44,7 @@ const transfer = (): MoneyForm => ({
     expect(noteField()).toHaveProp('value', 'من الأب');
   },
   told: () => expect(screen.getByText(m.becameSubscribed)).toBeTruthy(),
-  found: () => expect(screen.getByText(earlierLine(money(100, 'SAR')))).toBeTruthy(),
+  found: () => expect(screen.getByText(sameLine(money(100, 'SAR')))).toBeTruthy(),
 });
 
 beforeEach(() => mockApi.reset());

@@ -78,7 +78,7 @@ test('another amount after a lost answer: it says what was booked, then pays ane
   await confirm();
   await sent(2);
   await server.answers();
-  const earlier = earlierWords(t.payments, { amount: egp(40), rest: egp(70) });
+  const earlier = earlierWords(t.payments, { amount: egp(40), rest: egp(70), same: false });
   expect(await screen.findByText(earlier)).toBeTruthy();
   expect(screen.getByLabelText(t.payments.amount)).toHaveProp('value', '');
   await quiet();
@@ -123,7 +123,7 @@ test('closed after a lost answer, opened again on the old sum: the booking is na
   expect(server.bookings()).toEqual([40]);
   server.readsAgain();
   await server.answers();
-  const earlier = earlierWords(t.payments, { amount: egp(40), rest: egp(70) });
+  const earlier = earlierWords(t.payments, { amount: egp(40), rest: egp(70), same: true });
   expect(await screen.findByText(earlier)).toBeTruthy();
   expect(screen.queryByText(e.replayed)).toBeNull();
   expect(new Set(server.ids()).size).toBe(1);

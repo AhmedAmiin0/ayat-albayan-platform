@@ -3,7 +3,7 @@ import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { openAndEnter, paymentServer, press, record } from '@/payments/testing/payment-form';
 import { createTestQueryClient } from '@/test/query';
-import { earlierLine } from '@/test/money/earlier-line';
+import { sameLine } from '@/test/money/earlier-line';
 
 // The first try got no answer and its form was closed; by the next one the paid sum has moved.
 const mockApi = mockCall();
@@ -18,7 +18,7 @@ jest.mock('expo-router', () => ({
 }));
 
 const noLine = new TypeError('Network request failed');
-const said = earlierLine(money(40, 'SAR'));
+const said = sameLine(money(40, 'SAR'));
 
 /** 40 goes out and never arrives, or is booked without an answer; then it is pressed again. */
 async function pressedAgain(first: 'neverArrived' | 'booked') {

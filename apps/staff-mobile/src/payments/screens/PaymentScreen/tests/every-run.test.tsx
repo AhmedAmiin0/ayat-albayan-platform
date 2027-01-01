@@ -6,6 +6,7 @@ import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { balanceOf, payment, subscription } from '@/payments/fixtures';
 import { PaymentScreen } from '@/payments/screens/PaymentScreen/PaymentScreen';
+import { namesEarlier } from '@/test/money/earlier-line';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 
 const mockApi = mockCall();
@@ -26,7 +27,6 @@ afterEach(async () => {
 });
 
 const sent = z.looseObject({ clientRequestId: z.string(), amount: z.number() });
-const [earlierStart = ''] = t.payments.bookedEarlier.split('{amount}');
 const pass = async (ms: number) => {
   await act(async () => jest.advanceTimersByTimeAsync(ms));
 };
@@ -75,7 +75,7 @@ function paymentScreen(line: FormLine) {
     },
     settle: async () => {
       await pass(10);
-      const line = shown.open && screen.queryByText(new RegExp(earlierStart));
+      const line = shown.open && screen.queryByText(namesEarlier);
       const earlier = Boolean(line);
       if (earlier && !shown.earlier) told.push({ said: 'earlier' });
       shown.earlier = earlier;

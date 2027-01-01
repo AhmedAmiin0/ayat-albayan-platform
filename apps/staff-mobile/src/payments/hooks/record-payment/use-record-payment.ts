@@ -29,7 +29,8 @@ function paymentBody(input: PaymentInput, clientRequestId: string, files: SentFi
 export function useRecordPayment(options: RecordPaymentOptions) {
   const { studentId, sub, typed, onEarlier } = options;
   const sentFiles = useSentFiles();
-  const { send, saving, sending, finished, earlier, error } = useMoneySave({
+  const currency = sub.currency;
+  const { send, saving, sending, finished, earlier, error, mayBeThis } = useMoneySave({
     target: paymentTarget(sub.id),
     standing: sub.paid,
     makeId: requestId,
@@ -40,10 +41,12 @@ export function useRecordPayment(options: RecordPaymentOptions) {
     onAnswer: (_booked, _input, { asked }) => {
       if (!asked) onEarlier?.();
     },
+    mayBeThis: (booked, { input }) =>
+      !bookedOtherwise({ amount: typed ?? input.amount, currency }, booked),
     fits: (booked, { input, bookedBy }) =>
       !bookedOtherwise(input, booked) &&
       !sentOtherwise(input, bookedBy) &&
-      (typed === null || !bookedOtherwise({ amount: typed, currency: sub.currency }, booked)),
+      (typed === null || !bookedOtherwise({ amount: typed, currency }, booked)),
   });
   return {
     send,
@@ -55,6 +58,8 @@ export function useRecordPayment(options: RecordPaymentOptions) {
     known: saving || finished || error !== null,
     /** What an earlier try booked: what is entered now is not recorded. */
     earlier,
+    /** Its amount is the one that stood in the form. */
+    mayBeThis,
     /** Recorded as it was entered. */
     finished,
   };

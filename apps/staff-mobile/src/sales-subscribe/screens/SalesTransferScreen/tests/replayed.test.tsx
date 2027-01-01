@@ -11,7 +11,7 @@ import {
   save,
 } from '@/sales-subscribe/testing/transfer-screen';
 import { onTheWay } from '@/payments/testing/on-the-way';
-import { earlierLine } from '@/test/money/earlier-line';
+import { sameLine } from '@/test/money/earlier-line';
 
 // The first try got no answer and its screen was closed; the next one is made on another screen.
 const mockApi = mockCall();
@@ -25,7 +25,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ phone: '+966501112223' }),
 }));
 
-const said = earlierLine(money(100, 'SAR'));
+const said = sameLine(money(100, 'SAR'));
 
 async function pressedAgain(answer: { replayed?: boolean }, paid = 100) {
   mockApi.reset();

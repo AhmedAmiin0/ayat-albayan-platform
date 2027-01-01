@@ -62,6 +62,7 @@ export function useSalesPayment(options: SalesPaymentOptions) {
     replayed: ({ replayed }) => replayed,
     fits: (payment, { input, bookedBy }) =>
       isBookedAsSent(payment, input) && !sentOtherwise(entryOf(input), bookedBy.map(entryOf)),
+    mayBeThis: (payment, { input }) => isBookedAsSent(payment, input),
     onAnswer: (payment, _input, sent) => {
       if (sent.asked) onSaved(payment);
       else onEarlier();

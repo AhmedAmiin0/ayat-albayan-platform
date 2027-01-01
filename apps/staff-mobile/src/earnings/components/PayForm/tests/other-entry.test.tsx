@@ -15,7 +15,7 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
-import { earlierLine } from '@/test/money/earlier-line';
+import { earlierLine, sameLine } from '@/test/money/earlier-line';
 
 // The form is opened again and an earlier payment turns up: it never passes for the new entry.
 const mockApi = mockCall();
@@ -130,7 +130,7 @@ test('the read that counts the lost payment lands under the open form: not booke
   await quiet();
   await confirm();
   await server.answers();
-  expect(await screen.findByText(booked(40))).toBeTruthy();
+  expect(await screen.findByText(sameLine(egp(40)))).toBeTruthy();
   expect(server.bookings()).toEqual([40]);
 });
 

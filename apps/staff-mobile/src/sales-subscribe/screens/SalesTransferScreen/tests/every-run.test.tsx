@@ -6,6 +6,7 @@ import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen';
 import { familyOf, kid, openSub, salesPayment } from '@/sales-subscribe/testing/fixtures';
+import { namesEarlier } from '@/test/money/earlier-line';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 
 const mockApi = mockCall();
@@ -27,7 +28,6 @@ afterEach(async () => {
 
 const PRICE = 10_000;
 const sent = z.looseObject({ clientRequestId: z.string(), amount: z.number() });
-const [earlierStart = ''] = t.payments.bookedEarlier.split('{amount}');
 const pass = async (ms: number) => {
   await act(async () => jest.advanceTimersByTimeAsync(ms));
 };
@@ -83,7 +83,7 @@ function transferScreen(line: FormLine) {
       await pass(10);
       if (!shown.open) return;
       const done = button(t.salesMoney.done) !== null;
-      const earlier = screen.queryByText(new RegExp(earlierStart)) !== null;
+      const earlier = screen.queryByText(namesEarlier) !== null;
       if (done && !shown.done) told.push({ said: earlier ? 'earlier' : 'recorded' });
       shown.done = done;
     },

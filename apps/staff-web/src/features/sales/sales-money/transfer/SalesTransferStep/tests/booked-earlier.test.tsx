@@ -33,6 +33,7 @@ const sentBody = z.looseObject({ clientRequestId: z.uuid(), attachments: z.array
 const said = earlierWords(t.payments, {
   amount: moneyText(80, 'SAR'),
   rest: moneyText(210, 'SAR'),
+  same: false,
 });
 const rest = new RegExp(dueLine({ ...OPEN_SUB, paid: 80, due: 210 }));
 

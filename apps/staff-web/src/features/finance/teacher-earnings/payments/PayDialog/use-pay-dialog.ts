@@ -71,7 +71,7 @@ export function usePayDialog(props: PayDialogProps) {
     busy: saving,
     // Left under way, it could not say what the answer was.
     close: saving ? noop : onClose,
-    earlier: save.earlier && earlierText(save.earlier, save.rest),
+    earlier: save.earlier && earlierText(save.earlier, save),
     refusal: save.error && payErrorText(save.error),
   };
 }

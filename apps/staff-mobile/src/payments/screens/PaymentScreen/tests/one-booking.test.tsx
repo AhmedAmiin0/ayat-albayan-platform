@@ -100,7 +100,7 @@ test('closed after a lost answer, opened again on the old sum: the booking is na
   await record();
   await sent(2);
   await server.answers();
-  const [named = 'none'] = t.payments.bookedEarlier.split('{amount}');
+  const [named = 'none'] = t.payments.bookedSame.split('{amount}');
   expect(await screen.findByText(new RegExp(named))).toBeTruthy();
   expect(mockBack).not.toHaveBeenCalled();
   expect(new Set(server.ids()).size).toBe(1);

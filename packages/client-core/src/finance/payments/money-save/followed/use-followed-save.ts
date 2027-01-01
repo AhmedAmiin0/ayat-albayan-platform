@@ -6,7 +6,7 @@ type Saves<TInput, TAnswer> = readonly SentSave<TInput, TAnswer>[];
 
 interface OpenForm<TInput, TAnswer> extends Pick<
   MoneySaveOptions<TInput, TAnswer>,
-  'fits' | 'replayed'
+  'fits' | 'replayed' | 'mayBeThis'
 > {
   /** The form's marks, that of this stay last, and the saves it found on their way. */
   forms: readonly symbol[];
@@ -34,17 +34,19 @@ function isInDoubt(
   return mark.inDoubt === true && !saves.some(isOwnSend);
 }
 
+type Verdict = Pick<FollowedSave<unknown, unknown>, 'asked' | 'mayBeThis'>;
+
 /** Settled when the answer comes: what is entered after it does not change what it answered. */
-function useAsked<TInput, TAnswer>(
+function useVerdict<TInput, TAnswer>(
   save: SentSave<TInput, TAnswer> | undefined,
-  asks: (answered: SentSave<TInput, TAnswer>, answer: TAnswer) => boolean,
-): boolean {
-  const [settled, setSettled] = useState<{ id: number; asked: boolean }>();
-  if (save?.answer === undefined) return true;
-  if (settled?.id === save.id) return settled.asked;
-  const asked = asks(save, save.answer);
-  setSettled({ id: save.id, asked });
-  return asked;
+  judge: (answered: SentSave<TInput, TAnswer>, answer: TAnswer) => Verdict,
+): Verdict {
+  const [settled, setSettled] = useState<{ id: number; verdict: Verdict }>();
+  if (save?.answer === undefined) return { asked: true, mayBeThis: false };
+  if (settled?.id === save.id) return settled.verdict;
+  const verdict = judge(save, save.answer);
+  setSettled({ id: save.id, verdict });
+  return verdict;
 }
 
 /** The save of its target that an open form follows, and whether its answer is the form's own. */
@@ -55,10 +57,13 @@ export function useFollowedSave<TInput, TAnswer>(
   const followed = followedBy(saves, at);
   const by = (save: SentSave<TInput, TAnswer>) =>
     bookedBy(save, saves, save.answer && at.replayed?.(save.answer));
-  const asked = useAsked(followed, (save, answer) => {
+  const verdict = useVerdict(followed, (save, answer) => {
     const { input, mark } = save;
     const sent = { input, own: at.forms.includes(mark.form), bookedBy: by(save) };
-    return isAsked({ answer, inDoubt: isInDoubt(save, saves, at.forms) }, sent, at);
+    return {
+      asked: isAsked({ answer, inDoubt: isInDoubt(save, saves, at.forms) }, sent, at),
+      mayBeThis: at.mayBeThis?.(answer, sent) === true,
+    };
   });
-  return followed && { ...followed, asked, bookedBy: by(followed) };
+  return followed && { ...followed, ...verdict, bookedBy: by(followed) };
 }

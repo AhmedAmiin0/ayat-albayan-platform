@@ -37,7 +37,13 @@ const onPaid = jest.fn();
 const open = (client = createTestQueryClient()) =>
   renderHook(
     () =>
-      usePayTeacher({ teacherId: 't1', paid: 100, fits: () => true, onPaid, onEarlier: jest.fn() }),
+      usePayTeacher({
+        teacherId: 't1',
+        paid: 100,
+        fits: () => true,
+        onPaid,
+        onEarlier: jest.fn(),
+      }),
     {
       wrapper: queryWrapper(client),
     },

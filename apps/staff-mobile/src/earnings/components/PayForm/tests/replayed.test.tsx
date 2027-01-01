@@ -12,7 +12,7 @@ import {
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
 import { touched } from '@/test/money/touch-again';
-import { earlierLine } from '@/test/money/earlier-line';
+import { sameLine } from '@/test/money/earlier-line';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -41,7 +41,7 @@ test('the first try never arrived, and a colleague has paid since: this press is
   await waitFor(() => expect(server.ids()).toHaveLength(2));
   await server.answers();
   expect(await screen.findByText(t.earnings.saved)).toBeTruthy();
-  expect(screen.queryByText(earlierLine(egp(40)))).toBeNull();
+  expect(screen.queryByText(sameLine(egp(40)))).toBeNull();
   expect(server.bookings()).toEqual([40]);
 });
 
@@ -63,7 +63,7 @@ test('its day is corrected after a lost answer: what was booked is named, not ca
   await press(t.payments.mobile.dayBefore);
   await confirm();
   await server.answers();
-  expect(await screen.findByText(earlierLine(egp(40)))).toBeTruthy();
+  expect(await screen.findByText(sameLine(egp(40)))).toBeTruthy();
   expect(screen.queryByText(t.earnings.saved)).toBeNull();
   expect(server.bookings()).toEqual([40]);
 });

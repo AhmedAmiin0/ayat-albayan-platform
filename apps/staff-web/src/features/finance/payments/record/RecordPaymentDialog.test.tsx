@@ -104,6 +104,19 @@ describe('RecordPaymentDialog (R-PAY-01)', () => {
     expect(posts()).toHaveLength(2);
   });
 
+  it.each([
+    ['0026-10-12', t.payments.dayTooEarly],
+    ['2999-01-01', t.payments.dayInFuture],
+  ])('the day %s says why under its field, and nothing is sent', (value, why) => {
+    const { dialog, save } = open(WEEKLY);
+    const day = within(dialog).getByLabelText(new RegExp(t.payments.paidAt));
+    fireEvent.change(day, { target: { value } });
+    save();
+    const line = within(dialog).getByText(why);
+    expect(day.getAttribute('aria-describedby')).toContain(line.id);
+    expect(posts()).toHaveLength(0);
+  });
+
   it('a lost reply: says it may be saved; the retry re-sends the same id and the same receipt', async () => {
     const { dialog, save, onSaved } = open(WEEKLY);
     const receipt = new File([new Uint8Array(16)], 'r.jpg', { type: 'image/jpeg' });

@@ -35,7 +35,7 @@ test('a later change keeps the rest and the first id, and takes the package as i
   });
 });
 
-const booking = { payment: salesPayment(), earlier: false, listReadAt: 7, seen: false };
+const booking = { payment: salesPayment(), earlier: false, same: true, listReadAt: 7, seen: false };
 const answer = { clientRequestId: 'first', nextId: 'renewed', booking };
 const booked = bookedEntry(noted, answer);
 

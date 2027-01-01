@@ -2,7 +2,6 @@ import type { Json } from '@ab/db';
 import {
   allocatePayment,
   balanceOf,
-  sameEntry,
   type AllocationError,
   type EarningsListQuery,
   type TeacherEarningsBalanceView,
@@ -17,6 +16,7 @@ import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { toEarningView, toPaymentView } from './earnings.mapper';
 import { EarningsRepo, type PaymentRow } from './earnings.repo';
 import { EarningsReceipts } from './earnings.receipts';
+import { isOwnPayment } from './own-payment';
 import type { Page } from '@ab/core';
 
 type Pay = { teacherId: string; actorId: string };
@@ -97,7 +97,7 @@ export class EarningsService {
   ): Promise<TeacherPaymentView> {
     const booked = toPaymentView(row);
     const { id, teacher_id } = row;
-    if (!path || booked.has_receipt || !isOwn(row, input)) return booked;
+    if (!path || booked.has_receipt || !isOwnPayment(row, input)) return booked;
     try {
       await this.receipts.check(teacher_id, path);
       await this.queries.addReceipt(id, path);
@@ -113,17 +113,6 @@ export class EarningsService {
     if (row && row.teacher_id !== teacherId) throw conflict('request_reused');
     return row;
   }
-}
-
-/** A part payment reaches only the oldest of the sent lessons, so the sent ones may be more. */
-const coversOnly = (row: PaymentRow, sent: readonly string[] | undefined): boolean =>
-  sent === undefined || row.items.every(({ earning_id }) => sent.includes(earning_id));
-
-/** The id is repeated per teacher: an equal payment of other lessons may bring it as well. */
-function isOwn(row: PaymentRow, input: Omit<TeacherPaymentCreate, 'receiptPath'>): boolean {
-  const { currency, paid_at: paidAt } = row;
-  const isFor = row.voided_at === null && coversOnly(row, input.earningIds);
-  return isFor && sameEntry({ ...row, paidAt }, { ...input, currency });
 }
 
 function allocationError(error: AllocationError): Error {

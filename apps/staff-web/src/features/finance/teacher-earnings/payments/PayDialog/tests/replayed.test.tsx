@@ -1,7 +1,7 @@
 import { fireEvent } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
-import { mockApi, openDialog, payApp, payment, said } from './pay-dialog.fixture';
+import { mockApi, openDialog, payApp, payment, saidSame } from './pay-dialog.fixture';
 
 vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -26,12 +26,12 @@ async function pressedAgain(replayed: boolean) {
 it('a colleague paid meanwhile, and this press is the one booked: it is saved', async () => {
   const { dialog, onSaved } = await pressedAgain(false);
   await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith(false));
-  expect(dialog.queryByText(said(20))).toBeNull();
+  expect(dialog.queryByText(saidSame(20))).toBeNull();
 });
 
 it('the first press was booked: it is named as an earlier one', async () => {
   const { dialog, onSaved } = await pressedAgain(true);
-  expect(await dialog.findByText(said(20))).toBeTruthy();
+  expect(await dialog.findByText(saidSame(20))).toBeTruthy();
   expect(onSaved).not.toHaveBeenCalled();
 });
 
@@ -46,6 +46,6 @@ it('its day is corrected after a lost answer: what was booked is named, not call
   });
   mockApi.onWrite(() => payment(20));
   await pay(2);
-  expect(await dialog.findByText(said(20))).toBeTruthy();
+  expect(await dialog.findByText(saidSame(20))).toBeTruthy();
   expect(onSaved).not.toHaveBeenCalled();
 });

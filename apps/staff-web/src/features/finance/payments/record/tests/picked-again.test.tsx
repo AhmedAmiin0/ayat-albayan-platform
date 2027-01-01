@@ -24,10 +24,12 @@ const paidOf = (paid: number) =>
     .replace('{price}', moneyText(WEEKLY.price, WEEKLY.currency));
 /** The line of the picked package; the list to pick from says the same. */
 const LINE = { selector: 'p' };
-const said = (amount: number) =>
+/** `same`: that amount is the one pressed, and not the rest that is offered by then. */
+const said = (amount: number, same: boolean) =>
   earlierWords(t.payments, {
     amount: moneyText(amount, WEEKLY.currency),
     rest: moneyText(WEEKLY.price - amount, WEEKLY.currency),
+    same,
   });
 
 let server = paymentsServer();
@@ -74,7 +76,7 @@ describe('a lost payment, and its package picked again on a sum that counts it',
     const { dialog, amount, press, onSaved } = await loseAndPickAgain('72.5');
     expect(amount().value).toBe('72.5');
     press();
-    expect(await dialog.findByText(said(72.5))).toBeTruthy();
+    expect(await dialog.findByText(said(72.5, true))).toBeTruthy();
     expect(onSaved).not.toHaveBeenCalled();
     fireEvent.change(amount(), { target: { value: '72.5' } });
     press();
@@ -85,7 +87,7 @@ describe('a lost payment, and its package picked again on a sum that counts it',
   it('it is not counted a second time', async () => {
     const { dialog, press } = await loseAndPickAgain('80');
     press();
-    expect(await dialog.findByText(said(80))).toBeTruthy();
+    expect(await dialog.findByText(said(80, false))).toBeTruthy();
     expect(dialog.getByText(new RegExp(paidOf(80)), LINE)).toBeTruthy();
     expect(server.booked()).toEqual(['sub-1: 80']);
   });

@@ -42,3 +42,18 @@ it('an empty date says why and is never sent, so a later lost answer is still fo
   expect([booked(), server.booked()]).toEqual([true, [`${OPEN_SUB.id}: 290`]]);
   expect(mockApi.writes()).toHaveLength(2);
 });
+
+it.each([
+  ['0026-10-12', t.payments.dayTooEarly],
+  ['2999-01-01', t.payments.dayInFuture],
+])('the day %s says why it is refused under its field, and is never sent', async (value, why) => {
+  mockApi.onRead(salesMoneyServer([student({ open: [OPEN_SUB] })]).read);
+  await openChat(appClient());
+  const { dialog, pay } = openForm(MONEY_FORMS.transfer);
+  const day = dialog.getByLabelText<HTMLInputElement>(new RegExp(t.salesMoney.paidOn));
+  fireEvent.change(day, { target: { value } });
+  await pay();
+  expect(day.getAttribute('aria-describedby')).toContain(dialog.getByText(why).id);
+  expect(day.getAttribute('aria-invalid')).toBe('true');
+  expect(mockApi.writes()).toEqual([]);
+});

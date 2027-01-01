@@ -5,6 +5,8 @@ export interface Booking {
   payment: SalesPaymentView;
   /** The payment is, or may be, of an earlier press: the last one sent is not booked beside it. */
   earlier: boolean;
+  /** Its amount is that of the last press: it may be this very payment. */
+  same: boolean;
   /** When the list known at the booking was read: until a newer one, its rest is the old one. */
   listReadAt: number;
   /** Its confirmation has been on the screen. */

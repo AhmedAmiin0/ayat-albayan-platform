@@ -78,6 +78,7 @@ export function useRecordPayment(
     replayed: ({ replayed }) => replayed,
     fits: (booked, { input, bookedBy }) =>
       !bookedOtherwise(input, booked) && !sentOtherwise(entryOf(input), bookedBy.map(entryOf)),
+    mayBeThis: (booked, { input }) => !bookedOtherwise(input, booked),
     onAnswer,
   });
 }

@@ -5,9 +5,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { REMEMBERED_MS } from '@ab/client-core/money-save';
 import { mockCall } from '@ab/testing/mock-call';
-import { t } from '@ab/web-kit';
 import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPaymentDialog';
 import { PAYMENT, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
+import { namesEarlier } from '@/test/earlier-line';
 import { appClient } from '@/features/finance/subscriptions/payments-fixture';
 
 const mockApi = mockCall();
@@ -24,7 +24,6 @@ afterEach(() => {
 
 const sent = z.looseObject({ clientRequestId: z.uuid(), amount: z.number() });
 const PACKAGE = { ...WEEKLY, price: 10_000 };
-const [earlierStart = ''] = t.payments.bookedEarlier.split('{amount}');
 const pass = (ms: number) =>
   act(async () => {
     await vi.advanceTimersByTimeAsync(ms);
@@ -75,7 +74,7 @@ function paymentWindow(line: FormLine) {
     settle: async () => {
       await pass(1);
       await pass(1);
-      const earlier = words().includes(earlierStart);
+      const earlier = namesEarlier.test(words());
       if (earlier && !shown.earlier) told.push({ said: 'earlier' });
       shown.earlier = earlier;
     },

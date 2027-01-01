@@ -62,7 +62,7 @@ test('the amount is corrected after a lost answer: it says what was recorded, th
   await screen.findByRole('button', { name: p.mobile.record });
   expect(screen.getByText(paidOf(older(40)))).toBeTruthy();
   const rest = money(older(40).price - 40, 'SAR');
-  const named = earlierWords(p, { amount: money(40, 'SAR'), rest });
+  const named = earlierWords(p, { amount: money(40, 'SAR'), rest, same: false });
   expect(screen.getByText(named)).toBeTruthy();
   expect(await amount()).toHaveProp('value', '');
   await record();

@@ -10,7 +10,7 @@ import {
   summaryOf,
 } from '@/earnings/components/PayForm/pay-form.helpers';
 
-const quiet = { earlier: undefined, error: null, unread: false, rest: undefined };
+const quiet = { same: false, earlier: undefined, error: null, unread: false, rest: undefined };
 
 test('the summary names the ticked sessions, or everything owed', () => {
   expect(summaryOf(new Map(), 110)).toBe(`${t.earnings.payAll}: ${egp(110)}`);
@@ -32,12 +32,14 @@ test('the lines above the button: what an earlier try booked, why it failed, no 
   expect(problemsOf(quiet)).toEqual([]);
   expect(problemsOf({ ...quiet, error: new ApiError(500) })).toEqual([t.common.error]);
   const earlier = { amount: 40 };
-  const said = (rest?: string) => earlierWords(t.payments, { amount: egp(40), rest });
+  const said = (rest?: string) => earlierWords(t.payments, { amount: egp(40), rest, same: false });
   expect(problemsOf({ ...quiet, earlier, unread: true })).toEqual([
     said(),
     t.earnings.mobile.loadFailed,
   ]);
   expect(problemsOf({ ...quiet, earlier, rest: 70 })).toEqual([said(egp(70))]);
+  const same = earlierWords(t.payments, { amount: egp(40), rest: egp(70), same: true });
+  expect(problemsOf({ ...quiet, earlier, same: true, rest: 70 })).toEqual([same]);
 });
 
 test('the button says what the form waits for: the save before the read', () => {

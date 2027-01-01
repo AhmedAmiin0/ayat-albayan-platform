@@ -20,6 +20,7 @@ const said = (amount: number, rest?: number) =>
   earlierWords(t.payments, {
     amount: moneyText(amount, 'SAR'),
     rest: rest === undefined ? undefined : moneyText(rest, 'SAR'),
+    same: false,
   });
 const listOf = (paid: number) => ({
   items: [{ ...PACKAGE, paid }],

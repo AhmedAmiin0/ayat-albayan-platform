@@ -25,7 +25,7 @@ vi.mock('@tanstack/react-router', async () => ({
 
 const sent = z.looseObject({ clientRequestId: z.uuid() });
 
-const [NAMED_START = ''] = t.payments.bookedEarlier.split('{amount}');
+const [NAMED_START = ''] = t.payments.bookedSame.split('{amount}');
 const NAMED = new RegExp(NAMED_START);
 
 describe.each(Object.values(MONEY_FORMS))('$what is booked once', (form) => {

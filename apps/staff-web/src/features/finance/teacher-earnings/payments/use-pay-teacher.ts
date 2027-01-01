@@ -41,7 +41,7 @@ function useReceiptOnce(teacherId: string) {
 /** Records what the teacher is paid, once per filled form (rule 8). */
 export function usePayTeacher(
   { teacherId, paid }: PayTarget,
-  told: Pick<MoneySaveOptions<PayInput, TeacherPaymentResult>, 'fits' | 'onAnswer'>,
+  told: Pick<MoneySaveOptions<PayInput, TeacherPaymentResult>, 'fits' | 'mayBeThis' | 'onAnswer'>,
 ) {
   const queryClient = useQueryClient();
   const receiptPath = useReceiptOnce(teacherId);
@@ -51,11 +51,12 @@ export function usePayTeacher(
     target: payTarget(teacherId),
     standing: paid,
     makeId: () => crypto.randomUUID(),
-    save: async ({ body, values, earningIds }, clientRequestId) =>
+    save: async ({ body, values, earningIds }, clientRequestId, inDoubt) =>
       payTeacher(teacherId, {
         ...body,
         clientRequestId,
         ...(earningIds ? { earningIds } : {}),
+        ...(inDoubt ? { inDoubt } : {}),
         receiptPath: await receiptPath(values.file, clientRequestId),
       }),
     effects: { onSuccess: readAgain, onError: readAgain },

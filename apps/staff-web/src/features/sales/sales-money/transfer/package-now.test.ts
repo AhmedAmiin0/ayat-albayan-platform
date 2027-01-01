@@ -10,6 +10,7 @@ const OTHER = { ...OPEN_SUB, id: 'other' };
 const sent = (amount: number, booked?: number): SentTransfer => ({
   id: 1,
   asked: true,
+  mayBeThis: true,
   bookedBy: [],
   status: booked === undefined ? 'error' : 'success',
   error: null,

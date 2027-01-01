@@ -32,6 +32,7 @@ const said = (amount: number, currency: string, rest?: number) =>
   earlierWords(t.payments, {
     amount: moneyText(amount, currency),
     rest: rest === undefined ? undefined : moneyText(rest, 'SAR'),
+    same: false,
   });
 
 /** Uploads are answered with one new path each; a payment with `answer`. */

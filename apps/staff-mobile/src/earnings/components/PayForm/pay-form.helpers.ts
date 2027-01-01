@@ -64,6 +64,8 @@ export function summaryOf(
 
 interface Problems {
   earlier: Pick<TeacherPaymentView, 'amount'> | undefined;
+  /** Its amount is the one that was entered. */
+  same: boolean;
   /** What is still owed; undefined until that is known. */
   rest: number | undefined;
   error: Error | null;
@@ -82,11 +84,12 @@ interface Left {
 export const restOf = ({ owed, counted, ticked, read }: Left): number | undefined =>
   read === 'current' && !(counted && ticked) ? owed : undefined;
 
-const earlierLine = ({ earlier, rest }: Pick<Problems, 'earlier' | 'rest'>) =>
+const earlierLine = ({ earlier, rest, same }: Pick<Problems, 'earlier' | 'rest' | 'same'>) =>
   earlier &&
   earlierWords(t.payments, {
     amount: egp(earlier.amount),
     rest: rest === undefined ? undefined : egp(rest),
+    same,
   });
 
 export function problemsOf({ error, unread, ...booked }: Problems): string[] {

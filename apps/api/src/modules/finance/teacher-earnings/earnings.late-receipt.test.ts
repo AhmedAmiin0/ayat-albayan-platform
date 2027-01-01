@@ -53,6 +53,20 @@ describe('a repeated payment of a teacher that brings a receipt', () => {
     expect(queries.addReceipt).toHaveBeenCalledTimes(stored);
   });
 
+  it.each([
+    ['the whole balance', undefined],
+    ['the same lessons', [eid(1), eid(2)]],
+  ])(
+    'sent for %s by a form that knew of no try: its receipt may be of another lesson',
+    async (_for, earningIds) => {
+      queries.byRequest.mockResolvedValue(paymentRow({ client_request_id: REQUEST }));
+      const input = { ...base, earningIds, receiptPath, inDoubt: true };
+      const res = await service().record(ctx, input);
+      expect(res).toMatchObject({ replayed: true, payment: { id: PAYMENT, has_receipt: false } });
+      expect(queries.addReceipt).not.toHaveBeenCalled();
+    },
+  );
+
   it.each([[[eid(1), eid(2)]], [undefined]])('a voided payment takes none', async (earningIds) => {
     queries.byRequest.mockResolvedValue(paymentRow({ voided_at: '2026-10-02T09:00:00Z' }));
     const res = await service().record(ctx, { ...base, earningIds, receiptPath });

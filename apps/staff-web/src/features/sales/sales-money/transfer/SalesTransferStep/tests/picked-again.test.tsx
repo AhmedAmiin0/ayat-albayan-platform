@@ -12,7 +12,7 @@ import {
   settled,
 } from '@/features/sales/sales-money/testing/sales-chat.render';
 import { salesMoneyServer } from '@/features/sales/sales-money/testing/sales-money-server';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine, sameLine } from '@/test/earlier-line';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -60,7 +60,7 @@ describe('another package and back, after a transfer without an answer', () => {
     expect(amount().value).toBe('145');
     server.answers.next('answered');
     await pay();
-    expect(dialog.getByText(said(145))).toBeTruthy();
+    expect(dialog.getByText(sameLine(moneyText(145, OPEN_SUB.currency)))).toBeTruthy();
     expect(booked()).toBe(false);
     type('145');
     await pay();

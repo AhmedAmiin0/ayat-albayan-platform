@@ -8,11 +8,13 @@ import { moneyText } from '@/features/finance/subscriptions';
 import { PAYMENT, SESSIONS, TEACHER } from '@/features/finance/teacher-earnings/fixtures';
 import { PayDialog } from '@/features/finance/teacher-earnings/payments/PayDialog';
 import { wire } from '@/test/wire';
-import { earlierLine } from '@/test/earlier-line';
+import { earlierLine, sameLine } from '@/test/earlier-line';
 
 export const mockApi = mockCall();
 
 export const said = (amount: number) => earlierLine(moneyText(amount, 'EGP'));
+/** Of an amount that is the one entered, for the lessons that are ticked. */
+export const saidSame = (amount: number) => sameLine(moneyText(amount, 'EGP'));
 const ticked = (...rows: TeacherEarningView[]) => new Map(rows.map((row) => [row.id, row]));
 export const payment = (amount: number): TeacherPaymentResult => ({
   payment: { ...PAYMENT, amount },

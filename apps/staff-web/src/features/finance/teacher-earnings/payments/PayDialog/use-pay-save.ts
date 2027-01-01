@@ -19,16 +19,15 @@ import type { PayDialogProps } from './PayDialog.types';
 const entryOf = ({ body }: PayInput) => ({ ...body, currency: 'EGP' });
 
 /**
- * The server answered with the payment that was sent, and it stands. It does not say which lessons
- * it paid, so an earlier try for others leaves that open.
+ * The server answered with the payment that was sent, and it stands; its day and method aside. It
+ * does not say which lessons it paid, so an earlier try for others leaves that open.
  */
-const isSent = (
+const isAlike = (
   { payment }: TeacherPaymentResult,
   { input, bookedBy }: AnsweredSend<PayInput>,
 ): boolean =>
   payment.voided_at === null &&
   !bookedOtherwise({ amount: input.body.amount, currency: 'EGP' }, payment) &&
-  !sentOtherwise(input.body, bookedBy.map(entryOf)) &&
   bookedBy.every(({ earningIds }) => sameEarnings(earningIds, input.earningIds));
 
 const sendsOf = (bookedBy: readonly PayInput[]) =>
@@ -59,13 +58,16 @@ export function usePaySave(props: PayDialogProps, onEarlier: () => void) {
   const [counted, setCounted] = useState(false);
   const sent = useSentEntry(props);
   const ids = earningIdsOf(selected);
+  // Found on its way when the dialog opened: is it for the sessions that are ticked now?
+  // The page may drop a paid lesson's tick before the answer to its payment is here.
+  const isForThese = (result: TeacherPaymentResult, sent: AnsweredSend<PayInput>) =>
+    isAlike(result, sent) && (sent.own || sameEarnings(sent.input.earningIds, ids));
   const save = usePayTeacher(
     { teacherId: teacher.id, paid },
     {
-      // Found on its way when the dialog opened: is it for the sessions that are ticked now?
-      // The page may drop a paid lesson's tick before the answer to its payment is here.
       fits: (result, sent) =>
-        isSent(result, sent) && (sent.own || sameEarnings(sent.input.earningIds, ids)),
+        isForThese(result, sent) && !sentOtherwise(sent.input.body, sent.bookedBy.map(entryOf)),
+      mayBeThis: isForThese,
       onAnswer: ({ payment, replayed }, _input, { asked, mark, bookedBy }) => {
         if (asked) onSaved(replayed);
         else onEarlier();
@@ -88,6 +90,7 @@ export function usePaySave(props: PayDialogProps, onEarlier: () => void) {
     /** What the sessions still owe, when that is known. */
     rest: unsure ? undefined : left,
     earlier: save.earlier?.payment,
+    same: save.mayBeThis,
     sent,
   };
 }

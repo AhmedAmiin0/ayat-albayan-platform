@@ -21,11 +21,17 @@ type Package = SalesMoneySubscriptionView;
 const onlyOne = (packages: readonly Package[]): Package | undefined =>
   packages.length === 1 ? packages[0] : undefined;
 
-/** The package picked as the family lists it now: a new one may not be on the list yet. */
-const listedNow = (
+/**
+ * The package picked as the family lists it now: a new one may not be on the list yet, or no more,
+ * and then stands here as it was made, which is never `current`.
+ */
+function listedNow(
   { packages, fixed }: Pick<SalesTransferStepProps, 'packages' | 'fixed'>,
-  picked: Package | undefined,
-): Package | undefined => packages.find(({ id }) => id === picked?.id) ?? fixed ?? undefined;
+  { picked, current }: { picked: Package | undefined; current: boolean },
+) {
+  const listed = packages.find(({ id }) => id === picked?.id);
+  return { listed: listed ?? fixed ?? undefined, current: current && listed !== undefined };
+}
 
 /** What the family's list of now says is owed: it lists only packages that owe. */
 const leftOf = (packages: readonly Package[], sub: Package | undefined): number =>
@@ -34,25 +40,33 @@ const leftOf = (packages: readonly Package[], sub: Package | undefined): number 
 const bindFor = ({ bindOf }: SalesTransferStepProps, picked: Package | undefined): Bind =>
   picked && bindOf ? bindOf(picked.student.id) : {};
 
-/** `left`: what the package owes, once its list was read after the payment. */
-const bookedText = ({ amount, currency }: SalesPaymentView, left: number | undefined): string =>
+interface Found {
+  /** What the package owes, once its list was read after the payment. */
+  left: number | undefined;
+  same: boolean;
+}
+
+const bookedText = ({ amount, currency }: SalesPaymentView, { left, same }: Found): string =>
   earlierWords(t.payments, {
     amount: moneyText(amount, currency),
     rest: left === undefined ? undefined : moneyText(left, currency),
+    same,
   });
 
 interface Outcome {
   earlier: SalesPaymentView | undefined;
+  mayBeThis: boolean;
   error: Error | null;
 }
 
 /** What the last transfer came to when it is not the one entered, and why the list is old. */
 function problemsOf(
-  { earlier, error }: Outcome,
+  { earlier, mayBeThis, error }: Outcome,
   family: Pick<ReturnType<typeof familyRead>, 'current' | 'problem'>,
   left: number,
 ): string[] {
-  const booked = earlier && bookedText(earlier, family.current ? left : undefined);
+  const found = { left: family.current ? left : undefined, same: mayBeThis };
+  const booked = earlier && bookedText(earlier, found);
   const lines = [booked ?? (error && transferErrorText(error)), family.problem];
   return lines.filter((text) => typeof text === 'string');
 }
@@ -75,8 +89,7 @@ function useTransferSave(props: SalesTransferStepProps, { picked, onEarlier }: P
   const list = useFamilyList(props.chat);
   const save = useSalesPayment({
     subscriptionId: picked?.id ?? '',
-    listed: listedNow(props, picked),
-    current: list.current,
+    ...listedNow(props, { picked, current: list.current }),
     bind,
     onSaved: props.onSaved,
     onEarlier,

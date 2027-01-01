@@ -5,6 +5,7 @@ import type { PaymentKind } from '@ab/catalog';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
 import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPaymentDialog';
+import { moneyText } from '@/features/finance/subscriptions';
 import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { appClient, paymentsServer } from '@/features/finance/subscriptions/payments-fixture';
 
@@ -18,6 +19,14 @@ const PRESS: Record<PaymentKind, string> = {
   payment: t.payments.record,
   refund: t.finance.refund,
 };
+
+/** What is said of a booked 40 when 40 is what was entered. */
+const SAME: Record<PaymentKind, string> = {
+  payment: t.payments.bookedSame,
+  refund: t.finance.refundedSame,
+};
+const sameOf = (kind: PaymentKind) =>
+  SAME[kind].split('. ')[0]?.replace('{amount}', moneyText(40, 'SAR')) ?? 'none';
 
 /** The window on a package with `paid`; 40 is entered and pressed. */
 function pressForty(client: ReturnType<typeof appClient>, kind: PaymentKind, paid: number) {
@@ -75,14 +84,14 @@ describe.each<PaymentKind>(['payment', 'refund'])('a lost %s, its window opened 
     });
     mockApi.onWrite(({ body }) => server.book(body));
     fireEvent.click(dialog.getByRole('button', { name: PRESS[kind] }));
-    await vi.waitFor(async () => expect((await alert()).textContent).toContain('40'));
+    await vi.waitFor(async () => expect((await alert()).textContent).toContain(sameOf(kind)));
     expect(onSaved).not.toHaveBeenCalled();
     expect(server.booked()).toEqual(['sub-1: 40']);
   });
 
   it('was booked: the window names it and stays', async () => {
     const { alert, onSaved } = await pressedTwice(true);
-    expect((await alert()).textContent).toContain('40');
+    expect((await alert()).textContent).toContain(sameOf(kind));
     expect(onSaved).not.toHaveBeenCalled();
     expect(server.booked()).toEqual(['sub-1: 40']);
   });

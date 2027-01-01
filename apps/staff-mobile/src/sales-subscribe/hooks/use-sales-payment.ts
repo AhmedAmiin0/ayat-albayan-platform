@@ -1,6 +1,6 @@
-import { salesPaymentCalls } from '@ab/client-core';
+import { bookedOtherwise, salesPaymentCalls } from '@ab/client-core';
 import { REMEMBERED_MS } from '@ab/client-core/money-save';
-import type { SalesMoneySubscriptionView } from '@ab/shared';
+import type { SalesMoneySubscriptionView, SalesPaymentRecorded } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
@@ -32,6 +32,22 @@ interface SalesPaymentOptions {
   onBooked: (subscriptionId: string, answer: BookedAnswer) => void;
 }
 
+const answerOf = (
+  payment: SalesPaymentRecorded,
+  input: SentTransfer,
+  listReadAt: number,
+): BookedAnswer => ({
+  clientRequestId: input.entry.clientRequestId,
+  nextId: requestId(),
+  booking: {
+    payment,
+    earlier: isEarlierTry(payment, input),
+    same: !bookedOtherwise(input, payment),
+    listReadAt,
+    seen: false,
+  },
+});
+
 /** R-ASST-04: each photo uploads once; the API sets the bank method. */
 export function useSalesPayment(options: SalesPaymentOptions) {
   const { sub, bind, clientRequestId, onBooked } = options;
@@ -56,16 +72,7 @@ export function useSalesPayment(options: SalesPaymentOptions) {
         clientRequestId: input.entry.clientRequestId,
         ...bind,
       });
-      return {
-        clientRequestId: input.entry.clientRequestId,
-        nextId: requestId(),
-        booking: {
-          payment,
-          earlier: isEarlierTry(payment, input),
-          listReadAt: familiesReadAt(client),
-          seen: false,
-        },
-      };
+      return answerOf(payment, input, familiesReadAt(client));
     },
     onSuccess: (answer, input) => onBooked(input.subscriptionId, answer),
     onSettled: (_answer, _error, { phone }) => refreshFamily(client, phone),

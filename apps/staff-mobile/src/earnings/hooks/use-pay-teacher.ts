@@ -37,14 +37,22 @@ interface PayTeacherOptions {
 const entryOf = (input: PayInput) => ({ ...input, currency: 'EGP' });
 
 /**
- * An earlier payment that is not the one sent, or voided since. An answer does not say which
- * lessons it paid, so a try for others leaves that open. Teacher money is EGP.
+ * The payment that was sent, not voided since; its day and method aside. An answer does not say
+ * which lessons it paid, so a try for others leaves that open. Teacher money is EGP.
  */
-const isOther = ({ payment }: Answer, { input, bookedBy }: AnsweredSend<PayInput>): boolean =>
-  payment.voided_at !== null ||
-  bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment) ||
-  sentOtherwise(input, bookedBy.map(entryOf)) ||
-  bookedBy.some(({ earningIds }) => !sameEarnings(earningIds, input.earningIds));
+const isAlike = ({ payment }: Answer, { input, bookedBy }: AnsweredSend<PayInput>): boolean =>
+  payment.voided_at === null &&
+  !bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment) &&
+  bookedBy.every(({ earningIds }) => sameEarnings(earningIds, input.earningIds));
+
+/** Whether an answer is of the payment in the form, and whether it may be. */
+function verdictsOf(isEntered: PayTeacherOptions['fits']) {
+  const mayBeThis = (answer: Answer, sent: AnsweredSend<PayInput>) =>
+    isEntered(sent.input, sent.own) && isAlike(answer, sent);
+  const fits = (answer: Answer, sent: AnsweredSend<PayInput>) =>
+    mayBeThis(answer, sent) && !sentOtherwise(sent.input, sent.bookedBy.map(entryOf));
+  return { mayBeThis, fits };
+}
 
 const payTarget = (teacherId: string): string => `teacher-pay ${teacherId}`;
 
@@ -72,6 +80,16 @@ function useReceiptPath(teacherId: string) {
       : null;
 }
 
+const bodyOf = (
+  { amount, method, paidAt, earningIds }: PayInput,
+  { path, inDoubt }: { path: string | null; inDoubt: boolean },
+) => ({
+  ...{ amount, method: manualMethod.parse(method), paidAt },
+  ...(earningIds ? { earningIds } : {}),
+  ...(path ? { receiptPath: path } : {}),
+  ...(inDoubt ? { inDoubt } : {}),
+});
+
 /**
  * Records a teacher payment: the receipt goes up first (once, a retry after a failed POST does not
  * upload it again), then the payment with its clientRequestId, which goes out again until the API
@@ -89,16 +107,9 @@ export function usePayTeacher(options: PayTeacherOptions) {
     target: payTarget(teacherId),
     standing: paid,
     makeId: requestId,
-    save: async (input, clientRequestId) => {
+    save: async (input, clientRequestId, inDoubt) => {
       const path = await receiptPath(input, clientRequestId);
-      return calls.record(teacherId, {
-        clientRequestId,
-        amount: input.amount,
-        method: manualMethod.parse(input.method),
-        paidAt: input.paidAt,
-        ...(input.earningIds ? { earningIds: input.earningIds } : {}),
-        ...(path ? { receiptPath: path } : {}),
-      });
+      return calls.record(teacherId, { ...bodyOf(input, { path, inDoubt }), clientRequestId });
     },
     effects: {
       onSettled: () =>
@@ -109,7 +120,7 @@ export function usePayTeacher(options: PayTeacherOptions) {
         }),
     },
     replayed: ({ replayed }) => replayed,
-    fits: (answer, sent) => fits(sent.input, sent.own) && !isOther(answer, sent),
+    ...verdictsOf(fits),
     onAnswer: ({ payment, replayed }, _input, { asked, mark, bookedBy }) => {
       if (asked) onPaid(replayed);
       else onEarlier();
@@ -121,9 +132,9 @@ export function usePayTeacher(options: PayTeacherOptions) {
       setPaidEarlier((sum) => sum + taken);
     },
   });
-  const { send, saving, sending, blocked, last, error, earlier } = money;
+  const { send, saving, sending, blocked, last, error, earlier, mayBeThis } = money;
   return {
-    ...{ send, saving, sending, blocked, error, earlier: earlier?.payment },
+    ...{ send, saving, sending, blocked, error, earlier: earlier?.payment, mayBeThis },
     /** The sum of all that earlier tries turned out to have paid from this form. */
     paidEarlier,
     /** An earlier payment may be counted already in what the form opened with. */

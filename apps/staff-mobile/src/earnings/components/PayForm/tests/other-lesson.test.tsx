@@ -82,4 +82,7 @@ test('its answer lost, and pressed for the other lesson: that one still owes all
   await server.answers();
   expect(await screen.findByText(booked(30))).toBeTruthy();
   expect(screen.getByText(owes(50))).toBeTruthy();
+  const [lost, again] = mockApi.writes().map(({ body }) => body);
+  expect(lost).not.toHaveProperty('inDoubt');
+  expect(again).toHaveProperty('inDoubt', true);
 });

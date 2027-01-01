@@ -63,7 +63,7 @@ it('the amount was changed after a lost answer: it says what is booked and stays
   expect(await dialog.findByText(said)).toBeTruthy();
   expect(screen.queryByText(t.earnings.replayed)).toBeNull();
   expect(dialog.getByText(`${t.earnings.payAll}: ${moneyText(60, 'EGP')}`)).toBeTruthy();
-  const named = { amount: moneyText(50, 'EGP'), rest: moneyText(60, 'EGP') };
+  const named = { amount: moneyText(50, 'EGP'), rest: moneyText(60, 'EGP'), same: false };
   expect(dialog.getByText(earlierWords(t.payments, named))).toBeTruthy();
   const amount = dialog.getByRole('textbox', { name: new RegExp(t.payments.amount) });
   expect(amount).toHaveProperty('value', '');

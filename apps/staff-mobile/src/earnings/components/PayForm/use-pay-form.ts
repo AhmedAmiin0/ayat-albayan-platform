@@ -63,7 +63,7 @@ export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProp
     unread,
     readAgain: () => void read.refetch(),
     problems: problemsOf({
-      earlier: pay.earlier,
+      ...{ earlier: pay.earlier, same: pay.mayBeThis },
       rest: restOf({ owed, counted: pay.counted, ticked: selected.size > 0, read: state }),
       error: pay.error,
       unread,

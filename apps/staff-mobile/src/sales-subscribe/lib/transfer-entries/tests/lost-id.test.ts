@@ -14,7 +14,7 @@ const lost = (clientRequestId: string, of = sub) => ({
     ...{ attachments: [], phone: PHONE, entry: { ...entered(clientRequestId), sub: of } },
   },
 });
-const booking = { payment: salesPayment(), earlier: false, listReadAt: 7, seen: false };
+const booking = { payment: salesPayment(), earlier: false, same: true, listReadAt: 7, seen: false };
 const booked = (clientRequestId: string) => ({
   ...lost(clientRequestId),
   data: { clientRequestId, nextId: 'renewed', booking },

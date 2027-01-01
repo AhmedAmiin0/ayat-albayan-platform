@@ -48,13 +48,15 @@ interface Found {
   before: Booked | undefined;
   /** The package as it was read after that; undefined until then. */
   now: SubscriptionView | undefined;
+  /** The earlier amount is the one that was entered. */
+  same: boolean;
 }
 
 /** What an earlier try booked, or only how much more is paid since one without an answer. */
-function earlierText({ earlier, before, now }: Found): string | undefined {
+function earlierText({ earlier, before, now, same }: Found): string | undefined {
   const rest = now && money(dueOf(now, now.paid), now.currency);
   const amountOf = ({ amount, currency }: Booked) => money(amount, currency);
-  if (earlier) return earlierWords(t.payments, { amount: amountOf(earlier), rest });
+  if (earlier) return earlierWords(t.payments, { amount: amountOf(earlier), rest, same });
   return before && t.payments.paidMoreSince.replace('{amount}', amountOf(before));
 }
 
@@ -97,6 +99,7 @@ export function usePaymentForm(options: PaymentFormOptions) {
       earlier,
       before: known ? undefined : before,
       now: read === 'current' ? sub : undefined,
+      same: pay.mayBeThis,
     }),
     problem: problemOf({
       offline: read === 'offline' && unread,

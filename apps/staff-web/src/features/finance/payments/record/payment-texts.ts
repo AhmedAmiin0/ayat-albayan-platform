@@ -48,15 +48,18 @@ interface Earlier {
   kind: PaymentKind;
   /** The package as it was read after the earlier payment; undefined until then. */
   now: SubscriptionView | undefined;
+  /** Its amount is the one that was entered. */
+  same: boolean;
 }
 
 /** The booked amount as the family sent it, not the converted one. */
-export function earlierText(booked: PaymentView, { kind, now }: Earlier): string {
+export function earlierText(booked: PaymentView, { kind, now, same }: Earlier): string {
   const sent = booked.original ?? booked;
   const amount = moneyText(sent.amount, sent.currency);
-  if (kind === 'refund') return t.finance.refundedEarlier.replace('{amount}', amount);
+  const refunded = same ? t.finance.refundedSame : t.finance.refundedEarlier;
+  if (kind === 'refund') return refunded.replace('{amount}', amount);
   const rest = now && moneyText(dueOf(now, now.paid), now.currency);
-  return earlierWords(t.payments, { amount, rest });
+  return earlierWords(t.payments, { amount, rest, same });
 }
 
 const offlineText = (kind: PaymentKind): string =>

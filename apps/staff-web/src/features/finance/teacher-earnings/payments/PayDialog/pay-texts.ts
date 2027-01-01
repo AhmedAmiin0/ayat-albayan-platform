@@ -17,12 +17,19 @@ export const summaryOf = (count: number, owed: number): string =>
         .replace('{amount}', moneyText(owed, 'EGP'))
     : `${t.earnings.payAll}: ${moneyText(owed, 'EGP')}`;
 
-/** `rest`: what the sessions still owe, once that is known. */
+interface Found {
+  /** What the sessions still owe, once that is known. */
+  rest: number | undefined;
+  /** Its amount is the one that was entered. */
+  same: boolean;
+}
+
 export const earlierText = (
   { amount, currency }: TeacherPaymentView,
-  rest: number | undefined,
+  { rest, same }: Found,
 ): string =>
   earlierWords(t.payments, {
     amount: moneyText(amount, currency),
     rest: rest === undefined ? undefined : moneyText(rest, currency),
+    same,
   });

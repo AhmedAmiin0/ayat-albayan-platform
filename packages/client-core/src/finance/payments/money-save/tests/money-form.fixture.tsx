@@ -15,12 +15,13 @@ interface Paid {
 
 /** The form's own options, which a test may change. */
 type Shown = Partial<
-  Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'fits' | 'noTwins'>
+  Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'fits' | 'noTwins' | 'mayBeThis'>
 >;
 
 interface Asked {
   id: string;
   amount: number;
+  inDoubt: boolean;
   answer: (booked: Paid) => Promise<void>;
   lose: () => Promise<void>;
 }
@@ -46,11 +47,12 @@ export function moneyApp() {
     onSettled: (booked?: Paid, _error?: Error | null, sent?: MoneySend<Paid>) =>
       settledSaves(booked, sent?.input),
   };
-  const save = (input: Paid, id: string) =>
+  const save = (input: Paid, id: string, inDoubt: boolean) =>
     new Promise<Paid>((resolve, reject) => {
       asked.push({
         id,
         amount: input.amount,
+        inDoubt,
         answer: (booked) => settled(() => resolve(booked)),
         lose: () => settled(() => reject(new TypeError('no answer'))),
       });

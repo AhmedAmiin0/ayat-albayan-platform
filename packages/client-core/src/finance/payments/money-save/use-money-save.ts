@@ -47,7 +47,8 @@ const shownOf = <TInput, TAnswer>(
 export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   options: MoneySaveOptions<TInput, TAnswer, TShown>,
 ): MoneySave<TInput, TAnswer> {
-  const { target, makeId, save, effects, fits, noTwins, replayed, onAnswer, takenBack } = options;
+  const { target, makeId, save, effects, fits, mayBeThis } = options;
+  const { noTwins, replayed, onAnswer, takenBack } = options;
   const client = useQueryClient();
   const [cleared, setCleared] = useState<number>();
   const { mutate } = useMutation({
@@ -56,11 +57,12 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
     gcTime: REMEMBERED_MS,
     // Offline it fails at once and says so; a paused one would hold the form without a word.
     networkMode: 'always',
-    mutationFn: ({ input, mark }: MoneySend<TInput>) => save(input, mark.clientRequestId),
+    mutationFn: ({ input, mark }: MoneySend<TInput>) =>
+      save(input, mark.clientRequestId, mark.inDoubt === true),
   });
   const saves = useSaves<TInput, TAnswer>(target);
   const { form, forms, found, waited } = useVisit(target, saves);
-  const followed = useFollowedSave(saves, { forms, found, fits, replayed });
+  const followed = useFollowedSave(saves, { forms, found, fits, replayed, mayBeThis });
   const last = followed?.id === cleared ? undefined : followed;
   const standing = standingAt(options, last);
   const repeated = useRepeatedMark(saves, {
@@ -85,9 +87,8 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
       if (!blocked && !isOutOfDate(client, { target, drawn: saves })) post(input);
     },
     known: needsNoSums(stay, repeated),
-    saving,
-    finished,
-    blocked,
+    mayBeThis: last?.mayBeThis === true,
+    ...{ saving, finished, blocked },
     clear: () => setCleared(followed?.id),
   };
 }
