@@ -10858,7 +10858,6 @@
     "save": "Save the days",
     "clashTitle": "The lesson days could not be booked after the payment",
     "clashText": "one of the picked times is now taken, so pick the lesson days again",
-    "teacherText": "girls are taught by women only, so pick a woman teacher and book the lesson days",
     "failText": "the picked lesson days could not be booked after the payment, so open the lesson days and book them"
   },
   "reportPage": {
@@ -12519,23 +12518,23 @@
   },
   "genderRule": {
     "name": "Who teaches the girls?",
-    "hint": "When booking for a girl only women teachers will show. Today's lessons do not change.",
+    "hint": "When booking for a girl only women teachers will show. Current lessons do not change.",
     "onlyWomen": "Women teachers only",
     "menToo": "Men and women teachers",
     "listNote": "Only women teach girls, so only women teachers show here.",
     "nobody": "No woman teacher is available for this program right now.",
-    "hers": "Her teacher today",
+    "hers": "Her current teacher",
     "hersNote": "He may go on with her until you choose a woman teacher for her.",
-    "hersStays": "Her teacher today stays",
-    "woman": "Woman teacher",
-    "man": "Man teacher",
+    "hersStays": "Her current teacher stays",
     "refused": "Not saved: only women teach girls. Choose a woman teacher.",
     "genderRefused": "Choose a woman teacher for her first, then change the gender.",
     "audit": "Change of the rule for girls' teachers",
     "mergeRefused": "Not merged: lessons with a man teacher would move to this girl. Move them to a woman teacher first, then merge.",
+    "mergeRefusedFile": "Not merged: the teacher in this girl's file is a man, and only women teach girls. Choose a woman teacher in her file first, then merge the two files.",
     "teacherRefused": "Not saved: girls study with this teacher now, and only women teach girls.",
     "genderRefusedLessons": "She has lessons ahead with a man teacher. Move them to a woman teacher under «Change teacher» first, then change the gender.",
     "createdNotMerged": "The file «{name}» was added but not merged: lessons with a man teacher would move to this girl. Move them to a woman teacher first, then merge the two files.",
+    "createdNotMergedFile": "The file «{name}» was added but not merged: the teacher in the other file is a man, and only women teach girls. Choose a woman teacher there first, then merge the two files.",
     "filterGroup": "Girls",
     "filter": "Needs a woman teacher",
     "withMan": "Girls taught by a man now: {n}",
@@ -12551,13 +12550,13 @@
     "whatChanges": "What will happen",
     "answerNow": "The rule now: {value}",
     "answerNext": "After saving: {value}",
-    "looserBooking": "When booking for a girl men and women teachers will show. Today's lessons do not change.",
+    "looserBooking": "When booking for a girl men and women teachers will show. Current lessons do not change.",
     "looserFilter": "The filter «Needs a woman teacher» goes away from the students page.",
     "stricterGirls": "Girls taught by a man now: {n}. You find them on the page «Students», under the filter «Needs a woman teacher».",
     "showGirls": "Show the girls",
     "askTitle": "Let men teach girls?",
-    "askLead": "The app never picks a man for a girl by itself; a person always chooses him.",
+    "askLead": "Men will show for girls again, as before this rule, and lessons with them can be booked.",
     "askYes": "Allow men and women teachers",
-    "changedMeanwhile": "This rule was changed to «{value}» before you saved. Check your choice, then save."
+    "changedMeanwhile": "Someone else changed this rule before you saved. It is now «{value}»."
   }
 }

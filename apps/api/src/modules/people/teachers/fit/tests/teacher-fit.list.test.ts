@@ -50,16 +50,19 @@ describe('a list of teachers for one student (R-OPEN)', () => {
     }
   });
 
-  it('with the rule off: women first, then the men', async () => {
-    const { ids } = await listFor({ studentId: 'girl' }, { ruleOn: false });
-    expect(ids).toEqual([WOMAN, MAN, OTHER_MAN]);
+  it('with the rule off is the list as it came, also with a man who teaches her', async () => {
+    for (const hers of [[], [MAN]]) {
+      const world = { ruleOn: false, planned: { girl: hers } };
+      expect((await listFor({ studentId: 'girl' }, world)).found).toEqual(TEACHERS);
+      expect((await listFor({ studentGender: 'female' }, world)).found).toEqual(TEACHERS);
+    }
   });
 
   it('says on each card how the list was made for a girl, and nothing for anybody else', async () => {
     const said = async (who: Parameters<typeof listFor>[0], ruleOn = true) =>
       (await listFor(who, { ruleOn })).found.map((t) => t.girl_list);
     expect(await said({ studentGender: 'female' })).toEqual(['women_only']);
-    expect(await said({ studentGender: 'female' }, false)).toEqual(Array(3).fill('women_first'));
+    expect(await said({ studentGender: 'female' }, false)).toEqual(Array(3).fill(undefined));
     expect(await said({ studentGender: 'male' })).toEqual(Array(3).fill(undefined));
   });
 
@@ -88,7 +91,7 @@ describe('what a list for a girl is, asked beside the list itself', () => {
   it('says how her teachers are listed, also when nobody would be in the list', async () => {
     const kind = (world: FitWorld) => watchedFit({ teachers: {}, ...world }).fit.listFor('girl');
     expect(await kind({})).toBe('women_only');
-    expect(await kind({ ruleOn: false })).toBe('women_first');
+    expect(await kind({ ruleOn: false })).toBeNull();
   });
 
   it('says nothing for a boy, a student without a gender and nobody, and reads no setting', async () => {

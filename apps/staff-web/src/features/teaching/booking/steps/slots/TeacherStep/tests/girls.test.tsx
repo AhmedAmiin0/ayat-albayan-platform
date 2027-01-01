@@ -13,7 +13,6 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 
 const answers = (lists: Record<string, unknown[]>) => mockApi.onRead(byPart(lists));
 const ONLY = { girl_list: 'women_only' } as const;
-const FIRST = { girl_list: 'women_first' } as const;
 const teacher = (name: string) => screen.findByRole('radio', { name: new RegExp(name) });
 const genderChips = () => screen.queryByRole('group', { name: t.booking.genderPref });
 const G = t.genderRule;
@@ -75,13 +74,12 @@ describe('the teacher step for a girl while only women teach girls (R-OPEN)', ()
   });
 });
 
-describe('the teacher step for a girl while men may teach girls too', () => {
-  it('says woman or man on each card, keeps the choice, picks no man beforehand', async () => {
-    answers({ [SARA.id]: cardsOf(FIRST, WOMAN, MAN) });
+describe('the teacher step for a girl while the rule is off', () => {
+  it('is everybody’s: the hinted man is picked, no word on a card, the choice of gender', async () => {
+    answers({ [SARA.id]: [MAN, WOMAN] });
     showStep({ draft: { students: [SARA] }, hint: { teacherId: MAN.id, startsAt: null } });
-    expect(await teacher(`عمر.*${G.man}`)).toHaveProperty('checked', false);
-    expect(await teacher(`أبرار.*${G.woman}`)).toBeTruthy();
-    expect(screen.queryByText(G.listNote)).toBeNull();
+    await vi.waitFor(async () => expect(await teacher('عمر')).toHaveProperty('checked', true));
+    expect([G.listNote, G.hers].map((x) => screen.queryByText(x))).toEqual([null, null]);
     expect(genderChips()).toBeTruthy();
   });
 });

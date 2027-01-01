@@ -1,14 +1,14 @@
 import type { Gender } from '@ab/catalog';
 import type { TeacherCard } from '@ab/schedule';
 import { z } from 'zod';
-import { cardTag, teacherListKind } from './teacher-list';
+import { teacherListKind } from './teacher-list';
 import { type TeacherListKind, teacherListKindSchema } from './teacher-list.schemas';
 import type { EmptyChoice, OthersNote, TaggedName, TeacherListWords } from './teacher-list.types';
 
 const NOTE_OF = z
   .record(teacherListKindSchema, z.enum(['listNote', 'nobody']).nullable())
   .readonly()
-  .decode({ women_only: 'listNote', nobody: 'nobody', women_first: null, ordinary: null });
+  .decode({ women_only: 'listNote', nobody: 'nobody', ordinary: null });
 
 /** The line above the cards; absent where there is nothing to explain. */
 export function teacherListNote(
@@ -30,8 +30,7 @@ export function otherTeachersNote(
 
 /** A plain select has no cards: the tag stands behind the name. */
 export function teacherWithTag({ name, card, words }: TaggedName): string {
-  const tag = cardTag(card);
-  return tag === null ? name : `${name} · ${words[tag]}`;
+  return card.current_man ? `${name} · ${words.hers}` : name;
 }
 
 const hasHerMan = (cards: readonly TeacherCard[] | undefined): boolean =>

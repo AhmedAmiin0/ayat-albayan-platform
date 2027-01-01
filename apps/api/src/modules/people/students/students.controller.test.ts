@@ -34,7 +34,7 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
       .overrideProvider(SettingsService)
-      .useValue(fakeSettings({ meeting_link_auto: true }))
+      .useValue(fakeSettings({ meeting_link_auto: true, gender_rule: true }))
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     await app.init();

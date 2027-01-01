@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import {
   aFit,
+  aFitNobodyChose,
   aManForAGirl,
   MAN,
   REFUSED,
@@ -29,5 +30,15 @@ describe('the teacher of a new package (R-OPEN)', () => {
     const teachers = new SalesTeacherAssign(db, aManForAGirl(MAN, ['girl']));
     const pick = teachers.ensure({ studentId: 'girl', teacherId: MAN });
     await expect(pick).rejects.toMatchObject(REFUSED);
+  });
+
+  it('takes him and names everybody while nobody turned the rule on', async () => {
+    const { db } = fakeDb({ teachers: [{ data: { id: MAN } }, { data: TEACHERS }] });
+    const teachers = new SalesTeacherAssign(db, aManForAGirl(MAN, ['girl'], aFitNobodyChose));
+    await expect(teachers.ensure({ studentId: 'girl', teacherId: MAN })).resolves.toBeUndefined();
+    const named = [MAN, WOMAN].map((id) => expect.objectContaining({ id }));
+    const listed = await teachers.options({ studentId: 'girl' });
+    expect(listed).toEqual(named);
+    expect(listed[0]).not.toHaveProperty('girl_list');
   });
 });

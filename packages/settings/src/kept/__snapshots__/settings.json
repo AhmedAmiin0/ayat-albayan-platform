@@ -561,7 +561,7 @@
     "form": false,
     "patch": false,
     "type": "bool",
-    "default": true,
+    "default": false,
     "labelKey": "genderRule.name",
     "hintKey": "genderRule.hint"
    }

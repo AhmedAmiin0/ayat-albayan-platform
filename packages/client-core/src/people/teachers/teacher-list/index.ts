@@ -1,7 +1,7 @@
-export { genderRefusalWord, isGenderRefusal } from './gender-refusal';
+export { genderRefusalWord, isGenderRefusal, isManInFile } from './gender-refusal';
 export { bothAnswers, joinTeacherLists } from './join-teacher-lists';
 export { mayPreselect, stillListed, teacherListKind } from './teacher-list';
-export type { TeacherCardTag, TeacherListKind } from './teacher-list.schemas';
+export type { TeacherListKind } from './teacher-list.schemas';
 export {
   nobodyPicked,
   otherTeachersNote,
@@ -11,7 +11,7 @@ export {
 } from './teacher-list-words';
 export {
   askedOnceMore,
-  isForGirl,
+  isLeftOut,
   isListEmpty,
   teachersFor,
   teachersForAll,

@@ -2,11 +2,10 @@ import type { Gender } from '@ab/catalog';
 import type { GirlList, TeacherCard } from '@ab/schedule';
 import type { studentRoutes } from '@ab/shared';
 import type { RouteQueryOptions } from '../../../core/query';
-import type { TeacherCardTag } from './teacher-list.schemas';
 
 /** The texts `genderRule` of the signed-in person's language. */
 export type TeacherListWords = Readonly<
-  Record<'listNote' | 'nobody' | 'hersNote' | 'hersStays' | TeacherCardTag, string>
+  Record<'listNote' | 'nobody' | 'hersNote' | 'hersStays' | 'hers', string>
 >;
 
 export interface TaggedName {
@@ -61,8 +60,8 @@ export interface TeacherListAnswer {
   /** The API's answer; absent while it loads and after a failure. */
   data: readonly TeacherCard[] | undefined;
   isPending: boolean;
-  /** One of the children is known to be a girl. */
-  isGirl: boolean;
+  /** The list is empty because only women teach girls. */
+  isLeftOut: boolean;
   /** The gender wished for a teacher. */
   asked?: Gender | null | undefined;
   words: TeacherListWords;

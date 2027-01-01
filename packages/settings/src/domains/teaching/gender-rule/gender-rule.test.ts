@@ -10,19 +10,19 @@ import { seedEntry } from '../../../seed/seed-entries';
 const ruleOf = (value: unknown) => readSettings([{ key: 'gender_rule', value }]).gender_rule;
 
 describe('gender_rule', () => {
-  it('is on when nobody chose: no row, an empty value and a broken one', () => {
-    expect(readSettings([]).gender_rule).toBe(true);
-    for (const value of [null, undefined, 'false', 0, '', {}, []]) expect(ruleOf(value)).toBe(true);
+  it('is off when nobody chose: no row, an empty value and a broken one', () => {
+    expect(readSettings([]).gender_rule).toBe(false);
+    for (const value of [null, undefined, 'true', 1, '', {}, []]) expect(ruleOf(value)).toBe(false);
   });
 
-  it('is off only by a stored false', () => {
+  it('is on only by a stored true', () => {
     expect(ruleOf(false)).toBe(false);
     expect(ruleOf(true)).toBe(true);
   });
 
   it('is written by its own route only: a common save answers moved', () => {
     expect(ownedKeyOfField('genderRule')).toBe('gender_rule');
-    expect(splitSettingsPatch({ genderRule: false })).toMatchObject({
+    expect(splitSettingsPatch({ genderRule: true })).toMatchObject({
       changes: {},
       saved: [],
       moved: ['gender_rule'],
@@ -34,7 +34,7 @@ describe('gender_rule', () => {
     expect(seedEntry('gender_rule', settingDef('gender_rule'))).toMatchObject({
       module: 'scheduling',
       scope: 'module',
-      default_value: true,
+      default_value: false,
       ownedBy: 'gender_rule',
     });
   });

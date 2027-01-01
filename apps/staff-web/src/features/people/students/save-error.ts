@@ -1,4 +1,4 @@
-import { genderRefusalWord, isGenderRefusal } from '@ab/client-core';
+import { genderRefusalWord, isGenderRefusal, isManInFile } from '@ab/client-core';
 import type { Gender } from '@ab/catalog';
 import { t } from '@ab/web-kit';
 
@@ -13,11 +13,14 @@ export function saveErrorText(error: unknown, sent: Sent = {}): string {
 }
 
 /** The lessons of both files become one student's: a man's cannot move to a girl (R-OPEN). */
-export const mergeErrorText = (error: unknown): string =>
-  isGenderRefusal(error) ? t.genderRule.mergeRefused : t.common.error;
+export function mergeErrorText(error: unknown): string {
+  if (!isGenderRefusal(error)) return t.common.error;
+  return t.genderRule[isManInFile(error) ? 'mergeRefusedFile' : 'mergeRefused'];
+}
 
 /** Create + merge (R-STU-03): the new file was added before the merge was refused, and stays. */
-export const createdMergeErrorText = (error: unknown, name: string): string =>
-  isGenderRefusal(error)
-    ? t.genderRule.createdNotMerged.replace('{name}', name.trim())
-    : t.common.error;
+export function createdMergeErrorText(error: unknown, name: string): string {
+  if (!isGenderRefusal(error)) return t.common.error;
+  const text = t.genderRule[isManInFile(error) ? 'createdNotMergedFile' : 'createdNotMerged'];
+  return text.replace('{name}', name.trim());
+}

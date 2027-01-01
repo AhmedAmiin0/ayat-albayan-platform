@@ -1,5 +1,4 @@
 import type { Gender } from '@ab/catalog';
-import type { ChosenBy } from './teacher-fits.schemas';
 
 export interface TeacherMatch {
   teacher: Gender | null;
@@ -7,7 +6,6 @@ export interface TeacherMatch {
   student: Gender | null;
   /** The academy's setting gender_rule. */
   ruleOn: boolean;
-  chosenBy: ChosenBy;
   /** This teacher teaches this student already: an existing pair is never broken up. */
   isHers: boolean;
 }
@@ -23,5 +21,4 @@ export interface TeacherListFor<T extends ListedTeacher> {
   student: Gender | null;
   /** The ids of the teachers who teach this student today. */
   hers: readonly string[];
-  ruleOn: boolean;
 }

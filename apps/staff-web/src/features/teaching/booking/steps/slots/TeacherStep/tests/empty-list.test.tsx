@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('the teacher step when nobody may teach her (R-OPEN)', () => {
   it('says so when no woman is free, also for a girl who is only typed in', async () => {
-    answers({ 'studentGender=female': [] });
+    answers({ 'studentGender=female': [], 'program=quran': [MAN] });
     const newStudent = { name: '', guardianName: '', guardianPhone: '', gender: 'female' as const };
     showStep({ draft: { newStudent } });
     expect(await screen.findByText(G.nobody)).toBeTruthy();
@@ -31,12 +31,20 @@ describe('the teacher step when nobody may teach her (R-OPEN)', () => {
   });
 
   it('an empty list of a girl shows the words alone, with no choice of gender above', async () => {
-    answers({ [SARA.id]: [] });
+    answers({ [SARA.id]: [], 'program=quran': [MAN] });
     showStep({ draft: { students: [SARA] } });
     expect(await screen.findByText(G.nobody)).toBeTruthy();
     expect(genderChips()).toBeNull();
     expect(screen.queryByText(G.listNote)).toBeNull();
     expect(screen.getByRole('group', { name: t.booking.program })).toBeTruthy();
+  });
+
+  it('a program nobody teaches at all is no matter of women, for a girl too', async () => {
+    answers({ [SARA.id]: [], 'program=quran': [] });
+    showStep({ draft: { students: [SARA] } });
+    expect(await screen.findByText(t.booking.noTeachers)).toBeTruthy();
+    expect(screen.queryByText(G.nobody)).toBeNull();
+    expect(genderChips()).toBeTruthy();
   });
 
   it('says so for a girl on file whose gender the page does not know', async () => {
@@ -65,7 +73,7 @@ describe('the teacher step when nobody may teach her (R-OPEN)', () => {
   });
 
   it('an empty list of men points to the choice, not to missing women', async () => {
-    answers({ [SARA.id]: [] });
+    answers({ [SARA.id]: [], 'program=quran': [MAN] });
     showStep({ draft: { students: [SARA], genderPref: 'male' } });
     expect(await screen.findByText(t.booking.noTeachers)).toBeTruthy();
     expect(genderChips()).toBeTruthy();

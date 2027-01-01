@@ -1,6 +1,5 @@
 import type { Gender } from '@ab/catalog';
 import {
-  isManForGirl,
   teacherChoices,
   teacherFits,
   type GirlList,
@@ -16,6 +15,7 @@ import { TeacherFitRepo } from './teacher-fit.repo';
 import { TeacherFitSettings } from './teacher-fit.settings';
 import type {
   FileChange,
+  FilePairs,
   GirlWithMan,
   NewPair,
   NewPairs,
@@ -23,8 +23,7 @@ import type {
   TeacherChoice,
 } from './teacher-fit.types';
 
-const fits = (pair: Pair): boolean => teacherFits({ ...pair, ruleOn: true, chosenBy: 'person' });
-const kindOf = (ruleOn: boolean): GirlList => (ruleOn ? 'women_only' : 'women_first');
+const fits = (pair: Pair): boolean => teacherFits({ ...pair, ruleOn: true });
 
 /**
  * Refuses a new pair of a male teacher and a girl with 409 gender_rule, before the save writes
@@ -39,8 +38,8 @@ export class TeacherFit {
   ) {}
 
   /**
-   * The teachers a person may choose for one student, in the order to show them; a list for nobody
-   * stays as it is.
+   * The teachers a person may choose for one student, in the order to show them. While the rule is
+   * off, and for everybody but a girl, the list stays as it came.
    */
   async choices<T extends ListedTeacher>(
     teachers: readonly T[],
@@ -49,27 +48,24 @@ export class TeacherFit {
     const ids = studentId ? [studentId] : [];
     const [file] = await this.repo.students(ids);
     const { gender, teacher_id } = file ?? { gender: studentGender, teacher_id: null };
-    if (gender !== 'female') return [...teachers];
-    const [planned, ruleOn] = await Promise.all([
-      this.repo.plannedMen(ids),
-      this.settings.forList(),
-    ]);
+    if (!(await this.onlyWomen(gender))) return [...teachers];
+    const planned = await this.repo.plannedMen(ids);
     const hers = [...planned.values()].flat().concat(teacher_id ?? []);
-    return teacherChoices({ teachers, student: gender, hers, ruleOn }).map((t) => ({
+    return teacherChoices({ teachers, student: 'female', hers }).map((t) => ({
       ...t,
-      girl_list: kindOf(ruleOn),
-      ...(isManForGirl(t.gender, gender) && hers.includes(t.id) ? { current_man: true } : {}),
+      girl_list: 'women_only' as const,
+      ...(t.gender === 'male' && hers.includes(t.id) ? { current_man: true } : {}),
     }));
   }
 
-  /** How the teachers of this girl are listed, told beside an empty list too; else null. */
+  /** That the teachers of this girl are only women, told beside an empty list too; else null. */
   async listFor(studentId: string): Promise<GirlList | null> {
     const [file] = await this.repo.students([studentId]);
-    return file?.gender === 'female' ? kindOf(await this.settings.forList()) : null;
+    return (await this.onlyWomen(file?.gender)) ? 'women_only' : null;
   }
 
   /** While the rule is on, a wish for a teacher's gender saved in a girl's file says nothing. */
-  async onlyWomen(student: Gender | null): Promise<boolean> {
+  async onlyWomen(student: Gender | null | undefined): Promise<boolean> {
     return student === 'female' && (await this.settings.forList());
   }
 
@@ -99,9 +95,7 @@ export class TeacherFit {
       this.repo.plannedMen([before.id]),
       this.genderOf(next.teacher_id),
     ]);
-    const { file, lessons } = filePairs({ edit, planned, teacher });
-    const manIn = { man_in: fits(file) ? 'lessons' : 'file' } as const;
-    await this.assertFits([file, ...lessons], manIn);
+    await this.assertHeld(filePairs({ edit, planned, teacher }));
   }
 
   async assertTeacherGender(teacherId: string, gender: Gender | undefined): Promise<void> {
@@ -120,7 +114,7 @@ export class TeacherFit {
     const [kept, merged] = ids.map((id) => files.find((file) => file.id === id));
     if (!kept) return;
     const teacher = await this.genderOf(kept.teacher_id);
-    await this.assertFits(mergePairs({ kept, merged, planned, teacher }));
+    await this.assertHeld(mergePairs({ kept, merged, planned, teacher }));
   }
 
   /** The girls who still have a man: they go on until the office has found a woman for them. */
@@ -136,6 +130,11 @@ export class TeacherFit {
   private async genderOf(teacherId: string | null): Promise<Gender | null> {
     if (!teacherId) return null;
     return (await this.repo.genders([teacherId])).get(teacherId) ?? null;
+  }
+
+  /** The refusal says where the man stands, so that the page can say what to do first. */
+  private assertHeld({ file, lessons }: FilePairs): Promise<void> {
+    return this.assertFits([file, ...lessons], { man_in: fits(file) ? 'lessons' : 'file' });
   }
 
   /** The setting is read only when the answer depends on it. */

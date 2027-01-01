@@ -56,7 +56,7 @@ export interface MergedFiles {
   teacher: Gender | null;
 }
 
-/** The pairs a changed file would hold: with the teacher it names, and with the men still ahead. */
+/** The pairs a file would hold: with the teacher it names, and with the men still ahead. */
 export interface FilePairs {
   file: Pair;
   lessons: Pair[];

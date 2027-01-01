@@ -2,8 +2,11 @@ import { vi } from 'vitest';
 import type { Gender } from '@ab/catalog';
 import type { GirlsWithManRepo } from '@/modules/people/teachers/fit/girls-with-man.repo';
 import type { TeacherFitRepo } from '@/modules/people/teachers/fit/teacher-fit.repo';
+import { readerOf } from '@/common/settings/settings.fakes';
+import type { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { TeacherFit } from '@/modules/people/teachers/fit/teacher-fit.service';
-import type { TeacherFitSettings } from '@/modules/people/teachers/fit/teacher-fit.settings';
+import { TeacherFitSettings } from '@/modules/people/teachers/fit/teacher-fit.settings';
+import { TeachersSettings } from '@/modules/people/teachers/teachers.settings';
 import type { StudentFile } from '@/modules/people/teachers/fit/teacher-fit.types';
 
 export interface FitWorld {
@@ -81,9 +84,21 @@ export function watchedFit(world: FitWorld = {}) {
 /** The check as another module injects it, over plain lists. */
 export const aFit = (world: FitWorld = {}): TeacherFit => watchedFit(world).fit;
 
+/** The same where nobody ever chose: the real reader of the setting, with no row stored. */
+export function aFitNobodyChose(world: FitWorld = {}): TeacherFit {
+  const whole = filled(world);
+  const store: Pick<ConfigStore, 'fresh'> = { fresh: () => of({ rev: 0, rows: [] }) };
+  const settings = new TeacherFitSettings(readerOf(TeachersSettings), store as ConfigStore);
+  return new TeacherFit(fitRepo(whole), girlsRepo(whole) as unknown as GirlsWithManRepo, settings);
+}
+
 /** Every named teacher is a man and every named student a girl he does not teach yet. */
-export const aManForAGirl = (teacherId: string, studentIds: readonly string[] = []): TeacherFit =>
-  aFit({
+export const aManForAGirl = (
+  teacherId: string,
+  studentIds: readonly string[] = [],
+  fitOf: typeof aFit = aFit,
+): TeacherFit =>
+  fitOf({
     teachers: { [teacherId]: 'male' },
     students: studentIds.map((id) => aStudentFile({ id })),
   });

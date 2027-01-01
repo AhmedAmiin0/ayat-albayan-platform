@@ -23,7 +23,7 @@ const manIn = async (
   change: FileChange['change'],
   men: readonly string[] = [],
 ) => {
-  const before = aStudentFile({ gender: null, teacher_id });
+  const before = aStudentFile({ gender: 'male', teacher_id });
   const fit = aFit({ students: [before], planned: { girl: men } });
   return genderRefusalSchema.parse(await bodyOf(fit.assertFile({ before, change }))).man_in;
 };
@@ -56,13 +56,11 @@ describe('a refused change of a student’s file says where the man stands', () 
 
   it('and no other refusal says it', async () => {
     const plain = { code: 'gender_rule', message: 'gender_rule' };
-    const students = [aStudentFile({ teacher_id: WOMAN }), aStudentFile({ id: 'b', gender: null })];
-    const fit = aFit({ students, planned: { b: [MAN] } });
+    const fit = aFit({ students: [aStudentFile({ teacher_id: WOMAN })] });
     const saves = [
       fit.assertPair({ teacherId: MAN, studentIds: ['girl'] }),
       fit.assertPairs({ teacherIds: [MAN], newStudents: ['female'] }),
       fit.assertTeacherGender(WOMAN, 'male'),
-      fit.assertMerge({ keptId: 'girl', mergedId: 'b' }),
     ];
     expect(await Promise.all(saves.map(bodyOf))).toEqual(saves.map(() => plain));
   });

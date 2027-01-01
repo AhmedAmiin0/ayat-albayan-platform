@@ -9,7 +9,7 @@ export const ruleAnswer = (on: boolean, words: GenderRuleWords): string =>
 
 /** The filter of the students' page exists only while the rule is on. */
 export const showsGirls = ({ on, girls_with_man }: GenderRuleView): boolean =>
-  on && girls_with_man > 0;
+  on && (girls_with_man ?? 0) > 0;
 
 /** What the picked answer changes; under the saved one, only where the girls with a man stand. */
 export function ruleLines({ view, chosen, words }: RuleChoice): string[] {

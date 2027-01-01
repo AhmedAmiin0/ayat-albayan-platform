@@ -57,7 +57,7 @@ describe('«القيم» rows', () => {
     expect(first).toEqual({ kind: 'setting', key: 'gender_rule', group: 'schedule', owned: false });
     for (const text of [t.genderRule.name, t.genderRule.hint, 'gender_rule'])
       expect(allRows([], q({ q: text })).map(rowKey)).toContain('gender_rule');
-    expect(valueCounts({ ...SETTINGS, gender_rule: false }).modified).toBe(1);
+    expect(valueCounts({ ...SETTINGS, gender_rule: true }).modified).toBe(1);
   });
 
   it('a setting matches by its switch words too, like the hub search (late cancel, recording retention)', () => {

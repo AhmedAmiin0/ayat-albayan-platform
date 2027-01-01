@@ -1,6 +1,6 @@
 import type { HttpException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { aFit, aManForAGirl, REFUSED } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
+import { aFit, aFitNobodyChose, aManForAGirl, REFUSED } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import type { BookingRepo } from '@/modules/teaching/booking/core/booking.repo';
 import type { InstantRepo } from '@/modules/teaching/booking/instant/instant.repo';
@@ -53,6 +53,11 @@ describe('POST /lessons/instant', () => {
     fit = aManForAGirl(T, [S2]);
     await expect(create({ studentIds: [S1, S2] })).rejects.toMatchObject(REFUSED);
     expect(writes.create).not.toHaveBeenCalled();
+  });
+
+  it('writes it while nobody turned the rule on', async () => {
+    fit = aManForAGirl(T, [S2], aFitNobodyChose);
+    await expect(create({ studentIds: [S1, S2] })).resolves.toEqual({ lessonId: 'L1' });
   });
 
   it('writes one lesson from this minute through the booking transaction, as the admin', async () => {

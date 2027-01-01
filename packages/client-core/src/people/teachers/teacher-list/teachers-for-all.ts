@@ -7,19 +7,16 @@ export function teachersFor({ id, gender }: TaughtChild): TeachersFor {
   return gender ? { studentGender: gender } : {};
 }
 
-const isKnownGirl = (children: readonly TaughtChild[]): boolean =>
-  children.some((child) => child.gender === 'female');
-
 /**
- * Whose list to ask for beside an empty one: a child on file may come without its gender, and only
- * the girls' rule leaves teachers out, so teachers for anybody but none for this child say a girl.
+ * Whose list to ask for beside an empty one: it does not say whether the girls' rule is on, and
+ * only that rule leaves teachers out, so teachers for anybody but none for this child say so.
  * Where a woman was wished for, an empty list needs no second question: no woman is there.
  */
-export const askedOnceMore = (
-  children: readonly TaughtChild[],
-  { data, asked }: Pick<TeacherListAnswer, 'data' | 'asked'>,
-): readonly TaughtChild[] =>
-  data?.length === 0 && asked !== 'female' && !isKnownGirl(children) ? [{}] : [];
+export const askedOnceMore = ({
+  data,
+  asked,
+}: Pick<TeacherListAnswer, 'data' | 'asked'>): readonly TaughtChild[] =>
+  data?.length === 0 && asked !== 'female' ? [{}] : [];
 
 /** Nobody can be chosen, told only once `askedOnceMore` is answered: the reason hangs on it. */
 export const isListEmpty = (
@@ -27,11 +24,8 @@ export const isListEmpty = (
   forAnybody: readonly unknown[] | undefined,
 ): boolean => listed?.length === 0 && forAnybody !== undefined;
 
-/** `forAnybody`: the answer to `askedOnceMore`. */
-export const isForGirl = (
-  children: readonly TaughtChild[],
-  forAnybody: readonly unknown[] = [],
-): boolean => isKnownGirl(children) || forAnybody.length > 0;
+/** The rule left every teacher out. `forAnybody`: the answer to `askedOnceMore`. */
+export const isLeftOut = (forAnybody: readonly unknown[] = []): boolean => forAnybody.length > 0;
 
 /**
  * Children booked together get one teacher, so only those who stand in every child's list. A

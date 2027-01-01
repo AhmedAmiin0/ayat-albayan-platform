@@ -1,6 +1,9 @@
 import { readSettings } from '@ab/settings';
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import type { ConfigChange, ConfigRow } from '@/common/configuration/config-store/config-store.types';
+import type {
+  ConfigChange,
+  ConfigRow,
+} from '@/common/configuration/config-store/config-store.types';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { GENDER_RULE_SECOND, type SecondQuestion } from './gender-rule.second.port';
 import type { StoredAnswer, StoredRule } from './gender-rule.types';

@@ -1,4 +1,4 @@
-/** One family whose five girls each stand in another way to the same man (R-OPEN-01). */
+/** One family whose six girls each stand in another way to the same man (R-OPEN-01). */
 export interface GirlsWorld {
   guardianId: string;
   man: { id: string; name: string };
@@ -13,6 +13,11 @@ export interface GirlsWorld {
   before: string;
   /** Only a running rule with the woman. */
   withWoman: string;
+  /** Her file still names him, and the woman teaches her in a running rule. */
+  passedOn: string;
+  /** The lesson ahead of `inLesson`. */
+  lessonId: string;
+  lessonAt: Date;
 }
 
 export interface GirlRule {

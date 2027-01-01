@@ -16,7 +16,7 @@ describe('valuesSummary («القيم» — N قيمة · M معدَّلة · K 
   });
 
   it('counts the rule of who teaches girls like the other rows of the page', () => {
-    expect(valuesSummary(settingsWith({ gender_rule: false }))).toBe(summary(76, 1, 24));
+    expect(valuesSummary(settingsWith({ gender_rule: true }))).toBe(summary(76, 1, 24));
   });
 
   it('counts only editable values that differ from the default', () => {

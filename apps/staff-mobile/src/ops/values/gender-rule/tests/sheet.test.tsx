@@ -109,7 +109,7 @@ test('opened before the rule was read: busy, then its answers in the same sheet'
   const answer = Promise.withResolvers<unknown>();
   mockApi.answer('GET', RULE_PATH, answer.promise);
   await renderWithQuery(<ValuesScreen />);
-  await fireEvent.press(await screen.findByRole('button', { name: `${G.name}: ${G.onlyWomen}` }));
+  await fireEvent.press(await screen.findByRole('button', { name: `${G.name}: ${G.menToo}` }));
   const waiting = ruleSheet().getByLabelText(t.common.loading);
   expect(waiting.props.accessibilityState).toEqual({ busy: true });
   answer.resolve(aRule());
@@ -125,7 +125,7 @@ test('a rule that could not be read says so and can be read again', async () => 
     byPath((path) => (path === RULE_PATH ? Promise.reject(new Error('offline')) : others(path))),
   );
   await renderWithQuery(<ValuesScreen />);
-  await fireEvent.press(await screen.findByRole('button', { name: `${G.name}: ${G.onlyWomen}` }));
+  await fireEvent.press(await screen.findByRole('button', { name: `${G.name}: ${G.menToo}` }));
   expect(await ruleSheet().findByRole('alert')).toHaveTextContent(t.common.error);
   serveRule(mockApi);
   await press(t.mobile.retry);

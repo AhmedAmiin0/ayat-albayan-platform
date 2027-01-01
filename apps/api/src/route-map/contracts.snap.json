@@ -8218,8 +8218,7 @@
      "girl_list": {
       "type": "string",
       "enum": [
-       "women_only",
-       "women_first"
+       "women_only"
       ]
      },
      "current_man": {
@@ -32777,8 +32776,7 @@
      "girl_list": {
       "type": "string",
       "enum": [
-       "women_only",
-       "women_first"
+       "women_only"
       ]
      },
      "current_man": {
@@ -37580,8 +37578,7 @@
      "girl_list": {
       "type": "string",
       "enum": [
-       "women_only",
-       "women_first"
+       "women_only"
       ]
      },
      "current_man": {
@@ -38657,9 +38654,16 @@
      ]
     },
     "girls_with_man": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 9007199254740991
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    },
    "required": [
@@ -40031,8 +40035,7 @@
         "girl_list": {
          "type": "string",
          "enum": [
-          "women_only",
-          "women_first"
+          "women_only"
          ]
         },
         "current_man": {
@@ -42446,8 +42449,7 @@
       {
        "type": "string",
        "enum": [
-        "women_only",
-        "women_first"
+        "women_only"
        ]
       },
       {
@@ -42494,8 +42496,7 @@
      "girl_list": {
       "type": "string",
       "enum": [
-       "women_only",
-       "women_first"
+       "women_only"
       ]
      },
      "current_man": {
@@ -42754,8 +42755,7 @@
       {
        "type": "string",
        "enum": [
-        "women_only",
-        "women_first"
+        "women_only"
        ]
       },
       {
@@ -44063,8 +44063,7 @@
      "girl_list": {
       "type": "string",
       "enum": [
-       "women_only",
-       "women_first"
+       "women_only"
       ]
      },
      "current_man": {
@@ -136125,9 +136124,16 @@
      ]
     },
     "girls_with_man": {
-     "type": "integer",
-     "minimum": 0,
-     "maximum": 9007199254740991
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    },
    "required": [

@@ -16,7 +16,7 @@ const SUNDAY = addDays(nextWeekSaturday(), 1);
 const TZ = 'Asia/Riyadh';
 /** Later than any booking horizon, so no background job adds lessons to a running rule. */
 const FAR = addDays(SUNDAY, 7 * 20);
-const NAMES = ['لمى', 'جنى', 'دانة', 'ريم', 'سارة'];
+const NAMES = ['لمى', 'جنى', 'دانة', 'ريم', 'سارة', 'هند'];
 
 /** Half an hour each Monday; the bookings of the spec are on Sunday. */
 async function seedRule({ teacherId, studentId, from, to }: GirlRule): Promise<void> {
@@ -37,18 +37,35 @@ export async function seedGirls(): Promise<GirlsWorld> {
   const womanId = await insertTeacher({ name: `معلمة الحلقات ${TAG}` });
   await setAvailability(manId, [[0, '08:00', '22:00']]);
   const { guardianId, studentIds } = await seedFamily('أم لمى', NAMES);
-  const [inFile = '', inRule = '', inLesson = '', before = '', withWoman = ''] = studentIds;
+  const nth = (index: number): string => studentIds[index] ?? '';
+  const [inFile, inRule, inLesson] = [nth(0), nth(1), nth(2)];
+  const [before, withWoman, passedOn] = [nth(3), nth(4), nth(5)];
   await withSql(async (sql) => {
     await sql`update public.students set gender = 'female' where guardian_id = ${guardianId}`;
-    await sql`update public.students set teacher_id = ${manId} where id = ${inFile}`;
+    await sql`update public.students set teacher_id = ${manId} where id in (${inFile}, ${passedOn})`;
   });
   const past = { from: addDays(SUNDAY, -56), to: addDays(SUNDAY, -14) };
   await seedRule({ teacherId: manId, studentId: inRule, from: FAR, to: null });
   await seedRule({ teacherId: manId, studentId: before, ...past });
   await seedRule({ teacherId: womanId, studentId: withWoman, from: FAR, to: null });
+  await seedRule({ teacherId: womanId, studentId: passedOn, from: FAR, to: null });
   const startsAt = riyadh(addDays(SUNDAY, 1), '10:00');
-  await seedLesson({ teacherId: manId, studentId: inLesson, startsAt, minutes: 30 });
-  const ids = { inFile, inRule, inLesson, before, withWoman };
+  const lessonId = await seedLesson({
+    teacherId: manId,
+    studentId: inLesson,
+    startsAt,
+    minutes: 30,
+  });
+  const ids = {
+    inFile,
+    inRule,
+    inLesson,
+    before,
+    withWoman,
+    passedOn,
+    lessonId,
+    lessonAt: startsAt,
+  };
   return { guardianId, man: { ...man, id: manId }, womanId, ...ids };
 }
 

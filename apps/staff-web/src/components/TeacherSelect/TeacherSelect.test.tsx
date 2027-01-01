@@ -36,13 +36,9 @@ describe('TeacherSelect: a plain select that says who may teach a girl (R-OPEN)'
     expect(screen.getByText(`${G.listNote} ${G.hersNote}`)).toBeTruthy();
   });
 
-  it('women first: each name says woman or man', () => {
-    const first = { girl_list: 'women_first' } as const;
-    const teachers = [
-      { ...WOMAN, ...first },
-      { ...MAN, ...first },
-    ];
-    expect(show({ teachers }).texts).toEqual(['—', `أبرار · ${G.woman}`, `عمر · ${G.man}`]);
+  it('everybody: names alone, in the order they came', () => {
+    expect(show({ teachers: [MAN, WOMAN] }).texts).toEqual(['—', 'عمر', 'أبرار']);
+    expect(screen.queryByText(G.listNote)).toBeNull();
   });
 
   it('an empty list for a girl says that no woman is free; while loading nothing is said', () => {

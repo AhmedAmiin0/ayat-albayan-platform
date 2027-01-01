@@ -53,29 +53,32 @@ interface ChangedFile {
   teacher: Gender | null;
 }
 
-/** Clearing the gender does not make her a stranger: she is judged as the file knew her. */
+/**
+ * Clearing the gender does not make her a stranger: she is judged as the file knew her. Where it
+ * said nothing, the man who teaches her today is hers already; a boy's teacher is not.
+ */
 export function filePairs({ edit, planned, teacher }: ChangedFile): FilePairs {
   const { before } = edit;
   const next = after(edit);
   const student = next.gender ?? before.gender;
-  const wasGirl = before.gender === 'female';
-  const isHers = wasGirl && teaches(next.teacher_id ?? '', before, planned);
+  const mayBeHers = before.gender !== 'male';
+  const isHers = mayBeHers && teaches(next.teacher_id ?? '', before, planned);
   const men = menOf(planned, before.id);
   return {
     file: { teacher, student, isHers },
-    lessons: men.map(() => ({ teacher: 'male' as const, student, isHers: wasGirl })),
+    lessons: men.map(() => ({ teacher: 'male' as const, student, isHers: mayBeHers })),
   };
 }
 
 /** Who taught a girl in either file goes on; the second names the gender the kept one lacks. */
-export function mergePairs({ kept, merged, planned, teacher }: MergedFiles): Pair[] {
+export function mergePairs({ kept, merged, planned, teacher }: MergedFiles): FilePairs {
   const student = kept.gender ?? merged?.gender ?? null;
   const files = [kept, ...(merged ? [merged] : [])];
   const girls = files.filter((file) => file.gender === 'female');
   const isHers = (id: string) => girls.some((girl) => teaches(id, girl, planned));
   const men = files.flatMap((file) => menOf(planned, file.id));
-  return [
-    { teacher, student, isHers: isHers(kept.teacher_id ?? '') },
-    ...men.map((id) => ({ teacher: 'male' as const, student, isHers: isHers(id) })),
-  ];
+  return {
+    file: { teacher, student, isHers: isHers(kept.teacher_id ?? '') },
+    lessons: men.map((id) => ({ teacher: 'male' as const, student, isHers: isHers(id) })),
+  };
 }

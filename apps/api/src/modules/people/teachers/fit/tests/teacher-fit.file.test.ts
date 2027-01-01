@@ -29,22 +29,42 @@ describe('TeacherFit.assertFile: a change in the student file', () => {
     expect(forSave).not.toHaveBeenCalled();
   });
 
-  it('refuses to make her a girl while a man stands in her file', async () => {
-    for (const gender of [null, 'male'] as const) {
-      const before = aStudentFile({ gender, teacher_id: MAN });
-      const fit = aFit({ students: [before] });
-      await expect(fit.assertFile({ before, change: { gender: 'female' } })).rejects.toMatchObject(
-        REFUSED,
-      );
+  it('names her a girl where the file said nothing: the man who teaches her today stays', async () => {
+    const change = { gender: 'female' as const };
+    const inFile = aStudentFile({ gender: null, teacher_id: MAN });
+    await aFit({ students: [inFile] }).assertFile({ before: inFile, change });
+    const ahead = aStudentFile({ gender: null, teacher_id: WOMAN });
+    await aFit({ students: [ahead], planned }).assertFile({ before: ahead, change });
+    const other = { ...change, teacher_id: WOMAN };
+    await aFit({ students: [inFile], planned }).assertFile({ before: inFile, change: other });
+  });
+
+  it('refuses it in the save that brings a new man', async () => {
+    const change = { gender: 'female' as const, teacher_id: 'new-man' };
+    const teachers = { [MAN]: 'male', 'new-man': 'male' } as const;
+    for (const teacher_id of [null, MAN]) {
+      const before = aStudentFile({ gender: null, teacher_id });
+      const fit = aFit({ teachers, students: [before], planned });
+      const refused = { response: { code: 'gender_rule', man_in: 'file' } };
+      await expect(fit.assertFile({ before, change })).rejects.toMatchObject(refused);
     }
   });
 
-  it('refuses it too while a man has a rule or a lesson ahead with her', async () => {
-    const before = aStudentFile({ gender: null, teacher_id: WOMAN });
-    const fit = aFit({ students: [before], planned });
-    await expect(fit.assertFile({ before, change: { gender: 'female' } })).rejects.toMatchObject(
-      REFUSED,
-    );
+  it('lets the man of her lessons ahead stand in the file that names her a girl', async () => {
+    const before = aStudentFile({ gender: null, teacher_id: null });
+    const change = { gender: 'female' as const, teacher_id: MAN };
+    await aFit({ students: [before], planned }).assertFile({ before, change });
+  });
+
+  it('refuses to turn a boy into a girl while a man teaches him, in the file or ahead', async () => {
+    const change = { gender: 'female' as const };
+    const inFile = aStudentFile({ gender: 'male', teacher_id: MAN });
+    const ahead = aStudentFile({ gender: 'male', teacher_id: WOMAN });
+    const saves = [
+      aFit({ students: [inFile] }).assertFile({ before: inFile, change }),
+      aFit({ students: [ahead], planned }).assertFile({ before: ahead, change }),
+    ];
+    for (const save of saves) await expect(save).rejects.toMatchObject(REFUSED);
   });
 
   it('lets both change together when the new teacher is a woman and no man is ahead', async () => {
@@ -89,56 +109,5 @@ describe('TeacherFit.assertTeacherGender', () => {
     await taught.assertTeacherGender('t', 'female');
     await taught.assertTeacherGender('t', undefined);
     await aFit().assertTeacherGender(WOMAN, 'male');
-  });
-});
-
-describe('TeacherFit.assertMerge: the lessons of the second file move to the first', () => {
-  const merge = (second: Parameters<typeof aStudentFile>[0], over = {}) => {
-    const students = [aStudentFile(), aStudentFile({ id: 'second', ...second })];
-    const his = { second: [MAN] };
-    const fit = aFit({ students, planned: his, ...over });
-    return fit.assertMerge({ keptId: 'girl', mergedId: 'second' });
-  };
-
-  it('refuses a man she gets because the second file named no girl', async () => {
-    await expect(merge({ gender: null })).rejects.toMatchObject(REFUSED);
-    await expect(merge({ gender: 'male' })).rejects.toMatchObject(REFUSED);
-  });
-
-  it('keeps a pair she already had in the second file', async () => {
-    await expect(merge({ gender: 'female' })).resolves.toBeUndefined();
-  });
-
-  it('keeps a man who teaches her in both files', async () => {
-    const students = [
-      aStudentFile({ teacher_id: MAN }),
-      aStudentFile({ id: 'second', gender: null }),
-    ];
-    await expect(merge({}, { students })).resolves.toBeUndefined();
-  });
-
-  it('a kept file without a gender becomes hers: her own man stays, a new one is refused', async () => {
-    const second = aStudentFile({ id: 'second' });
-    const kept = aStudentFile({ gender: null });
-    await expect(merge({}, { students: [kept, second] })).resolves.toBeUndefined();
-    const inFile = { students: [{ ...kept, teacher_id: MAN }, second], planned: {} };
-    await expect(merge({}, inFile)).rejects.toMatchObject(REFUSED);
-    const booked = { students: [kept, second], planned: { girl: [MAN] } };
-    await expect(merge({}, booked)).rejects.toMatchObject(REFUSED);
-  });
-
-  it('lets a man in when the kept file is a boy, or when neither file names a gender', async () => {
-    const files = (gender: 'male' | null) => [
-      aStudentFile({ gender, teacher_id: MAN }),
-      aStudentFile({ id: 'second', gender: null }),
-    ];
-    await expect(merge({}, { students: files('male') })).resolves.toBeUndefined();
-    await expect(merge({}, { students: files(null) })).resolves.toBeUndefined();
-  });
-
-  it('does not count the teacher in the second file, who does not move', async () => {
-    await expect(
-      merge({ gender: null, teacher_id: MAN }, { planned: {} }),
-    ).resolves.toBeUndefined();
   });
 });

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   aFit,
+  aFitNobodyChose,
   aManForAGirl,
   aStudentFile,
   REFUSED,
@@ -34,6 +35,13 @@ describe('a booking never brings a man and a girl together (R-OPEN)', () => {
     await expect(man.prepare(newChild('female'))).rejects.toMatchObject(REFUSED);
     await expect(man.prepare(newChild('male'))).resolves.toBeDefined();
     await expect(man.prepare(newChild())).resolves.toBeDefined();
+  });
+
+  it('books him while nobody turned the rule on, for a girl on file and for a new one', async () => {
+    const onFile = planner(aManForAGirl(IDS.teacher, [IDS.s2], aFitNobodyChose));
+    await expect(onFile.prepare(booking())).resolves.toBeDefined();
+    await expect(onFile.conflicts(booking())).resolves.toEqual([]);
+    await expect(onFile.prepare(newChild('female'))).resolves.toBeDefined();
   });
 
   it('lets the man who teaches her already go on', async () => {

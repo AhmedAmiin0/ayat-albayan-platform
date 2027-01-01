@@ -40,6 +40,9 @@ export const aRow = (over: Partial<ConfigRow> = {}): ConfigRow => ({
   ...over,
 });
 
+/** The row after a system admin turned the rule on. */
+export const turnedOn = (): ConfigRow => aRow({ value: true, updatedBy: BOSS });
+
 interface World {
   rows?: ConfigRow[];
   second?: SecondQuestion;

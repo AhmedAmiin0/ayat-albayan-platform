@@ -33,11 +33,11 @@ function reads({ ruleOn = true, students = girls, listed = [] }: World = {}) {
     [LIST]: [{ data: listed.map(listRow), count: 41 }],
     students: [{ data: [] }],
   });
-  const { fit, forSave } = watchedFit({ ruleOn, students, planned: { huda: [MAN] } });
+  const { fit, forSave, girlsWithMan } = watchedFit({ ruleOn, students, planned: { huda: [MAN] } });
   const service = new StudentReads(new StudentReadsRepo(fake.db), fit, readerOf(StudentsSettings));
   const asked = (method: string) =>
     fake.calls.filter((c) => c.table === LIST && c.method === method).map((c) => c.args);
-  return { ...fake, service, asked, forSave };
+  return { ...fake, service, asked, forSave, girlsWithMan };
 }
 
 describe('GET /students names the girls whom a man teaches now (R-OPEN-02)', () => {
@@ -58,6 +58,15 @@ describe('GET /students names the girls whom a man teaches now (R-OPEN-02)', () 
     const page = await reads({ ruleOn: false, listed: ['reem'] }).service.page(ALL);
     expect(page.girls_with_man).toBeNull();
     expect(page.items.map((s) => s.man_name)).toEqual([null]);
+  });
+
+  it('opens without the number and the men when the girls cannot be read', async () => {
+    const { service, girlsWithMan } = reads({ listed: ['reem', 'mona'] });
+    girlsWithMan.mockRejectedValueOnce(new Error('no line'));
+    const page = await service.page(ALL);
+    expect(page).toMatchObject({ total: 41, page: 1 });
+    expect(page).not.toHaveProperty('girls_with_man');
+    expect(page.items.map((s) => s.man_name)).toEqual([null, null]);
   });
 });
 
@@ -93,6 +102,12 @@ describe('GET /students?woman=needed lists only them', () => {
       ...{ items: [], total: 0, page: 3, pageSize: 20, girls_with_man: 0 },
     });
     expect(trips).toEqual([]);
+  });
+
+  it('fails when they cannot be read: every student would pass for one of them', async () => {
+    const { service, girlsWithMan } = reads({ listed: ['reem', 'mona'] });
+    girlsWithMan.mockRejectedValueOnce(new Error('no line'));
+    await expect(service.page(NEEDED)).rejects.toThrow('no line');
   });
 
   it('is the whole list while the rule is off, for a link that was kept', async () => {

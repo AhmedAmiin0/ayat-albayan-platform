@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { TeacherFit } from '@/modules/people/teachers/fit';
-import { aManForAGirl, REFUSED } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
+import {
+  aFitNobodyChose,
+  aManForAGirl,
+  REFUSED,
+} from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import {
   ADMIN,
@@ -18,6 +22,7 @@ import type { ScheduleRepo } from '@/modules/teaching/scheduling/schedule.repo';
 import { ruleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
 import { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/reschedule-one.service';
 import { RescheduleRuleService } from '@/modules/teaching/lessons/reschedule/reschedule-rule.service';
+import { body, timeSetup } from '@/modules/teaching/lessons/time-edit/time-edit.fakes';
 import { RulePlanner } from '@/modules/teaching/lessons/reschedule/rule-planner';
 
 const teachers = { get: vi.fn() } as unknown as TeachersRepo;
@@ -57,10 +62,23 @@ describe('moving a lesson never gives a girl a man (R-OPEN)', () => {
     expect(t.writer.apply).not.toHaveBeenCalled();
   });
 
-  it('lets her man of today move his own lessons', async () => {
+  it('saves the substitute while nobody turned the rule on', async () => {
+    const t = setup(aManForAGirl(OTHER_TEACHER_ID, [STUDENT_ID], aFitNobodyChose));
+    await expect(t.one(OTHER_TEACHER_ID)).resolves.toBeDefined();
+    await expect(t.series(OTHER_TEACHER_ID)).resolves.toBeDefined();
+    expect(t.writer.apply).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks nothing when the teacher stays: the lesson itself is the pair, even his last one', async () => {
     const t = setup(aManForAGirl(TEACHER_ID, [STUDENT_ID]));
     await expect(t.one()).resolves.toBeDefined();
     await expect(t.series(TEACHER_ID)).resolves.toBeDefined();
     expect(t.writer.apply).toHaveBeenCalledTimes(2);
+  });
+
+  it('a new time for a lesson in its place is saved with the teacher it has', async () => {
+    const { run, writer } = timeSetup();
+    await run(body());
+    expect(writer.retime).toHaveBeenCalledTimes(1);
   });
 });

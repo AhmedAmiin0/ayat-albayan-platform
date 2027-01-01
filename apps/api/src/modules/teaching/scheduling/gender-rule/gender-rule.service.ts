@@ -1,5 +1,5 @@
 import type { GenderRuleError, GenderRuleSave, GenderRuleView } from '@ab/settings';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigConflictError } from '@/common/configuration/config-store/config-store.types';
 import { badRequest, httpError } from '@/common/http/errors';
 import { TeacherFit } from '@/modules/people/teachers';
@@ -22,7 +22,8 @@ const assertSavable = (plan: RulePlan, { confirmed }: GenderRuleSave): void => {
 
 interface Around {
   mayChange: boolean;
-  girls: number;
+  /** null: they could not be counted. */
+  girls: number | null;
 }
 
 const shown = ({ rule, second }: StoredRule, { mayChange, girls }: Around): GenderRuleView => ({
@@ -36,6 +37,8 @@ const shown = ({ rule, second }: StoredRule, { mayChange, girls }: Around): Gend
 /** GET and PUT /settings/gender-rule: who teaches the girls (docs/03 R-OPEN). */
 @Injectable()
 export class GenderRuleService {
+  private readonly logger = new Logger(GenderRuleService.name);
+
   constructor(
     private readonly settings: GenderRuleSettings,
     private readonly editor: GenderRuleEditor,
@@ -47,20 +50,29 @@ export class GenderRuleService {
     const [stored, mayChange, girls] = await Promise.all([
       this.settings.current(),
       this.editor.may(userId),
-      this.fit.girlsWithMan(),
+      this.girls(),
     ]);
     return shown(stored, { mayChange, girls });
   }
 
-  /** The girls are counted before the write: a failed count must not hide a saved change. */
+  /** The girls are counted after the write: a count that fails must never hold the switch. */
   async save(save: GenderRuleSave, userId: string): Promise<GenderRuleView> {
     if (!(await this.editor.may(userId))) throw refuse(403, 'system_admin_only');
     if (save.second && !this.settings.second) throw badRequest('validation_failed');
     const plan = planRule(await this.settings.current(), save, this.settings.second);
     assertSavable(plan, save);
-    const girls = await this.fit.girlsWithMan();
     if (plan.writes.length > 0) await this.settings.write(plan.writes, userId).catch(asRefusal);
     if (Object.keys(plan.after).length > 0) await this.log.changed(plan, userId);
-    return shown(await this.settings.current(), { mayChange: true, girls });
+    const [stored, girls] = await Promise.all([this.settings.current(), this.girls()]);
+    return shown(stored, { mayChange: true, girls });
+  }
+
+  private async girls(): Promise<number | null> {
+    try {
+      return await this.fit.girlsWithMan();
+    } catch (e) {
+      this.logger.warn(`girls with a man not counted: ${String(e)}`);
+      return null;
+    }
   }
 }

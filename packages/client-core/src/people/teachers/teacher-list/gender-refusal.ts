@@ -17,6 +17,9 @@ const manIn = (error: unknown): ManIn | undefined => {
   return genderRefusalSchema.safeParse(body).data?.man_in;
 };
 
+/** The man stands in the student's file; an older API does not say where. */
+export const isManInFile = (error: unknown): boolean => manIn(error) === 'file';
+
 /** What to do before a student's gender can become a girl's: the key of its text. */
 export const genderRefusalWord = (error: unknown): z.infer<typeof refusalWordSchema> =>
   WORD_OF_PLACE[manIn(error) ?? 'file'];

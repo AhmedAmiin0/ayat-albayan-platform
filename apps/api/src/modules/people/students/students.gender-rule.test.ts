@@ -5,6 +5,7 @@ import { GuardiansService } from '@/modules/people/guardians/guardians.service';
 import type { TeacherFit } from '@/modules/people/teachers/fit';
 import {
   aFit,
+  aFitNobodyChose,
   aManForAGirl,
   aStudentFile,
   MAN,
@@ -34,8 +35,8 @@ describe("a student's file never brings a man and a girl together (R-OPEN)", () 
     expect(calls).toEqual([]);
   });
 
-  it('refuses a man in her file, and the word girl under a man', async () => {
-    const boy = { ...GIRL, gender: null };
+  it('refuses a man in her file, and the word girl in the file of a boy with a man', async () => {
+    const boy = { ...GIRL, gender: 'male' };
     const girl = { ...GIRL, teacher_id: WOMAN };
     const cases = [
       { before: girl, change: { teacher_id: MAN } },
@@ -46,6 +47,32 @@ describe("a student's file never brings a man and a girl together (R-OPEN)", () 
       await expect(service.update('girl', change, 'u1')).rejects.toMatchObject(REFUSED);
       expect(written()).toEqual([]);
     }
+  });
+
+  it('records a girl whose file said nothing of it, under the man who teaches her', async () => {
+    const before = { ...GIRL, gender: null };
+    const { service, written } = setup(aFit(), { students: [{ data: before }, { data: GIRL }] });
+    await service.update('girl', { gender: 'female' }, 'u1');
+    expect(written()).toHaveLength(1);
+  });
+
+  it('saves a new girl, a new man and a merge while nobody turned the rule on', async () => {
+    const off = aManForAGirl(MAN, [], aFitNobodyChose);
+    const made = setup(off, {
+      guardians: [{ data: null }, { data: { id: 'g' } }],
+      students: [{ data: GIRL }],
+    });
+    const girl = { ...NEW, gender: 'female' as const, teacher_id: MAN };
+    await expect(made.service.create(girl as never, 'u1')).resolves.toBeDefined();
+    const before = { ...GIRL, teacher_id: WOMAN };
+    const edited = setup(aFitNobodyChose(), { students: [{ data: before }, { data: GIRL }] });
+    await edited.service.update('girl', { teacher_id: MAN }, 'u1');
+    expect(edited.written()).toHaveLength(1);
+    const students = [aStudentFile({ id: 'kept' }), aStudentFile({ id: 'second', gender: null })];
+    const fit = aFitNobodyChose({ students, planned: { second: [MAN] } });
+    const { db } = fakeDb({ 'rpc:merge_students': [{ data: 'm1' }] });
+    const merge = { keptId: 'kept', mergedId: 'second', actorId: 'u1' };
+    await expect(new MergeService(db, fit).merge(merge)).resolves.toEqual({ merge_id: 'm1' });
   });
 
   it('saves every other field of a girl whose teacher is a man already', async () => {

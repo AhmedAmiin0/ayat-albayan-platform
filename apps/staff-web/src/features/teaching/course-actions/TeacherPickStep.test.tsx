@@ -36,7 +36,7 @@ describe('TeacherPickStep: nobody else to move to (R-OPEN-01, R-OPEN-02)', () =>
     expect(screen.getAllByText(t.genderRule.nobody)).toHaveLength(1);
   });
 
-  it.each([null, undefined, 'women_first'] as const)(
+  it.each([null, undefined])(
     'a list made as %s: today’s words, and nothing about the rule',
     (made) => {
       show(made);

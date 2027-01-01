@@ -4,6 +4,7 @@ import {
   aRow,
   BOSS,
   genderRule,
+  turnedOn,
 } from '@/modules/teaching/scheduling/gender-rule/testing/gender-rule.fakes';
 
 const second: SecondQuestion = {
@@ -24,7 +25,7 @@ describe('a second question saved with the rule', () => {
   });
 
   it('goes with the same write and is asked once more when it is looser', async () => {
-    const { service, store, logged, announced } = genderRule({ second });
+    const { service, store, logged, announced } = genderRule({ second, rows: [turnedOn()] });
     const answer = { ...same, second: { value: 9, seen: 0 } };
     const unconfirmed = service.save({ ...answer, confirmed: false }, BOSS);
     await expect(unconfirmed).rejects.toMatchObject({ status: 428 });
@@ -41,7 +42,7 @@ describe('a second question saved with the rule', () => {
   });
 
   it('lowered asks nothing, and changed meanwhile is refused', async () => {
-    const { service } = genderRule({ second, rows: [aRow(), secondRow(12)] });
+    const { service } = genderRule({ second, rows: [turnedOn(), secondRow(12)] });
     const stale = { ...same, second: { value: 5, seen: 9 }, confirmed: true };
     await expect(service.save(stale, BOSS)).rejects.toMatchObject({ status: 409 });
     const fresh = { ...same, second: { value: 5, seen: 12 }, confirmed: false };
@@ -49,7 +50,7 @@ describe('a second question saved with the rule', () => {
   });
 
   it('left out stays as it is', async () => {
-    const { service, rows } = genderRule({ second, rows: [aRow(), secondRow(12)] });
+    const { service, rows } = genderRule({ second, rows: [turnedOn(), secondRow(12)] });
     await service.save({ on: false, seen: true, confirmed: true }, BOSS);
     expect(rows.find((r) => r.key === second.key)).toMatchObject({ value: 12, version: 1 });
   });

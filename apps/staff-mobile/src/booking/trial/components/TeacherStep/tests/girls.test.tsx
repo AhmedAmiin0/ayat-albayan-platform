@@ -52,26 +52,24 @@ test('the man who teaches her today is named so, and the note says how long he m
   expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: omar.id }));
 });
 
-test('with the rule off women come first, each row says who, and the choice of gender stays', async () => {
-  const first = { girl_list: 'women_first' } as const;
-  serve([
-    { ...maryam, ...first },
-    { ...omar, ...first },
-  ]);
+test('with the rule off the list is everybody’s: no word on a row, and the choice of gender', async () => {
+  serve([omar, maryam]);
   await show();
-  expect(await screen.findByText(`${maryam.display_name_ar} · ${words.woman}`)).toBeTruthy();
-  expect(screen.getByText(`${omar.display_name_ar} · ${words.man}`)).toBeTruthy();
+  expect(await screen.findByText(omar.display_name_ar)).toBeTruthy();
+  expect(screen.getByText(maryam.display_name_ar)).toBeTruthy();
   expect(genderPills()).toBeTruthy();
   expect(screen.queryByText(words.listNote)).toBeNull();
 });
 
-test('no woman is free for a girl; for a boy the list is just empty', async () => {
-  serve([]);
+test('no woman is free for a girl; where nobody teaches at all the list is just empty', async () => {
+  mockApi.onRead(async ({ path }) => (path.includes('studentGender=') ? [] : [omar]));
   await show();
   expect(await screen.findByText(words.nobody)).toBeTruthy();
   await screen.unmount();
-  await show({ students: [{ gender: 'male' }] });
+  serve([]);
+  await show();
   expect(await screen.findByText(t.booking.noTeachers)).toBeTruthy();
+  expect(genderPills()).toBeTruthy();
 });
 
 test('no woman is free for a girl of whom the page knows only the file', async () => {

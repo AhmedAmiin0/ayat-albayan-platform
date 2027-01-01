@@ -27,9 +27,8 @@ describe('whether the teacher of last time is suggested', () => {
     expect(state([failed, answered([omar])])).toBe('offered');
   });
 
-  it('a man is never suggested for a girl, though he teaches her today', () => {
+  it('while only women teach girls no man is suggested, though he teaches her today', () => {
     expect(state([answered(women), answered([herMan])])).toBe('none');
-    expect(state([answered([{ ...omar, girl_list: 'women_first' }])])).toBe('none');
   });
 
   it('a woman is suggested for a girl', () => {

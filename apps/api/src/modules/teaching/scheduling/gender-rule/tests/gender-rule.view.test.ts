@@ -13,10 +13,10 @@ const onFor = async (value: unknown) => {
 };
 
 describe('GET /settings/gender-rule (R-OPEN)', () => {
-  it('is on until somebody stored a false', async () => {
-    expect(await onFor(false)).toBe(false);
-    for (const value of [true, null, 'false', 0, {}]) expect(await onFor(value)).toBe(true);
-    expect((await genderRule({ rows: [] }).service.view(BOSS)).on).toBe(true);
+  it('is off until somebody stored a true', async () => {
+    expect(await onFor(true)).toBe(true);
+    for (const value of [false, null, 'true', 1, {}]) expect(await onFor(value)).toBe(false);
+    expect((await genderRule({ rows: [] }).service.view(BOSS)).on).toBe(false);
   });
 
   it('names nobody while the row stands as the api made it', async () => {
@@ -30,7 +30,7 @@ describe('GET /settings/gender-rule (R-OPEN)', () => {
   });
 
   it('says who changed it last and when', async () => {
-    const { service } = genderRule({ rows: [aRow({ value: false, updatedBy: BOSS })] });
+    const { service } = genderRule({ rows: [aRow({ value: true, updatedBy: BOSS })] });
     expect((await service.view(OFFICE)).changed).toEqual({ at: AT, by: 'name of boss' });
   });
 
@@ -45,5 +45,11 @@ describe('GET /settings/gender-rule (R-OPEN)', () => {
     const rows = [aRow({ value: false, updatedBy: BOSS })];
     const { service } = genderRule({ rows, girls: 2 });
     expect((await service.view(BOSS)).girls_with_man).toBe(2);
+  });
+
+  it('opens without a number when the girls cannot be counted', async () => {
+    const { service, girlsWithMan } = genderRule();
+    girlsWithMan.mockRejectedValueOnce(new Error('no line'));
+    expect(await service.view(BOSS)).toMatchObject({ may_change: true, girls_with_man: null });
   });
 });

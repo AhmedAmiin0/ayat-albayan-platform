@@ -106,10 +106,8 @@ describe('profile course changes: roles and routes', () => {
   it('the view says how the teachers of this girl are listed, and null for anybody else', async () => {
     const said = async () => (await t.get('sales', TEACHER)).json().girl_list;
     expect(await said()).toBeNull();
-    for (const kind of ['women_only', 'women_first']) {
-      t.m.fit.listFor.mockResolvedValue(kind);
-      expect(await said()).toBe(kind);
-    }
+    t.m.fit.listFor.mockResolvedValue('women_only');
+    expect(await said()).toBe('women_only');
     expect(t.m.fit.listFor).toHaveBeenLastCalledWith(S1);
   });
 

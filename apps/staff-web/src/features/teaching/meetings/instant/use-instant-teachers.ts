@@ -1,4 +1,4 @@
-import { askedOnceMore, isForGirl } from '@ab/client-core';
+import { askedOnceMore, isLeftOut } from '@ab/client-core';
 import { useTeachersForAll } from '@/features/teaching/booking';
 import type { InstantDraft } from './instant-form';
 
@@ -15,12 +15,11 @@ export function useInstantTeachers({ students, teacherId }: InstantDraft) {
   const wanted = { program: program ?? 'quran', gender: null } as const;
   const { data } = useTeachersForAll({ ...wanted, children: students });
   const teachers = program ? data : undefined;
-  const anybody = askedOnceMore(students, { data: teachers, asked: null });
+  const anybody = askedOnceMore({ data: teachers, asked: null });
   const forAnybody = useTeachersForAll({ ...wanted, children: anybody });
-  const isGirl = isForGirl(students, forAnybody.data);
   return {
     teachers,
-    studentGender: isGirl ? ('female' as const) : null,
+    studentGender: isLeftOut(forAnybody.data) ? ('female' as const) : null,
     teacherId: pickedIn(teachers, teacherId),
   };
 }

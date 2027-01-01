@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../../core/http';
-import { genderRefusalWord, isGenderRefusal } from '../gender-refusal';
+import { genderRefusalWord, isGenderRefusal, isManInFile } from '../gender-refusal';
 
 describe('isGenderRefusal', () => {
   it('knows the refusal of a man for a girl, and nothing else', () => {
@@ -8,6 +8,16 @@ describe('isGenderRefusal', () => {
     expect(isGenderRefusal(new ApiError(409, { code: 'duplicate' }))).toBe(false);
     expect(isGenderRefusal(new ApiError(500))).toBe(false);
     expect(isGenderRefusal(new Error('network'))).toBe(false);
+  });
+});
+
+describe('isManInFile', () => {
+  it('only when the API says so', () => {
+    const refused = (over: object) => new ApiError(409, { code: 'gender_rule', ...over });
+    expect(isManInFile(refused({ man_in: 'file' }))).toBe(true);
+    expect([refused({ man_in: 'lessons' }), refused({}), new Error('x')].some(isManInFile)).toBe(
+      false,
+    );
   });
 });
 

@@ -1,7 +1,7 @@
 import {
   askedOnceMore,
   bothAnswers,
-  isForGirl,
+  isLeftOut,
   isListEmpty,
   useTeacherList,
 } from '@ab/client-core';
@@ -14,13 +14,13 @@ type Asked = Pick<TeacherStepProps, 'students' | 'program' | 'gender'>;
 export function useTeacherStep({ students, program, gender }: Asked) {
   const { color } = useTheme();
   const teachers = useBookingTeachers({ students, program, gender });
-  const anybody = askedOnceMore(students, { data: teachers.data, asked: gender });
+  const anybody = askedOnceMore({ data: teachers.data, asked: gender });
   const forAnybody = useBookingTeachers({ students: anybody, program, gender });
   // Until the second question is answered an empty list may be a girl's: no gender to choose yet.
   const answer = bothAnswers(teachers, forAnybody);
   const { showsGender, note, nobody } = useTeacherList({
     ...answer,
-    isGirl: isForGirl(students, forAnybody.data),
+    isLeftOut: isLeftOut(forAnybody.data),
     asked: gender,
     words: t.genderRule,
   });

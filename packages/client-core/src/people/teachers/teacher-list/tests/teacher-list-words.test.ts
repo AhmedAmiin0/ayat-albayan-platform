@@ -14,12 +14,10 @@ const words = {
   hersNote: 'HERS NOTE',
   hersStays: 'HERS STAYS',
   hers: 'HERS',
-  woman: 'WOMAN',
-  man: 'MAN',
 };
 const woman: TeacherCard = { gender: 'female', girl_list: 'women_only' };
 const hers: TeacherCard = { gender: 'male', girl_list: 'women_only', current_man: true };
-const free: TeacherCard = { gender: 'male', girl_list: 'women_first' };
+const free: TeacherCard = { gender: 'male' };
 
 describe('the line above a list of teachers (R-OPEN)', () => {
   it('says why only women stand there, or that no woman is free', () => {
@@ -27,19 +25,19 @@ describe('the line above a list of teachers (R-OPEN)', () => {
     expect(teacherListNote('nobody', words)).toBe('NOBODY');
   });
 
-  it.each(['women_first', 'ordinary'] as const)('says nothing over %s', (kind) => {
-    expect(teacherListNote(kind, words)).toBeUndefined();
+  it('says nothing over an ordinary list', () => {
+    expect(teacherListNote('ordinary', words)).toBeUndefined();
   });
 });
 
 describe('teacherWithTag: one line of a plain select', () => {
   it('sets the tag behind the name', () => {
     expect(teacherWithTag({ name: 'Omar', card: hers, words })).toBe('Omar · HERS');
-    expect(teacherWithTag({ name: 'Omar', card: free, words })).toBe('Omar · MAN');
   });
 
   it('is the name alone without a tag', () => {
     expect(teacherWithTag({ name: 'Noor', card: woman, words })).toBe('Noor');
+    expect(teacherWithTag({ name: 'Omar', card: free, words })).toBe('Omar');
   });
 });
 
@@ -47,10 +45,6 @@ describe('teacherFieldHint: the line under a plain select', () => {
   it('is the note, and what holds for the man who teaches her today', () => {
     expect(teacherFieldHint([woman], words)).toBe('NOTE');
     expect(teacherFieldHint([hers, woman], words)).toBe('NOTE HERS NOTE');
-  });
-
-  it('while men may teach girls too, says only what holds for her man', () => {
-    expect(teacherFieldHint([{ ...free, current_man: true }], words)).toBe('HERS NOTE');
   });
 
   it('says that no woman is free only for a girl', () => {
@@ -76,21 +70,17 @@ describe('nobodyPicked: the first line of a select where leaving it changes noth
 });
 
 describe('otherTeachersNote: over the teachers a course can move to', () => {
-  const said = (others: TeacherCard[], made?: 'women_only' | 'women_first' | null) =>
+  const said = (others: TeacherCard[], made?: 'women_only' | null) =>
     otherTeachersNote(others, { made, words, none: 'NO OTHER' });
 
   it('says why only women stand there', () => {
     expect(said([woman], 'women_only')).toBe('NOTE');
-    expect(said([free], 'women_first')).toBeUndefined();
+    expect(said([free], null)).toBeUndefined();
     expect(said([{}])).toBeUndefined();
   });
 
   it('with nobody left it says that no woman is free, but only while the rule is on', () => {
     expect(said([], 'women_only')).toBe('NOBODY');
-    expect([said([], 'women_first'), said([], null), said([])]).toEqual([
-      'NO OTHER',
-      'NO OTHER',
-      'NO OTHER',
-    ]);
+    expect([said([], null), said([])]).toEqual(['NO OTHER', 'NO OTHER']);
   });
 });

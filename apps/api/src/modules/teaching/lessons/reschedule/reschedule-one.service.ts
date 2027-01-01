@@ -116,8 +116,9 @@ export class RescheduleOneService {
   }
 
   /**
-   * Same link as before; a substitute who may teach this student (409 gender_rule) brings their
-   * own fixed link (R-LES-01, issue B8).
+   * Same link as before: the lesson is the pair, so the rule for girls is not asked while the
+   * teacher stays (R-OPEN-01). A substitute who may teach this student (409 gender_rule) brings
+   * their own fixed link (R-LES-01, issue B8).
    */
   private async linkFor(old: LessonRow, teacherId: string): Promise<string | null> {
     if (teacherId === old.teacher_id) return old.meeting_link;

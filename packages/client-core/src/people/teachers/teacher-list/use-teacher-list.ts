@@ -18,14 +18,14 @@ function useListKind({ data, isPending }: TeacherListAnswer): TeacherListKind | 
 const isEmpty = ({ data }: TeacherListAnswer): boolean => data?.length === 0;
 
 /** A girl's list holds women alone, whatever was wished for; a wish for a man says so itself. */
-const wantsWoman = ({ isGirl, asked }: TeacherListAnswer): boolean =>
-  asked === 'female' || (isGirl && asked !== 'male');
+const wantsWoman = ({ isLeftOut, asked }: TeacherListAnswer): boolean =>
+  asked === 'female' || (isLeftOut && asked !== 'male');
 
 const missesWoman = (answer: TeacherListAnswer): boolean => isEmpty(answer) && wantsWoman(answer);
 
 /** Nobody at all for a girl: a wish for the teacher's gender would not help. */
 const isPastWishing = (answer: TeacherListAnswer): boolean =>
-  answer.isGirl && !answer.asked && isEmpty(answer);
+  answer.isLeftOut && !answer.asked && isEmpty(answer);
 
 // A wish for a man made before the girl was added has to stay in sight to be taken back.
 const isWishable = (kind: TeacherListKind | null, { asked }: TeacherListAnswer): boolean =>

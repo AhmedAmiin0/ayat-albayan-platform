@@ -9,8 +9,11 @@ export const genderRuleViewSchema = z.object({
   may_change: z.boolean(),
   /** The page's second question, in whole numbers; null while no part of the academy asks one. */
   second: z.int().min(0).nullable(),
-  /** Female students whose teacher in the file, in a running rule or in a lesson ahead is a man. */
-  girls_with_man: z.int().min(0),
+  /**
+   * Female students whose teacher in the file, in a running rule or in a lesson ahead is a man;
+   * null when they could not be counted.
+   */
+  girls_with_man: z.int().min(0).nullable(),
 });
 export type GenderRuleView = z.infer<typeof genderRuleViewSchema>;
 
