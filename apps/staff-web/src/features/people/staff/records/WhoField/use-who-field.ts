@@ -11,5 +11,7 @@ export function useWhoField({ field, ...props }: WhoFieldProps) {
   const [over, setOver] = useState(NONE);
   if (props.accounts.isGone(value) && over !== issues) setOver(issues);
   const said = over === issues ? NONE : issues;
-  return whoSelect({ ...props, value, onChange: field.handleChange, issues: said });
+  const { waiting, failed, retry } = props.accounts;
+  const select = whoSelect({ ...props, value, onChange: field.handleChange, issues: said });
+  return { select, waiting, failed, retry };
 }

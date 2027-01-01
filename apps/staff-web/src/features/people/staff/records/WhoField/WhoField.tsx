@@ -5,8 +5,7 @@ import { useWhoField } from './use-who-field';
 
 /** Whose file it is, by the account they have. */
 export function WhoField(props: WhoFieldProps) {
-  const select = useWhoField(props);
-  const { waiting, failed, retry } = props.accounts;
+  const { select, waiting, failed, retry } = useWhoField(props);
   return (
     <LoadedSelect
       select={select}

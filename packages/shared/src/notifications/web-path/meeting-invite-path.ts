@@ -1,0 +1,20 @@
+import { z } from 'zod';
+import { opensStaffPapers } from '../../people/staff';
+import { staffPapersWebPath } from '../staff-papers';
+import type { Area, Data } from './web-path.types';
+
+const meetingData = z.object({ meetingId: z.guid() });
+
+const MEETINGS: Readonly<Record<Area, string>> = {
+  admin: '/admin/classrooms',
+  teacher: '/teacher',
+  sales: '/sales/meetings',
+  assistant: '/assistant',
+};
+
+/** The meeting, else the reader's meetings. Notices about staff papers travel as this kind too. */
+export function meetingInvitePath(area: Area, data: Data): string {
+  if (opensStaffPapers(data)) return staffPapersWebPath(area);
+  const { meetingId } = meetingData.safeParse(data).data ?? {};
+  return meetingId ? `/meeting/${meetingId}` : MEETINGS[area];
+}

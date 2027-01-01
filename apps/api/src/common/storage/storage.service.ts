@@ -1,5 +1,5 @@
-import { storageKeyOf, storageProviderOf, storedPath, type StorageProvider } from '@ab/shared';
-import type { SignedDownload, SignedUpload } from '@ab/shared';
+import { storageKeyOf, storageProviderOf, storedPath } from '@ab/shared';
+import type { SignedDownload, SignedUpload, StorageProvider } from '@ab/shared';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { canFillMinioSlot } from './slots/upload-client';
@@ -33,8 +33,8 @@ export class StorageService {
   /** Where a new object goes (the active store by default) and the path to keep for it. */
   private target(ref: ObjectRef, provider = this.stores.active()) {
     const key: ObjectKey = { bucket: ref.bucket, key: storageKeyOf(ref.path) };
-    const path = storedPath({ provider, key: key.key });
-    return { store: this.stores.store(provider), provider, key, path };
+    const store = this.stores.store(provider);
+    return { store, provider, key, path: storedPath({ provider, key: key.key }) };
   }
 
   /** Never throws: a «minio:» path without a MinIO config rejects (StorageNotConfigured). */

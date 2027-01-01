@@ -91,7 +91,8 @@ describe('choosing a stand-in (docs/83 §5.5)', () => {
     const dialog = await openPicker();
     await within(dialog).findByRole('option', { name: OMAR.name });
     const asked = mockApi.reads().map((r) => r.path);
-    expect(asked).toContain(`/students/teacher-options?studentId=${MARYAM.lesson.students[0]?.id}`);
+    const [maryam] = MARYAM.lesson.students.map(({ id }) => id);
+    expect(asked).toContain(`/students/teacher-options?studentId=${String(maryam)}`);
   });
 
   it('without the right to read the names there is only the list', async () => {

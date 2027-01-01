@@ -30,7 +30,7 @@ const [theirs, mine] = TWINS;
 const TAIL = t.hr.existing.numberEnds.replace('{digits}', '1234');
 const tiedTo = (who: string) => C.tied.replace('{who}', who);
 
-/** I chose one «محمد أحمد» while a colleague tied the file to the other. */
+/** I chose one of two people of one name while a colleague tied the file to the other. */
 async function tiedMeanwhile(changes: Partial<StaffFile> = {}) {
   if (!theirs || !mine) throw new Error('no twins');
   const store = openFile(mockApi, { candidates: TWINS });
