@@ -43,6 +43,10 @@ export const GROUP_OF: Record<IntegrationKey, IntegrationGroup> = {
   LIVEKIT_URL: 'livekit',
   LIVEKIT_API_KEY: 'livekit',
   LIVEKIT_API_SECRET: 'livekit',
+  // LiveKit Cloud (docs/80): optional; the classroom uses it up to the monthly hour limit.
+  LIVEKIT_CLOUD_URL: 'livekit_cloud',
+  LIVEKIT_CLOUD_API_KEY: 'livekit_cloud',
+  LIVEKIT_CLOUD_API_SECRET: 'livekit_cloud',
   EXPO_API_BASE: 'expo',
   EXPO_ACCESS_TOKEN: 'expo',
   WEB_PUSH_VAPID_PUBLIC_KEY: 'web_push',

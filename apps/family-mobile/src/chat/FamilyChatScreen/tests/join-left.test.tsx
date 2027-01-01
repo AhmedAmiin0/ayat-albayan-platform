@@ -88,7 +88,7 @@ test('the chat still in front when the join is answered: the room opens', async 
 
 test('the chat left before the join is answered: no room, no token, no busy button', async () => {
   const answer = await pressJoin(true);
-  expect(joinButton()).toBeBusy();
+  await waitFor(() => expect(joinButton()).toBeBusy());
   mockFront = false;
   await answer();
   await waitFor(() => expect(joinButton()).not.toBeBusy());

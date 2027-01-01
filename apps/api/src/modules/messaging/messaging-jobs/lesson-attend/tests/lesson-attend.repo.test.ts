@@ -17,7 +17,7 @@ describe('LessonAttendRepo.upcoming', () => {
     expect(on('lte')).toEqual([['starts_at', UNTIL.toISOString()]]);
     expect(on('limit')).toHaveLength(1);
     const select = String(on('select')[0]?.[0]);
-    const parts = ['teacher_confirmed_at', 'time_edited_at', 'classroom_participants', 'left_at', 'sent_for_student_id', '_fkey(requested_by)'];
+    const parts = ['teacher_confirmed_at', 'time_edited_at', 'classroom_participants', 'left_at', 'sent_for_student_id', '_fkey(requested_by)', 'lessons_rule_id_fkey(counted_on)'];
     for (const part of parts)
       expect(select).toContain(part);
     expect(lessons).toMatchObject([{ id: 'l-1', teacher_entered: true }]);

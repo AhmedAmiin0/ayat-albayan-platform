@@ -1,0 +1,33 @@
+# After a change of screen or font: back in the lesson (LESSON) with the book (TITLE) open, whether
+# the app kept the room or started again.
+appId: com.ayatalbayan.admin
+---
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible:
+        id: 'book-where'
+    commands:
+      - openLink: ayatalbayan://room/lesson/${LESSON}
+      - extendedWaitUntil:
+          # A choice kept from the first join goes straight in, with no preview.
+          visible: 'انضم الآن|غادر'
+          timeout: 30000
+      - tapOn:
+          text: 'انضم الآن'
+          optional: true
+      - extendedWaitUntil:
+          visible: 'غادر'
+          timeout: 30000
+      - scrollUntilVisible:
+          element: 'الكتب'
+          direction: DOWN
+      - tapOn: 'الكتب'
+      - tapOn: '${TITLE}'
+- extendedWaitUntil:
+    visible:
+      id: 'book-where'
+    timeout: 30000
+- waitForAnimationToEnd

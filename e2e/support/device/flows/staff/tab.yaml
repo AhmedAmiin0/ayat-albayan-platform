@@ -1,0 +1,7 @@
+# Opens one bottom tab (TAB, its label) and saves it as SHOT.
+appId: com.ayatalbayan.admin
+---
+- tapOn: ${TAB}
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${SHOT}

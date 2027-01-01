@@ -1,0 +1,22 @@
+# In the room: share the phone's screen (the app's sheet, then Android's own consent dialog), then
+# leave for another app while the share runs.
+appId: com.ayatalbayan.admin
+---
+- tapOn: 'مشاركة الشاشة'
+- tapOn: 'ابدأ المشاركة'
+- extendedWaitUntil:
+    visible:
+      id: 'android:id/button1'
+    timeout: 15000
+- tapOn:
+    id: 'android:id/button1'
+- extendedWaitUntil:
+    visible: 'تشارك شاشتك الآن'
+    timeout: 20000
+- takeScreenshot: share-voice-sharing
+- pressKey: Home
+- launchApp:
+    appId: com.android.settings
+    stopApp: false
+- waitForAnimationToEnd
+- takeScreenshot: share-voice-other-app

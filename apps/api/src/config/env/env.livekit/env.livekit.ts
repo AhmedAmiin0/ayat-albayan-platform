@@ -1,4 +1,4 @@
-import { livekitUrl } from '@ab/catalog';
+import { livekitCloudUrl, livekitUrl } from '@ab/catalog';
 import { z } from 'zod';
 import type { Env } from '@/config/env/env';
 import { blankIsUnset, optionalSecret } from '@/config/env/env.blank';
@@ -12,6 +12,10 @@ export const LIVEKIT_SHAPE = {
   LIVEKIT_URL: z.preprocess(blankIsUnset, livekitUrl.optional()),
   LIVEKIT_API_KEY: optionalSecret,
   LIVEKIT_API_SECRET: optionalSecret,
+  /** LiveKit Cloud (docs/80), optional: unset = every room opens on the server above. */
+  LIVEKIT_CLOUD_URL: z.preprocess(blankIsUnset, livekitCloudUrl.optional()),
+  LIVEKIT_CLOUD_API_KEY: optionalSecret,
+  LIVEKIT_CLOUD_API_SECRET: optionalSecret,
 };
 
 /** What the classroom needs to mint a join token; null = not configured (503). */
@@ -23,6 +27,13 @@ export interface LivekitEnv {
 
 export function livekitEnv(env: Env): LivekitEnv | null {
   const { LIVEKIT_URL: url, LIVEKIT_API_KEY: apiKey, LIVEKIT_API_SECRET: apiSecret } = env;
+  return url && apiKey && apiSecret ? { url, apiKey, apiSecret } : null;
+}
+
+/** The LiveKit Cloud project; null unless all three of its keys are set. */
+export function livekitCloudEnv(env: Env): LivekitEnv | null {
+  const { LIVEKIT_CLOUD_URL: url } = env;
+  const { LIVEKIT_CLOUD_API_KEY: apiKey, LIVEKIT_CLOUD_API_SECRET: apiSecret } = env;
   return url && apiKey && apiSecret ? { url, apiKey, apiSecret } : null;
 }
 

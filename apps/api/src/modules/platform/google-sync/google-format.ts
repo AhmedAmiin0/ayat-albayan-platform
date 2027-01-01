@@ -24,7 +24,12 @@ export const EVENT = {
   /** The start of the script's own sheet line: how the duplicate guard knows the script's event. */
   scriptFooter: 'مربوط تلقائيًا بتاب تقويم الحجوزات',
   onlineFallback: 'أونلاين — Zoom',
-  kinds: { trial: 'حلقة تجريبية', makeup: 'حلقة تعويضية', package: 'اشتراك' },
+  kinds: {
+    trial: 'حلقة تجريبية',
+    makeup: 'حلقة تعويضية',
+    package: 'اشتراك',
+    group: 'دورة جماعية',
+  },
 } as const;
 
 /** extendedProperties.private of every platform event: what proves an event is ours. */
