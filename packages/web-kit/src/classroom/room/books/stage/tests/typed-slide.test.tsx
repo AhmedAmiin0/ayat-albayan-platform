@@ -62,6 +62,9 @@ describe('sliding over a typed book (docs/82 §5)', () => {
     slide();
     expect(marked()).toEqual([undefined, undefined, undefined]);
     expect(chosen()).toEqual([]);
+    fireEvent.click(wordAt('1:0:0'));
+    expect(bookSent(client).filter((m) => m?.t === 'wmark')).toEqual([]);
+    expect(screen.getByText(t.bookRoom.typed.studentHint)).toBeTruthy();
     fireEvent.click(screen.getByTestId('book-tool-mistake'));
     expect(chosen()).toEqual(['book-tool-mistake']);
     slide();
