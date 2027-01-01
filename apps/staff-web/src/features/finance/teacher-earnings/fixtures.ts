@@ -3,6 +3,8 @@ import type { TeacherEarningView } from '@ab/money';
 
 export { BALANCE, PAYMENT } from '@ab/shared/testing';
 
+export const TEACHER = { id: 't1', name: 'معلم' };
+
 const row = (n: number, patch: Partial<TeacherEarningView>): TeacherEarningView => ({
   id: `e${n}`,
   lesson_id: `l${n}`,

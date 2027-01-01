@@ -51,6 +51,13 @@ describe('course move routes', () => {
     expect(courseTimesRoutes.view.query.safeParse({ subscriptionId: 'x' }).success).toBe(false);
   });
 
+  it('says how the teachers of a girl are listed, also when none is there (R-OPEN-01)', () => {
+    const { girl_list: list } = courseTeacherRoutes.view.response.shape;
+    expect(list.parse('women_only')).toBe('women_only');
+    expect([list.parse(null), list.parse(undefined)]).toEqual([null, undefined]);
+    expect(list.safeParse('women').success).toBe(false);
+  });
+
   it('needs the new teacher on the teacher change only', () => {
     expect(courseTimesRoutes.check.body.safeParse(MOVE).success).toBe(true);
     expect(courseTeacherRoutes.check.body.safeParse(MOVE).success).toBe(false);

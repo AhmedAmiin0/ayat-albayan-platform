@@ -30,6 +30,16 @@ describe('short link reads', () => {
     expect(readPaths(api)).toEqual(['/short-links/K7q2M9xT']);
   });
 
+  it('reads the rules under the same key, fresh again after a minute', async () => {
+    const rules = { defaultDays: 7, purgeDays: 30, hosts: ['meet.google.com'] };
+    const api = answeringCall(rules);
+    const q = shortLinkQueries(api.call).rulesQuery;
+    expect(q.queryKey).toEqual(['short-links', 'rules']);
+    expect(q.staleTime).toBe(60_000);
+    await expect(q.queryFn()).resolves.toEqual(rules);
+    expect(readPaths(api)).toEqual(['/short-links/rules']);
+  });
+
   it('rejects an answer that does not match the schema', async () => {
     const api = answeringCall({ rows: 'x' });
     await expect(shortLinkQueries(api.call).listQuery({}).queryFn()).rejects.toThrow();

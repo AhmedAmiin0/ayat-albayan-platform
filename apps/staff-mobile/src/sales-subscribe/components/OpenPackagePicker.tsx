@@ -9,9 +9,11 @@ interface OpenPackagePickerProps {
   packages: readonly SalesMoneySubscriptionView[];
   value: SalesMoneySubscriptionView | undefined;
   onChange: (subscriptionId: string) => void;
+  /** Under a confirmation: the rest known then may be the one from before the booking. */
+  hideDue?: boolean;
 }
 
-export function OpenPackagePicker({ packages, value, onChange }: OpenPackagePickerProps) {
+export function OpenPackagePicker({ packages, value, onChange, hideDue }: OpenPackagePickerProps) {
   const { color } = useTheme();
   const line = (weight: 500 | 600, ink: string) => ({
     fontFamily: type.ui[weight],
@@ -36,7 +38,7 @@ export function OpenPackagePicker({ packages, value, onChange }: OpenPackagePick
           onChange={onChange}
         />
       )}
-      {value ? (
+      {value && !hideDue ? (
         <AppText style={line(500, color.ink2)}>{partPaidLine(value) ?? dueText(value)}</AppText>
       ) : null}
     </View>

@@ -1,6 +1,5 @@
 import {
-  dayEndExpiry, EXPIRY_DAY_CHOICES, expiresAtOf, expiryDayRange, fillSlots,
-  SHORT_LINK_PURGE_DAYS, type LinkExpiry,
+  dayEndExpiry, expiresAtOf, expiryDayChoices, expiryDayRange, fillSlots, type LinkExpiry,
 } from '@ab/client-core';
 import { counted } from '@ab/core';
 import { localDateIn } from '@ab/time';
@@ -17,15 +16,15 @@ interface ExpiryFieldProps {
   error?: string | undefined;
 }
 
-const OPTIONS = [
-  ...EXPIRY_DAY_CHOICES.map((n) => ({ value: String(n), label: counted(F.days, n) })),
+const optionsFor = (defaultDays: number) => [
+  ...expiryDayChoices(defaultDays).map((n) => ({ value: String(n), label: counted(F.days, n) })),
   { value: OTHER, label: F.otherDate },
 ];
 
 const chipOf = (expiry: LinkExpiry): string =>
   expiry.kind === 'days' ? String(expiry.days) : OTHER;
 
-/** 1, 3, 7 or 30 days or another date, then when it ends and when it is deleted with its visits. */
+/** The usual days or another date, when it ends, and when it is deleted with its visits. */
 export function ExpiryField({ expiry, onChange, error }: ExpiryFieldProps) {
   const dates = useLinkDates();
   const dateId = useId();
@@ -44,7 +43,7 @@ export function ExpiryField({ expiry, onChange, error }: ExpiryFieldProps) {
       <RadioChips
         name="expiry"
         legend={F.expiry}
-        options={OPTIONS}
+        options={optionsFor(dates.defaultDays)}
         value={chipOf(expiry)}
         onChange={pick}
       />
@@ -64,7 +63,7 @@ export function ExpiryField({ expiry, onChange, error }: ExpiryFieldProps) {
         <p className="text-sm font-semibold">{fillSlots(F.endsAt, { date: dates.dayClock(at) })}</p>
       )}
       <p className="text-xs text-ink-3">
-        {fillSlots(F.purgeNote, { days: counted(F.days, SHORT_LINK_PURGE_DAYS) })}
+        {fillSlots(F.purgeNote, { days: counted(F.days, dates.purgeDays) })}
       </p>
       {error && (
         <p role="alert" className="flex items-center gap-1.5 text-xs text-danger">

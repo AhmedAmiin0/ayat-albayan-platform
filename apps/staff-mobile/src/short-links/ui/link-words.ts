@@ -2,8 +2,8 @@ import {
   expiryParts,
   expiryText,
   linkErrorText,
-  SHORT_LINK_PURGE_DAYS,
   usageText,
+  type ExpiryClock,
   type LinkField,
   type LinkFieldErrors,
   type LinkTone,
@@ -33,13 +33,8 @@ export const whenText = (iso: string, tz: string, cycle: ClockCycle): string =>
 export const usageLine = (row: Pick<ShortLinkRow, 'maxUsers' | 'visitors'>): string =>
   usageText(row, t.shortLinks.list);
 
-interface Viewer {
-  now: Date;
-  tz: string;
-}
-
-export function expiryLine(row: Pick<ShortLinkRow, 'status' | 'expiresAt'>, viewer: Viewer) {
-  const parts = expiryParts(row, { ...viewer, purgeDays: SHORT_LINK_PURGE_DAYS });
+export function expiryLine(row: Pick<ShortLinkRow, 'status' | 'expiresAt'>, viewer: ExpiryClock) {
+  const parts = expiryParts(row, viewer);
   return expiryText(parts, {
     words: t.shortLinks.expiry,
     date: (iso) => dayText(iso, viewer.tz),

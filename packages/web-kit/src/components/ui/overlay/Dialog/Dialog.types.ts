@@ -5,6 +5,8 @@ export interface DialogProps {
   /** Bold title; also the dialog's accessible name. */
   title: string;
   onClose: () => void;
+  /** It can not be closed now, as while a save is on its way: the close button is off. */
+  held?: boolean;
   children: ReactNode;
   description?: ReactNode;
   /** 40px glyph tile before the title, e.g. `{ tone: 'act', shape: 'hollow' }` (duplicate). */

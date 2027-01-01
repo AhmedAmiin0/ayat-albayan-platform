@@ -1,3 +1,4 @@
+import type { SalesMoneySubscriptionView } from '@ab/shared';
 import type { CancelUnpaid } from '@/subscribe';
 import { salesKeys } from '@/core/lib/keys';
 import { cancelSalesPackage } from '@/sales-subscribe/hooks/use-sales-subscribe';
@@ -22,3 +23,14 @@ export const openTransferOf = (base: TreeBase, phone: string) => (subscriptionId
   router.push(
     inTree(base, { pathname: '/inbox/sales-transfer', params: { phone, subscriptionId } }),
   );
+
+/** A new package: its weekly days next, then the transfer; a child not hers too. */
+export const openCourseOf =
+  (base: TreeBase, phone: string) =>
+  ({ id, student }: SalesMoneySubscriptionView) =>
+    router.replace(
+      inTree(base, {
+        pathname: '/inbox/sales-course',
+        params: { studentId: student.id, phone, subscriptionId: id },
+      }),
+    );

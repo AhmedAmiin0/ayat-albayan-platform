@@ -17,7 +17,7 @@ export type SalesReschedule = z.infer<typeof salesRescheduleSchema>;
 export type SalesCancel = z.infer<typeof salesCancelSchema>;
 
 /** A moved or confirmed lesson: its id, time and status, never the admin's lesson view. */
-export const salesLessonMovedSchema = z.strictObject({
+export const salesLessonMovedSchema = z.object({
   id: id(),
   starts_at: instant,
   status: lessonStatusSchema,

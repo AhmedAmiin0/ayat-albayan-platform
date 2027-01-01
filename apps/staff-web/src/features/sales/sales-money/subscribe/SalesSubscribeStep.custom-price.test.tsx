@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
-import { OPEN_SUB, SALES_QUOTE, student } from '@/features/sales/sales-money/sales-money-fixture';
+import { SALES_QUOTE, soldSub, student } from '@/features/sales/sales-money/sales-money-fixture';
 import { SalesMoneyFlow } from '@/features/sales/sales-money/SalesMoneyFlow';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -35,11 +35,9 @@ async function open(renew = false) {
     ['/settings', {}],
     ['/sales/money/chat-receipts', []],
   ]);
-  apiSend.mockImplementation(async (_m: string, path: string, body: Record<string, unknown>) => {
-    if (path === '/sales/subscriptions/quote') return SALES_QUOTE;
-    const price = typeof body.customPrice === 'number' ? body.customPrice : PRICE;
-    return { ...OPEN_SUB, price, due: price };
-  });
+  apiSend.mockImplementation(async (_m: string, path: string, body: unknown) =>
+    path === '/sales/subscriptions/quote' ? SALES_QUOTE : soldSub(body),
+  );
   const kid = student({ status: 'active', renew_due: renew });
   renderWithClient(
     <SalesMoneyFlow

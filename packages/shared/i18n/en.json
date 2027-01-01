@@ -737,7 +737,8 @@
       "validation_failed": "Check the details you entered.",
       "generic": "Could not save. Try again.",
       "guardian_has_login": "The main number of a family with a login cannot be changed here: its sign-in codes go to it. The admin changes it.",
-      "self_has_login": "Cannot move: the student owns the family number and the family has a login. The admin unlinks it first."
+      "self_has_login": "Cannot move: the student owns the family number and the family has a login. The admin unlinks it first.",
+      "gender_rule": "Not saved: the teacher in this file is a man. Choose a woman teacher first, then save the gender."
     },
     "toGuardianRecords": "Not possible: the student has lessons, packages, payments, reports or messages.",
     "moveLogin": "Cannot move: the student has a login, or owns the number of a family with a login. The admin unlinks it first.",
@@ -1284,6 +1285,7 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin to change them",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it"
     },
+    "courseLengthUnknown": "This version does not know the lesson length of this subscription. Update the app or reload the page, then book the lesson days",
     "courseBlockedAdmin": {
       "subscription_required": "This student has no active package. Record the package payment first, then book the lesson days",
       "course_exists": "This student already has weekly lessons in this period; change them from the lessons card on the student page"
@@ -1407,7 +1409,8 @@
       "not_your_student": "This lesson is not one of your students'",
       "lesson_not_found": "This lesson was not found; open the schedule again",
       "not_auto_held": "This lesson's status can't be changed here: it was recorded by hand or has a report. Change it from the lesson report.",
-      "earning_paid": "The teacher has already been paid for this lesson, so its status can't be changed here. Contact the finance team."
+      "earning_paid": "The teacher has already been paid for this lesson, so its status can't be changed here. Contact the finance team.",
+      "gender_rule": "Not saved: only women teach girls. Choose a woman teacher."
     },
     "cancelTitle": "Cancel lesson",
     "cancelBy": "Who cancelled?",
@@ -2023,12 +2026,14 @@
       "USD": "USD"
     },
     "durationLabel": "Pick the lesson duration",
+    "durationOpen": "The lesson length of the last package is not offered here; pick another one to see the price",
     "durations": {
       "30": "30 minutes",
       "45": "45 minutes",
       "60": "60 minutes",
       "90": "90 minutes"
     },
+    "durationOther": "{n} minutes",
     "frequencies": {
       "weekly": "Once",
       "starter": "Twice",
@@ -2812,7 +2817,9 @@
       }
     },
     "saved": "Subscription saved",
+    "madeEarlier": "Your earlier try made a package: {package}, {duration}, {price}, starting {day}; the one you chose now was not made. Check the student's packages, then make a new one if needed.",
     "empty": "No subscriptions for this student yet",
+    "olderOwes": "No current package; money is still owed on an earlier one: {package}",
     "error": {
       "student_not_found": "This student doesn't exist",
       "subscription_not_found": "This subscription doesn't exist",
@@ -2852,6 +2859,14 @@
     "recordedBy": "Recorded by {name}",
     "paidOf": "{paid} of {price} paid",
     "saved": "Payment recorded",
+    "bookedEarlier": "Your earlier try was recorded with {amount}; the amount you entered now was not. Check what is left, then record a new payment if needed.",
+    "bookedEarlierRest": "Your earlier try was recorded with {amount}; the amount you entered now was not. {rest} is left now. Record a new payment if needed.",
+    "bookedSame": "A payment of {amount} is already recorded. If it is the one you mean, nothing more is needed. Check what is left before you record another.",
+    "bookedSameRest": "A payment of {amount} is already recorded. If it is the one you mean, nothing more is needed. {rest} is left now.",
+    "dayTooEarly": "Check the year, and choose a date from 1 January 2020 on",
+    "dayInFuture": "Choose a date no later than today",
+    "paidMoreSince": "{amount} more has been paid since a try that got no reply. Check the student's payments before you record a new one.",
+    "bookedBefore": "Your earlier try was recorded with {amount}. Check what is left before you record a new payment.",
     "empty": "No payments yet",
     "error": {
       "subscription_cancelled": "A cancelled package takes no payment",
@@ -2882,6 +2897,9 @@
       "chooseSubscription": "Choose package",
       "takePhoto": "Take receipt photo",
       "pickPhoto": "Choose from photos",
+      "pickPdf": "Choose a PDF",
+      "pdfPicked": "PDF file: {name}",
+      "notPdf": "This file is not a valid PDF; pick another one",
       "retake": "Retake",
       "cameraTitle": "Camera permission",
       "cameraRationale": "We need the camera so you can photograph the transfer receipt and record it with the payment.",
@@ -2944,7 +2962,8 @@
     "approvedAt": "Approved {date}",
     "paidAt": "Paid {date}",
     "exportCsv": "Export CSV",
-    "empty": "No payouts are calculated for this month. Press \"Calculate this month's payouts\" to count its lessons",
+    "empty": "No payouts are calculated for this month",
+    "emptyHint": "Press \"Calculate this month's payouts\" to count its lessons.",
     "ratesMissing": "The rate for {durations}-minute lessons isn't set for {teacher}, so this month's payouts weren't calculated.",
     "setRate": "Set the rate from the teacher's profile",
     "durationsJoiner": " and ",
@@ -5898,7 +5917,9 @@
       "introKnown": "Join the lesson right away, no sign-up.",
       "name": "Your name",
       "namePlaceholder": "e.g. Suhaila",
-      "join": "Join the lesson"
+      "join": "Join the lesson",
+      "openNow": "The room is open now. Press the button to join.",
+      "over": "This lesson's time is over. The teacher or the academy can send you a new link."
     },
     "sendLink": "Send the lesson link",
     "sendingLink": "Sending…",
@@ -6381,6 +6402,7 @@
     "pickChild": "Choose the student",
     "noOwnStudents": "No student of this family is registered to you.",
     "nothingDue": "None of your students in this family has a package with money due.",
+    "noLongerDue": "This package is no longer among those with money due; it may have been paid or cancelled. Check the student's payments before you record the transfer again.",
     "startsOn": "Start day",
     "price": "Amount to transfer",
     "priceHint": "The price comes from the price list; tell the family so they can transfer it.",
@@ -6444,7 +6466,8 @@
       "teacher_not_found": "The chosen teacher is not available now. Choose another.",
       "renewal_overlaps_current": "A new package cannot start before the current one ends. Keep today's date and it starts the day after the last lesson.",
       "used_before_on_renewal": "A renewal carries no lessons used before; the new package starts full.",
-      "duplicate_open_package": "This student already has this package open."
+      "duplicate_open_package": "This student already has this package open.",
+      "gender_rule": "Not saved: only women teach girls. Choose a woman teacher."
     },
     "usedBefore": "Lessons already used from the package",
     "usedBeforeHint": "Counted from the package; only the rest is booked",
@@ -6753,6 +6776,10 @@
     "noOpenPackages": "This student has no running packages",
     "refund": "Refund",
     "refundTitle": "Record a refund",
+    "refundSaved": "Refund recorded",
+    "refundedEarlier": "Your earlier refund was recorded with {amount}; the amount you entered now was not. Check what can be refunded, then record a new refund if needed.",
+    "refundedSame": "A refund of {amount} is already recorded. If it is the one you mean, nothing more is needed. Check what can be refunded before you record another.",
+    "refundOffline": "The connection dropped before we got a response, so we're not sure the refund was recorded. Try again when you're back online. It won't be recorded twice",
     "convertedHint": "The amount is converted to {currency} at the paid date's rate; the original amount is kept",
     "invoiceAsReceipt": "The booking invoice is attached as this payment's receipt",
     "allStudents": "All students",
@@ -10395,7 +10422,8 @@
       "owed_exceeds_price": "The amount still owed must be between 0 and the package price",
       "stop_mismatch": "This attempt differs from the stop already recorded for the same request; reopen the sheet",
       "amount_required": "Enter the amount",
-      "course_paused": "The course is paused; resume it first"
+      "course_paused": "The course is paused; resume it first",
+      "gender_rule": "Not saved: only women teach girls. Choose a woman teacher."
     }
   },
   "courseCard": {
@@ -10430,6 +10458,7 @@
       "extend": "Books the package lessons that have no date",
       "renew": "A new package starting on the day you pick",
       "pay": "Added to the current package payments",
+      "payOlder": "Added to the payments of the earlier package that still owes",
       "stop": "Upcoming lessons are cancelled; you choose what is refunded or still owed"
     },
     "pay": "Record a payment",
@@ -11064,7 +11093,8 @@
     "media": {
       "image": "Image",
       "pdf": "PDF",
-      "audio": "Audio"
+      "audio": "Audio",
+      "file": "File"
     },
     "open": "Open",
     "listen": "Listen",
@@ -12569,5 +12599,49 @@
     "reopened": "The lesson was reopened. You can enter now.",
     "rejoin": "Enter the lesson",
     "failed": "Could not reopen the lesson. Try again."
+  },
+  "genderRule": {
+    "name": "Who teaches the girls?",
+    "hint": "When booking for a girl only women teachers will show. Current lessons do not change.",
+    "onlyWomen": "Women only",
+    "menToo": "Men and women",
+    "listNote": "Only women teach girls, so only women teachers show here.",
+    "nobody": "No woman teacher is available for this program right now.",
+    "hers": "Her current teacher",
+    "hersNote": "Her current teacher may go on with her until you choose a woman teacher for her.",
+    "hersStays": "Her current teacher stays",
+    "refused": "Not saved: only women teach girls. Choose a woman teacher.",
+    "genderRefused": "Not saved: the teacher in this file is a man. Choose a woman teacher first, then save the gender.",
+    "audit": "Change of the rule for girls' teachers",
+    "mergeRefused": "Not merged: lessons with a man teacher would move to this girl. Move them to a woman teacher first, then merge.",
+    "mergeRefusedFile": "Not merged: the teacher in this girl's file is a man, and only women teach girls. First record in that file that she is a girl, and her teacher stays, or choose a woman teacher; then merge the two files.",
+    "teacherRefused": "Not saved: girls study with this teacher now, and only women teach girls.",
+    "genderRefusedLessons": "Not saved: this file has lessons ahead with a man teacher. Move them to a woman teacher under «Change teacher» first, then save the gender.",
+    "createdNotMerged": "The file «{name}» was added but not merged: lessons with a man teacher would move to this girl. Move them to a woman teacher first, then merge the two files.",
+    "createdNotMergedFile": "The file «{name}» was added but not merged: the teacher in the other file is a man, and only women teach girls. First record there that she is a girl, and her teacher stays, or choose a woman teacher; then merge the two files.",
+    "filterGroup": "Girls",
+    "filter": "Needs a woman teacher",
+    "withMan": "Girls taught by a man now: {n}",
+    "showThem": "Show them",
+    "hersNow": "Her teacher now: {name}",
+    "chooseWoman": "Choose a woman teacher",
+    "chooseWomanFor": "Choose a woman teacher for {name}",
+    "openFile": "Open her file",
+    "noneWaiting": "No girl is waiting for a woman teacher",
+    "filterGone": "This filter is no longer used. Men and women teach girls now.",
+    "change": "Change",
+    "changeNamed": "Change «{name}»: {value}",
+    "holder": "Only the system admin changes this rule",
+    "whatChanges": "What will happen",
+    "answerNow": "The rule now: {value}",
+    "answerNext": "After saving: {value}",
+    "looserBooking": "When booking for a girl men and women teachers will show. Current lessons do not change.",
+    "looserFilter": "The filter «Needs a woman teacher» goes away from the students page.",
+    "stricterGirls": "Girls taught by a man now: {n}. Find them on the «Students» page, under the filter «Needs a woman teacher».",
+    "showGirls": "Show the girls",
+    "askTitle": "Let men teach girls?",
+    "askLead": "Men will show for girls again, as before this rule, and lessons with them can be booked.",
+    "askYes": "Allow men and women teachers",
+    "changedMeanwhile": "Someone else changed this rule before you saved. It is now «{value}»."
   }
 }

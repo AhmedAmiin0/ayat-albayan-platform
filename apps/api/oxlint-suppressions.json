@@ -1251,7 +1251,7 @@
   },
   "src/modules/finance/payments/attachments/payment-files.ts": {
     "typescript/consistent-type-definitions": {
-      "count": 3
+      "count": 1
     },
     "complexity": {
       "count": 1
@@ -1342,7 +1342,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 7
+      "count": 6
     },
     "ab/module-boundaries": {
       "count": 1
@@ -4745,12 +4745,7 @@
   },
   "src/modules/people/students/students.controller.test.ts": {
     "typescript/dot-notation": {
-      "count": 6
-    }
-  },
-  "src/modules/people/students/students.controller.ts": {
-    "ab/forbidden-imports": {
-      "count": 2
+      "count": 5
     }
   },
   "src/modules/people/students/students.filters.ts": {
@@ -4768,11 +4763,6 @@
       "count": 1
     }
   },
-  "src/modules/people/students/students.repo.ts": {
-    "ab/module-boundaries": {
-      "count": 1
-    }
-  },
   "src/modules/people/students/students.service.ts": {
     "complexity": {
       "count": 1
@@ -4785,11 +4775,6 @@
     },
     "ab/module-boundaries": {
       "count": 2
-    }
-  },
-  "src/modules/people/students/students.sort.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
     }
   },
   "src/modules/people/teacher-students/teacher-students.fakes.ts": {
@@ -4886,11 +4871,6 @@
     }
   },
   "src/modules/people/teachers/teachers.mapper.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/people/teachers/teachers.settings.ts": {
     "stylistic/max-len": {
       "count": 1
     }
@@ -6309,17 +6289,6 @@
       "count": 2
     }
   },
-  "src/modules/teaching/booking/core/course-read.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 5
-    }
-  },
   "src/modules/teaching/booking/core/makeup/booking.makeup.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -6432,7 +6401,7 @@
   },
   "src/modules/teaching/booking/course-change/course-change.planner.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "stylistic/max-len": {
       "count": 5
@@ -6558,7 +6527,7 @@
   },
   "src/modules/teaching/booking/instant/tests/instant.service.test.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     },
     "typescript/use-unknown-in-catch-callback-variable": {
       "count": 1
@@ -6828,14 +6797,6 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/modules/teaching/booking/teacher/teacher-options.service.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },
@@ -8065,7 +8026,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/teaching/lessons/reschedule/reschedule-rule.service.ts": {
@@ -8104,9 +8065,6 @@
       "count": 1
     },
     "complexity": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
       "count": 1
     }
   },

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
+import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { SubscribeOffers } from '@/features/teaching/booking/steps/review/SubscribeOffers';
 
 const mockApi = mockCall();
@@ -32,7 +33,7 @@ afterEach(() => {
 describe('SubscribeOffers after a group lesson of two families (R-SUB-01)', () => {
   it('offers the subscription for each booked student by name, for the one clicked', async () => {
     mockApi.onWrite(async ({ path }) =>
-      path === '/subscriptions/quote' ? Promise.reject(new Error('no quote')) : { id: 'sub-1' },
+      path === '/subscriptions/quote' ? Promise.reject(new Error('no quote')) : WEEKLY,
     );
     const onSubscribed = vi.fn();
     renderOffers({ targets: [SUHAILA, REEM], named: true, onSubscribed });

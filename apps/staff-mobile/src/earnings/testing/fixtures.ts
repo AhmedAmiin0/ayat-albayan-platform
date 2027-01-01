@@ -24,4 +24,7 @@ export const SESSIONS: TeacherEarningView[] = [
   row(1, { paid_amount: 70, outstanding: 0, status: 'paid' }),
 ];
 
+/** The row of the partly paid session. */
+export const PARTLY_PAID_ROW = /2 سبتمبر/;
+
 export const page = <T,>(items: T[]) => ({ items, total: items.length, page: 1, pageSize: 25 });

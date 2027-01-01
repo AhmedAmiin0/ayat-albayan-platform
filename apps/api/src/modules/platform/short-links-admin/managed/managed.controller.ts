@@ -3,6 +3,7 @@ import {
   type ShortLinkDetail,
   type ShortLinkPage,
   type ShortLinkPerson,
+  type ShortLinkRules,
   type ShortLinkSentDetail,
 } from '@ab/shared';
 import { Controller, Inject } from '@nestjs/common';
@@ -11,6 +12,7 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { LinkRules } from './link-rules.service';
 import { ShortLinksAdmin } from './short-links-admin';
 
 const byCode = () => RouteInput({ badParam: () => notFound('short_link_not_found') });
@@ -24,7 +26,10 @@ const byCode = () => RouteInput({ badParam: () => notFound('short_link_not_found
 @ApiBearerAuth()
 @Controller()
 export class ManagedLinksController {
-  constructor(@Inject(ShortLinksAdmin) private readonly admin: ShortLinksAdmin) {}
+  constructor(
+    @Inject(ShortLinksAdmin) private readonly admin: ShortLinksAdmin,
+    @Inject(LinkRules) private readonly linkRules: LinkRules,
+  ) {}
 
   @Route(routes.list)
   list(
@@ -37,6 +42,11 @@ export class ManagedLinksController {
   @Route(routes.people)
   people(@RouteInput() { query }: RouteInputOf<typeof routes.people>): Promise<ShortLinkPerson[]> {
     return this.admin.people(query.search);
+  }
+
+  @Route(routes.rules)
+  rules(@CurrentUser() user: AuthUser): Promise<ShortLinkRules> {
+    return this.linkRules.read(user);
   }
 
   @Route(routes.create)

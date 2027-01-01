@@ -1,0 +1,1 @@
+export { GirlsDialog } from './GirlsDialog';

@@ -1,7 +1,8 @@
 import type { GoogleSyncSettings } from '@ab/catalog';
-import type { SettingKey } from '@ab/settings';
+import type { GenderRuleView, SettingKey } from '@ab/settings';
 import { CustomValueRow } from './CustomValueRow';
 import type { CustomValues } from '@/features/platform/custom-config/use-custom-values';
+import { GenderRuleRow } from '@/features/platform/settings/values/gender-rule';
 import { groupLabel } from '@/features/platform/settings/values/lib/value-groups-view';
 import type { ValueRow } from '@/features/platform/settings/values/lib/value-rows';
 import { useValues } from '@/features/platform/settings/values/values-context';
@@ -15,6 +16,7 @@ export interface RowEnv {
   google: GoogleSyncSettings | undefined;
   custom: CustomValues;
   onOpen: (key: SettingKey) => void;
+  onRuleSaved: (now: GenderRuleView) => void;
 }
 
 /** One row of the table, drawn by kind (settings, Google, custom) and width (desktop, phone). */
@@ -35,6 +37,8 @@ export function ValueRowView({ row, env }: { row: ValueRow; env: RowEnv }) {
       />
     );
   }
+  if (row.key === 'gender_rule')
+    return <GenderRuleRow groupName={groupName} phone={env.phone} onSaved={env.onRuleSaved} />;
   if (env.phone)
     return (
       <SettingPhoneRow

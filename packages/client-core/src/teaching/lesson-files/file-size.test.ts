@@ -12,7 +12,7 @@ describe('megabytes', () => {
 describe('fileTitleOf / fileLineOf', () => {
   const words = {
     kinds: { homework: 'واجب', voice_note: 'ملاحظة', whiteboard: 'سبورة', material: 'ملف' },
-    media: { image: 'صورة', pdf: 'PDF', audio: 'صوت' },
+    media: { image: 'صورة', pdf: 'PDF', audio: 'صوت', file: 'ملف' },
     sizeMb: '{n} م.ب',
   };
   const file = { title: null, kind: 'homework' as const, media: 'image' as const, size: 838_861 };
@@ -21,5 +21,6 @@ describe('fileTitleOf / fileLineOf', () => {
     expect(fileTitleOf(file, words)).toBe('واجب');
     expect(fileTitleOf({ ...file, title: 'ورقة' }, words)).toBe('ورقة');
     expect(fileLineOf(file, words)).toBe('واجب · صورة · 0.8 م.ب');
+    expect(fileLineOf({ ...file, media: 'file' }, words)).toBe('واجب · ملف · 0.8 م.ب');
   });
 });

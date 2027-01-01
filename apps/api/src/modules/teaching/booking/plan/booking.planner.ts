@@ -52,6 +52,8 @@ export type PrepareOptions = {
   course?: CourseLabel;
   /** The package start moves back to the first lesson's day in the same write (docs/75 call 1). */
   startsBack?: StartsBack;
+  /** A plan the family paid for: its teacher was asked about when it was saved (R-OPEN-01). */
+  isTeacherSettled?: boolean;
   /** The upcoming trial being moved. */
   excludeLessonIds?: readonly string[];
 };
@@ -83,8 +85,7 @@ export class BookingPlanner {
 
   /** POST /booking/check: the series' clashes, nothing written, never a 409 conflict. */
   async conflicts(req: BookingRequest, opts: PrepareOptions = {}): Promise<Conflict[]> {
-    const { teacher, lead } = await this.parties.lookup(req);
-    const who = await this.parties.resolve(req, lead);
+    const { teacher, who } = await this.parties.pairing(req, opts.isTeacherSettled);
     return (await this.series(req, { teacher, who, endsOn: opts.endsOn, exclude: opts.excludeLessonIds })).conflicts;
   }
 
@@ -92,8 +93,7 @@ export class BookingPlanner {
     const kind = bookingKindOf(req);
     const invoiceWaived = opts.invoiceWaived === true;
     assertInvoice(req, invoiceWaived);
-    const { teacher, lead } = await this.parties.lookup(req);
-    const who = await this.parties.resolve(req, lead);
+    const { teacher, lead, who } = await this.parties.pairing(req, opts.isTeacherSettled);
     const invoices = invoicePlan({ req, who, lead, required: !invoiceWaived });
     const makeupOf = kind === 'makeup' ? await this.parties.missed(req) : null;
     const { plan, siblings, first, conflicts } = await this.series(req, { teacher, who, endsOn: opts.endsOn, exclude: opts.excludeLessonIds });

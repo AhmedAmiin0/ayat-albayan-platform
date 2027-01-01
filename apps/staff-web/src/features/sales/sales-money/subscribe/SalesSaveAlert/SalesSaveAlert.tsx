@@ -1,6 +1,6 @@
 import { Button, t } from '@ab/web-kit';
 import { OpenPackageAlert } from '@/features/finance/subscriptions';
-import { salesErrorText } from '@/features/sales/sales-money/errors';
+import { packageErrorText } from '@/features/sales/sales-money/errors';
 import { openSavedOf } from './open-saved';
 import type { SalesSaveAlertProps } from './SalesSaveAlert.types';
 
@@ -11,7 +11,7 @@ export function SalesSaveAlert(props: SalesSaveAlertProps) {
   return (
     <OpenPackageAlert
       error={error}
-      text={salesErrorText(error)}
+      text={packageErrorText(error)}
       onStartFrom={onStartFrom}
       onCancelUnpaid={onCancelUnpaid}
       action={(id) => (

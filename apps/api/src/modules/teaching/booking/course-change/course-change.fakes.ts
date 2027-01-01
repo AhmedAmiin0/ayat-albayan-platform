@@ -1,3 +1,5 @@
+import type { TeacherFit } from '@/modules/people/teachers/fit';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { vi } from 'vitest';
 
 import { readerOf } from '@/common/settings/settings.fakes';
@@ -64,7 +66,7 @@ export const CLASH = {
   endsAt: '2026-10-27T17:15:00.000Z',
 };
 
-export function setup(o: { rules?: ChangeRule[]; owned?: string[] } = {}) {
+export function setup(o: { rules?: ChangeRule[]; owned?: string[]; fit?: TeacherFit } = {}) {
   const queries = {
     subscription: vi.fn().mockResolvedValue(SUB),
     rules: vi.fn().mockResolvedValue(o.rules ?? [RULE_A, RULE_B]),
@@ -107,7 +109,8 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[] } = {}) {
     readerOf(BookingSettings), // the seeded 5-week horizon, meeting_link_auto off
     start as unknown as StartBack,
   );
-  const deps = { checker: { check: vi.fn().mockResolvedValue([]) }, planner, writer };
+  const checker = { check: vi.fn().mockResolvedValue([]) };
+  const deps = { checker, planner, writer, fit: o.fit ?? aFit() };
   const service = new CourseChange(
     queries as unknown as CourseChangeRepo,
     scope as unknown as SalesBookingScope,

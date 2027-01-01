@@ -1,6 +1,5 @@
 import { GENDERS, PACKAGE_SIZES, PROGRAMS } from '@ab/catalog';
 import { id, instant, localDate } from '@ab/core';
-import { lessonDuration } from '@ab/schedule';
 import { z } from 'zod';
 import { bookedCourseSchema } from '../booked-course.schemas';
 
@@ -13,6 +12,10 @@ export const COURSE_BLOCKS = [
 export const courseBlockSchema = z.enum(COURSE_BLOCKS);
 export type CourseBlock = z.infer<typeof courseBlockSchema>;
 
+/** The API's reasons and the clients' own: a package of a length this build cannot book. */
+export const courseObstacleSchema = z.enum([...COURSE_BLOCKS, 'length_unknown']);
+export type CourseObstacle = z.infer<typeof courseObstacleSchema>;
+
 export const salesCourseQuerySchema = z.object({ studentId: id() });
 
 /** The subscription facts the course follows. */
@@ -20,7 +23,7 @@ export const courseSubscriptionSchema = z.object({
   id: id(),
   /** null = a custom lesson count. */
   package: z.enum(PACKAGE_SIZES).nullable(),
-  duration: lessonDuration,
+  duration: z.int().positive(),
   lessons_total: z.int(),
   /** Taken before the platform: the course books the rest only; absent = 0. */
   lessons_used_before: z.int().optional(),

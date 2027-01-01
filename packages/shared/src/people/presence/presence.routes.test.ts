@@ -16,11 +16,13 @@ describe('presenceRoutes (docs/33)', () => {
     expect(presenceRoutes.staff.response.parse(staff)).toEqual(staff);
   });
 
-  it.each([
-    ['an unknown role', { ...row, role: 'guest' }],
-    ['no name', { profile_id: 'p1', role: 'teacher', last_seen_at: null }],
-  ])('refuses a staff row with %s', (_name, bad) => {
-    const answer = { enabled: true, staff: [bad] };
-    expect(presenceRoutes.staff.response.safeParse(answer).success).toBe(false);
+  it('reads a staff row with an unknown role without one, and refuses a row with no name', () => {
+    const { response } = presenceRoutes.staff;
+    const answer = (staff: unknown) => ({ enabled: true, staff: [staff] });
+    expect(response.parse(answer({ ...row, role: 'guest' })).staff).toEqual([
+      { ...row, role: null },
+    ]);
+    const bare = { profile_id: 'p1', role: 'teacher', last_seen_at: null };
+    expect(response.safeParse(answer(bare)).success).toBe(false);
   });
 });

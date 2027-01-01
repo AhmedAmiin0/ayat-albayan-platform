@@ -91,7 +91,7 @@ test('bank: a photo in «المرفقات» → signed upload → POST /payments
   await renderWithQuery(<PaymentScreen />, client);
   await fill('١٤٥');
   await fireEvent.press(screen.getByRole('button', { name: m.takePhoto }));
-  expect(await screen.findByLabelText(t.payments.attachmentN.replace('{n}', '1'))).toBeTruthy();
+  expect(await screen.findByText(t.payments.attachmentN.replace('{n}', '1'))).toBeTruthy();
   expect(screen.queryByText(t.payments.receipt)).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: m.record }));
@@ -119,7 +119,7 @@ test('bank: a photo in «المرفقات» → signed upload → POST /payments
 });
 
 test('no photo (cash): straight to POST /payments, no upload', async () => {
-  mockApiSend.mockResolvedValue(payment({ id: 'p2', method: 'cash' }));
+  mockApiSend.mockResolvedValue(payment({ id: 'p2', amount: 50, method: 'cash' }));
   await renderWithQuery(<PaymentScreen />);
   await fireEvent.changeText(await screen.findByLabelText(t.payments.amount), '50');
   await fireEvent.press(screen.getByRole('radio', { name: t.enums.paymentMethod.cash }));

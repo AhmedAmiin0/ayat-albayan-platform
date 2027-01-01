@@ -4,25 +4,26 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button, Dialog, SegmentedControl, t } from '@ab/web-kit';
 import {
+  askedPackage,
   CustomAmountToggle,
   CustomPriceField,
+  EarlierPackage,
   PricingFields,
   pricingLessons,
-  useFormRequestId,
-  usePricingBody,
 } from '@/features/finance/subscriptions';
+import { CancelActions } from '@/features/finance/payments';
 import { useStripeFeature } from '@/features/sales/payment-links';
 import { refreshAfterSalesWrite } from '@/features/sales/sales-money/api';
 import { ChildPicker } from './ChildPicker';
 import { LinkSaveAlert } from '@/features/sales/sales-money/payment-link/LinkSaveAlert';
-import { OnlinePayFields } from '@/features/sales/sales-money/payment-link/OnlinePayFields';
 import { useLinkPay } from '@/features/sales/sales-money/payment-link/use-link-pay';
 import { PAY_METHODS } from './lib/pay-methods';
 import { SalesCancelUnpaid } from './SalesCancelUnpaid';
-import { SalesQuotePreview } from './SalesQuotePreview';
 import { SalesSaveAlert } from './SalesSaveAlert';
 import { SalesStartField } from './SalesStartField';
-import { SalesTeacherField, useTeacherPick } from './SalesTeacherField';
+import { SalesTeacherField } from './SalesTeacherField';
+import { SubscribePrice } from './SubscribePrice';
+import { useTeacherPick } from './use-teacher-pick';
 import { startBody } from './lib/start-body';
 import { useSalesCustomPrice } from './use-sales-quote';
 import type { SalesSubscribeStepProps } from './SalesSubscribeStep.types';
@@ -31,15 +32,14 @@ import { useStudentPick } from './use-student-pick';
 import { useUnpaidCancel } from './use-unpaid-cancel';
 import { useSubscribeStart } from './use-subscribe-start';
 
-/** One clientRequestId per open form: a retry or second tap gets the first package (R-ASST-01). */
+/** A new package or a renewal, by bank transfer or by a card link (R-ASST-01, docs/30). */
 export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const { students, phone = '', picked, renew = false, onClose, onSaved, onLinked } = props;
   const queryClient = useQueryClient();
   const formId = useId();
-  const { choices, studentId, form, setForm, pick } = useStudentPick({ students, picked, renew });
+  const picks = useStudentPick({ students, picked, renew });
+  const { choices, studentId, form, setForm, pick, pricing, chosen } = picks;
   const teacher = useTeacherPick(students, studentId);
-  // One object per form (useLinkPay's debounce settles on it): kept in state, not useMemo.
-  const pricing = usePricingBody(form);
   const child = students.find((s) => s.id === studentId);
   const stripe = useStripeFeature();
   const canOnline = stripe && child !== undefined && child.mine !== false;
@@ -52,7 +52,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
   const pay = useLinkPay({ studentId: online ? studentId : '', pricing, onCreated: linked });
   const bind = chatBinding(students, { studentId, phone });
   const price = useSalesCustomPrice({ studentId: online ? '' : studentId, pricing, bind });
-  const lessonsTotal = pricingLessons(pricing);
+  const lessonsTotal = pricingLessons(form);
   const {
     canSet,
     today,
@@ -62,85 +62,81 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
     error,
     setError,
   } = useSubscribeStart(lessonsTotal);
-  const clientRequestId = useFormRequestId();
   const startFrom = (from: string) => patch({ startsOn: from, alreadyStarted: from < today });
-  const save = useSalesSave(onSaved);
-  const unpaid = useUnpaidCancel(() => [save, pay.create].forEach((m) => m.reset()));
+  const checked = startBody(startShown, { canSet, today, lessonsTotal });
+  const start = checked.ok ? checked.body : null;
+  const shown = price.quote?.afterDiscount;
+  const entered = askedPackage({ pricing, start, custom: price.body, shown });
+  const save = useSalesSave({ studentId, entered, child, onClose, onSaved });
+  const { saving, close } = save;
+  const unpaid = useUnpaidCancel(() => [save.clear, pay.create.reset].forEach((clear) => clear()));
   const submit = (e: SubmitEvent) => {
     e.preventDefault();
-    if (!studentId || save.isPending) return;
-    const checked = startBody(startShown, { canSet, today, lessonsTotal });
+    if (!chosen || saving) return;
     setError(checked.ok ? null : t.salesMoney.error[checked.code]);
-    const custom = price.check();
-    if (!checked.ok || !custom) return;
+    price.check();
+    if (!entered) return;
     // The link never carries the chat's phone: online is for her own children only.
-    if (online) return pay.submit({ ...checked.body, ...teacher.body });
-    const body = { studentId, pricing, ...custom, ...checked.body, ...teacher.body, ...bind };
-    save.mutate({ ...body, clientRequestId });
+    if (online) return pay.submit({ ...start, ...teacher.body });
+    save.send({ ...chosen, ...entered, ...teacher.body, ...bind });
   };
   const ways = { onStartFrom: canSet ? startFrom : undefined, onCancelUnpaid: unpaid.ask };
-  const bankLabel = save.isPending ? t.salesMoney.saving : t.salesMoney.saveSubscription;
+  const bankLabel = saving ? t.salesMoney.saving : t.salesMoney.saveSubscription;
   const onlineLabel = pay.create.isPending ? t.paymentLinks.creating : t.paymentLinks.create;
   return (
     <>
       <Dialog
         title={renew ? t.students.renew : t.salesMoney.newSubscription}
-        onClose={onClose}
+        onClose={close}
+        held={saving}
         actions={
-          <>
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t.common.cancel}
-            </Button>
+          <CancelActions onClose={close} busy={saving}>
             <Button
               type="submit"
               form={formId}
-              disabled={!studentId || (online ? !pay.ready : save.isPending)}
+              disabled={!chosen || (online ? !pay.ready : save.blocked)}
             >
               {online ? onlineLabel : bankLabel}
             </Button>
-          </>
+          </CancelActions>
         }
       >
-        <form id={formId} className="grid gap-5" onSubmit={submit} noValidate>
-          <ChildPicker students={choices} value={studentId} onChange={pick} />
-          <PricingFields
-            form={form}
-            discounts={DISCOUNTS}
-            set={(patch) => setForm((f) => ({ ...f, ...patch }))}
-            discountExtra={<CustomAmountToggle {...(online ? pay.toggle : price.toggle)} />}
-          />
-          {canOnline && (
-            <SegmentedControl
-              label={t.payments.method}
-              options={PAY_METHODS}
-              value={method}
-              onChange={setMethod}
+        <form id={formId} onSubmit={submit} noValidate>
+          <fieldset className="grid min-w-0 gap-5" disabled={saving}>
+            <ChildPicker students={choices} value={studentId} onChange={pick} />
+            <PricingFields
+              form={form}
+              discounts={DISCOUNTS}
+              set={(patch) => setForm((f) => ({ ...f, ...patch }))}
+              discountExtra={<CustomAmountToggle {...(online ? pay.toggle : price.toggle)} />}
             />
-          )}
-          {studentId &&
-            (online ? (
-              <OnlinePayFields pay={pay} />
-            ) : (
-              <SalesQuotePreview studentId={studentId} pricing={pricing} bind={bind} />
-            ))}
-          <CustomPriceField price={price} />
-          {studentId && (
-            <SalesTeacherField value={teacher.teacherId} onChange={teacher.setTeacher} />
-          )}
-          <SalesStartField
-            canSet={canSet}
-            today={today}
-            value={startShown}
-            usedMax={usedMax}
-            onChange={patch}
-            error={error}
-          />
-          {!online && save.isError && (
-            <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} {...ways} />
-          )}
-          {online && pay.create.isError && (
-            <LinkSaveAlert error={pay.create.error} {...ways} />
-          )}
+            {canOnline && (
+              <SegmentedControl
+                label={t.payments.method}
+                options={PAY_METHODS}
+                value={method}
+                onChange={setMethod}
+              />
+            )}
+            <SubscribePrice chosen={chosen} online={online} pay={pay} bind={bind} />
+            <CustomPriceField price={price} />
+            {studentId && <SalesTeacherField pick={teacher} />}
+            <SalesStartField
+              canSet={canSet}
+              today={today}
+              value={startShown}
+              usedMax={usedMax}
+              onChange={patch}
+              error={error}
+            />
+            <EarlierPackage made={online ? undefined : save.earlier} />
+            {!online && save.error && (
+              <SalesSaveAlert error={save.error} students={students} onSaved={onSaved} {...ways} />
+            )}
+            {online && pay.create.isError && (
+              <LinkSaveAlert error={pay.create.error} {...ways} />
+            )}
+          </fieldset>
         </form>
       </Dialog>
       <SalesCancelUnpaid unpaid={unpaid} label={child?.name ?? ''} />

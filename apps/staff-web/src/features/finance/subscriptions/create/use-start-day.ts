@@ -18,5 +18,11 @@ export function useStartDay(lessonsTotal: number) {
     if (!(day < today)) setCount(0);
   };
   const extra: { lessonsUsedBefore?: number } = value > 0 ? { lessonsUsedBefore: value } : {};
-  return { startsOn, pickDay, usedBefore: { shown, value, max, set: setCount }, extra };
+  return {
+    startsOn,
+    pickDay,
+    usedBefore: { shown, value, max, set: setCount },
+    /** What the save sends, or null without a day. */
+    body: startsOn === '' ? null : { startsOn, ...extra },
+  };
 }

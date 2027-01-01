@@ -6,6 +6,7 @@ const teacherMoves = courseTeacherCalls(call);
 const timesMoves = courseTimesCalls(call);
 
 const OWN = new Set([
+  'gender_rule',
   'same_teacher',
   'teacher_inactive',
   'teacher_not_found',

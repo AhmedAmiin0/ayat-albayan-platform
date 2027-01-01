@@ -66,6 +66,26 @@ test('the current teacher is named, never offered; same days go straight to the 
   expect(screen.getByText(named)).toBeTruthy();
 });
 
+test('a girl with a man teacher: only women are offered, and the sheet says why (R-OPEN)', async () => {
+  const girl = { girl_list: 'women_only' };
+  const man = { ...maryam, ...girl, gender: 'male', current_man: true };
+  mockApi.onRead(async ({ path }) =>
+    path.startsWith(`${BASE}/course-teacher/teachers`)
+      ? [man, { ...noAvailability, ...girl }]
+      : serve()(path),
+  );
+  await openTeacher();
+  expect(await screen.findByText(`${c.teacher.current}: ${maryam.display_name_ar}`)).toBeTruthy();
+  expect(screen.getByText(t.genderRule.listNote)).toBeTruthy();
+  expect(screen.getByRole('button', { name: noAvailability.display_name_ar })).toBeTruthy();
+  mockApi.onWrite(async () => {
+    throw new ApiError(409, { code: 'gender_rule' });
+  });
+  await fireEvent.press(screen.getByRole('button', { name: noAvailability.display_name_ar }));
+  await fireEvent.press(screen.getByRole('button', { name: c.teacher.keepDays }));
+  expect(await screen.findByText(t.genderRule.refused)).toBeTruthy();
+});
+
 test('a course that cannot be read says why', async () => {
   mockApi.onRead(async ({ path }) => {
     if (path.startsWith(PATH)) throw new ApiError(404, { code: 'subscription_not_found' });

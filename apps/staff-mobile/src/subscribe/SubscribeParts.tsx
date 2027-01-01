@@ -22,12 +22,13 @@ export function StudentPills(p: {
   family: readonly StudentRef[];
   value: string;
   onChange: (id: string) => void;
+  disabled: boolean;
 }) {
   if (p.family.length < 2) return null;
   return (
     <Section title={t.subscriptions.student}>
       <FilterPills
-        items={p.family.map((f) => ({ value: f.id, label: f.name }))}
+        items={p.family.map((f) => ({ value: f.id, label: f.name, disabled: p.disabled }))}
         value={p.value}
         onChange={p.onChange}
         accessibilityLabel={t.subscriptions.student}

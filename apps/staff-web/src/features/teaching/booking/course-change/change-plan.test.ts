@@ -33,6 +33,11 @@ describe('change days on the course days picker', () => {
     });
   });
 
+  it('a course of 40 minutes changes its days at 40, never at a length it is not', () => {
+    const course = { ...CHANGE_VIEW.course, durationMin: 40 };
+    expect(changeAsk({ ...CHANGE_VIEW, course }).durationMin).toBe(40);
+  });
+
   it('starts from the course’s current days, each keeping its own time', () => {
     const prefilled = [
       { at: SUN, weekday: 0, startTimeLocal: '17:00' },

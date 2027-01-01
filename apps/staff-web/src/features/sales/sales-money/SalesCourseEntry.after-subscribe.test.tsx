@@ -4,7 +4,7 @@ import { t } from '@ab/web-kit';
 import { renderWithClient, routeFetch } from '@/features/messaging/inbox/testing/test-utils';
 import { courseTitle } from './course/course-draft';
 import { COURSE_VIEW } from './course/course-fixture';
-import { OPEN_SUB, paymentView, SALES_QUOTE, student } from './sales-money-fixture';
+import { OPEN_SUB, paymentView, SALES_QUOTE, soldSub, student } from './sales-money-fixture';
 import { SalesDoneStep } from './SalesDoneStep';
 import { SalesMoneyFlow } from './SalesMoneyFlow';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
@@ -39,8 +39,8 @@ describe('«احجز أيام الحلقات الآن» after the subscription a
       ['/sales/money/chat-receipts', []],
       ['/sales/booking/course', BLOCKED],
     ]);
-    apiSend.mockImplementation((_m: string, path: string) =>
-      Promise.resolve(path === '/sales/subscriptions' ? OPEN_SUB : SALES_QUOTE),
+    apiSend.mockImplementation((_m: string, path: string, body: unknown) =>
+      Promise.resolve(path === '/sales/subscriptions' ? soldSub(body) : SALES_QUOTE),
     );
     renderWithClient(<SalesMoneyFlow start="subscribe" students={[student()]} onClose={vi.fn()} />);
     const subscribe = within(screen.getByRole('dialog', { name: t.salesMoney.newSubscription }));

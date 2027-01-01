@@ -29,6 +29,8 @@ export const OWNER_MAY_DESCRIBE: Readonly<Record<SettingOwner, (user: AuthUser) 
   notifications: (user) => can(user, 'notifications.manage'),
   teacher_chat: (user) => can(user, 'settings.write'),
   crm_sections: (user) => can(user, 'settings.write'),
+  // The row's last writer is the person the page names as having changed the rule.
+  gender_rule: () => false,
 };
 
 /** settings.write is checked by the route; this adds the owner's permission for an owned key. */
@@ -37,5 +39,14 @@ export function mayDescribe(user: AuthUser, key: string): boolean {
   return owner === null || OWNER_MAY_DESCRIBE[owner](user);
 }
 
-/** Google rows are listed to base admins only (docs/26 §2f). */
-export const mayView = (user: AuthUser, key: string): boolean => ownerOf(key) !== 'google_sync' || isAdmin(user);
+/** Owners whose rows not every reader of the entries gets (docs/26 §2f). */
+const OWNER_MAY_VIEW: Partial<Record<SettingOwner, (user: AuthUser) => boolean>> = {
+  google_sync: isAdmin,
+  // Read on its own route only: an app from before this owner refuses the whole answer over it.
+  gender_rule: () => false,
+};
+
+export function mayView(user: AuthUser, key: string): boolean {
+  const owner = ownerOf(key);
+  return owner === null || (OWNER_MAY_VIEW[owner]?.(user) ?? true);
+}

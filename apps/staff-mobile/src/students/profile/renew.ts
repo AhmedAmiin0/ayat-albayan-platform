@@ -24,7 +24,8 @@ function prefillOf(last: LastPackage | null | undefined): Omit<RenewHref['params
   return {
     plan: p.pkg,
     ...(p.pkg === 'custom' ? { count: String(p.count) } : {}),
-    minutes: String(p.duration),
+    // A length that is not sold travels as it is: the form then opens with none chosen.
+    minutes: String(p.duration ?? last.duration),
     discount: String(p.discount),
     ...(p.country ? { country: p.country } : {}),
   };

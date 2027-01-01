@@ -46,6 +46,7 @@ describe('«الدورة والباقة» paths and rules (owner 2026-11-17)', (
     expect(courseExtendErrorCode(new ApiError(409, { code: 'course_paused' }))).toBe(
       'course_paused',
     );
+    expect(courseExtendErrorCode(new ApiError(409, { code: 'gender_rule' }))).toBe('gender_rule');
     expect(courseExtendErrorCode(new ApiError(500, { code: 'boom' }))).toBe('generic');
   });
 

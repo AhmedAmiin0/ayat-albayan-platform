@@ -31,6 +31,7 @@ export const pickedStudentSchema = z.object({
   id: z.string(),
   name: z.string(),
   code: z.string().nullable(),
+  gender: z.enum(GENDERS).nullish(),
 });
 
 export const guestPickSchema = z.object({

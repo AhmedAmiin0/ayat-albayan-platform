@@ -10,12 +10,13 @@ export function PayDialog(props: PayDialogProps) {
     <pay.form.AppForm>
       <Dialog
         title={t.earnings.payFor.replace('{teacher}', props.teacher.name)}
-        onClose={props.onClose}
+        onClose={pay.close}
+        held={pay.busy}
         actions={
-          <CancelActions onClose={props.onClose}>
+          <CancelActions onClose={pay.close} busy={pay.busy}>
             <pay.form.FormSubmit
               form={pay.formId}
-              label={t.earnings.confirm}
+              label={pay.busy ? t.earnings.saving : t.earnings.confirm}
               busyLabel={t.earnings.saving}
               blocked={pay.blocked}
             />
@@ -24,12 +25,15 @@ export function PayDialog(props: PayDialogProps) {
       >
         <pay.form.FormFrame id={pay.formId} messages={pay.messages}>
           <p className="text-sm text-ink-2">{pay.summary}</p>
-          <PayFields
-            form={pay.form}
-            messages={pay.messages}
-            today={pay.today}
-            dayHint={pay.dayHint}
-          />
+          <fieldset className="min-w-0" disabled={pay.busy}>
+            <PayFields
+              form={pay.form}
+              messages={pay.messages}
+              today={pay.today}
+              dayHint={pay.dayHint}
+            />
+          </fieldset>
+          {pay.earlier && <FormAlert>{pay.earlier}</FormAlert>}
           {pay.refusal && <FormAlert>{pay.refusal}</FormAlert>}
         </pay.form.FormFrame>
       </Dialog>

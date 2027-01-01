@@ -1,7 +1,7 @@
 import { PAYMENT_METHODS, type PaymentMethod } from '@ab/catalog';
 import { Field, Input, Select, t } from '@ab/web-kit';
-import { dateLabel } from '@/features/teaching/schedule';
 import { currencySymbol } from '@/features/finance/subscriptions';
+import { DayAndNote } from './DayAndNote';
 
 export interface PaymentForm {
   /** Text while typing (Arabic digits too); parseAmount reads it on submit. */
@@ -18,13 +18,14 @@ type Props = {
   currency: string;
   today: string;
   amountError?: string | null;
+  dayError?: string | null;
   /** Set when the amount is shown but not edited here: says why (Stripe's, or «Edit amount»). */
   amountLockedReason?: string;
 };
 
 /** Amount (in the package currency, fixed in v1), method, date and note. */
 export function PaymentFields(props: Props) {
-  const { form, set, currency, today, amountError, amountLockedReason } = props;
+  const { form, set, currency, today, amountError, dayError, amountLockedReason } = props;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field
@@ -61,14 +62,13 @@ export function PaymentFields(props: Props) {
           </Select>
         )}
       </Field>
-      <Field label={t.payments.paidAt} hint={dateLabel(form.day)}>
-        {(p) => (
-          <Input {...p} type="date" dir="ltr" max={today} value={form.day} onChange={(e) => set({ day: e.target.value })} />
-        )}
-      </Field>
-      <Field label={t.payments.note}>
-        {(p) => <Input {...p} value={form.note} onChange={(e) => set({ note: e.target.value })} />}
-      </Field>
+      <DayAndNote
+        labels={{ day: t.payments.paidAt, note: t.payments.note }}
+        form={form}
+        set={set}
+        today={today}
+        dayError={dayError}
+      />
     </div>
   );
 }

@@ -14,6 +14,15 @@ describe('DialogHeader (the dialog title row)', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('while it is held the close button is off', () => {
+    const onClose = vi.fn();
+    render(<DialogHeader title="حذف" {...ids} onClose={onClose} held />);
+    const close = screen.getByRole('button', { name: t.common.close });
+    expect(close.matches(':disabled')).toBe(true);
+    fireEvent.click(close);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('shows the description under its id only when one is given', () => {
     const { rerender, container } = render(<DialogHeader title="حذف" {...ids} onClose={vi.fn()} />);
     expect(container.querySelector('#dlg-desc')).toBeNull();

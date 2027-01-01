@@ -5,6 +5,7 @@ import { t } from '@ab/web-kit';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import {
   COURSE_STUDENT_ID,
+  COURSE_SUB,
   COURSE_VIEW,
   routeCourse,
   routeCourseSend,
@@ -65,6 +66,14 @@ describe('«أيام الحلقات» dialog (owner 2026-10-18, R-ASST-01)', () 
     expect(await screen.findByText(t.booking.courseBlocked.subscription_required)).toBeTruthy();
   });
 
+  it('a package of 40 minutes: says why, and offers no lesson of another length', async () => {
+    const later = { ...COURSE_SUB, duration: 40 };
+    routeCourse(apiFetch, { ...COURSE_VIEW, subscription: later });
+    openDialog();
+    expect(await screen.findByText(t.booking.courseLengthUnknown)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.booking.next })).toBeNull();
+  });
+
   it('opens the wizard on the teacher step, the student’s teacher preselected, package and length fixed', async () => {
     routeCourse(apiFetch);
     openDialog();
@@ -85,7 +94,9 @@ describe('«أيام الحلقات» dialog (owner 2026-10-18, R-ASST-01)', () 
     ).toBeTruthy();
     const abrar = await dialog.findByRole('radio', { name: new RegExp(ABRAR.display_name_ar) });
     await waitFor(() => expect(abrar).toHaveProperty('checked', true));
-    expect(apiFetch).toHaveBeenCalledWith('/sales/booking/teachers?program=quran&gender=female');
+    expect(apiFetch).toHaveBeenCalledWith(
+      `/sales/booking/teachers?program=quran&gender=female&studentId=${COURSE_VIEW.student.id}`,
+    );
     expect(dialog.queryByText(t.booking.kind.label)).toBeNull();
   });
 

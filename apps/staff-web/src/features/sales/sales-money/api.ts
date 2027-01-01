@@ -2,6 +2,7 @@ import { salesPaymentRoutes } from '@ab/shared';
 import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
+import { staleAfterWrite } from '@/lib/query';
 import { signedUpload } from '@/lib/storage/upload-slot';
 import {
   pathKey,
@@ -10,6 +11,7 @@ import {
   salesMoneyFamilyCalls,
   salesPaymentCalls,
   salesSubscribeCalls,
+  teachersFor,
 } from '@ab/client-core';
 import { myMoneyKeys, salesMoneyKeys, salesSubscriptionKeys } from '@/features/sales/keys';
 
@@ -52,12 +54,12 @@ export const chatReceiptFileQuery = (studentId: string, messageId: string, bind:
 
 export type SalesQuoteBody = Bind & { studentId: string; pricing: SubscriptionPricing };
 
-/** GET /sales/subscriptions/teachers: the active teachers she may pick, names only. */
-export const salesTeachersQuery = queryOptions({
-  queryKey: salesSubscriptionKeys.teachers(),
-  queryFn: () => subscribe.teachers(),
-  staleTime: 5 * 60_000,
-});
+/** GET /sales/subscriptions/teachers: the active teachers who may teach this student. */
+export const salesTeachersQuery = (studentId: string) =>
+  queryOptions({
+    queryKey: salesSubscriptionKeys.teachers(studentId),
+    queryFn: () => subscribe.teachers(teachersFor({ id: studentId })),
+  });
 
 export const quoteSalesSubscription = (body: SalesQuoteBody) => subscribe.quote(body);
 
@@ -117,7 +119,7 @@ export async function uploadSalesReceipt(input: {
 export async function refreshAfterSalesWrite(queryClient: QueryClient): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: pathKey('/threads') }),
-    queryClient.invalidateQueries({ queryKey: SALES_MONEY_KEY }),
+    staleAfterWrite(queryClient, SALES_MONEY_KEY),
     queryClient.invalidateQueries({ queryKey: myMoneyKeys.all }),
     queryClient.invalidateQueries({ queryKey: salesSubscriptionKeys.all }),
   ]);

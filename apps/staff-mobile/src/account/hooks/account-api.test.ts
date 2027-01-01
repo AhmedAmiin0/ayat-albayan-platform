@@ -63,14 +63,13 @@ test('Storage refusing the file stops before PUT /me/avatar', async () => {
   expect(mockApi.writes()).toHaveLength(1);
 });
 
-test('a profile answer with an unknown base role is refused as bad_response', async () => {
+test('a profile answer with a base role a later api adds is read without one', async () => {
   mockApi.answer('PATCH', '/me/profile', {
     ...profileFixture,
     role: { ...profileFixture.role, base: 'owner' },
   });
-  await expect(patchProfile({ full_name: 'Huda Salem' })).rejects.toMatchObject({
-    body: { code: 'bad_response', path: '/me/profile' },
-  });
+  const saved = await patchProfile({ full_name: 'Huda Salem' });
+  expect(saved.role).toEqual({ ...profileFixture.role, base: null });
   expect(mockApi.writes()).toEqual([
     { method: 'PATCH', path: '/me/profile', body: { full_name: 'Huda Salem' } },
   ]);

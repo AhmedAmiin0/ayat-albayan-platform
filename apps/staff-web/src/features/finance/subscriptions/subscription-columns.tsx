@@ -1,32 +1,19 @@
 import { PACKAGE_SIZES } from '@ab/catalog';
-import {
-  cancelOffered,
-  countsForMoney,
-  isCancelled,
-  owedFor,
-  owesMore,
-  subscriptionStatusStyle,
-} from '@ab/money';
+import { countsForMoney, owedFor, owesMore, subscriptionStatusStyle } from '@ab/money';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
-import { Button, Ltr, StatusChip, t, cn } from '@ab/web-kit';
+import { Ltr, StatusChip, t, cn } from '@ab/web-kit';
 import { Amount } from './balance/Amount';
 import type { SubscriptionView } from './api';
 import { moneyText, packageName, progressOf } from './format';
+import { PackageActions, type PackageHandlers } from './PackageActions';
 import { partPaidText } from './payment-lines';
 
 const col = createColumnHelper<DataTableFeatures, SubscriptionView>();
 
-type Handlers = {
-  onPay: (s: SubscriptionView, kind: 'payment' | 'refund') => void;
-  /** Pauses the student's whole course, not this package alone. */
-  onPause: (s: SubscriptionView) => void;
-  onResume: (s: SubscriptionView) => void;
-  /** courses.pause */
-  canPause: boolean;
-  onCancel: (s: SubscriptionView) => void;
+interface Handlers extends PackageHandlers {
   onOpen: (studentId: string) => void;
-};
+}
 
 /** A trial is never a package. */
 const packageOptions = PACKAGE_SIZES.filter((p) => p !== 'trial').map((p) => ({ value: p, label: t.enums.packageSize[p] }));
@@ -37,14 +24,7 @@ const packageOptions = PACKAGE_SIZES.filter((p) => p !== 'trial').map((p) => ({ 
  * package here, the status in the page head. The student (an embedded name) and the package line
  * (derived from the lessons) do not sort server-side.
  */
-export function subscriptionColumns({
-  onPay,
-  onPause,
-  onResume,
-  canPause,
-  onCancel,
-  onOpen,
-}: Handlers) {
+export function subscriptionColumns({ onOpen, ...on }: Handlers) {
   return col.columns([
     col.accessor('student', {
       header: () => t.subscriptions.student,
@@ -108,37 +88,7 @@ export function subscriptionColumns({
     col.display({
       id: 'actions',
       header: () => t.common.actions,
-      cell: (c) => {
-        const s = c.row.original;
-        // An unused cancel is history only; a stopped one (991) still takes payments
-        // and refunds (countsForMoney), never a pause.
-        if (!countsForMoney(s)) return null;
-        return (
-          <div className="flex gap-2">
-            {/* A stopped course owes its stored decision (owedFor), never price − paid. */}
-            {owesMore(s) && (
-              <Button type="button" variant="secondary" size="sm" onClick={() => onPay(s, 'payment')}>
-                {t.payments.record}
-              </Button>
-            )}
-            {s.paid > 0 && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => onPay(s, 'refund')}>
-                {t.finance.refund}
-              </Button>
-            )}
-            {canPause && !isCancelled(s) && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => (s.status === 'paused' ? onResume(s) : onPause(s))}>
-                {s.status === 'paused' ? t.coursePause.resume : t.coursePause.action}
-              </Button>
-            )}
-            {cancelOffered(s) && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => onCancel(s)}>
-                {t.subscriptions.cancel.action}
-              </Button>
-            )}
-          </div>
-        );
-      },
+      cell: (c) => <PackageActions sub={c.row.original} {...on} />,
       meta: { className: 'w-px max-sm:order-6' },
     }),
   ]);

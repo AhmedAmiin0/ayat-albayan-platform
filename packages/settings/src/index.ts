@@ -10,6 +10,7 @@ export * from './academy';
 export * from './domains';
 export * from './ownership';
 export * from './gate';
+export * from './gender-rule';
 export * from './validation/patch';
 export * from './groups';
 export * from './google-defs';

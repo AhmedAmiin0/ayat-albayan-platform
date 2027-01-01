@@ -58,11 +58,11 @@ describe('AutoHeldRepo', () => {
     expect(select).toContain('lessons_rule_id_fkey(counted_on)');
   });
 
-  it('seatVisits: who came into the rooms of these lessons; no ids, no read', async () => {
+  it('seatVisits: who was let into these rooms, stamped or not; no ids, no read', async () => {
     const f = fakeDb({ classroom_participants: [{ data: bothIn('l1') }] });
     expect(await new AutoHeldRepo(f.db).seatVisits(['l1'])).toHaveLength(2);
     expect(f.argsOf('classroom_participants', 'in')).toEqual(['lesson_id', ['l1']]);
-    expect(f.argsOf('classroom_participants', 'not')).toEqual(['entered_at', 'is', null]);
+    expect(f.calls.some((c) => c.method === 'not')).toBe(false);
     const none = fakeDb({});
     expect(await new AutoHeldRepo(none.db).seatVisits([])).toEqual([]);
     expect(none.trips).toEqual([]);

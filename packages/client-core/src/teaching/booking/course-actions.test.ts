@@ -1,7 +1,12 @@
 import ar from '@ab/shared/i18n/ar.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../core/http';
-import { courseMoveErrorCode, courseStopErrorCode, courseStopLessonsText } from './course-actions';
+import {
+  courseMoveErrorCode,
+  courseStopErrorCode,
+  courseStopLessonsText,
+  hasNoCourse,
+} from './course-actions';
 
 const fail = (code: unknown) => new ApiError(409, { code });
 
@@ -29,6 +34,7 @@ describe('error codes', () => {
     for (const code of [
       'conflict',
       'same_teacher',
+      'gender_rule',
       'course_finished',
       'teacher_inactive',
       'no_change',
@@ -46,6 +52,13 @@ describe('error codes', () => {
     ])
       expect(errors[code]).toBeTruthy();
     expect(courseMoveErrorCode(fail('course_unattributed'))).toBe('course_unattributed');
+  });
+
+  it('no course is left to move: only the student’s file leads on', () => {
+    const gone = ['course_finished', 'course_not_found', 'subscription_not_found'];
+    expect(gone.map((code) => hasNoCourse(fail(code)))).toEqual([true, true, true]);
+    const others = [fail('not_your_student'), fail('conflict'), new Error('network'), null];
+    expect(others.some(hasNoCourse)).toBe(false);
   });
 
   it('a package start another write moved first (409 start_date_changed) has its own line', () => {

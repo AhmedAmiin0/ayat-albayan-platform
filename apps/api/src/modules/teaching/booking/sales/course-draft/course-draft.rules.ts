@@ -45,6 +45,16 @@ export function confirmRequest(draft: CourseDraft, now: Date): BookingRequest {
   return { ...req, startsOn, ...pin, clientRequestId: draftRequestId(draft) };
 }
 
+/**
+ * A package whose plan already names this teacher: they were asked about when it was saved, so a
+ * clash at the payment leaves them free for other days (R-OPEN-01).
+ */
+export const settledTeacher = (
+  draft: CourseDraft | null,
+  { teacherId }: Pick<BookingRequest, 'teacherId'>,
+): { isTeacherSettled?: true } =>
+  draft?.request.teacherId === teacherId ? { isTeacherSettled: true } : {};
+
 /** Each picked weekday with its time: its own (dayTimes) or the request's. */
 function daysOf(req: BookingRequest): DayTime[] {
   const own = new Map((req.dayTimes ?? []).map((d) => [d.weekday, d.startTimeLocal]));

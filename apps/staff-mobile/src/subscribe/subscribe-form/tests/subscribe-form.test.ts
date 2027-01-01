@@ -69,3 +69,8 @@ test('errors: a save with no answer is honest; a quote offline is a plain error;
   expect(subscribeErrorText(new ApiError(500, null), 'save')).toBe(t.common.error);
   expect(subscribeErrorText(new ApiError(400, { code: 'nope' }), 'save')).toBe(t.common.error);
 });
+
+test('no length chosen: no pricing to quote or save', () => {
+  expect(pricingOf({ ...INITIAL_FORM, duration: null })).toBeNull();
+  expect(pricingOf({ ...INITIAL_FORM, plan: 'custom', duration: null })).toBeNull();
+});

@@ -8,8 +8,12 @@ import { CourseDraftRepo } from './course-draft.repo';
 import { confirmRequest, type CourseDraft } from './course-draft.rules';
 import { httpError } from '@/common/http/errors';
 
-/** A confirm: nothing to book, still unpaid, booked (now or before), or a clash kept the draft. */
+/** Nothing to book, still unpaid, booked (now or before), or why the draft was kept. */
 type ConfirmOutcome = 'none' | 'held' | 'booked' | 'clash' | 'failed';
+
+/** What the staff are told: a time that was taken, or a failure. */
+const missReason = (e: unknown): 'clash' | 'failed' =>
+  e instanceof HttpException && e.getStatus() < 500 ? 'clash' : 'failed';
 
 /** Unpaid with an open link: picks are a draft, booked on payment with a shared idempotency key. */
 @Injectable()
@@ -41,6 +45,7 @@ export class CourseDrafts implements OnModuleInit {
     const subscriptionId = opts?.course?.subscriptionId;
     if (!subscriptionId) throw httpError(HttpStatus.BAD_REQUEST, 'course_required');
     if (!(await this.repo.held(subscriptionId))) return this.bookNow(req, user);
+    await this.env.course.assertTeacher(req);
     const mine = { subscriptionId, request: req, savedBy: user.id };
     const savedAt = await this.repo.save(mine);
     if (await this.repo.held(subscriptionId)) return { state: 'draft', saved_at: savedAt };
@@ -91,14 +96,14 @@ export class CourseDrafts implements OnModuleInit {
     const req = confirmRequest(draft, now);
     if (await this.env.course.isReplay(req)) return this.env.booking.book(req, draft.savedBy);
     const opts = await this.env.course.options(req, draft.subscriptionId);
-    return this.env.booking.book(req, draft.savedBy, opts);
+    return this.env.booking.book(req, draft.savedBy, { ...opts, isTeacherSettled: true });
   }
 
   /** Booked meanwhile is done; a refusable error keeps the draft; others are failures. */
   private async missed(draft: CourseDraft, e: unknown): Promise<ConfirmOutcome> {
     const id = draft.subscriptionId;
     if (await this.env.course.isBooked(id)) return this.done(draft);
-    const reason = e instanceof HttpException && e.getStatus() < 500 ? 'clash' : 'failed';
+    const reason = missReason(e);
     this.log.warn(`course draft ${id} ${reason}: ${String(e)}`);
     await this.env.due.clash(id, { savedBy: draft.savedBy, savedAt: draft.savedAt, reason });
     return reason;

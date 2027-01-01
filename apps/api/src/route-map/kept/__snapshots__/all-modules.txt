@@ -67,6 +67,7 @@ FeedbackLinksModule
 FeedbackModule
 FollowUpsModule
 FxModule
+GenderRuleModule
 GoogleAdminModule
 GoogleMapModule
 GoogleOAuthModule

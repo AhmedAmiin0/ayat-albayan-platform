@@ -20,5 +20,6 @@ export {
   PaymentsRepo,
   type PaymentSubscription,
 } from './payments.repo';
+export { type AnswerKeys, answerKeysSchema, forClient } from './replayed';
 export { PaymentsService } from './payments.service';
 export { PaymentsSettings, type PaymentsSettingsValues } from './payments.settings';

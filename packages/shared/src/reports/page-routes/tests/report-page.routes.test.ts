@@ -52,6 +52,12 @@ describe('reportPageRoutes', () => {
     expect(routes.byReportId.params.safeParse({ id: 'not-a-uuid' }).success).toBe(false);
   });
 
+  it('a mark this build does not know reads as none, and the page still opens', () => {
+    const report = { ...VIEW.report, attendance: 'left_early' };
+    const read = routes.byPublicId.response.parse({ ...VIEW, report });
+    expect(read).toEqual({ ...VIEW, report: { ...VIEW.report, attendance: null } });
+  });
+
   it('answers the page, and refuses one whose pdf has no url', () => {
     expect(routes.byPublicId.response.parse(VIEW)).toEqual(VIEW);
     expect(routes.byReportId.response.safeParse({ ...VIEW, pdf: {} }).success).toBe(false);

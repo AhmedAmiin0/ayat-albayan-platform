@@ -1,6 +1,7 @@
 import { ar, expect, test } from '../../support/core/fixtures';
 import { openNav } from '../../support/core/nav';
 import { withSql } from '../../support/core/schedule';
+import { USERS } from '../../support/core/users';
 
 // Short links (docs/19): sends stay failed / template_not_approved until the template is approved.
 
@@ -34,6 +35,7 @@ test.describe('short links («الروابط المختصرة»)', () => {
 
     await page.getByRole('button', { name: S.new }).first().click();
     const form = page.getByRole('dialog', { name: S.form.title });
+    await expect(form.getByRole('radio', { name: S.form.days.few.replace('{n}', '7') })).toBeChecked();
     await form.getByLabel(S.form.titleLabel).fill(title);
     await form.getByLabel(S.form.target).fill(TARGET);
     await form.getByText(S.audience.listed, { exact: true }).click();
@@ -60,6 +62,9 @@ test.describe('short links («الروابط المختصرة»)', () => {
     // The list has it, active, opening the same page.
     await page.getByRole('main').getByRole('link', { name: S.detail.back }).click();
     await page.getByRole('searchbox', { name: S.list.search }).fill(title);
+    // The owner filter's people come from the server's rules.
+    await page.getByLabel(S.list.owner).selectOption({ label: USERS.admin.fullName });
+    await expect(page).toHaveURL(/owner=/);
     const row = page.getByRole('row').filter({ hasText: title });
     await expect(row).toContainText(S.state.active);
     await row.getByRole('link', { name: title }).click();

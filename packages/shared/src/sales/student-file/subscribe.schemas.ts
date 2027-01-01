@@ -1,6 +1,5 @@
 import {
   ALL_PAYMENT_METHODS,
-  DURATIONS,
   PACKAGE_SIZES,
   PAYMENT_KINDS,
   STUDENT_STATUSES,
@@ -8,6 +7,7 @@ import {
 } from '@ab/catalog';
 import { id } from '@ab/core';
 import { quoteSchema } from '@ab/money';
+import { teacherCardSchema } from '@ab/schedule';
 import { z } from 'zod';
 
 // Whitelisted answers of the salesperson's package and transfer writes (docs/16 rows 16-19): never
@@ -19,7 +19,7 @@ export const salesPayMethodSchema = z.enum(SALES_PAY_METHODS);
 export type SalesPayMethod = z.infer<typeof salesPayMethodSchema>;
 
 /** An active teacher offered to her, by name only. */
-export const salesTeacherOptionSchema = z.object({ id: id(), name: z.string() });
+export const salesTeacherOptionSchema = teacherCardSchema.extend({ id: id(), name: z.string() });
 export type SalesTeacherOption = z.infer<typeof salesTeacherOptionSchema>;
 
 /** The quote she tells the family: the price to transfer, nothing about how it was converted. */
@@ -47,7 +47,7 @@ export const salesMoneySubscriptionViewSchema = z.object({
   student: salesStudentRefSchema,
   /** null = a custom lesson count. */
   package: z.enum(PACKAGE_SIZES).nullable(),
-  duration: z.literal(DURATIONS),
+  duration: z.int().positive(),
   lessons_total: z.number(),
   /** Taken before the platform; absent from older APIs. */
   lessons_used_before: z.number().optional(),
@@ -82,6 +82,12 @@ export const salesPaymentViewSchema = z.object({
   created_at: z.string(),
 });
 export type SalesPaymentView = z.infer<typeof salesPaymentViewSchema>;
+
+/** The answer of POST /sales/payments; `replayed` as in `paymentRecordedSchema`. */
+export const salesPaymentRecordedSchema = salesPaymentViewSchema.extend({
+  replayed: z.boolean().optional(),
+});
+export type SalesPaymentRecorded = z.infer<typeof salesPaymentRecordedSchema>;
 
 /** The receipt path to send with POST /sales/payments. */
 export const salesReceiptCopiedSchema = z.object({ receipt_path: z.string() });
