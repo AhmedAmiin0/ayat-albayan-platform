@@ -1,4 +1,4 @@
-import { RadioChips, t } from '@ab/web-kit';
+import { RadioChips } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
 import { OwnPhoneField } from '@/features/people/staff/records/OwnPhoneField';
