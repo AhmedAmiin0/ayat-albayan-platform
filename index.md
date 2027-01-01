@@ -5,6 +5,6 @@
 | State | Files |
 |---|---|
 | Before the first press | `web/before-*` |
-| Pressed early: the button waits | `web/early-*` |
+| Pressed early: the page says when the room opens and the button stays on | `web/early-*` |
 | The room has opened: one press enters | `web/opened-*` |
 | Pressed after the end | `web/over-*` |
