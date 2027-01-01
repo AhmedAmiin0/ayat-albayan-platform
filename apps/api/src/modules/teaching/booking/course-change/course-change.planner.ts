@@ -64,6 +64,12 @@ const bookedTeacher = (
 /** A lesson an old rule will still generate before the change point: booked, chargeable. */
 const PROJECTED: CourseLessonFact = { status: 'scheduled', chargeable: true, makeup: false, instant: false };
 
+/** Another family's student has a place on a lesson that would move (R-SCH-14). */
+function assertOwnLessons(moved: readonly MovedLesson[], studentId: string): void {
+  const isShared = moved.some((l) => l.student_ids.some((id) => id !== studentId));
+  if (isShared) throw httpError(HttpStatus.CONFLICT, 'course_unattributed');
+}
+
 /** The change point is max(start of startsOn in the course zone, now). */
 @Injectable()
 export class CourseChangePlanner {
@@ -78,7 +84,7 @@ export class CourseChangePlanner {
    * 400 starts_at_mismatch / date_in_past / starts_before_subscription (StartBack.back) /
    * no_change / days_count_mismatch / no_occurrences, 403 override_not_allowed, 409
    * custom_count_admin / course_finished / course_exists (the new days overlap another weekly
-   * course of the student).
+   * course of the student) / course_unattributed (a moved lesson holds another student).
    */
   async planned(
     req: CourseChangeRequest & { teacherId?: string },
@@ -98,6 +104,7 @@ export class CourseChangePlanner {
     assertStart(req, { rules: all, teacherChanged, teacherId });
     const cutoff = new Date(Math.max(startOfLocalDay(req.startsOn, tz).getTime(), now.getTime()));
     const moved = await this.lessons.openFrom(all.map((r) => r.id), cutoff);
+    assertOwnLessons(moved, sub.student_id);
     const before = await this.used({ loaded, moved, req, now });
     const horizonWeeks = (await this.settings.read()).booking_horizon_weeks;
     const plan = planChange({ req, facts: { ...facts, before }, now, horizonWeeks });

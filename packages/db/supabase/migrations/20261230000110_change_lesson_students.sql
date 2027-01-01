@@ -88,6 +88,12 @@ begin
      where rs.rule_id = v_old and rs.student_id <> p_student;
   update public.lessons set rule_id = v_new
    where rule_id = v_old and (starts_at >= v_start or local_date >= v_day);
+  -- Nobody stays on the old rule without an open lesson there: it would hold up the other's course.
+  delete from public.schedule_rule_students rs
+   where rs.rule_id = v_old and rs.student_id <> p_student and not exists (
+     select 1 from public.lessons o join public.lesson_students ls on ls.lesson_id = o.id
+      where o.rule_id = v_old and ls.student_id = rs.student_id
+        and o.status in ('scheduled', 'confirmed') and o.starts_at > now());
   update public.schedule_rules r
      set ends_on = greatest(r.starts_on - 1, least(coalesce(r.ends_on, v_day - 1), v_day - 1)),
          status = case when v_day - 1 < greatest(r.starts_on, (now() at time zone r.tz)::date)
@@ -140,7 +146,8 @@ begin
    limit 1;
   if v_done is not null then
     if v_done ->> 'student_id' is distinct from v_student::text or v_done ->> 'action' is distinct from v_action
-       or v_done ->> 'scope' is distinct from v_scope then
+       or v_done ->> 'scope' is distinct from v_scope
+       or (v_done ->> 'counted')::boolean is distinct from v_counted then
       raise exception 'request_reused' using errcode = 'P0001';
     end if;
     return jsonb_build_object('lessons', v_done -> 'lessons', 'replayed', true);

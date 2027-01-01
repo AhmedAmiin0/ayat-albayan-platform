@@ -25,7 +25,7 @@ const SUBSCRIPTIONS_READ = 10;
 
 /** A course rule with its plan; the inner join keeps only the student's own rules. */
 const COURSE_RULE_SELECT =
-  'id, subscription_id, teacher_id, duration_min, start_time_local, tz, byday, starts_on, ends_on, status, first_rule_id, sub:subscriptions(package, lessons_total, lessons_used_before), teacher:teachers(tz), schedule_rule_students!inner(student_id)' as const;
+  'id, subscription_id, teacher_id, duration_min, start_time_local, tz, byday, starts_on, ends_on, status, first_rule_id, sub:subscriptions!inner(package, lessons_total, lessons_used_before), teacher:teachers(tz), schedule_rule_students!inner(student_id)' as const;
 
 const pickRule = (r: Omit<CourseRuleRow, 'subscription_id' | 'sub'>): Omit<CourseRuleRow, 'subscription_id' | 'sub'> => ({
   id: r.id,
@@ -128,16 +128,17 @@ export class SalesCourseRepo {
 
   /**
    * Every rule of the student's assistant courses (subscription_id set, any status) with the plan
-   * of its subscription: course-read.ts groups them (the previous course, the running one).
+   * of its subscription: course-read.ts groups them (the previous course, the running one). Never
+   * another family's course the student only has a place on (R-SCH-13).
    */
   async courseRules(studentId: string): Promise<CourseRuleRow[]> {
     const data = rows(await this.db
       .from('schedule_rules')
       .select(COURSE_RULE_SELECT)
       .eq('schedule_rule_students.student_id', studentId)
-      .not('subscription_id', 'is', null));
+      .eq('sub.student_id', studentId));
     return data.flatMap((r) =>
-      r.subscription_id && r.sub ? [{ ...pickRule(r), subscription_id: r.subscription_id, sub: r.sub }] : [],
+      r.subscription_id ? [{ ...pickRule(r), subscription_id: r.subscription_id, sub: r.sub }] : [],
     );
   }
 

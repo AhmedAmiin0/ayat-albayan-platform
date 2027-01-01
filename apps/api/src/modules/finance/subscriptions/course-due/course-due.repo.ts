@@ -114,17 +114,21 @@ export class CourseDueRepo {
     return data;
   }
 
-  /** The students among `studentIds` with an imported weekly course still running (or paused). */
+  /**
+   * The students among `studentIds` with weekly lessons still running (or paused) that no package
+   * of their own holds: an imported course, or another family's they have a place on (R-SCH-13).
+   */
   private async legacy(studentIds: readonly string[], now: Date): Promise<Set<string>> {
     if (studentIds.length === 0) return new Set();
     const { data, error } = await this.db
       .from('schedule_rule_students')
-      .select('student_id, rule:schedule_rules!inner(starts_on, ends_on, package, status, subscription_id)')
+      .select('student_id, rule:schedule_rules!inner(starts_on, ends_on, package, status, sub:subscriptions(student_id))')
       .in('student_id', [...studentIds])
-      .in('rule.status', ['active', 'paused'])
-      .is('rule.subscription_id', null);
+      .in('rule.status', ['active', 'paused']);
     if (error) throw pgError(error);
-    const rules = data.map(({ student_id, rule }) => ({ student_id, ...rule }));
+    const rules = data
+      .filter(({ student_id, rule }) => rule.sub?.student_id !== student_id)
+      .map(({ student_id, rule }) => ({ student_id, ...rule }));
     return legacyStudents(rules, now.toISOString().slice(0, 10));
   }
 }

@@ -34,6 +34,7 @@ export { lessonListCalls, type LessonListCalls } from './list-calls';
 export * from './schedule-views';
 export { lessonActionCalls, type LessonActionCalls } from './action-calls';
 export { lessonMoveCalls, type LessonMoveCalls } from './move-calls';
+export { lessonPlaceCalls, type LessonPlaceCalls } from './place-calls';
 export {
   TEACHER_LESSON_WRITE_KEYS,
   teacherLessonCalls,

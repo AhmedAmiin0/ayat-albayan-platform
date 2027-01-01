@@ -1,7 +1,7 @@
 import { courseChangeCheckSchema } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { errorCode } from '@/common/http/errors';
-import { BODY, RULE_A, SALES, setup } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { BODY, RULE_A, S1, SALES, setup } from '@/modules/teaching/booking/course-change/course-change.fakes';
 import type { ChangeRule, CourseRuleRef } from '@/modules/teaching/booking/course-change/course-change.repo';
 
 // PR #464 review B2 (migration 991): a course whose rule has no subscription_id (imported, calendar
@@ -51,6 +51,13 @@ describe('CourseChange — a rule without subscription_id', () => {
     // 8 − the two held in this package's period (Oct 5, 12) − Mon Oct 19 still to be generated
     // before the change point. September belongs to the last package (unbounded: 3).
     expect((await service.check(check(), SALES)).remaining).toBe(5);
+  });
+
+  it("a lesson that holds another family's student is not moved: 409 course_unattributed", async () => {
+    const t = setup({ rules: [RULE_A] });
+    const open = { id: 'l9', status: 'scheduled', rule_id: 'ra', student_ids: [S1, 'guest'] };
+    t.lessons.openFrom.mockResolvedValue([open]);
+    expect(await failed(t.service.check(check(), SALES))).toBe('course_unattributed');
   });
 
   it('a group rule or one running into the next package: 409 course_unattributed', async () => {
