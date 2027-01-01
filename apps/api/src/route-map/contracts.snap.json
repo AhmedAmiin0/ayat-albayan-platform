@@ -91886,6 +91886,9 @@
       "string",
       "null"
      ]
+    },
+    "replayed": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -106647,6 +106650,9 @@
     },
     "created_at": {
      "type": "string"
+    },
+    "replayed": {
+     "type": "boolean"
     }
    },
    "required": [

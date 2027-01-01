@@ -82,6 +82,12 @@ export const salesPaymentViewSchema = z.object({
 });
 export type SalesPaymentView = z.infer<typeof salesPaymentViewSchema>;
 
+/** The answer of POST /sales/payments; `replayed` as in `paymentRecordedSchema`. */
+export const salesPaymentRecordedSchema = salesPaymentViewSchema.extend({
+  replayed: z.boolean().optional(),
+});
+export type SalesPaymentRecorded = z.infer<typeof salesPaymentRecordedSchema>;
+
 /** The receipt path to send with POST /sales/payments. */
 export const salesReceiptCopiedSchema = z.object({ receipt_path: z.string() });
 export type SalesReceiptCopied = z.infer<typeof salesReceiptCopiedSchema>;
