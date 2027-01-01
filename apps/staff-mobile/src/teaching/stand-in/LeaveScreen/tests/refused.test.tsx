@@ -98,6 +98,15 @@ test('offline before the answer: the row stays and nobody says it failed', async
   expect(mockApi.reads().length).toBeGreaterThan(before);
 });
 
+test('no answer, and the lesson left the list: it was probably saved by this phone', async () => {
+  refuse(MOVE, new TypeError('Network request failed'));
+  await show(first, second);
+  mockApi.answer('GET', LIST, coverList(second));
+  await press(M.save);
+  expect(await screen.findByText(M.probablySaved)).toBeTruthy();
+  expect(screen.queryByText(C.errors.leave_decided)).toBeNull();
+});
+
 test('saved, but the list cannot be read again: the saved one is not asked twice', async () => {
   mockApi.answer('POST', MOVE, first.lesson);
   await show(first, second);
