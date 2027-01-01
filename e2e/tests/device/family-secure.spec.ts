@@ -93,5 +93,6 @@ test.describe('family windows through rebuilds', () => {
     console.log(`SECURE-CHECK pair ${JSON.stringify(brief(pair))}`);
     console.log(`SECURE-CHECK failed flows ${JSON.stringify([...failed, ...failedPair])}`);
     expect(anySecure(pair).map(([name]) => name)).toEqual([]);
+    expect([...failed, ...failedPair]).toEqual([]);
   });
 });
