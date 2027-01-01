@@ -1,11 +1,11 @@
-import { seedUser } from '../core/db';
-import { USERS } from '../core/users';
-import { freshDigits, seedLead, setSetting } from '../core/messages';
-import { withSql } from '../core/schedule';
-import { seedPortalFamily } from '../people/family-portal';
-import { codeSentTo, codesSent, openCodes, post } from '../people/family-sign-in';
-import { runningLessonOf, setMeetLink } from '../teaching/mushaf-room';
-import type { DeviceFamily, SeededChat } from './device.types';
+import { seedUser } from '../../core/db';
+import { USERS } from '../../core/users';
+import { freshDigits, seedLead, setSetting } from '../../core/messages';
+import { withSql } from '../../core/schedule';
+import { seedPortalFamily } from '../../people/family-portal';
+import { codeSentTo, codesSent, openCodes, post } from '../../people/family-sign-in';
+import { runningLessonOf, setMeetLink } from '../../teaching/mushaf-room';
+import type { DeviceFamily, SeededChat } from '../device.types';
 
 // The device run's data, in the throwaway CI database: invented names, fake numbers, the e2e
 // seed's own logins (support/core/users.ts) and one assistant (base role sales).
@@ -34,9 +34,11 @@ async function seedChat(label: string, hoursAgo: number): Promise<SeededChat> {
   const name = `${label} ${digits.slice(-4)}`;
   await seedLead({ phone, name, lastInboundHoursAgo: hoursAgo });
   const at = new Date(Date.now() - hoursAgo * HOUR_MS);
-  await withSql((sql) => sql`
+  await withSql(
+    (sql) => sql`
     insert into public.messages (direction, phone_e164, body, line, created_at)
-    values ('inbound', ${phone}, 'السلام عليكم، أريد حجز حلقة تجريبية', 'chat', ${at})`);
+    values ('inbound', ${phone}, 'السلام عليكم، أريد حجز حلقة تجريبية', 'chat', ${at})`,
+  );
   return { phone, name };
 }
 
@@ -88,7 +90,9 @@ export async function seedDeviceFamily(test: boolean): Promise<DeviceFamily> {
   const family = await seedPortalFamily();
   const lessonId = await runningLessonOf(family.first.id);
   await setMeetLink(lessonId, null);
-  await withSql((sql) => sql`select public.set_test_flag('student', ${family.first.id}, ${test}, null)`);
+  await withSql(
+    (sql) => sql`select public.set_test_flag('student', ${family.first.id}, ${test}, null)`,
+  );
   const password = await childPassword(family.first.code, family.phone);
   return { ...family, lessonId, password };
 }

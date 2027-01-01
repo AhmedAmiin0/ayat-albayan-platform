@@ -6,6 +6,8 @@ pkg="${PKG[$APP]}"
 mkdir -p "$SHOTS"
 for port in 3100 54321 5180 5181 7880 7881; do adb reverse "tcp:$port" "tcp:$port"; done
 adb install -r -g "$APK_DIR/$APP.apk"
+# Room for the whole run: no-reports.sh reads every line the app logged.
+adb logcat -G 64M
 adb logcat -c
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1
 sleep 25

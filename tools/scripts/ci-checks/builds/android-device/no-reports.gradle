@@ -1,0 +1,17 @@
+// A test build's usage reports go to a closed port on the phone itself, so no emulator is ever
+// counted as a person. expo-observe reads its address from the app config packed into the APK
+// (ExpoManifest.kt: extra.eas.observe.endpointUrl, else Expo's own host).
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+gradle.taskGraph.whenReady { graph ->
+  graph.allTasks.findAll { it.name == 'createExpoConfig' }.each { task ->
+    task.doLast {
+      task.outputs.files.asFileTree.matching { include '**/app.config' }.each { file ->
+        def config = new JsonSlurper().parse(file, 'UTF-8')
+        config.extra.eas.observe = [endpointUrl: 'http://127.0.0.1:9/']
+        file.setText(JsonOutput.toJson(config), 'UTF-8')
+      }
+    }
+  }
+}

@@ -36,3 +36,28 @@ export interface CaptureResult {
 
 /** One step of a phone run: a Maestro flow with its values, or an adb action in between. */
 export type Step = readonly [string, Record<string, string>] | (() => void);
+
+/** The page area's share of the window under each look of the phone. */
+export interface PageShares {
+  normal: number;
+  small: number;
+  font: number;
+  /** Flows that could not bring the page back after a change of screen or font. */
+  failed: string[];
+}
+
+/** What Android says about a running screen share while the person is in another app. */
+export interface ShareVoice {
+  shareService: boolean;
+  microphone: boolean;
+  /** Recordings Android silenced. */
+  silenced: string[];
+}
+
+/** A running internal meeting, and the two links a student invited to it could tap. */
+export interface InvitedMeeting {
+  id: string;
+  link: string;
+  /** The same link with its token cut short, as a badly copied one. */
+  brokenLink: string;
+}

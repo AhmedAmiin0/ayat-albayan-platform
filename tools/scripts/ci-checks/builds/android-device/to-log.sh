@@ -26,13 +26,9 @@ PY
 done
 # What the app logged as an error, and each capture check's numbers.
 find "$dir" -name '*.logcat.txt' -o -name 'logcat.txt' | sort | while read -r f; do
-  grep -E ' [EWF] |ReactNativeJS|Observe' "$f" \
-    | grep -vE 'chatty|SurfaceFlinger|hwcomposer|EGL_emulation|goldfish|Gralloc|ziparchive' | tail -250 | sed "s|^|LOGCAT $(basename "$f") |" | cut -c1-600
+  grep -E 'ReactNativeJS|AndroidRuntime|FATAL|ExpoModulesCore|Unhandled|TypeError|ReferenceError' "$f" \
+    | grep -vE ' [DV] ' | tail -120 | sed "s|^|LOGCAT $(basename "$f") |" | cut -c1-600
 done
 find "$dir" -maxdepth 1 -name '*.json' | sort | while read -r f; do
   echo "CAPTURE $(basename "$f" .json) $(tr -d '\n ' < "$f" | cut -c1-400)"
-done
-find "$dir" -name '*.applog.txt' | sort | while read -r f; do
-  grep -E ' [IWEF] |rror|xception|Observe|ReactNativeJS' "$f" \
-    | grep -vE 'convertRawProp|ViewManagerPropertyUpdater|enqueue runnable' | tail -300 | sed "s|^|APPLOG $(basename "$f") |" | cut -c1-700
 done

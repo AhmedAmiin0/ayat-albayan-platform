@@ -1,21 +1,25 @@
-# The teacher's own schedule and the move / cancel sheet of tomorrow's lesson (SECOND, a name).
+# The teacher's own schedule and the move / cancel forms of a lesson still ahead (STUDENT).
 appId: com.ayatalbayan.admin
 ---
 - tapOn: 'جدولي'
 - waitForAnimationToEnd
+# The schedule opens on today; the lesson still ahead is tomorrow's.
+- tapOn: 'اليوم التالي'
+- waitForAnimationToEnd
 - takeScreenshot: teacher-30-my-schedule
 - scrollUntilVisible:
-    element: '.*${SECOND}.*'
-- tapOn: '.*${SECOND}.*'
+    element:
+      text: '.*${STUDENT}.*'
+    direction: DOWN
+    centerElement: true
+- tapOn: '.*${STUDENT}.*'
 - waitForAnimationToEnd
 - takeScreenshot: teacher-31-lesson-sheet
 - tapOn: 'تغيير الموعد'
 - waitForAnimationToEnd
 - takeScreenshot: teacher-32-move
 - back
-- scrollUntilVisible:
-    element: '.*${SECOND}.*'
-- tapOn: '.*${SECOND}.*'
+- tapOn: '.*${STUDENT}.*'
 - tapOn: 'إلغاء الحلقة'
 - waitForAnimationToEnd
 - takeScreenshot: teacher-33-cancel

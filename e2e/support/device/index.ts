@@ -1,6 +1,37 @@
-export { captureCheck, dumpUi, key, saveAppLog, saveLogs, shot } from './adb';
-export { flows } from './flow-list';
-export { lifecycle } from './lifecycle';
-export { finishRecording, recordProbe, startRecording, stopRecording } from './record';
-export { teacherAllowsShare, teacherBook, teacherInRoom, teacherQuranPage } from './room-web';
-export { HELPER, seedDeviceFamily, seedMeeting, seedStaffScene } from './scene';
+export {
+  captureCheck,
+  dumpUi,
+  finishRecording,
+  flows,
+  key,
+  launch,
+  openLink,
+  PACKAGE,
+  recordProbe,
+  saveLogs,
+  shell,
+  startRecording,
+  stop,
+  stopRecording,
+} from './phone';
+export {
+  HELPER,
+  hostInMeeting,
+  invitedMeeting,
+  seedDeviceFamily,
+  seedMeeting,
+  seedStaffScene,
+  teacherAllowsShare,
+  teacherBook,
+  teacherInRoom,
+  teacherQuranPage,
+} from './scene';
+export {
+  fontScale,
+  grantRoom,
+  lifecycle,
+  longConsent,
+  pageShares,
+  rebuilds,
+  shareVoice,
+} from './states';

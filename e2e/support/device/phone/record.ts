@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { join } from 'node:path';
 import { SHOTS } from './adb';
 import { litShares } from './capture';
-import type { LitShare } from './device.types';
+import type { LitShare } from '../device.types';
 
 // `adb shell screenrecord`: the shell's own recorder, which needs no MediaProjection, so it runs
 // beside the app's own screen share. Phone size, about 1 Mbit/s (60 s stays under 9 MB).
@@ -37,7 +37,7 @@ export async function finishRecording(recorder: ChildProcess, file: string): Pro
 const PROBE = { width: 108, height: 240 };
 
 /** Lit pixels of two frames a second of a recording (ffmpeg), to prove it came out black. */
-function videoShares(file: string): LitShare[] {
+export function videoShares(file: string): LitShare[] {
   const scale = `fps=2,scale=${PROBE.width}:${PROBE.height}`;
   const args = ['-v', 'error', '-i', file, '-vf', scale, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'];
   return litShares(execFileSync('ffmpeg', args, { maxBuffer: 512 * 1024 * 1024 }), PROBE);

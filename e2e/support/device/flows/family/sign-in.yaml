@@ -1,11 +1,15 @@
 # The child signs in with its AB- code and password (CODE, PASSWORD), from a cleared app.
 appId: com.ayatalbayan.family
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: 'الدخول برمز الطالب وكلمة المرور'
-    timeout: 60000
+# Clearing the app's data can also stop the app that was just opened.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: 'الدخول برمز الطالب وكلمة المرور'
+          timeout: 60000
 - takeScreenshot: family-01-sign-in
 - tapOn: 'الدخول برمز الطالب وكلمة المرور'
 - tapOn:

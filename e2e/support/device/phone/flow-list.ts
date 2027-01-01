@@ -1,4 +1,4 @@
-import type { Step } from './device.types';
+import type { Step } from '../device.types';
 import { tryFlow } from './maestro';
 
 const action = (run: () => void): string[] => {

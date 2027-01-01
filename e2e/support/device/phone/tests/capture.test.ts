@@ -63,7 +63,10 @@ test('each frame of a decoded video is measured on its own', () => {
   const black = Buffer.alloc(2 * 20 * 4);
   const lit = Buffer.alloc(2 * 20 * 4, 255);
   const shares = litShares(Buffer.concat([black, lit]), { width: 2, height: 20 });
-  assert.deepEqual(shares, [{ whole: 0, app: 0 }, { whole: 1, app: 1 }]);
+  assert.deepEqual(shares, [
+    { whole: 0, app: 0 },
+    { whole: 1, app: 1 },
+  ]);
 });
 
 test('an empty frame (screencap refused by a secure window) counts as black', () => {

@@ -1,4 +1,4 @@
-import type { LitShare, WindowFlag } from './device.types';
+import type { LitShare, WindowFlag } from '../device.types';
 
 // What a screen capture saw, for the capture-block checks of the family app (docs/56): a raw
 // `screencap` frame and `dumpsys window windows`. The status and navigation bars belong to the
