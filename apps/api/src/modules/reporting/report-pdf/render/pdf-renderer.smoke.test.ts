@@ -12,7 +12,7 @@ import { reportHtml } from '@/modules/reporting/report-pdf/template/template';
 // e2e browsers, the API image). PDF_SAMPLE_OUT=<dir> also writes sample.pdf and a PNG to look at.
 const hasChromium = existsSync(chromium.executablePath());
 const out = process.env.PDF_SAMPLE_OUT;
-
+const stopListeners = process.listenerCount('SIGTERM');
 
 describe.skipIf(!hasChromium)('PdfRenderer — Chromium smoke (R-REP-03)', () => {
   const renderer = new PdfRenderer();
@@ -38,6 +38,11 @@ describe.skipIf(!hasChromium)('PdfRenderer — Chromium smoke (R-REP-03)', () =>
   it('renders the absent sample as one page too, and reuses the browser', async () => {
     const pdf = await renderer.render(reportHtml(absentModel(), pdfAssets()));
     expect(pageCount(pdf)).toBe(1);
+  }, 60_000);
+
+  it('a stop signal is left to the process: the browser does not go by itself', async () => {
+    await renderer.render('<p>1</p>');
+    expect(process.listenerCount('SIGTERM')).toBe(stopListeners);
   }, 60_000);
 
   it('a report too long for one page flows on and is printed with the footer on every page', async () => {
