@@ -5,6 +5,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { badRequest } from '@/common/http/errors';
 import { PaymentAttachments, type CheckedAttachment } from './payment-attachments.service';
 import { ReceiptsService } from './receipts.service';
+import { sameEntry } from './same-entry';
+import type { BookedEntry, SentEntry } from './same-entry.types';
 
 type FilesInput = {
   method: PaymentMethod;
@@ -12,7 +14,10 @@ type FilesInput = {
   attachments?: readonly string[] | undefined;
 };
 /** The booked row a late save lands on: its method and count rule, never the form's. */
-type BookedRow = { id: string; subscription_id: string; method: PaymentMethod };
+interface BookedRow extends BookedEntry {
+  id: string;
+  subscription_id: string;
+}
 interface ReceiptPatch {
   receiptPath?: string | null | undefined;
   method?: PaymentMethod | undefined;
@@ -22,7 +27,10 @@ interface PatchedRow {
   subscription_id: string;
   receipt_path: string | null;
 }
-type LateInput = { subscriptionId: string; attachments?: readonly string[] | undefined };
+interface LateInput extends SentEntry {
+  subscriptionId: string;
+  attachments?: readonly string[] | undefined;
+}
 
 const reason = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
@@ -74,7 +82,7 @@ export class PaymentFiles {
 
   /**
    * A replay or a race loser: the form's files a failure after the insert lost, best effort and never an
-   * error. Only on the same package, only on a bank row (the STORED method), only paths not stored yet (a
+   * error. Only for the same entry on the same package (`sameEntry`), only on a bank row (the STORED method), only paths not stored yet (a
    * lost-reply replay does no storage I/O), at most PAYMENT_ATTACHMENTS_MAX in all; a path whose check fails
    * is logged and skipped, never saved. The stored receipt is never re-checked.
    */
@@ -82,7 +90,7 @@ export class PaymentFiles {
     const sent = [...new Set(input.attachments ?? [])];
     if (sent.length === 0 || row.subscription_id !== input.subscriptionId) return;
     try {
-      if (row.method !== 'bank') return this.log.warn(`payment ${row.id}: ${row.method} payment, replayed files dropped`);
+      if (row.method !== 'bank' || !sameEntry(row, input)) return this.log.warn(`payment ${row.id}: ${row.method} payment, replayed files dropped`);
       // By key: a file the move marked «minio:» is the same file (docs/45 §6).
       const stored = new Set((await this.attachments.paths(row.id)).map(storageKeyOf));
       const fresh = sent.filter((p) => !stored.has(storageKeyOf(p)));
