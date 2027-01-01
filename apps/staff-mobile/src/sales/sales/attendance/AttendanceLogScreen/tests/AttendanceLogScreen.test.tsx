@@ -39,7 +39,10 @@ test('the table: column header, one row per lesson (Riyadh day, 24 h time, teach
     w.columns.report,
   ])
     expect(screen.getByText(c)).toBeTruthy();
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/sales/students/st1/attendance' });
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: '/sales/students/st1/attendance?with=given_to_stand_in',
+  });
   expect(screen.getByText(dayDateOf('2026-10-27T15:00:00.000Z', 'Asia/Riyadh'))).toBeTruthy();
   expect(
     screen.getAllByText(clockIn(new Date('2026-10-27T15:00:00.000Z'), RIYADH_TZ, '24')),
@@ -69,7 +72,7 @@ test('the totals row: حضر · غاب · بعذر · متأخر · ألغيت �
 
 test('the month pills, newest first: a tap reads that month', async () => {
   mockApi.onRead(async ({ path }) =>
-    path.endsWith('month=2026-09') ? logTable({ month: '2026-09', items: [] }) : logTable(),
+    path.includes('month=2026-09') ? logTable({ month: '2026-09', items: [] }) : logTable(),
   );
   await inSales(<AttendanceLogScreen />);
   const pills = await screen.findAllByRole('tab');
@@ -77,7 +80,7 @@ test('the month pills, newest first: a tap reads that month', async () => {
   await fireEvent.press(screen.getByRole('tab', { name: monthOf('2026-09') }));
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
-    path: '/sales/students/st1/attendance?month=2026-09',
+    path: '/sales/students/st1/attendance?month=2026-09&with=given_to_stand_in',
   });
   expect(await screen.findByText(w.empty)).toBeTruthy();
 });

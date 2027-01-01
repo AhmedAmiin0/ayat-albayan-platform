@@ -43,7 +43,7 @@ export function standInApi(request: APIRequestContext, token: string) {
     lessons: (scene: LeaveScene) => read<LessonView[]>(`/lessons?${daysOf(scene)}`),
     attendance: (studentId: string) =>
       read<StudentAttendanceTable>(
-        `/students/${studentId}/attendance?${new URLSearchParams({ month: monthPassed(), with: 'given_to_stand_in' })}`,
+        `/students/${studentId}/attendance?month=${monthPassed()}&with=given_to_stand_in`,
       ),
     lessonsCsv: async (days: { from: string; to: string }) => {
       const query = new URLSearchParams(days).toString();
