@@ -1400,18 +1400,21 @@ export type Database = {
       course_pause_lessons: {
         Row: {
           chargeable_before: boolean;
+          counted_before: boolean;
           kind: string;
           lesson_id: string;
           pause_id: string;
         };
         Insert: {
           chargeable_before: boolean;
+          counted_before?: boolean;
           kind: string;
           lesson_id: string;
           pause_id: string;
         };
         Update: {
           chargeable_before?: boolean;
+          counted_before?: boolean;
           kind?: string;
           lesson_id?: string;
           pause_id?: string;
@@ -7348,10 +7351,8 @@ export type Database = {
         Args: { p_action: string; p_lesson: string; p_scope: string; p_student: string };
         Returns: { lesson_id: string; starts_at: string; ends_at: string }[];
       };
-      split_rule_without: {
-        Args: { p_actor: string; p_lesson: string; p_student: string };
-        Returns: string;
-      };
+      course_tie: { Args: { p_flow: string; p_subscription: string }; Returns: Json };
+      student_pause_tie: { Args: { p_student: string }; Returns: Json };
       ask_missing_report_papers: { Args: Record<PropertyKey, never>; Returns: number };
       claim_domain_events: {
         Args: { p_limit: number; p_stale_before: string; p_token: string };

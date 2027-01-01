@@ -4,7 +4,7 @@ import type { SharedWorld } from './lesson-places.types';
 
 // Who stands in the way of a course, and the detail a refusal carries (migration 20261230000120).
 
-export type Flow = 'stop' | 'change' | 'pause' | 'cancel';
+type Flow = 'stop' | 'change' | 'pause' | 'cancel';
 
 interface Tie {
   student_id: string;
@@ -19,10 +19,6 @@ export async function tiedTo(tx: Tx, ask: { sub: string; flow: Flow }): Promise<
 }
 
 const raised = z.object({ message: z.string(), detail: z.string().optional() });
-const named = z.object({
-  student_id: z.string().optional(),
-  starts_at: z.string().nullable().optional(),
-});
 
 /** The code and the detail of a refusal; 'ok' when it was none. */
 export async function refusalOf(tx: Tx, run: (sp: Tx) => PromiseLike<unknown>) {
@@ -32,7 +28,8 @@ export async function refusalOf(tx: Tx, run: (sp: Tx) => PromiseLike<unknown>) {
       () => ({ message: 'ok', detail: undefined }),
       (error: unknown) => raised.parse(error),
     );
-  return { code: caught.message, detail: named.parse(JSON.parse(caught.detail || '{}')) };
+  const [student = '', at = ''] = (caught.detail ?? '').split('|');
+  return { code: caught.message, detail: { student_id: student || null, starts_at: at || null } };
 }
 
 /** A receipt of the rule as a booking stores the first family's: without a family. */

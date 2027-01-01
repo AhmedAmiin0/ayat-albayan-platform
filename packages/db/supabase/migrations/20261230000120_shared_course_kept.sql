@@ -1,17 +1,29 @@
--- A course never takes the lessons another family shares with it (R-SCH-14). Since a student can be
--- put on a booked lesson, a rule with a package can hold a second student, and a lesson can hold one
--- its rule does not. Stopping, changing or cancelling either student's course is refused then
--- (course_unattributed), as it already is for a group booked together: the office takes one of the
--- two off the lessons first.
---   course_rules_of (20261030000991): a rule linked to the package is clean only without others.
---   course_stop_plan (20261030000991): unattributed too while the student has a place on another
---     student's weekly lessons.
---   change_course (20261229000400): refused when a lesson it would move has another student.
---   cancel_unused_package (20261229000400): the same for the open lessons it would cancel.
--- Every other line of the four is the same text, search_path and grants. Changes no rows; while no
+-- A course never takes the lessons another family shares with it (R-SCH-14). One rule says when a
+-- course is shared, and every flow asks it, so that they cannot drift apart:
+--   course_ties(package, at): a row per student in the way. kind «guest»: another student on the
+--     weekly rules of this package, or on one of their open lessons. kind «group»: the same on a
+--     rule without a package that both stand on. kind «place»: the package's own student has a
+--     place on another student's weekly rule or an open lesson of it, also alone on it.
+--   course_tie(package, flow): the first of them that stops this flow, as {student_id, starts_at}:
+--     the student to take off and the lesson to open. stop: every tie; whoever stops leaves the
+--     group, so there it names the student. change: a guest or the group. pause: a guest on a rule
+--     with a package (a group booked together pauses as before). cancel (a package made by
+--     mistake): a guest on such a rule, or a place that counts on the package.
+--   student_pause_tie(student): the same for a pause, which works on the student.
+-- A weekly place ties while its rule is paused or still has an open lesson to open it from; the way
+-- out is always change_lesson_students (20261230000110), once a paused course is resumed.
+--   course_rules_of (20261030000991): an untied rule is the student's only while the place counts.
+--   course_stop_plan (20261030000991): unattributed too while tied, and the tie itself.
+--   change_course, cancel_unused_package, course_pause_start (20261229000400): refused while tied.
+-- Every other line of the five is the same text, search_path and grants. Changes no rows; while no
 -- rule with a package has a second student each answers what it did before.
--- SQL test: e2e/tests/teaching/lesson-students/shared-course.sql.spec.ts
--- MANUAL ROLLBACK: re-run the four functions from the files named above.
+-- RLS / grants: security invoker, service role only.
+-- SQL tests: e2e/tests/teaching/lesson-places/{shared-course,guest-course,ways-out}.sql.spec.ts
+-- MANUAL ROLLBACK: keep this file while any course is shared, also when the code goes back: the code
+--   before it works with it. Otherwise run again, each from the file named above, only the
+--   statements «create or replace function» of the five; then drop function
+--   public.student_pause_tie(uuid), public.course_tie(uuid, text),
+--   public.course_ties(uuid, timestamptz), public.rule_lesson_of(uuid, uuid, timestamptz).
 
 set local lock_timeout = '5s';
 
@@ -27,10 +39,7 @@ create or replace function public.course_rules_of(p_subscription uuid)
                and (o.starts_on, o.created_at, o.id) > (s.starts_on, s.created_at, s.id)) as starts_on
     from s
   )
-  select r.id, true,
-         not exists (select 1 from public.schedule_rule_students o
-                      where o.rule_id = r.id and o.student_id <> s.student_id),
-         null::date, null::date
+  select r.id, true, true, null::date, null::date
     from public.schedule_rules r, s where r.subscription_id = s.id
   union all
   select r.id, false,
@@ -41,12 +50,106 @@ create or replace function public.course_rules_of(p_subscription uuid)
     join public.schedule_rule_students rs on rs.student_id = s.student_id
     join public.schedule_rules r on r.id = rs.rule_id
    where r.subscription_id is null
+     and rs.counted
      and r.package is distinct from 'trial'
      and (nxt.starts_on is null or r.starts_on < nxt.starts_on)
      and (r.ends_on is null or r.ends_on >= s.starts_on)
 $$;
 revoke execute on function public.course_rules_of(uuid) from public, anon, authenticated;
 grant execute on function public.course_rules_of(uuid) to service_role;
+
+-- The open lesson of a rule to take the student off from: one that holds them, else any.
+create or replace function public.rule_lesson_of(p_rule uuid, p_student uuid, p_at timestamptz) returns timestamptz
+  language sql stable set search_path = '' as $$
+  select l.starts_at from public.lessons l
+   where l.rule_id = p_rule and l.status in ('scheduled', 'confirmed') and l.starts_at >= p_at
+   order by exists (select 1 from public.lesson_students ls
+                     where ls.lesson_id = l.id and ls.student_id = p_student) desc, l.starts_at
+   limit 1
+$$;
+revoke execute on function public.rule_lesson_of(uuid, uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.rule_lesson_of(uuid, uuid, timestamptz) to service_role;
+
+create or replace function public.course_ties(p_subscription uuid, p_at timestamptz)
+  returns table (kind text, linked boolean, counted boolean, student_id uuid, rule_id uuid, starts_at timestamptz)
+  language sql stable set search_path = '' as $$
+  with s as (
+    select s.student_id from public.subscriptions s where s.id = p_subscription
+  ), course as (
+    select c.rule_id, c.linked, c.from_on, c.until_on, r.status
+      from public.course_rules_of(p_subscription) c join public.schedule_rules r on r.id = c.rule_id
+  ), held as (
+    -- The open lessons the student is on, with whose weekly rule they come from.
+    select l.rule_id, l.starts_at, ls.counted
+      from s join public.lesson_students ls on ls.student_id = s.student_id
+      join public.lessons l on l.id = ls.lesson_id
+     where l.status in ('scheduled', 'confirmed') and l.starts_at >= p_at and l.rule_id is not null
+  ), ids as (
+    select h.rule_id from held h
+    union
+    select rs.rule_id from s join public.schedule_rule_students rs on rs.student_id = s.student_id
+  ), others as (
+    -- Weekly rules that are not the student's own: another's package, or none and no counted place.
+    select r.id, r.status from ids
+      join public.schedule_rules r on r.id = ids.rule_id
+      cross join s
+      left join public.subscriptions o on o.id = r.subscription_id
+     where r.counted_on = 'package' and r.package is distinct from 'trial'
+       and case when o.id is not null then o.student_id <> s.student_id
+                else not exists (select 1 from public.schedule_rule_students rs
+                                  where rs.rule_id = r.id and rs.student_id = s.student_id and rs.counted) end
+  )
+  select case when c.linked then 'guest' else 'group' end, c.linked, rs.counted, rs.student_id, c.rule_id, n.starts_at
+    from s cross join course c
+    join public.schedule_rule_students rs on rs.rule_id = c.rule_id and rs.student_id <> s.student_id
+    cross join lateral (select public.rule_lesson_of(c.rule_id, rs.student_id, p_at) as starts_at) n
+   where c.status = 'paused' or (c.status = 'active' and n.starts_at is not null)
+  union all
+  select case when c.linked or g.student_id is null then 'guest' else 'group' end, c.linked, ls.counted, ls.student_id, c.rule_id, l.starts_at
+    from s cross join course c
+    join public.lessons l on l.rule_id = c.rule_id and l.status in ('scheduled', 'confirmed') and l.starts_at >= p_at
+    join public.lesson_students ls on ls.lesson_id = l.id and ls.student_id <> s.student_id
+    left join public.schedule_rule_students g on g.rule_id = c.rule_id and g.student_id = ls.student_id
+   where (c.from_on is null or l.local_date >= c.from_on) and (c.until_on is null or l.local_date < c.until_on)
+  union all
+  select 'place', false, rs.counted, rs.student_id, o.id, n.starts_at
+    from s cross join others o
+    join public.schedule_rule_students rs on rs.rule_id = o.id and rs.student_id = s.student_id
+    cross join lateral (select public.rule_lesson_of(o.id, rs.student_id, p_at) as starts_at) n
+   where o.status = 'paused' or (o.status = 'active' and n.starts_at is not null)
+  union all
+  select 'place', false, h.counted, s.student_id, o.id, h.starts_at
+    from s cross join others o join held h on h.rule_id = o.id
+$$;
+revoke execute on function public.course_ties(uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.course_ties(uuid, timestamptz) to service_role;
+
+create or replace function public.course_tie(p_subscription uuid, p_flow text) returns jsonb
+  language sql stable set search_path = '' as $$
+  select jsonb_build_object('starts_at', t.starts_at, 'student_id', case
+           when p_flow = 'stop' and t.kind = 'group' then s.student_id else t.student_id end)
+    from public.subscriptions s cross join lateral public.course_ties(s.id, now()) t
+   where s.id = p_subscription
+     and case p_flow
+           when 'stop' then true
+           when 'change' then t.kind in ('guest', 'group')
+           when 'pause' then t.kind = 'guest' and t.linked
+           when 'cancel' then (t.kind = 'guest' and t.linked) or (t.kind = 'place' and t.counted)
+         end
+   order by t.starts_at nulls last, t.student_id limit 1
+$$;
+revoke execute on function public.course_tie(uuid, text) from public, anon, authenticated;
+grant execute on function public.course_tie(uuid, text) to service_role;
+
+create or replace function public.student_pause_tie(p_student uuid) returns jsonb
+  language sql stable set search_path = '' as $$
+  select t.tie from public.subscriptions s
+    cross join lateral (select public.course_tie(s.id, 'pause') as tie) t
+   where s.student_id = p_student and s.status <> 'cancelled' and t.tie is not null
+   order by t.tie ->> 'starts_at' nulls last limit 1
+$$;
+revoke execute on function public.student_pause_tie(uuid) from public, anon, authenticated;
+grant execute on function public.student_pause_tie(uuid) to service_role;
 
 create or replace function public.course_stop_plan(p_subscription uuid, p_at timestamptz) returns jsonb
   language sql stable set search_path = '' as $$
@@ -65,29 +168,16 @@ create or replace function public.course_stop_plan(p_subscription uuid, p_at tim
      where l.status in ('scheduled', 'confirmed') and l.starts_at >= p_at
        and (c.from_on is null or l.local_date >= c.from_on)
        and (c.until_on is null or l.local_date < c.until_on)
-  ), guest as (
-    -- The student's place on another student's weekly lessons: this course does not hold them.
-    select l.id
-      from s
-      join public.lesson_students ls on ls.student_id = s.student_id
-      join public.lessons l on l.id = ls.lesson_id
-      join public.schedule_rules r on r.id = l.rule_id
-      left join public.subscriptions o on o.id = r.subscription_id
-     where l.status in ('scheduled', 'confirmed') and l.starts_at >= p_at
-       and r.counted_on = 'package' and r.package is distinct from 'trial'
-       and case when o.id is null
-             then not exists (select 1 from public.schedule_rule_students rs
-                               where rs.rule_id = r.id and rs.student_id = s.student_id)
-             else o.student_id <> s.student_id end
-       and exists (select 1 from public.lesson_students x
-                    where x.lesson_id = l.id and x.student_id <> s.student_id)
+  ), tie as (
+    select public.course_tie(p_subscription, 'stop') as tie
   )
   select jsonb_build_object(
     'rule_ids', coalesce((select jsonb_agg(id order by id) from running), '[]'::jsonb),
     'lessons', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'status', status) order by id) from open),
                         '[]'::jsonb),
     'unattributed', exists (select 1 from running where not clean) or exists (select 1 from open where not clean)
-      or exists (select 1 from guest))
+      or exists (select 1 from tie where tie is not null),
+    'tie', (select tie from tie))
 $$;
 revoke execute on function public.course_stop_plan(uuid, timestamptz) from public, anon, authenticated;
 grant execute on function public.course_stop_plan(uuid, timestamptz) to service_role;
@@ -117,6 +207,7 @@ begin
      or jsonb_typeof(p -> 'audit') is distinct from 'object' then
     raise exception 'change_course needs new_rules and audit' using errcode = '22023';
   end if;
+  perform public.raise_course_tie(public.course_tie(v_sub, 'change'));
   if exists (select 1 from public.course_rules_of(v_sub) c join public.schedule_rules r on r.id = c.rule_id
               where not c.clean and r.status = 'active' and (r.ends_on is null or r.ends_on >= v_starts)) then
     raise exception 'course_unattributed' using errcode = 'P0001';
@@ -131,18 +222,6 @@ begin
                   join public.schedule_rules r on r.id = (e ->> 'id')::uuid
                  where r.id = any(v_course) and r.status <> 'active') then
     raise exception 'course_changed' using errcode = 'P0001';
-  end if;
-  -- Another student has a place on a lesson this change would move.
-  if exists (
-    select 1
-      from (select m from jsonb_array_elements(coalesce(p -> 'changes', '[]'::jsonb)) m
-            union all
-            select m from jsonb_array_elements(coalesce(p -> 'end_rules', '[]'::jsonb)) e
-              cross join lateral jsonb_array_elements(coalesce(e -> 'changes', '[]'::jsonb)) m) c
-      join public.lesson_students ls on ls.lesson_id = (c.m ->> 'id')::uuid
-     where ls.student_id <> (select s.student_id from public.subscriptions s where s.id = v_sub)
-  ) then
-    raise exception 'course_unattributed' using errcode = 'P0001';
   end if;
 
   -- The package's start moves back to the new first lesson (migration 20261219000700).
@@ -239,15 +318,7 @@ begin
                 and cp.rule_ids && v_rules) then
     raise exception 'has_lessons: subscription %', v_sub using errcode = '23514';
   end if;
-  if exists (select 1 from public.schedule_rule_students rs
-              where rs.rule_id = any(v_rules) and rs.student_id <> s.student_id)
-     or exists (select 1 from public.lessons l
-                  join public.schedule_rules r on r.id = l.rule_id
-                  join public.lesson_students ls on ls.lesson_id = l.id
-                 where r.subscription_id = v_sub and l.status in ('scheduled', 'confirmed')
-                   and l.starts_at >= v_at and ls.student_id <> s.student_id) then
-    raise exception 'course_unattributed' using errcode = 'P0001';
-  end if;
+  perform public.raise_course_tie(public.course_tie(v_sub, 'cancel'));
   delete from public.course_pause_lessons pl
    using public.course_pauses cp, public.lessons l, public.schedule_rules r
    where pl.pause_id = cp.id and cp.student_id = s.student_id and cp.resumed_at is null
@@ -283,3 +354,54 @@ begin
 end $$;
 revoke execute on function public.cancel_unused_package(jsonb) from public, anon, authenticated;
 grant execute on function public.cancel_unused_package(jsonb) to service_role;
+
+create or replace function public.course_pause_start(p jsonb) returns jsonb
+  language plpgsql set search_path = '' as $$
+declare
+  v_actor uuid := (p ->> 'actor')::uuid;
+  v_from date := (p ->> 'from_date')::date;
+  v_until date := (p ->> 'until_date')::date;
+  st public.students;
+  v_rules uuid[];
+  v_shared uuid[];
+  v_id uuid;
+  v_window jsonb;
+  v_begin jsonb := '{}';
+begin
+  perform public.lock_student_courses((p ->> 'student_id')::uuid);
+  select * into st from public.students where id = (p ->> 'student_id')::uuid for update;
+  if st.id is null then raise exception 'student_not_found' using errcode = 'P0001'; end if;
+  if v_from < (now() at time zone 'Asia/Riyadh')::date then raise exception 'date_in_past' using errcode = 'P0001'; end if;
+  if v_until < v_from then raise exception 'invalid_range' using errcode = 'P0001'; end if;
+  if exists (select 1 from public.course_pauses c where c.student_id = st.id and c.resumed_at is null) then
+    raise exception 'already_paused' using errcode = 'P0001';
+  end if;
+  -- Rule row locks serialise with generate_rule_lessons (it locks the rule first).
+  perform 1 from public.schedule_rules r
+   where r.status = 'active' and r.id in (select rs.rule_id from public.schedule_rule_students rs where rs.student_id = st.id)
+   order by r.id for update;
+  perform public.raise_course_tie(public.student_pause_tie(st.id));
+  with mine as (
+    select r.id, (select count(*) from public.schedule_rule_students o where o.rule_id = r.id) as n
+    from public.schedule_rules r
+    join public.schedule_rule_students rs on rs.rule_id = r.id and rs.student_id = st.id
+    where r.status = 'active' and (r.ends_on is null or r.ends_on >= v_from)
+  ) select coalesce(array_agg(id) filter (where n = 1), '{}'), coalesce(array_agg(id) filter (where n > 1), '{}')
+      into v_rules, v_shared from mine;
+  insert into public.course_pauses (student_id, rule_ids, shared_rule_ids, from_date, until_date, reason,
+                                    student_status_before, created_by)
+  values (st.id, v_rules, v_shared, v_from, v_until, nullif(btrim(p ->> 'reason'), ''), st.status, v_actor)
+  returning id into v_id;
+  v_window := public.course_pause_window(v_id);
+  perform public.course_pause_audit(v_actor, 'course_pauses', v_id, 'create', jsonb_build_object('after',
+    jsonb_build_object('student_id', st.id, 'from', v_from, 'until', v_until, 'rule_ids', to_jsonb(v_rules),
+                       'shared_rule_ids', to_jsonb(v_shared)) || v_window));
+  if v_from <= (now() at time zone 'Asia/Riyadh')::date then
+    v_begin := public.course_pause_begin(jsonb_build_object('pause_id', v_id, 'actor', v_actor));
+  end if;
+  return jsonb_build_object('id', v_id, 'student_id', st.id, 'started', coalesce((v_begin ->> 'started')::boolean, false),
+    'cancelled', to_jsonb(array(select distinct x from jsonb_array_elements_text(coalesce(v_window -> 'cancelled', '[]') || coalesce(v_begin -> 'cancelled', '[]')) x)),
+    'left', to_jsonb(array(select distinct x from jsonb_array_elements_text(coalesce(v_window -> 'left', '[]') || coalesce(v_begin -> 'left', '[]')) x)));
+end $$;
+revoke execute on function public.course_pause_start(jsonb) from public, anon, authenticated;
+grant execute on function public.course_pause_start(jsonb) to service_role;

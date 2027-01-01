@@ -1,41 +1,77 @@
 -- A place on a lesson that does not count on the student's package (R-SCH-13). `chargeable` alone
 -- cannot say so: a submitted report, an outcome, a move or the horizon job writes it again.
 --   schedule_rule_students.counted, lesson_students.counted: false = this place was given free.
---   lesson_students_counted_inherit: a new lesson takes it from its rule's student, a moved lesson
---     from the one it replaces.
+--   course_pause_lessons.counted_before: what it was when a pause took the student off the lesson.
+--   lesson_students_counted_inherit: a new row takes it from the open pause the student comes back
+--     from, else from the lesson it replaces, else from the rule's student.
 --   lesson_students_instant_not_chargeable (20261229000810): a place that does not count is never
 --     chargeable, whichever writer sets it; the other two conditions are the older text.
---   apply_lesson_changes (20261219000300): a rule that replaces another keeps it per student;
+--   trial_ahead (20261025000661): a free place without a weekly rule is no imported trial.
+--   apply_lesson_changes (20261219000300): a rule that replaces another keeps it per student, and
+--     `end_rule.take` ('move' | 'cancel') asks refuse_shared_rule first, under the rule's lock;
 --     every other line is the same function, search_path and grants.
+--   refuse_shared_rule(rule, lessons, take), R-SCH-14: «this lesson and all after it» never takes
+--     another student's lesson along. raise_course_tie(tie): course_unattributed whose detail names
+--     the student to take off first and the lesson to open.
 -- Every row there is gets true, so every answer stays the one of before.
--- RLS: both tables keep their policies; only the service role writes them.
--- SQL test: e2e/tests/teaching/lesson-students/counted.sql.spec.ts
--- MANUAL ROLLBACK, after the code's and 20261230000110's: re-run the two functions from the files
---   named above; drop trigger lesson_students_counted_inherit on public.lesson_students; drop
---   function public.lesson_students_counted_inherit(); then drop both columns. Free places become
---   counted ones at the next report: end them first.
+-- RLS: the tables keep their policies; only the service role writes them.
+-- SQL tests: e2e/tests/teaching/lesson-places/{counted,pause,take-rest}.sql.spec.ts
+-- MANUAL ROLLBACK, after the code's, 20261230000120's and 20261230000110's. Taking back the code alone
+--   is enough; keep 20261230000120 while any course is shared. Free places become counted ones at
+--   the next report: end them first. Then, in this order:
+--   1. run again, each from its file, only the statement «create or replace function»:
+--      apply_lesson_changes from 20261219000300_rule_ended_before_start.sql,
+--      lesson_students_instant_not_chargeable from 20261229000810_seat_off_package.sql,
+--      trial_ahead from 20261025000661_pick_trial_date_guards.sql;
+--   2. drop trigger lesson_students_counted_inherit on public.lesson_students;
+--      drop trigger course_pause_lessons_counted on public.course_pause_lessons;
+--   3. drop function public.lesson_students_counted_inherit(), public.course_pause_lessons_counted(),
+--        public.refuse_shared_rule(uuid, uuid[], text), public.raise_course_tie(jsonb);
+--   4. alter table public.lesson_students drop column counted;
+--      alter table public.schedule_rule_students drop column counted;
+--      alter table public.course_pause_lessons drop column counted_before;
 
 set local lock_timeout = '5s';
 
 alter table public.schedule_rule_students add column if not exists counted boolean not null default true;
 alter table public.lesson_students add column if not exists counted boolean not null default true;
+alter table public.course_pause_lessons add column if not exists counted_before boolean not null default true;
 
 comment on column public.lesson_students.counted is
   'false: this place never uses the student''s package, whatever the outcome (R-SCH-13).';
 comment on column public.schedule_rule_students.counted is
   'false: the lessons this rule makes never use the student''s package (R-SCH-13).';
 
+-- Before the pause deletes the student's row (course_pause_window).
+create or replace function public.course_pause_lessons_counted() returns trigger
+  language plpgsql set search_path = '' as $$
+begin
+  new.counted_before := coalesce((
+    select ls.counted from public.course_pauses cp
+      join public.lesson_students ls on ls.student_id = cp.student_id and ls.lesson_id = new.lesson_id
+     where cp.id = new.pause_id), true);
+  return new;
+end $$;
+drop trigger if exists course_pause_lessons_counted on public.course_pause_lessons;
+create trigger course_pause_lessons_counted before insert on public.course_pause_lessons
+  for each row execute function public.course_pause_lessons_counted();
+
 create or replace function public.lesson_students_counted_inherit() returns trigger
   language plpgsql set search_path = '' as $$
 begin
-  if new.counted and exists (
-    select 1 from public.lessons l
-      left join public.schedule_rule_students rs on rs.rule_id = l.rule_id and rs.student_id = new.student_id
-      left join public.lesson_students was
-        on was.lesson_id = l.rescheduled_from_id and was.student_id = new.student_id
-     where l.id = new.lesson_id and not coalesce(was.counted, rs.counted, true)
-  ) then
-    new.counted := false;
+  if new.counted then
+    new.counted := coalesce(
+      (select pl.counted_before from public.course_pause_lessons pl
+         join public.course_pauses cp on cp.id = pl.pause_id
+        where pl.lesson_id = new.lesson_id and cp.student_id = new.student_id and cp.resumed_at is null
+          and pl.kind = 'left'),
+      (select was.counted from public.lessons l
+         join public.lesson_students was on was.lesson_id = l.rescheduled_from_id
+        where l.id = new.lesson_id and was.student_id = new.student_id),
+      (select rs.counted from public.lessons l
+         join public.schedule_rule_students rs on rs.rule_id = l.rule_id
+        where l.id = new.lesson_id and rs.student_id = new.student_id),
+      true);
   end if;
   return new;
 end $$;
@@ -61,6 +97,70 @@ begin
   return new;
 end;
 $$;
+
+create or replace function public.trial_ahead(p_students uuid[]) returns boolean
+  language sql stable set search_path = '' as $$
+  select exists (
+    select 1 from public.lesson_students ls
+      join public.lessons l on l.id = ls.lesson_id
+      left join public.schedule_rules r on r.id = l.rule_id
+    where ls.student_id = any(p_students) and l.status in ('scheduled', 'confirmed')
+      and l.starts_at > now()
+      and (r.package = 'trial'
+           or (l.rule_id is null and ls.counted and not ls.chargeable and not l.instant
+               and l.makeup_of_id is null)))
+$$;
+
+-- The detail is `student|instant`, never a name: the database's log keeps it.
+create or replace function public.raise_course_tie(p_tie jsonb) returns void
+  language plpgsql set search_path = '' as $$
+begin
+  if p_tie is not null then
+    raise exception 'course_unattributed' using errcode = 'P0001', detail = concat(p_tie->>'student_id', '|', p_tie->>'starts_at');
+  end if;
+end $$;
+revoke execute on function public.raise_course_tie(jsonb) from public, anon, authenticated;
+grant execute on function public.raise_course_tie(jsonb) to service_role;
+
+-- p_lessons: the lessons taken. A rule nobody stands on (old imports) is left as it was. The student
+-- named is one who is not the owner; for a move, last, a student of the rule whom a lesson misses,
+-- who would come back on its replacement.
+create or replace function public.refuse_shared_rule(p_rule uuid, p_lessons uuid[], p_take text) returns void
+  language plpgsql set search_path = '' as $$
+begin
+  perform public.raise_course_tie((
+    with r as (
+      select r.id, s.student_id as owner from public.schedule_rules r
+        left join public.subscriptions s on s.id = r.subscription_id
+       where r.id = p_rule and exists (select 1 from public.schedule_rule_students rs where rs.rule_id = r.id)
+    ), ahead as (
+      select l.id, l.starts_at from public.lessons l
+       where l.rule_id = p_rule and l.status in ('scheduled', 'confirmed') and l.starts_at > now()
+    ), tied as (
+      select ls.student_id, 1 as rank from r
+        join public.lesson_students ls on ls.lesson_id = any(p_lessons)
+       where ls.student_id is distinct from r.owner
+         and (r.owner is not null or not exists (
+           select 1 from public.schedule_rule_students rs
+            where rs.rule_id = r.id and rs.student_id = ls.student_id))
+      union all
+      select rs.student_id, 2 from r join public.schedule_rule_students rs on rs.rule_id = r.id
+       where r.owner is not null and rs.student_id <> r.owner and exists (select 1 from ahead)
+      union all
+      select rs.student_id, 3 from r join public.schedule_rule_students rs on rs.rule_id = r.id
+       where p_take = 'move' and exists (
+         select 1 from unnest(p_lessons) t where not exists (
+           select 1 from public.lesson_students ls where ls.lesson_id = t and ls.student_id = rs.student_id))
+    )
+    select jsonb_build_object('student_id', t.student_id, 'starts_at', (
+             select a.starts_at from ahead a
+              order by exists (select 1 from public.lesson_students ls
+                                where ls.lesson_id = a.id and ls.student_id = t.student_id) desc, a.starts_at
+              limit 1))
+      from tied t order by t.rank, t.student_id limit 1));
+end $$;
+revoke execute on function public.refuse_shared_rule(uuid, uuid[], text) from public, anon, authenticated;
+grant execute on function public.refuse_shared_rule(uuid, uuid[], text) to service_role;
 
 create or replace function public.apply_lesson_changes(p jsonb) returns void
   language plpgsql set search_path = '' as $$
@@ -88,6 +188,12 @@ begin
      where s.id = (p -> 'end_rule' ->> 'id')::uuid and s.status = 'active';
     if not found then
       raise exception 'rule_not_active' using errcode = 'P0001';
+    end if;
+    -- Under the teacher's and the rule's lock: nobody joins one of these lessons meanwhile.
+    if p #>> '{end_rule,take}' is not null then
+      perform public.refuse_shared_rule((p #>> '{end_rule,id}')::uuid, array(
+        select (ch ->> 'id')::uuid from jsonb_array_elements(coalesce(p -> 'changes', '[]'::jsonb)) ch),
+        p #>> '{end_rule,take}');
     end if;
   end if;
 
