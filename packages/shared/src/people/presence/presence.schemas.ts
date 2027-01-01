@@ -5,7 +5,8 @@ import { z } from 'zod';
 
 export const presencePeerSchema = z.object({
   profile_id: z.string(),
-  role: z.enum(USER_ROLES),
+  /** null: a role a later api added; the name shows without a role word. */
+  role: z.enum(USER_ROLES).nullable().catch(null),
   /** UTC; null: never seen since presence shipped. */
   last_seen_at: z.string().nullable(),
 });

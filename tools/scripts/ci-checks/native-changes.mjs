@@ -8,23 +8,16 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { appDir, nativePaths } from './native/paths.mjs';
 import { changedFiles, readAt } from './native/renames.mjs';
 import { removedDependencies, removedInfo } from './native/removed.mjs';
 
-const MOBILE = /^apps\/[a-z][a-z-]*$/.exec(process.env.APP_DIR ?? '')?.[0] ?? 'apps/staff-mobile';
+const MOBILE = appDir(process.env.APP_DIR);
+const NATIVE = nativePaths(MOBILE);
 // runtimeVersion.policy is appVersion, so `version` decides which builds an update reaches.
 const NATIVE_KEYS = ['version', 'sdkVersion', 'plugins', 'android', 'ios', 'scheme', 'newArchEnabled',
   'jsEngine', 'runtimeVersion', 'owner', 'slug', 'name', 'icon', 'splash', 'orientation', 'userInterfaceStyle',
   'notification', 'androidStatusBar', 'updates'];
-// Bundled into the binary (app.json icon/adaptive icon/splash = top-level assets) or deciding how it is
-// built: a change needs an APK. Images in assets/<folder>/ (tabs, brand) are imported from JS and travel
-// inside the OTA bundle, so they are not native (family-mobile's app.json uses staff-mobile's).
-const ASSETS = [...new Set([`${MOBILE}/assets`, 'apps/staff-mobile/assets'])];
-const NATIVE_PATHS = [...ASSETS, `${MOBILE}/eas.json`, `${MOBILE}/plugins`, 'patches'];
-const isNativeAsset = (f) => new RegExp(`^(${MOBILE}|apps/staff-mobile)/assets/[^/]+$`).test(f);
-// docs/38: config plugins write native code at prebuild, pnpm patches native sources (not tests).
-const isNativeSource = (f) =>
-  new RegExp(`^(${MOBILE}/plugins|patches)/`).test(f) && !/(\.test\.|__snapshots__)/.test(f);
 // eas.json profiles that never build the preview APK (docs/30 Stripe test app; docs/50 family-*,
 // now apps/family-mobile; production = each app's Google Play bundle): editing one is no reason
 // for a new preview APK. Every other part of eas.json still is. For a side profile's own OTA it
@@ -83,7 +76,7 @@ export function nativeChanges(before, after, { files: changedFiles = [], profile
   }
   // package.json "expo": autolinking (buildFromSource: a module compiled from its patched source).
   if (!same(pa.expo, pb.expo)) found.push('package.json: expo (autolinking)');
-  for (const f of changedFiles) if (isNativeAsset(f) || isNativeSource(f)) found.push(`${f} changed`);
+  for (const f of changedFiles) if (NATIVE.isNative(f)) found.push(`${f} changed`);
   const easKnown = typeof before.eas === 'string' && typeof after.eas === 'string';
   const easChanged = easKnown ? easCore(before.eas, profile) !== easCore(after.eas, profile) : changedFiles.includes(`${MOBILE}/eas.json`);
   if (easChanged) found.push(`${MOBILE}/eas.json changed`);
@@ -117,7 +110,7 @@ export async function configOut(source, appJson, variant) {
 
 // A build from before the folder move is read at its old paths, by content (native/renames.mjs).
 const show = (ref, file) => readAt(ref, MOBILE, file);
-const changedSince = (ref) => changedFiles(ref, NATIVE_PATHS);
+const changedSince = (ref) => changedFiles(ref, NATIVE.watched);
 /** The APP_VARIANT an eas.json profile builds with (undefined = the normal app). */
 export function variantOf(easText, profile) {
   try {

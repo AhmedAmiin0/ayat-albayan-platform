@@ -5,6 +5,7 @@ import { t } from '@ab/web-kit';
 import { balanceOf, WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { CreateSubscriptionDialog } from '@/features/finance/subscriptions/create/CreateSubscriptionDialog/CreateSubscriptionDialog';
 import { RenewSubscriptionButton } from '@/features/finance/subscriptions/create/RenewSubscriptionButton';
+import { wire } from '@/test/wire';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
@@ -26,13 +27,13 @@ const posts = () =>
     .filter((c) => c[1] === '/subscriptions')
     .map((c) => c[2] as Record<string, unknown>);
 
-function answer() {
-  const reply = (path: string) => (path === '/subscriptions/quote' ? QUOTE : WEEKLY);
+function answer(quote: typeof QUOTE | Promise<typeof QUOTE> = QUOTE) {
+  const reply = (path: string) => (path === '/subscriptions/quote' ? quote : WEEKLY);
   apiSend.mockImplementation(async (_m: string, path: string) => reply(path));
 }
 
-async function openNew() {
-  answer();
+async function openNew(quote?: Promise<typeof QUOTE>) {
+  answer(quote);
   const ui = <CreateSubscriptionDialog student={STUDENT} onClose={vi.fn()} onSaved={vi.fn()} />;
   renderWithClient(ui);
   return dialogOf(await screen.findByRole('dialog', { name: t.subscriptions.new }));
@@ -81,6 +82,18 @@ describe('«مبلغ مخصص» on the admin’s package price (owner 2026-11-02
     save();
     await vi.waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]).toMatchObject({ customPrice: 120.5 });
+  });
+
+  it('typed before the quote has come: it stays when it comes', async () => {
+    const quote = wire<typeof QUOTE>();
+    const { dialog, toggle, box } = await openNew(quote.promise);
+    toggle();
+    const noCurrency = C.label.split('{')[0] ?? '';
+    fireEvent.change(dialog.getByLabelText((name) => name.startsWith(noCurrency)), {
+      target: { value: '120.5' },
+    });
+    quote.resolve(QUOTE);
+    expect((await box()).value).toBe('120.5');
   });
 
   it('an invalid price is said, nothing saved; off again drops it', async () => {

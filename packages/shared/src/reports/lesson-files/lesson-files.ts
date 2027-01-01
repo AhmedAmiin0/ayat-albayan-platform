@@ -8,8 +8,8 @@ export const LESSON_FILE_KINDS = ['homework', 'voice_note', 'whiteboard', 'mater
 export const lessonFileKindSchema = z.enum(LESSON_FILE_KINDS);
 export type LessonFileKind = z.infer<typeof lessonFileKindSchema>;
 
-/** How a client shows the file: a picture, a PDF, or the in-app audio player. */
-export const LESSON_FILE_MEDIA = ['image', 'pdf', 'audio'] as const;
+/** How a client shows the file: a picture, a PDF, the audio player, or a file to download. */
+export const LESSON_FILE_MEDIA = ['image', 'pdf', 'audio', 'file'] as const;
 export type LessonFileMedia = (typeof LESSON_FILE_MEDIA)[number];
 
 const MEDIA_BY_TOP: Readonly<Record<string, LessonFileMedia>> = { image: 'image', audio: 'audio' };
@@ -21,15 +21,18 @@ export function lessonFileMediaOf(mime: string): LessonFileMedia {
 
 const title = z.string().trim().min(1).max(120);
 
-/** One lesson file as staff see it; no storage path (a signed link is minted per tap). */
+/**
+ * One lesson file as staff see it; no storage path (a signed link is minted per tap). A kind or
+ * medium that a later api added reads as teacher material and a plain file.
+ */
 export const lessonFileViewSchema = z.object({
   id: z.string(),
   lesson_id: z.string(),
-  kind: lessonFileKindSchema,
+  kind: lessonFileKindSchema.catch('material'),
   title: z.string().nullable(),
   mime: z.string(),
   size: z.number(),
-  media: z.enum(LESSON_FILE_MEDIA),
+  media: z.enum(LESSON_FILE_MEDIA).catch('file'),
   visible_to_family: z.boolean(),
   created_at: z.string(),
 });

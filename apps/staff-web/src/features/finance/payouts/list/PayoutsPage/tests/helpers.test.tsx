@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PAYOUT } from '@/features/finance/subscriptions/money-fixture';
-import { currentMonth } from '@/features/finance/payouts/api';
+import { currentMonth, lastMonth } from '@/features/finance/payouts/api';
 import { monthLabel, monthOptions } from '@/features/finance/payouts/shared/MonthSelect';
 import { breakdownLines } from '@/features/finance/payouts/list/payout-columns';
 
@@ -18,6 +18,12 @@ describe('payout helpers', () => {
 
   it('this month in Riyadh', () => {
     expect(currentMonth(new Date('2026-09-30T22:00:00Z'))).toBe('2026-10');
+  });
+
+  it('the month that ended is the one before it, across a year edge', () => {
+    expect(lastMonth(new Date('2026-09-30T20:00:00Z'))).toBe('2026-08');
+    expect(lastMonth(new Date('2026-09-30T22:00:00Z'))).toBe('2026-09');
+    expect(lastMonth(new Date('2026-12-31T22:00:00Z'))).toBe('2026-12');
   });
 
   it('month options: newest first across the year boundary, an older value kept', () => {

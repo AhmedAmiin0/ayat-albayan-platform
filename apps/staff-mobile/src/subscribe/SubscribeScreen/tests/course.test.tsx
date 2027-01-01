@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { pathKey, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { fullAccessMe } from '@/test/staff-me';
-import { balance, CHILD, profile, quote, saved } from '@/subscribe/fixtures';
+import { balance, CHILD, profile, quote, savedFor } from '@/subscribe/fixtures';
 import { SubscribeScreen } from '@/subscribe/SubscribeScreen/SubscribeScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -32,13 +32,15 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
   mockApi.onRead(async ({ path }) => (path.endsWith('/balance') ? balance(null) : profile));
-  mockApi.onWrite(async ({ path }) => (path === '/subscriptions/quote' ? quote : saved('new-sub')));
+  mockApi.onWrite(async ({ path, body }) =>
+    path === '/subscriptions/quote' ? quote : savedFor(body),
+  );
 });
 afterEach(() => jest.useRealTimers());
 
 test('a renewal saved active: «احجز أيام الحلقات الآن» goes on to the course wizard', async () => {
-  mockApi.onWrite(async ({ path }) =>
-    path === '/subscriptions/quote' ? quote : { ...saved('new-sub'), status: 'active' },
+  mockApi.onWrite(async ({ path, body }) =>
+    path === '/subscriptions/quote' ? quote : { ...savedFor(body), status: 'active' },
   );
   await save();
   await fireEvent.press(screen.getByRole('button', course));
@@ -49,8 +51,8 @@ test('a renewal saved active: «احجز أيام الحلقات الآن» goes
 });
 
 test('saved unpaid: no booking yet, the wizard would ask for the payment first', async () => {
-  mockApi.onWrite(async ({ path }) =>
-    path === '/subscriptions/quote' ? quote : { ...saved('new-sub'), status: 'unpaid' },
+  mockApi.onWrite(async ({ path, body }) =>
+    path === '/subscriptions/quote' ? quote : { ...savedFor(body), status: 'unpaid' },
   );
   await save();
   expect(screen.queryByRole('button', course)).toBeNull();

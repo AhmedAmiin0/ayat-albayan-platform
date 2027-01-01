@@ -6,6 +6,7 @@ import {
   shortLinkOpenResultSchema,
   shortLinkPageSchema,
   shortLinkPersonSchema,
+  shortLinkRulesSchema,
   shortLinkSentDetailSchema,
 } from './short-link-views';
 import {
@@ -35,6 +36,12 @@ export const shortLinkRoutes = {
     path: '/short-links/people',
     query: shortLinkPeopleQuerySchema,
     response: z.array(shortLinkPersonSchema),
+    ...access,
+  }),
+  rules: defineRoute({
+    method: 'GET',
+    path: '/short-links/rules',
+    response: shortLinkRulesSchema,
     ...access,
   }),
   create: defineRoute({

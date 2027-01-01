@@ -65,5 +65,5 @@ test('«مستحقاتي»: my months from /teachers/me/payouts with their state
 test('no months yet says so', async () => {
   mockApi.onRead(() => []);
   await renderWithQuery(<MyPayoutsScreen />);
-  expect(await screen.findByText(t.payouts.empty)).toBeTruthy();
+  expect(await screen.findByText(t.payouts.mineEmpty)).toBeTruthy();
 });

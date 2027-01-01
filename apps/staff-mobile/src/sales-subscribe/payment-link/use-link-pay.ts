@@ -16,7 +16,8 @@ type LinkExtra = Omit<
 interface LinkPayInput {
   /** Empty while online payment is not picked: nothing is fetched. */
   studentId: string;
-  pricing: SubscriptionPricing;
+  /** null while no length is chosen: nothing is fetched or sent. */
+  pricing: SubscriptionPricing | null;
   /** The chat: its family refetches once the link (and its unpaid package) exists. */
   phone: string;
 }
@@ -44,7 +45,7 @@ export function useLinkPay({ studentId, pricing, phone }: LinkPayInput) {
   const create = useCreateLink();
   const submit = (extra: LinkExtra) => {
     setTried(true);
-    if (!price || !check?.ok) return;
+    if (!pricing || !price || !check?.ok) return;
     const pays = target.pkg ? { subscriptionId: target.pkg.id } : {};
     const body = { studentId, pricing, amount: check.amount, currency: price.currency, ...pays };
     const onSuccess = (made: PaymentLinkView) => {

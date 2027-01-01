@@ -1,6 +1,8 @@
 import { Button, Dialog, t } from '@ab/web-kit';
+import { CancelActions } from '@/features/finance/payments';
 import { CustomAmountToggle } from '@/features/finance/subscriptions/custom-price/CustomAmountToggle';
 import { CustomPriceField } from '@/features/finance/subscriptions/custom-price/CustomPriceField';
+import { EarlierPackage } from '@/features/finance/subscriptions/create/EarlierPackage';
 import { PricingFields } from '@/features/finance/subscriptions/create/PricingFields';
 import { QuotePreview } from '@/features/finance/subscriptions/create/QuotePreview';
 import { CancelUnpaid } from './CancelUnpaid';
@@ -18,28 +20,29 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
     <>
       <Dialog
         title={t.subscriptions.new}
-        onClose={props.onClose}
+        onClose={v.close}
+        held={v.saving}
         actions={
-          <>
-            <Button type="button" variant="ghost" onClick={props.onClose}>
-              {t.common.cancel}
-            </Button>
+          <CancelActions onClose={v.close} busy={v.saving}>
             <Button type="submit" form={v.formId} disabled={v.saveBlocked}>
               {v.saveLabel}
             </Button>
-          </>
+          </CancelActions>
         }
       >
         <form id={v.formId} className="grid gap-5" onSubmit={v.submit} noValidate>
-          <PickedStudent student={v.student} fixed={v.fixedStudent} onPick={v.setStudent} />
-          <PricingFields form={v.form} set={v.setPricing} />
-          {v.student && <QuotePreview studentId={v.student.id} pricing={v.pricing} />}
-          {v.student && <CustomAmountToggle {...v.price.toggle} />}
-          <CustomPriceField price={v.price} />
-          <StartFields day={v.day} notes={v.notes} onNotes={v.setNotes} />
+          <fieldset className="grid min-w-0 gap-5" disabled={v.saving}>
+            <PickedStudent student={v.student} fixed={v.fixedStudent} onPick={v.setStudent} />
+            <PricingFields form={v.form} set={v.setPricing} />
+            {v.quoted && <QuotePreview {...v.quoted} />}
+            {v.student && <CustomAmountToggle {...v.price.toggle} />}
+            <CustomPriceField price={v.price} />
+            <StartFields day={v.day} notes={v.notes} onNotes={v.setNotes} />
+          </fieldset>
+          <EarlierPackage made={v.earlier} />
           {v.failure && (
             <SaveFailure
-              error={v.save.error}
+              error={v.error}
               studentName={v.studentName}
               onStartFrom={v.day.pickDay}
               onCancelUnpaid={v.setCancelId}

@@ -48,6 +48,14 @@ describe('pendingRequestId', () => {
     expect(make).toHaveBeenCalledTimes(2);
   });
 
+  it('one id per key: a booking of one key leaves the id of another as it was', () => {
+    const made = ['a1', 'b1', 'a2'];
+    const id = pendingRequestId(() => made.shift() ?? 'none left');
+    expect([id.current('package-a'), id.current('package-b')]).toEqual(['a1', 'b1']);
+    id.settle('package-a');
+    expect([id.current('package-a'), id.current('package-b')]).toEqual(['a2', 'b1']);
+  });
+
   it('makes nothing until the first send', () => {
     const make = vi.fn(() => 'r');
     pendingRequestId(make);

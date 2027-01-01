@@ -11,6 +11,7 @@ type SharedWithOffer =
   | 'packages'
   | 'customSessions'
   | 'durations'
+  | 'durationOther'
   | 'currencies'
   | 'perCircle'
   | 'studentsLabel'

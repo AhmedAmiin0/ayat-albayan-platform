@@ -1,5 +1,4 @@
 import type { PaymentLinkKind, PaymentLinkView, PublicPaymentLink } from '@ab/shared';
-import type { Duration } from '@ab/catalog';
 import { effectiveLinkStatus, paymentLinkUrl } from '@ab/shared';
 import { firstName } from '@ab/schedule';
 import { loadEnv } from '@/config/env/env';
@@ -23,7 +22,7 @@ export function toLinkView(row: LinkRow, ctx: { payOrigin: string; now: Date }):
     subscription_id: row.subscription_id,
     package: row.package,
     lessons: row.lessons,
-    duration: row.duration as Duration,
+    duration: row.duration,
     expires_at: row.expires_at,
     paid_at: row.paid_at,
     created_at: row.created_at,

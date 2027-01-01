@@ -1,6 +1,7 @@
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t, palette } from '@ab/mobile-kit';
+import { packageFrom } from '@/core/lib/money/format';
 import { balanceOf, page, payment, subscription } from '@/payments/fixtures';
 import { renderWithQuery } from '@/test/query';
 import { BalanceCard } from '@/students/profile/BalanceCard/BalanceCard';
@@ -91,4 +92,23 @@ test('the balance cannot be read (and nothing is cached): no card at all', async
     expect(client.getQueryState(['students', 's1', 'balance'])?.status).toBe('error'),
   );
   expect(screen.queryByText(t.subscriptions.balance)).toBeNull();
+});
+
+test('no current package but a stopped one that owes: named in words, no amount', async () => {
+  const cancelled = { status: 'cancelled', cancel_kind: 'stopped' } as const;
+  const stopped = subscription({ ...cancelled, stop_owed_amount: 100, paid: 50 });
+  serve({ ...balanceOf(stopped), current: null });
+  await renderWithQuery(<BalanceCard studentId="s1" />);
+  const line = t.subscriptions.olderOwes.replace('{package}', packageFrom(stopped));
+  expect(await screen.findByText(line)).toBeTruthy();
+  expect(screen.queryByText(t.subscriptions.empty)).toBeNull();
+  expect(screen.queryByText(/100|50/)).toBeNull();
+});
+
+test('a stopped one that owes nothing: no package, as before', async () => {
+  const cancelled = { status: 'cancelled', cancel_kind: 'stopped' } as const;
+  const stopped = subscription({ ...cancelled, stop_owed_amount: 50, paid: 50 });
+  serve({ ...balanceOf(stopped), current: null });
+  await renderWithQuery(<BalanceCard studentId="s1" />);
+  expect(await screen.findByText(t.subscriptions.empty)).toBeTruthy();
 });

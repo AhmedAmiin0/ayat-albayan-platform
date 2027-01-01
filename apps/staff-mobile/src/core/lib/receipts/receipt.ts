@@ -1,16 +1,22 @@
 import { RECEIPT_MIMES } from '@ab/money';
 import * as ImagePicker from 'expo-image-picker';
+import { readLocalFile } from '@ab/mobile-kit';
 import { ensureCameraPermission } from './camera-permission';
+import type { PickRules } from './pick-rules.types';
+import { pdfPicker, type PickedPdf } from './picker';
+import type { ReceiptProblem } from './receipt-problem.schemas';
 
-export type ReceiptSource = 'camera' | 'library';
+export type ReceiptSource = 'camera' | 'library' | 'pdf';
 export type ReceiptMime = (typeof RECEIPT_MIMES)[number];
 
-/** A picked receipt photo, ready for POST /payments/receipt-upload-url and the signed upload. */
+/** A picked photo or PDF, ready for POST /payments/receipt-upload-url and the signed upload. */
 export interface Receipt {
   /** Local file, for the thumbnail. */
   uri: string;
+  /** A PDF's own file name, said on its tile. */
+  name?: string | undefined;
   mime: ReceiptMime;
-  /** The compressed image. An ArrayBuffer: React Native uploads it reliably, a Blob it does not. */
+  /** An ArrayBuffer: React Native uploads it reliably, a Blob it does not. */
   bytes: ArrayBuffer;
   size: number;
 }
@@ -46,13 +52,55 @@ export function toReceipt(asset: ImagePicker.ImagePickerAsset): Receipt | null {
   return { uri: asset.uri, mime, bytes, size: bytes.byteLength };
 }
 
-/** Gallery needs no permission; null when cancelled or refused. */
-export async function pickReceipt(source: ReceiptSource): Promise<Receipt | null> {
-  if (source === 'camera' && !(await ensureCameraPermission())) return null;
-  const result =
-    source === 'camera'
-      ? await ImagePicker.launchCameraAsync(OPTIONS)
-      : await ImagePicker.launchImageLibraryAsync(OPTIONS);
+function fromImage(result: ImagePicker.ImagePickerResult): Receipt | null {
   const asset = result.canceled ? undefined : result.assets[0];
   return asset ? toReceipt(asset) : null;
 }
+
+const PDF = 'application/pdf';
+/** The server reads the same first bytes; a file's name and type are not proof. */
+const PDF_HEAD = '%PDF-';
+
+const NO_RULES: PickRules = { maxBytes: Infinity, onRefused: () => undefined };
+
+/** Android may leave the type or the size out: then the bytes decide. */
+const unreadProblem = (file: PickedPdf, maxBytes: number): ReceiptProblem | null => {
+  if ((file.mime ?? PDF) !== PDF) return 'not_pdf';
+  return (file.size ?? 0) > maxBytes ? 'too_large' : null;
+};
+
+const isPdf = (bytes: ArrayBuffer): boolean =>
+  String.fromCharCode(...new Uint8Array(bytes.slice(0, PDF_HEAD.length))) === PDF_HEAD;
+
+async function pdfOf(file: PickedPdf, maxBytes: number): Promise<Receipt | ReceiptProblem> {
+  const problem = unreadProblem(file, maxBytes);
+  if (problem) return problem;
+  const bytes = await readLocalFile(file.uri);
+  if (!isPdf(bytes)) return 'not_pdf';
+  return { uri: file.uri, name: file.name, mime: PDF, bytes, size: bytes.byteLength };
+}
+
+async function fromDocument(
+  file: PickedPdf | null,
+  { maxBytes, onRefused }: PickRules,
+): Promise<Receipt | null> {
+  const read = file ? await pdfOf(file, maxBytes) : null;
+  if (typeof read !== 'string') return read;
+  onRefused(read);
+  return null;
+}
+
+const PICKERS: Readonly<Record<ReceiptSource, (rules: PickRules) => Promise<Receipt | null>>> = {
+  camera: async () =>
+    (await ensureCameraPermission())
+      ? fromImage(await ImagePicker.launchCameraAsync(OPTIONS))
+      : null,
+  library: async () => fromImage(await ImagePicker.launchImageLibraryAsync(OPTIONS)),
+  pdf: async (rules) => fromDocument(await pdfPicker.pick(), rules),
+};
+
+/** Only the camera asks a permission; null when cancelled or refused. */
+export const pickReceipt = (
+  source: ReceiptSource,
+  rules: PickRules = NO_RULES,
+): Promise<Receipt | null> => PICKERS[source](rules);

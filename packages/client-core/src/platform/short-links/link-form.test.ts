@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-  emptyLinkForm, expiresAtOf, listedCount, maxUsersOf, SHORT_LINK_DEFAULT_DAYS, toCreateBody,
+  emptyLinkForm, expiresAtOf, expiryDayChoices, listedCount, maxUsersOf, toCreateBody,
   withoutPerson, withoutPhone, withPerson, withPhone, type LinkForm,
 } from './link-form';
 
 const clock = { now: new Date('2026-11-17T11:06:00.000Z'), tz: 'Asia/Riyadh' };
 const ID = '11111111-1111-4111-8111-111111111111';
 const form = (patch: Partial<LinkForm> = {}): LinkForm => ({
-  ...emptyLinkForm(SHORT_LINK_DEFAULT_DAYS),
+  ...emptyLinkForm(7),
   title: ' لقاء الأسر ',
   targetUrl: ' https://meet.google.com/kdw-pqhr-xab ',
   ...patch,
@@ -15,10 +15,20 @@ const form = (patch: Partial<LinkForm> = {}): LinkForm => ({
 
 describe('emptyLinkForm', () => {
   it('starts open to anyone, unlimited, for the default days', () => {
-    expect(SHORT_LINK_DEFAULT_DAYS).toBe(7);
     expect(emptyLinkForm(3)).toMatchObject({
       audience: 'anyone', maxUsers: '', expiry: { kind: 'days', days: 3 }, sendWhatsapp: false,
     });
+  });
+});
+
+describe('expiryDayChoices', () => {
+  it('the usual days when the default is one of them', () => {
+    expect(expiryDayChoices(7)).toEqual([1, 3, 7, 30]);
+  });
+
+  it('any other default has a chip of its own, in its place', () => {
+    expect(expiryDayChoices(10)).toEqual([1, 3, 7, 10, 30]);
+    expect(expiryDayChoices(45)).toEqual([1, 3, 7, 30, 45]);
   });
 });
 

@@ -5,6 +5,7 @@ import { GUARDIAN_PHONE, inboxBackend } from '@/inbox/shared/flow-backend';
 import { t } from '@ab/mobile-kit';
 import { instantDay } from '@/core/lib/money/format';
 import { chatImage, familyOf, kid, MSG, openSub, salesPayment, SUB } from './testing/fixtures';
+import { kidCourse } from './testing/kid-course';
 
 const m = t.salesMoney;
 const press = async (role: 'button' | 'radio', name: string) => fireEvent.press(await screen.findByRole(role, { name }));
@@ -23,7 +24,7 @@ function salesMoneyBackend() {
       student = kid({ open: [openSub()] });
       return openSub();
     })
-    .on('GET /sales/booking/course', () => jest.requireActual('@/sales-course/testing/fixtures').courseView())
+    .on('GET /sales/booking/course', kidCourse)
     .on('GET /sales/booking/teachers', () => [])
     .on('GET /sales/money/chat-receipts', () => [chatImage])
     .on('GET /sales/money/chat-receipts/:id', () => ({ url: 'https://x/t.jpg', expires_at: '', mime: 'image/jpeg' }))

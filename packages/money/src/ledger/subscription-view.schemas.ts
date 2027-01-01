@@ -1,4 +1,4 @@
-import { DURATIONS, PACKAGE_SIZES, SUBSCRIPTION_STATUSES } from '@ab/catalog';
+import { PACKAGE_SIZES, SUBSCRIPTION_STATUSES } from '@ab/catalog';
 import { pageOf } from '@ab/core';
 import { z } from 'zod';
 
@@ -21,7 +21,8 @@ export const subscriptionViewSchema = z.object({
   student: z.object({ id: z.string(), code: z.string(), name: z.string() }),
   /** null = a custom lesson count. */
   package: z.enum(PACKAGE_SIZES).nullable(),
-  duration: z.literal(DURATIONS),
+  /** Minutes; a package sold later may have a length this build does not offer. */
+  duration: z.int().positive(),
   lessons_total: z.number(),
   /** Taken before the platform, counted in balance.lessons_used. */
   lessons_used_before: z.number().optional(),

@@ -8,6 +8,8 @@ import { egp } from './format';
 /** The admin's payment form entry. The method is not preselected: the receipt says which. */
 export interface PayDraft {
   amountText: string;
+  /** The amount is still the one the form began with: nobody has entered or sent it. */
+  offered?: boolean;
   method?: PaymentMethod;
   /** Days back on the Riyadh calendar; 0 = today (payments/paid-day.ts). */
   daysAgo: number;
@@ -17,11 +19,21 @@ export interface PayDraft {
 export interface PayInput {
   amount: number;
   method: PaymentMethod;
+  /** The day as it was picked; `paidAt` is its moment. */
+  daysAgo: number;
   paidAt: string;
   receipt: Receipt | null;
   /** The ticked sessions; undefined = every unpaid one, oldest first (the API's default). */
   earningIds: string[] | undefined;
 }
+
+/** The entry that a payment was sent from. */
+export const draftOf = ({ amount, method, daysAgo, receipt }: PayInput): PayDraft => ({
+  amountText: String(amount),
+  method,
+  daysAgo,
+  receipt,
+});
 
 interface PayCheck {
   input?: PayInput;
@@ -50,6 +62,7 @@ export function checkPayDraft(
     input: {
       amount,
       method: draft.method,
+      daysAgo: draft.daysAgo,
       paidAt,
       receipt: draft.receipt,
       earningIds: ctx.earningIds,

@@ -79,6 +79,9 @@ test.describe('assistants — terms → commission → monthly statement (R-ASST
 
     // The month's statement: salary in EGP, commission in SAR, side by side, never added together.
     await admin.getByRole('tab', { name: ar.assistants.tabs.statements }).click();
+    // The panel opens on the month that ended; the commission was earned today.
+    const month = admin.getByRole('group', { name: ar.assistants.statements.filters });
+    await month.getByLabel(ar.assistants.ledger.month).selectOption({ index: 0 });
     await admin.getByRole('button', { name: ar.assistants.statements.generate }).click();
     // Only the statements table has a details button, so this stays the same row across statuses.
     const statement = admin.getByRole('row').filter({ has: admin.getByRole('button', { name: ar.assistants.statements.details }) });

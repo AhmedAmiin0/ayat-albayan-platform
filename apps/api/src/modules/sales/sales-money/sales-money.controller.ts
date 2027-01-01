@@ -6,6 +6,8 @@ import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
+import { ZodHeaders } from '@/common/http/zod-inputs';
+import { type AnswerKeys, answerKeysSchema, forClient } from '@/modules/finance/payments';
 import { SalesChatReceipts } from './chat';
 import { SalesPackageCancel } from './package-cancel';
 import { SalesPaymentAmount } from './payment-edit';
@@ -78,11 +80,12 @@ export class SalesPaymentsController {
   ) {}
 
   @Route(payments.create)
-  create(
+  async create(
     @RouteInput() { body }: RouteInputOf<typeof payments.create>,
     @CurrentUser() user: AuthUser,
+    @ZodHeaders(answerKeysSchema) keys: AnswerKeys,
   ) {
-    return this.money.pay(body, user);
+    return forClient(await this.money.pay(body, user), keys);
   }
 
   @Route(payments.receiptUploadUrl)

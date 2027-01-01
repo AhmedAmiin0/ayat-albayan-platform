@@ -21,7 +21,7 @@ const PANELS: Readonly<Record<StudentTab, (p: StudentTabPanelProps) => ReactNode
     <>
       <TrialDatesSection student={student} />
       <CourseCardPanel studentId={student.id} chatPhone={student.guardian.phone_e164} />
-      <BalanceCard student={student} />
+      <BalanceCard key={student.id} student={student} />
       <AssistantsManager studentId={student.id} />
       <StudentJoinLink studentId={student.id} />
     </>

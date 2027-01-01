@@ -19,7 +19,7 @@ const gradesShape = Object.fromEntries(REPORT_RUBRICS.map((r) => [r, grade])) as
 /** The saved report as the page shows it: the form's answers only (no PDF error, no paths). */
 export const reportPageReportSchema = z.object({
   form_version: z.union([z.literal(1), z.literal(2)]),
-  attendance: z.enum(ATTENDANCES).nullable(),
+  attendance: z.enum(ATTENDANCES).nullable().catch(null),
   program: z.enum(PROGRAMS).nullable(),
   recited: text,
   new_memorization: text,

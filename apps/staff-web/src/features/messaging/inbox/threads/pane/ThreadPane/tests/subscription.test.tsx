@@ -2,6 +2,7 @@ import { uid } from '@/features/messaging/inbox/testing/uid';
 import type { ThreadDetail, ThreadPeople } from '@ab/shared';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { SETTINGS } from '@/test/settings-fixture';
 import { t } from '@ab/web-kit';
 import { detail, lead, PHONE, pupil } from '@/features/messaging/inbox/testing/inbox-fixture';
@@ -96,7 +97,7 @@ describe('subscription in the chat (R-SUB-01)', () => {
     apiSend.mockImplementation(async (_m: string, path: string) =>
       path === '/subscriptions/quote'
         ? Promise.reject(new Error('no quote in this test'))
-        : { id: 'sub-new' },
+        : WEEKLY,
     );
     fireEvent.click(
       await screen.findByRole('button', { name: `${t.inbox.subscription.renew} — جود` }),

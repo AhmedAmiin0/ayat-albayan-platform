@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountProblem, earningIdsOf, payCeiling } from './earnings-pay';
+import { amountProblem, earningIdsOf, payCeiling, sameEarnings } from './earnings-pay';
 
 const SESSIONS = [
   { id: 'e3', outstanding: 50 },
@@ -37,5 +37,18 @@ describe('earningIdsOf', () => {
   it('ticked ids, or undefined so the API pays oldest first', () => {
     expect(earningIdsOf(pick('e3', 'e2'))).toEqual(['e3', 'e2']);
     expect(earningIdsOf(new Map())).toBeUndefined();
+  });
+});
+
+describe('sameEarnings', () => {
+  it('is the same sessions, in whatever order they were ticked', () => {
+    expect(sameEarnings(['e1', 'e2'], ['e2', 'e1'])).toBe(true);
+    expect(sameEarnings(['e1', 'e2'], ['e1', 'e3'])).toBe(false);
+    expect(sameEarnings(['e1', 'e2'], ['e1'])).toBe(false);
+  });
+
+  it('nothing ticked is everything owed: not the same as some of it', () => {
+    expect(sameEarnings(undefined, undefined)).toBe(true);
+    expect(sameEarnings(undefined, ['e1'])).toBe(false);
   });
 });

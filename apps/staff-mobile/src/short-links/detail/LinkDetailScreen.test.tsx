@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { detail } from '@/short-links/testing/link-fixtures';
+import { RULES, withRules } from '@ab/client-core/short-links/testing';
 import { LinkDetailScreen } from './LinkDetailScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -23,7 +24,7 @@ const render = () => renderWithQuery(<LinkDetailScreen code="K7q2M9xT" base="/mo
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
-  mockApi.onRead(() => link);
+  mockApi.onRead(withRules(() => link));
 });
 
 test('the page: QR of the short URL, use, the users with their sends, the visitors', async () => {
@@ -63,7 +64,7 @@ test('revoke asks first, then POST …/revoke; a revoked link offers no action',
   await render();
   await fireEvent.press(await screen.findByRole('button', { name: D.revoke }));
   expect(mockApi.writes()).toHaveLength(0);
-  mockApi.onRead(() => ({ ...link, status: 'revoked' }));
+  mockApi.onRead(withRules(() => ({ ...link, status: 'revoked' })));
   await fireEvent.press(screen.getByRole('button', { name: D.revokeConfirm }));
   await waitFor(() =>
     expect(mockApi.writes()).toContainEqual({
@@ -110,6 +111,19 @@ test('extend: «تمديد» opens a lifetime sheet and PATCHes only the expiry'
   expect([method, path]).toEqual(['PATCH', '/short-links/K7q2M9xT']);
   expect(Object.keys(z.record(z.string(), z.unknown()).parse(body))).toEqual(['expiresAt']);
   await waitFor(() => expect(screen.queryByTestId('extend-sheet')).toBeNull());
+});
+
+test('extend starts on the default of the server', async () => {
+  mockApi.onRead(
+    withRules(
+      () => link,
+      () => ({ ...RULES, defaultDays: 10 }),
+    ),
+  );
+  await render();
+  await fireEvent.press(await screen.findByRole('button', { name: D.extend }));
+  const ten = t.shortLinks.form.days.few.replace('{n}', '10');
+  expect(await screen.findByRole('radio', { name: ten })).toBeChecked();
 });
 
 test('a link that is gone says so', async () => {

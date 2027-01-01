@@ -22,10 +22,11 @@ export interface EditUsedBeforeActionProps {
 /** Needs subscriptions.edit_terms; never on a cancelled package or a future start at zero. */
 export function EditUsedBeforeAction({ pkg }: EditUsedBeforeActionProps) {
   const allowed = usePermissions().can('subscriptions.edit_terms');
-  const [open, setOpen] = useState(false);
+  // The package the dialog was opened for: `pkg` may be another one after a new balance read.
+  const [editing, setEditing] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const saved = () => {
-    setOpen(false);
+    setEditing(null);
     setToast(t.salesMoney.usedBeforeEdit.saved);
   };
   const offered = usedBeforeEditOffered({
@@ -33,16 +34,17 @@ export function EditUsedBeforeAction({ pkg }: EditUsedBeforeActionProps) {
     pastStart: pkg.starts_on < riyadhToday(),
     current: pkg.lessons_used_before ?? 0,
   });
-  if (!allowed || !offered) return null;
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
-        {t.salesMoney.usedBeforeEdit.action}
-      </Button>
-      {open && (
+      {allowed && offered && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(pkg.id)}>
+          {t.salesMoney.usedBeforeEdit.action}
+        </Button>
+      )}
+      {editing && (
         <EditUsedBeforeDialog
-          subscriptionId={pkg.id}
-          onClose={() => setOpen(false)}
+          subscriptionId={editing}
+          onClose={() => setEditing(null)}
           onSaved={saved}
         />
       )}
