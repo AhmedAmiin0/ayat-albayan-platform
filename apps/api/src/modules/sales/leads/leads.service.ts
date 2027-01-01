@@ -17,7 +17,7 @@ import {
   type JobApplicantRow,
 } from '@/modules/sales/job-applicants/job-applicants.repo';
 import { LeadsRepo, type LeadListFilter, type LeadRow } from './leads.repo';
-import type { InboundContact, LeadAction, LeadListRow } from './leads.types';
+import type { InboundContact, LeadAction, LeadListRow, NewLead, SavedLead } from './leads.types';
 
 export const invalidTransition = (from: string, to: string) =>
   new ConflictException({ code: 'invalid_transition', from, to });
@@ -46,26 +46,34 @@ export class LeadsService {
     const contact = { name: readableName(c.name), at: c.at ?? new Date() };
     const existing = await this.leads.findByPhone(phone.e164);
     if (existing) return this.touch(existing, contact);
-    try {
-      const created = await this.leads.insert({
-        phone_e164: phone.e164,
-        name: contact.name,
-        source: c.source,
-        last_inbound_at: contact.at.toISOString(),
-      });
-      // Only a lead created right here is handed to a salesperson; an existing one never is (above, and the winner below).
-      return await this.assigned(created);
-    } catch (e) {
-      // Two first messages from one phone at once: the other insert won, so update it instead.
-      const winner = e instanceof ConflictException && (await this.leads.findByPhone(phone.e164));
-      if (!winner) throw e;
-      return this.touch(winner, contact);
-    }
+    const { lead, created } = await this.insertOnce({
+      phone_e164: phone.e164,
+      name: contact.name,
+      source: c.source,
+      last_inbound_at: contact.at.toISOString(),
+    });
+    return created ? lead : this.touch(lead, contact);
   }
 
-  /** A salesperson for a lead just created (never throws; no assigner = unchanged). */
-  private assigned(lead: LeadRow): Promise<LeadRow> {
-    return this.sales ? this.sales.autoAssign(lead) : Promise.resolve(lead);
+  /**
+   * The number of a chat the academy started, saved by staff; null for a job applicant. An
+   * existing lead is answered as it is: a save is not a message, so last_inbound_at never moves.
+   */
+  async saveOnce(row: NewLead): Promise<SavedLead | null> {
+    return (await this.applicants.findByPhone(row.phone_e164)) ? null : this.insertOnce(row);
+  }
+
+  /** One lead per phone whoever writes first; only the lead created here gets a salesperson. */
+  private async insertOnce(row: NewLead): Promise<SavedLead> {
+    try {
+      const lead = await this.leads.insert(row);
+      return { lead: (await this.sales?.autoAssign(lead)) ?? lead, created: true };
+    } catch (e) {
+      const lost = e instanceof ConflictException;
+      const winner = lost ? await this.leads.findByPhone(row.phone_e164) : null;
+      if (!winner) throw e;
+      return { lead: winner, created: false };
+    }
   }
 
   private touch(lead: LeadRow, c: { name: string | null; at: Date }): Promise<LeadRow> {

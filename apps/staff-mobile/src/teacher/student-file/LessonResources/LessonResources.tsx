@@ -40,7 +40,7 @@ export function LessonResources(p: LessonResourcesProps) {
             onPress={v.pickPhoto}
           />
         ) : null}
-        <VoiceNote disabled={v.busy} onNote={v.addVoice} />
+        <VoiceNote disabled={v.busy} onStop={v.addVoice} />
       </View>
       <LinkForm lessonId={p.lessonId} onAdded={v.onLinkAdded} />
       {v.busy ? <Note>{t.teacherLessonPanel.resources.uploading}</Note> : null}

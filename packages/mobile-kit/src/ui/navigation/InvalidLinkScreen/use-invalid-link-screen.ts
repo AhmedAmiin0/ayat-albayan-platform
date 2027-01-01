@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { z } from 'zod';
 import { t } from '../../../lib/i18n/i18n';
 import { logWarning } from '../../../lib/log/log';
@@ -9,6 +10,7 @@ import type { InvalidLinkScreenProps, InvalidLinkScreenView } from './InvalidLin
 const BODY = z.record(invalidLinkReasonSchema, z.string()).readonly().decode({
   gone: t.appLinks.invalidBody,
   wrongAccount: t.appLinks.wrongAccountBody,
+  notOpened: t.appLinks.notOpenedBody,
 });
 
 export function useInvalidLinkScreen({
@@ -17,10 +19,20 @@ export function useInvalidLinkScreen({
   onSignOut,
 }: InvalidLinkScreenProps): InvalidLinkScreenView {
   const { color } = useTheme();
+  const [failed, setFailed] = useState(false);
+  const onFailed = (error: unknown) => {
+    logWarning(error);
+    setFailed(true);
+  };
+  const openInBrowser = () => {
+    setFailed(false);
+    void browserTabPort().open(url).catch(onFailed);
+  };
   return {
     color,
     body: BODY[reason],
-    openInBrowser: () => void browserTabPort().open(url).catch(logWarning),
+    openInBrowser,
+    problem: failed ? t.appLinks.browserFailed : null,
     signOut: onSignOut,
   };
 }

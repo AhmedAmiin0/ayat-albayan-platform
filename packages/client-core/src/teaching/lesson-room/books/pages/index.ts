@@ -3,10 +3,13 @@ export {
   BOOK_PAGE_STALE_MS,
   BOOK_PREPARING_EVERY_MS,
   bookPageQuery,
-  lessonBooksQuery,
+  isOtherVersion,
   preparingEvery,
+  roomBooksQuery,
   typedTextQuery,
 } from './books.query-options';
 export { pagesBeside } from './prefetch-beside';
-export { useBookPage, useLessonBooks } from './use-book-page';
-export type { BookPageView } from './books-pages.types';
+export { useBookPage, useRoomBookList } from './use-book-page';
+export { askedWhile, listRefused } from './list-refusal';
+export { saysToLibrary, uploadsHere, uploadsToLibrary } from './uploads-here';
+export type { BookPageView, BookRoomAccess, RoomBookList } from './books-pages.types';

@@ -34,6 +34,7 @@ const item = (n: number, mime: string, name = `f${String(n)}`): SharedFile => ({
   n,
 });
 const bytes = (size: number) => ({
+  ...{ ok: true, status: 200 },
   arrayBuffer: async () => new ArrayBuffer(size),
   blob: async () => ({ size }),
 });
@@ -115,10 +116,21 @@ test('a read error or an empty copy is file_upload; an undecodable image file_ty
   expect(send).not.toHaveBeenCalled();
 });
 
+test('a copy that is gone is file_upload: the phone’s 404 text is never the file', async () => {
+  mockFetch(async () => ({ ...bytes(14), ok: false, status: 404 }));
+  const unmeasured = { ...item(3, 'application/pdf'), size: null };
+  const items = [item(1, 'image/jpeg'), item(2, 'application/pdf'), unmeasured];
+  const results = await sendSharedFiles({ phone: PHONE, items, maxBytes: MAX }, jest.fn());
+  const codes = results.map((r) => (r.ok ? 'ok' : (r.error as { code?: string }).code));
+  expect(codes).toEqual(['file_upload', 'file_upload', 'file_upload']);
+  expect(mockRender).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+});
+
 test('a PDF of unknown size is measured as a Blob, refused over the limit unread', async () => {
   const arrayBuffer = jest.fn();
   const blob = async () => ({ size: MAX + 1 });
-  mockFetch(async () => ({ blob, arrayBuffer }));
+  mockFetch(async () => ({ ok: true, status: 200, blob, arrayBuffer }));
   const pdf = { ...item(1, 'application/pdf'), size: null };
   const [result] = await sendSharedFiles({ phone: PHONE, items: [pdf], maxBytes: MAX }, jest.fn());
   expect(result?.ok ? 'ok' : (result?.error as { code?: string }).code).toBe('file_too_large');

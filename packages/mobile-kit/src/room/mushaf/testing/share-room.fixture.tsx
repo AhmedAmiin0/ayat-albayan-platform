@@ -1,5 +1,5 @@
 // Test data only: the room screen joined and live, with the shared page's fake files and font.
-import type { JoinRole } from '@ab/schedule';
+import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { MUSHAF_TOPIC, type MushafMessage } from '@ab/shared/mushaf';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { t } from '../../../lib/i18n/i18n';
@@ -24,6 +24,8 @@ interface LiveInput {
   meet?: boolean;
   /** The lesson's books (off unless given). */
   books?: BookRoomOptions;
+  /** The room it is in: a lesson by default. */
+  target?: RoomTarget;
 }
 
 export async function liveRoom(input: LiveInput): Promise<FakePlatform> {
@@ -33,7 +35,7 @@ export async function liveRoom(input: LiveInput): Promise<FakePlatform> {
   const room = (
     <RoomScreen
       platform={p}
-      target={LESSON}
+      target={input.target ?? LESSON}
       onExit={jest.fn()}
       fetchJoin={fetchJoin}
       chat={{ unread: 0, open: jest.fn(), whenLocked: 'hide' }}

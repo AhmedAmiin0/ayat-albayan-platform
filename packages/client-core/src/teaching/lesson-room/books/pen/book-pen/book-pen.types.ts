@@ -27,6 +27,10 @@ export interface BookPen {
   closeNote(): void;
   /** A typed book: a tap on a word (docs/74 Phase 2). */
   tapWord(at: WordLocator): void;
+  /** A word crossed by a slide: set once, never doubled or switched off (docs/82 §5). */
+  slideWord(at: WordLocator): void;
+  /** The slide is over: the note tool opens the last word's note. */
+  slideEnd(): void;
   setLetters(on: boolean): void;
   /** Marks letter `l` of the word whose letter choice is open, with the picked kind. */
   pickLetter(l: number): void;

@@ -12,9 +12,12 @@ export function useBookNotes({ room, pen }: BookNotesProps) {
   const status = useBookStatus(room.store);
   const { color } = useTheme();
   const { tools, hint, letters } = toolKindOf(status);
+  // Nothing marked in a meeting reaches a report (docs/82).
+  const meeting = room.access?.target.kind === 'meeting';
+  const watchLine = meeting ? t.bookRoom.watchMeeting : t.bookRoom.watch;
   return {
     note: { fontSize: type.size.xs, color: color.ink2 },
-    line: tools.length === 0 ? t.bookRoom.watch : hint,
+    line: tools.length === 0 ? watchLine : hint,
     letters,
     lettersOn: useBookLetters(pen),
     setLetters: (on: boolean) => pen.setLetters(on),

@@ -13,6 +13,7 @@ const BEFORE = [
   'end_for_all_before_min',
   'classroom_server',
   'classroom_cloud_hours',
+  'family_meeting_links_in_app',
 ] as const;
 
 describe('ClassroomSettings', () => {

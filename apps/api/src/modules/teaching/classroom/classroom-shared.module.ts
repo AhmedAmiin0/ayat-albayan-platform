@@ -7,6 +7,8 @@ import {
   CLASSROOM_CONFIG,
   CLASSROOM_WEB_ORIGIN,
   FAMILY_JOIN_SECRET,
+  FAMILY_WEB_ORIGIN,
+  familyWebOrigin,
   firstWebOrigin,
   RECORDING_CONFIG,
   type ClassroomConfigSource,
@@ -55,6 +57,10 @@ import { RecordingStarter } from './recordings/recording.starter';
       provide: CLASSROOM_WEB_ORIGIN,
       useFactory: (): string => firstWebOrigin(loadEnv().WEB_ORIGIN),
     },
+    {
+      provide: FAMILY_WEB_ORIGIN,
+      useFactory: (): string | null => familyWebOrigin(loadEnv().WEB_ORIGIN),
+    },
     { provide: RECORDING_CONFIG, useFactory: (): RecordingConfig => recordingEnv(loadEnv()) },
     { provide: FAMILY_JOIN_SECRET, useFactory: () => loadEnv().FEEDBACK_TOKEN_SECRET ?? null },
     // null: the http core's global fetch (tests bind a double).
@@ -70,6 +76,7 @@ import { RecordingStarter } from './recordings/recording.starter';
     ...[CLASSROOM_CONFIG, CLASSROOM_WEB_ORIGIN, PublicJoinLimit, ClassroomSettings, ClassroomRepo],
     ...[LivekitApi, LessonRoleService, RoomAdmission, ModerationRepo, RecordingRepo],
     ...[RecordingStarter, InternalMeetingsRepo, InternalMeetingsService, FamilyJoinLinks],
+    FAMILY_WEB_ORIGIN,
   ],
 })
 export class ClassroomSharedModule {}

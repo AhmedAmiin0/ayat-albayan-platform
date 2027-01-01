@@ -7,3 +7,4 @@ export * from './time-zone';
 export * from './wall';
 export * from './day-epoch';
 export * from './week-zoned';
+export * from './academy-day';

@@ -1,6 +1,6 @@
 import { CRM_IMPORT_MAX_BYTES } from '@ab/shared';
 import * as DocumentPicker from 'expo-document-picker';
-import { readPickedBytes } from '@/inbox/composer/send-file';
+import { readLocalFile } from '@ab/mobile-kit';
 import { toBase64 } from './base64';
 import type { CsvPicker } from './csv-pick.port';
 
@@ -23,7 +23,7 @@ export const expoCsvPicker: CsvPicker = {
     });
     const asset = result.canceled ? undefined : result.assets[0];
     if (!asset) return null;
-    const bytes = worthReading(asset.size) ? await readPickedBytes(asset.uri) : new ArrayBuffer(0);
+    const bytes = worthReading(asset.size) ? await readLocalFile(asset.uri) : new ArrayBuffer(0);
     return { name: asset.name, size: asset.size ?? bytes.byteLength, base64: toBase64(bytes) };
   },
 };

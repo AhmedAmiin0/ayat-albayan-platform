@@ -68,7 +68,7 @@ export class GoogleSyncJob extends TickerJob {
       void this.kick();
       return n;
     } catch (e) {
-      this.log.warn(`google reconcile failed: ${errorMessage(e)}`);
+      this.log.error(`google reconcile failed: ${errorMessage(e)}`);
       return 0;
     }
   }
@@ -97,7 +97,7 @@ export class GoogleSyncJob extends TickerJob {
   }
 
   private passFailed(e: unknown): boolean {
-    this.log.warn(`google sync pass failed: ${errorMessage(e)}`);
+    this.log.error(`google sync pass failed: ${errorMessage(e)}`);
     return false;
   }
 }

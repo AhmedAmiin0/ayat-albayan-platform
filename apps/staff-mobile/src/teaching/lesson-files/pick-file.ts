@@ -1,15 +1,13 @@
 import type { PickedFile } from '@ab/client-core';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { t } from '@ab/mobile-kit';
+import { readLocalFile, t } from '@ab/mobile-kit';
 import { ensureCameraPermission } from '@/payments';
-
-// Bytes are read with fetch(uri).arrayBuffer(), since the APK has no file-system module.
 
 export const PICK_SOURCES = ['gallery', 'camera', 'document'] as const;
 export type PickSource = (typeof PICK_SOURCES)[number];
 
-/** A picked file (its bytes, name, type and size), or null when the user backed out. */
+/** A picked file (its bytes, name, type and size), null on a back-out; rejects when unreadable. */
 type PickFile = (source: PickSource) => Promise<PickedFile | null>;
 
 /** The picked asset before its bytes are read. */
@@ -57,7 +55,7 @@ const PICKERS: Readonly<Record<PickSource, () => Promise<Picked | null>>> = {
 
 /** Its bytes, with the size the upload checks (25 MiB). */
 async function withBytes(picked: Picked): Promise<PickedFile> {
-  const body = await (await fetch(picked.uri)).arrayBuffer();
+  const body = await readLocalFile(picked.uri);
   return { name: picked.name, mime: picked.mime, size: body.byteLength, body };
 }
 

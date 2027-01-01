@@ -1,4 +1,4 @@
-// The apps' kit (docs/64 PR 5): LiveKit and test data stay behind ./room and ./testing.
+// The apps' kit (docs/64 PR 5): the live room and test data stay behind ./room and ./testing.
 export * from './auth/MeTestChip/MeTestChip';
 export * from './auth/PasswordInput/PasswordInput';
 export * from './auth/TestChip/TestChip';
@@ -40,6 +40,7 @@ export * from './components/channel/api';
 export * from './components/lesson-call';
 export * from './components/channel/presence/PresenceStatus/PresenceStatus';
 export * from './components/channel/presence/presence-pick';
+export * from './components/channel/presence/use-presence-self';
 export * from './components/channel/presence/use-presence-watch';
 export * from './components/legal';
 export * from './components/shell/BrandLockup';

@@ -191,7 +191,7 @@ One decorator enforces the split. @BackgroundJob makes a job's start-up a no-op 
 ### Request pipeline
 
 1. Fastify receives the request. A role filter closes paths this process does not serve (role-http.ts:20-36).
-2. The global AuthGuard lets @Public routes through. Otherwise it verifies the Supabase JWT locally (common/auth/verify-token.ts:33-48), loads the user's permissions from the database through a short cache (common/auth/db-permission.resolver.ts:24-46; permission.cache.ts), and checks the route's @Permissions or @SignedIn. A route without one of the three decorators is refused (common/auth/auth.guard.ts:44-58).
+2. The global AuthGuard lets @Public routes through. Otherwise it verifies the Supabase JWT locally (common/auth/verify-token/verify-token.ts), loads the user's permissions from the database through a short cache (common/auth/db-permission.resolver.ts:24-46; permission.cache.ts), and checks the route's @Permissions or @SignedIn. A route without one of the three decorators is refused (common/auth/auth.guard.ts:44-58).
 3. Global interceptors record activity and presence (common/telemetry/activity/activity.interceptor.ts:26-77; modules/people/presence/last-seen.service.ts).
 4. zod pipes parse the body, query and params (@ZodBody, @ZodQuery and @ZodParam in common/http/zod-inputs.ts).
 5. Controller, then service, then Repo, then PostgREST. Writes that touch several tables call SQL functions over RPC so they commit in one transaction.
@@ -549,7 +549,7 @@ Security findings and their fixes are tracked in a private operations report kep
 - Every login lives in Supabase Auth: staff, teachers, guardians and students.
 - Staff sign in with a password or a WhatsApp code. Families sign in with a WhatsApp code sent to a phone already on file. The first verified code creates the family login (apps/api/src/modules/people/sign-in/flows/family-code.service.ts:15-50).
 - Code requests are rate-limited per IP, per identifier and per phone through a shared SQL function, and the request route always answers 202, so it does not reveal which phones exist (modules/people/sign-in/codes/code-limits.ts; common/http/rate-limit.repo.ts).
-- The API verifies JWTs locally against Supabase's signing keys (common/auth/verify-token.ts).
+- The API verifies JWTs locally against Supabase's signing keys (common/auth/verify-token/verify-token.ts).
 
 ### Roles and permissions
 
@@ -627,7 +627,7 @@ A merge to develop that passes ci reaches production, alone or folded into a lat
 2. preflight checks that the deploy key exists. plan decides three things: did migrations change, did mobile JavaScript change without native changes, did the API image inputs change (deploy-staging.yml:43-149).
 3. migrate calls db-migrate in the staging-db environment, waits for a reviewer, then runs `supabase db push --dry-run` and `--yes`. It is skipped when plan proves no migration changed. In parallel, web builds staff-web and family-web (deploy-staging.yml:150-226).
 4. deploy merges the server .env with the GitHub develop environment, picks build, no-build or env-only mode, ships the source with git archive, and runs one SSH command under setsid and flock: swap the new files in, keep the old ones, run roll.sh, and run rollback.sh if roll.sh fails (deploy-staging.yml:298-415).
-5. roll.sh runs in one of three modes (deploy/staging/roll.sh). When the API image inputs changed it builds the image on the server and recreates the worker, the PDF sandbox and the two API copies one at a time, each waiting until Docker reports it healthy. When only the .env changed it recreates them the same way without a build. Otherwise compose recreates only what changed, which for a web-only deploy is nothing.
+5. roll.sh runs in one of three modes (deploy/staging/roll.sh). Before it replaces anything, it reads one row with the server's .env and stops when it cannot. When the API image inputs changed it builds the image on the server and recreates the worker, the PDF sandbox and the two API copies one at a time, each waiting until Docker reports it healthy. When only the .env changed it recreates them the same way without a build. Otherwise compose recreates only what changed, which for a web-only deploy is nothing.
 6. When VITE_FAMILY_ORIGIN is set, the workflow swaps the family web folder and checks the family host. If that check fails, only the family folder is put back and the run goes red. Otherwise it swaps the staff web folder and checks the public /health. If that check fails after a successful roll, it runs rollback.sh and restores both web folders (deploy-staging.yml:428-493).
 7. If staff mobile JavaScript changed and develop still points at this commit, it starts an OTA to the staff preview channel. Last, it tags v\<date>-n (deploy-staging.yml:522-574).
 
@@ -644,10 +644,10 @@ A merge to develop that passes ci reaches production, alone or folded into a lat
 |---|---|
 | 10 s | calls-sweeper |
 | 30 s, or when kicked | message-sender (chat and main lanes) |
-| 1 min | report-pdf, google-sync, family-push, crm-media-copy |
+| 1 min | report-pdf (goes on at once while a full turn printed something), google-sync, family-push, crm-media-copy |
 | 5 min | reminders, follow-ups, lesson-rating, crm-confirm-sweep, meeting-max-duration |
 | 10 min | lessons-auto-held, external-catch-up, inbound-catch-up |
-| 15 min | subscription-alerts, push-receipts, short-link-expiry |
+| 15 min | subscription-alerts, push-receipts, short-link-expiry, given-up-watch |
 | Hourly | course-pause-resume, recording-maintenance |
 | 6 h | expenses |
 | Daily | horizon, student-expiry, activity-retention, wa-media-retention, crm-template-copy |

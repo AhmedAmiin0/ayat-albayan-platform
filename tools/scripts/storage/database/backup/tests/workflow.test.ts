@@ -126,7 +126,7 @@ test('the jobs after the plan fetch the scripts of the copy, not the whole repos
 test('every script the workflow starts exists, and no expression stands in a shell line', () => {
   for (const { step } of steps) assert.doesNotMatch(step.run, /\$\{\{/, nameOf(step));
   const files = steps.flatMap(({ step }) => step.run.match(/tools\/[\w./-]+\.(?:sh|ts)/g) ?? []);
-  assert.equal(files.length, 14);
+  assert.equal(files.length, 15);
   for (const file of files) assert.ok(existsSync(fileURLToPath(new URL(file, ROOT))), file);
 });
 

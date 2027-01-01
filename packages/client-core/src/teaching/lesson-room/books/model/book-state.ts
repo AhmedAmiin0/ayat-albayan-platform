@@ -1,7 +1,8 @@
-import type { BookState, OpenBook } from './book.types';
+import type { BookState, LastBook, OpenBook } from './book.types';
 
 export const initialBookState = (): BookState => ({
   book: null,
+  last: null,
   page: 1,
   studentPerm: false,
   marks: {},
@@ -10,6 +11,18 @@ export const initialBookState = (): BookState => ({
   pointers: {},
   notes: {},
 });
+
+const bookKey = (b: OpenBook | null): string =>
+  b === null ? '' : `${b.id}:${b.version}:${String(b.typed === true)}`;
+
+export const sameBook = (a: OpenBook | null, b: OpenBook | null): boolean =>
+  bookKey(a) === bookKey(b);
+
+/** What to remember when `next` takes the stage: the book that leaves it, else as before. */
+export const lastAfter = (
+  { book, page, last }: Pick<BookState, 'book' | 'page' | 'last'>,
+  next: OpenBook | null,
+): LastBook | null => (book === null || sameBook(book, next) ? last : { book, page });
 
 /** The book open now is the one `mark` was put on. */
 export const onOpenBook = (

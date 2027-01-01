@@ -5,7 +5,8 @@ jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 
 const getDocument = jest.mocked(DocumentPicker.getDocumentAsync);
 const bytes = new Uint8Array([37, 80, 68, 70]).buffer;
-const fetchMock = jest.fn(async () => ({ arrayBuffer: async () => bytes }));
+const copy = { ok: true, status: 200, arrayBuffer: async () => bytes };
+const fetchMock = jest.fn(async () => copy);
 const asset = {
   uri: 'file:///cache/book.pdf',
   name: 'كتابي.pdf',
@@ -45,6 +46,13 @@ describe('pickBookPdf: the system picker, PDFs only', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(await file?.arrayBuffer()).toBe(bytes);
     expect(fetchMock).toHaveBeenCalledWith(asset.uri);
+  });
+
+  it('a copy that is gone rejects the read: the 404 text is never uploaded as the book', async () => {
+    getDocument.mockResolvedValueOnce({ canceled: false, assets: [asset] });
+    fetchMock.mockResolvedValueOnce({ ...copy, ok: false, status: 404 });
+    const file = await pickBookPdf();
+    await expect(file?.arrayBuffer()).rejects.toThrow('404');
   });
 
   it('a picker that gives no size has its bytes counted; no type stays empty', async () => {

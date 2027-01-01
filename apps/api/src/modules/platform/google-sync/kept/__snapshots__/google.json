@@ -1,0 +1,305 @@
+{
+ "words": {
+  "TZ": "Asia/Riyadh",
+  "POPUP_MINUTES": 30,
+  "EVENT": {
+   "titlePrefix": "حلقة — ",
+   "newStudent": "طالب جديد",
+   "platformMarker": " · المنصة",
+   "needsConfirmation": " (يحتاج تأكيد)",
+   "link": "لينك الحلقة: ",
+   "student": "الطالب: ",
+   "studentPhone": "رقم الطالب: ",
+   "trial": "حلقة تجريبية — مرة واحدة بس",
+   "teacher": "المعلم/ة: ",
+   "repeat": "التكرار: ",
+   "kind": "نوع الحلقة: ",
+   "status": "الحالة: ",
+   "footer": "مربوط تلقائيًا بمنصة آيات البيان — عدّل في المنصة مش هنا.",
+   "scriptFooter": "مربوط تلقائيًا بتاب تقويم الحجوزات",
+   "onlineFallback": "أونلاين — Zoom",
+   "kinds": {
+    "trial": "حلقة تجريبية",
+    "makeup": "حلقة تعويضية",
+    "package": "اشتراك"
+   }
+  },
+  "PLATFORM_SOURCE": "platform",
+  "DRIVE": {
+   "rootFolder": "تقارير آيات البيان",
+   "summarySheet": "سجل الطلاب المشتركين",
+   "attendancePrefix": "سجل حضور — ",
+   "pdfSeparator": " — ",
+   "pdfPlatformSuffix": " (المنصة)",
+   "calendarPrefix": "آيات البيان — "
+  },
+  "ATTENDANCE_HEADER": [
+   "تاريخ الحلقة",
+   "رقم الحلقة",
+   "المعلمة",
+   "البرنامج",
+   "الحضور",
+   "التسميع",
+   "الحفظ الجديد",
+   "المراجعة",
+   "التقدير العام",
+   "ملاحظات المعلمة",
+   "الواجب",
+   "رابط الاجتماع",
+   "تقرير PDF"
+  ],
+  "SUMMARY_HEADER": [
+   "اسم الطالب",
+   "المعلمة",
+   "البرنامج",
+   "تاريخ أول حلقة",
+   "آخر حلقة",
+   "عدد الحلقات",
+   "مجلد الطالب",
+   "سجل الحضور"
+  ],
+  "BRAND": {
+   "green": "#0C2A1E",
+   "gold": "#C2A24A",
+   "paper": "#FDF8F0",
+   "white": "#FFFFFF"
+  },
+  "MIME": {
+   "folder": "application/vnd.google-apps.folder",
+   "sheet": "application/vnd.google-apps.spreadsheet",
+   "pdf": "application/pdf"
+  }
+ },
+ "events": [
+  {
+   "summary": "حلقة — طالب مخترع · المنصة (يحتاج تأكيد)",
+   "description": "لينك الحلقة: https://lesson.example/room\nالمعلم/ة: معلمة مخترعة\nالتكرار: الأحد/الاثنين/الثلاثاء/الأربعاء/الخميس/الجمعة/السبت\nنوع الحلقة: اشتراك\nالحالة: يحتاج تأكيد\n\nمربوط تلقائيًا بمنصة آيات البيان — عدّل في المنصة مش هنا.",
+   "location": "https://lesson.example/room",
+   "start": {
+    "dateTime": "2027-01-10T14:00:00.000Z",
+    "timeZone": "Asia/Riyadh"
+   },
+   "end": {
+    "dateTime": "2027-01-10T14:45:00.000Z",
+    "timeZone": "Asia/Riyadh"
+   },
+   "reminders": {
+    "useDefault": false,
+    "overrides": [
+     {
+      "method": "popup",
+      "minutes": 30
+     }
+    ]
+   },
+   "extendedProperties": {
+    "private": {
+     "ab_source": "platform",
+     "ab_lesson_id": "lesson-1"
+    }
+   }
+  },
+  {
+   "summary": "حلقة — طالب مخترع · المنصة (يحتاج تأكيد)",
+   "description": "لينك الحلقة: https://lesson.example/room\nالطالب: طالب مخترع\nرقم الطالب: +966500000000\nالمعلم/ة: معلمة مخترعة\nالتكرار: الأحد/الاثنين/الثلاثاء/الأربعاء/الخميس/الجمعة/السبت\nنوع الحلقة: اشتراك\nالحالة: يحتاج تأكيد\n\nمربوط تلقائيًا بمنصة آيات البيان — عدّل في المنصة مش هنا.",
+   "location": "https://lesson.example/room",
+   "start": {
+    "dateTime": "2027-01-10T14:00:00.000Z",
+    "timeZone": "Asia/Riyadh"
+   },
+   "end": {
+    "dateTime": "2027-01-10T14:45:00.000Z",
+    "timeZone": "Asia/Riyadh"
+   },
+   "reminders": {
+    "useDefault": false,
+    "overrides": [
+     {
+      "method": "popup",
+      "minutes": 30
+     }
+    ]
+   },
+   "extendedProperties": {
+    "private": {
+     "ab_source": "platform",
+     "ab_lesson_id": "lesson-1"
+    }
+   }
+  },
+  {
+   "summary": "حلقة — طالب جديد · المنصة",
+   "description": "حلقة تجريبية — مرة واحدة بس\nالمعلم/ة: معلمة مخترعة\nنوع الحلقة: حلقة تجريبية\nالحالة: مؤكدة\n\nمربوط تلقائيًا بمنصة آيات البيان — عدّل في المنصة مش هنا.",
+   "location": "أونلاين — Zoom",
+   "start": {
+    "dateTime": "2027-01-10T14:00:00.000Z",
+    "timeZone": "Asia/Riyadh"
+   },
+   "end": {
+    "dateTime": "2027-01-10T14:45:00.000Z",
+    "timeZone": "Asia/Riyadh"
+   },
+   "reminders": {
+    "useDefault": false,
+    "overrides": [
+     {
+      "method": "popup",
+      "minutes": 30
+     }
+    ]
+   },
+   "extendedProperties": {
+    "private": {
+     "ab_source": "platform",
+     "ab_lesson_id": "lesson-1"
+    }
+   }
+  },
+  {
+   "summary": "حلقة — طالب جديد · المنصة",
+   "description": "الطالب: طالب جديد\nحلقة تجريبية — مرة واحدة بس\nالمعلم/ة: معلمة مخترعة\nنوع الحلقة: حلقة تجريبية\nالحالة: مؤكدة\n\nمربوط تلقائيًا بمنصة آيات البيان — عدّل في المنصة مش هنا.",
+   "location": "أونلاين — Zoom",
+   "start": {
+    "dateTime": "2027-01-10T14:00:00.000Z",
+    "timeZone": "Asia/Riyadh"
+   },
+   "end": {
+    "dateTime": "2027-01-10T14:45:00.000Z",
+    "timeZone": "Asia/Riyadh"
+   },
+   "reminders": {
+    "useDefault": false,
+    "overrides": [
+     {
+      "method": "popup",
+      "minutes": 30
+     }
+    ]
+   },
+   "extendedProperties": {
+    "private": {
+     "ab_source": "platform",
+     "ab_lesson_id": "lesson-1"
+    }
+   }
+  }
+ ],
+ "attendance": [
+  "2027-01-10",
+  7,
+  "معلمة مخترعة",
+  "القرآن الكريم",
+  "حضرت في الموعد",
+  "التسميع",
+  "الحفظ",
+  "المراجعة",
+  "ممتاز",
+  "'=1+1",
+  "الواجب",
+  "https://lesson.example/room",
+  "https://drive.google.com/file/d/invented-pdf/view"
+ ],
+ "summary": [
+  "طالب مخترع",
+  "معلمة مخترعة",
+  "القرآن الكريم",
+  "2027-01-03",
+  "2027-01-10",
+  2,
+  "https://drive.google.com/drive/folders/invented-folder",
+  "https://docs.google.com/spreadsheets/d/invented-sheet/edit"
+ ],
+ "style": [
+  {
+   "updateSheetProperties": {
+    "properties": {
+     "sheetId": 0,
+     "rightToLeft": true,
+     "gridProperties": {
+      "frozenRowCount": 1,
+      "hideGridlines": true
+     }
+    },
+    "fields": "rightToLeft,gridProperties.frozenRowCount,gridProperties.hideGridlines"
+   }
+  },
+  {
+   "repeatCell": {
+    "range": {
+     "sheetId": 0,
+     "startRowIndex": 0,
+     "endRowIndex": 1,
+     "startColumnIndex": 0,
+     "endColumnIndex": 13
+    },
+    "cell": {
+     "userEnteredFormat": {
+      "backgroundColor": {
+       "red": 0.047058823529411764,
+       "green": 0.16470588235294117,
+       "blue": 0.11764705882352941
+      },
+      "textFormat": {
+       "foregroundColor": {
+        "red": 1,
+        "green": 1,
+        "blue": 1
+       },
+       "bold": true
+      }
+     }
+    },
+    "fields": "userEnteredFormat(backgroundColor,textFormat)"
+   }
+  },
+  {
+   "updateBorders": {
+    "range": {
+     "sheetId": 0,
+     "startRowIndex": 0,
+     "endRowIndex": 1,
+     "startColumnIndex": 0,
+     "endColumnIndex": 13
+    },
+    "bottom": {
+     "style": "SOLID_THICK",
+     "color": {
+      "red": 0.7607843137254902,
+      "green": 0.6352941176470588,
+      "blue": 0.2901960784313726
+     }
+    }
+   }
+  },
+  {
+   "addBanding": {
+    "bandedRange": {
+     "range": {
+      "sheetId": 0,
+      "startRowIndex": 1,
+      "startColumnIndex": 0,
+      "endColumnIndex": 13
+     },
+     "rowProperties": {
+      "firstBandColor": {
+       "red": 1,
+       "green": 1,
+       "blue": 1
+      },
+      "secondBandColor": {
+       "red": 0.9921568627450981,
+       "green": 0.9725490196078431,
+       "blue": 0.9411764705882353
+      }
+     }
+    }
+   }
+  }
+ ],
+ "pdf": [
+  "طالب مخترع — 2027-01-10.pdf",
+  "طالب مخترع — 2027-01-10 (المنصة).pdf"
+ ],
+ "folder": "طالب مخترع",
+ "sheet": "سجل حضور — طالب مخترع"
+}

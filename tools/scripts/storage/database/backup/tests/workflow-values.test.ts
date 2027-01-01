@@ -7,7 +7,7 @@ import { STEPS } from '../plan/index.ts';
 import { jobOf, nameOf, render, stepOf, workflow } from '../testing/workflow/index.ts';
 
 const of = (path: string): string => `\${{ ${path} }}`;
-const DB_URL = of('secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL');
+const DB_URL = of('env.HOSTINGER_DB_URL');
 const RUN_ID = of('github.run_id');
 const GH_TOKEN = of('github.token');
 const TEST_RECIPIENT = of('steps.lock.outputs.recipient');
@@ -15,7 +15,9 @@ const VALUES: Record<string, Record<string, string>> = {
   'Read the last runs': { GH_TOKEN, REPO: of('github.repository'), RUN_ID },
   Decide: { RUN_ID, EVENT: of('github.event_name'), RESTORE_TEST: of('inputs.restore_test') },
   'Check the switch': {
-    HAS_DB_URL: of("(secrets.SUPABASE_DB_URL || secrets.STAGING_DATABASE_URL) != ''"),
+    HAS_DB_URL: of(
+      "(secrets.SSH_PRIVATE_KEY || secrets.VPS_SSH_PRIVATE_KEY) != '' && secrets.SSH_KNOWN_HOSTS != '' && secrets.VPS_HOST != ''",
+    ),
     HAS_MINIO: of("vars.BACKUP_MINIO_URL != ''"),
     HAS_SECOND: of("secrets.BACKUP_SECOND_URL != ''"),
     HAS_WATCH: of("secrets.BACKUP_WATCH_URL != ''"),
@@ -24,6 +26,12 @@ const VALUES: Record<string, Record<string, string>> = {
     RUN_ATTEMPT: of('github.run_attempt'),
   },
   'Install pg_dump and age': { PG_MAJOR: of("vars.BACKUP_PG_MAJOR || '17'") },
+  'Connect to the Hostinger database': {
+    SSH_PRIVATE_KEY: of('secrets.SSH_PRIVATE_KEY || secrets.VPS_SSH_PRIVATE_KEY'),
+    SSH_KNOWN_HOSTS: of('secrets.SSH_KNOWN_HOSTS'),
+    SSH_HOST: of('secrets.VPS_HOST'),
+    SSH_USER: of("secrets.VPS_USER || 'root'"),
+  },
   'Log the database size': { DB_URL },
   'Get the lock of the restore test': { GH_TOKEN },
   'Dump and encrypt': { DB_URL, TEST_RECIPIENT },

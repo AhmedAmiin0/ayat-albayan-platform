@@ -4,4 +4,4 @@ export {
 } from './http';
 export { LeadsModule } from './leads.module';
 export { invalidTransition, LeadsService } from './leads.service';
-export type { InboundContact, LeadAction } from './leads.types';
+export type { InboundContact, LeadAction, NewLead, SavedLead } from './leads.types';

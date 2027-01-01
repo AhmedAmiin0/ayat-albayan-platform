@@ -105,5 +105,5 @@ test('teacher mode never shows delete; an empty list and an error have their sta
     throw new ApiError(500);
   });
   await renderWithQuery(<StudentRecordingsScreen />, createTestQueryClient({ meFromApi: true }));
-  expect(await screen.findByText(R.error, undefined, { timeout: 3000 })).toBeTruthy();
+  expect(await screen.findByText(R.error)).toBeTruthy();
 });

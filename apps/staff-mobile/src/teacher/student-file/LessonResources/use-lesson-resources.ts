@@ -1,5 +1,10 @@
-import { uploadProblem } from '@ab/client-core';
-import { t, type ChannelPickedFile } from '@ab/mobile-kit';
+import {
+  resourceProblem,
+  ResourceUploadError,
+  uploadProblem,
+  type ChannelFileFields,
+} from '@ab/client-core';
+import { t, useOnePick, type ChannelMediaPort, type ChannelPickedFile } from '@ab/mobile-kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useStaffChannelMedia } from '@/student-file';
@@ -13,33 +18,53 @@ const fileOf = (f: ChannelPickedFile) => ({
   size: f.size,
   body: f.bytes,
 });
-type Pick = (() => Promise<ChannelPickedFile | null>) | undefined;
+type Pick = ChannelMediaPort['pickPdf'];
+
+const check = (file: ChannelFileFields) => {
+  const problem = resourceProblem({ kind: 'file', ...file });
+  if (problem) throw new ResourceUploadError(problem);
+};
 
 /** Her materials on the lesson from the phone's pickers and microphone; each posts a chat card. */
 export function useLessonResources({ lessonId }: LessonResourcesProps): LessonResourcesView {
   const media = useStaffChannelMedia();
+  const onePick = useOnePick();
   const [notice, setNotice] = useState<string | null>(null);
+  const [pickError, setPickError] = useState<unknown>(null);
+  const clear = () => {
+    setNotice(null);
+    setPickError(null);
+  };
   const { data } = useQuery(resourcesApi.teacherListQuery(lessonId));
   const upload = useMutation({
     ...resourceWrites(useQueryClient()).upload,
-    onMutate: () => setNotice(null),
+    onMutate: clear,
   });
   const done = { onSuccess: () => setNotice(r.added) };
-  const picked = (f: ChannelPickedFile | null) => {
-    if (f) upload.mutate({ lessonId, kind: 'file', file: fileOf(f) }, done);
+  const addFile = (f: ChannelPickedFile) =>
+    upload.mutate({ lessonId, kind: 'file', file: fileOf(f) }, done);
+  const addVoice = (note: ChannelPickedFile) => {
+    const voice = { title: r.voiceTitle, durationMs: note.durationMs ?? 0 };
+    upload.mutate({ lessonId, kind: 'voice', ...voice, file: fileOf(note) }, done);
   };
-  const fromPicker = (pick: Pick) => (pick ? () => void pick().then(picked) : null);
+  const open = (pick: NonNullable<Pick>, add: (f: ChannelPickedFile) => void) => {
+    clear();
+    upload.reset();
+    return pick(check).then((f) => {
+      if (f) add(f);
+    }, setPickError);
+  };
+  // Pickers only: a finished voice note must never be dropped because a picker is still open.
+  const fromPicker = (pick: Pick) => (pick ? () => onePick(() => open(pick, addFile)) : null);
+  const problem = pickError ?? upload.error;
   return {
     items: data?.items ?? [],
     busy: upload.isPending,
-    error: upload.isError ? r.problems[uploadProblem(upload.error)] : null,
+    error: problem ? r.problems[uploadProblem(problem)] : null,
     notice,
     pickPdf: fromPicker(media.pickPdf),
     pickPhoto: fromPicker(media.pickPhoto),
-    addVoice: (note) => {
-      const voice = { title: r.voiceTitle, durationMs: note.durationMs ?? 0 };
-      upload.mutate({ lessonId, kind: 'voice', ...voice, file: fileOf(note) }, done);
-    },
+    addVoice: (note) => void open(note, addVoice),
     onLinkAdded: () => setNotice(r.added),
   };
 }

@@ -28,11 +28,24 @@ function all(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].map(([, name = '']) => name);
 }
 
-const made = migrations.flatMap(({ version, sql }) =>
-  Object.entries(MAKES).flatMap(([kind, names]) =>
-    names(sql).map((name) => `${kind} ${name} ${version}`),
+// A later migration takes a rule on the stored files away or makes it anew: the last word counts.
+const FILE_RULES = /\b(create|drop) policy (?:if exists )?"?(\w+)"? on storage\.objects/gi;
+const lastWords = new Map(
+  migrations.flatMap(({ version, sql }) =>
+    [...sql.matchAll(FILE_RULES)].map(([, verb = '', name = '']) => [name, { verb, version }]),
   ),
 );
+const fileRules = [...lastWords].flatMap(([name, { verb, version }]) =>
+  verb.toLowerCase() === 'create' ? [`file_rule ${name} ${version}`] : [],
+);
+
+const made = migrations
+  .flatMap(({ version, sql }) =>
+    Object.entries(MAKES).flatMap(([kind, names]) =>
+      names(sql).map((name) => `${kind} ${name} ${version}`),
+    ),
+  )
+  .concat(fileRules);
 const LISTED = /\('(\w+)', '([\w.-]+)', '(\d{14})'\)/g;
 const listed = [...SQL.matchAll(LISTED)].map(([, ...parts]) => parts.join(' '));
 
@@ -41,7 +54,7 @@ test('all that the migrations put outside the copied schemas is asked for, nothi
 });
 
 test('the reading of the migrations finds each kind, so an empty list cannot pass', () => {
-  for (const kind of Object.keys(MAKES))
+  for (const kind of [...Object.keys(MAKES), 'file_rule'])
     assert.ok(
       made.some((one) => one.startsWith(`${kind} `)),
       kind,

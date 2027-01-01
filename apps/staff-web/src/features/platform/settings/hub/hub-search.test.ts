@@ -13,8 +13,8 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(searchHub('   ')).toEqual([]);
   });
 
-  it('every one of the 102 settings is found by its key: under «القيم», or the crm sections page', () => {
-    expect(SETTING_KEYS).toHaveLength(102);
+  it('every one of the 103 settings is found by its key: under «القيم», or the crm sections page', () => {
+    expect(SETTING_KEYS).toHaveLength(103);
     for (const key of SETTING_KEYS) {
       const hit = byId(key, `setting:${key}`);
       const page = isCrmSettingKey(key) ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;

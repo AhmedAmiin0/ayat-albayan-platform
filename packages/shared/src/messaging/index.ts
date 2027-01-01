@@ -40,6 +40,8 @@ export * from './chat/ticks';
 export * from './message-actions/whatsapp-send/whatsapp-send';
 export * from './chat/thread-people/thread-people';
 export * from './chat/thread-people/thread-people.schemas';
+export * from './chat/thread-people/save-number.schemas';
+export * from './chat/thread-people/save-number.routes';
 export * from './lesson/timing/timing';
 export * from './lesson/trial-chat';
 export * from './chat/unavailable';

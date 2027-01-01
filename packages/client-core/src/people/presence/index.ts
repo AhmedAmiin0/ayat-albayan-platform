@@ -1,1 +1,1 @@
-export { presenceSelfCall, staffPresenceCall } from './presence-api';
+export { presenceSelfQuery, staffPresenceCall } from './presence-api';

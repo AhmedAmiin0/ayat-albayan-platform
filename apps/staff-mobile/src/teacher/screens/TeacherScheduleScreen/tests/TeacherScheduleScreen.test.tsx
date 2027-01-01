@@ -94,6 +94,6 @@ test('an empty day still shows her availability, beside «no lessons»', async (
     return [{ id: 'a1', weekday: 4, start_time: '16:00', end_time: '20:00', tz: 'Africa/Cairo' }];
   });
   await renderWithQuery(<TeacherScheduleScreen />);
-  const line = await screen.findByText(new RegExp(t.teacherSchedule.noLessonsDay));
-  expect(line).toHaveTextContent(/16:00/);
+  const line = await screen.findByText(/16:00/);
+  expect(line).toHaveTextContent(new RegExp(t.teacherSchedule.noLessonsDay));
 });

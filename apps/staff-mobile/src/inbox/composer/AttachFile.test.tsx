@@ -1,5 +1,6 @@
 import { currentServerNow } from '@ab/client-core';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { ApiError, t } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
@@ -95,6 +96,20 @@ test('a refusal shows inbox.error.<code> under the row', async () => {
   await fireEvent.press(paperclip());
   await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.gallery }));
   expect(await screen.findByText(t.inbox.error.files_forbidden)).toBeTruthy();
+});
+
+test('a PDF the phone cannot read says so and sends nothing', async () => {
+  const picked = { uri: 'file:///gone.pdf', name: 'خطة.pdf', lastModified: 0 };
+  jest
+    .mocked(DocumentPicker.getDocumentAsync)
+    .mockResolvedValueOnce({ canceled: false, assets: [picked] });
+  const gone = new Response('File not found', { status: 404 });
+  jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(gone);
+  await show(OPEN);
+  await fireEvent.press(paperclip());
+  await fireEvent.press(screen.getByRole('button', { name: t.inbox.composer.document }));
+  expect(await screen.findByText(t.inbox.error.send_failed)).toBeTruthy();
+  expect(mockApiSend).not.toHaveBeenCalled();
 });
 
 test('a tap outside closes the choice and sends nothing', async () => {

@@ -1,41 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { GoogleData } from '@/modules/platform/google-sync/google-data';
-import { GoogleApiError, type GoogleClientFactory, type GoogleOAuth } from '@/modules/platform/google-sync/google-client.port';
-import { fakeFactory } from '@/modules/platform/google-sync/http/google-client.fake';
-import { GoogleConnection } from '@/modules/platform/google-sync/oauth/google-connection';
-import { GoogleOAuthService, REQUIRED_SCOPES } from '@/modules/platform/google-sync/oauth/google-oauth.service';
-import type { GoogleRuntime } from '@/modules/platform/google-sync/google-runtime';
-import { fakeData } from '@/modules/platform/google-sync/google-sync.fakes';
+import { GoogleApiError } from '@/modules/platform/google-sync/google-client.port';
+import { REQUIRED_SCOPES } from '@/modules/platform/google-sync/oauth/google-oauth.service';
 import { nonceHash } from '@/modules/platform/google-sync/oauth/oauth-state';
-import type { GoogleAccountRepo } from '@/modules/platform/google-sync/oauth/google-account.repo';
-import type { GoogleAlerts } from '@/modules/platform/google-sync/google-alerts';
-
-function setup(exchange = vi.fn().mockResolvedValue({ refreshToken: 'fake-refresh', scopes: [...REQUIRED_SCOPES, 'openid'], accessToken: 'fake-access' })) {
-  const data = fakeData();
-  let stored = '';
-  data.account.setNonce.mockImplementation(
-    async ({ hash }: { hash: string }) => void (stored = hash),
-  );
-  data.account.consumeNonce.mockImplementation(async (h: string) => {
-    const ok = h === stored;
-    stored = '';
-    return ok;
-  });
-  const oauth: GoogleOAuth = { authUrl: vi.fn(({ state }) => `https://stub.test/auth?state=${encodeURIComponent(state)}`), exchange, email: vi.fn().mockResolvedValue('academy@example.test'), revoke: vi.fn() };
-  const factory: GoogleClientFactory = fakeFactory(undefined, oauth);
-  const connection = new GoogleConnection(
-    data.account as unknown as GoogleAccountRepo,
-    factory,
-    { disconnected: vi.fn() } as unknown as GoogleAlerts,
-  );
-  const audit = { record: vi.fn() };
-  const svc = new GoogleOAuthService(data as unknown as GoogleData, factory, {
-    connection,
-    audit,
-  } as unknown as GoogleRuntime);
-  return { svc, data, oauth, audit };
-}
-const stateOf = (url: string) => decodeURIComponent(url.split('state=')[1] ?? '');
+import { setup, stateOf } from './google-oauth.fakes';
 
 describe('GoogleOAuthService', () => {
   it('connect → callback stores the refresh token in Vault and marks the account connected', async () => {

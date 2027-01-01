@@ -41,7 +41,7 @@ export const VALUE_GROUPS = {
   sales: ['sales_auto_assign', 'sales_require_assignee', 'renewal_commission_enabled', 'renewal_commission_percent'],
   retention: ['recording_retention_days', 'activity_retention_days'],
   teachers: TEACHER_VALUE_KEYS,
-  family: ['family_chat_enabled', 'family_meetings_in_app', 'family_payment_instructions'],
+  family: ['family_chat_enabled', 'family_meetings_in_app', 'family_meeting_links_in_app', 'family_payment_instructions'],
   system: ['maintenance_mode', 'app_min_build_staff', 'app_min_build_family', 'classroom_phone_share_enabled'],
 } as const satisfies Record<string, readonly SettingKey[]>;
 export type ValueGroupId = keyof typeof VALUE_GROUPS;

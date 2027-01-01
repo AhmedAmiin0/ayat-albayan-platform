@@ -11,7 +11,7 @@ export function useChannelComposer({ refs, replyTo, onReplyDone }: ChannelCompos
   const reply = { id: replyTo?.id ?? null, done: onReplyDone };
   const box = useComposer(refs, reply);
   const files = useAttach(refs, reply);
-  const voice = useRecording(files.sendFile);
+  const voice = useRecording(files.sendNote);
   const emoji = useEmojiPanel();
   const openSheet = files.any ? () => setSheet(true) : undefined;
   const closeSheet = () => setSheet(false);

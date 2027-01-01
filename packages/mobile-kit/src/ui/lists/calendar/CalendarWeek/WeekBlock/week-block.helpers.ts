@@ -25,7 +25,7 @@ function lessonFace<L extends TimedItem>(block: LessonBlock<L>, p: Rest<L>): Blo
 }
 
 function groupFace<L extends TimedItem>(block: GroupBlock<L>, p: Rest<L>): BlockFace {
-  const group = { items: block.items, date: p.date, start: block.start, end: block.end };
+  const group = { items: block.items, date: p.date, ...block.span };
   return {
     lines: [{ key: 'count', text: groupCount(block.items.length) }],
     spoken: p.group(group),

@@ -54,16 +54,12 @@ test('a draft autosaves: PUT /reports/:id/draft with the whole form after the 80
   await open();
   await fireEvent.changeText(screen.getByLabelText(t.reports.recited), 'الفاتحة');
   expect(mockApi.writes()).toHaveLength(0);
-  await waitFor(
-    () =>
-      expect(mockApi.writes()).toContainEqual({
-        method: 'PUT',
-        path: '/reports/r-1/draft',
-        body: expect.objectContaining({ recited: 'الفاتحة', attendance: null }),
-      }),
-    {
-      timeout: 3000,
-    },
+  await waitFor(() =>
+    expect(mockApi.writes()).toContainEqual({
+      method: 'PUT',
+      path: '/reports/r-1/draft',
+      body: expect.objectContaining({ recited: 'الفاتحة', attendance: null }),
+    }),
   );
   expect(
     await screen.findByText(new RegExp(t.reports.draftSaved.replace('{time}', ''))),

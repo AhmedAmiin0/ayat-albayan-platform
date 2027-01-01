@@ -45,7 +45,8 @@ test('a photo: the gallery, compressed as a receipt, named for its type', async 
 
 test('a PDF: the document picker, its cached copy read as bytes, a safe name', async () => {
   documents.mockResolvedValue({ canceled: false, assets: [pdfAsset] });
-  const fetchMock = jest.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(7) }));
+  const copy = { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(7) };
+  const fetchMock = jest.fn(async () => copy);
   globalThis.fetch = fetchMock as unknown as typeof fetch;
   await expect(pickChatFile('pdf', 10 * MB)).resolves.toMatchObject({
     mime: 'application/pdf',
@@ -54,6 +55,13 @@ test('a PDF: the document picker, its cached copy read as bytes, a safe name', a
   });
   expect(documents).toHaveBeenCalledWith({ type: 'application/pdf', copyToCacheDirectory: true });
   expect(fetchMock).toHaveBeenCalledWith('file:///cache/plan.pdf');
+});
+
+test('a picked PDF that is gone rejects: the phone’s 404 text is not the file', async () => {
+  documents.mockResolvedValue({ canceled: false, assets: [pdfAsset] });
+  const gone = { ok: false, status: 404, arrayBuffer: async () => new ArrayBuffer(14) };
+  globalThis.fetch = jest.fn(async () => gone) as unknown as typeof fetch;
+  await expect(pickChatFile('pdf', 10 * MB)).rejects.toThrow('404');
 });
 
 test('a PDF over the limit is refused from its picked size, before its bytes are read', async () => {

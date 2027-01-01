@@ -13,6 +13,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams(),
   useNavigation: () => ({ addListener: jest.fn() }),
 }));
+jest.mock('@ab/mobile-kit/lib/clock/phone-tz', () => ({ phoneTz: () => 'Asia/Tokyo' }));
 const mockScreen = jest.fn((_props: ScreenProps) => null);
 jest.mock('@ab/mobile-kit/room', () => ({
   ...jest.requireActual<typeof Room>('@ab/mobile-kit/room'),
@@ -25,6 +26,7 @@ beforeEach(() => jest.clearAllMocks());
 test('a checked link: the kit’s room for this meeting', async () => {
   await renderWithQuery(<FamilyMeetingRoute />, freshQueryClient());
   expect(mockScreen.mock.lastCall?.[0].target).toEqual({ kind: 'meeting', id: M });
+  expect(mockScreen.mock.lastCall?.[0].tz).toBe('Asia/Tokyo');
 });
 
 test('a bad link: the notice, no room', async () => {

@@ -11,6 +11,7 @@ export { clockCycle, setClockPref, useClockCycle, useClockPref } from './clock/c
 export { phoneTz } from './clock/phone-tz';
 export { isNetworkError } from './connectivity/network-error';
 export { ApiError, call, type SendMethod, toQueryString } from './http/api';
+export { localFileSize, readLocalFile } from './http/local-file';
 export { supabase } from './http/supabase';
 export { refreshOverrides } from './i18n/i18n-overrides';
 export { t } from './i18n/i18n';
@@ -23,6 +24,7 @@ export { logWarning } from './log/log';
 export { byLastSeen, peerOnline } from './presence/presence-peers';
 export { useAppActive } from './presence/use-app-active';
 export { type PresenceClock, usePresenceClock } from './presence/use-presence-clock';
+export { usePresenceSelf } from './presence/use-presence-self';
 export { usePresenceWatch } from './presence/use-presence-watch';
 export { PROFILE_KEY, useMyProfile } from './profile/my-profile';
 export {

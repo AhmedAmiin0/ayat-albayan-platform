@@ -3,7 +3,7 @@ import type { PresenceChannelLike, PresenceRealtimeLike } from './presence-live'
 /** A fake realtime client: records joins, tracks and leaves; tests drive status and state. */
 interface FakeChannel extends PresenceChannelLike {
   topic: string;
-  config: { private: boolean; presence?: { key: string } };
+  config: { private: boolean; presence?: { key: string; enabled: boolean } };
   tracked: Record<string, unknown>[];
   status: (s: string) => void;
   sync: (state: Record<string, unknown[]>) => void;

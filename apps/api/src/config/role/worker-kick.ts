@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import { createHttp } from '@/common/infra/http/http';
 import type { HttpFailure } from '@/common/infra/http/failure';
 import { loadEnv } from '@/config/env/env';
+import { kickSecrets } from '@/config/env/env.supabase';
 import { appRole, peerUrls, workerUrl } from './app-role';
 import { kickQueryOf, type KickOptions } from './kick-options';
 import { safeEqual } from '@/common/infra/crypto/safe-equal';
@@ -13,15 +14,15 @@ export const INTERNAL_HEADER = 'x-ab-internal';
 
 const log = new Logger('WorkerKick');
 
-/** Proof that a kick comes from an API copy: an HMAC of the service-role key both read from the same .env. */
-export const internalToken = (): string =>
-  createHmac('sha256', loadEnv().SUPABASE_SERVICE_ROLE_KEY)
-    .update('ab-worker-kick')
-    .digest('base64url');
+const tokenOf = (secret: string): string =>
+  createHmac('sha256', secret).update('ab-worker-kick').digest('base64url');
 
-export function validInternalToken(given: string | undefined): boolean {
-  return safeEqual(given ?? '', internalToken());
-}
+/** Proof that a kick comes from an API copy: an HMAC of a secret both read from the same .env. */
+export const internalToken = (): string => tokenOf(kickSecrets(loadEnv())[0]);
+
+/** Any of the secrets counts: during a roll an old copy still signs with the service-role key. */
+export const validInternalToken = (given: string | undefined): boolean =>
+  kickSecrets(loadEnv()).some((secret) => safeEqual(given ?? '', tokenOf(secret)));
 
 /** The peer route: an API copy's own config reload (jobs.controller), served on API copies too. */
 export const PEER_RELOAD_PATH = '/internal/jobs/config-reload/here';

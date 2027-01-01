@@ -41,6 +41,19 @@ describe('reportView (docs/11 §4 ReportView)', () => {
     expect(reportView(row, { role: null, now: AFTER, minutes: 30 }).can_edit).toBe(false);
   });
 
+  it('why a PDF failed is the office’s to read: a teacher gets null, her own texts stay', () => {
+    const pdf_error = 'template report_ready: +201000000123 refused';
+    const notes = 'رقم الأم +201000000123';
+    const row = submittedRow({ pdf_status: 'failed', pdf_error, notes });
+    const read = (role: 'teacher' | 'admin' | 'sales') => {
+      const view = reportView(row, { role, now: AFTER, minutes: 30 });
+      return { status: view.pdf_status, error: view.pdf_error, notes: view.notes };
+    };
+    expect(read('teacher')).toEqual({ status: 'failed', error: null, notes });
+    for (const role of ['admin', 'sales'] as const)
+      expect(read(role)).toEqual({ status: 'failed', error: pdf_error, notes });
+  });
+
   it('attachments oldest first', () => {
     const file = (id: string, created_at: string) => ({ id, storage_path: `r/${id}.png`, mime: 'image/png', size: 9, created_at });
     const view = reportView(reportRow({ attachments: [file('b', '2026-10-04T15:02:00Z'), file('a', '2026-10-04T15:01:00Z')] }), {

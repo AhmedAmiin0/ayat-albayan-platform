@@ -5,7 +5,9 @@ import { newStarters } from './template-import';
 import {
   crmSyncPatch, wabaSyncPatch,
 } from '@/modules/messaging/whatsapp/templates/names/template-waba-match';
-import { EVOLUTION_NO_TEMPLATES } from '@/modules/messaging/whatsapp/templates/catalog/template.mapper';
+import {
+  CRM_MANAGED, EVOLUTION_NO_TEMPLATES,
+} from '@/modules/messaging/whatsapp/templates/catalog/template.mapper';
 import type { TemplatesRepo } from '@/modules/messaging/whatsapp/templates/catalog/templates.repo';
 import type { TemplatePatch } from './template-sync';
 import { saveCrmCopies, type CopiesDeps } from '@/modules/messaging/whatsapp/messages/crm-sent/crm-copies.save';
@@ -123,11 +125,13 @@ export async function syncLine(
 
 /**
  * The daily refresh of our copy of a crm line's template text (CrmCopyRefresh): one read, saved;
- * statuses untouched. A failed read is logged (readList) and leaves the copy as it was.
+ * statuses untouched. Rejects when the list was not read or the copy not written, and leaves the
+ * copy as it was; a CRM without /templates has no list to copy.
  */
 export async function refreshCrmCopies(deps: LineSyncDeps, line: WaLine, now: Date): Promise<void> {
   const list = await readList(deps, line);
-  await (Array.isArray(list) ? saveCrmCopies(deps, { list, now }) : Promise.resolve());
+  if (Array.isArray(list)) await deps.copies?.save(list, now);
+  else if (list.error !== CRM_MANAGED) throw new Error(`${line} line: ${list.error}`);
 }
 
 /** A line's sync result for lineViews(); a failed write only logs (the sync itself is done). */

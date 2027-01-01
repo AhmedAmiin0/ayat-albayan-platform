@@ -1,4 +1,4 @@
-import { useMeReady, useProfileLocaleSync } from '@ab/mobile-kit';
+import { useMeId, useMeReady, usePresenceSelf, useProfileLocaleSync } from '@ab/mobile-kit';
 import { useFamilyCodes } from '@/sign-in';
 import { isFamilySignedIn } from '@/root/family-gate';
 import { useFamilyCapture } from '@/root/use-family-capture';
@@ -14,8 +14,11 @@ export function useFamilyStack({ gate, boot }: FamilyStackProps) {
   // waits for it, so the first screen is whole when it materializes (no form popping in).
   const codesKnown = useFamilyCodes() !== undefined;
   const ready = boot.settled && meReady && (signedIn || codesKnown);
-  useFamilyPush(ready && signedIn);
+  const inside = ready && signedIn;
+  useFamilyPush(inside);
+  // Online now for the child's teacher (docs/33 §1.1), while the app is open.
+  usePresenceSelf(useMeId(inside));
   // The login's own language (profiles.locale): a different one switches the app (reload).
-  useProfileLocaleSync(ready && signedIn);
+  useProfileLocaleSync(inside);
   return { signedIn, ready };
 }
