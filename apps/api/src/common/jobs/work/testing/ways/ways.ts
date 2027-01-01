@@ -1,5 +1,5 @@
 import { TableDelivery } from '@/common/jobs/work/table';
-import { FakeTicketStore } from '@/common/jobs/work/testing/ticket-store.fake';
+import { FakeTicketStore } from '@/common/jobs/work/testing/tickets';
 import { handedOn } from './handed-on';
 import type { Way } from './ways.types';
 

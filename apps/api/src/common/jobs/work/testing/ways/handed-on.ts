@@ -4,7 +4,7 @@ import { ticketsOf } from '@/common/jobs/work/bullmq/tickets';
 import type { WorkDelivery } from '@/common/jobs/work/work-delivery.port';
 import type { WorkTaker } from '@/common/jobs/work/work.types';
 import type { HandedOnOptions } from './handed-on.types';
-import { FakeTicketStore } from '@/common/jobs/work/testing/ticket-store.fake';
+import { FakeTicketStore } from '@/common/jobs/work/testing/tickets';
 
 // Test helper (not a test): a process that gets its work as tickets from a store in memory. Its
 // look lasts until the work is over, as the contracts mean it.

@@ -7,7 +7,7 @@ import { BullmqDelivery } from '@/common/jobs/work/bullmq';
 import { BullmqTicketStore } from '@/common/jobs/work/bullmq/store';
 import { SettledDelivery } from './settled-delivery';
 import type { TicketCounts } from './settled-delivery.types';
-import { type TableHarness, tableHarness } from './table-harness';
+import { type TableHarness, tableHarness } from '@/common/jobs/work/testing/table-harness';
 
 // Test helper (not a test): processes that share tickets in a real store, over one fake table.
 

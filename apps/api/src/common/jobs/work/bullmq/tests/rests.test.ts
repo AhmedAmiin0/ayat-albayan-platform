@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BullmqDelivery } from '@/common/jobs/work/bullmq';
 import { probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { tableHarness } from '@/common/jobs/work/testing/table-harness';
-import { FakeTicketStore } from '@/common/jobs/work/testing/ticket-store.fake';
+import { FakeTicketStore } from '@/common/jobs/work/testing/tickets';
 
 const REST_MS = 30_000;
 

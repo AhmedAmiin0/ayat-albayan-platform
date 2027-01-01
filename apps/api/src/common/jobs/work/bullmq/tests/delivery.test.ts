@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BullmqDelivery } from '@/common/jobs/work/bullmq';
 import { DONE, probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { tableHarness } from '@/common/jobs/work/testing/table-harness';
-import { FakeTicketStore } from '@/common/jobs/work/testing/ticket-store.fake';
+import { FakeTicketStore } from '@/common/jobs/work/testing/tickets';
 
 function world() {
   const table = tableHarness();

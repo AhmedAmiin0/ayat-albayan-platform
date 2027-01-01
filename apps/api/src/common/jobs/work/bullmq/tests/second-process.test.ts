@@ -3,7 +3,7 @@ import { jobBeats } from '@/common/jobs/beats';
 import { BullmqDelivery } from '@/common/jobs/work/bullmq';
 import { PROBE_KIND, probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { tableHarness } from '@/common/jobs/work/testing/table-harness';
-import { FakeTicketStore } from '@/common/jobs/work/testing/ticket-store.fake';
+import { FakeTicketStore } from '@/common/jobs/work/testing/tickets';
 import type { WorkStore } from '@/common/jobs/work/work.types';
 
 // The worker offers what is due and the second process is quicker: it gets every ticket. Only the

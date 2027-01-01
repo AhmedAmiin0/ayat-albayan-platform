@@ -7,7 +7,7 @@ import { WorkJob } from '@/common/jobs/work/jobs';
 import { WorkRepo } from '@/common/jobs/work/repo';
 import { WorkTakers } from '@/common/jobs/work/takers';
 import { PROBE_KIND, probeTaker } from '@/common/jobs/work/testing/probe.work';
-import { FakeTicketStore } from '@/common/jobs/work/testing/ticket-store.fake';
+import { FakeTicketStore } from '@/common/jobs/work/testing/tickets';
 
 // The real job, lane and repo; only the database's answers and the ticket store are made up.
 

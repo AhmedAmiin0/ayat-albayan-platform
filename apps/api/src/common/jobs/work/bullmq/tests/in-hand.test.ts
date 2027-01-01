@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BullmqDelivery } from '@/common/jobs/work/bullmq';
 import { DONE, gate, probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { tableHarness } from '@/common/jobs/work/testing/table-harness';
-import { FakeTicketStore } from '@/common/jobs/work/testing/ticket-store.fake';
+import { FakeTicketStore } from '@/common/jobs/work/testing/tickets';
 import type { ProbeTaker } from '@/common/jobs/work/testing/probe.work.types';
 
 /** One process, and one item whose ticket it has just been given. */

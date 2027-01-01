@@ -3,7 +3,7 @@ import { Queue } from 'bullmq';
 import Redis from 'ioredis';
 import { onTestFinished, describe, expect, it, vi } from 'vitest';
 import { BullmqTicketStore } from '@/common/jobs/work/bullmq/store';
-import { storeUrl } from '@/common/jobs/work/testing/bullmq-harness';
+import { storeUrl } from '@/common/jobs/work/testing/tickets';
 import { gate } from '@/common/jobs/work/testing/probe.work';
 
 const url = storeUrl();

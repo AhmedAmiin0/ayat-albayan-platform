@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bullmqHarness, storeUrl } from '@/common/jobs/work/testing/bullmq-harness';
+import { bullmqHarness, storeGate, storeUrl } from '@/common/jobs/work/testing/tickets';
 import { gate, probeTaker } from '@/common/jobs/work/testing/probe.work';
-import { storeGate } from '@/common/jobs/work/testing/store-gate';
 
 const url = storeUrl();
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

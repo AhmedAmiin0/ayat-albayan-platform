@@ -1,6 +1,6 @@
 import { handedOn } from '@/common/jobs/work/testing/ways';
 import { tableHarness } from '@/common/jobs/work/testing/table-harness';
-import { FakeTicketStore } from '@/common/jobs/work/testing/ticket-store.fake';
+import { FakeTicketStore } from '@/common/jobs/work/testing/tickets';
 import type { WorkHarnessFactory } from '@/common/jobs/work/testing/work-delivery.contract.types';
 import { workLanesContract } from '@/common/jobs/work/testing/work-lanes.contract';
 import { workRestsContract } from '@/common/jobs/work/testing/work-rests.contract';
