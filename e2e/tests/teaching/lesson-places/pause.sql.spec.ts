@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../../support/core/rls';
 import {
   generated,
+  leave,
+  longAgo,
   moneyOf,
   onLessons,
   pauseCourse,
@@ -34,6 +36,18 @@ test.describe('a pause of the added student', () => {
             expect(await moneyOf(tx, id, w.added)).toEqual({ counted, chargeable: counted });
         });
       });
+
+  test('never on a lesson of the rule they had no place on before the pause', async () => {
+    await rolledBack(async (tx) => {
+      const w = await sharedWorld(tx);
+      await place(tx, w, { scope: 'remaining', lesson: w.lessons[1] });
+      await place(tx, w, leave({ lesson: w.lessons[2] }));
+      await longAgo(tx, w);
+      const before = await onLessons(tx, w.lessons);
+      await resumeCourse(tx, w, await pauseCourse(tx, w, 'added'));
+      expect(await onLessons(tx, w.lessons)).toEqual(before);
+    });
+  });
 
   test('a lesson made during the pause takes the free place of the rule', async () => {
     await rolledBack(async (tx) => {

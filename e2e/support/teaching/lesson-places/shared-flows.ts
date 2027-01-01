@@ -63,6 +63,13 @@ export async function takeRest(tx: Tx, w: SharedWorld, rest: Rest): Promise<stri
   return outcome(tx, (sp) => sp`select public.apply_lesson_changes(${sp.json(p)})`);
 }
 
+/** The rows are older than what this transaction writes next, as they are in life. */
+export async function longAgo(tx: Tx, w: SharedWorld): Promise<void> {
+  await tx`update public.lessons set created_at = now() - interval '2 days' where rule_id = ${w.rule}`;
+  await tx`update public.schedule_rule_students set created_at = now() - interval '2 days'
+    where rule_id = ${w.rule}`;
+}
+
 /** The statuses of the three lessons, in their order. */
 export async function statusesOf(tx: Tx, w: SharedWorld): Promise<string[]> {
   const rows = await tx<{ status: string }[]>`select status::text from public.lessons

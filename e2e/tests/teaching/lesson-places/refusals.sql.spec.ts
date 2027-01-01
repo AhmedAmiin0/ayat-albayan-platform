@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../../support/core/rls';
 import { childRow, lessonRow, moment, pauseRow } from '../../../support/teaching/lesson-rows';
-import { place, refused, sharedWorld } from '../../../support/teaching/lesson-places';
+import { place, refused, reportRow, sharedWorld } from '../../../support/teaching/lesson-places';
 import { seatRule } from '../../../support/teaching/seat-lessons';
 
 // What change_lesson_students refuses; a refusal writes nothing (migration 20261230000110).
@@ -56,8 +56,7 @@ test.describe('a place on a lesson is refused', () => {
       await tx`update public.lesson_students set attendance = 'excused' where lesson_id = ${last}`;
       expect(await refused(tx, w, { scope: 'remaining' })).toBe('lesson_has_outcome');
       await tx`update public.lesson_students set attendance = null where lesson_id = ${last}`;
-      await tx`insert into public.lesson_reports (lesson_id, student_id, teacher_id)
-        values (${last}, ${w.first}, ${w.teacher})`;
+      await reportRow(tx, w, { lesson: last, student: w.first, status: 'submitted' });
       expect(await refused(tx, w, { scope: 'remaining' })).toBe('lesson_has_report');
       expect(await refused(tx, w, { scope: 'one' })).toBe('ok');
     });
@@ -82,6 +81,9 @@ test.describe('a place on a lesson is refused', () => {
       await tx`delete from public.course_pauses where id = ${pause}`;
       const his = await pauseRow(tx, { child: w.first, from: 30, until: null });
       await tx`update public.course_pauses set rule_ids = array[${w.rule}]::uuid[] where id = ${his}`;
+      expect(await refused(tx, w, { scope: 'remaining' })).toBe('course_paused');
+      // A planned pause does not list a rule made after it.
+      await tx`update public.course_pauses set rule_ids = '{}' where id = ${his}`;
       expect(await refused(tx, w, { scope: 'remaining' })).toBe('course_paused');
     });
   });

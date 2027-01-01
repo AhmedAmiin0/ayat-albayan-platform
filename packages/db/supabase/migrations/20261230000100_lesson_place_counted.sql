@@ -4,6 +4,8 @@
 --   course_pause_lessons.counted_before: what it was when a pause took the student off the lesson.
 --   lesson_students_counted_inherit: a new row takes it from the open pause the student comes back
 --     from, else from the lesson it replaces, else from the rule's student.
+--   course_pause_restore (20261028000956): who comes back from a pause joins no lesson of a shared
+--     rule they had no place on before it.
 --   lesson_students_instant_not_chargeable (20261229000810): a place that does not count is never
 --     chargeable, whichever writer sets it; the other two conditions are the older text.
 --   trial_ahead (20261025000661): a free place without a weekly rule is no imported trial.
@@ -22,7 +24,8 @@
 --   1. run again, each from its file, only the statement «create or replace function»:
 --      apply_lesson_changes from 20261219000300_rule_ended_before_start.sql,
 --      lesson_students_instant_not_chargeable from 20261229000810_seat_off_package.sql,
---      trial_ahead from 20261025000661_pick_trial_date_guards.sql;
+--      trial_ahead from 20261025000661_pick_trial_date_guards.sql,
+--      course_pause_restore from 20261028000956_course_pause_rpcs.sql;
 --   2. drop trigger lesson_students_counted_inherit on public.lesson_students;
 --      drop trigger course_pause_lessons_counted on public.course_pause_lessons;
 --   3. drop function public.lesson_students_counted_inherit(), public.course_pause_lessons_counted(),
@@ -55,6 +58,64 @@ end $$;
 drop trigger if exists course_pause_lessons_counted on public.course_pause_lessons;
 create trigger course_pause_lessons_counted before insert on public.course_pause_lessons
   for each row execute function public.course_pause_lessons_counted();
+
+-- A student of a shared rule comes back on the lessons the pause took them off, and on those made
+-- since; never on an older one they had no place on.
+create or replace function public.course_pause_restore(p_pause uuid, p_cutoff timestamptz) returns jsonb
+  language plpgsql set search_path = '' as $$
+declare
+  cp public.course_pauses;
+  v_back uuid[];
+  v_joined uuid[];
+begin
+  select * into cp from public.course_pauses where id = p_pause;
+  with back as (
+    update public.lessons l set status = 'scheduled', cancel_reason = null
+      from public.course_pause_lessons pl
+     where pl.pause_id = p_pause and pl.kind = 'cancelled' and l.id = pl.lesson_id
+       and l.status = 'cancelled_by_admin' and l.starts_at >= p_cutoff and l.starts_at > now()
+    returning l.id
+  ) select coalesce(array_agg(id), '{}') into v_back from back;
+  update public.lesson_students ls set chargeable = pl.chargeable_before
+    from public.course_pause_lessons pl
+   where pl.pause_id = p_pause and pl.lesson_id = ls.lesson_id and ls.student_id = cp.student_id
+     and ls.lesson_id = any(v_back);
+  -- Hand-over (siblings both paused on one group rule): a lesson this student would rejoin that another pause
+  -- cancelled (its student was left alone on it) is booked again: that pause now records it as 'left' and its
+  -- student leaves it (its own resume re-adds it with chargeable_before); this student joins it below. Its own
+  -- statement: the joined insert must see the lesson scheduled (one statement's CTEs share one snapshot).
+  with handed as (
+    update public.course_pause_lessons o set kind = 'left'
+      from public.lessons l, public.course_pauses op
+     where o.lesson_id = l.id and o.pause_id <> p_pause and o.kind = 'cancelled' and op.id = o.pause_id
+       and l.status = 'cancelled_by_admin' and l.starts_at >= p_cutoff and l.starts_at > now()
+       and (exists (select 1 from public.course_pause_lessons pl
+                     where pl.pause_id = p_pause and pl.lesson_id = l.id and pl.kind = 'left')
+            or (l.rule_id = any(cp.shared_rule_ids) and l.created_at >= cp.created_at and exists (
+              select 1 from public.schedule_rule_students rs where rs.rule_id = l.rule_id and rs.student_id = cp.student_id)))
+    returning o.lesson_id, op.student_id
+  ), gone as (
+    delete from public.lesson_students ls using handed h where ls.lesson_id = h.lesson_id and ls.student_id = h.student_id
+    returning ls.lesson_id
+  )
+  update public.lessons l set status = 'scheduled', cancel_reason = null
+   where l.id in (select lesson_id from handed) and l.status = 'cancelled_by_admin';
+  with joined as (
+    insert into public.lesson_students (lesson_id, student_id, chargeable)
+    select l.id, cp.student_id, coalesce(pl.chargeable_before, true)
+    from public.lessons l
+    left join public.course_pause_lessons pl on pl.pause_id = p_pause and pl.lesson_id = l.id and pl.kind = 'left'
+    where l.status in ('scheduled', 'confirmed') and l.starts_at >= p_cutoff and l.starts_at > now()
+      and (pl.lesson_id is not null or (l.rule_id = any(cp.shared_rule_ids) and l.created_at >= cp.created_at and exists (
+        select 1 from public.schedule_rule_students rs where rs.rule_id = l.rule_id and rs.student_id = cp.student_id)))
+    on conflict do nothing
+    returning lesson_id
+  ) select coalesce(array_agg(lesson_id), '{}') into v_joined from joined;
+  delete from public.course_pause_lessons where pause_id = p_pause and lesson_id = any(v_back || v_joined);
+  return jsonb_build_object('reopened', to_jsonb(v_back), 'rejoined', to_jsonb(v_joined));
+end $$;
+revoke execute on function public.course_pause_restore(uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.course_pause_restore(uuid, timestamptz) to service_role;
 
 create or replace function public.lesson_students_counted_inherit() returns trigger
   language plpgsql set search_path = '' as $$

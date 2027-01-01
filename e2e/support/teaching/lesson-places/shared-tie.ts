@@ -32,6 +32,20 @@ export async function refusalOf(tx: Tx, run: (sp: Tx) => PromiseLike<unknown>) {
   return { code: caught.message, detail: { student_id: student || null, starts_at: at || null } };
 }
 
+interface Report {
+  lesson: string;
+  student: string;
+  status: 'draft' | 'submitted';
+}
+
+export async function reportRow(tx: Tx, w: SharedWorld, r: Report): Promise<void> {
+  const sent = r.status === 'submitted';
+  await tx`insert into public.lesson_reports
+    (lesson_id, student_id, teacher_id, status, attendance, submitted_at, version)
+    values (${r.lesson}, ${r.student}, ${w.teacher}, ${r.status}, ${sent ? 'on_time' : null},
+      ${sent ? new Date() : null}, ${sent ? 1 : 0})`;
+}
+
 /** A receipt of the rule as a booking stores the first family's: without a family. */
 export async function receiptOf(tx: Tx, w: SharedWorld, tag: string): Promise<string> {
   const [row] = await tx<{ id: string }[]>`insert into public.invoices

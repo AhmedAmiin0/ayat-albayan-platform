@@ -7,6 +7,7 @@ import {
   onRule,
   place,
   refusalOf,
+  reportRow,
   refused,
   sharedWorld,
 } from '../../../support/teaching/lesson-places';
@@ -55,9 +56,13 @@ test.describe('a student leaves a lesson', () => {
     await rolledBack(async (tx) => {
       const w = await sharedWorld(tx);
       await place(tx, w);
-      await tx`insert into public.lesson_reports (lesson_id, student_id, teacher_id)
-        values (${w.lessons[0]}, ${w.added}, ${w.teacher})`;
+      const report = { lesson: w.lessons[0], student: w.added };
+      await reportRow(tx, w, { ...report, status: 'submitted' });
       expect(await refused(tx, w, LEAVE)).toBe('lesson_has_report');
+      // The form opened early stores an empty draft, which goes with the place.
+      await tx`delete from public.lesson_reports where lesson_id = ${report.lesson}`;
+      await reportRow(tx, w, { ...report, status: 'draft' });
+      expect(await refused(tx, w, LEAVE)).toBe('ok');
     });
   });
 
@@ -99,12 +104,9 @@ test.describe('a student leaves a lesson', () => {
       expect(await onRule(tx, w.rule)).toEqual([w.added]);
       expect(await onLessons(tx, [(await generated(tx, w.rule, 28)) ?? ''])).toEqual([[w.added]]);
       await place(tx, w, { student: w.first, lesson: w.lessons[1] });
-      // Alone on the first lesson, which is the one to cancel.
-      expect(await refused(tx, w, { ...LEAVE, scope: 'remaining' })).toBe('last_student');
-      const second = { ...LEAVE, lesson: w.lessons[1], scope: 'remaining' } as const;
-      await tx`update public.lessons set status = 'cancelled_by_admin' where id = ${w.lessons[2]}
-        or (rule_id = ${w.rule} and starts_at > now() + interval '22 days')`;
-      expect(await refused(tx, w, second)).toBe('last_of_rule');
+      // Not «cancel the lesson they are alone on»: the rule would make one after another.
+      for (const lesson of w.lessons)
+        expect(await refused(tx, w, { ...LEAVE, lesson, scope: 'remaining' })).toBe('last_of_rule');
     });
   });
 

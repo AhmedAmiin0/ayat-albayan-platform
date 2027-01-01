@@ -20,7 +20,8 @@
 -- a rule that is paused, and off a rule whose opened lesson does not hold them: otherwise a course
 -- tied by such a place (20261230000120) would have no way out.
 -- A receipt without a family belongs to everybody on its rule, so the one family that was there gets
--- its name on it before another family joins (20261211000100).
+-- its name on it before another family joins, and before it leaves (20261211000100). Only a submitted
+-- report holds a lesson: opening the form stores an empty draft, which goes with the place.
 -- RLS / grants: security invoker, service role only; search_path stays empty.
 -- SQL tests: e2e/tests/teaching/lesson-places/*.sql.spec.ts
 -- MANUAL ROLLBACK, after the code's: taking back the code alone is enough; keep 20261230000120 while
@@ -144,9 +145,11 @@ begin
                   where cp.resumed_at is null and cp.student_id = v_student)
       or (v_action = 'add' and (r.status = 'paused' or exists (
         select 1 from public.course_pauses cp
-         where cp.resumed_at is null and l.rule_id = any(cp.rule_ids)))) then 'course_paused'
+         where cp.resumed_at is null and (l.rule_id = any(cp.rule_ids) or cp.student_id = (
+           select s.student_id from public.subscriptions s where s.id = r.subscription_id))))) then 'course_paused'
     when v_scope = 'remaining' and r.status = 'ended' then 'rule_not_active'
-    when exists (select 1 from public.lesson_reports t where t.lesson_id = any(v_ids)) then 'lesson_has_report'
+    when exists (select 1 from public.lesson_reports t where t.lesson_id = any(v_ids) and t.status <> 'draft')
+      then 'lesson_has_report'
     when exists (select 1 from public.lesson_students ls
                   where ls.lesson_id = any(v_ids) and ls.attendance is not null) then 'lesson_has_outcome'
     when v_action = 'add' and exists (
@@ -158,27 +161,36 @@ begin
         join public.lessons t on t.id = any(v_ids) and o.starts_at < t.ends_at and o.ends_at > t.starts_at
        where ls.student_id = v_student and o.id <> all(v_ids)
          and o.status in ('scheduled', 'confirmed', 'completed', 'late', 'no_show')) then 'student_clash'
-    when v_alone is not null then 'last_student'
-    when v_action = 'remove' and v_scope = 'remaining' and not exists (
+    when v_action = 'remove' and v_scope = 'remaining' and v_on_rule and not exists (
       select 1 from public.schedule_rule_students rs
        where rs.rule_id = l.rule_id and rs.student_id <> v_student) then 'last_of_rule'
+    -- Alone because the others of the group are paused: they come back to these lessons first.
+    when v_alone is not null and v_scope = 'remaining' and r.subscription_id is null and exists (
+      select 1 from public.schedule_rule_students rs
+        join public.course_pauses cp on cp.student_id = rs.student_id and cp.resumed_at is null
+       where rs.rule_id = l.rule_id and rs.student_id <> v_student) then 'course_paused'
+    when v_alone is not null then 'last_student'
   end;
   if v_refused is not null then
     raise exception '%', v_refused using errcode = 'P0001', detail = case v_refused
       when 'last_student' then concat('|', to_jsonb(v_alone)#>>'{}') else '' end;
   end if;
 
+  if v_scope = 'remaining' then
+    -- Before anybody joins or leaves: the one family of the rule without a receipt of its own.
+    update public.invoices i set guardian_id = f.guardian_id
+      from (select min(s.guardian_id::text)::uuid as guardian_id
+              from public.schedule_rule_students rs join public.students s on s.id = rs.student_id
+             where rs.rule_id = l.rule_id and not (v_action = 'add' and rs.student_id = v_student)
+               and not exists (select 1 from public.invoices o
+                                where o.rule_id = l.rule_id and o.guardian_id = s.guardian_id)
+            having count(distinct s.guardian_id) = 1) f
+     where i.rule_id = l.rule_id and i.guardian_id is null
+       and (v_action = 'remove'
+            or f.guardian_id is distinct from (select s.guardian_id from public.students s where s.id = v_student));
+  end if;
   if v_action = 'add' then
     if v_scope = 'remaining' then
-      update public.invoices i set guardian_id = f.guardian_id
-        from (select min(s.guardian_id::text)::uuid as guardian_id
-                from public.schedule_rule_students rs join public.students s on s.id = rs.student_id
-               where rs.rule_id = l.rule_id and rs.student_id <> v_student
-              having count(distinct s.guardian_id) = 1) f
-       where i.rule_id = l.rule_id and i.guardian_id is null
-         and f.guardian_id is distinct from (select s.guardian_id from public.students s where s.id = v_student)
-         and not exists (select 1 from public.invoices o
-                          where o.rule_id = i.rule_id and o.guardian_id = f.guardian_id);
       insert into public.schedule_rule_students (rule_id, student_id, counted)
         values (l.rule_id, v_student, v_counted)
         on conflict (rule_id, student_id) do update set counted = excluded.counted;

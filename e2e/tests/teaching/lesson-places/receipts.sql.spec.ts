@@ -39,6 +39,19 @@ test.describe('the transfer receipt of a course another family joins', () => {
     });
   });
 
+  test('of two families, one with a receipt of its own: the other gets its name', async () => {
+    await rolledBack(async (tx) => {
+      const w = await sharedWorld(tx);
+      await place(tx, w, { scope: 'remaining' });
+      const [receipt, own] = [await receiptOf(tx, w, 'first'), await receiptOf(tx, w, 'own')];
+      await tx`update public.invoices set guardian_id = (
+        select guardian_id from public.students where id = ${w.added}) where id = ${own}`;
+      await place(tx, w, { student: await childRow(tx), scope: 'remaining' });
+      expect(await receiptFamily(tx, receipt)).toEqual([w.first]);
+      expect(await receiptFamily(tx, own)).toEqual([w.added]);
+    });
+  });
+
   test('is never given to one of two families that were there', async () => {
     await rolledBack(async (tx) => {
       const w = await sharedWorld(tx);

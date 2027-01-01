@@ -780,6 +780,7 @@
     "teaching/lesson-answers/teacher-scope.sql.spec.ts",
     "teaching/lesson-places/add.sql.spec.ts",
     "teaching/lesson-places/counted.sql.spec.ts",
+    "teaching/lesson-places/group.sql.spec.ts",
     "teaching/lesson-places/guest-course.sql.spec.ts",
     "teaching/lesson-places/pause.sql.spec.ts",
     "teaching/lesson-places/race.sql.spec.ts",

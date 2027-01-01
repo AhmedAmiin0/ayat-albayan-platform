@@ -6,11 +6,13 @@
 --     place on another student's weekly rule or an open lesson of it, also alone on it.
 --   course_tie(package, flow): the first of them that stops this flow, as {student_id, starts_at}:
 --     the student to take off and the lesson to open. stop: every tie; whoever stops leaves the
---     group, so there it names the student. change: a guest or the group. pause: a guest on a rule
+--     group, so there it names the student. change: a guest or the group, and in a group the student
+--     again when they joined it later or have a weekly rule of their own. pause: a guest on a rule
 --     with a package (a group booked together pauses as before). cancel (a package made by
 --     mistake): a guest on such a rule, or a place that counts on the package.
 --   student_pause_tie(student): the same for a pause, which works on the student.
--- A weekly place ties while its rule is paused or still has an open lesson to open it from; the way
+-- A weekly place ties while its rule is paused or still has an open lesson to open it from, and a
+-- group also while one of it is paused (they come back first); the way
 -- out is always change_lesson_students (20261230000110), once a paused course is resumed.
 --   course_rules_of (20261030000991): an untied rule is the student's only while the place counts.
 --   course_stop_plan (20261030000991): unattributed too while tied, and the tie itself.
@@ -104,6 +106,10 @@ create or replace function public.course_ties(p_subscription uuid, p_at timestam
     join public.schedule_rule_students rs on rs.rule_id = c.rule_id and rs.student_id <> s.student_id
     cross join lateral (select public.rule_lesson_of(c.rule_id, rs.student_id, p_at) as starts_at) n
    where c.status = 'paused' or (c.status = 'active' and n.starts_at is not null)
+      or (c.status = 'active' and not c.linked and exists (
+        select 1 from public.schedule_rule_students m
+          join public.course_pauses cp on cp.student_id = m.student_id and cp.resumed_at is null
+         where m.rule_id = c.rule_id))
   union all
   select case when c.linked or g.student_id is null then 'guest' else 'group' end, c.linked, ls.counted, ls.student_id, c.rule_id, l.starts_at
     from s cross join course c
@@ -126,9 +132,18 @@ grant execute on function public.course_ties(uuid, timestamptz) to service_role;
 
 create or replace function public.course_tie(p_subscription uuid, p_flow text) returns jsonb
   language sql stable set search_path = '' as $$
-  select jsonb_build_object('starts_at', t.starts_at, 'student_id', case
-           when p_flow = 'stop' and t.kind = 'group' then s.student_id else t.student_id end)
+  select jsonb_build_object(
+           'student_id', case when leaves.own then s.student_id else t.student_id end,
+           'starts_at', case when leaves.own then public.rule_lesson_of(t.rule_id, s.student_id, now())
+                             else t.starts_at end)
     from public.subscriptions s cross join lateral public.course_ties(s.id, now()) t
+    cross join lateral (
+      select t.kind = 'group' and (p_flow = 'stop'
+        or exists (select 1 from public.schedule_rules o where o.subscription_id = s.id)
+        or (select rs.created_at from public.schedule_rule_students rs
+             where rs.rule_id = t.rule_id and rs.student_id = s.student_id)
+           > (select rs.created_at from public.schedule_rule_students rs
+               where rs.rule_id = t.rule_id and rs.student_id = t.student_id)) as own) leaves
    where s.id = p_subscription
      and case p_flow
            when 'stop' then true
