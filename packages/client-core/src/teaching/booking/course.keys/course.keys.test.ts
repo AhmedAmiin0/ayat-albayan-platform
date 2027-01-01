@@ -19,6 +19,12 @@ describe('course keys', () => {
     expect(courseKeys.cardLesson('l1')).toEqual(['course-card-lesson', 'l1']);
   });
 
+  it('keeps the current package apart from a named one, under the same student', () => {
+    const current = courseKeys.move({ studentId: 's1' }, 'teacher');
+    expect(current).not.toEqual(courseKeys.move(REF, 'teacher'));
+    expect(under(courseActionsKey('s1'))(current)).toBe(true);
+  });
+
   it('puts every read of one student under its actions key, and no other student', () => {
     const mine = [
       courseKeys.stopPreview(REF),

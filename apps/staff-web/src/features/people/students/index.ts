@@ -10,7 +10,6 @@ export {
   studentQuery,
   STUDENTS_KEY,
   studentStatusCountsQuery,
-  teacherOptionsQuery,
   updateStudent,
 } from './api';
 export { CreateStudentDialog } from './create/CreateStudentDialog';
@@ -47,3 +46,4 @@ export {
   studentRecordingsQuery,
 } from './recordings/recordings-api';
 export { PeopleEditActions } from './people-edit';
+export { useTeachersFor } from './use-teachers-for';

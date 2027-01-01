@@ -6,10 +6,11 @@ import type { CourseRule } from '@/modules/teaching/booking/sales/course/sales-c
 import type { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import { SalesCourse } from '@/modules/teaching/booking/sales/course/sales-course.service';
 import { CourseViews } from '@/modules/teaching/booking/sales/course/sales-course.view';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import type { StartBack } from '@/modules/finance/subscriptions';
 
 /** No payment link held and no draft. */
-const noDrafts = { held: async () => false, get: async () => null };
+const noDrafts = { held: async () => false, get: async () => null, status: async () => 'active' };
 
 // A renewal continues the course on the same days.
 const S1 = 'c0000000-0000-4000-8000-000000000001';
@@ -36,7 +37,7 @@ function setup(booked = false, drafts: object = noDrafts) {
   };
   const start = { back: vi.fn().mockResolvedValue({}) } as unknown as StartBack;
   const repo = queries as unknown as SalesCourseRepo;
-  const course = new SalesCourse(repo, drafts as CourseDraftRepo, start);
+  const course = new SalesCourse(repo, drafts as CourseDraftRepo, start, aFit());
   const views = new CourseViews(repo, drafts as CourseDraftRepo);
   return { options: course.options.bind(course), view: views.view.bind(views) };
 }
@@ -86,6 +87,21 @@ describe('SalesCourse — the renewal of a running course', () => {
     expect(opts.course).toEqual({ package: '8', subscriptionId: SUB2, follows: SUB1 });
     // Sun 8 … the 8th lesson Tue 1 Dec.
     expect(opts.endsOn).toBe('2026-12-01');
+  });
+
+  it('days picked again after a clash at the payment: the teacher of the saved plan is settled', async () => {
+    const plan = {
+      ...{ teacherId: T1, byday: [1, 3], startTimeLocal: '18:00', tz: 'Asia/Riyadh' },
+      ...{ durationMin: 45, startsOn: '2026-11-08', package: '8', studentIds: [S1] },
+    };
+    const request = bookingRequestSchema.parse(plan);
+    const draft = { subscriptionId: SUB2, request, savedBy: 'a1', savedAt: '2026-10-18T07:00:00Z' };
+    const { options } = setup(false, { ...noDrafts, get: async () => draft });
+    const again = { ...request, byday: [0, 4] };
+    expect((await options(again)).isTeacherSettled).toBe(true);
+    expect(await options({ ...again, teacherId: S1 })).not.toHaveProperty('isTeacherSettled');
+    const unpaid = { ...noDrafts, get: async () => draft, status: async () => 'unpaid' };
+    expect(await setup(false, unpaid).options(again)).not.toHaveProperty('isTeacherSettled');
   });
 
   it('days that overlap the running course are still refused (course_exists)', async () => {

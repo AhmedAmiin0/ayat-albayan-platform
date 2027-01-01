@@ -4,7 +4,9 @@ import {
   guardianCalls,
   salesCourseCalls,
   salesWeeklySlotsQueryOptions,
+  teachersFor,
   weeklySlotsQueryOptions,
+  type TaughtChild,
   type WeeklySlotsInput,
 } from '@ab/client-core';
 import {
@@ -24,12 +26,13 @@ import { bookingKeys } from './booking.keys';
 
 // Booking routes (docs/10 §5, rows 12–14) + the guardian row for the quote currency.
 
-/** GET /booking/teachers?program&gender — active teachers by name, with load and availability. */
+/** GET /booking/teachers: active teachers with load and availability; `child`: who may teach it. */
 export const bookingTeachersQuery = (
-  f: { program: Program; gender: Gender | null },
+  f: { program: Program; gender: Gender | null; child?: TaughtChild | undefined },
   mode: BookingMode = 'admin',
 ) => {
-  const query = { program: f.program, gender: f.gender ?? undefined };
+  const child = teachersFor(f.child ?? {});
+  const query = { program: f.program, gender: f.gender ?? undefined, ...child };
   return queryOptions({
     queryKey: bookingKeys.teachers(mode, JSON.stringify(query)),
     queryFn: () => bookingCallsOf[mode].teachers(query),

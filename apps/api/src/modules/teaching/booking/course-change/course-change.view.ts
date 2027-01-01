@@ -1,14 +1,12 @@
 import { courseChangeViewSchema, type BookedCourse, type CourseChangeView } from '@ab/shared';
 import { wallParts } from '@ab/schedule';
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { OPEN_END } from './course-change.lead';
 import { CourseChangeRepo, type ChangeRule, type CourseSub } from './course-change.repo';
 import { studentCourses, type CourseRuleRow } from '@/modules/teaching/booking/core/course-read';
 import { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 import { httpError } from '@/common/http/errors';
 import { asResponse } from '@/common/http/returns';
-
-/** An open-ended rule without subscription_id (an import) still runs: it has no last day yet. */
-const OPEN_END = '9999-12-31';
 
 /** A course rule without subscription_id (course_rules_of, migration 991) as a course row. */
 const unlinkedRow = (sub: CourseSub, r: ChangeRule): CourseRuleRow => ({

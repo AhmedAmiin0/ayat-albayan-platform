@@ -2,9 +2,10 @@ import type { GoogleStatusView, IntegrationConfigItem, IntegrationGroup } from '
 import { counted } from '@ab/core';
 import type { Glyph, Tone } from '@ab/money';
 import {
-  EDITABLE_VALUE_KEYS,
   PUBLIC_SETTING_KEYS,
   SETTING_DEFAULTS,
+  VALUE_GROUP_IDS,
+  valueGroupKeys,
   type AcademySettings,
 } from '@ab/settings';
 import { accountStyle, fill } from '@/features/platform/google-sync/google-format';
@@ -33,14 +34,16 @@ export function sameValue(a: unknown, b: unknown): boolean {
 }
 
 const PUBLIC: ReadonlySet<string> = new Set(PUBLIC_SETTING_KEYS);
+/** What the values page counts: every row that is changed there. */
+const VALUE_KEYS = VALUE_GROUP_IDS.flatMap(valueGroupKeys);
 
 export function valuesSummary(settings: AcademySettings): string {
-  const modified = EDITABLE_VALUE_KEYS.filter(
+  const modified = VALUE_KEYS.filter(
     (k) => !sameValue(settings[k], SETTING_DEFAULTS[k]),
   ).length;
-  const open = EDITABLE_VALUE_KEYS.filter((k) => PUBLIC.has(k)).length;
+  const open = VALUE_KEYS.filter((k) => PUBLIC.has(k)).length;
   return [
-    counted(H.valuesCount, EDITABLE_VALUE_KEYS.length),
+    counted(H.valuesCount, VALUE_KEYS.length),
     fill(H.valuesModified, { n: modified }),
     fill(H.valuesPublic, { n: open }),
   ].join(' · ');

@@ -4,7 +4,7 @@ export interface SalesKeys {
   all: StaffKey;
   families: StaffKey;
   quote: (studentId: string, pricing: unknown, bind: unknown) => StaffKey;
-  teachers: () => StaffKey;
+  teachers: (studentId: string) => StaffKey;
   subscriptions: (kind: string) => StaffKey;
   schedule: (date: string, teacherId: string) => StaffKey;
   /** The week or month grid, under the day's key so a lesson change refreshes both. */

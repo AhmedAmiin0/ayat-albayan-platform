@@ -4,7 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
 import { ApiError, t } from '@ab/web-kit';
 import { ChangeTeacherDialog } from './ChangeTeacherDialog';
-import { NEW_T, NOW, OLD_T, routeCourse, routeSend, SUB, SUN } from './course-actions-fixture';
+import {
+  NEW_T,
+  NOW,
+  OLD_T,
+  routeCourse,
+  routeSend,
+  SUB,
+  SUN,
+  TEACHERS,
+} from './course-actions-fixture';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
 const apiFetch = vi.hoisted(() => vi.fn());
@@ -19,12 +28,12 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const words = t.courseActions;
 
-async function open() {
+async function open(subscriptionId: string | null = SUB) {
   const onDone = vi.fn();
   renderWithClient(
     <ChangeTeacherDialog
       studentId="s1"
-      subscriptionId={SUB}
+      subscriptionId={subscriptionId ?? undefined}
       mode="admin"
       onClose={vi.fn()}
       onDone={onDone}
@@ -55,6 +64,33 @@ describe('ChangeTeacherDialog «تغيير المعلم» (owner 2026-10-30)', (
     expect(screen.getByRole('button', { name: t.booking.next }).hasAttribute('disabled')).toBe(
       true,
     );
+  });
+
+  it('a girl with a man teacher: only women are offered, and the page says why', async () => {
+    const [hers, woman] = TEACHERS;
+    const girl = { girl_list: 'women_only' };
+    routeCourse(apiFetch, [
+      { ...hers, ...girl, gender: 'male', current_man: true },
+      { ...woman, ...girl, gender: 'female' },
+    ]);
+    const { select } = await open();
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['—', 'مريم']);
+    expect(screen.getByText(t.genderRule.listNote)).toBeTruthy();
+    expect(screen.getByText('أبرار')).toBeTruthy();
+  });
+
+  it('a student whose card knows no package: the route takes the current one', async () => {
+    const { select } = await open(null);
+    expect(apiFetch).toHaveBeenCalledWith('/students/s1/course-teacher/change');
+    expect(Array.from(select.options).map((o) => o.value)).toEqual(['', NEW_T]);
+  });
+
+  it('no current package after all: the dialog says so', async () => {
+    apiFetch.mockRejectedValue(new ApiError(404, { code: 'subscription_not_found' }));
+    renderWithClient(
+      <ChangeTeacherDialog studentId="s1" mode="admin" onClose={vi.fn()} onDone={vi.fn()} />,
+    );
+    expect(await screen.findByText(words.errors.subscription_not_found)).toBeTruthy();
   });
 
   it('same days: checks and saves with the new teacher from the next lesson', async () => {

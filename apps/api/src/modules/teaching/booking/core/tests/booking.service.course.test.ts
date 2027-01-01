@@ -55,7 +55,7 @@ function setup() {
     courses as unknown as SalesCourseRepo,
     balance as unknown as BalanceRepo,
     start as unknown as StartBack,
-    { status: vi.fn().mockResolvedValue('active') } as unknown as CourseDraftRepo,
+    { status: vi.fn().mockResolvedValue('active'), get: async () => null } as unknown as CourseDraftRepo,
   );
   const service = new BookingService(deps.planner, writer, repo, course);
   return { ...deps, start, after, invoices, service };

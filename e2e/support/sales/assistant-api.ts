@@ -26,7 +26,7 @@ export interface Reply<T = Record<string, unknown>> {
 /** One call as `token` (null: no login): the status and the JSON body (null for an empty one). */
 export async function call<T = Record<string, unknown>>(
   request: APIRequestContext,
-  who: { token: string | null; method: 'GET' | 'POST' | 'PUT' | 'DELETE'; path: string; body?: object },
+  who: { token: string | null; method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; path: string; body?: object },
 ): Promise<Reply<T>> {
   const headers: Record<string, string> = who.token ? { authorization: `Bearer ${who.token}` } : {};
   const res = await request.fetch(`${API}${who.path}`, { method: who.method, headers, data: who.body });

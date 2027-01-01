@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { StudentProfileForm } from '@/features/people/students/profile/StudentProfileForm/StudentProfileForm';
 import type { StudentProfile } from '@ab/shared';
+import { mockCall } from '@ab/testing/mock-call';
 
 const api = vi.hoisted(() => ({ updateStudent: vi.fn(), fetchStudent: vi.fn() }));
 vi.mock('@/features/people/students/api', async (importOriginal) => {
@@ -11,14 +12,16 @@ vi.mock('@/features/people/students/api', async (importOriginal) => {
   return {
     ...(await importOriginal<object>()),
     updateStudent: api.updateStudent,
-    teacherOptionsQuery: queryOptions({
-      queryKey: studentKeys.teacherOptions(),
-      queryFn: async () => [],
-    }),
     studentQuery: (id: string) =>
       queryOptions({ queryKey: studentKeys.detail(id), queryFn: api.fetchStudent }),
   };
 });
+const mockApi = mockCall();
+mockApi.answer('GET', '/students/teacher-options', []);
+vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  call: (request: unknown) => mockApi.call(request),
+}));
 
 const STUDENT = {
   id: 's1', name: 'سهيلة', program: 'quran', status: 'trial', teacher_id: null, tz: 'Asia/Riyadh',
