@@ -31,6 +31,7 @@ test.describe('the reads of a stand-in (real API + database)', () => {
   let admin = '';
   let scene: LeaveScene;
   let man = '';
+  let cleanUp = async (): Promise<void> => undefined;
   let rows: Awaited<ReturnType<typeof snapshotSettings>> = [];
 
   test.beforeEach(async () => {
@@ -38,13 +39,15 @@ test.describe('the reads of a stand-in (real API + database)', () => {
     rows = await snapshotSettings(RULE);
     scene = await seedLeaveScene();
     man = await insertTeacher({ name: `معلم تجربة ${TAG}`, gender: 'male' });
+    cleanUp = async () => {
+      await restoreSettings({ keys: RULE, rows });
+      await dropTeacher(man);
+      await dropLeaveScene(scene);
+    };
     await setLeavePart(true);
   });
-  test.afterEach(async () => {
-    await restoreSettings({ keys: RULE, rows });
-    await dropTeacher(man);
-    await dropLeaveScene(scene);
-  });
+  // Runs after a skipped test too, which has seeded nothing.
+  test.afterEach(() => cleanUp());
 
   const give = (teacherId: string, timeOffId?: string) => ({
     scope: 'one',
