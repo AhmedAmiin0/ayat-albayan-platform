@@ -20661,6 +20661,57 @@
      "format": "date-time",
      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
     },
+    "students": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "gender": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "male",
+           "female"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "guardian_id": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "gender",
+       "guardian_id"
+      ]
+     }
+    },
+    "teacher_has_login": {
+     "type": "boolean"
+    },
     "items": {
      "type": "array",
      "items": {
@@ -20693,6 +20744,9 @@
        "taught_before": {
         "type": "boolean"
        },
+       "has_login": {
+        "type": "boolean"
+       },
        "lessons_that_day": {
         "type": "integer",
         "minimum": 0,
@@ -20714,6 +20768,7 @@
        "gender",
        "is_regular",
        "taught_before",
+       "has_login",
        "lessons_that_day",
        "lessons_that_week",
        "over_max"
@@ -20723,6 +20778,8 @@
    },
    "required": [
     "server_now",
+    "students",
+    "teacher_has_login",
     "items"
    ]
   }
@@ -21558,12 +21615,25 @@
              "type": "null"
             }
            ]
+          },
+          "guardian_id": {
+           "anyOf": [
+            {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            {
+             "type": "null"
+            }
+           ]
           }
          },
          "required": [
           "id",
           "name",
-          "gender"
+          "gender",
+          "guardian_id"
          ]
         }
        },
@@ -22197,6 +22267,9 @@
          "pending_proposal"
         ]
        },
+       "teacher_has_login": {
+        "type": "boolean"
+       },
        "asked_time": {
         "anyOf": [
          {
@@ -22284,6 +22357,9 @@
            },
            "taught_before": {
             "type": "boolean"
+           },
+           "has_login": {
+            "type": "boolean"
            }
           },
           "required": [
@@ -22292,7 +22368,8 @@
            "avatar_url",
            "gender",
            "is_regular",
-           "taught_before"
+           "taught_before",
+           "has_login"
           ]
          },
          {
@@ -22306,6 +22383,7 @@
        "group",
        "programs",
        "lesson",
+       "teacher_has_login",
        "asked_time",
        "started",
        "days",
