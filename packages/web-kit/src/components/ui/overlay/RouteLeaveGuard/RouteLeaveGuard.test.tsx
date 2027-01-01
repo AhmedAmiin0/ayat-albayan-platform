@@ -57,6 +57,17 @@ describe('RouteLeaveGuard', () => {
     expect(router.proceed).toHaveBeenCalledOnce();
   });
 
+  it('with nothing to lose: closing the tab never prompts, a move in the app still asks', () => {
+    const onStay = vi.fn();
+    router.status = 'blocked';
+    render(<RouteLeaveGuard when lossless words={l} onStay={onStay} />);
+    expect(router.opts?.enableBeforeUnload).toBe(false);
+    expect(router.opts?.shouldBlockFn({ current: BOOK, next: { pathname: '/admin' } })).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: l.stay }));
+    expect(onStay).toHaveBeenCalledOnce();
+    expect(router.reset).toHaveBeenCalledOnce();
+  });
+
   it('shows nothing until a leave is blocked', () => {
     render(<RouteLeaveGuard when words={l} />);
     expect(screen.queryByRole('dialog')).toBeNull();

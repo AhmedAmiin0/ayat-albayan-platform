@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ReportsSettings } from '@/modules/reporting/reports';
 import { attendanceWindow, monthIn, toAttendanceTable } from './student-attendance.mapper';
 import { StudentAttendanceRepo } from './student-attendance.repo';
+import { sentLessonIds, withReportsLeft } from './teacher-reports-left';
 import { TeacherStudentAccess } from './teacher-file/teacher-student-access';
 
 interface TeacherAttendanceInput {
@@ -33,8 +34,9 @@ export class TeacherAttendanceService {
       this.settings.read(),
     ]);
     const reports = await this.repo.reports(studentId, lessons.map((l) => l.id));
-    const table = { month, lessons, reports, starts, mine: true, tz: me.tz };
+    const read = { month, lessons, reports, starts, mine: true, tz: me.tz };
     const minutes = settings.report_teacher_edit_minutes;
-    return toAttendanceTable({ ...table, reader: 'teacher', minutes }, now);
+    const table = toAttendanceTable({ ...read, reader: 'teacher', minutes }, now);
+    return withReportsLeft(table, await this.repo.reportsLeft(studentId, sentLessonIds(table)));
   }
 }

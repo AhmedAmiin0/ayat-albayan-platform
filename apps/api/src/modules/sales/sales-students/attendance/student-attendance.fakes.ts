@@ -59,6 +59,7 @@ interface AttendanceFake {
   lessons: Mock;
   starts: Mock;
   reports: Mock;
+  reportsLeft: Mock;
   student: Mock;
   taughtBy: Mock;
   packages: Mock;
@@ -71,6 +72,7 @@ export function resetAttendance(q: AttendanceFake): void {
   q.lessons.mockResolvedValue(octoberLessons().map((l) => ({ ...l, id: uuidOf(l.id) })));
   q.starts.mockResolvedValue(['2026-10-27T15:00:00+00:00', '2026-09-30T20:00:00+00:00', '2026-08-01T10:00:00+00:00']);
   q.reports.mockResolvedValue([STORED_HELD_REPORT]);
+  q.reportsLeft.mockResolvedValue([]);
   q.student.mockImplementation(async (id: string) => (id === STUDENT ? { ...STUDENT_HEAD } : null));
   q.taughtBy.mockResolvedValue(false);
   q.packages.mockResolvedValue([]);

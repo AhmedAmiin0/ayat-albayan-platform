@@ -30,7 +30,7 @@ const ACTIONS: Record<AlertAction, Act> = {
     </Button>
   ),
   report: (p) => (
-    <ReportLink href={reportFormHref({ role: 'teacher', lessonId: p.row.lessonId ?? '', studentId: '' })}>
+    <ReportLink href={reportFormHref({ role: 'teacher', lessonId: p.row.lessonId ?? '', studentId: p.row.studentId })}>
       {REPORT_STAGE_LABEL[stageOf(p.row)]}
     </ReportLink>
   ),

@@ -2,7 +2,7 @@ import type { TeacherMe } from '@ab/schedule';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithClient } from '@/features/messaging/inbox/testing/test-utils';
-import { answered, lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
+import { answered, lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { t } from '@ab/web-kit';
 import { MyWeek } from '@/features/teaching/teacher/lessons/MyWeek/MyWeek';
 import { mockCall } from '@ab/testing/mock-call';
@@ -58,6 +58,19 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
   afterEach(() => {
     vi.useRealTimers();
     mockApi.reset('read');
+  });
+
+  it('one of two reports sent: the block names who is left, not «held»', async () => {
+    const report = { id: 'r', status: 'submitted' as const };
+    const students = [
+      { ...SUHAILA, id: 's-1', report },
+      { ...SUHAILA, id: 's-2', name: 'آية', report: null },
+    ];
+    const held = { ...SUNDAY, status: 'completed' as const, students };
+    mockApi.onRead(({ path }) => Promise.resolve(path === '/teachers/me' ? ME : [held]));
+    renderWithClient(<MyWeek />);
+    const grid = await screen.findByTestId('calendar-week');
+    expect(within(grid).getByRole('button', { name: /بقي تقرير: آية/ })).toBeTruthy();
   });
 
   it('this Riyadh week from my own lessons; a lesson opens my lesson card', async () => {

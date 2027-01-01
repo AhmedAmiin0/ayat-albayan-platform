@@ -1,17 +1,22 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { linkLessonId, TeacherReportLinkPage } from '@/features/reporting/reports';
+import {
+  linkLessonId,
+  reportFormSearch,
+  TeacherReportLinkPage,
+} from '@/features/reporting/reports';
 
 /** A lesson id opens the signed-in report; an older signed token keeps the no-login form. */
 export const Route = createFileRoute('/(public)/teacher-report/$token')({
-  beforeLoad: ({ params }) => {
+  validateSearch: reportFormSearch,
+  beforeLoad: ({ params, search }) => {
     const lessonId = linkLessonId(params.token);
     const to = '/teacher/report/$lessonId';
-    if (lessonId) redirect({ to, params: { lessonId }, replace: true, throw: true });
+    if (lessonId) redirect({ to, params: { lessonId }, search, replace: true, throw: true });
   },
   component: TeacherReportLinkRoute,
 });
 
 function TeacherReportLinkRoute() {
   const { token } = Route.useParams();
-  return <TeacherReportLinkPage token={token} />;
+  return <TeacherReportLinkPage token={token} openOn={Route.useSearch().student} />;
 }

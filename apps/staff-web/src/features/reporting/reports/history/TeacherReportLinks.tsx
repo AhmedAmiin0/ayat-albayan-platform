@@ -22,12 +22,13 @@ export function TeacherReportLinks({ lesson, size = 'sm', filled = false }: Teac
   // The live clock (docs/48): the control appears by itself at the start minute.
   const now = useNow();
   if (reportStage(lesson, now) === null) return null;
-  const href = reportFormHref({ role: 'teacher', lessonId: lesson.id, studentId: '' });
   const many = lesson.students.length > 1;
   const variant = filled && !many ? 'primary' : 'secondary';
   return (
     <div className="flex flex-wrap gap-2">
       {lesson.students.map((s) => {
+        const studentId = many ? s.id : undefined;
+        const href = reportFormHref({ role: 'teacher', lessonId: lesson.id, studentId });
         const label = REPORT_STAGE_LABEL[ownStage(lesson, s, now) ?? 'write'];
         return (
           <ReportLink key={s.id} href={href} size={size} variant={variant}>

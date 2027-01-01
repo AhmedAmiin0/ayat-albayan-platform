@@ -1,6 +1,7 @@
 import { lessonWhenAt } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { clockOf, type ClockOptions } from '@ab/time';
+import { missingReports } from '../group-report';
 import type { LessonChange } from './lesson-changes';
 import type { TodayAlert } from './today-alerts';
 
@@ -43,6 +44,13 @@ function lessonVars(a: Lesson, o: PartsOptions): Record<string, string> {
   return { names: o.names(a.lesson), time: clockOf(new Date(a.lesson.starts_at), o.clock) };
 }
 
+/** Once one student's report is sent, only the students still waiting are named. */
+function reportVars(a: Extract<Lesson, { kind: 'report' }>, o: PartsOptions) {
+  const missing = missingReports(a.lesson);
+  const students = missing.length > 0 ? missing : a.lesson.students;
+  return { ...lessonVars({ ...a, lesson: { ...a.lesson, students } }, o), stage: a.stage };
+}
+
 type Build<K extends TodayAlert['kind']> = (
   a: Extract<TodayAlert, { kind: K }>,
   o: PartsOptions,
@@ -68,7 +76,7 @@ const BUILD: { [K in TodayAlert['kind']]: Build<K> } = {
   }),
   report: (a, o) => ({
     text: 'report',
-    vars: { ...lessonVars(a, o), stage: a.stage },
+    vars: reportVars(a, o),
     detail: null,
     action: 'report',
   }),

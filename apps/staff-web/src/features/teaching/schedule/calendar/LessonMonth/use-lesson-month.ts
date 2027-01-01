@@ -14,7 +14,7 @@ export function useLessonMonth<L extends CalendarLesson>(props: LessonMonthProps
   const { date, today, lessons } = props;
   return {
     weeks: monthDays({ date, today, lessons, zone: tz, rows: ROWS }),
-    entry: lessonEntry<L>({ words, clock, tz, teacher: (l) => teacherLabel(l.teacher) }),
+    entry: lessonEntry<L>({ words, clock, tz, teacher: (l) => teacherLabel(l.teacher), word: props.word }),
     empty: lessons.length === 0 ? t.teacherSchedule.noLessonsMonth : '',
   };
 }

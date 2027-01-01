@@ -1,4 +1,4 @@
-import type { ReportView } from '../reports/report-routes';
+import type { ReportFormResponse, ReportView } from '../reports/report-routes';
 
 // Test-only lesson report rows shared by web and mobile tests, never imported by app code.
 
@@ -51,4 +51,22 @@ export function reportView(over: Partial<ReportView> = {}): ReportView {
     content: null,
     ...over,
   };
+}
+
+/** The same form with a second student, `s-2` «آية» with report `r-2`, of another family. */
+export function withSibling(
+  form: ReportFormResponse,
+  report: Partial<ReportView> = {},
+): ReportFormResponse {
+  const second = form.entries.slice(0, 1).map((entry) => ({
+    ...entry,
+    student: { ...entry.student, id: 's-2', code: 'AB-0200', name: 'آية' },
+    report: {
+      ...reportView({ form_version: entry.report.form_version, content: entry.report.content }),
+      id: 'r-2',
+      student_id: 's-2',
+      ...report,
+    },
+  }));
+  return { ...form, entries: [...form.entries, ...second] };
 }

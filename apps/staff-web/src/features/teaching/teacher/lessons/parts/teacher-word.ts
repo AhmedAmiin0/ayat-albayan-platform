@@ -7,6 +7,7 @@ import {
 import { counted } from '@ab/core';
 import type { LessonView } from '@ab/schedule';
 import { t } from '@ab/web-kit';
+import { missingReportChip } from '@/features/reporting/reports';
 import type { LessonStatusChip } from '@ab/web-kit';
 
 // docs/48 «State word lookup»: the teacher's own word for a lesson, on every row, chip and hero.
@@ -46,12 +47,18 @@ const sendsIn: Word = (lesson, at) => ({
 
 const statusWord: Word = (_lesson, at) => at.status;
 
+/** One student's report is sent, another's is not: the word names who is left. */
+const due =
+  (word: Word): Word =>
+  (lesson, at) =>
+    missingReportChip(lesson) ?? word(lesson, at);
+
 const TEACHER_WORD: Record<TeacherLessonState, Word> = {
   awaiting: fixed(ACT, t.teacherDash.awaiting),
   confirmed: fixed(OK, t.teacherBoard.confirmedChip),
   running: fixed(OK, t.today.running),
-  write: fixed(ACT, t.reports.open),
-  resume: fixed(ACT, t.reports.resume),
+  write: due(fixed(ACT, t.reports.open)),
+  resume: due(fixed(ACT, t.reports.resume)),
   window: sendsIn,
   done: statusWord,
   status: statusWord,

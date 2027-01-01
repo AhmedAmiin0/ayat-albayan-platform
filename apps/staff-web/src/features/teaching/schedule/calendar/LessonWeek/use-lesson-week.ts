@@ -21,7 +21,7 @@ export function useLessonWeek<L extends CalendarLesson>(props: LessonWeekProps<L
       now: props.now,
       windows: props.windows ?? [],
     }),
-    entry: lessonEntry<L>({ words, clock, tz, teacher: (l) => teacherLabel(l.teacher) }),
+    entry: lessonEntry<L>({ words, clock, tz, teacher: (l) => teacherLabel(l.teacher), word: props.word }),
     empty: props.lessons.length === 0 ? t.schedule.empty : '',
   };
 }

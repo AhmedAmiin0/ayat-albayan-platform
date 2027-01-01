@@ -1,11 +1,18 @@
 import { useBlocker } from '@tanstack/react-router';
 import type { RouteLeaveGuardProps } from './RouteLeaveGuard.types';
 
-export function useRouteLeaveGuard({ when }: Pick<RouteLeaveGuardProps, 'when'>) {
+export function useRouteLeaveGuard(props: RouteLeaveGuardProps) {
+  const { when, lossless = false, onStay } = props;
   const blocker = useBlocker({
     shouldBlockFn: ({ current, next }) => when && current.pathname !== next.pathname,
-    enableBeforeUnload: when,
+    enableBeforeUnload: when && !lossless,
     withResolver: true,
   });
-  return { blocker };
+  const stay = () => {
+    blocker.reset?.();
+    onStay?.();
+  };
+  const leaveLook: 'secondary' | 'danger-quiet' = lossless ? 'secondary' : 'danger-quiet';
+  const stayLook: 'primary' | 'secondary' = lossless ? 'primary' : 'secondary';
+  return { blocker, stay, leaveLook, stayLook };
 }

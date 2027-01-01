@@ -44,6 +44,11 @@ export const attendanceTableRowSchema = z.object({
   move_reason: z.string().nullish(),
   /** Only the teacher reader's rows carry it (docs/47). */
   report: attendanceRowReportSchema.nullish(),
+  /**
+   * The lesson's other students still without a sent report once this student's is sent. Only the
+   * lesson's own teacher reads it: another family's child is never named to a family.
+   */
+  reports_left: z.array(z.object({ id: id(), name: z.string() })).nullish(),
 });
 export type AttendanceTableRow = z.infer<typeof attendanceTableRowSchema>;
 

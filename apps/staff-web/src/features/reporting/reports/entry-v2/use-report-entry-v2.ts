@@ -1,4 +1,4 @@
-import { sendChecked, useDraftSave, withServerWindow } from '@ab/client-core';
+import { sendChecked, useDraftSave, useReportSent, withServerWindow } from '@ab/client-core';
 import {
   effective,
   v2DraftBody,
@@ -51,6 +51,7 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   const [sentText, setSentText] = useState(bodyText);
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useReportMode(report, opened);
+  const reportSent = useReportSent();
   const submit = useMutation({
     mutationFn: api.submitReportV2,
     onSuccess: async (view) => {
@@ -59,6 +60,7 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
       const next = v2ValuesOf(view, studentProgram, storedWords());
       setValues(next);
       setSentText(JSON.stringify(v2DraftBody({ ...next, content: keep(next.content) })));
+      reportSent(view.student_id);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: LESSONS_KEY }),
         queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),

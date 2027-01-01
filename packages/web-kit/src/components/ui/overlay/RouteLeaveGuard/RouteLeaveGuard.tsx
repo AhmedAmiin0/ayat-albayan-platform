@@ -4,8 +4,9 @@ import type { RouteLeaveGuardProps } from './RouteLeaveGuard.types';
 import { useRouteLeaveGuard } from './use-route-leave-guard';
 
 /** Only a new pathname asks; a search change on the same page never does. */
-export function RouteLeaveGuard({ when, words }: RouteLeaveGuardProps) {
-  const { blocker } = useRouteLeaveGuard({ when });
+export function RouteLeaveGuard(props: RouteLeaveGuardProps) {
+  const { blocker, stay, leaveLook, stayLook } = useRouteLeaveGuard(props);
+  const { words } = props;
   if (blocker.status !== 'blocked') return null;
   return (
     <Dialog
@@ -16,10 +17,10 @@ export function RouteLeaveGuard({ when, words }: RouteLeaveGuardProps) {
       onClose={blocker.reset}
       actions={
         <>
-          <Button variant="secondary" data-autofocus onClick={blocker.reset}>
+          <Button variant={stayLook} data-autofocus onClick={stay}>
             {words.stay}
           </Button>
-          <Button variant="danger-quiet" onClick={blocker.proceed}>
+          <Button variant={leaveLook} onClick={blocker.proceed}>
             {words.leave}
           </Button>
         </>

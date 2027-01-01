@@ -34,6 +34,24 @@ describe('teacherWord (docs/48 TEACHER_WORD)', () => {
     expect(w.label).toContain('12');
   });
 
+  it('two students: after the first report the word names who is left, until both are sent', () => {
+    const sent = { id: 'r', status: 'submitted', sent_at: '2026-10-03T11:00:00.000Z' } as const;
+    const both = (first: Report, second: Report) =>
+      lesson({
+        starts_at: START,
+        status: 'completed',
+        students: [
+          { ...SUHAILA, report: first },
+          { ...SUHAILA, id: 's-2', name: 'آية', report: second },
+        ],
+      });
+    const at = '2026-10-03T12:00:00.000Z';
+    expect(word(both(null, null), at).label).toBe(t.reports.open);
+    expect(word(both(sent, null), at)).toMatchObject({ label: 'بقي تقرير: آية', tone: 'act' });
+    expect(word(both(sent, { id: 'd', status: 'draft' }), at).label).toBe('بقي تقرير: آية');
+    expect(word(both(sent, sent), at)).toBe(STATUS);
+  });
+
   it('done or closed: the lesson-status chip', () => {
     const sent = withReport({ id: 'r', status: 'submitted', sent_at: '2026-10-03T11:00:00.000Z' });
     expect(word(sent, '2026-10-03T12:00:00.000Z')).toBe(STATUS);

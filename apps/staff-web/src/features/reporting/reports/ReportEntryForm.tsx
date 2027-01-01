@@ -9,7 +9,6 @@ export interface ReportEntryFormProps {
   form: ReportFormResponse;
   entry: ReportFormEntry;
   role: UserRole;
-  titled: boolean;
   tz: string;
 }
 
