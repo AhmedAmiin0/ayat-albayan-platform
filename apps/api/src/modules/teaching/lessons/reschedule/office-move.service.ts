@@ -16,8 +16,8 @@ export class OfficeMoveService {
   /** The new lesson's id. 409 `leave_decided` comes before any reason of the pick. */
   async move(input: RescheduleOneInput): Promise<string> {
     const { lessonId, body } = input;
-    await this.leaves.assertWaiting(lessonId, body.timeOffId);
+    const waiting = await this.leaves.assertWaiting(lessonId, body.timeOffId);
     const standIn = await this.standIns.check({ lessonId, teacherId: body.teacherId });
-    return this.one.reschedule({ ...input, standIn });
+    return this.one.reschedule({ ...input, standIn, waiting });
   }
 }

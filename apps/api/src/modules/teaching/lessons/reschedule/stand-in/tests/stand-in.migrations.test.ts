@@ -14,6 +14,7 @@ const applyOf = (name: string): string => {
   return flat.slice(start, flat.indexOf('end $$;', start));
 };
 
+const WAITING = /if p \? 'waiting_in_leave' then .+?raise exception 'leave_decided'.+?end if; end if; /;
 const LESSONS_INSERT = /insert into public\.lessons \(.+?rescheduled_from_id uuid[^;]*;/;
 
 describe('the stand-in migrations (docs/83-hr.md §5)', () => {
@@ -36,9 +37,18 @@ describe('the stand-in migrations (docs/83-hr.md §5)', () => {
   });
 
   it('keeps every other line of the newest apply_lesson_changes', () => {
-    const rest = (name: string) => applyOf(name).replace(LESSONS_INSERT, '<lessons>');
+    const rest = (name: string) =>
+      applyOf(name).replace(WAITING, '').replace(LESSONS_INSERT, '<lessons>');
     expect(rest('stand_in_apply')).toContain('<lessons>');
     expect(rest('stand_in_apply')).toBe(rest('rule_ended_before_start'));
+  });
+
+  it('asks whether the lesson still waits in the leave after it holds the lesson', () => {
+    const [asked = ''] = WAITING.exec(applyOf('stand_in_apply')) ?? [];
+    const order = ['for update', 'public.lessons_undecided_in_leave', 'l.starts_at < o.ends_at'];
+    const at = order.map((words) => asked.indexOf(words));
+    expect(at.every((place) => place > 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 
   it("never carries the teacher's own «will attend»", () => {

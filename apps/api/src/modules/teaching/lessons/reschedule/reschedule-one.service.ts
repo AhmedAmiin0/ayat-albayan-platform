@@ -110,6 +110,7 @@ export class RescheduleOneService {
         changes: [movedAway(old, body.reason)],
         lessons: [next],
         messages: confirmationMessages(forMessages(told, auto), contacts),
+        ...input.waiting,
       },
       audit: auditOf(old, next, body.reason),
       transition: { from: old.status, event: 'reschedule' },

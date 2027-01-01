@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { family, rolledBack, type Tx } from '../../support/core/rls';
 import { BASE, HOUR, iso, MIN } from '../../support/edit-time';
-import { teacher } from '../../support/people/hr';
+import { refusal, teacher } from '../../support/people/hr';
 import { undecidedOf } from '../../support/teaching/leave-answers';
 import {
   keepInLeave,
@@ -80,6 +80,27 @@ test.describe('a lesson of a leave kept as usual', () => {
       expect(await undecidedOf(tx, [begun])).toEqual([begun]);
       expect(await keepInLeave(tx, { lesson: begun, leave: today })).toBe('kept');
       expect(await undecidedOf(tx, [begun])).toEqual([]);
+    });
+  });
+
+  test('a stand-in from the page of the leave counts only while nobody answered', async () => {
+    await rolledBack(async (tx) => {
+      const { off, lesson } = await world(tx);
+      const other = await teacher(tx, { name: 'معلمة أخرى' });
+      const standIn = { lesson, fromStatus: 'scheduled', teacher: other, at: BASE + HOUR } as const;
+      const give = (inLeave: string) => moveLesson(tx, { ...standIn, inLeave });
+      const theirs = await leave(tx, { teacher: other, from: BASE, to: BASE + DAY });
+      expect(await refusal(tx, () => give(theirs))).toContain('leave_decided');
+      await give(off);
+      expect(await keepInLeave(tx, { lesson, leave: off })).toBe('closed');
+    });
+    await rolledBack(async (tx) => {
+      const { off, lesson } = await world(tx);
+      const other = await teacher(tx, { name: 'معلمة أخرى' });
+      await keepInLeave(tx, { lesson, leave: off });
+      const standIn = { lesson, fromStatus: 'scheduled', teacher: other, at: BASE + HOUR } as const;
+      const late = () => moveLesson(tx, { ...standIn, inLeave: off });
+      expect(await refusal(tx, late)).toContain('leave_decided');
     });
   });
 

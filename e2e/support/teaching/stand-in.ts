@@ -60,6 +60,8 @@ interface Move {
   at: number;
   keepConfirmed?: boolean;
   standInFor?: string;
+  /** Answered on the page of this leave. */
+  inLeave?: string;
 }
 
 /** apply_lesson_changes as the API calls it for one lesson; answers the new lesson's id. */
@@ -74,6 +76,9 @@ export async function moveLesson(tx: Tx, move: Move): Promise<string> {
   const p = {
     actor: null,
     changes: move.fromStatus === null ? [] : [closing],
+    ...(move.inLeave === undefined
+      ? {}
+      : { waiting_in_leave: { lesson_id: move.lesson, time_off_id: move.inLeave } }),
     lessons: [
       {
         id,

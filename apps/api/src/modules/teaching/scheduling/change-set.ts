@@ -85,6 +85,9 @@ export type TimeEditChange = {
   audit: AuditRow;
 };
 
+/** The lesson must still wait for an answer in this leave, or 409 leave_decided (docs/83 §5.3). */
+export type WaitingInLeave = { lesson_id: string; time_off_id: string };
+
 export type ChangeSet = {
   /** auth.users id stored as created_by; null for jobs / guardian replies. */
   actor: string | null;
@@ -99,4 +102,5 @@ export type ChangeSet = {
   lessons?: NewLesson[];
   messages?: QueuedMessage[];
   audit?: AuditRow;
+  waiting_in_leave?: WaitingInLeave;
 };

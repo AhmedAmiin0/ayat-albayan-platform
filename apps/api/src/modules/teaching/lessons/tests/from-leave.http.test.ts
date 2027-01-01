@@ -1,6 +1,7 @@
 import type { Gender } from '@ab/catalog';
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import { TeacherFit } from '@/modules/people/teachers';
 import { LESSON_ID, lessonRow, OTHER_TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { AskedLessonsRepo } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
@@ -65,6 +66,16 @@ describe('a decision sent from the page of a leave (docs/83 §5.3)', () => {
     waits(true);
     expect((await send(route, body)).statusCode).toBe(200);
     expect(h.writer.apply).toHaveBeenCalledOnce();
+    const waiting = { lesson_id: LESSON_ID, time_off_id: LEAVE };
+    expect(h.writer.apply.mock.calls[0]?.[0]).toMatchObject({ waiting_in_leave: waiting });
+  });
+
+  it.each(DECISIONS)('%s: answered in the same moment, 409 too', async (_what, route, body) => {
+    waits(true);
+    h.writer.apply.mockRejectedValue(conflict('leave_decided'));
+    const res = await send(route, body);
+    expect([res.statusCode, res.json().code]).toEqual([409, 'leave_decided']);
+    expect(h.notices.lesson).not.toHaveBeenCalled();
   });
 
   it('says so before any other reason: closed meanwhile, or a pick that does not fit', async () => {
@@ -105,6 +116,7 @@ describe('a decision sent from the page of a leave (docs/83 §5.3)', () => {
     const { timeOffId: _leave, ...fromSchedule } = body;
     expect((await send(route, fromSchedule)).statusCode).toBe(200);
     expect(asked).not.toHaveBeenCalled();
+    expect(h.writer.apply.mock.calls[0]?.[0]).not.toHaveProperty('waiting_in_leave');
   });
 
   it.each(DECISIONS)('the part off: %s goes as before', async (_what, route, body) => {
@@ -112,5 +124,6 @@ describe('a decision sent from the page of a leave (docs/83 §5.3)', () => {
     h.settings.all.mockResolvedValue({ ...SETTING_DEFAULTS });
     expect((await send(route, body)).statusCode).toBe(200);
     expect(asked).not.toHaveBeenCalled();
+    expect(h.writer.apply.mock.calls[0]?.[0]).not.toHaveProperty('waiting_in_leave');
   });
 });

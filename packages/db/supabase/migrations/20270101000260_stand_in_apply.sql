@@ -8,6 +8,11 @@
 --     row's confirmation. Only at the same start, and only when this very call closes the former
 --     row from «confirmed»: a confirmation is for one hour, and it must still be there now.
 --     teacher_confirmed_at is never copied: another teacher has not said they will attend.
+-- and one of its own:
+--   waiting_in_leave {lesson_id, time_off_id}: the answer of the page of a leave. Once it holds the
+--     lesson, the call asks again whether it still waits there (lessons_undecided_in_leave,
+--     20270101000290), and raises leave_decided when it does not: «as usual» locks the same row,
+--     so of two people who answer at once only the first is heard.
 -- A call without the keys writes what it wrote before. Every other line is the same function,
 -- search_path and grants.
 -- Expand only, idempotent. Runs before the API that sends the keys.
@@ -31,6 +36,20 @@ begin
     select l.teacher_id from public.lessons l
      where l.id in (select (ch ->> 'id')::uuid
                       from jsonb_array_elements(coalesce(p -> 'changes', '[]'::jsonb)) ch)));
+
+  if p ? 'waiting_in_leave' then
+    perform 1 from public.lessons l
+      where l.id = (p -> 'waiting_in_leave' ->> 'lesson_id')::uuid for update;
+    if not exists (
+      select 1 from public.lessons_undecided_in_leave(
+             array[(p -> 'waiting_in_leave' ->> 'lesson_id')::uuid]) as waits(id)
+        join public.lessons l on l.id = waits.id
+        join public.teacher_time_off o on o.teacher_id = l.teacher_id
+         and l.starts_at < o.ends_at and l.ends_at > o.starts_at
+       where o.id = (p -> 'waiting_in_leave' ->> 'time_off_id')::uuid) then
+      raise exception 'leave_decided' using errcode = 'P0001';
+    end if;
+  end if;
 
   if p ? 'end_rule' then
     -- Ended now when nothing is left: the last day is before today or before the rule starts.

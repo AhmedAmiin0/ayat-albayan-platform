@@ -20,12 +20,18 @@ import {
   cancelChange,
   cancelCommit,
   invalidTransition,
+  type CancelCommitInput,
   type CancelContext,
 } from './transition';
 
 /** The admin's body, or a salesperson's single lesson with no reason (null). */
 type CancelBody = Omit<CancelRequest, 'reason'> & { reason: string | null };
-interface CancelInput { lessonId: string; body: CancelBody; actor: AuthUser }
+interface CancelInput {
+  lessonId: string;
+  body: CancelBody;
+  actor: AuthUser;
+  waiting?: CancelCommitInput['waiting'];
+}
 interface RuleCancelInput { ruleId: string; body: RuleCancelRequest; actor: AuthUser }
 
 interface Cancel { by: CancelRequest['by']; reason: string | null }
@@ -63,7 +69,7 @@ export class LessonCancelService {
    * correction (AutoHeldCorrection; 409 not_auto_held unless the job closed it, no report since).
    * 409 stale_time when the sender saw it at another hour.
    */
-  async cancel({ lessonId, body, actor }: CancelInput): Promise<string[]> {
+  async cancel({ lessonId, body, actor, waiting }: CancelInput): Promise<string[]> {
     const lesson = await this.store.get(lessonId);
     assertSeenTime(lesson, body);
     const event = CANCEL_EVENT[body.by];
@@ -78,7 +84,7 @@ export class LessonCancelService {
     }
     const change = cancelChange(lesson, await this.context(body));
     await this.store.commit({
-      ...cancelCommit({ lesson, change, body, actorId: actor.id }),
+      ...cancelCommit({ lesson, change, body, actorId: actor.id, waiting }),
       notice: { kind: 'lesson_cancelled', lessonId: lesson.id, actorId: actor.id },
     });
     return [lesson.id];

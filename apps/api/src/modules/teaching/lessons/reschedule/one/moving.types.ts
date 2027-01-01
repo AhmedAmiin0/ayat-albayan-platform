@@ -1,5 +1,6 @@
 import type { RescheduleRequest } from '@ab/schedule';
 import type { AuthUser } from '@/common/auth/verify-token';
+import type { Waiting } from '@/modules/teaching/lessons/store/leave-decision';
 
 export type MoveOne = Extract<RescheduleRequest, { scope: 'one' }>;
 
@@ -12,6 +13,8 @@ export interface Moving {
   actor: AuthUser;
   /** StandInRule said so: another teacher takes this one lesson. */
   standIn?: boolean;
+  /** From the page of a leave. */
+  waiting?: Waiting;
 }
 
 /** Who holds the new lesson: the link it opens, and a name when that is another teacher. */

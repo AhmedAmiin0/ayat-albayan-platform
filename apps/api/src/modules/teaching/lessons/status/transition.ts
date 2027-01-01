@@ -9,6 +9,7 @@ import {
 import { z } from 'zod';
 import type { LessonChange } from '@/modules/teaching/scheduling/change-set';
 import { conflict } from '@/common/http/errors';
+import type { Waiting } from '@/modules/teaching/lessons/store/leave-decision';
 import { attendanceOfAll, type OutcomeInput } from './outcomes';
 
 /** 409 `{ code: 'invalid_transition', from, event }` (docs/10 §3). */
@@ -51,11 +52,13 @@ export function cancelChange(lesson: OutcomeInput['lesson'], ctx: CancelContext)
   };
 }
 
-interface CancelCommitInput {
+export interface CancelCommitInput {
   lesson: { id: string; status: LessonStatus };
   change: LessonChange;
   body: { by: CancelBy; reason: string | null };
   actorId: string;
+  /** From the page of a leave. */
+  waiting?: Waiting | undefined;
 }
 
 /**
@@ -66,7 +69,7 @@ export function cancelCommit(input: CancelCommitInput, extra: object = {}) {
   const { lesson, change, body, actorId } = input;
   const { by, reason } = body;
   return {
-    change: { actor: actorId, changes: [change] },
+    change: { actor: actorId, changes: [change], ...input.waiting },
     audit: {
       entity: 'lessons',
       entityId: lesson.id,
