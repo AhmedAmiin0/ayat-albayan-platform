@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { conflict } from '@/common/http/errors';
 import { REQUIRE_ON } from '@/modules/sales/sales/rule/sales-ownership-rule.fakes';
 import { profileApp, S1, SUB_ID } from '@/modules/teaching/booking/profile/profile-course.fakes';
 
@@ -56,6 +57,13 @@ describe('GET / POST /students/:id/course-extend', () => {
     const res = await t().post('admin', URL, { subscriptionId: SUB_ID });
     expect(res.json()).toMatchObject({ inserted: 0, endsOn: '2026-11-10' });
     expect(t().m.extendRepo.extendRules).not.toHaveBeenCalled();
+  });
+
+  it('a girl whose course has ended with a man gets the lessons her package still holds', async () => {
+    t().m.fit.assertPair.mockRejectedValue(conflict('gender_rule'));
+    expect((await t().get('admin', URL)).statusCode).toBe(200);
+    const res = await t().post('admin', URL, { subscriptionId: SUB_ID });
+    expect([res.statusCode, res.json().inserted]).toEqual([200, 2]);
   });
 
   it('a stopped package is 409 already_cancelled; a teacher 403', async () => {

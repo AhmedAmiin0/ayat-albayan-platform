@@ -43,13 +43,21 @@ describe('«القيم» rows', () => {
     expect(pub).not.toContain('fx_fresh_hours');
   });
 
-  it('counts the editable values', () => {
+  it('counts the values of the page: the editable ones and the rule with its own editor', () => {
     const counts = valueCounts({ ...SETTINGS, booking_horizon_weeks: 4 });
-    expect(counts.total).toBe(78);
+    expect(counts.total).toBe(79);
     expect(counts.modified).toBe(1);
     expect(counts.public).toBeGreaterThan(0);
     const [row] = groupRows('schedule', []);
     expect(row && rowMatches(row, q())).toBe(true);
+  });
+
+  it('the rule of who teaches girls is a row of its group, found by name, hint and key', () => {
+    const [first] = groupRows('schedule', []);
+    expect(first).toEqual({ kind: 'setting', key: 'gender_rule', group: 'schedule', owned: false });
+    for (const text of [t.genderRule.name, t.genderRule.hint, 'gender_rule'])
+      expect(allRows([], q({ q: text })).map(rowKey)).toContain('gender_rule');
+    expect(valueCounts({ ...SETTINGS, gender_rule: true }).modified).toBe(1);
   });
 
   it('a setting matches by its switch words too, like the hub search (late cancel, recording retention)', () => {

@@ -1,4 +1,5 @@
 // Test-only: a real BookingPlanner and TrialDates over mocked reads.
+import type { TeacherFit } from '@/modules/people/teachers/fit';
 import type { StudentStatus } from '@ab/catalog';
 import { vi } from 'vitest';
 import type { LessonEvents } from '@/common/infra/events/lesson-events';
@@ -49,10 +50,15 @@ export function trialRow(over: LessonOver = {}): TrialLessonRead {
 export const trialRequest = (over: Record<string, unknown> = {}) =>
   bookingRequest({ package: 'trial', durationMin: 30, invoice: undefined, studentIds: [IDS.s1], clientRequestId: REQUEST, ...over });
 
-type TrialSetup = { status?: StudentStatus; rows?: TrialLessonRead[]; lessonStudents?: string[] };
+type TrialSetup = {
+  status?: StudentStatus;
+  rows?: TrialLessonRead[];
+  lessonStudents?: string[];
+  fit?: TeacherFit;
+};
 
 export function fakeTrialDates(o: TrialSetup = {}) {
-  const deps = fakePlanner();
+  const deps = fakePlanner({}, o.fit);
   const queries = {
     student: vi.fn(async (id: string) => ({ id, status: o.status ?? 'trial', tz: 'Asia/Riyadh', guardian: { tz: 'Europe/London' } })),
     trialLessons: vi.fn(async () => o.rows ?? []),

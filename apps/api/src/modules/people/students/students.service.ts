@@ -1,5 +1,6 @@
 import type { Tables } from '@ab/db';
-import type { StudentUpdate } from '@ab/shared';
+import type { TeachersFor } from '@ab/schedule';
+import type { StudentCreateRequest, StudentUpdate, TeacherOption } from '@ab/shared';
 import {
   BadRequestException,
   ConflictException,
@@ -11,15 +12,16 @@ import { AuditService } from '@/common/audit/audit.service';
 import { DB, type Db } from '@/common/db/db.module';
 import { GuardiansService } from '@/modules/people/guardians/guardians.service';
 import { peopleErrors } from '@/modules/people/guardians/http';
+import { TeacherFit } from '@/modules/people/teachers';
 import { maybe, one, rows } from '@/common/db/errors';
 import { detectDuplicates } from './duplicate-detector';
 import { LeadLink } from './lead-link';
-import type { StudentCreateRequest } from '@ab/shared';
 import { toStudentInsert, toStudentPatch } from './students.mapper';
+import { listTeacherOptions } from './students.repo';
 
 type Student = Tables<'students'>;
 
-/** Students writes (R-STU-01..05). Reads live in students.queries.ts. */
+/** Students writes (R-STU-01..05). Reads live in reads/. */
 @Injectable()
 export class StudentsService {
   private readonly leadLink: LeadLink;
@@ -28,12 +30,20 @@ export class StudentsService {
     @Inject(DB) private readonly db: Db,
     private readonly guardians: GuardiansService,
     private readonly audit: AuditService,
+    private readonly fit: TeacherFit,
   ) {
     this.leadLink = new LeadLink(db, audit);
   }
 
+  /** The active teachers; for one student those who may teach them (R-OPEN). */
+  async teachersFor(student: TeachersFor): Promise<TeacherOption[]> {
+    return this.fit.choices(await listTeacherOptions(this.db), student);
+  }
+
   /** 409 `duplicate_student` + candidates unless `force` (R-STU-03); `lead_id` → 404 before any write. */
   async create(dto: StudentCreateRequest, actorId: string): Promise<Student> {
+    const { teacher_id: teacherId, gender } = dto;
+    if (teacherId) await this.fit.assertPair({ teacherId, newStudents: [gender] });
     const lead = dto.lead_id ? await this.leadLink.find(dto.lead_id) : null;
     const guardianId = await this.resolveGuardian(dto, actorId);
     if (!dto.force) {
@@ -68,6 +78,7 @@ export class StudentsService {
   async update(id: string, dto: StudentUpdate, actorId: string): Promise<Student> {
     const { expected_status: expected, ...fields } = dto;
     const before = await this.getRow(id);
+    await this.fit.assertFile({ before, change: fields });
     const base = this.db.from('students').update(toStudentPatch(fields)).eq('id', id);
     const query = expected ? base.eq('status', expected) : base;
     const data = maybe(await query.select().maybeSingle(), peopleErrors());

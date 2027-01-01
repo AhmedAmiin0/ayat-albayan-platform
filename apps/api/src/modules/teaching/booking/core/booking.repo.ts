@@ -44,7 +44,7 @@ const START_BACK_ERRORS: PgErrorMap = {
 const REPLAY_KEYS = ['client_request_id', 'invoices_request_family_key'] as const;
 const isReplayRace = (error: Parameters<typeof uniqueViolationMentions>[0]): boolean =>
   REPLAY_KEYS.some((key) => uniqueViolationMentions(error, key));
-const STUDENT_COLUMNS = `id, name, program, teacher_gender_pref, meeting_link_override, guardian:guardians!inner(id, phone_e164, tz)`;
+const STUDENT_COLUMNS = `id, name, program, gender, teacher_gender_pref, meeting_link_override, guardian:guardians!inner(id, phone_e164, tz)`;
 
 /** Every DB touch of the booking wizard (service role; the controller is admin-only). */
 @Injectable()

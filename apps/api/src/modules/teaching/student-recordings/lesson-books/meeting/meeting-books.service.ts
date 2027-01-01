@@ -48,7 +48,8 @@ export class MeetingBooksService {
     if (!LEADS.has(meetingRoleOf(user, meeting))) throw forbidden('not_meeting_leader');
     const teacherId = await this.teachers.idByProfile(user.id);
     const created = meeting.created_by === user.id;
-    return { userId: user.id, admin: isAdmin(user), teacherId, created };
+    const managesLibrary = can(user, 'books.manage');
+    return { userId: user.id, admin: isAdmin(user), managesLibrary, teacherId, created };
   }
 
   private async shelf(leader: MeetingLeader, kinds: RoomKinds): Promise<LessonRoomBook[]> {

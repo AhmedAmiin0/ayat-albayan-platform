@@ -11,6 +11,11 @@ test('the API codes in her words', () => {
   expect(salesErrorText(new ApiError(400, { code: 'discount_not_allowed' }))).toBe(t.salesMoney.error.discount_not_allowed);
 });
 
+test('a man picked for a girl says that women teach girls (R-OPEN)', () => {
+  const refused = new ApiError(409, { code: 'gender_rule' });
+  expect(salesErrorText(refused)).toBe(t.genderRule.refused);
+});
+
 test('the start-date and attachment codes, also as a validation issue', () => {
   for (const code of ['start_date_not_allowed', 'start_date_past', 'start_date_too_old', 'used_before_not_allowed', 'used_before_needs_past_start', 'used_before_too_many', 'attachment_path', 'attachment_type', 'attachment_in_use'] as const) {
     expect(salesErrorText(new ApiError(400, { code }))).toBe(t.salesMoney.error[code]);

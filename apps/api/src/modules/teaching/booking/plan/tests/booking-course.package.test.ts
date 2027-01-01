@@ -29,7 +29,10 @@ function setup({ sub = SUB, remaining = 8, status = 'active' }: Setup = {}) {
   };
   const balance = { forSubscriptions: vi.fn(async () => new Map([[SUB.id, { remaining }]])) };
   const start = { back: vi.fn().mockResolvedValue({}), recorded: vi.fn() };
-  const drafts = { status: vi.fn().mockResolvedValue(status) };
+  const drafts = {
+    status: vi.fn().mockResolvedValue(status),
+    get: vi.fn().mockResolvedValue(null),
+  };
   const course = new BookingCourse(
     courses as unknown as SalesCourseRepo,
     balance as unknown as BalanceRepo,
@@ -51,6 +54,14 @@ describe('BookingCourse.options: the course of the package the admin names', () 
     const opts = await course.options(tied());
     expect(opts).toEqual({ invoiceWaived: true, endsOn: '2026-11-22', course: course8 });
     expect(courses.subscription).toHaveBeenCalledWith(IDS.s1, SUB.id);
+  });
+
+  it('the teacher of the plan the family paid for is settled, another one is not (R-OPEN-01)', async () => {
+    const { course, drafts } = setup();
+    drafts.get.mockResolvedValue({ request: tied() });
+    expect(await course.options(tied())).toMatchObject({ isTeacherSettled: true });
+    const other = await course.options(tied({ teacherId: IDS.s2 }));
+    expect(other).not.toHaveProperty('isTeacherSettled');
   });
 
   it('one lesson left ends on the first Sunday', async () => {

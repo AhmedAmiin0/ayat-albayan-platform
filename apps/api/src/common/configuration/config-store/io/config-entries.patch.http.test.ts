@@ -54,6 +54,7 @@ describe('PATCH /config/entries/:key (docs/26 §2f)', () => {
     ['comms_source', 'module', 'communications'],
     ['google_sync_enabled', true, 'google_sync'],
     ['google_sync_mode', 'live', 'google_sync'],
+    ['gender_rule', false, 'gender_rule'],
   ])('409 owned_by_module for %s: nothing is written', async (key, value, ownedBy) => {
     const res = await patch(key, { value, expectedVersion: 0 });
     expect([res.statusCode, res.json()]).toEqual([409, expect.objectContaining({ code: 'owned_by_module', ownedBy })]);

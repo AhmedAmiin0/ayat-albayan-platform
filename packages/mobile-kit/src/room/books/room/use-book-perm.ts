@@ -15,6 +15,7 @@ export function useBookPerm(books: RoomBooks, tiles: readonly RoomTile[]): RoomB
     on: studentPerm,
     set: (on: boolean) => books.store.setStudentPerm(on),
     group: family.size > 1,
+    meeting: books.access?.target.kind === 'meeting',
   };
   return leads && books.open ? perm : null;
 }

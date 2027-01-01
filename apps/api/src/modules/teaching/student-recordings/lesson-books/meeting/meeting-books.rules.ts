@@ -36,13 +36,13 @@ const byNewest = (a: LessonRoomBook, b: LessonRoomBook): number =>
 export const shelfOf = (shelf: MeetingShelf): LessonRoomBook[] =>
   [...ownBooks(shelf), ...sharedBooks(shelf).map(toRoomBook)].sort(byNewest);
 
-/** Would this meeting show an upload: a teacher's own in their meeting, an admin's library one. */
-export const uploadsShow = ({ admin, teacherId, created }: MeetingLeader): boolean =>
-  teacherId === null ? admin : created;
+/** An admin who runs the library, without a teacher record, adds to it (docs/81 §7). */
+export const addsToLibrary = ({ admin, managesLibrary, teacherId }: MeetingLeader): boolean =>
+  admin && managesLibrary && teacherId === null;
 
-/** An admin without a teacher record adds to the academy's library (docs/81 §7). */
-export const addsToLibrary = ({ admin, teacherId }: MeetingLeader): boolean =>
-  admin && teacherId === null;
+/** Would this meeting show an upload: a teacher's own in their meeting, an admin's library one. */
+export const uploadsShow = (leader: MeetingLeader): boolean =>
+  leader.teacherId === null ? addsToLibrary(leader) : leader.created;
 
 /** A library book in any meeting; a teacher's own only in one that teacher created. */
 export const servedIn = (

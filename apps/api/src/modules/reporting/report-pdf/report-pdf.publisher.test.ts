@@ -6,14 +6,19 @@ import type { PdfRenderer } from './render/pdf-renderer';
 import { sampleSource } from './report-pdf.fakes';
 import { ReportPdfPublisher } from './report-pdf.publisher';
 import { ReportPdfSettings } from './report-pdf.settings';
-import type { ReportPdfSource } from './report-pdf.source';
+import type { ReportPdfSource, ReportRow } from './report-pdf.source';
 
 const NOW = new Date('2026-09-29T15:12:00Z');
 
-function setup(found = true, store = fakeSettings()) {
+const sample = (report: Partial<ReportRow>) => {
+  const source = sampleSource();
+  return { ...source, report: { ...source.report, ...report } };
+};
+
+function setup(found = true, store = fakeSettings(), report = {}) {
   const source = {
     load: vi.fn<(id: string, now: Date) => Promise<ReturnType<typeof sampleSource> | null>>(
-      async () => (found ? sampleSource() : null),
+      async () => (found ? sample(report) : null),
     ),
   };
   const renderer = {
@@ -66,6 +71,41 @@ describe('ReportPdfPublisher — render and store one report', () => {
       // session_report_pdf's {{4}}: the family's feedback link (shortened).
       template_params: { '4': 'https://api.example/r/Ab12Cd34Ef', document: { path: 's1/l1.pdf' } },
     });
+  });
+
+  it('print stores nothing; store uploads what was printed and says what to send', async () => {
+    const { publisher, storage, source } = setup();
+    const printed = await publisher.print('r1', NOW);
+    expect(storage.upload).not.toHaveBeenCalled();
+    const out = await publisher.store(printed);
+    expect(source.load).toHaveBeenCalledTimes(1);
+    expect(storage.upload).toHaveBeenCalledTimes(1);
+    expect(out).toMatchObject({ path: 's1/l1.pdf', messages: [{ dedup_key: 'report_ready:r1' }] });
+  });
+
+  it('a quiet report (a restored copy) is stored like any other, and there is nothing to send', async () => {
+    const { publisher, storage } = setup(true, fakeSettings(), { paper_quiet: true });
+    const out = await publisher.publish('r1', NOW);
+    expect(out).toEqual({ path: 's1/l1.pdf', messages: [] });
+    expect(storage.upload).toHaveBeenCalledTimes(1);
+  });
+
+  it('a turn that was cut while it read the report opens no browser for it', async () => {
+    const { publisher, renderer, feedback } = setup();
+    const turn = new AbortController();
+    feedback.links.mockImplementationOnce(async () => {
+      turn.abort(new Error('too long'));
+      return { feedbackUrl: '', feedbackToken: '', origin: 'https://app.example' };
+    });
+    await expect(publisher.print('r1', NOW, turn.signal)).rejects.toThrow('too long');
+    expect(renderer.render).not.toHaveBeenCalled();
+  });
+
+  it('the upload can be cut off with the turn it belongs to', async () => {
+    const { publisher, storage } = setup();
+    const { signal } = new AbortController();
+    await publisher.store(await publisher.print('r1', NOW), signal);
+    expect(storage.upload).toHaveBeenCalledWith(expect.objectContaining({ signal }));
   });
 
   it('a report deleted since the claim is an error (the job marks it failed, a no-op)', async () => {

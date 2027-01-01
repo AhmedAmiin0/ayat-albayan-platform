@@ -15,7 +15,7 @@ import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/c
 import { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 
 /** No payment link held, no draft. */
-const NO_DRAFTS = { held: async () => false, get: async () => null };
+const NO_DRAFTS = { held: async () => false, get: async () => null, status: async () => 'active' };
 
 // docs/16 row 38: any student's course with renew_any; the slot grid is checked too.
 const A = 'a1000000-0000-4000-8000-00000000000a';

@@ -11,7 +11,7 @@ export function BookPermSwitch(props: BookPermSwitchProps) {
     <div className="flex min-h-11 w-full items-center justify-between gap-3 text-sm text-ink">
       <span aria-hidden="true" className="min-w-0">
         <span className="block">{t.bookRoom.perm}</span>
-        {props.perm.group && <span className="text-xs text-ink-3">{t.bookRoom.permAll}</span>}
+        <span className="text-xs text-ink-3 empty:hidden">{p.covers}</span>
       </span>
       <Switch
         label={p.label}

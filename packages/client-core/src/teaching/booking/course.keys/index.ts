@@ -1,2 +1,9 @@
 export { courseKeys, pauseKeys } from './course.keys';
-export type { CourseKey, CourseKeys, CourseRef, PauseKeys, PauseWindow } from './course.keys.types';
+export type {
+  CourseKey,
+  CourseKeys,
+  CourseMoveRef,
+  CourseRef,
+  PauseKeys,
+  PauseWindow,
+} from './course.keys.types';

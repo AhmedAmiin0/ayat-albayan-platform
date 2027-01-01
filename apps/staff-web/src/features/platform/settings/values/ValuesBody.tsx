@@ -1,4 +1,4 @@
-import type { SettingKey } from '@ab/settings';
+import type { GenderRuleView, SettingKey } from '@ab/settings';
 import { useState } from 'react';
 import { useBelowShell, usePhone, t } from '@ab/web-kit';
 import type { CustomValues } from '@/features/platform/custom-config/use-custom-values';
@@ -21,6 +21,7 @@ export interface ValuesBodyProps {
   failed: boolean;
   onRetry: () => void;
   custom: CustomValues;
+  onRuleSaved: (now: GenderRuleView) => void;
 }
 
 /** The page: head, search and filters, the group list (side list ≥ shell, chips below) and one table. */
@@ -31,13 +32,21 @@ export function ValuesBody({
   failed,
   onRetry,
   custom,
+  onRuleSaved,
 }: ValuesBodyProps) {
   const api = useValues();
   const phone = usePhone();
   const chips = useBelowShell();
   const [sheet, setSheet] = useState<SettingKey | null>(null);
   const view = useValuesView(search);
-  const env: RowEnv = { phone, showGroup: view.all, google: view.google, custom, onOpen: setSheet };
+  const env: RowEnv = {
+    phone,
+    showGroup: view.all,
+    google: view.google,
+    custom,
+    onOpen: setSheet,
+    onRuleSaved,
+  };
   const clear = () => onSearch(search.group ? { group: search.group } : {});
   const nav = (
     <GroupNav

@@ -21,7 +21,10 @@ export interface ExtendTarget {
   user: AuthUser;
 }
 
-/** 404 for another student's package; 403 when not hers while the rule holds. */
+/**
+ * 404 for another student's package; 403 when not hers while the rule holds. The lessons left are
+ * the package's own with its own teachers, also after its last day: no 409 gender_rule (R-OPEN-01).
+ */
 @Injectable()
 export class CourseExtendReader {
   constructor(

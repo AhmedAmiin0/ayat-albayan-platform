@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { ReportPdfSource } from './report-pdf.source';
-import { sourceTables as tables } from './tests/report-pdf.source.fakes';
+import { sourceReport, sourceTables as tables } from './tests/report-pdf.source.fakes';
 
 /** A clock before every fixture lesson, since the next lesson is read after the lesson itself. */
 const EPOCH = new Date(0);
@@ -27,6 +27,15 @@ describe('ReportPdfSource — one report and everything around it', () => {
     expect(calls.find((c) => c.table === 'v_package_lessons' && c.method === 'match')?.args).toEqual([
       { lesson_id: 'l1', student_id: 's1' },
     ]);
+  });
+
+  it('asks whether the report is quiet and hands it on: a restored copy tells nobody', async () => {
+    const quiet = { ...sourceReport, paper_quiet: true };
+    const { db, calls } = fakeDb(tables({ lesson_reports: [{ data: quiet }] }));
+    const src = await new ReportPdfSource(db).load('r1', EPOCH);
+    expect(src?.report.paper_quiet).toBe(true);
+    const read = calls.find((c) => c.table === 'lesson_reports' && c.method === 'select');
+    expect(String(read?.args[0]).split(', ')).toContain('paper_quiet');
   });
 
   it('the completed-before count leaves out the lessons of a group course', async () => {

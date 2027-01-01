@@ -24,7 +24,7 @@ type TimeEditEffects = Omit<TimeEditResult, 'lesson'>;
 const NOTHING: TimeEditEffects = { notified: 0, payout: 'none', pdf_refresh: false };
 const iso = (d: Date): string => d.toISOString();
 
-/** R-SCH-11, docs/10 §10: edited in place, admin only; approved or paid payouts block it. */
+/** R-SCH-11: admin only; approved payouts block it. The pair stays: no gender rule (R-OPEN-01). */
 @Injectable()
 export class LessonTimeService {
   constructor(

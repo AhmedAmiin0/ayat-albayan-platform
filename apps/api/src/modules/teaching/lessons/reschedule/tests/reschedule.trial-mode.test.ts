@@ -16,6 +16,7 @@ import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/reschedule-one.service';
 import { RescheduleRuleService } from '@/modules/teaching/lessons/reschedule/reschedule-rule.service';
 import { RulePlanner } from '@/modules/teaching/lessons/reschedule/rule-planner';
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 
 // A moved trial keeps its rule, so its confirmation asks meetingLinkAuto with the trial package.
 const teachers = { get: vi.fn() };
@@ -35,7 +36,8 @@ describe('reschedule — the confirmation of a trial follows its package', () =>
   it('one lesson: the trial package goes with the teacher', async () => {
     const { store, queries } = fakeStore(trialRow());
     const deps = teachers as unknown as TeachersRepo;
-    const service = new RescheduleOneService(store, deps, checker as unknown as ConflictChecker);
+    const conflicts = checker as unknown as ConflictChecker;
+    const service = new RescheduleOneService(store, deps, conflicts, aFit());
     const reschedule = { scope: 'one' as const, startsAt: '2026-10-05T17:00:00+03:00' };
     await service.reschedule({ lessonId: LESSON_ID, body: reschedule, actor: ADMIN });
     expect(queries.meetingLinkAuto).toHaveBeenCalledWith({ teacherId: TEACHER_ID, pkg: 'trial' });
@@ -49,7 +51,7 @@ describe('reschedule — the confirmation of a trial follows its package', () =>
       rules: rules as unknown as ScheduleRepo,
       teachers: teachers as unknown as TeachersRepo,
     };
-    const planner = new RulePlanner(repos.rules, repos.teachers, settings);
+    const planner = new RulePlanner(repos.rules, repos.teachers, settings, aFit());
     const service = new RescheduleRuleService(
       store,
       planner,

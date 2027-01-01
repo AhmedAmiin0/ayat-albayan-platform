@@ -77,7 +77,11 @@ test('a salesperson’s registration the API scopes out says why (not her lead, 
   }
 });
 
-test('the course guard’s lesson and scope codes are coded refusals with their own line', () => {
+test('the lesson, scope and girls’ teacher codes are coded refusals with their own line', () => {
+  const girls = new ApiError(409, { code: 'gender_rule', message: 'x' });
+  const refused = { kind: 'error', text: t.genderRule.refused };
+  expect(bookFailure(girls, '24', 'Asia/Riyadh')).toEqual(refused);
+  expect(isCodedRefusal(girls)).toBe(true);
   const pastError = new ApiError(422, { code: 'date_in_past', message: 'x' });
   expect(bookFailure(pastError, '24', 'Asia/Riyadh')).toEqual({ kind: 'error', text: t.lessons.error.date_in_past });
   expect(isCodedRefusal(pastError)).toBe(true);

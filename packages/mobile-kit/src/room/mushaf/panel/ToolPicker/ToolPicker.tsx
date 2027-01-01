@@ -1,5 +1,5 @@
-import { t } from '../../../../lib/i18n/i18n';
 import { FilterPills } from '../../../../ui';
+import { roomWords } from '../../look';
 import type { ToolPickerProps } from './ToolPicker.types';
 import { useToolPicker } from './use-tool-picker';
 
@@ -12,7 +12,7 @@ export function ToolPicker(props: ToolPickerProps) {
       items={tools.items}
       value={tools.picked}
       onChange={tools.pick}
-      accessibilityLabel={t.mushaf.tools.title}
+      accessibilityLabel={roomWords(props.room).tools.title}
       role="radiogroup"
       wrap
     />
