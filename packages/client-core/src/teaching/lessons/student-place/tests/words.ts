@@ -9,6 +9,7 @@ export const WORDS: PlaceWords = {
   packageNone: 'none',
   packageEarly: 'starts {date}',
   ownerStays: '{name} stays, {name}',
+  ownerOnRule: '{name} is the owner',
   sharedLimits: 'limits',
   filesSeen: 'files',
   told: 'told',
@@ -17,5 +18,5 @@ export const WORDS: PlaceWords = {
   clashAt: 'busy at {when}',
   clashRest: 'busy at {when}, this one only',
   aloneAt: 'alone at {when}',
-  error: { student_clash: 'busy', last_student: 'last' },
+  error: { student_clash: 'busy', last_student: 'last', not_on_lesson: 'not on it' },
 };

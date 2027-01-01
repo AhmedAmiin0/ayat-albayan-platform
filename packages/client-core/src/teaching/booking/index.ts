@@ -1,9 +1,3 @@
-export {
-  sharedCourseText,
-  type SharedTexts,
-  sharedTieText,
-  type SharedWords,
-} from './course-shared';
 export { bookingInvoiceInput } from './invoice';
 export { bookingPicks, bookingPicksFrom, type BookingPickFields } from './picks';
 export {

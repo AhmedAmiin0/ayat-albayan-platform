@@ -1,4 +1,4 @@
-export { placeErrorText, placeLines } from './student-place';
+export { placeLines } from './student-place';
 export type {
   PlaceLine,
   PlaceLines,
@@ -7,4 +7,5 @@ export type {
   StudentPlaceInput,
   StudentPlaceView,
 } from './student-place.types';
+export { placeRefusals } from './place-refusals';
 export { useStudentPlace } from './use-student-place';

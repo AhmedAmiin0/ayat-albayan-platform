@@ -13,6 +13,7 @@ export interface PlaceWords {
   packageNone: string;
   packageEarly: string;
   ownerStays: string;
+  ownerOnRule: string;
   sharedLimits: string;
   filesSeen: string;
   told: string;
@@ -33,7 +34,7 @@ export interface PlaceLine {
 export interface PlaceLines {
   /** What «all the remaining ones» covers; null for this lesson alone. */
   cover: string | null;
-  /** Why the student whose package the weekly rule carries has no second choice. */
+  /** Why the student has no second choice, or cannot leave from this lesson at all. */
   owner: string | null;
   /** The added student's package; null when the place does not count or a student leaves. */
   money: PlaceLine | null;
@@ -49,7 +50,7 @@ export type PlacePicked = Pick<StudentPlaceView, 'scope' | 'lessons' | 'counted'
 
 export interface PlaceChoice {
   action: PlaceAction;
-  student: Pick<PlaceStudent, 'name'>;
+  student: Pick<PlaceStudent, 'name' | 'on_lesson'>;
   place: PlacePicked;
   preview: PlacePreview;
 }

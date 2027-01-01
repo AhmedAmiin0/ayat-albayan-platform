@@ -97,6 +97,17 @@ describe('useStudentPlace', () => {
     expect(result.current.lines).not.toBeNull();
   });
 
+  it('a student who cannot leave the weekly rule from here: nothing to save', async () => {
+    const onRule = { ...ADDED, counted: true, on_lesson: false };
+    const preview = { ...PREVIEW, remaining: null, owner: true };
+    const { result, posted } = setup({ action: 'remove', students: [onRule], preview });
+    act(() => result.current.pick(onRule));
+    await waitFor(() => expect(result.current.lines).not.toBeNull());
+    expect(result.current.isReady).toBe(false);
+    act(() => result.current.save());
+    expect(posted()).toHaveLength(0);
+  });
+
   it('who may leave: also a student on the weekly rule alone, from all the remaining ones', async () => {
     const onRule = { ...ADDED, counted: true, on_lesson: false };
     const { result, posted } = setup({

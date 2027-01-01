@@ -22,6 +22,9 @@ interface Covered {
   lessons: number;
 }
 
+/** On the weekly rule, and not on the lesson that is open. */
+const isAway = (student: Pick<PlaceStudent, 'on_lesson'> | null): boolean =>
+  student?.on_lesson === false;
 const ruleOnly = (lessons: number): Covered => ({ canRepeat: false, scope: 'remaining', lessons });
 
 /**
@@ -30,8 +33,9 @@ const ruleOnly = (lessons: number): Covered => ({ canRepeat: false, scope: 'rema
  */
 export function coveredBy(preview: PlacePreview | undefined, asked: Asked): Covered {
   const remaining = preview?.remaining ?? null;
-  if (remaining === null) return { canRepeat: false, scope: 'one', lessons: 1 };
-  if (asked.student?.on_lesson === false) return ruleOnly(remaining);
+  const away = isAway(asked.student);
+  if (remaining === null) return { canRepeat: false, scope: 'one', lessons: away ? 0 : 1 };
+  if (away) return ruleOnly(remaining);
   return { canRepeat: true, scope: asked.scope, lessons: { one: 1, remaining }[asked.scope] };
 }
 
@@ -68,14 +72,25 @@ function addedLines(words: PlaceWords, choice: PlaceChoice, day: Day) {
   };
 }
 
+/** Why the student stays on the weekly rule; null: nothing holds them. */
+function staysLine(
+  words: PlaceWords,
+  preview: PlacePreview,
+  student: PlaceChoice['student'],
+): string | null {
+  const isStuck = isAway(student) && preview.remaining === null;
+  const owner = isStuck ? words.ownerOnRule : words.ownerStays;
+  if (preview.owner) return owner.replaceAll('{name}', student.name);
+  return isStuck ? (words.error.not_on_lesson ?? null) : null;
+}
+
 const LEAVES = { money: null, early: null, notes: [] } as const;
 
 export function placeLines(words: PlaceWords, choice: PlaceChoice, day: Day): PlaceLines {
   const { action, place, preview, student } = choice;
-  const isOwner = action === 'remove' && preview.owner;
   return {
     cover: place.scope === 'remaining' ? coverLine(words, place) : null,
-    owner: isOwner ? words.ownerStays.replaceAll('{name}', student.name) : null,
+    owner: action === 'remove' ? staysLine(words, preview, student) : null,
     ...(action === 'add'
       ? addedLines(words, choice, day)
       : { ...LEAVES, told: words.removeNotTold }),

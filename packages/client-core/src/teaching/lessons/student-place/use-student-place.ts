@@ -70,6 +70,10 @@ function linesOf({ words, action, day }: StudentPlaceInput, { student, preview, 
   return placeLines(words, { action, student, place, preview }, day);
 }
 
+/** On the weekly rule alone and not free to leave it: nothing to take them off. */
+const canSave = ({ scope, lessons }: Pick<PlacePicked, 'scope' | 'lessons'>): boolean =>
+  scope === 'remaining' || lessons > 0;
+
 /** The form that puts a student on a booked lesson, or takes one off, on web and phone. */
 export function useStudentPlace(input: StudentPlaceInput): StudentPlaceView {
   const [choice, setChoice] = useState<Choice>(() => ({
@@ -95,11 +99,11 @@ export function useStudentPlace(input: StudentPlaceInput): StudentPlaceView {
     // A failed refresh keeps the answer that is there, and the choices with it.
     previewError: read.data ? null : read.error,
     retryPreview: () => void read.refetch(),
-    isReady: read.data !== undefined,
+    isReady: read.data !== undefined && canSave(covered),
     isSaving: write.isPending,
     error: write.error,
     save: () => {
-      if (!student || !read.data || write.isPending) return;
+      if (!student || !read.data || !canSave(covered) || write.isPending) return;
       const seen = placeSeen(input.lesson, covered.lessons);
       const body = { studentId: student.id, scope: covered.scope, seen, clientRequestId };
       write.mutate({ body, counted });
