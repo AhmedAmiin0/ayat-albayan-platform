@@ -10,25 +10,20 @@ import { GENDER_RULE_REFUSED, type ManIn } from '@ab/settings';
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
 import { GirlsWithManRepo } from './girls-with-man.repo';
-import { after, filePairs, menPairs, mergePairs } from './teacher-fit.pairs';
+import { after, filePairs, herMen, menPairs, mergePairs } from './teacher-fit.pairs';
 import { TeacherFitRepo } from './teacher-fit.repo';
 import { TeacherFitSettings } from './teacher-fit.settings';
 import type {
   FileChange,
   FilePairs,
   GirlWithMan,
-  MenByStudent,
   NewPair,
   NewPairs,
   Pair,
-  StudentFile,
   TeacherChoice,
 } from './teacher-fit.types';
 
 const fits = (pair: Pair): boolean => teacherFits({ ...pair, ruleOn: true });
-
-const herMen = (planned: MenByStudent, file: StudentFile | undefined): string[] =>
-  [...planned.values()].flat().concat(file?.teacher_id ?? []);
 
 /** In her list a man stands only because he teaches her today. */
 const asGirlsCard = <T extends ListedTeacher>(teacher: T): TeacherChoice<T> => ({

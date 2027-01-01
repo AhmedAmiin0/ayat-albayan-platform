@@ -12,6 +12,10 @@ import type {
 const menOf = (planned: MenByStudent, studentId: string): readonly string[] =>
   planned.get(studentId) ?? [];
 
+/** One student's men of today, the file's teacher among them. */
+export const herMen = (planned: MenByStudent, file: StudentFile | undefined): string[] =>
+  [...planned.values()].flat().concat(file?.teacher_id ?? []);
+
 const teaches = (
   teacherId: string,
   { id, teacher_id }: StudentFile,
