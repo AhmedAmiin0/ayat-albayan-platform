@@ -12,7 +12,8 @@ import {
 interface Picking {
   student: StudentLabel | null;
   picked: SubscriptionView | null;
-  onPick: (sub: SubscriptionView) => void;
+  onPick: (sub: SubscriptionView | null) => void;
+  onStudent: (student: StudentLabel | null) => void;
 }
 
 const openOf = (list: readonly SubscriptionView[]) =>
@@ -26,15 +27,20 @@ function useStudentPackages(student: StudentLabel | null) {
     enabled: student !== null,
   });
   const open = openOf(list.data?.items ?? []);
-  return { open, current: isCurrent(list), problem: whyOld(list) };
+  const readAgain = () => void list.refetch();
+  return { open, current: isCurrent(list), problem: whyOld(list), readAgain };
 }
 
 /** The student's packages; the one that still owes is picked, from sums read now only. */
-export function useSubscriptionPicker({ student, picked, onPick }: Picking) {
-  const { open, current, problem } = useStudentPackages(student);
+export function useSubscriptionPicker({ student, picked, onPick, onStudent }: Picking) {
+  const { open, current, problem, readAgain } = useStudentPackages(student);
   const first = current && !picked ? firstOf(open) : undefined;
   useEffect(() => {
     if (first) onPick(first);
   }, [first, onPick]);
-  return { open, current, problem, none: current && open.length === 0 };
+  const changeStudent = () => {
+    onStudent(null);
+    onPick(null);
+  };
+  return { open, current, problem, readAgain, changeStudent, none: current && open.length === 0 };
 }

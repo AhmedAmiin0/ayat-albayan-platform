@@ -87,6 +87,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
       <Dialog
         title={renew ? t.students.renew : t.salesMoney.newSubscription}
         onClose={close}
+        held={saving}
         actions={
           <CancelActions onClose={close} busy={saving}>
             <Button

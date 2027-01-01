@@ -14,6 +14,7 @@ export function SalesTransferStep(props: SalesTransferStepProps) {
     <Dialog
       title={t.salesMoney.stepTransfer}
       onClose={close}
+      held={saving}
       actions={
         <CancelActions onClose={close} busy={saving}>
           <TransferSave

@@ -1,12 +1,9 @@
-import type { SalesPayMethod } from '@ab/shared';
 import { t } from '@ab/mobile-kit';
 
-const WORDS = {
-  bank: { idle: t.salesMoney.saveSubscription, busy: t.salesMoney.saving },
-  online: { idle: t.paymentLinks.create, busy: t.paymentLinks.creating },
-} as const satisfies Record<SalesPayMethod, Record<'idle' | 'busy', string>>;
-
-const wordsOf = (online: boolean) => WORDS[online ? 'online' : 'bank'];
+const wordsOf = (online: boolean) =>
+  online
+    ? { idle: t.paymentLinks.create, busy: t.paymentLinks.creating }
+    : { idle: t.salesMoney.saveSubscription, busy: t.salesMoney.saving };
 
 interface Subscribing {
   online: boolean;

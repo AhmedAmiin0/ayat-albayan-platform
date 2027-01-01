@@ -73,7 +73,7 @@ it("to a sister's file and back during a payment: the form waits and is told its
   goTo(SISTER);
   goTo(FIRST);
   const again = await openPayment();
-  const waiting = again.getByRole<HTMLButtonElement>('button', { name: t.payments.uploading });
+  const waiting = again.getByRole<HTMLButtonElement>('button', { name: t.common.saving });
   expect(waiting.disabled).toBe(true);
   answers.forEach((give) => give());
   expect(await screen.findByText(t.payments.saved)).toBeTruthy();

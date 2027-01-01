@@ -58,7 +58,7 @@ const PAYS = {
   view: payment,
   entry: t.payments.note,
   press: t.payments.record,
-  saving: t.payments.uploading,
+  saving: t.common.saving,
   saved: new RegExp(t.payments.saved),
 } as const satisfies Partial<MoneyForm>;
 const PACKAGE = {

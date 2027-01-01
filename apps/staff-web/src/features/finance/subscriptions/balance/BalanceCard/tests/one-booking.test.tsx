@@ -118,7 +118,7 @@ describe('BalanceCard: one payment is booked once', () => {
     await vi.waitFor(() => expect(opener()?.disabled).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: t.payments.record }));
     const dialog = within(await screen.findByRole('dialog'));
-    const send = dialog.getByRole<HTMLButtonElement>('button', { name: t.payments.uploading });
+    const send = dialog.getByRole<HTMLButtonElement>('button', { name: t.common.saving });
     expect(send.disabled).toBe(true);
     await answer();
     expect(await screen.findByText(t.payments.saved)).toBeTruthy();

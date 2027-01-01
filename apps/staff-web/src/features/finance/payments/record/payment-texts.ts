@@ -2,6 +2,7 @@ import type { PaymentKind } from '@ab/catalog';
 import { earlierWords } from '@ab/client-core';
 import { dueOf, owedFor, type PaymentView } from '@ab/money';
 import { t } from '@ab/web-kit';
+import type { PaymentInput } from './RecordPaymentDialog.types';
 import {
   apiErrorText,
   moneyText,
@@ -26,8 +27,11 @@ export function dialogTitle(sub: SubscriptionView | null, kind: PaymentKind): st
   return name ? t.payments.mobile.recordFor.replace('{student}', name) : t.payments.record;
 }
 
-export function submitLabel(kind: PaymentKind, saving: boolean): string {
-  if (saving) return t.payments.uploading;
+type Sending = Pick<PaymentInput, 'file' | 'attachments'> & { kind: PaymentKind; saving: boolean };
+
+export function submitLabel({ kind, saving, file, attachments }: Sending): string {
+  const uploads = file !== null || attachments.length > 0;
+  if (saving) return uploads ? t.payments.uploading : t.common.saving;
   return kind === 'refund' ? t.finance.refund : t.payments.record;
 }
 

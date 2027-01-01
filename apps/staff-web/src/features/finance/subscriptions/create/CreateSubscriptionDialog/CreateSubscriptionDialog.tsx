@@ -21,6 +21,7 @@ export function CreateSubscriptionDialog(props: CreateSubscriptionDialogProps) {
       <Dialog
         title={t.subscriptions.new}
         onClose={v.close}
+        held={v.saving}
         actions={
           <CancelActions onClose={v.close} busy={v.saving}>
             <Button type="submit" form={v.formId} disabled={v.saveBlocked}>

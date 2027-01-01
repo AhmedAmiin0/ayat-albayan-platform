@@ -7,10 +7,9 @@ import { transferProblem } from '@/sales-subscribe/lib/sales-errors';
 import { checkTransfer, draftFor, type TransferDraft } from '@/sales-subscribe/lib/transfer-form';
 import type { TransferFormProps } from './TransferForm.types';
 
-const UNREAD: Partial<Record<ReadState, string>> = {
-  failed: t.common.loadFailed,
-  offline: t.mobileFinance.offline,
-};
+/** Why the list is old, once it could not be read. */
+const unreadText = (read: ReadState): string =>
+  read === 'offline' ? t.mobileFinance.offline : t.common.loadFailed;
 
 const labelOf = ({ saving, reading }: { saving: boolean; reading: boolean }): string => {
   if (saving) return t.salesMoney.saving;
@@ -22,7 +21,7 @@ type Sending = Pick<ReturnType<typeof useSalesPayment>, 'error' | 'saving'>;
 /** What the save came to, or else why the list the transfer is entered on is not current. */
 const problemOf = (pay: Sending, { gone, read, entry }: TransferFormProps, unread: boolean) =>
   transferProblem({ error: entry?.draft ? pay.error : null, saving: pay.saving, gone }) ??
-  (unread ? UNREAD[read] : undefined);
+  (unread ? unreadText(read) : undefined);
 
 /** Booked from another screen meanwhile; a transfer that went out from here has its own line. */
 const earlierText = (booked: SalesPaymentView | undefined, known: boolean): string | undefined =>

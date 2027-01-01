@@ -1,2 +1,2 @@
 export { readStateOf, waitsFor } from './read-state';
-export type { ReadState } from './read-state.types';
+export type { ReadState } from './read-state.schemas';

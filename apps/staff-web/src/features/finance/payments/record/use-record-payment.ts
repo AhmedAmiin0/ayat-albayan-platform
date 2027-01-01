@@ -1,4 +1,4 @@
-import type { PaymentKind } from '@ab/catalog';
+import { PAYMENT_KINDS } from '@ab/catalog';
 import {
   bookedOtherwise,
   forgetMoneySaves,
@@ -7,6 +7,7 @@ import {
 } from '@ab/client-core';
 import { paymentCreateSchema, type PaymentRecorded } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { paidAtFor, recordPayment, uploadReceipt } from '@/features/finance/payments/api';
 import { useUploadOnce } from '@/features/finance/payments/attachments/attachments';
@@ -16,7 +17,11 @@ import type { PaymentInput, PaymentTarget } from './RecordPaymentDialog.types';
 
 type Upload = (file: File) => Promise<string>;
 
-const TAKES_BACK: Record<PaymentKind, PaymentKind> = { payment: 'refund', refund: 'payment' };
+const kindSchema = z.enum(PAYMENT_KINDS);
+const takesBack = z
+  .record(kindSchema, kindSchema)
+  .readonly()
+  .decode({ payment: 'refund', refund: 'payment' });
 
 /** The stored paths of the files that go with the payment, uploaded one after another. */
 async function storedFiles({ form, file, attachments }: PaymentInput, upload: Upload) {
@@ -38,7 +43,7 @@ export function useRecordPayment(
   const uploadOnce = useUploadOnce(uploadReceipt);
   /** The sums are as before the save that this one takes back: the next such is a new one. */
   const settleTakenBack = ({ sub: of }: PaymentInput) =>
-    forgetMoneySaves(queryClient, paymentTarget(TAKES_BACK[kind], of));
+    forgetMoneySaves(queryClient, paymentTarget(takesBack[kind], of));
   return useMoneySave<PaymentInput, PaymentRecorded>({
     target: paymentTarget(kind, sub ?? { id: '' }),
     standing: sub?.paid ?? 0,

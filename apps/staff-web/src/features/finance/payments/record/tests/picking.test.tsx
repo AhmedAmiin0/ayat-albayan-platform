@@ -65,7 +65,7 @@ it('student and package stay as they are while their payment is on its way', asy
   await vi.waitFor(() => expect(packages().disabled).toBe(false));
   mockApi.onWrite(() => new Promise<never>(() => undefined));
   fireEvent.click(button(t.payments.record));
-  await vi.waitFor(() => expect(button(t.payments.uploading).disabled).toBe(true));
+  await vi.waitFor(() => expect(button(t.common.saving).disabled).toBe(true));
   expect(packages().disabled).toBe(true);
   expect(button(t.finance.changeStudent).disabled).toBe(true);
 });

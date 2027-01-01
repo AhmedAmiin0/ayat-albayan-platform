@@ -27,13 +27,10 @@ const optionText = (s: SubscriptionView) =>
  */
 export function SubscriptionPicker(props: SubscriptionPickerProps) {
   const { student, onStudent, picked, onPick, locked = false } = props;
-  const { open, current, problem, none } = useSubscriptionPicker(props);
+  const packages = useSubscriptionPicker(props);
+  const { open, current, problem, readAgain, changeStudent, none } = packages;
 
   if (!student) return <StudentPicker onPick={onStudent} />;
-  const changeStudent = () => {
-    onStudent(null);
-    onPick(null);
-  };
   return (
     <div className="grid gap-2">
       <p className="flex items-center gap-2 text-sm">
@@ -65,6 +62,17 @@ export function SubscriptionPicker(props: SubscriptionPickerProps) {
           </Select>
         )}
       </Field>
+      {problem && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="justify-self-start"
+          onClick={readAgain}
+        >
+          {t.common.retry}
+        </Button>
+      )}
     </div>
   );
 }
