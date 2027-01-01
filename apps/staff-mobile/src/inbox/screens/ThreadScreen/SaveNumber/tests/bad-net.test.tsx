@@ -1,5 +1,5 @@
 import { ApiError } from '@ab/client-core';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { PHONE, uid } from '@/inbox/shared/thread-fixtures';
@@ -42,9 +42,9 @@ test.each([
   readChat.mockImplementation(reread);
   await fireEvent.press(button());
   await waitFor(() => expect(readChat).toHaveBeenCalledTimes(1));
-  await act(async () => undefined);
+  // The query cache tells its screens on a timer, so one act tick may not see the button go.
+  await waitFor(() => expect(offers()).toBe(0));
   expect(say).toHaveBeenLastCalledWith({ text: t.inbox.saveNumber.done });
-  expect(offers()).toBe(0);
   await screen.unmount();
   await show(cacheOf(), { client });
   expect(offers()).toBe(0);
