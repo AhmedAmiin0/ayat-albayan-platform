@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import type { GenderRuleView } from '@ab/settings';
+import { genderRuleRoutes, type GenderRuleView } from '@ab/settings';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, callWith } from '../../../../core/http';
-import { genderRuleKeys, genderRuleQuery } from '../gender-rule.query-options';
+import { genderRuleQuery } from '../gender-rule.query-options';
 import { useGenderRuleEditor } from '../use-gender-rule-editor';
 
 const stands: GenderRuleView = {
@@ -17,7 +17,7 @@ const onSaved = vi.fn();
 
 function open(view: GenderRuleView = stands) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(genderRuleKeys.of({}), view);
+  client.setQueryData(genderRuleRoutes.view.key.of({}), view);
   client.setQueryData(['students', 'list'], 'kept');
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
@@ -67,7 +67,7 @@ describe('useGenderRuleEditor: one editor for the web and the phone (R-OPEN-03)'
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(now));
     expect(sent()).toEqual([['PUT', { on: true, seen: false, confirmed: false }]]);
     expect(result.current.isAsking).toBe(false);
-    expect(client.getQueryData(genderRuleKeys.of({}))).toEqual(now);
+    expect(client.getQueryData(genderRuleRoutes.view.key.of({}))).toEqual(now);
   });
 
   it('asks once more before the looser answer, and a no leaves the choice', async () => {
@@ -103,7 +103,7 @@ describe('useGenderRuleEditor: one editor for the web and the phone (R-OPEN-03)'
     await waitFor(() => expect(result.current.error).toBe(refusal));
     expect(result.current).toMatchObject({ isAsking: false, chosen: true });
     expect(onSaved).not.toHaveBeenCalled();
-    expect(client.getQueryState(genderRuleKeys.of({}))?.isInvalidated).toBe(true);
+    expect(client.getQueryState(genderRuleRoutes.view.key.of({}))?.isInvalidated).toBe(true);
     rerender({ ...stands, on: true });
     expect(result.current).toMatchObject({ chosen: true, canSave: false });
     act(() => result.current.choose(false));

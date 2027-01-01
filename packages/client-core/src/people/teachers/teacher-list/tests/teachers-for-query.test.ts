@@ -1,7 +1,8 @@
+import { studentRoutes } from '@ab/shared';
 import { teacherOptionFixture } from '@ab/shared/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { callWith } from '../../../../core/http';
-import { teachersForKeys, teachersForQuery } from '../teachers-for.query-options';
+import { teachersForQuery } from '../teachers-for.query-options';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const listed = [teacherOptionFixture()];
@@ -36,6 +37,8 @@ describe('teachersForQuery: one list of teachers for every page of both apps (R-
   });
 
   it('every list lies under one key, which a write to the students reaches', () => {
-    expect(teachersForKeys.all).toEqual(['students', 'teacher-options']);
+    const { queryKey } = teachersForQuery(call, { id: ID });
+    expect(studentRoutes.teacherOptions.key.all).toEqual(['students', 'teacher-options']);
+    expect(queryKey.slice(0, 2)).toEqual(studentRoutes.teacherOptions.key.all);
   });
 });

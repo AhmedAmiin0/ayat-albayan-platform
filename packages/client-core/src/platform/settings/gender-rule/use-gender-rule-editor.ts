@@ -1,7 +1,6 @@
 import { genderRuleRoutes } from '@ab/settings';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { genderRuleKeys } from './gender-rule.query-options';
 import type { GenderRuleEdit, GenderRuleEditor } from './gender-rule.types';
 
 /** The editor of the rule: the stricter answer is saved at once, the looser one asked once more. */
@@ -15,12 +14,12 @@ export function useGenderRuleEditor({ call, view, onSaved }: GenderRuleEdit): Ge
     mutationFn: (confirmed: boolean) =>
       call({ route: genderRuleRoutes.save, body: { on: chosen, seen: view.on, confirmed } }),
     onSuccess: (now) => {
-      client.setQueryData(genderRuleKeys.of({}), now);
+      client.setQueryData(genderRuleRoutes.view.key.of({}), now);
       // Every list of teachers and the students' page hang on the rule.
       void client.invalidateQueries();
       onSaved(now);
     },
-    onError: () => client.invalidateQueries({ queryKey: genderRuleKeys.all }),
+    onError: () => client.invalidateQueries({ queryKey: genderRuleRoutes.view.key.all }),
     onSettled: () => setIsAsking(false),
   });
   const pick = (on: boolean | null) => {

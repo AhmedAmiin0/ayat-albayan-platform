@@ -1,10 +1,9 @@
 import { queryStateOf, t, type QueryStateKind } from '@ab/web-kit';
 
-const EMPTY_TEXT: Readonly<Record<QueryStateKind, (nobody: string) => string>> = {
+/** Without an entry the list was read, and says that nobody is in it. */
+const EMPTY_TEXT: Partial<Record<QueryStateKind, () => string>> = {
   loading: () => t.common.loading,
   error: () => '',
-  empty: (nobody) => nobody,
-  data: (nobody) => nobody,
 };
 
 interface ListQuery {
@@ -17,6 +16,6 @@ interface ListQuery {
 /** The table's empty line says loading only while loading, never beside a failure. */
 export function studentListState(list: ListQuery, nobody: string = t.common.notFound) {
   const kind = queryStateOf(list);
-  const text = EMPTY_TEXT[list.isPlaceholderData ? 'loading' : kind](nobody);
+  const text = EMPTY_TEXT[list.isPlaceholderData ? 'loading' : kind]?.() ?? nobody;
   return { failed: kind === 'error', emptyText: text };
 }

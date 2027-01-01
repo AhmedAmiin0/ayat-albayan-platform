@@ -10,7 +10,7 @@ export {
   teacherWithTag,
 } from './teacher-list-words';
 export { askedOnceMore, isLeftOut, teachersFor, teachersForAll } from './teachers-for-all';
-export { teachersForKeys, teachersForQuery } from './teachers-for.query-options';
+export { teachersForQuery } from './teachers-for.query-options';
 export { useStepTeachers } from './use-step-teachers';
 export type {
   EmptyChoice,

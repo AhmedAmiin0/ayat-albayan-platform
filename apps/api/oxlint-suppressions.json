@@ -8066,9 +8066,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/modules/teaching/lessons/reschedule/tests/reschedule-one.service.test.ts": {

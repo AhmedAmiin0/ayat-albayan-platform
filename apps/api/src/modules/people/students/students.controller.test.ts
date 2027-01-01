@@ -76,6 +76,13 @@ describe('StudentsController (R-STU-02, R-STU-03)', () => {
     expect(bad.statusCode).toBe(400);
   });
 
+  it('teacher-options: a girl’s list holds women only while the rule is on (R-OPEN-02)', async () => {
+    const teacher = { display_name_ar: 'أبرار', display_name_en: null, programs: ['quran'], status: 'active' };
+    results.teachers = [{ data: [{ ...teacher, id: 't1', gender: 'female' }, { ...teacher, id: 't2', gender: 'male' }] }];
+    const res = await send({ method: 'GET', url: '/students/teacher-options?studentGender=female' });
+    expect([res.statusCode, res.json().map((o: { id: string }) => o.id)]).toEqual([200, ['t1']]);
+  });
+
   it('status-counts returns a count per status', async () => {
     const n = [1, 2, 4, 3, 5, 6, 0, 0];
     results['v_student_list'] = n.map((count) => ({ count }));

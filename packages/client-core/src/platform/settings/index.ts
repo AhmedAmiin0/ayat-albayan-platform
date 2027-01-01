@@ -28,11 +28,7 @@ export {
   type IntegrationCalls,
   type IntegrationSecretSave,
 } from './integrations';
-export {
-  customConfigCalls,
-  type CustomConfigCalls,
-  type CustomConfigSave,
-} from './custom-config';
+export { customConfigCalls, type CustomConfigCalls, type CustomConfigSave } from './custom-config';
 export {
   configEntryCalls,
   type ConfigDescriptionSave,
@@ -41,7 +37,6 @@ export {
 } from './config-entries';
 export { publicConfigCalls, type PublicConfigCalls } from './public-config';
 export {
-  genderRuleKeys,
   genderRuleQuery,
   genderRuleSaveError,
   pickRuleAnswer,
