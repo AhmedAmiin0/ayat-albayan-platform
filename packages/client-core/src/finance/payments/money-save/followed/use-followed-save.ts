@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import type { FollowedSave, MoneySaveMark, MoneySaveOptions, SentSave } from './money-save.types';
-import { repeatedMark } from './repeated-mark';
+import type { FollowedSave, MoneySaveMark, MoneySaveOptions, SentSave } from '../money-save.types';
+import { repeatedMark } from '../repeated-mark';
+import { isAsked, sentWith } from './is-asked';
 
 type Saves<TInput, TAnswer> = readonly SentSave<TInput, TAnswer>[];
 
@@ -17,30 +18,20 @@ function followedBy<TInput, TAnswer>(
   saves: Saves<TInput, TAnswer>,
   { forms, found }: Pick<OpenForm<TInput, TAnswer>, 'forms' | 'found'>,
 ): SentSave<TInput, TAnswer> | undefined {
-  const own = saves.findLast(({ id, mark }) => forms.includes(mark.form) || found.includes(id));
-  return saves.findLast(({ mark }) => mark.clientRequestId === own?.mark.clientRequestId);
-}
-
-type Asking<TInput, TAnswer> = Omit<OpenForm<TInput, TAnswer>, 'found'>;
-
-function isAsked<TInput, TAnswer>(
-  { answer, input, mark }: SentSave<TInput, TAnswer>,
-  { forms, fits, noTwins }: Asking<TInput, TAnswer>,
-): boolean {
-  const inDoubt = mark.moved && !noTwins;
-  const own = forms.includes(mark.form);
-  return !inDoubt && (answer === undefined || !fits || fits(answer, input, own));
+  const own = saves.filter(({ id, mark }) => forms.includes(mark.form) || found.includes(id));
+  const id = own.at(-1)?.mark.clientRequestId;
+  return saves.filter(({ mark }) => mark.clientRequestId === id).at(-1);
 }
 
 /** Settled when the answer comes: what is entered after it does not change what it answered. */
 function useAsked<TInput, TAnswer>(
   save: SentSave<TInput, TAnswer> | undefined,
-  at: Asking<TInput, TAnswer>,
+  asks: (answered: SentSave<TInput, TAnswer>, answer: TAnswer) => boolean,
 ): boolean {
   const [settled, setSettled] = useState<{ id: number; asked: boolean }>();
   if (save?.answer === undefined) return true;
   if (settled?.id === save.id) return settled.asked;
-  const asked = isAsked(save, at);
+  const asked = asks(save, save.answer);
   setSettled({ id: save.id, asked });
   return asked;
 }
@@ -51,8 +42,13 @@ export function useFollowedSave<TInput, TAnswer>(
   at: OpenForm<TInput, TAnswer>,
 ): FollowedSave<TInput, TAnswer> | undefined {
   const followed = followedBy(saves, at);
-  const asked = useAsked(followed, at);
-  return followed && { ...followed, asked };
+  const asked = useAsked(followed, ({ input, mark, ...save }, answer) => {
+    const own = at.forms.includes(mark.form);
+    const bookedBy = sentWith(saves, { input, mark, ...save });
+    const inDoubt = mark.moved === true && !at.noTwins;
+    return !inDoubt && isAsked(answer, { input, own, bookedBy }, at);
+  });
+  return followed && { ...followed, asked, bookedBy: sentWith(saves, followed) };
 }
 
 /**

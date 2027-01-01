@@ -1,4 +1,4 @@
-import { bookedOtherwise, type FollowedSave } from '@ab/client-core';
+import type { FollowedSave } from '@ab/client-core';
 import { netPaid, parseAmount, type PaymentView } from '@ab/money';
 import type { StudentLabel } from '@ab/shared';
 import { useId, useState, type SubmitEvent } from 'react';
@@ -22,20 +22,13 @@ function amountProblem(text: string): string | null {
   return text.trim() ? t.payments.mobile.amountInvalid : t.common.required;
 }
 
-type Sent = Pick<FollowedSave<PaymentInput, PaymentView>, 'asked' | 'input' | 'mark'>;
+type Sent = Pick<FollowedSave<PaymentInput, PaymentView>, 'input' | 'mark'>;
 
 /** The package with an earlier payment, which the sum that it was entered on may count already. */
 function withPayment({ input: { sub }, mark }: Sent, booked: PaymentView): SubscriptionView {
   if (sub.paid !== mark.standing) return sub;
   return { ...sub, paid: netPaid([{ kind: 'payment', amount: sub.paid }, booked]) };
 }
-
-const isEarlier = ({ asked, input }: Sent, booked: PaymentView): boolean =>
-  !asked || bookedOtherwise(input, booked);
-
-/** What an earlier try booked, when that is not what the form asks. */
-const earlierOf = (last: FollowedSave<PaymentInput, PaymentView> | undefined) =>
-  last?.answer && isEarlier(last, last.answer) ? last.answer : null;
 
 export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
   const { subscription, invoiceId, kind = 'payment', onClose, onSaved } = props;
@@ -45,8 +38,8 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
   const [problems, setProblems] = useState(NO_PROBLEMS);
   const { values, ...entry } = usePaymentEntry(subscription, kind);
   const save = useRecordPayment({ sub: picked, kind }, (booked, _input, sent) => {
-    if (isEarlier(sent, booked)) setPicked(withPayment(sent, booked));
-    else onSaved();
+    if (sent.asked) onSaved();
+    else setPicked(withPayment(sent, booked));
   });
   return {
     ...entry,
@@ -59,7 +52,8 @@ export function useRecordPaymentDialog(props: RecordPaymentDialogProps) {
     picked,
     problems,
     saving: save.saving,
-    earlier: earlierOf(save.last),
+    blocked: save.blocked,
+    earlier: save.earlier,
     error: save.error,
     due: dueIn(picked, { kind, currency: values.currency }),
     // Left under way, it could not say what the answer was: a refusal, or another amount booked.

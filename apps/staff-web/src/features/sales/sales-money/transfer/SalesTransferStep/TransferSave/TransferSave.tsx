@@ -11,7 +11,7 @@ export function TransferSave({ formId, ready, saving, family }: TransferSaveProp
     );
   }
   return (
-    <Button type="submit" form={formId} disabled={!ready || saving || family.waits}>
+    <Button type="submit" form={formId} disabled={!ready || family.waits}>
       {saving ? t.salesMoney.saving : t.salesMoney.saveTransfer}
     </Button>
   );

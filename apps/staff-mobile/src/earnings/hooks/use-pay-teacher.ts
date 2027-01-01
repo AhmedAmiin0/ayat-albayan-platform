@@ -1,11 +1,10 @@
 import {
+  type AnsweredSend,
   bookedOtherwise,
   onTheWay,
   teacherEarningCalls,
   uploadOnce,
   useMoneySave,
-  type FollowedSave,
-  type MoneySave,
   type MoneySend,
 } from '@ab/client-core';
 import { sameEarnings, teacherPaymentCreateSchema } from '@ab/money';
@@ -33,26 +32,14 @@ interface PayTeacherOptions {
   onPaid: (replayed: boolean) => void;
 }
 
-interface Sent extends Pick<FollowedSave<PayInput, Answer>, 'asked' | 'input' | 'answer'> {
-  /** All that was sent with its id. */
-  tries: readonly PayInput[];
-}
-
 /**
  * An earlier payment that is not the one sent, or voided since. An answer does not say which
  * lessons it paid, so a try for others leaves that open. Teacher money is EGP.
  */
-const isOther = ({ payment }: Answer, { input, tries }: Sent): boolean =>
+const isOther = ({ payment }: Answer, { input, bookedBy }: AnsweredSend<PayInput>): boolean =>
   payment.voided_at !== null ||
   bookedOtherwise({ amount: input.amount, currency: 'EGP' }, payment) ||
-  tries.some(({ earningIds }) => !sameEarnings(earningIds, input.earningIds));
-
-/** What an earlier try booked in place of what the form asks. */
-function earlierOf(sent: Sent) {
-  const { asked, answer } = sent;
-  if (!answer) return undefined;
-  return !asked || (answer.replayed && isOther(answer, sent)) ? answer.payment : undefined;
-}
+  bookedBy.some(({ earningIds }) => !sameEarnings(earningIds, input.earningIds));
 
 const paidBy = ({ voided_at, amount }: Answer['payment']): number =>
   voided_at === null ? amount : 0;
@@ -94,7 +81,7 @@ export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptio
   const [paidAtFirst] = useState(paid);
   const [paidEarlier, setPaidEarlier] = useState(0);
 
-  const money: MoneySave<PayInput, Answer> = useMoneySave<PayInput, Answer>({
+  const money = useMoneySave<PayInput, Answer>({
     target: payTarget(teacherId),
     standing: paid,
     makeId: requestId,
@@ -117,20 +104,21 @@ export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptio
           refetchType: 'all',
         }),
     },
-    fits: (_answer, sent, own) => fits(sent, own),
+    fits: (answer, sent) =>
+      fits(sent.input, sent.own) && !(answer.replayed && isOther(answer, sent)),
     onAnswer: (answer, _input, sent) => {
-      const found = earlierOf({ ...sent, answer, tries: money.tries });
       // A payment first sent on a lower sum is counted in what the form opened with.
       const counted = Number(sent.mark.standing) < paidAtFirst;
-      if (!found) onPaid(answer.replayed);
-      else if (!counted) setPaidEarlier((sum) => sum + paidBy(found));
+      if (sent.asked) onPaid(answer.replayed);
+      else if (!counted) setPaidEarlier((sum) => sum + paidBy(answer.payment));
     },
   });
-  const { send, saving, last, tries, error } = money;
-  const earlier = last && earlierOf({ ...last, tries });
+  const { send, saving, blocked, last, error } = money;
+  const earlier = money.earlier?.payment;
   return {
     send,
     saving,
+    blocked,
     error,
     earlier,
     /** The sum of all that earlier tries turned out to have paid from this form. */

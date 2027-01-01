@@ -43,7 +43,7 @@ export function useCreateSubscriptionDialog(props: CreateSubscriptionDialogProps
     save.send({ studentId, ...asked, notes: notes.trim() || null });
   };
   return {
-    ...dialogView({ student, saving, pricing }),
+    ...dialogView({ student, saving, blocked: save.blocked, pricing }),
     ...{ formId: useId(), student, setStudent, saving, form, notes, setNotes },
     ...{ price, day, earlier, changed, failure, error, cancelId, setCancelId },
     // Left under way, it could not say what the answer was, nor for which student.

@@ -26,7 +26,7 @@ type PackageInput = Omit<CreateSubscriptionBody, 'clientRequestId'>;
  */
 export function useSaveSubscription({ studentId, entered, onSaved }: PackageToSave) {
   const queryClient = useQueryClient();
-  const { send, saving, last, earlier, error, clear } = usePackageSave<
+  const { send, saving, blocked, last, earlier, error, clear } = usePackageSave<
     PackageInput,
     SubscriptionView
   >({
@@ -47,6 +47,7 @@ export function useSaveSubscription({ studentId, entered, onSaved }: PackageToSa
   return {
     send,
     saving,
+    blocked,
     earlier,
     error,
     changed,

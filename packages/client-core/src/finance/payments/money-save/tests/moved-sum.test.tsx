@@ -31,8 +31,10 @@ describe('useMoneySave: the sum that a lost payment moved itself', () => {
 
   it('counts what the form had booked before the list does, where the form works that out', async () => {
     const app = moneyApp();
-    const first = app.open({ standing: (last) => last?.answer?.amount ?? 0 });
-    await first.press(40);
+    const standing = (last?: { answer: { amount: number } | undefined }) =>
+      last?.answer?.amount ?? 0;
+    const first = app.open({ standing, fits: () => false });
+    await first.press(60);
     await app.asked[0]?.answer({ amount: 40 });
     await first.press(5);
     await app.asked[1]?.lose();

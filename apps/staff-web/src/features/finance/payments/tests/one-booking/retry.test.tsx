@@ -1,3 +1,4 @@
+import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import {
@@ -53,6 +54,20 @@ describe.each(MONEY_FORMS)('$name', (form) => {
     await app.press();
     expect(await app.saved()).toBeTruthy();
     expect(server.sent()).toHaveLength(2);
+    expect(server.booked()).toHaveLength(1);
+  });
+
+  it('pressed again as soon as the button is on after the answer: one booking', async () => {
+    const app = moneyApp(form);
+    await app.open();
+    server.next('held');
+    const stop = app.pressWheneverOn();
+    await vi.waitFor(() => expect(server.held).not.toEqual([]));
+    await vi.waitFor(() => expect(app.waits()).toBe(true));
+    server.held[0]?.answer();
+    await vi.waitFor(() => expect(screen.getByText(form.saved)).toBeTruthy());
+    stop();
+    expect(server.sent()).toHaveLength(1);
     expect(server.booked()).toHaveLength(1);
   });
 

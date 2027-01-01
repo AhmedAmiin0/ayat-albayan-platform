@@ -1,5 +1,10 @@
 import type { PaymentKind } from '@ab/catalog';
-import { forgetMoneySaves, type MoneySaveOptions, useMoneySave } from '@ab/client-core';
+import {
+  bookedOtherwise,
+  forgetMoneySaves,
+  type MoneySaveOptions,
+  useMoneySave,
+} from '@ab/client-core';
 import { paymentCreateSchema, type PaymentView } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
@@ -63,6 +68,7 @@ export function useRecordPayment(
         void staleAfterWrite(queryClient, MONEY_KEY);
       },
     },
+    fits: (booked, { input }) => !bookedOtherwise(input, booked),
     onAnswer,
   });
 }

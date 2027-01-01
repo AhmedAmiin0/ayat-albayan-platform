@@ -1,10 +1,8 @@
 import { riyadhToday } from '@ab/time';
 import { useServerNow } from '../../../../core/clock';
-import type { MoneySave } from '../money-save.types';
 import { useMoneySave } from '../use-money-save';
 import { madeOtherwise } from './made-otherwise';
 import type {
-  AnsweredPackage,
   AskedPackage,
   PackageSave,
   PackageSaveOptions,
@@ -15,13 +13,7 @@ import type {
 const picksOf = ({ pricing, startsOn, customPrice, lessonsUsedBefore }: AskedPackage) =>
   JSON.stringify([pricing, startsOn, customPrice, lessonsUsedBefore]);
 
-type Outcome = 'saved' | 'earlier' | 'cancelled' | 'gone';
-
-/** `fits`: the package is also what the form asks for when the answer comes. */
-function outcomeOf(answered: AnsweredPackage, fits: boolean): Outcome {
-  if (answered.made.status === 'cancelled') return fits ? 'cancelled' : 'gone';
-  return !fits || madeOtherwise(answered) ? 'earlier' : 'saved';
-}
+const isCancelled = ({ status }: SavedPackage): boolean => status === 'cancelled';
 
 /**
  * Rule 8 for a new package. The API answers a repeated id with that package as it is now: one that
@@ -32,30 +24,26 @@ export function usePackageSave<TInput extends AskedPackage, TAnswer extends Save
   ...options
 }: PackageSaveOptions<TInput, TAnswer>): PackageSave<TInput, TAnswer> {
   const today = riyadhToday(useServerNow());
-  const money: MoneySave<TInput, TAnswer> = useMoneySave<TInput, TAnswer>({
+  const stands = (made: TAnswer, input: TInput, own: boolean): boolean => {
+    if (entered === null) return false;
+    if (own) return picksOf(entered) === picksOf(input);
+    return !madeOtherwise({ asked: entered, made, today, tries: [input] });
+  };
+  const money = useMoneySave<TInput, TAnswer>({
     ...options,
     noTwins: true,
-    fits: (made, sent, own) =>
-      entered !== null &&
-      (own
-        ? picksOf(entered) === picksOf(sent)
-        : !madeOtherwise({ asked: entered, made, today, tries: [sent] })),
+    takenBack: isCancelled,
+    fits: (made, { input, own, bookedBy }) =>
+      stands(made, input, own) &&
+      (isCancelled(made) || !madeOtherwise({ made, asked: input, today, tries: bookedBy })),
     onAnswer: (made, asked, sent) => {
-      const told: Record<Outcome, () => void> = {
-        saved: () => options.onAnswer?.(made, asked, sent),
-        earlier: () => undefined,
-        cancelled: () => money.send(asked),
-        gone: () => undefined,
-      };
-      told[outcomeOf({ made, asked, today, tries: money.tries }, sent.asked)]();
+      if (sent.asked) options.onAnswer?.(made, asked, sent);
     },
   });
-  const { last, tries } = money;
-  const made = last?.answer;
-  const outcome = made && outcomeOf({ made, asked: last.input, today, tries }, last.asked);
+  const { finished, last, earlier } = money;
   return {
     ...money,
-    saved: outcome === 'saved' ? made : undefined,
-    earlier: outcome === 'earlier' ? made : undefined,
+    saved: finished ? last?.answer : undefined,
+    earlier: earlier && !isCancelled(earlier) ? earlier : undefined,
   };
 }

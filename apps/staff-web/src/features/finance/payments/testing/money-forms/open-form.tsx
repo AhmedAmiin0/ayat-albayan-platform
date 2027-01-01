@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { pressedWheneverOn } from '@/test/pressed-whenever-on';
 import { signedIn } from '@/test/signed-in';
 import type { MoneyForm } from './money-forms.types';
 
@@ -29,6 +30,7 @@ export function moneyApp(form: MoneyForm) {
       for (let i = 0; i < times; i += 1) fireEvent.click(target);
       await Promise.resolve();
     });
+  const pressWheneverOn = () => pressedWheneverOn(button(form.press));
   const open = async () => {
     const page = <QueryClientProvider client={client}>{form.page()}</QueryClientProvider>;
     const { unmount } = render(page);
@@ -42,6 +44,7 @@ export function moneyApp(form: MoneyForm) {
     entry,
     open,
     press,
+    pressWheneverOn,
     write: (value: string) => fireEvent.change(entry(), { target: { value } }),
     failed: () => vi.waitFor(() => expect(dialog().getAllByRole('alert')).not.toEqual([])),
     cancel: () => fireEvent.click(button(t.common.cancel)),

@@ -55,6 +55,7 @@ async function press(form: Form, over: Partial<PaymentInput> = {}) {
   const before = bodies().length;
   await act(async () => form.current.send({ ...input, ...over }));
   await waitFor(() => expect(bodies()).toHaveLength(before + 1));
+  await act(async () => new Promise((drawn) => setTimeout(drawn, 0)));
   await waitFor(() => expect(form.current.saving).toBe(false));
 }
 
@@ -123,6 +124,8 @@ test('a second press beside the first leaves the next payment its own id, kept o
 test('the payment after a booked one uploads its files anew: the first one holds the old paths', async () => {
   let n = 0;
   mockUpload.mockImplementation(async () => `up-${(n += 1)}.jpg`);
+  // An earlier try booked 40 each time: the form stays, and its next press is a payment of its own.
+  mockApi.onWrite(() => payment({ amount: 40 }));
   const { form } = await open();
   await press(form, { receipt: slip });
   await press(form, { receipt: slip });

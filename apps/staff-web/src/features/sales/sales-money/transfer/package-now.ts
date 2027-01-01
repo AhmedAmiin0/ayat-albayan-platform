@@ -35,11 +35,6 @@ export function offeredWith(packages: readonly Package[], sub: Package | undefin
   return all.map((pkg) => (pkg.id === sub.id ? sub : pkg));
 }
 
-const isOtherAmount = ({ amount, sub }: TransferInput, booked: SalesPaymentView): boolean =>
-  bookedOtherwise({ amount, currency: sub.currency }, booked);
-
-/** What an earlier try booked, once the form's last transfer was answered with that. */
-export function bookedEarlier(last: SentTransfer | undefined): SalesPaymentView | null {
-  if (!last?.answer) return null;
-  return !last.asked || isOtherAmount(last.input, last.answer) ? last.answer : null;
-}
+/** The transfer was booked as it was sent, and is not an earlier try with another amount. */
+export const isBookedAsSent = (booked: SalesPaymentView, { amount, sub }: TransferInput): boolean =>
+  !bookedOtherwise({ amount, currency: sub.currency }, booked);

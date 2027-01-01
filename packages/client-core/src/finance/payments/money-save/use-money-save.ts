@@ -1,10 +1,7 @@
-import {
-  type Mutation,
-  useMutation,
-  useMutationState,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { isFinished, useAnswerTold, useFollowedSave, useLostBefore, useVisit } from './followed';
+import { isOutOfDate } from './is-out-of-date';
 import type {
   FollowedSave,
   MoneySave,
@@ -13,26 +10,11 @@ import type {
   SentSave,
 } from './money-save.types';
 import { movedBy, repeatedMark } from './repeated-mark';
-import { MONEY_SAVES, savesKey } from './saves-key';
-import { useAnswerTold } from './use-answer-told';
-import { useFollowedSave, useLostBefore } from './use-followed-save';
-import { useVisit } from './use-visit';
+import { savesKey } from './saves-key';
+import { useSaves } from './use-saves';
 
 /** How long a save without an answer is known after its form closed; the sums are read by then. */
 export const REMEMBERED_MS = 60 * 60 * 1000;
-
-type Sent<TInput, TAnswer> = Mutation<TAnswer, Error, MoneySend<TInput>>;
-
-const sentSave = <TInput, TAnswer>({
-  mutationId,
-  state,
-}: Sent<TInput, TAnswer>): SentSave<TInput, TAnswer>[] => {
-  const { variables, status, data, error } = state;
-  return variables ? [{ ...variables, id: mutationId, status, answer: data, error }] : [];
-};
-
-const idOf = (sent: { mark: { clientRequestId: string } } | undefined): string =>
-  sent?.mark.clientRequestId ?? '';
 
 function standingAt<TInput, TAnswer, TShown>(
   { standing }: Pick<MoneySaveOptions<TInput, TAnswer, TShown>, 'standing'>,
@@ -40,6 +22,15 @@ function standingAt<TInput, TAnswer, TShown>(
 ) {
   return typeof standing === 'function' ? standing(last) : standing;
 }
+
+const isPending = ({ status }: SentSave<unknown, unknown>): boolean => status === 'pending';
+
+/** What the form shows of the save it follows. */
+const shownOf = <TInput, TAnswer>(last: FollowedSave<TInput, TAnswer> | undefined) => ({
+  last,
+  error: last?.error ?? null,
+  earlier: last && !last.asked ? last.answer : undefined,
+});
 
 /**
  * Rule 8 for every form that records money. Its id lives beside the save in the mutation cache and
@@ -49,47 +40,45 @@ function standingAt<TInput, TAnswer, TShown>(
 export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   options: MoneySaveOptions<TInput, TAnswer, TShown>,
 ): MoneySave<TInput, TAnswer> {
-  const { target, makeId, save, effects, fits, noTwins, onAnswer } = options;
+  const { target, makeId, save, effects, fits, noTwins, onAnswer, takenBack } = options;
   const client = useQueryClient();
-  const mutationKey = savesKey(target);
   const [cleared, setCleared] = useState<number>();
   const { mutate } = useMutation({
     ...effects,
-    mutationKey,
+    mutationKey: savesKey(target),
     gcTime: REMEMBERED_MS,
     // Offline it fails at once and says so; a paused one would hold the form without a word.
     networkMode: 'always',
     mutationFn: ({ input, mark }: MoneySend<TInput>) => save(input, mark.clientRequestId),
   });
-  // All of them, filtered here: useMutationState does not look again when only its filter changes.
-  const saves = useMutationState<SentSave<TInput, TAnswer>[], Sent<TInput, TAnswer>>({
-    filters: { mutationKey: MONEY_SAVES },
-    select: sentSave,
-  })
-    .flat()
-    .filter((sent) => sent.mark.target === target);
+  const saves = useSaves<TInput, TAnswer>(target);
   const { form, forms, found, waited } = useVisit(target, saves);
   const followed = useFollowedSave(saves, { forms, found, fits, noTwins });
   const last = followed?.id === cleared ? undefined : followed;
-  useAnswerTold(last, onAnswer);
   const standing = standingAt(options, last);
   const lostBefore = useLostBefore(saves, { target, form, standing });
-  const follows = [...lostBefore, idOf(followed)];
+  const follows = [...lostBefore, followed?.mark.clientRequestId ?? ''];
   const repeated = repeatedMark(saves, { form, follows, standing });
 
-  const send = (input: TInput) => {
-    // Asked at the press itself: a second press before the redraw finds the first one.
-    if (client.isMutating({ mutationKey }) > 0) return;
+  const post = (input: TInput) => {
     const mark = repeated ?? { target, clientRequestId: makeId(), standing, form, moved: false };
     mutate({ input, mark: { ...mark, form, moved: movedBy(mark, { form, standing, waited }) } });
   };
+  const untold = useAnswerTold(last, (answer, input, sent) =>
+    sent.asked && takenBack?.(answer) ? post(input) : onAnswer?.(answer, input, sent),
+  );
+  const saving = untold || saves.some(isPending);
+  const finished = isFinished(last, saves, { form, waited, takenBack });
+  const blocked = [saving, finished].includes(true);
   return {
-    send,
+    ...shownOf(last),
+    send: (input) => {
+      if (!blocked && !isOutOfDate(client, { target, drawn: saves })) post(input);
+    },
     known: repeated !== null,
-    saving: saves.some(({ status }) => status === 'pending'),
-    last,
-    tries: saves.filter((sent) => idOf(sent) === idOf(last)).map(({ input }) => input),
-    error: last?.error ?? null,
+    saving,
+    finished,
+    blocked,
     clear: () => setCleared(followed?.id),
   };
 }

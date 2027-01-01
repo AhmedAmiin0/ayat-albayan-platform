@@ -14,6 +14,7 @@ import {
   press,
 } from '@/earnings/testing/pay-screen';
 import { createTestQueryClient } from '@/test/query';
+import { touched } from '@/test/touch-again';
 
 // A teacher is paid once, whatever happens to the answer or to the form.
 const mockApi = mockCall();
@@ -132,6 +133,16 @@ test('two quick presses are one request', async () => {
   });
   await sent(1);
   await server.answers();
+  expect(await screen.findByText(e.saved)).toBeTruthy();
+  expect(server.ids()).toHaveLength(1);
+});
+
+test('touched again just after the answer: one payment', async () => {
+  const server = earningsServer(mockApi);
+  await openAndEnter(client, 40);
+  const button = await touched(e.confirm);
+  await server.answers();
+  await button.again();
   expect(await screen.findByText(e.saved)).toBeTruthy();
   expect(server.ids()).toHaveLength(1);
 });

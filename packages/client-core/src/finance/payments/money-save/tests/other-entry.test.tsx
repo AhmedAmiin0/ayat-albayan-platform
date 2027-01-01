@@ -68,7 +68,10 @@ describe('useMoneySave: whether a booking is what the open form asked for', () =
     await press(40);
     expect(fits).not.toHaveBeenCalled();
     await app.asked[0]?.answer({ amount: 40 });
-    expect(fits).toHaveBeenCalledWith({ amount: 40 }, { amount: 40 }, true);
+    expect(fits).toHaveBeenCalledWith(
+      { amount: 40 },
+      { input: { amount: 40 }, own: true, bookedBy: [{ amount: 40 }] },
+    );
     expect(form.current.last?.asked).toBe(false);
   });
 });

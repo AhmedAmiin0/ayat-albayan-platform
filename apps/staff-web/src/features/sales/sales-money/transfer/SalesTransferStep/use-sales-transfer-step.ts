@@ -32,7 +32,7 @@ const bookedText = ({ amount, currency }: SalesPaymentView): string =>
   t.payments.bookedEarlier.replace('{amount}', moneyText(amount, currency));
 
 interface Outcome {
-  earlier: SalesPaymentView | null;
+  earlier: SalesPaymentView | undefined;
   error: Error | null;
 }
 
@@ -54,7 +54,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
   const bind = bindFor(props, picked);
   const listed = listedNow(props, picked);
   const save = useSalesPayment({ subscriptionId: picked?.id ?? '', listed, bind, onSaved });
-  const { sub, saving } = save;
+  const { sub, saving, blocked } = save;
   const family = useFamilyRead(chat, save.known);
   const form = entry.formOf(sub);
   const attachments = attachmentsFor(entry.attachments, sub?.id ?? '');
@@ -73,9 +73,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
     save.send({ sub, amount, form, attachments });
   };
   return {
-    formId,
-    sub,
-    saving,
+    ...{ formId, sub, saving, blocked },
     family,
     offered: offeredWith(packages, sub),
     close: heldClose(saving, onClose),

@@ -1,4 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { touched } from '@/test/touch-again';
 import { bookedOnce } from './booked-once';
 import { openFilled } from './open-form';
 import type { MoneyForm } from './one-booking.types';
@@ -56,6 +57,16 @@ async function twoQuickPresses(form: MoneyForm) {
   await bookedOnce(form, 1);
 }
 
+async function touchedAfterTheAnswer(form: MoneyForm) {
+  await openFilled(form, 'held');
+  const button = await touched(form.words.save);
+  await form.server.answer();
+  await button.again();
+  await waitFor(form.told);
+  await button.again();
+  await bookedOnce(form, 1);
+}
+
 async function awayDuringSave(form: MoneyForm) {
   const at = await openFilled(form, 'held');
   await at.press();
@@ -83,6 +94,7 @@ export const ONE_BOOKING: Readonly<Record<string, (form: MoneyForm) => Promise<v
   '4 closed during the save and opened again: it waits, and is told the answer': closedDuringSave,
   '4 closed after a lost answer and opened again on the old state': closedAfterLostAnswer,
   '5 two quick presses: one request': twoQuickPresses,
+  '5 touched again just after the answer: one request': touchedAfterTheAnswer,
   '6 back from the background during the save': awayDuringSave,
   '6 back from the background after a lost answer': awayAfterLostAnswer,
 };

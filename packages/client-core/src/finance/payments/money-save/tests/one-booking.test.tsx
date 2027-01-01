@@ -54,7 +54,8 @@ describe('useMoneySave: a payment is booked once', () => {
     const second = app.open({ standing: 40 });
     await second.press(60);
     await app.asked[1]?.answer({ amount: 60 });
-    await second.press(5);
+    second.close();
+    await app.open({ standing: 100 }).press(5);
     expect(app.ids()).toEqual(['r1', 'r2', 'r3']);
   });
 
@@ -83,16 +84,17 @@ describe('useMoneySave: a payment is booked once', () => {
 
   it('repeats the lost id whatever is filled in by then, and knows all that went out with it', async () => {
     const app = moneyApp();
-    const { form, press } = app.open();
+    const fits = ({ amount }: { amount: number }) => amount === 60;
+    const { form, press } = app.open({ fits });
     await press(40);
     await app.asked[0]?.lose();
     await press(60);
     expect(app.ids()).toEqual(['r1', 'r1']);
-    expect(form.current.tries).toEqual([{ amount: 40 }, { amount: 60 }]);
+    expect(form.current.last?.bookedBy).toEqual([{ amount: 40 }, { amount: 60 }]);
     await app.asked[1]?.answer({ amount: 40 });
     await press(60);
     expect(app.ids()).toEqual(['r1', 'r1', 'r2']);
-    expect(form.current.tries).toEqual([{ amount: 60 }]);
+    expect(form.current.last?.bookedBy).toEqual([{ amount: 60 }]);
   });
 
   it('two forms are open, the second one pays: the first still repeats its lost id', async () => {

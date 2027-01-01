@@ -14,6 +14,7 @@ import {
   record,
 } from '@/payments/testing/payment-form';
 import { createTestQueryClient } from '@/test/query';
+import { touched } from '@/test/touch-again';
 
 // A payment is booked once, whatever happens to its answer or to its screen.
 const mockApi = mockCall();
@@ -109,6 +110,18 @@ test('two quick presses are one request', async () => {
     onPress({});
   });
   await expectOneBooking(server, 1);
+});
+
+test('touched again just after the answer: one booking', async () => {
+  const server = paymentServer(mockApi);
+  await openAndEnter(client);
+  const button = await touched(m.record);
+  await server.answers();
+  await button.again();
+  await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
+  expect(screen.queryByRole('button', { name: m.record, disabled: false })).toBeNull();
+  await button.again();
+  expect(server.ids()).toHaveLength(1);
 });
 
 test('a read begun before the booking answers after it: what is paid is not shown as owed', async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OPEN_SUB, paymentView } from '@/features/sales/sales-money/sales-money-fixture';
-import { bookedEarlier, offeredWith, packageNow } from './package-now';
+import { isBookedAsSent, offeredWith, packageNow } from './package-now';
 import type { SentTransfer } from './transfer.types';
 
 const PAID_80 = { ...OPEN_SUB, paid: 80, due: 210 };
@@ -10,6 +10,7 @@ const OTHER = { ...OPEN_SUB, id: 'other' };
 const sent = (amount: number, booked?: number): SentTransfer => ({
   id: 1,
   asked: true,
+  bookedBy: [],
   status: booked === undefined ? 'error' : 'success',
   error: null,
   answer: booked === undefined ? undefined : { ...paymentView(), amount: booked },
@@ -61,11 +62,12 @@ describe('offeredWith: the packages to pick from', () => {
   });
 });
 
-describe('bookedEarlier: what an earlier try booked', () => {
-  it('is told only when it is another amount than the one sent', () => {
-    expect(bookedEarlier(sent(65, 80))?.amount).toBe(80);
-    expect(bookedEarlier(sent(80, 80))).toBeNull();
-    expect(bookedEarlier(sent(80))).toBeNull();
-    expect(bookedEarlier(undefined)).toBeNull();
+describe('isBookedAsSent: whether the answer is this transfer', () => {
+  it('is not with another amount or currency than the one sent', () => {
+    const { input } = sent(80);
+    const booked = { ...paymentView(), amount: 80, currency: OPEN_SUB.currency };
+    expect(isBookedAsSent(booked, input)).toBe(true);
+    expect(isBookedAsSent({ ...booked, amount: 65 }, input)).toBe(false);
+    expect(isBookedAsSent({ ...booked, currency: 'USD' }, input)).toBe(false);
   });
 });

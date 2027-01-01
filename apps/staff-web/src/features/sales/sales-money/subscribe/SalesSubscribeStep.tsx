@@ -92,7 +92,7 @@ export function SalesSubscribeStep(props: SalesSubscribeStepProps) {
             <Button
               type="submit"
               form={formId}
-              disabled={!chosen || (online ? !pay.ready : saving)}
+              disabled={!chosen || (online ? !pay.ready : save.blocked)}
             >
               {online ? onlineLabel : bankLabel}
             </Button>

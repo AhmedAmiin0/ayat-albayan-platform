@@ -48,6 +48,4 @@ export interface PackageSaveOptions<TInput, TAnswer> extends Omit<
 export interface PackageSave<TInput, TAnswer> extends MoneySave<TInput, TAnswer> {
   /** The package that the form's last save made. */
   saved: TAnswer | undefined;
-  /** The package of an earlier try, which that save was answered with; its own was not made. */
-  earlier: TAnswer | undefined;
 }

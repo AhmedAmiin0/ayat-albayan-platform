@@ -46,7 +46,8 @@ function setup() {
   client.setQueryData(otherKey, page([]));
   client.setQueryData(balanceKey, balanceOf(sub));
   const wrapper = queryWrapper(client);
-  const open = () => renderHook(() => useRecordPayment({ studentId: 's1', sub, typed: null }), { wrapper });
+  const open = () =>
+    renderHook(() => useRecordPayment({ studentId: 's1', sub, typed: null }), { wrapper });
   return { client, open };
 }
 const ids = (data: unknown) =>
@@ -118,7 +119,7 @@ test('a failed upload never records the payment', async () => {
   expect(ids(client.getQueryData(listKey))).toEqual(['p1']);
 });
 
-test('a lost reply: the retry re-sends the same clientRequestId; the next payment gets a new one', async () => {
+test('a lost reply: the retry re-sends the same clientRequestId; a form opened for the next payment makes its own', async () => {
   mockApiSend.mockRejectedValueOnce(new TypeError('Network request failed'));
   const { open } = setup();
   const { result } = await open();
@@ -128,10 +129,11 @@ test('a lost reply: the retry re-sends the same clientRequestId; the next paymen
   await act(async () => result.current.send(input));
   await waitFor(() => expect(result.current.finished).toBe(true));
   await act(async () => result.current.send({ ...input, amount: 50 }));
+  expect(mockApiSend).toHaveBeenCalledTimes(2);
+  const opened = await open();
+  await act(async () => opened.result.current.send({ ...input, amount: 50 }));
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(3));
-  const [lost, retry, next] = mockApiSend.mock.calls.map(
-    (c) => (c[2] as { clientRequestId: string }).clientRequestId,
-  );
+  const [lost, retry, next] = mockApiSend.mock.calls.map((c) => c[2]?.clientRequestId);
   expect(retry).toBe(lost);
   expect(next).not.toBe(lost);
 });

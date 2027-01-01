@@ -16,7 +16,12 @@ export function SalesTransferStep(props: SalesTransferStepProps) {
       onClose={close}
       actions={
         <CancelActions onClose={close} busy={saving}>
-          <TransferSave formId={formId} ready={Boolean(sub)} saving={saving} family={step.family} />
+          <TransferSave
+            formId={formId}
+            ready={Boolean(sub) && !step.blocked}
+            saving={saving}
+            family={step.family}
+          />
         </CancelActions>
       }
     >

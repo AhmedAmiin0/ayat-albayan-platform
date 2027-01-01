@@ -63,7 +63,7 @@ export function usePayDialog(props: PayDialogProps) {
     messages: messagesFor(ceiling),
     today: paidAtDay(),
     dayHint: dateLabel(day),
-    blocked: ceiling <= 0 || saving,
+    blocked: ceiling <= 0 || save.blocked,
     summary: summaryOf(selected.size, save.owed),
     busy: saving,
     // Left under way, it could not say what the answer was.

@@ -80,7 +80,7 @@ test('a failed POST then a retry: same clientRequestId, the receipt is not uploa
   expect(first?.earningIds).toBeUndefined();
 });
 
-test('after success the next payment gets a new clientRequestId; the teacher’s earnings refetch', async () => {
+test('after success a form opened anew gets a new clientRequestId; the teacher’s earnings refetch', async () => {
   mockApiSend.mockResolvedValue({ payment: PAYMENT, replayed: false });
   const client = createTestQueryClient();
   const spy = jest.spyOn(client, 'invalidateQueries');
@@ -88,6 +88,9 @@ test('after success the next payment gets a new clientRequestId; the teacher’s
   await act(async () => result.current.send(input));
   await waitFor(() => expect(onPaid).toHaveBeenCalledTimes(1));
   await act(async () => result.current.send(input));
+  expect(mockApiSend).toHaveBeenCalledTimes(1);
+  const opened = await open(client);
+  await act(async () => opened.result.current.send(input));
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledTimes(2));
   const [a, b] = mockApiSend.mock.calls.map(
     (c) => (c[2] as { clientRequestId: string }).clientRequestId,

@@ -1,6 +1,6 @@
 export interface TransferSaveProps {
   formId: string;
-  /** A package is picked. */
+  /** A package is picked and its transfer can be sent. */
   ready: boolean;
   saving: boolean;
   family: {

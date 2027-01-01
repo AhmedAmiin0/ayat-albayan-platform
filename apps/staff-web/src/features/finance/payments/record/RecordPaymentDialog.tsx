@@ -24,7 +24,7 @@ export function RecordPaymentDialog(props: RecordPaymentDialogProps) {
       onClose={pay.close}
       actions={
         <CancelActions onClose={pay.close} busy={pay.saving}>
-          <Button type="submit" form={pay.formId} disabled={!picked || pay.saving}>
+          <Button type="submit" form={pay.formId} disabled={!picked || pay.blocked}>
             {submitLabel(pay.kind, pay.saving)}
           </Button>
         </CancelActions>

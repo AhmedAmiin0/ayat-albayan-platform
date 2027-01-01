@@ -7,7 +7,7 @@ import {
   recordSalesPayment,
   refreshAfterSalesWrite,
 } from '@/features/sales/sales-money/api';
-import { bookedEarlier, packageNow } from './package-now';
+import { isBookedAsSent, packageNow } from './package-now';
 import type { TransferInput } from './transfer.types';
 import { useReceiptPaths } from './use-receipt-paths';
 
@@ -44,13 +44,10 @@ export function useSalesPayment({ subscriptionId, listed, bind, onSaved }: Sales
         ...bind,
       }),
     effects: { onSettled: () => void refreshAfterSalesWrite(client) },
+    fits: (payment, { input }) => isBookedAsSent(payment, input),
     onAnswer: (payment, _input, sent) => {
-      if (!bookedEarlier(sent)) onSaved(payment);
+      if (sent.asked) onSaved(payment);
     },
   });
-  return {
-    ...save,
-    sub: packageNow(listed, save.last),
-    earlier: bookedEarlier(save.last),
-  };
+  return { ...save, sub: packageNow(listed, save.last) };
 }

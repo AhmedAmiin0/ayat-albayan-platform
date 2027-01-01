@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { SentSave } from './money-save.types';
+import type { SentSave } from '../money-save.types';
 
 type Saves = readonly SentSave<unknown, unknown>[];
 

@@ -88,8 +88,8 @@ describe('useMoneySave: what the open form is told', () => {
     await app.asked[1]?.answer(BOOKED);
     expect(behind.onAnswer.mock.calls).toEqual([[BOOKED, { amount: 40 }]]);
     expect(behind.form.current).toMatchObject({ error: null, last: { answer: BOOKED } });
-    await behind.press(5);
-    expect(app.ids()).toEqual(['r1', 'r1', 'r2']);
+    await behind.press(40);
+    expect(app.ids()).toEqual(['r1', 'r1']);
   });
 
   it('tells no answer twice, whatever else the form has shown and told meanwhile', async () => {

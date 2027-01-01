@@ -28,9 +28,19 @@ export interface SentSave<TInput, TAnswer> extends MoneySend<TInput> {
   error: Error | null;
 }
 
+/** A send whose answer is here, as the open form is asked about it. */
+export interface AnsweredSend<TInput> {
+  input: TInput;
+  /** This form sent it, and has not found it on its way. */
+  own: boolean;
+  /** What may have booked it: all that was sent with its id. */
+  bookedBy: readonly TInput[];
+}
+
 /** The save that an open form follows: its last own one, or the one it found on its way. */
-export interface FollowedSave<TInput, TAnswer> extends SentSave<TInput, TAnswer> {
-  /** Its booking is what the form asked for, as far as can be told; settled with the answer. */
+export interface FollowedSave<TInput, TAnswer>
+  extends SentSave<TInput, TAnswer>, Pick<AnsweredSend<TInput>, 'bookedBy'> {
+  /** Its booking is what the form asked for; settled with the answer. */
   asked: boolean;
 }
 
@@ -49,11 +59,10 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
   makeId: () => string;
   save: (input: TInput, clientRequestId: string) => Promise<TAnswer>;
   effects?: MoneySaveEffects<TInput, TAnswer, TShown>;
-  /**
-   * Whether what a save booked is what stands in the form when its answer comes; left out: yes.
-   * `own`: this form sent it, and has not found it on its way.
-   */
-  fits?: (answer: TAnswer, input: TInput, own: boolean) => boolean;
+  /** Whether what a save booked is what stands in the form when its answer comes; left out: yes. */
+  fits?: (answer: TAnswer, sent: AnsweredSend<TInput>) => boolean;
+  /** What was booked is taken back since: an entry that asked for it is sent anew, as its own. */
+  takenBack?: (answer: TAnswer) => boolean;
   /** The server refuses a second one like it, so a sum that has moved raises no doubt. */
   noTwins?: boolean;
   /** Tells the open form the answer: to its own save, or to one it found on its way. */
@@ -61,16 +70,20 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
 }
 
 export interface MoneySave<TInput, TAnswer> {
-  /** Does nothing while a save of the target is on its way. */
+  /** Does nothing while the form is `blocked`. */
   send: (input: TInput) => void;
-  /** A save of the target is on its way, from this form or from an earlier one. */
+  /** A save of the target is on its way, from any form, or its answer is not told here yet. */
   saving: boolean;
+  /** The form's save was answered as asked: it sends nothing more until it is opened anew. */
+  finished: boolean;
+  /** `saving` or `finished`: the button is off. */
+  blocked: boolean;
+  /** What an earlier try booked in place of what the form asked for. */
+  earlier: TAnswer | undefined;
   /** The next press repeats a save without an answer: only a new one needs the sums of now. */
   known: boolean;
   /** The save this form follows: its last own one, or the one it found on its way. */
   last: FollowedSave<TInput, TAnswer> | undefined;
-  /** What was sent with the id of that save, by any form; it books only the first that arrived. */
-  tries: readonly TInput[];
   /** Why that save failed. */
   error: Error | null;
   /** Clears what the last save came to off the form; its id stays known. */
