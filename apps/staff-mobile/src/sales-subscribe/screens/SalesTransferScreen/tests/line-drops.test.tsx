@@ -61,7 +61,7 @@ beforeEach(() => {
   line.up = true;
   mockApi.onRead(() => overTheLine(familyOf(kid({ open: [openSub()] }))));
   mockApi.onWrite(({ path }) =>
-    path === '/sales/payments' ? overTheLine(salesPayment()) : signed,
+    path === '/sales/payments' ? overTheLine({ ...salesPayment(), amount: 100 }) : signed,
   );
   mockUpload.mockReset().mockResolvedValue({ data: { path: signed.path }, error: null });
   const picked = { canceled: false as const, assets: [slip] };

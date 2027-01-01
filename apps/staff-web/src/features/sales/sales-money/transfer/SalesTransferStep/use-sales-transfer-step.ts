@@ -13,7 +13,7 @@ import { attachmentsFor } from '@/features/sales/sales-money/transfer/receipt';
 import { useSalesPayment } from '@/features/sales/sales-money/transfer/use-sales-payment';
 import type { SalesTransferStepProps } from './SalesTransferStep.types';
 import type { TransferEntryProps } from './TransferEntry';
-import { useFamilyRead } from './use-family-read';
+import { familyRead, useFamilyList } from './use-family-read';
 import { useTransferForm } from './use-transfer-form';
 
 type Package = SalesMoneySubscriptionView;
@@ -49,7 +49,7 @@ interface Outcome {
 /** What the last transfer came to when it is not the one entered, and why the list is old. */
 function problemsOf(
   { earlier, error }: Outcome,
-  family: Pick<ReturnType<typeof useFamilyRead>, 'current' | 'problem'>,
+  family: Pick<ReturnType<typeof familyRead>, 'current' | 'problem'>,
   left: number,
 ): string[] {
   const booked = earlier && bookedText(earlier, family.current ? left : undefined);
@@ -64,23 +64,38 @@ const errorsOf = (amount: number, day: string): EntryErrors => ({
   dayError: dayProblem(day),
 });
 
+interface Paying {
+  picked: Package | undefined;
+  onEarlier: () => void;
+}
+
+/** The transfer's save, on the family's list as it was read last. */
+function useTransferSave(props: SalesTransferStepProps, { picked, onEarlier }: Paying) {
+  const bind = bindFor(props, picked);
+  const list = useFamilyList(props.chat);
+  const save = useSalesPayment({
+    subscriptionId: picked?.id ?? '',
+    listed: listedNow(props, picked),
+    current: list.current,
+    bind,
+    onSaved: props.onSaved,
+    onEarlier,
+  });
+  return { ...save, bind, family: familyRead(list, save.known) };
+}
+
 /** A smaller amount leaves the package unpaid but still saves (R-ASST-04). */
 export function useSalesTransferStep(props: SalesTransferStepProps) {
-  const { fixed, packages, chat, onClose, onSaved } = props;
-  const maxBytes = useUploadMaxBytes();
+  const { fixed, packages, onClose } = props;
   const [picked, setPicked] = useState(() => fixed ?? onlyOne(packages));
   // Riyadh's day when the dialog opened, held (as SalesSubscribeStep): the default day and the
   // date field's max. A dialog left open past midnight keeps it until it is opened again.
   const today = todayIn('Asia/Riyadh', useServerNow());
   const entry = useTransferForm(picked, today);
   const [errors, setErrors] = useState<EntryErrors>({ amountError: null, dayError: null });
-  const bind = bindFor(props, picked);
-  const listed = listedNow(props, picked);
   const onEarlier = () => entry.setForm({ amount: '' });
-  const pays = { subscriptionId: picked?.id ?? '', listed, bind };
-  const save = useSalesPayment({ ...pays, onSaved, onEarlier });
-  const { sub, saving, blocked } = save;
-  const family = useFamilyRead(chat, save.known);
+  const save = useTransferSave(props, { picked, onEarlier });
+  const { sub, saving, family, bind } = save;
   const form = entry.formOf(sub);
   const attachments = attachmentsFor(entry.attachments, sub?.id ?? '');
 
@@ -99,7 +114,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
     save.send({ sub, amount, form, attachments });
   };
   return {
-    ...{ formId: useId(), sub, saving, blocked },
+    ...{ formId: useId(), sub, saving, blocked: save.blocked },
     family,
     offered: offeredWith(packages, sub),
     close: heldClose(saving, onClose),
@@ -114,7 +129,7 @@ export function useSalesTransferStep(props: SalesTransferStepProps) {
       saving,
       attachments,
       setAttachments: entry.setAttachments,
-      maxBytes,
+      maxBytes: useUploadMaxBytes(),
       bind,
     },
   };

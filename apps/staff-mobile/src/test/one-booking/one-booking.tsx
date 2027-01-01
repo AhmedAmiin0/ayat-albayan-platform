@@ -47,7 +47,7 @@ async function closedAfterLostAnswer(form: MoneyForm) {
   const again = await at.reopen();
   await again.fill();
   await again.press();
-  await bookedOnce(form, 2);
+  await bookedOnce({ ...form, told: form.found ?? form.told }, 2);
 }
 
 async function twoQuickPresses(form: MoneyForm) {

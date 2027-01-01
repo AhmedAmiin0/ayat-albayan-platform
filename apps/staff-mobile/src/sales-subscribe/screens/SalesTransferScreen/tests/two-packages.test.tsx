@@ -100,7 +100,7 @@ test('booked while the other child is on the screen: told once, then the next is
   await pickChild('سالم');
   await enterAmount('50');
   family.now(familyOf(kid({ open: [openSub({ paid: 100, due: 80 })] }), brotherKid));
-  await wire.answer(salesPayment());
+  await wire.answer({ ...salesPayment(), amount: 100 });
   await family.settled();
   await pickChild('ريم');
   expect(await screen.findByText(m.becameSubscribed)).toBeTruthy();

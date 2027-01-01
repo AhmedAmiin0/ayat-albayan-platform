@@ -23,7 +23,10 @@ test('«احجز أيام الحلقات الآن» opens the course wizard for 
   );
   expect(screen.getByText(t.salesMoney.becameSubscribed)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.booking.bookCourseDays }));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/sales/inbox/sales-course', params: { studentId: KID } });
+  expect(mockPush).toHaveBeenCalledWith({
+    pathname: '/sales/inbox/sales-course',
+    params: { studentId: KID },
+  });
   // A tab's screen, so the chat group pops back to her tabs instead of a second tab host.
   await fireEvent.press(screen.getByRole('button', { name: t.salesMoney.openMyPayments }));
   expect(mockDismissTo).toHaveBeenCalledWith('/sales/more/earnings?view=payments');
@@ -35,7 +38,10 @@ test('the admin tree (double role) links without a prefix', async () => {
   await render(<TransferDone payment={salesPayment('new')} onDone={jest.fn()} />);
   expect(screen.getByText(t.salesMoney.transferSaved)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.booking.bookCourseDays }));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/inbox/sales-course', params: { studentId: KID } });
+  expect(mockPush).toHaveBeenCalledWith({
+    pathname: '/inbox/sales-course',
+    params: { studentId: KID },
+  });
 });
 
 test('the payment of an earlier press: her last amount is not called saved, the rest is named', async () => {
@@ -44,7 +50,9 @@ test('the payment of an earlier press: her last amount is not called saved, the 
   await render(<TransferDone {...done} rest={20} />);
   expect(screen.queryByText(earlierLine(money(180, 'SAR')))).toBeNull();
   await screen.rerender(<TransferDone {...done} earlier />);
-  expect(screen.getByText(said())).toBeTruthy();
+  expect(screen.getByRole('alert')).toHaveTextContent(said());
+  expect(screen.queryByText(t.salesMoney.transferSaved)).toBeNull();
+  expect(screen.queryByText(t.salesMoney.becameSubscribed)).toBeNull();
   await screen.rerender(<TransferDone {...done} earlier rest={20} />);
   expect(screen.getByText(said(money(20, 'SAR')))).toBeTruthy();
 });

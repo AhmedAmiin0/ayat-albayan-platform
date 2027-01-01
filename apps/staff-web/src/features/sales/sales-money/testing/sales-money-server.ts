@@ -94,6 +94,12 @@ export function salesMoneyServer(family: SalesFamilyStudent[]) {
     /** Every package is paid elsewhere. */
     payInFull: () =>
       packages.forEach((pkg, id) => packages.set(id, { ...pkg, paid: pkg.price, due: 0 })),
+    /** Money of a package is given back elsewhere. */
+    refund: (id: string, amount: number) => {
+      const pkg = packages.get(id) ?? OPEN_SUB;
+      const paid = pkg.paid - amount;
+      packages.set(id, { ...pkg, paid, due: dueOf(pkg, paid) });
+    },
     read: ({ path }: SeenCall) => reads[path.split('?')[0] ?? '']?.() ?? {},
     write: ({ path, body }: SeenCall) => writes[path]?.(body),
     booked: () => [

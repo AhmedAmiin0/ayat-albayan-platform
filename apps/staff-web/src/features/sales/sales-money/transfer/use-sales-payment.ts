@@ -21,6 +21,8 @@ interface SalesPaymentOptions {
   subscriptionId: string;
   /** The same package as the family lists it now, while it does. */
   listed: SalesMoneySubscriptionView | undefined;
+  /** That list was read after all that the app knows to have happened. */
+  current: boolean;
   bind: Bind;
   onSaved: (payment: SalesPaymentView) => void;
   /** An earlier transfer was booked in place of this one. */
@@ -28,8 +30,7 @@ interface SalesPaymentOptions {
 }
 
 /** What a transfer is recorded on: a package. */
-export const transferTarget = (subscriptionId: string): string =>
-  `sales-payment ${subscriptionId}`;
+export const transferTarget = (subscriptionId: string): string => `sales-payment ${subscriptionId}`;
 
 const entryOf = ({ amount, sub, form }: TransferInput) => ({
   amount,
@@ -39,12 +40,12 @@ const entryOf = ({ amount, sub, form }: TransferInput) => ({
 
 /** R-ASST-04: one payment of the package, in its own currency; told once it is booked as sent. */
 export function useSalesPayment(options: SalesPaymentOptions) {
-  const { subscriptionId, listed, bind, onSaved, onEarlier } = options;
+  const { subscriptionId, listed, current, bind, onSaved, onEarlier } = options;
   const client = useQueryClient();
   const receiptPaths = useReceiptPaths(bind);
   const save = useMoneySave<TransferInput, SalesPaymentRecorded>({
     target: transferTarget(subscriptionId),
-    standing: (last) => packageNow(listed, last)?.paid ?? 0,
+    standing: (last) => packageNow(listed, last, current)?.paid ?? 0,
     makeId: () => crypto.randomUUID(),
     save: async ({ sub, amount, form, attachments }, clientRequestId) =>
       recordSalesPayment({
@@ -66,5 +67,5 @@ export function useSalesPayment(options: SalesPaymentOptions) {
       else onEarlier();
     },
   });
-  return { ...save, sub: packageNow(listed, save.last) };
+  return { ...save, sub: packageNow(listed, save.last, current) };
 }

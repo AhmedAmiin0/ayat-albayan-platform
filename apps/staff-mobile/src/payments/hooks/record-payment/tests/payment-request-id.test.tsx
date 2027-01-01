@@ -113,6 +113,7 @@ test('a second press beside the first leaves the next payment its own id, kept o
   await act(async () => send());
   await waitFor(() => expect(bodies()).toHaveLength(2));
   await act(async () => wires[1]?.reject(lostAnswer));
+  await waitFor(() => expect(form.current.error).toBe(lostAnswer));
   await waitFor(() => expect(form.current.saving).toBe(false));
   await act(async () => send());
   await waitFor(() => expect(bodies()).toHaveLength(3));

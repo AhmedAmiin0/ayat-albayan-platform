@@ -13,18 +13,23 @@ function afterTransfer({ input, mark, answer }: SentTransfer): Package {
   return { ...sub, paid, due: dueOf(sub, paid) };
 }
 
+const isCounted = (known: Package | undefined, listed: Package): boolean =>
+  known === undefined || known.paid <= listed.paid;
+
 /**
  * The package on the form. The family lists only packages still owed, and late: a transfer whose
  * answer was lost may have taken it off the list, and one just booked may not be counted there
- * yet, so the form's own transfer speaks for it until the list says more was paid.
+ * yet, so the form's own transfer speaks for it until the list says more was paid, or was read
+ * after the answer (`current`): less is paid then once the transfer was refunded elsewhere.
  */
 export function packageNow(
   listed: Package | undefined,
   last: SentTransfer | undefined,
+  current = false,
 ): Package | undefined {
   const known = last && afterTransfer(last);
-  if (!listed || !known) return listed ?? known;
-  return known.paid > listed.paid ? known : listed;
+  if (!listed) return known;
+  return current || isCounted(known, listed) ? listed : known;
 }
 
 /** The packages to pick from, with the one on the form as it stands now. */

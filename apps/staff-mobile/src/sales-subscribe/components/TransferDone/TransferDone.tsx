@@ -8,12 +8,18 @@ import { ButtonRow } from '@/core/ui/actions';
 
 interface TransferDoneProps {
   payment: SalesPaymentView;
-  /** The payment is of an earlier press: the amount entered last is not booked. */
+  /** The payment is of an earlier press: nothing was booked now, so nothing is called recorded. */
   earlier?: boolean;
   /** What the package still owes, as it was read after the payment. */
   rest?: number | undefined;
   onDone: () => void;
 }
+
+const earlierLine = ({ amount, currency }: SalesPaymentView, rest: number | undefined): string =>
+  earlierWords(t.payments, {
+    amount: money(amount, currency),
+    rest: rest === undefined ? undefined : money(rest, currency),
+  });
 
 /** dismissTo pops the chat group back to the tabs; a push would stack a second tab host. */
 export function TransferDone({ payment, earlier = false, rest, onDone }: TransferDoneProps) {
@@ -23,37 +29,44 @@ export function TransferDone({ payment, earlier = false, rest, onDone }: Transfe
   const base = useTreeBase();
   const more = base === '/sales' ? '/sales/more' : '/more/sales';
   const course = { pathname: '/inbox/sales-course', params: { studentId: payment.student.id } };
+  const earlierText = earlierLine(payment, rest);
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <NuqtaGlyph shape="fill" color={color.ok} size={14} />
-        <AppText
-          accessibilityRole="alert"
-          style={{
-            fontFamily: type.display,
-            fontSize: type.size.h2,
-            lineHeight: type.lineHeight(type.size.h2, true),
-            color: color.ink,
-          }}
-        >
-          {payment.student.status === 'active' ? m.becameSubscribed : m.transferSaved}
-        </AppText>
-      </View>
       {earlier ? (
-        <WarnLine
-          message={earlierWords(t.payments, {
-            amount,
-            rest: rest === undefined ? undefined : money(rest, payment.currency),
-          })}
-        />
-      ) : null}
+        <View accessible accessibilityRole="alert" accessibilityLabel={earlierText}>
+          <WarnLine message={earlierText} />
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <NuqtaGlyph shape="fill" color={color.ok} size={14} />
+          <AppText
+            accessibilityRole="alert"
+            style={{
+              fontFamily: type.display,
+              fontSize: type.size.h2,
+              lineHeight: type.lineHeight(type.size.h2, true),
+              color: color.ink,
+            }}
+          >
+            {payment.student.status === 'active' ? m.becameSubscribed : m.transferSaved}
+          </AppText>
+        </View>
+      )}
       <AppText style={{ fontFamily: type.ui[500], fontSize: type.size.sm, color: color.ink2 }}>
         {`${payment.student.name} · ${amount}`}
       </AppText>
       <Button label={m.done} onPress={onDone} />
       <ButtonRow testID="transfer-done-actions">
-        <Button variant="secondary" label={t.booking.bookCourseDays} onPress={() => router.push(inTree(base, course))} />
-        <Button variant="secondary" label={m.openMyPayments} onPress={() => router.dismissTo(`${more}/earnings?view=payments`)} />
+        <Button
+          variant="secondary"
+          label={t.booking.bookCourseDays}
+          onPress={() => router.push(inTree(base, course))}
+        />
+        <Button
+          variant="secondary"
+          label={m.openMyPayments}
+          onPress={() => router.dismissTo(`${more}/earnings?view=payments`)}
+        />
       </ButtonRow>
     </View>
   );

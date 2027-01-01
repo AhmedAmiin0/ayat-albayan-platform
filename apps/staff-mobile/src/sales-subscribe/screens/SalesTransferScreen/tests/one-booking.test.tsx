@@ -1,10 +1,11 @@
 import { screen, fireEvent } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { z } from 'zod';
 import { SalesTransferScreen } from '@/sales-subscribe/screens/SalesTransferScreen/SalesTransferScreen';
 import { familyOf, kid, openSub, salesPayment } from '@/sales-subscribe/testing/fixtures';
 import { amountField, enterAmount } from '@/sales-subscribe/testing/transfer-screen';
+import { earlierLine } from '@/test/money/earlier-line';
 import { bookingServer, ONE_BOOKING, type MoneyForm } from '@/test/one-booking';
 
 const mockApi = mockCall();
@@ -43,6 +44,7 @@ const transfer = (): MoneyForm => ({
     expect(noteField()).toHaveProp('value', 'من الأب');
   },
   told: () => expect(screen.getByText(m.becameSubscribed)).toBeTruthy(),
+  found: () => expect(screen.getByText(earlierLine(money(100, 'SAR')))).toBeTruthy(),
 });
 
 beforeEach(() => mockApi.reset());

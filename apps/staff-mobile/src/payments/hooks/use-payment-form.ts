@@ -76,8 +76,7 @@ export function usePaymentForm(options: PaymentFormOptions) {
     onHold(sub.id);
     setDraft(next);
   };
-  const locked = [saving, finished].includes(true);
-  const files = usePaymentFiles({ subscriptionId: sub.id, locked, edit });
+  const files = usePaymentFiles({ subscriptionId: sub.id, edit });
   return {
     now,
     draft,

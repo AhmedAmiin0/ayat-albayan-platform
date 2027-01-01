@@ -41,6 +41,8 @@ export interface MoneyForm {
   filled: () => void;
   /** Fails unless the open form was told the booking, once. */
   told: () => void;
+  /** What a form opened again says of the lost save, when that is something else. */
+  found?: () => void;
 }
 
 /** What a form of packages says of one, admin or sales. */

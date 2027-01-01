@@ -69,6 +69,7 @@ async function pickedOnA(method: Method) {
 }
 
 describe.each<Method>(['bank', 'wallet'])('a photo that is read late, paid by %s', (method) => {
+  const hasFile = () => expect([attachment(1), thumb()].filter(Boolean)).toHaveLength(1);
   const noFile = () => expect([attachment(1), thumb()]).toEqual([null, null]);
 
   test('another package is picked by then: the form stays on it, without the photo', async () => {
@@ -95,7 +96,7 @@ describe.each<Method>(['bank', 'wallet'])('a photo that is read late, paid by %s
     expect(sentTo()).toEqual([SUB_ID]);
   });
 
-  test('its own payment is on its way by then: the entry stays as it was sent', async () => {
+  test('its own payment is on its way by then and is refused: the photo is there', async () => {
     await pickedOnA(method);
     const wire = onTheWay(mockApi);
     await press(p.mobile.record);
@@ -103,7 +104,7 @@ describe.each<Method>(['bank', 'wallet'])('a photo that is read late, paid by %s
     await wire.refuse(new TypeError('Network request failed'));
     expect(await screen.findByText(p.mobile.offline)).toBeTruthy();
     isOn(A);
-    noFile();
+    hasFile();
   });
 
   test('the form is on its package again by then: the photo is there', async () => {
@@ -112,7 +113,7 @@ describe.each<Method>(['bank', 'wallet'])('a photo that is read late, paid by %s
     await choose(A);
     await loads(1);
     isOn(A);
-    expect([attachment(1), thumb()].filter(Boolean)).toHaveLength(1);
+    hasFile();
   });
 });
 

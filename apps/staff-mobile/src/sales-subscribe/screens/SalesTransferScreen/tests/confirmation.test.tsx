@@ -115,9 +115,9 @@ test('the answer is lost and the amount is changed: the earlier amount is what i
   await enterAmount('150');
   mockApi.onWrite(() => hundred);
   await save();
-  await confirmed();
   const earlier = earlierLine(money(100, 'SAR'));
-  expect(screen.getByText(earlier)).toBeTruthy();
+  expect(await screen.findByText(earlier)).toBeTruthy();
+  expect(screen.queryByText(m.becameSubscribed)).toBeNull();
 });
 
 test('pressed twice: one request, and the next transfer is a new one', async () => {

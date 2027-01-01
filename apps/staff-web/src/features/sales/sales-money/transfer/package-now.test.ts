@@ -46,6 +46,11 @@ describe('packageNow: the package on the form', () => {
     expect(packageNow(more, sent(65, 80))).toBe(more);
   });
 
+  it('is the listed one once the list was read after the answer: that may be refunded since', () => {
+    expect(packageNow(OPEN_SUB, sent(65, 80), true)).toBe(OPEN_SUB);
+    expect(packageNow(undefined, sent(65, 80), true)).toEqual(PAID_80);
+  });
+
   it('owes nothing, not less, after more than its price is booked', () => {
     expect(packageNow(OPEN_SUB, sent(65, 300))).toMatchObject({ paid: 300, due: 0 });
   });

@@ -40,8 +40,10 @@ async function pressedAgain(answer: { replayed?: boolean }, paid = 100) {
   mockApi.onWrite(() => ({ ...hundred, ...answer }));
   await enterAmount('100');
   await save();
-  expect(await screen.findByText(t.salesMoney.becameSubscribed)).toBeTruthy();
   await waitFor(() => expect(requestIdsOf(mockApi)).toHaveLength(2));
+  expect(await screen.findByRole('button', { name: t.salesMoney.done })).toBeTruthy();
+  const isEarlier = answer.replayed === true;
+  expect(screen.queryAllByText(t.salesMoney.becameSubscribed)).toHaveLength(isEarlier ? 0 : 1);
   expect(new Set(requestIdsOf(mockApi)).size).toBe(1);
 }
 
