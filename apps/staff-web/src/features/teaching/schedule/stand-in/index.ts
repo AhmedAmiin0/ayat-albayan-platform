@@ -1,2 +1,1 @@
-export { LeaveLessonsPage } from './LeaveLessonsPage';
-export { LeaveListPage } from './LeaveListPage';
+export { LeaveLessonsPage, LeaveListPage } from './leave-pages.lazy';

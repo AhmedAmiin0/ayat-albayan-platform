@@ -30,6 +30,11 @@ describe('settingsRoutes', () => {
     expect(routes.view.response.safeParse(far).success).toBe(false);
   });
 
+  it('leaves out a setting it does not know: a newer api never breaks an installed app', () => {
+    const grown = { ...SETTING_DEFAULTS, hr_of_a_later_version: true };
+    expect(routes.view.response.parse(grown)).toEqual(SETTING_DEFAULTS);
+  });
+
   it('refuses a stored text with spaces around it', () => {
     const name = Object.entries(SETTING_DEFAULTS).find(([, v]) => typeof v === 'string');
     expect(name).toBeDefined();

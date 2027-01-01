@@ -1,6 +1,7 @@
 import type { Gender } from '@ab/catalog';
 import { SETTING_DEFAULTS } from '@ab/settings';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TeacherFit } from '@/modules/people/teachers';
 import { LESSON_ID, lessonRow, OTHER_TEACHER_ID } from '@/modules/teaching/lessons/lessons.fakes';
 import { AskedLessonsRepo } from '@/modules/teaching/lessons/reschedule/stand-in/asked';
 import { askedLesson } from '@/modules/teaching/lessons/reschedule/stand-in/asked/asked-lesson.mapper';
@@ -41,6 +42,7 @@ describe('a decision sent from the page of a leave (docs/83 §5.3)', () => {
     vi.useFakeTimers({ now: new Date('2026-10-02T10:00:00Z'), toFake: ['Date'] });
     h.settings.all.mockResolvedValue(PART_ON);
     h.teachers.get.mockResolvedValue({ id: OTHER_TEACHER_ID, meeting_link: null });
+    vi.spyOn(h.app.get(TeacherFit, { strict: false }), 'assertPair').mockResolvedValue();
     picked('female');
     const asked = vi.spyOn(h.app.get(AskedLessonsRepo, { strict: false }), 'one');
     asked.mockResolvedValue(askedLesson(aLessonRow().build()));

@@ -1,2 +1,2 @@
-export { parseStaffFileSearch, StaffFilePage, staffFileSearchOf } from './StaffFilePage';
-export { parseStaffSearch, StaffPage } from './StaffPage';
+export { StaffFilePage } from './StaffFilePage';
+export { StaffPage } from './StaffPage';
