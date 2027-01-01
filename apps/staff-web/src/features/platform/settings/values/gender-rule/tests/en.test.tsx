@@ -33,15 +33,15 @@ afterEach(() => apiFetch.mockReset());
 it('the row, the drawer and the question read in English', async () => {
   renderValues(apiFetch, { rule: { changed: { at: '2026-10-05T10:00:00Z', by: 'Mona' } } });
   const row = await findRow('Who teaches the girls?');
-  expect(await within(row).findByText('Women teachers only')).toBeTruthy();
-  const box = await openRule('Women teachers only');
+  expect(await within(row).findByText('Women only')).toBeTruthy();
+  const box = await openRule('Women only');
   expect(within(box).getByText(/^Last changed: .+ by Mona$/)).toBeTruthy();
-  fireEvent.click(control(box, 'Men and women teachers'));
+  fireEvent.click(control(box, 'Men and women'));
   fireEvent.click(control(box, 'Save'));
   const question = screen.getByRole('dialog', { name: 'Let men teach girls?' });
   expect(lines(question)).toEqual([
-    'The rule now: Women teachers only',
-    'After saving: Men and women teachers',
+    'The rule now: Women only',
+    'After saving: Men and women',
     en.genderRule.looserBooking,
     en.genderRule.looserFilter,
   ]);

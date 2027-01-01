@@ -78,3 +78,9 @@ export interface StepTeachers<T extends ListedCard> {
   /** The page's own word for an empty list. */
   none: string;
 }
+
+export interface StepTeacherList<T extends ListedCard>
+  extends TeacherLists<T>, Omit<TeacherListHead, 'nobody'> {
+  /** Why nobody can be chosen. */
+  empty: string | undefined;
+}

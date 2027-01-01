@@ -42,14 +42,16 @@ describe('the row «من يدرّس الطالبات؟» on the page «القي�
     const row = await findRow(G.name);
     expect(screen.getAllByRole('rowheader')[0]).toBe(within(row).getByRole('rowheader'));
     expect(screen.getAllByRole('rowheader')).toHaveLength(7);
-    expect(await within(row).findByText(answer)).toBeTruthy();
+    const [value, usual] = await within(row).findAllByRole('cell');
+    await waitFor(() => expect(value?.textContent).toBe(answer));
+    expect(usual?.textContent).toBe(G.menToo);
     expect(within(row).getByText(hint)).toBeTruthy();
     for (const word of [v.on, v.off, v.tags.modified])
       expect(within(row).queryByText(word)).toBeNull();
     expect(within(row).queryByRole('switch')).toBeNull();
   });
 
-  it('«غيّر» is its one button: no menu, no description to edit, no default', async () => {
+  it('«غيّر» is its one button: no menu, no description to edit', async () => {
     renderValues(apiFetch);
     const row = await findRow(G.name);
     const change = await within(row).findByRole('button', { name: changeName(G.onlyWomen) });

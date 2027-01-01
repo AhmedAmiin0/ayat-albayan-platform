@@ -1,4 +1,11 @@
-import { stillListed, teacherFieldHint, teacherWithTag, type TaughtChild } from '@ab/client-core';
+import {
+  stillListed,
+  teacherFieldHint,
+  teacherListKind,
+  teacherWithTag,
+  type ListedCard,
+  type TaughtChild,
+} from '@ab/client-core';
 import type { Gender } from '@ab/catalog';
 import type { StudentProfile } from '@ab/shared';
 import { t, teacherLabel } from '@ab/web-kit';
@@ -15,6 +22,13 @@ function askedChild({ id, gender }: OnFile, chosen: Gender | ''): TaughtChild {
   return gender || !chosen ? { gender: chosen } : { id, named: chosen };
 }
 
+/** A man the rule leaves out is still in the file: not «no teacher yet», a woman is missing. */
+function nobodyYet({ teacher_id }: OnFile, cards: readonly ListedCard[] | undefined): string {
+  const isMissing = cards?.every(({ id }) => id !== teacher_id) === true;
+  const isLeftOut = teacher_id !== null && isMissing && teacherListKind(cards) === 'women_only';
+  return isLeftOut ? t.genderRule.chooseWoman : t.students.noTeacher;
+}
+
 /** Who may teach this student with the gender chosen in the form, and the field's line (R-OPEN). */
 export function useTeacherChoices(student: OnFile, chosen: Gender | '') {
   const { data } = useTeachersFor(askedChild(student, chosen));
@@ -27,7 +41,7 @@ export function useTeacherChoices(student: OnFile, chosen: Gender | '') {
   const sent = (picked: string) =>
     picked && (stillListed(picked, data) || (student.teacher_id ?? ''));
   return {
-    options: [{ value: '', label: t.students.noTeacher }, ...choices],
+    options: [{ value: '', label: nobodyYet(student, data) }, ...choices],
     hint: teacherFieldHint(data, words, chosen || null),
     sent,
     shown: (picked: string) => stillListed(sent(picked), data),

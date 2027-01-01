@@ -28,14 +28,14 @@ test('in English: the row, the sheet, the question and what is said after saving
   expect(t).toEqual(en);
   serveValues(mockApi, { changed: { at: '2026-10-05T10:00:00Z', by: 'Mona' } });
   saves(mockApi, { on: false });
-  const sheet = await openRule('Women teachers only');
+  const sheet = await openRule('Women only');
   expect(sheet.getByRole('header', { name: 'Who teaches the girls?' })).toBeTruthy();
   expect(sheet.getByText(/^Last changed: .*2026.* by Mona$/)).toBeTruthy();
-  await pick('Men and women teachers');
+  await pick('Men and women');
   await press('Save');
   expect(await screen.findByRole('header', { name: 'Let men teach girls?' })).toBeTruthy();
-  expect(screen.getByText('The rule now: Women teachers only')).toBeTruthy();
-  expect(screen.getByText('After saving: Men and women teachers')).toBeTruthy();
+  expect(screen.getByText('The rule now: Women only')).toBeTruthy();
+  expect(screen.getByText('After saving: Men and women')).toBeTruthy();
   await press('Allow men and women teachers');
   expect(await screen.findByText('«Who teaches the girls?» saved')).toBeTruthy();
 });

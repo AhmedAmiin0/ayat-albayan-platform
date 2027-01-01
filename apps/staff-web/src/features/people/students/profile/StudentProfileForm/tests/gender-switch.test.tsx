@@ -39,6 +39,7 @@ describe('StudentProfileForm: the teachers follow the gender just chosen (R-OPEN
       choose(field(t.students.gender), 'female');
       await waitFor(() => expect(offered()).toEqual(['', WOMAN.id]));
       expect(teacher().value).toBe('');
+      expect(teacher().options[0]?.textContent).toBe(G.chooseWoman);
       expect(screen.getByText(G.listNote)).toBeTruthy();
       expect(asked()).toEqual([`${LIST}?studentId=s1`, `${LIST}?studentGender=female`]);
     });
