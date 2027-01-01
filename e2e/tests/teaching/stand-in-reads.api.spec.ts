@@ -27,7 +27,7 @@ import {
 const RULE = ['gender_rule'];
 
 test.describe('the reads of a stand-in (real API + database)', () => {
-  test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'API only: one run'));
+  test.skip(({ isMobile }) => isMobile, 'API only: one run');
   let admin = '';
   let scene: LeaveScene;
   let man = '';

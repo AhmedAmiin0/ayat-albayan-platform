@@ -13,7 +13,7 @@ const DEPARTMENT = `قسم ${TAG}`;
 const PDF = Buffer.from('%PDF-1.4\n%e2e\n');
 
 test.describe.serial('the reads of the staff files (real API + database)', () => {
-  test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'API only: one run'));
+  test.skip(({ isMobile }) => isMobile, 'API only: one run');
   let admin = '';
   let teacher = '';
   let person = '';
