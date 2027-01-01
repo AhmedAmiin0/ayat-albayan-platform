@@ -9,6 +9,7 @@
         "$TURBO_ROOT$/.github/actions/**",
         "$TURBO_ROOT$/deploy/**",
         "$TURBO_ROOT$/docs/09-deployment.md",
+        "$TURBO_ROOT$/docs/backups.md",
         "$TURBO_ROOT$/packages/db/supabase/config.toml",
         "$TURBO_ROOT$/packages/db/supabase/migrations/**",
         "$TURBO_ROOT$/packages/web-kit/**",
@@ -31,7 +32,7 @@
         "$TURBO_ROOT$/apps/*/package.json",
         "$TURBO_ROOT$/packages/*/package.json",
         "$TURBO_ROOT$/packages/testing/src/stryker/**",
-        "$TURBO_ROOT$/packages/{core,money,schedule,time}/src/**",
+        "$TURBO_ROOT$/packages/{catalog,client-core,core,i18n,money,schedule,shared,time}/src/**",
         "$TURBO_ROOT$/patches/**",
         "$TURBO_ROOT$/package.json",
         "$TURBO_ROOT$/pnpm-workspace.yaml"

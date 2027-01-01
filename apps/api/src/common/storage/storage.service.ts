@@ -61,15 +61,14 @@ export class StorageService {
   egressTarget(bucket: Bucket): S3Target | null {
     return this.recordsToMinio() ? this.stores.minioTarget(bucket) : null;
   }
-
   /**
    * A one-off URL for exactly this file; `path` is the one to send back (marked in MinIO). MinIO
    * only for a client that can fill its slot (X-AB-Upload); any other client gets Supabase's.
    */
   async signedUpload(slot: UploadSlot): Promise<SignedUpload> {
     const t = this.target(slot, canFillMinioSlot() ? this.stores.active() : 'supabase');
-    const put = await t.store.signedPut({ ...t.key, file: slot.file });
-    return { bucket: slot.bucket, path: t.path, token: put.token, signed_url: put.signedUrl };
+    const { token, signedUrl } = await t.store.signedPut({ ...t.key, file: slot.file });
+    return { bucket: slot.bucket, path: t.path, token, signed_url: signedUrl };
   }
 
   /** A time-limited GET URL (default 1 h); `download` saves it under that name. */
@@ -108,8 +107,8 @@ export class StorageService {
   }
 
   /**
-   * Server-side copy into the active store, never through the client; the stored target path.
-   * Idempotent: an existing target stays. From an old Supabase file into MinIO: read, then write.
+   * Server-side copy into the active store, never through the client; the stored target path. An
+   * existing target stays. From an old Supabase file into MinIO: read, then write.
    */
   async copy(input: { from: ObjectRef; to: ObjectRef }): Promise<string> {
     const src = this.at(input.from);

@@ -40,7 +40,8 @@ export function standInApi(request: APIRequestContext, token: string) {
     attendance: (studentId: string) =>
       read<StudentAttendanceTable>(`/students/${studentId}/attendance?month=${monthPassed()}`),
     lessonsCsv: async (days: { from: string; to: string }) => {
-      const res = await request.get(`${API}/exports/lessons.csv?${new URLSearchParams(days)}`, {
+      const query = new URLSearchParams(days).toString();
+      const res = await request.get(`${API}/exports/lessons.csv?${query}`, {
         headers: { authorization: `Bearer ${token}` },
       });
       expect(res.status()).toBe(200);

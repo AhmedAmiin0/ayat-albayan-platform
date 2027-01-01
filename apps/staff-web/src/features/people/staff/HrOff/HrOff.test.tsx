@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
 import { ApiError, t } from '@ab/web-kit';
-import { DepartmentsPage } from '@/features/people/staff';
+import { DepartmentsPage } from '@/features/people/staff/settings';
 import { fileTitle, openFile } from '@/features/people/staff/testing/file-host';
 import { hrRequests, hrSwitches, renderHr } from '@/features/people/staff/testing/hr-harness';
 import { openList } from '@/features/people/staff/testing/list-host';
