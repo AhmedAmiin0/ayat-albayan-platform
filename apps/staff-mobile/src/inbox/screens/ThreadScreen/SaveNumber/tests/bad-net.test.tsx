@@ -41,9 +41,8 @@ test.each([
   const client = await show(cacheOf());
   readChat.mockImplementation(reread);
   await fireEvent.press(button());
-  await waitFor(() => expect(readChat).toHaveBeenCalledTimes(1));
-  // The query cache tells its screens on a timer, so one act tick may not see the button go.
   await waitFor(() => expect(offers()).toBe(0));
+  expect(readChat).toHaveBeenCalledTimes(1);
   expect(say).toHaveBeenLastCalledWith({ text: t.inbox.saveNumber.done });
   await screen.unmount();
   await show(cacheOf(), { client });

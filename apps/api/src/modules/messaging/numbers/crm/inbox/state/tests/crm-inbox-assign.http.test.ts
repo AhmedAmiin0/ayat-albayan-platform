@@ -9,7 +9,7 @@ import {
 } from '@/modules/messaging/numbers/crm/inbox/tests/crm-inbox.fakes';
 
 const ONE = `/crm/inbox/conversations/${ID}`;
-const AT = '2027-01-01T08:00:00.000Z';
+const AT = '2099-01-01T08:00:00.000Z';
 const assign = (profile_id: string | null, token: 'admin' | 'sales' = 'admin') => ({
   method: 'POST' as const,
   url: `${ONE}/assign`,
