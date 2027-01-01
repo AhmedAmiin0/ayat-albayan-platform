@@ -16,6 +16,8 @@ const refusal = z.object({
   name: z.enum(['SecurityError', 'NotAllowedError']),
 });
 
+const turnOf = (e: unknown): MicTurn => (refusal.safeParse(e).success ? 'refused' : 'failed');
+
 /** One's own microphone, camera and screen in the room, and the front ↔ back camera. */
 export function localControls({ lk }: Pick<LiveKitNative, 'lk'>, room: Room, emit: () => void) {
   let front = true;
@@ -27,7 +29,7 @@ export function localControls({ lk }: Pick<LiveKitNative, 'lk'>, room: Room, emi
       .then(
         // LiveKit may resolve with nothing published, so the microphone itself is asked.
         () => (me().isMicrophoneEnabled === on ? 'done' : 'failed'),
-        (e: unknown) => (refusal.safeParse(e).success ? 'refused' : 'failed'),
+        turnOf,
       );
   return {
     /** The room may be over once the microphone has started: then no camera behind it. */
@@ -44,8 +46,11 @@ export function localControls({ lk }: Pick<LiveKitNative, 'lk'>, room: Room, emi
       return turn;
     },
     setCamera: async (on: boolean) => {
-      await quiet(() => me().setCameraEnabled(on, { facingMode: facing() }));
+      const turn = await me()
+        .setCameraEnabled(on, { facingMode: facing() })
+        .then((): MicTurn => 'done', turnOf);
       emit();
+      return turn;
     },
     setScreenShare: async (on: boolean) => {
       const done = await quiet(() => me().setScreenShareEnabled(on));

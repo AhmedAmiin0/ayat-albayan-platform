@@ -54,6 +54,13 @@ export const BookIcon = draw([
   'M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z',
   'M12 6.5v13',
 ]);
+/** A square: stop showing the page on the stage. */
+export const StopIcon = draw(['M6 6h12v12H6z']);
+/** An eye: show it again. */
+export const EyeIcon = draw([
+  'M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6Z',
+  'M12 14.7a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4Z',
+]);
 /** A board on its stand: the shared whiteboard. */
 export const BoardIcon = draw(['M3 4.5h18v11H3z', 'M12 15.5V20M8 20h8']);
 export const UndoIcon = draw(['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'], true);

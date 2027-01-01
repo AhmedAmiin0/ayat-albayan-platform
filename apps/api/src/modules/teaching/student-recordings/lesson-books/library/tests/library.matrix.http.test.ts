@@ -28,8 +28,8 @@ const ROUTES = {
 } satisfies Record<string, { method: BookMethod; url: string; body?: object }>;
 
 // docs/74: books.manage (seeded to the admin, grantable to a teacher) is the library; every
-// teacher holds books.upload_own (docs/78) and uploads its own books; a guardian and an
-// assistant nothing.
+// teacher holds books.upload_own (docs/78) and uploads its own books, and an admin with no teacher
+// record adds a library book from the room (docs/81 §7); a guardian and an assistant nothing.
 type RouteName = keyof typeof ROUTES;
 const refused = (): Record<RouteName, number> => ({
   list: 403,
@@ -41,11 +41,11 @@ const refused = (): Record<RouteName, number> => ({
   retry: 403,
 });
 const library = { ...refused(), list: 200, uploadUrl: 200, uploaded: 200 };
-const manager = { ...library, assign: 200, patch: 200, retry: 200 };
+const manager = { ...library, ownUploadUrl: 200, assign: 200, patch: 200, retry: 200 };
 const ownUploads = { ...refused(), ownUploadUrl: 200 };
 const MATRIX: Record<BookWho, Record<RouteName, number>> = {
   admin: manager,
-  librarian: { ...manager, ownUploadUrl: 200 },
+  librarian: manager,
   uploader: ownUploads,
   teacher: ownUploads,
   guardian: refused(),

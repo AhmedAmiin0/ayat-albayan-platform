@@ -33,6 +33,15 @@ export interface InviteCardPost {
   body: string;
 }
 
+/** An invite card's new values, for the students whose chats hold it. */
+export type InviteCardSave = Omit<InviteCardPost, 'body'>;
+
+/** A meeting's start now and every student ever invited to it. */
+export interface InvitedStudents {
+  starts_at: string | null;
+  studentIds: string[];
+}
+
 /** A student invitee of a meeting and when it starts (null: an instant meeting). */
 export interface StudentInvitee {
   student_id: string;

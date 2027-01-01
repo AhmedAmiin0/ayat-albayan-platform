@@ -1,0 +1,13 @@
+# Before sign-in: the WhatsApp way's country picker, a React Native Modal (its own window).
+appId: com.ayatalbayan.family
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'الدولة: .*'
+    timeout: 60000
+- tapOn: 'الدولة: .*'
+- extendedWaitUntil:
+    visible: 'اختر الدولة'
+    timeout: 10000
+- takeScreenshot: family-00-country-modal

@@ -12,7 +12,7 @@ import { WindowBanner } from './WindowBanner';
 import { CallButton } from '@/features/messaging/calls';
 import { ChatSearchBar, ChatSearchToggle } from '@/features/messaging/inbox/search';
 
-export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, action, line, lists, callable = false }: ThreadHeaderProps) {
+export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, action, save, line, lists, callable = false }: ThreadHeaderProps) {
   const kind = threadKind(th);
   const mode = useInboxMode();
   const title = threadTitle(th, mode);
@@ -48,6 +48,7 @@ export function ThreadHeaderPhone({ thread: th, listSearch, headingId, badge, ac
         ) : (
           <span className="font-semibold text-ink-2">{kind ? t.inbox.kind[kind] : t.inbox.unknownNumber}</span>
         )}
+        {save}
         <WindowBanner thread={th} compact />
         {badge && <SubscriptionChip size="sm" badge={badge} />}
         {mode === 'admin' && th.lead_source && <span>{t.enums.leadSource[th.lead_source]}</span>}

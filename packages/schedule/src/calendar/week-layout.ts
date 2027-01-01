@@ -1,9 +1,16 @@
 import { daySpans } from './day-spans';
 import type { DayLayout, DaySpan, TimedItem, WeekBlock } from './week-layout.types';
 
+/** A span with the minutes it is drawn at. */
+interface Placed<L> {
+  span: DaySpan<L>;
+  start: number;
+  end: number;
+}
+
 /** Overlapping runs: each span joins the run it starts inside, spans come by start. */
-function runsOf<L>(spans: readonly DaySpan<L>[]): DaySpan<L>[][] {
-  const runs: DaySpan<L>[][] = [];
+function runsOf<L>(spans: readonly Placed<L>[]): Placed<L>[][] {
+  const runs: Placed<L>[][] = [];
   let end = -1;
   for (const span of spans) {
     const last = runs.at(-1);
@@ -16,7 +23,7 @@ function runsOf<L>(spans: readonly DaySpan<L>[]): DaySpan<L>[][] {
 }
 
 /** The first column free at each span's start (interval partitioning). */
-function columnsOf<L>(run: readonly DaySpan<L>[]): number[] {
+function columnsOf<L>(run: readonly Placed<L>[]): number[] {
   const ends: number[] = [];
   return run.map((span) => {
     const free = ends.findIndex((end) => end <= span.start);
@@ -27,27 +34,26 @@ function columnsOf<L>(run: readonly DaySpan<L>[]): number[] {
 }
 
 const lessonBlock = <L extends TimedItem>(
-  span: DaySpan<L>,
+  placed: Placed<L>,
   column: number,
   columns: number,
-): WeekBlock<L> => ({
-  kind: 'lesson',
-  key: span.item.id,
-  span,
-  start: span.start,
-  end: span.end,
-  column,
-  columns,
+): WeekBlock<L> => ({ kind: 'lesson', key: placed.span.item.id, ...placed, column, columns });
+
+/** The minutes from the first start to the last end. */
+const hull = (of: readonly { start: number; end: number }[]) => ({
+  start: Math.min(...of.map((s) => s.start)),
+  end: Math.max(...of.map((s) => s.end)),
 });
 
-function groupBlock<L extends TimedItem>(spans: DaySpan<L>[], column: number): WeekBlock<L> {
+function groupBlock<L extends TimedItem>(rest: Placed<L>[], column: number): WeekBlock<L> {
+  const spans = rest.map((p) => p.span);
   const first = spans[0]?.item.id ?? '';
   return {
     kind: 'group',
     key: `group:${first}`,
     items: spans.map((s) => s.item),
-    start: Math.min(...spans.map((s) => s.start)),
-    end: Math.max(...spans.map((s) => s.end)),
+    span: hull(spans),
+    ...hull(rest),
     column,
     columns: column + 1,
   };
@@ -57,7 +63,7 @@ function groupBlock<L extends TimedItem>(spans: DaySpan<L>[], column: number): W
  * A run that needs more than `max` columns keeps `max - 1` of them and puts the rest in one group
  * in the last column, so a 45 pt phone column (`max` 1) shows one block with the count.
  */
-function placeRun<L extends TimedItem>(run: DaySpan<L>[], max: number): WeekBlock<L>[] {
+function placeRun<L extends TimedItem>(run: Placed<L>[], max: number): WeekBlock<L>[] {
   const columns = columnsOf(run);
   const needed = Math.max(...columns) + 1;
   if (needed <= max) return run.map((span, i) => lessonBlock(span, columns[i] ?? 0, needed));
@@ -68,12 +74,24 @@ function placeRun<L extends TimedItem>(run: DaySpan<L>[], max: number): WeekBloc
   return [...blocks, groupBlock(rest, keep)];
 }
 
+interface LayoutOptions {
+  zone: string;
+  maxColumns: number;
+  /** The last minute a block may be drawn from, so that its least height still fits. */
+  latest?: number;
+}
+
 /** One local day's blocks in `zone`: `maxColumns` side by side at most (phone 1, web 2). */
 export function layoutDay<L extends TimedItem>(
   items: readonly L[],
-  o: { date: string; zone: string; maxColumns: number },
+  o: LayoutOptions & { date: string },
 ): DayLayout<L> {
-  const spans = daySpans(items, o.date, o.zone);
+  const latest = o.latest ?? Infinity;
+  const spans = daySpans(items, o.date, o.zone).map((span) => ({
+    span,
+    start: Math.min(span.start, latest),
+    end: span.end,
+  }));
   const blocks = runsOf(spans).flatMap((run) => placeRun(run, Math.max(o.maxColumns, 1)));
   return { date: o.date, blocks, count: spans.length };
 }
@@ -81,7 +99,7 @@ export function layoutDay<L extends TimedItem>(
 /** Every day of a week (or any list of days) laid out alike. */
 export function layoutDays<L extends TimedItem>(
   items: readonly L[],
-  o: { dates: readonly string[]; zone: string; maxColumns: number },
+  { dates, ...o }: LayoutOptions & { dates: readonly string[] },
 ): DayLayout<L>[] {
-  return o.dates.map((date) => layoutDay(items, { date, zone: o.zone, maxColumns: o.maxColumns }));
+  return dates.map((date) => layoutDay(items, { ...o, date }));
 }

@@ -51,6 +51,18 @@ test('turned off by hand: it stays off in the next lesson', async () => {
   await entersWith(await lesson(ALL), MIC_ONLY);
 });
 
+test.each([
+  ['the camera, then the microphone', [R.controls.camera, R.controls.mute]],
+  ['the microphone, then the camera', [R.controls.mute, R.controls.camera]],
+])('both turned off by hand, %s: both stay off in the next lesson', async (_, presses) => {
+  phone.kept = { mic: true };
+  const p = await lesson(ALL);
+  for (const name of presses) await press(name);
+  await press(R.preview.join);
+  await entersWith(p, { mic: false, cam: false });
+  await entersWith(await lesson(ALL), { mic: false, cam: false });
+});
+
 test('kept off by hand: an «allow» for both does not turn it on', async () => {
   phone.kept = MIC_ONLY;
   const p = await lesson(NO, ALL);

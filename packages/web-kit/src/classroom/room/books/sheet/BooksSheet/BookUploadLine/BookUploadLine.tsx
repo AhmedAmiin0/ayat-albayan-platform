@@ -13,6 +13,7 @@ export function BookUploadLine(props: BookUploadLineProps) {
         disabled={u.busy}
         onFile={u.pick}
       />
+      {props.toLibrary && <p className="text-xs text-ink-2">{t.bookRoom.upload.toLibrary}</p>}
       <p role="status" className="text-xs text-ink-2 empty:hidden">
         {u.line}
       </p>

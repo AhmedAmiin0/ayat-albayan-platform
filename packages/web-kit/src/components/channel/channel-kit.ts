@@ -3,6 +3,7 @@ export * from '@ab/web-kit/components/channel/ChannelThread';
 export * from '@ab/web-kit/components/channel/head/ChannelLessonBar';
 export * from '@ab/web-kit/components/channel/head/LessonCallButton';
 export * from '@ab/web-kit/components/channel/head/RunningLessonBanner';
+export * from '@ab/web-kit/components/channel/head/RunningMeetingBar';
 export * from '@ab/web-kit/components/ui/display/LivePill';
 export * from '@ab/web-kit/lesson-files/FilePickButton';
 export {

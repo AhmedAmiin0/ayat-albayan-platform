@@ -1,4 +1,6 @@
 // Test harness for the family's meeting join (test-only, excluded from the build by *.fakes.ts).
+import { joinWindowConfig } from '@ab/schedule';
+import { SETTING_DEFAULTS, type AcademySettings } from '@ab/settings';
 import type { PortalStudent } from '@ab/shared';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
@@ -16,6 +18,7 @@ import { InternalMeetingsRepo } from '@/modules/teaching/classroom/internal-meet
 import { RoomAdmission } from '@/modules/teaching/classroom/join/room-admission';
 import { admissionOf } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 import { PortalMeetingsRepo } from '@/modules/people/portal/meetings/portal-meetings.repo';
+import type { OpenMeetingRow } from '@/modules/people/portal/meetings/portal-meetings.types';
 
 export const S1 = '51000000-0000-4000-8000-000000000001';
 /** Another family's child. */
@@ -42,13 +45,18 @@ const USERS: Record<string, AuthUser> = {
 };
 type Who = keyof typeof USERS;
 
-export async function portalMeetingsApp() {
+/** `over`: the academy's settings, which the read and the join both take. */
+export async function portalMeetingsApp(over: Partial<AcademySettings> = {}) {
   const scope = {
     studentsOf: vi.fn(async (id: string) => FAMILIES[id] ?? []),
     testIdsOf: vi.fn(async () => new Set<string>()),
   };
-  const invites = { invited: vi.fn(async () => true) };
+  const invites = {
+    invited: vi.fn(async () => true),
+    open: vi.fn(async (): Promise<OpenMeetingRow[]> => []),
+  };
   const meetings = meetingQueries();
+  meetings.joinWindow.mockResolvedValue(joinWindowConfig({ ...SETTING_DEFAULTS, ...over }));
   const builder = Test.createTestingModule({ imports: [messagingRoot(PortalModule)] })
     .overrideProvider(PortalScopeRepo)
     .useValue(scope)
@@ -61,13 +69,13 @@ export async function portalMeetingsApp() {
     .overrideProvider(MeZoneRepo)
     .useValue({ zoneOf: async () => null, localeOf: async () => 'ar' })
     .overrideProvider(SettingsService)
-    .useValue(fakeSettings({}));
+    .useValue(fakeSettings(over));
   const app = await bootWith(builder, USERS);
-  const call = (url: string, who?: Who) =>
+  const ask = (method: 'GET' | 'POST') => (url: string, who?: Who) =>
     app.inject({
-      method: 'POST',
+      method,
       url,
       headers: who ? { authorization: `Bearer ${who}` } : {},
     });
-  return { app, call, scope, invites, meetings };
+  return { app, call: ask('POST'), read: ask('GET'), scope, invites, meetings };
 }

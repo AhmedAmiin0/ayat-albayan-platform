@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { heldOnMeet, meetingModeOf, TEACHER_MEETING_MODES, usesPlatform } from './meeting-mode';
+import {
+  familyLessonLink,
+  heldOnMeet,
+  meetingModeOf,
+  TEACHER_MEETING_MODES,
+  usesPlatform,
+} from './meeting-mode';
 
 const LINK = 'https://meet.google.com/abc-defg-hij';
 
@@ -20,6 +26,22 @@ describe('heldOnMeet', () => {
   it('a blank or missing link is no Meet lesson (the classroom is the way in)', () => {
     expect(heldOnMeet('static', '   ', false)).toBe(false);
     expect(heldOnMeet('static', null, false)).toBe(false);
+  });
+});
+
+describe('familyLessonLink', () => {
+  const OWN = 'https://own.example';
+
+  it('one student: their own link first, else the lesson’s, trimmed', () => {
+    expect(familyLessonLink(LINK, [` ${OWN} `])).toBe(OWN);
+    expect(familyLessonLink(` ${LINK} `, [null])).toBe(LINK);
+    expect(familyLessonLink(LINK, ['  '])).toBe(LINK);
+  });
+
+  it('a group lesson has only its own link; blank is none', () => {
+    expect(familyLessonLink(LINK, [OWN, null])).toBe(LINK);
+    expect(familyLessonLink('  ', [OWN, null])).toBeNull();
+    expect(familyLessonLink(null, [])).toBeNull();
   });
 });
 

@@ -1,3 +1,4 @@
+import { useLastSharedWins } from '@ab/client-core/books';
 import type { RoomJoinResult } from '@ab/schedule';
 import { kickScope, recordingSourceOf } from '@ab/web-kit/classroom/api/moderation-api';
 import { useBoard } from '@ab/web-kit/classroom/board/use-board';
@@ -37,6 +38,7 @@ export function useRoomTools(room: RoomController, join: RoomJoinResult, shared:
   const mute = useMute({ role: join.role, tiles: room.snap.tiles, call: muteFor(join.room) });
   const mushaf = useRoomMushaf({ room, join, options: shared.mushaf });
   const books = useRoomBooks({ room, join, options: shared.books });
+  useLastSharedWins(books.store, mushaf.mushaf);
   const video = useClassroomVideo({ room, join, options: shared.video });
   const staffLead = join.role === 'teacher' || join.role === 'admin';
   const slots: TileSlots = {

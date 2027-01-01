@@ -3,7 +3,7 @@ import type { FilterPill } from '../PillButton';
 
 export interface FilterPillsProps<V extends string> {
   items: readonly FilterPill<V>[];
-  /** null = none picked yet. */
+  /** Null: none is chosen yet. */
   value: V | null;
   onChange: (value: V) => void;
   /** Names the group for screen readers, e.g. t.leads.statusFilter. */

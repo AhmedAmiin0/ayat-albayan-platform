@@ -55,3 +55,18 @@ describe('BooksRepo.ownPending', () => {
     expect(argsOf('lesson_books', 'range')).toEqual([0, 4]);
   });
 });
+
+describe('BooksRepo.libraryPending', () => {
+  it('reads only the library uploads this login added, with the limits of ownPending', async () => {
+    const { db, argsOf, calls } = fakeDb({ lesson_books: [{ data: [row] }] });
+    expect(await new BooksRepo(db).libraryPending('ad-1', SINCE)).toEqual([row]);
+    const filters = calls.filter((c) => ['eq', 'neq', 'not', 'or'].includes(c.method));
+    expect(filters.map((c) => [c.method, ...c.args])).toEqual([
+      ['eq', 'created_by', 'ad-1'],
+      ['neq', 'audience', 'owner'],
+      ['not', 'render_queued_at', 'is', null],
+      ['or', `status.eq.processing,and(status.eq.failed,updated_at.gte.${SINCE.toISOString()})`],
+    ]);
+    expect(argsOf('lesson_books', 'range')).toEqual([0, 4]);
+  });
+});

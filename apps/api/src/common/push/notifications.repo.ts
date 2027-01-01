@@ -5,7 +5,7 @@ import {
   type NotificationsQuery,
   type WebPushSubscriptionInput,
 } from '@ab/shared';
-import { appUpdatePushKindSchema, type UserRole } from '@ab/catalog';
+import { unlistedPushKindSchema, type UserRole } from '@ab/catalog';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { done, pgError } from '@/common/db/errors';
 import { DB, type Db } from '@/common/db/db.module';
@@ -16,11 +16,8 @@ import { assertBrowserClaim } from './web/web-push.claim';
 
 /** A retimed lesson's superseded rows (migration 174 appends «:old:<uuid>» to their dedup_key). */
 const SUPERSEDED = '%:old:%';
-/**
- * Update notices: their row is only the push's dedup record. Never served, since a client built
- * before these kinds parses `kind` strictly and would lose its whole bell page.
- */
-const PHONE_ONLY = appUpdatePushKindSchema.options;
+/** Their row is only the push's dedup record: never listed nor counted. */
+const UNLISTED = unlistedPushKindSchema.options;
 const COLUMNS = 'id, kind, title, body, data, created_at, read_at';
 const NEWEST_FIRST: SortSpec<never> = {
   columns: {},
@@ -46,7 +43,7 @@ export class NotificationsRepo {
     q: NotificationsQuery,
     role: UserRole | null,
   ): Promise<NotificationsPage> {
-    const hidden = `(${[...PHONE_ONLY, ...hiddenPushKinds(role)].join(',')})`;
+    const hidden = `(${[...UNLISTED, ...hiddenPushKinds(role)].join(',')})`;
     const mine = () =>
       this.db
         .from('push_notifications')

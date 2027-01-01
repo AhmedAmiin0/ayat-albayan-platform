@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { AudioOutput } from '../model/audio-output';
-import type { CamMic, MicProblem } from '../model/mic';
-import type { RoomClient, RoomPlatform, RoomSnapshot } from '../model/room-types';
-import { useRoomMic } from './use-room-mic';
+import type { CamMic, MediaAnswer, MicProblem } from '../model/mic';
+import type { CamMicAnswer, RoomClient, RoomPlatform, RoomSnapshot } from '../model/room-types';
+import { useRoomCam, useRoomMic } from './devices';
 import type { Wish } from './wish';
 
 interface ControlsInput {
@@ -29,31 +29,31 @@ function useMutedByStaff(micOn: boolean, connected: boolean) {
   return { byStaff, mutingSelf: () => setSelfOff(true), clear: () => setByStaff(false) };
 }
 
-/**
- * Turned on only once the phone allows it, asked like the microphone: one question at a time. Only
- * an «allow» of that question reaches later lessons; a press alone counts for this visit.
- */
-async function turnCam(on: boolean, ports: Pick<ControlsInput, 'client' | 'access' | 'wish'>) {
-  const asks = on && ports.access.now().cam !== 'granted';
-  if (asks && !(await ports.access.camAllowed())) return;
-  if (asks) ports.wish.cameraOn();
-  else ports.wish.press({ cam: on });
-  await ports.client.setCamera(on);
-}
+type Rechecks = Record<'mic' | 'cam', { recheck: (answer: MediaAnswer) => void }>;
+
+/** Each permission check, on opening and back in the app, reaches both devices. */
+const recheckOf =
+  (devices: Rechecks) =>
+  (answer: CamMicAnswer): void => {
+    devices.mic.recheck(answer.mic);
+    devices.cam.recheck(answer.cam);
+  };
 
 /**
  * Joining never forces an output; `reset` per join since each join starts on the front camera
  * and with no one's mute on it.
  */
 export function useRoomControls({ client, platform, snap, access, wish }: ControlsInput) {
-  const { audio } = platform;
+  const { audio, media } = platform;
+  const { tellsRefusal } = media;
   const mic = useRoomMic({
     client,
     micOn: snap.micOn,
     access,
-    tellsRefusal: platform.media.tellsRefusal,
+    tellsRefusal,
     report: platform.reportMicOff,
   });
+  const cam = useRoomCam({ client, camOn: snap.camOn, access, wish, tellsRefusal });
   const [output, setOutput] = useState<AudioOutput | null>(null);
   const [front, setFront] = useState(true);
   const muted = useMutedByStaff(snap.micOn, snap.status === 'connected');
@@ -61,6 +61,7 @@ export function useRoomControls({ client, platform, snap, access, wish }: Contro
   const turnMicOn = () => {
     wish.press({ mic: true });
     muted.clear();
+    cam.controls.closeCamNotice();
     void mic.turnOn();
   };
   const turnMicOff = () => {
@@ -77,10 +78,10 @@ export function useRoomControls({ client, platform, snap, access, wish }: Contro
     openMicSettings: mic.openSettings,
     closeMicNotice: mic.clear,
     toggleMic: snap.micOn ? turnMicOff : turnMicOn,
-    toggleCam: () => void turnCam(!snap.camOn, { client, access, wish }),
+    ...cam.controls,
     switchCamera: async () => setFront(await client.switchCamera()),
     nextOutput: async () => setOutput(await audio.next(output)),
-    recheckMic: mic.recheck,
+    recheck: recheckOf({ mic, cam }),
     joined: async (micOff: MicProblem | null) => {
       mic.settle(micOff);
       setOutput(await audio.current());
@@ -89,6 +90,7 @@ export function useRoomControls({ client, platform, snap, access, wish }: Contro
       setFront(true);
       muted.clear();
       mic.clear();
+      cam.clear();
     },
   };
 }

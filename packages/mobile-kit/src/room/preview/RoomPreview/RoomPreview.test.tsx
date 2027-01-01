@@ -21,7 +21,7 @@ const preview = (part: Partial<RoomPreviewProps['preview']> = {}) => ({
 });
 
 const draw = (shown: RoomPreviewProps['preview'], onJoin = jest.fn()) =>
-  render(<RoomPreview PreviewVideo={PreviewVideo} preview={shown} onJoin={onJoin} />);
+  render(<RoomPreview PreviewVideo={PreviewVideo} preview={shown} remembers onJoin={onJoin} />);
 
 test('with a stream: the video, no recording claim, the toggles and joining', async () => {
   const shown = preview({ streamUrl: 'cam-1' });

@@ -1,0 +1,18 @@
+# Students, one student's file, teachers and one teacher (STUDENT, TEACHER: names).
+appId: com.ayatalbayan.admin
+---
+- tapOn: 'الطلاب'
+- waitForAnimationToEnd
+- takeScreenshot: admin-40-students
+- tapOn: ${STUDENT}
+- waitForAnimationToEnd
+- takeScreenshot: admin-41-student-file
+- back
+- tapOn: 'المزيد'
+- tapOn: 'المعلمين'
+- waitForAnimationToEnd
+- takeScreenshot: admin-42-teachers
+- tapOn: ${TEACHER}
+- waitForAnimationToEnd
+- takeScreenshot: admin-43-teacher
+- back

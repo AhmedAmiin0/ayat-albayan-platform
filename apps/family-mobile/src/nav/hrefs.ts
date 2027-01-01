@@ -2,13 +2,14 @@ import type { AlertTarget } from '@ab/client-core';
 import { router } from 'expo-router';
 import { backToRunningRoom } from '@ab/mobile-kit/room';
 import { markReportSeen } from '@/portal';
-import { roomHref, roomsInAppNow } from '@/room';
+import { openMeeting, roomsInAppNow } from '@/room';
+import { childHref } from './child-href';
+import { liveHref } from './live-href';
 
 // The family app's pushed screens (outside the tabs group: no tab bar under them, rn-screens#4132).
 
 const enc = encodeURIComponent;
 
-export const childHref = (id: string) => `/child/${enc(id)}` as const;
 const packageHref = (studentId: string) => `/package/${enc(studentId)}` as const;
 /** A child's chat with the teacher (family_chat_enabled, docs/50 §6). */
 export const chatHref = (studentId: string) => `/chat/${enc(studentId)}` as const;
@@ -38,18 +39,34 @@ export function openReport(link: ReportLink): void {
   router.push(reportHref(link));
 }
 
+type Of<K extends AlertTarget['screen']> = Extract<AlertTarget, { screen: K }>;
+
+/** A lesson's way in is being read for a tap: one at a time, or each would push a screen. */
+let opening = false;
+
 /**
- * A lesson-started push or the chat banner goes straight into the room while lessons open in-app,
- * else the child page. In a lesson already, it returns to that room: never a second one.
+ * A lesson-started push or bell row goes where the lesson is held (liveHref). In a lesson already,
+ * or entered while that was read, it returns to that room: never a second one.
  */
-function openLive(t: Extract<AlertTarget, { screen: 'live' }>): void {
-  if (backToRunningRoom()) return;
-  void roomsInAppNow().then((inApp) =>
-    router.push(inApp ? roomHref({ ...t, direct: true }) : childHref(t.studentId)),
-  );
+function openLive(t: Of<'live'>): void {
+  if (opening || backToRunningRoom()) return;
+  opening = true;
+  void liveHref(t)
+    .then((href) => {
+      if (!backToRunningRoom()) router.push(href);
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      opening = false;
+    });
 }
 
-type Openers = { [K in AlertTarget['screen']]: (t: Extract<AlertTarget, { screen: K }>) => void };
+const openMeetingAlert = ({ studentId, meetingId }: Of<'meeting'>): void =>
+  void roomsInAppNow()
+    .then((inApp) => openMeeting({ studentId, meetingId, inApp }))
+    .catch(() => undefined);
+
+type Openers = { [K in AlertTarget['screen']]: (t: Of<K>) => void };
 
 const OPEN: Openers = {
   report: (t) => openReport(t),
@@ -57,6 +74,7 @@ const OPEN: Openers = {
   package: (t) => router.push(packageHref(t.studentId)),
   chat: (t) => router.push(chatHref(t.studentId)),
   live: (t) => openLive(t),
+  meeting: (t) => openMeetingAlert(t),
   schedule: () => router.navigate('/schedule'),
 };
 
