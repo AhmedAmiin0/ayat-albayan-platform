@@ -25,10 +25,14 @@ vi.mock('@ab/web-kit/auth/use-permissions', () => ({
 
 const words = t.lessons.place;
 const PREVIEW: PlacePreview = {
-  remaining: 4,
-  package: { lessons_left: 6, lessons_total: 8 },
-  family_told: true,
+  ...{ remaining: 4, owner: false, family_told: true },
+  package: {
+    ...{ lessons_left: 6, lessons_total: 8, starts_on: '2026-10-10', early: false },
+    booked: { one: 1, remaining: 1 },
+  },
+  has_files: { one: false, remaining: false },
 };
+const LEFT = words.packageLeft.replace('{left}', '6').replace('{booked}', '1');
 const LAYAN = {
   ...{ id: guidOf('s-9'), name: 'ليان', code: 'AB-0199', status: 'active', program: 'quran' },
   ...{ tz: 'Asia/Riyadh', created_at: '2026-01-01T00:00:00Z', teacher_name: null },
@@ -74,14 +78,14 @@ describe('the students of a booked lesson (R-SCH-13)', () => {
   it('adds a found student to all the remaining lessons, on their package unless told not to', async () => {
     const onDone = open(ONE);
     await pickLayan();
-    expect(screen.getByText('بقي في باقته 6 من 8.')).toBeTruthy();
+    expect(screen.getByText(LEFT)).toBeTruthy();
     expect(screen.getByText(words.told)).toBeTruthy();
     const counted = screen.getByRole<HTMLInputElement>('radio', { name: words.counted });
     expect(counted.checked).toBe(true);
     fireEvent.click(screen.getByRole('radio', { name: t.lessons.scope.rule }));
     expect(screen.getByText(/يشمل ذلك 4 حلقات/)).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: words.free }));
-    expect(screen.queryByText('بقي في باقته 6 من 8.')).toBeNull();
+    expect(screen.queryByText(LEFT)).toBeNull();
     mockApi.onWrite(() => ({ lessons: 4, family_told: true }));
     click(words.addSubmit);
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(words.added));
@@ -92,7 +96,7 @@ describe('the students of a booked lesson (R-SCH-13)', () => {
   });
 
   it('says plainly when there is no running package, and when the family is not told', async () => {
-    open(ONE, { remaining: null, package: null, family_told: false });
+    open(ONE, { ...PREVIEW, remaining: null, package: null, family_told: false });
     await pickLayan();
     expect(screen.getByText(words.packageNone)).toBeTruthy();
     expect(screen.getByText(words.notTold)).toBeTruthy();

@@ -9,12 +9,17 @@ import { z } from 'zod';
 import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { usePackageCancelCheck } from '@/features/finance/subscriptions/cancel/package-cancel-check';
 import { moneyFormText } from '@/features/finance/subscriptions/format';
+import { useSharedCourse } from '@/features/teaching/course-shared';
 import type { CancelPackageDialogProps } from './CancelPackageDialog.types';
 
 const doneText = (lessons: number): string =>
   lessons > 0
     ? counted(t.subscriptions.cancel.doneLessons, lessons)
     : t.subscriptions.cancel.done;
+
+/** The booked lessons that go with it; nothing while none are, or the check did not answer. */
+const lessonsText = (booked: number | null): string | null =>
+  booked ? counted(t.subscriptions.cancel.lessons, booked) : null;
 
 const hasLessonsBody = z.object({ code: z.literal('has_lessons') });
 const isHasLessons = (error: unknown): boolean =>
@@ -39,7 +44,7 @@ function cancelMessages(allowed: boolean) {
 export function useCancelPackageDialog(props: CancelPackageDialogProps) {
   const { subscriptionId, cancel, staleKey = MONEY_KEY, onDone } = props;
   const check = usePackageCancelCheck(subscriptionId);
-  const booked = check.booked ?? 0;
+  const shared = useSharedCourse();
   const queryClient = useQueryClient();
   const run = useMutation({
     mutationFn: cancel,
@@ -59,13 +64,13 @@ export function useCancelPackageDialog(props: CancelPackageDialogProps) {
       toBody: ({ reason }: { reason: string }) => cancelBody({ reason, booked: check.booked }),
     }),
   );
-  const c = t.subscriptions.cancel;
   return {
-    c,
+    c: t.subscriptions.cancel,
     form,
     formId: useId(),
-    checking: check.loading,
-    messages: cancelMessages(check.allowed),
-    lessonsText: booked > 0 ? counted(c.lessons, booked) : null,
+    blocked: check.loading || check.isShared,
+    refusal: check.isShared ? shared.blockText(check.shared) : null,
+    messages: { ...cancelMessages(check.allowed), ...shared.messagesOf(run.error) },
+    lessonsText: check.isShared ? null : lessonsText(check.booked),
   };
 }

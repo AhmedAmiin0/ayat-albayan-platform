@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
 import { t, useAppForm, useClock, useViewerTz } from '@ab/web-kit';
 import { isMakeup } from '@/features/teaching/booking';
+import { useSharedCourse } from '@/features/teaching/course-shared';
 import {
   conflictsOf,
   LESSON_FORM_TEXT,
@@ -45,6 +46,7 @@ function courseChangeProps(
 export function useRescheduleForm(props: RescheduleFormProps) {
   const { lesson, near } = props;
   const move = useMove(props);
+  const shared = useSharedCourse();
   const form = useAppForm(
     mappedRouteForm({
       route: lessonMoveRoutes.reschedule,
@@ -86,7 +88,7 @@ export function useRescheduleForm(props: RescheduleFormProps) {
     ruleAllowed: lesson.rule_id !== null && !isMakeup(lesson),
     conflicts: conflictsOf(move.error),
     busy: move.isPending,
-    messages: LESSON_FORM_TEXT,
+    messages: { ...LESSON_FORM_TEXT, ...shared.messagesOf(move.error) },
     override,
     changeSlot: () => pick(''),
     courseChange: courseChangeProps(props, draft.scope, () => form.setFieldValue('scope', 'one')),

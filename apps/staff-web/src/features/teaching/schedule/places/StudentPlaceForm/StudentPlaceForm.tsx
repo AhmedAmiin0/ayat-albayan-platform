@@ -6,7 +6,7 @@ import { useStudentPlaceForm } from './use-student-place-form';
 
 /** R-SCH-13: one more student on a booked lesson, or one fewer. */
 export function StudentPlaceForm(props: StudentPlaceFormProps) {
-  const { text, place, leaving, pickLeaving, error } = useStudentPlaceForm(props);
+  const { text, place, leaving, pickLeaving, ...said } = useStudentPlaceForm(props);
   return (
     <div className="grid gap-5">
       <h3 className="font-display text-h4 font-bold">{text.title}</h3>
@@ -15,6 +15,7 @@ export function StudentPlaceForm(props: StudentPlaceFormProps) {
           student={place.student}
           onLesson={props.lesson.students}
           onPick={place.pick}
+          isHeld={place.isSaving}
         />
       ) : (
         <RadioChips
@@ -23,10 +24,13 @@ export function StudentPlaceForm(props: StudentPlaceFormProps) {
           options={leaving}
           value={place.student?.id ?? null}
           onChange={pickLeaving}
+          disabled={place.isSaving}
         />
       )}
-      {place.student && <PlaceChoices action={props.action} place={place} />}
-      {error && <FormAlert>{error}</FormAlert>}
+      {place.student && (
+        <PlaceChoices action={props.action} place={place} refusal={said.previewError} />
+      )}
+      {said.error && <FormAlert>{said.error}</FormAlert>}
       <ButtonRow>
         <Button
           type="button"

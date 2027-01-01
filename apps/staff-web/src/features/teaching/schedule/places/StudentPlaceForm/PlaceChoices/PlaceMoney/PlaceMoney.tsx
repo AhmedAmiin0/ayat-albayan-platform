@@ -1,9 +1,12 @@
-import { cn, RadioChips, t } from '@ab/web-kit';
-import { MONEY } from '@/features/teaching/schedule/places/StudentPlaceForm/PlaceChoices/place-choices.helpers';
+import { RadioChips, t } from '@ab/web-kit';
+import {
+  MONEY,
+  WARNS,
+} from '@/features/teaching/schedule/places/StudentPlaceForm/PlaceChoices/place-choices.helpers';
 import type { PlaceMoneyProps } from './PlaceMoney.types';
 
 /** The money is always a visible choice, never a rule nobody sees. */
-export function PlaceMoney({ place, line }: PlaceMoneyProps) {
+export function PlaceMoney({ place, lines: { money, early } }: PlaceMoneyProps) {
   return (
     <div className="grid gap-2">
       <RadioChips
@@ -12,13 +15,12 @@ export function PlaceMoney({ place, line }: PlaceMoneyProps) {
         options={MONEY}
         value={place.counted ? 'counted' : 'free'}
         onChange={(value) => place.setCounted(value === 'counted')}
+        disabled={place.isSaving}
       />
-      <p
-        aria-live="polite"
-        className={cn('text-sm', line?.warns ? 'font-semibold text-danger' : 'text-ink-2')}
-      >
-        {line?.text}
-      </p>
+      <div aria-live="polite" className="grid gap-1 text-sm">
+        <p className={money?.warns ? WARNS : 'text-ink-2'}>{money?.text}</p>
+        {early && <p className={WARNS}>{early}</p>}
+      </div>
     </div>
   );
 }

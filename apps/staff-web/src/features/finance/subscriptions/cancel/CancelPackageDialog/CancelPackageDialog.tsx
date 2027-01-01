@@ -1,4 +1,4 @@
-import { Button, Dialog, t } from '@ab/web-kit';
+import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import type { CancelPackageDialogProps } from './CancelPackageDialog.types';
 import { useCancelPackageDialog } from './use-cancel-package-dialog';
 
@@ -19,7 +19,7 @@ export function CancelPackageDialog(props: CancelPackageDialogProps) {
               form={d.formId}
               variant="danger"
               label={d.c.confirm}
-              blocked={d.checking}
+              blocked={d.blocked}
             />
           </>
         }
@@ -27,6 +27,7 @@ export function CancelPackageDialog(props: CancelPackageDialogProps) {
         <d.form.FormFrame id={d.formId} messages={d.messages}>
           <p className="text-sm font-semibold text-ink">{props.label}</p>
           <p className="text-sm text-ink-2">{d.c.body}</p>
+          {d.refusal && <FormAlert>{d.refusal}</FormAlert>}
           {d.lessonsText && <p className="text-sm font-semibold text-danger">{d.lessonsText}</p>}
           <d.form.AppField name="reason">
             {(f) => <f.TextField label={d.c.reason} maxLength={500} messages={d.messages} />}

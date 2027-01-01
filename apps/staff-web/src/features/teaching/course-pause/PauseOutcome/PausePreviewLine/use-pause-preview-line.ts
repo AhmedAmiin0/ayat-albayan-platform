@@ -3,6 +3,7 @@ import type { CoursePausePreview } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { t, useViewerTz } from '@ab/web-kit';
 import { coursePausePreviewQuery } from '@/features/teaching/course-pause/api';
+import { useSharedCourse } from '@/features/teaching/course-shared';
 import { pauseLines } from '@/features/teaching/course-pause/pause-form';
 import type { PausePreviewLineProps } from './PausePreviewLine.types';
 
@@ -16,7 +17,9 @@ const linesOf = (data: CoursePausePreview, tz: string): string[] =>
 export function usePausePreviewLine({ studentId, from, until }: PausePreviewLineProps) {
   const tz = useViewerTz();
   const preview = useQuery(coursePausePreviewQuery({ studentId, from, until }));
+  const shared = useSharedCourse();
   return {
+    refusal: shared.textOf(preview.error),
     failed: preview.isError,
     fetching: preview.isFetching,
     lines: preview.data ? linesOf(preview.data, tz) : [t.coursePause.previewLoading],

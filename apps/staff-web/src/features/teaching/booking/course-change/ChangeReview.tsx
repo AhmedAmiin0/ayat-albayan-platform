@@ -2,6 +2,7 @@ import type { BookedCourse, CourseChangeCheck } from '@ab/shared';
 import { counted } from '@ab/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, FormAlert, t, useClock, useViewerTz } from '@ab/web-kit';
+import { useSharedCourse } from '@/features/teaching/course-shared';
 import { conflictsOf, lessonErrorText } from '@/features/teaching/schedule';
 import { ConflictNotice } from '@/features/teaching/schedule/reschedule/ConflictNotice';
 import { dateLabel } from '@/features/teaching/schedule';
@@ -54,10 +55,12 @@ function SaveRefusal({ error }: { error: Error | null }) {
   return <FormAlert>{text(error)}</FormAlert>;
 }
 
-/** The refusal's text: the target's own codes first (the profile's same_teacher…), then the booking's. */
+/** The refusal's text: who shares the course, the target's own codes first (the profile's same_teacher…), then the booking's. */
 function useChangeErrorText(): (error: unknown) => string {
   const target = useCourseChangeTarget();
-  return (error) => target?.errorText?.(error) ?? lessonErrorText(error);
+  const shared = useSharedCourse();
+  return (error) =>
+    shared.textOf(error) ?? target?.errorText?.(error) ?? lessonErrorText(error);
 }
 
 const OVERRIDE = {
