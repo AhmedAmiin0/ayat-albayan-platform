@@ -1,6 +1,12 @@
 import type { RouteBody, RouteResult } from '@ab/core';
 import type { lessonActionRoutes, lessonMoveRoutes } from '@ab/schedule';
-import type { CoverRow, CoverTeacher, LeaveChoice, standInRoutes } from '@ab/shared';
+import type {
+  CoverRow,
+  CoverTeacher,
+  LeaveChoice,
+  standInRoutes,
+  StandInTeachers,
+} from '@ab/shared';
 import type { StaleWrite } from '../../../core/query';
 
 type Moves = typeof lessonMoveRoutes;
@@ -74,13 +80,22 @@ export interface ChangedLineAsk extends Omit<UnheardAsk, 'choice' | 'words'> {
   words: Readonly<{ toldGivenBack: string; toldChanged: string; noAccount: NoAccountWords }>;
 }
 
+export interface RegularAwayAsk {
+  lesson: Pick<CoverLesson, 'regular_teacher'>;
+  /** What the list of teachers said; undefined while it is read. */
+  answer: Pick<StandInTeachers, 'regular_on_leave'> | undefined;
+  /** hr.standIn.change, in the language of the reader. */
+  words: Readonly<{ regularAway: string }>;
+}
+
 export type ChangeStandIn = StaleWrite<
   { lesson: CoverLesson; teacherId: string },
   RouteResult<Moves['reschedule']>
 >;
 
 export type DecisionResult =
-  | { lessonId: string; saved: true }
+  /** `told`: false when its hour had come, so the server told nobody (docs/83 §5.7). */
+  | { lessonId: string; saved: true; choice: LeaveChoice; told: boolean }
   | { lessonId: string; saved: false; error: unknown };
 
 export interface SaveDecisionsAsk {
@@ -90,7 +105,7 @@ export interface SaveDecisionsAsk {
   onResult?: (result: DecisionResult) => void;
 }
 
-interface LeaveChoiceAnswers {
+export interface LeaveChoiceAnswers {
   stand_in: RouteResult<Moves['reschedule']>;
   move: RouteResult<Moves['reschedule']>;
   cancel: RouteResult<Actions['cancel']>;

@@ -2,6 +2,7 @@ import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
 import {
   keepInLeaveSchema,
+  keptInLeaveSchema,
   leavesWithLessonsSchema,
   touchedLessonsQuerySchema,
   touchedLessonsSchema,
@@ -42,7 +43,7 @@ export const standInRoutes = {
     path: '/lessons/:id/keep-in-leave',
     params: byLesson,
     body: keepInLeaveSchema,
-    response: 'empty',
+    response: keptInLeaveSchema,
     ...access,
   }),
 };

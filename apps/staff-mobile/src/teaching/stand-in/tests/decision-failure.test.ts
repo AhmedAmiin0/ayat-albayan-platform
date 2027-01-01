@@ -35,6 +35,11 @@ test('without an answer nobody claims it failed: the list tells', () => {
   });
 });
 
+test.each([502, 503, 504])('a %s of the gateway is no answer either', (status) => {
+  const text = t.hr.phone.lessons.offline;
+  expect(refused('', status)).toEqual({ kind: 'error', text });
+});
+
 test('anything else asks for another try', () => {
   expect(refused('nobody_knows', 500)).toEqual({ kind: 'error', text: t.common.error });
 });

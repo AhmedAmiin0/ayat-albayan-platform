@@ -85,7 +85,7 @@ describe('a row that is on its way cannot change', () => {
 describe('a saved row is not saved again when the list could not be read after it', () => {
   it('only the refused one is counted and sent', async () => {
     openLeave(mockApi, [YUSUF, HALA]);
-    mockApi.answer('POST', pathOf(YUSUF, 'keep-in-leave'), undefined);
+    mockApi.answer('POST', pathOf(YUSUF, 'keep-in-leave'), {});
     mockApi.answer('POST', pathOf(HALA, 'cancel'), refusal(503));
     await choose(YUSUF, 'keep');
     await choose(HALA, 'cancel');
@@ -106,7 +106,7 @@ describe('a saved row is not saved again when the list could not be read after i
 describe('a saved lesson that is in the list again', () => {
   it('waits for an answer like any other, and can be sent', async () => {
     const client = openLeave(mockApi, [YUSUF]);
-    mockApi.answer('POST', pathOf(YUSUF, 'keep-in-leave'), undefined);
+    mockApi.answer('POST', pathOf(YUSUF, 'keep-in-leave'), {});
     await choose(YUSUF, 'keep');
     mockApi.answer('GET', LIST, cover());
     fireEvent.click(saveButton());

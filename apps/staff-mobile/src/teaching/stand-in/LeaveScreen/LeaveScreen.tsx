@@ -18,7 +18,13 @@ export function LeaveScreen() {
       onRefresh={s.pull.onRefresh}
     >
       {s.state === null ? (
-        <LeaveDecisions key={s.timeOffId} timeOffId={s.timeOffId} rows={s.rows} onStep={s.toTop} />
+        <LeaveDecisions
+          key={s.timeOffId}
+          timeOffId={s.timeOffId}
+          rows={s.rows}
+          listAt={s.listAt}
+          onStep={s.toTop}
+        />
       ) : (
         <ReadWait
           state={s.state}

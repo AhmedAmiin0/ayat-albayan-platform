@@ -68,7 +68,7 @@ test('nobody waits for an answer: nothing leads to a request', async () => {
 });
 
 test('the hour has come: only «as usual» and a cancel, and the person chooses', async () => {
-  mockApi.answer('POST', `/lessons/${FIRST}/keep-in-leave`, undefined);
+  mockApi.answer('POST', `/lessons/${FIRST}/keep-in-leave`, {});
   await show(firstLesson().started().build());
   expect(screen.getByText(M.started)).toBeTruthy();
   expect(screen.queryByText(M.nobody)).toBeNull();
@@ -81,6 +81,7 @@ test('the hour has come: only «as usual» and a cancel, and the person chooses'
   expect(screen.getByText(C.toldStartedCancel)).toBeTruthy();
   await fireEvent.press(choice(C.choices.keep));
   expect(screen.getByText(M.startedKeep)).toBeTruthy();
+  mockApi.answer('GET', LIST, coverList());
   await fireEvent.press(screen.getByRole('button', { name: M.save }));
   await screen.findByText(M.allDecided);
   expect(mockApi.writes()).toMatchObject([{ body: { time_off_id: LEAVE_ID } }]);

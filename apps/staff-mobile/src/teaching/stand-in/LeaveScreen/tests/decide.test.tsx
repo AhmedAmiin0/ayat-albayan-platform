@@ -32,7 +32,6 @@ const C = t.hr.standIn;
 const LIST = `/lessons/in-leave/${LEAVE_ID}`;
 const first = firstLesson().build();
 const startsAt = first.lesson.starts_at;
-/** Every decision names what the sender saw. */
 const seen = { expectedStartsAt: startsAt, timeOffId: LEAVE_ID };
 const second = secondLesson().build();
 const toTop = jest.spyOn(ScrollView.prototype, 'scrollTo');
@@ -58,7 +57,7 @@ beforeEach(() => {
     mockApi.answer('GET', `/lessons/${id}/stand-ins`, standIns(...items));
     mockApi.answer('POST', `/lessons/${id}/reschedule`, first.lesson);
     mockApi.answer('POST', `/lessons/${id}/cancel`, [first.lesson]);
-    mockApi.answer('POST', `/lessons/${id}/keep-in-leave`, undefined);
+    mockApi.answer('POST', `/lessons/${id}/keep-in-leave`, {});
   }
 });
 
@@ -102,6 +101,7 @@ test('a chosen stand-in is saved for the same hour, then the next lesson comes',
 test('a cancel is the teacher’s, with the one neutral sentence', async () => {
   await show(first);
   await choose(C.choices.cancel);
+  mockApi.answer('GET', LIST, coverList());
   await press(M.save);
   expect(await screen.findByText(M.allDecided)).toBeTruthy();
   expect(wrote()).toEqual([
@@ -112,10 +112,11 @@ test('a cancel is the teacher’s, with the one neutral sentence', async () => {
 test('«as usual» names the leave it was answered for', async () => {
   await show(first);
   await choose(C.choices.keep);
+  mockApi.answer('GET', LIST, coverList());
   await press(M.save);
   await screen.findByText(M.allDecided);
-  const answer = { time_off_id: LEAVE_ID, expected_starts_at: startsAt };
-  expect(wrote()).toEqual([[`/lessons/${FIRST}/keep-in-leave`, answer]]);
+  const body = { time_off_id: LEAVE_ID, expected_starts_at: startsAt };
+  expect(wrote()).toEqual([[`/lessons/${FIRST}/keep-in-leave`, body]]);
 });
 
 test('while it saves nothing else can be chosen, so one lesson is never decided twice', async () => {

@@ -77,6 +77,11 @@ const lessonExtrasSchema = z.object({
   regular_teacher: lessonTeacherSchema.nullish(),
   /** Closed because a stand-in holds it: never «moved» (docs/83 §5.7). */
   given_to_stand_in: z.boolean().optional(),
+  /**
+   * In the answer to a decision from the page of a leave: whether those it concerns are told. Not
+   * once the hour had come before the save (docs/83 §5.7).
+   */
+  told: z.boolean().optional(),
   /** The rule is a trial; a one-off move keeps it; absent in an old cache. */
   trial: z.boolean().optional(),
   /** The assistant course its rule belongs to (schedule_rules.subscription_id). */

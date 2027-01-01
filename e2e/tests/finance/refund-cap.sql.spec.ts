@@ -1,35 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import type { Sql } from 'postgres';
-import { errorCode, errorMessage } from '../../support/core/db-error';
-import { rolledBack, type Tx } from '../../support/core/rls';
+import { errorCode } from '../../support/core/db-error';
+import { rolledBack } from '../../support/core/rls';
 import { withSql } from '../../support/core/schedule';
 import { dropPaid, paidPackage, refund, refunded } from '../../support/finance/refund-cap';
-import { gate, secondSession } from '../../support/messaging/crm-contacts/race';
+import { gate, race, secondSession } from '../../support/messaging/crm-contacts/race';
 import { code, pay, student, subscription } from '../../support/sales/assistant';
 
 // Migration 20261229000510: refunds of one package wait on each other, so together they never pass
 // what was paid. The races use two real sessions; committed rows are deleted.
-
-type Write = (tx: Tx) => Promise<void>;
-
-/** `held` runs and keeps its transaction open until `second` waits on it (or has finished). */
-async function race(sql: Sql, held: Write, second: Write): Promise<unknown> {
-  const [taken, release] = [gate(), gate()];
-  const first = sql.begin(async (tx) => {
-    await held(tx);
-    taken.open();
-    await release.wait;
-  });
-  await Promise.race([taken.wait, first]);
-  const other = secondSession(second);
-  const refused = (e: unknown) => ({ code: errorCode(e), text: errorMessage(e) });
-  const outcome = other.run.then(() => 'ok', refused);
-  await other.blocked();
-  release.open();
-  await first;
-  return outcome;
-}
 
 async function onPaidPackage(run: (sql: Sql, sub: string) => Promise<void>): Promise<void> {
   await withSql(async (sql) => {

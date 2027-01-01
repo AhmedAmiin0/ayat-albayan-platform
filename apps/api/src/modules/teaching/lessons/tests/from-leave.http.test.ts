@@ -78,6 +78,24 @@ describe('a decision sent from the page of a leave (docs/83 §5.3)', () => {
     expect(h.notices.lesson).not.toHaveBeenCalled();
   });
 
+  it.each(DECISIONS)('%s: the answer says that somebody is told', async (_what, route, body) => {
+    waits(true);
+    const answer = (await send(route, { ...body, expectedStartsAt: SAME })).json();
+    expect([answer].flat()[0]).toMatchObject({ told: true });
+  });
+
+  it.each(DECISIONS.slice(1))('%s saved after the hour came: nobody is', async (_w, route, body) => {
+    waits(true);
+    vi.setSystemTime('2026-10-04T14:00:01.000Z');
+    const answer = (await send(route, { ...body, expectedStartsAt: SAME })).json();
+    expect([answer].flat()[0]).toMatchObject({ told: false });
+  });
+
+  it.each(DECISIONS)('%s from the schedule says nothing of it', async (_what, route, body) => {
+    const { timeOffId: _leave, ...fromSchedule } = body;
+    expect([(await send(route, fromSchedule)).json()].flat()[0]).not.toHaveProperty('told');
+  });
+
   it('says so before any other reason: closed meanwhile, or a pick that does not fit', async () => {
     waits(false);
     h.lessons.get.mockResolvedValue(lessonRow({ status: 'rescheduled' }));
@@ -122,7 +140,9 @@ describe('a decision sent from the page of a leave (docs/83 §5.3)', () => {
   it.each(DECISIONS)('the part off: %s goes as before', async (_what, route, body) => {
     const asked = waits(false);
     h.settings.all.mockResolvedValue({ ...SETTING_DEFAULTS });
-    expect((await send(route, body)).statusCode).toBe(200);
+    const res = await send(route, body);
+    expect(res.statusCode).toBe(200);
+    expect([res.json()].flat()[0]).not.toHaveProperty('told');
     expect(asked).not.toHaveBeenCalled();
     expect(h.writer.apply.mock.calls[0]?.[0]).not.toHaveProperty('waiting_in_leave');
   });

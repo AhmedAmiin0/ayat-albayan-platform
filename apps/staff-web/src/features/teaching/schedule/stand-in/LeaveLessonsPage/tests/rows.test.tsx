@@ -55,7 +55,7 @@ describe('a lesson whose hour has come (docs/83 §5.8)', () => {
     expect(pressedIn(row)).toEqual([S.choices.keep]);
     expect(within(row).getByText(W.started.toldKeep)).toBeTruthy();
     expect(within(row).queryByText(S.told.keep)).toBeNull();
-    mockApi.answer('POST', `/lessons/${ADAM.lesson.id}/keep-in-leave`, undefined);
+    mockApi.answer('POST', `/lessons/${ADAM.lesson.id}/keep-in-leave`, {});
     fireEvent.click(saveButton());
     await waitFor(() => expect(mockApi.writes()).toHaveLength(1));
   });

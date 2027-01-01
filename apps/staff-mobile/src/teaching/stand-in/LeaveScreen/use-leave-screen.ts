@@ -29,6 +29,7 @@ export function useLeaveScreen(): LeaveScreenView {
     timeOffId: id,
     state,
     rows,
+    listAt: query.dataUpdatedAt,
     subtitle: rows[0] && leaveOf(rows[0]),
     saving: useIsMutating({ mutationKey: decidingKey(id) }) > 0,
     pull: usePullRefresh(query.refetch),

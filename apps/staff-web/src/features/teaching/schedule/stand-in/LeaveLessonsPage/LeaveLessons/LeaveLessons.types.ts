@@ -9,6 +9,8 @@ export interface LeaveLessonsProps {
 export interface SavedRow {
   state: 'saved';
   listAt: number;
+  /** Nobody was told, in words; null when the news went out. */
+  untold: string | null;
 }
 
 /** How a sent decision went; a row that was not sent has none. */
@@ -22,6 +24,12 @@ export interface RowActions {
   onPickTeacher: (row: CoverRow) => void;
 }
 
+/** A lesson with what is to be said of it. */
+export interface Said extends RowNames {
+  lessonId: string;
+  reason: string;
+}
+
 export interface Unsaved extends RowNames, RowAnswer {
   lessonId: string;
 }
@@ -29,6 +37,8 @@ export interface Unsaved extends RowNames, RowAnswer {
 /** The last save in words; a row still on the page says its reason itself and is counted here. */
 export interface SaveSummary {
   saved: number;
+  /** The saved ones nobody was told of, for the office to phone. */
+  untold: readonly Said[];
   gone: readonly Unsaved[];
   refused: number;
   unsure: number;

@@ -107,6 +107,28 @@ test('no answer, and the lesson left the list: it was probably saved by this pho
   expect(screen.queryByText(C.errors.leave_decided)).toBeNull();
 });
 
+test.each([502, 503, 504])('a %s, and the lesson left the list: probably saved too', async (status) => {
+  refuse(MOVE, new ApiError(status, null));
+  await show(first, second);
+  mockApi.answer('GET', LIST, coverList(second));
+  await press(M.save);
+  expect(await screen.findByText(M.probablySaved)).toBeTruthy();
+});
+
+test('kept as usual, and asked again: it is open once more on the same screen', async () => {
+  mockApi.answer('POST', `/lessons/${FIRST}/keep-in-leave`, { told: true });
+  await show(first);
+  mockApi.answer('GET', LIST, coverList());
+  await fireEvent.press(screen.getByRole('radio', { name: C.choices.keep }));
+  await press(M.save);
+  expect(await screen.findByText(M.allDecided)).toBeTruthy();
+  mockApi.answer('GET', LIST, coverList(first));
+  await pull();
+  await press(M.skip);
+  expect(await screen.findByText(/الموعد الحالي.*18 يناير/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: M.save })).toBeTruthy();
+});
+
 test('saved, but the list cannot be read again: the saved one is not asked twice', async () => {
   mockApi.answer('POST', MOVE, first.lesson);
   await show(first, second);

@@ -1,10 +1,19 @@
 import type { LeaveChoice } from '@ab/shared';
 import type {
   DecisionResult,
+  LeaveChoiceAnswers,
   LeaveDecision,
   LeaveLessonMutations,
   SaveDecisionsAsk,
 } from './stand-in.types';
+
+/** What each answer says of the news; a server that says nothing told them as before. */
+const TOLD: { [C in LeaveChoice]: (answer: LeaveChoiceAnswers[C]) => boolean | undefined } = {
+  stand_in: ({ told }) => told,
+  move: ({ told }) => told,
+  cancel: (lessons) => lessons[0]?.told,
+  keep: ({ told }) => told,
+};
 
 async function saveOne<C extends LeaveChoice>(
   writes: LeaveLessonMutations,
@@ -12,8 +21,8 @@ async function saveOne<C extends LeaveChoice>(
 ): Promise<DecisionResult> {
   const lessonId = input.lesson.id;
   try {
-    await writes[choice].mutationFn(input);
-    return { lessonId, saved: true };
+    const answer = await writes[choice].mutationFn(input);
+    return { lessonId, saved: true, choice, told: TOLD[choice](answer) ?? true };
   } catch (error) {
     return { lessonId, saved: false, error };
   }

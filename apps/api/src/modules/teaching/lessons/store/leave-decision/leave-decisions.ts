@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
 import { HrPartGate } from '@/modules/platform/hr-gate';
-import type { Waiting } from './leave-decision.types';
+import type { Decided, DecidedView, Waiting } from './leave-decision.types';
+import { isTold } from './told';
 import { LeaveDecisionsRepo } from './leave-decisions.repo';
 
 /** Of two people who decide a lesson of a leave, the second reads why (docs/83 §5.3). */
@@ -21,5 +22,15 @@ export class LeaveDecisions {
     if (timeOffId === undefined || !(await this.gate.on('leave_lessons'))) return {};
     if (!(await this.repo.waits({ lessonId, timeOffId }))) throw conflict('leave_decided');
     return { waiting_in_leave: { lesson_id: lessonId, time_off_id: timeOffId } };
+  }
+
+  /** The saved lessons with what became of the news, for the page of a leave only. */
+  async answered<V extends DecidedView>(
+    views: readonly V[],
+    { timeOffId, expectedStartsAt }: Decided,
+  ): Promise<(V & { told?: boolean })[]> {
+    if (timeOffId === undefined || !(await this.gate.on('leave_lessons'))) return [...views];
+    const before = expectedStartsAt === undefined ? [] : [expectedStartsAt];
+    return views.map((view) => ({ ...view, told: isTold([view.starts_at, ...before]) }));
   }
 }

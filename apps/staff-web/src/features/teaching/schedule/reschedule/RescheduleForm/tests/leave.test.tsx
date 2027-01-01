@@ -82,6 +82,18 @@ describe('a move from the page of a leave (docs/83 §5.3)', () => {
     expect(back(t.lessons.back)).toBeTruthy();
   });
 
+  it.each([
+    [true, t.lessons.rescheduled],
+    [false, t.hr.standIn.untold.move],
+  ])('says what the server did with the news: told %s', async (told, words) => {
+    const onDone = vi.fn();
+    mockApi.onWrite(() => ({ ...L, told }));
+    renderForm(L, { fromLeave: { timeOffId: LEAVE, onRefused: vi.fn() }, onDone });
+    await pickFree();
+    fireEvent.click(submit());
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(words));
+  });
+
   it('a refusal is told to that page', async () => {
     const onRefused = vi.fn();
     const decided = new ApiError(409, { code: 'leave_decided' });

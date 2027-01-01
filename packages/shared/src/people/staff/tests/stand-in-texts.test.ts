@@ -8,6 +8,15 @@ const linesOf = (texts: unknown): string[] =>
     ? [texts]
     : Object.values(z.record(z.string(), z.unknown()).parse(texts)).flatMap(linesOf);
 
+describe('what older versions cannot do, on the page of the switches', () => {
+  it('is a fact about them and not an order to the reader', () => {
+    const { roles, lessons } = ar.hr.settingsPage.older;
+    for (const line of [roles, lessons]) expect(line).not.toMatch(/(^|[،\s])و?لا ت(فتح|حفظ)/);
+    expect(roles).toMatch(/لا يمكن لنسخة أقدم .*ولا يمكن لصفحة قديمة/);
+    expect(lessons).toMatch(/لا يمكن لنسخة أقدم/);
+  });
+});
+
 describe('one word for each thing on the pages of a leave', () => {
   it('who had the lesson is the one on leave, never «the first teacher»', () => {
     expect(ar.hr.standIn.told.stand_in).toMatch(/الإجازة/);

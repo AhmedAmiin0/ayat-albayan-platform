@@ -51,6 +51,9 @@ export function StandInChoice(props: StandInChoiceProps) {
       {props.candidates.failed ? (
         <ErrorState message={t.common.loadFailed} onRetry={props.candidates.retry} />
       ) : null}
+      {props.candidates.regularAway === null ? null : (
+        <Note>{props.candidates.regularAway}</Note>
+      )}
       {s.note === null ? null : <Note>{s.note}</Note>}
     </>
   );

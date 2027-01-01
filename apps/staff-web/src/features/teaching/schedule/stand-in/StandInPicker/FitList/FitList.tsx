@@ -5,10 +5,11 @@ import { FitRow } from './FitRow';
 import { useFitList } from './use-fit-list';
 
 export function FitList(props: FitListProps) {
-  const { teachers, isEmpty } = useFitList(props);
+  const { teachers, isEmpty, regularAway } = useFitList(props);
   return (
     <section className="grid gap-2">
       <h3 className="text-sm font-semibold">{t.hr.standIn.web.picker.fits}</h3>
+      {regularAway && <p className="text-sm text-ink-2">{regularAway}</p>}
       <QueryState
         query={teachers}
         rows={3}

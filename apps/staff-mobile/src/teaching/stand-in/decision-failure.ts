@@ -1,6 +1,5 @@
-import { apiErrorCode } from '@ab/client-core';
+import { ApiError, apiErrorCode } from '@ab/client-core';
 import { t, type ViewerClock } from '@ab/mobile-kit';
-import { isOffline } from '@/core/lib/money/payment-errors';
 import { rescheduleFailure, type RescheduleFailure } from '@/teaching/reschedule/reschedule-errors';
 
 const M = t.hr.phone.lessons;
@@ -13,9 +12,16 @@ const WORDS: Readonly<Record<string, string | undefined>> = {
 
 const ownWords = (error: unknown): string | null => WORDS[apiErrorCode(error) ?? ''] ?? null;
 
+/** What stands before the server answers so when the server did not in time; it may have saved. */
+const GATEWAY: ReadonlySet<number> = new Set([502, 503, 504]);
+
+/** No answer of the server itself: the decision may be saved. */
+export const isAnswerLost = (error: unknown): boolean =>
+  !(error instanceof ApiError) || GATEWAY.has(error.status);
+
 /** Without an answer the decision may be saved already, so it is never called a failure. */
 export function decisionFailure(error: unknown, viewer: ViewerClock): RescheduleFailure {
-  const text = isOffline(error) ? M.offline : ownWords(error);
+  const text = isAnswerLost(error) ? M.offline : ownWords(error);
   return text === null
     ? rescheduleFailure(error, viewer.cycle, viewer.tz)
     : { kind: 'error', text };

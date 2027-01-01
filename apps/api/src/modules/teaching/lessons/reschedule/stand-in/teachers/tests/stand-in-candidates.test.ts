@@ -19,7 +19,7 @@ const AMAL = person({ id: 'amal', name: 'أمل' });
 const own = person({ id: TEACHER_ID, name: 'أبرار' });
 
 const ranked = async (world: Partial<World>, row = ROW) =>
-  standInWorld({ teachers: [own, HUDA, AMAL], ...world }).candidates.rank(row);
+  (await standInWorld({ teachers: [own, HUDA, AMAL], ...world }).candidates.rank(row)).items;
 const names = async (world: Partial<World>, row = ROW) =>
   (await ranked(world, row)).map((t) => t.name);
 

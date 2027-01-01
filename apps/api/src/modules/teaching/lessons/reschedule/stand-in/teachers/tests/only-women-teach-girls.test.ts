@@ -21,7 +21,7 @@ type Row = ReturnType<typeof wishing>;
 /** The names of the list, and the one proposed for the row of a leave. */
 async function offered(row: Row, onlyWomen: boolean) {
   const teachers = [WOMAN, MAN];
-  const list = await standInWorld({ teachers, onlyWomen }).candidates.rank(row);
+  const { items: list } = await standInWorld({ teachers, onlyWomen }).candidates.rank(row);
   const proposed = await standInWorld({ teachers, onlyWomen }).candidates.propose([row]);
   return [list.map(({ name }) => name), proposed.get(row.id)?.name ?? null];
 }
@@ -57,7 +57,7 @@ describe('stand-ins while only women teach girls (gender_rule, docs/03 R-OPEN)',
     const held = aLessonRow().heldBy('huda', TEACHER_ID).build();
     const row = standInRow(askedLesson(held));
     const teachers = [WOMAN, own, MAN];
-    const list = await standInWorld({ teachers, onlyWomen: true }).candidates.rank(row);
+    const { items: list } = await standInWorld({ teachers, onlyWomen: true }).candidates.rank(row);
     expect(list.map(({ name }) => name)).toEqual(['خالد']);
   });
 });

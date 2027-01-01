@@ -26,9 +26,9 @@ function useMove({ lesson, fromLeave, onDone }: RescheduleFormProps) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: RescheduleRequest) => rescheduleLesson({ id: lesson.id, body }),
-    onSuccess: async () => {
+    onSuccess: async ({ told = true }) => {
       await queryClient.invalidateQueries({ queryKey: LESSONS_KEY });
-      onDone(t.lessons.rescheduled);
+      onDone(told ? t.lessons.rescheduled : t.hr.standIn.untold.move);
     },
     onError: (error) => fromLeave?.onRefused(error),
   });
@@ -53,6 +53,12 @@ function byScope(lesson: LessonView, scope: Scope, { set, pick }: ScopeSetters) 
     if (moveTeacher(lesson, next).id !== teacher.id) pick('');
   };
   return { teacher, onScope };
+}
+
+/** A leave is about single lessons: the course stays as it is, so nothing is asked. */
+function scopesOf({ lesson, fromLeave }: RescheduleFormProps, onChange: ScopeSetters['set']) {
+  const ruleAllowed = lesson.rule_id !== null && !isMakeup(lesson);
+  return fromLeave ? null : { onChange, ruleAllowed, label: t.lessons.scopeLabelMove };
 }
 
 /** Picks a start on the teacher's slot grid (R-SCH-07, journey 4); a 409 clash allows override. */
@@ -98,8 +104,7 @@ export function useRescheduleForm(props: RescheduleFormProps) {
     draft,
     time,
     ...scoped,
-    // A leave is about single lessons: the course stays as it is (docs/83-hr.md §5.3).
-    ruleAllowed: lesson.rule_id !== null && !isMakeup(lesson) && fromLeave === undefined,
+    scopes: scopesOf(props, scoped.onScope),
     conflicts: conflictsOf(move.error),
     busy: move.isPending,
     messages: LESSON_FORM_TEXT,

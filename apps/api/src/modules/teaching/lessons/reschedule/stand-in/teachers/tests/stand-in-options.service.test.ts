@@ -8,17 +8,19 @@ import { aLessonRow } from '@/modules/teaching/lessons/reschedule/stand-in/tests
 import {
   person,
   standInWorld,
+  type World,
 } from '@/modules/teaching/lessons/reschedule/stand-in/tests/stand-in-world.fakes';
 
 const HUDA = 'e2000000-0000-4000-8000-000000000001';
 const REGULAR = 'e2000000-0000-4000-8000-000000000002';
 
-function setup(lesson: ReturnType<typeof aLessonRow> | null) {
+function setup(lesson: ReturnType<typeof aLessonRow> | null, timeOff: World['timeOff'] = []) {
   const world = standInWorld({
     teachers: [
       person({ id: HUDA, name: 'هدى' }),
       person({ id: REGULAR, name: 'محمود', gender: 'male' }),
     ],
+    timeOff,
     more: { lessons: [{ data: lesson ? [lesson.build()] : [] }, { data: [] }] },
   });
   const service = new StandInOptions(new AskedLessonsRepo(world.db), world.candidates);
@@ -43,6 +45,14 @@ describe('StandInOptions.of: everybody for one lesson', () => {
       ['محمود', true],
       ['هدى', false],
     ]);
+  });
+
+  it('says when a leave of the regular teacher still covers the hour: it cannot go back', async () => {
+    const held = aLessonRow().heldBy('e2000000-0000-4000-8000-000000000009', REGULAR);
+    const day = { starts_at: '2026-10-03T21:00:00+00:00', ends_at: '2026-10-04T21:00:00+00:00' };
+    const away = await setup(held, [{ teacher_id: REGULAR, ...day }]).options();
+    expect([away.regular_on_leave, away.items.map((t) => t.name)]).toEqual([true, ['هدى']]);
+    expect((await setup(held).options()).regular_on_leave).toBe(false);
   });
 
   it('a lesson nobody knows: 404, and no teacher is read', async () => {

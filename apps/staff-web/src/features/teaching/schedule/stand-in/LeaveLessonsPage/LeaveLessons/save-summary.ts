@@ -1,6 +1,6 @@
 import type { CoverRow } from '@ab/shared';
 import { rowNames } from '@/features/teaching/schedule/stand-in/decisions';
-import type { RowOutcome, RowOutcomes, SaveSummary, Unsaved } from './LeaveLessons.types';
+import type { RowOutcome, RowOutcomes, Said, SaveSummary, Unsaved } from './LeaveLessons.types';
 import { isUnsaved } from './row-outcome';
 
 interface SummaryInput {
@@ -25,7 +25,13 @@ export function saveSummary({ sent, outcomes, shown, clock }: SummaryInput): Sav
     if (shown.has(lessonId) || !isUnsaved(outcome)) return [];
     return [{ lessonId, ...outcome, ...rowNames(row, clock) }];
   });
+  const untold = sent.flatMap((row): Said[] => {
+    const outcome = outcomes[row.lesson.id];
+    const reason = outcome?.state === 'saved' ? outcome.untold : null;
+    return reason === null ? [] : [{ lessonId: row.lesson.id, reason, ...rowNames(row, clock) }];
+  });
   return {
+    untold,
     saved: count(sent, 'saved'),
     gone,
     refused: count(here, 'failed'),

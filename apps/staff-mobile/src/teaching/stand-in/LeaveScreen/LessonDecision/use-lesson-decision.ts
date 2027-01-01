@@ -1,11 +1,10 @@
-import { invalidateKeys, type LeaveDecision, saveDecisions } from '@ab/client-core';
+import { type DecisionResult, invalidateKeys, type LeaveDecision, saveDecisions } from '@ab/client-core';
 import type { CoverRow, LeaveChoice } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { type FilterPill, t } from '@ab/mobile-kit';
 import { useViewerClock } from '@/core/lib/clock';
-import { isOffline } from '@/core/lib/money/payment-errors';
 import { familyTz } from '@/teaching/reschedule/reschedule-body';
 import {
   decisionOf,
@@ -14,13 +13,17 @@ import {
   offeredChoices,
   openDraft,
 } from '@/teaching/stand-in/decision';
-import { decisionFailure } from '@/teaching/stand-in/decision-failure';
+import { decisionFailure, isAnswerLost } from '@/teaching/stand-in/decision-failure';
 import type { DecisionDraft } from '@/teaching/stand-in/decision.types';
 import { decidingKey, leaveWrites } from '@/teaching/stand-in/leave-api';
 import { lessonNotes, studentNames } from '@/teaching/stand-in/leave-words';
 import { toldWords } from '@/teaching/stand-in/told-words';
 import type { LessonDecisionProps, LessonDecisionView } from './LessonDecision.types';
 import { useCandidates } from './use-candidates';
+
+type Saved = Extract<DecisionResult, { saved: true }>;
+const untoldOf = ({ told, choice }: Saved): string | null =>
+  told ? null : t.hr.standIn.untold[choice];
 
 /** What the server refused; a retry on its way has not been refused. */
 const refusalOf = ({ data, isPending }: ReturnType<typeof useSave>): unknown =>
@@ -38,8 +41,8 @@ function useSave({ timeOffId, onSaved, onLost }: SaveProps) {
       return result;
     },
     onSuccess: (result) => {
-      if (result?.saved === true) onSaved();
-      if (result?.saved === false && isOffline(result.error)) onLost();
+      if (result?.saved === true) onSaved(untoldOf(result));
+      if (result?.saved === false && isAnswerLost(result.error)) onLost();
     },
     // After a refusal too: somebody else may have decided, and the list tells. Not awaited, or a
     // slow read of it would hold back the refusal, and the page, after the answer came.

@@ -18,7 +18,7 @@ it('says who can be told: an account that is there and not switched off (docs/83
   const row = standInRow(
     askedLesson(aLessonRow().at('2036-10-05T14:00Z', '2036-10-05T14:45Z').build()),
   );
-  const ranked = await standInWorld({ teachers }).candidates.rank(row);
+  const { items: ranked } = await standInWorld({ teachers }).candidates.rank(row);
   const told = Object.fromEntries(ranked.map(({ id, has_login }) => [id, has_login]));
   expect(told).toEqual({ huda: true, amal: false, sara: false });
 });

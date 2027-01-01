@@ -3,6 +3,8 @@ import type { CoverRow } from '@ab/shared';
 export interface LeaveDecisionsProps {
   timeOffId: string;
   rows: readonly CoverRow[];
+  /** When this list was read. */
+  listAt: number;
   /** The person went on to another lesson. */
   onStep: () => void;
 }
@@ -16,7 +18,7 @@ export interface LeaveDecisionsView {
   message: string | null;
   /** No open lesson is left in this leave. */
   finished: boolean;
-  onSaved: () => void;
+  onSaved: (untold: string | null) => void;
   /** The answer to this lesson's decision never came. */
   onLost: () => void;
   /** Goes on without deciding; null when there is no other lesson. */

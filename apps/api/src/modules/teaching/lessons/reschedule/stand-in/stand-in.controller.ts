@@ -1,11 +1,12 @@
 import { standInRoutes as routes } from '@ab/shared';
-import type { CoverList, LeavesWithLessons, StandInTeachers } from '@ab/shared';
+import type { CoverList, KeptInLeave, LeavesWithLessons, StandInTeachers } from '@ab/shared';
 import { Controller, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { HrPart } from '@/modules/platform/hr-gate';
+import { isTold } from '@/modules/teaching/lessons/store/leave-decision';
 import { CoverLists, KeepInLeave, StandInLeaves } from './leaves';
 import { StandInOptions } from './teachers';
 
@@ -42,12 +43,13 @@ export class StandInController {
   }
 
   @Route(routes.keep)
-  @HttpCode(204)
+  @HttpCode(200)
   async keep(
     @RouteInput() { params, body }: RouteInputOf<typeof routes.keep>,
     @CurrentUser() user: AuthUser,
-  ): Promise<void> {
+  ): Promise<KeptInLeave> {
     const { time_off_id: timeOffId, expected_starts_at: expectedStartsAt } = body;
     await this.keeper.keep({ lessonId: params.id, timeOffId, expectedStartsAt, actorId: user.id });
+    return expectedStartsAt === undefined ? {} : { told: isTold([expectedStartsAt]) };
   }
 }

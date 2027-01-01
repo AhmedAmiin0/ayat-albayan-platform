@@ -25,10 +25,9 @@ export class LessonRescheduleController {
   @HttpCode(200)
   async reschedule(@RouteInput() { params, body }: RescheduleIn, @CurrentUser() user: AuthUser) {
     const input = { lessonId: params.id, actor: user };
-    const newId =
-      body.scope === 'one'
-        ? await this.one.move({ ...input, body })
-        : await this.rule.reschedule({ ...input, body });
-    return this.views.one(newId, 'admin');
+    if (body.scope === 'rule')
+      return this.views.one(await this.rule.reschedule({ ...input, body }), 'admin');
+    const moved = await this.views.one(await this.one.move({ ...input, body }), 'admin');
+    return this.one.answered(moved, body);
   }
 }

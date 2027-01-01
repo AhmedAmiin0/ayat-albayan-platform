@@ -20,11 +20,13 @@ export class StandInOptions {
 
   async of(lessonId: string, now = new Date()): Promise<StandInTeachers> {
     const lesson = await this.open(lessonId);
+    const { items, isRegularAway } = await this.candidates.rank(standInRow(lesson));
     return {
       server_now: now.toISOString(),
       students: coverStudents(lesson),
       teacher_has_login: lesson.teacher_has_login,
-      items: await this.candidates.rank(standInRow(lesson)),
+      regular_on_leave: isRegularAway,
+      items,
     };
   }
 

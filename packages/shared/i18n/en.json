@@ -13230,6 +13230,7 @@
       "insteadOf": "Instead of {name} this time",
       "change": {
         "action": "Change the stand-in",
+        "regularAway": "The time off of {name} still covers this hour. To give the lesson back, change the time off first.",
         "savesNow": "The choice is saved at once, and the family and those concerned are told.",
         "done": "This lesson has another teacher now.",
         "save": "Save the change"
@@ -13244,6 +13245,12 @@
         }
       },
       "toldStartedCancel": "The lesson is cancelled and nobody gets a message. Please phone the family.",
+      "untold": {
+        "stand_in": "The hour of the lesson came before this was saved, so nobody was notified. Please phone the family, the teacher and the stand-in.",
+        "move": "The hour of the lesson came before this was saved, so the teacher was not notified. Please phone the family and the teacher with the new time.",
+        "cancel": "The hour of the lesson came before this was saved, so nobody was notified of the cancellation. Please phone the family and the teacher.",
+        "keep": "The hour of the lesson came before this was saved, so nobody was notified."
+      },
       "noAccount": {
         "heard": "This is told to: {who}.",
         "family": "the family",

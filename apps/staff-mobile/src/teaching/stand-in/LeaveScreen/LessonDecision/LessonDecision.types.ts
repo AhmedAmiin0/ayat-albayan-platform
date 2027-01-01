@@ -9,8 +9,9 @@ export interface LessonDecisionProps {
   timeOffId: string;
   row: CoverRow;
   place: string;
-  onSaved: () => void;
-  /** The connection dropped before the answer: it may be saved. */
+  /** `untold`: that nobody was told, in words; null when the news went out. */
+  onSaved: (untold: string | null) => void;
+  /** The answer never came: it may be saved. */
   onLost: () => void;
   /** Goes on without deciding; null when there is no other lesson. */
   onSkip: (() => void) | null;

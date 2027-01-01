@@ -7,6 +7,7 @@ export {
 export { leaveCancelBody, otherTimeBody, standInBody } from './decision-bodies';
 export { familyNotice } from './family-notice';
 export { leaveLessonMutations } from './leave-lesson.mutations';
+export { regularAwayLine } from './regular-away';
 export { saveDecisions } from './save-decisions';
 export { refreshStandIns, STAND_IN_LIVE_EVENT, standInStaleKeys } from './stand-in-live';
 export { timeOffStaleKeys } from './time-off.keys';

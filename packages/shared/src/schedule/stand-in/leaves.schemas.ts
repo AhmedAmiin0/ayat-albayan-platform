@@ -40,6 +40,10 @@ export const keepInLeaveSchema = z.object({
 });
 export type KeepInLeave = z.infer<typeof keepInLeaveSchema>;
 
+/** `told` as in the answer of a cancel (LessonView); absent when the sender named no hour. */
+export const keptInLeaveSchema = z.object({ told: z.boolean().optional() });
+export type KeptInLeave = z.infer<typeof keptInLeaveSchema>;
+
 export const touchedLessonsQuerySchema = z
   .object({ from: instant, to: instant })
   .refine(({ from, to }) => Date.parse(from) < Date.parse(to), {

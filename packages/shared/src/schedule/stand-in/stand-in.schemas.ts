@@ -93,6 +93,8 @@ export const standInTeachersSchema = z.object({
   /** Who the answer is for, and whether the teacher who holds the lesson now can be told. */
   students: z.array(coverStudentSchema),
   teacher_has_login: z.boolean(),
+  /** The lesson cannot go back: its own teacher is still away at this hour (docs/83 §5.3). */
+  regular_on_leave: z.boolean().optional(),
   items: z.array(standInTeacherSchema),
 });
 export type StandInTeachers = z.infer<typeof standInTeachersSchema>;

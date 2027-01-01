@@ -43,12 +43,12 @@ describe('the move sheet of a leave', () => {
     expect(await rowOf(HALA)).toBeTruthy();
   });
 
-  it('moves this lesson alone: the later ones of its course are not offered', async () => {
+  it('moves this lesson alone: «this or the later ones» is not asked there', async () => {
     const weekly = { ...HALA, lesson: { ...HALA.lesson, rule_id: RULE } };
     openLeave(mockApi, [weekly]);
     fireEvent.click(buttonIn(await rowOf(weekly), W.pickTime));
-    const later = screen.getByRole('radio', { name: new RegExp(t.lessons.scope.rule) });
-    expect(later).toHaveProperty('disabled', true);
+    expect(screen.getByRole('region', { name: t.lessons.rescheduleTitle })).toBeTruthy();
+    expect(screen.queryAllByRole('radio')).toEqual([]);
   });
 
   it('a request of the family is answered under the same name and time', async () => {

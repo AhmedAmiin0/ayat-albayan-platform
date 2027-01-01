@@ -1,4 +1,6 @@
+import { SETTING_DEFAULTS } from '@ab/settings';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SettingsService } from '@/common/settings/settings.service';
 import {
   LESSON,
   LESSON_ID,
@@ -9,7 +11,7 @@ import {
 } from '@/modules/teaching/classroom/classroom.fakes';
 import { LESSON_LINK_ID } from '@/modules/teaching/classroom/student-link/student-link.fakes';
 import { classroomApp } from '@/modules/teaching/classroom/test-app';
-import { SameHourLesson } from '@/modules/teaching/lesson-links';
+import { SameHourRepo } from '@/modules/teaching/lesson-links/same-hour';
 
 // The academy's own room after a stand-in was given (docs/83 §5.7): the login `teacher` is away,
 // `other` stands in, and the family still holds the link of the first lesson.
@@ -38,12 +40,16 @@ describe('the room of a lesson with a stand-in', () => {
     h.queries.linkById.mockImplementation(async (id: string) =>
       linkRow({ id, lesson_id: NEW_ID, student_id: STUDENT_ID }),
     );
-    const sameHour = h.app.get(SameHourLesson, { strict: false });
-    vi.spyOn(sameHour, 'after').mockImplementation(async ({ id }) =>
-      id === LESSON_ID ? NEW_ID : null,
-    );
+    part(true);
+    const next = vi.spyOn(h.app.get(SameHourRepo, { strict: false }), 'next');
+    next.mockImplementation(async (id) => (id === LESSON_ID ? NEW_ID : null));
   });
 
+  const part = (on: boolean) => {
+    const settings = h.app.get(SettingsService, { strict: false });
+    const switches = { ...SETTING_DEFAULTS, hr_leave_lessons_enabled: on };
+    vi.spyOn(settings, 'all').mockResolvedValue(switches);
+  };
   const enter = (token: 'teacher' | 'other', id = NEW_ID) =>
     h.call({ method: 'POST', url: `/lessons/${id}/room/join`, token });
   const remove = (token: 'teacher' | 'other') =>
@@ -98,8 +104,13 @@ describe('the room of a lesson with a stand-in', () => {
     ]);
   });
 
-  it('nothing took its place, as with the part off: the old room answers as before', async () => {
-    vi.spyOn(h.app.get(SameHourLesson, { strict: false }), 'after').mockResolvedValue(null);
+  it('nothing took its place: the old room answers as before', async () => {
+    vi.spyOn(h.app.get(SameHourRepo, { strict: false }), 'next').mockResolvedValue(null);
+    expect((await enter('teacher', LESSON_ID)).statusCode).toBe(200);
+  });
+
+  it('the switch turned off: the same lessons answer as if no part was ever there', async () => {
+    part(false);
     expect((await enter('teacher', LESSON_ID)).statusCode).toBe(200);
   });
 });

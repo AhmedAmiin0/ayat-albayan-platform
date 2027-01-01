@@ -15,7 +15,7 @@ const DECISIONS: LeaveDecision[] = [
 const refused = new ApiError(409, { code: 'proposal_pending' });
 
 /** Answers one request at a time and keeps what was on its way at once. */
-function aServer(refuses: (path: string) => boolean) {
+function aServer(refuses: (path: string) => boolean, told?: boolean) {
   const log = { paths: [] as string[], open: 0, most: 0 };
   const request = vi.fn(async ({ path }: { path: string }) => {
     log.paths.push(path);
@@ -24,7 +24,10 @@ function aServer(refuses: (path: string) => boolean) {
     await Promise.resolve();
     log.open -= 1;
     if (refuses(path)) throw refused;
-    return path.endsWith('/cancel') ? [] : undefined;
+    const news = told === undefined ? {} : { told };
+    if (path.endsWith('/keep-in-leave')) return news;
+    const answer = { ...lesson(1), ...news };
+    return path.endsWith('/cancel') ? [answer] : answer;
   });
   return { log, writes: leaveLessonMutations(callWith({ request })) };
 }
@@ -52,10 +55,20 @@ describe('saveDecisions: one request after the other (docs/83 §5.3)', () => {
     expect(log.paths).toHaveLength(3);
     expect(results).toEqual([
       { lessonId: id(1), saved: false, error: refused },
-      { lessonId: id(2), saved: true },
-      { lessonId: id(3), saved: true },
+      { lessonId: id(2), saved: true, choice: 'cancel', told: true },
+      { lessonId: id(3), saved: true, choice: 'keep', told: true },
     ]);
     expect(seen).toEqual([`${id(1)} false`, `${id(2)} true`, `${id(3)} true`]);
+  });
+
+  it.each([true, false])('says what the server did with the news: told %s', async (told) => {
+    const { writes } = aServer(() => false, told);
+    const results = await saveDecisions({ writes, decisions: DECISIONS });
+    expect(results.map((r) => r.saved && [r.choice, r.told])).toEqual([
+      ['stand_in', told],
+      ['cancel', told],
+      ['keep', told],
+    ]);
   });
 
   it('tells each result before the next request leaves', async () => {

@@ -62,6 +62,8 @@ interface Move {
   standInFor?: string;
   /** Answered on the page of this leave. */
   inLeave?: string;
+  /** Another function in place of apply_lesson_changes, with its schema. */
+  through?: string;
 }
 
 /** apply_lesson_changes as the API calls it for one lesson; answers the new lesson's id. */
@@ -95,7 +97,7 @@ export async function moveLesson(tx: Tx, move: Move): Promise<string> {
       },
     ],
   };
-  await tx`select public.apply_lesson_changes(${tx.json(p)})`;
+  await tx`select ${tx(move.through ?? 'public.apply_lesson_changes')}(${tx.json(p)})`;
   return id;
 }
 

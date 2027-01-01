@@ -5,6 +5,7 @@ import { LeaveScreen } from '@/teaching/stand-in';
 import {
   candidate,
   coverList,
+  FIRST,
   firstLesson,
   LEAVE_ID,
   SARA,
@@ -35,6 +36,18 @@ async function show(...rows: Parameters<typeof coverList>) {
 }
 
 const REGULAR = 'محمود علي';
+/** The list was read before the hour and the decision is saved after it (docs/83 §5.7). */
+async function saveLate(choice: 'cancel' | 'keep', told: boolean) {
+  const first = firstLesson().build();
+  const answer = { ...first.lesson, told };
+  mockApi.answer('POST', `/lessons/${FIRST}/cancel`, [answer]);
+  mockApi.answer('POST', `/lessons/${FIRST}/keep-in-leave`, { told });
+  await show(first);
+  await fireEvent.press(screen.getByRole('radio', { name: C.choices[choice] }));
+  mockApi.answer('GET', LIST, coverList());
+  await fireEvent.press(screen.getByRole('button', { name: M.save }));
+  await screen.findByText(M.allDecided);
+}
 const familyGets = () => within(screen.getByTestId('family-gets'));
 
 beforeEach(() => {
@@ -57,4 +70,16 @@ test('several students: it says that each family reads its own children only', a
   await show(firstLesson().group(3).build());
   expect(familyGets().getByText(/تقرأ كل أسرة أسماء أبنائها فقط.*طالبة 1/)).toBeTruthy();
   expect(familyGets().queryByText(/طالبة 2/)).toBeNull();
+});
+
+test.each(['cancel', 'keep'] as const)('%s: after the save stands what the server did', async (choice) => {
+  await saveLate(choice, false);
+  expect(screen.getByText(C.untold[choice])).toBeTruthy();
+  expect(screen.queryByText(M.savedAnd)).toBeNull();
+});
+
+test('everybody was told: it is saved, and no more is said', async () => {
+  await saveLate('cancel', true);
+  expect(screen.getByText(M.savedAnd)).toBeTruthy();
+  expect(screen.queryByText(C.untold.cancel)).toBeNull();
 });

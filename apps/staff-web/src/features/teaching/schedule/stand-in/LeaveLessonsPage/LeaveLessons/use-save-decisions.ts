@@ -7,11 +7,12 @@ import {
 import type { CoverRow } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { call } from '@ab/web-kit';
+import { call, t } from '@ab/web-kit';
 import { answerOf, type RowState } from '@/features/teaching/schedule/stand-in/decisions';
 import type { RowOutcome, RowOutcomes } from './LeaveLessons.types';
 import { useReaderClock } from '@/features/teaching/schedule/stand-in/use-reader-clock';
 
+const UNTOLD = t.hr.standIn.untold;
 const writes = leaveLessonMutations(call);
 const decisionsOf = (rows: readonly RowState[]) => rows.flatMap((s) => s.decision ?? []);
 const savingAll = (rows: readonly RowState[]): RowOutcomes =>
@@ -23,7 +24,9 @@ function useOutcomes(listAt: () => number) {
   const [outcomes, setOutcomes] = useState<RowOutcomes>({});
   const put = (more: RowOutcomes) => setOutcomes((all) => ({ ...all, ...more }));
   const outcomeOf = (result: DecisionResult): RowOutcome =>
-    result.saved ? { state: 'saved', listAt: listAt() } : answerOf(result.error, clock);
+    result.saved
+      ? { state: 'saved', listAt: listAt(), untold: result.told ? null : UNTOLD[result.choice] }
+      : answerOf(result.error, clock);
   return {
     outcomes,
     put,

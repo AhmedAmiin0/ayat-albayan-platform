@@ -12,6 +12,8 @@ export interface LeaveScreenView {
   /** null once `rows` may be shown. */
   state: ReadState | null;
   rows: readonly CoverRow[];
+  /** When the list was read. */
+  listAt: number;
   /** Whose leave it is, while a lesson names the teacher. */
   subtitle: string | undefined;
   /** A decision of this leave is on its way. */

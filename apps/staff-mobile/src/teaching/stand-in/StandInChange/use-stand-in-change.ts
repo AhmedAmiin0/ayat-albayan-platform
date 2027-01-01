@@ -3,6 +3,7 @@ import {
   changeStandInMutation,
   invalidateKeys,
   isStandInChangeable,
+  regularAwayLine,
   standInRowOf,
   standInTeachersQuery,
 } from '@ab/client-core';
@@ -43,6 +44,7 @@ function useChoice(lesson: LessonView) {
       list,
       count: query.data ? list.length : null,
       pending: query.isLoading,
+      regularAway: regularAwayLine({ lesson, answer: query.data, words: S.change }),
       failed: query.isError,
       retry: () => void query.refetch(),
     },
@@ -50,14 +52,19 @@ function useChoice(lesson: LessonView) {
 }
 
 /** A stand-in may be changed or taken back as long as the lesson is to come (docs/83 §5.3). */
-export function useStandInChange({ lesson }: StandInChangeProps) {
+export function useStandInChange({ lesson, onDone }: StandInChangeProps) {
   const client = useQueryClient();
   const viewer = useViewerClock();
   const choice = useChoice(lesson);
   const { row, teacher } = choice;
+  const toldOf = (chosen: CoverTeacher): string =>
+    changedLine({ row, teacher: chosen, words: S, separator: t.common.listSeparator });
   const save = useMutation({
     mutationFn: ({ id }: CoverTeacher) => write.mutationFn({ lesson, teacherId: id }),
-    onSuccess: choice.close,
+    onSuccess: (_moved, chosen) => {
+      choice.close();
+      onDone(`${S.change.done} ${toldOf(chosen)}`);
+    },
     onSettled: () => invalidateKeys(client, write.staleKeys()),
   });
   const now = useNow();
@@ -68,7 +75,7 @@ export function useStandInChange({ lesson }: StandInChangeProps) {
     insteadOf: insteadOf(lesson),
     changeable,
     isOpen: choice.isOpen && changeable,
-    told: teacher && changedLine({ row, teacher, words: S, separator: t.common.listSeparator }),
+    told: teacher && toldOf(teacher),
     failure: save.error ? decisionFailure(save.error, viewer) : null,
     saving: save.isPending,
     save: teacher ? () => save.mutate(teacher) : null,

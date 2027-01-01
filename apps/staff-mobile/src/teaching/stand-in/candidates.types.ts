@@ -7,6 +7,8 @@ export interface Candidates {
   count: number | null;
   /** The full answer is on its way. */
   pending: boolean;
+  /** Why the teacher the lesson belongs to is not among them, while they are still away. */
+  regularAway: string | null;
   failed: boolean;
   retry: () => void;
 }

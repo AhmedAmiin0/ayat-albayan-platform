@@ -1,6 +1,6 @@
 import { ApiError } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { pathKey, t } from '@ab/mobile-kit';
 import { StandInChange } from '@/teaching/stand-in';
 import { candidate, FIRST, firstLesson, SARA } from '@/teaching/stand-in/testing/leave.fixture';
@@ -23,6 +23,7 @@ const LIST = {
   teacher_has_login: true,
   items: [candidate({ id: SARA, name: 'سارة حسن', is_regular: true }), candidate()],
 };
+const onDone = jest.fn();
 const change = () => screen.queryByRole('button', { name: S.change.action });
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 
@@ -30,11 +31,12 @@ async function show(lesson: typeof row.lesson = HELD, on = true) {
   const client = createTestQueryClient();
   seedPublicConfig(client, { hr_leave_lessons_enabled: on });
   client.setQueryData(pathKey('/auth/me'), { role: 'admin', permissions: ['lessons.write'] });
-  await renderWithQuery(<StandInChange lesson={lesson} />, client);
+  await renderWithQuery(<StandInChange lesson={lesson} onDone={onDone} />, client);
 }
 
 beforeEach(() => {
   mockApi.reset();
+  onDone.mockClear();
   jest.useFakeTimers({ advanceTimers: true, now: new Date('2027-01-10T09:00:00Z') });
   mockApi.answer('GET', `/lessons/${FIRST}/stand-ins`, LIST);
 });
@@ -54,7 +56,7 @@ test('whose it is; then another stand-in, at the same hour and for no leave', as
   await fireEvent.press(await screen.findByRole('radio', { name: /هدى سمير/ }));
   expect(screen.getByText(S.toldChanged)).toBeTruthy();
   await press(S.change.save);
-  expect(await screen.findByRole('button', { name: S.change.action })).toBeTruthy();
+  await waitFor(() => expect(onDone).toHaveBeenCalledWith(`${S.change.done} ${S.toldChanged}`));
   const at = HELD.starts_at;
   expect(mockApi.writes()).toEqual([
     {
@@ -83,6 +85,16 @@ test('a refusal is said and the list stays', async () => {
   await press(S.change.save);
   expect(await screen.findByText(S.errors.gender_rule)).toBeTruthy();
   expect(screen.getByRole('button', { name: S.change.save })).toBeTruthy();
+  expect(onDone).not.toHaveBeenCalled();
+});
+
+test('its own teacher is still away: says to change the leave first', async () => {
+  const items = LIST.items.slice(1);
+  mockApi.answer('GET', `/lessons/${FIRST}/stand-ins`, { ...LIST, items, regular_on_leave: true });
+  await show();
+  await press(S.change.action);
+  const line = S.change.regularAway.replace('{name}', 'سارة حسن');
+  expect(await screen.findByText(line)).toBeTruthy();
 });
 
 test.each([

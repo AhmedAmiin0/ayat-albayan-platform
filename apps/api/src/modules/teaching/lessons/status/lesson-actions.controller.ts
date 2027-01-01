@@ -44,7 +44,7 @@ export class LessonActionsController {
   @HttpCode(200)
   async cancel(@RouteInput() { params, body }: In<'cancel'>, @CurrentUser() user: AuthUser) {
     const ids = await this.cancels.cancel({ lessonId: params.id, body, actor: user });
-    return this.views.many(ids, 'admin');
+    return this.cancels.answered(await this.views.many(ids, 'admin'), body);
   }
 
   /** Ended lesson still open, or one the job settled; 409 not_auto_held, earning_paid. */

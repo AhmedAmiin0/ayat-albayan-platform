@@ -47,7 +47,7 @@ beforeEach(() => {
   mockApi.answer('POST', pathOf(YUSUF, 'reschedule'), YUSUF.lesson);
   mockApi.answer('POST', pathOf(MARYAM, 'reschedule'), MARYAM.lesson);
   mockApi.answer('POST', pathOf(HALA, 'cancel'), []);
-  mockApi.answer('POST', pathOf(HALA, 'keep-in-leave'), undefined);
+  mockApi.answer('POST', pathOf(HALA, 'keep-in-leave'), {});
 });
 
 describe('saving the decisions, one after the other (docs/83 §5.3)', () => {

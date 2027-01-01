@@ -70,14 +70,18 @@ describe('the stand-in routes (docs/83 §5)', () => {
     expect(h.answers.teachers).toHaveBeenCalledWith(LESSON_ID);
   });
 
-  it('keeps a lesson for whoever is signed in, and answers with nothing', async () => {
+  it('keeps a lesson for whoever is signed in, and answers whether its teacher is told', async () => {
     const res = await h.call({ method: 'POST', url: KEEP, body: { time_off_id: LEAVE } });
-    expect([res.statusCode, res.body]).toEqual([204, '']);
+    expect([res.statusCode, res.json()]).toEqual([200, {}]);
     const input = { lessonId: LESSON_ID, timeOffId: LEAVE, actorId: ADMIN.id };
     expect(h.answers.keep).toHaveBeenCalledWith(input);
     expect(await status({ method: 'POST', url: KEEP, body: {} })).toBe(400);
-    const seen = { time_off_id: LEAVE, expected_starts_at: NOW };
-    expect(await status({ method: 'POST', url: KEEP, body: seen })).toBe(204);
+    const keepAt = async (expected_starts_at: string) => {
+      const seen = { time_off_id: LEAVE, expected_starts_at };
+      return (await h.call({ method: 'POST', url: KEEP, body: seen })).json();
+    };
+    expect(await keepAt('2126-10-04T14:00:00.000Z')).toEqual({ told: true });
+    expect(await keepAt(NOW)).toEqual({ told: false });
     expect(h.answers.keep).toHaveBeenLastCalledWith({ ...input, expectedStartsAt: NOW });
   });
 

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { DashboardPage } from '@/features/reporting/dashboard/DashboardPage';
 import { leaveList } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
-import { renderLeave } from '@/test/leave-harness';
+import { renderLeave, type LeaveRender } from '@/test/leave-harness';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -18,8 +18,8 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 }));
 
 const LEAVES = '/lessons/in-leave';
-const open = (on: boolean) =>
-  renderLeave(<DashboardPage search={{ tab: 'leads' }} onSearch={vi.fn()} />, { on });
+const open = (on: boolean, more: LeaveRender = {}) =>
+  renderLeave(<DashboardPage search={{ tab: 'leads' }} onSearch={vi.fn()} />, { on, ...more });
 
 beforeEach(() => {
   mockApi.reset();
@@ -33,6 +33,12 @@ describe('the lessons in a leave, on the first page of the office (docs/83-hr.md
     expect(await screen.findByText(counted(t.hr.standIn.web.needCount, 3))).toBeTruthy();
     const link = screen.getByRole('link', { name: t.hr.standIn.web.openList });
     expect(link.getAttribute('href')).toBe('/admin/leave-lessons');
+  });
+
+  it('a person without lessons.write: nothing is asked or said', () => {
+    open(true, { keys: ['lessons.read', 'leads.read', 'availability.read'] });
+    expect(screen.queryByRole('link', { name: t.hr.standIn.web.openList })).toBeNull();
+    expect(mockApi.reads().map(({ path }) => path)).not.toContain(LEAVES);
   });
 
   it('the part off: nothing is asked or said', () => {

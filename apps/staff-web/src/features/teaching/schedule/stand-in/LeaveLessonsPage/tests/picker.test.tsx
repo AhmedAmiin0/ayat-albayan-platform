@@ -102,6 +102,21 @@ describe('choosing a stand-in (docs/83 §5.5)', () => {
     expect(mockApi.reads().map((r) => r.path)).not.toContain('/students/teacher-options');
   });
 
+  it('her own teacher is still away: says to change the leave first, and offers nobody in vain', async () => {
+    const sara = { id: STAND_INS.items[0]?.id ?? '', display_name_ar: 'سارة حسن' };
+    const held = { ...MARYAM, lesson: { ...MARYAM.lesson, regular_teacher: { ...sara, tz: 'UTC' } } };
+    const items = STAND_INS.items.slice(1);
+    mockApi.answer('GET', TEACHERS, { ...STAND_INS, items, regular_on_leave: true });
+    mockApi.answer('GET', '/students/teacher-options', [{ ...sara, meeting_link: null }, ...NAMES]);
+    openLeave(mockApi, [held]);
+    fireEvent.click(buttonIn(await rowOf(held), W.changeTeacher));
+    const dialog = await screen.findByRole('dialog');
+    const line = t.hr.standIn.change.regularAway.replace('{name}', 'سارة حسن');
+    expect(await within(dialog).findByText(line)).toBeTruthy();
+    await within(dialog).findByRole('option', { name: OMAR.name });
+    expect(within(dialog).queryByRole('option', { name: 'سارة حسن' })).toBeNull();
+  });
+
   it('a failed list can be tried again', async () => {
     mockApi.answer('GET', TEACHERS, refusal(500));
     const dialog = await openPicker();

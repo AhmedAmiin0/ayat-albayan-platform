@@ -58,6 +58,7 @@ test('another time: the lesson’s own teacher’s free hours, booked at once', 
   expect(screen.getByText(C.told.move)).toBeTruthy();
   expect(screen.getByRole('button', { name: M.save })).toBeDisabled();
   await fireEvent.press(await screen.findByRole('radio', { name: '17:00' }));
+  mockApi.answer('GET', LIST, coverList());
   await fireEvent.press(screen.getByRole('button', { name: M.save }));
   await screen.findByText(M.allDecided);
   const seen = { expectedStartsAt: first.lesson.starts_at, timeOffId: LEAVE_ID };
