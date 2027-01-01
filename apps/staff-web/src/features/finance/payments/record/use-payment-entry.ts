@@ -1,5 +1,5 @@
 import type { PaymentKind } from '@ab/catalog';
-import { type MoneySend, onTheWay } from '@ab/client-core';
+import { type MoneySend, onTheWay } from '@ab/client-core/money-save';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { SubscriptionView } from '@/features/finance/subscriptions';

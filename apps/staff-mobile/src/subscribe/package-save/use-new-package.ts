@@ -3,7 +3,7 @@ import {
   type PackageSave,
   type SavedPackage,
   usePackageSave,
-} from '@ab/client-core';
+} from '@ab/client-core/money-save';
 import { requestId } from '@/core/lib/http/request-id';
 import type { NewPackageOptions } from './package-save.types';
 

@@ -1,4 +1,5 @@
-import { sentOtherwise, useMoneySave } from '@ab/client-core';
+import { sentOtherwise } from '@ab/client-core';
+import { useMoneySave } from '@ab/client-core/money-save';
 import type {
   SalesMoneySubscriptionView,
   SalesPaymentRecorded,

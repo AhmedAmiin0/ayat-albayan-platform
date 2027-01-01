@@ -8,7 +8,8 @@ import { Note } from '@/core/ui/feedback/Note';
 import { EarningsHeader, type Tab } from '@/earnings/components/EarningsHeader';
 import { PaymentsList, SessionsList } from '@/earnings/components/EarningsList';
 import { PayForm } from '@/earnings/components/PayForm';
-import { type SessionFilter, useTickedRows } from '@ab/client-core';
+import type { SessionFilter } from '@ab/client-core';
+import { useTickedRows } from '@ab/client-core/money-save';
 import { useEarningsBalance } from '@/earnings/hooks/queries';
 
 /**

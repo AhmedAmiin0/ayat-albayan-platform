@@ -1,4 +1,4 @@
-import { useTickedRows } from '@ab/client-core';
+import { useTickedRows } from '@ab/client-core/money-save';
 import type { TeacherEarningView } from '@ab/money';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';

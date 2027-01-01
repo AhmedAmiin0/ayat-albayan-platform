@@ -1,4 +1,4 @@
-import { forgetMoneySaves } from '@ab/client-core';
+import { forgetMoneySaves } from '@ab/client-core/money-save';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ConfirmDialog } from '@/features/finance/payments/record/ConfirmDialog';
 import { MONEY_KEY } from '@/features/finance/subscriptions/api';

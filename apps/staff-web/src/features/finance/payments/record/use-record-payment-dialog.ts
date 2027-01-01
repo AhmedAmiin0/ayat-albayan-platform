@@ -1,4 +1,4 @@
-import type { FollowedSave } from '@ab/client-core';
+import type { FollowedSave } from '@ab/client-core/money-save';
 import { netPaid, parseAmount, type PaymentView } from '@ab/money';
 import type { StudentLabel } from '@ab/shared';
 import { useId, useState, type SubmitEvent } from 'react';

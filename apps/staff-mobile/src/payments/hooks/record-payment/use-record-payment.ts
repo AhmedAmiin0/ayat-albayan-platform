@@ -1,4 +1,5 @@
-import { bookedOtherwise, paymentCalls, sentOtherwise, useMoneySave } from '@ab/client-core';
+import { bookedOtherwise, paymentCalls, sentOtherwise } from '@ab/client-core';
+import { useMoneySave } from '@ab/client-core/money-save';
 import { paymentCreateSchema, type PaymentRecorded } from '@ab/money';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';

@@ -1,11 +1,6 @@
 import { PAYMENT_KINDS } from '@ab/catalog';
-import {
-  bookedOtherwise,
-  forgetMoneySaves,
-  type MoneySaveOptions,
-  sentOtherwise,
-  useMoneySave,
-} from '@ab/client-core';
+import { bookedOtherwise, sentOtherwise } from '@ab/client-core';
+import { forgetMoneySaves, type MoneySaveOptions, useMoneySave } from '@ab/client-core/money-save';
 import { paymentCreateSchema, type PaymentRecorded } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';

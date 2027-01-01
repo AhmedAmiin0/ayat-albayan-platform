@@ -1,7 +1,7 @@
 import { type FormLine, holdsInEveryRun, type Told } from '@ab/testing/money-runs';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react-native';
 import { z } from 'zod';
-import { REMEMBERED_MS } from '@ab/client-core';
+import { REMEMBERED_MS } from '@ab/client-core/money-save';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { balanceOf, payment, subscription } from '@/payments/fixtures';

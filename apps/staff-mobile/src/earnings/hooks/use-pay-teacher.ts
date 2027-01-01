@@ -1,13 +1,10 @@
+import { bookedOtherwise, sentOtherwise, teacherEarningCalls, uploadOnce } from '@ab/client-core';
 import {
   type AnsweredSend,
-  bookedOtherwise,
   onTheWay,
-  sentOtherwise,
-  teacherEarningCalls,
-  uploadOnce,
   useMoneySave,
   type MoneySend,
-} from '@ab/client-core';
+} from '@ab/client-core/money-save';
 import { paidTowards, sameEarnings, teacherPaymentCreateSchema } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';

@@ -1,4 +1,5 @@
-import { type AskedPackage, salesSubscribeCalls } from '@ab/client-core';
+import { salesSubscribeCalls } from '@ab/client-core';
+import type { AskedPackage } from '@ab/client-core/money-save';
 import type { SubscriptionCancel, SubscriptionPricing } from '@ab/money';
 import type { SalesFamilyStudent, SalesMoneySubscriptionView } from '@ab/shared';
 import { keepPreviousData, skipToken, useQuery, useQueryClient } from '@tanstack/react-query';

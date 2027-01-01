@@ -1,4 +1,4 @@
-import type { AskedPackage } from '@ab/client-core';
+import type { AskedPackage } from '@ab/client-core/money-save';
 import type { SubscriptionPricing } from '@ab/money';
 import { expectedPricePart } from './price-changed';
 

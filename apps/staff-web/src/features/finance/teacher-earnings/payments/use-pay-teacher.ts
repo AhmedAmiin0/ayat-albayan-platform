@@ -1,4 +1,5 @@
-import { type MoneySaveOptions, uploadOnce, useMoneySave } from '@ab/client-core';
+import { uploadOnce } from '@ab/client-core';
+import { type MoneySaveOptions, useMoneySave } from '@ab/client-core/money-save';
 import type { TeacherPaymentCreate, TeacherPaymentResult } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';

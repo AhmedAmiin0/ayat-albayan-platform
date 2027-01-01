@@ -1,10 +1,5 @@
-import {
-  type AnsweredSend,
-  bookedOtherwise,
-  type MoneySend,
-  onTheWay,
-  sentOtherwise,
-} from '@ab/client-core';
+import { bookedOtherwise, sentOtherwise } from '@ab/client-core';
+import { type AnsweredSend, type MoneySend, onTheWay } from '@ab/client-core/money-save';
 import {
   earningIdsOf,
   paidTowards,

@@ -1,4 +1,4 @@
-import { REMEMBERED_MS } from '@ab/client-core';
+import { REMEMBERED_MS } from '@ab/client-core/money-save';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { act, cleanup, screen, waitFor } from '@testing-library/react-native';

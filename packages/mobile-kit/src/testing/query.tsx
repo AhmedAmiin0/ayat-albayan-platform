@@ -1,4 +1,4 @@
-import { REMEMBERED_MS } from '@ab/client-core';
+import { REMEMBERED_MS } from '@ab/client-core/money-save';
 import { PUBLIC_SETTING_DEFAULTS, type PublicSettings } from '@ab/settings';
 import { QueryClient, QueryClientProvider, timeoutManager } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';

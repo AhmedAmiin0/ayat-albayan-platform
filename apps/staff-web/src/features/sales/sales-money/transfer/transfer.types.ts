@@ -1,4 +1,4 @@
-import type { FollowedSave } from '@ab/client-core';
+import type { FollowedSave } from '@ab/client-core/money-save';
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import type { ReceiptChoice } from './receipt';
 

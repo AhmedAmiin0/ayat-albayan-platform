@@ -3,7 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { REMEMBERED_MS } from '@ab/client-core';
+import { REMEMBERED_MS } from '@ab/client-core/money-save';
 import { mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
 import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPaymentDialog';

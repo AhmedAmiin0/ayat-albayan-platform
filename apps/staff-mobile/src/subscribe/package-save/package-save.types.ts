@@ -1,4 +1,4 @@
-import type { AskedPackage, MoneySaveOptions } from '@ab/client-core';
+import type { AskedPackage, MoneySaveOptions } from '@ab/client-core/money-save';
 
 export interface NewPackageOptions<TInput, TAnswer> extends Pick<
   MoneySaveOptions<TInput, TAnswer>,

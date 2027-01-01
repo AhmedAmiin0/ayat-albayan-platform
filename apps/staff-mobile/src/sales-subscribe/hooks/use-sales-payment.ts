@@ -1,4 +1,5 @@
-import { REMEMBERED_MS, salesPaymentCalls } from '@ab/client-core';
+import { salesPaymentCalls } from '@ab/client-core';
+import { REMEMBERED_MS } from '@ab/client-core/money-save';
 import type { SalesMoneySubscriptionView } from '@ab/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { call } from '@ab/mobile-kit';

@@ -1,4 +1,4 @@
-import { type AskedPackage, usePackageSave } from '@ab/client-core';
+import { type AskedPackage, usePackageSave } from '@ab/client-core/money-save';
 import type { SubscriptionView } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import {

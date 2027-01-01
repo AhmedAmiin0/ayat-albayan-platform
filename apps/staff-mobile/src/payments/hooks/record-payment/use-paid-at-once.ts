@@ -1,4 +1,5 @@
-import { bookedOtherwise, type MoneySaveEffects } from '@ab/client-core';
+import { bookedOtherwise } from '@ab/client-core';
+import type { MoneySaveEffects } from '@ab/client-core/money-save';
 import type { Page } from '@ab/core';
 import type { PaymentView, StudentBalanceView } from '@ab/money';
 import { useQueryClient, type Query, type QueryKey } from '@tanstack/react-query';
