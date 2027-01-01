@@ -31,6 +31,7 @@ describe('GuestJoinPage', () => {
   afterEach(() => {
     fetchMock.mockReset();
     sessionStorage.clear();
+    vi.useRealTimers();
   });
 
   it('needs a name before it calls the API', () => {
@@ -75,6 +76,7 @@ describe('GuestJoinPage', () => {
   });
 
   it('before the window opens it says when: «تُفتح الساعة …»', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-03T15:00:00.000Z') });
     reply(403, { code: 'join_not_open_yet', opens_at: '2026-10-03T15:45:00.000Z' });
     open();
     submit('سهيلة');

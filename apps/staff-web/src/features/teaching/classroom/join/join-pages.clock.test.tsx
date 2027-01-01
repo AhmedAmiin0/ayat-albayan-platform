@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { CLOCK_STORAGE_KEY } from '@ab/time';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t, opensAtText } from '@ab/web-kit';
 import { GuestJoinPage } from './GuestJoinPage';
 import { StaffClassroomPage } from './StaffClassroomPage';
@@ -17,7 +17,13 @@ async function expect12h() {
   expect((await screen.findByRole('alert')).textContent).toBe(opensAtText(OPENS, '12'));
 }
 
-afterEach(() => localStorage.removeItem(CLOCK_STORAGE_KEY));
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-03T15:00:00.000Z') });
+});
+afterEach(() => {
+  localStorage.removeItem(CLOCK_STORAGE_KEY);
+  vi.useRealTimers();
+});
 
 describe('a too-early join: «تفتح الساعة …» reads 12 h even with a saved 24 h choice', () => {
   it('GuestJoinPage (the lesson link)', async () => {

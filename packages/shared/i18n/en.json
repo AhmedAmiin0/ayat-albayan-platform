@@ -5900,7 +5900,9 @@
       "introKnown": "Join the lesson right away, no sign-up.",
       "name": "Your name",
       "namePlaceholder": "e.g. Suhaila",
-      "join": "Join the lesson"
+      "join": "Join the lesson",
+      "openNow": "The room is open now. Press the button to join.",
+      "over": "This lesson's time is over. The teacher or the academy can send you a new link."
     },
     "sendLink": "Send the lesson link",
     "sendingLink": "Sending…",

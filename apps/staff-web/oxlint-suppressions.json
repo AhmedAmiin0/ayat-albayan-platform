@@ -4773,9 +4773,6 @@
     }
   },
   "src/features/teaching/classroom/join/GuestJoinPage.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 5
     }
