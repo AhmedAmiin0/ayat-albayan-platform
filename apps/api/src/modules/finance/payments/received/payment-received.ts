@@ -45,9 +45,10 @@ function studentOf(sub: PaymentRow['subscription']): Pick<ReceivedPayment, 'stud
   return { studentId: sub?.student_id ?? null, student: sub?.student?.name ?? '' };
 }
 
-/** One push subject per payment, about its student. */
+/** One push subject per payment, about its student: for the office, whoever once followed her. */
 const eventOf = (p: ReceivedPayment) => ({
   kind: 'payment_received' as const,
+  officeOnly: true,
   subject: `payment:${p.id}`,
   vars: { student: p.student, amount: amountText(p) },
   ...(p.studentId ? { data: { studentId: p.studentId } } : {}),

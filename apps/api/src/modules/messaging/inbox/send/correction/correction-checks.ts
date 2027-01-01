@@ -4,7 +4,7 @@ import { ar, BUNDLES } from '@/common/infra/i18n/server-text';
 import { httpError } from '@/common/http/errors';
 
 /**
- * What a correction send's checks read of the STORED row (never its rendered view: a hidden row
+ * What a text send's checks read of the STORED row (never its rendered view: a hidden row
  * shows no body, review of #694 follow-up item 1): its body, link and own text.
  */
 interface CorrectionEcho {
@@ -44,15 +44,23 @@ const sameBody = (row: CorrectionEcho, text: string): boolean => {
   return bodies.some((b) => b.trim() === (row.body ?? '').trim());
 };
 
-/** Decided from the stored row, so a retry after a lost answer is never a new send. */
+const sameCorrection = (row: CorrectionEcho, text: string): boolean =>
+  row.correction_text === null ? sameBody(row, text) : sameOwnText(row, row.correction_text, text);
+
+/** A plain text is stored as it was sent, only trimmed. */
+const samePlainText = (row: CorrectionEcho, text: string): boolean =>
+  row.body !== null && row.body.trim() === text.trim();
+
+/**
+ * Decided from the stored row, so a retry after a lost answer is never a new send: the sender may
+ * not be able to tell from the answer, whose body hides from a teacher a phone number she typed.
+ */
 export function sameRequest(row: CorrectionEcho | undefined, input: ThreadText): boolean {
-  if (!row || !input.correctsId || row.corrects_id !== input.correctsId) return false;
-  return row.correction_text === null
-    ? sameBody(row, input.text)
-    : sameOwnText(row, row.correction_text, input.text);
+  if (!row || row.corrects_id !== (input.correctsId ?? null)) return false;
+  return (row.corrects_id ? sameCorrection : samePlainText)(row, input.text);
 }
 
-/** A replayed send carries the server's word on whether it is this request (a correction's). */
+/** A replayed send carries the server's word on whether it is this request. */
 export function withSameRequest<S extends { echo?: CorrectionEcho; replayed: boolean }>(
   sent: S,
   input: ThreadText,

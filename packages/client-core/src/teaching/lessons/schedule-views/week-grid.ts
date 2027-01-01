@@ -27,6 +27,11 @@ export interface WeekGridInput<L extends TimedItem> {
 const PART_DAY_MS = 20 * 3_600_000;
 /** A block pinned to the edge of the axis keeps a visible, tappable height. */
 const MIN_BLOCK_MINUTES = 15;
+/**
+ * What a block needs before the end of the axis: a web block is at least 44 px high and an hour is
+ * 88 px. A phone block needs only its quarter hour; half an hour also gives it one whole line.
+ */
+const EDGE_MINUTES = 30;
 
 const minutesOn = (
   items: readonly { starts_at: string; ends_at: string }[],
@@ -41,7 +46,7 @@ function clampTo<L>(days: DayLayout<L>[], hours: HourRange): DayLayout<L>[] {
   const top = hours.from * 60;
   const bottom = hours.to * 60;
   const clamp = (b: WeekBlock<L>): WeekBlock<L> => {
-    const start = Math.min(Math.max(b.start, top), bottom - MIN_BLOCK_MINUTES);
+    const start = Math.max(b.start, top);
     return { ...b, start, end: Math.min(Math.max(b.end, start + MIN_BLOCK_MINUTES), bottom) };
   };
   return days.map((d) => ({ ...d, blocks: d.blocks.map(clamp) }));
@@ -57,10 +62,12 @@ const onAxis = (now: { minute: number } | null, hours: HourRange): boolean =>
  */
 export function weekGrid<L extends TimedItem>(input: WeekGridInput<L>): WeekGridView<L> {
   const { dates, zone } = input;
-  const laid = layoutDays(input.lessons, { dates, zone, maxColumns: input.maxColumns });
   const spans = minutesOn(input.lessons, { dates, zone }).filter((s) => !s.before);
   const windows = minutesOn((input.windows ?? []).filter(isPartDay), { dates, zone });
   const hours = hourRange({ spans, windows }, input.fallback);
+  const latest = hours.to * 60 - EDGE_MINUTES;
+  const { maxColumns } = input;
+  const laid = layoutDays(input.lessons, { dates, zone, maxColumns, latest });
   const mark = nowMark(input.now, { dates, zone });
   const now = onAxis(mark, hours) ? mark : null;
   const starts = spans.map((s) => s.start);

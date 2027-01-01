@@ -8,6 +8,7 @@ import { MeetingInviteeRepo } from './invites/meeting-invitee.repo';
 import { MeetingInviteeResolver } from './invites/meeting-invitee.resolver';
 import { MeetingInviteesRepo } from './invites/meeting-invitees.repo';
 import { MeetingInvitesController } from './invites/meeting-invites.controller';
+import { MeetingLinks } from './invites/meeting-links';
 import { MeetingInvitesDeps, MeetingInvitesService } from './invites/meeting-invites.service';
 import { MeetingCreateDeps, MeetingCreateService } from './schedule/meeting-create.service';
 import { MeetingListRepo } from './schedule/meeting-list.repo';
@@ -25,7 +26,7 @@ import { MeetingScheduleDeps, MeetingScheduleService } from './schedule/meeting-
     ...[MeetingInviteeRepo, MeetingInviteeResolver, MeetingInviteesRepo, MeetingInviteSender],
     ...[MeetingInviteFlow, MeetingInvitePolicies, MeetingInvitesDeps, MeetingInvitesService],
     ...[MeetingScheduleDeps, MeetingScheduleService, MeetingCreateDeps, MeetingCreateService],
-    ...[MeetingListRepo, MeetingListService],
+    ...[MeetingListRepo, MeetingListService, MeetingLinks],
   ],
   exports: [MeetingCreateService, MeetingListService],
 })

@@ -1,10 +1,15 @@
 import {
+  assignedAudienceSchema,
   lessonBookSchema,
   lessonRoomBookListSchema,
+  lessonRoomBookSchema,
   type LessonBook,
   type LessonRoomBookList,
 } from '@ab/shared';
-import type { BookRow, ReadyBook, TypedBookRef } from './books.types';
+import { z } from 'zod';
+import type { BookRow, LibraryBook, ReadyBook, TypedBookRef } from './books.types';
+
+const libraryRows = z.array(lessonRoomBookSchema.extend({ audience: assignedAudienceSchema }));
 
 /** A stored row → the library's view; storage paths and queue stamps stay on the server. */
 export const toLessonBook = (row: BookRow): LessonBook =>
@@ -16,6 +21,9 @@ export const toLessonBook = (row: BookRow): LessonBook =>
 /** lesson_room_books' rows → the room's list; a row the contract does not take throws. */
 export const toRoomBooks = (rows: unknown): LessonRoomBookList =>
   lessonRoomBookListSchema.parse({ books: rows });
+
+/** Library rows as a meeting's sheet reads them; a row the contract does not take throws. */
+export const toLibraryBooks = (rows: unknown): LibraryBook[] => libraryRows.parse(rows);
 
 const isOpenable = (row: BookRow): boolean => row.status === 'ready' && row.enabled;
 

@@ -4,8 +4,10 @@ import type { BookFailure } from '@ab/shared';
 export interface UploadWords {
   busy: string;
   processing: string;
+  library: string;
   too_large: string;
   not_pdf: string;
+  not_teacher: string;
   failed: string;
   hashing: string;
   preparing: string;

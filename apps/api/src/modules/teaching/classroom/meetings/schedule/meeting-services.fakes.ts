@@ -1,4 +1,5 @@
 // Real meeting services over mocked queries (unit tests only; not shipped: *.fakes.ts).
+import type { AcademySettings } from '@ab/settings';
 import type { PushService } from '@/common/push/push.service';
 import type { TeacherScopes } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
 import type { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
@@ -17,6 +18,9 @@ import type { MeetingInviteeRepo } from '@/modules/teaching/classroom/meetings/i
 import { MeetingInviteeResolver } from '@/modules/teaching/classroom/meetings/invites/meeting-invitee.resolver';
 import type { MeetingInviteesRepo } from '@/modules/teaching/classroom/meetings/invites/meeting-invitees.repo';
 import { meetingInviteMocks } from '@/modules/teaching/classroom/meetings/invites/meeting-invites.fakes';
+import { MeetingLinks } from '@/modules/teaching/classroom/meetings/invites/meeting-links';
+import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
+import { readerOf } from '@/common/settings/settings.fakes';
 import { MeetingInvitesDeps, MeetingInvitesService } from '@/modules/teaching/classroom/meetings/invites/meeting-invites.service';
 import type { MeetingListRepo } from './meeting-list.repo';
 import { MeetingListService } from './meeting-list.service';
@@ -24,9 +28,10 @@ import { MeetingScheduleDeps, MeetingScheduleService } from './meeting-schedule.
 import { http } from '@/modules/teaching/classroom/moderation/moderation.fakes';
 
 export const ORIGIN = 'https://app.example.test';
+export const FAMILY_ORIGIN = 'https://family.example.test';
 
 /** Every meeting service, wired as Nest would, over fresh mocks. */
-export function meetingServices() {
+export function meetingServices(settings: Partial<AcademySettings> = {}) {
   const mq = meetingQueries();
   const m = meetingInviteMocks();
   const post = http();
@@ -39,7 +44,8 @@ export function meetingServices() {
     m.sender as unknown as MessageSender,
     m.threads as unknown as ThreadMessagesRepo,
   );
-  const flow = new MeetingInviteFlow(invitees, sender, ORIGIN);
+  const links = new MeetingLinks(ORIGIN, FAMILY_ORIGIN, readerOf(ClassroomSettings, settings));
+  const flow = new MeetingInviteFlow(invitees, sender, links);
   const resolver = new MeetingInviteeResolver(picks, new MeetingInvitePolicies(m.teacherScopes as unknown as TeacherScopes));
   const meetings = new InternalMeetingsService(queries, new LivekitApi(CONFIG, post), ORIGIN);
   return {
@@ -49,7 +55,7 @@ export function meetingServices() {
     meetings,
     create: new MeetingCreateService(
       queries,
-      new MeetingCreateDeps(resolver, flow, invitees),
+      new MeetingCreateDeps(resolver, flow, invitees, links),
     ),
     list: new MeetingListService(queries, m.lists as unknown as MeetingListRepo),
     schedule: new MeetingScheduleService(meetings, queries, new MeetingScheduleDeps(invitees, sender, resolver)),

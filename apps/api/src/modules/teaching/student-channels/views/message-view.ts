@@ -6,9 +6,8 @@ import {
   type ChannelMessageView,
   type ChannelReplyView,
 } from '@ab/shared';
+import { maskBody, maskPhones } from '@/common/rules/phone-mask';
 import type { ChannelMessageRow } from '@/modules/teaching/student-channels/channel.repo';
-import { maskBody } from './phone-link';
-import { maskPhones } from './phone-mask';
 import { servedCard } from './served-card';
 
 /** A stored role the shared list knows (a card's 'system' too); a guardian otherwise. */

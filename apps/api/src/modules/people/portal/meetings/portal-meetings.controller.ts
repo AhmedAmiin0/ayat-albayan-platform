@@ -1,4 +1,4 @@
-import { portalMeetingRoutes as routes } from '@ab/shared';
+import { portalMeetingRoutes as routes, type PortalRunningMeeting } from '@ab/shared';
 import type { RoomJoinResult } from '@ab/schedule';
 import { Controller, HttpCode, Inject } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
@@ -7,11 +7,20 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { PortalMeetingsService } from './portal-meetings.service';
 
-/** A meeting the family's student was invited to, opened from its chat card. */
+/** The meetings the family's student was invited to: the running one, and its join. */
 @ApiBearerAuth()
 @Controller()
 export class PortalMeetingsController {
   constructor(@Inject(PortalMeetingsService) private readonly meetings: PortalMeetingsService) {}
+
+  /** The invited meeting open now, or the next to open today; 404 student_not_found. */
+  @Route(routes.running)
+  running(
+    @RouteInput() { params }: RouteInputOf<typeof routes.running>,
+    @CurrentUser() user: AuthUser,
+  ): Promise<PortalRunningMeeting> {
+    return this.meetings.running({ user, studentId: params.id });
+  }
 
   /** 404 student_not_found | meeting_not_found, 410 meeting_ended | join_closed, 403, 429, 503. */
   @Route(routes.join)

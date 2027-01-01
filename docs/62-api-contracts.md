@@ -748,7 +748,7 @@ That makes five PRs. E is separate because its changes alter what clients receiv
   - These schemas get one: `bookingRequestSchema`'s two `superRefine`s, `teacherOptionsQuerySchema`'s refine, leads' `q.transform(searchTerm)`, `blanksToNull`, `withPackageSize`, the chat-search cursor refine, and the 42 `z.preprocess` sites in 19 api files.
 - **B's error-path tests** pin status and body before the codemod runs, including `phone_taken`, `has_students` and `duplicate_phone`.
 - **Response checks and e2e.** Api vitest and e2e run with `API_CHECK_RESPONSES=1`. The full e2e suite runs, because `apps/api/src/common/**` matches no partial pattern in `select.mjs`.
-- **No coverage claim.** No workflow, vitest threshold or Stryker config exists, and the rule 14 check lands in its own docs/57 §9 lane. Tests come first per site instead.
+- **No coverage claim.** The rule 14 checks run on their own (docs/57 §7.4). Tests come first per site instead.
 - **PR body and mobile.** Each PR body lists «behaviour → test» (rule 14). Mobile goes through «test mobile» and «bundle mobile» with `native-changes` «none», so the change ships by OTA.
 
 ### 6. Risks and mitigations
