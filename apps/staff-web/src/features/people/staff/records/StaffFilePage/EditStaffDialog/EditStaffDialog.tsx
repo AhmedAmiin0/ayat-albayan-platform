@@ -2,6 +2,7 @@ import { RadioChips, t } from '@ab/web-kit';
 import { SelectFilterField as SelectField } from '@/components/table-toolbar/fields';
 import { DepartmentField } from '@/features/people/staff/records/DepartmentField';
 import { OwnPhoneField } from '@/features/people/staff/records/OwnPhoneField';
+import { JOB_TITLE } from '@/features/people/staff/records/person-fields';
 import { AccountNote, WHO_ASKED, WhoField } from '@/features/people/staff/records/WhoField';
 import { StaffFormDialog } from '@/features/people/staff/StaffFormDialog';
 import { StaffPicker } from '@/features/people/staff/StaffPicker';
@@ -22,13 +23,11 @@ export function EditStaffDialog(props: EditStaffDialogProps) {
       {!v.isNamed && (
         <>
           <form.AppField name="own_name">{(f) => <f.TextField {...v.name} />}</form.AppField>
-          <form.AppField name="own_phone">
-            {(field) => <OwnPhoneField {...v.phone} field={field} />}
-          </form.AppField>
+          <form.AppField name="own_phone">{(f) => <OwnPhoneField {...v.phone} field={f} />}</form.AppField>
         </>
       )}
       <form.AppField name="job_title">
-        {(f) => <f.TextField label={t.hr.newPerson.jobTitle} maxLength={80} />}
+        {(f) => <f.TextField {...JOB_TITLE} />}
       </form.AppField>
       <form.AppField name="department_id">
         {(f) => (

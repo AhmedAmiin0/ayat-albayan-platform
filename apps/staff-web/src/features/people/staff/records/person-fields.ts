@@ -24,6 +24,8 @@ export const WORK_OPTIONS = [
   ...WORK_KINDS.map((value) => ({ value, label: S.workKinds[value] })),
 ];
 
+export const JOB_TITLE = { label: t.hr.newPerson.jobTitle, maxLength: 80 };
+
 /** What was typed, or null for nothing. */
 export const textOf = (typed: string): string | null => typed.trim() || null;
 
