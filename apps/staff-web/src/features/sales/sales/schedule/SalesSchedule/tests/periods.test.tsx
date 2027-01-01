@@ -35,10 +35,13 @@ function draw(search: SalesScheduleSearch) {
 
 describe('SalesSchedule week and month (R-SCH-01, docs/34)', () => {
   beforeEach(() => {
+    // Stepping onto today's own month names no date.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-08T09:00:00.000Z') });
     setViewerPersonTz('Africa/Cairo');
     salesScheduleView.setState({ period: 'week' });
   });
   afterEach(() => {
+    vi.useRealTimers();
     setViewerPersonTz(null);
     salesScheduleView.setState({ period: 'day' });
     mockApi.reset('read');
