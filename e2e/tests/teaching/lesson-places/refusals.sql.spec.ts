@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../../support/core/rls';
-import { lessonRow, moment, pauseRow } from '../../../support/teaching/lesson-rows';
+import { childRow, lessonRow, moment, pauseRow } from '../../../support/teaching/lesson-rows';
 import { place, refused, sharedWorld } from '../../../support/teaching/lesson-places';
 import { seatRule } from '../../../support/teaching/seat-lessons';
 
@@ -83,6 +83,18 @@ test.describe('a place on a lesson is refused', () => {
       const his = await pauseRow(tx, { child: w.first, from: 30, until: null });
       await tx`update public.course_pauses set rule_ids = array[${w.rule}]::uuid[] where id = ${his}`;
       expect(await refused(tx, w, { scope: 'remaining' })).toBe('course_paused');
+    });
+  });
+
+  test('an eleventh student, also when only a later lesson is full', async () => {
+    await rolledBack(async (tx) => {
+      const w = await sharedWorld(tx);
+      for (let i = 0; i < 9; i += 1)
+        await tx`insert into public.lesson_students (lesson_id, student_id)
+          values (${w.lessons[1]}, ${await childRow(tx)})`;
+      expect(await refused(tx, w, { lesson: w.lessons[1] })).toBe('lesson_full');
+      expect(await refused(tx, w, { scope: 'remaining' })).toBe('lesson_full');
+      expect(await refused(tx, w)).toBe('ok');
     });
   });
 

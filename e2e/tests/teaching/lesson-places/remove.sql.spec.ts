@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../../support/core/rls';
+import { siblingRow } from '../../../support/teaching/lesson-rows';
 import {
   generated,
   onLessons,
   onRule,
   place,
+  refusalOf,
   refused,
   sharedWorld,
 } from '../../../support/teaching/lesson-places';
@@ -38,14 +40,14 @@ test.describe('a student leaves a lesson', () => {
       expect(await refused(tx, w, { ...LEAVE, student: w.first })).toBe('last_student');
       expect(await refused(tx, w, LEAVE)).toBe('not_on_lesson');
       await place(tx, w);
-      // The first student is alone on the later ones.
-      const first = { ...LEAVE, student: w.first, scope: 'remaining' } as const;
-      expect(await refused(tx, w, first)).toBe('last_student');
-      expect(await onLessons(tx, w.lessons)).toEqual([
-        [w.first, w.added].sort(),
-        [w.first],
-        [w.first],
-      ]);
+      await place(tx, w, { ...LEAVE, student: w.first });
+      // The added student is alone now, and the refusal names that lesson.
+      const last = await refusalOf(tx, (sp) => place(sp, w, LEAVE));
+      const [alone] = await tx<{ at: Date }[]>`select starts_at as at from public.lessons
+        where id = ${w.lessons[0]}`;
+      expect(last.code).toBe('last_student');
+      expect(Date.parse(last.detail.starts_at ?? '')).toBe(alone?.at.getTime());
+      expect(await onLessons(tx, w.lessons)).toEqual([[w.added], [w.first], [w.first]]);
     });
   });
 
@@ -76,32 +78,54 @@ test.describe('a student leaves a lesson', () => {
     });
   });
 
-  test('the one whose package carries the rule: it ends with the package, a copy goes on', async () => {
+  test('the student whose package carries the rule never leaves the rest', async () => {
     await rolledBack(async (tx) => {
       const w = await sharedWorld(tx);
-      const [a, b, c] = w.lessons;
       await place(tx, w, { scope: 'remaining' });
-      // A day the office cancelled stays cancelled on the copy.
-      await tx`update public.lessons set status = 'cancelled_by_admin' where id = ${c}`;
-      const first = { ...LEAVE, student: w.first, scope: 'remaining', lesson: b } as const;
-      expect((await place(tx, w, first)).lessons).toEqual([b]);
-      const both = [w.first, w.added].sort();
-      expect(await onLessons(tx, [a, b])).toEqual([both, [w.added]]);
-      const rules = await tx<
-        { id: string; package: string | null; ends: boolean }[]
-      >`select distinct
-          r.id, r.subscription_id as package, r.ends_on is not null as ends
-        from public.schedule_rules r where r.teacher_id = ${w.teacher}`;
-      const [old, copy] = [
-        rules.find((r) => r.id === w.rule),
-        rules.find((r) => r.id !== w.rule) ?? { id: w.rule, package: 'no copy', ends: true },
-      ];
-      expect(old).toMatchObject({ package: w.firstPackage, ends: true });
-      expect(copy).toMatchObject({ package: null, ends: false });
-      expect(await onRule(tx, copy.id)).toEqual([w.added]);
-      expect(await generated(tx, copy.id, 21)).toBeUndefined();
-      const next = await generated(tx, copy.id, 28);
-      expect(await onLessons(tx, [next ?? ''])).toEqual([[w.added]]);
+      const first = { ...LEAVE, student: w.first } as const;
+      expect(await refused(tx, w, { ...first, scope: 'remaining' })).toBe('course_owner');
+      expect(await onRule(tx, w.rule)).toEqual([w.first, w.added].sort());
+      expect(await refused(tx, w, first)).toBe('ok');
+    });
+  });
+
+  test('on a rule without a package anybody leaves but the last one', async () => {
+    await rolledBack(async (tx) => {
+      const w = await sharedWorld(tx);
+      await place(tx, w, { scope: 'remaining' });
+      await tx`update public.schedule_rules set subscription_id = null where id = ${w.rule}`;
+      await place(tx, w, { ...LEAVE, student: w.first, scope: 'remaining' });
+      expect(await onLessons(tx, w.lessons)).toEqual([[w.added], [w.added], [w.added]]);
+      expect(await onRule(tx, w.rule)).toEqual([w.added]);
+      expect(await onLessons(tx, [(await generated(tx, w.rule, 28)) ?? ''])).toEqual([[w.added]]);
+      await place(tx, w, { student: w.first, lesson: w.lessons[1] });
+      // Alone on the first lesson, which is the one to cancel.
+      expect(await refused(tx, w, { ...LEAVE, scope: 'remaining' })).toBe('last_student');
+      const second = { ...LEAVE, lesson: w.lessons[1], scope: 'remaining' } as const;
+      await tx`update public.lessons set status = 'cancelled_by_admin' where id = ${w.lessons[2]}
+        or (rule_id = ${w.rule} and starts_at > now() + interval '22 days')`;
+      expect(await refused(tx, w, second)).toBe('last_of_rule');
+    });
+  });
+
+  test('a brother or sister stays: only the link of the one who left is not sent', async () => {
+    await rolledBack(async (tx) => {
+      const w = await sharedWorld(tx);
+      const sister = await siblingRow(tx, w.first);
+      await place(tx, w, { student: sister });
+      const [lesson] = w.lessons;
+      const linkOf = (child: string) => tx`insert into public.messages (direction, phone_e164,
+          guardian_id, lesson_id, template_key, template_params, status, dedup_key)
+        select 'outbound', g.phone_e164, g.id, ${lesson}, 'lesson_join_link', '{}', 'queued',
+               'lesson_reminder:' || ${lesson}::text || ':' || s.id || ':room'
+          from public.students s join public.guardians g on g.id = s.guardian_id
+         where s.id = ${child}`;
+      await linkOf(w.first);
+      await linkOf(sister);
+      await place(tx, w, { ...LEAVE, student: sister });
+      const left = await tx<{ child: string }[]>`select split_part(dedup_key, ':', 3) as child
+        from public.messages where lesson_id = ${lesson}`;
+      expect(left.map((r) => r.child)).toEqual([w.first]);
     });
   });
 });

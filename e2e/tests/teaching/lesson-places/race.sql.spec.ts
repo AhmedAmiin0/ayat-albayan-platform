@@ -6,6 +6,7 @@ import {
   onLessons,
   place,
   sharedWorld,
+  stopCourse,
   type SharedWorld,
 } from '../../../support/teaching/lesson-places';
 import { failure, gate } from '../../../support/teaching/teacher-clash';
@@ -106,6 +107,21 @@ test.describe('two sessions on one lesson', () => {
         expect(answer).toBe('P0001 lesson_changed');
         const on = await sql.begin((tx) => onLessons(tx, [w.lessons[0]]));
         expect(on).toEqual([[w.added]]);
+      },
+    });
+  });
+
+  test('a rule without a package: its first student stops while another one joins', async () => {
+    await second({
+      before: (tx, w) =>
+        tx`update public.schedule_rules set subscription_id = null where id = ${w.rule}`,
+      first: (tx, w) => place(tx, w, { scope: 'remaining' }),
+      then: (tx, w) => stopCourse(tx, w, 'first'),
+      after: async (answer, w, sql) => {
+        expect(answer).toBe('P0001 course_unattributed');
+        const on = await sql.begin((tx) => onLessons(tx, w.lessons));
+        const both = [w.first, w.added].sort();
+        expect(on).toEqual([both, both, both]);
       },
     });
   });
