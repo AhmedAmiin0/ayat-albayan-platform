@@ -23,6 +23,8 @@ async function world(onTicket: () => Promise<void>, { atOnce = 1, begun = true }
     connection.disconnect();
   });
   await vi.waitFor(async () => expect(await queue.getWorkersCount()).toBe(1));
+  // Its other connection, which offers, may still be opening.
+  await vi.waitFor(() => lane.offer([], atOnce));
   if (begun) lane.hold(false);
   const waiting = () => queue.getJobCountByTypes('wait', 'prioritized');
   return { lane, waiting, inHand: () => queue.getActiveCount() };
