@@ -36,15 +36,13 @@ test('--env-only recreates the taker, so it reads the new .env; the store keeps 
   assert.ok(at(r.log, START_QUEUE) >= 0);
 });
 
-test('--env-only: the old taker stops before the new worker reads WORK_OFF, or both would print', () => {
-  const r = run('roll.sh', { args: ['--env-only'], up: [...UP, ...BOTH], optional: BOTH });
-  const stop = at(r.log, 'docker stop -t 30 id-ayat-taker');
-  assert.ok(stop >= 0 && stop < at(r.log, NEW_WORKER), r.log.join('\n'));
-});
-
-test('a deploy of new code leaves the taker at work until its own turn', () => {
-  const r = run('roll.sh', { up: [...UP, ...BOTH], optional: BOTH });
-  assert.ok(at(r.log, 'docker stop -t 30 id-ayat-taker') < 0, r.log.join('\n'));
+test('the old taker stops before the new worker starts: it may not have read WORK_OFF yet', () => {
+  for (const args of [[], ['--env-only'], ['--no-build']]) {
+    const r = run('roll.sh', { args, up: [...UP, ...BOTH], optional: BOTH });
+    const [stop, start] = ['docker stop -t 30 id-ayat-taker', NEW_WORKER].map((c) => at(r.log, c));
+    assert.ok(stop >= 0 && stop < start, `${args}: ${r.log.join('\n')}`);
+    assert.match(r.out, /ayat-taker healthy/);
+  }
 });
 
 test('a store or a taker that does not come up only warns: the release is live and noted', () => {

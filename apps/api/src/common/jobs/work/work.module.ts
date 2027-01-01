@@ -10,7 +10,7 @@ import { deliveryFor } from './work-delivery.registry';
 import { workKind } from './work.schemas';
 import { WORK_DELIVERY, WORK_KINDS, WORK_QUEUE } from './work.tokens';
 
-function delivery(store: WorkRepo): WorkDelivery {
+function delivery(store: WorkRepo): Promise<WorkDelivery> {
   const { WORK_DELIVERY: name, WORK_QUEUE_URL: queueUrl } = loadEnv();
   return deliveryFor(name, { store, queueUrl, fills: runsJobs(appRole()) });
 }

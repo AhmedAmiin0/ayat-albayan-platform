@@ -1,3 +1,4 @@
+import * as library from 'bullmq';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BullmqTicketLane } from '@/common/jobs/work/bullmq/store/bullmq-tickets.lane';
 import {
@@ -20,7 +21,7 @@ vi.mock(
 );
 
 const opened = (onTicket: () => Promise<void> = () => Promise.resolve()) =>
-  new BullmqTicketLane({ lane: 'paper', atOnce: 3, onTicket }, { url: 'redis://x' });
+  new BullmqTicketLane({ lane: 'paper', atOnce: 3, onTicket }, { url: 'redis://x' }, library);
 
 beforeEach(freshLibrary);
 

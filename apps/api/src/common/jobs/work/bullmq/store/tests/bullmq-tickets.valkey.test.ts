@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Queue } from 'bullmq';
 import Redis from 'ioredis';
 import { onTestFinished, describe, expect, it, vi } from 'vitest';
-import { BullmqTicketStore } from '@/common/jobs/work/bullmq/store';
+import { ticketStoreAt } from '@/common/jobs/work/bullmq/store';
 import { storeUrl } from '@/common/jobs/work/testing/tickets';
 import { gate } from '@/common/jobs/work/testing/probe.work';
 
@@ -14,7 +14,7 @@ async function world(onTicket: () => Promise<void>, atOnce = 1) {
   const prefix = `test:${randomUUID()}`;
   const connection = new Redis(url, { maxRetriesPerRequest: null });
   const queue = new Queue('paper', { connection, prefix });
-  const store = new BullmqTicketStore({ url, prefix });
+  const store = await ticketStoreAt({ url, prefix });
   const lane = store.open({ lane: 'paper', atOnce, onTicket });
   onTestFinished(async () => {
     await lane.close();

@@ -1,1 +1,1 @@
-export { BullmqTicketStore } from './ticket-store.bullmq.adapter';
+export { BullmqTicketStore, ticketStoreAt } from './ticket-store.bullmq.adapter';

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { Queue } from 'bullmq';
+import * as library from 'bullmq';
 import Redis from 'ioredis';
 import { expect, onTestFinished, vi } from 'vitest';
 import { BullmqDelivery } from '@/common/jobs/work/bullmq';
@@ -37,7 +37,7 @@ export function bullmqHarness(url: string, door = url): BullmqHarness {
   const table = tableHarness();
   const prefix = `test:${randomUUID()}`;
   const connection = new Redis(url, { maxRetriesPerRequest: null });
-  const queue = new Queue('paper', { connection, prefix });
+  const queue = new library.Queue('paper', { connection, prefix });
   const tickets = async (): Promise<TicketCounts> => {
     const waiting = await queue.getJobCountByTypes('wait', 'prioritized');
     return { waiting, inHand: await queue.getActiveCount() };
@@ -77,7 +77,7 @@ export function bullmqHarness(url: string, door = url): BullmqHarness {
     readOnly,
     refusals,
     process: () => {
-      const shared = new BullmqTicketStore({ url: door, prefix });
+      const shared = new BullmqTicketStore({ url: door, prefix }, library);
       const deps = { store: table.store, tickets: shared, fills: true, now, random };
       return new SettledDelivery(new BullmqDelivery(deps), tickets);
     },
