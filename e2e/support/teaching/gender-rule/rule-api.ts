@@ -1,9 +1,10 @@
-import type { BookingResult } from '@ab/schedule';
+import type { BookingResult, BookingTeacherOption } from '@ab/schedule';
 import type { GenderRuleSave, GenderRuleView } from '@ab/settings';
 import type { StudentListPageView } from '@ab/shared';
 import type { APIRequestContext } from '@playwright/test';
 import { call, type Reply } from '../../sales/assistant-api';
 
+type ListedTeacher = Pick<BookingTeacherOption, 'id' | 'current_man'>;
 type Answer<T> = Reply<T & { code?: string }>;
 export const coded = ({ status, body }: Answer<object>) => [status, body.code];
 
@@ -18,6 +19,11 @@ export function ruleApi(request: APIRequestContext, token: string) {
     waiting: () => ask<StudentListPageView>('GET', '/students?woman=needed&pageSize=100'),
     teachersOf: (studentId: string) =>
       ask<{ id: string }[]>('GET', `/students/teacher-options?studentId=${studentId}`),
+    toBook: (studentId: string) =>
+      ask<ListedTeacher[]>('GET', `/booking/teachers?studentId=${studentId}`),
+    salesToBook: (studentId: string) =>
+      ask<ListedTeacher[]>('GET', `/sales/booking/teachers?studentId=${studentId}`),
+    salesBook: (body: object) => ask<BookingResult>('POST', '/sales/booking', body),
     check: (body: object) => ask<object>('POST', '/booking/check', body),
     book: (body: object) => ask<BookingResult>('POST', '/booking', body),
     patch: (path: string, body: object) => ask<object>('PATCH', path, body),

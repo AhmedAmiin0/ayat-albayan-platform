@@ -40,3 +40,29 @@ export interface Written {
   files: number;
   messages: number;
 }
+
+/** Girls of one assistant, and what each has to do with the same man when she is booked. */
+export interface PlansWorld {
+  assistant: { id: string; token: string };
+  manId: string;
+  womanId: string;
+  /** Her file names the woman. */
+  withWoman: string;
+  /** Her file names the man. */
+  inFile: string;
+  /** A paid package whose saved plan names him, without a course. */
+  paid: string;
+  /** The same for the office, which names the package. */
+  paidToo: string;
+  paidTooPackage: string;
+  /** The same plan, neither paid nor with an open link. */
+  unpaid: string;
+}
+
+export interface Course {
+  teacherId: string;
+  studentId: string;
+  /** Two days a week, both at `time`. */
+  byday: readonly [number, number];
+  time: string;
+}
