@@ -227,13 +227,11 @@ dc up -d --no-deps ayat-redis
 if enabled ayat-queue; then
   dc up -d --no-deps --wait --wait-timeout 30 ayat-queue || echo '::warning::ayat-queue did not start: heavy work goes on from the table'
 fi
-# The taker runs jobs too. With a new .env (--env-only) it goes before the worker as well: one that has not read
-# WORK_OFF yet would print beside the worker's old timer.
-if [ "$STOP_FIRST" = yes ] || [ -n "$RECREATE" ]; then
-  for c in $(ids ayat-taker); do
-    docker stop -t 30 "$c" >/dev/null || echo '::warning::the old ayat-taker did not stop: it goes on until its own roll'
-  done
-fi
+# The taker runs jobs too, so the old one goes before the new worker starts: one that has not read WORK_OFF yet would
+# print beside the worker's old timer. Started again at the end.
+for c in $(ids ayat-taker); do
+  docker stop -t 30 "$c" >/dev/null || echo '::warning::the old ayat-taker did not stop: it goes on until its own roll'
+done
 
 legacy=$(ids ayat-api)
 if [ -n "$legacy" ]; then
