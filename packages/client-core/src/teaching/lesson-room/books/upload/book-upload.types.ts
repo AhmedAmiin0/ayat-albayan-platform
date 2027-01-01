@@ -32,8 +32,11 @@ export type BookUploadState =
   | 'idle'
   | BookSendStage
   | 'processing'
+  /** Sent as a library book: a lesson has it only once it is given to a teacher. */
+  | 'library'
   | 'too_large'
   | 'not_pdf'
+  | 'not_teacher'
   | 'failed';
 
 export interface BookUploadSteps {

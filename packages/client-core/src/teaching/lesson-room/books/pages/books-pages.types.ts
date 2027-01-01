@@ -1,13 +1,37 @@
 import type { RouteKey } from '@ab/core';
+import type { RoomTarget } from '@ab/schedule';
 import type {
+  BookPages,
+  BookPagesRequest,
+  BookTextRequest,
   LessonRoomBookList,
   lessonBookRoutes,
+  meetingBookRoutes,
+  MeetingRoomBookList,
   SignedBookPage,
   TypedBookText,
 } from '@ab/shared';
-import type { RouteQueryContext, RouteQueryOptions } from '../../../../core/query';
+import type { RouteQueryContext } from '../../../../core/query';
 
-type Routes = typeof lessonBookRoutes;
+/** A room's books; only a meeting's list says whether an upload shows there, and where it goes. */
+export type RoomBookList = LessonRoomBookList &
+  Partial<Pick<MeetingRoomBookList, 'can_upload' | 'uploads_to_library'>>;
+
+interface BookRead<B> {
+  params: { id: string; bookId: string };
+  body: B;
+  signal: AbortSignal | undefined;
+}
+
+/** One kind of room's three book reads. */
+export interface BookReads {
+  list: (id: string) => {
+    queryKey: unknown[];
+    queryFn: (context?: RouteQueryContext) => Promise<RoomBookList>;
+  };
+  pages: (input: BookRead<BookPagesRequest>) => Promise<BookPages>;
+  text: (input: BookRead<BookTextRequest>) => Promise<TypedBookText>;
+}
 
 export type BookPagesKey = readonly ['books', string, string, 'page'];
 export type BookPageKey = readonly ['books', string, string, 'page', number];
@@ -15,7 +39,9 @@ export type BookTextKey = readonly ['books', string, string, 'text'];
 
 export interface BookKeys {
   /** GET /lessons/:id/books: the route's own key. */
-  lesson: RouteKey<Routes['list']>;
+  lesson: RouteKey<(typeof lessonBookRoutes)['list']>;
+  /** GET /meetings/:id/books: the route's own key. */
+  meeting: RouteKey<(typeof meetingBookRoutes)['list']>;
   /** Every cached page of one version of a book. */
   pages: (bookId: string, version: string) => BookPagesKey;
   page: (bookId: string, version: string, page: number) => BookPageKey;
@@ -23,14 +49,14 @@ export interface BookKeys {
   text: (bookId: string, version: string) => BookTextKey;
 }
 
-/** The list read again while the teacher's own upload is processing (preparingEvery). */
-export type LessonBooksQuery = RouteQueryOptions<Routes['list']> & {
-  refetchInterval: (query: { state: { data: LessonRoomBookList | undefined } }) => number | false;
+/** The list read again while an own upload is processing (preparingEvery). */
+export type RoomBooksQuery = ReturnType<BookReads['list']> & {
+  refetchInterval: (query: { state: { data: RoomBookList | undefined } }) => number | false;
 };
 
-/** Where the room reads a book's pages: the lesson and this viewer's LiveKit room token. */
+/** Where the room reads a book's pages: its lesson or meeting, and this viewer's room token. */
 export interface BookRoomAccess {
-  lessonId: string;
+  target: RoomTarget;
   token: string;
 }
 

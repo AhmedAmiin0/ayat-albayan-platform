@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { answeringCall } from '../../../../../core/http/testing/answering-call';
 import { BOOK_ID, VERSION } from '../../testing/book-state.builder';
-import { aTypedText, LESSON_ID } from '../../testing/lesson-book.builder';
+import { aTypedText, LESSON_ROOM } from '../../testing/lesson-book.builder';
 import { typedTextQuery } from '..';
 
-const at = { lessonId: LESSON_ID, token: 'room-token', bookId: BOOK_ID, version: VERSION };
+const at = { target: LESSON_ROOM, token: 'room-token', bookId: BOOK_ID, version: VERSION };
 
 describe('a typed book text in the room (docs/74 Phase 2)', () => {
   it('keys the text by book and version only, and keeps it: a version never changes', () => {

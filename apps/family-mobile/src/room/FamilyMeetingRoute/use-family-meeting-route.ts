@@ -1,3 +1,4 @@
+import { phoneTz } from '@ab/mobile-kit';
 import { useNativeRoom, type BackSource } from '@ab/mobile-kit/room';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import {
@@ -20,6 +21,8 @@ export function useFamilyMeetingRoute() {
           platform,
           target: { kind: 'meeting', id: link.meetingId } as const,
           fetchJoin: meetingJoinFor(link.studentId),
+          // The chat's clock: its card and its bar tell the meeting's start on it.
+          tz: phoneTz(),
         }
       : null;
   return { notice: NOTICES[notice ?? 'missing'], room, backSource };

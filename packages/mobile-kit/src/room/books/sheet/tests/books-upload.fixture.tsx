@@ -1,7 +1,8 @@
 // Test data only: the teacher's phone room with books.upload_own, a fake picker, storage and API.
 import { aLessonBook, aRoomBook } from '@ab/client-core/books/testing';
 import type { PickedFile } from '@ab/client-core/books';
-import type { LessonRoomBookList, OwnPendingBook } from '@ab/shared';
+import type { JoinRole, RoomTarget } from '@ab/schedule';
+import type { LessonBook, LessonRoomBookList, OwnPendingBook } from '@ab/shared';
 import { mockCall } from '@ab/testing/mock-call';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { t } from '../../../../lib/i18n/i18n';
@@ -35,17 +36,23 @@ interface UploadRoomInput {
   lists: LessonRoomBookList[];
   file?: PickedFile | null;
   options?: Partial<BookRoomOptions>;
+  role?: JoinRole;
+  /** The room it is in: a lesson by default. */
+  target?: RoomTarget;
+  /** The upload's row as the server answers it: the teacher's own by default. */
+  book?: LessonBook;
 }
 
-/** The teacher's room with the books sheet open. */
-export async function uploadRoom({ lists, file = null, options }: UploadRoomInput) {
+/** The teacher's room (or another leader's) with the books sheet open. */
+export async function uploadRoom({ lists, file = null, options, ...who }: UploadRoomInput) {
+  const { role = 'teacher', target, book = aLessonBook({ id: OWN_ID }) } = who;
   const api = mockCall();
   api.onRead(() => lists.shift() ?? { books: [], own_pending: [] });
   api.onWrite((req) =>
     req.path.endsWith('/uploaded')
-      ? aLessonBook({ id: OWN_ID })
+      ? book
       : {
-          book: aLessonBook({ id: OWN_ID }),
+          book,
           upload: {
             bucket: 'b',
             path: `p/${LESSON.id}`,
@@ -70,7 +77,7 @@ export async function uploadRoom({ lists, file = null, options }: UploadRoomInpu
     sha256,
     ...options,
   };
-  await liveRoom({ role: 'teacher', enabled: false, books });
+  await liveRoom({ role, enabled: false, books, target });
   await fireEvent.press(screen.getByRole('button', { name: t.bookRoom.button.start }));
   const sheet = await screen.findByTestId('books-sheet', {}, { timeout: 5000 });
   return { api, pick, upload, sha256, sheet };

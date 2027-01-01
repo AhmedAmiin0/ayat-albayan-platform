@@ -9,7 +9,7 @@ import type { BookUploadLineProps } from './BookUploadLine.types';
 
 const sending = (state: BookUploadState): boolean => state === 'hashing' || state === 'busy';
 
-/** The PDF upload: the teacher's own book, seen only by them once the render job makes it ready. */
+/** The PDF upload: a teacher's own book, seen only by them, or an admin's for the library. */
 export function useBookUploadLine({ books, access, list }: BookUploadLineProps) {
   const upload = useBookUpload({ call: access.call, upload: books.upload, maxMb: books.maxMb });
   const state = uploadLineState(upload.state, list);

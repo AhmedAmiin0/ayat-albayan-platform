@@ -34,11 +34,29 @@ test('workflow: the domain and the sha are checked before either is used', () =>
   assert.deepEqual([domain.endsWith('exit 1; }'), sha.endsWith('exit 1; }')], [true, true]);
 });
 
-test('workflow: the secret reaches only the step that runs the runner', () => {
+test('workflow: only the read-only Hostinger connection receives SSH secrets', () => {
+  assert.equal(job.if, "github.ref == 'refs/heads/develop'");
   const holders = stepsUsing('secrets.');
   assert.equal(holders.length, 1);
-  assert.deepEqual(Object.keys(holders[0].env), ['PROD_READONLY_DATABASE_URL']);
-  assert.match(holders[0].run, /^node tools\/scripts\/data-counts\/run\.mjs /);
+  assert.deepEqual(holders[0].env, {
+    SSH_PRIVATE_KEY: '${{ secrets.SSH_PRIVATE_KEY || secrets.VPS_SSH_PRIVATE_KEY }}',
+    SSH_KNOWN_HOSTS: '${{ secrets.SSH_KNOWN_HOSTS }}',
+    SSH_HOST: '${{ secrets.VPS_HOST }}',
+    SSH_USER: "${{ secrets.VPS_USER || 'root' }}",
+  });
+  assert.equal(holders[0].run, 'bash tools/scripts/storage/database/hostinger.sh counts_reader');
+});
+
+test('workflow: the counts runner uses the read-only tunnel after it opens', () => {
+  const connections = stepsUsing('hostinger.sh');
+  const runners = stepsUsing('PROD_READONLY_DATABASE_URL');
+  assert.equal(connections.length, 1);
+  assert.equal(runners.length, 1);
+  assert.ok(job.steps.indexOf(runners[0]) > job.steps.indexOf(connections[0]));
+  assert.equal(
+    runners[0].run,
+    'PROD_READONLY_DATABASE_URL="$HOSTINGER_DB_URL" node tools/scripts/data-counts/run.mjs "$RUNNER_TEMP/counts.sql"',
+  );
 });
 
 test('workflow: inputs reach the shell through env, never inline', () => {

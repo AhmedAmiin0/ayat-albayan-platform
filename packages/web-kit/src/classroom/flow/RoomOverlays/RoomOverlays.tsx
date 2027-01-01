@@ -3,6 +3,7 @@ import { ParticipantsSheet } from '@ab/web-kit/classroom/kick/ParticipantsSheet'
 import { LeaveConfirm } from '@ab/web-kit/classroom/closing/LeaveConfirm';
 import { MuteToasts } from '@ab/web-kit/classroom/mute/MuteToasts';
 import { RecordingsPanel } from '@ab/web-kit/classroom/recordings/RecordingsPanel';
+import { BookRefused } from '@ab/web-kit/classroom/room/books/room/BookRefused';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import type { RoomKit } from '@ab/web-kit/classroom/flow/room-kit';
 import type { RoomTools } from '@ab/web-kit/classroom/flow/use-room-tools';
@@ -33,7 +34,9 @@ export function RoomOverlays({ room, kit, tools, ui }: Props) {
         <RecordingsPanel source={recordingsFor} onClose={ui.close} />
       )}
       <KickDialog kick={kick} />
-      <MuteToasts room={room} mute={mute} />
+      <MuteToasts room={room} mute={mute}>
+        <BookRefused refused={tools.books.refused} />
+      </MuteToasts>
       {ui.asking && <LeaveConfirm onLeave={ui.confirmLeave} onStay={ui.stay} />}
     </>
   );

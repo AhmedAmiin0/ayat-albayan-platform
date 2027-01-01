@@ -12,6 +12,10 @@ describe('mutationConfig', () => {
     });
   });
 
+  it('waits three times the first run: that one had the machine to itself', () => {
+    expect(mutationConfig().timeoutFactor).toBe(3);
+  });
+
   it('takes a workspace own files and setup, never another limit', () => {
     const own = mutationConfig({
       mutate: ['src/pay/*.ts'],

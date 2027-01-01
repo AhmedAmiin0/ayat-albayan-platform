@@ -75,6 +75,8 @@ concurrency:
 
 env:
   EAS_CLI: eas-cli@24.10.0
+  EXPO_PUBLIC_SUPABASE_URL: https://api.ayatalbayan.com
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.HOSTINGER_ANON_KEY }}
   # The Expo project every step works in, and its native-change guard's app (native-changes.mjs).
   APP_DIR: ${{ inputs.app == 'family' && 'apps/family-mobile' || 'apps/staff-mobile' }}
 
@@ -126,6 +128,12 @@ jobs:
           hash=$(npx expo-updates fingerprint:generate --platform android | jq -r .hash)
           echo "Family runtime (fingerprint): \`$hash\`" >> "$GITHUB_STEP_SUMMARY"
       # The family app: preview (APK) unless profile production (eas.json production: AAB, environment production).
+      - name: Check the Expo environment against Hostinger
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MOBILE_ENV: ${{ inputs.app == 'family' && inputs.profile == 'production' && 'production' || 'preview' }}
+        run: bash ../../tools/scripts/ci-checks/eas-hostinger.sh
       - name: EAS build (Android APK or the family AAB of the chosen profile, built on Expo's servers)
         id: eas
         if: ${{ inputs.builder != 'github' }}
@@ -318,6 +326,12 @@ jobs:
             printf '%s' "$GOOGLE_SERVICES_JSON_SECRET" > "$RUNNER_TEMP/google-services.json"
             echo "GOOGLE_SERVICES_JSON=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
           fi
+      - name: Check the Expo environment against Hostinger
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MOBILE_ENV: ${{ inputs.app == 'family' && (inputs.profile == 'production' && 'production' || 'preview') || inputs.profile == 'stripe-test' && 'preview' || inputs.branch }}
+        run: bash ../../tools/scripts/ci-checks/eas-hostinger.sh
       - name: EAS update
         working-directory: ${{ env.APP_DIR }}
         env:

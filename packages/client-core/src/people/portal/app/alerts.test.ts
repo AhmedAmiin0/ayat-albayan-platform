@@ -36,6 +36,21 @@ describe('«بدأت الحلقة» (lesson_live, owner 2026-11-16)', () => {
   });
 });
 
+describe('meeting_live: a tapped push opens the meeting (docs/81 §4)', () => {
+  const M = '44444444-4444-4444-8444-444444444444';
+
+  it('with both ids, the meeting', () => {
+    const target = { screen: 'meeting', studentId: S, meetingId: M };
+    expect(pushTarget({ kind: 'meeting_live', studentId: S, meetingId: M })).toEqual(target);
+  });
+
+  it('with a bad meeting id, the child; with neither, the week', () => {
+    const child = { screen: 'child', studentId: S };
+    expect(pushTarget({ kind: 'meeting_live', studentId: S, meetingId: 'x' })).toEqual(child);
+    expect(pushTarget({ kind: 'meeting_live' })).toEqual({ screen: 'schedule' });
+  });
+});
+
 describe('alertTarget', () => {
   it('a sent report opens the report; a bad id opens nothing', () => {
     expect(alertTarget(item({ data: { studentId: S, reportId: R } }))).toEqual({

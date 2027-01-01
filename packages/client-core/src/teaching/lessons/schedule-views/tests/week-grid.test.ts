@@ -95,3 +95,54 @@ describe('weekGrid', () => {
     expect([grid.now, grid.scrollTo]).toEqual([null, 17 * 60]);
   });
 });
+
+describe('weekGrid at the end of the axis', () => {
+  const now = new Date('2027-01-05T12:00:00Z');
+  /** The least height of a web block: 44 px where an hour is 88 px. */
+  const LEAST = 30;
+  const drawn = (lessons: ReturnType<typeof at>[], maxColumns = 2) => {
+    const { days, hours } = weekGrid({ lessons, dates, zone, maxColumns, now });
+    return days.flatMap(({ blocks }) =>
+      blocks.map((block) => ({ block, room: hours.to * 60 - block.start })),
+    );
+  };
+
+  it.each([
+    ['23:41 to 00:11, on both days', at('2026-12-21', '23:41'), 2],
+    ['23:45 to 24:00', at('2026-12-21', '23:45', 15), 1],
+    ['20:45 to 21:00, the last of a shorter axis', at('2026-12-21', '20:45', 15), 1],
+  ])('a lesson of %s keeps its least height inside', (_, late, parts) => {
+    const blocks = drawn([at('2026-12-21', '17:00'), late]).slice(1);
+    expect(blocks).toHaveLength(parts);
+    for (const { room } of blocks) expect(room).toBeGreaterThanOrEqual(LEAST);
+  });
+
+  it.each(['23:00', '23:30'])('a half hour from %s stays at its time', (from) => {
+    const start = 23 * 60 + Number(from.slice(3));
+    const [only] = drawn([at('2026-12-21', from)]);
+    expect([only?.block.start, only?.block.end]).toEqual([start, start + 30]);
+  });
+
+  it('two lessons at the end of the evening stand side by side', () => {
+    const [a, b] = drawn([at('2026-12-21', '23:40', 20), at('2026-12-21', '23:45', 15)]);
+    expect([a?.block.column, b?.block.column, b?.block.columns]).toEqual([0, 1, 2]);
+    expect([a?.block.start, b?.block.start]).toEqual([1410, 1410]);
+  });
+
+  it.each(['23:15', '23:25'])('a lesson of %s and the next one never cover each other', (from) => {
+    const next = `23:${Number(from.slice(3)) + 30}`;
+    const lessons = [at('2026-12-21', from), at('2026-12-21', next, 5)];
+    const [a, b] = drawn(lessons);
+    expect([a?.block.column, b?.block.column, b?.block.columns]).toEqual([0, 1, 2]);
+    expect(a?.block.start).toBe(23 * 60 + Number(from.slice(3)));
+    // A phone column has room for one block: they open as a list.
+    expect(drawn(lessons, 1).map(({ block }) => block.kind)).toEqual(['group']);
+  });
+
+  it('a moved group keeps the real time that is spoken for it, on both days', () => {
+    const late = [at('2026-12-21', '23:41'), at('2026-12-21', '23:45')];
+    const [evening, tail] = drawn([at('2026-12-21', '17:00'), ...late], 1).slice(1);
+    expect(evening?.block).toMatchObject({ start: 1410, span: { start: 1421, end: 1440 } });
+    expect(tail?.block).toMatchObject({ start: 17 * 60, span: { start: 0, end: 15 } });
+  });
+});

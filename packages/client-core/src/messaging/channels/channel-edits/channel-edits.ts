@@ -41,6 +41,7 @@ export const CHANNEL_EDIT_ERRORS = [
   'channel_not_open',
   'family_chat_off',
   'not_a_text_message',
+  'number_hidden',
 ] as const;
 export type ChannelEditError = (typeof CHANNEL_EDIT_ERRORS)[number];
 

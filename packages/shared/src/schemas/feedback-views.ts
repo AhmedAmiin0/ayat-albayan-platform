@@ -10,11 +10,17 @@ import { LESSON_RATINGS } from '../messaging';
 
 const personSchema = z.object({ id: z.string(), name: z.string() });
 
-/** GET /public/feedback/:token: nothing beyond the teacher, the kind and the prefilled phone. */
+/**
+ * GET /public/feedback/:token: nothing beyond the teacher, the kind and the end of the stored
+ * number. Anyone who holds the link reads it, so the number itself is never in it.
+ */
 export const feedbackFormViewSchema = z.object({
   teacherName: z.string(),
   kind: z.enum(FEEDBACK_KINDS),
+  /** Always empty; kept because older pages require it. */
   contactPhone: z.string(),
+  /** «••••67»: the number that stays unless they write another; absent when none is stored. */
+  contactPhoneMasked: z.string().optional(),
   alreadySubmitted: z.boolean(),
 });
 export type FeedbackFormView = z.infer<typeof feedbackFormViewSchema>;

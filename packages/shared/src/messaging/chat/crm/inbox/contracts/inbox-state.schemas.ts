@@ -22,6 +22,8 @@ export const crmInboxStateSchema = z.object({
   conversation_id: id(),
   status: conversationStatusSchema,
   assignee: crmInboxPersonSchema.nullable(),
+  /** Teachers only: a colleague holds the chat, so `assignee` null does not mean «nobody». */
+  held: z.boolean().optional(),
   snoozed_until: instant.nullable(),
   viewers: z.array(crmInboxPersonSchema),
   lead_owner: crmInboxPersonSchema.nullable(),

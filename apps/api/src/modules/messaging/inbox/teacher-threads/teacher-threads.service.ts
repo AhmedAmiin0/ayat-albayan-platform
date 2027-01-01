@@ -1,5 +1,5 @@
 import type { ThreadDetail, ThreadPeople, ThreadView } from '@ab/shared';
-import { searchDigits, type Page } from '@ab/core';
+import type { Page } from '@ab/core';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ReopenPick } from '@/modules/messaging/whatsapp';
 import { MessageViews } from '@/modules/messaging/whatsapp/messages/message.views';
@@ -14,8 +14,11 @@ import type { ThreadPageQuery } from '@/modules/messaging/inbox/threads/threads.
 import { isFirstPage } from '@/modules/messaging/inbox/reads/thread-page';
 
 const NO_READS: ReadonlyMap<string, number> = new Map();
-/** docs/71 Part 2: a teacher never learns which number a chat is, so a digit search is off. */
-const byNumber = (f: ThreadListFilter): boolean => searchDigits(f.search ?? '') !== null;
+/**
+ * docs/71 Part 2: a teacher never learns a number from hit or no hit, so a search with a digit is
+ * off, also beside a name: the database matches the raw name, where a number may be typed.
+ */
+const byNumber = (f: ThreadListFilter): boolean => /\p{Nd}/u.test(f.search ?? '');
 const NO_ONE: ThreadPeople = { guardian: null, lead: null, students: [] };
 
 /**

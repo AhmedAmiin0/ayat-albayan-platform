@@ -1,27 +1,31 @@
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 import { AppText, Button } from '../../../ui';
-import { type, useTheme } from '../../../theme';
+import { space, type, useTheme } from '../../../theme';
 import type { PreviewNoticeProps } from './PreviewNotice.types';
-import { P } from './preview-notice.helpers';
+import { refusalView } from './preview-notice.helpers';
 
-/** Joining goes on without it; a permanent refusal offers the settings. */
-export function PreviewNotice({ notice }: PreviewNoticeProps) {
+/** What the phone refuses now; joining goes on without it. */
+export function PreviewNotice(props: PreviewNoticeProps) {
   const { color } = useTheme();
+  const { line, Icon, fix } = refusalView(props);
+  const { devices, why } = props.refusal;
   return (
-    <View testID={`room-notice-${notice}`} style={{ gap: 8 }}>
-      <AppText
-        accessibilityLiveRegion="polite"
-        style={{ fontSize: type.size.sm, color: color.coverInk }}
-      >
-        {notice === 'blocked' ? P.blocked : P.denied}
-      </AppText>
-      {notice === 'blocked' ? (
-        <Button
-          label={P.openSettings}
-          variant="secondary"
-          onPress={() => void Linking.openSettings()}
-        />
-      ) : null}
+    <View testID={`room-notice-${devices}-${why}`} style={{ gap: space[2] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+        <Icon color={color.coverInk} size={20} />
+        <AppText
+          accessibilityLiveRegion="polite"
+          style={{
+            flex: 1,
+            fontSize: type.size.sm,
+            lineHeight: type.lineHeight(type.size.sm),
+            color: color.coverInk,
+          }}
+        >
+          {line}
+        </AppText>
+      </View>
+      <Button label={fix.label} variant="secondary" onPress={fix.onPress} />
     </View>
   );
 }

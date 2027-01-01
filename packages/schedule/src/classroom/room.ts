@@ -1,26 +1,24 @@
 import { z } from 'zod';
+import { roomTargetSchema, type RoomTarget } from './schemas';
 
 const PREFIX = 'lesson-';
 
 /** The LiveKit room of a lesson (migration 181: derived, not stored). */
 export const lessonRoomName = (lessonId: string): string => `${PREFIX}${lessonId}`;
 
-const lessonRoom = z
-  .string()
-  .startsWith(PREFIX)
-  .transform((room) => room.slice(PREFIX.length))
-  .pipe(z.uuid());
-
-/** The lesson whose room this is (a room opened from a link knows no lesson card); else null. */
-export const lessonOfRoom = (room: string): string | null => {
-  const parsed = lessonRoom.safeParse(room);
-  return parsed.success ? parsed.data : null;
-};
-
 const MEETING_PREFIX = 'meeting-';
 
 /** The LiveKit room of an internal meeting (migration 193): derived, not stored. */
 export const meetingRoomName = (meetingId: string): string => `${MEETING_PREFIX}${meetingId}`;
+
+const roomParts = roomTargetSchema.extend({ id: z.uuid() });
+
+/** The lesson or meeting whose room this is, for a room opened from a link too; else null. */
+export const targetOfRoom = (room: string): RoomTarget | null => {
+  const [kind, ...id] = room.split('-');
+  const parsed = roomParts.safeParse({ kind, id: id.join('-') });
+  return parsed.success ? parsed.data : null;
+};
 
 /**
  * Who a token was minted for. Staff roles join with their own login, `guest` with a link or as the

@@ -1,6 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { BOOK_PREPARING_EVERY_MS, type PickedFile } from '@ab/client-core/books';
+import { ApiError } from '../../../../lib/http/api';
 import { t } from '../../../../lib/i18n/i18n';
+import { palette } from '../../../../theme';
 import { bookRoom } from '../../testing/book-room.fixture';
 import { own, picked, readyOwn, uploadRoom, V } from './books-upload.fixture';
 
@@ -80,6 +82,16 @@ describe('the phone books sheet: a teacher uploads a PDF in the lesson', () => {
     await fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
     expect(await within(sheet).findByText(U.too_large.replace('{mb}', '15'))).toBeTruthy();
     expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('a login with no teacher record is told so, as a refusal', async () => {
+    const { sheet, api } = await uploadRoom({ lists: [], file: picked().file });
+    api.onWrite(() => {
+      throw new ApiError(403, { code: 'not_a_teacher' });
+    });
+    await fireEvent.press(within(sheet).getByRole('button', { name: U.pick }));
+    const line = await within(sheet).findByText(U.not_teacher);
+    expect(line).toHaveStyle({ color: palette.light.bad });
   });
 
   it('a pick the phone cannot read says so; the next pick clears it', async () => {

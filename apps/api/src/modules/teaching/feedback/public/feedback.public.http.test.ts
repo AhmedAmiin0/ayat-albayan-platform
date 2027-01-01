@@ -27,10 +27,17 @@ describe('public «رأيك يهمّنا» page (no login)', () => {
   const get = (token?: string) => h.call({ method: 'GET', url: url(token), token: null, ip: ip() });
   const post = (body: object, token?: string) => h.call({ method: 'POST', url: url(token), token: null, body, ip: ip() });
 
-  it('GET prefill: the teacher, the kind, the phone and whether it was answered, nothing else', async () => {
+  it('GET: the teacher, the kind, the end of the phone and whether it was answered, nothing else', async () => {
     const res = await get();
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ teacherName: 'أبرار', kind: 'subscription', contactPhone: GUARDIAN_PHONE, alreadySubmitted: false });
+    expect(res.json()).toEqual({
+      teacherName: 'أبرار',
+      kind: 'subscription',
+      contactPhone: '',
+      contactPhoneMasked: '••••67',
+      alreadySubmitted: false,
+    });
+    expect(res.body).not.toContain(GUARDIAN_PHONE.slice(4));
     expect(h.queries.byTokenHash).toHaveBeenCalledWith(hashToken(tokenFor()));
   });
 
@@ -87,6 +94,12 @@ describe('public «رأيك يهمّنا» page (no login)', () => {
   it('POST without a phone keeps the one the link went to', async () => {
     await post({ rating: 3, recommend: 'maybe' });
     expect(h.queries.answer.mock.calls[0]?.[1]).toMatchObject({ contact_phone: GUARDIAN_PHONE, note: null });
+  });
+
+  it('an answer without a number keeps the stored one, also when a page sends the empty field', async () => {
+    const res = await post({ rating: 3, recommend: 'maybe', contactPhone: '' });
+    expect(res.statusCode).toBe(200);
+    expect(h.queries.answer.mock.calls[0]?.[1]).toMatchObject({ contact_phone: GUARDIAN_PHONE });
   });
 
   it('a second answer is 409 already_submitted: before the write, and when it loses the race', async () => {

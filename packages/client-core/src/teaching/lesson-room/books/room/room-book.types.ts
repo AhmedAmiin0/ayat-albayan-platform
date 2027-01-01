@@ -18,11 +18,20 @@ export interface RoomBookInput {
   saved?: MushafSaved | undefined;
 }
 
+/** Something the leader sees until it is hidden. */
+export interface Shown {
+  shown: boolean;
+  show: () => void;
+  hide: () => void;
+}
+
 export interface RoomBook {
   store: BookStore;
   /** Known in the room under an identity and connected. */
   live: boolean;
   /** Live with a book on the stage. */
   open: boolean;
-  sheet: { shown: boolean; show: () => void; hide: () => void };
+  sheet: Shown;
+  /** The line that a book shown again was refused. */
+  refused: Shown;
 }

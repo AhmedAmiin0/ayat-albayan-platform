@@ -50,6 +50,8 @@ export const PUSH_KIND_PERMISSIONS: Readonly<Record<AnyPushKind, readonly Permis
   report_sent: FAMILY,
   lesson_request_declined: FAMILY,
   family_app_update: FAMILY,
+  // docs/81 §4: a meeting the student is invited to started.
+  meeting_live: FAMILY,
 };
 
 /** May a profile holding `held` be told about `kind`? */

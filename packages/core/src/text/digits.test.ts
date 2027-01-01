@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asciiDigits, indicDigits } from './digits';
+import { asciiDigits, hasDigit, indicDigits } from './digits';
 
 describe('asciiDigits', () => {
   it('folds Arabic-Indic digits', () => {
@@ -32,5 +32,16 @@ describe('indicDigits', () => {
 
   it('is the inverse of asciiDigits', () => {
     expect(asciiDigits(indicDigits('0123456789'))).toBe('0123456789');
+  });
+});
+
+describe('hasDigit', () => {
+  it('sees one digit of any script anywhere in a text', () => {
+    for (const text of ['0', 'رقمي ٠', 'x۱y', '९'])
+      expect([text, hasDigit(text)]).toEqual([text, true]);
+  });
+
+  it('a text of letters and signs, or none, has none', () => {
+    for (const text of ['', 'ممتازة', '+-•']) expect([text, hasDigit(text)]).toEqual([text, false]);
   });
 });

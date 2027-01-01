@@ -57,7 +57,8 @@ test('a retry answered with the FIRST offer keeps the sheet open with the note',
   mockApiSend.mockRejectedValueOnce(new TypeError('Network request failed'));
   const sheet = await open();
   await sheet.send('العرض');
-  mockApiSend.mockResolvedValue(sentText({ id: uid('srv'), body: 'العرض', status: 'sent' }));
+  const first = { id: uid('srv'), body: 'العرض', status: 'sent', replayed: true } as const;
+  mockApiSend.mockResolvedValue(sentText(first));
   await sheet.send('عرض آخر');
   expect(sheet.onSent).not.toHaveBeenCalled();
   expect(sheet.hook.result.current.error).toBe(t.inbox.error.send_replayed);
