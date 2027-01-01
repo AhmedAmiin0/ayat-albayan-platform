@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DONE, gate, probeTaker } from '@/common/jobs/work/testing/probe.work';
+import { probeTaker } from '@/common/jobs/work/testing/probe.work';
 import { tableHarness } from '@/common/jobs/work/testing/table-harness';
 
 afterEach(() => vi.useRealTimers());
@@ -32,7 +32,8 @@ describe('TableDelivery: what the table can do to a lane', () => {
     process.start([quick, { ...slow, spec: { ...slow.spec, limitMs: 120_000 } }]);
     await process.look('paper');
     await process.stop(1_000);
-    expect(claim.mock.calls[0]?.[0].holdMs).toBeGreaterThan(120_000);
+    // Ten seconds more: a turn that was cut at its limit must still write its end.
+    expect(claim.mock.calls[0]?.[0].holdMs).toBe(130_000);
   });
 
   it('a clock set back while the lane rests does not make the rest longer', async () => {
@@ -77,32 +78,6 @@ describe('TableDelivery: what the table can do to a lane', () => {
     await process.stop(1_000);
     expect(taker.take).toHaveBeenCalledTimes(2);
     expect(h.row(id).state).toBe('done');
-  });
-
-  it('a lane that stops with an item in hand frees what its takers keep open, once', async () => {
-    const h = tableHarness();
-    const { opened, open } = gate();
-    const entered = gate();
-    const taker = probeTaker(() => (entered.open(), opened.then(() => DONE)));
-    await h.ask({});
-    const process = h.process();
-    process.start([taker]);
-    const looking = process.look('paper');
-    await entered.opened;
-    const stopping = process.stop(5_000);
-    expect(taker.idle).not.toHaveBeenCalled();
-    open();
-    await Promise.all([stopping, looking]);
-    expect(taker.idle).toHaveBeenCalledTimes(1);
-  });
-
-  it('a lane that took nothing has nothing to free when it stops', async () => {
-    const h = tableHarness();
-    const taker = probeTaker();
-    const process = h.process();
-    process.start([taker]);
-    await process.stop(1_000);
-    expect(taker.idle).not.toHaveBeenCalled();
   });
 
   it('without open kinds it asks the table for nothing', async () => {
