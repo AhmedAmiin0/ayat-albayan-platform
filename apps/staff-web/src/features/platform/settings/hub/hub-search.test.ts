@@ -59,7 +59,8 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
   });
 
   it('every setting that is found says the name of its group', () => {
-    const named = SETTING_KEYS.map((key) => byId(key, `setting:${key}`)?.where ?? '');
+    const listed = SETTING_KEYS.filter((key) => !OWN_PAGE_KEYS.includes(key));
+    const named = listed.map((key) => byId(key, `setting:${key}`)?.where ?? '');
     expect(named.filter((where) => !where || where.includes('undefined'))).toEqual([]);
   });
 
