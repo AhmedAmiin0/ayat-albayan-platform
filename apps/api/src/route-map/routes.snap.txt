@@ -521,7 +521,7 @@ POST /lessons/:id/files access=recordings.manage guards=- code=- LessonFilesCont
 POST /lessons/:id/files/upload-url access=recordings.manage guards=- code=200 LessonFilesController.uploadUrl
 POST /lessons/:id/join-link access=classroom.links guards=- code=200 ClassroomController.sendLink
 POST /lessons/:id/join-link/url access=classroom.host guards=- code=200 ClassroomController.linkUrl
-POST /lessons/:id/keep-in-leave access=lessons.write guards=HrPartGuard code=204 StandInController.keep
+POST /lessons/:id/keep-in-leave access=lessons.write guards=HrPartGuard code=200 StandInController.keep
 POST /lessons/:id/page-marks access=reports.write guards=- code=200 PageMarksController.save
 POST /lessons/:id/propose access=self.teacher guards=- code=- LessonProposalsController.propose
 POST /lessons/:id/reschedule access=lessons.write guards=- code=200 LessonRescheduleController.reschedule

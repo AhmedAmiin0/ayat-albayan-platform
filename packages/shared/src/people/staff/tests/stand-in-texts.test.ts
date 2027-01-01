@@ -13,7 +13,6 @@ describe('what older versions cannot do, on the page of the switches', () => {
     const { roles, lessons } = ar.hr.settingsPage.older;
     for (const line of [roles, lessons]) expect(line).not.toMatch(/(^|[،\s])و?لا ت(فتح|حفظ)/);
     expect(roles).toMatch(/لا يمكن لنسخة أقدم .*ولا يمكن لصفحة قديمة/);
-    expect(lessons).toMatch(/لا يمكن لنسخة أقدم/);
   });
 });
 

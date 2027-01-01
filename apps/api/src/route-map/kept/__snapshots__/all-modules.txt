@@ -137,6 +137,7 @@ ProfileCourseModule
 PublicConfigModule
 PushModule
 PushReceiptsModule
+PushedBeforeModule
 ReceivablesModule
 RecordingsModule
 RemindersModule

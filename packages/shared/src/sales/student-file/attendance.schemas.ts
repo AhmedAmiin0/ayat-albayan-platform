@@ -40,7 +40,10 @@ export const attendanceTableRowSchema = z.object({
   /** The start of the lesson it replaced, else its time before an edit (docs/47). */
   moved_from: instant.nullish(),
   moved_to: instant.nullish(),
-  /** Another teacher holds it this time: a stand-in, so not a move (docs/83 §5.7). */
+  /**
+   * Another teacher holds it this time: a stand-in, so not a move (docs/83 §5.7). Only on `with=`:
+   * an older app refuses the answer over a key it does not know.
+   */
   given_to_stand_in: z.boolean().optional(),
   /** A one-lesson move's reason (same teacher only). */
   move_reason: z.string().nullish(),
@@ -75,9 +78,13 @@ export const studentAttendanceTableSchema = z.object({
 });
 export type StudentAttendanceTable = z.infer<typeof studentAttendanceTableSchema>;
 
+/** `?with=given_to_stand_in`: the newer keys of a row a client knows. */
+export const attendanceAsked = z.object({ with: z.enum(['given_to_stand_in']).optional() });
+export type AttendanceAsked = z.infer<typeof attendanceAsked>;
+
 /**
  * `?month=YYYY-MM`, the current Riyadh month when absent. The format is judged by the service so a
  * malformed month keeps answering 400 invalid_month.
  */
-export const attendanceMonthInput = z.object({ month: z.string().optional() });
+export const attendanceMonthInput = attendanceAsked.extend({ month: z.string().optional() });
 export type AttendanceMonthInput = z.infer<typeof attendanceMonthInput>;

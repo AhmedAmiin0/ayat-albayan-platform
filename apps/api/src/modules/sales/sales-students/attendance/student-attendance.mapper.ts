@@ -2,6 +2,7 @@ import {
   attendanceKind,
   attendanceTableTotals,
   teacherAttendanceKind,
+  type AttendanceAsked,
   type AttendanceTableRow,
   type StudentAttendanceTable,
 } from '@ab/shared';
@@ -63,6 +64,15 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
     move_reason: text(moved.move_reason),
   };
 }
+
+/** Without `with=` a lesson given to a stand-in reads as one that is closed. */
+export const asAsked = (
+  rows: readonly AttendanceTableRow[],
+  { with: asked }: AttendanceAsked,
+): AttendanceTableRow[] =>
+  rows.map(({ given_to_stand_in: given, ...row }) =>
+    given && asked ? { ...row, given_to_stand_in: given } : row,
+  );
 
 /** Only the teacher's rows carry `report` (write / edit / view); staff rows never do. */
 const REPORT_OF: Record<

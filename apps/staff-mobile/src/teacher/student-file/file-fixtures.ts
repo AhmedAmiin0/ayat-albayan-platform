@@ -113,7 +113,7 @@ const ME = {
 export function fileAnswers(over: { head?: TeacherStudentHead; pending?: unknown[] } = {}) {
   const answers: [(p: string) => boolean, () => unknown][] = [
     [(p) => p === '/teachers/me', () => ME],
-    [(p) => p === `/teachers/me/students/${STUDENT_ID}`, () => over.head ?? head()],
+    [(p) => p.startsWith(`/teachers/me/students/${STUDENT_ID}?`), () => over.head ?? head()],
     [(p) => p.startsWith(`/teachers/me/students/${STUDENT_ID}/attendance`), () => fileLog()],
     [(p) => p === '/teachers/me/pending-reports', () => over.pending ?? []],
   ];

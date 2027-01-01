@@ -3,6 +3,8 @@ import { ApiError, callWith } from '../../../core/http';
 import { teacherStudentFileCalls } from '../teacher-student-api';
 
 const ID = '11111111-1111-4111-8111-111111111111';
+/** An api that is asked tells who stood in (docs/83 §5.7). */
+const WITH = 'with=given_to_stand_in';
 const totals = {
   held: 0,
   late: 0,
@@ -34,7 +36,7 @@ describe('teacher student file calls', () => {
     const { client, request } = clientAnswering(HEAD);
     await expect(teacherStudentFileCalls(client).head(ID)).resolves.toEqual(HEAD);
     expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({ path: `/teachers/me/students/${ID}` }),
+      expect.objectContaining({ path: `/teachers/me/students/${ID}?with=given_to_stand_in` }),
     );
   });
 
@@ -44,8 +46,12 @@ describe('teacher student file calls', () => {
     await expect(calls.attendance({ studentId: ID, month: '2026-11' })).resolves.toEqual(TABLE);
     await calls.attendance({ studentId: ID, month: undefined });
     expect(request.mock.calls).toEqual([
-      [expect.objectContaining({ path: `/teachers/me/students/${ID}/attendance?month=2026-11` })],
-      [expect.objectContaining({ path: `/teachers/me/students/${ID}/attendance` })],
+      [
+        expect.objectContaining({
+          path: `/teachers/me/students/${ID}/attendance?month=2026-11&${WITH}`,
+        }),
+      ],
+      [expect.objectContaining({ path: `/teachers/me/students/${ID}/attendance?${WITH}` })],
     ]);
   });
 

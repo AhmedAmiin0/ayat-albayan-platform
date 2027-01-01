@@ -5,6 +5,8 @@ import { salesStudentFileCalls, studentAttendanceCalls } from '../student-file-a
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const REPORT = '22222222-2222-4222-8222-222222222222';
+/** An api that is asked tells who stood in (docs/83 §5.7). */
+const WITH = 'with=given_to_stand_in';
 const totals = Object.fromEntries(ATTENDANCE_TOTAL_KINDS.map((kind) => [kind, 0]));
 const TABLE = { month: '2026-11', months: ['2026-11'], items: [], totals, mine: true };
 const SIGNED = { url: 'https://files.example/r.pdf?t=1', expires_at: '2026-11-27T11:00:00Z' };
@@ -40,8 +42,8 @@ describe('sales student file calls', () => {
     await expect(calls.attendance({ studentId: ID, month: '2026-11' })).resolves.toEqual(TABLE);
     await calls.attendance({ studentId: ID });
     expect(request.mock.calls).toEqual([
-      [expect.objectContaining({ path: `/sales/students/${ID}/attendance?month=2026-11` })],
-      [expect.objectContaining({ path: `/sales/students/${ID}/attendance` })],
+      [expect.objectContaining({ path: `/sales/students/${ID}/attendance?month=2026-11&${WITH}` })],
+      [expect.objectContaining({ path: `/sales/students/${ID}/attendance?${WITH}` })],
     ]);
   });
 
@@ -50,7 +52,7 @@ describe('sales student file calls', () => {
     const calls = studentAttendanceCalls(client);
     await expect(calls.table({ studentId: ID, month: '2026-10' })).resolves.toEqual(TABLE);
     expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({ path: `/students/${ID}/attendance?month=2026-10` }),
+      expect.objectContaining({ path: `/students/${ID}/attendance?month=2026-10&${WITH}` }),
     );
   });
 });

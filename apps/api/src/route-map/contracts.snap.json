@@ -17344,6 +17344,9 @@
      "given_to_stand_in": {
       "type": "boolean"
      },
+     "told": {
+      "type": "boolean"
+     },
      "trial": {
       "type": "boolean"
      },
@@ -17970,6 +17973,9 @@
       ]
      },
      "given_to_stand_in": {
+      "type": "boolean"
+     },
+     "told": {
       "type": "boolean"
      },
      "trial": {
@@ -20700,6 +20706,9 @@
     "teacher_has_login": {
      "type": "boolean"
     },
+    "regular_on_leave": {
+     "type": "boolean"
+    },
     "items": {
      "type": "array",
      "items": {
@@ -20907,6 +20916,9 @@
       ]
      },
      "given_to_stand_in": {
+      "type": "boolean"
+     },
+     "told": {
       "type": "boolean"
      },
      "trial": {
@@ -21721,6 +21733,9 @@
          "given_to_stand_in": {
           "type": "boolean"
          },
+         "told": {
+          "type": "boolean"
+         },
          "trial": {
           "type": "boolean"
          },
@@ -21807,6 +21822,7 @@
                  "type": "string"
                 },
                 "role": {
+                 "default": "guest",
                  "type": "string",
                  "enum": [
                   "teacher",
@@ -22018,6 +22034,7 @@
              "type": "string"
             },
             "attendance": {
+             "default": null,
              "anyOf": [
               {
                "type": "string",
@@ -22811,6 +22828,9 @@
         ]
        },
        "given_to_stand_in": {
+        "type": "boolean"
+       },
+       "told": {
         "type": "boolean"
        },
        "trial": {
@@ -39914,6 +39934,12 @@
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
+    "with": {
+     "type": "string",
+     "enum": [
+      "given_to_stand_in"
+     ]
+    },
     "month": {
      "type": "string"
     }
@@ -44562,6 +44588,12 @@
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
+    "with": {
+     "type": "string",
+     "enum": [
+      "given_to_stand_in"
+     ]
+    },
     "month": {
      "type": "string"
     }
@@ -47214,6 +47246,9 @@
         ]
        },
        "given_to_stand_in": {
+        "type": "boolean"
+       },
+       "told": {
         "type": "boolean"
        },
        "trial": {
@@ -52252,6 +52287,9 @@
      "given_to_stand_in": {
       "type": "boolean"
      },
+     "told": {
+      "type": "boolean"
+     },
      "trial": {
       "type": "boolean"
      },
@@ -53503,6 +53541,18 @@
     "id"
    ]
   },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "with": {
+     "type": "string",
+     "enum": [
+      "given_to_stand_in"
+     ]
+    }
+   }
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
@@ -53859,6 +53909,12 @@
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
+    "with": {
+     "type": "string",
+     "enum": [
+      "given_to_stand_in"
+     ]
+    },
     "month": {
      "type": "string",
      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
@@ -64729,6 +64785,9 @@
        ]
       },
       "given_to_stand_in": {
+       "type": "boolean"
+      },
+      "told": {
        "type": "boolean"
       },
       "trial": {
@@ -84197,6 +84256,9 @@
     "given_to_stand_in": {
      "type": "boolean"
     },
+    "told": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -84819,6 +84881,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -88722,6 +88787,9 @@
     "given_to_stand_in": {
      "type": "boolean"
     },
+    "told": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -89344,6 +89412,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -90259,6 +90330,9 @@
      "given_to_stand_in": {
       "type": "boolean"
      },
+     "told": {
+      "type": "boolean"
+     },
      "trial": {
       "type": "boolean"
      },
@@ -90872,6 +90946,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -91505,6 +91582,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -92483,7 +92563,15 @@
     "time_off_id"
    ]
   },
-  "response": "empty"
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "told": {
+     "type": "boolean"
+    }
+   }
+  }
  },
  "POST /lessons/:id/page-marks": {
   "params": {
@@ -92844,6 +92932,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -93586,6 +93677,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -94556,6 +94650,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -117847,6 +117944,9 @@
        "given_to_stand_in": {
         "type": "boolean"
        },
+       "told": {
+        "type": "boolean"
+       },
        "trial": {
         "type": "boolean"
        },
@@ -123545,6 +123645,9 @@
     "given_to_stand_in": {
      "type": "boolean"
     },
+    "told": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -124168,6 +124271,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -124802,6 +124908,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
@@ -125717,6 +125826,9 @@
     "given_to_stand_in": {
      "type": "boolean"
     },
+    "told": {
+     "type": "boolean"
+    },
     "trial": {
      "type": "boolean"
     },
@@ -126339,6 +126451,9 @@
      ]
     },
     "given_to_stand_in": {
+     "type": "boolean"
+    },
+    "told": {
      "type": "boolean"
     },
     "trial": {
