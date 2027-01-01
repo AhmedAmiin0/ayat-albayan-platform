@@ -13,6 +13,8 @@ export interface AskedLesson extends Pick<StandInRow, 'teacher_id' | 'regular_te
   status: LessonStatus;
   starts_at: Date;
   ends_at: Date;
+  /** Of the teacher who holds it. */
+  teacher_has_login: boolean;
   students: readonly AskedStudent[];
   /** The time the family asked for, without an answer yet. */
   asked_time: string | null;
@@ -23,6 +25,7 @@ export interface AskedLessonRow {
   id: string;
   teacher_id: string;
   stand_in_for: string | null;
+  teacher: { profile: { disabled_at: string | null } | null };
   status: LessonStatus;
   starts_at: string;
   ends_at: string;

@@ -8,6 +8,7 @@ const HUDA: CoverTeacher = {
   gender: 'female',
   is_regular: false,
   taught_before: false,
+  has_login: true,
 };
 const student = (n: number): CoverStudent => ({
   id: `f6000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
@@ -56,6 +57,7 @@ const LESSON: CoverRow = {
   group: null,
   programs: ['quran'],
   lesson: VIEW,
+  teacher_has_login: true,
   asked_time: null,
   started: false,
   days: null,
@@ -73,6 +75,8 @@ interface LeaveLessonBuilder {
   /** Its hour has come and nobody answered. */
   started: () => LeaveLessonBuilder;
   propose: (teacher: Partial<CoverTeacher>) => LeaveLessonBuilder;
+  /** The teacher on leave has no account. */
+  withoutLogin: () => LeaveLessonBuilder;
   nobodyFits: () => LeaveLessonBuilder;
   build: () => CoverRow;
 }
@@ -88,6 +92,7 @@ export function aLeaveLesson(row: CoverRow = LESSON): LeaveLessonBuilder {
     asked: (asked_time) => step({ asked_time }),
     started: () => step({ started: true, proposed: null }),
     propose: (teacher) => step({ proposed: { ...HUDA, ...teacher } }),
+    withoutLogin: () => step({ teacher_has_login: false }),
     nobodyFits: () => step({ proposed: null }),
     build: () => ({
       ...row,

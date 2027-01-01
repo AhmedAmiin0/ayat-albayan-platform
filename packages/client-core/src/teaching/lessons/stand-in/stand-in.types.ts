@@ -48,6 +48,23 @@ export interface FamilyNoticeAsk {
   viewerTz: string;
 }
 
+/** hr.standIn.noAccount, in the language of the reader. */
+type NoAccountWords = Readonly<
+  Record<
+    'heard' | 'family' | 'stand_in' | 'on_leave' | 'regular' | 'before' | 'keep' | 'phone',
+    string
+  >
+>;
+
+export interface UnheardAsk {
+  row: CoverRow;
+  choice: LeaveChoice | null;
+  /** Chosen for the lesson; `has_login` is absent while nobody knows it. */
+  teacher: Pick<CoverTeacher, 'name' | 'is_regular'> & Partial<Pick<CoverTeacher, 'has_login'>>;
+  words: NoAccountWords;
+  separator: string;
+}
+
 export type DecisionResult =
   | { lessonId: string; saved: true }
   | { lessonId: string; saved: false; error: unknown };

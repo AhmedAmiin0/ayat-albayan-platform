@@ -75,6 +75,7 @@ describe('CoverLists.of: the lessons of one leave, each with a proposal', () => 
       programs: ['quran', 'arabic'],
       lesson: view(EARLY, AT.early),
       asked_time: null,
+      teacher_has_login: true,
       started: false,
       days: null,
       way: 'lesson',
@@ -84,6 +85,14 @@ describe('CoverLists.of: the lessons of one leave, each with a proposal', () => 
     const span = { from: new Date(AT.early), to: new Date(Date.parse(AT.late) + 1) };
     expect(window).toHaveBeenCalledWith({ ...span, teacherId: TEACHER_ID }, 'admin');
     expect(coverListSchema.safeParse(cover).success).toBe(true);
+  });
+
+  it('says when the teacher who holds a lesson has no account to be told by', async () => {
+    const silent = [{ profile: null }, { profile: { disabled_at: AT.early } }];
+    for (const teacher of silent) {
+      const { list } = setup({ open: [EARLY], asked: [lesson(EARLY, AT.early).with({ teacher })] });
+      expect((await list()).rows[0]?.teacher_has_login).toBe(false);
+    }
   });
 
   it('shows the time the family asked for, as an instant', async () => {

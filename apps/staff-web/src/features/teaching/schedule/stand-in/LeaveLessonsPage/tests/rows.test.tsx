@@ -24,7 +24,7 @@ vi.mock('@tanstack/react-router', async (orig) => ({
 
 const S = t.hr.standIn;
 const W = S.web;
-const REGULAR = { ...HUDA, avatar_url: null, is_regular: true, taught_before: true };
+const REGULAR = { ...HUDA, avatar_url: null, is_regular: true, taught_before: true, has_login: true };
 const CITY = t.tz['Asia/Riyadh'];
 const buttonsIn = (row: HTMLElement) =>
   within(row)

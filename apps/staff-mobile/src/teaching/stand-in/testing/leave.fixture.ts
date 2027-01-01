@@ -40,6 +40,7 @@ export const candidate = (patch: Partial<StandInTeacherRow> = {}): StandInTeache
   gender: 'female',
   is_regular: false,
   taught_before: false,
+  has_login: true,
   lessons_that_day: 1,
   lessons_that_week: 3,
   over_max: false,

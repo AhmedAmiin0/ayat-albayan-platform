@@ -26,7 +26,10 @@ const stateOf = (row: CoverRow, draft?: RowDraft) => {
 const toldOf = (row: CoverRow, draft?: RowDraft) => toldText(stateOf(row, draft));
 const readOf = (row: CoverRow, draft?: RowDraft) => familyReadsText(stateOf(row, draft));
 
-const REGULAR = { ...OMAR, avatar_url: null, is_regular: true, taught_before: true };
+const REGULAR = {
+  ...{ ...OMAR, avatar_url: null, is_regular: true },
+  ...{ taught_before: true, has_login: true },
+};
 const givenBack: CoverRow = { ...YUSUF, proposed: REGULAR };
 /** A lesson a stand-in holds now; its own teacher is Huda. */
 const held: CoverRow = {
@@ -50,10 +53,22 @@ describe('who is told, under the choice (docs/83 §5.7)', () => {
     expect(toldOf(LAYAN, { choice: 'stand_in', person: HUDA })).toBe(S.web.missing.answer);
   });
 
-  it('«as usual» once the hour has come tells nobody', () => {
+  it('a teacher without an account is phoned, never «told»', () => {
+    const silent = { ...OMAR, has_login: false };
+    expect(toldOf(YUSUF, { choice: 'stand_in', person: silent })).toContain(OMAR.name);
+    expect(toldOf(YUSUF, { choice: 'stand_in', person: silent })).toContain('هاتفيًا');
+    const away = { ...YUSUF, teacher_has_login: false };
+    expect(toldOf(away)).toContain(YUSUF.lesson.teacher.display_name_ar);
+    expect(toldOf(away, { choice: 'keep' })).toContain(S.noAccount.keep);
+    expect(toldOf({ ...away, started: true }, { choice: 'keep' })).toBe(S.web.started.toldKeep);
+    const missing = { ...HALA, teacher_has_login: false };
+    expect(toldOf(missing, { choice: 'stand_in' })).toBe(S.web.missing.person);
+  });
+
+  it('once the hour has come nobody is told of «as usual» nor of a cancel', () => {
     const started = { ...YUSUF, started: true, proposed: null };
     expect(toldOf(started, { choice: 'keep' })).toBe(S.web.started.toldKeep);
-    expect(toldOf(started, { choice: 'cancel' })).toBe(S.told.cancel);
+    expect(toldOf(started, { choice: 'cancel' })).toBe(S.toldStartedCancel);
     expect(toldOf(started)).toBeNull();
   });
 });

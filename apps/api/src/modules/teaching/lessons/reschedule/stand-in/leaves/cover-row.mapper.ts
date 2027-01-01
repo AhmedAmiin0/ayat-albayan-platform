@@ -16,6 +16,7 @@ export const coverRow = (lesson: AskedLesson, { view, proposed, now }: Shown): C
   group: null,
   programs: programsOf(lesson),
   lesson: view,
+  teacher_has_login: lesson.teacher_has_login,
   asked_time: lesson.asked_time === null ? null : new Date(lesson.asked_time).toISOString(),
   started: hasStarted(lesson, now),
   days: null,

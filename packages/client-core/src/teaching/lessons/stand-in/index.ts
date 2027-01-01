@@ -10,6 +10,7 @@ export {
   standInTeachersQuery,
   touchedLessonsQuery,
 } from './stand-in.query-options';
+export { unheardLine } from './unheard-line';
 export type {
   CoverLesson,
   CoverSource,

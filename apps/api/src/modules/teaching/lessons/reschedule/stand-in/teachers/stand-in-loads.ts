@@ -1,16 +1,17 @@
-import type { StandInRow, StandInStudent, StandInTeacher } from '@ab/schedule';
+import type { StandInRow, StandInStudent } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { TeacherFit } from '@/modules/people/teachers';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { RuleProjectionRepo } from '@/modules/teaching/scheduling';
 import { askedWeeks } from './asked-weeks';
 import { standInTeachers } from './stand-in-teacher.mapper';
+import type { KnownTeacher } from './stand-in-teachers.types';
 import { StandInTeachersRepo } from './stand-in-teachers.repo';
 
 interface Candidates {
   /** What was asked, with the wishes that count today. */
   rows: readonly StandInRow[];
-  teachers: StandInTeacher[];
+  teachers: KnownTeacher[];
   /** The academy's zone: it decides which day and week a lesson falls on. */
   tz: string;
 }

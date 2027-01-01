@@ -17,6 +17,7 @@ const ROW: AskedLessonRow = {
   id: LESSON_ID,
   teacher_id: TEACHER_ID,
   stand_in_for: null,
+  teacher: { profile: { disabled_at: null } },
   status: 'scheduled',
   starts_at: '2026-10-04T14:00:00+00:00',
   ends_at: '2026-10-04T14:45:00+00:00',

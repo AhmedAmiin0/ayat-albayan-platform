@@ -13,6 +13,7 @@ export function askedLesson(row: AskedLessonRow): AskedLesson {
     id: row.id,
     teacher_id: row.teacher_id,
     regular_teacher_id: row.stand_in_for,
+    teacher_has_login: row.teacher.profile?.disabled_at === null,
     status: row.status,
     starts_at: new Date(row.starts_at),
     ends_at: new Date(row.ends_at),

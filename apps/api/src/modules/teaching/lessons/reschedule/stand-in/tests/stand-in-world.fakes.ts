@@ -19,6 +19,7 @@ interface Person {
   status?: TeacherStatus;
   programs?: Program[];
   isTest?: boolean;
+  disabledAt?: string;
 }
 
 export const person = (input: Person) => ({
@@ -28,7 +29,10 @@ export const person = (input: Person) => ({
   status: input.status ?? 'active',
   programs: input.programs ?? ['quran'],
   max_students: null,
-  profile: input.isTest === undefined ? null : { is_test: input.isTest },
+  profile:
+    input.isTest === undefined
+      ? null
+      : { is_test: input.isTest, disabled_at: input.disabledAt ?? null },
 });
 
 type Row = Record<string, unknown>;

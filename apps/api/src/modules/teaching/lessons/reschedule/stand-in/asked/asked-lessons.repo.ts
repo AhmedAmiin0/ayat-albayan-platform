@@ -7,8 +7,10 @@ import type { AskedLesson } from './asked-lesson.types';
 const STUDENT = 'id, name, gender, program, teacher_gender_pref, is_test' as const;
 const PROPOSALS =
   'proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(proposed_starts_at, status, requested_by)' as const;
+const TEACHER =
+  'teacher:teachers(profile:profiles!teachers_profile_id_fkey(disabled_at))' as const;
 const ASKED_SELECT =
-  `id, teacher_id, stand_in_for, status, starts_at, ends_at, lesson_students(student:students(${STUDENT})), ${PROPOSALS}` as const;
+  `id, teacher_id, stand_in_for, status, starts_at, ends_at, lesson_students(student:students(${STUDENT})), ${TEACHER}, ${PROPOSALS}` as const;
 
 /** The narrow read of a lesson that every stand-in rule asks. Service role: callers guard. */
 @Injectable()

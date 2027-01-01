@@ -30,6 +30,8 @@ export const coverTeacherSchema = namedRef.extend({
   /** The lesson is this teacher's own: a stand-in holds it now. */
   is_regular: z.boolean(),
   taught_before: z.boolean(),
+  /** Without one nothing reaches them: the office phones. */
+  has_login: z.boolean(),
 });
 export type CoverTeacher = z.infer<typeof coverTeacherSchema>;
 
@@ -47,6 +49,8 @@ export const coverRowSchema = z
     programs: z.array(z.enum(PROGRAMS)),
     /** The next lesson, whole, as today's move sheet reads it: the one to move, cancel or keep. */
     lesson: lessonViewSchema,
+    /** Whether the teacher who holds the lesson now can be told. */
+    teacher_has_login: z.boolean(),
     /** The time the family asked for, without an answer yet: 409 proposal_pending until then. */
     asked_time: instant.nullable(),
     /** Its hour has come: only cancel and as usual are left (docs/83 §5.8). */

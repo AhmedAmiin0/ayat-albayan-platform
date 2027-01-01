@@ -11,7 +11,7 @@ import { reasonText, rowNames } from '@/features/teaching/schedule/stand-in/deci
 
 const R = t.hr.standIn.web.reasons;
 const CLOCK = { cycle: '12', locale: 'ar', tz: 'Asia/Riyadh' } as const;
-const person = { avatar_url: null, is_regular: false, taught_before: false };
+const person = { avatar_url: null, is_regular: false, taught_before: false, has_login: true };
 
 describe('why somebody is proposed', () => {
   it.each([

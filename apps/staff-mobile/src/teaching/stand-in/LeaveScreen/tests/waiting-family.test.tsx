@@ -78,7 +78,7 @@ test('the hour has come: only «as usual» and a cancel, and the person chooses'
   expect(screen.getByRole('button', { name: M.save })).toBeDisabled();
   expect(mockApi.reads()).toHaveLength(1);
   await fireEvent.press(choice(C.choices.cancel));
-  expect(screen.getByText(M.startedCancel)).toBeTruthy();
+  expect(screen.getByText(C.toldStartedCancel)).toBeTruthy();
   await fireEvent.press(choice(C.choices.keep));
   expect(screen.getByText(M.startedKeep)).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: M.save }));

@@ -1,5 +1,5 @@
 import type { Gender, Program, TeacherStatus } from '@ab/catalog';
-import type { BusyLesson, UtcWindow, WeeklyRow } from '@ab/schedule';
+import type { BusyLesson, StandInTeacher, UtcWindow, WeeklyRow } from '@ab/schedule';
 
 export interface TeacherRow {
   id: string;
@@ -9,7 +9,12 @@ export interface TeacherRow {
   programs: Program[];
   max_students: number | null;
   /** null: no login yet, so not a test account. */
-  profile: { is_test: boolean } | null;
+  profile: { is_test: boolean; disabled_at: string | null } | null;
+}
+
+/** A teacher as the rules read them, and whether they can be told. */
+export interface KnownTeacher extends StandInTeacher {
+  has_login: boolean;
 }
 
 interface OfTeacher {

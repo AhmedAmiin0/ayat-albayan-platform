@@ -4,7 +4,7 @@ export interface ToldAsk {
   row: CoverRow;
   choice: LeaveChoice;
   /** The chosen stand-in, while one is chosen. */
-  teacher: Pick<CoverTeacher, 'name' | 'is_regular'> | null;
+  teacher: Pick<CoverTeacher, 'name' | 'is_regular' | 'has_login'> | null;
   viewerTz: string;
 }
 

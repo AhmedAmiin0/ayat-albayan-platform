@@ -2,12 +2,11 @@ import {
   allDayRows,
   type BusyLesson,
   type RankedStandIn,
-  type StandInTeacher,
   type WeeklyRow,
 } from '@ab/schedule';
 import type { CoverTeacher, StandInTeacherRow } from '@ab/shared';
 import { RIYADH_TZ } from '@ab/time';
-import type { SlotRow, SpanRow, TeacherReads, TeacherRow } from './stand-in-teachers.types';
+import type { KnownTeacher, SlotRow, SpanRow, TeacherReads, TeacherRow } from './stand-in-teachers.types';
 
 const isOf =
   (teacherId: string) =>
@@ -30,14 +29,18 @@ const openHours = (teacherId: string, slots: readonly SlotRow[] | null): readonl
 export const isTestAccount = ({ profile }: Pick<TeacherRow, 'profile'>): boolean =>
   profile?.is_test ?? false;
 
+const hasLogin = ({ profile }: Pick<TeacherRow, 'profile'>): boolean =>
+  profile !== null && profile.disabled_at === null;
+
 const teacherOf =
   (reads: TeacherReads) =>
-  (row: TeacherRow): StandInTeacher => ({
+  (row: TeacherRow): KnownTeacher => ({
     id: row.id,
     name: row.display_name_ar,
     gender: row.gender,
     status: row.status,
     is_test: isTestAccount(row),
+    has_login: hasLogin(row),
     programs: row.programs,
     max_students: row.max_students,
     students_count: reads.loads.get(row.id) ?? 0,
@@ -54,11 +57,11 @@ const teacherOf =
       .map(({ student_id }) => student_id),
   });
 
-export const standInTeachers = (reads: TeacherReads): StandInTeacher[] =>
+export const standInTeachers = (reads: TeacherReads): KnownTeacher[] =>
   reads.teachers.map(teacherOf(reads));
 
 interface Shown {
-  teachers: readonly StandInTeacher[];
+  teachers: readonly KnownTeacher[];
   photos: ReadonlyMap<string, string>;
 }
 
@@ -73,6 +76,7 @@ export function coverTeacher(choice: RankedStandIn | null, shown: Shown): CoverT
     gender: teacher.gender,
     is_regular: choice.is_regular,
     taught_before: choice.taught_before,
+    has_login: teacher.has_login,
   };
 }
 

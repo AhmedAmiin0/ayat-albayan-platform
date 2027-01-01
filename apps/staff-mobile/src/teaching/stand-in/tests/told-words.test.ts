@@ -6,8 +6,8 @@ import { toldWords } from '@/teaching/stand-in/told-words';
 const C = t.hr.standIn;
 const M = t.hr.phone.lessons;
 const row = firstLesson().build();
-const huda = { name: 'هدى سمير', is_regular: false };
-const mahmoud = { name: 'محمود علي', is_regular: true };
+const huda = { name: 'هدى سمير', is_regular: false, has_login: true };
+const mahmoud = { name: 'محمود علي', is_regular: true, has_login: true };
 const told = (ask: Partial<Parameters<typeof toldWords>[0]>) =>
   toldWords({ row, choice: 'stand_in', teacher: huda, viewerTz: 'Africa/Cairo', ...ask });
 
@@ -34,6 +34,17 @@ test('given back to its own teacher: who is told then, and no «this time only»
   expect(family).not.toContain('هذه المرة فقط');
 });
 
+test('a teacher without an account is phoned, never «told»', () => {
+  const silent = { ...huda, has_login: false };
+  expect(told({ teacher: silent }).line).toContain('بلا حساب على المنصة: هدى سمير.');
+  const away = firstLesson().withoutLogin().build();
+  expect(told({ row: away }).line).toContain('محمود علي');
+  expect(told({ row: away, choice: 'keep', teacher: null }).line).toContain(C.noAccount.keep);
+  expect(told({ row: away, teacher: null }).line).toBe(C.told.stand_in);
+  const started = firstLesson().withoutLogin().started().build();
+  expect(told({ row: started, choice: 'keep', teacher: null }).line).toBe(M.startedKeep);
+});
+
 test('several students: each family reads its own children only, one stands for them', () => {
   const group = { id: 'f6100000-0000-4000-8000-000000000001', name: 'حلقة النور' };
   const { family } = told({ row: { ...firstLesson().group(3).build(), group } });
@@ -46,5 +57,5 @@ test('once its hour has come nobody gets a message, whatever is chosen', () => {
   const started = firstLesson().started().build();
   const line = (choice: 'keep' | 'cancel') => told({ row: started, choice, teacher: null }).line;
   expect(line('keep')).toBe(M.startedKeep);
-  expect(line('cancel')).toBe(M.startedCancel);
+  expect(line('cancel')).toBe(C.toldStartedCancel);
 });

@@ -101,6 +101,7 @@ const mayTake = (id: string, name: string, more: More): StandInTeacherRow => ({
   avatar_url: null,
   is_regular: false,
   taught_before: false,
+  has_login: true,
   lessons_that_day: 0,
   lessons_that_week: 0,
   over_max: false,

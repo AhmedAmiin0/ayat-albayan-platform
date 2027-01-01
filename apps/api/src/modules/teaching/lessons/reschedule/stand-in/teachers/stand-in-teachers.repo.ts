@@ -7,7 +7,7 @@ import { TeachersRepo } from '@/modules/people/teachers';
 import { isTestAccount } from './stand-in-teacher.mapper';
 import type { TeacherReads, TeachersAsked } from './stand-in-teachers.types';
 
-const PROFILE = 'profile:profiles!teachers_profile_id_fkey(is_test)' as const;
+const PROFILE = 'profile:profiles!teachers_profile_id_fkey(is_test, disabled_at)' as const;
 const TEACHER_SELECT =
   `id, display_name_ar, gender, status, programs, max_students, ${PROFILE}` as const;
 const PICKED_SELECT = `id, gender, status, ${PROFILE}` as const;

@@ -1,4 +1,4 @@
-import { familyNotice } from '@ab/client-core';
+import { familyNotice, unheardLine } from '@ab/client-core';
 import { weekdayDayMonth } from '@ab/time';
 import { locale, t, viewerZone } from '@ab/web-kit';
 import type { RowState } from './decisions.types';
@@ -11,9 +11,22 @@ function isGivenBack({ row, person }: RowState): boolean {
   return person?.is_regular ?? (regular !== undefined && regular === person?.id);
 }
 
+const isMissing = ({ choice, row, person }: RowState): boolean =>
+  choice === 'stand_in' && (row.asked_time !== null || person === null);
+
+/** Of a teacher without an account; null while nobody hears anyway, or everybody does. */
+function unheardText(state: RowState): string | null {
+  const { row, choice, person } = state;
+  if (row.started || isMissing(state)) return null;
+  const teacher = { name: '', ...person, is_regular: isGivenBack(state) };
+  const separator = t.common.listSeparator;
+  return unheardLine({ row, choice, teacher, words: S.noAccount, separator });
+}
+
 /** What differs from the words of the choice itself; the first that holds. */
 const SPECIAL: readonly [(state: RowState) => boolean, string][] = [
   [({ choice, row }) => choice === 'keep' && row.started, S.web.started.toldKeep],
+  [({ choice, row }) => choice === 'cancel' && row.started, S.toldStartedCancel],
   [({ choice, row }) => choice === 'stand_in' && row.asked_time !== null, S.web.missing.answer],
   [({ choice, person }) => choice === 'stand_in' && person === null, S.web.missing.person],
   [(state) => state.choice === 'stand_in' && isGivenBack(state), S.toldGivenBack],
@@ -21,6 +34,8 @@ const SPECIAL: readonly [(state: RowState) => boolean, string][] = [
 
 /** Who is told, or what the choice still needs: a row that is not sent tells nobody. */
 export function toldText(state: RowState): string | null {
+  const unheard = unheardText(state);
+  if (unheard !== null) return unheard;
   const special = SPECIAL.find(([holds]) => holds(state))?.[1];
   return special ?? (state.choice && S.told[state.choice]);
 }
