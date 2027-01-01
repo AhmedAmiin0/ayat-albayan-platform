@@ -25,4 +25,6 @@ export interface RoomBookPerm {
   on: boolean;
   set: (on: boolean) => void;
   group: boolean;
+  /** A meeting: the row says «guests». */
+  meeting?: boolean | undefined;
 }

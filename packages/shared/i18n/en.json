@@ -7204,6 +7204,7 @@
     "band": "{color} highlight",
     "anchor": "Highlight start set: move the cursor to its end, then press Enter",
     "permAll": "For all students",
+    "permAllMeeting": "For all guests",
     "typed": {
       "stage": "Shared book verses",
       "verse": "Verse {n}",
@@ -11432,6 +11433,35 @@
     "notes": {
       "title": "Marks on this page: {list}",
       "empty": "No marks on this page."
+    },
+    "meeting": {
+      "share": {
+        "note": "Everyone in the meeting now sees this page in place of the video, and it turns with you when you turn the page."
+      },
+      "studentHint": "You can point now. Tap any word so everyone in the meeting sees it.",
+      "tools": {
+        "title": "Marking tool"
+      },
+      "perms": {
+        "title": "Guest permissions",
+        "student": "May shade and point"
+      },
+      "marks": {
+        "title": "Marks in this meeting · {count}"
+      },
+      "follow": {
+        "following": "Following the shown page · tap to stop",
+        "browsing": "Browsing on your own · tap to return to the shown page"
+      },
+      "pointer": {
+        "me": "You are here",
+        "teacher": "Host",
+        "other": "Guest"
+      },
+      "watch": {
+        "status": "«{word}» was marked as {kind}",
+        "note": "You see the marks as they are made."
+      }
     },
     "comma": ", "
   },

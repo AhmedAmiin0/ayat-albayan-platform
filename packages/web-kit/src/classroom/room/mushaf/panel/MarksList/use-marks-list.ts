@@ -2,6 +2,7 @@ import { useMarksSave, wordTextOf, type MarkedWord } from '@ab/client-core/musha
 import { surahName } from '@ab/shared';
 import { wordParts, type MushafPage } from '@ab/shared/mushaf';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { roomWords } from '@ab/web-kit/classroom/room/mushaf/room/room-words';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
 import { mushafNumber } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-numbers';
 import type { MarkRow, MarksListProps } from './MarksList.types';
@@ -27,7 +28,7 @@ function rowOf(mark: MarkedWord, page: MushafPage | undefined): MarkRow {
 export function useMarksList({ room, page }: MarksListProps) {
   const save = useMarksSave(room);
   return {
-    title: M.title.replace('{count}', mushafNumber(save.marks.length)),
+    title: roomWords(room).marks.title.replace('{count}', mushafNumber(save.marks.length)),
     rows: save.marks.map((m) => rowOf(m, page)),
     empty: save.marks.length === 0,
     save,

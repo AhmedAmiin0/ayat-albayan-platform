@@ -13,4 +13,10 @@ export const familySeats = (people: TileView[]): number =>
 
 /** One switch state for the whole lesson, offered only while a book is on the stage. */
 export const bookPermOf = (books: RoomBooks | undefined, people: TileView[]): BookPermRow | null =>
-  books?.open === true ? { store: books.store, group: familySeats(people) > 1 } : null;
+  books?.open === true
+    ? {
+        store: books.store,
+        group: familySeats(people) > 1,
+        meeting: books.access?.target.kind === 'meeting',
+      }
+    : null;
