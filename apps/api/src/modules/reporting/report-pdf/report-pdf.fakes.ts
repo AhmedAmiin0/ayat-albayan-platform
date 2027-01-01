@@ -97,6 +97,7 @@ export function sampleSource(over: Partial<ReportSource> = {}): ReportSource {
       content: null,
       submitted_at: null,
       sent_at: null,
+      paper_quiet: false,
       version: 2,
       public_id: '0123456789abcdef0123456789abcdef',
     },

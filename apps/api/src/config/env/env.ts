@@ -20,6 +20,7 @@ import { STORAGE_SHAPE } from './env.storage';
 import { SUPABASE_SHAPE } from './env.supabase';
 import { SENDER_SHAPE } from './whatsapp/env.sender';
 import { EVENTS_SHAPE } from '@/common/infra/domain-events/events-transport.schemas';
+import { WORK_SHAPE } from '@/common/jobs/work/work.schemas';
 import { webOrigin } from '@/common/http/public-origin';
 import { DB_TIMEOUT_DEFAULT_MS } from '@/common/db/db-timeout';
 
@@ -70,8 +71,7 @@ const schema = z.object({
   WA_ALLOWED_RECIPIENTS: z.preprocess(blankIsUnset, recipientList.optional()),
   /** false = the template sync and submit stop (Meta test credentials must not rewrite the registry). */
   WA_TEMPLATE_SYNC: z.preprocess(blankIsUnset, z.stringbool().default(true)),
-  ...KAPSO_SHAPE,
-  ...CRM_SHAPE, ...EVOLUTION_SHAPE,
+  ...KAPSO_SHAPE, ...CRM_SHAPE, ...EVOLUTION_SHAPE,
   /** Expo push access token (only when the Expo project enforces push security). */
   EXPO_ACCESS_TOKEN: optionalSecret,
   /**
@@ -86,7 +86,7 @@ const schema = z.object({
   ...LOGIN_CODE_SHAPE, ...LIVEKIT_SHAPE, ...THREAD_REF_SHAPE,
   GIPHY_API_KEY: optionalSecret,
   ...STRIPE_SHAPE,
-  ...STORAGE_SHAPE, ...SENDER_SHAPE, ...RECORDING_SHAPE, ...EVENTS_SHAPE,
+  ...STORAGE_SHAPE, ...SENDER_SHAPE, ...RECORDING_SHAPE, ...EVENTS_SHAPE, ...WORK_SHAPE,
   /**
    * How long the academy settings stay cached in memory (ms, default 30 s). A PATCH /settings on
    * this instance clears the cache at once; the TTL covers other instances and direct SQL writes.

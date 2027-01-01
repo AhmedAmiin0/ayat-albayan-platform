@@ -2,6 +2,7 @@ import { retry } from '@ab/core';
 import { Injectable, Logger } from '@nestjs/common';
 import { sleep } from '@/common/infra/cache/sleep';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
+import { timerPrints } from './paper/timer-prints';
 import { ReportPdfPublisher } from './report-pdf.publisher';
 import { ReportPdfRepo } from './report-pdf.repo';
 import type { Outcome, RunSummary } from './report-pdf.types';
@@ -59,12 +60,14 @@ export class ReportPdfJob extends TickerJob {
     super();
   }
 
-  /**
-   * Run now (after a submit or an admin retry) instead of waiting for the next tick. A kick during
-   * a run queues exactly one more run, so a report submitted mid-run is not left for a minute.
-   */
+  /** Asleep unless WORK_OFF names report.paper: taker and timer never print side by side. */
+  override onApplicationBootstrap(): void {
+    if (timerPrints()) super.onApplicationBootstrap();
+  }
+
+  /** Runs now, after a submit or an admin retry; during a run it queues exactly one more. */
   kick(): Promise<void> {
-    return this.ticker.kick();
+    return timerPrints() ? this.ticker.kick() : Promise.resolve();
   }
 
   /** One ticker run per turn, not a loop in one: 10 minutes without a beat ring as «stopped». */
