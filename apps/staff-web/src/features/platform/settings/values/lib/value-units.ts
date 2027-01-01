@@ -28,6 +28,7 @@ export const VALUE_UNITS: Partial<Record<SettingKey, ValueUnit>> = {
   reminder_lookahead_hours: 'hours',
   follow_up_slots_from_hours: 'hours',
   follow_up_slots_to_days: 'days',
+  classroom_cloud_hours: 'hours',
 };
 
 /** Counted for the number when there is one; the bare word for 1, 2 or no number yet. */

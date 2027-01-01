@@ -2,8 +2,7 @@ import { heldOnMeet, isFamilySide, lessonRoomName, type JoinRole, type RoomJoinR
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type { LivekitEnv } from '@/config/env/env';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
-import { CLASSROOM_CONFIG, classroomConfigOf, type ClassroomConfigSource } from '@/modules/teaching/classroom/classroom.config';
-import { notConfigured } from './join-gate';
+import { JoinServer } from '@/modules/teaching/classroom/livekit/servers';
 import { mintToken, newIdentity } from '@/modules/teaching/classroom/livekit/livekit-token';
 import { ModerationRepo, principalColumns, type Principal } from '@/modules/teaching/classroom/moderation/moderation.repo';
 import { RecordingStarter } from '@/modules/teaching/classroom/recordings/recording.starter';
@@ -45,7 +44,7 @@ export class RoomAdmission {
   private readonly log = new Logger(RoomAdmission.name);
 
   constructor(
-    @Inject(CLASSROOM_CONFIG) private readonly source: ClassroomConfigSource,
+    @Inject(JoinServer) private readonly server: JoinServer,
     private readonly moderation: ModerationRepo,
     private readonly recorder: RecordingStarter,
     private readonly settings: ClassroomSettings,
@@ -53,13 +52,16 @@ export class RoomAdmission {
 
   /** 503 classroom_not_configured when LIVEKIT_* are not set. */
   livekit(): LivekitEnv {
-    const config = classroomConfigOf(this.source);
-    if (!config) throw notConfigured();
-    return config;
+    return this.server.local();
+  }
+
+  /** The server this room is on, picked at its first join (docs/80). */
+  serverFor(room: string, now: Date): Promise<LivekitEnv> {
+    return this.server.of(room, now);
   }
 
   async admit(input: Admission, now: Date): Promise<RoomJoinResult> {
-    const config = this.livekit();
+    this.livekit();
     const [blocked, flags, settings] = await Promise.all([
       this.moderation.isBlocked(input.lessonId, input.principal),
       this.moderation.roomFlags(input.lessonId),
@@ -67,6 +69,7 @@ export class RoomAdmission {
     ]);
     if (blocked) throw removedFromRoom();
     const room = lessonRoomName(input.lessonId);
+    const config = await this.serverFor(room, now);
     const identity = newIdentity(input.role);
     const token = mintToken(config, { room, role: input.role, name: input.name, identity, ttlSeconds: ttlOf(input) }, now);
     await this.moderation.addParticipant({

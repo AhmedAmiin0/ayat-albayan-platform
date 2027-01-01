@@ -9,7 +9,7 @@ describe('«القيم» groups', () => {
     expect(GROUP_IDS[0]).toBe('schedule');
     const listed = GROUP_IDS.flatMap((id) => (isOwnedGroup(id) ? [] : groupKeys(id)));
     expect(listed).toEqual([...OWN_EDITOR_KEYS, ...EDITABLE_VALUE_KEYS]);
-    expect(listed).toHaveLength(76);
+    expect(listed).toHaveLength(78);
   });
 
   it('«الجدول والحلقات» starts with who teaches the girls (R-OPEN-03)', () => {
