@@ -13,7 +13,7 @@ import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/c
 import { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 import { httpError } from '@/common/http/errors';
 
-const NO_DRAFTS = { held: async () => false, get: async () => null };
+const NO_DRAFTS = { held: async () => false, get: async () => null, status: async () => 'active' };
 
 // Ownership rule on here (docs/16 row 39): every 403 not_your_student is the course check.
 const A = 'a1000000-0000-4000-8000-00000000000a';

@@ -1,15 +1,10 @@
-import type { StudentSortKey } from '@ab/shared';
-import { normalizeArabic, type ListSort } from '@ab/core';
+import type { StudentListQuery, StudentSortKey } from '@ab/shared';
+import { normalizeArabic } from '@ab/core';
 import type { SortSpec } from '@/common/db/list-sort';
 import { ilikeContains } from '@/common/db/or-filter';
 
 /** Column text filters of GET /students (R-NFR-08), beside the select filters of R-STU-01. */
-export type StudentColumnFilters = {
-  code?: string | undefined;
-  name?: string | undefined;
-  guardian?: string | undefined;
-};
-export type StudentListSort = ListSort<StudentSortKey>;
+type StudentColumnFilters = Pick<StudentListQuery, 'code' | 'name' | 'guardian'>;
 
 /**
  * Sort key → v_student_list column. Guardian and teacher are to-one embeds: PostgREST orders the

@@ -15,3 +15,9 @@ test.each([
 ] as const)('%s with teacher %s → %s', (status, teacher_name, note) => {
   expect(studentNote({ status, teacher_name })).toBe(note);
 });
+
+test('no note beside a man who teaches her in lessons the file does not name', () => {
+  const row = { teacher_name: null, man_name: 'أ. عمر', status: 'active' } as const;
+  expect(studentNote(row)).toBeNull();
+  expect(studentNote({ ...row, man_name: null })).toBe(t.alerts.needsTeacher);
+});

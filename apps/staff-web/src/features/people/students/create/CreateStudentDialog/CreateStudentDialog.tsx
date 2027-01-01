@@ -4,6 +4,7 @@ import { t } from '@ab/web-kit';
 import { createStudent, duplicateCandidates, mergeStudents, STUDENTS_KEY } from '@/features/people/students/api';
 import { toCreateBody, type CreateStudentValues } from '@/features/people/students/create/create-student';
 import { CreateStudentForm } from '@/features/people/students/create/CreateStudentForm';
+import { createdMergeErrorText, saveErrorText } from '@/features/people/students/save-error';
 import { DuplicateDialog } from '@/features/people/students/duplicates/DuplicateDialog';
 import { MergeDialog } from '@/features/people/students/duplicates/MergeDialog';
 import type { StudentRef } from '@ab/shared';
@@ -41,8 +42,9 @@ export function CreateStudentDialog({
 
   // Not awaited: the open duplicate dialog's profile query is under the same key, and closing
   // must not wait for (or retry) that refetch. The list refreshes in the background.
+  const refreshList = () => void queryClient.invalidateQueries({ queryKey: STUDENTS_KEY });
   const finish = (notice: string) => {
-    void queryClient.invalidateQueries({ queryKey: STUDENTS_KEY });
+    refreshList();
     onDone(notice);
   };
 
@@ -57,15 +59,23 @@ export function CreateStudentDialog({
       if (dupes) {
         setPending(values);
         setCandidates(dupes);
-      } else setError(t.common.error);
+      } else setError(saveErrorText(e));
     }
   };
 
   const confirmMerge = async (kept: StudentRef, values: CreateStudentValues) => {
     createdId.current ??= (await createStudent(toCreateBody(values, true, leadId))).id;
-    await mergeStudents({ keptId: kept.id, mergedId: createdId.current });
+    try {
+      await mergeStudents({ keptId: kept.id, mergedId: createdId.current });
+    } catch (e) {
+      // The new file exists whatever became of the merge: the list behind the dialog shows it.
+      refreshList();
+      throw e;
+    }
     finish(t.students.mergeDone);
   };
+  const mergeError = (e: unknown, name: string) =>
+    createdId.current ? createdMergeErrorText(e, name) : saveErrorText(e);
 
   if (mergeInto && pending) {
     return (
@@ -73,6 +83,7 @@ export function CreateStudentDialog({
         kept={mergeInto}
         merged={{ name: pending.name }}
         onConfirm={() => confirmMerge(mergeInto, pending)}
+        errorText={(e) => mergeError(e, pending.name)}
         onCancel={() => {
           setMergeInto(null);
           setBackFromMerge(true);

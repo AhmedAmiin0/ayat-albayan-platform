@@ -1,1 +1,2 @@
-export { BookingWizard, type BookingWizardProps } from './BookingWizard';
+export { BookingWizard } from './BookingWizard';
+export type { BookingWizardProps } from './BookingWizard.types';

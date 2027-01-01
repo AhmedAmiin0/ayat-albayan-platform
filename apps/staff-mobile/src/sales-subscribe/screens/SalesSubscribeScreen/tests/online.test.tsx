@@ -41,7 +41,7 @@ const serve = (child = kid({ teacher_id: TEACHER })) =>
   mockApiFetch.mockImplementation(async (path: string) =>
     path === '/stripe/feature'
       ? { stripe: true }
-      : path === '/sales/subscriptions/teachers'
+      : path.startsWith('/sales/subscriptions/teachers')
         ? [{ id: TEACHER, name: 'أبرار' }]
         : familyOf(child),
   );

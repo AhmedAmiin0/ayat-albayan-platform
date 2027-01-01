@@ -24,6 +24,7 @@ const OWNED_BODY = {
   googleSyncEnabled: true,
   googleSyncMode: 'live',
   googleCalendarWindowDays: 30,
+  genderRule: false,
 };
 const OWNED_KEYS = [
   'messaging_enabled',
@@ -33,6 +34,7 @@ const OWNED_KEYS = [
   'google_sync_enabled',
   'google_sync_mode',
   'google_calendar_window_days',
+  'gender_rule',
 ];
 
 // PATCH /settings per key (docs/26 §2f, 26-P0): owned keys come back in `moved` and are never written.

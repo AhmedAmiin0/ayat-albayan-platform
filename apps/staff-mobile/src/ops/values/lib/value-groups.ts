@@ -1,7 +1,7 @@
 import {
   OWNED_VALUE_GROUPS,
   VALUE_GROUP_IDS,
-  VALUE_GROUPS,
+  valueGroupKeys,
   type SettingKey,
   type ValueGroupId,
 } from '@ab/settings';
@@ -20,7 +20,7 @@ const isOwnedGroup = (id: GroupId): id is keyof typeof OWNED_VALUE_GROUPS =>
 
 /** The keys one group's table shows, in list order. */
 export function groupKeys(id: GroupId): readonly SettingKey[] {
-  return isOwnedGroup(id) ? OWNED_VALUE_GROUPS[id] : VALUE_GROUPS[id];
+  return isOwnedGroup(id) ? OWNED_VALUE_GROUPS[id] : valueGroupKeys(id);
 }
 
 export function groupLabel(id: GroupId): string {

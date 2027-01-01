@@ -51,6 +51,16 @@ describe('«تابِع بنفس الأيام» while the previous teacher is rea
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('asks for this student: a girl may go on with the man who teaches her', async () => {
+    const hers = { ...ABRAR, gender: 'male', girl_list: 'women_only', current_man: true };
+    apiFetch.mockResolvedValue([hers]);
+    open();
+    await waitFor(() => expect(same().hasAttribute('disabled')).toBe(false));
+    expect(apiFetch).toHaveBeenCalledWith(
+      `/booking/teachers?program=quran&studentId=${RENEWAL_VIEW.student.id}`,
+    );
+  });
+
   it('a failed refetch keeps the old list but shows the error, «تابِع» disabled', async () => {
     apiFetch.mockResolvedValueOnce([ABRAR]).mockRejectedValue(new Error('offline'));
     const client = open();

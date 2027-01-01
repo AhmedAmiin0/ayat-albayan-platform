@@ -34,11 +34,17 @@ export const courseStopPreviewQuery = (input: Course) =>
 export const stopCourse = (studentId: string, body: CourseStopRequest) =>
   stops.stop(studentId, body);
 
-export const profileCourseQuery = (input: Course & { kind: CourseMoveKind }) =>
+interface CourseMove {
+  studentId: string;
+  /** Absent: the student's current package. */
+  subscriptionId?: string | undefined;
+  kind: CourseMoveKind;
+}
+
+export const profileCourseQuery = ({ studentId, subscriptionId, kind }: CourseMove) =>
   queryOptions({
-    queryKey: courseKeys.move(input, input.kind),
-    queryFn: () =>
-      moves[input.kind].view(input.studentId, { subscriptionId: input.subscriptionId }),
+    queryKey: courseKeys.move({ studentId, subscriptionId: subscriptionId ?? 'current' }, kind),
+    queryFn: () => moves[kind].view(studentId, { subscriptionId }),
   });
 
 export const courseTeachersQuery = (studentId: string) =>

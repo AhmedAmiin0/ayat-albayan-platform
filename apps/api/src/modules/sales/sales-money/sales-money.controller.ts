@@ -10,7 +10,7 @@ import { SalesChatReceipts } from './chat';
 import { SalesPackageCancel } from './package-cancel';
 import { SalesPaymentAmount } from './payment-edit';
 import { SalesMoney } from './sales-money.service';
-import { SalesMoneySettings } from './shared';
+import { SalesMoneyScope, SalesMoneySettings } from './shared';
 import { SalesTeacherAssign } from './teacher';
 
 /** New package from a sales chat (R-ASST-01, docs/16 row 16), priced by the API from the catalog */
@@ -21,11 +21,17 @@ export class SalesSubscribeController {
     private readonly money: SalesMoney,
     private readonly cancels: SalesPackageCancel,
     private readonly teachers: SalesTeacherAssign,
+    private readonly scope: SalesMoneyScope,
   ) {}
 
+  /** For one student: 403 not_your_student unless the assistant may renew them. */
   @Route(routes.teachers)
-  async teacherOptions() {
-    return asResponse(routes.teachers.response, await this.teachers.options());
+  async teacherOptions(
+    @RouteInput() { query }: RouteInputOf<typeof routes.teachers>,
+    @CurrentUser() user: AuthUser,
+  ) {
+    if (query.studentId) await this.scope.assertRenews(user, query.studentId);
+    return asResponse(routes.teachers.response, await this.teachers.options(query));
   }
 
   @Route(routes.quote)
@@ -41,10 +47,16 @@ export class SalesSubscribeController {
     @CurrentUser() user: AuthUser,
   ) {
     const { teacherId, studentId } = body;
-    if (teacherId) await this.teachers.ensureActive(teacherId);
+    if (teacherId) await this.ensureTeacher(user, { studentId, teacherId });
     const view = await this.money.subscribe(body, user);
     if (teacherId) await this.teachers.assign({ studentId, teacherId, actorId: user.id });
     return view;
+  }
+
+  /** Hers first: a refused teacher says something about the student. */
+  private async ensureTeacher(user: AuthUser, pick: { studentId: string; teacherId: string }) {
+    await this.scope.assertRenews(user, pick.studentId);
+    await this.teachers.ensure(pick);
   }
 
   @Route(routes.cancel)

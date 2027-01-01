@@ -1,5 +1,10 @@
 import type { GoogleSyncSettings } from '@ab/catalog';
-import type { AcademySettings, ConfigEntry, CustomConfigView } from '@ab/settings';
+import type {
+  AcademySettings,
+  ConfigEntry,
+  CustomConfigView,
+  GenderRuleView,
+} from '@ab/settings';
 import { useState } from 'react';
 import { screen } from '@testing-library/react';
 import type { Mock } from 'vitest';
@@ -23,7 +28,19 @@ export interface ValuesFixture {
   customState?: 'error';
   /** GET /config/entries: these rows replace the seeded ones (version 1, no description). */
   entries?: ConfigEntry[];
+  /** GET /settings/gender-rule: what differs from the rule as it came. */
+  rule?: Partial<GenderRuleView>;
 }
+
+/** Only women teach girls, never changed, open to the reader, and no girl has a man. */
+export const aRule = (over: Partial<GenderRuleView> = {}): GenderRuleView => ({
+  on: true,
+  changed: null,
+  may_change: true,
+  second: null,
+  girls_with_man: 0,
+  ...over,
+});
 
 /** The page with its search in local state (the route keeps it in the URL). */
 function Harness({
@@ -49,6 +66,7 @@ export function renderValues(apiFetch: Mock, fx: ValuesFixture = {}) {
   const settings = { ...SETTINGS, ...fx.settings };
   routeFetch(apiFetch, [
     ['/settings/public', {}],
+    ['/settings/gender-rule', aRule(fx.rule)],
     ['/settings', settings],
     ['/config/meta', { meta: {} }],
     ['/config/entries', entriesFixture(fx.entries)],

@@ -33,11 +33,11 @@ const creates = () =>
     .filter(([, path]) => path === '/sales/subscriptions')
     .map((c) => c[2] as Record<string, unknown>);
 
-function open(teacherId: string | null) {
+function open(teacherId: string | null, teachers: object[] = TEACHERS) {
   routeFetch(apiFetch, [
     ['/settings', {}],
     ['/sales/money/chat-receipts', []],
-    ['/sales/subscriptions/teachers', TEACHERS],
+    ['/sales/subscriptions/teachers', teachers],
   ]);
   apiSend.mockImplementation(async (_m: string, path: string) =>
     path.endsWith('/quote') ? SALES_QUOTE : new Promise(() => undefined),
@@ -67,6 +67,22 @@ describe('«المعلم/ة» in the subscribe step', () => {
     expect(dialog.getByText(t.salesMoney.teacherHint)).toBeTruthy();
     fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
     await vi.waitFor(() => expect(creates()[0]).toMatchObject({ teacherId: TRIAL }));
+  });
+
+  it('a girl’s man teacher is no default: she may stay with him, and then none is sent', async () => {
+    const girl = { girl_list: 'women_only' } as const;
+    const hers = { ...TEACHERS[0], ...girl, gender: 'male', current_man: true };
+    const dialog = open(TRIAL, [hers, { ...TEACHERS[1], ...girl, gender: 'female' }]);
+    const option = `أبرار · ${t.genderRule.hers}`;
+    await dialog.findByRole('option', { name: option });
+    const select = dialog.getByRole<HTMLSelectElement>('combobox', { name: t.salesMoney.teacher });
+    expect(select.value).toBe('');
+    expect(dialog.getByRole('option', { name: t.genderRule.hersStays })).toBeTruthy();
+    expect(dialog.queryByRole('option', { name: t.salesMoney.teacherNone })).toBeNull();
+    expect(dialog.getByText(new RegExp(t.genderRule.hersNote))).toBeTruthy();
+    fireEvent.click(dialog.getByRole('button', { name: t.salesMoney.saveSubscription }));
+    await vi.waitFor(() => expect(creates()).toHaveLength(1));
+    expect(creates()[0]).not.toHaveProperty('teacherId');
   });
 
   it('another pick is sent; no teacher at all sends none (the chat stays closed)', async () => {

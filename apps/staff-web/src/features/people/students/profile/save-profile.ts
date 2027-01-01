@@ -3,6 +3,7 @@ import type { StudentStatus } from '@ab/catalog';
 import type { QueryClient } from '@tanstack/react-query';
 import { t } from '@ab/web-kit';
 import { isStatusChanged, STUDENTS_KEY, studentQuery, updateStudent } from '@/features/people/students/api';
+import { saveErrorText } from '@/features/people/students/save-error';
 import { toProfileValues, toStudentPatch, type ProfileValues } from './profile-form';
 
 export type SaveProfileOptions = {
@@ -33,7 +34,9 @@ export async function saveProfile(o: SaveProfileOptions): Promise<SaveProfileRes
       saved: toProfileValues({ ...o.student, ...row }),
     };
   } catch (error) {
-    if (!isStatusChanged(error)) return { message: { ok: false, text: t.common.error } };
+    if (!isStatusChanged(error)) {
+      return { message: { ok: false, text: saveErrorText(error, r.patch) } };
+    }
     await o.queryClient.invalidateQueries({ queryKey: STUDENTS_KEY });
     const fresh = await o.queryClient.fetchQuery(studentQuery(o.student.id)).catch(() => null);
     return { message: { ok: false, text: t.students.statusChanged }, current: fresh?.status };

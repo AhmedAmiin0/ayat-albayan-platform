@@ -1,3 +1,4 @@
+import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { fakeQueries, leadRequest } from '@/modules/teaching/booking/booking.fakes';
@@ -16,7 +17,7 @@ const sql = readFileSync(migrationPath(`${MIGRATION}.sql`), 'utf8')
 function parties() {
   const queries = fakeQueries();
   queries.guardianByPhone.mockResolvedValue(null);
-  return new BookingParties(queries as unknown as BookingRepo, readerOf(BookingSettings));
+  return new BookingParties(queries as unknown as BookingRepo, readerOf(BookingSettings), aFit());
 }
 
 describe('booking: new student contact_is_self', () => {
