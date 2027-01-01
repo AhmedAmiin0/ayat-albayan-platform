@@ -91,7 +91,9 @@ test('submit_report writes the whole form, leaves the rest and names the author'
       }
       return steps;
     });
-    const fresh = { status: 'submitted', pdf_status: 'pending', pdf_error: null };
+    // One round for both: the second submit finds the paper of the first still asked for.
+    const paper = { pdf_status: 'pending', pdf_error: null, paper_round: 1 };
+    const fresh = { status: 'submitted', ...paper };
     const rows = [before, ...forms.map((form) => ({ ...before, ...form, ...fresh }))];
     const want = rows.slice(1).map((row, i) => ({
       answer: row,
