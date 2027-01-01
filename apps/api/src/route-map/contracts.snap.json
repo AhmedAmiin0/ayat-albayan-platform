@@ -21807,6 +21807,7 @@
                  "type": "string"
                 },
                 "role": {
+                 "default": "guest",
                  "type": "string",
                  "enum": [
                   "teacher",
@@ -22018,6 +22019,7 @@
              "type": "string"
             },
             "attendance": {
+             "default": null,
              "anyOf": [
               {
                "type": "string",
@@ -39914,6 +39916,12 @@
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
+    "with": {
+     "type": "string",
+     "enum": [
+      "given_to_stand_in"
+     ]
+    },
     "month": {
      "type": "string"
     }
@@ -44562,6 +44570,12 @@
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
+    "with": {
+     "type": "string",
+     "enum": [
+      "given_to_stand_in"
+     ]
+    },
     "month": {
      "type": "string"
     }
@@ -53503,6 +53517,18 @@
     "id"
    ]
   },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "with": {
+     "type": "string",
+     "enum": [
+      "given_to_stand_in"
+     ]
+    }
+   }
+  },
   "response": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
@@ -53859,6 +53885,12 @@
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "type": "object",
    "properties": {
+    "with": {
+     "type": "string",
+     "enum": [
+      "given_to_stand_in"
+     ]
+    },
     "month": {
      "type": "string",
      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"

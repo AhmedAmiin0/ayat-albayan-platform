@@ -12821,7 +12821,7 @@
         "title": "Before any part is turned on",
         "condition": "Update the phone app on every device in use, and reload every open page of the website.",
         "roles": "While any part is on, an older app cannot open “Roles”, and an older page of the website cannot save on “Values”.",
-        "lessons": "After the first lesson with a stand-in, an older app cannot open that student's attendance or file, even once the part is off again.",
+        "lessons": "In the attendance, an older app shows a lesson given to a stand-in as moved to another time, and does not mention the stand-in.",
         "ask": "Turn on “{part}”?",
         "yes": "Every device is updated, turn it on"
       },
