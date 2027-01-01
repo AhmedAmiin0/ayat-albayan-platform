@@ -1,0 +1,58 @@
+import { screen, waitFor } from '@testing-library/react-native';
+import { money, t } from '@ab/mobile-kit';
+import { mockCall } from '@ab/testing/mock-call';
+import { familyOf, kid, openSub } from '@/sales-subscribe/testing/fixtures';
+import {
+  enterAmount,
+  hundred,
+  openTransfer,
+  requestIdsOf,
+  save,
+} from '@/sales-subscribe/testing/transfer-screen';
+
+// The first try got no answer and its screen was closed; the paid sum has moved by the next one.
+const mockApi = mockCall();
+jest.mock('@ab/mobile-kit/lib/http/api', () => ({
+  ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
+  call: (request: unknown) => mockApi.call(request),
+}));
+jest.mock('@ab/mobile-kit/lib/http/supabase', () => ({ supabase: {} }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+  useLocalSearchParams: () => ({ phone: '+966501112223' }),
+}));
+
+const said = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));
+
+async function pressedAgain(answer: { replayed?: boolean }) {
+  mockApi.reset();
+  const family = await openTransfer(mockApi, familyOf(kid({ open: [openSub()] })));
+  mockApi.onWrite(() => Promise.reject(new TypeError('Network request failed')));
+  await enterAmount('100');
+  await save();
+  expect(await screen.findByText(t.payments.mobile.offline)).toBeTruthy();
+  family.now(familyOf(kid({ open: [openSub({ paid: 100, due: 80 })] })));
+  await family.again();
+  await family.reopen();
+  mockApi.onWrite(() => ({ ...hundred, ...answer }));
+  await enterAmount('100');
+  await save();
+  expect(await screen.findByText(t.salesMoney.becameSubscribed)).toBeTruthy();
+  await waitFor(() => expect(requestIdsOf(mockApi)).toHaveLength(2));
+  expect(new Set(requestIdsOf(mockApi)).size).toBe(1);
+}
+
+test('this press booked it, though a colleague had paid: nothing is called an earlier one', async () => {
+  await pressedAgain({ replayed: false });
+  expect(screen.queryByText(said)).toBeNull();
+});
+
+test('the first try had booked it: it is an earlier one', async () => {
+  await pressedAgain({ replayed: true });
+  expect(screen.getByText(said)).toBeTruthy();
+});
+
+test('an older server says nothing: a moved sum alone makes no earlier one of it', async () => {
+  await pressedAgain({});
+  expect(screen.queryByText(said)).toBeNull();
+});

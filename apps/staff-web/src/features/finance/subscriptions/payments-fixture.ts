@@ -1,4 +1,4 @@
-import type { PaymentView } from '@ab/money';
+import type { PaymentRecorded, PaymentView } from '@ab/money';
 import type { QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { meQuery } from '@ab/web-kit';
@@ -17,12 +17,14 @@ const sent = z.looseObject({
 export function paymentsServer() {
   const byId = new Map<string, PaymentView>();
   return {
-    book: (body: unknown): PaymentView => {
+    /** The answer says whether an earlier send of the id booked it. */
+    book: (body: unknown): PaymentRecorded => {
       const { clientRequestId, subscriptionId, amount, currency } = sent.parse(body);
       const first = { ...PAYMENT, subscription_id: subscriptionId, amount, currency };
       const booked = byId.get(clientRequestId) ?? first;
+      const replayed = byId.has(clientRequestId);
       byId.set(clientRequestId, booked);
-      return booked;
+      return { ...booked, replayed };
     },
     booked: () => [...byId.values()].map((p) => `${p.subscription_id}: ${p.amount}`),
   };

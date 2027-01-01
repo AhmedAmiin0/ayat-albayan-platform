@@ -63,7 +63,7 @@ test('lost before that, and counted by the new list: the press is answered as an
   await family.open();
   await family.settled();
   await drawn();
-  mockApi.onWrite(() => hundred);
+  mockApi.onWrite(() => ({ ...hundred, replayed: true }));
   await enterAmount('100');
   await save();
   const earlier = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));

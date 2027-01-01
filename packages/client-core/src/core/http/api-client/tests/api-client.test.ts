@@ -38,6 +38,8 @@ describe('createApiClient', () => {
     expect(headers.get('X-AB-Client')).toBe('web/dev');
     // It can fill a MinIO upload slot: older builds without it keep getting Supabase slots.
     expect(headers.get('X-AB-Upload')).toBe('slot-v2');
+    // It reads the key that says whether an earlier send booked a payment; older builds may not.
+    expect(headers.get('X-AB-Answers')).toBe('replayed');
   });
 
   it('keeps caller headers and sends no Authorization when signed out', async () => {

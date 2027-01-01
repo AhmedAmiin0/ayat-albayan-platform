@@ -45,18 +45,20 @@ describe('useMoneySave: a payment is booked once', () => {
     expect(again.form.current.known).toBe(false);
   });
 
-  it('makes a new payment in a form opened on the new sum, and after each booked one', async () => {
+  it('makes a new payment after each booked one, in a form opened on the new sum', async () => {
     const app = moneyApp();
     const first = app.open();
     await first.press(40);
     await app.asked[0]?.lose();
     first.close();
-    const second = app.open({ standing: 40 });
+    const second = app.open({ standing: 40, fits: () => false });
     await second.press(60);
-    await app.asked[1]?.answer({ amount: 60 });
+    await app.asked[1]?.answer({ amount: 40, replayed: true });
+    await second.press(60);
+    await app.asked[2]?.answer({ amount: 60, replayed: false });
     second.close();
     await app.open({ standing: 100 }).press(5);
-    expect(app.ids()).toEqual(['r1', 'r2', 'r3']);
+    expect(app.ids()).toEqual(['r1', 'r1', 'r2', 'r3']);
   });
 
   it('sends nothing from a form opened while the first save is on its way', async () => {
@@ -97,18 +99,17 @@ describe('useMoneySave: a payment is booked once', () => {
     expect(form.current.last?.bookedBy).toEqual([{ amount: 60 }]);
   });
 
-  it('two forms are open, the second one pays: the first still repeats its lost id', async () => {
+  it('two forms are open, the second one pays: it asks for the lost one before its own', async () => {
     const app = moneyApp();
-    const first = app.open();
-    const second = app.open();
+    const fits = ({ amount }: { amount: number }) => amount === 60;
+    const [first, second] = [app.open(), app.open({ fits })];
     await first.press(40);
     await app.asked[0]?.lose();
-    second.show({ standing: 40 });
     await second.press(60);
-    await app.asked[1]?.answer({ amount: 60 });
-    first.show({ standing: 100 });
-    await first.press(40);
-    expect(app.ids()).toEqual(['r1', 'r2', 'r1']);
+    await app.asked[1]?.answer({ amount: 40, replayed: true });
+    expect(first.form.current.finished).toBe(true);
+    await second.press(60);
+    expect(app.ids()).toEqual(['r1', 'r1', 'r2']);
   });
 
   it('a save found on its way and then lost is repeated, also after a look at another target', async () => {

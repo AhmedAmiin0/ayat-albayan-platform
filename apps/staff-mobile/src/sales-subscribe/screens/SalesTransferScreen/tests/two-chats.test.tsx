@@ -1,5 +1,5 @@
 import { act, screen, waitFor } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { onTheWay } from '@/payments/testing/on-the-way';
 import { bookedText } from '@/sales-subscribe/lib/package-text';
@@ -100,7 +100,7 @@ test('booked and counted before this chat was opened: its rest is offered, as an
   expect(amountField()).toHaveProp('value', '80');
 });
 
-test('without an answer, and counted before this chat was opened: the next is its own', async () => {
+test('without an answer, and counted before this chat was opened: it asks for that one first', async () => {
   const { family, wire } = await sentFromTheFather(100);
   family.now(partPaid);
   await wire.refuse(lost);
@@ -108,8 +108,10 @@ test('without an answer, and counted before this chat was opened: the next is it
   await family.settled();
   await drawn();
   expect(amountField()).toHaveProp('value', '80');
-  mockApi.onWrite(() => hundred);
+  mockApi.onWrite(() => ({ ...hundred, replayed: true }));
   await save();
   await waitFor(() => expect(requestIdsOf(mockApi)).toHaveLength(2));
-  expect(new Set(requestIdsOf(mockApi)).size).toBe(2);
+  expect(new Set(requestIdsOf(mockApi)).size).toBe(1);
+  const earlier = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));
+  expect(await screen.findByText(earlier)).toBeTruthy();
 });

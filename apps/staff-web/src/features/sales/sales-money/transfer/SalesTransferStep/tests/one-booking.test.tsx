@@ -132,7 +132,7 @@ describe('a transfer is booked once, and for its own package', () => {
     expect([booked(), server.booked()]).toEqual([true, [`${OPEN_SUB.id}: 80`]]);
   });
 
-  it('lost twice and opened again on the sum it moved: the next one is a payment', async () => {
+  it('lost twice and opened again on the sum it moved: it is named, then the next one is booked', async () => {
     server.answers.next('lost');
     const first = await openTransfer();
     first.type('80');
@@ -142,6 +142,8 @@ describe('a transfer is booked once, and for its own package', () => {
     server.answers.next('answered');
     const { type, pay } = await openTransfer();
     type('80');
+    await pay();
+    expect(server.booked()).toEqual([`${OPEN_SUB.id}: 80`]);
     await pay();
     expect(server.booked()).toEqual([`${OPEN_SUB.id}: 80`, `${OPEN_SUB.id}: 80`]);
   });

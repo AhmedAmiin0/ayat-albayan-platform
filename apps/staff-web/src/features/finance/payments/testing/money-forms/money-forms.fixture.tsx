@@ -33,7 +33,11 @@ const ENDED = studentProfileFixture({ id: student.id, name: student.name, status
 const reads = (lines: [part: string, answer: unknown][]) => (path: string) =>
   (lines.find(([part]) => path.includes(part)) ?? ['', earnings.page([])])[1];
 const money = z.object({ amount: z.number(), currency: z.string().default('EGP') });
-const payment = (body: SentBody) => ({ ...PAYMENT, ...money.parse(body) });
+const payment = (body: SentBody, replayed: boolean) => ({
+  ...PAYMENT,
+  ...money.parse(body),
+  replayed,
+});
 
 /** Presses the button that opens the form once the page offers it. */
 async function openWith(name: string | RegExp) {

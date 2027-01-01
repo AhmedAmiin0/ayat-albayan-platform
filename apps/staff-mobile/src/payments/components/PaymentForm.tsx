@@ -53,6 +53,7 @@ export function PaymentForm(props: PaymentFormProps) {
         onChange={(amountText) => set({ amountText })}
         currency={sub.currency}
         error={errors.amount}
+        locked={v.sending}
       />
       <ShortfallNote
         amountText={draft.amountText}

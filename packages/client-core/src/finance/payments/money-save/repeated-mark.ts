@@ -1,10 +1,11 @@
-import type { MoneySaveMark, SentSave } from './money-save.types';
+import type { MoneySaveMark, MoneySaveOptions, SentSave } from './money-save.types';
 
 type Remembered = Pick<SentSave<unknown, unknown>, 'status' | 'mark'>;
 
 interface Press extends Pick<MoneySaveMark, 'form' | 'standing'> {
   /** The ids that are the form's to repeat: followed ones, and one still open when it came. */
   follows?: readonly string[];
+  noTwins?: MoneySaveOptions<unknown, unknown>['noTwins'];
 }
 
 const isBooked = ({ status }: Remembered): boolean => status === 'success';
@@ -17,30 +18,39 @@ const unanswered = (sent: readonly Remembered[]): MoneySaveMark[] => {
 
 /**
  * The mark whose id a press sends again, or null when it is a payment of its own. A save without
- * an answer may be booked, so its id goes out again: from a form that sent or follows it always,
- * whatever other forms have sent since; from a later form while it is the last one and the server
- * says the same of the target. A moved sum there means that it was booked, and seen.
+ * an answer may be booked, or may still arrive, so its id goes out again: first the one that the
+ * form sent or follows, else the last one of any form, whatever the sum is by now. The server says
+ * which send booked it. With `noTwins` a sum that moved means that it was booked, and seen.
  */
 export function repeatedMark(
   sent: readonly Remembered[],
-  { form, follows = [], standing }: Press,
+  { form, follows = [], standing, noTwins = false }: Press,
 ): MoneySaveMark | null {
   const open = unanswered(sent);
-  const own = open.findLast((mark) => mark.form === form || follows.includes(mark.clientRequestId));
-  if (own) return own;
-  const last = sent.at(-1)?.mark;
-  return open.find((mark) => mark === last && mark.standing === standing) ?? null;
+  const own = open.filter((mark) => mark.form === form || follows.includes(mark.clientRequestId));
+  const newest = sent.at(-1)?.mark;
+  const seen = (mark: MoneySaveMark) => mark !== newest || mark.standing !== standing;
+  const last = open.filter((mark) => !noTwins || !seen(mark)).at(-1);
+  return own.at(-1) ?? last ?? null;
 }
 
-/**
- * Whether the sum had moved by the first press of a form with an id that is not its own: the press
- * may then mean a second payment. Not with an id it saw on its way, whose booking moves the sum.
- * The doubt goes on with the id: a form opened later knows no more of that press.
- */
-export function movedBy(
-  mark: MoneySaveMark,
-  { form, standing, waited }: Press & { waited: readonly string[] },
-): MoneySaveMark['moved'] {
-  if (mark.form === form || mark.moved) return mark.moved;
-  return mark.standing !== standing && !waited.includes(mark.clientRequestId);
+interface Stay extends Press {
+  /** The ids that the form saw on their way: their booking moves the sum. */
+  waited: readonly string[];
 }
+
+/** The form sent the mark's id, saw it on its way, or came on the sum that it was first sent on. */
+export const isKnownTo = (
+  { form, standing, waited }: Stay,
+  mark: MoneySaveMark | null,
+): mark is MoneySaveMark =>
+  mark !== null &&
+  (mark.form === form || mark.standing === standing || waited.includes(mark.clientRequestId));
+
+/**
+ * Whether the sum had moved by the first press of a form with an id that it did not know: the
+ * press may then mean a second payment. The doubt goes on with the id: a form opened later knows
+ * no more of that press.
+ */
+export const movedBy = (mark: MoneySaveMark, stay: Stay): boolean =>
+  mark.moved === true || !isKnownTo(stay, mark);

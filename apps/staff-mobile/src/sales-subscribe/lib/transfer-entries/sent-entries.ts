@@ -1,6 +1,11 @@
 import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
 import { bookedEntry, inList } from './transfer-entries';
-import type { TransferEntries, TransferEntry, TransferSave } from './transfer-entries.types';
+import type {
+  SentTransfer,
+  TransferEntries,
+  TransferEntry,
+  TransferSave,
+} from './transfer-entries.types';
 
 const sentOf = (saves: readonly TransferSave[], ended: TransferSave['status']) =>
   saves.flatMap(({ status, variables }) => (status === ended && variables ? variables.entry : []));
@@ -41,11 +46,10 @@ export function withSent(
 }
 
 /**
- * The ids without an answer that the list has counted: its paid sum is another than one of their
- * tries was made on. With such an id the family's next transfer would only be answered with the
- * booked one.
+ * The ids without an answer that the list may count: its paid sum is another than one of their
+ * tries was made on. Only the server can tell, so the next transfer still asks for them first.
  */
-export function countedIds(
+export function movedIds(
   saves: readonly TransferSave[],
   list: readonly SalesMoneySubscriptionView[],
 ): string[] {
@@ -55,6 +59,15 @@ export function countedIds(
   return sentOf(saves, 'error')
     .filter(({ sub, clientRequestId }) => moved(sub) && !onTheWay.includes(clientRequestId))
     .map((entry) => entry.clientRequestId);
+}
+
+/** A lost transfer of `ids` with nothing entered: the form offers what is due by now. */
+export function offeredAnew<TSent extends Pick<SentTransfer, 'entry'>>(
+  sent: TSent,
+  ids: readonly string[],
+): TSent {
+  const { entry } = sent;
+  return ids.includes(entry.clientRequestId) ? { ...sent, entry: { ...entry, draft: null } } : sent;
 }
 
 /** What the family's other chat sent and was answered: that is told there. */

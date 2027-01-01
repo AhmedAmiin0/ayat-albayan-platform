@@ -25,6 +25,7 @@ export function OwedTransfer({ view }: OwedTransferProps) {
           key={sub.id}
           sub={sub}
           phone={phone}
+          screen={view.screen}
           bind={view.bind}
           gone={view.gone}
           read={view.read}

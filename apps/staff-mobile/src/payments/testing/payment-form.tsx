@@ -16,7 +16,7 @@ export const paid = (value: number) => subscription({ paid: value });
 export const paymentServer = (mockApi: MockCall) =>
   bookingServer(mockApi, {
     read: (booked) => balanceOf(paid(booked)),
-    answer: (amount) => payment({ amount }),
+    answer: (amount, replayed) => ({ ...payment({ amount }), replayed }),
   });
 
 export const button = (name: string) => screen.queryByRole('button', { name });

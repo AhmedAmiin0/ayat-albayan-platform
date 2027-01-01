@@ -9,7 +9,7 @@ const idOf = ({ body }: SeenCall): string => sentId.parse(body).clientRequestId;
 const noAnswer = () => new TypeError('Network request failed');
 
 /** Books every clientRequestId once and answers a known one with that booking, as the API does. */
-export function bookingServer<TRow>(
+export function bookingServer<TRow extends object>(
   mockApi: MockCall,
   { path, book, read, others }: BookingServerOptions<TRow>,
 ): BookingServer {
@@ -17,13 +17,15 @@ export function bookingServer<TRow>(
   const fates: Fate[] = [];
   const held: (() => void)[] = [];
   let mode: Reads = 'now';
-  const save = (sent: SeenCall): TRow => {
+  /** The answer says whether an earlier send booked it, with the row as it is by then. */
+  const save = (sent: SeenCall) => {
+    const replayed = rows.has(idOf(sent));
     const row = rows.get(idOf(sent)) ?? book(sent);
     rows.set(idOf(sent), row);
-    return row;
+    return () => ({ ...row, replayed });
   };
   const settle: Record<Fate, (sent: SeenCall) => unknown> = {
-    answered: save,
+    answered: (sent) => save(sent)(),
     lost: (sent) => {
       save(sent);
       throw noAnswer();
@@ -32,9 +34,9 @@ export function bookingServer<TRow>(
       throw new ApiError(500);
     },
     held: (sent) => {
-      const wire = Promise.withResolvers<TRow>();
-      const row = save(sent);
-      held.push(() => wire.resolve(row));
+      const wire = Promise.withResolvers<object>();
+      const answer = save(sent);
+      held.push(() => wire.resolve(answer()));
       return wire.promise;
     },
   };

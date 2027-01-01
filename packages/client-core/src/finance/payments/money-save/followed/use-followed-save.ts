@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import type { FollowedSave, MoneySaveMark, MoneySaveOptions, SentSave } from '../money-save.types';
 import { repeatedMark } from '../repeated-mark';
-import { isAsked, sentWith } from './is-asked';
+import { bookedBy, isAsked } from './is-asked';
 
 type Saves<TInput, TAnswer> = readonly SentSave<TInput, TAnswer>[];
 
-interface OpenForm<TInput, TAnswer> {
+interface OpenForm<TInput, TAnswer> extends Pick<
+  MoneySaveOptions<TInput, TAnswer>,
+  'fits' | 'replayed'
+> {
   /** The form's marks, and the saves it found on their way. */
   forms: readonly symbol[];
   found: readonly number[];
-  fits: MoneySaveOptions<TInput, TAnswer>['fits'];
-  noTwins: MoneySaveOptions<TInput, TAnswer>['noTwins'];
 }
 
 /** The form's own save, or the one it found; repeated by another form, that try has the answer. */
@@ -42,13 +43,14 @@ export function useFollowedSave<TInput, TAnswer>(
   at: OpenForm<TInput, TAnswer>,
 ): FollowedSave<TInput, TAnswer> | undefined {
   const followed = followedBy(saves, at);
-  const asked = useAsked(followed, ({ input, mark, ...save }, answer) => {
-    const own = at.forms.includes(mark.form);
-    const bookedBy = sentWith(saves, { input, mark, ...save });
-    const inDoubt = mark.moved === true && !at.noTwins;
-    return !inDoubt && isAsked(answer, { input, own, bookedBy }, at);
+  const by = (save: SentSave<TInput, TAnswer>) =>
+    bookedBy(save, saves, save.answer && at.replayed?.(save.answer));
+  const asked = useAsked(followed, (save, answer) => {
+    const { input, mark } = save;
+    const sent = { input, own: at.forms.includes(mark.form), bookedBy: by(save) };
+    return isAsked({ answer, moved: mark.moved }, sent, at);
   });
-  return followed && { ...followed, asked, bookedBy: sentWith(saves, followed) };
+  return followed && { ...followed, asked, bookedBy: by(followed) };
 }
 
 /**
@@ -57,10 +59,13 @@ export function useFollowedSave<TInput, TAnswer>(
  */
 export function useLostBefore(
   saves: Saves<unknown, unknown>,
-  { target, form, standing }: Omit<MoneySaveMark, 'clientRequestId'>,
+  {
+    target,
+    ...press
+  }: Omit<MoneySaveMark, 'clientRequestId'> & Pick<Parameters<typeof repeatedMark>[1], 'noTwins'>,
 ): readonly string[] {
   const lost = () => {
-    const mark = repeatedMark(saves, { form, standing });
+    const mark = repeatedMark(saves, press);
     return mark ? [mark.clientRequestId] : [];
   };
   const [held, setHeld] = useState(() => ({ target, ids: lost() }));

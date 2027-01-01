@@ -18,7 +18,7 @@ describe('useMoneySave: whether a booking is what the open form asked for', () =
     const second = app.open();
     second.show({ standing: 40 });
     await second.press(40);
-    await app.asked[1]?.answer({ amount: 40 });
+    await app.asked[1]?.answer({ amount: 40, replayed: true });
     expect(app.ids()).toEqual(['r1', 'r1']);
     expect(second.form.current.last?.asked).toBe(false);
     await second.press(40);
@@ -32,7 +32,7 @@ describe('useMoneySave: whether a booking is what the open form asked for', () =
     await second.press(40);
     await app.asked[1]?.lose();
     await second.press(40);
-    await app.asked[2]?.answer({ amount: 40 });
+    await app.asked[2]?.answer({ amount: 40, replayed: true });
     expect(app.ids()).toEqual(['r1', 'r1', 'r1']);
     expect(second.form.current.last?.asked).toBe(false);
   });
@@ -44,7 +44,7 @@ describe('useMoneySave: whether a booking is what the open form asked for', () =
     await app.asked[1]?.lose();
     second.show({ standing: 40 });
     await second.press(40);
-    await app.asked[2]?.answer({ amount: 40 });
+    await app.asked[2]?.answer({ amount: 40, replayed: true });
     expect(app.ids()).toEqual(['r1', 'r1', 'r1']);
     expect(second.form.current.last?.asked).toBe(true);
   });

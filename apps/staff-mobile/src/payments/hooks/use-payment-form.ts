@@ -71,6 +71,7 @@ export function usePaymentForm(options: PaymentFormOptions) {
       if (check.input) pay.send(check.input);
     },
     saving,
+    sending: pay.sending,
     closed: finished || cancelled,
     reading,
     unread,

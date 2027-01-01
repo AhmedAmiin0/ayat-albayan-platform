@@ -9,7 +9,7 @@ import type {
   MoneySend,
   SentSave,
 } from './money-save.types';
-import { movedBy, repeatedMark } from './repeated-mark';
+import { isKnownTo, movedBy, repeatedMark } from './repeated-mark';
 import { savesKey } from './saves-key';
 import { useSaves } from './use-saves';
 
@@ -25,8 +25,15 @@ function standingAt<TInput, TAnswer, TShown>(
 
 const isPending = ({ status }: SentSave<unknown, unknown>): boolean => status === 'pending';
 
+const isOwnPending = (save: SentSave<unknown, unknown>, forms: readonly symbol[]): boolean =>
+  isPending(save) && forms.includes(save.mark.form);
+
 /** What the form shows of the save it follows. */
-const shownOf = <TInput, TAnswer>(last: FollowedSave<TInput, TAnswer> | undefined) => ({
+const shownOf = <TInput, TAnswer>(
+  last: FollowedSave<TInput, TAnswer> | undefined,
+  forms: readonly symbol[],
+) => ({
+  sending: last !== undefined && isOwnPending(last, forms),
   last,
   error: last?.error ?? null,
   earlier: last && !last.asked ? last.answer : undefined,
@@ -40,7 +47,7 @@ const shownOf = <TInput, TAnswer>(last: FollowedSave<TInput, TAnswer> | undefine
 export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   options: MoneySaveOptions<TInput, TAnswer, TShown>,
 ): MoneySave<TInput, TAnswer> {
-  const { target, makeId, save, effects, fits, noTwins, onAnswer, takenBack } = options;
+  const { target, makeId, save, effects, fits, noTwins, replayed, onAnswer, takenBack } = options;
   const client = useQueryClient();
   const [cleared, setCleared] = useState<number>();
   const { mutate } = useMutation({
@@ -53,12 +60,12 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   });
   const saves = useSaves<TInput, TAnswer>(target);
   const { form, forms, found, waited } = useVisit(target, saves);
-  const followed = useFollowedSave(saves, { forms, found, fits, noTwins });
+  const followed = useFollowedSave(saves, { forms, found, fits, replayed });
   const last = followed?.id === cleared ? undefined : followed;
   const standing = standingAt(options, last);
-  const lostBefore = useLostBefore(saves, { target, form, standing });
+  const lostBefore = useLostBefore(saves, { target, form, standing, noTwins });
   const follows = [...lostBefore, followed?.mark.clientRequestId ?? ''];
-  const repeated = repeatedMark(saves, { form, follows, standing });
+  const repeated = repeatedMark(saves, { form, follows, standing, noTwins });
 
   const post = (input: TInput) => {
     const mark = repeated ?? { target, clientRequestId: makeId(), standing, form, moved: false };
@@ -71,11 +78,11 @@ export function useMoneySave<TInput, TAnswer, TShown = unknown>(
   const finished = isFinished(last, saves, { form, waited, takenBack });
   const blocked = [saving, finished].includes(true);
   return {
-    ...shownOf(last),
+    ...shownOf(last, forms),
     send: (input) => {
       if (!blocked && !isOutOfDate(client, { target, drawn: saves })) post(input);
     },
-    known: repeated !== null,
+    known: isKnownTo({ form, standing, waited }, repeated),
     saving,
     finished,
     blocked,

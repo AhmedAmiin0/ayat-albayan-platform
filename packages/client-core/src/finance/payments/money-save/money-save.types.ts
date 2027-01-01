@@ -33,7 +33,7 @@ export interface AnsweredSend<TInput> {
   input: TInput;
   /** This form sent it, and has not found it on its way. */
   own: boolean;
-  /** What may have booked it: all that was sent with its id. */
+  /** What may have booked it: this send or earlier ones with its id, as the server says. */
   bookedBy: readonly TInput[];
 }
 
@@ -63,7 +63,12 @@ export interface MoneySaveOptions<TInput, TAnswer, TShown = unknown> {
   fits?: (answer: TAnswer, sent: AnsweredSend<TInput>) => boolean;
   /** What was booked is taken back since: an entry that asked for it is sent anew, as its own. */
   takenBack?: (answer: TAnswer) => boolean;
-  /** The server refuses a second one like it, so a sum that has moved raises no doubt. */
+  /** The server's word: an earlier send of the id booked it. Left out by an older server. */
+  replayed?: (answer: TAnswer) => boolean | undefined;
+  /**
+   * The server refuses a second one like it. A lost one is then repeated only while `standing` is
+   * what it was; anything else is repeated whatever has moved, since only the server can tell.
+   */
   noTwins?: boolean;
   /** Tells the open form the answer: to its own save, or to one it found on its way. */
   onAnswer?: (answer: TAnswer, input: TInput, sent: FollowedSave<TInput, TAnswer>) => void;
@@ -74,13 +79,18 @@ export interface MoneySave<TInput, TAnswer> {
   send: (input: TInput) => void;
   /** A save of the target is on its way, from any form, or its answer is not told here yet. */
   saving: boolean;
+  /** The form's own save is on its way: what is entered now would not be part of it. */
+  sending: boolean;
   /** The form's save was answered as asked: it sends nothing more until it is opened anew. */
   finished: boolean;
   /** `saving` or `finished`: the button is off. */
   blocked: boolean;
   /** What an earlier try booked in place of what the form asked for. */
   earlier: TAnswer | undefined;
-  /** The next press repeats a save without an answer: only a new one needs the sums of now. */
+  /**
+   * The next press repeats a save that the form knows of: it needs no sums of now. Another lost
+   * one is repeated too, but what is entered may be a payment after it.
+   */
   known: boolean;
   /** The save this form follows: its last own one, or the one it found on its way. */
   last: FollowedSave<TInput, TAnswer> | undefined;

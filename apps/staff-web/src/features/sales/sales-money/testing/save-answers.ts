@@ -35,14 +35,15 @@ export function saveAnswers() {
   };
 }
 
-/** Books each id once. */
-export function onceById<T>() {
+/** Books each id once; an answer says whether an earlier send booked it. */
+export function onceById<T extends object>() {
   const byId = new Map<string, T>();
   return {
-    book: (id: string, make: () => T): T => {
+    book: (id: string, make: () => T): T & { replayed: boolean } => {
+      const replayed = byId.has(id);
       const booked = byId.get(id) ?? make();
       byId.set(id, booked);
-      return booked;
+      return { ...booked, replayed };
     },
     all: () => [...byId.values()],
   };

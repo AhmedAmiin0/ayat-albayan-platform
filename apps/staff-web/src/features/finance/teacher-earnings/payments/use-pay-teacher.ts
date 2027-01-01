@@ -58,6 +58,7 @@ export function usePayTeacher(
         receiptPath: await receiptPath(values.file, clientRequestId),
       }),
     effects: { onSuccess: readAgain, onError: readAgain },
+    replayed: ({ replayed }) => replayed,
     ...told,
   });
 }

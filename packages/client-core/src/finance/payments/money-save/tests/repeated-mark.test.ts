@@ -32,9 +32,17 @@ describe('repeatedMark: the id a press sends again', () => {
     expect(repeatedId([save('r1', { status: 'pending' })], at(0))).toBe('r1');
   });
 
-  it('gives a later form its own payment once the server counts another sum', () => {
-    expect(repeatedId([save('r1')], at(40))).toBeNull();
-    expect(repeatedId([save('r1', { standing: '0' })], at(0))).toBeNull();
+  it('keeps it in a later form on another sum: only the server knows who moved that', () => {
+    expect(repeatedId([save('r1')], at(40))).toBe('r1');
+  });
+
+  it('without twins another sum means that it was booked, and seen', () => {
+    const noTwins = true;
+    expect(repeatedId([save('r1')], { ...at(0), noTwins })).toBe('r1');
+    expect(repeatedId([save('r1')], { ...at(40), noTwins })).toBeNull();
+    expect(repeatedId([save('r1', { standing: '0' })], { ...at(0), noTwins })).toBeNull();
+    const mine = save('r1', { form: ME });
+    expect(repeatedId([mine], { ...at(40), noTwins })).toBe('r1');
   });
 
   it('starts a new payment after a booked one, in the same form too', () => {
@@ -49,7 +57,12 @@ describe('repeatedMark: the id a press sends again', () => {
   it('follows the last payment, not an older one still without an answer', () => {
     const sent = [save('r1'), save('r2', { standing: 40 })];
     expect(repeatedId(sent, at(40))).toBe('r2');
-    expect(repeatedId(sent, at(0))).toBeNull();
+    expect(repeatedId(sent, { ...at(0), noTwins: true })).toBeNull();
+  });
+
+  it('goes back to the older one once the last is booked', () => {
+    const sent = [save('r1'), save('r2', { status: 'success' })];
+    expect(repeatedId(sent, at(40))).toBe('r1');
   });
 
   it('keeps the id a form follows, whatever the server says by now', () => {

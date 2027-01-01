@@ -54,6 +54,7 @@ export function usePayForm({ teacherId, selected, balance, onDone }: PayFormProp
     },
     submitLabel: submitLabelOf({ saving: pay.saving, reading }),
     busy: pay.blocked || reading,
+    sending: pay.sending,
     unread,
     readAgain: () => void read.refetch(),
     problems: problemsOf({ earlier: pay.earlier, error: pay.error, unread }),

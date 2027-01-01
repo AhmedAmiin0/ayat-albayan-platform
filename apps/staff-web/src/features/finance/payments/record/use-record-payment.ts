@@ -5,7 +5,7 @@ import {
   type MoneySaveOptions,
   useMoneySave,
 } from '@ab/client-core';
-import { paymentCreateSchema, type PaymentView } from '@ab/money';
+import { paymentCreateSchema, type PaymentRecorded } from '@ab/money';
 import { useQueryClient } from '@tanstack/react-query';
 import { MONEY_KEY, refreshMoneyWrite } from '@/features/finance/subscriptions/api';
 import { paidAtFor, recordPayment, uploadReceipt } from '@/features/finance/payments/api';
@@ -32,14 +32,14 @@ async function storedFiles({ form, file, attachments }: PaymentInput, upload: Up
  */
 export function useRecordPayment(
   { sub, kind }: PaymentTarget,
-  onAnswer: MoneySaveOptions<PaymentInput, PaymentView>['onAnswer'],
+  onAnswer: MoneySaveOptions<PaymentInput, PaymentRecorded>['onAnswer'],
 ) {
   const queryClient = useQueryClient();
   const uploadOnce = useUploadOnce(uploadReceipt);
   /** The sums are as before the save that this one takes back: the next such is a new one. */
   const settleTakenBack = ({ sub: of }: PaymentInput) =>
     forgetMoneySaves(queryClient, paymentTarget(TAKES_BACK[kind], of));
-  return useMoneySave<PaymentInput, PaymentView>({
+  return useMoneySave<PaymentInput, PaymentRecorded>({
     target: paymentTarget(kind, sub ?? { id: '' }),
     standing: sub?.paid ?? 0,
     makeId: () => crypto.randomUUID(),
@@ -68,6 +68,7 @@ export function useRecordPayment(
         void staleAfterWrite(queryClient, MONEY_KEY);
       },
     },
+    replayed: ({ replayed }) => replayed,
     fits: (booked, { input }) => !bookedOtherwise(input, booked),
     onAnswer,
   });

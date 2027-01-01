@@ -9,6 +9,8 @@ import type {
 export interface TransferFormProps {
   sub: SalesMoneySubscriptionView;
   phone: string;
+  /** Marks what is sent from the open screen. */
+  screen: symbol;
   /** The chat's phone for a child not hers (chatBinding, sales.renew_any); none for hers. */
   bind: { phone?: string };
   /** The family's list no longer has the package: nothing more is saved for it. */

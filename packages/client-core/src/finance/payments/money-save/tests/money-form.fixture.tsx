@@ -9,10 +9,14 @@ import { useMoneySave } from '../use-money-save';
 
 interface Paid {
   amount: number;
+  /** What the server says of the booking; an older one leaves it out. */
+  replayed?: boolean;
 }
 
 /** The form's own options, which a test may change. */
-type Shown = Partial<Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'fits'>>;
+type Shown = Partial<
+  Pick<MoneySaveOptions<Paid, Paid>, 'target' | 'standing' | 'fits' | 'noTwins'>
+>;
 
 interface Asked {
   id: string;
@@ -51,6 +55,7 @@ export function moneyApp() {
         lose: () => settled(() => reject(new TypeError('no answer'))),
       });
     });
+  const replayed = (booked: Paid) => booked.replayed;
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
@@ -60,7 +65,7 @@ export function moneyApp() {
     const view = renderHook(
       (props: typeof at) =>
         useMoneySave({
-          ...{ ...props, makeId, save, effects },
+          ...{ ...props, makeId, save, effects, replayed },
           onAnswer: (answer, input) => onAnswer(answer, input),
         }),
       {

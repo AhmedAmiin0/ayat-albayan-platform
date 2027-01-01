@@ -19,6 +19,8 @@ export interface PayFormView {
   submit: () => void;
   submitLabel: string;
   busy: boolean;
+  /** The form's own payment is on its way: its amount stands until the answer. */
+  sending: boolean;
   /** The balance could not be read: a new payment waits until it is. */
   unread: boolean;
   readAgain: () => void;

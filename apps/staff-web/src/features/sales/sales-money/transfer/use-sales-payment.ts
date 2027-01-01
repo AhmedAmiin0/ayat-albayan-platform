@@ -1,5 +1,9 @@
 import { useMoneySave } from '@ab/client-core';
-import type { SalesMoneySubscriptionView, SalesPaymentView } from '@ab/shared';
+import type {
+  SalesMoneySubscriptionView,
+  SalesPaymentRecorded,
+  SalesPaymentView,
+} from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { paidAtFor } from '@/features/finance/payments';
 import {
@@ -28,7 +32,7 @@ export const transferTarget = (subscriptionId: string): string =>
 export function useSalesPayment({ subscriptionId, listed, bind, onSaved }: SalesPaymentOptions) {
   const client = useQueryClient();
   const receiptPaths = useReceiptPaths(bind);
-  const save = useMoneySave<TransferInput, SalesPaymentView>({
+  const save = useMoneySave<TransferInput, SalesPaymentRecorded>({
     target: transferTarget(subscriptionId),
     standing: (last) => packageNow(listed, last)?.paid ?? 0,
     makeId: () => crypto.randomUUID(),
@@ -44,6 +48,7 @@ export function useSalesPayment({ subscriptionId, listed, bind, onSaved }: Sales
         ...bind,
       }),
     effects: { onSettled: () => void refreshAfterSalesWrite(client) },
+    replayed: ({ replayed }) => replayed,
     fits: (payment, { input }) => isBookedAsSent(payment, input),
     onAnswer: (payment, _input, sent) => {
       if (sent.asked) onSaved(payment);

@@ -17,7 +17,7 @@ describe('useMoneySave: a target picked again in the same form', () => {
     const { show, press, ids, asked, form } = await lostAndLeft();
     show({ standing: 40 });
     await press(40);
-    await asked[1]?.answer({ amount: 40 });
+    await asked[1]?.answer({ amount: 40, replayed: true });
     expect(form.current.last?.asked).toBe(false);
     await press(40);
     expect(ids()).toEqual(['r1', 'r1', 'r2']);
@@ -28,7 +28,7 @@ describe('useMoneySave: a target picked again in the same form', () => {
     show({});
     show({ standing: 40 });
     await press(40);
-    await asked[1]?.answer({ amount: 40 });
+    await asked[1]?.answer({ amount: 40, replayed: true });
     expect(ids()).toEqual(['r1', 'r1']);
     expect(form.current.last?.asked).toBe(false);
   });
@@ -39,7 +39,7 @@ describe('useMoneySave: a target picked again in the same form', () => {
     await press(40);
     close();
     const again = open({ standing: 40 });
-    await asked[1]?.answer({ amount: 40 });
+    await asked[1]?.answer({ amount: 40, replayed: true });
     expect(again.form.current.last?.asked).toBe(false);
   });
 
@@ -51,7 +51,7 @@ describe('useMoneySave: a target picked again in the same form', () => {
     const again = open({ standing: 40 });
     await asked[1]?.lose();
     await again.press(40);
-    await asked[2]?.answer({ amount: 40 });
+    await asked[2]?.answer({ amount: 40, replayed: true });
     expect(ids()).toEqual(['r1', 'r1', 'r1']);
     expect(again.form.current.last?.asked).toBe(false);
   });

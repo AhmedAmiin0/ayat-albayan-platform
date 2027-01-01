@@ -42,7 +42,9 @@ export interface SentTransfer extends TransferInput {
   entry: TransferEntry;
   /** The chat it was sent from. */
   phone: string;
-  /** The package's paid sum has moved since the first try with this id, which may be why. */
+  /** The open screen that sent it. */
+  screen?: symbol;
+  /** The paid sum had moved by the first press of a screen that knew of no try with this id. */
   moved?: boolean;
 }
 

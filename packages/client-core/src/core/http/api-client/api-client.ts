@@ -1,4 +1,9 @@
-import { UPLOAD_CAPABILITY_HEADER, UPLOAD_SLOT_V2 } from '@ab/shared';
+import {
+  ANSWER_KEYS_HEADER,
+  REPLAYED_KEY,
+  UPLOAD_CAPABILITY_HEADER,
+  UPLOAD_SLOT_V2,
+} from '@ab/shared';
 import type { z } from 'zod';
 import { deviceNowMs, learnServerTime } from '../../clock';
 import { ApiError, readJson } from '../api-error';
@@ -26,6 +31,8 @@ async function respond(opts: ApiClientOptions, path: string, init: RequestInit):
   headers.set(CLIENT_HEADER, opts.clientTag());
   // This build fills a MinIO slot (signed-upload.ts): the API may sign one (docs/45 §4 step 9).
   headers.set(UPLOAD_CAPABILITY_HEADER, UPLOAD_SLOT_V2);
+  // It reads `replayed` in the answer to a payment: the API adds the key only for it.
+  headers.set(ANSWER_KEYS_HEADER, REPLAYED_KEY);
   if (token) headers.set('Authorization', `Bearer ${token}`);
   const send = opts.fetch ?? fetch;
   const credentials = opts.credentials ? { credentials: opts.credentials } : {};

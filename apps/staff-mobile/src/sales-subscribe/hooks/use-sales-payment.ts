@@ -1,4 +1,4 @@
-import { bookedOtherwise, REMEMBERED_MS, salesPaymentCalls } from '@ab/client-core';
+import { REMEMBERED_MS, salesPaymentCalls } from '@ab/client-core';
 import type { SalesMoneySubscriptionView } from '@ab/shared';
 import {
   type MutationState,
@@ -10,7 +10,12 @@ import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import { useAttachmentPaths } from '@/payments/receipts/attachments';
 import { familiesReadAt, refreshFamily } from '@/sales-subscribe/lib/family';
-import type { BookedAnswer, SentTransfer } from '@/sales-subscribe/lib/transfer-entries';
+import {
+  type BookedAnswer,
+  isEarlierTry,
+  movedBefore,
+  type SentTransfer,
+} from '@/sales-subscribe/lib/transfer-entries';
 import { uploadSalesReceipt } from './upload-sales-receipt';
 
 const payments = salesPaymentCalls(call);
@@ -65,7 +70,7 @@ export function useSalesPayment(options: SalesPaymentOptions) {
         nextId: requestId(),
         booking: {
           payment,
-          earlier: input.moved === true || bookedOtherwise(input, payment),
+          earlier: isEarlierTry(payment, input),
           listReadAt: familiesReadAt(client),
           seen: false,
         },
@@ -78,7 +83,8 @@ export function useSalesPayment(options: SalesPaymentOptions) {
   const saves = useTransferSaves();
   const tries = saves.filter((save) => save.variables?.entry.clientRequestId === clientRequestId);
   const send = (input: SentTransfer) => {
-    const moved = tries.some(({ variables }) => variables?.entry.sub.paid !== input.entry.sub.paid);
+    const sent = tries.flatMap(({ variables }) => variables ?? []);
+    const moved = movedBefore(sent, input);
     // Asked at the press itself: a second press before the redraw finds the first one.
     if (client.isMutating({ mutationKey }) === 0) mutate({ ...input, moved });
   };

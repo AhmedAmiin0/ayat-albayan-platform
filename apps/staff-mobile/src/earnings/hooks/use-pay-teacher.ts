@@ -104,8 +104,8 @@ export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptio
           refetchType: 'all',
         }),
     },
-    fits: (answer, sent) =>
-      fits(sent.input, sent.own) && !(answer.replayed && isOther(answer, sent)),
+    replayed: ({ replayed }) => replayed,
+    fits: (answer, sent) => fits(sent.input, sent.own) && !isOther(answer, sent),
     onAnswer: (answer, _input, sent) => {
       // A payment first sent on a lower sum is counted in what the form opened with.
       const counted = Number(sent.mark.standing) < paidAtFirst;
@@ -113,11 +113,12 @@ export function usePayTeacher({ teacherId, paid, fits, onPaid }: PayTeacherOptio
       else if (!counted) setPaidEarlier((sum) => sum + paidBy(answer.payment));
     },
   });
-  const { send, saving, blocked, last, error } = money;
+  const { send, saving, sending, blocked, last, error } = money;
   const earlier = money.earlier?.payment;
   return {
     send,
     saving,
+    sending,
     blocked,
     error,
     earlier,

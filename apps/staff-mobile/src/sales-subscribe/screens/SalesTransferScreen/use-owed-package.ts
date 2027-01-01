@@ -34,6 +34,7 @@ export function useOwedPackage(family: FamilyList, first: string | undefined) {
       setPicked(id);
       if (sub && sub.id !== id) entries.left(sub.id, family.dataUpdatedAt);
     },
+    screen: entries.screen,
     idOf: entries.idOf,
     /**
      * A file may come after its form has left the screen: it goes to the package as it is by then,

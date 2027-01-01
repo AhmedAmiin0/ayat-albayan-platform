@@ -1,4 +1,11 @@
-export { answeredElsewhere, bookedMeanwhile, countedIds, withSent } from './sent-entries';
+export { isEarlierTry, movedBefore } from './earlier-try';
+export {
+  answeredElsewhere,
+  bookedMeanwhile,
+  movedIds,
+  offeredAnew,
+  withSent,
+} from './sent-entries';
 export { besides, bookedEntry, changedEntry, heldSubs, leftEntry } from './transfer-entries';
 export {
   type BookedAnswer,

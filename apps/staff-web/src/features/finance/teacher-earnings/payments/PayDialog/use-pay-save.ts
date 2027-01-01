@@ -14,12 +14,12 @@ import type { PayDialogProps } from './PayDialog.types';
  * it paid, so an earlier try for others leaves that open.
  */
 const isSent = (
-  { payment, replayed }: TeacherPaymentResult,
+  { payment }: TeacherPaymentResult,
   { input, bookedBy }: AnsweredSend<PayInput>,
 ): boolean =>
   payment.voided_at === null &&
   !bookedOtherwise({ amount: input.body.amount, currency: 'EGP' }, payment) &&
-  !(replayed && bookedBy.some(({ earningIds }) => !sameEarnings(earningIds, input.earningIds)));
+  bookedBy.every(({ earningIds }) => sameEarnings(earningIds, input.earningIds));
 
 const paidBy = ({ payment }: TeacherPaymentResult): number =>
   payment.voided_at === null ? payment.amount : 0;

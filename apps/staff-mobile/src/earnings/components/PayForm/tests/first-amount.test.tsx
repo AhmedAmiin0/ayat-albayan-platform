@@ -40,16 +40,17 @@ const quiet = async () => {
 test.each([
   ['another amount', 100],
   ['the amount the form began with', 110],
-])('40 is on its way and %s is typed: 40 is named, and not called saved', async (_what, next) => {
+])('40 is on its way: %s can not be typed over it, and 40 is saved', async (_what, next) => {
   const server = earningsServer(mockApi);
   await openAndEnter(client, 40);
   await confirm();
+  const amount = screen.getByLabelText(t.payments.amount);
+  expect(amount).toHaveProp('editable', false);
   await enter(next);
+  expect(amount).toHaveProp('value', '40');
   await server.answers();
-  await quiet();
+  expect(await screen.findByText(e.saved)).toBeTruthy();
   expect(server.bookings()).toEqual([40]);
-  expect(screen.queryByText(e.saved)).toBeNull();
-  expect(screen.getByText(booked(40))).toBeTruthy();
 });
 
 test.each([

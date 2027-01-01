@@ -15,7 +15,7 @@ describe('useMoneySave: the sum that a lost payment moved itself', () => {
     expect(app.ids()).toEqual(['r1', 'r1']);
   });
 
-  it('lost twice, it is not the payment of a form opened on the sum it moved', async () => {
+  it('lost twice, a form opened on the sum it moved repeats it and hears that it is earlier', async () => {
     const app = moneyApp();
     const first = app.open();
     await first.press(40);
@@ -25,8 +25,11 @@ describe('useMoneySave: the sum that a lost payment moved itself', () => {
     await app.asked[1]?.lose();
     expect(first.form.current.last?.mark.standing).toBe(0);
     first.close();
-    await app.open({ standing: 40 }).press(40);
-    expect(app.ids()).toEqual(['r1', 'r1', 'r2']);
+    const later = app.open({ standing: 40 });
+    await later.press(40);
+    await app.asked[2]?.answer({ amount: 40, replayed: true });
+    expect(app.ids()).toEqual(['r1', 'r1', 'r1']);
+    expect(later.form.current.earlier).toMatchObject({ amount: 40 });
   });
 
   it('counts what the form had booked before the list does, where the form works that out', async () => {

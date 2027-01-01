@@ -1,5 +1,5 @@
 import { bookedOtherwise, paymentCalls, useMoneySave } from '@ab/client-core';
-import { paymentCreateSchema } from '@ab/money';
+import { paymentCreateSchema, type PaymentRecorded } from '@ab/money';
 import { call } from '@ab/mobile-kit';
 import { requestId } from '@/core/lib/http/request-id';
 import type { PaymentInput } from '@/payments/lib/optimistic';
@@ -27,13 +27,14 @@ function paymentBody(input: PaymentInput, clientRequestId: string, files: SentFi
 /** R-MOB-03 optimistic; one upload and one clientRequestId per payment so retries never double. */
 export function useRecordPayment({ studentId, sub, typed }: RecordPaymentOptions) {
   const sentFiles = useSentFiles();
-  const { send, saving, finished, earlier, error } = useMoneySave({
+  const { send, saving, sending, finished, earlier, error } = useMoneySave({
     target: paymentTarget(sub.id),
     standing: sub.paid,
     makeId: requestId,
-    save: async (input: PaymentInput, clientRequestId) =>
+    save: async (input: PaymentInput, clientRequestId): Promise<PaymentRecorded> =>
       payments.create(paymentBody(input, clientRequestId, await sentFiles(input, clientRequestId))),
     effects: usePaidAtOnce(studentId),
+    replayed: ({ replayed }) => replayed,
     fits: (booked, { input }) =>
       !bookedOtherwise(input, booked) &&
       (typed === null || !bookedOtherwise({ amount: typed, currency: sub.currency }, booked)),
@@ -41,6 +42,8 @@ export function useRecordPayment({ studentId, sub, typed }: RecordPaymentOptions
   return {
     send,
     saving,
+    /** The form's own payment is on its way: its amount stands until the answer. */
+    sending,
     error,
     /** Sent before and not booked otherwise: its id goes out again, so no figures are needed. */
     known: saving || finished || error !== null,

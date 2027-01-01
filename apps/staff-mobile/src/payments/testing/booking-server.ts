@@ -28,21 +28,30 @@ export function bookingServer(mockApi: MockCall, { read, answer }: ServerOptions
     return wire.promise;
   });
   const last = () => wires.at(-1);
+  /**
+   * What came of a payment reaches the screen on a timer of its own, which is over once a second
+   * one has passed: the next touch is made on that.
+   */
+  const shown = (happens: () => void) =>
+    act(async () => {
+      happens();
+      for (let i = 0; i < 2; i += 1) await new Promise((drawn) => setTimeout(drawn, 0));
+    });
   const lost = new TypeError('Network request failed');
   return {
     bookings: () => [...bookings.values()],
     ids: () => wires.map(({ id }) => id),
     /** The last payment sent. */
     answers: () =>
-      act(async () => {
+      shown(() => {
         const { id = '', replayed = false, wire } = last() ?? {};
         wire?.resolve(answer(bookings.get(id) ?? 0, replayed));
       }),
     /** It is booked, but nobody hears of it. */
-    loses: () => act(async () => last()?.wire.reject(lost)),
+    loses: () => shown(() => last()?.wire.reject(lost)),
     /** It is not booked, and the answer says why. */
     refuses: (why: Error) =>
-      act(async () => {
+      shown(() => {
         bookings.delete(last()?.id ?? '');
         last()?.wire.reject(why);
       }),

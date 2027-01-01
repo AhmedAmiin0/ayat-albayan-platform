@@ -20,8 +20,8 @@ const labelOf = ({ saving, reading }: { saving: boolean; reading: boolean }): st
 type Sending = Pick<ReturnType<typeof useSalesPayment>, 'error' | 'saving'>;
 
 /** What the save came to, or else why the list the transfer is entered on is not current. */
-const problemOf = (pay: Sending, { gone, read }: TransferFormProps, unread: boolean) =>
-  transferProblem({ error: pay.error, saving: pay.saving, gone }) ??
+const problemOf = (pay: Sending, { gone, read, entry }: TransferFormProps, unread: boolean) =>
+  transferProblem({ error: entry?.draft ? pay.error : null, saving: pay.saving, gone }) ??
   (unread ? UNREAD[read] : undefined);
 
 /** Booked from another screen meanwhile; a transfer that went out from here has its own line. */
@@ -31,7 +31,8 @@ const earlierText = (booked: SalesPaymentView | undefined, known: boolean): stri
     : undefined;
 
 export function useTransferForm(props: TransferFormProps) {
-  const { sub, phone, bind, entry, meanwhile, gone, read, clientRequestId, onChange } = props;
+  const { sub, phone, screen, bind, entry, meanwhile, gone, read, clientRequestId, onChange } =
+    props;
   const now = useNow();
   const pay = useSalesPayment(props);
   const { unread, reading } = waitsFor(read, pay.known);
@@ -42,7 +43,7 @@ export function useTransferForm(props: TransferFormProps) {
     onChange((d) => d);
     setTried(true);
     if (check.input) {
-      pay.send({ ...check.input, entry: { sub, draft, clientRequestId }, phone });
+      pay.send({ ...check.input, entry: { sub, draft, clientRequestId }, phone, screen });
     }
   };
   return {

@@ -1,5 +1,5 @@
 import { act, screen, waitFor } from '@testing-library/react-native';
-import { t } from '@ab/mobile-kit';
+import { money, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { salesKeys } from '@/core/lib/keys';
 import { awayAndBack } from '@/payments/testing/away-and-back';
@@ -60,7 +60,7 @@ async function sentAndCounted() {
 }
 
 async function savedAgain() {
-  mockApi.onWrite(() => hundred);
+  mockApi.onWrite(() => ({ ...hundred, replayed: true }));
   const before = transfersOf(mockApi).length;
   await save();
   await waitFor(() => expect(transfersOf(mockApi)).toHaveLength(before + 1));
@@ -69,13 +69,15 @@ async function savedAgain() {
 
 beforeEach(() => mockApi.reset());
 
-test('counted when the screen is opened again: the rest is offered, and the next is its own', async () => {
+test('counted when the screen is opened again: the rest is offered, and its press names the 100', async () => {
   const family = await sentAndCounted();
   await family.reopen();
   await pickChild('ريم');
   expect(amountField()).toHaveProp('value', '80');
   expect(screen.queryByText(t.payments.mobile.offline)).toBeNull();
-  expect(await savedAgain()).toBe(2);
+  expect(await savedAgain()).toBe(1);
+  const earlier = t.payments.bookedEarlier.replace('{amount}', money(100, 'SAR'));
+  expect(await screen.findByText(earlier)).toBeTruthy();
 });
 
 test('counted while its own screen stays open: the next press is still that transfer', async () => {

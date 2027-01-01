@@ -9,8 +9,9 @@ import {
   bookedEntry,
   bookedMeanwhile,
   changedEntry,
-  countedIds,
   leftEntry,
+  movedIds,
+  offeredAnew,
   withSent,
 } from '@/sales-subscribe/lib/transfer-entries';
 import type {
@@ -38,29 +39,35 @@ function useFamilySaves({ phone, data }: ChatFamily) {
   );
 }
 
-/** What was sent for the family, without what was over before this screen opened. */
+/**
+ * What was sent for the family, without what was over before this screen opened. A transfer that
+ * was lost by then and may be counted keeps its id, which only the server can settle; the form
+ * offers the rest as the list has it now.
+ */
 function useSent(family: ChatFamily) {
   const client = useQueryClient();
   const saves = useFamilySaves(family);
   const open = () => ({
     openedWith: family.dataUpdatedAt,
-    over: [
-      ...answeredElsewhere(saves, family.phone),
-      ...countedIds(saves, familyReadSince(client, family.phone) ? openPackages(family.data) : []),
-    ],
+    over: answeredElsewhere(saves, family.phone),
+    moved: movedIds(saves, familyReadSince(client, family.phone) ? openPackages(family.data) : []),
   });
-  const [{ openedWith, over }, setOpened] = useState(open);
+  const [{ openedWith, over, moved }, setOpened] = useState(open);
   // A chat opened for the first time has no list yet: it opens with the first one that comes.
   if (openedWith === 0 && family.dataUpdatedAt > 0) setOpened(open());
-  return {
-    saves: saves.filter((save) => !over.includes(save.variables?.entry.clientRequestId ?? '')),
-    openedWith,
-  };
+  const shown = saves
+    .filter((save) => !over.includes(save.variables?.entry.clientRequestId ?? ''))
+    .map((save) => ({
+      ...save,
+      variables: save.variables && offeredAnew(save.variables, moved),
+    }));
+  return { saves: shown, openedWith };
 }
 
 /** What is entered for each package, kept while another one is on the screen. */
 export function useTransferEntries(family: ChatFamily) {
   const [firstId] = useState(() => requestIdFor(requestId));
+  const [screen] = useState(() => Symbol('transfer screen'));
   const [mine, setMine] = useState<TransferEntries>({});
   const sent = useSent(family);
   const entries = withSent(mine, sent);
@@ -72,6 +79,8 @@ export function useTransferEntries(family: ChatFamily) {
       return to === at ? all : { ...all, [id]: to };
     });
   return {
+    /** Marks what this screen sends. */
+    screen,
     all: entries,
     of: (id: string | undefined) => (id === undefined ? undefined : entries[id]),
     meanwhile: (at: TransferEntry | undefined) => bookedMeanwhile(at, sent.saves),

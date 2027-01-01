@@ -22,6 +22,7 @@ export function PayForm(props: PayFormProps) {
         onChange={(amountText) => set({ amountText })}
         currency="EGP"
         error={errors.amount}
+        locked={v.sending}
       />
       <MethodField
         value={draft.method}
