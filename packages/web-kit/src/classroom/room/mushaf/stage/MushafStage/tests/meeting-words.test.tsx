@@ -1,5 +1,6 @@
 import { LESSON_ROOM, MEETING_ROOM } from '@ab/client-core/books/testing';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
+import en from '@ab/shared/i18n/en.json';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
@@ -41,6 +42,8 @@ describe('the shared mushaf in a meeting: no lesson, teacher, student or report 
     await shared('teacher');
     const here = within(stage());
     expect(here.getByText(M.share.note)).toBeTruthy();
+    expect(here.getByRole('heading', { name: M.tools.title })).toBeTruthy();
+    expect(here.getByRole('group', { name: M.tools.title })).toBeTruthy();
     expect(here.getByRole('heading', { name: M.perms.title })).toBeTruthy();
     expect(here.getByRole('switch', { name: M.perms.student })).toBeTruthy();
     expect(here.getByRole('heading', { name: M.marks.title.replace('{count}', '١') })).toBeTruthy();
@@ -50,6 +53,7 @@ describe('the shared mushaf in a meeting: no lesson, teacher, student or report 
     await shared('guest');
     const here = within(stage());
     expect(here.getByText(M.studentHint)).toBeTruthy();
+    expect(here.getByRole('region', { name: M.tools.title })).toBeTruthy();
     const banner = here.getByTestId('mushaf-follow-me');
     expect(banner.textContent).toBe(M.follow.following);
     fireEvent.click(banner);
@@ -68,6 +72,11 @@ describe('the shared mushaf in a meeting: no lesson, teacher, student or report 
     await shared('guardian');
     expect(within(stage()).getByText(M.pointer.teacher)).toBeTruthy();
     expect(word('1:1:1').getAttribute('aria-label')).toContain(M.pointer.teacher);
+  });
+
+  it('the English words name none of them either', () => {
+    const words = JSON.stringify(Object.values(en.mushaf.meeting).map((x) => Object.values(x)));
+    expect(words).not.toMatch(/lesson|teach|student|report/i);
   });
 
   it('a lesson keeps its words', async () => {

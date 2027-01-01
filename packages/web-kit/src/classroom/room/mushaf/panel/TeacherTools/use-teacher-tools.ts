@@ -5,5 +5,5 @@ import type { TeacherToolsProps } from './TeacherTools.types';
 
 export function useTeacherTools({ room }: TeacherToolsProps) {
   const { leads } = useMushafStatus(room.mushaf);
-  return { leads, titleId: useId(), note: roomWords(room).share.note };
+  return { leads, titleId: useId(), words: roomWords(room) };
 }

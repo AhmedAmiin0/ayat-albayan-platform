@@ -11415,6 +11415,9 @@
         "note": "Everyone in the meeting now sees this page in place of the video, and it turns with you when you turn the page."
       },
       "studentHint": "You can point now. Tap any word so everyone in the meeting sees it.",
+      "tools": {
+        "title": "Marking tool"
+      },
       "perms": {
         "title": "Guest permissions",
         "student": "May shade and point"

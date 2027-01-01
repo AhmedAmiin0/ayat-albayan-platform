@@ -37,6 +37,7 @@ describe('the shared mushaf in a meeting: no lesson, teacher, student or report 
     const stage = await shared('teacher');
     expect(stage.getByText(M.share.note)).toBeTruthy();
     expect(stage.getByText(M.perms.title)).toBeTruthy();
+    expect(stage.getAllByLabelText(M.tools.title)).toHaveLength(2);
     expect(stage.getByText(M.perms.student)).toBeTruthy();
     expect(stage.getByText(M.marks.title.replace('{count}', '١'))).toBeTruthy();
   });

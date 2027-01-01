@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { AppText, raisedCard } from '../../../../ui';
 import { shape, space, type, useTheme } from '../../../../theme';
+import { roomWords } from '../../look';
 import { ToolPicker } from '../ToolPicker';
 import type { StudentToolsProps } from './StudentTools.types';
 import { useStudentTools } from './use-student-tools';
@@ -15,7 +16,9 @@ export function StudentTools(props: StudentToolsProps) {
       testID="mushaf-student-tools"
       style={{ gap: space[2], padding: space[4], ...raisedCard(color, shape.radius.lg) }}
     >
-      <AppText style={{ fontSize: type.size.xs, color: color.ink2 }}>{s.hint}</AppText>
+      <AppText style={{ fontSize: type.size.xs, color: color.ink2 }}>
+        {roomWords(props.room).studentHint}
+      </AppText>
       <ToolPicker room={props.room} pen={props.pen} />
     </View>
   );

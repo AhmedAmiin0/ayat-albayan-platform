@@ -76,8 +76,8 @@ list does not name a library file, so there the line after the upload stays. The
 in one plain line that the teacher of the lesson opens its books, with no retry, and the refusal is not
 asked for again in that room. The Quran and the stop button stay. Any other failure keeps its line and its retry.
 
-**Words in a meeting.** Nothing there is a lesson and no mark reaches a report, so the shared mushaf and the
-books name no lesson, teacher, student or report in a meeting: «الحاضرون», «الضيوف», «المضيف/ة» and «علامات
+**Words in a meeting.** Nothing there is a lesson and no mark reaches a report, so the shared mushaf and a
+shared book name no lesson, teacher, student or report in a meeting: «الحاضرون», «الضيوف», «المضيف/ة» and «علامات
 هذا الاجتماع» (`mushaf.meeting`, `bookRoom.*Meeting`). Lessons keep their words.
 
 **The switch turned off.** When `classroom_books_enabled` goes off while a book is on the stage, each leader's
@@ -185,7 +185,11 @@ round buttons stay (docs/35 §3).
 - Two leaders who reconnect at the same moment: each may take the other's page as it was, so a mark made
   meanwhile can be lost, and one that was erased can come back.
 - The books switch turned off while the only leader left is on a phone app that is not updated: nobody closes
-  the book, and it stays on the stage until an updated leader joins.
+  the book, and it stays on the stage until an updated leader joins or that leader rejoins alone.
+- A leader's client reads the settings again when its room or app is opened, comes back to the front or gets
+  its connection back, not by itself in between. Until then a switch turned off closes nothing, and one turned
+  on again still counts as off there, so that client closes a book which another leader opens (on a phone for
+  five minutes at most).
 
 ## 8. Behaviour and its test
 
