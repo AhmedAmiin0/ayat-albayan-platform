@@ -1,7 +1,7 @@
 import { teacherName } from '@ab/schedule';
 import type { TeacherEarningView } from '@ab/money';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { t, Button, BackButton, ErrorState, Screen, ScreenHeader, locale } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -9,6 +9,7 @@ import { EarningsHeader, type Tab } from '@/earnings/components/EarningsHeader';
 import { PaymentsList, SessionsList } from '@/earnings/components/EarningsList';
 import { PayForm } from '@/earnings/components/PayForm';
 import type { SessionFilter } from '@ab/client-core';
+import { useTickedRows } from '@ab/client-core/money-save';
 import { useEarningsBalance } from '@/earnings/hooks/queries';
 
 /**
@@ -21,19 +22,16 @@ export function TeacherEarningsScreen() {
   const balance = useEarningsBalance(scope);
   const [tab, setTab] = useState<Tab>('sessions');
   const [filter, setFilter] = useState<SessionFilter>('all');
-  const [selected, setSelected] = useState<Map<string, TeacherEarningView>>(new Map());
   const [paying, setPaying] = useState(false);
+  const ticks = useTickedRows<TeacherEarningView>({ paid: balance.data?.paid, held: paying });
+  const { ticked: selected, setTicked } = ticks;
   const [done, setDone] = useState<string | null>(null);
-  // Stable: the session rows are memo, a tick redraws only the ticked row.
-  const toggle = useCallback(
-    (row: TeacherEarningView) =>
-      setSelected((m) => {
-        const next = new Map(m);
-        if (!next.delete(row.id)) next.set(row.id, row);
-        return next;
-      }),
-    [],
-  );
+  const toggle = (row: TeacherEarningView) =>
+    setTicked((rows) => {
+      const next = new Map(rows);
+      if (!next.delete(row.id)) next.set(row.id, row);
+      return next;
+    });
   const back = <BackButton onPress={() => (paying ? setPaying(false) : router.back())} />;
   const title = balance.data ? `${t.earnings.title} · ${teacherName(balance.data.teacher, locale)}` : t.earnings.title;
 
@@ -45,10 +43,10 @@ export function TeacherEarningsScreen() {
           <PayForm
             teacherId={id}
             selected={selected}
-            outstanding={balance.data.outstanding}
+            balance={balance.data}
             onDone={(replayed) => {
               setPaying(false);
-              setSelected(new Map());
+              setTicked(() => new Map());
               setDone(replayed ? t.earnings.replayed : t.earnings.saved);
             }}
           />

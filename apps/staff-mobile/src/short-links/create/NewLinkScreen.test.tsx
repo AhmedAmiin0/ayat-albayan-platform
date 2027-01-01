@@ -1,10 +1,12 @@
 import { currentServerNow } from '@ab/client-core';
+import { counted } from '@ab/core';
 import { z } from 'zod';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { ApiError, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
 import { detail, people } from '@/short-links/testing/link-fixtures';
+import { RULES, withRules } from '@ab/client-core/short-links/testing';
 import { NewLinkScreen } from './NewLinkScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -23,7 +25,7 @@ const created = { ...detail(), send: null };
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.clear();
-  mockApi.onRead(() => people);
+  mockApi.onRead(withRules(() => people));
   mockApi.onWrite(() => created);
 });
 
@@ -61,6 +63,45 @@ test('open to anyone for the default 7 days: POST /short-links, then the link pa
   const sent = z.record(z.string(), z.unknown()).parse(body);
   const days = (Date.parse(String(sent.expiresAt)) - currentServerNow().getTime()) / 86_400_000;
   expect(Math.round(days)).toBe(7);
+});
+
+const TEN = { ...RULES, defaultDays: 10 };
+const chip = (days: number) => screen.findByRole('radio', { name: counted(F.days, days) });
+
+test('default 10 days: the form starts on 10 and the chip is lit', async () => {
+  mockApi.onRead(
+    withRules(
+      () => people,
+      () => TEN,
+    ),
+  );
+  await renderWithQuery(<NewLinkScreen base="/more/short-links" />);
+  expect(await chip(10)).toBeChecked();
+});
+
+test('rules that come late do not overwrite a choice', async () => {
+  let arrive: (rules: typeof TEN) => void = () => undefined;
+  const late = new Promise((resolve) => {
+    arrive = resolve;
+  });
+  mockApi.onRead(
+    withRules(
+      () => people,
+      () => late,
+    ),
+  );
+  await renderWithQuery(<NewLinkScreen base="/more/short-links" />);
+  await fireEvent.press(await chip(3));
+  await act(async () => arrive(TEN));
+  expect(await chip(10)).not.toBeChecked();
+  expect(await chip(3)).toBeChecked();
+});
+
+test('an api without the route: the form keeps 7 days', async () => {
+  const none = () => Promise.reject(new ApiError(404, { code: 'short_link_not_found' }));
+  mockApi.onRead(withRules(() => people, none));
+  await renderWithQuery(<NewLinkScreen base="/more/short-links" />);
+  expect(await chip(7)).toBeChecked();
 });
 
 test('a host off the allow-list comes back as target_not_allowed on the link field', async () => {

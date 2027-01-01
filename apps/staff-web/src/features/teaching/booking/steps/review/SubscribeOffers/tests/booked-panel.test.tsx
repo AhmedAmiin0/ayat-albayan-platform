@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
+import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 import { BookedPanel } from '@/features/teaching/booking/steps/review/BookedPanel';
 
 const mockApi = mockCall();
@@ -64,7 +65,7 @@ const INVOICES = [invoice('inv-2', [REEM]), invoice('inv-1', [SUHAILA])];
 
 function renderPanel(result: BookingResult = RESULT) {
   mockApi.onWrite(async ({ path }) =>
-    path === '/subscriptions/quote' ? Promise.reject(new Error('no quote')) : { id: 'sub-1' },
+    path === '/subscriptions/quote' ? Promise.reject(new Error('no quote')) : WEEKLY,
   );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(

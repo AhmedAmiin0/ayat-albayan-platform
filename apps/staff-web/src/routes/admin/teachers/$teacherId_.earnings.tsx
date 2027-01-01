@@ -5,5 +5,5 @@ export const Route = createFileRoute('/admin/teachers/$teacherId_/earnings')({ c
 
 function EarningsRoute() {
   const { teacherId } = Route.useParams();
-  return <TeacherEarningsPage teacherId={teacherId} />;
+  return <TeacherEarningsPage key={teacherId} teacherId={teacherId} />;
 }

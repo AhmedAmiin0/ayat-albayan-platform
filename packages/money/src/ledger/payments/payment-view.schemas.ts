@@ -27,6 +27,14 @@ export const paymentViewSchema = z.object({
   invoice_id: z.string().nullable(),
 });
 
+/**
+ * The answer of POST /payments. `replayed`: an earlier send of this clientRequestId booked it. Only
+ * a client that names the key in X-AB-Answers gets it: installed apps may refuse a key they lack.
+ */
+export const paymentRecordedSchema = paymentViewSchema.extend({
+  replayed: z.boolean().optional(),
+});
+
 /** A signed attachment (1 h); a pre-attachments payment shows receipt_path as legacy 'receipt'. */
 export const paymentAttachmentViewSchema = z.object({
   id: z.string(),
@@ -54,6 +62,7 @@ export const paymentsPageSchema = pageOf(paymentViewSchema).extend({
 });
 
 export type PaymentView = z.infer<typeof paymentViewSchema>;
+export type PaymentRecorded = z.infer<typeof paymentRecordedSchema>;
 export type PaymentAttachmentView = z.infer<typeof paymentAttachmentViewSchema>;
 export type PeriodTotal = z.infer<typeof periodTotalSchema>;
 export type PaymentsPage = z.infer<typeof paymentsPageSchema>;

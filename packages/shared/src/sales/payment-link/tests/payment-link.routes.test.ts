@@ -69,12 +69,12 @@ describe('paymentLinkRoutes', () => {
     expect(paymentLinkRoutes.quote.response.parse(open)).toEqual(open);
   });
 
-  it('refuses a link of an unknown status, kind, package or duration', () => {
+  it('refuses a link of an unknown status, kind or package, or of no length', () => {
     const r = paymentLinkRoutes.list.response;
     expect(r.safeParse([{ ...link, status: 'processing' }]).success).toBe(false);
     expect(r.safeParse([{ ...link, kind: 'gift' }]).success).toBe(false);
     expect(r.safeParse([{ ...link, package: '5' }]).success).toBe(false);
-    expect(r.safeParse([{ ...link, duration: 50 }]).success).toBe(false);
+    expect(r.safeParse([{ ...link, duration: 0 }]).success).toBe(false);
   });
 
   it('leaves the fx internals and the quote source out of the quote it answers', () => {

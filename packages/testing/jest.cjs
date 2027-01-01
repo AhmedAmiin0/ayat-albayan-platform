@@ -12,6 +12,7 @@ const TRANSFORMED = [
   'standard-navigation',
   '@supabase/.*',
   '@ab/.*',
+  'fast-check',
 ];
 
 module.exports = {

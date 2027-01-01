@@ -28,8 +28,13 @@ describe('sales assign calls', () => {
     );
   });
 
-  it('throws bad_response for a person row beyond the contract', async () => {
+  it('never hands on a phone the contract does not name', async () => {
     const { client } = clientAnswering([{ ...PERSON, phone: '+966500000000' }]);
+    await expect(salesAssignCalls(client).people()).resolves.toEqual([PERSON]);
+  });
+
+  it('throws bad_response for a person row without a name', async () => {
+    const { client } = clientAnswering([{ ...PERSON, name: undefined }]);
     const failure = await salesAssignCalls(client)
       .people()
       .catch((e: unknown) => e);

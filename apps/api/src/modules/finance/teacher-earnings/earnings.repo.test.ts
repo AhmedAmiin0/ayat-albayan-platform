@@ -69,6 +69,17 @@ describe('EarningsQueries', () => {
     expect(await new EarningsRepo(db).record({})).toEqual({ payment_id: 'p', replayed: true });
   });
 
+  it('addReceipt writes only on a payment that has none', async () => {
+    const t = 'teacher_payments';
+    const { db, argsOf } = fakeDb({ [t]: [{ data: null }, { error: err('XX000', 'boom') }] });
+    const repo = new EarningsRepo(db);
+    await repo.addReceipt('p', 't/late.png');
+    expect(argsOf(t, 'update')).toEqual([{ receipt_path: 't/late.png' }]);
+    expect(argsOf(t, 'eq')).toEqual(['id', 'p']);
+    expect(argsOf(t, 'is')).toEqual(['receipt_path', null]);
+    await expect(repo.addReceipt('p', 't/late.png')).rejects.toThrow('db error');
+  });
+
   it('paidOnLessons sums piasters per lesson, in chunks of 100 ids', async () => {
     const ids = Array.from({ length: 150 }, (_, i) => `l${i}`);
     const rows = [{ data: [{ lesson_id: 'l1', paid_amount: 0.1 }] }, { data: [{ lesson_id: 'l1', paid_amount: 0.2 }] }];

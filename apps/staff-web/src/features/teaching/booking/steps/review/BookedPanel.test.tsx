@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { BookedPanel, type BookedPanelProps } from './BookedPanel';
 import { mockCall } from '@ab/testing/mock-call';
+import { WEEKLY } from '@/features/finance/subscriptions/money-fixture';
 
 const mockApi = mockCall();
 vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
@@ -74,7 +75,7 @@ describe('BookedPanel after «اشترك» from the chat (R-SUB-01)', () => {
     mockApi.onWrite(async ({ method: _m, path }) =>
       path === '/subscriptions/quote'
         ? Promise.reject(new Error('no quote in this test'))
-        : { id: 'sub-1' },
+        : WEEKLY,
     );
     fireEvent.click(screen.getByRole('button', { name: t.inbox.subscription.make }));
     const dialog = within(screen.getByRole('dialog', { name: t.subscriptions.new }));
@@ -121,7 +122,7 @@ describe('BookedPanel invoice and makeup (R-SCH-10, R-PAY-03)', () => {
     mockApi.onWrite(async ({ method: _m, path }) =>
       path === '/subscriptions/quote'
         ? Promise.reject(new Error('no quote in this test'))
-        : { id: 'sub-1' },
+        : WEEKLY,
     );
     renderPanel({ kind: 'package', subscribeFor: [{ id: 's-new', name: 'جود', code: null }] });
     expect(await screen.findByRole('button', { name: t.booking.invoice.view })).toBeTruthy();

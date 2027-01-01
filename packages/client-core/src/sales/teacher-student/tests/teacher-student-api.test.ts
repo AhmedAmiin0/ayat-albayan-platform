@@ -49,8 +49,13 @@ describe('teacher student file calls', () => {
     ]);
   });
 
-  it('throws bad_response for a head that carries money', async () => {
+  it('never hands on a price', async () => {
     const { client } = clientAnswering({ ...HEAD, price: 100 });
+    await expect(teacherStudentFileCalls(client).head(ID)).resolves.toEqual(HEAD);
+  });
+
+  it('throws bad_response for a head without a status', async () => {
+    const { client } = clientAnswering({ ...HEAD, status: undefined });
     const failure = await teacherStudentFileCalls(client)
       .head(ID)
       .catch((e: unknown) => e);

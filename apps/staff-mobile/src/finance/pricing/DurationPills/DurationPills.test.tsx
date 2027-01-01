@@ -18,3 +18,12 @@ test('any other plan: 30, 45 and 60 only', async () => {
   expect(screen.getAllByRole('radio')).toHaveLength(3);
   expect(screen.queryByRole('radio', { name: d['90'] })).toBeNull();
 });
+
+test('no length chosen: no pill is checked and the line below says why', async () => {
+  const onChange = jest.fn();
+  await render(<DurationPills title="المدة" plan="standard" value={null} onChange={onChange} />);
+  expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+  expect(screen.getByText(t.pricing.durationOpen)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', { name: d['45'] }));
+  expect(onChange).toHaveBeenCalledWith('45');
+});

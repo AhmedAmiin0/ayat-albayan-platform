@@ -7,17 +7,16 @@ import {
   raisedCard,
   type,
   useClockCycle,
-  useNow,
   useTheme,
   AppText,
   Button,
   ErrorLine,
   Note,
 } from '@ab/mobile-kit';
-import { useViewerTz } from '@/core/lib/clock';
 import { useResendLink } from '@/short-links/api/link-hooks';
 import { LinkChip } from '@/short-links/ui/LinkChip';
 import { expiryLine, usageLine, whenText } from '@/short-links/ui/link-words';
+import { useLinkViewer } from '@/short-links/ui/use-link-viewer';
 
 const D = () => t.shortLinks.detail;
 
@@ -83,7 +82,7 @@ function SendFacts({ link }: { link: ShortLinkDetail }) {
 /** The visits against the limit, when it ends, and the WhatsApp sends (board LinkXStaffDetail). */
 export function FactsCard({ link }: { link: ShortLinkDetail }) {
   const { color } = useTheme();
-  const viewer = { now: useNow(), tz: useViewerTz() };
+  const viewer = useLinkViewer();
   const cycle = useClockCycle();
   return (
     <View style={{ ...raisedCard(color, 20), gap: 12, padding: 16 }}>

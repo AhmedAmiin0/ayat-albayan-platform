@@ -34,9 +34,12 @@ describe('courseChangeRoutes (R-SCH-04)', () => {
     expect(courseChangeRoutes.view.response.parse(view)).toEqual(view);
   });
 
-  it('refuses a course with a length the slots never offer', () => {
-    const view = { student: STUDENT, course: { ...COURSE, durationMin: 50 } };
-    expect(courseChangeRoutes.view.response.safeParse(view).success).toBe(false);
+  it('reads a course of 40-minute lessons and refuses one of no length', () => {
+    const { response } = courseChangeRoutes.view;
+    const later = { student: STUDENT, course: { ...COURSE, durationMin: 40 } };
+    expect(response.parse(later)).toEqual(later);
+    const none = { student: STUDENT, course: { ...COURSE, durationMin: 0 } };
+    expect(response.safeParse(none).success).toBe(false);
   });
 
   it('answers the check with its clashes, lessons left and new last day', () => {

@@ -3,7 +3,7 @@ import { ExpensesByCategory, FinanceByMonth, FinanceTotals } from '@/features/re
 import { ExportsPanel } from '@/features/reporting/exports';
 import { MoneyKpis } from '@/features/finance/finance/MoneyKpis';
 import type { FinanceSummaryPageProps } from './FinanceSummaryPage.types';
-import { FINANCE_TABS_ID, financeTabs } from './finance-tabs';
+import { FINANCE_TABS_ID } from './finance-tabs';
 import { useFinanceSummaryPage } from './use-finance-summary-page';
 
 /**
@@ -11,7 +11,7 @@ import { useFinanceSummaryPage } from './use-finance-summary-page';
  * balances, so the year picker sits with the tabs it changes (docs/66 UX-R2-37).
  */
 export function FinanceSummaryPage({ year, onYear, tab, onTab }: FinanceSummaryPageProps) {
-  const v = useFinanceSummaryPage({ year });
+  const v = useFinanceSummaryPage({ year, tab });
   return (
     <>
       <PageHead>
@@ -32,18 +32,18 @@ export function FinanceSummaryPage({ year, onYear, tab, onTab }: FinanceSummaryP
         </Field>
         <Tabs
           label={t.finance.tabs.label}
-          tabs={financeTabs()}
-          value={tab}
+          tabs={v.tabs}
+          value={v.tab}
           onChange={onTab}
           idPrefix={FINANCE_TABS_ID}
         />
       </div>
-      <TabPanel idPrefix={FINANCE_TABS_ID} value={tab}>
-        {tab === 'exports' && <ExportsPanel period={v.period} month={v.month} />}
-        {tab !== 'exports' && (
+      <TabPanel idPrefix={FINANCE_TABS_ID} value={v.tab}>
+        {v.tab === 'exports' && <ExportsPanel period={v.period} month={v.month} />}
+        {v.tab !== 'exports' && (
           <QueryState query={v.summary} rows={4}>
             {(data) =>
-              tab === 'month' ? (
+              v.tab === 'month' ? (
                 <div className="grid gap-8">
                   <FinanceTotals finance={data.finance} />
                   <FinanceByMonth months={data.finance.by_month} currency={data.finance.currency} />

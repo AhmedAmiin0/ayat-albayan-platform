@@ -2,7 +2,7 @@ import { PAYOUT_STATUSES } from '@ab/catalog';
 import { payoutStatusStyle } from '@ab/money';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { currentMonth } from '@/finance/shared/month';
+import { lastMonth } from '@/finance/shared/month';
 import { MonthPicker } from '@/finance/shared/MonthPicker';
 import { LazyList, t } from '@ab/mobile-kit';
 import { LoadState } from '@/sales-money/components/LoadState';
@@ -25,7 +25,11 @@ interface StatementsPanelProps {
 }
 
 export function StatementsPanel({ assistants, assistantId = '', can, onNotice }: StatementsPanelProps) {
-  const [filter, setFilter] = useState<StatementFilter>({ assistantId, month: currentMonth(), status: '' });
+  const [filter, setFilter] = useState<StatementFilter>({
+    assistantId,
+    month: lastMonth(),
+    status: '',
+  });
   const [payingId, setPayingId] = useState<string | null>(null);
   const set = (patch: Partial<StatementFilter>) => setFilter((f) => ({ ...f, ...patch }));
   const chosen = assistantId || filter.assistantId;

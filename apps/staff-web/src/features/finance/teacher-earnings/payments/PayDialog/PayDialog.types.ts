@@ -6,6 +6,8 @@ export interface PayDialogProps {
   selected: ReadonlyMap<string, TeacherEarningView>;
   /** The teacher's whole outstanding balance (used when no session is ticked). */
   outstanding: number;
+  /** All that the teacher was paid so far. */
+  paid: number;
   onClose: () => void;
   onSaved: (replayed: boolean) => void;
 }

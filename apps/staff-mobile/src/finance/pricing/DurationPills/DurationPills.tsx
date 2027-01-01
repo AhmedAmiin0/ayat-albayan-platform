@@ -1,4 +1,5 @@
-import { FilterPills, Section } from '@ab/mobile-kit';
+import { FilterPills, Section, t } from '@ab/mobile-kit';
+import { Note } from '@/core/ui/feedback/Note';
 import { durationPills } from '@/finance/pricing/duration-pills';
 import type { DurationPillsProps } from './DurationPills.types';
 
@@ -13,6 +14,7 @@ export function DurationPills({ title, plan, value, onChange }: DurationPillsPro
         accessibilityLabel={title}
         role="radiogroup"
       />
+      {value === null ? <Note>{t.pricing.durationOpen}</Note> : null}
     </Section>
   );
 }

@@ -1,8 +1,3 @@
-import { chatBinding, type SalesPaymentView } from '@ab/shared';
-import { cancelOffered } from '@ab/money';
-import { useLocalSearchParams } from 'expo-router';
-import { backWithin } from '@/core/nav/back-within';
-import { useState } from 'react';
 import {
   t,
   BackButton,
@@ -12,31 +7,17 @@ import {
   Screen,
   ScreenHeader,
   KeyboardScroll,
+  Notice,
 } from '@ab/mobile-kit';
-import { CancelPackage } from '@/payments';
-import { inTree, useTreeBase } from '@/core/nav/tree-base';
-import { chosenOpen, openPackages, useSalesFamily } from '@/sales-subscribe/lib/family';
-import { salesKeys } from '@/core/lib/keys';
-import { cancelSalesPackage } from '@/sales-subscribe/hooks/use-sales-subscribe';
 import { OpenPackagePicker } from '@/sales-subscribe/components/OpenPackagePicker';
 import { TransferDone } from '@/sales-subscribe/components/TransferDone';
-import { TransferForm } from '@/sales-subscribe/components/TransferForm';
-
-type Params = { phone?: string; subscriptionId?: string };
+import { bookedText } from '@/sales-subscribe/lib/package-text';
+import { OwedTransfer } from './OwedTransfer';
+import { useSalesTransferScreen } from './use-sales-transfer-screen';
 
 /** Bank transfer for her owed package (R-ASST-04); a paid trial makes the student subscribed. */
 export function SalesTransferScreen() {
-  const params = useLocalSearchParams<Params>();
-  const phone = params.phone ?? '';
-  const family = useSalesFamily(phone);
-  const open = openPackages(family.data);
-  const [picked, setPicked] = useState(params.subscriptionId);
-  const [done, setDone] = useState<SalesPaymentView | null>(null);
-  const sub = chosenOpen(open, picked);
-  // A child not hers (sales.renew_any, docs/16 row 38) gets the transfer only, never cancel.
-  const bind = sub ? chatBinding(family.data?.students ?? [], { studentId: sub.student.id, phone }) : {};
-  const base = useTreeBase();
-  const back = () => backWithin(inTree(base, '/inbox'));
+  const v = useSalesTransferScreen();
   return (
     <Screen>
       <KeyboardScroll
@@ -46,29 +27,19 @@ export function SalesTransferScreen() {
       >
         <ScreenHeader
           title={t.salesMoney.stepTransfer}
-          {...(sub ? { subtitle: `${sub.student.name} · ${ltr(sub.student.code)}` } : {})}
-          leading={<BackButton onPress={back} />}
+          {...(v.sub ? { subtitle: `${v.sub.student.name} · ${ltr(v.sub.student.code)}` } : {})}
+          leading={<BackButton onPress={v.back} />}
         />
-        {done ? (
-          <TransferDone payment={done} onDone={back} />
-        ) : family.isError ? (
-          <ErrorState onRetry={() => void family.refetch()} />
-        ) : !family.data ? null : open.length === 0 ? (
-          <EmptyState title={family.data.students.length ? t.salesMoney.nothingDue : t.salesMoney.noOwnStudents} />
-        ) : (
-          <>
-            <OpenPackagePicker packages={open} value={sub} onChange={setPicked} />
-            {sub && cancelOffered(sub) && !bind.phone ? (
-              <CancelPackage
-                subscriptionId={sub.id}
-                key={`cancel-${sub.id}`}
-                cancel={cancelSalesPackage(sub.id)}
-                stale={[salesKeys.family(phone)]}
-              />
-            ) : null}
-            {sub ? <TransferForm key={sub.id} sub={sub} phone={phone} bind={bind} onDone={setDone} /> : null}
-          </>
-        )}
+        {v.others.booked.map((payment) => (
+          <Notice key={payment.id} message={bookedText(payment)} />
+        ))}
+        {v.done ? <TransferDone {...v.done} rest={v.rest} onDone={v.back} /> : null}
+        {v.done && v.others.entered ? (
+          <OpenPackagePicker packages={v.packages} value={v.sub} onChange={v.pick} hideDue />
+        ) : null}
+        {v.phase === 'failed' ? <ErrorState onRetry={v.retry} /> : null}
+        {v.phase === 'nothing' ? <EmptyState title={v.nothing} /> : null}
+        {v.phase === 'owed' ? <OwedTransfer view={v} /> : null}
       </KeyboardScroll>
     </Screen>
   );

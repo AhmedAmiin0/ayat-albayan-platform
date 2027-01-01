@@ -15,6 +15,7 @@ import { call } from '@ab/web-kit';
 import { moneyKeys } from '@/features/finance/keys';
 import { studentKeys } from '@/features/people/keys';
 import { sortFilterParams, type FilterSearch, type SortSearch } from '@/lib/list/list-search';
+import { staleAfterWrite } from '@/lib/query';
 
 // apps/api/src/modules/subscriptions (docs/11 §6). The client never prices: the price shown and
 // stored both come from the API's catalog quote.
@@ -29,7 +30,7 @@ export async function refreshMoneyWrite(
   moneyKey: QueryKey = MONEY_KEY,
 ): Promise<void> {
   const keys = [moneyKey, studentKeys.all];
-  await Promise.all(keys.map((queryKey) => client.invalidateQueries({ queryKey })));
+  await Promise.all(keys.map((queryKey) => staleAfterWrite(client, queryKey)));
 }
 
 export const PAGE_SIZE = 20;

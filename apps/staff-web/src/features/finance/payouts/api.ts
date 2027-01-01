@@ -1,5 +1,5 @@
 import { currentServerNow, payoutCalls, teacherEarningCalls } from '@ab/client-core';
-import { riyadhToday } from '@ab/time';
+import { addCalendarMonths, riyadhToday } from '@ab/time';
 import { queryOptions } from '@tanstack/react-query';
 import { call } from '@ab/web-kit';
 import { moneyKeys } from '@/features/finance/keys';
@@ -40,4 +40,9 @@ export const earningsSummaryQuery = () =>
 export function currentMonth(now = currentServerNow()): string {
   // academy day (docs/34 b): the payroll month is a Riyadh month
   return riyadhToday(now).slice(0, 7);
+}
+
+/** The month that ended: what is paid now, as a payout waits for its month to be over. */
+export function lastMonth(now = currentServerNow()): string {
+  return addCalendarMonths(currentMonth(now), -1).slice(0, 7);
 }

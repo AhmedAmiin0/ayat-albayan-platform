@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
+import { MANAGED_KIND } from '@/modules/platform/short-links';
 import {
   familyOfPhoneRow,
   phoneSources,
@@ -23,6 +24,8 @@ export interface PhoneOwner {
 }
 
 const PERSON = 'id, full_name, role, phone_e164';
+/** The owner filter's list; an academy has far fewer people who make links. */
+const OWNERS_MAX = 200;
 /** LIKE pattern: `%`, `_` and `\` escaped. */
 const like = (s: string): string => `%${s.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
@@ -53,6 +56,20 @@ export class LinkPeopleRepo {
       .limit(20);
     if (error) throw pgError(error);
     return data;
+  }
+
+  /** Everyone who made a managed link, by name: one link per person is enough to know it. */
+  async owners(): Promise<Pick<PersonRow, 'id' | 'full_name'>[]> {
+    const { data, error } = await this.db
+      .from('profiles')
+      .select('id, full_name, links:short_links!short_links_created_by_fkey!inner(code)')
+      .eq('links.kind', MANAGED_KIND)
+      .limit(1, { referencedTable: 'links' })
+      .order('full_name')
+      .order('id')
+      .limit(OWNERS_MAX);
+    if (error) throw pgError(error);
+    return data.map(({ id, full_name }) => ({ id, full_name }));
   }
 
   /** Each profile's phone on file (the first source that has one), for the WhatsApp send. */

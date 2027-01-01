@@ -82,6 +82,13 @@ describe('useStaffPresence + StaffPresenceBody: «حالة الفريق» (docs/
     expect(region().textContent).toContain(p.staffOnline.replace('{n}', '1'));
   });
 
+  it('a role this build does not know: the name without a role word', async () => {
+    answer({ enabled: true, staff: [{ ...row('منى', 'admin', null), role: null }] });
+    show();
+    const item = await within(region()).findByRole('listitem');
+    expect(item.textContent).toBe(`منى${p.staffNever}`);
+  });
+
   it('tells the watch who the viewer is, so their own row opens no second channel', async () => {
     answer({ enabled: true, staff: [row('me', 'admin', null), row('سالم', 'teacher', null)] });
     show();

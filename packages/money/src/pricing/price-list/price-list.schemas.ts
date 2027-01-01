@@ -1,10 +1,9 @@
 import { z } from 'zod';
-import { PRICING_DURATIONS } from '../catalog';
 import { CURRENCY_ISOS, SITE_COUNTRIES } from '../currency';
 import { fxRateSchema, quoteSchema } from '../quote/quote.schemas';
 
 const groupSchema = z.object({
-  duration: z.literal(PRICING_DURATIONS),
+  duration: z.int().positive(),
   /** Every package at this duration, in site order. */
   packages: z.array(quoteSchema),
 });
