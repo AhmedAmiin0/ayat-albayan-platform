@@ -1,13 +1,22 @@
+import { LEAVE_ANSWER_MAX_AGE_MS } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { readChunked } from '@/common/db/read-all';
+import { readChunked, readChunkedAll } from '@/common/db/read-all';
 import { HrPartGate } from '@/modules/platform/hr-gate';
 import type { OpenEndedLesson } from '@/modules/teaching/lessons/auto-held/auto-held.plan';
 import { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 
+interface Ended {
+  from: Date;
+  until: Date;
+}
+
+const latest = (a: Date, b: Date): Date => (a.getTime() >= b.getTime() ? a : b);
+
 /**
- * The outcome job's reads, without the lessons of a leave that nobody decided: while the leave
- * lessons part is on, those stay open until somebody answers or a report comes (docs/83 §5.8).
+ * The outcome job's reads while the leave lessons part is on (docs/83-hr.md §5.8): without the
+ * lessons of a leave that nobody decided, and with the older ones answered «as usual», whose answer
+ * may come after the job's own 14 days.
  */
 @Injectable()
 export class LeaveAutoHeldRepo extends AutoHeldRepo {
@@ -18,11 +27,36 @@ export class LeaveAutoHeldRepo extends AutoHeldRepo {
     super(leaves);
   }
 
-  override async openEnded(w: { from: Date; until: Date }): Promise<OpenEndedLesson[]> {
-    const ended = await super.openEnded(w);
-    if (!(await this.gate.on('leave_lessons'))) return ended;
+  override async openEnded(w: Ended): Promise<OpenEndedLesson[]> {
+    const recent = await super.openEnded(w);
+    if (!(await this.gate.on('leave_lessons'))) return recent;
+    const ended = [...(await this.answeredLate(w)), ...recent];
     const undecided = await this.undecided(ended.map((lesson) => lesson.id));
     return ended.filter((lesson) => !undecided.has(lesson.id));
+  }
+
+  /** Never one that ended before the job's own start (outcomesSince), as in its usual window. */
+  private async answeredLate({ from: until, until: last }: Ended): Promise<OpenEndedLesson[]> {
+    const oldest = new Date(last.getTime() - LEAVE_ANSWER_MAX_AGE_MS);
+    const from = latest(await this.outcomesSince(), oldest);
+    if (from.getTime() >= until.getTime()) return [];
+    const older = await super.openEnded({ from, until: new Date(until.getTime() - 1) });
+    const kept = await this.kept(older.map((lesson) => lesson.id));
+    return older.flatMap((l) => (kept.has(l.id) ? [{ ...l, keptInLeave: true }] : []));
+  }
+
+  private async kept(lessonIds: readonly string[]): Promise<ReadonlySet<string>> {
+    const rows = await readChunkedAll(lessonIds, (chunk, from, to) =>
+      this.leaves
+        .from('audit_log')
+        .select('entity_id')
+        .eq('entity', 'lessons')
+        .eq('action', 'kept_in_leave')
+        .in('entity_id', chunk)
+        .order('id')
+        .range(from, to),
+    );
+    return new Set(rows.map((row) => row.entity_id));
   }
 
   private async undecided(lessonIds: readonly string[]): Promise<ReadonlySet<string>> {

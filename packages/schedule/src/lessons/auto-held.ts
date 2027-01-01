@@ -9,6 +9,11 @@ import { isOpenLesson } from './state-machine';
 const MINUTE = 60_000;
 export const AUTO_HELD_GRACE_MS = 30 * MINUTE;
 export const AUTO_HELD_MAX_AGE_MS = 14 * 24 * 60 * MINUTE;
+/**
+ * How long a lesson in a leave waits for the office's answer, and how late the job still settles
+ * one answered «as usual» (docs/83-hr.md §5.2, §5.8).
+ */
+export const LEAVE_ANSWER_MAX_AGE_MS = 90 * 24 * 60 * MINUTE;
 /** The audit `after.reason` of an automatic held mark, which also makes a lesson correctable. */
 export const AUTO_HELD_REASON = 'auto_held';
 /**
@@ -33,11 +38,16 @@ export interface AutoHeldCandidate {
   ends_at: string;
   /** Per student on the lesson: when their current package starts (null = none, e.g. a trial). */
   packageStarts: readonly (Date | null)[];
+  /** Answered «as usual» in a leave: it may have waited for that answer past the 14 days. */
+  keptInLeave?: boolean | undefined;
 }
 
-const inWindow = (endsAt: number, now: Date, graceMs: number): boolean => {
-  const { from, until } = autoHeldWindow(now, graceMs);
-  return endsAt >= from.getTime() && endsAt <= until.getTime();
+const isRipe = (endsAt: number, now: Date, graceMs: number): boolean =>
+  endsAt <= autoHeldWindow(now, graceMs).until.getTime();
+
+const isRecent = ({ ends_at, keptInLeave }: AutoHeldCandidate, now: Date): boolean => {
+  const maxAgeMs = keptInLeave ? LEAVE_ANSWER_MAX_AGE_MS : AUTO_HELD_MAX_AGE_MS;
+  return Date.parse(ends_at) >= now.getTime() - maxAgeMs;
 };
 
 const afterPackageStart =
@@ -45,7 +55,7 @@ const afterPackageStart =
   (start: Date | null): boolean =>
     start === null || endsAt >= start.getTime();
 
-/** Due when still open, ended 30 min to 14 days ago, after every student's package start. */
+/** Due when still open, ended long enough and not too long ago, in every student's package. */
 export function isAutoHeldDue(
   lesson: AutoHeldCandidate,
   now: Date,
@@ -54,7 +64,8 @@ export function isAutoHeldDue(
   const endsAt = Date.parse(lesson.ends_at);
   return (
     isOpenLesson(lesson.status) &&
-    inWindow(endsAt, now, graceMs) &&
+    isRipe(endsAt, now, graceMs) &&
+    isRecent(lesson, now) &&
     lesson.packageStarts.every(afterPackageStart(endsAt))
   );
 }

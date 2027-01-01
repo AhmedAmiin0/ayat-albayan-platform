@@ -5,7 +5,7 @@
 -- 1. lessons_undecided_in_leave(lessons): of these, the ones still open inside a leave of their
 --    teacher that nobody answered «as usual», by the words of leaves_with_open_lessons (what is
 --    in a leave, for whom a lesson is, when an answer counts). The job that settles ended lessons
---    leaves them alone; it looks no further back than that list, so there is no bound here.
+--    leaves them alone at any age, so there is no bound here.
 -- 2. lesson_at_same_hour(lesson): the lesson that took the place of a moved one at the same hour,
 --    also after a second stand-in or a lesson given back; null when it was not moved, or when the
 --    hour changed. A link sent before the change opens that lesson. The walk goes by the index

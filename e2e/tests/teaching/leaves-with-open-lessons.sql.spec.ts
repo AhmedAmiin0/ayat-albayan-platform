@@ -108,13 +108,13 @@ test.describe('leaves with open lessons', () => {
     });
   });
 
-  test('begun or ended, in a leave that is over too: on the list for 14 days', async () => {
+  test('begun or ended, in a leave that is over too: on the list for 90 days', async () => {
     await rolledBack(async (tx) => {
       const { id, lesson, open } = await onLeave(tx);
       const now = Date.now();
-      await leave(tx, { teacher: id, from: now - 20 * DAY, to: now - 13 * DAY });
-      await lesson(now - 14 * DAY - 50 * MIN);
-      const ended = await lesson(now - 14 * DAY + 10 * MIN);
+      await leave(tx, { teacher: id, from: now - 96 * DAY, to: now - 89 * DAY });
+      await lesson(now - 90 * DAY - 50 * MIN);
+      const ended = await lesson(now - 90 * DAY + 10 * MIN);
       expect(await open()).toEqual([[ended]]);
       await leave(tx, { teacher: id, from: now - DAY, to: now + HOUR });
       const begun = await lesson(now - 10 * MIN);

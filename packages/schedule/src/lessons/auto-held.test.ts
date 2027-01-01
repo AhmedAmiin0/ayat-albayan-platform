@@ -41,6 +41,14 @@ describe('isAutoHeldDue', () => {
     expect(isAutoHeldDue(lesson({ ends_at: minutesAgo(14 * 24 * 60 + 1) }), NOW)).toBe(false);
   });
 
+  it('one answered «as usual» in a leave is held for as long as the answer may come', () => {
+    const kept = (minutes: number) => lesson({ ends_at: minutesAgo(minutes), keptInLeave: true });
+    expect(isAutoHeldDue(kept(15 * 24 * 60), NOW)).toBe(true);
+    expect(isAutoHeldDue(kept(90 * 24 * 60), NOW)).toBe(true);
+    expect(isAutoHeldDue(kept(90 * 24 * 60 + 1), NOW)).toBe(false);
+    expect(isAutoHeldDue(kept(29), NOW)).toBe(false);
+  });
+
   it('only lessons that end after the start of every student’s current package', () => {
     const starts = (iso: string | null) => ({
       packageStarts: [iso === null ? null : new Date(iso)],

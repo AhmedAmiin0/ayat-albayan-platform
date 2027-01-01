@@ -1,4 +1,4 @@
-import { AUTO_HELD_MAX_AGE_MS, OPEN_LESSON_STATUSES } from '@ab/schedule';
+import { LEAVE_ANSWER_MAX_AGE_MS, OPEN_LESSON_STATUSES } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
 import { staffMigration } from '@/modules/people/staff/tests/staff-migrations.test-util';
 
@@ -58,9 +58,10 @@ describe('what a leave leaves open, and where an old link leads (docs/83-hr.md Â
     expect(keep).toContain(given);
   });
 
-  it('the list looks as far back as the job that settles ended lessons', () => {
-    const days = AUTO_HELD_MAX_AGE_MS / 86_400_000;
+  it('the list waits as long for an answer as the job still settles one', () => {
+    const days = LEAVE_ANSWER_MAX_AGE_MS / 86_400_000;
     expect(list).toContain(`l.ends_at >= now() - interval '${days} days'`);
+    expect(list).toContain(`l.starts_at >= now() - interval '${days + 1} days'`);
     expect(list).toContain(`o.ends_at >= now() - interval '${days} days'`);
     expect(list).not.toContain('l.starts_at > now()');
   });

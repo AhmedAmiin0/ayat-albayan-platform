@@ -4,13 +4,12 @@
 -- 1. leaves_with_open_lessons(time_off): one row per leave that still has open lessons, computed
 --    and never stored. A lesson is in a leave when the two overlap at all; both are instants, so
 --    no zone is needed here. A lesson that began or ended stays on the list until it is answered
---    or closed, for the 14 days the job that settles ended lessons looks back
---    (AUTO_HELD_MAX_AGE_MS). Left out: lessons that are not open, lessons without a student, and
+--    or closed, for 90 days (LEAVE_ANSWER_MAX_AGE_MS), as the office's own work list does. Left out: lessons that are not open, lessons without a student, and
 --    lessons answered «as usual». A lesson in two leaves is under the earlier. One row a leave:
 --    PostgREST's row limit can never cut a list of lessons. With an id, only that leave, or no
 --    row when it has nothing open.
 --    starts_at is indexed with the teacher and ends_at is not, and no lesson runs longer than a
---    day: the bound of 15 days on the start changes no answer.
+--    day: the bound of 91 days on the start changes no answer.
 -- 2. taught_teachers(students): the teachers each student has had a held lesson with.
 -- 3. keep_lesson_in_leave(lesson, time_off, actor, expected_starts_at): the answer «as usual», one
 --    audit row. It locks the lesson first, so of two people who decide it at once the second reads
@@ -44,10 +43,10 @@ create or replace function public.leaves_with_open_lessons(p_time_off uuid defau
         on l.teacher_id = o.teacher_id
        and l.starts_at < o.ends_at
        and l.ends_at > o.starts_at
-       and l.ends_at >= now() - interval '14 days'
-       and l.starts_at >= now() - interval '15 days'
+       and l.ends_at >= now() - interval '90 days'
+       and l.starts_at >= now() - interval '91 days'
        and l.status in ('scheduled', 'confirmed')
-     where o.ends_at >= now() - interval '14 days'
+     where o.ends_at >= now() - interval '90 days'
        and (p_time_off is null or o.teacher_id = (
              select asked.teacher_id from public.teacher_time_off asked
               where asked.id = p_time_off))
