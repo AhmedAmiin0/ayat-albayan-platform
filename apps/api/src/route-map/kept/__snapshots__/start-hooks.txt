@@ -41,6 +41,7 @@ LessonRingListener onModuleInit
 LessonRoomListener onModuleInit
 LinkExpiryJob onApplicationBootstrap
 MeetingInviteListener onModuleInit
+MeetingLiveListener onModuleInit
 MeetingMaxDurationJob onApplicationBootstrap
 MessageSender onApplicationBootstrap
 NumbersConfig onModuleInit

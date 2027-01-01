@@ -1,6 +1,6 @@
 import { formatPhone } from '@ab/core';
-import { fireEvent, screen } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { renderAt } from '@/test/render-at';
 import { WhatsAppSignIn } from './WhatsAppSignIn';
@@ -19,6 +19,7 @@ const box = (n: number) => screen.getByLabelText(t.familyAuth.codeDigit.replace(
 beforeEach(() => {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('ar');
 });
+afterEach(() => vi.useRealTimers());
 
 // Matches the family app (#741, #752): a refused code empties the boxes and refocuses the first.
 it('the code step: the number, the sixth digit signs in, a refused code empties', async () => {
@@ -43,13 +44,15 @@ it('the code step: resend waits for its countdown, «غيّر الرقم» goes 
   renderAt(<WhatsAppSignIn />);
   const phone = await screen.findByLabelText(t.familyAuth.phone);
   fireEvent.change(phone, { target: { value: '0500000005' } });
-  fireEvent.click(screen.getByRole('button', { name: t.familyAuth.sendCode }));
-  await screen.findByRole('heading', { name: t.familyApp.signIn.codeTitle });
+  // The countdown stands still: on the real clock a slow machine is already at 59.
+  vi.useFakeTimers();
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: t.familyAuth.sendCode })));
+  expect(screen.getByRole('heading', { name: t.familyApp.signIn.codeTitle })).toBeTruthy();
   expect(request).toHaveBeenLastCalledWith(PHONE);
   const counting = t.familyAuth.resendIn.replace('{seconds}', '60');
   const names = screen.getAllByRole('button').map((b) => b.textContent);
   expect(names.slice(-2)).toEqual([counting, t.familyAuth.changePhone]);
   expect(screen.getByRole('button', { name: counting })).toHaveProperty('disabled', true);
   fireEvent.click(screen.getByRole('button', { name: t.familyAuth.changePhone }));
-  expect(await screen.findByLabelText(t.familyAuth.phone)).toBeTruthy();
+  expect(screen.getByLabelText(t.familyAuth.phone)).toBeTruthy();
 });

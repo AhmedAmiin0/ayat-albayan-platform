@@ -22,7 +22,11 @@ vi.mock('@ab/web-kit/classroom/room/mushaf/stage/PageWord/use-page-word', async 
   };
 });
 
-describe('a mark re-renders only its word (the real page word)', () => {
+// What is counted here is the React Compiler's work, and a coverage run leaves the compiler out
+// (packages/config/vite.js).
+const isCompilerOff = import.meta.env.MODE === 'coverage';
+
+describe.skipIf(isCompilerOff)('a mark re-renders only its word (the real page word)', () => {
   it('marking, pointing and picking a tool leave the other words alone', async () => {
     const { mushaf } = openStage({ me: LEAD });
     await drawn();

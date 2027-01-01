@@ -1,4 +1,4 @@
-import { mushafWordLabel, type MushafWordView } from '@ab/client-core/mushaf';
+import { mushafWordLabel, type MushafWordView, type WordLabelWords } from '@ab/client-core/mushaf';
 import type { WordKey } from '@ab/shared';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
@@ -9,15 +9,22 @@ const BASE =
   'cursor-pointer rounded-sm border-b-2 border-transparent px-0.5 transition-colors ' +
   'motion-reduce:transition-none disabled:cursor-default';
 
-/** The pointer's name shown above the word. */
-export const pointerTag = (view: MushafWordView): string | null =>
-  view.pointer === null ? null : t.mushaf.pointer[view.pointer];
+type PointerNames = WordLabelWords['pointer'];
 
-const WORDS = { ...t.mushaf, number: mushafNumber };
+/** The pointer's name shown above the word. */
+export const pointerTag = (view: MushafWordView, names: PointerNames): string | null =>
+  view.pointer === null ? null : names[view.pointer];
+
+interface LabelAt {
+  word: WordKey;
+  text: string;
+  /** How the room calls who points. */
+  pointer: PointerNames;
+}
 
 /** The word and its verse, then its mark, its shading and who points at it. */
-export const wordLabel = (view: MushafWordView, at: { word: WordKey; text: string }): string =>
-  mushafWordLabel(view, at, WORDS);
+export const wordLabel = (view: MushafWordView, { pointer, ...at }: LabelAt): string =>
+  mushafWordLabel(view, at, { ...t.mushaf, pointer, number: mushafNumber });
 
 export const wordClass = (view: MushafWordView): string =>
   cn(

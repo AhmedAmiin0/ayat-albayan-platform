@@ -124,12 +124,12 @@ export class InternalMeetingJoinService {
     return meeting;
   }
 
-  private mint(
+  private async mint(
     input: { meeting: MeetingRow; role: JoinRole; name: string },
     now: Date,
-  ): RoomJoinResult {
-    const config = this.admission.livekit();
+  ): Promise<RoomJoinResult> {
     const room = meetingRoomName(input.meeting.id);
+    const config = await this.admission.serverFor(room, now);
     const identity = newIdentity(input.role);
     const { role, name } = input;
     const ttlSeconds = ttlOf({ role });

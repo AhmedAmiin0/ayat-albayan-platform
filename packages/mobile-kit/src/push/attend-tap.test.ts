@@ -1,4 +1,4 @@
-import { attendYes, isAttendPush } from './attend-tap';
+import { attendYes, isAttendPush, isMeetingPush } from './attend-tap';
 import { ATTEND_NO, ATTEND_YES } from './ring-channel';
 
 const LESSON = '11111111-1111-4111-8111-111111111111';
@@ -34,4 +34,10 @@ test('an ask or a ring is an attendance push; any other kind or shape is not', (
   expect(isAttendPush({ kind: 'lesson_attend_ring' })).toBe(true);
   for (const other of [{ kind: 'lesson_starting' }, {}, null, undefined, 'lesson_attend_ring'])
     expect(isAttendPush(other)).toBe(false);
+});
+
+test('only a started meeting’s own kind is a meeting push', () => {
+  expect(isMeetingPush({ kind: 'meeting_live', meetingId: LESSON })).toBe(true);
+  for (const other of [{ kind: 'meeting_invite' }, { kind: 'lesson_live' }, {}, null, undefined])
+    expect(isMeetingPush(other)).toBe(false);
 });

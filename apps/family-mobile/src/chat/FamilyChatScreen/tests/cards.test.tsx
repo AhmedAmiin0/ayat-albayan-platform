@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
 import { t } from '@ab/mobile-kit';
@@ -19,7 +19,7 @@ import {
 
 const mockApi = mockCall();
 jest.mock('expo-router', () => ({
-  router: { back: jest.fn(), push: jest.fn() },
+  router: { back: jest.fn(), navigate: jest.fn() },
   useLocalSearchParams: () => ({ id: '11111111-1111-4111-8111-111111111111' }),
 }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
@@ -35,12 +35,21 @@ jest.mock('@/room', () => ({
 
 const MEETING = '33333333-3333-4333-8333-333333333333';
 const invite = { type: 'meeting_invite', meeting_id: MEETING, starts_at: null };
-const show = async () => {
+const MEETING_PATH = `/portal/students/${STUDENT}/meetings/running`;
+const open = (meeting: object | null = null) => {
+  const now = idle().server_now;
+  return {
+    running: meeting && { ...meeting, opens_at: now, closes_at: '2999-01-01T00:00:00.000Z' },
+    server_now: now,
+  };
+};
+const show = async (meeting: object | null = null) => {
   const answers: Record<string, unknown> = {
     [MESSAGES_PATH]: pageOf([cardRow(invite)]),
     [RUNNING_PATH]: idle(),
     [WINDOW_PATH]: { next: null, server_now: idle().server_now },
     '/portal/me': ME,
+    [MEETING_PATH]: open(meeting),
   };
   mockApi.onRead(async ({ path }) => answers[path] ?? { enabled: false, peers: [] });
   await renderWithQuery(<FamilyChatScreen />, freshQueryClient());
@@ -54,15 +63,51 @@ beforeEach(() => {
 
 test('lessons open in the app: an invite card opens the meeting’s room screen', async () => {
   await fireEvent.press(await show());
-  expect(router.push).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`);
+  await waitFor(() =>
+    expect(router.navigate).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`),
+  );
 });
 
 test('no in-app room: the invite opens the child’s chat on the family web', async () => {
   jest.mocked(useRoomsInApp).mockReturnValue(false);
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
   await fireEvent.press(await show());
-  expect(openURL).toHaveBeenCalledWith(
-    `https://family.ayatalbayan.com/children/${STUDENT}?tab=chat`,
+  await waitFor(() =>
+    expect(openURL).toHaveBeenCalledWith(
+      `https://family.ayatalbayan.com/children/${STUDENT}?tab=chat`,
+    ),
   );
-  expect(router.push).not.toHaveBeenCalled();
+  expect(router.navigate).not.toHaveBeenCalled();
+});
+
+const running = { id: MEETING, title: 'متابعة', starts_at: null, planned_end_at: null };
+const joinMeeting = async () => {
+  await show(running);
+  await fireEvent.press(await screen.findByRole('button', { name: t.meetingLive.joinLabel }));
+};
+
+test('the running meeting’s bar joins the way its card does: the room, or the family web', async () => {
+  jest.mocked(useRoomsInApp).mockReturnValue(true);
+  await joinMeeting();
+  await waitFor(() =>
+    expect(router.navigate).toHaveBeenCalledWith(`/meeting/${MEETING}?student=${STUDENT}`),
+  );
+});
+
+test('the bar with no in-app room opens the child’s chat on the family web', async () => {
+  jest.mocked(useRoomsInApp).mockReturnValue(false);
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+  await joinMeeting();
+  await waitFor(() =>
+    expect(openURL).toHaveBeenCalledWith(
+      `https://family.ayatalbayan.com/children/${STUDENT}?tab=chat`,
+    ),
+  );
+});
+
+test('a browser that did not open is told under the bar', async () => {
+  jest.mocked(useRoomsInApp).mockReturnValue(false);
+  jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no browser'));
+  await joinMeeting();
+  expect(await screen.findByText(t.meetingLive.openFailed)).toBeTruthy();
 });

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { conflict } from '@/common/http/errors';
-import { ruleRow } from '@/modules/teaching/scheduling/scheduling.fakes';
+import { ruleRow, seatRuleRow, SERIES_ID } from '@/modules/teaching/scheduling/scheduling.fakes';
 import type { ScheduleRepo } from '@/modules/teaching/scheduling/schedule.repo';
 import { LessonCancelService } from '@/modules/teaching/lessons/status/lesson-cancel.service';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
@@ -49,6 +49,12 @@ describe('LessonCancelService.cancel (R-SCH-07)', () => {
     const on = setup(lessonRow(), 6);
     await on.service.cancel({ lessonId: LESSON_ID, body: body({ by: 'student' }), actor: ADMIN });
     expect(appliedChange(on.writer)?.changes[0]).toMatchObject({ to_status: 'excused', chargeable: true });
+  });
+
+  it('a late cancel of one lesson of a group, by the student: no package charged', async () => {
+    const { service, writer } = setup(lessonRow({ rule: seatRuleRow() }), 6);
+    await service.cancel({ lessonId: LESSON_ID, body: body({ by: 'student' }), actor: ADMIN });
+    expect(appliedChange(writer)?.changes[0]).toMatchObject({ to_status: 'excused', chargeable: false });
   });
 
   it('only open lessons can be cancelled → 409 invalid_transition with the cancel event', async () => {
@@ -127,5 +133,18 @@ describe('LessonCancelService.cancelRule — POST /schedule-rules/:id/cancel', (
     await expect(service.cancelRule({ ruleId: RULE_ID, body: { by: 'admin', reason: 'x' }, actor: ADMIN })).rejects.toMatchObject({
       response: { code: 'rule_not_active' },
     });
+  });
+
+  it('409 series_rule for the rule of a group, from a lesson or the rule: nothing is written', async () => {
+    const { service, writer } = setup();
+    rules.rule.mockResolvedValue(seatRuleRow());
+    const refused = { status: 409, response: { code: 'series_rule', series_id: SERIES_ID } };
+    const whole = { lessonId: LESSON_ID, body: body({ scope: 'rule' }), actor: ADMIN };
+    await expect(service.cancel(whole)).rejects.toMatchObject(refused);
+    const rest = { ruleId: RULE_ID, body: { by: 'admin' as const, reason: 'x' }, actor: ADMIN };
+    await expect(service.cancelRule(rest)).rejects.toMatchObject(refused);
+    expect(writer.apply).not.toHaveBeenCalled();
+    const one = { lessonId: LESSON_ID, body: body(), actor: ADMIN };
+    expect(await service.cancel(one)).toEqual([LESSON_ID]);
   });
 });

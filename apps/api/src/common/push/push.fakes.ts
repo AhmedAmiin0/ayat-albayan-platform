@@ -3,6 +3,7 @@ import { fakePolicy } from '@/modules/messaging/notification-rules/policy/policy
 import type { NotificationPolicy } from '@/modules/messaging/notification-rules/policy/policy';
 import { systemResolver, type PermissionResolver } from '@/common/auth/permissions';
 import type { Db } from '@/common/db/db.module';
+import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
 import type { ExpoTicket } from './expo/expo-push';
 import { PushAudience } from './dispatch/push.audience';
 import { PushChannels } from './dispatch/push.channels';
@@ -135,16 +136,12 @@ export function pushService(
     policy?: NotificationPolicy;
   } = {},
 ): PushService {
-  const channels = new PushChannels(
-    db,
-    opts.transport ?? vi.fn<PushTransport>(),
-    opts.web ?? fakeWeb().web,
-  );
-  return new PushService(
-    db,
-    new PushAudience(db, opts.resolve ?? systemResolver, opts.policy ?? fakePolicy()),
-    channels,
-  );
+  const transport = opts.transport ?? vi.fn<PushTransport>();
+  const channels = new PushChannels(db, transport, opts.web ?? fakeWeb().web);
+  const policy = opts.policy ?? fakePolicy();
+  const audience = new PushAudience(db, opts.resolve ?? systemResolver, policy);
+  const refs = new ThreadRefs('push-test-secret-0123456789abcdef');
+  return new PushService(db, audience, channels, refs);
 }
 /** The browser and app pushes run after notify*() returns (off the request path): let them end. */
 export const flushPushes = () => new Promise((resolve) => setTimeout(resolve, 0));

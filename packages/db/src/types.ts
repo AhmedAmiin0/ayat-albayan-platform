@@ -2471,6 +2471,12 @@ export type Database = {
           },
         ];
       };
+      livekit_cloud_sessions: {
+        Row: { joined_at: string; left_at: string | null; room: string; sid: string };
+        Insert: { joined_at: string; left_at?: string | null; room: string; sid: string };
+        Update: { joined_at?: string; left_at?: string | null; room?: string; sid?: string };
+        Relationships: [];
+      };
       login_codes: {
         Row: {
           attempts: number;
@@ -3224,6 +3230,7 @@ export type Database = {
           pdf_error: string | null;
           pdf_path: string | null;
           pdf_status: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by: string | null;
           program: Database['public']['Enums']['program'] | null;
           public_id: string;
           recited: string | null;
@@ -3262,6 +3269,7 @@ export type Database = {
           pdf_error?: string | null;
           pdf_path?: string | null;
           pdf_status?: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by?: string | null;
           program?: Database['public']['Enums']['program'] | null;
           public_id?: string;
           recited?: string | null;
@@ -3300,6 +3308,7 @@ export type Database = {
           pdf_error?: string | null;
           pdf_path?: string | null;
           pdf_status?: Database['public']['Enums']['pdf_status'] | null;
+          prepared_by?: string | null;
           program?: Database['public']['Enums']['program'] | null;
           public_id?: string;
           recited?: string | null;
@@ -3334,6 +3343,13 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: 'v_package_lessons';
             referencedColumns: ['lesson_id', 'student_id'];
+          },
+          {
+            foreignKeyName: 'lesson_reports_prepared_by_fkey';
+            columns: ['prepared_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
           },
           {
             foreignKeyName: 'lesson_reports_teacher_id_fkey';
@@ -4903,6 +4919,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      room_servers: {
+        Row: { opened_on: string; pinned_at: string; room: string; server: string };
+        Insert: { opened_on: string; pinned_at?: string; room: string; server: string };
+        Update: { opened_on?: string; pinned_at?: string; room?: string; server?: string };
+        Relationships: [];
+      };
       saved_replies: {
         Row: {
           attachment_mime: string | null;
@@ -5010,6 +5032,7 @@ export type Database = {
         Row: {
           byday: number[];
           client_request_id: string | null;
+          counted_on: string;
           created_at: string;
           created_by: string | null;
           created_from_lead_id: string | null;
@@ -5019,6 +5042,10 @@ export type Database = {
           id: string;
           meeting_link: string | null;
           package: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor: number | null;
+          pay_head_minor: number | null;
+          series_id: string | null;
+          series_title: string | null;
           start_time_local: string;
           starts_on: string;
           status: Database['public']['Enums']['schedule_rule_status'];
@@ -5030,6 +5057,7 @@ export type Database = {
         Insert: {
           byday: number[];
           client_request_id?: string | null;
+          counted_on?: string;
           created_at?: string;
           created_by?: string | null;
           created_from_lead_id?: string | null;
@@ -5039,6 +5067,10 @@ export type Database = {
           id?: string;
           meeting_link?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor?: number | null;
+          pay_head_minor?: number | null;
+          series_id?: string | null;
+          series_title?: string | null;
           start_time_local: string;
           starts_on: string;
           status?: Database['public']['Enums']['schedule_rule_status'];
@@ -5050,6 +5082,7 @@ export type Database = {
         Update: {
           byday?: number[];
           client_request_id?: string | null;
+          counted_on?: string;
           created_at?: string;
           created_by?: string | null;
           created_from_lead_id?: string | null;
@@ -5059,6 +5092,10 @@ export type Database = {
           id?: string;
           meeting_link?: string | null;
           package?: Database['public']['Enums']['package_size'] | null;
+          pay_fixed_minor?: number | null;
+          pay_head_minor?: number | null;
+          series_id?: string | null;
+          series_title?: string | null;
           start_time_local?: string;
           starts_on?: string;
           status?: Database['public']['Enums']['schedule_rule_status'];
@@ -6978,6 +7015,10 @@ export type Database = {
           },
         ];
       };
+      v_series_lessons: {
+        Row: { lesson_id: string | null; n: number | null; series_id: string | null };
+        Relationships: [];
+      };
       v_package_lessons: {
         Row: {
           lesson_id: string | null;
@@ -7887,6 +7928,15 @@ export type Database = {
         Args: { p: Json; p_actor: string; p_assistant: string };
         Returns: undefined;
       };
+      room_server_state: {
+        Args: { p_room: string };
+        Returns: {
+          pinned_at: string | null;
+          server: string | null;
+          unheard: boolean;
+          used_minutes: number;
+        }[];
+      };
       revoke_other_user_sessions: {
         Args: { p_keep: string | null; p_user: string };
         Returns: number;
@@ -7912,6 +7962,8 @@ export type Database = {
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
+      rule_pay_for: { Args: { p_lesson: string; p_rule: string }; Returns: number };
+      unwritten_rule_clash: { Args: { p_slots: Json }; Returns: boolean };
       teacher_rate_for: {
         Args: { p_minutes: number; r30: number; r45: number; r60: number; r90: number };
         Returns: number;
@@ -8169,7 +8221,8 @@ export type Database = {
         | 'lesson_call_missed'
         | 'inbox_mention'
         | 'app_update_required'
-        | 'family_app_update';
+        | 'family_app_update'
+        | 'meeting_live';
       report_status: 'draft' | 'submitted';
       schedule_rule_status: 'active' | 'paused' | 'ended';
       student_status:
@@ -8396,6 +8449,7 @@ export const Constants = {
         'inbox_mention',
         'app_update_required',
         'family_app_update',
+        'meeting_live',
       ],
       report_status: ['draft', 'submitted'],
       schedule_rule_status: ['active', 'paused', 'ended'],

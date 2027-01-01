@@ -6,7 +6,7 @@ import { WorkRepo } from '@/common/jobs/work/repo';
 import { TableDelivery } from '@/common/jobs/work/table';
 import { WorkTakers } from '@/common/jobs/work/takers';
 import { PROBE_KIND, probeTaker } from '@/common/jobs/work/testing/probe.work';
-import { aClaimedItem } from '@/common/jobs/work/testing/work-item.builder';
+import { aClaimedItem } from '@/common/jobs/work/testing/item';
 
 // The real jobs, lane and repo over a database that answers with an error, as in production.
 

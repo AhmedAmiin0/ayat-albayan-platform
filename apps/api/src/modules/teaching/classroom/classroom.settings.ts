@@ -6,7 +6,8 @@ import { SettingsService } from '@/common/settings/settings.service';
 /**
  * The lesson join window (joinWindowConfig), the title of a meeting created without one, and the
  * academy meeting mode of a teacher with none (RoomAdmission: is the lesson held on Meet), and
- * how long before the end the end for everyone opens.
+ * how long before the end the end for everyone opens; which LiveKit server a new room uses;
+ * whether a student's meeting invitation opens the family app.
  */
 const KEYS = [
   'join_opens_before_min',
@@ -14,6 +15,9 @@ const KEYS = [
   'default_meeting_title',
   'meeting_link_auto',
   'end_for_all_before_min',
+  'classroom_server',
+  'classroom_cloud_hours',
+  'family_meeting_links_in_app',
 ] as const satisfies readonly SettingKey[];
 export type ClassroomSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 

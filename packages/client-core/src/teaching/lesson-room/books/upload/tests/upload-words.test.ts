@@ -1,11 +1,15 @@
+import ar from '@ab/shared/i18n/ar.json';
+import en from '@ab/shared/i18n/en.json';
 import { describe, expect, it } from 'vitest';
 import { ownUploadText, uploadLineText, type BookUploadState } from '..';
 
 const upload = {
   busy: 'sending',
   processing: 'processing',
+  library: 'in the library',
   too_large: 'over {mb}',
   not_pdf: 'not a pdf',
+  not_teacher: 'no teacher profile',
   failed: 'failed',
   hashing: 'preparing {pct}%',
   preparing: 'being prepared',
@@ -30,10 +34,16 @@ const book = {
 
 describe('the upload words both kits show', () => {
   it('the line says each state, with the hash share and the size limit filled in', () => {
-    const states: BookUploadState[] = ['idle', 'hashing', 'busy', 'too_large', 'not_pdf'];
+    const states: BookUploadState[] = ['idle', 'hashing', 'busy', 'too_large', 'not_teacher'];
     const line = (state: BookUploadState) =>
       uploadLineText(state, { words: upload, maxMb: 15, progress: 0.426 });
-    expect(states.map(line)).toEqual(['', 'preparing 43%', 'sending', 'over 15', 'not a pdf']);
+    expect(states.map(line)).toEqual([
+      '',
+      'preparing 43%',
+      'sending',
+      'over 15',
+      'no teacher profile',
+    ]);
   });
 
   it('an own upload is being prepared, or says why it failed', () => {
@@ -49,5 +59,16 @@ describe('the upload words both kits show', () => {
     expect(ownUploadText({ ...failed, failure: null }, words)).toBe(
       'not prepared: could not be prepared',
     );
+  });
+});
+
+describe('an admin’s added book: the next step, in words a phone user can follow', () => {
+  it.each([
+    ['ar', ar, /من الموقع/, /قائمة كتبه في الغرفة/],
+    ['en', en, /on the website/, /that teacher's list in the room/],
+  ] as const)('%s: names the website’s page and whose list it reaches', (...[, words, ...says]) => {
+    const line = words.bookRoom.upload.library;
+    expect(line).toContain(words.bookLibrary.nav);
+    says.forEach((part) => expect(line).toMatch(part));
   });
 });

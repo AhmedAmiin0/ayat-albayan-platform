@@ -2,6 +2,7 @@ import type { Program, StudentStatus } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { rows } from '@/common/db/errors';
+import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 
 /** The only student columns a teacher gets: no phone, guardian or money (R-TCH-03). */
 export type TeacherStudentRow = {
@@ -19,6 +20,8 @@ export type TeacherLessonRow = {
   lesson_students: { student_id: string }[];
 };
 
+const LESSON_SELECT =
+  `starts_at, status, lesson_students(student_id), ${PACKAGE_RULE}` as const;
 const COLUMNS = 'id, code, name, status, program, level, age' as const;
 
 /** GET /teachers/me/students reads. Service role: the service scopes by teachers.id (rule 9). */
@@ -41,12 +44,10 @@ export class TeacherStudentsRepo {
     return data;
   }
 
-  /** My lessons (any status) starting at or after `since`, with their student ids. */
+  /** My private lessons (any status) starting at or after `since`, with their student ids. */
   async lessons(input: { teacherId: string; since: string }): Promise<TeacherLessonRow[]> {
     const data = rows(
-      await this.db
-        .from('lessons')
-        .select('starts_at, status, lesson_students(student_id)')
+      await onPackage(this.db.from('lessons').select(LESSON_SELECT))
         .eq('teacher_id', input.teacherId)
         .gte('starts_at', input.since)
         .order('starts_at'),

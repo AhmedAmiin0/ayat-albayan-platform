@@ -404,7 +404,7 @@
   },
   "src/common/push/dispatch/push.rules.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 1
@@ -464,14 +464,8 @@
     }
   },
   "src/common/push/push.service/push.service.ts": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/forbidden-imports": {
       "count": 2
@@ -3178,7 +3172,7 @@
   },
   "src/modules/messaging/reminders/plan/reminders.plan.ts": {
     "stylistic/max-len": {
-      "count": 11
+      "count": 9
     }
   },
   "src/modules/messaging/reminders/plan/reminders.room.test.ts": {
@@ -5174,9 +5168,6 @@
     "complexity": {
       "count": 2
     },
-    "no-nested-ternary": {
-      "count": 1
-    },
     "ab/forbidden-imports": {
       "count": 2
     },
@@ -5786,11 +5777,8 @@
     }
   },
   "src/modules/sales/leads/leads.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 2
@@ -7255,9 +7243,6 @@
     }
   },
   "src/modules/teaching/classroom/livekit/livekit-webhook.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 1
     },
@@ -7457,7 +7442,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     }
   },
   "src/modules/teaching/classroom/meetings/schedule/meeting-list.repo.ts": {
@@ -8122,7 +8107,7 @@
       "count": 1
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/teaching/lessons/reschedule/tests/reschedule-one.service.test.ts": {
@@ -8167,9 +8152,6 @@
   "src/modules/teaching/lessons/status/lesson-cancel.service.ts": {
     "stylistic/max-len": {
       "count": 2
-    },
-    "ab/module-boundaries": {
-      "count": 1
     }
   },
   "src/modules/teaching/lessons/status/lesson-status.service.ts": {
@@ -8219,7 +8201,7 @@
   },
   "src/modules/teaching/lessons/status/unpaid-mark.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/lessons/store/lesson-access.ts": {
@@ -8503,11 +8485,6 @@
       "count": 1
     }
   },
-  "src/modules/teaching/scheduling/schedule.repo.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/teaching/scheduling/scheduling.fakes.ts": {
     "typescript/consistent-type-definitions": {
       "count": 2
@@ -8576,9 +8553,6 @@
     }
   },
   "src/modules/teaching/student-recordings/recording-visibility.service.ts": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 2
     },

@@ -2,18 +2,18 @@
 // it reaches nobody by itself (reaches: 'inside', apps/api x.work.ts) and both files name it. So a
 // kind that somebody forgets to name is stopped, not sent.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const API = new URL('../../../../../../apps/api/src/', import.meta.url);
+const ROOT = new URL('../../../../../../', import.meta.url);
 const sqlOf = (name: string): string =>
   readFileSync(new URL(`../sql/${name}.sql`, import.meta.url), 'utf8')
     .replaceAll(/--.*$/gm, '')
     .replaceAll(/\s+/g, ' ');
 
-const files = readdirSync(API, { recursive: true, encoding: 'utf8' })
-  .filter((path) => path.endsWith('.work.ts') && !path.includes('testing/'))
-  .map((path) => readFileSync(new URL(path, API), 'utf8'));
+const files = globSync('apps/api/src/**/*.work.ts', { cwd: ROOT })
+  .filter((path) => !path.includes('testing/'))
+  .map((path) => readFileSync(new URL(path, ROOT), 'utf8'));
 /** One text for each kind, so a file with two kinds never lends one the other's word. */
 const specs = files.flatMap((code) => code.split('defineWork(').slice(1));
 const inside = specs

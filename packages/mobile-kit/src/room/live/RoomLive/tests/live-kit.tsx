@@ -1,7 +1,11 @@
 import { createBookStore } from '@ab/client-core/books';
+import { BOOK_ID, VERSION } from '@ab/client-core/books/testing';
 import { createMushafStore } from '@ab/client-core/mushaf';
 import { createVideoStore } from '@ab/client-core/video';
+import { screen } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 import { AppText } from '../../../../ui';
+import type { CamOff, MicOff } from '../../../model/mic';
 import { EMPTY_SNAPSHOT, type RoomSnapshot } from '../../../model/room-types';
 import { fakeFiles, fakeFont } from '../../../mushaf/testing/mushaf-pages.fixture';
 import { LEAD } from '../../../mushaf/testing/mushaf-stage.fixture';
@@ -19,7 +23,7 @@ import { RoomLive } from '../RoomLive';
 const { Video } = fakePlatform();
 const noop = jest.fn();
 
-const controls = (mutedByStaff: boolean) => ({
+const controls = ({ mutedByStaff = false, micOff, camOff }: Drawn) => ({
   toggleMic: noop,
   toggleCam: noop,
   nextOutput: noop,
@@ -29,6 +33,14 @@ const controls = (mutedByStaff: boolean) => ({
   front: true,
   switchCamera: noop,
   mutedByStaff,
+  micOff: micOff ?? null,
+  turnMicOn: noop,
+  openMicSettings: noop,
+  closeMicNotice: noop,
+  camOff: camOff ?? null,
+  turnCamOn: noop,
+  openCamSettings: noop,
+  closeCamNotice: noop,
 });
 
 export const QUIET: RoomScreenShare = {
@@ -45,7 +57,7 @@ export const QUIET: RoomScreenShare = {
   grants: { asks: [], sharers: [], error: null, allow: noop, notNow: noop, revoke: noop },
 };
 
-const ACCESS = { call: noop, lessonId: 'l-1', token: 'tok' };
+const ACCESS = { call: noop, target: { kind: 'lesson', id: 'l-1' } as const, token: 'tok' };
 
 /** A teacher's link video, switch on. */
 export const aVideo = (): RoomVideo => ({
@@ -56,39 +68,54 @@ export const aVideo = (): RoomVideo => ({
 
 interface Drawn {
   mutedByStaff?: boolean;
+  micOff?: MicOff;
+  camOff?: CamOff;
   board?: PhoneBoard;
   share?: RoomScreenShare;
   video?: RoomVideo;
+  /** The app's ring buttons. */
+  ring?: ReactNode;
   /** A book shared and readable: the page holds the stage. */
   bookOpen?: boolean;
   /** The person leads the books (the books button). */
   booksLeader?: boolean;
+  /** The person may share the mushaf (its own button, while the books are switched off). */
+  mushafLeader?: boolean;
+}
+
+/** The leader's book as `bookOpen` says: on the stage, or none yet. */
+function shelfOf(open: boolean) {
+  const store = createBookStore(LEAD);
+  if (open) store.open({ id: BOOK_ID, version: VERSION });
+  return store;
 }
 
 const booksOf = (drawn: Drawn): RoomBooks => ({
-  store: createBookStore(LEAD),
+  store: shelfOf(drawn.bookOpen ?? false),
   open: drawn.bookOpen ?? false,
   canShare: drawn.booksLeader ?? false,
   access: drawn.bookOpen || drawn.booksLeader ? ACCESS : null,
   onSaveMarks: null,
   students: [],
   sheet: { shown: false, show: noop, hide: noop },
+  refused: { shown: false, show: noop, hide: noop },
   uploads: null,
 });
 
-export function drawRoom(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
-  const { mutedByStaff = false, board = aPhoneBoard(), share = QUIET } = drawn;
+function roomOf(snap: Partial<RoomSnapshot>, drawn: Drawn) {
+  const { board = aPhoneBoard(), share = QUIET } = drawn;
   const shown: RoomSnapshot = { ...EMPTY_SNAPSHOT, status: 'connected', tiles: [tile()], ...snap };
-  return renderWithQuery(
+  return (
     <RoomLive
       snap={shown}
       Video={Video}
-      controls={controls(mutedByStaff)}
+      controls={controls(drawn)}
       chatUnread={null}
       mushaf={{
         mushaf: createMushafStore(LEAD),
         open: false,
-        canShare: false,
+        canShare: drawn.mushafLeader ?? false,
+        meeting: false,
         onSaveMarks: null,
         students: [],
         files: fakeFiles(),
@@ -99,7 +126,13 @@ export function drawRoom(snap: Partial<RoomSnapshot>, drawn: Drawn = {}) {
       board={board}
       video={drawn.video}
       screen={share}
-    />,
-    freshQueryClient(),
+      ring={drawn.ring}
+    />
   );
 }
+
+export const drawRoom = (snap: Partial<RoomSnapshot>, drawn: Drawn = {}) =>
+  renderWithQuery(roomOf(snap, drawn), freshQueryClient());
+
+/** The same room later: what it kept stays. */
+export const redrawRoom = (drawn: Drawn) => screen.rerender(roomOf({}, drawn));

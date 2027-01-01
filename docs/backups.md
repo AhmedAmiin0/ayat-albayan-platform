@@ -416,6 +416,7 @@ the server:
 
 ```sh
 docker compose stop ayat-worker ayat-api-a ayat-api-b ayat-api-c ayat-api-d ayat-redis
+docker compose stop ayat-taker   # the second process for heavy work, if it was switched on
 ```
 
 Leave the rest running: MinIO holds the pictures and maybe your copy.
@@ -799,7 +800,8 @@ file with your key once, also keep them in your password manager, never in this 
 
 - **Keys of the services** (`integration:<KEY>`, entered in «التكاملات»): `WA_ACCESS_TOKEN`,
   `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `WA_CHAT_ACCESS_TOKEN`, `WA_CHAT_APP_SECRET`,
-  `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `EXPO_ACCESS_TOKEN`, `WEB_PUSH_VAPID_PRIVATE_KEY`,
+  `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_CLOUD_API_KEY`, `LIVEKIT_CLOUD_API_SECRET`,
+  `EXPO_ACCESS_TOKEN`, `WEB_PUSH_VAPID_PRIVATE_KEY`,
   `KAPSO_API_KEY`, `KAPSO_WEBHOOK_SECRET`, `GOOGLE_CLIENT_SECRET`, `WACRM_API_KEY`,
   `WACRM_WEBHOOK_SECRET`, `CALLS_TURN_SECRET`, `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET`,
   `GIPHY_API_KEY`, `EVOLUTION_API_KEY`, `MINIO_SECRET_KEY`.

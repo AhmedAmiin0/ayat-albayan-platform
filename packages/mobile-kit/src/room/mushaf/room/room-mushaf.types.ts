@@ -31,6 +31,8 @@ export interface RoomMushaf {
   open: boolean;
   /** A leader, the switch on, our own classroom (not a Meet lesson). */
   canShare: boolean;
+  /** An internal meeting: its texts name no lesson, teacher, student or report (docs/82). */
+  meeting: boolean;
   onSaveMarks: SaveMarks | null;
   students: readonly MarksStudent[];
   files: MushafFilesPort;
@@ -41,6 +43,8 @@ export interface MushafJoin {
   role: JoinRole | null;
   /** The lesson is held on Google Meet: no shared page. */
   meet: boolean;
+  /** An internal meeting, not a lesson. */
+  meeting: boolean;
   /** One saved page per room. */
   key: string;
 }

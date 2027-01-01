@@ -11,6 +11,7 @@ import {
   messageReactionRoutes,
   messageSearchHitSchema,
   messageViewSchema,
+  saveNumberRoutes,
   stickerSendRoutes,
   threadForwardSchema,
   threadReadRoutes,
@@ -24,7 +25,7 @@ const ID = '00000000-0000-4000-8000-000000000001';
 const groups = [
   ...[chatFileRoutes, chatFileSendRoutes, chatMediaRoutes, inboxSearchRoutes, lessonRatingRoutes],
   ...[messageHideRoutes, messageReactionRoutes, stickerSendRoutes, threadReadRoutes],
-  ...[threadReopenRoutes, threadSendRoutes, crmInboxReadRoutes],
+  ...[threadReopenRoutes, threadSendRoutes, crmInboxReadRoutes, saveNumberRoutes],
 ];
 const byPhone: RouteSpec[] = groups
   .flatMap((g) => Object.values<RouteSpec>(g))
@@ -40,6 +41,7 @@ describe('a chat key in a /threads/:phone route is a phone or a thread ref (docs
 
   it('covers every chat route that names a phone', () => {
     expect(byPhone.length).toBeGreaterThanOrEqual(15);
+    expect(byPhone.map((r) => `${r.method} ${r.path}`)).toContain('POST /threads/:phone/lead');
   });
 });
 

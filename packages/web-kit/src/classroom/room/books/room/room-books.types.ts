@@ -1,7 +1,7 @@
 import type { Call } from '@ab/client-core';
 import type { BookSlotUpload, BookStore, SaveBookMarks } from '@ab/client-core/books';
 import type { MushafStorage } from '@ab/client-core/mushaf';
-import type { RoomJoinResult } from '@ab/schedule';
+import type { RoomJoinResult, RoomTarget } from '@ab/schedule';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import type { MarksStudent } from '@ab/web-kit/classroom/room/mushaf/room/room-mushaf.types';
 
@@ -14,8 +14,6 @@ export interface BookRoomOptions {
    * so a reload never closes a restored book on the default. Absent: known.
    */
   known?: boolean | undefined;
-  /** The lesson whose pages the room reads; absent in a meeting. */
-  lessonId?: string | null | undefined;
   /** books.upload_own: the PDF upload at the end of the sheet. */
   canUpload?: boolean | undefined;
   /** settings.books_max_mb. */
@@ -30,10 +28,10 @@ export interface BookRoomOptions {
   storage?: MushafStorage | undefined;
 }
 
-/** How the room reads a book's pages: the lesson and this viewer's room token. */
+/** How the room reads a book's pages: its lesson or meeting and this viewer's token. */
 export interface BookAccess {
   call: Call;
-  lessonId: string;
+  target: RoomTarget;
   token: string;
 }
 
@@ -49,9 +47,9 @@ export interface RoomBooks {
   store: BookStore;
   /** A book is shared and this viewer is known in the room: the stage shows its page. */
   open: boolean;
-  /** A leader, the switch on, a lesson in our own classroom (not a Meet lesson). */
+  /** A leader, the switch on, a room of our own classroom (not a Meet lesson). */
   canShare: boolean;
-  /** Null when the room cannot read pages (no lesson). */
+  /** Null when the room cannot read pages (neither a lesson nor a meeting). */
   access: BookAccess | null;
   canUpload: boolean;
   maxMb: number;
@@ -59,6 +57,8 @@ export interface RoomBooks {
   onSaveMarks: SaveBookMarks | null;
   students: readonly MarksStudent[];
   sheet: BooksSheetState;
+  /** The line that a book shown again was refused. */
+  refused: BooksSheetState;
 }
 
 export interface RoomBooksInput {

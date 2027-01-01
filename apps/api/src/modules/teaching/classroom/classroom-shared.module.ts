@@ -1,11 +1,14 @@
 import { Module } from '@nestjs/common';
-import { livekitEnv, loadEnv } from '@/config/env/env';
+import { livekitCloudEnv, livekitEnv, loadEnv } from '@/config/env/env';
 import { recordingEnv } from '@/config/env/env.recording';
 import { TeachersModule } from '@/modules/people/teachers';
 import {
+  CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
   CLASSROOM_WEB_ORIGIN,
   FAMILY_JOIN_SECRET,
+  FAMILY_WEB_ORIGIN,
+  familyWebOrigin,
   firstWebOrigin,
   RECORDING_CONFIG,
   type ClassroomConfigSource,
@@ -20,6 +23,15 @@ import { PublicJoinLimit } from './join/join-limit';
 import { LessonRoleService } from './join/lesson-role.service';
 import { RoomAdmission } from './join/room-admission';
 import { LIVEKIT_HTTP, LivekitApi } from './livekit/livekit-api';
+import {
+  CloudMeter,
+  JoinServer,
+  RoomServerPins,
+  RoomServerRepo,
+  RoomServers,
+  ServerPeople,
+  WebhookIntake,
+} from './livekit/servers';
 import { ModerationRepo } from './moderation/moderation.repo';
 import { RecordingRepo } from './recordings/recording.repo';
 import { RecordingStarter } from './recordings/recording.starter';
@@ -38,8 +50,16 @@ import { RecordingStarter } from './recordings/recording.starter';
       useFactory: (): ClassroomConfigSource => () => livekitEnv(loadEnv()),
     },
     {
+      provide: CLASSROOM_CLOUD_CONFIG,
+      useFactory: (): ClassroomConfigSource => () => livekitCloudEnv(loadEnv()),
+    },
+    {
       provide: CLASSROOM_WEB_ORIGIN,
       useFactory: (): string => firstWebOrigin(loadEnv().WEB_ORIGIN),
+    },
+    {
+      provide: FAMILY_WEB_ORIGIN,
+      useFactory: (): string | null => familyWebOrigin(loadEnv().WEB_ORIGIN),
     },
     { provide: RECORDING_CONFIG, useFactory: (): RecordingConfig => recordingEnv(loadEnv()) },
     { provide: FAMILY_JOIN_SECRET, useFactory: () => loadEnv().FEEDBACK_TOKEN_SECRET ?? null },
@@ -47,13 +67,16 @@ import { RecordingStarter } from './recordings/recording.starter';
     { provide: LIVEKIT_HTTP, useValue: null },
     { provide: PublicJoinLimit, useFactory: () => new PublicJoinLimit() },
     ...[ClassroomSettings, ClassroomRepo, LivekitApi, LessonRoleService, RoomAdmission],
-    ...[ModerationRepo, RecordingRepo, RecordingStarter, InternalMeetingsRepo],
+    ...[RoomServerRepo, RoomServerPins, ServerPeople, RoomServers, JoinServer, CloudMeter],
+    ...[WebhookIntake, ModerationRepo, RecordingRepo, RecordingStarter, InternalMeetingsRepo],
     ...[InternalMeetingsService, FamilyJoinLinks],
   ],
   exports: [
+    ...[CLASSROOM_CLOUD_CONFIG, WebhookIntake],
     ...[CLASSROOM_CONFIG, CLASSROOM_WEB_ORIGIN, PublicJoinLimit, ClassroomSettings, ClassroomRepo],
     ...[LivekitApi, LessonRoleService, RoomAdmission, ModerationRepo, RecordingRepo],
     ...[RecordingStarter, InternalMeetingsRepo, InternalMeetingsService, FamilyJoinLinks],
+    FAMILY_WEB_ORIGIN,
   ],
 })
 export class ClassroomSharedModule {}

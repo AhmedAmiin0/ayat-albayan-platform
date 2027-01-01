@@ -1,0 +1,23 @@
+# The uploaded book (TITLE) turns ready in the open sheet by itself, opens and turns a page.
+appId: com.ayatalbayan.admin
+---
+- extendedWaitUntil:
+    notVisible: 'يُجهَّز الآن.*'
+    timeout: 60000
+- takeScreenshot: book-65-ready
+- tapOn: '${TITLE}'
+- extendedWaitUntil:
+    visible:
+      id: 'book-where'
+      text: 'صفحة ١ من ٣'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: book-66-open
+- tapOn: 'الصفحة التالية'
+- extendedWaitUntil:
+    visible:
+      id: 'book-where'
+      text: 'صفحة ٢ من ٣'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: book-67-page-2

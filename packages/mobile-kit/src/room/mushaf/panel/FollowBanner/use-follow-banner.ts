@@ -1,14 +1,15 @@
 import { useMushafFollow } from '@ab/client-core/mushaf';
-import { t } from '../../../../lib/i18n/i18n';
+import { roomWords } from '../../look';
 import type { FollowBannerProps } from './FollowBanner.types';
 
 /** Following: a tap keeps this page and stops following; browsing: a tap goes back. */
 export function useFollowBanner({ room }: FollowBannerProps) {
   const follow = useMushafFollow(room.mushaf);
+  const words = roomWords(room).follow;
   return {
     shown: follow.shown,
     browsing: follow.browsing,
-    text: follow.browsing ? t.mushaf.follow.browsing : t.mushaf.follow.following,
+    text: follow.browsing ? words.browsing : words.following,
     toggle: follow.toggle,
   };
 }

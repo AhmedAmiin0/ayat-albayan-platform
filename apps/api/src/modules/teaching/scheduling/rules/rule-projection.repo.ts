@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
-import type { UtcWindow } from '@ab/schedule';
+import { countsOnPackage, type UtcWindow } from '@ab/schedule';
 import { readAll } from '@/common/db/read-all';
 import { generatedKey, projectRules, type Projected, type ProjectedRule } from './rule-projection';
 
@@ -11,11 +11,20 @@ export type ProjectionQuery = {
   span: UtcWindow;
   /** Rules that must not count (the rule being moved or topped up). */
   excludeRuleIds: readonly string[];
+  /**
+   * Only the group courses: their rule holds its hours before its lessons are written, also inside
+   * the horizon (unwritten_rule_clash refuses them). Such a rule names no child.
+   */
+  seatsOnly?: boolean;
 };
 
 const DAY_MS = 86_400_000;
 const RULE_COLUMNS =
-  'id, teacher_id, byday, start_time_local, duration_min, tz, starts_on, ends_on, schedule_rule_students(student_id)' as const;
+  'id, teacher_id, byday, start_time_local, duration_min, tz, starts_on, ends_on, counted_on, schedule_rule_students(student_id), written:lessons!lessons_rule_id_fkey(id)' as const;
+
+/** A group's lessons are written all at once: from then on they alone say which hours are taken. */
+const stillHolds = (r: { counted_on: string; written: readonly object[] }): boolean =>
+  countsOnPackage(r) || r.written.length === 0;
 
 /** Loads the active rules of a teacher and of some students, and projects them (rule-projection). */
 @Injectable()
@@ -31,15 +40,18 @@ export class RuleProjectionRepo {
   }
 
   private async rules(q: ProjectionQuery): Promise<ProjectedRule[]> {
-    const ids = await this.studentRuleIds(q.studentIds);
+    const ids = q.seatsOnly ? [] : await this.studentRuleIds(q.studentIds);
     const owner = ids.length > 0 ? `teacher_id.eq.${q.teacherId},id.in.(${ids.join(',')})` : `teacher_id.eq.${q.teacherId}`;
-    const { data, error } = await this.db
+    const active = this.db
       .from('schedule_rules')
       .select(RULE_COLUMNS)
       .eq('status', 'active')
-      .or(owner);
+      .or(owner)
+      .is('written.rescheduled_from_id', null)
+      .limit(1, { referencedTable: 'written' });
+    const { data, error } = await (q.seatsOnly ? active.neq('counted_on', 'package') : active);
     if (error) throw pgError(error);
-    return data.map(({ schedule_rule_students: students, ...rule }) => ({
+    return data.filter(stillHolds).map(({ schedule_rule_students: students, ...rule }) => ({
       ...rule,
       student_ids: students.map((s) => s.student_id),
     }));

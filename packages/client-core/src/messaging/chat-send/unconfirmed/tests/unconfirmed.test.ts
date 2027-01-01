@@ -63,3 +63,20 @@ it('markUnconfirmed marks only that row and keeps it on its page', () => {
   expect(out.map((m) => m.error_code)).toEqual([null, SEND_UNCONFIRMED]);
   expect(markUnconfirmed(undefined, 'req-1')).toBeUndefined();
 });
+
+describe('a text whose answer hides a number typed in it (a teacher reads «•••»)', () => {
+  const sent = { text: 'اتصلوا على 0501234567' };
+  const body = 'اتصلوا على •••';
+
+  it('a new row is this send, whatever its body shows', () => {
+    expect(replayedOther({ body, replayed: false }, sent)).toBe(false);
+  });
+
+  it('a retry after a lost answer is this send when the API says so', () => {
+    expect(replayedOther({ body, replayed: true, same_request: true }, sent)).toBe(false);
+  });
+
+  it('a replay of another text is not, also when both read alike once hidden', () => {
+    expect(replayedOther({ body, replayed: true, same_request: false }, sent)).toBe(true);
+  });
+});

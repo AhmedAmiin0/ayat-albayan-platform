@@ -19,6 +19,12 @@ export const BOOK_USERS = {
 } satisfies Readonly<Record<string, AuthUser>>;
 export type BookWho = keyof typeof BOOK_USERS;
 
+/** A salesperson leads a meeting they created (docs/82); the library's matrix has none. */
+export const SALES_USER: AuthUser = { id: 'sa-1', email: null, role: 'sales' };
+
+/** An admin by a custom role that leaves out books.manage. */
+export const LIMITED_ADMIN: AuthUser = { id: 'la-1', email: null, role: 'admin' };
+
 /** The teachers row of each login; the admin and the guardian have none. */
 export const TEACHER_OF: Readonly<Record<string, string>> = {
   'li-1': '7e000000-0000-4000-8000-0000000000cc',
@@ -31,8 +37,10 @@ const GRANTED: Readonly<Record<string, readonly Permission[]>> = {
   'up-1': ['books.upload_own'],
 };
 
-/** The system role's permissions plus what the admin granted this login. */
-export const bookResolver: PermissionResolver = async (user) => [
-  ...(user.role ? systemPermissionsOf(user.role) : []),
-  ...(GRANTED[user.id] ?? []),
-];
+const WITHHELD: Readonly<Record<string, readonly Permission[]>> = { 'la-1': ['books.manage'] };
+
+/** The system role's permissions plus what the admin granted this login, less what was withheld. */
+export const bookResolver: PermissionResolver = async (user) =>
+  [...(user.role ? systemPermissionsOf(user.role) : []), ...(GRANTED[user.id] ?? [])].filter(
+    (permission) => !WITHHELD[user.id]?.includes(permission),
+  );

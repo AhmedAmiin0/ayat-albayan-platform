@@ -21,7 +21,8 @@
    "kinds": {
     "trial": "حلقة تجريبية",
     "makeup": "حلقة تعويضية",
-    "package": "اشتراك"
+    "package": "اشتراك",
+    "group": "دورة جماعية"
    }
   },
   "PLATFORM_SOURCE": "platform",

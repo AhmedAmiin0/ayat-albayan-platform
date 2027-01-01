@@ -9,10 +9,14 @@ const PRINTS_PER_BROWSER = 20;
 const CLOSING_MS = 5_000;
 const A4 = { format: 'A4', printBackground: true, preferCSSPageSize: true } as const;
 
-/** playwright-core (≈ 250 ms and ≈ 80 MB to load) is required on the first report, not at boot. */
+/**
+ * playwright-core (≈ 250 ms and ≈ 80 MB to load) is required on the first report, not at boot. Its
+ * own SIGTERM handler would close the browser under the paper in hand, which then costs a try:
+ * onApplicationShutdown closes it, and the process's exit kills one that is left.
+ */
 async function launchChromium(): Promise<Browser> {
   const { chromium } = await import('playwright-core');
-  return chromium.launch({ headless: true });
+  return chromium.launch({ headless: true, handleSIGTERM: false });
 }
 
 interface PrintJob {

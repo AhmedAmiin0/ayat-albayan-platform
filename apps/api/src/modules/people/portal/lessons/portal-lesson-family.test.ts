@@ -41,4 +41,14 @@ describe('the family block of a portal lesson (owner 2026-11-17)', () => {
     const group = lessonRow({ lesson_students: [{ student_id: S1 }, { student_id: 'other' }] });
     expect(familyOf(group, ctx('2026-10-25T10:00:00Z')).group).toBe(true);
   });
+
+  it('a child alone in a group course: still a group lesson, and nothing of it counts', () => {
+    const now = ctx('2026-10-27T15:00:00Z');
+    const alone = { rule: { counted_on: 'seat' }, lesson_students: [{ student_id: S1 }] };
+    expect(familyOf(lessonRow(alone), now)).toMatchObject({ group: true, counts: false });
+    const excused = lessonRow({ ...alone, status: 'excused' });
+    expect(familyOf(excused, now)).toMatchObject({ group: true, counts: false });
+    const own = lessonRow({ rule: { counted_on: 'package' } });
+    expect(familyOf(own, now)).toMatchObject({ group: false, counts: true });
+  });
 });

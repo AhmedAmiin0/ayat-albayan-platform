@@ -2,6 +2,7 @@ import type { TemplateKey } from '@ab/shared';
 import type { PushKind } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { RULE_MARK } from '@/common/db/on-package';
 import { readAll } from '@/common/db/read-all';
 import { wakeOn } from '@/common/jobs';
 import { pgError } from '@/common/db/errors';
@@ -13,6 +14,7 @@ import { teacherAlertsOf } from './reminders.alerts.repo';
 
 const LESSON_SELECT =
   'id, starts_at, ends_at, status, meeting_link, teacher:teachers(id, display_name_ar, phone_e164, tz, meeting_mode, status, profile:profiles!teachers_profile_id_fkey(disabled_at)), lesson_students(student:students(id, name, code, guardian:guardians(id, phone_e164, tz)))' as const;
+const UPCOMING_SELECT = `${LESSON_SELECT}, ${RULE_MARK}` as const;
 
 /** Rows of a cancelled lesson for these keys are dropped, manual join links included. */
 export const REMINDER_KEYS = [
@@ -60,7 +62,7 @@ export class RemindersRepo {
     const rows = await readAll((from, to) =>
       this.db
         .from('lessons')
-        .select(LESSON_SELECT)
+        .select(UPCOMING_SELECT)
         .in('status', [...REMINDER_LESSON_STATUSES])
         .gt('starts_at', range.now.toISOString())
         .lte('starts_at', range.until.toISOString())

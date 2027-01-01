@@ -1,6 +1,7 @@
 import { Button } from '@ab/web-kit/components/ui/form/Button';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { cn } from '@ab/web-kit/lib/utils';
+import { roomWords } from '@ab/web-kit/classroom/room/mushaf/room/room-words';
 import { TOOL_SWATCH } from '@ab/web-kit/classroom/room/mushaf/stage/mushaf-look';
 import type { ToolPickerProps } from './ToolPicker.types';
 import { useToolPicker } from './use-tool-picker';
@@ -10,7 +11,7 @@ export function ToolPicker(props: ToolPickerProps) {
   const { tools, picked } = useToolPicker(props);
   if (tools.length === 0) return null;
   return (
-    <div role="group" aria-label={t.mushaf.tools.title} className="grid gap-2">
+    <div role="group" aria-label={roomWords(props.room).tools.title} className="grid gap-2">
       {tools.map((tool) => (
         <Button
           key={tool}

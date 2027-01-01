@@ -1,0 +1,8 @@
+# A cleared app on its first screen, before sign-in.
+appId: com.ayatalbayan.family
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'الدولة: .*'
+    timeout: 60000

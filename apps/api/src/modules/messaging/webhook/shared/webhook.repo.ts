@@ -5,6 +5,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { familyOfPhone } from '@/common/db/family-of-phone';
 import { guardianOwnerIds } from '@/modules/sales/sales/sales-ownership';
 import { refillUnsupported } from '@/modules/messaging/webhook/inbound/inbound-refill';
+import { recentAskedLesson } from './recent-asked-lesson.repo';
 import { WebhookSettings } from './webhook.settings';
 import type { Contact, OutboundRow, ReplyWindow, StatusMove } from './webhook.types';
 import { pgError } from '@/common/db/errors';
@@ -119,21 +120,9 @@ export class WebhookRepo {
     return (data ?? []).length > 0;
   }
 
-  /** docs/12 §3.5: never a message after the reply, e.g. a back-filled yes; else null. */
-  async recentLessonOutbound(input: ReplyWindow): Promise<string | null> {
-    const { data, error } = await this.db
-      .from('messages')
-      .select('lesson_id, lesson:lessons!inner(status)')
-      .eq('direction', 'outbound')
-      .eq('phone_e164', input.phone)
-      .in('status', ['sent', 'delivered', 'read', 'sent_manually'])
-      .gt('created_at', input.since.toISOString())
-      .lte('created_at', input.until.toISOString())
-      .in('lesson.status', ['scheduled', 'confirmed'])
-      .order('created_at', { ascending: false })
-      .limit(1);
-    check(error);
-    return data?.[0]?.lesson_id ?? null;
+  /** The lesson of the latest message that still asks them to confirm one; else null. */
+  recentLessonOutbound(input: ReplyWindow): Promise<string | null> {
+    return recentAskedLesson(this.db, input);
   }
 
   async updateLead(id: string, patch: TablesUpdate<'leads'>): Promise<void> {
