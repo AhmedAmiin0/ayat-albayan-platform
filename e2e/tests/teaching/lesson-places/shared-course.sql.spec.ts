@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { change, changeOf, seedCourse } from '../../../support/finance/change-course';
 import { rolledBack } from '../../../support/core/rls';
 import type { Tx } from '../../../support/core/rls';
 import { stop } from '../../../support/teaching/course-stop';
-import { pauseRow, pauseWindow } from '../../../support/teaching/lesson-rows';
+import { childRow, pauseRow, pauseWindow } from '../../../support/teaching/lesson-rows';
 import {
   onLessons,
   place,
@@ -60,6 +62,20 @@ test.describe('a course whose lessons another family shares', () => {
       expect(await outcome(tx, (sp) => stop(sp, added(w)))).toBe(SHARED);
       expect(await cancelUnused(tx, w)).toBe(SHARED);
       expect(await statuses(tx, w)).toEqual(OPEN);
+    });
+  });
+
+  test('new days for the first student never move a lesson another one is on', async () => {
+    await rolledBack(async (tx) => {
+      const c = await seedCourse(tx);
+      const payload = changeOf(c, { requestId: randomUUID() });
+      const [moved] = payload.end_rules.flatMap((rule) => rule.changes);
+      await tx`insert into public.lesson_students (lesson_id, student_id)
+        values (${moved?.id ?? ''}, ${await childRow(tx)})`;
+      expect(await outcome(tx, (sp) => change(sp, payload))).toBe(SHARED);
+      await tx`delete from public.lesson_students where lesson_id = ${moved?.id ?? ''}
+        and student_id <> ${c.students[0] ?? ''}`;
+      expect(await outcome(tx, (sp) => change(sp, payload))).toBe('ok');
     });
   });
 
