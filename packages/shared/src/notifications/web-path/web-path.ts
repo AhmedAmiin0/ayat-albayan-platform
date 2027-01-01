@@ -1,10 +1,11 @@
-import { ALL_PUSH_KINDS, HOME_BY_ROLE, type AnyPushKind, type UserRole } from '@ab/catalog';
+import { ALL_PUSH_KINDS, HOME_BY_ROLE } from '@ab/catalog';
+import type { AnyPushKind, StaffRole, UserRole } from '@ab/catalog';
 import { E164_RE } from '@ab/core';
 import { THREAD_REF_RE } from '../../messaging';
 import { OPEN_COURSE } from '../course-notice';
 import { familyNotificationPath, HOME_ROUTES, lessonRingStaffPath } from '../web-path-lesson';
 import { meetingInvitePath } from './meeting-invite-path';
-import type { Area, Data } from './web-path.types';
+import type { Data } from './web-path.types';
 
 // Where a bell row opens on the web (R-NOT-01). `data` is PushService's { kind, ...event.data }:
 // untrusted JSON, so every field is checked (E.164 phone, thread ref, uuid ids) and anything else
@@ -42,16 +43,16 @@ const teacherChat = (data: Data): string => {
   return ref ? `/teacher/chats/${ref}` : '/teacher/inbox';
 };
 
-const INBOX: Record<Area, (data: Data) => string> = {
+const INBOX: Record<StaffRole, (data: Data) => string> = {
   admin: staffInbox('admin'),
   sales: staffInbox('sales'),
   teacher: teacherChat,
   assistant: () => HOME_BY_ROLE.assistant,
 };
 
-const inbox = (area: Area, data: Data): string => INBOX[area](data);
+const inbox = (area: StaffRole, data: Data): string => INBOX[area](data);
 
-function student(area: Area, data: Data): string {
+function student(area: StaffRole, data: Data): string {
   const id = uuid(data, 'studentId');
   if (area === 'admin') return id ? `/admin/students/${id}` : '/admin/students';
   if (area === 'teacher') return '/teacher/students';
@@ -59,7 +60,7 @@ function student(area: Area, data: Data): string {
 }
 
 /** A chat message (docs/31 §2) opens that student's chat for teacher or assistant. */
-const CHANNEL: Record<Area, (studentId: string | null) => string> = {
+const CHANNEL: Record<StaffRole, (studentId: string | null) => string> = {
   teacher: (id) => (id ? `/teacher/messages?student=${id}` : '/teacher/messages'),
   sales: (id) => (id ? `/sales/students?student=${id}` : '/sales/students'),
   admin: () => HOME_BY_ROLE.admin,
@@ -67,7 +68,7 @@ const CHANNEL: Record<Area, (studentId: string | null) => string> = {
 };
 
 /** The teacher sees the lesson on their calendar; anyone else opens the student. */
-const lessonPath = (area: Area, data: Data): string =>
+const lessonPath = (area: StaffRole, data: Data): string =>
   area === 'teacher' ? '/teacher/calendar' : student(area, data);
 
 /** One student's report without its PDF, else the Google sync (docs/24, docs/26b §1). */
@@ -76,7 +77,7 @@ const adminAlert = (data: Data): string => {
   return id ? `/admin/students/${id}/reports` : '/admin/settings/google';
 };
 
-const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
+const ROUTES: Record<AnyPushKind, (area: StaffRole, data: Data) => string> = {
   new_lead: inbox,
   new_message: inbox,
   reminder_failed: inbox,
@@ -107,7 +108,7 @@ const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
 };
 
 /** The family chat with the wizard open, else the student. */
-function coursePath(area: Area, data: Data): string {
+function coursePath(area: StaffRole, data: Data): string {
   const id = uuid(data, 'studentId');
   const p = phone(data);
   const chat = area === 'sales' && id && p;
@@ -116,7 +117,7 @@ function coursePath(area: Area, data: Data): string {
 
 const opensCourse = (data: Data): boolean => field(data, 'open') === OPEN_COURSE;
 
-const isArea = (role: UserRole | null): role is Area =>
+const isArea = (role: UserRole | null): role is StaffRole =>
   role === 'admin' || role === 'teacher' || role === 'sales' || role === 'assistant';
 
 /** The kind a row's data names, or null. */
