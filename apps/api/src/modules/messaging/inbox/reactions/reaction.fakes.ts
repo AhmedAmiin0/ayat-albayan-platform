@@ -23,6 +23,7 @@ export const target = (over: Partial<ReactionTarget> = {}): ReactionTarget => ({
   number_id: null,
   interactive_payload: null,
   template_key: null,
+  body: null,
   our_reaction: null,
   our_reaction_by: null,
   our_reaction_at: null,

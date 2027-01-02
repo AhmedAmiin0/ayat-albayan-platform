@@ -1,0 +1,142 @@
+import { renewalProblemSchema, renewalVerdictSchema } from '@ab/shared';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { previewApp } from '@/modules/finance/stripe/renewals/preview/preview-app.fakes';
+import {
+  endedOn,
+  factsOf,
+  omani,
+  packageId,
+  SAUDI,
+  SILENT,
+  soldAt,
+} from '@/modules/finance/stripe/renewals/preview/preview.fakes';
+
+describe('GET /admin/package-renewals/preview: whom the renewal would have reached', () => {
+  let t: Awaited<ReturnType<typeof previewApp>>;
+  beforeAll(async () => {
+    t = await previewApp();
+  });
+  afterAll(() => t.app.close());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('API_PUBLIC_URL', 'https://api.example.test');
+    t.templates.ready.mockResolvedValue([]);
+    t.quotes.of.mockResolvedValue(SAUDI);
+    t.packages(soldAt(28));
+  });
+
+  const rows = async () => (await t.get()).json().rows;
+
+  it('a package that would get the message: both prices and the text with a sample address', async () => {
+    expect((await t.get()).json()).toEqual({
+      problems: [],
+      total: 1,
+      rows: [
+        {
+          subscription_id: packageId(28),
+          student: { id: soldAt(28).student.id, name: 'طالبة تجريبية 28' },
+          ended_at: endedOn(28),
+          verdict: 'send',
+          last_price: 145,
+          last_currency: 'SAR',
+          amount: 145,
+          currency: 'SAR',
+          original: null,
+          text: 'انتهت باقة طالبة تجريبية 28: https://api.example.test/pay/xxxxxxxx',
+        },
+      ],
+    });
+  });
+
+  it('reads at most 50 packages of the last 30 days, and the newest stays first', async () => {
+    t.packages(soldAt(28), soldAt(20), soldAt(4));
+    const names = (await rows()).map((r: { ended_at: string }) => r.ended_at);
+    expect(names).toEqual([endedOn(28), endedOn(20), endedOn(4)]);
+    const asked = t.finished.lately.mock.calls[0]?.[0];
+    expect(asked?.most).toBe(50);
+    const days = (Date.now() - Date.parse(asked?.since ?? '')) / 86_400_000;
+    expect(days).toBeCloseTo(30, 2);
+  });
+
+  it('more packages than the list holds: it says how many there are', async () => {
+    const packages = [{ subscription_id: packageId(28), ended_at: endedOn(28) }];
+    t.finished.lately.mockResolvedValue({ packages, total: 61 });
+    const body = (await t.get()).json();
+    expect([body.rows.length, body.total]).toEqual([1, 61]);
+  });
+
+  it.each(Object.entries(SILENT))(
+    '«%s»: told as it is, without a price',
+    async (verdict, known) => {
+      t.facts.of.mockResolvedValue(
+        new Map([[packageId(28), { ...factsOf(soldAt(28)), ...known }]]),
+      );
+      expect(await rows()).toEqual([
+        expect.objectContaining({ verdict, last_price: 145, amount: null, text: null }),
+      ]);
+      expect(t.quotes.of).not.toHaveBeenCalled();
+    },
+  );
+
+  it('no verdict is missing above', () => {
+    const silent = renewalVerdictSchema.exclude(['send', 'price', 'not_ready']).options;
+    expect(Object.keys(SILENT)).toEqual(silent);
+  });
+
+  it('another price today: the assistant’s, with the new price and no message', async () => {
+    t.quotes.of.mockResolvedValue({ ...SAUDI, afterDiscount: 160 });
+    const line = { verdict: 'price', last_price: 145, amount: 160, currency: 'SAR', text: null };
+    expect(await rows()).toEqual([expect.objectContaining(line)]);
+  });
+
+  it('a package that is no longer sold has no new price', async () => {
+    t.quotes.of.mockResolvedValue(null);
+    expect(await rows()).toEqual([
+      expect.objectContaining({ verdict: 'price', amount: null, currency: null, text: null }),
+    ]);
+  });
+
+  it('a price that cannot be read now is not ready, and the other packages still answer', async () => {
+    t.packages(soldAt(28), soldAt(20));
+    t.quotes.of.mockRejectedValueOnce(new Error('fx_unavailable'));
+    const told = (await rows()).map((r: { verdict: string; amount: number | null }) => [
+      r.verdict,
+      r.amount,
+    ]);
+    expect(told).toEqual([
+      ['not_ready', null],
+      ['send', 145],
+    ]);
+  });
+
+  it('Oman: last and new price in the family’s own currency, beside what the card charges', async () => {
+    const quote = omani();
+    t.packages(soldAt(28, quote));
+    t.quotes.of.mockResolvedValue(quote);
+    const own = { amount: quote.converted_from?.quote.afterDiscount, currency: 'OMR' };
+    expect(await rows()).toEqual([
+      expect.objectContaining({
+        ...{ last_price: own.amount, last_currency: 'OMR' },
+        ...{ amount: quote.afterDiscount, currency: 'SAR', original: own },
+      }),
+    ]);
+  });
+
+  it('a package whose facts cannot be read is left out', async () => {
+    const packages = [{ subscription_id: packageId(1), ended_at: endedOn(1) }];
+    t.finished.lately.mockResolvedValue({ packages, total: 1 });
+    expect((await t.get()).json()).toMatchObject({ rows: [], total: 1 });
+  });
+
+  it.each(renewalProblemSchema.options)('tells what stands in the way: %s', async (problem) => {
+    t.templates.ready.mockResolvedValue([problem]);
+    const body = (await t.get()).json();
+    expect(body.problems).toEqual([problem]);
+    expect(body.rows).toHaveLength(1);
+  });
+
+  it('calls no write', async () => {
+    await t.get();
+    for (const write of t.writes) expect(write).not.toHaveBeenCalled();
+  });
+});

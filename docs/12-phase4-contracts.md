@@ -49,6 +49,8 @@ The single source for the Phase 4 builders (API B1–B3, web, mobile), so they c
 | `teacher_lesson_reminder_meet` | same | approved | teacher / slot | URL Meet |
 | `report_ready` | same | not_submitted | student / when (+ document header) | — |
 | `renewal_due` | same | not_submitted | student / «فاضل حلقتين» | — |
+| `academy_package_renewal_link_v1` (migration 20261230000300, docs/30 §6) | same | made by hand in the live database, else not_submitted (marketing) | student / «4 حلقات» / «145 ر.س»; `{{4}}` the `/pay/<token>` address | — |
+| `package_finished` (the same migration) | same | made by hand in the live database, else not_submitted | student | — |
 | `follow_up_slots` | same | not_submitted (marketing) | slot / slot / tz city | quick reply «وقف الرسايل» → stop |
 | `lesson_reminder_24h` | same | not_submitted | names / «17:00» | quick replies confirm, reschedule |
 | `lesson_rating` (migration 195) | same | not_submitted | student(s) / «الأحد 4 أكتوبر» (`lesson_date`) | quick replies «ممتازة» / «جيدة» / «تحتاج تحسينًا» → `rate_excellent` / `rate_good` / `rate_needs_work` |
@@ -71,6 +73,8 @@ Dedup keys (rule 8; `insert … on conflict (dedup_key) do nothing`):
 | teacher reminder | `teacher_lesson_reminder:{lesson}:{teacher}` | lesson start |
 | follow-up | `follow_up_slots:{lead}:{cycle}:{stage}` (cycle = epoch ms of the lead's last inbound, else created_at) | the first proposed slot |
 | report / renewal (existing) | `report_ready:{report}` / `renewal_due:{subscription}` | null |
+| package finished (job, docs/30 §6) | `renewal_link:{subscription}`, `package_finished:{subscription}` | 21:00 that day in the guardian's zone |
+| the link as an answer (job, docs/30 §6) | `renewal_reply:{subscription}` | 1 h |
 | lesson rating (job) | `lesson_rating:{lesson}:{guardian}` | lesson start + 72 h |
 | admin session text / template | `admin:{clientRequestId}` (null without one) | null |
 

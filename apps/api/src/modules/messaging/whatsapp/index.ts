@@ -70,9 +70,14 @@ export {
 export {
   AUTO_OFF,
   AUTOMATIC_KEYS,
+  isAutomatic,
+  isRenewalMessage,
+  RENEWAL_KEYS,
+  renewalFailsAlone,
+} from './sender/automatic';
+export {
   type DropInput,
   dropReason,
-  isAutomatic,
   type StaleInput,
   type StaleLead,
   staleReason,

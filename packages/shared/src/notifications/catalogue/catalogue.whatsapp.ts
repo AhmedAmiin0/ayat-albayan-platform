@@ -95,4 +95,12 @@ export const WHATSAPP_ENTRIES = [
     templates: ['lesson_rating'],
     rowSwitch: { key: 'feedback_mode', isOn: (s) => s.feedback_mode === 'buttons' },
   },
+  {
+    // The renewal link once a package is finished, or the plain notice when Meta holds it back.
+    ...AUTO,
+    key: 'package_renewal',
+    audience: 'guardian',
+    templates: ['academy_package_renewal_link_v1', 'package_finished'],
+    defaults: { enabled: false },
+  },
 ] as const satisfies readonly NotificationEntry[];

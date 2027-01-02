@@ -29,7 +29,7 @@ shared contract is code: `packages/shared/src/notifications/rules.types.ts`, `ru
    the rules parity (rule vs legacy for every mapped part) is non-empty; back to `legacy` first copies the
    rules' effective mapped values into the legacy keys, then flips.
 6. **Old clients.** `GET /admin/notifications` keeps the frozen v1 shape for requests without
-   `X-AB-Client`; tagged clients get v2 (`rule`, `approval`, `mode`, `reach`, blocker `classroom_off`).
+   `X-AB-Client`; tagged clients get v2 (`rule`, `approval`, `mode`, `reach`, blockers `classroom_off` and `replaced`).
    `PATCH /settings` moves the 8 keys; `followUpHours` writes the rule when the caller holds
    `notifications.manage`, else it is `moved`. In module mode `GET /settings` shows the 8 keys computed
    from the rules (docs/26b m1/m3).

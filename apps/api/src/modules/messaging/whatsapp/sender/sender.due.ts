@@ -2,7 +2,8 @@ import type { Json } from '@ab/db';
 import type { LessonStatus, WaLine } from '@ab/catalog';
 import type { Db } from '@/common/db/db.module';
 import { SENDING } from './send-plan';
-import { AUTO_OFF, AUTOMATIC_KEYS, type StaleLead } from './send-stale';
+import { AUTO_OFF, AUTOMATIC_KEYS } from './automatic';
+import type { StaleLead } from './send-stale';
 import { LANE_ROWS, type Lane } from './drain/lanes';
 import type { SentFile, WaSent } from '@/modules/messaging/whatsapp/whatsapp.types';
 

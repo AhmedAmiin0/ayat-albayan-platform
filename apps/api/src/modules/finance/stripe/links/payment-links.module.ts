@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { SubscriptionsModule } from '@/modules/finance/subscriptions';
 import { StripeGateModule } from '@/modules/finance/stripe/gate';
 import { SalesMoneySharedModule, SalesTeacherAssignModule } from '@/modules/sales/sales-money';
+import { AutomaticLinks, AutomaticLinksRepo } from './automatic';
 import { LinkCancel } from './link-cancel';
 import { LinkCreate, LinkExisting, LinkNewPackage } from './create';
 import { LinkCharge } from './link-charge';
@@ -20,8 +21,8 @@ import { PaymentLinksRepo } from './payment-links.repo';
   providers: [
     ...[LinkViews, PaymentLinksRepo, LinkDeps, LinkCreateDeps],
     ...[LinkPackages, LinkCreate, LinkCancel, LinkSalesDeps, LinkCharge],
-    ...[LinkNewPackage, LinkExisting],
+    ...[LinkNewPackage, LinkExisting, AutomaticLinks, AutomaticLinksRepo],
   ],
-  exports: [PaymentLinksRepo, LinkDeps, LinkPackages],
+  exports: [PaymentLinksRepo, LinkDeps, LinkPackages, LinkCharge, LinkCancel],
 })
 export class PaymentLinksModule {}

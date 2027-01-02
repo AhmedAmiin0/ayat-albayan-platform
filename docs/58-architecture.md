@@ -220,7 +220,7 @@ Counts come from the folders under apps/api/src/modules.
 |---|---|
 | Messaging | message-sender (chat and main lanes), reminders, follow-ups, lesson-rating, family-push, push-receipts, calls-sweeper, crm-confirm-sweep, crm-media-copy, crm-template-copy, template-boot-check, external-catch-up, inbound-catch-up, wa-media-retention |
 | Teaching | horizon (lesson occurrences), lessons-auto-held, meeting-max-duration, course-pause-resume, recording-maintenance |
-| Finance | subscription-alerts, student-expiry, expenses |
+| Finance | subscription-alerts, student-expiry, expenses, package-renewals (only with `FEATURE_STRIPE`) |
 | Reporting | report-pdf |
 | Platform | google-sync, drive-backup, short-link-expiry, activity-retention, config-seed, config-reload |
 
@@ -647,7 +647,7 @@ A merge to develop that passes ci reaches production, alone or folded into a lat
 | 10 s | calls-sweeper |
 | 30 s, or when kicked | message-sender (chat and main lanes) |
 | 5 s, or when kicked | work: one look per lane of heavy work (today: `paper`) |
-| 1 min | report-pdf (only with `WORK_OFF=report.paper`; goes on at once while a full turn printed something), google-sync, family-push, crm-media-copy |
+| 1 min | report-pdf (only with `WORK_OFF=report.paper`; goes on at once while a full turn printed something), google-sync, family-push, crm-media-copy, package-renewals (only with `FEATURE_STRIPE`) |
 | 5 min | reminders, follow-ups, lesson-rating, crm-confirm-sweep, meeting-max-duration |
 | 10 min | lessons-auto-held, external-catch-up, inbound-catch-up, work-upkeep |
 | 15 min | subscription-alerts, push-receipts, short-link-expiry, given-up-watch |

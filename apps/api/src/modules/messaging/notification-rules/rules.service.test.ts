@@ -2,7 +2,7 @@ import { catalogueViews, NOTIFICATION_CATALOGUE, SETTING_DEFAULTS, TEMPLATE_KEYS
 import type { AcademySettings, TemplateStatus, WaLine } from '@ab/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { AUTOMATIC_KEYS } from '@/modules/messaging/whatsapp/sender/send-stale';
+import { AUTOMATIC_KEYS } from '@/modules/messaging/whatsapp/sender/automatic';
 import type { SendGate } from '@/modules/messaging/whatsapp/gate/send-gate';
 import { NotificationRulesSettings } from './notification-rules.settings';
 import { fakePolicy, type FakePolicyInput } from './policy/policy.fakes';
@@ -82,6 +82,13 @@ describe('RulesService.overview (v1): today’s state', () => {
     for (const e of view.entries) expect(Object.keys(e)).toEqual(keys);
     expect(view.entries.find((e) => e.key === 'lesson_join_link')?.blocker).toBe('row_off');
     expect(t.queries.reach).not.toHaveBeenCalled();
+  });
+
+  it('v1 does not know «replaced»: the old renewal notice reads row_off', async () => {
+    const settings = { ...SETTING_DEFAULTS, ...ALL_ON };
+    const rules = { mode: 'module' as const, rows: [{ key: 'package_renewal', enabled: true }] };
+    const { entries } = await service({ settings, reason: null, rules }).svc.overview(V1);
+    expect(entries.find((e) => e.key === 'renewal_due')?.blocker).toBe('row_off');
   });
 
   it('the server without WhatsApp is named, even with the switch on', async () => {

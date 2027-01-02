@@ -7,7 +7,7 @@ export type LinkRow = Tables<'payment_links'> & {
   /** The package's price_source: where a converted link's original price is read from. */
   subscription?: { price_source: Json } | null;
 };
-const SELECT = '*, student:students(id, code, name), subscription:subscriptions(price_source)';
+export const SELECT = '*, student:students(id, code, name), subscription:subscriptions(price_source)';
 
 const fail = (what: string, message: string): Error => new Error(`payment_links ${what} failed: ${message}`);
 

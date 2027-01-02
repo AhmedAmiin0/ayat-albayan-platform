@@ -12,14 +12,14 @@ import {
   type DeltaCaller,
   type ThreadDeltaQuery,
 } from '@/modules/messaging/inbox/delta/thread-delta.service';
+import { READING } from '@/modules/messaging/inbox/delta/delta-views';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 import {
   TeacherScopes,
   type TeacherScope,
 } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
-import {
-  TeacherThreadsService,
-} from '@/modules/messaging/inbox/teacher-threads/teacher-threads.service';
-import { ThreadQuotes } from '@/modules/messaging/inbox/threads/thread-quotes';
+import { TeacherThreadsService } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.service';
+import { ThreadQuotes, type QuotedRow } from '@/modules/messaging/inbox/threads/thread-quotes';
 import { ThreadsRepo, type ThreadListFilter } from '@/modules/messaging/inbox/threads/threads.repo';
 import { threadReactable } from '@/modules/messaging/inbox/reactions/reaction-line';
 import {
@@ -83,7 +83,7 @@ export class ThreadReads {
     const scope = mine ? null : await this.scopes.of(user);
     if (scope)
       return this.reactable(
-        await this.quoted(await this.teacher.detail(q, scope), q.phone),
+        await this.quoted(await this.teacher.detail(q, scope), q.phone, visibleToTeacher),
         q.phone !== scope.ownPhone,
       );
     const detail = mine ? await this.salesService().detail(q) : await this.admin.detail(q);
@@ -107,10 +107,15 @@ export class ThreadReads {
   async delta(q: ThreadDeltaQuery, user: AuthUser): Promise<ThreadDelta> {
     const mine = await this.salesScope(user);
     const scope = mine ? null : await this.scopes.of(user);
-    const caller: DeltaCaller = scope ? { kind: 'teacher', scope } : mine ? { kind: 'sales' } : { kind: 'admin' };
+    const caller: DeltaCaller = scope
+      ? { kind: 'teacher', scope }
+      : mine
+        ? { kind: 'sales' }
+        : { kind: 'admin' };
     if (!this.deltas) throw new ForbiddenException();
     const delta = await this.deltas.read(q, caller);
-    const all = await this.quotes?.attach([...delta.messages, ...delta.pending], q.phone);
+    const views = [...delta.messages, ...delta.pending];
+    const all = await this.quotes?.attach(views, q.phone, READING[caller.kind].quotable);
     return all ? { ...delta, ...splitAt(all, delta.messages.length) } : delta;
   }
 
@@ -119,9 +124,13 @@ export class ThreadReads {
     return own.size > 0 ? { ...f, hide: [...own] } : f;
   }
 
-  private async quoted(detail: ThreadDetail, phone: string): Promise<ThreadDetail> {
+  private async quoted(
+    detail: ThreadDetail,
+    phone: string,
+    shown?: (row: QuotedRow) => boolean,
+  ): Promise<ThreadDetail> {
     return this.quotes
-      ? { ...detail, messages: await this.quotes.attach(detail.messages, phone) }
+      ? { ...detail, messages: await this.quotes.attach(detail.messages, phone, shown) }
       : detail;
   }
 

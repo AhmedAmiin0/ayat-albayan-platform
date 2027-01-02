@@ -11,6 +11,7 @@ export const DECISIONS = [
   'src/modules/sales/pipeline/{move/board-move,trial/trial-state}.ts',
   `${REPORTING}/report-pdf/{ready/render-cutoff,paper/report-paper.taker}.ts`,
   `${REPORTING}/word-marks/word-marks.service.ts`,
+  'src/modules/finance/stripe/renewals/plan/*.ts',
   ...NO_LOGIC,
 ];
 

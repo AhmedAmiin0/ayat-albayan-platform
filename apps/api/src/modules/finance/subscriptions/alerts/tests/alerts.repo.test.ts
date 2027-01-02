@@ -43,6 +43,8 @@ describe('AlertsQueries: idempotent writes (rule 8)', () => {
   it.each([
     ['module mode, the renewal_due row off', fakePolicy({ mode: 'module', rows: [{ key: 'renewal_due', enabled: false }] })],
     ['rules unreadable (fail closed)', fakePolicy({ fail: true })],
+    ['package_renewal on, which writes to the family itself', fakePolicy({ rows: [{ key: 'package_renewal', enabled: true }] })],
+    ['package_renewal on, module mode', fakePolicy({ mode: 'module', rows: [{ key: 'package_renewal', enabled: true }] })],
   ])('%s: no renewal message queued', async (_name, policy) => {
     const { db, argsOf } = fakeDb({ messages: [{}] });
     const recipient = { studentName: 'سهيلة', guardianId: 'g1', phone: '+966500000001' };
@@ -50,11 +52,14 @@ describe('AlertsQueries: idempotent writes (rule 8)', () => {
     expect(argsOf('messages', 'upsert')).toBeUndefined();
   });
 
-  it('the renewal message is a queued outbound renewal_due to the guardian, deduped', async () => {
+  it.each([
+    ['no row for package_renewal', fakePolicy()],
+    ['package_renewal off', fakePolicy({ rows: [{ key: 'package_renewal', enabled: false }] })],
+  ])('%s: the renewal message is a queued outbound renewal_due to the guardian, deduped', async (_name, policy) => {
     const { db, argsOf } = fakeDb({ messages: [{ data: [] }] });
     const recipient = { studentName: 'سهيلة', guardianId: 'g1', phone: '+966500000001' };
     const now = new Date('2026-10-02T09:00:00Z');
-    await new AlertsRepo(db, fakePolicy()).queueRenewal({ recipient, params: { '1': 'سهيلة' }, dedupKey: 'renewal_due:sub-1', now });
+    await new AlertsRepo(db, policy).queueRenewal({ recipient, params: { '1': 'سهيلة' }, dedupKey: 'renewal_due:sub-1', now });
     expect(argsOf('messages', 'upsert')).toEqual([
       {
         direction: 'outbound',

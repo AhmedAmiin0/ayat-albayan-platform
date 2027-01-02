@@ -9,6 +9,7 @@ import type { TeacherScope } from '@/modules/messaging/inbox/teacher-threads/tea
 import { ThreadSendService } from '@/modules/messaging/inbox/send/thread-send.service';
 import { ThreadMessagesRepo } from '@/modules/messaging/inbox/threads/store';
 import { httpError } from '@/common/http/errors';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 
 interface ForwardInput {
   input: ThreadForward;
@@ -46,7 +47,7 @@ function assertForwardable(
 ): ThreadMessageRow {
   const hidden =
     !row ||
-    (who.scope && !who.scope.phones.has(row.phone_e164)) ||
+    (who.scope && !(who.scope.phones.has(row.phone_e164) && visibleToTeacher(row))) ||
     (who.sales && !visibleToSales(row));
   if (hidden) throw httpError(HttpStatus.NOT_FOUND, 'message_not_found');
   if (nothingToCopy(row)) throw httpError(HttpStatus.BAD_REQUEST, 'not_forwardable');

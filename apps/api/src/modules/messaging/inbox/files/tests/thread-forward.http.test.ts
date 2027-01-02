@@ -116,6 +116,14 @@ describe('POST /threads/forward «إعادة توجيه» (owner 2026-10-25)', (
     expect(t.queries.enqueue).not.toHaveBeenCalled();
   });
 
+  it('404 for a payment text a teacher cannot read: no other family gets its address', async () => {
+    const address = `https://api.example.test/pay/${'k'.repeat(43)}`;
+    src = source({ body: `رابط دفع باقة ريم: 120 ر.س ${address}` });
+    const hidden = await t.call(forward({ token: 'teacher', targets: [refOf(OPEN)] }));
+    expect([hidden.statusCode, hidden.json().code]).toEqual([404, 'message_not_found']);
+    expect(t.queries.enqueue).not.toHaveBeenCalled();
+  });
+
   it('400 on six targets or a duplicate; 404 for an unknown message', async () => {
     const six = ['+966500000011', '+966500000012', '+966500000013', '+966500000014', '+966500000015', '+966500000016'];
     expect((await t.call(forward({ targets: six }))).statusCode).toBe(400);

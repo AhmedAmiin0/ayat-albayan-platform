@@ -10,7 +10,8 @@ import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
 import { ThreadMessagesRepo } from '@/modules/messaging/inbox/threads/store';
 import { sendsOnCrm } from './reaction-line';
 import { assertReactable, reactionPayload, ReactionRepo } from './reaction.repo';
-import { httpError } from '@/common/http/errors';
+import { httpError, notFound } from '@/common/http/errors';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 
 /** PUT /threads/:phone/messages/:id/reaction: the text send's ThreadSend plus the reacted message. */
 export type ReactionRequest = ThreadSend<ThreadReaction> & { messageId: string };
@@ -48,6 +49,7 @@ export class ThreadReactionService {
     assertReactable(target, now);
     // Sales never see a feedback request or a join link (migration 187, as forward): not found, nothing sent.
     if (r.sales && !visibleToSales(target)) throw httpError(HttpStatus.NOT_FOUND, 'message_not_found');
+    if (r.scope && !visibleToTeacher(target)) throw notFound('message_not_found');
     const thread = await this.threads.thread(r.phone);
     const from = await sendLine(thread, {
       now,

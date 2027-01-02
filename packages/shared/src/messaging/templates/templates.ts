@@ -31,6 +31,8 @@ export const TEMPLATE_KEYS = [
   'lesson_cancelled',
   'course_paused',
   'course_resumed',
+  'academy_package_renewal_link_v1',
+  'package_finished',
 ] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
 

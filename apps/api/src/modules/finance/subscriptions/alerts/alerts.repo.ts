@@ -120,12 +120,14 @@ export class AlertsRepo {
   }
 
   /**
-   * The guardian's renewal reminder, queued for the Phase 4 sender; deduped per package. Only while the
-   * renewal_due notification rule is on (off or unreadable: nothing queued, logged; the task still stands).
+   * The guardian's renewal reminder, queued for the Phase 4 sender; deduped per package. Only with
+   * the rule renewal_due on and package_renewal, which writes to the family itself, off; else, or
+   * with the rules unreadable, nothing is queued (logged) and the task still stands.
    */
   async queueRenewal(m: RenewalMessage): Promise<void> {
-    if (!(await this.policy.isOn('renewal_due'))) {
-      this.log.log(`renewal_due off: ${m.dedupKey} not queued`);
+    const { rules } = await this.policy.all();
+    if (!rules.get('renewal_due')?.enabled || rules.get('package_renewal')?.enabled) {
+      this.log.log(`renewal_due off or package_renewal on: ${m.dedupKey} not queued`);
       return;
     }
     const data = rows(await this.db.from('messages').upsert(

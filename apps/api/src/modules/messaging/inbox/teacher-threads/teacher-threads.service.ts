@@ -4,6 +4,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ReopenPick } from '@/modules/messaging/whatsapp';
 import { MessageViews } from '@/modules/messaging/whatsapp/messages/message.views';
 import { assertPhone, type TeacherScope } from './teacher-scope';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 import { forTeacher, teacherPeople } from './teacher-threads';
 import { TeacherThreadsRepo } from './teacher-threads.repo';
 import { toThreadView, type ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
@@ -61,7 +62,6 @@ export class TeacherThreadsService {
     };
   }
 
-  /** One page, oldest → newest; 403 not_your_thread outside the scope. */
   /** One page, oldest → newest; the first page also carries people and lessons (as the admin's). */
   async detail(q: ThreadPageQuery, scope: TeacherScope, now = new Date()): Promise<ThreadDetail> {
     assertPhone(scope, q.phone);
@@ -70,11 +70,12 @@ export class TeacherThreadsService {
       await this.teacher.stampRead({ teacherId: scope.teacherId, phone: q.phone, at: now });
     const page = Promise.all([this.queries.thread(q.phone), this.messages.messages(q)]);
     const [row, rows] = await page;
+    const shown = rows.slice(0, q.limit).reverse().filter(visibleToTeacher);
     const view = row ? forTeacher(toThreadView(row, now), NO_READS) : null;
     const thread = view && this.pick ? await this.pick.thread(view, now) : view;
     const [people, messages, lessons] = await Promise.all([
       first ? this.people(row, scope) : NO_ONE,
-      Promise.all(rows.slice(0, q.limit).reverse().map((m) => this.views.view(m))),
+      Promise.all(shown.map((m) => this.views.view(m))),
       thread && first ? this.queries.lessons(thread, now, scope.teacherId) : [],
     ]);
     return { thread, messages, has_more: rows.length > q.limit, lessons, people };

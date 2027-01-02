@@ -1,8 +1,9 @@
 import { ALL_PUSH_KINDS, HOME_BY_ROLE, type AnyPushKind, type UserRole } from '@ab/catalog';
-import { E164_RE } from '@ab/core';
-import { THREAD_REF_RE } from '../../messaging';
+import { OPEN_CHAT } from '../chat-notice';
 import { OPEN_COURSE } from '../course-notice';
 import { familyNotificationPath, HOME_ROUTES, lessonRingStaffPath } from '../web-path-lesson';
+import { field, phone, threadRef, uuid } from './web-path-data';
+import type { Data } from './web-path.types';
 
 // Where a bell row opens on the web (R-NOT-01). `data` is PushService's { kind, ...event.data }:
 // untrusted JSON, so every field is checked (E.164 phone, thread ref, uuid ids) and anything else
@@ -10,32 +11,14 @@ import { familyNotificationPath, HOME_ROUTES, lessonRingStaffPath } from '../web
 // Mirrors apps/staff-mobile/src/core/push/notification-route.ts.
 
 type Area = 'admin' | 'teacher' | 'sales' | 'assistant';
-type Data = Readonly<Record<string, unknown>> | null | undefined;
+type Path = (area: Area, data: Data) => string;
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const field = (data: Data, key: string): string | null => {
-  const v = data?.[key];
-  return typeof v === 'string' ? v : null;
-};
-const uuid = (data: Data, key: string): string | null => {
-  const v = field(data, key);
-  return v && UUID_RE.test(v) ? v : null;
-};
-const phone = (data: Data): string | null => {
-  const v = field(data, 'phone');
-  return v && E164_RE.test(v) ? v : null;
-};
-
-const threadRef = (data: Data): string | null => {
-  const v = field(data, 'thread_ref');
-  return v && THREAD_REF_RE.test(v) ? v : null;
-};
-
-const staffInbox = (area: 'admin' | 'sales') => (data: Data): string => {
-  const p = phone(data);
-  return p ? `/${area}/inbox?phone=${encodeURIComponent(p)}` : `/${area}/inbox`;
-};
+const staffInbox =
+  (area: 'admin' | 'sales') =>
+  (data: Data): string => {
+    const p = phone(data);
+    return p ? `/${area}/inbox?phone=${encodeURIComponent(p)}` : `/${area}/inbox`;
+  };
 
 /** A teacher's chat is keyed by its thread ref, never the phone (docs/71 Part 2). */
 const teacherChat = (data: Data): string => {
@@ -84,7 +67,7 @@ const adminAlert = (data: Data): string => {
   return id ? `/admin/students/${id}/reports` : '/admin/settings/google';
 };
 
-const ROUTES: Record<AnyPushKind, (area: Area, data: Data) => string> = {
+const ROUTES: Record<AnyPushKind, Path> = {
   new_lead: inbox,
   new_message: inbox,
   reminder_failed: inbox,
@@ -125,7 +108,15 @@ function coursePath(area: Area, data: Data): string {
   return chat ? `/sales/inbox?phone=${encodeURIComponent(p)}&course=${id}` : student(area, data);
 }
 
-const opensCourse = (data: Data): boolean => field(data, 'open') === OPEN_COURSE;
+/** The family chat for the office, else the student. */
+const chatPath: Path = (area, data) =>
+  (area === 'admin' || area === 'sales') && phone(data) ? inbox(area, data) : student(area, data);
+
+/** A notice that names what to open goes there, whatever its kind. */
+const OPENS: ReadonlyMap<string | null, Path> = new Map([
+  [OPEN_COURSE, coursePath],
+  [OPEN_CHAT, chatPath],
+]);
 
 const isArea = (role: UserRole | null): role is Area =>
   role === 'admin' || role === 'teacher' || role === 'sales' || role === 'assistant';
@@ -146,5 +137,5 @@ export function webNotificationPath(data: Data, role: UserRole | null): string {
   const kind = notificationKind(data);
   if (!isArea(role)) return role ? familyNotificationPath(kind, data, role) : '/';
   if (!kind) return HOME_BY_ROLE[role];
-  return opensCourse(data) ? coursePath(role, data) : ROUTES[kind](role, data);
+  return (OPENS.get(field(data, 'open')) ?? ROUTES[kind])(role, data);
 }

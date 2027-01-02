@@ -11,10 +11,14 @@ export function stateChip(entry: Pick<NotificationEntryView, 'state'>): { tone: 
   return { tone: 'neutral', glyph: 'struck', label: c().states.off };
 }
 
-/** Null when nothing blocks; the v2 classroom_off text lives in notificationRules. */
+/** The v2 blockers' words live in notificationRules. */
+const V2 = t.notificationRules.blockers;
+const isV2 = (blocker: string): blocker is keyof typeof V2 => Object.hasOwn(V2, blocker);
+
+/** Null when nothing blocks. */
 export function blockerText(entry: Pick<NotificationEntryView, 'blocker'>): string | null {
   if (!entry.blocker) return null;
-  return entry.blocker === 'classroom_off' ? t.notificationRules.blockers.classroom_off : c().blockers[entry.blocker];
+  return isV2(entry.blocker) ? V2[entry.blocker] : c().blockers[entry.blocker];
 }
 
 export function whenText(entry: Pick<NotificationEntryView, 'key' | 'timing'>): string {

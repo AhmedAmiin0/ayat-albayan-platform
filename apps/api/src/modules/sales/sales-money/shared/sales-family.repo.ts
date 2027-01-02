@@ -61,15 +61,18 @@ export class SalesFamilyRepo {
   /**
    * Of these packages, the ones a payment link is still open for (open, not expired; docs/30): the family pays
    * them by the link, so the transfer step never offers them too (one package, never paid twice).
+   * A link the platform made by itself counts only while its payment is on its way: otherwise a
+   * transfer may pay its package, and then ends the link (docs/30 §6).
    */
   async linkPackages(subscriptionIds: readonly string[], now = new Date()): Promise<string[]> {
     if (subscriptionIds.length === 0) return [];
     const data = rows(await this.db
       .from('payment_links')
-      .select('subscription_id')
+      .select('subscription_id, processing, renewal:package_renewals!package_renewals_link_id_fkey(link_id)')
       .in('subscription_id', [...subscriptionIds])
       .eq('status', 'open')
-      .gt('expires_at', now.toISOString()));
-    return data.flatMap((r) => (r.subscription_id ? [r.subscription_id] : []));
+      .or(`expires_at.gt.${now.toISOString()},processing.is.true`));
+    const kept = data.filter((r) => r.renewal === null || r.processing);
+    return kept.flatMap((r) => (r.subscription_id ? [r.subscription_id] : []));
   }
 }

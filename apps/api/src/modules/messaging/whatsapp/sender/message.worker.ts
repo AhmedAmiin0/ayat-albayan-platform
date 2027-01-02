@@ -8,7 +8,8 @@ import { MessageDispatch } from './message.dispatch';
 import { claimRow, sendingAt, UNRECORDED, unrecordedAt, type FailedInput, type PassJob, type SendJob, type SendOutcome } from './message.job';
 import { failurePush, pauseOf, timeoutPause, trySubject, type Pause } from './pause';
 import { failurePlan, readyToSend, SENDING, type FailurePlan } from './send-plan';
-import { AUTO_OFF, dropReason, isAutomatic } from './send-stale';
+import { AUTO_OFF, isAutomatic, renewalFailsAlone } from './automatic';
+import { dropReason } from './send-stale';
 import { SenderRepo, type DueMessage } from './sender.repo';
 import { TemplateMissing } from '@/modules/messaging/whatsapp/templates/check/template-missing';
 import { isWindowClosedError, WindowHold } from './window/window-hold';
@@ -95,7 +96,7 @@ export class MessageWorker {
     if (pause) return this.paused(row, pause);
     if (plan.status === 'queued') return 'retry';
     this.log.warn(`message ${row.id} failed: ${plan.error_code} ${plan.error_text}`);
-    await failurePush(this.push, row, trySubject(row, now));
+    if (!renewalFailsAlone(row, plan)) await failurePush(this.push, row, trySubject(row, now));
     return 'failed';
   }
 

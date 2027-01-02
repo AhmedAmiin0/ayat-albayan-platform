@@ -3,7 +3,14 @@ import { View } from 'react-native';
 import { Note } from '@/core/ui/feedback/Note';
 import { ListRow, StatusChip } from '@ab/mobile-kit';
 import { chipOf, factsOf, whenOf } from '@/ops/settings/catalogue-words';
-import { controlOf, heldLine, nameOf, partialLine, ruleOf } from '@/ops/notif-rules/lib/rule-words';
+import {
+  controlOf,
+  heldLine,
+  nameOf,
+  partialLine,
+  ruleOf,
+  webOnlyLine,
+} from '@/ops/notif-rules/lib/rule-words';
 import { RowAsk } from './RowAsk';
 import { RuleControl } from './RuleControl';
 import type { CatalogueToggles } from '@/ops/notif-rules/hooks/use-catalogue-toggles';
@@ -20,7 +27,9 @@ interface CatalogueRowProps {
 /** On a v2 answer the blocker and the partial-approval note get their own lines. */
 function linesOf(entry: NotificationEntryView): string[] {
   if (ruleOf(entry) === null) return [whenOf(entry), factsOf(entry)];
-  const extra = [heldLine(entry), partialLine(entry)].filter((l): l is string => l !== null);
+  const extra = [heldLine(entry), partialLine(entry), webOnlyLine(entry)].filter(
+    (l): l is string => l !== null,
+  );
   return [whenOf(entry), factsOf({ ...entry, blocker: null }), ...extra];
 }
 

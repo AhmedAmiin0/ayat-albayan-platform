@@ -5,7 +5,8 @@ import {
   sendUnconfirmed,
   type RetryRefusal,
 } from '@ab/shared';
-import { AUTO_OFF, staleDrop } from '@/modules/messaging/whatsapp/sender/send-stale';
+import { AUTO_OFF, isRenewalMessage } from '@/modules/messaging/whatsapp/sender/automatic';
+import { staleDrop } from '@/modules/messaging/whatsapp/sender/send-stale';
 import type { RetryContext, RetryRow } from './retry-refusal.types';
 
 type Refuses = (row: RetryRow, ctx: RetryContext) => boolean;
@@ -46,6 +47,8 @@ const REFUSALS: readonly (readonly [RetryRefusal, Refuses])[] = [
   ['auto_off', autoOff],
   ['expired', expired],
   ['stale', stale],
+  // Its job has gone on from this failure, so a second copy would reach the family out of turn.
+  ['stale', (r) => isRenewalMessage(r)],
   ['uncertain_checking', beingChecked],
 ];
 

@@ -26,11 +26,11 @@ export interface CatalogueInputs {
   classroom?: boolean;
 }
 
-/** The row's own switch: the effective rule when known, else today's legacy switch. */
+/** The row's own switch: the effective rule when known, else its legacy switch or default. */
 function rowOn(entry: NotificationEntry, inputs: CatalogueInputs): boolean {
   const rule = inputs.rules?.get(entry.key);
   if (rule) return rule.enabled;
-  return !entry.rowSwitch || entry.rowSwitch.isOn(inputs.settings);
+  return entry.rowSwitch?.isOn(inputs.settings) ?? entry.defaults.enabled;
 }
 
 /**
@@ -52,6 +52,10 @@ function whatsappBlocker(
   return rowBlocker(entry, inputs, templates);
 }
 
+/** The old renewal notice queues nothing while the renewal link is on (docs/30 §6). */
+const isReplaced = ({ key }: NotificationEntry, { rules }: CatalogueInputs): boolean =>
+  key === 'renewal_due' && rules?.get('package_renewal')?.enabled === true;
+
 /** After the row's own switch: the classroom (lesson_join_link only, PR #134 item 8), then the template. */
 function rowBlocker(
   entry: NotificationEntry,
@@ -59,6 +63,8 @@ function rowBlocker(
   templates: NotificationTemplateView[],
 ): NotificationBlocker | null {
   if (entry.key === 'lesson_join_link' && inputs.classroom === false) return 'classroom_off';
+  // Before the template: it must never be approved just because this row stands still.
+  if (isReplaced(entry, inputs)) return 'replaced';
   if (templates.length > 0 && !templates.some((t) => t.status === 'approved'))
     return 'template_not_approved';
   return null;

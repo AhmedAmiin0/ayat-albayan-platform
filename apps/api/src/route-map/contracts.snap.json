@@ -4781,6 +4781,7 @@
          "renewal_due",
          "follow_up_slots",
          "lesson_rating",
+         "package_renewal",
          "lesson_rescheduled",
          "lesson_cancelled",
          "course_paused",
@@ -4879,7 +4880,8 @@
            "auto_off",
            "row_off",
            "template_not_approved",
-           "classroom_off"
+           "classroom_off",
+           "replaced"
           ]
          },
          {
@@ -5004,6 +5006,7 @@
            "renewal_due",
            "follow_up_slots",
            "lesson_rating",
+           "package_renewal",
            "lesson_rescheduled",
            "lesson_cancelled",
            "course_paused",
@@ -54684,6 +54687,7 @@
       "renewal_due",
       "follow_up_slots",
       "lesson_rating",
+      "package_renewal",
       "lesson_rescheduled",
       "lesson_cancelled",
       "course_paused",
@@ -54782,7 +54786,8 @@
         "auto_off",
         "row_off",
         "template_not_approved",
-        "classroom_off"
+        "classroom_off",
+        "replaced"
        ]
       },
       {
@@ -54907,6 +54912,7 @@
         "renewal_due",
         "follow_up_slots",
         "lesson_rating",
+        "package_renewal",
         "lesson_rescheduled",
         "lesson_cancelled",
         "course_paused",
@@ -55317,6 +55323,7 @@
       "renewal_due",
       "follow_up_slots",
       "lesson_rating",
+      "package_renewal",
       "lesson_rescheduled",
       "lesson_cancelled",
       "course_paused",
@@ -55415,7 +55422,8 @@
         "auto_off",
         "row_off",
         "template_not_approved",
-        "classroom_off"
+        "classroom_off",
+        "replaced"
        ]
       },
       {
@@ -55540,6 +55548,7 @@
         "renewal_due",
         "follow_up_slots",
         "lesson_rating",
+        "package_renewal",
         "lesson_rescheduled",
         "lesson_cancelled",
         "course_paused",

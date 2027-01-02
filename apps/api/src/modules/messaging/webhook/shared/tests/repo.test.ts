@@ -69,6 +69,18 @@ describe('WebhookQueries: which lesson a reply is about (docs/12 §3.5)', () => 
   });
 });
 
+describe('WebhookRepo.outboundByWaId: our row behind a delivery report', () => {
+  it('reads its key and author, which tell a renewal message from the others', async () => {
+    const { db, log } = chainDb({ messages: [{ data: null }] });
+    const repo = new WebhookRepo(db, readerOf(WebhookSettings));
+    await expect(repo.outboundByWaId('wamid.OUT1')).resolves.toBeNull();
+    const calls = callsOf(log, 'messages');
+    const columns = String(calls.find(([method]) => method === 'select')?.[1]).split(', ');
+    expect(columns).toEqual(expect.arrayContaining(['dedup_key', 'created_by']));
+    expect(calls).toContainEqual(['eq', ['direction', 'outbound']]);
+  });
+});
+
 describe('WebhookQueries.identify: a family’s second number is that family (owner 2026-10-29)', () => {
   it('finds the guardian through guardian_phones (main or second), the lead by the same phone', async () => {
     const family = { id: 'g1', name: 'أم سهيلة', tz: 'Asia/Riyadh', phone_e164: '+966551110000' };

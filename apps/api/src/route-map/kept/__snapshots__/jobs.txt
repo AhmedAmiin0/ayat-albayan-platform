@@ -29,6 +29,7 @@ lessons-auto-held AutoHeldJob kick=-
 meeting-max-duration MeetingMaxDurationJob kick=-
 message-sender MessageSender kick=kick
 meta-token-expiry TokenExpiryJob kick=-
+package-renewals PackageRenewalsJob kick=-
 price-list-pdf-cache PriceListPdfCacheJob kick=-
 push-receipts PushReceiptsJob kick=-
 recording-maintenance RecordingMaintenanceJob kick=-

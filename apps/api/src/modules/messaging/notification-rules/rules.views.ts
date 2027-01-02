@@ -10,7 +10,12 @@ import {
 // GET /admin/notifications in its two shapes (docs/26 §2f): v1 frozen for untagged clients (0.2.0's
 // catalogue-words.ts crashes on new fields' words), v2 for clients sending X-AB-Client.
 
-/** Exactly the fields 0.2.0 knows, in its order; the v2-only blocker reads as row_off. */
+const V2_ONLY: ReadonlySet<NotificationEntryView['blocker']> = new Set([
+  'classroom_off',
+  'replaced',
+]);
+
+/** Exactly the fields 0.2.0 knows, in its order; a v2-only blocker reads as row_off. */
 export function v1Entry(view: NotificationEntryView): NotificationEntryView {
   return {
     key: view.key,
@@ -21,7 +26,7 @@ export function v1Entry(view: NotificationEntryView): NotificationEntryView {
     essential: view.essential,
     locked: view.locked,
     state: view.state,
-    blocker: view.blocker === 'classroom_off' ? 'row_off' : view.blocker,
+    blocker: V2_ONLY.has(view.blocker) ? 'row_off' : view.blocker,
     templates: view.templates,
     lines: view.lines,
     timing: view.timing,

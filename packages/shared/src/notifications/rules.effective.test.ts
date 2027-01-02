@@ -107,6 +107,20 @@ describe('resolveRule: module mode', () => {
   });
 });
 
+describe('resolveRule: the package renewal', () => {
+  const entry = notificationEntry('package_renewal');
+
+  it.each(['legacy', 'module'] as const)('%s mode: off without a stored row', (mode) => {
+    const r = resolveRule(entry, { mode, row: null, settings: settings() });
+    expect(r).toEqual({ enabled: false, channels: ['whatsapp'], timing: null, number_id: null });
+  });
+
+  it.each(['legacy', 'module'] as const)('%s mode: the stored row turns it on', (mode) => {
+    const r = resolveRule(entry, { mode, row: row({ enabled: true }), settings: settings() });
+    expect(r.enabled).toBe(true);
+  });
+});
+
 describe('validTiming', () => {
   it('accepts each kind’s schema only', () => {
     expect(

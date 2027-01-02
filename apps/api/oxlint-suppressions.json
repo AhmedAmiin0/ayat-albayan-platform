@@ -1516,9 +1516,6 @@
   "src/modules/finance/stripe/pay/pay-html.ts": {
     "typescript/no-import-type-side-effects": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/finance/stripe/pay/pay-limit.ts": {
@@ -1619,7 +1616,7 @@
   },
   "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 3
     },
     "ab/module-boundaries": {
       "count": 1
@@ -4094,10 +4091,10 @@
   },
   "src/modules/messaging/whatsapp/sender/send-stale.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/messaging/whatsapp/sender/sender.due.ts": {

@@ -1,17 +1,29 @@
 import type { NotificationEntryView } from '@ab/shared';
 import { useState } from 'react';
 import { ConfirmSwitchDialog, t } from '@ab/web-kit';
-import { failureText, fillText, isFamilyFacing, reachText } from '@/features/messaging/notification-rules/rule-text';
+import {
+  failureText,
+  fillText,
+  isFamilyFacing,
+  reachText,
+} from '@/features/messaging/notification-rules/rule-text';
 import { useRules } from '@/features/messaging/notification-rules/rules-context';
 import type { RuleRowState } from '@/features/messaging/notification-rules/table/use-rule-row';
 import { EssentialOffDialog } from './EssentialOffDialog';
+import { RenewalOnDialog } from './RenewalOnDialog';
 import { onOffWord, RuleSwitchInput } from './RuleSwitchInput';
 
 const r = t.notificationRules;
-type Asking = 'family-on' | 'family-off' | 'essential-off' | null;
+type Asking = 'family-on' | 'renewal-on' | 'family-off' | 'essential-off' | null;
 
-/** What a switch press asks first: family ON says whom it reaches; essential OFF is typed; family OFF a plain dialog. */
-export function askFor(entry: Pick<NotificationEntryView, 'audience' | 'essential'>, on: boolean): Asking {
+type Asked = Pick<NotificationEntryView, 'key' | 'audience' | 'essential'>;
+
+/**
+ * What a switch press asks first: family ON says whom it reaches, the package renewal ON shows the
+ * packages it is about; essential OFF is typed; family OFF a plain dialog.
+ */
+export function askFor(entry: Asked, on: boolean): Asking {
+  if (on && entry.key === 'package_renewal') return 'renewal-on';
   if (!on && entry.essential) return 'essential-off';
   if (!isFamilyFacing(entry)) return null;
   return on ? 'family-on' : 'family-off';
@@ -59,6 +71,7 @@ export function RuleSwitch({
           failed={failed}
         />
       )}
+      {asking === 'renewal-on' && <RenewalOnDialog row={row} onClose={close} />}
       {asking === 'family-off' && (
         <ConfirmSwitchDialog
           title={fillText(r.familyOff.title, { name })}

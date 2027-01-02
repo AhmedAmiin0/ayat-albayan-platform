@@ -43,12 +43,30 @@ describe('entryView with the effective rules (docs/23b)', () => {
     expect(view('lesson_reminder_24h', { settings, rules: rulesOf({ lesson_reminder_24h: { enabled: true } }, settings) }).blocker).toBeNull();
   });
 
+  it('a row without a switch of its own is as its default says while its rule is not known', () => {
+    expect(view('package_renewal')).toMatchObject({ state: 'off', blocker: 'row_off' });
+    expect(view('lesson_reminder')).toMatchObject({ state: 'on', blocker: null });
+    const rules = rulesOf({ package_renewal: { enabled: true } });
+    expect(view('package_renewal', { rules })).toMatchObject({ state: 'on', blocker: null });
+  });
+
   it('classroom_off holds only lesson_join_link, after row_off and before the template', () => {
     expect(view('lesson_join_link', { classroom: false }).blocker).toBe('classroom_off');
     expect(view('lesson_reminder', { classroom: false }).blocker).toBeNull();
     expect(view('lesson_join_link', { classroom: false, rules: rulesOf({ lesson_join_link: { enabled: false } }) }).blocker).toBe('row_off');
     expect(view('lesson_join_link', { classroom: false, templates: new Map() }).blocker).toBe('classroom_off');
     expect(view('lesson_join_link').blocker).toBeNull();
+  });
+
+  it('replaced: the old renewal notice while the renewal link is on, whatever its template is', () => {
+    const on = rulesOf({ package_renewal: { enabled: true } });
+    const replaced = { state: 'off', blocker: 'replaced' };
+    expect(view('renewal_due', { rules: on })).toMatchObject(replaced);
+    expect(view('renewal_due', { rules: on, templates: new Map() })).toMatchObject(replaced);
+    const both = rulesOf({ package_renewal: { enabled: true }, renewal_due: { enabled: false } });
+    expect(view('renewal_due', { rules: both }).blocker).toBe('row_off');
+    expect(view('renewal_due', { rules: rulesOf({}) }).blocker).toBeNull();
+    expect(view('lesson_reminder', { rules: on }).blocker).toBeNull();
   });
 
   it('timing comes from the effective rules: families’ lead time, the teacher’s own, the follow-up hours', () => {

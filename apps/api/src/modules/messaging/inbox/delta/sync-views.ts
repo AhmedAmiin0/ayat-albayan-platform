@@ -1,18 +1,11 @@
-import type { MessageView, SyncMessage } from '@ab/shared';
+import type { SyncMessage } from '@ab/shared';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { MessageViews, type ThreadMessageRow } from '@/modules/messaging/whatsapp';
-import { withoutLinks } from '@/modules/messaging/inbox/sales-threads/sales-threads';
 import { ThreadQuotes } from '@/modules/messaging/inbox/threads/thread-quotes';
+import { READING } from './delta-views';
 import type { DeltaCaller } from './thread-delta.service';
 
 type Kind = DeltaCaller['kind'];
-
-/** Sales' defence in depth (withoutLinks); the others see the view as it is. */
-const REDACT: Record<Kind, (v: MessageView) => MessageView> = {
-  admin: (v) => v,
-  teacher: (v) => v,
-  sales: withoutLinks,
-};
 
 /** Rows grouped by chat, in page order (a quote is only ever looked up inside its own chat). */
 function byPhone(rows: readonly ThreadMessageRow[]): ThreadMessageRow[][] {
@@ -35,9 +28,10 @@ export class SyncViews {
   }
 
   private async chat(rows: readonly ThreadMessageRow[], kind: Kind): Promise<SyncMessage[]> {
-    const views = await Promise.all(rows.map(async (r) => REDACT[kind](await this.views.view(r))));
+    const { shown, quotable } = READING[kind];
+    const views = await Promise.all(rows.map(async (r) => shown(await this.views.view(r))));
     const phone = rows[0]?.phone_e164 ?? '';
-    const quoted = this.quotes ? await this.quotes.attach(views, phone) : views;
+    const quoted = this.quotes ? await this.quotes.attach(views, phone, quotable) : views;
     return quoted.map((v, i) => ({ ...v, updated_at: rows[i]?.updated_at ?? v.created_at }));
   }
 }
