@@ -7,7 +7,9 @@ jest.mock('expo-web-browser', () => ({
   ...jest.requireActual('expo-web-browser'),
   openBrowserAsync: jest.fn(),
 }));
-jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => false) },
+}));
 const opened = jest.mocked(openBrowserAsync);
 const URL = 'https://meet.google.com/abc-defg-hij';
 
@@ -27,6 +29,14 @@ test('the meeting opens once in a tab, the teacher landing replacing the link sc
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/teacher/today'));
   expect(opened).toHaveBeenCalledTimes(1);
   expect(opened).toHaveBeenCalledWith(URL);
+});
+
+test('pressed over another screen: back to it, and no landing', async () => {
+  opened.mockResolvedValue({ type: WebBrowserResultType.OPENED });
+  jest.mocked(router.canGoBack).mockReturnValueOnce(true);
+  await renderHook(() => useOpenExternal(URL, 'admin'));
+  await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+  expect(router.replace).not.toHaveBeenCalled();
 });
 
 test('a tab that cannot open stays on the link screen, naming the meeting for the browser', async () => {

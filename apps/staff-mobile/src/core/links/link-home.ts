@@ -21,12 +21,24 @@ const TREE_HOME = z.record(gateStatus, z.string().nullable()).readonly().decode(
 /** The landing of the tree this gate opens. */
 export const homeOf = (gate: GateStatus): string => TREE_HOME[gate] ?? '/';
 
+/** The landing takes the link's place, so back never returns to the link. */
+const landOn = (gate: GateStatus): void => router.replace(homeOf(gate));
+
 /**
  * Leaves a link's screen: for the room running on this phone, which must never go on under another
- * screen, else for the tree's landing; replace, so back never returns to the link. The link closes
- * first: a screen between it and the room may ask before it is left (a shared lesson's report), and
- * its reader answers there, not on a link.
+ * screen, else `otherwise`. The link closes first: a screen between it and the room may ask before
+ * it is left (a shared lesson's report), and its reader answers there, not on a link.
  */
-export const goHomeFrom = (gate: GateStatus) => (): void => {
-  if (!backToRunningRoom({ ownFirst: true })) router.replace(homeOf(gate));
+const leave = (otherwise: () => void) => (): void => {
+  if (!backToRunningRoom({ ownFirst: true })) otherwise();
 };
+
+/** Home: the landing of the tree this gate opens. */
+export const goHomeFrom = (gate: GateStatus) => leave(() => landOn(gate));
+
+/**
+ * Once a link opened elsewhere: back to the screen it was pressed on, such as the chat it came in.
+ * From a cold start nothing is beneath it, so it is the landing.
+ */
+export const goBackFrom = (gate: GateStatus) =>
+  leave(() => (router.canGoBack() ? router.back() : landOn(gate)));

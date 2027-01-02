@@ -10,7 +10,10 @@ import { linkApp } from './link-app.fixture';
 
 // Import this file first in a link test: its jest.mock calls must run before any app module loads.
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
-jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({})) }));
+jest.mock('expo-web-browser', () => ({
+  ...jest.requireActual('expo-web-browser'),
+  openBrowserAsync: jest.fn(async () => ({})),
+}));
 jest.mock('@ab/mobile-kit/push/registerPush', () => ({
   registerPush: jest.fn(async () => undefined),
 }));
