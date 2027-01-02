@@ -1,8 +1,10 @@
 import { vi } from 'vitest';
+import { readerOf } from '@/common/settings/settings.fakes';
 import { TeacherJoin } from '@/modules/teaching/lesson-links/join.service';
 import { movedExpiry, signTeacherJoin } from '@/modules/teaching/lesson-links/join-token';
 import type { LessonLinksRepo } from '@/modules/teaching/lesson-links/lesson-links.repo';
 import type { LessonLinksSettings } from '@/modules/teaching/lesson-links/lesson-links.settings';
+import { RoomOpening, RoomOpeningSettings } from '@/modules/teaching/lesson-links/targets';
 
 const SECRET = 's'.repeat(40);
 export const LESSON_ID = '00000000-0000-4000-8000-0000000000d1';
@@ -23,8 +25,13 @@ const SENT = signTeacherJoin(SECRET, {
   exp: movedExpiry(LESSON.ends_at),
 });
 
-/** TeacherJoin over the lesson as it stands now; `over` is what changed since the link was sent. */
-export function joinOf(over: Partial<Record<keyof typeof LESSON, string | null>> = {}) {
+type Changed = Partial<Record<keyof typeof LESSON, string | null>>;
+
+/**
+ * TeacherJoin over the lesson as it stands now; `over` is what changed since the link was sent, and
+ * `opensBeforeMin` the academy's setting for when a room opens.
+ */
+export function joinOf(over: Changed = {}, opensBeforeMin = 15) {
   vi.stubEnv('WEB_ORIGIN', `${ORIGIN},https://family.ayatalbayan.com`);
   const lesson = { ...LESSON, ...over };
   const repo = {
@@ -39,10 +46,16 @@ export function joinOf(over: Partial<Record<keyof typeof LESSON, string | null>>
     { secret: SECRET },
     { idByProfile: () => Promise.resolve(TEACHER_ID) },
   );
+  const store = readerOf(RoomOpeningSettings, { join_opens_before_min: opensBeforeMin });
+  const opening = new RoomOpening(repo as unknown as LessonLinksRepo, store);
   return {
     repo,
     browser: (at: string, token = SENT) => join.target(token, new Date(at)),
-    app: (at: string, { token = SENT, isTest = false } = {}) =>
-      join.forTeacher({ token, profileId: PROFILE_ID, isTest }, new Date(at)),
+    /** As the controller answers; null for its 404. */
+    app: async (at: string, { token = SENT, isTest = false } = {}) => {
+      const now = new Date(at);
+      const target = await join.forTeacher({ token, profileId: PROFILE_ID }, now);
+      return target && opening.onTime(target, { now, isTest });
+    },
   };
 }

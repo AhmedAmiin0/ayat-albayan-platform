@@ -26,9 +26,21 @@ describe('the staff app before our classroom opens for the teacher', () => {
     expect(await joinOf().app('2026-11-06T12:20:00Z')).toEqual(ROOM);
   });
 
+  it('the academy opens rooms 10 minutes ahead: that hour, as the room’s own join holds', async () => {
+    const opens_at = '2026-11-06T11:50:00.000Z';
+    expect(await joinOf({}, 10).app('2026-11-06T11:48:00Z')).toEqual({ ...PAGE, opens_at });
+    expect(await joinOf({}, 10).app(opens_at)).toEqual(ROOM);
+  });
+
+  it('the academy opens rooms 30 minutes ahead: a teacher still enters 15 minutes ahead', async () => {
+    expect(await joinOf({}, 30).app('2026-11-06T11:40:00Z')).toEqual(PAGE);
+    expect(await joinOf({}, 30).app('2026-11-06T11:45:00Z')).toEqual(ROOM);
+  });
+
   it('a room opened early by staff: the room from that minute', async () => {
     const opened = { room_opened_at: '2026-11-06T11:20:00Z' };
     expect(await joinOf(opened).app('2026-11-06T11:20:00Z')).toEqual(ROOM);
+    expect(await joinOf(opened, 10).app('2026-11-06T11:20:00Z')).toEqual(ROOM);
   });
 
   it('a test login is never held back: the room’s own join decides', async () => {

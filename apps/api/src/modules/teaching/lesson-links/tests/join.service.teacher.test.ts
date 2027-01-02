@@ -28,7 +28,7 @@ function setup(lesson: JoinLesson | null, mine: string | null = T) {
   const settings = { read: vi.fn(async () => ({ meeting_link_auto: false })) };
   const teachers = { idByProfile: vi.fn(async () => mine) };
   const join = new TeacherJoin(
-    { ...repo, roomTimes: vi.fn(async () => null) } as unknown as LessonLinksRepo,
+    repo as unknown as LessonLinksRepo,
     settings as unknown as LessonLinksSettings,
     { secret: SECRET },
     teachers,

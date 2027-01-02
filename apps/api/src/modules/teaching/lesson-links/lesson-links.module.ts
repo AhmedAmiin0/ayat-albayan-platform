@@ -13,6 +13,7 @@ import {
 import { LessonLinksLimit } from './lesson-links.limit';
 import { LessonLinksRepo } from './lesson-links.repo';
 import { LessonLinksSettings } from './lesson-links.settings';
+import { RoomOpening, RoomOpeningSettings } from './targets';
 import { TeacherLessonLinks } from './teacher-lesson-links';
 
 /**
@@ -37,6 +38,8 @@ import { TeacherLessonLinks } from './teacher-lesson-links';
     TeacherJoin,
     LegacyReportLinks,
     TeacherLessonLinks,
+    RoomOpening,
+    RoomOpeningSettings,
   ],
   exports: [TeacherLessonLinks],
 })

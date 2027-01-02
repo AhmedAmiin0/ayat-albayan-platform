@@ -8,6 +8,7 @@ import { answerLink, lessonLinkRoutes as routes, type LinkReply } from './http';
 import { TeacherJoin } from './join.service';
 import { LegacyReportLinks } from './legacy.service';
 import { LessonLinksLimit } from './lesson-links.limit';
+import { RoomOpening } from './targets';
 
 const LEGACY_PREFIX = '/report-link/legacy/';
 
@@ -51,21 +52,25 @@ export class TeacherMeetController {
 
 /**
  * The staff app opened with a join link: where the lesson is held, for the teacher the token names
- * only. Unknown, expired, foreign and gone are one 404, so the answer tells nothing more.
+ * only, or when its room opens. Unknown, expired, foreign and gone are one 404, so the answer tells
+ * nothing more.
  */
 @Controller()
 export class TeacherJoinLinkController {
-  constructor(private readonly join: TeacherJoin) {}
+  constructor(
+    private readonly join: TeacherJoin,
+    private readonly opening: RoomOpening,
+  ) {}
 
   @Route(teacherJoinRoutes.target)
   async target(
     @RouteInput() { params }: RouteInputOf<typeof teacherJoinRoutes.target>,
     @CurrentUser() user: AuthUser,
   ): Promise<TeacherJoinTarget> {
-    const input = { token: params.token, profileId: user.id, isTest: user.isTest === true };
-    const target = await this.join.forTeacher(input, new Date());
+    const now = new Date();
+    const target = await this.join.forTeacher({ token: params.token, profileId: user.id }, now);
     if (!target) throw notFound('join_link_not_found');
-    return target;
+    return this.opening.onTime(target, { now, isTest: user.isTest === true });
   }
 }
 

@@ -8,15 +8,13 @@ import { joinTarget, meetTarget, teacherTarget } from './join-target';
 import { verifyTeacherJoin, verifyTeacherMeet } from './join-token';
 import { LessonLinksRepo } from './lesson-links.repo';
 import { LessonLinksSettings } from './lesson-links.settings';
-import { beforeOpening, meetingPage, meetingTarget } from './targets';
+import { meetingPage, meetingTarget } from './targets';
 
 type Read = Parameters<typeof joinTarget>;
 
 interface AppPress {
   token: string;
   profileId: string;
-  /** A test login enters its rooms at any hour (docs/56), so it is never held back. */
-  isTest?: boolean;
 }
 
 const webOrigin = (): string => firstOrigin(loadEnv().WEB_ORIGIN);
@@ -55,14 +53,7 @@ export class TeacherJoin {
       this.teachers.idByProfile(input.profileId),
     ]);
     const own = read?.[1].teacherId === mine;
-    const target = read && own ? teacherTarget(...read) : null;
-    return target && !input.isTest ? this.onTime(target, now) : target;
-  }
-
-  private async onTime(target: TeacherJoinTarget, now: Date): Promise<TeacherJoinTarget> {
-    const ours = target.where === 'classroom';
-    const times = ours ? await this.repo.roomTimes(target.lesson_id) : null;
-    return beforeOpening(target, { times, origin: webOrigin(), now });
+    return read && own ? teacherTarget(...read) : null;
   }
 
   /**
