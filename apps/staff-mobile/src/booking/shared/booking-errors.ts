@@ -3,7 +3,7 @@ import { CONFLICT_KINDS, type Conflict } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
 import { whenIn } from '@/core/lib/clock';
 import { ApiError, t } from '@ab/mobile-kit';
-import { sharedText } from '@/core/lib/course-shared';
+import { sharedText } from '@/core/course-shared';
 import { isOffline } from '@/core/lib/money/payment-errors';
 import type { StudentLabel as Candidate } from '@ab/shared';
 import { z } from 'zod';

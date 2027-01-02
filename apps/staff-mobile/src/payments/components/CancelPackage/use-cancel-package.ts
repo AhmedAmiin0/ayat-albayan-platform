@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { z } from 'zod';
 import { ApiError, t, type, useTheme } from '@ab/mobile-kit';
-import { useSharedCourse } from '@/core/lib/course-shared';
+import { useSharedCourse } from '@/core/course-shared';
 import { cancelBody } from './cancel-body';
 import { cancelledCount } from './cancelled-count';
 import type { CancelPackageProps } from './CancelPackage.types';

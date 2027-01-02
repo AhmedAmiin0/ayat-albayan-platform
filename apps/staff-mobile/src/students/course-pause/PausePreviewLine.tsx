@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { t, type, useTheme, AppText, ErrorLine } from '@ab/mobile-kit';
 import { useViewerTz } from '@/core/lib/clock';
-import { useSharedCourse } from '@/core/lib/course-shared';
+import { useSharedCourse } from '@/core/course-shared';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import { pauseLines } from '@/students/course-card/card-text';
 import { usePausePreview } from './course-pause-api';

@@ -1,7 +1,7 @@
 import type { ClockCycle } from '@ab/time';
 import { bookFailure } from '@/booking/shared/booking-errors';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
-import { sharedText } from '@/core/lib/course-shared';
+import { sharedText } from '@/core/course-shared';
 import { apiErrorCode } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';

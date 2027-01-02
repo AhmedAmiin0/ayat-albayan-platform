@@ -1,6 +1,6 @@
 import { salesPackageCancelKey } from '@ab/client-core';
 import { useQuery } from '@tanstack/react-query';
-import { useSharedCourse } from '@/core/lib/course-shared';
+import { useSharedCourse } from '@/core/course-shared';
 import { packageCancelCheck } from '@/payments/lib/cancel-api';
 import { lessonsLine } from './cancel-body';
 

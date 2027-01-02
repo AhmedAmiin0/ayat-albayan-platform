@@ -2,7 +2,7 @@ import type { LessonStatus } from '@ab/catalog';
 import { CANCEL_STATUS, type CancelRequest, type CorrectTo } from '@ab/schedule';
 import { useEffect } from 'react';
 import { ApiError, t } from '@ab/mobile-kit';
-import { useSharedCourse } from '@/core/lib/course-shared';
+import { useSharedCourse } from '@/core/course-shared';
 import {
   type StatusChange,
   type StatusRequest,

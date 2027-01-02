@@ -10,7 +10,7 @@ import { View } from 'react-native';
 import { t, Field, ErrorLine } from '@ab/mobile-kit';
 import { requestId as newRequestId } from '@/core/lib/http/request-id';
 import { useViewerTz } from '@/core/lib/clock';
-import { useSharedCourse } from '@/core/lib/course-shared';
+import { useSharedCourse } from '@/core/course-shared';
 import { Note } from '@/more';
 import { SheetActions } from '@/students/course-pause/SheetActions';
 import { useStopCourse, useStopPreview } from './course-actions-api';
