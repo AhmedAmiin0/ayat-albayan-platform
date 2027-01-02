@@ -98,8 +98,10 @@ export type ChangeSet = {
    * ends_on = greatest(starts_on − 1, ends_on): a rule ended before its first day holds none
    * (migration 20261219000300). The rule ends now when that day is past in its tz, else stays
    * active until the daily job ends it. 409 rule_not_active when it isn't active.
+   * take: «this lesson and all after it» from a lesson; 409 course_unattributed while another
+   * student shares one of them (refuse_shared_rule, migration 20261230000100).
    */
-  end_rule?: { id: string; ends_on: string };
+  end_rule?: { id: string; ends_on: string; take?: 'move' | 'cancel' };
   changes?: LessonChange[];
   new_rule?: NewRule;
   lessons?: NewLesson[];

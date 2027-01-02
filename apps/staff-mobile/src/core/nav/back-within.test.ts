@@ -1,6 +1,12 @@
 import { backOr, backWithin, openPushed, pushInTab } from './back-within';
 
-const mockRouter = { canDismiss: jest.fn(), back: jest.fn(), replace: jest.fn(), push: jest.fn() };
+const mockRouter = {
+  canDismiss: jest.fn(),
+  back: jest.fn(),
+  replace: jest.fn(),
+  push: jest.fn(),
+  navigate: jest.fn(),
+};
 jest.mock('expo-router', () => ({
   get router() {
     return mockRouter;
@@ -39,11 +45,13 @@ test('pushInTab anchors the tab list beneath the pushed screen', () => {
   expect(mockRouter.push).toHaveBeenCalledWith('/students/s1', { withAnchor: true });
 });
 
-test('openPushed: a chat group screen is pushed as is (no anchor), a tab screen anchored', () => {
+test('openPushed: a chat is navigated to, the course wizard pushed, a tab screen anchored', () => {
   openPushed('/inbox/thread/x');
   openPushed('/teacher/chats/x');
-  expect(mockRouter.push).toHaveBeenNthCalledWith(1, '/inbox/thread/x');
-  expect(mockRouter.push).toHaveBeenNthCalledWith(2, '/teacher/chats/x');
+  expect(mockRouter.navigate.mock.calls).toEqual([['/inbox/thread/x'], ['/teacher/chats/x']]);
+  expect(mockRouter.push).not.toHaveBeenCalled();
+  openPushed('/sales/inbox/sales-course?studentId=s1');
+  expect(mockRouter.push).toHaveBeenLastCalledWith('/sales/inbox/sales-course?studentId=s1');
   openPushed('/students/s1');
   expect(mockRouter.push).toHaveBeenLastCalledWith('/students/s1', { withAnchor: true });
 });

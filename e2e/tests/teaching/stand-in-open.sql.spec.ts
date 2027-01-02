@@ -3,6 +3,8 @@ import { family, rolledBack, type Tx } from '../../support/core/rls';
 import { BASE, HOUR } from '../../support/edit-time';
 import { teacher } from '../../support/people/hr';
 import { keptAsUsual, undecidedOf } from '../../support/teaching/leave-answers';
+import { submitReport } from '../../support/teaching/seat-lessons';
+import { twoFamilies } from '../../support/teaching/shared-lessons';
 import { leave, lessonAt, moveLesson, openLeaves } from '../../support/teaching/stand-in';
 
 // lessons_undecided_in_leave and lesson_at_same_hour (migration stand_in_open, docs/83-hr.md §5.7
@@ -77,6 +79,16 @@ test.describe('the lessons of a leave that nobody decided', () => {
       expect(await undecidedOf(tx, [lesson])).toEqual([]);
       await leave(tx, { teacher: away, from: PAST, to: PAST + 2 * HOUR });
       expect(await undecidedOf(tx, [lesson])).toEqual([lesson]);
+    });
+  });
+
+  test('the report of one of two families decides it: the job may settle it', async () => {
+    await rolledBack(async (tx) => {
+      const { lesson, teacher: away } = await twoFamilies(tx);
+      await leave(tx, { teacher: away, from: Date.now() - DAY, to: Date.now() + DAY });
+      expect(await undecidedOf(tx, [lesson.id])).toEqual([lesson.id]);
+      await submitReport(tx, { lesson, of: 0, attendance: 'excused' });
+      expect(await undecidedOf(tx, [lesson.id])).toEqual([]);
     });
   });
 });

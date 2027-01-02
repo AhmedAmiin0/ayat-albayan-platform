@@ -2,9 +2,13 @@ import { pushTarget, roomHeld } from '@ab/client-core';
 import {
   isAttendPush,
   isCallPush,
+  isChatPush,
   isMeetingPush,
+  isOpenChatPush,
   isSilentCall,
+  notificationsListQuery,
   QUIET_PUSH,
+  refreshOnChatPush,
   refreshOnUpdatePush,
   SHOWN_PUSH,
   useLessonCallForeground,
@@ -42,11 +46,14 @@ function openTap(response: Notifications.NotificationResponse | null, client: Qu
 /** A started meeting: the bell never lists it, so its notice shows, but not over a room. */
 const isMeetingNews = (data: unknown): boolean => isMeetingPush(data) && !roomHeld.getState().held;
 
-const SHOWN_OPEN = [isAttendPush, isCallPush, isMeetingNews];
+/** A chat message, over a room too, unless its chat is the screen in front (docs/31 §2). */
+const isChatNews = (data: unknown): boolean => isChatPush(data) && !isOpenChatPush(data, 'portal');
+
+const SHOWN_OPEN = [isAttendPush, isCallPush, isMeetingNews, isChatNews];
 
 /**
- * The ask, the rings (docs/76 §5), the fallback lesson call (docs/79 §5) and a started meeting
- * (docs/81 §4) show in the app.
+ * The ask, the rings (docs/76 §5), the fallback lesson call (docs/79 §5), a started meeting
+ * (docs/81 §4) and a chat message show in the app.
  */
 const showsOpen = ({ request: { content } }: Notifications.Notification): boolean =>
   !isSilentCall(content) && SHOWN_OPEN.some((shows) => shows(content.data));
@@ -54,6 +61,15 @@ const showsOpen = ({ request: { content } }: Notifications.Notification): boolea
 /** With the app open only those show; other kinds stay quiet as before. */
 const inForeground = (n: Notifications.Notification) =>
   Promise.resolve(showsOpen(n) ? SHOWN_PUSH : QUIET_PUSH);
+
+/** Received with the app open: what the push is about is read again now, not at its next poll. */
+function refreshOnPush(client: QueryClient, { request }: Notifications.Notification): void {
+  const { data } = request.content;
+  refreshOnUpdatePush(client, data);
+  refreshOnChatPush(client, data, 'portal');
+  const bell = notificationsListQuery.queryKey;
+  if (isChatPush(data)) void client.invalidateQueries({ queryKey: bell });
+}
 
 /**
  * R-MOB-01: also when the tap started the app; mounted by the tabs so the router is ready. An
@@ -69,9 +85,7 @@ export function usePushTaps(): void {
       takeLastTap();
       openTap(response, client);
     });
-    const received = Notifications.addNotificationReceivedListener((n) =>
-      refreshOnUpdatePush(client, n.request.content.data),
-    );
+    const received = Notifications.addNotificationReceivedListener((n) => refreshOnPush(client, n));
     return () => {
       sub.remove();
       received.remove();

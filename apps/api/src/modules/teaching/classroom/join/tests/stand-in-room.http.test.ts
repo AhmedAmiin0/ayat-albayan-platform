@@ -11,7 +11,10 @@ import {
 } from '@/modules/teaching/classroom/classroom.fakes';
 import { LESSON_LINK_ID } from '@/modules/teaching/classroom/student-link/student-link.fakes';
 import { classroomApp } from '@/modules/teaching/classroom/test-app';
-import { SameHourRepo } from '@/modules/teaching/lesson-links/same-hour';
+import { participantRow } from '@/modules/teaching/classroom/moderation/moderation.fakes';
+import { RoomPersonRepo } from '@/modules/teaching/classroom/moderation/room-person.repo';
+import { SameHourLesson, SameHourRepo } from '@/modules/teaching/lesson-links/same-hour';
+import { fakeDb } from '@/common/db/testing/fake-db';
 
 // The academy's own room after a stand-in was given (docs/83 §5.7): the login `teacher` is away,
 // `other` stands in, and the family still holds the link of the first lesson.
@@ -21,6 +24,9 @@ const ROOMS = {
   [LESSON_ID]: { ...LESSON, status: 'rescheduled' },
   [NEW_ID]: { ...LESSON, id: NEW_ID, teacher_id: 'other' },
 };
+/** The link staff sent for the first lesson, and the student's own row of this one. */
+const SENT = { id: 'sent', student_id: null, sent_for_student_id: STUDENT_ID };
+const OWN = { id: 'own', student_id: STUDENT_ID, sent_for_student_id: null };
 const roomOf = (id: string) => `lesson-${id}`;
 
 describe('the room of a lesson with a stand-in', () => {
@@ -72,6 +78,27 @@ describe('the room of a lesson with a stand-in', () => {
   it('the stand-in leads it: removes a person from the room', async () => {
     expect((await remove('other')).statusCode).toBeLessThan(300);
     expect(h.moderation.block).toHaveBeenCalled();
+  });
+
+  it.each([
+    [SENT, OWN],
+    [OWN, SENT],
+  ])('removed once, by every link (%o first)', async (...data) => {
+    vi.spyOn(h.app.get(SameHourRepo, { strict: false }), 'before').mockResolvedValue([
+      { lesson_id: NEW_ID, earlier_id: LESSON_ID, hour_kept: true },
+    ]);
+    const two = [STUDENT_ID, 'another'].map((id) => ({
+      ...{ student_id: id, student: { guardian_id: id } },
+    }));
+    const fake = fakeDb({ lesson_join_links: [{ data }], lesson_students: [{ data: two }] });
+    const real = new RoomPersonRepo(fake.db, h.app.get(SameHourLesson, { strict: false }));
+    h.persons.principalsOf.mockImplementation((id, who) => real.principalsOf(id, who));
+    const entered = participantRow({ lesson_id: NEW_ID, join_link_id: SENT.id });
+    h.moderation.participant.mockResolvedValue(entered);
+    expect((await remove('other')).statusCode).toBeLessThan(300);
+    expect(fake.argsOf('lesson_join_links', 'in')).toEqual(['lesson_id', [NEW_ID, LESSON_ID]]);
+    const blocked = h.moderation.block.mock.calls.map(([block]) => block.principal.joinLinkId);
+    expect(new Set(blocked)).toEqual(new Set([SENT.id, OWN.id]));
   });
 
   it('the teacher who is away neither enters nor leads it', async () => {

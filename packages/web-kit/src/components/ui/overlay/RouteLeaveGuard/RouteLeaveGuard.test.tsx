@@ -68,6 +68,15 @@ describe('RouteLeaveGuard', () => {
     expect(router.reset).toHaveBeenCalledOnce();
   });
 
+  it('nothing left to ask about while the question is open: the held move goes on by itself', () => {
+    router.status = 'blocked';
+    const { rerender } = render(<RouteLeaveGuard when lossless words={l} />);
+    expect(router.proceed).not.toHaveBeenCalled();
+    rerender(<RouteLeaveGuard when={false} lossless words={l} />);
+    expect(router.proceed).toHaveBeenCalledOnce();
+    expect(router.reset).not.toHaveBeenCalled();
+  });
+
   it('shows nothing until a leave is blocked', () => {
     render(<RouteLeaveGuard when words={l} />);
     expect(screen.queryByRole('dialog')).toBeNull();

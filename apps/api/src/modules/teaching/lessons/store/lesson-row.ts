@@ -4,7 +4,7 @@ import type { Attendance, LessonStatus, PackageSize, ReportStatus } from '@ab/ca
 const LESSON_COLUMNS =
   'id, rule_id, teacher_id, starts_at, ends_at, status, meeting_link, cancel_reason, override_reason, confirmed_at, teacher_confirmed_at, rescheduled_from_id, makeup_of_id, conflicts, time_edited_at, time_edit_reason, time_edit_was, room_opened_at, room_ended_at, instant' as const;
 const LESSON_EMBEDS =
-  'teacher:teachers(id, display_name_ar, display_name_en, tz, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(byday, package, subscription_id, meeting_link, counted_on), lesson_students(student_id, attendance, chargeable, student:students(id, code, name, tz, meeting_link_override), report:lesson_reports(id, status, submitted_at, sent_at)), proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(id, proposed_starts_at, note, status, created_at, requested_by), original:makeup_of_id(id, starts_at), makeups:lessons!makeup_of_id(id, starts_at, status, makeup_student_id)' as const;
+  'teacher:teachers(id, display_name_ar, display_name_en, tz, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(byday, package, subscription_id, meeting_link, counted_on), lesson_students(student_id, attendance, chargeable, counted, student:students(id, code, name, tz, meeting_link_override), report:lesson_reports(id, status, submitted_at, sent_at)), proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(id, proposed_starts_at, note, status, created_at, requested_by), original:makeup_of_id(id, starts_at), makeups:lessons!makeup_of_id(id, starts_at, status, makeup_student_id)' as const;
 /** Whose lesson it is, and the row that took its place (givenToStandIn). */
 const LESSON_HOLDERS =
   'stand_in_for, moved_to:lessons!rescheduled_from_id(teacher_id, stand_in_for)' as const;
@@ -63,6 +63,8 @@ export type LessonRow = {
     student_id: string;
     attendance: Attendance | null;
     chargeable: boolean;
+    /** false: a free place (R-SCH-13); optional in test fakes. */
+    counted?: boolean;
     /** code is a generated column, typed nullable by the generator; never null in practice. */
     student: {
       id: string;

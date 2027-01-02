@@ -13,6 +13,8 @@ import type { StaffTree as DetailsRole } from '@ab/client-core';
 // report state and where a tap may go for the viewer's role. Pure, unit-tested.
 
 export interface DetailsStudent {
+  /** R-SCH-13: the place does not use the package (the office's views alone). */
+  free?: boolean | undefined;
   id: string;
   code: string;
   name: string;

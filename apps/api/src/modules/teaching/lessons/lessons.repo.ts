@@ -8,6 +8,7 @@ import type { PageQuery } from '@/common/http/http';
 import { maybe, pgError, rows } from '@/common/db/errors';
 import type { Contact } from './status/confirmation-messages';
 import type { LostLesson } from '@/modules/teaching/schedule-notices';
+import { TOLD_MARK, wholeOpen } from './status/told-children';
 import { LESSON_SELECT, type LessonRow } from './store/lesson-row';
 import { LessonsSettings } from './lessons.settings';
 import type { Page } from '@ab/core';
@@ -75,8 +76,8 @@ export class LessonsRepo {
   }
 
   /**
-   * The teacher's lessons go out with our classroom: usesPlatform(teachers.meeting_mode,
-   * settings.meeting_link_auto) (migration 490). true = a confirmation names no fixed link (forMessages).
+   * The teacher's lessons go out with our classroom (usesPlatform, migration 490): a confirmation
+   * then names no fixed link (forMessages).
    */
   async meetingLinkAuto(opts: { teacherId: string }): Promise<boolean> {
     const [auto, { data, error }] = await Promise.all([
@@ -96,7 +97,6 @@ export class LessonsRepo {
   async reportMinutes(): Promise<number> {
     return (await this.settings.read()).report_teacher_edit_minutes;
   }
-
   /** Each student's name + guardian, for the queued confirmation (docs/10 §5.11). */
   async contacts(studentIds: readonly string[]): Promise<Contact[]> {
     if (studentIds.length === 0) return [];
@@ -113,12 +113,12 @@ export class LessonsRepo {
     return data !== null;
   }
 
-  /** Open (scheduled / confirmed) lessons of a rule starting at or after `cutoff`. */
+  /** Open lessons of a rule from `cutoff` on; one that holds a sent report stays where it is. */
   async openOfRule(ruleId: string, cutoff: Date): Promise<OpenLesson[]> {
-    return readAll((from, to) =>
+    const open = await readAll((from, to) =>
       this.db
         .from('lessons')
-        .select('id, status, starts_at, teacher_id, stand_in_for')
+        .select(`id, status, starts_at, teacher_id, stand_in_for, ${TOLD_MARK}`)
         .eq('rule_id', ruleId)
         .in('status', [...OPEN_LESSON_STATUSES])
         .gte('starts_at', cutoff.toISOString())
@@ -126,11 +126,11 @@ export class LessonsRepo {
         .order('id')
         .range(from, to),
     );
+    return wholeOpen(open);
   }
 
   /**
-   * Lesson numbers (R-LES-03) for completed lessons, in chunks so the URL stays short; the chunks are
-   * read in parallel (one round trip, not one per 100 lessons).
+   * Lesson numbers (R-LES-03) for completed lessons, in parallel chunks so the URL stays short.
    * TODO(R-LES-03): v_lesson_sequence counts `completed` only; owner to confirm whether `late` counts.
    */
   async seq(lessonIds: readonly string[]): Promise<SeqMap> {

@@ -9,7 +9,14 @@ import { TeacherReportLinkPage } from '@/features/reporting/reports/link/Teacher
 
 vi.mock('@ab/web-kit', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  RouteLeaveGuard: ({ words }: { words: { body: string } }) => <output>{words.body}</output>,
+  RouteLeaveGuard: (p: { when: boolean; words: { body: string } }) =>
+    p.when && <output>{p.words.body}</output>,
+}));
+
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useNavigate: () => navigate,
 }));
 
 const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
@@ -46,10 +53,13 @@ describe('the report link of a lesson with two students', () => {
     expect(shown()).toBe('تقرير سهيلة');
     expect(screen.getByText('أُرسل 0 من 2')).toBeTruthy();
     fillShown();
-    fireEvent.click(screen.getByRole('button', { name: t.reports.submit }));
+    fireEvent.click(screen.getByRole('button', { name: t.reports.group.send.replace('{name}', 'سهيلة') }));
     await waitFor(() => expect(shown()).toBe('تقرير آية'));
-    expect(screen.getByText('أُرسل تقرير سهيلة. لم يُرسل بعد تقرير: آية.')).toBeTruthy();
-    expect(screen.getByText('لم يُرسل بعد تقرير: آية.')).toBeTruthy();
+    expect(screen.getByText('تم استلام تقرير سهيلة. بقي تقرير آية.')).toBeTruthy();
+    expect(screen.getByText('لم يُرسل بعد تقرير آية.')).toBeTruthy();
+    expect(navigate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: { student: 's-2' }, replace: true }),
+    );
     expect(posts()).toEqual(['http://api.test/public/teacher-report/tok/reports/r-1/submit']);
   });
 

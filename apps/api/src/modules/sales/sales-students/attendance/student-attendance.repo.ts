@@ -29,7 +29,7 @@ const LESSON_EMBEDS =
   'moved_from:rescheduled_from_id(starts_at, cancel_reason, teacher_id, stand_in_for), ' +
   'moved_to:lessons!rescheduled_from_id(starts_at, teacher_id, stand_in_for), ' +
   'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz), ' +
-  'teacher:teachers(display_name_ar), own:lesson_students!inner(student_id, attendance, chargeable)';
+  'teacher:teachers(display_name_ar), own:lesson_students!inner(student_id, attendance, chargeable, counted)';
 const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}, ${PACKAGE_RULE}`;
 /** Lessons she gave or will give: never moved away or cancelled (docs/47 gap 15). */
 const TAUGHT = [

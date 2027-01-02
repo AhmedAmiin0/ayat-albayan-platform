@@ -19,13 +19,15 @@ import { visibleLessons } from '@/today';
 export function useTeacherScheduleScreen() {
   const cycle = useClockCycle();
   const tz = useViewerTz();
-  const p = useSchedulePeriod(teacherScheduleView, { today: viewerToday(useNow(), tz) });
+  const now = useNow();
+  const p = useSchedulePeriod(teacherScheduleView, { today: viewerToday(now, tz) });
   const lessons = useMyLessons(periodWindow(p.period, p.date, tz), useScreenFocused(), true);
   const me = useTeacherMe();
   const grid = useMyAvailability(me.data?.id);
   return {
     ...p,
     tz,
+    now,
     lessons,
     shown: visibleLessons(lessons.data ?? []),
     grid: grid.data ?? [],

@@ -1,11 +1,18 @@
-import { sendChecked, useDraftSave, useReportSent, withServerWindow } from '@ab/client-core';
+import {
+  fieldSetter,
+  sendChecked,
+  sendPhase,
+  useDraftSave,
+  useStudentForm,
+  useTellPhase,
+  withServerWindow,
+} from '@ab/client-core';
 import {
   effective,
   v2DraftBody,
   v2Problem,
   v2SubmitBody,
   v2ValuesOf,
-  type ReportAttachmentView,
   type ReportContent,
   type ReportView,
   type V2Values,
@@ -13,10 +20,11 @@ import {
 import type { Program } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { LESSONS_KEY } from '@/features/teaching/schedule';
 import { BUNDLES, t } from '@ab/web-kit';
-import { REPORTS_KEY } from '@/features/reporting/reports/api';
 import { useReportApi } from '@/features/reporting/reports/report-api';
+import { useAttachmentList } from '@/features/reporting/reports/send/use-attachment-list';
+import { useFormCopy } from '@/features/reporting/reports/send/use-form-copy';
+import { refreshForm } from '@/features/reporting/reports/send/use-window-close';
 import { useReportMode } from '@/features/reporting/reports/send/use-report-mode';
 import { useKeptMarks } from './use-kept-marks';
 
@@ -51,7 +59,8 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   const [sentText, setSentText] = useState(bodyText);
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useReportMode(report, opened);
-  const reportSent = useReportSent();
+  const { name, sent: reportSent } = useStudentForm();
+  const { onSaved } = useFormCopy(report);
   const submit = useMutation({
     mutationFn: api.submitReportV2,
     onSuccess: async (view) => {
@@ -60,24 +69,26 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
       const next = v2ValuesOf(view, studentProgram, storedWords());
       setValues(next);
       setSentText(JSON.stringify(v2DraftBody({ ...next, content: keep(next.content) })));
-      reportSent(view.student_id);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: LESSONS_KEY }),
-        queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),
-      ]);
+      reportSent(view);
+      onSaved(view);
+      await refreshForm(queryClient);
     },
+  });
+  const unsaved = mode.mode === 'editing' && bodyText !== sentText;
+  useTellPhase(report.student_id, {
+    sent: report.status === 'submitted',
+    ...sendPhase(submit, mode.locked),
+    unsaved,
   });
   const draft = useDraftSave({
     id: report.id,
     body: v2DraftBody(values),
     enabled: report.status === 'draft' && !submit.isPending,
     save: (body) => api.saveDraftV2({ id: report.id, body }),
+    ports: { onSaved },
   });
 
-  const set = <K extends keyof V2Values>(key: K, value: V2Values[K]) => {
-    setProblem(null);
-    setValues((v) => ({ ...v, [key]: value }));
-  };
+  const set = fieldSetter<V2Values>(setValues, () => setProblem(null));
   const setContent = (change: (c: ReportContent) => ReportContent) => {
     setProblem(null);
     setValues((v) => ({ ...v, content: change(keep(v.content)) }));
@@ -94,8 +105,7 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
       },
     });
   };
-  const setAttachments = (next: (files: ReportAttachmentView[]) => ReportAttachmentView[]) =>
-    setReport((r) => ({ ...r, attachments: next(r.attachments) }));
+  const setAttachments = useAttachmentList(report, setReport);
 
   return {
     report,
@@ -111,7 +121,8 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
     setAttachments,
     mode,
     away: awayOf(values.attendance),
-    unsaved: mode.mode === 'editing' && bodyText !== sentText,
+    /** Among several students the row asks, by the student's name. */
+    asksAlone: unsaved && name === null,
   };
 }
 

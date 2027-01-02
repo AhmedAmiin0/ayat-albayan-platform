@@ -62,6 +62,14 @@ describe('what a leave leaves open, and where an old link leads (docs/83-hr.md Â
     expect(keep).toContain(given);
   });
 
+  it('a sent report decides the lesson, in all three', () => {
+    const sent =
+      'exists (select 1 from public.lesson_reports sent' +
+      " where sent.lesson_id = l.id and sent.status = 'submitted')";
+    for (const body of [undecided, list]) expect(body).toContain(`and not ${sent}`);
+    expect(keep).toContain(`or ${sent} then return 'closed'; end if;`);
+  });
+
   it('the list waits as long for an answer as the job still settles one', () => {
     const days = LEAVE_ANSWER_MAX_AGE_MS / 86_400_000;
     expect(list).toContain(`l.ends_at >= now() - interval '${days} days'`);
@@ -78,5 +86,7 @@ describe('what a leave leaves open, and where an old link leads (docs/83-hr.md Â
     const before = bodyOf(flat, 'lessons_before_at_same_hour');
     expect(before.match(/e\.starts_at = \w\.starts_at/g)).toHaveLength(2);
     expect(before).toMatch(/c\.step < \d+/);
+    expect(before).toContain('l.time_edited_at is null');
+    expect(before).toContain('c.hour_kept and c.time_edited_at is null');
   });
 });

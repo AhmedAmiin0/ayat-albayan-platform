@@ -1,4 +1,3 @@
-import { isOpenLesson } from '@ab/schedule';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
@@ -7,7 +6,7 @@ import { TeacherFit, TeachersRepo } from '@/modules/people/teachers';
 import { confirmationMessages, forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
-import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
+import { assertWholeOpen } from '@/modules/teaching/lessons/status/transition';
 import {
   assertSeenTime,
   isSameStart,
@@ -75,7 +74,7 @@ export class RescheduleOneService {
   async reschedule(input: RescheduleOneInput): Promise<string> {
     const { body, actor } = input;
     const old = await this.store.get(input.lessonId);
-    if (!isOpenLesson(old.status)) throw invalidTransition(old.status, 'reschedule');
+    assertWholeOpen(old, 'reschedule');
     assertSeenTime(old, body);
     if (isUnmoved(old, body)) return old.id;
     const teacherId = body.teacherId ?? old.teacher_id;

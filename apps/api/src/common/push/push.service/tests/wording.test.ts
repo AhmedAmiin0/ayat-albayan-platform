@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fakePushDb, fakeWeb, flushPushes, pushService } from '@/common/push/push.fakes';
+import { eventText } from '@/common/push/dispatch/event-text';
 import { lockScreenText } from '@/common/push/dispatch/push.lock-screen';
+import { pushText } from '@/common/push/expo/expo-push';
 import type { PushTransport } from '@/common/push/push.service';
 
 const event = {
@@ -47,5 +49,27 @@ describe('a push with words of its own', () => {
       wording,
     });
     expect(shown.body).toBe('رقمي •••0123');
+  });
+});
+
+describe('a push with a body of its own', () => {
+  const own = {
+    kind: 'lesson_rescheduled' as const,
+    vars: { student: 'سهيلة أحمد', when: 'الأحد 17 يناير 18:00', from: 'السبت' },
+    body: 'حلقة {student}، {when}',
+  };
+  const { title } = pushText(own.kind, own.vars);
+
+  it('keeps the title of the kind, in the bell and on the lock screen', () => {
+    expect(eventText(own)).toEqual({ title, body: 'حلقة سهيلة أحمد، الأحد 17 يناير 18:00' });
+    expect(lockScreenText(own)).toEqual({ title, body: 'حلقة سهيلة، الأحد 17 يناير 18:00' });
+  });
+
+  it('gives way to words that replace both texts', () => {
+    const wording = { title: 'حلقة بديلة', body: '{when}' };
+    expect(eventText({ ...own, wording })).toEqual({
+      title: 'حلقة بديلة',
+      body: 'الأحد 17 يناير 18:00',
+    });
   });
 });

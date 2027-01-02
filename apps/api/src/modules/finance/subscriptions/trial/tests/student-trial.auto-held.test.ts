@@ -9,6 +9,7 @@ const trial = (status: LessonStatus, attendance: Attendance | null = null): Tria
   student_id: 's1',
   attendance,
   chargeable: false,
+  counted: true,
   lesson: { status, rule_id: 'r1', instant: false, makeup_of_id: null, rule: { package: 'trial' } },
 });
 

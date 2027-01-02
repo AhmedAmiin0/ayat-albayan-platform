@@ -40,7 +40,9 @@ describe('the stand-in migrations (docs/83-hr.md §5)', () => {
     const rest = (name: string) =>
       applyOf(name).replace(WAITING, '').replace(LESSONS_INSERT, '<lessons>');
     expect(rest('stand_in_apply')).toContain('<lessons>');
-    expect(rest('stand_in_apply')).toBe(rest('rule_ended_before_start'));
+    expect(rest('stand_in_apply')).toBe(rest('lesson_place_counted'));
+    expect(staffMigration('stand_in_apply').raw).toContain('20261230000100_lesson_place_counted');
+    expect(staffMigration('stand_in_apply').raw).not.toContain('20261219000300');
   });
 
   it('asks whether the lesson still waits in the leave after it holds the lesson', () => {

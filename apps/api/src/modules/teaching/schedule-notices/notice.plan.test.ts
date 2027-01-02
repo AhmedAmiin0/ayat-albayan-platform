@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { families, isUpcoming, noticeDedupKey, planNotice } from './notice.plan';
+import { families } from './notice.families';
+import { isUpcoming, noticeDedupKey, planNotice } from './notice.plan';
 import { AT, FROM, guardian, notice, NOW, student, teacher } from './schedule-notices.fakes';
 
 const phones = (n = notice()) => planNotice(n, NOW).messages.map((m) => m.phone_e164);

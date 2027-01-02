@@ -7,6 +7,10 @@ import { localDay } from '@/payments';
 export const pauseErrorText = (error: unknown): string =>
   t.coursePause.errors[coursePauseErrorCode(error)];
 
+/** Why a preview blocks the confirm although nobody is named; null for any other failure. */
+export const pauseBlockText = (error: unknown): string | null =>
+  coursePauseErrorCode(error) === 'course_unattributed' ? pauseErrorText(error) : null;
+
 export const previewLine = (lessons: number): string =>
   coursePausePreviewText(t.coursePause.preview, lessons);
 

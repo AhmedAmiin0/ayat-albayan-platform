@@ -1,7 +1,7 @@
 -- module: hr
 -- A stand-in for one lesson keeps the family's confirmation (docs/83-hr.md §5.4).
 --
--- apply_lesson_changes (latest: 20261219000300) reads two more optional keys of a new lesson:
+-- apply_lesson_changes (latest: 20261230000100) reads two more optional keys of a new lesson:
 --   stand_in_for: the teacher it was taken from; lessons_stand_in_inherit (20270101000250) settles
 --     whose lesson it is.
 --   keep_confirmed: the new row starts as «confirmed», with the time and person of the former
@@ -18,7 +18,7 @@
 -- Expand only, idempotent. Runs before the API that sends the keys.
 --
 -- MANUAL ROLLBACK (after the code rollback): re-run apply_lesson_changes from
---   20261219000300_rule_ended_before_start.sql.
+--   20261230000100_lesson_place_counted.sql.
 
 set local lock_timeout = '5s';
 
@@ -63,6 +63,12 @@ begin
     if not found then
       raise exception 'rule_not_active' using errcode = 'P0001';
     end if;
+    -- Under the teacher's and the rule's lock: nobody joins one of these lessons meanwhile.
+    if p #>> '{end_rule,take}' is not null then
+      perform public.refuse_shared_rule((p #>> '{end_rule,id}')::uuid, array(
+        select (ch ->> 'id')::uuid from jsonb_array_elements(coalesce(p -> 'changes', '[]'::jsonb)) ch),
+        p #>> '{end_rule,take}');
+    end if;
   end if;
 
   for c in
@@ -105,9 +111,12 @@ begin
       byday smallint[], starts_on date, ends_on date, meeting_link text,
       package public.package_size, created_from_lead_id uuid, subscription_id uuid,
       first_rule_id uuid);
-    insert into public.schedule_rule_students (rule_id, student_id)
-    select (p -> 'new_rule' ->> 'id')::uuid, s::uuid
-    from jsonb_array_elements_text(p -> 'new_rule' -> 'student_ids') as s;
+    -- A place that does not count on the package stays so on the rule that replaces this one.
+    insert into public.schedule_rule_students (rule_id, student_id, counted)
+    select (p -> 'new_rule' ->> 'id')::uuid, s::uuid, coalesce(was.counted, true)
+    from jsonb_array_elements_text(p -> 'new_rule' -> 'student_ids') as s
+    left join public.schedule_rule_students was
+      on was.rule_id = (p -> 'end_rule' ->> 'id')::uuid and was.student_id = s::uuid;
   end if;
 
   perform public.raise_teacher_clash(coalesce(p -> 'lessons', '[]'::jsonb));

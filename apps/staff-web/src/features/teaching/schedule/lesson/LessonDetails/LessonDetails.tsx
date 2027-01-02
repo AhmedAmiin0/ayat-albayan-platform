@@ -21,6 +21,7 @@ import { EditTimeLink } from '@/features/teaching/schedule/edit-time/EditTimeLin
 import { durationMin, studentTimes, timeInCity } from '@/features/teaching/schedule/lesson/lessons';
 import { DetailRow } from '@/features/teaching/schedule/lesson/DetailRow';
 import { LessonChat } from '@/features/teaching/schedule/lesson/LessonChat';
+import { FreePlaceMark } from '@/features/teaching/schedule/places/FreePlaceMark';
 import { LessonTags } from '@/features/teaching/schedule/lesson/LessonTags';
 import { TeacherConfirmedTag } from '@/features/teaching/schedule/lesson/TeacherConfirmedTag';
 
@@ -79,6 +80,7 @@ export function LessonDetails({
               {s.name}
               <Ltr className="text-xs text-ink-3">{s.code}</Ltr>
               {s.unpaid && <StatusChip {...subscriptionStatusStyle.unpaid} label={t.subscriptions.unpaidFlag} size="sm" />}
+              {s.free && <FreePlaceMark />}
               <LessonChat who="student" id={s.id} name={s.name} />
             </span>
           ))}

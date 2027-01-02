@@ -83,7 +83,7 @@ test('an unwritten reportable row opens its form; a cancelled one opens nothing'
   );
 });
 
-test('this report is sent, another student’s is not: the row names who is left and opens that form', async () => {
+test('another student is left: the row still opens its own report, a button opens the other', async () => {
   const answers = fileAnswers();
   const left = [{ id: 's-2', name: 'جنى' }];
   mockApi.onRead(
@@ -97,8 +97,13 @@ test('this report is sent, another student’s is not: the row names who is left
     }),
   );
   await renderWithQuery(<TeacherStudentFileScreen />);
-  await fireEvent.press(await screen.findByText('بقي تقرير: جنى'));
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/report/${LESSON.edit}?student=s-2`);
+  const write = t.reports.group.write.replace('{name}', 'جنى');
+  await fireEvent.press(await screen.findByRole('button', { name: write }));
+  expect(mockPush).toHaveBeenLastCalledWith(`/teacher/students/report/${LESSON.edit}?student=s-2`);
+  await fireEvent.press(screen.getByText(t.reports.edit));
+  expect(mockPush).toHaveBeenLastCalledWith(
+    `/teacher/students/report/${LESSON.edit}?student=${STUDENT_ID}`,
+  );
 });
 
 test('a month pill reads that month in her zone', async () => {

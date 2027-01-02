@@ -31,9 +31,24 @@ export class SameHourLesson {
     return this.gate.on('leave_lessons');
   }
 
-  /** The other way round: what each of these lessons took the place of; empty while it is off. */
+  /**
+   * The other way round: what each of these lessons took the place of, as far as a message of then
+   * still names its hour; empty while it is off.
+   */
   async before(lessonIds: readonly string[]): Promise<ReadonlyMap<string, readonly string[]>> {
-    if (lessonIds.length === 0 || !(await this.gate.on('leave_lessons'))) return new Map();
+    const earlier = new Map<string, string[]>();
+    for (const { lesson_id, earlier_id, hour_kept } of await this.rowsBefore(lessonIds))
+      if (hour_kept) earlier.set(lesson_id, [...(earlier.get(lesson_id) ?? []), earlier_id]);
+    return earlier;
+  }
+
+  /** The lessons whose links open this one, as after() leads them; none while it is off. */
+  async linkedBefore(lessonId: string): Promise<string[]> {
+    return (await this.rowsBefore([lessonId])).map((row) => row.earlier_id);
+  }
+
+  private async rowsBefore(lessonIds: readonly string[]): ReturnType<SameHourRepo['before']> {
+    if (lessonIds.length === 0 || !(await this.gate.on('leave_lessons'))) return [];
     return this.lessons.before(lessonIds);
   }
 }

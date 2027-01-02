@@ -15,6 +15,7 @@ const before = {
   teacher_thread_phones: staffMigration('student_statuses_defaults').flat,
 };
 const CLOSED = CLOSED_LESSON_STATUSES.map((status) => `'${status}'`).join(', ');
+const TEACHER = 'update public.students set teacher_id = ';
 const FUNCTIONS = ['hr_leave_lessons_on', 'teacher_student_ids', 'teacher_thread_phones'];
 /** Everything the part adds, so what is left is the body before it. */
 const ADDED = / and \( ?not \(select public\.hr_leave_lessons_on\(\)\).+?(?= union| $)/;
@@ -26,6 +27,7 @@ describe('who a teacher’s students are while the leave lessons part is on (doc
     expect(raw).toMatch(/teacher_student_ids of\n--\s+20261229000820 /);
     expect(raw).not.toContain('20261001000165');
     expect(raw).toContain('20261015000441');
+    expect(raw).toContain('20261230000110');
     expect(flat).toContain("set local lock_timeout = '5s';");
   });
 
@@ -43,6 +45,15 @@ describe('who a teacher’s students are while the leave lessons part is on (doc
       expect(now.replace(ADDED, '')).toBe(bodyOf(before[fn], fn));
     },
   );
+
+  it('a student added to a stand-in lesson gets the regular teacher, all else word for word', () => {
+    const now = bodyOf(flat, 'change_lesson_students');
+    const own = `${TEACHER}coalesce(l.stand_in_for, l.teacher_id) where`;
+    expect(now).toContain(own);
+    expect(now.replace(own, `${TEACHER}l.teacher_id where`)).toBe(
+      bodyOf(staffMigration('change_lesson_students').flat, 'change_lesson_students'),
+    );
+  });
 
   it('a lesson that is closed gives nobody a student', () => {
     for (const fn of ['teacher_student_ids', 'teacher_thread_phones'])

@@ -50,9 +50,9 @@ test('another tab with one report missing: asks who; «write it now» comes back
   const path = await open(SENT_REPORT, {});
   await go('/more');
   expect(ask.mock.calls.map((c) => c.slice(0, 2))).toEqual([
-    [g.leave.title, 'لم يُرسل بعد تقرير: آية.'],
+    [g.leave.title.one, 'لم يُرسل بعد تقرير آية.'],
   ]);
-  await answer(g.leave.stay);
+  await answer(g.leave.stay.one);
   expect(path()).toBe('/students/l-1');
 });
 

@@ -49,6 +49,13 @@ describe('guest join with the family join token', () => {
     expect(q.linkByHash).not.toHaveBeenCalled();
   });
 
+  it("the family app's link of a student taken off the lesson: 410 join_closed", async () => {
+    q.linkById.mockResolvedValue(linkRow({ student_id: STUDENT_ID }));
+    q.isOn.mockResolvedValue(false);
+    const err = await fail(join());
+    expect([err.getStatus(), err.getResponse()]).toMatchObject([410, { code: 'join_closed' }]);
+  });
+
   it('a removed student stays removed: 403 removed_from_room, checked on that row', async () => {
     mod.isBlocked.mockResolvedValue(true);
     expect((await fail(join())).getResponse()).toMatchObject({ code: 'removed_from_room' });

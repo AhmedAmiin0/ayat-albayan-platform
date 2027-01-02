@@ -1,6 +1,6 @@
 import { courseChangeSchema } from '@ab/schedule';
 import { describe, expect, it } from 'vitest';
-import { BODY, RULE_A, RULE_B, SUB_ID } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { BODY, RULE_A, RULE_B, SUB_ID } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import { changePayload, type PayloadInput } from '@/modules/teaching/booking/course-change/course-change.payload';
 import { planChange } from '@/modules/teaching/booking/course-change/course-change.plan';
 

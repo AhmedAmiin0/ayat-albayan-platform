@@ -1,6 +1,7 @@
 export { DayScheduleScreen } from './screens/DayScheduleScreen';
 export { TeacherCalendarScreen } from './screens/TeacherCalendarScreen';
 export { AgendaLessonRow } from './agenda/AgendaLessonRow';
+export { WordChip } from './agenda/WordChip';
 export { LessonRowActions } from './agenda/LessonRowActions';
 // The teacher's own day pane.
 export { AgendaDayView } from './agenda/AgendaDayView';

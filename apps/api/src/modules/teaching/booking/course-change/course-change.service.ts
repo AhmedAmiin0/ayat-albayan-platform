@@ -13,6 +13,7 @@ import { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sale
 import { assertOwnStudents } from '@/modules/teaching/booking/sales/booking/sales-booking.scope';
 import { isSales } from '@/common/auth/roles';
 import { httpError } from '@/common/http/errors';
+import { throwShared } from '@/common/rules/course-tie';
 
 /** anyStudent: a key skips «her own students» (the profile's routes; sales.renew_any, docs/16 row 38). */
 export interface ChangeActor { user: AuthUser; role: ChangeRole; anyStudent?: boolean }
@@ -114,6 +115,7 @@ export class CourseChange {
     if (all.length === 0) throw httpError(HttpStatus.NOT_FOUND, 'course_not_found');
     const active = all.filter((r) => r.status === 'active');
     if (active.length === 0) throw httpError(HttpStatus.CONFLICT, 'course_finished');
+    throwShared(await this.queries.tie(sub.id));
     // A running rule without subscription_id it cannot own (a group, or one into the next package).
     if (active.some((r) => r.course?.clean === false))
       throw httpError(HttpStatus.CONFLICT, 'course_unattributed');

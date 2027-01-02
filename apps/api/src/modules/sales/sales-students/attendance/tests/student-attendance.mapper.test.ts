@@ -59,8 +59,15 @@ describe('toAttendanceTable', () => {
   });
 
   it('an imported free lesson (no rule, not chargeable) is a trial', () => {
-    const row = lessonRow('imp', '2026-10-02T10:00:00Z', { rule_id: null, rule: null, own: [{ student_id: 's', attendance: null, chargeable: false }] });
-    const t = toAttendanceTable({ month: '2026-10', lessons: [row], reports: [], starts: [], mine: false }, NOW);
+    const row = lessonRow('imp', '2026-10-02T10:00:00Z', {
+      rule_id: null,
+      rule: null,
+      own: [{ student_id: 's', attendance: null, chargeable: false, counted: true }],
+    });
+    const t = toAttendanceTable(
+      { month: '2026-10', lessons: [row], reports: [], starts: [], mine: false },
+      NOW,
+    );
     expect([t.items[0]?.is_trial, t.mine]).toEqual([true, false]);
   });
 

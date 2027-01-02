@@ -1,8 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
+import { renderWithQuery } from '@/test/query';
 import { jana, lesson, yusuf } from '@/today/testing/fixtures';
 import { DetailsStudents } from './DetailsStudents';
 
+const mockHeld = { list: ['booking.write'] };
+jest.mock('@ab/mobile-kit/auth/use-permissions', () => ({
+  ...jest.requireActual('@ab/mobile-kit/auth/use-permissions'),
+  usePermissions: () => (key: string) => mockHeld.list.includes(key),
+}));
 const mockPushInTab = jest.fn();
 jest.mock('@/core/nav/back-within', () => ({
   ...jest.requireActual('@/core/nav/back-within'),
@@ -79,4 +85,15 @@ test('no onReport: the default reportHref in the current tab, as before', async 
   await render(<DetailsStudents lesson={lesson({ id: 'l' })} role="teacher" onLeave={onLeave} />);
   await fireEvent.press(screen.getByRole('button', { name: t.reports.open }));
   expect(mockPushInTab).toHaveBeenCalledWith('/teacher/reports/l');
+});
+
+test('a place that is not on the package is marked for the office, never for a teacher', async () => {
+  const free = lesson({ id: 'l', students: [{ ...yusuf, free: true }, jana] });
+  const { rerender } = await renderWithQuery(
+    <DetailsStudents lesson={free} role="admin" onLeave={onLeave} />,
+  );
+  expect(screen.getAllByText(t.lessons.place.freeMark)).toHaveLength(1);
+  mockHeld.list = [];
+  await rerender(<DetailsStudents lesson={free} role="teacher" onLeave={onLeave} />);
+  expect(screen.queryByText(t.lessons.place.freeMark)).toBeNull();
 });

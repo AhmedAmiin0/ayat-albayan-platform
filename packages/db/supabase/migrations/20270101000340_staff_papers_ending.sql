@@ -54,3 +54,5 @@ $$;
 
 revoke execute on function public.staff_papers_ending(date, date) from public, anon, authenticated;
 grant execute on function public.staff_papers_ending(date, date) to service_role;
+
+notify pgrst, 'reload schema';

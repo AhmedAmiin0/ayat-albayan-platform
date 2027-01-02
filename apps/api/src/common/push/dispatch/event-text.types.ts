@@ -7,4 +7,6 @@ export interface EventWords {
   vars: Record<string, string | number>;
   title?: string | undefined;
   wording?: PushText | undefined;
+  /** Its own body alone: the title stays the kind's. */
+  body?: string | undefined;
 }

@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../support/core/rls';
 import { BASE, HOUR } from '../../support/edit-time';
+import { teacher } from '../../support/people/hr';
+import { place, sharedWorld } from '../../support/teaching/lesson-places';
 import { moveLesson } from '../../support/teaching/stand-in';
-import { partOn, scopeWorld } from '../../support/teaching/stand-in-scope';
+import { partOn, readsOf, scopeWorld } from '../../support/teaching/stand-in-scope';
 
 // teacher_student_ids and teacher_thread_phones while the leave lessons part is on and off
 // (migration stand_in_scope, docs/83-hr.md §5.10). Rolled back; database only.
@@ -88,6 +90,28 @@ test.describe('who a stand-in may read', () => {
       expect([await has(standIn), await familyPhone(standIn)]).toEqual([true, true]);
       await tx`delete from public.settings where key = 'hr_leave_lessons_enabled'`;
       expect([await has(standIn), await familyPhone(standIn)]).toEqual([true, true]);
+    });
+  });
+
+  test('a student added to a stand-in lesson gets the regular teacher, not the stand-in', async () => {
+    await rolledBack(async (tx) => {
+      await partOn(tx, true);
+      const w = await sharedWorld(tx);
+      const [lesson] = w.lessons;
+      const standIn = await teacher(tx, { name: 'المعلمة البديلة' });
+      await tx`update public.lessons set teacher_id = ${standIn}, stand_in_for = ${w.teacher}
+        where id = ${lesson}`;
+      const seen = () => readsOf(tx, { teacher: standIn, child: w.added });
+      await place(tx, w);
+      const [child] = await tx`select teacher_id from public.students where id = ${w.added}`;
+      expect(child?.teacher_id).toBe(w.teacher);
+      expect(await seen()).toEqual({ file: true, phone: false });
+      await place(tx, w, { action: 'remove' });
+      expect(await seen()).toEqual({ file: false, phone: false });
+      await place(tx, w);
+      await tx`update public.lessons set starts_at = now() - interval '3 days 2 hours',
+        ends_at = now() - interval '3 days 1 hour' where id = ${lesson}`;
+      expect(await seen()).toEqual({ file: false, phone: false });
     });
   });
 });

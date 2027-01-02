@@ -1,0 +1,1 @@
+export { StudentBar } from './StudentBar';

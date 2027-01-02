@@ -11,10 +11,16 @@ import type { LessonChange } from '@/modules/teaching/scheduling/change-set';
 import { conflict } from '@/common/http/errors';
 import type { Waiting } from '@/modules/teaching/lessons/store/leave-decision';
 import { attendanceOfAll, type OutcomeInput } from './outcomes';
+import { isWholeOpen, type MaybeTold } from './told-children';
 
 /** 409 `{ code: 'invalid_transition', from, event }` (docs/10 §3). */
 export const invalidTransition = (from: LessonStatus, event: LessonEvent) =>
   conflict('invalid_transition', { from, event });
+
+/** 409 for a closed lesson, and the same for one that already holds a sent report. */
+export function assertWholeOpen(lesson: MaybeTold, event: LessonEvent): void {
+  if (!isWholeOpen(lesson)) throw invalidTransition(lesson.status, event);
+}
 
 /** Which event a cancellation is; a student's cancellation is an excuse (CANCEL_STATUS). */
 export const CANCEL_EVENT = z.record(cancelBySchema, lessonEventSchema).readonly().decode({

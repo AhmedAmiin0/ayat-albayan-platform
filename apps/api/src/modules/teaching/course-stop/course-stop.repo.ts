@@ -1,11 +1,13 @@
 import type { SubscriptionStatus } from '@ab/catalog';
 import { currentPackage, netPaidIn } from '@ab/money';
+import type { CourseTie } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { DB, type Db } from '@/common/db/db.module';
 import { conflict, notFound } from '@/common/http/errors';
 import { maybe, pgError, raisedAs, rows, type PgErrorMap } from '@/common/db/errors';
 import { readChunked } from '@/common/db/read-all';
+import { namedTie } from '@/common/rules/course-tie';
 import type { LostLesson } from '@/modules/teaching/schedule-notices';
 import { stopPlan, stopRow, type StopPlan, type StopRow } from './course-stop.mapper';
 
@@ -87,6 +89,11 @@ export class CourseStopRepo {
     const { data, error } = await this.db.rpc('course_stop_plan', args);
     if (error) throw pgError(error);
     return stopPlan(data);
+  }
+
+  /** The student who shares the course, from the plan; null while nobody does. */
+  tie(plan: Pick<StopPlan, 'tie'>): Promise<CourseTie | null> {
+    return namedTie(this.db, plan.tie);
   }
 
   /** The instants of these lessons, earliest first (the sheet lists what a stop cancels). */

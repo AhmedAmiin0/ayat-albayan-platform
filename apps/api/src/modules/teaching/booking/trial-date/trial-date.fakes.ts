@@ -28,6 +28,7 @@ export function trialRow(over: LessonOver = {}): TrialLessonRead {
     student_id: IDS.s1,
     attendance,
     chargeable: false,
+    counted: true,
     lesson: {
       id: OLD,
       rule_id: 'rule-old',

@@ -43,8 +43,8 @@ describe('SameHourLesson: the lesson a link sent before a stand-in opens (docs/8
 
   it('the way back: what each lesson took the place of, and nothing while the part is off', async () => {
     const data = [
-      { lesson_id: 'l3', earlier_id: 'l2' },
-      { lesson_id: 'l3', earlier_id: 'l1' },
+      { lesson_id: 'l3', earlier_id: 'l2', hour_kept: true },
+      { lesson_id: 'l3', earlier_id: 'l1', hour_kept: true },
     ];
     const f = fakeDb({ 'rpc:lessons_before_at_same_hour': [{ data }] });
     const sameHourOf = (on: boolean) => {
@@ -58,6 +58,27 @@ describe('SameHourLesson: the lesson a link sent before a stand-in opens (docs/8
       new Map([['l3', ['l2', 'l1']]]),
     );
     expect(f.calls[0]?.args).toEqual([{ p_lessons: ['l3', 'l4'] }]);
+  });
+
+  it('an hour edited there and back: what was told counts no more, old links still lead here', async () => {
+    const data = [
+      { lesson_id: 'l3', earlier_id: 'l2', hour_kept: true },
+      { lesson_id: 'l3', earlier_id: 'l1', hour_kept: false },
+      { lesson_id: 'l5', earlier_id: 'l4', hour_kept: false },
+    ];
+    const sameHourOf = (on: boolean, rows = data) => {
+      const { db, calls } = fakeDb({ 'rpc:lessons_before_at_same_hour': [{ data: rows }] });
+      const gate = new HrPartGate(readerOf(HrSettings, { hr_leave_lessons_enabled: on }));
+      return { calls, sameHour: new SameHourLesson(gate, new SameHourRepo(db)) };
+    };
+    const told = await sameHourOf(true).sameHour.before(['l3', 'l5']);
+    expect(told).toEqual(new Map([['l3', ['l2']]]));
+    expect(await sameHourOf(true, data.slice(0, 2)).sameHour.linkedBefore('l3')).toEqual([
+      'l2',
+      'l1',
+    ]);
+    const off = sameHourOf(false);
+    expect([await off.sameHour.linkedBefore('l3'), off.calls]).toEqual([[], []]);
   });
 
   it('says whether an answer follows a lesson at all', async () => {

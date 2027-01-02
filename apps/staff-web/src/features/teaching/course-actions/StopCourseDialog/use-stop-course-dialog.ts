@@ -1,13 +1,20 @@
-import { courseStopBody, mappedRouteForm, STOP_MONEY_START, stopFormCheck } from '@ab/client-core';
+import {
+  courseStopBody,
+  courseStopErrorCode,
+  mappedRouteForm,
+  STOP_MONEY_START,
+  stopFormCheck,
+} from '@ab/client-core';
 import type { StopDone, StopMoneyState } from '@ab/client-core';
 import { courseStopRoutes, type CourseStopPreview } from '@ab/shared';
 import { useSelector } from '@tanstack/react-form';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { useAppForm } from '@ab/web-kit';
+import { t, useAppForm } from '@ab/web-kit';
 import { usePermissions } from '@/features/people/auth';
 import { courseStopPreviewQuery, useStopCourse } from '@/features/teaching/course-actions/api';
 import { stopMoneyView } from '@/features/teaching/course-actions/refund/stop-money-view';
+import { useSharedCourse } from '@/lib/course-shared';
 import type { StopCourseDialogProps } from './StopCourseDialog.types';
 import { stopIssues } from './stop-issues';
 
@@ -29,6 +36,13 @@ function readStop(ctx: StopContext, v: StopValues, tried: boolean) {
 /** The done sheet's props once the stop went through. */
 const doneView = (finished: StopDone | null, props: StopCourseDialogProps) =>
   finished && { done: finished, chat: props.chat, onClose: () => props.onDone(finished.head) };
+
+/** Why the sheet did not open; a shared course names who to take off first. */
+function useRefusal(error: Error | null): string | null {
+  const shared = useSharedCourse();
+  if (!error) return null;
+  return shared.textOf(error) ?? t.courseActions.errors[courseStopErrorCode(error)];
+}
 
 /** Stops the course, keeps the money unless refunded; one idempotency key per opening. */
 export function useStopCourseDialog(props: StopCourseDialogProps) {
@@ -70,10 +84,11 @@ export function useStopCourseDialog(props: StopCourseDialogProps) {
     form,
     formId: useId(),
     preview,
+    refusal: useRefusal(preview.error),
     done: doneView(finished, props),
     money: { ...live.view, set },
     liveMoney: onLine ? null : live.check.money,
-    open: preview.data?.stopped === null,
+    open: !preview.error && preview.data?.stopped === null,
     sending: stop.isPending,
   };
 }

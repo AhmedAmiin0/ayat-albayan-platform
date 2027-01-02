@@ -1,7 +1,6 @@
 import { Linking } from 'react-native';
 import { ApiError, t } from '@ab/mobile-kit';
-import { openAttachment, reportErrorText, withReport } from './api';
-import { formResponse, reportView } from '@/teacher/report/testing/fixtures';
+import { openAttachment, reportErrorText } from './api';
 import { parseResponse, UploadError } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -38,16 +37,6 @@ test('a file the storage refused says what the API says for an unknown path', ()
     reportErrorText(new ApiError(400, { code: 'attachment_path' })),
   );
   expect(reportErrorText(new UploadError('denied'))).not.toBe(t.reports.offlineNotSent);
-});
-
-test('withReport puts an autosaved draft into the saved form, leaving the other students alone', () => {
-  const form = formResponse();
-  const saved = reportView({ recited: 'الفاتحة' });
-  expect(withReport(form, saved)?.entries[0]?.report.recited).toBe('الفاتحة');
-  expect(
-    withReport(form, reportView({ id: 'r-other', recited: 'x' }))?.entries[0]?.report.recited,
-  ).toBeNull();
-  expect(withReport(undefined, saved)).toBeUndefined();
 });
 
 test('opens a file through its signed link; an answer without a link opens nothing', async () => {

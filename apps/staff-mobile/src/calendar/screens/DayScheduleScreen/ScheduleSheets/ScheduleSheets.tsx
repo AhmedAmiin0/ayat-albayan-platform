@@ -1,6 +1,6 @@
 import { JoinAround } from '@/classroom';
 import { EditTimeSheet } from '@/edit-time';
-import { RescheduleSheet } from '@/teaching';
+import { RescheduleSheet, StudentPlaceActions } from '@/teaching';
 import { LessonRowActions } from '@/calendar/agenda/LessonRowActions';
 import { LessonDetailsSheet } from '@/calendar/details/LessonDetailsSheet';
 import { ScheduleFilterSheet } from '@/calendar/overview/ScheduleFilterSheet';
@@ -30,6 +30,7 @@ export function ScheduleSheets({ filters, details, action, ...move }: ScheduleSh
               onEditTime={move.setEditing}
               onLeave={details.close}
             />
+            <StudentPlaceActions lesson={l} />
           </JoinAround>
         )}
         sheets={

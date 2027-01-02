@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { family, rolledBack, type Tx } from '../../support/core/rls';
 import { BASE, HOUR, iso, MIN } from '../../support/edit-time';
-import { teacher } from '../../support/people/hr';
+import { refusal, teacher } from '../../support/people/hr';
 import { undecidedOf } from '../../support/teaching/leave-answers';
+import { submitReport } from '../../support/teaching/seat-lessons';
+import { cancelInLeave, twoFamilies } from '../../support/teaching/shared-lessons';
 import { keepInLeave, leave, lessonAt, openLeaves } from '../../support/teaching/stand-in';
 
 // «As usual» counts for the hour and the days it was given for (docs/83-hr.md §5.2), by the same
@@ -81,6 +83,20 @@ test.describe('a lesson of a leave answered «as usual»', () => {
       expect(await isAsked()).toBe(true);
       await moveTo(BASE);
       expect(await isAsked()).toBe(false);
+    });
+  });
+
+  test('with a sent report it takes no answer, and cannot be cancelled out of the leave', async () => {
+    await rolledBack(async (tx) => {
+      const families = await twoFamilies(tx);
+      const now = Date.now();
+      const days = { from: now - DAY, to: now + DAY };
+      const off = await leave(tx, { teacher: families.teacher, ...days });
+      await submitReport(tx, { lesson: families.lesson, of: 0, attendance: 'absent' });
+      const lesson = families.lesson.id;
+      expect(await keepInLeave(tx, { lesson, leave: off })).toBe('closed');
+      expect(await refusal(tx, () => cancelInLeave(tx, families, off))).toBe('leave_decided');
+      expect(await undecidedOf(tx, [lesson])).toEqual([]);
     });
   });
 });

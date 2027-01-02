@@ -40,6 +40,16 @@ describe('planRatings (migration 195)', () => {
     expect(planRatings({ lessons: [lesson], now: NOW })).toEqual([]);
   });
 
+  it('a child of another family whose own report is still to come: that family is not asked', () => {
+    const waiting = child('يوسف', {
+      attendance: null,
+      student: { id: 's-y', name: 'يوسف', guardian: other },
+    });
+    const lesson = heldLesson({ lesson_students: [child('سهيلة'), waiting] });
+    const rows = planRatings({ lessons: [lesson], now: NOW });
+    expect(rows.map((r) => r.guardian_id)).toEqual([GUARDIAN_ID]);
+  });
+
   it('idempotent plan: the same input gives the same keys (the insert ignores duplicates)', () => {
     const a = planRatings({ lessons: [heldLesson()], now: NOW });
     const b = planRatings({ lessons: [heldLesson()], now: new Date(NOW.getTime() + 300_000) });

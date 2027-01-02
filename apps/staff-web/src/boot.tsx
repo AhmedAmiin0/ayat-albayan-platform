@@ -19,7 +19,8 @@ import { routeTree } from './routeTree.gen';
 async function leave(): Promise<void> {
   const back = router.state.location.href;
   await signOut(queryClient);
-  await router.navigate({ to: '/login', search: returnSearchOf(back) });
+  // No form holds the page: without a session it could not save anything any more.
+  await router.navigate({ to: '/login', search: returnSearchOf(back), ignoreBlocker: true });
 }
 
 const queryClient = createQueryClient(queryErrorHandler(leave));

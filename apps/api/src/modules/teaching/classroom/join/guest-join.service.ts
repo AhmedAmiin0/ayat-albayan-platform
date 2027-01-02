@@ -13,6 +13,7 @@ import {
   assertNotEnded,
   assertStudentWindow,
   assertWindowOpen,
+  gone,
 } from './join-gate';
 import { PublicJoinLimit } from './join-limit';
 import { JoinLinkResolver, tokenKind } from '@/modules/teaching/classroom/family-link/join-link.resolver';
@@ -46,7 +47,8 @@ const ONE_DAY_S = 86_400;
  * same link opened by two people (or two windows) never kicks anyone.
  * The link lives as long as its lesson's room: the lesson's CURRENT window decides (a lesson moved
  * later keeps its link, the stored expires_at was the old time's), a revoked row is refused 410
- * link_expired, a cancelled or moved-away lesson 410 join_closed, an ended one 410 lesson_ended.
+ * link_expired, a cancelled or moved-away lesson 410 join_closed, and so is the link of a student
+ * who was taken off the lesson, until they are added again; an ended one 410 lesson_ended.
  * A removed link is refused 403 removed_from_room. The family app's signed link may come without a
  * name: it enters with its student's (the page asks none).
  */
@@ -67,9 +69,7 @@ export class GuestJoinService {
     const link = await this.links.resolve(input.linkToken, now);
     if (!link) throw notFound('link_invalid');
     if (link.revoked_at) throw new HttpException({ code: 'link_expired', message: 'link_expired' }, HttpStatus.GONE);
-    const lesson = await this.queries.lesson(link.lesson_id);
-    if (!lesson) throw notFound('link_invalid');
-    assertLessonHeld(lesson);
+    const lesson = await this.lessonOf(link);
     assertNotEnded(lesson, now);
     const win = await this.queries.joinWindow();
     const who = personOf(link);
@@ -79,6 +79,21 @@ export class GuestJoinService {
     const ttlSeconds = Math.min(closesS, ONE_DAY_S);
     const name = typed ?? (await this.studentName(link, input.body));
     return this.admission.admit({ lessonId: lesson.id, role: 'guest', name, principal: { joinLinkId: link.id }, ttlSeconds }, now);
+  }
+
+  /** The link's lesson while it is held and the link's student still has a place on it. */
+  private async lessonOf(link: JoinLinkRow) {
+    const lesson = await this.queries.lesson(link.lesson_id);
+    if (!lesson) throw notFound('link_invalid');
+    assertLessonHeld(lesson);
+    if (!(await this.hasPlace(link))) throw gone('join_closed');
+    return lesson;
+  }
+
+  /** A link staff copied by hand names no student: nothing to ask. */
+  private async hasPlace(link: JoinLinkRow): Promise<boolean> {
+    const student = linkStudentOf(link);
+    return student === null || this.queries.isOn(link.lesson_id, student);
   }
 
   /** A family link without a typed name: its student's; none known → the usual 400. */

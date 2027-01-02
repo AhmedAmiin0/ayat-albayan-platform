@@ -2,7 +2,7 @@ import { shownStatus } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import type { FormTarget } from '@/core/lib/reports';
 import { View } from 'react-native';
-import { AgendaLessonRow } from '@/calendar';
+import { AgendaLessonRow, WordChip } from '@/calendar';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { LessonStatusChip } from '@/core/ui/feedback/LessonStatusChip';
 import { StatusChip, useNow, ErrorLine } from '@ab/mobile-kit';
@@ -23,8 +23,6 @@ interface TeacherLessonRowProps {
   /** Compact rows drop the students' clocks line. */
   compact?: boolean;
 }
-
-const CHIP_MAX = 140;
 
 /** No move on a teacher's row (the API never offers her `reschedule`). */
 const noMove = () => undefined;
@@ -62,14 +60,13 @@ export function TeacherLessonRow(p: TeacherLessonRowProps) {
       meta={p.compact ? '' : studentClocks(lesson, { tz, cycle })}
       word={word?.label}
       chip={
-        // Capped so a long word never squeezes the names at 390 pt.
-        <View style={{ maxWidth: CHIP_MAX }}>
+        <WordChip>
           {word ? (
             <StatusChip tone={word.tone} glyph={word.glyph} label={word.label} size="sm" />
           ) : (
             <LessonStatusChip status={shownStatus(lesson)} size="sm" />
           )}
-        </View>
+        </WordChip>
       }
       join={false}
       actions={actions}

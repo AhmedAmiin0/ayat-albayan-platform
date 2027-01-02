@@ -47,7 +47,7 @@ test('a bell row opens its report (marked seen), child, package, chat, live less
   openAlert({ screen: 'package', studentId: 's1' });
   expect(router.push).toHaveBeenLastCalledWith('/package/s1');
   openAlert({ screen: 'chat', studentId: 's1' });
-  expect(router.push).toHaveBeenLastCalledWith('/chat/s1');
+  expect(router.navigate).toHaveBeenLastCalledWith('/chat/s1');
   openAlert({ screen: 'live', studentId: 's1', lessonId: 'l1' });
   await waitFor(() => expect(router.push).toHaveBeenLastCalledWith('/child/s1'));
   openAlert({ screen: 'schedule' });

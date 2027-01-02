@@ -37,6 +37,7 @@ LessonResourcesModule LessonResourceListener
 LiveRoomModule MeetingLiveListener
 MaxDurationModule MeetingMaxDurationJob
 MetaAppsModule TokenExpiryJob
+ModerationModule StudentLeftListener
 NotificationRulesModule SettingsRulesPort = RulesSettingsBridge
 PresenceModule APP_INTERCEPTOR = LastSeenInterceptor
 PricingModule PriceListPdfCacheJob

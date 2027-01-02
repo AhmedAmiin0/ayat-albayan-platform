@@ -3,6 +3,8 @@ import { family, rolledBack, type Tx } from '../../support/core/rls';
 import { BASE, HOUR, iso, MIN } from '../../support/edit-time';
 import { teacher } from '../../support/people/hr';
 import { keptAsUsual } from '../../support/teaching/leave-answers';
+import { submitReport } from '../../support/teaching/seat-lessons';
+import { twoFamilies } from '../../support/teaching/shared-lessons';
 import { leave, lessonAt, openLeaves } from '../../support/teaching/stand-in';
 
 // leaves_with_open_lessons (migration leaves_with_open_lessons, docs/83-hr.md §5.2): one row per
@@ -129,6 +131,18 @@ test.describe('leaves with open lessons', () => {
       await lessonAt(tx, { teacher: id, at: BASE + 2 * HOUR });
       expect(await open()).toEqual([]);
       expect(await openLeaves(tx, { teachers: [id], leave: off })).toHaveLength(0);
+    });
+  });
+
+  test('a sent report decides the lesson, also while it waits for the other family', async () => {
+    await rolledBack(async (tx) => {
+      const { lesson, teacher: away } = await twoFamilies(tx);
+      const now = Date.now();
+      await leave(tx, { teacher: away, from: now - DAY, to: now + DAY });
+      const open = async () => (await openLeaves(tx, { teachers: [away] })).map((l) => l.lessons);
+      expect(await open()).toEqual([[lesson.id]]);
+      await submitReport(tx, { lesson, of: 0, attendance: 'absent' });
+      expect(await open()).toEqual([]);
     });
   });
 });

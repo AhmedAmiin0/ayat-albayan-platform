@@ -28,6 +28,18 @@ export const courseCardPackageSchema = z.object({
 });
 export type CourseCardPackage = z.infer<typeof courseCardPackageSchema>;
 
+const cardDaysSchema = z.array(z.object({ weekday: z.number().int(), startTimeLocal: z.string() }));
+
+/** The weekly courses of other students this one has a place on (R-SCH-13). */
+export const courseCardSharedSchema = z.object({
+  /** Lessons of the package with no date yet; null while no shared lesson counts on it. */
+  toBook: z.number().int().nullable(),
+  courses: z.array(
+    z.object({ teacherName: z.string().nullable(), days: cardDaysSchema, tz: z.string() }),
+  ),
+});
+export type CourseCardShared = z.infer<typeof courseCardSharedSchema>;
+
 /**
  * GET /students/:id/course-card (admin) and /sales/students/:id/course-card (assistant): the
  * current package's course. `course` null = no course booked (a package not booked yet).
@@ -40,7 +52,7 @@ export const courseCardSchema = z.object({
     .object({
       teacherName: z.string().nullable(),
       /** Each weekday (0 = Sunday) with its "HH:MM" in the course zone. */
-      days: z.array(z.object({ weekday: z.number().int(), startTimeLocal: z.string() })),
+      days: cardDaysSchema,
       tz: z.string(),
       /** The course's planned last local day (its rules' ends_on). */
       endsOn: localDate,
@@ -51,6 +63,8 @@ export const courseCardSchema = z.object({
       unbooked: z.number().int(),
     })
     .nullable(),
+  /** Absent without a place on another student's course. */
+  shared: courseCardSharedSchema.optional(),
   /** The next open lessons, earliest first (at most COURSE_CARD_UPCOMING). */
   upcoming: z.array(courseCardLessonSchema),
 });

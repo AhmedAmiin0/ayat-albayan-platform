@@ -22,6 +22,7 @@ export {
   type StatusInput,
 } from './status/lesson-status.service';
 export { ATTENDANCE, outcomeChange, type OutcomeInput } from './status/outcomes';
+export { TOLD_MARK, wholeOpen } from './status/told-children';
 export { TeacherMeRepo } from './teacher-me/teacher-me.repo';
 export { assertNotMoved } from './teacher-me/teacher-lesson.rules';
 export {

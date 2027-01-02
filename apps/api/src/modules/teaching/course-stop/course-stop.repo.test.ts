@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/common/db/db.module';
+import { fakeDb } from '@/common/db/testing/fake-db';
 import { CourseStopRepo } from './course-stop.repo';
 
 function chain(result: unknown) {
@@ -101,5 +102,17 @@ describe('CourseStopRepo', () => {
       .catch((e: unknown) => e);
     expect(err).toMatchObject({ status });
     expect(JSON.stringify(err)).toContain(expected);
+  });
+});
+
+describe('CourseStopRepo.tie', () => {
+  it('the student who shares the course, named from the plan; null while nobody does', async () => {
+    const { db } = fakeDb({ students: [{ data: { name: 'ليان' } }] });
+    const tie = { student_id: 's2', starts_at: '2027-02-01T14:00:00+00:00' };
+    expect(await new CourseStopRepo(db).tie({ tie })).toEqual({
+      student: 'ليان',
+      startsAt: '2027-02-01T14:00:00.000Z',
+    });
+    expect(await new CourseStopRepo(db).tie({ tie: null })).toBeNull();
   });
 });

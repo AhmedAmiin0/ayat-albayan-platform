@@ -33,3 +33,14 @@ export async function scopeWorld(tx: Tx) {
   };
   return { regular, standIn, student, give, has, familyPhone };
 }
+
+/** What the teacher reads of this child: the file, and the phone of the family. */
+export async function readsOf(tx: Tx, input: { teacher: string; child: string }) {
+  const [row] = await tx<{ file: boolean; phone: boolean }[]>`select
+    ${input.child} in (select public.teacher_student_ids(${input.teacher})) as file,
+    exists (select 1 from public.teacher_thread_phones(${input.teacher}) p
+              join public.guardians g on g.phone_e164 = p.phone_e164
+              join public.students s on s.guardian_id = g.id
+             where s.id = ${input.child}) as phone`;
+  return row;
+}

@@ -56,8 +56,24 @@ const trialLesson = (id: string, over: Partial<NonNullable<TrialLessonRead['less
   teacher: { id: 'tc1', display_name_ar: 'أبرار', display_name_en: null }, meeting_link: 'https://meet/secret', ...over,
 });
 export const trialRows = (): TrialLessonRead[] => [
-  { student_id: MINE, attendance: null, chargeable: false, lesson: trialLesson('t0', {}) },
-  { student_id: MINE, attendance: 'on_time', chargeable: false, lesson: trialLesson('t1', { starts_at: '2026-09-03T15:00:00+00:00', status: 'completed', rescheduled_from_id: 't0' }) },
+  {
+    student_id: MINE,
+    attendance: null,
+    chargeable: false,
+    counted: true,
+    lesson: trialLesson('t0', {}),
+  },
+  {
+    student_id: MINE,
+    attendance: 'on_time',
+    chargeable: false,
+    counted: true,
+    lesson: trialLesson('t1', {
+      starts_at: '2026-09-03T15:00:00+00:00',
+      status: 'completed',
+      rescheduled_from_id: 't0',
+    }),
+  },
 ];
 
 export const lessonFacts = (over: Partial<LessonFacts> = {}): LessonFacts => ({

@@ -13,6 +13,8 @@ export interface PushEvent {
   title?: string;
   /** Replaces both texts of the kind; its {slots} are filled from vars, on the lock screen too. */
   wording?: PushText;
+  /** Replaces notifications.<kind>.body; the same {slots} are filled. */
+  body?: string;
   /** The bell row only: no browser or app push (the Google sync's alerts, docs/24). */
   bellOnly?: boolean;
   /** The bell row and the app push, no browser push (an app update notice: phones only). */

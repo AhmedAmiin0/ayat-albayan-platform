@@ -17,16 +17,22 @@ export interface PushText {
   body: string;
 }
 
+/** Words of an event's own: both texts of the kind, or its body alone under the kind's title. */
+interface OwnWords {
+  wording?: PushText | undefined;
+  body?: string | undefined;
+}
+
 /** Slots a push may leave out. */
 const OPTIONAL: Record<string, string> = { reason: '' };
 
-/** The event's own wording, else ar.json notifications.<kind>; a missing slot stays visible. */
+/** ar.json notifications.<kind> under the event's own words; a missing slot stays visible. */
 export function pushText(
   kind: AnyPushKind,
   vars: Record<string, string | number>,
-  wording?: PushText,
+  { wording, body }: OwnWords = {},
 ): PushText {
-  const t = wording ?? ar.notifications[kind];
+  const t = { ...ar.notifications[kind], ...(body ? { body } : {}), ...wording };
   // An optional slot (a teacher's cancel reason): absent → nothing, never a literal «{reason}».
   const all = { ...OPTIONAL, ...vars };
   return { title: fill(t.title, all), body: fill(t.body, all) };
@@ -40,9 +46,9 @@ export interface ExpoMessage {
   data: Record<string, string>;
   sound?: 'default';
   channelId?: string;
-  /** A message push (wakesInbox): FCM high priority, so Android delivers it now, even in Doze. */
+  /** FCM high priority: Android delivers it now, even in Doze (wakesInbox, urgent kinds). */
   priority?: 'high';
-  /** …and a background wake-up (iOS content-available; the app's task syncs its store). */
+  /** A background wake-up too (iOS content-available; the app's task syncs its store). */
   _contentAvailable?: true;
   /** The attend and decline buttons the apps register (docs/76 §5). */
   categoryId?: string;

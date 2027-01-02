@@ -13,6 +13,8 @@ import { LessonActions } from '@/features/teaching/schedule/lesson/LessonActions
 import { LessonDetails } from '@/features/teaching/schedule/lesson/LessonDetails';
 import { LessonInvoice } from '@/features/teaching/schedule/lesson/LessonInvoice';
 import { studentNames } from '@/features/teaching/schedule/lesson/lessons';
+import { StudentPlaceButtons } from '@/features/teaching/schedule/places/StudentPlaceButtons';
+import { StudentPlaceMode } from '@/features/teaching/schedule/places/StudentPlaceMode';
 import { MakeupAction } from '@/features/teaching/schedule/reschedule/MakeupAction';
 import { ProposalBox } from '@/features/teaching/schedule/reschedule/proposals/ProposalBox';
 import { StandInChange } from '@/features/teaching/schedule/stand-in/StandInChange';
@@ -21,18 +23,23 @@ import { RescheduleForm } from '@/features/teaching/schedule/reschedule/Reschedu
 export interface LessonDrawerProps {
   lesson: LessonView;
   onClose: () => void;
-  /** Toast after a write; the drawer closes itself. */
-  onDone: (message: string) => void;
+  /** Toast after a write, for `duration` ms when it says more; the drawer closes itself. */
+  onDone: (message: string, duration?: number) => void;
 }
 
-type Mode = 'view' | 'cancel' | 'reschedule' | 'editTime' | 'courseChange';
+type Mode = 'view' | 'cancel' | 'reschedule' | 'editTime' | 'courseChange' | 'add' | 'remove';
 const LABEL: Record<Mode, string> = {
   view: t.lessons.details,
   cancel: t.lessons.cancelTitle,
   reschedule: t.lessons.rescheduleTitle,
   editTime: t.lessons.timeEdit.title,
   courseChange: t.booking.courseChange.changeDays,
+  add: t.lessons.place.add,
+  remove: t.lessons.place.remove,
 };
+
+/** Names who is to be phoned, so it stays as long as on the phone app. */
+const WHOM_TO_PHONE_MS = 20_000;
 
 /** A family's request opens the move on the asked week. */
 function useDrawerMode() {
@@ -55,8 +62,8 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
   const { mode, setMode, near, reschedule } = useDrawerMode();
   const panel = useRef<HTMLDivElement>(null);
   useFocusOnChange(panel, mode);
-  const done = (message: string) => {
-    onDone(message);
+  const done: typeof onDone = (...said) => {
+    onDone(...said);
     onClose();
   };
   return (
@@ -65,7 +72,8 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
         {mode === 'view' && (
           <>
             <LessonDetails lesson={lesson} onEditTime={() => setMode('editTime')} />
-            <StandInChange lesson={lesson} onDone={done} />
+            <StandInChange lesson={lesson} onDone={(said) => done(said, WHOM_TO_PHONE_MS)} />
+            <StudentPlaceButtons lesson={lesson} onOpen={setMode} />
             <ClassroomActions lesson={lesson} />
             <LessonInvoice lesson={lesson} />
             <ProposalBox lesson={lesson} onDone={done} onPickOther={reschedule} />
@@ -91,6 +99,7 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
           <RescheduleForm lesson={lesson} near={near} onBack={() => setMode('view')} onDone={done} />
         )}
         {mode === 'editTime' && <EditTimeForm lesson={lesson} onBack={() => setMode('view')} onDone={done} />}
+        <StudentPlaceMode mode={mode} lesson={lesson} onBack={() => setMode('view')} onDone={done} />
         {mode === 'courseChange' && lesson.course_subscription_id && (
           <AdminCourseChange subscriptionId={lesson.course_subscription_id} onBack={() => setMode('view')} onDone={done} />
         )}

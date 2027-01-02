@@ -39,3 +39,45 @@ describe('StudentLinkRepo.lessonsAhead: the statuses it reads', () => {
     expect(statusesOf(f)).toEqual(['scheduled', 'completed']);
   });
 });
+
+describe('StudentLinkRepo.lessonsToEnter: the open ones, and those the student comes back to', () => {
+  const NOW = new Date('2026-10-05T17:00:00Z');
+  const row = (id: string, status: string, own: string | null) => ({
+    id,
+    status,
+    starts_at: '2026-10-05T16:00:00Z',
+    ends_at: '2026-10-05T17:30:00Z',
+    room_opened_at: null,
+    room_ended_at: null,
+    teacher: null,
+    rule: null,
+    everybody: [
+      { student_id: 's1', attendance: own, student: { guardian_id: 'g1' } },
+      { student_id: 's2', attendance: 'on_time', student: { guardian_id: 'g2' } },
+    ],
+  });
+
+  it('a held lesson only while the own report is to come and another family is on it', async () => {
+    const back = row('back', 'completed', null);
+    const ofOne = back.everybody.map((s) => ({ ...s, student: { guardian_id: 'g1' } }));
+    const data = [
+      row('open', 'confirmed', null),
+      back,
+      row('told', 'completed', 'late'),
+      { ...back, id: 'siblings', everybody: ofOne },
+    ];
+    const f = fakeDb({ lessons: [{ data }] });
+    const found = await repo(f.db).lessonsToEnter('s1', NOW);
+    expect(found.map((l) => l.id)).toEqual(['open', 'back']);
+    expect(Object.keys(found[0] ?? {})).not.toContain('everybody');
+  });
+
+  it('asks by the own row, which has a name apart from the row of everybody', async () => {
+    const f = fakeDb({ lessons: [{ data: [] }] });
+    await repo(f.db).lessonsToEnter('s1', NOW);
+    expect(f.argsOf('lessons', 'eq')).toEqual(['own.student_id', 's1']);
+    const select = String(f.argsOf('lessons', 'select')?.[0]);
+    expect(select).toContain('own:lesson_students!inner(student_id)');
+    expect(select).not.toMatch(/(^|, )lesson_students/);
+  });
+});

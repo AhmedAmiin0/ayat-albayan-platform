@@ -2,7 +2,8 @@ import { joinNames } from '@ab/shared';
 import { clockOf, weekdayDayMonth } from '@ab/time';
 import type { PushTarget } from '@/common/push/push.service';
 import { studentsOf } from '@/modules/teaching/schedule-notices/notice.build';
-import { families, isUpcoming, readersOf } from '@/modules/teaching/schedule-notices/notice.plan';
+import { families, readersOf } from '@/modules/teaching/schedule-notices/notice.families';
+import { isUpcoming } from '@/modules/teaching/schedule-notices/notice.plan';
 import type { DecidedLesson, FirstTeacher, Hearer, Reader } from './stand-in.types';
 import { wordsOf } from './stand-in.words';
 

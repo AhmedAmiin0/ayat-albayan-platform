@@ -1,9 +1,13 @@
 import { mockCall } from '@ab/testing/mock-call';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { LessonDrawer } from '@/features/teaching/schedule/lesson/LessonDrawer/LessonDrawer';
-import { MARYAM } from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
+import {
+  HUDA,
+  MARYAM,
+  STAND_INS,
+} from '@/features/teaching/schedule/stand-in/testing/stand-in.fixtures';
 import { renderLeave } from '@/test/leave-harness';
 
 const mockApi = mockCall();
@@ -34,6 +38,21 @@ it('the drawer of a lesson a stand-in holds says instead of whom, and lets it be
   show({ ...MARYAM.lesson, regular_teacher });
   expect(screen.getByText(S.insteadOf.replace('{name}', 'سارة حسن'))).toBeTruthy();
   expect(change()).toBeTruthy();
+});
+
+it('what was done and who is to be phoned stays longer than any other word', async () => {
+  const lesson = { ...MARYAM.lesson, regular_teacher };
+  const onDone = vi.fn();
+  mockApi.onRead(({ path }) =>
+    path.endsWith('/stand-ins') ? STAND_INS : new Promise(() => undefined),
+  );
+  mockApi.onWrite(() => MARYAM.lesson);
+  renderLeave(<LessonDrawer lesson={lesson} onClose={vi.fn()} onDone={onDone} />);
+  fireEvent.click(change() ?? document.body);
+  const use = `${S.web.picker.use} ${HUDA.name}`;
+  fireEvent.click(await screen.findByRole('button', { name: use }));
+  const words = expect.stringContaining(S.change.done);
+  await waitFor(() => expect(onDone).toHaveBeenCalledWith(words, 20_000));
 });
 
 it('the drawer of any other lesson is as it was', () => {

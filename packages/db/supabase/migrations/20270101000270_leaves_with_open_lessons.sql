@@ -4,8 +4,9 @@
 -- 1. leaves_with_open_lessons(time_off): one row per leave that still has open lessons, computed
 --    and never stored. A lesson is in a leave when the two overlap at all; both are instants, so
 --    no zone is needed here. A lesson that began or ended stays on the list until it is answered
---    or closed, for 90 days (LEAVE_ANSWER_MAX_AGE_MS), as the office's own work list does. Left out: lessons that are not open, lessons without a student, and
---    lessons answered «as usual». A lesson in two leaves is under the earlier. One row a leave:
+--    or closed, for 90 days (LEAVE_ANSWER_MAX_AGE_MS), as the office's own work list does. Left out: lessons that are not open, lessons without a student,
+--    lessons answered «as usual», and lessons with a sent report: one of two families, or of a
+--    group, stays open until every child has one, and nobody can cancel or move it any more. A lesson in two leaves is under the earlier. One row a leave:
 --    PostgREST's row limit can never cut a list of lessons. With an id, only that leave, or no
 --    row when it has nothing open.
 --    starts_at is indexed with the teacher and ends_at is not, and no lesson runs longer than a
@@ -51,6 +52,8 @@ create or replace function public.leaves_with_open_lessons(p_time_off uuid defau
              select asked.teacher_id from public.teacher_time_off asked
               where asked.id = p_time_off))
        and exists (select 1 from public.lesson_students ls where ls.lesson_id = l.id)
+       and not exists (select 1 from public.lesson_reports sent
+                       where sent.lesson_id = l.id and sent.status = 'submitted')
        and not exists (
              select 1 from public.audit_log a
               where a.entity = 'lessons' and a.entity_id = l.id
@@ -99,7 +102,11 @@ begin
      and l.starts_at < x.ends_at
      and l.ends_at > x.starts_at;
   if not found then return 'not_in_leave'; end if;
-  if l.status not in ('scheduled', 'confirmed') then return 'closed'; end if;
+  if l.status not in ('scheduled', 'confirmed')
+     or exists (select 1 from public.lesson_reports sent
+                 where sent.lesson_id = l.id and sent.status = 'submitted') then
+    return 'closed';
+  end if;
   if l.starts_at <> p_expected_starts_at then return 'moved'; end if;
   if exists (select 1 from public.audit_log a
               where a.entity = 'lessons' and a.entity_id = l.id
