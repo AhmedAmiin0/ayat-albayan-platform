@@ -14,6 +14,8 @@ const CODES = [
   'series_rule',
   // The yes of one family (a WhatsApp answer, a sales confirm) on a lesson of a group.
   'group_lesson',
+  // «This lesson and all after it» while another student shares one of them (R-SCH-14).
+  'course_unattributed',
   'no_rule',
   'no_occurrences',
   'range_too_large',
