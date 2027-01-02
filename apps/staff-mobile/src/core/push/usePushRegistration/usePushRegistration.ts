@@ -2,6 +2,7 @@ import { teacherPageOn } from '@ab/settings';
 import { useEffect } from 'react';
 import {
   registerPush,
+  t,
   useFullScreenAsk,
   useHolds,
   useLessonCallForeground,
@@ -32,6 +33,7 @@ export function usePushRegistration(tree: PushTree = 'admin'): void {
   useInboxStore(useHolds('inbox.read') && readsChats(tree, chatsOn));
   const allowed = useHolds('notifications.push');
   useEffect(() => {
-    if (allowed) void registerPush();
+    const { pushRationale: rationale, pushChannel: channel } = t.mobile;
+    if (allowed) void registerPush({ rationale, channel });
   }, [allowed]);
 }

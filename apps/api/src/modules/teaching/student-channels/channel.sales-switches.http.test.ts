@@ -8,7 +8,7 @@ const PORTAL = `/portal/students/${ST}/channel`;
 
 // Review finding 2: the assistant writes only while settings.family_chat_enabled is on (403
 // family_chat_off otherwise, her page read-only so no composer), and the teachers hear a chat
-// message only while teacher_student_messages_enabled shows them the page.
+// message only while the chat mode shows them the page.
 // Finding 6: a write on a channel that closed after her page loaded is 409 channel_not_open.
 describe('the seated assistant and the two chat switches over HTTP', () => {
   let t: App;

@@ -16,6 +16,7 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 // The root stack shows the tabs (no chat open): every tap is a push
 // (useNotificationHandling.chat.test).
 const mockTabsRoot = {
@@ -29,7 +30,10 @@ const mockNav = {
   addListener: () => () => undefined,
 };
 jest.mock('expo-router', () => ({
-  router: { push: (mockHref: string) => mockPush(mockHref) },
+  router: {
+    push: (mockHref: string) => mockPush(mockHref),
+    navigate: (mockHref: string) => mockNavigate(mockHref),
+  },
   useNavigationContainerRef: () => mockNav,
 }));
 
@@ -81,7 +85,7 @@ test('foreground pushes show as a banner, in the list, with sound', async () => 
 test('a tap while the app runs opens the thread of that number', async () => {
   await mount();
   await act(async () => mockListeners.response?.(tap({ kind: 'new_message', phone: PHONE })));
-  expect(mockPush).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
+  expect(mockNavigate).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
 });
 
 test('the tap that started the app opens its screen once, then is cleared', async () => {

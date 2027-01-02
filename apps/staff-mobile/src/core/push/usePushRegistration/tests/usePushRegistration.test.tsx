@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react-native';
-import { registerPush } from '@ab/mobile-kit';
+import { registerPush, t } from '@ab/mobile-kit';
 import { createTestQueryClient, queryWrapper } from '@/test/query';
 import { useNotificationHandling } from '@/core/push/useNotificationHandling';
 import { usePushRegistration } from '@/core/push/usePushRegistration/usePushRegistration';
@@ -42,4 +42,8 @@ test('registration needs notifications.push', async () => {
   expect(registerPush).not.toHaveBeenCalled();
   await mount(['notifications.push']);
   expect(registerPush).toHaveBeenCalledTimes(1);
+  expect(registerPush).toHaveBeenCalledWith({
+    rationale: t.mobile.pushRationale,
+    channel: t.mobile.pushChannel,
+  });
 });
