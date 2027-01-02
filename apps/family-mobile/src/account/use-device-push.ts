@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { pushOptedOut, setPushOptOut, registerPush, unregisterPush } from '@ab/mobile-kit';
+import { pushOptedOut, setPushOptOut, unregisterPush } from '@ab/mobile-kit';
+import { registerFamilyPush } from '@/push';
 
 /** The device's own switch, never persisted with the cache (it lives in AsyncStorage). */
 const OPT_OUT_KEY = ['push', 'device-opt-out'] as const;
 
 const APPLY: Record<'on' | 'off', () => Promise<void>> = {
-  on: registerPush,
+  on: registerFamilyPush,
   off: unregisterPush,
 };
 

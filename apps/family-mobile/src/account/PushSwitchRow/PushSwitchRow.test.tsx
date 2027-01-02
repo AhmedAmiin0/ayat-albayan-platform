@@ -4,10 +4,10 @@ import { t, PUSH_OPT_OUT_KEY } from '@ab/mobile-kit';
 import { freshQueryClient, renderWithQuery } from '@ab/mobile-kit/testing';
 import { PushSwitchRow } from './PushSwitchRow';
 
-const mockRegister = jest.fn(async () => undefined);
+const mockRegister = jest.fn(async (_words: unknown) => undefined);
 const mockUnregister = jest.fn(async () => undefined);
 jest.mock('@ab/mobile-kit/push/registerPush', () => ({
-  registerPush: () => mockRegister(),
+  registerPush: (words: unknown) => mockRegister(words),
   unregisterPush: () => mockUnregister(),
 }));
 
@@ -31,6 +31,6 @@ test('a phone that opted out shows the switch off; on registers it again', async
   await show();
   await waitFor(() => expect(pushSwitch().props.value).toBe(false));
   await fireEvent(pushSwitch(), 'valueChange', true);
-  await waitFor(() => expect(mockRegister).toHaveBeenCalled());
+  await waitFor(() => expect(mockRegister).toHaveBeenCalledWith(t.familyApp.push));
   await waitFor(() => expect(pushSwitch().props.value).toBe(true));
 });

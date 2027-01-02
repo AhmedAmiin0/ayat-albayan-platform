@@ -5571,6 +5571,10 @@
   },
   "familyApp": {
     "wrongApp": "This app is for families and students. Academy staff sign in to the staff app.",
+    "push": {
+      "rationale": "We'll notify you when the teacher sends a message, when a new report arrives, and when a lesson is near or its time changes, so you don't miss anything.",
+      "channel": "Academy notifications"
+    },
     "signIn": {
       "wordmark": "Ayat Al-Bayan",
       "wordmarkArabic": "آيات البيان",

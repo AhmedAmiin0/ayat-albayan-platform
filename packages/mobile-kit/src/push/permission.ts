@@ -14,12 +14,12 @@ async function askedRecently(): Promise<boolean> {
   return deviceNowMs() - at < ASK_AGAIN_MS;
 }
 
-/** Neither OS prompt takes custom text, so the Arabic reason comes first, in our own alert. */
-function confirmRationale(): Promise<boolean> {
+/** Neither OS prompt takes custom text, so the app's reason comes first, in our own alert. */
+function confirmRationale(rationale: string): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
       t.mobile.pushTitle,
-      t.mobile.pushRationale,
+      rationale,
       [
         { text: t.mobile.pushLater, style: 'cancel', onPress: () => resolve(false) },
         { text: t.mobile.pushAllow, onPress: () => resolve(true) },
@@ -34,11 +34,11 @@ function confirmRationale(): Promise<boolean> {
  * we haven't asked this week and the OS still lets us: the rationale, then the system prompt
  * (R-MOB-01). Once the system prompt is refused, the OS stops us; the phone's settings remain.
  */
-export async function ensurePushPermission(): Promise<boolean> {
+export async function ensurePushPermission(rationale: string): Promise<boolean> {
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   if (!current.canAskAgain || (await askedRecently())) return false;
   await AsyncStorage.setItem(ASKED_KEY, String(deviceNowMs()));
-  if (!(await confirmRationale())) return false;
+  if (!(await confirmRationale(rationale))) return false;
   return (await Notifications.requestPermissionsAsync()).granted;
 }

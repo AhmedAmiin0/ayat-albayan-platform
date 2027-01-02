@@ -4,12 +4,14 @@ import * as Notifications from 'expo-notifications';
 import { Alert, type AlertButton } from 'react-native';
 import { t } from '../lib/i18n/i18n';
 import { ASK_AGAIN_MS, ASKED_KEY, ensurePushPermission } from './permission';
+import { WORDS } from './push-words.fixture';
 
 jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
 }));
 
+const REASON = WORDS.rationale;
 const getPermissions = jest.mocked(Notifications.getPermissionsAsync);
 const requestPermissions = jest.mocked(Notifications.requestPermissionsAsync);
 type Perm = Awaited<ReturnType<typeof Notifications.getPermissionsAsync>>;
@@ -39,19 +41,19 @@ afterEach(() => jest.restoreAllMocks());
 test('already granted: true, no alert, no prompt', async () => {
   getPermissions.mockResolvedValue(perm(true));
   const alert = answerRationale(t.mobile.pushAllow);
-  await expect(ensurePushPermission()).resolves.toBe(true);
+  await expect(ensurePushPermission(REASON)).resolves.toBe(true);
   expect(alert).not.toHaveBeenCalled();
   expect(requestPermissions).not.toHaveBeenCalled();
 });
 
-test('first time: Arabic rationale, then the system prompt', async () => {
+test('first time: the app’s own reason, then the system prompt', async () => {
   getPermissions.mockResolvedValue(perm(false));
   requestPermissions.mockResolvedValue(perm(true));
   const alert = answerRationale(t.mobile.pushAllow);
-  await expect(ensurePushPermission()).resolves.toBe(true);
+  await expect(ensurePushPermission(REASON)).resolves.toBe(true);
   expect(alert).toHaveBeenCalledWith(
     t.mobile.pushTitle,
-    t.mobile.pushRationale,
+    REASON,
     expect.any(Array),
     expect.objectContaining({ cancelable: true }),
   );
@@ -61,14 +63,14 @@ test('first time: Arabic rationale, then the system prompt', async () => {
 test('«ليس الآن» skips the system prompt; the rationale comes back only a week later', async () => {
   getPermissions.mockResolvedValue(perm(false));
   const alert = answerRationale(t.mobile.pushLater);
-  await expect(ensurePushPermission()).resolves.toBe(false);
+  await expect(ensurePushPermission(REASON)).resolves.toBe(false);
   expect(requestPermissions).not.toHaveBeenCalled();
 
-  await expect(ensurePushPermission()).resolves.toBe(false);
+  await expect(ensurePushPermission(REASON)).resolves.toBe(false);
   expect(alert).toHaveBeenCalledTimes(1);
 
   await AsyncStorage.setItem(ASKED_KEY, String(deviceNowMs() - ASK_AGAIN_MS - 1));
-  await expect(ensurePushPermission()).resolves.toBe(false);
+  await expect(ensurePushPermission(REASON)).resolves.toBe(false);
   expect(alert).toHaveBeenCalledTimes(2);
 });
 
@@ -76,14 +78,14 @@ test('a device that said «ليس الآن» before this change (stored "1") is 
   getPermissions.mockResolvedValue(perm(false));
   await AsyncStorage.setItem(ASKED_KEY, '1');
   const alert = answerRationale(t.mobile.pushLater);
-  await ensurePushPermission();
+  await ensurePushPermission(REASON);
   expect(alert).toHaveBeenCalledTimes(1);
 });
 
 test('the OS refuses to ask again: no alert at all', async () => {
   getPermissions.mockResolvedValue(perm(false, false));
   const alert = answerRationale(t.mobile.pushAllow);
-  await expect(ensurePushPermission()).resolves.toBe(false);
+  await expect(ensurePushPermission(REASON)).resolves.toBe(false);
   expect(alert).not.toHaveBeenCalled();
 });
 
@@ -91,5 +93,5 @@ test('system prompt denied: false', async () => {
   getPermissions.mockResolvedValue(perm(false));
   requestPermissions.mockResolvedValue(perm(false, false));
   answerRationale(t.mobile.pushAllow);
-  await expect(ensurePushPermission()).resolves.toBe(false);
+  await expect(ensurePushPermission(REASON)).resolves.toBe(false);
 });
