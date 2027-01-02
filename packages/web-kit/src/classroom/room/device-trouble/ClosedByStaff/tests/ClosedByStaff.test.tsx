@@ -38,4 +38,14 @@ describe('ClosedByStaff', () => {
       expect(room.forgetStaffClosed).toHaveBeenCalledExactlyOnceWith(device);
     },
   );
+
+  it('keeps its two buttons together beside the line, so none drops to a row of its own', () => {
+    open(['mic']);
+    const notice = screen.getByRole('alert');
+    const [pressed, closed] = within(notice)
+      .getAllByRole('button')
+      .map((button) => button.parentElement);
+    expect(pressed).toBe(closed);
+    expect(pressed?.textContent).not.toContain(C.mute.byStaff);
+  });
 });
