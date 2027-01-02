@@ -1,20 +1,12 @@
-import { windowStateAt } from '@ab/client-core';
 import type { JoinState } from '@ab/schedule';
-import { classroomErrorText, opensAtText, t } from '@ab/web-kit';
-import type { ClockCycle } from '@ab/time';
-import { z } from 'zod';
+import { classroomErrorText, t } from '@ab/web-kit';
+import {
+  refusedWindow,
+  type RefusalClock,
+} from '@/features/teaching/classroom/join/refused-window';
 import type { Door } from './GuestDoor.types';
 
 const G = t.classroom.guest;
-
-/** join_not_open_yet names only the opening: that refusal never means the lesson is over. */
-const NO_END = '9999-12-31T23:59:59.000Z';
-const edgesSchema = z.object({
-  body: z.object({
-    opens_at: z.iso.datetime({ offset: true }),
-    closes_at: z.iso.datetime({ offset: true }).default(NO_END),
-  }),
-});
 
 /**
  * The button is never off: staff may open the room before the time of the last refusal, and after
@@ -29,21 +21,17 @@ const DOORS: Record<JoinState, (opens: string) => Door> = {
 const said = (alert: string | null): Door => ({ alert, hint: null });
 
 /** A lesson's refused join, as the server's clock reads the edges it answered with. */
-function refusedDoor(error: unknown, now: Date, cycle: ClockCycle): Door {
-  const edges = edgesSchema.safeParse(error);
-  if (!edges.success) return said(classroomErrorText(error));
-  const { body } = edges.data;
-  return DOORS[windowStateAt(body, now)](opensAtText(body.opens_at, cycle));
+function refusedDoor(error: unknown, clock: RefusalClock): Door {
+  const refused = refusedWindow(error, clock);
+  return refused ? DOORS[refused.state](refused.opens) : said(classroomErrorText(error));
 }
 
-interface DoorInput {
+interface DoorInput extends RefusalClock {
   error: unknown;
   problem?: ((error: unknown) => string) | undefined;
-  now: Date;
-  cycle: ClockCycle;
 }
 
-export function doorOf({ error, problem, now, cycle }: DoorInput): Door {
+export function doorOf({ error, problem, ...clock }: DoorInput): Door {
   if (error === null) return said(null);
-  return problem ? said(problem(error)) : refusedDoor(error, now, cycle);
+  return problem ? said(problem(error)) : refusedDoor(error, clock);
 }

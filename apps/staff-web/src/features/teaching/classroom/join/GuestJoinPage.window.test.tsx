@@ -59,7 +59,7 @@ describe('GuestJoinPage outside the lesson’s window', () => {
     joinWith.mockRejectedValue(error);
     open();
     await press();
-    expect(screen.getByRole('alert').textContent).toBe(opensAtText(OPENS, '12'));
+    expect(screen.getByRole('alert').textContent).toBe(opensAtText(OPENS, '12', new Date(OPENS)));
     expect(screen.queryByText(AUTO)).toBeNull();
     expect(enter().disabled).toBe(false);
     expect(screen.getByLabelText<HTMLInputElement>(NAME).value).toBe('سلمى');
@@ -81,7 +81,7 @@ describe('GuestJoinPage outside the lesson’s window', () => {
     const client = open();
     await press();
     await settle(29_000);
-    expect(screen.getByRole('alert').textContent).toBe(opensAtText(OPENS, '12'));
+    expect(screen.getByRole('alert').textContent).toBe(opensAtText(OPENS, '12', new Date(OPENS)));
     await settle(1_000);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('status').textContent).toBe(G.openNow);

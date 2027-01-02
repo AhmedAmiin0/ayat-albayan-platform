@@ -2,7 +2,13 @@ import type { PortalLessons, PortalStudent } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { PortalHistoryService } from '@/modules/people/portal/history/portal-history.service';
 import { PortalReportsService } from '@/modules/people/portal/reports/portal-reports.service';
-import { familyNamed, LessonRoomStates, type RoomLesson, type RoomStates } from '@/modules/teaching/lessons';
+import {
+  familyNamed,
+  LessonRoomStates,
+  type RoomLesson,
+  type RoomStates,
+} from '@/modules/teaching/lessons';
+import { LessonReturnsRepo } from './lesson-returns.repo';
 
 /** The read's time and the login's students (whom the family may know by name). */
 interface FamilyNow {
@@ -19,6 +25,7 @@ export class PortalLessonExtras {
     @Inject(PortalReportsService) private readonly reports: PortalReportsService,
     @Inject(PortalHistoryService) private readonly history: PortalHistoryService,
     @Inject(LessonRoomStates) private readonly live: LessonRoomStates,
+    @Inject(LessonReturnsRepo) readonly returns: LessonReturnsRepo,
   ) {}
 
   /**

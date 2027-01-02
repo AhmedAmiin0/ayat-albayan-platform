@@ -8,13 +8,16 @@ import { GuestJoinPage } from './GuestJoinPage';
 import { StaffClassroomPage } from './StaffClassroomPage';
 
 const OPENS = '2026-10-03T15:45:00.000Z';
-const refused = () => Promise.reject(new ApiError(403, { code: 'join_not_open_yet', opens_at: OPENS }));
+const refused = () =>
+  Promise.reject(new ApiError(403, { code: 'join_not_open_yet', opens_at: OPENS }));
 const withClient = (node: ReactNode) => (
   <QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>
 );
 
 async function expect12h() {
-  expect((await screen.findByRole('alert')).textContent).toBe(opensAtText(OPENS, '12'));
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    opensAtText(OPENS, '12', new Date(OPENS)),
+  );
 }
 
 beforeEach(() => {
@@ -29,7 +32,9 @@ describe('a too-early join: «تفتح الساعة …» reads 12 h even with a
   it('GuestJoinPage (the lesson link)', async () => {
     localStorage.setItem(CLOCK_STORAGE_KEY, '24');
     render(withClient(<GuestJoinPage linkToken="tok-1" joinWith={refused} />));
-    fireEvent.change(screen.getByLabelText(new RegExp(t.classroom.guest.name)), { target: { value: 'سهيلة' } });
+    fireEvent.change(screen.getByLabelText(new RegExp(t.classroom.guest.name)), {
+      target: { value: 'سهيلة' },
+    });
     fireEvent.click(screen.getByRole('button', { name: t.classroom.guest.join }));
     await expect12h();
   });

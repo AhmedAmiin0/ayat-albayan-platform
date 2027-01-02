@@ -63,5 +63,6 @@ export function familyFakes() {
     ]),
     between: vi.fn(async (): Promise<PortalPastRow[]> => [pastRow('l-20', { attendance: 'on_time' })]),
   };
-  return { money, packages, history };
+  const returns = { of: vi.fn(async (): Promise<ReadonlySet<string>> => new Set()) };
+  return { money, packages, history, returns };
 }

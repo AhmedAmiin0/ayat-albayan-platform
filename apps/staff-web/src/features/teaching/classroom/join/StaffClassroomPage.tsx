@@ -1,24 +1,15 @@
 import type { RoomJoinResult } from '@ab/schedule';
-import type { ClockCycle } from '@ab/time';
+import { serverNow } from '@ab/client-core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import {
-  Button,
-  FormAlert,
-  useClock,
-  ApiError,
-  t,
-  joinRoom,
-  classroomErrorText,
-  opensAtOf,
-  opensAtText,
-} from '@ab/web-kit';
+import { Button, FormAlert, useClock, t, joinRoom } from '@ab/web-kit';
 import { ClassroomRoom, RoomClosing, staffEndedRoom, useWarmRoomEngine } from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
 import { useClassroomMushaf } from '@/features/teaching/classroom/mushaf';
 import { useVideoSwitch } from '@/features/teaching/classroom/video-switch';
+import { refusedNotice } from './refused-window';
 import { useRoomBack } from './use-room-back';
 
 /** Who mints the token: the lesson's room by default, an internal meeting's (joinMeeting) otherwise. */
@@ -37,7 +28,11 @@ function useJoin(lessonId: string, attempt: number, join: Joiner) {
   });
 }
 
-function Notice({ children, onRetry, onBack }: {
+function Notice({
+  children,
+  onRetry,
+  onBack,
+}: {
   children: string;
   onRetry: () => void;
   onBack: (() => void) | undefined;
@@ -70,22 +65,18 @@ interface Props {
 /** The room is gone for good: the staff's closing screen, nothing more to tell. */
 const FINAL = { kind: 'final', variant: 'staff', failure: null, context: null } as const;
 
-/** A 403 with opens_at says when it opens; every other code has its own line. */
-function lessonProblem(error: unknown, cycle: ClockCycle): string {
-  const opens = error instanceof ApiError && error.status === 403 ? opensAtOf(error) : null;
-  return opens !== null ? opensAtText(opens, cycle) : classroomErrorText(error);
-}
-
 /** /classroom/:lessonId for admin, the lesson's teacher and the assigned assistant; /meeting/:id with `join`. */
 export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, problem }: Props) {
   useWarmRoomEngine();
   const { cycle } = useClock();
-  const problemOf = problem ?? ((e: unknown) => lessonProblem(e, cycle));
   const [attempt, setAttempt] = useState(0);
   // Here, not in the room: a rejoin remounts the room and must not bring a closed notice back.
   const [noticeClosed, setNoticeClosed] = useState(false);
   const queryClient = useQueryClient();
   const join = useJoin(lessonId, attempt, joiner);
+  // The notice stays as the server said it: read at the refusal, not by a clock that runs on.
+  const refusal = { now: serverNow(join.errorUpdatedAt), cycle };
+  const problemOf = problem ?? ((e: unknown) => refusedNotice(e, refusal));
   const shared = { lessonId, role: join.data?.role, lesson: joiner === joinRoom };
   const mushaf = useClassroomMushaf(shared);
   const books = useClassroomBooks(shared);
@@ -107,7 +98,12 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   }
   const ended = staffEndedRoom(join.error, lessonId);
   if (ended) return <RoomClosing {...FINAL} onRejoin={retry} onBack={onBack} ended={ended} />;
-  if (join.error) return <Notice onRetry={retry} onBack={onBack}>{problemOf(join.error)}</Notice>;
+  if (join.error)
+    return (
+      <Notice onRetry={retry} onBack={onBack}>
+        {problemOf(join.error)}
+      </Notice>
+    );
   return (
     <ClassroomRoom
       join={join.data}

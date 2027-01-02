@@ -76,3 +76,28 @@ describe('nextLesson', () => {
     expect(nextLesson([gone], OPEN)).toBeNull();
   });
 });
+
+describe('a running lesson that the other family’s report closed', () => {
+  const closed = (over: Partial<PortalLesson> = {}) => lesson({ status: 'completed', ...over });
+  const RUNNING = at('2026-10-27T16:10:00Z');
+
+  it('the API still names a way in: the child joins again, and the lesson stays the next one', () => {
+    expect(lessonWait(closed(), RUNNING)).toBeNull();
+    expect(nextLesson([closed()], RUNNING)?.id).toBe('l1');
+  });
+
+  it('an external lesson needs its link, as ever', () => {
+    const link = { way_in: 'external' as const, meeting_url: 'https://meet.example.org/x' };
+    expect(lessonWait(closed(link), RUNNING)).toBeNull();
+    expect(lessonWait(closed({ way_in: 'external' }), RUNNING)).toBe('noWayIn');
+  });
+
+  it.each([
+    ['no way in from the API (the own report was sent)', closed({ way_in: 'none' }), RUNNING],
+    ['the lesson’s end', closed(), at('2026-10-27T16:30:00Z')],
+    ['another outcome', closed({ status: 'no_show' }), RUNNING],
+  ])('over: %s', (_name, l, now) => {
+    expect(lessonWait(l, now)).toBe('closed');
+    expect(nextLesson([l], now)).toBeNull();
+  });
+});

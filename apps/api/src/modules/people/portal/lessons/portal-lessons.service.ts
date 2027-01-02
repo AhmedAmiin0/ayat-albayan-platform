@@ -72,6 +72,7 @@ export class PortalLessonsService {
       classroom: this.rooms.classroomReady(),
       win,
       now,
+      returns: await this.extras.returns.of({ rows, studentId: call.studentId, now }),
     };
     const rooms = await this.extras.rooms(rows, { now, family });
     const lessonIds = rows.map((r) => r.id);
@@ -101,10 +102,17 @@ export class PortalLessonsService {
     if (!row) throw notFound('lesson_not_found');
     const values = await this.queries.readSettings();
     const override = await this.queries.override(call.studentId);
-    if (wayIn(row, { academyAuto: values.meeting_link_auto, override, classroom: true }) !== 'classroom') {
-      throw new HttpException({ code: 'not_classroom_lesson', message: 'not_classroom_lesson' }, HttpStatus.CONFLICT);
+    if (
+      wayIn(row, { academyAuto: values.meeting_link_auto, override, classroom: true }) !==
+      'classroom'
+    ) {
+      throw new HttpException(
+        { code: 'not_classroom_lesson', message: 'not_classroom_lesson' },
+        HttpStatus.CONFLICT,
+      );
     }
-    if (!mayEnter(row, call.studentId)) throw new HttpException({ code: 'join_closed', message: 'join_closed' }, HttpStatus.GONE);
+    if (!mayEnter(row, call.studentId))
+      throw new HttpException({ code: 'join_closed', message: 'join_closed' }, HttpStatus.GONE);
     const userIsTest = call.user.isTest === true;
     const role = portalJoinRole(call.user.role, student);
     const profileId = call.user.id;

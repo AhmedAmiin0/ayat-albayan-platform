@@ -6045,6 +6045,7 @@
     "joining": "Joining the lesson…",
     "leave": "Leave the lesson",
     "opensAt": "Opens at {time}",
+    "opensOn": "Opens on {day} at {time}",
     "notOpen": "The room opens 15 minutes before the lesson",
     "closedHint": "The lesson is over",
     "camOn": "Turn camera on",

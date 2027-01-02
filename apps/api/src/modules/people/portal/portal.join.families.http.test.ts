@@ -36,6 +36,26 @@ describe('a lesson of two families that the other report closed', () => {
     vi.useRealTimers();
   });
 
+  it('the lessons answer names the way in only for that child, with no new key', async () => {
+    const two = [{ student_id: S1 }, { student_id: 'other' }];
+    const row = lessonRow({ teacher: PLATFORM, status: 'completed', lesson_students: two });
+    const wayIn = async () => {
+      t.lessons.ahead.mockResolvedValueOnce([row]);
+      const res = await t.call('GET', `/portal/students/${S1}/lessons`, 'guardianA');
+      return res.json().lessons[0];
+    };
+    t.returns.of.mockResolvedValueOnce(new Set([L1]));
+    const back = await wayIn();
+    const over = await wayIn();
+    expect([back.way_in, over.way_in]).toEqual(['classroom', 'none']);
+    expect(Object.keys(back)).toEqual(Object.keys(over));
+    expect(t.returns.of).toHaveBeenCalledWith({
+      ...{ rows: [row], studentId: S1 },
+      now: new Date('2026-10-27T16:10:00.000Z'),
+    });
+    vi.useRealTimers();
+  });
+
   it('410 as before once the own report is sent, for siblings and for a child alone', async () => {
     for (const everybody of [
       [attendee(S1, { attendance: 'absent' }), told('g-b')],

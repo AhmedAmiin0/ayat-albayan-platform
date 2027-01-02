@@ -18,13 +18,21 @@ export const isLessonNow = (l: { starts_at: string; ends_at: string }, now: Date
 /** Why a lesson card has no join button; null means the button shows. */
 export type LessonWait = 'cancelled' | 'closed' | 'noWayIn' | 'opensAt';
 
-type WaitRule = readonly [(lesson: PortalLesson, state: JoinState) => boolean, LessonWait];
+interface Seen {
+  state: JoinState;
+  now: Date;
+}
+type WaitRule = readonly [(lesson: PortalLesson, seen: Seen) => boolean, LessonWait];
 
 const isCancelled = (l: PortalLesson): boolean => l.status.startsWith('cancelled');
-const isOver = (l: PortalLesson, s: JoinState): boolean =>
-  s === 'closed' || !isOpenLesson(l.status);
+/** Another family's report closed it while it runs: the API then names a way in for this child. */
+const comesBack = (l: PortalLesson, now: Date): boolean =>
+  l.status === 'completed' && l.way_in !== 'none' && isLessonNow(l, now);
+const isHeld = (l: PortalLesson, now: Date): boolean => isOpenLesson(l.status) || comesBack(l, now);
+const isOver = (l: PortalLesson, { state, now }: Seen): boolean =>
+  state === 'closed' || !isHeld(l, now);
 const noWayKnown = (l: PortalLesson): boolean => l.way_in === 'none';
-const isEarly = (_: PortalLesson, s: JoinState): boolean => s === 'early';
+const isEarly = (_: PortalLesson, { state }: Seen): boolean => state === 'early';
 // The API sends the external link only while the room is open: until the next read it may lack.
 const linkMissing = (l: PortalLesson): boolean => l.way_in === 'external' && !l.meeting_url;
 
@@ -38,13 +46,13 @@ const WAIT_RULES: readonly WaitRule[] = [
 ];
 
 export function lessonWait(lesson: PortalLesson, now: Date): LessonWait | null {
-  const state = windowStateAt(lesson.window, now);
-  return WAIT_RULES.find(([applies]) => applies(lesson, state))?.[1] ?? null;
+  const seen = { state: windowStateAt(lesson.window, now), now };
+  return WAIT_RULES.find(([applies]) => applies(lesson, seen))?.[1] ?? null;
 }
 
 /** Still ahead for the family: not cancelled, open, and its window not closed yet. */
 export const isAhead = (lesson: PortalLesson, now: Date): boolean =>
-  !isCancelled(lesson) && !isOver(lesson, windowStateAt(lesson.window, now));
+  !isCancelled(lesson) && !isOver(lesson, { state: windowStateAt(lesson.window, now), now });
 
 /** The home card's lesson: the first one still ahead (the API sends them by start). */
 export const nextLesson = (lessons: readonly PortalLesson[], now: Date): PortalLesson | null =>
