@@ -1,8 +1,7 @@
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { RoomButton } from '@ab/web-kit/classroom/room/components/RoomButton';
 import type { MediaButtonsProps } from './MediaButtons.types';
-
-const C = t.mobileRoom.controls;
+import { C } from './media-buttons.helpers';
 
 /**
  * One's own microphone and camera, and on a phone with two cameras the turn from front to back.

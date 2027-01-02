@@ -18,7 +18,7 @@ const C = t.classroom;
 const press = async (name: string) =>
   void fireEvent.click(await screen.findByRole('button', { name }));
 
-/** The room once and again after «ادخل مرة أخرى»: each opening is a client of its own. */
+/** The room once, and again after a rejoin: each opening is a client of its own. */
 function open() {
   const query = new QueryClient();
   const me: Me = { id: 'u1', email: null, role: 'teacher', permissions: [] };

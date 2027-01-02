@@ -7,8 +7,8 @@ import { troublesView } from './device-troubles.helpers';
 
 /** Why the camera or microphone is not open, how to allow it here, and the next press. */
 export function DeviceTroubles({ troubles, onRetry, onLeave, onClose }: DeviceTroublesProps) {
-  if (troubles.length === 0) return null;
   const { lines, steps, chrome } = troublesView(troubles);
+  if (lines.length === 0) return null;
   return (
     <section aria-label={t.classroom.deviceHelp.label} className="grid gap-2">
       {lines.map((line) => (
