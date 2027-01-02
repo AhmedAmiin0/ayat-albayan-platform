@@ -1,3 +1,5 @@
+import { staffMeetingPage, type StaffMeetingLink } from '@ab/shared';
+
 const FALLBACK = 'https://app.ayatalbayan.com';
 
 /**
@@ -16,5 +18,6 @@ export const classroomUrl = (lessonId: string): string => `${webOrigin()}/classr
 /** The web room of an internal meeting (`/meeting/<id>`). */
 export const meetingUrl = (id: string): string => `${webOrigin()}/meeting/${id}`;
 
-/** The page a meeting's own link opens in a browser (`/m/<token>`), for guests too. */
-export const meetingPageUrl = (token: string): string => `${webOrigin()}/m/${token}`;
+/** The page a staff member's meeting link opens in a browser. */
+export const meetingPageUrl = (link: StaffMeetingLink): string =>
+  `${webOrigin()}${staffMeetingPage(link)}`;

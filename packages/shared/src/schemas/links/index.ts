@@ -10,6 +10,7 @@ export {
   meetingLinkPath,
   meetingLinkToken,
   staffMeetingLinkPath,
-  staffMeetingTokenOf,
+  staffMeetingOf,
+  staffMeetingPage,
 } from './meeting-link';
-export type { MeetingLink, MeetingInviteLink } from './meeting-link.types';
+export type { MeetingInviteLink, MeetingLink, StaffMeetingLink } from './meeting-link';

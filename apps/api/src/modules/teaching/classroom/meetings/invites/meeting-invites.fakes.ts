@@ -1,5 +1,5 @@
 // Test fixtures for scheduled meetings and invitations (R-MEET-01..03; not shipped: *.fakes.ts).
-import type { TablesInsert } from '@ab/db';
+import type { TablesInsert, TablesUpdate } from '@ab/db';
 import type { TestingModuleBuilder } from '@nestjs/testing';
 import { vi } from 'vitest';
 import { PushService } from '@/common/push/push.service';
@@ -46,6 +46,18 @@ export const stored = (r: TablesInsert<'meeting_invitees'>): StoredInvitee => ({
   sent_at: null,
 });
 
+/** The staff rows stored here: migration 411's check lets none of them hold a token. */
+const staffRows = new Set<string>();
+const insert = async (rows: TablesInsert<'meeting_invitees'>[]): Promise<StoredInvitee[]> => {
+  const made = rows.map(stored);
+  made.filter((r) => r.kind === 'staff').forEach((r) => staffRows.add(r.id));
+  return made;
+};
+const update = async (id: string, patch: TablesUpdate<'meeting_invitees'>): Promise<void> => {
+  const refused = staffRows.has(id) && typeof patch.token_hash === 'string';
+  if (refused) throw new Error('db error 23514: meeting_invitees_kind_shape');
+};
+
 const listQueries = () => ({
   latest: vi.fn().mockResolvedValue([meetingRow()]),
   upcoming: vi.fn().mockResolvedValue([]),
@@ -57,8 +69,8 @@ const listQueries = () => ({
 const inviteesQueries = () => ({
   forMeeting: vi.fn().mockResolvedValue([]),
   byId: vi.fn().mockResolvedValue(null),
-  insert: vi.fn(async (rows: TablesInsert<'meeting_invitees'>[]) => rows.map(stored)),
-  update: vi.fn().mockResolvedValue(undefined),
+  insert: vi.fn(insert),
+  update: vi.fn(update),
   clearTokens: vi.fn().mockResolvedValue(undefined),
   whatsappSince: vi.fn().mockResolvedValue(0),
   queued: vi.fn().mockResolvedValue(false),

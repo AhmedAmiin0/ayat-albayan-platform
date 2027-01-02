@@ -9,8 +9,8 @@ import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settin
 import { MeetingInviteeRepo } from './meeting-invitee.repo';
 import type { StoredInvitee } from './meeting-invitees.repo';
 
-type StaffOwner = Pick<StoredInvitee, 'profile_id' | 'phone_e164'>;
-type LinkOwner = StaffOwner & Pick<StoredInvitee, 'kind' | 'meeting_id' | 'student_id'>;
+type StaffOwner = Pick<StoredInvitee, 'meeting_id' | 'profile_id' | 'phone_e164'>;
+type LinkOwner = StaffOwner & Pick<StoredInvitee, 'kind' | 'student_id'>;
 
 /** A meeting's links: the web's /m/<token>; a student's or a teacher's own may open an app. */
 @Injectable()
@@ -29,8 +29,16 @@ export class MeetingLinks {
   /** An invitee's personal link, new or resent: the one their app opens, else the shared shape. */
   async personal(invitee: LinkOwner, token: string): Promise<string> {
     const own =
-      invitee.kind === 'student' ? this.family(invitee, token) : this.staff(invitee, token);
+      invitee.kind === 'student' ? this.family(invitee, token) : this.teacher(invitee, token);
     return (await own) ?? this.shared(token);
+  }
+
+  /**
+   * The link of someone picked from the staff names the meeting alone: whoever it is forwarded to
+   * meets the staff sign-in, never a guest's seat. null for whom `teacher` names none.
+   */
+  staff(invitee: StaffOwner): Promise<string | null> {
+    return this.teacher(invitee, invitee.meeting_id);
   }
 
   /**
@@ -38,10 +46,10 @@ export class MeetingLinks {
    * null for everyone else, as an app without the newest script opens /join/ for a teacher alone,
    * and while the api has no public address.
    */
-  async staff(invitee: StaffOwner, token: string): Promise<string | null> {
+  private async teacher(invitee: StaffOwner, key: string): Promise<string | null> {
     const origin = apiLinkOrigin();
     const opens = origin !== null && (await this.people.isTeacher(invitee));
-    return opens ? `${origin}${staffMeetingLinkPath(token)}` : null;
+    return opens ? `${origin}${staffMeetingLinkPath(key)}` : null;
   }
 
   /**

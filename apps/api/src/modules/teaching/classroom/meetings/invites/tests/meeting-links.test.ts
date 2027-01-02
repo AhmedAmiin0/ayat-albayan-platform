@@ -1,5 +1,5 @@
-import { linkRowOf, meetingLinkOf, staffMeetingTokenOf } from '@ab/shared';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { linkRowOf, meetingLinkOf } from '@ab/shared';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { familyWebOrigin } from '@/modules/teaching/classroom/classroom.config';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
@@ -51,40 +51,38 @@ describe('MeetingLinks (docs/81 §6)', () => {
 });
 
 describe('MeetingLinks for a teacher (docs/72 Part 6)', () => {
+  const API = 'https://api.ayatalbayan.com';
   const picked = { ...nobody, kind: 'staff', meeting_id: M, student_id: null, profile_id: S };
   const typed = { ...picked, kind: 'phone', profile_id: null, phone_e164: '+201000000101' };
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    isTeacher.mockReset().mockResolvedValue(false);
+  beforeEach(() => {
+    vi.stubEnv('API_PUBLIC_URL', API);
+    isTeacher.mockReset().mockResolvedValue(true);
   });
+  afterEach(() => vi.unstubAllEnvs());
 
   it('picked from the staff or typed by number: a link the installed staff app claims', async () => {
-    vi.stubEnv('API_PUBLIC_URL', 'https://api.ayatalbayan.com');
-    isTeacher.mockResolvedValue(true);
-    for (const link of [
-      await links(false).staff(picked, TOKEN),
-      await links(false).personal(typed, TOKEN),
-    ]) {
+    const own = [await links(false).staff(picked), await links(false).personal(typed, TOKEN)];
+    expect(own).toEqual([`${API}/join/${M}.meeting`, `${API}/join/${TOKEN}.meeting`]);
+    for (const link of own)
       expect(linkRowOf(link ?? '')).toMatchObject({ app: 'staff', claimed: true });
-      expect(staffMeetingTokenOf(link?.split('/').at(-1) ?? '')).toBe(TOKEN);
-    }
     expect(isTeacher.mock.calls).toEqual([[picked], [typed]]);
   });
 
   it('no public address of the api: no link of their own, a typed number keeps /m/', async () => {
     vi.stubEnv('API_PUBLIC_URL', '');
-    isTeacher.mockResolvedValue(true);
-    expect(await links(true).staff(picked, TOKEN)).toBeNull();
+    expect(await links(true).staff(picked)).toBeNull();
     expect(await links(true).personal(typed, TOKEN)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
   });
 
   it('any other staff member: no link of their own, since their app opens none', async () => {
-    expect(await links(true).staff(picked, TOKEN)).toBeNull();
+    isTeacher.mockResolvedValue(false);
+    expect(await links(true).staff(picked)).toBeNull();
   });
 
-  it('a family’s link never asks who is a teacher', async () => {
-    await links(true).personal(student, TOKEN);
-    await links(false).personal(student, TOKEN);
+  it('a family’s link never asks who is a teacher, and is never a teacher’s', async () => {
+    const own = await links(true).personal(student, TOKEN);
+    expect(own).toBe(`${FAMILY}/join/${TOKEN}?m=${M}&s=${S}`);
+    expect(await links(false).personal(student, TOKEN)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
     expect(isTeacher).not.toHaveBeenCalled();
   });
 });

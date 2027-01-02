@@ -1,4 +1,4 @@
-import type { PortalMeetingRef } from '../../people/students';
+import type { PortalMeetingRef } from '../../../people/students';
 
 export interface MeetingInviteLink extends PortalMeetingRef {
   token: string;

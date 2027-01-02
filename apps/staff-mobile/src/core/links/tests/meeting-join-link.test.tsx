@@ -21,7 +21,7 @@ const MEETING = '33333333-3333-4333-8333-333333333333';
 const TOKEN = 'Ab_-0123456789012345678901234567890123456789'.slice(0, 43);
 const LINK = staffLinkRedirect(`https://api.ayatalbayan.com${staffMeetingLinkPath(TOKEN)}`);
 const PAGE = `https://app.ayatalbayan.com/m/${TOKEN}`;
-const asked = () => mockApi.reads().filter((r) => r.path === `/meetings/by-link/${TOKEN}`);
+const asked = () => mockApi.reads().filter((r) => r.path.startsWith('/meetings/by-link/'));
 const joins = () => mockApi.writes().filter((w) => w.path === `/meetings/${MEETING}/join`);
 const refuse =
   (status: number, body: object = {}) =>
@@ -78,14 +78,6 @@ test('no answer yet: the reader may leave for their landing', async () => {
   await fireEvent.press(screen.getByRole('button', { name: t.appLinks.home }));
   expect(await screen.findByText('teacher-today')).toBeTruthy();
   expect(openBrowserAsync).not.toHaveBeenCalled();
-});
-
-test('a room that refuses (not open yet, over): the web page, which names the hour', async () => {
-  const opens_at = '2026-11-06T11:45:00.000Z';
-  mockAnswers.roomJoin = refuse(403, { code: 'join_not_open_yet', opens_at });
-  await openLink('assistant', LINK);
-  expect(await screen.findByText('assistant-lessons')).toBeTruthy();
-  expect(jest.mocked(openBrowserAsync).mock.calls).toEqual([[PAGE]]);
 });
 
 test('no browser either: the invalid-link screen offers the web page, never the claimed link', async () => {

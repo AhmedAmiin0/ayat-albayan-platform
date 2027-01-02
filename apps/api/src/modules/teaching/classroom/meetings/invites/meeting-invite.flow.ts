@@ -45,8 +45,8 @@ interface PersonalSend {
  * Invites people to a meeting (R-MEET-02): drops the ones already invited, enforces 30 invitees per
  * meeting (400 too_many_invitees) and 100 WhatsApp invitations per login per day (409 invite_limit
  * from the fast check; migration 414's trigger fails only that recipient: failed, with the link),
- * stores one row each (only the sha256 of a link's token), delivers, and answers one result per
- * recipient; a result carries its personal link and invitation text, if any, once.
+ * stores one row each (non-staff: only the sha256 of a personal link's token), delivers, and
+ * answers one result per recipient, with its link and invitation text, if any, once.
  */
 @Injectable()
 export class MeetingInviteFlow {
@@ -86,7 +86,8 @@ export class MeetingInviteFlow {
     const { meeting, now, actorId, policy } = p.run;
     const phone = p.invitee.phone_e164 ?? '';
     const token = newMeetingToken();
-    const shown = await this.issue(p, token, await this.links.personal(p.invitee, token));
+    const shown = this.shownOf(p, await this.links.personal(p.invitee, token));
+    await this.invitees.update(p.invitee.id, { token_hash: hashMeetingToken(token) });
     const dedupKey = p.dedupKey ?? inviteDedupKey({ meetingId: meeting.id, phone, startsAt: meeting.starts_at });
     const out = policy.mayChat(phone)
       ? await this.sender.chat({ phone, body: shown.invitation_text, dedupKey, actorId, teacherId: policy.teacherId, expiresAt: this.expiry(p.run), now })
@@ -94,9 +95,8 @@ export class MeetingInviteFlow {
     return { ...(await this.record(p.invitee, out, p.run)), ...shown };
   }
 
-  /** Stores the token's hash (the old link stops working); its link and the text that names it. */
-  private async issue({ run, invitee }: PersonalSend, token: string, link: string) {
-    await this.invitees.update(invitee.id, { token_hash: hashMeetingToken(token) });
+  /** A link and the text that names it, for the creator and the chat. */
+  private shownOf({ run, invitee }: PersonalSend, link: string) {
     const when = inviteeWhen(run.meeting.starts_at, invitee);
     return { link, invitation_text: invitationText({ title: run.meeting.title, when, link }) };
   }
@@ -107,14 +107,13 @@ export class MeetingInviteFlow {
     if (used + v.adding > MAX_DAILY_WHATSAPP_INVITES) throw new ConflictException({ code: 'invite_limit', message: 'invite_limit' });
   }
 
-  /** The bell row (subject: the meeting and time, or a resend's own) and a teacher's own link. */
+  /** The bell row (subject: the meeting and its time, or a resend's own) and a teacher's link. */
   async staff(p: PersonalSend): Promise<MeetingInviteResult> {
     const { meeting } = p.run;
     const subject = p.dedupKey ?? inviteSubject(meeting.id, meeting.starts_at);
+    const link = await this.links.staff(p.invitee);
+    const shown = link ? this.shownOf(p, link) : { link, invitation_text: null };
     const out = await this.sender.staff({ meeting, invitee: p.invitee, subject });
-    const token = newMeetingToken();
-    const link = await this.links.staff(p.invitee, token);
-    const shown = link ? await this.issue(p, token, link) : { link, invitation_text: null };
     return { ...(await this.record(p.invitee, out, p.run)), ...shown };
   }
 
