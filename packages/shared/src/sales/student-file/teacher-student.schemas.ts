@@ -1,7 +1,8 @@
 import { STUDENT_STATUSES } from '@ab/catalog';
 import { id, instant, localDate } from '@ab/core';
 import { z } from 'zod';
-import { attendanceTableRowSchema } from './attendance.schemas';
+import { attendanceMonthQuery } from '../student/student-attendance';
+import { attendanceTableRowSchema, studentAttendanceTableSchema } from './attendance.schemas';
 
 // The teacher's student file head (docs/47 PR 1). Whitelist: the course's dates and lesson counts
 // only; never a price, payment, package id, status or renews_on.
@@ -9,7 +10,7 @@ import { attendanceTableRowSchema } from './attendance.schemas';
 const count = z.number().int().nonnegative();
 
 /** The course she is teaching (the FIFO-running package), as the teacher may see it. */
-export const teacherCourseViewSchema = z.strictObject({
+export const teacherCourseViewSchema = z.object({
   /** Shown with no zone shift. */
   starts_on: localDate,
   stopped_at: instant.nullable(),
@@ -23,7 +24,7 @@ export const teacherCourseViewSchema = z.strictObject({
 });
 export type TeacherCourseView = z.infer<typeof teacherCourseViewSchema>;
 
-export const teacherStudentHeadSchema = z.strictObject({
+export const teacherStudentHeadSchema = z.object({
   id: id(),
   code: z.string(),
   name: z.string(),
@@ -33,3 +34,22 @@ export const teacherStudentHeadSchema = z.strictObject({
   upcoming: z.array(attendanceTableRowSchema),
 });
 export type TeacherStudentHead = z.infer<typeof teacherStudentHeadSchema>;
+
+/** `with`: a newer key, sent only when asked: installed apps refuse an unknown key. */
+export const teacherAttendanceQuery = attendanceMonthQuery.extend({
+  with: z.enum(['reports_left']).optional(),
+});
+
+export const teacherLogRowSchema = attendanceTableRowSchema.extend({
+  /**
+   * The lesson's other students still without a sent report once this student's is sent. Only the
+   * lesson's own teacher reads it: another family's child is never named to a family.
+   */
+  reports_left: z.array(z.object({ id: id(), name: z.string() })).nullish(),
+});
+export type TeacherLogRow = z.infer<typeof teacherLogRowSchema>;
+
+export const teacherAttendanceTableSchema = studentAttendanceTableSchema.extend({
+  items: z.array(teacherLogRowSchema),
+});
+export type TeacherAttendanceTable = z.infer<typeof teacherAttendanceTableSchema>;

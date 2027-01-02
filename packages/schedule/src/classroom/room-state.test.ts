@@ -22,9 +22,9 @@ describe('lessonRoomStateSchema', () => {
     expect(lessonRoomStateSchema.parse(room)).toEqual(room);
   });
 
-  it('refuses a login role the family must not see', () => {
+  it('reads a role it does not know as a guest', () => {
     const room = { liveSince: null, endedAt: null, inRoom: [{ name: 'x', role: 'admin' }] };
-    expect(lessonRoomStateSchema.safeParse(room).success).toBe(false);
+    expect(lessonRoomStateSchema.parse(room).inRoom).toEqual([{ name: 'x', role: 'guest' }]);
   });
 
   it('the end answer carries the stamp', () => {

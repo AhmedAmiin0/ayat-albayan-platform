@@ -5,7 +5,7 @@ import { t, Button, ErrorLine, FormLabel } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
 import { AttachmentRow } from '@/payments/receipts/AttachmentRow';
 import { attachmentsFull, withAttachment, withoutAttachment } from '@/payments/receipts/attachments';
-import { PhotoButtons } from '@/payments/receipts/PhotoButtons';
+import { PhotoButtons } from '@/core/ui/form/PhotoButtons';
 import { ChatReceiptList } from '@/sales-subscribe/receipts/ChatReceiptList';
 import { useCopyChatReceipt } from '@/sales-subscribe/receipts/chat-receipts';
 import { salesErrorText } from '@/sales-subscribe/lib/sales-errors';
@@ -15,28 +15,28 @@ interface SalesReceiptFieldProps {
   /** The package's student (whose family chat is listed) and the package (where the copy goes). */
   target: { studentId: string; subscriptionId: string; bind?: { phone?: string } };
   value: readonly ReceiptChoice[];
-  onChange: (value: ReceiptChoice[]) => void;
+  /** The change, not the list: a chat copy may be answered after another file was added. */
+  onChange: (next: (list: readonly ReceiptChoice[]) => ReceiptChoice[]) => void;
 }
 
 /** R-ASST-04: optional, up to 5; chat files are copied at once, photos upload on save. */
 export function SalesReceiptField({ target, value, onChange }: SalesReceiptFieldProps) {
   const [browsing, setBrowsing] = useState(false);
-  const copy = useCopyChatReceipt();
   const m = t.salesMoney;
-  const add = (item: ReceiptChoice) => onChange(withAttachment(value, item));
+  const add = (item: ReceiptChoice) => onChange((list) => withAttachment(list, item));
+  const copy = useCopyChatReceipt((copied) => {
+    setBrowsing(false);
+    add(copied);
+  });
 
   const fromChat = (item: SalesChatReceipt) => {
     // Already in the list: another copy would only be a second object of the same file.
     if (value.some((a) => a.kind === 'chat' && a.messageId === item.message_id)) return setBrowsing(false);
-    copy.mutate(
-      { subscriptionId: target.subscriptionId, messageId: item.message_id, ...target.bind },
-      {
-        onSuccess: (r) => {
-          setBrowsing(false);
-          add({ kind: 'chat', messageId: item.message_id, path: r.receipt_path });
-        },
-      },
-    );
+    copy.mutate({
+      subscriptionId: target.subscriptionId,
+      messageId: item.message_id,
+      ...target.bind,
+    });
   };
 
   return (
@@ -49,7 +49,7 @@ export function SalesReceiptField({ target, value, onChange }: SalesReceiptField
           item={item}
           n={i + 1}
           text={m}
-          onRemove={() => onChange(withoutAttachment(value, i))}
+          onRemove={() => onChange((list) => withoutAttachment(list, i))}
         />
       ))}
       {attachmentsFull(value) ? (
@@ -69,6 +69,7 @@ export function SalesReceiptField({ target, value, onChange }: SalesReceiptField
           <PhotoButtons
             camera={m.receiptCamera}
             library={m.receiptLibrary}
+            pdf={t.payments.mobile.pickPdf}
             tooLarge={m.error.receipt_too_large}
             onPicked={(receipt) => add({ kind: 'file', receipt })}
           />

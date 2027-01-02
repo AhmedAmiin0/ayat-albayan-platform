@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RULE_A } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { RULE_A } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import { unmaterialised } from '@/modules/teaching/booking/course-change/course-change.projection';
 
 // RULE_A: Mondays 17:00 Riyadh from 2026-10-05 to 2026-11-10.

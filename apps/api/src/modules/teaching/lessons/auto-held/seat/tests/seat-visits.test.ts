@@ -33,6 +33,11 @@ describe('heldSeats: which group lessons took place', () => {
     expect(of(open).has('a')).toBe(false);
   });
 
+  it('let in but never seen inside: no proof that a group lesson took place', () => {
+    const unstamped = bothIn('a').map((v) => ({ ...v, entered_at: null }));
+    expect(heldSeats([lesson('a')], unstamped).size).toBe(0);
+  });
+
   it('someone in a role this build does not know is neither the teacher nor a child', () => {
     const unknown = aVisit('a', { role: 'someone_new' });
     for (const known of bothIn('a'))

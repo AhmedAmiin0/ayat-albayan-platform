@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, money, t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { balance, CHILD, profile, quote, saved } from '@/subscribe/fixtures';
+import { balance, CHILD, profile, quote, savedFor } from '@/subscribe/fixtures';
 import { SubscribeScreen } from '@/subscribe/SubscribeScreen/SubscribeScreen';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -30,7 +30,9 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 test('the save carries the price the user saw as expectedPrice', async () => {
-  mockApi.onWrite(async ({ path }) => (path === '/subscriptions/quote' ? quote : saved('s-1')));
+  mockApi.onWrite(async ({ path, body }) =>
+    path === '/subscriptions/quote' ? quote : savedFor(body),
+  );
   await renderWithQuery(<SubscribeScreen />);
   await screen.findByText(money(180, 'SAR'));
   await save();
@@ -39,10 +41,10 @@ test('the save carries the price the user saw as expectedPrice', async () => {
 });
 
 test('409 price_changed: the new price is shown, nothing is saved, a second tap sends it', async () => {
-  mockApi.onWrite(async ({ path }) => {
+  mockApi.onWrite(async ({ path, body }) => {
     if (path === '/subscriptions/quote') return quote;
     if (posts().length === 1) throw new ApiError(409, { code: 'price_changed', quote: raised });
-    return saved('s-1');
+    return savedFor(body);
   });
   await renderWithQuery(<SubscribeScreen />);
   await screen.findByText(money(180, 'SAR'));

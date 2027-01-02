@@ -9,6 +9,7 @@ import { MeetingMuteService, MuteService } from './moderation/mute.service';
 import { RoomPersonRepo } from './moderation/room-person.repo';
 import { LessonShareController, MeetingShareController } from './moderation/share-grant.controller';
 import { MeetingShareGrantService, ShareGrantService } from './moderation/share-grant.service';
+import { StudentLeftListener } from './moderation/student-left';
 
 /** Kick, mute and screen-share grants; the moderation routes also list a lesson's recordings. */
 @Module({
@@ -20,7 +21,7 @@ import { MeetingShareGrantService, ShareGrantService } from './moderation/share-
   providers: [
     { provide: MuteLimit, useFactory: () => new MuteLimit() },
     ...[KickService, RoomPersonRepo, MuteService, MeetingMuteService],
-    ...[ShareGrantService, MeetingShareGrantService],
+    ...[ShareGrantService, MeetingShareGrantService, StudentLeftListener],
   ],
 })
 export class ModerationModule {}

@@ -2,10 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { LanguageSwitch, Cartouche, Logo, ListSkeleton, t } from '@ab/web-kit';
 import { linkProblem, linkReportFormQuery } from '@/features/reporting/reports/link/link-api';
 import { LinkProblemAlert } from '@/features/reporting/reports/link/LinkProblemAlert';
+import type { TeacherReportLinkPageProps } from './TeacherReportLinkPage.types';
 import { LinkReportEntries } from '@/features/reporting/reports/link/LinkReportEntries';
 
 /** The signed link (no login) uses the same entries and checks as the signed-in page. */
-export function TeacherReportLinkPage({ token }: { token: string }) {
+export function TeacherReportLinkPage({ token, openOn }: TeacherReportLinkPageProps) {
   const query = useQuery(linkReportFormQuery(token));
   return (
     <main className="min-h-screen bg-page px-4 py-6 sm:py-10">
@@ -23,7 +24,7 @@ export function TeacherReportLinkPage({ token }: { token: string }) {
             onRetry={() => void query.refetch()}
           />
         )}
-        {query.data && <LinkReportEntries token={token} form={query.data} />}
+        {query.data && <LinkReportEntries token={token} form={query.data} openOn={openOn} />}
       </div>
     </main>
   );

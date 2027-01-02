@@ -12,6 +12,7 @@ import {
 import { reportErrorText, reportFormQuery } from '@/features/reporting/reports/api';
 import { reportHistoryHref } from '@/features/reporting/reports/paths';
 import { ReportLink } from '@/features/reporting/reports/history/ReportLink';
+import { LessonReports } from '@/features/reporting/reports/group/LessonReports';
 import { ReportEntryForm } from '@/features/reporting/reports/ReportEntryForm';
 
 export interface ReportFormPageProps {
@@ -19,6 +20,8 @@ export interface ReportFormPageProps {
   role: UserRole;
   /** Admin opens it from one student (the drawer); the teacher sees every student of the lesson. */
   studentId?: string;
+  /** Teacher: the student whose row was pressed; else the first one without a sent report. */
+  openOn?: string | undefined;
 }
 
 function loadError(error: unknown): string {
@@ -28,7 +31,7 @@ function loadError(error: unknown): string {
 }
 
 /** Opened from the lesson (R-REP-01/02/04); form version 2 is editable by the teacher and admin. */
-export function ReportFormPage({ lessonId, role, studentId }: ReportFormPageProps) {
+export function ReportFormPage({ lessonId, role, studentId, openOn }: ReportFormPageProps) {
   const form = useQuery(reportFormQuery(lessonId));
   const viewer = useViewerTz();
   const head = (
@@ -47,17 +50,16 @@ export function ReportFormPage({ lessonId, role, studentId }: ReportFormPageProp
   return (
     <>
       {head}
-      <div className="grid gap-10">
-        {entries.map((entry) => (
+      <LessonReports entries={entries} openOn={openOn}>
+        {(entry) => (
           <div key={entry.report.id} className="grid gap-3">
-            <ReportEntryForm form={data} entry={entry} role={role}
-              titled={entries.length > 1} tz={tz} />
+            <ReportEntryForm form={data} entry={entry} role={role} tz={tz} />
             <ReportLink href={reportHistoryHref(role, entry.student.id)} className="justify-self-start">
               {t.reports.history}
             </ReportLink>
           </div>
-        ))}
-      </div>
+        )}
+      </LessonReports>
     </>
   );
 }

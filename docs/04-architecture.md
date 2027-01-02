@@ -12,7 +12,7 @@
 | Shared | `packages/shared` (zod schemas, enums, i18n ar), `packages/api-client` (typed fetch from OpenAPI), `packages/ui` (web only), `packages/config` (lint; shared TypeScript options sit in the root `tsconfig.base.json`; formatting: root `.oxfmtrc.json`, oxfmt) | |
 | Messaging | Meta WhatsApp Cloud API v20+ | Webhook → Nest; outbound via Nest `MessagingModule` |
 | PDF | `@react-pdf/renderer` or Playwright-Chromium HTML→PDF in Nest worker | Arabic fonts (Amiri / Noto Naskh), RTL |
-| Jobs | rows in Postgres (`work_items`, `domain_events`, `messages`), handed on by the worker | Heavy work goes through one port, so another delivery (BullMQ, for several processes) can take its place. Reminders and calendar mirror stay on clocks |
+| Jobs | rows in Postgres (`work_items`, `domain_events`, `messages`), handed on by the worker | Heavy work goes through one port with two deliveries: the table itself, or BullMQ on Valkey where several processes share it (`WORK_DELIVERY`, docs/09 «Heavy work»). Reminders and calendar mirror stay on clocks |
 | Testing | Vitest (web, packages), Jest (Nest), Supertest (API e2e), **Playwright** (web e2e), jest-expo + RNTL (mobile) | |
 | CI | GitHub Actions: oxlint, turbo typecheck/test/e2e; Supabase CLI local stack in CI | |
 | Hosting | API: Fly.io / Railway (Docker); Web: Vercel; Mobile: EAS | |
@@ -77,9 +77,9 @@ job_applicants(id, phone_e164, name, status, cv_url, recitation_url, notes)
 
 -- scheduling
 schedule_rules(id, teacher_id, duration_min, start_time_local time, tz, byday smallint[], starts_on date, ends_on date nullable, status, meeting_link, created_from_lead_id)
-schedule_rule_students(rule_id, student_id)              -- group lessons
+schedule_rule_students(rule_id, student_id, counted)     -- group lessons; counted false = a free place (R-SCH-13)
 lessons(id, rule_id nullable, teacher_id, starts_at timestamptz, ends_at timestamptz, status lesson_status, meeting_link, cancel_reason, confirmed_at, confirmed_by, google_event_id, unique(rule_id, starts_at))
-lesson_students(lesson_id, student_id, attendance attendance nullable, chargeable bool default true, primary key(lesson_id, student_id))
+lesson_students(lesson_id, student_id, attendance attendance nullable, chargeable bool default true, counted bool default true, primary key(lesson_id, student_id))
 
 -- reports
 lesson_reports(id, lesson_id, student_id, teacher_id, attendance, recited, new_memorization, revision, theory, grade_recitation grade, grade_memorization grade, grade_revision grade, grade_tajweed grade, grade_engagement grade, grade_commitment grade, grade_overall grade, notes, homework, next_plan, version int, submitted_at, pdf_path, sent_at, unique(lesson_id, student_id))

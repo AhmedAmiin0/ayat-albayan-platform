@@ -19,7 +19,12 @@ export const subscriptionCancelledSchema = subscriptionViewSchema.extend({
 });
 export type SubscriptionCancelled = z.infer<typeof subscriptionCancelledSchema>;
 
-export type CancelBlock = 'already_cancelled' | 'has_payments' | 'has_lessons' | 'has_commission';
+export type CancelBlock =
+  | 'already_cancelled'
+  | 'has_payments'
+  | 'has_lessons'
+  | 'has_commission'
+  | 'course_unattributed';
 
 export interface CancelFacts {
   status: SubscriptionStatus;

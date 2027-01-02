@@ -5,10 +5,11 @@ import { ProfileCourseModule } from '@/modules/teaching/booking/profile';
 import { CourseCardController, SalesCourseCardController } from './course-card.controller';
 import { CourseCardCourse } from './course-card.course';
 import { CourseCards } from './course-card.service';
+import { SharedPlaceRepo } from './shared-place.repo';
 
 @Module({
   imports: [ProfileCourseModule, CourseChangeModule, SubscriptionsModule],
   controllers: [CourseCardController, SalesCourseCardController],
-  providers: [CourseCards, CourseCardCourse],
+  providers: [CourseCards, CourseCardCourse, SharedPlaceRepo],
 })
 export class CourseCardModule {}

@@ -1,3 +1,4 @@
+import { coursePauseErrorCode } from '@ab/client-core';
 import type { CoursePauseStart } from '@ab/shared';
 import { riyadhToday } from '@ab/time';
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { View } from 'react-native';
 import { StartDayPicker } from '@/assistants';
 import { t, Field, ErrorLine } from '@ab/mobile-kit';
 import { Note } from '@/more';
-import { useStartPause } from './course-pause-api';
+import { usePausePreview, useStartPause } from './course-pause-api';
 import { pauseErrorText } from './course-pause-text';
 import { SheetActions } from './SheetActions';
 import { PausePreviewLine } from './PausePreviewLine';
@@ -39,6 +40,9 @@ export function CoursePauseForm({ studentId, onDone, onClose }: CoursePauseFormP
     setFrom(day);
     if (until !== null && until < day) setUntil(day);
   };
+  // The preview's refusal blocks the confirm: another student shares the course (R-SCH-14).
+  const preview = usePausePreview({ studentId, from, until });
+  const isShared = coursePauseErrorCode(preview.error) === 'course_unattributed';
   const submit = () => start.mutate(bodyOf({ from, until, reason }), { onSuccess: onDone });
   return (
     <View style={{ gap: 16 }}>
@@ -51,6 +55,7 @@ export function CoursePauseForm({ studentId, onDone, onClose }: CoursePauseFormP
       <SheetActions
         label={c.confirm}
         busy={start.isPending}
+        disabled={isShared}
         onConfirm={submit}
         onCancel={onClose}
       />

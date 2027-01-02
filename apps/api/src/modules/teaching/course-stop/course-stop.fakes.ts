@@ -57,7 +57,7 @@ function mocks() {
   return {
     repo: {
       ...{ current: vi.fn(), subscription: vi.fn(), plan: vi.fn(), paid: vi.fn() },
-      ...{ stop: vi.fn(), starts: vi.fn() },
+      ...{ stop: vi.fn(), starts: vi.fn(), tie: vi.fn() },
     },
     writes: { recorded: vi.fn() },
     events: { changed: vi.fn(), onChanged: vi.fn(), onScheduleChange: vi.fn() },

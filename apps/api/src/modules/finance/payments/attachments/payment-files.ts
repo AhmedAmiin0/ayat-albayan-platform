@@ -1,18 +1,27 @@
 import { sameStoredObject, storageKeyOf } from '@ab/shared';
 import type { PaymentMethod } from '@ab/catalog';
-import { PAYMENT_ATTACHMENTS_MAX } from '@ab/money';
+import { PAYMENT_ATTACHMENTS_MAX, type PaymentEntry, sameEntry } from '@ab/money';
 import { Injectable, Logger } from '@nestjs/common';
 import { badRequest } from '@/common/http/errors';
 import { PaymentAttachments, type CheckedAttachment } from './payment-attachments.service';
+import type { PaymentRow } from '@/modules/finance/payments/payments.repo';
 import { ReceiptsService } from './receipts.service';
 
+type BookedEntry = Pick<
+  PaymentRow,
+  'amount' | 'currency' | 'method' | 'original_amount' | 'original_currency' | 'paid_at'
+>;
 type FilesInput = {
   method: PaymentMethod;
   receiptPath?: string | null | undefined;
   attachments?: readonly string[] | undefined;
 };
 /** The booked row a late save lands on: its method and count rule, never the form's. */
-type BookedRow = { id: string; subscription_id: string; method: PaymentMethod };
+interface BookedRow extends BookedEntry {
+  id: string;
+  subscription_id: string;
+  receipt_path: string | null;
+}
 interface ReceiptPatch {
   receiptPath?: string | null | undefined;
   method?: PaymentMethod | undefined;
@@ -22,7 +31,19 @@ interface PatchedRow {
   subscription_id: string;
   receipt_path: string | null;
 }
-type LateInput = { subscriptionId: string; attachments?: readonly string[] | undefined };
+interface LateInput extends PaymentEntry {
+  subscriptionId: string;
+  receiptPath?: string | null | undefined;
+  attachments?: readonly string[] | undefined;
+}
+
+/** As the family sent it: a converted payment is stored in the package's currency. */
+const entryOf = (row: BookedEntry): PaymentEntry => ({
+  amount: row.original_amount ?? row.amount,
+  currency: row.original_currency ?? row.currency,
+  method: row.method,
+  paidAt: row.paid_at,
+});
 
 const reason = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
@@ -74,7 +95,7 @@ export class PaymentFiles {
 
   /**
    * A replay or a race loser: the form's files a failure after the insert lost, best effort and never an
-   * error. Only on the same package, only on a bank row (the STORED method), only paths not stored yet (a
+   * error. Only for the same entry on the same package (`sameEntry`), only on a bank row (the STORED method), only paths not stored yet (a
    * lost-reply replay does no storage I/O), at most PAYMENT_ATTACHMENTS_MAX in all; a path whose check fails
    * is logged and skipped, never saved. The stored receipt is never re-checked.
    */
@@ -82,7 +103,7 @@ export class PaymentFiles {
     const sent = [...new Set(input.attachments ?? [])];
     if (sent.length === 0 || row.subscription_id !== input.subscriptionId) return;
     try {
-      if (row.method !== 'bank') return this.log.warn(`payment ${row.id}: ${row.method} payment, replayed files dropped`);
+      if (row.method !== 'bank' || !sameEntry(entryOf(row), input)) return this.log.warn(`payment ${row.id}: ${row.method} payment, replayed files dropped`);
       // By key: a file the move marked «minio:» is the same file (docs/45 §6).
       const stored = new Set((await this.attachments.paths(row.id)).map(storageKeyOf));
       const fresh = sent.filter((p) => !stored.has(storageKeyOf(p)));
@@ -93,6 +114,18 @@ export class PaymentFiles {
       await this.attachments.save(row.id, files, actorId);
     } catch (e) {
       this.log.error(`payment ${row.id}: replayed attachments not saved (${reason(e)})`);
+    }
+  }
+
+  /** The single receipt that a repeated send brings to its own payment, which has none yet. */
+  async saveLateReceipt(row: BookedRow, input: LateInput): Promise<void> {
+    const { receiptPath: path } = input;
+    const isOwn = row.subscription_id === input.subscriptionId && sameEntry(entryOf(row), input);
+    if (!path || row.receipt_path || !isOwn) return;
+    try {
+      await this.receipts.addTo(row, path);
+    } catch (e) {
+      this.log.error(`payment ${row.id}: replayed receipt not saved (${reason(e)})`);
     }
   }
 

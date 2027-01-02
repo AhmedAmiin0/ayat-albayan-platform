@@ -14,14 +14,30 @@ const filters = (t: ReturnType<typeof setup>, table: string) =>
 describe('StudentTrialQueries (owner 2026-10-15)', () => {
   it('studentsOfTrialLessons: the trial lessons’ students only (platform or imported), each once', async () => {
     const lessons = [
-      { id: 'L1', ...ruled, rule: { package: 'trial' }, lesson_students: [{ student_id: 's1', chargeable: true }] },
-      { id: 'L2', ...ruled, rule: { package: '8' }, lesson_students: [{ student_id: 's2', chargeable: true }] },
-      { id: 'L3', ...ruled, rule_id: null, rule: null, lesson_students: [{ student_id: 's3', chargeable: false }] },
+      {
+        id: 'L1',
+        ...ruled,
+        rule: { package: 'trial' },
+        lesson_students: [{ student_id: 's1', chargeable: true, counted: true }],
+      },
+      {
+        id: 'L2',
+        ...ruled,
+        rule: { package: '8' },
+        lesson_students: [{ student_id: 's2', chargeable: true, counted: true }],
+      },
+      {
+        id: 'L3',
+        ...ruled,
+        rule_id: null,
+        rule: null,
+        lesson_students: [{ student_id: 's3', chargeable: false, counted: true }],
+      },
     ];
     const t = setup({ lessons: [{ data: lessons }] });
     expect(await t.q.studentsOfTrialLessons(['L1', 'L2', 'L3'])).toEqual(['s1', 's3']);
     expect(t.argsOf('lessons', 'in')).toEqual(['id', ['L1', 'L2', 'L3']]);
-    expect(String(t.argsOf('lessons', 'select')?.[0])).toContain('lesson_students(student_id, chargeable)');
+    expect(String(t.argsOf('lessons', 'select')?.[0])).toContain('lesson_students(student_id, chargeable, counted)');
     expect(await setup({}).q.studentsOfTrialLessons([])).toEqual([]);
   });
 
@@ -33,8 +49,24 @@ describe('StudentTrialQueries (owner 2026-10-15)', () => {
   });
 
   it('lessonsOf: the platform trial rows, then the imported trial rows (no rule, not instant / makeup / chargeable)', async () => {
-    const platform = [{ student_id: 's1', attendance: null, chargeable: true, lesson: { status: 'scheduled', ...ruled, rule: { package: 'trial' } } }];
-    const imported = [{ student_id: 's1', attendance: 'on_time', chargeable: false, lesson: { status: 'completed', ...ruled, rule_id: null, rule: null } }];
+    const platform = [
+      {
+        student_id: 's1',
+        attendance: null,
+        chargeable: true,
+        counted: true,
+        lesson: { status: 'scheduled', ...ruled, rule: { package: 'trial' } },
+      },
+    ];
+    const imported = [
+      {
+        student_id: 's1',
+        attendance: 'on_time',
+        chargeable: false,
+        counted: true,
+        lesson: { status: 'completed', ...ruled, rule_id: null, rule: null },
+      },
+    ];
     const t = setup({ lesson_students: [{ data: platform }, { data: imported }] });
     expect(await t.q.lessonsOf(['s1'])).toEqual([...platform, ...imported]);
     expect(filters(t, 'lesson_students')).toEqual([
@@ -42,6 +74,7 @@ describe('StudentTrialQueries (owner 2026-10-15)', () => {
       ['eq', 'lesson.rule.package', 'trial'],
       ['in', 'student_id', ['s1']],
       ['eq', 'chargeable', false],
+      ['eq', 'counted', true],
       ['is', 'lesson.rule_id', null],
       ['eq', 'lesson.instant', false],
       ['is', 'lesson.makeup_of_id', null],

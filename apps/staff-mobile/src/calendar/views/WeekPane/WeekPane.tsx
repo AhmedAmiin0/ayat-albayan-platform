@@ -21,7 +21,12 @@ export function WeekPane<L extends WeekLesson>(props: WeekPaneProps<L>) {
         onDay={props.onDay}
         refresh={{ refreshing: props.refreshing, onRefresh: props.onRefresh }}
       />
-      <GroupSheet group={w.group} onClose={w.closeGroup} onOpen={w.openFromGroup} />
+      <GroupSheet
+        group={w.group}
+        onClose={w.closeGroup}
+        onOpen={w.openFromGroup}
+        word={props.word}
+      />
     </>
   );
 }

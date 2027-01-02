@@ -114,7 +114,7 @@ export async function channelApp(extra: { overrides?: [unknown, unknown][] } = {
   const extras = channelExtras();
   const audit = { record: vi.fn(async () => undefined) };
   const familyChat = { enabled: vi.fn(async () => true) }; // family_chat_enabled on, as before
-  const teacherChat = { enabled: vi.fn(async () => true) }; // teacher_student_messages_enabled
+  const teacherChat = { enabled: vi.fn(async () => true) }; // teacher_student_chat_mode 'app'
   const presence = fakePresence();
   const seats = fakeSeats([ST, OTHER]);
   const push = {

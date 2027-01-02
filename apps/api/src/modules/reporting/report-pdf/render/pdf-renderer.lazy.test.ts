@@ -41,7 +41,8 @@ describe('PdfRenderer loads Chromium on the first report', () => {
     await renderer.render('<p>2</p>');
     expect(loaded.count).toBe(1);
     expect(launch).toHaveBeenCalledTimes(1);
-    expect(launch).toHaveBeenCalledWith({ headless: true });
+    // Without the second one Playwright closes the browser at SIGTERM, under the paper in hand.
+    expect(launch).toHaveBeenCalledWith({ headless: true, handleSIGTERM: false });
     expect(browser.newContext).toHaveBeenCalledTimes(2);
     expect(browser.context.close).toHaveBeenCalledTimes(2);
     await renderer.close();

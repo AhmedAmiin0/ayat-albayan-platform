@@ -56,8 +56,24 @@ const trialLesson = (id: string, over: Partial<NonNullable<TrialLessonRead['less
   teacher: { id: 'tc1', display_name_ar: 'أبرار', display_name_en: null }, meeting_link: 'https://meet/secret', ...over,
 });
 export const trialRows = (): TrialLessonRead[] => [
-  { student_id: MINE, attendance: null, chargeable: false, lesson: trialLesson('t0', {}) },
-  { student_id: MINE, attendance: 'on_time', chargeable: false, lesson: trialLesson('t1', { starts_at: '2026-09-03T15:00:00+00:00', status: 'completed', rescheduled_from_id: 't0' }) },
+  {
+    student_id: MINE,
+    attendance: null,
+    chargeable: false,
+    counted: true,
+    lesson: trialLesson('t0', {}),
+  },
+  {
+    student_id: MINE,
+    attendance: 'on_time',
+    chargeable: false,
+    counted: true,
+    lesson: trialLesson('t1', {
+      starts_at: '2026-09-03T15:00:00+00:00',
+      status: 'completed',
+      rescheduled_from_id: 't0',
+    }),
+  },
 ];
 
 export const lessonFacts = (over: Partial<LessonFacts> = {}): LessonFacts => ({
@@ -79,7 +95,7 @@ export async function studentsApp(settings: Partial<AcademySettings> = {}) {
   const overview = { exists: vi.fn(), rules: vi.fn(), lessons: vi.fn() };
   const attendance = {
     exists: vi.fn(), lessons: vi.fn(), starts: vi.fn(), reports: vi.fn(),
-    student: vi.fn(), taughtBy: vi.fn(), packages: vi.fn(),
+    student: vi.fn(), taughtBy: vi.fn(), packages: vi.fn(), reportsLeft: vi.fn(),
   };
   const me = { me: vi.fn(), students: vi.fn() };
   const lessons = { one: { reschedule: vi.fn() }, cancels: { cancel: vi.fn() }, status: { confirm: vi.fn() }, corrections: { correct: vi.fn() } };

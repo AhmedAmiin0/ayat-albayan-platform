@@ -26,6 +26,8 @@ interface ExtendFacts {
   lessonsTotal: number;
   /** Every lesson of the course: those that count take a place (courseRemaining). */
   lessons: readonly CourseLessonFact[];
+  /** The count that knows the lessons of a shared course (CourseLessonRepo.toBook), if any. */
+  toBook?: number | null;
   now: Date;
 }
 
@@ -73,7 +75,8 @@ function seriesOf(set: readonly ExtendRuleRow[], startsOn: string): SeriesRule |
 
 /** The lessons booked from the series and the new last day (null when nothing is booked). */
 function booked(rule: SeriesRule, facts: ExtendFacts): Pick<ExtendPlan, 'starts' | 'endsOn'> {
-  const left = Math.max(0, courseRemaining(facts.lessonsTotal, facts.lessons));
+  const own = Math.max(0, courseRemaining(facts.lessonsTotal, facts.lessons));
+  const left = facts.toBook ?? own;
   const starts = plannedCourseStarts({ rule, now: facts.now, lessonsTotal: left });
   const last = starts.at(-1);
   return { starts, endsOn: last ? localDateOf(last, rule.tz) : null };

@@ -4,7 +4,7 @@ import {
   aManForAGirl,
   REFUSED,
 } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
-import { BODY, S1, setup } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { BODY, S1, setup } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import { ROLE_ADMIN } from '@/common/auth/auth.fakes';
 
 const MAN = '00000000-0000-4000-8000-0000000000e2';

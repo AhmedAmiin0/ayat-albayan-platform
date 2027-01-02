@@ -13,6 +13,8 @@ import { LessonActions } from '@/features/teaching/schedule/lesson/LessonActions
 import { LessonDetails } from '@/features/teaching/schedule/lesson/LessonDetails';
 import { LessonInvoice } from '@/features/teaching/schedule/lesson/LessonInvoice';
 import { studentNames } from '@/features/teaching/schedule/lesson/lessons';
+import { StudentPlaceButtons } from '@/features/teaching/schedule/places/StudentPlaceButtons';
+import { StudentPlaceMode } from '@/features/teaching/schedule/places/StudentPlaceMode';
 import { MakeupAction } from '@/features/teaching/schedule/reschedule/MakeupAction';
 import { ProposalBox } from '@/features/teaching/schedule/reschedule/proposals/ProposalBox';
 import { RescheduleForm } from '@/features/teaching/schedule/reschedule/RescheduleForm';
@@ -24,13 +26,15 @@ export interface LessonDrawerProps {
   onDone: (message: string) => void;
 }
 
-type Mode = 'view' | 'cancel' | 'reschedule' | 'editTime' | 'courseChange';
+type Mode = 'view' | 'cancel' | 'reschedule' | 'editTime' | 'courseChange' | 'add' | 'remove';
 const LABEL: Record<Mode, string> = {
   view: t.lessons.details,
   cancel: t.lessons.cancelTitle,
   reschedule: t.lessons.rescheduleTitle,
   editTime: t.lessons.timeEdit.title,
   courseChange: t.booking.courseChange.changeDays,
+  add: t.lessons.place.add,
+  remove: t.lessons.place.remove,
 };
 
 /** A family's request opens the move on the asked week. */
@@ -64,6 +68,7 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
         {mode === 'view' && (
           <>
             <LessonDetails lesson={lesson} onEditTime={() => setMode('editTime')} />
+            <StudentPlaceButtons lesson={lesson} onOpen={setMode} />
             <ClassroomActions lesson={lesson} />
             <LessonInvoice lesson={lesson} />
             <ProposalBox lesson={lesson} onDone={done} onPickOther={reschedule} />
@@ -89,6 +94,7 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
           <RescheduleForm lesson={lesson} near={near} onBack={() => setMode('view')} onDone={done} />
         )}
         {mode === 'editTime' && <EditTimeForm lesson={lesson} onBack={() => setMode('view')} onDone={done} />}
+        <StudentPlaceMode mode={mode} lesson={lesson} onBack={() => setMode('view')} onDone={done} />
         {mode === 'courseChange' && lesson.course_subscription_id && (
           <AdminCourseChange subscriptionId={lesson.course_subscription_id} onBack={() => setMode('view')} onDone={done} />
         )}

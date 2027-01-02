@@ -15,17 +15,16 @@ describe('appRole (APP_ROLE)', () => {
     expect(appRole({ APP_ROLE: '  ' })).toBe('all');
   });
 
-  it('reads api, worker and all', () => {
-    expect(['api', 'worker', 'all'].map((r) => appRole({ APP_ROLE: r }))).toEqual([
-      'api',
-      'worker',
-      'all',
-    ]);
+  it('reads api, worker, taker and all', () => {
+    const roles = ['api', 'worker', 'taker', 'all'];
+    expect(roles.map((r) => appRole({ APP_ROLE: r }))).toEqual(roles);
     expect(appRole({ APP_ROLE: ' worker ' })).toBe('worker');
   });
 
   it('an unknown role stops the boot', () => {
-    expect(() => appRole({ APP_ROLE: 'Worker' })).toThrow('APP_ROLE must be api, worker or all');
+    expect(() => appRole({ APP_ROLE: 'Worker' })).toThrow(
+      'APP_ROLE must be api, worker, taker or all',
+    );
     expect(() => appRole({ APP_ROLE: 'jobs' })).toThrow('APP_ROLE');
   });
 
@@ -35,6 +34,14 @@ describe('appRole (APP_ROLE)', () => {
       true,
       false,
       true,
+    ]);
+  });
+
+  it('taker: neither the jobs nor the public routes, and no lease', () => {
+    expect([runsJobs('taker'), servesPublicHttp('taker'), takesLease('taker')]).toEqual([
+      false,
+      false,
+      false,
     ]);
   });
 

@@ -35,6 +35,14 @@ export function chosenOpen(
   return open.find((o) => o.id === picked) ?? (open.length === 1 ? open[0] : undefined);
 }
 
+/** The open packages with the one an entry is on, even after it left the family's list. */
+export function withHeld(
+  open: readonly SalesMoneySubscriptionView[],
+  held: SalesMoneySubscriptionView | undefined,
+): readonly SalesMoneySubscriptionView[] {
+  return held === undefined || open.some((o) => o.id === held.id) ? open : [held, ...open];
+}
+
 /** The package she just created, owed in full: listed before the refetch answers. */
 export function withOpenPackage(
   family: SalesFamilyView | undefined,
@@ -49,9 +57,28 @@ export function withOpenPackage(
   return { students };
 }
 
+/** When the newest list of any chat was read: two chats of one family list the same package. */
+export const familiesReadAt = (client: QueryClient): number =>
+  Math.max(
+    0,
+    ...client
+      .getQueryCache()
+      .findAll({ queryKey: salesKeys.families })
+      .map(({ state }) => state.dataUpdatedAt),
+  );
+
+/** Whether the list in use was read after the chat's last save: every save makes it old. */
+export const familyReadSince = (client: QueryClient, phone: string): boolean =>
+  client.getQueryState(salesKeys.family(phone))?.isInvalidated === false;
+
 export function refreshFamily(client: QueryClient, phone: string): void {
+  // Of every chat: the other number of the family has a list of its own.
+  const lists = { queryKey: salesKeys.families };
   void client.invalidateQueries({ queryKey: pathKey('/threads') });
-  void client.invalidateQueries({ queryKey: salesKeys.family(phone) });
+  // A read begun before the booking would answer the old sums later.
+  void client.cancelQueries(lists);
+  void client.invalidateQueries(lists);
+  void client.refetchQueries({ queryKey: salesKeys.family(phone), type: 'inactive' });
   // The student pages stay mounted under the form and show its package.
   void client.invalidateQueries({ queryKey: pathKey('/sales/students') });
 }

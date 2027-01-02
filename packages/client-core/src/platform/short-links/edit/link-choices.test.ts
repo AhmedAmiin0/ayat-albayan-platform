@@ -19,9 +19,10 @@ describe('inPeopleFilter', () => {
 
 describe('expiryChip', () => {
   it('lights a day chip or «تاريخ آخر»', () => {
-    expect(expiryChip({ kind: 'days', days: 7 })).toBe(7);
-    expect(expiryChip({ kind: 'days', days: 9 })).toBe('date');
-    expect(expiryChip({ kind: 'date', at: '2026-12-01T00:00:00.000Z' })).toBe('date');
+    const chips = [1, 3, 7, 10, 30];
+    expect(expiryChip({ kind: 'days', days: 10 }, chips)).toBe(10);
+    expect(expiryChip({ kind: 'days', days: 9 }, chips)).toBe('date');
+    expect(expiryChip({ kind: 'date', at: '2026-12-01T00:00:00.000Z' }, chips)).toBe('date');
   });
 });
 

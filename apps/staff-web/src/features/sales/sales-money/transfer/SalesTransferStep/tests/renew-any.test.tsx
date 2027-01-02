@@ -23,18 +23,20 @@ vi.mock('@tanstack/react-router', async () => ({
 
 const PHONE = '+966551110000';
 
-function open(mine: boolean) {
-  routeFetch(apiFetch, [['/settings', {}]]);
+async function open(mine: boolean) {
+  const students = [student({ mine, open: [OPEN_SUB] })];
+  routeFetch(apiFetch, [
+    ['/settings', {}],
+    ['/sales/money/family?', { students }],
+  ]);
   apiSend.mockResolvedValue(paymentView());
   renderWithClient(
-    <SalesMoneyFlow
-      start="transfer"
-      phone={PHONE}
-      students={[student({ mine, open: [OPEN_SUB] })]}
-      onClose={vi.fn()}
-    />,
+    <SalesMoneyFlow start="transfer" phone={PHONE} students={students} onClose={vi.fn()} />,
   );
-  return within(screen.getByRole('dialog', { name: t.salesMoney.stepTransfer }));
+  const dialog = within(screen.getByRole('dialog', { name: t.salesMoney.stepTransfer }));
+  const save = dialog.getByRole<HTMLButtonElement>('button', { name: t.salesMoney.saveTransfer });
+  await vi.waitFor(() => expect(save.disabled).toBe(false));
+  return dialog;
 }
 
 describe('step 2 for a child listed through sales.renew_any', () => {
@@ -44,7 +46,7 @@ describe('step 2 for a child listed through sales.renew_any', () => {
   });
 
   it('not hers: POST /sales/payments carries the chat phone; no «إلغاء الباقة»', async () => {
-    const dialog = open(false);
+    const dialog = await open(false);
     expect(dialog.queryByRole('button', { name: t.subscriptions.cancel.action })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: t.salesMoney.saveTransfer }));
     await vi.waitFor(() =>
@@ -59,7 +61,7 @@ describe('step 2 for a child listed through sales.renew_any', () => {
   });
 
   it('hers: the body has no phone (unchanged) and «إلغاء الباقة» stays', async () => {
-    const dialog = open(true);
+    const dialog = await open(true);
     expect(dialog.getByRole('button', { name: t.subscriptions.cancel.action })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.salesMoney.saveTransfer }));
     await vi.waitFor(() =>

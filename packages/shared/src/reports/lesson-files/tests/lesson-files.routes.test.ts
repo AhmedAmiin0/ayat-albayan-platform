@@ -46,10 +46,13 @@ describe('lessonFilesRoutes (R-REC)', () => {
     expect(lessonFilesRoutes.remove.response).toBe('empty');
   });
 
-  it('answers the lesson page and refuses a file of an unknown kind', () => {
-    expect(lessonFilesRoutes.list.response.parse(assets)).toEqual(assets);
-    const bad = { ...assets, files: [{ ...file, kind: 'gift' }] };
-    expect(lessonFilesRoutes.list.response.safeParse(bad).success).toBe(false);
+  it('answers the lesson page, a file of an unknown kind too, but not one without an id', () => {
+    const { response } = lessonFilesRoutes.list;
+    expect(response.parse(assets)).toEqual(assets);
+    const later = { ...assets, files: [{ ...file, kind: 'quiz' }] };
+    expect(response.parse(later)).toEqual({ ...assets, files: [{ ...file, kind: 'material' }] });
+    const bare = { ...assets, files: [{ ...file, id: undefined }] };
+    expect(response.safeParse(bare).success).toBe(false);
   });
 
   it('registers a file shown to the family unless told otherwise', () => {

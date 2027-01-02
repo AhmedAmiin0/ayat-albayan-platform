@@ -1,4 +1,4 @@
-import { bareUrl, linkStateLook } from '@ab/client-core';
+import { bareUrl, linkStateLook, type ExpiryClock } from '@ab/client-core';
 import type { ShortLinkRow } from '@ab/shared';
 import { View } from 'react-native';
 import { t, ltr, ListRow, Note } from '@ab/mobile-kit';
@@ -8,7 +8,7 @@ import { expiryLine, usageLine } from '@/short-links/ui/link-words';
 interface LinkCardProps {
   row: ShortLinkRow;
   /** The viewer's clock (expiry words). */
-  viewer: { now: Date; tz: string };
+  viewer: ExpiryClock;
   /** Owner shown on every card with short_links.all; null means only the viewer's own links. */
   me: string | null;
   onOpen: (code: string) => void;

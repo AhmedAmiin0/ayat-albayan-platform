@@ -1,6 +1,7 @@
 import type { ClockCycle } from '@ab/time';
 import { bookFailure } from '@/booking/shared/booking-errors';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
+import { sharedText } from '@/core/course-shared';
 import { apiErrorCode } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { isOffline } from '@/core/lib/money/payment-errors';
@@ -23,7 +24,8 @@ export function rescheduleFailure(
   if (isOffline(error)) return { kind: 'error', text: t.reschedule.offline };
   const booked = bookFailure(error, cycle, tz);
   if (booked.kind === 'conflict') return booked;
-  return { kind: 'error', text: known[apiErrorCode(error) ?? ''] || t.common.error };
+  const shared = sharedText(error, { cycle, tz });
+  return { kind: 'error', text: shared ?? (known[apiErrorCode(error) ?? ''] || t.common.error) };
 }
 
 /** Re-worded when the time format or zone changes. */

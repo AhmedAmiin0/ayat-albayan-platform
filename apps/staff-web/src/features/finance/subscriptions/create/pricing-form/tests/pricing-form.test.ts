@@ -3,6 +3,7 @@ import {
   INITIAL_PRICING,
   packageChange,
   pricingBody,
+  pricingLessons,
 } from '@/features/finance/subscriptions/create/pricing-form/pricing-form';
 
 describe('pricingBody: the length goes with the package', () => {
@@ -16,6 +17,21 @@ describe('pricingBody: the length goes with the package', () => {
     expect(pricingBody({ ...INITIAL_PRICING, duration: 90 })).toMatchObject({ tier: 'standard', duration: 45 });
     const custom = { ...INITIAL_PRICING, pkg: 'custom' as const, duration: 90 as const };
     expect(pricingBody(custom)).toMatchObject({ count: INITIAL_PRICING.count, duration: 45 });
+  });
+});
+
+describe('no length chosen (the last package had one that is not sold)', () => {
+  const open = { ...INITIAL_PRICING, duration: null };
+
+  it('gives nothing to quote or save', () => {
+    expect(pricingBody(open)).toBeNull();
+    expect(pricingBody({ ...open, pkg: 'custom' })).toBeNull();
+  });
+
+  it('a package change keeps it open; the lesson count is known all the same', () => {
+    expect(packageChange('weekly', null)).toEqual({ pkg: 'weekly', duration: null });
+    expect(pricingLessons(open)).toBe(12);
+    expect(pricingLessons({ ...open, pkg: 'custom', count: 99 })).toBe(60);
   });
 });
 

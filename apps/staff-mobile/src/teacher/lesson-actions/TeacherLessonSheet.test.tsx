@@ -62,7 +62,7 @@ test('after the start: exactly ONE report button, and it goes through onReport',
   expect(more).toHaveLength(0);
   if (!report) throw new Error('no report button');
   await fireEvent.press(report);
-  expect(onReport).toHaveBeenCalledWith('l');
+  expect(onReport).toHaveBeenCalledWith({ lessonId: 'l' });
 });
 
 test('a landed cancel closes the sheet once and hands the screen its notice', async () => {

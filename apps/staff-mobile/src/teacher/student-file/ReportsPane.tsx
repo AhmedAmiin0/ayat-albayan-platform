@@ -17,10 +17,17 @@ type Who = { admin: true } | { admin: false; teacherId: string | undefined };
  * A row's tap: the admin reads any report (`to`: in a chat group, its copy of the route); a
  * teacher opens only their own lesson's form.
  */
-function rowPress(r: ReportSummaryView, who: Who, to: (href: Href) => Href) {
-  if (who.admin) return () => router.push(to(`/students/reports/view/${r.id}`));
+interface PressOptions {
+  to: (href: Href) => Href;
+  /** Whose file this is. */
+  studentId: string;
+}
+
+function rowPress(r: ReportSummaryView, who: Who, o: PressOptions) {
+  if (who.admin) return () => router.push(o.to(`/students/reports/view/${r.id}`));
   const mine = r.teacher.id === who.teacherId;
-  return mine ? () => router.push(studentReportHref(r.lesson_id)) : undefined;
+  const href = studentReportHref({ lessonId: r.lesson_id, studentId: o.studentId });
+  return mine ? () => router.push(href) : undefined;
 }
 
 const keyOf = (r: ReportSummaryView) => r.id;
@@ -29,13 +36,14 @@ interface ReportItemProps {
   row: ReportSummaryView;
   tz: string;
   who: Who;
+  studentId: string;
   onPdfFailed: () => void;
 }
 
 /** A history row; the React Compiler keeps its handlers stable. */
-function ReportItem({ row, tz, who, onPdfFailed }: ReportItemProps) {
+function ReportItem({ row, tz, who, studentId, onPdfFailed }: ReportItemProps) {
   const onPdf = () => void openSigned(`/reports/${row.id}/pdf`).catch(onPdfFailed);
-  const onPress = rowPress(row, who, useStudentHref());
+  const onPress = rowPress(row, who, { to: useStudentHref(), studentId });
   return <ReportHistoryRow row={row} tz={tz} onPdf={onPdf} onPress={onPress} />;
 }
 
@@ -79,7 +87,9 @@ export function ReportsPane({ id, who, tz: zone, header }: ReportsPaneProps) {
       }
       tabBar={false}
       keyExtractor={keyOf}
-      renderItem={({ item }) => <ReportItem row={item} tz={tz} who={who} onPdfFailed={pdfFailed} />}
+      renderItem={({ item }) => (
+        <ReportItem row={item} tz={tz} who={who} studentId={id} onPdfFailed={pdfFailed} />
+      )}
       ListEmptyComponent={
         <ReportsEmpty loaded={!!list.data} failed={list.isError} retry={list.refresh} />
       }

@@ -94,6 +94,7 @@ LessonCallModule
 LessonEventsModule
 LessonFilesModule
 LessonLinksModule
+LessonPlacesModule
 LessonProposalsModule
 LessonRatingModule
 LessonRescheduleModule

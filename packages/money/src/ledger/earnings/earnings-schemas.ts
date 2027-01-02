@@ -19,6 +19,11 @@ export const teacherPaymentCreateSchema = z.object({
   note: optionalText,
   /** Once per pay dialog, re-sent on every retry (rule 8). */
   clientRequestId,
+  /**
+   * The form knew of no try with this id, so what is sent may be another payment: its receipt is
+   * then kept off the booked one. Left out by older apps.
+   */
+  inDoubt: z.boolean().optional(),
 });
 
 export const teacherReceiptUploadSchema = z.object({

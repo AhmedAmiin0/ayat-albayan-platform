@@ -1035,6 +1035,7 @@
      "type": "object",
      "properties": {
       "base": {
+       "default": null,
        "anyOf": [
         {
          "type": "string",
@@ -7409,13 +7410,9 @@
          ]
         },
         "duration": {
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60,
-          90
-         ]
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991
         },
         "lessons_total": {
          "type": "integer",
@@ -7423,6 +7420,11 @@
          "maximum": 9007199254740991
         },
         "lessons_used_before": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "lessons_to_book": {
          "type": "integer",
          "minimum": -9007199254740991,
          "maximum": 9007199254740991
@@ -7492,13 +7494,9 @@
          "type": "string"
         },
         "durationMin": {
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60,
-          90
-         ]
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991
         },
         "tz": {
          "type": "string"
@@ -7599,13 +7597,9 @@
          "type": "string"
         },
         "durationMin": {
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60,
-          90
-         ]
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991
         },
         "tz": {
          "type": "string"
@@ -7780,13 +7774,9 @@
        "type": "string"
       },
       "durationMin": {
-       "type": "number",
-       "enum": [
-        30,
-        45,
-        60,
-        90
-       ]
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
       },
       "tz": {
        "type": "string"
@@ -8853,16 +8843,14 @@
             "n",
             "sadr",
             "ajuz"
-           ],
-           "additionalProperties": false
+           ]
           }
          }
         },
         "required": [
          "title",
          "verses"
-        ],
-        "additionalProperties": false
+        ]
        }
       }
      },
@@ -8872,8 +8860,7 @@
       "died_hijri",
       "source_urls",
       "chapters"
-     ],
-     "additionalProperties": false
+     ]
     }
    },
    "required": [
@@ -15364,6 +15351,7 @@
              "type": "string"
             },
             "role": {
+             "default": "guest",
              "type": "string",
              "enum": [
               "teacher",
@@ -15575,6 +15563,7 @@
          "type": "string"
         },
         "attendance": {
+         "default": null,
          "anyOf": [
           {
            "type": "string",
@@ -15606,6 +15595,9 @@
          ]
         },
         "unpaid": {
+         "type": "boolean"
+        },
+        "free": {
          "type": "boolean"
         },
         "makeup": {
@@ -15947,6 +15939,7 @@
              "type": "string"
             },
             "role": {
+             "default": "guest",
              "type": "string",
              "enum": [
               "teacher",
@@ -16158,6 +16151,7 @@
          "type": "string"
         },
         "attendance": {
+         "default": null,
          "anyOf": [
           {
            "type": "string",
@@ -16189,6 +16183,9 @@
          ]
         },
         "unpaid": {
+         "type": "boolean"
+        },
+        "free": {
          "type": "boolean"
         },
         "makeup": {
@@ -16455,100 +16452,106 @@
        "marks": {
         "type": "array",
         "items": {
-         "oneOf": [
+         "default": null,
+         "anyOf": [
           {
-           "type": "object",
-           "properties": {
-            "id": {
-             "type": "string",
-             "format": "uuid",
-             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-            },
-            "kind": {
-             "type": "string",
-             "enum": [
-              "mistake",
-              "tajweed",
+           "oneOf": [
+            {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string",
+               "format": "uuid",
+               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+              },
+              "kind": {
+               "type": "string",
+               "enum": [
+                "mistake",
+                "tajweed",
+                "note"
+               ]
+              },
+              "x": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 1
+              },
+              "y": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 1
+              },
+              "note": {
+               "type": [
+                "string",
+                "null"
+               ]
+              }
+             },
+             "required": [
+              "id",
+              "kind",
+              "x",
+              "y",
               "note"
              ]
             },
-            "x": {
-             "type": "number",
-             "minimum": 0,
-             "maximum": 1
-            },
-            "y": {
-             "type": "number",
-             "minimum": 0,
-             "maximum": 1
-            },
-            "note": {
-             "type": [
-              "string",
-              "null"
+            {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string",
+               "format": "uuid",
+               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+              },
+              "kind": {
+               "type": "string",
+               "const": "highlight"
+              },
+              "x": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 1
+              },
+              "y": {
+               "type": "number",
+               "minimum": 0,
+               "maximum": 1
+              },
+              "w": {
+               "type": "number",
+               "exclusiveMinimum": 0,
+               "maximum": 1
+              },
+              "h": {
+               "type": "number",
+               "minimum": 0.02,
+               "maximum": 1
+              },
+              "color": {
+               "type": "string",
+               "enum": [
+                "yellow",
+                "green",
+                "pink"
+               ]
+              }
+             },
+             "required": [
+              "id",
+              "kind",
+              "x",
+              "y",
+              "w",
+              "h",
+              "color"
              ]
             }
-           },
-           "required": [
-            "id",
-            "kind",
-            "x",
-            "y",
-            "note"
-           ],
-           "additionalProperties": false
+           ]
           },
           {
-           "type": "object",
-           "properties": {
-            "id": {
-             "type": "string",
-             "format": "uuid",
-             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
-            },
-            "kind": {
-             "type": "string",
-             "const": "highlight"
-            },
-            "x": {
-             "type": "number",
-             "minimum": 0,
-             "maximum": 1
-            },
-            "y": {
-             "type": "number",
-             "minimum": 0,
-             "maximum": 1
-            },
-            "w": {
-             "type": "number",
-             "exclusiveMinimum": 0,
-             "maximum": 1
-            },
-            "h": {
-             "type": "number",
-             "minimum": 0.02,
-             "maximum": 1
-            },
-            "color": {
-             "type": "string",
-             "enum": [
-              "yellow",
-              "green",
-              "pink"
-             ]
-            }
-           },
-           "required": [
-            "id",
-            "kind",
-            "x",
-            "y",
-            "w",
-            "h",
-            "color"
-           ],
-           "additionalProperties": false
+           "type": "null"
           }
          ]
         }
@@ -16563,8 +16566,7 @@
        "w",
        "h",
        "marks"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "expires_at": {
@@ -16576,8 +16578,7 @@
    "required": [
     "pages",
     "expires_at"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /lessons/:id/books": {
@@ -16871,6 +16872,7 @@
         "type": "string"
        },
        "kind": {
+        "default": "material",
         "type": "string",
         "enum": [
          "homework",
@@ -16892,11 +16894,13 @@
         "type": "number"
        },
        "media": {
+        "default": "file",
         "type": "string",
         "enum": [
          "image",
          "pdf",
-         "audio"
+         "audio",
+         "file"
         ]
        },
        "visible_to_family": {
@@ -17022,15 +17026,13 @@
        "page",
        "kind",
        "note"
-      ],
-      "additionalProperties": false
+      ]
      }
     }
    },
    "required": [
     "marks"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /lessons/:id/recordings": {
@@ -17882,8 +17884,7 @@
                "required": [
                 "word",
                 "kind"
-               ],
-               "additionalProperties": false
+               ]
               }
              },
              "pageLines": {
@@ -17940,8 +17941,7 @@
                 "mistake",
                 "tajweed",
                 "notes"
-               ],
-               "additionalProperties": false
+               ]
               }
              },
              "verseMarks": {
@@ -18024,8 +18024,7 @@
                 "letter",
                 "kind",
                 "note"
-               ],
-               "additionalProperties": false
+               ]
               }
              }
             }
@@ -18510,6 +18509,206 @@
    ]
   }
  },
+ "GET /lessons/:id/student-places": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "query": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "studentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "add",
+      "remove"
+     ]
+    }
+   },
+   "required": [
+    "studentId",
+    "action"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "remaining": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": -9007199254740991,
+       "maximum": 9007199254740991
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "owner": {
+     "type": "boolean"
+    },
+    "package": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "lessons_left": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "lessons_total": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "booked": {
+         "type": "object",
+         "properties": {
+          "one": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          },
+          "remaining": {
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "one",
+          "remaining"
+         ]
+        },
+        "starts_on": {
+         "type": "string",
+         "format": "date",
+         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "early": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "lessons_left",
+        "lessons_total",
+        "booked",
+        "starts_on",
+        "early"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "has_files": {
+     "type": "object",
+     "properties": {
+      "one": {
+       "type": "boolean"
+      },
+      "remaining": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "one",
+      "remaining"
+     ]
+    },
+    "family_told": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "remaining",
+    "owner",
+    "package",
+    "has_files",
+    "family_told"
+   ]
+  }
+ },
+ "GET /lessons/:id/students": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "students": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       },
+       "name": {
+        "type": "string"
+       },
+       "code": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "counted": {
+        "type": "boolean"
+       },
+       "on_lesson": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "code",
+       "counted",
+       "on_lesson"
+      ]
+     }
+    }
+   },
+   "required": [
+    "students"
+   ]
+  }
+ },
  "GET /lessons/:id/word-marks": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -18556,15 +18755,13 @@
        "word",
        "kind",
        "student_id"
-      ],
-      "additionalProperties": false
+      ]
      }
     }
    },
    "required": [
     "marks"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /lessons/day": {
@@ -18692,6 +18889,7 @@
              "type": "string"
             },
             "role": {
+             "default": "guest",
              "type": "string",
              "enum": [
               "teacher",
@@ -18903,6 +19101,7 @@
          "type": "string"
         },
         "attendance": {
+         "default": null,
          "anyOf": [
           {
            "type": "string",
@@ -18934,6 +19133,9 @@
          ]
         },
         "unpaid": {
+         "type": "boolean"
+        },
+        "free": {
          "type": "boolean"
         },
         "makeup": {
@@ -19609,6 +19811,7 @@
                "type": "string"
               },
               "role": {
+               "default": "guest",
                "type": "string",
                "enum": [
                 "teacher",
@@ -19820,6 +20023,7 @@
            "type": "string"
           },
           "attendance": {
+           "default": null,
            "anyOf": [
             {
              "type": "string",
@@ -19851,6 +20055,9 @@
            ]
           },
           "unpaid": {
+           "type": "boolean"
+          },
+          "free": {
            "type": "boolean"
           },
           "makeup": {
@@ -20101,36 +20308,44 @@
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
        },
        "kind": {
-        "type": "string",
-        "enum": [
-         "new_lead",
-         "new_message",
-         "lesson_needs_confirmation",
-         "report_submitted",
-         "reminder_failed",
-         "payment_due",
-         "new_student",
-         "meeting_invite",
-         "google_sync_alert",
-         "channel_message",
-         "commission_earned",
-         "lesson_rescheduled",
-         "lesson_cancelled",
-         "course_paused",
-         "course_resumed",
-         "payment_received",
-         "lesson_attend_ask",
-         "lesson_attend_ring",
-         "lesson_call",
-         "lesson_call_missed",
-         "inbox_mention",
-         "app_update_required",
-         "lesson_starting",
-         "report_sent",
-         "lesson_live",
-         "lesson_request_declined",
-         "family_app_update",
-         "meeting_live"
+        "default": null,
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "new_lead",
+           "new_message",
+           "lesson_needs_confirmation",
+           "report_submitted",
+           "reminder_failed",
+           "payment_due",
+           "new_student",
+           "meeting_invite",
+           "google_sync_alert",
+           "channel_message",
+           "commission_earned",
+           "lesson_rescheduled",
+           "lesson_cancelled",
+           "course_paused",
+           "course_resumed",
+           "payment_received",
+           "lesson_attend_ask",
+           "lesson_attend_ring",
+           "lesson_call",
+           "lesson_call_missed",
+           "inbox_mention",
+           "app_update_required",
+           "lesson_starting",
+           "report_sent",
+           "lesson_live",
+           "lesson_request_declined",
+           "family_app_update",
+           "meeting_live"
+          ]
+         },
+         {
+          "type": "null"
+         }
         ]
        },
        "title": {
@@ -20250,6 +20465,7 @@
      "type": "object",
      "properties": {
       "base": {
+       "default": null,
        "anyOf": [
         {
          "type": "string",
@@ -23277,8 +23493,7 @@
         "opens_at",
         "closes_at",
         "state"
-       ],
-       "additionalProperties": false
+       ]
       },
       {
        "type": "null"
@@ -23294,8 +23509,7 @@
    "required": [
     "next",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /portal/students/:id/channel/media": {
@@ -24093,14 +24307,22 @@
         "type": "string"
        },
        "role": {
-        "type": "string",
-        "enum": [
-         "admin",
-         "teacher",
-         "guardian",
-         "assistant",
-         "sales",
-         "student"
+        "default": null,
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "admin",
+           "teacher",
+           "guardian",
+           "assistant",
+           "sales",
+           "student"
+          ]
+         },
+         {
+          "type": "null"
+         }
         ]
        },
        "last_seen_at": {
@@ -24172,8 +24394,7 @@
         "started_at",
         "ends_at",
         "inside"
-       ],
-       "additionalProperties": false
+       ]
       },
       {
        "type": "null"
@@ -24189,8 +24410,7 @@
    "required": [
     "running",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /portal/students/:id/channel/unread": {
@@ -24543,6 +24763,7 @@
                "type": "string"
               },
               "role": {
+               "default": "guest",
                "type": "string",
                "enum": [
                 "teacher",
@@ -24797,6 +25018,7 @@
         "type": "string"
        },
        "kind": {
+        "default": "material",
         "type": "string",
         "enum": [
          "homework",
@@ -24818,11 +25040,13 @@
         "type": "number"
        },
        "media": {
+        "default": "file",
         "type": "string",
         "enum": [
          "image",
          "pdf",
-         "audio"
+         "audio",
+         "file"
         ]
        },
        "created_at": {
@@ -25646,14 +25870,22 @@
         "type": "string"
        },
        "role": {
-        "type": "string",
-        "enum": [
-         "admin",
-         "teacher",
-         "guardian",
-         "assistant",
-         "sales",
-         "student"
+        "default": null,
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "admin",
+           "teacher",
+           "guardian",
+           "assistant",
+           "sales",
+           "student"
+          ]
+         },
+         {
+          "type": "null"
+         }
         ]
        },
        "last_seen_at": {
@@ -26336,12 +26568,9 @@
       "type": "object",
       "properties": {
        "duration": {
-        "type": "number",
-        "enum": [
-         30,
-         45,
-         60
-        ]
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991
        },
        "packages": {
         "type": "array",
@@ -27242,6 +27471,7 @@
        ]
       },
       "attendance": {
+       "default": null,
        "anyOf": [
         {
          "type": "string",
@@ -27845,8 +28075,7 @@
             "required": [
              "word",
              "kind"
-            ],
-            "additionalProperties": false
+            ]
            }
           },
           "pageLines": {
@@ -27903,8 +28132,7 @@
              "mistake",
              "tajweed",
              "notes"
-            ],
-            "additionalProperties": false
+            ]
            }
           },
           "verseMarks": {
@@ -27987,8 +28215,7 @@
              "letter",
              "kind",
              "note"
-            ],
-            "additionalProperties": false
+            ]
            }
           }
          }
@@ -29084,8 +29311,7 @@
                "required": [
                 "word",
                 "kind"
-               ],
-               "additionalProperties": false
+               ]
               }
              },
              "pageLines": {
@@ -29142,8 +29368,7 @@
                 "mistake",
                 "tajweed",
                 "notes"
-               ],
-               "additionalProperties": false
+               ]
               }
              },
              "verseMarks": {
@@ -29226,8 +29451,7 @@
                 "letter",
                 "kind",
                 "note"
-               ],
-               "additionalProperties": false
+               ]
               }
              }
             }
@@ -29926,6 +30150,7 @@
        ]
       },
       "attendance": {
+       "default": null,
        "anyOf": [
         {
          "type": "string",
@@ -30529,8 +30754,7 @@
             "required": [
              "word",
              "kind"
-            ],
-            "additionalProperties": false
+            ]
            }
           },
           "pageLines": {
@@ -30587,8 +30811,7 @@
              "mistake",
              "tajweed",
              "notes"
-            ],
-            "additionalProperties": false
+            ]
            }
           },
           "verseMarks": {
@@ -30671,8 +30894,7 @@
              "letter",
              "kind",
              "note"
-            ],
-            "additionalProperties": false
+            ]
            }
           }
          }
@@ -30887,6 +31109,7 @@
        ]
       },
       "attendance": {
+       "default": null,
        "anyOf": [
         {
          "type": "string",
@@ -31490,8 +31713,7 @@
             "required": [
              "word",
              "kind"
-            ],
-            "additionalProperties": false
+            ]
            }
           },
           "pageLines": {
@@ -31548,8 +31770,7 @@
              "mistake",
              "tajweed",
              "notes"
-            ],
-            "additionalProperties": false
+            ]
            }
           },
           "verseMarks": {
@@ -31632,8 +31853,7 @@
              "letter",
              "kind",
              "note"
-            ],
-            "additionalProperties": false
+            ]
            }
           }
          }
@@ -32378,8 +32598,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -32436,8 +32655,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -32520,8 +32738,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -33081,13 +33298,9 @@
          ]
         },
         "duration": {
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60,
-          90
-         ]
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991
         },
         "lessons_total": {
          "type": "integer",
@@ -33095,6 +33308,11 @@
          "maximum": 9007199254740991
         },
         "lessons_used_before": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        "lessons_to_book": {
          "type": "integer",
          "minimum": -9007199254740991,
          "maximum": 9007199254740991
@@ -33164,13 +33382,9 @@
          "type": "string"
         },
         "durationMin": {
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60,
-          90
-         ]
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991
         },
         "tz": {
          "type": "string"
@@ -33271,13 +33485,9 @@
          "type": "string"
         },
         "durationMin": {
-         "type": "number",
-         "enum": [
-          30,
-          45,
-          60,
-          90
-         ]
+         "type": "integer",
+         "exclusiveMinimum": 0,
+         "maximum": 9007199254740991
         },
         "tz": {
          "type": "string"
@@ -35168,13 +35378,9 @@
            ]
           },
           "duration": {
-           "type": "number",
-           "enum": [
-            30,
-            45,
-            60,
-            90
-           ]
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
           },
           "lessons_total": {
            "type": "number"
@@ -35248,12 +35454,20 @@
           "maximum": 60
          },
          "duration": {
-          "type": "number",
-          "enum": [
-           30,
-           45,
-           60,
-           90
+          "default": null,
+          "anyOf": [
+           {
+            "type": "number",
+            "enum": [
+             30,
+             45,
+             60,
+             90
+            ]
+           },
+           {
+            "type": "null"
+           }
           ]
          },
          "discount": {
@@ -35336,7 +35550,8 @@
         "already_cancelled",
         "has_payments",
         "has_lessons",
-        "has_commission"
+        "has_commission",
+        "course_unattributed"
        ]
       },
       {
@@ -35348,6 +35563,31 @@
      "type": "integer",
      "minimum": 0,
      "maximum": 9007199254740991
+    },
+    "shared": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "student": {
+         "type": "string"
+        },
+        "startsAt": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "student",
+        "startsAt"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    },
    "required": [
@@ -35382,8 +35622,7 @@
      "id",
      "name",
      "open_leads"
-    ],
-    "additionalProperties": false
+    ]
    }
   }
  },
@@ -35446,8 +35685,7 @@
        "code",
        "status",
        "teacher_name"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "more": {
@@ -35458,8 +35696,7 @@
     "found",
     "matches",
     "more"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /sales/schedule": {
@@ -36073,6 +36310,7 @@
           ]
          },
          "attendance": {
+          "default": null,
           "anyOf": [
            {
             "type": "string",
@@ -36666,6 +36904,7 @@
         ]
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -36682,6 +36921,7 @@
         ]
        },
        "kind": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -36816,8 +37056,7 @@
            "sent_at",
            "can_edit",
            "edit_until"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -36839,8 +37078,7 @@
        "is_trial",
        "is_makeup",
        "is_rescheduled"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "totals": {
@@ -36884,8 +37122,7 @@
     "items",
     "totals",
     "mine"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /sales/students/:id/channel/messages": {
@@ -37476,14 +37713,22 @@
         "type": "string"
        },
        "role": {
-        "type": "string",
-        "enum": [
-         "admin",
-         "teacher",
-         "guardian",
-         "assistant",
-         "sales",
-         "student"
+        "default": null,
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "admin",
+           "teacher",
+           "guardian",
+           "assistant",
+           "sales",
+           "student"
+          ]
+         },
+         {
+          "type": "null"
+         }
         ]
        },
        "last_seen_at": {
@@ -37753,6 +37998,69 @@
       {
        "type": "null"
       }
+     ]
+    },
+    "shared": {
+     "type": "object",
+     "properties": {
+      "toBook": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "courses": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "teacherName": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "days": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "weekday": {
+             "type": "integer",
+             "minimum": -9007199254740991,
+             "maximum": 9007199254740991
+            },
+            "startTimeLocal": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "weekday",
+            "startTimeLocal"
+           ]
+          }
+         },
+         "tz": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "teacherName",
+         "days",
+         "tz"
+        ]
+       }
+      }
+     },
+     "required": [
+      "toBook",
+      "courses"
      ]
     },
     "upcoming": {
@@ -40426,6 +40734,51 @@
    }
   }
  },
+ "GET /short-links/rules": {
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "defaultDays": {
+     "type": "number"
+    },
+    "purgeDays": {
+     "type": "number"
+    },
+    "hosts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "owners": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "name"
+      ]
+     }
+    }
+   },
+   "required": [
+    "defaultDays",
+    "purgeDays",
+    "hosts"
+   ]
+  }
+ },
  "GET /students": {
   "query": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -41190,6 +41543,7 @@
         ]
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -41206,6 +41560,7 @@
         ]
        },
        "kind": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -41340,8 +41695,7 @@
            "sent_at",
            "can_edit",
            "edit_until"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -41363,8 +41717,7 @@
        "is_trial",
        "is_makeup",
        "is_rescheduled"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "totals": {
@@ -41408,8 +41761,7 @@
     "items",
     "totals",
     "mine"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /students/:id/balance": {
@@ -41486,13 +41838,9 @@
            ]
           },
           "duration": {
-           "type": "number",
-           "enum": [
-            30,
-            45,
-            60,
-            90
-           ]
+           "type": "integer",
+           "exclusiveMinimum": 0,
+           "maximum": 9007199254740991
           },
           "lessons_total": {
            "type": "number"
@@ -41679,13 +42027,9 @@
           ]
          },
          "duration": {
-          "type": "number",
-          "enum": [
-           30,
-           45,
-           60,
-           90
-          ]
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
          },
          "lessons_total": {
           "type": "number"
@@ -42476,14 +42820,22 @@
         "type": "string"
        },
        "role": {
-        "type": "string",
-        "enum": [
-         "admin",
-         "teacher",
-         "guardian",
-         "assistant",
-         "sales",
-         "student"
+        "default": null,
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "admin",
+           "teacher",
+           "guardian",
+           "assistant",
+           "sales",
+           "student"
+          ]
+         },
+         {
+          "type": "null"
+         }
         ]
        },
        "last_seen_at": {
@@ -42664,6 +43016,69 @@
       {
        "type": "null"
       }
+     ]
+    },
+    "shared": {
+     "type": "object",
+     "properties": {
+      "toBook": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "courses": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "teacherName": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "days": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "weekday": {
+             "type": "integer",
+             "minimum": -9007199254740991,
+             "maximum": 9007199254740991
+            },
+            "startTimeLocal": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "weekday",
+            "startTimeLocal"
+           ]
+          }
+         },
+         "tz": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "teacherName",
+         "days",
+         "tz"
+        ]
+       }
+      }
+     },
+     "required": [
+      "toBook",
+      "courses"
      ]
     },
     "upcoming": {
@@ -43253,13 +43668,9 @@
        "type": "string"
       },
       "durationMin": {
-       "type": "number",
-       "enum": [
-        30,
-        45,
-        60,
-        90
-       ]
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
       },
       "tz": {
        "type": "string"
@@ -43559,13 +43970,9 @@
        "type": "string"
       },
       "durationMin": {
-       "type": "number",
-       "enum": [
-        30,
-        45,
-        60,
-        90
-       ]
+       "type": "integer",
+       "exclusiveMinimum": 0,
+       "maximum": 9007199254740991
       },
       "tz": {
        "type": "string"
@@ -43832,6 +44239,7 @@
                "type": "string"
               },
               "role": {
+               "default": "guest",
                "type": "string",
                "enum": [
                 "teacher",
@@ -44043,6 +44451,7 @@
            "type": "string"
           },
           "attendance": {
+           "default": null,
            "anyOf": [
             {
              "type": "string",
@@ -44074,6 +44483,9 @@
            ]
           },
           "unpaid": {
+           "type": "boolean"
+          },
+          "free": {
            "type": "boolean"
           },
           "makeup": {
@@ -44593,6 +45005,7 @@
         ]
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -45133,13 +45546,9 @@
         ]
        },
        "duration": {
-        "type": "number",
-        "enum": [
-         30,
-         45,
-         60,
-         90
-        ]
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991
        },
        "lessons_total": {
         "type": "number"
@@ -45360,13 +45769,9 @@
      ]
     },
     "duration": {
-     "type": "number",
-     "enum": [
-      30,
-      45,
-      60,
-      90
-     ]
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
     },
     "lessons_total": {
      "type": "number"
@@ -46999,8 +47404,7 @@
         "opens_at",
         "closes_at",
         "state"
-       ],
-       "additionalProperties": false
+       ]
       },
       {
        "type": "null"
@@ -47016,8 +47420,7 @@
    "required": [
     "next",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /teachers/me/channels/:id/presence": {
@@ -47051,14 +47454,22 @@
         "type": "string"
        },
        "role": {
-        "type": "string",
-        "enum": [
-         "admin",
-         "teacher",
-         "guardian",
-         "assistant",
-         "sales",
-         "student"
+        "default": null,
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "admin",
+           "teacher",
+           "guardian",
+           "assistant",
+           "sales",
+           "student"
+          ]
+         },
+         {
+          "type": "null"
+         }
         ]
        },
        "last_seen_at": {
@@ -47130,8 +47541,7 @@
         "started_at",
         "ends_at",
         "inside"
-       ],
-       "additionalProperties": false
+       ]
       },
       {
        "type": "null"
@@ -47147,8 +47557,7 @@
    "required": [
     "running",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /teachers/me/channels/:studentId/media": {
@@ -48714,6 +49123,7 @@
              "type": "string"
             },
             "role": {
+             "default": "guest",
              "type": "string",
              "enum": [
               "teacher",
@@ -48925,6 +49335,7 @@
          "type": "string"
         },
         "attendance": {
+         "default": null,
          "anyOf": [
           {
            "type": "string",
@@ -48956,6 +49367,9 @@
          ]
         },
         "unpaid": {
+         "type": "boolean"
+        },
+        "free": {
          "type": "boolean"
         },
         "makeup": {
@@ -49604,6 +50018,7 @@
         ]
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -49761,8 +50176,7 @@
        "ends_at",
        "inside",
        "student_id"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "server_now": {
@@ -49774,8 +50188,7 @@
    "required": [
     "items",
     "server_now"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /teachers/me/students": {
@@ -49976,8 +50389,7 @@
         "lessons_total",
         "lessons_used",
         "lessons_remaining"
-       ],
-       "additionalProperties": false
+       ]
       },
       {
        "type": "null"
@@ -50025,6 +50437,7 @@
         ]
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -50041,6 +50454,7 @@
         ]
        },
        "kind": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -50175,8 +50589,7 @@
            "sent_at",
            "can_edit",
            "edit_until"
-          ],
-          "additionalProperties": false
+          ]
          },
          {
           "type": "null"
@@ -50198,8 +50611,7 @@
        "is_trial",
        "is_makeup",
        "is_rescheduled"
-      ],
-      "additionalProperties": false
+      ]
      }
     }
    },
@@ -50210,8 +50622,7 @@
     "status",
     "course",
     "upcoming"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /teachers/me/students/:id/attendance": {
@@ -50236,6 +50647,12 @@
     "month": {
      "type": "string",
      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    },
+    "with": {
+     "type": "string",
+     "enum": [
+      "reports_left"
+     ]
     }
    }
   },
@@ -50295,6 +50712,7 @@
         ]
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -50311,6 +50729,7 @@
         ]
        },
        "kind": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -50445,8 +50864,34 @@
            "sent_at",
            "can_edit",
            "edit_until"
-          ],
-          "additionalProperties": false
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "reports_left": {
+        "anyOf": [
+         {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "name": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "id",
+            "name"
+           ]
+          }
          },
          {
           "type": "null"
@@ -50468,8 +50913,7 @@
        "is_trial",
        "is_makeup",
        "is_rescheduled"
-      ],
-      "additionalProperties": false
+      ]
      }
     },
     "totals": {
@@ -50513,8 +50957,7 @@
     "items",
     "totals",
     "mine"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "GET /threads": {
@@ -59553,6 +59996,7 @@
      "type": "string"
     },
     "kind": {
+     "default": "material",
      "type": "string",
      "enum": [
       "homework",
@@ -59574,11 +60018,13 @@
      "type": "number"
     },
     "media": {
+     "default": "file",
      "type": "string",
      "enum": [
       "image",
       "pdf",
-      "audio"
+      "audio",
+      "file"
      ]
     },
     "visible_to_family": {
@@ -59778,6 +60224,7 @@
               "type": "string"
              },
              "role": {
+              "default": "guest",
               "type": "string",
               "enum": [
                "teacher",
@@ -59989,6 +60436,7 @@
           "type": "string"
          },
          "attendance": {
+          "default": null,
           "anyOf": [
            {
             "type": "string",
@@ -60020,6 +60468,9 @@
           ]
          },
          "unpaid": {
+          "type": "boolean"
+         },
+         "free": {
           "type": "boolean"
          },
          "makeup": {
@@ -60282,8 +60733,7 @@
    },
    "required": [
     "locale"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "PATCH /me/profile": {
@@ -60351,6 +60801,7 @@
      "type": "object",
      "properties": {
       "base": {
+       "default": null,
        "anyOf": [
         {
          "type": "string",
@@ -66041,13 +66492,9 @@
      ]
     },
     "duration": {
-     "type": "number",
-     "enum": [
-      30,
-      45,
-      60,
-      90
-     ]
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
     },
     "lessons_total": {
      "type": "number"
@@ -79034,6 +79481,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -79245,6 +79693,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -79276,6 +79725,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -79613,6 +80065,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -79824,6 +80277,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -79855,6 +80309,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -80628,8 +81085,7 @@
    },
    "required": [
     "linked"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /leads/:id/reclassify": {
@@ -80742,8 +81198,7 @@
    },
    "required": [
     "assigned"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /lesson-files/:id/url": {
@@ -80922,6 +81377,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -81133,6 +81589,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -81164,6 +81621,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -81501,6 +81961,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -81712,6 +82173,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -81743,6 +82205,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -82180,16 +82645,14 @@
             "n",
             "sadr",
             "ajuz"
-           ],
-           "additionalProperties": false
+           ]
           }
          }
         },
         "required": [
          "title",
          "verses"
-        ],
-        "additionalProperties": false
+        ]
        }
       }
      },
@@ -82199,8 +82662,7 @@
       "died_hijri",
       "source_urls",
       "chapters"
-     ],
-     "additionalProperties": false
+     ]
     }
    },
    "required": [
@@ -82362,6 +82824,7 @@
              "type": "string"
             },
             "role": {
+             "default": "guest",
              "type": "string",
              "enum": [
               "teacher",
@@ -82573,6 +83036,7 @@
          "type": "string"
         },
         "attendance": {
+         "default": null,
          "anyOf": [
           {
            "type": "string",
@@ -82604,6 +83068,9 @@
          ]
         },
         "unpaid": {
+         "type": "boolean"
+        },
+        "free": {
          "type": "boolean"
         },
         "makeup": {
@@ -82932,6 +83399,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -83143,6 +83611,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -83174,6 +83643,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -83520,6 +83992,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -83731,6 +84204,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -83762,6 +84236,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -84152,6 +84629,7 @@
      "type": "string"
     },
     "kind": {
+     "default": "material",
      "type": "string",
      "enum": [
       "homework",
@@ -84173,11 +84651,13 @@
      "type": "number"
     },
     "media": {
+     "default": "file",
      "type": "string",
      "enum": [
       "image",
       "pdf",
-      "audio"
+      "audio",
+      "file"
      ]
     },
     "visible_to_family": {
@@ -84634,8 +85114,7 @@
    "required": [
     "saved",
     "replayed"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /lessons/:id/propose": {
@@ -84776,6 +85255,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -84987,6 +85467,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -85018,6 +85499,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -85463,6 +85947,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -85674,6 +86159,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -85705,6 +86191,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -86388,6 +86877,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -86599,6 +87089,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -86630,6 +87121,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -86837,6 +87331,244 @@
    ]
   }
  },
+ "POST /lessons/:id/students": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "studentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "scope": {
+     "type": "string",
+     "enum": [
+      "one",
+      "remaining"
+     ]
+    },
+    "seen": {
+     "type": "object",
+     "properties": {
+      "startsAt": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      "endsAt": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      "teacherId": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "ruleId": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "studentIds": {
+       "minItems": 1,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       }
+      },
+      "lessons": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "startsAt",
+      "endsAt",
+      "teacherId",
+      "ruleId",
+      "studentIds",
+      "lessons"
+     ]
+    },
+    "clientRequestId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "counted": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "studentId",
+    "scope",
+    "seen",
+    "clientRequestId",
+    "counted"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "lessons": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "family_told": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "lessons",
+    "family_told"
+   ]
+  }
+ },
+ "POST /lessons/:id/students/remove": {
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  },
+  "body": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "studentId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "scope": {
+     "type": "string",
+     "enum": [
+      "one",
+      "remaining"
+     ]
+    },
+    "seen": {
+     "type": "object",
+     "properties": {
+      "startsAt": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      "endsAt": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+      },
+      "teacherId": {
+       "type": "string",
+       "format": "uuid",
+       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+      },
+      "ruleId": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid",
+         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "studentIds": {
+       "minItems": 1,
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+       }
+      },
+      "lessons": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "startsAt",
+      "endsAt",
+      "teacherId",
+      "ruleId",
+      "studentIds",
+      "lessons"
+     ]
+    },
+    "clientRequestId": {
+     "type": "string",
+     "format": "uuid",
+     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    }
+   },
+   "required": [
+    "studentId",
+    "scope",
+    "seen",
+    "clientRequestId"
+   ]
+  },
+  "response": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "lessons": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "family_told": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "lessons",
+    "family_told"
+   ]
+  }
+ },
  "POST /lessons/:id/word-marks": {
   "params": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -86917,8 +87649,7 @@
    "required": [
     "saved",
     "replayed"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /lessons/instant": {
@@ -87475,16 +88206,14 @@
             "n",
             "sadr",
             "ajuz"
-           ],
-           "additionalProperties": false
+           ]
           }
          }
         },
         "required": [
          "title",
          "verses"
-        ],
-        "additionalProperties": false
+        ]
        }
       }
      },
@@ -87494,8 +88223,7 @@
       "died_hijri",
       "source_urls",
       "chapters"
-     ],
-     "additionalProperties": false
+     ]
     }
    },
    "required": [
@@ -93122,6 +93850,9 @@
       "string",
       "null"
      ]
+    },
+    "replayed": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -97941,8 +98672,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -97999,8 +98729,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -98083,8 +98812,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -99505,8 +100233,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -99563,8 +100290,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -99647,8 +100373,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -100579,8 +101304,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -100637,8 +101361,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -100721,8 +101444,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -101741,8 +102463,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -101799,8 +102520,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -101883,8 +102603,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -103299,8 +104018,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -103357,8 +104075,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -103441,8 +104158,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -107504,8 +108220,7 @@
    "required": [
     "id",
     "status"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /sales/lessons/:id/confirm": {
@@ -107556,8 +108271,7 @@
     "id",
     "starts_at",
     "status"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /sales/lessons/:id/correct": {
@@ -107621,8 +108335,7 @@
    "required": [
     "id",
     "status"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /sales/lessons/:id/reschedule": {
@@ -107693,8 +108406,7 @@
     "id",
     "starts_at",
     "status"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /sales/packages/:id/cancel": {
@@ -107902,6 +108614,9 @@
     },
     "created_at": {
      "type": "string"
+    },
+    "replayed": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -108779,13 +109494,9 @@
      ]
     },
     "duration": {
-     "type": "number",
-     "enum": [
-      30,
-      45,
-      60,
-      90
-     ]
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
     },
     "lessons_total": {
      "type": "number"
@@ -108912,13 +109623,9 @@
      ]
     },
     "duration": {
-     "type": "number",
-     "enum": [
-      30,
-      45,
-      60,
-      90
-     ]
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
     },
     "lessons_total": {
      "type": "number"
@@ -109633,6 +110340,7 @@
                "type": "string"
               },
               "role": {
+               "default": "guest",
                "type": "string",
                "enum": [
                 "teacher",
@@ -109844,6 +110552,7 @@
            "type": "string"
           },
           "attendance": {
+           "default": null,
            "anyOf": [
             {
              "type": "string",
@@ -109875,6 +110584,9 @@
            ]
           },
           "unpaid": {
+           "type": "boolean"
+          },
+          "free": {
            "type": "boolean"
           },
           "makeup": {
@@ -113093,13 +113805,9 @@
      ]
     },
     "duration": {
-     "type": "number",
-     "enum": [
-      30,
-      45,
-      60,
-      90
-     ]
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
     },
     "lessons_total": {
      "type": "number"
@@ -113312,13 +114020,9 @@
      ]
     },
     "duration": {
-     "type": "number",
-     "enum": [
-      30,
-      45,
-      60,
-      90
-     ]
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 9007199254740991
     },
     "lessons_total": {
      "type": "number"
@@ -113806,6 +114510,9 @@
      "type": "string",
      "format": "uuid",
      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "inDoubt": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -115291,6 +115998,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -115502,6 +116210,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -115533,6 +116242,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -115871,6 +116583,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -116082,6 +116795,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -116113,6 +116827,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -116460,6 +117177,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -116671,6 +117389,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -116702,6 +117421,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -117328,6 +118050,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -117539,6 +118262,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -117570,6 +118294,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -117907,6 +118634,7 @@
             "type": "string"
            },
            "role": {
+            "default": "guest",
             "type": "string",
             "enum": [
              "teacher",
@@ -118118,6 +118846,7 @@
         "type": "string"
        },
        "attendance": {
+        "default": null,
         "anyOf": [
          {
           "type": "string",
@@ -118149,6 +118878,9 @@
         ]
        },
        "unpaid": {
+        "type": "boolean"
+       },
+       "free": {
         "type": "boolean"
        },
        "makeup": {
@@ -119925,8 +120657,7 @@
    "required": [
     "lead_id",
     "created"
-   ],
-   "additionalProperties": false
+   ]
   }
  },
  "POST /threads/:phone/messages/:messageId/hide": {
@@ -127529,6 +128260,7 @@
      "type": "object",
      "properties": {
       "base": {
+       "default": null,
        "anyOf": [
         {
          "type": "string",
@@ -127644,6 +128376,7 @@
      "type": "object",
      "properties": {
       "base": {
+       "default": null,
        "anyOf": [
         {
          "type": "string",
@@ -131700,8 +132433,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -131758,8 +132490,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -131842,8 +132573,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -133254,8 +133984,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -133312,8 +134041,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -133396,8 +134124,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -134408,8 +135135,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -134466,8 +135192,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -134550,8 +135275,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }
@@ -135956,8 +136680,7 @@
           "required": [
            "word",
            "kind"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "pageLines": {
@@ -136014,8 +136737,7 @@
            "mistake",
            "tajweed",
            "notes"
-          ],
-          "additionalProperties": false
+          ]
          }
         },
         "verseMarks": {
@@ -136098,8 +136820,7 @@
            "letter",
            "kind",
            "note"
-          ],
-          "additionalProperties": false
+          ]
          }
         }
        }

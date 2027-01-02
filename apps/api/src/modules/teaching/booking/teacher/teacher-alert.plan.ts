@@ -5,6 +5,8 @@ import type { PushTarget } from '@/common/push/push.service';
 import { queuedRow, type QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import { staffReachable, type StaffOnRecord } from '@/modules/messaging/reminders/plan/staff-reachable';
 import { teacherLessonCrm, teacherLessonV3, teacherLessonV4 } from '@/modules/messaging/reminders';
+import { alertBell, changeSuffix } from './teacher-alert.bell';
+import type { PlaceChanged } from './teacher-alert.types';
 import type { TeacherLessonTokens } from '@/modules/teaching/lesson-links';
 
 // R-NOT-03: after a booking, the teacher hears about the new student in the bell
@@ -46,6 +48,7 @@ interface AlertInput {
   lessons: readonly AlertLesson[];
   students: readonly { id: string; name: string; code?: string | null }[];
   kind: BookingKind;
+  change?: PlaceChanged | undefined;
   now: Date;
   /** Per lesson, when teacher_lesson_v3 / _v4 is approved: the alert goes as the newest. */
   v3?: ReadonlyMap<string, AlertV3>;
@@ -121,29 +124,22 @@ export function teacherAlerts(input: AlertInput): TeacherAlertPlan[] {
   const names = input.students.map((s) => s.name).filter((n) => n.trim() !== '');
   const studentId = input.students[0]?.id;
   return firstLessons(input.lessons).map(({ teacher, lesson }) => {
-    const startsAt = new Date(lesson.starts_at);
-    const push: PushTarget | null = teacher.profile_id
-      ? {
-          kind: 'new_student',
-          subject: lesson.id,
-          vars: { student: joinNames(names), when: lessonWhenText(startsAt, teacher.tz) },
-          data: { lessonId: lesson.id, ...(studentId ? { studentId } : {}) },
-          profileIds: [teacher.profile_id],
-        }
-      : null;
+    const push = alertBell({ teacher, lesson, names, studentId, change: input.change });
     const template = alertTemplate({ teacher, lesson, input, names });
     // Only the lesson's teacher's number on record, and only while they are still on staff.
-    const message = template && teacher.phone_e164 && staffReachable(teacher)
-      ? queuedRow({
-          phone: teacher.phone_e164,
-          lessonId: lesson.id,
-          template,
-          dedupKey: `teacher_new_student:${lesson.id}:${teacher.id}`,
-          now: input.now,
-          // About an upcoming lesson: never sent once it started (a send gate closed until then).
-          expiresAt: startsAt,
-        })
-      : null;
+    const isNew = input.change?.action !== 'remove';
+    const message =
+      isNew && template && teacher.phone_e164 && staffReachable(teacher)
+        ? queuedRow({
+            phone: teacher.phone_e164,
+            lessonId: lesson.id,
+            template,
+            dedupKey: `teacher_new_student:${lesson.id}:${teacher.id}${changeSuffix(input.change)}`,
+            now: input.now,
+            // About an upcoming lesson: never sent once it started (a send gate closed until then).
+            expiresAt: new Date(lesson.starts_at),
+          })
+        : null;
     return { push, message };
   });
 }

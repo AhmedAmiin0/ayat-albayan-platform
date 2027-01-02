@@ -17,8 +17,8 @@ export class AnyPackageCancel {
   /** 404 subscription_not_found; else what the POST would refuse (null: it may). */
   async check(id: string, user: AuthUser): Promise<SalesPackageCancelCheck> {
     const before = await this.allowed(id, user);
-    const { block, booked } = await this.cancels.check(before);
-    return { subscriptionId: before.id, block, lessons: booked };
+    const { block, booked, shared } = await this.cancels.check(before);
+    return { subscriptionId: before.id, block, lessons: booked, shared };
   }
 
   async cancel(id: string, input: CancelBody, user: AuthUser): Promise<SalesPackageCancelled> {

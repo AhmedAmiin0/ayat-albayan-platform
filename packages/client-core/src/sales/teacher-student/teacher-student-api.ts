@@ -10,7 +10,7 @@ export function teacherStudentFileCalls(call: Call): TeacherStudentFileCalls {
       call({
         route: teacherStudentFileRoutes.attendance,
         params: { id: studentId },
-        query: { month },
+        query: { month, with: 'reports_left' },
       }),
   };
 }

@@ -1,5 +1,5 @@
 import type { RouteOwner } from '@ab/catalog';
-import type { CourseBlock, SalesCourseView } from '@ab/shared';
+import type { CourseObstacle, SalesCourseView } from '@ab/shared';
 import { useState } from 'react';
 import { courseBlock } from '@/sales-course/lib/course-body';
 import { useCourseRead } from './course-queries';
@@ -8,7 +8,7 @@ export interface CourseViewState {
   course: ReturnType<typeof useCourseRead>;
   /** The bookable view the wizard runs on, latched; else the latest read. */
   view: SalesCourseView | undefined;
-  block: CourseBlock | null;
+  block: CourseObstacle | null;
 }
 
 /** The first fresh bookable view is latched so a later course_exists read cannot replace it. */

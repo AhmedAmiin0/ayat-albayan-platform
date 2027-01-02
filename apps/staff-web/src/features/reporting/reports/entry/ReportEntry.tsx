@@ -24,8 +24,6 @@ import { useReportEntry } from './use-report-entry';
 export interface ReportEntryProps {
   form: ReportFormResponse;
   entry: ReportFormEntry;
-  /** Heading per student when the lesson has more than one (group / siblings, R-STU-04). */
-  titled: boolean;
   /** The viewer's zone for the saved time and the edit window. */
   tz: string;
 }
@@ -33,7 +31,7 @@ export interface ReportEntryProps {
 const H3 = 'font-display text-h3 font-bold';
 
 /** One student's lesson report (R-REP-01/02) in the original form's sections; draft autosave. */
-export function ReportEntry({ form, entry, titled, tz }: ReportEntryProps) {
+export function ReportEntry({ form, entry, tz }: ReportEntryProps) {
   const s = useReportEntry(entry.report, entry.student.program);
   const { attachments } = useReportApi();
   const { report, values } = s;
@@ -62,7 +60,6 @@ export function ReportEntry({ form, entry, titled, tz }: ReportEntryProps) {
 
   return (
     <article ref={article} aria-label={title} className="grid gap-5">
-      {titled && <h2 className="font-display text-h3 font-bold">{title}</h2>}
       <section aria-label={t.reports.identity} className="grid gap-4">
         <h3 className={H3}>{t.reports.identity}</h3>
         <IdentityBlock lesson={form.lesson} entry={entry} />

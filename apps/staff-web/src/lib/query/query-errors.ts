@@ -3,7 +3,8 @@ import { reportWebError } from '@ab/web-kit';
 
 // A 4xx is the API's answer (validation, permission, not found) and each screen shows it; only
 // a 5xx or a read with no answer is a fault worth tracking.
-const isAnswer = (error: unknown): boolean => error instanceof ApiError && error.status < 500;
+export const isAnswer = (error: unknown): boolean =>
+  error instanceof ApiError && error.status < 500;
 
 /**
  * The query and mutation caches' onError: an ended session or a disabled account leaves through

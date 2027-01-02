@@ -70,6 +70,19 @@ export type ShortLinkSentDetail = z.infer<typeof shortLinkSentDetailSchema>;
 export const shortLinkPersonSchema = person.extend({ phone: z.string().nullable() });
 export type ShortLinkPerson = z.infer<typeof shortLinkPersonSchema>;
 
+/** GET /short-links/rules: the settings the server applies to a new or edited link (docs/19). */
+export const shortLinkRulesSchema = z.object({
+  /** Days a new link runs when no expiry is given. */
+  defaultDays: z.number(),
+  /** Days after its end before a link is deleted with its visits. */
+  purgeDays: z.number(),
+  /** The sites a link may open. */
+  hosts: z.array(z.string()),
+  /** Everyone who made a link; only for who sees every link (short_links.all). */
+  owners: z.array(z.object({ id: z.uuid(), name: z.string() })).optional(),
+});
+export type ShortLinkRules = z.infer<typeof shortLinkRulesSchema>;
+
 /** GET /public/short-links/:code: never the target. */
 export const shortLinkGateViewSchema = z.object({
   title: z.string().nullable(),

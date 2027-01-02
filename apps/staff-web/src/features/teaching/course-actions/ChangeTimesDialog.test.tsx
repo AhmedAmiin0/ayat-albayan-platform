@@ -98,4 +98,14 @@ describe('ChangeTimesDialog «تغيير موعد الحلقات» (owner 2026-1
     open('admin');
     expect(await screen.findByText(t.courseActions.errors.course_not_found)).toBeTruthy();
   });
+
+  it.each([
+    ['a shared course: who to take off first', { student: 'ليان', startsAt: MON }, 'ليان'],
+    ['without a name: shared, or into the next package', {}, t.booking.error.course_unattributed],
+  ])('refused, %s', async (_, tie, line) => {
+    apiSend.mockRejectedValue(new ApiError(409, { code: 'course_unattributed', ...tie }));
+    open('admin');
+    await swapAndNext();
+    expect((await screen.findByRole('alert')).textContent).toContain(line);
+  });
 });

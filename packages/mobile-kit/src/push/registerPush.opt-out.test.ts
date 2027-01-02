@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { setPushOptOut } from './device-key';
 import { registerPush } from './registerPush';
+import { WORDS } from './push-words.fixture';
 import { mockCall } from '@ab/testing/mock-call';
 
 // docs/50 §6: device opt-out keeps registerPush away (no prompt, no token, no PUT).
@@ -32,14 +33,14 @@ beforeEach(async () => {
 
 test('switched off on this device: no token is fetched and nothing is PUT', async () => {
   await setPushOptOut(true);
-  await registerPush();
+  await registerPush(WORDS);
   expect(Notifications.getDevicePushTokenAsync).not.toHaveBeenCalled();
   expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
   expect(mockApi.writes()).toHaveLength(0);
 });
 
 test('on (the default, and always in the staff app): the token is PUT', async () => {
-  await registerPush();
+  await registerPush(WORDS);
   expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalled();
   expect(mockApi.writes()).toContainEqual({
     method: 'PUT',

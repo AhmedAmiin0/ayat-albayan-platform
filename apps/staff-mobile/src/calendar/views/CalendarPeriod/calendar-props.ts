@@ -11,7 +11,10 @@ interface ScreenState<L> {
   pull: { refreshing: boolean; onRefresh: () => void };
 }
 
-type Own<L extends WeekLesson> = Pick<CalendarPeriodProps<L>, 'read' | 'lessons' | 'teacher'>;
+type Own<L extends WeekLesson> = Pick<
+  CalendarPeriodProps<L>,
+  'read' | 'lessons' | 'teacher' | 'word'
+>;
 
 /** A screen's calendar props: its read, lessons and teacher names; the rest from its state. */
 export const calendarProps = <L extends WeekLesson>(s: ScreenState<L>, own: Own<L>) => ({

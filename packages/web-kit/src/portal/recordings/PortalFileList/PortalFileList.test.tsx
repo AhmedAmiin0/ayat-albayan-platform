@@ -21,6 +21,8 @@ const voice = lessonFile({
   media: 'audio',
 });
 
+const other = lessonFile({ id: 'f3', title: 'جدول', mime: 'text/csv', media: 'file' });
+
 afterEach(() => {
   mockApi.reset('write');
   mockApi.reset('read');
@@ -53,14 +55,25 @@ describe('PortalFileList', () => {
     mockApi.onWrite(() => signed('https://files.example/n.m4a'));
     renderPortal(<PortalFileList studentId="s1" reportId={null} files={[voice]} />);
     expect(await screen.findByLabelText(F.kinds.voice_note, { selector: 'audio' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: F.open })).toBeNull();
+    expect(screen.queryByRole('button', { name: new RegExp(F.open) })).toBeNull();
   });
 
   it('opens a picture in the page viewer', async () => {
     mockApi.onWrite(() => signed('https://files.example/p.png'));
     renderPortal(<PortalFileList studentId="s1" reportId={null} files={[lessonFile()]} />);
     expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: F.open }));
+    fireEvent.click(screen.getByRole('button', { name: `${F.open} · ورقة الواجب` }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  it('offers the download of a file the viewer cannot draw, and no open button', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { assign, href: 'http://localhost/' });
+    mockApi.onWrite(() => signed('https://files.example/t.csv'));
+    renderPortal(<PortalFileList studentId="s1" reportId={null} files={[other]} />);
+    expect(screen.queryByRole('button', { name: new RegExp(F.open) })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: `${t.familyFiles.download} · جدول` }));
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('https://files.example/t.csv'));
+    vi.unstubAllGlobals();
   });
 });
