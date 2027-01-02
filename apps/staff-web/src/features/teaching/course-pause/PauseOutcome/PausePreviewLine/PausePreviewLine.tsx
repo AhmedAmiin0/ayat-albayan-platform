@@ -1,10 +1,11 @@
-import { t } from '@ab/web-kit';
+import { FormAlert, t } from '@ab/web-kit';
 import type { PausePreviewLineProps } from './PausePreviewLine.types';
 import { usePausePreviewLine } from './use-pause-preview-line';
 
 /** What the pause does to the lessons and the package, re-read as the dates change. */
 export function PausePreviewLine(props: PausePreviewLineProps) {
   const preview = usePausePreviewLine(props);
+  if (preview.refusal) return <FormAlert>{preview.refusal}</FormAlert>;
   if (preview.failed) return null;
   return (
     <div

@@ -32,7 +32,7 @@ interface Setup {
   /** The seat holder (one per chat); null = a free seat. */
   assistant?: string | null;
   familyOn?: boolean;
-  /** settings.teacher_student_messages_enabled. */
+  /** settings.teacher_student_chat_mode is 'app'. */
   teachersOn?: boolean;
 }
 
@@ -133,7 +133,7 @@ describe('ChannelNotify: who hears a chat message', () => {
     expect(push.notifyProfiles).not.toHaveBeenCalled();
   });
 
-  it('teacher_student_messages_enabled off: no teacher hears it (no push, no bell row)', async () => {
+  it('the WhatsApp chat mode: no teacher hears it (no push, no bell row)', async () => {
     const off = { teachersOn: false };
     expect(await toldIds('sales', off)).toEqual(['p-g', 'p-s']);
     expect(await toldIds('guardian', off)).toEqual(['p-s', 'p-a']);

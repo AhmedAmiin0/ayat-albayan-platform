@@ -11,7 +11,7 @@ import { TeacherFit } from '@/modules/people/teachers';
 import { aFit } from '@/modules/people/teachers/fit/testing/teacher-fit.fakes';
 import { SalesRepo } from '@/modules/sales/sales/shared';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
-import { BODY, CLASH, RULE_A, RULE_B, S1, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { BODY, CLASH, RULE_A, RULE_B, S1, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
 import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
 import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change.writer';
@@ -39,8 +39,16 @@ describe('POST /sales/booking/course/change and /booking/course/change', () => {
   const sales = { ownership: vi.fn() };
   const checker = { check: vi.fn() };
   const writer = { replay: vi.fn(), apply: vi.fn() };
-  const queries = { subscription: vi.fn(), rules: vi.fn(), others: vi.fn(), contacts: vi.fn(), teacherLink: vi.fn(), teacherMode: vi.fn() };
-  const lessons = { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn() };
+  const queries = {
+    subscription: vi.fn(),
+    rules: vi.fn(),
+    others: vi.fn(),
+    tie: vi.fn(),
+    contacts: vi.fn(),
+    teacherLink: vi.fn(),
+    teacherMode: vi.fn(),
+  };
+  const lessons = { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn(), elsewhere: vi.fn() };
   const post = (token: string, url: string, body: object) =>
     app.inject({ method: 'POST', url, payload: body, headers: { authorization: `Bearer ${token}` } });
 
@@ -73,6 +81,7 @@ describe('POST /sales/booking/course/change and /booking/course/change', () => {
     queries.others.mockResolvedValue([]);
     lessons.ofCourse.mockResolvedValue([]);
     lessons.openFrom.mockResolvedValue([]);
+    lessons.elsewhere.mockResolvedValue(0);
     lessons.held.mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21']));
     queries.contacts.mockResolvedValue([]);
     queries.teacherLink.mockResolvedValue(null);

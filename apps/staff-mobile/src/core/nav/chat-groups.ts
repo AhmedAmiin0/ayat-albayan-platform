@@ -44,7 +44,10 @@ const STUDENT_CHAT = /^\/(sales\/)?students\/channel\/[^/?]+|^\/teacher\/message
 /** The course wizard a paid package's push opens. */
 const COURSE = /^\/(sales\/)?inbox\/sales-course(\?|$)/;
 
-const IN_CHAT_GROUP: readonly RegExp[] = [THREAD, STUDENT_CHAT, COURSE];
+const CHATS: readonly RegExp[] = [THREAD, STUDENT_CHAT];
+const IN_CHAT_GROUP: readonly RegExp[] = [...CHATS, COURSE];
+
+export const isChatHref = (href: string): boolean => CHATS.some((route) => route.test(href));
 
 /** A pushed link that opens in a chat group: a chat itself, or the course wizard beside it. */
 export function isThreadHref(href: string): boolean {

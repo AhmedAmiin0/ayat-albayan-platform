@@ -63,6 +63,11 @@ describe('the course wizard’s draft from GET /sales/booking/course (owner 2026
     expect(courseDraft(COURSE_VIEW)?.course?.lessonsTotal).toBe(8);
   });
 
+  it('a student added to another course: the wizard shows the lessons the API still books', () => {
+    const shared = { ...COURSE_VIEW, subscription: { ...COURSE_SUB, lessons_to_book: 2 } };
+    expect(courseDraft(shared)?.course?.lessonsTotal).toBe(2);
+  });
+
   it('a plan package goes on the request; the day count is the view’s perWeek only', () => {
     const draft = courseDraft(COURSE_VIEW);
     if (!draft) throw new Error('no draft');

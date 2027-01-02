@@ -9,6 +9,7 @@ import { TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import { loadEnv } from '@/config/env/env';
 import { teacherAlerts } from './teacher-alert.plan';
 import { TeacherAlertRepo, type AlertLessonRow } from './teacher-alert.repo';
+import type { PlaceChanged } from './teacher-alert.types';
 import { alertV3, teacherNamed } from './teacher-alert.v3';
 
 /** The shared services TeacherAlert talks to (one injectable: constructors stay at ≤ 4 params). */
@@ -29,6 +30,8 @@ interface NewStudents {
   lessonIds: readonly string[];
   studentIds: readonly string[];
   kind: BookingKind;
+  /** A student added to, or taken off, lessons the teacher has already (R-SCH-13). */
+  change?: PlaceChanged;
 }
 
 /**
@@ -65,13 +68,13 @@ export class TeacherAlert {
     void this.deps.sender.kick();
   }
 
-  private async alert({ lessonIds, studentIds, kind }: NewStudents): Promise<void> {
+  private async alert({ lessonIds, studentIds, kind, change }: NewStudents): Promise<void> {
     if (lessonIds.length === 0) return;
     const [lessons, students] = await Promise.all([
       this.queries.lessons(lessonIds),
       this.queries.students(studentIds),
     ]);
-    const base = { lessons, students, kind, now: new Date() };
+    const base = { lessons, students, kind, change, now: new Date() };
     for (const { push } of teacherAlerts(base)) if (push) await this.deps.push.notifyProfiles(push);
     if (!(await this.deps.policy.isOn('teacher_new_student'))) return;
     const sendable = await this.queries.sendable();

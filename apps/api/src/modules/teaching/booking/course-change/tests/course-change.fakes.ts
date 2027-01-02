@@ -5,11 +5,21 @@ import { vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import type { StartBack } from '@/modules/finance/subscriptions';
 import { BookingSettings } from '@/modules/teaching/booking/booking.settings';
-import type { CourseLessonRepo } from './course-change.lessons';
-import { CourseChangePlanner } from './course-change.planner';
-import type { ChangeRule, CourseChangeRepo, CourseSub } from './course-change.repo';
-import { CourseChange, type ChangeActor } from './course-change.service';
-import type { CourseChangeDeps, CourseChangeWriter } from './course-change.writer';
+import type { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
+import { CourseChangePlanner } from '@/modules/teaching/booking/course-change/course-change.planner';
+import type {
+  ChangeRule,
+  CourseChangeRepo,
+  CourseSub,
+} from '@/modules/teaching/booking/course-change/course-change.repo';
+import {
+  CourseChange,
+  type ChangeActor,
+} from '@/modules/teaching/booking/course-change/course-change.service';
+import type {
+  CourseChangeDeps,
+  CourseChangeWriter,
+} from '@/modules/teaching/booking/course-change/course-change.writer';
 import type { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sales-booking.ownership';
 
 export const S1 = 'c0000000-0000-4000-8000-000000000001';
@@ -71,21 +81,21 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[]; fit?: Teacher
     subscription: vi.fn().mockResolvedValue(SUB),
     rules: vi.fn().mockResolvedValue(o.rules ?? [RULE_A, RULE_B]),
     others: vi.fn().mockResolvedValue([]),
-    contacts: vi
-      .fn()
-      .mockResolvedValue([
-        {
-          id: S1,
-          name: 'سهيلة',
-          guardian: { id: 'g1', phone_e164: '+966500000001', tz: 'Asia/Riyadh' },
-        },
-      ]),
+    tie: vi.fn().mockResolvedValue(null),
+    contacts: vi.fn().mockResolvedValue([
+      {
+        id: S1,
+        name: 'سهيلة',
+        guardian: { id: 'g1', phone_e164: '+966500000001', tz: 'Asia/Riyadh' },
+      },
+    ]),
     teacherLink: vi.fn().mockResolvedValue('https://meet.google.com/abc-defg-hij'),
     teacherMode: vi.fn().mockResolvedValue(null),
   };
   // Every Mon/Wed lesson up to the change point exists (none to project); the course used none yet.
   const lessons = {
     ofCourse: vi.fn().mockResolvedValue([]),
+    elsewhere: vi.fn().mockResolvedValue(0),
     openFrom: vi.fn().mockResolvedValue([{ id: 'l9', status: 'scheduled', rule_id: 'ra' }]),
     held: vi.fn().mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21'])),
   };

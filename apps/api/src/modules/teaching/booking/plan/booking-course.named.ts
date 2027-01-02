@@ -43,3 +43,13 @@ export function assertBookable(facts: { booked: boolean; remaining: number }): v
     check(facts.remaining <= 0, HttpStatus.CONFLICT, 'course_finished'),
   ]);
 }
+
+/**
+ * The lessons the course gets: the count both wizards show (lessons_to_book), else the balance's.
+ * 409 course_exists when each one left has its date on a shared course.
+ */
+export function lessonsLeft(sub: CourseSubscription, remaining: number): number {
+  const left = sub.lessons_to_book ?? remaining;
+  refuseFirst([check(remaining > 0 && left <= 0, HttpStatus.CONFLICT, 'course_exists')]);
+  return left;
+}

@@ -38,7 +38,7 @@ describe('PushService.notifyProfiles (R-NOT-01, R-NOT-03)', () => {
     expect(rows[0]).toMatchObject({ body: 'سهيلة: أول حلقة الأحد 4 أكتوبر 17:00', data: { kind: 'new_student', lessonId: 'lesson-1', studentId: STUDENT } });
     expect(transport).toHaveBeenCalledTimes(1);
     expect(send.mock.calls).toEqual([
-      ['t1', { title: 'طالب جديد في حلقاتك', body: 'سهيلة: أول حلقة الأحد 4 أكتوبر 17:00', url: '/teacher/calendar', tag: 'new_student:lesson-1' }],
+      ['t1', { title: 'طالب جديد في حلقاتك', body: 'سهيلة: أول حلقة الأحد 4 أكتوبر 17:00', url: '/teacher/calendar', tag: 'new_student:lesson-1', urgency: 'normal' }],
       ['a1', expect.objectContaining({ url: `/admin/students/${STUDENT}` })],
     ]);
   });

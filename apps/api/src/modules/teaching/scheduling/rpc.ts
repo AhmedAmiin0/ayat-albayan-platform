@@ -2,6 +2,7 @@ import type { Database } from '@ab/db';
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { Db } from '@/common/db/db.module';
 import { pgError, raisedAs, type PgErrorMap } from '@/common/db/errors';
+import { sharedRefusal } from '@/common/rules/course-tie';
 import { badRequest, conflict } from '@/common/http/errors';
 
 type RpcResult = { data: unknown; error: PostgrestError | null };
@@ -46,6 +47,6 @@ export const rpcError = (error: PostgrestError): Error => pgError(error, LESSON_
  */
 export async function callRpc(db: Db, fn: RpcName, args: Record<string, unknown>): Promise<unknown> {
   const { data, error } = await (db as unknown as UntypedRpc).rpc(fn, args);
-  if (error) throw rpcError(error);
+  if (error) throw (await sharedRefusal(db, error)) ?? rpcError(error);
   return data;
 }

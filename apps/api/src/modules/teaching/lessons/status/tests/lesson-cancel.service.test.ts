@@ -71,7 +71,7 @@ describe('LessonCancelService.cancel (R-SCH-07)', () => {
     expect(ids).toEqual([LESSON_ID, 'l2']);
     expect(queries.openOfRule).toHaveBeenCalledWith(RULE_ID, new Date('2026-10-04T14:00:00Z'));
     const change = appliedChange(writer);
-    expect(change?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-03' });
+    expect(change?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-03', take: 'cancel' });
     expect(change?.changes.map((c: { to_status: string }) => c.to_status)).toEqual(['cancelled_by_teacher', 'cancelled_by_teacher']);
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ entity: 'schedule_rules', action: 'cancel' }));
   });
@@ -106,7 +106,7 @@ describe('LessonCancelService.cancelRule — POST /schedule-rules/:id/cancel', (
     queries.openOfRule.mockResolvedValue([LATER]);
     expect(await service.cancelRule({ ruleId: RULE_ID, body: { by: 'admin', reason: 'انسحب' }, actor: ADMIN })).toEqual(['l2']);
     expect(queries.openOfRule).toHaveBeenCalledWith(RULE_ID, new Date('2026-10-03T21:00:00Z'));
-    expect(appliedChange(writer)?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-03' });
+    expect(appliedChange(writer)?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-03', take: 'cancel' });
   });
 
   it('an explicit from date, and a rule with nothing left still ends', async () => {

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { registerPush } from './registerPush';
+import { WORDS } from './push-words.fixture';
 import { lessonCallPort } from './lesson-call/lesson-call.registry';
 import { noopLessonCall } from './lesson-call/lesson-call.noop.adapter';
 import { bySend, mockCall } from '@ab/testing/mock-call';
@@ -48,7 +49,7 @@ beforeEach(async () => {
 
 test('a build with the call module: PUT says callScreen, and the full-screen answer', async () => {
   withCall(true);
-  await registerPush();
+  await registerPush(WORDS);
   expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', {
     token: TOKEN,
     devicePushToken: 'fcm-token-1',
@@ -59,7 +60,7 @@ test('a build with the call module: PUT says callScreen, and the full-screen ans
 
 test('Android 14+ with full-screen intents off: callScreen true, fullScreenOk false', async () => {
   withCall(false);
-  await registerPush();
+  await registerPush(WORDS);
   expect(mockApiSend).toHaveBeenCalledWith(
     'PUT',
     '/me/push-tokens',
@@ -68,7 +69,7 @@ test('Android 14+ with full-screen intents off: callScreen true, fullScreenOk fa
 });
 
 test('no module (iOS, an older build): the PUT says nothing of the call screen', async () => {
-  await registerPush();
+  await registerPush(WORDS);
   expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', {
     token: TOKEN,
     devicePushToken: 'fcm-token-1',

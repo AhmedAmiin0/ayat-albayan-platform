@@ -5,6 +5,13 @@ import type { ScheduleChange, ScheduleChangeListener } from './schedule-change';
 export type { ScheduleChange } from './schedule-change';
 export { PackageEvents } from './package-events';
 
+/** A student was taken off lessons that go on for the others: the earliest of them, if any. */
+export interface StudentLeft {
+  firstLessonId: string | undefined;
+  studentId: string;
+}
+type StudentLeftListener = (left: StudentLeft) => Promise<void>;
+
 export type LessonsChangedListener = (lessonIds: readonly string[]) => Promise<void>;
 
 /**
@@ -19,6 +26,7 @@ export class LessonEvents {
   private readonly log = new Logger(LessonEvents.name);
   private readonly listeners: LessonsChangedListener[] = [];
   private readonly scheduleListeners: ScheduleChangeListener[] = [];
+  private readonly leftListeners: StudentLeftListener[] = [];
 
   onChanged(listener: LessonsChangedListener): void {
     this.listeners.push(listener);
@@ -33,6 +41,19 @@ export class LessonEvents {
         this.log.error(`lessons-changed listener failed: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
+  }
+
+  /** The classroom subscribes here: who left a lesson leaves its room. */
+  onStudentLeft(listener: StudentLeftListener): void {
+    this.leftListeners.push(listener);
+  }
+
+  /** After the commit. Never throws: the change is stored, and a later join is refused anyway. */
+  async studentLeft(left: StudentLeft): Promise<void> {
+    for (const listener of this.leftListeners)
+      await listener(left).catch((e: unknown) => {
+        this.log.error(`student-left listener failed: ${e instanceof Error ? e.message : String(e)}`);
+      });
   }
 
   /** The schedule-change notices (ScheduleNotices) subscribe here. */

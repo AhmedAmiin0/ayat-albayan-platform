@@ -61,3 +61,12 @@ test('the review and the done screen end the course on its 7th lesson (total −
   expect(await screen.findByText(t.booking.booked)).toBeTruthy();
   expect(screen.getByText(ends)).toBeTruthy();
 });
+
+test('a student added to another course: the review ends on the last lesson still to book', async () => {
+  const left = { ...subscription, lessons_used_before: 0, lessons_to_book: 2 };
+  mockApi.onRead(byPath(fakeCourseApi(courseView({ subscription: left })).fetch));
+  await renderWithQuery(<CourseScreen />, salesClient());
+  await walkToReview();
+  const ends = counted(t.booking.courseEnds, 2).replace('{date}', localDay('2026-10-08'));
+  expect(await screen.findByText(ends)).toBeTruthy();
+});

@@ -17,3 +17,25 @@ describe('TrialDateRepo error paths: the answer a failed query gives today', () 
     expect(await answerOfRejection(new TrialDateRepo(db).student('s1'))).toEqual(FAILED);
   });
 });
+
+describe('TrialDateRepo.trialLessons', () => {
+  it('the trials booked here, then the imported ones; never a place that is merely free', async () => {
+    const own = { lesson: { id: 'a' } };
+    const old = { lesson: { id: 'b' } };
+    const t = fakeDb({ lesson_students: [{ data: [own] }, { data: [old] }] });
+    expect(await new TrialDateRepo(t.db).trialLessons('s1')).toEqual([own, old]);
+    const asked = t.calls.filter((c) => c.method === 'eq').map((c) => c.args);
+    expect(asked).toContainEqual(['chargeable', false]);
+    expect(asked).toContainEqual(['counted', true]);
+  });
+
+  it('either read failing is an error, not a student without a trial', async () => {
+    const failed = { error: PG_ERRORS.other };
+    const first = fakeDb({ lesson_students: [failed] });
+    expect(await answerOfRejection(new TrialDateRepo(first.db).trialLessons('s1'))).toEqual(FAILED);
+    const second = fakeDb({ lesson_students: [{ data: [] }, failed] });
+    expect(await answerOfRejection(new TrialDateRepo(second.db).trialLessons('s1'))).toEqual(
+      FAILED,
+    );
+  });
+});

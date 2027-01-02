@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { registerPush } from './registerPush';
+import { WORDS } from './push-words.fixture';
 import { ensureAttendCategory, ensureRingChannel } from './ring-channel';
 import { bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -38,7 +39,7 @@ beforeEach(async () => {
 
 test('the channel exists: PUT says ringChannel true; the buttons are set before the token', async () => {
   jest.mocked(ensureRingChannel).mockResolvedValueOnce(true);
-  await registerPush();
+  await registerPush(WORDS);
   expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', { token: TOKEN, devicePushToken: 'fcm-token-1', ringChannel: true });
   const category = jest.mocked(ensureAttendCategory).mock.invocationCallOrder[0] ?? 0;
   const token = jest.mocked(Notifications.getExpoPushTokenAsync).mock.invocationCallOrder[0] ?? 0;
@@ -46,7 +47,7 @@ test('the channel exists: PUT says ringChannel true; the buttons are set before 
 });
 
 test('no channel (iOS, or not made): the PUT says nothing of it', async () => {
-  await registerPush();
+  await registerPush(WORDS);
   expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', {
     token: TOKEN,
     devicePushToken: 'fcm-token-1',

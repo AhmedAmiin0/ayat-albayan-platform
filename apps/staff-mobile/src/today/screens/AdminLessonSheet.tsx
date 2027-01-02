@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { LessonDetailsSheet, LessonRowActions } from '@/calendar';
 import { JoinAround } from '@/classroom';
 import { EditTimeSheet } from '@/edit-time';
-import { RescheduleSheet } from '@/teaching';
+import { RescheduleSheet, StudentPlaceActions } from '@/teaching';
 import type { useLessonAction } from '@/today/lib/use-lesson-action';
 
 interface AdminLessonSheetProps {
@@ -35,6 +35,7 @@ export function AdminLessonSheet(props: AdminLessonSheetProps) {
             onEditTime={setEditing}
             onLeave={onClose}
           />
+          <StudentPlaceActions lesson={l} />
         </JoinAround>
       )}
       sheets={

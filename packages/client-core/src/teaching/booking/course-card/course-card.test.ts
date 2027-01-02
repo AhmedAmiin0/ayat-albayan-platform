@@ -2,7 +2,14 @@ import { courseCardSchema } from '@ab/shared';
 import { mockCall } from '@ab/testing/mock-call';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../core/http';
-import { courseAwaited, courseExtendErrorCode, extendOffered, readLessonAt, statusRoute } from './course-card';
+import {
+  courseAwaited,
+  courseExtendErrorCode,
+  extendOffered,
+  hasCardLessons,
+  readLessonAt,
+  statusRoute,
+} from './course-card';
 
 const CARD = {
   subscriptionId: 'sub1',
@@ -32,6 +39,19 @@ describe('«الدورة والباقة» paths and rules (owner 2026-11-17)', (
     expect(courseAwaited({ ...open, package: null })).toBe(false);
     expect(courseAwaited(courseCardSchema.parse(CARD))).toBe(false);
     expect(courseAwaited(undefined)).toBe(false);
+  });
+
+  it('a student on a shared course books only the lessons without a date', () => {
+    const pkg = { lessonsTotal: 8, used: 0, left: 8, paid: 1, owed: 1, currency: 'SAR' };
+    const held = { ...pkg, status: 'active', projectedEndAt: null };
+    const card = (toBook: number | null) =>
+      courseCardSchema.parse({
+        ...{ ...CARD, course: null, package: held, shared: { toBook, courses: [] } },
+      });
+    expect([card(2), card(0), card(null)].map(courseAwaited)).toEqual([true, false, true]);
+    const own = courseCardSchema.parse(CARD);
+    const shown = [card(2), own, { ...own, course: null }, undefined].map(hasCardLessons);
+    expect(shown).toEqual([true, true, false, false]);
   });
 
   it('«موقوف مؤقتًا» opens the pause, «متوقف» the stop, the rest are set at once', () => {

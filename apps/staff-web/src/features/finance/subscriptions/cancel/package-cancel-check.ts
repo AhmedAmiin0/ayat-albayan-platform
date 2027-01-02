@@ -17,11 +17,16 @@ export const packageCancelCheckQuery = (subscriptionId: string) =>
 export const cancelPackageWithLessons = (subscriptionId: string, body: SubscriptionCancel) =>
   packageCancel.cancel({ subscriptionId, body }).then((done) => done.cancelledLessons);
 
+const UNCHECKED = { lessons: null, block: null, shared: null };
+
 /** What the confirmation shows: the booked count (null until the check answers) and its state. */
 export function usePackageCancelCheck(subscriptionId: string) {
   const check = useQuery(packageCancelCheckQuery(subscriptionId));
+  const found = check.data ?? UNCHECKED;
   return {
-    booked: check.data?.lessons ?? null,
+    booked: found.lessons,
+    isShared: found.block === 'course_unattributed',
+    shared: found.shared ?? null,
     // A check that failed to refresh still holds its old answer, which clears nothing.
     allowed: !check.isError && check.data?.block === null,
     loading: check.isLoading,

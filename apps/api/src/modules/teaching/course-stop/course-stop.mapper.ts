@@ -9,6 +9,8 @@ const planSchema = z.object({
   rule_ids: z.array(z.string()),
   lessons: z.array(z.object({ id: z.string(), status: z.string() })),
   unattributed: z.boolean(),
+  /** Who shares the course, as course_tie answers it (migration 20261230000120). */
+  tie: z.unknown().optional(),
 });
 export type StopPlan = z.infer<typeof planSchema>;
 export const stopPlan = (data: unknown): StopPlan => planSchema.parse(data);

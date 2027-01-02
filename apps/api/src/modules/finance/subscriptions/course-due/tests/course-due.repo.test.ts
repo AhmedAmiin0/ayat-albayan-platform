@@ -47,6 +47,25 @@ describe('CourseDueRepo (owner 2026-11-06)', () => {
     expect(await new CourseDueRepo(t.db).unbooked('a', NOW)).toBeNull();
   });
 
+  it("unbooked: a student on another family's running weekly lessons is not told to book", async () => {
+    const rule = { starts_on: '2026-01-01', ends_on: null, package: '8', status: 'active' };
+    const on = (owner: string) => ({
+      subscriptions: [{ data: row('a') }],
+      schedule_rule_students: [
+        { data: [{ student_id: 'st-a', rule: { ...rule, sub: { student_id: owner } } }] },
+      ],
+    });
+    expect(await new CourseDueRepo(fakeDb(on('st-other')).db).unbooked('a', NOW)).toBeNull();
+    // Days of the student's own earlier package say nothing about the new one.
+    expect(await new CourseDueRepo(fakeDb(on('st-a')).db).unbooked('a', NOW)).not.toBeNull();
+  });
+
+  it('a free place on weekly lessons uses no package: only counted ones are read', async () => {
+    const t = fakeDb({ subscriptions: [{ data: row('a') }], schedule_rule_students: [{ data: [] }] });
+    expect(await new CourseDueRepo(t.db).unbooked('a', NOW)).not.toBeNull();
+    expect(t.argsOf('schedule_rule_students', 'eq')).toEqual(['counted', true]);
+  });
+
   it('overdue: active 2 h+ (latest activation), no course, not on a running imported course', async () => {
     const t = fakeDb({
       audit_log: [{ data: [

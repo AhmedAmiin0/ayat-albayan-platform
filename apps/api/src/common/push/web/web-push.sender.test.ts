@@ -40,8 +40,13 @@ const vapid = (): VapidKeys => {
   e.generateKeys();
   return { publicKey: e.getPublicKey('base64url'), privateKey: e.getPrivateKey('base64url'), subject: 'mailto:ops@example.com' };
 };
-const PAYLOAD = { title: 'طالب جديد في حلقاتك', body: 'x'.repeat(300), url: '/teacher/calendar', tag: 'new_student:l1' };
+const PAYLOAD = { title: 'طالب جديد في حلقاتك', body: 'x'.repeat(300), url: '/teacher/calendar', tag: 'new_student:l1', urgency: 'normal' as const };
 const FCM = 'https://fcm.googleapis.com/fcm/send/abc';
+/** The payload as that browser reads it. */
+const readBy = ({ ua, auth }: ReturnType<typeof browser>, body: Buffer = Buffer.alloc(0)) =>
+  JSON.parse(
+    decryptPayload(body, { privateKey: ua.getPrivateKey(), auth }).toString(),
+  ) as typeof PAYLOAD;
 
 describe('WebPushSender (R-NOT-02)', () => {
   it('off (no WEB_PUSH_* keys): no read, no transport call', async () => {
@@ -61,12 +66,7 @@ describe('WebPushSender (R-NOT-02)', () => {
     expect(req?.url).toBe(FCM);
     expect(req?.headers).toMatchObject({ 'content-encoding': 'aes128gcm', ttl: '86400' });
     expect(req?.headers['authorization']).toMatch(/^vapid t=.+, k=.+$/);
-    const shown = JSON.parse(
-      decryptPayload(req?.body ?? Buffer.alloc(0), {
-        privateKey: b.ua.getPrivateKey(),
-        auth: b.auth,
-      }).toString(),
-    ) as typeof PAYLOAD;
+    const shown = readBy(b, req?.body);
     expect(shown).toMatchObject({
       title: PAYLOAD.title,
       url: '/teacher/calendar',
@@ -81,10 +81,18 @@ describe('WebPushSender (R-NOT-02)', () => {
     const transport = vi.fn<WebPushTransport>(async () => ({ status: 201 }));
     const body = `${'ا'.repeat(238)}🌙🌙🌙`;
     await new WebPushSender(db, transport, vapid).send('p1', { ...PAYLOAD, body });
-    const sent = transport.mock.calls[0]?.[0].body ?? Buffer.alloc(0);
-    const keys = { privateKey: b.ua.getPrivateKey(), auth: b.auth };
-    const shown = JSON.parse(decryptPayload(sent, keys).toString()) as typeof PAYLOAD;
+    const shown = readBy(b, transport.mock.calls[0]?.[0].body);
     expect(shown.body).toBe(`${'ا'.repeat(238)}🌙…`);
+  });
+
+  it.each(['high', 'normal'] as const)('%s urgency: told to the push service, not the page', async (urgency) => {
+    const b = browser();
+    const { db } = fakeDb([{ id: 's1', endpoint: FCM, ...b.keys }]);
+    const transport = vi.fn<WebPushTransport>(async () => ({ status: 201 }));
+    await new WebPushSender(db, transport, vapid).send('p1', { ...PAYLOAD, urgency });
+    const req = transport.mock.calls[0]?.[0];
+    expect(req?.headers).toMatchObject({ urgency });
+    expect(Object.keys(readBy(b, req?.body))).toEqual(['title', 'body', 'url', 'tag']);
   });
 
   it('400/403/404/410/413 delete the subscription; 401, 429 and 500 keep it', async () => {
