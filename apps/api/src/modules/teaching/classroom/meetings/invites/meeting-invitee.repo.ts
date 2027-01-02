@@ -93,6 +93,26 @@ export class MeetingInviteeRepo {
     return family && { id: family.id, name: family.name, tz: family.tz };
   }
 
+  /**
+   * An active teacher with an enabled teacher login: picked from the staff by profile, or the one
+   * a typed number is on record for.
+   */
+  async isTeacher(i: { profile_id: string | null; phone_e164: string | null }): Promise<boolean> {
+    const [column, value] = i.profile_id
+      ? (['profile_id', i.profile_id] as const)
+      : (['phone_e164', i.phone_e164] as const);
+    if (!value) return false;
+    const found = rows(await this.db
+      .from('teachers')
+      .select('id, login:profiles!teachers_profile_id_fkey!inner(role)')
+      .eq(column, value)
+      .eq('status', 'active')
+      .eq('login.role', 'teacher')
+      .is('login.disabled_at', null)
+      .limit(1));
+    return found.length > 0;
+  }
+
   /** The creator's tz: the time of an invitation to an unknown number reads in it. */
   async profileTz(profileId: string): Promise<string | null> {
     const data = maybe(await this.db.from('profiles').select('tz').eq('id', profileId).maybeSingle());

@@ -44,7 +44,8 @@ export function meetingServices(settings: Partial<AcademySettings> = {}) {
     m.sender as unknown as MessageSender,
     m.threads as unknown as ThreadMessagesRepo,
   );
-  const links = new MeetingLinks(ORIGIN, FAMILY_ORIGIN, readerOf(ClassroomSettings, settings));
+  const reader = readerOf(ClassroomSettings, settings);
+  const links = new MeetingLinks(ORIGIN, FAMILY_ORIGIN, reader, picks);
   const flow = new MeetingInviteFlow(invitees, sender, links);
   const resolver = new MeetingInviteeResolver(picks, new MeetingInvitePolicies(m.teacherScopes as unknown as TeacherScopes));
   const meetings = new InternalMeetingsService(queries, new LivekitApi(CONFIG, post), ORIGIN);

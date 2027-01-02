@@ -1,36 +1,54 @@
-import { meetingLinkPath } from '@ab/shared';
+import { meetingLinkPath, staffMeetingLinkPath } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
+import { apiPublicOrigin } from '@/common/http/public-origin';
 import {
   CLASSROOM_WEB_ORIGIN,
   FAMILY_WEB_ORIGIN,
 } from '@/modules/teaching/classroom/classroom.config';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
+import { MeetingInviteeRepo } from './meeting-invitee.repo';
 import type { StoredInvitee } from './meeting-invitees.repo';
 
-type LinkOwner = Pick<StoredInvitee, 'kind' | 'meeting_id' | 'student_id'>;
+type StaffOwner = Pick<StoredInvitee, 'profile_id' | 'phone_e164'>;
+type LinkOwner = StaffOwner & Pick<StoredInvitee, 'kind' | 'meeting_id' | 'student_id'>;
 
-/** A meeting's links: the web's /m/<token>; a student's own may open the family app. */
+/** A meeting's links: the web's /m/<token>; a student's or a teacher's own may open an app. */
 @Injectable()
 export class MeetingLinks {
   constructor(
     @Inject(CLASSROOM_WEB_ORIGIN) private readonly origin: string,
     @Inject(FAMILY_WEB_ORIGIN) private readonly familyOrigin: string | null,
     @Inject(ClassroomSettings) private readonly settings: ClassroomSettings,
+    @Inject(MeetingInviteeRepo) private readonly people: Pick<MeetingInviteeRepo, 'isTeacher'>,
   ) {}
 
   shared(token: string): string {
     return `${this.origin}/m/${token}`;
   }
 
-  /**
-   * An invitee's personal link, new or resent. A student's is on the family host only while
-   * settings.family_meeting_links_in_app is on and that host is known (docs/81 §6).
-   */
+  /** An invitee's personal link, new or resent: the one their app opens, else the shared shape. */
   async personal(invitee: LinkOwner, token: string): Promise<string> {
+    const own = invitee.kind === 'student' ? this.family(invitee, token) : this.staff(invitee, token);
+    return (await own) ?? this.shared(token);
+  }
+
+  /**
+   * A teacher's: under the api host, whose /join/ the installed staff app claims (docs/72 Part 6).
+   * null for everyone else: until its next script that app opens /join/ for a teacher alone.
+   */
+  async staff(invitee: StaffOwner, token: string): Promise<string | null> {
+    const teacher = await this.people.isTeacher(invitee);
+    return teacher ? `${apiPublicOrigin()}${staffMeetingLinkPath(token)}` : null;
+  }
+
+  /**
+   * A student's is on the family host only while settings.family_meeting_links_in_app is on and
+   * that host is known (docs/81 §6).
+   */
+  private async family(invitee: LinkOwner, token: string): Promise<string | null> {
     const { meeting_id: meetingId, student_id: studentId } = invitee;
-    if (invitee.kind !== 'student' || !studentId || !this.familyOrigin) return this.shared(token);
+    if (!studentId || !this.familyOrigin) return null;
     const { family_meeting_links_in_app: inApp } = await this.settings.read();
-    const path = meetingLinkPath({ token, meetingId, studentId });
-    return inApp ? `${this.familyOrigin}${path}` : this.shared(token);
+    return inApp ? `${this.familyOrigin}${meetingLinkPath({ token, meetingId, studentId })}` : null;
   }
 }

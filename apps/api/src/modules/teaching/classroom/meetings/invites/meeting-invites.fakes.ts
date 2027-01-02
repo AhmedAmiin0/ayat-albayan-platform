@@ -72,6 +72,7 @@ export const pickQueries = () => ({
   teacherStudentIds: vi.fn().mockResolvedValue([]),
   assistantStudentIds: vi.fn().mockResolvedValue([]),
   guardianByPhone: vi.fn().mockResolvedValue(null),
+  isTeacher: vi.fn().mockResolvedValue(false),
   profileTz: vi.fn().mockResolvedValue('Africa/Cairo'),
 });
 

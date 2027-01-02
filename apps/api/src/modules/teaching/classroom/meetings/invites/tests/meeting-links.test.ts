@@ -1,5 +1,5 @@
-import { linkRowOf, meetingLinkOf } from '@ab/shared';
-import { describe, expect, it } from 'vitest';
+import { linkRowOf, meetingLinkOf, staffMeetingTokenOf } from '@ab/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { familyWebOrigin } from '@/modules/teaching/classroom/classroom.config';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
@@ -11,13 +11,16 @@ const M = '33333333-3333-4333-8333-333333333333';
 const S = '11111111-1111-4111-8111-111111111111';
 const TOKEN = newMeetingToken();
 const FAMILY = 'https://family.ayatalbayan.com';
-const student = { kind: 'student', meeting_id: M, student_id: S };
+const student = { kind: 'student', meeting_id: M, student_id: S, profile_id: null, phone_e164: null };
+const isTeacher = vi.fn().mockResolvedValue(false);
 const links = (on: boolean, family: string | null = FAMILY) =>
   new MeetingLinks(
     LINK_ORIGIN,
     family,
     readerOf(ClassroomSettings, { family_meeting_links_in_app: on }),
+    { isTeacher },
   );
+const nobody = { profile_id: null, phone_e164: null };
 
 describe('MeetingLinks (docs/81 §6)', () => {
   it('a student’s invitation opens the family app while the setting is on', async () => {
@@ -33,13 +36,43 @@ describe('MeetingLinks (docs/81 §6)', () => {
     expect(await links(true, null).personal(student, TOKEN)).toBe(web);
   });
 
-  it('a typed phone’s, a staff member’s and the general link stay /m/', async () => {
+  it('a typed phone’s and the general link stay /m/', async () => {
     const on = links(true);
-    for (const kind of ['phone', 'staff']) {
-      const invitee = { kind, meeting_id: M, student_id: null };
-      expect(await on.personal(invitee, TOKEN)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
-    }
+    const invitee = { ...nobody, kind: 'phone', meeting_id: M, student_id: null };
+    expect(await on.personal(invitee, TOKEN)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
     expect(linkRowOf(on.shared(TOKEN))).toMatchObject({ ...SHARED_LINK, prefix: '/m/' });
+  });
+});
+
+describe('MeetingLinks for a teacher (docs/72 Part 6)', () => {
+  const picked = { ...nobody, kind: 'staff', meeting_id: M, student_id: null, profile_id: S };
+  const typed = { ...picked, kind: 'phone', profile_id: null, phone_e164: '+201000000101' };
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    isTeacher.mockReset().mockResolvedValue(false);
+  });
+
+  it('picked from the staff or typed by number: a link the installed staff app claims', async () => {
+    vi.stubEnv('API_PUBLIC_URL', 'https://api.ayatalbayan.com');
+    isTeacher.mockResolvedValue(true);
+    for (const link of [
+      await links(false).staff(picked, TOKEN),
+      await links(false).personal(typed, TOKEN),
+    ]) {
+      expect(linkRowOf(link ?? '')).toMatchObject({ app: 'staff', claimed: true });
+      expect(staffMeetingTokenOf(link?.split('/').at(-1) ?? '')).toBe(TOKEN);
+    }
+    expect(isTeacher.mock.calls).toEqual([[picked], [typed]]);
+  });
+
+  it('any other staff member: no link of their own, since their app opens none', async () => {
+    expect(await links(true).staff(picked, TOKEN)).toBeNull();
+  });
+
+  it('a family’s link never asks who is a teacher', async () => {
+    await links(true).personal(student, TOKEN);
+    await links(false).personal(student, TOKEN);
+    expect(isTeacher).not.toHaveBeenCalled();
   });
 });
 

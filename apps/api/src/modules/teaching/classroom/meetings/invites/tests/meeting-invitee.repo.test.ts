@@ -38,6 +38,32 @@ describe('MeetingInviteeQueries.guardianByPhone (a typed number)', () => {
   });
 });
 
+describe('MeetingInviteeRepo.isTeacher: whose app opens a /join/ link', () => {
+  const asked = (f: ReturnType<typeof fakeDb>) =>
+    f.calls.filter((c) => c.table === 'teachers' && c.method !== 'limit').map((c) => c.args);
+
+  it('an active teacher with an enabled teacher login, by the login or the number', async () => {
+    const f = fakeDb({ teachers: [{ data: [{ id: 't1' }] }] });
+    const invitee = { profile_id: 'p1', phone_e164: null };
+    expect(await new MeetingInviteeRepo(f.db).isTeacher(invitee)).toBe(true);
+    expect(asked(f)).toContainEqual(['profile_id', 'p1']);
+    expect(asked(f)).toContainEqual(['status', 'active']);
+    expect(asked(f)).toContainEqual(['login.role', 'teacher']);
+    expect(asked(f)).toContainEqual(['login.disabled_at', null]);
+    const typed = fakeDb({ teachers: [{ data: [] }] });
+    const number = { profile_id: null, phone_e164: '+201000000101' };
+    expect(await new MeetingInviteeRepo(typed.db).isTeacher(number)).toBe(false);
+    expect(asked(typed)).toContainEqual(['phone_e164', '+201000000101']);
+  });
+
+  it('an invitee with neither is nobody’s teacher, with no read', async () => {
+    const f = fakeDb({});
+    const invitee = { profile_id: null, phone_e164: null };
+    expect(await new MeetingInviteeRepo(f.db).isTeacher(invitee)).toBe(false);
+    expect(f.trips).toEqual([]);
+  });
+});
+
 describe('MeetingInviteeRepo error paths: the answer a failed query gives today', () => {
   it('a unique violation is 409 duplicate', async () => {
     const { db } = fakeDb({ profiles: [{ error: PG_ERRORS.unique }] });
