@@ -1,12 +1,15 @@
 import { globSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 
-/** Measures time: on a machine shared by several runs it is red without a mistake. */
-const isTimed = (test: string): boolean => test.endsWith('.timing.test.ts');
+/**
+ * Red without a mistake: one that measures time, on a machine shared by several runs, and one that
+ * reads a migration, in the copy of a single workspace that Stryker runs.
+ */
+const isUnfit = (test: string): boolean => /\.(timing|migration)\.test\.ts$/.test(test);
 
 /** All tests in the closest folder (or `tests/` there) that has some. */
 function near(file: string, cwd: string, folder = dirname(file)): string[] {
-  const tests = globSync(`${folder}/{,tests/}*.test.ts`, { cwd }).filter((test) => !isTimed(test));
+  const tests = globSync(`${folder}/{,tests/}*.test.ts`, { cwd }).filter((test) => !isUnfit(test));
   return tests.length > 0 || folder === '.' ? tests : near(file, cwd, dirname(folder));
 }
 
