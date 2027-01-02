@@ -40,7 +40,7 @@ export function StudentPlaceForm(props: StudentPlaceFormProps) {
         >
           {place.isSaving ? t.common.saving : text.submit}
         </Button>
-        <Button type="button" variant="secondary" onClick={props.onBack}>
+        <Button type="button" variant="secondary" disabled={place.isSaving} onClick={props.onBack}>
           {t.lessons.back}
         </Button>
       </ButtonRow>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { t, Field, FilterPills, ErrorLine } from '@ab/mobile-kit';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
+import { EverybodyNote } from '@/teaching';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 
 type Scope = CancelRequest['scope'];
@@ -31,6 +32,7 @@ export function CancelLesson({ lesson, onSubmit, onClose, busy = false }: Cancel
   };
   return (
     <View style={{ gap: 10 }}>
+      <EverybodyNote kind="cancel" students={lesson.students} placed={lesson} />
       {/* A lesson outside a series cannot cancel later ones (the API answers 400 no_rule). */}
       {lesson.rule_id ? (
         <View style={{ gap: 6 }}>

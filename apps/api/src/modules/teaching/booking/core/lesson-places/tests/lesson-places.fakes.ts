@@ -66,6 +66,7 @@ export function placesHarness() {
       lesson: vi.fn(async () => LESSON_ROW),
       targets: vi.fn(async () => TARGETS),
       students: vi.fn(async (): Promise<object[]> => []),
+      removedBefore: vi.fn(async () => false),
       change: vi.fn(async () => ({ lessons: [LESSON, NEXT], replayed: false })),
     },
     facts: {

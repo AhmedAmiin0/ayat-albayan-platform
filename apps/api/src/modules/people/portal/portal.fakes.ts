@@ -19,8 +19,8 @@ import { StudentLinkRepo } from '@/modules/teaching/classroom/student-link/stude
 import { PortalHistoryRepo } from './history/portal-history.repo';
 import { ChatNumber } from './home/chat-number';
 import { PortalGuardianRepo } from './home/portal-guardian.repo';
-import type { PortalOneLesson, PortalRequestRow } from './lessons/portal-lessons.repo';
-import { PortalLessonsRepo } from './lessons/portal-lessons.repo';
+import { PortalLessonsRepo, type PortalOneLesson, type PortalRequestRow } from './lessons/portal-lessons.repo';
+import { LessonReturnsRepo } from './lessons/lesson-returns.repo';
 import { PortalJoinRepo } from './join/portal-join.repo';
 import type { PortalJoinRow } from './join/portal-join.types';
 import { PortalPackageRepo } from './package/portal-package.repo';
@@ -97,7 +97,7 @@ export async function portalApp() {
     sentLessons: vi.fn(async () => new Map([[L1, R1]])),
     texts: vi.fn(async () => ({ homework: ' سورة الملك ', next_plan: '' })),
   };
-  const { money, packages, history } = familyFakes();
+  const { money, packages, history, returns } = familyFakes();
   const roomLessons = () => vi.fn(async (_ids: readonly string[]): Promise<RoomLesson[]> => []);
   const join = {
     oneOfAny: vi.fn(async (): Promise<PortalJoinRow | null> => null),
@@ -122,6 +122,7 @@ export async function portalApp() {
   })
     .overrideProvider(PortalScopeRepo).useValue(scope)
     .overrideProvider(PortalLessonsRepo).useValue(lessons)
+    .overrideProvider(LessonReturnsRepo).useValue(returns)
     .overrideProvider(PortalJoinRepo).useValue(join)
     .overrideProvider(PortalReportsRepo).useValue(reports)
     .overrideProvider(PortalPackageRepo).useValue(packages)
@@ -140,7 +141,7 @@ export async function portalApp() {
   const call = (method: 'GET' | 'POST', url: string, who?: Who) =>
     app.inject({ method, url, headers: who ? { authorization: `Bearer ${who}` } : {} });
   const fakes = { scope, lessons, join, reports, packages, money, history, classroom, admission };
-  return { app, call, ...fakes, storage, chat, guardian };
+  return { app, call, ...fakes, returns, storage, chat, guardian };
 }
 
 /** Every key at any depth of a JSON value. */

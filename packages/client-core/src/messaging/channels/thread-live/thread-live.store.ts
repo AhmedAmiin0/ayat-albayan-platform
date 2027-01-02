@@ -5,7 +5,7 @@ import type { ThreadLiveState } from './thread-live.types';
 /** Which threads' sockets are joined, for a read beside the thread that its events refresh. */
 export const threadLive = createStore<ThreadLiveState>()(() => ({ joined: {} }));
 
-const threadOf = ({ audience, studentId }: ChannelRef): string => `${audience}:${studentId}`;
+export const threadOf = ({ audience, studentId }: ChannelRef): string => `${audience}:${studentId}`;
 
 export const joinedIn = (state: ThreadLiveState, ref: ChannelRef): number =>
   state.joined[threadOf(ref)] ?? 0;

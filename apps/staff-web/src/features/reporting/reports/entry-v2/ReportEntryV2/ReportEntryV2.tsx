@@ -1,7 +1,7 @@
 import type { ReportFormEntry, ReportFormResponse } from '@ab/shared';
 import { ATTENDANCES, PROGRAMS } from '@ab/catalog';
 import { useRef } from 'react';
-import { cn, RadioChips, RouteLeaveGuard, t } from '@ab/web-kit';
+import { cn, RadioChips, t } from '@ab/web-kit';
 import { useFocusInvalid } from '@/features/reporting/reports/entry/use-focus-invalid';
 import { AbsentCard } from '@/features/reporting/reports/entry-v2/AbsentCard';
 import { AfterLesson } from '@/features/reporting/reports/entry-v2/after/AfterLesson';
@@ -55,7 +55,6 @@ export function ReportEntryV2({ form, entry, tz, opened }: ReportEntryV2Props) {
         )}
       </fieldset>
       <V2Footer s={s} block={form.submit_block} tz={tz} />
-      {s.asksAlone && <RouteLeaveGuard when words={v2.leave} />}
     </article>
   );
 }

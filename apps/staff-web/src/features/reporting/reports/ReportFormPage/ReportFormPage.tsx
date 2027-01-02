@@ -1,5 +1,5 @@
 import type { UserRole } from '@ab/catalog';
-import { useQuery } from '@tanstack/react-query';
+import { useFreshForm } from '@ab/client-core';
 import {
   Cartouche,
   FormAlert,
@@ -32,7 +32,7 @@ function loadError(error: unknown): string {
 
 /** Opened from the lesson (R-REP-01/02/04); form version 2 is editable by the teacher and admin. */
 export function ReportFormPage({ lessonId, role, studentId, openOn }: ReportFormPageProps) {
-  const form = useQuery(reportFormQuery(lessonId));
+  const form = useFreshForm(reportFormQuery(lessonId));
   const viewer = useViewerTz();
   const head = (
     <PageHead>
@@ -40,7 +40,7 @@ export function ReportFormPage({ lessonId, role, studentId, openOn }: ReportForm
     </PageHead>
   );
   // A failed background refetch (the close-time one) keeps the loaded form (review 11-11).
-  if (form.isError && !form.data) return <>{head}<FormAlert>{loadError(form.error)}</FormAlert></>;
+  if (form.failed) return <>{head}<FormAlert>{loadError(form.error)}</FormAlert></>;
   if (!form.data) return <>{head}<ListSkeleton /></>;
 
   const data = form.data;

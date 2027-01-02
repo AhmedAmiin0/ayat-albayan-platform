@@ -32,9 +32,19 @@ export function easProjectId(extra: unknown): string | null {
   return typeof id === 'string' && id ? id : null;
 }
 
-/** Signed in with a live token, and pushes not switched off on this device (device-key). */
+/**
+ * Pushes are switched off on this device (device-key). A switch made offline left its token with
+ * the server, which kept pushing here: that removal is made up for now.
+ */
+async function switchedOff(): Promise<boolean> {
+  const off = await pushOptedOut();
+  if (off) await unregisterPush();
+  return off;
+}
+
+/** Signed in with a live token, and pushes not switched off on this device. */
 const mayRegister = async (): Promise<boolean> =>
-  (await hasLiveSession()) && !(await pushOptedOut());
+  (await hasLiveSession()) && !(await switchedOff());
 
 /**
  * On every admin start: real device + EAS project + permission (re-asked weekly) → Expo push token →
@@ -91,6 +101,6 @@ export async function unregisterPush(): Promise<void> {
     await pushTokens.remove(token);
     await AsyncStorage.removeItem(TOKEN_KEY);
   } catch {
-    // Kept locally, so the next sign-out retries.
+    // Kept locally, so the next sign-out, or the next start while switched off, retries.
   }
 }

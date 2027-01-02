@@ -1,6 +1,6 @@
-import { joinTracker } from '@ab/client-core';
+import { joinTracker, onShowNewest } from '@ab/client-core';
 import { QueryClient } from '@tanstack/react-query';
-import { isChatPush, isOpenChatPush, refreshOnChatPush } from './chat-push';
+import { isChatPush, isOpenChatPush, refreshOnChatPush, showNewestOnChatTap } from './chat-push';
 
 const CHILD = '22222222-2222-4222-8222-222222222222';
 const SIBLING = '33333333-3333-4333-8333-333333333333';
@@ -52,4 +52,15 @@ test('any other push, or a chat push without a readable child, refreshes nothing
   const { client, refreshed } = spied();
   for (const data of [...OTHERS, chat('../x')]) refreshOnChatPush(client, data, 'portal');
   expect(refreshed()).toEqual([]);
+});
+
+test('a tapped chat notice asks that reader’s chat for its newest message, no other push does', () => {
+  const asked = jest.fn();
+  const stop = onShowNewest({ audience: 'teacher', studentId: CHILD }, asked);
+  for (const data of [...OTHERS, chat('../x'), chat(SIBLING)]) showNewestOnChatTap(data, 'teacher');
+  showNewestOnChatTap(chat(CHILD), 'portal');
+  expect(asked).not.toHaveBeenCalled();
+  showNewestOnChatTap(chat(CHILD), 'teacher');
+  expect(asked).toHaveBeenCalledTimes(1);
+  stop();
 });

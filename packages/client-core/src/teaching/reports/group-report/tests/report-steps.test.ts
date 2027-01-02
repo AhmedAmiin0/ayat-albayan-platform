@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FormPhase } from '../group-report.types';
-import {
-  firstStep,
-  leavingSteps,
-  missingSteps,
-  nextMissing,
-  reportSteps,
-} from '../report-steps';
+import { firstStep, missingSteps, nextMissing, reportSteps } from '../report-steps';
 
 type Status = 'draft' | 'submitted';
 const entry = (id: string, status: Status, name = `name-${id}`) => ({
@@ -60,6 +54,29 @@ describe('reportSteps: one step per student of the lesson', () => {
     ]);
   });
 
+  it('a first send that is refused for good stays «not sent yet»: nothing says to send again', () => {
+    const row = rowOf(['draft', 'draft'], { 's-1': 'refused', 's-2': 'unsaved' });
+    expect(states(row)).toEqual(['missing', 'missing']);
+    expect(row.map((s) => s.text)).toEqual(['refused', 'unsaved']);
+  });
+
+  it('a failed send still asks to send again, whether the server has the draft or not', () => {
+    const row = rowOf(['draft', 'draft'], { 's-1': 'failed', 's-2': 'failedUnsaved' });
+    expect(states(row)).toEqual(['failed', 'failed']);
+    expect(row.map((s) => s.text)).toEqual(['unsent', 'unsaved']);
+  });
+
+  it('the server has the report but not the newer words: a correction that is not sent', () => {
+    const phases = { 's-1': 'refused', 's-2': 'unsaved', 's-3': 'failedUnsaved' } as const;
+    const row = rowOf(['submitted', 'submitted', 'submitted'], phases);
+    expect(states(row)).toEqual(['edited', 'edited', 'edited']);
+  });
+
+  it('a correction refused for good is a correction not sent, never one to send again', () => {
+    const [step] = rowOf(['submitted'], { 's-1': 'editRefused' });
+    expect(step).toMatchObject({ state: 'edited', text: 'refused' });
+  });
+
   it('refused here but received all the same: once the server says so, it is sent', () => {
     expect(states(rowOf(['submitted', 'draft'], { 's-1': 'failed' }))).toEqual(['sent', 'missing']);
   });
@@ -102,32 +119,5 @@ describe('nextMissing: who comes after a send', () => {
   it('none once every report is sent, and never the one just sent', () => {
     expect(nextMissing(steps('submitted', 'submitted'), 's-1')).toBeUndefined();
     expect(nextMissing(steps('submitted', 'draft'), 's-2')).toBeUndefined();
-  });
-});
-
-describe('leavingSteps: who would be forgotten by leaving now', () => {
-  const leaving = (of: Status[], phases?: Record<string, FormPhase>) => {
-    const { missing, edited } = leavingSteps(rowOf(of, phases));
-    return [ids(missing), ids(edited)];
-  };
-
-  it('nobody before the first send and after the last', () => {
-    expect(leaving(['draft', 'draft'])).toEqual([[], []]);
-    expect(leaving(['submitted', 'submitted'])).toEqual([[], []]);
-  });
-
-  it('a report on its way counts as sent for the others, and is not missing itself', () => {
-    expect(leaving(['draft', 'draft'], { 's-1': 'sending' })).toEqual([['s-2'], []]);
-    expect(leaving(['submitted', 'draft'], { 's-2': 'sending' })).toEqual([[], []]);
-  });
-
-  it('a send that was refused counts from the first one on', () => {
-    expect(leaving(['draft', 'draft'], { 's-1': 'failed' })).toEqual([['s-1'], []]);
-  });
-
-  it('a correction the server does not have: typed, on its way or refused', () => {
-    const phases = { 's-1': 'edited', 's-2': 'resending', 's-3': 'editFailed' } as const;
-    const all: Status[] = ['submitted', 'submitted', 'submitted'];
-    expect(leaving(all, phases)).toEqual([[], ['s-1', 's-2', 's-3']]);
   });
 });

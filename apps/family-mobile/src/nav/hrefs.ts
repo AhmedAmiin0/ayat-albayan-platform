@@ -1,8 +1,8 @@
-import type { AlertTarget } from '@ab/client-core';
+import { type AlertTarget, roomHeld, showNewest } from '@ab/client-core';
 import { router } from 'expo-router';
 import { backToRunningRoom } from '@ab/mobile-kit/room';
 import { markReportSeen } from '@/portal';
-import { openMeeting, roomsInAppNow } from '@/room';
+import { openMeeting, roomChatHref, roomsInAppNow } from '@/room';
 import { childHref } from './child-href';
 import { liveHref } from './live-href';
 
@@ -66,14 +66,23 @@ const openMeetingAlert = ({ studentId, meetingId }: Of<'meeting'>): void =>
     .then((inApp) => openMeeting({ studentId, meetingId, inApp }))
     .catch(() => undefined);
 
+/** Over a room its own chat sheet: a page would cover the running lesson, and covers show on it. */
+const chatIn = (studentId: string): string =>
+  roomHeld.getState().held ? roomChatHref(studentId) : chatHref(studentId);
+
+/** A push would lay a second copy over the chat in front; that one goes to its newest message. */
+function openChat({ studentId }: Of<'chat'>): void {
+  showNewest({ audience: 'portal', studentId });
+  router.navigate(chatIn(studentId));
+}
+
 type Openers = { [K in AlertTarget['screen']]: (t: Of<K>) => void };
 
 const OPEN: Openers = {
   report: (t) => openReport(t),
   child: (t) => router.push(childHref(t.studentId)),
   package: (t) => router.push(packageHref(t.studentId)),
-  // A push would lay a second copy over the chat in front.
-  chat: (t) => router.navigate(chatHref(t.studentId)),
+  chat: (t) => openChat(t),
   live: (t) => openLive(t),
   meeting: (t) => openMeetingAlert(t),
   schedule: () => router.navigate('/schedule'),

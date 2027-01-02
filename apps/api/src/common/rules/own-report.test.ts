@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comesBack, notToldYet, waitsForOwnReport } from './own-report';
+import { comesBack, notToldYet, staffKind, waitsForOwnReport } from './own-report';
 
 const of = (...guardians: string[]) => guardians.map((g) => ({ student: { guardian_id: g } }));
 
@@ -56,5 +56,39 @@ describe('comesBack: the room again, after the other family’s report closed th
     expect(comesBack({ ...held, children: [told, sister] }, 's2')).toBe(false);
     expect(comesBack({ ...held, rule: { counted_on: 'seat' } }, 's2')).toBe(false);
     expect(comesBack({ ...held, status: 'cancelled_by_admin' }, 's2')).toBe(false);
+  });
+});
+
+describe('staffKind: what the office reads of one child on a past lesson', () => {
+  const seat = (guardian_id: string, attendance: 'late' | null) => ({
+    attendance,
+    student: { guardian_id },
+  });
+  const told = [seat('a', null), seat('b', 'late')];
+  const lesson = { status: 'completed' as const, everybody: told };
+
+  it.each(['completed', 'late', 'no_show', 'excused'] as const)(
+    '%s by the other family’s report: unmarked until the own one is sent',
+    (status) => {
+      expect(staffKind({ ...lesson, status }, null)).toBe('unmarked');
+    },
+  );
+
+  it('the own attendance always speaks', () => {
+    expect(staffKind(lesson, 'absent')).toBe('absent');
+    expect(staffKind(lesson, 'on_time')).toBe('present');
+  });
+
+  it('closed by itself, one child alone, and siblings: the status speaks as before', () => {
+    const closed = [seat('a', null), seat('b', null)];
+    expect(staffKind({ ...lesson, everybody: closed }, null)).toBe('present');
+    expect(staffKind({ ...lesson, everybody: [seat('a', null)] }, null)).toBe('present');
+    const siblings = [seat('a', null), seat('a', 'late')];
+    expect(staffKind({ ...lesson, everybody: siblings }, null)).toBe('present');
+  });
+
+  it('a cancelled lesson stays cancelled, a moved one has no kind', () => {
+    expect(staffKind({ ...lesson, status: 'cancelled_by_admin' }, null)).toBe('cancelled');
+    expect(staffKind({ ...lesson, status: 'rescheduled' }, null)).toBeNull();
   });
 });

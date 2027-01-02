@@ -46,13 +46,7 @@ export async function openPage(student?: string, client = bareClient()) {
   });
   function FormRoute() {
     const { lessonId } = form.useParams();
-    return (
-      <ReportFormPage
-        lessonId={lessonId}
-        role="teacher"
-        openOn={form.useSearch().student}
-      />
-    );
+    return <ReportFormPage lessonId={lessonId} role="teacher" openOn={form.useSearch().student} />;
   }
   const routeTree = rootRoute.addChildren([form, today]);
   const first = `/teacher/report/l-1${student ? `?student=${student}` : ''}`;
@@ -71,7 +65,11 @@ export async function openPage(student?: string, client = bareClient()) {
     });
   return {
     go,
-    leave: () => go('/teacher'),
+    // A press comes after the page has drawn what the last answer changed.
+    leave: async () => {
+      await act(() => new Promise((done) => setTimeout(done, 10)));
+      await go('/teacher');
+    },
     address: () => router.state.location.href,
     readAgain: () => act(() => client.invalidateQueries()),
   };

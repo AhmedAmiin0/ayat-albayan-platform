@@ -7,6 +7,6 @@ import { useStudentForm } from '@ab/client-core';
  */
 export function useFormFrame() {
   return useStudentForm().name !== null
-    ? { article: 'flex flex-col **:scroll-mb-40', footer: 'contents' }
+    ? { article: 'flex flex-col **:scroll-mb-56', footer: 'contents' }
     : { article: 'grid', footer: 'grid gap-3 border-t border-rule pt-4' };
 }

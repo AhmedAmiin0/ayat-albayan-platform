@@ -2,7 +2,7 @@ import { AUTOSAVE_MS, shouldSave } from '@ab/shared';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { currentServerNow } from '../../core/clock';
-import { NO_STORE, savesNow, subscribeOnline } from './draft-rules';
+import { DRAFT_SAVES, NO_STORE, savesNow, subscribeOnline } from './draft-rules';
 import type {
   DraftSave,
   DraftSaveInput,
@@ -48,6 +48,7 @@ export function useDraftSave<B, V>(input: DraftSaveInput<B, V>): DraftSave {
   const [failed, setFailed] = useState<string | null>(null);
   const [result, setResult] = useState<SaveState>(IDLE);
   const save = useMutation({
+    mutationKey: DRAFT_SAVES,
     mutationFn: async (next: DraftText<B>) => {
       await store.keep(id, { body: next.text, base: saved });
       return input.save(next.body);
@@ -74,5 +75,10 @@ export function useDraftSave<B, V>(input: DraftSaveInput<B, V>): DraftSave {
   const saveNow = () => {
     if (savesNow({ enabled, pending })) mutate(draft);
   };
-  return { state: pending ? SAVING : result, saveNow };
+  return {
+    state: pending ? SAVING : result,
+    changed: draft.text !== saved,
+    failed: result.kind === 'failed',
+    saveNow,
+  };
 }

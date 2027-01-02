@@ -5992,7 +5992,7 @@
   },
   "src/modules/sales/sales-students/shared/sales-student.repo.ts": {
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/modules/sales/sales-students/teachers/sales-teacher-overview.fakes.ts": {

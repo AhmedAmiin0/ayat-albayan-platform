@@ -28,14 +28,40 @@ function maskPhone(match: string): string {
   return digits.length < 7 ? match : `•••${digits.slice(-4)}`;
 }
 
+const hideEmails = (text: string): string => text.replace(EMAIL, '•••');
+
+interface Quoting {
+  vars: Record<string, string | number>;
+  title?: string;
+}
+
+/**
+ * For a reader whose phone mask runs before this screen's own rules (reader-text): an address with
+ * a number in it is hidden whole first, or the mask would break it and leave its ends standing.
+ */
+export function withoutEmails<E extends Quoting>(event: E): E {
+  const shown = (v: string | number) => (typeof v === 'number' ? v : hideEmails(v));
+  const slots = Object.entries(event.vars).map(([k, v]) => [k, shown(v)] as const);
+  const title = event.title && { title: hideEmails(event.title) };
+  return { ...event, ...title, vars: Object.fromEntries(slots) };
+}
+
 /** Phones, sums and email addresses out of any shown string. Pure. */
 export function redact(text: string): string {
-  return text.replace(EMAIL, '•••').replace(AMOUNT, '•••').replace(PHONE, maskPhone);
+  return hideEmails(text).replace(AMOUNT, '•••').replace(PHONE, maskPhone);
 }
 
 /** Compound first names, titles and role words where the first word alone means nothing. */
 const NAME_PREFIXES: ReadonlySet<string> = new Set([
-  'عبد', 'أبو', 'ابو', 'أبي', 'أم', 'ام', 'أ.', 'ولي', 'مسؤول',
+  'عبد',
+  'أبو',
+  'ابو',
+  'أبي',
+  'أم',
+  'ام',
+  'أ.',
+  'ولي',
+  'مسؤول',
 ]);
 
 function firstName(value: string): string {

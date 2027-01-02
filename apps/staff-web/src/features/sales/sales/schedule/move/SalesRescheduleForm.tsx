@@ -7,6 +7,7 @@ import {
   ConflictNotice,
   conflictsOf,
   durationMin,
+  EverybodyNote,
   lessonErrorText,
   MoveReason,
   SlotPicker,
@@ -33,6 +34,7 @@ export function SalesRescheduleForm({ lesson, onBack, onDone }: SalesRescheduleF
     <BookingModeContext.Provider value="sales">
       <section aria-label={t.lessons.rescheduleTitle} className="grid gap-4">
         <h3 className="font-display text-h4 font-bold">{t.lessons.rescheduleTitle}</h3>
+        <EverybodyNote kind="move" students={lesson.students} />
         <SlotPicker
           teacherId={lesson.teacher.id}
           durationMin={durationMin(lesson)}

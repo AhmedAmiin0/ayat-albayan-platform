@@ -16,7 +16,7 @@ interface CourseCardSectionProps {
   tree: CardTree;
   /** The package (sales' current one); absent = the server's current package. */
   subscriptionId?: string | null | undefined;
-  /** Sales need her student and a course; absent means once the card has a booked course. */
+  /** Sales need her student too; either way a course named in `movesOf` or shown on the card. */
   moves?: boolean;
   /** The package whose course the moves change (sales). */
   movesOf?: string | null | undefined;
@@ -25,6 +25,12 @@ interface CourseCardSectionProps {
   /** The guardian's phone: the stop's done block opens the chat. */
   chatPhone?: string | undefined;
 }
+
+type Moves = Pick<CourseCardSectionProps, 'moves' | 'movesOf'>;
+
+/** Lessons on another student's course alone are nothing of their own to change (R-SCH-13). */
+const hasMoves = ({ moves = true, movesOf }: Moves, hasOwnCourse: boolean): boolean =>
+  moves && (Boolean(movesOf) || hasOwnCourse);
 
 /** Each action behind its key; moves need a booked course, so no dead end on course_not_found. */
 export function CourseCardSection(props: CourseCardSectionProps) {
@@ -42,7 +48,7 @@ export function CourseCardSection(props: CourseCardSectionProps) {
         <CourseActionsSection
           studentId={studentId}
           subscriptionId={props.subscriptionId}
-          moves={props.moves ?? card?.course != null}
+          moves={hasMoves(props, Boolean(card?.course))}
           movesOf={props.movesOf}
           extend={extendOffered(card)}
           extra={props.extra}

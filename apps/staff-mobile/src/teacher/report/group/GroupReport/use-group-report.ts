@@ -17,7 +17,11 @@ export function useGroupReport({ entries, openOn, scroll, tz }: Input) {
       when: (at) => whenIn(at, tz, cycle),
     },
   );
-  const { open, steps } = forms;
+  const { open, steps, lines } = forms;
+  // One student's correction is kept on the phone; only words that can never be sent are lost.
+  const alone = steps.leaving.lost.some((step) => step.text === 'refused');
+  const own = alone ? { asks: true, words: t.reports.v2.leave, onStay: () => undefined } : null;
+  const question = lines ? { asks: steps.asks, words: lines.leave, onStay: steps.stay } : own;
   const title = open ? t.reports.entryFor.replace('{name}', open.name) : t.reports.formTitle;
-  return { ...forms, title, heading: useOpenedForm(steps.turn, scroll) };
+  return { ...forms, question, title, heading: useOpenedForm(steps.turn, scroll) };
 }

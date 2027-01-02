@@ -56,9 +56,10 @@ export class LessonPlaces {
     return { lessons: done.lessons.length, family_told: messages.length > 0 };
   }
 
-  async remove({ lessonId, body, user }: RemoveInput): Promise<PlaceResult> {
+  async remove(ask: RemoveInput): Promise<PlaceResult> {
+    const { lessonId, body, user } = ask;
     await this.guard.student(body.studentId, user);
-    await this.guard.lesson(lessonId, user);
+    await this.guard.leaving(ask);
     const input = { lessonId, actorId: user.id, body };
     const place = { action: 'remove' as const, counted: null, messages: [] as [] };
     const done = await this.repo.change(placeWrite(input, place));

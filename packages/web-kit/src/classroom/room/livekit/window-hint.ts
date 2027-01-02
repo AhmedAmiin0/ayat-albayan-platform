@@ -5,14 +5,21 @@ import {
   type JoinWindowConfig,
   type WindowLesson,
 } from '@ab/schedule';
-import { clockOf, type ClockCycle } from '@ab/time';
+import { clockOf, localDateIn, type ClockCycle, weekdayDayMonth } from '@ab/time';
 import { viewerZone } from '@ab/web-kit/lib/clock-text';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { locale } from '@ab/web-kit/lib/i18n/locale';
 
-/** Callers pass the cycle they rendered with (useClock), so a format switch re-renders it. */
-export function opensAtText(iso: string, cycle: ClockCycle): string {
-  return t.classroom.opensAt.replace('{time}', clockOf(new Date(iso), { tz: viewerZone(), cycle, locale }));
+/**
+ * When the room opens, with the day unless it is today where the reader is. Callers pass the cycle
+ * they rendered with (useClock), so a format switch re-renders it.
+ */
+export function opensAtText(iso: string, cycle: ClockCycle, now: Date): string {
+  const at = new Date(iso);
+  const clock = { tz: viewerZone(), cycle, locale };
+  const today = localDateIn(at, clock.tz) === localDateIn(now, clock.tz);
+  const words = today ? t.classroom.opensAt : t.classroom.opensOn;
+  return words.replace('{day}', weekdayDayMonth(at, clock)).replace('{time}', clockOf(at, clock));
 }
 
 export interface JoinHint {
@@ -30,5 +37,8 @@ export function joinHint(
   const win = opts.win ?? DEFAULT_JOIN_WINDOW;
   if (canJoinNow(lesson, now, win)) return { canJoin: true, hint: null };
   const w = joinWindow(lesson, now, win);
-  return { canJoin: false, hint: w.state === 'early' ? opensAtText(w.opens_at, opts.cycle) : t.classroom.closedHint };
+  return {
+    canJoin: false,
+    hint: w.state === 'early' ? opensAtText(w.opens_at, opts.cycle, now) : t.classroom.closedHint,
+  };
 }

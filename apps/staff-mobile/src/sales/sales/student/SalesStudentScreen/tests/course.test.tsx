@@ -25,14 +25,17 @@ const RUNNING = courseView({ blocked: 'course_exists', current: bookedCourse() }
 
 interface Show {
   mine: boolean;
+  /** GET …/course-card. */
+  card?: object;
   extra?: string[];
   course?: SalesCourseView;
 }
 
-async function show({ mine, extra = [], course = RUNNING }: Show) {
-  mockApi.onRead(async ({ path }) =>
-    path.startsWith('/sales/booking/course') ? course : details({ mine }),
-  );
+async function show({ mine, extra = [], course = RUNNING, card }: Show) {
+  mockApi.onRead(async ({ path }) => {
+    if (card && path.endsWith('/course-card')) return card;
+    return path.startsWith('/sales/booking/course') ? course : details({ mine });
+  });
   const client = createTestQueryClient({ meFromApi: true });
   client.setQueryDefaults(pathKey('/auth/me'), { staleTime: Infinity });
   client.setQueryData(pathKey('/auth/me'), {
@@ -87,4 +90,28 @@ test('not hers while the rule holds: no move (the API would refuse), the stop st
 test('not hers, with sales.renew_any: the moves show', async () => {
   await show({ mine: false, extra: ['sales.renew_any'] });
   expect(await screen.findByRole('button', { name: c.teacher.action })).toBeTruthy();
+});
+
+describe('course_exists without a course of the package', () => {
+  const blocked = courseView({ blocked: 'course_exists' });
+  const empty = { subscriptionId: 'sub1', package: null, course: null, upcoming: [] };
+
+  test('every lesson is on another student’s course: nothing of their own to change', async () => {
+    const shared = { toBook: 0, courses: [] };
+    await show({ mine: true, course: blocked, card: { ...empty, shared } });
+    expect(await screen.findByText(t.courseCard.unbooked.zero)).toBeTruthy();
+    expect(screen.getByRole('button', { name: c.stop.action })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: c.teacher.action })).toBeNull();
+    expect(screen.queryByRole('button', { name: c.times.action })).toBeNull();
+  });
+
+  test('an imported course, which the card shows: both changes stay', async () => {
+    const own = {
+      ...{ teacherName: null, days: [], tz: 'Asia/Riyadh', endsOn: '2027-01-30' },
+      ...{ lastAt: null, lessonsTotal: 8, unbooked: 0 },
+    };
+    await show({ mine: true, course: blocked, card: { ...empty, course: own } });
+    expect(await screen.findByRole('button', { name: c.teacher.action })).toBeTruthy();
+    expect(screen.getByRole('button', { name: c.times.action })).toBeTruthy();
+  });
 });

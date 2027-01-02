@@ -3,10 +3,11 @@ import { fakeDb } from '@/common/db/testing/fake-db';
 import { SharedPlaceRepo } from '@/modules/teaching/booking/card/shared-place.repo';
 
 const ASK = { studentId: 's1', subscriptionId: 'p1' };
+const place = (student_id: string, counted = true) => ({ student_id, counted });
 const weekly = (over: object = {}) => ({
   ...{ subscription_id: 'p-other', tz: 'Asia/Riyadh', byday: [3], start_time_local: '18:30:00' },
   ...{ ends_on: null, package: '8', sub: { student_id: 's-other' } },
-  ...{ counted_on: 'package', places: [{ student_id: 's-other' }, { student_id: 's1' }] },
+  ...{ counted_on: 'package', places: [place('s-other'), place('s1')] },
   teacher: { display_name_ar: 'فاطمة' },
   ...over,
 });
@@ -54,18 +55,28 @@ describe('SharedPlaceRepo.read', () => {
   });
 
   it('a free place on a rule without a package is shown too', async () => {
-    const rule = weekly({ subscription_id: null, sub: null });
-    expect((await read([{ counted: false, rule }], []))?.courses).toHaveLength(1);
-    expect(await read([{ counted: true, rule }], [])).toBeNull();
+    const rule = (counted: boolean) => weekly({ sub: null, places: [place('s1', counted)] });
+    expect((await read([{ rule: rule(false) }], []))?.courses).toHaveLength(1);
+    expect(await read([{ rule: rule(true) }], [])).toBeNull();
   });
 
   it('one lesson of a rule without a package: shared while the student is not on the rule', async () => {
-    const guest = { subscription_id: null, sub: null, places: [{ student_id: 's-other' }] };
+    const guest = { subscription_id: null, sub: null, places: [place('s-other')] };
     const at = { id: 'a', starts_at: '2027-01-25T14:00:00Z', status: 'scheduled' };
     const on = (rule: object) => [{ counted: true, lesson: { ...at, rule: weekly(rule) } }];
     expect((await read([], on(guest)))?.upcoming).toHaveLength(1);
     expect(await read([], on({ ...guest, counted_on: 'seat' }))).toBeNull();
     expect(await read([], on({ subscription_id: null, sub: null }))).toBeNull();
+  });
+
+  it('the weekly place decides whose lesson it is, not what one lesson of it counts', async () => {
+    const at = { id: 'a', starts_at: '2027-01-25T14:00:00Z', status: 'scheduled' };
+    const on = (lesson: boolean, rule: boolean) => {
+      const places = [place('s1', rule), place('s-other')];
+      return [{ counted: lesson, lesson: { ...at, rule: weekly({ sub: null, places }) } }];
+    };
+    expect((await read([], on(true, false)))?.upcoming.map((l) => l.id)).toEqual(['a']);
+    expect(await read([], on(false, true))).toBeNull();
   });
 
   it('the own course, a trial and a rule that ended are not shared ones', async () => {

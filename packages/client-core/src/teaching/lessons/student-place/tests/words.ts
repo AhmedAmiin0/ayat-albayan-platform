@@ -9,6 +9,7 @@ export const WORDS: PlaceWords = {
   packageNone: 'none',
   packageEarly: 'starts {date}',
   ownerStays: '{name} stays, {name}',
+  ruleOver: '{name} has nothing to leave',
   ownerOnRule: '{name} is the owner',
   sharedLimits: 'limits',
   filesSeen: 'files',

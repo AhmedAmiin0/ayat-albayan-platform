@@ -66,3 +66,21 @@ describe('«الحلقة القادمة» on «الرئيسية» (owner 2026-11
     ).toBeTruthy();
   });
 });
+
+describe('a running lesson that the other family’s report closed', () => {
+  const closed = (way_in: 'classroom' | 'none') => {
+    vi.setSystemTime(new Date('2026-10-27T16:10:00.000Z'));
+    show([lesson({ status: 'completed', way_in })]);
+  };
+
+  it('this child joins again', async () => {
+    closed('classroom');
+    expect(await screen.findByRole('button', { name: t.portal.join })).toBeTruthy();
+  });
+
+  it('closed for this child too: no button', async () => {
+    closed('none');
+    expect(await screen.findByText(t.portal.lessonsEmpty)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.portal.join })).toBeNull();
+  });
+});

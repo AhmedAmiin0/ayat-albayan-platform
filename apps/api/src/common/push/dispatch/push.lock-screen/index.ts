@@ -1,1 +1,1 @@
-export { lockScreenText } from './push.lock-screen';
+export { lockScreenText, withoutEmails } from './push.lock-screen';

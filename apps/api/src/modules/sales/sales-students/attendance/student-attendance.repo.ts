@@ -5,6 +5,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
 import { readChunked } from '@/common/db/read-all';
 import { maybe, pgError, rows } from '@/common/db/errors';
+import { EVERYBODY } from '@/common/rules/own-report';
 import type {
   AttendanceLessonRow,
   AttendanceReportRow,
@@ -30,7 +31,8 @@ const LESSON_EMBEDS =
   'moved_to:lessons!rescheduled_from_id(starts_at), ' +
   'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz), ' +
   'teacher:teachers(display_name_ar), own:lesson_students!inner(student_id, attendance, chargeable, counted)';
-const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}, ${PACKAGE_RULE}`;
+const LESSON_SELECT =
+  `${LESSON_COLUMNS}, ${LESSON_EMBEDS}, everybody:lesson_students(${EVERYBODY}), ${PACKAGE_RULE}`;
 /** Lessons she gave or will give: never moved away or cancelled (docs/47 gap 15). */
 const TAUGHT = [
   'scheduled', 'confirmed', 'completed', 'late', 'no_show',

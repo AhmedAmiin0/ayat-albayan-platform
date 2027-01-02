@@ -1,5 +1,6 @@
 import type { Attendance, LessonStatus } from '@ab/catalog';
 import { countsOnPackage } from '@ab/schedule';
+import { type AttendanceKind, attendanceKind } from '@ab/shared';
 
 type Rule = Parameters<typeof countsOnPackage>[0];
 interface Child {
@@ -29,6 +30,28 @@ interface ToldChild extends Child {
 export function notToldYet(rule: Rule, children: readonly ToldChild[]): boolean {
   if (!countsOnPackage(rule)) return true;
   return !ofOneFamily(children) && children.some((c) => c.attendance);
+}
+
+/** A lesson the package pays for, as the office's lists read it. */
+interface PastLesson {
+  status: LessonStatus;
+  everybody: readonly ToldChild[];
+}
+/** What a lesson's status can say of a child: a cancelled or moved one is so for everybody. */
+const OF_A_CHILD: ReadonlySet<AttendanceKind | null> = new Set(['present', 'absent', 'excused']);
+
+/**
+ * One child's day in the office's lists: unmarked while the lesson is only the word of another
+ * family's report. `read` is the reader's own rule for a status without an attendance.
+ */
+export function staffKind(
+  { status, everybody }: PastLesson,
+  attendance: Attendance | null,
+  read = attendanceKind,
+): AttendanceKind | null {
+  const kind = read(status, attendance);
+  const isUntold = attendance === null && notToldYet(null, everybody);
+  return isUntold && OF_A_CHILD.has(kind) ? 'unmarked' : kind;
 }
 
 /** What `comesBack` reads of everybody on a lesson. */

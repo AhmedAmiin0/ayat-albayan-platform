@@ -29,7 +29,7 @@ export interface StepText {
       editTitle: string;
       editBody: NameForms;
       editStay: string;
-      /** Only refused first sends are missing: what is written is still in the form. */
+      /** Only reports written already are missing: the text is still in the form. */
       failedStay: string;
     };
   };

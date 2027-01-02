@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { answerOfRejection, PG_ERRORS } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import {
+  BODY,
   LESSON,
   NEXT,
+  SALES,
 } from '@/modules/teaching/booking/core/lesson-places/tests/lesson-places.fakes';
 import { LessonPlacesRepo } from '@/modules/teaching/booking/core/lesson-places/lesson-places.repo';
 import type { PlaceWrite } from '@/modules/teaching/booking/core/lesson-places/lesson-places.types';
@@ -80,5 +82,22 @@ describe('LessonPlacesRepo reads', () => {
     expect(await repo.students(LESSON)).toEqual([
       ...[view('s1', true, true), view('s2', false, true), view('s3', true, false)],
     ]);
+  });
+
+  it('a removal sent before: this request, by this person, of this student', async () => {
+    const found = fakeDb({ audit_log: [{ data: [{ id: 1 }] }] });
+    const ask = { lessonId: LESSON, body: BODY, user: SALES };
+    expect(await new LessonPlacesRepo(found.db).removedBefore(ask)).toBe(true);
+    const asked = found.calls.filter((c) => c.method === 'eq').map((c) => c.args);
+    expect(asked).toEqual([
+      ['entity', 'lessons'],
+      ['entity_id', LESSON],
+      ['action', 'student_remove'],
+      ['actor_id', SALES.id],
+      ['after->>student_id', BODY.studentId],
+      ['after->>client_request_id', BODY.clientRequestId],
+    ]);
+    const none = fakeDb({ audit_log: [{ data: [] }] });
+    expect(await new LessonPlacesRepo(none.db).removedBefore(ask)).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import type { UserRole } from '@ab/catalog';
-import { lockScreenText } from '@/common/push/dispatch/push.lock-screen';
-import { dataFor, textFor } from '@/common/push/dispatch/reader-text';
+import { lockScreenText, withoutEmails } from '@/common/push/dispatch/push.lock-screen';
+import { dataFor, textFor, wordsFor } from '@/common/push/dispatch/reader-text';
 import { pushText } from '@/common/push/expo/expo-push';
 import type { PushNotice, PushTarget } from './push.service.types';
 
@@ -17,9 +17,13 @@ export function noticeOf(target: PushTarget): PushNotice {
 }
 
 /** The same event as a login of this role may read it. */
-export const noticeFor = (role: UserRole | null, notice: PushNotice): PushNotice => ({
-  text: textFor(role, notice.text),
-  device: textFor(role, notice.device),
-  data: dataFor(role, notice.data),
-  deviceData: dataFor(role, notice.deviceData),
-});
+export function noticeFor(role: UserRole | null, target: PushTarget): PushNotice {
+  const notice = noticeOf(wordsFor(role, target));
+  const device = lockScreenText(wordsFor(role, withoutEmails(target)));
+  return {
+    text: textFor(role, notice.text),
+    device: textFor(role, device),
+    data: dataFor(role, notice.data),
+    deviceData: dataFor(role, notice.deviceData),
+  };
+}

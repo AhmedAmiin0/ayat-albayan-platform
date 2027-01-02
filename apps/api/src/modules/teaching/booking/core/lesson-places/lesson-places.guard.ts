@@ -9,7 +9,7 @@ import { SalesBookingScope } from '@/modules/teaching/booking/sales/booking/sale
 import { assertOwnStudents } from '@/modules/teaching/booking/sales/booking/sales-booking.scope';
 import { ConflictChecker } from '@/modules/teaching/scheduling';
 import { LessonPlacesRepo } from './lesson-places.repo';
-import type { PlaceLesson, TargetLesson } from './lesson-places.types';
+import type { PlaceLesson, RemoveInput, TargetLesson } from './lesson-places.types';
 
 interface NewPlace {
   lesson: PlaceLesson;
@@ -45,6 +45,15 @@ export class LessonPlaceGuard {
     const isTheirs = own === null || lesson.student_ids.some((id) => own.studentIds.includes(id));
     if (!isTheirs) throw notFound('lesson_not_found');
     return lesson;
+  }
+
+  /**
+   * The lesson a student leaves, as `lesson`. An assistant's same request sent again passes: it
+   * took their last own student off, so the lesson is none of theirs any more; the write answers.
+   */
+  async leaving(ask: RemoveInput): Promise<void> {
+    const isRepeat = isSales(ask.user) && (await this.reads.places.removedBefore(ask));
+    if (!isRepeat) await this.lesson(ask.lessonId, ask.user);
   }
 
   /** 403 not_your_student for an assistant, 404 student_not_found. */

@@ -4,6 +4,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { pgError } from '@/common/db/errors';
 import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
+import { EVERYBODY, type notToldYet } from '@/common/rules/own-report';
 import { WEEKLY_RULE_COLUMNS, type WeeklyRuleRow } from '@/modules/sales/sales/schedule/weekly-slot';
 
 /** An active rule of one of the page's students (never its link or subscription). */
@@ -24,11 +25,15 @@ export type RosterBalanceRow = Pick<
   'subscription_id' | 'lessons_used' | 'remaining' | 'ended_at' | 'projected_end_at'
 >;
 
-/** A past lesson of one of the page's students: its status and the student's own attendance. */
+/** A past lesson of one of the page's students: the own attendance, everybody's for staffKind. */
 export interface RosterLessonRow {
   student_id: string;
   attendance: Attendance | null;
-  lesson: { starts_at: string; status: LessonStatus };
+  lesson: {
+    starts_at: string;
+    status: LessonStatus;
+    everybody: Parameters<typeof notToldYet>[1];
+  };
 }
 
 const RULE_SELECT = `student_id, rule:schedule_rules!inner(${WEEKLY_RULE_COLUMNS})` as const;
@@ -36,7 +41,7 @@ const PACKAGE_SELECT =
   'id, student_id, package, status, starts_on, renews_on, lessons_total, created_at' as const;
 const BALANCE_SELECT = 'subscription_id, lessons_used, remaining, ended_at, projected_end_at' as const;
 const LESSON_SELECT =
-  `student_id, attendance, lesson:lessons!inner(starts_at, status, ${PACKAGE_RULE})` as const;
+  `student_id, attendance, lesson:lessons!inner(starts_at, status, everybody:lesson_students(${EVERYBODY}), ${PACKAGE_RULE})` as const;
 
 /** PostgREST answers at most 1000 rows (config.toml max_rows): lessons and packages are paged. */
 const PAGE = 1000;

@@ -10,7 +10,7 @@ interface RuleOwner {
   /** 'seat': a group course (R-GRP-01), never shared this way. */
   counted_on: string;
   sub: { student_id: string } | null;
-  places: { student_id: string }[];
+  places: { student_id: string; counted: boolean }[];
 }
 interface WeeklyRule extends RuleOwner {
   tz: string;
@@ -20,15 +20,14 @@ interface WeeklyRule extends RuleOwner {
   ends_on: string | null;
   teacher: { display_name_ar: string } | null;
 }
-interface Place<R> {
-  counted: boolean;
-  rule: R;
-}
 type SharedCourse = SharedPlaces['courses'][number];
 
-/** On the rule with a place that counts: without a package on it, the course is their own too. */
-const isOwn = ({ places }: RuleOwner, studentId: string, counted: boolean): boolean =>
-  counted && places.some((p) => p.student_id === studentId);
+/**
+ * On the rule with a place that counts: without a package on it, the course is their own too
+ * (course_rules_of). One lesson may count otherwise than the weekly place does.
+ */
+const isOwn = ({ places }: RuleOwner, studentId: string): boolean =>
+  places.some((p) => p.student_id === studentId && p.counted);
 
 const isWeekly = (rule: RuleOwner): boolean =>
   rule.package !== 'trial' && rule.counted_on === 'package';
@@ -36,10 +35,9 @@ const isWeekly = (rule: RuleOwner): boolean =>
 /** As course_ties (20261230000120): another's package, or a guest on a rule without one. */
 export const isSharedWith =
   (studentId: string) =>
-  (place: Place<RuleOwner | null>): boolean => {
-    const { rule, counted } = place;
+  (rule: RuleOwner | null): boolean => {
     if (!rule || !isWeekly(rule)) return false;
-    return rule.sub ? rule.sub.student_id !== studentId : !isOwn(rule, studentId, counted);
+    return rule.sub ? rule.sub.student_id !== studentId : !isOwn(rule, studentId);
   };
 
 const isRunning = (rule: WeeklyRule, now: Date): boolean =>
@@ -54,15 +52,15 @@ const daysOf = (rule: WeeklyRule): SharedCourse['days'] =>
 const keyOf = (rule: WeeklyRule): string => `${rule.teacher?.display_name_ar ?? ''}|${rule.tz}`;
 
 /** One line per teacher: a course with different hours has one rule for each. */
-export function toSharedCourses(places: readonly Place<WeeklyRule>[], now: Date): SharedCourse[] {
-  const running = places.map((p) => p.rule).filter((rule) => isRunning(rule, now));
+export function toSharedCourses(rules: readonly WeeklyRule[], now: Date): SharedCourse[] {
+  const running = rules.filter((rule) => isRunning(rule, now));
   const courses = [...new Set(running.map(keyOf))].map((key) =>
     running.filter((rule) => keyOf(rule) === key),
   );
-  return courses.map((rules) => ({
-    teacherName: rules[0]?.teacher?.display_name_ar ?? null,
-    days: rules.flatMap(daysOf).sort((a, b) => a.weekday - b.weekday),
-    tz: rules[0]?.tz ?? '',
+  return courses.map((ofOne) => ({
+    teacherName: ofOne[0]?.teacher?.display_name_ar ?? null,
+    days: ofOne.flatMap(daysOf).sort((a, b) => a.weekday - b.weekday),
+    tz: ofOne[0]?.tz ?? '',
   }));
 }
 

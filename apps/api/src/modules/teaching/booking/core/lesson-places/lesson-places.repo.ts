@@ -6,7 +6,13 @@ import { maybe, type PgErrorMap, raisedAs, rows } from '@/common/db/errors';
 import { conflict, notFound } from '@/common/http/errors';
 import { toPlacedStudents, toPlaceLesson } from './lesson-places.mapper';
 import { aloneAt, type PlaceChange, placeChangeSchema } from './lesson-places.schemas';
-import type { PlaceLesson, PlaceWrite, TargetLesson, TargetQuery } from './lesson-places.types';
+import type {
+  PlaceLesson,
+  PlaceWrite,
+  RemoveInput,
+  TargetLesson,
+  TargetQuery,
+} from './lesson-places.types';
 
 /** Every refusal change_lesson_students raises (migration 20261230000110). */
 const REFUSALS = [
@@ -54,6 +60,21 @@ export class LessonPlacesRepo {
       ...{ p_scope: q.scope, p_action: q.action },
     };
     return rows(await this.db.rpc('lesson_place_targets', args));
+  }
+
+  /** Whether this person's same request took the student off already (the write's own record). */
+  async removedBefore({ lessonId, body, user }: RemoveInput): Promise<boolean> {
+    const read = await this.db
+      .from('audit_log')
+      .select('id')
+      .eq('entity', 'lessons')
+      .eq('entity_id', lessonId)
+      .eq('action', 'student_remove')
+      .eq('actor_id', user.id)
+      .eq('after->>student_id', body.studentId)
+      .eq('after->>client_request_id', body.clientRequestId)
+      .limit(1);
+    return rows(read).length > 0;
   }
 
   /** The one write; a replay of the same request answers the first one's lessons. */

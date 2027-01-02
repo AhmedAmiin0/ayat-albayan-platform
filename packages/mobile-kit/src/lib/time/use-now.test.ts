@@ -69,3 +69,12 @@ test('reads the server clock: a device two hours behind still shows the server t
   await act(async () => jest.advanceTimersByTime(60_000));
   expect(result.current.toISOString()).toBe('2026-10-26T23:00:00.000Z');
 });
+
+test('an answer that corrects the clock is followed at once, and not after unmount', async () => {
+  const { result, unmount } = await renderHook(() => useNow());
+  await act(async () => learnServerTime('Mon, 26 Oct 2026 20:58:20 GMT', deviceNowMs()));
+  expect(result.current.toISOString()).toBe('2026-10-26T20:58:20.000Z');
+  await unmount();
+  learnServerTime('Mon, 26 Oct 2026 22:59:00 GMT', deviceNowMs());
+  expect(result.current.toISOString()).toBe('2026-10-26T20:58:20.000Z');
+});

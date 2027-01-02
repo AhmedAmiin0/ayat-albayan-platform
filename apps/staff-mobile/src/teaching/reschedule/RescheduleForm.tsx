@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { t, type, useTheme, AppText, ErrorLine, whenText } from '@ab/mobile-kit';
+import { EverybodyNote } from '@/teaching/places/EverybodyNote';
 import { MoveFields } from './MoveFields';
 import { MoveReason } from '@ab/mobile-kit';
 import { useReschedule } from './queries';
@@ -33,6 +34,7 @@ export function RescheduleForm({ lesson, onClose, onDone }: RescheduleFormProps)
   return (
     <View style={{ gap: 16 }}>
       <RescheduleHeading names={namesOf(lesson)} startsAt={lesson.starts_at} tz={tz} />
+      <EverybodyNote kind="move" students={lesson.students} placed={lesson} />
       {durationMin === null ? (
         <ErrorLine message={t.reschedule.badDuration} />
       ) : (

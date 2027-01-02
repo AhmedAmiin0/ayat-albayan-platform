@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { courseActionsKey, courseKeys } from '../../booking';
 import { lessonPlaceCalls } from '../place-calls';
 import { usePlacedStudents } from '../placed-students';
+import { placeWriteKey } from './use-place-saving';
 import { coveredBy, placeLines } from './student-place';
 import type {
   PlacePicked,
@@ -53,6 +54,9 @@ function usePlaceWrite({ call, lesson, action, lessonsKey, onDone }: StudentPlac
     remove: ({ body }: PlaceBody): Promise<PlaceResult> => calls.remove(at, body),
   };
   return useMutation({
+    mutationKey: placeWriteKey(lesson.id),
+    // Offline it is refused at once: nobody is kept in the form until a connection is back.
+    networkMode: 'always',
     mutationFn: send[action],
     onSuccess: onDone,
     // Also after a refusal: the lesson may be another one than the screen shows.

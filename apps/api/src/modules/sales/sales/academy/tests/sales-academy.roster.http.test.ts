@@ -27,7 +27,7 @@ const pkg = (): RosterPackageRow =>
   }) as RosterPackageRow;
 type Status = RosterLessonRow['lesson']['status'];
 const lesson = (starts_at: string, status: Status, attendance: RosterLessonRow['attendance'] = null): RosterLessonRow =>
-  ({ student_id: 's1', attendance, lesson: { starts_at, status } });
+  ({ student_id: 's1', attendance, lesson: { starts_at, status, everybody: [] } });
 
 describe('GET /sales/students/all: every student with schedule and attendance (owner 2026-10-30)', () => {
   let t: App;
@@ -51,6 +51,17 @@ describe('GET /sales/students/all: every student with schedule and attendance (o
     ]);
   });
   afterEach(() => vi.useRealTimers());
+
+  it('a shared lesson only the other family was reported on is neither held nor missed', async () => {
+    const everybody = [
+      { attendance: null, student: { guardian_id: 'g1' } },
+      { attendance: 'on_time' as const, student: { guardian_id: 'g2' } },
+    ];
+    const shared = lesson('2026-10-04T08:00:00Z', 'completed');
+    t.roster.lessons.mockResolvedValue([{ ...shared, lesson: { ...shared.lesson, everybody } }]);
+    const [s1] = (await t.get('/sales/students/all', 'salesB')).json().items;
+    expect(s1.attendance).toEqual({ attended: 0, held: 0, basis: 'subscription' });
+  });
 
   it('another assistant\'s student (salesB): the weekly slots and the attendance of the current package', async () => {
     const res = await t.get('/sales/students/all', 'salesB');

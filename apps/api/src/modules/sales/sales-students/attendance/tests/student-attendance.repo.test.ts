@@ -18,6 +18,9 @@ describe('StudentAttendanceQueries (whitelisted selects)', () => {
     expect(f.argsOf('lessons', 'order')).toEqual(['starts_at', { ascending: false }]);
     const select = String(f.argsOf('lessons', 'select')?.[0]);
     expect(select).toContain('own:lesson_students!inner(student_id, attendance, chargeable, counted)');
+    expect(select).toContain(
+      'everybody:lesson_students(student_id, attendance, student:students(guardian_id))',
+    );
     expect(select).not.toMatch(SECRET);
   });
 

@@ -7,9 +7,9 @@ import { isSharedWith, toSharedCourses } from './shared-place.mapper';
 import type { SharedPlaces } from './shared-place.types';
 
 const WEEKLY =
-  'counted, rule:schedule_rules!inner(status, tz, byday, start_time_local, ends_on, package, counted_on, sub:subscriptions(student_id), places:schedule_rule_students(student_id), teacher:teachers(display_name_ar))';
+  'rule:schedule_rules!inner(status, tz, byday, start_time_local, ends_on, package, counted_on, sub:subscriptions(student_id), places:schedule_rule_students(student_id, counted), teacher:teachers(display_name_ar))';
 const AHEAD =
-  'counted, lesson:lessons!inner(id, starts_at, status, rule:schedule_rules!lessons_rule_id_fkey(package, counted_on, sub:subscriptions(student_id), places:schedule_rule_students(student_id)))';
+  'lesson:lessons!inner(id, starts_at, status, rule:schedule_rules!lessons_rule_id_fkey(package, counted_on, sub:subscriptions(student_id), places:schedule_rule_students(student_id, counted)))';
 /** More open lessons than any student has ahead. */
 const AHEAD_READ = 500;
 
@@ -40,7 +40,8 @@ export class SharedPlaceRepo {
       .select(WEEKLY)
       .eq('student_id', studentId)
       .in('rule.status', ['active', 'paused']);
-    return toSharedCourses(rows(read).filter(isSharedWith(studentId)), new Date());
+    const rules = rows(read).map(({ rule }) => rule);
+    return toSharedCourses(rules.filter(isSharedWith(studentId)), new Date());
   }
 
   private async upcoming(studentId: string): Promise<SharedPlaces['upcoming']> {
@@ -55,7 +56,7 @@ export class SharedPlaceRepo {
       .limit(AHEAD_READ);
     const isShared = isSharedWith(studentId);
     return rows(read)
-      .filter(({ counted, lesson }) => isShared({ counted, rule: lesson.rule }))
+      .filter(({ lesson }) => isShared(lesson.rule))
       .map(({ lesson: { id, starts_at, status } }) => ({ id, startsAt: starts_at, status }))
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   }

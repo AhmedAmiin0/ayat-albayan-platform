@@ -1,5 +1,6 @@
 import type { AttendanceTableRow, AttendanceTotalKind } from '@ab/shared';
 import type { StatusStyle } from '@ab/money';
+import { isOpenLesson } from '@ab/schedule';
 import { dateText, monthText, type ClockCycle } from '@ab/time';
 import { whenIn } from '@/core/lib/clock';
 import { t, locale } from '@ab/mobile-kit';
@@ -30,13 +31,23 @@ export function totalsItems(
   ];
 }
 
+type ChipRow = Pick<AttendanceTableRow, 'kind' | 'status' | 'report'>;
+
+/**
+ * A held lesson the office reads as unmarked: only another family's report was sent, and this
+ * child's is still to come. A teacher's own row has her `report` beside it instead.
+ */
+const isAwaited = ({ kind, status, report }: ChipRow): boolean =>
+  kind === 'unmarked' && report === undefined && !isOpenLesson(status);
+
 /** A cancelled or moved lesson shows its status, which follows lesson_confirmation_required. */
 export function rowChip(
-  row: Pick<AttendanceTableRow, 'kind' | 'status'>,
+  row: ChipRow,
   status: Pick<LessonStatusText, 'look' | 'label'>,
 ): StatusStyle & { label: string } {
   if (row.kind === null || row.kind === 'cancelled') return { ...status.look(row.status), label: status.label(row.status) };
-  return { ...ATTENDANCE_STYLE[row.kind], label: t.sales.student.kind[row.kind] };
+  const word = isAwaited(row) ? t.sales.student.log.awaited : t.sales.student.kind[row.kind];
+  return { ...ATTENDANCE_STYLE[row.kind], label: word };
 }
 
 export function rowTags(row: AttendanceTableRow): string[] {

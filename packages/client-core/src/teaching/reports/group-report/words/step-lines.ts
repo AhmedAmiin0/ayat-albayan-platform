@@ -35,7 +35,7 @@ function failedOf(s: Steps, { words, separator }: StepText): string | null {
 /** What staying is called, the first that holds. */
 function stayOf({ missing, edited }: Leaving, leave: StepText['words']['leave']): string {
   if (edited.length > 0) return leave.editStay;
-  const written = missing.length > 0 && missing.every((s) => s.state === 'failed');
+  const written = missing.length > 0 && missing.every((s) => s.text !== undefined);
   return written ? leave.failedStay : counted(leave.stay, Math.max(missing.length, 1));
 }
 

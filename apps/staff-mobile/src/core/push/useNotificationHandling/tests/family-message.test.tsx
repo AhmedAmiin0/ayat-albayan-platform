@@ -1,4 +1,4 @@
-import { joinTracker } from '@ab/client-core';
+import { joinTracker, onShowNewest } from '@ab/client-core';
 import { act, renderHook } from '@testing-library/react-native';
 import * as Notifications from 'expo-notifications';
 import type { PushTree } from '@/core/push/notification-route';
@@ -17,7 +17,7 @@ const mockNav = {
   addListener: () => () => undefined,
 };
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn() },
+  router: { push: jest.fn(), navigate: jest.fn() },
   useNavigationContainerRef: () => mockNav,
 }));
 jest.mock('expo-notifications', () => ({
@@ -73,4 +73,18 @@ test('the teacher is shown it, except over that very chat', async () => {
   expect(await isShown()).toBe(false);
   chat(false);
   expect(await isShown()).toBe(true);
+});
+
+test.each([
+  { tree: 'teacher', moved: 1 },
+  { tree: 'admin', moved: 0 },
+] as const)('tapped in the $tree tree: the open chat is asked for its newest', async (reader) => {
+  const go = jest.fn();
+  const closed = onShowNewest({ audience: 'teacher', studentId: CHILD }, go);
+  await openApp(reader.tree);
+  const onTap = mocked.addNotificationResponseReceivedListener.mock.lastCall?.[0];
+  const response = { notification: message } as unknown as Notifications.NotificationResponse;
+  await act(async () => onTap?.(response));
+  expect(go).toHaveBeenCalledTimes(reader.moved);
+  closed();
 });

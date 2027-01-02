@@ -14,6 +14,8 @@ export interface PlaceWords {
   packageEarly: string;
   ownerStays: string;
   ownerOnRule: string;
+  /** On a weekly rule that ended, and not on this lesson. */
+  ruleOver: string;
   sharedLimits: string;
   filesSeen: string;
   told: string;

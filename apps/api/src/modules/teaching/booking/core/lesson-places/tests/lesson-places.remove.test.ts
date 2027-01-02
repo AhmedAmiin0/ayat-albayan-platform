@@ -4,6 +4,7 @@ import {
   ADDED,
   ADMIN,
   BODY,
+  FIRST,
   LESSON,
   NEXT,
   placesHarness,
@@ -53,5 +54,35 @@ describe('taking a student off (R-SCH-13)', () => {
       body: { code: 'lesson_not_found' },
     });
     expect(m.repo.change).not.toHaveBeenCalled();
+  });
+
+  describe('an assistant whose only student on the lesson was the one taken off', () => {
+    const own = { leadIds: [], guardianIds: [], studentIds: [ADDED], phones: [] };
+    const ask = { ...ASK, user: SALES };
+
+    it('the same request again is done, and tells nobody twice', async () => {
+      const { m, places } = placesHarness();
+      m.scope.of.mockResolvedValue(own);
+      m.repo.removedBefore.mockResolvedValue(true);
+      m.repo.change.mockResolvedValue({ lessons: [LESSON, NEXT], replayed: true });
+      expect(await places.remove(ask)).toEqual({ lessons: 2, family_told: false });
+      expect(m.repo.removedBefore).toHaveBeenCalledWith(ask);
+      expect(m.alert.toTeachers).not.toHaveBeenCalled();
+    });
+
+    it("another family's student stays refused, and the request is not even looked up", async () => {
+      const { m, places } = placesHarness();
+      m.scope.of.mockResolvedValue({ ...own, studentIds: [FIRST] });
+      m.repo.removedBefore.mockResolvedValue(true);
+      expect(await answerOfRejection(places.remove(ask))).toMatchObject({ status: 403 });
+      expect(m.repo.removedBefore).not.toHaveBeenCalled();
+      expect(m.repo.change).not.toHaveBeenCalled();
+    });
+  });
+
+  it('the office is never asked whether it removed the student before', async () => {
+    const { m, places } = placesHarness();
+    await places.remove(ASK);
+    expect(m.repo.removedBefore).not.toHaveBeenCalled();
   });
 });

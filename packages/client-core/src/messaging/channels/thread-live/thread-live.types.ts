@@ -5,6 +5,11 @@ export interface ThreadLiveState {
   joined: Readonly<Record<string, number>>;
 }
 
+export interface ThreadNewestState {
+  /** How often each thread was asked for its newest message. */
+  asked: Readonly<Record<string, number>>;
+}
+
 export interface ThreadWatch {
   ref: ChannelRef;
   /** The page's channel_id; '' joins nothing. */

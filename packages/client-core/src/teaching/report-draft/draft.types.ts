@@ -38,6 +38,10 @@ export interface DraftSaveInput<B, V> {
 
 export interface DraftSave {
   state: SaveState;
+  /** The text is no longer the one the server has. */
+  changed: boolean;
+  /** The last save that was answered failed; a retry under way has not mended it yet. */
+  failed: boolean;
   saveNow: () => void;
 }
 

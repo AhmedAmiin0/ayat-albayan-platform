@@ -32,13 +32,30 @@ describe('PushService.notifyProfiles (R-NOT-01, R-NOT-03)', () => {
     await flushPushes();
     const rows = writes.filter((w) => w.op === 'upsert').map((w) => w.value);
     expect(rows).toEqual([
-      expect.objectContaining({ profile_id: 't1', kind: 'new_student', dedup_key: 'new_student:lesson-1:t1', title: 'طالب جديد في حلقاتك' }),
+      expect.objectContaining({
+        profile_id: 't1',
+        kind: 'new_student',
+        dedup_key: 'new_student:lesson-1:t1',
+        title: 'طالب جديد في حلقاتك',
+      }),
       expect.objectContaining({ profile_id: 'a1', dedup_key: 'new_student:lesson-1:a1' }),
     ]);
-    expect(rows[0]).toMatchObject({ body: 'سهيلة: أول حلقة الأحد 4 أكتوبر 17:00', data: { kind: 'new_student', lessonId: 'lesson-1', studentId: STUDENT } });
+    expect(rows[0]).toMatchObject({
+      body: 'سهيلة: أول حلقة الأحد 4 أكتوبر 17:00',
+      data: { kind: 'new_student', lessonId: 'lesson-1', studentId: STUDENT },
+    });
     expect(transport).toHaveBeenCalledTimes(1);
     expect(send.mock.calls).toEqual([
-      ['t1', { title: 'طالب جديد في حلقاتك', body: 'سهيلة: أول حلقة الأحد 4 أكتوبر 17:00', url: '/teacher/calendar', tag: 'new_student:lesson-1', urgency: 'normal' }],
+      [
+        't1',
+        {
+          title: 'طالب جديد في حلقاتك',
+          body: 'سهيلة: أول حلقة الأحد 4 أكتوبر 17:00',
+          url: '/teacher/calendar',
+          tag: 'new_student:lesson-1',
+          urgency: 'normal',
+        },
+      ],
       ['a1', expect.objectContaining({ url: `/admin/students/${STUDENT}` })],
     ]);
   });
@@ -83,5 +100,22 @@ describe('PushService.notifyProfiles (R-NOT-01, R-NOT-03)', () => {
       ['t1', expect.objectContaining({ body: 'أم سهيلة: رقمي •••' })],
       ['a1', expect.objectContaining({ body: `أم سهيلة: رقمي ${SLASHED}` })],
     ]);
+  });
+
+  it('an e-mail address with many digits is hidden whole on a teacher’s device', async () => {
+    const { db, writes } = fakePushDb(profiles);
+    const { web, send } = fakeWeb();
+    const event = {
+      ...chat('راسلني user.1234567@example.com أو ٠١٠٠٠٠٠٠١٢٣'),
+      title: 'من a1234567@example.com',
+    };
+    await pushService(db, { transport: vi.fn<PushTransport>(), web }).notifyProfiles(event);
+    await flushPushes();
+    expect(send.mock.calls[0]).toEqual([
+      't1',
+      expect.objectContaining({ title: 'من •••', body: 'أم سهيلة: راسلني ••• أو •••' }),
+    ]);
+    const [row] = writes.filter((w) => w.op === 'upsert').map((w) => w.value);
+    expect(row).toMatchObject({ body: 'أم سهيلة: راسلني user.•••@example.com أو •••' });
   });
 });

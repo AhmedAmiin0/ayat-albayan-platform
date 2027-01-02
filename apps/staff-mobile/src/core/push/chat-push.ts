@@ -1,4 +1,4 @@
-import { isOpenChatPush, refreshOnChatPush } from '@ab/mobile-kit';
+import { isOpenChatPush, refreshOnChatPush, showNewestOnChatTap } from '@ab/mobile-kit';
 import type { QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import type { PushTree } from './notification-route';
@@ -16,4 +16,10 @@ export function isOnScreen(data: unknown, tree: PushTree): boolean {
 export function refreshChats(client: QueryClient, tree: PushTree, data: unknown): void {
   const audience = chatTree.safeParse(tree).data;
   if (audience) refreshOnChatPush(client, data, audience);
+}
+
+/** A tapped message of a chat this tree has open already: that chat goes to its newest message. */
+export function showNewestMessage(tree: PushTree, data: unknown): void {
+  const audience = chatTree.safeParse(tree).data;
+  if (audience) showNewestOnChatTap(data, audience);
 }
