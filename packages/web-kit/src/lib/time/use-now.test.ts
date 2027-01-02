@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { deviceNowMs, learnServerTime } from '@ab/client-core';
+import { deviceNowMs, learnServerTime, serverClock } from '@ab/client-core';
 import { useNow } from './use-now';
 
 const show = (state: DocumentVisibilityState) => {
@@ -64,4 +64,17 @@ test('an answer that corrects the clock is followed at once, also by a few secon
   expect(result.current.toISOString()).toBe('2026-10-26T20:58:20.000Z');
   act(() => learnServerTime('Mon, 26 Oct 2026 22:59:00 GMT', deviceNowMs()));
   expect(result.current.toISOString()).toBe('2026-10-26T22:59:00.000Z');
+});
+
+test('a door that opens in the second of the answer is seen open within two seconds', () => {
+  vi.useFakeTimers({ now: new Date('2026-10-26T20:59:00.900Z') });
+  const opensAt = new Date('2026-10-26T20:59:00.800Z');
+  serverClock.setState(serverClock.getInitialState());
+  act(() => learnServerTime('Mon, 26 Oct 2026 20:59:00 GMT', deviceNowMs()));
+  const { result } = renderHook(() => useNow());
+  expect(result.current < opensAt).toBe(true);
+  act(() => {
+    vi.advanceTimersByTime(2_000);
+  });
+  expect(result.current >= opensAt).toBe(true);
 });

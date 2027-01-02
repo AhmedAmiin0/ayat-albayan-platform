@@ -9,6 +9,8 @@ const SKEW_MS = 60_000;
 // Each answer measures the server's time a little late, never early: the quickest one is the best.
 // One further back than a slow trip means the device's own clock was set anew.
 const SLOW_TRIP_MS = 5_000;
+// How late a measured time is at most, as a rule: the second the header cuts off and the trip.
+const LAG_MS = 2_000;
 
 export const serverClock = createStore<ServerClockState>(() => ({ offsetMs: 0, slipMs: null }));
 
@@ -47,9 +49,20 @@ export function measuredServerNow(): Date {
   return new Date(deviceNowMs() + measuredOffset(serverClock.getState()));
 }
 
-/** Calls `listener` when an answer corrected measuredServerNow; returns how to stop. */
+/**
+ * Calls `listener` when an answer corrected measuredServerNow, and once more when its lag behind
+ * the server has passed since the start or the last answer: a door that opened in the very second
+ * an answer came would else stay shut until the next tick. Returns how to stop.
+ */
 export function watchServerClock(listener: () => void): () => void {
-  return serverClock.subscribe((state, before) => {
+  let again = setTimeout(listener, LAG_MS);
+  const stop = serverClock.subscribe((state, before) => {
+    clearTimeout(again);
+    again = setTimeout(listener, LAG_MS);
     if (measuredOffset(state) !== measuredOffset(before)) listener();
   });
+  return () => {
+    clearTimeout(again);
+    stop();
+  };
 }

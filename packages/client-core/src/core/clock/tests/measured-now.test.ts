@@ -81,4 +81,27 @@ describe('watchServerClock', () => {
     learn('12:00:00');
     expect(told).toHaveBeenCalledTimes(2);
   });
+
+  it('looks again two seconds after the start and after the last answer: «now» lags by as much', () => {
+    const told = vi.fn();
+    const stop = watchServerClock(told);
+    vi.advanceTimersByTime(1_999);
+    expect(told).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(told).toHaveBeenCalledTimes(1);
+    learn('10:00:00');
+    told.mockClear();
+    vi.advanceTimersByTime(1_500);
+    learn('10:00:00');
+    vi.advanceTimersByTime(1_999);
+    expect(told).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(told).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(60_000);
+    expect(told).toHaveBeenCalledTimes(1);
+    learn('10:00:00');
+    stop();
+    vi.advanceTimersByTime(5_000);
+    expect(told).toHaveBeenCalledTimes(1);
+  });
 });
