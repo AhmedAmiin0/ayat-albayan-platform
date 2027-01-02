@@ -28,3 +28,16 @@ describe('LessonEvents (R-SUB-02 hook between lesson writers and balance alerts)
     expect(after).toHaveBeenCalledWith(['L1']);
   });
 });
+
+describe('LessonEvents.studentLeft (R-SCH-13: who leaves a lesson leaves its room)', () => {
+  const LEFT = { firstLessonId: 'L1', studentId: 's1' };
+
+  it('tells every listener, also after one that failed, and never throws', async () => {
+    const events = new LessonEvents();
+    const after = vi.fn().mockResolvedValue(undefined);
+    events.onStudentLeft(() => Promise.reject(new Error('room down')));
+    events.onStudentLeft(after);
+    await expect(events.studentLeft(LEFT)).resolves.toBeUndefined();
+    expect(after).toHaveBeenCalledWith(LEFT);
+  });
+});
