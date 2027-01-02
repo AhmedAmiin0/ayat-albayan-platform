@@ -57,6 +57,7 @@ export type RenewalLink = Pick<
   | 'processing'
   | 'subscription_id'
   | 'created_by'
+  | 'token'
 >;
 
 /** The platform's own messages about one package, as far as they were queued. */
@@ -103,6 +104,8 @@ export interface RenewalCase {
   /** Null before it is made. */
   link: RenewalLink | null;
   sent: OwnMessages;
+  /** A person sent the link's address to the family. */
+  isPassedOn: boolean;
   /** What the family said since the row last changed. */
   answer: Answer | null;
 }

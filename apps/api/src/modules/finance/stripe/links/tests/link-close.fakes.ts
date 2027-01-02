@@ -15,6 +15,8 @@ interface Start {
   link?: Partial<LinkRow>;
   /** The package made with the link's request id; null = none yet. */
   own?: Own | null;
+  /** The student's other links. */
+  others?: LinkRow[];
   /** What Stripe says of each session. */
   sessions?: Record<string, 'open' | 'complete' | 'expired'>;
 }
@@ -38,8 +40,9 @@ export function closeWorld(start: Start = {}) {
       return { ...state.link };
     }),
     packageRequestId: vi.fn(async () => linkRow().client_request_id),
+    forStudent: vi.fn(async () => [state.link, ...(start.others ?? [])].filter((l) => l !== null)),
   };
-  const view = async () => ({ id: PACKAGE, ...state.own });
+  const view = async () => ({ id: PACKAGE, student: { id: 'student' }, ...state.own });
   const cancels = {
     view,
     check: async () => ({ block: null, booked: state.own?.booked ?? 0 }),

@@ -37,6 +37,7 @@ const START = {
   quote: aQuote() as ChargeQuote | null | Error,
   problems: [] as RenewalProblem[] | Error,
   end: 'ended' as LinkEnd,
+  sending: 'queued' as Awaited<ReturnType<RenewalSender['link']>>,
 };
 export const OFF = { ...RULE, enabled: false } as const;
 
@@ -49,6 +50,7 @@ export const aRenewalLink = (over: Partial<RenewalLink> = {}): RenewalLink => ({
   processing: false,
   subscription_id: null,
   created_by: 'sales-1',
+  token: 'token-of-the-link-0123456789abcdef',
   ...over,
 });
 export const QUEUED = {
@@ -66,6 +68,7 @@ const caseOf = (over: Partial<RenewalCase> = {}): RenewalCase => ({
   facts: someFacts(),
   link: null,
   sent: NOT_SENT,
+  isPassedOn: false,
   answer: null,
   ...over,
 });
@@ -95,7 +98,7 @@ function fakesOf(world: World, did: string[]) {
     },
     cases: { of: vi.fn((open: readonly RenewalRow[]) => Promise.resolve(known(open))) },
     sender: {
-      link: vi.fn(act('send link', () => true)),
+      link: vi.fn(act('send link', () => world.sending)),
       notice: vi.fn(act('send notice', () => true)),
       reply: vi.fn(act('send reply', () => true)),
     },
@@ -126,11 +129,19 @@ function jobOver(fakes: Parts): PackageRenewalsJob {
   return new PackageRenewalsJob(new RenewalModes(policy, gate), rows, run);
 }
 
+/** Online payment is switched on, with the keys of a sandbox. */
+export function paymentsOn(): void {
+  vi.stubEnv('STRIPE_ENABLED', 'true');
+  vi.stubEnv('STRIPE_API_KEY', 'rk_test_abc123');
+  vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_test0123456789');
+}
+
 /**
- * The job over those fakes; `did` is what it did, and `world` may change between two runs. `real`
- * puts real parts in the place of some.
+ * The job over those fakes, with the payments on; `did` is what it did, and `world` may change
+ * between two runs. `real` puts real parts in the place of some.
  */
 export function aWorld(over: Partial<World> = {}, real: Partial<Parts> = {}) {
+  paymentsOn();
   const world: World = { ...START, ...over };
   const did: string[] = [];
   const fakes = fakesOf(world, did);

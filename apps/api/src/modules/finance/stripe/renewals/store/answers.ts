@@ -7,7 +7,7 @@ import {
   renewalAnswer,
 } from '@ab/shared';
 import { z } from 'zod';
-import type { Answer } from '@/modules/finance/stripe/renewals/renewals.types';
+import type { Answer, RenewalFacts } from '@/modules/finance/stripe/renewals/renewals.types';
 import { isAboutLesson, isReceiptFile } from './family-messages';
 import type { FamilyMessage } from './store.types';
 
@@ -50,11 +50,26 @@ function textAnswer(rows: readonly FamilyMessage[]): Answer | null {
   return { kind: 'text', phone: last.phone_e164, line, at: last.created_at };
 }
 
+/** The family's own words and files to the office; `rows` are its messages, oldest first. */
+const toOffice = (rows: readonly FamilyMessage[]): FamilyMessage[] =>
+  rows
+    .filter((m) => m.direction === 'inbound' && m.line !== 'calls')
+    .filter((m) => !isMarker(m) && !isAboutLesson(m, rows));
+
+/** What the family wrote in words, among those of its messages that count. */
+export function saidInWords(
+  rows: readonly FamilyMessage[],
+  counts: (m: FamilyMessage) => boolean,
+): RenewalFacts['said'] {
+  const said = toOffice(rows)
+    .filter(counts)
+    .map((m) => renewalAnswer(textOf(m)));
+  return said.find((answer) => answer === 'paid') ?? said.find((answer) => answer !== null) ?? null;
+}
+
 /** What the family said since the row last changed; `rows` are its messages, oldest first. */
 export function answerOf(rows: readonly FamilyMessage[], asked: Asked): Answer | null {
-  const said = rows
-    .filter((m) => m.direction === 'inbound' && m.line !== 'calls' && isRecent(m, asked))
-    .filter((m) => !isMarker(m) && !isAboutLesson(m, rows));
+  const said = toOffice(rows).filter((m) => isRecent(m, asked));
   const kind = BEFORE_TEXT.find(([, is]) => said.some(is))?.[0];
   if (kind) return { kind };
   return textAnswer(said) ?? (said.some(isVoice) ? { kind: 'voice' } : null);

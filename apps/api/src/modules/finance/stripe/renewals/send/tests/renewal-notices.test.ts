@@ -40,7 +40,7 @@ describe('RenewalNotices.tell', () => {
         title: 'تجديد يحتاج إلى متابعتك',
         vars: {
           student: CHILD,
-          left: 'انتهت، وأرسلت الأسرة صورة أو ملفًا قد يكون إيصال دفع. راجع المحادثة',
+          left: 'أرسلت الأسرة صورة أو ملفًا قد يكون إيصال دفع. راجع المحادثة، وسجّل الدفعة إن وصلت',
         },
         data: chatNoticeData(STUDENT_ID, PHONE),
       },

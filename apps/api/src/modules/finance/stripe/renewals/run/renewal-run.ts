@@ -10,11 +10,13 @@ import type {
 } from '@/modules/finance/stripe/renewals/renewals.types';
 import { RenewalTemplates } from '@/modules/finance/stripe/renewals/send';
 import {
+  type OwnMessages,
   type RenewalCase,
   RenewalCases,
   type RenewalLink,
   RenewalsRepo,
 } from '@/modules/finance/stripe/renewals/store';
+import { SENDING } from '@/modules/messaging/whatsapp';
 import { RenewalSteps } from './renewal-steps';
 
 /** What holds for every row of one run. */
@@ -36,16 +38,21 @@ const verdictIn = (found: RenewalCase, isReady: boolean): RenewalVerdict => {
   return verdict === 'send' && !isReady ? 'not_ready' : verdict;
 };
 
+/** In the queue and not at Meta yet, so withdrawing it still stops it. */
+const isCallable = (message: OwnMessages['link']): boolean =>
+  message?.status === 'queued' && message.error_code !== SENDING;
+
 const inputOf = (row: RenewalRow, found: RenewalCase, at: Conditions): StepInput => ({
   row,
   facts: found.facts,
   verdict: verdictIn(found, at.isReady),
   link: found.link,
   sent: {
-    link: arrivalOf(found.sent.link, at.now),
+    link: found.isPassedOn ? 'arrived' : arrivalOf(found.sent.link, at.now),
     notice: arrivalOf(found.sent.notice, at.now),
     reply: arrivalOf(found.sent.reply, at.now),
   },
+  isLinkQueued: isCallable(found.sent.link),
   answer: found.answer,
   mode: at.mode,
   now: at.now,

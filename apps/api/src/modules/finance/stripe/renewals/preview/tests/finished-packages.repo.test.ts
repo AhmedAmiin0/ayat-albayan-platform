@@ -31,7 +31,10 @@ describe('FinishedPackagesRepo.lately', () => {
       v_subscription_balance: [ended(28), ended(20)],
       subscriptions: [{ id: packageId(20) }, { id: packageId(28) }],
     });
-    expect(await t.repo.lately({ since, most: 50 })).toEqual([ended(28), ended(20)]);
+    expect(await t.repo.lately({ since, most: 50 })).toEqual({
+      packages: [ended(28), ended(20)],
+      total: 2,
+    });
     const view = t.calls.filter(([table]) => table === 'v_subscription_balance');
     expect(view.slice(0, 4)).toEqual([
       ['v_subscription_balance', 'select', 'subscription_id, ended_at'],
@@ -46,24 +49,27 @@ describe('FinishedPackagesRepo.lately', () => {
       v_subscription_balance: [ended(28), ended(20)],
       subscriptions: [{ id: packageId(20) }],
     });
-    expect(await t.repo.lately({ since, most: 50 })).toEqual([ended(20)]);
+    expect(await t.repo.lately({ since, most: 50 })).toEqual({ packages: [ended(20)], total: 1 });
     expect(t.calls).toContainEqual(['subscriptions', 'gt', 'price', 0]);
     expect(t.calls).toContainEqual(['subscriptions', 'not', 'status', 'in', '(cancelled,trial)']);
     expect(t.calls).toContainEqual(['subscriptions', 'in', 'id', [packageId(28), packageId(20)]]);
   });
 
-  it('at most as many as asked, counted after the ones left out', async () => {
+  it('at most as many as asked, and how many there were without the ones left out', async () => {
     const days = [28, 27, 26, 25];
     const t = readable({
       v_subscription_balance: days.map(ended),
       subscriptions: [26, 25, 27].map((day) => ({ id: packageId(day) })),
     });
-    expect(await t.repo.lately({ since, most: 2 })).toEqual([ended(27), ended(26)]);
+    expect(await t.repo.lately({ since, most: 2 })).toEqual({
+      packages: [ended(27), ended(26)],
+      total: 3,
+    });
   });
 
   it('nothing finished: the packages are not read', async () => {
     const t = readable({ v_subscription_balance: [] });
-    expect(await t.repo.lately({ since, most: 50 })).toEqual([]);
+    expect(await t.repo.lately({ since, most: 50 })).toEqual({ packages: [], total: 0 });
     expect(t.from).toHaveBeenCalledTimes(1);
   });
 

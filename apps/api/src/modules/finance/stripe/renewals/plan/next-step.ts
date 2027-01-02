@@ -24,6 +24,8 @@ const AT_ONCE: ReadonlyMap<RenewalVerdict, Step> = new Map<RenewalVerdict, Step>
   ['owes', closeAndTell('owes')],
   ['sent_file', closeAndTell('sent_file')],
   ['opted_out', closeAndTell('opted_out')],
+  ['says_paid', closeAndTell('says_paid')],
+  ['said_no', closeAndTell('said_no')],
   ['price', closeAndTell('price')],
 ]);
 
@@ -48,11 +50,19 @@ const waiting = firstOf([
 const ownIs = (state: 'full' | 'partial') => (i: StepInput) =>
   i.facts.own !== null && paymentState(i.facts.own) === state;
 
+const isPaid = (i: StepInput): boolean => i.link?.status === 'paid' || ownIs('full')(i);
+
+/** Another later package holds money too: one of the payments may have to go back. */
+const isPaidTwice = (i: StepInput): boolean => isPaid(i) && i.facts.after.some((p) => p.paid > 0);
+
 /** What ends a row with a link, in every state. The verdict is not asked: it reads our messages. */
 const linked = firstOf([
-  when((i) => i.link?.status === 'paid' || ownIs('full')(i), close('paid')),
+  when(isPaidTwice, { do: 'close', why: 'paid', tell: 'paid_twice' }),
+  when(isPaid, close('paid')),
   when((i) => i.link?.processing === true, WAIT),
   when(ownIs('partial'), closeAndTell('part_paid')),
+  // A page that is open at Stripe would still take money for it.
+  when((i) => i.facts.own?.status === 'cancelled', close('link_cancelled')),
   when((i) => i.link?.status !== 'open', close('link_cancelled')),
   when((i) => i.facts.after.length > 0, close('renewed')),
   when((i) => i.facts.paused, closeAndTell('paused')),
@@ -74,7 +84,16 @@ const sentBy = (message: 'link' | 'reply') =>
     },
   ]);
 
-const linkSent: StepRule = (i) => (i.sent.link === 'held_back' ? listening(i) : sentBy('link')(i));
+/** While it has not left, what would have kept it back calls it back. */
+const calledBack: StepRule = (i) => {
+  if (!i.isLinkQueued) return null;
+  return i.verdict === 'came_back' ? closeAndTell('came_back') : (AT_ONCE.get(i.verdict) ?? null);
+};
+
+const linkSent = firstOf([
+  calledBack,
+  (i) => (i.sent.link === 'held_back' ? listening(i) : sentBy('link')(i)),
+]);
 
 const BY_STATE: ReadonlyMap<string, StepRule> = new Map<string, StepRule>([
   ['waiting', waiting],

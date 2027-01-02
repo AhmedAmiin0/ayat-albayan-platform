@@ -2,7 +2,7 @@ import { normalizeArabic } from '@ab/core';
 import { firstName } from '@ab/schedule';
 import { lenientLabel, parseOrNull, sendUnconfirmed } from '@ab/shared';
 import { z } from 'zod';
-import { receiptMime } from '@/modules/messaging/whatsapp';
+import { isRenewalMessage, receiptMime } from '@/modules/messaging/whatsapp';
 import type { RenewalFacts } from '@/modules/finance/stripe/renewals/renewals.types';
 import type { FamilyChild, FamilyMessage, WrittenTo } from './store.types';
 
@@ -83,3 +83,9 @@ export const staffWroteSince = (rows: readonly FamilyMessage[], since: string): 
   rows
     .filter((m) => isOutbound(m) && time(m) > Date.parse(since) && !isTeachers(m))
     .some((m) => isTyped(m) || OFFICE_KEYS.some((key) => (m.dedup_key ?? '').startsWith(key)));
+
+/** A person sent the address of this link, so the family has it whatever became of our message. */
+export const isLinkPassedOn = (rows: readonly FamilyMessage[], token: string): boolean =>
+  rows
+    .filter((m) => isOutbound(m) && wentOut(m) && !isRenewalMessage(m))
+    .some((m) => (m.body ?? '').includes(`/pay/${token}`));

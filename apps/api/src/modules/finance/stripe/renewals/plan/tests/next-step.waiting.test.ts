@@ -31,6 +31,8 @@ describe('nextStep of a package that waits for its first message', () => {
     'owes',
     'sent_file',
     'opted_out',
+    'says_paid',
+    'said_no',
     'price',
   ] as const)('%s: the assistant is told at once, and the row closes', (verdict) => {
     const closed = { do: 'close', why: verdict, tell: verdict };

@@ -56,6 +56,7 @@ export function renewalFacts(patch: Partial<RenewalFacts> = {}): RenewalFacts {
     optedOut: false,
     receiptWaiting: false,
     written: null,
+    said: null,
     staffWrote: false,
     ...patch,
   };

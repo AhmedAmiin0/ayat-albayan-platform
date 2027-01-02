@@ -10,12 +10,15 @@ const EVERY_MS = 60_000;
 /** The balances of every package are read for it, so it runs less often than the steps. */
 const NOTE_EVERY_MS = 5 * 60_000;
 
+// poll: the two hours, the sending hours, the 48 hours and a link's end pass by the clock alone.
+
 /** Takes every finished package one step further (docs/30 §6). */
 @BackgroundJob({ name: 'package-renewals' })
 @Injectable()
 export class PackageRenewalsJob extends TickerJob {
   private readonly log = new Logger(PackageRenewalsJob.name);
   private notedAt = 0;
+  private wasOff = false;
   protected readonly ticker = new Ticker({
     name: PackageRenewalsJob.name,
     firstMs: EVERY_MS,
@@ -43,9 +46,13 @@ export class PackageRenewalsJob extends TickerJob {
     }
   }
 
+  /** What finished before the switch is stored as off, also since the last note of an off rule. */
   private async note(mode: RenewalMode, now: Date): Promise<void> {
-    if (now.getTime() - this.notedAt < NOTE_EVERY_MS) return;
-    await this.rows.note(mode !== 'off');
-    this.notedAt = now.getTime();
+    const isSwitchedOn = this.wasOff && mode !== 'off';
+    if (isSwitchedOn || now.getTime() - this.notedAt >= NOTE_EVERY_MS) {
+      await this.rows.note(mode !== 'off' && !isSwitchedOn);
+      this.notedAt = now.getTime();
+    }
+    this.wasOff = mode === 'off';
   }
 }

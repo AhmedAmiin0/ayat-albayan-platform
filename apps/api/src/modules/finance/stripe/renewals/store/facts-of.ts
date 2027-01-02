@@ -1,8 +1,9 @@
 import { livePackages } from '@ab/money';
 import type { RenewalFacts } from '@/modules/finance/stripe/renewals/renewals.types';
 import { RENEWAL_KEYS } from '@/modules/messaging/whatsapp';
+import { saidInWords } from './answers';
 import { receiptsIn, staffWroteSince, writtenTo } from './family-messages';
-import type { FactSources, FactsWithMessages, KnownPackage } from './store.types';
+import type { FactSources, FactsWithMessages, FamilyMessage, KnownPackage } from './store.types';
 
 const DAY_MS = 86_400_000;
 /** A family often pays for the next package just before or after the last lesson. */
@@ -32,12 +33,24 @@ function familyOf({ student }: KnownPackage, s: FactSources): Family {
   return { phones, messages: s.messages.filter((m) => phones.includes(m.phone_e164)) };
 }
 
+/** No payment of the family was entered after this message. */
+function isUnanswered({ student }: KnownPackage, s: FactSources): (m: FamilyMessage) => boolean {
+  const paid = (s.paymentTimes.get(student.guardian.id) ?? []).map((at) => Date.parse(at));
+  return (m) => !paid.some((at) => at > Date.parse(m.created_at));
+}
+
 /** A photo or PDF around the last lesson that no payment entered later answers. */
 function receiptWaiting(k: KnownPackage, s: FactSources, { messages }: Family): boolean {
   const window = { from: receiptsFrom(k), until: shifted(k.endedAt, RECEIPT_DAYS.after) };
-  const paid = (s.paymentTimes.get(k.student.guardian.id) ?? []).map((at) => Date.parse(at));
-  return receiptsIn(messages, window).some(
-    (file) => !paid.some((at) => at > Date.parse(file.created_at)),
+  return receiptsIn(messages, window).some(isUnanswered(k, s));
+}
+
+/** The words of the family since the last lesson: a request to pay must not cross them. */
+function saidSoFar(k: KnownPackage, s: FactSources, { messages }: Family): RenewalFacts['said'] {
+  const isOpen = isUnanswered(k, s);
+  return saidInWords(
+    messages,
+    (m) => Date.parse(m.created_at) > Date.parse(k.endedAt) && isOpen(m),
   );
 }
 
@@ -76,6 +89,7 @@ export function factsOf(k: KnownPackage, s: FactSources): FactsWithMessages {
     optedOut: family.phones.some((phone) => s.stopped.has(phone)),
     receiptWaiting: receiptWaiting(k, s, family),
     written: writtenIn(k, s, family),
+    said: saidSoFar(k, s, family),
     staffWrote: staffWroteSince(family.messages, k.row.changed_at),
   };
   return { facts, messages: family.messages };

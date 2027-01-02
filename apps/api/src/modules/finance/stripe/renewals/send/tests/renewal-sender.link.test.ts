@@ -31,7 +31,7 @@ afterEach(() => {
 describe('RenewalSender.link', () => {
   it('makes one link without a package, at today’s price, for seven days', async () => {
     const w = senderWorld();
-    expect(await w.sender.link(row, facts, SAUDI_QUOTE)).toBe(true);
+    expect(await w.sender.link(row, facts, SAUDI_QUOTE)).toBe('queued');
     expect(w.links.insert).toHaveBeenCalledWith({
       token: expect.stringMatching(/^[A-Za-z0-9_-]{43}$/),
       student_id: STUDENT_ID,

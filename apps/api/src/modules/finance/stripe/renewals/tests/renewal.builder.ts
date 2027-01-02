@@ -87,6 +87,7 @@ export const someFacts = (over: Partial<RenewalFacts> = {}): RenewalFacts => ({
   optedOut: false,
   receiptWaiting: false,
   written: null,
+  said: null,
   staffWrote: false,
   ...over,
 });
@@ -110,6 +111,7 @@ export const aStep = (over: Partial<StepInput> = {}): StepInput => ({
   verdict: 'send',
   link: null,
   sent: { link: null, notice: null, reply: null },
+  isLinkQueued: false,
   answer: null,
   mode: 'on',
   now: NOW,

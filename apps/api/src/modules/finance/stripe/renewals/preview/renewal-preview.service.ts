@@ -22,15 +22,15 @@ export class RenewalPreviewService {
 
   async preview(now = new Date()): Promise<RenewalPreview> {
     const since = new Date(now.getTime() - WINDOW_MS).toISOString();
-    const [problems, ended] = await Promise.all([
+    const [problems, { packages, total }] = await Promise.all([
       this.templates.ready(),
       this.packages.lately({ since, most: MOST }),
     ]);
     const changed_at = now.toISOString();
     const facts = await this.facts.of(
-      ended.map(({ subscription_id }) => ({ subscription_id, link_id: null, changed_at })),
+      packages.map(({ subscription_id }) => ({ subscription_id, link_id: null, changed_at })),
     );
-    return { problems, rows: await this.list(ended, facts) };
+    return { problems, rows: await this.list(packages, facts), total };
   }
 
   private async list(

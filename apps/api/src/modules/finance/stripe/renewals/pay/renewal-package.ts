@@ -13,7 +13,10 @@ const RENEWS: ReadonlySet<StudentStatus> = new Set(['active', 'pending_renewal',
 const stillWanted = ({ after, paused, student }: RenewalFacts): boolean =>
   after.length === 0 && !paused && RENEWS.has(student.status);
 
-/** The package of a renewal link, built when the family presses «pay now» (docs/30 §6). */
+/** Any other link has its package from the start: one without can never be paid. */
+const withPackage = (link: LinkRow): LinkRow | null => (link.subscription_id ? link : null);
+
+/** What a press on «pay now» may open: a renewal link gets its package here (docs/30 §6). */
 @Injectable()
 export class RenewalPackage {
   private readonly log = new Logger(RenewalPackage.name);
@@ -41,7 +44,7 @@ export class RenewalPackage {
 
   private async payable(link: LinkRow, now: Date): Promise<LinkRow | null> {
     const row = await this.rows.byLink(link.id);
-    if (!row) return null;
+    if (!row) return withPackage(link);
     const facts = (await this.facts.of([row])).get(row.subscription_id);
     if (!facts) throw new Error('its finished package was not read');
     if (!stillWanted(facts)) return this.end(link);

@@ -5,12 +5,14 @@ import { Module } from '@nestjs/common';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { vi } from 'vitest';
+import type { Permission } from '@ab/catalog';
 import {
   PERMISSION_RESOLVER,
   systemResolver,
   TOKEN_VERIFIER,
   type TokenVerifier,
 } from '@/common/auth/auth.guard';
+import type { PermissionResolver } from '@/common/auth/permissions';
 import { DB } from '@/common/db/db.module';
 import { featureRoot } from '@/common/infra/test-root';
 import { RenewalsController } from '@/modules/finance/stripe/renewals/renewals.controller';
@@ -37,7 +39,18 @@ interface Asked {
   since: string;
   most: number;
 }
-const finished = { lately: vi.fn(async (_asked: Asked): Promise<FinishedPackage[]> => []) };
+interface Lately {
+  packages: FinishedPackage[];
+  total: number;
+}
+const nothing = async (_asked: Asked): Promise<Lately> => ({ packages: [], total: 0 });
+const finished = { lately: vi.fn(nothing) };
+/** Rights an admin gave a role beside its own. */
+const held: { grants: Partial<Record<string, readonly Permission[]>> } = { grants: {} };
+const resolver: PermissionResolver = async (user) => [
+  ...(await systemResolver(user)),
+  ...(held.grants[user.role ?? ''] ?? []),
+];
 const table = { insert: vi.fn(), update: vi.fn(), upsert: vi.fn(), delete: vi.fn() };
 const db = { from: vi.fn(() => table), rpc: vi.fn() };
 
@@ -55,9 +68,8 @@ class PreviewTestModule {}
 
 /** These packages finished lately, the newest first, and their facts can be read. */
 function packages(...sold: SubscriptionView[]): void {
-  finished.lately.mockResolvedValue(
-    sold.map((p) => ({ subscription_id: p.id, ended_at: p.balance.ended_at ?? '' })),
-  );
+  const ended = sold.map((p) => ({ subscription_id: p.id, ended_at: p.balance.ended_at ?? '' }));
+  finished.lately.mockResolvedValue({ packages: ended, total: ended.length });
   m.facts.of.mockResolvedValue(new Map(sold.map((p) => [p.id, factsOf(p)])));
 }
 
@@ -68,7 +80,7 @@ export async function previewApp() {
     .overrideProvider(TOKEN_VERIFIER)
     .useValue(verify)
     .overrideProvider(PERMISSION_RESOLVER)
-    .useValue(systemResolver)
+    .useValue(resolver)
     .overrideProvider(FinishedPackagesRepo)
     .useValue(finished)
     .compile();
@@ -82,5 +94,5 @@ export async function previewApp() {
       headers: { authorization: `Bearer ${asker}` },
     });
   const writes = [...Object.values(table), db.rpc];
-  return { ...m, app, finished, packages, get, writes };
+  return Object.assign(held, { ...m, app, finished, packages, get, writes });
 }

@@ -1,8 +1,10 @@
-import { OPEN_LESSON_STATUSES } from '@ab/schedule';
+import type { LessonStatus } from '@ab/catalog';
+import { CLOSED_LESSON_STATUSES, isOpenLesson } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
-import { readChunked } from '@/common/db/read-all';
+import { readChunked, readChunkedAll } from '@/common/db/read-all';
+import { EVERYBODY, notToldYet } from '@/common/rules/own-report';
 import { uuidFor } from '@/modules/finance/stripe/links/link-ids';
 import { RENEWAL_KEYS } from '@/modules/messaging/whatsapp';
 import type { OwnMessages, RenewalLink, RenewalStudent } from './store.types';
@@ -10,8 +12,10 @@ import type { OwnMessages, RenewalLink, RenewalStudent } from './store.types';
 const STUDENT_COLUMNS =
   'id, student:students!inner(id, name, status, guardian:guardians!inner(id, tz, phone_e164))' as const;
 const LINK_COLUMNS =
-  'id, client_request_id, status, expires_at, processing, subscription_id, created_by' as const;
-const OPEN_LESSON = `student_id, lesson:lessons!inner(id, ${PACKAGE_RULE})` as const;
+  'id, client_request_id, status, expires_at, processing, subscription_id, created_by, token' as const;
+const LESSON = `id, status, ${PACKAGE_RULE}, everybody:lesson_students(${EVERYBODY})` as const;
+const UNTOLD_LESSON = `student_id, lesson:lessons!inner(${LESSON})` as const;
+const CLOSED = `(${CLOSED_LESSON_STATUSES.join(',')})`;
 const SENT_COLUMNS = 'dedup_key, status, error_code, error_text, expires_at' as const;
 
 const DAY_MS = 86_400_000;
@@ -63,23 +67,31 @@ export class RenewalReadsRepo {
     return new Set(data.map((row) => row.student_id));
   }
 
-  /** Students with a lesson of a package that has ended and has no outcome yet. */
+  /**
+   * Students with an ended lesson of a package that nobody spoke for yet: it has no outcome, or its
+   * outcome is the word of another family's report (own-report). Their own report writes an
+   * attendance, so a child it was sent for is settled whatever the lesson's status.
+   */
   async openLessonStudents(studentIds: readonly string[], now: Date): Promise<Set<string>> {
     const since = new Date(now.getTime() - OPEN_LESSON_DAYS * DAY_MS).toISOString();
-    const data = await readChunked(studentIds, (chunk) =>
+    const untold = await readChunkedAll(studentIds, (chunk, from, to) =>
       onPackage(
         this.db
           .from('lesson_students')
-          .select(OPEN_LESSON)
+          .select(UNTOLD_LESSON)
           .in('student_id', chunk)
+          .is('attendance', null)
           .eq('chargeable', true)
-          .in('lesson.status', [...OPEN_LESSON_STATUSES])
+          .not('lesson.status', 'in', CLOSED)
           .gte('lesson.starts_at', since)
           .lte('lesson.ends_at', now.toISOString()),
         'lesson',
-      ),
+      )
+        .order('lesson_id')
+        .order('student_id')
+        .range(from, to),
     );
-    return new Set(data.map((row) => row.student_id));
+    return new Set(untold.filter(isUnsettled).map((row) => row.student_id));
   }
 
   /** Our own messages about each package; no row of anybody else has these keys. */
@@ -98,6 +110,14 @@ export class RenewalReadsRepo {
     return new Map(ids.map((id) => [id, own(id)]));
   }
 }
+
+interface UntoldLesson {
+  lesson: { status: LessonStatus; everybody: Parameters<typeof notToldYet>[1] };
+}
+
+/** Only lessons counted on a package are read, which is what no rule means to notToldYet. */
+const isUnsettled = ({ lesson }: UntoldLesson): boolean =>
+  isOpenLesson(lesson.status) || notToldYet(null, lesson.everybody);
 
 const byPackage = <T>(ids: readonly string[], of: (id: string) => T | undefined): Map<string, T> =>
   new Map(

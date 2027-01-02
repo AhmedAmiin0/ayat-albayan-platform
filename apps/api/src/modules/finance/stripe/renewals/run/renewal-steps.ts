@@ -42,11 +42,12 @@ export class RenewalSteps {
   }
 
   /** The price is asked only now; any other than the finished package's is a person's to choose. */
-  private async sendLink(turn: Turn): Promise<unknown> {
+  private async sendLink(turn: Turn): Promise<void> {
     const { row, facts } = turn.input;
     const quote = await this.quotes.of(facts.finished);
-    if (quote && priceVerdict(facts.finished, quote) === 'send')
-      return this.sender.link(row, facts, quote);
-    return this.carryOut(nextStep({ ...turn.input, verdict: 'price' }), turn);
+    const isSamePrice = quote !== null && priceVerdict(facts.finished, quote) === 'send';
+    const sending = isSamePrice ? await this.sender.link(row, facts, quote) : 'other_terms';
+    if (sending !== 'other_terms') return;
+    await this.carryOut(nextStep({ ...turn.input, verdict: 'price' }), turn);
   }
 }

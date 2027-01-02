@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { RenewalRow } from '@/modules/finance/stripe/renewals/renewals.types';
 import { answerOf } from './answers';
+import { isLinkPassedOn } from './family-messages';
 import { RenewalFactsService } from './renewal-facts';
 import { RenewalReadsRepo } from './renewal-reads.repo';
 import type { OwnMessages, RenewalCase } from './store.types';
@@ -28,7 +29,9 @@ export class RenewalCases {
       const known = read.get(id);
       if (!known) return [];
       const answer = answerOf(known.messages, { since, now });
-      const own = { link: links.get(id) ?? null, sent: sent.get(id) ?? NOTHING_SENT };
+      const link = links.get(id) ?? null;
+      const isPassedOn = link !== null && isLinkPassedOn(known.messages, link.token);
+      const own = { link, sent: sent.get(id) ?? NOTHING_SENT, isPassedOn };
       return [[id, { facts: known.facts, ...own, answer }] as const];
     });
     return new Map(cases);

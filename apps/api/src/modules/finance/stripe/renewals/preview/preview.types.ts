@@ -8,6 +8,12 @@ export interface FinishedPackage {
   ended_at: string;
 }
 
+/** The newest of them, and how many there are. */
+export interface FinishedLately {
+  packages: readonly FinishedPackage[];
+  total: number;
+}
+
 /** What the platform would do about a package, and today's price when one was asked for. */
 export interface Judged {
   facts: RenewalFacts;

@@ -35,7 +35,7 @@ describe('a run over many rows', () => {
       made.world.rows = [LINK_ROW];
       const sent = { ...NOT_SENT, link: QUEUED };
       made.world.cases = { finished: { link: aRenewalLink(), sent } };
-      return Promise.resolve(true);
+      return Promise.resolve('queued');
     });
     await made.job.runOnce(NOW);
     await made.job.runOnce(NOW);

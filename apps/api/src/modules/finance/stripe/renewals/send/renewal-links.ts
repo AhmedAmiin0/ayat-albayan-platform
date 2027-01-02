@@ -1,3 +1,4 @@
+import { toCents } from '@ab/core';
 import type { ChargeQuote } from '@ab/money';
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
@@ -41,6 +42,13 @@ const linkOf = ({ facts, quote, ...terms }: Terms): NewLink => ({
   expires_at: linkEnd(new Date()).toISOString(),
 });
 
+const sells = (link: LinkRow, { facts, quote }: Pick<Terms, 'facts' | 'quote'>): boolean =>
+  link.student_id === facts.student.id &&
+  link.currency === quote.currency &&
+  toCents(link.amount) === toCents(quote.afterDiscount) &&
+  link.lessons === quote.lessons &&
+  link.duration === quote.duration;
+
 /** The one payment link of a finished package, however often its run is repeated. */
 @Injectable()
 export class RenewalLinks {
@@ -50,10 +58,15 @@ export class RenewalLinks {
     private readonly audit: AuditService,
   ) {}
 
-  /** The link made before for this package, else a new one. */
-  async of(facts: RenewalFacts, quote: ChargeQuote): Promise<LinkRow> {
+  /**
+   * The link made before for this package, else a new one. null when the one that stands asks for
+   * something else than the message would say.
+   */
+  async of(facts: RenewalFacts, quote: ChargeQuote): Promise<LinkRow | null> {
     const requestId = uuidFor(`renewal:${facts.finished.id}`);
-    return (await this.links.byRequest(requestId)) ?? this.make({ facts, quote, requestId });
+    const made = await this.links.byRequest(requestId);
+    const link = made ?? (await this.make({ facts, quote, requestId }));
+    return sells(link, { facts, quote }) ? link : null;
   }
 
   /** The row's link while nobody ended it. Its days may be over: an answer starts them again. */

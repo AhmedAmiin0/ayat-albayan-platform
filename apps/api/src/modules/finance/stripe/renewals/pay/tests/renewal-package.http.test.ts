@@ -95,13 +95,28 @@ describe('a renewal the student no longer needs: no package, and the page says c
   });
 });
 
-describe('links that are not the platform’s own', () => {
-  it('an ordinary link goes to Stripe without a question about renewals', async () => {
+describe('a second press, after the package was built', () => {
+  it.each([
+    ['another package was sold', { after: [packageView({ id: 'later', status: 'active' })] }],
+    ['the lessons are paused', { paused: true }],
+  ])('%s meanwhile: no new page, and the link ends', async (_why, facts) => {
     await payNow();
-    s.renewals.byLink.mockClear();
+    w.pages.set('cs_test_1', 'expired');
+    w.facts = facts;
+    expect(await payNow()).toBe(PAGE);
+    expect(await pageStatus()).toBe('cancelled');
+    expect([w.pages.size, w.packages[0]?.status]).toEqual([1, 'cancelled']);
+  });
+});
+
+describe('links that are not the platform’s own', () => {
+  it('an ordinary link goes to Stripe, and nothing is asked about its student', async () => {
+    await payNow();
+    s.renewals.byLink.mockResolvedValue(null);
+    s.facts.of.mockClear();
     w.link = { ...w.link, stripe_session_id: null };
     expect(await payNow()).toBe('https://stripe.test/cs_test_2');
-    expect(s.renewals.byLink).not.toHaveBeenCalled();
+    expect(s.facts.of).not.toHaveBeenCalled();
   });
 
   it('a link without a package that no finished package stands with can never be paid', async () => {

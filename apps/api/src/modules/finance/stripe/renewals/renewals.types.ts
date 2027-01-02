@@ -25,13 +25,15 @@ export interface RenewalFacts {
   /** The package made for the link, found by its request id: it may not be attached yet. */
   own: SubscriptionView | null;
   paused: boolean;
-  /** The last lesson has ended and has no outcome yet. */
+  /** A lesson has ended, and nobody said yet whether the child came. */
   lessonOpen: boolean;
   optedOut: boolean;
   /** A photo or PDF around the last lesson that no later payment answers. */
   receiptWaiting: boolean;
   /** A renewal message that went out since the last lesson, and whom it names. */
   written: 'this_child' | 'unclear' | null;
+  /** What the family wrote in words since the last lesson, and no later payment answers. */
+  said: 'paid' | 'no' | null;
   /** The office wrote to the family since the row last changed. */
   staffWrote: boolean;
 }
@@ -50,6 +52,8 @@ export interface StepInput {
   verdict: RenewalVerdict;
   link: Pick<LinkRow, 'status' | 'expires_at' | 'processing'> | null;
   sent: { link: Arrival | null; notice: Arrival | null; reply: Arrival | null };
+  /** The link's message has not left yet: it can still be called back. */
+  isLinkQueued: boolean;
   answer: Answer | null;
   mode: RenewalMode;
   now: Date;

@@ -51,3 +51,11 @@ export function toPublicLink(row: LinkRow, now: Date): PublicPaymentLink {
 const STATUSES = ['open', 'paid', 'expired', 'cancelled'] as const;
 export const statusOf = (row: Pick<LinkRow, 'status'>) =>
   STATUSES.find((s) => s === row.status) ?? 'cancelled';
+
+/** A family may still pay it: open now, or a payment of it is pending past its end. */
+export const isLiveLink = (
+  link: Pick<LinkRow, 'status' | 'expires_at' | 'processing'>,
+  now: Date,
+): boolean =>
+  link.processing ||
+  effectiveLinkStatus({ status: statusOf(link), expires_at: link.expires_at }, now) === 'open';

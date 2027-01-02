@@ -1,5 +1,7 @@
 import { errorMessage } from '@ab/core';
 import { Injectable, Logger } from '@nestjs/common';
+import { loadEnv } from '@/config/env/env';
+import { stripeReady } from '@/config/env/env.stripe';
 import type { RenewalMode } from '@/modules/finance/stripe/renewals/renewals.types';
 import { NotificationPolicy } from '@/modules/messaging/notification-rules';
 import { SendGate } from '@/modules/messaging/whatsapp';
@@ -22,11 +24,14 @@ export class RenewalModes {
     return (await this.maySend()) ? 'on' : 'blocked';
   }
 
-  /** Both switches of the sender; unread ones count as closed, so the rows wait. */
+  /**
+   * Both switches of the sender, and the payments: without them every address is dead. Unread
+   * switches count as closed, so the rows wait.
+   */
   private async maySend(): Promise<boolean> {
     try {
       const { open, automaticOn } = await this.gate.switches();
-      return open && automaticOn;
+      return open && automaticOn && stripeReady(loadEnv());
     } catch (e) {
       this.log.warn(`send switches unread, package renewals wait: ${errorMessage(e)}`);
       return false;

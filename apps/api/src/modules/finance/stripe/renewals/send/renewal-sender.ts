@@ -22,6 +22,9 @@ import type { RenewalMessage } from './send.types';
 
 type Move = Parameters<RenewalsRepo['move']>[0];
 
+/** link_over: nobody can pay it any more. other_terms: a link that does not match the message. */
+type LinkSending = 'queued' | 'link_over' | 'other_terms';
+
 const REPLY_MS = 60 * 60_000;
 /** The states a family is answered in. */
 const listeningSchema = z.enum(['link_sent', 'notice_sent']);
@@ -45,8 +48,8 @@ function toFamily(facts: RenewalFacts, now: Date) {
 }
 
 /**
- * Queues the messages of a renewal. Each answers false when the link is no longer open and nothing
- * was queued; a message that already stands under its key counts as queued. Every step may be
+ * Queues the messages of a renewal. Without a link that can be paid nothing is queued, and each
+ * says so; a message that already stands under its key counts as queued. Every step may be
  * repeated after a stop: the link is read back by its request id and a message has one key.
  */
 @Injectable()
@@ -58,10 +61,11 @@ export class RenewalSender {
     private readonly rows: RenewalsRepo,
   ) {}
 
-  async link(row: RenewalRow, facts: RenewalFacts, quote: ChargeQuote): Promise<boolean> {
+  async link(row: RenewalRow, facts: RenewalFacts, quote: ChargeQuote): Promise<LinkSending> {
     const now = new Date();
     const family = toFamily(facts, now);
     const link = await this.links.of(facts, quote);
+    if (!link) return 'other_terms';
     const move = {
       id: row.subscription_id,
       from: 'waiting',
@@ -72,12 +76,13 @@ export class RenewalSender {
     if (effectiveLinkStatus({ status: statusOf(link), expires_at }, now) !== 'open') {
       // The row keeps the ended link, or the next run would start from nothing for ever.
       await this.rows.move(move);
-      return false;
+      return 'link_over';
     }
     const { params } = await this.texts.link(facts, quote, urlOf(link));
     const template = { template_key: LINK_TEMPLATE, template_params: params };
     const dedup_key = `${RENEWAL_KEYS.link}${row.subscription_id}`;
-    return this.send({ ...family, ...template, dedup_key }, move);
+    await this.send({ ...family, ...template, dedup_key }, move);
+    return 'queued';
   }
 
   async notice(row: RenewalRow, facts: RenewalFacts): Promise<boolean> {

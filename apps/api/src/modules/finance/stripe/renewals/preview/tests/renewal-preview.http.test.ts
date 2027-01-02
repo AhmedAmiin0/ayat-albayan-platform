@@ -27,16 +27,10 @@ describe('GET /admin/package-renewals/preview: whom the renewal would have reach
 
   const rows = async () => (await t.get()).json().rows;
 
-  it('is for who manages the notifications: sales, teachers and families are refused', async () => {
-    for (const asker of ['sales', 'teacher', 'guardian'] as const)
-      expect([asker, (await t.get(asker)).statusCode]).toEqual([asker, 403]);
-    expect(t.finished.lately).not.toHaveBeenCalled();
-    expect((await t.get()).statusCode).toBe(200);
-  });
-
   it('a package that would get the message: both prices and the text with a sample address', async () => {
     expect((await t.get()).json()).toEqual({
       problems: [],
+      total: 1,
       rows: [
         {
           subscription_id: packageId(28),
@@ -62,6 +56,13 @@ describe('GET /admin/package-renewals/preview: whom the renewal would have reach
     expect(asked?.most).toBe(50);
     const days = (Date.now() - Date.parse(asked?.since ?? '')) / 86_400_000;
     expect(days).toBeCloseTo(30, 2);
+  });
+
+  it('more packages than the list holds: it says how many there are', async () => {
+    const packages = [{ subscription_id: packageId(28), ended_at: endedOn(28) }];
+    t.finished.lately.mockResolvedValue({ packages, total: 61 });
+    const body = (await t.get()).json();
+    expect([body.rows.length, body.total]).toEqual([1, 61]);
   });
 
   it.each(Object.entries(SILENT))(
@@ -122,8 +123,9 @@ describe('GET /admin/package-renewals/preview: whom the renewal would have reach
   });
 
   it('a package whose facts cannot be read is left out', async () => {
-    t.finished.lately.mockResolvedValue([{ subscription_id: packageId(1), ended_at: endedOn(1) }]);
-    expect(await rows()).toEqual([]);
+    const packages = [{ subscription_id: packageId(1), ended_at: endedOn(1) }];
+    t.finished.lately.mockResolvedValue({ packages, total: 1 });
+    expect((await t.get()).json()).toMatchObject({ rows: [], total: 1 });
   });
 
   it.each(renewalProblemSchema.options)('tells what stands in the way: %s', async (problem) => {

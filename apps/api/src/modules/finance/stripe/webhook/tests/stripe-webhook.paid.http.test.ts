@@ -123,6 +123,8 @@ describe('POST /webhooks/stripe: verified, idempotent, the payment recorded once
     expect(s.links.attribute).not.toHaveBeenCalled();
     expect(s.links.markPaid).not.toHaveBeenCalled();
     expect(s.events.done).toHaveBeenCalledWith('evt_1', 'refused:already_paid');
+    // Nothing is on its way any more.
+    expect(s.links.setProcessing).toHaveBeenCalledWith(LINK_ID, false);
     expect(s.push.notifyAdmins).toHaveBeenCalledWith('payment_due', expect.objectContaining({ subject: `payment_link_refused:${SESSION}` }));
     m.payments.byRequest.mockResolvedValue({ id: PAYMENT_ID }); // this session's payment is the one on the package
     await post(sessionEvent('checkout.session.completed', {}, 'evt_2'));

@@ -24,7 +24,8 @@ interface Payer {
  * expired, cancelled, processing, unknown) goes back to the platform's page, which says why. An open link
  * whose package was paid another way (a bank transfer, in part or in full) or cancelled is closed here
  * (cancelled, its session expired): never a second payment of the same package.
- * The link of a finished package gets its own package here, at the first press (RenewalPackage).
+ * Every press on the link of a finished package asks whether the renewal is still wanted; the
+ * first one makes its package (RenewalPackage).
  */
 @Injectable()
 export class CheckoutService {
@@ -44,7 +45,7 @@ export class CheckoutService {
     if (effectiveLinkStatus({ status: statusOf(link), expires_at: link.expires_at }, now) !== 'open') return page;
     const stripe = await this.clients.client().catch(() => null);
     if (!stripe) return page; // keys missing or refused: the family sees the platform page, never a JSON error
-    const payable = link.subscription_id ? link : await this.renewals.ready(link, now);
+    const payable = await this.renewals.ready(link, now);
     if (!payable?.subscription_id) return page;
     return this.opened({ stripe, link: payable, now, page }, payable.subscription_id);
   }

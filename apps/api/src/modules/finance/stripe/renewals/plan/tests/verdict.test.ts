@@ -27,6 +27,8 @@ describe('verdictOf: what the facts of a finished package say', () => {
     ['owes', { finished: aPackage({ paid: 119.5 }) }],
     ['sent_file', { receiptWaiting: true }],
     ['opted_out', { optedOut: true }],
+    ['says_paid', { said: 'paid' }],
+    ['said_no', { said: 'no' }],
     ['lesson_open', { lessonOpen: true }],
   ] as const)('%s', (verdict, facts) => {
     expect(verdictOf(someFacts(facts))).toBe(verdict);

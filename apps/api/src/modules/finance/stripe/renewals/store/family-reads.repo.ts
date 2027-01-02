@@ -9,8 +9,7 @@ const MESSAGE_COLUMNS =
   'id, direction, status, error_code, phone_e164, line, created_at, body, template_key, template_params, dedup_key, created_by, sent_by_teacher_id, lesson_id, media_mime, media_name, interactive_payload' as const;
 const PAYMENT_COLUMNS =
   'created_at, subscription:subscriptions!inner(student:students!inner(guardian_id))' as const;
-/** The newest texts that may be a stop; the filter is wider than the phrases. */
-const STOP_TEXTS = 200;
+/** Wider than the phrases: everyday words hold these pieces too, so every match is read. */
 const STOP_FILTER = STOP_FRAGMENTS.map((piece) => `body.ilike."*${piece}*"`).join(',');
 
 function grouped<T>(rows: readonly T[], keyOf: (row: T) => string): Map<string, T[]> {
@@ -102,15 +101,16 @@ export class FamilyReadsRepo {
   private stopTexts(
     phones: readonly string[],
   ): Promise<Pick<FamilyMessage, 'phone_e164' | 'body'>[]> {
-    return readChunked(phones, (chunk) =>
+    return readChunkedAll(phones, (chunk, from, to) =>
       this.db
         .from('messages')
         .select('phone_e164, body')
         .in('phone_e164', chunk)
         .eq('direction', 'inbound')
         .or(STOP_FILTER)
-        .order('created_at', { ascending: false })
-        .limit(STOP_TEXTS),
+        .order('created_at')
+        .order('id')
+        .range(from, to),
     );
   }
 }

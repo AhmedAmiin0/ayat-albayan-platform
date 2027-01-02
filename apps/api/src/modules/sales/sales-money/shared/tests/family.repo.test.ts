@@ -67,26 +67,28 @@ describe('SalesFamilyQueries', () => {
     expect(await q.linkPackages(['sub1', 'sub2'], now)).toEqual(['sub1']);
     expect(t.argsOf('payment_links', 'in')).toEqual(['subscription_id', ['sub1', 'sub2']]);
     expect(t.argsOf('payment_links', 'eq')).toEqual(['status', 'open']);
-    expect(t.argsOf('payment_links', 'gt')).toEqual(['expires_at', now.toISOString()]);
+    const live = `expires_at.gt.${now.toISOString()},processing.is.true`;
+    expect(t.argsOf('payment_links', 'or')).toEqual([live]);
     expect(await q.linkPackages([])).toEqual([]);
     expect(t.trips).toEqual(['payment_links']);
   });
 
-  it('linkPackages: the package of an automatic link is left out, so a transfer can pay it', async () => {
+  it('linkPackages: the package of an automatic link is left out, so a transfer can pay it, unless its own payment is on its way', async () => {
     const t = fakeDb({
       payment_links: [
         {
           data: [
             { subscription_id: 'by-hand', renewal: null },
-            { subscription_id: 'automatic', renewal: { link_id: 'l1' } },
+            { subscription_id: 'automatic', renewal: { link_id: 'l1' }, processing: false },
+            { subscription_id: 'being-paid', renewal: { link_id: 'l2' }, processing: true },
           ],
         },
       ],
     });
     const linked = await new SalesFamilyRepo(t.db).linkPackages(['by-hand', 'automatic']);
-    expect(linked).toEqual(['by-hand']);
+    expect(linked).toEqual(['by-hand', 'being-paid']);
     expect(t.argsOf('payment_links', 'select')).toEqual([
-      'subscription_id, renewal:package_renewals!package_renewals_link_id_fkey(link_id)',
+      'subscription_id, processing, renewal:package_renewals!package_renewals_link_id_fkey(link_id)',
     ]);
   });
 });

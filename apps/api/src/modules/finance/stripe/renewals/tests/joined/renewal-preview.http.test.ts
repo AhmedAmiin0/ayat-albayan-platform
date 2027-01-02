@@ -21,7 +21,8 @@ const runJob = () => h.app.get(PackageRenewalsJob).runOnce();
 
 beforeAll(async () => {
   h = await stripeApp();
-  const lately = async () => [{ subscription_id: FINISHED_ID, ended_at: FOUND_AT }];
+  const packages = [{ subscription_id: FINISHED_ID, ended_at: FOUND_AT }];
+  const lately = async () => ({ packages, total: 1 });
   Object.assign(h.app.get(FinishedPackagesRepo), { lately });
 });
 afterAll(() => h.app.close());

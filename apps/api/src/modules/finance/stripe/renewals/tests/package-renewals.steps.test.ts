@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { aRenewalLink, aWorld, NOT_SENT } from './job.fakes';
+import { aRenewalLink, aWorld, NOT_SENT, QUEUED } from './job.fakes';
 import { ago, aQuote, aRow, aText, NOW, someFacts, withLeft } from './renewal.builder';
 
 const HELD = {
@@ -35,6 +35,12 @@ describe('the first message', () => {
     ['a refused quote', null],
   ])('%s: the assistant is told, and no link is made', async (_name, quote) => {
     expect((await runs({ quote })).did).toEqual(['tell price', 'close finished price']);
+  });
+
+  it('a link with other terms stands under its name: it ends, and the assistant is told', async () => {
+    const cases = { finished: { link: aRenewalLink() } };
+    const { did } = await runs({ sending: 'other_terms', cases });
+    expect(did).toEqual(['send link', 'end link l1 sales-1', 'tell price', 'close finished price']);
   });
 
   it('the quote cannot be asked: the row waits, and after 48 h it is told', async () => {
@@ -111,6 +117,29 @@ describe('the steps after it', () => {
     expect(did).toEqual(['move']);
     const moved = { id: 'finished', from: 'notice_sent', to: 'link_sent' };
     expect(repo.move).toHaveBeenCalledWith(moved);
+  });
+
+  it.each([
+    ['notice_sent', ['move']],
+    ['link_sent', []],
+  ])(
+    'in %s, a person pasted its address in the chat: the link stays payable',
+    async (state, did) => {
+      const facts = someFacts({ staffWrote: true });
+      const held = { link: aRenewalLink(), sent: HELD, isPassedOn: true, facts };
+      const made = await runs({ rows: [{ ...LINK_ROW, state }], cases: { finished: held } });
+      expect(made.did).toEqual(did);
+      expect(made.links.close).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['still queued', QUEUED, ['end link l1 sales-1', 'withdraw finished', 'tell opted_out']],
+    ['being sent', { ...QUEUED, error_code: 'sending' }, []],
+  ])('the family asks to stop while the link’s message is %s', async (_name, message, did) => {
+    const facts = someFacts({ optedOut: true });
+    const made = await out({ facts, sent: { ...NOT_SENT, link: message } });
+    expect(made.did.slice(0, 3)).toEqual(did);
   });
 
   it('a lesson came back before the first message: the row goes', async () => {

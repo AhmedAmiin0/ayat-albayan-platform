@@ -80,6 +80,14 @@ describe('a renewal link nobody may pay any more', () => {
     expect(told()).toEqual([`package_renewal:${FINISHED_ID}:unpaid`]);
   });
 
+  it('the office cancelled the package it made: the page that is open at Stripe is closed', async () => {
+    await payNow();
+    for (const p of w.packages) if (p.id === SUB_ID) p.status = 'cancelled';
+    await run('05T09:00');
+    expect([w.link.status, ...w.pages.values()]).toEqual(['cancelled', 'expired']);
+    expect([w.rows[0]?.why, told()]).toEqual(['link_cancelled', []]);
+  });
+
   it('the office cancelled it by hand: closed in one run, without a word', async () => {
     w.link = { ...w.link, status: 'cancelled' };
     await run('05T09:00');

@@ -24,6 +24,7 @@ describe('RenewalFactsService: what is known about a finished package', () => {
       optedOut: false,
       receiptWaiting: false,
       written: null,
+      said: null,
       staffWrote: false,
     };
     expect(await factsWith()).toEqual(expected);

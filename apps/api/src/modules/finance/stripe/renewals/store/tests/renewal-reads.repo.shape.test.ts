@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { uuidFor } from '@/modules/finance/stripe/links/link-ids';
 import { RenewalReadsRepo } from '@/modules/finance/stripe/renewals/store/renewal-reads.repo';
-import { ago, NOW } from '@/modules/finance/stripe/renewals/tests/renewal.builder';
 
 const REQUEST = uuidFor('renewal:p1');
 
@@ -43,20 +42,6 @@ describe('RenewalReadsRepo: one query per read, whatever the number of packages'
     expect(await repo.pausedStudents(['s1', 's2'])).toEqual(new Set(['s1']));
     expect(all('is')).toEqual([['resumed_at', null]]);
     expect(calls.map((c) => c.method)).toEqual(['select', 'in', 'is']);
-  });
-
-  it('openLessonStudents: an ended lesson of the package without an outcome, for 30 days', async () => {
-    const { repo, trips, all } = reads('lesson_students', [{ student_id: 's1' }]);
-    expect(await repo.openLessonStudents(['s1', 's2'], NOW)).toEqual(new Set(['s1']));
-    expect(trips).toEqual(['lesson_students']);
-    expect(all('eq')).toContainEqual(['chargeable', true]);
-    expect(all('eq')).toContainEqual(['lesson.package_rule.counted_on', 'package']);
-    expect(all('in')).toEqual([
-      ['student_id', ['s1', 's2']],
-      ['lesson.status', ['scheduled', 'confirmed']],
-    ]);
-    expect(all('gte')).toEqual([['lesson.starts_at', ago(30 * 24)]]);
-    expect(all('lte')).toEqual([['lesson.ends_at', NOW.toISOString()]]);
   });
 
   it('sent: our own three messages of each package, by their keys', async () => {

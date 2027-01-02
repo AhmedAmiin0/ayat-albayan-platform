@@ -1,6 +1,6 @@
 import type { RenewalWhy } from '@ab/shared';
 import { z } from 'zod';
-import type { Answer, StepInput } from '@/modules/finance/stripe/renewals/renewals.types';
+import type { Answer, Step, StepInput } from '@/modules/finance/stripe/renewals/renewals.types';
 import { isDaytime, mayReply, passed } from './renewal-times';
 import { closeAndTell, firstOf, tellOnce, WAIT, when } from './steps';
 import type { StepRule } from './plan.types';
@@ -9,6 +9,8 @@ import { cameBack } from './verdict';
 // The link was held back (131049), so the family has no address yet: any word from it brings one.
 
 const QUIET_HOURS = 48;
+/** A short stop of sending is nobody's to follow up. */
+const STOPPED_HOURS = 1;
 const SILENT_HOURS = 14 * 24;
 
 const silentFor = (i: StepInput, hours: number): boolean => passed(i.row.changed_at, hours, i.now);
@@ -43,10 +45,14 @@ const ended: StepRule = (i) => {
   return why && closeAndTell(why);
 };
 
+/** The family wrote and nothing may leave: once it lasts, a person sends the address. */
+const unanswered = (i: StepInput, at: string): Step =>
+  i.mode !== 'on' && passed(at, STOPPED_HOURS, i.now) ? tellOnce(i.row, 'not_ready') : WAIT;
+
 const wroteText: StepRule = (i) => {
   if (i.answer?.kind !== 'text') return null;
   const may = i.mode === 'on' && mayReply(i.answer.at, i.facts.guardian.tz, i.now);
-  return may ? { do: 'send_reply', to: i.answer } : WAIT;
+  return may ? { do: 'send_reply', to: i.answer } : unanswered(i, i.answer.at);
 };
 
 const sentVoice: StepRule = (i) =>

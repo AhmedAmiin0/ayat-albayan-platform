@@ -57,6 +57,7 @@ export class LinkFulfilment {
       if (!(e instanceof HttpException) || e.getStatus() >= 500) throw e;
       const title = ar.paymentLinks.bell.refusedTitle;
       await this.deps.alerts.admins({ subject: `payment_link_refused:${session.id}`, title, text: `${amount} ${currency} (${errorCode(e) ?? 'refused'})`, link });
+      await this.deps.links.setProcessing(link.id, false); // or the link would be busy for ever
       return `refused:${errorCode(e) ?? e.getStatus()}`;
     }
     await this.deps.links.markPaid(link.id, {

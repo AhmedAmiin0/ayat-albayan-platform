@@ -52,6 +52,13 @@ describe('LinkCancel.close: an open link', () => {
 });
 
 describe('LinkCancel.close: package_stays', () => {
+  it('a person sent a new link for the same unpaid package: only the old link ends', async () => {
+    const byHand = { id: 'by-hand', client_request_id: 'by-hand', subscription_id: 'own-package' };
+    const w = closeWorld({ own: UNPAID, others: [linkRow(byHand)] });
+    expect(await w.cancel.close(ID, ACTOR)).toBe('package_stays');
+    expect(w.log).toEqual(['link cancelled']);
+  });
+
   it('an unpaid package with booked lessons is kept, and the answer says so', async () => {
     const w = closeWorld({ own: { ...UNPAID, booked: 8 } });
     expect(await w.cancel.close(ID, ACTOR)).toBe('package_stays');

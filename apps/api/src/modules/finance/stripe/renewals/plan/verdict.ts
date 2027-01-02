@@ -30,6 +30,8 @@ const CHECKS: readonly (readonly [RenewalVerdict, Check])[] = [
   ['owes', (f) => owesMore(f.finished)],
   ['sent_file', (f) => f.receiptWaiting],
   ['opted_out', (f) => f.optedOut],
+  ['says_paid', (f) => f.said === 'paid'],
+  ['said_no', (f) => f.said === 'no'],
   ['lesson_open', (f) => f.lessonOpen],
 ];
 

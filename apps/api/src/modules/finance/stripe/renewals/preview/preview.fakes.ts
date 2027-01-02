@@ -45,7 +45,7 @@ export function factsOf(finished: SubscriptionView): RenewalFacts {
     student: { id, name, status: 'active' },
     guardian: { id: 'g1', tz: 'Asia/Riyadh', phones: ['+966500000000'] },
     ...{ finished, after: [], own: null, paused: false, lessonOpen: false, optedOut: false },
-    ...{ receiptWaiting: false, written: null, staffWrote: false },
+    ...{ receiptWaiting: false, written: null, said: null, staffWrote: false },
   };
 }
 
@@ -65,6 +65,8 @@ export const SILENT: Readonly<Record<string, Partial<RenewalFacts>>> = {
   owes: { finished: { ...FACTS.finished, paid: 0 } },
   sent_file: { receiptWaiting: true },
   opted_out: { optedOut: true },
+  says_paid: { said: 'paid' },
+  said_no: { said: 'no' },
   lesson_open: { lessonOpen: true },
 };
 

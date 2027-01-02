@@ -98,12 +98,21 @@ describe('FamilyReadsRepo.stoppedPhones: who asked for no more messages', () => 
     const { phones, all } = stopped([], [{ phone_e164: PHONE, body: 'وقف الرسائل' }]);
     expect(await phones).toEqual(new Set([PHONE]));
     expect(all('messages', 'eq')).toEqual([['direction', 'inbound']]);
-    expect(all('messages', 'order')).toEqual([['created_at', { ascending: false }]]);
-    expect(all('messages', 'limit')).toEqual([[200]]);
+    expect(all('messages', 'order')).toEqual([['created_at'], ['id']]);
+    expect(all('messages', 'limit')).toEqual([]);
     const filter = String(all('messages', 'or')[0]?.[0]);
     expect(filter).toContain('body.ilike."*وقف*"');
     expect(filter).toContain('body.ilike."*لغاء الا*"');
     expect(filter.split(',')).toHaveLength(7);
+  });
+
+  it('a stop behind more than a page of everyday texts that hold the same piece', async () => {
+    const everyday = { phone_e164: SECOND, body: 'وقفنا عند سورة الملك' };
+    const page = Array.from({ length: 1000 }, () => everyday);
+    const texts = [{ data: page }, { data: [{ phone_e164: PHONE, body: 'وقف الرسائل' }] }];
+    const { db } = fakeDb({ leads: [{ data: [] }], messages: texts });
+    const phones = await new FamilyReadsRepo(db).stoppedPhones([PHONE, SECOND]);
+    expect(phones).toEqual(new Set([PHONE]));
   });
 
   it('a text that only holds a piece of a stop is none', async () => {
