@@ -35,7 +35,11 @@ interface Api {
   students?: object[];
 }
 
-async function open(shown: LessonView, { preview = PREVIEW, students = [] }: Api = {}) {
+/** As the server answers: everybody on the lesson. An empty answer would clear the list. */
+const placed = ({ students }: LessonView) =>
+  students.map((s) => ({ ...s, counted: true, on_lesson: true }));
+
+async function open(shown: LessonView, { preview = PREVIEW, students = placed(shown) }: Api = {}) {
   mockApi.onRead(async ({ path }) => {
     if (path.endsWith('/students')) return { students };
     if (!path.includes('/student-places')) {
