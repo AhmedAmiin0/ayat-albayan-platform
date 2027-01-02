@@ -1519,9 +1519,6 @@
   "src/modules/finance/stripe/pay/pay-html.ts": {
     "typescript/no-import-type-side-effects": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/finance/stripe/pay/pay-limit.ts": {
