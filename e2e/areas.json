@@ -717,6 +717,7 @@
     "people/rate-limit-take.sql.spec.ts",
     "finance/package-renewals.sql.spec.ts",
     "finance/package-renewals-setup.sql.spec.ts",
+    "finance/package-renewals-reads.api.spec.ts",
     "finance/refund-cap.sql.spec.ts",
     "messaging/reply-forward.sql.spec.ts",
     "messaging/reply-late-link.sql.spec.ts",
