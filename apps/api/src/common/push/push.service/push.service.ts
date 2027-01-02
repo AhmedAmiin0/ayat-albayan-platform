@@ -6,10 +6,10 @@ import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
 import { PushAudience, type Recipient } from '@/common/push/dispatch/push.audience';
 import { PushChannels } from '@/common/push/dispatch/push.channels';
 import { inOffice } from '@/common/push/dispatch/push.readers';
-import { subjectFor, wordsFor } from '@/common/push/dispatch/reader-text';
+import { subjectFor } from '@/common/push/dispatch/reader-text';
 import { webUrgency } from '@/common/push/web/web-push.urgency';
 import { pushDedupKey } from './push-dedup';
-import { noticeFor, noticeOf } from './push-notice';
+import { noticeFor } from './push-notice';
 import type { PushDelivery, PushEvent, PushTarget } from './push.service.types';
 
 export type { PushTransport } from '@/common/push/expo/expo-deliver';
@@ -69,8 +69,7 @@ export class PushService {
       if (!route.bell) return;
       const target = route.push ? event : { ...event, bellOnly: true };
       for (const profile of await this.readers({ ...target, profileIds: ids })) {
-        const notice = noticeOf(wordsFor(profile.role, target));
-        await this.deliver({ profile, target, ...noticeFor(profile.role, notice) });
+        await this.deliver({ profile, target, ...noticeFor(profile.role, target) });
       }
     } catch (e) {
       this.warn(`${event.kind}:${event.subject}`, e);
