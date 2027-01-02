@@ -12,5 +12,7 @@ export interface JoinTargetView {
    * token, a refused room join, or no answer from the API). null while the way in is opening.
    */
   failedUrl: string | null;
+  /** The sentence that says when our room opens, when it is not open yet; null otherwise. */
+  notOpen: string | null;
   goHome: () => void;
 }

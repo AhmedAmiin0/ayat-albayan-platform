@@ -4,4 +4,6 @@ export interface TeacherJoinLinkView {
   goHome: () => void;
   /** null when the segment cannot be a teacher join token. */
   token: string | null;
+  /** The meeting's token of a staff member's meeting link; null for a lesson's link. */
+  meeting: string | null;
 }

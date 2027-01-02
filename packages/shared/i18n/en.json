@@ -11628,6 +11628,7 @@
     "wrongAccountBody": "This link belongs to another account. Sign in with the right account or open it in the browser.",
     "notOpenedBody": "Could not open the meeting's page. Try again.",
     "browserFailed": "Could not open the browser on this phone.",
+    "lessonNotOpen": "The lesson is not open yet. It opens {when}.",
     "openingMeeting": "Opening the meeting…",
     "openInBrowser": "Open in browser",
     "home": "Back to home",

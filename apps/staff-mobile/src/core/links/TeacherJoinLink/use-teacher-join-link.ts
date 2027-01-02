@@ -1,4 +1,4 @@
-import { teacherJoinTokenSchema } from '@ab/shared';
+import { staffMeetingTokenOf, teacherJoinTokenSchema } from '@ab/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { z } from 'zod';
 import { useRootGate } from '@ab/mobile-kit';
@@ -17,5 +17,6 @@ export function useTeacherJoinLink(): TeacherJoinLinkView {
     goHome,
     url: sentLink('teacherJoin', token),
     token: parsed.success ? parsed.data : null,
+    meeting: staffMeetingTokenOf(token),
   };
 }

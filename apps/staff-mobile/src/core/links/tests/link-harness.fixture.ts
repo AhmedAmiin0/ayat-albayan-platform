@@ -22,16 +22,23 @@ export const mockAnswers = {
   me: {} as object,
   settings: {} as object,
   join: (): unknown => null,
+  meeting: (): unknown => null,
   roomJoin: (): unknown => ROOM_JOIN,
 };
 export const mockApi = mockCall();
-mockApi.onRead(async ({ path }) =>
-  path.startsWith('/teacher/join-links/')
-    ? mockAnswers.join()
-    : ({ '/auth/me': mockAnswers.me, '/settings/public': mockAnswers.settings }[path] ?? {
-        total: 0,
-      }),
-);
+/** The two reads a link makes, by the start of their address. */
+const mockLinkRead = (path: string) =>
+  [
+    { at: '/teacher/join-links/', answer: () => mockAnswers.join() },
+    { at: '/meetings/by-link/', answer: () => mockAnswers.meeting() },
+  ].find(({ at }) => path.startsWith(at));
+mockApi.onRead(async ({ path }) => {
+  const pages: Record<string, object> = {
+    '/auth/me': mockAnswers.me,
+    '/settings/public': mockAnswers.settings,
+  };
+  return mockLinkRead(path)?.answer() ?? pages[path] ?? { total: 0 };
+});
 mockApi.onWrite(async () => mockAnswers.roomJoin());
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -90,6 +97,7 @@ export async function resetLinks(): Promise<void> {
   mockNative.module = {};
   mockAnswers.settings = {};
   mockAnswers.join = () => null;
+  mockAnswers.meeting = () => null;
   mockAnswers.roomJoin = () => ROOM_JOIN;
 }
 
