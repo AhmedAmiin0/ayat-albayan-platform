@@ -1,4 +1,4 @@
-import { crmContactsKeys, crmInboxKeys } from '@ab/client-core';
+import { crmContactsKeys, crmInboxKeys, standInStaleKeys } from '@ab/client-core';
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import { queryClient as client } from '@ab/mobile-kit';
@@ -56,5 +56,18 @@ test('a malformed crm payload refreshes nothing', async () => {
   await act(async () => undefined);
   await act(async () => mockEvents.get('crm_inbox_changed')?.({ payload: { kind: 'x' } }));
   expect(invalidate).not.toHaveBeenCalled();
+  await hook.unmount();
+});
+
+test('a lesson given to another teacher refreshes the lesson reads', async () => {
+  const invalidate = jest.spyOn(client, 'invalidateQueries').mockResolvedValue(undefined);
+  invalidate.mockClear();
+  const hook = await renderHook(() => useInboxRealtime(true));
+  await act(async () => undefined);
+  const payload = { kind: 'lesson.stand_in_set', payload: { lesson_id: ID } };
+  await act(async () => mockEvents.get('stand_in_changed')?.({ payload }));
+  const stale = standInStaleKeys(payload);
+  expect(stale.length).toBeGreaterThan(0);
+  expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toEqual(stale);
   await hook.unmount();
 });

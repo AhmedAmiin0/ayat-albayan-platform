@@ -1,13 +1,13 @@
-import { storageKeyOf, storageProviderOf, storedPath, type StorageProvider } from '@ab/shared';
-import type { SignedDownload, SignedUpload } from '@ab/shared';
+import { storageKeyOf, storageProviderOf, storedPath } from '@ab/shared';
+import type { SignedDownload, SignedUpload, StorageProvider } from '@ab/shared';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { canFillMinioSlot } from './slots/upload-client';
-import { SIGNED_URL_SECONDS, type Bucket } from './storage.paths';
+import type { Bucket } from './storage.paths';
 import { defaultSource } from './store/default-source.supabase';
 import type { ListPage, ObjectKey, ObjectPage, ObjectStore } from './store/object-store';
 import { byProvider, dropCopies, missingWhenUnconfigured, STORE_SOURCE } from './store/routing';
-import { linkExpiry, signMany, transfer } from './store/routing';
+import { removeFromEvery, signMany, signOne, transfer } from './store/routing';
 import type { Download, ManyPaths, ObjectRef, S3Target, Upload, UploadSlot } from './store/routing';
 import type { StoreSource } from './store/store-source';
 import { orFallback } from '@/common/infra/errors';
@@ -33,8 +33,8 @@ export class StorageService {
   /** Where a new object goes (the active store by default) and the path to keep for it. */
   private target(ref: ObjectRef, provider = this.stores.active()) {
     const key: ObjectKey = { bucket: ref.bucket, key: storageKeyOf(ref.path) };
-    const path = storedPath({ provider, key: key.key });
-    return { store: this.stores.store(provider), provider, key, path };
+    const store = this.stores.store(provider);
+    return { store, provider, key, path: storedPath({ provider, key: key.key }) };
   }
 
   /** Never throws: a «minio:» path without a MinIO config rejects (StorageNotConfigured). */
@@ -61,24 +61,19 @@ export class StorageService {
   egressTarget(bucket: Bucket): S3Target | null {
     return this.recordsToMinio() ? this.stores.minioTarget(bucket) : null;
   }
-
   /**
    * A one-off URL for exactly this file; `path` is the one to send back (marked in MinIO). MinIO
    * only for a client that can fill its slot (X-AB-Upload); any other client gets Supabase's.
    */
   async signedUpload(slot: UploadSlot): Promise<SignedUpload> {
     const t = this.target(slot, canFillMinioSlot() ? this.stores.active() : 'supabase');
-    const put = await t.store.signedPut({ ...t.key, file: slot.file });
-    return { bucket: slot.bucket, path: t.path, token: put.token, signed_url: put.signedUrl };
+    const { token, signedUrl } = await t.store.signedPut({ ...t.key, file: slot.file });
+    return { bucket: slot.bucket, path: t.path, token, signed_url: signedUrl };
   }
 
   /** A time-limited GET URL (default 1 h); `download` saves it under that name. */
-  async signedDownload(ref: Download): Promise<SignedDownload> {
-    const seconds = ref.seconds ?? SIGNED_URL_SECONDS.ui;
-    const save = ref.download ? { download: ref.download } : {};
-    const now = new Date();
-    const url = await this.on(ref, (store, key) => store.signedGet({ ...key, seconds, ...save }));
-    return { url, expires_at: linkExpiry({ path: ref.path, now, seconds }) };
+  signedDownload(ref: Download): Promise<SignedDownload> {
+    return signOne(this.stores, ref);
   }
 
   /** Many GET URLs of one bucket, one call per store; an unsignable path is left out. */
@@ -112,8 +107,8 @@ export class StorageService {
   }
 
   /**
-   * Server-side copy into the active store, never through the client; the stored target path.
-   * Idempotent: an existing target stays. From an old Supabase file into MinIO: read, then write.
+   * Server-side copy into the active store, never through the client; the stored target path. An
+   * existing target stays. From an old Supabase file into MinIO: read, then write.
    */
   async copy(input: { from: ObjectRef; to: ObjectRef }): Promise<string> {
     const src = this.at(input.from);
@@ -136,6 +131,11 @@ export class StorageService {
 
   async remove(ref: ObjectRef): Promise<void> {
     await this.removeMany({ bucket: ref.bucket, paths: [ref.path] });
+  }
+
+  /** Gone from every store, or it throws; removeMany answers only for the store of the path. */
+  removeEverywhere(ref: ObjectRef): Promise<void> {
+    return removeFromEvery(this.stores, ref);
   }
 
   /** One call per store (a missing path is a no-op), then the bulk copy's MinIO twin if any. */

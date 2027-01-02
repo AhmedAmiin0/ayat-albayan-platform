@@ -4,7 +4,11 @@ import { t, usePublicConfig } from '@ab/mobile-kit';
 
 export function useLessonChip(lesson: PortalLesson) {
   const required = usePublicConfig().lesson_confirmation_required;
-  const words = { labels: t.enums.lessonStatus, upcoming: t.lessons.noConfirm.scheduled };
+  const words = {
+    labels: t.enums.lessonStatus,
+    upcoming: t.lessons.noConfirm.scheduled,
+    givenAway: t.lessons.givenAway.full,
+  };
   return {
     waiting: requestChip(lesson) === 'pendingChip',
     look: lessonStatusLook(lesson.status, required),

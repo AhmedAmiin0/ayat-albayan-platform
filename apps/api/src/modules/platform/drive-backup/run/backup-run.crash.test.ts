@@ -29,7 +29,7 @@ describe('resume after a failure', () => {
     const t = await setup();
     t.minio.set({ bucket: B.reports, key: 'b', body: 'b' });
     const row = { folderId: t.folderId, label: '2026-11-08', part: 1, name: 'x' };
-    await t.store.start(row);
+    await t.store.start({ ...row, withStaffPapers: false });
     expect(await t.night('2026-11-08')).toMatchObject({ objects: 1 });
     expect(t.store.rows[0]).toMatchObject({ status: 'failed', error: 'interrupted' });
     expect(names(t.drive, t.folderId)).toEqual(['add-2026-11-08.p2.tar.zst']);

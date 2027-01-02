@@ -3,6 +3,7 @@ import type { PlacedStudentView } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, type PgErrorMap, raisedAs, rows } from '@/common/db/errors';
+import { readChunked } from '@/common/db/read-all';
 import { conflict, notFound } from '@/common/http/errors';
 import { toPlacedStudents, toPlaceLesson } from './lesson-places.mapper';
 import { aloneAt, type PlaceChange, placeChangeSchema } from './lesson-places.schemas';
@@ -54,6 +55,14 @@ export class LessonPlacesRepo {
       ...{ p_scope: q.scope, p_action: q.action },
     };
     return rows(await this.db.rpc('lesson_place_targets', args));
+  }
+
+  /** Who teaches them, each once: a stand-in may hold one lesson of a weekly rule. */
+  async teachersOf(lessonIds: readonly string[]): Promise<string[]> {
+    const lessons = await readChunked(lessonIds, (chunk) =>
+      this.db.from('lessons').select('teacher_id').in('id', chunk),
+    );
+    return [...new Set(lessons.map((l) => l.teacher_id))];
   }
 
   /** The one write; a replay of the same request answers the first one's lessons. */

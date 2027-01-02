@@ -3,10 +3,21 @@ import { LESSON_FILE_KINDS, type LessonFileKind } from '@ab/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import {
-  AppText, Button, ButtonRow, ErrorLine, FilterPills, SwitchRow, t, type, useOnePick, useTheme,
+  AppText,
+  Button,
+  ButtonRow,
+  ErrorLine,
+  FilterPills,
+  SwitchRow,
+  t,
+  type,
+  useOnePick,
+  useTheme,
 } from '@ab/mobile-kit';
+import { PICK_SOURCES, pickFile } from '@/core/lib/receipts/pick-file';
+import type { PickSource } from '@/core/lib/receipts/pick-file';
 import { useUploadFile } from './api';
-import { PICK_SOURCES, pickFile, type PickSource } from './pick-file';
+import { LESSON_PICK } from './lesson-pick';
 
 const F = t.lessonFiles;
 const PROBLEM: Record<UploadProblem, string> = {
@@ -36,7 +47,7 @@ export function UploadBox({ lessonId }: { lessonId: string }) {
     const picked = (file: PickedFile | null) => {
       if (file) send(file);
     };
-    return pickFile(source).then(picked, () => setProblem('failed'));
+    return pickFile(source, LESSON_PICK).then(picked, () => setProblem('failed'));
   };
   return (
     <View style={{ gap: 10 }}>

@@ -1,4 +1,4 @@
-import { isCrmSettingKey, SETTING_KEYS } from '@ab/settings';
+import { isCrmSettingKey, OWN_PAGE_KEYS, SETTING_KEYS } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { settingText } from '@/components/settings/search/setting-text';
 import { groupKeys } from '@/features/platform/settings/values/lib/value-groups-view';
@@ -14,14 +14,19 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(searchHub('   ')).toEqual([]);
   });
 
-  it('every one of the 104 settings is found by its key: under «القيم», or the crm sections page', () => {
-    expect(SETTING_KEYS).toHaveLength(104);
-    for (const key of SETTING_KEYS) {
+  it('every one of the 104 settings in a group is found by its key: under «القيم», or the crm sections page', () => {
+    const grouped = SETTING_KEYS.filter((key) => !OWN_PAGE_KEYS.includes(key));
+    expect(grouped).toHaveLength(104);
+    for (const key of grouped) {
       const hit = byId(key, `setting:${key}`);
       const page = isCrmSettingKey(key) ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;
       expect(hit?.href, key).toMatch(page);
       expect(hit?.settingKey).toBe(key);
     }
+  });
+
+  it('a key shown only on its own page is not listed', () => {
+    for (const key of OWN_PAGE_KEYS) expect(byId(key, `setting:${key}`), key).toBeUndefined();
   });
 
   it('an editable key opens its group with the search', () => {
@@ -54,7 +59,8 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
   });
 
   it('every setting that is found says the name of its group', () => {
-    const named = SETTING_KEYS.map((key) => byId(key, `setting:${key}`)?.where ?? '');
+    const listed = SETTING_KEYS.filter((key) => !OWN_PAGE_KEYS.includes(key));
+    const named = listed.map((key) => byId(key, `setting:${key}`)?.where ?? '');
     expect(named.filter((where) => !where || where.includes('undefined'))).toEqual([]);
   });
 
@@ -82,6 +88,19 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(byId(t.integrations.keys.WA_ALLOWED_RECIPIENTS.label, 'page:safety')?.href).toBe('/admin/settings/communications?tab=safety');
     expect(byId('KAPSO_API_KEY', 'page:safety')?.label).toBe(t.settingsPages.communicationsTabs.safety);
     expect(byId('KAPSO_API_KEY', 'page:integrations')).toBeUndefined();
+  });
+
+  it('the staff parts are found by their words, and open their own page (docs/83 §2)', () => {
+    const { parts, settings } = t.hr;
+    for (const words of [parts.module.name, parts.pay_run.name, settings.papers_backup.name]) {
+      expect(byId(words, 'page:hr'), words).toEqual({
+        id: 'page:hr',
+        label: t.hr.parts.module.name,
+        where: t.hr.parts.module.name,
+        href: '/admin/settings/hr',
+      });
+    }
+    expect(byId(t.numbers.title, 'page:hr')).toBeUndefined();
   });
 
   it('settings come before module pages; nonsense finds nothing', () => {

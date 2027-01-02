@@ -43,6 +43,17 @@ test('every ON DELETE SET NULL reference to a demo table is checked before the d
   assert.deepEqual(SET_NULL_DEPENDENTS.map(key).sort(), setNull);
 });
 
+test('every parent that is checked has its demo rows picked in clear-demo.mjs', () => {
+  const script = readFileSync(new URL('./clear-demo.mjs', import.meta.url), 'utf8');
+  const picked = script.slice(
+    script.indexOf('const DEMO_IDS'),
+    script.indexOf('const demoChannels'),
+  );
+  for (const parent of new Set(SET_NULL_DEPENDENTS.map((d) => d.parent))) {
+    assert.match(picked, new RegExp(`^  ${parent}: `, 'm'), parent);
+  }
+});
+
 test('ON DELETE CASCADE only removes rows the seed itself owns', () => {
   for (const d of fksOnDelete().filter((x) => x.action === 'cascade')) {
     assert.ok(DELETE_ORDER.includes(d.table), `${key(d)} would cascade-delete app rows`);

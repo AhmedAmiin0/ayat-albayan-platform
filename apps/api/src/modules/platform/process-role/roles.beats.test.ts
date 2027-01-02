@@ -11,6 +11,7 @@ const INTERVAL_JOBS = [
   'crm-media-copy',
   'calls-sweeper',
   'google-sync',
+  'staff-paper-reminders',
 ];
 
 afterEach(() => {

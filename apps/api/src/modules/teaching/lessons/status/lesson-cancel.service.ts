@@ -12,17 +12,25 @@ import { refuseSeriesRule, type RuleWithLinks, ScheduleRepo } from '@/modules/te
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { AutoHeldCorrection, isAutoHeldCorrection } from '@/modules/teaching/lessons/auto-held/auto-held-correction';
+import { assertSeenTime } from '@/modules/teaching/lessons/reschedule/one';
+import { endedStandInNotices } from '@/modules/teaching/schedule-notices';
 import {
   assertWholeOpen,
   CANCEL_EVENT,
   cancelChange,
   cancelCommit,
+  type CancelCommitInput,
   type CancelContext,
 } from './transition';
 
 /** The admin's body, or a salesperson's single lesson with no reason (null). */
 type CancelBody = Omit<CancelRequest, 'reason'> & { reason: string | null };
-interface CancelInput { lessonId: string; body: CancelBody; actor: AuthUser }
+interface CancelInput {
+  lessonId: string;
+  body: CancelBody;
+  actor: AuthUser;
+  waiting?: CancelCommitInput['waiting'];
+}
 interface RuleCancelInput { ruleId: string; body: RuleCancelRequest; actor: AuthUser }
 
 interface Cancel { by: CancelRequest['by']; reason: string | null }
@@ -36,10 +44,15 @@ interface EndRule {
   actor: AuthUser;
 }
 
+const stillToCome =
+  (now: Date) =>
+  (lesson: { starts_at: string }): boolean =>
+    Date.parse(lesson.starts_at) > now.getTime();
+
 /**
  * Cancel one occurrence, or this one and the rest of its rule (R-SCH-07). Returns the ids of
  * every cancelled lesson. One lesson: its teacher and family hear it (lesson_cancelled).
- * Ending a series is a course end, not a lesson's cancellation: no notice.
+ * Ending a series is a course end, not a lesson's cancellation: no notice but to a stand-in.
  */
 @Injectable()
 export class LessonCancelService {
@@ -53,9 +66,11 @@ export class LessonCancelService {
   /**
    * POST /lessons/:id/cancel. By the teacher / student on a completed lesson: the auto-held
    * correction (AutoHeldCorrection; 409 not_auto_held unless the job closed it, no report since).
+   * 409 stale_time when the sender saw it at another hour.
    */
-  async cancel({ lessonId, body, actor }: CancelInput): Promise<string[]> {
+  async cancel({ lessonId, body, actor, waiting }: CancelInput): Promise<string[]> {
     const lesson = await this.store.get(lessonId);
+    assertSeenTime(lesson, body);
     const event = CANCEL_EVENT[body.by];
     const correcting = isAutoHeldCorrection(lesson, body);
     if (correcting) return [await this.correction.correct({ lesson, body, actor })];
@@ -68,7 +83,7 @@ export class LessonCancelService {
     }
     const change = cancelChange(lesson, await this.context(body));
     await this.store.commit({
-      ...cancelCommit({ lesson, change, body, actorId: actor.id }),
+      ...cancelCommit({ lesson, change, body, actorId: actor.id, waiting }),
       notice: { kind: 'lesson_cancelled', lessonId: lesson.id, actorId: actor.id },
     });
     return [lesson.id];
@@ -113,6 +128,7 @@ export class LessonCancelService {
         after: { ends_on: addDays(from, -1), from, by: body.by, reason: body.reason, cancelled: open.map((l) => l.id) },
       },
       transition: { from: open[0]?.status ?? 'scheduled', event: CANCEL_EVENT[body.by] },
+      lost: endedStandInNotices({ lost: open.filter(stillToCome(ctx.now)), actorId: actor.id }),
     });
     return open.map((l) => l.id);
   }

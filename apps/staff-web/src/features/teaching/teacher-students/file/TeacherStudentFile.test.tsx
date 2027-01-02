@@ -40,7 +40,7 @@ describe('TeacherStudentFile «ملف الطالب» (docs/47)', () => {
     expect(screen.queryByRole('note')?.textContent ?? '').not.toContain(
       t.teacherDash.trialChatViaSales,
     );
-    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/students/s-1');
+    expect(apiFetch).toHaveBeenCalledWith('/teachers/me/students/s-1?with=given_to_stand_in');
     expect(document.body.textContent).not.toMatch(MONEY);
   });
 

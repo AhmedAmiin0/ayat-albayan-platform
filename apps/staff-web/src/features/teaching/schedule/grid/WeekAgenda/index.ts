@@ -1,0 +1,1 @@
+export { WeekAgenda } from './WeekAgenda';

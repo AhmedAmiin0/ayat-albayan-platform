@@ -2861,14 +2861,6 @@
       "count": 1
     }
   },
-  "src/features/people/teachers/time-off/TimeOffDialog.tsx": {
-    "typescript/consistent-type-definitions": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/people/teachers/time-off/time-off.ts": {
     "typescript/consistent-type-definitions": {
       "count": 1
@@ -3161,9 +3153,6 @@
     }
   },
   "src/features/platform/settings/hub/hub-search.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/module-boundaries": {
       "count": 5
     }
@@ -4929,7 +4918,7 @@
   },
   "src/features/teaching/schedule/api.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     },
     "ab/module-boundaries": {
       "count": 1
@@ -5011,7 +5000,7 @@
   },
   "src/features/teaching/schedule/grid/TeacherCell.tsx": {
     "ab/module-boundaries": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/teaching/schedule/grid/WeekGrid.tsx": {
@@ -5093,7 +5082,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 8
+      "count": 7
     },
     "ab/module-boundaries": {
       "count": 1

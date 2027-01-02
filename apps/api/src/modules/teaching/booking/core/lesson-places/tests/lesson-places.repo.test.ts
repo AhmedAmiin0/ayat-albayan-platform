@@ -73,6 +73,13 @@ describe('LessonPlacesRepo reads', () => {
     });
   });
 
+  it('the teachers of some lessons, each once', async () => {
+    const data = [{ teacher_id: 't1' }, { teacher_id: 't2' }, { teacher_id: 't1' }];
+    const fake = fakeDb({ lessons: [{ data }] });
+    expect(await new LessonPlacesRepo(fake.db).teachersOf([LESSON, NEXT])).toEqual(['t1', 't2']);
+    expect(fake.argsOf('lessons', 'in')).toEqual(['id', [LESSON, NEXT]]);
+  });
+
   it('the students: those on the lesson, then those on its weekly rule alone', async () => {
     const rule = { schedule_rule_students: [place('s1'), place('s3')] };
     const row = { lesson_students: [place('s1'), place('s2', false)], rule };

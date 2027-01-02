@@ -1,7 +1,7 @@
 import type { UserRole } from '@ab/catalog';
 import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
-import { truncateKeepingFirstPrices } from '../finance/price-versions';
+import { truncateKeepingSeeds } from './wipe';
 
 function env(name: string): string {
   const value = process.env[name];
@@ -19,7 +19,7 @@ function env(name: string): string {
  * TRUNCATE … CASCADE of wa_numbers would empty the template registry too; the delete sets it null.
  * wa_meta_apps is deleted after the numbers for the same reason: wa_numbers.meta_app_id references
  * it, so truncating it would cascade through wa_numbers into message_templates.
- * price_lists keeps only version 1 (truncateKeepingFirstPrices).
+ * price_lists keeps only version 1 and staff_paper_kinds only the seeded kinds (wipe.ts).
  */
 export async function resetDb(): Promise<void> {
   const url = env('DATABASE_URL');
@@ -33,7 +33,7 @@ export async function resetDb(): Promise<void> {
           'message_templates', 'expense_categories', 'roles', 'role_permissions', 'wa_numbers',
           'wa_meta_apps'
         )`;
-    await truncateKeepingFirstPrices(sql, rows.map((r) => r.t));
+    await truncateKeepingSeeds(sql, rows.map((r) => r.t));
     await sql`delete from public.wa_numbers`;
     await sql`delete from public.wa_meta_apps`;
     await sql`delete from auth.users`;

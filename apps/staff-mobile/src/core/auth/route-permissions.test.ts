@@ -33,6 +33,7 @@ test.each<[RouteKey, string]>([
   ['assistantLessons', 'self.assistant'],
   ['meetings', 'meetings.read'],
   ['templates', 'templates.author'],
+  ['leaveLessons', 'lessons.write'],
 ])('%s needs %s', (route, permission) => {
   expect(ROUTE_PERMISSION[route]).toBe(permission);
   expect(canOpen((p) => p === permission, route)).toBe(true);

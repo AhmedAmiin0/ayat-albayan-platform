@@ -1,13 +1,16 @@
-import { z } from 'zod';
 import { addCalendarMonths, monthRangeIn, RIYADH_TZ, riyadhToday } from '@ab/time';
 import { monthParam } from '@ab/money';
-import type { AttendanceTableRow, AttendanceTotalKind } from '../student-file/attendance.schemas';
+import {
+  attendanceAsked,
+  type AttendanceTableRow,
+  type AttendanceTotalKind,
+} from '../student-file/attendance.schemas';
 import { attendanceKind } from './student-details';
 
 // One student's past lessons in a Riyadh month; never a price, payment, meeting link or note.
 
 /** `?month=YYYY-MM` (optional: the current Riyadh month). */
-export const attendanceMonthQuery = z.object({ month: monthParam.optional() });
+export const attendanceMonthQuery = attendanceAsked.extend({ month: monthParam.optional() });
 
 /** "YYYY-MM" of an instant on the Riyadh calendar. */
 export const riyadhMonthOf = (at: Date): string => riyadhToday(at).slice(0, 7);

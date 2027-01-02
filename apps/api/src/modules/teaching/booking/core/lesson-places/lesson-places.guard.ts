@@ -56,13 +56,16 @@ export class LessonPlaceGuard {
   }
 
   /**
-   * 409 gender_rule, or student_clash with the clashes: also against lessons the student's other
-   * weekly rules have not made yet, which the database cannot see. The teacher's hour is taken by
-   * this very lesson, so only the student's week is asked.
+   * 409 gender_rule, asked of every teacher of the lessons, or student_clash with the clashes: also
+   * against lessons the student's other weekly rules have not made yet, which the database cannot
+   * see. The teacher's hour is taken by this very lesson, so only the student's week is asked.
    */
   async assertFree({ lesson, studentId, targets }: NewPlace): Promise<void> {
     const teacherId = lesson.teacher_id;
-    await this.fit.assertPair({ teacherId, studentIds: [studentId] });
+    const teachers = await this.teachersOf(lesson, targets);
+    await Promise.all(
+      teachers.map((id) => this.fit.assertPair({ teacherId: id, studentIds: [studentId] })),
+    );
     const found = await this.checker.check({
       teacherId,
       studentIds: [studentId],
@@ -75,5 +78,11 @@ export class LessonPlaceGuard {
     });
     const conflicts = found.filter((c) => c.kind === 'student_busy');
     if (conflicts.length > 0) throw conflict('student_clash', { conflicts });
+  }
+
+  private async teachersOf(lesson: PlaceLesson, targets: readonly TargetLesson[]) {
+    const later = targets.map((t) => t.lesson_id).filter((id) => id !== lesson.id);
+    const others = later.length > 0 ? await this.reads.places.teachersOf(later) : [];
+    return [...new Set([lesson.teacher_id, ...others])];
   }
 }

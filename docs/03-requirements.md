@@ -179,7 +179,7 @@ Each group below gets its own section, with its journeys in §5, from the first 
 | R-SHOP | the shop of courses |
 | R-OPEN | open doors: joining, safety, legal texts |
 | R-ANY | subjects other than the Quran |
-| R-HR | leave, stand-ins and adjustments to pay |
+| R-HR | staff files, leave, stand-ins and adjustments to pay |
 
 ### 3.17 Group courses
 Built so far: what the lessons of a group mean for packages, outcomes, hours, pay and rights. No page or route makes a group yet; the journeys in §5 come with the step that does.
@@ -199,6 +199,15 @@ Built so far: what the lessons of a group mean for packages, outcomes, hours, pa
 - **R-OPEN-02** While the rule is on, lists follow it through one function (`teacherFits`, `@ab/schedule`): for a girl the list holds women only and says why, with the man who teaches her today first, marked «معلمها الحالي», and no list preselects him. The students' list then also shows which girls a man teaches today: the number stands in one line over the list («طالبات يدرّسهن معلم الآن: {n}», nothing at 0), its button «اعرضهن» turns on the filter «تحتاج إلى معلمة» (`woman=needed`, in the panel «تصفية» and as a chip); under the filter each row names the man («معلمها الآن: أ. {name}») and holds «اختر معلمة». `GET /students` sends the number as `girls_with_man` (null while the rule is off, absent when they could not be counted: the list opens all the same) and the man as `man_name`; a girl counts once, whether he stands in her file, in a running rule or in a lesson ahead. The man in her file alone counts only while she has not left and no woman teaches her: a booking with a woman and the end of a course both leave him there.
 - **R-OPEN-03** The setting is the first row of «الجدول والحلقات» in «القيم», on web and phone: «من يدرّس الطالبات؟», with the answer «معلمات فقط» or «معلمون ومعلمات». Only a system admin changes it, on its own route (`GET` and `PUT /settings/gender-rule`); others who may read the settings see the answer and that only the system admin changes it (403 `system_admin_only`). Before saving, the page says what the picked answer changes and, for «معلمات فقط», how many girls a man teaches now (the number of R-OPEN-02, left out when they could not be counted). «معلمات فقط» is saved at once; allowing men again needs a second yes (428 `confirmation_required`), a save over an answer that somebody else changed meanwhile is refused (409 `gender_rule_changed`), and every change is logged. The general settings routes never write it. If the rule must go, this setting is the first way back; the exact steps, what changes and what stays are in docs/09 «Roll back».
 
+### 3.19 Staff: files, leave and its lessons (R-HR)
+Rules, rights and tables: `docs/83-hr.md`. Waves: R-HR-01 to 03 are built; R-HR-04 to 06 are listed in the settings as «غير متاح بعد» and cannot be switched on.
+- **R-HR-01** The module is made of parts, and each part is OFF until an admin turns it on («الإعدادات» → «الموظفون»). While a part is off its routes answer 404 `hr_part_off`, its pages, rows and buttons are absent, its jobs skip, and nothing is deleted. While no part is on, no list that an installed app reads names a right, a setting or a section of the module. A part that needs another one is refused without it (409 `hr_part_needs`), and one that this version does not have cannot be switched on (409 `hr_part_not_built`).
+- **R-HR-02** A teacher's days off show which booked lessons they touch before they are saved, and the office then decides each lesson: a stand-in, another time, a cancel, or «كالمعتاد». A proposal is only shown, and nothing is moved, cancelled or paid by itself. A stand-in is paid at their own rate, reads the student from the day it is set until three days after the lesson, and never reads the family's phones, also when they have the child in a group. A man is neither proposed nor accepted as a stand-in for a girl (409 `gender_rule`), nor for a student without a gender on file (409 `gender_missing`); while the academy's own rule for girls is on (R-OPEN-01), the save asks that rule as well, the list of all names leaves the men out, and a wish for a man in a girl's file says nothing. The day her own teacher is back is no new pair. The reason of a leave is read only by that teacher and the office. The family hears who teaches, never why.
+- **R-HR-03** One file for each person who works here: contract dates, department, and papers with their last day. The academy chooses the kinds of papers, which are required, when to remind and how long to keep them. Papers lie in a private store and each opening is logged. A paper that a person sends waits until the office accepts it. Deleted means gone while papers are not part of the weekly copy (off by default). Nobody new sees pay.
+- **R-HR-04** Leave requests with an approval the academy chooses. Not built.
+- **R-HR-05** Additions and deductions. Not built.
+- **R-HR-06** The pay run and its statements. Sales pay is not counted in any sum until a month is chosen. Not built.
+
 ## 4. Non-functional requirements
 - **R-NFR-01** Arabic RTL UI, Arabic + English teacher names, Hijri date optional display; UI text in clear Modern Standard Arabic (owner, 2026-10-03); Meta-approved WhatsApp templates keep their approved text until resubmitted.
 - **R-NFR-02** Secrets only in environment / Supabase Vault; no keys in repo or Drive. RLS on every table; teachers see only own rows.
@@ -217,3 +226,5 @@ Built so far: what the lessons of a group mean for packages, outcomes, hours, pa
 4. Admin reschedules one occurrence → conflict detected → chooses another slot → guardian notified.
 5. Teacher sets availability → booking wizard only offers those slots.
 6. Duplicate student creation blocked and merged.
+7. (R-HR-02) A teacher gets days off → the lessons in them stand on the office's list → the office gives one to a stand-in, cancels one and leaves one as usual → the list is empty and the calendar shows each answer.
+8. (R-HR-01, R-HR-03) An admin turns the staff files on → adds a person with a contract → adds a paper with a last day → opens it and deletes it.

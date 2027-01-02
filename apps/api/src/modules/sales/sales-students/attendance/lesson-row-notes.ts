@@ -1,6 +1,6 @@
 import type { Json } from '@ab/db';
 import { COURSE_PAUSE_REASON } from '@ab/shared';
-import { AUTO_NO_SHOW_REASON } from '@ab/schedule';
+import { AUTO_NO_SHOW_REASON, givenToStandIn, isHandOver } from '@ab/schedule';
 import { zonedPartsIn } from '@ab/time';
 import { z } from 'zod';
 import type { AttendanceLessonRow } from './student-attendance.rows';
@@ -15,6 +15,7 @@ type NoteLesson = Pick<
   | 'starts_at'
   | 'rule'
   | 'teacher_id'
+  | 'stand_in_for'
   | 'moved_from'
   | 'moved_to'
   | 'time_edit_was'
@@ -88,13 +89,24 @@ interface MoveLines {
   moved_from: string | null;
   moved_to: string | null;
   move_reason: string | null;
+  given_to_stand_in?: true;
 }
+
+/** Another teacher's lesson, given or given back: it replaced nothing (docs/83-hr.md §5.7). */
+export const tookOver = (l: NoteLesson): boolean =>
+  l.moved_from !== null && isHandOver(l.moved_from, l);
+
+/** Where it was before a move or a time edit. */
+const startBefore = (l: NoteLesson): string | null =>
+  l.moved_from && !tookOver(l) ? iso(l.moved_from.starts_at) : wasStart(l.time_edit_was);
 
 /** The row's move lines: where it went, what it replaced, and why (ISO instants). */
 export function moveOf(l: NoteLesson): MoveLines {
+  if (givenToStandIn(l))
+    return { moved_from: null, moved_to: null, move_reason: null, given_to_stand_in: true };
   const to = l.moved_to[0]?.starts_at;
   return {
-    moved_from: l.moved_from ? iso(l.moved_from.starts_at) : wasStart(l.time_edit_was),
+    moved_from: startBefore(l),
     moved_to: to === undefined ? null : iso(to),
     move_reason: moveReason(l),
   };

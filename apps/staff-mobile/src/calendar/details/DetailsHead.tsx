@@ -1,4 +1,4 @@
-import { teacherConfirmed, type StaffTree } from '@ab/client-core';
+import { shownStatus, teacherConfirmed, type StaffTree } from '@ab/client-core';
 import { isRunningLesson } from '@ab/shared';
 import { View } from 'react-native';
 import { t, StatusChip, useNow } from '@ab/mobile-kit';
@@ -18,7 +18,7 @@ export function DetailsHead({ lesson, role }: DetailsHeadProps) {
   const left = role === 'teacher' ? heldReportChip(now)(lesson) : null;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
-      {left ? <StatusChip {...left} /> : <LessonStatusChip status={lesson.status} full />}
+      {left ? <StatusChip {...left} /> : <LessonStatusChip status={shownStatus(lesson)} full />}
       {isRunningLesson(lesson, now) ? (
         <StatusChip tone="ok" glyph="fill" label={t.lessons.sheet.live} />
       ) : null}

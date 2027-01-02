@@ -1,4 +1,4 @@
-import type { PlanAction } from '@ab/client-core';
+import { type PlanAction, shownStatus } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { clockOf } from '@ab/time';
 import { LessonReportLinks } from '@/features/reporting/reports';
@@ -36,7 +36,7 @@ export function TeacherLessonCard(props: TeacherLessonCardProps) {
   const { lesson, tz, fallbackLink, onDone, leadFilled = true } = props;
   const clock = useClock();
   const plan = useTeacherPlan(lesson);
-  const status = useLessonStatusText().chip(lesson.status);
+  const status = useLessonStatusText().chip(shownStatus(lesson));
   const word = teacherWord(lesson, { now: plan.now, status });
   const room = plan.way === 'room';
   const lead = cardLead(plan.lead);

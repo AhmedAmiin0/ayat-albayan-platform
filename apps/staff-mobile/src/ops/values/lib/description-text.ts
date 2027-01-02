@@ -35,6 +35,7 @@ const OWNER_RIGHT: Readonly<Record<SettingOwner, OwnerRight>> = {
   notifications: ({ can }) => can('notifications.manage'),
   teacher_chat: () => true,
   crm_sections: () => true,
+  hr_settings: () => true,
   // The row's last writer is the person the page names as having changed the rule.
   gender_rule: () => false,
 };

@@ -67,6 +67,28 @@ describe('connectInboxLive: the crm events', () => {
   });
 });
 
+describe('connectInboxLive: a lesson given to another teacher', () => {
+  it('goes to the lessons target alone, until the connection stops', async () => {
+    const { client, handlers } = fakeClient();
+    const targets = {
+      chat: vi.fn(),
+      list: vi.fn(),
+      badge: vi.fn(),
+      crm: vi.fn(),
+      lessons: vi.fn(),
+    };
+    const live = connectInboxLive(client, createInboxLive(), targets);
+    await flush();
+    const change = () =>
+      handlers.get('stand_in_changed')?.({ payload: { kind: 'lesson.stand_in_set' } });
+    change();
+    live.stop();
+    change();
+    expect(targets.lessons.mock.calls).toEqual([[{ kind: 'lesson.stand_in_set' }]]);
+    expect(targets.crm).not.toHaveBeenCalled();
+  });
+});
+
 describe('connectInboxLive: joining again', () => {
   it('each join hands the crm target the joined signal, so the contacts reads refresh', async () => {
     const { client, statuses } = fakeClient();

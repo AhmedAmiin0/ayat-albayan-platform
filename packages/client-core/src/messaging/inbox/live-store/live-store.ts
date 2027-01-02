@@ -25,6 +25,8 @@ export interface LiveTargets {
   holds?(phone: string, rows: readonly LiveRow[]): boolean;
   /** A crm inbox change (CRM_INBOX_LIVE_EVENT) on this channel: the app invalidates its keys. */
   crm?(payload: unknown): void;
+  /** A lesson changed its teacher (STAND_IN_LIVE_EVENT): the app invalidates the lesson reads. */
+  lessons?(payload: unknown): void;
 }
 
 /** The app's patch, never in the way of the re-read (a throw or a rejection is dropped). */

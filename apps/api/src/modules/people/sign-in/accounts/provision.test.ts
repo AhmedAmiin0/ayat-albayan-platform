@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fakeStaffFiles } from '@/modules/people/sign-in/accounts/staff-files.fakes';
 import { FakeAudit } from '@/modules/people/sign-in/sign-in.fakes';
 import { FakeAuth, FakeSubjects, PHONES } from '@/modules/people/sign-in/sign-in.fakes.accounts';
 import { blocksFamily, familyEmail, Provisioner } from './provision';
@@ -6,7 +7,9 @@ import { blocksFamily, familyEmail, Provisioner } from './provision';
 const setup = () => {
   const subjects = new FakeSubjects();
   const auth = new FakeAuth();
-  return { subjects, auth, provision: new Provisioner(subjects, auth, new FakeAudit().asPort()) };
+  const audit = new FakeAudit().asPort();
+  const provision = new Provisioner(subjects, auth, audit, fakeStaffFiles());
+  return { subjects, auth, provision };
 };
 
 describe('lazy provisioning (docs/30 §2)', () => {

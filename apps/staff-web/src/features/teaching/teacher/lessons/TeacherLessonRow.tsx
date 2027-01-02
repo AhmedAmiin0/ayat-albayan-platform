@@ -1,4 +1,4 @@
-import type { Density } from '@ab/client-core';
+import { type Density, shownStatus } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { clockOf } from '@ab/time';
 import { StatusChip, t, useClock, clockDir, useLessonStatusText, cn } from '@ab/web-kit';
@@ -39,7 +39,7 @@ export function TeacherLessonRow(props: TeacherLessonRowProps) {
   const d = DENSITY[props.density ?? 'comfortable'];
   const clock = useClock();
   const plan = useTeacherPlan(lesson);
-  const status = useLessonStatusText().chip(lesson.status);
+  const status = useLessonStatusText().chip(shownStatus(lesson));
   const word = teacherWord(lesson, { now: plan.now, status });
   const names = studentNames(lesson);
   const lead = ended ? endedLead(plan.lead) : plan.lead;

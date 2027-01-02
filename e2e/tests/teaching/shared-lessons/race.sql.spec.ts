@@ -4,8 +4,15 @@ import type { Tx } from '../../../support/core/rls';
 import { withSql } from '../../../support/core/schedule';
 import { backendPid } from '../../../support/teaching/course-lock';
 import { submitReport } from '../../../support/teaching/seat-lessons';
-import { anotherTime, changeLesson, toldOf, twoFamilies } from '../../../support/teaching/shared-lessons';
+import {
+  anotherTime,
+  cancelInLeave,
+  changeLesson,
+  toldOf,
+  twoFamilies,
+} from '../../../support/teaching/shared-lessons';
 import type { Families, Told } from '../../../support/teaching/shared-lessons';
+import { leave } from '../../../support/teaching/stand-in';
 import { failure, gate } from '../../../support/teaching/teacher-clash';
 
 // Two real sessions on one lesson of two families: the second write waits for the row of the
@@ -69,6 +76,7 @@ async function second(write: Write): Promise<{ answer: unknown; after: Told }> {
   );
 }
 
+const DAY = 86_400_000;
 const AWAY: Told['children'][0] = ['absent', true];
 const open = { status: 'scheduled', children: [AWAY, [null, true]] };
 
@@ -110,5 +118,15 @@ test.describe('at the same moment as the first report', () => {
     const { answer, after } = await second((tx, families) => changeLesson(tx, families, held));
     expect(answer).toBe('ok');
     expect(after).toMatchObject({ status: 'completed', children: [AWAY, ['on_time', true]] });
+  });
+
+  test('a cancel out of a leave: refused as decided, the report stays', async () => {
+    const { answer, after } = await second(async (tx, families) => {
+      const days = { from: Date.now() - DAY, to: Date.now() + DAY };
+      const off = await leave(tx, { teacher: families.teacher, ...days });
+      await cancelInLeave(tx, families, off);
+    });
+    expect(answer).toBe('P0001 leave_decided');
+    expect(after).toMatchObject(open);
   });
 });

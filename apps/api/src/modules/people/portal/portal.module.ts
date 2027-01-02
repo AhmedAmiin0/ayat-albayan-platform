@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { SubscriptionsModule } from '@/modules/finance/subscriptions';
 import { ClassroomModule } from '@/modules/teaching/classroom';
 import { BookingModule } from '@/modules/teaching/booking';
+import { SameHourModule } from '@/modules/teaching/lesson-links';
 import { LessonsModule } from '@/modules/teaching/lessons';
 import { PortalActionDeps, PortalLessonActions } from './actions/portal-actions.service';
 import { PortalLessonActionsController } from './actions/portal-actions.controller';
@@ -11,7 +12,7 @@ import { PortalHistoryRepo } from './history/portal-history.repo';
 import { PortalHistoryService } from './history/portal-history.service';
 import { PortalGuardianRepo } from './home/portal-guardian.repo';
 import { PortalHomeService } from './home/portal-home.service';
-import { PortalJoinController, PortalJoinRepo, PortalJoinService } from './join';
+import { PortalJoinController, PortalJoinRepo, PortalJoinService, SameHourJoinRepo } from './join';
 import { PortalMeetingsController, PortalMeetingsRepo, PortalMeetingsService } from './meetings';
 import { PortalLessonExtras } from './lessons/portal-lesson-extras';
 import { PortalLessonsRepo } from './lessons/portal-lessons.repo';
@@ -30,7 +31,7 @@ import { PortalScopeRepo } from './scope/portal-scope.repo';
  * lesson actions reuse the lessons module's services and the booking slot grid.
  */
 @Module({
-  imports: [ClassroomModule, LessonsModule, SubscriptionsModule, BookingModule],
+  imports: [ClassroomModule, LessonsModule, SubscriptionsModule, BookingModule, SameHourModule],
   controllers: [
     PortalController,
     PortalRecordsController,
@@ -57,7 +58,7 @@ import { PortalScopeRepo } from './scope/portal-scope.repo';
     PortalActionDeps,
     PortalLessonActions,
     PortalSlotsService,
-    PortalJoinRepo,
+    { provide: PortalJoinRepo, useClass: SameHourJoinRepo },
     PortalJoinService,
     PortalMeetingsRepo,
     PortalMeetingsService,

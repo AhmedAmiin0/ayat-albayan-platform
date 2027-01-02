@@ -6,6 +6,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { asResponse } from '@/common/http/returns';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { SalesStudentScope } from '@/modules/sales/sales-students/shared/sales-student-scope';
+import { asAsked } from './student-attendance.mapper';
 import { monthOf, StudentAttendanceService } from './student-attendance.service';
 
 type SalesInput = RouteInputOf<typeof salesStudentFileRoutes.attendance>;
@@ -25,7 +26,10 @@ export class SalesStudentAttendanceController {
     const month = monthOf(query, new Date());
     const { mine } = await this.scope.access(user, params.id);
     const table = await this.attendance.table(params.id, { month, mine });
-    return asResponse(salesStudentFileRoutes.attendance.response, table);
+    return asResponse(salesStudentFileRoutes.attendance.response, {
+      ...table,
+      items: asAsked(table.items, query.with !== undefined),
+    });
   }
 }
 
@@ -39,6 +43,9 @@ export class StudentAttendanceController {
   async table(@RouteInput() { params, query }: AdminInput) {
     const month = monthOf(query, new Date());
     const table = await this.attendance.table(params.id, { month, mine: true });
-    return asResponse(studentAttendanceRoutes.table.response, table);
+    return asResponse(studentAttendanceRoutes.table.response, {
+      ...table,
+      items: asAsked(table.items, query.with !== undefined),
+    });
   }
 }

@@ -46,6 +46,15 @@ const workFailed = z.strictObject({
 });
 /** Who teaches the girls was changed (R-OPEN): a listener reads the present value itself. */
 const genderRuleChanged = z.strictObject({ by_id: z.uuid() });
+/** The staff file and the lessons of a day off (docs/83-hr-plan). */
+const staffMember = z.strictObject({ member_id: z.uuid() });
+const staffPaper = staffMember.extend({ paper_id: z.uuid() });
+/** `lesson_id` = the lesson the stand-in holds; `time_off_id` null = chosen outside a leave. */
+const standIn = z.strictObject({
+  lesson_id: z.uuid(),
+  from_lesson_id: z.uuid(),
+  time_off_id: z.uuid().nullable(),
+});
 
 /** One schema per kind. `events.probe` only proves the transport end to end. */
 const CATALOGUE = [
@@ -74,6 +83,9 @@ const CATALOGUE = [
   eventOf('app.min_build_raised', minBuildRaised),
   eventOf('work_item.failed', workFailed),
   eventOf('gender_rule.changed', genderRuleChanged),
+  eventOf('staff_member.changed', staffMember),
+  eventOf('staff_paper.changed', staffPaper),
+  eventOf('lesson.stand_in_set', standIn),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

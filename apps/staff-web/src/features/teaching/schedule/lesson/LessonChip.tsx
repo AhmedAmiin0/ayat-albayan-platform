@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import { subscriptionStatusStyle, type Tone } from '@ab/money';
 import type { LessonView } from '@ab/schedule';
 import { clockOf } from '@ab/time';
@@ -30,7 +31,10 @@ const unpaid = subscriptionStatusStyle.unpaid;
  * What a chip reads: the admin's LessonView, or a narrower read-only lesson (sales' schedule, which
  * never carries flags, proposals or the student's zone).
  */
-export type ChipLesson = Pick<LessonView, 'id' | 'starts_at' | 'status' | 'trial' | 'makeup' | 'time_edit'> & {
+export type ChipLesson = Pick<
+  LessonView,
+  'id' | 'starts_at' | 'status' | 'given_to_stand_in' | 'trial' | 'makeup' | 'time_edit'
+> & {
   teacher: { display_name_ar: string; display_name_en?: string | null };
   students: readonly { name: string; tz?: string; unpaid?: boolean }[];
   conflicts?: readonly unknown[];
@@ -70,7 +74,7 @@ export function LessonChip<L extends ChipLesson>({
   onOpen,
   hideTeacher = true,
 }: LessonChipProps<L>) {
-  const style = useLessonStatusText().chip(lesson.status);
+  const style = useLessonStatusText().chip(shownStatus(lesson));
   const viewer = useViewerTz();
   const tz = lesson.students[0]?.tz ?? viewer;
   const clock = useClock();

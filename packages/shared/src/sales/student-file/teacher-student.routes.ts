@@ -1,5 +1,6 @@
 import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
+import { attendanceAsked } from './attendance.schemas';
 import {
   teacherAttendanceQuery,
   teacherAttendanceTableSchema,
@@ -16,6 +17,7 @@ export const teacherStudentFileRoutes = {
     method: 'GET',
     path: '/teachers/me/students/:id',
     params,
+    query: attendanceAsked,
     response: teacherStudentHeadSchema,
   }),
   /** `?month=YYYY-MM` in her zone; absent: the current month. */

@@ -1,5 +1,4 @@
-import { lessonStatusLabel, lessonStatusLook } from '@ab/client-core';
-import type { LessonStatus } from '@ab/catalog';
+import { lessonStatusLabel, lessonStatusLook, type ShownStatus } from '@ab/client-core';
 import type { StatusStyle } from '@ab/money';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { usePublicConfig } from './public-config';
@@ -10,14 +9,18 @@ export type LessonStatusChip = StatusStyle & { label: string };
 export interface LessonStatusText {
   /** Needs confirmation exists only while it is on. */
   required: boolean;
-  label: (status: LessonStatus) => string;
-  chip: (status: LessonStatus) => LessonStatusChip;
+  label: (status: ShownStatus) => string;
+  chip: (status: ShownStatus) => LessonStatusChip;
 }
 
 /** The pure part of useLessonStatusText, for code that already knows the setting. */
 export function lessonStatusText(required: boolean): LessonStatusText {
-  const words = { labels: t.enums.lessonStatus, upcoming: t.lessons.noConfirm.scheduled };
-  const label = (status: LessonStatus): string => lessonStatusLabel(status, required, words);
+  const words = {
+    labels: t.enums.lessonStatus,
+    upcoming: t.lessons.noConfirm.scheduled,
+    givenAway: t.lessons.givenAway.full,
+  };
+  const label = (status: ShownStatus): string => lessonStatusLabel(status, required, words);
   return {
     required,
     label,

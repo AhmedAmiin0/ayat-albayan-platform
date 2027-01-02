@@ -1,6 +1,8 @@
 import { lessonListRoutes as routes } from '@ab/schedule';
 import { Controller } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { CurrentUser } from '@/common/auth/decorators';
+import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { MONTH_MAX_RANGE_DAYS } from '@/common/http/window-range';
 import { toDay, toWindow } from './store/lesson-queries.schema';
@@ -40,8 +42,8 @@ export class LessonsController {
    * plus the window's lessons. Same `?from&to[&teacherId]` and 31-day cap as the week view.
    */
   @Route(routes.overview)
-  overview(@RouteInput() { query }: In<'overview'>) {
-    return this.overviews.overview(toWindow(query));
+  overview(@RouteInput() { query }: In<'overview'>, @CurrentUser() user: AuthUser) {
+    return this.overviews.overview(toWindow(query), user);
   }
 
   /** The month grid: lessons only, at most 42 days (whole weeks); the lists above keep 31. */

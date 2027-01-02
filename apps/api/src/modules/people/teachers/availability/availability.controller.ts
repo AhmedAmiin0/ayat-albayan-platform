@@ -7,13 +7,19 @@ import { orNotFound } from '@/common/http/http';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { OwnTeacherGuard } from '@/modules/people/teachers/own-teacher.guard';
 import { AvailabilityRepo } from './availability.repo';
+import { DaysOffBell } from './days-off-bell';
+import { TimeOffReasons } from './reasons';
 
 /** Weekly grid + time-off (R-TCH-02). Admin for anyone; a teacher only for their own row. */
 @ApiBearerAuth()
 @UseGuards(OwnTeacherGuard)
 @Controller()
 export class AvailabilityController {
-  constructor(private readonly availability: AvailabilityRepo) {}
+  constructor(
+    private readonly availability: AvailabilityRepo,
+    private readonly reasons: TimeOffReasons,
+    private readonly bell: DaysOffBell,
+  ) {}
 
   @Route(routes.grid)
   grid(@RouteInput() { params }: RouteInputOf<typeof routes.grid>): Promise<AvailabilityRow[]> {
@@ -31,24 +37,33 @@ export class AvailabilityController {
   }
 
   @Route(routes.timeOff)
-  timeOff(@RouteInput() { params }: RouteInputOf<typeof routes.timeOff>): Promise<TimeOff[]> {
-    return this.availability.listTimeOff(params.id);
+  async timeOff(
+    @RouteInput() { params }: RouteInputOf<typeof routes.timeOff>,
+    @CurrentUser() user: AuthUser,
+  ): Promise<TimeOff[]> {
+    return this.reasons.readBy(user, await this.availability.listTimeOff(params.id));
   }
 
   @Route(routes.addTimeOff)
-  addTimeOff(
+  async addTimeOff(
     @RouteInput() { params, body }: RouteInputOf<typeof routes.addTimeOff>,
     @CurrentUser() user: AuthUser,
   ): Promise<TimeOff> {
-    return this.availability.insertTimeOff({ teacherId: params.id, actorId: user.id, body });
+    const entry = { teacherId: params.id, actorId: user.id, body };
+    const off = await this.availability.insertTimeOff(entry);
+    void this.bell.saved(off, user.id);
+    return off;
   }
 
   @Route(routes.editTimeOff)
   async editTimeOff(
     @RouteInput() { params, body }: RouteInputOf<typeof routes.editTimeOff>,
+    @CurrentUser() user: AuthUser,
   ): Promise<TimeOff> {
     const edit = { teacherId: params.id, id: params.timeOffId, body };
-    return orNotFound(await this.availability.updateTimeOff(edit));
+    const off = orNotFound(await this.availability.updateTimeOff(edit));
+    void this.bell.saved(off, user.id);
+    return off;
   }
 
   @Route(routes.removeTimeOff)

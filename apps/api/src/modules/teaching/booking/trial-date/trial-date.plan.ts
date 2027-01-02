@@ -46,17 +46,29 @@ function queued(drafts: readonly MessageDraft[], lessonId: string): QueuedMessag
   );
 }
 
-type MoveInput = PickInput & { old: MovedTrial; lessonId: string };
+type MoveInput = PickInput & { old: MovedTrial; lessonId: string; keepsYes: boolean };
+
+/** The family said yes to this hour; who teaches it changes nothing for them. */
+const isYesKept = ({ old, keepsYes }: MoveInput, startsAt: string): boolean =>
+  keepsYes && old.status === 'confirmed' && Date.parse(old.starts_at) === Date.parse(startsAt);
+
 
 /** The upcoming trial moves: `lessonId` (the request id) is the new row's id, so a replay finds it. */
-export function movePick({ payload, actorId, old, lessonId }: MoveInput): TrialPick | null {
+export function movePick(input: MoveInput): TrialPick | null {
+  const { payload, actorId, old, lessonId } = input;
   const [lesson] = payload.lessons;
   if (!lesson) return null;
   const teacherId = payload.rule.teacher_id;
+  const kept = isYesKept(input, lesson.starts_at) ? { keep_confirmed: true as const } : {};
   const change: ChangeSet = {
     actor: actorId,
     changes: [{ id: old.id, from_status: old.status, to_status: 'rescheduled', chargeable: false }],
-    lessons: [{ id: lessonId, rule_id: old.rule_id, teacher_id: teacherId, ...lesson, rescheduled_from_id: old.id, student_ids: old.student_ids }],
+    lessons: [
+      {
+        ...{ id: lessonId, rule_id: old.rule_id, teacher_id: teacherId, ...lesson, ...kept },
+        ...{ rescheduled_from_id: old.id, student_ids: old.student_ids },
+      },
+    ],
     messages: queued(payload.messages, lessonId),
     audit: {
       entity: 'lessons',

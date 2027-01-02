@@ -1,0 +1,1 @@
+export { HrSettingsPage } from './HrSettingsPage';

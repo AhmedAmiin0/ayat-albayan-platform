@@ -585,8 +585,11 @@ Good: the same two lines as in step 4. Now they speak of the new project.
   - A line that begins with `- outside: policy` and ends in `missing`. Run this, then compare again:
 
     ```sh
-    psql "$TARGET_URL" -X -c 'select public.inbox_live_install(), public.presence_install()'
+    psql "$TARGET_URL" -X -c 'select public.inbox_live_install(), public.presence_install(), public.staff_live_install()'
     ```
+
+    Does it say that `staff_live_install` does not exist? Then the copy is older than the pages of
+    the staff: run it again without that last name.
 
 - Any other difference: do not go on. Ask for help. Nothing is live yet.
 

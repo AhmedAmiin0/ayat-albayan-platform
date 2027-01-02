@@ -1,3 +1,4 @@
+import { shownStatus } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
 import type { ReactNode } from 'react';
@@ -91,7 +92,7 @@ export function AgendaLessonRow(props: AgendaLessonRowProps) {
   const small = { fontFamily: type.ui[400], fontSize: type.size.xs, lineHeight: type.lineHeight(type.size.xs) };
   const who = studentNames(lesson);
   const status = useLessonStatusText();
-  const hint = `${lessonClock(lesson.starts_at, tz, cycle)} · ${word ?? status.label(lesson.status)}`;
+  const hint = `${lessonClock(lesson.starts_at, tz, cycle)} · ${word ?? status.label(shownStatus(lesson))}`;
   const line = (
     <>
       <AppText testID="lesson-clock" {...ONE_LINE} style={{ ...body, ...clockBox(cycle) }}>

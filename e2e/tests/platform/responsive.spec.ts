@@ -21,7 +21,7 @@ const ADMIN_PAGES = [
   '/admin/classrooms',
   '/admin/subscriptions',
   '/admin/settings',
-  // The settings hub's five pages (docs/26b §1).
+  // The settings hub's own pages (docs/26b §1).
   '/admin/settings/values',
   '/admin/settings/communications',
   // The safety tab (docs/23 phase 6) now holds the guards and Kapso.
@@ -29,6 +29,7 @@ const ADMIN_PAGES = [
   '/admin/settings/integrations',
   '/admin/settings/google',
   '/admin/settings/appearance',
+  '/admin/settings/hr',
   '/admin/book',
 ] as const;
 const PUBLIC_PAGES = [':link', '/join/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ', '/login'] as const;

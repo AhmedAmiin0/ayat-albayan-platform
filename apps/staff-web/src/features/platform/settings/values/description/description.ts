@@ -52,6 +52,7 @@ const OWNER_RIGHT: Record<SettingOwner, (r: DescribeRights) => boolean> = {
   notifications: (r) => r.can('notifications.manage'),
   teacher_chat: (r) => r.can('settings.write'),
   crm_sections: (r) => r.can('settings.write'),
+  hr_settings: (r) => r.can('settings.write'),
   // The row's last writer is the person the page names as having changed the rule.
   gender_rule: () => false,
 };

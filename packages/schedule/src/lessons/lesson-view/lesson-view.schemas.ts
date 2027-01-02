@@ -75,6 +75,15 @@ const lessonTeacherSchema = z.object({
 const lessonExtrasSchema = z.object({
   /** The weekly rule's weekdays (0 = Sunday) in its zone; null for a one-off. */
   rule_byday: z.array(z.number().int().min(0).max(6)).nullish(),
+  /** Whose lesson it is while a stand-in holds it (docs/83 §5.4); null: the teacher's own. */
+  regular_teacher: lessonTeacherSchema.nullish(),
+  /** Closed because a stand-in holds it: never «moved» (docs/83 §5.7). */
+  given_to_stand_in: z.boolean().optional(),
+  /**
+   * In the answer to a decision from the page of a leave: whether those it concerns are told. Not
+   * once the hour had come before the save (docs/83 §5.7).
+   */
+  told: z.boolean().optional(),
   /** The rule is a trial; a one-off move keeps it; absent in an old cache. */
   trial: z.boolean().optional(),
   /** The assistant course its rule belongs to (schedule_rules.subscription_id). */

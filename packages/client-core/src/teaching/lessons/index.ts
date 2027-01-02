@@ -8,6 +8,8 @@ export {
   lessonStatusLabel,
   lessonStatusLook,
   type LessonStatusWords,
+  type ShownStatus,
+  shownStatus,
   UPCOMING_LESSON_STYLE,
 } from './lesson-status';
 export {
@@ -111,3 +113,4 @@ export {
   type MaterialLessonWords,
   type PanelWindow,
 } from './teacher-panel';
+export * from './lesson-moves/stand-in';

@@ -24,3 +24,19 @@ test.each([
   await act(async () => result.current.cancel('l1', { scope: 'rule', by: 'admin', reason: 'سفر' }));
   await waitFor(() => expect(result.current.errorFor('l1')).toContain(line));
 });
+
+test('the words of another write stay twenty seconds, and give way to a change that lands', async () => {
+  jest.useFakeTimers();
+  mockApi.onWrite(async () => []);
+  const wrapper = queryWrapper(createTestQueryClient());
+  const { result } = await renderHook(() => useLessonAction(), { wrapper });
+  expect(result.current.notice).toBeUndefined();
+  await act(async () => result.current.say('phone them'));
+  await act(async () => jest.advanceTimersByTime(19_000));
+  expect(result.current.notice).toBe('phone them');
+  await act(async () => result.current.confirm('l1'));
+  await waitFor(() => expect(result.current.notice).toBe(t.lessons.confirmed));
+  await act(async () => jest.advanceTimersByTime(5000));
+  expect(result.current.notice).toBeUndefined();
+  jest.useRealTimers();
+});

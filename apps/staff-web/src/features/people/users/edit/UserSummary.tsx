@@ -1,7 +1,6 @@
 import type { UserDetail } from '@ab/shared';
-import { StatusChip, Ltr, t, useClock } from '@ab/web-kit';
+import { StatusChip, Ltr, t, useClock, TestChip } from '@ab/web-kit';
 import { formatDateTime } from '@/features/sales/leads';
-import { TestChip } from '@/features/people/test-accounts';
 
 const L = t.users.link;
 

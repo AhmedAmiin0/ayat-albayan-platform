@@ -1,8 +1,5 @@
-import type { RescheduleRequest } from '@ab/schedule';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import type { AuthUser } from '@/common/auth/verify-token';
-import type { ScheduleChange } from '@/common/infra/events/lesson-events';
 import { ConflictChecker } from '@/modules/teaching/scheduling/conflicts/conflict-checker';
 import { conflict } from '@/common/http/errors';
 import { TeacherFit, TeachersRepo } from '@/modules/people/teachers';
@@ -10,28 +7,39 @@ import { confirmationMessages, forMessages } from '@/modules/teaching/lessons/st
 import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { assertWholeOpen } from '@/modules/teaching/lessons/status/transition';
+import {
+  assertSeenTime,
+  isSameStart,
+  linkWith,
+  movedNotice,
+  movedTo,
+  namedIn,
+  standInMarks,
+  type Holder,
+  type MoveOne,
+  type RescheduleOneInput,
+} from './one';
 
-/** The teacher and the family hear the move (ScheduleNotices). */
-function movedNotice(old: LessonRow, lessonId: string, actor: AuthUser): ScheduleChange {
-  return { kind: 'lesson_rescheduled', lessonId, fromStartsAt: old.starts_at, actorId: actor.id };
-}
-
-/** The audit's `after`: where it went, the clash override and the move reason (docs/47). */
 interface MovedTo {
   id: string;
   starts_at: string;
   teacher_id: string;
   override_reason: string | null;
 }
-const auditAfter = (next: MovedTo, reason: string | undefined) => ({
-  lesson_id: next.id,
-  starts_at: next.starts_at,
-  teacher_id: next.teacher_id,
-  override_reason: next.override_reason,
-  reason: reason ?? null,
+/** `after`: where it went, the clash override and the move reason (docs/47). */
+const auditOf = (old: LessonRow, next: MovedTo, reason: string | undefined) => ({
+  entity: 'lessons',
+  entityId: old.id,
+  action: 'reschedule',
+  before: { status: old.status, starts_at: old.starts_at, teacher_id: old.teacher_id },
+  after: {
+    lesson_id: next.id,
+    starts_at: next.starts_at,
+    teacher_id: next.teacher_id,
+    override_reason: next.override_reason,
+    reason: reason ?? null,
+  },
 });
-
-type One = Extract<RescheduleRequest, { scope: 'one' }>;
 
 /** The optional reason (docs/47) is kept as cancel_reason; absent when none was given. */
 const movedAway = (old: LessonRow, reason: string | undefined) => ({
@@ -43,10 +51,8 @@ const movedAway = (old: LessonRow, reason: string | undefined) => ({
 });
 
 /** The lesson's own teacher and start: no move at all, so nobody is told of one. */
-const isUnmoved = (old: LessonRow, { teacherId = old.teacher_id, startsAt }: One) =>
-  teacherId === old.teacher_id && Date.parse(startsAt) === Date.parse(old.starts_at);
-
-type RescheduleOneInput = { lessonId: string; body: One; actor: AuthUser };
+const isUnmoved = (old: LessonRow, { teacherId = old.teacher_id, startsAt }: MoveOne) =>
+  teacherId === old.teacher_id && isSameStart(old, startsAt);
 
 /**
  * Move one occurrence (R-SCH-07, docs/10 route 8 `one`): the old row becomes `rescheduled`
@@ -65,15 +71,15 @@ export class RescheduleOneService {
     private readonly fit: TeacherFit,
   ) {}
 
-  async reschedule({ lessonId, body, actor }: RescheduleOneInput): Promise<string> {
-    const old = await this.store.get(lessonId);
+  async reschedule(input: RescheduleOneInput): Promise<string> {
+    const { body, actor } = input;
+    const old = await this.store.get(input.lessonId);
     assertWholeOpen(old, 'reschedule');
+    assertSeenTime(old, body);
     if (isUnmoved(old, body)) return old.id;
     const teacherId = body.teacherId ?? old.teacher_id;
-    const meetingLink = await this.linkFor(old, teacherId);
-    const startsAt = new Date(body.startsAt);
-    const duration = Date.parse(old.ends_at) - Date.parse(old.starts_at);
-    const proposed = { starts_at: startsAt, ends_at: new Date(startsAt.getTime() + duration) };
+    const holder = await this.holderOf(old, teacherId);
+    const proposed = movedTo(old, body.startsAt);
     const studentIds = studentIdsOf(old);
     const conflicts = await this.checker.check({
       teacherId,
@@ -88,11 +94,13 @@ export class RescheduleOneService {
       teacher_id: teacherId,
       starts_at: proposed.starts_at.toISOString(),
       ends_at: proposed.ends_at.toISOString(),
-      meeting_link: meetingLink,
+      meeting_link: holder.meeting_link,
       override_reason: conflicts.length > 0 ? (body.override?.reason ?? null) : null,
       rescheduled_from_id: old.id,
       student_ids: studentIds,
+      ...standInMarks(old, input),
     };
+    const told = { ...next, ...namedIn(input, holder) };
     const contacts = await this.store.queries.contacts(studentIds);
     const auto = await this.store.queries.meetingLinkAuto({ teacherId });
     await this.store.commit({
@@ -100,31 +108,27 @@ export class RescheduleOneService {
         actor: actor.id,
         changes: [movedAway(old, body.reason)],
         lessons: [next],
-        messages: confirmationMessages(forMessages(next, auto), contacts),
+        messages: confirmationMessages(forMessages(told, auto), contacts),
+        ...input.waiting,
       },
-      audit: {
-        entity: 'lessons',
-        entityId: old.id,
-        action: 'reschedule',
-        before: { status: old.status, starts_at: old.starts_at, teacher_id: old.teacher_id },
-        after: auditAfter(next, body.reason),
-      },
+      audit: auditOf(old, next, body.reason),
       transition: { from: old.status, event: 'reschedule' },
-      notice: movedNotice(old, next.id, actor),
+      notice: movedNotice(old, next.id, input),
     });
     return next.id;
   }
 
   /**
-   * Same link as before: the lesson is the pair, so the rule for girls is not asked while the
-   * teacher stays (R-OPEN-01). A substitute who may teach this student (409 gender_rule) brings
-   * their own fixed link (R-LES-01, issue B8).
+   * Same link as before unless the lesson changes hands (linkWith); 404 for an unknown teacher. The
+   * rule for girls is asked only then (409 gender_rule, R-OPEN-01), and not when the lesson goes
+   * back to the teacher it is kept for: that pair is as old as the lesson.
    */
-  private async linkFor(old: LessonRow, teacherId: string): Promise<string | null> {
-    if (teacherId === old.teacher_id) return old.meeting_link;
-    const substitute = await this.teachers.get(teacherId);
-    if (!substitute) throw new NotFoundException();
-    await this.fit.assertPair({ teacherId, studentIds: studentIdsOf(old) });
-    return substitute.meeting_link;
+  private async holderOf(old: LessonRow, teacherId: string): Promise<Holder> {
+    if (teacherId === old.teacher_id) return { meeting_link: old.meeting_link };
+    const teacher = await this.teachers.get(teacherId);
+    if (!teacher) throw new NotFoundException();
+    if (teacher.id !== old.stand_in_for)
+      await this.fit.assertPair({ teacherId, studentIds: studentIdsOf(old) });
+    return { display_name_ar: teacher.display_name_ar, meeting_link: linkWith(teacher, old) };
   }
 }

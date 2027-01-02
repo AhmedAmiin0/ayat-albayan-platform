@@ -1,10 +1,13 @@
 import { RATING_TEMPLATE, type QuickReplyIntent } from '@ab/shared';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
+import { SameHourLesson } from '@/modules/teaching/lesson-links';
 import { LessonStatusService } from '@/modules/teaching/lessons/status/lesson-status.service';
 import type { InboundEvent } from '@/modules/messaging/webhook/webhook.events';
+import { typedYesLesson } from './typed-yes';
 import { payloadLesson } from './webhook.inbound';
 import { WebhookRepo, type Contact } from '@/modules/messaging/webhook/shared/webhook.repo';
+import type { GuardianAsk } from '@/modules/messaging/webhook/shared/guardian-lesson.types';
 
 /** Audit trail marker for what the webhook does on a guardian's / lead's behalf. */
 const WHATSAPP_ACTOR = 'system:whatsapp';
@@ -22,15 +25,17 @@ export class QuickReplies {
   private readonly log = new Logger(QuickReplies.name);
 
   constructor(
-    private readonly queries: WebhookRepo,
+    readonly queries: WebhookRepo,
     private readonly lessons: LessonStatusService,
     private readonly audit: AuditService,
+    readonly sameHour: SameHourLesson,
   ) {}
 
   /**
    * The lesson a guardian's reply is about (docs/12 §3.5): our button payload (only if that lesson
    * is theirs), else the lesson of the outbound message it answers (Meta's context.id, same phone),
    * else the latest lesson-linked message we sent them within settings.quick_reply_window_hours whose lesson is still open.
+   * All three follow a lesson that a stand-in took at the same hour (docs/83 §5.7).
    * Anyone else, or nothing found → null: the message is only stored and the admin reads it.
    * A rating tap (lesson_rating, migration 195) takes only the first two: its payload, or the
    * lesson_rating message it answers.
@@ -43,20 +48,31 @@ export class QuickReplies {
   }): Promise<string | null> {
     const { m, phone, who, rating = false } = input;
     if (!who.guardian) return null;
+    const guardianId = who.guardian.id;
     const fromPayload = payloadLesson(m);
-    if (fromPayload) {
-      const theirs = await this.queries.guardianLesson({
-        lessonId: fromPayload,
-        guardianId: who.guardian.id,
-      });
-      return theirs ? fromPayload : null;
-    }
+    if (fromPayload) return this.theirs({ lessonId: fromPayload, guardianId });
     const answered = await this.answeredLesson({ m, phone, rating });
-    if (answered || rating) return answered; // A typed yes counts only within the reply window.
+    if (rating) return answered;
+    if (answered) return this.followed({ lessonId: answered, guardianId });
+    // A typed yes counts only within the reply window.
     const windowMs = await this.queries.replyWindowMs();
     const since = new Date(m.at.getTime() - windowMs);
     const until = new Date(Math.floor(m.at.getTime() / 1000) * 1000 + 999);
-    return this.queries.recentLessonOutbound({ phone, since, until });
+    return typedYesLesson(this, { phone, since, until, guardianId });
+  }
+
+  /** The guardian's own lesson, or the one that took its place at the same hour if also theirs. */
+  private async theirs(ask: GuardianAsk): Promise<string | null> {
+    const asked = await this.queries.guardianLesson(ask);
+    const next = asked && (await this.sameHour.after(asked));
+    const moved = next && (await this.queries.guardianLesson({ ...ask, lessonId: next }));
+    return (moved || asked)?.id ?? null;
+  }
+
+  /** theirs() of an answered message's lesson; the lesson itself, with no read, while it is off. */
+  private async followed(ask: GuardianAsk): Promise<string> {
+    const isOn = await this.sameHour.follows();
+    return (isOn ? await this.theirs(ask) : null) ?? ask.lessonId;
   }
 
   /** The lesson of the outbound message this replies to (same phone; a rating: only lesson_rating). */

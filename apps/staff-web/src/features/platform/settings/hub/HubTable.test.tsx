@@ -15,7 +15,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (orig) => ({
 
 const H = t.settingsHub;
 
-describe('HubTable (the six destinations, docs/26b §1)', () => {
+describe('HubTable (the seven destinations, docs/26b §1)', () => {
   afterEach(() => apiFetch.mockReset());
 
   it('a captioned table with column and row headers, in hub order', () => {
@@ -32,6 +32,7 @@ describe('HubTable (the six destinations, docs/26b §1)', () => {
       t.settingsValues.title,
       t.settingsPages.communications,
       t.crmSections.title,
+      t.hr.parts.module.name,
       t.integrations.title,
       H.googleName,
       t.settings.sections.appearance,
@@ -46,6 +47,7 @@ describe('HubTable (the six destinations, docs/26b §1)', () => {
       '/admin/settings/values',
       '/admin/settings/communications',
       '/admin/settings/crm-sections',
+      '/admin/settings/hr',
       '/admin/settings/integrations',
       '/admin/settings/google',
       '/admin/settings/appearance',
@@ -61,6 +63,7 @@ describe('HubTable (the six destinations, docs/26b §1)', () => {
     expect(screen.getByText(H.desc.values)).toBeTruthy();
     expect(screen.getByText(H.desc.google)).toBeTruthy();
     expect(screen.getByText(t.crmSections.hubDesc)).toBeTruthy();
+    expect(screen.getByText(t.hr.settingsPage.hubDesc)).toBeTruthy();
   });
 
   it('the head sits on the strong hairline other tables use (no double gold rule)', () => {

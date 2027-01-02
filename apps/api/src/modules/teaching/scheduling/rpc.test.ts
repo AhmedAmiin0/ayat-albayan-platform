@@ -56,6 +56,17 @@ describe('callRpc', () => {
   });
 });
 
+describe('a report that lands between the check and the write', () => {
+  it('a stand-in or a cancel is a closed lesson: 409 invalid_transition, whichever it names', async () => {
+    const error = { code: 'P0001', message: 'invalid_transition', hint: '', details: 'lesson-1' };
+    const { db } = fakeDb({ 'rpc:apply_lesson_changes': [{ error }] });
+    expect(await answerOfRejection(callRpc(db, 'apply_lesson_changes', {}))).toEqual({
+      status: 409,
+      body: { code: 'invalid_transition', message: 'invalid_transition' },
+    });
+  });
+});
+
 describe('a course another student shares (raise_course_tie)', () => {
   it('a refused write names the student to take off first', async () => {
     const at = '2027-02-01T14:00:00+00:00';

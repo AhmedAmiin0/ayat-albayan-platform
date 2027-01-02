@@ -30,9 +30,9 @@ export class CoursePauseFollowUps {
   }
 
   /**
-   * The teacher and the family hear it ONCE per pause (ScheduleNotices): a pause
-   * names the lessons it took (never one lesson_cancelled each), a resume its pause (the first
-   * lesson back is read after the lessons are booked again). A replay changes nothing (dedup keys).
+   * The teacher and the family hear it ONCE per pause (ScheduleNotices): a pause names the lessons
+   * it took (never one lesson_cancelled each), a resume those it gave back (the first lesson back
+   * is read after the lessons are booked again). A replay changes nothing (dedup keys).
    */
   async paused(out: RpcOut, actorId: string | null): Promise<void> {
     const lessonIds = [...out.cancelled, ...out.left];
@@ -41,8 +41,24 @@ export class CoursePauseFollowUps {
   }
 
   async resumed(out: RpcOut, actorId: string | null): Promise<void> {
+    const lessonIds = [...out.reopened, ...out.rejoined];
     const pause = { pauseId: out.id, studentId: out.student_id, actorId };
-    await this.events.scheduleChanged({ kind: 'course_resumed', ...pause });
+    await this.events.scheduleChanged({ kind: 'course_resumed', ...pause, lessonIds });
+  }
+
+  /**
+   * The last day of an open pause moved. The teacher and the family know of the pause; whoever
+   * stands in for a lesson it now takes or gives back does not (docs/83 §5.7).
+   */
+  async endMoved(out: RpcOut, actorId: string | null): Promise<void> {
+    const endMovedAt = new Date().toISOString();
+    const pause = { pauseId: out.id, studentId: out.student_id, actorId, endMovedAt };
+    const taken = [...out.cancelled, ...out.left];
+    const back = [...out.reopened, ...out.rejoined];
+    if (taken.length > 0)
+      await this.events.scheduleChanged({ kind: 'course_paused', ...pause, lessonIds: taken });
+    if (back.length > 0)
+      await this.events.scheduleChanged({ kind: 'course_resumed', ...pause, lessonIds: back });
   }
 
   /**

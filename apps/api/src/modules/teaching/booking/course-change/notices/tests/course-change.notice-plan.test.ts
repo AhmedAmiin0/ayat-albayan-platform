@@ -3,8 +3,9 @@ import { addedLessons, courseChanges, courseMove, type CourseTold } from '@/modu
 
 // Who hears a course change (both the teacher and the family are told).
 
-const SUN = { id: 'old-sun', starts_at: '2026-11-01T14:00:00Z' };
-const TUE = { id: 'old-tue', starts_at: '2026-11-03T14:00:00Z' };
+const REGULAR = { teacher_id: 't1', stand_in_for: null };
+const SUN = { id: 'old-sun', starts_at: '2026-11-01T14:00:00Z', ...REGULAR };
+const TUE = { id: 'old-tue', starts_at: '2026-11-03T14:00:00Z', ...REGULAR };
 const NEW_SUN = { id: 'new-sun', starts_at: '2026-11-01T14:00:00.000Z' };
 const NEW_WED = { id: 'new-wed', starts_at: '2026-11-04T14:00:00.000Z' };
 const NEW_MON = { id: 'new-mon', starts_at: '2026-11-02T14:00:00.000Z' };
@@ -15,6 +16,7 @@ const told = (over: Partial<CourseTold> = {}): CourseTold => ({
   actorId: 'pADMIN',
   studentIds: ['S1'],
   teacherChanged: false,
+  teacherId: 't1',
   ...over,
 });
 
@@ -49,7 +51,7 @@ describe('courseChanges: what ScheduleNotices hears after the commit', () => {
   });
 
   it('a new teacher: the family’s lesson_rescheduled, the old teacher’s lesson_cancelled', () => {
-    const changes = courseChanges(told({ teacherChanged: true }), false);
+    const changes = courseChanges(told({ teacherChanged: true, teacherId: 't9' }), false);
     expect(changes.map((c) => [c.kind, c.audience, c.kind === 'lesson_cancelled' && c.lessonId])).toEqual([
       ['lesson_rescheduled', 'family', false],
       ['lesson_cancelled', 'teacher', 'old-sun'],
@@ -58,14 +60,14 @@ describe('courseChanges: what ScheduleNotices hears after the commit', () => {
   });
 
   it('a new teacher on the same times: the old teacher only (the family keeps the confirmation)', () => {
-    const same = told({ teacherChanged: true, added: [{ ...NEW_SUN }, { ...TUE, id: 'new-tue' }] });
+    const same = told({ teacherChanged: true, teacherId: 't9', added: [{ ...NEW_SUN }, { ...TUE, id: 'new-tue' }] });
     expect(courseChanges(same, false)).toEqual([
       { kind: 'lesson_cancelled', lessonId: 'old-sun', actorId: 'pADMIN', audience: 'teacher' },
     ]);
   });
 
   it('nothing moved: nothing to tell', () => {
-    expect(courseChanges(told({ moved: [], teacherChanged: true }), false)).toEqual([]);
+    expect(courseChanges(told({ moved: [], teacherChanged: true, teacherId: 't9' }), false)).toEqual([]);
   });
 });
 

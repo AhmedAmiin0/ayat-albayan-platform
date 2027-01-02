@@ -2,7 +2,8 @@ import { Global, Injectable, Logger, Module } from '@nestjs/common';
 import { PackageEvents } from './package-events';
 import type { ScheduleChange, ScheduleChangeListener } from './schedule-change';
 
-export type { ScheduleChange } from './schedule-change';
+export type { LeaveLessonChange, ScheduleChange } from './schedule-change';
+export { isLeaveLessonChange } from './leave-lesson-change';
 export { PackageEvents } from './package-events';
 
 /** A student was taken off lessons that go on for the others: the earliest of them, if any. */

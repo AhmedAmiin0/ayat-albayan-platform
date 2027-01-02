@@ -4,8 +4,8 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '@/common/auth/decorators';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
-import { LessonCancelService } from './lesson-cancel.service';
 import { LessonStatusService } from './lesson-status.service';
+import { OfficeCancelService } from './office-cancel.service';
 import { LessonViews } from '@/modules/teaching/lessons/store/lesson-views';
 import { OutcomeCorrection } from '@/modules/teaching/lessons/auto-held/outcome-correction';
 
@@ -21,7 +21,7 @@ export class LessonActionsController {
   constructor(
     private readonly views: LessonViews,
     private readonly status: LessonStatusService,
-    private readonly cancels: LessonCancelService,
+    private readonly cancels: OfficeCancelService,
     private readonly corrections: OutcomeCorrection,
   ) {}
 
@@ -44,7 +44,7 @@ export class LessonActionsController {
   @HttpCode(200)
   async cancel(@RouteInput() { params, body }: In<'cancel'>, @CurrentUser() user: AuthUser) {
     const ids = await this.cancels.cancel({ lessonId: params.id, body, actor: user });
-    return this.views.many(ids, 'admin');
+    return this.cancels.answered(await this.views.many(ids, 'admin'), body);
   }
 
   /** Ended lesson still open, or one the job settled; 409 not_auto_held, earning_paid. */

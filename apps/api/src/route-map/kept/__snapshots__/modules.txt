@@ -21,6 +21,7 @@ StudentsModule
 PeopleEditModule
 TeachersModule
 TeacherStudentsModule
+StaffModule
 LeadsModule
 SalesModule
 SalesRegistrationModule

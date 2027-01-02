@@ -1699,6 +1699,7 @@ export type Database = {
           skipped: number;
           started_at: string;
           status: string;
+          with_staff_papers: boolean;
         };
         Insert: {
           bytes_compressed?: number;
@@ -1715,6 +1716,7 @@ export type Database = {
           skipped?: number;
           started_at?: string;
           status?: string;
+          with_staff_papers?: boolean;
         };
         Update: {
           bytes_compressed?: number;
@@ -1731,6 +1733,7 @@ export type Database = {
           skipped?: number;
           started_at?: string;
           status?: string;
+          with_staff_papers?: boolean;
         };
         Relationships: [];
       };
@@ -3621,6 +3624,7 @@ export type Database = {
           room_ended_at: string | null;
           room_opened_at: string | null;
           rule_id: string | null;
+          stand_in_for: string | null;
           starts_at: string;
           status: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -3651,6 +3655,7 @@ export type Database = {
           room_ended_at?: string | null;
           room_opened_at?: string | null;
           rule_id?: string | null;
+          stand_in_for?: string | null;
           starts_at: string;
           status?: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -3681,6 +3686,7 @@ export type Database = {
           room_ended_at?: string | null;
           room_opened_at?: string | null;
           rule_id?: string | null;
+          stand_in_for?: string | null;
           starts_at?: string;
           status?: Database['public']['Enums']['lesson_status'];
           teacher_id?: string;
@@ -5409,6 +5415,430 @@ export type Database = {
           },
         ];
       };
+      staff_contracts: {
+        Row: {
+          closed_on: string | null;
+          created_at: string;
+          created_by: string | null;
+          from_day: string;
+          id: string;
+          kind: string;
+          member_id: string;
+          notice_days: number | null;
+          paid_by: string | null;
+          registered_no: string | null;
+          registered_on: string | null;
+          trial_until: string | null;
+          until_day: string | null;
+          until_day_was: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          closed_on?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          from_day: string;
+          id?: string;
+          kind: string;
+          member_id: string;
+          notice_days?: number | null;
+          paid_by?: string | null;
+          registered_no?: string | null;
+          registered_on?: string | null;
+          trial_until?: string | null;
+          until_day?: string | null;
+          until_day_was?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          closed_on?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          from_day?: string;
+          id?: string;
+          kind?: string;
+          member_id?: string;
+          notice_days?: number | null;
+          paid_by?: string | null;
+          registered_no?: string | null;
+          registered_on?: string | null;
+          trial_until?: string | null;
+          until_day?: string | null;
+          until_day_was?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_contracts_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_contracts_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_departments: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          leader_id: string | null;
+          name: string;
+          position: number;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          leader_id?: string | null;
+          name: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          leader_id?: string | null;
+          name?: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_departments_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_departments_leader_id_fkey';
+            columns: ['leader_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_members: {
+        Row: {
+          applicant_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          department_id: string | null;
+          end_kind: string | null;
+          ended_on: string | null;
+          id: string;
+          job_title: string | null;
+          lives_abroad: boolean | null;
+          manager_id: string | null;
+          own_name: string | null;
+          own_phone_e164: string | null;
+          profile_id: string | null;
+          started_on: string | null;
+          teacher_id: string | null;
+          updated_at: string;
+          version: number;
+          work_kind: string | null;
+        };
+        Insert: {
+          applicant_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          department_id?: string | null;
+          end_kind?: string | null;
+          ended_on?: string | null;
+          id?: string;
+          job_title?: string | null;
+          lives_abroad?: boolean | null;
+          manager_id?: string | null;
+          own_name?: string | null;
+          own_phone_e164?: string | null;
+          profile_id?: string | null;
+          started_on?: string | null;
+          teacher_id?: string | null;
+          updated_at?: string;
+          version?: number;
+          work_kind?: string | null;
+        };
+        Update: {
+          applicant_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          department_id?: string | null;
+          end_kind?: string | null;
+          ended_on?: string | null;
+          id?: string;
+          job_title?: string | null;
+          lives_abroad?: boolean | null;
+          manager_id?: string | null;
+          own_name?: string | null;
+          own_phone_e164?: string | null;
+          profile_id?: string | null;
+          started_on?: string | null;
+          teacher_id?: string | null;
+          updated_at?: string;
+          version?: number;
+          work_kind?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_members_applicant_id_fkey';
+            columns: ['applicant_id'];
+            isOneToOne: true;
+            referencedRelation: 'job_applicants';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_department_id_fkey';
+            columns: ['department_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_departments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_manager_id_fkey';
+            columns: ['manager_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_members_teacher_id_fkey';
+            columns: ['teacher_id'];
+            isOneToOne: true;
+            referencedRelation: 'teachers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_opens: {
+        Row: {
+          id: string;
+          member_id: string;
+          opened_at: string;
+          opened_by: string | null;
+          subject_id: string | null;
+          what: string;
+        };
+        Insert: {
+          id?: string;
+          member_id: string;
+          opened_at?: string;
+          opened_by?: string | null;
+          subject_id?: string | null;
+          what: string;
+        };
+        Update: {
+          id?: string;
+          member_id?: string;
+          opened_at?: string;
+          opened_by?: string | null;
+          subject_id?: string | null;
+          what?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_opens_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_opens_opened_by_fkey';
+            columns: ['opened_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_paper_kinds: {
+        Row: {
+          active: boolean;
+          audience: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          keep_months: number | null;
+          key: string | null;
+          name_ar: string;
+          name_en: string | null;
+          position: number;
+          remind_days: number[];
+          required: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          keep_months?: number | null;
+          key?: string | null;
+          name_ar: string;
+          name_en?: string | null;
+          position?: number;
+          remind_days?: number[];
+          required?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          audience?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          keep_months?: number | null;
+          key?: string | null;
+          name_ar?: string;
+          name_en?: string | null;
+          position?: number;
+          remind_days?: number[];
+          required?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_paper_kinds_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      staff_papers: {
+        Row: {
+          accepted_at: string | null;
+          accepted_by: string | null;
+          contract_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          id: string;
+          kind_id: string;
+          member_id: string;
+          mime: string;
+          path: string;
+          removing_at: string | null;
+          replaced_by: string | null;
+          size: number;
+          title: string | null;
+          updated_at: string;
+          valid_until: string | null;
+        };
+        Insert: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          contract_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          kind_id: string;
+          member_id: string;
+          mime: string;
+          path: string;
+          removing_at?: string | null;
+          replaced_by?: string | null;
+          size: number;
+          title?: string | null;
+          updated_at?: string;
+          valid_until?: string | null;
+        };
+        Update: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          contract_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          id?: string;
+          kind_id?: string;
+          member_id?: string;
+          mime?: string;
+          path?: string;
+          removing_at?: string | null;
+          replaced_by?: string | null;
+          size?: number;
+          title?: string | null;
+          updated_at?: string;
+          valid_until?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'staff_papers_accepted_by_fkey';
+            columns: ['accepted_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_contract_id_fkey';
+            columns: ['contract_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_contracts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_kind_id_fkey';
+            columns: ['kind_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_paper_kinds';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_member_id_fkey';
+            columns: ['member_id'];
+            isOneToOne: false;
+            referencedRelation: 'staff_members';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'staff_papers_replaced_by_fkey';
+            columns: ['replaced_by'];
+            isOneToOne: false;
+            referencedRelation: 'staff_papers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       sticker_favourites: {
         Row: {
           created_at: string;
@@ -6944,6 +7374,28 @@ export type Database = {
       };
     };
     Views: {
+      staff_people: {
+        Row: {
+          department_id: string | null;
+          department_name: string | null;
+          end_kind: string | null;
+          ended_on: string | null;
+          id: string | null;
+          job_title: string | null;
+          leader_id: string | null;
+          lives_abroad: boolean | null;
+          manager_id: string | null;
+          name: string | null;
+          phone_e164: string | null;
+          profile_id: string | null;
+          role: Database['public']['Enums']['user_role'] | null;
+          started_on: string | null;
+          teacher_id: string | null;
+          version: number | null;
+          work_kind: string | null;
+        };
+        Relationships: [];
+      };
       v_activity_log: {
         Row: {
           action: string | null;
@@ -7718,6 +8170,7 @@ export type Database = {
           rescheduled_from_id: string | null;
           room_opened_at: string | null;
           rule_id: string | null;
+          stand_in_for: string | null;
           starts_at: string;
           status: Database['public']['Enums']['lesson_status'];
           teacher_id: string;
@@ -7736,6 +8189,26 @@ export type Database = {
         };
       };
       integration_secret_clear: { Args: { p_key: string }; Returns: boolean };
+      keep_lesson_in_leave: {
+        Args: {
+          p_actor: string;
+          p_expected_starts_at?: string;
+          p_lesson: string;
+          p_time_off: string;
+        };
+        Returns: string;
+      };
+      leaves_with_open_lessons: {
+        Args: { p_time_off?: string };
+        Returns: {
+          time_off_id: string;
+          teacher_id: string;
+          starts_at: string;
+          ends_at: string;
+          lesson_ids: string[];
+          next_at: string;
+        }[];
+      };
       pick_trial_date: { Args: { p: Json }; Returns: Json };
       short_link_record_visit: {
         Args: {
@@ -7757,6 +8230,10 @@ export type Database = {
           name: string;
           updated_at: string;
         }[];
+      };
+      taught_teachers: {
+        Args: { p_students: string[] };
+        Returns: { student_id: string; teacher_ids: string[] }[];
       };
       teacher_confirm_lesson: {
         Args: { p_actor: string; p_lesson: string; p_teacher: string };
@@ -7866,6 +8343,7 @@ export type Database = {
       is_my_report: { Args: { p_report: string }; Returns: boolean };
       is_my_report_pdf: { Args: { p_name: string }; Returns: boolean };
       is_my_sales_lesson: { Args: { p_lesson: string }; Returns: boolean };
+      lesson_at_same_hour: { Args: { p_lesson: string }; Returns: string | null };
       lesson_counts_for_pay: {
         Args: { p_rule: string; p_status: Database['public']['Enums']['lesson_status'] };
         Returns: boolean;
@@ -7879,6 +8357,11 @@ export type Database = {
         Args: never;
         Returns: string;
       };
+      lessons_before_at_same_hour: {
+        Args: { p_lessons: string[] };
+        Returns: { earlier_id: string; hour_kept: boolean; lesson_id: string }[];
+      };
+      lessons_undecided_in_leave: { Args: { p_lessons: string[] }; Returns: string[] };
       merge_students: {
         Args: { p_actor: string; p_kept: string; p_merged: string };
         Returns: string;
@@ -7921,6 +8404,7 @@ export type Database = {
       presence_install: { Args: Record<PropertyKey, never>; Returns: boolean };
       presence_topic_profile: { Args: { p_topic: string }; Returns: string };
       presence_touch: { Args: { p_profiles: string[] }; Returns: undefined };
+      profiles_holding: { Args: { p_key: string }; Returns: string[] };
       publish_price_list: {
         Args: {
           p_actor: string;
@@ -7983,6 +8467,111 @@ export type Database = {
         Returns: Json;
       };
       settings_kind_ok: { Args: { value: Json; value_type: string }; Returns: boolean };
+      staff_candidates: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          name: string;
+          phone_tail: string | null;
+          profile_id: string | null;
+          role: Database['public']['Enums']['user_role'];
+          teacher_id: string | null;
+        }[];
+      };
+      staff_counts: {
+        Args: { p_leader: string | null; p_now: string; p_tz: string };
+        Returns: { away_today: number; working: number }[];
+      };
+      staff_departments_read: {
+        Args: { p_faces: number; p_now: string; p_tz: string };
+        Returns: Json;
+      };
+      staff_end_work: {
+        Args: { p_day: string; p_kind: string; p_member: string; p_version: number };
+        Returns: boolean;
+      };
+      staff_import: { Args: { p_actor: string; p_people: Json }; Returns: Json };
+      staff_leader_of: { Args: { member: string }; Returns: string | null };
+      staff_link_problem: {
+        Args: { p_login: string | null; p_teacher: string | null };
+        Returns: string | null;
+      };
+      staff_page: {
+        Args: {
+          p_leader: string | null;
+          p_search: string | null;
+          p_digits: string | null;
+          p_department: string | null;
+          p_no_department: boolean;
+          p_state: string;
+          p_ids: string[] | null;
+          p_now: string;
+          p_tz: string;
+          p_after_name: string | null;
+          p_after_id: string | null;
+          p_limit: number;
+        };
+        Returns: {
+          away_today: boolean;
+          contract_kind: string | null;
+          department_id: string | null;
+          department_name: string | null;
+          ended_on: string | null;
+          job_title: string | null;
+          leader_id: string | null;
+          member_id: string;
+          name: string;
+          name_key: string;
+          paid_by: string | null;
+          profile_id: string | null;
+          role: Database['public']['Enums']['user_role'] | null;
+          teacher_id: string | null;
+          work_kind: string | null;
+        }[];
+      };
+      staff_paper_accept: {
+        Args: {
+          p_member: string;
+          p_paper: string;
+          p_replaces: string | null;
+          p_actor: string;
+          p_set_day: boolean;
+          p_day: string | null;
+        };
+        Returns: boolean;
+      };
+      staff_paper_add: {
+        Args: {
+          p_member: string;
+          p_kind: string;
+          p_contract: string | null;
+          p_path: string;
+          p_mime: string;
+          p_size: number;
+          p_title: string | null;
+          p_day: string | null;
+          p_replaces: string | null;
+          p_actor: string;
+        };
+        Returns: string;
+      };
+      staff_paper_claim: {
+        Args: { p_member: string; p_paper: string; p_waiting: boolean };
+        Returns: boolean;
+      };
+      staff_paper_facts: {
+        Args: {
+          p_ids: string[] | null;
+          p_leader: string | null;
+          p_left: boolean;
+          p_now: string;
+          p_tz: string;
+        };
+        Returns: Json;
+      };
+      staff_paper_hide: { Args: { p_member: string; p_paper: string }; Returns: undefined };
+      staff_papers_ending: { Args: { p_from: string; p_until: string }; Returns: Json };
+      staff_undo_end: { Args: { p_member: string; p_version: number }; Returns: boolean };
       take_worker_lease: { Args: { p_holder: string; p_ttl_ms: number }; Returns: string };
       rule_pay_for: { Args: { p_lesson: string; p_rule: string }; Returns: number };
       unwritten_rule_clash: { Args: { p_slots: Json }; Returns: boolean };

@@ -10,6 +10,8 @@ import type { NoticeLessonRow, TakenLessonRow } from './notice.build';
 import { NoticeGate } from './notice.gate';
 import type { ScheduleNoticesRepo } from './schedule-notices.repo';
 import { NoticeDeps, ScheduleNotices } from './schedule-notices.service';
+import { StandInNotices } from './stand-in';
+import type { FirstTeacher } from './stand-in/stand-in.types';
 import type { Notice, NoticeGuardian, NoticeStudent, NoticeTeacher } from './notice.types';
 
 export const NOW = new Date('2026-11-01T06:00:00Z');
@@ -17,6 +19,14 @@ export const NOW = new Date('2026-11-01T06:00:00Z');
 export const AT = new Date('2026-11-02T08:00:00Z');
 /** Sunday 1 November 15:00 UTC: 18:00 in Riyadh. */
 export const FROM = new Date('2026-11-01T15:00:00Z');
+
+export const RESUMED = {
+  kind: 'course_resumed',
+  pauseId: 'P1',
+  studentId: 'S1',
+  actorId: null,
+  lessonIds: ['n1'],
+} as const;
 
 export const teacher = (over: Partial<NoticeTeacher> = {}): NoticeTeacher => ({
   id: 'T1',
@@ -86,11 +96,12 @@ function policy(rows: Partial<NotificationRuleRow>[] = []): NotificationPolicy {
 export function harness(o: { rows?: Partial<NotificationRuleRow>[]; approved?: boolean } = {}) {
   const seen = new Set<string>();
   const repo = {
-    lesson: vi.fn(async () => lessonRow()),
+    lesson: vi.fn(async (): Promise<NoticeLessonRow | null> => lessonRow()),
+    teacher: vi.fn(async (): Promise<FirstTeacher | null> => null),
     student: vi.fn(async () => student()),
     lessons: vi.fn(async (): Promise<TakenLessonRow[]> => []),
     pauseRules: vi.fn(async () => ['R1']),
-    nextLesson: vi.fn(async (): Promise<TakenLessonRow | null> => null),
+    lessonsBack: vi.fn(async (): Promise<TakenLessonRow[]> => []),
     approved: vi.fn(async () => o.approved ?? true),
     // insert … on conflict (dedup_key) do nothing.
     queue: vi.fn(async (rows: readonly { dedup_key: string }[]) => {
@@ -107,6 +118,8 @@ export function harness(o: { rows?: Partial<NotificationRuleRow>[]; approved?: b
   const events = new LessonEvents();
   const notices = new ScheduleNotices(repo as unknown as ScheduleNoticesRepo, deps, events);
   notices.onModuleInit();
+  const reads = repo as unknown as ScheduleNoticesRepo;
+  new StandInNotices(reads, push as unknown as PushService, events).onModuleInit();
   const queued = () => repo.queue.mock.calls.flatMap(([rows]) => rows.map((r) => r.dedup_key));
   return { repo, push, sender, events, notices, queued };
 }

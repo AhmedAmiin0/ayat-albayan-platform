@@ -32,6 +32,18 @@ describe('MinIO signed URLs (docs/45)', () => {
     expect(url.toString()).not.toContain('ayat-minio');
   });
 
+  it('a link nobody may keep says so in its answer; any other stays as it was', async () => {
+    const file = { bucket: 'reports', key: 's1/l1.pdf', seconds: 60 } as const;
+    const queryOf = async (link: typeof file & { noStore?: boolean }) =>
+      new URL(await minioStore(ENV).signedGet(link)).searchParams;
+    const [kept, notKept] = [await queryOf(file), await queryOf({ ...file, noStore: true })];
+    expect(notKept.get('response-cache-control')).toBe('private, no-store');
+    expect([...kept.keys()].filter((name) => name.startsWith('response-'))).toEqual([]);
+    notKept.delete('response-cache-control');
+    expect([...notKept.keys()]).toEqual([...kept.keys()]);
+    expect(await queryOf({ ...file, noStore: false })).toEqual(kept);
+  });
+
   it('a PUT slot lives 15 minutes, one upload of exactly the declared file, no Supabase token', async () => {
     const file = { size: 900, mime: 'image/jpeg' };
     const slot = await minioStore(ENV).signedPut({ bucket: 'receipts', key: 's1/a.jpg', file });

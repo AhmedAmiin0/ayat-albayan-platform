@@ -89,13 +89,20 @@ export const ADMIN_NAV_GROUPS = [
       icon: 'users',
       permission: 'users.read',
     },
+    {
+      key: 'staff',
+      to: '/admin/staff',
+      label: t.hr.parts.module.name,
+      icon: 'badge',
+      permission: ['staff.read', 'staff.papers'],
+    },
   ],
 ] as const satisfies readonly (readonly {
   key: string;
   to: string;
   label: string;
   icon: IconName;
-  permission: Permission;
+  permission: Permission | readonly Permission[];
 }[])[];
 
 export const MONEY_GROUP = 'payments';
@@ -107,7 +114,7 @@ export type NavKey = (typeof ADMIN_NAV_ITEMS)[number]['key'];
 
 /** The groups with only the items `can` allows; empty groups dropped (sidebar and sheet alike). */
 export function visibleGroups(can: (permission: Permission) => boolean) {
-  return ADMIN_NAV_GROUPS.map((group) => group.filter((item) => can(item.permission))).filter(
-    (group) => group.length > 0,
-  );
+  return ADMIN_NAV_GROUPS.map((group) =>
+    group.filter((item) => [item.permission].flat().some(can)),
+  ).filter((group) => group.length > 0);
 }

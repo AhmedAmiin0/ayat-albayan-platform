@@ -8,6 +8,7 @@ import {
   TOKEN_VERIFIER,
   type TokenVerifier,
 } from './auth.guard';
+import type { PermissionResolver } from './permissions';
 import type { AuthUser } from './verify-token';
 
 /** A verifier that knows these tokens (the token is the user's key) and refuses any other. */
@@ -20,15 +21,17 @@ const verifierOf =
   };
 
 /**
- * The module with these users and the system roles' permissions, compiled and listening in memory.
+ * The module with these users, compiled and listening in memory. They hold the permissions of the
+ * system roles unless `resolve` says otherwise.
  */
 export async function bootWith(
   builder: TestingModuleBuilder,
   users: Readonly<Record<string, AuthUser>>,
+  resolve: PermissionResolver = systemResolver,
 ): Promise<NestFastifyApplication> {
   const mod = await builder
     .overrideProvider(PERMISSION_RESOLVER)
-    .useValue(systemResolver)
+    .useValue(resolve)
     .overrideProvider(TOKEN_VERIFIER)
     .useValue(verifierOf(users))
     .compile();

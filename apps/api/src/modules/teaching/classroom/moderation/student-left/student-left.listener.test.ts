@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { fakeDb } from '@/common/db/testing/fake-db';
+import type { SameHourLesson } from '@/modules/teaching/lesson-links';
 import type { LivekitApi } from '@/modules/teaching/classroom/livekit/livekit-api';
 import { RoomPersonRepo } from '@/modules/teaching/classroom/moderation/room-person.repo';
+import { fakeSameHour } from '@/modules/teaching/lesson-links/same-hour/testing/same-hour.fakes';
 import { StudentLeftListener } from '@/modules/teaching/classroom/moderation/student-left';
 
 const LEFT = { firstLessonId: 'l1', studentId: 's2' };
@@ -23,9 +25,10 @@ function setup(stays: string, configured = true) {
   });
   const livekit = { configured, revokeAndRemove: vi.fn(async () => undefined) };
   const events = new LessonEvents();
-  const persons = new RoomPersonRepo(fake.db);
+  const sameHour = fakeSameHour();
+  const persons = new RoomPersonRepo(fake.db, sameHour as unknown as SameHourLesson);
   new StudentLeftListener(events, persons, livekit as unknown as LivekitApi).onModuleInit();
-  return { events, livekit, fake };
+  return { events, livekit, fake, sameHour };
 }
 
 describe('a student taken off a lesson leaves its room (R-SCH-13)', () => {
@@ -44,6 +47,15 @@ describe('a student taken off a lesson leaves its room (R-SCH-13)', () => {
     const { events, fake } = setup('g2');
     await events.studentLeft(LEFT);
     expect(fake.argsOf('classroom_participants', 'or')).toEqual(['join_link_id.in.(own,sent)']);
+  });
+
+  it('a link sent for the lesson before the stand-in’s is a way in too', async () => {
+    const { events, fake, sameHour } = setup('g1');
+    sameHour.linkedBefore.mockResolvedValue(['l0', 'l00']);
+    await events.studentLeft(LEFT);
+    expect(sameHour.linkedBefore).toHaveBeenCalledWith('l1');
+    expect(fake.argsOf('lesson_join_links', 'in')).toEqual(['lesson_id', ['l1', 'l0', 'l00']]);
+    expect(fake.argsOf('classroom_participants', 'eq')).toEqual(['lesson_id', 'l1']);
   });
 
   it('without a classroom server there is nobody to disconnect', async () => {

@@ -10,6 +10,7 @@ import { SignInAccounts } from './flows/sign-in.accounts';
 import { SignInKit } from './flows/sign-in.kit';
 import { PasswordTargets } from './flows/targets';
 import { TeacherCodeService } from './flows/teacher-code.service';
+import { fakeStaffFiles } from './accounts/staff-files.fakes';
 import { FakeAudit, FakeCodes, FakeCodeSend, fakeSettings } from './sign-in.fakes';
 import { FakeAuth, FakeSubjects } from './sign-in.fakes.accounts';
 
@@ -17,6 +18,8 @@ import { FakeAuth, FakeSubjects } from './sign-in.fakes.accounts';
 interface WorldOptions {
   settings?: Partial<AcademySettings>;
   pepper?: string | null;
+  /** The logins that have a staff file while that part is on. */
+  onFile?: readonly string[];
 }
 
 export function signInWorld(opts: WorldOptions = {}) {
@@ -30,11 +33,13 @@ export function signInWorld(opts: WorldOptions = {}) {
   const limits = new SignInLimits(limitStore);
   const issuer = new CodeIssuer(codes, send.asPort(), settings, limits);
   const kit = new SignInKit(issuer, limits, audit.asPort());
-  const provision = new Provisioner(subjects, auth, audit.asPort());
+  const staffFiles = fakeStaffFiles(opts.onFile);
+  const provision = new Provisioner(subjects, auth, audit.asPort(), staffFiles);
   const students = new StudentLogins(subjects, auth, audit.asPort());
   const accounts = new SignInAccounts(subjects, auth, provision, students);
   const family = new FamilyCodeService(kit, accounts);
-  const passwords = new PasswordService(kit, accounts, new PasswordTargets(subjects, auth));
+  const targets = new PasswordTargets(subjects, auth, staffFiles);
+  const passwords = new PasswordService(kit, accounts, targets);
   const teachers = new TeacherCodeService(kit, accounts);
   return { codes, send, audit, subjects, auth, kit, family, teachers, passwords, limitStore };
 }

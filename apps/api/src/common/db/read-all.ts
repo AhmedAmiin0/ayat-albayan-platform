@@ -26,16 +26,18 @@ export async function readAll<T>(
 export const IN_CHUNK = 100;
 
 /**
- * `read(chunk)` for every IN_CHUNK ids, results concatenated in chunk order (so rows of one id
- * keep their order). ponytail: one chunk is assumed to fit in max_rows.
+ * `read(chunk)` for every `size` ids, results concatenated in chunk order (so rows of one id
+ * keep their order). Values longer than a uuid need a smaller `size` to stay below HTTP 414.
+ * ponytail: one chunk is assumed to fit in max_rows.
  */
 export async function readChunked<T>(
   ids: readonly string[],
   read: (chunk: string[]) => PromiseLike<PageResult<T>>,
+  size: number = IN_CHUNK,
 ): Promise<T[]> {
   const out: T[] = [];
-  for (let i = 0; i < ids.length; i += IN_CHUNK) {
-    const { data, error } = await read(ids.slice(i, i + IN_CHUNK));
+  for (let i = 0; i < ids.length; i += size) {
+    const { data, error } = await read(ids.slice(i, i + size));
     if (error) throw pgError(error);
     out.push(...(data ?? []));
   }

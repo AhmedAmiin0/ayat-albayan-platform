@@ -1,5 +1,6 @@
 import { storageKeyOf, storageProviderOf, type StorageProvider } from '@ab/shared';
-import type { Bucket } from '@/common/storage/storage.paths';
+import type { SignedDownload } from '@ab/shared';
+import { SIGNED_URL_SECONDS, type Bucket } from '@/common/storage/storage.paths';
 import type { ObjectKey, ObjectStore, SlotFile } from './object-store';
 import { signingWindowStart } from './s3-client';
 import { StorageNotConfigured, type StoreSource } from './store-source';
@@ -29,6 +30,8 @@ export interface Upload extends ObjectRef {
 export interface Download extends ObjectRef {
   seconds?: number;
   download?: string;
+  /** Nobody may keep the answer (object-store.ts SignedGet). */
+  noStore?: boolean;
 }
 export interface ManyPaths {
   bucket: Bucket;
@@ -57,7 +60,7 @@ const SIGNED_AT: Record<StorageProvider, (now: Date, seconds: number) => Date> =
 };
 
 /** When a download link really ends; `now` is read before signing, so it is never too late. */
-export function linkExpiry(input: { path: string; now: Date; seconds: number }): string {
+function linkExpiry(input: { path: string; now: Date; seconds: number }): string {
   const signedAt = SIGNED_AT[storageProviderOf(input.path)](input.now, input.seconds);
   return new Date(signedAt.getTime() + input.seconds * 1000).toISOString();
 }
@@ -74,14 +77,28 @@ export const byProvider = (paths: readonly string[]): Map<StorageProvider, strin
 };
 
 /** Stored path → url, from the store's key → url; a key it could not sign is left out. */
-const urlsByPath = (
-  paths: readonly string[],
-  urls: Map<string, string>,
-): [string, string][] =>
+const urlsByPath = (paths: readonly string[], urls: Map<string, string>): [string, string][] =>
   paths.flatMap((path) => {
     const url = urls.get(storageKeyOf(path));
     return url ? [[path, url] as [string, string]] : [];
   });
+
+/** What a link asks of its store: nothing that the caller did not say. */
+const linkOf = ({ seconds = SIGNED_URL_SECONDS.ui, download, noStore }: Download) => ({
+  seconds,
+  ...(download ? { download } : {}),
+  ...(noStore ? { noStore } : {}),
+});
+
+/** One GET URL, and when it really ends. */
+export async function signOne(stores: StoreSource, ref: Download): Promise<SignedDownload> {
+  const { path, bucket } = ref;
+  const link = linkOf(ref);
+  const now = new Date();
+  const store = stores.store(storageProviderOf(path));
+  const url = await store.signedGet({ bucket, key: storageKeyOf(path), ...link });
+  return { url, expires_at: linkExpiry({ path, now, seconds: link.seconds }) };
+}
 
 /** Many GET URLs of one bucket, one call per store; an unsignable path is left out. */
 export async function signMany(
@@ -104,6 +121,19 @@ export async function dropCopies(
   o: { bucket: Bucket; keys: readonly string[] },
 ): Promise<void> {
   await holder?.remove(o).catch(() => undefined);
+}
+
+/**
+ * For a file that must not be found again: the bulk copy may hold a second one, and a store that
+ * fails is said. The copies go first, so that a failure among them leaves the file the path names.
+ * A «minio:» path without a MinIO config throws, because its file is still there.
+ */
+export async function removeFromEvery(stores: StoreSource, ref: ObjectRef): Promise<void> {
+  const named = stores.store(storageProviderOf(ref.path));
+  const removed = { bucket: ref.bucket, keys: [storageKeyOf(ref.path)] };
+  const copies = stores.every().filter((store) => store !== named);
+  await Promise.all(copies.map((store) => store.remove(removed)));
+  await named.remove(removed);
 }
 
 /** A «minio:» path while MinIO is not configured holds nothing: missing (null), never a 500. */

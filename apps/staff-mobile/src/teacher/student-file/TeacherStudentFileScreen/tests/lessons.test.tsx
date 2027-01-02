@@ -41,7 +41,7 @@ test('opens on «الحلقات»: the next 14 days, a moved one with its new ti
   expect(await screen.findByText(t.teacherFile.upcoming)).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
-    path: `/teachers/me/students/${STUDENT_ID}`,
+    path: `/teachers/me/students/${STUDENT_ID}?with=given_to_stand_in`,
   });
   expect(screen.getByText(before(log.movedTo))).toBeTruthy();
   // The column header over the upcoming rows, and again over the month's.
@@ -58,7 +58,7 @@ test('the month log: outcomes, the cancel and move reasons, the report action pe
   ).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
-    path: `/teachers/me/students/${STUDENT_ID}/attendance?with=reports_left`,
+    path: `/teachers/me/students/${STUDENT_ID}/attendance?with=given_to_stand_in%2Creports_left`,
   });
   expect(screen.getByText(before(log.movedFrom))).toBeTruthy();
   expect(screen.getByText(log.moveReason.replace('{reason}', 'مرض المعلمة'))).toBeTruthy();
@@ -111,7 +111,7 @@ test('a month pill reads that month in her zone', async () => {
   await fireEvent.press(await screen.findByRole('tab', { name: monthOf('2026-10') }));
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
-    path: `/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10&with=reports_left`,
+    path: `/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10&with=given_to_stand_in%2Creports_left`,
   });
 });
 

@@ -3,6 +3,7 @@ import { FamilyMoveNotice } from './family-move';
 import { NoticeGate } from './notice.gate';
 import { ScheduleNoticesRepo } from './schedule-notices.repo';
 import { NoticeDeps, ScheduleNotices } from './schedule-notices.service';
+import { StandInNotices } from './stand-in';
 
 /**
  * The schedule-change notices: a lesson moved or cancelled, a course paused or
@@ -11,7 +12,10 @@ import { NoticeDeps, ScheduleNotices } from './schedule-notices.service';
  * exported: the lesson and booking writers ask it how a family hears a move (one message).
  */
 @Module({
-  providers: [FamilyMoveNotice, NoticeDeps, NoticeGate, ScheduleNotices, ScheduleNoticesRepo],
+  providers: [
+    ...[FamilyMoveNotice, NoticeDeps, NoticeGate],
+    ...[ScheduleNotices, ScheduleNoticesRepo, StandInNotices],
+  ],
   exports: [FamilyMoveNotice],
 })
 export class ScheduleNoticesModule {}

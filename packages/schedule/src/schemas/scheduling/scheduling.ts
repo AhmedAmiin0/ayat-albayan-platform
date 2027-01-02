@@ -50,11 +50,21 @@ export const bookingBaseSchema = weeklyRuleSchema.extend({
 /** One occurrence, or this rule from that lesson on (R-SCH-07). */
 export const rescheduleScopeSchema = z.enum(['one', 'rule']);
 
+/**
+ * Sent from the page of a leave: 409 `leave_decided` when the lesson no longer waits for an answer
+ * in it, because somebody else answered or the days changed (docs/83 §5.3).
+ */
+const fromLeave = { timeOffId: z.uuid().optional() };
+/** The start the sender saw: 409 `stale_time` when the lesson has another one by now. */
+const seenAt = { expectedStartsAt: instant.optional() };
+
 /** POST /lessons/:id/reschedule (R-SCH-07): one occurrence, or this rule from `startsOn` on. */
 export const rescheduleRequestSchema = z.discriminatedUnion('scope', [
   z.object({
     scope: z.literal('one'),
     startsAt: instant,
+    ...seenAt,
+    ...fromLeave,
     /** docs/47 optional move reason; the teacher sees it in the student file. */
     reason: moveReasonSchema,
     /** Substitute teacher for this occurrence; defaults to the lesson's teacher. */
@@ -68,12 +78,26 @@ export const rescheduleRequestSchema = z.discriminatedUnion('scope', [
   }),
 ]);
 
-/** POST /lessons/:id/cancel (R-SCH-07). `rule` = this occurrence and every later one. */
-export const cancelRequestSchema = z.object({
-  scope: rescheduleScopeSchema,
-  by: z.enum(CANCEL_BY),
-  reason: requiredText,
-});
+/**
+ * POST /lessons/:id/cancel (R-SCH-07). `rule` = this occurrence and every later one, never from the
+ * page of a leave: that one answers for one lesson, at the hour it was seen.
+ */
+export const cancelRequestSchema = z
+  .object({
+    scope: rescheduleScopeSchema,
+    by: z.enum(CANCEL_BY),
+    reason: requiredText,
+    ...seenAt,
+    ...fromLeave,
+  })
+  .refine((body) => body.scope === 'one' || body.timeOffId === undefined, {
+    path: ['timeOffId'],
+    message: 'one_lesson_only',
+  })
+  .refine((body) => body.scope === 'one' || body.expectedStartsAt === undefined, {
+    path: ['expectedStartsAt'],
+    message: 'one_lesson_only',
+  });
 
 /** POST /teachers/me/lessons/:id/cancel (docs/46 D3): one lesson, a reason; by / scope forced. */
 export const teacherCancelSchema = z.object({ reason: requiredText.max(500) });

@@ -8,6 +8,7 @@ import { featureRoot } from '@/common/infra/test-root';
 import { TeachersModule } from '@/modules/people/teachers/teachers.module';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { AvailabilityRepo } from './availability.repo';
+import { DaysOffBell } from './days-off-bell';
 
 // The availability routes as declared: the shared id checks and the answers' shape.
 
@@ -38,6 +39,8 @@ const availability = {
   deleteTimeOff: vi.fn(),
 };
 
+const bell = { saved: vi.fn() };
+
 describe('availability routes (R-TCH-02)', () => {
   let app: NestFastifyApplication;
   const call = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) =>
@@ -53,6 +56,8 @@ describe('availability routes (R-TCH-02)', () => {
       .useValue({ idByProfile: vi.fn() })
       .overrideProvider(AvailabilityRepo)
       .useValue(availability)
+      .overrideProvider(DaysOffBell)
+      .useValue(bell)
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     app.useGlobalInterceptors(ResponseCheckInterceptor.fromEnv());
@@ -95,6 +100,11 @@ describe('availability routes (R-TCH-02)', () => {
       id: OFF,
       body,
     });
+    // The office hears of both: the days may hold booked lessons now.
+    expect(bell.saved.mock.calls).toEqual([
+      [timeOff, ADMIN],
+      [timeOff, ADMIN],
+    ]);
   });
 
   it('DELETE answers 204, or 404 when the time-off is not the teacher’s', async () => {

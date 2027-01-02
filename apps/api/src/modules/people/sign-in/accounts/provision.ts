@@ -3,6 +3,7 @@ import type { UserRole } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { conflict, forbidden } from '@/common/http/errors';
+import { StaffLoginRule } from '@/modules/people/staff';
 import {
   AUTH_GATE,
   SUBJECT_STORE,
@@ -47,8 +48,8 @@ export class Provisioner {
     @Inject(SUBJECT_STORE) private readonly subjects: SubjectStore,
     @Inject(AUTH_GATE) private readonly auth: AuthGate,
     private readonly audit: AuditService,
+    private readonly staffFiles: StaffLoginRule,
   ) {}
-
 
   /**
    * The guardian's profile id (made now if missing). 409 phone_belongs_to_staff, 403
@@ -134,10 +135,10 @@ export class Provisioner {
     return profile || guardian ? null : phone;
   }
 
-  /** 403 account_disabled for a disabled login (the existing refusal). */
+  /** 403 account_disabled for a disabled login, and for one a family code must not open. */
   private async usable(profileId: string): Promise<string> {
     const p = await this.subjects.profileById(profileId);
-    if (!p || p.disabled) throw forbidden('account_disabled');
+    if (!p || p.disabled || (await this.staffFiles.keepsFromFamily(p))) return refused();
     return p.id;
   }
 

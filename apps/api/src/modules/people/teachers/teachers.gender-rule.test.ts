@@ -7,7 +7,9 @@ import {
   WOMAN,
 } from './fit/testing/teacher-fit.fakes';
 import { readerOf } from '@/common/settings/settings.fakes';
+import type { StaffLoginRule } from '@/modules/people/staff';
 import type { TeacherFit } from './fit';
+import { TeacherEditRules } from './teacher-edit-rules';
 import type { TeacherUsernames } from './teacher-username';
 import { TeachersController } from './teachers.controller';
 import type { TeachersRepo } from './teachers.repo';
@@ -24,13 +26,15 @@ function setup(fit: TeacherFit) {
     photo: vi.fn().mockResolvedValue(null),
   };
   const usernames = { set: vi.fn(), of: vi.fn().mockResolvedValue(null) };
+  const teachers = repo as unknown as TeachersRepo;
+  const staffFiles = { assertMayLink: vi.fn() } as unknown as StaffLoginRule;
   const controller = new TeachersController(
-    repo as unknown as TeachersRepo,
+    teachers,
     readerOf(TeachersSettings),
     usernames as unknown as TeacherUsernames,
-    fit,
+    new TeacherEditRules(teachers, staffFiles, fit),
   );
-  const save = () => controller.update({ params: { id: WOMAN }, body: BODY } as never);
+  const save = () => controller.update({ params: { id: WOMAN }, body: BODY } as never, {} as never);
   return { repo, usernames, save };
 }
 

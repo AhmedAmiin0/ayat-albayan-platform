@@ -63,6 +63,9 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'app.min_build_raised',
       'work_item.failed',
       'gender_rule.changed',
+      'staff_member.changed',
+      'staff_paper.changed',
+      'lesson.stand_in_set',
     ]);
   });
 });

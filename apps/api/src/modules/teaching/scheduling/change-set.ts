@@ -33,6 +33,10 @@ export type NewLesson = {
   override_reason: string | null;
   rescheduled_from_id: string | null;
   student_ids: string[];
+  /** The teacher a stand-in takes it from; the database settles whose lesson it is. */
+  stand_in_for?: string;
+  /** Stay confirmed: the database allows it at the same start only (docs/83 §5.4). */
+  keep_confirmed?: true;
 };
 
 export type NewRule = {
@@ -81,6 +85,12 @@ export type TimeEditChange = {
   audit: AuditRow;
 };
 
+/** The lesson must still wait for an answer in this leave, or 409 leave_decided (docs/83 §5.3). */
+export interface WaitingInLeave {
+  lesson_id: string;
+  time_off_id: string;
+}
+
 export type ChangeSet = {
   /** auth.users id stored as created_by; null for jobs / guardian replies. */
   actor: string | null;
@@ -97,4 +107,5 @@ export type ChangeSet = {
   lessons?: NewLesson[];
   messages?: QueuedMessage[];
   audit?: AuditRow;
+  waiting_in_leave?: WaitingInLeave;
 };

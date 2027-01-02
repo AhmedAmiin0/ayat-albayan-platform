@@ -5,8 +5,9 @@ import { DB, type Db } from '@/common/db/db.module';
 import { familyOfPhone } from '@/common/db/family-of-phone';
 import { guardianOwnerIds } from '@/modules/sales/sales/sales-ownership';
 import { refillUnsupported } from '@/modules/messaging/webhook/inbound/inbound-refill';
-import { recentAskedLesson } from './recent-asked-lesson.repo';
+import { recentAskedLesson, recentLessons, tookAPlace } from './recent-asked-lesson.repo';
 import { WebhookSettings } from './webhook.settings';
+import type { AskedLesson, FamilySince, GuardianAsk, GuardianLesson } from './guardian-lesson.types';
 import type { Contact, OutboundRow, ReplyWindow, StatusMove } from './webhook.types';
 import { pgError } from '@/common/db/errors';
 
@@ -108,21 +109,29 @@ export class WebhookRepo {
     return (data ?? []).length > 0;
   }
 
-  /** The lesson exists and one of its students is this guardian's child (a payload is not trusted). */
-  async guardianLesson(input: { lessonId: string; guardianId: string }): Promise<boolean> {
+  /** The lesson, when one of its students is this guardian's child (a payload is not trusted). */
+  async guardianLesson(input: GuardianAsk): Promise<GuardianLesson | null> {
     const { data, error } = await this.db
       .from('lesson_students')
-      .select('lesson_id, student:students!inner(guardian_id)')
+      .select('lesson:lessons!inner(id, status), student:students!inner(guardian_id)')
       .eq('lesson_id', input.lessonId)
       .eq('student.guardian_id', input.guardianId)
       .limit(1);
     check(error);
-    return (data ?? []).length > 0;
+    return data?.[0]?.lesson ?? null;
   }
 
   /** The lesson of the latest message that still asks them to confirm one; else null. */
   recentLessonOutbound(input: ReplyWindow): Promise<string | null> {
     return recentAskedLesson(this.db, input);
+  }
+
+  recentLessons(input: ReplyWindow): Promise<AskedLesson[]> {
+    return recentLessons(this.db, input);
+  }
+
+  tookAPlace(input: FamilySince): Promise<string[]> {
+    return tookAPlace(this.db, input);
   }
 
   async updateLead(id: string, patch: TablesUpdate<'leads'>): Promise<void> {

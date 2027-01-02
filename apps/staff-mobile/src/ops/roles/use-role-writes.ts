@@ -7,6 +7,8 @@ import type { RoleNotice } from './role.schemas';
 interface GrantsSave {
   id: string;
   permissions: Permission[];
+  /** What the role held when the change began. */
+  seen: Permission[];
 }
 
 /**
@@ -20,7 +22,7 @@ export function useRoleWrites(done: (notice: RoleNotice) => void) {
     done(notice);
   };
   const save = useMutation({
-    mutationFn: ({ id, permissions }: GrantsSave) => roles.update(id, { permissions }),
+    mutationFn: ({ id, ...grants }: GrantsSave) => roles.update(id, grants),
     onSuccess: settle('saved'),
   });
   const reset = useMutation({ mutationFn: roles.reset, onSuccess: settle('resetDone') });

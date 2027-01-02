@@ -10,5 +10,9 @@ export interface AvailabilityCalls {
   replaceGrid: (id: string, body: RouteBody<Routes['replaceGrid']>) => Answer<'replaceGrid'>;
   timeOff: (id: string) => Answer<'timeOff'>;
   addTimeOff: (id: string, body: RouteBody<Routes['addTimeOff']>) => Answer<'addTimeOff'>;
+  editTimeOff: (
+    ids: { id: string; timeOffId: string },
+    body: RouteBody<Routes['editTimeOff']>,
+  ) => Answer<'editTimeOff'>;
   removeTimeOff: (ids: { id: string; timeOffId: string }) => Answer<'removeTimeOff'>;
 }

@@ -38,6 +38,7 @@ describe('AdminNav', () => {
     [t.finance.receivablesTitle, '/admin/receivables'],
     [t.finance.summaryTitle, '/admin/finance'],
     [t.nav.roles, '/admin/roles'],
+    [t.hr.parts.module.name, '/admin/staff'],
   ])('links %s to %s', (label, href) => {
     render(<AdminNav />);
     expect(screen.getByRole('link', { name: label }).getAttribute('href')).toBe(href);
@@ -45,7 +46,7 @@ describe('AdminNav', () => {
 
   it('links only the routes that exist (Phase 1 screens, money, inbox, short links, admin)', () => {
     render(<AdminNav />);
-    expect(screen.getAllByRole('link')).toHaveLength(26);
+    expect(screen.getAllByRole('link')).toHaveLength(27);
   });
 
   it('groups the money pages under «المالية»', () => {

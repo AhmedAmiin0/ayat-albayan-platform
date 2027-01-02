@@ -12,10 +12,12 @@ import { MaxDurationModule } from '@/modules/teaching/classroom/max-duration';
 import { MeetingsModule } from '@/modules/teaching/classroom/meetings';
 import { RecordingsModule } from '@/modules/teaching/classroom/recordings';
 import { StudentLinkModule } from '@/modules/teaching/classroom/student-link';
+import { SameHourModule } from '@/modules/teaching/lesson-links';
 import { ClassroomSharedModule } from './classroom-shared.module';
 import { ClassroomController, JoinLinkStaffController } from './classroom.controller';
 import { ClassroomPublicController } from './classroom.public.controller';
 import { JoinLinkResolver } from './family-link/join-link.resolver';
+import { SameHourLinkResolver } from './family-link/same-hour-link.resolver';
 import { GuestJoinService } from './join/guest-join.service';
 import { JoinLinkCopyService } from './join/join-link.copy.service';
 import { JoinLinkService } from './join/join-link.service';
@@ -35,12 +37,13 @@ import { RoomOpenModule } from './room-open.module';
     ...[InboxModule, TeachersModule, ClassroomSharedModule, RoomOpenModule, ModerationModule],
     ...[RecordingsModule, MeetingsModule, InternalMeetingsModule, StudentLinkModule],
     ...[AssistantsModule, LivekitWebhookModule, LiveRoomModule, MaxDurationModule],
-    ...[LessonCallModule, RoomEventsModule, RoomReopenModule],
+    ...[LessonCallModule, RoomEventsModule, RoomReopenModule, SameHourModule],
   ],
   controllers: [ClassroomController, JoinLinkStaffController, ClassroomPublicController],
   providers: [
     ...[RoomJoinService, JoinLinkService, JoinLinkCopyService, JoinLinkStaffService],
-    ...[GuestJoinService, JoinLinkResolver],
+    GuestJoinService,
+    { provide: JoinLinkResolver, useClass: SameHourLinkResolver },
   ],
   exports: [ClassroomSharedModule, RecordingsModule, StudentLinkModule, InternalMeetingsModule],
 })

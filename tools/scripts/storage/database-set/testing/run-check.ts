@@ -5,8 +5,14 @@ import type { SetRun } from './run-set.types.ts';
 
 const CHECK = '../../tools/scripts/storage/database-set/check.sh';
 
+const POLICIES = ['inbox_staff_read', 'presence_watch', 'presence_track', 'hr_staff_read'];
+
+/** What the database answers once one rule of the live messages is gone. */
+export const policiesBut = (gone: string): string =>
+  POLICIES.filter((name) => name !== gone).join('\n');
+
 const GOOD_ANSWERS = {
-  pg_policies: 'inbox_staff_read\npresence_watch\npresence_track',
+  pg_policies: POLICIES.join('\n'),
   pg_publication_tables: 'channel_messages\nwa_calls',
   schema_migrations: '1\n2\n3',
   'auth.users': '1',

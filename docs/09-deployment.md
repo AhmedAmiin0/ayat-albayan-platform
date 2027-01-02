@@ -329,6 +329,7 @@ Each refusal names the file, the line and the statement, says what breaks and ho
 
 - API: on the VPS `cd /opt/ayat-albayan-staging && flock -n .deploy.lock sh rollback.sh` (see «Two API copies + one worker» → «Roll back»).
 - Web: `mv web web.bad && mv web.old web` (Caddy serves the folder directly; no reload needed).
+- An API put back to a version from before the staff module (docs/83) needs both: `web.old` as above and the earlier phone update («OTA» below). The newer clients ask for a key it refuses, and the teacher's log of a student does not open.
 - Caddy: restore the newest `/etc/caddy/Caddyfile.bak-*`, `caddy validate`, `systemctl reload caddy`.
 - Database: migrations are forward-only. Supabase keeps no backup on the Free plan: the way back is our own daily copy, docs/backups.md «Restore».
 

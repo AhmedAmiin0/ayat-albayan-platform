@@ -1,10 +1,12 @@
 import type { JoinRole } from '@ab/schedule';
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, Optional } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { ClassroomRepo, type JoinLesson } from '@/modules/teaching/classroom/classroom.repo';
+import { SameHourLesson } from '@/modules/teaching/lesson-links';
 import { isAdmin, isSales } from '@/common/auth/roles';
+import { assertLessonHeld } from './join-gate';
 
 type StaffRole = Exclude<JoinRole, 'guest'>;
 
@@ -20,6 +22,7 @@ export class LessonRoleService {
   constructor(
     private readonly queries: ClassroomRepo,
     private readonly teachers: TeachersRepo,
+    @Optional() @Inject(SameHourLesson) private readonly sameHour?: SameHourLesson,
   ) {}
 
   /** 404 lesson_not_found, 403 when the login has no role in this lesson. */
@@ -27,6 +30,14 @@ export class LessonRoleService {
     const lesson = await this.queries.lesson(lessonId);
     if (!lesson) throw notFound('lesson_not_found');
     return { lesson, role: await this.roleOf(user, lesson) };
+  }
+
+  /** resolve(), and 410 join_closed for the teacher whose lesson a stand-in took (docs/83 §5.7). */
+  async resolveToEnter(user: AuthUser, lessonId: string): ReturnType<LessonRoleService['resolve']> {
+    const found = await this.resolve(user, lessonId);
+    const taken = found.role === 'teacher' && (await this.sameHour?.after(found.lesson));
+    if (taken) assertLessonHeld(found.lesson);
+    return found;
   }
 
   /** The name shown in the room: the teacher's display name, else the profile name, else the role. */

@@ -38,6 +38,12 @@ export class StoreSource {
     return this.pick[provider]();
   }
 
+  /** Every store a file may lie in: Supabase, and MinIO while it is set up. */
+  every(): ObjectStore[] {
+    const minio = this.sources.config().minio === null ? [] : [this.minio()];
+    return [this.sources.supabase, ...minio];
+  }
+
   /** LiveKit egress writes into MinIO: the driver is minio AND MINIO_RECORDINGS is on (docs/45). */
   recordsToMinio(): boolean {
     const c = this.sources.config();

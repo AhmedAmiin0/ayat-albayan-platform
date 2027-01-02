@@ -2,6 +2,7 @@
   "name": "@ab/client-core",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./mushaf": "./src/teaching/lesson-room/mushaf/index.ts",

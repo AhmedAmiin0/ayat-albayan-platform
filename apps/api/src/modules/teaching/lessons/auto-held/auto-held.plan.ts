@@ -16,6 +16,7 @@ export interface OpenEndedLesson {
   time_edited_at?: string | null;
   /** What the lesson counts on; no rule = the package. */
   rule?: { counted_on: string } | null;
+  keptInLeave?: boolean;
   lesson_students: {
     student_id: string;
     /** false: a free place (R-SCH-13), no package of theirs decides. */
@@ -87,9 +88,9 @@ function packageStartsOf(lesson: OpenEndedLesson, { packages, now }: DueInput): 
 }
 
 const isDue = (lesson: OpenEndedLesson, input: DueInput): boolean => {
-  const { status, ends_at } = lesson;
+  const { status, ends_at, keptInLeave } = lesson;
   const packageStarts = countsOnPackage(lesson.rule) ? packageStartsOf(lesson, input) : [];
-  return isAutoHeldDue({ status, ends_at, packageStarts }, input.now, input.graceMs);
+  return isAutoHeldDue({ status, ends_at, packageStarts, keptInLeave }, input.now, input.graceMs);
 };
 
 /** The lessons to hold now, in the order read. */

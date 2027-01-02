@@ -11,7 +11,7 @@ type Answer = readonly [match: (path: string) => boolean, body: () => unknown];
 
 const answers = (head: () => unknown): Answer[] => [
   [(p) => p === '/settings/public', () => ({ ...PUBLIC_SETTING_DEFAULTS, custom: {} })],
-  [(p) => p === '/teachers/me/students/s-1', head],
+  [(p) => p.startsWith('/teachers/me/students/s-1?'), head],
   [(p) => p.startsWith('/teachers/me/students/s-1/attendance'), () => LOG],
   [(p) => p === '/teachers/me/pending-reports', () => PENDING],
   [(p) => p === '/teachers/me', () => ({ tz: 'Africa/Cairo', students: [] })],

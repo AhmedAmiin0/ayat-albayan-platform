@@ -1,11 +1,11 @@
-import type { LessonStatus } from '@ab/catalog';
+import type { ShownStatus } from '@ab/client-core';
 import type { Tone } from '@ab/money';
 import { t } from '@ab/mobile-kit';
 import type { LessonStatusText } from '@/core/ui/feedback/lesson-status';
 import type { RowWord } from './CompactLessonRow.types';
 
 interface WordsInput {
-  status: LessonStatus;
+  status: ShownStatus;
   running: boolean;
   hideStatus: boolean;
   /** The viewer's own word for the lesson, in place of its status. */

@@ -38,7 +38,7 @@ describe('canDescribe', () => {
   });
   test('owned keys need the module permission too', () => {
     expect(canDescribe({ entry: owned('messages_gate'), can: writer, admin: false })).toBe(true);
-    for (const free of ['teacher_chat', 'crm_sections'] as const) {
+    for (const free of ['teacher_chat', 'crm_sections', 'hr_settings'] as const) {
       expect(canDescribe({ entry: owned(free), can: writer, admin: false })).toBe(true);
     }
     expect(canDescribe({ entry: owned('communications'), can: writer, admin: true })).toBe(false);

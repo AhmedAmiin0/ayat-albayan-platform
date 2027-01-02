@@ -1,0 +1,1 @@
+export { DepartmentRow } from './DepartmentRow';

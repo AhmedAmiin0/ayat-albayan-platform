@@ -121,6 +121,20 @@
    "teacher_feedback_enabled",
    "teacher_student_chat_mode",
    "teacher_chat_number_id",
+   "hr_enabled",
+   "hr_leave_lessons_enabled",
+   "hr_staff_file_enabled",
+   "hr_leave_requests_enabled",
+   "hr_adjustments_enabled",
+   "hr_pay_run_enabled",
+   "hr_leave_approval",
+   "hr_pay_two_people",
+   "hr_pay_alert_percent",
+   "hr_pay_run_day",
+   "hr_pay_staff_sees",
+   "hr_sales_pay_from",
+   "hr_staff_pay_from",
+   "hr_papers_backup",
    "maintenance_mode",
    "app_min_build_staff",
    "app_min_build_family"
@@ -1592,6 +1606,221 @@
     "default": false,
     "labelKey": "crmSections.rows.api.name",
     "hintKey": "crmSections.rows.api.desc"
+   }
+  },
+  {
+   "key": "hr_enabled",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "hr.parts.module.name",
+    "hintKey": "hr.parts.module.desc"
+   }
+  },
+  {
+   "key": "hr_leave_lessons_enabled",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "hr.parts.leave_lessons.name",
+    "hintKey": "hr.parts.leave_lessons.desc"
+   }
+  },
+  {
+   "key": "hr_staff_file_enabled",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "hr.parts.staff_file.name",
+    "hintKey": "hr.parts.staff_file.desc"
+   }
+  },
+  {
+   "key": "hr_leave_requests_enabled",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "hr.parts.leave_requests.name",
+    "hintKey": "hr.parts.leave_requests.desc"
+   }
+  },
+  {
+   "key": "hr_adjustments_enabled",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "hr.parts.adjustments.name",
+    "hintKey": "hr.parts.adjustments.desc"
+   }
+  },
+  {
+   "key": "hr_pay_run_enabled",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "bool",
+    "default": false,
+    "labelKey": "hr.parts.pay_run.name",
+    "hintKey": "hr.parts.pay_run.desc"
+   }
+  },
+  {
+   "key": "hr_leave_approval",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "labelKey": "hr.settings.leave_approval.name",
+    "hintKey": "hr.settings.leave_approval.desc",
+    "type": "enum",
+    "default": "direct",
+    "options": [
+     "direct",
+     "leader",
+     "leader_office"
+    ]
+   }
+  },
+  {
+   "key": "hr_pay_two_people",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "labelKey": "hr.settings.pay_two_people.name",
+    "hintKey": "hr.settings.pay_two_people.desc",
+    "type": "bool",
+    "default": true
+   }
+  },
+  {
+   "key": "hr_pay_alert_percent",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "labelKey": "hr.settings.pay_alert_percent.name",
+    "hintKey": "hr.settings.pay_alert_percent.desc",
+    "type": "int",
+    "default": 20,
+    "min": 0,
+    "max": 100
+   }
+  },
+  {
+   "key": "hr_pay_run_day",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "labelKey": "hr.settings.pay_run_day.name",
+    "hintKey": "hr.settings.pay_run_day.desc",
+    "type": "int",
+    "default": 28,
+    "min": 1,
+    "max": 28
+   }
+  },
+  {
+   "key": "hr_pay_staff_sees",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "labelKey": "hr.settings.pay_staff_sees.name",
+    "hintKey": "hr.settings.pay_staff_sees.desc",
+    "type": "bool",
+    "default": true
+   }
+  },
+  {
+   "key": "hr_sales_pay_from",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "labelKey": "hr.settings.sales_pay_from.name",
+    "hintKey": "hr.settings.sales_pay_from.desc",
+    "type": "string",
+    "default": "",
+    "minLength": 0,
+    "maxLength": 7
+   }
+  },
+  {
+   "key": "hr_staff_pay_from",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "labelKey": "hr.settings.staff_pay_from.name",
+    "hintKey": "hr.settings.staff_pay_from.desc",
+    "type": "string",
+    "default": "",
+    "minLength": 0,
+    "maxLength": 7
+   }
+  },
+  {
+   "key": "hr_papers_backup",
+   "def": {
+    "module": "hr",
+    "group": "academy",
+    "ownedBy": "hr_settings",
+    "form": false,
+    "patch": false,
+    "labelKey": "hr.settings.papers_backup.name",
+    "hintKey": "hr.settings.papers_backup.desc",
+    "type": "bool",
+    "default": false
    }
   }
  ]

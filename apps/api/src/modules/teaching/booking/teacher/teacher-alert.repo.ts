@@ -25,7 +25,7 @@ export class TeacherAlertRepo {
   async lessons(ids: readonly string[]): Promise<AlertLessonRow[]> {
     const { data, error } = await this.db
       .from('lessons')
-      .select('id, starts_at, ends_at, meeting_link, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, meeting_mode, profile:profiles!teachers_profile_id_fkey(disabled_at))')
+      .select('id, starts_at, ends_at, meeting_link, stand_in_for, teacher:teachers(id, profile_id, phone_e164, tz, display_name_ar, status, meeting_mode, profile:profiles!teachers_profile_id_fkey(disabled_at))')
       .in('id', [...ids]);
     if (error) throw pgError(error);
     return data;

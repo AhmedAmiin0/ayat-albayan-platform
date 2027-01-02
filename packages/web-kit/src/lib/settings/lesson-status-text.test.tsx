@@ -17,6 +17,12 @@ describe('lessonStatusText (settings.lesson_confirmation_required, owner 2026-11
     expect(s.chip('scheduled')).toMatchObject({ tone: 'act', label: t.enums.lessonStatus.scheduled });
   });
 
+  it('a lesson somebody else holds this time says so in the look of a closed one', () => {
+    const s = lessonStatusText(true);
+    const word = t.lessons.givenAway.full;
+    expect(s.chip('given_to_stand_in')).toEqual({ ...s.chip('rescheduled'), label: word });
+  });
+
   it('the hook reads the public setting (default off)', () => {
     const off = renderHook(() => useLessonStatusText(), { wrapper: configWrapper() });
     expect(off.result.current.required).toBe(false);

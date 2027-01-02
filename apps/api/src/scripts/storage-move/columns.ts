@@ -30,6 +30,7 @@ export const MOVED_COLUMNS: readonly PathColumn[] = [
   { table: 'teachers', column: 'avatar_path', bucket: BUCKETS.avatars },
   { table: 'channel_messages', column: 'attachment_path', bucket: BUCKETS.channelMedia },
   { table: 'lesson_resources', column: 'storage_path', bucket: BUCKETS.lessonResources },
+  { table: 'staff_papers', column: 'path', bucket: BUCKETS.staffPapers },
   {
     table: 'lesson_recordings',
     column: 'file_path',

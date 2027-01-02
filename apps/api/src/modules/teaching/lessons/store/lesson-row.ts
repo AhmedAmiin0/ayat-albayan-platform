@@ -4,10 +4,13 @@ import type { Attendance, LessonStatus, PackageSize, ReportStatus } from '@ab/ca
 const LESSON_COLUMNS =
   'id, rule_id, teacher_id, starts_at, ends_at, status, meeting_link, cancel_reason, override_reason, confirmed_at, teacher_confirmed_at, rescheduled_from_id, makeup_of_id, conflicts, time_edited_at, time_edit_reason, time_edit_was, room_opened_at, room_ended_at, instant' as const;
 const LESSON_EMBEDS =
-  'teacher:teachers(id, display_name_ar, display_name_en, tz, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(byday, package, subscription_id, counted_on), lesson_students(student_id, attendance, chargeable, counted, student:students(id, code, name, tz), report:lesson_reports(id, status, submitted_at, sent_at)), proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(id, proposed_starts_at, note, status, created_at, requested_by), original:makeup_of_id(id, starts_at), makeups:lessons!makeup_of_id(id, starts_at, status, makeup_student_id)' as const;
+  'teacher:teachers(id, display_name_ar, display_name_en, tz, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(byday, package, subscription_id, meeting_link, counted_on), lesson_students(student_id, attendance, chargeable, counted, student:students(id, code, name, tz, meeting_link_override), report:lesson_reports(id, status, submitted_at, sent_at)), proposals:lesson_proposals!lesson_proposals_lesson_id_fkey(id, proposed_starts_at, note, status, created_at, requested_by), original:makeup_of_id(id, starts_at), makeups:lessons!makeup_of_id(id, starts_at, status, makeup_student_id)' as const;
+/** Whose lesson it is, and the row that took its place (givenToStandIn). */
+const LESSON_HOLDERS =
+  'stand_in_for, moved_to:lessons!rescheduled_from_id(teacher_id, stand_in_for)' as const;
 
 /** One select for every lesson view: the row, its teacher and its students. */
-export const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}` as const;
+export const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}, ${LESSON_HOLDERS}` as const;
 
 /** What LESSON_SELECT returns (structural, so fakes in tests stay small). */
 export type LessonRow = {
@@ -24,6 +27,9 @@ export type LessonRow = {
   /** docs/46 D1 teacher attendance confirmation (migration 20261111000200); optional in fakes. */
   teacher_confirmed_at?: string | null;
   rescheduled_from_id: string | null;
+  /** The regular teacher while another one holds it, and what took its place; optional in fakes. */
+  stand_in_for?: string | null;
+  moved_to?: { teacher_id: string; stand_in_for?: string | null }[];
   /** Migration 190: the room opened early, and an instant lesson; optional in test fakes. */
   room_opened_at?: string | null;
   /** End for everyone stamp (migration 20261117100100); optional in test fakes. */
@@ -43,13 +49,14 @@ export type LessonRow = {
   /** meeting_mode: teachers.meeting_mode (migration 490), null = the academy default; optional in test fakes. */
   teacher: { id: string; display_name_ar: string; display_name_en: string | null; tz: string; meeting_mode?: string | null } | null;
   /**
-   * Rule days (kept by a series reschedule, R-SCH-07), package (R-SCH-09) and what its lessons are
-   * counted on (countsOnPackage).
+   * Rule days (kept by a series reschedule, R-SCH-07), package (R-SCH-09), its own link and what
+   * its lessons are counted on (countsOnPackage).
    */
   rule?: {
     byday: number[];
     package?: PackageSize | null;
     subscription_id?: string | null;
+    meeting_link?: string | null;
     counted_on?: string;
   } | null;
   lesson_students: {
@@ -59,7 +66,13 @@ export type LessonRow = {
     /** false: a free place (R-SCH-13); optional in test fakes. */
     counted?: boolean;
     /** code is a generated column, typed nullable by the generator; never null in practice. */
-    student: { id: string; code: string | null; name: string; tz: string } | null;
+    student: {
+      id: string;
+      code: string | null;
+      name: string;
+      tz: string;
+      meeting_link_override?: string | null;
+    } | null;
     /**
      * The student's lesson report (one per lesson and student); optional in test fakes, and so are
      * its first submit and family send (docs/46 B7).

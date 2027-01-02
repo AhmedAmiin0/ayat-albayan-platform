@@ -17,13 +17,14 @@ import { StudentPlaceButtons } from '@/features/teaching/schedule/places/Student
 import { StudentPlaceMode } from '@/features/teaching/schedule/places/StudentPlaceMode';
 import { MakeupAction } from '@/features/teaching/schedule/reschedule/MakeupAction';
 import { ProposalBox } from '@/features/teaching/schedule/reschedule/proposals/ProposalBox';
+import { StandInChange } from '@/features/teaching/schedule/stand-in/StandInChange';
 import { RescheduleForm } from '@/features/teaching/schedule/reschedule/RescheduleForm';
 
 export interface LessonDrawerProps {
   lesson: LessonView;
   onClose: () => void;
-  /** Toast after a write; the drawer closes itself. */
-  onDone: (message: string) => void;
+  /** Toast after a write, for `duration` ms when it says more; the drawer closes itself. */
+  onDone: (message: string, duration?: number) => void;
 }
 
 type Mode = 'view' | 'cancel' | 'reschedule' | 'editTime' | 'courseChange' | 'add' | 'remove';
@@ -36,6 +37,9 @@ const LABEL: Record<Mode, string> = {
   add: t.lessons.place.add,
   remove: t.lessons.place.remove,
 };
+
+/** Names who is to be phoned, so it stays as long as on the phone app. */
+const WHOM_TO_PHONE_MS = 20_000;
 
 /** A family's request opens the move on the asked week. */
 function useDrawerMode() {
@@ -58,8 +62,8 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
   const { mode, setMode, near, reschedule } = useDrawerMode();
   const panel = useRef<HTMLDivElement>(null);
   useFocusOnChange(panel, mode);
-  const done = (message: string) => {
-    onDone(message);
+  const done: typeof onDone = (...said) => {
+    onDone(...said);
     onClose();
   };
   return (
@@ -68,6 +72,7 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
         {mode === 'view' && (
           <>
             <LessonDetails lesson={lesson} onEditTime={() => setMode('editTime')} />
+            <StandInChange lesson={lesson} onDone={(said) => done(said, WHOM_TO_PHONE_MS)} />
             <StudentPlaceButtons lesson={lesson} onOpen={setMode} />
             <ClassroomActions lesson={lesson} />
             <LessonInvoice lesson={lesson} />

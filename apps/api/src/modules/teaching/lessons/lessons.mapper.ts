@@ -15,6 +15,7 @@ import type { Role } from '@/common/auth/verify-token';
 import { editModeOf, eventFits, isWholeOpen } from './status/told-children';
 import type { LessonRow } from './store/lesson-row';
 import { lessonReport, readerWindow } from './store/lesson-report';
+import { closedAs, regularOf } from './hand-over.mapper';
 import type { SeqMap } from './lessons.repo';
 import { iso, pendingProposal } from './proposals/proposal-view';
 import { isAdmin } from '@/common/auth/roles';
@@ -30,11 +31,13 @@ const TEACHER_EVENTS: ReadonlySet<LessonEvent> = new Set([
 
 /**
  * academyAuto: settings.meeting_link_auto, the default of a teacher whose meeting_mode is null
- * (false when absent); reportMinutes and now: the report edit window (docs/46 B7, readerWindow).
+ * (false when absent); reportMinutes and now: the report edit window (docs/46 B7, readerWindow);
+ * regular: the teachers of LessonRow.stand_in_for, by id.
  */
 interface ViewContext {
   role: Role | null;
   seq: SeqMap;
+  regular?: ReadonlyMap<string, LessonView['teacher']>;
   academyAuto?: boolean;
   reportMinutes?: number;
   now?: Date;
@@ -82,13 +85,14 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
     makeup: (row.makeup_of_id ?? null) !== null,
     makeup_of: row.original ? { id: row.original.id, starts_at: iso(row.original.starts_at) } : null,
     teacher: teacherOf(row),
+    regular_teacher: regularOf(row, ctx.regular),
     starts_at: iso(row.starts_at),
     ends_at: iso(row.ends_at),
     status: row.status,
     meeting_link: row.meeting_link,
     // The lesson's own teacher decides (a substitute's mode applies), migration 490.
     platform_classroom: usesPlatform(meetingModeOf(row.teacher?.meeting_mode), ctx.academyAuto ?? false),
-    cancel_reason: row.cancel_reason,
+    ...closedAs(row, ctx.role),
     override_reason: row.override_reason,
     confirmed_at: row.confirmed_at === null ? null : iso(row.confirmed_at),
     teacher_confirmed_at: row.teacher_confirmed_at ? iso(row.teacher_confirmed_at) : null,

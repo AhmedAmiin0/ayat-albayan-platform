@@ -2,7 +2,11 @@ import type { LessonStatus } from '@ab/catalog';
 import type { LessonEvent } from '@ab/schedule';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { AuditEntry } from '@/common/audit/audit.service';
-import { LessonEvents, type ScheduleChange } from '@/common/infra/events/lesson-events';
+import {
+  isLeaveLessonChange,
+  LessonEvents,
+  type ScheduleChange,
+} from '@/common/infra/events/lesson-events';
 import type { ChangeSet, QueuedMessage, TimeEditChange } from '@/modules/teaching/scheduling/change-set';
 import { errorCode } from '@/common/http/errors';
 import { LessonWriter } from '@/modules/teaching/scheduling/occurrences/lesson-writer';
@@ -22,6 +26,8 @@ export type Commit = {
    * (lesson_rescheduled): FamilyMoveNotice first chooses the family's one message for it.
    */
   notice?: ScheduleChange;
+  /** Announced after `notice`, as they are (lostLessonNotices, endedStandInNotices). */
+  lost?: readonly ScheduleChange[];
 };
 
 /** Lesson reads + audited atomic writes, shared by the lesson services. R-NFR-03. */
@@ -44,7 +50,7 @@ export class LessonStore {
    * One transaction (apply_lesson_changes) with its audit row: never committed unaudited. After it
    * commits, LessonEvents tells the balance alerts (R-SUB-02) which lessons changed.
    */
-  async commit({ change, audit, transition, notice: asked }: Commit): Promise<void> {
+  async commit({ change, audit, transition, notice: asked, lost }: Commit): Promise<void> {
     const { entity, entityId, action, before, after } = audit;
     const to = change.lessons?.find((l) => l.id === movedId(asked))?.starts_at;
     const { notice, messages } = await this.family({ notice: asked, to, messages: change.messages });
@@ -59,7 +65,11 @@ export class LessonStore {
       throw e;
     }
     await this.events.changed((change.changes ?? []).map((c) => c.id));
-    if (notice) await this.events.scheduleChanged(notice);
+    await this.tell([notice, ...(lost ?? [])]);
+  }
+
+  private async tell(changes: readonly (ScheduleChange | undefined)[]): Promise<void> {
+    for (const change of changes) if (change) await this.events.scheduleChanged(change);
   }
 
   /** R-SCH-11: no changes[], so balance alerts (R-SUB-02) are told explicitly; 409 stale_time. */
@@ -73,11 +83,12 @@ export class LessonStore {
 
   /**
    * A move (lesson_rescheduled to the start `to`): ONE family message, lesson_rescheduled or the
-   * booking confirmation (FamilyMoveNotice); the notice carries the choice. Anything else: as is.
+   * booking confirmation (FamilyMoveNotice); the notice carries the choice. Anything else: as is,
+   * a stand-in too, at any hour: its confirmation names the teacher (docs/83 §5.7).
    */
   private async family(m: Moving): Promise<Moving> {
     const { notice, to, messages } = m;
-    if (notice?.kind !== 'lesson_rescheduled' || !to) return m;
+    if (!isMove(notice) || !to) return m;
     const chosen = await this.move.choose({ from: notice.fromStartsAt, to }, messages ?? []);
     const familyNotice = chosen.familyNotice;
     return { notice: { ...notice, familyNotice }, messages: messages && chosen.messages };
@@ -89,6 +100,11 @@ interface Moving {
   to?: string;
   messages?: QueuedMessage[];
 }
+
+type Move = Extract<ScheduleChange, { kind: 'lesson_rescheduled' }>;
+
+const isMove = (n?: ScheduleChange): n is Move =>
+  n?.kind === 'lesson_rescheduled' && !isLeaveLessonChange(n);
 
 const movedId = (n?: ScheduleChange): string | undefined =>
   n?.kind === 'lesson_rescheduled' ? n.lessonId : undefined;

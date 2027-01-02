@@ -16,11 +16,16 @@ export const moveDays = (lesson: LessonView, draft: MoveDraft): number[] =>
   draft.byday ?? (draft.startsAt ? seriesDays(lesson, draft.startsAt) : []);
 
 /** POST /lessons/:id/reschedule; null with no slot, or a new rule of no bookable length. */
-export function moveBody(lesson: LessonView, draft: MoveDraft): RescheduleRequest | null {
+export function moveBody(
+  lesson: LessonView,
+  draft: MoveDraft,
+  timeOffId?: string,
+): RescheduleRequest | null {
   const { scope, startsAt, reason } = draft;
   const override = draft.override || undefined;
   const byday = moveDays(lesson, draft);
-  return startsAt ? rescheduleBody({ lesson, scope, startsAt, byday, override, reason }) : null;
+  const move = { lesson, scope, startsAt, byday, override, reason, timeOffId };
+  return startsAt ? rescheduleBody(move) : null;
 }
 
 /** A move that makes no body reads the generic error on the form line, as it always did. */

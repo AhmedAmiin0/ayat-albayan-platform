@@ -1,6 +1,6 @@
 import type { LessonStatus } from '@ab/catalog';
 import { CANCEL_STATUS, type CancelRequest, type CorrectTo } from '@ab/schedule';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ApiError, t } from '@ab/mobile-kit';
 import { useSharedCourse } from '@/core/course-shared';
 import {
@@ -25,6 +25,8 @@ function request(change: LessonChange): StatusRequest {
 }
 
 const NOTICE_MS = 5000;
+/** A line that may ask to phone somebody is read for longer. */
+const SAID_MS = 20_000;
 
 /** A refused change in words (docs/10 §3: clients switch on `code`). */
 const ERROR_TEXT: Record<string, string | undefined> = {
@@ -52,6 +54,17 @@ function errorText(error: unknown): string {
   return (typeof code === 'string' && ERROR_TEXT[code]) || t.common.error;
 }
 
+/** What another write on a lesson has to say, for as long as it takes to read. */
+function useSaid() {
+  const [said, say] = useState<string>();
+  useEffect(() => {
+    if (said === undefined) return undefined;
+    const id = setTimeout(() => say(undefined), SAID_MS);
+    return () => clearTimeout(id);
+  }, [said]);
+  return { said, say };
+}
+
 /** Optimistic with rollback (R-MOB-02, R-MOB-03); one mutation keeps a returning card's error. */
 export function useLessonAction() {
   const action = useOptimisticStatus<LessonStatus, LessonChange>({ path: '/lessons', request });
@@ -61,6 +74,7 @@ export function useLessonAction() {
     const id = setTimeout(reset, NOTICE_MS);
     return () => clearTimeout(id);
   }, [isSuccess, reset]);
+  const { said, say } = useSaid();
   const shared = useSharedCourse();
   const last = action.variables;
   return {
@@ -74,6 +88,8 @@ export function useLessonAction() {
         ? (shared.textOf(action.error) ?? errorText(action.error))
         : undefined,
     /** Said once a change lands, for the 5s it stays: a cancelled card has left the list. */
-    notice: isSuccess ? NOTICE[noticeKind(last)] : undefined,
+    notice: isSuccess ? NOTICE[noticeKind(last)] : said,
+    /** Shows a message of another write where the changes here are told. */
+    say: (message: string) => say(message),
   };
 }

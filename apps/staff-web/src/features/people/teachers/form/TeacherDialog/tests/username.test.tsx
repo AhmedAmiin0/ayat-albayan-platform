@@ -134,4 +134,12 @@ describe('teacher dialog: username (docs/30)', () => {
       expect.stringContaining(text),
     );
   });
+
+  it('403 for a teacher with a staff file names the right it needs', async () => {
+    const refused = { code: 'permission_not_held', permission: 'staff.papers' };
+    mockApi.onWrite(() => Promise.reject(new ApiError(403, refused)));
+    show(OMAR);
+    save();
+    expect(await screen.findByText(t.users.needsRight['staff.papers'])).toBeTruthy();
+  });
 });

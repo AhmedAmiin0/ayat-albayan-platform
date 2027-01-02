@@ -5,6 +5,7 @@ import { useNarrow, t, teacherLabel, cn, dayMonthLabel, useViewerTz } from '@ab/
 import { LessonChipList } from '@/features/teaching/schedule/lesson/LessonChip';
 import { teacherRows } from '@/features/teaching/schedule/lesson/lessons';
 import { boardRows, hoursText, teacherDay } from '@/features/teaching/schedule/overview';
+import { AwayNote } from './AwayNote';
 import { ScheduleTrack } from './ScheduleTrack';
 import { TeacherCell } from './TeacherCell';
 import { WeekAgenda } from './WeekAgenda';
@@ -107,7 +108,7 @@ function DayFacts({ teacher, day, lessons, now }: DayFactsProps) {
   if (facts.dayOff) {
     return (
       <p className="mb-1 border-s-2 border-danger ps-1.5 text-2xs text-ink-2">
-        {[t.schedule.dayOff, facts.dayOff.reason].filter(Boolean).join(' · ')}
+        <AwayNote off={facts.dayOff} />
       </p>
     );
   }

@@ -9,6 +9,7 @@ import { addDays, clockTime, wallInstant } from '@ab/time';
 import type { Range } from '@/features/people/teachers/availability/grid';
 import { t, hhmmText } from '@ab/web-kit';
 import { teacherRows } from './lesson/lessons';
+import { coversDay } from './track-day';
 import type { Clock } from '@ab/web-kit';
 
 // All-teachers calendar view logic (R-SCH-01): filters on the one cached overview, and a teacher's
@@ -19,7 +20,6 @@ const MIN = 60_000;
 const QUARTER = 15 * MIN;
 /** Same floor as the API's free gaps (the shortest lesson). */
 const MIN_GAP = 30 * MIN;
-const TRACK_START = 8 * 60 * MIN;
 
 export interface TeacherFilter {
   program?: Program | undefined;
@@ -136,9 +136,7 @@ export function teacherDay(teacher: OverviewTeacher, { day, lessons, now, tz }: 
     ticks: ranges(lessons),
     gaps,
     freeMin: gaps.reduce((sum, s) => sum + (Date.parse(s.ends_at) - Date.parse(s.starts_at)) / MIN, 0),
-    dayOff:
-      teacher.time_off.find((o) => Date.parse(o.starts_at) <= bounds.from + TRACK_START && Date.parse(o.ends_at) >= bounds.to) ??
-      null,
+    dayOff: teacher.time_off.find((off) => coversDay(off, bounds)) ?? null,
   };
 }
 

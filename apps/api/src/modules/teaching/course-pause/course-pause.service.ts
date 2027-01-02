@@ -55,7 +55,10 @@ export class CoursePauseService {
   async setUntil({ studentId, body, actor }: UntilInput): Promise<CoursePauseResult> {
     const id = await this.openId(studentId);
     const p = { pause_id: id, until_date: body.untilDate, actor: actor.id };
-    return this.done(await this.queries.call('course_pause_set_until', p), actor.id);
+    const out = await this.queries.call('course_pause_set_until', p);
+    const result = await this.done(out, actor.id);
+    await this.follow.endMoved(out, actor.id);
+    return result;
   }
 
   /** Legacy package-only pauses are lifted instead; 409 pause_not_open when nothing was paused. */

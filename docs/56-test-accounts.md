@@ -14,7 +14,7 @@ The owner chose the four checks a test account may skip: the **watermark**, **ra
 | `screen_capture` | `user_and_student` | the signed-in profile **and** the content's student are test |
 | `rate_limits` | `user` | the signed-in profile is test (a rate limit has no student) |
 
-`canSkip(check, { userIsTest, studentIsTest })` (`packages/shared`, `people/test-accounts`) is the
+`canSkip(check, { userIsTest, studentIsTest })` (`packages/shared`, `people/users/test-accounts`) is the
 only decision. It is a lookup, with no if-chain. A test flag set on a real account by mistake opens
 nothing on real families' data, because a test user on a real student never skips.
 

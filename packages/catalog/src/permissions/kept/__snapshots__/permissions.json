@@ -9,6 +9,7 @@
   "messaging",
   "crm",
   "finance",
+  "hr",
   "system",
   "self"
  ],
@@ -686,6 +687,46 @@
    "grants": []
   },
   {
+   "key": "staff.read",
+   "area": "hr",
+   "grants": []
+  },
+  {
+   "key": "staff.write",
+   "area": "hr",
+   "grants": []
+  },
+  {
+   "key": "staff.papers",
+   "area": "hr",
+   "grants": []
+  },
+  {
+   "key": "staff.leave",
+   "area": "hr",
+   "grants": []
+  },
+  {
+   "key": "staff.health",
+   "area": "hr",
+   "grants": []
+  },
+  {
+   "key": "staffpay.read",
+   "area": "hr",
+   "grants": []
+  },
+  {
+   "key": "staffpay.write",
+   "area": "hr",
+   "grants": []
+  },
+  {
+   "key": "staffpay.approve",
+   "area": "hr",
+   "grants": []
+  },
+  {
    "key": "settings.read",
    "area": "system",
    "grants": []
@@ -925,6 +966,14 @@
     "expenses.read",
     "expenses.write",
     "exports.read",
+    "staff.read",
+    "staff.write",
+    "staff.papers",
+    "staff.leave",
+    "staff.health",
+    "staffpay.read",
+    "staffpay.write",
+    "staffpay.approve",
     "settings.read",
     "settings.write",
     "numbers.manage",
@@ -1051,6 +1100,14 @@
     "expenses.read",
     "expenses.write",
     "exports.read",
+    "staff.read",
+    "staff.write",
+    "staff.papers",
+    "staff.leave",
+    "staff.health",
+    "staffpay.read",
+    "staffpay.write",
+    "staffpay.approve",
     "settings.read",
     "settings.write",
     "numbers.manage",

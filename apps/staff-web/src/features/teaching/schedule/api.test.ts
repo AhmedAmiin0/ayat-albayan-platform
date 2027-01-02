@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, t } from '@ab/web-kit';
 import { apiErrorCode, parseResponse } from '@ab/client-core';
+import { STAND_IN_ERRORS } from '@ab/schedule';
 import { conflictsOf, lessonErrorText, monthQuery, overviewQuery, slotsQuery } from './api';
 import { overview } from './overview-fixture';
 import { mockCall } from '@ab/testing/mock-call';
@@ -52,6 +53,17 @@ describe('error helpers (docs/10 §3 errors)', () => {
     );
     expect(lessonErrorText(new ApiError(409, { code: 'gender_rule' }))).toBe(t.genderRule.refused);
     expect(lessonErrorText(new ApiError(500, null))).toBe(t.common.error);
+  });
+
+  it('every refusal of a stand-in has its words; those of any move keep their own', () => {
+    const ofAnyMove = {
+      proposal_pending: t.lessons.error.proposal_pending,
+      gender_rule: lessonErrorText(new ApiError(409, { code: 'gender_rule' })),
+    };
+    expect(ofAnyMove.gender_rule).toBe(t.genderRule.refused);
+    const words = { ...t.hr.standIn.errors, ...ofAnyMove };
+    for (const code of STAND_IN_ERRORS)
+      expect(lessonErrorText(new ApiError(409, { code }))).toBe(words[code]);
   });
 
   it('a course booking or change refusal names its code, never the generic retry (owner 2026-10-18)', () => {

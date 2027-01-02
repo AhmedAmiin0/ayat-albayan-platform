@@ -50,6 +50,18 @@ export async function changeLesson(tx: Tx, { lesson }: Families, change: object)
   await tx`select public.apply_lesson_changes(${tx.json(p)})`;
 }
 
+/** A cancel from the page of this leave, as the api sends it. */
+export async function cancelInLeave(tx: Tx, { lesson }: Families, leave: string): Promise<void> {
+  const p = {
+    actor: null,
+    waiting_in_leave: { lesson_id: lesson.id, time_off_id: leave },
+    changes: [
+      { id: lesson.id, from_status: 'scheduled', to_status: 'cancelled_by_teacher', chargeable: false },
+    ],
+  };
+  await tx`select public.apply_lesson_changes(${tx.json(p)})`;
+}
+
 /** The job for ended lessons: it closes the lesson while it is open and marks no child. */
 export async function settleItself(
   tx: Tx,

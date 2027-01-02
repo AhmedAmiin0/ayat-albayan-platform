@@ -1,9 +1,9 @@
-import type { LessonStatus } from '@ab/catalog';
+import type { ShownStatus } from '@ab/client-core';
 import { useLessonStatusText } from './lesson-status';
 import { StatusChip, type StatusChipProps } from '@ab/mobile-kit';
 
 interface LessonStatusChipProps {
-  status: LessonStatus;
+  status: ShownStatus;
   size?: StatusChipProps['size'];
   /** The full word where there is room; else a row's short word. */
   full?: boolean;

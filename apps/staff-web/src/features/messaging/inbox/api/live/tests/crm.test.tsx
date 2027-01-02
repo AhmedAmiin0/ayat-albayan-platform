@@ -1,4 +1,4 @@
-import { crmInboxKeys } from '@ab/client-core';
+import { crmInboxKeys, standInStaleKeys } from '@ab/client-core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -28,20 +28,35 @@ vi.mock('@ab/web-kit/lib/http/supabase', () => ({ supabase: rt.supabase }));
 
 const ID = 'c1000000-0000-4000-8000-000000000001';
 
+/** The keys that go stale when `event` arrives with `payload`. */
+async function staleAfter(event: string, payload: object) {
+  const client = new QueryClient();
+  const invalidate = vi.spyOn(client, 'invalidateQueries').mockResolvedValue(undefined);
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const { unmount } = renderHook(() => useInboxRealtime(true), { wrapper });
+  await act(async () => undefined);
+  await act(async () => rt.events.get(event)?.({ payload }));
+  unmount();
+  return invalidate.mock.calls.map(([f]) => f?.queryKey);
+}
+
 describe('crm_inbox_changed on the inbox channel', () => {
   it('invalidates the keys the event names, on the one channel', async () => {
-    const client = new QueryClient();
-    const invalidate = vi.spyOn(client, 'invalidateQueries').mockResolvedValue(undefined);
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    );
-    renderHook(() => useInboxRealtime(true), { wrapper });
-    await act(async () => undefined);
     const payload = { kind: 'conversation.note_added', payload: { conversation_id: ID } };
-    await act(async () => rt.events.get('crm_inbox_changed')?.({ payload }));
-    const keys = invalidate.mock.calls.map(([f]) => f?.queryKey);
+    const keys = await staleAfter('crm_inbox_changed', payload);
     expect(keys).toContainEqual(crmInboxKeys.notes(ID));
     expect(keys).toContainEqual(crmInboxKeys.previews());
     expect(rt.supabase.channel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('stand_in_changed on the inbox channel', () => {
+  it('a lesson given to another teacher refreshes the lesson reads of every open page', async () => {
+    const payload = { kind: 'lesson.stand_in_set', payload: { lesson_id: ID } };
+    const stale = standInStaleKeys(payload);
+    expect(stale.length).toBeGreaterThan(0);
+    expect(await staleAfter('stand_in_changed', payload)).toEqual(stale);
   });
 });

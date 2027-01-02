@@ -27,6 +27,12 @@ test('«هذه الحلقة وكل ما بعدها» starts a weekly rule at the
   });
 });
 
+test('a series left from the lesson of a stand-in goes on with its own teacher', () => {
+  const covered = lesson({ id: 'c', regular_teacher: { ...pending.teacher, id: 't9' } });
+  const body = rescheduleBody({ lesson: covered, scope: 'rule', startsAt: SAT_17, byday: [] });
+  expect(body).toMatchObject({ newRule: { teacherId: 't9' } });
+});
+
 test('both bodies pass the API’s own schema (real uuid teacher)', () => {
   const teacher = { id: '7f1d5f3e-4b8a-4c56-9a1e-0c8a3b2d4e5f', display_name_ar: 'أبرار', tz: 'Africa/Cairo' };
   const real = lesson({ id: 'u', teacher });

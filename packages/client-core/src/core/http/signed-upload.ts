@@ -91,9 +91,21 @@ export type SlotBucket = (bucket: string) => {
       path: string,
       token: string,
       body: UploadFile['body'],
-      options: { contentType: string },
+      options: { contentType: string; cacheControl?: string },
     ]
   ): Promise<{ error: Error | null }>;
+};
+
+/**
+ * How many seconds a browser may answer for a file of these buckets (docs/83-hr.md §6): in Supabase
+ * the upload says it, not the link. Its edge cache does not go by this and may answer the same
+ * address until the file is deleted. Every other bucket keeps supabase-js's own hour.
+ */
+const CACHE_SECONDS: ReadonlyMap<string, string> = new Map([['staff-papers', '0']]);
+
+const optionsFor = (bucket: string, { contentType }: UploadFile) => {
+  const cacheControl = CACHE_SECONDS.get(bucket);
+  return cacheControl === undefined ? { contentType } : { contentType, cacheControl };
 };
 
 const asError = (e: unknown): Error => (e instanceof Error ? e : new Error(String(e)));
@@ -108,7 +120,7 @@ export function slotUploader(bucketOf: SlotBucket) {
       signed.path,
       signed.token,
       file.body,
-      { contentType: file.contentType },
+      optionsFor(signed.bucket, file),
     );
     if (error) throw error;
   };

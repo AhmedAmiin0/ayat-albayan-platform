@@ -7,6 +7,7 @@ import { configRow } from '@/common/configuration/config-store/config-store.fake
 
 type Entry = {
   key: string;
+  ownedBy: string | null;
   version: number;
   stored: boolean;
   value: unknown;
@@ -14,8 +15,13 @@ type Entry = {
   updatedByName: string | null;
 };
 
-/** An app that does not know the owner of this row yet would refuse the whole answer. */
-const LISTED = SEED_ENTRIES.map((e) => e.key).filter((k) => k !== 'gender_rule');
+/**
+ * What the page listed before the staff module and the girls' rule: an app that does not know the
+ * owner of such a row yet would refuse the whole answer.
+ */
+const LISTED = SEED_ENTRIES.map((e) => e.key).filter(
+  (key) => !key.startsWith('hr_') && key !== 'gender_rule',
+);
 
 describe('GET /config/entries, PUT …/description, GET /admin/config/parity', () => {
   let h: Awaited<ReturnType<typeof configEntriesApp>>;
@@ -44,12 +50,30 @@ describe('GET /config/entries, PUT …/description, GET /admin/config/parity', (
     h.store.names.mockResolvedValue(new Map([['admin-1', 'منى']]));
   });
 
-  it('every seed key for a base admin; a missing row is version 0 with the default; a teacher is 403', async () => {
+  it('every seed key of today for a base admin; a missing row is version 0 with the default; a teacher is 403', async () => {
     const { entries } = await list();
     expect(entries.map((e) => e.key)).toEqual(LISTED);
     expect(entries.find((e) => e.key === 'upload_max_mb')).toMatchObject({ value: 4, version: 7, stored: true, updatedByName: 'منى' });
     expect(entries.find((e) => e.key === 'booking_horizon_weeks')).toMatchObject({ value: 5, version: 0, stored: false, updatedAt: null });
     expect((await list('teacher')).status).toBe(403);
+  });
+
+  it('no row names the staff module as its owner until one of its parts is on', async () => {
+    expect((await list()).entries.map((e) => e.ownedBy)).not.toContain('hr_settings');
+    const rows = [configRow('hr_leave_lessons_enabled', true)];
+    h.store.snapshot.mockResolvedValue({ rev: 2, rows });
+    const { entries } = await list();
+    const allButGirls = SEED_ENTRIES.map((e) => e.key).filter((key) => key !== 'gender_rule');
+    expect(entries.map((e) => e.key)).toEqual(allButGirls);
+    expect(entries.find((e) => e.key === 'hr_enabled')).toMatchObject({ ownedBy: 'hr_settings' });
+  });
+
+  it('a part that waits for the module switch adds no row by its own switch', async () => {
+    const rows = [configRow('hr_staff_file_enabled', true)];
+    h.store.snapshot.mockResolvedValue({ rev: 2, rows });
+    expect((await list()).entries.map((e) => e.key)).toEqual(LISTED);
+    rows.push(configRow('hr_enabled', true));
+    expect((await list()).entries.map((e) => e.ownedBy)).toContain('hr_settings');
   });
 
   it('a seeded row nobody wrote (JSON null, no writer) shows no «changed by»', async () => {

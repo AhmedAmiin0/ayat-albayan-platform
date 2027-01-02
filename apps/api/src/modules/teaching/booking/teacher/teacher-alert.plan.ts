@@ -31,6 +31,8 @@ export interface AlertLesson {
   ends_at?: string | null;
   /** The lesson's own link: a Meet one fills the v2 join button with its code. */
   meeting_link?: string | null;
+  /** Set while a stand-in holds this one lesson: its regular teacher. */
+  stand_in_for?: string | null;
   /** Held in our classroom (teacherNamed): v3, else teacher_new_student without v2's Meet code. */
   platform?: boolean;
   teacher: AlertTeacher | null;

@@ -8,9 +8,9 @@ import {
   HeadActions,
   PageHead,
   StatusChip,
+  TestChip,
   t,
 } from '@ab/web-kit';
-import { TestChip } from '@/features/people/test-accounts';
 import { CreateAccountButton } from '@/features/people/users';
 import { BookLink } from './BookLink';
 import type { StudentHeadProps } from './StudentHead.types';

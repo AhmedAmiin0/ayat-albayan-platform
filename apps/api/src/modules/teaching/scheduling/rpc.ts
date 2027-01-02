@@ -28,6 +28,7 @@ export const LESSON_RPC_ERRORS: PgErrorMap = {
         'course_unattributed',
         'teacher_clash',
         'start_date_changed',
+        'leave_decided',
       ],
       conflict,
     ),

@@ -16,6 +16,12 @@ import {
 import { MODE, OVERVIEW_WINDOW } from './week-schedule.helpers';
 import type { WeekScheduleProps } from './WeekSchedule.types';
 
+/** What a write did; without a time of its own it stays as long as any toast. */
+interface Notice {
+  message: string;
+  duration: number | undefined;
+}
+
 function useSaved() {
   return {
     period: useScheduleView(adminScheduleView, 'period'),
@@ -35,7 +41,7 @@ export function useWeekSchedule({ search, onSearch }: WeekScheduleProps) {
   const month = useQuery({ ...monthQuery(periodWindow('month', view.date, tz)), enabled: isMonth });
   const proposals = useQuery(proposalsQuery);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const patch = (p: Partial<ScheduleSearch>) => onSearch({ ...search, ...p });
   const nav = adminNav({ view, today, store: adminScheduleView, patch });
   // A proposal's lesson may sit in another week than the one on screen.
@@ -49,7 +55,7 @@ export function useWeekSchedule({ search, onSearch }: WeekScheduleProps) {
     nav,
     patch,
     notice,
-    setNotice,
+    say: (message: string, duration?: number) => setNotice({ message, duration }),
     mode: MODE[view.period](view),
     shown: isMonth ? null : shownOf(overview.data, search).shown,
     open: lessons.find((l) => l.id === openId),

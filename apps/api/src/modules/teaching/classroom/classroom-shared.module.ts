@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { livekitCloudEnv, livekitEnv, loadEnv } from '@/config/env/env';
 import { recordingEnv } from '@/config/env/env.recording';
 import { TeachersModule } from '@/modules/people/teachers';
+import { SameHourModule } from '@/modules/teaching/lesson-links';
 import {
   CLASSROOM_CLOUD_CONFIG,
   CLASSROOM_CONFIG,
@@ -42,7 +43,7 @@ import { RecordingStarter } from './recordings/recording.starter';
  * limit, the meeting reads and the family join links.
  */
 @Module({
-  imports: [TeachersModule],
+  imports: [TeachersModule, SameHourModule],
   providers: [
     // Read per use: LIVEKIT_* may come from the database's integration config (no restart).
     {

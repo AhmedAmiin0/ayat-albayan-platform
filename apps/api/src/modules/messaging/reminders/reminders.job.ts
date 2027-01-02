@@ -14,6 +14,7 @@ import { lookaheadHours, reminderRules, type ReminderRules } from './plan/remind
 import { RemindersSettings, type RemindersSettingsValues } from './reminders.settings';
 import { lessonVersionsApproved, ReminderTeacherLinks } from './reminders.teacher-links';
 import { dueTeacherAlerts } from './reminders.teacher-alerted';
+import { ToldBefore } from './told';
 import { Ticker, TickerJob } from '@/common/jobs';
 import { BackgroundJob } from '@/config/role/background-job';
 
@@ -34,8 +35,7 @@ type QueueInput = { settings: RemindersSettingsValues; rules: ReminderRules; les
  * teacher (teacher's tz); each row only while its notification rule is on (one NotificationPolicy
  * snapshot per tick; unreadable = nothing queued or pushed), the day-before one only once
  * lesson_reminder_24h is approved; nothing while settings.auto_messages_enabled is OFF. The link is
- * chosen here per lesson (its teacher's meeting_mode, else settings.meeting_link_auto; reminders.links.ts): our classroom adds one
- * lesson_join_link per student. Drops queued reminders of lessons cancelled since, and pushes
+ * chosen here per lesson (reminders.links.ts): our classroom adds one lesson_join_link per student. Drops queued reminders of lessons cancelled since, and pushes
  * lesson_needs_confirmation (R-MOB-01) once per lesson (also when OFF), only while
  * settings.lesson_confirmation_required is ON. Only queues: the sender owns the send gate.
  */
@@ -59,13 +59,13 @@ export class RemindersJob extends TickerJob {
     super();
   }
 
-  /** The teacher reminder's signed links (property injection keeps the constructor at four). */
+  /** Property injection keeps the constructor at four. */
   @Inject(ReminderTeacherLinks) private readonly teacherLinks!: ReminderTeacherLinks;
+  @Inject(ToldBefore) private readonly told!: ToldBefore;
 
   kick(): Promise<unknown> {
     return this.ticker.tick();
   }
-
   /** One pass. Never throws. */
   async runOnce(now = new Date()): Promise<ReminderSummary> {
     const summary: ReminderSummary = { lessons: 0, queued: 0, dropped: 0, pushed: 0 };
@@ -91,8 +91,8 @@ export class RemindersJob extends TickerJob {
   }
 
   /**
-   * This tick's reminders, with the link each lesson's teacher mode picks (ctx.auto = the academy default), and the families' own
-   * classroom links. LiveKit and the origin are read every tick. A template is looked up only when it could be used.
+   * This tick's reminders, with the link each lesson's teacher mode picks, and the families' own classroom links.
+   * LiveKit and the origin are read every tick. A template is looked up only when it could be used.
    */
   private async queue({ settings, rules, lessons, now }: QueueInput): Promise<number> {
     const env = loadEnv();
@@ -113,7 +113,8 @@ export class RemindersJob extends TickerJob {
     const teacherVersions = await lessonVersionsApproved(this.queries, teacherLinks);
     const rows = planReminders({ ...plan, teacherVersions, lessons: sent, teacherLinks, teacherAlerted, dayBefore: approved.has('lesson_reminder_24h'), now });
     const candidates = joinCandidates(lessons, ctx, { now, minutesBefore, win });
-    return this.queries.queue(await this.withLinks(rows, candidates, now));
+    const due = await this.told.left({ rows, candidates });
+    return this.queries.queue(await this.withLinks(due.rows, due.candidates, now));
   }
 
   /** A platform family's link replaces its plain reminder, unless it failed: never neither. */

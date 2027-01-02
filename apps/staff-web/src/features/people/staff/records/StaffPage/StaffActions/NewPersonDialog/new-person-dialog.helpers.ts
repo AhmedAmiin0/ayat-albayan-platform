@@ -1,0 +1,46 @@
+import { workKindSchema, type StaffCandidate, type StaffCreate } from '@ab/shared';
+import { t } from '@ab/web-kit';
+import { HR_ERROR_TEXT } from '@/features/people/staff/api';
+import { textOf, WORK_OPTIONS } from '@/features/people/staff/records/person-fields';
+import type { NewPersonValues } from './NewPersonDialog.types';
+
+const N = t.hr.newPerson;
+
+export const START: NewPersonValues = {
+  who: null,
+  own_name: '',
+  own_phone: '',
+  job_title: '',
+  department_id: '',
+  work_kind: '',
+  started_on: '',
+};
+
+export const OWN_NAME = { label: N.name, maxLength: 120, messages: HR_ERROR_TEXT, required: true };
+
+export const WORK = { label: N.workKind, options: WORK_OPTIONS };
+
+interface Person {
+  candidate: StaffCandidate | undefined;
+  /** The typed number once it is one. */
+  phone: string | null;
+}
+
+/** An account brings its own name and number, so the server takes none beside it. */
+const whoOf = (v: NewPersonValues, { candidate, phone }: Person) =>
+  candidate === undefined
+    ? { teacher_id: null, profile_id: null, own_name: v.own_name, own_phone_e164: phone }
+    : {
+        teacher_id: candidate.teacher_id,
+        profile_id: candidate.profile_id,
+        own_name: null,
+        own_phone_e164: null,
+      };
+
+export const bodyOf = (v: NewPersonValues, person: Person): StaffCreate => ({
+  ...whoOf(v, person),
+  job_title: textOf(v.job_title),
+  department_id: textOf(v.department_id),
+  work_kind: workKindSchema.nullable().catch(null).parse(v.work_kind),
+  started_on: textOf(v.started_on),
+});

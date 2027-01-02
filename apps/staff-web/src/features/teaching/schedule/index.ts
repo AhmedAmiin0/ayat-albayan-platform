@@ -66,3 +66,4 @@ export { reasonPart } from './reschedule/reschedule';
 export { SlotPicker, type SlotPickerProps } from './reschedule/SlotPicker';
 export { RescheduleForm, type RescheduleFormProps } from './reschedule/RescheduleForm';
 export { TeacherConfirmedTag } from './lesson/TeacherConfirmedTag';
+export { LeaveLessonsPage, LeaveListPage } from './stand-in';

@@ -1,6 +1,6 @@
 import { PUSH_KINDS } from '@ab/catalog';
 import { isThreadHref } from '@/core/nav/chat-groups';
-import { notificationsHref, routeIn, teacherRouteFor } from '@/core/push/notification-route/notification-route';
+import { notificationsHref, routeIn, teacherRouteFor } from '@/core/push/notification-route';
 
 const PHONE = '+966552147730';
 const REF = `t_${'Ab9-_'.repeat(8)}xyz`;

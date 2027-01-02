@@ -21,7 +21,7 @@ import type {
 } from './object-store';
 import { getOutput, headOutput, listOutput, orExists, orFail, orMissing } from './s3-outputs';
 import { listPageCommand, pageOf } from './s3-outputs';
-import { slotCommand, UPLOAD_SECONDS } from './s3-slot';
+import { linkCommand, slotCommand, UPLOAD_SECONDS } from './s3-slot';
 
 export type S3Command =
   | GetObjectCommand
@@ -41,10 +41,6 @@ interface S3Parts {
 
 const sourceOf = (bucket: string, key: string): string =>
   `${bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
-
-/** RFC 6266/5987, like Supabase's ?download=: the browser saves it under this (Arabic) name. */
-const attachment = (name: string): string =>
-  `attachment; filename*=UTF-8''${encodeURIComponent(name)}`;
 
 /** MinIO through the S3 API (path-style; docs/45). Errors surface, a missing object is null. */
 export class S3Store implements ObjectStore {
@@ -121,8 +117,7 @@ export class S3Store implements ObjectStore {
   }
 
   signedGet(o: SignedGet): Promise<string> {
-    const disposition = o.download ? { ResponseContentDisposition: attachment(o.download) } : {};
-    const cmd = new GetObjectCommand({ ...this.at(o), ...disposition });
+    const cmd = linkCommand(o, this.s3.bucketOf(o.bucket));
     return orFail('signed url', () => this.s3.sign(cmd, o.seconds));
   }
 

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { LeadsModule } from '@/modules/sales/leads';
+import { SameHourModule } from '@/modules/teaching/lesson-links';
 import { LessonRatingModule } from '@/modules/teaching/lesson-rating';
 import { LessonsModule } from '@/modules/teaching/lessons';
 import { WebhookSharedModule } from '@/modules/messaging/webhook/shared';
@@ -13,7 +14,7 @@ import { InboundReactions } from './webhook.reaction';
  * InboundReactions optionally, so both stay in this module.
  */
 @Module({
-  imports: [WebhookSharedModule, LeadsModule, LessonsModule, LessonRatingModule],
+  imports: [WebhookSharedModule, LeadsModule, LessonsModule, LessonRatingModule, SameHourModule],
   providers: [InboundService, InboundStore, InboundReactions, QuickReplies],
   exports: [InboundService],
 })

@@ -1,0 +1,1 @@
+export { PapersCard } from './PapersCard';

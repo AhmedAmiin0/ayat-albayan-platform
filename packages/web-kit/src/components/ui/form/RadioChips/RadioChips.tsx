@@ -10,7 +10,7 @@ export function RadioChips<V extends string>(p: RadioChipsProps<V>) {
       aria-describedby={p.describedBy}
       className="grid gap-2"
     >
-      <legend className="mb-1.5 text-sm font-semibold">
+      <legend className={p.legendHidden === true ? 'sr-only' : 'mb-1.5 text-sm font-semibold'}>
         {p.legend}
         {p.required && <RequiredMark />}
       </legend>

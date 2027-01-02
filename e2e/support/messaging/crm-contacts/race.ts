@@ -1,4 +1,5 @@
 import type { Sql } from 'postgres';
+import { errorCode, errorMessage } from '../../core/db-error';
 import type { Tx } from '../../core/rls';
 import { withSql } from '../../core/schedule';
 
@@ -63,4 +64,26 @@ export function secondSession(work: (tx: Tx) => Promise<void>) {
       () => state.done,
     );
   return { run, blocked };
+}
+
+type Write = (tx: Tx) => Promise<void>;
+/** What the second write came to: 'ok', or what the database refused it with. */
+type Outcome = 'ok' | { code: string | undefined; text: string | undefined };
+
+/** `held` runs and keeps its transaction open until `second` waits on it (or has finished). */
+export async function race(sql: Sql, held: Write, second: Write): Promise<Outcome> {
+  const [taken, release] = [gate(), gate()];
+  const first = sql.begin(async (tx) => {
+    await held(tx);
+    taken.open();
+    await release.wait;
+  });
+  await Promise.race([taken.wait, first]);
+  const other = secondSession(second);
+  const refused = (e: unknown) => ({ code: errorCode(e), text: errorMessage(e) });
+  const outcome = other.run.then(() => 'ok' as const, refused);
+  await other.blocked();
+  release.open();
+  await first;
+  return outcome;
 }

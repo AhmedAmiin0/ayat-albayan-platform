@@ -35,9 +35,16 @@ export const teacherStudentHeadSchema = z.object({
 });
 export type TeacherStudentHead = z.infer<typeof teacherStudentHeadSchema>;
 
-/** `with`: a newer key, sent only when asked: installed apps refuse an unknown key. */
+/**
+ * `with`: the newer keys, comma separated, each sent only when asked: installed apps refuse an
+ * unknown key. Apps from before the stand-ins ask for `reports_left` alone.
+ */
 export const teacherAttendanceQuery = attendanceMonthQuery.extend({
-  with: z.enum(['reports_left']).optional(),
+  with: z
+    .string()
+    .transform((keys) => keys.split(','))
+    .pipe(z.array(z.enum(['given_to_stand_in', 'reports_left'])))
+    .optional(),
 });
 
 export const teacherLogRowSchema = attendanceTableRowSchema.extend({

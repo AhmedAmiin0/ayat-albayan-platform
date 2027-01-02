@@ -1,0 +1,1 @@
+export { PaperKindsTab } from './PaperKindsTab';

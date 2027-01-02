@@ -42,6 +42,8 @@ export const rpcOut = (over: Partial<RpcOut> = {}): RpcOut => ({
   id: PAUSE, student_id: STUDENT, cancelled: ['l1', 'l2'], left: ['g1'], reopened: [], rejoined: [], rule_ids: [], ...over,
 });
 
+const toldMocks = () => ({ paused: vi.fn(), resumed: vi.fn(), endMoved: vi.fn() });
+
 export function pauseMocks() {
   return {
     queries: {
@@ -58,7 +60,7 @@ export function pauseMocks() {
       lessons: vi.fn(),
       liftLegacyPause: vi.fn(),
     },
-    follow: { after: vi.fn(), liftedLegacy: vi.fn(), paused: vi.fn(), resumed: vi.fn() },
+    follow: { after: vi.fn(), liftedLegacy: vi.fn(), ...toldMocks() },
   };
 }
 type PauseMocks = ReturnType<typeof pauseMocks>;

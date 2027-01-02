@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { timeOffFixture } from '@ab/shared/testing';
 import { t } from '@ab/web-kit';
 import { mockCall } from '@ab/testing/mock-call';
+import { renderLeave } from '@/test/leave-harness';
 import {
   TeacherAvailability,
   teacherAvailabilitySearch,
@@ -72,5 +73,15 @@ describe('TeacherAvailability: weekly times and time off in two tabs', () => {
   it('?tab= falls back to the weekly times for an unknown value', () => {
     expect(teacherAvailabilitySearch.parse({ tab: 'nope' })).toEqual({ tab: undefined });
     expect(teacherAvailabilitySearch.parse({ tab: 'timeOff' })).toEqual({ tab: 'timeOff' });
+  });
+
+  it('with the leave part on, a teacher reads the days in their own zone', async () => {
+    mockApi.onRead(({ path }) => Promise.resolve(path.endsWith('/time-off') ? OFFS : []));
+    renderLeave(<TeacherAvailability me={ME} tab="timeOff" onTab={vi.fn()} />, {
+      role: 'teacher',
+      keys: ['availability.read', 'availability.write'],
+    });
+    const hint = t.hr.standIn.web.zoneHint.replace('{city}', 'القاهرة');
+    expect(await screen.findByText(hint)).toBeTruthy();
   });
 });

@@ -1,3 +1,5 @@
+import { permissionGroups } from '@ab/catalog';
+import { type HrSwitches, SETTING_DEFAULTS } from '@ab/settings';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,6 +7,7 @@ import { PERMISSION_RESOLVER, systemResolver, TOKEN_VERIFIER } from '@/common/au
 import type { TokenVerifier } from '@/common/auth/auth.guard';
 import { ResponseCheckInterceptor } from '@/common/http/returns';
 import { featureRoot } from '@/common/infra/test-root';
+import { HrSettings } from '@/modules/platform/hr-gate/hr.settings';
 import { RolesModule } from './roles.module';
 import { RolesService } from './roles.service';
 
@@ -38,6 +41,7 @@ const roles = {
 };
 
 describe('role routes', () => {
+  let switches: Partial<HrSwitches> = {};
   let app: NestFastifyApplication;
   const call = (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, payload?: object) =>
     app.inject({ method, url, payload, headers: { authorization: 'Bearer admin' } });
@@ -50,6 +54,8 @@ describe('role routes', () => {
       .useValue(verify)
       .overrideProvider(RolesService)
       .useValue(roles)
+      .overrideProvider(HrSettings)
+      .useValue({ read: async () => ({ ...SETTING_DEFAULTS, ...switches }) })
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     app.useGlobalInterceptors(ResponseCheckInterceptor.fromEnv());
@@ -57,7 +63,10 @@ describe('role routes', () => {
     await app.getHttpAdapter().getInstance().ready();
   });
   afterAll(() => app.close());
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+    switches = {};
+  });
 
   it.each([
     ['PATCH', '/roles/abc', { name_ar: 'مشرف' }],
@@ -74,6 +83,13 @@ describe('role routes', () => {
     const res = await call('GET', '/permissions');
     expect(res.statusCode).toBe(200);
     expect(res.json()[0]).toMatchObject({ area: 'people' });
+  });
+
+  it('GET /permissions has no staff section until a part of that module is on', async () => {
+    const before = permissionGroups().filter(({ area }) => area !== 'hr');
+    expect((await call('GET', '/permissions')).json()).toEqual(before);
+    switches = { hr_leave_lessons_enabled: true };
+    expect((await call('GET', '/permissions')).json()).toEqual(permissionGroups());
   });
 
   it('GET /roles and /roles/staff-users answer as declared', async () => {

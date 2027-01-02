@@ -1,4 +1,5 @@
 import { Cartouche, FormAlert, PageHead, TabPanel, Tabs, t } from '@ab/web-kit';
+import { LeaveLessonsLine } from '@/features/people/teachers';
 import { QuickActions } from '@/features/reporting/dashboard/work/QuickActions';
 import { DashboardPanel } from './DashboardPanel';
 import type { DashboardPageProps } from './DashboardPage.types';
@@ -17,6 +18,7 @@ export function DashboardPage(props: DashboardPageProps) {
         <Cartouche>{t.admin.dashboardTitle}</Cartouche>
         <QuickActions />
       </PageHead>
+      <LeaveLessonsLine />
       {v.failed && <FormAlert>{t.dashboard.loadFailed}</FormAlert>}
       <Tabs
         label={t.dashboard.pageTabs.label}

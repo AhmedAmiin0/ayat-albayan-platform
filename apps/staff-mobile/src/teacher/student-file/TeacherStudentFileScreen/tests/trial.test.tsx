@@ -48,7 +48,7 @@ test('an active student’s file: name, code and status, the course; no note', a
 test('a student who is not hers (404): «غير مسموح»', async () => {
   const file = fileAnswers();
   mockApi.onRead(async ({ path: p }) => {
-    if (p === `/teachers/me/students/${STUDENT_ID}`)
+    if (p.startsWith(`/teachers/me/students/${STUDENT_ID}?`))
       throw new ApiError(404, { code: 'student_not_found' });
     return file(p);
   });

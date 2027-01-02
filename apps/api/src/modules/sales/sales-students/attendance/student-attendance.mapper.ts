@@ -8,7 +8,7 @@ import {
 import { monthRangeIn, RIYADH_TZ, zonedPartsIn } from '@ab/time';
 import { maskBody } from '@/common/rules/phone-mask';
 import { isTrialLesson } from '@/modules/finance/subscriptions';
-import { moveOf, reasonShown, type AttendanceReader } from './lesson-row-notes';
+import { moveOf, reasonShown, tookOver, type AttendanceReader } from './lesson-row-notes';
 import type { AttendanceLessonRow, AttendanceReportRow } from './student-attendance.rows';
 import { rowReport, type ReportWindow } from './teacher-row-report';
 
@@ -61,11 +61,15 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
     cancel_reason: reasonShown[o.reader](l) ? text(l.cancel_reason) : null,
     is_trial: isTrialLesson(l, own ?? NO_PLACE),
     is_makeup: l.makeup_of_id !== null,
-    is_rescheduled: l.rescheduled_from_id !== null,
+    is_rescheduled: l.rescheduled_from_id !== null && !tookOver(l),
     ...moved,
     move_reason: text(moved.move_reason),
   };
 }
+
+/** Without `with=` a lesson given to a stand-in reads as one that is closed. */
+export const asAsked = <R extends AttendanceTableRow>(rows: readonly R[], asked: boolean): R[] =>
+  rows.map((row) => (asked ? row : { ...row, given_to_stand_in: undefined }));
 
 /** Only the teacher's rows carry `report` (write / edit / view); staff rows never do. */
 const REPORT_OF: Record<
@@ -119,7 +123,9 @@ export function toAttendanceTable(input: TableInput, now: Date): StudentAttendan
     return { ...row, ...REPORT_OF[reader](report, { now, minutes }) };
   });
   items.sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
-  const totals = attendanceTableTotals(items.map(forTotals));
+  // A lesson a stand-in holds counts once, on the stand-in's row.
+  const counted = items.filter((row) => !row.given_to_stand_in);
+  const totals = attendanceTableTotals(counted.map(forTotals));
   const months = monthsOf(input.starts, now, tz);
   return { month: input.month, months, items, totals, mine: input.mine };
 }

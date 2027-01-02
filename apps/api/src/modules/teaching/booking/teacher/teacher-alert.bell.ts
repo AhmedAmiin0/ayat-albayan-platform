@@ -25,6 +25,10 @@ const WORDS: Record<PlaceAction, (change: PlaceChanged) => Words> = {
   remove: ({ scope }) => ({ ...ar.lessons.place.teacher[scope] }),
 };
 
+/** A stand-in has this one lesson of the series, whatever the change covers. */
+const scopeFor = (lesson: AlertLesson, { scope }: PlaceChanged) =>
+  lesson.stand_in_for ? 'one' : scope;
+
 /** The teacher's bell row and push; null without a login to show it to. */
 export function alertBell({ teacher, lesson, names, studentId, change }: Bell): PushTarget | null {
   if (!teacher.profile_id) return null;
@@ -33,7 +37,7 @@ export function alertBell({ teacher, lesson, names, studentId, change }: Bell): 
     kind: 'new_student',
     subject: `${lesson.id}${changeSuffix(change)}`,
     vars: { student: joinNames(names), when },
-    ...(change && WORDS[change.action](change)),
+    ...(change && WORDS[change.action]({ ...change, scope: scopeFor(lesson, change) })),
     data: { lessonId: lesson.id, ...(studentId ? { studentId } : {}) },
     profileIds: [teacher.profile_id],
   };

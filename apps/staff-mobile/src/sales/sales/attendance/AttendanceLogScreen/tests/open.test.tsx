@@ -71,7 +71,10 @@ test("the admin tree: the admin's route, and a sent report opens the admin's rep
   mockApi.onRead(() => logTable());
   await renderWithQuery(<AttendanceLogScreen />);
   await fireEvent.press(await screen.findByRole('button', { name: openLabel }));
-  expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/students/st1/attendance' });
+  expect(mockApi.reads()).toContainEqual({
+    method: 'GET',
+    path: '/students/st1/attendance?with=given_to_stand_in',
+  });
   expect(router.push).toHaveBeenCalledWith(`/students/reports/view/${REPORT_ID}`);
 });
 

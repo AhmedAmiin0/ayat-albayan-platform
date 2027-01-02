@@ -1,8 +1,8 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
+import { pickFile } from '@/core/lib/receipts/pick-file';
 import { renderWithQuery } from '@/test/query';
-import { pickFile } from './pick-file';
 import { UploadBox } from './UploadBox';
 
 const mockApi = mockCall();
@@ -11,8 +11,8 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('@/core/lib/http/upload-slot', () => ({ uploadSigned: async () => ({ error: null }) }));
-jest.mock('./pick-file', () => ({
-  ...jest.requireActual('./pick-file'),
+jest.mock('@/core/lib/receipts/pick-file', () => ({
+  ...jest.requireActual('@/core/lib/receipts/pick-file'),
   pickFile: jest.fn(),
 }));
 

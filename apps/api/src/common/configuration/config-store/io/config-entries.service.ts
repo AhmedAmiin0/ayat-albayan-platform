@@ -17,6 +17,7 @@ import { ConfigEntriesAudit } from './config-entries.audit';
 import { confirmationRequired, invalidValue, ownedByModule, ownerPermission, unknownKey } from './config-entries.errors';
 import { toConfigEntry, toConflict } from './config-entries.mapper';
 import { isModuleOwned, mayDescribe, mayView, ownerOf } from '@/common/configuration/config-store/boundaries/config-ownership';
+import { anyStaffPartOn } from '@/common/configuration/config-store/boundaries/staff-parts';
 import { ConfigStore } from '@/common/configuration/config-store/store/config-store.service';
 import { ConfigConflictError, neverWritten, type ConfigSnapshot } from '@/common/configuration/config-store/config-store.types';
 
@@ -47,10 +48,15 @@ export class ConfigEntriesService {
     private readonly audit: ConfigEntriesAudit,
   ) {}
 
-  /** Every SEED_ENTRIES key merged with its row; the Google rows only for base admins. */
+  /**
+   * Every SEED_ENTRIES key merged with its row; the Google rows only for base admins, the staff
+   * module's only while one of its parts is on (docs/83-hr.md §1).
+   */
   async list(user: AuthUser): Promise<ConfigEntry[]> {
     const snap = await this.store.snapshot();
-    return this.entries(snap, CONFIG_KEYS.filter((k) => mayView(user, k)));
+    const staffRows = anyStaffPartOn(snap.rows);
+    const listed = (key: string) => staffRows || ownerOf(key) !== 'hr_settings';
+    return this.entries(snap, CONFIG_KEYS.filter((k) => mayView(user, k) && listed(k)));
   }
 
   /** 404 unknown_key · 409 owned_by_module · 422 invalid · 428 confirmation_required · 409 conflict. */

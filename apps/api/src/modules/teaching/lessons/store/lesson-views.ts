@@ -48,15 +48,18 @@ export class LessonViews {
     const hers = role === 'teacher';
     const completed = rows.filter((r) => r.status === 'completed').map((r) => r.id);
     const teacherIds = rows.map((r) => r.teacher_id);
-    const [seq, flagged, [academyAuto, reportMinutes], photos, held, rooms] = await Promise.all([
+    const [
+      seq, flagged, [academyAuto, reportMinutes], photos, held, rooms, regular,
+    ] = await Promise.all([
       this.lessons.seq(completed),
       hers ? new Set<string>() : this.flagged(upcomingStudentIds(rows, now)),
       Promise.all([this.lessons.academyAuto(), this.lessons.reportMinutes()]),
       hers ? new Map<string, string>() : this.extras.photos.ofTeachers(teacherIds),
       hers ? new Set<string>() : this.correctable(settledIds(rows)),
       this.extras.rooms.of(rows, new Date(now)),
+      this.extras.regular.of(rows),
     ]);
-    const ctx = { role, seq, academyAuto, reportMinutes, now: new Date(now) };
+    const ctx = { role, seq, regular, academyAuto, reportMinutes, now: new Date(now) };
     const view = (row: LessonRow) =>
       markUnpaid(toLessonView(row, ctx), flaggedOn(row, flagged), now);
     const full = (row: LessonRow) =>

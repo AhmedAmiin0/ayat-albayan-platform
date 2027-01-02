@@ -1,5 +1,4 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { BUCKETS, type Bucket } from '@/common/storage/storage.paths';
 import type { MinioEnv } from '@/config/env/env.storage';
 import {
   classify,
@@ -18,6 +17,7 @@ import type { RunDeps } from './run/backup-store.port';
 import { runBackup, type RunSummary } from './run/backup-run';
 import { ensureFolder } from './run/folder';
 import { isStorageFull } from './run/quota';
+import { DriveBackupBuckets } from './drive-backup.buckets';
 import { DriveBackupData } from './drive-backup.data';
 import { reportNight } from './drive-backup.report';
 
@@ -38,13 +38,6 @@ interface RunInput {
 }
 
 /**
- * Every bucket but recordings (REC-4): a recording deleted by an admin or by retention must not
- * live on in a Drive archive.
- */
-export const bucketsOf = (): Bucket[] =>
-  Object.values(BUCKETS).filter((b) => b !== BUCKETS.recordings);
-
-/**
  * One backup night (docs/45 §5): only with MINIO_DRIVE_BACKUP on, MinIO configured and the Google
  * account connected. Any failure is recorded on the status line and told to the admins once; a
  * refused token goes through the Google sync's own handling (disconnect + its alert), but only
@@ -60,6 +53,7 @@ export class DriveBackupRunner {
     @Inject(GoogleConnection) private readonly connection: GoogleConnection,
     @Inject(DriveBackupData) private readonly data: DriveBackupData,
     @Inject(DRIVE_BACKUP_FACTORY) private readonly factory: DriveBackupFactory,
+    @Inject(DriveBackupBuckets) private readonly buckets: Pick<DriveBackupBuckets, 'tonight'>,
   ) {
     const none = () => Promise.resolve();
     this.onError = {
@@ -102,13 +96,14 @@ export class DriveBackupRunner {
   /** The night (run/backup-run.ts): add-only, Drive's room read again before each part. */
   private async run(input: RunInput) {
     const { api, now } = input;
+    const buckets = await this.buckets.tonight();
     const folderId = await ensureFolder(api, this.data.state, await this.quota(api, now));
     const source = this.factory.source(input.minio, input.signal);
     const deps: RunDeps = {
       store: this.data.store,
       api,
       source,
-      buckets: bucketsOf(),
+      buckets,
       caps: DEFAULT_CAPS,
       ...(input.signal && { signal: input.signal }),
     };

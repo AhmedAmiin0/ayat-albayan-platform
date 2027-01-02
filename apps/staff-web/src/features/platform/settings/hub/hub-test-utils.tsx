@@ -1,4 +1,4 @@
-import type { SendGateView } from '@ab/shared';
+import { hrSettingsView, type HrSettingsView, type SendGateView } from '@ab/shared';
 import type { GoogleStatusView, IntegrationConfigItem } from '@ab/catalog';
 import type { AcademySettings } from '@ab/settings';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -14,6 +14,7 @@ export interface HubAnswers {
   gate?: SendGateView;
   integrations?: IntegrationConfigItem[];
   google?: GoogleStatusView;
+  hr?: HrSettingsView;
 }
 
 const PATHS: Record<string, keyof HubAnswers> = {
@@ -21,6 +22,7 @@ const PATHS: Record<string, keyof HubAnswers> = {
   '/messages/gate': 'gate',
   '/settings/integrations': 'integrations',
   '/admin/google/status': 'google',
+  '/hr/settings': 'hr',
 };
 
 /** Answers apiFetch by path from `answers`; anything else is forbidden. */
@@ -45,6 +47,10 @@ export const settingsWith = (patch: Partial<AcademySettings>): AcademySettings =
   ...SETTINGS,
   ...patch,
 });
+
+/** GET /hr/settings as the server works it out of the stored switches. */
+export const hrWith = (patch: Partial<AcademySettings>): HrSettingsView =>
+  hrSettingsView(settingsWith(patch));
 
 /** One integrations row. */
 export const item = (key: IntegrationConfigItem['key'], group: IntegrationConfigItem['group'], o: { secret?: boolean; set?: boolean } = {}): IntegrationConfigItem => ({

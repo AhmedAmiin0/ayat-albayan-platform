@@ -13,7 +13,8 @@ const selectAll = () =>
   );
 
 function show(value: readonly Permission[]) {
-  return <PermissionMatrix value={value} onToggle={vi.fn()} onToggleGroup={vi.fn()} />;
+  const presses = { onToggle: vi.fn(), onToggleGroup: vi.fn() };
+  return <PermissionMatrix groups={permissionGroups()} value={value} {...presses} />;
 }
 
 describe('PermissionMatrix «تحديد الكل»', () => {

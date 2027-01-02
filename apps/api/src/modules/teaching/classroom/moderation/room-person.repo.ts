@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows } from '@/common/db/errors';
+import { SameHourLesson } from '@/modules/teaching/lesson-links';
 import { principalColumns, type Principal } from './moderation.repo';
 import {
   leftPrincipals,
@@ -20,7 +21,10 @@ const idsOf = (principals: readonly Principal[], column: Column): string[] =>
 /** Removal keeps a person out, not one row: all their links and identities. */
 @Injectable()
 export class RoomPersonRepo {
-  constructor(@Inject(DB) private readonly db: Db) {}
+  constructor(
+    @Inject(DB) private readonly db: Db,
+    private readonly sameHour: SameHourLesson,
+  ) {}
 
   /** The principals to block: the person's every link row of the lesson, or the login. */
   async principalsOf(lessonId: string, principal: Principal): Promise<Principal[]> {
@@ -63,12 +67,16 @@ export class RoomPersonRepo {
     return data.map((r) => r.identity);
   }
 
+  /**
+   * A link sent before a stand-in was given still names the first lesson, and opens this one
+   * (SameHourLesson); none of those while the leave lessons part is off.
+   */
   private async links(lessonId: string): Promise<LinkRow[]> {
-    const data = rows(await this.db
+    const earlier = await this.sameHour.linkedBefore(lessonId);
+    return rows(await this.db
       .from('lesson_join_links')
       .select('id, student_id, sent_for_student_id')
-      .eq('lesson_id', lessonId));
-    return data;
+      .in('lesson_id', [lessonId, ...earlier]));
   }
 
   private async students(lessonId: string): Promise<LessonStudentRow[]> {

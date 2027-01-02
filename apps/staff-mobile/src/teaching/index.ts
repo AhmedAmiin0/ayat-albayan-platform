@@ -8,3 +8,4 @@ export { CorrectOutcome } from './correct/CorrectOutcome';
 export { StudentPlaceActions } from './places/StudentPlaceActions';
 export { reasonField } from './reschedule/reschedule-body';
 export { LessonFilesScreen, TeacherLessonFilesScreen } from './lesson-files';
+export { LeaveListScreen, LeaveScreen, StandInChange } from './stand-in';

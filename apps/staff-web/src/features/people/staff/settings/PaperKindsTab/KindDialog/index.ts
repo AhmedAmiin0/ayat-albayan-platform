@@ -1,0 +1,1 @@
+export { KindDialog } from './KindDialog';

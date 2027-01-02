@@ -75,7 +75,7 @@ describe('webhook: lesson_rating taps', () => {
 
   it('someone else’s lesson in the payload, or a sender who is not a guardian: stored only', async () => {
     const s = asGuardian();
-    s.queries.guardianLesson.mockResolvedValue(false);
+    s.queries.guardianLesson.mockResolvedValue(null);
     await s.inbound.handle(tap());
     const lead = services();
     await lead.inbound.handle(tap());

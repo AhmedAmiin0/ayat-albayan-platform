@@ -11,7 +11,7 @@ import { StudentRecordings } from '@/features/people/students/recordings/Student
 import { TrialDatesSection } from '@/features/teaching/booking';
 import { MonitorChannel } from '@/features/teaching/student-channel';
 import { CourseCardPanel } from '@/features/teaching/course-actions';
-import { TestFlagSwitch } from '@/features/people/test-accounts';
+import { TestFlagSwitch } from '@/features/people/users';
 import { FamilyPanel } from '@/features/people/students/profile/StudentProfilePage/FamilyPanel';
 import type { StudentTab } from '@/features/people/students/profile/StudentProfilePage/student-tab.schemas';
 import type { StudentTabPanelProps } from './StudentTabPanel.types';

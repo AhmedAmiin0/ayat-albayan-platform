@@ -66,6 +66,7 @@ export function placesHarness() {
       lesson: vi.fn(async () => LESSON_ROW),
       targets: vi.fn(async () => TARGETS),
       students: vi.fn(async (): Promise<object[]> => []),
+      teachersOf: vi.fn(async () => [TEACHER]),
       change: vi.fn(async () => ({ lessons: [LESSON, NEXT], replayed: false })),
     },
     facts: {
@@ -83,7 +84,7 @@ export function placesHarness() {
       teacher: vi.fn(async () => ({ id: TEACHER, tz: 'Asia/Riyadh', meeting_mode: 'link' })),
     },
     scope: { of: vi.fn(async (): Promise<object | null> => null) },
-    fit: { assertPair: vi.fn(async () => undefined) },
+    fit: { assertPair: vi.fn(async (_pair: { teacherId: string }) => undefined) },
     checker: { check: vi.fn(async (): Promise<object[]> => []) },
     settings: { read: vi.fn(async () => ({ meeting_link_auto: false })) },
     policy: { isOn: vi.fn(async () => true) },

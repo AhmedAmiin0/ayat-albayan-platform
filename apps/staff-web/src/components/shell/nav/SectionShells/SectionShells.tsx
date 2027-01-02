@@ -6,6 +6,7 @@ import { AppShell } from '@/components/shell/layout/AppShell';
 import { contactsNavCan, useContactsOn } from '@/features/messaging/contacts';
 import { CallProvider, useInboxRealtime } from '@/features/messaging/inbox';
 import { usePermissions, t } from '@ab/web-kit';
+import { hrNavCan, useHrPartOn } from '@/features/people/staff';
 import { PortalHome } from '@/features/people/portal';
 import { SALES_NAV_ITEMS, SalesNav } from '@/features/sales/sales/SalesNav';
 import { useSalesUnread } from '@/features/sales/sales/use-sales-unread';
@@ -17,8 +18,13 @@ import { useNavCounts } from '@/components/shell/nav/use-nav-counts';
 
 const ACCOUNT_TITLE = { to: '/account', label: t.account.title };
 
-/** The booking wizard opens from several pages, so it needs its own title. */
-const ADMIN_TITLES = [...ADMIN_NAV_ITEMS, { to: '/admin/book', label: t.booking.title }, ACCOUNT_TITLE];
+/** Pages with no nav row: the booking wizard, and the lessons in a leave. */
+const ADMIN_TITLES = [
+  ...ADMIN_NAV_ITEMS,
+  { to: '/admin/book', label: t.booking.title },
+  { to: '/admin/leave-lessons', label: t.hr.standIn.web.title },
+  ACCOUNT_TITLE,
+];
 const TEACHER_TITLES = [
   ...TEACHER_NAV_ITEMS,
   { to: '/teacher/report', label: t.reports.formTitle },
@@ -31,7 +37,7 @@ const SALES_TITLES = [...SALES_NAV_ITEMS, ACCOUNT_TITLE];
 export function AdminShell() {
   const { can, loaded } = usePermissions();
   const counts = useNavCounts(can);
-  const navCan = contactsNavCan(can, useContactsOn());
+  const navCan = hrNavCan(contactsNavCan(can, useContactsOn()), useHrPartOn('staff_file'));
   useInboxRealtime(can('inbox.read'));
   const nav = loaded ? <AdminNav counts={counts} can={navCan} /> : <NavSkeleton />;
   return (

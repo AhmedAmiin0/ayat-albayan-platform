@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { firstOrigin } from '@/common/http/public-origin';
 import { loadEnv } from '@/config/env/env';
 import { RolesModule } from '@/modules/people/roles/roles.module';
-import { TestAccountsModule } from '@/modules/people/test-accounts';
+import { StaffAccessModule } from '@/modules/people/staff';
+import { TestAccountsModule } from './test-accounts';
 import { UserAccess } from './users.access';
 import { SupabaseAuthAdmin } from './auth/users.auth.supabase';
 import { StaffPhotoController } from './photo/staff-photo.controller';
@@ -19,7 +20,7 @@ import { AUTH_ADMIN, USERS_CONFIG, type UsersConfig } from './store/users.store'
 
 /** PermissionCache comes from AuthModule, AuditService from AuditModule. */
 @Module({
-  imports: [RolesModule, TestAccountsModule],
+  imports: [RolesModule, StaffAccessModule, TestAccountsModule],
   controllers: [UsersController, StaffPhotoController],
   providers: [
     UsersService,

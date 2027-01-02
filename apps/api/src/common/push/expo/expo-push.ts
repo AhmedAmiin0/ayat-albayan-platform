@@ -17,19 +17,25 @@ export interface PushText {
   body: string;
 }
 
-/** ar.json notifications.<kind> (or its `own` body), its {slots} filled; a missing one shows. */
+/** Words of an event's own: both texts of the kind, or its body alone under the kind's title. */
+interface OwnWords {
+  wording?: PushText | undefined;
+  body?: string | undefined;
+}
+
 /** Slots a push may leave out. */
 const OPTIONAL: Record<string, string> = { reason: '' };
 
+/** ar.json notifications.<kind> under the event's own words; a missing slot stays visible. */
 export function pushText(
   kind: AnyPushKind,
   vars: Record<string, string | number>,
-  own?: string,
+  { wording, body }: OwnWords = {},
 ): PushText {
-  const t = ar.notifications[kind];
+  const t = { ...ar.notifications[kind], ...(body ? { body } : {}), ...wording };
   // An optional slot (a teacher's cancel reason): absent → nothing, never a literal «{reason}».
   const all = { ...OPTIONAL, ...vars };
-  return { title: fill(t.title, all), body: fill(own ?? t.body, all) };
+  return { title: fill(t.title, all), body: fill(t.body, all) };
 }
 
 /** A data-only message (the lesson call and its cancel) has no title, body, sound or channel. */

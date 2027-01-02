@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aLesson, timing } from './lesson-attend.builder';
+import { aLesson, GUARDIAN_PROFILE, TEACHER_PROFILE, timing } from './lesson-attend.builder';
 import { fakeAttend, snapshotOf } from './lesson-attend.fakes';
 
 const NOW = timing('11:50:00').now;
@@ -25,6 +25,20 @@ describe('LessonAttendService.runOnce', () => {
     expect(await f.service.runOnce(NOW)).toEqual({ lessons: 2, targets: 3 });
     const subjects = f.notifyProfiles.mock.calls.map(([t]) => t.subject);
     expect(subjects).toEqual(['lesson:l-1:1', 'lesson:l-1:1', 'lesson:l-2:1']);
+  });
+
+  it('a family asked about the lesson this one took the place of is not asked again', async () => {
+    const before: [string, string[]][] = [['l-1', ['l-0']]];
+    const key = `lesson_attend_ring:lesson:l-0:1:${GUARDIAN_PROFILE}`;
+    const rungFor = async (told: string[]) => {
+      const f = fakeAttend({ lessons: [aLesson().build()], before, told });
+      await f.service.runOnce(NOW);
+      expect(f.sameHour.before).toHaveBeenCalledWith(['l-1']);
+      expect(f.told).toHaveBeenCalledWith([key]);
+      return f.notifyProfiles.mock.calls.flatMap(([t]) => t.profileIds);
+    };
+    expect(await rungFor([key])).toEqual([TEACHER_PROFILE]);
+    expect(await rungFor([])).toEqual([TEACHER_PROFILE, GUARDIAN_PROFILE]);
   });
 
   it('reads up to the longer of the reminder lead and the first ring', async () => {

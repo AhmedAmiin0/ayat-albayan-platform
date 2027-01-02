@@ -56,6 +56,19 @@ describe('availability calls (R-TCH-02)', () => {
     );
   });
 
+  it('sends PUT of one time-off with its new days', async () => {
+    const { client, request } = clientAnswering(timeOff);
+    const edited = availabilityCalls(client).editTimeOff({ id: ID, timeOffId: OFF }, span);
+    await expect(edited).resolves.toEqual(timeOff);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        method: 'PUT',
+        path: `/teachers/${ID}/time-off/${OFF}`,
+        body: span,
+      }),
+    );
+  });
+
   it('sends DELETE of one time-off and answers nothing', async () => {
     const { client, request } = clientAnswering(undefined);
     const removed = availabilityCalls(client).removeTimeOff({ id: ID, timeOffId: OFF });

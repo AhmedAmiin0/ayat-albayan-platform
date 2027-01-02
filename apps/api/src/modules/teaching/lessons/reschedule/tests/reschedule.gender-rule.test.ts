@@ -34,9 +34,9 @@ const NEW_RULE = {
   ...{ durationMin: 60 as const, startsOn: '2026-10-12' },
 };
 
-function setup(fit: TeacherFit) {
-  vi.mocked(teachers.get).mockResolvedValue({ meeting_link: null } as never);
-  const deps = fakeStore(lessonRow());
+function setup(fit: TeacherFit, lesson = lessonRow()) {
+  vi.mocked(teachers.get).mockImplementation(async (id) => ({ id, meeting_link: null }) as never);
+  const deps = fakeStore(lesson);
   const one = new RescheduleOneService(deps.store, teachers, checker, fit);
   const planner = new RulePlanner(rules, teachers, readerOf(LessonsSettings), fit);
   const series = new RescheduleRuleService(deps.store, planner, checker);
@@ -74,6 +74,15 @@ describe('moving a lesson never gives a girl a man (R-OPEN)', () => {
     await expect(t.one()).resolves.toBeDefined();
     await expect(t.series(TEACHER_ID)).resolves.toBeDefined();
     expect(t.writer.apply).toHaveBeenCalledTimes(2);
+  });
+
+  it('the day her own teacher is back is no new pair, another man still is', async () => {
+    const away = { teacher_id: OTHER_TEACHER_ID, stand_in_for: TEACHER_ID };
+    const back = setup(aManForAGirl(TEACHER_ID, [STUDENT_ID]), lessonRow(away));
+    await expect(back.one(TEACHER_ID)).resolves.toBeDefined();
+    const third = '00000000-0000-4000-8000-0000000000bc';
+    const t = setup(aManForAGirl(third, [STUDENT_ID]), lessonRow(away));
+    await expect(t.one(third)).rejects.toMatchObject(REFUSED);
   });
 
   it('a new time for a lesson in its place is saved with the teacher it has', async () => {

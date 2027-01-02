@@ -55,6 +55,7 @@ DashboardModule
 DbModule
 DiscoveryModule
 DriveBackupModule
+DriveCopiesModule
 EventListenersModule
 EventsModule
 EvolutionConfigModule
@@ -75,6 +76,8 @@ GoogleSyncCoreModule
 GoogleSyncModule
 GuardiansModule
 HealthModule
+HrConfigModule
+HrGateModule
 InboundCatchUpModule
 InboxJobsModule
 InboxModule
@@ -117,8 +120,11 @@ MetaAppsModule
 ModerationModule
 NotificationRulesModule
 NumbersModule
+OfficePapersModule
 OwnNumbersModule
+OwnPapersModule
 PageMarksModule
+PaperKindsModule
 PaymentsModule
 PayoutsModule
 PeopleEditModule
@@ -132,6 +138,7 @@ ProfileCourseModule
 PublicConfigModule
 PushModule
 PushReceiptsModule
+PushedBeforeModule
 ReceivablesModule
 RecordingsModule
 RemindersModule
@@ -167,6 +174,7 @@ SalesStudentsModule
 SalesStudentsSharedModule
 SalesTeacherAssignModule
 SalesTeacherOverviewModule
+SameHourModule
 SaveNumberModule
 SavedRepliesModule
 ScheduleNoticesModule
@@ -177,6 +185,21 @@ ShortLinksAdminModule
 ShortLinksModule
 SignInModule
 SlotsModule
+StaffAccessModule
+StaffContractsModule
+StaffDepartmentsModule
+StaffEndingModule
+StaffFileModule
+StaffImportModule
+StaffListModule
+StaffMeModule
+StaffModule
+StaffPaperRemindersModule
+StaffPapersModule
+StaffPapersPartsModule
+StaffRecordsModule
+StaffShownModule
+StandInModule
 StartDateEditModule
 StickersModule
 StorageModule
@@ -195,6 +218,7 @@ TeacherEarningsModule
 TeacherLinkModule
 TeacherMeModule
 TeacherReportsModule
+TeacherStudentScopeModule
 TeacherStudentsModule
 TeachersModule
 TemplateAuthorModule

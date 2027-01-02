@@ -2,6 +2,7 @@ import { parseIdentifier } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { AUTH_GATE, SUBJECT_STORE, type AuthGate, type ProfileRec, type StudentRec, type SubjectStore } from '@/modules/people/sign-in/sign-in.ports';
 import type { CodeTarget } from '@/modules/people/sign-in/codes/code-issuer';
+import { StaffLoginRule } from '@/modules/people/staff';
 import { isStaff } from '@/modules/people/sign-in/sign-in.roles';
 
 /** Whose password a forgot / reset identifier names, and where its code goes (a phone ON FILE only). */
@@ -19,6 +20,7 @@ export class PasswordTargets {
   constructor(
     @Inject(SUBJECT_STORE) private readonly subjects: SubjectStore,
     @Inject(AUTH_GATE) private readonly auth: AuthGate,
+    private readonly staffFiles: StaffLoginRule,
   ) {}
 
   async resolve(raw: string): Promise<PasswordTarget | null> {
@@ -35,10 +37,14 @@ export class PasswordTargets {
     if (!student) return null;
     if (student.profileId) {
       const login = await this.subjects.profileById(student.profileId);
-      if (!login || login.disabled) return null;
+      if (!login || (await this.isShut(login))) return null;
     }
     const purpose = student.profileId ? 'reset_password' : 'set_password';
     return { kind: 'student', student, code: { purpose, subject: { kind: 'student', id: student.id }, phone: student.guardianPhone } };
+  }
+
+  private async isShut(login: ProfileRec): Promise<boolean> {
+    return login.disabled || this.staffFiles.keepsFromFamily(login);
   }
 
   private async staff(id: { kind: 'email' | 'phone' | 'username'; value: string }): Promise<ProfileRec | null> {

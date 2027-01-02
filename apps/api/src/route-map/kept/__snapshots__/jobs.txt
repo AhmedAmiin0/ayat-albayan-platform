@@ -35,6 +35,7 @@ recording-maintenance RecordingMaintenanceJob kick=-
 reminders RemindersJob kick=-
 report-pdf ReportPdfJob kick=kick
 short-link-expiry LinkExpiryJob kick=-
+staff-paper-reminders StaffPaperRemindersJob kick=-
 student-expiry StudentExpiryJob kick=-
 subscription-alerts AlertsJob kick=-
 template-boot-check TemplateVerifier kick=-

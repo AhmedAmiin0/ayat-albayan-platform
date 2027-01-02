@@ -34,7 +34,7 @@ describe('teacher student file calls', () => {
     const { client, request } = clientAnswering(HEAD);
     await expect(teacherStudentFileCalls(client).head(ID)).resolves.toEqual(HEAD);
     expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({ path: `/teachers/me/students/${ID}` }),
+      expect.objectContaining({ path: `/teachers/me/students/${ID}?with=given_to_stand_in` }),
     );
   });
 
@@ -45,8 +45,8 @@ describe('teacher student file calls', () => {
     await expect(calls.attendance({ studentId: ID, month: '2026-11' })).resolves.toEqual(TABLE);
     await calls.attendance({ studentId: ID, month: undefined });
     expect(request.mock.calls).toEqual([
-      [expect.objectContaining({ path: `${log}?month=2026-11&with=reports_left` })],
-      [expect.objectContaining({ path: `${log}?with=reports_left` })],
+      [expect.objectContaining({ path: `${log}?month=2026-11&with=given_to_stand_in%2Creports_left` })],
+      [expect.objectContaining({ path: `${log}?with=given_to_stand_in%2Creports_left` })],
     ]);
   });
 

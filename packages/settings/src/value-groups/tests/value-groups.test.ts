@@ -4,6 +4,7 @@ import {
   EDITABLE_VALUE_KEYS,
   isEditableValueKey,
   OWN_EDITOR_KEYS,
+  OWN_PAGE_KEYS,
   OWNED_VALUE_GROUPS,
   VALUE_CONFIRM,
   VALUE_GROUP_IDS,
@@ -14,12 +15,14 @@ import {
 describe('«القيم» groups', () => {
   const owned: readonly string[] = Object.values(OWNED_VALUE_GROUPS).flat();
 
-  it('place every settings key exactly once: 77 editable, 1 with its own editor, 26 owned', () => {
+  it('place every settings key exactly once: 77 editable, 1 with its own editor, 26 owned, 14 on their own page', () => {
     expect(EDITABLE_VALUE_KEYS).toHaveLength(77);
     expect(OWN_EDITOR_KEYS).toEqual(['gender_rule']);
+    expect(OWN_PAGE_KEYS).toHaveLength(14);
     expect(owned).toHaveLength(26);
     const shown = VALUE_GROUP_IDS.flatMap(valueGroupKeys);
-    expect([...shown, ...owned].sort()).toEqual([...SETTING_KEYS].sort());
+    const placed = [...shown, ...owned, ...OWN_PAGE_KEYS];
+    expect(placed.sort()).toEqual([...SETTING_KEYS].sort());
   });
 
   it('open «الجدول والحلقات» with who teaches the girls, which the common save never writes', () => {
@@ -29,7 +32,7 @@ describe('«القيم» groups', () => {
   });
 
   it('never let «القيم» edit a module-owned key', () => {
-    for (const key of owned) expect(isEditableValueKey(key)).toBe(false);
+    for (const key of [...owned, ...OWN_PAGE_KEYS]) expect(isEditableValueKey(key)).toBe(false);
     expect(isEditableValueKey('not_a_key')).toBe(false);
     expect(isEditableValueKey('booking_horizon_weeks')).toBe(true);
   });

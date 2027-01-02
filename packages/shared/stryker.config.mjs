@@ -1,8 +1,10 @@
-// The CRM decisions (docs/77 §4, §5) and what decides a mark in a quiz.
+// The CRM decisions (docs/77 §4, §5), what decides a mark in a quiz and the dates of a staff file
+// (docs/83 §6).
 import { mutationConfig, NO_LOGIC } from '@ab/testing/stryker';
 
 const UNIT = 'src/messaging/chat/crm';
 const QUIZZES = 'src/learning/quizzes';
+const STAFF = 'src/people/staff';
 
 export const DECISIONS = [
   `${UNIT}/contacts/contact-links.ts`,
@@ -34,6 +36,12 @@ export const DECISIONS = [
   'src/messaging/chat/reply-window/reply-window.ts',
   `${QUIZZES}/**/*.ts`,
   `!${QUIZZES}/schemes/ready-kinds.ts`,
+  `${STAFF}/papers/last-day/last-day.ts`,
+  `${STAFF}/papers/last-day/has-left.ts`,
+  `${STAFF}/papers/paper-state/paper-state.ts`,
+  `${STAFF}/papers/reminders/reminders-due.ts`,
+  `${STAFF}/papers/papers-chip/papers-chip.ts`,
+  `${STAFF}/records/contracts/contract-state.ts`,
   ...NO_LOGIC,
 ];
 

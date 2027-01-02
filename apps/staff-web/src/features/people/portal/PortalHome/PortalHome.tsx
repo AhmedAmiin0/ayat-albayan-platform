@@ -1,8 +1,7 @@
 import type { PortalHome as Home } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { EmptyState, t, portalHomeQuery, QueryState } from '@ab/web-kit';
-import { MeTestChip } from '@/features/people/test-accounts';
+import { EmptyState, t, portalHomeQuery, QueryState, MeTestChip } from '@ab/web-kit';
 import { ChildView } from '@/features/people/portal/child/ChildView';
 import { GuardianHome } from '@/features/people/portal/home/GuardianHome';
 

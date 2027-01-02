@@ -27,6 +27,7 @@ export function lessonRow(id: string, starts_at: string, over: Over = {}): Atten
     instant: false,
     makeup_of_id: null,
     rescheduled_from_id: null,
+    stand_in_for: null,
     time_edit_was: null,
     moved_from: null,
     moved_to: [],
@@ -64,7 +65,8 @@ export const octoberLessons = (): AttendanceLessonRow[] => [
   lessonRow('byTeacher', '2026-10-13T15:00:00+00:00', { status: 'cancelled_by_teacher', cancel_reason: 'سفر المعلمة' }),
   lessonRow('byAdmin', '2026-10-11T15:00:00+00:00', { status: 'cancelled_by_admin', cancel_reason: 'عطلة' }),
   lessonRow('moved', '2026-10-06T15:00:00+00:00', {
-    status: 'rescheduled', cancel_reason: 'طلب الأسرة', moved_to: [{ starts_at: MOVED_TO }],
+    status: 'rescheduled', cancel_reason: 'طلب الأسرة',
+    moved_to: [{ starts_at: MOVED_TO, teacher_id: TEACHER_ROW, stand_in_for: null }],
   }),
   lessonRow('trial', '2026-09-30T21:30:00+00:00', { rule: { ...RULE, package: 'trial' }, rescheduled_from_id: 'moved0', attendance: 'on_time' }),
 ];

@@ -7,6 +7,7 @@ import type { AuthUser } from '@/common/auth/verify-token';
 import { TeachersModule } from '@/modules/people/teachers/teachers.module';
 import { TeachersRepo } from '@/modules/people/teachers/teachers.repo';
 import { AvailabilityRepo } from './availability.repo';
+import { DaysOffBell } from './days-off-bell';
 
 const OWN = '6f1c2b8e-0d0a-4c8e-9a51-2a6b0f6d9e11';
 const OTHER = '7a2d3c9f-1e1b-4d9f-8b62-3b7c1a7e0f22';
@@ -49,9 +50,10 @@ describe('AvailabilityController (R-TCH-02)', () => {
       .useValue(teachers)
       .overrideProvider(AvailabilityRepo)
       .useValue(availability)
+      .overrideProvider(DaysOffBell)
+      .useValue({ saved: vi.fn() })
       .compile();
-    app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
-    await app.init();
+    app = await mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter()).init();
     await app.getHttpAdapter().getInstance().ready();
   });
   afterAll(() => app.close());
@@ -106,11 +108,8 @@ describe('AvailabilityController (R-TCH-02)', () => {
       const slots = [{ ...SLOT, end_time: '15:00' }];
       const res = await call('admin', { method: 'PUT', url: `/teachers/${OWN}/availability`, payload: { slots } });
       expect(res.statusCode).toBe(400);
-      expect(res.json().issues[0]).toEqual({
-        path: 'slots.0.end_time',
-        message: 'end_before_start',
-        code: 'custom',
-      });
+      const wrong = { path: 'slots.0.end_time', message: 'end_before_start', code: 'custom' };
+      expect(res.json().issues[0]).toEqual(wrong);
     });
   });
 
@@ -119,8 +118,8 @@ describe('AvailabilityController (R-TCH-02)', () => {
 
     it('POST creates with the actor as created_by', async () => {
       availability.insertTimeOff.mockResolvedValue({ id: OFF });
-      const res = await call('teacher', { method: 'POST', url, payload: OFF_BODY });
-      expect(res.statusCode).toBe(201);
+      const add = { method: 'POST', url, payload: OFF_BODY } as const;
+      expect((await call('teacher', add)).statusCode).toBe(201);
       expect(availability.insertTimeOff).toHaveBeenCalledWith({
         teacherId: OWN,
         actorId: USERS['teacher']?.id,

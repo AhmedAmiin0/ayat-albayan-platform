@@ -39,6 +39,15 @@ const keepsRole = (input: UserUpdate): boolean => input.role_id === null && !inp
 const namesRecord = (input: UserUpdate): boolean =>
   input.linked_id !== undefined || input.new_teacher !== undefined;
 const DEFAULT_TZ = 'Asia/Riyadh';
+/** The codes go to the number, the links to the email. */
+const changesSignIn = (input: UserUpdate, before: UserRow): boolean =>
+  (['phone_e164', 'email'] as const).some(
+    (key) => input[key] !== undefined && input[key] !== before[key],
+  );
+
+/** A record that is there brings its own number, and a code sent to it opens the linked login. */
+const isExistingRecord = (record: RecordLink | undefined): boolean =>
+  Boolean(record?.request.linked_id);
 
 /** The record a request names, linked with the profile's phone and zone after the patch. */
 function recordLink(before: UserRow, ctx: { input: UserUpdate; to: UserRow['role'] }) {
@@ -78,6 +87,9 @@ export class UsersUpdateService {
       this.assertSafe({ moved, actor, self: id === actor.id });
     }
     const record = this.recordOf({ input, before, to: chosen?.choice.role });
+    await this.access.assertMayLink(actor, record);
+    if (changesSignIn(input, before) || isExistingRecord(record))
+      await this.access.assertMayChangeSignIn(actor, id);
     await this.writer.check(id, input, record);
     await this.writer.write(id, { patch, input, record, before });
     if (chosen) this.journal.forget();

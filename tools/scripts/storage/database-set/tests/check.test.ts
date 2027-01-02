@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { runCheck } from '../testing/run-check.ts';
+import { policiesBut, runCheck } from '../testing/run-check.ts';
 
 const NO_VALUE = (keys: Readonly<Record<string, string>>, log: string): readonly string[] =>
   Object.entries(keys)
@@ -14,9 +14,10 @@ test('live: green when the rules of live messages stand, both tables are told an
 });
 
 for (const [name, sql, sentence] of [
-  ['the inbox has no rule', { pg_policies: 'presence_watch\npresence_track' }, /inbox_staff_read/],
-  ['nobody may watch', { pg_policies: 'inbox_staff_read\npresence_track' }, /presence_watch/],
-  ['nobody may show up', { pg_policies: 'inbox_staff_read\npresence_watch' }, /presence_track/],
+  ['the inbox has no rule', { pg_policies: policiesBut('inbox_staff_read') }, /inbox_staff_read/],
+  ['nobody may watch', { pg_policies: policiesBut('presence_watch') }, /presence_watch/],
+  ['nobody may show up', { pg_policies: policiesBut('presence_track') }, /presence_track/],
+  ['the staff pages hear nothing', { pg_policies: policiesBut('hr_staff_read') }, /hr_staff_read/],
   ['a table is not told', { pg_publication_tables: 'channel_messages' }, /wa_calls/],
   ['a migration is missing', { schema_migrations: '1\n2' }, /migrations/],
   ['one more ran than stands in the folder', { schema_migrations: '1\n2\n3\n4' }, /migrations/],

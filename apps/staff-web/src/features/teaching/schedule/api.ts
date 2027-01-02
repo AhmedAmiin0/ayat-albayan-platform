@@ -124,8 +124,9 @@ export function conflictsOf(error: unknown): Conflict[] | null {
   return Array.isArray(body.conflicts) ? (body.conflicts as Conflict[]) : [];
 }
 
-// Every lesson/booking domain code (lessons.error.*, booking.error.*), with the drawer's own wording on top.
+// Every stand-in, booking and lesson code, with the drawer's own wording on top.
 export const LESSON_ERROR_TEXT: Readonly<Record<string, string>> = {
+  ...t.hr.standIn.errors,
   ...t.booking.error,
   ...t.lessons.error,
   invalid_transition: t.lessons.invalidTransition,

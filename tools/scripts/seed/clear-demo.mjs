@@ -3,7 +3,8 @@
 // that is rolled back, so the counts are exact and a blocker shows up without touching data.
 // --apply commits. Rows the app attached to demo people are never deleted or detached: NO ACTION
 // FKs (lessons, rules, payments…) make the delete fail, and SET NULL dependents (messages, trial
-// rules, applicants: SET_NULL_DEPENDENTS) are counted first. Either way it refuses and rolls back.
+// rules, applicants, staff files: SET_NULL_DEPENDENTS) are counted first. Either way it refuses
+// and rolls back.
 import postgres from 'postgres';
 import {
   allowedTarget,
@@ -20,6 +21,9 @@ if (!allowedTarget(url, process.argv)) {
 const apply = process.argv.includes('--apply');
 
 const DEMO_IDS = {
+  job_applicants: (tx, s) => tx`
+    select id from public.job_applicants
+    where phone_e164 = any(${tx.array(s.applicantPhones)}) and notes = ${s.note}`,
   leads: (tx, s) => tx`
     select id from public.leads
     where phone_e164 = any(${tx.array(s.leadPhones)}) and qualification ->> 'demo' = 'true'`,
@@ -28,6 +32,9 @@ const DEMO_IDS = {
   teachers: (tx, s) => tx`
     select id from public.teachers
     where phone_e164 = any(${tx.array(s.teacherPhones)}) and display_name_en like ${`%${s.teacherNameSuffix}`}`,
+  students: (tx, s) => tx`
+    select st.id from public.students st join public.guardians g on g.id = st.guardian_id
+    where st.notes = ${s.note} and g.phone_e164 || '|' || st.name = any(${tx.array(s.studentKeys)})`,
   // The demo channels' messages: a reply (reply_to_id) only ever quotes its own channel.
   channel_messages: (tx, s) => tx`
     select id from public.channel_messages where channel_id in (${demoChannels(tx, s)})`,
@@ -42,7 +49,7 @@ const demoChannels = (tx, s) => tx`
 const DELETES = {
   job_applicants: (tx, s) => tx`
     delete from public.job_applicants
-    where phone_e164 = any(${tx.array(s.applicantPhones)}) and notes = ${s.note} returning id`,
+    where id in (${DEMO_IDS.job_applicants(tx, s)}) returning id`,
   leads: (tx, s) =>
     tx`delete from public.leads where id in (${DEMO_IDS.leads(tx, s)}) returning id`,
   student_assistants: (tx, s) => tx`
@@ -62,10 +69,8 @@ const DELETES = {
     delete from public.channel_messages where channel_id in (${demoChannels(tx, s)}) returning id`,
   student_channels: (tx, s) => tx`
     delete from public.student_channels where id in (${demoChannels(tx, s)}) returning id`,
-  students: (tx, s) => tx`
-    delete from public.students st using public.guardians g
-    where g.id = st.guardian_id and st.notes = ${s.note}
-      and g.phone_e164 || '|' || st.name = any(${tx.array(s.studentKeys)}) returning st.id`,
+  students: (tx, s) =>
+    tx`delete from public.students where id in (${DEMO_IDS.students(tx, s)}) returning id`,
   // The seed writes only the main numbers (the mirror trigger); a second number was linked in the app: refuse.
   guardian_phones: async (tx, s) => {
     const [{ n }] = await tx`

@@ -22,7 +22,7 @@ describe('the write of a new trial date', () => {
   });
 
   it('a move: compare-and-set from the status read, the lesson keeps the plan’s link, the old row’s rule and students', () => {
-    const p = movePick({ payload: PAYLOAD, actorId: 'a1', old: OLD, lessonId: 'new' });
+    const p = movePick({ payload: PAYLOAD, actorId: 'a1', old: OLD, lessonId: 'new', keepsYes: false });
     expect(p?.change?.changes).toEqual([{ id: 'old', from_status: 'confirmed', to_status: 'rescheduled', chargeable: false }]);
     expect(p?.change?.lessons).toEqual([
       { id: 'new', rule_id: 'r1', teacher_id: 't2', starts_at: '2026-10-04T14:00:00.000Z', ends_at: '2026-10-04T14:30:00.000Z', meeting_link: 'https://meet.jit.si/x', override_reason: null, rescheduled_from_id: 'old', student_ids: ['s1', 's2'] },
@@ -38,13 +38,13 @@ describe('the write of a new trial date', () => {
   });
 
   it('a move queues the confirmation of the new lesson per known guardian only', () => {
-    const p = movePick({ payload: PAYLOAD, actorId: 'a1', old: OLD, lessonId: 'new' });
+    const p = movePick({ payload: PAYLOAD, actorId: 'a1', old: OLD, lessonId: 'new', keepsYes: false });
     expect(p?.change?.messages).toEqual([
       { guardian_id: 'g1', phone_e164: '+966500000001', template_key: 'booking_confirmation', template_params: { '1': 'سهيلة' }, lesson_id: 'new', dedup_key: 'booking_confirmation:new:g1' },
     ]);
   });
 
   it('a plan with no lesson moves nothing', () => {
-    expect(movePick({ payload: { ...PAYLOAD, lessons: [] }, actorId: 'a1', old: OLD, lessonId: 'new' })).toBeNull();
+    expect(movePick({ payload: { ...PAYLOAD, lessons: [] }, actorId: 'a1', old: OLD, lessonId: 'new', keepsYes: false })).toBeNull();
   });
 });

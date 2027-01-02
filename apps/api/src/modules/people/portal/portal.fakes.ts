@@ -85,7 +85,7 @@ export async function portalApp() {
       family_meetings_in_app: false,
     })),
     ahead: vi.fn(async () => [lessonRow()]),
-    one: vi.fn(async (): Promise<PortalOneLesson | null> => lessonRow()),
+    one: vi.fn<PortalLessonsRepo['one']>(async () => lessonRow()),
     override: vi.fn(async (): Promise<string | null> => null),
     requests: vi.fn(async (): Promise<PortalRequestRow[]> => []),
   };

@@ -1,4 +1,4 @@
-import { lessonStatusLabel, lessonStatusLook } from '@ab/client-core';
+import { lessonStatusLabel, lessonStatusLook, type ShownStatus } from '@ab/client-core';
 import type { LessonStatus } from '@ab/catalog';
 import type { StatusStyle } from '@ab/money';
 import { t } from '@ab/mobile-kit';
@@ -18,17 +18,26 @@ export interface LessonStatusText {
   /** The academy asks for confirmation, so needs-confirmation and the confirm actions exist. */
   required: boolean;
   /** A row chip's short word, which depends on whether confirmation is required. */
-  word: (status: LessonStatus) => string;
+  word: (status: ShownStatus) => string;
   /** The full word for detail heads and spoken labels. */
-  label: (status: LessonStatus) => string;
+  label: (status: ShownStatus) => string;
   /** The chip's tone and glyph: neutral for a scheduled lesson that needs no confirmation. */
-  look: (status: LessonStatus) => StatusStyle;
+  look: (status: ShownStatus) => StatusStyle;
 }
 
 /** The words and look for `required` (OFF, a scheduled lesson is just upcoming). */
 export function lessonStatusText(required: boolean): LessonStatusText {
-  const short = { labels: shortLabels, upcoming: t.lessons.noConfirm.scheduledShort };
-  const long = { labels: t.enums.lessonStatus, upcoming: t.lessons.noConfirm.scheduled };
+  const { noConfirm, givenAway } = t.lessons;
+  const short = {
+    labels: shortLabels,
+    upcoming: noConfirm.scheduledShort,
+    givenAway: givenAway.short,
+  };
+  const long = {
+    labels: t.enums.lessonStatus,
+    upcoming: noConfirm.scheduled,
+    givenAway: givenAway.full,
+  };
   return {
     required,
     word: (status) => lessonStatusLabel(status, required, short),

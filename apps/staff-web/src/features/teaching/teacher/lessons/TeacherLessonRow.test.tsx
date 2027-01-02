@@ -65,6 +65,13 @@ describe('TeacherLessonRow', () => {
     expect(li.queryByRole('link')).toBeNull();
   });
 
+  it('given to somebody else at its hour: the row says so and never that it moved', () => {
+    const given = { ...L, status: 'rescheduled' as const, given_to_stand_in: true };
+    const li = row('2026-10-04T10:00:00.000Z', given);
+    expect(li.getByText(t.lessons.givenAway.full)).toBeTruthy();
+    expect(li.queryByText(t.enums.lessonStatus.rescheduled)).toBeNull();
+  });
+
   it('one of two reports sent: the button stays, names who is left and opens that form', () => {
     const report = { id: 'r', status: 'submitted' as const, sent_at: '2026-10-04T14:50:00.000Z' };
     const students = [

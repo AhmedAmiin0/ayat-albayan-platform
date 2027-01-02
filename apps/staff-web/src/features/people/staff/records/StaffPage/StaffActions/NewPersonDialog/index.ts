@@ -1,0 +1,1 @@
+export { NewPersonDialog } from './NewPersonDialog';

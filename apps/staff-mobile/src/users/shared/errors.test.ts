@@ -16,6 +16,12 @@ describe('user errors', () => {
       expect(text).not.toBe(t.users.errors.generic);
     }
   });
+  it('names the right that a person with a staff file needs, as the roles page writes it', () => {
+    const refused = { code: 'permission_not_held', permission: 'staff.papers' };
+    const text = userErrorText(new ApiError(403, refused));
+    expect(text).toBe(t.users.needsRight['staff.papers']);
+    expect(text).toContain(`«${t.permissions.items['staff.papers']}»`);
+  });
   it('falls back to the generic message', () => {
     expect(userErrorText(new ApiError(500, { code: 'weird' }))).toBe(t.users.errors.generic);
     expect(userErrorText(new ApiError(500, null))).toBe(t.users.errors.generic);

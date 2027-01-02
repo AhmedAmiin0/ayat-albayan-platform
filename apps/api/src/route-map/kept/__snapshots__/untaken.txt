@@ -23,6 +23,7 @@ FollowUpsModule FollowUpsJob
 HealthModule GivenUpJob
 HealthModule GivenUpWorkListener
 HealthModule JobWatchJob
+HrGateModule HrPartGuard
 InboundCatchUpModule InboundCatchUpJob
 InboxJobsModule InboxAutoAssignJob
 InboxJobsModule InboxSnoozeWakeJob
@@ -46,9 +47,11 @@ RemindersModule RemindersJob
 ReportPageModule ReportPublicLimit
 ReportPdfModule PaperBellListener
 ScheduleNoticesModule ScheduleNotices
+ScheduleNoticesModule StandInNotices
 ScriptRelayModule RelayLimit
 ShortLinksAdminModule GateLimit
 ShortLinksAdminModule LinkExpiryJob
+StaffPaperRemindersModule StaffPaperRemindersJob
 StorageModule APP_INTERCEPTOR = UploadClientInterceptor
 StudentChannelsModule LessonRoomListener
 StudentRecordingsModule RecordingMaintenanceJob
