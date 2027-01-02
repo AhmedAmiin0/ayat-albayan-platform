@@ -6,6 +6,7 @@ import {
   lessonStatuses,
   moment,
   ruleRow,
+  siblingRow,
   teacherRow,
 } from '../lesson-rows';
 import type { PlainWorld } from './plain-world.types';
@@ -35,10 +36,8 @@ const daily = (statuses: string[], kinds: Kind[], sign: '-' | '+'): Plan[] =>
 export async function plainWorld(tx: Tx): Promise<PlainWorld> {
   const teacher = await teacherRow(tx, { rate45: 70 });
   const assigned = await teacherRow(tx);
-  const [child, second] = [
-    await childRow(tx, { teacher: assigned }),
-    await childRow(tx, { teacher: assigned }),
-  ];
+  const child = await childRow(tx, { teacher: assigned });
+  const second = await siblingRow(tx, child);
   const write = async ({ at, ...plan }: Plan, children: string[]) =>
     lessonRow(tx, { ...plan, teacher, children, at: await moment(tx, at) });
   const kinds = await kindsOf(tx, teacher);

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CourseCardModule } from '@/modules/teaching/booking/card';
 import { CourseExtendModule } from '@/modules/teaching/booking/extend';
 import { InstantModule } from '@/modules/teaching/booking/instant';
+import { LessonPlacesModule } from '@/modules/teaching/booking/core/lesson-places';
 import { SlotsModule } from '@/modules/teaching/booking/plan';
 import { ProfileCourseModule } from '@/modules/teaching/booking/profile';
 import { SalesBookingModule } from '@/modules/teaching/booking/sales/booking';
@@ -21,7 +22,7 @@ import { MakeupCandidates } from './core/makeup/makeup-candidates.service';
   imports: [
     ...[BookingSharedModule, SlotsModule, InstantModule, SalesBookingModule, SalesCourseModule],
     ...[CourseChangeModule, ProfileCourseModule, CourseCardModule, CourseExtendModule],
-    TrialDateModule,
+    ...[TrialDateModule, LessonPlacesModule],
   ],
   controllers: [BookingController, BookingExtrasController],
   providers: [MakeupCandidates],

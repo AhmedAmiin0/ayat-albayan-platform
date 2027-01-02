@@ -1,6 +1,7 @@
 import {
   courseDaysFit,
   courseDaysPerWeek,
+  courseLessonCount,
   isCourseRule,
   type BookingRequest,
   type CourseBlock,
@@ -45,6 +46,10 @@ function subscriptionProblem(req: CourseFacts['req'], sub: CourseSubscription): 
   return null;
 }
 
+/** Its own course, or a date for every lesson on another student's course (R-SCH-13). */
+const isBooked = (sub: CourseSubscription, booked: boolean): boolean =>
+  booked || courseLessonCount(sub) <= 0;
+
 /** Does a weekly course of the student run on any day of [from, to] (to null = open-ended)? */
 export function courseOverlaps(rules: readonly CourseRule[], span: { from: string; to: string | null }): boolean {
   return rules.some(
@@ -65,7 +70,7 @@ export function courseProblem({ req, sub, rules, endsOn, booked }: CourseFacts):
   if (!sub) return problem(HttpStatus.CONFLICT, 'subscription_required');
   const bad = subscriptionProblem(req, sub);
   if (bad) return bad;
-  if (booked) return problem(HttpStatus.CONFLICT, 'course_exists');
+  if (isBooked(sub, booked)) return problem(HttpStatus.CONFLICT, 'course_exists');
   if (endsOn === null) return problem(HttpStatus.BAD_REQUEST, 'no_occurrences');
   if (courseOverlaps(rules, { from: req.startsOn, to: endsOn })) return problem(HttpStatus.CONFLICT, 'course_exists');
   return null;
@@ -88,6 +93,6 @@ type BlockFacts = {
 export function courseBlock(facts: BlockFacts): CourseBlock | null {
   if (!facts.sub) return 'subscription_required';
   if (!facts.anyCount && courseDaysPerWeek(facts.sub) === null) return 'custom_count_admin';
-  if (facts.booked) return 'course_exists';
+  if (isBooked(facts.sub, facts.booked)) return 'course_exists';
   return courseOverlaps(facts.rules, { from: facts.today, to: null }) ? 'course_exists' : null;
 }

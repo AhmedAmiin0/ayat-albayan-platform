@@ -3,6 +3,7 @@ import { CONFLICT_KINDS, type Conflict } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
 import { whenIn } from '@/core/lib/clock';
 import { ApiError, t } from '@ab/mobile-kit';
+import { sharedText } from '@/core/course-shared';
 import { isOffline } from '@/core/lib/money/payment-errors';
 import type { StudentLabel as Candidate } from '@ab/shared';
 import { z } from 'zod';
@@ -58,6 +59,8 @@ export function conflictLine(c: Conflict, cycle: ClockCycle, tz: string): string
 // The API names another family's refused file by one of its booked students, beside `code`.
 const codedBody = z.object({ code: z.string(), studentId: id().optional().catch(undefined) });
 
+const textFailure = (text: string): BookFailure => ({ kind: 'error', text });
+
 const invoiceFailure = (text: string, studentId?: string): BookFailure =>
   studentId === undefined ? { kind: 'invoice', text } : { kind: 'familyInvoice', studentId, text };
 
@@ -105,7 +108,8 @@ export function bookFailure(error: unknown, cycle: ClockCycle, tz: string): Book
   if (!(error instanceof ApiError) || !isRecord(error.body)) {
     return { kind: 'error', text: t.common.error };
   }
-  const coded = codedFailure(error.body);
+  const shared = sharedText(error, { cycle, tz });
+  const coded = shared === null ? codedFailure(error.body) : textFailure(shared);
   if (coded) return coded;
   const data = error.status === 409 ? conflictFailure(error.body, cycle, tz) : null;
   return data ?? { kind: 'error', text: t.common.error };

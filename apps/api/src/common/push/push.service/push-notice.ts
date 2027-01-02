@@ -9,7 +9,7 @@ export function noticeOf(target: PushTarget): PushNotice {
   const title = target.title ? { title: target.title } : {};
   const data = { kind: target.kind, ...target.data };
   return {
-    text: { ...pushText(target.kind, target.vars), ...title },
+    text: { ...pushText(target.kind, target.vars, target.body), ...title },
     device: lockScreenText(target),
     data,
     deviceData: { ...data, ...target.deviceData },

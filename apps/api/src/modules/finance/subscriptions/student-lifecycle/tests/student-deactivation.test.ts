@@ -21,6 +21,7 @@ const lessonRow = (status: 'scheduled' | 'completed'): TrialLessonRow => ({
   student_id: 's1',
   attendance: null,
   chargeable: true,
+  counted: true,
   lesson: { status, rule_id: 'r1', instant: false, makeup_of_id: null, rule: { package: 'trial' } },
 });
 

@@ -1,7 +1,6 @@
 import { RefreshControl, ScrollView } from 'react-native';
 import { space } from '@ab/mobile-kit';
 import { AgendaDayView, PeriodGate } from '@/calendar';
-import { heldReportChip } from '@/core/lib/reports';
 import type { TeacherDayProps } from './TeacherDay.types';
 import { useTeacherDay } from './use-teacher-day';
 
@@ -21,7 +20,7 @@ export function TeacherDay(props: TeacherDayProps) {
           available={d.available}
           onReschedule={d.noMove}
           onOpen={props.s.details.open}
-          word={heldReportChip}
+          word={d.word}
         />
       </ScrollView>
     </PeriodGate>

@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { ApiError } from '../lib/http/api';
 import { ensurePushPermission } from './permission';
 import { registerPush, TOKEN_KEY } from './registerPush';
+import { WORDS } from './push-words.fixture';
 import { mockCall } from '@ab/testing/mock-call';
 
 // A role without notifications.push (sales, a classroom assistant): PUT /me/push-tokens answers 403.
@@ -34,7 +35,7 @@ beforeEach(async () => {
 test('a 403 from PUT /me/push-tokens is swallowed: no throw, no warning, no token kept', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   mockApi.onWrite(() => Promise.reject(new ApiError(403, { code: 'forbidden' })));
-  await expect(registerPush()).resolves.toBeUndefined();
+  await expect(registerPush(WORDS)).resolves.toBeUndefined();
   expect(ensurePushPermission).toHaveBeenCalled();
   expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalled();
   expect(warn).not.toHaveBeenCalled();
@@ -45,7 +46,7 @@ test('a 403 from PUT /me/push-tokens is swallowed: no throw, no warning, no toke
 test('any other failure still resolves (dev builds warn why)', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   mockApi.onWrite(() => Promise.reject(new ApiError(500)));
-  await expect(registerPush()).resolves.toBeUndefined();
+  await expect(registerPush(WORDS)).resolves.toBeUndefined();
   expect(warn).toHaveBeenCalledWith('registerPush', expect.any(ApiError));
   warn.mockRestore();
 });

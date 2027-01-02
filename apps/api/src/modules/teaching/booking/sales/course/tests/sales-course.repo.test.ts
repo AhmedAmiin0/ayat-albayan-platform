@@ -52,6 +52,30 @@ describe('SalesCourseQueries', () => {
     await expect(new SalesCourseRepo(t.db).subscription('s1')).rejects.toThrow('duration 50');
   });
 
+  it('subscription: with what is left to book for a student added to another course', async () => {
+    const subs = [{ data: [{ ...SUB, rules: [] }] }];
+    const left = { 'rpc:package_to_book': [{ data: 2 }] };
+    const t = fakeDb({ subscriptions: subs, ...notImported(), ...left });
+    expect(await new SalesCourseRepo(t.db).subscription('s1')).toEqual({ ...SUB, lessons_to_book: 2 });
+    const asked = { p_student: 's1', p_subscription: 'sub1' };
+    expect(t.argsOf('rpc:package_to_book', 'rpc')).toEqual([asked]);
+  });
+
+  it("rules: a place on another student's weekly course is not a course of this one", async () => {
+    const rule = { starts_on: '2026-09-01', ends_on: null, package: '8', status: 'active' };
+    const of = (owner: string) => ({ rule: { ...rule, sub: { student_id: owner } } });
+    const t = fakeDb({ schedule_rule_students: [{ data: [of('s-other'), of('s1')] }] });
+    expect(await new SalesCourseRepo(t.db).rules('s1')).toHaveLength(1);
+  });
+
+  it("courseRules: another family's course is not read (R-SCH-13)", async () => {
+    const t = fakeDb({ schedule_rules: [{ data: [] }] });
+    expect(await new SalesCourseRepo(t.db).courseRules('s1')).toEqual([]);
+    const asked = t.calls.filter((c) => c.method === 'eq').map((c) => c.args);
+    expect(asked).toContainEqual(['sub.student_id', 's1']);
+    expect(String(t.argsOf('schedule_rules', 'select'))).toContain('sub:subscriptions!inner(');
+  });
+
   it('rules: the student’s active rules, flattened', async () => {
     const rule = { starts_on: '2026-09-01', ends_on: null, package: '8', status: 'active' };
     const t = fakeDb({ schedule_rule_students: [{ data: [{ rule }] }, { error: { message: 'down' } }] });
@@ -59,6 +83,7 @@ describe('SalesCourseQueries', () => {
     expect(await q.rules('s1')).toEqual([{ starts_on: '2026-09-01', ends_on: null, package: '8' }]);
     expect(t.calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([
       ['student_id', 's1'],
+      ['counted', true],
       ['rule.status', 'active'],
     ]);
     await expect(q.rules('s1')).rejects.toThrow();

@@ -12,7 +12,8 @@ export function LogoutButton({ className }: { className?: string }) {
       className={className}
       onClick={async () => {
         await signOut(queryClient);
-        await navigate({ to: '/login' });
+        // The session is over: a form that asks before leaving could not save anything any more.
+        await navigate({ to: '/login', ignoreBlocker: true });
       }}
     >
       <Icon name="logout" />

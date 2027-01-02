@@ -4,6 +4,8 @@ import { t, Button } from '@ab/mobile-kit';
 interface SheetActionsProps {
   label: string;
   busy: boolean;
+  /** Nothing to confirm yet: the sheet says why. */
+  disabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   danger?: boolean;
@@ -12,6 +14,7 @@ interface SheetActionsProps {
 export function SheetActions({
   label,
   busy,
+  disabled = false,
   onConfirm,
   onCancel,
   danger = false,
@@ -26,6 +29,7 @@ export function SheetActions({
           variant={danger ? 'danger' : 'primary'}
           label={busy ? t.common.saving : label}
           busy={busy}
+          disabled={disabled}
           onPress={() => (busy ? undefined : onConfirm())}
         />
       </View>

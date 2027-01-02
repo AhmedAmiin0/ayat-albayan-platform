@@ -1,4 +1,5 @@
 // Test fixtures for the lessons tests (not shipped; excluded from the build by *.fakes.ts).
+import type { Attendance } from '@ab/catalog';
 import { vi } from 'vitest';
 import type { ChangeSet, TimeEditChange } from '@/modules/teaching/scheduling/change-set';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -61,6 +62,20 @@ export function lessonRow(over: Partial<LessonRow> = {}): LessonRow {
     proposals: [],
     ...over,
   };
+}
+
+export const OTHER_CHILD = '00000000-0000-4000-8000-0000000000c2';
+
+/**
+ * Two families on a lesson that ran 14:00 to 14:45Z on 2026-10-04 and still waits for the second
+ * child: the report of the first was sent and says `said`.
+ */
+export function halfToldLesson(said: Attendance = 'absent', over: Partial<LessonRow> = {}) {
+  const children = lessonRow().lesson_students.flatMap((s) => [
+    { ...s, attendance: said, report: { id: 'r1', status: 'submitted' as const } },
+    { ...s, student_id: OTHER_CHILD, report: { id: 'r2', status: 'draft' as const } },
+  ]);
+  return lessonRow({ lesson_students: children, ...over });
 }
 
 export const CONTACT = {

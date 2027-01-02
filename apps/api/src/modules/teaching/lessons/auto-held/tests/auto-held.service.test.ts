@@ -14,12 +14,12 @@ import type { OutcomeSettleService } from '@/modules/teaching/lessons/auto-held/
 const SETTLED = { held: 1, absent: 2, unresolved: 3, waiting: 0, skipped: 0, lost: 0 };
 
 const NOW = new Date('2026-11-02T12:00:00Z');
-const KID = { student_id: 'kid', student: { tz: 'Asia/Riyadh' } };
+const KID = { student_id: 'kid', counted: true, student: { tz: 'Asia/Riyadh' } };
 const open = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson => ({
   id,
   status: 'scheduled',
   ends_at: '2026-11-01T15:00:00Z',
-  lesson_students: [{ student_id: 's1', student: { tz: 'Asia/Riyadh' } }],
+  lesson_students: [{ student_id: 's1', counted: true, student: { tz: 'Asia/Riyadh' } }],
   ...over,
 });
 

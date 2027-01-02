@@ -9,6 +9,7 @@ const trialLesson = (student_id: string, status: 'scheduled' | 'completed' | 'no
   student_id,
   attendance: null,
   chargeable: true,
+  counted: true,
   lesson: { status, rule_id: 'r1', instant: false, makeup_of_id: null, rule: { package: 'trial' } },
 });
 

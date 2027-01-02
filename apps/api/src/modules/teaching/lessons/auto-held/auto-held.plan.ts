@@ -1,4 +1,4 @@
-import type { LessonStatus, SubscriptionStatus } from '@ab/catalog';
+import type { Attendance, LessonStatus, ReportStatus, SubscriptionStatus } from '@ab/catalog';
 import { countsOnPackage, isAutoHeldDue, startOfLocalDay } from '@ab/schedule';
 import type { HeldSeats } from './seat';
 
@@ -18,7 +18,12 @@ export interface OpenEndedLesson {
   rule?: { counted_on: string } | null;
   lesson_students: {
     student_id: string;
+    /** false: a free place (R-SCH-13), no package of theirs decides. */
+    counted: boolean;
     student: { tz: string } | null;
+    attendance?: Attendance | null;
+    /** The child's own report, when it was begun. */
+    report?: { status: ReportStatus } | null;
   }[];
 }
 
@@ -66,14 +71,20 @@ interface DueInput {
   graceMs?: number;
 }
 
-const packageStartsOf = (lesson: OpenEndedLesson, { packages, now }: DueInput): (Date | null)[] =>
-  lesson.lesson_students.map((ls) =>
+const countedOf = (lesson: OpenEndedLesson) => lesson.lesson_students.filter((ls) => ls.counted);
+
+/** On a shared lesson a student whose package was stopped never holds up the other's. */
+function packageStartsOf(lesson: OpenEndedLesson, { packages, now }: DueInput): (Date | null)[] {
+  const starts = countedOf(lesson).map((ls) =>
     currentPackageStart(packages, {
       studentId: ls.student_id,
       tz: ls.student?.tz ?? 'UTC',
       at: now,
     }),
   );
+  const running = starts.filter((start) => start !== NEVER);
+  return running.length > 0 ? running : starts;
+}
 
 const isDue = (lesson: OpenEndedLesson, input: DueInput): boolean => {
   const { status, ends_at } = lesson;
@@ -93,6 +104,6 @@ export const packageStudentIds = (lessons: readonly OpenEndedLesson[]): string[]
   ...new Set(
     lessons
       .filter((l) => countsOnPackage(l.rule))
-      .flatMap((l) => l.lesson_students.map((ls) => ls.student_id)),
+      .flatMap((l) => countedOf(l).map((ls) => ls.student_id)),
   ),
 ];

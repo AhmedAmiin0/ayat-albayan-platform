@@ -38,3 +38,22 @@ it('shows a refusal with no word of its own as the generic line on the form line
   fireEvent.click(screen.getByRole('button', { name: words.confirm }));
   await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(words.errors.generic));
 });
+
+it('a course another student shares: says who to take off first, and blocks the confirm', async () => {
+  const tie = { student: 'ليان', startsAt: '2026-11-04T14:00:00.000Z' };
+  mockApi.onRead(async () => {
+    throw new ApiError(409, { code: 'course_unattributed', ...tie });
+  });
+  renderWithClient(<CoursePauseSheet studentId="s-1" onClose={vi.fn()} onDone={vi.fn()} />);
+  expect((await screen.findByRole('alert')).textContent).toContain(tie.student);
+  const confirm = screen.getByRole<HTMLButtonElement>('button', { name: words.confirm });
+  await waitFor(() => expect(confirm.disabled).toBe(true));
+});
+
+it('a shared course whose student has no name still says why the confirm is blocked', async () => {
+  const tie = { student: '', startsAt: null };
+  mockApi.onRead(() => Promise.reject(new ApiError(409, { code: 'course_unattributed', ...tie })));
+  renderWithClient(<CoursePauseSheet studentId="s-1" onClose={vi.fn()} onDone={vi.fn()} />);
+  const line = (await screen.findByRole('alert')).textContent;
+  expect(line).toBe(words.errors.course_unattributed);
+});

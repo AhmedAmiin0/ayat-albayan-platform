@@ -1400,18 +1400,21 @@ export type Database = {
       course_pause_lessons: {
         Row: {
           chargeable_before: boolean;
+          counted_before: boolean;
           kind: string;
           lesson_id: string;
           pause_id: string;
         };
         Insert: {
           chargeable_before: boolean;
+          counted_before?: boolean;
           kind: string;
           lesson_id: string;
           pause_id: string;
         };
         Update: {
           chargeable_before?: boolean;
+          counted_before?: boolean;
           kind?: string;
           lesson_id?: string;
           pause_id?: string;
@@ -3518,6 +3521,7 @@ export type Database = {
         Row: {
           attendance: Database['public']['Enums']['attendance'] | null;
           chargeable: boolean;
+          counted: boolean;
           created_at: string;
           lesson_id: string;
           student_id: string;
@@ -3526,6 +3530,7 @@ export type Database = {
         Insert: {
           attendance?: Database['public']['Enums']['attendance'] | null;
           chargeable?: boolean;
+          counted?: boolean;
           created_at?: string;
           lesson_id: string;
           student_id: string;
@@ -3534,6 +3539,7 @@ export type Database = {
         Update: {
           attendance?: Database['public']['Enums']['attendance'] | null;
           chargeable?: boolean;
+          counted?: boolean;
           created_at?: string;
           lesson_id?: string;
           student_id?: string;
@@ -5049,16 +5055,19 @@ export type Database = {
       };
       schedule_rule_students: {
         Row: {
+          counted: boolean;
           created_at: string;
           rule_id: string;
           student_id: string;
         };
         Insert: {
+          counted?: boolean;
           created_at?: string;
           rule_id: string;
           student_id: string;
         };
         Update: {
+          counted?: boolean;
           created_at?: string;
           rule_id?: string;
           student_id?: string;
@@ -7389,6 +7398,18 @@ export type Database = {
       build_assistant_statement: { Args: { p_statement: string }; Returns: Json };
       cancel_unused_package: { Args: { p: Json }; Returns: Json };
       change_course: { Args: { p: Json }; Returns: Json };
+      change_lesson_students: { Args: { p: Json }; Returns: Json };
+      lesson_place_targets: {
+        Args: { p_action: string; p_lesson: string; p_scope: string; p_student: string };
+        Returns: { lesson_id: string; starts_at: string; ends_at: string }[];
+      };
+      course_tie: { Args: { p_flow: string; p_subscription: string }; Returns: Json };
+      lessons_elsewhere: { Args: { p_from: string; p_subscription: string }; Returns: number };
+      package_to_book: {
+        Args: { p_student: string; p_subscription: string };
+        Returns: number | null;
+      };
+      student_pause_tie: { Args: { p_student: string }; Returns: Json };
       ask_missing_report_papers: { Args: Record<PropertyKey, never>; Returns: number };
       claim_domain_events: {
         Args: { p_limit: number; p_stale_before: string; p_token: string };
@@ -7905,6 +7926,7 @@ export type Database = {
         Args: { p_ends_at: string; p_status: Database['public']['Enums']['lesson_status'] };
         Returns: boolean;
       };
+      lesson_of_families: { Args: { p_lesson: string }; Returns: boolean };
       lesson_outcomes_since: {
         Args: never;
         Returns: string;

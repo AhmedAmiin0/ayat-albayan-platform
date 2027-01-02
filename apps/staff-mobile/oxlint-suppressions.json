@@ -4284,9 +4284,6 @@
     }
   },
   "src/teacher/report/components/ReportFooter.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "stylistic/max-len": {
       "count": 1
     }
@@ -4320,17 +4317,7 @@
       "count": 1
     }
   },
-  "src/teacher/report/screens/ReportFormScreen/ReportFormScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/teacher/report/testing/fixtures.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
-  "src/teacher/report/v2/V2Footer/V2Footer.tsx": {
     "stylistic/max-len": {
       "count": 1
     }

@@ -1,4 +1,4 @@
-import { isOpenLesson, type RescheduleRequest, localDateOf, startOfLocalDay } from '@ab/schedule';
+import { type RescheduleRequest, localDateOf, startOfLocalDay } from '@ab/schedule';
 import { addDays } from '@ab/time';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -10,7 +10,7 @@ import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { planLessons } from './rule-plan';
 import { RulePlanner } from './rule-planner';
-import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
+import { assertWholeOpen } from '@/modules/teaching/lessons/status/transition';
 
 type RuleScope = Extract<RescheduleRequest, { scope: 'rule' }>;
 
@@ -46,7 +46,7 @@ export class RescheduleRuleService {
     const lesson = await this.store.get(lessonId);
     // A makeup is one lesson on its own rule: the new rule would drop its link to the missed lesson.
     if ((lesson.makeup_of_id ?? null) !== null) throw badRequest('makeup_scope_one');
-    if (!isOpenLesson(lesson.status)) throw invalidTransition(lesson.status, 'reschedule');
+    assertWholeOpen(lesson, 'reschedule');
     const { old, plan, teacherLink } = await this.planner.plan(lesson, body.newRule);
     const lessonDay = moveFrom(lesson, old.tz);
     const moved = await this.store.queries.openOfRule(old.id, startOfLocalDay(lessonDay, old.tz));
@@ -71,7 +71,7 @@ export class RescheduleRuleService {
     await this.store.commit({
       change: {
         actor: actor.id,
-        end_rule: { id: old.id, ends_on: addDays(lessonDay, -1) },
+        end_rule: { id: old.id, ends_on: addDays(lessonDay, -1), take: 'move' },
         changes: moved.map((m) => ({ id: m.id, from_status: m.status, to_status: 'rescheduled', chargeable: false })),
         new_rule: plan.rule,
         lessons,

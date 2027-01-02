@@ -7,6 +7,7 @@ import { resumeInbox } from '@/inbox';
 import { refreshInbox, refreshLists } from '@/inbox/thread/hooks/inbox-sync';
 import { pushKind, type PushTree } from '@/core/push/notification-route';
 import { pushThreadKey } from '@/core/push/push-data';
+import { refreshChats } from '@/core/push/chat-push';
 import { refreshForPush } from '@/core/push/push-refresh';
 import { leadKeys, notificationKeys } from '@/core/lib/keys';
 import { foregroundBehavior } from './foreground-behavior';
@@ -28,7 +29,7 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
 
   useEffect(() => {
     Notifications.setNotificationHandler({
-      handleNotification: (n) => Promise.resolve(foregroundBehavior(n)),
+      handleNotification: (n) => Promise.resolve(foregroundBehavior(n, tree)),
     });
     const sub = Notifications.addNotificationReceivedListener((notification) => {
       const data = notification.request.content.data;
@@ -39,6 +40,7 @@ export function useNotificationHandling(tree: PushTree = 'admin'): void {
       const message = kind === 'new_lead' || kind === 'new_message';
       if (message) void client.invalidateQueries({ queryKey: leadKeys.all });
       refreshForPush(client, tree, kind); // docs/48: refreshes the thread, chats list and badge.
+      refreshChats(client, tree, data);
       refreshOnUpdatePush(client, data);
       if (phone) void refreshInbox(client, phone);
       else if (message) refreshLists(client);

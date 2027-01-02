@@ -1,4 +1,12 @@
-import { sendChecked, useDraftSave, useReportSent, withServerWindow } from '@ab/client-core';
+import {
+  sendChecked,
+  sendPhase,
+  unsentEdit,
+  useDraftSave,
+  useStudentForm,
+  useTellPhase,
+  withServerWindow,
+} from '@ab/client-core';
 import {
   reportV2DraftSchema,
   v2DraftBody,
@@ -66,7 +74,7 @@ export function useV2Entry(entry: ReportFormEntry) {
   );
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useFormMode(report);
-  const reportSent = useReportSent();
+  const { sent: reportSent } = useStudentForm();
   const submit = useMutation({
     mutationFn: (version: number) =>
       submitReportV2(report.id, v2SubmitBody(values, { version, words: words() })),
@@ -75,7 +83,7 @@ export function useV2Entry(entry: ReportFormEntry) {
       setReport(view);
       mode.sent();
       setValues(v2ValuesOf(view, studentProgram, storedWords()));
-      reportSent(view.student_id);
+      reportSent(view);
       await refreshAfterSubmit(client);
     },
   });
@@ -83,6 +91,12 @@ export function useV2Entry(entry: ReportFormEntry) {
   useV2Kept({ report, editing: mode.mode === 'editing', body: JSON.stringify(body) }, (kept) =>
     setValues(v2ValuesOf(viewWithDraft(report, kept), studentProgram, storedWords())),
   );
+  const kept = v2DraftBody(v2ValuesOf(report, studentProgram, storedWords()));
+  useTellPhase(report.student_id, {
+    sent: report.status === 'submitted',
+    ...sendPhase(submit, mode.locked),
+    unsaved: unsentEdit(mode.mode === 'editing', body, kept),
+  });
   const draft = useDraftSave({
     id: report.id,
     body,

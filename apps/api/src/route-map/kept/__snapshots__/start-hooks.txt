@@ -61,6 +61,7 @@ SenderWake onModuleInit
 SharedCache onModuleInit
 StorageModule onApplicationBootstrap
 StudentExpiryJob onApplicationBootstrap
+StudentLeftListener onModuleInit
 StudentTrialStatus onModuleInit
 TemplateVerifier onApplicationBootstrap
 TemplateVerifier onModuleInit
