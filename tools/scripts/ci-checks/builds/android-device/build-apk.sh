@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Release APK (x86_64) of one phone app for the emulator test (android-device.yml). The only
 # differences from the store build are made here, on the generated android/ folder and the build,
-# never in app.json, eas.json or the app code: clear text to the runner's local stack, updates off
-# (no EAS channel may reach this build), usage reports to nowhere (no-reports.gradle), no check of
-# the app links on the academy's hosts, debug signing (the template's default), no Firebase file.
+# never in app.json, eas.json or the app code: clear text to the runner's local stack, usage reports
+# to nowhere (no-reports.gradle), no check of the app links on the academy's hosts, debug signing
+# (the template's default), no Firebase file. The update loader stays ON, because it decides when a
+# pressed link reaches React, but it never checks on launch and its address is a closed port on the
+# phone: no EAS channel can reach this build (no-updates.sh).
 set -euo pipefail
 app="$1"
 out="$2"
@@ -19,12 +21,16 @@ fi
 npx expo prebuild --platform android --no-install --clean
 manifest=android/app/src/main/AndroidManifest.xml
 sed -i 's|<application |<application android:usesCleartextTraffic="true" |' "$manifest"
-sed -i 's|"expo.modules.updates.ENABLED" android:value="true"|"expo.modules.updates.ENABLED" android:value="false"|' "$manifest"
+set_update() {
+  local name="expo.modules.updates.$1"
+  sed -i -E "s|(\"$name\" android:value=)\"[^\"]*\"|\1\"$2\"|" "$manifest"
+  grep -qF "\"$name\" android:value=\"$2\"" "$manifest"
+}
+set_update ENABLED true
+set_update EXPO_UPDATES_CHECK_ON_LAUNCH NEVER
+set_update EXPO_UPDATE_URL 'http://127.0.0.1:9/'
 sed -i 's| android:autoVerify="true"||' "$manifest"
 grep -q 'usesCleartextTraffic="true"' "$manifest"
-if grep -q 'expo.modules.updates.ENABLED' "$manifest"; then
-  grep -q '"expo.modules.updates.ENABLED" android:value="false"' "$manifest"
-fi
 if grep -q 'autoVerify="true"' "$manifest"; then exit 1; fi
 sed -i "/apply plugin: 'com.google.gms.google-services'/d" android/app/build.gradle
 rm -f android/app/google-services.json

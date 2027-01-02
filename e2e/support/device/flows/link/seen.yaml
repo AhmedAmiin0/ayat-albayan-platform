@@ -1,0 +1,11 @@
+# The screen whose text is SEEN is in front, and the one of ABSENT is not.
+appId: ${APP}
+---
+- extendedWaitUntil:
+    visible: ${SEEN}
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: ${SEEN}
+- assertNotVisible: ${ABSENT}
+- takeScreenshot: ${SHOT}

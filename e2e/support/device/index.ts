@@ -1,13 +1,18 @@
+export { leaveEvidence, linkScene, opened, openedOnce, shareText, startedByIcon } from './links';
 export {
   captureCheck,
+  closedByAndroid,
   dumpUi,
   finishRecording,
   flows,
   key,
+  launch,
   openLink,
   PACKAGE,
+  processOf,
   recordProbe,
   saveLogs,
+  settle,
   shell,
   startRecording,
   stop,

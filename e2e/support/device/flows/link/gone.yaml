@@ -1,0 +1,10 @@
+# After one step back the screen of ABSENT is gone: it had been opened once, not twice.
+appId: ${APP}
+---
+- extendedWaitUntil:
+    notVisible: ${ABSENT}
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ${ABSENT}
+- takeScreenshot: ${SHOT}

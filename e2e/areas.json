@@ -731,6 +731,7 @@
     "device/family-capture.spec.ts",
     "device/family-room.spec.ts",
     "device/family-secure.spec.ts",
+    "device/link-after-closed.spec.ts",
     "device/meeting-link.spec.ts",
     "device/share-box.spec.ts",
     "device/share-voice.spec.ts",

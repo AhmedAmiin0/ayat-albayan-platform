@@ -61,3 +61,21 @@ export interface InvitedMeeting {
   /** The same link with its token cut short, as a badly copied one. */
   brokenLink: string;
 }
+
+/** A link and a text that only the screen it opens shows. */
+export interface ScreenLink {
+  url: string;
+  text: string;
+}
+
+/** An app signed in, with two links whose screens cannot be taken for each other. */
+export interface LinkScene {
+  app: DeviceApp;
+  signIn: Step[];
+  /** A text of the app's home. */
+  home: string;
+  /** A link that opens its own screen. */
+  link: ScreenLink;
+  /** An earlier link, which the app cannot open and says so. */
+  earlier: ScreenLink;
+}

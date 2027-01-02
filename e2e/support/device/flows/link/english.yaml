@@ -1,0 +1,10 @@
+# The family app's account tab: the other language, which reloads the script in the same process.
+appId: com.ayatalbayan.family
+---
+- tapOn: 'حسابي'
+- scrollUntilVisible:
+    element: 'English'
+- tapOn: 'English'
+- scrollUntilVisible:
+    element: 'تأكيد'
+- tapOn: 'تأكيد'

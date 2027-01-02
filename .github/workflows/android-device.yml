@@ -4,11 +4,16 @@ name: android-device
 # with the e2e seed, the API, wa-stub, livekit-server --dev). Never production, no secrets: the
 # build-time differences from the store build live in
 # tools/scripts/ci-checks/builds/android-device/build-apk.sh. One build per app, then one job per
-# part, so a slow or broken part repeats no other. No run reaches the usage figures (no-reports.sh).
+# part (parts.mjs), so a slow or broken part repeats no other. No run reaches the usage figures
+# (no-reports.sh) or an update channel (no-updates.sh).
 on:
   push:
     branches: [ci/android-device]
   workflow_dispatch:
+    inputs:
+      parts:
+        description: 'Only these device parts, by name with spaces between (empty: all)'
+        default: ''
 
 permissions:
   contents: read
@@ -28,14 +33,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  parts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.pick.outputs.apps }}
+      device: ${{ steps.pick.outputs.device }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        shell: bash
+        env:
+          PARTS: ${{ inputs.parts }}
+        run: node "$SCRIPTS/parts.mjs" "$PARTS" | tee -a "$GITHUB_OUTPUT"
+
   apk:
     name: apk ${{ matrix.app }}
+    needs: parts
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        app: [staff, family]
+        app: ${{ fromJSON(needs.parts.outputs.apps) }}
     steps:
       - uses: actions/checkout@v4
       # The APK of the same sources and build scripts is reused: a change to the flows alone does
@@ -111,6 +131,8 @@ jobs:
         run: bash "$SCRIPTS/build-apk.sh" "${{ matrix.app }}" "$APK_DIR"
       - name: No usage reports from this app
         run: bash "$SCRIPTS/no-reports.sh" apk "$APK_DIR/${{ matrix.app }}.apk"
+      - name: No update channel can reach this app
+        run: bash "$SCRIPTS/no-updates.sh" "$APK_DIR/${{ matrix.app }}.apk"
       - name: Keep the APK
         if: steps.apk-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -126,24 +148,15 @@ jobs:
 
   device:
     name: device ${{ matrix.app }} ${{ matrix.part }}
-    needs: apk
+    needs: [parts, apk]
     # One app's broken build stops only its own parts (they find no APK).
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.parts.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { app: staff, part: staff }
-          - { app: staff, part: share-voice }
-          - { app: staff, part: book-upload }
-          - { app: family, part: family-capture }
-          - { app: family, part: family-secure }
-          - { app: family, part: family-room }
-          - { app: family, part: back-to-room }
-          - { app: family, part: share-box }
-          - { app: family, part: meeting-link }
+        include: ${{ fromJSON(needs.parts.outputs.device) }}
     env:
       SHOTS: ${{ github.workspace }}/device-out
     steps:
