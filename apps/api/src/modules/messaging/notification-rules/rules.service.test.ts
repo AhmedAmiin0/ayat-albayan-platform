@@ -84,6 +84,13 @@ describe('RulesService.overview (v1): today’s state', () => {
     expect(t.queries.reach).not.toHaveBeenCalled();
   });
 
+  it('v1 does not know «replaced»: the old renewal notice reads row_off', async () => {
+    const settings = { ...SETTING_DEFAULTS, ...ALL_ON };
+    const rules = { mode: 'module' as const, rows: [{ key: 'package_renewal', enabled: true }] };
+    const { entries } = await service({ settings, reason: null, rules }).svc.overview(V1);
+    expect(entries.find((e) => e.key === 'renewal_due')?.blocker).toBe('row_off');
+  });
+
   it('the server without WhatsApp is named, even with the switch on', async () => {
     const { entries } = await service({ settings: { ...SETTING_DEFAULTS, messaging_enabled: true }, reason: 'not_configured' }).svc.overview(V1);
     expect(entries.find((e) => e.key === 'booking_confirmation')?.blocker).toBe('not_configured');

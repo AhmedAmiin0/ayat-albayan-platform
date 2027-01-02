@@ -58,6 +58,17 @@ describe('entryView with the effective rules (docs/23b)', () => {
     expect(view('lesson_join_link').blocker).toBeNull();
   });
 
+  it('replaced: the old renewal notice while the renewal link is on, whatever its template is', () => {
+    const on = rulesOf({ package_renewal: { enabled: true } });
+    const replaced = { state: 'off', blocker: 'replaced' };
+    expect(view('renewal_due', { rules: on })).toMatchObject(replaced);
+    expect(view('renewal_due', { rules: on, templates: new Map() })).toMatchObject(replaced);
+    const both = rulesOf({ package_renewal: { enabled: true }, renewal_due: { enabled: false } });
+    expect(view('renewal_due', { rules: both }).blocker).toBe('row_off');
+    expect(view('renewal_due', { rules: rulesOf({}) }).blocker).toBeNull();
+    expect(view('lesson_reminder', { rules: on }).blocker).toBeNull();
+  });
+
   it('timing comes from the effective rules: families’ lead time, the teacher’s own, the follow-up hours', () => {
     const rules = rulesOf({
       lesson_reminder: { timing: { minutes_before: 30 } },

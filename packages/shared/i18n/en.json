@@ -4933,7 +4933,7 @@
       "expired": "Its time passed before it could be sent",
       "sending": "Sending now",
       "handed_off": "Waiting for you to confirm you sent it yourself",
-      "stale": "No longer needed: the lesson was cancelled or changed, or the lead replied or asked to stop messages",
+      "stale": "No longer needed: the lesson was cancelled or changed, the package was renewed or its message turned off, or the lead replied or asked to stop messages",
       "auto_off": "Not sent because automatic messages are off — turn them on in Settings, then try again",
       "uncertain": "It may have arrived. We are waiting for the CRM to confirm it; don't send it again before checking WhatsApp.",
       "crm_uncertain": "It may have arrived. We are waiting for the CRM to confirm it; don't send it again before checking WhatsApp.",
@@ -4969,7 +4969,7 @@
       "notNow": "This message can no longer be sent from WhatsApp. Refresh the chat."
     },
     "retryRefusal": {
-      "stale": "This message no longer fits",
+      "stale": "It cannot be sent again: the lesson was moved or cancelled, or the platform is following the renewal up itself",
       "uncertain_checking": "The message may have arrived, and we are checking it now. Try again in a few minutes"
     }
   },
@@ -8589,8 +8589,8 @@
         "trigger": "After the lesson ends"
       },
       "package_renewal": {
-        "name": "Package finished: renewal link",
-        "trigger": "When a package's lessons are finished, once per package. Switched on from the website after reading the list"
+        "name": "Payment link when a package ends",
+        "trigger": "At least two hours after a package's last lesson, in the family's daytime, once per package"
       },
       "lesson_join_link_manual": {
         "name": "Join link by hand",
@@ -8634,7 +8634,7 @@
       },
       "payment_due": {
         "name": "Package needs renewal or payment",
-        "trigger": "When a package is ending or a payment is late"
+        "trigger": "When a package is ending or a payment is late, or an automatic renewal needs follow-up"
       },
       "reminder_failed": {
         "name": "A message could not be sent",
@@ -8811,7 +8811,8 @@
     },
     "approvalSomeHint": "Meta has not approved some variants of the template, so lessons that use them get nothing.",
     "blockers": {
-      "classroom_off": "because the academy classroom is not in use now"
+      "classroom_off": "because the academy classroom is not in use now",
+      "replaced": "because «Payment link when a package ends» takes its place"
     },
     "shortBlockers": {
       "messaging_off": "Sending paused",
@@ -8819,7 +8820,8 @@
       "auto_off": "Automatic off",
       "row_off": "Turned off here",
       "template_not_approved": "Template not approved",
-      "classroom_off": "Classroom not in use"
+      "classroom_off": "Classroom not in use",
+      "replaced": "Another one took its place"
     },
     "switchName": "Turn on «{name}»",
     "locked": "Cannot be turned off",
@@ -9686,6 +9688,7 @@
     "switchLabel": "Send «{name}»",
     "locked": "Cannot be turned off",
     "heldNow": "Not sent now: {reason}",
+    "onFromWebsite": "Turned on from the website, where a list of what would have gone comes first",
     "partial": "Partly approved: lessons whose link uses a template Meta has not approved yet get nothing",
     "blockers": {
       "not_configured": "WhatsApp is not set up yet",
@@ -9693,7 +9696,8 @@
       "auto_off": "automatic messages are off",
       "row_off": "this notification is off",
       "template_not_approved": "Meta has not approved the template yet",
-      "classroom_off": "the academy classroom is not in use"
+      "classroom_off": "the academy classroom is not in use",
+      "replaced": "«Payment link when a package ends» takes its place"
     },
     "reach": {
       "guardian": {
@@ -10403,42 +10407,53 @@
     "auto": {
       "noticeTitle": "A renewal needs your follow-up",
       "why": {
-        "price": "finished; check the renewal price before a link is sent",
-        "owes": "finished with money still owed, so no renewal link was sent",
-        "unpaid_package": "finished; the next package is not paid yet",
-        "paused": "finished during a pause, so the renewal message does not go by itself",
-        "maybe_written": "finished; a renewal message went to this family without a readable name, check the chat",
-        "opted_out": "finished; the family asked to stop messages",
-        "lesson_open": "finished; the last lesson is not confirmed yet",
-        "not_ready": "finished; the payment link could not be made or sent",
-        "not_delivered": "finished; the renewal message is not confirmed as delivered",
-        "no_answer": "finished; the family has not answered yet",
-        "sent_file": "finished; the family sent a photo or file that may be a receipt, check the chat",
-        "sent_voice": "finished; the family answered with a voice note, check the chat",
-        "says_paid": "finished; the family says it has paid, check the chat",
-        "said_no": "finished; the family answered that it does not want to renew, check the chat",
-        "in_talk": "finished; you are already talking with the family, so the link will not go by itself",
-        "came_back": "got a lesson back after it had finished, check the chat",
-        "part_paid": "part of the new package was paid another way, so the payment link was closed",
-        "unpaid": "the payment link ended unpaid",
-        "pay_failed": "the family tried to pay and the payment page did not open"
+        "price": "cannot be renewed today on the same terms (price, number of lessons or length), so no payment link goes by itself. Choose the amount and send the link from the chat",
+        "owes": "still has money owed on it, so no payment link is sent. Follow that up, then send the payment link from the chat",
+        "unpaid_package": "ended; the next package is booked and not paid. Follow the payment up with the family",
+        "paused": "ended and its lessons are paused, so it has no working payment link now. Send one when the lessons resume",
+        "maybe_written": "a renewal message went to the family, and it is not clear which student it is about. Check the chat, then send the payment link if it is needed",
+        "opted_out": "the family asked to stop messages, so no payment link is sent. Check the chat",
+        "lesson_open": "ended, but the outcome of one of its lessons is not recorded for this student, so no payment link goes by itself. Record it, then send the link from the chat",
+        "not_ready": "the payment link could not be made or sent. Make it and send it from the chat",
+        "not_delivered": "the renewal message is not confirmed as delivered. Check the chat and contact the family",
+        "no_answer": "the family has not answered the message about the ended package yet. Contact them",
+        "sent_file": "the family sent a photo or file that may be a receipt. Check the chat, and record the payment if it arrived",
+        "sent_voice": "the family answered with a voice note. Listen to it in the chat and answer",
+        "says_paid": "the family says it has paid. Check the chat, and record the payment if it arrived",
+        "said_no": "the family seems to say that it does not want to renew, so no payment link is sent. Check the chat",
+        "in_talk": "you are already talking with the family, so the automatic payment link was cancelled. Send a link from the chat if they agree",
+        "came_back": "got a lesson back after it had ended, so the payment link was cancelled. Tell the family if it got a message that the package ended",
+        "part_paid": "part of the new package was paid another way, so the payment link was cancelled. Follow the rest up with the family",
+        "paid_twice": "payments are recorded on two new packages. Check them both, and give one back if the family paid twice",
+        "unpaid": "the payment link ended and the family did not pay. Contact them, and send a new link if they want to renew",
+        "pay_failed": "the family tried to pay and the payment page did not open. Send them a new link from the chat"
       },
       "preview": {
-        "title": "Before you switch it on: who gets the message",
-        "intro": "Packages that finished in the last 30 days and what the platform would have done. Nobody whose package finished before you switch it on gets anything.",
-        "send": "Gets the message",
+        "intro": "Once it is on, each time a package ends the platform sends the family a WhatsApp message with a payment link at the same price, at least two hours later and in the family's daytime. If the price changed or a person must decide, nothing is sent and the student's assistant is told.",
+        "oldReminder": "First stop the renewal message that goes out today from the CRM, the Apps Script or by hand. The platform cannot see it, and a family would get two messages.",
+        "oldReminderStopped": "I have stopped the old renewal message",
+        "bellOff": "The alert «{name}» is off, so nobody will hear of the cases that need a decision.",
+        "listIntro": "Packages that ended in the last 30 days, and what the platform would have sent if the message had been on. Nothing goes to these families now.",
+        "counts": {
+          "send": "Would have gone",
+          "asks": "Need follow-up",
+          "silent": "No message"
+        },
+        "notAllShown": "Not every package is shown here: there are {total}",
+        "send": "The family would have got the message",
         "renewed": "Already renewed",
-        "left": "The student left",
-        "already_written": "Already written to",
+        "left": "The subscription has stopped",
+        "already_written": "The family already got a renewal message",
         "lastPrice": "Last price",
         "newPrice": "Renewal price",
         "text": "Message text",
-        "empty": "No package finished in the last 30 days",
+        "empty": "No package ended in the last 30 days",
+        "heldNow": "It cannot be turned on yet:",
         "problems": {
-          "payments_off": "Online payment is off",
-          "link_template": "The renewal template is not approved or its blanks changed",
-          "finished_template": "The finished template is not approved or its blanks changed",
-          "messages_off": "Sending or automatic messages are off"
+          "payments_off": "Online payment does not work. Turn on «Online payments» and check that its keys are saved in «Integrations».",
+          "link_template": "The template «{link}» is not approved or its variables changed. Check only that one in «WhatsApp templates», and never submit «{old}» to Meta.",
+          "finished_template": "The template «{finished}» is not approved or its variables changed. Check only that one in «WhatsApp templates», and never submit «{old}» to Meta.",
+          "messages_off": "Sending is off or automatic messages are off. Turn both on in the «Overview» tab."
         }
       }
     },

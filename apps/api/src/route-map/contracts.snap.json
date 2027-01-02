@@ -4880,7 +4880,8 @@
            "auto_off",
            "row_off",
            "template_not_approved",
-           "classroom_off"
+           "classroom_off",
+           "replaced"
           ]
          },
          {
@@ -54785,7 +54786,8 @@
         "auto_off",
         "row_off",
         "template_not_approved",
-        "classroom_off"
+        "classroom_off",
+        "replaced"
        ]
       },
       {
@@ -55420,7 +55422,8 @@
         "auto_off",
         "row_off",
         "template_not_approved",
-        "classroom_off"
+        "classroom_off",
+        "replaced"
        ]
       },
       {

@@ -13,6 +13,8 @@ export const renewalVerdictSchema = z.enum([
   'owes',
   'sent_file',
   'opted_out',
+  'says_paid',
+  'said_no',
   'lesson_open',
   'not_ready',
   'price',
@@ -39,6 +41,7 @@ export const renewalWhySchema = z.enum([
   'in_talk',
   'came_back',
   'part_paid',
+  'paid_twice',
   'unpaid',
   'pay_failed',
 ]);
@@ -74,5 +77,7 @@ export type RenewalPreviewRow = z.infer<typeof renewalPreviewRowSchema>;
 export const renewalPreviewSchema = z.object({
   problems: z.array(renewalProblemSchema),
   rows: z.array(renewalPreviewRowSchema),
+  /** Every package that finished in that time, also those the list has no room for. */
+  total: z.number().int(),
 });
 export type RenewalPreview = z.infer<typeof renewalPreviewSchema>;

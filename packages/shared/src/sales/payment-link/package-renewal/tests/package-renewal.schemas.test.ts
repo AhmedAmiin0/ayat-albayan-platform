@@ -8,6 +8,7 @@ import {
 } from '../package-renewal.schemas';
 
 const { why, preview } = ar.paymentLinks.auto;
+const NAME = ar.notificationCatalogue.entries.package_renewal.name;
 
 const ROW = {
   subscription_id: '5b000000-0000-4000-8000-000000000001',
@@ -35,6 +36,8 @@ describe('the names of a package renewal', () => {
       'owes',
       'sent_file',
       'opted_out',
+      'says_paid',
+      'said_no',
       'lesson_open',
       'not_ready',
       'price',
@@ -51,6 +54,11 @@ describe('the names of a package renewal', () => {
     expect(renewalVerdictSchema.options.filter((v) => !named.has(v))).toEqual([]);
   });
 
+  it('the old renewal notice is said to be replaced by this one, by its name', () => {
+    expect(ar.notificationRules.blockers.replaced).toContain(NAME);
+    expect(ar.mobileNotificationRules.blockers.replaced).toContain(NAME);
+  });
+
   it('every problem has its words', () => {
     expect([...renewalProblemSchema.options].sort()).toEqual(Object.keys(preview.problems).sort());
   });
@@ -58,27 +66,33 @@ describe('the names of a package renewal', () => {
 
 describe('renewalPreviewSchema', () => {
   it('a row that gets the message carries its price and its text', () => {
-    expect(renewalPreviewSchema.parse({ problems: [], rows: [ROW] }).rows).toEqual([ROW]);
+    expect(renewalPreviewSchema.parse({ problems: [], rows: [ROW], total: 1 }).rows).toEqual([ROW]);
   });
 
   it('a row that gets none has no new price and no text', () => {
     const row = { ...ROW, verdict: 'paused', amount: null, currency: null, text: null };
-    expect(renewalPreviewSchema.parse({ problems: ['payments_off'], rows: [row] })).toEqual({
+    expect(
+      renewalPreviewSchema.parse({ problems: ['payments_off'], rows: [row], total: 60 }),
+    ).toEqual({
       problems: ['payments_off'],
       rows: [row],
+      total: 60,
     });
   });
 
   it('a converted price carries what the family was quoted', () => {
     const original = { amount: 8, currency: 'OMR' };
-    const { rows } = renewalPreviewSchema.parse({ problems: [], rows: [{ ...ROW, original }] });
+    const { rows } = renewalPreviewSchema.parse({
+      ...{ problems: [], total: 1 },
+      rows: [{ ...ROW, original }],
+    });
     expect(rows[0]?.original).toEqual(original);
   });
 
   it('an unknown verdict or problem is refused', () => {
     const bad = [
-      { problems: [], rows: [{ ...ROW, verdict: 'maybe' }] },
-      { problems: ['other'], rows: [] },
+      { problems: [], rows: [{ ...ROW, verdict: 'maybe' }], total: 1 },
+      { problems: ['other'], rows: [], total: 0 },
     ];
     expect(bad.map((v) => renewalPreviewSchema.safeParse(v).success)).toEqual([false, false]);
   });
