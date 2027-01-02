@@ -7,6 +7,7 @@ import { CourseLessonRepo, type MovedLesson } from './course-change.lessons';
 import {
   assertChange,
   assertStart,
+  courseShare,
   isNewFrom,
   planChange,
   type ChangePlan,
@@ -98,15 +99,17 @@ export class CourseChangePlanner {
     assertStart(req, { rules: all, teacherChanged, teacherId });
     const cutoff = new Date(Math.max(startOfLocalDay(req.startsOn, tz).getTime(), now.getTime()));
     const moved = await this.lessons.openFrom(all.map((r) => r.id), cutoff);
-    const before = await this.used({ loaded, moved, req, now });
+    const { own, before } = await this.used({ loaded, moved, req, now });
+    const toBook = await this.lessons.toBook({ studentId: sub.student_id, subscriptionId: sub.id });
+    const lessonsTotal = courseShare(facts.lessonsTotal, own, toBook);
     const horizonWeeks = (await this.settings.read()).booking_horizon_weeks;
-    const plan = planChange({ req, facts: { ...facts, before }, now, horizonWeeks });
+    const plan = planChange({ req, facts: { ...facts, lessonsTotal, before }, now, horizonWeeks });
     const others = await this.queries.others(sub, all.map((r) => r.id));
     if (courseOverlaps(others, { from: req.startsOn, to: plan.endsOn })) {
       throw httpError(HttpStatus.CONFLICT, 'course_exists');
     }
     const back = await this.start.back(sub, firstDayOf(plan, req, tz));
-    return { ...loaded, plan, counted: facts.lessonsTotal - plan.remaining, moved, ...back };
+    return { ...loaded, plan, counted: lessonsTotal - plan.remaining, moved, ...back };
   }
 
   /** change_course moves the start back in its transaction (migration 20261219000700). */
@@ -129,12 +132,12 @@ export class CourseChangePlanner {
    * time, that is not moved (a counted lesson after the change point stays counted), plus the
    * occurrences the old active rules will still generate before the change point.
    */
-  private async used(input: { loaded: Loaded; moved: readonly MovedLesson[]; req: CourseChangeRequest; now: Date }): Promise<CourseLessonFact[]> {
+  private async used(input: { loaded: Loaded; moved: readonly MovedLesson[]; req: CourseChangeRequest; now: Date }): Promise<{ own: CourseLessonFact[]; before: CourseLessonFact[] }> {
     const { sub, active, all } = input.loaded;
     const movedIds = new Set(input.moved.map((m) => m.id));
-    const lessons = inPeriod(await this.lessons.ofCourse({ ruleIds: all.map((r) => r.id), studentId: sub.student_id }), all);
+    const own = inPeriod(await this.lessons.ofCourse({ ruleIds: all.map((r) => r.id), studentId: sub.student_id }), all);
     const held = await this.lessons.held(active.map((r) => r.id));
     const projected = unmaterialised({ rules: active, held, now: input.now, startsOn: input.req.startsOn });
-    return [...lessons.filter((l) => !movedIds.has(l.id)), ...Array.from({ length: projected }, () => PROJECTED)];
+    return { own, before: [...own.filter((l) => !movedIds.has(l.id)), ...Array.from({ length: projected }, () => PROJECTED)] };
   }
 }

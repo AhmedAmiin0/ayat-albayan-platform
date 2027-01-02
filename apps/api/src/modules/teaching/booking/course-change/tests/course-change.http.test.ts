@@ -48,7 +48,7 @@ describe('POST /sales/booking/course/change and /booking/course/change', () => {
     teacherLink: vi.fn(),
     teacherMode: vi.fn(),
   };
-  const lessons = { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn() };
+  const lessons = { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn(), toBook: vi.fn() };
   const post = (token: string, url: string, body: object) =>
     app.inject({ method: 'POST', url, payload: body, headers: { authorization: `Bearer ${token}` } });
 
@@ -81,6 +81,7 @@ describe('POST /sales/booking/course/change and /booking/course/change', () => {
     queries.others.mockResolvedValue([]);
     lessons.ofCourse.mockResolvedValue([]);
     lessons.openFrom.mockResolvedValue([]);
+    lessons.toBook.mockResolvedValue(null);
     lessons.held.mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21']));
     queries.contacts.mockResolvedValue([]);
     queries.teacherLink.mockResolvedValue(null);
