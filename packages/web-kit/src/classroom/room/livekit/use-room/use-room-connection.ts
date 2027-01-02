@@ -12,7 +12,7 @@ const idle = () => undefined;
 
 /** One client per attempt, with the join's token (the API mints it for minutes or hours). */
 export function useRoomConnection(input: ConnectionInput): RoomConnection {
-  const { join, make, media, startWith, wire, onFailed, side = 'staff' } = input;
+  const { join, make, media, startWith, wire, side = 'staff' } = input;
   const chosen = media !== undefined;
   const { mic, cam, micId, camId } = media ?? BOTH_ON;
   const client = useRef<RoomClient | null>(null);
@@ -22,7 +22,6 @@ export function useRoomConnection(input: ConnectionInput): RoomConnection {
   const hookUp = useEffectEvent(wire);
   const failed = useEffectEvent(fail);
   const mediaFor = useEffectEvent(startWith);
-  const joined = useEffectEvent(onFailed);
 
   useEffect(() => {
     const c = make();
@@ -35,7 +34,6 @@ export function useRoomConnection(input: ConnectionInput): RoomConnection {
       connect: () => c.connect(join.url, join.token, ...choice),
       whenOpen: (arm) => (c.whenOpen ? c.whenOpen(arm) : arm()),
       stalled: () => unanswered(c.snapshot()),
-      onJoined: (fails) => joined(fails),
       onFault: (fault) => failed(fault),
     });
     stopWatch.current = stop;

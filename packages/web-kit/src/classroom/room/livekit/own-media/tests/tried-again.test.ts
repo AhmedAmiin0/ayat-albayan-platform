@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { away, back, denied, held, inRoom, onFakeTime, pass } from './in-room.fixture';
+import { question } from './question.fixture';
 
 vi.mock('livekit-client', async () => (await import('./fake-room.fixture')).livekitEvents);
 onFakeTime();
@@ -58,5 +59,18 @@ describe('keepDevices: a camera that does not open on the return', () => {
     await back(60_000);
     expect(cam.own.isMuted).toBe(false);
     expect(lost).not.toHaveBeenCalled();
+  });
+
+  it('left again while a try still waits for its answer: that refusal counts for nothing', async () => {
+    const { cam, lost } = await inRoom();
+    await away();
+    const asked = question(cam);
+    await back();
+    await away(1000);
+    asked.refuse(denied);
+    await pass(0);
+    await back(60_000);
+    expect(lost).not.toHaveBeenCalled();
+    expect(cam.own.isMuted).toBe(false);
   });
 });

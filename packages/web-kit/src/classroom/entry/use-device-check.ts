@@ -18,6 +18,7 @@ interface Pick {
 
 export interface DeviceControl {
   device: MediaDevice;
+  /** Wanted and not in trouble: one that did not open is off, and its button asks for it again. */
   on: boolean;
   id: string | undefined;
   state: ProbeState;
@@ -36,24 +37,23 @@ interface DeviceInput {
   onFault: OnFault | undefined;
 }
 
-function useDevice(device: MediaDevice, { on, id, onFault }: DeviceInput) {
-  const [pick, setPick] = useState<Pick>({ on, id, attempt: 0 });
+function useDevice(device: MediaDevice, { onFault, ...first }: DeviceInput) {
+  const [pick, setPick] = useState<Pick>({ ...first, attempt: 0 });
   const { on: enabled, id: deviceId, attempt } = pick;
   const state = useMediaProbe({ device, enabled, deviceId, attempt, onFault });
+  const trouble = troubleOf(device, state);
+  const on = pick.on && trouble === null;
   const control: DeviceControl = {
     device,
-    on: pick.on,
+    on,
     id: pick.id,
     state,
-    trouble: troubleOf(device, state),
-    toggle: () => setPick((p) => bump(p, { on: !p.on })),
+    trouble,
+    toggle: () => setPick((p) => bump(p, { on: !on })),
     choose: (next) => setPick((p) => bump(p, { id: next })),
   };
   return { control, retry: () => setPick((p) => bump(p, {})) };
 }
-
-/** Joins with it only if it is on and opened without trouble. */
-const usable = (c: DeviceControl): boolean => c.on && c.trouble === null;
 
 export interface DeviceCheckController {
   mic: DeviceControl;
@@ -84,8 +84,8 @@ export function useDeviceControls(initial: MediaChoice, onFault?: OnFault): Devi
     },
     choice: () => ({
       media: {
-        mic: usable(mic.control),
-        cam: usable(cam.control),
+        mic: mic.control.on,
+        cam: cam.control.on,
         micId: mic.control.id,
         camId: cam.control.id,
       },

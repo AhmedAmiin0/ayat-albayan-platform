@@ -54,15 +54,21 @@ function fakePresence(): Pick<FakeClient, 'presence' | 'participants' | 'onPrese
   };
 }
 
-type OwnSide = Pick<FakeClient, 'moderate' | 'onModerated' | 'lose' | 'onLost'>;
+type OwnSide = Pick<
+  FakeClient,
+  'moderate' | 'onModerated' | 'fail' | 'onFailed' | 'lose' | 'onLost'
+>;
 
 /** What happens to my own devices without a press of mine. */
 function fakeOwnSide(): OwnSide {
   const moderated = channel<ModeratedEvent>();
+  const failed = channel<MediaFailure>();
   const lost = channel<MediaFailure>();
   return {
     moderate: moderated.emit,
     onModerated: moderated.on,
+    fail: failed.emit,
+    onFailed: failed.on,
     lose: lost.emit,
     onLost: lost.on,
   };
@@ -76,6 +82,8 @@ export interface FakeClient extends RoomClient {
   presence: (e: RoomPresence) => void;
   /** As if a staff member muted my microphone or camera. */
   moderate: (e: ModeratedEvent) => void;
+  /** As if a device the room starts with did not open. */
+  fail: (failure: MediaFailure) => void;
   /** As if my microphone or camera stopped by itself and did not open again. */
   lose: (loss: MediaFailure) => void;
   sendData: ReturnType<typeof vi.fn<RoomClient['sendData']>>;
@@ -109,7 +117,10 @@ export function fakeClient(
       snap = { ...snap, ...patch };
       listeners.forEach((l) => l(snap));
     },
-    connect: vi.fn<RoomClient['connect']>(() => Promise.resolve(failures)),
+    connect: vi.fn<RoomClient['connect']>(() => {
+      failures.forEach(client.fail);
+      return Promise.resolve();
+    }),
     disconnect: vi.fn<RoomClient['disconnect']>(() => client.push({ status: 'ended' })),
     snapshot: () => snap,
     subscribe(l) {

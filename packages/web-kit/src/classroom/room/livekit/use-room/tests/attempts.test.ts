@@ -48,6 +48,18 @@ describe('useRoom: the snapshot during an automatic retry', () => {
   });
 });
 
+describe('useRoom: a try that was given up', () => {
+  it('its camera that fails later is no trouble of the room that is open now', async () => {
+    const first = endedThenRefused();
+    const { make, result } = start(first, stalled());
+    await waitFor(() => expect(make).toHaveBeenCalledTimes(2));
+    act(() => first.fail({ device: 'cam', error: new DOMException('held', 'NotReadableError') }));
+    await flush();
+    expect(result.current.troubles).toEqual([]);
+    expect(events().filter((line) => line.startsWith('camera'))).toEqual([]);
+  });
+});
+
 describe('useRoom: a slow join the server answered', () => {
   it('is not cut at the deadline: answered at 10 s, connected at 25 s', async () => {
     vi.useFakeTimers();
@@ -58,7 +70,7 @@ describe('useRoom: a slow join the server answered', () => {
     tick(15_000);
     act(() => {
       slow.push({ status: 'connected' });
-      slow.finish([]);
+      slow.finish();
     });
     await flush();
     expect(make).toHaveBeenCalledOnce();

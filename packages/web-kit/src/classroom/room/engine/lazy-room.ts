@@ -28,6 +28,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
   const data = channel<DataPacketIn>();
   const moderated = channel<ModeratedEvent>();
   const presence = channel<RoomPresence>();
+  const failed = channel<MediaFailure>();
   const lost = channel<MediaFailure>();
   const held = heldCall(snaps.emit);
   let client: RoomClient | null = null;
@@ -42,6 +43,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
     client.onData(data.emit);
     client.onModerated(moderated.emit);
     client.onPresence(presence.emit);
+    client.onFailed(failed.emit);
     client.onLost(lost.emit);
     return client;
   };
@@ -69,6 +71,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
     onModerated: moderated.on,
     participants: () => client?.participants() ?? [],
     onPresence: presence.on,
+    onFailed: failed.on,
     onLost: lost.on,
   };
 }

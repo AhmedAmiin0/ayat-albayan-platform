@@ -31,4 +31,19 @@ describe('useMediaProbe', () => {
     await waitFor(() => expect(result.current.status).toBe('on'));
     expect(track.stop).not.toHaveBeenCalled();
   });
+
+  it('lets go of a device the browser allows after the check was closed', async () => {
+    track.stop.mockClear();
+    let allow: () => void = () => undefined;
+    browser(() => Promise.resolve([]));
+    vi.mocked(navigator.mediaDevices.getUserMedia).mockReturnValue(
+      new Promise((ok) => void (allow = () => ok(stream))),
+    );
+    const input = { device: 'cam' as const, enabled: true, deviceId: undefined, attempt: 0 };
+    const { unmount } = renderHook(() => useMediaProbe(input));
+    unmount();
+    expect(track.stop).not.toHaveBeenCalled();
+    allow();
+    await waitFor(() => expect(track.stop).toHaveBeenCalled());
+  });
 });

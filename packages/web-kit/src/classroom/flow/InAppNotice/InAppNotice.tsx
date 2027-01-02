@@ -1,3 +1,4 @@
+import { CopiedLink } from '@ab/web-kit/classroom/flow/CopiedLink';
 import { NoticeButton } from '@ab/web-kit/classroom/flow/NoticeButton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { InAppNoticeProps } from './InAppNotice.types';
@@ -30,14 +31,7 @@ export function InAppNotice(props: InAppNoticeProps) {
           {t.common.close}
         </NoticeButton>
       </div>
-      <p role="status" className="text-sm text-ink-2 empty:sr-only">
-        {notice.note}
-      </p>
-      {notice.byHand && (
-        <p dir="ltr" className="select-all break-all text-sm text-ink">
-          {props.href}
-        </p>
-      )}
+      <CopiedLink {...notice.copied} />
     </aside>
   );
 }

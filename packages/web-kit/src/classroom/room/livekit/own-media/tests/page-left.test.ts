@@ -18,6 +18,13 @@ describe('keepDevices: a phone leaves the page and comes back', () => {
     expect(lost).not.toHaveBeenCalled();
   });
 
+  it('is nobody else’s act: no «the teacher closed your camera» on the return', async () => {
+    const { staff } = await inRoom();
+    await away();
+    await back(60_000);
+    expect(staff).not.toHaveBeenCalled();
+  });
+
   it('leaves the camera alone on a short look away', async () => {
     const { cam } = await inRoom();
     await away(1000);
@@ -51,6 +58,17 @@ describe('keepDevices: a phone leaves the page and comes back', () => {
     expect(mic.open).toHaveBeenCalledOnce();
     expect(mic.own.mediaStreamTrack.readyState).toBe('live');
     expect(lost).not.toHaveBeenCalled();
+  });
+
+  it('a microphone that ends just after the return is opened too: it is looked at again', async () => {
+    const { mic } = await inRoom();
+    await away();
+    await back();
+    mic.own.mediaStreamTrack.stop();
+    expect(mic.open).not.toHaveBeenCalled();
+    await pass(3100);
+    expect(mic.open).toHaveBeenCalledOnce();
+    expect(mic.own.mediaStreamTrack.readyState).toBe('live');
   });
 
   it('nothing is opened once the room is over', async () => {

@@ -14,19 +14,19 @@ describe('lazyRoom: before the SDK is here', () => {
   it('connects the engine with the same url, token and devices once it arrives', async () => {
     const { room, client, arrive } = loading();
     const media = { mic: true, cam: false };
-    const failure = { device: 'mic' as const, error: new Error('denied') };
-    client.connect.mockResolvedValue([failure]);
     const joined = room.connect(URL, TOKEN, media);
     expect(client.connect).not.toHaveBeenCalled();
     arrive();
-    await expect(joined).resolves.toEqual([failure]);
+    await joined;
     expect(client.connect).toHaveBeenCalledWith(URL, TOKEN, media);
   });
 
   it('gives listeners hooked up early everything the engine reports later', async () => {
     const { room, client, arrive } = loading();
     const seen = { snap: vi.fn(), data: vi.fn(), moderated: vi.fn(), presence: vi.fn() };
+    const failed = vi.fn();
     const lost = vi.fn();
+    room.onFailed(failed);
     room.onLost(lost);
     room.subscribe(seen.snap);
     room.onData(seen.data);
@@ -40,8 +40,10 @@ describe('lazyRoom: before the SDK is here', () => {
     client.receive(packet);
     client.moderate({ source: 'microphone' });
     client.presence({ t: 'joined', who });
+    client.fail({ device: 'mic', error: 'denied' });
     client.lose({ device: 'cam', error: 'held' });
-    expect(lost).toHaveBeenCalledWith({ device: 'cam', error: 'held' });
+    expect(failed.mock.calls).toEqual([[{ device: 'mic', error: 'denied' }]]);
+    expect(lost.mock.calls).toEqual([[{ device: 'cam', error: 'held' }]]);
     expect(seen.snap).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'connected' }));
     expect(seen.data).toHaveBeenCalledWith(packet);
     expect(seen.moderated).toHaveBeenCalledWith({ source: 'microphone' });

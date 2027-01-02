@@ -15,11 +15,12 @@ async function countCameras(): Promise<number> {
 
 /**
  * Turns one's own camera from the front to the back and again. livekit-client keeps the side asked
- * for last, so a camera closed and opened again stays on it.
+ * for last, so a camera closed and opened again stays on it; `reopen` does so after a failed turn.
  */
 export function cameraTurn(
   { localParticipant: me }: Pick<Room, 'localParticipant'>,
   changed: () => void,
+  reopen: () => Promise<void>,
 ): CameraTurn {
   let cameras = 0;
   let busy = false;
@@ -28,16 +29,16 @@ export function cameraTurn(
     busy = next;
     changed();
   };
-  const reopen = async () => {
-    await me.setCameraEnabled(false);
-    await me.setCameraEnabled(true).catch(() => undefined);
-  };
   const toOther = async (track: LocalVideoTrack) => {
     setBusy(true);
     try {
       const facingMode = OTHER[sideOf(track.mediaStreamTrack)];
       await track.restartTrack({ facingMode, resolution: VideoPresets.h720.resolution });
+      // Closed by the staff meanwhile, which stops only the side it left: this one's light is on.
+      if (!me.isCameraEnabled) track.mediaStreamTrack.stop();
     } catch (error) {
+      // Closed by the staff, or with the room: there is no camera to bring back.
+      if (!me.isCameraEnabled) return;
       // The camera of before is stopped by now: closed and opened, it comes back on its side.
       await reopen();
       throw error;
@@ -50,6 +51,7 @@ export function cameraTurn(
       if (cameras < 2 || !isHandheld(navigator)) return 'none';
       return busy ? 'busy' : 'ready';
     },
+    isTurning: () => busy,
     count: async () => {
       cameras = await countCameras().catch(() => 0);
       changed();

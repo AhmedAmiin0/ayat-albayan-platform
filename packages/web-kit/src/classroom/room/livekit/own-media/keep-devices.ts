@@ -35,9 +35,13 @@ export function keepDevices(
         again[device].park();
         again[device].resume();
       });
+  const closeSoon = () => {
+    clearTimeout(timer);
+    timer = setTimeout(again.cam.park, AWAY_MS);
+  };
   const hide = () => {
     both.forEach((device) => again[device].pause());
-    timer = setTimeout(again.cam.park, AWAY_MS);
+    closeSoon();
   };
   const show = () => {
     reviveDead();
@@ -54,6 +58,9 @@ export function keepDevices(
     lost: (device) => {
       again[device].want();
       if (!leavable || !isHidden()) again[device].resume();
+    },
+    opened: () => {
+      if (leavable && isHidden()) closeSoon();
     },
     pressed: (device) => again[device].forget(),
     stop: () => {

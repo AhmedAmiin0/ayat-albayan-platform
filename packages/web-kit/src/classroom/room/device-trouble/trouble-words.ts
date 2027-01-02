@@ -2,7 +2,13 @@ import { uaFamilySchema } from '@ab/schedule';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { uaFamily } from '@ab/web-kit/classroom/room/livekit/room-events';
 import { z } from 'zod';
-import { mediaDeviceSchema, troubleKindSchema, type DeviceTrouble } from './device-trouble.schemas';
+import {
+  mediaDeviceSchema,
+  mediaFaultSchema,
+  troubleKindSchema,
+  type DeviceTrouble,
+} from './device-trouble.schemas';
+import type { TroubleLine } from './device-trouble.types';
 
 const E = t.classroom.error;
 const H = t.classroom.deviceHelp;
@@ -14,11 +20,6 @@ const WORDS = z
     mic: { denied: E.mic_denied, busy: E.mic_busy, missing: E.device_missing, lost: E.mic_lost },
     cam: { denied: E.cam_denied, busy: E.cam_busy, missing: E.device_missing, lost: E.cam_lost },
   });
-
-/** One line per distinct trouble: both refused read as two, no device at all as one. */
-export const troubleLines = (troubles: readonly DeviceTrouble[]): string[] => [
-  ...new Set(troubles.map(({ device, kind }) => WORDS[device][kind])),
-];
 
 /** Where each browser keeps a page's permissions; the others name theirs as Chrome does. */
 const STEPS = z.record(uaFamilySchema, z.string()).readonly().decode({
@@ -33,8 +34,25 @@ const STEPS = z.record(uaFamilySchema, z.string()).readonly().decode({
   other: H.chrome,
 });
 
-const isDenied = ({ kind }: DeviceTrouble): boolean => kind === 'denied';
+const isDenied = ({ kind }: DeviceTrouble): boolean => kind === mediaFaultSchema.enum.denied;
 
-/** How to allow a refused device in this browser; null when none was refused. */
-export const troubleSteps = (troubles: readonly DeviceTrouble[], ua: string): string | null =>
-  troubles.some(isDenied) ? STEPS[uaFamily(ua)] : null;
+/** A device was refused, so only the browser's own steps open it. */
+export const isRefused = (troubles: readonly DeviceTrouble[]): boolean => troubles.some(isDenied);
+
+const wordsOf = ({ device, kind }: DeviceTrouble): string => WORDS[device][kind];
+
+/** Refused is one line, for one device or for both, with how to allow it in this browser. */
+function refusedLines(refused: readonly DeviceTrouble[], ua: string): TroubleLine[] {
+  const [first, second] = refused;
+  if (!first) return [];
+  return [{ text: second ? E.mic_cam_denied : wordsOf(first), steps: STEPS[uaFamily(ua)] }];
+}
+
+/** One line per distinct trouble: no device at all reads as one. */
+export const troubleLines = (troubles: readonly DeviceTrouble[], ua: string): TroubleLine[] => {
+  const others = troubles.filter((trouble) => !isDenied(trouble)).map(wordsOf);
+  return [
+    ...refusedLines(troubles.filter(isDenied), ua),
+    ...[...new Set(others)].map((text) => ({ text, steps: null })),
+  ];
+};

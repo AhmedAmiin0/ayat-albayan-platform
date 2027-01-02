@@ -11,6 +11,12 @@ vi.mock('livekit-client', () => {
       trackPublications: new Map(),
       setMicrophoneEnabled: fake.mic,
       setCameraEnabled: fake.cam,
+      getTrackPublication: () => undefined,
+      // A first opening asks the browser here; the press is the same one to these tests.
+      createTracks: async ({ audio }: { audio?: unknown }) => {
+        await (audio ? fake.mic : fake.cam)(true);
+        return [];
+      },
     };
     remoteParticipants = new Map();
     connect = fake.connect;

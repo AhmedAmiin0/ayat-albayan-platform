@@ -54,8 +54,8 @@ describe('«قبل الدخول» (the family room, board FamRoomWebCheck)', () 
   it('a refused camera says so with «حاول مرة أخرى», which asks the browser again', async () => {
     const ask = fakeMedia((c) => (c.video ? refused() : Promise.resolve(liveStream())));
     openFamilyRoom(fakeClient());
-    expect(await screen.findByText(t.classroom.error.cam_denied)).toBeTruthy();
-    expect(screen.getByText(t.roomFlow.check.camDenied)).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toContain(t.classroom.error.cam_denied);
+    expect(screen.getByRole('status').textContent).toBe(t.roomFlow.check.camDenied);
     const before = ask.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: t.classroom.retry }));
     await waitFor(() => expect(ask.mock.calls.length).toBe(before + 2));
@@ -65,7 +65,7 @@ describe('«قبل الدخول» (the family room, board FamRoomWebCheck)', () 
     fakeMedia((c) => (c.video ? refused() : Promise.resolve(liveStream())));
     const c = fakeClient();
     openFamilyRoom(c);
-    await screen.findByText(t.classroom.error.cam_denied);
+    await screen.findByRole('alert');
     fireEvent.click(join());
     expect(c.connect).toHaveBeenCalledWith(
       'wss://lk.test',

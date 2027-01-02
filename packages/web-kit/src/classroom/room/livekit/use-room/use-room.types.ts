@@ -7,8 +7,6 @@ import type {
   DataSendOptions,
   MediaChoice,
   MediaDevice,
-  MediaFailure,
-  ModeratedEvent,
   RoomClient,
   RoomPresence,
   RoomSender,
@@ -44,6 +42,10 @@ export interface RoomController {
   retryDevices: () => void;
   /** Goes on without them. */
   closeTroubles: () => void;
+  /** One's own devices a staff member closed, until they are on again. */
+  staffClosed: readonly MediaDevice[];
+  /** Puts the notice of one away. */
+  forgetStaffClosed: (device: MediaDevice) => void;
   /** The join itself failed, after its automatic retry. */
   failure: string | null;
   /** The call's SDK did not load: only a page reload fetches it again for sure. */
@@ -63,8 +65,6 @@ export interface RoomController {
   /** The other participants now, then each who connects or leaves (survives a client swap). */
   participants: () => RoomSender[];
   onPresence: (listener: (e: RoomPresence) => void) => () => void;
-  /** A staff member muted my microphone or camera. */
-  onModerated: (listener: (e: ModeratedEvent) => void) => () => void;
   /** The whiteboard's canvas track as the screen share; null stops it. */
   setBoardTrack: (track: MediaStreamTrack | null) => void;
 }
@@ -73,13 +73,11 @@ export interface RoomController {
 export type JoinFault = { kind: 'timeout' } | { kind: 'error'; error: unknown };
 
 export interface ConnectWatch {
-  connect: () => Promise<MediaFailure[]>;
+  connect: () => Promise<void>;
   /** Starts the deadline: the time an engine's SDK takes to download is not the server's. */
   whenOpen: (arm: () => void) => void;
   /** Asked at the deadline: is the join still waiting for the server? */
   stalled: () => boolean;
-  /** Connected; the mic and camera that could not start. */
-  onJoined: (fails: MediaFailure[]) => void;
   /** At most once per attempt. */
   onFault: (fault: JoinFault) => void;
 }
@@ -91,8 +89,6 @@ export interface ConnectionInput extends RoomOptions {
   startWith: PressedDevices['over'];
   /** Hooks a new client up to the room's listeners; returns the unhook. */
   wire: (client: RoomClient) => () => void;
-  /** Joined, but these devices did not open. */
-  onFailed: (failures: readonly MediaFailure[]) => void;
 }
 
 export interface RoomConnection {

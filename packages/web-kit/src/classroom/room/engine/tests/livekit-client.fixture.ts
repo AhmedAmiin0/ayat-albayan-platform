@@ -1,5 +1,8 @@
 import { vi } from 'vitest';
 
+const MIC_ON = { isMicrophoneEnabled: true };
+const CAM_ON = { isCameraEnabled: true };
+
 /** The person's own side of a room: its microphone and camera are on once they were turned on. */
 function localPerson() {
   const me = {
@@ -10,6 +13,14 @@ function localPerson() {
     trackPublications: new Map(),
     setMicrophoneEnabled: async (on: boolean) => void (me.isMicrophoneEnabled = on),
     setCameraEnabled: async (on: boolean) => void (me.isCameraEnabled = on),
+    getTrackPublication: () => undefined,
+    createTracks: async (wish: object) => [
+      {
+        goLive: () => Object.assign(me, 'audio' in wish ? MIC_ON : CAM_ON),
+        stop: () => undefined,
+      },
+    ],
+    publishTrack: async (track: { goLive: () => void }) => track.goLive(),
     publishData: () => Promise.resolve(),
   };
   return me;

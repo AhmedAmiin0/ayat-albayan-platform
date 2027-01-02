@@ -23,8 +23,12 @@ function browser(ua: string, cameras: number) {
 async function ready() {
   const { room, cam } = fakeRoom();
   const changed = vi.fn();
-  const turn = cameraTurn(room, changed);
-  await room.localParticipant.setCameraEnabled(true);
+  const me = room.localParticipant;
+  const turn = cameraTurn(room, changed, async () => {
+    await me.setCameraEnabled(false);
+    await me.setCameraEnabled(true).catch(() => undefined);
+  });
+  await me.setCameraEnabled(true);
   await turn.count();
   cam.open.mockClear();
   changed.mockClear();

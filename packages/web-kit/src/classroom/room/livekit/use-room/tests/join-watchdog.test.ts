@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import {
-  EMPTY_SNAPSHOT,
-  type MediaFailure,
-} from '@ab/web-kit/classroom/room/components/room-types';
+import { EMPTY_SNAPSHOT } from '@ab/web-kit/classroom/room/components/room-types';
 import {
   CONNECT_TIMEOUT_MS,
   faultEvent,
@@ -14,14 +11,13 @@ import {
 } from '@ab/web-kit/classroom/room/livekit/use-room/join-watchdog';
 import type { JoinFault } from '@ab/web-kit/classroom/room/livekit/use-room/use-room.types';
 
-function watch(connect: () => Promise<MediaFailure[]>, stalled = true) {
+function watch(connect: () => Promise<void>, stalled = true) {
   const onFault = vi.fn();
-  const onJoined = vi.fn();
   const whenOpen = (arm: () => void) => arm();
-  const stop = watchConnect({ connect, whenOpen, stalled: () => stalled, onJoined, onFault });
-  return { onFault, onJoined, stop };
+  const stop = watchConnect({ connect, whenOpen, stalled: () => stalled, onFault });
+  return { onFault, stop };
 }
-const never = () => new Promise<MediaFailure[]>(() => undefined);
+const never = () => new Promise<void>(() => undefined);
 const later = () => Promise.resolve();
 
 beforeEach(() => vi.useFakeTimers());
@@ -40,7 +36,7 @@ describe('watchConnect', () => {
     const onFault = vi.fn();
     let opened: () => void = () => undefined;
     const whenOpen = (arm: () => void) => void (opened = arm);
-    watchConnect({ connect: never, stalled: () => true, onJoined: vi.fn(), onFault, whenOpen });
+    watchConnect({ connect: never, stalled: () => true, onFault, whenOpen });
     vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
     expect(onFault).not.toHaveBeenCalled();
     opened();
@@ -62,10 +58,10 @@ describe('watchConnect', () => {
     expect(onFault).toHaveBeenCalledExactlyOnceWith({ kind: 'error', error });
   });
 
-  it('hands the media failures of a join that connected on', async () => {
-    const { onJoined, onFault } = watch(() => Promise.resolve([]), false);
+  it('reports nothing of a join that connected', async () => {
+    const { onFault } = watch(() => Promise.resolve(), false);
     await later();
-    expect(onJoined).toHaveBeenCalledWith([]);
+    vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
     expect(onFault).not.toHaveBeenCalled();
   });
 
@@ -77,22 +73,13 @@ describe('watchConnect', () => {
     expect(onFault).not.toHaveBeenCalled();
   });
 
-  it('hands on no join that ends after the stop, or after the deadline gave up on it', async () => {
-    let finish: (fails: MediaFailure[]) => void = () => undefined;
-    const slow = () =>
-      new Promise<MediaFailure[]>((ok) => {
-        finish = ok;
-      });
-    const stopped = watch(slow);
-    stopped.stop();
-    finish([]);
-    const timedOut = watch(slow);
+  it('a join that fails after the deadline gave up on it is still one fault', async () => {
+    let finish: (error: Error) => void = () => undefined;
+    const { onFault } = watch(() => new Promise<void>((_ok, no) => void (finish = no)));
     vi.advanceTimersByTime(CONNECT_TIMEOUT_MS);
-    finish([]);
+    finish(new Error('late'));
     await later();
-    expect(stopped.onJoined).not.toHaveBeenCalled();
-    expect(timedOut.onJoined).not.toHaveBeenCalled();
-    expect(timedOut.onFault).toHaveBeenCalledExactlyOnceWith({ kind: 'timeout' });
+    expect(onFault).toHaveBeenCalledExactlyOnceWith({ kind: 'timeout' });
   });
 });
 

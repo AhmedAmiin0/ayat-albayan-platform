@@ -27,6 +27,29 @@ describe('createLivekitRoom: one’s own camera', () => {
     expect(client.snapshot().opening).toBe(false);
   });
 
+  it('a held camera is told while the microphone’s question still waits', async () => {
+    const error = new DOMException('held', 'NotReadableError');
+    const { client } = await joined(({ mic, cam }) => {
+      mic.open.mockReturnValueOnce(new Promise<void>(() => undefined));
+      cam.open.mockRejectedValueOnce(error);
+    });
+    const failed = vi.fn();
+    client.onFailed(failed);
+    await vi.waitFor(() => expect(failed).toHaveBeenCalledWith({ device: 'cam', error }));
+  });
+
+  it('a room the server ends stops the tries to open a lost camera', async () => {
+    vi.useFakeTimers();
+    const { connecting, cam, emit } = await joined();
+    await connecting;
+    cam.open.mockClear();
+    cam.track.emit('ended');
+    cam.mute();
+    emit('Disconnected', 'removed');
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(cam.open).not.toHaveBeenCalled();
+  });
+
   it('tells a device that stopped by itself, and keeps the staff out of it', async () => {
     vi.useFakeTimers();
     const { client, connecting, cam } = await joined();

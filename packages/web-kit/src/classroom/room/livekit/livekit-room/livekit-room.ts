@@ -101,9 +101,8 @@ export function createLivekitRoom(): RoomClient {
       // channel, or a page a leader pushes on our arrival would find no listener.
       setStatus('connected');
       room.startAudio().catch(() => undefined);
-      const failures = await own.start(media);
+      await own.start(media);
       emit();
-      return failures;
     },
     disconnect: () => {
       own.stop();
@@ -118,6 +117,7 @@ export function createLivekitRoom(): RoomClient {
     setCamera: (on) => own.press('cam', on),
     turnCamera: own.turnCamera,
     onModerated: own.onStaff,
+    onFailed: own.onFailed,
     onLost: own.onLost,
     setShare: async (on) => {
       if (on && last.boardShareOn) await setBoard(null);

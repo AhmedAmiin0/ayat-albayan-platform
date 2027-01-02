@@ -1,69 +1,64 @@
 import type { Room } from 'livekit-client';
-import type {
-  MediaChoice,
-  MediaDevice,
-  MediaFailure,
-} from '@ab/web-kit/classroom/room/components/room-types';
-import type { OwnDevices } from './own-media.types';
-
-interface Opening {
-  device: MediaDevice;
-  deviceId: string | undefined;
-}
+import type { MediaChoice, MediaDevice } from '@ab/web-kit/classroom/room/components/room-types';
+import { firstOpen } from './first-open';
+import type { OwnDevices, OwnDevicesInput, Opening } from './own-media.types';
+import { ownTracks } from './own-tracks';
 
 /**
  * One's own microphone and camera. `start` opens what the page chose once the room is connected,
  * neither waiting for the other's question. What was closed since the join began stays closed, also
- * while a question is up. `changed` is told when a request to the browser begins and ends.
+ * while a question is up. Once the room is over nothing is opened, and nobody is told.
  */
-export function ownDevices(
-  { localParticipant: me }: Pick<Room, 'localParticipant'>,
-  changed: () => void,
-): OwnDevices {
+export function ownDevices(room: Pick<Room, 'localParticipant'>, on: OwnDevicesInput): OwnDevices {
+  const tracks = ownTracks(room);
   const closed = { mic: false, cam: false };
   let asking = 0;
-  const press = {
-    mic: (on: boolean, deviceId?: string) =>
-      me.setMicrophoneEnabled(on, ...(deviceId ? [{ deviceId }] : [])),
-    cam: (on: boolean, deviceId?: string) =>
-      me.setCameraEnabled(on, ...(deviceId ? [{ deviceId }] : [])),
+  const isOver = () => on.over.aborted;
+  const first = firstOpen(room, (device) => !closed[device] && !isOver(), on.over);
+
+  const bringUp = async (opening: Opening) => {
+    const { device } = opening;
+    if (tracks.isKnown(device)) await tracks.press(device, true);
+    else await first(opening);
+    // Closed while it went live: until then the room had nothing to close.
+    if (closed[device]) await tracks.press(device, false);
   };
-  const ask = async ({ device, deviceId }: Opening): Promise<void> => {
-    asking += 1;
-    changed();
-    try {
-      await press[device](true, deviceId);
-    } finally {
-      asking -= 1;
-      changed();
-    }
+  const count = (by: 1 | -1) => {
+    asking += by;
+    on.changed();
   };
-  const open = (device: MediaDevice) => ask({ device, deviceId: undefined });
-  const close = async (device: MediaDevice) => void (await press[device](false));
-  const attempt = async (chosen: boolean, opening: Opening): Promise<MediaFailure[]> => {
-    if (!chosen || closed[opening.device]) return [];
+  const ask = async (opening: Opening): Promise<void> => {
+    if (isOver()) return;
+    count(1);
     try {
-      await ask(opening);
-      return [];
+      await on.self(opening.device, () => bringUp(opening));
+      on.opened();
     } catch (error) {
-      return [{ device: opening.device, error }];
+      if (!isOver()) throw error;
+    } finally {
+      count(-1);
     }
+  };
+  const open = (device: MediaDevice) => ask({ device });
+  const close = (device: MediaDevice) => on.self(device, () => tracks.press(device, false));
+  const attempt = async (chosen: boolean, opening: Opening): Promise<void> => {
+    if (!chosen || closed[opening.device]) return;
+    await ask(opening).catch((error: unknown) => on.failed({ device: opening.device, error }));
   };
   return {
     opening: () => asking > 0,
     open,
     close,
-    set: async (device, on) => {
-      closed[device] = !on;
-      await (on ? open : close)(device);
+    set: async (device, next) => {
+      closed[device] = !next;
+      await (next ? open : close)(device);
     },
     // Only what the device check left on (staff: both); a chosen device is asked for by id.
-    start: async (media: MediaChoice) => {
-      const failures = await Promise.all([
-        attempt(media.mic, { device: 'mic', deviceId: media.micId }),
-        attempt(media.cam, { device: 'cam', deviceId: media.camId }),
+    start: async ({ mic, cam, micId, camId }: MediaChoice) => {
+      await Promise.all([
+        attempt(mic, { device: 'mic', deviceId: micId }),
+        attempt(cam, { device: 'cam', deviceId: camId }),
       ]);
-      return failures.flat();
     },
   };
 }

@@ -35,6 +35,8 @@ export function fakeRoom(snap: Partial<RoomSnapshot> = {}): RoomController {
     troubles: [],
     retryDevices: vi.fn(),
     closeTroubles: vi.fn(),
+    staffClosed: [],
+    forgetStaffClosed: vi.fn(),
     failure: null,
     reload: false,
     audioFailed: false,
@@ -49,7 +51,6 @@ export function fakeRoom(snap: Partial<RoomSnapshot> = {}): RoomController {
     onData: vi.fn(() => () => undefined),
     participants: () => [],
     onPresence: vi.fn(() => () => undefined),
-    onModerated: vi.fn(() => () => undefined),
     setBoardTrack: vi.fn(),
   };
 }

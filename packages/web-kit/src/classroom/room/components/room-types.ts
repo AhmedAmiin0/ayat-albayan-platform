@@ -88,10 +88,10 @@ export interface MediaFailure {
 
 export interface RoomClient {
   /**
-   * Joins; mic and camera that could not start come back as failures (the call still works).
-   * `media` (default both on) is the device check's choice.
+   * Joins, then opens the microphone and camera of `media`, the device check's choice (default both
+   * on). One that does not open is told by `onFailed`; the call still works.
    */
-  connect(url: string, token: string, media?: MediaChoice): Promise<MediaFailure[]>;
+  connect(url: string, token: string, media?: MediaChoice): Promise<void>;
   /** Runs `job` once the engine's SDK is here, never if it does not load; absent: it is here. */
   whenOpen?(job: () => void): void;
   disconnect(): void;
@@ -113,6 +113,8 @@ export interface RoomClient {
   setBoardTrack(track: MediaStreamTrack | null): Promise<void>;
   /** A staff member muted my mic or camera; returns the unsubscribe. */
   onModerated(listener: (e: ModeratedEvent) => void): () => void;
+  /** A device the join asked for did not open, told at once; returns the unsubscribe. */
+  onFailed(listener: (failure: MediaFailure) => void): () => void;
   /** My mic or camera stopped by itself and did not open again; returns the unsubscribe. */
   onLost(listener: (loss: MediaFailure) => void): () => void;
   /** The other participants now. */

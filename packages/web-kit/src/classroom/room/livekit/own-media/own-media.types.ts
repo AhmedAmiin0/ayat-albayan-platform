@@ -28,6 +28,36 @@ export interface OwnMutes {
   onLost: Listen<MediaDevice>;
 }
 
+export interface OwnTracks {
+  /** The room had the device already, open or closed. */
+  isKnown: (device: MediaDevice) => boolean;
+  isOn: (device: MediaDevice) => boolean;
+  /** On, but the browser gets nothing from it any more. */
+  isDead: (device: MediaDevice) => boolean;
+  press: (device: MediaDevice, on: boolean) => Promise<void>;
+}
+
+/** A device to open, on the one that was picked or on the browser's own choice. */
+export interface Opening {
+  device: MediaDevice;
+  deviceId?: string | undefined;
+}
+
+export type FirstOpen = (opening: Opening) => Promise<void>;
+
+/** What one's own devices need of the room around them. */
+export interface OwnDevicesInput {
+  /** A request to the browser began or ended. */
+  changed: () => void;
+  /** Aborted once the room is over. */
+  over: AbortSignal;
+  self: OwnMutes['self'];
+  /** A device that was asked for is on. */
+  opened: () => void;
+  /** One the page chose did not open, told as soon as it is known. */
+  failed: (failure: MediaFailure) => void;
+}
+
 export interface OwnDevices {
   /** The browser was asked for a device and has not answered: its question may be up. */
   opening: () => boolean;
@@ -36,13 +66,14 @@ export interface OwnDevices {
   /** Opens or closes a device for this page itself: no press, so nothing is remembered. */
   open: (device: MediaDevice) => Promise<void>;
   close: (device: MediaDevice) => Promise<void>;
-  /** Opens what the page chose; those that did not open come back. */
-  start: (media: MediaChoice) => Promise<MediaFailure[]>;
+  /** Opens what the page chose, until each was answered. */
+  start: (media: MediaChoice) => Promise<void>;
 }
 
 export interface CameraTurn {
   /** `none`: this is no phone with two cameras; `busy`: it is turning now. */
   state: () => CamTurn;
+  isTurning: () => boolean;
   /** Counts the cameras: the browser lists them once one was allowed. */
   count: () => Promise<void>;
   turn: () => Promise<void>;
@@ -76,6 +107,8 @@ export interface Reopener {
 export interface DeviceKeeper {
   /** livekit-client muted the device because it stopped. */
   lost: (device: MediaDevice) => void;
+  /** A device went on: behind a left page, a camera does not stay on. */
+  opened: () => void;
   pressed: (device: MediaDevice) => void;
   stop: () => void;
 }
@@ -86,6 +119,8 @@ export interface OwnMedia {
   press: OwnDevices['set'];
   turnCamera: () => Promise<void>;
   onStaff: OwnMutes['onStaff'];
+  /** One the page chose did not open. */
+  onFailed: Listen<MediaFailure>;
   /** The device stopped by itself and stayed shut after the last try. */
   onLost: Listen<MediaFailure>;
   /** The room is over: nothing opens a device any more. */

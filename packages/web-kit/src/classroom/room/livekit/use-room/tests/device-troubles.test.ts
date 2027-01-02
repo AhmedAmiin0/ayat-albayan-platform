@@ -17,8 +17,13 @@ const held = new DOMException('Front camera of Maryam', 'NotReadableError');
 const denied = new DOMException('no', 'NotAllowedError');
 const lines = traceLines();
 
-async function inRoom(failures: MediaFailure[] = [], snap: Partial<RoomSnapshot> = {}) {
+async function inRoom(
+  failures: MediaFailure[] = [],
+  snap: Partial<RoomSnapshot> = {},
+  connect?: () => Promise<void>,
+) {
   const client = fakeClient({ micOn: false, camOn: false, ...snap }, failures);
+  if (connect) client.connect.mockImplementation(connect);
   const make = () => client;
   const { result } = renderHook(() => useRoom(JOIN, make));
   await flush();
@@ -42,6 +47,29 @@ describe('useRoom: a camera or microphone in trouble', () => {
       'microphone_failed:NotAllowedError',
       'camera_failed:NotReadableError',
     ]);
+  });
+
+  it('names a held camera while the microphone’s question still keeps the join waiting', async () => {
+    const { client, result } = await inRoom([], {}, () => new Promise(() => undefined));
+    act(() => client.fail({ device: 'cam', error: held }));
+    expect(result.current.troubles).toEqual([{ device: 'cam', kind: 'busy' }]);
+    await flush();
+    expect(lines()).toEqual(['camera_failed:NotReadableError']);
+  });
+
+  it('names the microphone first, whichever was known first', async () => {
+    const { client, result } = await inRoom();
+    act(() => client.fail({ device: 'cam', error: held }));
+    act(() => client.fail({ device: 'mic', error: denied }));
+    expect(result.current.troubles.map(({ device }) => device)).toEqual(['mic', 'cam']);
+  });
+
+  it('forgets a device that is on again without a press, and only that one', async () => {
+    const { client, result } = await inRoom();
+    act(() => client.fail({ device: 'cam', error: held }));
+    act(() => client.fail({ device: 'mic', error: denied }));
+    act(() => client.push({ camOn: true }));
+    expect(result.current.troubles).toEqual([{ device: 'mic', kind: 'denied' }]);
   });
 
   it('a refused press is told, and traced once however often it is pressed', async () => {

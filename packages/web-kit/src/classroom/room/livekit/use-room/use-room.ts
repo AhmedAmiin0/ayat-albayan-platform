@@ -2,7 +2,7 @@ import { chatOpen, dropsChat, type RoomJoinResult } from '@ab/schedule';
 import { useCallback, useState } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { shareErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
-import { useDeviceTroubles } from '@ab/web-kit/classroom/room/device-trouble';
+import { useDeviceTroubles, useStaffClosed } from '@ab/web-kit/classroom/room/device-trouble';
 import type {
   DataSendOptions,
   MediaDevice,
@@ -27,14 +27,23 @@ export function useRoom(
   const chat = chatOpen(join);
   const [notes, setNotes] = useState<string[]>([]);
   const trouble = useDeviceTroubles(join);
-  const wires = useRoomWires({ chat, onLost: trouble.lost, onSnap: trouble.seen });
+  const staff = useStaffClosed();
+  const wires = useRoomWires({
+    chat,
+    onModerated: staff.add,
+    onFailed: trouble.failed,
+    onLost: trouble.lost,
+    onSnap: (next) => {
+      trouble.seen(next);
+      staff.seen(next);
+    },
+  });
   const devices = usePressedDevices({ room: join.room, ...options });
   const connection = useRoomConnection({
     join,
     make,
     wire: wires.wire,
     startWith: devices.over,
-    onFailed: trouble.failed,
     ...options,
   });
   const { client, snap, failure, reload } = connection;
@@ -48,7 +57,8 @@ export function useRoom(
   const press = (device: MediaDevice) =>
     run((c) => {
       trouble.forget(device);
-      devices.toggle(device, c).catch((error: unknown) => trouble.failed([{ device, error }]));
+      staff.forget(device);
+      devices.toggle(device, c).catch((error: unknown) => trouble.failed({ device, error }));
     });
   const share = (job: (c: RoomClient) => Promise<void>) =>
     run((c) => {
@@ -59,7 +69,7 @@ export function useRoom(
     if (c.snapshot().camOn) {
       trouble.trace('failed', failure);
       setNotes([t.classroom.error.cam_turn]);
-    } else trouble.failed([failure]);
+    } else trouble.failed(failure);
   };
 
   const attach = useCallback(
@@ -82,13 +92,14 @@ export function useRoom(
     onData: wires.onData,
     participants,
     onPresence: wires.onPresence,
-    onModerated: wires.onModerated,
     setBoardTrack: (track) => share((c) => c.setBoardTrack(track)),
     attach,
     notes,
     troubles: trouble.troubles,
     retryDevices: () => trouble.troubles.forEach(({ device }) => press(device)),
     closeTroubles: trouble.close,
+    staffClosed: staff.devices,
+    forgetStaffClosed: staff.forget,
     failure,
     reload,
     audioFailed: audio.failed,

@@ -37,3 +37,25 @@ describe('a camera closed while it turns', () => {
     expect(cam.own.isMuted).toBe(true);
   });
 });
+
+describe('a camera closed while it goes live', () => {
+  it('is closed once it is there, by the person and not by the staff', async () => {
+    const { room, cam } = fakeRoom();
+    const media = ownMedia(room, vi.fn());
+    const staff = vi.fn();
+    media.onStaff(staff);
+    let arrive: () => void = () => undefined;
+    vi.mocked(room.localParticipant.publishTrack).mockImplementationOnce(async () => {
+      await new Promise<void>((ok) => void (arrive = ok));
+      cam.publish();
+      return undefined as never;
+    });
+    const started = media.start({ mic: false, cam: true });
+    await vi.waitFor(() => expect(room.localParticipant.publishTrack).toHaveBeenCalled());
+    await media.press('cam', false);
+    arrive();
+    await started;
+    expect(cam.own.isMuted).toBe(true);
+    expect(staff).not.toHaveBeenCalled();
+  });
+});

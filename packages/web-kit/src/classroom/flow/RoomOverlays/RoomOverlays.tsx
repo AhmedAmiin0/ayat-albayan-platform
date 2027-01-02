@@ -34,7 +34,7 @@ export function RoomOverlays({ room, kit, tools, ui }: Props) {
         <RecordingsPanel source={recordingsFor} onClose={ui.close} />
       )}
       <KickDialog kick={kick} />
-      <MuteToasts room={room} mute={mute}>
+      <MuteToasts mute={mute}>
         <BookRefused refused={tools.books.refused} />
       </MuteToasts>
       {ui.asking && <LeaveConfirm onLeave={ui.confirmLeave} onStay={ui.stay} />}

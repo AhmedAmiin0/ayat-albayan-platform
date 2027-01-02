@@ -63,6 +63,35 @@ describe('the room: a camera in trouble', () => {
   });
 });
 
+describe('the room: a device the staff closed', () => {
+  it('says who did it over the stage, with the press that opens it again', async () => {
+    const client = await open({ camOn: false });
+    act(() => client.moderate({ source: 'camera' }));
+    const notice = screen.getByRole('alert');
+    expect(notice.textContent).toContain(C.mute.camByStaff);
+    act(() => void vi.advanceTimersByTime(60_000));
+    expect(screen.getByRole('alert')).toBe(notice);
+    await act(async () => {
+      fireEvent.click(within(notice).getByRole('button', { name: C.camOn }));
+    });
+    expect(client.setCamera).toHaveBeenCalledWith(true);
+    expect(screen.queryByText(C.mute.camByStaff)).toBeNull();
+  });
+
+  it('can be put away, and the microphone’s stays beside it', async () => {
+    const client = await open();
+    act(() => client.moderate({ source: 'camera' }));
+    act(() => client.moderate({ source: 'microphone' }));
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    const [mic] = screen.getAllByRole('alert');
+    expect(mic?.textContent).toContain(C.mute.byStaff);
+    const close = screen.getAllByRole('button', { name: t.common.close }).at(-1);
+    if (close) fireEvent.click(close);
+    expect(screen.queryByText(C.mute.camByStaff)).toBeNull();
+    expect(screen.getByText(C.mute.byStaff)).toBeTruthy();
+  });
+});
+
 describe('the room: the browser’s question', () => {
   it('is pointed at after a few seconds without an answer, and no longer once it is given', async () => {
     const client = await open({ opening: true });
