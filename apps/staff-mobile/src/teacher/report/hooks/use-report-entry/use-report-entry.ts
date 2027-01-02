@@ -30,6 +30,7 @@ import {
 } from '@/teacher/report/drafts';
 import { refreshAfterSubmit, saveDraft, submitReport } from '@/teacher/report/hooks/api';
 import { useFormMode } from '@/teacher/report/hooks/use-form-mode';
+import { useReadAgain } from '@/teacher/report/hooks/use-read-again';
 
 /** The program is the report's own, else the student's prefill. */
 const entryValuesOf = reportEntryValues;
@@ -91,6 +92,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
       reportSent(view);
       await refreshAfterSubmit(client);
     },
+    onError: useReadAgain(),
   });
   const editing = mode.mode === 'editing';
   useRestoredDraft({ report, studentProgram, values, editing }, setValues);

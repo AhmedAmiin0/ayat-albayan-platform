@@ -13,16 +13,17 @@ import {
   submitBody,
   submitProblem,
   type FormValues,
-  type ReportAttachmentView,
   type ReportView,
   type Rubric,
 } from '@ab/shared';
 import type { Grade, Program } from '@ab/catalog';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { LESSONS_KEY } from '@/features/teaching/schedule';
-import { REPORTS_KEY } from '@/features/reporting/reports/api';
 import { useReportApi } from '@/features/reporting/reports/report-api';
+import { useAttachmentList } from '@/features/reporting/reports/send/use-attachment-list';
+import { useFormCopy } from '@/features/reporting/reports/send/use-form-copy';
+import { useReadAgain, useServerCopy } from '@/features/reporting/reports/send/use-server-copy';
+import { refreshForm } from '@/features/reporting/reports/send/use-window-close';
 import { useReportMode } from '@/features/reporting/reports/send/use-report-mode';
 
 /** The program is the report's own, else the student's prefill. */
@@ -31,30 +32,32 @@ const entryValuesOf = reportEntryValues;
 /** Debounced draft save of the whole v1 form while it is a draft (R-REP-02). */
 function useEntryDraft(report: ReportView, values: FormValues, sending: boolean): SaveState {
   const { id } = report;
+  const { onSaved } = useFormCopy(report);
   const { saveDraft } = useReportApi();
   return useDraftSave({
     id,
     body: draftBody(values),
     enabled: report.status === 'draft' && !sending,
     save: (body) => saveDraft({ id, body }),
+    ports: { onSaved },
   }).state;
 }
 
 /** The send; then every read that shows this report or its lesson refetches. */
-function useSubmit(onSent: (view: ReportView) => void) {
+function useSubmit(report: ReportView, onSent: (view: ReportView) => void) {
   const queryClient = useQueryClient();
   const { submitReport } = useReportApi();
+  const { onSaved } = useFormCopy(report);
   return useMutation({
     mutationFn: submitReport,
     onSuccess: async (view) => {
       onSent(view);
+      onSaved(view);
       // The lesson moved (completed …), the pending list shrank, and a reopened form must load the
       // sent version (this entry keeps its own state: it is keyed by report id, seeded once).
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: LESSONS_KEY }),
-        queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),
-      ]);
+      await refreshForm(queryClient);
     },
+    onError: useReadAgain(),
   });
 }
 
@@ -70,12 +73,16 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   const shown = report.can_edit ? values : entryValuesOf(saved, studentProgram);
   const mode = useReportMode(report);
   const { sent: reportSent } = useStudentForm();
-  const submit = useSubmit((view) => {
+  const show = (view: ReportView) => {
     setReport(view);
     mode.sent();
     setValues(entryValuesOf(view, studentProgram));
+  };
+  const submit = useSubmit(report, (view) => {
+    show(view);
     reportSent(view);
   });
+  useServerCopy({ own, server: initial, refused: submit.isError }, show);
   useEntryPhase({ report, studentProgram, values, submit, mode });
   const saveState = useEntryDraft(report, values, submit.isPending);
 
@@ -92,8 +99,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
         submit.mutate({ id: report.id, body }, { onSettled: done });
       },
     });
-  const setAttachments = (next: (files: ReportAttachmentView[]) => ReportAttachmentView[]) =>
-    setReport((r) => ({ ...r, attachments: next(r.attachments) }));
+  const setAttachments = useAttachmentList(report, setReport);
 
   return {
     report,

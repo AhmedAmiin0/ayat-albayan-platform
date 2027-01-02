@@ -1,8 +1,7 @@
-import type { DraftPorts } from '@ab/client-core';
+import { type DraftPorts, withReport } from '@ab/client-core';
 import type { ReportFormResponse, ReportView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { pathKey } from '@ab/mobile-kit';
-import { withReport } from '@/teacher/report/hooks/api';
 import { dropIfRefused, dropStoredDraft, keepStoredDraft } from './draft-storage';
 import { subscribeResume } from './resume';
 

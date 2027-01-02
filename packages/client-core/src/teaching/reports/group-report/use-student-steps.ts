@@ -52,7 +52,9 @@ export function useStudentSteps({ entries, asked }: StudentStepsInput): StudentS
     setOpen((o) => {
       // A slow answer never pulls the teacher out of the form they opened meanwhile.
       if (o.current !== id) return { ...o, received: report };
-      return { current: next, turn: o.turn + 1, received: report };
+      // One student: the confirmation stands at the send button, where the teacher is.
+      const turn = o.turn + Number(steps.length > 1);
+      return { current: next, turn, received: report };
     });
   };
   const notice = steps.find((s) => s.id === open.received?.student_id);

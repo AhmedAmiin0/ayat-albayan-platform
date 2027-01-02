@@ -1,28 +1,17 @@
-import type { ReportFormResponse, ReportView } from '@ab/shared';
-import { FormAlert, t } from '@ab/web-kit';
-import { useReportApi } from '@/features/reporting/reports/report-api';
+import type { ReportView } from '@ab/shared';
+import { SendProblems, type SendProblemsProps } from '@/features/reporting/reports/send/SendProblems';
 import { SubmittedNote } from '@/features/reporting/reports/history/ReportStatusLine';
 
-const ERRORS: Record<string, string> = t.reports.error;
-
-export interface FooterAlertsProps {
-  /** The form's own check before sending (a reports.error key). */
-  problem: string | null;
-  /** The API's refusal of the last send. */
-  error: unknown;
-  block: ReportFormResponse['submit_block'];
+export interface FooterAlertsProps extends SendProblemsProps {
   report: ReportView;
   tz: string;
 }
 
-/** What stops a send (the check, the API, the lesson not started yet), then the sent state. */
-export function FooterAlerts({ problem, error, block, report, tz }: FooterAlertsProps) {
-  const { errorText } = useReportApi();
+/** What stops a send, then the sent state. */
+export function FooterAlerts({ report, tz, ...problems }: FooterAlertsProps) {
   return (
     <>
-      {problem && <FormAlert>{ERRORS[problem] ?? t.common.error}</FormAlert>}
-      {error ? <FormAlert>{errorText(error)}</FormAlert> : null}
-      {block && <FormAlert>{ERRORS[block]}</FormAlert>}
+      <SendProblems {...problems} />
       <SubmittedNote report={report} tz={tz} />
     </>
   );

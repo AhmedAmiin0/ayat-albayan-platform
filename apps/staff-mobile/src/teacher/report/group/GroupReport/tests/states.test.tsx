@@ -64,6 +64,7 @@ test('a send that failed: a line names the student; leaving asks, staying opens 
   await go('آية');
   await back();
   expect(asked()?.[1]).toBe(g.leave.body.one.replace('{names}', 'يوسف أحمد'));
+  expect(ask.mock.calls.at(-1)?.[2]?.[1]?.text).toBe(g.leave.failedStay);
   await stay();
   expect(shown('يوسف أحمد')).toBeTruthy();
 });

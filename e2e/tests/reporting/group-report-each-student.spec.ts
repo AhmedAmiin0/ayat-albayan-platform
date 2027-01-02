@@ -84,3 +84,31 @@ test('the lesson on the other student’s file names who is left and opens that 
   await left.click();
   await expect(heading(page, first.name)).toBeVisible();
 });
+
+test('the back button of the browser: «write it now» stays on the report, «later» goes back', async ({
+  asRole,
+}) => {
+  test.setTimeout(150_000);
+  const { lessonId, first, second } = await seedGroupLesson();
+  const page = await asRole('teacher');
+  await page.goto(`/teacher/report/${lessonId}?student=${second.id}`);
+  await send(page, second.name, 'واجب الثانية');
+  await expect(heading(page, first.name)).toBeVisible();
+
+  const file = `/teacher/students/${second.id}`;
+  await page.goto(file);
+  await page.locator(`a[href="/teacher/report/${lessonId}?student=${first.id}"]`).first().click();
+  const row = page.getByRole('group', { name: g.label });
+  await row.getByRole('button', { name: new RegExp(second.name) }).click();
+  await expect(page).toHaveURL(new RegExp(`student=${second.id}`));
+
+  await page.goBack();
+  await leaving(page).getByRole('button', { name: g.leave.stay.one }).click();
+  await expect(heading(page, first.name)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/teacher/report/${lessonId}\\?student=${first.id}`));
+
+  await page.goBack();
+  await leaving(page).getByRole('button', { name: g.leave.leave }).click();
+  await expect(page).toHaveURL(new RegExp(file));
+  await expect(row).toHaveCount(0);
+});

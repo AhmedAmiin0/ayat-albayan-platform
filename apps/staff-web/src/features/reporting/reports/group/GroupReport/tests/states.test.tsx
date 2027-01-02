@@ -103,7 +103,7 @@ describe('a send that failed', () => {
     expect(student('سهيلة').textContent).toContain(g.failed);
     fireEvent.click(student('آية'));
     await page.leave();
-    press(g.leave.stay.one);
+    press(g.leave.failedStay);
     await waitFor(() => expect(shown()).toBe('تقرير سهيلة'));
   });
 });

@@ -6,6 +6,6 @@ export const STEP_LOOK = {
   sent: { tone: 'ok', glyph: 'fill' },
   missing: { tone: 'act', glyph: 'hollow' },
   sending: { tone: 'neutral', glyph: 'half' },
-  failed: { tone: 'bad', glyph: 'half' },
+  failed: { tone: 'bad', glyph: 'struck' },
   edited: { tone: 'act', glyph: 'half' },
 } as const satisfies Record<ReportStepState, { tone: Tone; glyph: Glyph }>;

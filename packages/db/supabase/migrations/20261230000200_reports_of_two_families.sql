@@ -16,8 +16,8 @@
 -- SQL tests: e2e/tests/teaching/shared-lessons/*.sql.spec.ts
 -- MANUAL ROLLBACK, the older api first. While the triggers still stand, finish (every child's own
 --   report) or settle the open lessons on a package that already hold a submitted report: without
---   them such a lesson can be cancelled, moved or written over. Then drop the two triggers with their functions, re-run
---   submit_report from 20261229000870_seat_report_outcome.sql, then drop
+--   them such a lesson can be cancelled, moved or written over. Then drop the two triggers with
+--   their functions, re-run submit_report from 20261229000870_seat_report_outcome.sql, then drop
 --   function public.lesson_of_families(uuid).
 
 set local lock_timeout = '5s';

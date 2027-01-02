@@ -3,7 +3,7 @@ import type { StepLines } from './words';
 
 /** What the row of students reads of the form's answer. */
 export interface StepEntry {
-  student: Pick<ReportFormEntry['student'], 'id' | 'name'>;
+  student: Pick<ReportFormEntry['student'], 'id' | 'name' | 'code'>;
   report: Pick<ReportFormEntry['report'], 'status'>;
 }
 
@@ -28,6 +28,7 @@ export type ReportStepState = 'sent' | 'missing' | 'sending' | 'failed' | 'edite
 /** One student of the lesson in the row over the form. */
 export interface ReportStep {
   id: string;
+  /** With the code after it when another student of the lesson has the same name. */
   name: string;
   /** The server has the report. */
   sent: boolean;
@@ -60,7 +61,7 @@ export interface SentNotice {
 export interface Leaving {
   /** Without a sent report while another one is sent, or whose send failed. */
   missing: ReportStep[];
-  /** With a correction that was not sent. */
+  /** With a correction the server does not have yet, also one on its way. */
   edited: ReportStep[];
 }
 
@@ -97,5 +98,5 @@ export interface LessonReports {
   /** Whose form is open, in a lesson with several students. */
   open: ReportStep | undefined;
   lines: StepLines | null;
-  portOf: (entry: { student: { name: string } }) => StudentFormPort;
+  portOf: (entry: { student: { id: string } }) => StudentFormPort;
 }

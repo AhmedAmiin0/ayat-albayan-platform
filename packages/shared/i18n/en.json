@@ -2571,10 +2571,10 @@
         "other": "These reports were not sent: {names}. Send them again."
       },
       "failedEdit": {
-        "one": "The edit for {names} was not sent. Send it again.",
-        "two": "The edits for {names} were not sent. Send them again.",
-        "few": "These edits were not sent: {names}. Send them again.",
-        "other": "These edits were not sent: {names}. Send them again."
+        "one": "The edit for {names} was not saved. Save it again.",
+        "two": "The edits for {names} were not saved. Save them again.",
+        "few": "These edits were not saved: {names}. Save them again.",
+        "other": "These edits were not saved: {names}. Save them again."
       },
       "write": "Write the report for {name}",
       "leave": {
@@ -2605,6 +2605,7 @@
           "other": "These edits are not sent yet: {names}."
         },
         "editStay": "Back to the edit",
+        "failedStay": "Back to the report",
         "editLost": "The edit will be lost if you leave now."
       }
     },

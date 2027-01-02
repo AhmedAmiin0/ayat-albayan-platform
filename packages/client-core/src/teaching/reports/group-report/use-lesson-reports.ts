@@ -11,7 +11,7 @@ export function useLessonReports(input: StudentStepsInput, text: StepText): Less
     open: many ? steps.current : undefined,
     lines: many ? stepLines(steps, text) : null,
     portOf: ({ student }) => ({
-      name: many ? student.name : null,
+      name: many ? (steps.steps.find((s) => s.id === student.id)?.name ?? null) : null,
       sent: steps.sent,
       tell: steps.tell,
     }),

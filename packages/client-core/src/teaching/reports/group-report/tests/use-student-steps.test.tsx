@@ -5,7 +5,7 @@ import { useStudentSteps } from '../use-student-steps';
 
 const UNTIL = '2026-10-04T15:30:00.000Z';
 const entry = (id: string, status: 'draft' | 'submitted' = 'draft') => ({
-  student: { id, name: `name-${id}` },
+  student: { id, name: `name-${id}`, code: `AB-${id}` },
   report: { status },
 });
 const open = (entries = [entry('a'), entry('b')], asked?: string) =>
@@ -78,6 +78,12 @@ describe('useStudentSteps', () => {
     expect(result.current.asks).toBe(true);
     answer(result, 'b');
     expect(result.current.asks).toBe(false);
+  });
+
+  it('one student: the page stays where the teacher is after the send', () => {
+    const { result } = open([entry('a')]);
+    answer(result, 'a');
+    expect(result.current).toMatchObject({ current: { id: 'a' }, turn: 0, sentCount: 1 });
   });
 
   it('a lesson with one student asks nothing, whatever its form is busy with', () => {

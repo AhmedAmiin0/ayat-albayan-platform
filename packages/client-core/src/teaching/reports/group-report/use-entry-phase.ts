@@ -3,13 +3,14 @@ import { draftBody, type FormValues, type ReportView } from '@ab/shared';
 import { reportEntryValues } from '../entry-values';
 import type { ReportFormMode } from '../form-mode';
 import { unsentEdit } from './form-phase';
+import { sendPhase } from './send-outcome';
 import { useTellPhase } from './student-form-port';
 
 interface EntryPhase {
   report: ReportView;
   studentProgram: Program;
   values: FormValues;
-  submit: { isPending: boolean; isError: boolean };
+  submit: { isPending: boolean; error: unknown };
   mode: { mode: ReportFormMode; locked: boolean };
 }
 
@@ -19,8 +20,7 @@ export function useEntryPhase(form: EntryPhase): void {
   const kept = draftBody(reportEntryValues(report, studentProgram));
   useTellPhase(report.student_id, {
     sent: report.status === 'submitted',
-    pending: submit.isPending,
-    failed: submit.isError && !mode.locked,
+    ...sendPhase(submit, mode.locked),
     unsaved: unsentEdit(mode.mode === 'editing', draftBody(values), kept),
   });
 }

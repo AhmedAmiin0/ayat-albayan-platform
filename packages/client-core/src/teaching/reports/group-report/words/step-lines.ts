@@ -1,6 +1,6 @@
 import { counted } from '@ab/core';
 import { fillSlots } from '../../v2-text';
-import type { ReportStep, StudentSteps } from '../group-report.types';
+import type { Leaving, ReportStep, StudentSteps } from '../group-report.types';
 import { namesLine } from './name-list';
 import type { LeaveWords, NameForms, StepLines, StepText } from './step-text.types';
 
@@ -32,19 +32,25 @@ function failedOf(s: Steps, { words, separator }: StepText): string | null {
   return sentences([line(words.failedLine, false), line(words.failedEdit, true)]) || null;
 }
 
+/** What staying is called, the first that holds. */
+function stayOf({ missing, edited }: Leaving, leave: StepText['words']['leave']): string {
+  if (edited.length > 0) return leave.editStay;
+  const written = missing.length > 0 && missing.every((s) => s.state === 'failed');
+  return written ? leave.failedStay : counted(leave.stay, Math.max(missing.length, 1));
+}
+
 /** With a correction not sent, staying means that form; else the report still to be written. */
 function leaveOf({ leaving }: Steps, { words, separator }: StepText): LeaveWords {
   const { leave, pair } = words;
   const { missing, edited } = leaving;
   const names = { pair, separator };
-  const count = Math.max(missing.length, 1);
   return {
-    title: missing.length > 0 ? counted(leave.title, count) : leave.editTitle,
+    title: missing.length > 0 ? counted(leave.title, missing.length) : leave.editTitle,
     body: sentences([
       namesLine(leave.body, namesOf(missing), names),
       namesLine(leave.editBody, namesOf(edited), names),
     ]),
-    stay: edited.length > 0 ? leave.editStay : counted(leave.stay, count),
+    stay: stayOf(leaving, leave),
     leave: leave.leave,
   };
 }

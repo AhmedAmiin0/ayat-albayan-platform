@@ -16,9 +16,9 @@ export function StudentRow({ steps: { steps, current, pick }, count }: StudentRo
             size="lg"
             aria-pressed={step.id === current?.id}
             onClick={() => pick(step.id)}
-            className="max-w-full aria-pressed:border-primary aria-pressed:bg-lapis-wash"
+            className="h-auto min-h-12 max-w-full py-2 aria-pressed:border-primary aria-pressed:bg-lapis-wash"
           >
-            <span className="min-w-0 truncate">{step.name}</span>
+            <span className="min-w-0 text-start whitespace-normal wrap-anywhere">{step.name}</span>
             <StatusChip {...stepChip(step.state)} size="sm" className="shrink-0" />
           </Button>
         ))}

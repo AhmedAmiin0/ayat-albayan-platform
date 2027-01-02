@@ -9,8 +9,8 @@ import {
 } from '../report-steps';
 
 type Status = 'draft' | 'submitted';
-const entry = (id: string, status: Status) => ({
-  student: { id, name: `name-${id}` },
+const entry = (id: string, status: Status, name = `name-${id}`) => ({
+  student: { id, name, code: `AB-${id}` },
   report: { status },
 });
 const told = (phases: Record<string, FormPhase> = {}, justSent: string[] = []) => ({
@@ -32,6 +32,12 @@ describe('reportSteps: one step per student of the lesson', () => {
       { id: 's-1', name: 'name-s-1', sent: true, state: 'sent' },
       { id: 's-2', name: 'name-s-2', sent: false, state: 'missing' },
     ]);
+  });
+
+  it('two students of the same name carry their code, the others their name alone', () => {
+    const named = ['Omar', 'Omar', 'Aya'].map((name, i) => entry(`s-${i + 1}`, 'draft', name));
+    const names = reportSteps(named, told()).map((s) => s.name);
+    expect(names).toEqual(['Omar (AB-s-1)', 'Omar (AB-s-2)', 'Aya']);
   });
 
   it('a report sent a moment ago counts before the form is read again', () => {
@@ -119,8 +125,9 @@ describe('leavingSteps: who would be forgotten by leaving now', () => {
     expect(leaving(['draft', 'draft'], { 's-1': 'failed' })).toEqual([['s-1'], []]);
   });
 
-  it('a correction that was not sent, also a refused one', () => {
-    const phases = { 's-1': 'edited', 's-2': 'editFailed' } as const;
-    expect(leaving(['submitted', 'submitted'], phases)).toEqual([[], ['s-1', 's-2']]);
+  it('a correction the server does not have: typed, on its way or refused', () => {
+    const phases = { 's-1': 'edited', 's-2': 'resending', 's-3': 'editFailed' } as const;
+    const all: Status[] = ['submitted', 'submitted', 'submitted'];
+    expect(leaving(all, phases)).toEqual([[], ['s-1', 's-2', 's-3']]);
   });
 });

@@ -29,6 +29,7 @@ const TEXT: StepText = {
       editTitle: 'correction',
       editBody: forms('not corrected'),
       editStay: 'back',
+      failedStay: 'back to the report',
     },
   },
   separator: ', ',
@@ -44,7 +45,7 @@ interface Row {
 }
 function lines({ sent, of = 'abc', phases = {}, received }: Row) {
   const entries = of.split('').map((id) => ({
-    student: { id, name: id.toUpperCase() },
+    student: { id, name: id.toUpperCase(), code: id },
     report: { status: sent.includes(id) ? ('submitted' as const) : ('draft' as const) },
   }));
   const steps = reportSteps(entries, {
@@ -113,6 +114,14 @@ describe('stepLines: the question on leaving', () => {
       body: 'both waiting B & C',
       stay: '2 write',
     });
+  });
+
+  it('only refused sends are missing: staying goes back to what is written already', () => {
+    expect(lines({ sent: 'ab', phases: { c: 'failed' } }).leave).toMatchObject({
+      body: 'waiting C',
+      stay: 'back to the report',
+    });
+    expect(lines({ sent: 'a', phases: { b: 'failed' } }).leave.stay).toBe('2 write');
   });
 
   it('a correction not sent: names its student, and staying means that form', () => {

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyContent, type ReportView } from '@ab/shared';
 import { SENT_REPORT as SENT, withSibling } from '@ab/shared/testing';
@@ -68,5 +68,18 @@ describe('the address follows the open student', () => {
     await vi.waitFor(() => expect(page.address()).toBe('/teacher/report/l-1?student=s-2'));
     fireEvent.click(screen.getByRole('button', { name: /^سهيلة/ }));
     await vi.waitFor(() => expect(page.address()).toBe('/teacher/report/l-1?student=s-1'));
+  });
+
+  it('a back press that is held: the browser stands on the page before, which is left alone', async () => {
+    serveForm(apiFetch, apiSend, withSibling(formResponse()));
+    const page = await openPage('s-1');
+    const here = window.location.pathname;
+    window.history.pushState(null, '', '/before');
+    fireEvent.click(screen.getByRole('button', { name: /^آية/ }));
+    await act(async () => Promise.resolve());
+    expect(page.address()).toBe('/teacher/report/l-1?student=s-1');
+    window.history.replaceState(null, '', here);
+    act(() => void window.dispatchEvent(new PopStateEvent('popstate')));
+    await vi.waitFor(() => expect(page.address()).toBe('/teacher/report/l-1?student=s-2'));
   });
 });

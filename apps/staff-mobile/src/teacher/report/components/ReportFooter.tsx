@@ -4,16 +4,14 @@ import { pdfStatusStyle, reportStatusStyle } from '@ab/money';
 import type { ClockCycle } from '@ab/time';
 import { clockIn, useClockCycle, whenIn } from '@/core/lib/clock';
 import { View } from 'react-native';
-import { t, StatusChip, ErrorLine, useNow } from '@ab/mobile-kit';
+import { t, StatusChip, useNow } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
-import { reportErrorText } from '@/teacher/report/hooks/api';
 import type { SaveState } from '@ab/client-core';
 import type { ReportEntryState } from '@/teacher/report/hooks/use-report-entry';
 import { useWindowClose } from '@/teacher/report/hooks/use-window-close';
+import { FooterHead } from './FooterHead';
 import { SendButton } from './SendButton';
-import { SentPanel } from './SentPanel';
-
-const ERRORS: Record<string, string> = t.reports.error;
+import { useSendWords } from './use-send-words';
 
 export function saveLine(state: SaveState, tz: string, cycle: ClockCycle): string | null {
   if (state.kind === 'saving') return t.reports.autosaving;
@@ -57,17 +55,15 @@ export function ReportFooter({ s, block, tz }: { s: ReportEntryState; block: Rep
   const { report } = s;
   const sent = report.status === 'submitted';
   const saved = report.status === 'draft' ? saveLine(s.saveState, tz, cycle) : null;
-  const label = sent ? t.reports.resubmit : t.reports.submit;
+  const plain = sent ? t.reports.resubmit : t.reports.submit;
+  const label = useSendWords({ label: plain, again: sent });
   return (
     <View style={{ gap: 8 }}>
-      {s.problem ? <ErrorLine message={ERRORS[s.problem] ?? t.common.error} /> : null}
-      {s.submit.error ? <ErrorLine message={reportErrorText(s.submit.error)} /> : null}
-      {block ? <ErrorLine message={ERRORS[block] ?? t.common.error} /> : null}
-      {sent ? <SentNote report={report} tz={tz} /> : null}
-      <SentPanel report={report} mode={s.mode.mode} onEdit={s.mode.startEdit} tz={tz}
-        busy={s.submit.isPending} />
+      <FooterHead s={s} block={block} tz={tz}>
+        {sent ? <SentNote report={report} tz={tz} /> : null}
+      </FooterHead>
       {s.mode.locked ? null : (
-        <SendButton label={label} again={sent} pending={s.submit.isPending} disabled={block !== null} onPress={s.send} />
+        <SendButton label={label} pending={s.submit.isPending} disabled={block !== null} onPress={s.send} />
       )}
       {saved ? <Note>{saved}</Note> : null}
     </View>
