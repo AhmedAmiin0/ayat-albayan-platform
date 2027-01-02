@@ -41,6 +41,7 @@ export function SalesLessonActions({ lesson, onReschedule, onConfirmed }: SalesL
       {changes && cancelling ? (
         <SalesCancelLesson
           lessonId={lesson.id}
+          students={lesson.students}
           choices={rights.cancelBy}
           onClose={() => setCancelling(false)}
         />

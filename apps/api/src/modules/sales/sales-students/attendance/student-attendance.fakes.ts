@@ -33,6 +33,7 @@ export function lessonRow(id: string, starts_at: string, over: Over = {}): Atten
     rule: RULE,
     teacher: { display_name_ar: 'أبرار' },
     own: [{ student_id: STUDENT, attendance, chargeable: true, counted: true }],
+    everybody: [{ attendance, student: { guardian_id: 'g1' } }],
     meeting_link: 'https://meet/secret',
     notes: 'سر',
     price: 290,

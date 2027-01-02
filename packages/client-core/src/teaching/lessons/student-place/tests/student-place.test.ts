@@ -92,7 +92,7 @@ describe('placeLines: what the form says under its choices', () => {
       return placeLines(WORDS, asked, day).owner;
     };
     expect(stuck(true)).toBe('ليان is the owner');
-    expect(stuck(false)).toBe(WORDS.error.not_on_lesson);
+    expect(stuck(false)).toBe('ليان has nothing to leave');
     expect(coveredBy(preview({ remaining: null }), { scope: 'one', student: away }).lessons).toBe(
       0,
     );

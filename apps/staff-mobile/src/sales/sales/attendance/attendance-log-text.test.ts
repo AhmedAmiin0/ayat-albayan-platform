@@ -96,3 +96,17 @@ test('the report column: the sales log keeps its width; the teacher\'s file wide
   expect(reportColumn(false)).toBe(COLUMNS.report);
   expect(reportColumn(true).flex).toBeGreaterThan(COLUMNS.report.flex ?? 0);
 });
+
+test('a held lesson read as unmarked waits for this child’s own report; one never settled does not', () => {
+  const unmarked = { kind: 'unmarked' as const, attendance: null };
+  const awaited = { ...ATTENDANCE_STYLE.unmarked, label: w.awaited };
+  expect(rowChip(logRow({ ...unmarked, status: 'completed' }), on)).toEqual(awaited);
+  expect(rowChip(logRow({ ...unmarked, status: 'no_show' }), on)).toEqual(awaited);
+  const open = rowChip(logRow({ ...unmarked, status: 'scheduled' }), on);
+  expect(open.label).toBe(t.sales.student.kind.unmarked);
+});
+
+test('the teacher’s own rows, which carry her report beside them, keep «لم يُسجَّل»', () => {
+  const hers = { kind: 'unmarked', attendance: null, status: 'completed', report: null } as const;
+  expect(rowChip(logRow(hers), on).label).toBe(t.sales.student.kind.unmarked);
+});

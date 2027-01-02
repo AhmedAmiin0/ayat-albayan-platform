@@ -2,6 +2,7 @@ import { formErrorText, MoveReason, t } from '@ab/web-kit';
 import { AdminCourseChange } from '@/features/teaching/booking';
 import { ScopeRadios } from '@/features/teaching/schedule/reschedule/ScopeRadios';
 import { MoveActions } from './MoveActions';
+import { MoveHead } from './MoveHead';
 import { NewTime } from './NewTime';
 import type { RescheduleFormProps } from './RescheduleForm.types';
 import { useRescheduleForm } from './use-reschedule-form';
@@ -12,7 +13,7 @@ export function RescheduleForm(props: RescheduleFormProps) {
   return (
     <form.AppForm>
       <section aria-label={t.lessons.rescheduleTitle} className="grid gap-4">
-        <h3 className="font-display text-h4 font-bold">{t.lessons.rescheduleTitle}</h3>
+        <MoveHead lesson={props.lesson} />
         <form.FormFrame id={formId} messages={messages}>
           <form.Field name="scope">
             {(f) => (

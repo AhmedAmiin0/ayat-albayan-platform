@@ -39,6 +39,9 @@ describe('SalesStudentQueries «الجدول» (whitelisted selects)', () => {
   it('pastLessons: before now, newest first; lessons of a group course are left out', async () => {
     const f = fakeDb({ lessons: [{ data: [] }] });
     await queriesOf(f.db).pastLessons('s1', FROM);
+    expect(String(f.argsOf('lessons', 'select')?.[0])).toContain(
+      'everybody:lesson_students(student_id, attendance, student:students(guardian_id))',
+    );
     expect(f.argsOf('lessons', 'lt')).toEqual(['starts_at', FROM.toISOString()]);
     expect(f.argsOf('lessons', 'order')).toEqual(['starts_at', { ascending: false }]);
     expect(seatsLeftOut(f, 'lessons')).toBe(true);

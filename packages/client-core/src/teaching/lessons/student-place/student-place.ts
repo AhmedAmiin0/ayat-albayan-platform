@@ -81,7 +81,7 @@ function staysLine(
   const isStuck = isAway(student) && preview.remaining === null;
   const owner = isStuck ? words.ownerOnRule : words.ownerStays;
   if (preview.owner) return owner.replaceAll('{name}', student.name);
-  return isStuck ? (words.error.not_on_lesson ?? null) : null;
+  return isStuck ? words.ruleOver.replaceAll('{name}', student.name) : null;
 }
 
 const LEAVES = { money: null, early: null, notes: [] } as const;

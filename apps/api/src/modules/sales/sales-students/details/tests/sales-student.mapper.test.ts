@@ -44,4 +44,17 @@ describe('toStudentDetails', () => {
     expect(d).toMatchObject({ mine: false, subscriptions: [{ id: 'a' }], current_id: 'a', reports: { items: [report], total: 1 }, trial });
     expect(toStudentDetails(parts(null)).mine).toBe(true);
   });
+
+  it('a shared lesson closed by the other family’s report: not recorded, never attended', () => {
+    const everybody = [
+      { attendance: null, student: { guardian_id: 'g1' } },
+      { attendance: 'on_time' as const, student: { guardian_id: 'g2' } },
+    ];
+    const at = { starts_at: '2026-10-20T15:00:00Z', status: 'completed' as const };
+    const own = [{ student_id: 's1', attendance: null }];
+    const lessons = [{ id: 'l1', ...at, lesson_students: own, everybody }];
+    const { attendance } = toStudentDetails({ ...parts(null), lessons });
+    expect(attendance.items.map((d) => d.kind)).toEqual(['unmarked']);
+    expect(attendance.totals).toMatchObject({ present: 0, unmarked: 1 });
+  });
 });

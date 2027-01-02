@@ -1,5 +1,6 @@
 import type { Json, Tables } from '@ab/db';
 import type { Attendance, LessonStatus, PackageSize } from '@ab/catalog';
+import type { notToldYet } from '@/common/rules/own-report';
 
 // The rows StudentAttendanceRepo reads (whitelisted columns; docs/46 C5, docs/47).
 
@@ -32,6 +33,8 @@ export interface AttendanceLessonRow {
     chargeable: boolean;
     counted: boolean;
   }[];
+  /** Everybody on the lesson, only to know whose report closed it (staffKind); never sent. */
+  everybody: Parameters<typeof notToldYet>[1];
 }
 
 /** A submitted report of the student: which lesson and when, nothing of its content. */

@@ -4,6 +4,7 @@ import { t } from '@ab/web-kit';
 import { scheduleLesson } from '@/features/sales/sales/academy.fixtures';
 import { renderWithQuery } from '@/features/sales/sales/academy.test-utils';
 import { SalesLessonDrawer } from '@/features/sales/sales/schedule/SalesLessonDrawer';
+import { SalesMoveLesson } from '@/features/sales/sales/schedule/move';
 import { mockCall } from '@ab/testing/mock-call';
 
 const mockApi = mockCall();
@@ -81,6 +82,16 @@ describe("the assistant's «تغيير الموعد» in the /sales drawer (owne
     const drawer = open(lesson);
     expect(within(drawer).queryByRole('button', { name: a.reschedule })).toBeNull();
     expect(within(drawer).getByText(t.lessons.sheet.readOnly)).toBeTruthy();
+  });
+
+  it('a lesson of two students: the move is for both, and the office takes one off', () => {
+    const students = TRIAL.students.flatMap((s) => [s, { ...s, id: `${s.id}-2`, name: 'جود' }]);
+    renderWithQuery(<SalesMoveLesson lesson={{ ...TRIAL, students }} />);
+    fireEvent.click(screen.getByRole('button', { name: a.reschedule }));
+    const { move, office } = t.lessons.everybody;
+    const names = students.map((s) => s.name).join(t.common.listSeparator);
+    expect(screen.getByText(move.replace('{names}', names))).toBeTruthy();
+    expect(screen.getByText(office)).toBeTruthy();
   });
 
   it('her scoped slots naming the lesson, then her move route, then «تم»', async () => {

@@ -1,5 +1,4 @@
 import {
-  attendanceKind,
   attendanceTotals,
   type SalesPackageSummary,
   type SalesPartPaid,
@@ -11,6 +10,7 @@ import {
   type SalesTrialLesson,
 } from '@ab/shared';
 import { currentPackage, netPaid, partPaidOf as owedPartPaid } from '@ab/money';
+import { staffKind } from '@/common/rules/own-report';
 import { type HistoryBundle, toSalesHistory } from '@/modules/sales/sales';
 import type { AttendanceRow, DetailsStudentRow, PriceRow } from '@/modules/sales/sales-students/shared/sales-student.repo';
 
@@ -77,7 +77,7 @@ function subscriptionsOf(history: HistoryBundle | null, prices: readonly PriceRo
 function attendanceDays(studentId: string, lessons: readonly AttendanceRow[]): SalesAttendanceDay[] {
   return lessons.flatMap((l) => {
     const own = l.lesson_students.find((s) => s.student_id === studentId);
-    const kind = attendanceKind(l.status, own?.attendance ?? null);
+    const kind = staffKind(l, own?.attendance ?? null);
     return kind ? [{ lesson_id: l.id, starts_at: iso(l.starts_at), kind }] : [];
   });
 }

@@ -43,9 +43,14 @@ export { lessonMoveCalls, type LessonMoveCalls } from './move-calls';
 export { lessonPlaceCalls, type LessonPlaceCalls } from './place-calls';
 export { onRuleOnly, type PlacedStudentsInput, usePlacedStudents } from './placed-students';
 export {
+  everybodyLines,
   placeLines,
   placeRefusals,
+  usePlaceSaving,
   useStudentPlace,
+  wayOff,
+  type EverybodyAsk,
+  type EverybodyWords,
   type PlaceLine,
   type PlaceLines,
   type PlaceStudent,

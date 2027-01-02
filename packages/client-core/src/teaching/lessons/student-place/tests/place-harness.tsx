@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import { callWith } from '../../../../core/http';
-import { useStudentPlace } from '..';
+import { usePlaceSaving, useStudentPlace } from '..';
 import { WORDS } from './words';
 
 export const LESSON = '00000000-0000-4000-8000-0000000000a1';
@@ -57,10 +57,11 @@ export function setup(answers: Answers = {}) {
     ...{ call: callWith({ request }), words: WORDS, lessonsKey: ['lessons'] },
     ...{ newId, lesson, onDone, day: (date: string) => date },
   };
+  const { result: saving } = renderHook(() => [LESSON, FIRST].map(usePlaceSaving), { wrapper });
   const { result } = renderHook(
     () => useStudentPlace({ ...input, action: answers.action ?? 'add' }),
     { wrapper },
   );
   const posted = () => request.mock.calls.map(([ask]) => ask).filter((a) => a.method === 'POST');
-  return { result, posted, invalidate, onDone, answer };
+  return { result, saving, posted, invalidate, onDone, answer };
 }

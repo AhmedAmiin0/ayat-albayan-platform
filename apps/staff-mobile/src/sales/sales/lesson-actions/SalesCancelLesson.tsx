@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import type { SalesCancel } from '@ab/shared';
+import type { SalesCancel, SalesScheduleLesson } from '@ab/shared';
 import { t, Field, FilterPills, ErrorLine } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import { Note } from '@/more';
 import { InlineConfirm } from '@/core/ui/feedback/InlineConfirm';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
-import { rescheduleFailure } from '@/teaching';
+import { EverybodyNote, rescheduleFailure } from '@/teaching';
 import { CANCEL_BY_LABEL, type SalesCancelBy } from './cancel-by';
 import { useSalesCancel } from './lesson-actions-api';
 
 interface SalesCancelLessonProps {
   lessonId: string;
+  /** Everybody the cancel concerns. */
+  students: SalesScheduleLesson['students'];
   /** Who may be recorded, the default first; one choice hides the picker. */
   choices: readonly SalesCancelBy[];
   onClose: () => void;
@@ -24,7 +26,8 @@ function cancelBody(reason: string, by: SalesCancelBy, choices: number): SalesCa
 }
 
 /** With confirmation required the academy cancels; else teacher or student once it ended. */
-export function SalesCancelLesson({ lessonId, choices, onClose }: SalesCancelLessonProps) {
+export function SalesCancelLesson(props: SalesCancelLessonProps) {
+  const { lessonId, choices, onClose } = props;
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const [reason, setReason] = useState('');
@@ -38,6 +41,7 @@ export function SalesCancelLesson({ lessonId, choices, onClose }: SalesCancelLes
   const pills = choices.map((value) => ({ value, label: CANCEL_BY_LABEL[value] }));
   return (
     <View style={{ gap: 10 }}>
+      <EverybodyNote kind="cancel" students={props.students} />
       {pills.length > 1 ? (
         <View style={{ gap: 6 }}>
           <SectionLabel>{t.lessons.cancelBy}</SectionLabel>

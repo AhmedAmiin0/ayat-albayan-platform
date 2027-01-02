@@ -1,5 +1,4 @@
 import {
-  attendanceKind,
   ROSTER_RECENT_DAYS,
   rosterAttendance,
   type RosterAttendance,
@@ -7,6 +6,7 @@ import {
   type SalesPackageSummary,
 } from '@ab/shared';
 import { RIYADH_TZ, zonedInstant } from '@ab/time';
+import { staffKind } from '@/common/rules/own-report';
 import { toWeeklySlot } from '@/modules/sales/sales/schedule/weekly-slot';
 import type { RosterLessonRow, RosterPackageRow, RosterRuleRow } from './sales-roster.repo';
 
@@ -64,7 +64,7 @@ function attendanceOf(p: RosterParts, id: string, now: Date): RosterAttendance {
   const kinds = p.lessons
     .filter((l) => l.student_id === id)
     .filter((l) => inWindow(Date.parse(l.lesson.starts_at), from, now))
-    .map((l) => attendanceKind(l.lesson.status, l.attendance));
+    .map((l) => staffKind(l.lesson, l.attendance));
   return rosterAttendance(kinds, start === undefined ? 'recent' : 'subscription');
 }
 

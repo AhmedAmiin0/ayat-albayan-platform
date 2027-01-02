@@ -42,11 +42,11 @@ const studentRow = () => ({
 });
 
 const pastLessons = (): AttendanceRow[] => [
-  { id: 'l4', starts_at: '2026-10-20T15:00:00+00:00', status: 'scheduled', lesson_students: [{ student_id: MINE, attendance: null }] },
-  { id: 'l3', starts_at: '2026-10-18T15:00:00+00:00', status: 'cancelled_by_teacher', lesson_students: [{ student_id: MINE, attendance: null }] },
-  { id: 'l2', starts_at: '2026-10-15T15:00:00+00:00', status: 'completed', lesson_students: [{ student_id: OTHER, attendance: 'on_time' }, { student_id: MINE, attendance: 'absent' }] },
-  { id: 'l1b', starts_at: '2026-10-13T15:00:00+00:00', status: 'rescheduled', lesson_students: [{ student_id: MINE, attendance: null }] },
-  { id: 'l1', starts_at: '2026-10-11T15:00:00+00:00', status: 'completed', lesson_students: [{ student_id: MINE, attendance: 'on_time' }] },
+  { id: 'l4', starts_at: '2026-10-20T15:00:00+00:00', status: 'scheduled', lesson_students: [{ student_id: MINE, attendance: null }], everybody: [] },
+  { id: 'l3', starts_at: '2026-10-18T15:00:00+00:00', status: 'cancelled_by_teacher', lesson_students: [{ student_id: MINE, attendance: null }], everybody: [] },
+  { id: 'l2', starts_at: '2026-10-15T15:00:00+00:00', status: 'completed', lesson_students: [{ student_id: OTHER, attendance: 'on_time' }, { student_id: MINE, attendance: 'absent' }], everybody: [] },
+  { id: 'l1b', starts_at: '2026-10-13T15:00:00+00:00', status: 'rescheduled', lesson_students: [{ student_id: MINE, attendance: null }], everybody: [] },
+  { id: 'l1', starts_at: '2026-10-11T15:00:00+00:00', status: 'completed', lesson_students: [{ student_id: MINE, attendance: 'on_time' }], everybody: [] },
 ];
 
 /** Old date first, so a test proves the order; its link never leaves. */

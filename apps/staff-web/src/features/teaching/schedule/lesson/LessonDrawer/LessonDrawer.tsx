@@ -1,3 +1,4 @@
+import { usePlaceSaving } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { useRef, useState } from 'react';
 import { useFocusOnChange, t, Drawer } from '@ab/web-kit';
@@ -37,15 +38,21 @@ const LABEL: Record<Mode, string> = {
   remove: t.lessons.place.remove,
 };
 
-/** A family's request opens the move on the asked week. */
-function useDrawerMode() {
+const stay = () => undefined;
+
+/**
+ * A family's request opens the move on the asked week. While the students are being changed the
+ * drawer stays: the answer closes it, or is said in the form.
+ */
+function useDrawerMode({ lesson, onClose }: LessonDrawerProps) {
+  const isSaving = usePlaceSaving(lesson.id);
   const [mode, setMode] = useState<Mode>('view');
   const [near, setNear] = useState<string | undefined>(undefined);
   const reschedule = (at?: string) => {
     setNear(at);
     setMode('reschedule');
   };
-  return { mode, setMode, near, reschedule };
+  return { mode, setMode, near, reschedule, close: isSaving ? stay : onClose };
 }
 
 /** Admin page only, needs lessons.write. */
@@ -54,8 +61,9 @@ function CorrectSlot({ lesson }: { lesson: LessonView }) {
 }
 
 /** Switching form moves focus to it, since it replaced the button that had focus. */
-export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
-  const { mode, setMode, near, reschedule } = useDrawerMode();
+export function LessonDrawer(props: LessonDrawerProps) {
+  const { lesson, onClose, onDone } = props;
+  const { mode, setMode, near, reschedule, close } = useDrawerMode(props);
   const panel = useRef<HTMLDivElement>(null);
   useFocusOnChange(panel, mode);
   const done = (message: string) => {
@@ -63,7 +71,7 @@ export function LessonDrawer({ lesson, onClose, onDone }: LessonDrawerProps) {
     onClose();
   };
   return (
-    <Drawer title={studentNames(lesson) || t.lessons.details} onClose={onClose}>
+    <Drawer title={studentNames(lesson) || t.lessons.details} onClose={close}>
       <div ref={panel} role="group" tabIndex={-1} aria-label={LABEL[mode]} className="grid gap-5 outline-none">
         {mode === 'view' && (
           <>

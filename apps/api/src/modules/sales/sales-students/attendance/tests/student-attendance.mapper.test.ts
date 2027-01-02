@@ -126,3 +126,25 @@ describe('upcomingRows (the file head, docs/47)', () => {
     expect(rows.every((r) => !('report' in r))).toBe(true);
   });
 });
+
+describe('a lesson two families share, where only the other child was reported on', () => {
+  const seat = (guardian_id: string, attendance: 'on_time' | null) => ({
+    attendance,
+    student: { guardian_id },
+  });
+  const everybody = [seat('g1', null), seat('g2', 'on_time')];
+  const shared = lessonRow('shared', '2026-10-27T15:00:00Z', { everybody });
+
+  it('the row and the totals say nothing was recorded, never that the child came', () => {
+    const t = toAttendanceTable({ ...input, reports: [], lessons: [shared] }, NOW);
+    expect(t.items[0]).toMatchObject({ kind: 'unmarked', attendance: null, report_sent: false });
+    expect(t.totals).toMatchObject({ held: 0, unmarked: 1 });
+    expect(JSON.stringify(t)).not.toContain('g2');
+  });
+
+  it('her own table says the same when the other child came late', () => {
+    const late = { ...shared, status: 'late' as const };
+    const t = toAttendanceTable({ ...input, reports: [], lessons: [late], reader: 'teacher' }, NOW);
+    expect(t.items[0]?.kind).toBe('unmarked');
+  });
+});

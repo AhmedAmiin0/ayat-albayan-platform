@@ -6,6 +6,7 @@ import { ConflictNotice } from '@/booking';
 import { t, Button, ErrorLine, MoveReason } from '@ab/mobile-kit';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
 import {
+  EverybodyNote,
   lessonDuration,
   LessonSlotPicker,
   reasonField,
@@ -44,6 +45,7 @@ export function SalesRescheduleForm({ lesson, onDone }: SalesRescheduleFormProps
         startsAt={lesson.starts_at}
         tz={tz}
       />
+      <EverybodyNote kind="move" students={lesson.students} />
       {durationMin === null ? (
         <ErrorLine message={t.reschedule.badDuration} />
       ) : failure?.kind === 'conflict' ? (

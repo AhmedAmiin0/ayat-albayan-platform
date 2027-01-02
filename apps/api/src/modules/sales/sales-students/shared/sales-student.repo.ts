@@ -5,6 +5,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows } from '@/common/db/errors';
 import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
+import { EVERYBODY, type notToldYet } from '@/common/rules/own-report';
 import { type SalesScheduleRow, WEEKLY_RULE_COLUMNS, type WeeklyRuleRow } from '@/modules/sales/sales';
 import { TrialDateRepo } from '@/modules/teaching/booking';
 
@@ -27,12 +28,13 @@ export type PriceRow = Pick<
   'id' | 'price' | 'currency' | 'cancel_kind' | 'stop_owed_amount'
 >;
 
-/** A past lesson of the student with every student's attendance (the mapper keeps the student's own). */
+/** A past lesson of the student: their own row, and everybody's only for staffKind. */
 export interface AttendanceRow {
   id: string;
   starts_at: string;
   status: LessonStatus;
   lesson_students: { student_id: string; attendance: Attendance | null }[];
+  everybody: Parameters<typeof notToldYet>[1];
 }
 
 /** What a sales move / cancel checks: who is in the lesson and when it ends. */
@@ -52,7 +54,7 @@ const UPCOMING_SELECT =
   'id, starts_at, ends_at, status, makeup_of_id, rule:schedule_rules!lessons_rule_id_fkey(package), teacher:teachers(id, display_name_ar, display_name_en, tz), own:lesson_students!inner(student_id), lesson_students(student:students(id, code, name, tz))' as const;
 
 const PAST_SELECT =
-  `id, starts_at, status, lesson_students!inner(student_id, attendance), ${PACKAGE_RULE}` as const;
+  `id, starts_at, status, lesson_students!inner(student_id, attendance), everybody:lesson_students(${EVERYBODY}), ${PACKAGE_RULE}` as const;
 
 const RULE_SELECT = `rule:schedule_rules!inner(${WEEKLY_RULE_COLUMNS})` as const;
 

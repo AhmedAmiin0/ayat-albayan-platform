@@ -47,6 +47,9 @@ describe('SalesRosterRepo (whitelisted, one read per kind for the page)', () => 
     expect(f.trips).toEqual(['lesson_students', 'lesson_students']);
     const select = String(f.argsOf('lesson_students', 'select')?.[0]);
     expect(select).toMatch(/^student_id, attendance, lesson:lessons!inner\(starts_at, status, /);
+    expect(select).toContain(
+      'everybody:lesson_students(student_id, attendance, student:students(guardian_id))',
+    );
     expect(select).not.toMatch(/meeting|link|price/);
     expect(seatsLeftOut(f, 'lesson_students', 'lesson.')).toBe(true);
     expect(f.argsOf('lesson_students', 'gte')).toEqual(['lesson.starts_at', W.from.toISOString()]);

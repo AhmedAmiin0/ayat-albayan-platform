@@ -6,6 +6,7 @@ import {
   type StudentAttendanceTable,
 } from '@ab/shared';
 import { monthRangeIn, RIYADH_TZ, zonedPartsIn } from '@ab/time';
+import { staffKind } from '@/common/rules/own-report';
 import { maskBody } from '@/common/rules/phone-mask';
 import { isTrialLesson } from '@/modules/finance/subscriptions';
 import { moveOf, reasonShown, type AttendanceReader } from './lesson-row-notes';
@@ -55,7 +56,7 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
     teacher_name: l.teacher?.display_name_ar ?? null,
     status: l.status,
     attendance,
-    kind: KIND_OF[o.reader](l.status, attendance),
+    kind: staffKind(l, attendance, KIND_OF[o.reader]),
     report_sent: o.reportId !== null,
     report_id: o.reportId,
     cancel_reason: reasonShown[o.reader](l) ? text(l.cancel_reason) : null,
@@ -104,7 +105,7 @@ interface TableInput {
   minutes?: number;
 }
 
-/** The teacher's totals count an auto-held lesson (unmarked) as unmarked, never held. */
+/** What a row calls unmarked is unmarked in the totals too, whatever the lesson's status says. */
 const forTotals = (row: AttendanceTableRow): Pick<AttendanceTableRow, 'status' | 'attendance'> =>
   row.kind === 'unmarked' ? { status: 'scheduled', attendance: null } : row;
 

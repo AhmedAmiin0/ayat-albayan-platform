@@ -1228,7 +1228,7 @@
       "day_times_overlap": "Two days' times overlap; pick a time that does not",
       "course_one_student": "Lesson days are booked for one registered student",
       "subscription_required": "This student has no subscription; record it first",
-      "course_exists": "This student already has weekly lessons in this period; ask the admin",
+      "course_exists": "This student already has weekly lessons in this period, or the package has no lessons left to book; ask the admin",
       "course_mismatch": "The lesson length or package does not match the subscription",
       "starts_before_subscription": "The first lesson is before the subscription starts; pick a later time",
       "start_date_changed": "The subscription start date just changed in another booking or edit; reopen and pick the time again",
@@ -1282,13 +1282,13 @@
     "courseFixed": "Package and lesson length from the subscription: {package} · {minutes} min",
     "courseBlocked": {
       "subscription_required": "Record the student's subscription first, then book the lesson days",
-      "course_exists": "This student already has weekly lessons in this period; ask the admin to change them",
+      "course_exists": "This student already has weekly lessons in this period, or the package has no lessons left to book; ask the admin if you want to change them",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it"
     },
     "courseLengthUnknown": "This version does not know the lesson length of this subscription. Update the app or reload the page, then book the lesson days",
     "courseBlockedAdmin": {
       "subscription_required": "This student has no active package. Record the package payment first, then book the lesson days",
-      "course_exists": "This student already has weekly lessons in this period; change them from the lessons card on the student page"
+      "course_exists": "This student already has weekly lessons in this period, or the package has no lessons left to book; see “Course and package” on the student page"
     },
     "bookOutsideHours": "Book outside the teacher's hours",
     "bookCourseDays": "Book the lesson days now",
@@ -1367,6 +1367,12 @@
     "subscribeFor": "Make {name}'s subscription"
   },
   "lessons": {
+    "everybody": {
+      "cancel": "The lesson is cancelled for all its students: {names}.",
+      "move": "The new time is for all the lesson's students: {names}.",
+      "button": "To take only one student off, use “Take a student off this lesson” in the lesson's details.",
+      "office": "To take only one student off, ask the office."
+    },
     "place": {
       "add": "Add a student to this lesson",
       "remove": "Take a student off this lesson",
@@ -1402,6 +1408,7 @@
       "clashAt": "The student has another lesson on {when}. Move that other lesson first.",
       "packageEarly": "The student's package starts on {date}, so lessons before that day will not count on it. Move the package's start day back first.",
       "ownerStays": "The weekly schedule is on {name}'s package, so this student cannot leave the remaining lessons. Take the other student off first, or take {name} off this lesson only, and then change or stop the course as usual.",
+      "ruleOver": "The weekly schedule of this lesson has ended and {name} is not on the lesson, so there is nothing to take off.",
       "ownerOnRule": "The weekly schedule is on {name}'s package, so {name} cannot leave it. Take the other student off first, and then change or stop the course as usual.",
       "sharedLimits": "On a shared lesson neither family can confirm, move or cancel it in the app, and its recording is not shown to them.",
       "filesSeen": "The lessons picked have files or voice notes, and the added student's family will see them.",
@@ -1429,12 +1436,12 @@
         "makeup_one_student": "A make-up lesson is for one student only.",
         "series_rule": "This lesson belongs to a group course; its students are on the group's page.",
         "no_rule": "This lesson has no weekly schedule. Pick this lesson only.",
-        "rule_not_active": "The weekly schedule of this lesson stopped or ended. Pick this lesson only.",
+        "rule_not_active": "The weekly schedule of this lesson stopped or ended, so later lessons cannot be picked. Save the change for this lesson alone.",
         "course_paused": "The lessons of one of the two students are paused. Resume them from the student's file first.",
         "lesson_has_report": "One of these lessons has a report, so its students don't change.",
         "lesson_has_outcome": "Attendance was recorded on one of these lessons, so its students don't change.",
         "already_on_lesson": "This student is already on the lesson.",
-        "lesson_full": "One of these lessons already has the most students allowed, 10.",
+        "lesson_full": "One of these lessons already has the most students allowed, 10. Take a student off it first, or book another lesson for this student.",
         "student_clash": "The student has another lesson at one of these times. Move that other lesson first.",
         "not_on_lesson": "This student is not on this lesson.",
         "last_student": "This is the last student on one of these lessons. Cancel that lesson alone first, then try again.",
@@ -1448,7 +1455,7 @@
     },
     "shared": {
       "named": "{student} has a place on lessons shared with another student. Open the lesson of {when} from the schedule, take {student} off it with “This lesson and all after it”, then try again. If the lesson shows you no button for it, ask the office.",
-      "paused": "{student} has a place on a weekly schedule that is paused. Resume the paused course first, take {student} off its lessons, then try again. If the lesson shows you no button for it, ask the office."
+      "paused": "{student} has a place on lessons shared with another student, and the lessons of one of the two are paused. Resume them from the student's file first, take {student} off the shared lessons, then try again. If the lesson shows you no button for it, ask the office."
     },
     "title": "Lessons",
     "actions": "Lesson actions",
@@ -6491,6 +6498,7 @@
         "empty": "No past lessons in this month",
         "sent": "Sent",
         "notSent": "Not sent",
+        "awaited": "Report still missing",
         "trial": "Trial",
         "makeup": "Makeup",
         "moved": "Rescheduled",
@@ -10603,7 +10611,7 @@
     "teacherEnd": "{teacher} · last lesson on {date}",
     "endsOn": "Last lesson on {date}",
     "unbooked": {
-      "zero": "Every lesson of the package has a date",
+      "zero": "The package has no more lessons to book",
       "one": "1 lesson has no date yet",
       "two": "2 lessons have no dates yet",
       "few": "{n} lessons have no dates yet",

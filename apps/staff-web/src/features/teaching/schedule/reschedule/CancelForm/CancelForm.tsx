@@ -1,4 +1,5 @@
 import { Button, t } from '@ab/web-kit';
+import { EverybodyNote } from '@/features/teaching/schedule/places/EverybodyNote';
 import { CancelByRadios } from '@/features/teaching/schedule/reschedule/CancelByRadios';
 import { ScopeRadios } from '@/features/teaching/schedule/reschedule/ScopeRadios';
 import type { CancelFormProps } from './CancelForm.types';
@@ -21,6 +22,7 @@ export function CancelForm(props: CancelFormProps) {
         }
       >
         <h3 className="font-display text-h4 font-bold">{title}</h3>
+        <EverybodyNote kind="cancel" students={props.lesson.students} placed={props.lesson} />
         {!props.correction && (
           <form.Field name="scope">
             {(f) => (
