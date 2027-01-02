@@ -4359,6 +4359,58 @@ export type Database = {
           },
         ];
       };
+      package_renewals: {
+        Row: {
+          changed_at: string;
+          found_at: string;
+          link_id: string | null;
+          state: string;
+          subscription_id: string;
+          told_why: string | null;
+          why: string | null;
+        };
+        Insert: {
+          changed_at?: string;
+          found_at?: string;
+          link_id?: string | null;
+          state: string;
+          subscription_id: string;
+          told_why?: string | null;
+          why?: string | null;
+        };
+        Update: {
+          changed_at?: string;
+          found_at?: string;
+          link_id?: string | null;
+          state?: string;
+          subscription_id?: string;
+          told_why?: string | null;
+          why?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'package_renewals_link_id_fkey';
+            columns: ['link_id'];
+            isOneToOne: true;
+            referencedRelation: 'payment_links';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'package_renewals_subscription_id_fkey';
+            columns: ['subscription_id'];
+            isOneToOne: true;
+            referencedRelation: 'subscriptions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'package_renewals_subscription_id_fkey';
+            columns: ['subscription_id'];
+            isOneToOne: true;
+            referencedRelation: 'v_subscription_balance';
+            referencedColumns: ['subscription_id'];
+          },
+        ];
+      };
       payment_attachments: {
         Row: {
           created_at: string;
@@ -7879,6 +7931,7 @@ export type Database = {
           phone_e164: string;
         }[];
       };
+      note_finished_packages: { Args: { p_on: boolean }; Returns: number };
       pay_assistant_statement: {
         Args: { p: Json; p_actor: string; p_statement: string };
         Returns: Json;
