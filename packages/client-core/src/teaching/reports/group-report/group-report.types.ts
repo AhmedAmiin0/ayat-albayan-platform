@@ -1,4 +1,5 @@
 import type { ReportFormEntry, ReportView } from '@ab/shared';
+import type { StepLines } from './step-text.types';
 
 /** What the row of students reads of the form's answer. */
 export interface StepEntry {
@@ -88,4 +89,13 @@ export interface StudentSteps {
 export interface StudentFormPort extends Pick<StudentSteps, 'sent' | 'tell'> {
   /** Named on the send button and in the bar; null in a lesson with one student. */
   name: string | null;
+}
+
+/** What a screen draws of one lesson's forms. */
+export interface LessonReports {
+  steps: StudentSteps;
+  /** Whose form is open, in a lesson with several students. */
+  open: ReportStep | undefined;
+  lines: StepLines | null;
+  portOf: (entry: { student: { name: string } }) => StudentFormPort;
 }

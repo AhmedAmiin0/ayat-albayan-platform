@@ -5,9 +5,7 @@ import type { FormTarget } from './report-form-href';
 
 /** What a lesson says to its teacher while one student's report is sent and another's is not. */
 export const missingReport = missingReportWords(() => ({
-  left: t.reports.group.left,
-  write: t.reports.group.write,
-  pair: t.reports.group.pair,
+  ...t.reports.group,
   separator: t.common.listSeparator,
 }));
 

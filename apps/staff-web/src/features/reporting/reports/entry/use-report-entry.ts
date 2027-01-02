@@ -2,9 +2,8 @@ import {
   reportEntryValues,
   sendChecked,
   useDraftSave,
-  unsentEdit,
+  useEntryPhase,
   useStudentForm,
-  useTellPhase,
   withServerWindow,
   type SaveState,
 } from '@ab/client-core';
@@ -23,7 +22,7 @@ import { useState } from 'react';
 import { LESSONS_KEY } from '@/features/teaching/schedule';
 import { REPORTS_KEY } from '@/features/reporting/reports/api';
 import { useReportApi } from '@/features/reporting/reports/report-api';
-import { type ReportMode, useReportMode } from '@/features/reporting/reports/send/use-report-mode';
+import { useReportMode } from '@/features/reporting/reports/send/use-report-mode';
 
 /** The program is the report's own, else the student's prefill. */
 const entryValuesOf = reportEntryValues;
@@ -38,25 +37,6 @@ function useEntryDraft(report: ReportView, values: FormValues, sending: boolean)
     enabled: report.status === 'draft' && !sending,
     save: (body) => saveDraft({ id, body }),
   }).state;
-}
-
-interface EntryPhase {
-  report: ReportView;
-  studentProgram: Program;
-  values: FormValues;
-  submit: { isPending: boolean; isError: boolean };
-  mode: Pick<ReportMode, 'mode' | 'locked'>;
-}
-
-/** Tells the row of students what this form is busy with. */
-function useEntryPhase({ report, studentProgram, values, submit, mode }: EntryPhase): void {
-  const kept = draftBody(entryValuesOf(report, studentProgram));
-  useTellPhase(report.student_id, {
-    sent: report.status === 'submitted',
-    pending: submit.isPending,
-    failed: submit.isError && !mode.locked,
-    unsaved: unsentEdit(mode.mode === 'editing', draftBody(values), kept),
-  });
 }
 
 /** The send; then every read that shows this report or its lesson refetches. */
