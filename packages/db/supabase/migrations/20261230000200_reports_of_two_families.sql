@@ -3,6 +3,8 @@
 --   lesson_of_families(lesson): that kind of lesson. Twin: waitsForOwnReport in the api.
 --   submit_report: the text of 20261229000870 and one rule more. On such a lesson a child without an
 --     attendance keeps the status as it is, and the outcome is also written while it is still open.
+--     Only a child who was late raises «nobody came» or «excused» at once: the status is never
+--     weaker than a sent report, whichever of the report and the automatic close came first.
 --     One child on time is «completed» at once; «late» keeps its meaning and its pay, which are a
 --     setting of the academy. One student, siblings and group courses: every line as before.
 --   lesson_keeps_sent_reports: such a lesson can be open and already hold a sent report. Every
@@ -96,6 +98,8 @@ begin
   select case
            when bool_or(ls.attendance = 'on_time') then 'completed'
            when not v_on_package and bool_or(ls.attendance = 'late') then 'completed'
+           when v_families and v_status in ('no_show', 'excused')
+                and bool_or(ls.attendance = 'late') then 'late'
            when (not v_on_package or v_families) and bool_or(ls.attendance is null) then null
            when bool_or(ls.attendance = 'late') then 'late'
            when bool_or(ls.attendance = 'absent') then 'no_show'
