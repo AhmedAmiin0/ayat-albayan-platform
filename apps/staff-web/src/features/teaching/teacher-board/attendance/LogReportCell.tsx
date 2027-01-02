@@ -1,11 +1,14 @@
-import { logReportAction, type LogReportAction } from '@ab/client-core';
-import type { AttendanceTableRow } from '@ab/shared';
+import { fillSlots, logReportAction, type LogReportAction } from '@ab/client-core';
+import type { TeacherLogRow } from '@ab/shared';
 import type { ReactNode } from 'react';
 import { reportFormHref, ReportLink, RowWindow } from '@/features/reporting/reports';
 import { t, useNow } from '@ab/web-kit';
 import { LessonDisclosure } from './LessonDisclosure';
 
-type Row = Pick<AttendanceTableRow, 'lesson_id' | 'status' | 'starts_at' | 'report' | 'report_id'>;
+type Row = Pick<
+  TeacherLogRow,
+  'lesson_id' | 'status' | 'starts_at' | 'report' | 'report_id' | 'reports_left'
+>;
 type Cell = (row: Row, href: string) => ReactNode;
 
 /** After the edit window there is no link (docs/49): the report is read in the row. */
@@ -28,6 +31,14 @@ export function LogReportCell({ row, studentId }: LogReportCellProps) {
   return (
     <div className="grid justify-items-start gap-1">
       {action ? CELLS[action](row, href) : <span className="text-ink-3">—</span>}
+      {(row.reports_left ?? []).map((left) => (
+        <ReportLink
+          key={left.id}
+          href={reportFormHref({ role: 'teacher', lessonId: row.lesson_id, studentId: left.id })}
+        >
+          {fillSlots(t.reports.group.write, { name: left.name })}
+        </ReportLink>
+      ))}
       <LessonDisclosure row={row} studentId={studentId} />
     </div>
   );

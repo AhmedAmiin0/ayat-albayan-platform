@@ -71,7 +71,7 @@ describe('TeacherStudentFile «ملف الطالب» (docs/47)', () => {
     const pending = await screen.findByRole('region', { name: t.reports.pending });
     expect(within(pending).getAllByRole('listitem')).toHaveLength(1);
     expect(within(pending).getByRole('link', { name: t.reports.open }).getAttribute('href')).toBe(
-      '/teacher/report/l-1',
+      '/teacher/report/l-1?student=s-1',
     );
     expect(within(pending).queryByText('آية')).toBeNull();
   });

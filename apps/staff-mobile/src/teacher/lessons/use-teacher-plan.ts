@@ -9,6 +9,7 @@ import {
   type WayIn,
 } from '@ab/client-core';
 import { isOpenLesson, type LessonView } from '@ab/schedule';
+import type { FormTarget } from '@/core/lib/reports';
 import { usePlatformClassroom, useJoinWindow } from '@/core/lib/query/public-config';
 import { useNow } from '@ab/mobile-kit';
 import { useTeacherActs, type TeacherActs } from '@/teacher/lesson-actions';
@@ -20,7 +21,7 @@ export interface LeadContext {
   acts: TeacherActs;
   stage: ReportStage | null;
   /** Opens the lesson's report form in the current tab. */
-  onReport: (lessonId: string) => void;
+  onReport: (target: FormTarget) => void;
 }
 
 interface TeacherPlan {
@@ -31,7 +32,7 @@ interface TeacherPlan {
 
 interface PlanOptions {
   onNotice: (text: string) => void;
-  onReport: (lessonId: string) => void;
+  onReport: (target: FormTarget) => void;
 }
 
 /** Her own link on a non-platform lesson is her way in; row, hero and schedule share it. */

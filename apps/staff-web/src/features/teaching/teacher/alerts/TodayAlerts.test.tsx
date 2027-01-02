@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockCall } from '@ab/testing/mock-call';
-import { lesson } from '@/features/teaching/schedule/lesson/lesson-fixture';
+import { lesson, SUHAILA } from '@/features/teaching/schedule/lesson/lesson-fixture';
 import { t, publicConfigQuery } from '@ab/web-kit';
 import { reloadHomePrefs } from './home-prefs';
 import { TodayAlerts } from './TodayAlerts';
@@ -82,6 +82,24 @@ describe('TodayAlerts «تنبيهات اليوم» (owner 2026-11-14)', () => {
     fireEvent.click(await list().findByRole('button', { name: t.teacherAlerts.markRead }));
     const read = { method: 'POST', path: '/me/notifications/read', body: { ids: ['n-1'] } };
     await vi.waitFor(() => expect(mockApi.writes()).toEqual([read]));
+  });
+
+  it('one of two reports sent: the alert names the other student and opens that form', async () => {
+    const sent = { id: 'r-1', status: 'submitted', sent_at: '2026-11-14T08:30:00.000Z' } as const;
+    const held = lesson({
+      id: 'l-3',
+      status: 'completed',
+      starts_at: '2026-11-14T07:00:00.000Z',
+      students: [
+        { ...SUHAILA, id: 's-1', report: sent },
+        { ...SUHAILA, id: 's-2', name: 'آية', report: null },
+      ],
+    });
+    renderAlerts([held]);
+    expect(await list().findByText('اكتب تقرير حلقة آية')).toBeTruthy();
+    expect(list().getByRole('link', { name: t.reports.open }).getAttribute('href')).toBe(
+      '/teacher/report/l-3?student=s-2',
+    );
   });
 
   it('says «لا تنبيهات اليوم» on a quiet day', async () => {

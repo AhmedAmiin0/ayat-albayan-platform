@@ -2,6 +2,7 @@ import {
   reportEntryValues,
   sendChecked,
   useDraftSave,
+  useReportSent,
   withServerWindow,
   type SaveState,
 } from '@ab/client-core';
@@ -77,6 +78,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   const [values, setValues] = useState<FormValues>(() => entryValuesOf(initial, studentProgram));
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useFormMode(report);
+  const reportSent = useReportSent();
   const submit = useMutation({
     mutationFn: (version: number) => submitReport(report.id, submitBody(values, version)),
     onSuccess: async (view) => {
@@ -84,6 +86,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
       setReport(view);
       mode.sent();
       setValues(entryValuesOf(view, studentProgram));
+      reportSent(view.student_id);
       await refreshAfterSubmit(client);
     },
   });

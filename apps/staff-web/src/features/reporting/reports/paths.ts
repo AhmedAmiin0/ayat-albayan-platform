@@ -5,15 +5,21 @@ import { t } from '@ab/web-kit';
 
 // Where a report is opened from (R-REP-01: always from the lesson itself).
 
-/** Teacher: /teacher/report/:lessonId (every student of the lesson). Admin: under the student. */
-export function reportFormHref(input: {
-  role: UserRole;
-  lessonId: string;
-  studentId: string;
-}): string {
+type FormTarget =
+  | { role: 'admin'; lessonId: string; studentId: string }
+  | { role: Exclude<UserRole, 'admin'>; lessonId: string; studentId?: string | undefined };
+
+const teacherForm = ({ lessonId, studentId }: FormTarget): string =>
+  studentId ? `/teacher/report/${lessonId}?student=${studentId}` : `/teacher/report/${lessonId}`;
+
+/**
+ * Teacher: the lesson's form, opened on `studentId` when one was pressed. Admin: under the
+ * student.
+ */
+export function reportFormHref(input: FormTarget): string {
   return input.role === 'admin'
     ? `/admin/students/${input.studentId}/reports/${input.lessonId}`
-    : `/teacher/report/${input.lessonId}`;
+    : teacherForm(input);
 }
 
 /** The admin's page, or the teacher's student file (docs/49: per lesson). */

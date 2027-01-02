@@ -101,10 +101,10 @@ describe('PendingReports (R11, R-TCH-03)', () => {
     );
     expect(await screen.findByText('تقريران معلّقان')).toBeTruthy();
     expect(screen.getByRole('link', { name: t.reports.open }).getAttribute('href')).toBe(
-      '/teacher/report/l-1',
+      '/teacher/report/l-1?student=s-1',
     );
     expect(screen.getByRole('link', { name: t.reports.resume }).getAttribute('href')).toBe(
-      '/teacher/report/l-2',
+      '/teacher/report/l-2?student=s-2',
     );
     expect(mockApi.reads()).toContainEqual({ method: 'GET', path: '/teachers/me/pending-reports' });
   });
@@ -121,6 +121,6 @@ describe('PendingReports (R11, R-TCH-03)', () => {
     expect(await screen.findByText('آية')).toBeTruthy();
     expect(screen.queryByText('سهيلة')).toBeNull();
     const link = screen.getByRole('link', { name: t.reports.open });
-    expect(link.getAttribute('href')).toBe('/teacher/report/l-2');
+    expect(link.getAttribute('href')).toBe('/teacher/report/l-2?student=s-2');
   });
 });

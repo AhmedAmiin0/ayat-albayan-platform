@@ -76,7 +76,10 @@ export async function openLink(gate: 'out' | UserRole, url: string) {
   if (gate !== 'out') signIn(gate);
   const pending = renderRouter(linkApp, { initialUrl: url });
   await pending;
-  return { pathname: () => pending.getPathname() };
+  return {
+    pathname: () => pending.getPathname(),
+    search: () => pending.getSearchParams(),
+  };
 }
 
 export async function resetLinks(): Promise<void> {

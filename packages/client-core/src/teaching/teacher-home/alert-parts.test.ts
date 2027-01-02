@@ -27,6 +27,27 @@ describe('alertParts', () => {
     expect(p).toMatchObject({ text: 'report', action: 'report', vars: { stage: 'resume' } });
   });
 
+  it('report after one of two was sent names only the student still waiting', () => {
+    const seat = { code: '', tz: TZ, attendance: null, chargeable: true, seq: null };
+    const sent = { id: 'r-1', status: 'submitted' } as const;
+    const students = [
+      { ...seat, id: 's-1', name: 'سهيلة', report: sent },
+      { ...seat, id: 's-2', name: 'آية', report: null },
+    ];
+    const names: PartsOptions['names'] = (l) => l.students.map((s) => s.name).join('، ');
+    const group = (of: typeof students): TodayAlert => ({
+      kind: 'report',
+      key: 'k',
+      lesson: lesson({ id: 'a', students: of }),
+      stage: 'write',
+    });
+    expect(alertParts(group(students), { ...O, names }).vars.names).toBe('آية');
+    const none = students.map((s) => ({ ...s, report: null }));
+    expect(alertParts(group(none as typeof students), { ...O, names }).vars.names).toBe(
+      'سهيلة، آية',
+    );
+  });
+
   it('a change picks who and where, with the reason as the second line', () => {
     expect(alertParts(change({ who: 'teacher', reason: 'سفر' }), O)).toMatchObject({
       text: 'cancelledTeacher',

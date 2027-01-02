@@ -2,6 +2,7 @@ import {
   reportEntryValues,
   sendChecked,
   useDraftSave,
+  useReportSent,
   withServerWindow,
   type SaveState,
 } from '@ab/client-core';
@@ -66,10 +67,12 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   const saved = initial.version >= own.version ? initial : own;
   const shown = report.can_edit ? values : entryValuesOf(saved, studentProgram);
   const mode = useReportMode(report);
+  const reportSent = useReportSent();
   const submit = useSubmit((view) => {
     setReport(view);
     mode.sent();
     setValues(entryValuesOf(view, studentProgram));
+    reportSent(view.student_id);
   });
   const saveState = useEntryDraft(report, values, submit.isPending);
 

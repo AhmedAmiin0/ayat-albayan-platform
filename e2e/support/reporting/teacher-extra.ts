@@ -94,11 +94,17 @@ export async function reportRow(lessonId: string): Promise<ReportDb> {
 }
 
 /** The teacher sends a lesson's report the way the form does: open it (draft), then submit. */
-export async function apiSubmit(page: Page, input: { lessonId: string; attendance?: 'on_time' | 'absent' }): Promise<string> {
+export async function apiSubmit(page: Page, input: {
+  lessonId: string;
+  attendance?: 'on_time' | 'absent';
+  /** A lesson with several students: whose report (the first one's by default). */
+  studentId?: string;
+}): Promise<string> {
   const headers = await bearer(page);
   const opened = await page.request.get(`${API}/lessons/${input.lessonId}/report-form`, { headers });
   expect(opened.status()).toBe(200);
-  const report = ((await opened.json()) as ReportFormResponse).entries[0]?.report;
+  const { entries } = (await opened.json()) as ReportFormResponse;
+  const report = entries.find((e) => e.student.id === (input.studentId ?? e.student.id))?.report;
   if (!report) throw new Error('no report on the lesson');
   const attended = (input.attendance ?? 'on_time') === 'on_time';
   const grades = Object.fromEntries(REPORT_RUBRICS.map((r) => [r, 'very_good']));
