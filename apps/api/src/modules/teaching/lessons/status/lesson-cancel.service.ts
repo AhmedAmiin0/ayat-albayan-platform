@@ -89,7 +89,10 @@ export class LessonCancelService {
     return this.endRule({ rule, from, cutoff: startOfLocalDay(from, rule.tz), body, actor });
   }
 
-  /** One transaction: cancels the rule's open lessons from `cutoff`, ends it (409 series_rule). */
+  /**
+   * One transaction: cancels the rule's open lessons from `cutoff`, ends it (409 series_rule,
+   * course_unattributed while another student shares one of them).
+   */
   private async endRule({ rule, from, cutoff, body, actor }: EndRule): Promise<string[]> {
     refuseSeriesRule(rule);
     const open = await this.store.queries.openOfRule(rule.id, cutoff);
@@ -99,7 +102,7 @@ export class LessonCancelService {
     await this.store.commit({
       change: {
         actor: actor.id,
-        end_rule: { id: rule.id, ends_on: addDays(from, -1) },
+        end_rule: { id: rule.id, ends_on: addDays(from, -1), take: 'cancel' },
         changes: open.map((l) => cancelChange(l, ctx)),
       },
       audit: {

@@ -21,3 +21,17 @@ describe('ClassroomRepo error paths: the answer a failed query gives today', () 
     expect(await answerOfRejection(repo(db).lesson('l1'))).toEqual(FAILED);
   });
 });
+
+describe('ClassroomRepo.isOn: may this student still come in?', () => {
+  it('yes while they are on the lesson, no once they were taken off it', async () => {
+    const t = fakeDb({ lesson_students: [{ data: { student_id: 's1' } }, { data: null }] });
+    expect(await repo(t.db).isOn('l1', 's1')).toBe(true);
+    expect(await repo(t.db).isOn('l1', 's1')).toBe(false);
+    expect(t.argsOf('lesson_students', 'match')).toEqual([{ lesson_id: 'l1', student_id: 's1' }]);
+  });
+
+  it('a failed read lets nobody in', async () => {
+    const { db } = fakeDb({ lesson_students: [{ error: PG_ERRORS.other }] });
+    expect(await answerOfRejection(repo(db).isOn('l1', 's1'))).toEqual(FAILED);
+  });
+});

@@ -5,7 +5,6 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { ApiError } from '../lib/http/api';
-import { t } from '../lib/i18n/i18n';
 import { logWarning } from '../lib/log/log';
 import { pushOptedOut, pushTokens, putPushToken, TOKEN_KEY } from './device-key';
 import { callFactsOf } from './lesson-call/call-facts';
@@ -13,6 +12,7 @@ import { lessonCallPort } from './lesson-call/lesson-call.registry';
 import { hasLiveSession } from './live-session';
 import { ensureAttendCategory, ensureRingChannel } from './ring-channel';
 import { ensurePushPermission } from './permission';
+import type { PushWords } from './push-words.types';
 import { silenceSettled } from './silence-push';
 
 // R-MOB-01 registration. The API sends the pushes (common/push, one per event per admin);
@@ -39,9 +39,9 @@ const mayRegister = async (): Promise<boolean> =>
 /**
  * On every admin start: real device + EAS project + permission (re-asked weekly) → Expo push token →
  * PUT /me/push-tokens (idempotent). Best effort: Expo Go, offline or a refused prompt skip silently
- * and the next start tries again. Never throws.
+ * and the next start tries again. Never throws. `words`: the app's own, in the reader's language.
  */
-export async function registerPush(): Promise<void> {
+export async function registerPush(words: PushWords): Promise<void> {
   if (!Device.isDevice) return;
   const projectId = easProjectId(Constants.expoConfig?.extra);
   if (!projectId) return;
@@ -51,13 +51,13 @@ export async function registerPush(): Promise<void> {
     if (Platform.OS === 'android') {
       // Android 13+ shows the permission prompt only once a channel exists.
       await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL, {
-        name: t.mobile.pushChannel,
+        name: words.channel,
         importance: Notifications.AndroidImportance.HIGH,
       });
     }
     const ringChannel = await ensureRingChannel();
     await ensureAttendCategory();
-    if (!(await ensurePushPermission())) return;
+    if (!(await ensurePushPermission(words.rationale))) return;
     // A sign-out's OS unregister still running (slow network) would kill the token fetched next.
     await silenceSettled();
     // The mapping getExpoPushTokenAsync makes by default, done here so the API also gets the FCM /

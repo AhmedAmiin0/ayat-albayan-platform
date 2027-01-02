@@ -82,6 +82,17 @@ describe('POST /subscriptions/:id/cancel with booked lessons', () => {
     expect(m.cancels.cancel).not.toHaveBeenCalled();
   });
 
+  it('another student shares its lessons: 409 names who to take off, nothing cancelled', async () => {
+    const tie = { student: 'ليان', startsAt: '2026-11-04T14:00:00.000Z' };
+    m.cancels.tie.mockResolvedValue(tie);
+    const res = await call({ method: 'POST', url, body: { lessons: 8 } });
+    expect([res.statusCode, res.json()]).toMatchObject([
+      409,
+      { code: 'course_unattributed', ...tie },
+    ]);
+    expect(m.cancels.cancel).not.toHaveBeenCalled();
+  });
+
   it('a moved lesson is not held: only its replacement is counted and cancelled', async () => {
     m.cancels.lessonCounts.mockResolvedValue({ booked: 1, held: 0 });
     m.cancels.cancel.mockResolvedValue({ cancelled: [LESSONS[0]] });

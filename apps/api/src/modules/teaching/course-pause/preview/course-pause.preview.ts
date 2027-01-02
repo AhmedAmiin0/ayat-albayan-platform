@@ -8,6 +8,7 @@ import { startOfLocalDay } from '@ab/schedule';
 import { addDays, riyadhToday, RIYADH_TZ } from '@ab/time';
 import { Inject, Injectable } from '@nestjs/common';
 import { conflict } from '@/common/http/errors';
+import { throwShared } from '@/common/rules/course-tie';
 import { assertPauseDates, assertStudent } from './course-pause.guards';
 import { CoursePauseRepo } from '@/modules/teaching/course-pause/course-pause.repo';
 
@@ -31,12 +32,16 @@ const extendDaysOf = (from: string, until: string | null): number | null =>
 export class CoursePausePreviews {
   constructor(@Inject(CoursePauseRepo) private readonly queries: CoursePauseRepo) {}
 
-  /** Open lessons from max(now, from) to the day after until (or all). */
+  /**
+   * Open lessons from max(now, from) to the day after until (or all); 409 course_unattributed
+   * names the student who shares the course.
+   */
   async preview(studentId: string, q: PreviewQuery): Promise<CoursePausePreview> {
     await assertStudent(this.queries, studentId);
     const from = q.from ?? riyadhToday();
     const until = q.until ?? null;
     assertPauseDates(from, until);
+    throwShared(await this.queries.tie(studentId));
     const start = new Date(Math.max(Date.now(), riyadhStart(from).getTime()));
     const end = until === null ? null : riyadhStart(addDays(until, 1));
     const starts = await this.queries.previewStarts({ studentId, start, end });

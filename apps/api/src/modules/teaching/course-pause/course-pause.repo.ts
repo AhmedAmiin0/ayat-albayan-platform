@@ -1,8 +1,10 @@
+import type { CourseTie } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, pgError, raisedAs, rows, type PgErrorMap } from '@/common/db/errors';
 import { onPackage, PACKAGE_RULE } from '@/common/db/on-package';
+import { pauseTie, sharedRefusal } from '@/common/rules/course-tie';
 import { badRequest, conflict, notFound } from '@/common/http/errors';
 import { rpcOutSchema, type PauseRow, type RpcOut } from './course-pause.mapper';
 
@@ -20,7 +22,7 @@ const PAUSE_ERRORS: PgErrorMap = {
   constraints: { course_pauses_one_open: () => conflict('already_paused') },
   raised: {
     ...raisedAs(['date_in_past', 'invalid_range'], badRequest),
-    ...raisedAs(['already_paused', 'pause_not_open'], conflict),
+    ...raisedAs(['already_paused', 'pause_not_open', 'course_unattributed'], conflict),
     ...raisedAs(['student_not_found', 'pause_not_found'], notFound),
   },
 };
@@ -34,8 +36,13 @@ export class CoursePauseRepo {
 
   async call(fn: RpcName, p: Record<string, unknown>): Promise<RpcOut> {
     const { data, error } = await (this.db as unknown as UntypedRpc).rpc(fn, { p });
-    if (error) throw pauseRpcError(error);
+    if (error) throw (await sharedRefusal(this.db, error)) ?? pauseRpcError(error);
     return rpcOutSchema.parse(data);
+  }
+
+  /** Another student who shares a course of this one: it is not paused (R-SCH-14). */
+  tie(studentId: string): Promise<CourseTie | null> {
+    return pauseTie(this.db, studentId);
   }
 
   async studentExists(studentId: string): Promise<boolean> {

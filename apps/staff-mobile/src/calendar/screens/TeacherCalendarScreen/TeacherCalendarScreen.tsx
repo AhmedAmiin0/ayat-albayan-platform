@@ -8,6 +8,7 @@ import { EditTimeSheet } from '@/edit-time/components/EditTimeSheet';
 import { t, locale, BackButton, ErrorState, Screen, ScreenHeader, useNow } from '@ab/mobile-kit';
 import { useFollowingDay } from '@/core/lib/time/use-following-day';
 import { Note } from '@/core/ui/feedback/Note';
+import { StudentPlaceActions } from '@/teaching';
 import { RescheduleSheet } from '@/teaching/reschedule/RescheduleSheet';
 import { agendaDays, availabilityLine, headerLine } from '@/calendar/agenda/agenda';
 import { AgendaDayView } from '@/calendar/agenda/AgendaDayView';
@@ -97,6 +98,7 @@ export function TeacherCalendarScreen() {
         actions={(l) => (
           <JoinAround lesson={l}>
             <RowDefaultActions lesson={l} onReschedule={setMoving} onEditTime={setEditing} />
+            <StudentPlaceActions lesson={l} />
           </JoinAround>
         )}
         sheets={

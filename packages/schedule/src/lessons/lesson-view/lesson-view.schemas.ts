@@ -54,6 +54,8 @@ export const lessonStudentViewSchema = z.object({
   seq: z.number().int().nullable(),
   /** R-SUB-02: true on a future open lesson when the newest package is unpaid with nothing left. */
   unpaid: z.boolean().optional(),
+  /** R-SCH-13, for the office only: true while the place does not use the student's package. */
+  free: z.boolean().optional(),
   /** The active makeup booked for this student's miss; others in a group may have none. */
   makeup: z.object({ lesson_id: id(), starts_at: z.string() }).nullish(),
   report: studentReportSchema.nullish(),

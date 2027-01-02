@@ -4,9 +4,13 @@ import type { Db } from '@/common/db/db.module';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { PortalSettings } from '@/modules/people/portal/portal.settings';
-import { PortalLessonsRepo } from './portal-lessons.repo';
+import { PORTAL_LESSON_SELECT, PortalLessonsRepo } from './portal-lessons.repo';
 
 const repoOf = (db: Db) => new PortalLessonsRepo(db, readerOf(PortalSettings));
+
+it('a family reads of each place whether it is charged and whether it is a free one', () => {
+  expect(PORTAL_LESSON_SELECT).toContain('lesson_students(student_id, chargeable, counted)');
+});
 
 describe('PortalLessonsRepo error paths: the answer a failed query gives today', () => {
   it('a unique violation is 409 duplicate', async () => {

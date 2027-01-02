@@ -30,7 +30,7 @@ export const salesPackageCancelRoutes = {
     params: byId,
     response: salesPackageCancelCheckSchema,
   }),
-  /** 409 already_cancelled, has_payments, has_lessons or has_commission. */
+  /** 409 already_cancelled, has_payments, has_lessons, has_commission or course_unattributed. */
   cancel: defineRoute({
     ...ACCESS,
     method: 'POST',

@@ -14,11 +14,16 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 const mockDismissTo = jest.fn();
 const mockTop = { name: '(admin-chat)' };
 const mockState: { listener?: () => void } = {};
 jest.mock('expo-router', () => ({
-  router: { push: (h: string) => mockPush(h), dismissTo: (h: string) => mockDismissTo(h) },
+  router: {
+    push: (h: string) => mockPush(h),
+    navigate: (h: string) => mockNavigate(h),
+    dismissTo: (h: string) => mockDismissTo(h),
+  },
   useNavigationContainerRef: () => ({
     isReady: () => true,
     // expo-router's own '__root' slot holds the root layout's stack: the tree, then the chat group.
@@ -68,9 +73,9 @@ test('over the admin chat, a payment due pops back to the tabs at that student; 
   expect(mockPush).not.toHaveBeenCalled();
 });
 
-test('over a chat, a message push opens that chat inside the group (a push)', async () => {
+test('over a chat, a message push opens that chat inside the group', async () => {
   await tapIn('admin', { kind: 'new_message', phone: PHONE });
-  expect(mockPush).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
+  expect(mockNavigate).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
   expect(mockDismissTo).not.toHaveBeenCalled();
 });
 

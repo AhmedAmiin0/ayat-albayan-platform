@@ -17,7 +17,7 @@ const open = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson 
   id,
   status: 'scheduled',
   ends_at: '2026-11-04T10:00:00Z',
-  lesson_students: [{ student_id: 's1', student: { tz: 'Africa/Cairo' } }],
+  lesson_students: [{ student_id: 's1', counted: true, student: { tz: 'Africa/Cairo' } }],
   ...over,
 });
 
@@ -36,6 +36,7 @@ function setup(lessons: OpenEndedLesson[], reminded: string[] = [], visits: Visi
 describe('a lesson of two families that holds one sent report', () => {
   const told = (attendance: Attendance) => ({
     student_id: 's2',
+    counted: true,
     student: null,
     attendance,
     report: { status: 'submitted' as const },

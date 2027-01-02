@@ -103,7 +103,7 @@ test("a guardian of one child: that child's page with «الباقة», no picke
   expect(screen.getByRole('header', { name: 'سارة' })).toBeTruthy();
   expect(await screen.findByText(t.portal.app.tabs.reports)).toBeTruthy();
   expect(guardian.getPathname()).toBe('/');
-  expect(registerPush).toHaveBeenCalled();
+  expect(registerPush).toHaveBeenCalledWith(t.familyApp.push);
 });
 
 test('signed out: the family sign-in, no push registration', async () => {

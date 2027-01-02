@@ -1,3 +1,4 @@
+export { GroupResults } from './group';
 export { DurationPills } from './trial/components/DurationPills';
 export { SlotStep } from './trial/components/SlotStep';
 export { TeacherStep } from './trial/components/TeacherStep';

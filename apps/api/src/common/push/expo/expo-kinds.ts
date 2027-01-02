@@ -10,17 +10,22 @@ const ATTEND_CATEGORY = 'lesson_attend';
 /** A cancel that arrives after this is moot: the ring it stops has timed out by itself. */
 const CANCEL_TTL_S = 60;
 
-/** Per kind: its buttons (docs/76 §5) and whether it rings loud (docs/76 §5, docs/79 §3). */
+/**
+ * Per kind: its buttons (docs/76 §5), whether it rings loud (docs/76 §5, docs/79 §3) and whether
+ * it is urgent: FCM high priority, or Android holds it back while the phone sleeps (Doze). A chat
+ * message (docs/31 §2) is urgent and does not ring.
+ */
 const KIND_FIELDS = z
   .partialRecord(
     anyPushKindSchema,
-    z.object({ category: z.string().nullable(), ring: z.boolean() }),
+    z.object({ category: z.string().nullable(), ring: z.boolean(), urgent: z.boolean() }),
   )
   .readonly()
   .decode({
-    lesson_attend_ask: { category: ATTEND_CATEGORY, ring: false },
-    lesson_attend_ring: { category: ATTEND_CATEGORY, ring: true },
-    lesson_call: { category: null, ring: true },
+    lesson_attend_ask: { category: ATTEND_CATEGORY, ring: false, urgent: false },
+    lesson_attend_ring: { category: ATTEND_CATEGORY, ring: true, urgent: true },
+    lesson_call: { category: null, ring: true, urgent: true },
+    channel_message: { category: null, ring: false, urgent: true },
   });
 
 const fieldsOf = (kind: string | undefined) => {
@@ -33,9 +38,9 @@ export function kindFields(kind: string | undefined, onRingPhone: boolean): Part
   const fields = fieldsOf(kind);
   if (!fields) return {};
   const category = fields.category ? { categoryId: fields.category } : {};
-  const loud = fields.ring ? { priority: 'high' as const } : {};
+  const urgent = fields.urgent ? { priority: 'high' as const } : {};
   const channel = fields.ring && onRingPhone ? { channelId: RING_CHANNEL } : {};
-  return { ...category, ...loud, ...channel };
+  return { ...category, ...urgent, ...channel };
 }
 
 /** Only a lesson call may go data-only, and only to a phone with the call screen. */
