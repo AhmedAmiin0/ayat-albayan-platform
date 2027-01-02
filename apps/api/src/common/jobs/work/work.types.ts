@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type {
   WorkCleaned,
+  WorkDue,
   WorkEnd,
   WorkHealth,
   WorkItem,
@@ -80,6 +81,14 @@ export interface WorkClaim {
   take: number;
   /** After this long without an end the item is anybody's again. */
   holdMs: number;
+  /** Only this item, if it is due and free. */
+  item?: number | undefined;
+}
+
+/** The due and free items of these kinds, the first kind first; holds none of them. */
+export interface WorkDueQuery {
+  kinds: readonly string[];
+  limit: number;
 }
 
 /** `retry` used a try; `later` and `returned` give it back; `planned` starts the count again. */
@@ -95,6 +104,7 @@ export interface WorkStore {
   /** Says how many were new. */
   add(requests: readonly WorkRequest[]): Promise<number>;
   claim(claim: WorkClaim): Promise<WorkItem[]>;
+  due(query: WorkDueQuery): Promise<WorkDue[]>;
   /** false: the item is no longer held with this token, and nothing changed. */
   finish(item: Pick<WorkItem, 'id' | 'token'>, finish: WorkFinish): Promise<boolean>;
 }

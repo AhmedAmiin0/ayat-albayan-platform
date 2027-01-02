@@ -24,6 +24,16 @@ const DB_CLIENT = [
   '**/numbers.secrets.ts',
   '**/limit-store.db.ts',
 ];
+const DB_CLIENT_IMPORT = {
+  regex: '(^|/)db\\.module(\\.js)?$',
+  names: ['DB', 'Db'],
+  message: 'Data access: inject DB in a *.repo.ts repository.',
+};
+// docs/09 «Heavy work»: an item is a row first; the queue library only carries tickets to it.
+const QUEUE_LIBRARY = {
+  regex: '^bullmq(/|$)',
+  message: 'Heavy work: write an item through work-queue.port, never call the queue library.',
+};
 const SETTINGS = 'common/(settings/settings|configuration/config-store/store/config-store)';
 
 export default {
@@ -88,16 +98,13 @@ export default {
     },
     // docs/62 §4: where a database client is allowed, its errors are answered through pgError.
     { files: DB_CLIENT, rules: { 'ab/no-raw-db-error': 'error' } },
+    // The last block that matches a file wins, so each names every ban that holds there.
+    forbiddenImports({ files: DB_CLIENT, bans: [QUEUE_LIBRARY] }),
     forbiddenImports({
       files: ['src/**/*.ts'],
       ignores: DB_CLIENT,
-      bans: [
-        {
-          regex: '(^|/)db\\.module(\\.js)?$',
-          names: ['DB', 'Db'],
-          message: 'Data access: inject DB in a *.repo.ts repository.',
-        },
-      ],
+      bans: [DB_CLIENT_IMPORT, QUEUE_LIBRARY],
     }),
+    forbiddenImports({ files: ['src/common/jobs/work/bullmq/**'], bans: [DB_CLIENT_IMPORT] }),
   ],
 };

@@ -17,7 +17,7 @@ export const workReach = z.enum(['outside', 'inside']);
 export type WorkReach = z.infer<typeof workReach>;
 
 /** Each name has a factory in work-delivery.registry.ts. */
-export const workDeliveryName = z.enum(['table']);
+export const workDeliveryName = z.enum(['table', 'bullmq']);
 export type WorkDeliveryName = z.infer<typeof workDeliveryName>;
 
 /** Never free text: it is stored and shown to operators, and an error text may hold a name. */
@@ -48,6 +48,12 @@ export const workItem = z.object({
 });
 export type WorkItem = z.infer<typeof workItem>;
 
+/** due_work: an item that may be handed on now. `tries` counts the starts so far. */
+export const workDue = workItem.pick({ id: true, kind: true }).extend({
+  tries: z.int().nonnegative(),
+});
+export type WorkDue = z.infer<typeof workDue>;
+
 /** clean_work_items: `late` = ended because nobody could take them in time. */
 export const workCleaned = z.object({ late: z.int(), removed: z.int() });
 export type WorkCleaned = z.infer<typeof workCleaned>;
@@ -64,9 +70,32 @@ export type WorkHealth = z.infer<typeof workHealth>;
 
 const kindList = z.string().transform((s) => s.split(/[\s,]+/).filter(Boolean));
 
+/**
+ * user:password@host:port/number, the first and the last part optional. Small letters for the
+ * scheme: the client reads REDISS:// as an address without encryption.
+ */
+const QUEUE_STORE = /^rediss?:\/\/([A-Za-z\d]*:[A-Za-z\d]*@)?[A-Za-z\d.-]+(:\d+)?(\/\d+)?$/;
+
+/**
+ * The store of the `bullmq` delivery. Its password is letters and digits: some other signs end
+ * the address too early, one stops the client as its lane starts, the store refuses the rest.
+ */
+export const queueStoreUrl = z.url().regex(QUEUE_STORE);
+
+/** What a delivery needs beyond its name; the app without it does not start. */
+export const workDeliverySettings = z.discriminatedUnion('WORK_DELIVERY', [
+  z.object({ WORK_DELIVERY: z.literal('table') }),
+  z.object({ WORK_DELIVERY: z.literal('bullmq'), WORK_QUEUE_URL: queueStoreUrl }),
+]);
+
 export const WORK_SHAPE = {
   /** What hands the rows of work_items to their takers; unset = straight from the table. */
   WORK_DELIVERY: z.preprocess(blankIsUnset, workDeliveryName.default('table')),
+  /**
+   * The store of `bullmq`, with its password. Never REDIS_URL: that one forgets on purpose. Read as
+   * an address only by that delivery: a wrong one must not stop the processes that never use it.
+   */
+  WORK_QUEUE_URL: z.preprocess(blankIsUnset, z.string().optional()),
   /** Kinds nobody takes: their rows wait. While report.paper is off the old timer prints. */
   WORK_OFF: z.preprocess(blankIsUnset, kindList.default([])),
 };

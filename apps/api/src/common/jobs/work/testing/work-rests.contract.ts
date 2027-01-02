@@ -92,11 +92,12 @@ export function workRestsContract(name: string, make: WorkHarnessFactory): void 
     });
 
     it('what cannot end before the stop is given back, no try used', async () => {
-      const taker = probeTaker(() => new Promise(() => undefined));
+      const hung = probeTaker(() => new Promise(() => undefined));
+      const taker = { ...hung, spec: { ...hung.spec, limitMs: 10 * SECOND } };
       const { h, process } = await lane(taker, 1);
       const looking = process.look('paper');
       await vi.waitFor(() => expect(taker.take).toHaveBeenCalled());
-      await expect(process.stop(50)).resolves.toBe('stopped');
+      await expect(process.stop(SECOND)).resolves.toBe('stopped');
       await looking;
       expect(h.row(1)).toMatchObject({ state: 'open', tries: 0, token: null, code: null });
       expect(taker.gaveUp).not.toHaveBeenCalled();
