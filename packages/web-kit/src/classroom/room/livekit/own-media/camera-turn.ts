@@ -1,4 +1,4 @@
-import { Track, VideoPresets, type Room } from 'livekit-client';
+import { Track, VideoPresets, type LocalVideoTrack, type Room } from 'livekit-client';
 import { sideOf } from './camera-side';
 import { isHandheld } from './handheld';
 import type { CameraSide, CameraTurn } from './own-media.types';
@@ -23,6 +23,7 @@ export function cameraTurn(
 ): CameraTurn {
   let cameras = 0;
   let busy = false;
+  let turning = Promise.resolve();
   const setBusy = (next: boolean) => {
     busy = next;
     changed();
@@ -30,6 +31,19 @@ export function cameraTurn(
   const reopen = async () => {
     await me.setCameraEnabled(false);
     await me.setCameraEnabled(true).catch(() => undefined);
+  };
+  const toOther = async (track: LocalVideoTrack) => {
+    setBusy(true);
+    try {
+      const facingMode = OTHER[sideOf(track.mediaStreamTrack)];
+      await track.restartTrack({ facingMode, resolution: VideoPresets.h720.resolution });
+    } catch (error) {
+      // The camera of before is stopped by now: closed and opened, it comes back on its side.
+      await reopen();
+      throw error;
+    } finally {
+      setBusy(false);
+    }
   };
   return {
     state: () => {
@@ -43,17 +57,10 @@ export function cameraTurn(
     turn: async () => {
       const track = me.getTrackPublication(Track.Source.Camera)?.videoTrack;
       if (!track || !me.isCameraEnabled || busy) return;
-      setBusy(true);
-      try {
-        const facingMode = OTHER[sideOf(track.mediaStreamTrack)];
-        await track.restartTrack({ facingMode, resolution: VideoPresets.h720.resolution });
-      } catch (error) {
-        // The camera of before is stopped by now: closed and opened, it comes back on its side.
-        await reopen();
-        throw error;
-      } finally {
-        setBusy(false);
-      }
+      turning = toOther(track);
+      await turning;
     },
+    // Closed while it turns, livekit-client would still open the other side, with its light on.
+    after: (job) => (busy ? turning.then(job, job) : job()),
   };
 }

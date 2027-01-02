@@ -20,8 +20,8 @@ export interface OwnSource {
 }
 
 export interface OwnMutes {
-  /** Runs a mute or unmute the person or this page asked for: its TrackMuted is nobody else's. */
-  self: (job: () => Promise<void>) => Promise<void>;
+  /** Runs what the person or this page asked of a device: its TrackMuted is nobody else's. */
+  self: (device: MediaDevice, job: () => Promise<void>) => Promise<void>;
   /** A staff member closed the device. */
   onStaff: Listen<ModeratedEvent>;
   /** The device stopped on this side and livekit-client could not open it again. */
@@ -46,6 +46,8 @@ export interface CameraTurn {
   /** Counts the cameras: the browser lists them once one was allowed. */
   count: () => Promise<void>;
   turn: () => Promise<void>;
+  /** Runs `job` once no turn is under way: at once, unless it is turning now. */
+  after: (job: () => Promise<void>) => Promise<void>;
 }
 
 /** One own device as the keeper sees it. */

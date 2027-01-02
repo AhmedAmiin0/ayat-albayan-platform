@@ -55,16 +55,31 @@ describe('watchOwnMutes', () => {
     const { mutes, emit, staff, offStaff } = watched();
     emit('trackMuted', { source: 'microphone' }, { isLocal: false });
     emit('trackMuted', { source: 'screen_share' }, ME);
-    await mutes.self(async () => emit('trackMuted', { source: 'microphone' }, ME));
+    await mutes.self('mic', async () => emit('trackMuted', { source: 'microphone' }, ME));
     expect(staff).not.toHaveBeenCalled();
     offStaff();
     emit('trackMuted', { source: 'microphone' }, ME);
     expect(staff).not.toHaveBeenCalled();
   });
 
+  it('a microphone still waiting for its question hides nothing of the camera', async () => {
+    const { mutes, emit, publish, staff, lost } = watched();
+    let answer: () => void = () => undefined;
+    const waiting = mutes.self('mic', () => new Promise<void>((ok) => void (answer = ok)));
+    emit('trackMuted', { source: 'camera' }, ME);
+    expect(staff).toHaveBeenCalledWith({ source: 'camera' });
+    publish('camera').emit('ended');
+    emit('trackMuted', { source: 'camera' }, ME);
+    expect(lost).toHaveBeenCalledWith('cam');
+    answer();
+    await waiting;
+  });
+
   it('a press that fails still ends its own window', async () => {
     const { mutes, emit, staff } = watched();
-    await expect(mutes.self(() => Promise.reject(new Error('denied')))).rejects.toThrow('denied');
+    await expect(mutes.self('mic', () => Promise.reject(new Error('denied')))).rejects.toThrow(
+      'denied',
+    );
     emit('trackMuted', { source: 'microphone' }, ME);
     expect(staff).toHaveBeenCalledOnce();
   });

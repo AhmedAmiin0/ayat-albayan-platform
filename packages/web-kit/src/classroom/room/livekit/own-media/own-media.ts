@@ -31,8 +31,8 @@ export function ownMedia(room: Room, changed: () => void): OwnMedia {
     device,
     isOn: isOn[device],
     isDead: () => isOn[device]() && isDead[device](),
-    open: () => mutes.self(() => devices.open(device)),
-    close: () => mutes.self(() => devices.close(device)),
+    open: () => mutes.self(device, () => devices.open(device)),
+    close: () => mutes.self(device, () => devices.close(device)),
   });
   const keeper = keepDevices({ mic: keep('mic'), cam: keep('cam') }, lost.emit);
 
@@ -45,9 +45,10 @@ export function ownMedia(room: Room, changed: () => void): OwnMedia {
     start: devices.start,
     press: (device, on) => {
       keeper.pressed(device);
-      return mutes.self(() => devices.set(device, on));
+      const set = () => mutes.self(device, () => devices.set(device, on));
+      return device === 'cam' ? camera.after(set) : set();
     },
-    turnCamera: () => mutes.self(camera.turn),
+    turnCamera: () => mutes.self('cam', camera.turn),
     onStaff: mutes.onStaff,
     onLost: lost.on,
     stop: keeper.stop,

@@ -24,30 +24,30 @@ export function watchOwnMutes(room: Pick<Room, 'on'>): OwnMutes {
   const staff = channel<ModeratedEvent>();
   const lost = channel<OwnSource['device']>();
   const ended = new Set<OwnSource>();
-  let selfDepth = 0;
+  const own = { mic: 0, cam: 0 };
 
   const watch = ({ source, track }: LocalTrackPublication) => {
-    const own = SOURCES.get(source);
-    if (!own) return;
-    track?.on(TrackEvent.Ended, () => void ended.add(own));
-    track?.on(TrackEvent.Restarted, () => void ended.delete(own));
+    const mine = SOURCES.get(source);
+    if (!mine) return;
+    track?.on(TrackEvent.Ended, () => void ended.add(mine));
+    track?.on(TrackEvent.Restarted, () => void ended.delete(mine));
   };
   const muted = (pub: Muted, who: Who) => {
-    const own = SOURCES.get(pub.source ?? '');
-    if (!who.isLocal || selfDepth > 0 || !own) return;
-    if (ended.delete(own)) lost.emit(own.device);
-    else staff.emit({ source: own.source });
+    const mine = SOURCES.get(pub.source ?? '');
+    if (!who.isLocal || !mine || own[mine.device] > 0) return;
+    if (ended.delete(mine)) lost.emit(mine.device);
+    else staff.emit({ source: mine.source });
   };
   room.on(RoomEvent.LocalTrackPublished, watch);
   room.on(RoomEvent.TrackMuted, muted);
 
   return {
-    self: async (job) => {
-      selfDepth += 1;
+    self: async (device, job) => {
+      own[device] += 1;
       try {
         await job();
       } finally {
-        selfDepth -= 1;
+        own[device] -= 1;
       }
     },
     onStaff: staff.on,
