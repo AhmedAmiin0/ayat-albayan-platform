@@ -36,3 +36,33 @@ describe('LessonProposalRepo error paths: the answer a failed query gives today'
     });
   });
 });
+
+describe('LessonProposalRepo.ownOn: whose child on a shared lesson asked', () => {
+  const on = (student_id: string, own: string | null, guardian: string | null) => ({
+    ...{ student_id, student: { profile_id: own, guardian: { profile_id: guardian } } },
+  });
+
+  it("the login's own children, or the student who signs in; never the other family's", async () => {
+    const rows = [on('s1', null, 'mother'), on('s2', 'teen', 'father'), on('s3', null, null)];
+    const read = () => new LessonProposalRepo(fakeDb({ lesson_students: [{ data: rows }] }).db);
+    expect(await read().ownOn('l1', 'mother')).toEqual(['s1']);
+    expect(await read().ownOn('l1', 'teen')).toEqual(['s2']);
+    expect(await read().ownOn('l1', 'stranger')).toEqual([]);
+  });
+});
+
+describe('LessonProposalRepo.pendingLessonIds', () => {
+  it('the lessons that wait for an answer, oldest first; one asker only when named', async () => {
+    const data = [{ lesson_id: 'l1' }, { lesson_id: 'l2' }];
+    const t = fakeDb({ lesson_proposals: [{ data }, { data: [] }] });
+    const repo = new LessonProposalRepo(t.db);
+    expect(await repo.pendingLessonIds()).toEqual(['l1', 'l2']);
+    expect(await repo.pendingLessonIds('teacher')).toEqual([]);
+    const asked = t.calls.filter((c) => c.method === 'eq').map((c) => c.args);
+    expect(asked).toEqual([
+      ['status', 'pending'],
+      ['status', 'pending'],
+      ['requested_by', 'teacher'],
+    ]);
+  });
+});

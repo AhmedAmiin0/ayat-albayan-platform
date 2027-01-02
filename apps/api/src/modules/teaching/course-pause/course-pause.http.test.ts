@@ -114,6 +114,17 @@ describe('course pause routes «إيقاف الدورة مؤقتًا» (owner 20
     expect((await t.call({ method: 'POST', url: `${URL}/resume`, token: 'sales', body: { subscriptionId: 'x' } })).statusCode).toBe(400);
   });
 
+  it('a course another student shares: the preview is 409 and names who to take off', async () => {
+    const tie = { student: 'ليان', startsAt: '2026-11-04T14:00:00.000Z' };
+    t.m.queries.tie.mockResolvedValue(tie);
+    const res = await t.call({ method: 'GET', url: `${URL}/preview`, token: 'admin' });
+    expect([res.statusCode, res.json()]).toMatchObject([
+      409,
+      { code: 'course_unattributed', ...tie },
+    ]);
+    expect(t.m.queries.previewStarts).not.toHaveBeenCalled();
+  });
+
   it('PATCH until extends the open pause (null = until «استئناف»)', async () => {
     const res = await t.call({ method: 'PATCH', url: `${URL}/until`, token: 'admin', body: { untilDate: null } });
     expect(res.statusCode).toBe(200);

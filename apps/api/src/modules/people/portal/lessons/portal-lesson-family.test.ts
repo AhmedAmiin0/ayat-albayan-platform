@@ -26,6 +26,12 @@ describe('the family block of a portal lesson (owner 2026-11-17)', () => {
     expect(familyOf(excused(true), ctx('2026-10-25T15:00:00Z')).counts).toBe(true);
   });
 
+  it('a free place never counts, whenever the family declines', () => {
+    const free = { student_id: S1, chargeable: false, counted: false };
+    const row = lessonRow({ lesson_students: [free] });
+    expect(familyOf(row, ctx('2026-10-27T10:00:00Z')).counts).toBe(false);
+  });
+
   it('the newest family request of this lesson, waiting or declined; withdrawn / approved: none', () => {
     expect(latestRequest([req({})], L1)).toMatchObject({ status: 'pending', proposed_starts_at: '2026-10-28T15:30:00.000Z' });
     const older = req({ id: 'old', status: 'rejected', created_at: '2026-10-20T10:00:00Z' });

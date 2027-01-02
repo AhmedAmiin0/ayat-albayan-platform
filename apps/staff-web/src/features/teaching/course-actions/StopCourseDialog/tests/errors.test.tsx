@@ -65,3 +65,25 @@ it('shows a refusal on the form line', async () => {
   fireEvent.click(confirm());
   expect((await dialog.findByRole('alert')).textContent).toBe(t.courseActions.errors.generic);
 });
+
+it('a course another student shares: names who to take off first, and blocks the stop', async () => {
+  const tie = { student: 'ليان', startsAt: '2026-11-04T14:00:00.000Z' };
+  mockApi.onRead(() => {
+    throw new ApiError(409, { code: 'course_unattributed', ...tie });
+  });
+  renderWithClient(
+    <StopCourseDialog studentId="s1" subscriptionId={SUB} onClose={vi.fn()} onDone={vi.fn()} />,
+  );
+  expect((await screen.findByRole('alert')).textContent).toContain(tie.student);
+  expect(confirm()).toHaveProperty('disabled', true);
+});
+
+it('a refusal without a name never speaks of another student’s family', async () => {
+  mockApi.onRead(() => Promise.reject(new ApiError(409, { code: 'course_unattributed' })));
+  renderWithClient(
+    <StopCourseDialog studentId="s1" subscriptionId={SUB} onClose={vi.fn()} onDone={vi.fn()} />,
+  );
+  const refusal = (await screen.findByRole('alert')).textContent;
+  expect(refusal).toBe(t.courseActions.errors.course_unattributed);
+  expect(refusal).toContain('عدّلها من الجدول أولًا');
+});

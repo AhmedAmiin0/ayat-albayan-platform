@@ -71,7 +71,7 @@ export class RescheduleRuleService {
     await this.store.commit({
       change: {
         actor: actor.id,
-        end_rule: { id: old.id, ends_on: addDays(lessonDay, -1) },
+        end_rule: { id: old.id, ends_on: addDays(lessonDay, -1), take: 'move' },
         changes: moved.map((m) => ({ id: m.id, from_status: m.status, to_status: 'rescheduled', chargeable: false })),
         new_rule: plan.rule,
         lessons,

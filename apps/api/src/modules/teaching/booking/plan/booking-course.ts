@@ -17,7 +17,7 @@ import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/c
 import { settledTeacher } from '@/modules/teaching/booking/sales/course-draft/course-draft.rules';
 import { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 import { courseOverlaps } from '@/modules/teaching/booking/sales/course/sales-course.rules';
-import { assertBookable, assertNamedPackage } from './booking-course.named';
+import { assertBookable, assertNamedPackage, lessonsLeft } from './booking-course.named';
 import type { PrepareOptions, Prepared } from './booking.planner';
 
 /** One existing student: the only booking a subscription is read for. */
@@ -103,7 +103,7 @@ export class BookingCourse {
     const { remaining } = balances.get(sub.id) ?? emptyBalance(sub);
     assertBookable({ booked, remaining });
     const settled = settledTeacher(await this.packages.get(sub.id), req);
-    const tied = await this.tied(req, { sub, studentId, remaining });
+    const tied = await this.tied(req, { sub, studentId, remaining: lessonsLeft(sub, remaining) });
     return { invoiceWaived: true, ...settled, ...tied };
   }
 
@@ -120,7 +120,8 @@ export class BookingCourse {
   private async withLessons(sub: CourseSubscription, studentId: string): Promise<Tie | null> {
     const balances = await this.balance.forSubscriptions([sub.id]);
     const { remaining } = balances.get(sub.id) ?? emptyBalance(sub);
-    return remaining > 0 ? { sub, studentId, remaining } : null;
+    const left = lessonsLeft(sub, remaining);
+    return left > 0 ? { sub, studentId, remaining: left } : null;
   }
 
   /**

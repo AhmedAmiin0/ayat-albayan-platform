@@ -87,6 +87,18 @@ describe('BookingCourse.options: the course of the package the admin names', () 
     expect(await codeOf(setup({ remaining: 0 }).course.options(tied()))).toBe('course_finished');
   });
 
+  it('a student added to another course: the same count as the assistant, 2 to book', async () => {
+    const two = aCourseSubscription().toBook(2).build();
+    expect((await setup({ sub: two }).course.options(tied()))?.endsOn).toBe('2026-10-11');
+  });
+
+  it('every lesson has its date on a shared course: 409 course_exists, also unnamed', async () => {
+    const none = setup({ sub: aCourseSubscription().toBook(0).build() });
+    expect(await codeOf(none.course.options(tied()))).toBe('course_exists');
+    const unnamed = bookingRequest({ studentIds: [IDS.s1] });
+    expect(await codeOf(none.course.options(unnamed))).toBe('course_exists');
+  });
+
   it('409 course_exists over a course still running; one ending before its first day is fine', async () => {
     const running = setup();
     const old = { starts_on: '2026-09-01', ends_on: '2026-10-11', package: '8' };

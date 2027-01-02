@@ -27,6 +27,8 @@ export const courseSubscriptionSchema = z.object({
   lessons_total: z.int(),
   /** Taken before the platform: the course books the rest only; absent = 0. */
   lessons_used_before: z.int().optional(),
+  /** The lessons without a date of a student added to another course (R-SCH-13); absent = all. */
+  lessons_to_book: z.int().optional(),
   starts_on: localDate,
 });
 export type CourseSubscription = z.infer<typeof courseSubscriptionSchema>;

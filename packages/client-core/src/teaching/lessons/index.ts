@@ -1,4 +1,10 @@
 export {
+  sharedCourseText,
+  type SharedTexts,
+  sharedTieText,
+  type SharedWords,
+} from './course-shared';
+export {
   lessonStatusLabel,
   lessonStatusLook,
   type LessonStatusWords,
@@ -34,6 +40,19 @@ export { lessonListCalls, type LessonListCalls } from './list-calls';
 export * from './schedule-views';
 export { lessonActionCalls, type LessonActionCalls } from './action-calls';
 export { lessonMoveCalls, type LessonMoveCalls } from './move-calls';
+export { lessonPlaceCalls, type LessonPlaceCalls } from './place-calls';
+export { onRuleOnly, type PlacedStudentsInput, usePlacedStudents } from './placed-students';
+export {
+  placeLines,
+  placeRefusals,
+  useStudentPlace,
+  type PlaceLine,
+  type PlaceLines,
+  type PlaceStudent,
+  type PlaceWords,
+  type StudentPlaceInput,
+  type StudentPlaceView,
+} from './student-place';
 export {
   TEACHER_LESSON_WRITE_KEYS,
   teacherLessonCalls,

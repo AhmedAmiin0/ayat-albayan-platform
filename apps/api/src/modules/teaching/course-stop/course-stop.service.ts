@@ -2,10 +2,11 @@ import type { CourseStopPreview, CourseStopRequest, CourseStopResult } from '@ab
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
-import { conflict } from '@/common/http/errors';
+import { conflict, errorCode } from '@/common/http/errors';
+import { throwShared } from '@/common/rules/course-tie';
 import { MoneyWrites } from '@/modules/finance/subscriptions';
 import { CourseStopRepo } from './course-stop.repo';
-import { storedOwed, toResult, toStopped } from './course-stop.mapper';
+import { storedOwed, toResult, toStopped, type StopPlan } from './course-stop.mapper';
 import { StopRefundGate, type OwedDecision, type RefundSub } from './refund';
 
 interface PreviewInput {
@@ -42,7 +43,7 @@ export class CourseStop {
       this.repo.plan(sub.id, new Date()),
       this.repo.paid(sub),
     ]);
-    if (stopped === null && plan.unattributed) throw conflict('course_unattributed');
+    if (stopped === null) await this.assertOwn(plan);
     const live = stopped === null;
     const subRef = { id: sub.id, studentId, currency: sub.currency };
     const [refund, owe, starts] = await Promise.all([
@@ -64,6 +65,19 @@ export class CourseStop {
     };
   }
 
+  /** 409 course_unattributed, with who shares the course when a student does (R-SCH-14). */
+  private async assertOwn(plan: StopPlan): Promise<void> {
+    throwShared(await this.repo.tie(plan));
+    if (plan.unattributed) throw conflict('course_unattributed');
+  }
+
+  /** Shared since the sheet opened: the refusal names the student as the sheet would. */
+  private async refused(error: unknown, subscriptionId: string): Promise<never> {
+    if (errorCode(error) === 'course_unattributed')
+      await this.assertOwn(await this.repo.plan(subscriptionId, new Date()));
+    throw error;
+  }
+
   async stop({ studentId, body, actor }: StopInput): Promise<CourseStopResult> {
     const sub = await this.repo.subscription(body.subscriptionId, studentId);
     const ref = { id: sub.id, studentId, currency: sub.currency };
@@ -71,14 +85,10 @@ export class CourseStop {
     const plan = body.refund ? await this.refundPlan({ ref, body, actor, stored }) : null;
     const owe = { sub: ref, ask: body.owe, stored };
     const owed = plan?.owed ?? (await this.refunds.decide(actor, owe));
-    const row = await this.repo.stop({
-      subscriptionId: body.subscriptionId,
-      studentId,
-      requestId: body.clientRequestId,
-      actorId: actor.id,
-      reason: body.reason,
-      owed,
-    });
+    const call = { subscriptionId: body.subscriptionId, studentId, actorId: actor.id, owed };
+    const row = await this.repo
+      .stop({ ...call, requestId: body.clientRequestId, reason: body.reason })
+      .catch((error: unknown) => this.refused(error, sub.id));
     // Again on a replay (all idempotent): a crash after the commit never loses the follow-ups.
     await this.events.changed(row.cancelled_lessons);
     const entry = { actorId: actor.id, entity: 'subscriptions', entityId: body.subscriptionId };

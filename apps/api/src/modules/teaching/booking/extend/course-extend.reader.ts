@@ -41,7 +41,8 @@ export class CourseExtendReader {
     if (sub.student_id !== studentId) throw notFound('subscription_not_found');
     const rules = await this.rules.rules(id);
     const lessons = await this.lessons.ofCourse({ ruleIds: rules.map((r) => r.id), studentId });
-    const facts = { rules, lessonsTotal: courseLessonCount(sub), lessons, now: new Date() };
+    const toBook = await this.lessons.toBook({ studentId, subscriptionId: id });
+    const facts = { rules, lessonsTotal: courseLessonCount(sub), lessons, toBook, now: new Date() };
     const plan = planExtend(facts);
     if (!plan) throw notFound('course_not_found');
     if (plan.paused) throw conflict('course_paused');

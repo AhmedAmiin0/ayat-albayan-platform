@@ -11,6 +11,8 @@ export interface PushEvent {
   data?: Record<string, string>;
   /** Replaces notifications.<kind>.title when the generic new-message title is not enough. */
   title?: string;
+  /** Replaces notifications.<kind>.body; the same {slots} are filled. */
+  body?: string;
   /** The bell row only: no browser or app push (the Google sync's alerts, docs/24). */
   bellOnly?: boolean;
   /** The bell row and the app push, no browser push (an app update notice: phones only). */

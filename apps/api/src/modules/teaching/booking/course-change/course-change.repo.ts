@@ -1,10 +1,12 @@
 import type { LessonStatus, PackageSize } from '@ab/catalog';
-import { meetingModeOf, type TeacherMeetingMode } from '@ab/schedule';
+import { type CourseTie, meetingModeOf, type TeacherMeetingMode } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import type { Contact } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { notFound } from '@/common/http/errors';
+import type { ChangeRule, CourseRuleRef } from './course-change.rules.types';
 import { maybe, pgError, rows } from '@/common/db/errors';
+import { courseTie } from '@/common/rules/course-tie';
 
 /** The subscription a course belongs to (subscriptions row). */
 export type CourseSub = {
@@ -18,47 +20,15 @@ export type CourseSub = {
   starts_on: string;
 };
 
-/** A rule of the course, with what its replacement keeps (link, package, lead, students). */
-export type ChangeRule = {
-  id: string;
-  status: 'active' | 'paused' | 'ended';
-  teacher_id: string;
-  tz: string;
-  byday: number[];
-  /** Postgres time "HH:MM:SS". */
-  start_time_local: string;
-  duration_min: number;
-  starts_on: string;
-  ends_on: string | null;
-  first_rule_id: string | null;
-  package: PackageSize | null;
-  meeting_link: string | null;
-  created_from_lead_id: string | null;
-  schedule_rule_students: {
-    student_id: string;
-    student: { meeting_link_override: string | null } | null;
-  }[];
-  /** How course_rules_of (migration 991) attributes it; absent = linked by subscription_id. */
-  course?: CourseRuleRef;
-};
-
-/**
- * course_rules_of: a rule of the course. linked = its subscription_id; else the student's rule
- * inside the package's period, its lessons counting only in [from_on, until_on). clean = false:
- * cannot be attributed (a group, or it runs into the next package).
- */
-export interface CourseRuleRef {
-  rule_id: string;
-  linked: boolean;
-  clean: boolean;
-  from_on: string | null;
-  until_on: string | null;
-}
+export type { ChangeRule, CourseRuleRef } from './course-change.rules.types';
 
 export type OpenCourseLesson = { id: string; status: LessonStatus };
 
 /** An active rule of the student, for courseOverlaps (sales-course.rules.ts). */
 type OtherRule = { id: string; starts_on: string; ends_on: string | null; package: PackageSize | null; subscription_id: string | null };
+
+const OTHER_RULE_SELECT =
+  'rule:schedule_rules!inner(id, starts_on, ends_on, package, status, subscription_id, sub:subscriptions(student_id))';
 
 /** Service role; ownership is checked by CourseChange. */
 @Injectable()
@@ -94,6 +64,11 @@ export class CourseChangeRepo {
     return data.map((r) => ({ ...r, course: by.get(r.id) }));
   }
 
+  /** Another student who shares the course (R-SCH-14): its lessons are not moved. */
+  tie(subscriptionId: string): Promise<CourseTie | null> {
+    return courseTie(this.db, { subscriptionId, flow: 'change' });
+  }
+
   /** course_rules_of: how each rule of the course is attributed. */
   async course(subscriptionId: string): Promise<CourseRuleRef[]> {
     const { data, error } = await this.db.rpc('course_rules_of', { p_subscription: subscriptionId });
@@ -103,20 +78,28 @@ export class CourseChangeRepo {
 
   /**
    * The student's active rules of every other course (another or no subscription_id, not one of
-   * `own`: the course's own rules, course_rules_of): course_exists.
+   * `own`: the course's own rules, course_rules_of): course_exists. Not another student's course
+   * this one has a place on, nor a free place (R-SCH-13).
    */
   async others(
     sub: Pick<CourseSub, 'id' | 'student_id'>,
     own: readonly string[],
   ): Promise<OtherRule[]> {
-    const data = rows(await this.db
-      .from('schedule_rule_students')
-      .select('rule:schedule_rules!inner(id, starts_on, ends_on, package, status, subscription_id)')
-      .eq('student_id', sub.student_id)
-      .eq('rule.status', 'active'));
+    const data = rows(
+      await this.db
+        .from('schedule_rule_students')
+        .select(OTHER_RULE_SELECT)
+        .eq('student_id', sub.student_id)
+        .eq('counted', true)
+        .eq('rule.status', 'active'),
+    );
     const mine = new Set(own);
     return data
-      .map(({ rule }) => rule)
+      .map(({ rule: { sub: of, ...rule } }) => ({
+        ...rule,
+        owner: of?.student_id ?? sub.student_id,
+      }))
+      .filter((r) => r.owner === sub.student_id)
       .filter((r) => r.subscription_id !== sub.id && !mine.has(r.id));
   }
 

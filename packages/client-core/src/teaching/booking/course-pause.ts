@@ -47,6 +47,7 @@ const CODES = [
   'already_paused',
   'pause_not_open',
   'student_not_found',
+  'course_unattributed',
 ] as const;
 export type CoursePauseErrorCode = (typeof CODES)[number] | 'generic';
 

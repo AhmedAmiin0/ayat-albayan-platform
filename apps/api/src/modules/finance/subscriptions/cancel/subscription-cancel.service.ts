@@ -4,6 +4,7 @@ import {
   type SubscriptionCancel as CancelBody,
   type SubscriptionView,
 } from '@ab/money';
+import type { CourseTie } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import { LessonEvents } from '@/common/infra/events/lesson-events';
 import { conflict } from '@/common/http/errors';
@@ -17,6 +18,8 @@ type CancelInput = CancelBody & { actorId: string; now?: Date };
 interface CancelCheck {
   block: CancelBlock | null;
   booked: number;
+  /** course_unattributed: who shares the course. */
+  shared: CourseTie | null;
 }
 
 /** The cancelled package and how many booked lessons were cancelled with it. */
@@ -46,17 +49,27 @@ export class SubscriptionCancel {
   /** The cancel's own check: the 409 code it would answer, or null, and the lessons it cancels. */
   async check(before: SubscriptionView, now: Date = new Date()): Promise<CancelCheck> {
     const counts = await this.queries.lessonCounts(before.id, now);
-    const held = counts.held + before.balance.lessons_used;
+    const block = await this.ownBlock(before, counts.held);
+    const shared = block === null ? await this.queries.tie(before.id) : null;
+    return { block: shared ? 'course_unattributed' : block, booked: counts.booked, shared };
+  }
+
+  /** What of the package itself stands in the way: its money, its lessons, a later commission. */
+  private async ownBlock(
+    before: SubscriptionView,
+    heldLessons: number,
+  ): Promise<CancelBlock | null> {
+    const held = heldLessons + before.balance.lessons_used;
     const later = { id: before.id, studentId: before.student.id, createdAt: before.created_at };
     const laterCommission = before.price > 0 && (await this.queries.laterCommission(later));
     const base = cancelBlock({ status: before.status, paid: before.paid, held, laterCommission });
     const paused = base === null && (await this.queries.pausedRules(later));
-    return { block: paused ? 'has_lessons' : base, booked: counts.booked };
+    return paused ? 'has_lessons' : base;
   }
 
   async cancel(before: SubscriptionView, input: CancelInput): Promise<CancelOutcome> {
-    const { block, booked } = await this.check(before, input.now);
-    if (block) throw conflict(block);
+    const { block, booked, shared } = await this.check(before, input.now);
+    if (block) throw conflict(block, { ...shared });
     if (booked > 0 && input.lessons !== booked) throw conflict('has_lessons');
     const write = { id: before.id, actorId: input.actorId, reason: input.reason ?? null };
     const result = await this.queries.cancel(write);
