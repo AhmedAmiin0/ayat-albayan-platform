@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { ERASER_WIDTH, PEN_WIDTH, strokeId, type BoardInput } from '@ab/client-core/board';
 import type { PenColor, Stroke } from '@ab/shared/board';
 import type { BoardSend } from './use-board-sync';
@@ -11,6 +11,8 @@ export interface PenOptions {
   dispatch: (input: BoardInput) => void;
   tool: BoardTool;
   color: PenColor;
+  /** Set here: sends the points still waiting for their batch. */
+  flushRef: RefObject<() => void>;
 }
 
 export interface Pen {
@@ -23,7 +25,7 @@ export interface Pen {
 const BATCH = 8;
 
 /** Draws locally at once and streams the stroke to the room as it grows. */
-export function usePen({ me, send, dispatch, tool, color }: PenOptions): Pen {
+export function usePen({ me, send, dispatch, tool, color, flushRef }: PenOptions): Pen {
   const seq = useRef(0);
   const current = useRef<Stroke | null>(null);
   const pending = useRef<number[]>([]);
@@ -34,6 +36,9 @@ export function usePen({ me, send, dispatch, tool, color }: PenOptions): Pen {
     send({ t: 'draw', stroke: { ...s, pts: pending.current } });
     pending.current = [];
   }, [send]);
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush, flushRef]);
 
   const begin = useCallback(
     (x: number, y: number) => {

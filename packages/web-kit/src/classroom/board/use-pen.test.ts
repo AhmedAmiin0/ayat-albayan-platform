@@ -9,8 +9,11 @@ const me = { identity: 'me', role: 'teacher' } as const;
 function setup(tool: BoardTool = 'pen') {
   const send = vi.fn<(msg: BoardMessage) => void>();
   const dispatch = vi.fn<(input: BoardInput) => void>();
-  const { result } = renderHook(() => usePen({ me, send, dispatch, tool, color: 'gold' }));
-  return { pen: result.current, send, dispatch };
+  const flushRef = { current: () => undefined };
+  const { result } = renderHook(() =>
+    usePen({ me, send, dispatch, tool, color: 'gold', flushRef }),
+  );
+  return { pen: result.current, send, dispatch, flushRef };
 }
 
 const pts = (m: BoardMessage | undefined) => (m?.t === 'draw' ? m.stroke.pts : []);
@@ -24,7 +27,16 @@ describe('usePen', () => {
     expect(send).not.toHaveBeenCalled();
     pen.end();
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send.mock.calls[0]?.[0]).toMatchObject({ t: 'draw', stroke: { by: 'me', color: 'gold', width: PEN_WIDTH, erase: false, pts: [0.1, 0.2, 0.3, 0.4] } });
+    expect(send.mock.calls[0]?.[0]).toMatchObject({
+      t: 'draw',
+      stroke: {
+        by: 'me',
+        color: 'gold',
+        width: PEN_WIDTH,
+        erase: false,
+        pts: [0.1, 0.2, 0.3, 0.4],
+      },
+    });
   });
 
   it('streams long strokes in batches under the same id, nothing lost', () => {
@@ -36,6 +48,19 @@ describe('usePen', () => {
     expect(msgs.length).toBeGreaterThan(1);
     expect(new Set(msgs.map((m) => (m.t === 'draw' ? m.stroke.id : '')))).toHaveProperty('size', 1);
     expect(msgs.flatMap(pts)).toHaveLength(42);
+  });
+
+  it('flushed in the middle of a line, sends its points so far and only the rest on pointer-up', () => {
+    const { pen, send, flushRef } = setup();
+    pen.begin(0.1, 0.2);
+    flushRef.current();
+    flushRef.current();
+    pen.extend(0.3, 0.4);
+    pen.end();
+    expect(send.mock.calls.map(([msg]) => pts(msg))).toEqual([
+      [0.1, 0.2],
+      [0.3, 0.4],
+    ]);
   });
 
   it('the eraser makes wide erase strokes; moves without a stroke do nothing', () => {

@@ -29,12 +29,19 @@ function fakeRoom(here: Drawer[] = []) {
 
 const open: BoardState = { ...EMPTY_BOARD, open: true };
 
+/** The rest of the hook's options: a board held open and a pen with nothing to send. */
+const held = () => ({
+  state: { current: open },
+  dispatch: vi.fn(),
+  flushRef: { current: () => undefined },
+});
+
 describe('useBoardSync: a newcomer on the web teacher’s board', () => {
   it('the teacher holding the board sends a guardian who joins late the board, to them only', () => {
     const { room, sendData, join } = fakeRoom();
     const me = { identity: 't', role: 'teacher' as const };
-    const state = { current: open };
-    renderHook(() => useBoardSync({ room, status: 'connected', me, state, dispatch: vi.fn() }));
+    const options = held();
+    renderHook(() => useBoardSync({ room, status: 'connected', me, ...options }));
     join('g');
     const toGuardian = sendData.mock.calls.filter(([, o]) => o.to?.includes('g'));
     expect(toGuardian.map(([bytes]) => decodeBoard(bytes)?.t)).toContain('sync');
@@ -43,8 +50,8 @@ describe('useBoardSync: a newcomer on the web teacher’s board', () => {
   it('a guest seat never sends a newcomer the board', () => {
     const { room, sendData, join } = fakeRoom();
     const me = { identity: 's', role: 'guest' as const };
-    const state = { current: open };
-    renderHook(() => useBoardSync({ room, status: 'connected', me, state, dispatch: vi.fn() }));
+    const options = held();
+    renderHook(() => useBoardSync({ room, status: 'connected', me, ...options }));
     join('g');
     expect(sendData.mock.calls.filter(([, o]) => o.to?.includes('g'))).toEqual([]);
   });
@@ -55,10 +62,9 @@ describe('useBoardSync: a board opened while the room is still connecting', () =
 
   function joining() {
     const { room, sendData } = fakeRoom();
-    const state = { current: open };
+    const options = held();
     const { result, rerender } = renderHook(
-      ({ status }: { status: RoomStatus }) =>
-        useBoardSync({ room, status, me, state, dispatch: vi.fn() }),
+      ({ status }: { status: RoomStatus }) => useBoardSync({ room, status, me, ...options }),
       { initialProps: { status: 'connecting' } },
     );
     const sent = () => sendData.mock.calls.map(([bytes, { to }]) => [decodeBoard(bytes)?.t, to]);
@@ -76,12 +82,13 @@ describe('useBoardSync: a board opened while the room is still connecting', () =
     ]);
   });
 
-  it('is sent once: a reconnect neither repeats it nor holds what follows', () => {
+  it('is sent once; what follows while the room reconnects waits for that connection', () => {
     const { send, sent, to } = joining();
     send({ t: 'open', open: true });
     to('connected');
     to('reconnecting');
     send({ t: 'clear' });
+    expect(sent().map(([t]) => t)).toEqual(['open', 'sync-request']);
     to('connected');
     expect(sent().map(([t]) => t)).toEqual(['open', 'sync-request', 'clear']);
   });
@@ -94,10 +101,9 @@ describe('useBoardSync: a board changed before the others know of this newcomer'
   function inRoom(pressedWhile: RoomStatus) {
     vi.useFakeTimers();
     const { room, sendData } = fakeRoom([family]);
-    const state = { current: open };
+    const options = held();
     const { result, rerender, unmount } = renderHook(
-      ({ status }: { status: RoomStatus }) =>
-        useBoardSync({ room, status, me, state, dispatch: vi.fn() }),
+      ({ status }: { status: RoomStatus }) => useBoardSync({ room, status, me, ...options }),
       { initialProps: { status: pressedWhile } },
     );
     result.current({ t: 'open', open: true });
@@ -107,7 +113,7 @@ describe('useBoardSync: a board changed before the others know of this newcomer'
   }
 
   it.each<RoomStatus>(['connecting', 'connected'])(
-    'opened while %s: those who were there first get it again within a second',
+    'opened while %s: those who were there first are told again within a second',
     (status) => {
       const { toFamily } = inRoom(status);
       expect(toFamily()).toEqual([]);

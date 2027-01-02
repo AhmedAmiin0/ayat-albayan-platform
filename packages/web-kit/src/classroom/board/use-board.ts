@@ -36,20 +36,27 @@ export interface BoardController {
   toggleVisible: () => void;
 }
 
-/** The whiteboard of one room: shared strokes and flags, plus this viewer's pen and view. */
-export function useBoard({ room, role }: { room: RoomController; role: JoinRole }): BoardController {
+/** The board, and a ref to it for what runs outside a render. */
+function useBoardState() {
   const [state, dispatch] = useReducer(boardReducer, EMPTY_BOARD);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+  return { state, stateRef, dispatch };
+}
 
+/** The whiteboard of one room: shared strokes and flags, plus this viewer's pen and view. */
+export function useBoard({ room, role }: { room: RoomController; role: JoinRole }): BoardController {
+  const { state, stateRef, dispatch } = useBoardState();
   const identity = room.snap.tiles.find((x) => x.isLocal)?.identity ?? '';
   const me = useMemo(() => ({ identity, role }), [identity, role]);
-  const send = useBoardSync({ room, status: room.snap.status, me, state: stateRef, dispatch });
+  const flushRef = useRef<() => void>(() => undefined);
+  const { status } = room.snap;
+  const send = useBoardSync({ room, status, me, state: stateRef, dispatch, flushRef });
   const [tool, setTool] = useState<BoardTool>('pen');
   const [color, setColor] = useState<PenColor>('ink');
-  const pen = usePen({ me, send, dispatch, tool, color });
+  const pen = usePen({ me, send, dispatch, tool, color, flushRef });
 
   // A local toggle wins until the staff open or close the board again.
   const [override, setOverride] = useState<boolean | null>(null);
@@ -65,7 +72,7 @@ export function useBoard({ room, role }: { room: RoomController; role: JoinRole 
       dispatch({ msg, from: me });
       send(msg);
     },
-    [me, send],
+    [me, send, dispatch],
   );
   const manage = canManageBoard(role);
 
