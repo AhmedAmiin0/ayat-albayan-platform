@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { UserRole } from '@ab/catalog';
+import { setViewerPersonTz } from '@ab/client-core';
 import { focusManager } from '@tanstack/react-query';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { queryClient, pathKey } from '@ab/mobile-kit';
@@ -70,10 +71,12 @@ const signIn = (role: UserRole) => {
   queryClient.setQueryData(pathKey('/auth/me'), mockAnswers.me);
 };
 
-export const moveGate = (role: UserRole) =>
+/** A sign-in as the gate does it: its own role check seeds what it learns, then the tree opens. */
+export const moveGate = (role: UserRole, own: object = {}) =>
   act(async () => {
-    signIn(role);
-    mockGate.now = role;
+    mockAnswers.me = { ...fullAccessMe(role), ...own };
+    const { verifyRole } = jest.requireActual('@ab/mobile-kit/auth/verify-role');
+    mockGate.now = await verifyRole({ access_token: '' });
     mockGate.seen.forEach((listener) => listener());
   });
 
@@ -103,6 +106,7 @@ export async function resetLinks(): Promise<void> {
   jest.clearAllMocks();
   mockApi.clear();
   queryClient.clear();
+  setViewerPersonTz(null);
   focusManager.setFocused(undefined);
   await AsyncStorage.clear();
   mockNative.module = {};

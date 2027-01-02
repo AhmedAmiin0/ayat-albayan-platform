@@ -1,4 +1,4 @@
-import { isAccountDisabled } from '@ab/client-core';
+import { isAccountDisabled, setViewerPersonTz } from '@ab/client-core';
 import { routePath } from '@ab/core';
 import { authMeRoutes } from '@ab/shared';
 import type { Session } from '@supabase/supabase-js';
@@ -9,6 +9,7 @@ import { cacheRestored, queryClient } from '../lib/query/query-client';
 import { supabase } from '../lib/http/supabase';
 import { isOtherAppRole, setLoginNotice } from './login-notice';
 import { appRole, roleClaim, type AppRole } from './role-claim';
+import { meTz } from './use-me-zone';
 
 /**
  * /auth/me as this gate reads it: a missing or odd role is no role (signed out), and so is a body
@@ -54,10 +55,19 @@ export function verifyRole(
   return Promise.race([live, savedRoleLater()]);
 }
 
-/** What a live answer does, by whether its role has a tree here: seed the permissions the tab bar
- *  reads (its first render already hides what the role lacks), or tell the login screen why. */
+/**
+ * Before the gate opens a tree: the permissions its tab bar reads (the first render already hides
+ * what the role lacks) and the person's zone, which the root would else take its screens down to
+ * wait for, losing the link a sign-in sits on.
+ */
+function seedMe(me: Me): void {
+  setViewerPersonTz(meTz(me));
+  queryClient.setQueryData(pathKey('/auth/me'), me);
+}
+
+/** What a live answer does, by whether its role has a tree here: seed it, or tell the login why. */
 const ROLE_APP = {
-  app: (me) => void queryClient.setQueryData(pathKey('/auth/me'), me),
+  app: seedMe,
   none: (me) => (isOtherAppRole(me.role) ? setLoginNotice('wrongApp') : undefined),
 } satisfies Record<'app' | 'none', (me: Me) => void>;
 

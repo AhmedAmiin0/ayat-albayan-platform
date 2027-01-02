@@ -25,9 +25,10 @@ export function useMeZone(me: unknown, signedIn: boolean): boolean {
   const tz = signedIn ? meTz(me) : null;
   const current = useSyncExternalStore(subscribeViewerTz, viewerTz);
   const [latched, setLatched] = useState<boolean | null>(null);
+  // Once more as the gate moves: a sign-in that never opened leaves its person's zone behind.
   useEffect(() => {
     setViewerPersonTz(tz);
-  }, [tz]);
+  }, [signedIn, tz]);
   const applied = current === viewerTzFor(tz);
   // Derived state, set while rendering (React's own pattern): true once applied, reset on sign-out.
   const next = signedIn ? latched === true || applied : null;

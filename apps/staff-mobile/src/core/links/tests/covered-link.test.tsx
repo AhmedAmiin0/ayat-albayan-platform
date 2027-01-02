@@ -129,13 +129,19 @@ test('a Google Meet lesson answered under another screen: no tab then, and none 
   expect(openBrowserAsync).not.toHaveBeenCalled();
 });
 
-test('signing in on the link’s own screen covers nothing: the lesson opens', async () => {
-  mockAnswers.join = () => classroom(LESSON);
-  const router = await openLink('out', '/login');
-  await pressLink(BUTTON);
-  expect(await screen.findByText(t.auth.loginTitle)).toBeTruthy();
-  await moveGate('teacher');
-  expect(await screen.findByText(roomOf(LESSON))).toBeTruthy();
-  expect(router.pathname()).toBe(`/room/lesson/${LESSON}`);
-  expect(joins()).toEqual([joinOf(LESSON)]);
-});
+test.each([
+  ['the phone’s zone', 'Asia/Riyadh'],
+  ['a zone of their own', 'Africa/Cairo'],
+])(
+  'a teacher in %s signing in on the link’s screen covers nothing: the lesson opens',
+  async (_whose, tz) => {
+    mockAnswers.join = () => classroom(LESSON);
+    const router = await openLink('out', '/login');
+    await pressLink(BUTTON);
+    expect(await screen.findByText(t.auth.loginTitle)).toBeTruthy();
+    await moveGate('teacher', { tz });
+    expect(await screen.findByText(roomOf(LESSON))).toBeTruthy();
+    expect(router.pathname()).toBe(`/room/lesson/${LESSON}`);
+    expect(joins()).toEqual([joinOf(LESSON)]);
+  },
+);
