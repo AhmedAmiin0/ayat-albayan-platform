@@ -42,8 +42,8 @@ Per lesson:
   - no chat tab or icon on web or mobile;
   - no family message, so no push from one; a teacher's message pushes only the other teachers and the assistant.
 - While on: today's teacher↔family channel (`apps/api/src/modules/teaching/student-channels/`, write rules in `channel-access.ts`) works as it does now, for every family login: the guardian, an adult student and a child's own login (owner 2026-11-16 «the child can chat normally»; migration `20261116000100_child_chat` opens RLS and presence to it).
-- Every message reaches the teacher, the guardian, the student and the owning assistant, except its writer (owner 2026-11-16, `channel-notify.ts`): a bell row (kind `channel_message`) that opens the chat (`chatHref` in the family app). Device push to family phones waits for the family app's Firebase.
-- Switch it on together with the teachers' `teacher_student_messages_enabled`. With only the family switch on, a family message pushes the teacher to `/teacher/more/messages/:id` and `guardedTeacherRoute` sends them to «اليوم»; with only the teacher switch on, no family message arrives.
+- Every message reaches the teacher, the guardian, the student and the owning assistant, except its writer (owner 2026-11-16, `channel-notify.ts`): a bell row (kind `channel_message`) that opens the chat (`chatHref` in the family app). The family's phones get the push too (docs/31 §2 item 7).
+- The teacher's page, her push and her bell row for it follow one setting: `teacher_student_chat_mode` = `app`, its default (docs/71 Part 2). In `whatsapp` mode she has no chat page and hears nothing of this chat; with the family switch off, no family message arrives.
 
 **No WhatsApp inside the app or the family web pages.** «there is no whats app messages its all in app chat»: remove the `renew_url` wa.me link from `PortalHome` and every family screen. WhatsApp reminders and report PDFs keep going out exactly as today («not now, after we full migrate»).
 
@@ -180,7 +180,7 @@ Missing (build):
 - **Then:** a family APK (mobile → `build-android-apk`, app = family); Play Store later.
 - **In-app lessons and chat (owner 2026-11-16, both off by default):**
   - after families install the 0.3.0 APK, switch `family_meetings_in_app` on in «القيم» › family;
-  - switch `family_chat_enabled` and `teacher_student_messages_enabled` on together (§2).
+  - switch `family_chat_enabled` on, with the teacher's chat mode on `app` (§2).
 
 ## 9. Left to the builder
 

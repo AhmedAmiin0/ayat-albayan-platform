@@ -8,7 +8,9 @@ import { NotificationsScreen } from './NotificationsScreen';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), navigate: jest.fn(), back: jest.fn() },
+}));
 const mockApi = mockCall();
 mockApi.onRead((request) => mockApiFetch(request.path));
 mockApi.onWrite((request) => mockApiSend(request.method, request.path, request.body));
@@ -70,7 +72,7 @@ test('tapping an unread row marks it read and opens its screen', async () => {
   const row = await screen.findByText('رسالة جديدة');
   serve(page([{ ...lead, read_at: at }, student], 0)); // what the refetch after the POST reads
   fireEvent.press(row);
-  expect(router.push).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
+  expect(router.navigate).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/me/notifications/read', { ids: ['n1'] }));
   await waitFor(() => expect(screen.queryByText(B.unread)).toBeNull());
 });

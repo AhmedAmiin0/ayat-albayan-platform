@@ -6,7 +6,8 @@ import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
 import { PushAudience, type Recipient } from '@/common/push/dispatch/push.audience';
 import { PushChannels } from '@/common/push/dispatch/push.channels';
 import { inOffice } from '@/common/push/dispatch/push.readers';
-import { subjectFor } from '@/common/push/dispatch/reader-text';
+import { subjectFor, wordsFor } from '@/common/push/dispatch/reader-text';
+import { webUrgency } from '@/common/push/web/web-push.urgency';
 import { pushDedupKey } from './push-dedup';
 import { noticeFor, noticeOf } from './push-notice';
 import type { PushDelivery, PushEvent, PushTarget } from './push.service.types';
@@ -67,9 +68,10 @@ export class PushService {
       const route = await this.audience.route(event.kind);
       if (!route.bell) return;
       const target = route.push ? event : { ...event, bellOnly: true };
-      const notice = noticeOf(target);
-      for (const profile of await this.readers({ ...target, profileIds: ids }))
+      for (const profile of await this.readers({ ...target, profileIds: ids })) {
+        const notice = noticeOf(wordsFor(profile.role, target));
         await this.deliver({ profile, target, ...noticeFor(profile.role, notice) });
+      }
     } catch (e) {
       this.warn(`${event.kind}:${event.subject}`, e);
     }
@@ -102,7 +104,7 @@ export class PushService {
       const row = inserted[0];
       if (!row) return; // already notified
       const url = webNotificationPath(sent.data, profile.role);
-      const web = { ...device, url, tag: `${kind}:${subject}` };
+      const web = { ...device, url, tag: `${kind}:${subject}`, urgency: webUrgency(kind) };
       const push = { profile, row, text: device, data: sent.deviceData, web, appOnly };
       if (!bellOnly) void this.channels.send(push);
     } catch (e) {
