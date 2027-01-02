@@ -83,8 +83,14 @@ when it is installed, a staff link opens the staff app, a shared link always ope
   «العودة إلى الرئيسية» on every link's screen, in both apps, leads to it first and to the landing
   only when no room runs. Nobody is taken out of the room, and nothing is said as they come back:
   the room has no place for another screen's words. The early lesson is entered later as ever, by
-  its link pressed again, its button or Today. A Google Meet lesson still opens its tab. One rule:
-  `goHomeFrom` and `useRoomFirst` in the staff app's `core/links`, `goHome` in the family app's.
+  its link pressed again, its button or Today. A Google Meet lesson still opens its tab. A screen
+  between the link and the room may ask before it is left (a shared lesson's report form): the link
+  closes first, so the question stands once, on that form; «later» leads on to the room and «write
+  it now» stays on the form. One rule: `goHomeFrom` and `useRoomFirst` in the staff app's
+  `core/links`, `goHome` in the family app's.
+- **A link that opened in a browser tab** (a Google Meet lesson, a web page) closes its own screen:
+  closing the tab shows the screen it was pressed on, such as the chat it came in. Only from a cold
+  start, with nothing beneath it, is it the reader's landing. The running room still comes first.
 - **An invited teacher's meeting link** is `<API>/join/<key>.meeting`. For a teacher picked from the
   staff (a link and a text to copy, beside the notification) the key is the meeting's id: it opens
   nothing without a staff sign-in, so the table keeps no token for them and a forwarded link gives
