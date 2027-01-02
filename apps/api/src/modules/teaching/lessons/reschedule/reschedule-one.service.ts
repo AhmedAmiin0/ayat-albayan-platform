@@ -1,4 +1,4 @@
-import { isOpenLesson, type RescheduleRequest } from '@ab/schedule';
+import type { RescheduleRequest } from '@ab/schedule';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -9,7 +9,7 @@ import { TeacherFit, TeachersRepo } from '@/modules/people/teachers';
 import { confirmationMessages, forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
-import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
+import { assertWholeOpen } from '@/modules/teaching/lessons/status/transition';
 
 /** The teacher and the family hear the move (ScheduleNotices). */
 function movedNotice(old: LessonRow, lessonId: string, actor: AuthUser): ScheduleChange {
@@ -67,7 +67,7 @@ export class RescheduleOneService {
 
   async reschedule({ lessonId, body, actor }: RescheduleOneInput): Promise<string> {
     const old = await this.store.get(lessonId);
-    if (!isOpenLesson(old.status)) throw invalidTransition(old.status, 'reschedule');
+    assertWholeOpen(old, 'reschedule');
     if (isUnmoved(old, body)) return old.id;
     const teacherId = body.teacherId ?? old.teacher_id;
     const meetingLink = await this.linkFor(old, teacherId);

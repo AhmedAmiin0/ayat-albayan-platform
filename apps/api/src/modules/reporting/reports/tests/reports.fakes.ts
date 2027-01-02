@@ -6,6 +6,8 @@ export const TEACHER_ID = '00000000-0000-4000-8000-0000000000b1';
 export const OTHER_TEACHER_ID = '00000000-0000-4000-8000-0000000000b2';
 export const STUDENT_ID = '00000000-0000-4000-8000-0000000000c1';
 export const SIBLING_ID = '00000000-0000-4000-8000-0000000000c2';
+export const FAMILY_ID = '00000000-0000-4000-8000-0000000000e1';
+export const OTHER_FAMILY_ID = '00000000-0000-4000-8000-0000000000e2';
 export const LESSON_ID = '00000000-0000-4000-8000-0000000000d1';
 export const REPORT_ID = '00000000-0000-4000-8000-0000000000f1';
 export const ATTACHMENT_ID = '00000000-0000-4000-8000-0000000000f9';
@@ -95,7 +97,14 @@ export function lessonRow(over: Partial<ReportLessonRow> = {}): ReportLessonRow 
         student_id: STUDENT_ID,
         attendance: null,
         chargeable: true,
-        student: { id: STUDENT_ID, code: 'AB-0183', name: 'سهيلة', tz: 'Asia/Riyadh', program: 'quran' },
+        student: {
+          id: STUDENT_ID,
+          code: 'AB-0183',
+          name: 'سهيلة',
+          tz: 'Asia/Riyadh',
+          program: 'quran',
+          guardian_id: FAMILY_ID,
+        },
       },
     ],
     ...over,

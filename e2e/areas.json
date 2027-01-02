@@ -334,6 +334,7 @@
       ],
       "specs": [
         "teaching/seat-lessons/group-report.api.spec.ts",
+        "teaching/shared-lessons/reports.api.spec.ts",
         "platform/forms-parity.spec.ts",
         "reporting/guardian-deliveries.spec.ts",
         "reporting/journey-2-report.spec.ts",
@@ -831,6 +832,10 @@
     "teaching/seat-lessons/seat-teacher-pay.sql.spec.ts",
     "teaching/seat-lessons/seat-teacher-scope.sql.spec.ts",
     "teaching/seat-lessons/series-numbers.sql.spec.ts",
+    "teaching/shared-lessons/closed-first.sql.spec.ts",
+    "teaching/shared-lessons/outcomes.sql.spec.ts",
+    "teaching/shared-lessons/race.sql.spec.ts",
+    "teaching/shared-lessons/writers.sql.spec.ts",
     "finance/month-edges/already-started.sql.spec.ts",
     "finance/month-edges/commission-plan.sql.spec.ts",
     "finance/month-edges/course-start.lessons.sql.spec.ts",

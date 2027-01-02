@@ -1,6 +1,7 @@
 import type { LessonStatus } from '@ab/catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { type comesBack, EVERYBODY } from '@/common/rules/own-report';
 import { maybe, rows } from '@/common/db/errors';
 import { PortalSettings, type PortalSettingsValues } from '@/modules/people/portal/portal.settings';
 
@@ -27,6 +28,12 @@ export interface PortalLessonRow {
   lesson_students: { student_id: string; chargeable?: boolean; counted?: boolean }[];
 }
 
+/** One lesson as a family asks for its room. */
+export interface PortalOneLesson extends PortalLessonRow {
+  /** Everybody on it, for comesBack alone; never sent to the family. */
+  everybody: Parameters<typeof comesBack>[0]['children'];
+}
+
 /** lesson_proposals rows with requested_by 'family'. */
 export interface PortalRequestRow {
   id: string;
@@ -45,12 +52,13 @@ interface RequestsOf {
   userId: string;
 }
 
-interface Embed {
-  lesson: PortalLessonRow | null;
+interface Embed<T = PortalLessonRow> {
+  lesson: T | null;
 }
 
 export const PORTAL_LESSON_SELECT =
   'id, teacher_id, starts_at, ends_at, status, room_opened_at, room_ended_at, meeting_link, teacher:teachers(display_name_ar, display_name_en, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(counted_on), lesson_students(student_id, chargeable, counted)';
+const ONE_LESSON = `${PORTAL_LESSON_SELECT}, everybody:lesson_students(${EVERYBODY})`;
 /** The family's own words and the academy's answer to them; never a teacher's proposal. */
 const REQUEST =
   'id, lesson_id, status, proposed_starts_at, note, decision_note, decided_at, created_at';
@@ -94,14 +102,14 @@ export class PortalLessonsRepo {
   }
 
   /** One lesson of the student, or null when the student is not on it. */
-  async one(input: { studentId: string; lessonId: string }): Promise<PortalLessonRow | null> {
+  async one(input: { studentId: string; lessonId: string }): Promise<PortalOneLesson | null> {
     const data = maybe(
       await this.db
         .from('lesson_students')
-        .select(`lesson:lessons!inner(${PORTAL_LESSON_SELECT})`)
+        .select(`lesson:lessons!inner(${ONE_LESSON})`)
         .match({ student_id: input.studentId, lesson_id: input.lessonId })
         .maybeSingle()
-        .overrideTypes<Embed | null, { merge: false }>(),
+        .overrideTypes<Embed<PortalOneLesson> | null, { merge: false }>(),
     );
     return data?.lesson ?? null;
   }

@@ -1,0 +1,1 @@
+export { FooterHead } from './FooterHead';

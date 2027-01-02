@@ -6,7 +6,7 @@ import { LESSONS_KEY } from '@/features/teaching/schedule';
 import { REPORTS_KEY } from '@/features/reporting/reports/api';
 
 /** The form (under REPORTS_KEY) and the lesson lists, as a submit refreshes them. */
-const refreshForm = (client: QueryClient) =>
+export const refreshForm = (client: QueryClient) =>
   Promise.all([LESSONS_KEY, REPORTS_KEY].map((queryKey) => client.invalidateQueries({ queryKey })));
 
 /**

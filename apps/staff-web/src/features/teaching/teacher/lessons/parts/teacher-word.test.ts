@@ -47,8 +47,8 @@ describe('teacherWord (docs/48 TEACHER_WORD)', () => {
       });
     const at = '2026-10-03T12:00:00.000Z';
     expect(word(both(null, null), at).label).toBe(t.reports.open);
-    expect(word(both(sent, null), at)).toMatchObject({ label: 'بقي تقرير: آية', tone: 'act' });
-    expect(word(both(sent, { id: 'd', status: 'draft' }), at).label).toBe('بقي تقرير: آية');
+    expect(word(both(sent, null), at)).toMatchObject({ label: 'بقي تقرير آية', tone: 'act' });
+    expect(word(both(sent, { id: 'd', status: 'draft' }), at).label).toBe('بقي تقرير آية');
     expect(word(both(sent, sent), at)).toBe(STATUS);
   });
 

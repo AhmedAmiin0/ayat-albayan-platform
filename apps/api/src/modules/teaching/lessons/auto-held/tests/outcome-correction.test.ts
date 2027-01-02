@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LessonStatus } from '@ab/catalog';
+import type { Attendance, LessonStatus } from '@ab/catalog';
 import { CORRECT_TO, type CorrectTo } from '@ab/schedule';
 import { readerOf } from '@/common/settings/settings.fakes';
-import { ADMIN, appliedChange, fakeStore, LESSON_ID, lessonRow } from '@/modules/teaching/lessons/lessons.fakes';
+import { ADMIN, appliedChange, fakeStore, halfToldLesson, LESSON_ID, lessonRow, OTHER_CHILD } from '@/modules/teaching/lessons/lessons.fakes';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import type { AutoHeldRepo } from '@/modules/teaching/lessons/auto-held/auto-held.repo';
 import { OutcomeCorrection } from '@/modules/teaching/lessons/auto-held/outcome-correction';
@@ -16,11 +16,14 @@ interface Setup {
   paid?: boolean;
   late?: number | null;
   countedOn?: 'package' | 'seat';
+  /** The report of one of two families was sent and says this. */
+  said?: Attendance;
 }
 
 function setup(o: Setup = {}) {
   const rule = { byday: [0], counted_on: o.countedOn ?? 'package' };
-  const deps = fakeStore(lessonRow({ status: o.status ?? 'scheduled', rule }));
+  const lesson = o.said ? halfToldLesson(o.said) : lessonRow();
+  const deps = fakeStore({ ...lesson, status: o.status ?? 'scheduled', rule });
   const repo = {
     correctable: vi.fn(async (ids: readonly string[]) => new Set(o.settled ? ids : [])),
     paid: vi.fn(async () => o.paid ?? false),
@@ -62,6 +65,30 @@ describe('OutcomeCorrection', () => {
       expect(change).not.toHaveProperty('attendance');
       expect(change).not.toHaveProperty('students');
     }
+  });
+
+  it('beside a sent report of another family: only the other child, the lesson follows both', async () => {
+    const cases = [
+      ['completed', 'completed', 'on_time'],
+      ['no_show', 'late', 'absent'],
+      ['excused', 'late', 'excused'],
+    ] as const;
+    for (const [to, status, attendance] of cases) {
+      const { correct, writer } = setup({ said: 'late' });
+      await correct(to);
+      const [change] = appliedChange(writer)?.changes ?? [];
+      const students = [{ student_id: OTHER_CHILD, attendance }];
+      expect(change).toMatchObject({ to_status: status, students });
+      expect(change).not.toHaveProperty('attendance');
+    }
+  });
+
+  it('beside a sent report it is not «cancelled by the teacher»: 409 not_auto_held', async () => {
+    const { correct, writer } = setup({ said: 'absent' });
+    await expect(correct('cancelled_by_teacher')).rejects.toMatchObject({
+      response: { code: 'not_auto_held' },
+    });
+    expect(writer.apply).not.toHaveBeenCalled();
   });
 
   it('an excuse after the start is counted when late_cancel_hours is set (the cancel rule)', async () => {

@@ -31,5 +31,6 @@ export function trialState(lessons: readonly TrialLesson[], now: Date): Pipeline
 }
 
 function named(state: PipelineTrialState, shown: TrialLesson | null | undefined): PipelineTrial {
-  return { state, starts_at: shown?.starts_at ?? null, ends_at: shown?.ends_at ?? null };
+  const { starts_at, ends_at } = shown ?? NONE;
+  return { state, starts_at, ends_at };
 }

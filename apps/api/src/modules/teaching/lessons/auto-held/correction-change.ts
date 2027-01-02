@@ -3,6 +3,7 @@ import {
   lessonEventSchema,
   OUTCOME_CORRECTION_REASON,
   type CorrectTo,
+  type StatusRouteEvent,
 } from '@ab/schedule';
 import { z } from 'zod';
 import type { LessonChange } from '@/modules/teaching/scheduling';
@@ -27,23 +28,21 @@ export const CORRECT_EVENT = z.record(correctToSchema, lessonEventSchema).readon
 
 type Build = (lesson: Lesson, ctx: ChangeContext) => LessonChange;
 const outcome =
-  (to: 'completed' | 'no_show', event: 'complete' | 'mark_no_show'): Build =>
+  (to: 'completed' | 'no_show' | 'excused', event: StatusRouteEvent): Build =>
   (lesson, ctx) =>
     outcomeChange({ lesson, to, event, ...ctx });
-const cancelled =
-  (by: 'student' | 'teacher'): Build =>
-  (lesson, ctx) =>
-    cancelChange(lesson, { by, reason: null, ...ctx });
+const teacherCancelled: Build = (lesson, ctx) =>
+  cancelChange(lesson, { by: 'teacher', reason: null, ...ctx });
 
 /**
- * Each target's change: held / absent record attendance (on_time / absent) and are counted;
- * an excuse and a teacher's cancellation go through the cancel rule (chargeable per isChargeable).
+ * Each target's change: held / absent / excused record attendance; an excuse and a teacher's
+ * cancellation are counted by the cancel rule (chargeable per isChargeable).
  */
 const BUILD: Record<CorrectTo, Build> = {
   completed: outcome('completed', 'complete'),
   no_show: outcome('no_show', 'mark_no_show'),
-  excused: cancelled('student'),
-  cancelled_by_teacher: cancelled('teacher'),
+  excused: outcome('excused', 'excuse'),
+  cancelled_by_teacher: teacherCancelled,
 };
 
 interface CorrectionCommit {
@@ -56,6 +55,7 @@ interface CorrectionCommit {
 export function correctionCommit(input: CorrectionCommit, ctx: ChangeContext): Commit {
   const { lesson, to, actorId } = input;
   const change = BUILD[to](lesson, ctx);
+  const { to_status: status, chargeable } = change;
   return {
     change: { actor: actorId, changes: [change] },
     audit: {
@@ -63,7 +63,7 @@ export function correctionCommit(input: CorrectionCommit, ctx: ChangeContext): C
       entityId: lesson.id,
       action: 'status_change',
       before: { status: lesson.status },
-      after: { status: to, chargeable: change.chargeable, reason: OUTCOME_CORRECTION_REASON },
+      after: { status, chargeable, reason: OUTCOME_CORRECTION_REASON },
     },
     transition: { from: lesson.status, event: CORRECT_EVENT[to] },
   };
