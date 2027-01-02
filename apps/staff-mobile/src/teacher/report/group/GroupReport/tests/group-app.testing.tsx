@@ -1,4 +1,5 @@
-import type { ReportFormResponse, ReportView } from '@ab/shared';
+import type { ReportFormResponse } from '@ab/shared';
+import { formServer } from '@ab/shared/testing';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { router, Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
@@ -9,27 +10,13 @@ import { ReportFormScreen } from '@/teacher/report/screens/ReportFormScreen';
 
 // Test-only: the form over its list in a real stack, and an api that holds each report apart.
 
-export const SENT: Partial<ReportView> = {
-  status: 'submitted',
-  version: 1,
-  attendance: 'on_time',
-  submitted_at: '2026-10-03T14:05:00.000Z',
-  edit_until: '2026-10-03T14:35:00.000Z',
-};
 const ME = { id: 't-abrar', display_name_ar: 'أبرار', tz: 'Africa/Cairo', students: [] };
 
-/** A send or a saved draft changes only its own student's report. */
+/** The api's answers; the form's report ids name whose report is written. */
 export function serveForm(api: ReturnType<typeof mockCall>, form: ReportFormResponse) {
-  let held = form;
-  api.onRead(({ path }) => Promise.resolve(path === '/teachers/me' ? ME : held));
-  api.onWrite(({ method, path }) => {
-    const id = path.split('/')[2];
-    const saved = held.entries.find((e) => e.report.id === id);
-    const report = { ...saved?.report, ...(method === 'POST' ? SENT : {}) } as ReportView;
-    const entries = held.entries.map((e) => (e.report.id === id ? { ...e, report } : e));
-    held = { ...held, entries };
-    return Promise.resolve(report);
-  });
+  const server = formServer(form);
+  api.onRead(({ path }) => Promise.resolve(path === '/teachers/me' ? ME : server.form()));
+  api.onWrite((request) => Promise.resolve(server.write(request)));
 }
 
 /** `student`: the pressed row's, as in `?student=`. */

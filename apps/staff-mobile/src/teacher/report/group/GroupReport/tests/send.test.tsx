@@ -1,11 +1,11 @@
 import { Alert, type AlertButton } from 'react-native';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { t } from '@ab/mobile-kit';
-import { withSibling } from '@ab/shared/testing';
+import { SENT_REPORT as SENT, withSibling } from '@ab/shared/testing';
 import { mockCall } from '@ab/testing/mock-call';
 import * as a11y from '@/core/lib/a11y-focus';
 import { formResponse } from '@/teacher/report/testing/fixtures';
-import { back, fillShown, openForm, SENT, serveForm, shown } from './group-app.testing';
+import { back, fillShown, openForm, serveForm, shown } from './group-app.testing';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({

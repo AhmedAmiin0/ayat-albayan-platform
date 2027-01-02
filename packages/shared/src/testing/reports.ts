@@ -70,3 +70,32 @@ export function withSibling(
   }));
   return { ...form, entries: [...form.entries, ...second] };
 }
+
+/** A report sent at 14:05Z, still in the teacher's 30 minutes to correct it. */
+export const SENT_REPORT: Partial<ReportView> = {
+  status: 'submitted',
+  version: 1,
+  attendance: 'on_time',
+  submitted_at: '2026-10-03T14:05:00.000Z',
+  edit_until: '2026-10-03T14:35:00.000Z',
+};
+
+/** The server's side of a form: a saved draft or a send changes only that student's report. */
+export function formServer(form: ReportFormResponse) {
+  let held = form;
+  return {
+    form: () => held,
+    /** `path`: /reports/:id/draft, /reports/:id/submit, /reports/:id/v2/…; a POST sends it. */
+    write: ({ method, path }: { method: string; path: string }): ReportView => {
+      const id = path.split('/')[2];
+      const sent = method === 'POST' ? SENT_REPORT : {};
+      const entries = held.entries.map((e) =>
+        e.report.id === id ? { ...e, report: { ...e.report, ...sent } } : e,
+      );
+      held = { ...held, entries };
+      const saved = entries.find((e) => e.report.id === id);
+      if (!saved) throw new Error(`no report ${String(id)} on the form`);
+      return saved.report;
+    },
+  };
+}

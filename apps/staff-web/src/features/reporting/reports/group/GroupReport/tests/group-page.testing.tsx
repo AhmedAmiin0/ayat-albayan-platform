@@ -1,4 +1,5 @@
-import type { ReportFormResponse, ReportView } from '@ab/shared';
+import type { ReportFormResponse } from '@ab/shared';
+import { formServer } from '@ab/shared/testing';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   createMemoryHistory,
@@ -13,29 +14,15 @@ import { ReportFormPage } from '@/features/reporting/reports/ReportFormPage';
 
 // Test-only: the signed-in form of a lesson on its own route, so leaving it is a real move.
 
-const SENT_AT = '2026-10-03T14:05:00.000Z';
-export const SENT: Partial<ReportView> = {
-  status: 'submitted',
-  version: 1,
-  attendance: 'on_time',
-  submitted_at: SENT_AT,
-  edit_until: '2026-10-03T14:35:00.000Z',
-};
-
-/** The form as the server holds it: a send changes only its own student's report. */
+/** The api's answers; the form's report ids name whose report is written. */
 export function serveForm(read: Mock, send: Mock, form: ReportFormResponse) {
-  let held = form;
+  const server = formServer(form);
   read.mockImplementation((path: string) =>
-    Promise.resolve(path === '/lessons/l-1/report-form' ? held : []),
+    Promise.resolve(path === '/lessons/l-1/report-form' ? server.form() : []),
   );
-  send.mockImplementation((method: string, path: string) => {
-    const id = path.split('/')[2];
-    const saved = held.entries.find((e) => e.report.id === id);
-    const report = { ...saved?.report, ...(method === 'POST' ? SENT : {}) } as ReportView;
-    const entries = held.entries.map((e) => (e.report.id === id ? { ...e, report } : e));
-    held = { ...held, entries };
-    return Promise.resolve(report);
-  });
+  send.mockImplementation((method: string, path: string) =>
+    Promise.resolve(server.write({ method, path })),
+  );
 }
 
 export async function openPage(student?: string) {

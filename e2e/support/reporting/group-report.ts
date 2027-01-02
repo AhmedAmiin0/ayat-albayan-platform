@@ -5,13 +5,13 @@ import { resetAbrar, seedFamily, seedLesson, withSql } from '../core/schedule';
 
 const DAY = 86_400_000;
 
-export interface SeededStudent {
+interface SeededStudent {
   id: string;
   name: string;
   guardianId: string;
 }
 
-export interface GroupLesson {
+interface GroupLesson {
   teacherId: string;
   lessonId: string;
   /** In the order of the form's row (by name). */

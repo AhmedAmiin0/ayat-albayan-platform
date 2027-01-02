@@ -1,11 +1,11 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReportView } from '@ab/shared';
-import { withSibling } from '@ab/shared/testing';
+import { SENT_REPORT as SENT, withSibling } from '@ab/shared/testing';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
 import { formResponse, reportView } from '@/features/reporting/reports/report-fixture';
-import { openPage, SENT, serveForm } from './group-page.testing';
+import { openPage, serveForm } from './group-page.testing';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 const apiSend = vi.hoisted(() => vi.fn());
