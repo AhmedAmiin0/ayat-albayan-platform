@@ -384,7 +384,7 @@ Results and errors:
   no suppressions, zod at every boundary, lookup tables, kits and tokens only, server time only.
 - Switch off: every new route answers 404, nothing new is shown, no existing route, query or screen
   changes. `PATCH /leads/:id/status` keeps its behaviour and its key, `leads.write`.
-- Expand only. Migrations `20261230000100`–`199`, or the first free day after phase 3's real range;
+- Expand only. Migrations `20270102000100`–`199`, or the first free day after phase 3's real range;
   each with `lock_timeout`, a MANUAL ROLLBACK header and safe to run twice.
 - Mobile is JS only (OTA). The family app is untouched.
 - **Green on a draft PR** means the PR's own run (lint, types, unit and text tests, guards, folder
@@ -418,7 +418,7 @@ Results and errors:
 
 ### Task 2: DB (expand only)
 
-**Files:** `mig/20261230000100_pipeline_cards.sql` (`crm_pipeline_on`, `crm_pipeline_cards`,
+**Files:** `mig/20270102000100_pipeline_cards.sql` (`crm_pipeline_on`, `crm_pipeline_cards`,
 `crm_pipeline_trials`), `…110_lead_status_event.sql` (`crm_pipeline_send`, the trigger
 `leads_pipeline_event` shaped as `crm_contacts_record_follow`), `…120_lead_move.sql`
 (`crm_lead_move`, a leaf: one plain compare-and-set update of `status` only, no `for update`, no

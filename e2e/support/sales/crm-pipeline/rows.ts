@@ -1,6 +1,6 @@
 import type { Tx } from '../../core/rls';
 
-// SQL helpers for the pipeline specs (docs/77-crm-pipeline-plan, migrations 20261230000100-120),
+// SQL helpers for the pipeline specs (docs/77-crm-pipeline-plan, migrations 20270102000100-120),
 // called with the service role's rights (the spec's owner connection).
 
 interface CardRow {

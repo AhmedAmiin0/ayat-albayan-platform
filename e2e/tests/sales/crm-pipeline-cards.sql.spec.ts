@@ -6,7 +6,7 @@ import { holdRole } from '../../support/messaging/crm-contacts/world';
 import { guardian, lead } from '../../support/messaging/crm-contacts/rows';
 import { cardsOf } from '../../support/sales/crm-pipeline/rows';
 
-// docs/77-crm-pipeline-plan «Who is on the board» (migration 20261230000100): pipeline.read on an
+// docs/77-crm-pipeline-plan «Who is on the board» (migration 20270102000100): pipeline.read on an
 // admin or sales base role; a teacher or assistant role is refused whatever its keys say; no
 // number and no last message without inbox.read; the goal only with leads.read or for the lead's
 // own sales owner; without inbox.read a name holding seven digits or more is null (many leads
@@ -16,7 +16,7 @@ import { cardsOf } from '../../support/sales/crm-pipeline/rows';
 const A = '+966500006001';
 const OWN = '+966500006002';
 
-test.describe('crm pipeline cards: who sees what (20261230000100)', () => {
+test.describe('crm pipeline cards: who sees what (20270102000100)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );
