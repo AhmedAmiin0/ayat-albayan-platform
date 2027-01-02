@@ -14,6 +14,10 @@ async function askedRecently(): Promise<boolean> {
   return deviceNowMs() - at < ASK_AGAIN_MS;
 }
 
+/** Do the phone's own settings let this app show notifications? Asks the person nothing. */
+export const pushAllowed = async (): Promise<boolean> =>
+  (await Notifications.getPermissionsAsync()).granted;
+
 /** Neither OS prompt takes custom text, so the app's reason comes first, in our own alert. */
 function confirmRationale(rationale: string): Promise<boolean> {
   return new Promise((resolve) => {

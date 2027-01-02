@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Alert, type AlertButton } from 'react-native';
 import { t } from '../lib/i18n/i18n';
-import { ASK_AGAIN_MS, ASKED_KEY, ensurePushPermission } from './permission';
+import { ASK_AGAIN_MS, ASKED_KEY, ensurePushPermission, pushAllowed } from './permission';
 import { WORDS } from './push-words.fixture';
 
 jest.mock('expo-notifications', () => ({
@@ -94,4 +94,12 @@ test('system prompt denied: false', async () => {
   requestPermissions.mockResolvedValue(perm(false, false));
   answerRationale(t.mobile.pushAllow);
   await expect(ensurePushPermission(REASON)).resolves.toBe(false);
+});
+
+test('pushAllowed: what the phone’s settings say, and no question', async () => {
+  const alert = answerRationale(t.mobile.pushAllow);
+  getPermissions.mockResolvedValueOnce(perm(false)).mockResolvedValueOnce(perm(true));
+  expect([await pushAllowed(), await pushAllowed()]).toEqual([false, true]);
+  expect(alert).not.toHaveBeenCalled();
+  expect(requestPermissions).not.toHaveBeenCalled();
 });
