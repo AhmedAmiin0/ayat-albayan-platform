@@ -1,6 +1,6 @@
 import { counted } from '@ab/core';
-import { fillSlots } from '../v2-text';
-import type { ReportStep, StudentSteps } from './group-report.types';
+import { fillSlots } from '../../v2-text';
+import type { ReportStep, StudentSteps } from '../group-report.types';
 import { namesLine } from './name-list';
 import type { LeaveWords, NameForms, StepLines, StepText } from './step-text.types';
 

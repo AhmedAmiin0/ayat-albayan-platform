@@ -1,5 +1,5 @@
 import { isClosedLesson, isOpenLesson } from '@ab/schedule';
-import { fillSlots } from '../v2-text';
+import { fillSlots } from '../../v2-text';
 import { namesLine } from './name-list';
 import type {
   DatedLesson,

@@ -10,11 +10,11 @@ export type {
   NamedSeat,
   ReportSeat,
   SeatedLesson,
-} from './missing-reports.types';
-export type { StepLines } from './step-text.types';
+} from './words';
+export type { StepLines } from './words';
 export { unsentEdit } from './form-phase';
-export { missingReports, missingReportWords, reportStudentId } from './missing-reports';
-export { namesLine } from './name-list';
+export { missingReports, missingReportWords, reportStudentId } from './words';
+export { namesLine } from './words';
 export { StudentFormContext, useStudentForm, useTellPhase } from './student-form-port';
 export { STEP_LOOK } from './step-look';
 export { useEntryPhase } from './use-entry-phase';

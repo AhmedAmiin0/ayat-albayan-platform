@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { FormPhase } from '../group-report.types';
-import { leavingSteps, missingSteps, reportSteps } from '../report-steps';
+import type { FormPhase } from '../../group-report.types';
+import { leavingSteps, missingSteps, reportSteps } from '../../report-steps';
 import { stepLines } from '../step-lines';
 import type { StepText } from '../step-text.types';
 

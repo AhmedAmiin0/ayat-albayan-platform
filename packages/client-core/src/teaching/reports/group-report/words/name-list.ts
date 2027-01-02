@@ -1,5 +1,5 @@
 import { counted } from '@ab/core';
-import { fillSlots } from '../v2-text';
+import { fillSlots } from '../../v2-text';
 import type { NameForms, NameWords } from './step-text.types';
 
 /** One name alone, two joined by «and», more as a list. */

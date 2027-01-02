@@ -1,5 +1,5 @@
 import type { ReportFormEntry, ReportView } from '@ab/shared';
-import type { StepLines } from './step-text.types';
+import type { StepLines } from './words';
 
 /** What the row of students reads of the form's answer. */
 export interface StepEntry {
