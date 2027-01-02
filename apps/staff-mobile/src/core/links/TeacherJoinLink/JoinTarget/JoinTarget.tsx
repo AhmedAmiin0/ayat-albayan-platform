@@ -7,6 +7,8 @@ import { useJoinTarget } from './use-join-target';
 export function JoinTarget(props: JoinTargetProps) {
   const { failure, notOpen, goHome } = useJoinTarget(props);
   if (failure !== null) return <InvalidLinkScreen {...failure} onHome={goHome} />;
-  if (notOpen !== null) return <RoomNotOpen text={notOpen} onHome={goHome} />;
+  if (notOpen !== null) {
+    return <RoomNotOpen text={notOpen} hint={t.appLinks.lessonWait} onHome={goHome} />;
+  }
   return <OpeningLinkScreen text={t.appLinks.openingLesson} onHome={goHome} />;
 }

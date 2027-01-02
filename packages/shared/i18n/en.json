@@ -11637,6 +11637,7 @@
     "meetingNotOpenedBody": "Could not open the meeting now. Try again.",
     "browserFailed": "Could not open the browser on this phone.",
     "lessonNotOpen": "The lesson is not open yet. It opens {when}.",
+    "lessonWait": "You will enter automatically at that time if you keep this screen open.",
     "openingLesson": "Opening the lesson…",
     "openingMeeting": "Opening the meeting…",
     "openInBrowser": "Open in browser",

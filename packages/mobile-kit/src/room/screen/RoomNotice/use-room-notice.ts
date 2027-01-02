@@ -1,5 +1,5 @@
 import { type, useTheme } from '../../../theme';
-import { useAnnounce } from '../use-announce';
+import { useAnnounce } from '../../../ui';
 
 export function useRoomNotice(message: string) {
   const { color } = useTheme();

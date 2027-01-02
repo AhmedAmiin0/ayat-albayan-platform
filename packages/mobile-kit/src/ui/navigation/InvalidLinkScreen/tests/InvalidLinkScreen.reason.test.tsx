@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { openBrowserAsync } from 'expo-web-browser';
-import { StyleSheet } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet } from 'react-native';
 import { t } from '../../../../lib/i18n/i18n';
 import { palette } from '../../../../theme';
 import { InvalidLinkScreen } from '../InvalidLinkScreen';
@@ -34,6 +34,15 @@ test('wrongAccount: the body names another account and «تسجيل الخروج
   expect(onSignOut).toHaveBeenCalledTimes(1);
   expect(onHome).not.toHaveBeenCalled();
   expect(openBrowserAsync).not.toHaveBeenCalled();
+});
+
+test('the reason is read aloud as it appears: a live region, and on iOS an announcement', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const say = jest.mocked(AccessibilityInfo.announceForAccessibility).mockClear();
+  await render(<InvalidLinkScreen url={LINK} onHome={jest.fn()} reason="lessonNotOpened" />);
+  const body = screen.getByText(L.lessonNotOpenedBody);
+  expect(body.props.accessibilityLiveRegion).toBe('polite');
+  expect(say.mock.calls).toEqual([[L.lessonNotOpenedBody]]);
 });
 
 test('wrongAccount with no onSignOut shows no sign-out button', async () => {

@@ -1,5 +1,5 @@
 import { useWindowDimensions } from 'react-native';
-import { useAnnounce } from '../../../screen/use-announce';
+import { useAnnounce } from '../../../../ui';
 import { lineBox } from './device-notice.helpers';
 import type { DeviceNoticeProps } from './DeviceNotice.types';
 

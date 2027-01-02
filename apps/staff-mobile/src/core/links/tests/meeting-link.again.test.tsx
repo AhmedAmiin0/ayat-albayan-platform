@@ -44,6 +44,7 @@ describe.each(cases)('$why, by $by', ({ key, closed, words }) => {
     mockAnswers.roomJoin = closed;
     await openLink('teacher', routeOf(key));
     expect(await screen.findByText(words)).toBeTruthy();
+    expect(screen.queryByText(t.appLinks.lessonWait)).toBeNull();
     await pass(5 * MINUTE);
     expect(meetingJoins()).toHaveLength(1);
   });

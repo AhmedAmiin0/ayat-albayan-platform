@@ -11,6 +11,7 @@ import {
 } from './link-harness.fixture';
 import { currentServerNow } from '@ab/client-core';
 import { focusManager } from '@tanstack/react-query';
+import { t } from '@ab/mobile-kit';
 import { act, screen } from 'expo-router/testing-library';
 import { router as nav } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
@@ -40,10 +41,11 @@ beforeEach(async () => {
   await resetLinks();
 });
 
-test('waiting on the screen: let in by itself once the room opens, by one join', async () => {
+test('waiting on the screen: told of it, and let in by itself once the room opens, by one join', async () => {
   opensIn(MINUTE);
   const router = await openLink('teacher', LINK);
   expect(await notOpen()).toBeTruthy();
+  expect(screen.getByText(t.appLinks.lessonWait)).toBeTruthy();
   await pass(30_000);
   expect([joinReads().length, roomJoins().length]).toEqual([1, 0]);
   await pass(35_000);
