@@ -32,6 +32,8 @@ export interface RoomTile {
   speaking: boolean;
   /** What the platform's Video draws (a LiveKit track reference); null = the name card. */
   video: unknown;
+  /** Width over height of that picture as it is drawn; null while it is not known. */
+  ratio: number | null;
 }
 
 export interface RoomSnapshot {

@@ -65,6 +65,7 @@ export function tile(over: Partial<RoomTile> = {}): RoomTile {
     camOn: false,
     speaking: false,
     video: null,
+    ratio: null,
     ...over,
   };
 }

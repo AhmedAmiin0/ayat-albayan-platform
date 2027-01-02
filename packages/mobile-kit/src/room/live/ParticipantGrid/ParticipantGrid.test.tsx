@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { t } from '../../../lib/i18n/i18n';
 import { fakePlatform, tile } from '../../state/room-test-kit';
 import type { RoomTile } from '../../model/room-types';
@@ -62,4 +63,46 @@ test('tapping a camera makes it big for this viewer; «إرجاع» returns to t
   expect(screen.getByTestId('room-tile-t:camera')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.classroom.video.back }));
   expect(screen.getByTestId('room-tile-me:camera')).toBeTruthy();
+});
+
+const UPRIGHT = { camOn: true, video: {}, ratio: 9 / 16 };
+const WIDE = { camOn: true, video: {}, ratio: 16 / 9 };
+const laidOut = (width: number, height: number) =>
+  fireEvent(screen.getByTestId('room-grid'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width, height } },
+  });
+const direction = () =>
+  StyleSheet.flatten(screen.getByTestId('room-row').props.style).flexDirection;
+
+test('two upright phones stand beside each other, the other person first', async () => {
+  await draw([tile({ ...ME, ...UPRIGHT }), tile(UPRIGHT)]);
+  expect(direction()).toBe('row');
+  const order = within(screen.getByTestId('room-row')).getAllByTestId(/^room-tile-/);
+  expect(order.map((x) => x.props.testID)).toEqual(['room-tile-p1:camera', 'room-tile-me:camera']);
+});
+
+test('two wide pictures stack', async () => {
+  await draw([tile({ ...ME, ...WIDE }), tile(WIDE)]);
+  expect(direction()).toBe('column');
+});
+
+test('the room that is left decides, and the tiles are kept as it turns', async () => {
+  await draw([tile({ ...ME, ...UPRIGHT }), tile(WIDE)]);
+  await laidOut(360, 640);
+  expect(direction()).toBe('column');
+  const mine = screen.getByTestId('room-tile-me:camera');
+  await laidOut(360, 205);
+  expect(direction()).toBe('row');
+  expect(screen.getByTestId('room-tile-me:camera')).toBe(mine);
+});
+
+test('somebody comes in: one’s own picture is not drawn anew', async () => {
+  const mine = tile({ ...ME, ...UPRIGHT });
+  const actions = await draw([mine]);
+  const drawn = screen.getByTestId('room-tile-me:camera');
+  await screen.rerender(
+    <ParticipantGrid tiles={[mine, tile(UPRIGHT)]} Video={Video} actions={actions} />,
+  );
+  expect(screen.getByTestId('room-tile-p1:camera')).toBeTruthy();
+  expect(screen.getByTestId('room-tile-me:camera')).toBe(drawn);
 });

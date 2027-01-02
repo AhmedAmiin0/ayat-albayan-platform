@@ -140,8 +140,12 @@ names no package, so it serves the fork as well.
   - front ↔ back is one change at a time: the button shows that it runs and takes no tap meanwhile. The mirror
     follows the side the phone really opened (a phone without a back camera opens its front one again). Where
     the other side does not open, the one before is opened again.
-  - a participant grid with names (one column for one or two, two columns above that). A shared screen is
-    shown first and full width (viewing only).
+  - a participant grid with names. Two people stand side by side or one over the other, whichever shows more of
+    the picture that is cut most in the room that is left (`model/room-grid.ts`): two phones held upright stand
+    side by side, two laptops stack. One has the whole grid, three and more stand in twos. A shared screen is
+    shown first and full width (viewing only). Our apps name their camera's track `camera-upright`: they tell
+    LiveKit the size of the phone's sensor, which lies on its side, though every picture they send is upright. An
+    app from before that name counts as wide, as a laptop does.
   - «جارٍ إعادة الاتصال…» while LiveKit reconnects. Separate screens for ended, removed and «opened
     elsewhere» (duplicate identity). A failed connect offers «حاول مرة أخرى».
   - **«فتح في المتصفح»** on every state of the screen: it leaves the room and opens the web page.

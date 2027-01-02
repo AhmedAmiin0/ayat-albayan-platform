@@ -1,8 +1,11 @@
+import { Dimensions } from 'react-native';
 import { createNativeClient } from '../native-client';
 import { fakeLivekit, fakeParticipant } from '../../fake-livekit';
 import type { LiveKitNative } from '../../livekit-native';
 
 const JOIN = { url: 'wss://lk', token: 't', role: 'teacher', chat: true } as const;
+/** Told to the others, as LiveKit hears the size of a sensor that lies in the phone. */
+const UPRIGHT = { name: 'camera-upright' };
 const setup = () => {
   const f = fakeLivekit();
   const client = createNativeClient({ lk: f.lk } as LiveKitNative);
@@ -15,7 +18,7 @@ test('connect, then the wished devices; a refused camera never fails the join', 
   await client.connect(JOIN, { mic: true, cam: true });
   expect(room.connect).toHaveBeenCalledWith('wss://lk', 't');
   expect(local.setMicrophoneEnabled).toHaveBeenCalledWith(true);
-  expect(local.setCameraEnabled).toHaveBeenCalledWith(true, { facingMode: 'user' });
+  expect(local.setCameraEnabled).toHaveBeenCalledWith(true, { facingMode: 'user' }, UPRIGHT);
   expect(client.snapshot().status).toBe('connected');
 });
 
@@ -56,14 +59,23 @@ test('mic and camera go to the local participant, the camera on its side; discon
   await client.setMic(false);
   expect(local.setMicrophoneEnabled).toHaveBeenCalledWith(false);
   await client.setCamera(true);
-  expect(local.setCameraEnabled).toHaveBeenLastCalledWith(true, { facingMode: 'user' });
+  expect(local.setCameraEnabled).toHaveBeenLastCalledWith(true, { facingMode: 'user' }, UPRIGHT);
   const mediaStreamTrack = { getSettings: () => ({ facingMode: 'environment' }) };
   local.pubs.set('camera', { videoTrack: { mediaStreamTrack } });
   await client.setCamera(true);
   const back = { facingMode: 'environment' };
-  expect(local.setCameraEnabled).toHaveBeenLastCalledWith(true, back);
+  expect(local.setCameraEnabled).toHaveBeenLastCalledWith(true, back, UPRIGHT);
   client.disconnect();
   expect(room.disconnect).toHaveBeenCalled();
+});
+
+test('on a tablet turned on its side the picture is as wide as LiveKit hears it', async () => {
+  const lying = { width: 1280, height: 800, scale: 2, fontScale: 1 };
+  const half = { ...lying, width: 400 };
+  jest.spyOn(Dimensions, 'get').mockImplementation((of) => (of === 'screen' ? lying : half));
+  const { client, local } = setup();
+  await client.setCamera(true);
+  expect(local.setCameraEnabled).toHaveBeenCalledWith(true, { facingMode: 'user' }, {});
 });
 
 test('no camera published: the switch opens none and stays in front', async () => {

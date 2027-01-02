@@ -1,5 +1,7 @@
-import type { Room } from 'livekit-client';
+import type { Room, TrackPublishOptions } from 'livekit-client';
+import { Dimensions } from 'react-native';
 import type { MicTurn } from '../../model/mic';
+import { UPRIGHT_CAMERA } from '../../model/room-snapshot';
 import type { LiveKitNative } from '../livekit-native';
 import type { LocalPorts } from './native-local.types';
 import { quiet, turnOf } from './native-turn';
@@ -8,6 +10,12 @@ type Lk = LiveKitNative['lk'];
 type Side = 'user' | 'environment';
 
 const OTHER: Readonly<Record<Side, Side>> = { user: 'environment', environment: 'user' };
+
+/** The phones are locked upright; a tablet may not keep to that. */
+const named = (): TrackPublishOptions => {
+  const { width, height } = Dimensions.get('screen');
+  return height >= width ? { name: UPRIGHT_CAMERA } : {};
+};
 
 const ownCamera = (lk: Lk, room: Room) =>
   room.localParticipant.getTrackPublication(lk.Track.Source.Camera)?.videoTrack;
@@ -29,7 +37,7 @@ export function cameraControls({ lk }: Pick<LiveKitNative, 'lk'>, room: Room, po
   return {
     setCamera: async (on: boolean): Promise<MicTurn> => {
       const turn = await me()
-        .setCameraEnabled(on, { facingMode: side() })
+        .setCameraEnabled(on, { facingMode: side() }, named())
         // LiveKit may resolve with nothing published, so the camera itself is asked.
         .then((): MicTurn => (me().isCameraEnabled === on ? 'done' : 'failed'), turnOf);
       emit();
