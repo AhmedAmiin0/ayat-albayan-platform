@@ -34,6 +34,10 @@ export type RowControl =
 /** The website shows first whom such a row reaches; the phone can only switch it off. */
 const ON_FROM_WEBSITE: ReadonlySet<string> = new Set<NotificationKey>(['package_renewal']);
 
+/** Where such a row is switched on, while it is off; null for every other row. */
+export const webOnlyLine = (entry: Pick<NotificationEntryView, 'key' | 'rule'>): string | null =>
+  ruleOf(entry)?.enabled === false && ON_FROM_WEBSITE.has(entry.key) ? r().onFromWebsite : null;
+
 const isSwitchable = (entry: NotificationEntryView, rule: NotificationRuleView): boolean =>
   rule.editable && !entry.manual && (rule.enabled || !ON_FROM_WEBSITE.has(entry.key));
 
