@@ -5,6 +5,7 @@ import { PackageRenewalsJob } from './package-renewals.job';
 import { RenewalBuild, RenewalPackage, RenewalPayDeps } from './pay';
 import { RenewalPreviewService } from './preview/renewal-preview.service';
 import { RenewalsController } from './renewals.controller';
+import { RenewalClosing, RenewalModes, RenewalRun, RenewalSteps } from './run';
 import {
   RenewalLinks,
   RenewalMessagesRepo,
@@ -14,14 +15,21 @@ import {
   RenewalTemplates,
   RenewalTexts,
 } from './send';
-import { RenewalFactsService, RenewalsRepo } from './store';
+import {
+  FamilyReadsRepo,
+  RenewalCases,
+  RenewalFactsService,
+  RenewalReadsRepo,
+  RenewalsRepo,
+} from './store';
 
 /** The message a finished package causes, its payment link, and the list an admin reads first. */
 @Module({
   imports: [PaymentLinksModule, SubscriptionsModule],
   controllers: [RenewalsController],
   providers: [
-    ...[PackageRenewalsJob, RenewalsRepo, RenewalFactsService],
+    ...[PackageRenewalsJob, RenewalModes, RenewalRun, RenewalSteps, RenewalClosing],
+    ...[RenewalsRepo, RenewalFactsService, RenewalCases, RenewalReadsRepo, FamilyReadsRepo],
     ...[RenewalQuotes, RenewalSender, RenewalNotices, RenewalTemplates, RenewalTexts],
     ...[RenewalLinks, RenewalMessagesRepo],
     ...[RenewalPackage, RenewalBuild, RenewalPayDeps, RenewalPreviewService],

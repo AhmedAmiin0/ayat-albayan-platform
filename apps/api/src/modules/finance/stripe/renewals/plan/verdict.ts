@@ -1,21 +1,38 @@
-import type { ChargeQuote, SubscriptionPricing, SubscriptionView } from '@ab/money';
+import type { StudentStatus } from '@ab/catalog';
+import { owesMore } from '@ab/money';
 import type { RenewalVerdict } from '@ab/shared';
 import type { RenewalFacts } from '@/modules/finance/stripe/renewals/renewals.types';
 
+type Check = (f: RenewalFacts) => boolean;
+
+/** Anyone else never had a course, or left. */
+const WITH_US: ReadonlySet<StudentStatus> = new Set([
+  'active',
+  'pending_renewal',
+  'expired',
+  'paused',
+]);
+
+/** A lesson of the finished package was taken back: it has one left again. */
+export const cameBack: Check = (f) => f.finished.balance.remaining > 0;
+
+export const hasLeft: Check = (f) => !WITH_US.has(f.student.status);
+
+/** In the order the first one wins; anything a family could be written twice for comes first. */
+const CHECKS: readonly (readonly [RenewalVerdict, Check])[] = [
+  ['came_back', cameBack],
+  ['renewed', (f) => f.after.some((p) => !owesMore(p))],
+  ['left', hasLeft],
+  ['already_written', (f) => f.written === 'this_child'],
+  ['paused', (f) => f.paused],
+  ['maybe_written', (f) => f.written === 'unclear'],
+  ['unpaid_package', (f) => f.after.length > 0],
+  ['owes', (f) => owesMore(f.finished)],
+  ['sent_file', (f) => f.receiptWaiting],
+  ['opted_out', (f) => f.optedOut],
+  ['lesson_open', (f) => f.lessonOpen],
+];
+
 /** What the facts say; never not_ready or price, which its readers add. */
-export function verdictOf(_facts: RenewalFacts): RenewalVerdict {
-  throw new Error('verdictOf is not built');
-}
-
-/** price when today's quote is not what the finished package cost, or was refused (null). */
-export function priceVerdict(
-  _finished: SubscriptionView,
-  _quote: ChargeQuote | null,
-): Extract<RenewalVerdict, 'send' | 'price'> {
-  throw new Error('priceVerdict is not built');
-}
-
-/** The finished package as the calculator takes it; null when it is no longer sold. */
-export function renewalInput(_finished: SubscriptionView): SubscriptionPricing | null {
-  throw new Error('renewalInput is not built');
-}
+export const verdictOf = (facts: RenewalFacts): RenewalVerdict =>
+  CHECKS.find(([, holds]) => holds(facts))?.[0] ?? 'send';
