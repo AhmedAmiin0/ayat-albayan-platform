@@ -1,32 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLivekitRoom } from '@ab/web-kit/classroom/room/livekit/livekit-room/livekit-room';
-import { fakeRoom } from '@ab/web-kit/classroom/room/livekit/own-media/tests/fake-room.fixture';
+import { prepareRoom } from './livekit-module.fixture';
 
-const open = vi.hoisted((): { next: unknown } => ({ next: null }));
-vi.mock('livekit-client', async () => {
-  const { livekitEvents } =
-    await import('@ab/web-kit/classroom/room/livekit/own-media/tests/fake-room.fixture');
-  const RoomEvent = new Proxy(livekitEvents.RoomEvent, {
-    get: (own, name) => Reflect.get(own, name) ?? String(name),
-  });
-  // `new` hands out the room the test prepared.
-  const Room = function Room() {
-    return open.next;
-  };
-  return { ...livekitEvents, Room, RoomEvent, DisconnectReason: {} };
-});
+vi.mock('livekit-client', async () => (await import('./livekit-module.fixture')).livekitModule);
 
 /** A connected room over the fake livekit side. */
-async function joined(before: (fake: ReturnType<typeof fakeRoom>) => void = () => undefined) {
-  const fake = fakeRoom();
-  Object.assign(fake.room, {
-    connect: () => Promise.resolve(),
-    startAudio: () => Promise.resolve(),
-    disconnect: () => Promise.resolve(),
-    remoteParticipants: new Map(),
-    canPlaybackAudio: true,
-  });
-  open.next = fake.room;
+async function joined(before: (fake: ReturnType<typeof prepareRoom>) => void = () => undefined) {
+  const fake = prepareRoom();
   before(fake);
   const client = createLivekitRoom();
   const connecting = client.connect('wss://x', 'tok');
