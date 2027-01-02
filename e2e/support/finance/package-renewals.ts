@@ -16,15 +16,18 @@ const MIGRATION = fileURLToPath(
 /** The whole migration once more, inside the transaction of the test. */
 export const rerunMigration = (tx: Tx) => tx.unsafe(readFileSync(MIGRATION, 'utf8'));
 
-const FINISHED = { price: 200, total: 2, status: 'active', cancelKind: null, usedAtStop: null };
+const FINISHED = {
+  ...{ price: 200, total: 2, status: 'active', cancelKind: null, usedAtStop: null },
+  heldFrom: -3,
+};
 
-/** A child of its own with a package of two held lessons: finished, unless `total` is higher. */
+/** A child of its own with a package of two held lessons: finished yesterday, or as `asked`. */
 export async function heldPackage(tx: Tx, asked: PackageCase = {}): Promise<FinishedPackage> {
-  const { price, ...rest } = { ...FINISHED, ...asked };
+  const { price, heldFrom, ...rest } = { ...FINISHED, ...asked };
   const child = await childRow(tx);
   const sub = await packageRow(tx, { child, startsIn: -30, ...rest });
   await tx`update public.subscriptions set price = ${price} where id = ${sub}`;
-  await lessonRun(tx, { child, from: -20, count: 2, status: 'completed' });
+  await lessonRun(tx, { child, from: heldFrom, count: 2, status: 'completed' });
   return { child, sub };
 }
 

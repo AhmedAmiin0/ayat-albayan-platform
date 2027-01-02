@@ -1,8 +1,10 @@
 -- One row per finished package: what the platform did about its renewal (docs/30 §6).
 -- subscription_id is the FINISHED package, so a family gets it once per package whatever is renewed
 -- later. Service role only. Expand-only: the previous API never reads it.
+-- It also takes the insert right on payment_links from everybody signed in: a link without a
+-- package was a draft nobody could pay, and «pay now» now makes a package for it (docs/30 §6).
 -- Rollback (after the code): drop function public.note_finished_packages(boolean);
---   drop table public.package_renewals;
+--   drop table public.package_renewals; the right may stay away, only the API makes links.
 set local lock_timeout = '5s';
 
 create table if not exists public.package_renewals (
@@ -21,9 +23,14 @@ alter table public.package_renewals enable row level security;
 revoke all on public.package_renewals from public, anon, authenticated;
 grant select, insert, update, delete on public.package_renewals to service_role;
 
+drop policy if exists payment_links_own_insert on public.payment_links;
+revoke insert on public.payment_links from authenticated;
+
 -- Packages that reached 0 and have no row yet. OFF: closed at once, so a later ON never reaches
--- back. Nothing was ever sent for an 'off' or 'before_start' row, so one whose package has lessons
--- again (an outcome was corrected) goes, and its real end counts as new.
+-- back. ON: a package whose last lesson is more than three days old only reached 0 now because an
+-- old outcome was recorded or corrected, so it is closed as one that finished before the start.
+-- Nothing was ever sent for an 'off' or 'before_start' row, so one whose package has lessons again
+-- goes, and its real end counts as new.
 create or replace function public.note_finished_packages(p_on boolean) returns int
   language sql security definer set search_path = '' as $$
   with back as (
@@ -32,10 +39,12 @@ create or replace function public.note_finished_packages(p_on boolean) returns i
       and r.state = 'closed' and r.why in ('off', 'before_start')
   ), found as (
     insert into public.package_renewals (subscription_id, state, why)
-    select b.subscription_id, case when p_on then 'waiting' else 'closed' end,
-           case when p_on then null else 'off' end
+    select b.subscription_id, case when n.is_new then 'waiting' else 'closed' end,
+           case when n.is_new then null when p_on then 'before_start' else 'off' end
     from public.v_subscription_balance b
     join public.subscriptions s on s.id = b.subscription_id
+    cross join lateral (
+      select p_on and coalesce(b.ended_at > now() - interval '3 days', false) as is_new) n
     where b.remaining <= 0 and s.price > 0 and s.status not in ('cancelled', 'trial')
       and not exists (select 1 from public.package_renewals r
                       where r.subscription_id = b.subscription_id)

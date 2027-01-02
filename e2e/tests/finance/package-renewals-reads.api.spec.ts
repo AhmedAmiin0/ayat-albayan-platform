@@ -12,6 +12,7 @@ const NOBODY = ['00000000-0000-4000-8000-0000000000e9'];
 const SINCE = '2026-12-01T00:00:00Z';
 const LINK_ROW = 'package_renewals!package_renewals_link_id_fkey';
 const RULE = 'package_rule:schedule_rules!lessons_rule_id_fkey()';
+const EVERYBODY = 'lesson_students(student_id, attendance, student:students(guardian_id))';
 
 const env = (name: string): string => z.string().min(1).parse(process.env[name]);
 const service = (): SupabaseClient =>
@@ -23,10 +24,10 @@ const READS: Record<string, (db: SupabaseClient) => PromiseLike<{ error: unknown
   'the packages a transfer may not pay': (db) =>
     db
       .from('payment_links')
-      .select(`subscription_id, renewal:${LINK_ROW}(link_id)`)
+      .select(`subscription_id, processing, renewal:${LINK_ROW}(link_id)`)
       .in('subscription_id', NOBODY)
       .eq('status', 'open')
-      .gt('expires_at', SINCE),
+      .or(`expires_at.gt.${SINCE},processing.is.true`),
   'the links the platform made by itself': (db) =>
     db
       .from('payment_links')
@@ -47,17 +48,21 @@ const READS: Record<string, (db: SupabaseClient) => PromiseLike<{ error: unknown
       .eq('kind', 'payment')
       .in('subscription.student.guardian_id', NOBODY)
       .gte('created_at', SINCE),
-  'a lesson without an outcome': (db) =>
+  'a lesson nobody spoke for yet': (db) =>
     db
       .from('lesson_students')
-      .select(`student_id, lesson:lessons!inner(id, ${RULE})`)
+      .select(`student_id, lesson:lessons!inner(id, status, ${RULE}, everybody:${EVERYBODY})`)
       .in('student_id', NOBODY)
+      .is('attendance', null)
       .eq('chargeable', true)
-      .in('lesson.status', ['scheduled', 'confirmed'])
+      .not('lesson.status', 'in', '(cancelled_by_teacher,cancelled_by_admin,rescheduled)')
       .gte('lesson.starts_at', SINCE)
       .lte('lesson.ends_at', SINCE)
       .eq('lesson.package_rule.counted_on', 'package')
-      .or('rule_id.is.null,package_rule.not.is.null', { referencedTable: 'lesson' }),
+      .or('rule_id.is.null,package_rule.not.is.null', { referencedTable: 'lesson' })
+      .order('lesson_id')
+      .order('student_id')
+      .range(0, 999),
   'a family that asked to stop': (db) =>
     db
       .from('messages')
@@ -65,7 +70,9 @@ const READS: Record<string, (db: SupabaseClient) => PromiseLike<{ error: unknown
       .in('phone_e164', ['+966500001399'])
       .eq('direction', 'inbound')
       .or(STOP_FRAGMENTS.map((piece) => `body.ilike."*${piece}*"`).join(','))
-      .limit(1),
+      .order('created_at')
+      .order('id')
+      .range(0, 999),
   'the packages that finished lately': (db) =>
     db
       .from('v_subscription_balance')

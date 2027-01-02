@@ -54,6 +54,20 @@ test.describe('finished packages are noted once (migration package_renewals)', (
     });
   });
 
+  for (const { title, heldFrom, left } of [
+    { title: 'two days ago', heldFrom: -4, left: { state: 'waiting', why: null } },
+    { title: 'four days ago', heldFrom: -6, left: { state: 'closed', why: 'before_start' } },
+    { title: 'weeks ago', heldFrom: -20, left: { state: 'closed', why: 'before_start' } },
+  ]) {
+    test(`with the rule on, a package whose last lesson was ${title}: ${left.state}`, async () => {
+      await rolledBack(async (tx) => {
+        const { sub } = await heldPackage(tx, { heldFrom });
+        await note(tx, true);
+        expect(await noteOf(tx, sub)).toMatchObject(left);
+      });
+    });
+  }
+
   for (const { title, asked } of LEFT_OUT) {
     test(`not noted: ${title}`, async () => {
       await rolledBack(async (tx) => {
@@ -101,6 +115,18 @@ test.describe('a finished package gets a lesson back (migration package_renewals
       });
     });
   }
+
+  test('an old outcome is taken back and recorded again: still nobody is written to', async () => {
+    await rolledBack(async (tx) => {
+      const { child, sub } = await heldPackage(tx, { heldFrom: -20 });
+      await rerunMigration(tx);
+      await countLessons(tx, { child, counted: false });
+      await note(tx, true);
+      await countLessons(tx, { child, counted: true });
+      await note(tx, true);
+      expect(await noteOf(tx, sub)).toMatchObject({ state: 'closed', why: 'before_start' });
+    });
+  });
 
   test('closed for another reason: the row stays, so nobody is written to twice', async () => {
     await rolledBack(async (tx) => {

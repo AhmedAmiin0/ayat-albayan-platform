@@ -54,6 +54,18 @@ test.describe('the table and its template rows (migration package_renewals)', ()
     });
   });
 
+  test('a payment link is made by the api alone: nobody signed in inserts one', async () => {
+    await rolledBack(async (tx) => {
+      const insert = `insert into public.payment_links default values`;
+      expect(await code(tx, () => as(tx, 'authenticated', insert))).toBe(DENIED);
+      const read = `select id from public.payment_links limit 1`;
+      expect(await code(tx, () => as(tx, 'authenticated', read))).toBe('ok');
+      const [left] = await tx<{ n: number }[]>`select count(*)::int as n from pg_policies
+        where tablename = 'payment_links' and policyname = 'payment_links_own_insert'`;
+      expect(left?.n).toBe(0);
+    });
+  });
+
   test('a row is closed exactly when it has a reason', async () => {
     await rolledBack(async (tx) => {
       const { sub } = await heldPackage(tx);

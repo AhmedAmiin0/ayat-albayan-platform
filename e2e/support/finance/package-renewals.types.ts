@@ -10,6 +10,8 @@ export interface PackageCase {
   status?: string;
   cancelKind?: 'stopped' | null;
   usedAtStop?: number | null;
+  /** Days from today to the first of the two held lessons; the second is two days later. */
+  heldFrom?: number;
 }
 
 export interface RenewalNote {
