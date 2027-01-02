@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { TabStack } from '@/core/nav/TabStack';
 import TabsLayout from '../../../../app/(tabs)/_layout';
 import RootLayout from '../../../../app/_layout';
+import * as nativeIntent from '../../../../app/+native-intent';
 import JoinLinkRoute from '../../../../app/link/join/[token]';
 import ReportLinkRoute from '../../../../app/link/teacher-report/[lessonId]';
 import TeacherLayout from '../../../../app/teacher/_layout';
@@ -19,8 +20,9 @@ function RoomStub() {
   return <AppText>{`room ${kind ?? ''} ${id ?? ''}`}</AppText>;
 }
 
-/** The real root, link routes and teacher layout; the screens they lead to are stubs. */
+/** The real root, native intent, link routes and teacher layout; the screens beyond are stubs. */
 export const linkApp = {
+  '+native-intent': nativeIntent,
   _layout: RootLayout,
   login: stub('login-screen'),
   'link/teacher-report/[lessonId]': ReportLinkRoute,

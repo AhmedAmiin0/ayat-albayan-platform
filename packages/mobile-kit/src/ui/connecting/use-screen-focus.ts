@@ -24,6 +24,17 @@ export function useScreenFocused(): boolean {
 }
 
 /**
+ * Whether another screen of the app is above this one, or has been since it opened. The phone's
+ * background and its lock screen are no screens of the app: they cover nothing.
+ */
+export function useScreenCovered(): boolean {
+  const focused = useScreenFocused();
+  const [covered, setCovered] = useState(!focused);
+  if (!focused && !covered) setCovered(true);
+  return covered;
+}
+
+/**
  * Asks, when it is called, whether this screen is still in front: for an answer that arrives after
  * the person may have left. A screen that was closed is not.
  */

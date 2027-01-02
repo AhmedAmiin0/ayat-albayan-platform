@@ -22,7 +22,7 @@ jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({
 export const mockAnswers = {
   me: {} as object,
   settings: {} as object,
-  join: (): unknown => null,
+  join: (_path: string): unknown => null,
   meeting: (): unknown => null,
   roomJoin: (): unknown => ROOM_JOIN,
 };
@@ -30,7 +30,7 @@ export const mockApi = mockCall();
 /** The two reads a link makes, by the start of their address. */
 const mockLinkRead = (path: string) =>
   [
-    { at: '/teacher/join-links/', answer: () => mockAnswers.join() },
+    { at: '/teacher/join-links/', answer: () => mockAnswers.join(path) },
     { at: '/meetings/by-link/', answer: () => mockAnswers.meeting() },
   ].find(({ at }) => path.startsWith(at));
 mockApi.onRead(async ({ path }) => {

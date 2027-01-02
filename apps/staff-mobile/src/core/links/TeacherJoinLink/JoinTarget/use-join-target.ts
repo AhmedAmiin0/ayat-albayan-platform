@@ -1,5 +1,5 @@
 import { teacherJoinTargetQueryOptions } from '@ab/client-core';
-import { call, useScreenFocused } from '@ab/mobile-kit';
+import { call } from '@ab/mobile-kit';
 import { useQuery } from '@tanstack/react-query';
 import { useViewerClock } from '@/core/lib/clock';
 import { goHomeFrom } from '@/core/links/link-home';
@@ -8,11 +8,9 @@ import { useOpenExternal } from '@/core/links/use-open-external';
 import { externalOf, failureOf, lessonIdOf, notOpenText } from './join-target.helpers';
 import type { JoinTargetProps, JoinTargetView } from './JoinTarget.types';
 
-/** Where the link leads, asked again when its room opens, but never from under another screen. */
+/** Where the link leads, asked again when its room opens. */
 function useLinkTarget(token: string) {
-  const { refetchInterval, ...read } = teacherJoinTargetQueryOptions(call, token);
-  const inFront = useScreenFocused();
-  const query = useQuery({ ...read, refetchInterval: inFront && refetchInterval });
+  const query = useQuery(teacherJoinTargetQueryOptions(call, token));
   // Only an answer read by this screen acts: a restored one may name a lesson long gone.
   const fresh = query.isFetchedAfterMount && query.isSuccess ? query.data : undefined;
   return { query, fresh };

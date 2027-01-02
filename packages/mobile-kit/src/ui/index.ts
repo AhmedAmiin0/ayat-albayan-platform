@@ -1,6 +1,6 @@
 export { HeaderConnectingBar } from './connecting/HeaderConnectingBar';
 export { claimBarSlot, useBarSlotClaimed } from './connecting/bar-slot';
-export { useFocusCheck, useScreenFocused } from './connecting/use-screen-focus';
+export { useFocusCheck, useScreenCovered, useScreenFocused } from './connecting/use-screen-focus';
 export { EmptyState } from './feedback/EmptyState';
 export { ErrorLine } from './feedback/ErrorLine';
 export { ErrorState } from './feedback/ErrorState';

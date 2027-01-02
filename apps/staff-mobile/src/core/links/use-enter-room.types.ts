@@ -11,8 +11,6 @@ export interface LinkedRoom {
 export interface LastJoin {
   isIdle: boolean;
   isError: boolean;
-  /** False when the reader had left before it answered. */
-  data: boolean | undefined;
   submittedAt: number;
 }
 

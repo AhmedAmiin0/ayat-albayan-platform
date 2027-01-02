@@ -10,6 +10,7 @@ import {
   TOKEN,
 } from './link-harness.fixture';
 import { currentServerNow } from '@ab/client-core';
+import { focusManager } from '@tanstack/react-query';
 import { act, screen } from 'expo-router/testing-library';
 import { router as nav } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
@@ -52,20 +53,33 @@ test('waiting on the screen: let in by itself once the room opens, by one join',
   expect(openBrowserAsync).not.toHaveBeenCalled();
 });
 
-test('another screen above it: nothing is taken from under the reader, until they return', async () => {
+test('another screen above it: nothing is taken from its reader, and back is the landing', async () => {
   opensIn(MINUTE);
   const router = await openLink('teacher', LINK);
   await notOpen();
   await aboveIt();
   await pass(5 * MINUTE);
-  expect(joinReads()).toHaveLength(1);
   await pressAgain();
-  expect(roomJoins()).toEqual([]);
+  expect(joinReads()).toHaveLength(1);
   expect(router.pathname()).toBe('/teacher/today/report/1');
   await act(async () => nav.back());
   await pass(6_000);
+  expect(await screen.findByText('teacher-today')).toBeTruthy();
+  expect(router.pathname()).toBe('/teacher/today');
+  expect([joinReads().length, roomJoins().length]).toEqual([1, 0]);
+});
+
+test('the phone away or locked while the room opens: let in on return, by one join', async () => {
+  opensIn(MINUTE);
+  const router = await openLink('teacher', LINK);
+  await notOpen();
+  await act(async () => focusManager.setFocused(false));
+  await pass(5 * MINUTE);
+  expect([joinReads().length, roomJoins().length]).toEqual([1, 0]);
+  await act(async () => focusManager.setFocused(true));
   expect(await screen.findByText(ROOM)).toBeTruthy();
-  expect(roomJoins()).toHaveLength(1);
+  expect(router.pathname()).toBe(`/room/lesson/${LESSON}`);
+  expect([joinReads().length, roomJoins().length]).toEqual([2, 1]);
 });
 
 test('pressed a second time above the first: one join, and back from the room is the landing', async () => {
@@ -80,4 +94,10 @@ test('pressed a second time above the first: one join, and back from the room is
   expect(roomJoins()).toHaveLength(1);
   await act(async () => nav.back());
   expect(router.pathname()).toBe('/teacher/today');
+  await act(async () => nav.back());
+  expect(router.pathname()).toBe('/teacher/today/report/1');
+  await act(async () => nav.back());
+  await pass(MINUTE);
+  expect(router.pathname()).toBe('/teacher/today');
+  expect(roomJoins()).toHaveLength(1);
 });

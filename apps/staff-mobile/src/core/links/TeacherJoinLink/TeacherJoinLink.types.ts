@@ -3,7 +3,11 @@ import type { StaffMeetingLink } from '@ab/shared';
 export interface TeacherJoinLinkView {
   /** The link as it was sent. */
   url: string;
+  /** The reader's landing. */
+  home: string;
   goHome: () => void;
+  /** Another screen of the app is above this one, or has been. */
+  covered: boolean;
   /** null when the segment cannot be a teacher join token. */
   token: string | null;
   /** The meeting a staff member's meeting link names; null for a lesson's link. */
