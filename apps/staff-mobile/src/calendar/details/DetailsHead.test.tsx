@@ -16,7 +16,7 @@ describe('DetailsHead of a held lesson with one of two reports sent', () => {
       { ...jana, report: null },
     ],
   });
-  const left = t.reports.group.left.replace('{names}', jana.name);
+  const left = t.reports.group.left.one.replace('{names}', jana.name);
 
   it('tells the teacher who is left, not that the lesson is done', async () => {
     await renderWithQuery(<DetailsHead lesson={held} role="teacher" />);
@@ -29,6 +29,17 @@ describe('DetailsHead of a held lesson with one of two reports sent', () => {
     expect(screen.getByText(t.enums.lessonStatus.completed)).toBeTruthy();
     expect(screen.queryByText(left)).toBeNull();
   });
+});
+
+it('a coming lesson of two that was called off shows its status to the teacher', async () => {
+  const students = [
+    { ...yusuf, report: null },
+    { ...jana, report: null },
+  ];
+  const off = lesson({ id: 'l1', status: 'excused', starts_at: AHEAD, students });
+  await renderWithQuery(<DetailsHead lesson={off} role="teacher" />);
+  expect(screen.getByText(t.enums.lessonStatus.excused)).toBeTruthy();
+  expect(screen.queryByText(/^بقي/)).toBeNull();
 });
 
 describe('DetailsHead — «أكّد المعلم الحضور» (docs/46 C4)', () => {

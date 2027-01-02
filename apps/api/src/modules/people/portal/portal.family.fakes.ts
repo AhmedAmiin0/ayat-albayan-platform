@@ -5,6 +5,7 @@ import type { Attendance } from '@ab/catalog';
 import type { StudentBalanceView, SubscriptionView } from '@ab/money';
 import { vi } from 'vitest';
 import type { PortalPastRow } from './history/portal-history.repo';
+import type { PortalOneLesson } from './lessons/portal-lessons.repo';
 
 const P1 = 'pa';
 
@@ -37,9 +38,19 @@ export const pastRow = (id: string, over: PastOver = {}): PortalPastRow => {
     status: 'completed', cancel_reason: null, rule: null,
     teacher: { display_name_ar: 'أبرار', display_name_en: 'Abrar' },
     own: [{ student_id: 's', attendance }],
+    everybody: [{ attendance, student: { guardian_id: 'g' } }],
     ...rest,
   };
 };
+
+type Attendee = PortalOneLesson['everybody'][number];
+/** A student on a lesson, with no report yet. */
+export const attendee = (student_id: string, over: Partial<Attendee> = {}): Attendee => ({
+  student_id,
+  attendance: null,
+  student: { guardian_id: 'g-a' },
+  ...over,
+});
 
 export function familyFakes() {
   const money = { studentBalance: vi.fn(async (): Promise<StudentBalanceView> => balanceView()) };

@@ -1,16 +1,29 @@
-import { stepLines, useStudentSteps } from '@ab/client-core';
-import { t } from '@ab/web-kit';
+import { useLessonReports } from '@ab/client-core';
+import { lessonWhenAt } from '@ab/shared';
+import { t, useClock } from '@ab/web-kit';
 import { useOpenedForm } from '@/features/reporting/reports/group/use-opened-form';
 import type { GroupReportProps } from './GroupReport.types';
 
-export function useGroupReport({ entries, openOn }: Omit<GroupReportProps, 'children'>) {
-  const steps = useStudentSteps({ entries, asked: openOn });
+type Input = Omit<GroupReportProps, 'children'>;
+
+export function useGroupReport({ entries, openOn, tz }: Input) {
+  const clock = useClock();
   const words = t.reports.group;
-  const lines = stepLines(steps, { words, separator: t.common.listSeparator });
+  const separator = t.common.listSeparator;
+  const when = (at: Date) => lessonWhenAt(at, { tz, ...clock });
+  const forms = useLessonReports({ entries, asked: openOn }, { words, separator, when });
+  const { steps, lines } = forms;
+  // A correction lives in the open page alone: leaving loses it, and closing the tab asks too.
+  const lossless = steps.leaving.edited.length === 0;
+  const lost = lossless ? '' : ` ${words.leave.editLost}`;
   return {
-    steps,
-    lines,
+    ...forms,
     ...useOpenedForm(steps.turn),
-    leave: { ...words.leave, body: lines.leaving },
+    guard: lines && {
+      when: steps.asks,
+      lossless,
+      words: { ...lines.leave, body: `${lines.leave.body}${lost}` },
+      onStay: steps.stay,
+    },
   };
 }

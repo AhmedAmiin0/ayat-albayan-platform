@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { Attendance } from '@ab/catalog';
 import { conflict } from '@/common/http/errors';
 import { appliedChange, fakeStore } from '@/modules/teaching/lessons/lessons.fakes';
 import type { OpenEndedLesson } from '@/modules/teaching/lessons/auto-held/auto-held.plan';
@@ -31,6 +32,30 @@ function setup(lessons: OpenEndedLesson[], reminded: string[] = [], visits: Visi
   const service = new OutcomeSettleService(repo as unknown as AutoHeldRepo, deps.store);
   return { ...deps, repo, service };
 }
+
+describe('a lesson of two families that holds one sent report', () => {
+  const told = (attendance: Attendance) => ({
+    student_id: 's2',
+    counted: true,
+    student: null,
+    attendance,
+    report: { status: 'submitted' as const },
+  });
+  const half = (attendance: Attendance): OpenEndedLesson =>
+    open('a', { lesson_students: [...open('a').lesson_students, told(attendance)] });
+
+  it.each([
+    ['late', 'late'],
+    ['absent', 'no_show'],
+    ['excused', 'no_show'],
+  ] as const)('nobody came, one report says %s → %s, no child written', async (said, status) => {
+    const { service, writer } = setup([half(said)], ['a']);
+    await service.runOnce(PASS);
+    expect(appliedChange(writer)?.changes).toEqual([
+      { id: 'a', from_status: 'scheduled', to_status: status },
+    ]);
+  });
+});
 
 describe('OutcomeSettleService (owner 2026-11-03, confirmation required)', () => {
   it('reads [max(cutoff, now − 14 d), now − grace] and the reminders of what it read', async () => {

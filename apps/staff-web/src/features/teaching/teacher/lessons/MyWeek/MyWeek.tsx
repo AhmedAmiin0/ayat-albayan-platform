@@ -38,7 +38,7 @@ export function MyWeek(props: MyWeekProps) {
             lessons={w.lessons.data ?? []}
             date={w.week}
             now={w.now}
-            word={heldReportChip}
+            word={heldReportChip(w.now)}
             onOpen={w.openLesson}
             onDay={w.openDay}
           />

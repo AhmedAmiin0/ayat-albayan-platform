@@ -44,16 +44,16 @@ const sendsIn = (lesson: WordLesson, now: Date): string =>
 
 /** One student's report is sent, another's is not: the word names who is left. */
 const due =
-  (word: TeacherWord) =>
+  (word: () => TeacherWord) =>
   (lesson: WordLesson): TeacherWord =>
-    missingReportChip(lesson) ?? word;
+    missingReportChip(lesson) ?? word();
 
 const WORDS: Record<Worded, (lesson: WordLesson, now: Date) => TeacherWord> = {
   awaiting: () => ({ label: t.teacherToday.awaiting, tone: 'act', glyph: 'hollow' }),
   confirmed: () => ({ label: t.teacherBoard.confirmedChip, tone: 'ok', glyph: 'fill' }),
   running: () => ({ label: t.today.running, tone: 'ok', glyph: 'fill' }),
-  write: due({ label: t.reports.open, tone: 'act', glyph: 'hollow' }),
-  resume: due({ label: t.reports.resume, tone: 'act', glyph: 'half' }),
+  write: due(() => ({ label: t.reports.open, tone: 'act', glyph: 'hollow' })),
+  resume: due(() => ({ label: t.reports.resume, tone: 'act', glyph: 'half' })),
   window: (lesson, now) => ({ label: sendsIn(lesson, now), tone: 'neutral', glyph: 'half' }),
 };
 

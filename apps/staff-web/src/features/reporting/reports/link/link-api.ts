@@ -69,6 +69,7 @@ export function linkReportApi(token: string): ReportApi {
       publicCall({ route: teacherLinkRoutes.draftV2, params: { token, id }, body }),
     submitReportV2: ({ id, body }) =>
       publicCall({ route: teacherLinkRoutes.submitV2, params: { token, id }, body }),
+    formKey: () => reportKeys.link(token),
     errorText: linkErrorText,
     attachments: true,
     files: linkFileCalls(token),

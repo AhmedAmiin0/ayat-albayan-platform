@@ -7930,6 +7930,7 @@ export type Database = {
         Args: { p_ends_at: string; p_status: Database['public']['Enums']['lesson_status'] };
         Returns: boolean;
       };
+      lesson_of_families: { Args: { p_lesson: string }; Returns: boolean };
       lesson_outcomes_since: {
         Args: never;
         Returns: string;

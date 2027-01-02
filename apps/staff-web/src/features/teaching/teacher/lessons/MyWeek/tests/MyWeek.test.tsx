@@ -61,19 +61,35 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
   });
 
   it.each([
-    ['none', null, /بقي تقرير: .*آية/],
-    ['one', { id: 'r', status: 'submitted' as const }, /بقي تقرير: آية/],
+    ['none', null, /بقي تقريرا .*آية/],
+    ['one', { id: 'r', status: 'submitted' as const }, /بقي تقرير آية/],
   ])('%s of two reports sent: the block names who is left, not «held»', async (...args) => {
     const [, report, left] = args;
     const students = [
       { ...SUHAILA, id: 's-1', report },
       { ...SUHAILA, id: 's-2', name: 'آية', report: null },
     ];
-    const held = { ...SUNDAY, status: 'completed' as const, students };
+    const held = {
+      ...SUNDAY,
+      status: 'completed' as const,
+      students,
+      starts_at: '2026-10-03T07:00:00.000Z',
+      ends_at: '2026-10-03T07:45:00.000Z',
+    };
     mockApi.onRead(({ path }) => Promise.resolve(path === '/teachers/me' ? ME : [held]));
     renderWithClient(<MyWeek />);
     const grid = await screen.findByTestId('calendar-week');
     expect(within(grid).getByRole('button', { name: left })).toBeTruthy();
+  });
+
+  it('a coming lesson that was called off shows its status: nobody is missing yet', async () => {
+    const students = [SUHAILA, { ...SUHAILA, id: 's-2', name: 'آية' }];
+    const off = { ...SUNDAY, status: 'excused' as const, students };
+    mockApi.onRead(({ path }) => Promise.resolve(path === '/teachers/me' ? ME : [off]));
+    renderWithClient(<MyWeek />);
+    const grid = await screen.findByTestId('calendar-week');
+    expect(within(grid).getByRole('button', { name: /آية/ })).toBeTruthy();
+    expect(within(grid).queryByRole('button', { name: /بقي/ })).toBeNull();
   });
 
   it('this Riyadh week from my own lessons; a lesson opens my lesson card', async () => {

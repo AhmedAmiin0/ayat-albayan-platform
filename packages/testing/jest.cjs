@@ -11,6 +11,7 @@ const TRANSFORMED = [
   'expo-router',
   'standard-navigation',
   '@supabase/.*',
+  '@shopify/flash-list',
   '@ab/.*',
   'fast-check',
 ];
